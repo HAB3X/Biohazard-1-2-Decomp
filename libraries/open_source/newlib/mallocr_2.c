@@ -1,4 +1,4 @@
-// cc: ee-gcc2.96 -O2 -G0 -DKH1_EN_TARGET
+// cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > open source > newlib > mallocr_2.c */
 /* From Kingdom Hearts' decomp (ShayVD/kh1-decomp, MIT; its licence is in the LICENSE of this library's folder): src/sdk/libc/mallocr.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block

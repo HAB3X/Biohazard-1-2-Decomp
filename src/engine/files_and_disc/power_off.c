@@ -3,6 +3,7 @@
    powers off. Start with ps2HddPowerOffSet. */
 #include "sce.h"
 #include "kernel.h"
+#include "engine_movies_decls.h"
 
 void ps2HddPowerOffSet(void);
 void PowerOffThread(void *arg);
@@ -11,7 +12,6 @@ extern char gPfsDevice[];       /* "pfs:" */
 extern char gDev9xDevice[];       /* "dev9x:" */
 extern char gDiscDevice[];       /* "cdrom0:" */
 extern s32 gPowerOffStatus;
-void Movie_StopAndSilence(void);
 s32 sceCdPowerOff(s32 *status);
 extern u8 gPowerOffStack[0x2000];    /* the thread's stack */
 extern s32 gPowerOffSema;          /* its semaphore */
@@ -42,7 +42,6 @@ void ps2HddPowerOffSet(void) {
 }
 
 #ifdef VERSION_F2
-void Movie_StopAndSilence(void);        /* GAME.BIN */
 extern char D_0023DF98[], D_0023DFA0[], D_0023DFB8[];
 extern s32 D_0024ADD4;         /* File 2: the power-off request's drive status */
 

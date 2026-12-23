@@ -4,9 +4,9 @@
 #include "common.h"
 #include "gamedecl.h"
 #include "effect_pool.h"
+#include "engine_sound_decls.h"
+#include "game_effects_pool_decls.h"
 
-void cScriptBase_sm_printf(const char *fmt, ...);
-extern char D_0070B570[];   /* the warning */
 
 /* Frees an effect part and counts the free ones; prints a warning when there are more than 256.
    Both games. */

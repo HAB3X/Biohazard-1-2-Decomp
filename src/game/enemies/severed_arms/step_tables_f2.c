@@ -5,19 +5,19 @@
 /* Actions. */
 EnemyStep D_006FFED0[6] = {
     SeveredArms_Init,
-    tick_actor_6edec0_primary_one_tracking,
-    dispatch_actor_6edec0_primary_two_only,
+    SeveredArms_RunWaitAction,
+    SeveredArms_RunAttackAction,
     SeveredArms_Hurt,
-    func_006BBAA0,
+    SeveredArms_RunStep,
     SeveredArms_Reset,
 };
 
 /* Holding a victim. */
 SeveredArmStep D_00740DD0[6] = {
-    (SeveredArmStep)begin_actor_6edec0_interaction_wait,
+    (SeveredArmStep)SeveredArms_StartGrabWait,
     SeveredArms_WaitForHoldStep,
-    (SeveredArmStep)tick_actor_6edec0_interaction_entry,
-    (SeveredArmStep)tick_actor_6edec0_interaction_repeat,
+    (SeveredArmStep)SeveredArms_PlayHoldEntry,
+    (SeveredArmStep)SeveredArms_HoldVictim,
     (SeveredArmStep)SeveredArms_LetGoStep,
     (SeveredArmStep)SeveredArms_LetGoStep,
 };
@@ -26,5 +26,5 @@ SeveredArmStep D_00740DD0[6] = {
 EnemyStep jtbl_006FFFB8[3] = {
     SeveredArms_AppearPhase,
     SeveredArms_SettlePhase,
-    tick_actor_6edec0_link_response,
+    SeveredArms_ReachUntilTouch,
 };

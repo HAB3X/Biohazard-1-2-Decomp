@@ -1,5 +1,5 @@
-// cc: ee-gcc2.9-991111+as210 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > crypto > objects > obj_added.c */
+// cc: ee-gcc2.9-991111+as210 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > objects > obj_added.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (obj_dat.c).
    Support for objects added at run time: the table's hash and compare functions, one cleanup pass and the allocator
    of new numeric identifiers. */

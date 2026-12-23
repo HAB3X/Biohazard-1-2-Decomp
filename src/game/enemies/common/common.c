@@ -13,13 +13,11 @@
 #include "game.h"
 #include "enemy_splash.h"
 #include "sce.h"
+#include "game_enemies_types.h"
+#include "caterpillar_init_f1.h"
+#include "game_enemies_common_decls.h"
+#include "game_enemies_common_file_types.h"
 
-typedef struct {
-    f32 dist;           /* 0x0 */
-    u16 angle;          /* 0x4 */
-    s8 hidden;          /* 0x6 */
-    s8 unk7;            /* 0x7 */
-} Relation;
 
 /* The start every character shares. */
 typedef struct {
@@ -27,17 +25,14 @@ typedef struct {
     s8 visible;
     u8 type;            /* 0x2: 0 a player, 1 an NPC */
     s8 index;           /* 0x3: in its pool */
-} ObjHead;
+} ActorHead;
 
-extern Relation gPlayerRelations[8][50];      /* players to things */
-extern Relation gNpcRelations[10][50];     /* NPCs to things */
-extern DrawObjFull gPlayers[];        /* the players */
-extern Npc gNpcPool[];                /* the NPCs */
-extern u16 D_3844F4[][200];
+extern CommonRelation gPlayerRelations[8][50];      /* players to things */
+extern CommonRelation gNpcRelations[10][50];     /* NPCs to things */
 
 /* How far player p is from t.
    Both games. */
-f32 Thing_GetPlayerDistance(Thing *t, s8 p) {
+f32 Enemy_GetPlayerDistance(Thing *t, s8 p) {
     if (t == NULL) {
         return 0.0f;
     }
@@ -47,7 +42,7 @@ f32 Thing_GetPlayerDistance(Thing *t, s8 p) {
 /* How far player p is from t: measured afresh when t's flag 0x40 is set and the player is not
    at t's height, else from the relation table.
    Both games. */
-f32 Thing_MeasurePlayerDistance(Thing *t, s8 p) {
+f32 Enemy_MeasurePlayerDistance(Thing *t, s8 p) {
     f32 dx;
     f32 dz;
 
@@ -73,7 +68,7 @@ u16 Enemy_GetBearingToPlayer(Thing *t, s8 p) {
 
 /* Which way player p is from t, relative to its heading.
    Both games. */
-u16 Thing_GetPlayerAngleFromFacing(Thing *t, s8 p) {
+u16 Enemy_GetPlayerAngleFromFacing(Thing *t, s8 p) {
     if (t == NULL) {
         return 0;
     }
@@ -83,7 +78,7 @@ u16 Thing_GetPlayerAngleFromFacing(Thing *t, s8 p) {
 /* The raw angle in the relation table for player p and t: it points from player p to t, the opposite of
    Enemy_GetBearingToPlayer.
    Both games. */
-u16 Enemy_GetRawPlayerAngle(Thing *t, s8 p) {
+u16 Enemy_GetRawPlayerAngle(Actor *t, s8 p) {
     if (t == NULL) {
         return 0;
     }
@@ -92,7 +87,7 @@ u16 Enemy_GetRawPlayerAngle(Thing *t, s8 p) {
 
 /* Whether player p is hidden from t.
    Both games. */
-u8 Thing_IsPlayerHidden(Thing *t, s8 p) {
+u8 Enemy_IsPlayerHidden(Thing *t, s8 p) {
     if (t == NULL) {
         return 0;
     }
@@ -101,7 +96,7 @@ u8 Thing_IsPlayerHidden(Thing *t, s8 p) {
 
 /* How far NPC n is from t.
    Both games. */
-f32 Thing_GetNpcDistance(Thing *t, s8 n) {
+f32 Enemy_GetNpcDistance(Thing *t, s8 n) {
     if (t == NULL) {
         return 0.0f;
     }
@@ -110,7 +105,7 @@ f32 Thing_GetNpcDistance(Thing *t, s8 n) {
 
 /* The same for NPC n.
    Both games. */
-f32 Thing_MeasureNpcDistance(Thing *t, s8 n) {
+f32 Enemy_MeasureNpcDistance(Thing *t, s8 n) {
     f32 dx;
     f32 dz;
 
@@ -127,7 +122,7 @@ f32 Thing_MeasureNpcDistance(Thing *t, s8 n) {
 
 /* Which way NPC n is from t, relative to its heading.
    Both games. */
-u16 Thing_GetNpcAngleFromFacing(Thing *t, s8 n) {
+u16 Enemy_GetNpcAngleFromFacing(Thing *t, s8 n) {
     if (t == NULL) {
         return 0;
     }
@@ -149,22 +144,22 @@ u16 Enemy_GetAngleToPlayerOrOverride(Thing *o, s8 k) {
 
 /* Updates t's distance (keeping last frame's) and direction to target.
    Both games. */
-void Thing_UpdateTargetRelation(Thing *t, ObjHead *target) {
+void Enemy_UpdateTargetRelation(Thing *t, ActorHead *target) {
     if (target != NULL) {
         t->prevTargetDist = t->targetDist;
         if (target->type == 0) {
-            t->targetDist = Thing_GetPlayerDistance(t, target->index);
-            t->targetAngle = Thing_GetPlayerAngleFromFacing(t, target->index);
+            t->targetDist = Enemy_GetPlayerDistance(t, target->index);
+            t->targetAngle = Enemy_GetPlayerAngleFromFacing(t, target->index);
         } else if (target->type == 1) {
-            t->targetDist = Thing_GetNpcDistance(t, target->index);
-            t->targetAngle = Thing_GetNpcAngleFromFacing(t, target->index);
+            t->targetDist = Enemy_GetNpcDistance(t, target->index);
+            t->targetAngle = Enemy_GetNpcAngleFromFacing(t, target->index);
         }
     }
 }
 
-/* t's distance to target, measured (Thing_MeasurePlayerDistance / Thing_MeasureNpcDistance); keeps last frame's.
+/* t's distance to target, measured (Enemy_MeasurePlayerDistance / Enemy_MeasureNpcDistance); keeps last frame's.
    Both games. */
-f32 Enemy_MeasureTargetDistance(Thing *t, ObjHead *target) {
+f32 Enemy_MeasureTargetDistance(Thing *t, ActorHead *target) {
     f32 d = t->targetDist;
 
     if (target == NULL) {
@@ -172,25 +167,25 @@ f32 Enemy_MeasureTargetDistance(Thing *t, ObjHead *target) {
     }
     t->prevTargetDist = d;
     if (target->type == 0) {
-        d = Thing_MeasurePlayerDistance(t, target->index);
+        d = Enemy_MeasurePlayerDistance(t, target->index);
     } else if (target->type == 1) {
-        d = Thing_MeasureNpcDistance(t, target->index);
+        d = Enemy_MeasureNpcDistance(t, target->index);
     }
     return d;
 }
 
 /* target's direction relative to t's heading.
    Both games. */
-s16 Thing_GetTargetAngle(Thing *t, ObjHead *target) {
+s16 Enemy_GetTargetAngle(Thing *t, ActorHead *target) {
     s16 a = t->targetAngle;
 
     if (target == NULL) {
         return a;
     }
     if (target->type == 0) {
-        a = Thing_GetPlayerAngleFromFacing(t, target->index);
+        a = Enemy_GetPlayerAngleFromFacing(t, target->index);
     } else if (target->type == 1) {
-        a = Thing_GetNpcAngleFromFacing(t, target->index);
+        a = Enemy_GetNpcAngleFromFacing(t, target->index);
     }
     return a;
 }
@@ -198,8 +193,8 @@ s16 Thing_GetTargetAngle(Thing *t, ObjHead *target) {
 /* Takes t's candidate target when it is a player or an NPC;
    otherwise clears its answer. Returns whether it did.
    File 1 only. */
-s32 Thing_TakeCandidateTarget(Thing *t) {
-    ObjHead *p = t->found;
+s32 Enemy_TakeCandidateTarget(Thing *t) {
+    ActorHead *p = t->found;
     s32 ok = 0;
 
     if (p != NULL) {
@@ -219,7 +214,7 @@ s32 Thing_TakeCandidateTarget(Thing *t) {
 /* Whether t and its target both stand on floors whose id has bit 0 clear; File 2 also wants the target's status bit
    0x2000 clear.
    Both games. */
-s8 test_actor_and_related_flag176_bit_zero_candidate(Thing *t) {
+s8 test_actor_target_floor_bit_clear(Thing *t) {
     DrawObjFull *target = t->target; /* @bug: reads t->target before t is checked for NULL (never NULL in practice) */
 
     if (t == NULL || target == NULL) {
@@ -239,9 +234,6 @@ s8 test_actor_and_related_flag176_bit_zero_candidate(Thing *t) {
 }
 
 #ifdef VERSION_F1
-typedef struct {
-    s16 v[4];
-} HunterRot4;
 
 typedef struct {
     u8 pad0[0xCD8];
@@ -262,7 +254,7 @@ typedef struct {
    File 1 only. */
 void GammaHunter_Update(Thing *t) {
     HunterView *v = (HunterView *)t;
-    ObjHead *target;
+    ActorHead *target;
     s32 result;
 
     v->savedPrevY = t->prevPos[1];
@@ -270,14 +262,14 @@ void GammaHunter_Update(Thing *t) {
     *(HunterRot4 *)t->prevRot = *(HunterRot4 *)t->rot;
     t->moveFlags = 0x10;
     t->noFloor = 0;
-    t->unkC82 = 0;
+    t->skipRootMotion = 0;
     t->noHitTimer = 0;
     t->tellOthers = 0;
     t->enemyFlags &= ~0x100;
     target = t->target;
     if (target != NULL) {
         t->targetDist = Enemy_MeasureTargetDistance(t, target);
-        t->targetAngle = Thing_GetTargetAngle(t, target);
+        t->targetAngle = Enemy_GetTargetAngle(t, target);
     }
     Enemy_DecayKnockDown(t);
     if (t->timer0 > 0) {
@@ -289,7 +281,7 @@ void GammaHunter_Update(Thing *t) {
             if (result == 1) {
                 GammaHunter_SetStepTimers(t);
             }
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 2);
+            Enemy_SendChangedMessage(t, 2);
         }
     }
     if (t->hp <= 0) {
@@ -300,14 +292,14 @@ void GammaHunter_Update(Thing *t) {
     t->unkC29 = t->posture;
     GammaHunter_UpdateWaterFloor(t);
     D_006D6230[t->act[0]](t);
-    if (t->unkC82 == 0) {
+    if (t->skipRootMotion == 0) {
         GammaHunter_ApplyRootMotion(t);
     } else {
         memset(t->vel, 0, sizeof(t->vel));
     }
     enqueue_work_pointer_with_tags2_7(t);
     Enemy_RunKnockbacks(t, D_006D62D8, v->hitSlots);
-    conditionally_encode_actor_action_and_flush_changed_record_candidate(t, t->tellOthers);
+    Enemy_SendChangedMessage(t, t->tellOthers);
     if (is_session_submode_1_or_2() == 1) { /* match: the compare stays with nothing left to skip */
         return;
     }
@@ -318,7 +310,7 @@ void GammaHunter_Update(Thing *t) {
 void GammaHunter_Init(Thing *t) {
     HunterView *v = (HunterView *)t;
 
-    func_00340310(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
+    Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
     t->visible = 1;
     t->castsShadow = 1;
     t->moveScale = 1.0f;
@@ -326,8 +318,8 @@ void GammaHunter_Init(Thing *t) {
     t->motion = -1;
     t->shadowDef = D_0023AB68[0];
     t->hitShape = D_0023AB6C[0];
-    t->unkC70 = *D_0023AB70[0];
-    *(Vec4f *)t->sphere = t->unkC70;
+    t->postureQuat = *D_0023AB70[0];
+    *(Vec4f *)t->sphere = t->postureQuat;
     *(Vec4f *)t->prevSphere = *(Vec4f *)t->sphere;
     t->enemyFlags |= 0x40;
     t->enemyFlags |= 0x201;
@@ -365,6 +357,6 @@ void GammaHunter_Init(Thing *t) {
         t->tellOthers = 1;
     }
     GammaHunter_RestartMotion((DrawObjFull *)t);
-    construct_actor_attached_type32_effect_unless_definition_excludes_candidate(t, 2);
+    Actor_StartFollowEffect(t, 2);
 }
 #endif

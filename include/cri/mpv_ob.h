@@ -106,7 +106,7 @@ typedef struct MpvPool {      /* 2784 bytes in Outbreak: no work in front of the
     char blk[32];             /* 0 */
     char mb[64];              /* 32 */
     char dct[1664];           /* 96 */
-    unsigned char clamp[1024]; /* 1760: mpv_clamp_table, copied by mpv_InitClampTable */
+    unsigned char clamp[1024]; /* 1760: mpv_clamp_table, copied by mpvlib_InitClip */
 } MpvPool;
 
 /* the library work area */

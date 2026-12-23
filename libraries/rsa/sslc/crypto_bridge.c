@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > crypto_bridge.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto_bridge.c */
 /* NETHTTP.BIN: RSA's SSL-C, the layer that runs the RCOM crypto component's digests, ciphers and public keys behind
    one context type. Names from the game's symbol lists. Structs and members are named by what the code does with
    them; no header of this layer exists in any source this decomp may use. */

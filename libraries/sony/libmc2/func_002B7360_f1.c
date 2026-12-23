@@ -19,7 +19,7 @@ extern char D_00223438[];
 extern char D_00223450[];
 extern const char D_00223448[];
 extern int strcmp(const char *, const char *);
-extern int test_libmc2_handle_dbc_dma_socket_ready_class(int);
+extern int test_libmc2_dbc_connection_ready(int);
 extern int func_002BAA38(int);
 extern int func_002BAA20(int, int *);
 extern int _sceMcpReadSysInfo(int);
@@ -40,7 +40,7 @@ int _sceMcFatGetInfo(int idx, MC2Info *info) {
     int t;
     int cl, cnt, i, lim, n;
 
-    if (!test_libmc2_handle_dbc_dma_socket_ready_class(idx)) return 0x81010013;
+    if (!test_libmc2_dbc_connection_ready(idx)) return 0x81010013;
     if (info) {
         info->f4 = 0;
         info->type = 0;

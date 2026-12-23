@@ -13,7 +13,7 @@ void Scissortail_LaunchOffWall(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(t, 0x22);
+        Scissortail_StartMotion(t, 0x22);
         {
             s32 frames = 20;
             f32 k = 7.0f;
@@ -26,30 +26,30 @@ void Scissortail_LaunchOffWall(Thing *t) {
         break;
     case 1:
         t->forward[1] -= t->accel[1];
-        func_003404F0(t->pos, t->pos, t->forward);
+        Vec3_Add(t->pos, t->pos, t->forward);
         if (--t->timer0 > 0) {
             scis->surfaceNormal[1] -= D_00239D7C;
             flvecNormalize(scis->surfaceNormal);
-            build_up_alignment_quaternion_for_one_or_two_modes_candidate(scis->alignment, scis->surfaceNormal, 1);
+            Quat_AlignToAxis(scis->alignment, scis->surfaceNormal, 1);
         } else if (t->timer0 == 0) {
             t->forward[2] = 0.0f;
             t->forward[0] = 0.0f;
             scis->surfaceNormal[1] = -2.0f;
             flvecNormalize(scis->surfaceNormal);
-            build_up_alignment_quaternion_for_one_or_two_modes_candidate(scis->alignment, scis->surfaceNormal, 1);
+            Quat_AlignToAxis(scis->alignment, scis->surfaceNormal, 1);
         }
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++;
             t->noFloor = 1;
-            select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(t, 0x23);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Scissortail_StartMotion(t, 0x23);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
             t->unkC40 = t->pos[1] - scis->floorY;
             if (t->unkC40 == 0.0f) {
                 t->unkC40 = D_00239E14;
             }
-            t->unkBA3 = 0;
-            Char_BounceHeadingOffWall(t, scis->surfaceNormal);
-            derive_actor_ballistic_duration_from_global_acceleration_height_and_initial_velocity(
+            t->posture = 0;
+            Char_BounceHeadingOffWall(&t->actor, scis->surfaceNormal);
+            Scissortail_StartJumpOrFall(
                 t, t->unkC40, t->forward[1]);
         }
         break;
@@ -61,7 +61,7 @@ void Scissortail_LaunchOffWall(Thing *t) {
             t->pos[1] = scis->floorY;
             Scissortail_SetAction(t, 4, 0);
         }
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         break;
     }
 }
@@ -83,7 +83,7 @@ void Scissortail_KnockbackAndFall(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        t->unkBA3 = 0;
+        t->posture = 0;
         t->rot[1] = Enemy_GetBearingToPlayer(t, (s8)src->kind);
         PointToPoint(&dir.x, t->pos, src->pos);
         dir.y = 0.0f;
@@ -100,14 +100,14 @@ void Scissortail_KnockbackAndFall(Thing *t) {
         if (t->unkC40 <= 0.0f) {
             t->unkC40 = D_00239E14;
         }
-        derive_actor_ballistic_duration_from_global_acceleration_height_and_initial_velocity(t, t->unkC40, 0.0f);
-        select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(t, 0x24);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Scissortail_StartJumpOrFall(t, t->unkC40, 0.0f);
+        Scissortail_StartMotion(t, 0x24);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
         t->forward[1] -= t->accel[1];
         if (--t->timer0 > 0) {
-            func_003404F0(t->pos, t->pos, t->forward);
+            Vec3_Add(t->pos, t->pos, t->forward);
         } else {
             t->pos[1] += t->forward[1];
         }
@@ -115,7 +115,7 @@ void Scissortail_KnockbackAndFall(Thing *t) {
             t->pos[1] = scis->floorY;
             Scissortail_SetAction(t, 4, 0);
         }
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         break;
     }
 }
@@ -144,13 +144,13 @@ void Scissortail_StepBackAndFall(Thing *t) {
 #else
         flvecRotY(&ofs.x, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
 #endif
-        func_003404F0(t->pos, t->pos, &ofs.x);
+        Vec3_Add(t->pos, t->pos, &ofs.x);
         PointToPoint(&dir.x, t->pos, src->pos);
         t->unkC40 = t->pos[1] - scis->floorY;
         if (t->unkC40 <= 0.0f) {
             t->unkC40 = D_00239E14;
         }
-        derive_actor_ballistic_duration_from_global_acceleration_height_and_initial_velocity(t, t->unkC40, 0.0f);
+        Scissortail_StartJumpOrFall(t, t->unkC40, 0.0f);
         dir.y = 0.0f;
         len = flvecCalcLength(&dir.x);
         if (len != 0.0f) {
@@ -161,17 +161,17 @@ void Scissortail_StepBackAndFall(Thing *t) {
             t->forward[2] = 0.0f;
             t->forward[0] = 0.0f;
         }
-        select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(t, 0x24);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Scissortail_StartMotion(t, 0x24);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
         t->forward[1] -= t->accel[1];
-        func_003404F0(t->pos, t->pos, t->forward);
+        Vec3_Add(t->pos, t->pos, t->forward);
         if (--t->timer1 < 0) {
             t->pos[1] = scis->floorY;
             Scissortail_SetAction(t, 4, 0);
         }
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         break;
     }
 }
@@ -188,29 +188,29 @@ void Scissortail_StepSurfaceTurn(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2] = 4;
-        t->unkC82 = 1;
-        select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(t, 0xA);
+        t->skipRootMotion = 1;
+        Scissortail_StartMotion(t, 0xA);
         break;
     case 1:
         t->act[2] = 4;
-        t->unkC82 = 1;
-        select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(t, 0xB);
+        t->skipRootMotion = 1;
+        Scissortail_StartMotion(t, 0xB);
         break;
     case 2:
         t->act[2] = 5;
-        t->unkC82 = 1;
-        select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(t, 0xA);
+        t->skipRootMotion = 1;
+        Scissortail_StartMotion(t, 0xA);
         break;
     case 4:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
-            t->unkC82 = 1;
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
+            t->skipRootMotion = 1;
             t->prevAct[0] = t->act[0];
             t->prevAct[1] = t->act[1];
             t->act[1] = t->act[3];
             t->act[2] = 1;
             t->act[3] = 0;
-            map_signed_response_kind_to_motion8_9_or_zero_and_activate(t, (s8)t->act[1]);
-            build_up_alignment_quaternion_for_one_or_two_modes_candidate(
+            Scissortail_StartMotion8Or9(t, (s8)t->act[1]);
+            Quat_AlignToAxis(
                 sw->alignment, sw->surfaceNormal, (s8)t->posture);
             memset(t->rootMove, 0, sizeof(t->rootMove));
             snap_actor_to_support((DrawObjFull *)t);
@@ -218,8 +218,8 @@ void Scissortail_StepSurfaceTurn(Thing *t) {
         }
         break;
     case 5:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
-            t->unkC82 = 1;
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
+            t->skipRootMotion = 1;
             t->prevAct[0] = t->act[0];
             t->prevAct[1] = t->act[1];
             t->act[1] = t->act[3];
@@ -230,8 +230,8 @@ void Scissortail_StepSurfaceTurn(Thing *t) {
             } else {
                 t->posture = 1;
             }
-            map_signed_response_kind_to_motion8_9_or_zero_and_activate(t, (s8)t->act[1]);
-            build_up_alignment_quaternion_for_one_or_two_modes_candidate(
+            Scissortail_StartMotion8Or9(t, (s8)t->act[1]);
+            Quat_AlignToAxis(
                 sw->alignment, sw->surfaceNormal, (s8)t->posture);
             memset(t->rootMove, 0, sizeof(t->rootMove));
             t->tellOthers = 7;
@@ -239,33 +239,33 @@ void Scissortail_StepSurfaceTurn(Thing *t) {
         break;
     case 0xA:
         t->act[2] = 4;
-        t->unkC82 = 1;
-        select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(t, 0xD);
+        t->skipRootMotion = 1;
+        Scissortail_StartMotion(t, 0xD);
         break;
     case 0xB:
         t->act[2] = 4;
-        t->unkC82 = 1;
-        select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(t, 0xF);
+        t->skipRootMotion = 1;
+        Scissortail_StartMotion(t, 0xF);
         break;
     case 0xC:
         t->act[2] = 5;
-        t->unkC82 = 1;
-        select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(t, 0xD);
+        t->skipRootMotion = 1;
+        Scissortail_StartMotion(t, 0xD);
         break;
     case 0x14:
         t->act[2] = 4;
-        t->unkC82 = 1;
-        select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(t, 0xC);
+        t->skipRootMotion = 1;
+        Scissortail_StartMotion(t, 0xC);
         break;
     case 0x15:
         t->act[2] = 4;
-        t->unkC82 = 1;
-        select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(t, 0xE);
+        t->skipRootMotion = 1;
+        Scissortail_StartMotion(t, 0xE);
         break;
     case 0x16:
         t->act[2] = 5;
-        t->unkC82 = 1;
-        select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(t, 0xC);
+        t->skipRootMotion = 1;
+        Scissortail_StartMotion(t, 0xC);
         break;
     }
     t->mtx[12] = t->pos[0];

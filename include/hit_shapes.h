@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > hit_shapes.h */
 #ifndef HIT_SHAPES_H
 #define HIT_SHAPES_H
 
@@ -6,23 +7,11 @@
 
 #include "common.h"
 #include "object.h"
-
-/* What an actor is registered as for the frame's pushing (HitEntry.kind). Characters and NPCs register as 1, enemies as
-   2 (the actors' own update code does it: Actor_QueueTagged for
-   characters and NPCs, enqueue_work_pointer_with_tags2_7 for enemies). */
-enum HitKind {
-    HIT_KIND_CHARACTER = 1,
-    HIT_KIND_ENEMY = 2
-};
+#include "enums/hit_kind.h"
+#include "enums/hit_shape_kind.h"
 
 /* A byte that names a bone of the actor's model: this value means no bone. */
 #define NO_BONE 0xFF
-
-/* What a hit shape is (ShadowDef.kind): one sphere, or a capsule between two points. */
-enum HitShapeKind {
-    HIT_SHAPE_SPHERE = 0,
-    HIT_SHAPE_CAPSULE = 1
-};
 
 /* The definition of an actor's hit shape and blob shadow, as the actor's shadowDef points at it. Each end point of the
    shape is taken from two bones of the actor's model (an offset from each; 0xFF for a bone not used). The shape's
@@ -63,10 +52,10 @@ extern HitEntry D_00386650[];      /* the actors registered this frame (D_0023BD
 extern HitPush gHitPushes[];        /* per entry: how far it was pushed this frame */
 
 /* actor_pushing.c */
-void update_all_hit_shapes(void);
+void Actors_UpdatePushing(void);
 u8 resolve_body_overlap(DrawObjFull *o, HitShape *shape, u16 mask, s8 i);
 void push_actor_pair_apart(s8 ki, s8 kj, f32 *push);
-u8 get_actor_weight(void *actor);
+u8 Actor_GetPushWeight(void *actor);
 
 /* hit_shape_building.c */
 void get_shape_point(DrawObjFull *o, f32 *out, u8 bone1, u8 bone2, f32 *offset1, f32 *offset2);
@@ -87,7 +76,7 @@ u8 test_capsule_sphere_overlap(f32 radius, HitShape *capsule, const f32 *center,
 u8 test_capsule_capsule_overlap(HitShape *a, HitShape *b, f32 *push);
 void scale_push_to_depth(f32 reach, f32 distance, f32 *direction, f32 *push);
 void find_closest_point_on_segment(f32 length, f32 *start, f32 *end, f32 *dir, f32 *point, f32 *out);
-s32 get_push_past_sphere(f32 *p, f32 *center, f32 *dir, f32 *out, f32 radius);
+s32 Vec3_PushPastSphere(f32 *p, f32 *center, f32 *dir, f32 *out, f32 radius);
 
 /* push_walls.c (enemy_ai.h still declares set_push_wall and clear_push_wall under their old names) */
 void set_push_wall(s8 kind, DrawObjFull **actor);

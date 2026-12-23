@@ -7,44 +7,11 @@
 
 #include "cngnet.h"
 #include "capcom/net_state.h"
-
-extern NetDevice DeviceWork[NET_DEV_COUNT];
-
-extern s32 Device_driver_rollbacked;
-
-extern s32 Device_get_usb_id_r_no;
-
-extern s32 INET_AVETCP_LOCATION;
-
-extern s32 INET_USBSRCH_LOCATION;
-
-extern s32 Sce_device_list[];
-
-extern u8 Search_sif[];
-
-extern char lit_347_0036CE08[];
-
-extern char lit_456_0036CE10[];
-
-void InetSramInitialize();
-f32 CngNetTimeGet(void);
-void CnInetNetworkInitialize_online(void);
-extern s8 InetGame[];
-extern u8 ConnWork[];            /* +4: the session's socket */
-void mcsls_init(int sock, s8 me, u8 num);
-void mcsls_run_game_move(void);
-
-void DeviceSelectInitialize();
-
-s32 DeviceUpdateStatus(void);
-
-void bind_rpc_blocking();
+#include "kernel.h"
+#include "device_and_session_start_decls.h"
 
 void module_load_00232F60();
 
-s32 module_loadhigh();
-
-int sceSifSearchModuleByName();
 
 /* Sets up the network devices at start-up: resets all network settings, loads the AVE TCP module, copies Sony's
    device list into the device table when its module is loaded, loads the USB device searcher, binds its RPC
@@ -72,17 +39,12 @@ int DeviceModuleInitialize_blocking(void) {
     return 0;
 }
 
-extern u8 aRecvBuff[], aSendBuff[], aRecvUserBuff[];
-#ifdef VERSION_F2
-void f2_func_001CC130(void);
-#endif
-
 /* Sets up the three message buffers of a peer-to-peer session (8 KiB each) and resets its state.
    Both games. */
 // src: MH1 0x0022E2D0
 void CngNetMcsP2PInit(CNGP2P *p) {
 #ifdef VERSION_F2
-    f2_func_001CC130();
+    mcsls_preinit();
 #endif
     CngNet_MSG_Init(&p->rxm, aRecvBuff, 8192);
     CngNet_MSG_Init(&p->txm, aSendBuff, 8192);
@@ -93,13 +55,13 @@ void CngNetMcsP2PInit(CNGP2P *p) {
     p->x17C = 0;
 }
 
+/* match: common subexpressions off: with them on, InetGame's two bytes are read once and kept in registers. */
+#pragma push
+#pragma opt_common_subs off
 /* CngSessionStart_online: in-game network library, session start online.
    Joins the session the server set up: the members in order, ourselves, and the mcs session on its socket.
    Both games. */
 // src: MH1 0x0022E350
-#ifdef NON_MATCHING /* 3 differ: the original sets the host flag with li and movn, this compiles to a compare */
-#pragma push
-#pragma opt_common_subs off
 void CngSessionStart_online(CNGP2P *p) {
     int i;
 
@@ -112,12 +74,11 @@ void CngSessionStart_online(CNGP2P *p) {
     for (i = 0; i < ((char *)InetGame)[0]; i++) {
         p->order[i] = i;
     }
-    p->isHost = (InetGame[1] != 0) ? 0 : 1;
+    p->isHost = (InetGame[1] == 0) ? CNG_TRUE : CNG_FALSE;
     p->start = CngNetTimeGet();
     p->elapsed = 0;
-    mcsls_init(*(s32 *)(ConnWork + 4), InetGame[1], InetGame[0]);
+    mcsls_init(gConnSocket[0], InetGame[1], InetGame[0]);
     mcsls_run_game_move();
     p->state = 3;
 }
 #pragma pop
-#endif

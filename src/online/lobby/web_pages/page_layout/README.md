@@ -36,15 +36,14 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `Layout_MergeColumns` | Merges a row's column edges into the table's (both n long): a fixed (WIDTH) edge wins, and the columns after a moved edge move with it |
 | `Layout_MeasureColumns` | From a table's first row, on the pass given by measure: works out the column widths from what is in the cells, sets each cell's place and width, and returns ... |
 | `Layout_CellInput` | Places a form field w wide in the current table cell: while the page is measured, adds the field's box to the cell's widest and narrowest widths; after that, ... |
-
-Drafts that do not match the game yet: `Layout_SpreadColumns`.
+| `Layout_SpreadColumns` | MH2's Layout_SpreadColumns: gives a table's spare width to its columns by their widest and narrowest content |
 
 ### [centring_and_page_height.c](centring_and_page_height.c)
 
 | Function | What it does |
 |---|---|
-| `lower_page_bottom` | On the drawing pass, lowers the page's bottom to the pen's when that is further down |
-| `get_centre_offset` | The x offset that centres the line while &lt;CENTER> or a centred &lt;DIV> is open, else 0 |
+| `set_MAX_Y_SIZE` | On the drawing pass, lowers the page's bottom to the pen's when that is further down |
+| `get_center_data` | The x offset that centres the line while &lt;CENTER> or a centred &lt;DIV> is open, else 0 |
 
 ### [inputs_and_lists.c](inputs_and_lists.c)
 
@@ -60,7 +59,7 @@ Drafts that do not match the game yet: `Layout_SpreadColumns`.
 
 | Function | What it does |
 |---|---|
-| `set_font_widths` | The widths of a full and a half-width character at the current font size, bold or not |
+| `DispFontSize` | The widths of a full and a half-width character at the current font size, bold or not |
 | `next_line` | Goes to the next line; the page stays on the last of its 1000 |
 | `next_line_at` | The same, moving \*linePtr with it |
 | `wrap_to_next_line` | Wraps to the next line and returns the x it starts at; the second pass keeps the finished line's width, its left edge plus x |
@@ -70,15 +69,15 @@ Drafts that do not match the game yet: `Layout_SpreadColumns`.
 | `add_nbsp_char` | Adds a space for &nbsp; to the line and moves the pen by a half-width character |
 | `add_one_byte_char` | Adds the one-byte character at \*src to the line, a tab as a space |
 | `place_line_text` | Places the text collected for the line, if there is any, and starts the next run where it ends |
-| `lay_out_text` | Lays out the waiting text; what follows goes on from its end |
-| `lay_out_text_and_end_line` | Lays out the waiting text and ends the line |
-| `lay_out_text_and_end_nonempty_line` | Lays out the waiting text and ends the line unless it is empty |
+| `tagoutprintf3` | Lays out the waiting text; what follows goes on from its end |
+| `tagoutprintf4` | Lays out the waiting text and ends the line |
+| `tagoutprintf6` | Lays out the waiting text and ends the line unless it is empty |
 | `wrap_to_next_line_in_cell` | As wrap_to_next_line, with the pen and the indent of the table cell |
 | `place_line_text_in_cell` | As place_line_text, with the pen of the table cell |
-| `end_line_in_cell` | Ends the line in a table cell; an empty one is as high as a character |
-| `lay_out_text_in_cell` | lay_out_text in a table cell: also keeps the height of the cell's text |
-| `lay_out_text_and_end_cell_line` | lay_out_text_and_end_line in a table cell |
-| `lay_out_text_and_end_nonempty_cell_line` | lay_out_text_and_end_nonempty_line in a table cell |
+| `tagoutprintf_cr_t` | Ends the line in a table cell; an empty one is as high as a character |
+| `Layout_TextInCell` | tagoutprintf3 in a table cell: also keeps the height of the cell's text |
+| `tagoutprintf4_t` | tagoutprintf4 in a table cell |
+| `Layout_TextAndEndNonemptyCellLine` | tagoutprintf6 in a table cell |
 
 ### [page_size.c](page_size.c)
 
@@ -128,6 +127,6 @@ Drafts that do not match the game yet: `Layout_SpreadColumns`.
 
 | Function | What it does |
 |---|---|
-| `tagoutprintf2` | Hands the text the tag parser has buffered (text, gTagParser->len bytes) on to lay_out_text to be laid out, as the parser reaches a tag |
+| `tagoutprintf2` | Hands the text the tag parser has buffered (text, gHtml->textLen bytes) on to tagoutprintf3 to be laid out, as the parser reaches a tag |
 
 Made by `tools/signs.py`.

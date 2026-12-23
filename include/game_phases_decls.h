@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > game_phases_decls.h */
 #ifndef GAME_PHASES_DECLS_H
 #define GAME_PHASES_DECLS_H
 

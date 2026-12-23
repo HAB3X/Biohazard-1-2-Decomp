@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > func_00BADA68_2.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BADA68_2.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
    crypto_sslc_rsa_private_encrypt: RSA private-key encryption through RCOM's PK layer. */
 

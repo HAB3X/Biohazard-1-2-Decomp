@@ -17,7 +17,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `RustedRods_RunFirstStepTable` | Runs the step of the first step table while the thing that spawned the rods is shown; otherwise hides the rods and starts action 5 |
 | `RustedRods_SyncMotion` | Enters action 4 when Queen Leech does, or switches to and advances the rod motion matching Queen Leech's frame |
 | `RustedRods_Hide` | Hides the rods |
-| `func_0055EF20` | Runs the step of the second step table while the thing that spawned the rods is shown; otherwise hides the rods and starts action 5 |
+| `RustedRods_RunSecondStepTable` | Runs the step of the second step table while the thing that spawned the rods is shown; otherwise hides the rods and starts action 5 |
 | `RustedRods_FallAndStrike` | Counts down, drops a visible rod cluster with hit collision 0x48 and landing sound while Queen Leech stays in phase 1, then hides it again in action 3 |
 
 ### [rusted_rods_f1.c](rusted_rods_f1.c)

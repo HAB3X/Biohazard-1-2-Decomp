@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > func_00BF2198.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BF2198.c */
 /* netdnas: sets a multiprecision integer's length from its highest nonzero word at or below the given one. */
 
 #include "rcom/netdnas_bsafe.h"

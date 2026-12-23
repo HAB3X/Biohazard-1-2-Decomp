@@ -26,15 +26,11 @@ extern u8 gAdxsndPartition[];
 void start_default_room_archive(void);
 void init_bgm_and_voice_archives(void);
 void initialize_adxsnd_archive_descriptor(void);
-s32 sprintf(char *dst, const char *fmt, ...);
-s32 strlen(const char *s);
-char *strupr(char *s);
 s32 find_data_archive_member(const char *path);
 void load_room_part_partition(const char *name, RoomPart *part, s32 unused);
-char *strcpy(char *dst, const char *src);
-char *strrchr(const char *s, s32 c);
 
 #ifdef VERSION_F2
+/* File 2 only. */
 const char *gNetbio00Names[28] = {
     "ROMDATA_AFS",
     "R006_AFS",
@@ -66,6 +62,7 @@ const char *gNetbio00Names[28] = {
     NULL,
 };
 
+/* File 2 only. */
 const char *gNetbio01Names[4] = {
     "ADXSND_AFS",
     "BGM_AFS",
@@ -73,6 +70,7 @@ const char *gNetbio01Names[4] = {
     NULL,
 };
 #else
+/* File 1 only. */
 const char *gNetbio00Names[14] = {
     "ROMDATA_AFS",
     "R001_AFS",
@@ -90,6 +88,7 @@ const char *gNetbio00Names[14] = {
     NULL,
 };
 
+/* File 1 only. */
 const char *gNetbio01Names[11] = {
     "ADXSND_AFS",
     "BGM_AFS",
@@ -104,6 +103,7 @@ const char *gNetbio01Names[11] = {
     NULL,
 };
 
+/* File 1 only. */
 const char *gNetbio02Names[6] = {
     "MOVIE001_AFS",
     "MOVIE002_AFS",

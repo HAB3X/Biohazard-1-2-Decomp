@@ -1,5 +1,5 @@
-// cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > crypto > asn1 > t_x509.c */
+// cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > asn1 > t_x509.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (t_x509.c).
    ASN1_UTCTIME_print: prints a certificate time as a date; the only function of t_x509.c this build contains. */
 

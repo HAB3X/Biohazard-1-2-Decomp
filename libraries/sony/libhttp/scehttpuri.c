@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > sony > libhttp > scehttpuri.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpuri.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpuri.c). URI parsing, rebuilding, cloning and resolution of a
    relative URI. */
 

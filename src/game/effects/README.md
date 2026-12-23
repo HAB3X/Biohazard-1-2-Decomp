@@ -145,6 +145,7 @@ Drafts that do not match the game yet: `Effect_SampleTrackPose`.
 | Function | What it does |
 |---|---|
 | `Effect_UpdateScatteredFragment` | One step of a scattering pose work: turns it by its spin, moves it by its speed (which accelerates), shrinks its scale once its time is up and ends it when the ... |
+| `func_005BD7D0` | Runs the effect's step from jtbl_0071A330: Effect_PlaceOnOwnerJoint, Effect_UpdateParts, Effect_FreePartsAndSlotDF2 |
 | `Effect_PlaceOnOwnerJoint` | Places the effect on a joint of the actor it follows: the offset from the table (z -10 and the effect turned half a circle for kind 1) is turned by the actor's ... |
 
 ### [effect_spark_start_f1.c](effect_spark_start_f1.c)
@@ -178,20 +179,20 @@ Drafts that do not match the game yet: `Effect_SampleTrackPose`.
 
 | Function | What it does |
 |---|---|
-| `build_render_work_matrix_from_short_angles_and_position_candidate` | t's matrix from its angles and position |
+| `build_matrix_from_rotation_and_position` | t's matrix from its angles and position |
 | `Effect_SetTint` | Gives effect p and its parts the colour (r, g, b) at full strength (flag 0x40) |
 | `Effect_SetDefaultTint` | Gives effect e the default colour and size from the global colour table, then sets flag 0x100 |
 | `Effect_SelectVariant` | Sets an effect's kind and its variant (-1: a random one of the kind's) |
 | `Effect_FindDefinition` | The definition (and its parts) of effect n |
 | `Effect_SpawnPlayerFollowers` | In scenario 0x18, makes three of effect 0x21 that follow a player, each a different joint |
 | `Effect_ShowFromMask` | Shows effect p while its bit in the global effect mask is set, and hides it otherwise |
-| `request_actor_bank_twelve_sound_at_explicit_position_when_actor_tags_present` | Plays sound a of the effects' sound bank at position b, for an owner that has a sound tag or variant set |
+| `play_bank_12_sound_when_tagged` | Plays sound a of the effects' sound bank at position b, for an owner that has a sound tag or variant set |
 | `Vec3_RotateAroundY` | Turns the vector v round the y axis by ang, where 0x10000 is a full turn |
 | `Effect_UpdateParts` | Updates an effect: samples every part's transform, advances its frame, ages it by 2 and goes to step 2 once its time has run out |
 | `Eff_SamplePieceChannels` | Samples every type-11 channel of a piece's track list at the effect's frame as 1 - value / 16 into scale |
 | `Eff_StepFacingParts` | Frees a facing effect when its lifetime ends, otherwise samples its parts and offsets their yaw by camera angle |
 
-Drafts that do not match the game yet: `func_005B99B0`.
+Drafts that do not match the game yet: `Effect_SpawnCharacterSplashes`.
 
 ### [effects_f2.c](effects_f2.c)
 
@@ -200,10 +201,14 @@ Drafts that do not match the game yet: `func_005B99B0`.
 | Function | What it does |
 |---|---|
 | `Effect_UpdateOnJoint` | Updates an effect on a joint of its character for one frame: takes the joint's matrix (for kind 3 only its position), samples every part's transform and ages ... |
+| `func_0055FC40` | Runs the effect's step from jtbl_007179C8: func_0055FC60, Effect_WaitThenFall, Effect_UpdateFalling |
+| `func_0055FC60` | Step 0: goes to step 1 hidden; with a count in byte 5, shrinks its scale by a fifth for each and sets bit 0x100 of 0x23E |
 | `Effect_WaitThenFall` | Counts down an effect's timer; below zero, shows the effect and runs its last step (2) |
 | `Effect_ReturnToPool` | Returns an effect to the pool |
+| `func_00563720` | Runs the spark's step from jtbl_00717CE8: func_00563740, Effect_UpdateDriftingFragment, Effect_Release |
+| `func_00563740` | Starts a drifting spark, as File 1's Effect_InitSpark: shown at its start with two random spins, for 5 frames before it fades |
 | `Effect_UpdateDriftingFragment` | Moves a drifting spark or fragment one frame (turning, moving and speeding up); after its life it fades out, and it ends when it has faded or hits the scene |
-| `func_00627AC0` | Sets a new effect's model and resets its three scale values, its colour, its two float parameters and the diagonal of its matrix to 1 |
+| `Effect_ResetModelAndScale` | Sets a new effect's model and resets its three scale values, its colour, its two float parameters and the diagonal of its matrix to 1 |
 | `Effect_AdjustPartFade` | Adds delta to every channel of an effect's parts and keeps each channel between 0 and 1 |
 
 ### [landing_effects_f2.c](landing_effects_f2.c)

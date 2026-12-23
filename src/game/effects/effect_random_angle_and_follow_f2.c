@@ -8,6 +8,7 @@
 #include "options.h"
 #include "rwork.h"
 #include "enemy.h"
+#include "enums/actor_type.h"
 void Effect_PushPartTowardCamera(f32 dist, RenderWork *rw, RenderChild *part);
 void Effect_UpdateWithSound(RenderWork *rw);
 s32 Effect_Free();
@@ -94,7 +95,7 @@ void Effect_FollowParentAndPlaySound(RenderWork *rw) {
     if (rw->unkB == 0) {
         if (owner != NULL) {
             rw->unkB = 1;
-            if (rw->unk24->type == 0) {
+            if (rw->unk24->type == ACTOR_TYPE_PLAYER) {
                 rw->unk4 = 1;
                 rw->unk23C = 4;
             } else {

@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > copy in netdnas > func_00BD8D10.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BD8D10.c */
 /* netdnas: adds a session to the context's session cache, taking a reference; a session already cached is released
    instead. When the cache is over its limit, the oldest sessions are removed. Returns 1 when the session is new. The
    source path is ./ssl/ssl_sess.c. SSL-C 2.1.0, the overlay's SSL library.

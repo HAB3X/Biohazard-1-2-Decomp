@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > func_00BE8E20.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BE8E20.c */
 /* netdnas: points at a BER element's unsigned INTEGER without its leading zero bytes; empty or negative is an error. */
 
 #include "rcom/netdnas_bsafe.h"

@@ -9,22 +9,9 @@
 #include "capcom/ave.h"
 #include "capcom/net_tcp.h"
 #include "capcom/net_sockets.h"
-
-extern char PppAtScript0[256];
-
-extern char PppAtScript1[256];
-
-extern u8 Initialized_flags[NET_STARTED_COUNT];
-
-extern s32 Inet_interface_problem_status;
-
-extern s32 Inet_interface_problem_disable;
-
-extern s32 Inet_interface_status;
-
-extern s32 Inet_device_change_num;
-
-extern u8 Inet_device_change_flag;
+#include "collection_f2.h"
+#include "online_lobby_friends_and_mail_decls.h"
+#include "net_interface_ave_decls.h"
 
 char _ConexScriptBase[256] =
     "send \"ATZ\\r\"\n"
@@ -54,9 +41,6 @@ const char gModemChatDefault[33] =
     "send \"error!\\r\"\n"
     "wait \"OK\\r\\n\",3\n";
 
-char *strcat(char *dst, char *src);
-
-s32 sprintf(char *dst, char *fmt, ...);
 
 s32 CpInetTerminate(void);
 

@@ -18,13 +18,14 @@
 #include "task.h"
 #include "gamma_hunter.h"
 #include "gamma_hunter_f1.h"
+#include "enemy_update.h"
+#include "regis_licker.h"
+#include "enums/act_gamma_hunter.h"
 
-extern u8 gFrameStep;
-s32 Thing_TakeCandidateTarget(Thing *t);
 #ifdef VERSION_F2
 /* File 2 takes the target with its own routine. */
-s32 func_0057E600(Thing *t);
-#define Thing_TakeCandidateTarget func_0057E600
+s32 Enemy_TakeCachedTarget(Thing *t);
+#define Enemy_TakeCandidateTarget Enemy_TakeCachedTarget
 #endif
 
 /* Action 2, step 3: reaches for its target with one attack motion and its sound; when the motion ends it goes back
@@ -40,13 +41,13 @@ void GammaHunter_GrabAttackStep(Thing *o) {
             o->parts[33] &= 0xFE;
             GammaHunter_PlayMotion(o, 0x13, 0.0f);
             o->grabAnswer = 0;
-            attach_contact_descriptor_from_three_banks_to_owner_packet(o, 0x68, 1);
+            Sound_StartFromBank(o, 0x68, 1);
             break;
         case 1:
-            if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+            if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
                 GammaHunter_StartAction(o, 1, 3);
             } else if (o->grabAnswer == 1) {
-                if (Thing_TakeCandidateTarget(o)) {
+                if (Enemy_TakeCandidateTarget(o)) {
 #ifdef VERSION_F2
                     o->enemyFlags |= 0x2000;
 #endif
@@ -55,7 +56,7 @@ void GammaHunter_GrabAttackStep(Thing *o) {
             }
             break;
         }
-        if (o->act[0] != 2) {
+        if (o->act[0] != GAMMA_HUNTER_ACT_ATTACK) {
             o->timer0 = 0x168 / gFrameStep;
         }
     }
@@ -74,13 +75,13 @@ void GammaHunter_GrabAttackOtherStep(Thing *o) {
             o->parts[33] &= 0xFE;
             GammaHunter_PlayMotion(o, 0x18, 0.0f);
             o->grabAnswer = 0;
-            attach_contact_descriptor_from_three_banks_to_owner_packet(o, 0x69, 1);
+            Sound_StartFromBank(o, 0x69, 1);
             break;
         case 1:
-            if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+            if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
                 GammaHunter_StartAction(o, 1, 3);
             } else if (o->grabAnswer == 1) {
-                if (Thing_TakeCandidateTarget(o)) {
+                if (Enemy_TakeCandidateTarget(o)) {
 #ifdef VERSION_F2
                     o->enemyFlags |= 0x2000;
 #endif
@@ -89,7 +90,7 @@ void GammaHunter_GrabAttackOtherStep(Thing *o) {
             }
             break;
         }
-        if (o->act[0] != 2) {
+        if (o->act[0] != GAMMA_HUNTER_ACT_ATTACK) {
             o->timer0 = 0xB4 / gFrameStep;
         }
     }

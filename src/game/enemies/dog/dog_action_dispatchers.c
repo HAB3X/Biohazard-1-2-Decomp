@@ -10,11 +10,10 @@
 #include "gamedecl.h"
 #include "dog.h"
 #include "enemy_update.h"
+#include "gamma_hunter_f1.h"
+#include "regis_licker.h"
+#include "game_enemies_dog_decls.h"
 
-extern u8 gEnemySetsDead[];
-extern void (*jtbl_006DA910[])(Thing *t);
-extern void (*jtbl_006DA930[])(Thing *t);
-extern void (*jtbl_006DA950[])(Thing *t);
 
 /* Action 3 of the dog, hurt: raises the hurt flag of its set, shows it at full colour on the first step and runs the
    step from the table.
@@ -58,11 +57,8 @@ void Dog_RunHiddenAction(Thing *t) {
     }
     jtbl_006DA950[t->act[1]](t);
 }
-s32 Thing_PickTarget(Thing *t, s32 a);
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-void activate_actor_animation_track_banks(Thing *t);
-s32 get_first_room_owner(u16 room);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
+s32 get_first_room_owner(s32 room);
+void Enemy_SendChangedMessage(Thing *t, s32 a);
 extern u8 D_0071A05A[];
 extern u8 gEnemySetsReleased[];
 
@@ -76,18 +72,18 @@ void Dog_StartDown(Thing *t);
 void Dog_WaitForSignalStep(Thing *t) {
     t->moveFlags |= 5;
     t->noFloor = 1;
-    t->unkC82 = 1;
+    t->skipRootMotion = 1;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
         t->visible = 0;
         break;
     case 1:
-        if (gGame.playerNo == get_first_room_owner(t->scenario)) {
+        if (gGame.playerNo == get_first_room_owner(t->room)) {
             if (gEnemySetsReleased[t->set * 0x60] != 0) {
                 t->unkC2B = 2;
                 D_0071A05A[t->set * 0x60] = 2;
-                conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x32);
+                Enemy_SendChangedMessage(t, 0x32);
                 Dog_StartAction(t, 5, 1);
             }
         }
@@ -104,13 +100,14 @@ void Dog_Flinch(Thing *t) {
         Dog_ChangeMotion(t, t->act[3] + 0x1C, 0.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             Dog_ChooseAfterHit(t);
         }
         break;
     }
 }
 
+/* NOT USED BY FILE 2: its own is in game/enemies/dog/dog_f2.c. */
 /* Plays the dog's fall motion 0x26 (File 2's copy, in dog_f2.c, plays 0x22), then goes down with Dog_StartDown, which
    picks the step by its health and its set's flag.
    File 1 only. */
@@ -123,16 +120,14 @@ void Dog_PlayFallMotion(Thing *t) {
         Dog_ChangeMotion(t, VER(0x26, 0x22), 0.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             Dog_StartDown(t);
         }
         break;
     }
 }
 
-extern u8 gFrameStep;
 extern f32 gEnemySpeeds[][3];
-extern void (*jtbl_006DA900[])(Thing *t);
 
 /* Action 2 of the dog, attacking: on the first step shows it at full colour, then runs the step from the table.
    File 1 only. */
@@ -155,14 +150,14 @@ void Dog_MoveStep0(Thing *t) {
     case 0:
         t->act[2]++;
         Dog_ChangeMotion(t, t->act[3], 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             if (--t->timer1 <= 0) {
                 Dog_PickIdleStep(t);
             }
-        } else if (Thing_PickTarget(t, 250)) {
+        } else if (Enemy_PickTarget(t, 250)) {
             Dog_StartMoveStep3(t);
         }
         break;
@@ -171,7 +166,7 @@ void Dog_MoveStep0(Thing *t) {
         Dog_ChangeMotion(t, 0x10, 0.0f);
         break;
     case 6:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->act[2] = 0;
         }
         break;
@@ -179,7 +174,6 @@ void Dog_MoveStep0(Thing *t) {
     select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(t, 0);
 }
 
-s16 S16_ClampAbs(s16 v, s16 limit);
 
 /* Action 1, step 7: moves with motion 7, turning toward the target, until the wait ends or the target is more than 500
    units away.
@@ -190,7 +184,7 @@ void Dog_MoveStep7(Thing *t) {
         case 0:
             t->act[2]++;
             Dog_ChangeMotion(t, 7, 0.0f);
-            activate_actor_animation_track_banks(t);
+            Actor_SetTrackRestartMarks(t);
             break;
         case 1:
             if (--t->timer1 < 0) {
@@ -200,7 +194,7 @@ void Dog_MoveStep7(Thing *t) {
             } else {
                 t->rot[1] += S16_ClampAbs(t->targetAngle, 0x5B);
             }
-            tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow][0]);
+            Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
             break;
         }
     }
@@ -215,10 +209,10 @@ void Dog_TurnToTargetStep(Thing *t) {
         case 0:
             t->act[2]++;
             Dog_ChangeMotion(t, 0x13, 0.0f);
-            t->unk9A = t->targetAngle / 0x17 * gFrameStep;
+            t->turnStep = t->targetAngle / 0x17 * gFrameStep;
             break;
         case 1:
-            tick_actor_animation_tracks_candidate(t, 1.0f);
+            Actor_AdvanceMotionTracks(t, 1.0f);
             if (t->layers[0].frame >= 34.0f) {
                 if (t->timer0 != 0) {
                     Dog_StartAction(t, 2, t->act[3]);
@@ -226,7 +220,7 @@ void Dog_TurnToTargetStep(Thing *t) {
                     Dog_StartAction(t, 1, t->act[3]);
                 }
             } else if (t->layers[0].frame > 6.0f && t->layers[0].frame < 30.0f) {
-                t->rot[1] += t->unk9A;
+                t->rot[1] += t->turnStep;
             }
             break;
         }
@@ -245,17 +239,17 @@ void Dog_WakeUpStep(Thing *t) {
         t->act[2]++;
         t->visible = 1;
         Dog_ChangeMotion(t, VER(8, 7), 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         t->timer1 = t->params[0] * 60 / gFrameStep;
         break;
     case 1:
         if (--t->timer1 < 0) {
             FIELD(t, u8, VER(0xC2B, 0xC48)) = 0;
             D_0071A05A[t->set * 0x60] = 0;
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x32);
+            Enemy_SendChangedMessage(t, 0x32);
             choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
         }
-        tick_actor_animation_tracks_candidate(t, gEnemySpeedsColumn1[t->speedRow][0]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[t->speedRow][0]);
         break;
     }
 }
@@ -269,11 +263,11 @@ void Dog_CircleTargetStep(Thing *t) {
         case 0:
             t->act[2]++;
             Dog_ChangeMotion(t, 6, 0.0f);
-            activate_actor_animation_track_banks(t);
+            Actor_SetTrackRestartMarks(t);
             if (t->act[3] != 0) {
-                t->unk9A = 0x4000;
+                t->turnStep = 0x4000;
             } else {
-                t->unk9A = -0x4000;
+                t->turnStep = -0x4000;
             }
             break;
         case 1:
@@ -282,9 +276,9 @@ void Dog_CircleTargetStep(Thing *t) {
             } else if (t->targetDist > 800.0f) {
                 choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
             } else {
-                t->rot[1] += S16_ClampAbs(t->targetAngle + t->unk9A, 0x5B);
+                t->rot[1] += S16_ClampAbs(t->targetAngle + t->turnStep, 0x5B);
             }
-            tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow][0]);
+            Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
             break;
         }
         select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(t, 1);

@@ -54,7 +54,8 @@ asm f32 Anim_LerpKeys(f32 time, f32 prevValue, f32 prevTime, f32 nextValue, f32 
  * Both games. */
 // src: MH2 0x002EC1F0
 // src: MH1 0x00171160
-asm f32 Anim_CubicKeys(f32 time, f32 prevValue, f32 prevTime, f32 prevOutSlope, f32 nextValue, f32 nextTime, f32 nextInSlope) {
+asm f32 Anim_CubicKeys(f32 time, f32 prevValue, f32 prevTime, f32 prevOutSlope, f32 nextValue, f32 nextTime,
+                       f32 nextInSlope) {
     .set noreorder
     mfc1 t0, f12
     nop

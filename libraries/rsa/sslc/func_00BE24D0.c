@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* BOTH GAMES | libraries > rsa > sslc > func_00BE24D0.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BE24D0.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_PUBKEY_set: builds a public key info record from a key, with DSA parameters when they are to be saved.
    Derived from SSLeay / OpenSSL (notice below). */

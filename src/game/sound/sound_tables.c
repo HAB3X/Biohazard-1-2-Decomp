@@ -13,10 +13,11 @@ typedef struct {
     u8 routing[4];
     u8 clipId;
     u8 tail[12];
-} SoundTableEntry;
+} TablesSoundTableEntry;
 
 #ifdef VERSION_F2
-SoundTableEntry D_006E7C90[512] = {
+/* File 2 only. */
+TablesSoundTableEntry D_006E7C90[512] = {
     { 0, 127, { 1, 0, 1, 0, 1, 0, 0, 0, 0, 0 }, 50, 0, 8,
       { 79, 0, 1, 13 }, 0, { 40, 0, 0, 0, 0, 79, 0, 0, 0, 0, 0, 0 } },
     { 0, 1, { 85, 0, 0, 0, 1, 0, 0, 0, 0, 0 }, 50, 0, 0,
@@ -1043,7 +1044,8 @@ SoundTableEntry D_006E7C90[512] = {
       { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } },
 };
 #else
-SoundTableEntry D_006E7C90[512] = {
+/* File 1 only. */
+TablesSoundTableEntry D_006E7C90[512] = {
     { 0, 255, { 1, 0, 1, 0, 1, 0, 0, 0, 0, 0 }, 18, 0, 8,
       { 79, 0, 1, 0 }, 0, { 40, 0, 0, 0, 0, 79, 0, 0, 0, 0, 0, 0 } },
     { 0, 1, { 85, 0, 0, 0, 1, 0, 0, 0, 0, 0 }, 18, 0, 0,

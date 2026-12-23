@@ -1,5 +1,6 @@
+/* BOTH GAMES | include > person_fields.h */
 /* What Character and Npc share after actor_fields.h (0xB1C to 0xDA1). Included inside those two structs only. */
-#ifdef PAL_CHARACTER
+#ifdef VERSION_F1_PAL
     u8 unk_B1C[0x30];
 #elif defined(VERSION_F2)
     u8 unk_B1C_2;                    /* 0xB1C */
@@ -79,7 +80,7 @@
     s16 headAngle[2];                /* 0xBD8 / 0xBF0: the head's angles (x, y) */
     s16 headAngleSet[2];             /* 0xBDC / 0xBF4: the same, as last set */
     struct Character *lookAt;        /* 0xBE0 / 0xBF8: who it looks at */
-#ifdef PAL_CHARACTER
+#ifdef VERSION_F1_PAL
     u8 unkBE4[4];
 #else
     u8 unkBE4[VER(0xC, 0x4)];

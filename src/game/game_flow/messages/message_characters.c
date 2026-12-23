@@ -11,12 +11,9 @@
 #include "object.h"
 #include "message.h"
 #include "gamedecl.h"
+#include "message_characters_decls.h"
 
 extern DrawObjFull *D_00360100[];       /* the players' pool */
-extern s8 D_0023BE80;                   /* how many bytes D_0070E4F0 holds */
-extern s8 D_0070E4F0[];
-extern s8 D_0023BE84;                   /* how many bytes D_0070E510 holds */
-extern s8 D_0070E510[];
 
 /* Returns the first of the 8 pool players that is not active, and sets its kind to its number. Returns NULL when all
    are in use.

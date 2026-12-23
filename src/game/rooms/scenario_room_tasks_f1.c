@@ -22,9 +22,10 @@
 s16 gBelowFreezingYawLimits[6] = { 0x2A00, 0x0D00, 0x2A00, -0x1C00, -0x2A00, -0x1C00 };
 Vec3 gBelowFreezingAmbientPos = { 5527.0f, -2308.0f, 4024.0f };
 
-/* match: reads the first parameter before the small number, as the original does.
+/* Returns v unchanged.
+   match: reads the first parameter before the small number, as the original does.
    File 1 only. */
-static inline f32 IdF32(f32 v) { return v; }
+static inline f32 Identity_F32(f32 v) { return v; }
 
 /* Where the model's sound comes from: its anchor matrix's position moved by the model's own position. */
 #define MODEL_SOUND_POS(pos, m) \
@@ -45,10 +46,10 @@ s32 advance_enemy_set_route(EnemySet *rec, EnemySetRouteWork *place, ROUTE_TARGE
     s8 from;
     s8 a;
 
-    if (lookup_direct_or_recursive_route_neighbor_and_edge_candidate(rec->room, to, (s8 *)&edge) < 0) {
+    if (Room_NextRoomOnRoute(rec->room, to, (s8 *)&edge) < 0) {
         return 0;
     }
-    advance_record_route_cursor_and_wrap_at_negative_sentinel_candidate(rec, seq);
+    EnemySet_AdvanceRouteCursor(rec, seq);
     a = seq[rec->routeNode + 1];
     from = rec->room;
     if (a < 0) {
@@ -62,7 +63,7 @@ s32 advance_enemy_set_route(EnemySet *rec, EnemySetRouteWork *place, ROUTE_TARGE
     }
     seed_record_route_work_timer(rec, place);
     Npc_SendRouteArrivePacket(rec, (u8)to, edge, random_number(1) & 7);
-    write_record40_and_optionally_send_type39_event_candidate(rec, rec->routeNode);
+    EnemySet_SetByte40AndSend(rec, rec->routeNode);
     return 1;
 }
 
@@ -230,7 +231,7 @@ void below_freezing_play_low_param_sound(ModelSoundJob *job) {
         m = job->model;
         MODEL_SOUND_POS(pos, m);
         if (job->time == 0) {
-            if (IdF32(m->param[1]) <= D_00239DC0 || m->param[2] <= D_00239DC0) {
+            if (Identity_F32(m->param[1]) <= D_00239DC0 || m->param[2] <= D_00239DC0) {
                 request_bank2_sound_remapped(pos, 0x39 + (random_number(1) & 1));
                 job->time = 4;
             }

@@ -1,6 +1,6 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* BOTH GAMES | game > scripts > scripts.c */
-/* The room script's instructions (the table at D_006E3870, by opcode). Each gets the words after
+/* The room script's instructions (the table at gScriptOpHandlers, by opcode). Each gets the words after
    the opcode and returns 0 to go on to the next instruction, 1 when it set the pc itself, or 2
    when it jumped (the interpreter re-reads the instruction at the new pc). An if-instruction
    counts a level in unk78 and, when false, skips to the matching else/endif (Script_SkipFalseIf). */
@@ -16,6 +16,15 @@
 #include "job.h"
 #include "zone.h"
 #include "gamedecl.h"
+#include "collection_f2.h"
+#include "prompt_wait_step.h"
+#include "engine_text_decls.h"
+#include "game_scripts_decls.h"
+#include "game_types.h"
+#include "shared_types.h"
+#include "src/game/game_flow/room_change/game_phases.h"
+#include "game_items_room_items_decls.h"
+#include "enums/character.h"
 
 #define CUR ((u8)gScript.cur)
 #define BIT_SET(a, n) ((a)[(u32)(n) >> 5] |= 1 << ((n) & 0x1F))
@@ -136,22 +145,11 @@ typedef struct {
 
 typedef struct {
     u8 unk0[0x11F2];
-    u16 ids[8];         /* 0x11F2: (of the zones script_op_random_filtered_type_five armed) */
+    u16 ids[8];         /* 0x11F2: (of the zones Scr_ArmZoneRandom armed) */
 } SceneArmed;           /* (D_0048AC10's view here) */
 
-typedef struct {
-    s16 x, y, w, h;
-    u32 color;
-    s16 u0, v0, u1, v1;
-} SpriteQuad;
 
-typedef struct {
-    s8 u, v, w, h;
-} PicRect;
 
-typedef struct {
-    PicRect r[12];
-} PicRects;
 
 /* Script op: if placed thing (D_003967B0[args[0]][3]) is in state args[1] and not moving. */
 typedef struct {
@@ -176,77 +174,46 @@ extern u32 gEventFlags[];        /* the event flags */
 extern u32 gGlobalFlags[];
 extern Unk3AEF50 gRoomCameras[];
 extern s8 D_0023BE14;                   /* characters in the game */
-extern DrawObjFull gPlayers[];
-extern Unk3614F0 D_003614F0[0x40];
-extern u32 D_006E3510[];        /* the message when our character can't talk */
+extern Unk3614F0 gNpcRecords[0x40];
 extern u8 D_00470090[];
 extern DiffVals D_006E36D0[];
-extern u16 gRoomCounters[0x80][0x18];
 extern void (*D_006D67A0[])(Job *j);      /* the jobs' functions by kind (us) */
 extern void (*D_006D67D0[])(Job *j);      /* (the other players, offline) */
 
 /* Script op: start job args[1] of kind args[0] for us (offline: for player 1 or 2 when they
    are "us") with args[2..6], unless it runs already. */
 extern void (*D_006D66F0[])(Job *j); /* the room's job, by room */
-extern u16 D_0048BF28[8];
 extern s16 D_0048BF18[8];
 extern RoomPair D_0048A010[][4];
 
 /* NPCs by model id: ids from 200 are the room's (gRoomNpcIds[id] + 200). */
-extern u8 gRoomNpcIds[];
 
-extern s8 D_0048AF30[];
 extern Scene294 D_0048AEA4;
-extern u8 D_006E3860[][4];      /* by difficulty: which of four choices, by a random 0-3 */
-extern s16 D_006E35F0[];
-extern PicRects D_006E3610;
-extern s8 D_003967B0[][4];
 extern PlacedView gRoomObjects[32];
 
-u32 *Script_SkipInstructions(u32 *pc, u32 n);
 void EvFlag_PutAsOurs(s32 id, u8 arg);
 void EvFlag_PutAsScenario(s32 id, u8 arg);
-void publish_selected_notification_ID_duration_and_active_record_candidate(u8 a, u16 b);
-void queue_camera_mode_five_task_parameters_and_clear_phase_candidate(f32 scale, s16 a, u8 b, s16 c);
-void RoomLightSet_Select(u8 a);
-void RoomLightSet_LightOn(u8 a);
-void RoomLightSet_LightOff(u8 a);
-void ItemPlace_Restore(s16 a);
+void Camera_AskForKind5View(f32 scale, s16 a, u8 b, s16 c);
 ItemSlot *ItemPlace_Take(s16 place);
-void ItemPlace_Show(s16 a);
-void enable_resource_alternate_create(s16 a);
 s8 ItemPlace_IsTaken(s16 a);
-void Item_TakeFromHolder(s16 a);
 Unk584500 *ItemSlot_FindOwned(s16 id, s16 *out);
 ItemSlot *ItemPlace_SetGlint(s16 place, s32 on);
-ItemSlot *ItemSlot_NewOwned(u16 owner, u16 id, s16 arg);
-void Script_SkipElse(void);
 s32 Scr_IfFlagAB(u32 *args);
-void *memset(void *p, s32 c, u32 n);
-void install_callback_record_in_mode_selected_bank_without_clearing_payload_candidate(u8 slot, u8 kind, void (*fn)(Job *j), u8 player);
+void install_job(u8 slot, u8 kind, void (*fn)(Job *j), u8 player);
 u8 resolve_resource_byte_id_table32(u8 model);
-void FlagWord_Clear(s32 row, s32 bit, s32 col);
-void FlagWord_Set(s32 row, s32 bit, s32 col);
-void Char_AddExtraItem(DrawObjFull *p, u8 slot);
-s32 script_op_add_resource_to_type7_actor(u32 *args);
-void func_00652820(u32 id);
-void set_inactive_auxiliary_descriptor_room_position_and_heading(u16 id, s32 a, f32 *pos, u16 b);
+s32 Scr_GiveCindyExtraItems(u32 *args);
+void Npc_SetUnplacedPosition(u16 id, s32 a, f32 *pos, u16 b);
 void Npc_FindRecord(u16 id, s32 a, s32 flags);
-void reset_collision_proxy_type_five_contact_status_fields_candidate(Zone *z);
-s32 is_locally_controlled_actor(DrawObjFull *o);
+void Zone_ResetKind5(Zone *z);
 #ifdef PLATFORM_PC
 u8 Char_IsOutOfGame(DrawObjFull *p, s32 a);
 #else
 s32 Char_IsOutOfGame(DrawObjFull *p, s32 a);   /* (returns u8, but this file saw s32: no masking) */
 #endif
 s32 Zone_Contains(Zone *z, f32 *p);
-void create_flag_gated_periodic_effect_task_at_source_payload_xyz_candidate(Zone *z);
+void create_periodic_effect_task(Zone *z);
 void set_first_matching_record2e_and_emit(u8 a, u8 b, u8 c);
 s32 get_first_room_owner(s32 room);
-void func_001B2C70(void);
-void func_001B2C80(void);
-s32 request_stream_or_prior_transition(s32 n, s32 bgm, s32 c);
-s32 Sprite2D_DrawTexRectScreen();
 
 /* Scr_Nop: room script command nop.
    0x00, and the unused opcodes
@@ -437,11 +404,11 @@ s32 Scr_AllCamerasOn(u32 *args) {
     return 0;
 }
 
-/* script_op_sequence_parameter_adapter: room script command, sequence parameter adapter.
+/* Scr_ForceCamera: room script command, sequence parameter adapter.
    Op 0x13.
    Both games. */
-s32 script_op_sequence_parameter_adapter(u32 *args) {
-    publish_selected_notification_ID_duration_and_active_record_candidate(args[0], args[1]);
+s32 Scr_ForceCamera(u32 *args) {
+    Camera_ForceRoomCamera(args[0], args[1]);
     return 0;
 }
 
@@ -458,10 +425,11 @@ s32 Scr_ReleaseCamera(u32 *args) {
     return 0;
 }
 
-/* script_op_condition_sequence_state_four: room script command, condition sequence state four.
+/* Scr_IfCameraKind4: room script command if camera kind 4.
+   Scr_IfCameraKind4: room script command, condition sequence state four.
    Op 0x14: if (gRoomCameras.unk25 != 4) is args[0]
    Both games. */
-s32 script_op_condition_sequence_state_four(u32 *args) {
+s32 Scr_IfCameraKind4(u32 *args) {
     s32 v = args[0];
 
     gScript.ifDepth[CUR]++;
@@ -479,11 +447,12 @@ s32 script_op_condition_sequence_state_four(u32 *args) {
     return 0;
 }
 
-/* script_op_sequence_percent_parameter: room script command, sequence percent parameter.
+/* Scr_CameraView: room script command camera view.
+   Scr_CameraView: room script command, sequence percent parameter.
    Op 0x16: args[3] is a percentage
    File 1 only. */
-s32 script_op_sequence_percent_parameter(u32 *args) {
-    queue_camera_mode_five_task_parameters_and_clear_phase_candidate((f32)args[3] / 100.0f, (s16)args[1], (u8)args[0], (s16)args[2]);
+s32 Scr_CameraView(u32 *args) {
+    Camera_AskForKind5View((f32)args[3] / 100.0f, (s16)args[1], (u8)args[0], (s16)args[2]);
     return 0;
 }
 
@@ -562,11 +531,12 @@ s32 Scr_ShowItem(u32 *args) {
     return 0;
 }
 
-/* Scr_MakeItemArea: room script command make item area.
-   Op 0x33.
+/* Scr_PlaceItemAgain: room script command make item area.
+   Op 0x33: the item at place args[0] is placed again and, lying in this room, gets its pick-up area
+   (ItemSlot_PlaceAgain).
    File 1 only. */
-s32 Scr_MakeItemArea(u32 *args) {
-    enable_resource_alternate_create(*(s16 *)args);
+s32 Scr_PlaceItemAgain(u32 *args) {
+    ItemSlot_PlaceAgain(*(s16 *)args);
     return 0;
 }
 
@@ -584,10 +554,11 @@ s32 Scr_IfItemTaken(u32 *args) {
     return 0;
 }
 
-/* script_op_entity_parameter_adapter: room script command, entity parameter adapter.
+/* Scr_ItemTakeFromHolder: room script command, actor parameter adapter.
+   Room script command, entity parameter adapter.
    Op 0x35.
    File 1 only. */
-s32 script_op_entity_parameter_adapter(u32 *args) {
+s32 Scr_ItemTakeFromHolder(u32 *args) {
     Item_TakeFromHolder(*(s16 *)args);
     return 0;
 }
@@ -647,10 +618,11 @@ s32 Scr_IfItemCount(u32 *args) {
     return 0;
 }
 
-/* script_op_entity_signed_byte_parameter: room script command, entity signed byte parameter.
+/* Scr_ItemPlaceGlint: room script command, actor signed byte parameter.
+   Room script command, entity signed byte parameter.
    Op 0x37.
    File 1 only. */
-s32 script_op_entity_signed_byte_parameter(u32 *args) {
+s32 Scr_ItemPlaceGlint(u32 *args) {
     ItemPlace_SetGlint((s16)args[0], (s8)args[1]);
     return 0;
 }
@@ -759,7 +731,7 @@ s32 Scr_GiveEnemyExtraItem(u32 *args) {
     if (e == NULL) {
         return 0;
     }
-    q = D_003614F0;
+    q = gNpcRecords;
     for (k = 0; k < 64; k++, q++) {
         if (q->unk0 != 0 && q->unk4 == n) {
             for (i = 0; i < 4; i++) {
@@ -803,7 +775,7 @@ s32 Scr_Message(u32 *args) {
         Msg_Queue(&m);
     }
     if (gGame.unkA7 != 0) {
-        force_player_terminal_state(0);
+        Player_ForceDead(0);
     }
     D_0048BF50[0] = 0;
     return 0;
@@ -1236,10 +1208,11 @@ s32 Scr_IfDifficulty(u32 *args) {
     return 2;
 }
 
-/* script_op_set_room_timer: room script command, set room timer.
+/* Scr_SetCounterByDifficulty: room script command set counter by difficulty.
+   Scr_SetCounterByDifficulty: room script command, set room timer.
    Op 0xF2.
    File 1 only. */
-s32 script_op_set_room_timer(s32 *args) {
+s32 Scr_SetCounterByDifficulty(s32 *args) {
     s32 a = args[0];
     s32 b = args[1];
     s32 v = args[2];
@@ -1280,7 +1253,7 @@ s32 Scr_StartEvent(u32 *args) {
         return 0;
     }
     memset(j, 0, sizeof(Job));
-    install_callback_record_in_mode_selected_bank_without_clearing_payload_candidate(slot, kind,
+    install_job(slot, kind,
             D_006D66F0[gOptions.scenario], gGame.playerNo);
     j->args[0] = args[2];
     j->args[1] = args[3];
@@ -1317,10 +1290,10 @@ s32 Scr_SetupEvent(u32 *args) {
     }
     memset(j, 0, sizeof(Job));
     if (p == 0) {
-        install_callback_record_in_mode_selected_bank_without_clearing_payload_candidate(slot, kind, D_006D67A0[kind],
+        install_job(slot, kind, D_006D67A0[kind],
                 gGame.playerNo);
     } else {
-        install_callback_record_in_mode_selected_bank_without_clearing_payload_candidate(slot, kind, D_006D67D0[kind],
+        install_job(slot, kind, D_006D67D0[kind],
                 gGame.playerNo);
     }
     j->args[0] = args[2];
@@ -1465,11 +1438,11 @@ s32 script_op_queue_actor_type_control(u32 *args) {
     return 0;
 }
 
-/* script_op_add_resource_to_type7_actor: room script command, add resource to type 7 actor.
+/* Scr_GiveCindyExtraItems: room script command, add resource to type 7 actor.
    Gives the player playing character 7 (if she has item 0x19D) args[1] of item args[0]
    (0x12C-0x12E), up to 3 in all (op 0x173).
    File 1 only. */
-s32 script_op_add_resource_to_type7_actor(u32 *args) {
+s32 Scr_GiveCindyExtraItems(u32 *args) {
     s32 n = 0;
     u8 has = 0;
     s32 count = args[1];
@@ -1489,7 +1462,7 @@ s32 script_op_add_resource_to_type7_actor(u32 *args) {
         return 0;
     }
     for (p = gPlayers, i = 0; i < *(s32 *)&D_0023BE14; i++, p++) {
-        if (p->active != 0 && p->character == 7) {
+        if (p->active != 0 && p->character == CHARACTER_CINDY) {
             who = i;
             for (k = 0; k < 32; k++) {
                 if ((slot = p->extraItems[k]) != 0) {
@@ -1519,10 +1492,11 @@ s32 script_op_add_resource_to_type7_actor(u32 *args) {
     return 0;
 }
 
-/* script_op_insert_object_halfword_pair: room script command, insert object halfword pair.
+/* Scr_AddRoomPair: room script command add room pair.
+   Scr_AddRoomPair: room script command, insert object halfword pair.
    Op 0x85.
    Both games. */
-s32 script_op_insert_object_halfword_pair(u32 *args) {
+s32 Scr_AddRoomPair(u32 *args) {
     s32 room = args[0];
     s32 i;
     u16 a = args[1];
@@ -1545,9 +1519,10 @@ s32 script_op_raise_global_request_4bae30(u32 *args) {
     return 0;
 }
 
-/* Op 0x82.
+/* Scr_NpcAction: room script command NPC action.
+   Op 0x82.
    Both games. */
-s32 script_op_object_action_adapter_6844c0(u32 *args) {
+s32 Scr_NpcAction(u32 *args) {
     u32 id = args[0];
 
     if (id >= 200) {
@@ -1557,10 +1532,11 @@ s32 script_op_object_action_adapter_6844c0(u32 *args) {
     return 0;
 }
 
-/* script_op_object_position_adapter: room script command, object position adapter.
-   Op 0x89: A sound at (args[2..4]).
+/* Scr_SetNpcPosition: room script command set NPC position.
+   Op 0x89: puts NPC args[0] (an id of 200 or more is a room NPC slot) at (args[2..4]) through
+   Npc_SetUnplacedPosition, with args[1] and args[5].
    Both games. */
-s32 script_op_object_position_adapter(u32 *args) {
+s32 Scr_SetNpcPosition(u32 *args) {
     s32 id = *(u16 *)args;
     f32 pos[3];
     s32 a;
@@ -1572,14 +1548,15 @@ s32 script_op_object_position_adapter(u32 *args) {
     pos[0] = (s32)args[2];
     pos[1] = (s32)args[3];
     pos[2] = (s32)args[4];
-    set_inactive_auxiliary_descriptor_room_position_and_heading(id, a, pos, args[5]);
+    Npc_SetUnplacedPosition(id, a, pos, args[5]);
     return 0;
 }
 
-/* script_op_object_flags_40000000: room script command, object flags 40000000.
+/* Scr_NpcFindA: room script command NPC find a.
+   Scr_NpcFindA: room script command, object flags 40000000.
    Op 0x8A.
    Both games. */
-s32 script_op_object_flags_40000000(u16 *args) {
+s32 Scr_NpcFindA(u16 *args) {
     s32 id = args[0];
 
     if (id >= 200) {
@@ -1589,10 +1566,10 @@ s32 script_op_object_flags_40000000(u16 *args) {
     return 0;
 }
 
-/* script_op_object_flags_40000008: room script command, object flags 40000008.
+/* Scr_NpcFindB: room script command, object flags 40000008.
    Op 0x8B.
    Both games. */
-s32 script_op_object_flags_40000008(u32 *args) {
+s32 Scr_NpcFindB(u32 *args) {
     s32 id = *(u16 *)args;
 
     if (id >= 200) {
@@ -1602,10 +1579,10 @@ s32 script_op_object_flags_40000008(u32 *args) {
     return 0;
 }
 
-/* script_op_object_flags_select_high_bit: room script command, object flags select high bit.
+/* Scr_NpcFindC: room script command, object flags select high bit.
    Op 0x8C.
    Both games. */
-s32 script_op_object_flags_select_high_bit(u32 *args) {
+s32 Scr_NpcFindC(u32 *args) {
     s32 id = *(u16 *)args;
 
     if (id >= 200) {
@@ -1672,10 +1649,11 @@ s32 script_op_change_global_byte(u32 *args) {
     return 0;
 }
 
-/* Op 0x4A: The zones of kind 0 and 2 with id args[0]: flag 0x73 (kind 0) or 0x72 (kind 2) set and
+/* Scr_SetZoneFlags: room script command set zone flags.
+   Op 0x4A: The zones of kind 0 and 2 with id args[0]: flag 0x73 (kind 0) or 0x72 (kind 2) set and
    0x74 = args[1] << 12 | args[2].
    Both games. */
-s32 func_0065C570(u32 *args) {
+s32 Scr_SetZoneFlags(u32 *args) {
     Zone *z;
     s32 id = args[0];
     s32 a = args[1];
@@ -1738,11 +1716,11 @@ s32 Scr_SetDoorLock(u32 *args) {
     return 0;
 }
 
-/* Scr_SetActorState: room script command set actor state.
+/* Scr_SetZoneSwitchValue: room script command set zone switch value.
    Op 0xB5: The zones of kind 0 with id args[0], and of kind 2 (when unk50 is set): unk71 = args[1],
-   and commit_admitted_scene_program_terminal_first_segment_matrix_candidate on their id.
+   and Switch_StartFromZone on their id.
    Both games. */
-s32 Scr_SetActorState(u32 *args) {
+s32 Scr_SetZoneSwitchValue(u32 *args) {
     Zone *z;
     s32 id;
     u8 v;
@@ -1757,14 +1735,14 @@ s32 Scr_SetActorState(u32 *args) {
         if (z->kind == 0) {
             if (z->u.id == id) {
                 z->unk71 = v;
-                commit_admitted_scene_program_terminal_first_segment_matrix_candidate(*(u8 *)&z->u.id);
+                Switch_StartFromZone(*(u8 *)&z->u.id);
             }
             z = z->next;
         } else if (z->kind == 2) {
             if (z->u.id == id) {
                 z->unk71 = v;
                 if (*(s32 *)&z->unk50 != 0) {
-                    commit_admitted_scene_program_terminal_first_segment_matrix_candidate(*(u8 *)&z->u.id);
+                    Switch_StartFromZone(*(u8 *)&z->u.id);
                 }
             }
             z = z->next;
@@ -1776,12 +1754,13 @@ s32 Scr_SetActorState(u32 *args) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/scripts/scripts_14_f2.c. */
-/* script_op_random_filtered_type_five: room script command, random filtered type five.
+/* Scr_ArmZoneRandom: room script command arm zone random.
+   Scr_ArmZoneRandom: room script command, random filtered type five.
    Op 0x135: The kind-5 zone with id args[0] armed with one of args[1..4] (picked at random by the
    difficulty's table): none when it's -1, already among the scene's (up to 8) or meant for
    another character (high half: 8 any).
    File 1 only. */
-s32 script_op_random_filtered_type_five(u32 *args) {
+s32 Scr_ArmZoneRandom(u32 *args) {
     Zone *z;
     s32 id = args[0];
     s32 c[4];
@@ -1821,7 +1800,7 @@ s32 script_op_random_filtered_type_five(u32 *args) {
                 if (k != 8 && k != gPlayers[gGame.playerNo].character) {
                     return 0;
                 }
-                reset_collision_proxy_type_five_contact_status_fields_candidate(z);
+                Zone_ResetKind5(z);
                 z->on = 1;
                 z->unk32--;
                 z->unk52 = *(u16 *)e | 0x4000;
@@ -1834,10 +1813,11 @@ s32 script_op_random_filtered_type_five(u32 *args) {
     return 0;
 }
 
-/* script_op_restart_type_five_three: room script command, restart type five three.
+/* Scr_ArmZoneEffect: room script command arm zone effect.
+   Scr_ArmZoneEffect: room script command, restart type five three.
    Op 0x131: The kind-5 zones with id args[0]: armed (unk3C) with args[1..3].
    File 1 only. */
-s32 script_op_restart_type_five_three(u32 *args) {
+s32 Scr_ArmZoneEffect(u32 *args) {
     Zone *z;
     s32 id;
     u16 b;
@@ -1855,13 +1835,13 @@ s32 script_op_restart_type_five_three(u32 *args) {
     while (z != NULL) {
         if (z->kind == 5) {
             if (z->u.id == id) {
-                reset_collision_proxy_type_five_contact_status_fields_candidate(z);
+                Zone_ResetKind5(z);
                 z->on = 1;
                 z->unk32--;
                 z->unk50 = a;
                 z->unk52 = b;
                 z->unk54 = c;
-                create_flag_gated_periodic_effect_task_at_source_payload_xyz_candidate(z);
+                create_periodic_effect_task(z);
             }
             z = z->next;
         } else {
@@ -1871,9 +1851,10 @@ s32 script_op_restart_type_five_three(u32 *args) {
     return 0;
 }
 
-/* Op 0x136: The kind-5 zones with id args[0]: armed (unk3C) with args[1], byte 0x6E set.
+/* Scr_ArmZoneA: room script command arm zone a.
+   Op 0x136: The kind-5 zones with id args[0]: armed (unk3C) with args[1], byte 0x6E set.
    Both games. */
-s32 script_op_restart_type_five_with_byte6e(u32 *args) {
+s32 Scr_ArmZoneA(u32 *args) {
     Zone *z;
     s32 id;
     u16 v;
@@ -1887,7 +1868,7 @@ s32 script_op_restart_type_five_with_byte6e(u32 *args) {
     while (z != NULL) {
         if (z->kind == 5) {
             if (z->u.id == id) {
-                reset_collision_proxy_type_five_contact_status_fields_candidate(z);
+                Zone_ResetKind5(z);
                 z->on = 1;
                 z->unk50 = v;
                 ((u8 *)&z->unk6C)[2] = 1;
@@ -1919,7 +1900,7 @@ s32 Scr_SetExamine(u32 *args) {
     while (z != NULL) {
         if (z->kind == 5) {
             if (z->u.id == id) {
-                reset_collision_proxy_type_five_contact_status_fields_candidate(z);
+                Zone_ResetKind5(z);
                 z->on = 1;
                 z->unk50 = v;
 #ifdef VERSION_F2
@@ -1939,10 +1920,11 @@ s32 Scr_SetExamine(u32 *args) {
     return 0;
 }
 
-/* script_op_set_type_five_indexed_halfword: room script command, set type five indexed halfword.
+/* Scr_ArmZoneSlot: room script command arm zone slot.
+   Scr_ArmZoneSlot: room script command, set type five indexed halfword.
    Op 0x130: The kind-5 zones with id args[0]: armed (unk3C), with args[1] for its slot args[2] & 7.
    Both games. */
-s32 script_op_set_type_five_indexed_halfword(u32 *args) {
+s32 Scr_ArmZoneSlot(u32 *args) {
     Zone *z;
     s32 id;
     u16 v;
@@ -1958,7 +1940,7 @@ s32 script_op_set_type_five_indexed_halfword(u32 *args) {
     while (z != NULL) {
         if (z->kind == 5) {
             if (z->u.id == id) {
-                reset_collision_proxy_type_five_contact_status_fields_candidate(z);
+                Zone_ResetKind5(z);
                 slot &= 7;
                 z->on = 1;
                 z->unk50 = v;
@@ -1992,7 +1974,6 @@ s32 Scr_PlaceNpc(u32 *args) {
 }
 
 #ifdef VERSION_F2
-extern u32 D_0048BFA0[];
 #endif
 /* Scr_SetEnemyGroupGone: room script command set enemy group gone.
    Op 0x164: Enemy group args[0] gone (its bit in D_0048BBC0).
@@ -2057,10 +2038,11 @@ s32 Scr_IfAllPlayersInRoom(u32 *args) {
     return 0;
 }
 
-/* script_op_condition_selected_actor_room: room script command, condition selected actor room.
+/* Scr_IfRoomOwner: room script command if room owner.
+   Scr_IfRoomOwner: room script command, condition selected actor room.
    Op 0x158: if we are the player in this room is args[0]
    File 1 only. */
-s32 script_op_condition_selected_actor_room(u32 *args) {
+s32 Scr_IfRoomOwner(u32 *args) {
     s32 v = args[0];
 
     gScript.ifDepth[CUR]++;
@@ -2078,10 +2060,10 @@ s32 script_op_condition_selected_actor_room(u32 *args) {
     return 0;
 }
 
-/* script_op_condition_session_mode_zero: room script command, condition session mode zero.
+/* Scr_IfOffline: room script command, condition session mode zero.
    Op 0x180: if is_session_offline (the talk state) is 1 (args[0] 0) or 0 (args[0] 1)
    Both games. */
-s32 script_op_condition_session_mode_zero(u32 *args) {
+s32 Scr_IfOffline(u32 *args) {
     s32 r;
 
     gScript.ifDepth[CUR]++;
@@ -2146,7 +2128,7 @@ s32 Scr_HideRoomPart(u32 *args) {
 
 /* Draws picture pic of D_006E3610 at column col (D_006E35F0), opaque white.
    Both games. */
-void emit_table_selected_timer_digit(s8 col, s8 pic) {
+void Hud_DrawTimerDigit(s8 col, s8 pic) {
     PicRects t;
     SpriteQuad q;
 
@@ -2185,7 +2167,7 @@ s32 script_op_condition_mapped_resource_type(u32 *args) {
 }
 
 /* Scr_ResetExamine: room script command reset examine.
-   Op 0x56: the doors' zones (kind 5) of switch args[0] are set off (reset_collision_proxy_type_five_contact_status_fields_candidate).
+   Op 0x56: the doors' zones (kind 5) of switch args[0] are set off (Zone_ResetKind5).
    Both games. */
 s32 Scr_ResetExamine(u32 *args) {
     s32 id = args[0];
@@ -2198,7 +2180,7 @@ s32 Scr_ResetExamine(u32 *args) {
     while (z != NULL) {
         if (z->kind == 5) {
             if (z->u.id == id) {
-                reset_collision_proxy_type_five_contact_status_fields_candidate(z);
+                Zone_ResetKind5(z);
             }
             z = z->next;
         } else {

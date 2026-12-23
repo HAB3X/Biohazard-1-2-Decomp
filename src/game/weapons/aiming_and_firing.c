@@ -10,13 +10,26 @@
 #include "gamedecl.h"
 #include "actord.h"
 #include "vu0.h"
+#include "actor_step.h"
+#include "alpha_hunter_actions.h"
+#include "batch_gameplay_step.h"
+#include "enemy_update.h"
+#include "hurt_terminal_step.h"
+#include "game_types.h"
+#include "motionbank.h"
+#include "shared_decls.h"
+#include "game_weapons_decls.h"
+#include "enums/condition.h"
+#include "enums/character.h"
+#include "ctrl_bits.h"
+#include "enums/actor_type.h"
 
 #ifdef VERSION_F2
 #define evaluate_curve_matrix func_0055FB50
 #define select_actor_resource_pose_motion_and_secondary_channel_pair_candidate func_005A7050
 #define Char_StepDirectionalPose func_005A7530
 #define Player_PutAwayHandItem func_00631C50
-#define select_actor_resource_action_exit_by_locality_and_flag2_candidate func_00557680
+#define Char_EndItemUse func_00557680
 #define consume_current_actor_resource_with_cross_room_and_parameterized_instance_paths_candidate func_005C9740
 #endif
 
@@ -30,90 +43,45 @@
 /* The weapon's hold style (WeaponInfo.hold). */
 #define HOLD_STYLE(o) D_006E5945[(u16)(o)->weaponKind * 0x44]
 
-extern u32 gWeapons[][17];    /* per weapon (WeaponInfo): flags first */
-extern u8 D_006E5945[];
-extern s16 D_006F17B8[][16];    /* per hold style: its motions, by the next four names' columns */
-extern s16 D_006F17B2[][16];
-extern u16 D_006F17C0[][16];    /* [0] turning one way, [1] the other */
-extern s16 D_006F17C4[][16];
-extern s16 D_006F17CE[][16];
-extern void *D_006F1710[][2];   /* per character kind and model: the two-handed weapon's part curve */
-extern u8 gOptionsHalfRate[];         /* 1: 30 frames a second */
-typedef struct {
-    u8 v;
-    u8 pad[0x60 - 1];
-} SetSlotByte;
-
 typedef struct {
     u8 v;
     u8 pad[VER(0xD90, 0xDB0) - 1];
-} ThingByte;
+} ActorByte;
 
-extern s16 D_006F17B0[][16];    /* per hold style: [8] the motion turning one way, [9] the other */
-extern SetSlotByte D_0071A031[];    /* an enemy set slot's thing */
-extern ThingByte D_004001F1[];      /* a thing's bone others aim at */
+extern ActorByte D_004001F1[];      /* a thing's bone others aim at */
 extern Thing gEnemyPool[50];
-extern u16 D_0023ACC8;          /* frames between the volleys of a held shot */
-extern u8 D_006DC478[];
-extern s32 D_00389660[];
 extern u8 D_006DC420[];         /* the aim's motions for characters 0, 1 and 5 */
-extern u8 D_006DC468[];
 extern u8 D_006DC470[];
-extern u8 D_006DC4D8[];
-extern s16 D_006F17BA[][16];
-extern s16 D_006F1878[];
-extern s16 D_006F1884[];        /* by the aim's height */
-extern u8 D_006DC4B8[];
-extern u8 D_006DC4C0[];
-extern u8 D_006DC4C8[];
-extern u8 D_00389695[];         /* shots of our own character since the last check, and their two counts */
-extern s32 D_00389664[];
-extern s32 D_00389658[];
-extern u8 gGamePlayerNo[];
 
-s32 Char_TakeMotionChange(DrawObjFull *o);
-void Char_SaveStart(DrawObjFull *o);
-void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);
-void activate_actor_animation_track_banks(DrawObjFull *o);
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
 u8 Char_StepDirectionalPose(DrawObjFull *o, f32 speed);
 void select_actor_resource_pose_motion_and_secondary_channel_pair_candidate(DrawObjFull *o, s32 a);
 u8 evaluate_curve_matrix(void *model, void *curves, f32 time);
-void request_actor_sound_or_class1_remap(DrawObjFull *o, s32 sound);
 void Player_PutAwayHandItem(DrawObjFull *o);
-s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, s32 layer, f32 frame, f32 speed);
 void consume_current_actor_resource_with_cross_room_and_parameterized_instance_paths_candidate(DrawObjFull *o, s32 a);
-f32 Char_GetMotionLoopFrame(DrawObjFull *o, s32 id, u16 which);
-s16 Char_GetTurnSpeed(DrawObjFull *o);
-void or_primary_animation_track_flags_82(DrawObjFull *o);
-s32 is_locally_controlled_actor(DrawObjFull *o);
-void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
+void Char_SendUpdate(DrawObjFull *o, u8 kind);
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
-void select_actor_resource_action_exit_by_locality_and_flag2_candidate(DrawObjFull *o);
-s32 is_session_offline(void);
+void Char_EndItemUse(DrawObjFull *o);
 #ifdef VERSION_F2
-DrawObjFull *func_0063E0D0(u8 id);
+void *Actor_FindByNumber(u8 id);
 void get_angles_between_bones(DrawObjFull *o, u16 bone, DrawObjFull *p, u16 pbone, s16 *ang);
-void Angle_Ease(s16 *h, const s16 *from, const s16 *to, f32 t, f32 n);
 #else
 void get_angles_between_bones(DrawObjFull *o, s32 bone, Thing *t, u8 at, s16 *angle);
 #endif
-void attach_contact_descriptor_from_three_banks_to_owner_packet(DrawObjFull *o, s32 a, s32 b);
+void Sound_StartFromBank(DrawObjFull *o, s32 a, s32 b);
 u8 Char_GetItemPlace(DrawObjFull *o, s32 slot);    /* match: s32, so the slot loads into the argument register */
-s16 Char_GetHeldWeaponKind(DrawObjFull *o);
 
 /* Lowers the weapon: back to the free upper body and its idle motion, blended over `blend` frames.
    Both games. */
 static inline void lower_weapon(DrawObjFull *o, s16 idle, f32 blend) {
     o->motionKind = 0;
-    o->unk548 &= ~1;
+    o->actionFlags &= ~1;
     o->act[0] = 1;
     o->act[1] = 0;
     o->act[2] = 1;
     o->act[3] = 0;
     Char_SaveStart(o);
     Char_StartMotion(o, idle, 0.0f, blend);
-    activate_actor_animation_track_banks(o);
+    Actor_SetTrackRestartMarks(o);
 }
 
 /* Picks the motion row for the aim's height: up, level or down.
@@ -163,7 +131,7 @@ static inline u8 take_motion_event(DrawObjFull *o) {
 /* Puts the hand item away if the character is our own.
    File 1 only. */
 static inline void put_away_if_ours(DrawObjFull *o) {
-    if (o->type == 0 && o->kind == gGamePlayerNo[0]) {
+    if (o->type == ACTOR_TYPE_PLAYER && o->kind == gGamePlayerNo[0]) {
         o->status |= 0x80000000;
         Player_PutAwayHandItem(o);
     }
@@ -202,7 +170,7 @@ static inline void put_away_if_ours(DrawObjFull *o) {
         break;                                              \
     case 2:                                                 \
         lower_weapon(o, MOTION_IDLE, 0.0f);                 \
-        serialize_actor_state_message_candidate(o, 1);      \
+        Char_SendUpdate(o, 1);      \
         return;                                             \
     }
 #else
@@ -252,18 +220,18 @@ void Char_StepAim(DrawObjFull *o) {
     } else {
         pick_aim_height(o);
     }
+    if (
 #ifdef VERSION_F2
-    if (o->character != 1 && o->unkBCA[3] != 1) {
-#else
-    if (o->unkBCA[3] != 1) {
+        o->character != CHARACTER_MARK &&
 #endif
+        o->unkBCA[3] != 1) {
         o->flags &= ~0x800;
     }
     switch (o->act[2]) {
     case 0:
         o->act[2] = 0xA;
         o->motionKind = 0x80;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         o->motionSpeed = 1.0f;
         o->flags &= ~0x800;
@@ -273,13 +241,13 @@ void Char_StepAim(DrawObjFull *o) {
         o->aimWait = gOptionsHalfRate[0] ? 5 : 10;
 #endif
     case AIM_STEP(0xA):
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         if (flags) {
             select_actor_resource_pose_motion_and_secondary_channel_pair_candidate(o, 0);
         } else {
             Char_StartMotion(o, D_006F17B2[style][o->unkBCA[3]], 0.0f, 10.0f);
         }
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         o->act[2]++;
         break;
     case AIM_STEP(0xB):
@@ -288,23 +256,23 @@ void Char_StepAim(DrawObjFull *o) {
         } else if (flags) {
             Char_StepDirectionalPose(o, 1.0f);
         } else {
-            tick_actor_animation_tracks_candidate(o, 1.0f);
+            Actor_AdvanceMotionTracks(o, 1.0f);
         }
         break;
     case AIM_STEP(0xC):
         o->act[2]++;
         o->aimPitch = 0;
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         switch (o->character) {
-        case 0:
+        case CHARACTER_KEVIN:
             o->act[2] = AIM_STEP(0xD);
             Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC420);
             break;
-        case 1:
+        case CHARACTER_MARK:
             o->act[2] = AIM_STEP(0xE);
             Char_StartMotionRef(o, 0.0f, VER(10.0f, 20.0f), D_006DC470);
             break;
-        case 5:
+        case CHARACTER_ALYSSA:
             o->act[2] = AIM_STEP(0xD);
             Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC4D8);
             break;
@@ -314,27 +282,27 @@ void Char_StepAim(DrawObjFull *o) {
         if (o->aimPitch != 0) {
             o->act[2] = AIM_STEP(0xA);
         }
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
             o->act[2] = AIM_STEP(0xA);
             o->flags |= 0x800;
             request_actor_sound_or_class1_remap(o, 0x18);
         }
         break;
     case AIM_STEP(0xE):
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
             o->act[2] = AIM_STEP(0xF);
         }
         break;
     case AIM_STEP(0xF):
         o->act[2] = AIM_STEP(0x10);
         o->flags |= 0x800;
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         switch (o->character) {
-        case 1:
+        case CHARACTER_MARK:
             Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC468);
             break;
         }
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
 #ifndef VERSION_F2
         if (o->unkBCA[3] != 1) {
             o->act[2] = 0;
@@ -342,7 +310,7 @@ void Char_StepAim(DrawObjFull *o) {
 #endif
         break;
     case AIM_STEP(0x10):
-        tick_actor_animation_tracks_candidate(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f);
 #ifndef VERSION_F2
         if (o->unkBCA[3] != 1) {
             o->act[2] = 0;
@@ -376,7 +344,7 @@ void Char_StepFire(DrawObjFull *o) {
         o->motionKind = 0x80;
         Char_SaveStart(o);
         o->motionSpeed = 1.0f;
-        if (gRoomItems[o->handItem].count == 0 && (o->kind == gGamePlayerNo[0] || o->type == 1)) {
+        if (gRoomItems[o->handItem].count == 0 && (o->kind == gGamePlayerNo[0] || o->type == ACTOR_TYPE_NPC)) {
             request_actor_sound_or_class1_remap(o, 1);
             o->act[0] = 2;
             o->act[1] = 1;
@@ -385,17 +353,17 @@ void Char_StepFire(DrawObjFull *o) {
             Char_SaveStart(o);
             break;
         }
-        o->unkD10[0] = 4;
+        o->unk_D10 = 4;
     case 0x14:
         o->motionSpeed = 1.0f;
 #ifndef VERSION_F2
-        if (o->condition == 2 && style == 7) {
+        if (o->condition == CONDITION_DANGER && style == 7) {
             o->motionSpeed = 0.75f;
         }
 #endif
         select_actor_resource_pose_motion_and_secondary_channel_pair_candidate(o, 1);
         if (flags & 8) {
-            activate_actor_animation_track_banks(o);
+            Actor_SetTrackRestartMarks(o);
         }
         o->status |= 0x80000000;
         Player_PutAwayHandItem(o);
@@ -442,17 +410,17 @@ void Char_StepFire(DrawObjFull *o) {
     case 0x16:
         o->motionSpeed = 1.0f;
         o->act[2]++;
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, VER(0x307E, 0x3070), 0.0f, 10.0f);
         Char_StartMotion(o, 0x206C, 0.0f, 10.0f);
         o->unk1EC[0x1F0 - 0x1EC] = 1;
         break;
     case 0x17:
-        tick_actor_animation_tracks_candidate(o, o->motionSpeed);
+        Actor_AdvanceMotionTracks(o, o->motionSpeed);
         if ((s8)o->unk204[0x211 - 0x204] == 0x40) {
             o->aimPitch = 0;
             o->unkBCA[3] = 1;
-            select_actor_resource_action_exit_by_locality_and_flag2_candidate(o);
+            Char_EndItemUse(o);
         }
         break;
 #ifdef VERSION_F2
@@ -461,7 +429,7 @@ void Char_StepFire(DrawObjFull *o) {
         o->motionKind = 0x80;
         Char_SaveStart(o);
         o->motionSpeed = 1.0f;
-        if (gRoomItems[o->handItem].count == 0 && (o->kind == gGamePlayerNo[0] || o->type == 1)) {
+        if (gRoomItems[o->handItem].count == 0 && (o->kind == gGamePlayerNo[0] || o->type == ACTOR_TYPE_NPC)) {
             request_actor_sound_or_class1_remap(o, 1);
             o->act[0] = 2;
             o->act[1] = 1;
@@ -470,11 +438,11 @@ void Char_StepFire(DrawObjFull *o) {
             Char_SaveStart(o);
             break;
         }
-        o->unkD10[0] = 4;
+        o->unk_D10 = 4;
         o->motionSpeed = 1.0f;
         select_actor_resource_pose_motion_and_secondary_channel_pair_candidate(o, 1);
         if (flags & 8) {
-            activate_actor_animation_track_banks(o);
+            Actor_SetTrackRestartMarks(o);
         }
         o->timer0 = 0;
         break;
@@ -502,7 +470,7 @@ void Char_StepStyleShot(DrawObjFull *o) {
     case 0:
         o->act[2] = 0x14;
         o->motionKind = 0x80;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         o->motionSpeed = 1.0f;
         if (is_locally_controlled_actor(o) == 1) {
@@ -529,7 +497,7 @@ void Char_StepStyleShot(DrawObjFull *o) {
         o->act[2]++;
         break;
     case 0x15:
-        done = tick_actor_animation_tracks_candidate(o, o->motionSpeed);
+        done = Actor_AdvanceMotionTracks(o, o->motionSpeed);
         event = take_motion_event(o);
         switch (style) {
         case 0:
@@ -553,7 +521,7 @@ void Char_StepStyleShot(DrawObjFull *o) {
             switch (event) {
             case 1:
                 o->unkF4[0x115 - 0xF4] &= ~1;
-                attach_contact_descriptor_from_three_banks_to_owner_packet(o, 0x7A, 0);
+                Sound_StartFromBank(o, 0x7A, 0);
                 o->act[2] = 0x18;
                 put_away_if_ours(o);
                 break;
@@ -585,7 +553,7 @@ void Char_StepStyleShot(DrawObjFull *o) {
             switch (style) {
             case 0:
                 if ((u16)o->weaponKind == 0) {
-                    if (o->type == 0 && o->kind == gGamePlayerNo[0] && (o->ctrl.cur & 0x440)) {
+                    if (o->type == ACTOR_TYPE_PLAYER && o->kind == gGamePlayerNo[0] && (o->ctrl.cur & CTRL_AIM_ANY)) {
                         o->act[0] = 2;
                         o->act[1] = 1;
                         o->act[2] = 0;
@@ -599,7 +567,7 @@ void Char_StepStyleShot(DrawObjFull *o) {
             case 4:
             case 5:
             default:
-                select_actor_resource_action_exit_by_locality_and_flag2_candidate(o);
+                Char_EndItemUse(o);
                 break;
             }
         }
@@ -619,12 +587,12 @@ void Char_StepStyleShot(DrawObjFull *o) {
         }
         break;
     case 0x17:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
-            select_actor_resource_action_exit_by_locality_and_flag2_candidate(o);
+        if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
+            Char_EndItemUse(o);
         }
         break;
     case 0x18:
-        if ((u8)tick_actor_animation_tracks_candidate(o, o->motionSpeed) == 1) {
+        if ((u8)Actor_AdvanceMotionTracks(o, o->motionSpeed) == 1) {
             RETURN_TO_AIM(o);
         }
         break;
@@ -659,13 +627,13 @@ void Char_StepAimAtTarget(DrawObjFull *o) {
     case 0:
         o->act[2]++;
         o->motionKind = 0x80;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         o->motionSpeed = 1.0f;
         if (o->unkCDC != 0xFF) {
             k = D_0071A031[o->unkCDC].v;
             get_angles_between_bones(o, 0xB, &gEnemyPool[k], D_004001F1[k].v, ang);
-            if (o->type == 0 && is_session_offline() == 1 && o->isNpc) {
+            if (o->type == ACTOR_TYPE_PLAYER && is_session_offline() == 1 && o->isNpc) {
                 o->aimPitch = ang[0];
                 if (o->aimPitch > 0x2000) {
                     o->aimPitch = 0x2000;
@@ -684,24 +652,24 @@ void Char_StepAimAtTarget(DrawObjFull *o) {
         }
     case 1:
         o->act[2]++;
-        if (o->type == 0) {
+        if (o->type == ACTOR_TYPE_PLAYER) {
             if (!(is_session_offline() == 1 && o->isNpc)) {
                 Char_StartMotion(o, D_006F17B0[style][*(s16 *)o->unkC4E >= 0 ? 9 : 8], 0.0f, 10.0f);
-                activate_actor_animation_track_banks(o);
+                Actor_SetTrackRestartMarks(o);
             }
         } else {
             Char_StartMotion(o, D_006F17B0[style][*(s16 *)o->unkC4E >= 0 ? 9 : 8], 0.0f, 10.0f);
-            activate_actor_animation_track_banks(o);
+            Actor_SetTrackRestartMarks(o);
         }
         turn_to_target(o);
         break;
     case 2:
-        if (o->type == 0) {
+        if (o->type == ACTOR_TYPE_PLAYER) {
             if (!(is_session_offline() == 1 && o->isNpc)) {
-                tick_actor_animation_tracks_candidate(o, 1.0f);
+                Actor_AdvanceMotionTracks(o, 1.0f);
             }
         } else {
-            tick_actor_animation_tracks_candidate(o, 1.0f);
+            Actor_AdvanceMotionTracks(o, 1.0f);
         }
         turn_to_target(o);
         break;
@@ -724,11 +692,11 @@ void Char_StepAimAtTarget(DrawObjFull *o) {
     case 0:
         o->act[2]++;
         o->motionKind = 0x80;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         o->motionSpeed = 1.0f;
         if (o->unkCDC != 0xFF) {
-            target = func_0063E0D0(o->unkCDC);
+            target = Actor_FindByNumber(o->unkCDC);
             if (target == NULL) {
                 o->unkCDC = 0xFF;
                 *(s16 *)o->unkC4E = 0;
@@ -738,11 +706,11 @@ void Char_StepAimAtTarget(DrawObjFull *o) {
             }
             get_angles_between_bones(o, 0xB, target, target->unk550[1], aim.v);
             switch (o->type) {
-            case 0:
+            case ACTOR_TYPE_PLAYER:
                 if (!is_session_offline() || o->isNpc) {
                     break;
                 }
-            case 1:
+            case ACTOR_TYPE_NPC:
                 Angle_Ease(&o->aimPitch, &o->aimPitch, aim.v, 1.0f, 4.0f);
                 if (o->aimPitch > 0x2000) {
                     o->aimPitch = 0x2000;
@@ -784,7 +752,7 @@ void Char_StepUseItem(DrawObjFull *o) {
         case 0:
             o->act[2] = 0x14;
             o->motionKind = 0x80;
-            o->unkD10[0] = 1;
+            o->unk_D10 = 1;
             Char_SaveStart(o);
             o->motionSpeed = 1.0f;
             o->unkBCA[3] = 1;
@@ -804,17 +772,17 @@ void Char_StepUseItem(DrawObjFull *o) {
             case 4:
             case 5:
             case 0:
-                if (animation_event_crosses_frame_candidate_00543460(
+                if (Motion_PassesFrame(
                         o, 0, (u8)o->motionGroup == 0 ? 32.0f : 36.0f, o->motionSpeed)) {
                     consume_current_actor_resource_with_cross_room_and_parameterized_instance_paths_candidate(o, 0);
                 }
             }
-            if (tick_actor_animation_tracks_candidate(o, o->motionSpeed) > 0) {
+            if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
                 o->act[2] = 0x17;
             }
             break;
         case 0x16:
-            if (tick_actor_animation_tracks_candidate(o, o->motionSpeed) > 0) {
+            if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
                 o->act[2]++;
             }
             break;
@@ -848,7 +816,7 @@ void Char_StepAimTurnNeg(DrawObjFull *o) {
     case 0:
         o->act[2] = 0x32;
         o->motionKind = 0x80;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         o->motionSpeed = 1.0f;
         o->aimPitch = 0;
@@ -872,11 +840,11 @@ void Char_StepAimTurnNeg(DrawObjFull *o) {
             Char_StartMotion(o, D_006F17C0[style][0], 0.0f, 10.0f);
             break;
         }
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         break;
     case 0x33:
         o->unk92 -= Char_GetTurnSpeed(o);
-        tick_actor_animation_tracks_candidate(o, o->motionSpeed);
+        Actor_AdvanceMotionTracks(o, o->motionSpeed);
         switch (style) {
         case 1:
         case 0:
@@ -903,7 +871,7 @@ void Char_StepAimTurnPos(DrawObjFull *o) {
     case 0:
         o->act[2] = 0x3C;
         o->motionKind = 0x80;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         o->motionSpeed = 1.0f;
         o->aimPitch = 0;
@@ -927,11 +895,11 @@ void Char_StepAimTurnPos(DrawObjFull *o) {
             Char_StartMotion(o, D_006F17C0[style][1], 0.0f, 10.0f);
             break;
         }
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         break;
     case 0x3D:
         o->unk92 += Char_GetTurnSpeed(o);
-        tick_actor_animation_tracks_candidate(o, o->motionSpeed);
+        Actor_AdvanceMotionTracks(o, o->motionSpeed);
         switch (style) {
         case 1:
         case 0:
@@ -962,7 +930,7 @@ void Char_StepShotEnd(DrawObjFull *o) {
     case 0:
         o->act[2] = 0x14;
         o->motionKind = 0x80;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         o->motionSpeed = 1.0f;
     case 0x14:
@@ -971,13 +939,13 @@ void Char_StepShotEnd(DrawObjFull *o) {
         Char_StartMotion(o, D_006F17B8[HOLD_STYLE(o)][0], 0.0f, 4.0f);
         if (HOLD_STYLE(o) == 0xC) {
 #ifdef VERSION_F2
-            o->unk548 |= 2;
+            o->actionFlags |= 2;
 #endif
             evaluate_curve_matrix(gRoomItems[o->handItem].obj, D_006F1710[o->condition][(u8)o->motionGroup], 0.0f);
         }
         break;
     case 0x15:
-        if (tick_actor_animation_tracks_candidate(o, o->motionSpeed) > 0) {
+        if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
             lower_weapon(o, MOTION_IDLE_AFTER_SHOT, 10.0f);
 #ifdef VERSION_F2
             return;
@@ -985,7 +953,7 @@ void Char_StepShotEnd(DrawObjFull *o) {
         }
         if (HOLD_STYLE(o) == 0xC) {
 #ifdef VERSION_F2
-            o->unk548 |= 2;
+            o->actionFlags |= 2;
 #endif
             evaluate_curve_matrix(gRoomItems[o->handItem].obj, D_006F1710[o->condition][(u8)o->motionGroup],
                     *(f32 *)o->unk204);
@@ -993,8 +961,8 @@ void Char_StepShotEnd(DrawObjFull *o) {
         switch (HOLD_STYLE(o)) {
         case 1:
             switch (model) {
-            case 0:
-            case 1:
+            case CONDITION_FINE:
+            case CONDITION_CAUTION:
                 end = 50.0f;
                 break;
             }
@@ -1021,7 +989,7 @@ void Char_StepAimMotion(DrawObjFull *o) {
     case 0:
         o->act[2]++;
         o->motionKind = 0x80;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         o->motionSpeed = 1.0f;
     case 1:
@@ -1051,7 +1019,7 @@ void Char_StepAimMotion(DrawObjFull *o) {
                 Char_SaveStart(o);
                 return;
             }
-        } else if (tick_actor_animation_tracks_candidate(o, o->motionSpeed) > 0) {
+        } else if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
             RETURN_TO_AIM(o);
         }
         break;
@@ -1071,16 +1039,16 @@ void Char_StepAimBlend(DrawObjFull *o) {
     case 0:
         o->act[2]++;
         o->motionKind = 0x80;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         o->motionSpeed = 1.0f;
     case 1:
         o->act[2]++;
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, D_006F17B2[(u16)style][o->unkBCA[3]], 0.0f, 14.0f);
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(o, o->motionSpeed) > 0) {
+        if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
             RETURN_TO_AIM(o);
         }
         if (!(((s8 *)o->unk1EC)[0x1F1 - 0x1EC] & 8)) {
@@ -1105,7 +1073,7 @@ void Char_StepShotFollowUp(DrawObjFull *o) {
     case 0:
         o->act[2] = 0x14;
         o->motionKind = 0x80;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         o->motionSpeed = 1.0f;
         if (is_locally_controlled_actor(o) == 1) {
@@ -1116,13 +1084,13 @@ void Char_StepShotFollowUp(DrawObjFull *o) {
         o->fired = 1;
         o->motionSpeed = 1.0f;
         Char_StartMotion(o, D_006F17BA[HOLD_STYLE(o)][o->unkBCA[3]], 0.0f, 4.0f);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         o->act[2]++;
         break;
     case 0x15:
-        if ((u8)tick_actor_animation_tracks_candidate(o, o->motionSpeed) == 1) {
+        if ((u8)Actor_AdvanceMotionTracks(o, o->motionSpeed) == 1) {
             o->act[2]++;
-            if (o->type == 0 && o->kind == gGamePlayerNo[0]) {
+            if (o->type == ACTOR_TYPE_PLAYER && o->kind == gGamePlayerNo[0]) {
                 o->status |= 0x80000000;
                 Player_PutAwayHandItem(o);
             }
@@ -1134,7 +1102,7 @@ void Char_StepShotFollowUp(DrawObjFull *o) {
         Char_StartMotion(o, D_006F1884[o->unkBCA[3]], 0.0f, 10.0f);
         break;
     case 0x17:
-        if (tick_actor_animation_tracks_candidate(o, o->motionSpeed) > 0) {
+        if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
             if ((u16)o->weaponKind == 0) {
                 o->act[2]++;
             } else {
@@ -1147,7 +1115,7 @@ void Char_StepShotFollowUp(DrawObjFull *o) {
         Char_StartMotion(o, D_006F1878[0], 0.0f, 10.0f);
         break;
     case 0x19:
-        if (tick_actor_animation_tracks_candidate(o, o->motionSpeed) > 0) {
+        if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
             lower_weapon(o, MOTION_IDLE, 10.0f);
         }
         break;
@@ -1182,7 +1150,7 @@ void Char_StepBurstFire(DrawObjFull *o) {
     case 0:
         o->act[2] = 0x14;
         o->motionKind = 0x80;
-        o->unkD10[0] = 4;
+        o->unk_D10 = 4;
         Char_SaveStart(o);
         o->motionSpeed = 1.0f;
         o->timer0 = 2;
@@ -1259,7 +1227,7 @@ void Char_StepMultiShot(DrawObjFull *o) {
     case 0:
         o->act[2] = 1;
         o->motionKind = 0x80;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         o->motionSpeed = 1.0f;
         o->fired = 1;
@@ -1284,15 +1252,15 @@ void Char_StepMultiShot(DrawObjFull *o) {
         break;
     case 2:
     case 0xA:
-        if (tick_actor_animation_tracks_candidate(o, o->motionSpeed) == 1) {
-            select_actor_resource_action_exit_by_locality_and_flag2_candidate(o);
+        if (Actor_AdvanceMotionTracks(o, o->motionSpeed) == 1) {
+            Char_EndItemUse(o);
         }
         break;
     case 3:
-        tick_actor_animation_tracks_candidate(o, o->motionSpeed);
+        Actor_AdvanceMotionTracks(o, o->motionSpeed);
         if (o->unk1E4 >= 26.0f) {
             o->act[2] = 4;
-            serialize_actor_state_message_candidate(o, 1);
+            Char_SendUpdate(o, 1);
         }
         break;
     case 4:
@@ -1306,15 +1274,15 @@ void Char_StepMultiShot(DrawObjFull *o) {
         break;
     case 5:
     case 0xB:
-        if (tick_actor_animation_tracks_candidate(o, o->motionSpeed) == 1) {
-            select_actor_resource_action_exit_by_locality_and_flag2_candidate(o);
+        if (Actor_AdvanceMotionTracks(o, o->motionSpeed) == 1) {
+            Char_EndItemUse(o);
         }
         break;
     case 6:
-        tick_actor_animation_tracks_candidate(o, o->motionSpeed);
+        Actor_AdvanceMotionTracks(o, o->motionSpeed);
         if (o->unk1E4 >= 24.0f) {
             o->act[2] = 7;
-            serialize_actor_state_message_candidate(o, 1);
+            Char_SendUpdate(o, 1);
         }
         break;
     case 7:
@@ -1327,8 +1295,8 @@ void Char_StepMultiShot(DrawObjFull *o) {
         }
         break;
     case 8:
-        if (tick_actor_animation_tracks_candidate(o, o->motionSpeed) == 1) {
-            select_actor_resource_action_exit_by_locality_and_flag2_candidate(o);
+        if (Actor_AdvanceMotionTracks(o, o->motionSpeed) == 1) {
+            Char_EndItemUse(o);
         }
         break;
     case 0x14:
@@ -1336,8 +1304,8 @@ void Char_StepMultiShot(DrawObjFull *o) {
         Char_StartMotion(o, o->unkBCA[3] + 0x300B, 0.0f, 6.0f);
         break;
     case 0x15:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
-            select_actor_resource_action_exit_by_locality_and_flag2_candidate(o);
+        if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
+            Char_EndItemUse(o);
         }
         break;
     }

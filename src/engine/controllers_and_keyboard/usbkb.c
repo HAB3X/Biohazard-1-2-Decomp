@@ -2,6 +2,10 @@
 /* USB keyboard set-up (for chat), on Sony's libusbkb. Started at boot; run one step per call,
    returns 0 once done (with or without a keyboard). */
 #include "common.h"
+#include "shared_decls.h"
+#include "f_sk_externs.h"
+#include "engine_controllers_and_keyboard_decls.h"
+#include "usbkb_decls.h"
 
 typedef struct {
     s32 maxConnect;
@@ -9,13 +13,9 @@ typedef struct {
     u8 status[8];
 } UsbKbInfo;
 
-s32 sceUsbKbInit(s32 *max);
 s32 sceUsbKbGetInfo(UsbKbInfo *info);
 s32 sceUsbKbSetLEDMode(s32 no, s32 mode);
-s32 sceUsbKbSetRepeat(s32 no, s32 a, s32 b);
 s32 sceUsbKbSetCodeType(s32 no, s32 a);
-s32 sceUsbKbSetArrangement(s32 no, s32 a);
-s32 sceUsbKbSync(s32 mode, s32 *result);
 s32 sceUsbKbSetReadMode(s32 no, s32 a);
 
 #ifdef VERSION_F2   /* File 2's names for the read buffers and steps */
@@ -31,12 +31,6 @@ s32 sceUsbKbSetReadMode(s32 no, s32 a);
 #define UsbKb_SkipStep func_001DBDF0
 #endif
 extern s8 localTaskNum;       /* step */
-extern s8 gUsbKbLibStarted;       /* library started */
-extern s8 gUsbKbSetUp;       /* a keyboard is ready */
-extern s16 gUsbKbReady;
-extern s32 gUsbKbLastResult;
-extern s32 D_0023BCA0;
-extern s32 D_0023BCA4;
 extern UsbKbInfo gUsbKbInfo;
 
 typedef s32 (*KbStep)(s8 *step);
@@ -56,7 +50,6 @@ extern u8 D_003226C0[];
 extern u8 D_00322590[];
 extern void *D_00322598[];
 extern s32 D_0023BC98;
-s32 usbKbConnectChk(s32 port);
 s32 sceUsbKbRead(s32 no, void *data);
 
 /* Start the library: done (0) if it can't or no keyboard can connect.

@@ -18,15 +18,19 @@
 #include "talkcond.h"
 #include "job.h"
 #include "effect_pool.h"
+#include "enemy_ai.h"
+#include "game_effects_pool_decls.h"
+#include "game_types.h"
+#include "game_effects_decls.h"
+#include "game_effects_shared_types.h"
+#include "enums/actor_type.h"
 
 extern u8 Effect_DrawQueuedPart[];
 Obj250L *Effect_AllocForId(s16 id);
-s32 func_005445D0(const f32 *pos);
+u16 RoomSound_FindAtPoint(const f32 *pos);
 void Effect_FindDefinition(s32 unused, void **out, s32 n);
 void Effect_InitParts();
 void Effect_UpdateStandard(Obj250L *p);
-extern void (*jtbl_006D81B8[])(Thing *t);
-extern void (*jtbl_006D5BE8[])(Thing *t);
 
 typedef struct {
     u8 kind;            /* 0x00 */
@@ -42,19 +46,10 @@ typedef struct {
     s32 unk1C;          /* 0x1C */
     f32 unk20[2];       /* 0x20 */
     f32 range[2];       /* 0x28: (flag 0x20) its fade by distance (camera_halfspace_ramp) */
-} RoomLight;            /* 0x30 */
+} EffectRoomLight;            /* 0x30 */
 
 /* A part of a light, a group of parts and a key of one of its channels (a value and its frame). */
-typedef struct {
-    s16 a;
-    s16 b;
-    s32 c;
-} LightPart;
 
-typedef struct {
-    s32 first;
-    s32 n;
-} LightGroup;
 
 typedef struct {
     s16 a;
@@ -70,7 +65,7 @@ typedef struct {
     s32 unk18;          /* 0x18 */
 } LightDef;
 
-/* A light effect as instantiate_scene_render_program_work sets it up (an Obj250L). */
+/* A light effect as RoomLight_StartEffect sets it up (an Obj250L). */
 typedef struct {
     s8 active;          /* 0x000 */
     s8 visible;         /* 0x001 */
@@ -88,7 +83,7 @@ typedef struct {
     void *update;       /* 0x014 */
     void *draw;         /* 0x018 */
     u8 unk1C[0x24 - 0x1C];
-    RoomLight *light;   /* 0x024 */
+    EffectRoomLight *light;   /* 0x024 */
     u8 unk28[0x30 - 0x28];
     u8 mtxId;           /* 0x030 */
     u8 unk31;
@@ -136,7 +131,6 @@ typedef struct {
     s16 unk23E;         /* 0x23E */
 } LightFx;
 
-extern f32 D_00239D44;
 void Effect_StepKeyedChannel(LightFx *p, LightDef *d, s32 ch, s32 n, s32 k);
 f32 Key_Interpolate(LightKey *keys, s32 frame, s32 n);
 
@@ -146,16 +140,10 @@ static inline s16 key_value(LightKey *k) {
     return k->a;
 }
 
-extern s8 D_006D8190[];
-extern u16 gOptionsRoom[];
-extern u32 gGlobalFlags[];
-extern s32 D_006D81E0[];
-extern void *D_006D81E4[];
 Obj250L *Effect_Spawn();
 void Effect_UpdateSimple(Obj250L *e);
 
 void Effect_PushPartTowardCamera(Obj250L *e, f32 s, void *part);
-s32 Effect_Free(Obj250L *p);
 void Effect_ReleaseParts(Obj250L *e);
 s32 Effect_SamplePartPose(Obj250L *e, void *part, s32 id);
 
@@ -163,20 +151,15 @@ s32 Effect_SamplePartPose(Obj250L *e, void *part, s32 id);
 typedef struct {
     u8 pad0[0x1F0];
     f32 anchor[3];
-} AnchorView;
+} EffectAnchorView;
 
 /* The members of a following effect that effect.h does not name yet. */
 typedef struct {
     u8 pad0[0x28];
-    AnchorView *parent;
+    EffectAnchorView *parent;
 } FollowView;
 void Effect_UpdateWithSound(Obj250L *e, void *parent);
 
-/* An effect's partIds and parts as one table. */
-typedef struct {
-    s16 ids[16];
-    void *parts[16];
-} EffectPartTab;
 
 /* In scenario 0x18, inside a sound area whose id's high byte is 0x43 or 0x44, creates effect 0x22 at a point and starts
    its parts.
@@ -187,7 +170,7 @@ void Effect_SpawnInZone(const f32 *at) {
     void *def;
     void *parts;
 
-    if (gOptions.scenario == 0x18 && (u32)(((func_005445D0(at) & 0xFFFF) >> 8) - 0x43) < 2) {
+    if (gOptions.scenario == 0x18 && (u32)(((RoomSound_FindAtPoint(at) & 0xFFFF) >> 8) - 0x43) < 2) {
         if ((e = Effect_AllocForId(0x22)) != NULL) {
             Effect_SelectVariant(e, 0x22, 0);
             Effect_FindDefinition((s32)e, table, (u16)e->unk206);
@@ -433,12 +416,12 @@ void Effect_UpdateDelayed(Obj250L *e) {
    File 1 only. */
 void Effect_FollowParentAndPlaySound(Obj250L *e) {
     FollowView *v = (FollowView *)e;
-    AnchorView *parent = v->parent;
+    EffectAnchorView *parent = v->parent;
 
     if (e->act[3] == 0) {
         if (parent != NULL) {
             e->act[3] = 1;
-            if (((DrawObjFull *)e->target)->type == 0) {
+            if (((DrawObjFull *)e->target)->type == ACTOR_TYPE_PLAYER) {
                 e->unk4 = 1;
                 e->unk23C = 4;
             } else {

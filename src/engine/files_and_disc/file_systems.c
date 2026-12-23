@@ -6,13 +6,10 @@
 #include "sce.h"
 #include "fs.h"
 #include "options.h"
+#include "engine_files_and_disc_decls.h"
+#include "engine_starting_up_decls.h"
+#include "engine_files_and_disc_file_types.h"
 
-typedef struct {
-    const char *name;
-    s32 nameLen;
-    void *buf;
-    s32 bufSize;
-} FsListParam;
 
 void ADXPS2_SetupThrd(void *tprm);
 void ADXPS2_SetupHstFs(void *prm);
@@ -20,11 +17,8 @@ void ADXPS2_SetupDvdFs(void *prm);
 void ADXPS2_LoadFileListHst(FsListParam *prm);
 s32 ADXPS2_LoadFileListDvd(FsListParam *prm);
 void ADXM_SetCbErr(void (*cb)(void), void *obj);   /* ADX user v-sync callback */
-void set_both_htci_and_dvci_diagnostic_verbosity_words(s32 mode);
-s32 get_file_length(const char *name);
-void init_movie_player(void);
+void set_htci_and_dvci_debug_level(s32 mode);
 
-extern s32 gDiscLockOn;           /* the file system is up */
 extern s32 gFileSystem;           /* 0: host file system, 1: DVD */
 extern char gFileRoot[0x100];   /* root of the game's files */
 extern char gSoundPrefix[0x10];    /* device prefix for the sound/movie archives */
@@ -84,7 +78,7 @@ void set_up_file_systems(const char *host, const char *dvd) {
     }
     ADXPS2_SetupThrd(NULL);
     gDiscLockOn = 1;
-    set_both_htci_and_dvci_diagnostic_verbosity_words(2);
+    set_htci_and_dvci_debug_level(2);
 }
 
 /* Sets the host file system up again with root host (prefix for the room archive), and the DVD one when it has a

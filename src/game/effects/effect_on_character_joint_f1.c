@@ -6,11 +6,11 @@
 #include "object.h"
 #include "vu0.h"
 #include "effect_pool.h"
+#include "enemy_ai.h"
+#include "game_scripts_decls.h"
+#include "game_effects_decls.h"
 
-extern u16 gOptionsRoom[];        /* the room */
-extern u32 D_0048BFA0[];        /* a flag per room */
-extern f32 D_006D5720[];        /* per character: two heights */
-u16 func_005445D0(f32 *p);
+u16 RoomSound_FindAtPoint(f32 *p);
 void Effect_UpdateStandard(Obj250L *e);
 
 /* Runs effect e while the current room's flag is set and its character stands in a sound area of one of two kinds:
@@ -32,7 +32,7 @@ void Effect_UpdateOnCharacterJoint(Obj250L *e) {
     if (!(*p & (1 << bit))) {
         return;
     }
-    if ((u32)((func_005445D0(c->pos) >> 8) - 0x43) >= 2) {
+    if ((u32)((RoomSound_FindAtPoint(c->pos) >> 8) - 0x43) >= 2) {
         return;
     }
     switch (e->unk5) {

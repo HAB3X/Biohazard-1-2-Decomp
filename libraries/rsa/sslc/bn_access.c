@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > bn_access.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > bn_access.c */
 /* RSA's SSL-C as linked into NETHTTP.BIN: small big-number functions. Names from the game's symbol lists (MH1's
    symbols). */
 

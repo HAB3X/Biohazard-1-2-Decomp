@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > func_00BD3050.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BD3050.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    ssl3_send_client_certificate: answers a certificate request: asks the application callback if no certificate is
    set, then sends the chain, or an empty one (SSL 3.0 sends an alert).

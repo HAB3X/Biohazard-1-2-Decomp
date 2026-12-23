@@ -66,7 +66,7 @@ int sfbuf_SetSupplySjSub(SfdPly *h, SfdBufInf *inf, int index) {
     SfdBufEnt *ent = &ents[index];
     SfdBufRing *body = &ent->u.ring;
     if (ent->mode != 4) {
-        return sfd_ReportError(h, 0xFF000409);
+        return SFLIB_SetErr(h, 0xFF000409);
     }
     sfbuf_SetSupSj(body, inf, ent, inf->sj != 0);
     return 0;
@@ -159,7 +159,7 @@ int SFBUF_RingGetSj(void *sfd, int index, SfdSj **out) {
     *out = 0;
     ent = &ents[index];
     if (ent->used == 0) {
-        return sfd_ReportError(h, 0xFF000401);
+        return SFLIB_SetErr(h, 0xFF000401);
     }
     *out = ent->u.ring.sup.sj;
     return 0;
@@ -188,7 +188,7 @@ int SFBUF_AringAddWrite(SfdPly *h, int index, int n) {
         return 0;
     }
     if (ent->used == 0) {
-        return sfd_ReportError(h, 0xFF000401);
+        return SFLIB_SetErr(h, 0xFF000401);
     }
     body = &ent->u.aring;
     sfd_Lock(&lock);
@@ -199,7 +199,7 @@ int SFBUF_AringAddWrite(SfdPly *h, int index, int n) {
     }
     body->wtot += n;
     if (body->rtot + body->ch1.len < body->wtot) {
-        ret = sfd_ReportError(h, 0xFF000406);
+        ret = SFLIB_SetErr(h, 0xFF000406);
     }
     h->pending = 1;
     sfd_Unlock(&lock);
@@ -224,7 +224,7 @@ int SFBUF_AringGetWrite(SfdPly *h, int index, SfdBufAringInf *ar) {
     int wtot;
     int rtot;
     if (ent->used == 0) {
-        return sfd_ReportError(h, 0xFF000401);
+        return SFLIB_SetErr(h, 0xFF000401);
     }
     body = &ent->u.aring;
     sfd_Lock(&lock);
@@ -287,7 +287,7 @@ int SFBUF_AringGetRead(SfdPly *h, int index, SfdBufAringInf *ar) {
     int wtot;
     int rtot;
     if (ent->used == 0) {
-        return sfd_ReportError(h, 0xFF000401);
+        return SFLIB_SetErr(h, 0xFF000401);
     }
     body = &ent->u.aring;
     sfd_Lock(&lock);
@@ -345,7 +345,7 @@ int SFBUF_AringAddRead(SfdPly *h, int index, int n) {
         return 0;
     }
     if (ent->used == 0) {
-        return sfd_ReportError(h, 0xFF000401);
+        return SFLIB_SetErr(h, 0xFF000401);
     }
     body = &ent->u.aring;
     sfd_Lock(&lock);
@@ -356,7 +356,7 @@ int SFBUF_AringAddRead(SfdPly *h, int index, int n) {
     }
     body->rtot += n;
     if (body->wtot < body->rtot) {
-        ret = sfd_ReportError(h, 0xFF000407);
+        ret = SFLIB_SetErr(h, 0xFF000407);
     }
     h->pending = 1;
     sfd_Unlock(&lock);

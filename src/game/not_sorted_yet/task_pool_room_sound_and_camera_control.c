@@ -3,14 +3,14 @@
 /* The task pool, the room's sound data, the forced room camera and the pools' reset functions. A catch-all file whose
  * subjects are not split yet.
  *
- * Tasks: Task_ResetPool, func_00543600, Task_Free, create_callback_task; the jobs: Job_RunAndCleanAll. Room sound:
+ * Tasks: Task_ResetPool, Task_Alloc, Task_Free, create_callback_task; the jobs: Job_RunAndCleanAll. Room sound:
  * RoomSound_Load,
- * RoomSound_ClearData, func_005445D0; sound slots: SoundSlot_Alloc, SoundSlot_ResetPool,
- * attach_contact_descriptor_from_three_banks_to_owner_packet.
- * The forced room camera: publish_selected_notification_ID_duration_and_active_record_candidate holds a camera for a
- * time, RoomCamera_ReleaseForced ends it, toggle_camera_override_mode_one_to_zero_other_modes_to_three_candidate and
+ * RoomSound_ClearData, RoomSound_FindAtPoint; sound slots: SoundSlot_Alloc, SoundSlot_ResetPool,
+ * Sound_StartFromBank.
+ * The forced room camera: Camera_ForceRoomCamera holds a camera for a
+ * time, RoomCamera_ReleaseForced ends it, Camera_ToggleOverride and
  * RoomCamera_SetOverride change the override kind. Resets for a new room:
- * reset_model_slot_bindings_styles_and_sixteen_interaction_records_candidate, Zone_ResetPool, Shot_ResetPool. */
+ * Room_ClearWork, Zone_ResetPool, Shot_ResetPool. */
 
 #include "common.h"
 #include "options.h"
@@ -23,13 +23,18 @@
 #include "model.h"
 #include "enemy.h"
 #include "thing.h"
+#include "collection_f2.h"
+#include "dog_f1.h"
+#include "game_not_sorted_yet_types.h"
+#include "room_sound_and_camera_control_decls.h"
+s32 func_00340630(const f32 *a, const f32 *b, const f32 *p, f32 *out);
 
 typedef struct {
     u8 unk0[0x1F0];
-} Obj1F0;
+} Actor1F0;
 typedef struct {
     u8 unk0[0x40];
-} Obj40;
+} Actor40;
 
 /* A sound definition (0x20 bytes): which entry of its bank table, and more. */
 typedef struct {
@@ -78,21 +83,18 @@ typedef struct {
 
 typedef struct {
     u8 unk0[0xC4];
-} ObjC4;
+} ActorC4;
 
-/* A pooled object (D_003B2290) as find_linked_interaction_proxy_kind_one_by_id_candidate sees it. */
-typedef struct ObjC4View {
+/* A pooled object (D_003B2290) as Zone_FindKind1ById sees it. */
+typedef struct ActorC4View {
     u8 unk0[0x28];
-    struct ObjC4View *next;     /* 0x28 */
+    struct ActorC4View *next;     /* 0x28 */
     u8 unk2C[4];
     u8 kind;                    /* 0x30 */
     u8 unk31[0x40 - 0x31];
     s32 id;                     /* 0x40 */
-} ObjC4View;
+} ActorC4View;
 
-typedef struct {
-    s32 w[16];
-} Blk40;
 
 typedef struct {
     u8 unk0;
@@ -120,19 +122,19 @@ typedef struct {
     u8 unk6D3D[3];
 } Work470090;
 
-typedef struct Obj110 {
+typedef struct Actor110 {
     u8 active;
     u8 unk1[2];
     u8 unk3;
     s8 unk4;
     u8 unk5[0x1C - 5];
-    void (*fn)(struct Obj110 *p);
+    void (*fn)(struct Actor110 *p);
     u8 unk20[0x110 - 0x20];
-} Obj110;
+} Actor110;
 
 typedef struct {
     s32 unk0;
-    Obj110 *unk4;
+    Actor110 *unk4;
     s32 unk8;
 } Unk387650;
 
@@ -235,12 +237,12 @@ typedef struct {
     u8 used;
     u8 unk1[0x198 - 0x1];
 } Rec198;
-extern Obj1F0 D_003BD5B0[0x40];
-extern Obj1F0 *gFreeShotStack[0x40];
+extern Actor1F0 D_003BD5B0[0x40];
+extern Actor1F0 *gFreeShotStack[0x40];
 extern s32 D_0023BDA8;
 extern s32 D_0023BDAC;
-extern Obj40 D_003B8490[0x40];
-extern Obj40 *D_00386750[0x40];
+extern Actor40 D_003B8490[0x40];
+extern Actor40 *D_00386750[0x40];
 extern s16 D_0023BD98;
 extern s32 D_0023BD9C;
 extern s32 D_0023BDA0;
@@ -250,24 +252,21 @@ extern SndDef D_006E0750[];
 extern SndBank D_006E2090[];
 extern SndDef D_006D6010[];
 extern SndBank D_006D6120[];
-extern ObjC4 D_003B2290[0x80];
-extern ObjC4 *D_00386410[0x80];
+extern ActorC4 D_003B2290[0x80];
+extern ActorC4 *D_00386410[0x80];
 extern s32 D_0023BD8C;
 extern s32 gZoneList;
 extern Work470090 D_00470090;
 extern s32 D_0048BE14[4];
 extern s16 D_0048AEAA[];
 extern Unk387650 gJobHooks[2];
-extern Obj110 gJobs[3][10];
+extern Actor110 gJobs[3][10];
 extern ObjC0 D_003E6A30[0x20];
 extern ObjC0 *D_00386A50[0x20];
-extern s16 D_0023BDE0;          /* how many are free */
 extern Task *D_0023BDE4;        /* the list's last */
 extern Task *D_0023BDE8;        /* its first */
 extern u8 D_003939E0[0x7C0];
 extern Work3941A0 D_003941A0;
-extern s8 D_0023BE4C;
-extern s8 D_0023BE48;
 extern s16 D_003AEF56[];
 extern s8 D_003AEF75[];
 extern u8 gRoomCamerasCurrent[];
@@ -275,15 +274,11 @@ extern Rec198 D_003AEF84[];
 extern u8 D_003AEF52[];
 
 SndSlot *SoundSlot_Alloc(s32 last);
-void reset_camera_notification_duration(void);
-void unregister_render_callback(void (*fn)(void));   /* font.c: drops a per-frame callback */
+void Camera_ClearForcedCamera(void);
 void draw_choice_cursor(void);
 void render_registered_timer_digits_or_pulsing_status_glyph_candidate(void);
-void PointToPoint(f32 *out, const f32 *a, const f32 *b);
-s32 func_00340630(const f32 *a, const f32 *b, const f32 *p, f32 *out);
 s32 SoundSource_BoxContainsPoint(f32 *p, SoundSrc *z);
-void *memcpy(void *d, const void *s, u32 n);
-void clear_entity_control_and_assign_category_reset_code_candidate(Thing *t);
+void Enemy_HideAndSetResetCode(Thing *t);
 void Job_UnregisterDrawFunctions(void);
 
 /* Clears the pool of 32 tasks and lists each one as free.
@@ -303,7 +298,7 @@ void Task_ResetPool(void) {
 /* Takes a cleared task from the free ones and links it in (at the front when `last` is 0, else at the back); NULL
    when none is free.
    Both games. */
-Task *func_00543600(s32 last) {
+Task *Task_Alloc(s32 last) {
     Task *t;
 
     if (D_0023BDE0 == 0) {
@@ -371,7 +366,7 @@ s32 Task_Free(void *p) {
 /* Creates a task of kind 5 that runs a function each frame for its owner; NULL when no task is free.
    Both games. */
 void *create_callback_task(void *owner, void *fn) {
-    Task *t = func_00543600(1);
+    Task *t = Task_Alloc(1);
 
     if (t == NULL) {
         return NULL;
@@ -493,7 +488,7 @@ s32 SoundSource_BoxContainsPoint(f32 *p, SoundSrc *z) {
 /* Gives the sound id for a point: that of the highest-ranked sound source whose box holds the point, else the
    room's own.
    Both games. */
-u16 func_005445D0(f32 *p) {
+u16 RoomSound_FindAtPoint(f32 *p) {
     s8 i;
     s8 sel = -1;
     s32 best = 0;
@@ -516,13 +511,13 @@ u16 func_005445D0(f32 *p) {
 
 /* Finds the zone of kind 1 with this id; NULL when there is none.
    Both games. */
-ObjC4View *find_linked_interaction_proxy_kind_one_by_id_candidate(u8 id) {
-    ObjC4View *p;
+ActorC4View *Zone_FindKind1ById(u8 id) {
+    ActorC4View *p;
 
     if (gFreeZoneCount == 0x80) {
         return NULL;
     }
-    p = (ObjC4View *)gZoneList;
+    p = (ActorC4View *)gZoneList;
     while (p != NULL) {
         if (p->kind == 1) {
             if (p->id == id) {
@@ -552,7 +547,7 @@ void Shot_ResetPool(void) {
 
 /* Hides an enemy and stores the reset code for its type.
    File 1 only. */
-void clear_entity_control_and_assign_category_reset_code_candidate(Thing *t) {
+void Enemy_HideAndSetResetCode(Thing *t) {
     if (t == NULL) {
         return;
     }
@@ -589,7 +584,7 @@ void clear_entity_control_and_assign_category_reset_code_candidate(Thing *t) {
    later players' jobs run once and the whole job pool is cleared. File 2 also records which player's jobs it runs.
    Both games. */
 void Job_RunAndCleanAll(void) {
-    Obj110 *p;
+    Actor110 *p;
     Unk387650 *q;
     s32 i;
     s32 j;
@@ -618,7 +613,7 @@ void Job_RunAndCleanAll(void) {
 #endif
             for (j = 0; j < 10; j++, p++) {
                 if (p->active == 0 || p->unk3 == 0) {
-                    memset(p, 0, sizeof(Obj110));
+                    memset(p, 0, sizeof(Actor110));
                 } else {
                     t = p->unk3;
                     p->unk3 = p->unk4;
@@ -661,16 +656,17 @@ void Job_UnregisterDrawFunctions(void) {
     memset(gJobHooks, 0, sizeof(gJobHooks));
 }
 
+/* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_f2.c. */
 /* Clears the forced room camera's timer and the camera override kind.
    File 1 only. */
-void reset_camera_notification_duration(void) {
+void Camera_ClearForcedCamera(void) {
     D_003AEF56[0] = 0;
     D_003AEF75[0] = 0;
 }
 
 /* Camera override kind 1 goes to 0; any other kind, including 0, goes to 3.
    Both games. */
-void toggle_camera_override_mode_one_to_zero_other_modes_to_three_candidate(void) {
+void Camera_ToggleOverride(void) {
     if ((u8)D_003AEF75[0] == 1) {
         D_003AEF75[0] = 0;
     } else {
@@ -680,7 +676,7 @@ void toggle_camera_override_mode_one_to_zero_other_modes_to_three_candidate(void
 
 /* Forces room camera n for a number of frames (v): marks it as in use and sets the camera override kind to 4.
    Both games. */
-void publish_selected_notification_ID_duration_and_active_record_candidate(u8 n, u16 v) {
+void Camera_ForceRoomCamera(u8 n, u16 v) {
     D_003AEF56[0] = v;
     gRoomCamerasCurrent[0] = n;
     D_003AEF75[0] = 4;
@@ -698,7 +694,7 @@ void RoomCamera_ReleaseForced(void) {
         D_003AEF84[n].used = 0;
         gRoomCamerasCurrent[0] = 0xFF;
         D_003AEF56[0] = 0;
-        RoomCam_Choose();
+        RoomCam_ChooseAndUpdate();
     }
 }
 
@@ -709,6 +705,7 @@ void RoomCamera_SetOverride(s8 s) {
     D_003AEF52[0] = 0;
 }
 
+/* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_f2.c. */
 /* Clears the pool of 128 zones and lists each one as free.
    File 1 only. */
 void Zone_ResetPool(void) {
@@ -723,10 +720,11 @@ void Zone_ResetPool(void) {
     }
 }
 
+/* NOT USED BY FILE 2: its own is in game/not_sorted_yet/room_clear_work_f2.c. */
 /* Resets the room data's model slots, their styles and sixteen records for a new room, and clears the forced
    camera.
    File 1 only. */
-void reset_model_slot_bindings_styles_and_sixteen_interaction_records_candidate(void) {
+void Room_ClearWork(void) {
     Work470090 *w;
     s32 i;
 
@@ -759,7 +757,7 @@ void reset_model_slot_bindings_styles_and_sixteen_interaction_records_candidate(
     D_0048BE14[3] = 0;
     D_0048AEAA[0] = 0;
     gGame.unk3A = 0;
-    reset_camera_notification_duration();
+    Camera_ClearForcedCamera();
 }
 
 /* Clears the pool of 64 sound slots and lists each one as free.
@@ -779,7 +777,7 @@ void SoundSlot_ResetPool(void) {
 
 /* Starts sound id from one of three sound tables (0, 1 or 2) for an owner, in a free sound slot.
    Both games. */
-void attach_contact_descriptor_from_three_banks_to_owner_packet(SndOwner *owner, s32 id, u8 table) {
+void Sound_StartFromBank(SndOwner *owner, s32 id, u8 table) {
     SndSlot *s;
     SndDef *d;
 

@@ -4,9 +4,8 @@
 #include "capcom/types_4.h"
 #include "netwk_widget.h"
 #include "netwk_f2.h"
+#include "plaza_cursor_f2_decls.h"
 
-typedef struct { s16 y[10]; } F2BarRows;
-typedef struct { u16 pos[10][2]; } F2CursorRows;
 /* NetWidget with the slide fields after it */
 typedef struct {
     NetWidget w;
@@ -14,9 +13,6 @@ typedef struct {
     f32 step;                       /* 0x4C */
     f32 at;                         /* 0x50 */
 } F2SlideWidget;
-
-extern F2BarRows D_005D40E0;
-extern F2CursorRows D_005D41C0;
 
 /* Widget task: the bar behind the chosen floor row, eased to a new row over 8 frames and pulsing while it stays.
    File 2 only. */

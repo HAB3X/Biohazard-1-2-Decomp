@@ -1,0 +1,179 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
+/* BOTH GAMES | game > rooms > rooms_route_search.c */
+/* Rooms. */
+
+#include "common.h"
+#include "ver.h"
+#include "options.h"
+#include "task.h"
+#include "game.h"
+#include "object.h"
+#include "message.h"
+#include "gamedecl.h"
+#include "vu0.h"
+#include "enemy_set_routes_f2.h"
+
+static s8 *Route_FindNodeList(s8 from, s8 *tbl);
+s8 search_room_route(s8 from, s8 to, s8 *tbl, s32 depth, s32 *steps);
+
+
+typedef struct {
+    u32 unk0;           /* cell width */
+    u32 unk4;           /* cell depth */
+    u32 ny;             /* 0x08: cells along x */
+    u32 nx;             /* 0x0C: cells along z */
+    u32 unk10;          /* origin x */
+    u32 unk14;          /* origin z */
+    s32 **cells;        /* 0x18 */
+    u8 *list;           /* 0x1C */
+} CollGrid;
+
+typedef struct {
+    CollGrid g[2];
+    s32 unk40[2];
+} CollGrids;
+
+extern CollGrids gCollGrids;
+
+/* The next room on the way from room `from` to `to` (scenario table D_006D8EB0): a direct link
+   (3-byte entries, -1 ends) gives its door in *next; else a search (search_room_route). -1 when
+   already there.
+   Both games. */
+s8 Room_NextRoomOnRoute(s8 from, s8 to, s8 *next) {
+    /* match: the loop is written with gotos because that form compiles to the original. */
+    s32 steps;
+    s8 *tbl = D_006D8EB0[gOptionsScenario[0]];
+    s8 *p;
+    s8 r;
+
+    steps = 0;
+    if (from == to) {
+        return -1;
+    }
+    if ((p = Route_FindNodeList(from, tbl)) != NULL) {
+        goto test;
+    loop:
+        if (to == p[0]) {
+            *next = p[2];
+            return to;
+        }
+        p += 3;
+    test:
+        if (p[0] != -1) {
+            goto loop;
+        }
+    }
+    r = search_room_route(from, to, tbl, 0, &steps);
+    *next = steps - 1;
+    return r;
+}
+
+/* NOT USED BY FILE 2: its own is in game/rooms/enemy_set_routes_f2.c. */
+/* Depth-first search of the scenario's route graph from room `from` to `to`: D_0070E650 holds the rooms on the way, so
+   a
+   room already on it is not entered again. Gives the neighbour to take next, and in *steps the door to use plus one
+   (0 while nothing is found).
+   File 1 only. */
+s8 search_room_route(s8 from, s8 to, s8 *tbl, s32 depth, s32 *steps) {
+    s32 i;
+    s8 *p;
+
+    for (i = 0; i < depth; i++) {
+        if (D_0070E650[i] == from) {
+            return -1;
+        }
+    }
+    D_0070E650[depth] = from;
+    if ((p = Route_FindNodeList(from, tbl)) != NULL) {
+        for (; p[0] != -1 && *steps == 0; p += 3) {
+            if (to == p[0]) {
+                *steps = p[1] + 1;
+            } else if (depth + 1 < 0x80) {
+                search_room_route(p[0], to, tbl, depth + 1, steps);
+            }
+        }
+        if (*steps != 0) {
+            *steps = p[-1] + 1;
+            return p[-3];
+        }
+    }
+    return -1;
+}
+
+/* The byte after the first byte of the first string in list (NULL ends it) that starts with v;
+   NULL when none does.
+   Both games. */
+static s8 *Route_FindNodeList(s8 v, s8 *strings) {
+    s8 **list = (s8 **)strings;
+    s8 *p;
+
+    for (p = *list++; p != NULL; p = *list++) {
+        if (*p++ == v) {
+            return p;
+        }
+    }
+    return NULL;
+}
+
+/* Whether the node list of from (in the scenario's route table) names the neighbour id. The callee above is static
+   so that its registers are known here (the original keeps id in a2 across the call).
+   Both games. */
+s32 Room_NodeNamesNeighbour(s8 from, s8 id) {
+    s8 *p = Route_FindNodeList(from, D_006D8EB0[gOptionsScenario[0]]);
+
+    if (p != NULL) {
+        for (; p[0] != -1; p += 3) {
+            if (p[1] == id) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+/* Coll_CellQuarter: collision, cell quarter.
+   Which quarter of its grid-0 cell p is in: +1 in the far half along x, +2 along z.
+   Both games. */
+s32 Coll_CellQuarter(const f32 *p) {
+    s32 cz;
+    f32 dx;
+    s32 cx;
+    f32 dz;
+    s32 r;
+    u32 w;
+    u32 d;
+
+    s32 grid = 0;     /* a variable in the original: the loads keep its order */
+
+    r = 0;
+    dz = p[2] - gCollGrids.g[grid].unk14;
+    d = gCollGrids.g[grid].unk4;
+    cz = dz / d;
+    w = gCollGrids.g[grid].unk0;
+    dx = p[0] - gCollGrids.g[grid].unk10;
+    cx = dx / w;
+    if (!(dx < w / 2 + cx * w)) {
+        r = 1;
+    }
+    if (!(dz < d / 2 + cz * d)) {
+        r += 2;
+    }
+    return r;
+}
+
+/* Coll_IsOverGrid0: collision, is over grid 0.
+   Whether p is over grid 0.
+   Both games. */
+s32 Coll_IsOverGrid0(const f32 *p) {
+    s32 r;
+
+    if (p[0] < gCollGrids.g[0].unk10 || p[2] < gCollGrids.g[0].unk14) {
+        r = 0;
+    } else if (p[0] < gCollGrids.g[0].unk10 + gCollGrids.g[0].unk0 * gCollGrids.g[0].ny &&
+               p[2] < gCollGrids.g[0].unk14 + gCollGrids.g[0].unk4 * gCollGrids.g[0].nx) {
+        r = 1;
+    } else {
+        r = 0;
+    }
+    return r;
+}

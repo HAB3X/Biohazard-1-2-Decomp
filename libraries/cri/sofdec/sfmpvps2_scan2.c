@@ -22,7 +22,7 @@ int mpegError(sceMpeg *mp, sceMpegCbDataError *cbdata, SfdPly *player) {
     __builtin_memcpy(sfmpvp_mpeg_errdata, cbdata, 8);
     mpv = player->trn[2].hn.mpv;
     __builtin_memcpy(&mpv->ipu.error, cbdata, 8);
-    sfd_ReportError(player, 0xFF000F40);
+    SFLIB_SetErr(player, 0xFF000F40);
     return 1;
 }
 

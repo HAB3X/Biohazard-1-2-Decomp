@@ -4,24 +4,21 @@
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/cng06.c. */
 #include "capcom/types_4.h"
 #include "cngnet.h"
+#include "online_connection_decls.h"
 
 int CngNetAQSessionWait();
 
-void CngSessionStart_online(CNGP2P *p);
 
-int CngSessionStatGet(CNGP2P *s);
 
-void CngNetMcsP2PPoll(CNGP2P *p);
 
-void CngExitSession_online();
 void CngExitSession(CNGP2P *p);
 
 /* Rewinds the send buffer, and the command buffer when its position was unset.
    Both games. */
 // src: MH1 0x0022ED30
 void CngNetAQSendBuffReset(CNGAQ *q) {
-    if (q->rcur == 0) {
-        q->rcur = q->rbuf;
+    if (q->cmdNext == 0) {
+        q->cmdNext = q->cmdBuf;
     }
     q->scur = q->sbuf;
 }

@@ -9,6 +9,9 @@
 #include "vu0.h"
 #include "gamedecl.h"
 #include "zombie_home.h"
+#include "alpha_hunter_actions.h"
+#include "gamma_hunter_actions.h"
+#include "zombie_f1.h"
 
 /* The script argument the chase tests. */
 typedef struct {
@@ -16,12 +19,6 @@ typedef struct {
     s16 arg0;           /* 0xD62 / 0xD7A */
 } ChaseArgView;
 
-extern f32 gEnemySpeeds[][3];
-void Enemy_UpdateChaseGoal(Thing *t, s32 a);
-void Enemy_EndAction(Thing *t);
-void Enemy_EnterState(Thing *t, s32 act, s32 step);
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
-void Enemy_TurnTowardPoint(Thing *t, f32 *pos, s16 step);
 
 /* Chases the target while enforcing the variant's D_006E5380 home-circle radius. The script argument it
    tests sits at 0xD7A in File 2, which tests it against 2, not 5.
@@ -36,7 +33,7 @@ void Zombie_ChaseInHomeCircle(Thing *t) {
     f32 dist;
     s16 halfSight;
 
-    anim = tick_actor_animation_tracks_candidate((DrawObjFull *)t, t->unkC40 * gEnemySpeeds[t->speedRow][1]);
+    anim = Actor_AdvanceMotionTracks((DrawObjFull *)t, t->unkC40 * gEnemySpeeds[t->speedRow][1]);
     Enemy_UpdateChaseGoal(t, 1);
     Enemy_TurnTowardPoint(t, t->goalPos, t->turnSpeed);
     dx = (f32)D_006E5380[t->unkBA7].x - t->pos[0];
@@ -50,13 +47,13 @@ void Zombie_ChaseInHomeCircle(Thing *t) {
     }
     if (!(t->enemyFlags & 0x800)) {
         if (v->arg0 != VER(5, 2)) {
-            Enemy_EnterState(t, 1, 5);
+            Enemy_EnterAction(t, 1, 5);
         } else {
             Enemy_EndAction(t);
         }
     } else if (dist > r) {
         if (v->arg0 != VER(5, 2)) {
-            Enemy_EnterState(t, 1, 5);
+            Enemy_EnterAction(t, 1, 5);
         } else {
             Enemy_EndAction(t);
         }

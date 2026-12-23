@@ -4,9 +4,9 @@
 
 #include "capcom/common_9.h"
 #include "capcom/dma.h"
+#include "engine_pictures_and_textures_decls.h"
 
 u128 *flPS2DmaAddEndTag(u128 *tag, s32 qwc, s32 irq, s32 unused);
-u128 *flPS2VIF1CodeAddDirectHL(u128 *pos, s32 qwc);
 
 /*
  * Writes a REF tag at tag: qwc quadwords are sent from addr, then the chain
@@ -59,7 +59,7 @@ u128 *flPS2DmaAddRefeTag(u128 *tag, s32 qwc, u32 addr, s32 irq, s32 unused) {
     return tag + 1;
 }
 
-/* Dma_BuildTexFlushPacket: Capcom's PS2 hardware code, vector unit input (VIF) 1 make end load image.
+/* flPS2VIF1MakeEndLoadImage: Capcom's PS2 hardware code, vector unit input (VIF) 1 make end load image.
    Writes an END tag (3 quadwords follow, irq sets its IRQ bit) and a GIF packet with one A+D write of 0 to TEXFLUSH,
    which flushes the GS's texture cache.
    Both games. */
@@ -67,7 +67,7 @@ u128 *flPS2DmaAddRefeTag(u128 *tag, s32 qwc, u32 addr, s32 irq, s32 unused) {
    original. */
 // src: MH2 0x00179D20
 // src: MH1-SYM 0x0016E150
-void Dma_BuildTexFlushPacket(u128 *pkt, s32 irq) {
+void flPS2VIF1MakeEndLoadImage(u128 *pkt, s32 irq) {
     u64 *words = (u64 *)pkt;
 
     flPS2DmaAddEndTag((u128 *)words, 3, irq, 0);

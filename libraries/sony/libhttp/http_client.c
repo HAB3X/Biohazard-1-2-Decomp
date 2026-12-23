@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -mlong32 -fno-strength-reduce -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > sony > libhttp > http_client.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > http_client.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp): making a client, moving a body in blocks with progress reports,
    doing a request (on a thread of its own when the client asks for that) and reading one line of a response.
    open-bn's Linux build differs here, so these are written from the original code. */
@@ -75,7 +75,7 @@ struct sceHTTPClient *sceHTTPCreate(void) {
         xfree(conn);
         return 0;
     }
-    conn->write_fn = sceWrite;
+    conn->write_fn = (http_write_fn)sceWrite; /* sceWrite takes three arguments and leaves write_arg */
     GET_GP(conn->write_gp);
     sceHTTPSSetDefaultOption(conn);
     return conn;

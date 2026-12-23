@@ -10,81 +10,44 @@
 
 #include "object.h"
 #include "sprite2d.h"
+#include "actor_step.h"
+#include "collection_f2.h"
+#include "engine_controllers_and_keyboard_decls.h"
+#include "engine_decls.h"
+#include "engine_memory_decls.h"
+#include "engine_models_and_animation_decls.h"
+#include "engine_not_sorted_yet_decls.h"
+#include "engine_sound_decls.h"
+#include "engine_starting_up_decls.h"
+#include "engine_text_decls.h"
+#include "cri/adx_ps2.h"
+#include "cri/cri_mwsfd_ob.h"
+#include "cri/stdio_2.h"
+#include "engine_starting_up_types.h"
+#include "game_sound_decls.h"
 
 void draw_unit_axes(u32 m, f32 scale);
-
-typedef struct {
-    f32 v0[3], v1[3];
-} AxisLine;             /* 0x18 */
 
 typedef struct {
     f32 x, y, z;
 } Xyz;
 
-extern AxisLine D_00216930[3];      /* the unit axes */
-void flSetRenderState(s32 cmd, u32 arg);
-void Mat_CopySlot(Mat44 *dst, s32 n);
-s32 project_and_emit_gouraud_line(WorldLine *l);
-
-extern f32 D_0023BB60;
-extern s32 gFrameStepPhase;
-extern u16 gFrameCounter;
-extern u16 D_0023BBA8;
-extern u16 gGamePaused;
-s32 flInitialize(s32 w, s32 h);
 double get_frame_seconds(void);
-void return_to_front_end(void);
 s32 constant_zero_leaf_1AF5C0(void);
-void run_frame_tasks(void);
-void Tsk_Execute(void (*fn)(Task *), s16 slot);
 void Frame_RunSystemFrames(s32 frames);
-void allocate_game_system_memory(void);
-void start_boot_systems(void);
-void run_boot_task(Task *t);
 
-extern s32 gDiscLockOn;          /* a movie is playing (CRI Sofdec runs the frame) */
-void ADXM_ExecVint(s32 unused);  /* CRI ADX v-blank server */
-void mwPlySwitchToIdle(void);        /* CRI Sofdec: wait for the next frame */
-s32 flSndControll(s32 nowait);
 s32 flFlip(s32 unused);
 s32 read_vblank_counter(void);
-extern s32 D_003065C4[];   /* (Options) */
-void begin_render_pass_once(void);
 void func_001B97C0(void);
 void DrawList_SendFrame(void);
 void func_001B28C0(void);
 void Fade_DrawFullAndArea(void);
-void end_render_pass(void);
-void service_stream_volume_ramps(void);
-void func_001B28A0(void);
-void poll_port0_pad(void);
-void update_all_controllers(void);
-void service_sound_bank_queue(void);
-void func_001CF550(void);
-s32 flPS2DmaWait(void);
 void start_dma_send(void);
-void flPS2SystemTmpBuffFlush(void);
 void flPS2DrawPreparation(void);
-extern s32 D_0023BA98;       /* frames sent */
 #define T0_COUNT 0x10000000
 #define T0_MODE 0x10000010
-extern s32 ps2_v_counter;
-extern s32 flHeight; /* screen height */
-extern s32 flWidth; /* screen width */
-extern u32 flPs2FBA;
 s32 DmaQueue_AddChain(s32 mode, u32 entry, u32 *tag, DmaQueue *q);
 u32 flPS2GetSystemTmpBuff(u32 size, s32 align);
-void flPS2_Mem_move16_16A(u128 *src, u128 *dst, s32 n);
-void set_clay_texture(u32 n, s32 i, s32 tex);
-extern u16 D_003065E4[];
-extern s32 D_0029CC80[];
-s32 vsprintf(char *buf, const char *fmt, va_list ap);
-void draw_debug_text(char *s);
-extern char D_0029B480[];
-extern char D_0029BC80[];
-extern u8 D_00239F68[2]; /* the debug text's font sizes (width, height) */
-extern u8 D_00239F69[2];
-extern char D_0029C480[];
 
 /* The per-frame system step: on the first call it sets the system up, after that it runs once a frame.
    Both games. */
@@ -112,8 +75,6 @@ s32 run_system_frame_step(void) {
     return 0;
 }
 
-void mwPlyFinishSfdFx(void);
-void ADXM_ShutdownThrd(void);
 
 /* Ends movie playback: finishes Sofdec and stops the file system's threads if they are up.
    Both games. */
@@ -136,14 +97,14 @@ void service_adx_vblank(void) {
 /* End of frame: ask the v-blank handler to flip, and wait until it has (when the frame took no longer than
    its v-blank budget). */
 #ifdef VERSION_F2
-void func_001AC140(s32 a);     /* File 2's sound control (not_sorted_yet/stubs_f2.c) */
+s32 Sound_SendRequests(s32 a);     /* File 2's sound control (not_sorted_yet/stubs_f2.c) */
 void tick_sync_counter(void);      /* File 2: asks for the swap unless D_0024AC1C counts down
    (not_sorted_yet/own1_f2.c) */
 
 /* Waits for the screen's vertical blank and swaps the displayed frame.
    File 2 only. */
 void flmwFlip(void) {
-    func_001AC140(1);
+    Sound_SendRequests(1);
     if (flPs2State.vcount <= flPs2State.swapWait) {
         u64 csr = HW_REG64(GS_CSR);
         flPs2State.vsync = (csr >> 13) & 1;
@@ -209,9 +170,6 @@ s32 disabled_positioned_debug_text_sink(s32 a, s32 b, s32 c, ...) {
     return 1;
 }
 
-#ifdef VERSION_F2
-extern s32 D_0024AC1C;      /* cleared while the options' first byte is set (dmaq.c sets 2) */
-#endif
 
 /* Run `frames` frames of system work.
    Both games. */
@@ -230,9 +188,6 @@ void Frame_RunSystemFrames(s32 frames) {
 }
 
 /* Before the frame is sent */
-#ifdef VERSION_F2
-void func_001AC0E0(void);
-#endif
 
 #ifdef VERSION_F2   /* File 2's names for what draw_frame and service_after_frame call */
 #define func_001B97C0 func_001BA950
@@ -240,13 +195,7 @@ void func_001AC0E0(void);
 #define func_001B28C0 func_001B3450
 #define Fade_DrawFullAndArea draw_screen_effects_f2
 #define service_sound_bank_queue func_001AC9C0
-#define func_001CF550 run_movie_step_if_mode_one
-void func_001BA950(void);
-void func_001B5920(void);
-void func_001B3450(void);
-void draw_screen_effects_f2(void);
-void func_001AC9C0(void);
-void run_movie_step_if_mode_one(void);
+#define Movie_DecodeFrame run_movie_step_if_mode_one
 #endif
 
 /* Draws one frame: sets the render state, sends the draw lists, draws the screen effects and ends the frame.
@@ -274,7 +223,7 @@ void service_after_frame(void) {
         poll_port0_pad();
         update_all_controllers();
         service_sound_bank_queue();
-        func_001CF550();
+        Movie_DecodeFrame();
     }
 }
 
@@ -319,37 +268,45 @@ void func_001B97C0(void) {
 void func_001B28C0(void) {
 }
 
-#ifdef NON_MATCHING /* instruction scheduling of the loads: 26 words off when built with mwcps2 3.0.3, far more with this
-   file's compiler, so the function probably belongs to a 3.0.3 file */
+/* Sony's libgraph.h macros that pack GS register values (sdk/libgraph_5.h, which cannot be included beside
+   libgraph.h here; its u_long is the 64-bit u64). */
+#define SCE_GS_SET_RGBAQ(r, g, b, a, q) \
+    ((u64)(r) | ((u64)(g) << 8) | ((u64)(b) << 16) | ((u64)(a) << 24) | ((u64)(q) << 32))
+#define SCE_GS_SET_XYZ(x, y, z) ((u64)(x) | ((u64)(y) << 16) | ((u64)(z) << 32))
+#define SCE_GS_SET_SCISSOR(scax0, scax1, scay0, scay1) \
+    ((u64)(scax0) | ((u64)(scax1) << 16) | ((u64)(scay0) << 32) | ((u64)(scay1) << 48))
+
+#pragma push
+#pragma optimization_level 4
 /* flPS2DrawPreparation: Capcom's PS2 hardware code, draw preparation.
    Start the next frame: clear it (a full-screen sprite in the clear colour) and set the GS state.
+   match: -O4, with the register values packed by Sony's macros in the packet's own order (the same library in
+   Street Fighter III 3rd Strike, SF3, writes them so); at the file's plain flags the loads come in another order.
    Both games. */
 // src: MH1-SYM 0x0018D5F0
 void flPS2DrawPreparation(void) {
-    u32 p;
+    u32 *dst;
 
-    flPs2DrawStart.reg[1].data = ((s64)(flWidth - 1) << 16) | ((s64)(flHeight - 1) << 48);
+    flPs2DrawStart.reg[1].data = SCE_GS_SET_SCISSOR(0, flWidth - 1, 0, flHeight - 1);
     flPs2DrawStart.reg[4].data =
-        ((u64)((flPs2State.clearColor >> 24) & 0xFF) << 24) |
-        ((u64)((flPs2State.clearColor >> 16) & 0xFF) | ((u64)((flPs2State.clearColor >> 8) & 0xFF) << 8) |
-         ((u64)(flPs2State.clearColor & 0xFF) << 16)) |
-        ((u64)1 << 32);
+        SCE_GS_SET_RGBAQ((flPs2State.clearColor >> 16) & 0xFF, (flPs2State.clearColor >> 8) & 0xFF,
+                         flPs2State.clearColor & 0xFF, (flPs2State.clearColor >> 24) & 0xFF, 1);
+    flPs2DrawStart.reg[5].data = SCE_GS_SET_XYZ(flPs2State.offsetX << 4, flPs2State.offsetY << 4, 0);
     flPs2DrawStart.reg[6].data =
-        (u64)((flPs2State.offsetX + flWidth) << 4) | ((s64)((flPs2State.offsetY + flHeight) << 4) << 16);
+        SCE_GS_SET_XYZ((flPs2State.offsetX + flWidth) << 4, (flPs2State.offsetY + flHeight) << 4, 0);
     flPs2DrawStart.reg[7].data = flPs2State.scissor1;
     flPs2DrawStart.reg[8].data = flPs2State.scissor2;
-    flPs2DrawStart.reg[5].data = (flPs2State.offsetX << 4) | ((u64)(flPs2State.offsetY << 4) << 16);
     flPs2DrawStart.reg[9].data = flPs2State.test[0];
     flPs2DrawStart.reg[10].data = flPs2State.test[1];
     flPs2DrawStart.reg[11].data = flPs2State.zbuf[0];
     flPs2DrawStart.reg[12].data = flPs2State.zbuf[1];
     flPs2DrawStart.reg[13].data = flPs2FBA;
     flPs2DrawStart.reg[14].data = flPs2FBA;
-    p = flPS2GetSystemTmpBuff(sizeof(GsClearPacket), 16);
-    flPS2_Mem_move16_16A(&flPs2DrawStart, (void *)p, sizeof(GsClearPacket) / 16);
-    DmaQueue_AddChain(0, p & 0x0FFFFFFF, (u32 *)p, &flPs2VIF1Control);
+    dst = (u32 *)flPS2GetSystemTmpBuff(sizeof(GsClearPacket), 16);
+    flPS2_Mem_move16_16A((u128 *)&flPs2DrawStart, (u128 *)dst, sizeof(GsClearPacket) / 16);
+    DmaQueue_AddChain(0, (u32)dst & 0x0FFFFFFF, dst, &flPs2VIF1Control);
 }
-#endif
+#pragma pop
 
 /* Binds texture tex to entry i of render resource list n.
    Both games. */
@@ -387,7 +344,7 @@ void set_debug_text_cursor(s32 a, s32 b) {
 /* printf to the screen's debug text (draw_debug_text).
    Both games. */
 void format_debug_text(const char *fmt, ...) {
-    char buf[0x80];
+    char buf[128];
     char *p;
     va_list ap;
 

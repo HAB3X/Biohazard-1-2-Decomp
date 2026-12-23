@@ -1,4 +1,4 @@
-// cc: ee-gcc2.9-991111-01 -O2 -G0 -DASM_ROOT="asm/" -DVERSION_RAIDOU1
+// cc: ee-gcc2.9-991111-01 -O2 -G0 -DASM_ROOT="asm/"
 /* BOTH GAMES | libraries > sony > libkernl > sifrpc_2.c */
 /* From Raidou's decomp (raidou-decomp, used with the author's permission): src/shared/sdk/libkernl/sifrpc.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the

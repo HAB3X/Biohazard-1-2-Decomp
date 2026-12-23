@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > demoui.h */
 #ifndef DEMOUI_H
 #define DEMOUI_H
 

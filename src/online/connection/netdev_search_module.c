@@ -4,16 +4,10 @@
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/netdev07.c. */
 #include "capcom/types_4.h"
 #include "capcom/net_state.h"
+#include "collection_f2.h"
+#include "sony_libkernl_decls.h"
+#include "netdev_search_module_decls.h"
 
-extern u8 Search_sif[0x28];
-extern u8 SifRpcWork_buf[0x40];
-
-int sceSifCallRpc();
-void *memset(void *, int, u32);
-
-
-extern NetDevice Modem_device_list[];   /* the USB modems the game knows, ended by a zero entry */
-extern NetDevice Ether_device_list[];   /* the USB Ethernet adaptors, ended by a zero entry */
 
 /* search_sif_call_rpc: search processor link (SIF) call remote call (RPC).
    Sends a command to the device search RPC server and returns its result, or -1 on failure.

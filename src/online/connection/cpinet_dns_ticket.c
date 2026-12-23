@@ -5,10 +5,9 @@
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/cpinet02.c. */
 #include "capcom/types_4.h"
 #include "capcom/ave.h"
+#include "online_connection_decls.h"
 
-s16 Ave_DnsGetTicket(char *name);
 
-s16 Ave_DnsReleaseTicket(s16 id);
 
 /* CpInetDnsGetTicket: network layer, DNS get ticket.
    Asks the network library for a DNS ticket; any failure is returned as -1.

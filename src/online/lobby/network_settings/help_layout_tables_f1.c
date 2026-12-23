@@ -1,4 +1,4 @@
-/* FILE 1 ONLY | online > lobby > network settings > help_layout_tables_f1.c */
+/* FILE 1 JP/US ONLY | online > lobby > network settings > help_layout_tables_f1.c */
 /* NETWK.BIN: network settings help page text box positions and soft-keyboard key coordinates. */
 #include "common.h"
 

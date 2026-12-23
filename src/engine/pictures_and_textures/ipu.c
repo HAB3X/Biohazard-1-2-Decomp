@@ -7,6 +7,10 @@
 #include "common.h"
 #include "options.h"
 #include "ps2mem.h"
+#include "collection_f2.h"
+#include "gamedecl.h"
+#include "engine_movies_decls.h"
+#include "engine_pictures_and_textures_decls.h"
 
 
 /* This file's view of the movie work (src/engine/movies/movie.c's Movie is the other): 0x98 bytes, of which the
@@ -53,14 +57,7 @@ u32 peek_movie_ipu_byte(void);
 void store_decoded_picture_in_texture(IpuMovie *m);
 void write_movie_frame_to_texture(); /* SUBMAIN.BIN: write_movie_frame_to_texture */
 extern s32 D_0023BCB8;
-extern char gEffectMovieFileFmt[];
-s32 sprintf(char *s, const char *fmt, ...);
-s32 flFileLength(const char *name);
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
 
-void Movie_Destroy(void);       /* SUBMAIN.BIN: the movie stops */
-void release_assets_by_key_range(s32 first, s32 n);
-void *memset(void *p, s32 c, u32 n);
 
 /* Decodes the next picture of the playing movie when one is loaded.
    File 1 only. */
@@ -109,9 +106,9 @@ void decode_movie_next_picture(u8 *dec) {
 
 /* Loads picture id's file (gEffectMovieFileFmt) into the work area and lays out the movie's buffers after it.
    Both games. */
-#ifdef NON_MATCHING /* registers: the movie pointer and the alignment mask swap */
+#ifdef NON_MATCHING /* 51 words off, registers only: the movie pointer and the alignment mask swap */
 void load_effect_movie(s32 id) {
-    char path[0x100];
+    char path[256];
     u8 *file;
     u32 chain;
     u32 out;
@@ -138,8 +135,8 @@ void load_effect_movie(s32 id) {
     gEffectMovieDecoder->frame = 0;
     gEffectMovieDecoder->width = gEffectMovieDecoder->pictureWidth >> 4;
     gEffectMovieDecoder->height = gEffectMovieDecoder->pictureHeight >> 4;
-    gEffectMovieDecoder->out = out;
     gEffectMovieDecoder->chain = chain;
+    gEffectMovieDecoder->out = out;
     n = gEffectMovieDecoder->pictureWidth * gEffectMovieDecoder->pictureHeight * 4;
     gEffectMovieDecoder->unk0 = 0;
     b = (out + n + 0x3F) & ~0x3F;

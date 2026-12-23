@@ -7,7 +7,7 @@
 
 /* Sets how much the disc and the host file system print; the same code as DW4's MWSTM_ReqStop with two other calls. */
 // src: DW4 src/cri/mwstm.c MWSTM_ReqStop
-void set_both_htci_and_dvci_diagnostic_verbosity_words(int level) {
+void set_htci_and_dvci_debug_level(int level) {
     htCiSetOutputDebugLevel(level);
     dvCiSetOutputDebugLevel(level);
 }

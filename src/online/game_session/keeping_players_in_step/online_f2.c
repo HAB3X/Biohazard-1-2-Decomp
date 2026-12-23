@@ -8,14 +8,13 @@
 #include "object.h"
 #include "zonerec.h"
 #include "vu0.h"
+#include "enemy_update.h"
+#include "shared_decls.h"
+#include "player_movement.h"
+#include "online_f2_decls.h"
 
-void Vec3_Sub(f32 *out, f32 *a, f32 *b);
-void Char_SaveStart(DrawObjFull *o);
-void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
 s32 random_number(s32 n);
 
-extern u8 D_00491291[];
-extern s32 gScriptIfDepth[];
 
 /* Tells whether a licker can glide to the pose another player sent: it has one in action 1 with step 0 to 10 and is
    more than 10 and less than 500 units away. It keeps the way there, the turn and whether it is more than 200 away.
@@ -69,7 +68,7 @@ void Reaction2B_EnterStepB9(Thing *t) {
     t->act[3] = 0;
     Char_SaveStart((DrawObjFull *)t);
     t->act[3] = (u16)random_number(1);
-    serialize_actor_state_message_candidate((DrawObjFull *)t, 1);
+    Char_SendUpdate((DrawObjFull *)t, 1);
 }
 
 /* Scr_EndIfF2: room script command end if.

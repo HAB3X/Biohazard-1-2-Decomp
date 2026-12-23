@@ -10,7 +10,7 @@ int SFD_SetUsrIsSkipFn(void *sfd, SfdIsSkipFn fn) {
     SfdPly *hn = sfd;
 
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF000124);
+        return SFLIB_SetErr(0, 0xFF000124);
     }
     hn->tim.isSkipFn = fn;
     return 0;

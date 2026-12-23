@@ -14,14 +14,14 @@
 #include "item.h"
 #include "savedtarget.h"
 #include "actor_f2.h"
+#include "regis_licker.h"
+#include "game_enemies_dog_file_types.h"
+#include "game_enemies_dog_decls.h"
+#include "enums/act_dog.h"
 
-extern EnemySet gEnemySets[];
-extern void (*jtbl_0071C5D0[])(ActorD *a);
-extern void (*jtbl_0071C5F0[])(ActorD *a);
-extern void (*jtbl_0071C610[])(ActorD *a);
-s32 get_first_room_owner(u16 slot);
-s8 tick_actor_animation_tracks_candidate(ActorD *a, f32 speed);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(ActorD *a, s32 action);
+s32 get_first_room_owner(s32 room);
+s8 Actor_AdvanceMotionTracks(ActorD *a, f32 speed);
+void Enemy_SendChangedMessage(ActorD *a, s32 action);
 void Dog_ChooseAfterHitF2();
 void Dog_StartAction(ActorD *a, s32 x, s32 y);
 void Dog_StartDown(ActorD *a);
@@ -35,17 +35,8 @@ typedef struct LinkTarget {
 u16 Enemy_GetBearingToPlayer();
 void Dog_StartStepTimers(ActorD *a);
 
-/* A relocation record: a heading and a position in whole units. */
-typedef struct RelocDesc {
-    u8 pad0[2];
-    u16 yaw; /* 0x02 */
-    s32 x; /* 0x04 */
-    s32 y; /* 0x08 */
-    s32 z; /* 0x0C */
-} RelocDesc;
 extern u8 gEnemySetTimer[];
-RelocDesc *lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(u16 room, u16 variant, s32 slot);
-void func_003404F0(f32 *out, const f32 *a, const f32 *b);
+RelocDesc *Epp_LookUpRespawnPoint(u16 room, u16 variant, s32 slot);
 s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 
 /* File 2's version of Dog_RunHurtAction: also marks the dog when it has no health left.
@@ -54,7 +45,7 @@ void Dog_RunHurtActionF2(ActorD *a) {
     if (a->hp <= 0) {
         a->noHitTimer = 0xFF;
     }
-    gEnemySets[a->unkBB0].dead |= 0x10;
+    gEnemySets[a->set].dead |= 0x10;
     if (a->act[2] == 0) {
         a->visible = 1;
         a->unkCE6 = 0xFF;
@@ -76,7 +67,7 @@ void Dog_FlinchF2(ActorD *a) {
         Dog_ChangeMotion(a, a->act[3] + 0x17, 0.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(a, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
             Dog_ChooseAfterHitF2(a);
         }
         break;
@@ -97,7 +88,7 @@ void Dog_TurnBackToAttackerStepF2(ActorD *a) {
             a->rot[1] = Enemy_GetBearingToPlayer(a, target->kind);
             return;
         case 1:
-            if (tick_actor_animation_tracks_candidate(a, 1.0f) > 0) {
+            if (Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
                 Dog_StartDown(a);
             }
             break;
@@ -134,7 +125,7 @@ void Dog_PlayHurtMotionF2(ActorD *a) {
         Dog_ChangeMotion(a, 0x1F, 0.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(a, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
             Dog_StartDown(a);
         }
         break;
@@ -153,7 +144,7 @@ void Dog_PlayFallMotion(ActorD *a) {
         Dog_ChangeMotion(a, 0x22, 0.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(a, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
             Dog_StartDown(a);
         }
         break;
@@ -189,11 +180,11 @@ void Dog_WaitForSignalStepF2(ActorD *a) {
         break;
     case 1:
         if (gGamePlayerNo[0] == get_first_room_owner(a->room)) {
-            if (gEnemySets[a->unkBB0].released != 0) {
+            if (gEnemySets[a->set].released != 0) {
 
                 a->unkC48 = 2;
-                gEnemySets[a->unkBB0].hiddenStep = 2;
-                conditionally_encode_actor_action_and_flush_changed_record_candidate(a, 0x32);
+                gEnemySets[a->set].hiddenStep = 2;
+                Enemy_SendChangedMessage(a, 0x32);
                 Dog_StartAction(a, 5, 1);
             }
         }
@@ -218,8 +209,8 @@ void Dog_HiddenReturnStepF2(ActorD *a) {
         break;
     case 1:
         if (gGamePlayerNo[0] == get_first_room_owner(a->room) &&
-            gEnemySetTimer[a->unkBB0] == 0xFF) {
-            d = lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(a->room, gOptions.roomVariant,
+            gEnemySetTimer[a->set] == 0xFF) {
+            d = Epp_LookUpRespawnPoint(a->room, gOptions.roomVariant,
                                                                                        a->unkBCD);
             if (d != NULL) {
                 a->pos[0] = d->x;
@@ -227,8 +218,8 @@ void Dog_HiddenReturnStepF2(ActorD *a) {
                 a->pos[2] = d->z;
                 a->rot[1] = d->yaw;
                 a->unkC48 = 4;
-                gEnemySets[a->unkBB0].hiddenStep = 4;
-                conditionally_encode_actor_action_and_flush_changed_record_candidate(a, 0x32);
+                gEnemySets[a->set].hiddenStep = 4;
+                Enemy_SendChangedMessage(a, 0x32);
                 Dog_StartAction(a, 5, 3);
                 return;
             }
@@ -244,7 +235,7 @@ void Dog_HiddenReturnStepF2(ActorD *a) {
 void Dog_PickIdleStepF2(ActorD *a) {
     a->unkBFC = a->act[0];
     a->unkBFD = a->act[1];
-    a->act[0] = 1;
+    a->act[0] = DOG_ACT_RUN_MOVE_ACTION_F2;
     a->act[2] = 0;
     a->act[3] = 0;
     if (a->unkBFC == 1 && a->unkBFD == 4) {
@@ -265,9 +256,9 @@ void Dog_PickIdleStepF2(ActorD *a) {
 /* File 2's version of Dog_PickStepVariant: the variant is 0 or 1 in action 1 and 0 to 2 in action 3.
    File 2 only. */
 void Dog_PickStepVariantF2(ActorD *a) {
-    if (a->act[0] == 1 && a->act[1] == 0) {
+    if (a->act[0] == DOG_ACT_RUN_MOVE_ACTION_F2 && a->act[1] == 0) {
         a->act[3] = random_number(1) & 1;
-    } else if (a->act[0] == 3 && a->act[1] == 0) {
+    } else if (a->act[0] == DOG_ACT_RUN_HURT_ACTION_F2 && a->act[1] == 0) {
         a->act[3] = random_number(1) % 3;
     }
 }
@@ -287,6 +278,6 @@ s32 Dog_IsPathBlockedF2(ActorD *a, f32 dist) {
         return 0;
     }
     Vec3_Scale((f32 *)&end, a->vel, dist / len);
-    func_003404F0((f32 *)&end, (f32 *)&end, a->pos);
+    Vec3_Add((f32 *)&end, (f32 *)&end, a->pos);
     return Coll_IsBlockedOnGrid0(a->pos, (f32 *)&end, 0x2FFFF, 0, &hit) != 0;
 }

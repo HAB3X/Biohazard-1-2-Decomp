@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > motion_ref.h */
 #ifndef MOTION_REF_H
 #define MOTION_REF_H
 

@@ -7,14 +7,10 @@
 #include "capcom/ave.h"
 #include "capcom/net_tcp.h"
 #include "capcom/net_sockets.h"
-
-extern u8 D_003094AB[];     /* Initialized_flags[NET_STARTED_CONNECTED] (net_interface_ave.c) */
-extern s32 Inet_interface_status[], Inet_interface_problem_status[];
+#include "net_if_decls.h"
 
 /* match: declared s32 here (ave.h says s16): the call is then a tail call with no sign extension, as in the original */
 s32 Ave_PppSetOption(s16 a, s16 len, void *src);
-
-s32 common_error(s32 result);
 
 /*
  * CpInetTcpOpen: network layer, TCP open.

@@ -9,7 +9,7 @@
 int SFD_Standby(void *sfd) {
     SfdPly *h = sfd;
     if (SFLIB_CheckHn(h) != 0) {
-        return sfd_ReportError(0, 0xFF000143);
+        return SFLIB_SetErr(0, 0xFF000143);
     }
     return SFPL2_Standby(h);
 }

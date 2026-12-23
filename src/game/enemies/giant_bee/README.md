@@ -64,6 +64,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GiantBee_TurnOntoWall` | Looks a short way ahead along its path and turns the bee onto a wall it meets there |
 | `GiantBee_FindWall` | Looks for a wall around the bee with four sideways probes and returns the turn toward the nearest one, with the wall's normal and the point where the probe hit ... |
 | `surface_rotation` | Turns the matrix m by the bee's yaw and then by its alignment to the surface it holds on to |
+| `Identity_F32` | Returns v unchanged |
 | `apply_root_motion` | Moves the bee by the root motion of its animation, turned by m and scaled as the bee is |
 | `GiantBee_MoveByMotion` | Moves the bee by the movement its motion gives this frame, tilted to the wall or ceiling it clings to |
 | `GiantBee_GetYawToPoint` | Returns the heading from the bee to a point: in the world when the bee is on the floor, otherwise in the frame turned to the surface it clings to |
@@ -87,7 +88,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GiantBee_AppearOnWallStep` | Action 5, step 4: stays hidden until its set releases it and the set's wait is over, then appears on the nearest wall and goes to action 1, step 12; with no ... |
 | `GiantBee_StartApproach` | Starts the way to its target: action 1, step 3 from a wall, otherwise step 2; idles instead when the target holds too little of its interest |
 | `GiantBee_PickAttackOrMove` | Chooses what to do once its target is in reach: keep moving, or attack in one of two ways; keeps moving when the target holds too little of its interest |
-| `GiantBee_PickAttackNearPoint` | Chooses the next action of the bee type that stays near one point: attacks a target in reach in one of two ways (not a player in a state it leaves alone), ... |
 | `GiantBee_ReadStepOnly` | Does nothing: all that is left of it is a read of the bee's step |
 | `GiantBee_StartHitReaction` | Starts action 3 at the step for a hit it survives, by what the bee clings to and, on the floor or in the air, by how hard the hit was |
 
@@ -108,6 +108,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GiantBee_AppearOnWallStep` | Action 5, step 4: hidden until its set may start and the set's wait is over |
 | `GiantBee_StartApproach` | Starts the way to its target: action 1, step 3 from a wall, otherwise step 2; idles instead when the target holds too little of its interest |
 | `GiantBee_PickAttackOrMove` | Chooses what to do once its target is in reach: keep moving, or attack in one of two ways; File 2 judges the target by its flags alone |
+| `GiantBee_ReadStepOnly` | Does nothing: all that is left of it is a read of the bee's step |
 | `GiantBee_ApplyTiltAndMove` | Builds its tilt from the surface it holds on to and moves it for this frame |
 
 ### [giant_bee_actions.c](giant_bee_actions.c)
@@ -115,6 +116,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `GiantBee_PlayMotion` | Starts a motion, blending into it over 10 frames (no blend in action 0, and none in action 1 after some motions or into one motion); a motion that is already ... |
+| `GiantBee_PickAttackNearPoint` | Chooses the next action of the bee type that stays near one point: attacks a target in reach in one of two ways (not a player in a state it leaves alone), ... |
 | `GiantBee_StartAction` | Starts the given action at the given step and sets that step's timers |
 | `GiantBee_TurnTowardTarget` | Turns the bee toward the point its type stays near (type 1) or toward its target |
 | `GiantBee_TurnBy` | Turns the bee by the given angle, at most 18 degrees at a time; an angle of 5 degrees or less is left alone |
@@ -161,7 +163,7 @@ Drafts that do not match the game yet: `GiantBee_SetStepTimers`.
 
 | Function | What it does |
 |---|---|
-| `F32Val` | Returns v; only there for the order in which the caller loads it |
+| `Identity_F32` | Returns v; only there for the order in which the caller loads it |
 | `GiantBee_CommitMovement` | Builds the bee's matrix from its heading and the surface it clings to, moves it by its own and by the outside movement stored for this frame, and clears both |
 | `GiantBee_FindWallAhead` | Looks for a wall within the given distance ahead at the given angle to its heading; returns 1 with the wall's normal and the point hit when there is one |
 | `GiantBee_SteerTowardPoint` | Flies on level in its flight heading and turns that heading toward the given point, unless the point is near or almost straight ahead |
@@ -173,7 +175,7 @@ Drafts that do not match the game yet: `GiantBee_SetStepTimers`.
 
 | Function | What it does |
 |---|---|
-| `F32Val` | Returns v; only there for the order in which the caller loads it |
+| `Identity_F32` | Returns v; only there for the order in which the caller loads it |
 | `GiantBee_SteerTowardPoint` | Flies on level in its flight heading and turns that heading toward the given point, unless the point is near or almost straight ahead |
 | `GiantBee_Bob` | Bobs up and down: mode 0 starts it from the given row of its bob tables, any other mode moves it one frame on; it never sinks through the floor and reverses ... |
 

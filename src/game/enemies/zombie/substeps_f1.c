@@ -369,16 +369,16 @@ ZombieStep jtbl_006E5720[8] = {
 
 /* Choosing the next action by zombie kind. */
 
-/* Enemy_SaveStateAndEndAction */
+/* Enemy_SaveOldActionAndEnd */
 ZombieStep D_006E5740[11] = {
     Zombie_ChooseWalkStepBySlope,
-    choose_actor_category_one_control_from_d60_mode_and_target_regions_candidate,
+    Zombie_ChooseNextAction,
     Zombie_ChooseMarkStep,
     Zombie_EnterFollowRoute,
     Zombie_ChooseStepRandomly,
     Zombie_ChooseIdleStep,
     Zombie_ChooseActionKind6,
-    Zombie_ChooseStateByHomeDistance,
+    Zombie_ChooseStepByHomeDistance,
     Zombie_ChoosePatrolStepBySlope,
     Zombie_ChooseLieOrSlowWalk,
     Zombie_ChooseStartStep,
@@ -387,7 +387,7 @@ ZombieStep D_006E5740[11] = {
 /* Zombie_StartWander */
 ZombieStep D_006E5770[11] = {
     Zombie_ChooseBaseAction,
-    choose_actor_category_one_control_from_d60_mode_and_target_regions_candidate,
+    Zombie_ChooseNextAction,
     Zombie_ChooseMarkStep,
     Zombie_EnterFollowRoute,
     Zombie_EnterGoToTarget,
@@ -402,7 +402,7 @@ ZombieStep D_006E5770[11] = {
 /* Enemy_EndAction */
 ZombieStep D_006E57A0[11] = {
     Zombie_ChooseBaseAction,
-    choose_actor_category_one_control_from_d60_mode_and_target_regions_candidate,
+    Zombie_ChooseNextAction,
     Zombie_ChooseMarkStep,
     Zombie_EnterFollowRoute,
     Zombie_ChooseActionKind4,

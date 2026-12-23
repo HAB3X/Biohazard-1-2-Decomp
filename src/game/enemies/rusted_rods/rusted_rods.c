@@ -1,5 +1,5 @@
 /* BOTH GAMES | game > enemies > rusted rods > rusted_rods.c */
-/* Cluster of rusted steel rods (type 56): rods that another thing (the one named by D_0023BE58) spawns.
+/* Cluster of rusted steel rods (type 56): rods that another thing (the one named by gRustedRodsOwner) spawns.
    RustedRods_Update runs
    them each frame; the step tables are run by RustedRods_RunFirstStepTable and the second step table. */
 
@@ -19,6 +19,7 @@
 #include "camera.h"
 #include "talkcond.h"
 #include "rusted_rods.h"
+#include "enums/actor_type.h"
 
 /* The two variant numbers of an actor. */
 typedef struct {
@@ -28,7 +29,7 @@ typedef struct {
 } VariantView;
 
 /* match: s32 avoids sign shifts on RustedRods_FallAndStrike */
-s32 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
+s32 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 
 /* When the thing that spawned the rods is a thing of the right kind, sets the rods' flags, runs the handler for
    their current action and passes the event on to the other players.
@@ -36,9 +37,9 @@ s32 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
 void RustedRods_Update(Thing *t) {
     DrawObjFull *p;
 
-    if ((D_0023BE58 = D_0023BF98) != NULL) {
-        p = D_0023BE58;
-        if (p->type == 2 && p->kind == 0x13) {
+    if ((gRustedRodsOwner = gQueenLeech) != NULL) {
+        p = gRustedRodsOwner;
+        if (p->type == ACTOR_TYPE_ENEMY && p->kind == 0x13) {
             if (t->unk4 == 0) {
                 t->enemyFlags |= 4;
             }
@@ -61,29 +62,30 @@ void RustedRods_SetUpFromParent(DrawObjFull *o) {
         o->act[0] = 1;
         o->visible = 1;
         o->unk1D8 = D_0023A7F4[0];
-        initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate(o, 0, 0, 0.0f);
-        activate_actor_animation_track_banks(o);
+        start_motion_on_unmarked_tracks(o, 0, 0, 0.0f);
+        Actor_SetTrackRestartMarks(o);
     } else {
-        func_00340310(o->unk90, o->unk92, o->unk94, (Mat44 *)o->unk50);
+        Mtx_SetAngles(o->unk90, o->unk92, o->unk94, (Mat44 *)o->unk50);
         o->act[0] = 3;
         o->visible = 0;
         o->unk90 = -0x2000;
         o->unk1D8 = D_0023A7F4[0];
         ((VariantView *)o)->variantA = random_number(2) & 3;
         ((VariantView *)o)->variantB = random_number(0) & 7;
-        initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate(o, 1, 0, 0.0f);
-        activate_actor_animation_track_banks(o);
-        o->unk554[0] = D_0023BE58->unk554[0];
-        o->unk31[2] = D_0023BE58->unk31[2];
+        start_motion_on_unmarked_tracks(o, 1, 0, 0.0f);
+        Actor_SetTrackRestartMarks(o);
+        o->unk554[0] = gRustedRodsOwner->unk554[0];
+        o->unk31[2] = gRustedRodsOwner->unk31[2];
     }
-    *((u8 *)&o->status + 1) = *((u8 *)&D_0023BE58->status + 1);
+    *((u8 *)&o->status + 1) = *((u8 *)&gRustedRodsOwner->status + 1);
 }
 
+/* NOT USED BY FILE 2: its own is in game/enemies/rusted_rods/rusted_rods_f2.c. */
 /* Runs the step of the first step table while the thing that spawned the rods is shown; otherwise hides the rods
    and starts action 5.
    File 1 only. */
 void RustedRods_RunFirstStepTable(DrawObjFull *o) {
-    if (D_0023BE58->visible == 0) {
+    if (gRustedRodsOwner->visible == 0) {
         o->act[0] = 5;
         o->visible = 0;
     } else {
@@ -96,63 +98,65 @@ void RustedRods_RunFirstStepTable(DrawObjFull *o) {
 void RustedRods_SyncMotion(DrawObjFull *o) {
     Thing *t = (Thing *)o;
 
-    if (D_0023BE58->act[0] == 4) {
+    if (gRustedRodsOwner->act[0] == 4) {
         o->act[0] = 4;
         o->act[1] = 0;
         o->act[2] = 0;
         o->act[3] = 0;
     }
-    switch ((u8)func_0055F500(o)) {
+    switch ((u8)RustedRods_GetOwnerMotionCode(o)) {
     case 0:
         if (o->motionTracks[0].motion != 0x64) {
-            initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate(o, 0, 10, 0.0f);
-            activate_actor_animation_track_banks(o);
+            start_motion_on_unmarked_tracks(o, 0, 10, 0.0f);
+            Actor_SetTrackRestartMarks(o);
             return;
         }
         break;
     case 2:
         if (o->motionTracks[0].motion != 0x71) {
-            initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate(o, 2, 10, 0.0f);
-            activate_actor_animation_track_banks(o);
+            start_motion_on_unmarked_tracks(o, 2, 10, 0.0f);
+            Actor_SetTrackRestartMarks(o);
             return;
         }
         break;
     case 3:
         if (o->motionTracks[0].motion != 0x6F) {
-            initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate(o, 3, 10, 0.0f);
-            activate_actor_animation_track_banks(o);
+            start_motion_on_unmarked_tracks(o, 3, 10, 0.0f);
+            Actor_SetTrackRestartMarks(o);
             return;
         }
         break;
     case 4:
         if (o->motionTracks[0].motion != 0x70) {
-            initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate(o, 4, 0, 0.0f);
-            activate_actor_animation_track_banks(o);
+            start_motion_on_unmarked_tracks(o, 4, 0, 0.0f);
+            Actor_SetTrackRestartMarks(o);
             return;
         }
         break;
     case 5:
         if (o->motionTracks[0].motion != 0x72) {
-            initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate(o, 5, 0, 0.0f);
-            activate_actor_animation_track_banks(o);
+            start_motion_on_unmarked_tracks(o, 5, 0, 0.0f);
+            Actor_SetTrackRestartMarks(o);
             return;
         }
         break;
     }
-    tick_actor_animation_tracks_candidate(o, gEnemySpeeds[t->speedRow].speed);
+    Actor_AdvanceMotionTracks(o, gEnemySpeeds[t->speedRow].speed);
 }
 
+/* NOT USED BY FILE 2: its own is in game/enemies/rusted_rods/rusted_rods_f2.c. */
 /* Hides the rods.
    File 1 only. */
 void RustedRods_Hide(DrawObjFull *o) {
     o->visible = 0;
 }
 
+/* NOT USED BY FILE 2: its own is in game/enemies/rusted_rods/rusted_rods_f2.c. */
 /* Runs the step of the second step table while the thing that spawned the rods is shown; otherwise hides the rods
    and starts action 5.
    File 1 only. */
-void func_0055EF20(DrawObjFull *o) {
-    if (D_0023BE58->visible == 0) {
+void RustedRods_RunSecondStepTable(DrawObjFull *o) {
+    if (gRustedRodsOwner->visible == 0) {
         o->act[0] = 5;
         o->visible = 0;
     } else {
@@ -165,9 +169,9 @@ void func_0055EF20(DrawObjFull *o) {
    Both games. */
 void RustedRods_FallAndStrike(DrawObjFull *o) {
     RodsCluster *v = (RodsCluster *)o;
-    RodsCluster *owner = (RodsCluster *)D_0023BE58;
+    RodsCluster *owner = (RodsCluster *)gRustedRodsOwner;
 
-    if (owner->step3Phase != 1 || D_0023BE58->act[0] == 4) {
+    if (owner->step3Phase != 1 || gRustedRodsOwner->act[0] == 4) {
         o->act[0] = 3;
         o->visible = 0;
         o->contactFlags |= 1;
@@ -186,20 +190,20 @@ void RustedRods_FallAndStrike(DrawObjFull *o) {
         if (--o->timer0 <= 0) {
             o->act[2]++;
             o->visible = 1;
-            initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate(o, 1, 0, 0.0f);
+            start_motion_on_unmarked_tracks(o, 1, 0, 0.0f);
             v->step = 1;
             v->timer = 10 / gFrameStep;
         }
         break;
     case 2:
-        tick_actor_animation_tracks_candidate(o, 1.0f);
-        if (crossing_gated_collision_flag_and_descriptor_update_candidate(2, o, 0, 0x48, 1.0f) != 0) {
+        Actor_AdvanceMotionTracks(o, 1.0f);
+        if (set_flag_or_sound_on_frame_crossing(2, o, 0, 0x48, 1.0f) != 0) {
             o->act[2]++;
         }
         break;
     case 3:
         Enemy_PlayVariedSoundAtFrame(4, o, 0, 1, 1.0f);
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) != 0) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f) != 0) {
             o->act[0] = 3;
             o->visible = 0;
             o->contactFlags |= 1;

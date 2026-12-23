@@ -345,9 +345,6 @@ int MPVM2V_DecodePicAtr(MpvHn *hn, SfdSj *sj) {
     return -1;
 }
 
-#ifdef NON_MATCHING /* 16 of 85 instructions differ, in load order only: the original copies picInf as 21 words
-                       (lw/sw, three more saved registers); a struct copy here uses ldl/ldr, and field-by-field
-                       copies with every order of the five stores get no closer than 16 */
 /* Copies the lower decoder's picture attributes, bit rate, VBV buffer size (in 2048-byte units) and delay and the
    GOP's closed and broken-link flags into the handle. */
 // src: DW4 src/cri/mpv.c mpv_GetLowerInf
@@ -361,14 +358,34 @@ void mpv_GetLowerInf(MpvHn *hn) {
     M2V_GetBitRate(hn->lower, &bitRate);
     M2V_GetVbvBufSiz(hn->lower, &vbvSize, &vbvDelay, &reserved);
     M2V_GetLinkFlg(hn->lower, &closedGop, &brokenLink);
-    hn->picInf = inf;
+    /* member by member, as the game's code does: a struct assignment copies doublewords */
+    hn->picInf.horizontal_size = inf.horizontal_size;
+    hn->picInf.vertical_size = inf.vertical_size;
+    hn->picInf.mb_width = inf.mb_width;
+    hn->picInf.mb_height = inf.mb_height;
+    hn->picInf.frame_rate_code = inf.frame_rate_code;
+    hn->picInf.temporal_reference = inf.temporal_reference;
+    hn->picInf.picture_coding_type = inf.picture_coding_type;
+    hn->picInf.drop_frame_flag = inf.drop_frame_flag;
+    hn->picInf.time_code_hours = inf.time_code_hours;
+    hn->picInf.time_code_minutes = inf.time_code_minutes;
+    hn->picInf.time_code_seconds = inf.time_code_seconds;
+    hn->picInf.time_code_pictures = inf.time_code_pictures;
+    hn->picInf.gsc_count = inf.gsc_count;
+    hn->picInf.shc_count = inf.shc_count;
+    hn->picInf.picture_structure = inf.picture_structure;
+    hn->picInf.chroma_format = inf.chroma_format;
+    hn->picInf.progressive_frame = inf.progressive_frame;
+    hn->picInf.top_field_first = inf.top_field_first;
+    hn->picInf.repeat_first_field = inf.repeat_first_field;
+    hn->picInf.rsv[0] = inf.rsv[0];
+    hn->picInf.rsv[1] = inf.rsv[1];
     hn->bitRate = bitRate;
     hn->vbvBufferSize = vbvSize / 2048;
     hn->vbvDelay = vbvDelay;
     hn->closedGop = closedGop;
     hn->brokenLink = brokenLink;
 }
-#endif
 
 /* Reads a group of pictures header: counts it, takes the time code into the picture attributes and the
    closed GOP and broken link flags into the handle, and gives the rest of the chunk back. */

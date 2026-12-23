@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > files_background.h */
 #ifndef FILES_BACKGROUND_H
 #define FILES_BACKGROUND_H
 

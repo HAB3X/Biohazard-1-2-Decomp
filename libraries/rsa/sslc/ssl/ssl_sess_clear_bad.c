@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > ssl > ssl_sess_clear_bad.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_sess_clear_bad.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_sess.c).
    ssl_clear_bad_session: drops from the cache a session whose connection ended in the middle of a handshake. */
 

@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* BOTH GAMES | libraries > rsa > sslc > func_00BA0C08.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA0C08.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: ASN1_verify; code derived from SSLeay / OpenSSL. */
 
 /* PAL ASN1_verify, adapted from SSLeay 0.9.1b, crypto/asn1/a_verify.c.

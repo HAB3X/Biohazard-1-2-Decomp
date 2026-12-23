@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > enemy_angles.h */
 #ifndef ENEMY_ANGLES_H
 #define ENEMY_ANGLES_H
 

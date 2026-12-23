@@ -1,4 +1,4 @@
-// cc: ee-gcc2.9-991111 -O2 -G0
+// cc: ee-gcc2.9-991111-01 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > libkernl_00310048.c */
 /* From Kingdom Hearts II's decomp (sh1ftmaker/kh2, MIT; its licence is in the LICENSE of this library's folder): src/sdk/libkernl_00310048.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
@@ -49,7 +49,7 @@ extern int func_0030fa10_i(int) asm("SetNextComp");
 
 extern int func_0030ff08_i(void) asm("iGetTimerSystemTime");
 
-extern struct KS { int pad[7]; int cur; };
+extern struct KS { int pad[7]; volatile int cur; /* the timer handler running now: the timer interrupt sets it */ };
 
 extern struct KS D_00367118_f asm("g_Timer");
 
@@ -58,7 +58,7 @@ int func_00310670(int id, long long time, void (*handler)(), void *arg)  {
     struct AL *p = (struct AL *)(((unsigned int)id >> 10) << 6);
     if (id < 0 || (id & 0x3ff) != p->id)
         return 0x80008002;
-    if (((volatile struct KS *)&D_00367118_f)->cur == id)
+    if (D_00367118_f.cur == id)
         return 0x80000010;
     if (p->flags & 2)
         func_0030fc28_c(p);
@@ -105,7 +105,7 @@ float func_00310900(unsigned long x)  {
         d = __floatdisf((x & 1) | (x >> 1));
         d = d + d;
     }
-    __asm__(".set noreorder\n\tnop\n\tnop\n\tdiv.s %0,%1,%2\n\t.set reorder" : "=f"(r) : "f"(n), "f"(d));
+    r = n / d;
     return r;
 }
 

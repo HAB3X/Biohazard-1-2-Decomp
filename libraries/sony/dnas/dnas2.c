@@ -1,5 +1,6 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > sony > dnas > dnas2.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > dnas > dnas2.c */
+/* Source: decompiled for this project from the game's code; no donor. */
 /* netdnas: the DNAS library's state machine, its threads and its first entry point (File 2: netdnas too). */
 
 #include "dnas2.h"

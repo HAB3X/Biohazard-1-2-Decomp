@@ -1,16 +1,11 @@
 /* BOTH GAMES | engine > starting up > main.c */
 /* The game's main(), called by crt0 (_start) after kernel setup. */
 #include "sce.h"
-
-extern char cng_netAQ[];   /* boot path: argv[0] */
-extern u16 gFrameCounter;     /* frame counter */
-extern s32 *CurDevice;
-extern s8 MyEtherInitMode;
-
-void init_boot_graphics_and_image(void);   /* system init: graphics, IOP modules, ... */
-void run_system_frame_step(void);   /* per-frame work */
-s32 CpInetTcpConnected(void);
-s32 CpInetInterfaceProblem(s32 a, s32 b);
+#include "online_connection_decls.h"
+#include "shared_decls.h"
+#include "engine_starting_up_decls.h"
+#include "capcom/net_tcp.h"
+#include "game_sound_decls.h"
 
 /* Sets the system up, then runs one frame step after another; while online it checks the connection every 32 frames.
    Both games. */

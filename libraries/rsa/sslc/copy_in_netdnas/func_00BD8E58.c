@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > copy in netdnas > func_00BD8E58.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BD8E58.c */
 /* netdnas: removes a session from the context's cache under the context lock; sessions with no identifier are left
    alone. The source path is ./ssl/ssl_sess.c. SSL-C 2.1.0, the overlay's SSL library.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD8E58.c. */

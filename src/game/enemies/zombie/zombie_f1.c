@@ -10,11 +10,15 @@
 #include "thing.h"
 #include "gamedecl.h"
 #include "object.h"
+#include "gamma_hunter_f1.h"
+#include "actor_step.h"
+#include "game_enemies_zombie_decls.h"
+#include "enums/act_zombie.h"
 
 typedef struct {
     f32 speed;
     u8 unk4[8];
-} ThingSpeed;
+} ActorSpeed;
 
 /* The parts of a zombie that its chase changes. */
 typedef struct {
@@ -25,77 +29,43 @@ typedef struct {
     s16 motion;         /* 0xD62: the motion it chases with */
 } MotionView;
 
-extern void (*D_006E4CF0[])(Thing *t);
 extern void (*jtbl_006E4A10[])(Thing *);
-extern void (*jtbl_006E51E8[])(Thing *);
-extern void (*jtbl_006E5600[])(Thing *);
-extern void (*jtbl_006E5620[])(Thing *);
-extern void (*D_0023AD60[2])(Thing *);
 extern u8 gFrameStep;
 extern EnemySet gEnemySets[];
-extern ThingSpeed gEnemySpeeds[];
-extern u32 gEventFlags[];
-extern void (*jtbl_006E5210[])(Thing *t);
-extern void (*jtbl_006E5220[])(Thing *t);
-extern void (*jtbl_006E5270[])(Thing *t);
-extern void (*jtbl_006E5300[])(Thing *t);
-extern void (*jtbl_006E53C0[])(Thing *t);
-extern void (*jtbl_006E53D0[])(Thing *t);
-extern void (*jtbl_006E5558[])(Thing *t);
-extern void (*jtbl_006E55B0[])(Thing *t);
-extern void (*jtbl_006E55E0[])(Thing *t);
-extern void (*jtbl_006E4B20[])(Thing *t);
-extern void (*jtbl_006E56D0[])(Thing *t);
-extern void (*jtbl_006E4C60[])(Thing *t);
+extern ActorSpeed gEnemySpeeds[];
 extern f32 gEnemySpeedsColumn1[];
-extern s8 D_006E5230[];
-extern f32 D_00239E78;
-extern void (*D_0023AD80[2])(Thing *t);
-extern void (*D_0023AD88[2])(Thing *t);
-extern void (*D_0023ADA0[2])(Thing *t);
-extern void (*D_0023ADA8[2])(Thing *t);
-extern void (*D_0023ADC0[2])(Thing *t);
-extern void (*D_0023ADE0[2])(Thing *t);
-extern void (*D_0023ADF8[2])(Thing *t);
-extern void (*D_0023AE00[2])(Thing *t);
-extern void (*D_0023AE28[2])(Thing *t);
-extern void (*jtbl_006E5700[])(Thing *t);
-extern void (*D_0023AE30[2])(Thing *t);
-extern void (*jtbl_006E5720[])(Thing *t);
 extern f32 D_00239E70;
 
 void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, u8 b);
-s32 Thing_PickTarget(Thing *t, s32 range);
+s32 Enemy_PickTarget(Thing *t, s32 range);
 void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode);
 void Zombie_SetMotion(Thing *t, s32 motion, s8 mode);
-void activate_actor_animation_track_banks(Thing *t);
 void Enemy_ForgetTargets(Thing *t);
-s8 Enemy_PickIdleMotion(Thing *t);
+s32 Enemy_PickIdleMotion(Thing *t);
 void Zombie_RunScriptCommand(Thing *t);
 void Zombie_ReadScriptCommand();
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-s32 query_actor_rotated_probe_and_dynamic_two_bit_state_candidate(Thing *t, f32 *off, s16 ang, f32 *hit, f32 *normal);
-void Enemy_EnterState(Thing *t, s32 act,
+s32 probe_rotated_offset_against_grid(Thing *t, f32 *off, s16 ang, f32 *hit, f32 *normal);
+void Enemy_EnterAction(Thing *t, s32 act,
                                                                                                   s32 step);
 void Zombie_SetWait();
 void Enemy_SetEventCode(Thing *t, s32 a);
 void Zombie_PickFlinchMotion(Thing *t);
 void Zombie_PickStagger(Thing *t);
 void Enemy_ClearAndSendEvent(Thing *t, s32 a);
-void Enemy_SaveStateAndEndAction(Thing *t);
+void Enemy_SaveOldActionAndEnd(Thing *t);
 void Zombie_StartWander(Thing *t);
-s32 Zone_FindContainingPoint(s32 type, f32 *pos);
+u8 *Zone_FindContainingPoint(s32 type, f32 *pos);
 void Enemy_EndAction(Thing *t);
 void Enemy_UpdateChaseGoal(Thing *t, s32 restart);
-void Enemy_TurnTowardPoint(Thing *t, f32 *pos, s32 step);
+void Enemy_TurnTowardPoint(Thing *t, f32 *pos, s16 a);
 s32 Zombie_CanChaseTarget(Thing *t);
-void Zombie_ChooseActionByTargetHeight(Thing *t);
-s32 Enemy_TurnYawLimited(Thing *t, s16 turn, s16 step);
-void Zombie_StepTowardPoint(Thing *t, f32 *goal, f32 threshold);
+s32 Zombie_ChooseActionByTargetHeight(Thing *t);
+s32 Enemy_TurnYawLimited(Actor *t, s16 turn, s16 step);
 
-/* match: passing the flag word through a parameter keeps the compiler's operand order of the bit test.
+/* Whether bit `bit` of a word is set (it only tests the bit). match: passing the flag word through a parameter keeps
+   the compiler's operand order of the bit test.
    File 1 only. */
-static inline s32 BitSet(u32 word, s32 bit) {
+static inline s32 IsBitSet(u32 word, s32 bit) {
     return word & (1 << bit);
 }
 
@@ -105,7 +75,7 @@ void Zombie_Move(Thing *t) {
     if (t->scripted != 1) {
         Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, t->unkD55);
     }
-    Thing_PickTarget(t, 0xFA0);
+    Enemy_PickTarget(t, 0xFA0);
     D_006E4CF0[t->unk4](t);
 }
 
@@ -133,7 +103,7 @@ void Zombie_StartScript(Thing *t) {
     s8 i;
 
     t->unkD58++;
-    pattern = D_0023AD58[t->params[3]][t->scenario];
+    pattern = D_0023AD58[t->params[3]][t->room];
     if (is_session_offline() == 1) {
         v->cursor = D_006E5180[pattern];
     } else {
@@ -164,7 +134,7 @@ void Zombie_MoveKind2(Thing *t) {
         t->unkD5B = 0;
     } else {
         t->unkD58 = i;
-        if (t->unkD5B != 0 || BitSet(gEventFlags[*ev >> 5], *ev & 0x1F)) {
+        if (t->unkD5B != 0 || IsBitSet(gEventFlags[*ev >> 5], *ev & 0x1F)) {
             t->unkD5B = 1;
         } else {
             t->unkD5B = 0;
@@ -231,7 +201,7 @@ void Zombie_IdleStart(Thing *t) {
         t->pickup = Enemy_PickIdleMotion(t);
     }
     Zombie_SetMotionBlend(t, t->pickup, 0);
-    activate_actor_animation_track_banks(t);
+    Actor_SetTrackRestartMarks(t);
     t->unkC37 = 0;
 }
 
@@ -246,7 +216,7 @@ void Zombie_WalkRouteRecheck(Thing *t) {
             t->act[2] = 1;
         }
     }
-    tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow].speed);
+    Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
 }
 
 /* Action 1, step 2 (walking on a slope): sets its movement flags and runs the function of its current sub-step.
@@ -261,7 +231,7 @@ void Zombie_WalkSlopePlus(Thing *t) {
 void Zombie_WalkSlopePlusStart(Thing *t) {
     t->act[2]++;
     Zombie_SetMotionBlend(t, 0xB, 0);
-    activate_actor_animation_track_banks(t);
+    Actor_SetTrackRestartMarks(t);
     t->unkC37 = 0;
 }
 
@@ -276,7 +246,7 @@ void Zombie_WalkSlopePlusRecheck(Thing *t) {
             t->act[2] = 1;
         }
     }
-    tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow].speed);
+    Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
 }
 
 /* Action 1, step 3 (walking on a slope the other way): sets its movement flags and runs the function of its current
@@ -292,7 +262,7 @@ void Zombie_WalkSlopeMinus(Thing *t) {
 void Zombie_WalkSlopeMinusStart(Thing *t) {
     t->act[2]++;
     Zombie_SetMotionBlend(t, 0xD, 0);
-    activate_actor_animation_track_banks(t);
+    Actor_SetTrackRestartMarks(t);
     t->unkC37 = 0;
 }
 
@@ -307,7 +277,7 @@ void Zombie_WalkSlopeMinusRecheck(Thing *t) {
             t->act[2] = 1;
         }
     }
-    tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow].speed);
+    Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
 }
 
 /* Action 1, step 4 (the chase): runs the function of its current sub-step.
@@ -329,7 +299,7 @@ void Zombie_ChaseStart(Thing *t) {
     if (t->prevAct[0] == 1 && t->prevAct[1] == 4) {
         t->act[2] = 2;
         k = t->speedRow;
-        tick_actor_animation_tracks_candidate(t, m->rate * gEnemySpeedsColumn1[k * 3]);
+        Actor_AdvanceMotionTracks(t, m->rate * gEnemySpeedsColumn1[k * 3]);
         t->lookTimer = 0;
         Enemy_UpdateChaseGoal(t, 1);
         Enemy_TurnTowardPoint(t, m->next, t->turnSpeed);
@@ -340,12 +310,12 @@ void Zombie_ChaseStart(Thing *t) {
     if (v == 5) {
         t->act[2] = 2;
         Zombie_SetMotionBlend(t, m->motion, 0);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         t->unkC37 = 0;
     } else {
         t->act[2]++;
         Zombie_SetMotionBlend(t, 8, 0);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         t->unkC37 = 1;
     }
     Enemy_UpdateChaseGoal(t, 0);
@@ -360,12 +330,12 @@ void Zombie_RushLoop(Thing *t) {
     if (t->unkC40 <= 1.0f) {
         t->unkC40 = 1.0f;
     }
-    if (tick_actor_animation_tracks_candidate(t, t->unkC40) == 2) {
+    if (Actor_AdvanceMotionTracks(t, t->unkC40) == 2) {
         if (--t->timer1 <= 0) {
-            Enemy_SaveStateAndEndAction(t);
+            Enemy_SaveOldActionAndEnd(t);
         }
     } else if (t->unkD45 != 0) {
-        Enemy_SaveStateAndEndAction(t);
+        Enemy_SaveOldActionAndEnd(t);
     }
 }
 
@@ -379,7 +349,7 @@ void Zombie_PauseLoop(Thing *t) {
     if (--t->timer1 < 0) {
         Enemy_EndAction(t);
     } else {
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 2 && *(s16 *)t->unkC <= 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2 && *(s16 *)t->unkC <= 0) {
             if (Zombie_CanChaseTarget(t) != 0) {
                 Zombie_ChooseActionByTargetHeight(t);
             }
@@ -414,20 +384,20 @@ void Zombie_Patrol(Thing *t) {
 void Zombie_ChaseAroundTurn(Thing *t) {
     s16 step;
 
-    t->unkC82 = 1;
+    t->skipRootMotion = 1;
     if (t->unkC37 != 0) {
-        tick_actor_animation_tracks_candidate(t, D_00239E70);
+        Actor_AdvanceMotionTracks(t, D_00239E70);
         step = t->turnSpeed * 3;
     } else {
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         step = t->turnSpeed;
     }
-    if (Enemy_TurnYawLimited(t, *(s16 *)t->unk10 - t->rot[1], step) != 0) {
+    if (Enemy_TurnYawLimited(&t->actor, *(s16 *)t->unk10 - t->rot[1], step) != 0) {
         t->act[2]++;
         if (t->unkD45 == 1) {
-            Enemy_EnterState(t, 1, 7);
+            Enemy_EnterAction(t, 1, 7);
         } else if (t->unkD45 == -1) {
-            Enemy_EnterState(t, 1, 8);
+            Enemy_EnterAction(t, 1, 8);
         } else if (t->unkC37 == 0) {
             Zombie_SetMotionBlend(t, 8, 0);
         }
@@ -471,7 +441,7 @@ void Zombie_ChaseDirectStart(Thing *t) {
     if (t->prevAct[0] == 1 && t->prevAct[1] == 0x13) {
         t->act[2] = 2;
         k = t->speedRow;
-        tick_actor_animation_tracks_candidate(t, m->rate * gEnemySpeedsColumn1[k * 3]);
+        Actor_AdvanceMotionTracks(t, m->rate * gEnemySpeedsColumn1[k * 3]);
         p = t->target;
         *(Vec3 *)m->next = *(Vec3 *)p->pos;
         Enemy_TurnTowardPoint(t, m->next, t->turnSpeed);
@@ -482,12 +452,12 @@ void Zombie_ChaseDirectStart(Thing *t) {
     if (v == 5) {
         t->act[2] = 2;
         Zombie_SetMotionBlend(t, m->motion, 0);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         t->unkC37 = 0;
     } else {
         t->act[2]++;
         Zombie_SetMotionBlend(t, 8, 0);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         t->unkC37 = 1;
     }
     Enemy_UpdateChaseGoal(t, 0);
@@ -525,7 +495,7 @@ void Zombie_ActAtMarkStart(Thing *t) {
     *(s16 *)t->unk10 = r[t->params[3]].heading;
     t->timer1 = r[t->params[3]].wait;
     Zombie_SetMotionBlend(t, 5, 0);
-    activate_actor_animation_track_banks(t);
+    Actor_SetTrackRestartMarks(t);
 }
 
 /* Action 1, step 0x1C (lying after a grab): runs the function of its current sub-step.
@@ -544,7 +514,7 @@ void Zombie_LieAfterGrabWait(Thing *t) {
     if (--t->timer1 <= 0) {
         Enemy_EndAction(t);
     } else {
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 2 && *(s16 *)t->unkC <= 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2 && *(s16 *)t->unkC <= 0) {
             if (Zombie_CanChaseTarget(t) != 0) {
                 Zombie_ChooseActionByTargetHeight(t);
             }
@@ -558,7 +528,7 @@ void Zombie_LieAfterGrabWait(Thing *t) {
 void Zombie_GoToTargetNodeTurn(Thing *t) {
     DrawObjFull *p = t->target;
 
-    tick_actor_animation_tracks_candidate(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f);
     if (p == NULL) {
         Enemy_EndAction(t);
         return;
@@ -567,8 +537,8 @@ void Zombie_GoToTargetNodeTurn(Thing *t) {
         Enemy_EndAction(t);
         return;
     }
-    Zombie_StepTowardPoint(t, (f32 *)t->unkC44, 10.0f);
-    if (Enemy_TurnYawLimited(t, (s16)(t->unk9A - t->rot[1]), 0x400) != 0) {
+    Zombie_StepTowardPoint(t, t->goalPos, 10.0f);
+    if (Enemy_TurnYawLimited(&t->actor, (s16)(t->turnStep - t->rot[1]), 0x400) != 0) {
         t->act[2]++;
         Zombie_SetMotionBlend(t, 0x57, 0);
     }
@@ -591,7 +561,7 @@ void Zombie_Lunge(Thing *t) {
    File 1 only. */
 void Zombie_HopToSetPlace(Thing *t) {
     t->moveFlags = 13;
-    t->unkC82 = 1;
+    t->skipRootMotion = 1;
     jtbl_006E5558[t->act[2]](t);
 }
 
@@ -727,13 +697,13 @@ void Zombie_WaitThenSlowWalkIn(Thing *t) {
             t->timer1 = t->params[5] * 0x3C / gFrameStep;
             t->visible = 1;
             Zombie_SetMotionBlend(t, 0xA, 0);
-            activate_actor_animation_track_banks(t);
+            Actor_SetTrackRestartMarks(t);
         }
         break;
     case 2:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         if (--t->timer1 <= 0) {
-            Enemy_SaveStateAndEndAction(t);
+            Enemy_SaveOldActionAndEnd(t);
         }
         break;
     }
@@ -751,7 +721,7 @@ void Zombie_OpenDoor(Thing *t) {
 void Zombie_OpenDoorStart(Thing *t) {
     t->act[2]++;
     Zombie_SetMotionBlend(t, 4, 0);
-    activate_actor_animation_track_banks(t);
+    Actor_SetTrackRestartMarks(t);
     t->unkC37 = 1;
 }
 
@@ -810,8 +780,8 @@ void Zombie_ChooseStartStep(Thing *t) {
     probe[1] = 110.0f;
     probe[0] = 0.0f;
     probe[2] = 120.0f;
-    if (query_actor_rotated_probe_and_dynamic_two_bit_state_candidate(t, probe, t->rot[1], hit, normal) == 1) {
-        Enemy_EnterState(t, 1, 0x12);
+    if (probe_rotated_offset_against_grid(t, probe, t->rot[1], hit, normal) == 1) {
+        Enemy_EnterAction(t, 1, 0x12);
         return;
     }
     if (t->always != 0) {
@@ -832,7 +802,7 @@ void Zombie_ChooseStartStep(Thing *t) {
     } else {
         t->nextStep = 0;
     }
-    t->act[0] = 1;
+    t->act[0] = ZOMBIE_ACT_MOVE;
     t->act[1] = t->nextStep;
     Zombie_SetWait(t);
     Enemy_SetEventCode(t, 0);
@@ -852,7 +822,7 @@ s32 Zombie_EnterHitReactionByKind(Thing *t) {
     } else if (t->unk4 == 9) {
         t->act[1] = 7;
     } else {
-        switch (t->parts2[0]) {
+        switch (t->hitStrength) {
         case 0:
             Zombie_PickFlinchMotion(t);
             if (t->motion == 5 || t->motion == 8 || t->motion == 0x66 || t->motion == 0x67) {

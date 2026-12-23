@@ -1,5 +1,6 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > sony > dnas > dnasmsg.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > dnas > dnasmsg.c */
+/* Source: decompiled for this project from the game's code; no donor. */
 /* netdnas: small routines of the DNAS library's message building: each lays one part of a message into a buffer. */
 
 #include "dnas2.h"

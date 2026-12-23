@@ -3,11 +3,9 @@
 /* From Marvel vs. Capcom 2's decomp (g-guthrie/mvc2-ps2-decomp, used with the author's permission): src/w1910_d.c.
    It compiles to the same bytes as Outbreak's. */
 #include "common.h"
+#include "capcom/heap.h"
+#include "engine_pictures_and_textures_decls.h"
 
-s32 plReport(const char *fmt, ...);
-
-extern char D_00223AF0[]; /* the report when the picture is not "BM" */
-extern char D_00223B30[]; /* the report when it is not 24-bit */
 
 /* Reads a 24-bit BM picture's header s into d: its width, height, row size and colour layout; 0 (with a report) when
    it is not "BM" or not 24-bit.

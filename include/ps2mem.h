@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > ps2mem.h */
 #ifndef PS2MEM_H
 #define PS2MEM_H
 

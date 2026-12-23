@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > ssl > s2_mac.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s2_mac.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_mac.c).
    ssl2_mac: the SSL 2 record MAC: the secret, the data and padding, and the sequence number. */
 

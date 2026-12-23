@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > sony > libhttp > http_vectors.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > http_vectors.c */
+/* Source: decompiled for this project from the game's code; no donor. */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp): two helpers. */
 
 void xfree(void *p);

@@ -4,6 +4,8 @@
 #include "common.h"
 #include "model.h"
 #include "vu0.h"
+#include "engine_pictures_and_textures_decls.h"
+#include "anim_decls.h"
 
 /* A motion (the memory block a handle gives). */
 typedef struct {
@@ -23,14 +25,11 @@ typedef struct {
 } AnimTrack;
 
 extern AnimMotion *gMotionBase;  /* the motion being set */
-extern s32 gCurrentMotionHandle;          /* its handle */
 extern f32 gFixedAngleToRadian;          /* 2 pi / 0x10000 */
 
 AnimMotion *flPS2GetSystemBuffAdrs(s32 handle);
-void flFCVSetBaseAddress(void *p);
 f32 flFCVGetValue2(f32 time, u8 *chan, u16 *last);
 s32 flGetFcurveValue(AnimTrack *track, f32 *bind, f32 *cur, f32 frame, u16 *state);
-s32 flGetMatrixWithoutScale(f32 *m, f32 *v);
 
 s32 flBlendMotionExSub(FlBone *n, FlBone *m, f32 a, f32 b, u16 id);
 s32 clear_anim_links_in_subtree(FlBone *n, u16 id);

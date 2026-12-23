@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > low_detail_zombie.h */
 #ifndef LOW_DETAIL_ZOMBIE_H
 #define LOW_DETAIL_ZOMBIE_H
 
@@ -14,13 +15,14 @@ typedef union {
     f32 color[4];
 } LowZombieQuad;
 
+/* One flat figure of the crowd. */
 typedef struct {
-    s8 type;
+    s8 type;                /* 0x00: its row of D_006E3F30 */
     u8 unk1;
-    s8 phase;
+    s8 phase;               /* 0x02: where in its sway it is, in frames */
     u8 unk3;
-    f32 pos[3];
-    f32 sway;
+    f32 pos[3];             /* 0x04 */
+    f32 sway;               /* 0x10: how far along x it has swayed */
 } CrowdPart;
 
 typedef struct {
@@ -57,7 +59,7 @@ typedef struct {
 extern s8 D_0023AD24[8];
 extern s8 D_0023BF3C;
 extern LowZombieRec D_00386BD0[32];
-extern CrowdPart D_003873D0[32];
+extern CrowdPart gCrowdFigures[32];
 extern Material gMaterials[];
 extern LowZombiePlace D_006E3FF0[][12];
 /* Keyframe tracks in game_table_data_f1.c and game_table_data_f2.c.
@@ -81,10 +83,10 @@ extern LowZombieQuad D_006E49C0;
 extern Vec3 D_006E49D0;
 extern s32 D_00710880[32];
 extern Vec3 D_00710900[32];
-extern Vec3 D_00710A80[32];
+extern Vec3 gCrowdFigurePositions[32];
 
-void func_00340310(s32 rx, s32 ry, s32 rz, Mat44 *m);
-void func_003404F0(f32 *out, const f32 *a, const f32 *b);
+void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
+void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 s32 Model_GetSkinWorkArea(u8 n);
 void Actor_PoseSkeleton(void *p);
 void flSetRenderState(s32 cmd, u32 arg);

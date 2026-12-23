@@ -1,4 +1,4 @@
-/* BOTH GAMES | libraries > rsa > sslc > packs.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > packs.c */
 /* NETHTTP.BIN: SSL-C's EVP_CIPHER_nid, built byte for byte like Monster Hunter 2's Pack_Count (the first word of what
    it is given).
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/packs.c. */

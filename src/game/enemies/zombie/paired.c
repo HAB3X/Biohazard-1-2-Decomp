@@ -4,8 +4,5 @@
 #include "common.h"
 #include "ver.h"
 #include "enemy.h"
+#include "game_enemies_zombie_types.h"
 
-typedef struct {
-    s32 v;
-    u8 pad[0x5C];
-} I60;

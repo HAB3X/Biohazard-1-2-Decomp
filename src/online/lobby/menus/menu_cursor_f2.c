@@ -4,6 +4,9 @@
 #include "capcom/types_4.h"
 #include "netwk_widget.h"
 #include "netwk_f2.h"
+#include "collection_f2.h"
+#include "online_lobby_menus_f2_decls.h"
+#include "menu_cursor_f2_decls.h"
 
 /* a widget as the row highlight tasks use it (NetWidget's layout, with the fade fields after it) */
 typedef struct {
@@ -22,15 +25,11 @@ typedef struct {
 } F2FadeWidget;
 
 typedef struct { u16 pos[10][2]; } F2RowPos;
-typedef struct { NetWidget w; u8 unk48[0x54 - 0x48]; } NetF2Widget; /* 0x54 */
 
 extern F2RowPos D_005D41F0, D_005D4100;
-extern f32 D_0024A630[2];
-extern NetF2Widget D_006357F0[2];
-void *memset(void *, int, unsigned int);
 
-void widget_alpha_fade_out(F2FadeWidget *w);
-void widget_alpha_fade_in(F2FadeWidget *w);
+void Widget_AlphaFadeOut(F2FadeWidget *w);
+void Widget_AlphaFadeIn(F2FadeWidget *w);
 
 /* Widget task: the cursor beside the chosen row; widget 0 scrolls it.
    File 2 only. */
@@ -67,10 +66,10 @@ void func_00546CA0(NetWidget *w) {
     }
 }
 
-/* widget_cb_row_highlight: widget callback row highlight.
+/* Widget_CbRowHighlight: widget callback row highlight.
    Widget task: a row's highlight, bright while it is the chosen row. unk5 says which way it fades.
    File 2 only. */
-void widget_cb_row_highlight(NetWidget *w) {
+void Widget_CbRowHighlight(NetWidget *w) {
     F2RowPos at = D_005D41F0;
 
     switch (w->step) {
@@ -90,9 +89,9 @@ void widget_cb_row_highlight(NetWidget *w) {
         break;
     case 1:
         if (((s8 *)w->unk5)[0] == 0) {
-            widget_alpha_fade_out((F2FadeWidget *)w);
+            Widget_AlphaFadeOut((F2FadeWidget *)w);
         } else {
-            widget_alpha_fade_in((F2FadeWidget *)w);
+            Widget_AlphaFadeIn((F2FadeWidget *)w);
         }
         break;
     }
@@ -100,7 +99,7 @@ void widget_cb_row_highlight(NetWidget *w) {
 
 /* Once the row is left, fades the highlight out over 16 frames.
    File 2 only. */
-void widget_alpha_fade_out(F2FadeWidget *f) {
+void Widget_AlphaFadeOut(F2FadeWidget *f) {
     switch (f->sub) {
     case 0:
         if (f->unk3 != gLobbySelection.m.unk7) {
@@ -125,7 +124,7 @@ void widget_alpha_fade_out(F2FadeWidget *f) {
 
 /* Once the row is chosen, fades the highlight in over 16 frames.
    File 2 only. */
-void widget_alpha_fade_in(F2FadeWidget *f) {
+void Widget_AlphaFadeIn(F2FadeWidget *f) {
     switch (f->sub) {
     case 0:
         if (f->unk3 == gLobbySelection.m.unk7) {
@@ -150,7 +149,7 @@ void widget_alpha_fade_in(F2FadeWidget *f) {
 
 /* Widget task: the backdrop, scrolled up one line every frame.
    File 2 only. */
-void func_00547640(NetWidget *w) {
+void Backdrop_Scroll(NetWidget *w) {
     switch (w->step) {
     case 0:
         w->step++;
@@ -189,7 +188,7 @@ void func_005491C0(void) {
 
 /* Widget task: scrolls its texture by D_0024A630 for its row each frame, back to 0 past 0x200.
    File 2 only. */
-void func_005499C0(NetWidget *w) {
+void Widget_ScrollTexture(NetWidget *w) {
     F2FadeWidget *f = (F2FadeWidget *)w;
 
     switch (w->step) {

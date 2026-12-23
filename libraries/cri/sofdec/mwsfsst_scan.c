@@ -26,14 +26,14 @@ const char E303112_MWSST_Create_cant_create_corehn[] = "E303112: MWSST_Create: c
 
 void SFD_SetStmObject(void *sfd, int stmId, SfdSj *sj, int a3, int t0);
 MwsfdInputCbTbl *mwsst_GetCbTbl(void);
-int mwsst_IsActive(MwsfdSst *sst);
-void mwsst_Init(void);
-int mwsst_CalcWork(int *size0, int *size1, int *size2);
-int mwsst_CreateExt(char *work, int size);
+int MWSST_IsEnable(MwsfdSst *sst);
+void MWSST_Init(void);
+int MWSST_CalcWorkSize(int *size0, int *size1, int *size2);
+int MWSST_CreateCoreHn(char *work, int size);
 
 /* Moves the stream joint from the video stream it feeds to video stream stmNo. */
-// src: DW4 src/cri/mwsfsst.c mwsst_ChangeStm
-void mwsst_ChangeStm(MwsfdPly *ply, int stmNo) {
+// src: DW4 src/cri/mwsfsst.c MWSFD_SetSstCh
+void MWSFD_SetSstCh(MwsfdPly *ply, int stmNo) {
     MwsfdSst *sst = &ply->sst;
     void *sfd = ply->sfd;
     SfdSj *sj = sst->sj;
@@ -59,12 +59,12 @@ int MWSST_Create(MwsfdPly *ply, char *work, int size, int stmNo) {
     if (mwsst_GetCbTbl() == 0) {
         return 0;
     }
-    mwsst_Init();
+    MWSST_Init();
     sfd = ply->sfd;
     sst->workSize = size;
     sst->work = work;
     sst->stmNo = stmNo;
-    if (size < mwsst_CalcWork(&extSize, &ringSize, &ringXSize)) {
+    if (size < MWSST_CalcWorkSize(&extSize, &ringSize, &ringXSize)) {
         MWSFSVM_Error(E303111_MWSST_Create_worksize_is_short);
         return 0;
     }
@@ -74,7 +74,7 @@ int MWSST_Create(MwsfdPly *ply, char *work, int size, int stmNo) {
         return 0;
     }
     sst->sj = sj;
-    hn = mwsst_CreateExt(work, extSize);
+    hn = MWSST_CreateCoreHn(work, extSize);
     if (hn == 0) {
         MWSFSVM_Error(E303112_MWSST_Create_cant_create_corehn);
         return 0;
@@ -98,12 +98,12 @@ void MWSST_Reset(MwsfdPly *ply) {
     hn = sst->extHn;
     sj = sst->sj;
     stmNo = sst->stmNo;
-    if (mwsst_IsActive(sst) != 1) {
+    if (MWSST_IsEnable(sst) != 1) {
         return;
     }
     if (hn != 0) {
-        /* @bug: the handle is passed where mwsst_Stop takes the stream. */
-        mwsst_Stop((MwsfdSst *)hn);
+        /* @bug: the handle is passed where MWSST_Stop takes the stream. */
+        MWSST_Stop((MwsfdSst *)hn);
     }
     sj->vtbl->reset(sj);
     SFD_SetStmObject(sfd, stmNo + 0xC0, sj, 0, 0);

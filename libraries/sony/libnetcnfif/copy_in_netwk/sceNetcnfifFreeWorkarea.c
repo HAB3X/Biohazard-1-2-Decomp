@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111-01+as210 -O2 -G0
-/* BOTH GAMES | libraries > sony > libnetcnfif > copy in netwk > sceNetcnfifFreeWorkarea.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libnetcnfif > copy in netwk > sceNetcnfifFreeWorkarea.c */
 /* From Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp, used with the author's permission): src/main/func_0027CFB0.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration

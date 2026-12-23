@@ -18,9 +18,9 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [func_0019AAD0_f2.c](func_0019AAD0_f2.c) | File 2 only | `sceDmaRecvN` |
 | [func_0019AB50.c](func_0019AB50.c) | Both games | `func_0019AB50` |
 | [func_0019AC40.c](func_0019AC40.c) | Both games | `func_0019AC40` |
-| [func_00102678_f1.c](func_00102678_f1.c) | File 1 only | `resume_VU0_from_saved_low16_program_counter_for_status_codes_one_to_three_candidate` |
+| [func_00102678_f1.c](func_00102678_f1.c) | File 1 only | `resume_VU0_on_status_1_to_3` |
 | [func_00102678_f2.c](func_00102678_f2.c) | File 2 only | `func_00101EB0` |
-| [func_00102678_1_f1.c](func_00102678_1_f1.c) | File 1 only | `resume_VU1_from_window_saved_address_for_status_codes_one_to_three_candidate` |
+| [func_00102678_1_f1.c](func_00102678_1_f1.c) | File 1 only | `resume_VU1_on_status_1_to_3` |
 | [func_00102678_2_f2.c](func_00102678_2_f2.c) | File 2 only | `func_001023E8` |
 | [func_00102678_3_f2.c](func_00102678_3_f2.c) | File 2 only | `func_00101EB0` |
 | [func_00102678_4_f2.c](func_00102678_4_f2.c) | File 2 only | `func_001023E8` |

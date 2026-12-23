@@ -12,71 +12,37 @@
 #include "sce.h"
 #include "game.h"
 #include "message.h"
+#include "collection_f2.h"
+#include "gamedecl.h"
+#include "inventory_screens_f2.h"
+#include "item_msg_bg.h"
+#include "caterpillar_init_f1.h"
+#include "engine_sound_decls.h"
+#include "engine_text_decls.h"
+#include "menus_decls.h"
+#include "menus_inventory_map_and_files_types.h"
+#include "capcom/lobby_f.h"
+#include "player_movement.h"
+#include "menus_collection_decls.h"
+#include "inventory_map_and_files_f1_decls.h"
 
 extern u8 D_003065D5[16];
-extern s32 D_00306620[16];
-extern u16 D_003065E6[16];
-extern u8 D_0048C00C[];
-extern char D_0070D9E0[];
-extern char D_0070DA10[];
-void func_003478F0(void);
-s32 gfx_decode_image_dispatch(char *name, void *buf, s32 flags, s32 size);
-s32 load_files_screen_data(void);
-s32 setup_image_packet_buffers(s32 a, s32 buf, s32 count, u16 tbp);
-s32 setup_file_image_packet_buffers(s32 a, s32 buf, s32 b, s32 tbp);
 extern u8 gMapScreen[];
 
-u32 *append_gs_image_upload_dma_packet(u32 *p, u32 src, s32 dbp, s32 dbw, s32 psm, s32 dx, s32 dy, s32 w, s32 h);
 
-extern DrawObjFull gPlayers[];
-extern u8 gGamePlayerNo[];
-extern u8 D_00389740[];
-extern u8 D_00389741[];
-extern u8 D_00389743[];
-extern u8 D_00389745[];
-extern u8 gOptionsHalfRate[];
 extern u8 D_00720B8C[];
 extern u16 D_00723EA0[];
 
-void close_status_menu(void);
 void place_inventory_cursor(s32 a, u8 *b, u8 c, s32 d, s32 e);
-void request_bank_zero_sound_event_two(void);
-void clear_actor_action_latches_and_send_compact_sequenced_event_candidate(DrawObjFull *o, s32 a, u8 b);
-void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
-s32 update_item_prompt(DrawObjFull *o, s32 a);
-s32 move_bounded_byte_cursor(UiScreen *s, u8 *cur, s32 limit);
 
-typedef struct {
-    u8 unk0;
-    u8 item;
-    u16 id;
-} Choice;
 
 /* The records of a table with a 0x3C stride; the first byte tells whether one is in use. */
-typedef struct {
-    s8 used;
-    u8 pad[0x3B];
-} Slot3C;
-
-/* A saved snapshot to copy back into gMapData's table, the 0x80-byte table at D_007209A8 and the position records. */
-typedef struct {
-    u32 len;
-    void *src0;
-    void *src1;
-    void *src2;
-} Restore;
 
 extern s8 D_00723F94[];
 extern Slot3C gRoomItems[];
 extern u8 D_00389744[];
 extern void *gMapData[];
-extern void *D_007209A8[];
 extern u8 gPositionRecords[];
-extern u32 D_007209A4[];
-void route_or_apply_selected_actor_resource_notification_and_peer_cache();
-void request_bank_zero_sound_event_zero(void);
-void request_bank_zero_sound_event_one(void);
-void clear_item_message(void);
 void show_item_use_message(void *p, s32 a);
 void Char_PlayVoiceStream(void *p);
 
@@ -86,35 +52,15 @@ static inline u32 U8Val(u8 v) {
     return v;
 }
 
-void func_006AB010(void *buf);
+void MapData_SaveSnapshot(void *buf);
 
 extern FilesBackground *gFilesBackground;
 
 /* Keeps a spark inside the box x 522..580, y 334..392 and flips its velocity on the side it hit. */
 void bounce_spark_in_box(s32 i);
 
-extern u8 gEventFlagOwners[];
-extern s32 D_00360010[];
-extern char D_0070DBA8[];   /* "same time" */
-
 char *strchr(const char *s, s32 c);
 void String_CopyInverted();
-
-typedef struct {
-    u8 v;
-    u8 pad[0x10DF];
-} Byte10E0;
-extern Byte10E0 D_0047731F[];
-extern u8 *D_00720B84[];
-extern u8 D_006FFD00[];
-extern u8 D_006FFD68[];
-extern u8 D_006FFDD0[];
-void flSetRenderState();
-s32 Sprite2D_FillScreenRect(u8 mode, u32 c);
-void Camera_SetFixedView(void);
-void Camera_SendToRenderer(void);
-void setup_item_preview_model(u8 *out, u8 *src, s32 flag, s32 c);
-void func_003424B0(u8 *p);
 
 /* Loads the menu's two icon pictures (D_0070D9E0 for the item icons, D_0070DA10 for the file icons) into the memory at
    D_00306620 the first time and sets up their image packets, then the files screen background; returns 0 while that
@@ -123,7 +69,7 @@ void func_003424B0(u8 *p);
 s32 load_menu_icon_images(void) {
     s32 buf;
 
-    func_003478F0();
+    Movie_SetFullScreenVram();
     if (D_003065D5[0] != 1) {
         return 0;
     }
@@ -296,7 +242,9 @@ u64 *append_sprite_texture_setup(u64 *p, s32 tbp, s32 cbp, s32 w, s32 h, s32 flu
         p += 2;
     }
     tbw = w / 64;
-    p[0] = ((u64)cbp << 37) | (((u64)(th + 1) << 30) | (((u64)tw << 26) | (((u64)tbp | ((u64)tbw << 14)) | 0x1400000)) | ((u64)4 << 32)) | ((u64)0x20000000 << 32);
+    p[0] = ((u64)cbp << 37) | (((u64)(th
+            + 1) << 30) | (((u64)tw << 26) | (((u64)tbp | ((u64)tbw << 14)) | 0x1400000)) | ((u64)4 << 32))
+                    | ((u64)0x20000000 << 32);
     p[1] = 6;
     p[2] = ((u64)filter << 5) | ((u64)filter << 6);
     p[3] = 0x14;
@@ -332,40 +280,12 @@ void bounce_spark_in_box(s32 i) {
 }
 #pragma pop
 
-#ifdef NON_MATCHING /* 78 words off, two instructions short: the original works out &spr.depth and &spr.y once before the loop and keeps them in t9 and t8 across the calls; the rest is the same code in other saved registers */
-/* One player's record (stride 0x10E0), seen at its flags word. */
-typedef struct {
-    u32 flags;
-    u8 pad4[0x10E0 - 4];
-} PlayerFlagsWord;
-typedef struct FileBgSprite FileBgSprite;
-struct FileBgSprite {
-    s16 x;
-    s16 y;
-    s16 w;
-    s16 h;
-    s16 u;
-    s16 v;
-    u16 tw;
-    u16 th;
-    s32 color;
-    s32 depth;
-    s8 part;
-    s8 clut;
-    u8 flipU;
-    u8 unk1B;
-    u8 unk1C;
-    u8 flush;
-    u8 blend;
-    u8 mode;
-    void **uvSlots;
-};
-extern u8 D_0048C00E[];
-extern PlayerFlagsWord D_00477974[];
+/* 78 words off, two instructions short: the original works out &spr.depth and &spr.y once before the loop and keeps
+   them in t9 and t8 across the calls; the rest is the same code in other saved registers */
+#ifdef NON_MATCHING
 extern FileBgSprite D_006FFB70[4];
 extern s32 D_006FFC10[8];
 void func_006AAB60(void);
-void append_background_sprite(FileBgSprite *p);
 
 /* Queues the files screen's four background sprites (D_006FFB70) after func_006AAB60, unless D_0048C00E is clear or
    this player's flag 0x1000 is set: the second with the picture for the virus level (D_006FFC10), the third once at
@@ -411,7 +331,7 @@ void func_006AAE20(void) {
 /* Clears a 0x800-byte record and fills it with a snapshot of the three inventory menu data blocks, the first capped
    at 0x5C0 bytes.
    File 1 only. */
-void func_006AB010(void *buf) {
+void MapData_SaveSnapshot(void *buf) {
     void **blocks;
     Restore *r;
 
@@ -432,7 +352,7 @@ void func_006AB010(void *buf) {
 
 /* Copies three blocks of inventory menu data from a record into their work areas.
    File 1 only. */
-void func_006AB0C0(Restore *r) {
+void MapData_LoadSnapshot(Restore *r) {
     memcpy(gMapData[0], r->src0, r->len);
     memcpy(D_007209A8[0], r->src1, 0x80);
     memcpy(gPositionRecords, r->src2, 0x200);
@@ -442,8 +362,8 @@ void func_006AB0C0(Restore *r) {
    "same time", only the text after that line is kept.
    File 1 only. */
 void set_window_text_en(TextWindow *window, char *id) {
-    char text[0x40];
-    char line[0x40];
+    char text[64];
+    char line[64];
     char *eol;
 
     String_CopyInverted(id, text);
@@ -468,7 +388,7 @@ s32 run_item_confirm_screen_a(UiScreen *scr, Choice *c) {
     D_00723F94[0] = 1;
     if (scr->pad & 0x20) {
         if (gRoomItems[c->item].used != 0) {
-            route_or_apply_selected_actor_resource_notification_and_peer_cache(gGamePlayerNo[0], D_0023BFBC->sel,
+            route_item_notice_to_peers(gGamePlayerNo[0], gUiScreen->sel,
                     c->id, c->item, 0);
             request_bank_zero_sound_event_zero();
         } else {
@@ -477,7 +397,7 @@ s32 run_item_confirm_screen_a(UiScreen *scr, Choice *c) {
         D_00389744[0]--;
         clear_item_message();
         if (gRoomItems[c->item].used != 0) {
-            show_item_use_message(&gPlayers[D_0023BFBC->sel], 0);
+            show_item_use_message(&gPlayers[gUiScreen->sel], 0);
             Char_PlayVoiceStream(&gPlayers[gGamePlayerNo[0]]);
         }
         close_status_menu();
@@ -498,7 +418,7 @@ s32 run_item_confirm_screen_b(UiScreen *scr, Choice *c) {
     D_00723F94[0] = 1;
     if (scr->pad & 0x20) {
         if (gRoomItems[c->item].used != 0) {
-            route_or_apply_selected_actor_resource_notification_and_peer_cache(gGamePlayerNo[0], D_0023BFBC->sel,
+            route_item_notice_to_peers(gGamePlayerNo[0], gUiScreen->sel,
                     c->id, c->item, 1);
             request_bank_zero_sound_event_zero();
         } else {
@@ -507,7 +427,7 @@ s32 run_item_confirm_screen_b(UiScreen *scr, Choice *c) {
         D_00389744[0]--;
         clear_item_message();
         if (gRoomItems[c->item].used != 0) {
-            show_item_use_message(&gPlayers[D_0023BFBC->sel], 1);
+            show_item_use_message(&gPlayers[gUiScreen->sel], 1);
         }
         close_status_menu();
     }
@@ -531,15 +451,15 @@ s32 run_room_item_take_request(UiScreen *scr, Choice *c) {
     switch (D_00389745[0]) {
     case 0:
         o->pickUpItem = c->item;
-        clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 1, o->pickUpItem);
-        D_0023BFBC->unk310D = 1;
+        clear_answer_and_send_item_message(o, 1, o->pickUpItem);
+        gUiScreen->unk310D = 1;
         o->timer0 = gOptionsHalfRate[0] ? 0x258 : 0x4B0;
-        D_00389741[0] = D_0023BFBC->sel;
+        D_00389741[0] = gUiScreen->sel;
         D_00389745[0]++;
         D_00389743[0] = 0;
         break;
     case 1:
-        D_00389741[0] = D_0023BFBC->sel;
+        D_00389741[0] = gUiScreen->sel;
         if (o->serverAnswer != 0 && o->serverAnswerTo != o->requestId) {
             o->serverAnswer = 0;
         }
@@ -553,41 +473,41 @@ s32 run_room_item_take_request(UiScreen *scr, Choice *c) {
         }
         return 0;
     case 2:
-        D_00389741[0] = D_0023BFBC->sel;
+        D_00389741[0] = gUiScreen->sel;
         if (update_item_prompt(o, 0) == 1) {
-            clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 2, o->pickUpItem);
-            D_0023BFBC->unk310D = 0;
+            clear_answer_and_send_item_message(o, 2, o->pickUpItem);
+            gUiScreen->unk310D = 0;
             return 0;
         }
         D_00389743[0] = D_00389740[0];
         if (D_00723EA0[0] & 0x20) {
-            D_0023BFBC->sel = gGamePlayerNo[0];
-            D_0023BFBC->cursor = 0;
+            gUiScreen->sel = gGamePlayerNo[0];
+            gUiScreen->cursor = 0;
             D_00389740[0] = 0;
             D_00720B8C[0] = 0;
             D_00389745[0]++;
         }
         break;
     case 3:
-        if (move_bounded_byte_cursor(scr, &D_0023BFBC->cursor, D_0023BFBC->unk3109[D_0023BFBC->sel]) == 1) {
+        if (move_bounded_byte_cursor(scr, &gUiScreen->cursor, gUiScreen->itemCursor[gUiScreen->sel]) == 1) {
             request_bank_zero_sound_event_two();
         }
         /* match: the original reads the player number before the cursor; the inline makes the call load it first. */
-        place_inventory_cursor(D_0023BFBC->cursor, &D_0023BFBC->cursor, U8Val(D_0023BFBC->sel), 0, 0);
-        D_00720B8C[0] = D_0023BFBC->cursor;
-        D_00389740[0] = D_0023BFBC->cursor;
+        place_inventory_cursor(gUiScreen->cursor, &gUiScreen->cursor, U8Val(gUiScreen->sel), 0, 0);
+        D_00720B8C[0] = gUiScreen->cursor;
+        D_00389740[0] = gUiScreen->cursor;
         if (D_00723EA0[0] & 0x20) {
             update_item_prompt(o, 1);
-            D_0023BFBC->unk310D = 0;
+            gUiScreen->unk310D = 0;
             if (o->itemEvents != 0) {
-                serialize_actor_state_message_candidate(o, 7);
+                Char_SendUpdate(o, 7);
                 o->itemEvents = 0;
             }
             return 0;
         }
         if (D_00723EA0[0] & 0x10) {
-            clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 2, o->pickUpItem);
-            D_0023BFBC->unk310D = 0;
+            clear_answer_and_send_item_message(o, 2, o->pickUpItem);
+            gUiScreen->unk310D = 0;
             return 0;
         }
         break;
@@ -605,7 +525,7 @@ s32 find_next_listed_player(u16 buttons) {
     s32 k;
     s32 n;
 
-    s = D_0023BFBC;
+    s = gUiScreen;
     selp = &s->sel;
     for (me = 0; me < 4; me++) {
         if (s->players[me] == *selp) {
@@ -642,11 +562,11 @@ s32 find_next_listed_player(u16 buttons) {
    helpers.
    File 1 only. */
 void draw_item_screen_item_model(void) {
-    u8 buf[0x250];
-    UiScreen *ui = D_0023BFBC;
+    u8 buf[592];
+    UiScreen *ui = gUiScreen;
     u8 *sel;
 
-    if (ui->unk0[0] == 0) {
+    if (ui->unk0 == 0) {
         if (D_0047731F[gGamePlayerNo[0]].v == 9) {
             sel = (u8 *)ui + 0x1CA0;
         } else {
@@ -663,7 +583,7 @@ void draw_item_screen_item_model(void) {
             flSetRenderState(0x5B, D_006FFD68);
             flSetRenderState(0x5C, D_006FFDD0);
             setup_item_preview_model(buf, sel, sel[0x4D] != 0, 0);
-            func_003424B0(buf);
+            RoomItem_Draw(buf);
             Camera_SendToRenderer();
         }
     }

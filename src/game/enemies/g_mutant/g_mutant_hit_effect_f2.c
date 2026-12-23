@@ -1,4 +1,5 @@
 /* FILE 2 ONLY | game > enemies > g mutant > g_mutant_hit_effect_f2.c */
+/* G-Mutant's hit effect (File 2). */
 #include "common.h"
 #include "object.h"
 #include "thing.h"
@@ -6,9 +7,9 @@
 #include "gamedecl.h"
 #include "item.h"
 #include "g_mutant.h"
+#include "game_enemies_decls.h"
 
-extern void *gHitEffects[];
-void clear_class_zero_actor_d2c_word_candidate(void *o);
+void Player_ClearFrameCounterD2C(DrawObjFull *o);
 
 extern void *D_24B17C;
 
@@ -17,5 +18,5 @@ extern void *D_24B17C;
    File 2 only. */
 void GMutant_RunHitEffect(Thing *t) {
     ((void (*)(Thing *, u8))gHitEffects[t->parts[77]])(t, 0x1D);
-    clear_class_zero_actor_d2c_word_candidate(D_24B17C);
+    Player_ClearFrameCounterD2C(D_24B17C);
 }

@@ -10,17 +10,19 @@
    - has_single_script, last in this file, is a one-line test that single.c asks in File 2. */
 #include "partner_ai_file2.h"
 #include "sgltext.h"
+#include "game_setup.h"
+#include "netwk_lobby_screens.h"
+#include "menus_inventory_map_and_files_decls.h"
+#include "menus_results_decls.h"
+#include "src/game/game_flow/room_change/game_phases.h"
+#include "menus_collection_decls.h"
+#include "offline_screens_f2_decls.h"
 
-void draw_single_stats_page_f2(void);
-void draw_single_item_list_page_f2(void);
-void draw_results_note(void);
 
 typedef struct {
     s32 off;    /* from the start of the pack */
     s32 size;
 } PackPair;
-
-extern char gResultTexturePath[];
 
 /* The head of a texture pack: a word, the number of textures, then one PackPair each. */
 typedef struct {
@@ -29,23 +31,10 @@ typedef struct {
     PackPair entry[1];
 } PackHeader;
 
-extern s32 gOptionsWorkMemory[];
 char D_007F2650[] = "data\\rom\\scene\\pit_tex\\result.tex";
-char *strcpy(char *d, const char *s);
-s32 gfx_decode_image_dispatch(char *name, void *buf, s32 flags, s32 unused);
-void lz_decompress_halfwords(void *src, void *dst);
 void rescache_alloc_load_variantA(s32 id, void *data);
-s32 rescache_lookup_current(s32 id);
-void set_current_asset_registry_key(s32 id);
-void func_006BA8C0(void);
-void load_item_message_files(s32 a);
-extern s32 D_00313814[];
-extern s32 D_0031381C[];
 char D_007F2680[] = "data\\rom\\scene\\item_msg\\evelist.dat";
 char D_007F26B0[] = "data\\rom\\scene\\item_msg\\newfact.dat";
-void func_001DAC80(void);
-s32 get_first_screen_pack(void);
-void func_0034F0B0(s32 a);
 
 
 #define RESULTS_SHOW_PAGES 1           /* the work's state: the stats page or the results screen */
@@ -84,9 +73,6 @@ void ResultsScreen_LoadTextures(void) {
     }
 }
 
-extern char gChapterTextPath[];
-
-extern char gNotesPath[];
 
 /* Opens the results screen: clears its work, loads the chapters' lines and the notes (two message files, the notes
    straight after the lines) and the textures, and sets what the loaders need.
@@ -103,7 +89,7 @@ void ResultsScreen_Init(void) {
     func_001DAC80();
     ResultsScreen_LoadTextures();
     gSglText->unk90 = (void *)get_first_screen_pack();
-    func_0034F0B0(1);
+    Results_AddToSystemSave(1);
 }
 
 /* The render callback of the results screen: draws what the work's state asks for. State 1 is the stats page (step 0)

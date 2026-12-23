@@ -23,21 +23,21 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Thing_GetPlayerDistance` | How far player p is from t |
-| `Thing_MeasurePlayerDistance` | How far player p is from t: measured afresh when t's flag 0x40 is set and the player is not at t's height, else from the relation table |
+| `Enemy_GetPlayerDistance` | How far player p is from t |
+| `Enemy_MeasurePlayerDistance` | How far player p is from t: measured afresh when t's flag 0x40 is set and the player is not at t's height, else from the relation table |
 | `Enemy_GetBearingToPlayer` | Which way player p lies from t, as a world direction (the table's angle turned half a circle) |
-| `Thing_GetPlayerAngleFromFacing` | Which way player p is from t, relative to its heading |
+| `Enemy_GetPlayerAngleFromFacing` | Which way player p is from t, relative to its heading |
 | `Enemy_GetRawPlayerAngle` | The raw angle in the relation table for player p and t: it points from player p to t, the opposite of Enemy_GetBearingToPlayer |
-| `Thing_IsPlayerHidden` | Whether player p is hidden from t |
-| `Thing_GetNpcDistance` | How far NPC n is from t |
-| `Thing_MeasureNpcDistance` | The same for NPC n |
-| `Thing_GetNpcAngleFromFacing` | Which way NPC n is from t, relative to its heading |
+| `Enemy_IsPlayerHidden` | Whether player p is hidden from t |
+| `Enemy_GetNpcDistance` | How far NPC n is from t |
+| `Enemy_MeasureNpcDistance` | The same for NPC n |
+| `Enemy_GetNpcAngleFromFacing` | Which way NPC n is from t, relative to its heading |
 | `Enemy_GetAngleToPlayerOrOverride` | Returns the direction of player k from the thing, relative to its heading and turned half a circle, from the table of directions; its own target direction ... |
-| `Thing_UpdateTargetRelation` | Updates t's distance (keeping last frame's) and direction to target |
-| `Enemy_MeasureTargetDistance` | t's distance to target, measured (Thing_MeasurePlayerDistance / Thing_MeasureNpcDistance); keeps last frame's |
-| `Thing_GetTargetAngle` | target's direction relative to t's heading |
-| `Thing_TakeCandidateTarget` | Takes t's candidate target when it is a player or an NPC; otherwise clears its answer |
-| `test_actor_and_related_flag176_bit_zero_candidate` | Whether t and its target both stand on floors whose id has bit 0 clear; File 2 also wants the target's status bit 0x2000 clear |
+| `Enemy_UpdateTargetRelation` | Updates t's distance (keeping last frame's) and direction to target |
+| `Enemy_MeasureTargetDistance` | t's distance to target, measured (Enemy_MeasurePlayerDistance / Enemy_MeasureNpcDistance); keeps last frame's |
+| `Enemy_GetTargetAngle` | target's direction relative to t's heading |
+| `Enemy_TakeCandidateTarget` | Takes t's candidate target when it is a player or an NPC; otherwise clears its answer |
+| `test_actor_target_floor_bit_clear` | Whether t and its target both stand on floors whose id has bit 0 clear; File 2 also wants the target's status bit 0x2000 clear |
 | `GammaHunter_Update` | Runs a gamma hunter (type 23) for one frame: refreshes target distance and angle, reacts to hits, steps its action, applies root movement, queues it for ... |
 | `GammaHunter_Init` | Sets up a gamma hunter's collision spheres, shadow, turn speeds and initial or dead pose |
 
@@ -69,6 +69,38 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_PickActionByTarget` | Picks the enemy's next action |
 | `Enemy_WakeHiddenEnemy` | Called for an enemy of variant 2: finds the first live enemy of kind 0x12 that has unkBD2 equal to 1 and waits in action state 4 while its enemy set's timer is ... |
 
+### [enemy_fall_and_reappear_f2.c](enemy_fall_and_reappear_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Zombie_PauseTickEndAtZero` | The same as Zombie_PauseTick, but the second timer ends at zero instead of below it |
+| `Enemy_FallToFloorAction` | Action handler for an enemy that drops in: step 0 starts motion 1, step 1 plays it until frame 16 and step 2 lowers the enemy by 5 a frame until it reaches the ... |
+| `Enemy_ReappearAction` | Action handler that brings an enemy back: steps 0 and 1 play motion 2, step 2 fades it out by 8 a frame, and step 3 puts it at a fixed spot with full health, ... |
+
+### [fall_fade_wait_f2.c](fall_fade_wait_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy_RunFallAction` | Action handler of a fall: step 0 starts motion 0x1A and takes the fall's acceleration from D_249198; steps 1 and 2 add the fall speed (0xD1C) to the actor's ... |
+| `Enemy_RunFadeOutAction` | Fade-out action handler: step 0 clears the health and sets a timer of 60 ticks (over gFrameStep), step 1 fades the actor's alpha while it runs and then sets ... |
+| `Enemy_IdleRandomMotion` | The idle steps of Crow_IdleLookout (player_9_f2.c) with motion 5 or 0x1B at random |
+
+### [motion_change.c](motion_change.c)
+
+| Function | What it does |
+|---|---|
+| `Actor_CountDownMoveDistance` | Counts t's distance left down by its speed (unk4E4); at 0 the speed is cleared and act[2] becomes step |
+| `Model_RestoreTrackIds` | Gives each part of t's model (0x24, or 0x49 with unk54D at 1) its word from D_006D7330 |
+| `func_005A1680` | Clears the word at 0xC6 of the model parts that motion n (set n / 100, number n % 100 of t's motion file) lists |
+| `Actor_KeepMotion` | Keeps t in motion: starts it (blend 10, the old one noted in unk520) when layer 0 holds another, else advances the motion a frame |
+| `RustedRods_GetOwnerMotionCode` | A number for the motion gRustedRodsOwner's first layer holds: 3, 4, 2 (0xD2 to 0xD4), 5 (0xCA), else 0 |
+
+Drafts that do not match the game yet: `Zombie_PlayMotionEvents`.
+
 ### [motion_events.c](motion_events.c)
 
 | Function | What it does |
@@ -79,9 +111,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_SpawnFloorEffectAtFrame` | Makes a splash or another floor effect under part of the enemy's model, by kind, when the motion passes frame |
 | `Enemy_PlayEitherSoundAtFrame` | Plays one of two sounds when the motion passes frame: sound2 when test_actor_sound_selector_not_one says so, else sound |
 | `Enemy_FireShotAtFrame` | Fires a shot (Shot_Create) at a fixed point of the enemy's own space when the motion passes frame |
-| `crossing_gated_collision_flag_and_descriptor_update_candidate` | When the motion passes frame: mode 2 sets its contact flag; mode 0 clears it, attaches contact descriptor `sound` to the enemy and returns 1 |
+| `set_flag_or_sound_on_frame_crossing` | When the motion passes frame: mode 2 sets its contact flag; mode 0 clears it, attaches contact descriptor `sound` to the enemy and returns 1 |
 | `Enemy_SelectDoorModelAtFrame` | Passes the enemy's door model number to the scene function when the motion passes frame |
-| `crossing_gated_descriptor_update_excluding_actions3_and4_candidate` | Attaches contact descriptor `sound` to the enemy when the motion passes frame, unless it is hurt or down (action 3 or 4) |
+| `start_bank_sound_unless_action_3_or_4` | Attaches contact descriptor `sound` to the enemy when the motion passes frame, unless it is hurt or down (action 3 or 4) |
 | `Enemy_PlaySoundAtPointAtFrame` | Plays sound at pos, or one of the range sounds from it on at random, when the motion passes frame |
 
 ### [motion_events_f2.c](motion_events_f2.c)

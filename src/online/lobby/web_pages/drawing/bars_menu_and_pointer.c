@@ -1,4 +1,5 @@
-/* BOTH GAMES | online > lobby > web pages > drawing > bars_menu_and_pointer.c */
+// cc: mwcps2-3.0b38-030307 -O4,s -str readonly
+/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > drawing > bars_menu_and_pointer.c */
 /* NETWK.BIN: makes and steps the dialog objects: the scroll bars, the status line, the menu, the soft keyboard, the
    pointer and the dialog box.
    Each has a _Create function that takes a work object and sets its _Update and _Draw steps. Start at
@@ -6,33 +7,27 @@
    windows_and_scroll_bars.c.
 
    BsDialogTrans and BsCursorTrans are from Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/browser_dialogs.c. */
-#define gBrowserState D_0023C090
 
 #include "capcom/common_9.h"
 #include "capcom/browser.h"
 #include "netwk_browser.h"
-
-extern char gStrEmpty[];
-extern s16 D_003064D8[];
-extern u32 gCtrl[];
+#include "web_pages.h"
+#include "engine_text_decls.h"
+#include "cri/string_2.h"
+#include "netwk_f2_screens.h"
+#include "bars_menu_and_pointer_externs.h"
 
 u32 strlen(const char *);
-char *strcpy(char *, const char *);
-void SoftKeyboard_set(s32, u8, u16, char *);
-void set_font_glyph_sizes(s32, s32);
 s32 SoftKeyboard_move(u8 *, s32, s32);
-void func_00554E60(s32);
-void SoftKeyboard_exit(void);
-void SoftKeyboard_pos_set(f32 x, s16 y);
 
 /* Draws layer 2's objects: the scroll bars and the status line.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void BsHScrlBarTrans(void) {
     PageObj_DrawLayer(BLAYER_BARS);
 }
 
 /* Makes the bar at the page's right edge (mode 1): 16 by 380, below the top margin.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void DlgVScroll_Create(s32 mode) {
     BrowserObj *obj;
 
@@ -57,16 +52,16 @@ void DlgVScroll_Create(s32 mode) {
             obj->unkE = 0;
             obj->unk10 = 0;
             obj->timer = 0;
-            D_0023C08C->dlgVScrollState = 2;
+            gBrowserWork->dlgVScrollState = 2;
         }
         break;
     }
 }
 
 /* The right bar's step: its look follows the state dlgVScrollState; 3 and 4, a press, go back to 2 on the fourth frame.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void DlgVScroll_Update(BrowserObj *obj) {
-    switch (D_0023C08C->dlgVScrollState) {
+    switch (gBrowserWork->dlgVScrollState) {
     case 1:
         obj->state = 0;
         break;
@@ -77,14 +72,14 @@ void DlgVScroll_Update(BrowserObj *obj) {
         obj->state = 2;
         if (obj->timer++ > 2) {
             obj->timer = 0;
-            D_0023C08C->dlgVScrollState = 2;
+            gBrowserWork->dlgVScrollState = 2;
         }
         break;
     case 4:
         obj->state = 3;
         if (obj->timer++ > 2) {
             obj->timer = 0;
-            D_0023C08C->dlgVScrollState = 2;
+            gBrowserWork->dlgVScrollState = 2;
         }
         break;
     case 5:
@@ -94,13 +89,13 @@ void DlgVScroll_Update(BrowserObj *obj) {
 }
 
 /* Draws layer 2's objects, as BsHScrlBarTrans does.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void BsVScrlBarTrans(void) {
     PageObj_DrawLayer(BLAYER_BARS);
 }
 
 /* Makes the bar at the page's bottom edge (mode 1): 584 by 16.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void DlgHScroll_Create(s32 mode) {
     BrowserObj *obj;
 
@@ -125,16 +120,16 @@ void DlgHScroll_Create(s32 mode) {
             obj->unkE = 0;
             obj->unk10 = 0;
             obj->timer = 0;
-            D_0023C08C->dlgHScrollState = 2;
+            gBrowserWork->dlgHScrollState = 2;
         }
         break;
     }
 }
 
 /* The bottom bar's step, as DlgVScroll_Update with dlgHScrollState.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void DlgHScroll_Update(BrowserObj *obj) {
-    switch (D_0023C08C->dlgHScrollState) {
+    switch (gBrowserWork->dlgHScrollState) {
     case 1:
         obj->state = 0;
         break;
@@ -145,14 +140,14 @@ void DlgHScroll_Update(BrowserObj *obj) {
         obj->state = 2;
         if (obj->timer++ > 2) {
             obj->timer = 0;
-            D_0023C08C->dlgHScrollState = 2;
+            gBrowserWork->dlgHScrollState = 2;
         }
         break;
     case 4:
         obj->state = 3;
         if (obj->timer++ > 2) {
             obj->timer = 0;
-            D_0023C08C->dlgHScrollState = 2;
+            gBrowserWork->dlgHScrollState = 2;
         }
         break;
     case 5:
@@ -162,13 +157,13 @@ void DlgHScroll_Update(BrowserObj *obj) {
 }
 
 /* Draws layer 2's objects, as BsHScrlBarTrans does.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void BsTitleBarTrans(void) {
     PageObj_DrawLayer(BLAYER_BARS);
 }
 
 /* Makes the line under the bottom bar (mode 1), as wide as the screen less its margins.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void DlgStatus_Create(s32 mode) {
     BrowserObj *obj;
 
@@ -192,16 +187,16 @@ void DlgStatus_Create(s32 mode) {
             obj->glow = 0;
             obj->unkE = 0;
             obj->unk10 = 0;
-            D_0023C08C->dlgStatusState = BDLG_STATUS_TITLE;
+            gBrowserWork->dlgStatusState = BDLG_STATUS_TITLE;
         }
         break;
     }
 }
 
 /* The line's step: its look follows the state dlgStatusState.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void DlgStatus_Update(BrowserObj *obj) {
-    switch (D_0023C08C->dlgStatusState) {
+    switch (gBrowserWork->dlgStatusState) {
     case 4:
         obj->state = 0;
         break;
@@ -221,13 +216,13 @@ void DlgStatus_Update(BrowserObj *obj) {
 }
 
 /* Draws layer 3's objects: the menu.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void BsToolMenuTrans(void) {
     PageObj_DrawLayer(BLAYER_MENU);
 }
 
 /* Makes the menu (mode 1): 200 by 150 at 200, 150.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void DlgMenu_Create(s32 mode) {
     BrowserObj *obj;
 
@@ -251,16 +246,16 @@ void DlgMenu_Create(s32 mode) {
             obj->glow = 0;
             obj->unkE = 0;
             obj->unk10 = 0;
-            D_0023C08C->dlgMenuState = 0;
+            gBrowserWork->dlgMenuState = 0;
         }
         break;
     }
 }
 
 /* The menu's step: its look follows the state dlgMenuState.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void DlgMenu_Update(BrowserObj *obj) {
-    switch (D_0023C08C->dlgMenuState) {
+    switch (gBrowserWork->dlgMenuState) {
     case 0:
         obj->state = 0;
         break;
@@ -275,51 +270,51 @@ void DlgMenu_Update(BrowserObj *obj) {
 
 /* Starts typing on msg with room for len characters (at most 255), and keeps a copy of it as the soft keyboard's text:
    an empty one when msg is too long.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void Browser_OpenKeyboard(char *msg, s16 len, s32 color) {
     if ((u32)len > 0xFF) {
         len = 0xFF;
     }
     if (strlen(msg) > 0xFF) {
-        strcpy(D_0023C08C->kbdText, gStrEmpty);
+        strcpy(gBrowserWork->kbdText, gStrEmpty);
     } else {
-        strcpy(D_0023C08C->kbdText, msg);
+        strcpy(gBrowserWork->kbdText, msg);
     }
     SoftKeyboard_set(0, color, len, msg);
 }
 
 /* A frame of the soft keyboard, for whatever form text is being typed: draws and steps it, and on its answer ends
    it and returns the typed text (1 accepted; -1 cancelled: the first byte is then -1), else 0.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 char *Browser_RunKeyboard(void) {
     s8 r;
 
     set_font_glyph_sizes(0x16, 0x16);
-    r = SoftKeyboard_move((u8 *)D_0023C08C->kbdText, D_003064D8[0], (s16)(gCtrl[0] % 0xFFFF));
+    r = SoftKeyboard_move((u8 *)gBrowserWork->kbdText, D_003064D8[0], (s16)(gCtrl[0] % 0xFFFF));
     switch (r) {
     case 1:
         SoftKeyboard_exit();
-        return D_0023C08C->kbdText;
+        return gBrowserWork->kbdText;
     case -1:
         SoftKeyboard_exit();
-        D_0023C08C->kbdText[0] = -1;
-        return D_0023C08C->kbdText;
+        gBrowserWork->kbdText[0] = -1;
+        return gBrowserWork->kbdText;
     case 0:
         SoftKeyboard_pos_set(64.0f, 0x12C);
-        func_00554E60(0);
+        DispSoftkeyboard(0);
         break;
     }
     return 0;
 }
 
 /* Draws layer 4's objects: the soft keyboard.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void BsSoftKbdTrans(void) {
     PageObj_DrawLayer(BLAYER_KEYBOARD);
 }
 
 /* Makes the soft keyboard's object (mode 1).
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void DlgInput_Create(s32 mode) {
     BrowserObj *obj;
 
@@ -343,16 +338,16 @@ void DlgInput_Create(s32 mode) {
             obj->glow = 0;
             obj->unkE = 0;
             obj->unk10 = 0;
-            D_0023C08C->dlgInputState = 2;
+            gBrowserWork->dlgInputState = 2;
         }
         break;
     }
 }
 
 /* The soft keyboard's step: its look follows the state dlgInputState.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void DlgInput_Update(BrowserObj *obj) {
-    switch (D_0023C08C->dlgInputState) {
+    switch (gBrowserWork->dlgInputState) {
     case 2:
         obj->state = 0;
         break;
@@ -366,7 +361,7 @@ void DlgInput_Update(BrowserObj *obj) {
 }
 
 /* Draws layer 8's objects: the pointer.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x0072ED80
 // src: MH1 0x005E4C80
 void BsCursorTrans(void) {
@@ -374,7 +369,7 @@ void BsCursorTrans(void) {
 }
 
 /* Makes the pointer (mode 1): 20 by 20 at 150, 100.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void DlgPointer_Create(s32 mode) {
     BrowserObj *obj;
 
@@ -398,17 +393,17 @@ void DlgPointer_Create(s32 mode) {
             obj->glow = 5;
             obj->unkE = 0;
             obj->unk10 = 0;
-            D_0023C08C->dlgPointerState = 1;
-            D_0023C08C->cursorOnLink = 0;
+            gBrowserWork->dlgPointerState = 1;
+            gBrowserWork->cursorOnLink = 0;
         }
         break;
     }
 }
 
 /* The pointer's step: its look follows the state dlgPointerState.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void DlgPointer_Update(BrowserObj *obj) {
-    switch (D_0023C08C->dlgPointerState) {
+    switch (gBrowserWork->dlgPointerState) {
     case 2:
         obj->state = 0;
         break;
@@ -422,7 +417,7 @@ void DlgPointer_Update(BrowserObj *obj) {
 }
 
 /* Draws layer 6's objects: the dialog box.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x0072F660
 // src: MH1 0x005E54A0
 void BsDialogTrans(void) {
@@ -430,7 +425,7 @@ void BsDialogTrans(void) {
 }
 
 /* Makes the dialog box (mode 1): 213 by 128 at 213, 128.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void DlgBox_Create(s32 mode) {
     BrowserObj *obj;
 
@@ -454,8 +449,120 @@ void DlgBox_Create(s32 mode) {
             obj->glow = 0;
             obj->unkE = 0;
             obj->unk10 = 0;
-            D_0023C08C->dlgBoxKind = 1;
+            gBrowserWork->dlgBoxKind = 1;
         }
         break;
     }
+}
+
+/* the object the dialog is open for */
+#define ACTIVE ((BrowserObj *)gBrowserWork->pageObj[gBrowserSub->activeObj])
+
+/* Draws the text box of the keyboard dialog and, when the keyboard closes, takes what was typed: into the page's text
+   or password box, or, for a registration field, into the record being edited (gPersonalDataEdit).
+   File 1 JP/US + File 2 only. */
+// src: MH2 src/lobby/browser_draw.c DlgInput_Draw (mh2-decomp, CC0), with Outbreak's registration fields
+void DlgInput_Draw(BrowserObj *obj) {
+    char *text;
+    s16 maxLen;
+    s16 len;
+    u16 i;
+
+    switch (obj->state) {
+    case BOBJ_STATE_HIDDEN:
+        return;
+    case BOBJ_STATE_SHOWN:
+        break;
+    case BOBJ_STATE_FREE:
+        PageObj_Free(obj);
+        gBrowserWork->freedObjs++;
+        return;
+    }
+    func_001B5F00(1);
+    text = Browser_RunKeyboard();
+    func_001B5F20();
+    if (text == NULL) {
+        return;
+    }
+    if (gBrowserWork->kbdText[0] == -1) {
+        gBrowserSub->activeObj = 0;
+        gBrowserSub->dlgMode = BDLG_MODE_PAGE;
+        gBrowserWork->dlgInputState = BDLG_INPUT_IDLE;
+        gBrowserWork->dlgPointerState = BDLG_POINTER_SHOWN;
+        gBrowserWork->dlgMenuState = BDLG_MENU_HIDDEN;
+        gBrowserState->page = PAGE_LOAD_IMAGES;
+        return;
+    }
+    if (gBrowserSub->activeObj == 0) {
+        SetNextURL(gBrowserWork->kbdText);
+        gBrowserSub->activeObj = 0;
+        gBrowserWork->dlgPointerState = BDLG_POINTER_SHOWN;
+        gBrowserWork->dlgMenuState = BDLG_MENU_HIDDEN;
+        if (gBrowserState->page == PAGE_LOAD_IMAGES) {
+            gBrowserWork->dlgInputState = BDLG_INPUT_IDLE;
+            To_ReqCancelWait(PAGE_LOAD_IMAGES);
+            return;
+        }
+        Browser_ResetToModeOne();
+    } else {
+        maxLen = ACTIVE->sub;
+        len = strlen(gBrowserWork->kbdText);
+        if (ACTIVE->sub < len) {
+            len = maxLen;
+        }
+        for (i = 0; i < len; i++) {
+            *ACTIVE->s2 = gBrowserWork->kbdText[i];
+            ACTIVE->s2++;
+        }
+        *ACTIVE->s2 = 0;
+        ACTIVE->s2 -= len;
+        if (ACTIVE->field == 4) {
+            switch ((((u8 *)ACTIVE->s1)[1] - '0') + (((u8 *)ACTIVE->s1)[0] - '0') * 10) {
+            case 0:
+                memcpy(gPersonalDataEdit->box00, gBrowserWork->kbdText, len + 1);
+                break;
+            case 1:
+                memcpy(gPersonalDataEdit->box01, gBrowserWork->kbdText, len + 1);
+                break;
+            case 2:
+                switch (strlen(gBrowserWork->kbdText)) {
+                case 1:
+                    if (gBrowserWork->kbdText[0] == '0') {
+                        *ACTIVE->s2 = 0;
+                    } else {
+                        gPersonalDataEdit->box02 = gBrowserWork->kbdText[0] - '0';
+                    }
+                    break;
+                case 2:
+                    gPersonalDataEdit->box02 = (gBrowserWork->kbdText[0] - '0') * 10 + (gBrowserWork->kbdText[1] - '0');
+                    if (gPersonalDataEdit->box02 == 0) {
+                        *ACTIVE->s2 = 0;
+                    }
+                    break;
+                case 0:
+                default:
+                    gPersonalDataEdit->box02 = 0;
+                    break;
+                }
+                break;
+            case 3:
+                memcpy(gPersonalDataEdit->box03, gBrowserWork->kbdText, 8);
+                break;
+            case 8:
+                memcpy(gPersonalDataEdit->box00, gBrowserWork->kbdText, len + 1);
+                break;
+            case 5:
+                memcpy(gPersonalDataEdit->box05, gBrowserWork->kbdText, len + 1);
+                break;
+            case 7:
+                memcpy(gPersonalDataEdit->box07, gBrowserWork->kbdText, len + 1);
+                break;
+            }
+        }
+    }
+    gBrowserSub->activeObj = 0;
+    gBrowserSub->dlgMode = BDLG_MODE_PAGE;
+    gBrowserWork->dlgPointerState = BDLG_POINTER_SHOWN;
+    gBrowserWork->dlgInputState = BDLG_INPUT_IDLE;
+    gBrowserState->page = PAGE_LOAD_IMAGES;
 }

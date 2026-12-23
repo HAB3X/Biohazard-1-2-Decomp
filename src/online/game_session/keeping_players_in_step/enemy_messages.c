@@ -9,10 +9,9 @@
 #include "enemy.h"
 #include "thing.h"
 #include "enemy_update.h"
+#include "giant_spider_f1_decls.h"
+#include "keeping_players_in_step_decls.h"
 
-extern Thing gEnemyPool[50];            /* the enemies */
-
-s32 get_first_room_owner(u16 room);
 
 /* Finds the enemy of a set for a message about it: marks and returns it when it is in the loaded room and past action
    0; in another room it only takes the position the set gives. NULL when there is none.
@@ -146,7 +145,7 @@ s32 Enemy_IsRunByThisMachine(Thing *t) {
     s32 p;
 
     if (is_session_submode_1_or_2() == 1) {
-        p = get_first_room_owner(t->scenario);
+        p = get_first_room_owner(t->room);
         if (gGame.playerNo != p) {
             return 0;
         }

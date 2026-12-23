@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > doormot.h */
 #ifndef DOORMOT_H
 #define DOORMOT_H
 

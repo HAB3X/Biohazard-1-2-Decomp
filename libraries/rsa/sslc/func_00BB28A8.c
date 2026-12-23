@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > func_00BB28A8.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB28A8.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    rc2_cbc_init_key: sets up RC2-CBC: keeps the IV and expands the key with the context's effective bit count, or the
    key length in bits. Derived from SSLeay / OpenSSL (notice below). */

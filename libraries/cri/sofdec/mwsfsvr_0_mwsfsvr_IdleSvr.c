@@ -4,17 +4,17 @@
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsvr.c. */
 #include "cri/adx_ps2.h"
 
-int mwsfsvr_IsDecSvr(void);
-int mwsfsvr_ExecServer(void *obj);
+int MWSFSVR_GetDecSvrFromIprm(void);
+int MWSFSVR_DecodeServer(void *obj);
 
 /* The idle function: runs the server when the library has its threads and the main function does not run it. */
-// src: DW4 src/cri/mwsfsvr.c mwsfsvr_IdleSvr
-int mwsfsvr_IdleSvr(void *obj) {
+// src: DW4 src/cri/mwsfsvr.c MWSFSVR_IdleThrdProc
+int MWSFSVR_IdleThrdProc(void *obj) {
     int result = 0;
     int thrd = ADXM_IsSetupThrd();
 
-    if (thrd == 1 && mwsfsvr_IsDecSvr() != thrd) {
-        result = mwsfsvr_ExecServer(obj);
+    if (thrd == 1 && MWSFSVR_GetDecSvrFromIprm() != thrd) {
+        result = MWSFSVR_DecodeServer(obj);
     }
     return result;
 }

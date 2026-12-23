@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > sgl.h */
 #ifndef SGL_H
 #define SGL_H
 
@@ -20,7 +21,7 @@ typedef struct {
     u8 unk3C[4];
 } SglPlace;
 
-/* A switch the script keeps per player (what script op func_006CDA90 sets). */
+/* A switch the script keeps per player (what script op ScriptOp_SetZoneValue sets). */
 typedef struct {
     u8 on;              /* 0x0 */
     u8 kind;            /* 0x1: 0 by id, 2 by id and id2 */
@@ -55,7 +56,8 @@ typedef struct {
     u8 unk5;
     s8 toPlace;         /* 0x6: and its place there */
     u8 unk7;
-    s8 unk8;            /* 0x8: what query_or_execute_single_cross_room_action_candidate goes through (classify_interaction_status_from_room_masks_and_scene_slot_state_candidate's id) */
+    /* 0x8: what Partner_TakeWayToRoom goes through (Switch_GetStatus's id) */
+    s8 unk8;
     u8 unk9;
     s16 pair;           /* 0xA: its other end's link */
 } SglLink;

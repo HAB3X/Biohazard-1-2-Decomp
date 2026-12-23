@@ -15,7 +15,7 @@ int SFD_Destroy(void *sfd) {
     int result;
     int i;
     if (SFLIB_CheckHn(h) != 0) {
-        return sfd_ReportError(0, 0xFF000131);
+        return SFLIB_SetErr(0, 0xFF000131);
     }
     SFPLY_Stop(h);
     SFHDS_FinishFhd(&h->hdr);

@@ -12,11 +12,11 @@
 #include "item.h"
 #include "message.h"
 #include "gamedecl.h"
+#include "game_game_flow_messages_f1_decls.h"
 
-extern CastEntry *D_00360E80[16][8];
-DrawObjFull *Players_FindFreeSlot(void);
 void configure_scene_actor(DrawObjFull *actor, MsgSet *set, s32 flag);
-#ifdef NON_MATCHING /* draft, same behaviour: the original writes the free-character search out four times (188 against 308 instructions) */
+/* draft, same behaviour: the original writes the free-character search out four times (188 against 308 instructions) */
+#ifdef NON_MATCHING
 /* Takes a player slot for the character, reserves it and sets it up from the message's set i.
    File 1 only. */
 static void ReserveListedCharacter(CastEntry *e, s32 i, u8 chr) {
@@ -45,7 +45,7 @@ static s32 ReserveFirstFreeCharacter(CastEntry *e, s32 i) {
    and tells the game which ids are taken.
    File 1 only. */
 void Msg_ReserveCharacters(void) {
-    s8 ids[0x20];
+    s8 ids[32];
     s32 i;
     s32 used = 0;
     s32 kinds = 0;
@@ -137,14 +137,12 @@ typedef struct {
 } CueKind;
 
 extern CueKind gThingKinds[];
-extern f32 D_006E2498[][5];
-extern char D_0070A230[];
 
 /* Applies one cutscene command to an actor: 0 places and turns it, 1 sets its animation and size, 2 its aim, 3
    binds a face motion by file name, 4 whether it casts a shadow, 5 and 6 two more timed values.
    File 1 only. */
 void Msg_ApplyActorCommand(CueActor *o, CueCommand *c) {
-    char name[0x80];
+    char name[128];
     f32 size;
 
     if (o == NULL) {
@@ -184,7 +182,7 @@ void Msg_ApplyActorCommand(CueActor *o, CueCommand *c) {
             o->scale[0] = 1.0f;
             o->scale[1] = 1.0f;
             o->scale[2] = 1.0f;
-            func_005A5FC0(o);
+            Char_SetupLegIk(o);
         } else {
             if (o->variant == 0) {
                 *(CueScale *)o->scale = *(CueScale *)gCharacterScales[o->character];
@@ -201,7 +199,7 @@ void Msg_ApplyActorCommand(CueActor *o, CueCommand *c) {
                     o->scale[0] = size;
                 }
             }
-            func_005A5FC0(o);
+            Char_SetupLegIk(o);
         }
         o->cueState = 1;
         break;

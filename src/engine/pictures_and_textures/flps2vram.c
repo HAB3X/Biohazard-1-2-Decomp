@@ -1,4 +1,4 @@
-// cc: mwcps2-3.0b52-030722 -O3 -str readonly -DTARGET_PS2 -DDEBUG
+// cc: mwcps2-3.0b52-030722 -O3 -str readonly -DTARGET_PS2
 /* BOTH GAMES | engine > pictures and textures > flps2vram.c */
 /* Texture swizzling for the GS's memory layout: 4-bit and 8-bit pictures are cut into pages (128 x 128 or 128 x 64
    pixels) and each page is rearranged into the order the GS reads them. Tex_Swizzle4 and Tex_Swizzle8 do a whole

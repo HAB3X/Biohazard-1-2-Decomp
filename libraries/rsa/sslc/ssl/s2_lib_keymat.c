@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > ssl > s2_lib_keymat.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s2_lib_keymat.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_lib_keymat.c).
    ssl2_generate_key_material: derives the SSL 2 session keys by hashing the master key, a counter, the challenge and
    the connection identifier with MD5. */

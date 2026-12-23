@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > regis_licker.h */
 #ifndef REGIS_LICKER_H
 #define REGIS_LICKER_H
 
@@ -62,33 +63,33 @@ extern void (*gHitEffects[])(Thing *, s32);
 extern EnemySet gEnemySets[];
 
 void *Enemy_FindAttacker(Thing *t);
-void clear_class_zero_actor_d2c_word_candidate(DrawObjFull *o);
+void Player_ClearFrameCounterD2C(DrawObjFull *o);
 void Net_ReportHit(DrawObjFull *o);
 void Knockback_StartRandomPair(u8 *args, Knock *ks);
 void PointToPoint(f32 *out, const f32 *a, const f32 *b);
-void func_003404F0(f32 *out, const f32 *a, const f32 *b);
+void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 void Geom_PitchAndHeadingTo(s16 *ang, const f32 *from, const f32 *to);
-void initialize_animation_channel(f32 start, DrawObjFull *o, s32 motion, s32 layer, s32 d);
-void blend_actor_primary_and_secondary_channel_nodes_candidate(DrawObjFull *o, u16 layer, f32 w, f32 inv);
-s32 Thing_TakeCandidateTarget(Thing *t);
-void build_direction_pair_quaternion_from_normalized_sum_candidate(const f32 *a, const f32 *b, f32 *q);
+void Char_StartMotionOnTrack(f32 start, DrawObjFull *o, s32 motion, s32 layer, s32 d);
+void Actor_BlendTracks(DrawObjFull *o, u16 layer, f32 w, f32 inv);
+s32 Enemy_TakeCandidateTarget(Thing *t);
+void Quat_FromDirections(const f32 *a, const f32 *b, f32 *q);
 void flQuatCnv(const f32 *lpquat, void *lpmat);
 void flmatMul33_2(void *lpsrc1andres, const void *lpsrc2);
 s16 S16_ClampAbs(s16 v, s16 lim);
 void *create_callback_task(void *owner, void *fn);
-void task_copy_anchor_matrices_and_delay_offset_for_f6_motion_windows_candidate(DrawObjFull *o);
+void Task_CopyTargetAnchor(DrawObjFull *o);
 void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
-s32 Thing_PickTarget(Thing *t, s32 range);
+s32 Enemy_PickTarget(Thing *t, s32 range);
 #ifdef VERSION_F2
 void func_0057CC60(Thing *t, s16 motion, f32 start, f32 blend);
 #else
-void Effect_SetupMotionTracks(Thing *t, s16 motion, f32 start,
+void Enemy_StartMotion(Thing *t, s16 motion, f32 start,
                                                                               f32 blend);
 #endif
 void RegisLicker_SetStepTimers(Thing *t);
 void RegisLicker_SetAction(Thing *t, s32 act, s32 step);
 void RegisLicker_AfterHitStep(Thing *t);
-s32 test_and_apply_related_actor_interaction_admission_candidate(Thing *t, DrawObjFull *p, u32 range, s32 a, f32 far);
+s32 Npc_MayInteractWith(Thing *t, DrawObjFull *p, u32 range, s32 a, f32 far);
 s32 Enemy_ApplyHitDamage(Thing *t, void *p, s16 lim);
 
 void RegisLicker_ChooseNextAction(Thing *t);

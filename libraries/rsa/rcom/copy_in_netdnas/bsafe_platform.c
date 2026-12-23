@@ -1,5 +1,6 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > bsafe_platform.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > bsafe_platform.c */
+/* Source: decompiled for this project from the game's code; no donor. */
 /* netdnas: the platform layer under BSAFE: memory fill, copy and compare, a pseudo-random number generator, and the
    SHA-1 starting state. */
 

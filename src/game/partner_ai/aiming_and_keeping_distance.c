@@ -4,6 +4,9 @@
    up to an enemy until it is within reach, and running from one. */
 #include "partner_ai.h"
 #include "vu0.h"
+#include "shared_decls.h"
+#include "ctrl_bits.h"
+#include "enums/actor_type.h"
 
 s32 dispatch_reason2_behavior(DrawObjFull *obj, s32 k);
 s32 dispatch_reason3_behavior(DrawObjFull *obj, s32 k);
@@ -11,15 +14,16 @@ s32 wait_within_waypoint_radius(DrawObjFull *obj);
 
 /* Runs step k of the table at 0x839CA0
    Both games. */
-s32 dispatch_single_control_primitive_by_id(DrawObjFull *obj, s32 k) {
+s32 Partner_RunMoveStep(DrawObjFull *obj, s32 k) {
     return jtbl_00839CA0[k](obj, k);
 }
 
-/* Looks for the way on (advance_single_actor_navigation into unk105A): 3 when there is none; 4 when, waiting (unkFF6 3-5),
+/* Looks for the way on (advance_single_actor_navigation into unk105A): 3 when there is none; 4 when, waiting (unkFF6
+   3-5),
    the place it heads for is a room link; when the way is direct (1) and unkFF8 is 0, starts moving (unk1096
-   15 frames; flag 8 when service_inventory_event_mask sets off) and 1; else 0.
+   15 frames; flag 8 when Partner_ServiceInventoryEvents sets off) and 1; else 0.
    Both games. */
-s32 poll_navigation_status(DrawObjFull *obj, s32 quick) {
+s32 Partner_StepWalk(DrawObjFull *obj, s32 quick) {
     obj->navResult = advance_single_actor_navigation(obj);
     if (obj->navResult < 0) {
         return 3;
@@ -37,7 +41,7 @@ s32 poll_navigation_status(DrawObjFull *obj, s32 quick) {
     if (obj->navResult == 1) {
         if (obj->aiStep == 0) {
             obj->inventoryEvents = 15;
-            if (service_inventory_event_mask(obj)) {
+            if (Partner_ServiceInventoryEvents(obj)) {
                 obj->aiFlags |= 8;
             }
             return 1;
@@ -46,22 +50,18 @@ s32 poll_navigation_status(DrawObjFull *obj, s32 quick) {
     return 0;
 }
 
-#ifdef NON_MATCHING   /* the original does not form the addresses of the point's parts; the outer switch shares its index */
-extern f32 kTwoPi;          /* 2 pi */
-extern s8 D_00838D60[][4];
-extern u8 D_00839AB0[];
-s16 func_00346C50(const f32 *a, const f32 *b);
-
-/* Both games. */
+/* A 16-bit angle in radians.
+   Both games. */
 static inline f32 AngleRad(s16 a) {
     return kTwoPi * (s32)(u16)a / 65536.0f;
 }
 
-#pragma opt_common_subs off
 /* The partner heads for a place by the watched enemy: kinds 0-2 and 4-6 by its danger distance 0-2,
    toward it or (4-6) away; kind 3 by the player's position, in the player's room. File 2's kind 7 walks
    straight to the player. 0 when it starts walking (step 2), 1 when there is no way or it is there.
    Both games. */
+/* match: the point is zeroed through the array and the enemy's place added through its struct view (as the copies
+   below use); with one view for both, the compiler keeps the addresses of at[1] and at[2]. */
 s32 send_partner_near_enemy(DrawObjFull *obj, s32 kind) {
     DrawObjFull *t = obj->watched;
     f32 at[3];
@@ -108,14 +108,14 @@ s32 send_partner_near_enemy(DrawObjFull *obj, s32 kind) {
         at[0] = 0;
         at[1] = 0;
         at[2] = 100.0f * (&D_00838D60[0][which])[D_00839AB0[t->kind] * 4];
-        ang = func_00346C50(t->pos, obj->pos);
+        ang = Geom_HeadingTo(t->pos, obj->pos);
         if (away) {
             ang = (s16)(ang - 0x8000);
         }
         flvecRotY(at, AngleRad(ang));
-        at[0] += t->pos[0];
-        at[1] += t->pos[1];
-        at[2] += t->pos[2];
+        ((F3 *)at)->v[0] += t->pos[0];
+        ((F3 *)at)->v[1] += t->pos[1];
+        ((F3 *)at)->v[2] += t->pos[2];
         break;
     case 3:
         if (obj->room != gOptionsRoom[0]) {
@@ -132,7 +132,7 @@ s32 send_partner_near_enemy(DrawObjFull *obj, s32 kind) {
         if (set_single_actor_navigation_destination(obj, at, obj->room) == -1) {
             return 1;
         }
-        set_single_actor_action_and_clear_substates(obj, 2);
+        Partner_SetAction(obj, 2);
         return 0;
 #endif
     default:
@@ -149,15 +149,13 @@ s32 send_partner_near_enemy(DrawObjFull *obj, s32 kind) {
     if (set_single_actor_navigation_destination(obj, to, obj->room) == -1) {
         return 1;
     }
-    set_single_actor_action_and_clear_substates(obj, 2);
+    Partner_SetAction(obj, 2);
     return 0;
 }
-#pragma opt_common_subs reset
-#endif
 
-/* The moving step: runs the table entry for the thinking step's next state (unk103B), then ends it (flag 4).
+/* The moving step: runs the table entry for the thinking step's next state (moveReason), then ends it (flag 4).
    Both games. */
-void run_action3_behavior_dispatch(DrawObjFull *obj) {
+void Partner_RunMoveReason(DrawObjFull *obj) {
     switch (obj->moveSubStep[0]) {
     case 0:
         obj->moveSubStep[0]++;
@@ -165,22 +163,22 @@ void run_action3_behavior_dispatch(DrawObjFull *obj) {
         obj->moveSubStep[2] = 0;
         obj->moveSubStep[3] = 0;
     case 1:
-        switch (obj->unk103B) {
+        switch (obj->moveReason) {
         case 1:
         case 4:
         case 5:
         case 6:
-            if (dispatch_single_control_primitive_by_id(obj, obj->unk103F)) {
+            if (Partner_RunMoveStep(obj, obj->moveEntry)) {
                 obj->moveSubStep[0] = 0xFF;
             }
             break;
         case 2:
-            if (dispatch_reason2_behavior(obj, obj->unk103F)) {
+            if (dispatch_reason2_behavior(obj, obj->moveEntry)) {
                 obj->moveSubStep[0] = 0xFF;
             }
             break;
         case 3:
-            if (dispatch_reason3_behavior(obj, obj->unk103F)) {
+            if (dispatch_reason3_behavior(obj, obj->moveEntry)) {
                 obj->moveSubStep[0] = 0xFF;
             }
             break;
@@ -195,8 +193,8 @@ void run_action3_behavior_dispatch(DrawObjFull *obj) {
     }
     if (obj->moveSubStep[0] == 0xFF) {
         obj->aiFlags |= 4;
-        obj->unk103B = 0;
-        set_single_actor_action_and_clear_substates(obj, 0);
+        obj->moveReason = 0;
+        Partner_SetAction(obj, 0);
         obj->moveSubStep[0] = 0;
     }
 }
@@ -210,18 +208,18 @@ s32 control_primitive0_stub(void) {
 /* Sub-step: holds button 0x400 until action 0x80, then until the second action step or a weapon without
    flag 2.
    Both games. */
-s32 hold_control_400_until_state_change(DrawObjFull *obj) {
+s32 Partner_HoldButton400UntilAction(DrawObjFull *obj) {
     switch (obj->moveSubStep[2]) {
     case 0:
         obj->moveSubStep[2]++;
     case 1:
-        obj->ctrl.cur |= 0x400;
+        obj->ctrl.cur |= CTRL_AIM;
         if (obj->motionKind == 0x80) {
             obj->moveSubStep[2]++;
         }
         break;
     case 2:
-        obj->ctrl.cur |= 0x400;
+        obj->ctrl.cur |= CTRL_AIM;
         if (obj->act[1] == 1) {
             obj->moveSubStep[2] = 0xFF;
         }
@@ -234,7 +232,7 @@ s32 hold_control_400_until_state_change(DrawObjFull *obj) {
         break;
     }
     if (obj->moveSubStep[2] == 0xFF) {
-        obj->ctrl.cur |= 0x400;
+        obj->ctrl.cur |= CTRL_AIM;
         obj->moveSubStep[2] = 0;
         return 1;
     }
@@ -243,7 +241,7 @@ s32 hold_control_400_until_state_change(DrawObjFull *obj) {
 
 /* Sub-step: waits for action 0.
    Both games. */
-s32 wait_single_actor_dynamic_state_zero(DrawObjFull *obj) {
+s32 Partner_WaitForAction0(DrawObjFull *obj) {
     switch (obj->moveSubStep[2]) {
     case 0:
         obj->moveSubStep[2]++;
@@ -262,32 +260,32 @@ s32 wait_single_actor_dynamic_state_zero(DrawObjFull *obj) {
     return 0;
 }
 
-/* Sub-step: table entries 1, then 2 unk1042 times, then 3.
+/* Sub-step: table entries 1, then 2 countdown times, then 3.
    Both games. */
-s32 sequence_control_prepare_repeat(DrawObjFull *obj) {
+s32 Partner_StepWalkWaitFinish(DrawObjFull *obj) {
     switch (obj->moveSubStep[1]) {
     case 0:
         obj->moveSubStep[1]++;
     case 1:
-        if (dispatch_single_control_primitive_by_id(obj, 1)) {
+        if (Partner_RunMoveStep(obj, 1)) {
             obj->moveSubStep[1]++;
         }
         break;
     case 2:
-        if (obj->unk1042 == 0) {
+        if (obj->countdown == 0) {
             obj->moveSubStep[1]++;
             break;
         }
-        if (dispatch_single_control_primitive_by_id(obj, 2)) {
-            if (obj->unk1042 == 0) {
+        if (Partner_RunMoveStep(obj, 2)) {
+            if (obj->countdown == 0) {
                 obj->moveSubStep[1]++;
                 break;
             }
-            obj->unk1042--;
+            obj->countdown--;
         }
         break;
     case 3:
-        if (dispatch_single_control_primitive_by_id(obj, 3)) {
+        if (Partner_RunMoveStep(obj, 3)) {
             obj->moveSubStep[1]++;
         }
         break;
@@ -327,14 +325,14 @@ s32 approach_target_until_near(DrawObjFull *obj) {
             return 2;
         }
         if (obj->motionKind != 5) {
-            a = func_00346C50(obj->pos, t->pos);
-            if ((u16)(a - obj->unk92 + 0x4000) >= 0x8000) {
+            a = Geom_HeadingTo(obj->pos, t->pos);
+            if ((u16)(a - obj->rot[1] + 0x4000) >= 0x8000) {
                 obj->ctrl.prev[0] = 0;
-                obj->ctrl.cur = 0x12;
-                obj->ctrl.pressed = 0x12;
+                obj->ctrl.cur = (CTRL_BACK | CTRL_RUN);
+                obj->ctrl.pressed = (CTRL_BACK | CTRL_RUN);
             } else {
-                obj->ctrl.cur |= 0x11;
-                obj->unk92 = a;
+                obj->ctrl.cur |= (CTRL_FORWARD | CTRL_RUN);
+                obj->rot[1] = a;
             }
         }
         break;
@@ -349,14 +347,14 @@ s32 approach_target_until_near(DrawObjFull *obj) {
     return 0;
 }
 
-/* Sub-step: table entry 5 (2: give up the whole step), entry 1, entry 2 unk1042 times, entry 3.
+/* Sub-step: table entry 5 (2: give up the whole step), entry 1, entry 2 countdown times, entry 3.
    Both games. */
-s32 sequence_approach_and_control(DrawObjFull *obj) {
+s32 Partner_StepWalkFirstThenWait(DrawObjFull *obj) {
     switch (obj->moveSubStep[1]) {
     case 0:
         obj->moveSubStep[1]++;
     case 1:
-        switch (dispatch_single_control_primitive_by_id(obj, 5)) {
+        switch (Partner_RunMoveStep(obj, 5)) {
         case 0:
             break;
         case 1:
@@ -370,25 +368,25 @@ s32 sequence_approach_and_control(DrawObjFull *obj) {
         }
         break;
     case 2:
-        if (dispatch_single_control_primitive_by_id(obj, 1)) {
+        if (Partner_RunMoveStep(obj, 1)) {
             obj->moveSubStep[1]++;
         }
         break;
     case 3:
-        if (obj->unk1042 == 0) {
+        if (obj->countdown == 0) {
             obj->moveSubStep[1]++;
             break;
         }
-        if (dispatch_single_control_primitive_by_id(obj, 2)) {
-            if (obj->unk1042 == 0) {
+        if (Partner_RunMoveStep(obj, 2)) {
+            if (obj->countdown == 0) {
                 obj->moveSubStep[1]++;
                 break;
             }
-            obj->unk1042--;
+            obj->countdown--;
         }
         break;
     case 4:
-        if (dispatch_single_control_primitive_by_id(obj, 3)) {
+        if (Partner_RunMoveStep(obj, 3)) {
             obj->moveSubStep[1] = 0xFF;
         }
         break;
@@ -403,21 +401,22 @@ s32 sequence_approach_and_control(DrawObjFull *obj) {
     return 0;
 }
 
-/* Sub-step: entry 1, hold the aim until in reach (single_target_within_descriptor_reach) or the time limit (unk1046) ends, entry 2
-   unk1042 times, entry 3.
+/* Sub-step: entry 1, hold the aim until in reach (single_target_within_descriptor_reach) or the time limit (unk1046)
+   ends, entry 2
+   countdown times, entry 3.
    Both games. */
-s32 sequence_timed_control_repeat(DrawObjFull *obj) {
+s32 Partner_StepAimAndUse(DrawObjFull *obj) {
     switch (obj->moveSubStep[1]) {
     case 0:
         obj->moveSubStep[1]++;
     case 1:
-        if (dispatch_single_control_primitive_by_id(obj, 1)) {
+        if (Partner_RunMoveStep(obj, 1)) {
             obj->moveSubStep[1]++;
         }
         break;
     case 2:
-        obj->ctrl.cur |= 0x400;
-        obj->ctrl.pressed |= 0x800;
+        obj->ctrl.cur |= CTRL_AIM;
+        obj->ctrl.pressed |= CTRL_USE_ITEM;
         if (single_target_within_descriptor_reach(obj)) {
             obj->moveSubStep[1]++;
             break;
@@ -429,20 +428,20 @@ s32 sequence_timed_control_repeat(DrawObjFull *obj) {
         (*(u16 *)obj->unk1046)--;
         break;
     case 3:
-        if (obj->unk1042 == 0) {
+        if (obj->countdown == 0) {
             obj->moveSubStep[1]++;
             break;
         }
-        if (dispatch_single_control_primitive_by_id(obj, 2)) {
-            if (obj->unk1042 == 0) {
+        if (Partner_RunMoveStep(obj, 2)) {
+            if (obj->countdown == 0) {
                 obj->moveSubStep[1]++;
                 break;
             }
-            obj->unk1042--;
+            obj->countdown--;
         }
         break;
     case 4:
-        if (dispatch_single_control_primitive_by_id(obj, 3)) {
+        if (Partner_RunMoveStep(obj, 3)) {
             obj->moveSubStep[1]++;
         }
         break;
@@ -474,13 +473,13 @@ s32 move_single_actor_away_from_target(DrawObjFull *obj) {
     switch (obj->moveSubStep[1]) {
     case 0:
         obj->moveSubStep[1]++;
-        obj->unk92 = func_00346C50(obj->pos, t->pos) + 0x8000;
+        obj->rot[1] = Geom_HeadingTo(obj->pos, t->pos) + 0x8000;
     case 1:
         if (gPlayerRelations[obj->kind][t->index].dist > 1000.0f) {
             obj->moveSubStep[1] = 0xFF;
         } else {
-            obj->ctrl.cur |= 0x11;
-            obj->unk92 = func_00346C50(obj->pos, t->pos) + 0x8000;
+            obj->ctrl.cur |= (CTRL_FORWARD | CTRL_RUN);
+            obj->rot[1] = Geom_HeadingTo(obj->pos, t->pos) + 0x8000;
         }
         break;
     default:
@@ -496,19 +495,19 @@ s32 move_single_actor_away_from_target(DrawObjFull *obj) {
 
 /* Nothing to do: done.
    Both games. */
-s32 reason3_behavior2_complete(void) {
+s32 Partner_StepDone2(void) {
     return 1;
 }
 
 /* Nothing to do: done.
    Both games. */
-s32 reason3_behavior3_complete(void) {
+s32 Partner_StepDone3(void) {
     return 1;
 }
 
 /* Nothing to do: done.
    Both games. */
-s32 reason3_behavior4_complete(void) {
+s32 Partner_StepDone4(void) {
     return 1;
 }
 
@@ -531,7 +530,7 @@ s32 wait_within_waypoint_radius(DrawObjFull *obj) {
     case 0:
         obj->moveSubStep[1]++;
     case 1:
-        if (!positions_not_strictly_within_radius(50.0f, obj->pos, obj->nextPos)) {
+        if (!Dist_AtLeast(50.0f, obj->pos, obj->nextPos)) {
             obj->moveSubStep[1] = 0xFF;
         }
         break;
@@ -561,10 +560,10 @@ s32 dispatch_reason3_behavior(DrawObjFull *obj, s32 k) {
 /* 1 for type other than 0, or with nothing in hand while the next state is 6.
    Both games. */
 s32 single_actor_special_reason_or_slot_flag(DrawObjFull *obj) {
-    if (obj->type != 0) {
+    if (obj->type != ACTOR_TYPE_PLAYER) {
         return 1;
     }
-    if (obj->handItem == 0 && obj->unk103B == 6) {
+    if (obj->handItem == 0 && obj->moveReason == 6) {
         return 1;
     }
     return 0;
@@ -573,13 +572,13 @@ s32 single_actor_special_reason_or_slot_flag(DrawObjFull *obj) {
 /* Control primitives and the two groups of movement behaviours. */
 PartnerStep jtbl_00839CA0[] = {
     (PartnerStep)control_primitive0_stub,
-    (PartnerStep)hold_control_400_until_state_change,
-    (PartnerStep)run_control_400_trigger_repeat,
-    (PartnerStep)wait_single_actor_dynamic_state_zero,
-    (PartnerStep)sequence_control_prepare_repeat,
+    (PartnerStep)Partner_HoldButton400UntilAction,
+    (PartnerStep)Partner_StepFireWeapon,
+    (PartnerStep)Partner_WaitForAction0,
+    (PartnerStep)Partner_StepWalkWaitFinish,
     (PartnerStep)approach_target_until_near,
-    (PartnerStep)sequence_approach_and_control,
-    (PartnerStep)sequence_timed_control_repeat,
+    (PartnerStep)Partner_StepWalkFirstThenWait,
+    (PartnerStep)Partner_StepAimAndUse,
 };
 
 PartnerStep jtbl_00839CC0[] = {
@@ -598,9 +597,9 @@ PartnerStep jtbl_00839CC0[] = {
 PartnerStep jtbl_00839CF0[] = {
     (PartnerStep)reason3_behavior_stub,
     (PartnerStep)move_single_actor_away_from_target,
-    (PartnerStep)reason3_behavior2_complete,
-    (PartnerStep)reason3_behavior3_complete,
-    (PartnerStep)reason3_behavior4_complete,
+    (PartnerStep)Partner_StepDone2,
+    (PartnerStep)Partner_StepDone3,
+    (PartnerStep)Partner_StepDone4,
     (PartnerStep)reason3_behavior_stub,
     (PartnerStep)reason3_behavior_stub,
     (PartnerStep)reason3_behavior_stub,

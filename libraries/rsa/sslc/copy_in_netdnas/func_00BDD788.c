@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > copy in netdnas > func_00BDD788.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BDD788.c */
 /* netdnas: adds a certificate to a certificate store. Returns 0, with an error reported, when memory runs out or the
    store already holds it. The source path is ./crypto/x509/x509_st.c. SSL-C 2.1.0, the overlay's SSL library.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDD788.c. */

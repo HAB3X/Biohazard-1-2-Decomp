@@ -10,6 +10,8 @@
 #include "game.h"
 #include "item.h"
 #include "item_msg_bg.h"
+#include "menus_inventory_map_and_files_types.h"
+#include "menus_inventory_map_and_files_decls.h"
 
 /* The four layers cover the whole screen. set_files_background_draw_list
    fills in the second layer's UV slots when the background is loaded. */
@@ -27,25 +29,9 @@ FileBgSprite D_006FFB40 = {
 
 extern s32 gMapScreen[];
 
-extern s32 D_00281DB4[];    /* 0 when the display draws half the lines */
-
 /* The item message window's background (its picture scrolls by scroll, a 0x200 wide wrap). */
-typedef struct {
-    u8 unk0[0x78];
-    s32 scroll;     /* 0x78 */
-} ItemMsgBg;
 
 /* match: declared without a prototype, as the original callers see it (the arguments are passed as plain ints). */
-
-typedef struct {
-    u8 pad0[0x1C];
-    u32 *clut;          /* 0x1C: the palettes after the image */
-    u8 pad20[0x84 - 0x20];
-    s32 sparkFrame;     /* 0x84 */
-    u8 pad88[0x58C - 0x88];
-    s32 tintSteps;      /* 0x58C: how many steps the tint takes, from the virus level */
-    s32 virusLevel;     /* 0x590 */
-} FileBgTint;
 
 extern FileBgTint *gFilesBackground;
 

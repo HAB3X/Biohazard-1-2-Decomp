@@ -12,6 +12,25 @@ typedef struct { char pad[5]; unsigned char day; unsigned char month; unsigned c
 
 extern const unsigned int D_002323B8[4];
 
+// src: SYPHON src/lib/lgaud/lgaud_3264D8.c adddate (with `% 4` for the leap-year test, as subdate below)
+void adddate(Date* d)
+{
+    MonthTable t = (*(MonthTable*)D_002323B8);
+    d->day++;
+    if (d->year % 4 == 0) {
+        t.days[1] = 29;
+    }
+    if (t.days[d->month - 1] < d->day) {
+        d->day = 1;
+        d->month++;
+        if (d->month == 13) {
+            if (d->year == 99) d->year = 0;
+            else d->year++;
+            d->month = 1;
+        }
+    }
+}
+
 // src: SYPHON src/lib/lgaud/lgaud_326590.c subdate
 void subdate(Date* d)  {
     MonthTable t = (*(MonthTable*)D_002323B8);
@@ -32,7 +51,7 @@ void subdate(Date* d)  {
 
 typedef struct { unsigned char a, b, min, hour; } T326638;
 
-extern void adddate(T326638* t);
+#define adddate(a0) (adddate((Date *)(a0)))
 
 // src: SYPHON src/lib/lgaud/lgaud_326590.c addhour
 void addhour(T326638* t)  {

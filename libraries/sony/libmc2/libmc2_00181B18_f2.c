@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111-01+as210 -O2 -G0
 /* FILE 2 ONLY | libraries > sony > libmc2 > libmc2_00181B18_f2.c */
+/* Source: decompiled for this project from the game's code; no donor. */
 /* The card worker's loop (its own file: the switch's jump table is the function's read-only data). It waits for a
    request, runs the operation named in D_0026AC80.unk4 (2 to 0xF; the numbers up to 0x18 do nothing), stores the
    result in the request's unk8, and signals the caller; the error 0x81019FFF becomes 0x81010002. */

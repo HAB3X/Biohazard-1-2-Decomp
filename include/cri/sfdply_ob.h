@@ -87,7 +87,7 @@ struct SfdRec {                   /* 3524 bytes in Outbreak */
  * output modules' work, the seek record and the server statistics. */
 struct SfdPly {                   /* 11136 bytes in Outbreak */
     SfdCrePrm cre;               /* 0 */
-    int pending;                 /* 68: set by a change the server has to see */
+    volatile int pending;        /* 68: set by a change the server has to see (volatile: its store stays put) */
     int stat;                    /* 72 */
     int reqStat;                 /* 76 */
     int pause;                   /* 80 */

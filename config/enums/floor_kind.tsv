@@ -1,0 +1,11 @@
+#: enum FloorKind
+#: header floor_kind.h
+#: radix hex
+#: about The kind of the floor under an actor: the floorKind member (0x174), which Coll_GetFloorHeight fills from the
+#: about room's collision data. Only two values are proven; the others the code compares (1, 2, 3) are leads.
+#: field DrawObjFull,Thing,Character,Enemy,Npc,ActorF2,ActorD floorKind
+value	name	games	confidence	evidence
+0x81	FLOOR_KIND_WATER	both	good	GammaHunter_UpdateWaterFloor probes with 0x81 and, when the kind found is 0x81, sets inWater and floats the hunter at waterY; include/actor_fields.h: 0x81 water
+0xFF	FLOOR_KIND_NONE	both	good	GammaHunter_UpdateWaterFloor sets noFloor when floorKind is 0xFF; include/actor_fields.h: 0xFF none
+1	FLOOR_KIND_STAIRS	both	lead	the zombie slope code tests floorKind 1 (enemy_floor_slope_and_attacker.c); enemy-names.md says stairs is not verified
+3	FLOOR_KIND_UNDER_WATER	both	lead	GammaHunter_UpdateWaterFloor: floorKind 3 together with a water surface above puts the hunter in water; the meaning of 3 alone is not proven

@@ -15,37 +15,29 @@
 #include "job.h"
 #include "relation.h"
 #include "alpha_hunter.h"
+#include "actor_step.h"
+#include "gamma_hunter_f1.h"
+#include "gamma_hunter.h"
+#include "game_enemies_alpha_hunter_decls.h"
 
-extern void (*jtbl_006DAEB0[])(Thing *t);
-extern void (*jtbl_006DAEE0[])(Thing *t);
-extern void (*jtbl_006DAE90[])(Thing *t);
-extern void (*jtbl_006DAF30[])(Thing *t);
 
 void AlphaHunter_ChangeMotion(Thing *t, s32 motion);
-s32 Thing_PickTarget(Thing *t, s32 a);
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
+s32 Enemy_PickTarget(Thing *t, s32 a);
 
-void activate_actor_animation_track_banks(Thing *t);
-extern u8 gEnemySetTimer[];
 extern u8 D_0071A04C[];
-extern u8 D_0071A04E[];
 
-u8 Thing_TurnBy(Thing *t, s16 diff, s16 step);
+u8 Enemy_TurnBy(Actor *t, s16 diff, s16 step);
 void AlphaHunter_ChangeMotionNoBlend(Thing *t, s32 motion);
 
 #ifdef VERSION_F2
 void AlphaHunter_ChangeMotionF2(Thing *t, s32 motion);
 #endif
-extern void (*jtbl_23AB48)(Thing *t);
 
-void tick_signed_byte_counter_and_emit_actor_node_effect69_candidate(Thing *t, u8 *counter);
-void AlphaHunter_TurnTowardPoint(Thing *t, f32 *to, s32 limit);
-f32 func_003400C0(s16 a);
-f32 func_00340100(s16 a);
+f32 Angle_Sin16(s16 a);
+f32 Angle_Cos16(s16 a);
 s16 Enemy_GetRandomLongWait();
 
-s16 sample_factor_scaled_actor_timer_from_eight_value_row_candidate(u8 row);
-extern void (*jtbl_006DAF00[])(Thing *t);
+s16 Enemy_RollWaitFrames(u8 row);
 
 /* Idles until its wait ends; when a target comes into range it waits a random reaction time and then goes for it if it
    is still there.
@@ -55,16 +47,16 @@ void AlphaHunter_IdleWatchForTarget(Thing *t) {
 
     switch (t->act[3]) {
     case 0:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
             if (--t->timer1 < 0) {
                 AlphaHunter_StartIdleOrRoam(t);
             }
-        } else if (Thing_PickTarget(t, 0xFA)) {
+        } else if (Enemy_PickTarget(t, 0xFA)) {
             t->act[3]++;
 #ifdef VERSION_F2
-            t->timer0 = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(t->waitRow);
+            t->timer0 = Enemy_RollWaitFrames(t->waitRow);
 #else
-            t->timer1 = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(t->waitRow);
+            t->timer1 = Enemy_RollWaitFrames(t->waitRow);
 #endif
         }
         break;
@@ -77,13 +69,13 @@ void AlphaHunter_IdleWatchForTarget(Thing *t) {
         t->timer1 = n;
 #endif
         if (n < 0) {
-            if (Thing_PickTarget(t, 0xFA)) {
+            if (Enemy_PickTarget(t, 0xFA)) {
                 AlphaHunter_StartChase(t);
             } else {
                 t->act[3] = 0;
             }
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     }
 }
@@ -99,15 +91,15 @@ void AlphaHunter_BackAwayStep(Thing *t) {
         t->act[2]++;
         t->timer1 = Enemy_GetRandomLongWait(0x16); /* match: the original passes a stray 0x16 in a0 */
         AlphaHunter_ChangeMotion(t, 1);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
-        t->unkC82 = 1;
-        t->pos[0] -= 5.0f * func_003400C0(t->rot[1]);
-        t->pos[2] -= 5.0f * func_00340100(t->rot[1]);
+        t->skipRootMotion = 1;
+        t->pos[0] -= 5.0f * Angle_Sin16(t->rot[1]);
+        t->pos[2] -= 5.0f * Angle_Cos16(t->rot[1]);
         AlphaHunter_TurnTowardPoint(t, tgt->pos, 0x600);
-        tick_actor_animation_tracks_candidate(t, 1.0f);
-        tick_signed_byte_counter_and_emit_actor_node_effect69_candidate(t, (u8 *)t + 0xC38);
+        Actor_AdvanceMotionTracks(t, 1.0f);
+        Enemy_DripBlood(t, (u8 *)t + 0xC38);
         break;
     }
 }
@@ -120,37 +112,39 @@ void AlphaHunter_TurnInPlaceStep(Thing *t) {
         t->act[2]++;
         t->timer1 = 0x1E;
         AlphaHunter_ChangeMotion(t, 0);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         if (--t->timer1 <= 0) {
             t->act[2]++;
             AlphaHunter_ChangeMotion(t, 0x1C);
         }
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->act[2] = 1;
             t->timer1 = 0x1E;
             t->rot[1] += -0x8000;
             AlphaHunter_ChangeMotionNoBlend(t, 0);
-            activate_actor_animation_track_banks(t);
+            Actor_SetTrackRestartMarks(t);
         }
         break;
     }
 }
 
-/* Action 2 (turn): runs the current step.
+/* Action 2 (attack): runs the current step. AlphaHunter_TryStartAttack picks the step: 0 or 5 close, 1, 3 or another
+   at 150, 2 at 200 when one side is low on health, 4 the pounce.
    File 1 only. */
-void AlphaHunter_RunTurnAction(Thing *t) {
+void AlphaHunter_RunAttackAction(Thing *t) {
     jtbl_006DAE90[t->act[1]](t);
 }
 
-/* Turns toward the target: a large turn plays motion 0x1C first, then the hunter turns at most 0x800 a frame, plays
-   motion 0x12 and moves to action 1, step 2.
+/* Action 2 (attack), step 0: the close attack at a target on a quarter of its health or less. Turns toward the target
+   (a large turn plays motion 0x1C first, then at most 0x800 a frame), attacks in motion 0x12 and moves to action 1,
+   step 2.
    File 1 only. */
-void AlphaHunter_TurnAroundStep0(Thing *t) {
+void AlphaHunter_AttackStep0(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->timer2 = t->targetAngle + t->rot[1];
@@ -164,20 +158,20 @@ void AlphaHunter_TurnAroundStep0(Thing *t) {
         t->parts[33] &= 0xFE;
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->act[2]++;
             t->rot[1] += -0x8000;
             AlphaHunter_ChangeMotionNoBlend(t, 0);
         }
         break;
     case 2:
-        if (Thing_TurnBy(t, t->timer2 - t->rot[1], 0x800)) {
+        if (Enemy_TurnBy(&t->actor, t->timer2 - t->rot[1], 0x800)) {
             t->act[2]++;
             AlphaHunter_ChangeMotion(t, 0x12);
         }
         break;
     case 3:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->parts[33] |= 1;
             AlphaHunter_ChangeAction(t, 1, 2);
         }
@@ -203,8 +197,8 @@ void AlphaHunter_Flinch(Thing *t) {
             t, FIELD(t, u8, 0xB1F) != 0 ? 9 : random_number(1) % 3 + 6);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
-            if (Thing_PickTarget(t, 0xFA)) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+            if (Enemy_PickTarget(t, 0xFA)) {
                 AlphaHunter_ChooseNextAction(t);
             } else {
                 AlphaHunter_StartIdleOrRoam(t);
@@ -230,7 +224,7 @@ void AlphaHunter_FallAfterHit(Thing *t) {
 #endif
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
             if (t->hp <= 0) {
                 if (t->posture == 1) {
                     AlphaHunter_ChangeAction(t, 4, 2);
@@ -264,7 +258,7 @@ void AlphaHunter_FallAfterStrongHit(Thing *t) {
         }
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
             if (D_0071A074[t->set * 0x60] == 1) {
                 AlphaHunter_ChangeAction(t, 4, 4);
             } else if (t->posture == 1) {
@@ -297,10 +291,10 @@ void AlphaHunter_LieDownPosture2(Thing *t) {
         t->act[2]++;
         t->posture = 2;
         AlphaHunter_ChangeMotion(t, 0xF);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, 0.0f);
+        Actor_AdvanceMotionTracks(t, 0.0f);
         if (gEnemySetTimer[t->set] == 0xFF) {
             gEnemySetsDead[t->set * 0x60] = 0;
             t->hp = *(s16 *)&D_0071A04E[t->set * 0x60];
@@ -325,10 +319,10 @@ void AlphaHunter_LieDownPosture1(Thing *t) {
         t->act[2]++;
         t->posture = 1;
         AlphaHunter_ChangeMotion(t, 0xE);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, 0.0f);
+        Actor_AdvanceMotionTracks(t, 0.0f);
         if (gEnemySetTimer[t->set] == 0xFF) {
             gEnemySetsDead[t->set * 0x60] = 0;
             t->hp = *(s16 *)&D_0071A04E[t->set * 0x60];

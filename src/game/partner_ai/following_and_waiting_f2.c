@@ -2,12 +2,12 @@
 /* SINGLE.BIN, File 2 only, the computer-controlled partner: walking to a place and staying there, and staying beside
    the lead player. */
 #include "partner_ai_file2.h"
-
-s32 evaluate_single_policy_interruption_mask(DrawObjFull *obj, u32 mask);
-void func_006370E0(DrawObjFull *o, s32 a, s32 b);
+#include "game_partner_ai_decls.h"
+#include "following_and_waiting_f2_decls.h"
+#include "enums/condition.h"
 
 /* The thinking step towards the place it stands at: heads there, waits near it, and ends when
-   evaluate_single_policy_interruption_mask allows.
+   Partner_ShouldEndFightStep allows.
    File 2 only. */
 s32 run_partner_go_to_place_step(DrawObjFull *o) {
     Vec3 to;
@@ -33,17 +33,17 @@ s32 run_partner_go_to_place_step(DrawObjFull *o) {
             o->thinkStep[3]++;
             to = pos;
             if (set_single_actor_navigation_destination(o, &to.x, o->room) == -1) {
-                set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
+                Partner_SetGoal(o, 0);
                 return 0;
             }
-            set_single_actor_action_and_clear_substates(o, 2);
+            Partner_SetAction(o, 2);
         }
         break;
     case 1:
         o->navResult = advance_single_actor_navigation(o);
         if (o->navResult < 0) {
-            set_single_actor_action_and_clear_substates(o, 0);
-            set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
+            Partner_SetAction(o, 0);
+            Partner_SetGoal(o, 0);
             return 0;
         }
         if (dist <= 80.0f) {
@@ -66,7 +66,7 @@ s32 run_partner_go_to_place_step(DrawObjFull *o) {
     if (o->thinkStep[3] >= 2) {
         return 0;
     }
-    if (evaluate_single_policy_interruption_mask(o, 0x0EF01004) != 0) {
+    if (Partner_ShouldEndFightStep(o, 0x0EF01004) != 0) {
         o->thinkStep[3] = 0;
         return 1;
     }
@@ -107,11 +107,11 @@ s32 run_partner_beside_lead_step(DrawObjFull *o) {
         near = 100.0f;
         break;
     case 3:
-        if (lead->condition != 2) {
+        if (lead->condition != CONDITION_DANGER) {
             wait = 1;
         }
         if (o->motionKind == 0x16) {
-            set_single_actor_goal_and_clear_nested_state_candidate(o, 2);
+            Partner_SetGoal(o, 2);
             return 0;
         }
         near = 80.0f;
@@ -121,8 +121,8 @@ s32 run_partner_beside_lead_step(DrawObjFull *o) {
         wait = 1;
     }
     if (wait) {
-        set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
-        set_single_actor_action_and_clear_substates(o, 0);
+        Partner_SetGoal(o, 0);
+        Partner_SetAction(o, 0);
         return 0;
     }
     switch (o->thinkStep[0]) {
@@ -131,30 +131,30 @@ s32 run_partner_beside_lead_step(DrawObjFull *o) {
         if (dist <= near) {
             o->thinkStep[0] = 2;
             Partner_QueueAdLib(o, 0xD);
-            set_single_actor_action_and_clear_substates(o, 7);
+            Partner_SetAction(o, 7);
             o->moveSubStep[3] = o->thinkStep[3];
         } else {
             o->thinkStep[0]++;
             pos = *(Vec3 *)lead->pos;
             to = pos;
             if (set_single_actor_navigation_destination(o, &to.x, lead->room) == -1) {
-                set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
+                Partner_SetGoal(o, 0);
                 return 0;
             }
-            set_single_actor_action_and_clear_substates(o, 2);
+            Partner_SetAction(o, 2);
         }
         break;
     case 1:
         o->navResult = advance_single_actor_navigation(o);
         if (o->navResult < 0) {
-            set_single_actor_action_and_clear_substates(o, 0);
-            set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
+            Partner_SetAction(o, 0);
+            Partner_SetGoal(o, 0);
             return 0;
         }
         if (dist <= near) {
             o->thinkStep[0]++;
             Partner_QueueAdLib(o, 0xD);
-            set_single_actor_action_and_clear_substates(o, 7);
+            Partner_SetAction(o, 7);
             o->moveSubStep[3] = o->thinkStep[3];
         } else if (o->navResult == 1 && o->aiStep == 0) {
             o->thinkStep[0] = 0;
@@ -178,8 +178,8 @@ s32 run_partner_beside_lead_step(DrawObjFull *o) {
         wait = 1;
     }
     if (wait) {
-        set_single_actor_action_and_clear_substates(o, 0);
-        set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
+        Partner_SetAction(o, 0);
+        Partner_SetGoal(o, 0);
     }
     return 0;
 }

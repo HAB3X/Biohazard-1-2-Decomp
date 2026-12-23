@@ -6,7 +6,7 @@
 /* Probes four cardinal segments around the scissortail, writes the nearest wall normal and hit point when requested,
    and returns the signed heading delta toward that hit point.
    Both games. */
-s16 Scissortail_ProbeNearestWall(Thing *t, Vec3 *outNormal, Vec3 *outHit) {
+s16 Scissortail_ProbeNearestWall(Actor *t, Vec3 *outNormal, Vec3 *outHit) {
     Vec3 normal;
     Vec3 bestNormal;
     CardinalPts toPts = D_006DE730;
@@ -26,8 +26,8 @@ s16 Scissortail_ProbeNearestWall(Thing *t, Vec3 *outNormal, Vec3 *outHit) {
     bestIdx = -1;
     yawDiff = 0;
     for (i = 0; i < 4; i++) {
-        func_003404F0(toPts.p[i], toPts.p[i], t->pos);
-        func_003404F0(fromPts.p[i], fromPts.p[i], t->pos);
+        Vec3_Add(toPts.p[i], toPts.p[i], t->pos);
+        Vec3_Add(fromPts.p[i], fromPts.p[i], t->pos);
         if (Grid_ShortenSegment(
                 fromPts.p[i], toPts.p[i], hitPts[i], &normal.x, -1, 0, &hitFlags) != 0 &&
             (hitFlags & 1) && (hitFlags & 0x100000)) {
@@ -41,7 +41,7 @@ s16 Scissortail_ProbeNearestWall(Thing *t, Vec3 *outNormal, Vec3 *outHit) {
     }
     if (bestIdx >= 0) {
         bestHit = hitPts[bestIdx];
-        yawDiff = func_00346C50(t->pos, bestHit) - t->rot[1];
+        yawDiff = Geom_HeadingTo(t->pos, bestHit) - t->rot[1];
         if (outNormal != NULL) {
             *outNormal = bestNormal;
         }

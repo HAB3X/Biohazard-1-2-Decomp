@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > func_00BE4118_1.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BE4118_1.c */
 /* netdnas: the decrypting twin of AHChooseEncryptEncryptUpdate, with the same code. */
 
 #include "rcom/netdnas_bsafe.h"

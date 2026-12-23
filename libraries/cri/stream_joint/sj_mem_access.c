@@ -1,4 +1,4 @@
-// cc: ee-gcc2.96 -O2 -G0 -DXPT_TGT_EE -DTARGET_PS2
+// cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > stream joint > sj_mem_access.c */
 /* The memory stream joint's identifier, buffer and size.
    From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission):

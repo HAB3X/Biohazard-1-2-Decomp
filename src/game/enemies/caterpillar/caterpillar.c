@@ -18,33 +18,26 @@
 #include "vu0.h"
 #include "gamedecl.h"
 #include "caterpillar.h"
+#include "actor_step.h"
+#include "enemy_update.h"
+#include "enemy_splash.h"
+#include "game_enemies_caterpillar_decls.h"
 
-extern void (*D_006D7490[])(Thing *t);
-s32 Thing_PickTarget(Thing *t, s32 a);
+s32 Enemy_PickTarget(Thing *t, s32 a);
 void Caterpillar_ChooseAction(Thing *t);
 /* match: one more (unused) integer parameter than the callee's definition, so the call leaves a2 = 0 as the original
    does */
 void Caterpillar_SetMotion(Thing *t, s32 motion, s32 unused, f32 start, f32 blend);
 
-extern u8 D_0023BE68;
-extern u8 D_006D74B0[];
-extern u8 D_006D74C0[];
-extern u8 D_006D74C1[];
-extern u8 D_006D74C3[];
-extern u8 D_006D7500[];
-extern u8 D_006D7501[];
-extern u8 D_006D7503[];
 s32 Caterpillar_IdleIfNotRoomOwner(Thing *t);
 extern u8 D_006D74A0[];
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-s32 tick_animation_and_report_timer_expiry(Thing *t);
+s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
+s32 Caterpillar_StepMotionAndWait(Thing *t);
 
 void Shot_Create();
 
 extern void *D_0023BE64;
-s8 gate_related_actor_admission_by_room_owner_authority_candidate(Thing *t, void *p, s32 a, s32 b, f32 c);
 void Caterpillar_ChooseNearAction(Thing *t);
-extern void (*jtbl_23A8C8)(Thing *t);
 
 #define ENTER_ACTION_ONE(o, kind) \
     (o)->act[0] = 1; \
@@ -52,21 +45,18 @@ extern void (*jtbl_23A8C8)(Thing *t);
     (o)->act[2] = 0; \
     (o)->act[3] = 0
 s32 Enemy_IsRunByThisMachine(Thing *t);
-s32 is_session_submode_1_or_2(void);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s8 n);
 
-void func_00340310(s16 rx, s16 ry, s16 rz, Mat44 *m);
 
 /* Returns v. match: Caterpillar_ApplyLocalDisplacement uses it for the order it loads its operands in.
    File 1 only. */
-static inline f32 IdF32(f32 v) {
+static inline f32 Identity_F32(f32 v) {
     return v;
 }
 
 /* Action 1: starts one of the moves it makes at a target when it finds one, else runs the step.
    File 1 only. */
 void Caterpillar_RunMoveAction(Thing *t) {
-    if (t->unkCE6 == 0 && Thing_PickTarget(t, 0xFA) != 0) {
+    if (t->unkCE6 == 0 && Enemy_PickTarget(t, 0xFA) != 0) {
         Caterpillar_ChooseAction(t);
     } else {
         D_006D7490[t->act[1]](t);
@@ -95,7 +85,7 @@ void Caterpillar_IdleStep(Thing *t) {
         }
         break;
     }
-    tick_actor_animation_tracks_candidate(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f);
 }
 
 /* Action 1, step 1. Plays the motions of one row of a table one after the other (0xFF ends them), then picks what
@@ -113,7 +103,7 @@ void Caterpillar_PlayMotionChain(Thing *t) {
         t->act[2] = 1;
         break;
     default:
-        if (tick_animation_and_report_timer_expiry(t)) {
+        if (Caterpillar_StepMotionAndWait(t)) {
             row = D_006D74A0 + FIELD(t, u8, 0xCE7) * 4;
             m = row[t->act[2]];
             t->act[2]++;
@@ -158,13 +148,13 @@ void Caterpillar_SpitShot(Thing *t) {
         }
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             Caterpillar_ChooseNext(t);
             return;
         }
         break;
     }
-    tick_actor_animation_tracks_candidate(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f);
 }
 
 /* Action 5: runs the current step.
@@ -180,7 +170,7 @@ void Caterpillar_RunCrawlAction(Thing *t) {
 void Caterpillar_CrawlToTarget(Thing *t) {
     s32 r;
 
-    Thing_PickTarget(t, 0xFA);
+    Enemy_PickTarget(t, 0xFA);
     if (t->interest[0][t->targetIndex] < 0xFA) {
         Caterpillar_ChooseNext(t);
         return;
@@ -195,20 +185,20 @@ void Caterpillar_CrawlToTarget(Thing *t) {
         }
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
-        if (gate_related_actor_admission_by_room_owner_authority_candidate(t, D_0023BE64, 0x2AA8, 0, 200.0f)) {
+        Actor_AdvanceMotionTracks(t, 1.0f);
+        if (notice_if_run_by_this_machine(t, D_0023BE64, 0x2AA8, 0, 200.0f)) {
             Caterpillar_ChooseNearAction(t);
             return;
         }
         break;
     }
-    if (t->unkC83 != 0) {
-        r = periodically_recompute_target_heading_and_return_limited_turn_step_candidate(
-            t, (SeePos *)t->unkC44, t->unkBDC, 0xE38, 0);
+    if (t->targetHidden != 0) {
+        r = Enemy_TurnTowardPos(
+            t, (SeePos *)t->goalPos, t->turnSpeed2, 0xE38, 0);
         t->rot[1] = t->rot[1] + r;
     } else {
-        r = periodically_recompute_target_heading_and_return_limited_turn_step_candidate(
-            t, (SeePos *)t->unkC44, t->unkBDA, 0x6AA4, t->unkC84);
+        r = Enemy_TurnTowardPos(
+            t, (SeePos *)t->goalPos, t->turnSpeed, 0x6AA4, t->unkC84);
         t->rot[1] = t->rot[1] + r;
     }
 }
@@ -218,9 +208,9 @@ void Caterpillar_CrawlToTarget(Thing *t) {
    File 1 only. */
 void Caterpillar_ChooseMoveStep(Thing *t) {
     if (Caterpillar_IdleIfNotRoomOwner(t) == 0) {
-        D_0023BE68 = (u16)random_number(1) & 0xF;
+        gCaterpillarRandom = (u16)random_number(1) & 0xF;
         t->act[0] = 1;
-        t->act[1] = D_006D74B0[D_0023BE68];
+        t->act[1] = D_006D74B0[gCaterpillarRandom];
         t->act[2] = 0xFF;
         t->act[3] = 0;
         t->timer1 = D_0023A8D8[(u16)random_number(1) & 3];
@@ -236,12 +226,12 @@ void Caterpillar_ChooseMoveStep(Thing *t) {
    File 1 only. */
 void Caterpillar_ChooseAction(Thing *t) {
     if (Caterpillar_IdleIfNotRoomOwner(t) == 0) {
-        D_0023BE68 = (u16)random_number(1) & 0xF;
-        t->act[0] = D_006D74C0[D_0023BE68 * 4];
-        t->act[1] = D_006D74C1[D_0023BE68 * 4];
+        gCaterpillarRandom = (u16)random_number(1) & 0xF;
+        t->act[0] = D_006D74C0[gCaterpillarRandom * 4];
+        t->act[1] = D_006D74C1[gCaterpillarRandom * 4];
         t->act[2] = 0xFF;
         t->act[3] = 0;
-        t->unkCE6 = D_006D74C3[D_0023BE68 * 4];
+        t->unkCE6 = D_006D74C3[gCaterpillarRandom * 4];
         t->timer1 = D_0023A8D8[(u16)random_number(1) & 3];
         t->timer1 /= gFrameStep;
     }
@@ -251,12 +241,12 @@ void Caterpillar_ChooseAction(Thing *t) {
    File 1 only. */
 void Caterpillar_ChooseNearAction(Thing *t) {
     if (Caterpillar_IdleIfNotRoomOwner(t) == 0) {
-        D_0023BE68 = (u16)random_number(1) & 0xF;
-        t->act[0] = D_006D7500[D_0023BE68 * 4];
-        t->act[1] = D_006D7501[D_0023BE68 * 4];
+        gCaterpillarRandom = (u16)random_number(1) & 0xF;
+        t->act[0] = D_006D7500[gCaterpillarRandom * 4];
+        t->act[1] = D_006D7501[gCaterpillarRandom * 4];
         t->act[2] = 0xFF;
         t->act[3] = 0;
-        t->unkCE6 = D_006D7503[D_0023BE68 * 4];
+        t->unkCE6 = D_006D7503[gCaterpillarRandom * 4];
         t->timer1 = D_0023A8D8[(u16)random_number(1) & 3];
         t->timer1 /= gFrameStep;
     }
@@ -279,25 +269,25 @@ void Caterpillar_ApplyLocalDisplacement(DrawObjFull *o) {
     f32 v[3];
 
     flmatInit((f32 *)&m);
-    func_00340310(o->unk90, FIELD(o, s16, 0xCE4), o->unk94, &m);
+    Mtx_SetAngles(o->unk90, FIELD(o, s16, 0xCE4), o->unk94, &m);
     flvecApplyMat33(v, (f32 *)((u8 *)o + 0xCD8), (f32 *)&m);
     o->pos[0] += v[0];
-    /* match: IdF32 loads the y and z displacement before the position; a plain += loads the position first. */
-    o->pos[1] += IdF32(v[1]);
-    o->pos[2] += IdF32(v[2]);
+    /* match: Identity_F32 loads the y and z displacement before the position; a plain += loads the position first. */
+    o->pos[1] += Identity_F32(v[1]);
+    o->pos[2] += Identity_F32(v[2]);
 }
 
 /* Passes the enemy's event on to the others in an online session.
    File 1 only. */
 void Caterpillar_TellOthersOfAction(Thing *t) {
     if (is_session_submode_1_or_2() == 1) {
-        conditionally_encode_actor_action_and_flush_changed_record_candidate(t, t->tellOthers);
+        Enemy_SendChangedMessage(t, t->tellOthers);
     }
 }
 
 /* Whether the action last sent to the other players is 1 or 5.
    Both games. */
-s32 test_cached_primary_state_is_one_or_five_candidate(void *o) {
+s32 test_byte_is_one_or_five(void *o) {
     if (FIELD(o, u8, VER(0xCC2, 0xCDA)) == 1) {
         return 1;
     }

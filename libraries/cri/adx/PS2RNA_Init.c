@@ -4,7 +4,6 @@
    From a matched decomp.me scratch (decomp.me/scratch/RKO0v). */
 
 #define PS2RNA_InitIopSnd initialize_remote_PS2RNA_service_through_RPC_0c_candidate
-#define ps2rna_sndcbf serialize_PS2RNA_group_control_deltas_into_DTX_command_block_candidate
 #define PS2RNA_WORK_SIZE 0x8D0
 #define NULL 0
 
@@ -119,7 +118,7 @@ void PS2RNA_Init() {
 }
 
 /* Tells the IOP the output mode. */
-void PS2RNA_SendOutMode(int mode) {
+void PS2RNA_RestoreIopSnd(int mode) {
     int buf = mode;
 
     DTX_CallUrpc(0xB, &buf, 1, 0, 0);

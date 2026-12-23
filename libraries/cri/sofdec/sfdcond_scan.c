@@ -21,7 +21,7 @@ int SFD_GetTmrInf(SfdPly *hn, SfdTmrInf *inf) {
     int i;
 
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF00011A);
+        return SFLIB_SetErr(0, 0xFF00011A);
     }
     *inf = hn->tmr;
     for (i = 1; i < 4; i++) {

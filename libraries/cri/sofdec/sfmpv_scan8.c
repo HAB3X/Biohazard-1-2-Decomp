@@ -16,7 +16,7 @@
 int sfmpv_ComplementPts(SfdTim *timer, SfdPtsComp *comp, M2vPicAtr *pic, SfdItem *entry, int newGop);
 int sfmpv_Nfrm2Pts(int n, int rate);
 void sfmpv_PeekPicUsr(SfdSj *source, int *kind, char **data, int *size);
-void sfmpv_CopyPicUsr(SfdSjChunk *dst, SfdSjChunk *src);
+void sfmpv_CopyPicUsrInf(SfdSjChunk *dst, SfdSjChunk *src);
 void SFLIB_LockCs(void *guard);
 void SFLIB_UnlockCs(void *guard);
 
@@ -41,14 +41,14 @@ int sfmpv_ChkMpvErr(SfdPly *player, unsigned int status, int n, int code) {
         if (n > 0) {
             return 0;
         }
-        return sfd_ReportError(player, status);
+        return SFLIB_SetErr(player, status);
     case 0xFFFFFFFD:
         if (n > 0) {
             return 0;
         }
-        return sfd_ReportError(player, status);
+        return SFLIB_SetErr(player, status);
     default:
-        return sfd_ReportError(player, code);
+        return SFLIB_SetErr(player, code);
     }
 }
 
@@ -143,14 +143,14 @@ void sfmpv_SetFrmPicUsr(SfdPly *player, SfdSlot *slot, void *source) {
     char *data;
     int size;
     if ((unsigned int)(slot->info.picture_coding_type - 1) < 2) {
-        sfmpv_CopyPicUsr(&mpv->pool.slot[1], slot->blob);
+        sfmpv_CopyPicUsrInf(&mpv->pool.slot[1], slot->blob);
     }
     sfmpv_PeekPicUsr(source, &kind, &data, &size);
     if (kind == 3) {
         memcpy(slot->blob->data, data, size);
         slot->blob->len = size;
     } else {
-        sfmpv_CopyPicUsr(slot->blob, &mpv->pool.slot[1]);
+        sfmpv_CopyPicUsrInf(slot->blob, &mpv->pool.slot[1]);
     }
 }
 

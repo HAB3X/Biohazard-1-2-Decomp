@@ -9,7 +9,6 @@
 #include "capcom/net_sockets.h"
 #include "capcom/libkernl_2.h"
 
-s32 ipaddr_from_string(s8 *str);
 
 /* htons(): x's low 16 bits with the two bytes swapped.
    Both games. */

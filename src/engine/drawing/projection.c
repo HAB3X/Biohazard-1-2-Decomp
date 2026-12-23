@@ -5,22 +5,9 @@
 #include "ps2mem.h"
 #include "system.h"
 #include "vu0.h"
-
-extern Mat44 flPS2CLIPPROJ;
-extern f32 flViewportLY;
-extern f32 flViewportLX;
-extern f32 flViewportDH;
-extern f32 flViewportDW;
-extern Mat44 flPS2VIEWPROJ;
-extern Mat44 gProjViewportMatrix;
-extern Mat44 flACRVIEWPORT;
-extern f32 flViewportCY;
-extern f32 flViewportCX;
-extern f32 flViewportDY;
-extern f32 flViewportDX;
-extern s32 flHeight;          /* frame buffer height */
-extern s32 flWidth;          /* frame buffer width */
-s32 flPS2SendRenderState_SCISSOR(s32 dx, s32 dy, s32 dw, s32 dh, u32 context);
+#include "engine_decls.h"
+#include "engine_drawing_types.h"
+#include "projection_decls.h"
 
 /* flmatMakeProjection: matrix maths, make projection.
    A perspective matrix (fov in radians, aspect = width / height).
@@ -217,9 +204,6 @@ void flmatCopy33(void *lpdst, const void *lpsrc) {
 }
 
 /* The three axis words of a vector, for copying into aligned stack quadwords. */
-typedef struct {
-    f32 x, y, z;
-} BasisAxis;
 
 /* clang-format off */
 /* Builds an orthonormal 4x4 basis matrix: row 0 is a normalised, row 2 is a x b normalised, and row 1 completes the

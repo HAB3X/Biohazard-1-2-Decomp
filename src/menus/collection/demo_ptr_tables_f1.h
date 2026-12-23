@@ -263,9 +263,7 @@ extern u32 D_0055FAD0[];
 extern u32 D_0055FAE0[];
 extern u32 D_0055FAF0[];
 extern u32 D_0055FB40[];
-extern u32 D_0055FB80[];
-extern u32 D_005606C0[];
+extern void (*D_0055FB80[])();
 extern u32 D_005608F0[];
-extern u32 D_00560EA0[];
 
 #endif

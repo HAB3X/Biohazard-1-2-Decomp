@@ -9,10 +9,9 @@
 #include "capcom/kbd.h"
 #include "capcom/usb_kbd.h"
 #include "capcom/libc.h"
+#include "engine_controllers_and_keyboard_decls.h"
 
-s32 sceUsbKbGetInfo(void *p);
-
-s32 sceUsbKbSync(s32 a, s32 *st);
+s32 sceUsbKbGetInfo(UsbKbInfo *p);
 
 extern UsbKbInfo gUsbKbInfo;
 

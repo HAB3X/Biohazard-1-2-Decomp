@@ -12,9 +12,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `update_all_hit_shapes` | Runs once a frame, after every actor has registered itself: gives each registered actor its hit shape and shadow, pushes the actors that overlap apart, keeps ... |
+| `Actors_UpdatePushing` | Runs once a frame, after every actor has registered itself: gives each registered actor its hit shape and shadow, pushes the actors that overlap apart, keeps ... |
 | `push_actor_pair_apart` | Pushes registered actors ki and kj apart by `push` (the move that takes ki out of kj), and adds what they moved to gHitPushes |
-| `get_actor_weight` | Gives how heavy an actor is: of two overlapping actors the lighter is pushed away |
+| `Actor_GetPushWeight` | Gives how heavy an actor is: of two overlapping actors the lighter is pushed away |
 
 Drafts that do not match the game yet: `resolve_body_overlap`.
 
@@ -47,7 +47,7 @@ Drafts that do not match the game yet: `resolve_body_overlap`.
 | `test_capsule_sphere_overlap` |  |
 | `scale_push_to_depth` | Makes `push` the vector `direction` (which is `distance` long) stretched to the depth of the overlap, `reach` - `distance`. Leaves `push` alone when `distance` ... |
 | `find_closest_point_on_segment` | Gives the point of the segment from `start` to `end` (along `dir`, `length` long) that lies closest to `point` |
-| `get_push_past_sphere` | get_push_past_sphere: collision, push out of sphere along |
+| `Vec3_PushPastSphere` | Vec3_PushPastSphere: collision, push out of sphere along |
 
 Drafts that do not match the game yet: `test_capsule_capsule_overlap`.
 

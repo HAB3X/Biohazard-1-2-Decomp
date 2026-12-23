@@ -1,4 +1,4 @@
-/* BOTH GAMES | libraries > access > ask kana kanji > imeb.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > access > ask kana kanji > imeb.c */
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): the first candidate's display and the candidate lists.
    C from Monster Hunter's decomp (mh1-xbox, MIT licence, Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imeb.c; MH1's names stay; where Outbreak's symbol lists use

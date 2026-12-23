@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > sony > libhttp > https_access.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > https_access.c */
+/* Source: decompiled for this project from the game's code, on open-bn's sceHTTPClient layout; no donor code. */
 /* NETHTTP.BIN: Sony's HTTPS layer (libhttps over SSL-C): small accessors. The names are the game's symbol lists'
    (Monster Hunter's symbols). */
 #include "http/scehttp_2.h"

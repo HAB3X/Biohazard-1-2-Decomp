@@ -4,11 +4,11 @@
 #include "common.h"
 #include "thing.h"
 #include "object.h"
+#include "caterpillar_init_f1.h"
 
-extern DrawObjFull gPlayers[];
-extern void *D_0023BFAC;
+extern void *gNeptuneTarget;
 
-s32 test_actor_action_code_byte54f_is_21(DrawObjFull *o);
+s32 Char_IsMotionKind21To24(DrawObjFull *o);
 
 /* Makes the first of the four players that is in action 21 the shark's target; returns 1 when there is one.
    File 1 only. */
@@ -18,9 +18,9 @@ s32 Neptune_TargetPlayerInAction21(Thing *t) {
 
     for (i = 0; i < 4; i++) {
         o = &gPlayers[i];
-        if (test_actor_action_code_byte54f_is_21(o) != 0) {
+        if (Char_IsMotionKind21To24(o) != 0) {
             t->targetIndex = i;
-            D_0023BFAC = o;
+            gNeptuneTarget = o;
             t->target = o;
             return 1;
         }

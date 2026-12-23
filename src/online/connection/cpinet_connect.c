@@ -17,11 +17,9 @@
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/cpinet24.c. */
 #include "capcom/types_4.h"
 #include "capcom/net_tcp.h"
+#include "capcom/net_connection.h"
+#include "cpinet_connect_decls.h"
 
-extern NetMsgState InetSys;
-
-s32 InetConnectAllCore(s8 *handler, s8 *step, s8 *discStep, s16 *timer, u16 *cancelHold, u16 *retries,
-                       u16 *retries2, s8 *err);
 
 /* Runs one step of the network connection routine (InetConnectAllCore runs one handler per call) and returns the
    step's result: 0 while it is busy, else NET_STEP_* (2 connected, 4 stopped, 5 redial). The lobby calls it each

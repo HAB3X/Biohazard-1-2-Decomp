@@ -118,7 +118,7 @@ int SFD_SetPicUsrBuf(void *sfd, char *base, int count, int size) {
     int i;
 
     if (SFLIB_CheckHn(player) != 0) {
-        return sfd_ReportError(0, 0xFF000185);
+        return SFLIB_SetErr(0, 0xFF000185);
     }
     mpv = player->trn[2].hn.mpv;
     pool = &mpv->pool;
@@ -127,7 +127,7 @@ int SFD_SetPicUsrBuf(void *sfd, char *base, int count, int size) {
         return 0;
     }
     if (count < player->cre.nfrm + 4) {
-        return sfd_ReportError(player, 0xFF000F1D);
+        return SFLIB_SetErr(player, 0xFF000F1D);
     }
     pool->base = base;
     pool->slot[0].data = base;
@@ -323,7 +323,7 @@ int sfmpv_FirstPicAtr(SfdPly *player, void *sj, M2vPicAtr *pic, SfdSjChunk *chun
         return 0;
     }
     if (MPV_GetBitRate(sj, &bitRate) != 0) {
-        return sfd_ReportError(player, 0xFF000F16);
+        return SFLIB_SetErr(player, 0xFF000F16);
     }
     MPV_GetVbvBufSiz(sj, &vbvSize, &y, &size);
     if (SFSET_GetCond(player, 60) == 0) {
@@ -355,7 +355,7 @@ int sfmpv_ChkBufSiz(SfdPly *player, SfdMvInf *geom) {
     int bufmbw, bufmbh;
 
     if (cond->max_width * cond->max_height < geom->width * geom->height) {
-        return sfd_ReportError(player, 0xFF000F17);
+        return SFLIB_SetErr(player, 0xFF000F17);
     }
     mbw = geom->width / 16;
     mbh = geom->height / 16;
@@ -363,7 +363,7 @@ int sfmpv_ChkBufSiz(SfdPly *player, SfdMvInf *geom) {
     bufmbw = cond->frm_width / 16;
     bufmbh = cond->frm_height / 16;
     if ((fmt == 2 ? bufmbw * bufmbh * 1024 : bufmbw * bufmbh * 384) + 64 < frmsize) {
-        return sfd_ReportError(player, 0xFF000F18);
+        return SFLIB_SetErr(player, 0xFF000F18);
     }
     buf = cond->ta_adr;
     if (buf != 0) {
@@ -522,7 +522,7 @@ int sfmpv_ReprocessShc(SfdPly *player, SfdMpv *mpv, int *ok) {
     chunk.data = user->data;
     chunk.len = user->size;
     if (MPV_DecodePicAtr(mpv->handle, &chunk, out) != 0) {
-        return sfd_ReportError(player, 0xFF000F1B);
+        return SFLIB_SetErr(player, 0xFF000F1B);
     }
     *ok = 1;
     return 0;

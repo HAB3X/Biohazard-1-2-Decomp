@@ -104,7 +104,7 @@ typedef struct MpvPool {
     char blk[32];             /* 4352 */
     char mb[64];              /* 4384 */
     char dct[1664];           /* 4448 */
-    unsigned char clamp[1024]; /* 6112: mpv_clamp_table, copied by mpv_InitClampTable */
+    unsigned char clamp[1024]; /* 6112: mpv_clamp_table, copied by mpvlib_InitClip */
 } MpvPool;
 
 /* the library work area */

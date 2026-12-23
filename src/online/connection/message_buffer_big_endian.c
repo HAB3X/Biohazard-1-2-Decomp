@@ -4,10 +4,9 @@
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/cngmsg03.c. */
 #include "capcom/types_4.h"
 #include "cngnet.h"
+#include "online_connection_decls.h"
 
-void CngNet_MSG_Read(CNGMSG *m, u8 *dst, int n);
 
-u16 CngNetSwapByteU16(u16 v);
 
 /* Reads a 16-bit value from a message and swaps its bytes.
    Both games. */

@@ -1,0 +1,21 @@
+#: enum SeveredArmsAction
+#: header act_severed_arms.h
+#: about The actions of the enemy in src/game/enemies/severed_arms: act[0], the row of its action table. Made by
+#: about tools/enums.py --actions from the tables in its step_tables files: an action is named after the
+#: about function in its row, so a better function name gives a better action name. Rows whose function
+#: about has no proper name yet are not listed.
+#: self Thing,Enemy,ActorF2,ActorD act[0] under src/game/enemies/severed_arms/
+#: review Thing,Enemy,ActorF2,ActorD act[0] under src/game/enemies/severed_arms/
+value	name	games	confidence	evidence
+0	SEVERED_ARMS_ACT_INIT	f1	good	step_tables_f1.c: entry 0 of the action table D_006FFED0 is SeveredArms_Init
+0	SEVERED_ARMS_ACT_INIT	f2	good	step_tables_f2.c: entry 0 of the action table D_006FFED0 is SeveredArms_Init
+1	SEVERED_ARMS_ACT_RUN_WAIT_ACTION	f1	good	step_tables_f1.c: entry 1 of the action table D_006FFED0 is SeveredArms_RunWaitAction
+1	SEVERED_ARMS_ACT_RUN_WAIT_ACTION	f2	good	step_tables_f2.c: entry 1 of the action table D_006FFED0 is SeveredArms_RunWaitAction
+2	SEVERED_ARMS_ACT_RUN_ATTACK_ACTION	f1	good	step_tables_f1.c: entry 2 of the action table D_006FFED0 is SeveredArms_RunAttackAction
+2	SEVERED_ARMS_ACT_RUN_ATTACK_ACTION	f2	good	step_tables_f2.c: entry 2 of the action table D_006FFED0 is SeveredArms_RunAttackAction
+3	SEVERED_ARMS_ACT_HURT	f1	good	step_tables_f1.c: entry 3 of the action table D_006FFED0 is SeveredArms_Hurt
+3	SEVERED_ARMS_ACT_HURT	f2	good	step_tables_f2.c: entry 3 of the action table D_006FFED0 is SeveredArms_Hurt
+4	SEVERED_ARMS_ACT_RUN_STEP	f1	lead	step_tables_f1.c: entry 4 of the action table D_006FFED0 is SeveredArms_RunStep (a name marked guess)
+4	SEVERED_ARMS_ACT_RUN_STEP	f2	lead	step_tables_f2.c: entry 4 of the action table D_006FFED0 is SeveredArms_RunStep (a name marked guess)
+5	SEVERED_ARMS_ACT_RESET	f1	good	step_tables_f1.c: entry 5 of the action table D_006FFED0 is SeveredArms_Reset
+5	SEVERED_ARMS_ACT_RESET	f2	good	step_tables_f2.c: entry 5 of the action table D_006FFED0 is SeveredArms_Reset

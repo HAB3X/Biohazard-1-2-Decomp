@@ -304,7 +304,7 @@ typedef struct ObjAttach {
     u8 step;                    /* 0x005: as Em.step: the step within the update (switch on it, counted up; 0 at set up) */
     u8 stateVar0;               /* 0x006: as Em.stateVar0: per-kind scratch byte (switch on it, counters, 255 none) */
     u8 stateVar1;               /* 0x007: as Em.stateVar1: a second per-kind scratch byte (255/254 marks, counters) */
-    u8 ownerIndex;              /* 0x008: the owner's index (ObjHead.index), set with the attack row (ObjAttach_LoadOwnedRow); 0xFF: an attack with no owner (ObjAttach_LoadRow) */
+    u8 ownerIndex;              /* 0x008: the owner's index (ActorHead.index), set with the attack row (ObjAttach_LoadOwnedRow); 0xFF: an attack with no owner (ObjAttach_LoadRow) */
     u8 keep;                    /* 0x009: not freed by ObjAttach_FreeUnkept */
     u8 idx;                     /* 0x00A: the index of the player or monster it follows (gEms, gPlayers) */
     u8 hitPhase;                /* 0x00B: the hit window: 0 off, 1 waiting hitDelay frames, 2 open for hitFrames (ObjAttach_UpdateTimers; ObjAttach_LoadOwnedRow restarts it); cleared when the owner motion changes (LaoShanAttack_Run, RathalosAttack_Run, FatalisAttack_Run end the object at 0) */

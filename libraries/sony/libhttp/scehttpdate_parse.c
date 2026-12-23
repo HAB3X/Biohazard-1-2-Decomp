@@ -1,5 +1,5 @@
-// cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > sony > libhttp > scehttpdate_parse.c */
+// cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpdate_parse.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpdate.c).
    HTTP dates: parsing the RFC 1123, RFC 850 and asctime forms into seconds, and formatting a time as RFC 1123. */
 

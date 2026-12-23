@@ -6,7 +6,8 @@
  * the step of that action and t->act[2] where in the step it is:
  *
  *   action 0  Moth_Init
- *   action 1  Moth_Move    step 0 Moth_Idle, 1 Moth_LeaveWall, 2 Moth_FlyAndPerch, 3 Moth_SwoopAcrossPit, 4 Moth_GlideToSentPose
+ * action 1 Moth_Move step 0 Moth_Idle, 1 Moth_LeaveWall, 2 Moth_FlyAndPerch, 3 Moth_SwoopAcrossPit, 4
+ Moth_GlideToSentPose
  *   action 2  Moth_Attack  step 0 Moth_DiveAttack
  *   action 3  Moth_Hurt    steps 0 to 2 hit on the wall, 3 to 5 hit in the air, 6 Moth_DieInAir, 7 Moth_DieOnWall
  *   action 4  Moth_Gone
@@ -22,6 +23,8 @@
 #include "gamedecl.h"
 #include "vu0.h"
 #include "giant_moth.h"
+#include "engine_maths_decls.h"
+#include "enums/actor_type.h"
 
 /* A thing as the moth uses it: its own fields start at 0xCD8. */
 typedef struct {
@@ -54,23 +57,23 @@ void Moth_Update(Enemy *t) {
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
     *(Vec4s *)t->prevRot = *(Vec4s *)t->rot;
     t->moveFlags = 0;
-    t->unkBA5 = 1;
-    t->unkC82 = 0;
+    t->noFloor = 1;
+    t->skipRootMotion = 0;
     t->noHitTimer = 0;
-    t->unkC36 = 0;
-    Thing_UpdateTargetRelation((DrawObjFull *)t, t->target);
+    t->tellOthers = 0;
+    Enemy_UpdateTargetRelation((DrawObjFull *)t, t->target);
     Enemy_DecayKnockDown(t);
     if (t->unk13F != 0 && Moth_TakeHit(t) != 0) {
         Moth_StartTimers(t);
-        conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 2);
+        Enemy_SendChangedMessage(t, 2);
     }
     t->unkC29 = t->posture;
     t->hitShape = D_0023AB58[0];
-    t->unkC70 = *D_006F4CA4[0]->unk0;
-    t->unk1AC = t->unkC70;
-    t->unk1BC = t->unk1AC;
+    t->postureQuat = *D_006F4CA4[0]->unk0;
+    t->quat = t->postureQuat;
+    t->prevQuat = t->quat;
     D_006D8B60[t->act[0]](t);
-    if (t->unkC82 == 0) {
+    if (t->skipRootMotion == 0) {
         Char_RotatedDisplacement((DrawObjFull *)t);
     }
     Moth_StayOutsideWalls(t);
@@ -84,7 +87,7 @@ void Moth_Update(Enemy *t) {
     Moth_EmitEffectAndShot(t);
     enqueue_work_pointer_with_tags2_7(t);
     Enemy_RunKnockbacks((DrawObjFull *)t, D_006D8B50, moth->slots);
-    conditionally_encode_actor_action_and_flush_changed_record_candidate(t, t->unkC36);
+    Enemy_SendChangedMessage(t, t->tellOthers);
 }
 
 /* Action 0. Places the moth: hidden and dead when its record says so, else 300 above the floor, and on the wall ahead
@@ -94,7 +97,7 @@ void Moth_Init(Enemy *t) {
     Moth *moth = (Moth *)t;
     u8 floorKind;
 
-    func_340310(t->rot[0], t->rot[1], t->rot[2], t->mtx);
+    Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
     t->visible = 1;
     t->moveScale = 1.0f;
     t->unkC80 = 0;
@@ -104,9 +107,9 @@ void Moth_Init(Enemy *t) {
     t->enemyFlags |= 0x201;
     t->unk1A8 = D_0023AB50[0];
     t->hitShape = D_0023AB58[0];
-    t->unkC70 = *D_006F4CA4[0]->unk0;
-    t->unk1AC = t->unkC70;
-    t->unk1BC = t->unk1AC;
+    t->postureQuat = *D_006F4CA4[0]->unk0;
+    t->quat = t->postureQuat;
+    t->prevQuat = t->quat;
     t->collMask = 0x20FFFF;
     t->collMask2 = 0;
     moth->unkCE8 = 0;
@@ -139,7 +142,7 @@ void Moth_Init(Enemy *t) {
     if (t->posture == 0) {
         if (Moth_ProbeWall(t, moth->wallNormal, moth->wallPoint, 0, 5000.0f) != 0) {
             t->moveFlags |= 1;
-            func_3404F0(t->pos, moth->wallPoint, moth->wallNormal);
+            Vec3_Add(t->pos, moth->wallPoint, moth->wallNormal);
         }
     }
     t->lookBone = 0x16;
@@ -152,7 +155,7 @@ void Moth_Init(Enemy *t) {
 /* Action 1. Looks at its target and runs the step.
    File 1 only. */
 void Moth_Move(Enemy *t) {
-    Enemy_UpdatePlayerInterest(t, t->unkBCC, t->unkC8C, t->unkBD0, 0x16);
+    Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0x16);
     D_006D8B80[t->act[1]](t);
 }
 
@@ -161,17 +164,17 @@ void Moth_Move(Enemy *t) {
 void Moth_Idle(Enemy *t) {
     t->moveFlags |= 5;
     t->hitShape = D_0023AB5C[0];
-    t->unkC70 = *D_006F4CA4[0]->unk4;
-    t->unk1AC = t->unkC70;
-    t->unk1BC = t->unk1AC;
+    t->postureQuat = *D_006F4CA4[0]->unk4;
+    t->quat = t->postureQuat;
+    t->prevQuat = t->quat;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
         Moth_SetMotion(t, 0);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             if (--t->timer1 < 0) {
                 Moth_ChangeAction(t);
             }
@@ -179,13 +182,13 @@ void Moth_Idle(Enemy *t) {
         break;
     case 2:
         if (--*(s16 *)t->unkC < 0) {
-            if (Thing_PickTarget(t, 250) != 0) {
+            if (Enemy_PickTarget(t, 250) != 0) {
                 Moth_FinishIdle(t);
             } else {
                 t->act[2] = 1;
             }
         }
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         break;
     }
 }
@@ -200,12 +203,12 @@ void Moth_LeaveWall(Enemy *t) {
         Moth_SideStep(t, 0);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             /* match: written as a plain sum; += compiles to one add of -0x8000. */
             t->rot[1] = t->rot[1] + 0x8000;
             t->posture = 1;
             Moth_KeepMotion(t, 5);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
             Moth_SetAction(t, 1, 2);
         }
         break;
@@ -229,7 +232,7 @@ void Moth_FlyAndPerch(Thing *t) {
     case 0:
         t->act[2]++;
         Moth_SetMotion(t, 5);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         t->timer3 = 0;
         t->timer2 = 0;
         t->timer1 = 60 / (s32)gFrameStep;
@@ -301,7 +304,7 @@ void Moth_FlyAndPerch(Thing *t) {
         } else if (moth->flyFlags & 2) {
             t->rot[1] -= 0x600;
         }
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         if (Moth_ProbeWall(t, moth->wallNormal, moth->wallPoint, 0, 100.0f) != 0) {
             if (gOptionsScenario[0] == 0x23 && gOptionsScenario[1] == 0x18) {
                 floorY = -1200.0f;
@@ -311,12 +314,12 @@ void Moth_FlyAndPerch(Thing *t) {
             if (t->pos[1] >= floorY + 250.0f) {
                 t->act[2]++;
                 t->moveFlags |= 1;
-                func_3404F0(t->pos, moth->wallPoint, moth->wallNormal);
+                Vec3_Add(t->pos, moth->wallPoint, moth->wallNormal);
                 t->posture = 0;
-                t->rot[1] = func_346C50(moth->wallNormal, zero);
+                t->rot[1] = Geom_HeadingTo(moth->wallNormal, zero);
                 t->moveScale = 1.0f;
                 Moth_SetMotion(t, 4);
-                activate_actor_animation_track_banks((DrawObjFull *)t);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t);
                 t->hitShape = D_0023AB5C[0];
             }
         } else if (--t->timer1 < 0) {
@@ -325,10 +328,10 @@ void Moth_FlyAndPerch(Thing *t) {
         break;
     case 2:
         t->hitShape = D_0023AB5C[0];
-        t->unkC70 = *D_006F4CA4[0]->unk4;
-        *(Vec4f *)t->sphere = t->unkC70;
+        t->postureQuat = *D_006F4CA4[0]->unk4;
+        *(Vec4f *)t->sphere = t->postureQuat;
         *(Vec4f *)t->prevSphere = *(Vec4f *)t->sphere;
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             t->moveFlags |= 1;
             Moth_SetAction(t, 1, 0);
         }
@@ -361,7 +364,7 @@ void Moth_SwoopAcrossPit(Thing *t) {
         delta[0] = 0.0f;
         delta[2] = 0.0f;
         delta[1] = -3000.0f;
-        func_3404F0(delta, delta, t->pos);
+        Vec3_Add(delta, delta, t->pos);
         if (Coll_IsLineBlocked(t->pos, delta, 0xFF, 0x81) == 1) {
             Moth_SetAction(t, 1, 2);
             return;
@@ -374,7 +377,7 @@ void Moth_SwoopAcrossPit(Thing *t) {
             goal[0] = D_006D8BA0[i * 4].x;
             goal[1] = -1200.0f;
             goal[2] = D_006D8BA0[i * 4].z;
-            yawOff = (s16)func_346C50(from, goal) - t->rot[1];
+            yawOff = (s16)Geom_HeadingTo(from, goal) - t->rot[1];
             func_340560(goal, goal, from);
             dist = func_341860(goal[0] * goal[0] + goal[2] * goal[2]);
             from[1] = t->pos[1];
@@ -405,7 +408,7 @@ void Moth_SwoopAcrossPit(Thing *t) {
             return;
         }
         t->timer2 = best;
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         break;
     case 1:
         if (t->pos[1] > -1050.0f) {
@@ -423,10 +426,10 @@ void Moth_SwoopAcrossPit(Thing *t) {
             t->timer2 = D_006D8C00[t->timer2][random_number(1) & 1];
         }
         Actor_TurnTowardPoint((DrawObjFull *)t, goal, 0xC00);
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         break;
     case 2:
-        t->unkC82 = 1;
+        t->skipRootMotion = 1;
         if (t->pos[1] > -1050.0f) {
             t->pos[1] -= 5.0f;
         } else if (t->pos[1] < -1080.0f) {
@@ -439,13 +442,13 @@ void Moth_SwoopAcrossPit(Thing *t) {
                                                                                       0xC00) != 0) {
             t->act[2]++;
         }
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         break;
     case 3:
         t->moveFlags = 5;
         t->noHitTimer = 0xFF;
         t->act[2]++;
-        t->unkC82 = 1;
+        t->skipRootMotion = 1;
         goal[0] = D_006D8BA0[t->timer2].x;
         goal[1] = -1200.0f;
         goal[2] = D_006D8BA0[t->timer2].z;
@@ -458,14 +461,14 @@ void Moth_SwoopAcrossPit(Thing *t) {
         t->accel[1] = -9.0f;
         t->accel[0] = 0.0f;
         t->accel[2] = 0.0f;
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         /* fallthrough */
     case 4:
         t->moveFlags = 5;
         t->noHitTimer = 0xFF;
-        t->unkC82 = 1;
-        func_3404F0(t->pos, t->pos, moth->wallNormal);
-        func_3404F0(moth->wallNormal, moth->wallNormal, t->accel);
+        t->skipRootMotion = 1;
+        Vec3_Add(t->pos, t->pos, moth->wallNormal);
+        Vec3_Add(moth->wallNormal, moth->wallNormal, t->accel);
         if ((t->rot[0] += 0x400) >= 0x2000) {
             t->rot[0] = 0x2000;
         }
@@ -473,14 +476,14 @@ void Moth_SwoopAcrossPit(Thing *t) {
             t->act[2]++;
             t->accel[1] = 5.0f;
         }
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         break;
     case 5:
         t->moveFlags = 5;
         t->noHitTimer = 0xFF;
-        t->unkC82 = 1;
-        func_3404F0(t->pos, t->pos, moth->wallNormal);
-        func_3404F0(moth->wallNormal, moth->wallNormal, t->accel);
+        t->skipRootMotion = 1;
+        Vec3_Add(t->pos, t->pos, moth->wallNormal);
+        Vec3_Add(moth->wallNormal, moth->wallNormal, t->accel);
         if ((t->rot[0] -= 0x400) <= 0) {
             t->rot[0] = 0;
         }
@@ -488,7 +491,7 @@ void Moth_SwoopAcrossPit(Thing *t) {
             t->rot[0] = 0;
             Moth_SetAction(t, 1, 2);
         }
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         break;
     }
 }
@@ -500,7 +503,7 @@ void Moth_GlideToSentPose(Enemy *t) {
     s32 frames;
 
     t->moveFlags = 5;
-    t->unkC82 = 1;
+    t->skipRootMotion = 1;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -510,11 +513,11 @@ void Moth_GlideToSentPose(Enemy *t) {
         t->unkCB0[2] = t->unkCB0[2] / (f32)t->unkCBC;
         t->unkCC0 /= t->unkCBC;
         Moth_SetMotion(t, 5);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
-        func_3404F0(t->pos, t->unkCB0, t->pos);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Vec3_Add(t->pos, t->unkCB0, t->pos);
         t->rot[1] += t->unkCC0;
         frames = t->unkCBC - 1;
         t->unkCBC = frames;
@@ -558,12 +561,12 @@ void Moth_DiveAttack(Thing *t) {
         t->act[2]++;
         t->timer1 = 30 / (s32)gFrameStep;
         Moth_SetMotion(t, 6);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnSpeed2);
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         if (--t->timer1 < 0) {
             t->act[2]++;
             func_340410(&dir.x, ((Mat44 **)target->model->blockTable)[11]->m[3], t->pos);
@@ -574,16 +577,16 @@ void Moth_DiveAttack(Thing *t) {
             func_346CD0(ang, t->pos, &dir.x);
             t->rot[1] = ang[1];
             t->contactFlags &= ~1;
-            attach_contact_descriptor_from_three_banks_to_owner_packet((SndOwner *)t, 0x13, 1);
+            Sound_StartFromBank((SndOwner *)t, 0x13, 1);
             Moth_SetMotion(t, 7);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
         }
         break;
     case 2:
         t->moveFlags |= 4;
-        t->unkC82 = 1;
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
-        func_3404F0(t->pos, t->pos, t->accel);
+        t->skipRootMotion = 1;
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Vec3_Add(t->pos, t->pos, t->accel);
         if (gOptionsScenario[0] == 0x23 && gOptionsScenario[1] == 0x18) {
             floorY = -1100.0f;
         } else {
@@ -601,7 +604,7 @@ void Moth_DiveAttack(Thing *t) {
             t->act[2]++;
             t->contactFlags |= 1;
             Moth_SetMotion(t, 5);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
             Moth_SetAction(t, 1, 2);
         }
         break;
@@ -623,22 +626,22 @@ void Moth_HurtOnWall(Enemy *t) {
     s16 side;
 
     t->hitShape = D_0023AB5C[0];
-    t->unkC70 = *D_006F4CA4[0]->unk4;
-    t->unk1AC = t->unkC70;
-    t->unk1BC = t->unk1AC;
+    t->postureQuat = *D_006F4CA4[0]->unk4;
+    t->quat = t->postureQuat;
+    t->prevQuat = t->quat;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        side = (s16)func_00346C50(t->pos, attacker->pos) - t->rot[1];
+        side = (s16)Geom_HeadingTo(t->pos, attacker->pos) - t->rot[1];
         if (side >= 0) {
             Moth_SetMotion(t, 8);
         } else {
             Moth_SetMotion(t, 9);
         }
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             if (t->hp < 0) {
                 Moth_SetAction(t, 3, 6);
             } else {
@@ -648,11 +651,11 @@ void Moth_HurtOnWall(Enemy *t) {
         }
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             t->rot[1] = t->rot[1] + 0x8000;
             t->posture = 1;
             Moth_KeepMotion(t, 5);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
             Moth_SetAction(t, 1, 2);
         }
         break;
@@ -663,25 +666,25 @@ void Moth_HurtOnWall(Enemy *t) {
    File 1 only. */
 void Moth_KnockedOffWall(Enemy *t) {
     t->hitShape = D_0023AB5C[0];
-    t->unkC70 = *D_006F4CA4[0]->unk4;
-    t->unk1AC = t->unkC70;
-    t->unk1BC = t->unk1AC;
+    t->postureQuat = *D_006F4CA4[0]->unk4;
+    t->quat = t->postureQuat;
+    t->prevQuat = t->quat;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
         Moth_SetMotion(t, 0xA);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             t->act[2]++;
             Moth_SetMotion(t, 0xC);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
         }
         break;
     case 2:
         t->pos[1] = t->pos[1] - 4.0f;
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             if (t->hp < 0) {
                 Moth_SetAction(t, 3, 6);
             } else {
@@ -691,11 +694,11 @@ void Moth_KnockedOffWall(Enemy *t) {
         }
         break;
     case 3:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             t->rot[1] = t->rot[1] + 0x7FFF + 1;
             t->posture = 1;
             Moth_KeepMotion(t, 5);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
             Moth_SetAction(t, 1, 2);
         }
         break;
@@ -706,25 +709,25 @@ void Moth_KnockedOffWall(Enemy *t) {
    File 1 only. */
 void Moth_KnockedOffWallFast(Enemy *t) {
     t->hitShape = D_0023AB5C[0];
-    t->unkC70 = *D_006F4CA4[0]->unk4;
-    t->unk1AC = t->unkC70;
-    t->unk1BC = t->unk1AC;
+    t->postureQuat = *D_006F4CA4[0]->unk4;
+    t->quat = t->postureQuat;
+    t->prevQuat = t->quat;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
         Moth_SetMotion(t, 0xB);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             t->act[2]++;
             Moth_SetMotion(t, 0xC);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
         }
         break;
     case 2:
         t->pos[1] = t->pos[1] - 8.0f;
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             if (t->hp < 0) {
                 Moth_SetAction(t, 3, 6);
             } else {
@@ -734,11 +737,11 @@ void Moth_KnockedOffWallFast(Enemy *t) {
         }
         break;
     case 3:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             t->rot[1] = t->rot[1] + 0x7FFF + 1;
             t->posture = 1;
             Moth_KeepMotion(t, 5);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
             Moth_SetAction(t, 1, 2);
         }
         break;
@@ -752,15 +755,15 @@ void Moth_HurtInAir(Enemy *t) {
     case 0:
         t->act[2]++;
         Moth_SetMotion(t, Moth_HurtMotion(t));
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             if (t->hp < 0) {
                 Moth_SetAction(t, 3, 6);
             } else {
                 Moth_SetMotion(t, 5);
-                activate_actor_animation_track_banks((DrawObjFull *)t);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t);
                 Moth_SetAction(t, 1, 2);
             }
         }
@@ -775,15 +778,15 @@ void Moth_HurtInAir2(Enemy *t) {
     case 0:
         t->act[2]++;
         Moth_SetMotion(t, Moth_HurtMotion(t));
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             if (t->hp < 0) {
                 Moth_SetAction(t, 3, 6);
             } else {
                 Moth_SetMotion(t, 5);
-                activate_actor_animation_track_banks((DrawObjFull *)t);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t);
                 Moth_SetAction(t, 1, 2);
             }
         }
@@ -798,15 +801,15 @@ void Moth_HurtInAir3(Enemy *t) {
     case 0:
         t->act[2]++;
         Moth_SetMotion(t, Moth_HurtMotion(t));
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             if (t->hp < 0) {
                 Moth_SetAction(t, 3, 6);
             } else {
                 Moth_SetMotion(t, 5);
-                activate_actor_animation_track_banks((DrawObjFull *)t);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t);
                 Moth_SetAction(t, 1, 2);
             }
         }
@@ -837,13 +840,13 @@ void Moth_DieInAir(Thing *t) {
         t->timer2 = 0;
         t->moveScale = D_00239D80;
         Moth_SetMotion(t, 5);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
         if (Moth_ProbeWall(t, wallNormal, wallHit, 0, 300.0f) != 0) {
             func_3405D0(away, wallNormal, 300.0f);
-            func_3404F0(away, away, wallHit);
-            if ((s16)((s16)func_346C50(t->pos, away) - t->rot[1]) >= 0) {
+            Vec3_Add(away, away, wallHit);
+            if ((s16)((s16)Geom_HeadingTo(t->pos, away) - t->rot[1]) >= 0) {
                 t->spin[1] = (s32)gFrameStep * 0x200;
             } else {
                 t->spin[1] = (s32)gFrameStep * -0x200;
@@ -856,7 +859,7 @@ void Moth_DieInAir(Thing *t) {
             }
             t->rot[1] += t->spin[1];
         }
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             if (--t->timer1 <= 0) {
                 t->act[2]++;
                 t->timer1 = 0;
@@ -900,8 +903,8 @@ void Moth_DieInAir(Thing *t) {
     case 2:
         if (Moth_ProbeWall(t, wallNormal, wallHit, 0, 300.0f) != 0) {
             func_3405D0(away, wallNormal, 300.0f);
-            func_3404F0(away, away, wallHit);
-            if ((s16)((s16)func_346C50(t->pos, away) - t->rot[1]) >= 0) {
+            Vec3_Add(away, away, wallHit);
+            if ((s16)((s16)Geom_HeadingTo(t->pos, away) - t->rot[1]) >= 0) {
                 t->spin[1] = (s32)gFrameStep * 0x200;
             } else {
                 t->spin[1] = (s32)gFrameStep * -0x200;
@@ -951,13 +954,13 @@ void Moth_DieInAir(Thing *t) {
         below[0] = 0.0f;
         below[2] = 0.0f;
         below[1] = -3000.0f;
-        func_3404F0(below, below, t->pos);
+        Vec3_Add(below, below, t->pos);
         if (Coll_IsLineBlocked(t->pos, below, 0xFF, 0x81) == 1) {
             t->timer1 = 0;
         } else if (++t->timer1 >= 5) {
             t->act[2]++;
         }
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         break;
     case 3:
         t->act[2]++;
@@ -971,19 +974,19 @@ void Moth_DieInAir(Thing *t) {
             below[0] = 0.0f;
             below[2] = 0.0f;
             below[1] = -3000.0f;
-            func_3404F0(below, below, t->pos);
+            Vec3_Add(below, below, t->pos);
             Coll_IsLineBlocked(t->pos, below, 0xFF, 0x81);
             moth->wallPoint[1] = -3200.0f;
         } else {
             moth->wallPoint[1] = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
         }
         Moth_SetMotion(t, 0x1E);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 4:
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
-        func_3404F0(t->pos, t->pos, moth->fallVel);
-        func_3404F0(moth->fallVel, moth->fallVel, t->accel);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Vec3_Add(t->pos, t->pos, moth->fallVel);
+        Vec3_Add(moth->fallVel, moth->fallVel, t->accel);
         if (t->motionTracks[0].frame >= 60.0f) {
             t->act[2]++;
             t->accel[1] = D_00239E54;
@@ -991,8 +994,8 @@ void Moth_DieInAir(Thing *t) {
         break;
     case 5:
         floorY = moth->wallPoint[1];
-        func_3404F0(t->pos, t->pos, moth->fallVel);
-        func_3404F0(moth->fallVel, moth->fallVel, t->accel);
+        Vec3_Add(t->pos, t->pos, moth->fallVel);
+        Vec3_Add(moth->fallVel, moth->fallVel, t->accel);
         if (moth->fallVel[1] <= -30.0f) {
             moth->fallVel[1] = -30.0f;
         }
@@ -1000,7 +1003,7 @@ void Moth_DieInAir(Thing *t) {
             t->pos[1] = floorY;
             Moth_SetAction(t, 4, 0);
         }
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         break;
     }
 }
@@ -1010,33 +1013,33 @@ void Moth_DieInAir(Thing *t) {
    File 1 only. */
 void Moth_DieOnWall(Enemy *t) {
     t->hitShape = D_0023AB5C[0];
-    t->unkC70 = *D_006F4CA4[0]->unk4;
-    t->unk1AC = t->unkC70;
-    t->unk1BC = t->unk1AC;
+    t->postureQuat = *D_006F4CA4[0]->unk4;
+    t->quat = t->postureQuat;
+    t->prevQuat = t->quat;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
         Moth_SetMotion(t, 0xA);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++;
             Moth_SetMotion(t, 0xC);
         }
         break;
     case 2:
         t->pos[1] -= 4.0f;
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++;
             Moth_SideStep(t, 1);
         }
         break;
     case 3:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             t->rot[1] = t->rot[1] + 0x7FFF + 1;
             t->posture = 1;
             Moth_KeepMotion(t, 5);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
             t->act[0] = 3;
             t->act[1] = 6;
             t->act[2] = 0;
@@ -1058,7 +1061,7 @@ void Moth_Hide(Enemy *t) {
     t->visible = 0;
     t->moveFlags = 0x1F;
     t->noHitTimer = 0xFF;
-    t->unkBA5 = 1;
+    t->noFloor = 1;
     t->enemyFlags |= 0x201;
     t->enemyFlags |= 8;
 }
@@ -1071,7 +1074,7 @@ void Moth_ChangeAction(Enemy *t) {
     t->act[2] = 0;
     t->act[3] = 0;
     if (t->prevAct[1] == 0) {
-        t->unkBA0 = 1;
+        t->nextStep = 1;
     } else {
         t->nextStep = 0;
     }
@@ -1097,7 +1100,7 @@ void Moth_ChooseAction(Enemy *t) {
     t->prevAct[1] = t->act[1];
     t->act[2] = 0;
     t->act[3] = 0;
-    if (target == NULL || t->interest[(u8)t->unkC25][t->targetIndex] < 250) {
+    if (target == NULL || t->interest[(u8)t->targetIsNpc][t->targetIndex] < 250) {
         if (!(random_number(1) & 3)) {
             t->act[0] = 1;
             t->act[1] = 3;
@@ -1157,11 +1160,14 @@ void Moth_SetAction(Enemy *t, s32 act, s32 step) {
 
 /* Does nothing: what is left of it only reads t->act[2].
    File 1 only. */
-/* match: volatile keeps the read; an empty switch or if on the step compiles to nothing. */
 static void Moth_Unused(Enemy *t) {
     if (t->target != NULL) {
         if (t->act[0] == 1) {
-            *(volatile u8 *)&t->act[2];
+            /* match: a switch on the step whose one case returns: only the step's load is left */
+            switch (t->act[2]) {
+            case 0:
+                return;
+            }
         }
     }
 }
@@ -1202,11 +1208,11 @@ s32 Moth_TakeHit(Thing *t) {
     t->partner = attacker;
     if (t->grabAnswer == 1) {
         t->grabAnswer = 0;
-        if (attacker != NULL && (attacker->type == 0 || attacker->type == 1)) {
+        if (attacker != NULL && (attacker->type == ACTOR_TYPE_PLAYER || attacker->type == ACTOR_TYPE_NPC)) {
             attacker->grabAnswer = 6;
         }
     }
-    if (return_cached_target_bearing_relative_to_source_yaw_minus4000_candidate((DrawObjFull *)t,
+    if (Enemy_BearingToPlayer((DrawObjFull *)t,
                                                                                 (u8 *)attacker) > 0x8000) {
         t->hitWhere = 2;
     } else {
@@ -1219,7 +1225,7 @@ s32 Moth_TakeHit(Thing *t) {
     }
     gHitEffects[t->hitKind](t, 9);
     if (t->damage > 0) {
-        clear_class_zero_actor_d2c_word_candidate((DrawObjFull *)attacker);
+        Player_ClearFrameCounterD2C((DrawObjFull *)attacker);
     }
     res = (u8)Enemy_ApplyHitDamage(t, attacker, 100);
     if (res == 2) {
@@ -1262,7 +1268,7 @@ s32 Moth_TakeHit(Thing *t) {
         }
     }
     if ((u8)res == 1) {
-        refresh_actor_control_and_store_explicit_substate_candidate((Thing *)t, 0);
+        Enemy_StartReactionTimerAtStep((Thing *)t, 0);
         gEnemySets[t->set].dead = 1;
         EvFlag_PutAsOurs(0x4F, 1);
     }
@@ -1270,13 +1276,13 @@ s32 Moth_TakeHit(Thing *t) {
 }
 
 
-/* Chooses the step of action 3 for a hit it survives, by how hard it was (parts2[0], 0 to 2). Returns 0.
+/* Chooses the step of action 3 for a hit it survives, by how hard it was (hitStrength, 0 to 2). Returns 0.
    File 1 only. */
 s32 Moth_ChooseHurtStep(Thing *t) {
     t->act[0] = 3;
     t->act[2] = 0;
     t->act[3] = 0;
-    switch (t->parts2[0]) {
+    switch (t->hitStrength) {
     case 0:
         if (t->posture == 1) {
             t->act[1] = 3;
@@ -1328,7 +1334,7 @@ void Moth_SetMotion(Thing *t, s32 motion) {
         if (t->act[0] == 1 || t->act[0] == 4) {
             blend = 5.0f * gFrameStep;
         }
-        Effect_SetupMotionTracks(t, motion, 0.0f, blend);
+        Enemy_StartMotion(t, motion, 0.0f, blend);
     }
 }
 
@@ -1336,9 +1342,9 @@ void Moth_SetMotion(Thing *t, s32 motion) {
    File 1 only. */
 void Moth_KeepMotion(Thing *t, s32 motion) {
     if (t->motion != motion) {
-        Effect_SetupMotionTracks(t, motion, 0.0f, 0.0f);
+        Enemy_StartMotion(t, motion, 0.0f, 0.0f);
     } else {
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
     }
 }
 
@@ -1349,7 +1355,7 @@ s32 Moth_HurtMotion(Thing *t) {
     s32 angle;
     s32 side;
 
-    angle = ((u16)func_346C50(t->pos, attacker->pos) - t->rot[1]) & 0xFFFF;
+    angle = ((u16)Geom_HeadingTo(t->pos, attacker->pos) - t->rot[1]) & 0xFFFF;
     if (angle >= 0x1555 && angle < 0x6AAC) {
         side = 1;
     } else if (angle >= 0x9555 && angle < 0xEAAC) {
@@ -1357,7 +1363,7 @@ s32 Moth_HurtMotion(Thing *t) {
     } else {
         side = 0;
     }
-    switch (t->parts2[0]) {
+    switch (t->hitStrength) {
     case 0:
         side += 0xF;
         break;
@@ -1407,7 +1413,7 @@ void Moth_SideStep(Thing *t, s32 falling) {
         } else {
             Moth_SetMotion(t, 2);
         }
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         return;
     }
     if (falling != 0) {
@@ -1415,7 +1421,7 @@ void Moth_SideStep(Thing *t, s32 falling) {
     } else {
         Moth_SetMotion(t, 3);
     }
-    activate_actor_animation_track_banks((DrawObjFull *)t);
+    Actor_SetTrackRestartMarks((DrawObjFull *)t);
 }
 
 /* Looks for a wall within reach, at an angle to its heading. Returns 1 and where it is when there is one.
@@ -1431,7 +1437,7 @@ s32 Moth_ProbeWall(Thing *t, f32 *normalOut, f32 *hitOut, s16 yawOffset, f32 rea
     to[0] = reach * func_3400C0(yaw);
     to[2] = reach * func_340100(yaw);
     to[1] = 0;
-    func_3404F0(to, to, t->pos);
+    Vec3_Add(to, to, t->pos);
     if (Grid_ShortenSegment(
             t->pos, to, hit, normal, 0x20FFFF, 0, &kind) != 0 && !(kind & 2)) {
         *(Vec3 *)normalOut = *(Vec3 *)normal;
@@ -1441,9 +1447,7 @@ s32 Moth_ProbeWall(Thing *t, f32 *normalOut, f32 *hitOut, s16 yawOffset, f32 rea
     return 0;
 }
 
-s32 get_triangle_normal(const f32 *a, const f32 *b, const f32 *c, f32 *n);
 
-u8 NormalClipCheckF3(const f32 *a, const f32 *b, const f32 *c, const f32 *p);
 
 /* In scenario 0x23, room 0x18, pushes the moth back out when its step crossed one of three fixed walls.
    File 1 only. */
@@ -1495,7 +1499,7 @@ void Moth_StayOutsideWalls(Thing *t) {
         }
         if (NormalClipCheckF3(q, q + 3, q + 6, &hit.x) != 0 || NormalClipCheckF3(q + 3, q + 9, q + 6, &hit.x) != 0) {
             Vec3_Scale(&normal.x, &normal.x, 20.0f);
-            func_003404F0(t->pos, &hit.x, &normal.x);
+            Vec3_Add(t->pos, &hit.x, &normal.x);
             return;
         }
     }

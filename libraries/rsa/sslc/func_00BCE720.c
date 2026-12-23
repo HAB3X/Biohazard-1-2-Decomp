@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > func_00BCE720.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BCE720.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    SSL_CTX_free: drops a reference to a context and, with the last, flushes its session cache and frees what it
    holds.

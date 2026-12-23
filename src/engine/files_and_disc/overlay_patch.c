@@ -4,6 +4,8 @@
 #include "sce.h"
 #include "kernel.h"
 #include "ps2mem.h"
+#include "engine_starting_up_decls.h"
+#include "saved_settings_block_decls.h"
 
 typedef struct {
     char key[8];
@@ -18,8 +20,6 @@ typedef struct {
 
 extern u8 gUpdatePatchWork[0x8000];    /* a OverlayPatchHeader, followed by `count` records */
 extern char gPatchKey[];        /* the key patches for this executable carry */
-extern char D_002F87F0[];        /* name of the patch set in use */
-extern u8 gUpdatePatchInfo[];          /* a PatchSet */
 
 /* A record: s32 overlay id, u32 address, s32 size, then size bytes (or, when the size's top bit is
    set, a pointer to them), padded to 4 bytes. */

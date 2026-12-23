@@ -1,4 +1,4 @@
-// cc: ee-gcc2.96 -O2 -G0 -DXPT_TGT_EE
+// cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > sofdec > mwsfdrna_f2.c */
 /* CRI Sofdec player: counts of its pictures.
    From Resident Evil 4's GameCube decomp (adonis-singh/re4, used at the owner's word, PERMISSIONS.md round 4):

@@ -4,11 +4,11 @@
  *
  * The room camera's override (RoomCamera_UpdateOverride, once a frame) has five kinds: 1 follow a character using an
  * item, 2 look through a door (RoomCamera_RunItemOrDoorView runs both), 3 and 4 a timed forced camera, 5 a task with
- * four values (queue_camera_mode_five_task_parameters_and_clear_phase_candidate).
+ * four values (Camera_AskForKind5View).
  *
  * Other groups: effects (those that spawn the scenario 1 room effects, end the flagged ones, show one after a delay,
- * and find the first of a kind); the joint effect (func_00554810, JointEffect_UpdateParts); shots (Shot_Alloc,
- * clear_pose_work_active_and_render_flags_then_return_pool_record, Shot_ShowOnFirstFrame); character actions that
+ * and find the first of a kind); the joint effect (JointEffect_Update, JointEffect_UpdateParts); shots (Shot_Alloc,
+ * Shot_HideAndFree, Shot_ShowOnFirstFrame); character actions that
  * start or play a short motion (Char_StartStepD9 and its kin, Char_PlayShortMotionThenStand, the one that walks to a
  * door's spot, Char_StartPush); the sliding model (SlidingModel_Update, SlidingModel_FinishCycle); and zone functions
  * (Zone_SetRoomBitOnEntry, Zone_SetOrClearRoomBit, Zone_TurnOff). */
@@ -31,54 +31,46 @@
 #include "shot.h"
 #include "actor_step.h"
 #include "cam_height_step.h"
-s32 is_locally_controlled_actor(Character *o);
+#include "actor_motion_step.h"
+#include "batch_gameplay_step.h"
+#include "enemy_update.h"
+#include "hurt_terminal_step.h"
+#include "zombie_f1.h"
+#include "prompt_wait_step.h"
+#include "game_setup.h"
+#include "regis_licker.h"
+#include "room_model_turn.h"
+#include "and_scripted_play_motion_f1_decls.h"
+#include "game_enemies_placement_decls.h"
+#include "alpha_hunter_actions.h"
+#include "game_partner_ai_decls.h"
+#include "and_scripted_tilt_and_turn_decls.h"
+#include "game_not_sorted_yet_decls.h"
+#include "effects_pools_and_room_camera_decls.h"
+#include "enums/condition.h"
+#include "enums/actor_type.h"
 
 #define ENTER_ACTION_ONE(o, kind) \
     (o)->act[0] = 1; \
     (o)->act[1] = (kind); \
     (o)->act[2] = 0; \
     (o)->act[3] = 0
-extern Obj250L *gRenderWorkHead[2];
 extern void *D_0023BD48;
 extern void *D_0023BD4C;
-extern u8 D_0048C01D[];
 extern u8 *D_003065F4[];
 extern Obj250L *D_0023BDDC;
 extern void (*D_006D5680[])(DrawObjFull *o);
 extern u8 D_003AEF52[];
 extern u8 D_003AEF75[];
-extern u8 D_003AEF77[];
-extern s16 D_003AEF56[];
-extern s16 D_003AEF7C[];
-extern s16 D_003AEF7E[];
-extern f32 D_003AEF80[];
 void Shot_Free(void *p);
-void Char_SaveStart(DrawObjFull *o);
 s32 Effect_UpdateOnJoint(DrawObjFull *o);
-void Job_Clear(void *j);
-void func_005A7D80(void);
-void Job_SetStepOfOwnJob(void *h, s32 category,
-                                                                                              s32 phase);
-void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
-s32 Char_CheckZonesAndIdle(DrawObjFull *o);
-void allocate_eight_moving_work_variants_only_in_scenario1_room17(void);
-void spawn_seven_parentless_follow_work_variants_in_scenario1_room14(void);
-void func_005489B0(DrawObjFull *o);
+void Task_FlickerThenFadeLight();
+void Job_SetStepOfOwnJob(DrawObjFull *o, s32 cat, u8 phase);
+void Char_SendUpdate(DrawObjFull *o, u8 kind);
+void Effect_SpawnRoom17Scrollers(void);
 void JointEffect_FadeOutWhenOwnerGone(DrawObjFull *o);
-void EvFlag_PutAsOurs(s32 id, s32 on);
-void set_scene_auxiliary_work_bit_by_signed_index_candidate(s32 n);
-void clear_scene_auxiliary_work_bit_by_signed_index_candidate(s32 n);
-Obj250L *Effect_Spawn(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update);
-void Actor_QueueReaction(DrawObjFull *o, u8 code);
-extern u8 D_0023A7D0;
-extern u8 D_0023A7D8;
-s32 Char_TakeMotionChange(DrawObjFull *o);
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
-void activate_actor_animation_track_banks(DrawObjFull *o);
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
 void Char_StartMotion(DrawObjFull *o, s16 id, f32 start, f32 blend);
-void or_primary_animation_track_flags_82(DrawObjFull *o);
-s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
 
 typedef struct Rec40 {
     struct Rec40 *next; /* 0x00 */
@@ -101,16 +93,12 @@ extern Shot *gFreeShotStack[];
 extern Shot D_003BD5B0[];
 extern Phase6 D_006D5FF0;
 extern void (*D_006D5E70[])(Job *j, DrawObjFull *p);
-extern DrawObjFull gPlayers[];
 extern u8 D_0048C019[];
 extern u8 gCharacterModelSlots[];
-void push_shape_contacts_outside_sliding_model_xz_rectangle_candidate(Thing *t);
-s32 test_selected_control_lock_byte_or_player_BA0_mask80000_candidate(void);
+s32 Player_IsBusy(void);
 #ifdef VERSION_F2
 s32 func_0058EBD0(void);
 #endif
-void func_001AF000(s32 type, void *msg, s32 a, s32 b);
-void spawn_fade_effect51(s32 id, s16 flag);
 
 typedef struct {
     u8 unk0[2];
@@ -151,21 +139,13 @@ typedef struct {
 } DoorDef;
 
 extern ItemUse gRoomCameras;
-extern f32 D_006D7AC0[3];       /* (kind 1) what it looks at: up from the player's model */
-extern f32 D_006D7ACC[3];       /* the eye from there (D_006D7AD8 in danger) */
-extern f32 D_006D7AD8[3];
-extern f32 D_006D7A60[][3];     /* (kind 2) the eye, per view, in the door's frame (File 2: four more, in danger) */
-extern f32 D_006D7A90[][3];     /* what it looks at */
-extern u16 D_0023A918;          /* the field of view */
 extern u8 D_00470090[];
 
 void RoomCamera_RunItemOrDoorView();
 void Task_PlaceDoorLight(void);
 s32 Room_FindModelIndex(u8 door);
 void *Zone_FindDoor(u8 id);
-void func_003404F0(f32 *out, const f32 *a, const f32 *b);
 void Vec3_Sub(f32 *out, const f32 *a, const f32 *b);
-void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
 
 #ifdef VERSION_F2
 extern f32 D_00249800; /* (kind 2) the eye's height over the player's scale (95 in File 1; in danger D_00249804) */
@@ -176,31 +156,27 @@ extern f32 D_00249804;
 #ifdef VERSION_F2
 extern u16 D_24980A;
 #endif
-s32 test_actor_substate_blocks_resource_action_with_auxiliary_mode_exception_candidate(DrawObjFull *o, u8 item);
-extern EnemySet gEnemySets[];
+s32 Char_TooBusyToUseItem(DrawObjFull *o, u8 item);
 void Zombie_SetWait();
 void Enemy_Wither(Thing *t);
-s32 Enemy_IsRunByThisMachine(Thing *t);
-s32 Enemy_HasNoHealthAndSetFlagged(Thing *t);
-void refresh_actor_control_and_store_explicit_substate_candidate(Thing *t, u8 motion);
-void Enemy_SetEventCode(Thing *t, s32 n);
+void Enemy_StartReactionTimerAtStep(Thing *t, u8 motion);
 
 /* Makes the effects of room 23 (kind 0) or room 20 (kind 1) of scenario 1.
    Both games. */
-void func_005479C0(s32 mode) {
+void Room_StartEffectSet(s32 mode) {
     switch (mode) {
     case 0:
-        allocate_eight_moving_work_variants_only_in_scenario1_room17();
+        Effect_SpawnRoom17Scrollers();
         break;
     case 1:
-        spawn_seven_parentless_follow_work_variants_in_scenario1_room14();
+        Effect_SpawnRoom14Followers();
         break;
     }
 }
 
 /* Sends every effect that carries the end flag to step 2.
    Both games. */
-void func_00547A10(void) {
+void Effects_EndFlaggedEffects(void) {
     Obj250L *p;
 
     for (p = D_0023BDDC; p != NULL; p = p->next) {
@@ -212,7 +188,7 @@ void func_00547A10(void) {
 
 /* Waits out an effect's delay, then shows it and runs its step 2.
    Both games. */
-void func_00548970(DrawObjFull *o) {
+void Effect_WaitThenShow(DrawObjFull *o) {
     /* match: the s16 temporary gives the original's sign re-extension of the decremented halfword. */
     s16 n = o->timer0 - 1;
 
@@ -236,7 +212,7 @@ void Char_StartStepD9(DrawObjFull *o) {
 void Char_StartStepDASynced(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xDA);
     Char_SaveStart(o);
-    serialize_actor_state_message_candidate(o, 3);
+    Char_SendUpdate(o, 3);
 }
 
 /* Starts action 1, step 0xDB (what the step does is not known).
@@ -251,7 +227,7 @@ void Char_StartStepDB(DrawObjFull *o) {
 void Char_StartStepDCSynced(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xDC);
     Char_SaveStart(o);
-    serialize_actor_state_message_candidate(o, 3);
+    Char_SendUpdate(o, 3);
 }
 
 /* Starts action 1, step 0xDF and tells the other players (message 3).
@@ -259,7 +235,7 @@ void Char_StartStepDCSynced(DrawObjFull *o) {
 void Char_StartStepDFSynced(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xDF);
     Char_SaveStart(o);
-    serialize_actor_state_message_candidate(o, 3);
+    Char_SendUpdate(o, 3);
 }
 
 /* Plays a short motion from a table without a blend, waits for it to end, then makes the character stand.
@@ -273,7 +249,7 @@ void Char_PlayShortMotionThenStand(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x26;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         o->act[2]++;
         o->unk4E4[0] = 0;
@@ -281,25 +257,25 @@ void Char_PlayShortMotionThenStand(DrawObjFull *o) {
         o->unk4E4[2] = 0;
     case 1:
         o->act[2]++;
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, &D_0023A7D0);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f)) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f)) {
             o->act[2]++;
         }
         break;
     case 3:
         o->motionKind = 0;
-        o->unk548 &= ~1;
+        o->actionFlags &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
         Char_SaveStart(o);
         Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         break;
     }
 }
@@ -315,7 +291,7 @@ void Char_WalkToDoorSpotThenPlayMotion(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x35;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
@@ -332,32 +308,158 @@ void Char_WalkToDoorSpotThenPlayMotion(DrawObjFull *o) {
         break;
     case 1:
         o->act[2]++;
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, &D_0023A7D8);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f)) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f)) {
             o->act[2]++;
         }
         break;
     case 3:
         o->motionKind = 0;
-        o->unk548 &= ~1;
+        o->actionFlags &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
         Char_SaveStart(o);
         Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         break;
     }
 }
 
+#ifdef VERSION_F1
+/* Motion kind 0x10 at a spot: walks to it (unless within 40), slides into place on motion D_006D54D0, plays D_006D54E0
+   and holds it for 434 frames (217 at double speed), putting on player flag unkAD6 (below 0x200) for our player,
+   then plays D_006D54F0 and stands. A motion change makes it stand.
+   File 1 only. */
+void Char_WalkToSpotThenHoldMotionWithFlag(DrawObjFull *o) {
+    f32 v[3];
+    f32 nf;
+
+    o->moveFlags |= 0x1D;
+    o->unk31[1] = 0xFF;
+    if (Char_TakeMotionChange(o)) {
+        o->motionKind = 0;
+        o->actionFlags &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+        Actor_SetTrackRestartMarks(o);
+        return;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->motionKind = 0x10;
+        o->unkD10[0] = 1;
+        Char_SaveStart(o);
+        o->unk4E4[0] = 0;
+        o->unk4E4[1] = 0;
+        o->unk4E4[2] = 0;
+        o->moveStart[0] = o->standPos[0];
+        o->moveStart[2] = o->standPos[2];
+        o->moveStart[1] = o->pos[1];
+        o->moveHeading = o->standHeading;
+        if (flvecCalcDistance(o->moveStart, o->pos) <= 40.0f) {
+            o->act[2] = 2;
+            break;
+        }
+        Char_StepToDoorSpot(o, 0);
+        break;
+    default:
+        if (Char_StepToDoorSpot(o, 0)) {
+            o->act[2] = 2;
+        }
+        break;
+    case 2:
+        o->act[2]++;
+        o->motionKind = 0x10;
+        o->motionSpeed = 1.0f;
+        or_primary_motion_track_flags_82(o);
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_006D54D0);
+        *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
+        o->unk_C4E = o->rot[1];
+        o->timer3 = gOptions.halfRate ? 10 : 20;
+        flCalcTransVelocity(0.0f, 20.0f, v, ((void **)((Slot1468 *)o->model)->blockTable)[1]);
+        flvecRotY(v, D_00239D30 * (f32)(s32)(u16)o->moveHeading / 65536.0f);
+        ((Vec3 *)o->moveStart)->x += ((Vec3 *)v)->x;
+        ((Vec3 *)o->moveStart)->y += ((Vec3 *)v)->y;
+        ((Vec3 *)o->moveStart)->z += ((Vec3 *)v)->z;
+        break;
+    case 3:
+        if (o->timer3 != 0) {
+            nf = gOptions.halfRate ? 10 : 20;
+            o->timer3--;
+            interpolate_position_smooth(o->pos, o->moveSum, o->moveStart, nf - (f32)o->timer3, nf);
+            Angle_Ease(&o->rot[1], &o->unk_C4E, &o->moveHeading, nf - (f32)o->timer3, nf);
+            o->unk4E4[0] = 0;
+            o->unk4E4[1] = 0;
+            o->unk4E4[2] = 0;
+            if (o->timer3 == 0) {
+                *(Vec3 *)o->pos = *(Vec3 *)o->moveStart;
+                o->rot[1] = o->moveHeading;
+            }
+        }
+        if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
+            o->act[2]++;
+        }
+        break;
+    case 4:
+        o->act[2]++;
+        or_primary_motion_track_flags_82(o);
+        Char_StartMotionRef(o, 0.0f, 4.0f, D_006D54E0);
+        Actor_SetTrackRestartMarks(o);
+        if (*(u16 *)o->unkAD6 < 0x200 && o->kind == gGamePlayerNo[0]) {
+            PlayerFlag_Put(*(u16 *)o->unkAD6, 1, o->kind);
+        }
+        o->timer0 = gOptions.halfRate ? 0xD9 : 0x1B2;
+        break;
+    case 5:
+        Actor_AdvanceMotionTracks(o, 1.0f);
+        if (o->timer0-- == 0) {
+            o->act[2]++;
+        }
+        break;
+    case 6:
+        if (Actor_AdvanceMotionTracks(o, 1.0f)) {
+            o->act[2]++;
+        }
+        break;
+    case 7:
+        o->act[2]++;
+        or_primary_motion_track_flags_82(o);
+        Char_StartMotionRef(o, 0.0f, 4.0f, D_006D54F0);
+        break;
+    case 8:
+        if (Actor_AdvanceMotionTracks(o, 1.0f)) {
+            o->act[2] = 0xFF;
+        }
+        break;
+    case 9:
+    case 0xFF:
+        o->motionKind = 0;
+        o->actionFlags &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+        Actor_SetTrackRestartMarks(o);
+        break;
+    }
+}
+#endif
+
 /* Returns the room model number for entry id (below 16) of the room data's first table; 0 for a higher id.
    File 1 only. */
-s32 resolve_resource_byte_id_table16_00551650(u8 id) {
+s32 Room_ModelOfTableEntry(u8 id) {
     if (id >= 16) {
         return 0;
     }
@@ -398,7 +500,7 @@ Shot *Shot_Alloc(s32 last) {
 
 /* Hides a shot and gives it back to its pool.
    Both games. */
-void clear_pose_work_active_and_render_flags_then_return_pool_record(u8 *w) {
+void Shot_HideAndFree(u8 *w) {
     w[0] = 0;
     w[1] = 0;
     Shot_Free(w);
@@ -420,7 +522,7 @@ void Shot_ShowOnFirstFrame(DrawObjFull *o) {
 /* Ends the fade of a joint effect when its owner is gone (JointEffect_FadeOutWhenOwnerGone), then runs the effect's
    step.
    Both games. */
-void func_00554810(DrawObjFull *o) {
+void JointEffect_Update(DrawObjFull *o) {
     JointEffect_FadeOutWhenOwnerGone(o);
     D_006D5680[o->act[0]](o);
 }
@@ -436,7 +538,7 @@ void JointEffect_UpdateParts(DrawObjFull *o) {
 /* Step 8 of action 2: for a player's character, checks the zones and idle actions and returns 1 when one started.
    File 1 only. */
 s32 Char_ItemStep8ZoneCheck(DrawObjFull *o) {
-    if (o->type == 0) {
+    if (o->type == ACTOR_TYPE_PLAYER) {
         if (Char_CheckZonesAndIdle(o)) {
             return 1;
         }
@@ -447,7 +549,7 @@ s32 Char_ItemStep8ZoneCheck(DrawObjFull *o) {
 /* Step 12 of action 2: the same check as step 8, for a player's character.
    File 1 only. */
 s32 Char_ItemStep12ZoneCheck(DrawObjFull *o) {
-    if (o->type == 0) {
+    if (o->type == ACTOR_TYPE_PLAYER) {
         if (Char_CheckZonesAndIdle(o)) {
             return 1;
         }
@@ -459,7 +561,7 @@ s32 Char_ItemStep12ZoneCheck(DrawObjFull *o) {
    (mode 1), leaving out counts of 0; returns 0xFF when none does.
    Both games. */
 /* match: `q >= bestq` for the maximum search (the compare lands in v1, not $at). */
-u8 select_actor_inventory_slot_by_type_and_positive_quantity_candidate(DrawObjFull *o, u8 mode, u16 id) {
+u8 Char_FindItemPlaceByCount(DrawObjFull *o, u8 mode, u16 id) {
     u16 q;
     u8 slot;
     ItemSlot *e;
@@ -527,12 +629,15 @@ void PoseJob_Run(Job *j) {
 
 #ifdef VERSION_F2
     if (func_0058EBD0()) {
-#else
-    if (test_selected_control_lock_byte_or_player_BA0_mask80000_candidate()) {
-#endif
         j->step = 2;
         FIELD(j, s16, 0xC) = 0;
     }
+#else
+    if (Player_IsBusy()) {
+        j->step = 2;
+        FIELD(j, s16, 0xC) = 0;
+    }
+#endif
     if (p->isNpc == 0) {
         D_0048C019[0] = 3;
     }
@@ -593,7 +698,7 @@ void SlidingModel_FinishCycle(DrawObjFull *o) {
 
 /* In an online game, tells the other players about an enemy set (event 0x49), unless it is scripted.
    Both games. */
-void send_type49_record_event_with_ff_payload_candidate(EnemySet *rec) {
+void EnemySet_SendEvent49(EnemySet *rec) {
     if (is_session_submode_1_or_2()) {
         if (rec->scripted == 1) {
             return;
@@ -602,7 +707,7 @@ void send_type49_record_event_with_ff_payload_candidate(EnemySet *rec) {
         D_0071A001[0] = 6;
         D_0071A003[0] = rec->index;
         D_0071A004[0] = 0xFF;
-        func_001AF000(8, gNetMsg, 0, 4);
+        Session_SendMessage(8, gNetMsg, 0, 4);
     }
 }
 
@@ -614,7 +719,7 @@ void Job_EndKind20(void *j) {
 
 /* Sends this machine's player's job of kind 3 to step 7.
    File 1 only. */
-void request_matching_category_three_callback_phase_seven_candidate(void *h) {
+void Job_SendKind3ToStep7(void *h) {
     Job_SetStepOfOwnJob(h, 3, 7);
 }
 
@@ -633,7 +738,7 @@ void Job_EndRegistered(void *j) {
 /* Sets a push that moves a character to a point over a number of frames (at least 1), with no movement or turn per
    frame yet.
    File 1 only. */
-void Char_StartPush(DrawObjFull *o, f32 *pos, s32 frames) {
+void Char_StartPush(Person *o, f32 *pos, s32 frames) {
     s32 n = 1;
 
     if (frames != 0) {
@@ -650,7 +755,9 @@ void Char_StartPush(DrawObjFull *o, f32 *pos, s32 frames) {
 /* Once a frame, runs the room camera's special views: following a character who uses an item (kind 1) or goes
    through a door (kind 2), a timed forced camera (kinds 3 and 4) and a camera task with four values (kind 5).
    Both games. */
-#ifdef NON_MATCHING /* not matching: File 1: 145 instructions differ (original: 228), File 2: 160 instructions differ (original: 204) */
+/* not matching: File 1: 145 instructions differ (original: 228), File 2: 160 instructions differ (original: 204)
+   Both games. */
+#ifdef NON_MATCHING
 void RoomCamera_UpdateOverride(void) {
     ItemUse *f = &gRoomCameras;
     DrawObjFull *p = &gPlayers[gRoomCameras.player];
@@ -696,7 +803,7 @@ void RoomCamera_UpdateOverride(void) {
         switch (f->step) {
         case 0:
             f->step++;
-            RoomCam_Choose();
+            RoomCam_ChooseAndUpdate();
         case 1:
             if (p->motionKind == 0xA) {
                 o = create_callback_task(0, RoomCamera_RunItemOrDoorView);
@@ -772,13 +879,13 @@ void RoomCamera_UpdateOverride(void) {
         }
         break;
     }
-    RoomCam_Choose();
+    RoomCam_ChooseAndUpdate();
 }
 #endif
 
 /* Asks for the room camera's kind 5 view (started on the next frame) with four values.
    File 1 only. */
-void queue_camera_mode_five_task_parameters_and_clear_phase_candidate(s16 a, u8 b, s16 c, f32 d) {
+void Camera_AskForKind5View(s16 a, u8 b, s16 c, f32 d) {
     D_003AEF77[0] = b;
     D_003AEF7E[0] = c;
     D_003AEF75[0] = 5;
@@ -814,17 +921,17 @@ void RoomCamera_RememberRecord(s8 *p) {
 /* Clears the work area of the cutscene camera.
    Both games. */
 void CutWork_Clear(void) {
-    memset(&D_0035FF60, 0, sizeof(CutWork));
+    memset(&gMsgCut, 0, sizeof(CutWork));
 }
 
 /* A zone's function: a player's character that steps in sets the room flag bit that the zone names, when its id is
    0.
    Both games. */
 void Zone_SetRoomBitOnEntry(Zone *z) {
-    if (((DrawObjFull *)z->who)->type == 0) {
+    if (((DrawObjFull *)z->who)->type == ACTOR_TYPE_PLAYER) {
         switch (z->u.id) {
         case 0:
-            set_scene_auxiliary_work_bit_by_signed_index_candidate(z->unk48);
+            set_bit_in_719628(z->unk48);
             break;
         case 1:
             break;
@@ -837,9 +944,9 @@ void Zone_SetRoomBitOnEntry(Zone *z) {
    Both games. */
 void Zone_SetOrClearRoomBit(Zone *z) {
     if (z->unk44 != 0) {
-        set_scene_auxiliary_work_bit_by_signed_index_candidate(z->unk48);
+        set_bit_in_719628(z->unk48);
     } else {
-        clear_scene_auxiliary_work_bit_by_signed_index_candidate(z->unk48);
+        clear_bit_in_719628(z->unk48);
     }
     if (z->unk4C == 0) {
         z->on = 0;
@@ -880,14 +987,59 @@ void func_005A7D30(DrawObjFull *o) {
             o->act[0] = 3;
         }
     }
-    func_005A7D80();
+    Task_FlickerThenFadeLight();
 }
 
 /* Passes straight on to the common effect update.
    File 1 only. */
 void func_005A7D70(void) {
-    func_005A7D80();
+    Task_FlickerThenFadeLight();
 }
+
+#ifdef VERSION_F1
+/* The task of a flickering light (the one func_005A7D30 and func_005A7D70 pass on to): for 44 frames (22 at half
+   rate) its red and green swing with a sine of the phase around D_00239CF4 and D_00239CF8, then they fade to
+   nothing over 20 frames (10), and the light is freed and the task ends.
+   File 1 only. */
+void Task_FlickerThenFadeLight(FlickerTask *task) {
+    FlickerLight *l = task->light;
+    f32 *from = task->from;
+
+    switch (task->state) {
+    case 0:
+        task->state++;
+        task->flickerTime = gOptions.halfRate ? 0x16 : 0x2C;
+        task->phase = gOptions.halfRate ? 0xF : 0x1E;
+        task->fadeLeft = gOptions.halfRate ? 0xA : 0x14;
+        task->fadeTime = task->fadeLeft;
+        /* fall through */
+    case 1:
+        if (--task->phase < 0) {
+            task->phase = gOptions.halfRate ? 0xF : 0x1E;
+        }
+        l->color[0] = D_00239CF4 + D_00239CF0 * Angle_SinEighthTurns(task->phase & 7);
+        l->color[1] = D_00239CF8 + D_00239CF0 * Angle_SinEighthTurns(task->phase & 7);
+        if (--task->flickerTime < 0) {
+            from[0] = l->color[0];
+            from[1] = l->color[1];
+            task->state++;
+        }
+        break;
+    case 2:
+        if (--task->fadeLeft < 0) {
+            task->state++;
+            break;
+        }
+        l->color[0] = from[0] * ((f32)task->fadeLeft / (f32)task->fadeTime);
+        l->color[1] = from[1] * ((f32)task->fadeLeft / (f32)task->fadeTime);
+        break;
+    case 3:
+        Light_FreeSlot(l);
+        Task_Free(task);
+        break;
+    }
+}
+#endif
 
 /* Each frame, holds the room camera on this machine's player: behind and turning with the character while it uses
    an item (kind 1), or looking through the door it opens (kind 2). Ends when the forced camera ends.
@@ -909,15 +1061,15 @@ void RoomCamera_RunItemOrDoorView(CamFollow *t) {
         case 0:
             t->step++;
             flmatGetTrans((f32 *)&gCamera.target, (f32 *)p->model->unk82C);
-            func_003404F0((f32 *)&gCamera.target, (f32 *)&gCamera.target, D_006D7AC0);
-            if (p->condition != 2) {
+            Vec3_Add((f32 *)&gCamera.target, (f32 *)&gCamera.target, D_006D7AC0);
+            if (p->condition != CONDITION_DANGER) {
                 *(Vec3 *)a = *(Vec3 *)D_006D7ACC;
             } else {
                 *(Vec3 *)a = *(Vec3 *)D_006D7AD8;
             }
-            func_00340310(0, p->unk92, 0, m);
+            Mtx_SetAngles(0, p->unk92, 0, (Mat44 *)m);
             flvecApplyMat33(b, a, m);
-            func_003404F0((f32 *)&gCamera.pos, b, (f32 *)&gCamera.target);
+            Vec3_Add((f32 *)&gCamera.pos, b, (f32 *)&gCamera.target);
             gCamera.fov = D_0023A918;
             gCamera.roll = 0;
             flmatInvert(t->m, m);
@@ -928,16 +1080,16 @@ void RoomCamera_RunItemOrDoorView(CamFollow *t) {
             Vec3_Sub(b, b, t->at);
             flvecApplyMat33(a, b, t->m);
             a[0] = a[1] = 0.0f;
-            func_00340310(0, p->unk92, 0, m);
+            Mtx_SetAngles(0, p->unk92, 0, (Mat44 *)m);
             flvecApplyMat33(b, a, m);
-            func_003404F0((f32 *)&gCamera.target, t->at, b);
-            if (p->condition != 2) {
+            Vec3_Add((f32 *)&gCamera.target, t->at, b);
+            if (p->condition != CONDITION_DANGER) {
                 *(Vec3 *)a = *(Vec3 *)D_006D7ACC;
             } else {
                 *(Vec3 *)a = *(Vec3 *)D_006D7AD8;
             }
             flvecApplyMat33(b, a, m);
-            func_003404F0((f32 *)&gCamera.pos, b, (f32 *)&gCamera.target);
+            Vec3_Add((f32 *)&gCamera.pos, b, (f32 *)&gCamera.target);
             break;
         }
         break;
@@ -948,7 +1100,7 @@ void RoomCamera_RunItemOrDoorView(CamFollow *t) {
             d = Zone_FindDoor(Room_FindModelIndex((u8)p->doorModel));
             flmatGetTrans(b, (f32 *)(D_00470090 + (u8)p->doorModel * 64 + 0xB20));
 #ifdef VERSION_F2
-            if (p->condition != 2) {
+            if (p->condition != CONDITION_DANGER) {
                 b[1] += D_00249800 * p->scale[1];
                 flvecApplyMat33(a, D_006D7A60[d->unk54], (f32 *)(D_00470090 + (u8)p->doorModel * 64 + 0xB20));
             } else {
@@ -959,9 +1111,9 @@ void RoomCamera_RunItemOrDoorView(CamFollow *t) {
             b[1] += 95.0f * p->scale[1];
             flvecApplyMat33(a, D_006D7A60[d->unk54], (f32 *)(D_00470090 + (u8)p->doorModel * 64 + 0xB20));
 #endif
-            func_003404F0((f32 *)&gCamera.pos, b, a);
+            Vec3_Add((f32 *)&gCamera.pos, b, a);
             flvecApplyMat33(a, D_006D7A90[d->unk54], (f32 *)(D_00470090 + (u8)p->doorModel * 64 + 0xB20));
-            func_003404F0((f32 *)&gCamera.target, b, a);
+            Vec3_Add((f32 *)&gCamera.target, b, a);
 #ifdef VERSION_F2
             gCamera.fov = D_24980A;
 #else
@@ -1035,10 +1187,11 @@ Obj250L *Effect_FindFirstOfKind(s32 kind) {
     return p;
 }
 
+/* NOT USED BY FILE 2: its own is in game/player/player_interaction_checks_f2.c. */
 /* Tells whether a character cannot do an action now (what: 1 pick up, 3, 9, 6, 7): its status forbids it, it is not
    standing, or it is too busy to use an item (kind 7 is also refused on a floor of kind 1).
    File 1 only. */
-s32 test_actor_flags_and_mode_specific_resource_action_blocking_candidate(DrawObjFull *o, u8 what) {
+s32 Char_ItemActionBlocked(DrawObjFull *o, u8 what) {
     s32 f = o->status;
 
     if (f & 0x160) {
@@ -1061,12 +1214,12 @@ s32 test_actor_flags_and_mode_specific_resource_action_blocking_candidate(DrawOb
     case 1:
     case 3:
     case 6:
-        if (test_actor_substate_blocks_resource_action_with_auxiliary_mode_exception_candidate(o, what) != 0) {
+        if (Char_TooBusyToUseItem(o, what) != 0) {
             return 1;
         }
         break;
     case 7:
-        if (test_actor_substate_blocks_resource_action_with_auxiliary_mode_exception_candidate(o, what) != 0) {
+        if (Char_TooBusyToUseItem(o, what) != 0) {
             return 1;
         }
         if (o->floorKind == 1) {
@@ -1115,7 +1268,7 @@ void func_005E8600(void) {
 }
 
 #ifdef VERSION_F2
-s32 f2_func_00688010(Thing *t);
+s32 Zombie_IsDeadAndFlaggedB(Thing *t);
 #endif
 
 /* While its enemy set is flagged to wither, an enemy that is standing (action 1, or action 2 at step 7) loses 5
@@ -1169,16 +1322,20 @@ void Enemy_Wither(Thing *t) {
             t->act[1] = 2;
             t->posture = 1;
 #ifdef VERSION_F2
-            if (f2_func_00688010(t)) {   /* File 2's own version */
-#else
-            if (Enemy_HasNoHealthAndSetFlagged(t)) {
-#endif
+            if (Zombie_IsDeadAndFlaggedB(t)) {   /* File 2's own version */
                 m = 0xB;
             } else {
                 m = 2;
             }
+#else
+            if (Enemy_HasNoHealthAndSetFlagged(t)) {
+                m = 0xB;
+            } else {
+                m = 2;
+            }
+#endif
         }
-        refresh_actor_control_and_store_explicit_substate_candidate(t, m);
+        Enemy_StartReactionTimerAtStep(t, m);
         gEnemySets[t->set].dead = 1;
         t->act[0] = 3;
         t->act[2] = 0;
@@ -1199,14 +1356,14 @@ void Overlay_EmptyStub(void) {
 void Zone_StepShutterHit(ShutterZone *z) {
     DrawObjFull *o = z->who;
 
-    if (o->type != 0) {
+    if (o->type != ACTOR_TYPE_PLAYER) {
         return;
     }
     switch (z->kind) {
     case 2:
         o->doorAction = 0x2A;
         z->lock = 200;
-        clear_gameplay_ui_owner_gate_and_close_candidate();
+        ItemMenu_CloseStatus();
         o->doorPending = 1;
         break;
     case 6:

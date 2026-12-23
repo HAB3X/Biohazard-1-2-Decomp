@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > batch_gameplay_step.h */
 #ifndef BATCH_GAMEPLAY_STEP_H
 #define BATCH_GAMEPLAY_STEP_H
 
@@ -13,7 +14,7 @@
 #include "model.h"
 #include "object.h"
 
-typedef struct ObjAnim ObjAnim;
+typedef struct ModelMotion ModelMotion;
 typedef struct EffectChild EffectChild;
 
 typedef struct {
@@ -76,7 +77,7 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x34];
-    ObjAnim **model;
+    ModelMotion **model;
     u8 pad38[0x1F4 - 0x38];
     PoseLayerSlot layers[4];
     u8 pad274[0x4E4 - 0x274];
@@ -132,7 +133,7 @@ typedef struct {
     u8 pad0[8];
     u8 act[4];
     u8 padC[0x548 - 0xC];
-    s16 unk548;
+    s16 actionFlags;
     u8 pad54A[5];
     u8 motionKind;
     u8 pad550[0xB9C - 0x550];
@@ -149,23 +150,23 @@ extern ScenarioFlagQuad D_006D5EC0[];
 extern s32 gScriptCounters[];
 extern u8 D_0048BF7E[];
 
-void spawn_random_resource_periodic_effect_and_update_packed_cycle_candidate(f32 *pos, s16 *wait);
+void Effect_SpawnGlint(f32 *pos, s16 *wait);
 Obj250L *Effect_Spawn(
     Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update);
 void Effect_UpdateWithSound(EffectChild *p);
-void dispatch_actor_category_cleanup_candidate(DrawObjFull *o, f32 speed);
-s8 advance_and_evaluate_actor_animation_channel_in_bank_candidate(DrawObjFull *o, u16 layer, f32 speed, s32 which);
-void blend_actor_primary_and_secondary_channel_nodes_candidate(DrawObjFull *o, u16 layer, f32 w, f32 inv);
-void consume_model_root_translation_delta(DrawObjFull *o, ObjAnim *a);
+void Actor_RunMotionEvents(DrawObjFull *o, f32 speed);
+s8 Actor_AdvanceTrackAndEvaluate(DrawObjFull *o, u16 layer, f32 speed, s32 which);
+void Actor_BlendTracks(DrawObjFull *o, u16 layer, f32 w, f32 inv);
+void consume_model_root_translation_delta(DrawObjFull *o, ModelMotion *a);
 u8 Char_IsOutOfGame(DrawObjFull *p, s32 a);
 s32 Char_CheckNothingAfterStickFlick(DrawObjFull *o);
-s32 lookup_actor_current_descriptor_motion_variant_entry_candidate(DrawObjFull *o, s32 x);
-s8 reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(DrawObjFull *o);
+s32 Char_LookUpMotionVariantEntry(DrawObjFull *o, s32 x);
+s8 Player_ReduceMashCount(DrawObjFull *o);
 void Char_Recover(DrawObjFull *o, s32 what);
 s32 is_locally_controlled_actor(DrawObjFull *o);
-void clear_gameplay_ui_owner_gate_and_close_candidate(void);
-s32 refresh_actor_b9b_class_from_flags_and_percentage_candidate(DrawObjFull *obj);
-void set_actor_flag400_and_reset_motion_candidate(DrawObjFull *o);
+void ItemMenu_CloseStatus(void);
+s32 Player_SetHealthClass(DrawObjFull *obj);
+void Char_DropHeldAndSetFlag400(DrawObjFull *o);
 
 void Eff_StepBonePeriodicD0(Obj250L *fxIn);
 void Eff_SpawnJitterBurst7B(void *owner, f32 *pos, s32 baseDelay,

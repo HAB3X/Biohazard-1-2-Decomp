@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > func_00BE4118.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BE4118.c */
 /* netdnas: feeds data to the public-key cipher chosen at Init and translates its status. */
 
 #include "rcom/netdnas_bsafe.h"

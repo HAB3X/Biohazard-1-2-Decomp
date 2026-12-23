@@ -8,7 +8,7 @@
 char * Libc_Strcpy__as_strcpy(char *, const char *) __asm__("strcpy");
 typedef struct { int x; char pad[0x894]; } E2BA790;
 extern E2BA790 D_002688D4[];
-extern int test_libmc2_handle_dbc_dma_socket_ready_class(int);
+extern int test_libmc2_dbc_connection_ready(int);
 extern int _make_path(int, char *, char *);
 extern int isCorrFname(char *);
 extern int isCorrNameSize(char *);
@@ -16,7 +16,7 @@ extern char *strchr(const char *, int);
 extern char *strrchr(const char *, int);
 extern int _sceMcFatSearchFile(int, char *, unsigned short *, int *, int *);
 extern int _SetEntryByPos(int, unsigned short *, int, int);
-extern int flush_and_invalidate_libmc2_bulk_cluster_cache_even_on_write_failure(int);
+extern int flush_libmc2_cluster_cache(int);
 
 /* Renames a file or directory; the new name must not exist yet. */
 // src: SYPHON src/lib/func_002BA790.c _sceMcFatRename
@@ -26,7 +26,7 @@ int _sceMcFatRename(int idx, char *path, char *newname) {
     char buf[0x80];
     int x, y;
     int r;
-    if (!test_libmc2_handle_dbc_dma_socket_ready_class(idx)) return 0x81010013;
+    if (!test_libmc2_dbc_connection_ready(idx)) return 0x81010013;
     if (D_002688D4[idx].x == 0) return 0x8101006F;
     if (!_make_path(idx, path, name)) return 0x81010016;
     if (strchr(newname, '/')) return 0x81010016;
@@ -43,5 +43,5 @@ int _sceMcFatRename(int idx, char *path, char *newname) {
     Libc_Strcpy__as_strcpy((char *)st + 0x40, newname);
     r = _SetEntryByPos(idx, st, x, y);
     if (r) return r;
-    return flush_and_invalidate_libmc2_bulk_cluster_cache_even_on_write_failure(idx) ? 0 : 0x8101006F;
+    return flush_libmc2_cluster_cache(idx) ? 0 : 0x8101006F;
 }

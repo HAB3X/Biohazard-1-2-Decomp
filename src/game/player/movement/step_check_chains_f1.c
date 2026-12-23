@@ -43,17 +43,17 @@ s32 Char_WaitForServerAnswer(DrawObjFull *o) {
     case 3:
         if (o->act[3] == 1) {
             o->act[2] = 4;
-            serialize_actor_state_message_candidate(o, 1);
+            Char_SendUpdate(o, 1);
             return 1;
         }
         left = o->timer0 - 1;
         o->timer0 = left;
         if (left == 0 || o->act[3] == 2) {
             o->motionKind = 0;
-            o->unk548 &= ~1;
+            o->actionFlags &= ~1;
             Char_StartActionSub(o, 1, 0, 1);
             Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            activate_actor_animation_track_banks(o);
+            Actor_SetTrackRestartMarks(o);
             return 1;
         }
         break;

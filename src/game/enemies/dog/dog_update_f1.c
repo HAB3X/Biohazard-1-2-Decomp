@@ -16,11 +16,13 @@
 #include "enemy.h"
 #include "dog.h"
 #include "enemy_update.h"
+#include "capcom/objhead.h"
+#include "enemy_ai.h"
+#include "enemy_splash.h"
+#include "actord.h"
+#include "game_enemies_dog_decls.h"
+#include "enums/act_dog.h"
 
-/* Four angles, copied at once. */
-typedef struct {
-    s16 v[4];
-} Rot4;
 
 /* The dog's own fields, which thing.h does not have yet. */
 typedef struct {
@@ -28,38 +30,32 @@ typedef struct {
     f32 vel[3];              /* 0xC0: how far it moved this frame */
     u8 padCC[0xCD8 - 0xCC];
     u8 slots[0x10];          /* 0xCD8 */
-} Dog;
+} UpdateDog;
 
-extern void (*D_006DA8A0[])(Thing *t); /* its actions */
 
 void Dog_StartStepTimers(Thing *t);
-f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 mask);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s8 n);
-void Enemy_DecayKnockDown(Thing *t);
-void enqueue_work_pointer_with_tags2_7(Thing *t);
 f32 func_3400C0(s32 angle);
 f32 func_340100(s32 angle);
-void func_3404F0(f32 *out, f32 *a, f32 *b);
+void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 void Enemy_RunKnockbacks();
-void Thing_UpdateTargetRelation(Thing *t, void *target);
 
 /* Runs the dog for one frame: remembers where it was, answers a hit, runs its action, moves it by its motion and tells
    the other players when its action changed.
    File 1 only. */
 void Dog_Update(Thing *t) {
-    Dog *dog = (Dog *)t;
+    UpdateDog *dog = (UpdateDog *)t;
     s32 result;
 
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
     *(Rot4 *)t->prevRot = *(Rot4 *)t->rot;
     t->moveFlags = 0x10;
     t->noFloor = 0;
-    t->unkC82 = 0;
+    t->skipRootMotion = 0;
     t->noHitTimer = 0;
     t->tellOthers = 0;
     t->pickup = t->targetIndex;
     t->enemyFlags &= ~0x100;
-    Thing_UpdateTargetRelation(t, t->target);
+    Enemy_UpdateTargetRelation(t, t->target);
     Enemy_DecayKnockDown(t);
     if (t->hitPending != 0) {
         result = Dog_TakeHit(t) & 0xFF;
@@ -67,7 +63,7 @@ void Dog_Update(Thing *t) {
             if (result == 1) {
                 Dog_StartStepTimers(t);
             }
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 2);
+            Enemy_SendChangedMessage(t, 2);
         }
     }
     if (t->hp <= 0) {
@@ -77,7 +73,7 @@ void Dog_Update(Thing *t) {
     }
     t->unkC29 = t->posture;
     D_006DA8A0[t->act[0]](t);
-    if (t->unkC82 == 0) {
+    if (t->skipRootMotion == 0) {
         Dog_MoveByMotionStep(t);
     } else {
         memset(dog->vel, 0, sizeof(dog->vel));
@@ -85,14 +81,14 @@ void Dog_Update(Thing *t) {
     Dog_PitchToSlope(t);
     enqueue_work_pointer_with_tags2_7(t);
     Enemy_RunKnockbacks(t, D_006DA968, dog->slots);
-    conditionally_encode_actor_action_and_flush_changed_record_candidate(t, t->tellOthers);
+    Enemy_SendChangedMessage(t, t->tellOthers);
 }
 
 /* Looks at the floor 60 units ahead in the direction the dog moves: 2 when that floor or the one it stands on is of
    kind 1, 1 when it is more than 5 higher or lower, else 0.
    File 1 only. */
 s8 Dog_ClassifyFloorAhead(Thing *t) {
-    Dog *dog = (Dog *)t;
+    UpdateDog *dog = (UpdateDog *)t;
     u8 kind;
     f32 ahead[3];
     f32 dir[3];
@@ -106,7 +102,7 @@ s8 Dog_ClassifyFloorAhead(Thing *t) {
     }
     floorHeight = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
     Vec3_Scale(dir, dog->vel, 60.0f / len);
-    func_3404F0(ahead, dir, t->pos);
+    Vec3_Add(ahead, dir, t->pos);
     ahead[1] = Coll_GetFloorHeight(ahead, &kind, 0xFF);
     height = ahead[1];
     if (kind == 1 || t->floorKind == 1) {
@@ -123,10 +119,10 @@ s8 Dog_IsDropAheadTowardTarget(Thing *t) {
     u8 kind;
     s32 angle;
 
-    angle = (s16)Enemy_GetRawPlayerAngle(t, ((Thing *)t->target)->kind);
+    angle = (s16)Enemy_GetRawPlayerAngle(&t->actor, ((Thing *)t->target)->kind);
     if (t->prevAct[0] == 3 && t->prevAct[1] == 4) {
         angle = (s16)(angle + 0x4000);
-    } else if (t->act[0] == 2 && t->act[1] == 2) {
+    } else if (t->act[0] == DOG_ACT_ATTACK && t->act[1] == 2) {
         angle = (s16)(angle + 0x4000);
     }
     probe[0] = t->pos[0] + 60.0f * func_3400C0(angle);

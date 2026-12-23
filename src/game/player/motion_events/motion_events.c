@@ -13,74 +13,50 @@
 #include "job.h"
 #include "zonerec.h"
 #include "relation.h"
+#include "actor_step.h"
+#include "door_slot_tasks.h"
+#include "game_not_sorted_yet_decls.h"
+#include "motion_events_decls.h"
+#include "enums/character.h"
+#include "enums/actor_type.h"
 
 /* (weapon flags, gWeapons: 0x20 ...) */
-typedef struct {
-    u32 flags;
-    u8 unk4[0x40];
-} MotWeapon;
 
-extern MotWeapon gWeapons[];
 void Char_PlayMotionSet0Events(DrawObjFull *o, f32 speed);
 void Char_PlayMotionSet1Events(DrawObjFull *o, f32 speed);
-void MotionEvents_Set2(DrawObjFull *o, f32 speed);
-void dispatch_ce_three_motion_indexed_surface(DrawObjFull *o, f32 speed);
-void dispatch_ce_four_motion_indexed_surface(DrawObjFull *o, f32 speed);
-void dispatch_ce_five_motion_events(DrawObjFull *o, f32 speed);
-void dispatch_ce_six_primary(DrawObjFull *o, f32 speed);
-void MotionEvents_Set7(DrawObjFull *o, f32 speed);
-void dispatch_ce_eight_motion_surface(DrawObjFull *o, f32 speed);
-void dispatch_ce_nine_motion_indexed_surface(DrawObjFull *o, f32 speed);
 void MotionEvents_00570310(DrawObjFull *o, f32 speed);
-void dispatch_extended_actor_ce_effect_sparse_types_to_fifteen_handlers(DrawObjFull *o, f32 speed);
+void Char_RunMotionEvents(DrawObjFull *o, f32 speed);
 
-/* Item motions' timed events (sounds and effects at frames), by the motion (unk212) and the
-   second motion (unk1F2). */
-void MotEvent_Footstep(s32 frame, DrawObjFull *o, s32 se, f32 speed);
-
-void MotEvent_Sound(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed);
-void emit_actor_1b8c70_event_on_frame_crossing_candidate(s32 frame, DrawObjFull *o, s32 unused, s32 se, f32 speed);
-void MotEvent_Attack(s32 frame, DrawObjFull *o, s32 what, s32 b, f32 speed);
-void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed);
-void MotEvent_Footstep0(s32 frame, DrawObjFull *o, s32 a, f32 speed);
-void create_actor_effect_callback_after_resource_frame_crossing_candidate(s32 frame, DrawObjFull *o, s32 unused, f32 speed);
-void emit_alternate_actor_audio_range_on_frame_crossing_candidate(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed);
-void emit_model_node_audio_selector_on_frame_crossing_candidate(s32 frame, DrawObjFull *o, s32 a, f32 speed);
-void emit_position_audio_event_on_frame_crossing_candidate(s32 frame, DrawObjFull *o, s32 a, f32 speed);
-void dispatch_actor_6b4420_control_on_frame_crossing_candidate(s32 frame, DrawObjFull *o, s32 a, s32 unused, f32 speed);
-void dispatch_additional_bank_one_motion_audio_and_effect_schedules_candidate(DrawObjFull *o, f32 speed);
-void alternate_motion3_35_node14_effect_profile1_at_frame1a_candidate(DrawObjFull *o);
-void dispatch_eighteen_paired_motion_audio_node_effect_schedules_candidate(DrawObjFull *o, f32 speed);
+void MotEvent_SetHeldWeaponEffectTimer(s32 frame, DrawObjFull *o, s32 unused, f32 speed);
+void MotEvent_SelectWeaponMotionSet(s32 frame, DrawObjFull *o, s32 a, s32 unused, f32 speed);
+void MotEvent_RunSecondTrackMotions(DrawObjFull *o, f32 speed);
+void start_effect_for_motion_3_or_0x35(DrawObjFull *o);
+void MotEvent_RunEighteenPairedMotions(DrawObjFull *o, f32 speed);
 void dispatch_five_paired_motion_node15(DrawObjFull *o, f32 speed);
 void dispatch_four_paired_motion_kind2_audio(DrawObjFull *o, f32 speed);
 void dispatch_four_paired_motion_node14(DrawObjFull *o, f32 speed);
-void dispatch_long_paired_motion_node_audio_and_effect41_schedules_candidate(DrawObjFull *o, f32 speed);
+void MotEvent_RunLongPairedMotions(DrawObjFull *o, f32 speed);
 void dispatch_six_paired_motion_node_audio(DrawObjFull *o, f32 speed);
 void dispatch_three_paired_motion_node(DrawObjFull *o, f32 speed);
-void motion12_44_node14_effect_profile1_at_frame12_candidate(DrawObjFull *o);
+void MotEvent_Effect14AtFrame12(DrawObjFull *o);
 void motion1_2_kind2_audio_at_variant_frame(DrawObjFull *o, f32 speed);
 void motion1_2_paired_kind2_audio(DrawObjFull *o, f32 speed);
 void motion1_4_node_effect_profile1_schedules(DrawObjFull *o, f32 speed);
-void motion3_35_node14_effect_profile1_at_frame1a_candidate(DrawObjFull *o);
+void MotEvent_Effect14AtFrame1A(DrawObjFull *o);
 void motion_event_callback_59fca0_no_op(void);
 void motion_event_callback_5a04e0_no_op(void);
-void spawn_node41_effect_on_bank_one_animation_crossing_candidate(s32 frame, DrawObjFull *o, s32 a, f32 speed);
-s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, s32 layer, f32 frame, f32 speed);
-void func_005A8590(void);
 
 /* The position of bone 15 of o's model. */
 #define BONE_15_POS(o) (((Mat44 **)((u8 *)(o)->model + 0x820))[15]->m[3])
-extern u8 D_00472F10[];
-void request_bank1_sound_no_owner(void *p, s32 a);
 
-/* A character's own step for its current motion's set (another character's: dispatch_extended_actor_ce_effect_sparse_types_to_fifteen_handlers).
+/* A character's own step for its current motion's set (another character's: Char_RunMotionEvents).
    Both games. */
-void dispatch_actor_ce_effect(DrawObjFull *o, f32 speed) {
+void MotionEvents_Dispatch(DrawObjFull *o, f32 speed) {
     switch (o->motionSource) {
     case 0:
         break;
     case 0xFF:
-        dispatch_extended_actor_ce_effect_sparse_types_to_fifteen_handlers(o, speed);
+        Char_RunMotionEvents(o, speed);
         return;
     }
     switch (o->motionSourceArg) {
@@ -94,25 +70,25 @@ void dispatch_actor_ce_effect(DrawObjFull *o, f32 speed) {
         MotionEvents_Set2(o, speed);
         break;
     case 3:
-        dispatch_ce_three_motion_indexed_surface(o, speed);
+        MotionEvents_Set3(o, speed);
         break;
     case 4:
-        dispatch_ce_four_motion_indexed_surface(o, speed);
+        MotionEvents_Set4(o, speed);
         break;
     case 5:
-        dispatch_ce_five_motion_events(o, speed);
+        MotionEvents_Set5(o, speed);
         break;
     case 6:
-        dispatch_ce_six_primary(o, speed);
+        MotionEvents_Set6(o, speed);
         break;
     case 7:
         MotionEvents_Set7(o, speed);
         break;
     case 8:
-        dispatch_ce_eight_motion_surface(o, speed);
+        MotionEvents_Set8(o, speed);
         break;
     case 9:
-        dispatch_ce_nine_motion_indexed_surface(o, speed);
+        MotionEvents_Set9(o, speed);
         break;
     case 10:
         MotionEvents_00570310(o, speed);
@@ -123,13 +99,13 @@ void dispatch_actor_ce_effect(DrawObjFull *o, f32 speed) {
 
 /* Runs the motion event handler of the motion set a character uses (unkCE1).
    File 1 only. */
-void dispatch_extended_actor_ce_effect_sparse_types_to_fifteen_handlers(DrawObjFull *o, f32 speed) {
+void Char_RunMotionEvents(DrawObjFull *o, f32 speed) {
     switch (o->motionSourceArg) {
     case 0:
-        motion3_35_node14_effect_profile1_at_frame1a_candidate(o);
+        MotEvent_Effect14AtFrame1A(o);
         break;
     case 1:
-        dispatch_eighteen_paired_motion_audio_node_effect_schedules_candidate(o, speed);
+        MotEvent_RunEighteenPairedMotions(o, speed);
         break;
     case 2:
         dispatch_three_paired_motion_node(o, speed);
@@ -138,7 +114,7 @@ void dispatch_extended_actor_ce_effect_sparse_types_to_fifteen_handlers(DrawObjF
         motion_event_callback_59fca0_no_op();
         break;
     case 0xC:
-        motion12_44_node14_effect_profile1_at_frame12_candidate(o);
+        MotEvent_Effect14AtFrame12(o);
         break;
     case 0x10:
         motion1_4_node_effect_profile1_schedules(o, speed);
@@ -147,10 +123,10 @@ void dispatch_extended_actor_ce_effect_sparse_types_to_fifteen_handlers(DrawObjF
         dispatch_five_paired_motion_node15(o, speed);
         break;
     case 0x14:
-        alternate_motion3_35_node14_effect_profile1_at_frame1a_candidate(o);
+        start_effect_for_motion_3_or_0x35(o);
         break;
     case 0x16:
-        dispatch_long_paired_motion_node_audio_and_effect41_schedules_candidate(o, speed);
+        MotEvent_RunLongPairedMotions(o, speed);
         break;
     case 0x1A:
         motion1_2_kind2_audio_at_variant_frame(o, speed);
@@ -177,26 +153,25 @@ void dispatch_extended_actor_ce_effect_sparse_types_to_fifteen_handlers(DrawObjF
 /* For class 2 actors, starts a callback task when an animation event crosses the given frame.
    Both games. */
 void create_class_two_actor_callback(s32 frame, DrawObjFull *o, f32 speed) {
-    if (o->character == 2) {
-        if (animation_event_crosses_frame_candidate_00543460(o, 1, (f32)frame, speed)) {
+    if (o->character == CHARACTER_JIM) {
+        if (Motion_PassesFrame(o, 1, (f32)frame, speed)) {
             create_callback_task(o, func_005A8590);
         }
     }
 }
 
 #ifdef VERSION_F2
-s32 func_00543FD0(u8 a, u8 b);
 
 /* Plays the sound for what a door does (kind 0 or 1) and its model, at its bone 15.
    File 2 only. */
-void emit_model_node_audio_selected_by_kind_and_surface_table_candidate(DrawObjFull *o, s32 kind) {
+void Door_PlayDoorSound(DrawObjFull *o, s32 kind) {
     request_bank1_sound_no_owner(BONE_15_POS(o), func_00543FD0((u8)o->doorModel, kind));
 }
 #else
 /* Plays the sound for what a door does (kind 0 or 1) and its model (8 higher for those D_00472F10 says), at its
    bone 15.
    File 1 only. */
-void emit_model_node_audio_selected_by_kind_and_surface_table_candidate(DrawObjFull *o, u16 kind) {
+void Door_PlayDoorSound(DrawObjFull *o, u16 kind) {
     s32 snd = 0;
 
     switch (kind) {
@@ -221,11 +196,12 @@ void emit_model_node_audio_selected_by_kind_and_surface_table_candidate(DrawObjF
 #endif
 
 /* NOT USED BY FILE 2: its own is in game/player/motion_events/motion_set_events_f2.c. */
-/* Requests the sounds, effects and footsteps of the player character's motions as their listed frames pass: first by the motion of layer 0
+/* Requests the sounds, effects and footsteps of the player character's motions as their listed frames pass: first by
+   the motion of layer 0
    (unk1F2), then by the motion of layer 1 (unk212), then the common motion event pass.
    File 1 only. */
 void Char_PlayMotionSet0Events(DrawObjFull *o, f32 speed) {
-    switch (o->unk1F2) {
+    switch (o->motionTracks[0].motion) {
     case 0xA0:
         MotEvent_Footstep0(0xE, o, 0, speed);
         MotEvent_Footstep0(0x2E, o, 0, speed);
@@ -276,7 +252,7 @@ void Char_PlayMotionSet0Events(DrawObjFull *o, f32 speed) {
         break;
     }
     {
-        switch (o->unk212) {
+        switch (o->motionTracks[1].motion) {
         case 0x65:
             MotEvent_Footstep(0x1A, o, 0, speed);
             MotEvent_Footstep(0x46, o, 0, speed);
@@ -300,10 +276,10 @@ void Char_PlayMotionSet0Events(DrawObjFull *o, f32 speed) {
             MotEvent_Footstep(0x3C, o, 0, speed);
             MotEvent_Footstep(0x60, o, 0, speed);
             MotEvent_Footstep(0x82, o, 0, speed);
-            if (o->type == 0) {
+            if (o->type == ACTOR_TYPE_PLAYER) {
                 MotEvent_Sound(0x58, o, 2, 8, speed);
             } else {
-                emit_alternate_actor_audio_range_on_frame_crossing_candidate(0x58, o, 0, 5, speed);
+                request_bank13_sound_on_frame(0x58, o, 0, 5, speed);
             }
             MotEvent_Effect(0x1A, o, 6, 0x81, 0, speed);
             MotEvent_Effect(0x3C, o, 6, 0x82, 0, speed);
@@ -480,15 +456,15 @@ void Char_PlayMotionSet0Events(DrawObjFull *o, f32 speed) {
         case 0xD7:
             MotEvent_Footstep(0xC, o, 0, speed);
             MotEvent_Attack(0x12, o, 1, 0, speed);
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x12, o, 0, 0, speed);
+            request_sound_on_frame_crossing(0x12, o, 0, 0, speed);
             break;
         case 0xFC:
             MotEvent_Attack(0x12, o, 1, 0, speed);
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x12, o, 0, 0, speed);
+            request_sound_on_frame_crossing(0x12, o, 0, 0, speed);
             break;
         case 0xFD:
             MotEvent_Attack(0x12, o, 1, 0, speed);
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x12, o, 0, 0, speed);
+            request_sound_on_frame_crossing(0x12, o, 0, 0, speed);
             break;
         case 0xE3:
             MotEvent_Footstep(0xC, o, 0, speed);
@@ -552,10 +528,10 @@ void Char_PlayMotionSet0Events(DrawObjFull *o, f32 speed) {
             MotEvent_Footstep(0xB8, o, 0, speed);
             break;
         case 0x158:
-            emit_model_node_audio_selector_on_frame_crossing_candidate(0x24, o, 0, speed);
+            door_sound_on_frame_crossing(0x24, o, 0, speed);
             break;
         case 0x159:
-            emit_model_node_audio_selector_on_frame_crossing_candidate(0x24, o, 0, speed);
+            door_sound_on_frame_crossing(0x24, o, 0, speed);
             break;
         case 0x15A:
         case 0x15B:
@@ -565,10 +541,10 @@ void Char_PlayMotionSet0Events(DrawObjFull *o, f32 speed) {
             }
             break;
         case 0x15C:
-            emit_model_node_audio_selector_on_frame_crossing_candidate(0x24, o, 0, speed);
+            door_sound_on_frame_crossing(0x24, o, 0, speed);
             break;
         case 0x15D:
-            emit_model_node_audio_selector_on_frame_crossing_candidate(0x24, o, 0, speed);
+            door_sound_on_frame_crossing(0x24, o, 0, speed);
             break;
         case 0x160:
             MotEvent_Footstep(0x12, o, 0, speed);
@@ -598,7 +574,7 @@ void Char_PlayMotionSet0Events(DrawObjFull *o, f32 speed) {
         case 0x19F:
         case 0x1A1:
             MotEvent_Effect(0x28, o, 4, 0, 0, speed);
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x28, o, 0, 6, speed);
+            request_sound_on_frame_crossing(0x28, o, 0, 6, speed);
             break;
         case 0x19D:
             MotEvent_Footstep(8, o, 0, speed);
@@ -621,11 +597,11 @@ void Char_PlayMotionSet0Events(DrawObjFull *o, f32 speed) {
             MotEvent_Footstep(0x46, o, 0, speed);
             break;
         case 0x1A6:
-            dispatch_actor_6b4420_control_on_frame_crossing_candidate(0, o, 2, 0, speed);
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0xE, o, 0, 2, speed);
+            MotEvent_SelectWeaponMotionSet(0, o, 2, 0, speed);
+            request_sound_on_frame_crossing(0xE, o, 0, 2, speed);
             break;
         case 0x1A7:
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x14, o, 0, 6, speed);
+            request_sound_on_frame_crossing(0x14, o, 0, 6, speed);
             break;
         case 0x1A9:
             MotEvent_Footstep(0x16, o, 0, speed);
@@ -701,11 +677,11 @@ void Char_PlayMotionSet0Events(DrawObjFull *o, f32 speed) {
             MotEvent_Footstep(0x20, o, 0, speed);
             break;
         case 0x1DB:
-            dispatch_actor_6b4420_control_on_frame_crossing_candidate(0, o, 2, 0, speed);
+            MotEvent_SelectWeaponMotionSet(0, o, 2, 0, speed);
             MotEvent_Effect(0, o, 5, 0x1D, 0, speed);
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x10, o, 0, 2, speed);
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x38, o, 0, 3, speed);
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x62, o, 0, 0x18, speed);
+            request_sound_on_frame_crossing(0x10, o, 0, 2, speed);
+            request_sound_on_frame_crossing(0x38, o, 0, 3, speed);
+            request_sound_on_frame_crossing(0x62, o, 0, 0x18, speed);
             break;
         case 0x1DC:
             MotEvent_Footstep(0x10, o, 0, speed);
@@ -724,19 +700,19 @@ void Char_PlayMotionSet0Events(DrawObjFull *o, f32 speed) {
             MotEvent_Footstep(0x3C, o, 0, speed);
             break;
         case 0x108:
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0xE, o, 0, 1, speed);
+            request_sound_on_frame_crossing(0xE, o, 0, 1, speed);
             MotEvent_Sound(0xE, o, 2, 3, speed);
             MotEvent_Attack(0xE, o, 2, 0, speed);
             MotEvent_Attack(0x16, o, 3, 0, speed);
             break;
         case 0x109:
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0xE, o, 0, 1, speed);
+            request_sound_on_frame_crossing(0xE, o, 0, 1, speed);
             MotEvent_Sound(0xE, o, 2, 3, speed);
             MotEvent_Attack(0xE, o, 2, 0, speed);
             MotEvent_Attack(0x16, o, 3, 0, speed);
             break;
         case 0x10A:
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0xE, o, 0, 1, speed);
+            request_sound_on_frame_crossing(0xE, o, 0, 1, speed);
             MotEvent_Sound(0xE, o, 2, 3, speed);
             MotEvent_Attack(0xE, o, 2, 0, speed);
             MotEvent_Attack(0x16, o, 3, 0, speed);
@@ -748,28 +724,28 @@ void Char_PlayMotionSet0Events(DrawObjFull *o, f32 speed) {
             MotEvent_Footstep(0xC, o, 0, speed);
             break;
         case 0x10E:
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0, o, 0, 0x11, speed);
+            request_sound_on_frame_crossing(0, o, 0, 0x11, speed);
             break;
         case 0x10F:
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0, o, 0, 0x11, speed);
+            request_sound_on_frame_crossing(0, o, 0, 0x11, speed);
             break;
         case 0x110:
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0, o, 0, 0x11, speed);
+            request_sound_on_frame_crossing(0, o, 0, 0x11, speed);
             break;
         case 0x115:
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0xE, o, 0, 1, speed);
+            request_sound_on_frame_crossing(0xE, o, 0, 1, speed);
             MotEvent_Sound(0xE, o, 2, 3, speed);
             MotEvent_Attack(0xE, o, 2, 0, speed);
             MotEvent_Attack(0x12, o, 3, 0, speed);
             break;
         case 0x116:
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0xE, o, 0, 1, speed);
+            request_sound_on_frame_crossing(0xE, o, 0, 1, speed);
             MotEvent_Sound(0xE, o, 2, 3, speed);
             MotEvent_Attack(0x10, o, 2, 0, speed);
             MotEvent_Attack(0x14, o, 3, 0, speed);
             break;
         case 0x117:
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0xE, o, 0, 1, speed);
+            request_sound_on_frame_crossing(0xE, o, 0, 1, speed);
             MotEvent_Sound(0xE, o, 2, 3, speed);
             MotEvent_Attack(0xE, o, 2, 0, speed);
             MotEvent_Attack(0x12, o, 3, 0, speed);
@@ -1035,21 +1011,21 @@ void Char_PlayMotionSet0Events(DrawObjFull *o, f32 speed) {
             break;
         case 0x254:
             MotEvent_Footstep(0x10, o, 0, speed);
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x10, o, 0, 1, speed);
+            request_sound_on_frame_crossing(0x10, o, 0, 1, speed);
             MotEvent_Sound(0x10, o, 2, 3, speed);
             MotEvent_Attack(0x10, o, 2, 0, speed);
             MotEvent_Attack(0x1E, o, 3, 0, speed);
             break;
         case 0x255:
             MotEvent_Footstep(0x10, o, 0, speed);
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x10, o, 0, 1, speed);
+            request_sound_on_frame_crossing(0x10, o, 0, 1, speed);
             MotEvent_Sound(0x10, o, 2, 3, speed);
             MotEvent_Attack(0x10, o, 2, 0, speed);
             MotEvent_Attack(0x1C, o, 3, 0, speed);
             break;
         case 0x256:
             MotEvent_Footstep(0x14, o, 0, speed);
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x16, o, 0, 1, speed);
+            request_sound_on_frame_crossing(0x16, o, 0, 1, speed);
             MotEvent_Sound(0x16, o, 2, 3, speed);
             MotEvent_Effect(0x18, o, 3, 0x12, 0, speed);
             MotEvent_Attack(0x16, o, 2, 0, speed);
@@ -1064,21 +1040,21 @@ void Char_PlayMotionSet0Events(DrawObjFull *o, f32 speed) {
             MotEvent_Footstep(0x20, o, 0, speed);
             break;
         case 0x25A:
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x1E, o, 0, 1, speed);
+            request_sound_on_frame_crossing(0x1E, o, 0, 1, speed);
             MotEvent_Sound(0x1E, o, 2, 3, speed);
             MotEvent_Attack(0x20, o, 2, 0, speed);
             MotEvent_Attack(0x28, o, 3, 0, speed);
             MotEvent_Footstep(0x65, o, 0, speed);
             break;
         case 0x25B:
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x1E, o, 0, 1, speed);
+            request_sound_on_frame_crossing(0x1E, o, 0, 1, speed);
             MotEvent_Sound(0x1E, o, 2, 3, speed);
             MotEvent_Footstep(0x1E, o, 0, speed);
             MotEvent_Attack(0x26, o, 2, 0, speed);
             MotEvent_Attack(0x2C, o, 3, 0, speed);
             break;
         case 0x25C:
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x24, o, 0, 1, speed);
+            request_sound_on_frame_crossing(0x24, o, 0, 1, speed);
             MotEvent_Sound(0x24, o, 2, 3, speed);
             MotEvent_Footstep(0x26, o, 0, speed);
             MotEvent_Attack(0x28, o, 2, 0, speed);
@@ -1303,41 +1279,41 @@ void Char_PlayMotionSet0Events(DrawObjFull *o, f32 speed) {
             MotEvent_Footstep(4, o, 0, speed);
             break;
         case 0x18D:
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x1E, o, 0, 4, speed);
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x20, o, 0, 4, speed);
-            dispatch_actor_6b4420_control_on_frame_crossing_candidate(0, o, 2, 0, speed);
+            request_sound_on_frame_crossing(0x1E, o, 0, 4, speed);
+            request_sound_on_frame_crossing(0x20, o, 0, 4, speed);
+            MotEvent_SelectWeaponMotionSet(0, o, 2, 0, speed);
             break;
         case 0x18E:
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0xA, o, 0, 2, speed);
-            dispatch_actor_6b4420_control_on_frame_crossing_candidate(0, o, 3, 0, speed);
+            request_sound_on_frame_crossing(0xA, o, 0, 2, speed);
+            MotEvent_SelectWeaponMotionSet(0, o, 3, 0, speed);
             break;
         case 0x190:
             break;
         case 0x191:
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x10, o, 0, 0x19, speed);
+            request_sound_on_frame_crossing(0x10, o, 0, 0x19, speed);
             break;
         case 0x192:
-            create_actor_effect_callback_after_resource_frame_crossing_candidate(0, o, 0, speed);
+            MotEvent_SetHeldWeaponEffectTimer(0, o, 0, speed);
             if (gWeapons[(u16)o->weaponKind].flags & 0x20) {
-                emit_actor_1b8c70_event_on_frame_crossing_candidate(0xA, o, 0, 7, speed);
-                emit_actor_1b8c70_event_on_frame_crossing_candidate(0x32, o, 0, 2, speed);
+                request_sound_on_frame_crossing(0xA, o, 0, 7, speed);
+                request_sound_on_frame_crossing(0x32, o, 0, 2, speed);
             }
             break;
         case 0x193:
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0xA, o, 0, 0x18, speed);
-            dispatch_actor_6b4420_control_on_frame_crossing_candidate(0x22, o, 5, 0, speed);
+            request_sound_on_frame_crossing(0xA, o, 0, 0x18, speed);
+            MotEvent_SelectWeaponMotionSet(0x22, o, 5, 0, speed);
             break;
         }
     }
-    dispatch_additional_bank_one_motion_audio_and_effect_schedules_candidate(o, speed);
+    MotEvent_RunSecondTrackMotions(o, speed);
 }
 
 /* NOT USED BY FILE 2: its own is in game/player/motion_events/motion_set_events_f2.c. */
 /* Player motions' timed events (sounds and effects at frames), by the second motion (unk1F2)
-   and the motion (unk212); then dispatch_additional_bank_one_motion_audio_and_effect_schedules_candidate's.
+   and the motion (unk212); then MotEvent_RunSecondTrackMotions's.
    File 1 only. */
 void Char_PlayMotionSet1Events(DrawObjFull *o, f32 speed) {
-    switch (o->unk1F2) {
+    switch (o->motionTracks[0].motion) {
     case 0xA0:
         MotEvent_Footstep0(0x26, o, 0, speed);
         break;
@@ -1388,7 +1364,7 @@ void Char_PlayMotionSet1Events(DrawObjFull *o, f32 speed) {
         MotEvent_Footstep0(0x26, o, 0, speed);
         break;
     }
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     case 0x65:
         MotEvent_Footstep(0x18, o, 0, speed);
         MotEvent_Footstep(0x3A, o, 0, speed);
@@ -1573,15 +1549,15 @@ void Char_PlayMotionSet1Events(DrawObjFull *o, f32 speed) {
         break;
     case 0xD7:
         MotEvent_Attack(0x14, o, 1, 0, speed);
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x14, o, 0, 0, speed);
+        request_sound_on_frame_crossing(0x14, o, 0, 0, speed);
         break;
     case 0xFC:
         MotEvent_Attack(0x14, o, 1, 0, speed);
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x14, o, 0, 0, speed);
+        request_sound_on_frame_crossing(0x14, o, 0, 0, speed);
         break;
     case 0xFD:
         MotEvent_Attack(0x14, o, 1, 0, speed);
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x14, o, 0, 0, speed);
+        request_sound_on_frame_crossing(0x14, o, 0, 0, speed);
         break;
     case 0xE3:
         MotEvent_Footstep(0xA, o, 0, speed);
@@ -1650,10 +1626,10 @@ void Char_PlayMotionSet1Events(DrawObjFull *o, f32 speed) {
         MotEvent_Footstep(0xCC, o, 0, speed);
         break;
     case 0x158:
-        emit_model_node_audio_selector_on_frame_crossing_candidate(0x24, o, 0, speed);
+        door_sound_on_frame_crossing(0x24, o, 0, speed);
         break;
     case 0x159:
-        emit_model_node_audio_selector_on_frame_crossing_candidate(0x24, o, 0, speed);
+        door_sound_on_frame_crossing(0x24, o, 0, speed);
         break;
     case 0x15A:
     case 0x15B:
@@ -1663,10 +1639,10 @@ void Char_PlayMotionSet1Events(DrawObjFull *o, f32 speed) {
         }
         break;
     case 0x15C:
-        emit_model_node_audio_selector_on_frame_crossing_candidate(0x24, o, 0, speed);
+        door_sound_on_frame_crossing(0x24, o, 0, speed);
         break;
     case 0x15D:
-        emit_model_node_audio_selector_on_frame_crossing_candidate(0x24, o, 0, speed);
+        door_sound_on_frame_crossing(0x24, o, 0, speed);
         break;
     case 0x160:
         MotEvent_Footstep(0x14, o, 0, speed);
@@ -1742,7 +1718,7 @@ void Char_PlayMotionSet1Events(DrawObjFull *o, f32 speed) {
     case 0x19F:
     case 0x1A1:
         MotEvent_Effect(0x28, o, 4, 0, 0, speed);
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x28, o, 0, 6, speed);
+        request_sound_on_frame_crossing(0x28, o, 0, 6, speed);
         break;
     case 0x19D:
         MotEvent_Footstep(0x14, o, 0, speed);
@@ -1764,11 +1740,11 @@ void Char_PlayMotionSet1Events(DrawObjFull *o, f32 speed) {
         MotEvent_Footstep(0x46, o, 0, speed);
         break;
     case 0x1A6:
-        dispatch_actor_6b4420_control_on_frame_crossing_candidate(0, o, 2, 0, speed);
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0xE, o, 0, 2, speed);
+        MotEvent_SelectWeaponMotionSet(0, o, 2, 0, speed);
+        request_sound_on_frame_crossing(0xE, o, 0, 2, speed);
         break;
     case 0x1A7:
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x14, o, 0, 6, speed);
+        request_sound_on_frame_crossing(0x14, o, 0, 6, speed);
         break;
     case 0x1AC:
         MotEvent_Footstep(0x10, o, 0, speed);
@@ -1823,11 +1799,11 @@ void Char_PlayMotionSet1Events(DrawObjFull *o, f32 speed) {
         MotEvent_Footstep(0x2A, o, 0, speed);
         break;
     case 0x1DB:
-        dispatch_actor_6b4420_control_on_frame_crossing_candidate(0, o, 2, 0, speed);
+        MotEvent_SelectWeaponMotionSet(0, o, 2, 0, speed);
         MotEvent_Effect(0, o, 5, 0x19, 0, speed);
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x10, o, 0, 2, speed);
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x48, o, 0, 3, speed);
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x70, o, 0, 0x18, speed);
+        request_sound_on_frame_crossing(0x10, o, 0, 2, speed);
+        request_sound_on_frame_crossing(0x48, o, 0, 3, speed);
+        request_sound_on_frame_crossing(0x70, o, 0, 0x18, speed);
         break;
     case 0x1DC:
         MotEvent_Footstep(0x10, o, 0, speed);
@@ -1838,7 +1814,7 @@ void Char_PlayMotionSet1Events(DrawObjFull *o, f32 speed) {
         MotEvent_Footstep(0x44, o, 0, speed);
         break;
     case 0x3A3:
-        emit_position_audio_event_on_frame_crossing_candidate(0x6E, o, 0xB7, speed);
+        request_bank2_sound_on_frame_crossing(0x6E, o, 0xB7, speed);
         break;
     case 0xEB:
         MotEvent_Footstep(0x16, o, 0, speed);
@@ -1847,19 +1823,19 @@ void Char_PlayMotionSet1Events(DrawObjFull *o, f32 speed) {
         MotEvent_Footstep(0xC, o, 0, speed);
         break;
     case 0x108:
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x12, o, 0, 1, speed);
+        request_sound_on_frame_crossing(0x12, o, 0, 1, speed);
         MotEvent_Sound(0x12, o, 2, 3, speed);
         MotEvent_Attack(0x12, o, 2, 0, speed);
         MotEvent_Attack(0x1C, o, 3, 0, speed);
         break;
     case 0x109:
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x10, o, 0, 1, speed);
+        request_sound_on_frame_crossing(0x10, o, 0, 1, speed);
         MotEvent_Sound(0x10, o, 2, 3, speed);
         MotEvent_Attack(0x12, o, 2, 0, speed);
         MotEvent_Attack(0x1C, o, 3, 0, speed);
         break;
     case 0x10A:
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x14, o, 0, 1, speed);
+        request_sound_on_frame_crossing(0x14, o, 0, 1, speed);
         MotEvent_Sound(0x14, o, 2, 3, speed);
         MotEvent_Attack(0x12, o, 2, 0, speed);
         MotEvent_Attack(0x1C, o, 3, 0, speed);
@@ -1871,28 +1847,28 @@ void Char_PlayMotionSet1Events(DrawObjFull *o, f32 speed) {
         MotEvent_Footstep(0x1A, o, 0, speed);
         break;
     case 0x10E:
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0, o, 0, 0x11, speed);
+        request_sound_on_frame_crossing(0, o, 0, 0x11, speed);
         break;
     case 0x10F:
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0, o, 0, 0x11, speed);
+        request_sound_on_frame_crossing(0, o, 0, 0x11, speed);
         break;
     case 0x110:
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0, o, 0, 0x11, speed);
+        request_sound_on_frame_crossing(0, o, 0, 0x11, speed);
         break;
     case 0x115:
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0xE, o, 0, 1, speed);
+        request_sound_on_frame_crossing(0xE, o, 0, 1, speed);
         MotEvent_Sound(0xE, o, 2, 3, speed);
         MotEvent_Attack(0xE, o, 2, 0, speed);
         MotEvent_Attack(0x14, o, 3, 0, speed);
         break;
     case 0x116:
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0xE, o, 0, 1, speed);
+        request_sound_on_frame_crossing(0xE, o, 0, 1, speed);
         MotEvent_Sound(0xE, o, 2, 3, speed);
         MotEvent_Attack(0xE, o, 2, 0, speed);
         MotEvent_Attack(0x14, o, 3, 0, speed);
         break;
     case 0x117:
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0xE, o, 0, 1, speed);
+        request_sound_on_frame_crossing(0xE, o, 0, 1, speed);
         MotEvent_Sound(0xE, o, 2, 3, speed);
         MotEvent_Attack(0xE, o, 2, 0, speed);
         MotEvent_Attack(0x14, o, 3, 0, speed);
@@ -2144,13 +2120,13 @@ void Char_PlayMotionSet1Events(DrawObjFull *o, f32 speed) {
         break;
     case 0x254:
         MotEvent_Footstep(0x10, o, 0, speed);
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x14, o, 0, 1, speed);
+        request_sound_on_frame_crossing(0x14, o, 0, 1, speed);
         MotEvent_Sound(0x14, o, 2, 3, speed);
         MotEvent_Attack(0x12, o, 2, 0, speed);
         MotEvent_Attack(0x22, o, 3, 0, speed);
         break;
     case 0x255:
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x14, o, 0, 1, speed);
+        request_sound_on_frame_crossing(0x14, o, 0, 1, speed);
         MotEvent_Sound(0x14, o, 2, 3, speed);
         MotEvent_Footstep(0x24, o, 0, speed);
         MotEvent_Attack(0x14, o, 2, 0, speed);
@@ -2159,7 +2135,7 @@ void Char_PlayMotionSet1Events(DrawObjFull *o, f32 speed) {
     case 0x256:
         MotEvent_Footstep(0x14, o, 0, speed);
         MotEvent_Footstep(0x5E, o, 0, speed);
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x18, o, 0, 1, speed);
+        request_sound_on_frame_crossing(0x18, o, 0, 1, speed);
         MotEvent_Sound(0x18, o, 2, 3, speed);
         MotEvent_Effect(0x1E, o, 3, 0x12, 0, speed);
         MotEvent_Attack(0x1A, o, 2, 0, speed);
@@ -2179,7 +2155,7 @@ void Char_PlayMotionSet1Events(DrawObjFull *o, f32 speed) {
     case 0x25A:
         MotEvent_Footstep(0x16, o, 0, speed);
         MotEvent_Footstep(0x5E, o, 0, speed);
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x22, o, 0, 1, speed);
+        request_sound_on_frame_crossing(0x22, o, 0, 1, speed);
         MotEvent_Sound(0x22, o, 2, 3, speed);
         MotEvent_Attack(0x24, o, 2, 0, speed);
         MotEvent_Attack(0x2A, o, 3, 0, speed);
@@ -2187,7 +2163,7 @@ void Char_PlayMotionSet1Events(DrawObjFull *o, f32 speed) {
     case 0x25B:
         MotEvent_Footstep(0x16, o, 0, speed);
         MotEvent_Footstep(0x5E, o, 0, speed);
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x24, o, 0, 1, speed);
+        request_sound_on_frame_crossing(0x24, o, 0, 1, speed);
         MotEvent_Sound(0x24, o, 2, 3, speed);
         MotEvent_Attack(0x26, o, 2, 0, speed);
         MotEvent_Attack(0x2C, o, 3, 0, speed);
@@ -2195,7 +2171,7 @@ void Char_PlayMotionSet1Events(DrawObjFull *o, f32 speed) {
     case 0x25C:
         MotEvent_Footstep(0x14, o, 0, speed);
         MotEvent_Footstep(0x5E, o, 0, speed);
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x22, o, 0, 1, speed);
+        request_sound_on_frame_crossing(0x22, o, 0, 1, speed);
         MotEvent_Sound(0x22, o, 2, 3, speed);
         MotEvent_Attack(0x24, o, 2, 0, speed);
         MotEvent_Attack(0x2A, o, 3, 0, speed);
@@ -2455,38 +2431,38 @@ void Char_PlayMotionSet1Events(DrawObjFull *o, f32 speed) {
         MotEvent_Footstep(4, o, 0, speed);
         break;
     case 0x18D:
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x1E, o, 0, 4, speed);
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x20, o, 0, 4, speed);
-        dispatch_actor_6b4420_control_on_frame_crossing_candidate(0, o, 2, 0, speed);
+        request_sound_on_frame_crossing(0x1E, o, 0, 4, speed);
+        request_sound_on_frame_crossing(0x20, o, 0, 4, speed);
+        MotEvent_SelectWeaponMotionSet(0, o, 2, 0, speed);
         break;
     case 0x18E:
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0xA, o, 0, 2, speed);
-        dispatch_actor_6b4420_control_on_frame_crossing_candidate(0, o, 3, 0, speed);
+        request_sound_on_frame_crossing(0xA, o, 0, 2, speed);
+        MotEvent_SelectWeaponMotionSet(0, o, 3, 0, speed);
         break;
     case 0x190:
         break;
     case 0x191:
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x10, o, 0, 0x19, speed);
+        request_sound_on_frame_crossing(0x10, o, 0, 0x19, speed);
         break;
     case 0x192:
-        create_actor_effect_callback_after_resource_frame_crossing_candidate(0, o, 0, speed);
+        MotEvent_SetHeldWeaponEffectTimer(0, o, 0, speed);
         if (gWeapons[(u16)o->weaponKind].flags & 0x20) {
-            emit_actor_1b8c70_event_on_frame_crossing_candidate(0xA, o, 0, 7, speed);
+            request_sound_on_frame_crossing(0xA, o, 0, 7, speed);
         }
         break;
     case 0x193:
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0xA, o, 0, 0x18, speed);
-        dispatch_actor_6b4420_control_on_frame_crossing_candidate(0x22, o, 5, 0, speed);
+        request_sound_on_frame_crossing(0xA, o, 0, 0x18, speed);
+        MotEvent_SelectWeaponMotionSet(0x22, o, 5, 0, speed);
         break;
     }
-    dispatch_additional_bank_one_motion_audio_and_effect_schedules_candidate(o, speed);
+    MotEvent_RunSecondTrackMotions(o, speed);
 }
 
 /* Runs the footsteps, sounds, attack and effect events of the second layer's other motions as their listed frames
    pass.
    File 1 only. */
-void dispatch_additional_bank_one_motion_audio_and_effect_schedules_candidate(DrawObjFull *o, f32 speed) {
-    switch (o->unk212) {
+void MotEvent_RunSecondTrackMotions(DrawObjFull *o, f32 speed) {
+    switch (o->motionTracks[1].motion) {
     case 0xF2:
         MotEvent_Effect(0x1A, o, 0, 0xC, 1, speed);
         break;
@@ -2666,7 +2642,7 @@ void dispatch_additional_bank_one_motion_audio_and_effect_schedules_candidate(Dr
         MotEvent_Footstep(0x3F, o, 0, speed);
         break;
     case 0x352:
-        emit_position_audio_event_on_frame_crossing_candidate(0x20, o, 0x41, speed);
+        request_bank2_sound_on_frame_crossing(0x20, o, 0x41, speed);
         break;
     case 0x355:
         MotEvent_Footstep(0x19, o, 0, speed);
@@ -2684,7 +2660,7 @@ void dispatch_additional_bank_one_motion_audio_and_effect_schedules_candidate(Dr
         MotEvent_Footstep(0xA, o, 0, speed);
         break;
     case 0x395:
-        emit_position_audio_event_on_frame_crossing_candidate(0, o, 0x3D, speed);
+        request_bank2_sound_on_frame_crossing(0, o, 0x3D, speed);
         break;
     case 0x39E:
         MotEvent_Footstep(6, o, 0, speed);
@@ -2695,7 +2671,7 @@ void dispatch_additional_bank_one_motion_audio_and_effect_schedules_candidate(Dr
 /* For three pairs of motions, plays the attack, effect and sound events that go with each.
    Both games. */
 void dispatch_three_paired_motion_node(DrawObjFull *o, f32 speed) {
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     case 2:
     case 0x34:
         MotEvent_Sound(0x32, o, 2, 3, speed);
@@ -2724,7 +2700,7 @@ void motion_event_callback_59fca0_no_op(void) {
 /* For motions 1 and 4 (and their paired motions), schedules an effect on a node.
    File 1 only. */
 void motion1_4_node_effect_profile1_schedules(DrawObjFull *o, f32 speed) {
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     case 1:
     case 0x33:
         MotEvent_Effect(0x4C, o, 0, 0xA, 1, speed);
@@ -2739,7 +2715,7 @@ void motion1_4_node_effect_profile1_schedules(DrawObjFull *o, f32 speed) {
 /* For five pairs of motions, starts the effects that go with each: on node 0x15 for three, kind 1 for the other two.
    Both games. */
 void dispatch_five_paired_motion_node15(DrawObjFull *o, f32 speed) {
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     case 1:
     case 0x33:
         MotEvent_Effect(0x38, o, 0, 0x15, 1, speed);
@@ -2767,8 +2743,8 @@ void dispatch_five_paired_motion_node15(DrawObjFull *o, f32 speed) {
 /* Runs the footsteps and node effects of two long paired motions (1 and 2, or 0x33 and 0x34) as their listed frames
    pass.
    File 1 only. */
-void dispatch_long_paired_motion_node_audio_and_effect41_schedules_candidate(DrawObjFull *o, f32 speed) {
-    switch (o->unk212) {
+void MotEvent_RunLongPairedMotions(DrawObjFull *o, f32 speed) {
+    switch (o->motionTracks[1].motion) {
     case 1:
     case 0x33:
         MotEvent_Effect(0, o, 0, 0xB, 1, speed);
@@ -2783,7 +2759,7 @@ void dispatch_long_paired_motion_node_audio_and_effect41_schedules_candidate(Dra
         MotEvent_Footstep(0x50, o, 0, speed);
         MotEvent_Footstep(0xD8, o, 2, speed);
         MotEvent_Footstep(0x104, o, 2, speed);
-        spawn_node41_effect_on_bank_one_animation_crossing_candidate(0xD8, o, 0, speed);
+        MotEvent_SpawnEffect41(0xD8, o, 0, speed);
         break;
     case 2:
     case 0x34:
@@ -2799,7 +2775,7 @@ void dispatch_long_paired_motion_node_audio_and_effect41_schedules_candidate(Dra
         MotEvent_Footstep(0x58, o, 0, speed);
         MotEvent_Footstep(0xD4, o, 2, speed);
         MotEvent_Footstep(0xFE, o, 2, speed);
-        spawn_node41_effect_on_bank_one_animation_crossing_candidate(0xD4, o, 0, speed);
+        MotEvent_SpawnEffect41(0xD4, o, 0, speed);
         break;
     }
 }
@@ -2807,7 +2783,7 @@ void dispatch_long_paired_motion_node_audio_and_effect41_schedules_candidate(Dra
 /* For motions 1 and 2 (and their paired motions), plays a footstep sound.
    File 1 only. */
 void motion1_2_kind2_audio_at_variant_frame(DrawObjFull *o, f32 speed) {
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     case 1:
     case 0x33:
         MotEvent_Footstep(0x24, o, 2, speed);
@@ -2822,7 +2798,7 @@ void motion1_2_kind2_audio_at_variant_frame(DrawObjFull *o, f32 speed) {
 /* For six pairs of motions, plays the sound, attack and effect events that go with each.
    Both games. */
 void dispatch_six_paired_motion_node_audio(DrawObjFull *o, f32 speed) {
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     case 4:
     case 0x36:
         MotEvent_Sound(0, o, 2, 3, speed);
@@ -2855,16 +2831,16 @@ void dispatch_six_paired_motion_node_audio(DrawObjFull *o, f32 speed) {
 /* For motions 1 and 2 and their paired motions, plays a footstep sound and starts a node effect.
    File 1 only. */
 void motion1_2_paired_kind2_audio(DrawObjFull *o, f32 speed) {
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     case 1:
     case 2:
         MotEvent_Footstep(0x16, o, 2, speed);
-        spawn_node41_effect_on_bank_one_animation_crossing_candidate(0x16, o, 0, speed);
+        MotEvent_SpawnEffect41(0x16, o, 0, speed);
         break;
     case 0x33:
     case 0x34:
         MotEvent_Footstep(0x18, o, 2, speed);
-        spawn_node41_effect_on_bank_one_animation_crossing_candidate(0x18, o, 0, speed);
+        MotEvent_SpawnEffect41(0x18, o, 0, speed);
         break;
     }
 }
@@ -2877,7 +2853,7 @@ void motion_event_callback_5a04e0_no_op(void) {
 /* For four pairs of motions, starts the effect (on node 0x14 for two of them) or sound that goes with each.
    Both games. */
 void dispatch_four_paired_motion_node14(DrawObjFull *o, f32 speed) {
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     case 1:
     case 0x33:
         MotEvent_Effect(0xA, o, 0, 0x14, 1, speed);
@@ -2900,7 +2876,7 @@ void dispatch_four_paired_motion_node14(DrawObjFull *o, f32 speed) {
 /* For four pairs of motions, plays the footstep sounds that go with each.
    File 1 only. */
 void dispatch_four_paired_motion_kind2_audio(DrawObjFull *o, f32 speed) {
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     case 1:
     case 0x33:
         MotEvent_Footstep(0x106, o, 2, speed);
@@ -2932,9 +2908,9 @@ void motion_event_callback_5a0920_no_op(void) {
    Both games. */
 void scenario_one_motion640_position_audio34(DrawObjFull *o, f32 speed) {
     /* match: a one-case switch gives the original's beq-over-jump layout; an if gives a short branch. */
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     case 0x640:
-        if (animation_event_crosses_frame_candidate_00543460(o, 1, 60.0f, speed)) {
+        if (Motion_PassesFrame(o, 1, 60.0f, speed)) {
             request_bank2_sound_remapped(o->pos, VER(0x34, 0x103));
         }
         break;
@@ -2997,7 +2973,7 @@ void motion_event_callback_5a0a20_no_op(void) {
 /* In scenario 0x1C, plays the footstep sounds of motions 0x64A and 0x64B.
    File 1 only. */
 void Char_PlayMotion64A64BFootsteps(DrawObjFull *o, f32 speed) {
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     case 0:
         break;
     case 0x64A:

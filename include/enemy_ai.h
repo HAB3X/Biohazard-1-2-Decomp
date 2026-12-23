@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > enemy_ai.h */
 #ifndef ENEMY_AI_H
 #define ENEMY_AI_H
 
@@ -61,11 +62,11 @@ typedef struct {
 } LeechTail;
 
 /* The queen leech (type 0x13) */
-extern DrawObjFull *D_0023BF88;     /* the player that hit the enemy being updated */
-extern DrawObjFull *D_0023BF8C;     /* its target */
-extern DrawObjFull *D_0023BF98;     /* the enemy being updated */
-extern u8 D_0023BF90;
-extern s16 D_0023BF94;              /* a loop counter shared by many functions */
+extern DrawObjFull *gQueenLeechAttacker;     /* the player that hit the enemy being updated */
+extern DrawObjFull *gQueenLeechTarget;     /* its target */
+extern DrawObjFull *gQueenLeech;     /* the enemy being updated */
+extern u8 gQueenLeechRandom;
+extern s16 gQueenLeechLoop;              /* a loop counter shared by many functions */
 extern void *D_0023AFF8[];          /* the shadow definitions */
 extern void *D_0023B000[];          /* the hit shapes */
 extern void *D_24A000[];             /* the same, in File 2 */
@@ -91,30 +92,30 @@ void set_push_wall(s8 kind, DrawObjFull **actor);
 u8 Enemy_FindFirstPlayerInPlay(Thing *t);
 f32 Coll_GetFloorHeight(const f32 *pos, u8 *kind, s32 want);
 void QueenLeech_InitTailSwing(Enemy *t);
-void construct_actor_attached_type32_effect_unless_definition_excludes_candidate(Thing *t, s8 n);
+void Actor_StartFollowEffect(Thing *t, s8 n);
 void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
 void GMutant_MoveByMotionStep(Thing *t);
-void apply_three_signed_angles_to_selected_model_node_matrix40(DrawObjFull *o, u8 node, s16 *ang);
+void Model_SetBoneAngles(Actor *o, u8 node, s16 *ang);
 void QueenLeech_SendActionOnline(Thing *t);
 void QueenLeech_StepJointSwing(Enemy *t, u8 index);
 void Enemy_RunHitReaction(Thing *t, s32 kind);
-void func_005457D0(s32 kind, s32 flag);
+void Hive_SetRoomFlag(s32 kind, s32 flag);
 void clear_push_wall(s8 kind);
 void Effect_SpawnSurfaceEffectOnFloor(f32 *pos, f32 *scale, s32 kind);
 s32 Enemy_TickEverySecond(Thing *t);
-f32 Thing_GetPlayerDistance(Thing *t, s8 p);
+f32 Enemy_GetPlayerDistance(Thing *t, s8 p);
 s32 Char2_IsInMotion41(DrawObjFull *o);
-s32 classify_substate_eighty_bcd_modes_into_one_two_three_candidate(DrawObjFull *o);
+s32 Char_ClassifyByteBCD(DrawObjFull *o);
 void *Enemy_FindAttacker(Thing *t);
 void Player_CountHit(DrawObjFull *o);
-void clear_class_zero_actor_d2c_word_candidate(DrawObjFull *o);
+void Player_ClearFrameCounterD2C(DrawObjFull *o);
 void QueenLeech_ClearHitKind(Thing *t);
 s32 QueenLeech_FindPlayerWithin(Thing *t, f32 limit);
 void QueenLeech_ChooseStep(Thing *t);
 s32 QueenLeech_AnswerHit(Thing *t);
 s32 QueenLeech_TryAttack(Thing *t);
 void Shot_Create(DrawObjFull *owner, f32 *matrix, f32 *pos, s16 *rot, s32 item, s32 variant);
-void activate_actor_animation_track_banks(DrawObjFull *o);
+void Actor_SetTrackRestartMarks(DrawObjFull *o);
 
 /* The four directions the bee looks along for a wall (D_006FC250). */
 typedef struct {
@@ -139,7 +140,7 @@ extern f32 D_00239CCC;
 extern f32 D_00239E78;
 
 /* Changing action */
-void Enemy_EnterState(Thing *t, s32 act,
+void Enemy_EnterAction(Thing *t, s32 act,
                                                                                                   s32 step);
 
 void Zombie_SetMotion(Thing *t, s32 motion, s8 mode);
@@ -148,14 +149,14 @@ void Zombie_SetMotion(Thing *t, s32 motion, s8 mode);
 extern void (*jtbl_00726C20[])(Thing *t);
 extern void (*jtbl_00726C40[])(Thing *t);
 
-f32 read_category_resource_float_at_bba_index(Thing *t);
+f32 Enemy_GetScale(Thing *t);
 
 void Zombie_ShowBiteEffect(Thing *t);
 
 /* The licker's choices: Licker_PickResponseAction says which kind of action fits (-1: none), and
-   Licker_SetStepTimersF2 sets the timers a step starts with. */
+   Licker_SetStepTimers sets the timers a step starts with. */
 s32 Licker_PickResponseAction(Thing *t);
-void Licker_SetStepTimersF2(Thing *t);   /* File 2 (File 1: Licker_SetStepTimers) */
+void Licker_SetStepTimers(Thing *t);
 
 s32 Zombie_HasFinishedActionFourMotion(Thing *t);
 
@@ -180,21 +181,21 @@ void EvFlag_PutAsOurs(s32 id, s32 on);
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 void Nav_GetNodePos(f32 *out, s32 node);
 void Enemy_TurnTowardPoint(Thing *t, f32 *pos, s16 step);
-void dispatch_interaction_update_mode_zero_through_five_adapter_candidate(u8 mode, s32 id, DrawObjFull *actor);
+void Char_StartDoorOrPose(u8 mode, s32 id, DrawObjFull *actor);
 void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode);
 void Zombie_SetMotionFromFrame(Thing *t, s32 motion, s8 mode, f32 frame);
 void Enemy_ClearAndSendEvent(Thing *t, s32 flag);
-void Enemy_SaveStateAndEndAction(Thing *t);
-u8 *lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(u16 room, u16 variant, u16 slot);
+void Enemy_SaveOldActionAndEnd(Thing *t);
+u8 *Epp_LookUpRespawnPoint(u16 room, u16 variant, u16 slot);
 #ifdef VERSION_F2
 s32 Enemy_IsPointWithinRange(f32 *a, f32 *b, f32 dist);
 #endif
 
 /* What every enemy does each frame */
-void Thing_UpdateTargetRelation(Thing *t, ObjHead *target);
+void Enemy_UpdateTargetRelation(Thing *t, ActorHead *target);
 void Enemy_DecayKnockDown(Thing *t);
 void enqueue_work_pointer_with_tags2_7(Thing *t);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 code);
+void Enemy_SendChangedMessage(Thing *t, s32 code);
 void Char_RotatedDisplacement(DrawObjFull *o);
 s32 SeveredArms_TakeHit(Thing *t, s32 a);
 
@@ -210,14 +211,14 @@ s32 GiantBee_FindWallAhead(Thing *t, Vec3 *normal, Vec3 *point,
                                                                                s16 pitch, f32 length);
 s32 Grid_ShortenSegment(
     f32 *from, f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
-void build_up_alignment_quaternion_for_one_or_two_modes_candidate(f32 *q, f32 *v, s8 mode);
-void build_direction_pair_quaternion_from_normalized_sum_candidate(f32 *a, f32 *b, f32 *q);
-s32 GiantBee_FindWall(Thing *t, f32 *normal, f32 *point);
+void Quat_AlignToAxis(f32 *q, f32 *v, s8 mode);
+void Quat_FromDirections(f32 *a, f32 *b, f32 *q);
+s32 GiantBee_FindWall(Actor *t, f32 *normal, f32 *point);
 s32 select_interaction_response_code_from_actor_policy_and_contact_candidate(Thing *t, s32 range, s32 a, f32 far);
 void GiantBee_SetStepTimers(Thing *t);
 void GiantBee_ChooseIdle(Thing *t);
 void GiantBee_PlayMotionNoBlend(Thing *t, s32 motion, f32 start);
-s32 Thing_PickTarget(Thing *t, s32 range);
+s32 Enemy_PickTarget(Thing *t, s32 range);
 s16 S16_ClampAbs(s16 v, s16 limit);
 
 /* The giant spider (type 0x6D) */
@@ -231,16 +232,16 @@ void GiantSpider_SetStepTimers(Thing *t);
 void GiantSpider_SetFallTimer(Thing *t, f32 height, f32 speed);
 s16 GiantSpider_GetYawToPoint(Thing *t, f32 *target);
 void GiantSpider_ApplyMovement(Thing *t);
-void func_00340310(s32 rx, s32 ry, s32 rz, Mat44 *m);
+void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void Enemy_ForgetTargets(Thing *t);
 
 /* Vectors */
-void func_003404F0(f32 *out, const f32 *a, const f32 *b);
+void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 void Vec3_Sub(f32 *out, const f32 *a, const f32 *b);
 
 /* The target */
-s8 Thing_Notices(Thing *t, void *p, s32 range, s32 mode, f32 distance);
-s8 test_actor_and_related_flag176_bit_zero_candidate(Thing *t);
+s8 Enemy_Notices(Thing *t, void *p, s32 range, s32 mode, f32 distance);
+s8 test_actor_target_floor_bit_clear(Thing *t);
 s32 Enemy_IsRunByThisMachine(Thing *t);
 
 #endif

@@ -3,19 +3,16 @@
    engine/memory_cards/, renamed and pointed at File 2's own callees and data. The declarations and
    notes below are that file's. */
 #include "common.h"
+#include "collection_f2.h"
+#include "engine_text_f2_decls.h"
 
-void draw_text_no_shadow(char *s);
 s32 classify_font_char_span(char *s);
-void set_active_font_cursor_xy(s32 x, s32 y);
-char *copy_angle_tag_contents(char *s, char *tag);
-char *copy_font_char_run(char *s, char *out);
-void apply_color_tag_palette(u8 *tag);
 
 /* Draws a line of tagged text ("<Cn>" sets colour n) at (x, y); with max > 0 only its first max characters.
    Returns how many characters were drawn when it stopped early, else 0.
    File 2 only. */
 s32 draw_tagged_text_line(s32 x, s32 y, char *s, s32 max) {
-    char text[0x8C];
+    char text[140];
     char one[4];
     s32 i;
     s32 n;

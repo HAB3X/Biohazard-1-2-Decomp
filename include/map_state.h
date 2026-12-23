@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > map_state.h */
 #ifndef MAP_STATE_H
 #define MAP_STATE_H
 

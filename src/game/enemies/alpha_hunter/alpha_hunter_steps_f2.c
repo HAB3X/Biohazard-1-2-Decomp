@@ -22,29 +22,25 @@
 #include "gamecond.h"
 #include "sce.h"
 #include "alpha_hunter.h"
+#include "actor_step.h"
+#include "enemy_update.h"
+#include "gamma_hunter_f1.h"
+#include "enemy_splash.h"
+#include "gamma_hunter.h"
+#include "regis_licker.h"
+#include "game_enemies_alpha_hunter_decls.h"
+#include "avatar_scene_f1_decls.h"
+#include "enums/act_alpha_hunter.h"
 
-extern void (*D_0071CEB0[])(Thing *t);
-void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 void Enemy_UpdateChaseGoal(Thing *t, s32 a);
 void AlphaHunter_ChangeMotionF2(Thing *t, s32 motion);
-void activate_actor_animation_track_banks(Thing *t);
-void tick_signed_byte_counter_and_emit_actor_node_effect69_candidate(Thing *t, u8 *counter);
-s16 Enemy_RandomWaitFrames(void);
 
-extern u8 gFrameStep;
 
-void AlphaHunter_TurnTowardPoint(Thing *t, f32 *to, s32 limit);
-f32 func_003400C0(s16 a);
-f32 func_00340100(s16 a);
+f32 Angle_Sin16(s16 a);
+f32 Angle_Cos16(s16 a);
 s16 Enemy_GetRandomLongWait();
-s16 func_00346C50(const f32 *from, const f32 *to);
-extern void (*jtbl_0071CF50[])(ActorD *a);
-void AlphaHunter_ChangeMotionNoBlendF2();
 void Enemy_SetFullColour();
 
-extern EnemySet gEnemySets[];
-extern s16 D_0071CFD0[];
 
 /* Two turns the hunter's work block holds: three angles and the model node they turn. */
 typedef struct AngleBlock {
@@ -57,20 +53,16 @@ typedef struct AngleBlocks {
     u8 pad0[0x60];
     AngleBlock blk[2]; /* 0x60 */
 } AngleBlocks;
-extern AngleBlocks *D_24B10C;
-void compose_actor_model_node_basis_from_signed16_angle_triple_candidate(ActorD *a, u8 node, s16 *angle);
+extern AngleBlocks *gHunterWork;
+void Model_SetPartRotation(ActorD *a, u8 node, s16 *angle);
 
 s32 Enemy_IsRunByThisMachine(Thing *t);
-void func_005F0DD0(Thing *t);
 
-void Enemy_StartMotionLayers(Thing *t, s16 motion, f32 start, f32 blend);
-void func_003404F0(f32 *out, const f32 *a, const f32 *b);
 s32 Grid_ShortenSegment(
     const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
 
-s32 flGetHierarchySI(const f32 *pos, s8 group);
-void Nav_GetNodePos(u8 *route, u8 node);
-s32 conditionally_encode_actor_action_and_flush_changed_record_candidate(void *t, s8 a);
+s8 flGetHierarchySI(const f32 *pos, s8 group);
+void Nav_GetNodePos(f32 *route, u8 node);
 
 /* Action 1: looks for its target and runs the step.
    File 2 only. */
@@ -92,11 +84,11 @@ void AlphaHunter_IdleF2(Thing *t) {
         t->timer1 = Enemy_RandomWaitFrames();
         AlphaHunter_ChangeMotionF2(t,
             (random_number(1) & 1) ? 0U : 0x18U);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
         AlphaHunter_IdleWatchForTarget(t);
-        tick_signed_byte_counter_and_emit_actor_node_effect69_candidate(t, &t->pickup);
+        Enemy_DripBlood(t, &t->pickup);
         break;
     }
 }
@@ -112,12 +104,12 @@ void AlphaHunter_RunAfterTargetF2(Thing *t) {
         t->act[2]++;
         Enemy_UpdateChaseGoal(t, 0);
         AlphaHunter_ChangeMotionF2(t, 2);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         Enemy_UpdateChaseGoal(t, 1);
-        tick_signed_byte_counter_and_emit_actor_node_effect69_candidate(t, &t->pickup);
+        Enemy_DripBlood(t, &t->pickup);
         break;
     }
 }
@@ -132,15 +124,15 @@ void AlphaHunter_BackAwayStep(Thing *t) {
         t->act[2]++;
         t->timer1 = Enemy_GetRandomLongWait(0x16); /* match: the original passes a stray 0x16 in a0 */
         AlphaHunter_ChangeMotionF2(t, 1);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
-        t->unkC82 = 1;
-        t->pos[0] -= 5.0f * func_003400C0(t->rot[1]);
-        t->pos[2] -= 5.0f * func_00340100(t->rot[1]);
+        t->skipRootMotion = 1;
+        t->pos[0] -= 5.0f * Angle_Sin16(t->rot[1]);
+        t->pos[2] -= 5.0f * Angle_Cos16(t->rot[1]);
         AlphaHunter_TurnTowardPoint(t, tgt->pos, 0x600);
-        tick_actor_animation_tracks_candidate(t, 1.0f);
-        tick_signed_byte_counter_and_emit_actor_node_effect69_candidate(t, &t->pickup);
+        Actor_AdvanceMotionTracks(t, 1.0f);
+        Enemy_DripBlood(t, &t->pickup);
         break;
     }
 }
@@ -151,7 +143,7 @@ s16 AlphaHunter_GetTurnToTarget(ActorD *a, void *target) {
     if (target == NULL) {
         return 0;
     }
-    return func_00346C50(a->pos, ((ActorD *)target)->pos) - a->rot[1];
+    return Geom_HeadingTo(a->pos, ((ActorD *)target)->pos) - a->rot[1];
 }
 
 /* A step of action 3. Plays motion 0xA or 0xB, then goes to action 4 when dead and back to its target (action 1, step
@@ -163,10 +155,10 @@ void AlphaHunter_RecoilThenRecoverOrDie(Thing *t) {
         t->act[2]++;
         AlphaHunter_ChangeMotionF2(
             t, *(s16 *)t->unk10 == 1 ? 0xA : 0xB);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
             if (t->hp <= 0) {
                 AlphaHunter_ChangeAction(t, 4, 0);
             } else {
@@ -208,11 +200,11 @@ void AlphaHunter_AppearStep(Thing *t) {
         t->visible = 1;
         t->timer1 = D_0071CFD0[gEnemySets[t->set].startDelay & 7];
         AlphaHunter_ChangeMotionNoBlendF2(t, 1);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         Enemy_SetFullColour(t);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         if (--t->timer1 <= 0) {
             AlphaHunter_StartIdleOrRoam(t);
         }
@@ -226,7 +218,7 @@ void AlphaHunter_AppearStep(Thing *t) {
 s32 AlphaHunter_StartHurtF2(ActorD *a) {
     s32 ret = 0;
 
-    a->act[0] = 3;
+    a->act[0] = ALPHA_HUNTER_ACT_RUN_HURT_ACTION_F2;
     a->act[2] = 0;
     a->act[3] = 0;
     if (a->unkBBC.byte[1] != 0) {
@@ -263,7 +255,7 @@ s32 AlphaHunter_StartHurtF2(ActorD *a) {
 s32 AlphaHunter_IsStrongerHit(ActorD *a) {
     u8 n;
 
-    if (a->act[0] != 3) {
+    if (a->act[0] != ALPHA_HUNTER_ACT_RUN_HURT_ACTION_F2) {
         return 0;
     }
     switch (a->act[1]) {
@@ -290,13 +282,13 @@ void AlphaHunter_StartChase(Thing *t) {
     t->act[2] = 0;
     t->act[3] = 0;
     if (!Enemy_IsRunByThisMachine(t)) {
-        t->act[0] = 1;
+        t->act[0] = ALPHA_HUNTER_ACT_RUN_MOVE_ACTION_F2;
         t->act[1] = 0;
-        func_005F0DD0(t);
+        AlphaHunter_SetStepTimers(t);
     } else {
-        t->act[0] = 1;
+        t->act[0] = ALPHA_HUNTER_ACT_RUN_MOVE_ACTION_F2;
         t->act[1] = 3;
-        func_005F0DD0(t);
+        AlphaHunter_SetStepTimers(t);
         t->tellOthers = 1;
     }
 }
@@ -311,12 +303,12 @@ void AlphaHunter_ChangeMotionF2(Thing *t, s32 motion) {
     if (cur != motion) {
         if (t->act[0] == 0) {
             blend = 0.0f;
-        } else if (t->act[0] == 1) {
+        } else if (t->act[0] == ALPHA_HUNTER_ACT_RUN_MOVE_ACTION_F2) {
             blend = 5.0f * (f32)(u32)gFrameStep;
         }
         Enemy_StartMotionLayers(t, motion, 0.0f, blend);
     } else {
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
     }
 }
 
@@ -331,10 +323,10 @@ s32 AlphaHunter_ProbeForWall(DrawObjFull *a, f32 *normalOut, f32 *hitOut, s16 ya
     f32 to[3];
 
     yaw = ((ActorD *)a)->rot[1] + yawOffset;
-    to[0] = reach * func_003400C0(yaw);
-    to[2] = reach * func_00340100(yaw);
+    to[0] = reach * Angle_Sin16(yaw);
+    to[2] = reach * Angle_Cos16(yaw);
     to[1] = 0.0f;
-    func_003404F0(to, to, a->pos);
+    Vec3_Add(to, to, a->pos);
     if (Grid_ShortenSegment(a->pos, to, hit, normal,
                                                                                                0x20FFFF, 0, &kind)) {
         *(Vec3 *)normalOut = *(Vec3 *)normal;
@@ -352,60 +344,60 @@ void AlphaHunter_UnusedActionF2(void) {
 /* Clears the hidden step the enemy and its set keep and tells the other players: event 0x32, or with flag its nearest
    route point and event 0x1E.
    File 2 only. */
-void AlphaHunter_SendHiddenState(Thing *t, s32 flag) {
+void AlphaHunter_SendHiddenStep(Thing *t, s32 flag) {
     t->unkC2B = 0;
     gEnemySets[t->set].hiddenStep = 0;
     if (flag == 0) {
-        conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x32);
+        Enemy_SendChangedMessage(t, 0x32);
     } else {
-        Nav_GetNodePos(t->unkC44, flGetHierarchySI(t->pos, -1));
-        conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x1E);
+        Nav_GetNodePos(t->goalPos, flGetHierarchySI(t->pos, -1));
+        Enemy_SendChangedMessage(t, 0x1E);
     }
 }
 
 /* Turns the model nodes of the work block's two turns, and clears both unless the floor is of kind 1.
    File 2 only. */
 void AlphaHunter_ApplyAimTurns(ActorD *a) {
-    if (D_24B10C->blk[0].angle[0] != 0) {
-        compose_actor_model_node_basis_from_signed16_angle_triple_candidate(a, D_24B10C->blk[0].node,
-                                                                            D_24B10C->blk[0].angle);
+    if (gHunterWork->blk[0].angle[0] != 0) {
+        Model_SetPartRotation(a, gHunterWork->blk[0].node,
+                                                                            gHunterWork->blk[0].angle);
     }
-    if (D_24B10C->blk[1].angle[0] != 0) {
-        compose_actor_model_node_basis_from_signed16_angle_triple_candidate(a, D_24B10C->blk[1].node,
-                                                                            D_24B10C->blk[1].angle);
+    if (gHunterWork->blk[1].angle[0] != 0) {
+        Model_SetPartRotation(a, gHunterWork->blk[1].node,
+                                                                            gHunterWork->blk[1].angle);
     }
     if (a->floorKind != 1) {
-        D_24B10C->blk[0].angle[0] = 0;
-        D_24B10C->blk[1].angle[0] = 0;
+        gHunterWork->blk[0].angle[0] = 0;
+        gHunterWork->blk[1].angle[0] = 0;
     }
 }
 
 /* Brings the first angle of both turns back toward 0, by 0x200 a frame.
    File 2 only. */
 void AlphaHunter_EaseAimBack(ActorD *a) {
-    s16 v = D_24B10C->blk[0].angle[0];
+    s16 v = gHunterWork->blk[0].angle[0];
 
     if (v > 0) {
-        D_24B10C->blk[0].angle[0] = v - 0x200;
-        if (D_24B10C->blk[0].angle[0] < 0) {
-            D_24B10C->blk[0].angle[0] = 0;
+        gHunterWork->blk[0].angle[0] = v - 0x200;
+        if (gHunterWork->blk[0].angle[0] < 0) {
+            gHunterWork->blk[0].angle[0] = 0;
         }
     } else if (v < 0) {
-        D_24B10C->blk[0].angle[0] = v + 0x200;
-        if (D_24B10C->blk[0].angle[0] > 0) {
-            D_24B10C->blk[0].angle[0] = 0;
+        gHunterWork->blk[0].angle[0] = v + 0x200;
+        if (gHunterWork->blk[0].angle[0] > 0) {
+            gHunterWork->blk[0].angle[0] = 0;
         }
     }
-    v = D_24B10C->blk[1].angle[0];
+    v = gHunterWork->blk[1].angle[0];
     if (v > 0) {
-        D_24B10C->blk[1].angle[0] = v - 0x200;
-        if (D_24B10C->blk[1].angle[0] < 0) {
-            D_24B10C->blk[1].angle[0] = 0;
+        gHunterWork->blk[1].angle[0] = v - 0x200;
+        if (gHunterWork->blk[1].angle[0] < 0) {
+            gHunterWork->blk[1].angle[0] = 0;
         }
     } else if (v < 0) {
-        D_24B10C->blk[1].angle[0] = v + 0x200;
-        if (D_24B10C->blk[1].angle[0] > 0) {
-            D_24B10C->blk[1].angle[0] = 0;
+        gHunterWork->blk[1].angle[0] = v + 0x200;
+        if (gHunterWork->blk[1].angle[0] > 0) {
+            gHunterWork->blk[1].angle[0] = 0;
         }
     }
 }

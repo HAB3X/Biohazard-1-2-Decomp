@@ -1,5 +1,6 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > bsafe_thunks.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > bsafe_thunks.c */
+/* Source: decompiled for this project from the game's code; no donor. */
 /* netdnas: forwarding routines of the BSAFE ciphers: each passes its arguments on to one routine, some with a constant
    key length or with one argument given twice. How many arguments most of the targets read is not known, so those
    forward all they could be given. */

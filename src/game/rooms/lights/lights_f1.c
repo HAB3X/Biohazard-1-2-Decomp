@@ -7,6 +7,10 @@
 #include "object.h"
 #include "uiscreen.h"
 #include "job.h"
+#include "actor_step.h"
+#include "collection_f2.h"
+#include "gamedecl.h"
+#include "game_rooms_lights_f1_decls.h"
 
 typedef struct {
     f32 color[4];
@@ -16,13 +20,9 @@ typedef struct {
     f32 reach;
 } LightDef;
 extern LightDef D_006EC1B0;
-void *create_callback_task(void *owner, void *fn);
 s32 allocate_lighting_primary_record(LightDef *def, u8 group, u8 kind);
-void func_005A7D70(void);
 extern LightDef D_006EC1F0;
 s32 allocate_lighting_auxiliary_record(LightDef *def, u8 group);
-f32 query_floor_height_and_return_class_with_local_scratch_candidate(const f32 *p, u8 *sub, s32 want);
-void func_005A7B30(void);
 extern LightDef D_006EC130;
 typedef struct {
     u8 pad[0x175];
@@ -31,7 +31,6 @@ typedef struct {
 extern LightDef D_006EC0F0;
 
 extern s8 D_0023BF64;
-void *memset(void *dst, s32 c, u32 n);
 
 /* A cutscene light's key record, and the block of values its light work starts from (0x34 bytes). */
 typedef struct {
@@ -60,7 +59,6 @@ typedef struct {
 
 extern LightKey *D_0035FE60[][2];       /* per light: the key record of each of its two lists */
 extern u8 *D_007122A0[32];              /* the light works */
-void *memcpy(void *dst, const void *src, u32 n);
 
 /* Builds a light from the preset at D_006EC0F0 placed at pos and creates the callback task holding its primary and
    auxiliary records for the actor's surface group (byte 0x175).
@@ -79,14 +77,14 @@ void construct_positioned_dual_pool_transient(Thing *t, f32 *pos) {
 
 /* Same as the blue variant with the preset at D_006EC130.
    File 1 only. */
-void construct_dual_pool_white_transient_light_from_point_surface_query_candidate(f32 *pos) {
+void Light_SpawnWhiteAt(f32 *pos) {
     LightDef l = D_006EC130;
     u8 *task;
     u8 sub;
 
     *(Vec3 *)l.pos = *(Vec3 *)pos;
     if ((task = create_callback_task(0, func_005A7B30)) != NULL) {
-        query_floor_height_and_return_class_with_local_scratch_candidate(pos, &sub, 0xFF);
+        find_floor_with_local_scratch(pos, &sub, 0xFF);
         *(s32 *)(task + 0x28) = allocate_lighting_primary_record(&l, sub, 0);
         *(s32 *)(task + 0x24) = allocate_lighting_auxiliary_record(&l, sub);
     }
@@ -109,14 +107,14 @@ void construct_actor_surface_tagged_orange(Thing *t, f32 *pos) {
 /* Builds a light from the preset at D_006EC1F0 placed at pos, looks up the surface class under pos and creates the
    callback task holding its primary and auxiliary records.
    File 1 only. */
-void construct_dual_pool_blue_tinted_transient_light_from_surface_query_candidate(f32 *pos) {
+void Light_SpawnBlueAt(f32 *pos) {
     LightDef l = D_006EC1F0;
     u8 *task;
     u8 sub;
 
     *(Vec3 *)l.pos = *(Vec3 *)pos;
     if ((task = create_callback_task(0, func_005A7B30)) != NULL) {
-        query_floor_height_and_return_class_with_local_scratch_candidate(pos, &sub, 0xFF);
+        find_floor_with_local_scratch(pos, &sub, 0xFF);
         *(s32 *)(task + 0x28) = allocate_lighting_primary_record(&l, sub, 0);
         *(s32 *)(task + 0x24) = allocate_lighting_auxiliary_record(&l, sub);
     }
@@ -139,7 +137,7 @@ s32 func_006808F0(u8 *p) {
 /* Binds a light's key record in list 0 (or just remembers it for list 1): the colours as 0 to 1 values, the position,
    the floor class under it and a kind chosen by the record's low bit.
    File 1 only. */
-void bind_cutscene_light_key_record_and_initialize_normalized_color_core_candidate(LightKey *m, s8 i) {
+void LightKey_Bind(LightKey *m, s8 i) {
     LightStart start;
     u8 floorClass;
     u8 **slot;
@@ -158,7 +156,7 @@ void bind_cutscene_light_key_record_and_initialize_normalized_color_core_candida
             start.pos = m->pos;
             start.unk20 = m->unk20;
             start.unk2C = m->unk2C;
-            query_floor_height_and_return_class_with_local_scratch_candidate(&start.pos.x, &floorClass, 0xFF);
+            find_floor_with_local_scratch(&start.pos.x, &floorClass, 0xFF);
             slot = &D_007122A0[i & 0x1F];
             memcpy(*slot + 4, &start, 0x34);
             (*slot)[1] = floorClass;

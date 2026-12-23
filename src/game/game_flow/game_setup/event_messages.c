@@ -17,6 +17,9 @@
 #include "gamedecl.h"
 #include "effect.h"
 #include "src/game/game_flow/game_setup/event_messages.h"
+#include "collection_f2.h"
+#include "menus_inventory_map_and_files_decls.h"
+#include "event_messages_decls.h"
 
 /* A message file's tables, found by MsgFile_GetTables. */
 typedef struct {
@@ -42,16 +45,11 @@ extern char D_0070A1E0[];       /* "data/edit/eve/r%03d/dm%02d%02d%c.bin" */
 extern char D_0070A210[];       /* "dm%02d%02d%c.bin" */
 extern s32 D_0023BD40;
 extern u8 *gMsgData;          /* the loaded messages' data */
-extern s32 D_0023BD54;
-extern s32 D_0023BD58;
-extern s32 D_0023BD5C;
 extern s32 D_0023BD60;
 extern s32 D_0023BD64;
 extern s32 D_0023BD70;
-void clear_text_window(void);
 void func_006ABD70(u8 a, u8 b, s32 c, s32 d);
 void Msg_ShowNext(s16 unused);
-s32 sprintf(char *s, const char *fmt, ...);
 void flMemcpy(void *dst, const void *src, s32 n);
 s32 MsgFile_GetTables(u8 *file, MsgFile *out);
 
@@ -152,10 +150,10 @@ void Msg_ShowNext(s16 unused) {
         gMsgQueueReadPos = k;
     }
     if (gMsgWork.kind == 3 || gMsgWork.kind == 1) {
-        func_00341B50();
+        MessageScreen_StartForMessage();
         clear_text_window();
     } else {
-        AdxDelete__Fv();
+        Ingame_StartDrawing();
         func_006ABD70(gMsgWork.a, gMsgWork.b, 0, 0);
     }
 }
@@ -277,13 +275,19 @@ s32 MsgFile_Append(MsgFile *src, MsgFile *acc) {
     return 0;
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* The length Msg_LoadShown gives the loader for a message file: File 2 passes none. */
+#ifdef VERSION_F2
+#define MSG_FILE_LENGTH(name) 0
+#else
+#define MSG_FILE_LENGTH(name) flFileLength(name)
+#endif
+
 /* Loads the files of the messages being shown (gGame.msgs, one file per message), merges their tables in work memory
    and copies them to the message data; mode 0 uses the room's work memory, mode 1 the scenario's buffer.
-   File 1 only. */
+   Both games. */
 s32 Msg_LoadShown(s32 mode) {
     s32 i;
-    char name[0x80];
+    char name[128];
     u8 *p;
     MsgFile f;
     MsgFile acc;
@@ -317,7 +321,7 @@ s32 Msg_LoadShown(s32 mode) {
         if (gOptions.useArchives == 0) {
             sprintf(name, D_0070A1E0, gOptions.scenario, gGame.msgs[i][0], gGame.msgs[i][1],
                     gGame.msgs[i][2] + 'a');
-            if (gfx_decode_image_dispatch(name, buf, 1, flFileLength(name)) == 0) {
+            if (gfx_decode_image_dispatch(name, buf, 1, MSG_FILE_LENGTH(name)) == 0) {
                 continue;
             }
         } else {
@@ -373,7 +377,7 @@ s32 Msg_LoadShown(s32 mode) {
     return 0;
 }
 
-/* NOT USED BY FILE 2: its own is in event_messages_f2.c. */
+/* NOT USED BY FILE 2: its own is in game/game_flow/game_setup/event_messages_f2.c. */
 /* Empties the message queue and clears the message work.
    File 1 only. */
 void Msg_ClearQueue(void) {

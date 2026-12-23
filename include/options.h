@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > options.h */
 #ifndef OPTIONS_H
 #define OPTIONS_H
 
@@ -29,7 +30,7 @@ typedef struct {
                                  name; 0: loose files under data/rom (development) */
     u8 unk18;
     u8 unk19;
-    u16 scenario;       /* 0x1A: the scenario (r%03d files; numbers in scenarios.h) */
+    u16 scenario;       /* 0x1A: the scenario (r%03d files; numbers in enums/scenario.h) */
     u16 room;          /* 0x1C: the room (second number of r%03d%02d%02d) */
     u16 roomVariant;
     u16 unk20;
@@ -62,7 +63,7 @@ typedef struct {
     u8 unk40[2];
     u8 filter;          /* 0x42: the texture filter mode (SetFilterMode) */
     u8 unk43[2];
-    u8 unk45;           /* 0x45: 1 draws the screen effects (func_003479E0) */
+    u8 unk45;           /* 0x45: 1 draws the screen effects (Shadow_DrawQueued) */
     u16 unk_46;                      /* 0x46 / 0x56 */
     s32 unk48;          /* 0x48: a work area (the message area is 0x236000 after it) */
     s32 workMemory;          /* 0x4C: a big work area (in game: +0x2CF000 is the frame's scratch) */

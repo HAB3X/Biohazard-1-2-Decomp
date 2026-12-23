@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > func_00BA3E40.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA3E40.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    BN_mod_inverse: the inverse of a modulo n by the extended Euclidean algorithm, using six of the context's scratch
    numbers; returns 0 when a and n are not coprime.

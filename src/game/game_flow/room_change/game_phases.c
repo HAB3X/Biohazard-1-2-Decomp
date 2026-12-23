@@ -28,7 +28,7 @@
    Both games. */
 void Room_Reload(void) {
     gOptions.unk10[2] = 1;
-    reset_model_slot_bindings_styles_and_sixteen_interaction_records_candidate();
+    Room_ClearWork();
     gOptions.roomVariant = gRoomVariant[gOptions.room];
     Room_ReloadResources();
     Room_FinishLoading();
@@ -48,12 +48,12 @@ void GamePhase_BeforeOnlineWait(void) {
         if (gGame.unk29 != 0) {
             gGame.unk29 = 0;
         }
-        func_00341B20();
+        MessageScreen_Start();
         g->step++;
     case 1:
         g->step++;
     case 2:
-        AdxDelete__Fv();
+        Ingame_StartDrawing();
         GamePhase_Enter(GAME_PHASE_WAIT_FOR_ONLINE_PLAYERS);
         break;
     }
@@ -69,10 +69,10 @@ void OnlineStart_SendPlayerInfo(void) {
     msg[2] = 0;
     msg[3] = 0;
     msg[4] = gGame.playerNo;
-    msg[5] = gBootInfo[8];
-    msg[6] = gBootInfo[0xC];
-    msg[7] = FIELD(gBootInfo, s16, 0x10);
-    func_001AF000(6, msg, 0, 4);
+    msg[5] = gBootInfo.playerCharacter[0];
+    msg[6] = gBootInfo.playerCostume[0];
+    msg[7] = gBootInfo.playerModel[0];
+    Session_SendMessage(6, msg, 0, 4);
 }
 
 /* When the session is up, tells the other players the game's random seed (message 0).
@@ -89,12 +89,10 @@ void OnlineStart_SendRandomSeed(void) {
         msg[5] = 0;
         msg[6] = D_0023BBA0;
         msg[7] = (D_0023BBA0 & 0xFF00) >> 8;
-        func_001AF000(6, msg, 0, 4);
+        Session_SendMessage(6, msg, 0, 4);
     }
 }
 
-/* match: case four reads the state pointer through a volatile read after the call (a plain read reuses the pointer
-   cached before it; the original reloads it and keeps it in a0). */
 /* Phase 7: starts an online game: waits for the other players, telling them about ours every 32 frames, sends the
    random seed and goes on to phase 14; after 3600 frames or an error it leaves for phase 12.
    Both games. */
@@ -141,7 +139,7 @@ void GamePhase_WaitForOnlinePlayers(void) {
         break;
     case 4:
         r = count_nonempty_peer_roster_slots();
-        q = *(GameState * volatile *)&D_0023BEA0;
+        q = D_0023BEA0;
         if (r == *(u8 *)&q->unk62) {
             q->step++;
         } else {
@@ -195,10 +193,10 @@ void func_006ABD70(u8 room, u8 b, s32 c, s32 d);
 #ifdef VERSION_F2
 /* File 2 has its own fade check and its own versions of the two sound helpers this phase calls. */
 s32 func_1BB080(void);
-void end_room_sounds_and_clear_twin(void);
+void RoomSounds_EndAndClearF2(void);
 void request_bank0_event_sound(s32 on);
 #define LevelFade_IsDone func_1BB080
-#define end_room_sounds_and_clear end_room_sounds_and_clear_twin
+#define RoomSounds_EndAndClear RoomSounds_EndAndClearF2
 #define play_health_state_sound request_bank0_event_sound
 #endif
 
@@ -231,7 +229,7 @@ void GamePhase_ChangeRoom(void) {
         pause_ADXT_channel(0);
         pause_ADXT_channel(VER(1, 0));
         flSndAllStop();
-        end_room_sounds_and_clear();
+        RoomSounds_EndAndClear();
         play_health_state_sound(0);
         Room_ClearForLeaving();
         gOptions.scenario = gOptions.unk20;
@@ -241,7 +239,7 @@ void GamePhase_ChangeRoom(void) {
         break;
     case 3:
         func_006ABD70(gOptions.room, 0, 0, 1);
-        reset_model_slot_bindings_styles_and_sixteen_interaction_records_candidate();
+        Room_ClearWork();
         Room_ReloadResources();
         game->step++;
         break;
@@ -262,7 +260,7 @@ void GamePhase_ChangeRoom(void) {
         LevelFade_FromColour(0x78, 0xFF000000);
         GamePhase_Enter(GAME_PHASE_PLAYING);
         gOptions.unk18 = 0;
-        AdxDelete__Fv();
+        Ingame_StartDrawing();
         clear_text_window();
         select_font6_reset_text_workspace();
         break;
@@ -271,6 +269,6 @@ void GamePhase_ChangeRoom(void) {
 
 #ifdef VERSION_F2
 #undef LevelFade_IsDone
-#undef end_room_sounds_and_clear
+#undef RoomSounds_EndAndClear
 #undef play_health_state_sound
 #endif

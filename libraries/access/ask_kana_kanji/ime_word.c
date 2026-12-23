@@ -1,7 +1,7 @@
-/* BOTH GAMES | libraries > access > ask kana kanji > ime_word.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > access > ask kana kanji > ime_word.c */
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): the kana input method's call that adds or deletes a
    dictionary word.
-   Build: every finished function here compiles to the game's bytes; the draft under NON_MATCHING do not yet.
+   Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.". */
 #include "common.h"
 
@@ -26,18 +26,18 @@ int to_ucode(int c);
 int dic_touroku(WD *w);
 int dic_delete(WD *w);
 
-#ifdef NON_MATCHING   /* registers: the byte count and the two-byte code take each other's */
 /* Call 0x1E adds and 0x1F deletes the word in a: a[0] the mode, a[1] the reading in Shift-JIS, a[2] the word, a[3]
    the part of speech, a[-1] the call number. */
-int func_005A4990(int *a) {
+// src: MH1 main/ime/ime_nm.c api_touroku (the name; the C is written from Outbreak's code)
+int api_touroku(int *a) {
     WD w;
     int call;
     int hinshi;
     int tango;
     u8 *src;
-    int i;
+    int c;
     u8 *dst;
-    u16 c;
+    int i;
     u8 kana;
     int result;
 
@@ -55,7 +55,7 @@ int func_005A4990(int *a) {
     }
     dst = yomi_buf;
     for (i = 0; *src != 0; i++, src += 2) {
-        c = ((u8)*src << 8) | src[1];
+        c = (((u8)*src << 8) | src[1]) & 0xFFFF;
         if (!is_shift(c)) {
             return 3;
         }
@@ -66,8 +66,8 @@ int func_005A4990(int *a) {
         *dst++ = kana;
     }
     *dst = 0;
-    w.len = i;
     w.yomi = yomi_buf;
+    w.len = i;
     w.x07 = hinshi;
     w.tango = (u8 *)tango;
     w.x06 = 0;
@@ -87,4 +87,3 @@ int func_005A4990(int *a) {
     }
     return 4;
 }
-#endif

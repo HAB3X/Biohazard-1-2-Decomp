@@ -3,11 +3,8 @@
    renamed and pointed at File 2's own callees and data. The declarations and notes below are that file's. */
 #include "sce.h"
 #include "task.h"
-
-void D_00594220(Task *t);
-s32 get_session_mode_byte(void);
-void replace_resident_callback_slot(void (*fn)(Task *), s16 slot);
-void request_overlays(s8 ovl, s8 ovl2);
+#include "game_setup.h"
+#include "engine_starting_up_decls.h"
 
 /* Replaces the task in slot 4 and requests overlays 3 and 9.
    File 2 only. */

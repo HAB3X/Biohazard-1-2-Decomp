@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > func_00BDD148.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BDD148.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_NAME_ENTRY_get_oid_buf: prints the identifier of a name entry into a buffer; null when it cannot. */
 

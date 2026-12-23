@@ -5,15 +5,12 @@
 #include "kernel.h"
 #include "sce.h"
 #include "ps2mem.h"
+#include "engine_decls.h"
+#include "online_lobby_network_settings_decls.h"
+#include "engine_drawing_decls.h"
 
-extern s32 D_0023BA70;
 s32 IntGsStoreImageHandler(s32 cause);
 
-extern u32 adxt;          /* image read-back: destination */
-extern u32 gStoreImageQuadwords;          /* image read-back: quadwords */
-extern u64 gStoreImageSavedImr;          /* GS IMR saved during a read-back */
-extern u32 gDmaChannelChcr[10];      /* each DMA channel's CHCR register address */
-extern u128 gVifPath3UnmaskCode;         /* VIF code MSKPATH3 0 */
 #define VIF1_STAT 0x10003C00
 #define VIF1_FIFO 0x10005000
 #define GS_INTC 0
@@ -224,28 +221,39 @@ static inline void send_entry(DmaQueue *q, sceDmaChan *chan, u32 entry, s32 inIn
     }
 }
 
-#ifdef NON_MATCHING   /* about 110 words off: the inlined send in the interrupt handler differs from the original */
+#ifdef NON_MATCHING   /* 122 words off, 18 by shape: the original recomputes q + b * 4 after each call
+   2026-12-23: the same library in Street Fighter III 3rd Strike (SF3) has one entry local and a kind local; written
+   so it is still 122. The registers become the game's (q in s2, the entry in s1 from its first read) only with
+   opt_lifetimes off; with propagation, lifetimes and dead assignments off the length is right and 49 words differ.
+   The game also works out b * 4 again after the call and never shares &q->rd[b] between blocks. What in the
+   source held the optimiser back is not found (not the asm form, not 3 compiler builds at 8 levels); the pragmas
+   alone would be a trick. */
 /* flPS2DmaInterrupt: Capcom's PS2 hardware code, DMA copy interrupt.
    The DMA-end interrupt of the queue's channel: once the packet just sent has finished, sends the next queued entry.
    Both games. */
+// src: shaped after Monster Hunter 2's DmaQueue_Handler (mh2-decomp, CC0), src/main/dma_queue.c
 s32 flPS2DmaInterrupt(s32 channel) {
     DmaQueue *q = &flPs2VIF1Control;
     u32 chcr;
+    u32 entry;
     s32 b;
     u32 *list;
-    u32 entry;
 
-    if (channel == 1) {
+    switch (channel) {
+    case 1:
         chcr = HW_REG32(gDmaChannelChcr[q->channel]);
         if (chcr & 0x100) {
-            goto done;                      /* still running */
+            break;                          /* still running */
         }
         if ((chcr & 0xC) == 4) {            /* chain mode: only the tag that asked for an interrupt */
-            if (!(chcr & 0x80) || !(chcr & 0x80000000)) {
-                goto done;
+            if (!(chcr & 0x80)) {
+                break;
+            }
+            if (!(chcr & 0x80000000)) {
+                break;
             }
         } else if ((chcr & 0xC) != 0 || !(q->flags & 1)) {
-            goto done;
+            break;
         }
         b = flPs2State.bufIndex ^ 1;
         list = (u32 *)flPS2GetSystemBuffAdrs(q->handle[b]);
@@ -254,22 +262,48 @@ s32 flPS2DmaInterrupt(s32 channel) {
         if (q->rd[b] == q->size) {
             q->rd[b] = 0;
         }
-        if (ENTRY_KIND(entry) == ENTRY_READ_BACK) {           /* a read-back finished: back to normal */
+        switch (ENTRY_KIND(entry)) {
+        case ENTRY_READ_BACK:               /* a read-back finished: back to normal */
             q->flags = 0;
             HW_REG32(VIF1_STAT) = 0;
             HW_REG64(GS_BUSDIR) = 0;
             HW_REG64(GS_IMR) = gStoreImageSavedImr;
             *(volatile u128 *)VIF1_FIFO = gVifPath3UnmaskCode;
+            break;
         }
         if (q->wr[b] != q->rd[b]) {
             entry = list[q->rd[b]];
             q->current = entry;
-            if ((entry & 0x0FFFFFFF) != 0) {
-                send_entry(q, flPs2State.dmaChan[q->channel], entry, 1);
+            chcr = ENTRY_KIND(entry);
+            entry &= 0x0FFFFFFF;
+            if (entry != 0) {
+                switch (chcr) {
+                case 0:
+                case 1:
+                case 3:
+                case 4:
+                case 5:
+                    flPs2State.dmaChan[q->channel]->chcr.TTE = 1;
+                    flPs2State.dmaChan[q->channel]->chcr.TIE = 1;
+                    sceDmaSend(flPs2State.dmaChan[q->channel], (void *)entry);
+                    break;
+                case 2:
+                    adxt = ((u32 *)entry)[0x20];
+                    gStoreImageQuadwords = ((u32 *)entry)[0x21];
+                    HW_REG64(GS_CSR) = 2;               /* clear FINISH */
+                    gStoreImageSavedImr = HW_REG64(GS_IMR);
+                    HW_REG64(GS_IMR) = ~(u64)0x200;     /* let FINISH through */
+                    iEnableIntc(GS_INTC);
+                    q->flags |= 1;
+                    flPs2State.dmaChan[q->channel]->chcr.TTE = 0;
+                    flPs2State.dmaChan[q->channel]->chcr.TIE = 0;
+                    sceDmaSend(flPs2State.dmaChan[q->channel], (void *)entry);
+                    break;
+                }
             }
         }
+        break;
     }
-done:
     SYNC_EI();
     return 0;
 }
@@ -315,7 +349,6 @@ s32 flPS2DmaWait(void) {
 }
 
 #ifdef VERSION_F2
-extern s32 D_0024AC1C;
 #endif
 
 // src: MH1 0x0016F050

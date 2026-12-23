@@ -23,7 +23,7 @@ void M2VHDEC_InitHn(M2vObj *hn) {
 }
 
 /* Sets the stream joint that takes the user data of header level idx, and the function called after each piece. */
-void set_M2V_user_data_stream_completion_callback_and_userdata_at_unchecked_index_candidate(M2vObj *hn, int idx,
+void set_M2V_user_data_callback_unchecked(M2vObj *hn, int idx,
                                                                                             SfdSj *sj, M2vUsrDatFn fn,
                                                                                             void *obj) {
     M2vUsrSj *ent = &hn->usrsj[idx];
@@ -34,7 +34,7 @@ void set_M2V_user_data_stream_completion_callback_and_userdata_at_unchecked_inde
 }
 
 /* Sets the buffer that takes a copy of each picture's user data. */
-void set_M2V_user_data_copy_buffer_capacity_and_clear_length_candidate(M2vObj *hn, char *buf, int size) {
+void set_M2V_user_data_buffer(M2vObj *hn, char *buf, int size) {
     M2vPicUsr *usr = &hn->picusr;
 
     usr->buf = buf;
@@ -43,7 +43,7 @@ void set_M2V_user_data_copy_buffer_capacity_and_clear_length_candidate(M2vObj *h
 }
 
 /* Gives the picture user data buffer and how many bytes it holds; either pointer may be 0. */
-void copy_optional_M2V_user_data_buffer_pointer_and_copied_length_candidate(M2vObj *hn, char **buf, int *len) {
+void get_M2V_user_data_buffer(M2vObj *hn, char **buf, int *len) {
     M2vPicUsr *usr = &hn->picusr;
 
     if (buf != 0) {

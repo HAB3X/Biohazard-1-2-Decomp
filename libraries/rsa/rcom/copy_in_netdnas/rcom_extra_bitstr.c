@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > rcom_extra_bitstr.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > rcom_extra_bitstr.c */
 /* netdnas: the DER encoders of the ASN.1 BIT STRING, from the RSA RCOM library (the bodies are the library's own). */
 
 #define DEREncodeNamedBitString func_007178E0

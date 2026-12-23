@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* BOTH GAMES | libraries > rsa > sslc > copy in netdnas > func_00B9D700.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00B9D700.c */
 /* netdnas: reads one DER object from a BIO into a growing buffer, then hands the bytes to the given decoder. PAL
    ASN1_d2i_bio, adapted from SSLeay 0.9.1b, crypto/asn1/a_d2i_fp.c. See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

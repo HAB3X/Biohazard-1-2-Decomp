@@ -13,24 +13,15 @@
 #include "game.h"
 #include "thing.h"
 #include "job.h"
+#include "collection_f2.h"
+#include "game_rooms_lights_decls.h"
+#include "game_rooms_lights_f2_decls.h"
 
 #define D_003134CE (*(s8 *)0x3134CE)
 #define D_003134CD (*(s8 *)0x3134CD)
-extern s8 D_3134E4[];
-extern u8 D_3134E8[];
 extern u8 gRoomLights[];
 extern u8 D_007131A0[];
-extern u8 D_007123A0[];
-extern u8 D_3134A0[];
-extern u8 D_3134AC[];
-extern u8 D_003062B0[];
-extern u8 D_003062A4[];
 extern s32 D_007122A0[];
-extern s32 D_24B1B4;
-extern s8 D_24B1BC;
-extern s8 D_24B1B8;
-extern s32 D_24B1B0;
-void *memset(void *p, s32 c, u32 n);
 
 /* A light as the light records take it; only its position is set here. */
 typedef struct {
@@ -56,21 +47,16 @@ extern LightDef D_0072DA80;
 extern LightDef D_0072DAC0;
 extern ItemListF2 gRoomLightSets[];
 s32 allocate_lighting_primary_record(LightDef *def, u8 group, u8 kind);
-void *allocate_lighting_auxiliary_record(LightDef *def, u8 group);
-void func_005A8F20(void);
-void *memcpy(void *dst, const void *src, u32 n);
-void func_005A92B0(void);
-void func_0068D570(void);
+void RoomLights_Reset(void);
 extern LightDef D_0072D980;
 extern LightDef D_0072DA40;
-void func_005A90B0(void);
 
 extern s8 D_0023BF64;
 
 /* Resets the queued slot tables and counters: zeroes the work tables, sets the four slot bytes at 0x3134E4 to -1 and
    their four flag bytes to 0.
    File 2 only. */
-void func_0068D570(void) {
+void RoomLights_Reset(void) {
     s32 i;
 
     D_003134CE = -1;
@@ -102,7 +88,7 @@ void func_0068D570(void) {
 /* Loads a block of item lists into gRoomLightSets: clears the table, copies each list's id, count and 0x34 byte entries
    when the block's type is 4, then resets the slot tables.
    File 2 only. */
-void func_0068D6B0(s32 *data) {
+void RoomLightSets_Load(s32 *data) {
     s32 i;
     s32 j;
     s32 count;
@@ -124,14 +110,14 @@ void func_0068D6B0(s32 *data) {
                 memcpy(list->items + j * 0x34, src + j * 0x34 + 0x74, 0x34);
             }
         }
-        func_0068D570();
+        RoomLights_Reset();
     }
 }
 
 /* Starts a light task at the given position: unless feature 0xAE is off, with the preset D_0072D980 and a primary and
    an auxiliary light for the actor's group.
    File 2 only. */
-void func_0068DCC0(ActorF2 *a, Vec3 *pos) {
+void Light_SpawnFlash(ActorF2 *a, Vec3 *pos) {
     LightDef def;
     LightTask *task;
 
@@ -148,7 +134,7 @@ void func_0068DCC0(ActorF2 *a, Vec3 *pos) {
 /* Starts a light task at the given position: unless feature 0xAE is off, with the preset D_0072DA40 and a primary light
    for the actor's group, and links it to the actor.
    File 2 only. */
-void func_0068DF60(ActorF2 *a, Vec3 *pos) {
+void Light_SpawnFollowFlash(ActorF2 *a, Vec3 *pos) {
     LightDef def;
     LightTask *task;
 
@@ -165,7 +151,7 @@ void func_0068DF60(ActorF2 *a, Vec3 *pos) {
 /* Starts a light at a position, unless feature 0xAE is switched off: a callback task with a primary and an auxiliary
    light record for the floor group there.
    File 2 only. */
-void func_0068E020(Vec3 *pos) {
+void Light_SpawnFlashAtPos(Vec3 *pos) {
     LightDef def;
     LightTask *task;
     u8 group;
@@ -174,7 +160,7 @@ void func_0068E020(Vec3 *pos) {
     if (disabled_feature_query_zero(0xAE) == 0) {
         def.pos = *pos;
         if ((task = create_callback_task(NULL, func_005A8F20)) != NULL) {
-            query_floor_height_and_return_class_with_local_scratch_candidate((f32 *)pos, &group, 0xFF);
+            find_floor_with_local_scratch((f32 *)pos, &group, 0xFF);
             task->primary = allocate_lighting_primary_record(&def, group, 0);
             task->aux = allocate_lighting_auxiliary_record(&def, group);
         }
@@ -184,7 +170,7 @@ void func_0068E020(Vec3 *pos) {
 /* Starts a light at a position for an actor in action 2 step 0x12, or for none: a callback task that keeps the actor
    and has a primary light record for the actor's floor group.
    File 2 only. */
-void func_0068E100(ActorF2 *a, Vec3 *pos) {
+void Light_SpawnActionFlash(ActorF2 *a, Vec3 *pos) {
     LightDef def;
     LightTask *task;
 

@@ -48,8 +48,8 @@ int Libc_Vsprintf(char *str, const char *fmt, va_list ap)  {
 /* merge_units: end func_0012EAA8 */
 
 /* merge_units: begin func_0012EB00 */
-// src: SYPHON src/lib/libc/libc_12DD18.c Newlib_VsprintfR
-int Newlib_VsprintfR(reent_X *ptr, char *str, const char *fmt, va_list ap)  {
+// src: SYPHON src/lib/libc/libc_12DD18.c vsprintf_r
+int vsprintf_r(reent_X *ptr, char *str, const char *fmt, va_list ap)  {
   int ret;
   FILE_X f;
 

@@ -5,12 +5,9 @@
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/ave03.c. */
 #include "capcom/common_9.h"
 #include "capcom/ave.h"
+#include "collection_f2.h"
+#include "ave_rpc_receive_decls.h"
 
-extern AveWrapBuf SifRpcWork;
-
-void *memcpy();
-
-void FlushCache();
 
 /* Reads up to len bytes (at most 970 at a time) from a TCP socket into buf and returns the count.
    Both games. */

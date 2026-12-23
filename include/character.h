@@ -1,7 +1,24 @@
+/* BOTH GAMES | include > character.h */
 #ifndef CHARACTER_H
 #define CHARACTER_H
 
 #include "actor.h"
+
+/* What characters and NPCs both have (0x000 to 0xDA1): an actor's members, then a person's (person_fields.h). Code that
+   works on either takes a Person * and is passed &c->person. */
+#define ACTOR Person
+#define ACTOR_MODEL ObjModel
+typedef struct Person {
+    union {
+        Actor actor;                 /* the members every actor has, as one type */
+        struct {
+#include "actor_fields.h"
+#include "person_fields.h"
+        };
+    };
+} Person;
+#undef ACTOR
+#undef ACTOR_MODEL
 
 /* A character someone plays: ours, the other players', and the partners the computer runs. Eight of them, four players
    and four spare, in gPlayers. The end of the struct is the computer partner's thinking (SINGLE.BIN). */
@@ -9,13 +26,11 @@
 typedef struct Character {
 #define ACTOR_MODEL ObjModel
     union {
+        Actor actor;                 /* the members every actor has, as one type */
+        Person person;               /* and every person (character or NPC) */
         struct {
 #include "actor_fields.h"
-#ifdef VERSION_F1_PAL
-#define PAL_CHARACTER
-#endif
 #include "person_fields.h"
-#undef PAL_CHARACTER
     u8 itemA;                        /* 0xDA2 / 0xDA6: the item of itemEvents */
     u8 itemB;                        /* 0xDA3 / 0xDA7: the other one, or its holder */
     u8 itemHolder;                   /* 0xDA4 / 0xDA8 */
@@ -72,12 +87,15 @@ typedef struct Character {
     u8 unkFCD[7];
     s16 unkFD4;                      /* 0xFD4 / 0xFF0 */
     u8 unkFD6[6];
-    f32 walkGoal[3];                 /* 0xFDC / 0xFF8: (way 1) where it walks to */
+#ifdef VERSION_F2
+    u8 f2_unkFF8[0x4];               /* File 2 reads the way point at 0xFFC */
+#endif
+    f32 walkGoal[3];                 /* 0xFDC / 0xFFC: (way 1) where it walks to */
 #ifdef VERSION_F1
     u8 unk_FE8[0x8];
     u8 isNpc;                        /* 0xFF0 (File 1 only): (players) a computer-controlled partner */
 #else
-    u8 f2_unk1004[0x9];
+    u8 f2_unk1008[0x5];
 #endif
     u8 unkFF1;                       /* 0xFF1 / 0x100D */
     u8 unkFF2[2];                    /* 0xFF2 / 0x100E */
@@ -97,13 +115,18 @@ typedef struct Character {
     f32 prevNextPos[3];              /* 0x1028 / 0x1044 */
     s32 unk1034;                     /* 0x1034 / 0x1050 */
     u16 wantHeading;                 /* 0x1038 / 0x1054 */
-    u8 unk103A;                      /* 0x103A / 0x1056: the moving step's state */
-    u8 unk103B;                      /* 0x103B / 0x1057: the thinking step's next state */
+    u8 wayBusy;                      /* 0x103A / 0x1056: (partners) 1 while a way's move runs (set as it starts, cleared
+                                        as it ends); dispatch_single_waypoint_action keeps the way until it is 0 */
+    u8 moveReason;                   /* 0x103B / 0x1057: (partners) which table Partner_RunMoveReason takes
+                                        moveEntry from: 2 dispatch_reason2_behavior, 3 dispatch_reason3_behavior,
+                                        1 and 4-6 the control primitives */
     u8 unk103C[0x2];
     u8 unk103E;                      /* 0x103E / 0x105A: an index into D_0083952C */
-    u8 unk103F;                      /* 0x103F / 0x105B */
+    u8 moveEntry;                    /* 0x103F / 0x105B: (partners) the entry of that table, set by
+                                        start_single_actor_action_three_behavior */
     u16 stepLimit;                   /* 0x1040 / 0x105C: a step's frame limit */
-    u16 unk1042;                     /* 0x1042 / 0x105E */
+    u16 countdown;                   /* 0x1042 / 0x105E: (partners) counts down to 0: how many more times a sub-step
+                                        repeats its table entry 2, or frames a thinking step waits */
     u16 stepFrames;                  /* 0x1044 / 0x1060: a step's frame count */
     u8 unk1046[0x2];
     u32 aiFlags;                     /* 0x1048 / 0x1064 */
@@ -163,7 +186,9 @@ typedef struct Character {
 #ifdef VERSION_F2
     u16 f2_unk_10B2;                 /* 0x10B2 */
     u16 unk10B4;                     /* 0x10B4 (File 2 only): set: busy */
-    u8 f2_unk10B6[0x4];
+    u8 f2_unk10B6;                   /* 0x10B6 (File 2 only): (partners) the item of request 0x20 */
+    u8 f2_unk10B7;
+    u16 f2_unk10B8;                  /* 0x10B8 (File 2 only): (partners) frames, set when request 0x20 starts goal 8 */
     u16 unk10BA;                     /* 0x10BA (File 2 only): 0x100: no healing */
 #endif
     u8 unk1098;                      /* 0x1098 / 0x10BC */
@@ -178,13 +203,17 @@ typedef struct Character {
     s8 unk10A8;                      /* 0x10A8 / 0x10D0 */
     u8 unk10A9;                      /* 0x10A9 / 0x10D1 */
     s16 unk10AA;                     /* 0x10AA / 0x10D2 */
-    void *modeInfo;                  /* 0x10AC / 0x10D4: &D_00838860[mode] */
-    u8 weightsMode[8];               /* 0x10B0 / 0x10D8: how much each goal counts: from modeInfo, */
-    u8 weightsNow[8];                /* 0x10B8 / 0x10E0: for the moment */
-    u8 weightsItem[8];               /* 0x10C0 / 0x10E8: and a third set; (the name is a guess) */
-    u8 weights[8];                   /* 0x10C8 / 0x10F0: their sum */
 #ifdef VERSION_F2
-    u8 unk10D0[8];
+    u16 f2_unk10D4;                  /* 0x10D4 (File 2 only): (partners) frames in which it does not roll to help */
+    u16 f2_unk10D6;                  /* 0x10D6 (File 2 only) */
+#endif
+    void *modeInfo;                  /* 0x10AC / 0x10D8: &D_00838860[mode] */
+    u8 weightsMode[8];               /* 0x10B0 / 0x10DC: how much each goal counts: from modeInfo, */
+    u8 weightsNow[8];                /* 0x10B8 / 0x10E4: for the moment */
+    u8 weightsItem[8];               /* 0x10C0 / 0x10EC: and a third set; (the name is a guess) */
+    u8 weights[8];                   /* 0x10C8 / 0x10F4: their sum */
+#ifdef VERSION_F2
+    u8 unk10D0[4];
 #else
     u8 unk10D0[4];
     u16 unk10D4;                     /* 0x10D4 */

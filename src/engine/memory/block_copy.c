@@ -252,20 +252,19 @@ void flMemset(void *p, u8 value, s32 size) {
 }
 
 /* flMemcpy: Capcom's low-level library, memcpy.
-   Copies n bytes. match: the empty `if` on each byte read keeps the source pointer's old value in a register of its own
-   before every step (`move a3, a1; lb t1, 0(a3); addiu a1, a3, 1`), as in plMemmove; a plain copy loop doesn't.
+   Copies n bytes.
    Both games. */
 // src: MH2 0x0017FEB0
 // src: MH1-SYM 0x0016F680
 void flMemcpy(void *dst, void *src, s32 n) {
     s32 i;
-    s8 *dstCursor = dst;
-    s8 *srcCursor = src;
-    s8 value;
+    /* match: one array of two pointers, as the same library's debug data in Street Fighter III 3rd Strike (SF3) has
+       it; two separate pointers lose the copy of the source pointer the original makes before each read. */
+    s8 *cursor[2];
 
+    cursor[0] = dst;
+    cursor[1] = src;
     for (i = 0; i < n; i++) {
-        if (value = *srcCursor++) {
-        }
-        *dstCursor++ = value;
+        *cursor[0]++ = *cursor[1]++;
     }
 }

@@ -3,6 +3,10 @@
 /* SINGLE.BIN, the computer-controlled partner: its frame. It looks at the room and at the other characters, gives each
    wish a strength, picks a goal from the strongest, and runs the goal's step and the moving step that goes with it. */
 #include "partner_ai.h"
+#include "game_partner_ai_decls.h"
+#include "choosing_a_goal_decls.h"
+#include "enums/condition.h"
+#include "enums/character.h"
 
 #ifdef VERSION_F2   /* File 2 names the partner's per-frame look func_007E9AD0 */
 #define func_00822520 func_007E9AD0
@@ -16,6 +20,7 @@ typedef struct {
 #ifdef VERSION_F2
 extern PartnerMode D_00838860[20];
 #else
+/* File 1 only. */
 PartnerMode D_00838860[20] = {
     { { 0x14, 0x19, 0x1E, 0x00, 0x00, 0x00, 0x00, 0x00 },
       { 0x00, 0x00, 0x0B, 0x02, 0x00, 0x00, 0x00, 0x00, 0x0B, 0x00, 0x00, 0x0A, 0x00, 0x00, 0x00, 0x00,
@@ -99,15 +104,12 @@ PartnerMode D_00838860[20] = {
         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 } },
 };
 #endif
-extern u8 D_008534C0[];
-void register_unique_room_entity_kind_and_id_in_first_free_slot(u8 type, s16 id);
-void enqueue_four_byte_entity_payload_for_matching_registry_owner(s32 type, s32 id, u8 *b, s32 player);
-void publish_single_actor_control_byte(DrawObjFull *obj, s8 v);
-void select_single_actor_weight_profile_candidate(DrawObjFull *obj, s32 mode);
+void Partner_SendRoomMessage(DrawObjFull *obj, s8 v);
+void Partner_SetProfile(DrawObjFull *obj, s32 mode);
 
 #ifdef VERSION_F2
-extern u8 D_00838CD0[][2][9];
 #else
+/* File 1 only. */
 u8 D_00838CD0[8][2][9] = {
     { { 0x00, 0x01, 0x01, 0x01, 0x00, 0x00, 0x00, 0x01, 0x01 },
     { 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00 } },
@@ -132,17 +134,203 @@ void func_00822520(DrawObjFull *obj);
 extern s32 (*D_00839240[])(DrawObjFull *obj);  /* the thinking steps (by unkFF4): 1 to go on */
 extern void (*D_008394D0[])(DrawObjFull *obj); /* the moving steps while unk105B (by unkFF8) */
 extern void (*D_00839460[])(DrawObjFull *obj); /* the moving steps (by unkFF8) */
-extern u8 D_0048C01D[];
-s32 single_actor_dynamic_state_busy(DrawObjFull *obj);
+s32 Partner_IsNotIdle(DrawObjFull *obj);
 u16 D_00838CC0[8] = { 5400, 2700, 600, 3600, 1800, 1200, 9000, 3600 };
-extern u8 D_0023B900[4];        /* by unk106C */
-f32 flConvertStoR(u32 a);
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
-/* The partner picks what to think about (set_single_actor_goal_and_clear_nested_state_candidate's step) when it may: the urgent cases
+#ifdef VERSION_F2
+typedef enum {
+    HELP_ROW_OTHER,
+    HELP_ROW_DYING
+} HelpRow;
+
+/* The row of the chance table D_007F1EB0 for how the player needs help: the dying row for 1, else the other.
+   File 2 only. */
+static inline u8 HelpChanceRow(u8 how) {
+    /* match: enum arms compile to a branch; 1 and 0 would become a compare */
+    return how == 1 ? HELP_ROW_DYING : HELP_ROW_OTHER;
+}
+
+/* The partner picks what to think about (Partner_SetGoal's step) when it may: the urgent cases first, then its
+   strongest wish (weights). File 2 adds: character 5 by a kind 0xD zone uses the item func_007EE0E0 picks; it
+   helps a dying or danger-condition player only by a chance in 100 (D_007F1EB0, by its danger level), except when
+   unk1075 is 5; the player's item request (unk10B4) goes to Partner_ServiceInventoryEvents; and by another chance it
+   loads a weapon (goal 12).
+   File 2 only. */
+void Partner_ChooseGoal(DrawObjFull *obj) {
+    DrawObjFull *me;
+    u8 how;
+    DrawObjFull *other;
+    s32 i;
+    Zone *z;
+    u8 item;
+    u8 row;
+    u8 best;
+    u8 sel;
+
+    how = 0;
+    me = &gPlayers[0];
+    if (obj->kind == 1) {
+        other = &gPlayers[2];
+    } else {
+        other = &gPlayers[1];
+    }
+    if (obj->unk1074 == 0) {
+        return;
+    }
+    switch (obj->motionKind) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 5:
+    case 0x1A:
+    case 0x27:
+    case 0x31:
+    case 0x21:
+    case 0x22:
+    case 0x23:
+    case 0x24:
+    case 0x2D:
+    case 0x2E:
+    case 0x2F:
+    case 0x3B:
+        break;
+    default:
+        return;
+    }
+    if (obj->flags & 0x4010000) {
+        return;
+    }
+    if (get_single_room_node_count(obj->room) == 0) {
+        return;
+    }
+    if (obj->character == CHARACTER_ALYSSA && obj->motionKind != 0x33) {
+        for (i = 0; i < D_0023C264; i++) {
+            z = D_0084E0A0[i];
+            if (z != NULL && z->kind == 0xD) {
+                item = func_007EE0E0(obj, (u8 *)z);
+                if (item == 0) {
+                    break;
+                }
+                obj->usedSlot = item;
+                obj->useItem = item;
+                func_006370E0(obj, 1, 2);
+                Partner_SetGoal(obj, 0);
+                return;
+            }
+        }
+    }
+    obj->unk1083 = 0;
+    if (!(obj->f2_unk10BA & 0x200) && (obj->status & 8)) {
+        Partner_SetGoal(obj, 13);
+        return;
+    }
+    if (obj->motionKind == 0x3B) {
+        Partner_SetGoal(obj, 14);
+        return;
+    }
+    if (me->room == obj->room && obj->unk1081 == 0 && other->goal != 10) {
+        if (me->status & 8) {
+            how = 1;
+        }
+        if (me->condition == CONDITION_DANGER) {
+            how = 4;
+        }
+        if (me->status & 0x1F0) {
+            how = 0;
+        }
+        if (how) {
+            if (me->unk1075 == 5 && obj->unk1084 != 0) {
+                Partner_SetGoal(obj, 10);
+                obj->thinkStep[3] = how - 1;
+                return;
+            }
+            if (obj->f2_unk10D4 == 0) {
+                row = HelpChanceRow(how);
+                if ((f32)(random_number(1) % 100) < (f32)*(D_007F1EB0[0] + obj->inDanger + row * 3)) {
+                    Partner_SetGoal(obj, 10);
+                    obj->thinkStep[3] = how - 1;
+                    return;
+                }
+            }
+        }
+        if (me->motionKind == 0x30 && (me->flags & 0x1000000)) {
+            Partner_SetGoal(obj, 10);
+            obj->thinkStep[3] = 1;
+            return;
+        }
+        if (me->motionKind == 0x25) {
+            Partner_SetGoal(obj, 10);
+            obj->thinkStep[3] = 2;
+            return;
+        }
+    }
+    if (obj->unk1080 == 1) {
+        obj->wantItem = me->useItem;
+        Partner_SetGoal(obj, 11);
+        return;
+    }
+    if (obj->unk108A != 0 && obj->room == me->room) {
+        obj->unk108A = 0;
+        if (!(obj->f2_unk10BA & 0x40)) {
+            Partner_SetGoal(obj, 12);
+            return;
+        }
+    }
+    if (obj->unk10B4 != 0 && obj->room == me->room) {
+        obj->unk10B4 = 0;
+        obj->inventoryEvents = 0x20;
+        if (Partner_ServiceInventoryEvents(obj) != 0) {
+            return;
+        }
+    }
+    if (obj->f2_unk_10B2 == 0 && obj->room == me->room &&
+        (f32)(random_number(1) % 100) < (f32)D_007F1EB0[2][obj->inDanger]) {
+        obj->unk108A = 0;
+        obj->f2_unk10AC[0] = choose_partner_item_to_load(obj);
+        Partner_SetGoal(obj, 12);
+        return;
+    }
+    if (obj->character == CHARACTER_CINDY && me->room == obj->room &&
+        Partner_PickHealingItem(obj, me, &obj->wantItem) != 0) {
+        Partner_SetGoal(obj, 15);
+        return;
+    }
+    sel = 0xFF;
+    best = 0;
+    for (i = 0; i < 8; i++) {
+        if (best < obj->weights[i]) {
+            best = obj->weights[i];
+            sel = i;
+        }
+    }
+    switch (sel) {
+    case 0:
+        Partner_SetGoal(obj, 3);
+        break;
+    case 1:
+        Partner_SetGoal(obj, 4);
+        break;
+    case 2:
+        Partner_SetGoal(obj, 2);
+        break;
+    case 3:
+        if (Partner_IsNotIdle(obj) == 0) {
+            Partner_SetGoal(obj, 5);
+        } else {
+            Partner_SetGoal(obj, 2);
+        }
+        break;
+    case 4:
+        Partner_SetGoal(obj, 1);
+        break;
+    }
+}
+#else
+/* The partner picks what to think about (Partner_SetGoal's step) when it may: the urgent cases
    first, then its strongest wish (unk10C8).
    File 1 only. */
-void reevaluate_goal_from_weights(DrawObjFull *obj) {
+void Partner_ChooseGoal(DrawObjFull *obj) {
     DrawObjFull *me = &gPlayers[0];
     DrawObjFull *other;
     s32 i;
@@ -187,43 +375,43 @@ void reevaluate_goal_from_weights(DrawObjFull *obj) {
     }
     obj->unk1083 = 0;
     if (obj->status & 8) {
-        set_single_actor_goal_and_clear_nested_state_candidate(obj, 13);
+        Partner_SetGoal(obj, 13);
         return;
     }
     if (obj->motionKind == 0x3B) {
-        set_single_actor_goal_and_clear_nested_state_candidate(obj, 14);
+        Partner_SetGoal(obj, 14);
         return;
     }
     if (me->room == obj->room && obj->unk1081 == 0 && other->goal != 10) {
         if (me->status & 8) {
-            set_single_actor_goal_and_clear_nested_state_candidate(obj, 10);
+            Partner_SetGoal(obj, 10);
             obj->thinkStep[3] = 0;
             return;
         }
         if (me->motionKind == 0x30 && (me->flags & 0x1000000)) {
-            set_single_actor_goal_and_clear_nested_state_candidate(obj, 10);
+            Partner_SetGoal(obj, 10);
             obj->thinkStep[3] = 1;
             return;
         }
         if (me->motionKind == 0x25) {
-            set_single_actor_goal_and_clear_nested_state_candidate(obj, 10);
+            Partner_SetGoal(obj, 10);
             obj->thinkStep[3] = 2;
             return;
         }
     }
     if (obj->unk1080 == 1) {
         obj->wantItem = me->useItem;
-        set_single_actor_goal_and_clear_nested_state_candidate(obj, 11);
+        Partner_SetGoal(obj, 11);
         return;
     }
     if (obj->unk108A != 0 && obj->room == me->room) {
         obj->unk108A = 0;
-        set_single_actor_goal_and_clear_nested_state_candidate(obj, 12);
+        Partner_SetGoal(obj, 12);
         return;
     }
-    if (obj->character == 7 && me->room == obj->room &&
-        select_single_character_seven_item_for_other_actor_candidate(obj, me, (u8 *)&obj->wantItem) != 0) {
-        set_single_actor_goal_and_clear_nested_state_candidate(obj, 15);
+    if (obj->character == CHARACTER_CINDY && me->room == obj->room &&
+        Partner_PickHealingItem(obj, me, (u8 *)&obj->wantItem) != 0) {
+        Partner_SetGoal(obj, 15);
         return;
     }
     sel = 0xFF;
@@ -236,26 +424,27 @@ void reevaluate_goal_from_weights(DrawObjFull *obj) {
     }
     switch (sel) {
     case 0:
-        set_single_actor_goal_and_clear_nested_state_candidate(obj, 3);
+        Partner_SetGoal(obj, 3);
         break;
     case 1:
-        set_single_actor_goal_and_clear_nested_state_candidate(obj, 4);
+        Partner_SetGoal(obj, 4);
         break;
     case 2:
-        set_single_actor_goal_and_clear_nested_state_candidate(obj, 2);
+        Partner_SetGoal(obj, 2);
         break;
     case 3:
-        if (single_actor_dynamic_state_busy(obj) == 0) {
-            set_single_actor_goal_and_clear_nested_state_candidate(obj, 5);
+        if (Partner_IsNotIdle(obj) == 0) {
+            Partner_SetGoal(obj, 5);
         } else {
-            set_single_actor_goal_and_clear_nested_state_candidate(obj, 2);
+            Partner_SetGoal(obj, 2);
         }
         break;
     case 4:
-        set_single_actor_goal_and_clear_nested_state_candidate(obj, 1);
+        Partner_SetGoal(obj, 1);
         break;
     }
 }
+#endif
 
 /* Whether something in `mask` happened that should stop the partner's thinking step (0: it
    is busy and can't be stopped).
@@ -263,12 +452,12 @@ void reevaluate_goal_from_weights(DrawObjFull *obj) {
 s32 test_single_actor_goal_interruption_mask(DrawObjFull *obj, s32 mask) {
     DrawObjFull *me = &gPlayers[0];
 
-#ifdef VERSION_F2   /* File 2 tests status 0x400 (its 0x200) first: test_single_actor_busy_state counts it as busy */
+#ifdef VERSION_F2   /* File 2 tests status 0x400 (its 0x200) first: Partner_IsBusy counts it as busy */
     if ((mask & 0x800) && (obj->status & 0x400)) {
         return 1;
     }
 #endif
-    if (test_single_actor_busy_state(obj) != 0) {
+    if (Partner_IsBusy(obj) != 0) {
         return 0;
     }
     if ((mask & 0x80) && (obj->status & 8)) {
@@ -333,16 +522,16 @@ s32 test_single_actor_goal_interruption_mask(DrawObjFull *obj, s32 mask) {
 
 /* A partner's thinking: its steps until one says stop.
    Both games. */
-void dispatch_goal_with_reentry(DrawObjFull *obj) {
+void Partner_RunGoal(DrawObjFull *obj) {
     do {
-        reevaluate_goal_from_weights(obj);
+        Partner_ChooseGoal(obj);
     } while (D_00839240[obj->goal](obj));
 }
 
 /* The partner's moves for this frame (unk105B set).
    Both games. */
 void dispatch_single_actor_off_room_action(DrawObjFull *obj) {
-    synthesize_off_room_state_code(obj);
+    Partner_SetActionForMoveStep2(obj);
     D_008394D0[obj->aiStep](obj);
 }
 
@@ -356,7 +545,7 @@ void dispatch_actor_action_unless_paused(DrawObjFull *obj) {
 
 /* A partner's frame: its controls cleared, then (unless paused or held) its AI drives them.
    File 1 only. */
-void update_single_actor_observations_goal_and_action_candidate(DrawObjFull *obj) {
+void Partner_StepFrame(DrawObjFull *obj) {
     s32 i;
 
     obj->ctrl.cur = 0;
@@ -376,7 +565,7 @@ void update_single_actor_observations_goal_and_action_candidate(DrawObjFull *obj
     if (gOptions.unk10[2] == 0 && !obj->unkFF1 && !obj->unkBD0 && !D_0048C01D[0] &&
         !(obj->status & 0x20)) {
         func_00822520(obj);
-        dispatch_goal_with_reentry(obj);
+        Partner_RunGoal(obj);
         if (obj->unk105B) {
             dispatch_single_actor_off_room_action(obj);
         } else {
@@ -454,11 +643,11 @@ void func_00822520(DrawObjFull *obj) {
     obj->waitPlace = select_position_node_query_mode(obj, obj->pos, 0);
     if (obj->room == gOptions.room) {
         D_0023C264 = collect_actor_current_or_forward_regions(obj, D_0084E0A0);
-        if (test_single_actor_busy_state(obj) == 0) {
+        if (Partner_IsBusy(obj) == 0) {
             v[0] = 0.0f;
             v[1] = 0.0f;
             v[2] = 100.0f;
-            flvecRotY(v, flConvertStoR((u16)obj->unk92));
+            flvecRotY(v, flConvertStoR((u16)obj->rot[1]));
             v[0] += obj->pos[0];
             v[1] += 10.0f + obj->pos[1];
             v[2] += obj->pos[2];
@@ -466,8 +655,8 @@ void func_00822520(DrawObjFull *obj) {
                 obj->stuckTime++;
                 if (obj->stuckTime >= 150) {
                     obj->stuckTime = 0;
-                    set_single_actor_action_and_clear_substates(obj, 0);
-                    set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
+                    Partner_SetAction(obj, 0);
+                    Partner_SetGoal(obj, 0);
                 }
             } else {
                 obj->stuckTime = 0;
@@ -476,8 +665,8 @@ void func_00822520(DrawObjFull *obj) {
             obj->stuckTime = 0;
         }
         if (obj->motionKind == 8) {
-            set_single_actor_action_and_clear_substates(obj, 0);
-            set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
+            Partner_SetAction(obj, 0);
+            Partner_SetGoal(obj, 0);
         }
     } else {
         D_0023C264 = 0;
@@ -772,11 +961,11 @@ void func_00822520(DrawObjFull *obj) {
     obj->waitPlace = select_position_node_query_mode(obj, obj->pos, 0);
     if (obj->room == gOptions.room) {
         D_0023C264 = collect_actor_current_or_forward_regions(obj, D_0084E0A0);
-        if (test_single_actor_busy_state(obj) == 0) {
+        if (Partner_IsBusy(obj) == 0) {
             v[0] = 0.0f;
             v[1] = 0.0f;
             v[2] = 100.0f;
-            flvecRotY(v, flConvertStoR((u16)obj->unk92));
+            flvecRotY(v, flConvertStoR((u16)obj->rot[1]));
             v[0] += obj->pos[0];
             v[1] += 10.0f + obj->pos[1];
             v[2] += obj->pos[2];
@@ -784,8 +973,8 @@ void func_00822520(DrawObjFull *obj) {
                 obj->stuckTime++;
                 if (obj->stuckTime >= 150) {
                     obj->stuckTime = 0;
-                    set_single_actor_action_and_clear_substates(obj, 0);
-                    set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
+                    Partner_SetAction(obj, 0);
+                    Partner_SetGoal(obj, 0);
                 }
             } else {
                 obj->stuckTime = 0;
@@ -794,8 +983,8 @@ void func_00822520(DrawObjFull *obj) {
             obj->stuckTime = 0;
         }
         if (obj->motionKind == 8) {
-            set_single_actor_action_and_clear_substates(obj, 0);
-            set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
+            Partner_SetAction(obj, 0);
+            Partner_SetGoal(obj, 0);
         }
     } else {
         D_0023C264 = 0;
@@ -1024,11 +1213,11 @@ void func_00822520(DrawObjFull *obj) {
 
 /* A partner's AI from the start (players that are partners only).
    File 1 only. */
-void reset_single_actor_ai_session_state_candidate(DrawObjFull *obj) {
+void Partner_ResetBrain(DrawObjFull *obj) {
     D_008534C0[0] = 0;
     if (obj->isNpc != 0) {
-        register_unique_room_entity_kind_and_id_in_first_free_slot(0, obj->kind);
-        publish_single_actor_control_byte(obj, 0);
+        Room_RegisterActor(0, obj->kind);
+        Partner_SendRoomMessage(obj, 0);
         obj->unk105B = 0xFF;
         obj->unk1064 = 0;
         obj->unkFF1 = 0;
@@ -1040,15 +1229,15 @@ void reset_single_actor_ai_session_state_candidate(DrawObjFull *obj) {
         obj->remarkWait = 0x3C;
         obj->unk1034 = 0;
         obj->unk109C = -1;
-        set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
-        set_single_actor_action_and_clear_substates(obj, 0);
-        select_single_actor_weight_profile_candidate(obj, 0);
+        Partner_SetGoal(obj, 0);
+        Partner_SetAction(obj, 0);
+        Partner_SetProfile(obj, 0);
     }
 }
 
 /* Its mode (one of 0x14).
    File 1 only. */
-void select_single_actor_weight_profile_candidate(DrawObjFull *obj, s32 mode) {
+void Partner_SetProfile(DrawObjFull *obj, s32 mode) {
     PartnerMode *m;
 
     if (mode < 0x14) {
@@ -1060,9 +1249,10 @@ void select_single_actor_weight_profile_candidate(DrawObjFull *obj, s32 mode) {
     }
 }
 
-/* Sets the partner's goal to v and clears its thinking-step state and timers; the old goal is kept in unkFF6 when v is 0.
+/* Sets the partner's goal to v and clears its thinking-step state and timers; the old goal is kept in unkFF6 when v is
+   0.
    Both games. */
-void set_single_actor_goal_and_clear_nested_state_candidate(DrawObjFull *obj, u16 v) {
+void Partner_SetGoal(DrawObjFull *obj, u16 v) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -1078,26 +1268,28 @@ void set_single_actor_goal_and_clear_nested_state_candidate(DrawObjFull *obj, u1
     obj->goal = v;
 }
 
-/* Both games. */
-void set_single_actor_action_and_clear_substates(DrawObjFull *obj, u16 v) {
+/* Remembers the actor's current action as its previous one, sets the new action, and clears its steps.
+   Both games. */
+void Partner_SetAction(DrawObjFull *obj, u16 v) {
     obj->prevAiStep = obj->aiStep;
     obj->aiStep = v;
-    clear_single_actor_action_substates(obj, v);
+    Partner_ClearSubSteps(obj, v);
 }
 
-/* Both games. */
-void clear_single_actor_action_substates(DrawObjFull *obj, u16 v) {
+/* Clears the actor's four move steps and its extra step counter.
+   Both games. */
+void Partner_ClearSubSteps(DrawObjFull *obj, u16 v) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
         obj->moveSubStep[i] = 0;
     }
-    obj->unk103A = 0;
+    obj->wayBusy = 0;
 }
 
 /* Whether the partner is busy (in an action outside the free ones, held, or 0xBA0 & 0x200).
    Both games. */
-s32 test_single_actor_busy_state(DrawObjFull *obj) {
+s32 Partner_IsBusy(DrawObjFull *obj) {
     switch (obj->motionKind) {
     case 0:
     case 1:
@@ -1129,15 +1321,16 @@ s32 test_single_actor_busy_state(DrawObjFull *obj) {
 #endif
 }
 
-/* Both games. */
-void publish_single_actor_control_byte(DrawObjFull *obj, s8 v) {
+/* Queues a room message for the actor carrying one control byte.
+   Both games. */
+void Partner_SendRoomMessage(DrawObjFull *obj, s8 v) {
     u8 b[4];
 
     b[0] = v;
     b[1] = 0;
     b[2] = 0;
     b[3] = 0;
-    enqueue_four_byte_entity_payload_for_matching_registry_owner(0, obj->kind, b, -1);
+    Room_QueueActorMessage(0, obj->kind, b, -1);
 }
 
 /* Empty.
@@ -1147,7 +1340,7 @@ void single_actor_goal_support_no_op(void) {
 
 /* 1 while the other character is in one of the listed actions or states (unk54F, status bits).
    Both games. */
-s32 test_other_single_actor_busy_state(s32 unused, DrawObjFull *other) {
+s32 Partner_OtherIsBusy(s32 unused, DrawObjFull *other) {
     switch (other->motionKind) {
     case 0x6:
     case 0x7:
@@ -1200,8 +1393,8 @@ s32 test_other_single_actor_busy_state(s32 unused, DrawObjFull *other) {
 
 /* Thinking step: back to step 0.
    Both games. */
-s32 single_actor_goal_six_reset_adapter(DrawObjFull *obj) {
-    set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
+s32 Partner_GoalReset(DrawObjFull *obj) {
+    Partner_SetGoal(obj, 0);
     return 0;
 }
 
@@ -1213,7 +1406,7 @@ s32 single_actor_goal_zero_returns_zero(void) {
 
 /* 1 in actions above 5, with flags 0x30000 or status 0x200.
    Both games. */
-s32 single_actor_dynamic_state_busy(DrawObjFull *obj) {
+s32 Partner_IsNotIdle(DrawObjFull *obj) {
     switch (obj->motionKind) {
     case 0:
     case 1:

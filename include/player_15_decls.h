@@ -1,0 +1,15 @@
+/* BOTH GAMES | include > player_15_decls.h */
+#ifndef PLAYER_15_DECLS_H
+#define PLAYER_15_DECLS_H
+
+#include "common.h"
+#include "model.h"
+
+extern DrawObjFull *gNpcList; /* enemies in use */
+void Character_QueueHeldItemParts(s8 *held, void *tbl, void *obj);
+#ifdef VERSION_F2
+void func_0063F970(DrawObjFull *obj);
+#endif
+extern MotionEntry D_00355A40[]; /* (SUBMAIN.BIN) */
+
+#endif

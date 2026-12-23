@@ -3,6 +3,7 @@
 /* Ground slope pitch alignment for the File 1 Licker (type 0). */
 
 #include "licker.h"
+#include "enums/act_licker.h"
 
 #ifdef VERSION_F1
 /* Pitches rot[0] to match the floor slope ahead while walking on the ground.
@@ -28,7 +29,7 @@ void Licker_PitchToSlope(Thing *t) {
         return;
     }
     flvecRotY(&ofs.x, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
-    func_003404F0(&ahead.x, &ofs.x, t->pos);
+    Vec3_Add(&ahead.x, &ofs.x, t->pos);
     ahead.y = Coll_GetFloorHeight(&ahead.x, &kind, 0xFF);
     if (kind == 0xFF) {
         return;
@@ -75,48 +76,48 @@ void Licker_ChooseCloseAttack(Thing *t) {
     }
     if ((((LickerTargetFlags *)target)->targetFlags & VER(0x02000000, 0x8DC8)) ||
         !(flAbs(target->pos[1] - t->pos[1]) <= 310.0f)) {
-        t->act[0] = 1;
+        t->act[0] = LICKER_ACT_RUN_MOVING_ACTION;
         t->act[1] = VER(13, 10);
         return;
     }
     switch (t->posture) {
     case 0:
         if (t->targetAngle < 0x2000 && t->targetAngle > -0x2000 && t->targetDist <= 130.0f) {
-            t->act[0] = 2;
+            t->act[0] = LICKER_ACT_RUN_ATTACK_ACTION;
             t->act[1] = 0;
-        } else if ((random_number(1) & 1) && !(Thing_IsPlayerHidden(t, (s8)target->kind) & 0xFF) &&
+        } else if ((random_number(1) & 1) && !(Enemy_IsPlayerHidden(t, (s8)target->kind) & 0xFF) &&
                    t->targetAngle < 0x1800 && t->targetAngle > -0x1800 && t->targetDist <= 600.0f) {
-            t->act[0] = 2;
+            t->act[0] = LICKER_ACT_RUN_ATTACK_ACTION;
             t->act[1] = 1;
         } else if (!(t->targetDist <= 130.0f)) {
-            t->act[0] = 1;
+            t->act[0] = LICKER_ACT_RUN_MOVING_ACTION;
             t->act[1] = (random_number(1) & 1) + 5;
         } else {
-            t->act[0] = 1;
+            t->act[0] = LICKER_ACT_RUN_MOVING_ACTION;
             t->act[1] = VER(13, 10);
         }
         break;
     case 1:
         if (t->targetAngle < 0x1000 && t->targetAngle > -0x1000 && t->targetDist <= 600.0f) {
-            t->act[0] = 2;
+            t->act[0] = LICKER_ACT_RUN_ATTACK_ACTION;
             t->act[1] = 1;
         } else if (!(t->targetDist <= 130.0f)) {
-            t->act[0] = 1;
+            t->act[0] = LICKER_ACT_RUN_MOVING_ACTION;
             t->act[1] = (random_number(1) & 1) + 5;
         } else {
-            t->act[0] = 1;
+            t->act[0] = LICKER_ACT_RUN_MOVING_ACTION;
             t->act[1] = VER(13, 10);
         }
         break;
     case 2:
-        if (t->targetDist < 50.0f && test_actor_and_related_flag176_bit_zero_candidate(t) != 0) {
-            t->act[0] = 2;
+        if (t->targetDist < 50.0f && test_actor_target_floor_bit_clear(t) != 0) {
+            t->act[0] = LICKER_ACT_RUN_ATTACK_ACTION;
             t->act[1] = 2;
         } else if (t->targetAngle < 0x1800 && t->targetAngle > -0x1800 && t->targetDist <= 600.0f) {
-            t->act[0] = 2;
+            t->act[0] = LICKER_ACT_RUN_ATTACK_ACTION;
             t->act[1] = 1;
         } else {
-            t->act[0] = 1;
+            t->act[0] = LICKER_ACT_RUN_MOVING_ACTION;
             t->act[1] = VER(13, 10);
         }
         break;

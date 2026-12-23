@@ -16,8 +16,16 @@
 #include "camera.h"
 #include "zone.h"
 #include "vu0.h"
+#include "batch_gameplay_step.h"
+#include "crow_actions.h"
+#include "enemy_update.h"
+#include "gamedecl.h"
+#include "room_change_decls.h"
+#include "game_player_decls.h"
+#include "online_externs.h"
+#include "enums/condition.h"
+#include "enums/actor_type.h"
 
-void Vec3_Sub(f32 *a, f32 *b, f32 *c);
 
 #define ENTER_ACTION_ONE(o, kind) \
     (o)->act[0] = 1; \
@@ -25,10 +33,7 @@ void Vec3_Sub(f32 *a, f32 *b, f32 *c);
     (o)->act[2] = 0; \
     (o)->act[3] = 0
 
-u16 Char_GetNetId(DrawObjFull *o);
-void Char_SaveStart(DrawObjFull *o);
-void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
-
+/* NOT USED BY FILE 2: its own is in online/game_session/keeping_players_in_step/online_f2.c. */
 /* Tells whether a licker can glide to the pose another player sent: it has one in action 1 with an allowed step and
    is more than 10 and less than 500 units away. It keeps the way there, the turn and whether it is more than 200
    away.
@@ -88,9 +93,9 @@ void Licker_EnterStep15(DrawObjFull *o) {
    NPC), the request is recorded on both and the other players are told. When the other actor is of neither type 0 nor
    type 1 it does nothing.
    Both games. */
-void start_substate_a1_and_publish_related_actor_request_candidate(DrawObjFull *o, DrawObjFull *p) {
+void Char_StartJointAction(DrawObjFull *o, DrawObjFull *p) {
     switch (p->type) {
-    case 0:
+    case ACTOR_TYPE_PLAYER:
         o->act[0] = 1;
         o->act[1] = 0xA1;
         o->act[2] = 0;
@@ -99,7 +104,7 @@ void start_substate_a1_and_publish_related_actor_request_candidate(DrawObjFull *
         o->unkC64 = 2;
         o->unkC65 = 1;
         o->unkC66 = Char_GetNetId(p);
-        serialize_actor_state_message_candidate(o, 8);
+        Char_SendUpdate(o, 8);
         p->unkC64 = 2;
         p->unkC65 = 1;
         p->unkC68[0] = 0;
@@ -108,7 +113,7 @@ void start_substate_a1_and_publish_related_actor_request_candidate(DrawObjFull *
         o->unkC65 = 0;
         o->unkC66 = Char_GetNetId(p);
         break;
-    case 1:
+    case ACTOR_TYPE_NPC:
         o->act[0] = 1;
         o->act[1] = 0xA1;
         o->act[2] = 2;
@@ -117,7 +122,7 @@ void start_substate_a1_and_publish_related_actor_request_candidate(DrawObjFull *
         o->unkC64 = 2;
         o->unkC65 = 1;
         o->unkC66 = Char_GetNetId(p);
-        serialize_actor_state_message_candidate(o, 8);
+        Char_SendUpdate(o, 8);
         p->unkC64 = 2;
         p->unkC65 = 1;
         p->unkC68[0] = 0;
@@ -132,12 +137,7 @@ void start_substate_a1_and_publish_related_actor_request_candidate(DrawObjFull *
 #ifdef NON_MATCHING /* 88 of 105 instructions differ: the original sets v0 to 0 in the delay slot of the type,
                        motion kind and unkBD0 tests (b52 and b38 put it in the branch's), which shifts
                        everything after; every other early-return layout tried is further off */
-s32 pick_related_actor(DrawObjFull *o, s32 mode, f32 bound);
-s32 is_session_offline(void);
-s32 is_locally_controlled_actor(DrawObjFull *o);
-void Log_EventRecordWithValues(u16 id, u16 a, u16 b);
-extern s8 D_0048BF88[];
-extern u16 D_0038968A[];        /* (file notes) players helped up */
+#include "online_externs.h"
 /* Picks a player within 100 units that this player can help: one standing, walking or in motion kind 3 that is in
    danger or dying. This player must be a player character, not hurt or busy and not in motion kind 0x16. Offline, a
    partner does not pick player 0 unless player 0 is dying. When this player is played here and the other is dying, it
@@ -149,7 +149,7 @@ s32 Char_PickPlayerToHelp(DrawObjFull *o) {
     if (D_0048BF88[0] != 0) {
         return 0;
     }
-    if (o->type != 0) {
+    if (o->type != ACTOR_TYPE_PLAYER) {
         return 0;
     }
     if (o->motionKind == 0x16) {
@@ -176,10 +176,10 @@ s32 Char_PickPlayerToHelp(DrawObjFull *o) {
     default:
         return 0;
     }
-    if (p->condition == 2 || (p->status & 8)) {
+    if (p->condition == CONDITION_DANGER || (p->status & 8)) {
         if (is_locally_controlled_actor(o) == 1 && (p->status & 8)) {
             D_0038968A[0]++;
-            if (p->type == 0) {
+            if (p->type == ACTOR_TYPE_PLAYER) {
                 Log_EventRecordWithValues(9, p->character, 0);
             }
         }

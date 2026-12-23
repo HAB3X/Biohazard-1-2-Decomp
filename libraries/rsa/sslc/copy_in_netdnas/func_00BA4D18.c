@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* BOTH GAMES | libraries > rsa > sslc > copy in netdnas > func_00BA4D18.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BA4D18.c */
 /* netdnas: keeps only a big number's low bits. Adapted from OpenSSL 0.9.4, crypto/bn/bn_lib.c (BN_mask_bits).
    licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

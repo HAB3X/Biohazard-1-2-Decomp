@@ -1,4 +1,4 @@
-// cc: ee-gcc2.96 -O2 -G0 -DXPT_TGT_EE -DTARGET_PS2
+// cc: ee-gcc2.96 -O2 -G0 -DTARGET_PS2
 /* FILE 2 ONLY | libraries > cri > adx > adx_suht_f2.c */
 /* CRI ADX on the PS2: setting up files on the host PC.
    From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission):

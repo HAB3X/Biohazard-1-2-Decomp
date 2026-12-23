@@ -27,14 +27,15 @@ void CrowdProp_DrawSwayGroup(struct Enemy *t, u16 unused, void *anim) {
         flSetRenderState((i + 0x3A) & 0xFF, (u32)&gMaterials[model->ids[((ModelPart *)model->buf)->mats[i]]]);
     }
     for (j = t->crowdFirst; j < t->crowdFirst + t->crowdCount; j++) {
-        c = &D_003873D0[j];
+        c = &gCrowdFigures[j];
         if (c->type == t->unkBA7) {
             flmatMakeTrans(&m, 0.0f, 0.0f, 0.0f);
             flmatSetXYZ33(&m, 0.0f, 0.0f, 0.0f);
             flSetRenderState(0x19, (u32)&m);
             flSetRenderState(0x5E, 0x32);
             flmatInit(&m);
-            flmatMakeTrans(&m, c->sway + D_00710A80[j].x, D_00710A80[j].y, D_00710A80[j].z);
+            flmatMakeTrans(&m, c->sway + gCrowdFigurePositions[j].x, gCrowdFigurePositions[j].y,
+                           gCrowdFigurePositions[j].z);
             flSetRenderState(0x1A, (u32)&m);
             flExecuteClay(((ModelPart *)model->buf)->group, 0);
         }
@@ -108,7 +109,7 @@ void LowZombie_DrawCrowd(struct Enemy *t, u16 unused, void *anim) {
                 bone->local[3][1] = ty;
                 bone->local[3][2] = tz;
             }
-            func_00340310(0, D_00710880[j], 0, (Mat44 *)t->mtx);
+            Mtx_SetAngles(0, D_00710880[j], 0, (Mat44 *)t->mtx);
             t->mtx[12] = D_00710900[j].x;
             t->mtx[13] = D_00710900[j].y;
             t->mtx[14] = D_00710900[j].z;

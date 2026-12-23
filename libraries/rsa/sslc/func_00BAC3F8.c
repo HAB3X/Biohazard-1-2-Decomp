@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > func_00BAC3F8.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BAC3F8.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    SSLCERT_NAME_dup: calls the certificate provider's function in slot 18 (SSL-C installs X509_NAME_dup there, in
    SSLCERT_normal_setup); without one it reports a missing callback and returns 0.

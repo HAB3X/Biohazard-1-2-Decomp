@@ -14,26 +14,24 @@
 #include "options.h"
 #include "gamedecl.h"
 #include "savedtarget.h"
+#include "enemy_update.h"
+#include "engine_sound_decls.h"
+#include "menus_inventory_map_and_files_decls.h"
+#include "player_movement.h"
 
 extern s32 D_0023BE94;
 extern s16 D_0023BE90;
 extern u8 D_00389748[];
-s32 apply_owned_resource_effect_by_exact_template_mask_candidate(s32 slot, DrawObjFull *p);
-void Char_TouchZones(DrawObjFull *o, u8 what, s32 kind);
-char *copy_default_or_content_3201_item_use_rejection_text_to_shared_buffer_candidate(s32 slot);
-char *format_selected_item_text(void);
-void set_item_message(void *src, s32 v);
-void Char_SaveStart(DrawObjFull *o);
-void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
-s32 test_actor_flags_and_mode_specific_resource_action_blocking_candidate(DrawObjFull *o, s32 a);
-s32 test_selected_resource_template_flag_one_is_absent_candidate(DrawObjFull *o, s32 a);
-void play_bank_sound_default(s32 id, s32 bank);
+s8 Item_UseOnCharacter(s32 slot, DrawObjFull *p);
+char *Item_CopyRejectionText(s32 slot);
+s32 Char_ItemActionBlocked(DrawObjFull *o, u8 what);
+s32 ItemSlot_LacksFlag1(DrawObjFull *o, u8 slot);
 
 /* Uses item slot of o on p from the item screen, remembers it, and shows the message that tells whether it worked.
    Returns the effect's result.
    File 1 only. */
-s8 func_005C1270(s32 slot, DrawObjFull *o, DrawObjFull *p) {
-    s8 r = apply_owned_resource_effect_by_exact_template_mask_candidate(slot, p);
+s8 ItemScreen_UseOnCharacter(s32 slot, DrawObjFull *o, DrawObjFull *p) {
+    s8 r = Item_UseOnCharacter(slot, p);
 
     o->usedSlot = slot;
     o->useItem = slot;
@@ -42,7 +40,7 @@ s8 func_005C1270(s32 slot, DrawObjFull *o, DrawObjFull *p) {
     Char_TouchZones(o, 1, 2);
     switch (r) {
     case 0:
-        D_0023BE94 = (s32)copy_default_or_content_3201_item_use_rejection_text_to_shared_buffer_candidate(slot);
+        D_0023BE94 = (s32)Item_CopyRejectionText(slot);
         D_0023BE90 = 0x78;
         set_item_message((void *)D_0023BE94, 0x78);
         break;
@@ -66,11 +64,11 @@ s8 func_005C1270(s32 slot, DrawObjFull *o, DrawObjFull *p) {
 
 /* Starts action 1 step 0x2F with the chosen item when the item's type and o's state allow it. Always returns 1.
    Both games. */
-s32 start_selected_resource_action_two_f_when_template_and_actor_flags_admit_candidate(DrawObjFull *o, u8 *m) {
-    if (test_actor_flags_and_mode_specific_resource_action_blocking_candidate(o, 1)) {
+s32 Char_StartItemStep2F(DrawObjFull *o, u8 *m) {
+    if (Char_ItemActionBlocked(o, 1)) {
         return 1;
     }
-    switch ((u8)test_selected_resource_template_flag_one_is_absent_candidate(o, m[0])) {
+    switch ((u8)ItemSlot_LacksFlag1(o, m[0])) {
     case 0:
         if ((o->status & VER(0x1B8, 0x168)) == 0 && o->act[1] != 0x2F) {
             o->useItem = m[0];
@@ -80,7 +78,7 @@ s32 start_selected_resource_action_two_f_when_template_and_actor_flags_admit_can
             o->act[2] = 0;
             o->act[3] = 0;
             Char_SaveStart(o);
-            serialize_actor_state_message_candidate(o, 1);
+            Char_SendUpdate(o, 1);
             if (o->handItem != o->useItem) {
                 play_bank_sound_default(6, 0);
             }

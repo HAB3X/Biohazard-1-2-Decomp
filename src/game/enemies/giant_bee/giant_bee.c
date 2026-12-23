@@ -23,64 +23,39 @@
 #include "vu0.h"
 #include "gamedecl.h"
 #include "enemy_ai.h"
+#include "enemy_update.h"
+#include "giant_spider_decls.h"
+#include "game_enemies_giant_bee_decls.h"
+#include "enums/act_giant_bee.h"
+#include "enums/floor_kind.h"
 
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-void GiantBee_PlayMotion(Thing *t, s32 motion, f32 start);
 void GiantBee_ChooseIdle(Thing *t);
-s32 Thing_PickTarget(Thing *t, s32 range);
-s16 sample_factor_scaled_actor_timer_from_eight_value_row_candidate(u8 row);
-void GiantBee_StartApproach(Thing *t);
-void GiantBee_StartAction(Thing *t, s32 act, s32 step);
 
 typedef struct {
     u8 pad0[4];
     Vec4f *src; /* 0x04 */
-} PoseSource;
+} GiantPoseSource;
 
-extern PoseSource *D_006F4C98[];
-extern f32 gEnemySpeeds[][3];
+extern GiantPoseSource *D_006F4C98[];
 
 void GiantBee_SteerOffSurface(Thing *t);
 
 extern f32 D_006FC1EC[];
 
-s16 func_346C50(f32 *from, f32 *to);
-void GiantBee_Bob(Thing *t, s8 mode, s8 idx);
-void GiantBee_TurnBy(Thing *t, s16 a);
+s16 Geom_HeadingTo(const f32 *a, const f32 *b);
 void GiantBee_SteerTowardPoint(Thing *t, s16 a, f32 *to);
-void GiantBee_ChooseAttack(Thing *t);
-extern f32 D_006FC1E8[];
-extern void (*D_0023B050[2])(Thing *t);
-extern void (*D_0023B068[2])(Thing *t);
 
-extern EnemySet gEnemySets[];
-extern void (*D_006FC180[])(Thing *);
-extern void (*jtbl_006FC1B0[])(Thing *);
-extern void (*D_0023B070[2])(Thing *);
 
-u16 random_number(s32 n);
-void GiantBee_SetStepTimers(Thing *t);
 
 #ifdef VERSION_F2
 extern void (*jtbl_006FC180[])(Thing *);
 #endif
 
-void Enemy_ForgetTargets(Thing *t);
-extern u8 gFrameStep;
-s32 flGetHierarchySI(const f32 *pos, s8 group);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
-void Effect_SetupMotionTracks(Thing *t, s16 motion, f32 a, f32 b);
+s8 flGetHierarchySI(const f32 *pos, s8 group);
 
 #ifdef VERSION_F2
-void Enemy_StartMotionLayers(Thing *t, s16 motion, f32 a, f32 b);
 #endif
 
-extern Vec3 D_006FC280;
-extern Vec3 D_006FC290;
-s32 func_00346C50(f32 *a, f32 *b);
-void build_direction_pair_quaternion_from_normalized_sum_candidate(f32 *a, f32 *b, f32 *q);
-void PointToPoint(f32 *out, f32 *a, f32 *b);
-void flQuatMul(f32 *a, f32 *b, f32 *out);
 
 /* Action 1, step 0: idles for a number of cycles. When a target comes into sight it waits a moment and then picks
    how to go for it; when the cycles are up it picks another idle action.
@@ -90,29 +65,29 @@ void GiantBee_IdleStep(Thing *t) {
     case 0:
         t->act[2]++;
         GiantBee_PlayMotion(t, 0, 0.0f);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
             if (--t->timer1 < 0) {
                 GiantBee_ChooseIdle(t);
             }
         } else {
-            if (Thing_PickTarget(t, 0xFA) != 0) {
+            if (Enemy_PickTarget(t, 0xFA) != 0) {
                 t->act[2]++;
-                t->timer0 = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(t->waitRow);
+                t->timer0 = Enemy_RollWaitFrames(t->waitRow);
             }
         }
         break;
     case 2:
         if (--t->timer0 < 0) {
-            if (Thing_PickTarget(t, 0xFA) != 0) {
+            if (Enemy_PickTarget(t, 0xFA) != 0) {
                 GiantBee_StartApproach(t);
             } else {
                 t->act[2] = 1;
             }
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     }
 }
@@ -127,18 +102,18 @@ void GiantBee_WalkAboutStep(Thing *t) {
     case 0:
         t->act[2]++;
         GiantBee_PlayMotion(t, 1, 0.0f);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
         if (--t->timer1 <= 0) {
             GiantBee_ChooseIdle(t);
-        } else if (Thing_PickTarget(t, 0xFA) != 0) {
+        } else if (Enemy_PickTarget(t, 0xFA) != 0) {
             GiantBee_StartApproach(t);
         } else {
             GiantBee_SteerOffSurface(t);
         }
         profile = t->speedRow;
-        tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow][0]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
         break;
     }
 }
@@ -151,10 +126,10 @@ void GiantBee_TakeOffStep(Thing *t) {
     case 0:
         t->act[2]++;
         GiantBee_PlayMotion(t, 2, 0.0f);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         if (!(t->layers[0].frame < 48.0f)) {
             GiantBee_StartAction(t, 1, 4);
         }
@@ -173,10 +148,10 @@ void GiantBee_TakeOffFromWallStep(Thing *t) {
         t->act[2]++;
         t->posture = 3;
         GiantBee_PlayMotion(t, 3, 0.0f);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
             t->rot[1] = t->rot[1] + 0x8000;
             GiantBee_PlayMotion(t, 2, 48.0f);
             GiantBee_StartAction(t, 1, 4);
@@ -197,7 +172,7 @@ static inline void adjust_pursuit_height(Thing *t, Thing *target) {
         } else if (v->upperHeight - 20.0f < t->pos[1]) {
             t->pos[1] -= 10.0f;
         }
-    } else if (t->floorKind != 0xFF) {
+    } else if (t->floorKind != FLOOR_KIND_NONE) {
         f32 height = target == NULL ? v->lowerHeight : target->pos[1];
 
         if (!(150.0f + v->lowerHeight <= t->pos[1]) || !(200.0f + height < t->pos[1])) {
@@ -229,20 +204,20 @@ void GiantBee_ChaseTarget(Thing *t) {
         t->spin[1] = t->timer0;
         GiantBee_Bob(t, 0, (s8)t->unk_4);
         GiantBee_PlayMotion(t, 2, 48.0f);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         if (t->prevAct[0] != 1 || t->prevAct[1] != 4) {
             t->spin[2] = 0;
             ((BeeTail *)t)->wobbleTimer = 0;
         }
         /* fall through */
     case 1:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         GiantBee_TurnBy(t, t->targetAngle);
-        turn = (s16)func_00346C50(t->pos, target->pos) - t->spin[1];
+        turn = (s16)Geom_HeadingTo(t->pos, target->pos) - t->spin[1];
         GiantBee_SteerTowardPoint(t, turn, target->pos);
         GiantBee_Bob(t, 1, (s8)t->unk_4);
         adjust_pursuit_height(t, target);
-        if (!Thing_PickTarget(t, 250)) {
+        if (!Enemy_PickTarget(t, 250)) {
             GiantBee_StartAction(t, 1, 0x10);
         } else if (--t->timer1 <= 0) {
             GiantBee_ChooseAttack(t);
@@ -275,24 +250,24 @@ void GiantBee_Descend(Thing *t) {
         t->accel[1] = -5.0f;
         t->accel[2] = 5.0f;
         GiantBee_PlayMotion(t, 2, 48.0f);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         t->rootMove[2] = t->accel[2];
         descend_to_floor(t, v);
         if (t->pos[1] <= D_00239E64 + v->lowerHeight) {
             t->act[2]++;
             GiantBee_PlayMotion(t, 4, 0.0f);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
         } else if (GiantBee_FindWallAhead(
                        t, &v->refVec, &v->contact, 0, D_00239E60)) {
-            t->rot[1] = func_00346C50(&v->refVec.x, &origin.x);
+            t->rot[1] = Geom_HeadingTo(&v->refVec.x, &origin.x);
             GiantBee_StartAction(t, 1, 6);
         }
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
             t->posture = 0;
             GiantBee_StartAction(t, 1, 0);
         }
@@ -313,28 +288,28 @@ void GiantBee_EmergeOntoWallStep(Thing *t) {
     case 0:
         t->act[2]++;
         GiantBee_PlayMotion(t, 5, 0.0f);
-        t->unkC70 = *D_006F4C98[0]->src;
-        t->unk1AC = t->unkC70;
+        t->postureQuat = *D_006F4C98[0]->src;
+        t->quat = t->postureQuat;
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->posture = 1;
-            t->unkC82 = 1;
+            t->skipRootMotion = 1;
             t->prevAct[0] = t->act[0];
             t->prevAct[1] = t->act[1];
-            t->act[0] = 1;
+            t->act[0] = GIANT_BEE_ACT_MOVE;
             t->act[1] = 0;
             t->act[2] = 0;
             t->act[3] = 0;
             GiantBee_PlayMotion(t, 0, 0.0f);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
-            build_up_alignment_quaternion_for_one_or_two_modes_candidate(((BeeTail *)t)->alignQuat,
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Quat_AlignToAxis(((BeeTail *)t)->alignQuat,
                                                                          &((BeeTail *)t)->refVec.x, t->posture);
             t->tellOthers = 7;
             return;
         }
-        t->unkC70 = *D_006F4C98[0]->src;
-        t->unk1AC = t->unkC70;
+        t->postureQuat = *D_006F4C98[0]->src;
+        t->quat = t->postureQuat;
         break;
     }
 }
@@ -347,16 +322,16 @@ void GiantBee_TurnInPlaceStep(Thing *t) {
     case 0:
         t->act[2]++;
         if (t->timer0 != 0) {
-            t->unk9A = 0x100;
+            t->turnStep = 0x100;
         } else {
-            t->unk9A = -0x100;
+            t->turnStep = -0x100;
         }
         GiantBee_PlayMotion(t, 1, 0.0f);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        t->rot[1] += t->unk9A;
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        t->rot[1] += t->turnStep;
+        Actor_AdvanceMotionTracks(t, 1.0f);
         if (--t->timer1 <= 0) {
             GiantBee_ChooseIdle(t);
         }
@@ -376,19 +351,19 @@ void GiantBee_WaitUnhittableStep(Thing *t) {
         t->act[2]++;
         t->visible = 1;
         GiantBee_PlayMotion(t, 2, 48.0f);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
         if (--t->timer1 <= 0) {
             t->timer1 = 0;
-            if (Thing_PickTarget(t, 0xFA) != 0) {
+            if (Enemy_PickTarget(t, 0xFA) != 0) {
                 t->act[2]++;
                 t->timer1 = t->params[5] * 0xA;
             }
         }
         break;
     case 2:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         if (--t->timer1 <= 0) {
             GiantBee_ChooseIdle(t);
         }
@@ -404,11 +379,11 @@ void GiantBee_StandStep(Thing *t) {
     case 0:
         t->act[2]++;
         GiantBee_PlayMotion(t, 0, 0.0f);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
-        if (--t->timer1 <= 0 && Thing_PickTarget(t, 0xFA) != 0) {
+        Actor_AdvanceMotionTracks(t, 1.0f);
+        if (--t->timer1 <= 0 && Enemy_PickTarget(t, 0xFA) != 0) {
             GiantBee_StartApproach(t);
         }
         break;
@@ -434,10 +409,10 @@ void GiantBee_FlyToPointHeightStep(Thing *t) {
             t->unkD0 = 8.0f;
         }
         GiantBee_PlayMotion(t, 8, 0.0f);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         t->pos[1] = t->pos[1] + t->unkD0;
         if (t->unkD0 < 0.0f) {
             a = t->pos[1];
@@ -452,7 +427,7 @@ void GiantBee_FlyToPointHeightStep(Thing *t) {
         }
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             GiantBee_ChooseIdle(t);
         }
         break;
@@ -470,17 +445,17 @@ void GiantBee_HoverNearPointStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        t->unk9A = *(s16 *)t->unkC;
+        t->turnStep = *(s16 *)t->unkC;
         GiantBee_Bob(t, 0, t->unk4);
         GiantBee_PlayMotion(t, 2, 48.0f);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
-        Thing_PickTarget(t, 0xFA);
-        yaw = func_346C50(t->pos, D_006FC1E8);
+        Actor_AdvanceMotionTracks(t, 1.0f);
+        Enemy_PickTarget(t, 0xFA);
+        yaw = Geom_HeadingTo(t->pos, D_006FC1E8);
         GiantBee_TurnBy(t, yaw - t->rot[1]);
-        GiantBee_SteerTowardPoint(t, yaw - t->unk9A, D_006FC1E8);
+        GiantBee_SteerTowardPoint(t, yaw - t->turnStep, D_006FC1E8);
         if (250.0f + D_006FC1EC[0] < t->pos[1]) {
             t->pos[1] -= 5.0f;
         } else if (!(200.0f + D_006FC1EC[0] <= t->pos[1])) {
@@ -518,17 +493,17 @@ void GiantBee_FallAndLandStep(Thing *t) {
     case 0:
         t->act[2]++;
         GiantBee_PlayMotion(t, 0x12, 0.0f);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
             t->act[2]++;
             GiantBee_PlayMotion(t, 0x13, 0.0f);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
         }
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
             GiantBee_StartAction(t, 3, 6);
         }
         break;
@@ -542,17 +517,17 @@ void GiantBee_FallAndLandStepCopy(Thing *t) {
     case 0:
         t->act[2]++;
         GiantBee_PlayMotion(t, 0x12, 0.0f);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
             t->act[2]++;
             GiantBee_PlayMotion(t, 0x13, 0.0f);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
         }
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
             GiantBee_StartAction(t, 3, 6);
         }
         break;
@@ -567,10 +542,10 @@ void GiantBee_FlinchInAirStep(Thing *t) {
     case 0:
         t->act[2]++;
         GiantBee_PlayMotion(t, 0xE, 0.0f);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
             GiantBee_StartAction(t, 1, 4);
         }
         if (!(FIELD(t, f32, VER(0xD28, 0xD40)) <= t->pos[1])) {
@@ -578,7 +553,7 @@ void GiantBee_FlinchInAirStep(Thing *t) {
         }
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
             GiantBee_StartAction(t, 1, 4);
         }
         break;
@@ -593,10 +568,10 @@ void GiantBee_StaggerStep(Thing *t) {
     case 0:
         t->act[2]++;
         GiantBee_PlayMotion(t, 0x15, 0.0f);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
             GiantBee_StartAction(t, 1, 4);
         }
         break;
@@ -631,7 +606,7 @@ void GiantBee_FadeAwayStep(Thing *t) {
         if (--t->timer1 <= 0) {
             t->act[2]++;
         }
-        tick_actor_animation_tracks_candidate(t, 0.0f);
+        Actor_AdvanceMotionTracks(t, 0.0f);
         break;
     case 2:
         if (t->color[0] < 8) {
@@ -646,7 +621,7 @@ void GiantBee_FadeAwayStep(Thing *t) {
         t->color[2] = level;
         t->color[1] = level;
         t->color[3] = level;
-        tick_actor_animation_tracks_candidate(t, 0.0f);
+        Actor_AdvanceMotionTracks(t, 0.0f);
         break;
     case 3:
         t->visible = 0;
@@ -654,7 +629,7 @@ void GiantBee_FadeAwayStep(Thing *t) {
     case 5:
         t->act[2] = 3;
         GiantBee_PlayMotion(t, 0x14, 0.0f);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     }
 }
@@ -680,7 +655,7 @@ void GiantBee_Respawn(Thing *t) {
         if (--t->timer1 <= 0) {
             t->act[2]++;
         }
-        tick_actor_animation_tracks_candidate(t, 0.0f);
+        Actor_AdvanceMotionTracks(t, 0.0f);
         break;
     case 2:
         if (t->color[0] < 8) {
@@ -695,13 +670,13 @@ void GiantBee_Respawn(Thing *t) {
         t->color[2] = shade;
         t->color[1] = shade;
         t->color[3] = shade;
-        tick_actor_animation_tracks_candidate(t, 0.0f);
+        Actor_AdvanceMotionTracks(t, 0.0f);
         break;
     case 3:
         t->moveFlags |= 1;
         t->visible = 0;
         if (gEnemySetTimer[t->set] == 0xFF) {
-            r = (RelocRecord *)lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(
+            r = (RelocRecord *)Epp_LookUpRespawnPoint(
                 t->room, gRoomVariant[t->room], t->params[9]);
             if (r != NULL) {
                 gEnemySets[t->set].dead = 0;
@@ -722,7 +697,7 @@ void GiantBee_Respawn(Thing *t) {
         t->act[2] = 3;
         t->visible = 0;
         GiantBee_PlayMotion(t, 0x14, 0.0f);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     }
 }
@@ -744,7 +719,7 @@ void GiantBee_WaitToAppearStep(Thing *t) {
         t->visible = 0;
         t->posture = 3;
         if (gEnemySets[t->set].released != 0) {
-            t->act[0] = 1;
+            t->act[0] = GIANT_BEE_ACT_MOVE;
             t->act[1] = 9;
             t->act[2] = 0;
             t->act[3] = 0;
@@ -752,7 +727,7 @@ void GiantBee_WaitToAppearStep(Thing *t) {
             t->timer1 = secs * 0x3C / gFrameStep;
             FIELD(t, s8, VER(0xC2B, 0xC48)) = 0;
             Nav_GetNodePos(t->goalPos, (u8)flGetHierarchySI(t->pos, -1));
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x1E);
+            Enemy_SendChangedMessage(t, 0x1E);
         }
         break;
     }
@@ -779,7 +754,7 @@ void GiantBee_ReturnFromAboveStep(Thing *t) {
     t->color[0] = 0xFF;
     t->color[3] = 0xFF;
     t->pos[1] = 400.0f + D_006FC1EC[0];
-    t->act[0] = 1;
+    t->act[0] = GIANT_BEE_ACT_MOVE;
     t->act[1] = 0xD;
     t->act[2] = 0;
     t->act[3] = 0;
@@ -808,7 +783,7 @@ void GiantBee_PickNextMove(Thing *t) {
     } else {
         t->nextStep = 8;
     }
-    t->act[0] = 1;
+    t->act[0] = GIANT_BEE_ACT_MOVE;
     t->act[1] = t->nextStep;
     GiantBee_SetStepTimers(t);
     t->tellOthers = 1;
@@ -818,7 +793,7 @@ void GiantBee_PickNextMove(Thing *t) {
    Both games. */
 void GiantBee_StartHover(Thing *t) {
     t->nextStep = 0xE;
-    t->act[0] = 1;
+    t->act[0] = GIANT_BEE_ACT_MOVE;
     t->act[1] = t->nextStep;
     GiantBee_SetStepTimers(t);
     t->tellOthers = 1;
@@ -831,10 +806,10 @@ void GiantBee_PlayMotionNoBlend(Thing *t, s32 motion, f32 start) {
 #ifdef VERSION_F2
         Enemy_StartMotionLayers(t, motion, start, 0.0f);
 #else
-        Effect_SetupMotionTracks(t, motion, start, 0.0f);
+        Enemy_StartMotion(t, motion, start, 0.0f);
 #endif
     }
-    tick_actor_animation_tracks_candidate(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f);
 }
 
 /* Turns the bee aside when its path would leave the range between floor and ceiling or meet a wall.
@@ -858,7 +833,7 @@ void GiantBee_SteerOffSurface(Thing *t) {
     }
     reach = 2.0f * (74.0f * t->scale[2]);
     Vec3_Scale(&target.x, t->vel, reach / length);
-    func_003404F0(&target.x, &target.x, t->pos);
+    Vec3_Add(&target.x, &target.x, t->pos);
 
     from.x = t->pos[0] - v->refVec.x * offset;
     from.y = t->pos[1];
@@ -878,13 +853,13 @@ void GiantBee_SteerOffSurface(Thing *t) {
                    t->pos, &target.x, &hit.x, &normal.x, 0x20FFFF, 0, &kind) &&
                (u8)kind != 2 && (kind & 0x100000)) {
         Vec3_Scale(&target.x, &normal.x, -reach);
-        func_003404F0(&target.x, &target.x, t->pos);
+        Vec3_Add(&target.x, &target.x, t->pos);
         turn = 1;
     } else if (Grid_ShortenSegment(
                    &to.x, &from.x, &hit.x, &normal.x, 0x20FFFF, 0, &kind) &&
                (u8)kind != 2 && (kind & 0x100000)) {
         Vec3_Scale(&target.x, &normal.x, reach);
-        func_003404F0(&target.x, &target.x, t->pos);
+        Vec3_Add(&target.x, &target.x, t->pos);
         turn = 1;
     }
     if (turn) {
@@ -943,7 +918,7 @@ void GiantBee_FollowSurfaceEdge(Thing *t) {
     end.z += step.z + (t->pos[2] + v->refVec.z);
     if (end.y < v->lowerHeight) {
         start_surface_turn(t, 2);
-        t->rot[1] = func_00346C50(&origin.x, &v->refVec.x);
+        t->rot[1] = Geom_HeadingTo(&origin.x, &v->refVec.x);
         t->pos[1] = v->lowerHeight + radius;
         GiantBee_CommitMovement(t);
         t->tellOthers = 7;
@@ -951,7 +926,7 @@ void GiantBee_FollowSurfaceEdge(Thing *t) {
     }
     if (!(end.y <= v->upperHeight)) {
         start_surface_turn(t, 3);
-        t->rot[1] = func_00346C50(&v->refVec.x, &origin.x);
+        t->rot[1] = Geom_HeadingTo(&v->refVec.x, &origin.x);
         t->pos[1] = v->upperHeight - radius;
         GiantBee_CommitMovement(t);
         t->tellOthers = 7;
@@ -960,7 +935,7 @@ void GiantBee_FollowSurfaceEdge(Thing *t) {
     innerEnd.x = end.x - v->refVec.x * inset;
     innerEnd.y = end.y - v->refVec.y * inset;
     innerEnd.z = end.z - v->refVec.z * inset;
-    func_003404F0(&start.x, t->prevPos, &v->refVec.x);
+    Vec3_Add(&start.x, t->prevPos, &v->refVec.x);
     innerStart.x = start.x - v->refVec.x * inset;
     innerStart.y = start.y - v->refVec.y * inset;
     innerStart.z = start.z - v->refVec.z * inset;
@@ -998,22 +973,22 @@ align:
     if (side == 1) {
         Vec3_Sub(&v->contact.x, &hit.x, &step.x);
         v->refVec = normal;
-        build_up_alignment_quaternion_for_one_or_two_modes_candidate(v->alignQuat, &v->refVec.x, (s8)t->posture);
+        Quat_AlignToAxis(v->alignQuat, &v->refVec.x, (s8)t->posture);
         return;
     }
     if (side == 2) {
-        t->rot[1] = func_00346C50(&normal.x, &origin.x);
+        t->rot[1] = Geom_HeadingTo(&normal.x, &origin.x);
         t->pos[0] = hit.x + normal.x * radius;
         t->pos[1] = hit.y + normal.y * radius;
         t->pos[2] = hit.z + normal.z * radius;
     } else if (side == 3) {
-        t->rot[1] = func_00346C50(&origin.x, &normal.x);
+        t->rot[1] = Geom_HeadingTo(&origin.x, &normal.x);
         t->pos[0] = hit.x - (innerEnd.x - end.x) - normal.x * radius;
         t->pos[1] = hit.y - (innerEnd.y - end.y) - normal.y * radius;
         t->pos[2] = hit.z - (innerEnd.z - end.z) - normal.z * radius;
     }
     GiantBee_CommitMovement(t);
-    build_direction_pair_quaternion_from_normalized_sum_candidate(&v->refVec.x, &normal.x, q);
+    Quat_FromDirections(&v->refVec.x, &normal.x, q);
     flQuatCnv(q, matrix);
     if (matrix[8] == 1.0f) {
         matrix[8] = D_00239E30;
@@ -1042,13 +1017,13 @@ static inline void turn_onto_wall(Thing *t, Vec3 *hit, Vec3 *normal, Vec3 *origi
     }
     if (t->posture == 2) {
         if (flvecInnerProduct(&v->refVec.x, &normal->x) == 0.0f) {
-            t->rot[1] = func_00346C50(&normal->x, &origin->x);
+            t->rot[1] = Geom_HeadingTo(&normal->x, &origin->x);
             reverse = 1;
         } else {
-            t->rot[1] = func_00346C50(&origin->x, &normal->x);
+            t->rot[1] = Geom_HeadingTo(&origin->x, &normal->x);
         }
     } else {
-        t->rot[1] = func_00346C50(&normal->x, &origin->x);
+        t->rot[1] = Geom_HeadingTo(&normal->x, &origin->x);
     }
     t->moveFlags |= 1;
     t->pos[0] = hit->x + normal->x * radius;
@@ -1079,7 +1054,7 @@ void GiantBee_TurnOntoWall(Thing *t) {
         return;
     }
     Vec3_Scale(&step.x, t->vel, 73.0f / length);
-    func_003404F0(&end.x, &step.x, t->pos);
+    Vec3_Add(&end.x, &step.x, t->pos);
     if (Grid_ShortenSegment(
             t->pos, &end.x, &hit.x, &normal.x, 0x20FFFF, 0, &kind) &&
         (u8)kind != 2 && (kind & 0x100000)) {
@@ -1090,7 +1065,7 @@ void GiantBee_TurnOntoWall(Thing *t) {
 /* Looks for a wall around the bee with four sideways probes and returns the turn toward the nearest one, with the
    wall's normal and the point where the probe hit when asked.
    Both games. */
-s32 GiantBee_FindWall(Thing *t, f32 *normal, f32 *point) {
+s32 GiantBee_FindWall(Actor *t, f32 *normal, f32 *point) {
     s32 kind;
     Vec3 face;
     Vec3 nearest;
@@ -1106,7 +1081,7 @@ s32 GiantBee_FindWall(Thing *t, f32 *normal, f32 *point) {
     for (i = 0; i < 4; i++) {
         Vec3 *hit;
 
-        func_003404F0(&probes.offsets[i].x, &probes.offsets[i].x, t->pos);
+        Vec3_Add(&probes.offsets[i].x, &probes.offsets[i].x, t->pos);
         hit = &hits[i];
         if (Grid_ShortenSegment(
                 t->pos, &probes.offsets[i].x, &hit->x, &face.x, 0x20FFFF, 0, &kind) &&
@@ -1122,7 +1097,7 @@ s32 GiantBee_FindWall(Thing *t, f32 *normal, f32 *point) {
     if (closest >= 0) {
         Vec3 *hit = &hits[closest];
 
-        turn = (s16)((s16)func_00346C50(t->pos, &hit->x) - t->rot[1]);
+        turn = (s16)((s16)Geom_HeadingTo(t->pos, &hit->x) - t->rot[1]);
         if (normal) {
             *(Vec3 *)normal = nearest;
         }
@@ -1139,14 +1114,15 @@ static inline void surface_rotation(Thing *t, f32 *m, f32 *q) {
     BeeTail *v = (BeeTail *)t;
 
     flmatInit(m);
-    func_00340310(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)m);
+    Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)m);
     flQuatCnv(v->alignQuat, q);
     flmatMul33_2(m, q);
 }
 
-/* match: the identity wrapper keeps the compiler's operand order of the vertical and depth position adds.
+/* Returns v unchanged.
+   match: the identity wrapper keeps the compiler's operand order of the vertical and depth position adds.
    Both games. */
-static inline f32 IdF32(f32 v) {
+static inline f32 Identity_F32(f32 v) {
     return v;
 }
 
@@ -1163,8 +1139,8 @@ static inline void apply_root_motion(Thing *t, f32 *m, f32 *scale) {
     t->vel[1] *= t->moveScale;
     t->vel[2] *= t->moveScale;
     t->pos[0] += t->vel[0];
-    t->pos[1] = IdF32(t->pos[1] + t->vel[1]);
-    t->pos[2] = IdF32(t->pos[2] + t->vel[2]);
+    t->pos[1] = Identity_F32(t->pos[1] + t->vel[1]);
+    t->pos[2] = Identity_F32(t->pos[2] + t->vel[2]);
 }
 
 /* Moves the bee by the movement its motion gives this frame, tilted to the wall or ceiling it clings to.
@@ -1177,8 +1153,8 @@ void GiantBee_MoveByMotion(Thing *t) {
 
     if (!mode) {
         flmatInit(m);
-        func_00340310(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)m);
-    } else if (t->act[0] == 1 && (t->act[1] == 7 || t->act[1] == 6)) {
+        Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)m);
+    } else if (t->act[0] == GIANT_BEE_ACT_MOVE && (t->act[1] == 7 || t->act[1] == 6)) {
         flmatCopy(m, t->mtx);
     } else if (mode == 1) {
         surface_rotation(t, m, q);
@@ -1186,7 +1162,7 @@ void GiantBee_MoveByMotion(Thing *t) {
         surface_rotation(t, m, q);
     } else {
         flmatInit(m);
-        func_00340310(0, t->rot[1], 0, (Mat44 *)m);
+        Mtx_SetAngles(0, t->rot[1], 0, (Mat44 *)m);
     }
     apply_root_motion(t, m, scale);
 }
@@ -1208,23 +1184,23 @@ s16 GiantBee_GetYawToPoint(Thing *t, f32 *target) {
 
     switch (t->posture) {
     case 0:
-        r = func_00346C50(t->pos, target);
+        r = Geom_HeadingTo(t->pos, target);
         break;
     case 1:
-        build_direction_pair_quaternion_from_normalized_sum_candidate(&v->refVec.x, &b.x, q0);
+        Quat_FromDirections(&v->refVec.x, &b.x, q0);
         flQuatCnv(q0, m);
         PointToPoint(&rel.x, target, t->pos);
         flvecApplyMat33_2(&rel.x, m);
-        r = func_00346C50(&origin.x, &rel.x);
+        r = Geom_HeadingTo(&origin.x, &rel.x);
         break;
     case 2:
-        build_direction_pair_quaternion_from_normalized_sum_candidate(&a.x, &v->refVec.x, q2);
-        build_direction_pair_quaternion_from_normalized_sum_candidate(&v->refVec.x, &b.x, q1);
+        Quat_FromDirections(&a.x, &v->refVec.x, q2);
+        Quat_FromDirections(&v->refVec.x, &b.x, q1);
         flQuatMul(q2, q1, q0);
         flQuatCnv(q0, m);
         PointToPoint(&rel.x, target, t->pos);
         flvecApplyMat33_2(&rel.x, m);
-        r = func_00346C50(&origin.x, &rel.x);
+        r = Geom_HeadingTo(&origin.x, &rel.x);
         break;
     }
     return r;

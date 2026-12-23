@@ -3,17 +3,14 @@
    of each of the room's (up to four) enemy types, one step a call: load_enemy_sounds_step does one step, and
    clear_enemy_sound_state starts over. The files are staged for the sound driver by stage_enemy_sound_bank_data
    (sebank.c). The file tables below are by enemy type. The types list uses 0 for "none", so its numbers
-   are not known to be include/enemy_types.h's (where 0 is the Licker); the case numbers stay as plain numbers. */
+   are not known to be include/enums/enemy_type.h's (where 0 is the Licker); the case numbers stay as plain numbers. */
 #include "common.h"
 #include "options.h"
 #include "enemy_sound_files.h"
+#include "collection_f2.h"
+#include "crow_actions.h"
+#include "engine_sound_decls.h"
 
-void *memset(void *p, s32 c, u32 n);
-s32 sprintf(char *dst, const char *fmt, ...);
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
-u16 random_number(s32 n);
-void stage_enemy_sound_bank_data(u8 *src, s32 size, s32 size2);
-void flSndJointInit(u8 *seqs, u8 *waves);
 void flSndJointSet(u8 *snd);
 
 /* Where the files are read to, as byte counts from the start of the work memory; each is rounded up to 64 bytes. */
@@ -21,16 +18,6 @@ void flSndJointSet(u8 *snd);
 #define ENEMY_SOUND_SEQUENCE_AREA 0x80000
 #define ENEMY_SOUND_WAVE_AREA 0xC0000
 #define ALIGN_64(address) (((u32)(address) + 0x3F) & ~0x3F)
-
-extern s8 gEnemySoundLoadStep[5];    /* [0]: the step: 0 the common files, 1 to 4 the room's enemy types, then done */
-extern char gEnemyTqFileFmt[];   /* "%senemy.tq" */
-extern char gSoundDirectory[];   /* "data\\rom\\sound\\ps2\\snd\\" */
-extern char gEnemyTsbFileFmt[];   /* "%senemy.tsb" */
-extern char gDirAndNameFmt[];   /* "%s%s" */
-extern char *gEnemySoundFilesHigh[];  /* by type (from 0x3A) */
-extern char *gEnemyType3SoundFiles[];  /* type 3: one of two */
-extern char *gRatSoundFiles[];  /* type 4 */
-extern char *gDogSoundFiles[];  /* type 2 */
 
 /* Clears the enemy sound state table.
    Both games. */
@@ -42,7 +29,7 @@ void clear_enemy_sound_state(void) {
    Returns 0 while there is more to do, 1 when done, -1 when a file is missing or there are no types.
    Both games. */
 s32 load_enemy_sounds_step(u8 *types) {
-    char name[0x100];
+    char name[256];
     s32 tsbSize;
     u32 type;
     s32 r = 0;

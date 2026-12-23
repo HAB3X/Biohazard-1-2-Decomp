@@ -1,3 +1,4 @@
+/* FILE 2 ONLY | include > collection_f2.h */
 #ifndef COLLECTION_F2_H
 #define COLLECTION_F2_H
 
@@ -13,7 +14,7 @@ void set_active_font_cursor_xy(s32 x, s32 y);
 void set_active_font_palette_index(s32 a);
 void set_active_font_packed_rgba(u32 color);
 void draw_text_at_cursor(char *s);
-void load_font_and_start_text_list(s32 mode);
+void load_font_and_start_text_list(u32 mode);
 void unregister_render_callback(void (*fn)(void));
 s32 Collection_IsFlagSet(s32 row, s32 n);
 void start_message_queue(void);

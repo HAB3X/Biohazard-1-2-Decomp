@@ -6,10 +6,10 @@
 #include "common.h"
 #include "thing.h"
 #include "regis_licker.h"
+#include "gamma_hunter.h"
+#include "gamma_hunter_f1.h"
+#include "enums/act_regis_licker.h"
 
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);   /* > 0: the motion has ended */
-void activate_actor_animation_track_banks(Thing *t);
-void attach_contact_descriptor_from_three_banks_to_owner_packet(Thing *t, s32 bank, s32 a);
 
 /* Starts an action at a step: remembers the old action, sets the step's timers and tells the others.
    Both games. */
@@ -24,6 +24,7 @@ void RegisLicker_SetAction(Thing *t, s32 act, s32 step) {
     t->tellOthers = 1;
 }
 
+/* NOT USED BY FILE 2: its own is in game/enemies/regis_licker/regis_licker_actions_f2.c. */
 /* Starts a motion from a frame, blending -16 into motion 6 and 10 frames in action 1; a motion that is playing
    already plays on.
    File 1 only. */
@@ -34,12 +35,12 @@ void RegisLicker_StartMotion(Thing *t, s32 motion, f32 start) {
     if (cur != motion) {
         if (motion == 6) {
             blend = -16.0f;
-        } else if (t->act[0] == 1) {
+        } else if (t->act[0] == REGIS_LICKER_ACT_RUN_IDLE_ACTION) {
             blend = 10.0f;
         }
-        Effect_SetupMotionTracks(t, motion, start, blend);
+        Enemy_StartMotion(t, motion, start, blend);
     } else {
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
     }
 }
 
@@ -48,10 +49,10 @@ void RegisLicker_StartMotion(Thing *t, s32 motion, f32 start) {
    Both games. */
 void RegisLicker_SetStepTimers(Thing *t) {
     t->timer1 = 0;
-    if (t->act[0] == 1 && t->act[1] == 0 && t->prevAct[0] == 2 && t->prevAct[1] == 0) {
+    if (t->act[0] == REGIS_LICKER_ACT_RUN_IDLE_ACTION && t->act[1] == 0 && t->prevAct[0] == 2 && t->prevAct[1] == 0) {
         t->timer1 = 60 / gFrameStep;
     }
-    if (t->act[0] == 3 && t->act[1] == 0) {
+    if (t->act[0] == REGIS_LICKER_ACT_RUN_HURT_ACTION && t->act[1] == 0) {
         t->act[3] = random_number(1) % 3;
     }
 }
@@ -69,16 +70,17 @@ void RegisLicker_AfterHitStep(Thing *t) {
     }
 }
 
+/* NOT USED BY FILE 2: its own is in game/enemies/regis_licker/regis_licker_actions_f2.c. */
 /* Starts the motion of a Regis Licker that has just been set up: lying dead (motion 0x11) in action 4, else motion
    0.
    File 1 only. */
 void RegisLicker_StartFirstMotion(Thing *t) {
     if (t->act[0] == 4) {
-        Effect_SetupMotionTracks(t, 0x11, 0.0f, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Enemy_StartMotion(t, 0x11, 0.0f, 0.0f);
+        Actor_SetTrackRestartMarks(t);
     } else {
-        Effect_SetupMotionTracks(t, 0, 0.0f, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Enemy_StartMotion(t, 0, 0.0f, 0.0f);
+        Actor_SetTrackRestartMarks(t);
     }
 }
 
@@ -90,26 +92,26 @@ void RegisLicker_TripleSlash(Thing *t) {
     case 0:
         t->act[2]++;
         RegisLicker_StartMotion(t, 8, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         t->timer1 = 2;
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 2 && --t->timer1 <= 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2 && --t->timer1 <= 0) {
             t->act[2]++;
         }
         break;
     case 2:
         t->act[2]++;
         RegisLicker_StartMotion(t, 9, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         t->contactFlags &= ~1;
-        attach_contact_descriptor_from_three_banks_to_owner_packet(t, 0x58, 1);
-        attach_contact_descriptor_from_three_banks_to_owner_packet(t, 0x84, 1);
+        Sound_StartFromBank(t, 0x58, 1);
+        Sound_StartFromBank(t, 0x84, 1);
         t->timer0 = 0;
         t->timer1 = 2;
         break;
     case 3:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 2 && --t->timer1 <= 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2 && --t->timer1 <= 0) {
             t->act[2]++;
             t->contactFlags |= 1;
         }
@@ -118,11 +120,11 @@ void RegisLicker_TripleSlash(Thing *t) {
         t->act[2]++;
         RegisLicker_StartMotion(t, 10, 0.0f);
         t->contactFlags &= ~1;
-        attach_contact_descriptor_from_three_banks_to_owner_packet(t, 0x59, 1);
-        attach_contact_descriptor_from_three_banks_to_owner_packet(t, 0x85, 1);
+        Sound_StartFromBank(t, 0x59, 1);
+        Sound_StartFromBank(t, 0x85, 1);
         return;
     case 5:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             RegisLicker_ChooseNextAction(t);
         }
         break;

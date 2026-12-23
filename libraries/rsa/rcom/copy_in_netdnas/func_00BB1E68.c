@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > func_00BB1E68.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BB1E68.c */
 /* netdnas: starts a digest: takes the method (or keeps the last), gives it a state block of its size and runs its
    optional preparation and its init. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

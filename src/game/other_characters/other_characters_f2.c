@@ -16,14 +16,16 @@
 #include "actor_f2.h"
 #include "actorm.h"
 #include "game.h"
+#include "actor_steps_f2.h"
+#include "caterpillar_init_f1.h"
+#include "game_player_commands_decls.h"
+#include "game_other_characters_file_types.h"
 
 extern void (*D_00717870[])(Job *j);
 extern void (*D_00717830[])(Job *j);
-void Char_SaveStart(ActorD *a);
 void Actor_PlayKindSound();
-void service_actor_resource_and_pose_helpers_without_action_dispatch_candidate(Npc *n);
-void flush_queued_actor_control_publication_candidate(Npc *n);
-void schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action_candidate(Npc *n);
+void Player_StepReduced(Npc *n);
+void send_periodic_actions_to_others(Npc *n);
 void actor_command_post_update_original_noop(Npc *n);
 void func_006A08C0(Npc *n);
 void func_006A09A0(Npc *n);
@@ -34,34 +36,24 @@ void func_006A09D0(Npc *n);
 void func_006A09F0(Npc *n);
 void func_006A0A00(Npc *n);
 
-/* An NPC's retry sequence work, at 0x10C0. */
+/* An NPC's conversation turn (NpcCycle), at 0x10C0. */
 typedef struct NpcCycle NpcCycle;
 #define NPC_CYCLE(n) ((NpcCycle *)((u8 *)(n) + 0x10C0))
 
-void tick_actor_related_record_retry_sequence_candidate(Npc *n, NpcCycle *c);
-void tick_actor_saved_transform_restore_sequence_candidate(Thing *t);
-void func_006A0AB0(DrawObjFull *o);
+void Npc_StepConversationTurn(Npc *n, NpcCycle *c);
+void Npc_StepRestoreSavedPose(Thing *t);
+void func_006A0AB0(Actor *o);
 void func_00600A70(void);
 
-/* The flag halfword of a non-player character's entry in D_003614F0. */
-typedef struct {
-    u8 pad0[0x22];
-    u16 flags2; /* 0x22 */
-    u8 pad24[0x78 - 0x24];
-} SlotRecord;
-extern SlotRecord D_003614F0[];
+extern SlotRecord gNpcRecords[];
 
-/* A copy of the route's first six values. */
-typedef struct {
-    f32 v[6];
-} RouteCopy;
 
 void Npc_FindWantedTarget();
 f32 Char_GetDistance(void *o, f32 *pos);
 void Npc_WalkTo(ActorF2 *a, f32 *to);
 void Nav_GetNodePos(f32 *out, u8 node);
-s32 test_registry_entity_owned_by_current_local_actor(s32 kind, u8 slot);
-s32 pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(ActorF2 *t, s32 a);
+s32 Room_ActorIsOurs(s32 type, s32 id);
+s32 Npc_SendActionToOthers(ActorF2 *t, s32 a);
 
 extern RouteCopy D_00750E90;
 extern u8 D_00750EA8[];
@@ -69,12 +61,11 @@ extern Vec3 D_00750EB8;
 
 s32 func_0058EBD0(void);
 extern void (*D_00750FA0[])(Job *j, DrawObjFull *p);
-extern DrawObjFull gPlayers[];
 extern u8 D_0048C019[];
 
 /* Runs the job's handler for its kind; offline (is_session_offline) the partners' jobs have a table of their own.
    File 2 only. */
-void func_00559620(Job *j) {
+void Job_RunHandler(Job *j) {
     if (is_session_offline() == 1 && j->player != 0) {
         D_00717870[j->kind](j);
     } else {
@@ -146,37 +137,37 @@ void func_006A07D0(Npc *n) {
         func_006A0A00(n);
         break;
     }
-    service_actor_resource_and_pose_helpers_without_action_dispatch_candidate(n);
-    flush_queued_actor_control_publication_candidate(n);
-    schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action_candidate(n);
+    Player_StepReduced(n);
+    Npc_PlayQueuedTransitionMessage(n);
+    send_periodic_actions_to_others(n);
     actor_command_post_update_original_noop(n);
 }
 
-/* Shows the actor, sets its state to 2 and steps its retry sequence.
+/* Shows the actor, sets its state to 2 and steps its conversation turn.
    File 2 only. */
 void func_006A09A0(Npc *n) {
     n->state = 2;
     n->visible = 1;
-    tick_actor_related_record_retry_sequence_candidate(n, NPC_CYCLE(n));
+    Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
-/* Steps the actor's retry sequence.
+/* Steps the NPC's conversation turn (Npc_StepConversationTurn).
    File 2 only. */
 void func_006A09F0(Npc *n) {
-    tick_actor_related_record_retry_sequence_candidate(n, NPC_CYCLE(n));
+    Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
 /* Sets flag 0x10000000 on the actor and runs func_006A0AB0.
    File 2 only. */
-void func_006A0A90(DrawObjFull *o) {
+void func_006A0A90(Person *o) {
     o->status |= 0x10000000;
-    func_006A0AB0(o);
+    func_006A0AB0(&o->actor);
 }
 
 /* Flags the actor's slot record, clears its counters and puts it in action 0.
    File 2 only. */
 void func_00712E00(ActorF2 *a) {
-    SlotRecord *r = &D_003614F0[a->unkFD1];
+    SlotRecord *r = &gNpcRecords[a->unkFD1];
 
     r->flags2 |= 1;
     a->unkFEF = 0;
@@ -199,13 +190,13 @@ void func_00712E00(ActorF2 *a) {
    File 2 only. */
 void func_00712FA0(Thing *t) {
     t->noHitTimer = 0xFF;
-    tick_actor_saved_transform_restore_sequence_candidate(t);
+    Npc_StepRestoreSavedPose(t);
 }
 
-/* Steps the actor's retry sequence.
+/* Steps the NPC's conversation turn (Npc_StepConversationTurn).
    File 2 only. */
 void func_00712FD0(Npc *n) {
-    tick_actor_related_record_retry_sequence_candidate(n, NPC_CYCLE(n));
+    Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
 /* Clears the actor's transition bytes and counts one more transition.
@@ -256,7 +247,7 @@ void func_007133F0(ActorF2 *a) {
     s32 node;
 
     ActorF2_EnterState(a, 0);
-    if (test_registry_entity_owned_by_current_local_actor(1, a->unkFD1) != 0) {
+    if (Room_ActorIsOurs(1, a->unkFD1) != 0) {
         a->unkFF8 = 800.0f;
         a->unkFE9 = 4;
         Npc_FindWantedTarget(a);
@@ -269,7 +260,7 @@ void func_007133F0(ActorF2 *a) {
             } else {
                 a->unk1168 = 2;
             }
-            pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(a, 1);
+            Npc_SendActionToOthers(a, 1);
         }
     }
 }
@@ -284,7 +275,7 @@ void func_007134E0(ActorF2 *a) {
         a->unk103E++;
         func_007131A0(a);
         a->unk1168 = 0;
-        pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(a, 1);
+        Npc_SendActionToOthers(a, 1);
     }
 }
 
@@ -296,22 +287,22 @@ void func_007135B0(ActorF2 *a) {
     ActorF2_EnterState(a, 2);
     if (!(40.0f <= Char_GetDistance(a, a->unk113C))) {
         func_007131A0(a);
-        pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(a, 1);
+        Npc_SendActionToOthers(a, 1);
     }
 }
 
 /* Puts an NPC into state 0.
    File 2 only. */
-void func_00713670(ActorF2 *n) {
+void Npc_EnterIdle(ActorF2 *n) {
     ActorF2_EnterState(n, 0);
 }
 
-/* Shows the actor, sets its state to 2 and steps its retry sequence.
+/* Shows the actor, sets its state to 2 and steps its conversation turn.
    File 2 only. */
 void func_00713C90(Npc *n) {
     n->state = 2;
     n->visible = 1;
-    tick_actor_related_record_retry_sequence_candidate(n, NPC_CYCLE(n));
+    Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
 /* Calls func_00600A70.
@@ -320,10 +311,10 @@ void func_00713CC0(void) {
     func_00600A70();
 }
 
-/* Steps the actor's retry sequence.
+/* Steps the NPC's conversation turn (Npc_StepConversationTurn).
    File 2 only. */
 void func_00713CE0(Npc *n) {
-    tick_actor_related_record_retry_sequence_candidate(n, NPC_CYCLE(n));
+    Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
 /* Moves the job to step 2 when func_0058EBD0 passes, sets D_0048C019 to 3 for a player who is not a partner, then runs

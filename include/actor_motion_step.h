@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > actor_motion_step.h */
 #ifndef ACTOR_MOTION_STEP_H
 #define ACTOR_MOTION_STEP_H
 
@@ -106,16 +107,16 @@ extern f32 D_007081F8[];
 typedef struct NpcCycle NpcCycle;
 
 void Actor_QueueReaction(DrawObjFull *o, u8 code);
-s32 Npc_GetLifeState(Npc *n);
-void Command_RouteResult(Npc *o);
-void tick_actor_related_record_retry_sequence_candidate(Npc *n, NpcCycle *b);
-void poll_actor_command_transition_and_route_primary_state_candidate(Npc *o);
-void tick_actor_saved_transform_restore_sequence_candidate(Npc *a);
-void pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(Npc *o, u8 kind);
-void service_actor_resource_and_pose_helpers_without_action_dispatch_candidate(DrawObjFull *o);
-void schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action_candidate(Npc *n);
+s32 Npc_GetLifeStatus(Npc *n);
+void Npc_UpdateTalkAndLife(Npc *o);
+void Npc_StepConversationTurn(Npc *n, NpcCycle *b);
+void Npc_WaitForLifeToSettle(Npc *o);
+void Npc_StepRestoreSavedPose(Npc *a);
+void Npc_SendActionToOthers(Npc *o, u8 kind);
+void Player_StepReduced(DrawObjFull *o);
+void send_periodic_actions_to_others(Npc *n);
 void actor_command_post_update_original_noop(Npc *n);
-void publish_zero_actor_transition_payload_candidate(u8 slot);
+void queue_actor_message_with_zero_payload(u8 slot);
 
 void Char_LerpBreathNodes(Character *o, s32 step,
         u8 phase);

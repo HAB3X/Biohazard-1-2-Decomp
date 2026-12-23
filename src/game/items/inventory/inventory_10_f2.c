@@ -5,37 +5,29 @@
 #include "object.h"
 #include "item.h"
 #include "job.h"
+#include "actor_step.h"
+#include "batch_gameplay_step.h"
+#include "game_game_flow_decls.h"
+#include "shared_decls.h"
+#include "game_setup.h"
+#include "game_items_inventory_f2_decls.h"
+#include "enums/item_id.h"
+#include "enums/actor_type.h"
 
 ItemInfo *ItemSlot_TypeInfo(ItemSlot *e);
-void ItemSlot_UseUp();
 s32 func_00586CC0(ItemSlot *it, s32 mode);
-s32 func_00586940(ItemSlot *it, DrawObjFull *o);
-s32 func_00586DD0(ItemSlot *it, DrawObjFull *o);
-s32 is_locally_controlled_actor(DrawObjFull *o);
-void trigger_scenario_event(s32 op);
-s32 is_session_offline(void);
-void restore_actor_by_mode(DrawObjFull *o, s32 k);
-void func_0068FCB0(DrawObjFull *o, s32 k);
-void func_0058B220(ItemSlot *it, s32 mask, DrawObjFull *o);
-extern s16 D_007183E8[];
-extern u8 D_0048C026[];
+s32 Item_ApplyHealing(ItemSlot *it, DrawObjFull *o);
+void Char_Heal(DrawObjFull *o, s32 k);
+void func_0068FCB0(Actor *o, s32 k);
+void Item_LogUseEventF2(ItemSlot *it, s32 mask, DrawObjFull *o);
 s32 func_005870D0(ItemSlot *a);
 s32 func_005870E0(ItemSlot *a);
-s32 func_005870F0(ItemSlot *a, DrawObjFull *who);
 s32 func_005871D0(ItemSlot *a);
 
-extern DrawObjFull gPlayers[];
 
-s32 is_session_submode_1_or_2(void);
 DrawObjFull *Npc_FindByModel(s32 i);
-void ItemSlot_UseOne(DrawObjFull *o, s32 slot);
-void func_00588F90(DrawObjFull *o, s32 slot);
-void func_00589150(DrawObjFull *o, s32 slot);
-void func_0058A5D0(DrawObjFull *o, s32 slot, f32 *pos);
-void func_0058A890(s32 slot);
-void transform_resource_to_template_half(DrawObjFull *o, s32 slot);
-void f2_func_0058A9A0(u8 slot);
-void func_0058AB30(DrawObjFull *o, s32 slot);
+void Item_UseOnce(DrawObjFull *o, s32 slot);
+void RoomItem_RemoveSingleUse(s32 slot);
 void Log_EventRecordWithValues();
 
 /* Uses up one of a carried item whose type has flag 1, as func_00586CC0 answers. Returns 0 nothing done, 1 done, 2 the
@@ -78,11 +70,11 @@ s8 apply_owned_resource_quantity_policy(s32 slot, s32 mode) {
     return res;
 }
 
-/* Uses a carried item on a character: healing items (type flag 4) through func_00586940, those of flag 8 through
+/* Uses a carried item on a character: healing items (type flag 4) through Item_ApplyHealing, those of flag 8 through
    func_00586DD0, taking one off the count. Returns 0 nothing done, 1 done, 2 the last one is gone, 3 for the answer
    3.
    File 2 only. */
-s8 apply_owned_resource_effect_by_exact_template_mask_candidate(s32 slot, DrawObjFull *o) {
+s8 Item_UseOnCharacter(s32 slot, DrawObjFull *o) {
     s32 tf;
     s16 cnt;
     s32 r = 0;
@@ -99,7 +91,7 @@ s8 apply_owned_resource_effect_by_exact_template_mask_candidate(s32 slot, DrawOb
         tf = ItemSlot_TypeInfo(it)->flags;
         switch (tf & 0xC) {
         case 4:
-            r = (s8)func_00586940(it, o);
+            r = (s8)Item_ApplyHealing(it, o);
             break;
         case 8:
             r = (s8)func_00586DD0(it, o);
@@ -137,7 +129,7 @@ s8 apply_owned_resource_effect_by_exact_template_mask_candidate(s32 slot, DrawOb
    match: D_0048C026 must be a named symbol (a plain address literal lets the compiler copy the load's lui into the
    delay slot of the branch before it).
    File 2 only. */
-s32 func_00586940(ItemSlot *it, DrawObjFull *o) {
+s32 Item_ApplyHealing(ItemSlot *it, DrawObjFull *o) {
     s32 changed = 0;
     s32 bits = 0;
     s32 res = 0;
@@ -147,7 +139,7 @@ s32 func_00586940(ItemSlot *it, DrawObjFull *o) {
     if (o == NULL) {
         return 0;
     }
-    if (o->type != 0) {
+    if (o->type != ACTOR_TYPE_PLAYER) {
         return 0;
     }
     if (o->status & 0x1E0) {
@@ -200,43 +192,43 @@ s32 func_00586940(ItemSlot *it, DrawObjFull *o) {
     if (changed != 0) {
         switch (bits) {
         case 1:
-            restore_actor_by_mode(o, 1);
+            Char_Heal(o, 1);
             break;
         case 2:
-            restore_actor_by_mode(o, 2);
+            Char_Heal(o, 2);
             break;
         case 4:
-            restore_actor_by_mode(o, 3);
+            Char_Heal(o, 3);
             break;
         case 7:
-            restore_actor_by_mode(o, 4);
+            Char_Heal(o, 4);
             break;
         case 6:
-            restore_actor_by_mode(o, 5);
+            Char_Heal(o, 5);
             break;
         case 3:
-            restore_actor_by_mode(o, 6);
+            Char_Heal(o, 6);
             break;
         case 5:
-            restore_actor_by_mode(o, 7);
+            Char_Heal(o, 7);
             break;
         case 8:
-            restore_actor_by_mode(o, 8);
+            Char_Heal(o, 8);
             break;
         case 15:
-            restore_actor_by_mode(o, 9);
+            Char_Heal(o, 9);
             break;
         }
         if (is_locally_controlled_actor(o) == 1 || is_session_offline() == 1) {
             if (it->owner - 1 != o->kind) {
                 if (bits == 2) {
-                    func_0068FCB0(o, 2);
+                    func_0068FCB0(&o->actor, 2);
                 } else {
-                    func_0068FCB0(o, 3);
+                    func_0068FCB0(&o->actor, 3);
                 }
             }
         }
-        func_0058B220(it, res, o);
+        Item_LogUseEventF2(it, res, o);
     }
     return changed;
 }
@@ -244,7 +236,7 @@ s32 func_00586940(ItemSlot *it, DrawObjFull *o) {
 /* Whether a carried item can be used by the character, as the check for its type answers (type flag 4, 1, 8 or 0x40); 0
    for an empty or used-up slot.
    File 2 only. */
-s32 func_00586FD0(u8 slot, DrawObjFull *who) {
+s32 Item_CanUse(u8 slot, DrawObjFull *who) {
     s32 r;
     ItemSlot *a;
     u32 flags;
@@ -262,7 +254,7 @@ s32 func_00586FD0(u8 slot, DrawObjFull *who) {
         } else if (flags & 1) {
             r = (s8)func_005870E0(a);
         } else if (flags & 8) {
-            r = (s8)func_005870F0(a, who);
+            r = (s8)Item_CanUseInRoom(a, who);
         } else if (flags & 0x40) {
             r = (s8)func_005871D0(a);
         }
@@ -273,7 +265,7 @@ s32 func_00586FD0(u8 slot, DrawObjFull *who) {
 /* In an online session, runs the item operation for the player the message names (File 1's
    dispatch_routed_resource_operation, with two more operations).
    File 2 only. */
-void func_0058A200(s32 slot, u8 who, u8 op, f32 *pos) {
+void Item_RunRemoteOperation(s32 slot, u8 who, u8 op, f32 *pos) {
     DrawObjFull *o;
 
     if (is_session_submode_1_or_2()) {
@@ -287,16 +279,16 @@ void func_0058A200(s32 slot, u8 who, u8 op, f32 *pos) {
             ItemSlot_UseOne(o, slot);
             break;
         case 1:
-            func_00588F90(o, slot);
+            Item_UseOnce(o, slot);
             break;
         case 2:
-            func_00589150(o, slot);
+            ItemSlot_UseUpAndCloseGapF2(o, slot);
             break;
         case 3:
-            func_0058A5D0(o, slot, pos);
+            Item_PutDownPlaced(o, slot, pos);
             break;
         case 4:
-            func_0058A890(slot);
+            RoomItem_RemoveSingleUse(slot);
             break;
         case 5:
             transform_resource_to_template_half(o, slot);
@@ -305,16 +297,16 @@ void func_0058A200(s32 slot, u8 who, u8 op, f32 *pos) {
             f2_func_0058A9A0(slot);
             break;
         case 7:
-            func_0058AB30(o, slot);
+            RoomItem_BurnOut(o, slot);
             break;
         }
     }
 }
 
-/* Logs the use of our player's item (File 1's record_local_owner_resource_effect_event_candidate). On somebody
+/* Logs the use of our player's item (File 1's Item_LogUseEvent). On somebody
    else the other character and its model are sent together.
    File 2 only. */
-void func_0058B220(ItemSlot *it, s32 mode, DrawObjFull *p) {
+void Item_LogUseEventF2(ItemSlot *it, s32 mode, DrawObjFull *p) {
     s32 id;
 
     if (is_locally_controlled_actor(&gPlayers[it->owner - 1])) {
@@ -329,7 +321,7 @@ void func_0058B220(ItemSlot *it, s32 mode, DrawObjFull *p) {
         } else {
             if (mode & 2) {
                 id = it->itemId;
-                if (id == 0x13C || id == 0x13D) {
+                if (id == ITEM_ANTIVIRUS || id == ITEM_ANTIVIRUS_LARGE) {
                     Log_EventRecordWithValues(2, id, 0);
                     return;
                 }

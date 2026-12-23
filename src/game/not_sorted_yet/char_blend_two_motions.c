@@ -12,27 +12,17 @@
 #include "vu0.h"
 #include "model.h"
 #include "actor_step.h"
+#include "motion_ref.h"
+#include "crow_actions.h"
+#include "game_not_sorted_yet_types.h"
+#include "batch_gameplay_step.h"
+#include "game_player_decls.h"
+#include "char_blend_two_motions_decls.h"
 
-u16 random_number(s32 n);
 
-typedef struct {
-    s16 v[4];
-} MotRefCopy;
 
-typedef struct {
-    s8 set;
-    u8 pad1[7];
-    s16 frame1;
-    s16 frame0;
-} MotInfoCopy;
 void Char_UnpackMotionRef(DrawObjFull *o, MotInfoCopy *info, MotRefCopy *m);
 void *Char_GetMotionSet(DrawObjFull *o, s8 set);
-void initialize_actor_animation_channel_in_selected_node_bank_candidate(f32 z, DrawObjFull *o, void *set, s32 frame, s32 layer, s32 d);
-void blend_actor_primary_and_secondary_channel_nodes_candidate(DrawObjFull *o, u16 layer, f32 w, f32 inv);
-
-Obj250L *Effect_Spawn(void *m, f32 *ofs, s32 a, s32 id, s32 variant, s32 flags, void *update);
-
-void Char_ApplyMotionRef(DrawObjFull *o, void *ref, f32 a, f32 b);
 
 #ifdef VERSION_F2
 void func_005A5000(DrawObjFull *o, void *ref, s32 a, f32 b, f32 c);
@@ -62,15 +52,15 @@ void Char_BlendTwoMotions(DrawObjFull *o, void *ref1, void *ref2, f32 w) {
         o->unk1F8 = w;
         inv = 1.0f - w;
         o->unk218 = w;
-        blend_actor_primary_and_secondary_channel_nodes_candidate(o, 1, w, inv);
-        blend_actor_primary_and_secondary_channel_nodes_candidate(o, 0, w, inv);
+        Actor_BlendTracks(o, 1, w, inv);
+        Actor_BlendTracks(o, 0, w, inv);
     }
 }
 
 #ifdef VERSION_F1
 /* Counts down a signed byte timer on enemy o and spawns blood-drip effect 0x69 on one of its bones when negative.
    File 1 only. */
-void tick_signed_byte_counter_and_emit_actor_node_effect69_candidate(Thing *o, u8 *counter) {
+void Enemy_DripBlood(Thing *o, u8 *counter) {
     s8 *cnt = (s8 *)counter;
     s32 bone;
     u16 idx;

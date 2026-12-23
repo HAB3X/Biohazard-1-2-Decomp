@@ -4,16 +4,9 @@
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/cpinet01.c. */
 #include "capcom/types_4.h"
 #include "capcom/net_state.h"
+#include "online_connection_decls.h"
+#include "cpinet_startup_decls.h"
 
-extern u8 Inet_device_change_flag[16];
-
-extern s32 Inet_device_change_num[4];
-
-extern s32 Inet_interface_problem_disable[4];
-
-extern s32 Inet_interface_status[4];
-
-int Ave_SifBindRpc();
 
 /* CpInetInitialize: network layer, initialize.
    Resets the network interface state and binds to the network library's RPC server.

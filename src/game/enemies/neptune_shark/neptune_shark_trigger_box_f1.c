@@ -6,12 +6,12 @@
 #include "thing.h"
 #include "object.h"
 #include "gamedecl.h"
+#include "caterpillar_init_f1.h"
+#include "avatar_scene_f1_decls.h"
 
-extern DrawObjFull gPlayers[];
-extern DrawObjFull *D_0023BFAC;
-extern u32 D_00306500[];
+extern DrawObjFull *gNeptuneTarget;
 
-s32 test_actor_action_code_byte54f_is_21(DrawObjFull *o);
+s32 Char_IsMotionKind21To24(DrawObjFull *o);
 
 /* Looks for a player in the shark's trigger box (not in action 21 to 24); the first one found becomes its target.
    Returns 1 when there is one, else whether a room bit is set.
@@ -22,10 +22,10 @@ s32 Neptune_FindPlayerInTriggerBox(Thing *t) {
 
     for (i = 0; i < 4; i++) {
         o = &gPlayers[i];
-        if (test_actor_action_code_byte54f_is_21(o) == 0 && !(o->pos[2] < 5700.0f) && o->pos[2] <= 7800.0f &&
+        if (Char_IsMotionKind21To24(o) == 0 && !(o->pos[2] < 5700.0f) && o->pos[2] <= 7800.0f &&
             !(o->pos[0] <= 1000.0f) && o->pos[0] < 1200.0f) {
             t->targetIndex = i;
-            D_0023BFAC = o;
+            gNeptuneTarget = o;
             t->target = o;
             return 1;
         }

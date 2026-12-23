@@ -4,15 +4,14 @@
 #include "common.h"
 #include "thing.h"
 #include "ver.h"
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
+#include "actor_steps_f2.h"
+#include "gamma_hunter.h"
+#include "surface_decls.h"
+#include "game_enemies_licker_decls.h"
 
-extern f32 gEnemySpeedsColumn2[][3];
 extern u8 gFrameStep;
 
-void GiantSpider_PlayMotion(Thing *t, s32 motion, f32 start);
-void GiantSpider_StartAction(Thing *t, s32 act, s32 step);
 void GiantSpider_ChooseAction(Thing *t);
-void attach_contact_descriptor_from_three_banks_to_owner_packet(Thing *t, s32 a, s32 b);
 
 /* Plays a stagger motion, then goes down (action 4, step 4 or 5, by its health) when it ends.
    Both games. */
@@ -25,7 +24,7 @@ void GiantSpider_StaggerStep(Thing *t) {
         GiantSpider_PlayMotion(t, 0xE, 0.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             if (t->hp > 0) {
                 GiantSpider_StartAction(t, 4, 4);
             } else {
@@ -48,11 +47,11 @@ void GiantSpider_BiteStep(Thing *t) {
             t->act[2]++;
             GiantSpider_PlayMotion(t, 0xC, 0.0f);
             t->parts[33] &= 0xFE;
-            attach_contact_descriptor_from_three_banks_to_owner_packet(t, 0x80, 1);
+            Sound_StartFromBank(t, 0x80, 1);
             break;
         case 1:
             profile = t->speedRow;
-            if (tick_actor_animation_tracks_candidate(t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
+            if (Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
                 GiantSpider_ChooseAction(t);
                 t->timer3 = 0x12C / gFrameStep;
             }

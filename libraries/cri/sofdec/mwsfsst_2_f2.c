@@ -19,16 +19,16 @@ typedef struct MwsfdInputCbTbl {
 } MwsfdInputCbTbl;
 
 MwsfdInputCbTbl *mwsst_GetCbTbl(void);
-int mwsst_IsActive(MwsfdSst *sst);
+int MWSST_IsEnable(MwsfdSst *sst);
 
 /* Calls the table's function at offset 44 and returns its result; 0 when the stream is not active. */
-// src: DW4 src/cri/mwsfsst.c mwsst_Call44
-int mwsst_Call44(MwsfdSst *sst) {
+// src: DW4 src/cri/mwsfsst.c MWSST_GetOutVol
+int MWSST_GetOutVol(MwsfdSst *sst) {
     MwsfdInputCbTbl *tbl;
     int hn;
     int result = 0;
 
-    if (mwsst_IsActive(sst) != 1) {
+    if (MWSST_IsEnable(sst) != 1) {
         return 0;
     }
     tbl = mwsst_GetCbTbl();

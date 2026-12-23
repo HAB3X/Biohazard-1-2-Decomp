@@ -15,16 +15,17 @@
 #include "room.h"
 #include "vu0.h"
 #include "door_slot_tasks.h"
+#include "enums/actor_type.h"
 
 /* For a player (type 0), starts the task that slides door model `model` along its own z; `set` picks the curve.
    File 2 only. */
 void start_door_slide_along_z_task(Character *o, u8 model, u8 set) {
     DoorCurveTask *t;
 
-    if (o->type == 0 &&
+    if (o->type == ACTOR_TYPE_PLAYER &&
         (t = create_callback_task(
              0, task_slide_door_slot_along_z)) != NULL) {
-        bind_model_slot_to_external_pose_and_copy_current_pose(model, (Mat44 *)t->pose);
+        bind_model_slot_to_pose(model, (Mat44 *)t->pose);
         t->slot = model;
         t->set = set;
         t->owner = o;
@@ -51,7 +52,7 @@ void set_door_slot_pose_from_first_key(DoorSlot *t) {
             key[0].value;
     switch (t->mode) {
     case 0:
-        func_00340310(0, flConvertRtoS(value) & 0xFFFF, 0, &rot);
+        Mtx_SetAngles(0, flConvertRtoS(value) & 0xFFFF, 0, &rot);
         flmatInit(t->pose);
         flmatMul33(t->pose, &rot, saved);
         t->pose[12] = saved->m[3][0];
@@ -116,7 +117,7 @@ void start_door_slot_program_from_zone(u8 id) {
     } else if (set == 0) {
         slot->program = 0x10;
     }
-    bind_model_slot_to_external_pose_and_copy_current_pose(model, (Mat44 *)slot->pose);
+    bind_model_slot_to_pose(model, (Mat44 *)slot->pose);
     slot->model = model;
     slot->unk3 = 1;
     slot->busy = 1;
@@ -170,7 +171,7 @@ void task_swing_door_slot(DoorCurveTask *t) {
             key = &D_006EED60[(u8)owner->motionGroup + t->set * 2][t->key];
             yaw = (key[1].value - key[0].value) * (f32)(t->time - key[0].frame) / (f32)(key[1].frame - key[0].frame);
             yaw += key[0].value;
-            func_00340310(0, (u16)flConvertRtoS(yaw), 0, (Mat44 *)rot);
+            Mtx_SetAngles(0, (u16)flConvertRtoS(yaw), 0, (Mat44 *)rot);
             flmatInit(t->pose);
             flmatMul33(t->pose, rot, tables->homeMtx[t->slot].m);
             t->pose[12] = ((f32 *)tables->homeMtx[t->slot].m)[12];
@@ -210,7 +211,7 @@ void task_swing_door_slot(DoorCurveTask *t) {
             room->partMtx[t->slot] = *(Mat44 *)t->pose;
         }
         if (D_00472D10[t->slot] == t->pose) {
-            unbind_model_slot_and_clear_external_pose_pointer(t->slot);
+            Model_ClearSlotFlag(t->slot);
         }
         Task_Free(t);
         break;

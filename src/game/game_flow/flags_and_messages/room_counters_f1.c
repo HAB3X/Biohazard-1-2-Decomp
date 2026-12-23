@@ -3,21 +3,21 @@
    room's switches and doors: when one runs out it restarts at 500 frames, plays the switch's animation 0x1D in the
    current room and clears the switch's bit in columns 0 and 3 of the room's flag words (door_flags.c). Counters
    16 and up just count down to 0. Only RoomCounter_Decrease is here. player_4.c calls it each frame for the
-   switches that are held down and for the doors they open; player_5.c calls it when another player sends counter
+   switches that are held down and for the doors they open; player_action_one_steps.c calls it when another player sends
+   counter
    amounts online. Why a counter restarts at 500 is not known. */
 
 #include "common.h"
 #include "savedtarget.h"
 #include "object.h"
 #include "gamedecl.h"
-extern u16 gOptionsScenario[];
+#include "game_flow_flags_and_messages_decls.h"
+#include "game_rooms_decls.h"
+#include "flags_and_messages_f1_decls.h"
 
 extern u8 D_004747CB[];         /* per switch (0x60 apart): set while its counter runs in the current room */
 extern s16 gRoomCounters[0x80][0x18];  /* per room and counter: frames left */
-extern u16 D_0048AFBA[][6];     /* per room: gRoomState column 5 (a set bit stops the counter) */
 extern u16 D_0048AFB4[][6];     /* per room: gRoomState column 2, the lock bits (a set bit resets the counter to 0) */
-void FlagWord_Clear(s32 row, s32 bit, s32 col);
-void start_switch_anim_1d(u8 counter);
 
 /* match: a helper, not a plain "&": it gives the original's operand order
    File 1 only. */
@@ -56,7 +56,7 @@ void RoomCounter_Decrease(u8 room, u8 slot, s32 amount) {
         *counter = 500;
         if (room == gOptionsScenario[1]) {
             D_004747CB[slot * 0x60] = 0;
-            start_switch_anim_1d(slot);
+            start_switch_motion_1d(slot);
         }
         FlagWord_Clear(room, slot, 0);
         FlagWord_Clear(room, slot, 3);

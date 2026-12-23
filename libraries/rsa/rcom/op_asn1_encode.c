@@ -1,5 +1,5 @@
-// cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > rcom > op_asn1_encode.c */
+// cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > op_asn1_encode.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0 (op.c).
    op_asn1_encode: the coder opcode that creates or changes a BER item, from the callback, an integer, a boolean or
    immediate values. */

@@ -24,24 +24,7 @@ COMMENT = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)
 BUG = re.compile(r"@bug\b:?\s*(.*)", re.S)
 GAME = {folders.BOTH: "both", folders.ONLY["SLPM_654.28"]: "File 1", folders.ONLY["SLPM_656.92"]: "File 2"}
 
-# An old-style (K&R) definition, `void f(kind) u8 kind; {`: csource.HEAD with parameter declarations between the ) and
-# the {. Only this page looks for them; the other tools' counts stay as csource.HEAD gives them.
-OLD_STYLE = re.compile(csource.HEAD.pattern.replace(r"\)\s*\{", r"\)(?:\s*[A-Za-z_][^;{}()]*;)+\s*\{"), re.M)
-assert OLD_STYLE.pattern != csource.HEAD.pattern
-
 Bug = collections.namedtuple("Bug", "path line function games says")
-
-
-def functions_of(cfile):
-    """cfile's functions, the old-style definitions included, in file order."""
-    out = list(cfile.functions)
-    for m in OLD_STYLE.finditer(cfile.code):
-        if m["name"] in csource.NOT_FUNCTIONS or all(csource.inside(s, m.start()) for s in cfile.with_drafts):
-            continue
-        end = cfile.code.find("\n}", m.end())
-        if end >= 0:
-            out.append(csource.Function(cfile, m, end))
-    return sorted(out, key=lambda f: f.start)
 
 
 def found():
@@ -50,7 +33,7 @@ def found():
     for path, text in sorted(csource.project_files().items()):
         if not path.endswith(".c") or csource.is_library(path) or "@bug" not in text:
             continue
-        functions = functions_of(csource.parse(path, text))
+        functions = csource.parse(path, text).functions
         for m in COMMENT.finditer(text):
             bug = BUG.search(m[0])
             if not bug:

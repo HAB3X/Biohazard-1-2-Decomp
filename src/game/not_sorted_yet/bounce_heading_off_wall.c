@@ -4,17 +4,15 @@
 #include "common.h"
 #include "thing.h"
 #include "vu0.h"
-
-extern Vec3 D_006D6210; /* forward (ground_vectors.c) */
-extern Vec3 D_006D6220; /* up */
-void func_00340310(s32 rx, s32 ry, s32 rz, Mat44 *m);
-s16 func_00346C50(const f32 *from, const f32 *to);
+#include "alpha_hunter_actions.h"
+#include "g_mutant_actions.h"
+#include "bounce_heading_off_wall_decls.h"
 
 /* Bounces a character's heading off a wall: the wall's direction is the cross product of up and the given normal
    vector, and the character's forward direction is mirrored across it to give its new heading. Does nothing when
    the vector is straight up.
    Both games. */
-void Char_BounceHeadingOffWall(Thing *t, f32 *vec) {
+void Char_BounceHeadingOffWall(Actor *t, f32 *vec) {
     Vec3 fwd = D_006D6210;
     f32 spare[3] = {0};
     Vec3 up = D_006D6220;
@@ -33,7 +31,7 @@ void Char_BounceHeadingOffWall(Thing *t, f32 *vec) {
     f32 fz;
     f32 ac;
 
-    func_00340310(0, t->rot[1], 0, (Mat44 *)m);
+    Mtx_SetAngles(0, t->rot[1], 0, (Mat44 *)m);
     flvecApplyMat33_2(&fwd.x, m);
     flvecOuterProduct(side, &up.x, vec);
     if (side[0] == 0.0f && side[1] == 0.0f && side[2] == 0.0f) {
@@ -53,5 +51,5 @@ void Char_BounceHeadingOffWall(Thing *t, f32 *vec) {
     d = aa - cc;
     out[0] = (k * fz - d * fx) / n;
     out[2] = (k * fx + d * fz) / n;
-    t->rot[1] = func_00346C50(out, spare);
+    t->rot[1] = Geom_HeadingTo(out, spare);
 }

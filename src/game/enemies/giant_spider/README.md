@@ -60,6 +60,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GiantSpider_SetRestingMotion` | Starts the motion of a spider that has just been set up, by its action and step |
 | `GiantSpider_SetFallTimer` | Starts a jump or fall: keeps its speed and gravity and sets its timer to the number of frames it takes to come down the given height |
 | `Spider_TiltToFloor` | Probes floor height at two points along the spider's heading while on the floor and sets its pitch from the slope |
+| `Identity_F32` | Returns v unchanged |
 | `GiantSpider_MoveByMotion` | Moves the giant spider by the movement its motion gives this frame, tilted to the wall or ceiling it holds on to |
 | `GiantSpider_ApplyMovement` | The giant spider turns its matrix to the surface it clings to and moves by this frame's movement, its own and from outside |
 
@@ -119,6 +120,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
+| `Identity_F32` | Returns v unchanged |
 | `GiantSpider_WalkAboutStep` | Action 1, step 1: walks about along the room's route points, steering clear of walls, until its wait is over (then it picks a new step) or it sees a target |
 | `GiantSpider_ChaseStep` | Action 1, step 4: chases its target, along the room's route points when there are any, steering clear of walls |
 | `GiantSpider_Flinch` | Action 3, step 0: flinches from a hit (motion 0xD) |
@@ -150,9 +152,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `tick_drop` | The two drops start differently, but both run the falling motion until the timer expires |
 | `finish_drop` | The end of a drop: when the landing motion ends it goes to action 4, step 1 alive, else step 2 |
 | `restore_surface_action` | Gets the spider back to the action it was in before a turn onto another surface: restores the saved step and the motion for the new surface |
-| `surface_rotation` | Turns the matrix m by the bee's yaw and then by its alignment to the surface it holds on to |
-| `move_axis` | The Y and Z steps load the position before the displacement |
-| `apply_root_motion` | Moves the bee by the root motion of its animation, turned by m and scaled as the bee is |
+| `surface_rotation` | Turns the matrix m by the enemy's yaw and then by its alignment to the surface it holds on to |
+| `move_axis` | position + \*delta |
+| `apply_root_motion` | Moves the enemy by the root motion of its animation, turned by m and scaled as the enemy is |
 | `apply_surface_deltas` | Adds the enemy's local move, turned by the matrix, and its world move to its position, clears both moves and writes the position back into the matrix |
 | `turn_onto_surface` | Puts the spider on the surface it met: turns it to face along it (turned half way round when it hangs on a ceiling and the surface runs across its normal), ... |
 | `start_surface_turn` | As save_surface_turn, at the given sub-step |

@@ -1,0 +1,15 @@
+#: enum Difficulty
+#: header difficulty.h
+#: about The difficulty the game is played at: Game.difficulty (gGame) and the row of the per-difficulty tables (enemy
+#: about hit points, damage, respawn times). The order is proven for File 2 only: get_difficulty_names returns the
+#: about table D_0021E190 (main ELF), whose rows point at "EASY", "NORMAL", "HARD", "VERY HARD" in that order, and the
+#: about save summary prints names[save->difficulty] (save_screens.c). File 1's main ELF has the same four strings and a
+#: about table of them at 0x217898, but no code of ours reads it by the difficulty yet, so File 1's files keep the bare
+#: about numbers. caprado's File 2 format notes give the same order.
+#: field Game difficulty
+#: field =gGame difficulty
+value	name	games	confidence	evidence
+0	DIFFICULTY_EASY	f2	proven	row 0 of the difficulty names table D_0021E190 is "EASY"; the lowest row of each enemy's hit point table D_00736390
+1	DIFFICULTY_NORMAL	f2	proven	row 1 of the difficulty names table D_0021E190 is "NORMAL"
+2	DIFFICULTY_HARD	f2	proven	row 2 of the difficulty names table D_0021E190 is "HARD"
+3	DIFFICULTY_VERY_HARD	f2	proven	row 3 of the difficulty names table D_0021E190 is "VERY HARD"; the highest row of each enemy's hit point table D_00736390

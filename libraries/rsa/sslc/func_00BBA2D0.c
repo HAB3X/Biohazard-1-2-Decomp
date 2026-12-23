@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > func_00BBA2D0.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BBA2D0.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    EVP_PKEY_size: the largest signature or encryption size of an RSA or DSA key.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBA2D0.c. */

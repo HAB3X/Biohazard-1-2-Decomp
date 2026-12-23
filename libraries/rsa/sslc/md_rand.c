@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -fno-strict-aliasing
-/* BOTH GAMES | libraries > rsa > sslc > md_rand.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > md_rand.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: the SHA-1 random generator (R_rand_meth_sha1), its output and
    seeding. Two 24-byte seeds and a counter are hashed, and each digest is mixed back into both seeds at places the
    counter picks. Written from the original code. */

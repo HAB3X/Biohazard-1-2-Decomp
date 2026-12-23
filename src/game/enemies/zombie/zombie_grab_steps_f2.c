@@ -1,11 +1,12 @@
 /* FILE 2 ONLY | game > enemies > zombie > zombie_grab_steps_f2.c */
-/* The zombie's grab of a player, the steps File 2 has here (see Enemy_RunStepWhileTargetInMotionB0 in enemies_f2.c, which runs the steps
+/* The zombie's grab of a player, the steps File 2 has here (see Enemy_RunStepWhileTargetInMotionB0 in enemies_f2.c,
+   which runs the steps
    of the first grab from its table by act[2]).
 
    Zombie_FirstGrabConnect waits until the player is in state 0xB0 (grabbed), works out where the zombie should stand
    beside the player and tells the player so (answer 0x62 in unkB36); Zombie_FirstGrabPullIn moves it there over five
    frames; Zombie_GrabHold keeps it beside the player while the player's answers (unkB36) say what happens next. The
-   other grabs have their own copies of these steps (Zombie_SecondGrabConnect and the rest, in zombie_13_f2.c). */
+   other grabs have their own copies of these steps (Zombie_SecondGrabConnect and the rest, in zombie_chase_f2.c). */
 
 #include "common.h"
 #include "actor_f2.h"
@@ -29,7 +30,7 @@ void Zombie_FirstGrabConnect(ActorF2 *a) {
         Zombie_SetMotionBlend((Thing *)a, 0x1D, 0);
         off = D_00726A48;
         flvecRotY(&off.x, kTwoPi * (f32)(s32)(u16)a->rot[1] / 65536.0f);
-        func_003404F0(&off, (Vec3 *)target->pos, &off);
+        Vec3_Add(&off, (Vec3 *)target->pos, &off);
         Vec3_Sub((Vec3 *)((ActorAltF2 *)a)->accel, &off, (Vec3 *)a->pos);
         a->timer0 = 5;
         target->unkB36 = 0x62;
@@ -37,7 +38,7 @@ void Zombie_FirstGrabConnect(ActorF2 *a) {
         return;
     }
     if (--a->timer2 <= 0) {
-        select_actor_action_one_variant_from_session_mode_zero_candidate(a);
+        Enemy_StartAction1ByOnline(a);
         a->enemyFlags &= ~0x2000;
     }
 }
@@ -61,12 +62,12 @@ void Zombie_FirstGrabPullIn(ActorF2 *a) {
         Zombie_SetMotionBlend((Thing *)a, 0x20, 0);
         return;
     }
-    if ((s8)tick_actor_animation_tracks_candidate(a, 1.0f) > 0) {
+    if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
         a->act[2]++;
         a->timer1 = 4;
         a->timer2 = 0;
         Zombie_SetMotionBlend((Thing *)a, 0x1F, 0);
-        activate_actor_animation_track_banks(a);
+        Actor_SetTrackRestartMarks(a);
     }
 }
 
@@ -100,7 +101,7 @@ void Zombie_GrabHold(ActorF2 *a) {
     } else if (a->unkB36 == 6) {
         a->act[2] = 6;
         Zombie_SetMotionBlend((Thing *)a, 0x2E, 0);
-    } else if ((s8)tick_actor_animation_tracks_candidate(a, 1.0f) == 2) {
+    } else if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) == 2) {
         left = a->timer1 - 1;
         a->timer1 = left;
         if (left < 0) {
@@ -114,6 +115,6 @@ void Zombie_GrabHold(ActorF2 *a) {
         } else {
             Zombie_SetMotionBlend((Thing *)a, 0x2A, 0);
         }
-        activate_actor_animation_track_banks(a);
+        Actor_SetTrackRestartMarks(a);
     }
 }

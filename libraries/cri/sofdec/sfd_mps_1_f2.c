@@ -10,7 +10,7 @@ typedef struct SfdHandle SfdHandle;
 
 void MPS_Finish(void);
 int sfmpv_ExecServerSub(SfdHandle *handle);
-int sfd_ReportError(SfdHandle *handle, int code);
+int SFLIB_SetErr(SfdHandle *handle, int code);
 
 /* Ends the MPEG stream library of the splitter. */
 // src: FZERO src/rel/movie_module/sfd_mps.c fn_12_26684
@@ -28,5 +28,5 @@ int SFMPV_ExecServer(SfdHandle *handle) {
 /* The splitter has no output of its own to read on in: an error. */
 // src: FZERO src/rel/movie_module/sfd_mps.c fn_12_2500C
 int SFMPS_AddRead(SfdHandle *handle, int parameter, int value) {
-    return sfd_ReportError(handle, 0xFF000D0B);
+    return SFLIB_SetErr(handle, 0xFF000D0B);
 }

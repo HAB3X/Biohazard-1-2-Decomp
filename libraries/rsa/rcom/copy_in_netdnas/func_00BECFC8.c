@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > func_00BECFC8.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BECFC8.c */
 /* netdnas: returns a key's info of a type, making it and caching it when it is not there yet. */
 
 #include "rcom/netdnas_bsafe.h"

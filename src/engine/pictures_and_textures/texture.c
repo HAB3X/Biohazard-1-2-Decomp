@@ -8,7 +8,7 @@
 #define gDmaQueue flPs2VIF1Control
 #define Packet_Alloc flPS2GetSystemTmpBuff
 #define Mem_GetAddr flPS2GetSystemBuffAdrs
-#define Dma_BuildEndPacket Dma_BuildTexFlushPacket
+#define Dma_BuildEndPacket flPS2VIF1MakeEndLoadImage
 #define Debug_Printf flLogOut
 #define Dma_EndPacketSize flPS2VIF1CalcEndLoadImageSize
 #define Dma_ImagePacketSize flPS2VIF1CalcLoadImageSize
@@ -36,8 +36,6 @@ u128 *Dma_BuildLoadImage(u128 *pkt, u32 irq, u32 src, u32 size, s16 dbp, s16 dbw
 
 extern DmaQueue gDmaQueue;
 
-s32 Tex_SetupRec(Image *img, u32 levels, u32 handle, s32 mode);
-u32 Tex_FindFree(void);
 extern char gPaletteNotOneRowMsg[];
 extern char gPaletteBitDepthMsg[];
 

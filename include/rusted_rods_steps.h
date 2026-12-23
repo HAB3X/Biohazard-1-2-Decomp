@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > rusted_rods_steps.h */
 #ifndef RUSTED_RODS_STEPS_H
 #define RUSTED_RODS_STEPS_H
 
@@ -14,7 +15,7 @@ void RustedRods_Hide(DrawObjFull *o);
 #ifdef VERSION_F1
 
 /* Actions. */
-void func_0055EF20(DrawObjFull *o);
+void RustedRods_RunSecondStepTable(DrawObjFull *o);
 #else
 
 /* Actions. */

@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > crypto > bio > bss_file_1.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > bio > bss_file_1.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_file.c).
    BIO_s_file: returns the method table named "file descriptor", which reads and writes through sceRead and sceWrite. */
 /* 03-Dec-1997 rdenny@dc3.com Fix bug preventing use of stdin/stdout with binary data (e.g. asn1parse -inform DER <

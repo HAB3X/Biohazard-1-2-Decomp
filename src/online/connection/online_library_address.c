@@ -5,33 +5,14 @@
 
 #include "capcom/types_4.h"
 #include "capcom/net_state.h"
-int DeviceModuleInitialize_blocking(void);
+#include "collection_f2.h"
+#include "online_connection_decls.h"
+#include "shared_decls.h"
+#include "capcom/net_devices.h"
+#include "online_library_address_decls.h"
 
-extern s32 _local_ip_address;
 
-extern s8 ave_env[0x10];
-
-
-extern NetDevice *CurDevice;
-extern NetDevice DeviceWork[NET_DEV_COUNT];
-extern s32 UsbDeviceNum, TotalDeviceNum;
-extern u8 LoadedDeviceType, MyDialType, PppRecognize;
-extern s8 MyEtherInitMode;
-extern u8 SrvType, NdgNegoMode;
-extern u16 SrvPort;
-extern s32 SrvIPAddress, MyDns1, MyDns2, MyIPAddr, MyNetmask, MyGateway, D_0023BC14;
-extern u8 SrvDomain[], MyDialNumber[], MyDialOutline[], MyDomain[], MyUserName[], MyPassword[];
-void *memset(void *, int, u32);
-void InetConnectInitialize(void);
-int InetConnectStart(void);
-int CpInetInterfaceProblem(s32 id, s32 ether);
 int InetDisconnectAll(s8 *a, s8 *b);
-s32 DeviceRollbackDriver(void);
-#ifdef VERSION_F2
-int CpInetGetStatus(void);
-extern s32 MySnapHandle, MySnapPerformance;
-extern u8 MySnapRegWeb[];
-#endif
 
 /* Stores this machine's local IP address.
    Both games. */

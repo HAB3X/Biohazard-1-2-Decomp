@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
-/* BOTH GAMES | libraries > sony > libnetcnfif > copy in netwk > sceNetcnfifLoadEntryAuto.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libnetcnfif > copy in netwk > sceNetcnfifLoadEntryAuto.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_0027C7B8.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
@@ -20,6 +20,9 @@ extern void FlushCache(int);
 extern int strcmp(const char *, const char *);
 
 
+#ifdef NON_MATCHING /* sceNetcnfifLoadEntryAuto: 42 words off (same length), registers: the game spills found where this
+   spills match. Two nested do while (0) round the load call give the game's code by raising match's use count, but
+   nothing shows the original had them (the trick came with the Syphon Filter donor) */
 // src: SYPHON src/lib/func_0027C7B8.c sceNetcnfifLoadEntryAuto
 int sceNetcnfifLoadEntryAuto(const char *path, unsigned int flags, const char *name, const char *dst) {
     McRes res;
@@ -118,11 +121,7 @@ int sceNetcnfifLoadEntryAuto(const char *path, unsigned int flags, const char *n
     if (match == 0)
         { Libc_Free(list1); Libc_Free(list2); return -8; }
     FlushCache(0);
-    /* do-while(0) nesting raises match's loop-weighted ref count so global
-       alloc spills found instead of match, as in retail */
-    do { do {
     sceNetcnfifLoadEntry(path, 0, match->name, dst);
-    } while (0); } while (0);
     while (sceNetcnfifSync(block))
         ;
     sceNetcnfifGetResult(&res);
@@ -132,4 +131,5 @@ int sceNetcnfifLoadEntryAuto(const char *path, unsigned int flags, const char *n
     Libc_Free(list2);
     return 0;
 }
+#endif
 

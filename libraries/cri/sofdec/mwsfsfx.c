@@ -22,7 +22,7 @@ void mwsfsfx_SetYcc420plnInfToSfx(MwsfdFrm *frm, SfxFrame *prm);
 int mwsfsfx_SetNfrm(MwsfdFrm *frm, SfxFrame *prm);
 void mwsfsfx_SetSfxBufInf(SfxPlane *plane, int addr, int pitch, int height);
 void mwsfsfx_SetSfxInfTag(MwsfdPly *ply, MwsfdFrm *frm, SfxFrame *prm);
-void mwsfsfx_SetPicFmtToSfx(MwsfdPly *ply, SfxFrame *prm);
+void mwsfsfx_SetFrmDetail(MwsfdPly *ply, SfxFrame *prm);
 void MWSFSFX_SetOutBufSize(MwsfdPly *ply, int a, int b, int c);
 void *MWSFSFX_GetSfxHn(MwsfdPly *ply);
 void mwsfsfx_CnvFrmInfToSfx(MwsfdPly *ply, MwsfdFrm *frm, SfxFrame *prm);
@@ -59,7 +59,7 @@ void mwsfsfx_CnvFrmInfToSfx(MwsfdPly *ply, MwsfdFrm *frm, SfxFrame *prm) {
     mwsfsfx_SetYcc420plnInfToSfx(frm, prm);
     mwsfsfx_SetNfrm(frm, prm);
     mwsfsfx_SetSfxInfTag(ply, frm, prm);
-    mwsfsfx_SetPicFmtToSfx(ply, prm);
+    mwsfsfx_SetFrmDetail(ply, prm);
 }
 
 /* The effects library's number for a frame buffer format; reports any other value and takes it as 3. */
@@ -120,8 +120,8 @@ void mwsfsfx_SetSfxBufInf(SfxPlane *plane, int addr, int pitch, int height) {
 }
 
 /* The effects library's number for a chroma position; reports any other value and takes it as 1. */
-// src: DW4 src/cri/mwsfsfx.c mwsfsfx_CnvChromaPosToSfx
-int mwsfsfx_CnvChromaPosToSfx(MwsfdChromaPos position) {
+// src: DW4 src/cri/mwsfsfx.c mwsfsfx_CnvSfxChromaPos
+int mwsfsfx_CnvSfxChromaPos(MwsfdChromaPos position) {
     int result = 1;
 
     switch (position) {

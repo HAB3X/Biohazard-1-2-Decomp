@@ -9,15 +9,16 @@
 #include "object.h"
 #include "effect.h"
 #include "gamedecl.h"
+#include "enemy_update.h"
+#include "regis_licker.h"
+#include "enums/act_giant_spider.h"
 
-extern u8 gFrameStep; /* frames per game frame */
 
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed); /* > 0: the motion has ended */
+s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed); /* > 0: the motion has ended */
 void GiantSpider_PlayMotion(Thing *t, s32 motion, f32 start);
 void GiantSpider_SetStepTimers(Thing *t);
-void Effect_SetupMotionTracks(Thing *t, s16 motion, f32 start,
-                                                                              f32 blend);
 
+/* NOT USED BY FILE 2: its own is in game/enemies/giant_spider/giant_spider_f2.c. */
 /* Starts a motion, blending into it over 5 frames in action 1 (except from some motions). Leaving a motion that
    ends facing the other way turns the spider round. A motion that is already playing plays on.
    File 1 only. */
@@ -35,12 +36,13 @@ void GiantSpider_PlayMotion(Thing *t, s32 motion, f32 start) {
         } else if (cur == 0xC) {
             t->rot[1] += 0x8000;
         }
-        if (t->act[0] == 1 && cur != 2 && cur != 3 && cur != 0x11 && cur != 0x16 && cur != 5 && cur != 0xC) {
+        if (t->act[0] == GIANT_SPIDER_ACT_MOVE && cur != 2 && cur != 3 && cur != 0x11 && cur != 0x16 && cur != 5 &&
+            cur != 0xC) {
             blend = 5.0f * gFrameStep;
         }
-        Effect_SetupMotionTracks(t, motion, start, blend);
+        Enemy_StartMotion(t, motion, start, blend);
     } else {
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
     }
 }
 
@@ -63,11 +65,11 @@ void GiantSpider_StartAction(Thing *t, s32 act, s32 step) {
 void GiantSpider_StartDownAfterHit(Thing *t) {
     switch (t->posture) {
     case 0:
-        if (t->parts2[0] == 2) {
-            t->act[0] = 4;
+        if (t->hitStrength == 2) {
+            t->act[0] = GIANT_SPIDER_ACT_DOWN;
             t->act[1] = 0;
         } else {
-            t->act[0] = 4;
+            t->act[0] = GIANT_SPIDER_ACT_DOWN;
             if (t->hp <= 0) {
                 t->act[1] = 5;
             } else {
@@ -76,11 +78,11 @@ void GiantSpider_StartDownAfterHit(Thing *t) {
         }
         break;
     case 1:
-        t->act[0] = 3;
+        t->act[0] = GIANT_SPIDER_ACT_HURT;
         t->act[1] = 1;
         break;
     case 2:
-        t->act[0] = 3;
+        t->act[0] = GIANT_SPIDER_ACT_HURT;
         t->act[1] = 2;
         break;
     }
@@ -99,7 +101,7 @@ void GiantSpider_PlayWalkOrStandMotion(Thing *t, s8 k) {
         GiantSpider_PlayMotion(t, 0, 0.0f);
         break;
     }
-    activate_actor_animation_track_banks(t);
+    Actor_SetTrackRestartMarks(t);
 }
 
 /* Starts what follows a hit. Without health it goes down; the hardest hit knocks it over (action 4, step 0) or off
@@ -110,23 +112,23 @@ void GiantSpider_StartHitReaction(Thing *t) {
         GiantSpider_StartDownAfterHit(t);
         return;
     }
-    if (t->parts2[0] == 2) {
+    if (t->hitStrength == 2) {
         switch (t->posture) {
         case 0:
-            t->act[0] = 4;
+            t->act[0] = GIANT_SPIDER_ACT_DOWN;
             t->act[1] = 0;
             break;
         case 1:
-            t->act[0] = 3;
+            t->act[0] = GIANT_SPIDER_ACT_HURT;
             t->act[1] = 1;
             break;
         case 2:
-            t->act[0] = 3;
+            t->act[0] = GIANT_SPIDER_ACT_HURT;
             t->act[1] = 2;
             break;
         }
     } else {
-        t->act[0] = 3;
+        t->act[0] = GIANT_SPIDER_ACT_HURT;
         t->act[1] = 0;
     }
 }

@@ -24,65 +24,20 @@
 
 #include "result_work.h"
 #include "src/game/game_flow/room_change/game_phases.h"
+#include "actor_step.h"
+#include "collection_f2.h"
+#include "sce.h"
+#include "engine_text_decls.h"
+#include "game_game_flow_room_change_decls.h"
+#include "menus_character_select_decls.h"
+#include "shared_decls.h"
+#include "game_game_flow_room_change_f1_decls.h"
 extern ResultWork *gResultWork;
 
-extern u8 D_0030665B[];
-extern GameState *D_0023AAD4;
 void GamePhase_ShowResultsOnline(void);
-void func_1CFC50(void);
-void func_836F70(void);
-s32 func_837040(void);
-void SaveNotice_LoadPicture(void);
-void func_1C0940(s32 a, s32 b);
 void SaveNotice_Draw(void);
-s32 func_1C0C20(void);
 void SaveNotice_ReleasePicture(void);
-s32 func_34CA70(void);
-s32 func_34B0C0(s32 a);
-extern s8 D_008B90A3[];
-extern u8 D_006DA330[];
-extern char *D_0023AAC8;
-extern char *D_0023AACC;
-extern s16 D_0023AAA0[4];
-extern ScreenSprite D_006D98A8[];
-extern ScreenSprite D_006D9580[];
-extern ScreenSprite D_006D9688[];
-extern ScreenSprite D_006D96A0[];
-extern ScreenSprite D_006D9540[];
-extern u32 D_006D9524[];
-extern GameState *D_0023AAD0;
-extern const char D_0070AA00[];
-extern const char D_0070AA30[];
-extern const char D_0070AA60[];
-extern const char D_0070AA90[];
-extern s32 D_006DA2F0[];
-void *memset(void *p, s32 c, u32 n);
-void flSetRenderState(int state, u32 value);
-s32 Sprite2D_DrawTexRectScreen();
-void set_font_square_size(s32 a);
-s32 set_active_font_palette_index(s32 a);
-void set_active_font_cursor_xy(s32 x, s32 y);
-void set_active_font_packed_rgba(u32 a);
-void draw_text_at_cursor(char *s);
-void draw_menu_backdrop_and_border(void);
-void set_active_font_draw_order(s32 a);
-s32 func_005CFB00(void);
-void func_1D6CF0(void);
-void func_34BBC0(s32 a);
-extern u32 D_006D9520[];
-extern ScreenSprite D_006DA0B0[];
-extern ScreenSprite D_006DA0BC[];
-extern ScreenSprite D_006DA11C[];
-extern ScreenSprite D_006DA29C[];
-extern ScreenSprite D_006DA2A8[];
-extern s16 D_006DA2C0[];
-extern s16 D_006DA2C2[];
-extern char D_0070ABD0[];
-s32 func_0034D570(void);
 void ResultScreen_DrawFrame(void);
-u8 *ResultScreen_DecodeLine(s32 page, s32 line);
-void ResultScreen_DrawCursor(void);
-s32 sprintf(char *dst, const char *fmt, ...);
 
 /* match: `p` is the step byte's address, taken before the switch (the original keeps it in a3) and used by case
    three's increment. */
@@ -102,7 +57,7 @@ void GamePhase_ShowResults(void) {
     switch (*p) {
     case 0:
         LevelFade_Stop();
-        AreaFade_ResetAndClearPause();
+        Fade_ResetAll();
         Backdrop_Init(0);
         Letterbox_Start(1, 1);
         func_1CFC50();
@@ -132,7 +87,7 @@ void GamePhase_ShowResults(void) {
         break;
     case 6:
         if (--g->step2 == 0) {
-            AreaFade_ResetAndClearPause();
+            Fade_ResetAll();
             func_1C0940(2, 1);
             D_0023AAD4->step++;
         }
@@ -148,7 +103,7 @@ void GamePhase_ShowResults(void) {
         break;
     case 8:
         if (--g->step2 == 0) {
-            AreaFade_ResetAndClearPause();
+            Fade_ResetAll();
             SaveNotice_ReleasePicture();
             D_0023AAD4->step2 = 0xA;
             D_0023AAD4->step++;
@@ -293,7 +248,7 @@ void GamePhase_ShowResultsOnline(void) {
     switch (D_0023AAD0->step) {
     case 0:
         LevelFade_Stop();
-        AreaFade_ResetAndClearPause();
+        Fade_ResetAll();
         Backdrop_Init(0);
         Letterbox_Start(1, 1);
         func_1CFC50();
@@ -339,7 +294,7 @@ void GamePhase_ShowResultsOnline(void) {
         break;
     case 7:
         if (--D_0023AAD0->step2 == 0) {
-            AreaFade_ResetAndClearPause();
+            Fade_ResetAll();
             SaveNotice_ReleasePicture();
             D_0023AAD0->step2 = 0xA;
             D_0023AAD0->step++;
@@ -353,25 +308,9 @@ void GamePhase_ShowResultsOnline(void) {
     }
 }
 
-extern ScreenSprite D_006D9C50[];
-extern ScreenSprite D_006D9C80[];
 extern ScreenSprite D_006D9CE0[];
-extern ScreenSprite D_006D9D58[];
-extern u32 D_006D9530[];
-extern s16 D_006D9FE0[];
 extern char *D_006DA020[];
-extern s16 D_006DA060[];
-extern s16 D_006DA090[];
-extern u8 D_0023BEA8[5];
-extern u8 D_00389694[];
-extern u16 D_00389688[];
-extern const char D_0070AB88[];
-extern const char D_0070AB90[];
-extern const char D_0070AB98[];
-void func_34CE90(u8 *out);
-f32 Player_GetVirusPercent(void);
-char *func_006AB9D0(u16 id);
-char *strcat(char *dst, const char *src);
+char *SpecialItem_CopyName(u16 id);
 
 /* Draws the stats page: its panels, fourteen headings (the fifth and sixth only while their flag is clear), twelve
    values (five counts func_34CE90 fills in, the virus percent and six totals) and the names of the special items found.
@@ -491,7 +430,7 @@ void ResultScreen_DrawStatsPage(void) {
         y = p[1];
         p += 2;
         set_active_font_cursor_xy(x, y);
-        draw_text_at_cursor(func_006AB9D0(((u16 *)&D_0048AC10)[k + 0x8F9]));
+        draw_text_at_cursor(SpecialItem_CopyName(((u16 *)&D_0048AC10)[k + 0x8F9]));
     }
     flSetRenderState(0x6C, 1);
 }
@@ -526,7 +465,7 @@ void ResultScreen_DrawEventList(void) {
     set_font_square_size(0x14);
     set_active_font_packed_rgba(D_006D9520[0]);
     pos = D_006DA2C0;
-    sprintf(text, D_0070ABD0, func_0034D570() & 0xFF);
+    sprintf(text, D_0070ABD0, Score_GetEventsFoundPercent() & 0xFF);
     pos += 2;
     set_active_font_cursor_xy(D_006DA2C0[0], D_006DA2C2[0]);
     draw_text_at_cursor(text);

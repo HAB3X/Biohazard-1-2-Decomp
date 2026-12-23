@@ -10,30 +10,13 @@
 #include "capcom/types_4.h"
 #include "capcom/mcsls.h"
 #include "capcom/net_tcp.h"
+#include "collection_f2.h"
+#include "mcs_session_update_decls.h"
 
 int CngNet_MSGBOB_ReadU16();
 
-int CCnNetMsg_CnReadU8(void *);
-f32 CngNetTimeGet(void);
-void mcsls_recv(void);
-void mcsls_send(void);
-void mcsls_set_error(int err, int errA, int errB);
 extern void (*_jump_tbl[])(void);
-#ifdef VERSION_F2
-extern s32 D_0024AE1C, D_0024AE18, D_00249560;
-extern s32 D_00325940[];        /* [1]: the most sent in one second, [2]: when */
-extern f32 mcsls_timeout_default; /* seconds without a queue flush that end the session */
-extern u8 gOptionsScenario[], gOptionsRoom[], D_003137BB[], D_003137BD[];
-#else
-extern s32 D_0023BBEC, D_0023BBE8;
-#endif
-extern CCnNetMsg tcp_recv_buff, udp_send_buff, rudp_send_buff, mcs_recv_que[];
-extern u8 _tcp_recv_buff[], _tcp_send_buff[], _udp_send_buff[], _rudp_send_buff[], _app_send_que[], _app_recv_que[];
-extern u8 _mcs_recv_que[][4096];
-extern f32 mcsls_byte_send_time;   /* 1/600 s: the session sends at most 600 bytes a second */
-void *memset(void *, int, u32);
 void tmplCCnNetMsg_CnClear(CCnNetMsg *m, void *buf, int size);
-int CnInetMcsInitialize(int sock);
 void mcsls_init(int sock, s8 me, u8 num);
 
 /* Reads a 16-bit value from a byte-swapped message.
@@ -65,6 +48,14 @@ int mcsls_get_execute_state(void) {
 void mcsls_run_game_move(void) {
     mcsls_w.holdStart = 0;
 }
+
+#ifdef VERSION_F2
+/* Readies the session before it starts; it does nothing. CngNetMcsP2PInit calls it first.
+   File 2 only. */
+// src: MH1 mcsls_preinit (same empty body, the same place just after mcsls_run_game_move)
+void mcsls_preinit(void) {
+}
+#endif
 
 /* One frame of the session: the clock, receiving, the current state's step, sending, ageing the byte counters
    each second and watching for a stalled session or a shrinking send window. -1 once the session has ended.

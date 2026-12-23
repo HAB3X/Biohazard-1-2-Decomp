@@ -1,4 +1,4 @@
-/* BOTH GAMES | libraries > access > ask kana kanji > kana_reset.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > access > ask kana kanji > kana_reset.c */
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): the kana-kanji engine's reset.
    Build: every finished function here compiles to the game's bytes; the draft under NON_MATCHING do not yet.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.". */
@@ -85,7 +85,13 @@ extern void *hash_tab[80];
 
 void *memset(void *, int, u32);
 
-#ifdef NON_MATCHING /* 9 words differ: the compiler moves the second flag store above the pointer store */
+#ifdef NON_MATCHING /* 9 words differ: the compiler moves the second flag store above the pointer store. Also tried
+   D_0023B7A0 as u8 * or char * (as imej_2.c declares it) and D_0023B7A4 as u32.
+   2026-12-23: the game keeps the first stores in source order and pulls each constant load up one place; here the
+   next store is pulled up instead. tools/try.py cannot tell statement orders apart here (the stores differ only in
+   addresses, which it masks), so order sweeps need a full build.
+   ng-rest (23 Dec): the neighbouring words as one 8-byte struct each (B7A0/B7A4, B7B4/B7B8, B7BC/B7C0, read through
+   gp as the original does) change nothing (6 aligned either way). */
 /* Clears the engine's state, work buffers and dictionary tables before it is set up. */
 void func_0059A980(void) {
     s32 i;

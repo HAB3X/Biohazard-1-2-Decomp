@@ -19,65 +19,36 @@
 #include "thing.h"
 #include "object.h"
 #include "gamedecl.h"
+#include "collection_f2.h"
+#include "enemy_placement.h"
+#include "hit_shapes.h"
+#include "engine_starting_up_decls.h"
+#include "session_keeping_players_in_step_decls.h"
+#include "game_enemies_placement_decls.h"
+#include "game_enemies_placement_file_types.h"
+#include "keeping_players_in_step_decls.h"
+#include "enums/enemy_type.h"
+#include "enums/actor_type.h"
 
-typedef struct {
-    u8 unk0[0xD90];
-} ObjD90;
 #define BIT(a, n) ((a)[(n) >> 5] & (1 << ((n) & 0x1F)))
 
-extern ObjD90 gEnemyPool[0x32];
 extern Thing *D_00386AD0[0x32]; /* the free ones */
-extern Thing *D_0023BDF0; /* the list's last */
 extern Thing *gEnemyList; /* the list */
 extern u8 D_00720030[]; /* per scenario: its enemy sets */
 extern u8 D_007200B0[]; /* per scenario: the first */
-extern EnemySet gEnemySets[];
-extern s8 D_0023BF80;
-extern s16 D_006D7040[]; /* per type: its update table */
-extern void *D_006D7110[];
-extern Slot1468 D_0042A2C0[];
-extern u32 D_006D6150[]; /* types whose models are shared */
-extern u8 D_0048C030[]; /* per type: its motion buffer */
-extern u8 D_0048E620[][0x3EC];
-extern EnemyMotions D_0048FDB0[];
 
-extern u8 D_006FB4E0[][8][5]; /* by unkBA4 and the set's unk42: the four numbers for unkBB6 */
-extern u8 D_006FB508[][5]; /* its rows for unkBA4 1 */
-extern s32 gEnemySightAngles[];
-extern s32 gEnemySecondaryAngles[];
-extern f32 gEnemySightRanges[];
-extern s16 gEnemyTurnSpeeds[][8];
-extern s16 gEnemyRouteTurnSpeeds[][8];
-extern u8 D_006F7AE0[];
-extern u8 gNpcPool[][VER(0x1170, 0x1180)]; /* the enemies */
 extern u8 gPlayers[][VER(0x10E0, 0x1100)]; /* the players */
 extern s8 gFrameStep;
 extern u8 D_0023BF84[4];
-extern u8 D_0023BD80;
-extern s8 D_0023A434;
 extern u8 gEnemySetTimer[0x100]; /* per enemy set: a timer (0xFF: off) */
 
-void *memset(void *p, s32 c, u32 n);
 /* as in hit_shapes.h, which clashes with gamedecl.h here */
-u8 get_actor_weight(void *actor);
-void func_001D5100(u8 n, u8 slot, u8 type, u8 def);
-void load_thing_slot_model(u8 n, u8 slot, u8 type, u8 def, s32 shared);
 void assign_enemy_motion_banks(u8 slot, u8 type, u8 def);
-s32 test_scene_record_in_active_group(EnemySet *e);
-s32 test_thing_def_flag_nonzero(Thing *t);
-s8 read_thing_variant_signed(Thing *t);
 void Enemy_SetUpFromSet(Thing *t, EnemySet *e);
 void Enemy_LoadTargetPriorities(Thing *t);
-void clear_entity_control_and_assign_category_reset_code_candidate(Thing *t);
-s32 Character_LoadDataBlock(DrawObjFull *o, s8 table, s32 index);
-void func_00347580(Thing *t, s32 a);
 void load_enemy_type_sounds(u8 *types);
-void Enemy_UnusedFrameHookOne(void);
-void Enemy_UnusedFrameHookTwo(void);
-void send_type49_record_event_with_ff_payload_candidate(EnemySet *e, s16 i, u8 *timer);
-void Char_UpdateMatrix(Thing *t);
-void Character_TurnSphereCentre(DrawObjFull *o);
 
+/* NOT USED BY FILE 2: its own is in game/enemies/placement/placement_alloc_f2.c. */
 /* Takes a free enemy from the pool, clears it and links it first in the list (last with back). Returns NULL when
    the pool is empty.
    File 1 only. */
@@ -89,8 +60,8 @@ Thing *Enemy_Alloc(s32 back) {
     }
     D_0023BDEC--;
     t = D_00386AD0[D_0023BDEC];
-    memset(t, 0, sizeof(ObjD90));
-    t->index = (u32)((u8 *)t - (u8 *)gEnemyPool) / sizeof(ObjD90);
+    memset(t, 0, sizeof(ActorD90));
+    t->index = (u32)((u8 *)t - (u8 *)gEnemyPool) / sizeof(ActorD90);
     if (gEnemyList == NULL) {
         D_0023BDF0 = t;
         gEnemyList = t;
@@ -117,7 +88,7 @@ void Enemy_LoadAssets(u8 n, u8 slot, u8 type, u8 def,
     ThingDef *defs = gThingKinds[type].defs;
 
     if (defs[n].tex != 0xFF) {
-        func_001D5100(n, slot, type, def);
+        Enemy_TexLoadHook(n, slot, type, def);
     }
     if (defs[n].model != 0xFF) {
         load_thing_slot_model(n, slot, type, def, shared);
@@ -129,7 +100,7 @@ void Enemy_LoadAssets(u8 n, u8 slot, u8 type, u8 def,
 
 /* Tells whether this is an offline game (a one-line wrapper of is_session_offline).
    Both games. */
-u8 test_current_session_mode_equals_one_candidate(void) {
+u8 Session_IsOfflineGame(void) {
     return is_session_offline() == 1;
 }
 
@@ -137,8 +108,8 @@ u8 test_current_session_mode_equals_one_candidate(void) {
    and the enemies other players' consoles have admitted.
    File 1 only. */
 #ifdef NON_MATCHING /* 194 of 617 instructions differ: the counters and the set are in other registers */
-void instantiate_current_room_and_admitted_remote_emd_actor_nodes_and_sound_set_candidate(void) {
-    u8 seen[0x100];
+void Placement_CreateRoomEnemies(void) {
+    u8 seen[256];
     u8 types[8];
     EnemySet *e;
     Thing *t;
@@ -163,20 +134,20 @@ void instantiate_current_room_and_admitted_remote_emd_actor_nodes_and_sound_set_
         if (!BIT(D_0048AC10.flags, e->flag)) {
             continue;
         }
-        if (e->type == 0x3D && (gGame.unkC6 & 1)) {
+        if (e->type == ENEMY_TYPEWRITER && (gGame.unkC6 & 1)) {
             continue;
         }
         if (disabled_feature_query_zero(0x46) == 0) {
-            if (e->type == 0xA && e->params[0] == 0xFF) {
+            if (e->type == ENEMY_CATERPILLAR && e->params[0] == 0xFF) {
                 continue;
             }
             if (e->type == 0x29 && e->params[0] == 0xFF) {
                 continue;
             }
-            if (e->type == 0x1D && e->params[0] == 0xFF) {
+            if (e->type == ENEMY_G_MUTANT && e->params[0] == 0xFF) {
                 continue;
             }
-            if (e->type == 0x13 && e->params[0] == 0xFF) {
+            if (e->type == ENEMY_QUEEN_LEECH && e->params[0] == 0xFF) {
                 continue;
             }
         }
@@ -188,11 +159,11 @@ void instantiate_current_room_and_admitted_remote_emd_actor_nodes_and_sound_set_
             return;
         }
         t->active = 1;
-        t->type = 2;
+        t->type = ACTOR_TYPE_ENEMY;
         t->kind = e->type;
         e->obj = t->index;
         t->update = D_006D7110[D_006D7040[e->type]];
-        t->draw = D_00341EB0;
+        t->draw = (void (*)(Thing *))D_00341EB0;
         t->slot = slot;
         t->model = &D_0042A2C0[slot];
         slot++;
@@ -204,7 +175,7 @@ void instantiate_current_room_and_admitted_remote_emd_actor_nodes_and_sound_set_
         t->unkCA1 = 0xFF;
         Enemy_SetUpFromSet(t, e);
         Enemy_LoadTargetPriorities(t);
-        t->scenario = gOptions.room;
+        t->room = gOptions.room;
         if (t->kind == 1 || t->kind == 0x11 || t->kind == 0x25) {
             if (test_thing_def_flag_nonzero(t) == 0) {
                 t->unk554 = group + 2;
@@ -229,8 +200,8 @@ void instantiate_current_room_and_admitted_remote_emd_actor_nodes_and_sound_set_
                                                                                    BIT(D_006D6150, t->kind) != 0);
         t->model->unk1464 = NULL;
         t->model->unk1460 = NULL;
-        if (Character_LoadDataBlock(t, 2, t->kind) != 0) {
-            func_00347580(t, t->slot + 4);
+        if (Character_LoadDataBlock((Character *)t, 2, t->kind) != 0) {
+            Char_DataLoadHook(t, t->slot + 4);
         }
         for (k = 0; k < t->model->nparts; k++) {
             t->parts[k] = 1;
@@ -242,16 +213,16 @@ void instantiate_current_room_and_admitted_remote_emd_actor_nodes_and_sound_set_
     }
     for (j = 0, e = gEnemySets; j < gGame.enemySetCount; j++, e++) {
         if (disabled_feature_query_zero(0x46) == 0) {
-            if (e->type == 0xA && e->params[0] == 0xFF) {
+            if (e->type == ENEMY_CATERPILLAR && e->params[0] == 0xFF) {
                 continue;
             }
             if (e->type == 0x29 && e->params[0] == 0xFF) {
                 continue;
             }
-            if (e->type == 0x1D && e->params[0] == 0xFF) {
+            if (e->type == ENEMY_G_MUTANT && e->params[0] == 0xFF) {
                 continue;
             }
-            if (e->type == 0x13 && e->params[0] == 0xFF) {
+            if (e->type == ENEMY_QUEEN_LEECH && e->params[0] == 0xFF) {
                 continue;
             }
         }
@@ -273,11 +244,11 @@ void instantiate_current_room_and_admitted_remote_emd_actor_nodes_and_sound_set_
             return;
         }
         t->active = 1;
-        t->type = 2;
+        t->type = ACTOR_TYPE_ENEMY;
         t->kind = e->type;
         e->obj = t->index;
         t->update = D_006D7110[D_006D7040[e->type]];
-        t->draw = D_00341EB0;
+        t->draw = (void (*)(Thing *))D_00341EB0;
         t->slot = slot;
         t->model = &D_0042A2C0[slot];
         slot++;
@@ -289,7 +260,7 @@ void instantiate_current_room_and_admitted_remote_emd_actor_nodes_and_sound_set_
         t->unkCA1 = 0xFF;
         Enemy_SetUpFromSet(t, e);
         Enemy_LoadTargetPriorities(t);
-        t->scenario = gOptions.room;
+        t->room = gOptions.room;
         if (t->kind == 1 || t->kind == 0x11 || t->kind == 0x25) {
             if (test_thing_def_flag_nonzero(t) == 0) {
                 t->unk554 = group + 2;
@@ -313,14 +284,14 @@ void instantiate_current_room_and_admitted_remote_emd_actor_nodes_and_sound_set_
         if (e->room == gOptions.room) {
             e->unk6 = 1;
         } else {
-            clear_entity_control_and_assign_category_reset_code_candidate(t);
+            Enemy_HideAndSetResetCode(t);
         }
         Enemy_LoadAssets(t->form, t->slot, t->kind, t->def,
                                                                                    BIT(D_006D6150, t->kind) != 0);
         t->model->unk1464 = NULL;
         t->model->unk1460 = NULL;
-        if (Character_LoadDataBlock(t, 2, t->kind) != 0) {
-            func_00347580(t, t->slot + 4);
+        if (Character_LoadDataBlock((Character *)t, 2, t->kind) != 0) {
+            Char_DataLoadHook(t, t->slot + 4);
         }
         for (k = 0; k < t->model->nparts; k++) {
             t->parts[k] = 1;
@@ -439,10 +410,10 @@ void Enemy_SetUpFromSet(Thing *t, EnemySet *e) {
     }
     t->targetIndex = e->target & 0xF;
     if (e->target & 0x80) {
-        t->unkC25 = 1;
+        t->targetIsNpc = 1;
         t->target = gNpcPool[t->targetIndex % 10];
     } else {
-        t->unkC25 = 0;
+        t->targetIsNpc = 0;
         t->target = gPlayers[t->targetIndex & 3];
     }
     t->unkBA6 = 0;
@@ -451,7 +422,7 @@ void Enemy_SetUpFromSet(Thing *t, EnemySet *e) {
     *(s16 *)((u8 *)t + 0xC52) = 0;   /* File 2 also clears the half-word at 0xC52 */
     t->f2_unkBF0 = 1.0f;
 #endif
-    t->weight = get_actor_weight(t);
+    t->weight = Actor_GetPushWeight(t);
     t->scale[0] = t->scale[1] = t->scale[2] = gThingKinds[t->kind].defs[t->def].scale;
     if (e->scale[0] != 0) {
         t->scale[0] = e->scale[0] / 100.0f;
@@ -499,8 +470,8 @@ void Enemy_SetUpFromSet(Thing *t, EnemySet *e) {
 /* Runs every enemy of the room for one frame: its step function, its move and its hit, in list order.
    Both games. */
 #ifdef NON_MATCHING /* 116 instructions; File 1 has 117 (one more saved register), File 2 122 (not the first 2 calls) */
-void func_006897A0(void) {
-    ObjD90 *pool;
+void Enemy_UpdateAll(void) {
+    Thing *pool;
     Thing *t;
     s8 tick = 0;
     s16 i;
@@ -532,7 +503,7 @@ void func_006897A0(void) {
                 (*c)--;
                 if (*c == 0) {
                     *c = 0xFF;
-                    send_type49_record_event_with_ff_payload_candidate(&gEnemySets[i], i, c);
+                    EnemySet_SendEvent49(&gEnemySets[i]);
                 }
             }
         }
@@ -542,11 +513,11 @@ void func_006897A0(void) {
             gEnemySets[t->set].dead &= ~0x10;
             ((void (*)(Thing *, u8))t->update)(t, t->set);
             if (!(t->enemyFlags & 4)) {
-                Char_UpdateMatrix(t);
+                Char_UpdateMatrix((Character *)t);
             }
             if (t->unkC8B == 0) {
                 t->unkC8B = 1;
-                Character_TurnSphereCentre(t);
+                Character_TurnSphereCentre((Character *)t);
             }
         }
         t->unkC98 = 0;

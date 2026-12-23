@@ -8,7 +8,7 @@ u32 D_00715B90[4] = {
 };
 
 u32 D_00715C50[4] = {
-    (u32)func_005488D0, (u32)func_00548970, (u32)func_005489B0, (u32)Effect_FreePartsAndSlotCF2,
+    (u32)func_005488D0, (u32)Effect_WaitThenShow, (u32)func_005489B0, (u32)Effect_FreePartsAndSlotCF2,
 };
 
 u32 D_00717870[16] = {
@@ -36,23 +36,23 @@ u32 D_0071BAB0[80] = {
 };
 
 u32 D_006DDA80[48] = {
-    (u32)clear_actor_transient_command_and_restore_saved_word_candidate,
-    (u32)set_actor_action_one_secondary_0_snapshot_and_publish_selector_1_005F4C70, (u32)func_00601460,
+    (u32)Player_CancelForReaction,
+    (u32)Npc_StartAction1Step0AndTell, (u32)func_00601460,
     (u32)func_006014B0, (u32)func_00601730,
-    (u32)set_actor_command_pending_flag_and_global_notification_byte,
-    (u32)set_actor_action_one_secondary_2e_variant_0_and_snapshot,
-    (u32)set_actor_action_one_secondary_2e_variant_1_and_snapshot, (u32)Char_StartStep2EVariant2,
+    (u32)Npc_MarkCommandPending,
+    (u32)Npc_StartAction1Step2ESub0,
+    (u32)Npc_StartAction1Step2ESub1, (u32)Char_StartStep2EVariant2,
             (u32)Char_StartStep2EVariant3,
-    (u32)Char_StartStep2EVariant4, (u32)Char_StartStepDBF2, (u32)enter_actor_action_one_d7,
-    (u32)set_actor_ad5_selected_action_snapshot_and_publish_selector_three_candidate,
-    (u32)set_actor_ad5_selected_action_snapshot_and_publish_selector_three_candidate, (u32)func_006017F0,
-    (u32)clear_actor_transient_command_then_set_secondary6f_and_snapshot_candidate, (u32)func_00601780,
+    (u32)Char_StartStep2EVariant4, (u32)Char_StartStepDBF2, (u32)Player_StartGrabbed,
+    (u32)Npc_StartAction1AtSelectedStep,
+    (u32)Npc_StartAction1AtSelectedStep, (u32)func_006017F0,
+    (u32)Npc_CancelAndStartAction1Step6F, (u32)func_00601780,
     (u32)set_actor_secondary8c_or8d, (u32)func_0055B7C0, (u32)func_0055B810, (u32)func_0055B860,
     (u32)Reaction16_EnterStepDC, (u32)Char_StartStepD9F2, (u32)func_006A3EF0, (u32)Char_StartStepDFSyncedF2,
             (u32)Char_StartStepCFAndTell,
-    (u32)func_00558140, (u32)conditionally_set_actor_secondary_e0_from_type2b_and_state6d_candidate,
+    (u32)func_00558140, (u32)Npc_StartAction1StepE0From6D,
     (u32)func_00601860, (u32)func_00601940, (u32)func_00601990, (u32)func_006019E0, (u32)func_006A3F40,
-    (u32)func_006DEF10, (u32)Reaction23_EnterStepDA, (u32)Reaction24_SetCommandFlag,
+    (u32)Char_ResetToStart, (u32)Reaction23_EnterStepDA, (u32)Reaction24_SetCommandFlag,
             (u32)initialize_actor_zero_health_flags,
     (u32)restore_actor_saved_transform, (u32)set_actor_action_one_secondary_0, (u32)Reaction28_SetCommandFlagAndMark,
     (u32)func_00601BB0, (u32)func_00601C10, (u32)Reaction2B_EnterStepB9, (u32)Char_StartStepDFSyncedVariant1,
@@ -89,7 +89,7 @@ u32 D_006D5CD0[20] = {
 u32 D_006D5D30[60] = {
     (u32)Job_Clear, (u32)Job_Clear, (u32)func_006E63C0, (u32)Job_Clear, (u32)Job_Clear, (u32)Job_Clear,
     (u32)Job_Clear, (u32)Job_Clear, (u32)Job_Clear, (u32)Job_Clear, (u32)Job_Clear, (u32)Job_Clear,
-    (u32)Job_Clear, (u32)Job_Clear, (u32)Job_Clear, (u32)Job_Clear, (u32)Job_Clear, (u32)func_006E7BD0,
+    (u32)Job_Clear, (u32)Job_Clear, (u32)Job_Clear, (u32)Job_Clear, (u32)Job_Clear, (u32)Job_PlacePlayerAtProxy,
     (u32)Job_Clear, 0x00000000U, 0x43FA0000U, 0x42480000U, 0x44B86000U, 0x44228000U, 0x42480000U,
     0x44B86000U, 0x44480000U, 0x42480000U, 0x44B86000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x454BF000U,
     0x42480000U, 0x450B9000U, 0x454BF000U, 0x42480000U, 0x451D8000U, 0x454BF000U, 0x42480000U, 0x45305000U,

@@ -1,5 +1,5 @@
 /* FILE 2 ONLY | game > scripts > scripts_f2.c */
-/* Scripts. */
+/* File 2's room script machine reset and its ops: flag words, room lights, item places and routines. */
 
 #include "common.h"
 #include "ver.h"
@@ -20,6 +20,13 @@
 #include "zone.h"
 #include "sce.h"
 #include "cri.h"
+#include "alpha_hunter_actions.h"
+#include "engine_not_sorted_yet_decls.h"
+#include "game_items_inventory_decls.h"
+#include "game_scripts_decls.h"
+#include "shared_decls.h"
+#include "game_items_room_items_decls.h"
+#include "game_enemies_thanatos_decls.h"
 
 extern u8 D_0023AD18[];
 
@@ -40,18 +47,14 @@ typedef struct {
 } StageRecF2;
 extern s8 D_24AFCC;
 extern u8 gPlayers[];
-extern NpcRecord D_003614F0[];
-extern s32 gScriptIfDepth[];
+extern NpcRecord gNpcRecords[];
 #define D_00313814 (*(u8 **)0x313814)
-extern u8 gGamePlayerNo[];
 extern u8 D_00491290[];
-extern u8 gRoomNpcIds[];
 #define D_00491291 (*(u8 *)0x491291)
 extern u8 D_004776E0[];
 extern u8 D_007253B0[];
 #define gGameDifficulty (*(u8 *)0x49135A)
 s32 Char_IsOutOfGame(ActorF2 *a, s32 x);
-s32 Enemy_IsRunByThisMachine(Thing *t);
 
 /* The operands of the script ops func_0066C950 and func_0066CA50. */
 typedef struct {
@@ -64,18 +67,13 @@ typedef struct {
     u32 hundredths; /* 0x0C */
 } FxOp;
 void func_00595390(f32 scale, s32 a, s32 b, s32 c, s32 mode);
-void ItemPlace_Restore(s16 n);
 ItemSlot *ItemPlace_Take(s16 place);
-void ItemPlace_Show(s16 n);
-void RoomLightSet_Select(u8 n);
-void RoomLightSet_LightOn(u8 n);
-void RoomLightSet_LightOff(u8 n);
 
 ItemSlot *ItemPlace_SetGlint();
 ItemSlot *ItemPlace_SetNoGlint();
 #define D_00491366 (*(u8 *)0x491366)
 
-/* A thing (File 2's is 0xDB0 bytes) with the two bytes func_00673870 looks for. */
+/* A thing (File 2's is 0xDB0 bytes) with the two bytes Scr_MoveEnemy looks for. */
 typedef struct {
     s8 active; /* 0x000 */
     u8 pad001[0x38 - 0x1];
@@ -86,22 +84,18 @@ typedef struct {
     u8 unkBC1; /* 0xBC1 */
     u8 unkBC2; /* 0xBC2 */
     u8 padBC3[0xDB0 - 0xBC3];
-} ThingRowF2;
+} ActorRowF2;
 
-/* The operands of f2_func_00673DB0: an item id and a count. */
+/* The operands of Script_SetItemCount: an item id and a count. */
 typedef struct {
     u16 id; /* 0x00 */
     u8 pad2[2];
     s16 count; /* 0x04 */
 } ItemCountOp;
-extern ThingRowF2 gEnemyPool[0x32];
+extern ActorRowF2 gEnemyPool[0x32];
 extern u8 D_003632F0[];
-ItemSlot *ItemSlot_NewOwned(u16 owner, u16 id, s16 arg);
-void reset_collision_proxy_type_five_contact_status_fields_candidate(Zone *z);
-void create_flag_gated_periodic_effect_task_at_source_payload_xyz_candidate(Zone *z);
-ItemSlot *ItemSlot_FindOwned(s16 id, s16 *who);
-s32 ItemSlot_TestFlags(u8 i, s32 mask);
-void Item_TakeFromHolder(s16 id);
+void Zone_ResetKind5(Zone *z);
+void create_periodic_effect_task(Zone *z);
 ItemInfo *ItemSlot_GetInfo(u8 item);
 
 extern u8 D_0048AFB2[];
@@ -116,16 +110,12 @@ typedef struct {
 } Vec4F;
 extern f32 **D_007350EC[];
 extern s32 D_0074CAF0[];
-void Thanatos_PickCalmAction(Thing *t);
-s32 func_006D4B20(ActorF2 *a);
 
 typedef struct {
     s32 c[2];
 } Pair;
-extern u8 D_0048BF51[];
 extern Pair D_0048BF00[];
 extern u32 D_0048ACD0[];
-extern EnemySet gEnemySets[];
 extern u8 D_0049135E[];
 
 /* The type-5 zone fields File 2 keeps at other offsets than zone.h's. */
@@ -136,13 +126,10 @@ typedef struct {
     u8 value; /* 0x6C */
 } ZoneF2Contact;
 
-void set_indexed_upper_scene_render_mask_bit_candidate(s32 n);
-void bind_model_slot_to_external_pose_and_copy_current_pose(s32 slot, void *pose);
-void tick_ten_channel_scene_curve_matrix_task_and_release_bound_slot_candidate(void *task);
+void bind_model_slot_to_pose(s32 slot, void *pose);
+void SceneCurve_StepSlotMatrix(void *task);
 
-void func_001B3800(void);
-void func_001B3810(void);
-void func_005B3A50(void);
+void Effect_SpawnFromRequest(void);
 s32 func_0066FC30(s32 unused);
 s32 func_00674190(s32 unused);
 s32 func_00674360(s32 unused);
@@ -159,18 +146,17 @@ typedef struct {
 
 extern ExtraSlot gRoomObjects[16];
 void set_first_matching_record2e(s32 a, s32 b, s32 c);
-void func_0057D6F0(s32 a, s32 b, s32 c);
+void EnemySet_SetReleased(s32 a, s32 b, s32 c);
 extern void (*jtbl_24A2A0)(Thing *t);
 extern void (*jtbl_24A2A8)(Thing *t);
 extern void (*jtbl_24A32C)(Thing *t);
 extern void (*jtbl_24A338)(Thing *t);
-extern u8 gFrameStep;
 extern void (*jtbl_0074C860[])(Thing *t);
 
 /* Resets the script VM: threads 0 and 4 start at the script D_0023AD18 without a wait, the three pairs at 0x90 and the
    eight sound slots are cleared.
    File 2 only. */
-void func_0066B670(void) {
+void Script_ResetThreads(void) {
     s32 i;
     s32 j;
 
@@ -191,8 +177,10 @@ void func_0066B670(void) {
 }
 #ifdef NON_MATCHING
 
-/* Copies the stage tables into D_0048AC10: the list ended by 0xFF at +0x20, then three groups (two header halfwords and a list ended by 0xFF each) and three lists ended by 0xFFFF; finally fills the table at D_0048A010 with 0xFF.
-   Draft, 36 words off by registers (REG-ONLY, 6 attempts, hill climb on the declarations); next: pointer locals for the destination rows.
+/* Copies the stage tables into D_0048AC10: the list ended by 0xFF at +0x20, then three groups (two header halfwords and
+   a list ended by 0xFF each) and three lists ended by 0xFFFF; finally fills the table at D_0048A010 with 0xFF.
+   Draft, 36 words off by registers (REG-ONLY, 6 attempts, hill climb on the declarations); next: pointer locals for the
+   destination rows.
    File 2 only. */
 void func_0066B860(StageRecF2 *rec) {
     u16 *src;
@@ -237,9 +225,9 @@ void func_0066B860(StageRecF2 *rec) {
 }
 #endif
 
-/* Returns 0.
+/* Script op 0 (SCR_OP_NOP) and every unused row of the opcode tables, File 2's copy of Scr_Nop: does nothing.
    File 2 only. */
-s32 func_0066C200(void) {
+s32 Scr_NopF2(void) {
     return 0;
 }
 
@@ -259,57 +247,59 @@ s32 func_0066CA50(FxOp *op) {
 
 /* Script command: selects a room light set.
    File 2 only. */
-s32 func_0066CAD0(u8 *arg) {
+s32 Scr_SelectLightSetF2(u8 *arg) {
     RoomLightSet_Select(*arg);
     return 0;
 }
 
 /* Script command: turns the light of a room light set on.
    File 2 only. */
-s32 func_0066CAF0(u8 *arg) {
+s32 Scr_LightOnF2(u8 *arg) {
     RoomLightSet_LightOn(*arg);
     return 0;
 }
 
 /* Script command: turns the light of a room light set off.
    File 2 only. */
-s32 func_0066CB10(u8 *arg) {
+s32 Scr_LightOffF2(u8 *arg) {
     RoomLightSet_LightOff(*arg);
     return 0;
 }
 
 /* Script command: restores an item place.
    File 2 only. */
-s32 func_0066CB70(s16 *arg) {
+s32 Scr_RestoreItemF2(s16 *arg) {
     ItemPlace_Restore(*arg);
     return 0;
 }
 
 /* Script command: takes the item from its place.
    File 2 only. */
-s32 func_0066CB90(s16 *arg) {
+s32 Scr_TakeItemF2(s16 *arg) {
     ItemPlace_Take(*arg);
     return 0;
 }
 
 /* Script command: shows the item in its place.
    File 2 only. */
-s32 func_0066CBB0(s16 *arg) {
+s32 Scr_ShowItemF2(s16 *arg) {
     ItemPlace_Show(*arg);
     return 0;
 }
 
 /* Script command: runs a routine with a halfword and a byte from the command.
    File 2 only. */
-s32 func_0066CDF0(u8 *p) {
+s32 Script_SetItemGlint(u8 *p) {
     ItemPlace_SetGlint(*(s16 *)p, *(s8 *)(p + 4));
     return 0;
 }
 
-/* Script op: makes an item (+4, count +8) that belongs to character +0 and, for a player, puts its slot into the first
-   free byte of their extra items (0xC98 for items 0x190 to 0x1A1, otherwise 0xC94). Always returns 0.
+/* Scr_GiveItemToPlayer: room script command give item to player.
+   Script op 56 (SCR_OP_GIVE_ITEM_TO_PLAYER): makes an item (+4, count +8) owned by +0 and, when +0 is a player,
+   puts its slot into the first free byte of their extra items (0xC98 for items 0x190 to 0x1A1, otherwise 0xC94).
+   Always returns 0.
    File 2 only. */
-s32 func_0066CE20(s16 *op) {
+s32 Scr_GiveItemToPlayer(s16 *op) {
     ItemSlot *slot;
     ActorAltF2 *player;
     s32 j;
@@ -351,9 +341,10 @@ s32 func_0066CE20(s16 *op) {
     return 0;
 }
 
-/* Script op: the same as func_0066CE20 for every player whose character is the one at +0.
+/* Script op 57 (SCR_OP_GIVE_ITEM_TO_CHARACTER): the same as Scr_GiveItemToPlayer for every active player whose
+   character (set) is the one at +0.
    File 2 only. */
-s32 func_0066CF40(s16 *op) {
+s32 Scr_GiveItemToCharacter(s16 *op) {
     s32 i;
     s16 count;
     ItemSlot *slot;
@@ -370,7 +361,7 @@ s32 func_0066CF40(s16 *op) {
     }
     player = (ActorF2 *)gPlayers;
     for (i = 0; i < D_24AFCC; i++, player = (ActorF2 *)((u8 *)player + 0x1100)) {
-        if (player->active != 0 && player->unkBB0 == who) {
+        if (player->active != 0 && player->set == who) {
             slot = ItemSlot_NewOwned(i, item, count);
             if (slot == NULL) {
                 return 0;
@@ -395,10 +386,11 @@ s32 func_0066CF40(s16 *op) {
     return 0;
 }
 
-/* Script op: makes an item (+4, count +8) for NPC +0 and puts its slot into the first free item byte of the NPC record
+/* Scr_GiveItemToNpc: room script command give item to NPC.
+   Script op: makes an item (+4, count +8) for NPC +0 and puts its slot into the first free item byte of the NPC record
    with that id and the kind at +0xC. Always returns 0.
    File 2 only. */
-s32 func_0066D090(s16 *op) {
+s32 Scr_GiveItemToNpc(s16 *op) {
     s16 id;
     ItemSlot *slot;
     s32 i;
@@ -419,7 +411,7 @@ s32 func_0066D090(s16 *op) {
     if (slot == NULL) {
         return 0;
     }
-    rec = D_003614F0;
+    rec = gNpcRecords;
     for (i = 0; i < 64; i++, rec++) {
         if (rec->used != 0 && rec->unk4 == id && rec->unk3 == kind) {
             for (j = 0; j < 4; j++) {
@@ -435,15 +427,16 @@ s32 func_0066D090(s16 *op) {
 
 /* Script op: sets bit args[0] in the 12-byte row of D_0048AFB2 for the current area.
    File 2 only. */
-s32 func_0066DB80(s32 *args) {
+s32 Script_SetRoomBit(s32 *args) {
     SetAreaFlag((u16 *)(D_0048AFB2 + *(u16 *)0x3137BC * 12), args[0]);
     return 0;
 }
 
-/* script_op_restart_type_five_byte_parameter_candidate: room script command, restart type five byte parameter.
+/* script_op_restart_kind5_zone: room script command, restart kind 5 zone.
+   Room script command, restart type five byte parameter.
    Script op: restarts every type 5 zone with the given id and sets its on flag and three parameters.
    File 2 only. */
-s32 script_op_restart_type_five_byte_parameter_candidate(u32 *args) {
+s32 script_op_restart_kind5_zone(u32 *args) {
     Zone *z;
     s32 id;
     u8 b;
@@ -461,7 +454,7 @@ s32 script_op_restart_type_five_byte_parameter_candidate(u32 *args) {
     while (z != NULL) {
         if (z->kind == 5) {
             if (z->u.id == id) {
-                reset_collision_proxy_type_five_contact_status_fields_candidate(z);
+                Zone_ResetKind5(z);
                 z->on = 1;
                 z->unk50 = v;
                 ((ZoneF2Contact *)z)->value = b;
@@ -477,16 +470,18 @@ s32 script_op_restart_type_five_byte_parameter_candidate(u32 *args) {
 
 /* Script command: kills the given player.
    File 2 only. */
-s32 f2_func_0066E500(u32 *args) {
+s32 Script_KillPlayer(u32 *args) {
     kill_player_actor(args[0]);
     return 0;
 }
 #ifdef NON_MATCHING
 
-/* Script op: for each player whose byte at 0xBB0 equals the op's byte at +0, records the op's bytes at +4 and +8 in that player's row and, when the player's kind equals the local player, sets a flag.
-   Draft, 3 registers rotated: the original keeps the key in t0, the kind in a3 and the player in a2 (REG-ONLY, 7 attempts, hill climb on the declaration order); next: a view struct for the row bytes.
+/* Script op: for each player whose byte at 0xBB0 equals the op's byte at +0, records the op's bytes at +4 and +8 in
+   that player's row and, when the player's kind equals the local player, sets a flag.
+   Draft, 3 registers rotated: the original keeps the key in t0, the kind in a3 and the player in a2 (REG-ONLY, 7
+   attempts, hill climb on the declaration order); next: a view struct for the row bytes.
    File 2 only. */
-s32 func_0066E770(PlayerRowOp *op) {
+s32 Script_SetPlayerRow(PlayerRowOp *op) {
     s32 i;
     u8 first;
     u8 key;
@@ -501,7 +496,7 @@ s32 func_0066E770(PlayerRowOp *op) {
     zone = gGamePlayerNo[0];
     for (i = 0; i < 4; i++) {
         player = (ActorF2 *)(gPlayers + i * 0x1100);
-        if (key == player->unkBB0) {
+        if (key == player->set) {
             row = (u8 *)&D_0048AC10 + i * 3;
             row[0x280] = 0;
             row[0x281] = first;
@@ -515,10 +510,11 @@ s32 func_0066E770(PlayerRowOp *op) {
 }
 #endif
 
-/* Script op: plays sound +0 without a position (mode 0), at a player (mode 1; 4 means our own) or at the position from
+/* Scr_PlaySound: room script command play sound.
+   Script op: plays sound +0 without a position (mode 0), at a player (mode 1; 4 means our own) or at the position from
    +8 on (mode 2).
    File 2 only. */
-s32 func_0066EC20(s32 *op) {
+s32 Scr_PlaySound(s32 *op) {
     f32 pos[3];
     s32 who;
     s32 sound;
@@ -548,9 +544,10 @@ s32 func_0066EC20(s32 *op) {
 
 /* Script op: finds the room entity table entry whose id equals the op's first word (remapped through gRoomNpcIds from
    200 up) and unregisters it.
-   Draft, 27 words off: the original keeps the second argument pointer in v0 across the call (REG-ONLY, 4 attempts); next: a view struct for the op words.
+   Draft, 27 words off: the original keeps the second argument pointer in v0 across the call (REG-ONLY, 4 attempts);
+   next: a view struct for the op words.
    File 2 only. */
-s32 func_0066EF90(u32 *op) {
+s32 Script_RemoveNpc(u32 *op) {
     u32 id;
     s32 i;
 
@@ -560,8 +557,8 @@ s32 func_0066EF90(u32 *op) {
     }
     if (func_00663960(id, op[1]) != 0) {
         for (i = 0; i < 64; i++) {
-            if (D_003614F0[i].unk4 == id) {
-                unregister_first_room_entity_matching(1, i);
+            if (gNpcRecords[i].unk4 == id) {
+                unregister_first_room_actor_matching(1, i);
                 break;
             }
         }
@@ -570,17 +567,19 @@ s32 func_0066EF90(u32 *op) {
 }
 #endif
 
-/* Creates a callback task bound to the room script model named by args[0] (through the script's byte table at
+/* Scr_NewModelCallbackTask: room script command new model callback task.
+   Creates a callback task bound to the room script model named by args[0] (through the script's byte table at
    0x8004), with the task's fields filled from the other script arguments.
    File 2 only. */
-s32 script_op_create_resource_callback_task_6b7000(u8 *args) {
+s32 Scr_NewModelCallbackTask(u8 *args) {
     u8 *e;
     u8 *w;
 
-    if ((e = create_callback_task(0, tick_ten_channel_scene_curve_matrix_task_and_release_bound_slot_candidate)) != NULL) {
+    if ((e = create_callback_task(0,
+        SceneCurve_StepSlotMatrix)) != NULL) {
         w = gOptions.script + 0x8000;
         e[6] = (*(u8 **)(w + 4))[args[0]];
-        bind_model_slot_to_external_pose_and_copy_current_pose(e[6], e + 0x30);
+        bind_model_slot_to_pose(e[6], e + 0x30);
         e[4] = *(s32 *)(args + 4);
         *(u8 **)(e + 0x24) = w + (*(s32 **)(w + 0x10))[args[8]];
         *(s16 *)(e + 0x10) = *(s32 *)(args + 0xC);
@@ -591,13 +590,13 @@ s32 script_op_create_resource_callback_task_6b7000(u8 *args) {
 /* Script command: runs a scene routine.
    File 2 only. */
 s32 func_0066FC30(s32 unused) {
-    func_005B3A50();
+    Effect_SpawnFromRequest();
     return 0;
 }
 
 /* Script command: clears flag 0x10 on the active room object with the given id; returns 0.
    File 2 only. */
-s32 f2_func_00670410(u32 *args) {
+s32 Script_ClearGridFlag10(u32 *args) {
     s16 i;
     ExtraSlot *s;
     s32 id = (u8)args[0];
@@ -616,7 +615,7 @@ s32 f2_func_00670410(u32 *args) {
 
 /* Script command: clears flag 0x40 on the active room object with the given id; returns 0.
    File 2 only. */
-s32 func_006705C0(u32 *args) {
+s32 Script_ClearGridFlag40(u32 *args) {
     s16 i;
     ExtraSlot *s;
     s32 id = (u8)args[0];
@@ -633,11 +632,12 @@ s32 func_006705C0(u32 *args) {
     return 0;
 }
 
-/* script_op_condition_consume_session_counter: room script command, condition consume session counter.
+/* script_op_condition_use_counter: room script command, condition use counter.
+   Room script command, condition consume session counter.
    Script condition: takes one from the per-player counter (the local player's while idle, else player 0) and
    skips the false branch when the test on it fails.
    File 2 only. */
-s32 script_op_condition_consume_session_counter(u32 *args) {
+s32 script_op_condition_use_counter(u32 *args) {
     s32 idx;
     s32 flag;
     s32 p;
@@ -669,10 +669,11 @@ s32 script_op_condition_consume_session_counter(u32 *args) {
     return 0;
 }
 
-/* Script condition on a pair of flag banks (D_0048AC10 and D_0048ACD0): with the second word set both bits must be
+/* Scr_IfFlagPair: room script command if flag pair.
+   Script condition on a pair of flag banks (D_0048AC10 and D_0048ACD0): with the second word set both bits must be
    set and clear respectively to continue, otherwise the first bit decides; skips the false branch otherwise.
    File 2 only. */
-s32 script_op_condition_alternate_flag_transition_pair(u32 *args) {
+s32 Scr_IfFlagPair(u32 *args) {
     u32 n;
     s32 v;
     u32 w;
@@ -706,13 +707,15 @@ s32 script_op_condition_alternate_flag_transition_pair(u32 *args) {
 /* Script command: sets the given bit of the upper scene render mask.
    File 2 only. */
 s32 f2_func_00671430(u32 *args) {
-    set_indexed_upper_scene_render_mask_bit_candidate(args[0]);
+    Render_SetUpperMaskBit(args[0]);
     return 0;
 }
 #ifdef NON_MATCHING
 
-/* Script op: copies one halfword into the table at D_004776E0, taken from the table at D_007253B0 for values below 100 or from the scenario block otherwise; always returns 0.
-   Draft, about 40 words off by registers (REG-ONLY, 8 attempts, hill climb on the declarations); next: a view struct for the table rows.
+/* Script op: copies one halfword into the table at D_004776E0, taken from the table at D_007253B0 for values below 100
+   or from the scenario block otherwise; always returns 0.
+   Draft, about 40 words off by registers (REG-ONLY, 8 attempts, hill climb on the declarations); next: a view struct
+   for the table rows.
    File 2 only. */
 s32 func_00671450(s32 *op) {
     s32 table;
@@ -739,7 +742,7 @@ s32 func_00671450(s32 *op) {
 /* Script op: sets where a player stands to go through a door (0xABC) and the heading for it (0xAC8); player 4 means our
    own.
    File 2 only. */
-s32 func_00671BD0(u32 *op) {
+s32 Scr_SetDoorStandPoint(u32 *op) {
     s32 who;
     ActorF2 *player;
 
@@ -758,7 +761,7 @@ s32 func_00671BD0(u32 *op) {
 /* Script condition: passes when the running bit of timer +0 (D_00719628) is as the word at +4 says; otherwise, and for
    a number from 0x200 on, skips the false branch and returns 2. Counts the test in the script's counter.
    File 2 only. */
-s32 func_00672240(u32 *op) {
+s32 Scr_IfTimerRunning(u32 *op) {
     u32 id;
     s32 expected;
     u32 *p;
@@ -789,7 +792,7 @@ s32 func_00672240(u32 *op) {
 /* Script op: switches on the kind 5 zones with id args[0], starting their periodic effect when they were off, and sets
    their three halfwords from args[1] to args[3]; the second gets a random part limited by the top byte of args[2].
    File 2 only. */
-s32 func_006723F0(u32 *args) {
+s32 Script_StartRandomContactZone(u32 *args) {
     Zone *z;
     s32 id;
     u16 a;
@@ -810,9 +813,9 @@ s32 func_006723F0(u32 *args) {
         if (z->kind == 5) {
             if (z->u.id == id) {
                 if (z->on == 0) {
-                    create_flag_gated_periodic_effect_task_at_source_payload_xyz_candidate(z);
+                    create_periodic_effect_task(z);
                 }
-                reset_collision_proxy_type_five_contact_status_fields_candidate(z);
+                Zone_ResetKind5(z);
                 z->on = 1;
                 z->unk32--;
                 z->unk50 = a;
@@ -827,9 +830,10 @@ s32 func_006723F0(u32 *args) {
     return 0;
 }
 
-/* Script op: like script_op_restart_type_five_byte_parameter_candidate with the full parameter set.
+/* Scr_RestartKind5ZoneFull: room script command restart kind 5 zone full.
+   Script op: like script_op_restart_kind5_zone with the full parameter set.
    File 2 only. */
-s32 func_00660F70(u32 *args) {
+s32 Scr_RestartKind5ZoneFull(u32 *args) {
     Zone *z;
     s32 id;
     s32 x;
@@ -851,7 +855,7 @@ s32 func_00660F70(u32 *args) {
     while (z != NULL) {
         if (z->kind == 5) {
             if (z->u.id == id) {
-                reset_collision_proxy_type_five_contact_status_fields_candidate(z);
+                Zone_ResetKind5(z);
                 z->on = 1;
                 z->unk50 = w;
                 ((ZoneF2Contact *)z)->half = h;
@@ -867,9 +871,11 @@ s32 func_00660F70(u32 *args) {
     return 0;
 }
 
-/* Script op: counts the players whose id at 0x1E2 equals the op's first word, as present or absent, compares the count with the wanted number and skips the false branch of the script when the answer differs from the third word.
+/* Scr_IfPlayerCount: room script command if player count.
+   Script op: counts the players whose id at 0x1E2 equals the op's first word, as present or absent, compares the count
+   with the wanted number and skips the false branch of the script when the answer differs from the third word.
    File 2 only. */
-s32 func_00672F50(s32 *op) {
+s32 Scr_IfPlayerCount(s32 *op) {
     s32 id;
     s32 mode;
     u32 want;
@@ -926,11 +932,12 @@ s32 func_00672F50(s32 *op) {
     return res;
 }
 
-/* Script condition: finds the NPC record with the id at +0 and the kind at +4 and compares the answer with the word at
+/* Scr_IfNpcAnswer: room script command if NPC answer.
+   Script condition: finds the NPC record with the id at +0 and the kind at +4 and compares the answer with the word at
    +0x10; test 4 asks whether the NPC is enabled in the room at +0xC. Passes when there is no such record. When it fails
    it skips the false branch and returns 2.
    File 2 only. */
-s32 func_00673770(s32 *op) {
+s32 Scr_IfNpcAnswer(s32 *op) {
     s32 want;
     s32 id;
     s32 found;
@@ -946,7 +953,7 @@ s32 func_00673770(s32 *op) {
     room = op[3];
     want = op[4];
     gScriptIfDepth[D_00491291]++;
-    rec = D_003614F0;
+    rec = gNpcRecords;
     for (i = 0; i < 64; rec++, i++) {
         if (rec->unk4 == id && rec->unk3 == kind) {
             break;
@@ -974,7 +981,7 @@ s32 func_00673770(s32 *op) {
 /* Script op: moves the first active enemy whose set bytes at 0xBC1 and 0xBC2 are those at +0 and +4 to the position
    from +8 on, and turns it to the heading at +0x14.
    File 2 only. */
-s32 func_00673870(u32 *op) {
+s32 Scr_MoveEnemy(u32 *op) {
     f32 x;
     f32 y;
     f32 z;
@@ -982,7 +989,7 @@ s32 func_00673870(u32 *op) {
     u8 first;
     u8 second;
     s32 i;
-    ThingRowF2 *t;
+    ActorRowF2 *t;
 
     x = (f32)op[2];
     y = (f32)op[3];
@@ -1005,7 +1012,7 @@ s32 func_00673870(u32 *op) {
 
 /* Script command: sets one bit of a flag array.
    File 2 only. */
-s32 func_00673A60(u32 *args) {
+s32 Script_SetBit(u32 *args) {
     u32 n = args[0];
 
     D_0048BBC0[n >> 5] |= 1 << (n & 0x1F);
@@ -1022,14 +1029,15 @@ s32 func_00673B40(u32 *args) {
 /* Script command: runs a routine with three byte arguments.
    File 2 only. */
 s32 func_00673B70(u32 *args) {
-    func_0057D6F0((u8)args[0], (u8)args[1], (u8)args[2]);
+    EnemySet_SetReleased((u8)args[0], (u8)args[1], (u8)args[2]);
     return 0;
 }
 
-/* script_op_update_matching_scene_record_transform: room script command, update matching scene record transform.
+/* script_op_update_record_transform: room script command, update record transform.
+   Room script command, update matching scene record transform.
    Script op: rewrites the position and one word of the first scene record that matches the given two bytes.
    File 2 only. */
-s32 script_op_update_matching_scene_record_transform(u32 *args) {
+s32 script_op_update_record_transform(u32 *args) {
     u16 w;
     s16 i;
     EnemySet *r;
@@ -1064,7 +1072,7 @@ s32 script_op_update_matching_scene_record_transform(u32 *args) {
    flag 0x40000 is taken from its holder instead. Item 0x1F is skipped when bit 0 of D_00491366 is set. Always returns
    0.
    File 2 only. */
-s32 f2_func_00673DB0(ItemCountOp *op) {
+s32 Script_SetItemCount(ItemCountOp *op) {
     ItemSlot *slot;
     s16 id;
     s16 count;
@@ -1095,7 +1103,7 @@ s32 f2_func_00673DB0(ItemCountOp *op) {
 
 /* Script command: runs a second routine with a halfword and a byte from the command.
    File 2 only. */
-s32 func_00673EA0(u8 *p) {
+s32 Script_SetItemNoGlint(u8 *p) {
     ItemPlace_SetNoGlint(*(s16 *)p, *(s8 *)(p + 4));
     return 0;
 }
@@ -1149,7 +1157,7 @@ void func_006D2F00(Thing *t) {
 
 /* Resets the actor's counters, light vectors and a few flags to their start values.
    File 2 only. */
-void func_006C4410(ActorF2 *a) {
+void Thanatos_ChooseNext(ActorF2 *a) {
     a->unkD81 = 0;
     a->unkD84 = 0;
     a->unkC4C = 0;
@@ -1166,7 +1174,7 @@ void func_006C4410(ActorF2 *a) {
 
 /* Whether this player owns the actor's room, where the session asks for an owner.
    File 2 only. */
-s32 func_006D4BB0(Thing *t) {
+s32 Enemy_IsRunHere(Thing *t) {
     return Enemy_IsRunByThisMachine(t);
 }
 
@@ -1196,8 +1204,11 @@ void func_006D6CC0(void) {
    File 2 only. */
 static void Enemy60_UnusedStepRead(ActorF2 *a) {
     if (a->target != NULL) {
-        /* match: the unused read of the action byte is what the original compiles to; volatile keeps it */
-        (void)*(volatile u8 *)&a->act[2];
+        /* match: a switch on the step whose one case returns: only the step's load is left */
+        switch (a->act[2]) {
+        case 0:
+            return;
+        }
     }
 }
 

@@ -8,7 +8,7 @@
 
 /* Puts the NPC in action 0 and command state 1 and clears its script bytes.
    Both games. */
-void initialize_command_state_one_without_activation_or_phase_reset_candidate(Npc *n) {
+void reset_steps_and_set_action_one(Npc *n) {
     n->scriptStep[3] = 0;
     n->scriptStep[2] = 0;
     n->scriptStep[1] = 0;

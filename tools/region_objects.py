@@ -21,11 +21,11 @@ import build
 import bytematch
 import folders
 import mwo_sections
-from outbreak_regions import VERSIONS, loaded_sections
+from outbreak_regions import VERSIONS, defines, loaded_sections, regional_discs
 from outbreak_report import CREDIT
 
 OUT = ROOT / "build/regions"
-REGIONS = [v for v, spec in VERSIONS.items() if spec["region"] != "JP"]
+REGIONS = regional_discs()
 
 
 def digest(data):
@@ -241,17 +241,13 @@ def object_functions(obj, members, elf, mapped_ro=None, data=b""):
                             game=elf, jp_address=row["address"])
 
 
-REGION_DEFINES = {("f1", "US"): " -DVERSION_F1_US", ("f1", "PAL"): " -DVERSION_F1_PAL",
-                  ("f2", "US"): " -DNETFRONT_REGIONAL", ("f2", "PAL"): " -DNETFRONT_REGIONAL"}
-
-
-def regional_functions(game, elf, module, rows, region):
+def regional_functions(game, elf, module, rows, version):
     """Rebuild each Metrowerks source of a module without small-data addressing.
 
     The US and PAL builds load small globals with absolute addresses where Japan uses GP,
-    as the regional gameplay overlays do. REGION_DEFINES selects a region's own record
-    layouts. A function of such an object earns credit only through the same placement and
-    link checks as a Japanese object.
+    as the regional gameplay overlays do. The disc's release names in config/versions.json
+    (outbreak_regions.defines) select its own record layouts. A function of such an object
+    earns credit only through the same placement and link checks as a Japanese object.
     """
     import os
     from us_gameplay import regional_flags
@@ -261,16 +257,16 @@ def regional_functions(game, elf, module, rows, region):
         if eligible(row):
             files[row["source"]].append(row)
     compilers = ROOT / "tools/compilers"
-    output = OUT / elf / region / module
+    output = OUT / elf / version / module
     output.mkdir(parents=True, exist_ok=True)
     for source, members in sorted(files.items()):
         cc, flags = build.compiler_for(ROOT / source, game)
         if not cc.startswith("mwcps2") or "-sdatathreshold" in flags:
             continue
-        flags += " -sdatathreshold 0" + regional_flags(source) + REGION_DEFINES.get((game, region), "")
+        flags += " -sdatathreshold 0" + regional_flags(source)
         obj = output / (source.replace("/", "_") + ".o")
         raw = obj.with_suffix(".raw.o")
-        result = build.run_mwcc(compilers, cc, compilers / cc / "mwccps2.exe", flags, [f"-DVERSION_{game.upper()}"],
+        result = build.run_mwcc(compilers, cc, compilers / cc / "mwccps2.exe", flags, defines(version),
                                 raw, source, dict(os.environ, MWCIncludes="."))
         if result.returncode:
             raise SystemExit(source + "\n" + result.stdout + result.stderr)
@@ -458,7 +454,7 @@ def relink(directory, functions, base, text, data=b"", evidence=None, confirmed=
 
 def main(versions):
     progress = ROOT / "config/progress"
-    manifest = json.loads((progress / "manifest.json").read_text())
+    manifest = bytematch.read_manifest(progress)
     inputs = bytematch.input_digest()
     if inputs != manifest["inputs"]:
         raise ValueError("stale JP progress metadata")
@@ -474,12 +470,10 @@ def main(versions):
         jp = loaded_sections(elf)
         functions = {name: list(compiled_functions(elf, name, rows, *jp[name]))
                      for name, rows in donors.items() if name != "game"}
-        regional = {}
-        for region in sorted({VERSIONS[v]["region"] for v in targets}):
-            regional[region] = {name: [f for _, obj, members in regional_functions(game, elf, name, rows, region)
-                                       for _, f in object_functions(obj, members, elf, None, jp[name][2])]
-                                for name, rows in donors.items() if name != "game"}
         for version in targets:
+            regional = {name: [f for _, obj, members in regional_functions(game, elf, name, rows, version)
+                               for _, f in object_functions(obj, members, elf, None, jp[name][2])]
+                        for name, rows in donors.items() if name != "game"}
             spec = VERSIONS[version]
             retail = loaded_sections(version)
             directory = OUT / version
@@ -492,7 +486,7 @@ def main(versions):
                     continue
                 evidence = partial(disc_evidence, game, name, jp, retail, donors,
                                    main_confirmed=main_confirmed if name != "main" else None)
-                candidates = choose_layouts(functions[name], regional[spec["region"]][name], base, text, data)
+                candidates = choose_layouts(functions[name], regional[name], base, text, data)
                 group = relink(directory / name, candidates, base, text, data, evidence,
                                main_confirmed if name == "main" else None)
                 if group:

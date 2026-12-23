@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > func_00BC0910.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > func_00BC0910.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
    R_set_mem_functions: replaces the allocator used by RCOM; ignored unless all three functions are given.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC0910.c. */

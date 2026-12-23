@@ -34,7 +34,6 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 | Function | What it does |
 |---|---|
 | `draw_single_stats_page` | Draws the stats page: its pictures, the six headings and two more by whether they are on, and nine values |
-| `run_results_screen` |  |
 
 ### [results_f2.c](results_f2.c)
 

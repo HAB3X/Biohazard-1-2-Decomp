@@ -161,7 +161,7 @@ int _motionCompensation(_sceMpegDecoder *dec, int MBA, int MBAinc, int macrobloc
         _getAllRefs(dec, x, y, macroblock_type, motion_type, PMV, mv_field_sel, dmvector);
         while ((D9_CHCR >> 8) & 1)
             ;
-        _dmaRefImage(dec);
+        dmaRefImage(dec);
         dec->spr[dec->mb_buffer].predicted = 1;
     }
     if (MBAinc == 1 && (macroblock_type & MB_PATTERN)) {
@@ -801,7 +801,7 @@ int _decMB0(_sceMpegDecoder *dec, int *pmacroblock_type, int *pmotion_type, int 
         _ipuFlushBits(dec, 1); /* marker bit */
 
     if (*pmacroblock_type & (MB_INTRA | MB_PATTERN)) {
-        _sprClear(dec->spr[dec->mb_buffer].dst, 0x300);
+        receiveDataFromIPU(dec->spr[dec->mb_buffer].dst, 0x300);
         _sceMpegWaitIpuIdle(dec);
         _ipuCommand(dec, IPU_BDEC | ((*pmacroblock_type & MB_INTRA) << 27) | (dec->dc_reset << 26)
                              | (*pdct_type << 25) | (dec->quantiser_scale_code << 16));

@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > func_00BF3020.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BF3020.c */
 /* netdnas: checks the algorithm object and the random generator, then passes the data to the encrypting update. */
 
 #include "rcom/netdnas_bsafe.h"

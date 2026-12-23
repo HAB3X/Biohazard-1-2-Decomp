@@ -18,9 +18,11 @@ point is marked PHASE2 below.
 Needs GNU binutils for MIPS on PATH (mips-linux-gnu-as/ld/objcopy, or set CROSS).
 """
 import argparse
+import functools
 import hashlib
 import json
 import os
+import random
 import re
 import shutil
 import struct
@@ -37,6 +39,8 @@ import eegcc  # noqa: E402
 import folders  # noqa: E402
 import mwo_sections  # noqa: E402
 CROSS = os.environ.get("CROSS", "mips-linux-gnu-")
+# Beside each target's link.map: the commit its sources came from, for tools/functions.py (its freshness check)
+BUILT_FROM = "built-from.txt"
 SHARED_NAMES = "f1"                # the game whose names shared C uses (File 2's twins are renamed to match)
 ADDR_NAME = re.compile(r"(func|D|jtbl)_([0-9A-F]{6,8})")
 AS_FLAGS = ["-EL", "-march=r5900", "-mabi=eabi", "-G0", "-no-pad-sections", "-Iinclude"]
@@ -46,30 +50,25 @@ NATIVE_B52 = Path(os.environ.get("MWCC_NATIVE_B52", Path.home() / "Developer/out
 NATIVE_WIBO_ONLY = ("src/engine/sound/sdr.c",)   # compiles natively but picks different registers (checked 2026-12-08)
 
 
-def mwcc_command(cdir, cc, exe):
-    """The command that runs Metrowerks compiler `cc`: the native arm64 build of mwcps2-3.0b52 (about 6 times faster than
-    wibo; 1,823 of 1,831 compiles byte-identical in the full audit) unless MWCC_NATIVE=0 or it is missing, else wibo + exe."""
-    if os.environ.get("MWCC_NATIVE") != "0" and cc == "mwcps2-3.0b52-030722" and NATIVE_B52.exists():
+def mwcc_command(cdir, cc, exe, src):
+    """The command that runs Metrowerks compiler `cc` on `src`: the native arm64 build of mwcps2-3.0b52 when
+    MWCC_NATIVE=1, it exists and `src` is not one it gets wrong (NATIVE_WIBO_ONLY), else wibo + the exe. The object cache keys on the
+    programs this returns (compiler_key), so a native object is never served to a wibo build or the other way round."""
+    if (os.environ.get("MWCC_NATIVE") == "1" and cc == "mwcps2-3.0b52-030722" and NATIVE_B52.exists()
+            and not str(src).endswith(NATIVE_WIBO_ONLY)):
         return [str(NATIVE_B52)]
     return [str(cdir / "wibo"), str(exe)]
 
 
 def run_mwcc(cdir, cc, exe, flags, defines, out, src, env):
-    """Compile one file; the few files the native compiler cannot do go to wibo (listed above, or it says "not implemented")."""
+    """Compile one file; when the native compiler says "not implemented" the file goes to wibo."""
     wibo = [str(cdir / "wibo"), str(exe)]
-    cmd = wibo if str(src).endswith(NATIVE_WIBO_ONLY) else mwcc_command(cdir, cc, exe)
+    cmd = mwcc_command(cdir, cc, exe, src)
     args = ["-c", *flags.split(), "-nostdinc", "-Iinclude", *defines, "-o", str(out), str(src)]
     r = subprocess.run([*cmd, *args], cwd=ROOT, env=env, capture_output=True, text=True)
     if r.returncode and cmd != wibo and "not implemented" in r.stdout + r.stderr:
         r = subprocess.run([*wibo, *args], cwd=ROOT, env=env, capture_output=True, text=True)
     return r
-
-def mwcc_command(cdir, cc, exe):
-    """The command that runs Metrowerks compiler `cc`: the native arm64 build of mwcps2-3.0b52 when MWCC_NATIVE=1 and
-    it exists (about 6 times faster than wibo; objects checked identical on 392 of 393 files), else wibo + the exe."""
-    if os.environ.get("MWCC_NATIVE") == "1" and cc == "mwcps2-3.0b52-030722" and NATIVE_B52.exists():
-        return [str(NATIVE_B52)]
-    return [str(cdir / "wibo"), str(exe)]
 
 
 def run(cmd):
@@ -106,29 +105,51 @@ def load_segments(cfg, asm):
 
 
 
-# A compiled-object cache shared by every worktree (BUILD_CACHE=0 turns it off, BUILD_CACHE=DIR moves it, and
-# BUILD_CACHE_AUDIT=1 recompiles each hit and fails if the bytes differ). An object is keyed by its path, the compiler
-# command and the text of its source and of every header it includes, so a hit is the object the compiler would make.
-# Headers are followed through their #include lines; a file with an include that can't be followed isn't cached.
+# A compiled-object cache shared by every worktree (BUILD_CACHE=0 turns it off, BUILD_CACHE=DIR moves it). An object is
+# keyed by everything that shapes it, so a hit is the object the compiler would make:
+#   - its path and the compiler command line (compiler id, flags, defines);
+#   - the text of its source and of every file the compile reads: headers through their #include lines, assembly
+#     through INCLUDE_ASM / INCLUDE_RODATA / .include / .incbin, and the .s files' own .include lines (source_key);
+#   - the compiler's own programs: its folder, and wibo or the native build, whichever runs it (compiler_key);
+#   - the tools that turn compiler output into the cached object (tools_key).
+# A file with an include or an assembly reference that can't be followed isn't cached.
+# BUILD_CACHE_AUDIT checks the cache while it is used: 1 recompiles every hit, a share such as 0.02 a random 2% of them;
+# any byte difference stops the build, and the cached copy is kept beside it as <key>.o.bad for a look.
 _cache_env = os.environ.get("BUILD_CACHE", "")
 OBJ_CACHE = None if _cache_env == "0" else Path(_cache_env or Path.home() / "Developer/outbreak-decomp/objcache")
 INCLUDE_LINE = re.compile(r'(?m)^[ \t]*#[ \t]*include[ \t]*[<"]([^>"\n]+)[>"]')
 ODD_INCLUDE = re.compile(r'(?m)^[ \t]*#[ \t]*include[ \t]+[^<"\s]')
+COMMENT_OR_STRING = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|/\*.*?\*/|//[^\n]*', re.S)
+DIRECTIVE = re.compile(r'(?m)^[ \t]*#(?:[^\n]*\\\n)*[^\n]*')         # a preprocessor line with its continuations
+ASM_REFERENCE = re.compile(r'\bINCLUDE_(?:ASM|RODATA)\s*\(|\.(?:include|incbin)\b')
+ASM_MACRO = re.compile(r'\bINCLUDE_(?:ASM|RODATA)\s*\(\s*"([^"\n]+)"\s*,\s*(\w+)\s*\)')
+ASM_LITERAL = re.compile(r'\.(?:include|incbin)\s+\\?"([^"\\\n]+)\\?"')
 _header_memo = {}
 
 
 def _header_info(path):
-    """(sha1 of the file, [names it includes], True if it has an include that can't be followed)"""
+    """(sha1 of the file, [files it reads], True if it reads one that can't be followed). A C file or header reads its
+    #include lines and, outside preprocessor lines (where the INCLUDE_ASM macros are only defined), the assembly its
+    INCLUDE_ASM / INCLUDE_RODATA calls and `.include` / `.incbin` strings name (comments left out); a .s file reads its
+    own `.include`s."""
     if path not in _header_memo:
         text = path.read_text(errors="surrogateescape")
-        _header_memo[path] = (hashlib.sha1(text.encode(errors="surrogateescape")).hexdigest(),
-                              INCLUDE_LINE.findall(text), bool(ODD_INCLUDE.search(text)))
+        digest = hashlib.sha1(text.encode(errors="surrogateescape")).hexdigest()
+        if path.suffix in (".s", ".inc"):
+            code, names, odd = text, [], False
+        else:
+            code = DIRECTIVE.sub("", COMMENT_OR_STRING.sub(lambda m: " " if m[0][0] == "/" else m[0], text))
+            names, odd = INCLUDE_LINE.findall(text), bool(ODD_INCLUDE.search(text))
+        macros = [f"{folder}/{name}.s" for folder, name in ASM_MACRO.findall(code)]
+        literals = ASM_LITERAL.findall(code)
+        odd = odd or len(ASM_REFERENCE.findall(code)) != len(macros) + len(literals)
+        _header_memo[path] = (digest, names + macros + literals, odd)
     return _header_memo[path]
 
 
 def source_key(src):
-    """sha1 over src and every header it reaches (as `include/NAME`, next to the file, or from the root: the compiler's
-    search), or None when some include can't be followed."""
+    """sha1 over src and every file it reaches (as `include/NAME`, next to the file, or from the root: the compiler's
+    and assembler's search), or None when some include or assembly reference can't be followed."""
     seen, todo, parts = set(), [src], []
     while todo:
         f = todo.pop()
@@ -147,11 +168,64 @@ def source_key(src):
     return hashlib.sha1("\n".join(sorted(parts)).encode()).hexdigest()
 
 
-def object_key(rel, cmd, src):
+# The tools that turn compiler output into the object that is cached: a change to one makes every cached object stale.
+# (The sound data objects of 2026-12-18/21 were stale this way: compiled before a change to mwo_sections.rename.)
+_OBJECT_TOOLS = ("build.py", "mwo_sections.py", "eegcc.py")
+
+
+@functools.cache
+def tools_key(here=Path(__file__).resolve().parent):
+    """sha1 over the tools that shape a cached object, so an edited tool can never be served an object it didn't make."""
+    return hashlib.sha1(b"\0".join((Path(here) / n).read_bytes() for n in _OBJECT_TOOLS)).hexdigest()
+
+
+@functools.cache
+def _tree_digest(path):
+    """sha1 over a file, or over every file in a folder with its path in it; "missing" when there is none."""
+    path = Path(path)
+    if path.is_file():
+        return hashlib.sha1(path.read_bytes()).hexdigest()
+    if not path.is_dir():
+        return "missing"
+    h = hashlib.sha1()
+    for f in sorted(p for p in path.rglob("*") if p.is_file()):
+        h.update(f"{f.relative_to(path).as_posix()}\0".encode())
+        h.update(hashlib.sha1(f.read_bytes()).digest())
+    return h.hexdigest()
+
+
+def compiler_programs(cc, src):
+    """The programs that compile `src` with compiler id `cc`: the compiler's folder(s) and, for Metrowerks, the one
+    mwcc_command runs it with (wibo, or the native build)."""
+    cdir = ROOT / "tools/compilers"
+    if eegcc.is_eegcc(cc):
+        base, _, asm = cc.partition("+")
+        return [cdir / base, *([cdir / "ee-gcc2.96"] if asm == "as210" else [])]
+    return [cdir / cc, *(Path(p) for p in mwcc_command(cdir, cc, cdir / cc / "mwccps2.exe", src))]
+
+
+def compiler_key(cc, src):
+    """sha1 over the programs that compile `src` (compiler_programs), so an object from another compiler build, or from
+    the native compiler instead of wibo, is never served."""
+    return hashlib.sha1("\0".join(_tree_digest(p.resolve()) for p in compiler_programs(cc, src)).encode()).hexdigest()
+
+
+def object_key(rel, cmd, src, cc, by_worktree=None):
+    """The cache key of what compiling `src` (at `rel`) with compiler `cc` and command line `cmd` makes, or None when
+    the cache is off or the file can't be keyed (source_key). `by_worktree` (default: for ee-gcc) puts the worktree in
+    the key; False for an answer that holds no folder, such as a compile's messages (tools/drafts.py)."""
     if OBJ_CACHE is None:
         return None
     k = source_key(src)
-    return None if k is None else hashlib.sha1(f"{rel.as_posix()}\0{cmd}\0{k}".encode()).hexdigest()
+    if k is None:
+        return None
+    # ee-gcc writes the folder it compiles in (ROOT, the worktree) into the object's stabs, so its objects are only
+    # the same for the same worktree; Metrowerks objects carry no such path and stay shared between worktrees.
+    if by_worktree is None:
+        by_worktree = eegcc.is_eegcc(cc)
+    where = str(ROOT) if by_worktree else ""
+    return hashlib.sha1(f"{rel.as_posix()}\0{cmd}\0{k}\0{compiler_key(cc, src)}\0{tools_key()}\0{where}"
+                        .encode()).hexdigest()
 
 
 def cache_file(key):
@@ -172,6 +246,34 @@ def cache_put(key, obj):
     tmp = f.with_name(f"{f.name}.{os.getpid()}.tmp")
     shutil.copyfile(obj, tmp)
     os.replace(tmp, f)
+
+
+def audit_share(value):
+    """BUILD_CACHE_AUDIT's value as the share of cache hits to recompile: "" -> 0, "1" -> every hit, "0.02" -> 2%."""
+    try:
+        share = float(value or 0)
+    except ValueError:
+        sys.exit(f"BUILD_CACHE_AUDIT={value!r}: give a share of hits from 0 to 1 (1 = every hit)")
+    if not 0 <= share <= 1:
+        sys.exit(f"BUILD_CACHE_AUDIT={value!r}: give a share of hits from 0 to 1 (1 = every hit)")
+    return share
+
+
+AUDIT_SHARE = audit_share(os.environ.get("BUILD_CACHE_AUDIT", ""))
+_audit_dice = random.SystemRandom()
+
+
+def audit_this_hit():
+    """True when a cache hit is to be recompiled and compared (BUILD_CACHE_AUDIT), picked at random each build."""
+    return AUDIT_SHARE >= 1 or _audit_dice.random() < AUDIT_SHARE
+
+
+def audit_failed(key, obj, label):
+    """Stop the build on a cached object that differs from a fresh compile, keeping the cached copy as .bad."""
+    bad = cache_file(key).with_suffix(".o.bad")
+    os.replace(cache_file(key), bad)
+    sys.exit(f"[{label}] build cache audit: {obj.name} differs from the cached object (moved to {bad}); "
+             f"tools/build.py's object_key misses something that shapes this object")
 
 
 def compiler_for(src, versions_key):
@@ -583,6 +685,7 @@ def compile_sources(label, o, b, library, texts, source_paths=None, orig_bytes=N
     defines = [f"-DVERSION_{vkey.upper()}", *(["-DENGLISH"] if english else [])]
     links = None
     srcs, gcc_jobs, made = [], [], []
+    tally = {"hits": 0, "audited": 0, "compiled": 0}
     files = [(src, "shared" if shared else "own") for src, shared in sources(label)]
     files += [(ROOT / path, "library") for path in sorted(library.funcs)]
     for src, origin in files:
@@ -596,7 +699,7 @@ def compile_sources(label, o, b, library, texts, source_paths=None, orig_bytes=N
         raw.parent.mkdir(parents=True, exist_ok=True)
         stamp = obj.with_suffix(".cmd")
         cmd = f"{cc} {flags} {' '.join(defines)}"
-        key = object_key(rel, cmd, src)
+        key = object_key(rel, cmd, src, cc)
         stamp_text = cmd + (f" key:{key}" if key else "")   # the skip list isn't part of it: weakening is redone below
         srcs.append((rel, obj, origin))
         weak, pre = obj.with_suffix(".weak"), obj.with_suffix(".pre")
@@ -609,11 +712,15 @@ def compile_sources(label, o, b, library, texts, source_paths=None, orig_bytes=N
         pre.unlink(missing_ok=True)
         audit = None
         if key and cache_file(key).exists():
-            if not os.environ.get("BUILD_CACHE_AUDIT"):
+            if not audit_this_hit():
                 cache_get(key, obj)
                 stamp.write_text(stamp_text)
+                tally["hits"] += 1
                 continue
             audit = cache_file(key).read_bytes()
+            tally["audited"] += 1
+        else:
+            tally["compiled"] += 1
         if eegcc.is_eegcc(cc):
             # Sony's and CRI's libraries: GNU names each function's section itself (-ffunction-sections)
             gcc_jobs.append((cc, flags, str(rel), str(obj), defines))
@@ -638,10 +745,13 @@ def compile_sources(label, o, b, library, texts, source_paths=None, orig_bytes=N
         sys.exit(f"[{label}] {len(failed)} ee-gcc file(s) failed to compile")
     for obj, key, audit, stamp, stamp_text in made:
         if audit is not None and obj.read_bytes() != audit:
-            sys.exit(f"[{label}] build cache audit: {obj.name} differs from the cached object")
+            audit_failed(key, obj, label)
         if key and audit is None:
             cache_put(key, obj)
         stamp.write_text(stamp_text)
+    if OBJ_CACHE is not None:
+        print(f"[{label}] object cache: {tally['hits']} hits, {tally['audited']} hits recompiled and equal, "
+              f"{tally['compiled']} compiled", flush=True)
     srcs += assemble_sources(label, b)
     borrowed = {}
     for rel, obj, origin in srcs:
@@ -845,7 +955,6 @@ def assemble(src, b):
 ASM_GAME_TABLES = {
     "f1.game": {"Player_RoomStartOther", "classify_actor_action_A2",
                 "Actor_PlaceFromScenarioRecord"},
-    "f1.netwk": {"TopInfo_StepNotice"},
     "f2.game": {"Enemy30_CheckSavedPose", "update_saved_target_band"},
     "f2.netwk": {"ConnectionEnded_RunLeaveSteps"},
 }
@@ -898,6 +1007,18 @@ def verify_game_tables(link_map, tables):
         sys.exit(f"{link_map}: linked game tables differ from the expected input sections")
 
 
+@functools.cache
+def built_from():
+    """What a target's BUILT_FROM file says: the commit checked out, and whether the tree had changes git does not
+    hold yet (then the build is no commit's)."""
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True)
+    changed = subprocess.run(["git", "status", "--porcelain", "--untracked-files=normal"], cwd=ROOT,
+                             capture_output=True, text=True)
+    if head.returncode or changed.returncode:
+        return "commit unknown (not a git checkout)\n"
+    return f"commit {head.stdout.strip()}\nchanges {'uncommitted' if changed.stdout.strip() else 'none'}\n"
+
+
 def build_target(label, cfgp, quiet=False, report=None):
     LINKED_RODATA.clear()
     cfg = yaml.safe_load(cfgp.read_text())
@@ -907,6 +1028,8 @@ def build_target(label, cfgp, quiet=False, report=None):
         sys.exit(f"[{label}] missing {orig.relative_to(ROOT) if not orig.exists() else asm.relative_to(ROOT)}: "
                  "run configure.py first")
     b.mkdir(parents=True, exist_ok=True)
+    sources = built_from()                                   # the tree as the build starts (asked once per run)
+    (b / BUILT_FROM).unlink(missing_ok=True)                 # written again once link.map is this build's
     loads = load_segments(cfg, asm)
     srcs = [s for *_, objs, _ in loads for s, _, _ in objs] + [s for *_, bss in loads for s, _, _ in bss]
     missing = [s for s in srcs if not s.exists()]
@@ -1048,6 +1171,7 @@ def build_target(label, cfgp, quiet=False, report=None):
     linked = b / "linked.elf"
     run([f"{CROSS}ld", "-EL", *extra, "-T", script.relative_to(ROOT), "-Map", b / "link.map",
          "--no-check-sections", "-o", linked])
+    (b / BUILT_FROM).write_text(sources)
 
     data = orig_bytes
     out = bytearray(data)          # header and non-loaded tail stay as in the original

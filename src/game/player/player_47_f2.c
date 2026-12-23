@@ -6,22 +6,11 @@
 #include "game.h"
 #include "doormot.h"
 #include "actor_f2.h"
+#include "game_player_types.h"
+#include "hurt_terminal_step.h"
+#include "player_47_f2_decls.h"
 
 /* One motion of a list (motion 0xFFFF ends it). */
-typedef struct MotRec {
-    s32 motion;
-    f32 start;
-    f32 blend;
-} MotRec;
-
-s32 Char_TakeMotionChange(DrawObjFull *o);
-void Char_SaveStart(DrawObjFull *o);
-void Char_StartMotion(DrawObjFull *o, s32 motion, f32 start, f32 blend);
-void activate_actor_animation_track_banks(DrawObjFull *o);
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
-
-extern MotRec D_006DF0A0[];
-extern MotRec D_006DF0C0[];
 
 /* The motion being played, kept at 0xBA4.
    match: read through an integer address; plain member reads compile to 3 instructions fewer. */
@@ -30,18 +19,16 @@ extern MotRec D_006DF0C0[];
 /* Puts the character back in action 1 with the idle motion 0x2050. */
 #define RETURN_TO_ACTION_ONE_IDLE(o, blend) \
     (o)->motionKind = 0; \
-    (o)->unk548 &= ~1; \
+    (o)->actionFlags &= ~1; \
     (o)->act[0] = 1; \
     (o)->act[1] = 0; \
     (o)->act[2] = 1; \
     (o)->act[3] = 0; \
     Char_SaveStart(o); \
     Char_StartMotion(o, 0x2050, 0.0f, blend); \
-    activate_actor_animation_track_banks(o)
+    Actor_SetTrackRestartMarks(o)
 
-void func_00703A60(void);
-
-extern u32 D_0048AC10[];
+void Npc_SaveRecordPlace(void);
 
 /* Plays the list of motions of action 1 step 0x21 or 0x22, turning a remote player by the stored step meanwhile, then
    returns the character to idle.
@@ -54,7 +41,7 @@ void actor_action_one_states21_22_motion(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
     case 1:
         o->act[2]++;
@@ -81,14 +68,14 @@ void actor_action_one_states21_22_motion(DrawObjFull *o) {
     case 3:
         if (o->timer0 != 0) {
             o->timer0--;
-            o->unk92 += *(s16 *)o->unkC4E;
+            o->rot[1] += *(s16 *)o->unkC4E;
         }
-        if (tick_actor_animation_tracks_candidate(o, o->motionSpeed) > 0) {
+        if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
             o->act[2]++;
         }
         break;
     case 4:
-        if (tick_actor_animation_tracks_candidate(o, o->motionSpeed) > 0) {
+        if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
             if (REC(o)->motion == 0xFFFF) {
                 o->act[2]++;
             } else {
@@ -115,12 +102,12 @@ static void func_00703840(ActorF2 *a) {
 /* Raises flag 0x4000, resets the step and shows the actor when flag 0x8000000 is clear, and runs the two follow-up
    steps when bit 0x400 of the global flags is set.
    File 2 only. */
-void func_00703860(ActorF2 *a) {
+void Npc_StartConversation(ActorF2 *a) {
     a->unkBB8 |= 0x4000;
     ActorF2_EnterState(a, 0);
     if (D_0048AC10[1] & 0x400) {
         func_00703840(a);
-        func_00703A60();
+        Npc_SaveRecordPlace();
     }
 }
 
@@ -139,5 +126,5 @@ void func_007038F0(ActorF2 *a) {
     ActorF2_EnterState(a, 8);
     a->hp = 2;
     func_00703840(a);
-    func_00703A60();
+    Npc_SaveRecordPlace();
 }

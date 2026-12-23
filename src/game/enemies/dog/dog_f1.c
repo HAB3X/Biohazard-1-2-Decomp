@@ -14,6 +14,16 @@
 #include "vu0.h"
 #include "dog.h"
 #include "enemy_update.h"
+#include "collection_f2.h"
+#include "gamma_hunter_f1.h"
+#include "actor_motion_step.h"
+#include "shared_decls.h"
+#include "gamedecl.h"
+#include "gamma_hunter.h"
+#include "game_enemies_dog_file_types.h"
+#include "game_enemies_dog_decls.h"
+#include "avatar_scene_f1_decls.h"
+#include "enums/act_dog.h"
 
 /* The dog's own fields, which thing.h does not have yet. */
 typedef struct {
@@ -29,11 +39,6 @@ typedef struct {
     f32 unkD0C[3];           /* 0xD0C */
 } Dog;
 
-typedef struct {
-    f32 speed;
-    f32 unk4;
-    f32 unk8;
-} SpeedRow;
 
 /* A scene relocation record: where an enemy comes back. */
 typedef struct {
@@ -44,38 +49,28 @@ typedef struct {
 } RelocRecord;
 
 extern u8 gFrameStep; /* frames per game frame */
-extern void *D_0023AC98[];
-extern void *D_0023AC9C[];
-extern Vec4f *D_0023ACA0[];
-extern u8 gEnemySetTimer[]; /* per enemy set: a timer (0xFF: off) */
-extern SpeedRow gEnemySpeeds[];
+extern DogSpeedRow gEnemySpeeds[];
 extern EnemySet gEnemySets[];
 
-void activate_actor_animation_track_banks(Thing *t);
-void Char_FindFloor(Thing *t, f32 *p, s32 want);
+void Char_FindFloor(Actor *t, f32 *p, s32 want);
 void Dog_StartStepTimers(Thing *t);
 s32 Coll_IsBlockedOnGrid0(f32 *from, f32 *to, s32 mask, s32 flags, s32 *hit);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
-u16 random_number(s32 n);
-void func_003404F0(f32 *out, f32 *a, f32 *b);
-void func_340310(s16 x, s16 y, s16 z, f32 *m);
-s16 func_00346C50(f32 *from, f32 *to);
-s32 get_first_room_owner(u16 slot);
-RelocRecord *lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(u16 a, u16 b, u16 slot);
-void *memset(void *p, s32 c, u32 n);
+void Enemy_SendChangedMessage(Thing *t, s32 a);
+void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
+s32 get_first_room_owner(s32 room);
+RelocRecord *Epp_LookUpRespawnPoint(u16 a, u16 b, u16 slot);
 s16 S16_ClampAbs(s16 v, s16 limit);
 void Dog_StartAction(Thing *t, s32 act, s32 step);
 void Dog_StartDown(Thing *t);
 s32 Grid_ShortenSegment(
     const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
 void Dog_ChangeMotion(Thing *t, s32 motion, f32 start);
-s32 Thing_IsPlayerHidden(Thing *t, s8 player);
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed); /* > 0: the motion has ended */
+u8 Enemy_IsPlayerHidden(Thing *t, s8 player);
 
 /* Returns its argument; it exists only so the compiler adds the vertical and depth positions in the original order.
+   match: the identity wrapper keeps the compiler's operand order of the vertical and depth position adds.
    File 1 only. */
-/* match: the identity wrapper keeps the compiler's operand order of the vertical and depth position adds. */
-static inline f32 IdF32(f32 v) {
+static inline f32 Identity_F32(f32 v) {
     return v;
 }
 
@@ -85,7 +80,7 @@ static inline f32 IdF32(f32 v) {
 void Dog_Setup(Thing *t) {
     Dog *dog = (Dog *)t;
 
-    func_340310(t->rot[0], t->rot[1], t->rot[2], t->mtx);
+    Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
     t->visible = 1;
     t->shadow = 1;
     t->moveScale = 1.0f;
@@ -93,9 +88,9 @@ void Dog_Setup(Thing *t) {
     t->motion = -1;
     t->shadowDef = D_0023AC98[0];
     t->hitShape = D_0023AC9C[0];
-    t->unkC70 = *D_0023ACA0[0];
-    t->unk1AC = t->unkC70;
-    t->unk1BC = t->unk1AC;
+    t->postureQuat = *D_0023ACA0[0];
+    t->quat = t->postureQuat;
+    t->prevQuat = t->quat;
     t->enemyFlags |= 0x201;
     t->collMask = 0x20FFFF;
     t->collMask2 = 0;
@@ -107,18 +102,18 @@ void Dog_Setup(Thing *t) {
     memset(t->prevAct, 0, 4);
     memset(t->unkC, 0, 8);
     if (t->unkC2B != 0) {
-        t->act[0] = 5;
+        t->act[0] = DOG_ACT_RUN_HIDDEN_ACTION;
         t->act[1] = t->unkC2B - 1;
         t->act[2] = 0;
         t->act[3] = 0;
         t->visible = 0;
     } else if (gEnemySets[t->set].dead & 3) {
-        t->act[0] = 4;
+        t->act[0] = DOG_ACT_RUN_DOWN_ACTION;
         t->act[1] = 1;
         t->act[2] = 5;
         t->act[3] = 0;
     } else {
-        t->act[0] = 1;
+        t->act[0] = DOG_ACT_RUN_MOVE_ACTION;
         t->act[1] = 0;
         t->act[2] = 0;
         t->act[3] = 0;
@@ -143,14 +138,14 @@ void Dog_ChaseStep(Thing *t) {
         case 0:
             t->act[2]++;
             Dog_ChangeMotion(t, 6, 0.0f);
-            activate_actor_animation_track_banks(t);
+            Actor_SetTrackRestartMarks(t);
             break;
         case 1:
             frames = t->timer1 - 1;
             t->timer1 = frames;
             if ((s16)frames < 0) {
                 choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
-            } else if (!(Thing_IsPlayerHidden(t, target->kind) & 0xFF) && t->targetAngle < 0x2000
+            } else if (!(Enemy_IsPlayerHidden(t, target->kind) & 0xFF) && t->targetAngle < 0x2000
                     && t->targetAngle > -0x2000 &&
                        t->targetDist < 300.0f) {
                 choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
@@ -159,7 +154,7 @@ void Dog_ChaseStep(Thing *t) {
             } else {
                 t->rot[1] += S16_ClampAbs(t->targetAngle, 0x5B);
             }
-            tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow].speed);
+            Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
             break;
         }
         select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(t, 1);
@@ -182,22 +177,22 @@ void Dog_TumbleOffLedgeStep(Thing *t) {
             t->rot[1] += 0x4000;
         }
         Dog_ChangeMotion(t, 0x24, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
         t->noFloor = 1;
-        Char_FindFloor(t, t->pos, 0xFF);
+        Char_FindFloor(&t->actor, t->pos, 0xFF);
         t->pos[1] = t->floorY;
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 1 &&
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1 &&
             (Dog_ClassifyFloorAhead(t) == 0 ||
              Dog_IsPathBlocked(t, 60.0f) != 0)) {
             t->act[2]++;
-            t->unkC82 = 1;
+            t->skipRootMotion = 1;
             Dog_ChangeMotion(t, 0x25, 0.0f);
         }
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             Dog_StartDown(t);
         }
         break;
@@ -213,13 +208,13 @@ void Dog_AmbushRestStep(Thing *t) {
 
     t->moveFlags |= 5;
     t->noFloor = 1;
-    t->unkC82 = 1;
+    t->skipRootMotion = 1;
     switch (t->act[2]) {
     case 0:
         t->act[2] = 2;
         t->visible = 1;
         Dog_ChangeMotion(t, 0x14, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         t->timer3 = random_number(1) & 3;
         t->act[3] = 0;
         break;
@@ -234,27 +229,27 @@ void Dog_AmbushRestStep(Thing *t) {
             t->timer1 = random_number(1) & 3;
         }
         Dog_ChangeMotion(t, t->act[3] + 0x14, blend);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
             frames = t->timer1 - 1;
             t->timer1 = frames;
             if ((s16)frames <= 0) {
                 t->act[2]--;
             }
         }
-        if (gGame.playerNo == get_first_room_owner(t->scenario) && t->act[3] == 0
+        if (gGame.playerNo == get_first_room_owner(t->room) && t->act[3] == 0
                 && gEnemySets[t->set].released != 0) {
             t->act[2]++;
             Dog_ChangeMotion(t, 0x12, 0.0f);
         }
         break;
     case 3:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->unkC2B = 0;
             gEnemySets[t->set].hiddenStep = 0;
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x32);
+            Enemy_SendChangedMessage(t, 0x32);
             Dog_StartAction(t, 1, 0);
         }
         break;
@@ -271,7 +266,7 @@ void Dog_HiddenReturnStep(Thing *t) {
 
     t->moveFlags |= 5;
     t->noFloor = 1;
-    t->unkC82 = 1;
+    t->skipRootMotion = 1;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -280,12 +275,12 @@ void Dog_HiddenReturnStep(Thing *t) {
         t->hp = t->maxHp;
         t->knockDown = 0;
         gEnemySets[t->set].dead = 0;
-        refresh_actor_control_and_snapshot_current_substate_candidate(t);
+        Enemy_StartReactionTimer(t);
         break;
     case 1:
         if (gEnemySetTimer[t->set] == 0xFF) {
-            record = lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(
-                t->scenario, dog->unkB99, t->params[9]);
+            record = Epp_LookUpRespawnPoint(
+                t->room, dog->unkB99, t->params[9]);
             if (record != NULL) {
                 t->pos[0] = record->pos[0];
                 t->pos[1] = record->pos[1];
@@ -295,7 +290,7 @@ void Dog_HiddenReturnStep(Thing *t) {
             } else {
                 Dog_StartAction(t, 1, 0);
             }
-            if (t->act[0] == 5) {
+            if (t->act[0] == DOG_ACT_RUN_HIDDEN_ACTION) {
                 step = t->act[1] + 1;
                 t->unkC2B = step;
                 gEnemySets[t->set].hiddenStep = step;
@@ -303,7 +298,7 @@ void Dog_HiddenReturnStep(Thing *t) {
                 t->unkC2B = 0;
                 gEnemySets[t->set].hiddenStep = 0;
             }
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x32);
+            Enemy_SendChangedMessage(t, 0x32);
         }
         break;
     }
@@ -317,12 +312,12 @@ void Dog_MoveByMotionStep(Thing *t) {
     f32 scale[16];
 
     flmatInit(rot);
-    if (t->act[0] == 3 && t->act[1] == 5) {
-        func_340310(0, t->rot[1], 0, rot);
+    if (t->act[0] == DOG_ACT_RUN_HURT_ACTION && t->act[1] == 5) {
+        Mtx_SetAngles(0, t->rot[1], 0, (Mat44 *)rot);
     } else {
-        func_340310(t->rot[0], t->rot[1], t->rot[2], rot);
+        Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)rot);
     }
-    if (t->act[0] == 5 && t->act[1] == 3) {
+    if (t->act[0] == DOG_ACT_RUN_HIDDEN_ACTION && t->act[1] == 3) {
         flmatMakeScale(scale, t->unkC40, 1.0f, t->unkC40);
         flmatMul33_2(rot, scale);
     } else if (!(t->moveFlags & 8)) {
@@ -335,8 +330,8 @@ void Dog_MoveByMotionStep(Thing *t) {
     dog->vel.y *= t->moveScale;
     dog->vel.z *= t->moveScale;
     t->pos[0] += dog->vel.x;
-    t->pos[1] = IdF32(t->pos[1] + dog->vel.y);
-    t->pos[2] = IdF32(t->pos[2] + dog->vel.z);
+    t->pos[1] = Identity_F32(t->pos[1] + dog->vel.y);
+    t->pos[2] = Identity_F32(t->pos[2] + dog->vel.z);
 }
 
 /* Tells whether a wall is within the given distance of the dog in the direction it moves.
@@ -351,11 +346,11 @@ s32 Dog_IsPathBlocked(Thing *t, f32 length) {
     if (length == 0.0f) {
         return 0;
     }
-    if (t->act[0] == 2 && t->act[1] == 0 && t->act[2] == 5) {
+    if (t->act[0] == DOG_ACT_ATTACK && t->act[1] == 0 && t->act[2] == 5) {
         dir.x = dog->unkD0C[0];
         dir.y = 0.0f;
         dir.z = dog->unkD0C[2];
-    } else if (t->act[0] == 3 && t->act[1] == 5 && t->act[2] == 1) {
+    } else if (t->act[0] == DOG_ACT_RUN_HURT_ACTION && t->act[1] == 5 && t->act[2] == 1) {
         dir.x = dog->vel.x;
         dir.y = 0.0f;
         dir.z = dog->vel.z;
@@ -367,7 +362,7 @@ s32 Dog_IsPathBlocked(Thing *t, f32 length) {
         return 0;
     }
     Vec3_Scale(&dir.x, &dir.x, length / len);
-    func_003404F0(&end.x, &dir.x, t->pos);
+    Vec3_Add(&end.x, &dir.x, t->pos);
     return Coll_IsBlockedOnGrid0(t->pos, &end.x, 0x20FFFF, 0, &hit) != 0;
 }
 
@@ -393,11 +388,11 @@ s16 Dog_CountWallTurnFrames(Thing *t, s16 *turnStep) {
         return 0;
     }
     Vec3_Scale(&step.x, &dog->vel.x, 120.0f / len);
-    func_003404F0(&end.x, &step.x, t->pos);
+    Vec3_Add(&end.x, &step.x, t->pos);
     if (Grid_ShortenSegment(
             t->pos, &end.x, &hit.x, &normal.x, 0x20FFFF, 0, &kind) != 0) {
-        wallAngle = func_00346C50(&normal.x, &origin.x);
-        diff = func_00346C50(t->pos, &hit.x) - wallAngle;
+        wallAngle = Geom_HeadingTo(&normal.x, &origin.x);
+        diff = Geom_HeadingTo(t->pos, &hit.x) - wallAngle;
         speed = gFrameStep * 0x50;
         if (diff < 0) {
             steps = (diff + 0x4000) / speed + 10;
@@ -431,12 +426,12 @@ s32 Dog_StartWallTurn(Thing *t, s16 *turnStep) {
         return 0;
     }
     Vec3_Scale(&step.x, &dog->vel.x, 150.0f / len);
-    func_003404F0(&end.x, &step.x, t->pos);
+    Vec3_Add(&end.x, &step.x, t->pos);
     if (Grid_ShortenSegment(
             t->pos, &end.x, &hit.x, &normal.x, 0x20FFFF, 0, &kind) != 0) {
         if (t->targetAngle < 0x4000 && t->targetAngle > -0x4000) {
-            wallAngle = func_00346C50(&normal.x, &origin.x);
-            diff = func_00346C50(t->pos, &hit.x) - wallAngle;
+            wallAngle = Geom_HeadingTo(&normal.x, &origin.x);
+            diff = Geom_HeadingTo(t->pos, &hit.x) - wallAngle;
             speed = gFrameStep * 0x139;
             if (diff < 0) {
                 Dog_ChangeMotion(t, 0xA, 0.0f);
@@ -447,7 +442,7 @@ s32 Dog_StartWallTurn(Thing *t, s16 *turnStep) {
                 t->timer3 = (0x4000 - diff) / speed + 10;
                 *turnStep = speed;
             }
-            activate_actor_animation_track_banks(t);
+            Actor_SetTrackRestartMarks(t);
             return 2;
         }
         return 1;
@@ -455,7 +450,7 @@ s32 Dog_StartWallTurn(Thing *t, s16 *turnStep) {
     return 0;
 }
 
-s32 Thing_PickTarget(Thing *t, s32 range);
+s32 Enemy_PickTarget(Thing *t, s32 range);
 
 /* Action 1, step 1: walks with motion 5 (half the wait and then the rest, each lengthened by the motion's unk8 when
    it was not already playing). It idles once the wait is over at frame 70, chases a target in range, turns away from a
@@ -469,7 +464,7 @@ void Dog_MoveStep1(Thing *t) {
     case 0:
         t->act[2]++;
         Dog_ChangeMotion(t, 5, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         if (t->motion != 5) {
             t->timer2 = t->timer1 / 2;
             t->timer1 += (s16)t->motionTracks[0].unk8;
@@ -479,23 +474,23 @@ void Dog_MoveStep1(Thing *t) {
         }
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow].speed);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
         if (--t->timer1 < 0 && t->motionTracks[0].frame == 70.0f) {
             Dog_PickIdleStep(t);
-        } else if (Thing_PickTarget(t, 0xFA)) {
+        } else if (Enemy_PickTarget(t, 0xFA)) {
             Dog_StartMoveStep3(t);
         } else {
             t->timer3 = Dog_CountWallTurnFrames(t, &turn);
             if (t->timer3 > 0) {
                 t->act[2] = 3;
-                t->unk9A = turn;
+                t->turnStep = turn;
             } else if (t->timer1 == t->timer2) {
                 t->act[2] = 4;
             t->timer3 = 180 / gFrameStep;
             if (t->timer2 & 1) {
-                t->unk9A = gFrameStep * 80;
+                t->turnStep = gFrameStep * 80;
             } else {
-                t->unk9A = gFrameStep * -80;
+                t->turnStep = gFrameStep * -80;
             }
             }
         }
@@ -505,15 +500,15 @@ void Dog_MoveStep1(Thing *t) {
         if (--t->timer3 < 0) {
             t->act[2] = 1;
         } else {
-            t->rot[1] += t->unk9A;
+            t->rot[1] += t->turnStep;
         }
-        tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow].speed);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
         break;
     }
     if (t->act[2] == 3 || t->act[2] == 4) {
-        if (t->unk9A > 0) {
+        if (t->turnStep > 0) {
             select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(t, 2);
-        } else if (t->unk9A < 0) {
+        } else if (t->turnStep < 0) {
             select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(t, 3);
         } else {
             select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(t, 0);
@@ -523,17 +518,7 @@ void Dog_MoveStep1(Thing *t) {
     }
 }
 
-/* The head-track members of the dog. */
-typedef struct {
-    u8 pad0[0xD02];
-    s16 trackTimer;     /* 0xD02 */
-    s16 stepX;          /* 0xD04 */
-    s16 stepY;          /* 0xD06 */
-    s16 curX;           /* 0xD08 */
-    s16 curY;           /* 0xD0A */
-} DogTrackView;
 
-extern f32 kTwoPi;
 #define CONV(x) (u16)(s16)(s32)(0.5f + 65536.0f * (x) / 6.2831855f)
 void flCalcTransSISub(FlBone *b, f32 *parent, f32 sx, f32 sy, f32 sz);
 
@@ -569,17 +554,15 @@ void Dog_StepHeadTrack(Thing *t, s16 *angles) {
     angles[1] = v->curY;
     angles[0] = 0;
     bones = (FlBone **)((Slot1468 *)t->model)->blockTable;
-    func_00340310(angles[0] / 2 + CONV(bones[16]->cur[1][0]), angles[1] / 2 + CONV(bones[16]->cur[1][1]),
+    Mtx_SetAngles(angles[0] / 2 + CONV(bones[16]->cur[1][0]), angles[1] / 2 + CONV(bones[16]->cur[1][1]),
                   CONV(bones[16]->cur[1][2]), (Mat44 *)bones[16]->local);
     flCalcTransSISub(bones[16], (f32 *)bones[5], bones[5]->cur[0][0], bones[5]->cur[0][1], bones[5]->cur[0][2]);
-    func_00340310(angles[0] + CONV(bones[17]->cur[1][0]), angles[1] + CONV(bones[17]->cur[1][1]),
+    Mtx_SetAngles(angles[0] + CONV(bones[17]->cur[1][0]), angles[1] + CONV(bones[17]->cur[1][1]),
                   CONV(bones[17]->cur[1][2]), (Mat44 *)bones[17]->local);
     flCalcTransSISub(bones[17], (f32 *)bones[16], bones[16]->cur[0][0], bones[16]->cur[0][1], bones[16]->cur[0][2]);
 }
 #undef CONV
 
-extern Vec3 D_006DA9B0;
-extern f32 kTinyX;
 f32 Coll_GetFloorHeight(f32 *pos, u8 *kind, s32 mask);
 
 /* Pitches rot[0] to the floor's slope 60 units ahead while the dog moves. On a floor of kind 1 (here or ahead)
@@ -600,7 +583,7 @@ void Dog_PitchToSlope(Thing *t) {
     f32 hyp;
     f32 angle;
 
-    if (t->noFloor == 1 && t->act[0] != 2) {
+    if (t->noFloor == 1 && t->act[0] != DOG_ACT_ATTACK) {
         return;
     }
     if (flvecCalcLength(t->vel) <= 0.0f) {
@@ -608,7 +591,7 @@ void Dog_PitchToSlope(Thing *t) {
     }
     here = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
     flvecRotY(&ofs.x, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
-    func_003404F0(&ahead.x, &ofs.x, t->pos);
+    Vec3_Add(&ahead.x, &ofs.x, t->pos);
     ahead.y = Coll_GetFloorHeight(&ahead.x, &kindAhead, 0xFF);
     if (kind == 0xFF || kindAhead == 0xFF) {
         return;

@@ -67,25 +67,25 @@ int SFMPS_Pause(void) {
 /* Reports an error: the splitter's buffers are not reached through the module table. */
 // src: DW4 src/cri/sfmps.c SFMPS_GetWrite
 void SFMPS_GetWrite(SfdPly *hn) {
-    sfd_ReportError(hn, 0xFF000D0B);
+    SFLIB_SetErr(hn, 0xFF000D0B);
 }
 
 /* Reports the same error. */
 // src: DW4 src/cri/sfmps.c SFMPS_AddWrite
 void SFMPS_AddWrite(SfdPly *hn) {
-    sfd_ReportError(hn, 0xFF000D0B);
+    SFLIB_SetErr(hn, 0xFF000D0B);
 }
 
 /* Reports the same error. */
 // src: DW4 src/cri/sfmps.c SFMPS_GetRead
 void SFMPS_GetRead(SfdPly *hn) {
-    sfd_ReportError(hn, 0xFF000D0B);
+    SFLIB_SetErr(hn, 0xFF000D0B);
 }
 
 /* Reports the same error. */
 // src: DW4 src/cri/sfmps.c SFMPS_AddRead
 void SFMPS_AddRead(SfdPly *hn) {
-    sfd_ReportError(hn, 0xFF000D0B);
+    SFLIB_SetErr(hn, 0xFF000D0B);
 }
 
 /* Would set a packet length of the movie's own: empty in this version. */

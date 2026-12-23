@@ -16,7 +16,7 @@
 int SFD_EntrySeek(void *sfd, SfdRec *rec)  {
     SfdPly *h = sfd;
     if (SFLIB_CheckHn(h) != 0) {
-        return sfd_ReportError(0, 0xFF000151);
+        return SFLIB_SetErr(0, 0xFF000151);
     }
     h->see.rec = rec;
     return 0;

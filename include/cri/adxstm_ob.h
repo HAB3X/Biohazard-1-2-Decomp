@@ -58,7 +58,7 @@ typedef struct AdxStmObj {
 } AdxStmObj;
 
 void ADXT_SetupRtimeNumStm(int num);
-void ADXSTMF_SetRtimNum(int num);
+void ADXT_SetupNrmlNumStm(int num);
 int ADXSTM_Init(void);
 void ADXSTM_Reset(void);
 void ADXSTM_Finish(void);

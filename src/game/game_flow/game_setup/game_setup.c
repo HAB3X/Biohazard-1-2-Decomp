@@ -13,20 +13,29 @@
 #include "object.h"
 #include "message.h"
 #include "gamedecl.h"
+#include "room_change_decls.h"
+#include "engine_models_and_animation_decls.h"
+#include "engine_starting_up_decls.h"
+#include "engine_text_decls.h"
+#include "game_enemies_crowd_decls.h"
+#include "game_enemies_placement_decls.h"
+#include "game_game_flow_game_setup_decls.h"
+#include "game_rooms_lights_decls.h"
+#include "game_rooms_objects_decls.h"
+#include "game_scripts_decls.h"
+#include "offline_mode_decls.h"
+#include "menus_inventory_map_and_files_decls.h"
 
 extern s8 D_0023BE28, D_0023BE29, D_0023BE30, D_0023BE31;
 extern u8 gCharacterModelSlots[0xA340];
 extern u8 D_003F3090[0xCC10];
 extern u8 D_0042A2C0[0x3FC50];
-extern u8 D_00469F10[0x6180];
 extern u8 D_00389750[0xA048];
 #ifdef VERSION_F2
 extern u8 D_0039A3D0[0x15A70];
 #else
 extern u8 D_0039A3D0[0x129B0];
 #endif
-extern u8 D_004BDA30[0x60];
-extern u8 D_004BD990[0xA0];
 #ifdef VERSION_F2
 extern u8 D_00470090[0x7550];
 #else
@@ -36,77 +45,14 @@ extern u8 D_003BB520[0x2090];
 extern u8 D_003B9490[0x2090];
 extern u8 D_0070E4D0[0x14];
 extern u8 *D_006D8630[];
-void reset_packet_groups_in_use(void);
-void reset_memory_handles_in_use(void);
-void func_001B0230(void);
-void func_001B02B0(void);
-void zero_motion_stores_reset_id_map(void);
-void DrawCb_Init(void);
-void DrawCb_Reset(void);
-void init_cached_render_mode(s32 i);
-void clear_room_owned_entity_registry_and_pending_message_buffers(void);
-void clear_all_eight_primary_actor_slots_8700_bytes_candidate(void);
-void Job_RunAndCleanAll(void);
-void func_0067ED70(void);
-void RoomSound_ClearData(void);
-void func_0067B520(void);
-void Crowd_ClearFigures(void);
-void clear_single_room_navigation_banks(void);
-void clear_sixty_four_auxiliary_actor_persistent_descriptors(void);
-void func_00651E10(s32 a);
-void Msg_ClearQueue(void);
-void clear_all_four_room_sound_work_records(void);
-void load_voice_archive_slot(s32 player, u8 kind);
-void load_actor_weapon_sound_bank_sync(DrawObjFull *obj);
-void load_actor_voice_bank_slot4_plus(DrawObjFull *obj);
-void initialize_scenario_resource_records_tables_and_actor_grants_candidate(void);
-void func_0067B2C0(void);
-void func_001D5200(void);
-void clear_position_records(void);
-void func_0060DE80(void);
-void Loading_DrawPictureThrice(void);
-void load_effect_texture_list(void);
-void load_default_texture_list_at_key_2500(void);
 s32 Character_LoadDataBlock(DrawObjFull *o, s8 table, s32 index);
-void func_00347580(DrawObjFull *obj, u8 kind);
-void load_common_player_motion_once(void);
-void load_scenario_motion_table(u8 room);
-void load_scenario_effects(void);
-void load_room_object_textures(u16 room);
-void load_room_object_model(u8 room);
-void close_sound_bank_loader(void);
-void Script_StartIdleThreads(void);
-void refresh_spk_spm_resource_tables(void);
-void CharModel_EnsureSlot(s32 slot, DrawObjFull *obj);
-void reload_motion_banks_on_room_change(void);
-void func_001B1E70(void);
-void reconcile_enemy_asset_caches(void);
-void load_room_npc_models(void);
-void instantiate_enabled_auxiliary_actor_descriptors_for_room_policy(void);
-void load_relocate_dispatch_room_sections(void);
-void Player_RunPendingInteraction(void);
-void Players_RoomStart(void);
-void ItemObj_RemakeRoom(void);
-void RoomObj_SetUpRoom(void);
-void init_room_sound_records_and_cue(void);
-void invoke_overlay_810F40_in_mode1(void);
+void Char_DataLoadHook(DrawObjFull *obj, u8 kind);
 #ifdef VERSION_F2
-void mark_room_seen(u16 room);
 #else
-void mark_room_seen(u16 a);
 #endif
-void clear_text_queue_and_unregister(void);
-void func_003419C0(void);
-void Enemy_SaveRoomToSets(void);
-void func_00652360(void);
-void Room_ReleaseModelsForChange(s32 keep);
-void clear_resource_selectors_reset_ids(void);
 #ifdef VERSION_F2
 void func_1B2B20(void);
-void func_006965E0(void);
 void func_00662DC0(void);
-void func_006402B0(void);
-void func_00688AE0(void);
 void func_34AC40(void);
 void func_1B8E30(void);
 void func_1DABC0(DrawObjFull *o);
@@ -131,28 +77,28 @@ void Game_ClearAllSubsystems(void) {
     memset(D_00470090, 0, sizeof(D_00470090));
     memset(D_003BB520, 0, sizeof(D_003BB520));
     memset(D_003B9490, 0, sizeof(D_003B9490));
-    clear_all_eight_primary_actor_slots_8700_bytes_candidate();
-    func_00651040();
-    func_00687E90();
-    func_00560880();
+    Char_ClearPlayerTable();
+    NpcPool_Clear();
+    Enemy_EmptyPool();
+    reset_pool_of_64_records();
     Shot_ResetPool();
     SoundSlot_ResetPool();
     Zone_ResetPool();
-    reset_model_slot_bindings_styles_and_sixteen_interaction_records_candidate();
+    Room_ClearWork();
     init_in_game_menu();
     Effect_ResetPool();
     Task_ResetPool();
     Job_RunAndCleanAll();
     Job_ClearLargeRecords();
-    func_0067ED70();
-    reset_runtime_route_point_records_and_count_candidate();
+    Lights_Init();
+    Route_ResetPointRecords();
     RoomSound_ClearData();
-    func_0067B520();
+    clear_room_grid_and_counters();
     Crowd_ClearFigures();
     if (is_session_offline() == 1) {
         clear_single_room_navigation_banks();
     }
-    clear_sixty_four_auxiliary_actor_persistent_descriptors();
+    Npc_ClearPersistentTable();
     func_00651E10(0xFF);
     memset(D_0070E4D0, 0xFF, sizeof(D_0070E4D0));
     Msg_ClearQueue();
@@ -169,8 +115,8 @@ void func_005BA2B0(void) {
     reset_packet_groups_in_use();
     reset_memory_handles_in_use();
     zero_motion_stores_reset_id_map();
-    func_001B0230();
-    func_001B02B0();
+    NodeBlocks_Reset();
+    Materials_Clear();
     DrawCb_Init();
     DrawCb_Reset();
     gOptions.unk18 = 0;
@@ -193,16 +139,17 @@ void func_005BA2B0(void) {
     set_background_colour(0);
     init_cached_render_mode(0);
     flCompact();
-    clear_room_owned_entity_registry_and_pending_message_buffers();
+    Room_ClearActorRegistry();
 }
 
 /* Sets the scenario from the boot information (what the menus chose) and the room to 0.
    Both games. */
 void Scenario_SetFromBootInfo(GameState *g) {
     gOptions.room = 0;
-    gOptions.scenario = gBootInfo[3];
+    gOptions.scenario = gBootInfo.scenario;
 }
 
+/* NOT USED BY FILE 2: its own is in game/game_flow/game_setup/scenario_load_f2.c. */
 /* File 1: loads what a scenario needs before it starts: the players' voices, models and motions, the scenario's
    enemy, route, message and door files and its scripts. File 2 has its own in scenario_load_f2.c.
    File 1 only. */
@@ -226,21 +173,21 @@ void Scenario_LoadAllResources(void) {
         load_actor_weapon_sound_bank_sync(obj);
         load_actor_voice_bank_slot4_plus(obj);
     }
-    func_001AFBB0();
-    reset_actor_progression_modifiers_for_configured_actor_count_candidate();
-    initialize_scenario_resource_records_tables_and_actor_grants_candidate();
-    func_0067B2C0();
+    Players_AssignPads();
+    Players_ResetAllProgress();
+    Scenario_ReloadItemSlots();
+    RoomObjects_InitScenario();
     decode_npc_set_file_to_spawns();
-    load_scenario_emd_records_and_expand_selected_spawn_group_candidate();
+    Placement_LoadEnemyList();
     load_room_script();
     Script_RunRoomRoutine1();
     load_single_player_script();
-    cache_ten_localized_resource_strings_in_bounded_slots_candidate();
+    Prompt_CachePromptStrings();
     load_scenario_message_binary();
     load_scenario_rtp_route_buffer();
     load_scenario_enemy_placement_epp();
     release_assets_by_key_range(0x2600, 2);
-    func_001D5200();
+    StatusScreen_LoadTextures();
     flCompact();
     load_door_records();
     clear_position_records();
@@ -284,7 +231,7 @@ void Scenario_LoadPlayerAndRoomAssets(void) {
     for (obj = gPlayers, i = 0; i < (s32)D_0023BE14; i++, obj++) {
         CharModel_EnsureSlot(i, obj);
         if (gOptions.useArchives == 0 && Character_LoadDataBlock(obj, 0, obj->character) != 0) {
-            func_00347580(obj, obj->kind);
+            Char_DataLoadHook(obj, obj->kind);
         }
         if (is_session_submode_1_or_2() == 1) {
             get_session_mode_byte();
@@ -346,52 +293,48 @@ void Room_FinishLoading(void) {
 #ifdef VERSION_F2
     func_1B2B20();
 #else
-    func_001B1E70();
+    RoomEnemies_CollectKinds();
 #endif
     reconcile_enemy_asset_caches();
 #ifdef VERSION_F2
-    func_006965E0();
+    Placement_SetUpRoomEnemies();
 #else
-    instantiate_current_room_and_admitted_remote_emd_actor_nodes_and_sound_set_candidate();
+    Placement_CreateRoomEnemies();
 #endif
     flCompact();
     load_room_npc_models();
 #ifdef VERSION_F2
     func_00662DC0();
 #else
-    instantiate_enabled_auxiliary_actor_descriptors_for_room_policy();
+    Npc_PlaceFromScenario();
 #endif
     flCompact();
     rebuild_target_distance_bearing_admission_caches_and_sorted_lists_candidate();
     Char_ClearRequestsAndPushWalls();
-    func_006897A0();
+    Enemy_UpdateAll();
     load_relocate_dispatch_room_sections();
     Player_RunPendingInteraction();
     flCompact();
-#ifdef VERSION_F2
-    func_006402B0();
-#else
     Players_RoomStart();
-#endif
-    ItemObj_RemakeRoom();
+    ItemActor_RemakeRoom();
 #ifdef VERSION_F2
     func_00688AE0();
 #else
-    RoomObj_SetUpRoom();
+    Grid_SetUpRoom();
 #endif
-    func_00651340();
+    Npcs_RunFrame();
     Players_Update();
     Players_PoseSkeletons();
     Npcs_PoseSkeletons();
     Enemies_PoseSkeletons();
-    postprocess_eight_actor_slots_room_motion_state_and_authority_statistics_candidate();
-    func_00651660();
+    Players_AfterUpdate();
+    Actors_UpdateInOurRoom();
 #ifdef VERSION_F2
     func_34AC40();
 #else
-    func_003478F0();
+    Movie_SetFullScreenVram();
 #endif
-    initialize_scene_texture_color_and_render_program_workers_candidate();
+    Scenario_StartRenderWorkers();
 #ifdef VERSION_F2
     func_1B8E30();
     for (i = 0, p = gPlayers; i < 8; i++, p++) {
@@ -421,7 +364,7 @@ void Room_ClearForLeaving(void) {
     DrawObjFull *o;
 
     clear_text_queue_and_unregister();
-    func_003419C0();
+    Effect_ReleaseMovie();
     for (i = 0, o = gPlayers; i < (s32)D_0023BE14; i++, o++) {
         o->visible = 0;
     }
@@ -453,9 +396,9 @@ void Room_ClearForLeaving(void) {
     Task_ResetPool();
     Job_RunAndCleanAll();
     Job_ClearLargeRecords();
-    reset_runtime_route_point_records_and_count_candidate();
+    Route_ResetPointRecords();
     RoomSound_ClearData();
-    func_0067B520();
+    clear_room_grid_and_counters();
     Crowd_ClearFigures();
     Char_ClearRequestsAndPushWalls();
     if (is_session_offline() == 1) {

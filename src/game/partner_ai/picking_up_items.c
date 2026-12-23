@@ -3,53 +3,40 @@
 /* SINGLE.BIN, the computer-controlled partner: which of the room's items it wants, whether it has room for one, what it
    gives up for it, and picking it up. */
 #include "partner_ai.h"
+#include "game_items_decls.h"
+#include "game_partner_ai_decls.h"
+#include "picking_up_items_decls.h"
+#include "options.h"
+#include "enums/character.h"
 
 void select_nearby_unclaimed_room_record(DrawObjFull *obj);
-s32 test_resource_contact_actor_selector_and_expected_boolean_candidate(Zone *z, DrawObjFull *obj);
-s32 Item_CanTake(u8 who, u8 item);
-s32 Char_GetItemRoom(DrawObjFull *obj);
-s32 count_category_special_bank_capacity_for_active_resource_content_candidate(DrawObjFull *obj, s32 item);
+s32 test_zone_who_matches(Zone *z, DrawObjFull *obj);
 s32 classify_item_capacity_or_combine(DrawObjFull *obj, u8 item, u8 *at);
-extern u8 D_00839D20[][5];      /* per character: the order plan_single_inventory_keep_or_replace gives items up in */
 extern s32 (*D_0083A1D0[])(DrawObjFull *obj, u8 *drop, s32 n);
 s32 classify_single_item_combine_or_consume(DrawObjFull *obj, u8 item, u8 *at);
 
-#ifdef VERSION_F2
-s32 can_partner_use_item_entry(DrawObjFull *obj, ItemSlot *it);
-#endif
-
-void Char_AddItem(DrawObjFull *obj, u8 slot);
-void Char_AddExtraItem(DrawObjFull *obj, u8 slot);
-void ItemSlot_UseUp(u8 slot);
-ItemSlot *ItemPlace_Take(s16 place);
-s8 ItemSlot_PickUp(u8 item, u8 who);
-s8 exchange_world_and_owned_resource_metadata_candidate(u8 item, u8 at);
-s8 swap_owned_resource_contents_preserving_slot_ids_and_owners_candidate(u8 item, u8 at);
-extern u16 D_00389690[];        /* items given */
+s8 ItemSlot_SwapContents(u8 item, u8 at);
 s32 acquire_char6_extra_item(DrawObjFull *obj, u8 item, u8 at);
-void ItemSlot_Release(u8 item, u8 who);
 
-/* Whether the partner can take item: 1 it has room (Char_GetItemRoom, two for 0x20000 items),
-   3 character 6 in her extra slots, 4 it combines (3) with one it has (in *at), 2 by using up an
-   item of its own; 0 not. */
-/* Whether the partner can take item: 1 when it has room, 3 when character 6's extra slots have room, 4 when it
-   combines with a carried item (stored in *at), 2 when dropping one of its items would make room, 0 when it cannot.
+/* Whether the partner can take item: 1 when it has room (Char_GetItemRoom, two for 0x20000 items), 3 when character
+   6's extra slots have room, 4 when it combines with a carried item (stored in *at), 2 when giving up one of its own
+   items would make room, 0 when it cannot.
    Both games. */
-#ifdef NON_MATCHING   /* 6 words off: the original gives the first loop's counter at's saved register and keeps its slot pointer in k's */
-static inline s32 S32Val(s32 v) { return v; }
-/* Both games. */
 s32 classify_item_capacity_or_combine(DrawObjFull *obj, u8 item, u8 *at) {
-    s32 need = ItemSlot_TestFlags(item, 0x20000) != 0 ? 2 : 1;
-    s32 room = Char_GetItemRoom(obj);
+    s32 need;
+    s32 i;      /* match: declared before room; any later and the saved registers come out in another order */
+    s32 room;
     s32 extra;
-    s32 i;
     u8 k;
+    u8 *p;
 
+    need = ItemSlot_TestFlags(item, 0x20000) != 0 ? 2 : 1;
+    room = Char_GetItemRoom(obj);
     if (room >= need) {
         return 1;
     }
-    if (obj->character == 6) {
-        extra = count_category_special_bank_capacity_for_active_resource_content_candidate(obj, item);
+    if (obj->character == CHARACTER_YOKO) {
+        extra = Char_ExtraRoomForItem(obj, item);
         if (extra >= need) {
             return 3;
         }
@@ -60,24 +47,33 @@ s32 classify_item_capacity_or_combine(DrawObjFull *obj, u8 item, u8 *at) {
         return 4;
     }
     for (i = 0; i < 4; i++) {
-        if (obj->items[i] != 0 && ItemSlot_GetInfo(obj->items[i])[0x15] <= 0 &&
-            S32Val((ItemSlot_TestFlags(obj->items[i], 0x20000) != 0 ? 2 : 1)) + S32Val(room) >= need) {
-            return 2;
+        p = &obj->items[i];
+        if (*p != 0 && ItemSlot_GetInfo(*p)[0x15] <= 0) {
+            s32 n;
+
+            n = ItemSlot_TestFlags(*p, 0x20000) != 0 ? 2 : 1;
+            if (n + room >= need) {
+                return 2;
+            }
         }
     }
-    if (obj->character == 6) {
+    if (obj->character == CHARACTER_YOKO) {
         for (i = 0; i < 4; i++) {
-            if (obj->items[i] != 0 && ItemSlot_GetInfo(obj->extraItems[i + 1])[0x15] <= 0 &&
-                S32Val((ItemSlot_TestFlags(obj->extraItems[i + 1], 0x20000) != 0 ? 2 : 1)) + S32Val(extra) >= need) {
-                return 2;
+            if (obj->items[i] != 0 && ItemSlot_GetInfo(obj->extraItems[i + 1])[0x15] <= 0) {
+                s32 n;
+
+                n = ItemSlot_TestFlags(obj->extraItems[i + 1], 0x20000) != 0 ? 2 : 1;
+                if (n + extra >= need) {
+                    return 2;
+                }
             }
         }
     }
     return 0;
 }
-#endif
 
-/* @bug: r is read by the rules loop even when classify_single_item_combine_or_consume (File 2: find_weapon_taking_ammo) never set it. */
+/* @bug: r is read by the rules loop even when classify_single_item_combine_or_consume (File 2: find_weapon_taking_ammo)
+   never set it. */
 /* match: only -O4 keeps this function's local array addresses as the original does. */
 #pragma push
 #pragma optimization_level 4
@@ -119,13 +115,13 @@ s32 plan_single_inventory_keep_or_replace(DrawObjFull *obj, u8 item, u8 *at) {
         return 0;
     }
 #ifdef VERSION_F2
-    room = obj->character == 6 ? 8 : 4;
+    room = obj->character == CHARACTER_YOKO ? 8 : 4;
     count = flatten_single_actor_carried_item_ids(obj, items, 9);
     memset(keep, 0, 9);
 #else
     memset(drop, 0, 9);
     memset(keep, 0, 9);
-    room = obj->character == 6 ? 8 : 4;
+    room = obj->character == CHARACTER_YOKO ? 8 : 4;
     count = flatten_single_actor_carried_item_ids(obj, items);
 #endif
     for (i = 0; i < count; i++) {
@@ -314,17 +310,20 @@ s32 plan_single_inventory_keep_or_replace(DrawObjFull *obj, u8 item, u8 *at) {
 
 #pragma pop
 
-/* match: the owner read as u16
+/* Picks the first item zone in the list whose item lies free in our room, may go to this partner and fits its
+   inventory (classify_item_capacity_or_combine); returns how it fits (0 none) and the zone in *found.
+   match: the owner read as u16
    Both games. */
-s8 select_single_inventory_from_region_list(DrawObjFull *obj, Zone **zones, s32 n, Zone **found, u8 *at) {
+s8 Partner_FindItemInZones(DrawObjFull *obj, Zone **zones, s32 n, Zone **found, u8 *at) {
     s8 r = 0;
     u8 k;
     s32 i;
     Zone *z;
     ItemSlot *it;
 
-#ifdef VERSION_F2   /* File 2: not with flag 0x2000000 or its unk10BA 1, and asks can_partner_use_item_entry instead of the item's
-                       info byte 0x16 */
+/* File 2: not with flag 0x2000000 or its unk10BA 1, and asks can_partner_use_item_entry instead of the item's info
+   byte 0x16 */
+#ifdef VERSION_F2
     if (obj->flags & 0x2000000) {
         return 0;
     }
@@ -346,7 +345,7 @@ s8 select_single_inventory_from_region_list(DrawObjFull *obj, Zone **zones, s32 
         if (k == 0 || *(s8 *)it == 0 || *(u16 *)&it->owner != 0) {
             continue;
         }
-        if (!test_resource_contact_actor_selector_and_expected_boolean_candidate(z, obj)) {
+        if (!test_zone_who_matches(z, obj)) {
             continue;
         }
 #ifdef VERSION_F2
@@ -388,7 +387,7 @@ s32 Partner_TakeItem(DrawObjFull *obj, u8 item, s16 floor) {
     u8 drop;
     s32 i;
     u8 *p;
-    s32 extra = obj->character == 6 ? (s16)count_category_special_bank_capacity_for_active_resource_content_candidate(
+    s32 extra = obj->character == CHARACTER_YOKO ? (s16)Char_ExtraRoomForItem(
             obj, item) : 0;
     s32 j;
 
@@ -402,7 +401,7 @@ s32 Partner_TakeItem(DrawObjFull *obj, u8 item, s16 floor) {
                 got = 1;
             }
         }
-        if (obj->character == 6) {
+        if (obj->character == CHARACTER_YOKO) {
             for (j = 0; j < 4; j++) {
                 q = &(obj->extraItems + 1)[j];
                 if (*q != 0 && ItemSlot_GetInfo(*q)[0x15] <= 0 && get_single_inventory_priority_byte(obj, *q) > 0) {
@@ -411,7 +410,7 @@ s32 Partner_TakeItem(DrawObjFull *obj, u8 item, s16 floor) {
                 }
             }
         }
-        if (got != 0 && !remove_actor_inventory_reference_and_detach_selected_instances_candidate(obj, drop)) {
+        if (got != 0 && !Char_LetGoOfItem(obj, drop)) {
             ItemSlot_UseUp(drop);
             how = got;
         }
@@ -517,7 +516,8 @@ s32 classify_single_item_combine_or_consume(DrawObjFull *obj, u8 item, u8 *at) {
     return 0;
 }
 #else
-/* File 2 splits classify_single_item_combine_or_consume in two: does_cure_help_partner the cures, find_weapon_taking_ammo the ammunition. */
+/* File 2 splits classify_single_item_combine_or_consume in two: does_cure_help_partner the cures,
+   find_weapon_taking_ammo the ammunition. */
 typedef struct {
     s16 v[2];
 } ItemIds2;
@@ -527,7 +527,6 @@ typedef struct {
 extern ItemIds6 D_007EFF40;     /* by condition, in the order asked for */
 extern ItemIds10s D_007EFF50;
 extern ItemIds2 D_0024AB58;
-s8 func_00584800(u8 slot);
 
 /* 1 when a cure (item flag 4) helps what ails the partner (bleeding, status 1, the virus level, or health
    under its character's share).
@@ -622,18 +621,25 @@ s32 find_weapon_taking_ammo(DrawObjFull *obj, u8 item, u8 *ammo, u8 *at) {
 }
 #endif
 
-/* File 1 only. */
-static inline u16 U16Val(u16 v) { return v; }
+/* Returns its argument unchanged; keeps the compiler from folding the value away.
+   Both games. */
+static inline u16 Identity_U16(u16 v) { return v; }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* Who did it, as the event log's third value: the character, and in File 2 the character's model with it. */
+#ifdef VERSION_F2
+#define LOG_WHO(o) ((u16)((((o)->character & 0xF) << 12) | ((o)->npcModel & 0xFFF)))
+#else
+#define LOG_WHO(o) ((o)->character)
+#endif
+
 /* The partner takes item (at 0) or combines it with at: from the floor or from the player who
    holds it (unkD92 says which, for the others online).
-   File 1 only. */
-/* match: the result is an s8 (callers cast it anyway), the owner is read through U16Val (a load before the item's other
-   reads), and Log_EventRecordWithValues takes its second argument as u16. */
+   Both games. */
+/* match: the result is an s8 (callers cast it anyway), the owner is read through Identity_U16 (a load before the
+   item's other reads), and Log_EventRecordWithValues takes its second argument as u16. */
 s8 acquire_or_replace_single_inventory_item(DrawObjFull *obj, u8 item, u8 at) {
     s8 r = 0;
-    u16 own = U16Val(gRoomItems[item].owner);
+    u16 own = Identity_U16(gRoomItems[item].owner);
     DrawObjFull *p;
     u8 k;
 
@@ -642,11 +648,11 @@ s8 acquire_or_replace_single_inventory_item(DrawObjFull *obj, u8 item, u8 at) {
             Char_AddItem(obj, item);
             if (own != 0) {
                 p = &gPlayers[own - 1];
-                remove_actor_inventory_reference_and_detach_selected_instances_candidate(p, item);
+                Char_LetGoOfItem(p, item);
                 Char_TidyItems(p);
                 if (is_locally_controlled_actor(p) == 1) {
                     D_0038968E[0]++;
-                    Log_EventRecordWithValues(10, gRoomItems[item].itemId, obj->character);
+                    Log_EventRecordWithValues(10, gRoomItems[item].itemId, LOG_WHO(obj));
                 }
             }
             r = 1;
@@ -661,22 +667,22 @@ s8 acquire_or_replace_single_inventory_item(DrawObjFull *obj, u8 item, u8 at) {
         }
         ItemSlot_PutAway(at);
         if (own == 0) {
-            if ((s8)exchange_world_and_owned_resource_metadata_candidate(item, at) == 1) {
-                if (obj->character == 6) {
+            if ((s8)Item_SwapHeldWithRoomItem(item, at) == 1) {
+                if (obj->character == CHARACTER_YOKO) {
                     k = Char_GetItemPlace(obj, at);
-                    remove_actor_inventory_reference_and_detach_selected_instances_candidate(obj, at);
+                    Char_LetGoOfItem(obj, at);
                     if (k & 0x80) {
                         Char_AddExtraItem(obj, item);
                     } else {
                         Char_AddItem(obj, item);
                     }
                 } else {
-                    remove_actor_inventory_reference_and_detach_selected_instances_candidate(obj, at);
+                    Char_LetGoOfItem(obj, at);
                     Char_AddItem(obj, item);
                 }
                 r = 1;
             }
-        } else if ((s8)swap_owned_resource_contents_preserving_slot_ids_and_owners_candidate(item, at) == 1) {
+        } else if ((s8)ItemSlot_SwapContents(item, at) == 1) {
             r = 1;
             obj->itemEvents |= 4;
             obj->itemA = item;
@@ -684,9 +690,9 @@ s8 acquire_or_replace_single_inventory_item(DrawObjFull *obj, u8 item, u8 at) {
             obj->itemHolder = own;
             if (is_locally_controlled_actor(&gPlayers[own - 1]) == 1) {
                 D_0038968E[0]++;
-                Log_EventRecordWithValues(10, gRoomItems[at].itemId, obj->character);
+                Log_EventRecordWithValues(10, gRoomItems[at].itemId, LOG_WHO(obj));
                 D_00389690[0]++;
-                Log_EventRecordWithValues(11, gRoomItems[item].itemId, obj->character);
+                Log_EventRecordWithValues(11, gRoomItems[item].itemId, LOG_WHO(obj));
             }
         }
     }
@@ -696,7 +702,7 @@ s8 acquire_or_replace_single_inventory_item(DrawObjFull *obj, u8 item, u8 at) {
 /* The partner does what it picked up item for (how: 1 take it, 2 with at, 3, 4 ...), then the
    reservations go; single_inventory_refresh_main_thunk if it did.
    Both games. */
-s32 execute_single_inventory_admission_result_candidate(DrawObjFull *obj, u8 item, u8 at, s8 how) {
+s32 apply_inventory_admission(DrawObjFull *obj, u8 item, u8 at, s8 how) {
     s32 r = 0;
 
 #ifdef VERSION_F2   /* File 2: not with flag 0x2000000 */
@@ -737,7 +743,7 @@ s32 execute_single_inventory_admission_result_candidate(DrawObjFull *obj, u8 ite
     return r;
 }
 
-/* Whether the partner should load the weapon in hand (the ammunition find_compatible_partner_id finds into
+/* Whether the partner should load the weapon in hand (the ammunition Partner_FindReloadItem finds into
    *at): with no enemy, or with few rounds left and its enemy out of D_0083A1F0's range.
  * Both games. */
 s32 select_item_partner_action(DrawObjFull *obj, u8 *item, u8 *at) {
@@ -758,7 +764,7 @@ s32 select_item_partner_action(DrawObjFull *obj, u8 *item, u8 *at) {
 #endif
     if ((u8)obj->dangerEnemy == 0xFF) {
         if (obj->handItem != 0) {
-            a = find_compatible_partner_id(obj, obj->handItem);
+            a = Partner_FindReloadItem(obj, obj->handItem);
             if (a != 0) {
                 r = 1;
                 *item = obj->handItem;
@@ -769,7 +775,7 @@ s32 select_item_partner_action(DrawObjFull *obj, u8 *item, u8 *at) {
         if (obj->handItem == 0) {
             return 0;
         }
-        a = find_compatible_partner_id(obj, obj->handItem);
+        a = Partner_FindReloadItem(obj, obj->handItem);
         if (a != 0 && gRoomItems[obj->handItem].count <= D_0023B980[obj->character]) {
             if (!(gPlayerRelations[obj->kind][(u8)obj->dangerEnemy].dist <= D_0083A1F0[obj->character])) {
                 *item = obj->handItem;
@@ -781,15 +787,141 @@ s32 select_item_partner_action(DrawObjFull *obj, u8 *item, u8 *at) {
     return r;
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+#ifdef VERSION_F2
+/* The partner's requests (inventoryEvents: 1 pick up an item, 2 ..., 4, 8 items, 0x10, and 0x20 for an item the
+   player asks about), each taken once: 1 when one starts its thinking step (7, 8, 9 or 0x10); none while
+   Partner_IsBusy. Request 0x20 is answered first: func_007E74C0 says what to do with the item, which becomes another
+   request and an ad-lib (0xF, or ad-lib 9 through 0x89).
+   File 2 only. */
+s32 Partner_ServiceInventoryEvents(DrawObjFull *obj) {
+    s32 busy = 0;
+    u8 with = 0;
+    u32 say = 0;
+    Zone *found;
+
+    if (Partner_IsBusy(obj)) {
+        busy = 1;
+    }
+    if (busy) {
+        obj->inventoryEvents = 0;
+        return 0;
+    }
+    if (obj->inventoryEvents & 0x40) {
+        obj->inventoryEvents &= ~0x40;
+    } else {
+        obj->itemPlace = 0;
+    }
+    if (obj->inventoryEvents & 0x20) {
+        if (Char_GetItemPlace(obj, obj->f2_unk10B6) != 0xFF) {
+            switch ((s8)func_007E74C0(obj, obj->f2_unk10B6, &with)) {
+            case 0:
+            default:
+                obj->inventoryEvents &= ~0x20;
+                say = 0xF;
+                break;
+            case 1:
+                obj->inventoryEvents &= ~0x20;
+                say = 0x89;
+                break;
+            case 2:
+                obj->inventoryEvents |= 4;
+                say = 0x89;
+                obj->wantItem = obj->f2_unk10B6;
+                break;
+            case 3:
+                obj->inventoryEvents = 8;
+                say = 0x89;
+                obj->wantItem = with;
+                obj->itemPlace = obj->f2_unk10B6;
+                break;
+            case 4:
+                obj->inventoryEvents &= ~0x20;
+                say = 0x89;
+                break;
+            case 5:
+                obj->inventoryEvents = 0x10;
+                say = 0x89;
+                obj->wantItem = obj->f2_unk10B6;
+                break;
+            case 6:
+                obj->inventoryEvents = 0x6C;
+                say = 0x89;
+                obj->wantItem = with;
+                obj->itemPlace = obj->f2_unk10B6;
+                break;
+            }
+        }
+        Partner_QueueAdLib(obj, say);
+    }
+    if (obj->inventoryEvents & 4) {
+        obj->inventoryEvents &= ~4;
+        if (!(obj->status & 8) && obj->act[0] == 1) {
+            if (obj->inventoryEvents & 0x20) {
+                obj->inventoryEvents &= ~0x20;
+                obj->f2_unk10B8 = gOptions.halfRate ? (s32)((u16)random_number(1) % 0x708 + 0x1770) / 2
+                                                    : (u16)random_number(1) % 0x708 + 0x1770;
+                Partner_SetGoal(obj, 8);
+                return 1;
+            }
+            if (obj->f2_unk10B8 == 0 && (s8)Partner_ChooseWeapon(obj, &obj->wantItem)) {
+                obj->inventoryEvents &= ~0x20;
+                Partner_SetGoal(obj, 8);
+                return 1;
+            }
+        }
+    }
+    if (obj->inventoryEvents & 8) {
+        obj->inventoryEvents &= ~8;
+        if (!(obj->status & 8) && obj->act[0] == 1 && (s8)select_item_partner_action(obj, &obj->wantItem,
+                &obj->itemPlace)) {
+            Partner_SetGoal(obj, 9);
+            return 1;
+        }
+    }
+    if (obj->inventoryEvents & 1) {
+        obj->inventoryEvents &= ~1;
+        if (!(obj->status & 8) && obj->act[0] == 1) {
+            if (obj->unk105B == 0) {
+                obj->itemFound = Partner_FindItemInZones(obj, D_0084E0A0, D_0023C264, &found,
+                        &obj->itemPlace);
+                if (obj->itemFound) {
+                    obj->wantItem = found->u.id;
+                    Partner_SetGoal(obj, 7);
+                    return 1;
+                }
+            } else {
+                select_nearby_unclaimed_room_record(obj);
+                if (obj->itemFound) {
+                    Partner_SetGoal(obj, 7);
+                    return 1;
+                }
+            }
+        }
+    }
+    if (obj->inventoryEvents & 2) {
+        obj->inventoryEvents &= ~2;
+        if (obj->act[0] == 1) {
+            service_inventory_auto_actions(obj);
+        }
+    }
+    if (obj->inventoryEvents & 0x10) {
+        obj->inventoryEvents &= ~0x10;
+        if (!(obj->status & 8) && obj->act[0] == 1) {
+            Partner_SetGoal(obj, 0x10);
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
 /* The partner's requests (0x1096: 1 pick up an item, 2 ..., 4, 8 items), each taken once: 1 when
-   one starts its thinking step (7, 8, 9); none while test_single_actor_busy_state.
+   one starts its thinking step (7, 8, 9); none while Partner_IsBusy.
    File 1 only. */
-s32 service_inventory_event_mask(DrawObjFull *obj) {
+s32 Partner_ServiceInventoryEvents(DrawObjFull *obj) {
     s32 busy = 0;
     Zone *found;
 
-    if (test_single_actor_busy_state(obj)) {
+    if (Partner_IsBusy(obj)) {
         busy = 1;
     }
     if (busy) {
@@ -800,17 +932,17 @@ s32 service_inventory_event_mask(DrawObjFull *obj) {
         obj->inventoryEvents &= ~1;
         if (!(obj->status & 8) && obj->act[0] == 1) {
             if (obj->unk105B == 0) {
-                obj->itemFound = select_single_inventory_from_region_list(obj, D_0084E0A0, D_0023C264, &found,
+                obj->itemFound = Partner_FindItemInZones(obj, D_0084E0A0, D_0023C264, &found,
                         &obj->itemPlace);
                 if (obj->itemFound) {
                     obj->wantItem = found->u.id;
-                    set_single_actor_goal_and_clear_nested_state_candidate(obj, 7);
+                    Partner_SetGoal(obj, 7);
                     return 1;
                 }
             } else {
                 select_nearby_unclaimed_room_record(obj);
                 if (obj->itemFound) {
-                    set_single_actor_goal_and_clear_nested_state_candidate(obj, 7);
+                    Partner_SetGoal(obj, 7);
                     return 1;
                 }
             }
@@ -824,9 +956,9 @@ s32 service_inventory_event_mask(DrawObjFull *obj) {
     }
     if (obj->inventoryEvents & 4) {
         obj->inventoryEvents &= ~4;
-        if (!(obj->status & 8) && obj->act[0] == 1 && (s8)select_single_current_inventory_item(obj,
+        if (!(obj->status & 8) && obj->act[0] == 1 && (s8)Partner_ChooseWeapon(obj,
                 (u8 *)&obj->wantItem)) {
-            set_single_actor_goal_and_clear_nested_state_candidate(obj, 8);
+            Partner_SetGoal(obj, 8);
             return 1;
         }
     }
@@ -834,64 +966,66 @@ s32 service_inventory_event_mask(DrawObjFull *obj) {
         obj->inventoryEvents &= ~8;
         if (!(obj->status & 8) && obj->act[0] == 1 && (s8)select_item_partner_action(obj, (u8 *)&obj->wantItem,
                 &obj->itemPlace)) {
-            set_single_actor_goal_and_clear_nested_state_candidate(obj, 9);
+            Partner_SetGoal(obj, 9);
             return 1;
         }
     }
     return 0;
 }
+#endif
 
-/* Thinking step 0 (idle): on first entry set_single_actor_action_and_clear_substates 4; when it isn't moving, service_inventory_event_mask
+/* Thinking step 0 (idle): on first entry Partner_SetAction 4; when it isn't moving,
+   Partner_ServiceInventoryEvents
    on unk1096 (1 if that acted), else back to step 0.
    Both games. */
-s32 run_single_actor_goal_seven_action_four(DrawObjFull *obj) {
+s32 Partner_GoalUseItemA(DrawObjFull *obj) {
     if (obj->thinkStep[0] == 0) {
         obj->thinkStep[0]++;
-        set_single_actor_action_and_clear_substates(obj, 4);
+        Partner_SetAction(obj, 4);
     }
     if (obj->aiStep == 0) {
 #ifdef VERSION_F2
         Partner_QueueAdLib(obj, 0x10);
 #endif
-        if (obj->inventoryEvents != 0 && service_inventory_event_mask(obj) != 0) {
+        if (obj->inventoryEvents != 0 && Partner_ServiceInventoryEvents(obj) != 0) {
             return 1;
         }
-        set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
+        Partner_SetGoal(obj, 0);
     }
     return 0;
 }
 
-/* The same with set_single_actor_action_and_clear_substates 5.
+/* The same with Partner_SetAction 5.
    Both games. */
 s32 run_single_actor_goal_eight_action_five(DrawObjFull *obj) {
     if (obj->thinkStep[0] == 0) {
         obj->thinkStep[0]++;
-        set_single_actor_action_and_clear_substates(obj, 5);
+        Partner_SetAction(obj, 5);
     }
     if (obj->aiStep == 0) {
-        if (obj->inventoryEvents != 0 && service_inventory_event_mask(obj) != 0) {
+        if (obj->inventoryEvents != 0 && Partner_ServiceInventoryEvents(obj) != 0) {
             return 1;
         }
-        set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
+        Partner_SetGoal(obj, 0);
     }
     return 0;
 }
 
-/* The same with set_single_actor_action_and_clear_substates 6.
+/* The same with Partner_SetAction 6.
    Both games. */
 s32 run_single_actor_goal_nine_action_six(DrawObjFull *obj) {
     if (obj->thinkStep[0] == 0) {
         obj->thinkStep[0]++;
-        set_single_actor_action_and_clear_substates(obj, 6);
+        Partner_SetAction(obj, 6);
     }
     if (obj->aiStep == 0) {
 #ifdef VERSION_F2
         Partner_QueueAdLib(obj, 0x11);
 #endif
-        if (obj->inventoryEvents != 0 && service_inventory_event_mask(obj) != 0) {
+        if (obj->inventoryEvents != 0 && Partner_ServiceInventoryEvents(obj) != 0) {
             return 1;
         }
-        set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
+        Partner_SetGoal(obj, 0);
     }
     return 0;
 }
@@ -903,7 +1037,7 @@ void run_single_actor_request_669340(DrawObjFull *obj) {
     switch (obj->moveSubStep[0]) {
     case 0:
         if (Char_StartPickUp(obj, obj->wantItem) != 0) {
-            set_single_actor_action_and_clear_substates(obj, 0);
+            Partner_SetAction(obj, 0);
             return;
         }
         if (obj->motionKind == 9) {
@@ -912,23 +1046,23 @@ void run_single_actor_request_669340(DrawObjFull *obj) {
         break;
     case 1:
         if (obj->motionKind != 9) {
-            set_single_actor_action_and_clear_substates(obj, 0);
+            Partner_SetAction(obj, 0);
         }
         break;
     }
     apply_actor_steering_flags(obj, -1);
 }
 
-/* Moving step: execute_single_inventory_admission_result_candidate with the found item, then step 0.
+/* Moving step: apply_inventory_admission with the found item, then step 0.
    Both games. */
 void run_single_off_room_request_824120(DrawObjFull *obj) {
     switch (obj->moveSubStep[0]) {
     case 0:
         obj->moveSubStep[0]++;
-        execute_single_inventory_admission_result_candidate(obj, obj->wantItem, obj->itemPlace, obj->itemFound);
+        apply_inventory_admission(obj, obj->wantItem, obj->itemPlace, obj->itemFound);
         break;
     case 1:
-        set_single_actor_action_and_clear_substates(obj, 0);
+        Partner_SetAction(obj, 0);
         break;
     }
 }
@@ -964,7 +1098,8 @@ void select_nearby_unclaimed_room_record(DrawObjFull *obj) {
     }
 }
 
-/* Whether the partner can take room item `item` (ours or free, in reach of Item_CanTake): classify_item_capacity_or_combine's
+/* Whether the partner can take room item `item` (ours or free, in reach of Item_CanTake):
+   classify_item_capacity_or_combine's
    result (2: then plan_single_inventory_keep_or_replace's); at gets where it goes.
    Both games. */
 s32 admit_single_inventory_item(DrawObjFull *obj, u8 item, u8 *at) {
@@ -1015,7 +1150,7 @@ s32 acquire_char6_extra_item(DrawObjFull *obj, u8 item, u8 at) {
     DrawObjFull *p;
     s32 kind;
 
-    if (obj->character != 6) {
+    if (obj->character != CHARACTER_YOKO) {
         return 0;
     }
     own = gRoomItems[item].owner;
@@ -1026,7 +1161,7 @@ s32 acquire_char6_extra_item(DrawObjFull *obj, u8 item, u8 at) {
         Char_AddExtraItem(obj, item);
         if (own != 0) {
             p = &gPlayers[own - 1];
-            remove_actor_inventory_reference_and_detach_selected_instances_candidate(p, item);
+            Char_LetGoOfItem(p, item);
             Char_TidyItems(p);
             obj->itemEvents |= 1;
             obj->itemA = item;

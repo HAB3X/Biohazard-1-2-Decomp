@@ -26,15 +26,15 @@ void AlphaHunter_GlideToSentPose(GlideActor *a) {
         a->stepYaw /= a->steps;
         if (a->useRun != 0) {
             HUNTER_SWITCH_MOTION((Thing *)a, 3);
-            activate_actor_animation_track_banks((DrawObjFull *)a);
+            Actor_SetTrackRestartMarks((DrawObjFull *)a);
         } else {
             HUNTER_SWITCH_MOTION((Thing *)a, 1);
-            activate_actor_animation_track_banks((DrawObjFull *)a);
+            Actor_SetTrackRestartMarks((DrawObjFull *)a);
         }
         break;
     case 1:
-        tick_actor_animation_tracks_candidate((DrawObjFull *)a, 1.0f);
-        func_003404F0(a->pos, a->stepPos, a->pos);
+        Actor_AdvanceMotionTracks((DrawObjFull *)a, 1.0f);
+        Vec3_Add(a->pos, a->stepPos, a->pos);
         a->rot[1] += a->stepYaw;
         if (--a->steps <= 0) {
             *(Vec3 *)a->pos = a->savedPos;

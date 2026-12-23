@@ -15,6 +15,8 @@
 #include "room.h"
 #include "vu0.h"
 #include "door_slot_tasks.h"
+#include "enums/condition.h"
+#include "enums/actor_type.h"
 
 /* match: a helper, not a plain sum: it gives the original's operand order
    File 1 only. */
@@ -41,7 +43,7 @@ void start_door_slot_program_for_character(Character *o, s8 model) {
         return;
     }
     slot = &((RoomDoorTables *)&D_00470090)->doorSlot[id];
-    if (o->type == 0) {
+    if (o->type == ACTOR_TYPE_PLAYER) {
         if (gGame.playerNo != o->kind) {
             if (slot->busy != 0) {
                 return;
@@ -50,13 +52,13 @@ void start_door_slot_program_for_character(Character *o, s8 model) {
     } else if (slot->busy != 0) {
         return;
     }
-    bind_model_slot_to_external_pose_and_copy_current_pose(model, (Mat44 *)slot->pose);
+    bind_model_slot_to_pose(model, (Mat44 *)slot->pose);
     slot->model = model;
     slot->unk3 = 1;
     slot->busy = 1;
     switch (o->type) {
-    case 0:
-    case 1:
+    case ACTOR_TYPE_PLAYER:
+    case ACTOR_TYPE_NPC:
         switch (o->doorAction) {
         case 2: slot->program = 0; break;
         case 1: slot->program = 1; break;
@@ -77,13 +79,13 @@ void start_door_slot_program_for_character(Character *o, s8 model) {
         slot->mode = script[slot->cursor];
         slot->cursor++;
         slot->unk1 = D_006ED780[script[slot->cursor] * 2];
-        if (o->condition != 2) {
+        if (o->condition != CONDITION_DANGER) {
             slot->curve = o->motionGroup + script[slot->cursor] * 4;
         } else {
             slot->curve = o->motionGroup + (script[slot->cursor] * 4 + 2);
         }
         break;
-    case 2:
+    case ACTOR_TYPE_ENEMY:
         switch (o->doorAction) {
         case 2: slot->program = 0xA; break;
         case 1: slot->program = 0xB; break;
@@ -175,7 +177,7 @@ void task_slide_door_slot_along_z(DoorCurveTask *t) {
         if (t->set == 0) {
             D_00470090.partMtx[t->slot] = *(Mat44 *)t->pose;
         }
-        unbind_model_slot_and_clear_external_pose_pointer(t->slot);
+        Model_ClearSlotFlag(t->slot);
         Task_Free(t);
         break;
     }
@@ -219,7 +221,7 @@ void task_swing_door_slot(DoorCurveTask *t) {
             key = &D_006EED60[(u8)owner->motionGroup + t->set * 2][t->key];
             yaw = (key[1].value - key[0].value) * (f32)(t->time - key[0].frame) / (f32)(key[1].frame - key[0].frame);
             yaw += key[0].value;
-            func_00340310(0, (u16)flConvertRtoS(yaw), 0, (Mat44 *)rot);
+            Mtx_SetAngles(0, (u16)flConvertRtoS(yaw), 0, (Mat44 *)rot);
             flmatInit(t->pose);
             flmatMul33(t->pose, rot, tables->homeMtx[t->slot].m);
             t->pose[12] = ((f32 *)tables->homeMtx[t->slot].m)[12];
@@ -259,7 +261,7 @@ void task_swing_door_slot(DoorCurveTask *t) {
             room->partMtx[t->slot] = *(Mat44 *)t->pose;
         }
         if (D_00472D10[t->slot] == t->pose) {
-            unbind_model_slot_and_clear_external_pose_pointer(t->slot);
+            Model_ClearSlotFlag(t->slot);
         }
         Task_Free(t);
         break;
@@ -286,7 +288,7 @@ void set_door_slot_pose_from_first_key(DoorSlot *t) {
         key[0].value;
     switch (t->mode) {
     case 0:
-        func_00340310(0, (u16)flConvertRtoS(v), 0, &rot);
+        Mtx_SetAngles(0, (u16)flConvertRtoS(v), 0, &rot);
         flmatInit(t->pose);
         flmatMul33(t->pose, D_00470090.partMtx[t->model].m, &rot);
         t->pose[12] = D_00470090.partMtx[t->model].m[3][0];
@@ -349,7 +351,7 @@ void task_slide_door_slot_in_two_moves(DoorSlideTask *t) {
         t->time = 0;
         t->key = 0;
         *(Mat44 *)t->pose = matrices->partMtx[t->slot];
-        bind_model_slot_to_external_pose_and_copy_current_pose(t->slot, (Mat44 *)t->pose);
+        bind_model_slot_to_pose(t->slot, (Mat44 *)t->pose);
         request_bank2_sound_remapped(&matrices->partMtx[t->slot].m[3][0], 0x19);
         break;
     case 1:
@@ -395,7 +397,7 @@ void task_slide_door_slot_in_two_moves(DoorSlideTask *t) {
                 children->tasks[i] = NULL;
             }
         }
-        unbind_model_slot_and_clear_external_pose_pointer(t->slot);
+        Model_ClearSlotFlag(t->slot);
         Task_Free(t);
         break;
     }

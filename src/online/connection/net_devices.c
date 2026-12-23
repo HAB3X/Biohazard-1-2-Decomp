@@ -9,29 +9,13 @@
 #include "capcom/net_devices.h"
 #include "capcom/net_settings.h"
 #include "capcom/libkernl_2.h"
+#include "collection_f2.h"
+#include "online_connection_decls.h"
+#include "shared_decls.h"
+#include "net_devices_decls.h"
 
-void *memset(void *p, s32 c, u32 n);
 
-extern s32 TotalDeviceNum;
 
-extern s32 UsbDeviceNum;
-
-extern NetDevice *CurDevice;
-/* The device table, 35 entries. yn.h declares it under the name gNetDevs; the lobby files give it other types. */
-extern NetDevice DeviceWork[35];
-
-extern s16 gUsbKbReady;
-
-s32 module_unload_00232D00(s32 id);
-void module_loadhigh(char *path, s32 argc, char *argv, s32 startResult, s32 tries);
-extern SifClientData Search_sif;
-extern s32 Device_driver_rollbacked;
-extern char *INET_USBSRCH_LOCATION;
-extern char lit_295_0036CD70[23];   /* "Capcom_AVE_TCP_Wrapper" */
-extern char lit_296_0036CD90[19];   /* "INET_LANEGG_driver" */
-extern char lit_297_0036CDB0[17];   /* "INET_SMAP_driver" */
-s32 DeviceUpdateStatus(void);
-void bind_rpc_blocking();
 
 /*
  * The device in use, for the lobby: its vendor and product ids, whether the USB keyboard

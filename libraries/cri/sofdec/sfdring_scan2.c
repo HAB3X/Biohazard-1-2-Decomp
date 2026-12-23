@@ -31,7 +31,7 @@ int SFPTS_WritePtsQue(void *sfd, int index, SfdItem *item, int *full) {
         return 0;
     }
     if (sfpts_WritePtsQueSub(ring, item) == -1) {
-        return sfd_ReportError(h, 0xFF000421);
+        return SFLIB_SetErr(h, 0xFF000421);
     }
     return 0;
 }

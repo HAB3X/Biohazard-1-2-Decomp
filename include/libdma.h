@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > libdma.h */
 #ifndef LIBDMA_H
 #define LIBDMA_H
 
@@ -35,7 +36,7 @@ typedef struct {
     u32 pad7[3];
 } sceDmaChan;
 
-void sceDmaReset(s32 mode);
+s32 sceDmaReset(s32 mode);
 sceDmaChan *sceDmaGetChan(s32 id);
 void sceDmaSend(sceDmaChan *chan, void *tag);
 void sceDmaRecvN(sceDmaChan *chan, void *addr, s32 qwc);

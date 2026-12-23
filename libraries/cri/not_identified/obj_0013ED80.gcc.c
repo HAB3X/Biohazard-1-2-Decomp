@@ -5,8 +5,8 @@
 #define func_0013ED88 SFX_GetOutZoffset
 
 /* The sampling frequency set on the PS2RNA handle. */
-// src: DMC3 src/lib/cri/adx/obj_0013ED80.gcc.c get_PS2RNA_configured_sampling_frequency_candidate
-int get_PS2RNA_configured_sampling_frequency_candidate(char *rna) {
+// src: DMC3 src/lib/cri/adx/obj_0013ED80.gcc.c get_PS2RNA_sampling_frequency
+int get_PS2RNA_sampling_frequency(char *rna) {
     return *(int *)(rna + 40);
 }
 
@@ -17,7 +17,7 @@ int func_0013ED88(char *sfx) {
 }
 
 /* The output volume set on the PS2RNA handle. */
-// src: DMC3 src/lib/cri/adx/obj_0013ED80.gcc.c get_PS2RNA_configured_volume_attenuation_candidate
-int get_PS2RNA_configured_volume_attenuation_candidate(char *rna) {
+// src: DMC3 src/lib/cri/adx/obj_0013ED80.gcc.c get_PS2RNA_volume
+int get_PS2RNA_volume(char *rna) {
     return *(int *)(rna + 48);
 }

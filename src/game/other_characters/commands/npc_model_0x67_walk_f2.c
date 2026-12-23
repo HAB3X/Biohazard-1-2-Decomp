@@ -13,6 +13,7 @@
 #include "itemm.h"
 #include "gamem.h"
 #include "options.h"
+#include "npc_script_f1.h"
 #ifdef NON_MATCHING
 
 /* Marks the actor as resting in the given mode: its action bytes are cleared when the mode changes.
@@ -30,13 +31,12 @@ static void set_resting_mode(ActorSaved *a, u8 mode) {
 }
 
 extern f32 D_006FD8E0[3];
-void Npc_WalkTo(ActorSaved *a, f32 *to);
-f32 Char_GetDistance(ActorSaved *a, f32 *pos);
-void Npc67_AdvancePhase(ActorSaved *a);
+void Npc67_AdvancePhase(Npc *a);
 
 /* Draft (59 against 70 instructions): the original copies the target vector with an 8-byte move and a word; a local
    array copied to the actor first would do the same.
-   Walks the actor towards a fixed scenario position; within 20 units of it, sets its facing and rest mode 13 and goes to the next step of the scenario sequence.
+   Walks the actor towards a fixed scenario position; within 20 units of it, sets its facing and rest mode 13 and goes
+   to the next step of the scenario sequence.
    File 2 only. */
 void Npc67_WalkToSpot(ActorSaved *a) {
     f32 target[3];
@@ -47,17 +47,17 @@ void Npc67_WalkToSpot(ActorSaved *a) {
     a->goalPos[0] = target[0];
     a->goalPos[1] = target[1];
     a->goalPos[2] = target[2];
-    Npc_WalkTo(a, target);
+    Npc_WalkTo((Npc *)a, target);
     if (!(a->flags & 0x08000000)) {
         set_resting_mode(a, 1);
     }
-    if (Char_GetDistance(a, a->goalPos) < 20.0f) {
+    if (Char_GetDistance((Character *)a, a->goalPos) < 20.0f) {
         a->restoreYaw = 0x5780;
         a->unkFE8 = 1;
         if (!(a->flags & 0x08000000)) {
             set_resting_mode(a, 0xD);
         }
-        Npc67_AdvancePhase(a);
+        Npc67_AdvancePhase((Npc *)a);
     }
 }
 #endif

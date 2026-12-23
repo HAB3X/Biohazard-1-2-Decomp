@@ -10,11 +10,12 @@
 #include "item.h"
 #include "job.h"
 #include "regis_licker.h"
+#include "enums/act_regis_licker.h"
 
 #ifdef VERSION_F2
 void RegisLicker_ChooseAttackOrMove(Thing *t);   /* File 2 calls this where File 1 resets */
 #else
-void reset_related_actor_action(Thing *o);
+void RegisLicker_ResumeAfterHit(Thing *o);
 #endif
 
 /* Chooses the Regis Licker's next action from its damage threshold counter, target height, facing angle and range.
@@ -31,30 +32,30 @@ void RegisLicker_ChooseNextAction(Thing *t) {
     t->act[2] = 0;
     t->act[3] = 0;
     t->contactFlags |= 1;
-    if (t->unkBF8[(u8)t->unkC25][t->targetIndex] < 250) {
-        VER(reset_related_actor_action, RegisLicker_ChooseAttackOrMove)(t);
+    if (t->unkBF8[(u8)t->targetIsNpc][t->targetIndex] < 250) {
+        VER(RegisLicker_ResumeAfterHit, RegisLicker_ChooseAttackOrMove)(t);
         return;
     }
     if (t->timer0 != 0) {
-        t->act[0] = 2;
+        t->act[0] = REGIS_LICKER_ACT_RUN_ATTACK_ACTION;
         t->act[1] = 3;
-    } else if ((target->unkBA0 & VER(0x02000000, 0x8DC8)) ||
+    } else if ((target->status & VER(0x02000000, 0x8DC8)) ||
                ((RegisBones *)t->model)->headBone->world[3][1] < target->unk38[1]) {
-        t->act[0] = 1;
+        t->act[0] = REGIS_LICKER_ACT_RUN_IDLE_ACTION;
         t->act[1] = 0;
     } else if (t->targetAngle < 0x2000 && t->targetAngle > -0x2000) {
         if (t->targetDist <= 100.0f) {
-            t->act[0] = 2;
+            t->act[0] = REGIS_LICKER_ACT_RUN_ATTACK_ACTION;
             t->act[1] = 1;
         } else if (t->targetDist <= 400.0f) {
-            t->act[0] = 2;
+            t->act[0] = REGIS_LICKER_ACT_RUN_ATTACK_ACTION;
             t->act[1] = 0;
         } else {
-            t->act[0] = 1;
+            t->act[0] = REGIS_LICKER_ACT_RUN_IDLE_ACTION;
             t->act[1] = 0;
         }
     } else {
-        t->act[0] = 1;
+        t->act[0] = REGIS_LICKER_ACT_RUN_IDLE_ACTION;
         t->act[1] = 1;
     }
     RegisLicker_SetStepTimers(t);

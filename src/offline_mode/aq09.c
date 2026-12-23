@@ -6,10 +6,10 @@
    contributors; LICENSES/borrowed-mh1.txt): src/main/aq/aq09.c. */
 #include "capcom/types_4.h"
 #include "control_message.h"
+#include "netwk_lobby_screens.h"
 
 #define OTHER_DATA_MAX 32   /* the most bytes of another player's data a message carries */
 
-void *memcpy(void *, const void *, int);
 
 /* Wraps control message m as a kind 1 record and hands it to the host sync for its sender (player counted from 1);
    with flag set it only copies it.

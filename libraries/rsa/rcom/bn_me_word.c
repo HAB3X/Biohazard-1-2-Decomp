@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > rcom > bn_me_word.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > bn_me_word.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_me_word.c).
    BN_ME_METH_word: the word-level Montgomery method. */
 

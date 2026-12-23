@@ -1,4 +1,4 @@
-// cc: mwcps2-3.0b52-030722 -O3 -str readonly -DTARGET_PS2 -DDEBUG
+// cc: mwcps2-3.0b52-030722 -O3 -str readonly -DTARGET_PS2
 /* FILE 1 ONLY | engine > drawing > flps2render_f1.c */
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission):
    src/anniversary/sf33rd/AcrSDK/ps2/flps2render.c. The function below compiles to the same bytes as Outbreak's. Its

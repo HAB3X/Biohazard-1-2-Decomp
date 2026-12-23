@@ -14,9 +14,9 @@
  * the fields both structs agree on, and the ones the shared helpers read,
  * are listed; the rest is padding. The object helpers and the lobby's
  * actor core take `void *obj` and read it through
- * `ObjHead *o = obj;`. Every offset here is checked with offsetof against
+ * `ActorHead *o = obj;`. Every offset here is checked with offsetof against
  * Player's field of the same name and Em's. */
-typedef struct ObjHead {
+typedef struct ActorHead {
     u8 active;                      /* 0x000 */
     u8 visible;                     /* 0x001 */
     u8 weaponType;                  /* 0x002: Em.type */
@@ -165,8 +165,8 @@ typedef struct ObjHead {
     u8 pad723[0x724 - 0x723];
     f32 attackFactor;               /* 0x724 */
     f32 defenseFactor;              /* 0x728: Em.damageFactor */
-} ObjHead; /* 0x72C */
+} ActorHead; /* 0x72C */
 
-typedef char ObjHead_size_check[(sizeof(ObjHead) == 0x72C) ? 1 : -1];
+typedef char ObjHead_size_check[(sizeof(ActorHead) == 0x72C) ? 1 : -1];
 
 #endif

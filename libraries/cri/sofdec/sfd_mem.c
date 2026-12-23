@@ -2,7 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfd_mem.c */
 /* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/rel/movie_module/sfd_mem.c. */
 #define fn_12_224FC SFBUF_RingGetWrite
-#define fn_12_24A88 sfd_ReportError
+#define fn_12_24A88 SFLIB_SetErr
 #define fn_12_24E00 Sofdec_peek_selected_backend_SJ_channel_zero_candidate
 #include "cri/sfd_handle.h"
 

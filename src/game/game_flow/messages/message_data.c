@@ -23,29 +23,20 @@
 #include "model.h"
 #include "relation.h"
 #include "room.h"
+#include "collection_f2.h"
+#include "game_game_flow_decls.h"
+#include "shared_decls.h"
+#include "game_game_flow_messages_decls.h"
+#include "message_data_decls.h"
 
-extern u8 D_00360000[];
-extern u8 D_00360001[];
-extern u8 D_00360002[];
 extern char D_0070A1E0[];
 extern char D_0070A210[];
 extern u8 *gMsgData;
-extern u8 gMsgPlayerAcks[];
-extern u8 D_0048BFC2[];
 extern u8 D_0048D990[];
 extern u8 D_0048CD00[];
-extern u8 D_0048C070[];
-extern u8 D_0048D994[];
-extern u8 D_0048CD04[];
-extern u8 D_0048C074[];
-void *memset(void *p, s32 c, u32 n);
-s32 func_005C08C0(u8 *p);
-void release_asset_key_range_from_pair_table(s32 a);
 void release_model_and_node_ownership(void *m);
 void flReleaseMotionSetHandle(u16 h);
-void release_all_char_motion_families(void);
 void release_all_motion_handles(void *p);
-extern s32 *D_0023BE88;
 
 /* Releases the NPC and thing models and motions of the last message and clears the pools and effects before the next
    one loads.
@@ -78,12 +69,12 @@ void Msg_ReleaseForNext(void) {
     release_all_motion_handles(D_0048C074);
     D_0048C070[0] = 0;
     D_0048C070[1] = 0;
-    func_00651040();
-    func_00687E90();
+    NpcPool_Clear();
+    Enemy_EmptyPool();
     Shot_ResetPool();
     SoundSlot_ResetPool();
     Zone_ResetPool();
-    reset_model_slot_bindings_styles_and_sixteen_interaction_records_candidate();
+    Room_ClearWork();
     init_in_game_menu();
     Effect_ResetPool();
     Task_ResetPool();
@@ -98,7 +89,7 @@ void Msg_ReleaseForNext(void) {
    Both games. */
 /* match: one local holds both the file size and the load result (kept in s0 across the calls). */
 s32 Msg_LoadEventFile(void) {
-    char name[0x80];
+    char name[128];
     s32 n;
 
     if (D_0023BB98 != 1) {

@@ -2,6 +2,8 @@
 /* BOTH GAMES | engine > files and disc > overlay_startup.c */
 /* The Metrowerks overlay runtime's start-up of a loaded overlay image. */
 #include "common.h"
+#include "collection_f2.h"
+#include "capcom/sif_2.h"
 
 /* The header of an overlay image (MWo3). */
 typedef struct {
@@ -11,8 +13,6 @@ typedef struct {
     void *ctorEnd;      /* 0x1C */
 } MWo3Header;
 
-void FlushCache(s32 mode);
-void *memset(void *p, s32 c, u32 n);
 void __initialize_cpp_rts(void *start, void *end, s32 unused0, s32 unused1);
 
 /* Clears the bss after the `size` bytes of an overlay image and runs its static initialisers.

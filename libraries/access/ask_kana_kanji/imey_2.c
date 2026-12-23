@@ -1,4 +1,4 @@
-/* BOTH GAMES | libraries > access > ask kana kanji > imey_2.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > access > ask kana kanji > imey_2.c */
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): the requests that make a clause longer or shorter and
    move between clauses.
    C from Monster Hunter's decomp (mh1-xbox, MIT licence, Copyright (c) 2026 itsbigcforme67 and the mh1-xbox

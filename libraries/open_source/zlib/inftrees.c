@@ -1,4 +1,4 @@
-/* BOTH GAMES | libraries > open source > zlib > inftrees.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > open source > zlib > inftrees.c */
 /* NETWK.BIN: zlib's fixed Huffman tables, for the browser's PNG images.
  *
  * From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox

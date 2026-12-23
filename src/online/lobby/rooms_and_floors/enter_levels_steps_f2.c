@@ -1,17 +1,13 @@
 /* FILE 2 ONLY | online > lobby > rooms and floors > enter_levels_steps_f2.c */
 /* NETWK.BIN, File 2: the steps that put up the "entering" message, ask the server to enter the levels and leave the
-   screen on its answer (File 1 runs its plaza list at this point instead: func_00540820 in the shared
+   screen on its answer (File 1 runs its plaza list at this point instead: PlazaList_RunTask in the shared
    online_front_end_small.c). */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_f2.h"
-
-void create_modal_for_tagged_text(s32, char *);
-void start_request_timeout(void);
-s32 wait_request_or_leave(void);
-void LobbyReq_EnterLevels(u16, u16, u16, void (*)());
-void enter_screen_mode(s32);
-void Levels_TakeEnterAnswer();
+#include "netwk_f2_screens.h"
+#include "online_lobby_rooms_and_floors_decls.h"
+#include "enter_levels_steps_f2_decls.h"
 
 /* Shows the "entering" message for 46 frames, asks the server to enter the levels and waits; on the answer it
    either starts the front end's phase again or enters screen mode 4.

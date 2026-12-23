@@ -6,21 +6,12 @@
 #include "cngnet.h"
 #include "capcom/aqcmd.h"
 #include "ps2mem.h"
+#include "collection_f2.h"
+#include "cri/string_2.h"
+#include "session_getters_decls.h"
 
-extern u8 m_bTimerInitialized;
-extern s32 old_time;
-extern f32 total_time;
-extern double D_00239C80;    /* 1.0256 */
-extern u8 aq_receive_buff[];
-extern u8 aq_send_buff[];
 
-char *strcpy(char *, const char *);
-
-void *memcpy(void *, const void *, u32);
-void *memset(void *, int, u32);
-int CngNetAQConnectIdGet();
 int CngNet_MSG_Init();
-void CngNetMcsP2PInit(CNGP2P *p);
 
 /* CngIsHost: in-game network library, is host.
    Tells whether this machine hosts the session.
@@ -78,7 +69,7 @@ void CngNetAQInit(CNGAQ *q) {
    Both games. */
 // src: MH1 0x0022E900
 int CngNetAQDataPut(CNGAQ *q, AQPKT *pkt) {
-    AQPKT *slot = (AQPKT *)q->rcur;
+    AQPKT *slot = (AQPKT *)q->cmdNext;
     u8 *dst = (u8 *)slot + AQPKT_HEAD_SIZE;
     u8 *src = (u8 *)pkt + AQPKT_HEAD_SIZE;
     int cid;
@@ -94,7 +85,7 @@ int CngNetAQDataPut(CNGAQ *q, AQPKT *pkt) {
         return 0;
     }
     esz = q->esize;
-    if ((u32)((u8 *)slot + esz) > (u32)(q->rbuf + q->rsize)) {
+    if ((u32)((u8 *)slot + esz) > (u32)(q->cmdBuf + q->cmdSize)) {
         return 0;
     }
     len = len & 0xFF;
@@ -117,7 +108,7 @@ int CngNetAQDataPut(CNGAQ *q, AQPKT *pkt) {
         idv = 0;
     }
     slot->flags = flags | idv;
-    q->rcur = q->rcur + q->esize;
+    q->cmdNext = q->cmdNext + q->esize;
     len = slot->len;
     if (len % 4 != 0) {
         len += 4 - len % 4;
@@ -146,9 +137,9 @@ int CngNetAQPacketMake(CNGAQ *q) {
     if (q->cnt == 0) {
         return 0;
     }
-    p = q->rbuf;
+    p = q->cmdBuf;
     if ((u32)q->bytes <= q->ssize) {
-        while (p < q->rcur) {
+        while (p < q->cmdNext) {
             len = p[3];
             if (len % 4 != 0) {
                 len += 4 - len % 4;
@@ -161,8 +152,8 @@ int CngNetAQPacketMake(CNGAQ *q) {
         q->cnt = 0;
     } else {
         for (pri = 4; pri > 0; pri--) {
-            p = q->rbuf;
-            while (p <= q->rcur) {
+            p = q->cmdBuf;
+            while (p <= q->cmdNext) {
                 if ((p[2] & 0xF) == pri) {
                     len = p[3];
                     if (len % 4 != 0) {
@@ -189,8 +180,8 @@ int CngNetAQPacketMake(CNGAQ *q) {
         }
     }
     if (first != 0) {
-        dst = q->rbuf;
-        while (first < q->rcur) {
+        dst = q->cmdBuf;
+        while (first < q->cmdNext) {
             if ((first[2] & 0xF) >= 4) {
                 memcpy(dst, first, q->esize);
                 first[2] = 0;
@@ -198,9 +189,9 @@ int CngNetAQPacketMake(CNGAQ *q) {
             }
             first += q->esize;
         }
-        q->rcur = dst;
+        q->cmdNext = dst;
     } else {
-        q->rcur = 0;
+        q->cmdNext = 0;
     }
     return 1;
 }

@@ -1,0 +1,7 @@
+#: enum HitShapeKind
+#: header hit_shape_kind.h
+#: about What a hit shape is (ShadowDef.kind): one sphere, or a capsule between two points.
+#: field ShadowDef kind
+value	name	games	confidence	evidence
+0	HIT_SHAPE_SPHERE	both	proven	include/hit_shapes.h: the shape code uses the first point only
+1	HIT_SHAPE_CAPSULE	both	proven	include/hit_shapes.h: the shape code runs from the first point to the second

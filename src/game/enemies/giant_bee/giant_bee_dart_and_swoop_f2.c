@@ -4,6 +4,11 @@
 #include "common.h"
 #include "thing.h"
 #include "vu0.h"
+#include "gamma_hunter_f1.h"
+#include "game_enemies_giant_bee_decls.h"
+#include "gamedecl.h"
+#include "hit_shapes_decls.h"
+#include "enums/floor_kind.h"
 
 /* The bee's own fields, which thing.h does not have yet. */
 typedef struct {
@@ -13,23 +18,17 @@ typedef struct {
     Vec3 swoop;              /* 0xD48: its movement while it swoops */
     u8 padD54[0xD70 - 0xD54];
     s16 swoopTimer;          /* 0xD70 */
-} GiantBee;
+} DartGiantBee;
 
-extern f32 kTwoPi; /* 2 pi */
-extern Vec3 D_006FC240;
 
-void activate_actor_animation_track_banks(Thing *t);
-void attach_contact_descriptor_from_three_banks_to_owner_packet(Thing *t, u8 id, s32 a);
+void Sound_StartFromBank(Thing *t, u8 id, s32 a);
 void GiantBee_PlayMotionNoBlend(Thing *t, s32 motion, f32 start);
-void func_003404F0(f32 *out, f32 *a, f32 *b);
 void request_spatial_actor_sound_bank12(Thing *t, s32 id, s32 a);
 s16 S16_ClampAbs(s16 v, s16 limit);
 void GiantBee_PlayMotion(Thing *t, s32 motion, f32 start);
 void GiantBee_FlyOn(Thing *t);
 s32 Enemy_HasTouchedCharacter(Thing *t);
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed); /* > 0: the motion has ended */
-s32 GiantBee_FindWallAhead(Thing *t, Vec3 *normalOut,
-                                                                               Vec3 *pointOut, s32 yawOffset, f32 len);
+s32 GiantBee_FindWallAhead(Thing *t, Vec3 *normalOut, Vec3 *pointOut, s16 yawOffset, f32 len);
 
 /* Action 2. Darts at its target: rises and turns to the target for 15 frames, darts along its heading for up to 10
    frames or until it meets something, then turns round and flies on.
@@ -49,20 +48,20 @@ void GiantBee_DartAttackStep(Thing *t) {
             t->timer1 = 15;
             t->unkD0 = 2.0f;
             GiantBee_PlayMotion(t, 8, 0.0f);
-            activate_actor_animation_track_banks(t);
+            Actor_SetTrackRestartMarks(t);
             break;
         case 1:
-            tick_actor_animation_tracks_candidate(t, 1.0f);
+            Actor_AdvanceMotionTracks(t, 1.0f);
             t->pos[1] += t->unkD0;
             t->rot[1] += S16_ClampAbs(t->targetAngle, 0x800);
             if (--t->timer1 <= 0) {
                 t->act[2]++;
                 GiantBee_PlayMotion(t, 0xB, 0.0f);
-                activate_actor_animation_track_banks(t);
+                Actor_SetTrackRestartMarks(t);
             }
             break;
         case 2:
-            tick_actor_animation_tracks_candidate(t, 1.0f);
+            Actor_AdvanceMotionTracks(t, 1.0f);
             if (!(t->layers[0].frame < 24.0f)) {
                 t->act[2]++;
                 v = D_006FC240;
@@ -70,13 +69,13 @@ void GiantBee_DartAttackStep(Thing *t) {
                 *(Vec3 *)&t->unkCC = v;
                 t->timer1 = 10;
                 t->parts[33] &= 0xFE;
-                attach_contact_descriptor_from_three_banks_to_owner_packet(t, 0x6D, 1);
+                Sound_StartFromBank(t, 0x6D, 1);
             }
             break;
         case 3:
-            tick_actor_animation_tracks_candidate(t, 1.0f);
-            func_003404F0(t->pos, t->pos, &t->unkCC);
-            if (t->floorKind != 0xFF) {
+            Actor_AdvanceMotionTracks(t, 1.0f);
+            Vec3_Add(t->pos, t->pos, &t->unkCC);
+            if (t->floorKind != FLOOR_KIND_NONE) {
                 if (!(t->floorY < t->pos[1])) {
                     t->pos[1] = t->floorY;
                 }
@@ -94,7 +93,7 @@ void GiantBee_DartAttackStep(Thing *t) {
             }
             break;
         case 4:
-            if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+            if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
                 t->rot[1] += (s16)0x8000;
                 GiantBee_PlayMotionNoBlend(t, 2, 48.0f);
                 GiantBee_FlyOn(t);
@@ -108,7 +107,7 @@ void GiantBee_DartAttackStep(Thing *t) {
    units a frame, but never goes through the floor.
    File 2 only. */
 void GiantBee_MoveInSwoop(Thing *t) {
-    GiantBee *bee = (GiantBee *)t;
+    DartGiantBee *bee = (DartGiantBee *)t;
     Vec3 d;
 
     bee->swoop.y += t->unkD0;
@@ -121,11 +120,11 @@ void GiantBee_MoveInSwoop(Thing *t) {
         bee->swoop.z = 40.0f;
     }
     d = bee->swoop;
-    flvecRotY(&d.x, kTwoPi * (f32)(s32)(u16)t->unk9A / 65536.0f);
+    flvecRotY(&d.x, kTwoPi * (f32)(s32)(u16)t->turnStep / 65536.0f);
     t->pos[0] += d.x;
     t->pos[1] += d.y;
     t->pos[2] += d.z;
-    if (t->floorKind != 0xFF && t->pos[1] < bee->floorY) {
+    if (t->floorKind != FLOOR_KIND_NONE && t->pos[1] < bee->floorY) {
         t->pos[1] = bee->floorY;
     }
 }

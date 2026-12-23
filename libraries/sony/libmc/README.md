@@ -17,7 +17,6 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [func_00197318.c](func_00197318.c) | Both games | `func_00197318` |
 | [func_00197530.c](func_00197530.c) | Both games | `func_00197530` |
 | [func_00197530_1.c](func_00197530_1.c) | Both games | `func_00197530` |
-| [func_00197600.c](func_00197600.c) | Both games | `func_00197600` |
 | [func_00197850.c](func_00197850.c) | Both games | `func_00197850` |
 
 Made by `tools/signs.py`.

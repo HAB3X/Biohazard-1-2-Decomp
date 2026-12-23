@@ -25,7 +25,7 @@ int sfmps_PutAndNotify(SfdSj *sj, int (*cb)(void *obj, int arg), void *obj, int 
 int sfmps_ChkSupply(SfdPly *hn, unsigned char *addr, int len, int total);
 void sfmps_SetMpsRaw(SfdPly *hn, MpsHn *mps, unsigned char *data, int len);
 void sfmps_SkipNext(SfdPly *hn, unsigned char *buf, int size, int *skip);
-void Sofdec_increment_program_context_word14_candidate(void *hn);
+void Sofdec_increment_picture_count(void *hn);
 
 /* Takes the stream apart a unit at a time until the input runs dry or a unit fails. */
 // src: DW4 src/cri/sfmps.c sfmps_Demux
@@ -165,7 +165,7 @@ int sfmps_CopyPketData(SfdPly *hn, unsigned char *data, int len, int *used, int 
     *result = 0;
     prm = hn->trn[1].hn.mps;
     if (MPS_GetPesInf(prm->mps, &pes) != 0) {
-        ret = sfd_ReportError(hn, 0xFF000D06);
+        ret = SFLIB_SetErr(hn, 0xFF000D06);
     }
     size = pes.dataSize;
     id = pes.streamId;
@@ -173,7 +173,7 @@ int sfmps_CopyPketData(SfdPly *hn, unsigned char *data, int len, int *used, int 
     no = pes.streamNo;
     pts = pes.pts;
     if (size < 0) {
-        return sfd_ReportError(hn, 0xFF000D0E);
+        return SFLIB_SetErr(hn, 0xFF000D0E);
     }
     if (size == 0) {
         *used = 0;
@@ -199,7 +199,7 @@ int sfmps_CopyPketData(SfdPly *hn, unsigned char *data, int len, int *used, int 
     return ret;
 }
 
-/* Decodes the unit at addr: the headers by MPS_DecodeChunk, then by what they were: an end code, padding to skip,
+/* Decodes the unit at addr: the headers by MPS_DecHd, then by what they were: an end code, padding to skip,
    or a packet to copy. *used is the number of bytes to take off the input. */
 // src: DW4 src/cri/sfmps.c sfmps_DemuxChunk
 int sfmps_DecodeOneUnit(SfdPly *hn, unsigned char *addr, int len, int *used, int total) {
@@ -207,7 +207,7 @@ int sfmps_DecodeOneUnit(SfdPly *hn, unsigned char *addr, int len, int *used, int
     MpsHn *mps;
     int ret;
     int hdrLen;
-    int flags;
+    MpsScKind flags;
     int skip;
     int copied;
     int result;
@@ -219,14 +219,14 @@ int sfmps_DecodeOneUnit(SfdPly *hn, unsigned char *addr, int len, int *used, int
     if (sfmps_ChkSupply(hn, addr, len, total) == 0) {
         return ret;
     }
-    if (MPS_DecodeChunk(mps, addr, len, &hdrLen, &flags) != 0) {
-        ret = sfd_ReportError(hn, 0xFF000D03);
+    if (MPS_DecHd(mps, addr, len, &hdrLen, &flags) != 0) {
+        ret = SFLIB_SetErr(hn, 0xFF000D03);
     }
     if (flags & MPS_SC_SYSHDR) {
         sfmps_SetMpsRaw(hn, mps, addr, len);
     }
     if (flags == MPS_SC_END && SFCON_IsEndcodeSkip(hn) != 0) {
-        Sofdec_increment_program_context_word14_candidate(hn);
+        Sofdec_increment_picture_count(hn);
         *used = 4;
     } else if (flags == MPS_SC_END && SFCON_IsSystemEndcodeSkip(hn) != 0) {
         *used = 4;
@@ -234,7 +234,7 @@ int sfmps_DecodeOneUnit(SfdPly *hn, unsigned char *addr, int len, int *used, int
         sfmps_SkipNext(hn, addr, len, &skip);
         *used = skip;
     } else if (!(flags & MPS_SC_PES)) {
-        ret = sfd_ReportError(hn, 0xFF000D05);
+        ret = SFLIB_SetErr(hn, 0xFF000D05);
     } else {
         ret = sfmps_CopyPketData(hn, addr + hdrLen, len - hdrLen, &copied, &result);
         if (result == 1) {

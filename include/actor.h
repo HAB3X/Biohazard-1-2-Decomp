@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > actor.h */
 #ifndef ACTOR_H
 #define ACTOR_H
 
@@ -15,7 +16,7 @@
 
    Offsets in comments are File 1's, then File 2's where it differs: File 2 moved a few members and added others. */
 
-/* A two-bone chain (an arm or a leg) the model bends towards a target (game/ik.c). */
+/* A two-bone chain (an arm or a leg) the model bends towards a target. */
 typedef struct {
     f32 m0[16];         /* 0x00: bone 0 relative to its aim */
     f32 m1[16];         /* 0x40: bone 1 relative to its aim */
@@ -78,8 +79,8 @@ typedef struct {
     s16 motion;
     u8 unk10[0x20 - 0x10];
 } ThingLayer;
-/* The first sketch of an enemy (four files still use it). */
-typedef struct Actor {
+/* The first sketch of an enemy (Licker_AlignAndMove still uses it). */
+typedef struct ActorSketch {
     /* 0x000 */ u8 unk0[8];
     /* 0x008 */ u8 state;
     /* 0x009 */ u8 substate;
@@ -108,7 +109,17 @@ typedef struct Actor {
     /* 0xD30 */ Vec3 localOfs;
     /* 0xD3C */ u8 unkD3C[0xD58 - 0xD3C];
     /* 0xD58 */ s16 wobbleTimer;
-} Actor;
+} ActorSketch;
 /* </old names> */
+
+/* What every actor starts with (0x000 to 0xB1B), as one type: Character, Npc and Enemy each begin with it and name it
+   `actor`, so code that works on any actor takes an Actor * and is passed &c->actor. */
+#define ACTOR Actor
+#define ACTOR_MODEL Slot1468
+typedef struct Actor {
+#include "actor_fields.h"
+} Actor;
+#undef ACTOR
+#undef ACTOR_MODEL
 
 #endif

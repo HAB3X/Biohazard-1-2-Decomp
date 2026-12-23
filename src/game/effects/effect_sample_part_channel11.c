@@ -10,6 +10,9 @@
 #include "gamedecl.h"
 #include "item.h"
 #include "effect_pool.h"
+#include "game_effects_pool_decls.h"
+#include "enemy_ai.h"
+#include "game_effects_decls.h"
 
 /* A spinning particle, as its start sets it up (an Obj250L). */
 typedef struct {
@@ -89,17 +92,12 @@ typedef struct {
 } PieceState;
 
 extern f32 D_00239D20;
-extern f32 D_00239DA4;
-extern u16 gOptionsRoom[];        /* the room */
-extern u32 gGlobalFlags[];        /* flags */
-extern s8 D_006D8190[];         /* per room: the height of the effect that follows its owner (0: none) */
 extern u8 Effect_DrawQueuedPart[];
 
 f32 Key_Interpolate(void *keys, s16 frame, s16 n, void *channel);
-void build_render_work_matrix_from_short_angles_and_position_candidate(SpinFx *e);
+void build_matrix_from_rotation_and_position(SpinFx *e);
 Obj250L *Effect_AllocForId(s16 id);
-void Effect_RunOwnerEffectStep(void *t);
-s32 Effect_Free(Obj250L *p);
+void Effect_RunOwnerEffectStep(Thing *t);
 void Effect_InitParts(Obj250L *p, void *def, void *parts, s32 mask);
 void Effect_ReleaseParts(Obj250L *p);
 void Effect_FindDefinition(Obj250L *p, void **out, u16 n);
@@ -113,7 +111,7 @@ void Effect_InitSpinningParticle(SpinFx *e) {
     e->visible = 1;
     e->state = 1;
     e->flag9 = 0;
-    build_render_work_matrix_from_short_angles_and_position_candidate(e);
+    build_matrix_from_rotation_and_position(e);
     e->base = e->pos;
     if (e->kind < 2) {
         e->rotVel[1] = random_number(1);

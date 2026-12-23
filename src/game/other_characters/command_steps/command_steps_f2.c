@@ -13,12 +13,14 @@
 #include "thing.h"
 #include "job.h"
 #include "options.h"
+#include "game_player_commands_decls.h"
+#include "command_steps_f2_decls.h"
+#include "enums/floor_kind.h"
 
-void service_actor_resource_and_pose_helpers_without_action_dispatch_candidate(Npc *n);
-void flush_queued_actor_control_publication_candidate(Npc *n);
-void schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action_candidate(Npc *n);
+void Player_StepReduced(Npc *n);
+void send_periodic_actions_to_others(Npc *n);
 void actor_command_post_update_original_noop(Npc *n);
-void initialize_command_state_one_without_activation_or_phase_reset_candidate(Npc *n);
+void reset_steps_and_set_action_one(Npc *n);
 void func_006A55F0(Npc *n);
 void func_006A5660(Npc *n);
 void func_006A5630(Npc *n);
@@ -27,14 +29,14 @@ void func_006A5620(Npc *n);
 void func_006A5640(Npc *n);
 void func_006A5650(Npc *n);
 
-/* An NPC's retry sequence work, at 0x10C0. */
+/* An NPC's conversation turn (NpcCycle), at 0x10C0. */
 typedef struct NpcCycle NpcCycle;
 #define NPC_CYCLE(n) ((NpcCycle *)((u8 *)(n) + 0x10C0))
 
-void tick_actor_related_record_retry_sequence_candidate(Npc *n, NpcCycle *c);
-s32 Npc_GetLifeState(Npc *n);
-void publish_zero_actor_transition_payload_candidate(u8 slot);
-void pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(Npc *n, u8 kind);
+void Npc_StepConversationTurn(Npc *n, NpcCycle *c);
+s32 Npc_GetLifeStatus(Npc *n);
+void queue_actor_message_with_zero_payload(u8 slot);
+void Npc_SendActionToOthers(Npc *n, u8 kind);
 void admit_actor_6c_command_sequence(Npc *n);
 
 
@@ -45,7 +47,7 @@ void Npc_HoldCommandPhaseMove(Npc *n);
 void func_006A54C0(Npc *n) {
     switch (n->state) {
     case 0:
-        initialize_command_state_one_without_activation_or_phase_reset_candidate(n);
+        reset_steps_and_set_action_one(n);
         break;
     case 1:
         func_006A55F0(n);
@@ -69,35 +71,35 @@ void func_006A54C0(Npc *n) {
         func_006A5650(n);
         break;
     }
-    service_actor_resource_and_pose_helpers_without_action_dispatch_candidate(n);
-    flush_queued_actor_control_publication_candidate(n);
-    schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action_candidate(n);
+    Player_StepReduced(n);
+    Npc_PlayQueuedTransitionMessage(n);
+    send_periodic_actions_to_others(n);
     actor_command_post_update_original_noop(n);
 }
 
-/* Shows the actor, sets its state to 2 and steps its retry sequence.
+/* Shows the actor, sets its state to 2 and steps its conversation turn.
    File 2 only. */
 void func_006A55F0(Npc *n) {
     n->state = 2;
     n->visible = 1;
-    tick_actor_related_record_retry_sequence_candidate(n, NPC_CYCLE(n));
+    Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
-/* Steps the actor's retry sequence.
+/* Steps the NPC's conversation turn (Npc_StepConversationTurn).
    File 2 only. */
 void func_006A5640(Npc *n) {
-    tick_actor_related_record_retry_sequence_candidate(n, NPC_CYCLE(n));
+    Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
-/* State 2 of an NPC: runs its commands and its retry sequence while it lives; dying, it goes to state 3, dead, to
+/* State 2 of an NPC: runs its commands and its conversation turn while it lives; dying, it goes to state 3, dead, to
    state 4 with no health. Either change is sent.
    File 2 only. */
 void func_006A5660(Npc *n) {
-    s32 life = Npc_GetLifeState(n);
+    s32 life = Npc_GetLifeStatus(n);
 
     if (life == 0) {
         admit_actor_6c_command_sequence(n);
-        tick_actor_related_record_retry_sequence_candidate(n, NPC_CYCLE(n));
+        Npc_StepConversationTurn(n, NPC_CYCLE(n));
         return;
     }
     if (life == 1) {
@@ -105,9 +107,9 @@ void func_006A5660(Npc *n) {
     } else {
         n->state = 4;
         n->hp = 0;
-        publish_zero_actor_transition_payload_candidate(n->slot);
+        queue_actor_message_with_zero_payload(n->slot);
     }
-    pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(n, 0);
+    Npc_SendActionToOthers(n, 0);
 }
 
 /* For a few scenarios, starts the actor's command phase.
@@ -174,4 +176,135 @@ void Npc_HoldCommandPhaseMove(Npc *n) {
     case 2:
         break;
     }
+}
+
+/* Places the giant bee in the room: sets its collision sphere, floor and ceiling bounds, posture alignment on walls or
+   ceilings, or dead/hidden state from its enemy set, and seeds its initial action timers.
+   File 2 sets no ceiling here and starts a bee whose unk5 is set in posture 3.
+   File 2 only. */
+void GiantBee_Init(Thing *t) {
+    GiantBeeWork *bee = (GiantBeeWork *)t;
+    Vec3 drop;
+    Vec3 zero = { 0.0f };
+    u8 floorKind;
+    s32 sub;
+
+    Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
+    t->visible = 1;
+    t->moveScale = 1.0f;
+    t->unkC80 = 0;
+    t->motion = -1;
+    t->knockDown = 0;
+    t->noFloor = 0;
+    t->enemyFlags |= 0x201;
+    t->shadowDef = NULL;
+    t->hitShape = D_0023B090[1];
+    t->postureQuat = *D_006F4C98[0]->src;
+    *(ThingVec4 *)t->sphere = t->postureQuat;
+    t->enemyFlags |= 0x44;
+    t->collMask = 0x20FFFF;
+    t->collMask2 = 0;
+    bee->unkCE8 = 0;
+    bee->unkCFC = 0;
+#ifndef VERSION_F2
+    /* File 2 sets no ceiling here */
+    if (gOptionsScenario[0] == 0) {
+        bee->ceilingY = 400.0f;
+    } else if (gOptionsScenario[0] == 0x29 && gOptionsScenario[1] == 0x46) {
+        bee->ceilingY = 400.0f;
+    } else if (gOptionsScenario[0] == 0x29 && gOptionsScenario[1] == 0x3F) {
+        bee->ceilingY = 600.0f;
+    } else {
+        bee->ceilingY = D_0047092C[0];
+    }
+#endif
+    Char_FindFloor(&t->actor, t->pos, 0xFF);
+    if (t->floorKind == 1) {
+        t->floorY = Coll_GetFloorHeight(t->pos, &floorKind, 1);
+    }
+    bee->floorY = t->floorY;
+    t->lookBone = 0x18;
+    t->unk551 = 0x1D;
+    memset(t->prevAct, 0, 4);
+    memset(&t->timer0, 0, 8);
+    bee->unkD5A = 1;
+    t->posture = gEnemySets[t->set].posture;
+#ifdef VERSION_F2
+    if (t->unk5 != 0) { /* File 2 starts a bee of this sub-type in posture 3 */
+        t->posture = 3;
+    }
+#endif
+    if (t->unk_4 == 1) {
+        t->act[0] = 1;
+        t->act[1] = 0xD;
+        t->act[2] = 0;
+        t->act[3] = 0;
+        t->posture = 3;
+        t->hp = gEnemySets[t->set].hp = t->maxHp;
+        t->pos[1] = 400.0f + D_006FC1EC[0];
+    } else if (t->hp <= 0) {
+        t->act[0] = 4;
+        t->act[1] = 0;
+        t->act[2] = 5;
+        t->act[3] = 0;
+        drop.x = 0.0f;
+        drop.y = -1000.0f;
+        drop.z = 0.0f;
+        Vec3_Add(&drop.x, &drop.x, t->pos);
+        if (t->floorKind != FLOOR_KIND_NONE) {
+            t->pos[1] = t->floorY;
+        } else {
+            t->pos[1] = -4000.0f;
+        }
+    } else if ((sub = t->unkC2B) != 0) {
+        /* match: testing (sub = t->unkC2B) != 0 then indexing with (u8)sub keeps andi 0xFF in the delay slot. */
+        GiantBee_PlayMotion(t, D_0023BFA0[(u8)sub], 0.0f);
+        t->act[0] = 5;
+        t->act[1] = t->unkC2B;
+        t->act[2] = 0;
+        t->act[3] = 0;
+        t->visible = 0;
+        return;
+    } else {
+        if (t->posture == 1 || t->posture == 2) {
+            if (GiantBee_FindWall(&t->actor, (Vec3 *)bee->normal, (Vec3 *)bee->point) != 0) {
+                Quat_AlignToAxis(bee->tilt, bee->normal, (s8)t->posture);
+                if (t->posture == 1) {
+                    Vec3_Add(t->pos, bee->point, bee->normal);
+                    t->rot[1] = Geom_HeadingTo(bee->normal, &zero.x);
+                }
+                t->act[0] = 1;
+                t->act[1] = 0;
+                t->act[2] = 0;
+                t->act[3] = 0;
+                t->noFloor = 1;
+                GiantBee_PlayMotion(t, 0, 0.0f);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            } else {
+                t->posture = 0;
+            }
+        } else {
+            bee->normal[0] = 0.0f;
+            bee->normal[1] = 1.0f;
+            bee->normal[2] = 0.0f;
+        }
+        if (t->posture == 0) {
+            t->act[0] = 1;
+            t->act[1] = 0;
+            t->act[2] = 0;
+            t->act[3] = 0;
+            GiantBee_PlayMotion(t, 0, 0.0f);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        } else if (t->posture == 3) {
+            t->act[0] = 1;
+            t->act[1] = 0xB;
+            t->act[2] = 0;
+            t->act[3] = 0;
+            t->noFloor = 1;
+            GiantBee_PlayMotion(t, 2, 48.0f);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        }
+    }
+    GiantBee_SetStepTimers(t);
+    t->tellOthers = 1;
 }

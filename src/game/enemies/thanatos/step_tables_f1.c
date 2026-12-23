@@ -8,10 +8,10 @@ EnemyStep D_00707AB0[11] = {
     Thanatos_Roam,
     Thanatos_Attack,
     Thanatos_Hurt,
-    tick_actor_6f18a0_primary_four,
+    Thanatos_SlideToSavedSpot,
     Thanatos_Wait,
     Thanatos_Chase,
-    func_006C23B0,
+    Thanatos_RunTargetAction,
     Thanatos_GoToNextRoom,
     Thanatos_ComeIntoRoom,
     Thanatos_Hidden,
@@ -37,9 +37,9 @@ EnemyStep D_00707B10[4] = {
 /* After a hit. */
 EnemyStep jtbl_00707B20[6] = {
     Thanatos_Flinch,
-    tick_actor_6f18a0_alternate_directional,
-    tick_actor_6f18a0_alternate_directional,
-    tick_actor_6f18a0_primary_three_fixed,
+    Thanatos_ReactToHit,
+    Thanatos_ReactToHit,
+    Thanatos_FlinchMotion10,
     Thanatos_StaggerAndHold,
     Thanatos_Flinch,
 };
@@ -54,6 +54,6 @@ EnemyStep D_00707AF8[3] = {
 /* Entering the room. */
 EnemyStep jtbl_00707B38[3] = {
     Thanatos_StepDoorBreakthrough,
-    func_006C3940,
+    Thanatos_BurstIntoRoom,
     Thanatos_PauseAfterEntryStep,
 };

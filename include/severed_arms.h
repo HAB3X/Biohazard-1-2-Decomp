@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > severed_arms.h */
 #ifndef SEVERED_ARMS_H
 #define SEVERED_ARMS_H
 
@@ -27,12 +28,12 @@ extern u8 gFrameStep;
 extern void (*jtbl_006FFFB8[])(Thing *t);
 
 /* match: empty parameter list accepts Thing * while agreeing with player_3.c. */
-void activate_actor_animation_track_banks();
-void func_006BBB60(Thing *t, s32 a, s32 b);
+void Actor_SetTrackRestartMarks();
+void SeveredArms_StartAction(Thing *t, s32 a, s32 b);
 void SeveredArms_SetMotion(Thing *t, s32 motion);
-s32 Thing_PickTarget(Thing *t, s32 range);
-void enter_actor_6edec0_primary_four_clear_secondary_and_phase_candidate(Thing *t);
-s32 enter_actor_6edec0_primary_three_and_classify_byte140_candidate(Thing *t);
+s32 Enemy_PickTarget(Thing *t, s32 range);
+void enter_action_four(Thing *t);
+s32 enter_action_3_and_test_part(Thing *t);
 
 s32 SeveredArms_TakeHit(Thing *t, s32 unused);
 

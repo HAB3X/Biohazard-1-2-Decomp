@@ -4,6 +4,7 @@
 #include "model.h"
 #include "ps2mem.h"
 #include "vu0.h"
+#include "engine_memory_decls.h"
 
 /* A copy of a decoded motion (tmp->data, data->size bytes) in movable memory; its handle. */
 typedef struct {
@@ -16,9 +17,7 @@ typedef struct {
     MotionData *data; /* 0x14 */
 } MotionTmp;
 
-s32 flPS2GetSystemMemoryHandle(u32 size, s32 unused);
 void flCalcTransSISub(FlBone *b, f32 *parent, f32 sx, f32 sy, f32 sz);
-void flPS2_Mem_move64(u128 *src, u128 *dst, s32 n); /* copies n matrices (assembly) */
 s32 build_bone_list(FlBone **bones, s32 skel, s32 a, s32 mode);
 s32 flGetHierarchy3(FlBone *bones, s32 skel, s32 a, s32 mode);
 extern f32 flPS2INITMATRIX[4][4];

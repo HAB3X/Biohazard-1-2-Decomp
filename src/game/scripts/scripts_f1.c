@@ -1,5 +1,6 @@
 /* FILE 1 ONLY | game > scripts > scripts_f1.c */
-/* Scripts. */
+/* File 1 room script ops: flags, map levels, session bytes, sounds, scene routines, room grid objects, item
+   flags and the scene render mask. */
 
 #include "common.h"
 #include "ver.h"
@@ -8,19 +9,16 @@
 #include "gamedecl.h"
 #include "script.h"
 #include "job.h"
+#include "crow_actions.h"
+#include "enemy_update.h"
+#include "script_range_step.h"
+#include "game_scripts_decls.h"
+#include "shared_decls.h"
+#include "game_scripts_types.h"
+#include "game_flow_flags_and_messages_decls.h"
+#include "src/game/game_flow/room_change/game_phases.h"
+#include "tentacle_tip.h"
 
-typedef struct ResNode {
-    u8 pad0[0x28];
-    struct ResNode *next;
-    u8 pad2C[4];
-    u8 kind;
-    u8 pad31[0xF];
-    s32 recIdx;
-    s16 mode;
-    u16 a;
-    u16 b;
-    u16 c;
-} ResNode;
 
 typedef struct {
     u8 pad0[3];
@@ -32,19 +30,10 @@ typedef struct {
 extern ResNode *gZoneList;
 extern ResRecord gRoomItems[];
 
-extern DrawObjFull gPlayers[];
 
-void FlagBank_Set(s32 id);
-void Map_ShowLevel(s32 n);
-void func_005479C0(s32 n);
-void func_00547A10(s32 n);
-void enable_room_grid_object_by_id_and_rebuild_collision_candidate(s32 id);
-void disable_grid_object(s32 id);
-void clear_indexed_upper_scene_render_mask_bit_candidate(s32 n);
-void set_indexed_upper_scene_render_mask_bit_candidate(s32 n);
+void Effects_EndFlaggedEffects(s32 n);
 void invalidate_local_registry_ownership(void);
 
-extern u8 D_0048AE10[];
 
 /* A 12-byte record that starts with 16 flags. */
 typedef struct {
@@ -73,29 +62,19 @@ extern EnemySet gEnemySets[0x100];
 extern Thing gEnemyPool[0x32];
 
 void *ItemPlace_SetNoGlint(s32 place, s32 on);
-extern u16 gOptionsRoom[];
-void Char_SaveStart(DrawObjFull *o);
 void Char_StartReaction(DrawObjFull *o);
-void set_single_actor_goal_and_clear_nested_state_candidate(DrawObjFull *o, u16 a);
-void set_single_actor_action_and_clear_substates(DrawObjFull *o, u16 a);
+void Partner_SetGoal(DrawObjFull *o, u16 a);
 
-void refresh_single_actor_active_room_transition_candidate(DrawObjFull *p, s32 a);
-void copy_single_room_node_xyz(f32 *out, s32 room, s32 place);
+void Partner_EnterOrLeaveRoom(DrawObjFull *p, s32 a);
 s32 func_00829690(s32 room, s32 place);
 s32 func_00829830(DrawObjFull *o, s32 a);
 extern void (*D_0023B3A0[2])(Thing *t);
 extern Thing *D_0023C028;
 extern void (*D_00709240[])(Thing *t);
-s32 Thing_PickTarget(Thing *t, s32 range);
-void func_006D3980(void);
+void Enemy_RecoverFromHit(void);
 s32 func_006D3B60(Thing *t);
-extern s16 D_0023C034;
-extern u8 D_0023C02C;
-extern s16 D_0023B3D0[4];
-extern u8 gFrameStep;
 extern u8 D_007092B0[][4];
-s32 func_006D4380(Thing *t);
-void func_006D3F80(Thing *t);
+s8 Actor_FindPlayerBehind(Thing *t);
 
 /* script_op_set_matching_resource_triplet: room script command, set matching resource triplet.
    Script command: finds the live kind 0x80 node with the given key and sets its mode to 1 with three values;
@@ -198,22 +177,22 @@ s32 script_op_condition_byte_flag_bank(u32 *args) {
 
 /* Script command: shows a map level.
    File 1 only. */
-s32 script_op_flag_value_adapter_5709e0(u32 *args) {
+s32 Script_ShowMapLevel(u32 *args) {
     Map_ShowLevel(args[0]);
     return 0;
 }
 
 /* Script command: stores a byte at an index in the session byte table.
    File 1 only. */
-s32 script_op_store_indexed_byte_4b9d20(u32 *args) {
+s32 Script_SetRoomVariant(u32 *args) {
     gRoomVariant[args[0]] = args[1];
     return 0;
 }
 
 /* Script command: forces the player into its terminal state.
    File 1 only. */
-s32 script_op_actor_control_adapter_6671d0(u32 *args) {
-    force_player_terminal_state(args[0]);
+s32 Script_ForcePlayerDead(u32 *args) {
+    Player_ForceDead(args[0]);
     return 0;
 }
 
@@ -249,14 +228,14 @@ s32 script_op_sound_with_optional_position(s32 *args) {
 /* Script command: calls a scene routine with one parameter.
    File 1 only. */
 s32 script_op_call_scene_parameter_577ab0(u32 *args) {
-    func_005479C0(args[0]);
+    Room_StartEffectSet(args[0]);
     return 0;
 }
 
 /* Script command: calls a second scene routine with one parameter.
    File 1 only. */
 s32 script_op_call_scene_parameter_577b00(u32 *args) {
-    func_00547A10(args[0]);
+    Effects_EndFlaggedEffects(args[0]);
     return 0;
 }
 
@@ -290,15 +269,15 @@ s32 script_op_condition_strided_plus4(u32 *args) {
 
 /* Script command: enables a room grid object and rebuilds the room's collision.
    File 1 only. */
-s32 script_op_signed_byte_adapter_6ae310(s8 *args) {
-    enable_room_grid_object_by_id_and_rebuild_collision_candidate(args[0]);
+s32 Script_EnableGrid(s8 *args) {
+    Grid_EnableById(args[0]);
     return 0;
 }
 
 /* Script command: disables a room grid object.
    File 1 only. */
-s32 script_op_signed_byte_adapter_6ae390(s8 *args) {
-    disable_grid_object(args[0]);
+s32 Script_DisableGrid(s8 *args) {
+    Grid_Disable(args[0]);
     return 0;
 }
 
@@ -345,14 +324,14 @@ s32 script_op_set_resource_flag20(u32 *args) {
 /* Script command: clears one bit of the upper scene render mask.
    File 1 only. */
 s32 script_op_word_adapter_5dcb60(u32 *args) {
-    clear_indexed_upper_scene_render_mask_bit_candidate(args[0]);
+    Render_ClearUpperMaskBit(args[0]);
     return 0;
 }
 
 /* Script command: sets one bit of the upper scene render mask.
    File 1 only. */
 s32 script_op_word_adapter_5dcb90(u32 *args) {
-    set_indexed_upper_scene_render_mask_bit_candidate(args[0]);
+    Render_SetUpperMaskBit(args[0]);
     return 0;
 }
 
@@ -397,7 +376,7 @@ s32 script_op_set_actor_target_transform(u32 *args) {
 s32 script_op_set_selected_actor_flag400(u32 *args) {
     gPlayers[gGamePlayerNo[0]].flags |= 0x400;
     D_0048C019[0] |= 3;
-    clear_gameplay_ui_owner_gate_and_close_candidate();
+    ItemMenu_CloseStatus();
     return 0;
 }
 
@@ -530,7 +509,7 @@ s32 script_op_secondary_noop_192(void) {
 
 /* Script command: clears the local player's ownership in the registry.
    File 1 only. */
-s32 script_op_call_681c70(u32 *args) {
+s32 Script_InvalidateRegistryOwnership(u32 *args) {
     invalidate_local_registry_ownership();
     return 0;
 }
@@ -554,8 +533,8 @@ s32 script_op_warp_partner_to_room(s32 *args) {
     o->room = room;
     o->waitPlace = place;
     copy_single_room_node_xyz(o->pos, room, place);
-    set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
-    set_single_actor_action_and_clear_substates(o, 0);
+    Partner_SetGoal(o, 0);
+    Partner_SetAction(o, 0);
     if (o->room != gOptionsRoom[0]) {
         o->visible = 0;
         o->flags &= 0xFFFF3FFF;
@@ -578,7 +557,7 @@ s32 script_op_warp_partner_to_room(s32 *args) {
             return 0;
         }
     }
-    refresh_single_actor_active_room_transition_candidate(o, 1);
+    Partner_EnterOrLeaveRoom(o, 1);
     return 0;
 }
 
@@ -622,8 +601,8 @@ s32 script_op_set_partner_action(s32 *args) {
             }
         }
     }
-    set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
-    set_single_actor_action_and_clear_substates(o, 0);
+    Partner_SetGoal(o, 0);
+    Partner_SetAction(o, 0);
     return 0;
 }
 
@@ -631,7 +610,7 @@ s32 script_op_set_partner_action(s32 *args) {
    for the actor's substate.
    File 1 only. */
 void func_006D1150(Thing *t) {
-    if (Thing_PickTarget(t, 0xFA) != 0) {
+    if (Enemy_PickTarget(t, 0xFA) != 0) {
         func_006D3B60(t);
         return;
     }
@@ -640,14 +619,14 @@ void func_006D1150(Thing *t) {
 }
 
 /* Copies the target's position into the actor's route and runs the handler for its substate; without a target runs
-   func_006D3980 instead.
+   Enemy_RecoverFromHit instead.
    File 1 only. */
 void func_006D20F0(Thing *t) {
     if ((D_0023C028 = t->target) == NULL) {
-        func_006D3980();
+        Enemy_RecoverFromHit();
         return;
     }
-    *(Vec3 *)t->unkC44 = *(Vec3 *)D_0023C028->pos;
+    t->goalPosVec = *(Vec3 *)D_0023C028->pos;
     D_0023B3A0[t->act[1]](t);
 }
 
@@ -658,7 +637,7 @@ void func_006D3A80(Thing *t) {
     s32 i;
 
     if (func_006D4380(t) == 0) {
-        func_006D3F80(t);
+        Actor_FindPlayerBehind(t);
         D_0023C02C = random_number(1) & 0xF;
         for (D_0023C034 = 0; (i = D_0023C034) < 4; D_0023C034++) {
             t->act[i] = D_007092B0[D_0023C02C][i];

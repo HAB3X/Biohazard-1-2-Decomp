@@ -17,113 +17,58 @@
 #include "talkcond.h"
 #include "vu0.h"
 #include "task.h"
+#include "gamma_hunter.h"
+#include "gamma_hunter_f1.h"
+#include "game_player_f2_decls.h"
+#include "game_player_f1_decls.h"
+#include "game_player_decls.h"
+#include "player_37_f2_decls.h"
 
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-void activate_actor_animation_track_banks(Thing *t);
-void or_primary_animation_track_flags_82(Thing *t);
 void Actor_ChangeMotionSlow(Thing *t, s32 motion, f32 start);
-void Actor_SetAction();
 void func_005D8CF0(Thing *t);
-void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode);
-s32 Enemy_PickIdleMotion(Thing *t);
 void func_0070E6D0(Thing *t, s32 a, s32 b);
-void func_0070DA60(Thing *t);
 void func_0070E890(Thing *t, f32 speed);
 
 /* A character's start position: whole-unit coordinates and heading. */
-typedef struct SpawnPoint {
-    s32 x; /* 0x00 */
-    s32 z; /* 0x04 */
-    s32 yaw; /* 0x08 */
-    u8 pad0C[0x14 - 0x0C];
-    s32 y; /* 0x14 */
-    u8 pad18[0x20 - 0x18];
-} SpawnPoint;
 
-extern ActorD gPlayers[];
-extern SpawnPoint D_48EC70[];
-extern f32 D_24918C;
-extern s32 D_24AFC8;
-extern u32 D_24AFCC;
 extern void (*jtbl_0071F708[])(ActorD *a);
 
 void Char_ClearStart(ActorD *a);
 RenderWork *Effect_Spawn(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant,
                                                                         s32 flags, void *update);
-void flMemcpy(void *dst, const void *src, s32 n);
-s32 Effect_Free();
-void func_00628840(RenderWork *rw);
-s32 func_00633B30(ActorD *a);
-void Effect_ReleaseParts();
-void request_class0_actor_sound();
-
-typedef struct {
-    f32 col0;
-    f32 col1;
-    f32 unk8;
-} SpeedRow;
 
 extern SpeedRow gEnemySpeeds[];
 extern SpeedRow gEnemySpeedsColumn1[];
 
-s16 S16_ClampAbs(s16 v, s16 lim);
-s32 func_00346C50(const f32 *a, const f32 *b);
 
-extern s32 gNavNodeCount;
-
-void Enemy_UpdateChaseGoal(Thing *t, s32 a);
-void run_phase_a_motion6_then_clear_phase_after_positive_completion(Thing *t);
-void func_0062FA30(Thing *t);
-void select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(Thing *t, s32 motion);
-void select_actor_target_response_then_adjust_approach_turn_and_restore_phase(Thing *t);
-extern Thing *D_0023BE00;
-extern Thing *gNpcList;
-extern Thing *D_00386BA0[];
-extern Thing *gEnemyList;
-extern u16 gOptionsRoom[];
-void Enemy_CopyPoseAndAdvanceStep();
 s32 func_006511E0(Thing *t);
 void Char_SaveStart(Thing *t);
-extern u8 gFrameStep;
-void Enemy_ClearAndSendEvent(Thing *t, s32 a);
-void Enemy_EnterState(Thing *t, s32 act,
-    s32 step);
-void Enemy_StartMotionLayers(Thing *t, s16 motion, f32 start, f32 blend);
-s32 Thing_PickTarget(Thing *t, s32 range);
-void func_006F7500(Thing *t, s32 motion, f32 start);
-void func_006F6E50(Thing *t);
+void Crow_SetMotionCopyF2(Thing *t, s32 motion, f32 start);
 void func_006F6CE0(Thing *t);
-s16 Enemy_RandomWaitFrames(void);
-s16 sample_factor_scaled_actor_timer_from_eight_value_row_candidate(u8 row);
 
-void func_006F76F0(Thing *t);
+void Actor_ApplyRootMotion(Thing *t);
 
-extern EnemySet gEnemySets[];
-extern s8 D_0074ECE0[][3];
+void Enemy_InitStepTimer(Thing *t);
 
-void func_006F70D0(Thing *t);
-
-s32 Npc_GetLifeState();
-s32 tick_actor_related_record_retry_sequence_candidate(u8 *, u8 *);
-s32 publish_zero_actor_transition_payload_candidate(u8);
-s32 pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(u8 *, s32);
+s32 Npc_StepConversationTurn(u8 *, u8 *);
+s32 Npc_SendActionToOthers(u8 *, s32);
 s32 func_007037C0(u8 *);
 s32 func_00703840();
-s32 func_00703A60();
+s32 Npc_SaveRecordPlace();
 void func_007036D0(void *arg0);
-void func_00703740(u8 *arg0);
+void Npc_RunTalk(u8 *arg0);
 void func_007039B0(void *arg0);
 
 /* Starts motion 1, then sends the actor to action 1, substate 9 when the animation ends.
    File 2 only. */
-void func_005D5220(Thing *t) {
+void Enemy_StartMotion1(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
         Actor_ChangeMotionSlow(t, 1, 0.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             Actor_SetAction(t, 1, 9);
         }
         break;
@@ -132,33 +77,33 @@ void func_005D5220(Thing *t) {
 
 /* Starts motion 0 and counts down the actor's wait, then runs its next step.
    File 2 only. */
-void func_005D52A0(Thing *t) {
+void Enemy_WaitThenFinish(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
         Actor_ChangeMotionSlow(t, 0, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
         if (--t->timer1 < 0) {
             func_005D8CF0(t);
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     }
 }
 
 /* Starts motion 0xC, then sends the actor to action 1, substate 6 when the animation ends.
    File 2 only. */
-void func_005D5890(Thing *t) {
+void Enemy_StartMotionC(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        or_primary_animation_track_flags_82(t);
+        or_primary_motion_track_flags_82(t);
         Actor_ChangeMotionSlow(t, 0xC, 0.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             Actor_SetAction(t, 1, 6);
         }
         break;
@@ -167,7 +112,7 @@ void func_005D5890(Thing *t) {
 
 /* Starts motion 0x15 and clears the actor's counter, then runs its next step when the animation ends.
    File 2 only. */
-void func_005D7A70(Thing *t) {
+void Enemy_GetUpFromKnockdown(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -175,7 +120,7 @@ void func_005D7A70(Thing *t) {
         Actor_ChangeMotionSlow(t, 0x15, 0.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             func_005D8CF0(t);
         }
         break;
@@ -210,7 +155,7 @@ void Effect_SpawnUnderOwnerPeriodically(RenderWork *rw) {
                 pos[2] = owner->pos[2];
                 pos[1] = owner->floorY + 5.0f;
                 fx = Effect_Spawn(NULL, pos, -1, 7, -1, 0x1A193,
-                                                                                  func_00628840);
+                                                                                  Effect_UpdateThenFadeOut);
                 if (fx != NULL) {
                     fx->unk12 = 0x5A;
                     fx->unkF0 = D_24918C;
@@ -229,14 +174,14 @@ void Effect_SpawnUnderOwnerPeriodically(RenderWork *rw) {
    a
    frame, and answers the target when the wait ends or it is near enough.
    File 2 only. */
-void func_0062AAB0(Thing *t) {
+void Enemy_FlyChaseA(Thing *t) {
     s16 left;
 
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(t, 8);
-        activate_actor_animation_track_banks(t);
+        Scissortail_StartMotion(t, 8);
+        Actor_SetTrackRestartMarks(t);
         if (gNavNodeCount > 0) {
             if (t->prevAct[0] != 1 || t->prevAct[1] != 6) {
                 Enemy_UpdateChaseGoal(t, 0);
@@ -249,12 +194,12 @@ void func_0062AAB0(Thing *t) {
         left = t->timer1 - 1;
         t->timer1 = left;
         if (left < 0) {
-            select_actor_target_response_then_adjust_approach_turn_and_restore_phase(t);
+            Scissortail_ReactToTarget(t);
         } else if (t->targetDist < FIELD(t, f32, 0xBD4)) {
-            select_actor_target_response_then_adjust_approach_turn_and_restore_phase(t);
+            Scissortail_ReactToTarget(t);
         } else {
             if (gNavNodeCount > 0) {
-                t->rot[1] += S16_ClampAbs((s16)func_00346C50(t->pos, (f32 *)((u8 *)t + 0xC60)) - t->rot[1],
+                t->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(t->pos, (f32 *)((u8 *)t + 0xC60)) - t->rot[1],
                         t->turnSpeed);
                 Enemy_UpdateChaseGoal(t, 1);
             } else {
@@ -262,11 +207,11 @@ void func_0062AAB0(Thing *t) {
             }
             func_0062FA30(t);
         }
-        tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow].col0);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
         break;
     case 0xA:
     case 0xB:
-        run_phase_a_motion6_then_clear_phase_after_positive_completion(t);
+        Scissortail_PlayMotion6(t);
         break;
     }
 }
@@ -275,14 +220,14 @@ void func_0062AAB0(Thing *t) {
    a
    frame, and answers the target when the wait ends or it is near enough.
    File 2 only. */
-void func_0062AC70(Thing *t) {
+void Enemy_FlyChaseB(Thing *t) {
     s16 left;
 
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(t, 9);
-        activate_actor_animation_track_banks(t);
+        Scissortail_StartMotion(t, 9);
+        Actor_SetTrackRestartMarks(t);
         if (gNavNodeCount > 0) {
             if (t->prevAct[0] != 1 || t->prevAct[1] != 7) {
                 Enemy_UpdateChaseGoal(t, 0);
@@ -295,12 +240,12 @@ void func_0062AC70(Thing *t) {
         left = t->timer1 - 1;
         t->timer1 = left;
         if (left < 0) {
-            select_actor_target_response_then_adjust_approach_turn_and_restore_phase(t);
+            Scissortail_ReactToTarget(t);
         } else if (t->targetDist < FIELD(t, f32, 0xBD4)) {
-            select_actor_target_response_then_adjust_approach_turn_and_restore_phase(t);
+            Scissortail_ReactToTarget(t);
         } else {
             if (gNavNodeCount > 0) {
-                t->rot[1] += S16_ClampAbs((s16)func_00346C50(t->pos, (f32 *)((u8 *)t + 0xC60)) - t->rot[1],
+                t->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(t->pos, (f32 *)((u8 *)t + 0xC60)) - t->rot[1],
                         t->turnSpeed2);
                 Enemy_UpdateChaseGoal(t, 1);
             } else {
@@ -308,11 +253,11 @@ void func_0062AC70(Thing *t) {
             }
             func_0062FA30(t);
         }
-        tick_actor_animation_tracks_candidate(t, gEnemySpeedsColumn1[t->speedRow].col0);
+        Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[t->speedRow].speed);
         break;
     case 0xA:
     case 0xB:
-        run_phase_a_motion6_then_clear_phase_after_positive_completion(t);
+        Scissortail_PlayMotion6(t);
         break;
     }
 }
@@ -320,7 +265,7 @@ void func_0062AC70(Thing *t) {
 /* Runs the handler for the actor's current step after setting the actor's flags and, on the first tick, its full
    colour.
    File 2 only. */
-void dispatch_step_62D530(ActorD *a) {
+void Actor_UpdateInvulnerable(ActorD *a) {
     a->moveFlags |= 5;
     a->noHitTimer = 0xFF;
     a->unkCB0 |= 0x301;
@@ -426,12 +371,12 @@ s32 func_00652820(s32 who) {
     if (a == NULL) {
         return 1;
     }
-    id = a->scenario;
+    id = a->room;
     if (id != gOptionsRoom[0]) {
         return 1;
     }
     for (b = gEnemyList; b != NULL; b = b->next) {
-        if ((b->active & b->visible) && b->scenario == id) {
+        if ((b->active & b->visible) && b->room == id) {
             break;
         }
     }
@@ -452,28 +397,28 @@ s32 func_00652820(s32 who) {
 /* Starts the actor's chosen motion (re-picking it unless the actor came from the matching state) and clears its
    counters.
    File 2 only. */
-void func_006757F0(Thing *t) {
+void Zombie_StartIdle(Thing *t) {
     t->act[2]++;
     if (t->prevAct[0] != 1 || (t->prevAct[1] != 0 && t->prevAct[1] != 6)) {
         FIELD(t, u8, 0xC56) = Enemy_PickIdleMotion(t);
     }
     Zombie_SetMotionBlend(t, FIELD(t, u8, 0xC56), 0);
-    activate_actor_animation_track_banks(t);
+    Actor_SetTrackRestartMarks(t);
     t->unkC37 = 0;
     t->timer2 = 0;
 }
 
 /* Moves to the next phase and starts motion 0x13.
    File 2 only. */
-void func_006783F0(Thing *t) {
+void Zombie_StartMotion13(Thing *t) {
     t->act[2]++;
     Zombie_SetMotionBlend(t, 0x13, 0);
-    activate_actor_animation_track_banks(t);
+    Actor_SetTrackRestartMarks(t);
 }
 
 /* Plays motion 0x13 and waits for the target to be near, then counts down a wait and moves the actor to action 4.
    File 2 only. */
-void f2_func_00678E60(Thing *t) {
+void Zombie_WaitUntilNear(Thing *t) {
     f32 reach;
 
     t->moveFlags = 5;
@@ -485,7 +430,7 @@ void f2_func_00678E60(Thing *t) {
         Zombie_SetMotionBlend(t, 0x13, 0);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, 0.0f);
+        Actor_AdvanceMotionTracks(t, 0.0f);
         if (t->enemyFlags & 0x800) {
             reach = 100.0f * (f32)(u32)t->params[5];
             if (reach < 100.0f) {
@@ -499,9 +444,9 @@ void f2_func_00678E60(Thing *t) {
         }
         break;
     case 2:
-        tick_actor_animation_tracks_candidate(t, 0.0f);
+        Actor_AdvanceMotionTracks(t, 0.0f);
         if (--t->timer1 <= 0) {
-            Enemy_EnterState(t, 4, 3);
+            Enemy_EnterAction(t, 4, 3);
         }
         break;
     }
@@ -509,7 +454,7 @@ void f2_func_00678E60(Thing *t) {
 
 /* Plays motion 0x12 and waits for the target to be near, then counts down a wait and moves the actor to action 4.
    File 2 only. */
-void func_00678FE0(Thing *t) {
+void Zombie_WaitUntilNear2(Thing *t) {
     f32 reach;
 
     t->moveFlags = 5;
@@ -521,7 +466,7 @@ void func_00678FE0(Thing *t) {
         Zombie_SetMotionBlend(t, 0x12, 0);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, 0.0f);
+        Actor_AdvanceMotionTracks(t, 0.0f);
         if (t->enemyFlags & 0x800) {
             reach = 100.0f * (f32)(u32)t->params[5];
             if (reach < 100.0f) {
@@ -535,9 +480,9 @@ void func_00678FE0(Thing *t) {
         }
         break;
     case 2:
-        tick_actor_animation_tracks_candidate(t, 0.0f);
+        Actor_AdvanceMotionTracks(t, 0.0f);
         if (--t->timer1 <= 0) {
-            Enemy_EnterState(t, 4, 1);
+            Enemy_EnterAction(t, 4, 1);
         }
         break;
     }
@@ -545,26 +490,26 @@ void func_00678FE0(Thing *t) {
 
 /* Moves to the next phase and starts motion 0x13.
    File 2 only. */
-void func_00679180(Thing *t) {
+void Zombie_StartMotion13B(Thing *t) {
     t->act[2]++;
     Zombie_SetMotionBlend(t, 0x13, 0);
-    activate_actor_animation_track_banks(t);
+    Actor_SetTrackRestartMarks(t);
 }
 
 /* When the animation reaches its end, moves to the next phase and starts motion 0x29 with a count of 4.
    File 2 only. */
-void func_00679920(Thing *t) {
-    if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+void Zombie_ThenMotion29(Thing *t) {
+    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
         t->act[2]++;
         t->timer1 = 4;
         Zombie_SetMotionBlend(t, 0x29, 0);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
     }
 }
 
 /* Starts the given motion (with a blend unless the actor is in action 0) or ticks it when it is already playing.
    File 2 only. */
-void func_006F21E0(Thing *t, s32 motion) {
+void Enemy_StartMotionBlended(Thing *t, s32 motion) {
     f32 blend = 10.0f * (f32)gFrameStep;
 
     if (t->motion != motion) {
@@ -574,29 +519,30 @@ void func_006F21E0(Thing *t, s32 motion) {
         Enemy_StartMotionLayers(t, motion, 0.0f, blend);
         return;
     }
-    tick_actor_animation_tracks_candidate(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f);
 }
 
 /* Idles with motion 0 for a random number of loops, then picks the next idle step (func_006F6CE0). Once it has a
-   target, or its countdown unk12 runs, it goes after it (func_006F6E50): at once for the countdown, after a short wait
+   target, or its countdown unk12 runs, it goes after it (Enemy_GoAfterTarget): at once for the countdown, after a
+   short wait
    for the target.
    File 2 only. */
-void func_006F3080(Thing *t) {
+void Enemy_IdleLookout(Thing *t) {
     s16 n;
 
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
         t->timer1 = Enemy_RandomWaitFrames();
-        func_006F7500(t, 0, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Crow_SetMotionCopyF2(t, 0, 0.0f);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
         if (t->timer3 != 0) {
-            func_006F6E50(t);
+            Enemy_GoAfterTarget(t);
             break;
         }
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
             n = t->timer1 - 1;
             t->timer1 = n;
             if (n < 0) {
@@ -604,95 +550,96 @@ void func_006F3080(Thing *t) {
             }
             break;
         }
-        if (Thing_PickTarget(t, 0xFA)) {
+        if (Enemy_PickTarget(t, 0xFA)) {
             t->act[2]++;
-            t->timer0 = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(t->waitRow);
+            t->timer0 = Enemy_RollWaitFrames(t->waitRow);
         }
         break;
     case 2:
         if (t->timer3 != 0) {
-            func_006F6E50(t);
+            Enemy_GoAfterTarget(t);
         } else {
             n = t->timer0 - 1;
             t->timer0 = n;
             if (n < 0) {
-                if (Thing_PickTarget(t, 0xFA)) {
-                    func_006F6E50(t);
+                if (Enemy_PickTarget(t, 0xFA)) {
+                    Enemy_GoAfterTarget(t);
                 } else {
                     t->act[2] = 1;
                 }
             }
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     }
 }
 
 /* Idles with motion 1 once, then picks the next idle step (func_006F6CE0). Once it has a target, or its countdown unk12
-   runs, it goes after it (func_006F6E50): at once for the countdown, after a short wait for the target.
+   runs, it goes after it (Enemy_GoAfterTarget): at once for the countdown, after a short wait for the target.
    File 2 only. */
-void func_006F3200(Thing *t) {
+void Enemy_IdleLookout2(Thing *t) {
     s16 n;
 
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        func_006F7500(t, 1, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Crow_SetMotionCopyF2(t, 1, 0.0f);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
         if (t->timer3 != 0) {
-            func_006F6E50(t);
+            Enemy_GoAfterTarget(t);
             break;
         }
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
             func_006F6CE0(t);
             break;
         }
-        if (Thing_PickTarget(t, 0xFA)) {
+        if (Enemy_PickTarget(t, 0xFA)) {
             t->act[2]++;
-            t->timer0 = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(t->waitRow);
+            t->timer0 = Enemy_RollWaitFrames(t->waitRow);
         }
         break;
     case 2:
         if (t->timer3 != 0) {
-            func_006F6E50(t);
+            Enemy_GoAfterTarget(t);
         } else {
             n = t->timer0 - 1;
             t->timer0 = n;
             if (n < 0) {
-                if (Thing_PickTarget(t, 0xFA)) {
-                    func_006F6E50(t);
+                if (Enemy_PickTarget(t, 0xFA)) {
+                    Enemy_GoAfterTarget(t);
                 } else {
                     t->act[2] = 1;
                 }
             }
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     }
 }
 
 /* Idles with motion 6 for a random number of loops, then picks the next idle step (func_006F6CE0). Once it has a
-   target, or its countdown unk12 runs, it goes after it (func_006F6E50): at once for the countdown, after a short wait
+   target, or its countdown unk12 runs, it goes after it (Enemy_GoAfterTarget): at once for the countdown, after a
+   short wait
    for the target.
    File 2 only. */
-void func_006F38F0(Thing *t) {
+void Enemy_IdleLookout3(Thing *t) {
     s16 n;
 
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
         t->timer1 = Enemy_RandomWaitFrames();
-        func_006F7500(t, 6, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Crow_SetMotionCopyF2(t, 6, 0.0f);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
         if (t->timer3 != 0) {
-            func_006F6E50(t);
+            Enemy_GoAfterTarget(t);
             break;
         }
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
             n = t->timer1 - 1;
             t->timer1 = n;
             if (n < 0) {
@@ -700,33 +647,33 @@ void func_006F38F0(Thing *t) {
             }
             break;
         }
-        if (Thing_PickTarget(t, 0xFA)) {
+        if (Enemy_PickTarget(t, 0xFA)) {
             t->act[2]++;
-            t->timer0 = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(t->waitRow);
+            t->timer0 = Enemy_RollWaitFrames(t->waitRow);
         }
         break;
     case 2:
         if (t->timer3 != 0) {
-            func_006F6E50(t);
+            Enemy_GoAfterTarget(t);
         } else {
             n = t->timer0 - 1;
             t->timer0 = n;
             if (n < 0) {
-                if (Thing_PickTarget(t, 0xFA)) {
-                    func_006F6E50(t);
+                if (Enemy_PickTarget(t, 0xFA)) {
+                    Enemy_GoAfterTarget(t);
                 } else {
                     t->act[2] = 1;
                 }
             }
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     }
 }
 
 /* Slides the actor up to a height limit while its rotation eases back, then moves to action 5, substate 3.
    File 2 only. */
-void func_006F42C0(Thing *t) {
+void Enemy_FloatUp(Thing *t) {
     s16 n;
 
     switch (t->act[2]) {
@@ -738,7 +685,7 @@ void func_006F42C0(Thing *t) {
         t->unkD0 = 2.5f;
         break;
     case 1:
-        t->unkC82 = 1;
+        t->skipRootMotion = 1;
         if (!(t->pos[1] < (f32)0x5DC + t->pushB.unk6)) {
             t->act[0] = 5;
             t->act[1] = 3;
@@ -746,7 +693,7 @@ void func_006F42C0(Thing *t) {
             t->act[3] = 0;
             return;
         }
-        func_006F76F0(t);
+        Actor_ApplyRootMotion(t);
         /* match: the implicit test gives the compare operand order of the original. */
         if ((f32)0x6A4 + t->pushB.unk6) {
             t->pos[1] += t->unkD0;
@@ -776,34 +723,34 @@ void func_006F42C0(Thing *t) {
                 t->rot[2] = 0;
             }
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     }
 }
 
 /* Plays motion 0x15 on the actor and restarts it when told to.
    File 2 only. */
-void func_006F6550(Thing *t) {
+void Enemy_LoopMotion15(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        func_006F7500(t, 0x15, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Crow_SetMotionCopyF2(t, 0x15, 0.0f);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     case 5:
         t->act[2] = 1;
-        func_006F7500(t, 0x15, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Crow_SetMotionCopyF2(t, 0x15, 0.0f);
+        Actor_SetTrackRestartMarks(t);
         break;
     }
 }
 
 /* Keeps the actor hidden until its record is active, then shows it, starts motion 7 and turns it each frame.
    File 2 only. */
-void func_006F6850(Thing *t) {
+void Enemy_AppearAndSpin(Thing *t) {
     t->moveFlags = 5;
     t->noHitTimer = 0xFF;
     t->enemyFlags |= 0x201;
@@ -814,12 +761,12 @@ void func_006F6850(Thing *t) {
         if (gEnemySets[t->set].released != 0) {
             t->act[2]++;
             t->visible = 1;
-            func_006F7500(t, 7, 20.0f);
-            activate_actor_animation_track_banks(t);
+            Crow_SetMotionCopyF2(t, 7, 20.0f);
+            Actor_SetTrackRestartMarks(t);
         }
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         t->rot[1] += (s16)((s8)t->params[5] << 8);
         break;
     }
@@ -857,24 +804,27 @@ void func_006F6CE0(Thing *t) {
     }
     t->act[0] = 1;
     t->act[1] = t->nextStep;
-    func_006F70D0(t);
+    Enemy_InitStepTimer(t);
     t->tellOthers = 1;
 }
 
 /* Reads the enemy's step when it has a target and is in action 1; nothing uses it.
-   match: volatile keeps the unused load; an empty switch or if on the step compiles to nothing.
    File 2 only. */
-static void func_006F70A0(Thing *t) {
+static void Enemy_NoOpCheck(Thing *t) {
     if (t->target != NULL) {
         if (t->act[0] == 1) {
-            *(volatile u8 *)&t->act[2];
+            /* match: a switch on the step whose one case returns: only the step's load is left */
+            switch (t->act[2]) {
+            case 0:
+                return;
+            }
         }
     }
 }
 
 /* The same timer set-up for the other actor kind.
    File 2 only. */
-void func_006F70D0(Thing *t) {
+void Enemy_InitStepTimer(Thing *t) {
     u8 phase;
 
     t->timer1 = 0;
@@ -898,12 +848,12 @@ void func_006F70D0(Thing *t) {
     case 4:
         break;
     }
-    func_006F70A0(t);
+    Enemy_NoOpCheck(t);
 }
 
 /* Puts the actor in action 3 and picks its substate from the given kind and whether it has a flag set.
    File 2 only. */
-void func_006F7430(Thing *t, u8 k) {
+void Enemy_EnterDamageStep(Thing *t, u8 k) {
     t->act[0] = 3;
     t->act[2] = 0;
     t->act[3] = 0;
@@ -941,23 +891,23 @@ void func_007036D0(void *arg0) {
 
 /* Runs the NPC's command sequence while it lives; when it is hurt or dead, sets its state and sends the change.
    File 2 only. */
-void func_00703740(u8 *arg0) {
-    s32 temp_v0;
+void Npc_RunTalk(u8 *arg0) {
+    s32 life;
 
-    temp_v0 = Npc_GetLifeState();
-    if (temp_v0 == 0) {
+    life = Npc_GetLifeStatus();
+    if (life == 0) {
         func_007037C0(arg0);
-        tick_actor_related_record_retry_sequence_candidate(arg0, arg0 + 0x10C0);
+        Npc_StepConversationTurn(arg0, arg0 + 0x10C0);
         return;
     }
-    if (temp_v0 == 1) {
+    if (life == 1) {
         *(s8 *)((u8 *)arg0 + 0xFEB) = 3;
     } else {
         *(s8 *)((u8 *)arg0 + 0xFEB) = 4;
         *(s16 *)((u8 *)arg0 + 0x540) = 0;
-        publish_zero_actor_transition_payload_candidate(*(u8 *)((u8 *)arg0 + 0xFD1));
+        queue_actor_message_with_zero_payload(*(u8 *)((u8 *)arg0 + 0xFD1));
     }
-    pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(arg0, 0);
+    Npc_SendActionToOthers(arg0, 0);
 }
 
 /* Sets flag 0x4000 on the actor and clears bit 0 of its control value, then runs the next step when the actor is
@@ -968,13 +918,13 @@ void func_007039B0(void *arg0) {
     *(u16 *)((u8 *)arg0 + 0x546) = (u16)(*(u16 *)((u8 *)arg0 + 0x546) & 0xFFFE);
     if (*(s8 *)((u8 *)arg0 + 0xFE8) == 0) {
         func_00703840();
-        func_00703A60();
+        Npc_SaveRecordPlace();
     }
 }
 
 /* Starts motion 0 and counts down the actor's wait, then runs its next step.
    File 2 only. */
-void func_0070BCC0(Thing *t) {
+void Enemy_PlayThenFinish(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -986,5 +936,28 @@ void func_0070BCC0(Thing *t) {
         }
         func_0070E890(t, 1.0f);
         break;
+    }
+}
+
+/* File 2's second copy of Crow_SetMotion, which this actor calls: changes motion only when it is playing a different
+   one; action 1 blends for five frames per game frame (the sign reversed in step 11), actions 0 and 5 start without
+   a blend.
+   File 2 only. */
+void Crow_SetMotionCopyF2(Thing *t, s32 motion, f32 start) {
+    f32 blend = 0.0f;
+
+    if (t->motion != motion) {
+        if (t->act[0] == 0) {
+            blend = 0.0f;
+        } else if (t->act[0] == 1) {
+            if (t->act[1] == 11) {
+                blend = -5.0f * gFrameStep;
+            } else {
+                blend = 5.0f * gFrameStep;
+            }
+        } else if (t->act[0] == 5) {
+            blend = 0.0f;
+        }
+        Enemy_StartMotionLayers(t, motion, start, blend);
     }
 }

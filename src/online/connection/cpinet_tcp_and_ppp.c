@@ -6,23 +6,14 @@
 #include "capcom/types_4.h"
 #include "capcom/net_tcp.h"
 #include "capcom/ave.h"
+#include "online_connection_decls.h"
+#include "cpinet_tcp_and_ppp_decls.h"
 
-extern s32 Inet_interface_status[4];
 
-extern s8 Initialized_flags[16];
 
-s16 Ave_TcpInitialize(s32 ifFlag, s32 ifKind);
 
-s16 Ave_GetOpt(s16 sock, s16 option, s16 len, void *dst);
 
-s16 Ave_SetOpt(s16 sock, s16 option, s16 len, void *src);
 
-void CpInetTcpDelayCloseReset(void);
-
-int common_error(int);
-
-s16 Ave_PppInit(void);
-s16 Ave_TcpStat(s16 sock, u16 *state, u16 *sendSpace, u16 *recvLen);
 
 
 

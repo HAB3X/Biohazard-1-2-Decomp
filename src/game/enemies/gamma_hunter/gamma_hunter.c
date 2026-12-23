@@ -31,8 +31,9 @@
 #include "task.h"
 #include "gamma_hunter.h"
 #include "gamma_hunter_f1.h"
+#include "regis_licker.h"
+#include "enums/act_gamma_hunter.h"
 
-extern u8 gFrameStep;
 
 /* Action 1, step 3: idles (with the treading-water motion when it is in water) and, when the motion ends, chooses
    its next action toward its target.
@@ -46,10 +47,10 @@ void GammaHunter_IdleStep(Thing *t) {
         } else {
             GammaHunter_PlayMotion(t, 0, 0.0f);
         }
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             GammaHunter_ChooseAction(t);
         }
         break;
@@ -77,7 +78,7 @@ void GammaHunter_BehindAttackStep(Thing *t) {
             t->parts[33] &= 0xFE;
             t->rot[1] = Enemy_GetBearingToPlayer(t, (s8)p->kind);
             GammaHunter_PlayMotion(t, 0xF, 0.0f);
-            attach_contact_descriptor_from_three_banks_to_owner_packet(t, VER(0x4D, 0x4E), 1);
+            Sound_StartFromBank(t, VER(0x4D, 0x4E), 1);
             d = (*(f32 *)(*(u8 **)((u8 *)p->model + 0x844) + 0x34) - t->pos[1]) / 200.0f;
             /* match: the first store at 0xC40 (0xC5C in File 2) as an integer address keeps the second from sharing its
                base. */
@@ -87,7 +88,7 @@ void GammaHunter_BehindAttackStep(Thing *t) {
             }
             break;
         case 1:
-            if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+            if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
                 GammaHunter_StartAction(t, 1, 3);
             }
             break;
@@ -104,10 +105,10 @@ void GammaHunter_SwipeStep(Thing *t) {
         t->act[2]++;
         t->contactFlags &= 0xFE;
         GammaHunter_PlayMotion(t, 0x10, 0.0f);
-        attach_contact_descriptor_from_three_banks_to_owner_packet(t, 0x6A, 1);
+        Sound_StartFromBank(t, 0x6A, 1);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             GammaHunter_StartAction(t, 1, 3);
         }
         break;
@@ -140,7 +141,7 @@ void GammaHunter_Flinch(Thing *t) {
         }
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             GammaHunter_ChooseAction(t);
         }
         break;
@@ -176,11 +177,11 @@ void GammaHunter_LieDownStep(Thing *t) {
             t->rot[1] += -0x8000;
         }
         GammaHunter_PlayMotion(t, 0x2C, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         Enemy_ForgetTargets(t);
 #ifdef VERSION_F1
         if (t->timer1 < 0) {
-            refresh_actor_control_and_snapshot_current_substate_candidate(t);
+            Enemy_StartReactionTimer(t);
             t->act[2] = 2;
             t->hp = 0;
         }
@@ -190,20 +191,20 @@ void GammaHunter_LieDownStep(Thing *t) {
         if (--t->timer1 < 0) {
             GammaHunter_StartAction(t, 4, 1);
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
 #ifdef VERSION_F1
     case 2:
         if (gEnemySetTimer[t->set] == 0xFF) {
             GammaHunter_StartAction(t, 4, 1);
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
 #endif
     case 5:
         t->act[2] = VER(2, 1);
         GammaHunter_PlayMotion(t, 0x2C, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     }
     GammaHunter_AlignToFloor(t, 0);
@@ -231,18 +232,19 @@ void GammaHunter_FlinchBySide(Thing *t) {
         }
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             GammaHunter_ChooseAction(t);
         }
         break;
     }
 }
 
+/* NOT USED BY FILE 2: its own is in game/enemies/gamma_hunter/gamma_hunter_f2.c. */
 /* Picks at random which of its two motion variants a step will use (in action 1 steps 0, 2, 6 and 7, and action 3
    step 0).
    File 1 only. */
 void GammaHunter_RollVariant(Thing *t) {
-    if (t->act[0] == 1) {
+    if (t->act[0] == GAMMA_HUNTER_ACT_MOVE) {
         switch (t->act[1]) {
         case 0:
             t->act[3] = random_number(1) & 1;
@@ -255,7 +257,7 @@ void GammaHunter_RollVariant(Thing *t) {
             t->act[3] = random_number(1) & 1;
             break;
         }
-    } else if (t->act[0] == 3) {
+    } else if (t->act[0] == GAMMA_HUNTER_ACT_HURT) {
         if (t->act[1] == 0) {
             t->act[3] = random_number(1) & 1;
         }
@@ -270,7 +272,7 @@ void GammaHunter_RollVariant(Thing *t) {
 void GammaHunter_SetStepTimers(Thing *t) {
     t->timer1 = 0;
     switch (t->act[0]) {
-    case 1:
+    case GAMMA_HUNTER_ACT_MOVE:
         switch (t->act[1]) {
         case 0:
             t->timer1 = (random_number(1) & 1) + 1;
@@ -287,10 +289,10 @@ void GammaHunter_SetStepTimers(Thing *t) {
             break;
         }
         break;
-    case 4:
+    case GAMMA_HUNTER_ACT_DOWN:
         if (t->act[1] == 0 || t->act[1] == 3 || t->act[1] == 6) {
             if (t->hp > 0) {
-                t->timer1 = sample_difficulty_selector_timer_scale_by_actor_parameter_and_global_factor_candidate(
+                t->timer1 = Enemy_RollWaitByDifficulty(
                     t, t->unkC2A);
             } else {
                 t->timer1 = -1;

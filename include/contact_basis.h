@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > contact_basis.h */
 #ifndef CONTACT_BASIS_H
 #define CONTACT_BASIS_H
 

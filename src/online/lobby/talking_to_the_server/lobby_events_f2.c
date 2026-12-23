@@ -6,6 +6,14 @@
 #include "netwk_front.h"
 #include "netwk_f2.h"
 #include "options.h"
+#include "collection_f2.h"
+#include "keyboard_functions.h"
+#include "sce.h"
+#include "netwk_f2_screens.h"
+#include "online_lobby_decls.h"
+#include "lobby_talking_to_the_server_decls.h"
+#include "lobby_talking_to_the_server_f2_decls.h"
+#include "lobby_events_f2_decls.h"
 
 /* the front-end work seen from room i * 0x3A8 on: one of the four rooms it lists */
 typedef struct {
@@ -16,17 +24,7 @@ typedef struct {
 } F2RoomAt;
 #define F2_ROOM(i) ((F2RoomAt *)(gNetFront + (i) * 0x3A8))
 
-extern s8 gNetFront[];
-extern s8 D_0062EB7E[];
-extern char D_0063194C[], D_00631954[];
-extern u8 D_00631968[];
-
 void cnLBS_Get_RoomLeaveUser(char *);
-int strcmp(const char *, const char *);
-char *strcpy(char *, const char *);
-void *memset(void *, int, unsigned int);
-void *memcpy(void *, const void *, unsigned int);
-int cnLBS_Set_RoomProperty(int property, int cb);
 
 /* a received message as cnLBS_Get_RecvMessage fills it */
 typedef struct {
@@ -35,15 +33,7 @@ typedef struct {
     char text[0x80];                /* 0x1C */
 } F2Recv; /* 0x9C */
 
-extern u8 D_008B5440[];
-extern char D_0062EBB4[], D_0062E7C3[], D_0062E7D7[];
-extern s8 D_0062E7B8[], D_0062E7B7[], D_0062E7B9[];
-extern u8 D_0062EBB0[];
-
-void cnLBS_Get_RecvMessage(char *, char *, char *);
 s32 find_first_name_row(u8 *, s32, char *);
-char *strncpy(char *, const char *, unsigned int);
-void request_bank12_sound_by_event(s32);
 
 /* a chat line as cnLBS_Get_ChatMessage fills it */
 typedef struct {
@@ -57,12 +47,11 @@ typedef struct {
 } F2Chat;
 
 void cnLBS_Get_ChatMessage(F2Chat *);
-void func_005A31F0(char *, char *, char *, s32, s32, s32, s32);
 
 /* Shows a pushed chat line unless its kind does not belong on the screen: on screen 4 only a line of kind 4 from one
    of the four listed players.
    File 2 only. */
-void func_0054C9F0(NetResult res) {
+void Chat_ShowPushedLine(NetResult res) {
     F2Chat m;
     s32 i;
     s32 kind;
@@ -85,7 +74,7 @@ void func_0054C9F0(NetResult res) {
         }
     }
 show:
-    func_005A31F0(m.id, m.name, m.text, m.kind, m.unk11D, m.unk11E, m.unk11F);
+    ChatLog_AddMessage(m.id, m.name, m.text, m.kind, m.unk11D, m.unk11E, m.unk11F);
 }
 
 /* A message from another player: unless the sender is in D_008B5440, moves the kept message lines down one (up to
@@ -122,8 +111,8 @@ void func_0054CAC0(NetResult res) {
 
 /* A player left: drops them from the four member slots, moves the others up and clears the last.
    File 2 only. */
-void func_0054D2D0(NetResult res) {
-    char id[0x110];
+void RoomMembers_DropLeaver(NetResult res) {
+    char id[272];
     s32 i;
     s32 j;
     u32 flags;
@@ -159,13 +148,11 @@ void func_0054D2D0(NetResult res) {
     }
 }
 
-extern s32 D_003065F4[];
-
 /* A member leaving the room (screen 0xC): removes it from the room's member list and from the 0x820-byte records at
    0xC3048 of the data D_003065F4 points to, closing the gap.
    File 2 only. */
-void func_0054E9D0(NetResult res) {
-    char id[0x110];
+void RoomMember_Leave(NetResult res) {
+    char id[272];
     s32 i;
     s32 j;
     u8 *p;

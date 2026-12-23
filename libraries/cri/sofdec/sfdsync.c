@@ -9,7 +9,7 @@
 int SFD_SetConcatPlay(void *sfd) {
     SfdPly *hn = sfd;
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF000161);
+        return SFLIB_SetErr(0, 0xFF000161);
     }
     SFSET_SetCond(hn, SFD_COND_LNKSTM, 1);
     return 0;

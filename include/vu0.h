@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > vu0.h */
 #ifndef VU0_H
 #define VU0_H
 
@@ -7,7 +8,7 @@
 
 /*
  * Capcom's maths library (the fl* functions): matrices, vectors, angles and square roots, most of them hand-written
- * VU0 code in the original (the PC port has C versions in its src/asm.c). This is the one place they are declared.
+ * VU0 code in the original (the PC port has C versions). This is the one place they are declared.
  *
  * A matrix is 4 rows of 4 floats; a vector goes through it as x * row 0 + y * row 1 + z * row 2 (+ row 3). Capcom's
  * type for it was MTX, a union of f32[16], f32[4][4] and named members; the game's code keeps matrices as f32[16],

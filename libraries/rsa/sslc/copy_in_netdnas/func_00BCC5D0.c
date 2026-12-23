@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > copy in netdnas > func_00BCC5D0.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BCC5D0.c */
 /* netdnas: installs a copy of the temporary Diffie-Hellman parameters, with a new key, in the given slot. */
 
 #include "ssl/netdnas_sslc.h"

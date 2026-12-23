@@ -1,4 +1,4 @@
-/* BOTH GAMES | online > lobby > talking to the server > lobby_connect.c */
+/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > talking to the server > lobby_connect.c */
 /* NETWK.BIN: opening the connection to the lobby server: connect_ps2 opens the socket; the caller then sends the
  * login.
  *
@@ -6,13 +6,14 @@
 
 #include "capcom/lobby_globals.h"
 #include "capcom/common_9.h"
+#include "lobby_connect_decls.h"
 
 void LobbyRecv_Reset(void);
 
 /* Opens a TCP connection to addr and port and clears the receive state. Its callers keep the result as the socket.
    @bug: nothing is returned. The socket reaches the callers only because CpInetTcpOpen leaves it in v0 and
    LobbyRecv_Reset does not touch v0; a port has to return CpInetTcpOpen's value.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x007AF690
 // src: MH1 0x005B53F0
 s32 connect_ps2(u32 addr, u16 port, s32 openArg) {
@@ -25,17 +26,12 @@ s32 connect_ps2(u32 addr, u16 port, s32 openArg) {
     LobbyRecv_Reset();
 }
 
-extern s32 D_0023C208;           /* bytes of the payload received */
-extern s32 D_0023C20C;          /* its size still to come */
-extern s8 D_0023C210;           /* the part's number, from 1 */
-extern s8 D_0023C214;        /* 1 once the header is in */
-
 /* Clears the receive state: the next message starts with its header.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x007AF660
 void LobbyRecv_Reset(void) {
-    D_0023C208 = 0;
-    D_0023C20C = 0;
-    D_0023C210 = 1;
-    D_0023C214 = 0;
+    gLobbyRecvGot = 0;
+    gLobbyRecvSize = 0;
+    gLobbyRecvPart = 1;
+    gLobbyRecvHdrDone = 0;
 }

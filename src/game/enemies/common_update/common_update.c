@@ -16,34 +16,33 @@
 #include "enemy.h"
 #include "vu0.h"
 #include "gamedecl.h"
+#include "actor_steps_f2.h"
+#include "batch_gameplay_step.h"
+#include "caterpillar_init_f1.h"
+#include "gamma_hunter.h"
+#include "avatar_scene_f1_decls.h"
+#include "enemy_messages_f2_externs.h"
+#include "enums/enemy_type.h"
+#include "enums/actor_type.h"
 
-s32 Enemy_IsRunByThisMachine(Thing *t);
-u8 Char_IsOutOfGame(DrawObjFull *p, s32 a);
 s32 Char2_IsInMotion41(DrawObjFull *o);
 void Enemy_ForgetTargets(Thing *t);
 
-extern EnemySet gEnemySets[];
-extern Npc gNpcPool[];
 extern u8 D_006F7B20[];
-extern u8 gFrameStep;
-extern DrawObjFull gPlayers[];
 extern s16 D_006F6EE0[][8];
-s16 func_00346C50(const f32 *a, const f32 *b);
-u8 Thing_TurnBy(void *t, s16 diff, s16 step);
+u8 Enemy_TurnBy(Actor *t, s16 diff, s16 step);
 
 typedef struct {
     s16 a[4];
-} Angles;
+} CommonAngles;
 extern u8 D_00719F80[];
-extern u8 gEnemySetTimer[];
 extern u8 D_006F75E0[4][8][8];
 extern u8 D_006F76E0[][8];
 
 extern void (*D_006DD850[])(DrawObjFull *o);
 
-void func_00340310(s16 rx, s16 ry, s16 rz, Mat44 *m);
-s32 is_locally_controlled_actor(DrawObjFull *o);
 
+/* NOT USED BY FILE 2: its own is in game/enemies/common_update/enemy_switch_target_f2.c. */
 /* With a chance of the given number in 32, an enemy that this machine runs turns on whoever hit it: if that is a
    player or NPC in its room, in the game and not poisoned, it becomes the target, the set's follow flag goes up and
    the hold timers start. Returns 1 when it did.
@@ -64,10 +63,10 @@ s32 Enemy_SwitchTargetToAttacker(Thing *t, u8 chance) {
         return 0;
     }
     target = (DrawObjFull *)t->attacker;
-    if (target->room != t->scenario) {
+    if (target->room != t->room) {
         return 0;
     }
-    if (target->type != 0 && target->type != 1) {
+    if (target->type != ACTOR_TYPE_PLAYER && target->type != ACTOR_TYPE_NPC) {
         return 0;
     }
     if (target->active == 0) {
@@ -87,25 +86,26 @@ s32 Enemy_SwitchTargetToAttacker(Thing *t, u8 chance) {
     gEnemySets[t->set].dead |= 0x20;
     Enemy_ForgetTargets(t);
     t->targetIndex = target->kind;
-    if (target->type == 0) {
+    if (target->type == ACTOR_TYPE_PLAYER) {
         t->target = &gPlayers[target->index];
-        t->unkC25 = 0;
+        t->targetIsNpc = 0;
     } else {
         t->target = &gNpcPool[target->index];
-        t->unkC25 = 1;
+        t->targetIsNpc = 1;
     }
-    t->interest[(u8)t->unkC25][t->targetIndex] = 0x1FFF;
+    t->interest[(u8)t->targetIsNpc][t->targetIndex] = 0x1FFF;
     t->unkC30 = (s16)D_006F7B20[t->kind] * (s16)(60 / gFrameStep);
     FIELD(t, s16, VER(0xC32, 0xC50)) = 300 / gFrameStep;
     return 1;
 }
 
-/* Turns an actor toward a point by at most the given step.
+/* Turns an actor toward a point by at most the given step; returns 1 once it faces the point, else 0.
    File 1 only. */
-void Actor_TurnTowardPoint(DrawObjFull *o, f32 *to, s16 step) {
-    Thing_TurnBy(o, func_00346C50(o->pos, to) - o->unk92, step);
+u8 Actor_TurnTowardPoint(DrawObjFull *o, f32 *to, s16 step) {
+    return Enemy_TurnBy(&o->actor, Geom_HeadingTo(o->pos, to) - o->unk92, step);
 }
 
+/* NOT USED BY FILE 2: its own is in game/enemies/common_update/common_update_f2.c. */
 /* Starts the next step of one enemy with the position and angles of another, and writes the position to its enemy set.
    File 1 only. */
 void Enemy_CopyPoseAndAdvanceStep(DrawObjFull *src, DrawObjFull *dst) {
@@ -113,7 +113,7 @@ void Enemy_CopyPoseAndAdvanceStep(DrawObjFull *src, DrawObjFull *dst) {
 
     dst->act[1]++;
     *(Vec3 *)dst->pos = *(Vec3 *)src->pos;
-    *(Angles *)&dst->unk90 = *(Angles *)&src->unk90;
+    *(CommonAngles *)&dst->unk90 = *(CommonAngles *)&src->unk90;
     set = &gEnemySets[dst->character];
     /* @bug: the x coordinate is stored three times; y and z never reach the set. */
     set->pos[0] = dst->pos[0];
@@ -123,7 +123,7 @@ void Enemy_CopyPoseAndAdvanceStep(DrawObjFull *src, DrawObjFull *dst) {
 
 /* Stores one byte of a table of control bytes; the only caller is a script command.
    Both games. */
-void store_shared_control_byte_by_low8_index_candidate(u8 index, u8 value) {
+void set_shared_control_byte(u8 index, u8 value) {
     D_00719F80[index] = value;
 }
 
@@ -144,7 +144,7 @@ void Actor_MoveByMotionStep(DrawObjFull *o) {
     f32 s[16];
 
     flmatInit(m);
-    func_00340310(o->unk90, o->unk96, o->unk94, (Mat44 *)m);
+    Mtx_SetAngles(o->unk90, o->unk96, o->unk94, (Mat44 *)m);
     if (!(o->moveFlags & 8)) {
         flmatMakeScale(s, o->scale[0], 1.0f, o->scale[2]);
         flmatMul2(m, s);
@@ -172,6 +172,7 @@ s16 Enemy_HoldTargetForRandomFrames(Thing *t) {
     return a * b;
 }
 
+/* NOT USED BY FILE 2: its own is in game/enemies/common_update/common_update_f2.c. */
 /* Returns the first of the four players listed for the enemy that is in play, or 0 if there is none.
    File 1 only. */
 u8 Enemy_FindFirstPlayerInPlay(Thing *t) {
@@ -203,7 +204,7 @@ extern u16 D_007374B0[][8];
 s32 Enemy_AddKnockDown(Thing *t) {
     s16 c;
 
-    if (t->kind == 0x2B && t->def != 0) {
+    if (t->kind == ENEMY_THANATOS && t->def != 0) {
         t->knockDown += 200;
     } else {
         c = FIELD(t, s16, 0xC52);
@@ -222,7 +223,7 @@ s32 Enemy_AddKnockDown(Thing *t) {
    File 1 only. */
 s32 Enemy_AddKnockDown(Thing *t) {
     if (t->damage > 0x28) {
-        if (t->kind == 0x2B && t->def != 0) {
+        if (t->kind == ENEMY_THANATOS && t->def != 0) {
             t->knockDown += 200;
         } else {
             t->knockDown = t->knockDown + D_006F6EE0[gGame.difficulty & 3][t->unkC28];
@@ -384,7 +385,7 @@ s32 Enemy_IsInterestedInPlayerTarget(s32 unused, Thing *t) {
     if (target == NULL) {
         return 0;
     }
-    if (target->type != 0) {
+    if (target->type != ACTOR_TYPE_PLAYER) {
         return 0;
     }
     if (t->kind == 1) {

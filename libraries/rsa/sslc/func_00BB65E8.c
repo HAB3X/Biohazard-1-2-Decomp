@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* BOTH GAMES | libraries > rsa > sslc > func_00BB65E8.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB65E8.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    contract: the hash table's shrink step: merges the last bucket back into its split partner, halving the array when
    a round ends.

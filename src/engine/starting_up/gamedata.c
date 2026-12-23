@@ -2,7 +2,7 @@
 /* The game's object pools, cleared for each game: model blocks, materials, the packet groups and memory
    handles in use and the motion sets; loading a model's materials and parts, and freeing models. */
 #ifdef VERSION_F2   /* File 2's names for these */
-#define func_341B20 func_00341B20
+#define func_341B20 MessageScreen_Start
 #endif
 #include "common.h"
 #include "game.h"
@@ -10,8 +10,21 @@
 #include "model.h"
 #include "motion.h"
 #include "ver.h"
+#include "collection_f2.h"
+#include "game_setup.h"
+#include "engine_decls.h"
+#include "engine_files_and_disc_decls.h"
+#include "engine_memory_decls.h"
+#include "engine_models_and_animation_decls.h"
+#include "engine_movies_decls.h"
+#include "engine_not_sorted_yet_decls.h"
+#include "engine_text_decls.h"
+#include "online_lobby_menus_decls.h"
+#include "shared_decls.h"
+#include "capcom/model_2.h"
+#include "src/game/game_flow/room_change/game_phases.h"
+#include "engine_starting_up_types.h"
 
-void *memset(void *dst, s32 c, u32 n);
 void release_char_motion_record(MotionSet *set);
 void release_motion_family0(void);
 void release_motion_families_one_and_two(void);
@@ -25,30 +38,14 @@ extern s32 gPacketGroupsInUse[0x2BC];   /* packet groups in use (-1: free) */
 extern s32 gMemoryHandlesInUse[0x40];    /* memory handles in use (-1: free) */
 
 extern MotionSet D_004BBA40;
-extern MotionSet D_004B9AF0;
-extern MotionSet D_004B7BA0;
 extern MotionSet gCharacterMotionSets[8];     /* per character */
 extern MotionSet D_004948D0[10];
 extern u8 D_0048C030[VER(0x3E, 0x42)];
 
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2[2];
-    u16 anims[0x640];   /* 0x4 */
-} RosterMotions;        /* 0xC84 */
-
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2[2];
-    u16 anims[0x1F4];   /* 0x4 */
-} RosterMotions2;       /* 0x3EC */
 
 extern RosterMotions D_0048FDB0[6];
 extern RosterMotions2 D_0048E620[6];
 
-s32 enemy_motion_is_cached(u16 id);
 void release_all_motion_handles(u16 *anims);
 void release_500_motion_tokens(u16 *anims);
 extern u8 *D_360104[];
@@ -69,63 +66,35 @@ extern s16 gFreeNodeBlockCount;          /* free */
 extern Material gMaterials[0x258];
 extern u8 gMaterialInUse[0x258];    /* which of them are in use */
 extern u8 D_0048AC10[VER(0x1254, 0x1324)];
-s32 is_overlay_loaded(s32 id, s32 flag);
-void func_005BB110(s32 a, s32 b);
-void release_all_enemy_motion_slots(void);
-void func_001CFC50(void);
+void TexCache_FreeAll(void);
 void release_cached_models(void);
 void release_all_motion_cache_tokens(void);
 void release_global_character_additional_and_scene_motion_stores_candidate(void);
-void release_all_motion_resources(void);
-void func_005BA2B0(void);
-void func_00548CD0(void);
 void flSndAllStop(void);
 void stop_three_stream_channels(void);
-void func_003419C0(void);
+void Effect_ReleaseMovie(void);
 void start_session_options(void);
-void LevelFade_Stop(void);
-void Movie_FreeGsMemory(void);
-void clear_text_queue_and_unregister(void);
-void AreaFade_ResetAndClearPause(void);
 extern s16 D_0048B9BC[];
 extern s16 D_0048B9BE[];
-extern u8 D_0048B9C0[];
 extern u8 D_0048A810[VER(0x400, 0x600)];
-s32 flReleaseClayHandle(u32 n);
-s32 flReleaseInitMotionSetHandle(s32 handle);
 void clear_model_part_arena(void);
-s32 flReleaseMotionSetHandle(s32 handle);
 extern MotionRange D_00216910[];
-s32 scenario_model_shares_part_group(Slot1468 *m);
-s32 scenario_model_shares_part_group_twin(Slot1468 *m);
 void func_341B20(void);
-void Frame_RunSystemFrames(s32 a);
 void stop_pad0_vibration(void);
 void clear_resident_callback_slots(void);
-void empty_room_archive_hook(void);
 void func_001B69B0(void);
 void reset_front_end_graphics(void);
 void start_front_end_task(void);
 extern s16 D_0023BB94, D_0023BB98;
-s32 plAMOGetMaterialNum(void *p);
-void *plAMOGetMaterialData(void *p, u32 n);
-void *plAMOGetTextureData(void *p, u32 n);
 s32 find_asset_handle_at_offset(s32 n);
-s32 rescache_lookup_current(s32 id);
 s32 rescache_lookup_by_index_array(s16 *tex, s32 n);
 extern u32 D_00218E30[];        /* packet layouts, by mode */
-s32 plAMOGetModelNum(void *p);
-s32 plAMOGetMaterialListNum(void *p, u32 n);
 s32 plAMOGetMaterialList(void *p, u32 n, s32 *out);
-s32 plAMOGetModelAttribute(u32 *out, void *p, u32 n);
 s32 plAMOCreateClayFromImage(void *out, void *p, u32 n);
-s32 ModelFile_GetPartList(s16 *out, void *p, u32 n);
 s32 flCreateClayHandle();
 void add_packet_group_in_use(s32 group);
 void write_part_render_commands(u32 *b, ModelPart *part);
 s32 flGetFrame(u32 *mark);
-void flReleaseFrame(u32 *mark);
-void flSetRenderState(s32 cmd, u32 arg);
 extern s32 D_0023A0D0[2];
 extern s32 D_0023A0D8[2];
 extern s32 D_0023A0E0[2];
@@ -206,7 +175,7 @@ void zero_motion_stores_reset_id_map(void) {
 
 /* Rebuilds the stack of 0x480 free 0x190-byte blocks that the game's systems borrow from.
    Both games. */
-void func_001B0230(void) {
+void NodeBlocks_Reset(void) {
     u8 *p;
     s16 i;
 
@@ -237,7 +206,7 @@ u8 *take_node_block(void) {
 
 /* Clears the 600 materials and marks them free.
    Both games. */
-void func_001B02B0(void) {
+void Materials_Clear(void) {
     s16 i;
 
     for (i = 0; i < 600; i++) {
@@ -266,13 +235,13 @@ u16 take_material_slot(void) {
 void release_scene_subsystems(void) {
     flSndAllStop();
     stop_three_stream_channels();
-    func_003419C0();
-    func_001CFC50();
+    Effect_ReleaseMovie();
+    TexCache_FreeAll();
     start_session_options();
     LevelFade_Stop();
     Movie_FreeGsMemory();
     clear_text_queue_and_unregister();
-    AreaFade_ResetAndClearPause();
+    Fade_ResetAll();
 }
 
 /* clr_shell_work: clear shell work.
@@ -285,7 +254,7 @@ void clr_shell_work(void) {
         func_005BB110(2, -1);
         release_all_enemy_motion_slots();
     }
-    func_001CFC50();
+    TexCache_FreeAll();
     release_cached_models();
 #ifdef VERSION_F2
     release_all_motion_resources();    /* File 2's own function here */
@@ -335,7 +304,7 @@ void func_001CF590(void) {
 
 /* Draws with the movie picture's texture from here on and notes its handle in p[1].
    Both games. */
-void func_001CF5A0(s16 *p) {
+void Movie_UseTexture(s16 *p) {
     p[1] = D_00320A34[0];
     flSetRenderState(4, D_00320A34[0]);
 }
@@ -381,8 +350,8 @@ void release_cached_models(void) {
             *p = -1;
         }
     }
-    func_001B02B0();
-    func_001B0230();
+    Materials_Clear();
+    NodeBlocks_Reset();
     clear_model_part_arena();
 }
 
@@ -546,7 +515,7 @@ void release_scene_caches_variant(void) {
         func_005BB110(2, -1);
         release_all_enemy_motion_slots();
     }
-    func_001CFC50();
+    TexCache_FreeAll();
     release_cached_models();
     release_global_character_additional_and_scene_motion_stores_candidate();
     release_all_motion_cache_tokens();
@@ -558,12 +527,12 @@ void release_scene_caches_variant(void) {
     }
     flSndAllStop();
     stop_three_stream_channels();
-    func_003419C0();
-    func_001CFC50();
+    Effect_ReleaseMovie();
+    TexCache_FreeAll();
     LevelFade_Stop();
     Movie_FreeGsMemory();
     clear_text_queue_and_unregister();
-    AreaFade_ResetAndClearPause();
+    Fade_ResetAll();
 }
 
 /* Ends a game: stops sound and effects, clears the tasks and the game's work.
@@ -813,7 +782,7 @@ void release_500_motion_tokens(u16 *anims) {
 #ifdef VERSION_F2
 /* Lets go of the three sets (D_004BBA40, D_004B9AF0, D_004B7BA0) and the eight characters'.
    File 2 only. */
-void func_001B1A60(void) {
+void CharMotions_ReleaseAll(void) {
     s32 i;
 
     release_char_motion_record(&D_004BBA40);
@@ -838,7 +807,7 @@ void release_global_motion_stores(void) {
 #ifdef VERSION_F2
 /* Lets go of character i's motion set.
    File 2 only. */
-void func_001B1B20(s32 i) {
+void CharMotionSet_Release(s32 i) {
     release_char_motion_record(&gCharacterMotionSets[i]);
 }
 #else
@@ -935,7 +904,7 @@ void release_all_motion_handles(u16 *anims) {
 /* Frees one end of a motion set: mode 1 the motions marked 0x8000 stay and the anims at the end go;
    any other mode drops the marked ones and the anims from 5.
    File 2 only. */
-void func_001B1960(MotionSet *set, u8 mode) {
+void MotionSet_FreePart(MotionSet *set, u8 mode) {
     u32 i;
 
     if (mode != 1) {
@@ -967,8 +936,8 @@ void release_char_motion_subranges(MotionSet *set, u8 mode) {
 /* Releases one motion family's entries in the player's and the shared motion set.
    File 2 only. */
 void release_motion_resource_family(u8 mode) {
-    func_001B1960(&D_004B9AF0, mode);
-    func_001B1960(&D_004B7BA0, mode);
+    MotionSet_FreePart(&D_004B9AF0, mode);
+    MotionSet_FreePart(&D_004B7BA0, mode);
 }
 #else
 /* Releases one motion family's entries in the player's, the shared and the eight characters' motion sets (family 0
@@ -1026,7 +995,7 @@ void release_all_char_motion_families(void) {
         D_004B9AF0.unk1F46 = D_004B7BA0.count = D_004B7BA0.per =
         D_004B7BA0.unk1F44 = 0;
     for (i = 0; i < 8; i++) {
-        func_001B1B20(i);
+        CharMotionSet_Release(i);
     }
 }
 #else
@@ -1120,8 +1089,8 @@ void load_model_materials(Slot1468 *m, void *model, s16 *tex) {
 // src: PAL-SERVER 0x001D1960 GUESS (confidence: high)
 void load_model_parts(Slot1468 *m, void *model, u8 mode) {
     u32 mark[2];
-    u8 mesh[0x28];
-    u32 light[0x14];
+    u8 mesh[40];
+    u32 light[20];
     s32 i;
     s32 j;
     u32 *layout;

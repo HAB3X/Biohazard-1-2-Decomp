@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > scissortail.h */
 #ifndef SCISSORTAIL_H
 #define SCISSORTAIL_H
 
@@ -26,7 +27,7 @@ typedef struct {
 } ScissortailWork;
 
 typedef struct HeadingView HeadingView;
-typedef struct HitThing HitThing;
+typedef struct HitEnemy HitEnemy;
 
 extern f32 kTinyX;
 extern f32 D_00239D30;
@@ -47,37 +48,37 @@ extern Vec3 D_006DE7A0;
 extern f32 gEnemySpeeds[][3];
 extern EnemySet gEnemySets[];
 
-void activate_actor_animation_track_banks(DrawObjFull *o);
-s32 admit_room_owned_actor_record_flag_then_select_related_target_by_score(Thing *t);
-void build_up_alignment_quaternion_for_one_or_two_modes_candidate(f32 *q, f32 *n, s8 mode);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
-void derive_actor_ballistic_duration_from_global_acceleration_height_and_initial_velocity(Thing *t, f32 h, f32 v);
+void Actor_SetTrackRestartMarks(DrawObjFull *o);
+s32 Scissortail_FindTarget(Thing *t);
+void Quat_AlignToAxis(f32 *q, f32 *n, s8 mode);
+void Enemy_SendChangedMessage(Thing *t, s32 a);
+void Scissortail_StartJumpOrFall(Thing *t, f32 h, f32 v);
 void PointToPoint(f32 *out, f32 *a, f32 *b);
-void func_003404F0(f32 *out, f32 *a, f32 *b);
+void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 void Vec3_Scale(f32 *out, const f32 *v, f32 s);
 f32 Math_SafeSqrt(f32 x);
-s16 func_00346C50(const f32 *from, const f32 *to);
+s16 Geom_HeadingTo(const f32 *a, const f32 *b);
 void Enemy_ForgetTargets(Thing *t);
 void Scissortail_SetAction(Thing *t, s32 act, s32 step);
 void Scissortail_BuildMatrixAndMove(Thing *t);
 void func_0062A8A0(Thing *t);
 s16 heading_to_target_aligned(HeadingView *v, f32 *target);
 u16 random_number(s32 n);
-void Char_BounceHeadingOffWall(Thing *t, f32 *v);
+void Char_BounceHeadingOffWall(Actor *t, f32 *v);
 void Enemy_UpdateRouteGoal(Thing *t, s32 restart, s8 group);
-void run_phase_a_motion6_then_clear_phase_after_positive_completion(Thing *t);
+void Scissortail_PlayMotion6(Thing *t);
 s16 S16_ClampAbs(s16 v, s16 lim);
-void select_actor_base_state_with_scene_override_random_idle_and_previous_state_restore_phase(Thing *t);
-void select_actor_target_response_then_adjust_approach_turn_and_restore_phase(Thing *t);
-void select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(Thing *t, s32 motion);
+void Scissortail_StartIdle(Thing *t);
+void Scissortail_ReactToTarget(Thing *t);
+void Scissortail_StartMotion(Thing *t, s32 motion);
 s32 Grid_ShortenSegment(
     f32 *from, f32 *to, f32 *hit, f32 *normal, s32 mask, s32 a, s32 *kind);
 u16 Enemy_GetBearingToPlayer(Thing *t, s8 idx);
-s32 Thing_PickTarget(Thing *t, s32 range);
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
+s32 Enemy_PickTarget(Thing *t, s32 range);
+s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 
 f32 Coll_GetFloorHeight(f32 *pos, u8 *kind, s32 want);
-void map_signed_response_kind_to_motion8_9_or_zero_and_activate(Thing *t, s8 kind);
+void Scissortail_StartMotion8Or9(Thing *t, s8 kind);
 void *memset(void *p, s32 c, u32 n);
 u8 *Zone_FindContainingPoint(s32 idx, f32 *pos);
 void snap_actor_to_support(DrawObjFull *o);

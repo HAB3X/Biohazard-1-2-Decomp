@@ -14,21 +14,20 @@
 #include "effect.h"
 #include "gamedecl.h"
 #include "vu0.h"
+#include "collection_f2.h"
+#include "caterpillar_init_f1.h"
+#include "game_items_types.h"
+#include "effect_parts.h"
+#include "game_items_room_items_decls.h"
+#include "game_items_decls.h"
 
-extern DrawObjFull gPlayers[];
 
-/* An animated item thing: each of its bones gets six keyframed channels (position, then
-   rotation) until all are done; a carried one shows its holder's pose when it aims. */
-extern RoomObjModel D_0039A3D0;
-extern u8 D_00713FC0[][0x800];  /* each player's weapon data */
-extern char D_0070BEE0[];       /* the weapon data file's name (%d) */
-void *memset(void *p, s32 c, u32 n);
-void ItemObj_Update(ItemObj *o);
-f32 evaluate_float_time_pairs_linear_and_mark_end_candidate(u8 *data, s16 frame, s32 n, s32 *end);
-void tick_owned_weapon_instance_six_parts_six_wmd_channels_and_matrices_candidate(ItemObj *o);
-#ifdef NON_MATCHING /* regalloc; the original reads v[1..3] through address registers and doesn't fold w - 1 into the address */
+f32 interpolate_key_pairs_and_mark_end(KeyPair *k, s32 t, s32 n, s32 *end);
+void Item_StepWeaponParts(ItemObj *o);
+/* regalloc; the original reads v[1..3] through address registers and doesn't fold w - 1 into the address */
+#ifdef NON_MATCHING
 /* File 1 only. */
-void tick_owned_weapon_instance_six_parts_six_wmd_channels_and_matrices_candidate(ItemObj *o) {
+void Item_StepWeaponParts(ItemObj *o) {
     s32 b;
     s32 c;
     s32 *ch;
@@ -42,7 +41,7 @@ void tick_owned_weapon_instance_six_parts_six_wmd_channels_and_matrices_candidat
     Mat44 m;
     f32 v[6];
 
-    ItemObj_Update(o);
+    ItemActor_Update(o);
     if (!(o->flags & 0x20000)) {
         return;
     }
@@ -103,7 +102,8 @@ void tick_owned_weapon_instance_six_parts_six_wmd_channels_and_matrices_candidat
                     continue;
                 }
                 n = 0;
-                v[c] = evaluate_float_time_pairs_linear_and_mark_end_candidate(o->animData + ch[c * 2], o->frame, ch[c * 2 + 1], &n);
+                v[c] = interpolate_key_pairs_and_mark_end((KeyPair *)(o->animData
+                        + ch[c * 2]), o->frame, ch[c * 2 + 1], &n);
                 if (n != 0) {
                     *d |= (s8)bit;
                 }
@@ -131,7 +131,7 @@ void tick_owned_weapon_instance_six_parts_six_wmd_channels_and_matrices_candidat
 /* Loads weapon w's data for player kind (when it holds something).
    Both games. */
 void func_00682750(s32 kind, s32 w) {
-    char name[0x100];
+    char name[256];
     u8 *buf = D_00713FC0[kind];
 
     memset(buf, 0, 0x800);

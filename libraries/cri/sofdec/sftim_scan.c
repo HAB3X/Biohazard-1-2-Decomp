@@ -79,7 +79,7 @@ int SFD_SetUsrIsSkipFn(void *sfd, SfdIsSkipFn fn) {
     SfdPly *hn = sfd;
 
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF000124);
+        return SFLIB_SetErr(0, 0xFF000124);
     }
     hn->tim.isSkipFn = fn;
     return 0;
@@ -92,7 +92,7 @@ int SFD_GetPlayFps(SfdPly *hn, int *out) {
     int type;
     *out = -1;
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF000118);
+        return SFLIB_SetErr(0, 0xFF000118);
     }
     type = hn->mvInf.frameRate;
     tim = &hn->tim;
@@ -126,7 +126,7 @@ int SFD_IsDrawTime(SfdPly *hn, int time, int unit, int *verdict) {
     refused = SFLIB_CheckHn(hn);
     cond = hn->cond;
     if (refused != 0) {
-        return sfd_ReportError(0, 0xFF000126);
+        return SFLIB_SetErr(0, 0xFF000126);
     }
     if (cond[14] == 0) {
         *verdict = 1;

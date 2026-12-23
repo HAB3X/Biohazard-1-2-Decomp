@@ -8,11 +8,9 @@
 #include "game.h"
 #include "item.h"
 #include "gamedecl.h"
+#include "actor_steps_f2.h"
 
-extern EnemySet gEnemySets[];
 void Enemy_CountKillForPlayer();
-s32 Enemy_IsRunByThisMachine(Thing *t);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
 s32 Enemy_AddKnockDown(Thing *t);
 
 /* match: a view with a named member per byte the function reads (one shared address register per FIELD otherwise). */
@@ -51,7 +49,7 @@ s32 Enemy_ApplyHitDamage(Thing *t, s32 player, s16 lim) {
                     killer = info->attackerKind;
                 }
                 if (killer == 0) {
-                    conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 4);
+                    Enemy_SendChangedMessage(t, 4);
                 }
                 Player_CountHit(player);
                 r = 1;

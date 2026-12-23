@@ -5,33 +5,16 @@
 #include "netwk_widget.h"
 #include "netwk_f2.h"
 #include "netwk_f2_mail.h"
-void List_BuildSearchRows(NetF2Dialog *, s32);
+#include "collection_f2.h"
+#include "keyboard_functions.h"
+#include "netwk_f2_screens.h"
+#include "netwk_message_boxes.h"
+#include "lobby_friends_and_mail_f2_decls.h"
+#include "message_targets_f2_decls.h"
 
-typedef struct { u8 unk0[8]; u8 on; u8 unk9; s16 frames; } F2Timer;
-
-extern NetF2Friend tmp_friend_data[];
-extern F2Timer f2_D_006AE420[];
-extern NetF2Target D_006AE3E0;
-extern s16 f2_D_005EBF00[];
-
-s32 Recipient_Pick(NetF2Work *, NetF2Target *);
-void clear_overlay_callback_pool(void);
-void List_BuildOwnedRows(NetF2Dialog *, s32);
 void ui_alloc_render_record(NetF2Dialog *, s32);
-int strcmp(const char *, const char *);
 char *strcpy(char *, const char *);
-void *strncpy(void *dst, const void *src, u32 n);
-void *memset(void *, int, unsigned int);
-void FriendCheck_SetNext(void *, s32);
-void FriendCheck_Run(void);
 void Menu_MoveListCursor(s16 *, s16 *, u8, s32, s32);
-s32 input_pressed(s32);
-void request_bank12_sound_by_event(s32);
-s32 input_confirm_pressed(void);
-s32 input_cancel_pressed(void);
-void request_modal_close_by_id_or_all_marker(s32);
-void create_predefined_modal_text_callback(s32);
-extern u8 D_0062DCEA[], D_0062DCEB[];
 
 /* Steps the friend picker of the message screen. While a friend's place is being asked for, only that is stepped;
    otherwise the first shown row whose answer has run out starts one. Confirm takes the chosen friend as the target,
@@ -81,7 +64,7 @@ s32 MsgTarget_StepFriendPicker(NetF2Work *w, NetF2Dialog *d) {
 
 /* Takes the name entry's result: updates the friend names of the targets, or fills the chosen one.
    File 2 only. */
-s32 func_005CF030(NetF2Work *w, NetF2Dialog *d) {
+s32 MessageTargets_TakeName(NetF2Work *w, NetF2Dialog *d) {
     s32 i;
     s32 found;
 
@@ -158,9 +141,9 @@ void MsgDialog_DrawLineFrame(NetWidget *w) {
     }
 }
 
-/* Takes the name entry's result for the user search's ids, as func_005CF030 does for the message screen.
+/* Takes the name entry's result for the user search's ids, as MessageTargets_TakeName does for the message screen.
    File 2 only. */
-s32 func_005D0380(NetF2Work *w, NetF2Dialog *d) {
+s32 UserSearch_TakeNameIds(NetF2Work *w, NetF2Dialog *d) {
     s32 i;
     s32 found;
 
@@ -198,12 +181,13 @@ s32 func_005D0380(NetF2Work *w, NetF2Dialog *d) {
 void name_entry_kbd_menu3(NetF2Work *w, NetF2Dialog *d) {
     switch (d->sub) {
     case 0:
-        if (input_pressed(0x40004) != 0 || D_0062DCEA[0] == 0x50 || (D_0062DCEA[0] == 0x2B && (D_0062DCEB[0] & 0x22))) {
+        if (input_pressed(0x40004) != 0 || gNetUsbKey[0] == 0x50 ||
+            (gNetUsbKey[0] == 0x2B && (gNetUsbMods[0] & 0x22))) {
             if (w->yesNoCursor != 0) {
                 request_bank12_sound_by_event(0);
             }
             w->yesNoCursor = 0;
-        } else if (input_pressed(0x80008) != 0 || D_0062DCEA[0] == 0x4F || D_0062DCEA[0] == 0x2B) {
+        } else if (input_pressed(0x80008) != 0 || gNetUsbKey[0] == 0x4F || gNetUsbKey[0] == 0x2B) {
             if (w->yesNoCursor == 0) {
                 request_bank12_sound_by_event(0);
             }

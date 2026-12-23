@@ -4,6 +4,8 @@
    that the original has. */
 
 #include "common.h"
+#include "crow_actions.h"
+#include "actor_step.h"
 
 /* A drifting spark, as its start sets it up (an Obj250L). */
 typedef struct {
@@ -33,9 +35,6 @@ typedef struct {
     f32 unkF0;          /* 0xF0 */
 } SparkFx;
 
-extern f32 D_00239D20;
-extern f32 D_00239D24;
-u16 random_number(s32 n);
 
 /* Starts a drifting spark: shows it at its start position with two random spins, an upward speed and a random sideways
    drift, for 5 frames before it fades.

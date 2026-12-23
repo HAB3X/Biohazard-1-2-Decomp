@@ -6,7 +6,7 @@
    A character's action is four bytes in act[]: the action (1 moving about, 2 aiming ...), its step, and two
    sub-steps. Each frame the action's handler runs (D_006DEC90, by act[0]). For action 1 the handler runs the
    check chain of the current step, looked up in the step table gActionOneStepChecks (read by player.c and, in File 2,
-   not_sorted_yet_28_f2.c). A chain
+   enemy_frames_and_small_tasks_f2.c). A chain
    is a list of checks: each one tests the controls and either starts another action (it calls Char_StartAction
    and returns 1) or returns 0 and the next check runs. A check guarded by `o->type == 0` is for player characters
    (the players and the computer's partners); the condition change also runs for NPCs.
@@ -42,9 +42,13 @@
 #include "gamedecl.h"
 #include "walk_step_sets.h"
 #include "player_movement.h"
+#include "enums/condition.h"
+#include "enums/character.h"
+#include "enums/actor_type.h"
 
 /* The standing step's checks: each starts its action (1 when it did). */
 
+/* NOT USED BY FILE 2: its own is in game/player/movement/action_checks_f2.c. */
 /* Starts walking when forward is held: the walking step of step set `set`. Returns 1 when it started.
    File 2 has its own copy of this function in the *_f2.c files of this folder.
    File 1 only. */
@@ -56,6 +60,7 @@ s32 Char_CheckWalk(DrawObjFull *o, u8 set) {
     return 0;
 }
 
+/* NOT USED BY FILE 2: its own is in game/player/movement/action_checks_f2.c. */
 /* Starts running when forward and run are held, unless the character is dying (status flag 8): the running step of
    step set `set`. Returns 1 when it started.
    File 2 has its own copy of this function in the *_f2.c files of this folder.
@@ -81,6 +86,7 @@ s32 Char_CheckNothingBeforeRun(DrawObjFull *o, s32 a) {
     return 0;
 }
 
+/* NOT USED BY FILE 2: its own is in game/player/movement/action_checks_f2.c. */
 /* Starts backing away when back is held: entry 9 of step set `set`, or entry 5 (a turn) while a status flag is set
    (File 1 0x80, File 2 0x20, in set 0; what the flag means is not settled). Returns 1 when it started.
    File 2 has its own copy of this function in the *_f2.c files of this folder.
@@ -151,7 +157,7 @@ s32 Char_CheckReload(DrawObjFull *o) {
     if (o->status & VER(0x98, 0x28)) {
         return 0;
     }
-    if (o->handItem != 0 && test_resource_below_capacity_and_available_compatible_inventory_quantity(o,
+    if (o->handItem != 0 && Char_CanLoadWeapon(o,
             o->handItem) && (o->ctrl.pressed & CTRL_USE_ITEM)) {
         Char_StartAction(o, 1, 0x38);
         return 1;
@@ -212,7 +218,7 @@ s32 Char_CheckNothingAfterCondition(DrawObjFull *o) {
    0x8000 is pressed and the map request (D_0048BF7E) is clear. Returns 1 when the action button started something.
    Both games. */
 s32 check_action_button_for_local_player(DrawObjFull *o) {
-    if (o->type == 0 && !(o->ctrl.pressed & CTRL_CONFIRM)) {
+    if (o->type == ACTOR_TYPE_PLAYER && !(o->ctrl.pressed & CTRL_CONFIRM)) {
         return 0;
     }
     if (is_locally_controlled_actor(o) == 1 && (o->ctrl.pressed & 0x8000) && D_0048BF7E[0] == 0) {
@@ -252,7 +258,8 @@ s32 Char_CheckMarkRunAim(DrawObjFull *o) {
     if (o->status & VER(0x98, 0x28)) {
         return 0;
     }
-    if (o->character == 1 && o->kind == gGamePlayerNo[0] && ((c = o->ctrl.cur) & CTRL_RUN) && (c & CTRL_AIM_ANY)) {
+    if (o->character == CHARACTER_MARK && o->kind == gGamePlayerNo[0] && ((c = o->ctrl.cur) & CTRL_RUN) &&
+        (c & CTRL_AIM_ANY)) {
         Char_StartActionSub(o, 2, VER(0x15, 0x1F), 10);
         return 1;
     }
@@ -278,7 +285,7 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
     if (o->floorKind == 1) {
         return 0;
     }
-    if (o->condition == 2) {
+    if (o->condition == CONDITION_DANGER) {
         d = 75.0f;
     } else {
         d = 55.0f;
@@ -293,7 +300,7 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
             } else {
                 Char_StartAction(o, 1, 0x47);
             }
-            serialize_actor_state_message_candidate(o, 6);
+            Char_SendUpdate(o, 6);
             return 1;
         }
         break;
@@ -301,7 +308,7 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
     case 0x20:
         if (o->ctrl.pressed & CTRL_CONFIRM) {
             if ((o->status & 0x4000)
-                    && !(s8)derive_room_grid_object_exit_half_height_and_conditionally_uncount_candidate(o)) {
+                    && !(s8)Grid_ExitHalfHeight(&o->actor)) {
                 break;
             }
             if (prepare_contact_alignment(o, 0x2000, 50.0f)) {
@@ -310,7 +317,7 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
                 } else {
                     Char_StartAction(o, 1, 0x3B);
                 }
-                serialize_actor_state_message_candidate(o, 6);
+                Char_SendUpdate(o, 6);
                 return 1;
             }
         }
@@ -321,7 +328,7 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
                 return 0;
             }
             Char_StartAction(o, 1, 0x56);
-            serialize_actor_state_message_candidate(o, 6);
+            Char_SendUpdate(o, 6);
             return 1;
         }
         break;
@@ -331,7 +338,7 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
                 return 0;
             }
             Char_StartAction(o, 1, 0x58);
-            serialize_actor_state_message_candidate(o, 6);
+            Char_SendUpdate(o, 6);
             return 1;
         }
         break;
@@ -341,7 +348,7 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
                 return 0;
             }
             Char_StartAction(o, 1, 0x57);
-            serialize_actor_state_message_candidate(o, 6);
+            Char_SendUpdate(o, 6);
             return 1;
         }
         break;
@@ -351,7 +358,7 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
                 return 0;
             }
             Char_StartAction(o, 1, 0x56);
-            serialize_actor_state_message_candidate(o, 6);
+            Char_SendUpdate(o, 6);
             return 1;
         }
         break;
@@ -361,7 +368,7 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
                 return 0;
             }
             Char_StartAction(o, 1, 0x57);
-            serialize_actor_state_message_candidate(o, 6);
+            Char_SendUpdate(o, 6);
             return 1;
         }
         break;
@@ -378,8 +385,8 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
                     v[0] = -1.0f * o->probeNormal[0];
                     v[1] = -1.0f * o->probeNormal[1];
                     v[2] = -1.0f * o->probeNormal[2];
-                    a = flvecInnerProduct((f32 *)&o->unkA8, v);
-                    if (a < func_00340100(0x2000)) {
+                    a = flvecInnerProduct((f32 *)&o->forward[0], v);
+                    if (a < Angle_Cos16(0x2000)) {
                         o->wallPush = 0;
                     } else {
                         o->wallPush++;
@@ -387,7 +394,7 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
                             Char_TouchZones(o, 1, 5);
                             o->wallPush = 0;
                             if (Char_DoZoneAction(o, 0)) {
-                                serialize_actor_state_message_candidate(o, 3);
+                                Char_SendUpdate(o, 3);
                                 return 1;
                             }
                         }
@@ -437,13 +444,13 @@ s32 Char_DoZoneAction(DrawObjFull *o, u8 b) {
                 break;
             }
         default:
-            if (o->type != 0) {
+            if (o->type != ACTOR_TYPE_PLAYER) {
                 break;
             }
             if (is_locally_controlled_actor(o) == 1) {
                 Char_SetStopStatus(o);
             } else if (is_session_offline() == 1) {
-                execute_admitted_aux_actor_cross_room_action_then_reset_flags_and_state_candidate(o);
+                Npc_TakePartnerThroughDoor(o);
                 o->unkBD0 = 0;
             }
             announce_own_player_left_room(o->kind);
@@ -451,11 +458,11 @@ s32 Char_DoZoneAction(DrawObjFull *o, u8 b) {
         }
     }
 #else
-    if (b == 0 && o->act[0] != 1 && o->type == 0) {
+    if (b == 0 && o->act[0] != 1 && o->type == ACTOR_TYPE_PLAYER) {
         if (is_locally_controlled_actor(o) == 1) {
             Char_SetStopStatus(o);
         } else if (is_session_offline() == 1) {
-            execute_admitted_aux_actor_cross_room_action_then_reset_flags_and_state_candidate(o);
+            Npc_TakePartnerThroughDoor(o);
             o->unkBD0 = 0;
         }
         announce_own_player_left_room(o->kind);
@@ -477,6 +484,7 @@ s32 Char_DoZoneAction(DrawObjFull *o, u8 b) {
 }
 #endif
 
+/* NOT USED BY FILE 2: its own is in game/player/movement/action_checks_f2.c. */
 /* What a character does where it stands: touches the zones around it, starts a pending reaction or door (a pending
    door in motion 0x16 starts step 0xDD when it has an action), takes a zone action (Char_DoZoneAction), or starts
    the idle step 0xAE after unkBBD counts 20 or 40 frames in motions 1 and 3 (what unkBBD counts is a weak guess:
@@ -504,7 +512,7 @@ s32 Char_CheckZonesAndIdle(DrawObjFull *o) {
         }
     }
     if (Char_DoZoneAction(o, 0)) {
-        serialize_actor_state_message_candidate(o, 3);
+        Char_SendUpdate(o, 3);
         return 1;
     }
     if (o->unkBBD == old) {
@@ -516,13 +524,14 @@ s32 Char_CheckZonesAndIdle(DrawObjFull *o) {
         case 3:
             o->timer0 = gOptions.halfRate ? 900 : 1800;
             Char_StartAction(o, 1, 0xAE);
-            clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 3, o->unkCB0);
+            clear_answer_and_send_item_message(o, 3, o->unkCB0);
             return 1;
         }
     }
     return 0;
 }
 
+/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Starts a turn from the turn buttons (8 turns left, 4 right) with the entries of step set `set`. Standing: turns
    while a button is held. Walking, backing away, running and the other motions: turn when a button is pressed (a
    quick turn) and keep turning while it is held (sub-step 1 set to 1). The entry depends on the motion. Returns 1
@@ -668,73 +677,75 @@ s32 Char_CheckTurn(DrawObjFull *o, u8 set) {
 
 /* Step table entries 0 and 0x46 (standing): the first of a player's possible actions that starts. In order:
    confirm while busy, Mark's run-aim, stick flick, two empty checks, obstacles, the action button, zones and idle,
-   two empty checks, aiming, the quick turn, an empty check, run, walk, back away, turn, and the hand item
-   (reload). With the map screen up for our own player only the zones and idle check runs. Returns 1 when one
+   two empty checks (File 1 only), aiming, the quick turn, an empty check, run, walk, back away, turn, and the hand
+   item (reload). With the map screen up for our own player only the zones and idle check runs. Returns 1 when one
    started.
-   File 1 only. */
+   Both games. */
 s32 Char_CheckStandActions(DrawObjFull *o) {
-    if (o->type != 0) {
+    if (o->type != ACTOR_TYPE_PLAYER) {
         return 0;
     }
     if (is_locally_controlled_actor(o) == 1 && func_006AC490()) {
-        if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
+        if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
             return 1;
         }
         return 0;
     }
     o->unkBBD = 0;
-    if (o->type == 0 && Char_CheckConfirmWhileBusy(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckConfirmWhileBusy(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckMarkRunAim(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckMarkRunAim(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckStickFlick(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckStickFlick(o)) {
         return 1;
     }
     if (Char_CheckNothingAfterStickFlick(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckNothingAfterCondition(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckNothingAfterCondition(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckObstacle(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckObstacle(o)) {
         return 1;
     }
-    if (o->type == 0 && check_action_button_for_local_player(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && check_action_button_for_local_player(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckNothingAfterZonesA(o)) {
+#ifndef VERSION_F2
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckNothingAfterZonesA(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckNothingAfterZonesB(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckNothingAfterZonesB(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckAim(o)) {
+#endif
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckAim(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckQuickTurn(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckQuickTurn(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckNothingBeforeRun(o, 0)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckNothingBeforeRun(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckRun(o, 0)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckRun(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckWalk(o, 0)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckWalk(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckBackAway(o, 0)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckBackAway(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckTurn(o, 0)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckTurn(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckReload(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckReload(o)) {
         return 1;
     }
     return 0;
@@ -749,7 +760,7 @@ s32 Char_CheckConditionChange(DrawObjFull *o) {
     if (o->status & VER(0x80, 0x20)) {
         return 0;
     }
-    refresh_actor_b9b_class_from_flags_and_percentage_candidate(o);
+    Player_SetHealthClass(o);
     cond = o->condition;
     if (o->status & 8) {
         cond = 3;
@@ -768,7 +779,7 @@ s32 Char_CheckConditionChange(DrawObjFull *o) {
    other players between them; the second start sets sub-step 1. Kept as the original has it; not shown to be a bug).
    Kind 3 starts step 0xA1 and kind 4 step 0xA2, both only in motion 0x16. Returns 1 when it handled one.
    File 2 has this function too (its assembly, not yet built from this C).
-   File 1 only. */
+   Both games. */
 s32 Char_HandleJointRequest(DrawObjFull *o) {
     DrawObjFull *k;
 
@@ -780,11 +791,18 @@ s32 Char_HandleJointRequest(DrawObjFull *o) {
         switch (o->unkC65) {
         case 1:
             k = Char_GetLinked(o);
-            if ((gGame.unkB9 & 2) || (o->condition != 2 && !(o->status & 8)) || (o->flags & 0x10000) ||
+            if ((gGame.unkB9 & 2) || (o->condition != CONDITION_DANGER && !(o->status & 8)) || (o->flags & 0x10000) ||
                 o->unkBD0 != 0) {
                 Char_ClearJointRequest(o, k);
-                return 1;
+                return VER(1, 0);
             }
+#ifdef VERSION_F2
+            /* File 2: a player only joins a partner who is in action 1/0xA1 at step 0 or 1. */
+            if (o->type == ACTOR_TYPE_PLAYER && (k->act[0] != 1 || k->act[1] != 0xA1 || k->act[2] >= 2)) {
+                Char_ClearJointRequest(o, k);
+                return 0;
+            }
+#endif
             switch (o->act[0]) {
             case 1:
                 switch (o->act[1]) {
@@ -800,66 +818,70 @@ s32 Char_HandleJointRequest(DrawObjFull *o) {
                 case 9:
                 case 0xA:
                 case 0xB:
+#ifndef VERSION_F2
                 case 0xC:
                 case 0xD:
                 case 0xE:
+#endif
                 case 0x31:
+#ifndef VERSION_F2
                 case 0x32:
+#endif
                     if (is_session_submode_1_or_2() == 1) {
                         switch (o->type) {
-                        case 0:
+                        case ACTOR_TYPE_PLAYER:
                             o->unkC64 = 2;
                             o->unkC65 = 3;
                             o->unkC66 = Char_GetNetId(k);
-                            serialize_actor_state_message_candidate(o, 8);
+                            Char_SendUpdate(o, 8);
                             break;
-                        case 1:
+                        case ACTOR_TYPE_NPC:
                             break;
                         }
                     }
                     o->unkC64 = 0;
                     o->unkC65 = 0;
                     o->unkC66 = Char_GetNetId(k);
-                    o->status |= 0x80000;
+                    o->status |= VER(0x80000, 0x8000000);
                     Char_StartAction(o, 1, 0xAC);
                     break;
                 default:
                     Char_ClearJointRequest(o, k);
-                    return 1;
+                    return VER(1, 0);
                 }
                 break;
             default:
                 Char_ClearJointRequest(o, k);
-                return 1;
+                return VER(1, 0);
             }
             break;
         case 2:
-            o->status &= ~0x80000;
+            o->status &= ~VER(0x80000, 0x8000000);
             Char_StartAction(o, 1, 0);
-            serialize_actor_state_message_candidate(o, 1);
+            Char_SendUpdate(o, 1);
             o->motionKind = 0;
-            o->unk548 &= ~1;
+            o->actionFlags &= ~1;
             Char_StartActionSub(o, 1, 0, 1);
             Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            activate_actor_animation_track_banks(o);
+            Actor_SetTrackRestartMarks(o);
             return 1;
         case 3:
             if (o->motionKind == 0x16) {
                 Char_StartActionSub(o, 1, 0xA1, 2);
-                serialize_actor_state_message_candidate(o, 1);
+                Char_SendUpdate(o, 1);
             }
             break;
         case 4:
             if (o->motionKind == 0x16 && o->act[1] != 0xA2) {
                 Char_StartAction(o, 1, 0xA2);
-                serialize_actor_state_message_candidate(o, 1);
+                Char_SendUpdate(o, 1);
             }
             break;
         default:
             return 0;
         }
         if (is_locally_controlled_actor(o) == 1) {
-            clear_gameplay_ui_owner_gate_and_close_candidate();
+            ItemMenu_CloseStatus();
         }
         return 1;
     }
@@ -871,43 +893,43 @@ s32 Char_HandleJointRequest(DrawObjFull *o) {
    run, walk, back away, a turn button pressed and both turn buttons let go. Returns 1 once one starts.
    Both games. */
 s32 Char_ChooseActionTurningOnSpot(DrawObjFull *o) {
-    if (o->type == 0 && Char_CheckConfirmWhileBusy(o) != 0) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckConfirmWhileBusy(o) != 0) {
         return 1;
     }
     if (Char_CheckConditionChange(o) != 0) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckNothingAfterCondition(o) != 0) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckNothingAfterCondition(o) != 0) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckObstacle(o) != 0) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckObstacle(o) != 0) {
         return 1;
     }
-    if (o->type == 0 && check_action_button_for_local_player(o) != 0) {
+    if (o->type == ACTOR_TYPE_PLAYER && check_action_button_for_local_player(o) != 0) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckZonesAndIdle(o) != 0) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o) != 0) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckAim(o) != 0) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckAim(o) != 0) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckNothingBeforeRun(o, 0) != 0) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckNothingBeforeRun(o, 0) != 0) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckRun(o, 0) != 0) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckRun(o, 0) != 0) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckWalk(o, 0) != 0) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckWalk(o, 0) != 0) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckBackAway(o, 0) != 0) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckBackAway(o, 0) != 0) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckTurnPressed(o, 0) != 0) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckTurnPressed(o, 0) != 0) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckTurnReleased(o) != 0) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckTurnReleased(o) != 0) {
         return 1;
     }
     return 0;
@@ -918,43 +940,43 @@ s32 Char_ChooseActionTurningOnSpot(DrawObjFull *o) {
    away, turning and the turn while walking. Returns 1 once one starts.
    Both games. */
 s32 Char_ChooseActionWalking(DrawObjFull *o) {
-    if (o->type == 0 && Char_CheckConfirmWhileBusy(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckConfirmWhileBusy(o)) {
         return 1;
     }
     if (Char_CheckConditionChange(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckNothingAfterCondition(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckNothingAfterCondition(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckObstacle(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckObstacle(o)) {
         return 1;
     }
-    if (o->type == 0 && check_action_button_for_local_player(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && check_action_button_for_local_player(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckAim(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckAim(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckQuickTurn(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckQuickTurn(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckRun(o, 0)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckRun(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckNothingBeforeRun(o, 0)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckNothingBeforeRun(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckBackAway(o, 0)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckBackAway(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckTurn(o, 0)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckTurn(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckWalkTurn(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckWalkTurn(o)) {
         return 1;
     }
     return 0;
@@ -964,46 +986,46 @@ s32 Char_ChooseActionWalking(DrawObjFull *o) {
    turning and the resume of walking last. Returns 1 once one starts.
    Both games. */
 s32 Char_ChooseActionTurningWalking(DrawObjFull *o) {
-    if (o->type == 0 && Char_CheckConfirmWhileBusy(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckConfirmWhileBusy(o)) {
         return 1;
     }
     if (Char_CheckConditionChange(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckNothingAfterCondition(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckNothingAfterCondition(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckObstacle(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckObstacle(o)) {
         return 1;
     }
-    if (o->type == 0 && check_action_button_for_local_player(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && check_action_button_for_local_player(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckAim(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckAim(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckQuickTurn(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckQuickTurn(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckRun(o, 0)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckRun(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckNothingBeforeRun(o, 0)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckNothingBeforeRun(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckBackAway(o, 0)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckBackAway(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckWalkTurn(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckWalkTurn(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckTurn(o, 0)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckTurn(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckResumeWalk(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckResumeWalk(o)) {
         return 1;
     }
     return 0;
@@ -1014,37 +1036,37 @@ s32 Char_ChooseActionTurningWalking(DrawObjFull *o) {
    stop (Char_CheckStopTurn). Returns 1 once one starts.
    Both games. */
 s32 Char_ChooseActionRunning(DrawObjFull *o) {
-    if (o->type == 0 && Char_CheckConfirmWhileBusy(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckConfirmWhileBusy(o)) {
         return 1;
     }
     if (Char_CheckConditionChange(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckNothingAfterCondition(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckNothingAfterCondition(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckObstacle(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckObstacle(o)) {
         return 1;
     }
-    if (o->type == 0 && check_action_button_for_local_player(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && check_action_button_for_local_player(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckAim(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckAim(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckQuickTurn(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckQuickTurn(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckBackAway(o, 0)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckBackAway(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckTurn(o, 0)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckTurn(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckStopTurn(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckStopTurn(o)) {
         return 1;
     }
     return 0;
@@ -1054,42 +1076,43 @@ s32 Char_ChooseActionRunning(DrawObjFull *o) {
    resume of running last. Returns 1 once one starts.
    Both games. */
 s32 Char_ChooseActionTurningRunning(DrawObjFull *o) {
-    if (o->type == 0 && Char_CheckConfirmWhileBusy(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckConfirmWhileBusy(o)) {
         return 1;
     }
     if (Char_CheckConditionChange(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckNothingAfterCondition(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckNothingAfterCondition(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckObstacle(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckObstacle(o)) {
         return 1;
     }
-    if (o->type == 0 && check_action_button_for_local_player(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && check_action_button_for_local_player(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckAim(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckAim(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckBackAway(o, 0)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckBackAway(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckStopTurn(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckStopTurn(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckTurn(o, 0)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckTurn(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckResumeRun(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckResumeRun(o)) {
         return 1;
     }
     return 0;
 }
 
+/* NOT USED BY FILE 2: its own is in game/player/movement/action_checks_f2.c. */
 /* Forward is let go while walking: turns on the spot to the left (8) or right (4) with the entry of the floor's
    step set, unless a status flag is set (File 1 0x2000, File 2 0x800000; then a player goes through
    Char_CheckTurn). With no turn button held the move ends (sub-step 1 set to 0xFF). Returns 1 when it did either.
@@ -1129,7 +1152,7 @@ s32 Char_CheckWalkTurn(DrawObjFull *o) {
                 Char_StartAction(o, 1, gWalkStepSets[k].s[2]);
                 return 1;
             }
-        } else if (o->type == 0 && Char_CheckTurn(o, 0)) {
+        } else if (o->type == ACTOR_TYPE_PLAYER && Char_CheckTurn(o, 0)) {
             return 1;
         }
         if (!Char_StepAlwaysOne(o)) {
@@ -1161,6 +1184,7 @@ s32 Char_CheckResumeRun(DrawObjFull *o) {
     return 0;
 }
 
+/* NOT USED BY FILE 2: its own is in game/player/movement/action_checks_f2.c. */
 /* While running: when forward is let go, turns on the spot to the left (8) or right (4) with the entry of the
    floor's step set or, with no turn held, ends the move (sub-step 1 set to 0xFF); when only run is let go, goes on
    at walking pace (step 3). Returns 1 when something started or ended.
@@ -1209,6 +1233,7 @@ s32 Char_CheckStopTurn(DrawObjFull *o) {
     return 0;
 }
 
+/* NOT USED BY FILE 2: its own is in game/player/movement/action_checks_f2.c. */
 /* Starts the turn on the spot (entry 1 for a pressed 8, entry 2 for a pressed 4) of step set `set`. Returns 1 when
    a turn button was pressed.
    File 2 has its own copy of this function in the *_f2.c files of this folder.
@@ -1235,10 +1260,11 @@ s32 Char_CheckTurnReleased(DrawObjFull *o) {
     return 0;
 }
 
+/* NOT USED BY FILE 2: its own is in game/player/movement/step_check_chains_f2.c. */
 /* Step table entry 0x16: for a player, runs Char_CheckZonesAndIdle. Returns 1 when that started an action.
    File 1 only. */
 s32 Char_CheckZonesInStep16(DrawObjFull *o) {
-    if (o->type == 0 && Char_CheckZonesAndIdle(o) != 0) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o) != 0) {
         return 1;
     }
     return 0;
@@ -1255,45 +1281,46 @@ s32 Char_ChooseActionQuickTurning(DrawObjFull *o) {
     if (o->motionTracks[0].frame < 6.0f) {
         return 0;
     }
-    if (o->type == 0 && Char_CheckObstacle(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckObstacle(o)) {
         return 1;
     }
-    if (o->type == 0 && check_action_button_for_local_player(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && check_action_button_for_local_player(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckNothingAfterZonesA(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckNothingAfterZonesA(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckNothingAfterZonesB(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckNothingAfterZonesB(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckAim(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckAim(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckQuickTurn(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckQuickTurn(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckNothingBeforeRun(o, 0)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckNothingBeforeRun(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckRun(o, 0)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckRun(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckWalk(o, 0)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckWalk(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckBackAway(o, 0)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckBackAway(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckTurn(o, 0)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckTurn(o, 0)) {
         return 1;
     }
     return 0;
 }
 
+/* NOT USED BY FILE 2: its own is not finished yet. */
 /* The confirm button's requests when the character may act: a reaction pending ends the checks; online, a request
    to a nearby character (Char_PickPlayerToHelp); a zone action
    (Char_DoZoneAction); a pick-up (action 1, step 0x16, or a message when pickUpAsked is 3); then a thing to open
@@ -1328,9 +1355,9 @@ s32 Char_CheckActionButton(DrawObjFull *o) {
         o->actionAsked = 0;
         return 1;
     }
-    if (o->type == 0 && is_locally_controlled_actor(o) == 1 &&
+    if (o->type == ACTOR_TYPE_PLAYER && is_locally_controlled_actor(o) == 1 &&
         (a = Char_PickPlayerToHelp(o)) != 0) {
-        start_substate_a1_and_publish_related_actor_request_candidate(o, a);
+        Char_StartJointAction(o, a);
         o->doorPending = 0;
         o->pickUpAsked = 0;
         o->actionAsked = 0;
@@ -1339,10 +1366,10 @@ s32 Char_CheckActionButton(DrawObjFull *o) {
     if (Char_DoZoneAction(o, 0) != 0) {
         o->pickUpAsked = 0;
         o->actionAsked = 0;
-        serialize_actor_state_message_candidate(o, 3);
+        Char_SendUpdate(o, 3);
         return 1;
     }
-    if (o->type == 0) {
+    if (o->type == ACTOR_TYPE_PLAYER) {
         if (!(o->status & 0x80) && o->isNpc == 0) {
             switch (o->pickUpAsked) {
             case 1:
@@ -1353,7 +1380,7 @@ s32 Char_CheckActionButton(DrawObjFull *o) {
                 } else {
                     Char_StartAction(o, 1, 0x16);
                 }
-                serialize_actor_state_message_candidate(o, 4);
+                Char_SendUpdate(o, 4);
                 return 1;
             case 3:
                 o->pickUpAsked = 0;
@@ -1375,23 +1402,23 @@ s32 Char_CheckActionButton(DrawObjFull *o) {
         switch (o->actionAskedKind) {
         case 1:
             if (is_session_submode_1_or_2() == 0 &&
-                (s8)derive_room_grid_object_entry_half_height_and_conditionally_count_candidate(o->unkCB0, o) == 0) {
+                (s8)Grid_EntryHalfHeight(o->unkCB0, &o->actor) == 0) {
                 break;
             }
             Char_StartAction(o, 1, 0x36);
             o->act[3] = o->actionAskedArg;
-            clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 5, o->unkCB0);
-            serialize_actor_state_message_candidate(o, 1);
+            clear_answer_and_send_item_message(o, 5, o->unkCB0);
+            Char_SendUpdate(o, 1);
             break;
         case 2:
             if (is_session_submode_1_or_2() == 0 &&
-                (s8)derive_room_grid_object_exit_half_height_and_conditionally_uncount_candidate(o) == 0) {
+                (s8)Grid_ExitHalfHeight(&o->actor) == 0) {
                 break;
             }
             Char_StartAction(o, 1, 0x37);
             o->act[3] = o->standHeading >> 8;
-            clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 6, o->unkCB0);
-            serialize_actor_state_message_candidate(o, 1);
+            clear_answer_and_send_item_message(o, 6, o->unkCB0);
+            Char_SendUpdate(o, 1);
             break;
         }
         return 1;

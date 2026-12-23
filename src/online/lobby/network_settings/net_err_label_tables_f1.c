@@ -1,4 +1,4 @@
-/* FILE 1 ONLY | online > lobby > network settings > net_err_label_tables_f1.c */
+/* FILE 1 JP/US ONLY | online > lobby > network settings > net_err_label_tables_f1.c */
 /* File 1 network settings error status string table. */
 
 #include "common.h"

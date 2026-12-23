@@ -11,17 +11,12 @@
 #include "capcom/common_9.h"
 #include "capcom/engine_math.h"
 #include "capcom/libm.h"
+#include "mathf_decls.h"
 
-f32 modff(f32 x, f32 *ip);   /* not in libm.h */
 /* The VU0 sine and cosine in fast_sincos_f1.s and fast_sincos_f2.s. vu0.h declares them too, but it cannot be
    included beside engine_math.h
    yet: vu0.h puts the matrix last in some fl prototypes, where Capcom's own debug data puts it first. */
-f32 func_0018EDB0(f32 x);
-f32 func_0018EED0(f32 x);
 f32 flArcTan(f32 x);
-
-extern f32 gPi;           /* pi */
-extern f32 gMinusTwoPi;   /* -2 pi */
 
 /* flmatScaleVector33: matrix maths, scale vector 33.
    m = m * (a scale by the vector scale's x, y and z), in the 3x3 part only.

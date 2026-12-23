@@ -25,7 +25,7 @@ typedef struct {
 
 /* Copies the parameters of the model part with the given id into the matching slot of the instance's part bank.
    Both games. */
-void copy_matching_model_component_parameters_into_instance_component_bank_candidate(CompOwner *o, u16 id) {
+void Model_CopyPartParameters(CompOwner *o, u16 id) {
     CompSet *s = o->set;
     CompBank **models = s->models;
     CompBank **bank = s->bank;

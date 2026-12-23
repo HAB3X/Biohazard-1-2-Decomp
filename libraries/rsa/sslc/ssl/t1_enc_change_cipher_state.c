@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > ssl > t1_enc_change_cipher_state.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > t1_enc_change_cipher_state.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (t1_enc.c).
    tls1_change_cipher_state: takes the new keys, MAC secret and IV for one direction from the key block (deriving the
    export versions with the pseudo-random function) and starts that cipher. */

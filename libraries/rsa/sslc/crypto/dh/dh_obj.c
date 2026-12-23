@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > crypto > dh > dh_obj.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > dh > dh_obj.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (dh_obj.c). DH_set, DH_get, DH_generate_key, DH_compute_key and
    DH_params_dup of SSL-C: the DH object keeps its key in an R_EITEMS list and works through a PK_CTX. */
 

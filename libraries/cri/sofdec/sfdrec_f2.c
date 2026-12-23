@@ -18,7 +18,7 @@ int sfsee_UpdateEByteRate(SfdPly *hn);
 int SFD_EntrySeek(void *sfd, SfdRec *rec) {
     SfdPly *h = sfd;
     if (SFLIB_CheckHn(h) != 0) {
-        return sfd_ReportError(0, 0xFF000151);
+        return SFLIB_SetErr(0, 0xFF000151);
     }
     h->see.rec = rec;
     return 0;
@@ -29,7 +29,7 @@ int SFD_EntrySeek(void *sfd, SfdRec *rec) {
 int SFD_IsHeadAnalyEnd(SfdPly *hn, int *running) {
     *running = 0;
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF000154);
+        return SFLIB_SetErr(0, 0xFF000154);
     }
     sfsee_IsHeadAnalyEnd(hn->see.rec, running);
     return 0;
@@ -40,7 +40,7 @@ int SFD_IsHeadAnalyEnd(SfdPly *hn, int *running) {
 int SFD_IsSeekAble(SfdPly *hn, int *ready) {
     *ready = 0;
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF000155);
+        return SFLIB_SetErr(0, 0xFF000155);
     }
     sfsee_IsSeekAble(hn->see.rec, ready);
     return 0;
@@ -53,7 +53,7 @@ int SFD_SetFileSize(void *sfd, int value) {
     SfdPly *hn = sfd;
     SfdRec *record;
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF000159);
+        return SFLIB_SetErr(0, 0xFF000159);
     }
     record = hn->see.rec;
     if (record == 0) {
@@ -71,7 +71,7 @@ int SFD_SetByteRate(void *sfd, int value) {
     SfdPly *hn = sfd;
     SfdRec *record;
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF00015B);
+        return SFLIB_SetErr(0, 0xFF00015B);
     }
     record = hn->see.rec;
     if (record == 0) {

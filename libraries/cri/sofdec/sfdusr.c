@@ -88,25 +88,25 @@ int SFAOAP_Pause(SfdPly *h, int value) {
 /* Reports an error: nothing writes to the audio output through the module table. */
 // src: DW4 src/cri/sfdusr.c SFAOAP_GetWrite
 void SFAOAP_GetWrite(SfdPly *h) {
-    sfd_ReportError(h, 0xFF000A01);
+    SFLIB_SetErr(h, 0xFF000A01);
 }
 
 /* Reports the same error. */
 // src: DW4 src/cri/sfdusr.c SFAOAP_AddWrite
 void SFAOAP_AddWrite(SfdPly *h) {
-    sfd_ReportError(h, 0xFF000A01);
+    SFLIB_SetErr(h, 0xFF000A01);
 }
 
 /* Reports an error: nothing reads from the audio output. */
 // src: DW4 src/cri/sfdusr.c SFAOAP_GetRead
 void SFAOAP_GetRead(SfdPly *h) {
-    sfd_ReportError(h, 0xFF000A01);
+    SFLIB_SetErr(h, 0xFF000A01);
 }
 
 /* Reports the same error. */
 // src: DW4 src/cri/sfdusr.c SFAOAP_AddRead
 void SFAOAP_AddRead(SfdPly *h) {
-    sfd_ReportError(h, 0xFF000A01);
+    SFLIB_SetErr(h, 0xFF000A01);
 }
 
 /* Seeking needs nothing of the audio output. */

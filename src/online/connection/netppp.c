@@ -4,8 +4,7 @@
 #include "common.h"
 #include "capcom/net_tcp.h"
 #include "capcom/ave.h"
-
-extern s32 Inet_interface_status[];
+#include "netppp_decls.h"
 
 
 /* CpInetPppStart: network layer, dial-up connection (PPP) start.

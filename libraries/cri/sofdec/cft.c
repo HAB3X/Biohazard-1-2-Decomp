@@ -558,8 +558,8 @@ void CFT_MakeArgb8888ColAdjTbl(void *dstp) {
 
 /* For a frame whose right half is its alpha: puts half the third byte of each right-half pixel, plus 1, into the
    alpha byte of the left-half pixel. */
-// src: DW4 src/cri/cft.c cft_MergeArgb8888mbAlpha
-void cft_MergeArgb8888mbAlpha(CftPlane *plane) {
+// src: DW4 src/cri/cft.c CFT_Argb8888mbToA256V
+void CFT_Argb8888mbToA256V(CftPlane *plane) {
     int rows = plane->height / 16;
     int cols = plane->width / 32;
     unsigned char *row = plane->base;
@@ -584,8 +584,8 @@ void cft_MergeArgb8888mbAlpha(CftPlane *plane) {
 
 /* Writes the alpha plane of each 16x16 macroblock through a table into byte 3 of every ARGB8888 pixel of a line
    image. */
-// src: DW4 src/cri/cft.c cft_CopyMbAlphaToArgb8888
-void cft_CopyMbAlphaToArgb8888(CftPlane *plane, CftArgbBuf *dest, unsigned char *table) {
+// src: DW4 src/cri/cft.c CFT_Ycc420mbToA256UserTable
+void CFT_Ycc420mbToA256UserTable(CftPlane *plane, CftArgbBuf *dest, unsigned char *table) {
     int rows = plane->height / 16;
     int cols = plane->width / 32;
     /* match: set before the loop too; without that the row loop is compiled with other registers. */
@@ -612,8 +612,8 @@ void cft_CopyMbAlphaToArgb8888(CftPlane *plane, CftArgbBuf *dest, unsigned char 
 }
 
 /* The same alpha copy into a macroblock-ordered ARGB8888 buffer (1024 bytes per macroblock). */
-// src: DW4 src/cri/cft.c cft_CopyMbAlphaToArgb8888mb
-void cft_CopyMbAlphaToArgb8888mb(CftPlane *plane, CftArgbBuf *dest, unsigned char *table) {
+// src: DW4 src/cri/cft.c CFT_Ycc420mbToA256mbUserTable
+void CFT_Ycc420mbToA256mbUserTable(CftPlane *plane, CftArgbBuf *dest, unsigned char *table) {
     int rows = plane->height / 16;
     int cols = plane->width / 32;
     /* match: both set before the loop too, as above. */
@@ -635,8 +635,54 @@ void cft_CopyMbAlphaToArgb8888mb(CftPlane *plane, CftArgbBuf *dest, unsigned cha
     }
 }
 
-void CFT_Ycc420mbToArgb8888mbUserTable(void *dst, void *src, void *tbl);
-void CFT_Ycc420mbToArgb8888UserTable(void *dst, void *src, void *tbl);
+void CFT_Ycc420mbToArgb8888mbUserTable(CftPlane *src, CftPlane *dest, void *table);
+void CFT_Ycc420mbToArgb8888UserTable(CftPlane *src, CftArgbBuf *dest, void *table);
+void cftraw_CnvMbRAW8toARGB(unsigned char *src, unsigned char *dst, void *table);
+void cftraw_CnvMbRAW8toPlaneARGB(unsigned char *src, int stride, unsigned char *dst, void *table);
+
+#ifdef NON_MATCHING /* CFT_Ycc420mbToArgb8888mbUserTable: 59 instructions for 61, 44 words off. The game loads the source
+   base before the width at the top of each row and enters the row loop by a jump (b, with the width load in its delay
+   slot); this compiler loads the width first and falls into the loop. Tried a base local, the offset as its own
+   statement, an index form, while loops, the inner loop counting down, -O1/-O3, -fno-schedule-insns,
+   -fno-strength-reduce: no change in that shape (2026-12-23) */
+/* Macroblocks to ARGB8888 macroblocks (1024 bytes each) through a colour table. */
+void CFT_Ycc420mbToArgb8888mbUserTable(CftPlane *src, CftPlane *dest, void *table) {
+    int rows = dest->height / 16;
+    int cols = dest->width / 16;
+    unsigned char *d = dest->base;
+    unsigned char *s;
+    int y, x;
+
+    for (y = 0; y < rows; y++) {
+        s = src->base + src->width * y * 24;
+        for (x = 0; x < cols; x++) {
+            cftraw_CnvMbRAW8toARGB(s, d, table);
+            s += 0x180;
+            d += 0x400;
+        }
+    }
+}
+#endif
+
+#ifdef NON_MATCHING /* CFT_Ycc420mbToArgb8888UserTable: 66 instructions for 71, 63 words off: the same row-loop shape as
+   CFT_Ycc420mbToArgb8888mbUserTable; the game also keeps the row count and the table on the stack (2026-12-23) */
+/* Macroblocks to an ARGB8888 line image through a colour table. */
+void CFT_Ycc420mbToArgb8888UserTable(CftPlane *src, CftArgbBuf *dest, void *table) {
+    int rows = dest->f4 / 16;
+    int cols = dest->f8 / 16;
+    int stride = dest->stride;
+    unsigned char *s;
+    int y, x;
+
+    for (y = 0; y < rows; y++) {
+        s = src->base + src->width * y * 24;
+        for (x = 0; x < cols; x++) {
+            cftraw_CnvMbRAW8toPlaneARGB(s, stride, dest->base + y * 64 + x * stride * 16, table);
+            s += 0x180;
+        }
+    }
+}
+#endif
 
 /* Macroblocks to ARGB8888 macroblocks, with the library's own colour table. */
 void CFT_Ycc420mbToArgb8888mb(void *dst, void *src) {
@@ -652,7 +698,7 @@ void CFT_Ycc420mbToArgb8888(void *dst, void *src) {
    value, an alpha that ramps by luminance between lo and hi (down from the maximum when mode is 1, else up).
    This build works in double, where DW4's works in float, and its mode 1 ramp is hi - (255 - i), not hi - i.
    Both games. */
-void cft_MakeYccTbl(int mode, int lo, int hi, CftEntry *t) {
+void CFT_MakeArgb8888AlpLumiTbl(int mode, int lo, int hi, CftEntry *t) {
     int max;
     int i;
     int j;
@@ -706,7 +752,7 @@ void cft_MakeYccTbl(int mode, int lo, int hi, CftEntry *t) {
     }
 }
 
-/* Fills the colour table for three-level alpha: Cb and Cr as cft_MakeYccTbl does, and luminance in four bands:
+/* Fills the colour table for three-level alpha: Cb and Cr as CFT_MakeArgb8888AlpLumiTbl does, and luminance in four bands:
    0 to 15 transparent black; 16 to 127 a ramp up at half the maximum alpha; 128 to 143 white at full alpha;
    144 to 255 a ramp back down at full alpha. DW4's cft_MakeAlpha3Tbl is a later, reworked form.
    Both games. */

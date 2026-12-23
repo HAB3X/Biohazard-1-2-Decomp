@@ -74,23 +74,17 @@ extern int _sceMcCoreWritePage(int, int, int, int);
 
 extern void Libc_Strcpy(char *, char *);
 
+#ifdef NON_MATCHING /* basic_thread: 13 words off (same length), saved registers in another order: it matched only with
+   the switch index pinned to v0 and seven empty asm statements that lengthen the loop for the register allocator (from
+   the Syphon Filter donor) */
 // src: SYPHON src/lib/func_002B5BA8.c basic_thread
 void basic_thread(void)  {
     Info info;
     for (;;) {
-        /* match: variables pinned to registers; no form without the pins has been shown to match. */
-        register int op asm("$2");
-        /* empty asm insns: lengthen the loop by 6 RTL insns so global-alloc's
-           live-length priorities give retail's callee-saved register order */
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
+        int op;
+
         func_002BC7C8();
         op = D_00506640.op - 2;
-        __asm__("" : "+r"(op)); /* keep the switch index in v0 */
         switch (op) {
         case 0:
             D_00506640.x8 = _sceMcFatGetInfo(D_00506640.a, D_00506640.xC);
@@ -158,3 +152,4 @@ void basic_thread(void)  {
         SignalSema(D_00506B60.x8);
     }
 }
+#endif

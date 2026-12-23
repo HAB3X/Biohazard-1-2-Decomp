@@ -1,0 +1,30 @@
+/* BOTH GAMES | include > player_action_30_descriptors_decls.h */
+#ifndef PLAYER_ACTION_30_DESCRIPTORS_DECLS_H
+#define PLAYER_ACTION_30_DESCRIPTORS_DECLS_H
+
+#include "common.h"
+
+void Char_ClearStart(DrawObjFull *o);
+s16 Char_GetTurnSpeed(DrawObjFull *o);
+s32 Char_TakeMotionChange(DrawObjFull *o);
+void InteractionJob_FinishForPlayer(DrawObjFull *o);
+extern s8 D_0048BF88;
+extern u16 D_0023BF0C; /* the last kind sent */
+s32 get_first_room_owner(s32 room);
+void Session_SendMessage(s32 to, void *msg, s32 kind, s32 a3);
+DrawObjFull *Npc_FindInUseByModel(s32 i);
+extern u8 gClaimHolders[];
+extern s16 gClaimTimes[];
+extern s16 D_0048AE50[];
+extern s16 gClaimCounts[];
+typedef struct {
+    s8 used;
+    u8 room;
+    u8 unk2[0x16];
+    s8 x;
+    s8 y;
+    u8 unk1A[0x3C - 0x1A];
+} PlacedSlot;
+extern PlacedSlot gRoomObjects[32];
+
+#endif

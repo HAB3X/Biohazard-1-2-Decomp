@@ -1,7 +1,9 @@
+/* BOTH GAMES | include > cam_height_step.h */
 #ifndef CAM_HEIGHT_STEP_H
 #define CAM_HEIGHT_STEP_H
 
-/* Keyframe types, data declarations, and prototype for Task_StepCamHeightCurve in not_sorted_yet_4.c. */
+/* Keyframe types, data declarations, and prototype for Task_StepCamHeightCurve
+   (game/not_sorted_yet/effects_pools_and_room_camera.c). */
 
 #include "common.h"
 

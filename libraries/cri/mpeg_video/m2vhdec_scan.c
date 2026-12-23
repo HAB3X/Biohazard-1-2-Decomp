@@ -190,7 +190,7 @@ void m2vhdec_ParseSj(M2vObj *ctx, SfdSj *sj) {
         } \
     }
 
-void derive_M2V_two_software_double_aspect_values_from_code_and_dimensions_candidate(Mpeg2Ext *h);
+void derive_M2V_aspect_ratios(Mpeg2Ext *h);
 extern const int tbl_block_count[4];
 extern const double val_picrate[];
 extern const double val_dar[];
@@ -353,7 +353,7 @@ char *parseShc(M2vObj *ctx, char *buf) {
         SKIP_MATRIX();
     }
     calcHvSize(h);
-    derive_M2V_two_software_double_aspect_values_from_code_and_dimensions_candidate(h);
+    derive_M2V_aspect_ratios(h);
     calcDarSar(h);
     h->ext_state = 16;
     h->expected_ext_id = 1;
@@ -490,7 +490,7 @@ char *parseEsc(M2vObj *ctx, char *buf) {
         GET_BITS(h->frame_rate_extension_d, 5);
         h->blocks_per_macroblock = tbl_block_count[h->chroma_format];
         calcHvSize(h);
-        derive_M2V_two_software_double_aspect_values_from_code_and_dimensions_candidate(h);
+        derive_M2V_aspect_ratios(h);
         h->bit_rate = (h->bit_rate_extension << 18) | h->bit_rate_value;
         h->vbv_buffer_size = (h->vbv_buffer_size_extension << 10) | h->vbv_buffer_size_value;
         h->unk744 = val_picrate[h->frame_rate_code];
@@ -508,7 +508,7 @@ char *parseEsc(M2vObj *ctx, char *buf) {
         GET_BITS(h->display_horizontal_size, 14);
         GET_BITS(h->marker_bit, 1);
         GET_BITS(h->display_vertical_size, 14);
-        derive_M2V_two_software_double_aspect_values_from_code_and_dimensions_candidate(h);
+        derive_M2V_aspect_ratios(h);
         break;
     case 3:
         GET_BITS(h->load_intra_quantiser_matrix, 1);
@@ -628,7 +628,7 @@ char *parseEsc(M2vObj *ctx, char *buf) {
    display size's width over its height, or the picture size's when no display size was sent). DW4's build has
    no such step: its calcDarSar is empty.
    Both games. */
-void derive_M2V_two_software_double_aspect_values_from_code_and_dimensions_candidate(Mpeg2Ext *h) {
+void derive_M2V_aspect_ratios(Mpeg2Ext *h) {
     double dar;
 
     if (h->aspect_ratio_information == 1) {

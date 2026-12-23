@@ -1,6 +1,8 @@
-/* FILE 1 ONLY | online > lobby > rooms and floors > list_scroll_f1.c */
+/* FILE 1 JP/US ONLY | online > lobby > rooms and floors > list_scroll_f1.c */
 /* NETWK.BIN: a paged list's scrolling. */
 #include "common.h"
+#include "netwk_lobby_screens.h"
+#include "lobby_rooms_and_floors_f1_decls.h"
 
 /* The state of one paged list. */
 typedef struct {
@@ -19,15 +21,9 @@ typedef struct {
     s16 last;                   /* 0x16: the last top row */
 } PagedList;
 
-extern s8 D_0023B814[4];             /* rows shown per page kind */
-
-s32 input_pressed(s32);
-s32 test_requested_held_menu_input_mask(u32);
-void request_bank12_sound_by_event(s32);
-
 /* One frame of scrolling a list: up and down move it a row at a time, left and right two rows at a time, and the
    cancel button closes it.
-   File 1 only. */
+   File 1 JP/US only. */
 s32 PagedList_Scroll(u8 *source, PagedList *list) {
     switch (list->step) {
     case 0:

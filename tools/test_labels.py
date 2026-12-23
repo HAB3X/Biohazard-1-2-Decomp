@@ -17,6 +17,7 @@ import game_lines  # noqa: E402
 import name_lines  # noqa: E402
 import signs  # noqa: E402
 import skipped  # noqa: E402
+import versions  # noqa: E402
 
 BOTH, ONE, TWO = {"f1", "f2"}, {"f1"}, {"f2"}
 
@@ -75,6 +76,11 @@ class GameLines(unittest.TestCase):
             self.assertEqual(games_of(expected, {"a": ONE}), expected)
             self.assertEqual(mark(expected), expected)
 
+    def test_a_skip_note_ending_in_a_finer_line_is_not_written_twice(self):
+        note = "/* NOT USED BY FILE 2: its own is in x_f2.c. */\n"
+        tagged = "/* NOT USED BY FILE 2: its own is in x_f2.c.\n   File 1 JP/US only. */\nvoid a(void) {\n}\n"
+        self.assertEqual(skipped.marked("src/online/lobby/test.c", tagged, [("a", note)]), tagged)
+
     def test_description_before_own_prototype(self):
         text = "/* Takes an item.\n   File 1 only. */\nvoid take(int n);\n"
         self.assertEqual(signs.says(text, len(text), "take"), "Takes an item")
@@ -94,6 +100,78 @@ class GameLines(unittest.TestCase):
         text = "/* A. */\nvoid a(void) {\n}\n\n/* B. */\nvoid b(void) {\n}\n"
         found = {d.function.name: d.games for d in game_lines.definitions("src/game/test.c", text, listed, skipped)}
         self.assertEqual(found, {"a": BOTH, "b": ONE})
+
+
+class Versions(unittest.TestCase):
+    def test_each_set_of_releases_has_one_spelling(self):
+        self.assertEqual(versions.sign(versions.ALL), "BOTH GAMES")
+        self.assertEqual(versions.sign({"f1", "f1us101", "f1us200", "f1pal"}), "FILE 1 ONLY")
+        self.assertEqual(versions.sign({"f1pal"}), "FILE 1 PAL ONLY")
+        self.assertEqual(versions.sign({"f2pal", "f2us"}), "FILE 2 US/PAL ONLY")
+        self.assertEqual(versions.line({"f1", "f1us101", "f1us200", "f2", "f2us", "f2pal"}),
+                         "File 1 JP/US + File 2 only.")
+        self.assertEqual(versions.sign({"f1", "f1us200"}), "FILE 1 JP/US v2.00 ONLY")
+
+    def test_every_spelling_is_one_the_grammar_reads(self):
+        every = range(1, 1 << len(versions.RELEASES))
+        sets = [{r.name for i, r in enumerate(versions.RELEASES) if 1 << i & n} for n in every]
+        for releases in sets:
+            self.assertRegex(versions.sign(releases), rf"^{versions.SIGN}$")
+            self.assertRegex(versions.line(releases), rf"^{versions.LINE}$")
+        self.assertEqual(len({versions.sign(r) for r in sets}), len(every))
+
+    def test_the_old_values_still_read(self):
+        for said in ("Both games.", "File 1 only.", "File 2 only."):
+            self.assertRegex(said, rf"^{versions.LINE}$")
+
+    def test_a_function_under_a_release_if_is_for_that_release(self):
+        text = ("/* A. */\nvoid a(void) {\n}\n\n#ifdef VERSION_F1_PAL\n/* B. */\nvoid b(void) {\n}\n#endif\n\n"
+                "#if defined(VERSION_F1_US) || defined(NETFRONT_REGIONAL)\n/* C. */\nvoid c(void) {\n}\n#endif\n")
+        listed = {("f1", "game"): {"a", "b", "c"}, ("f2", "game"): {"a", "c"}}
+        skips = {("f1", "game"): set(), ("f2", "game"): set()}
+        found = {"src/game/test.c": game_lines.definitions("src/game/test.c", text, listed, skips)}
+        out = game_lines.marked(text, game_lines.with_releases(found, {"src/game/test.c": text})["src/game/test.c"])
+        self.assertIn("/* A.\n   Both games. */", out)
+        self.assertIn("/* B.\n   File 1 PAL only. */", out)
+        self.assertIn("/* C.\n   File 1 US + File 2 US/PAL only. */", out)
+
+    def test_a_function_is_not_for_a_release_whose_disc_lacks_its_program(self):
+        text = "/* A. */\nvoid a(void) {\n}\n"
+        listed = {("f1", "netwk"): {"a"}, ("f2", "netwk"): {"a"}}
+        skips = {("f1", "netwk"): set(), ("f2", "netwk"): set()}
+        path = "src/online/lobby/test.c"
+        found = {path: game_lines.definitions(path, text, listed, skips)}
+        out = game_lines.marked(text, game_lines.with_releases(found, {path: text})[path])
+        self.assertIn("File 1 JP/US + File 2 only.", out)
+
+    def test_the_names_of_versions_h_are_answered_for_each_release(self):
+        code = ("#include \"versions.h\"\n#if REGION_PAL\nint a;\n#elif RELEASE >= RELEASE_F1_US_V2_00 && HAS_ONLINE\n"
+                "int b;\n#else\nint c;\n#endif\n")
+        seen = lambda release: "".join(c for c in "abc" if not csource.inside(
+            versions.kept(code, next(r for r in versions.RELEASES if r.name == release)), code.index(f"int {c};")))
+        self.assertEqual([seen(r) for r in ("f1", "f1us101", "f1us200", "f1pal", "f2", "f2pal")],
+                         ["c", "c", "b", "a", "b", "a"])
+
+    def test_a_name_of_versions_h_is_asked_by_value_in_a_file_that_includes_it(self):
+        found = versions.asked("src/game/a.c", "#ifdef REGION_PAL\n#endif\n#if REGION_US\n#endif\n")
+        self.assertTrue(any("a.c:1: REGION_PAL is always defined" in p for p in found))
+        self.assertTrue(any("a.c:3: asks about REGION_US without" in p for p in found))
+
+    def test_elif_and_else_follow_the_branch_that_held(self):
+        code = "#ifdef VERSION_F2\nA\n#elif defined(VERSION_F1_PAL)\nB\n#else\nC\n#endif\n"
+        seen = lambda release: "".join(c for c in "ABC" if not csource.inside(
+            versions.kept(code, next(r for r in versions.RELEASES if r.name == release)), code.index(c)))
+        self.assertEqual([seen(r) for r in ("f1", "f1pal", "f2pal")], ["C", "B", "A"])
+
+    def test_a_table_under_an_if_gets_its_own_line_and_the_others_none(self):
+        text = ("/* BOTH GAMES | game > test.c */\nstatic int all[2] = {1, 2};\n\n#ifdef VERSION_F2\n"
+                "static int two[2] = {1, 2};\n#endif\n\n#ifdef VERSION_F1_PAL\n/* The PAL steps. */\n"
+                "static int pal[2] = {1, 2};\n#endif\n")
+        out = game_lines.marked(text, game_lines.tables("src/game/test.c", text))
+        self.assertIn("#ifdef VERSION_F2\n/* File 2 only. */\nstatic int two", out)
+        self.assertIn("/* The PAL steps.\n   File 1 PAL only. */\nstatic int pal", out)
+        self.assertIn("*/\nstatic int all", out)
+        self.assertEqual(game_lines.marked(out, game_lines.tables("src/game/test.c", out)), out)
 
 
 class NameLines(unittest.TestCase):

@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > copy in netdnas > func_00BA5AC0.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BA5AC0.c */
 /* netdnas: squares a big number, with fixed scratch space for four and eight words. Adapted from OpenSSL 0.9.4,
    crypto/bn/bn_sqr.c (BN_sqr). licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

@@ -1,3 +1,4 @@
+/* FILE 1 ONLY | include > zombie_substeps_f1.h */
 #ifndef ZOMBIE_SUBSTEPS_F1_H
 #define ZOMBIE_SUBSTEPS_F1_H
 
@@ -35,7 +36,6 @@ void Zombie_MoveKind5(Thing *t);
 void Zombie_MoveKind8(Thing *t);
 void Zombie_MoveKind9(Thing *t);
 void Zombie_MoveKind10(Thing *t);
-void Zombie_WalkRouteTurnTimer(Thing *t);
 void Zombie_WalkRouteRecheck(Thing *t);
 void Zombie_PatrolStart(Thing *t);
 void Zombie_PatrolEntry(Thing *t);
@@ -154,7 +154,7 @@ void Zombie_ComeInLinkedDoorStart(Thing *t);
 
 /* Choosing the next action by zombie kind. */
 void Zombie_ChooseWalkStepBySlope(Thing *t);
-void choose_actor_category_one_control_from_d60_mode_and_target_regions_candidate(Thing *t);
+void Zombie_ChooseNextAction(Thing *t);
 void Zombie_ChooseMarkStep(Thing *t);
 void Zombie_EnterFollowRoute(Thing *t);
 void Zombie_ChooseStepRandomly(Thing *t);

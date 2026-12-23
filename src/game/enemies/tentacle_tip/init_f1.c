@@ -2,6 +2,7 @@
 /* Room setup and scaled root-motion translation for the File 1 severed tentacle tip (type 55). */
 
 #include "tentacle_tip.h"
+#include "enums/act_tentacle_tip.h"
 
 /* Identity helper that keeps t->pos[1] and t->pos[2] as the left add.s operand like g_mutant_f1.c.
    File 1 only. */
@@ -15,7 +16,7 @@ static inline f32 TentacleTip_F32Val(f32 v) {
 void TentacleTip_Init(Thing *t) {
     f32 s;
 
-    func_00340310(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
+    Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
     t->visible = 1;
     t->castsShadow = 1;
     t->moveScale = 1.0f;
@@ -23,8 +24,8 @@ void TentacleTip_Init(Thing *t) {
     t->motion = -1;
     t->shadowDef = D_0023ABF8[0];
     t->hitShape = D_0023ABFC[0];
-    t->unkC70 = *D_0023AC00[0];
-    *(ThingVec4 *)t->sphere = t->unkC70;
+    t->postureQuat = *D_0023AC00[0];
+    *(ThingVec4 *)t->sphere = t->postureQuat;
     *(ThingVec4 *)t->prevSphere = *(ThingVec4 *)t->sphere;
     t->enemyFlags |= 0x40;
     t->enemyFlags |= 0x201;
@@ -38,7 +39,7 @@ void TentacleTip_Init(Thing *t) {
     t->color[2] = 0xFF;
     t->color[1] = 0xFF;
     t->color[0] = 0xFF;
-    s = read_category_resource_float_at_bba_index(t);
+    s = Enemy_GetScale(t);
     t->scale[2] = s;
     t->scale[1] = s;
     t->scale[0] = s;
@@ -49,7 +50,7 @@ void TentacleTip_Init(Thing *t) {
         t->act[3] = 0;
         t->visible = 0;
         if (t->act[1] == 8) {
-            func_005B7E40(t);
+            TentacleTip_SetStepTimers(t);
             t->tellOthers = 1;
         }
     } else if (gEnemySets[t->set].unk45 & 1) {
@@ -58,20 +59,20 @@ void TentacleTip_Init(Thing *t) {
         t->act[2] = 0;
         t->act[3] = 0;
         t->visible = 0;
-        func_005B7E40(t);
+        TentacleTip_SetStepTimers(t);
         t->tellOthers = 1;
     } else {
-        t->act[0] = 1;
+        t->act[0] = TENTACLE_TIP_ACT_RUN_MOVE_ACTION;
         t->act[1] = 0;
         t->act[2] = 0;
         t->act[3] = 0;
         if (t->hp <= 0) {
             t->hp = t->maxHp;
         }
-        func_005B7E40(t);
+        TentacleTip_SetStepTimers(t);
         t->tellOthers = 1;
     }
-    reset_variant_f_base_motion_with_action4_special_case_candidate(t);
+    TentacleTip_StartBaseMotion(t);
 }
 
 /* Rotates and scales the current animation frame's root displacement for attacks, climbs, or normal movement and adds
@@ -84,8 +85,8 @@ void TentacleTip_ApplyRootMotion(Thing *t) {
     f32 scaleMat[16];
 
     flmatInit(rotMat);
-    func_00340310(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)rotMat);
-    if (t->act[0] == 2 && t->act[1] == 0) {
+    Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)rotMat);
+    if (t->act[0] == TENTACLE_TIP_ACT_RUN_ATTACK_ACTION && t->act[1] == 0) {
         f32 z = t->unkC40;
         f32 y = z;
 

@@ -15,120 +15,28 @@
 #include "options.h"
 #include "object.h"
 #include "job.h"
+#include "motion.h"
+#include "engine_models_and_animation_decls.h"
+#include "game_game_flow_game_setup_decls.h"
+#include "game_player_types.h"
+#include "shared_types.h"
+#include "game_setup.h"
+#include "prompt_wait_step.h"
+#include "room_model_turn.h"
+#include "enemy_message_send_f1_decls.h"
+#include "menus_in_game_decls.h"
+#include "player_39_f2_decls.h"
 
-#ifdef NON_MATCHING
-s8 tick_actor_animation_tracks_candidate(void *a, f32 speed);
-void activate_actor_animation_track_banks(void *a);
-#endif
-#ifdef NON_MATCHING
 
-/* An auxiliary actor (File 2 layout), named by offset. */
-typedef struct AuxActor {
-    s8 active; /* 0x000 */
-    u8 pad001[0x2 - 0x1];
-    s8 type; /* 0x002 */
-    u8 kind; /* 0x003 */
-    u8 unk4; /* 0x004 */
-    u8 pad005[0x14 - 0x5];
-    void *unk14; /* 0x014 */
-    void *unk18; /* 0x018 */
-    u8 pad01C[0x34 - 0x1C];
-    u8 *model; /* 0x034 */
-    f32 pos[3]; /* 0x038 */
-    u8 pad044[0x90 - 0x44];
-    s16 rot[3]; /* 0x090 */
-    u8 pad096[0xB4 - 0x96];
-    f32 scale[3]; /* 0x0B4 */
-    u8 pad0C0[0xD8 - 0xC0];
-    f32 unkD8[6]; /* 0x0D8 */
-    f32 unkF0; /* 0x0F0 */
-    u8 flags[0x1A8 - 0xF4]; /* 0x0F4 */
-    s32 unk1A8; /* 0x1A8 */
-    f32 unk1AC[4]; /* 0x1AC */
-    f32 unk1BC[4]; /* 0x1BC */
-    u8 pad1CC[0x1D8 - 0x1CC];
-    s32 unk1D8; /* 0x1D8 */
-    void *unk1DC; /* 0x1DC */
-    u8 pad1E0[0x1E2 - 0x1E0];
-    u16 unk1E2; /* 0x1E2 */
-    u8 pad1E4[0x514 - 0x1E4];
-    void *unk514; /* 0x514 */
-    void *unk518; /* 0x518 */
-    void *unk51C; /* 0x51C */
-    u8 pad520[0x522 - 0x520];
-    s8 unk522; /* 0x522 */
-    u8 pad523[0x540 - 0x523];
-    u16 unk540; /* 0x540 */
-    s16 unk542; /* 0x542 */
-    u8 pad544[0x549 - 0x544];
-    u8 unk549; /* 0x549 */
-    u8 pad54A[0xAA8 - 0x54A];
-    f32 unkAA8; /* 0xAA8 */
-    u8 padAAC[0xAB0 - 0xAAC];
-    s32 unkAB0; /* 0xAB0 */
-    u8 padAB4[0xAEC - 0xAB4];
-    u8 unkAEC[4]; /* 0xAEC */
-    u8 padAF0[0xBB0 - 0xAF0];
-    u8 unkBB0; /* 0xBB0 */
-    u8 unkBB1; /* 0xBB1 */
-    u8 padBB2[0xBBC - 0xBB2];
-    u32 unkBBC; /* 0xBBC */
-    u8 padBC0[0xBC8 - 0xBC0];
-    s16 unkBC8; /* 0xBC8 */
-    u8 padBCA[0xCC8 - 0xBCA];
-    void *unkCC8; /* 0xCC8 */
-    u8 padCCC[0xFD0 - 0xCCC];
-    u8 unkFD0; /* 0xFD0 */
-    u8 padFD1[0xFF5 - 0xFD1];
-    s8 unkFF5; /* 0xFF5 */
-} AuxActor;
-
-/* One 0x14-byte record of the auxiliary actor table at gNpcModelTable. */
-typedef struct AuxRecord {
-    u8 pad00[2];
-    u8 variant; /* 0x02: 0 or 1 */
-    u8 pad03;
-    u8 unk4; /* 0x04 */
-    u8 pad05;
-    u16 unk6; /* 0x06 */
-    f32 unk8; /* 0x08: scale */
-    f32 unkC; /* 0x0C */
-    u8 pad10[0x14 - 0x10];
-} AuxRecord;
-
-extern AuxRecord gNpcModelTable[];
-extern s32 D_006E2480[];
-extern s32 D_00729430;
-extern f32 **D_00729450;
-extern u8 D_003F3090[];
-extern u8 D_0048D990[];
-extern u8 D_004B7BA0[];
-extern u8 D_004B9AF0[];
-extern u8 gCharacterMotionSets[];
-AuxActor *Npc_Alloc(s32 back);
-u8 claim_first_of_four_auxiliary_actor_attachment_slots(void);
-void Npc_LoadModelSlot(u8 slot, u8 model, u8 a, u8 b);
-void reset_player_frame_and_step(AuxActor *a);
-void func_00341EB0(AuxActor *a);
-#endif
-
-typedef struct {
-    f32 v[3];
-} Vec3Copy;
 
 s32 Char_TakeMotionChange(void *a);
 void Char_SaveStart(void *a);
 void Char_StartMotion(void *a, s32 motion, f32 start, f32 blend);
 void Char_StartMotionRef(void *a, void *ref, f32 start, f32 blend);
-void or_primary_animation_track_flags_82(void *a);
-void activate_actor_animation_track_banks(void *a);
-s8 tick_actor_animation_tracks_candidate(void *a, f32 speed);
-void flCalcTransVelocity(f32 from, f32 to, f32 *out, void *root);
-void interpolate_position_smooth(f32 *pos, const f32 *from, const f32 *to, f32 t, f32 n);
-void Angle_Ease(s16 *out, s16 *v, s16 *to, f32 a, f32 b);
+void or_primary_motion_track_flags_82(void *a);
+void Actor_SetTrackRestartMarks(void *a);
+s8 Actor_AdvanceMotionTracks(void *a, f32 speed);
 void func_00590380(void *a);
-extern u8 D_006D5970[];
-extern f32 D_2491B4;
 
 typedef struct {
     f32 x, y, z;
@@ -146,56 +54,15 @@ typedef struct {
         (a)->act[3] = 0; \
         Char_SaveStart(a); \
         Char_StartMotion(a, 0x2050, 0.0f, 10.0f); \
-        activate_actor_animation_track_banks(a); \
+        Actor_SetTrackRestartMarks(a); \
     } while (0)
-#ifdef NON_MATCHING
-void Char_SaveStart(void *a);
 
-u16 random_number(s32 n);
-
-s32 Char_TakeMotionChange(void *a);
-void Char_StartMotion(void *a, s32 motion, f32 start, f32 blend);
-void Char_StartMotionRef(void *a, void *ref, f32 start, f32 blend);
-void or_primary_animation_track_flags_82(void *a);
-void flCalcTransVelocity(f32 from, f32 to, f32 *out, void *root);
-void interpolate_position_smooth(f32 *pos, const f32 *from, const f32 *to, f32 t, f32 n);
-void Angle_Ease(s16 *out, s16 *v, s16 *to, f32 a, f32 b);
-void func_00590380(void *a);
-extern u8 D_006D5970[];
-extern f32 D_2491B4;
-#endif
-
-void activate_actor_animation_track_banks(void *a);
-s8 tick_actor_animation_tracks_candidate(void *a, f32 speed);
-#ifdef NON_MATCHING
-
-extern f32 D_006D58F0[][6];
-s32 Player_GetHealthLevel(u8 player);
-void serialize_actor_state_message_candidate(ActorM *a, s32 flag);
-#endif
-extern u8 D_0048AC10[];
-extern u8 D_007530B2[];
-void initialize_each_bank_track_and_store_motion_selector_candidate(DrawObjFull *o, void *ms, s32 motion, f32 start,
-        f32 blend);
-s32 is_session_submode_1_or_2(void);
+void Actor_SetTrackRestartMarks(void *a);
+s8 Actor_AdvanceMotionTracks(void *a, f32 speed);
 s32 Msg_TestLocalAck(u8 slot);
-void func_001AF000(s32 kind, u8 *buf, s32 a, s32 size);
-void Msg_MarkPlayerAcknowledged(u8 slot, u16 *ack);
 
 /* The code menu's work: which digit is selected, and the digits. */
-typedef struct {
-    u8 unk0[0x12];
-    s16 cursor;         /* 0x12 */
-    s16 digit[4];       /* 0x14 */
-} CodeMenu;
 
-extern u8 *D_0070E2A4[];
-extern u8 D_24A414[2];
-extern u8 D_24A418[2];
-
-void Job_Clear(void *j);
-void PlayerFlag_Put(s32 id, s32 on, u8 player);
-void Actor_QueueReaction(void *o, u8 code);
 extern void (*D_0074FDB0[])(Job *j);
 extern void (*D_00750B30[])(Job *j);
 extern void (*D_007510B0[])(Job *j);
@@ -213,7 +80,7 @@ typedef struct {
     s32 unk28;
     u8 pad2C[0x78 - 0x2C];
 } SavedRec;
-extern SavedRec D_003614F0[];
+extern SavedRec gNpcRecords[];
 
 #ifdef NON_MATCHING
 
@@ -224,7 +91,7 @@ extern SavedRec D_003614F0[];
            goes to phase 3 (or 4 below 120) and sends its state.
    Returns 1 when it sent the state.
    File 2 only. */
-s32 choose_phase_three_or_four_from_scripted_probability_or_frame120_to130_input_window(ActorM *a) {
+s32 choose_step_3_or_4_by_chance_or_frames(ActorM *a) {
     s32 level;
 
     if (a->act[2] != 2) {
@@ -246,10 +113,10 @@ s32 choose_phase_three_or_four_from_scripted_probability_or_frame120_to130_input
     } else if (a->unk1E4 < 130.0f && (a->unkF88 & 0x20)) {
         if (!(a->unk1E4 < 120.0f) && a->unk1E4 < 130.0f) {
             a->act[2] = 3;
-            serialize_actor_state_message_candidate(a, 1);
+            Char_SendUpdate((DrawObjFull *)a, 1);
         } else {
             a->act[2] = 4;
-            serialize_actor_state_message_candidate(a, 1);
+            Char_SendUpdate((DrawObjFull *)a, 1);
         }
         return 1;
     }
@@ -288,7 +155,7 @@ void Char_AlignAction30ToGoal(ActorAlign *a) {
         a->goalYaw = a->savedYaw;
     case 1:
         a->act[2]++;
-        or_primary_animation_track_flags_82(a);
+        or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, D_006D5970, 0.0f, 10.0f);
         *(Vec3Copy *)a->start = *(Vec3Copy *)a->pos;
         a->startYaw = a->yaw;
@@ -313,7 +180,7 @@ void Char_AlignAction30ToGoal(ActorAlign *a) {
                 a->yaw = *(s16 *)&a->goalYaw;
             }
         }
-        if (tick_actor_animation_tracks_candidate(a, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
             a->act[2] = 0xFF;
         }
         break;
@@ -326,9 +193,9 @@ void Char_AlignAction30ToGoal(ActorAlign *a) {
 
 /* Starts the motion on every track of the actor's bank.
    File 2 only. */
-void select_all_track_motion_from_actor_bank51c_adapter_candidate_0055E740(DrawObjFull *o, s32 motion, f32 start,
+void start_motion_on_all_tracks_set_two(DrawObjFull *o, s32 motion, f32 start,
                                                                            f32 blend) {
-    initialize_each_bank_track_and_store_motion_selector_candidate(o, o->motions[2], motion, start, blend);
+    Actor_StartMotionOnAllTracks(o, o->motions[2], motion, start, blend);
 }
 
 /* Returns the sum of four 16-bit counters.
@@ -355,8 +222,8 @@ s32 func_005DA920(u8 i) {
 /* Sends the scene acknowledgement tuple (kind 0x10 and five halfwords) when the session sub-mode is 1 or 2 and the
    local slot has not acknowledged, then applies the acknowledgement locally.
    File 2 only. */
-void optionally_send_scene_ack_tuple_then_apply_local_ack_candidate(u16 *ack) {
-    u8 m[0x10];
+void Item_SendAck(u16 *ack) {
+    u8 m[16];
 
     if (is_session_submode_1_or_2() == 1 && Msg_TestLocalAck(gGamePlayerNo[0]) == 0) {
         m[0] = 0;
@@ -366,110 +233,32 @@ void optionally_send_scene_ack_tuple_then_apply_local_ack_candidate(u16 *ack) {
         *(u16 *)(m + 8) = ack[2];
         *(u16 *)(m + 10) = ack[3];
         *(u16 *)(m + 12) = ack[4];
-        func_001AF000(6, m, 0, 4);
+        Session_SendMessage(6, m, 0, 4);
     }
     Msg_MarkPlayerAcknowledged(gGamePlayerNo[0], ack);
 }
-#ifdef NON_MATCHING
-
-/* REWRITE | 60 words off (176 vs 176) | confidence high | next: the original re-reads the table record for every field and keeps two copies of the four-float block (reads it back from the actor).
-   Builds an auxiliary actor of a table record (kind 5 or 3 by its variant byte), with its model, resources, flags,
-   zeroed pose and the shared tables; returns NULL when no actor is free.
-   File 2 only. */
-AuxActor *construct_auxiliary_actor_with_alternate_behavior_and_optional_child_slot(u16 id, u8 attachFlag) {
-    AuxActor *a = Npc_Alloc(1);
-    AuxRecord *rec;
-    f32 *block;
-    s32 i;
-
-    if (a == NULL) {
-        return NULL;
-    }
-    rec = &gNpcModelTable[id];
-    a->active = 1;
-    a->unkBB0 = rec->variant ? 5 : 3;
-    a->unkBC8 = id;
-    a->unk4 = rec->variant ? 5 : 3;
-    a->type = 1;
-    a->unk14 = reset_player_frame_and_step;
-    a->unk18 = func_00341EB0;
-    a->model = D_003F3090 + a->kind * 0x1468;
-    a->unk549 = attachFlag;
-    if (attachFlag == 1) {
-        a->unkFD0 = claim_first_of_four_auxiliary_actor_attachment_slots();
-    } else {
-        a->unkFD0 = 0xFF;
-    }
-    Npc_LoadModelSlot(a->kind, a->unkBC8, a->unk549, a->unkFD0);
-    a->unkBB1 = rec->variant;
-    a->unk540 = rec->unk6;
-    a->unk542 = a->unk540;
-    a->unkAA8 = rec->unkC;
-    for (i = 0; i < *(u16 *)(a->model + 0x812); i++) {
-        a->flags[i] = 1;
-    }
-    if (a->unk549 != 1) {
-        a->flags[1] = 0;
-    }
-    a->pos[0] = 0.0f;
-    a->pos[1] = 0.0f;
-    a->pos[2] = 0.0f;
-    a->rot[0] = 0;
-    a->rot[1] = 0;
-    a->rot[2] = 0;
-    a->scale[0] = rec->unk8;
-    a->scale[1] = rec->unk8;
-    a->scale[2] = rec->unk8;
-    for (i = 0; i < 6; i++) {
-        a->unkD8[i] = 0.0f;
-    }
-    a->unkF0 = 1.0f;
-    a->unk1A8 = D_00729430;
-    block = *D_00729450;
-    a->unk1AC[0] = block[0];
-    a->unk1AC[1] = block[1];
-    a->unk1AC[2] = block[2];
-    a->unk1AC[3] = block[3];
-    a->unk1BC[0] = a->unk1AC[0];
-    a->unk1BC[1] = a->unk1AC[1];
-    a->unk1BC[2] = a->unk1AC[2];
-    a->unk1BC[3] = a->unk1AC[3];
-    a->unkCC8 = *D_00729450;
-    a->unkAB0 = *(s32 *)0x249E38;
-    a->unk1D8 = D_006E2480[rec->unk4];
-    a->unk1DC = a->unkAEC;
-    a->unkBBC |= 2;
-    a->unk514 = D_0048D990;
-    a->unk518 = a->unkBB1 ? D_004B7BA0 : D_004B9AF0;
-    a->unk522 = 1;
-    a->unk51C = gCharacterMotionSets + a->unk4 * 0x1F48;
-    a->unk1E2 = *(u16 *)0x3137BC;
-    a->unkFF5 = 1;
-    return a;
-}
-#endif
 
 /* Sets the two flags that tell whether the actor is far from or close to its target, by its motion and the distance.
    File 2 only. */
-void func_006F75E0(DrawObjFull *o) {
-    switch (o->unk1F2) {
+void Char_SetPartVisibility(DrawObjFull *o) {
+    switch (o->motionTracks[0].motion) {
     case 0x96:
-        if (o->unk1E4 < 10.0f) {
-            o->unkF4[0] = 0;
-            o->unkF4[1] = 1;
+        if (o->motionTracks[0].frame < 10.0f) {
+            o->partShown[0] = 0;
+            o->partShown[1] = 1;
         } else {
-            o->unkF4[0] = 1;
-            o->unkF4[1] = 0;
+            o->partShown[0] = 1;
+            o->partShown[1] = 0;
         }
         break;
     case 0x12C:
     case 0x12D:
-        if (o->unk1E4 < 1.0f) {
-            o->unkF4[0] = 0;
-            o->unkF4[1] = 1;
+        if (o->motionTracks[0].frame < 1.0f) {
+            o->partShown[0] = 0;
+            o->partShown[1] = 1;
         } else {
-            o->unkF4[0] = 1;
-            o->unkF4[1] = 0;
+            o->partShown[0] = 1;
+            o->partShown[1] = 0;
         }
         break;
     case 0x64:
@@ -479,19 +268,19 @@ void func_006F75E0(DrawObjFull *o) {
     case 0x68:
     case 0x69:
     case 0x6A:
-        o->unkF4[0] = 0;
-        o->unkF4[1] = 1;
+        o->partShown[0] = 0;
+        o->partShown[1] = 1;
         break;
     default:
-        o->unkF4[0] = 1;
-        o->unkF4[1] = 0;
+        o->partShown[0] = 1;
+        o->partShown[1] = 0;
         break;
     }
 }
 
 /* Builds the four entries of the code menu's table: a mark that shows the selected one and a glyph for each digit.
    File 2 only. */
-void func_006FA8A0(CodeMenu *m) {
+void CodeMenu_UpdateDisplay(CodeMenu *m) {
     s32 i;
     u8 *tbl;
     u8 *e;
@@ -525,7 +314,7 @@ void func_006FA8A0(CodeMenu *m) {
 /* Ends a job: tells the actor it is done when the job's count is 0, clears the player flags it set and clears
    the job.
    File 2 only. */
-void func_005719B0(Job *j, void *o) {
+void Job_End(Job *j, void *o) {
     if (j->count == 0) {
         Actor_QueueReaction(o, 0);
     }
@@ -536,7 +325,7 @@ void func_005719B0(Job *j, void *o) {
 
 /* Runs the job's handler for its kind: from the second table offline for players other than the first.
    File 2 only. */
-void func_006FD2F0(Job *j) {
+void Job_DispatchA(Job *j) {
     if (is_session_offline() == 1 && j->player != 0) {
         D_0074FDB0[j->kind](j);
     } else {
@@ -546,7 +335,7 @@ void func_006FD2F0(Job *j) {
 
 /* Clears the NPC's counters and command bytes, puts it in action 0 and shows it.
    File 2 only. */
-void func_00703650(Npc *n) {
+void Npc_Reset(Npc *n) {
     n->scriptStep[3] = 0;
     n->scriptStep[2] = 0;
     n->scriptStep[1] = 0;
@@ -571,20 +360,20 @@ void func_00703650(Npc *n) {
     }
 }
 
-/* Saves the NPC's position, facing, room and value unk1150 in its D_003614F0 record.
+/* Saves the NPC's position, facing, room and value unk1150 in its gNpcRecords record.
    File 2 only. */
-void func_00703A60(Npc *n) {
-    SavedRec *r = &D_003614F0[n->slot];
+void Npc_SaveRecordPlace(Npc *n) {
+    SavedRec *r = &gNpcRecords[n->slot];
 
     r->pos = *(Vec3 *)n->pos;
-    r->yaw = n->unk92;
+    r->yaw = n->rot[1];
     r->room = n->room;
     r->unk28 = n->phase;
 }
 
 /* Runs the job's handler for its kind: from the second table offline for players other than the first.
    File 2 only. */
-void func_00710E20(Job *j) {
+void Job_DispatchB(Job *j) {
     if (is_session_offline() == 1 && j->player != 0) {
         D_00750B30[j->kind](j);
     } else {
@@ -594,7 +383,7 @@ void func_00710E20(Job *j) {
 
 /* Runs the job's handler for its kind: from the second table offline for players other than the first.
    File 2 only. */
-void func_00714760(Job *j) {
+void Job_DispatchC(Job *j) {
     if (is_session_offline() == 1 && j->player != 0) {
         D_007510B0[j->kind](j);
     } else {

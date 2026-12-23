@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* FILE 1 ONLY | libraries > rsa > sslc > copy in netdnas > evp_by_object_f1.c */
+/* FILE 1 JP/US ONLY | libraries > rsa > sslc > copy in netdnas > evp_by_object_f1.c */
 /* netdnas (File 1): the two lookups that take an ASN.1 object identifier instead of its number: turn the object into
    its number with func_006E8388 (OBJ_obj2nid), then look the digest or the cipher up by number. File 2's overlay builds
    these from the library list. */

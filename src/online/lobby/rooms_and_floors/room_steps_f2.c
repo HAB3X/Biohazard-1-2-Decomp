@@ -6,59 +6,22 @@
 #include "netwk_widget.h"
 #include "netwk_f2.h"
 #include "options.h"
+#include "collection_f2.h"
+#include "keyboard_functions.h"
+#include "netwk_f2_screens.h"
+#include "lobby_accounts_and_records_decls.h"
+#include "online_lobby_menus_decls.h"
+#include "lobby_talking_to_the_server_f2_decls.h"
+#include "room_steps_f2_decls.h"
 
-extern u16 D_005E81A0[][2], D_005E81A2[][2];
-extern u16 D_0024AA00[2], D_0024AA04[2];
-extern u8 D_0062E231[], f2_D_0062E239[], f2_D_0062E23C[], D_0062E680[], D_0062E674[];
-void Lb_mix_init_member(void);
 void cnLBS_Read_RoomJoinInfo(u16, void *);
-void handle_room_member_slots_answer();
-void handle_room_user_count_answer();
-void func_005B3DB0();
-void handle_match_entry_answer();
-void handle_room_join_info_answer();
-extern s8 gNetFront[], gNetFrontStep[], gNetFrontStep2[], gNetFrontStep3[], gNetFrontStep4[];
-extern u16 D_0062E682[], D_0062E684[];
-extern u8 D_0062E765[], D_0062E767[];
-extern s32 D_0062E76C[], D_0062E770[], D_0062EB80[];
-extern u8 gLobbyFloor[];
-extern u16 D_0062DCC2[];
-extern s32 gNetPad[], D_0062DCD8[], D_0062DCE0[];
-extern NetPlazaInfo PlazaInfo[];
-extern char tmp_friend_data[];
-void NetFront_ResetBackground();
 void cnLBS_Read_RoomMemberList(s32, void *);
 void LobbyReq_Level2Name(u16, void *);
 void Lobby_AskRoomTimeLeft(u16, void *);
 void cnLBS_Read_MatchEntryJoinUser(u16, void *);
-int Lobby_AskMatchEntry();
-void LobbyReq_EnterLevels(u16, s32, s32, void *);
-s32 cnLbc_CheckInFloorOrder(s32);
-void cnLBS_MatchStart(void);
-void func_005D2B90(void);
-void RoomSlots_Build(void);
-void func_005D3210();
-void func_005D32A0();
-void handle_room_count_answer();
-void func_005D3380();
-void on_match_entry_answer();
-void func_005D3530(NetResult res);
-void func_005D35E0(NetResult res);
-void Room_TakeEnterLevelsAnswer();
-void start_request_timeout(void);
-s32 wait_request_or_leave(void);
-void request_bank12_sound_by_event(s32);
-void SoftKeyboard_exit(void);
-void init_dir3_room_frontend(void);
 void reset_to_frontend_mode_11(NetF2Work *);
-void func_005AB530(void);
-s32 input_pressed(s32);
 s32 cursor_nav_byte(void *, s32, s32);
-void room_ui_build_tasks(void *);
-s32 SoftKeyboard_move(char *, s32, s32);
 s32 find_first_name_row(void *, s32, char *);
-void *memset(void *, int, unsigned int);
-void *strncpy(void *dst, const void *src, u32 n);
 
 /* Widget task: the cursor over the area list, hidden unless the first area is chosen.
    File 2 only. */
@@ -190,7 +153,7 @@ void LobbyList_StepChoose(NetF2Work *w) {
     case 0:
         w->step2++;
         w->step3 = 1;
-        room_ui_build_tasks(&w->step3);
+        Room_UiBuildTasks(&w->step3);
     case 1:
         if (input_pressed(0x10) != 0) {
             func_005AB530();
@@ -222,17 +185,17 @@ void QuickEntry_PickRoom(NetF2Work *w) {
     w->unk45A = 1;
     kind = gOptions.unk10[1];
     for (i = 0; i < D_0062DCC2[0]; i++) {
-        if (PlazaInfo[i].unkE == 3 && w->unk9A4[i] == 0) {
-            if (PlazaInfo[i].unk14 & 0x20000) {
+        if (PlazaInfo[i].status == 3 && w->unk9A4[i] == 0) {
+            if (PlazaInfo[i].prop & 0x20000) {
                 if (kind != 2) {
                     continue;
                 }
-            } else if (PlazaInfo[i].unk14 & 0x10000) {
+            } else if (PlazaInfo[i].prop & 0x10000) {
                 if (kind == 2) {
                     continue;
                 }
             }
-            gLobbyFloor[0] = PlazaInfo[i].unk0;
+            gLobbyFloor[0] = PlazaInfo[i].number;
             w->step2 = 2;
             w->step3 = 0;
             w->unk45A = 0;
@@ -240,8 +203,8 @@ void QuickEntry_PickRoom(NetF2Work *w) {
         }
     }
     for (i = 0; i < D_0062DCC2[0]; i++) {
-        if (PlazaInfo[i].unkE == 1) {
-            gLobbyFloor[0] = PlazaInfo[i].unk0;
+        if (PlazaInfo[i].status == 1) {
+            gLobbyFloor[0] = PlazaInfo[i].number;
             w->step2 = 3;
             w->step3 = 0;
             w->unk45A = 0;
@@ -267,7 +230,7 @@ void Room_StepReadMembers(NetF2Work *w) {
     case 0:
         n = gLobbyFloor[0];
         start_request_timeout();
-        cnLBS_Read_RoomMemberList((u16)n, func_005D3530);
+        cnLBS_Read_RoomMemberList((u16)n, RoomMembers_TakeList);
         w->unk4AF = 0;
         w->step3++;
     case 1:
@@ -276,7 +239,7 @@ void Room_StepReadMembers(NetF2Work *w) {
     case 2:
         n = gLobbyFloor[0];
         start_request_timeout();
-        LobbyReq_Level2Name(n, func_005D35E0);
+        LobbyReq_Level2Name(n, RoomPlayers_TakeCount);
         w->step3++;
         break;
     case 3:
@@ -404,8 +367,8 @@ void Room_RequestLists(void) {
     D_0062EB80[0] = 0;
     D_0062E767[0] = 0;
     n = gLobbyFloor[0];
-    cnLBS_Read_RoomMemberList(n, func_005D3210);
-    LobbyReq_Level2Name(n, func_005D32A0);
+    cnLBS_Read_RoomMemberList(n, RoomMembers_TakeAllRooms);
+    LobbyReq_Level2Name(n, RoomMembers_TakeAnswer);
     Lobby_AskRoomTimeLeft(n, handle_room_count_answer);
-    cnLBS_Read_MatchEntryJoinUser(n, func_005D3380);
+    cnLBS_Read_MatchEntryJoinUser(n, MatchEntry_TakeJoinAnswer);
 }

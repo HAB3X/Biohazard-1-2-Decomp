@@ -1,0 +1,11 @@
+#: enum Condition
+#: header condition.h
+#: about A person's condition, as the status screen shows it: the condition member (0xB9B / 0xBB2).
+#: about Player_SetHealthClass sets it from health: the two thresholds of D_006E6EE0 give 0 and 1, below both gives 2.
+#: field DrawObjFull,Thing,Character,Enemy,Npc,ActorF2,ActorD condition
+#: field DrawObjFull,Thing,Character,Enemy,Npc,ActorF2,ActorD prevCondition
+value	name	games	confidence	evidence
+0	CONDITION_FINE	both	proven	Player_SetHealthClass: health at or above the first threshold; the screens' texts run FINE, CAUTION, DANGER in this order (collection_f1.c D_00561158...)
+1	CONDITION_CAUTION	both	proven	Player_SetHealthClass: health at or above the second threshold; the second of FINE, CAUTION, DANGER
+2	CONDITION_DANGER	both	proven	Player_SetHealthClass: health below both thresholds, or status bit 2; the third of FINE, CAUTION, DANGER
+3	CONDITION_ZERO	both	lead	Player_SetHealthClass sets 3 while status bit 8 is set; include/person_fields.h calls it zero; what status bit 8 means is not proven

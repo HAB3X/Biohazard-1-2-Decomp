@@ -2,6 +2,7 @@
 """Build and check the two Japanese ByteMatch reports without sending anything."""
 import argparse
 import csv
+import gzip
 import hashlib
 import json
 import re
@@ -20,6 +21,10 @@ import functions
 from outbreak_report import CREDIT, is_data_only_source, report, units_for
 
 OUT = ROOT / "build/bytematch"
+PROGRESS = ROOT / "config/progress"
+# The reports' manifest (the inputs' digest, the retail hashes, the live data sections), gzip-compressed: as plain JSON
+# it is about 5 MB, over publish.py's 2 MB limit. Written the same way in build/bytematch/ and config/progress/.
+MANIFEST = "manifest.json.gz"
 VERSIONS = {g: build.VERSIONS[g] for g in ("f1", "f2")}
 DEFINITION = re.compile(r"^(?:[\w*]+[ \t*]+)+(\w+)\s*\([^;{}]*?\)\s*\{", re.M)
 
@@ -111,7 +116,9 @@ def inventory(label, texts, linked, cfg, tables):
                 source = next(iter(definitions[name]), "")
                 status = "original"
                 instructions = [(op, args) for _, op, args in functions.INSTRUCTION.findall(body)]
-                if instructions and functions.never_c(name, instructions):
+                if instructions and functions.padding(instructions):
+                    status = "padding"                     # nops before a program's first function: no function
+                elif instructions and functions.never_c(name, instructions):
                     status = "handwritten"
                 elif name in skipped:
                     status = "skipped"
@@ -151,6 +158,20 @@ def references(game):
         if hashlib.sha1(retail).hexdigest() != hashes[rel] or rebuilt.read_bytes() != retail:
             raise ValueError(f"{game}.{module}: reference or rebuild mismatch")
     return hashes
+
+
+def write_manifest(directory, manifest):
+    """Write the manifest compressed, the same bytes for the same contents (no time stamp in the gzip header)."""
+    payload = (json.dumps(manifest, indent=1, sort_keys=True) + "\n").encode()
+    (directory / MANIFEST).write_bytes(gzip.compress(payload, compresslevel=9, mtime=0))
+
+
+def read_manifest(directory):
+    path = directory / MANIFEST
+    if not path.exists():
+        raise SystemExit(f"{path.relative_to(ROOT)} is missing: make it with tools/bytematch.py build, then stage "
+                         "(docs/BYTEMATCH.md, \"Updating Japanese progress\")")
+    return json.loads(gzip.decompress(path.read_bytes()))
 
 
 def input_digest():
@@ -197,7 +218,7 @@ def write_reports(results):
             for row in rows:
                 writer.writerow({**row, "address": hex(row["address"])})
         manifest[elf] = dict(retail=hashes, report=sha256(dest), audit=sha256(audit), tables=module_tables)
-    (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    write_manifest(OUT, manifest)
 
 
 def validate(doc, *, incomplete=()):
@@ -232,7 +253,7 @@ def validate(doc, *, incomplete=()):
 
 
 def verify():
-    manifest = json.loads((OUT / "manifest.json").read_text())
+    manifest = read_manifest(OUT)
     if manifest["inputs"] != input_digest():
         raise ValueError("source or configuration changed, regenerate the reports")
     for game, spec in VERSIONS.items():
@@ -261,7 +282,7 @@ def staged_rows(path, game):
         for row in reader:
             status, source = row["status"], row["source"]
             if (None in row or not re.fullmatch(r"[a-zA-Z_.$][\w.$]{0,255}", row["name"])
-                    or status not in CREDIT | {"handwritten", "original", "skipped", "draft"}
+                    or status not in CREDIT | {"handwritten", "padding", "original", "skipped", "draft"}
                     or (source and (not re.fullmatch(r"(?:src|libraries)/[\w./-]+\.[cs]", source)
                                     or ".." in source or not (ROOT / source).is_file()))
                     or (status in CREDIT and not source.endswith(".c"))
@@ -305,7 +326,7 @@ def from_metadata(game, path, tables):
 
 def prepare(directory):
     """Regenerate both JSON artifacts using only allowlisted metadata and checked-in sources."""
-    manifest = json.loads((directory / "manifest.json").read_text())
+    manifest = read_manifest(directory)
     if manifest["inputs"] != input_digest():
         raise ValueError("stale progress metadata: run the private build again")
     for game, spec in VERSIONS.items():
@@ -327,10 +348,9 @@ def prepare(directory):
 def stage():
     """Copy only reproducible progress metadata from a previously verified private build."""
     prepare(OUT)
-    directory = ROOT / "config/progress"
-    directory.mkdir(exist_ok=True)
-    for file in ["manifest.json", *(spec["elf"] + ".csv" for spec in VERSIONS.values())]:
-        (directory / file).write_bytes((OUT / file).read_bytes())
+    PROGRESS.mkdir(exist_ok=True)
+    for file in [MANIFEST, *(spec["elf"] + ".csv" for spec in VERSIONS.values())]:
+        (PROGRESS / file).write_bytes((OUT / file).read_bytes())
 
 
 def generate():
@@ -368,7 +388,7 @@ if __name__ == "__main__":
     parser.add_argument("action", choices=("build", "verify", "stage", "ci"))
     action = parser.parse_args().action
     if action == "ci":
-        prepare(ROOT / "config/progress")
+        prepare(PROGRESS)
     elif action == "stage":
         stage()
     else:

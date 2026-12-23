@@ -1,5 +1,5 @@
-// cc: ee-gcc2.9-991111+as210 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > crypto > bio > bss_sock_new.c */
+// cc: ee-gcc2.9-991111+as210 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > bio > bss_sock_new.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_sock.c).
    sock_new: the socket BIO's constructor. */
 

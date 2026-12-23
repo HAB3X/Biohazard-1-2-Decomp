@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > enemy_shape_lists.h */
 #ifndef ENEMY_SHAPE_LISTS_H
 #define ENEMY_SHAPE_LISTS_H
 

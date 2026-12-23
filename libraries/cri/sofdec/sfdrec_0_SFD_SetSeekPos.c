@@ -10,7 +10,7 @@ void SFD_SetSeekPos(void *sfd, int offset) {
     SfdPly *hn = sfd;
     SfdRec *record;
     if (SFLIB_CheckHn(hn) != 0) {
-        sfd_ReportError(0, 0xFF00015C);
+        SFLIB_SetErr(0, 0xFF00015C);
         return;
     }
     record = hn->see.rec;

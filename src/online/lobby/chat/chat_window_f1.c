@@ -1,4 +1,4 @@
-/* FILE 1 ONLY | online > lobby > chat > chat_window_f1.c */
+/* FILE 1 JP/US ONLY | online > lobby > chat > chat_window_f1.c */
 /* NETWK.BIN, File 1: adding a message to the chat window and the markers beside its rows. */
 #include "common.h"
 #include "capcom/types_4.h"
@@ -7,21 +7,21 @@
 #include "netwk_widget.h"
 #include "netwk_ver.h"
 #include "netwk_lobby_screens.h"
+#include "online_lobby_chat_f1_decls.h"
 
 /* Whether the byte starts a two-byte Japanese (Shift-JIS) character.
-   File 1 only. */
+   File 1 JP/US only. */
 static inline s32 IsLead0(s8 c) {
     return ((u8)c >= 0x80 && (u8)c < 0xA0) || ((u8)c >= 0xE0 && (u8)c < 0x100);
 }
 
-void advance_chat_window_line(void);
 inline s32 IsLead0(s8 c);
 
 /* Adds a chat message to the window: a line of at most 64 columns counting the sender's name, the rest on the next
    line.
-   File 1 only. */
+   File 1 JP/US only. */
 void ChatLog_AddMessage(char *from, char *name, char *text, s32 a, s32 b, s32 c, s32 d) {
-    char buf[0x30];
+    char buf[48];
     NetChatLog *log = (NetChatLog *)(D_003065F4[0] + BY_GAME(0xD7640, 0xC2100));
     s32 width;
     s32 room;
@@ -70,7 +70,7 @@ void ChatLog_AddMessage(char *from, char *name, char *text, s32 a, s32 b, s32 c,
 }
 
 /* Makes the widgets that show the button mark beside the chat rows: 10 of them for kind 0, 5 otherwise.
-   File 1 only. */
+   File 1 JP/US only. */
 void alloc_chat_row_marker_cbs(u8 kind) {
     s32 i;
     s32 n;

@@ -1,10 +1,12 @@
-/* FILE 1 ONLY | online > lobby > menus > scroll_bar_f1.c */
+/* FILE 1 JP/US ONLY | online > lobby > menus > scroll_bar_f1.c */
 /* NETWK.BIN, File 1: the scroll bar at the right edge of the lobby's lists. Lobby_RunScrollBar is a widget task: every
    frame it sizes the bar by the share of the list's rows that are shown at once and puts it where the list's top row
    is, easing by the part of a row the list has scrolled (in hundredths). File 2's twin is Lobby_RunScrollBar in
    option_screen_f2.c; it reads the same values from gLobbySelection under other member names. */
 #include "capcom/types_4.h"
 #include "netwk_widget.h"
+#include "online_lobby_menus_f1_decls.h"
+#include "scroll_bar_f1_decls.h"
 
 #define SCROLL_BAR_X 599            /* its left edge, in screen pixels */
 #define SCROLL_BAR_START_Y 48       /* where it starts before its first frame */
@@ -13,13 +15,8 @@
 #define SCROLL_TRACK_HEIGHT 304     /* the track's height; the bar is that times the share of rows shown */
 #define SCROLL_BAR_START_HEIGHT 144
 
-extern s8 D_0062EB09[];             /* the rows shown at once */
-extern u8 D_00633E24[];             /* the rows in all */
-extern s8 D_0062EB06[];             /* the list's first row shown */
-extern s16 D_0062EB14[];            /* the part of a row scrolled so far, in hundredths */
-
 /* Widget task: a scroll bar, its length the share of the rows shown and its top at the first row shown.
-   File 1 only. */
+   File 1 JP/US only. */
 void Lobby_RunScrollBar(NetWidget *w) {
     f32 r;
     s32 n;

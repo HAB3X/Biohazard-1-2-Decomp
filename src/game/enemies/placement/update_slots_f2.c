@@ -2,7 +2,7 @@
 /* Room placement maps the enemy type to an update function slot.
    Unlisted types use the default update in slot zero. */
 #include "common.h"
-#include "enemy_types.h"
+#include "enums/enemy_type.h"
 #include "enemy_room_update.h"
 
 s16 D_00719150[66] = {
@@ -65,7 +65,7 @@ EnemyStep D_00719220[47] = {
     /* Giant spider */          func_006ACB10,
     /* Type 11 */               func_0060FB40,
     /* Type 12 */               func_00569650,
-    /* Type 13 */               func_00561940,
+    /* Type 13 */               Enemy_Step,
     /* Type 14 */               func_0060FB40,
     /* Type 15 */               Enemy_RunFrameUnhittable,
     /* Type 16 */               func_0058B640,
@@ -75,7 +75,7 @@ EnemyStep D_00719220[47] = {
     /* Alpha hunter */          func_005EA0E0,
     /* Gamma hunter */          func_0057E750,
     /* G mutant */              func_00666FE0,
-    /* Type 30 */               (EnemyStep)update_actor_frame,
+    /* Type 30 */               (EnemyStep)Enemy30_UpdateF2,
     /* Type 32 */               func_005D4540,
     /* Type 33 */               func_006985B0,
     /* Type 34 */               Enemy_RunFrameByAction,
@@ -91,15 +91,15 @@ EnemyStep D_00719220[47] = {
     /* Type 49 */               func_006F2B70,
     /* Type 51 */               Enemy_RunActionTableAndTell,
     /* Type 54 */               run_enemy_action_handler,
-    /* Tentacle tip */          func_005BA620,
+    /* Tentacle tip */          TentacleTip_Update,
     /* Rusted rods */           RustedRods_Update,
     /* Type 57 */               (EnemyStep)Enemy_RunFrameByActionWithMessage,
     /* Type 58 */               Enemy_RunActionAndRestorePos,
     /* Severed arms */          SeveredArms_Update,
-    /* Type 60 */               tick_actor_6ffca0_saved_pose_primary,
+    /* Type 60 */               Enemy60_Update,
     /* Typewriter */            StaticProp_InitZoneAndQueue,
     /* Type 62 */               (EnemyStep)Enemy_RunFrameSavingPlace,
-    /* Type 63 */               func_00653730,
+    /* Type 63 */               Actor_UpdateByTable,
     /* Type 64 */               func_006541C0,
     /* Type 65 */               Dog_Update,
 };

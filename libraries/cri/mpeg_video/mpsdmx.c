@@ -5,8 +5,8 @@
 #include "cri/mps.h"
 
 /* Sets the handle's switch for PES packets. */
-// src: DW4 src/cri/mpsdmx.c MPS_SetPesSw
-int MPS_SetPesSw(MpsHn *mps, int sw) {
+// src: DW4 src/cri/mpsdmx.c MPS_SetPketLenField
+int MPS_SetPketLenField(MpsHn *mps, int sw) {
     if (MPSLIB_CheckHn(mps) != 0) {
         MPSLIB_SetErr(0, 0xFF020302);
         return;

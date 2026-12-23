@@ -17,11 +17,11 @@
 #include "room.h"
 #include "message.h"
 #include "src/game/game_flow/game_setup/event_messages.h"
+#include "player_room_start_decls.h"
+#include "event_message_scene_decls.h"
 
 extern DrawObjFull *D_00360100[];
 extern DrawObjFull *gNpcList;
-void Char_LinkFace(DrawObjFull *o);
-void reset_player_frame_and_step(DrawObjFull *o);
 
 extern u8 D_0036010C[];         /* the staged entities (0x8C bytes each) */
 
@@ -36,14 +36,14 @@ void MsgPlay_UpdateActors(u8 unused) {
     if (p != NULL) {
         for (i = 0; i < 8; i++, p++) {
             if (p->active != 0) {
-                Char_LinkFace(p);
+                Char_LinkFace(&p->person);
                 reset_player_frame_and_step(p);
             }
         }
     }
     for (p = gNpcList; p != NULL; p = p->next) {
         if (p->active != 0) {
-            Char_LinkFace(p);
+            Char_LinkFace(&p->person);
             reset_player_frame_and_step(p);
         }
     }

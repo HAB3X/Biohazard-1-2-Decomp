@@ -1,5 +1,5 @@
-#ifndef TASK_H
-#define TASK_H
+#ifndef CAPCOM_TASK_2_H
+#define CAPCOM_TASK_2_H
 
 #include "capcom/common_9.h"
 
@@ -24,16 +24,17 @@
 /*
  * TaskSlot.state: Task_RunFrame's switch. While the game is paused (the
  * pad's debug mode, or gSysSettings.unk07[0]) only slots 0, 1 and 12 to 15
- * are stepped.
+ * are stepped. The values are those of the game's Task.state (TASK_FREE and
+ * the rest in include/task.h); the names differ so both headers can be included.
  */
 enum TaskState {
-    TASK_FREE = 0,      /* the slot is free: nothing runs */
-    TASK_HELD = 1,      /* kept but not run (TaskSlot_Hold); no code seen moves it on */
-    TASK_RESTART = 2,   /* the timer is cleared, then TASK_STARTING (no code seen sets it) */
-    TASK_STARTING = 4,  /* becomes TASK_RUN the next frame */
-    TASK_RUN = 8,       /* the function runs every frame */
-    TASK_NEW = 0xC,     /* set by TaskSlot_Set; becomes TASK_RUN the next frame */
-    TASK_WAIT = 0x10    /* the timer counts down, then TASK_STARTING (no code seen sets it) */
+    TASK_STATE_FREE = 0,      /* the slot is free: nothing runs */
+    TASK_STATE_HELD = 1,      /* kept but not run (TaskSlot_Hold); no code seen moves it on */
+    TASK_STATE_RESTART = 2,   /* the timer is cleared, then TASK_STATE_STARTING (no code seen sets it) */
+    TASK_STATE_STARTING = 4,  /* becomes TASK_STATE_RUN the next frame */
+    TASK_STATE_RUN = 8,       /* the function runs every frame */
+    TASK_STATE_NEW = 0xC,     /* set by TaskSlot_Set; becomes TASK_STATE_RUN the next frame */
+    TASK_STATE_WAIT = 0x10    /* the timer counts down, then TASK_STATE_STARTING (no code seen sets it) */
 };
 
 /*
@@ -66,8 +67,8 @@ enum BootMode {
 
 typedef struct TaskSlot {
     s16 state;                  /* 0x00: an enum TaskState */
-    s16 timer;                  /* 0x02: TASK_WAIT counts it down */
-    void (*func)(struct TaskSlot *t); /* 0x04: the task function, run in TASK_RUN */
+    s16 timer;                  /* 0x02: TASK_STATE_WAIT counts it down */
+    void (*func)(struct TaskSlot *t); /* 0x04: the task function, run in TASK_STATE_RUN */
     u8 mode;                    /* 0x08: the task's state */
     u8 step;                    /* 0x09: the step within mode */
     u8 flag;                    /* 0x0A: the task's own: select boot: the pad is ready; plsel: the yes/no cursor, then the leaving steps */

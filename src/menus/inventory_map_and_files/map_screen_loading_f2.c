@@ -11,58 +11,24 @@
 #include "gamedecl.h"
 #include "game.h"
 #include "ver.h"
+#include "collection_f2.h"
+#include "engine_not_sorted_yet_decls.h"
+#include "engine_sound_decls.h"
+#include "menus_decls.h"
+#include "menus_inventory_map_and_files_types.h"
+#include "src/engine/memory_cards/save_work.h"
+#include "inventory_map_and_files_f2_decls.h"
 
 /* The room's doors (the pack's door entry). */
-typedef struct {
-    u8 *buf;            /* 0x00 */
-    u8 *unk4;           /* 0x04 */
-    u8 *unk8;           /* 0x08: the file's body (after a 0x10 header) */
-    s32 unkC;           /* 0x0C */
-    s32 unk10;
-    s32 size;           /* 0x14 */
-    u8 *end;            /* 0x18: 0x80 bytes cleared after the file */
-} DoorData;
 
 extern DoorData gMapData;
-extern u8 *D_0076A6FC[];
-extern s32 D_0076A6BC[];
 extern u8 D_007209B0[0xE8];
-extern s32 D_0023BFC8;
-extern s32 D_0023BFCC;
-extern s32 D_0076A6C0[];
-extern s32 D_0076A6C4[];
 extern s32 D_0076A700[];
-extern s32 D_0076A704[];
-s32 func_0034E530(u16 room);
-void *memcpy(void *dst, const void *src, u32 n);
 
-extern u8 D_0049134C[];
-extern u8 D_0049134D[];
-extern u8 D_0049134E[];
-extern s32 gOptionsWorkMemory[];
-s32 sprintf(char *dst, const char *fmt, ...);
-extern char D_00755000[];
-extern char D_00755030[];
-extern u8 *D_0076A6E0[];
-extern u8 *D_0076A6F0[];
-extern u8 *D_0076A6F4[];
-extern u8 *D_0076A6F8[];
-extern s32 D_0076A6A0[];
-extern s32 D_0076A6B0[];
-extern s32 D_0076A6B4[];
-extern s32 D_0076A6B8[];
-extern s32 D_0076A708[];
-extern s32 D_0076A70C[];
-extern s32 D_0076A710[];
-extern s32 D_0076A714[];
-extern s32 D_0076A718[];
 extern u8 *D_0023BFB4;
 extern u8 *gMapDefinition;
 extern u8 *D_0023BFC0;
-extern u8 *D_0023BFD0;
 s32 start_files_background(void);
-s32 f2_func_006B5440(void);
-s32 func_006B5E40(u8 *map);
 
 /* An entry of the item list: its in-use byte, the flag at 0x4D and the pointer at 0x94 to the icon record. */
 typedef struct {
@@ -74,18 +40,11 @@ typedef struct {
 } IconEntry;
 
 /* The item screen's current and previous sub-page. */
-typedef struct {
-    u8 pad[0x33BE];
-    u8 cur;
-    u8 prev;
-    s8 unk33C0;
-} SubpageView;
 
 extern SubpageView D_00720BE0;
 extern u8 D_00723FA0[];
 void append_consecutive_item_icon_uploads(s32 id, s32 b, s32 n, s32 x, s32 y, s32 mode);
 void reset_ui_state_for_previous_subpage(void);
-void request_bank_zero_sound_event_two(void);
 
 /* Reads pit_comn.dat and the scenario's pit_s%03d.dat (packs of the item messages, documents, doors, map and load
    messages) into one buffer, indexes their entries (at most 15; the scenario's follow the common ones) in D_0076A6E0
@@ -93,7 +52,7 @@ void request_bank_zero_sound_event_two(void);
    entries.
    File 2 only. */
 void load_screen_data_packs(void) {
-    char name[0x100];
+    char name[256];
     u8 **ptr;
     s32 *e;
     s32 *size;
@@ -165,6 +124,8 @@ void load_screen_data_packs(void) {
     }
 }
 
+#ifdef NON_MATCHING /* load_door_records_f2: 2 words off: the game loads the entry's address and size before it stores
+   the buffer; only volatile casts on the two reads gave that order. Tried plain casts and the size as an element */
 /* Copies the pack's door entry into the door buffer and indexes its records, as File 1's door reader does for the
    door%03d.dat file.
    File 2 only. */
@@ -181,23 +142,23 @@ void load_door_records_f2(void) {
     memset(gOptions.door, 0, 0x4000);
     memset(&gMapData, 0, sizeof(gMapData));
     gMapData.buf = gOptions.door;
-    /* match: the volatile reads keep the entry's address and size loading before the buffer is stored */
-    memcpy(gMapData.buf, *(u8 *volatile *)D_0076A6FC, *(volatile s32 *)D_0076A6BC);
+    memcpy(gMapData.buf, D_0076A6FC[0], D_0076A6BC[0]);
     d = &gMapData;
     d->size = D_0076A6BC[0];
     buf = d->buf;
     d->unk4 = ((u8 **)buf)[0];
     d->unkC = ((s32 *)buf)[1];
-    d->unk8 = buf + 0x10;
-    d->unk4 = (u8 *)((u32)d->unk4 + (u32)d->unk8);
+    d->body = buf + 0x10;
+    d->unk4 = (u8 *)((u32)d->unk4 + (u32)d->body);
     d->end = d->buf + d->size;
     memset(d->end, 0, 0x80);
 }
+#endif
 
 /* Chooses the pack entry stored in D_0023BFC8 (what reads it is not known) and clears a 0xE8-byte block and sets
    D_0023BFCC. Mode 0 reads the packs with load_screen_data_packs when the first pack has an entry and uses that entry;
-   mode 1 uses the map's entry unless func_0034E530 refuses the room or the map has none. Does nothing while D_0023BB98
-   is 1.
+   mode 1 uses the map's entry unless Scenario_IsSpecial refuses the room or the map has none. Does nothing while
+   D_0023BB98 is 1.
    File 2 only. */
 void select_loading_message_pack(s32 mode) {
     if (D_0023BB98 != 1) {
@@ -210,7 +171,7 @@ void select_loading_message_pack(s32 mode) {
                 load_screen_data_packs();
                 D_0023BFC8 = D_0076A704[0];
             }
-        } else if (func_0034E530(gOptions.scenario) != 0) {
+        } else if (Scenario_IsSpecial(gOptions.scenario) != 0) {
             D_0023BFC8 = 0;
         } else if (D_0076A6C0[0] == 0) {
             D_0023BFC8 = 0;
@@ -280,42 +241,7 @@ void draw_item_icon_entry(s32 unused, s32 x, s32 y, IconEntry *e, s32 unused2, s
     }
 }
 
-/* The map screen's image packet buffers (File 2 layout), named by offset. */
-typedef struct {
-    u8 pad0[4];
-    s32 unk4;
-    u8 pad8[0x14 - 8];
-    s32 unk14;
-    s32 unk18;
-    u8 *unk1C;
-    s32 unk20[2];
-    s32 unk28[2];
-    s32 unk30;
-    s32 unk34;
-    s32 unk38;
-    s32 unk3C;
-    s32 unk40;
-    s32 unk44;
-    u8 pad48[0x50 - 0x48];
-    s32 unk50;
-    u8 pad54[4];
-    s32 unk58;
-    s32 unk5C;
-    s32 unk60;
-    s32 unk64;
-    s32 unk68;
-} GsBuf;
-
 extern GsBuf gMapScreen;
-extern s32 D_00767128[];
-extern s32 D_00767114[];
-extern s32 D_0076711C[];
-extern s32 D_00767120[];
-extern s32 D_00767124[];
-extern s32 D_0076712C[];
-extern s32 D_00767154[];
-extern s32 D_0076A6EC[];
-extern u8 D_0048C00C[];
 s32 append_item_icon_clut_upload_reference(GsBuf *g, s32 a, void *b);
 
 /* Lays out the map screen's picture upload buffer from `base`: two GS packet lists (one per display buffer) that upload
@@ -418,7 +344,7 @@ extern s32 D_007671AC[];
 extern s32 D_007671B0[];
 extern s32 D_007671B8[];
 extern s32 D_0076A6E8[];
-u32 *append_file_clut_upload_reference(GsPacketList *list, u32 *cursor, u8 *start);
+u32 *append_file_clut_upload_reference(u8*, u32*);
 
 /* The same for the file screen's picture: its sizes, the halved palette alpha and the two packet lists; returns the
    first free address after the buffer, aligned to 64 bytes.
@@ -476,7 +402,7 @@ u32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clut
         *(s64 *)(list + 0x38) = 0x42;
         *(s64 *)(list + 0x40) = 5;
         *(s64 *)(list + 0x48) = 8;
-        *(s32 *)(slot + 0xB4) = (s32)append_file_clut_upload_reference(buf, (u32 *)(list + 0x50), list);
+        *(s32 *)(slot + 0xB4) = (s32)append_file_clut_upload_reference((u8 *)buf, (u32 *)(list + 0x50));
     }
     buf->unkD0 = 0;
     buf->unkBC = 0;

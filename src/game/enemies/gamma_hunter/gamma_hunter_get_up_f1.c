@@ -13,18 +13,12 @@
 #include "job.h"
 #include "relation.h"
 #include "thing.h"
+#include "gamma_hunter.h"
+#include "gamma_hunter_f1.h"
+#include "regis_licker.h"
 
-extern u8 gEnemySetTimer[];
-extern EnemySet gEnemySets[];
 
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-void GammaHunter_PlayMotion(Thing *t, s32 motion, f32 start);
-void GammaHunter_StartAction(Thing *t, s32 a, s32 b);
-void GammaHunter_ChooseAction(Thing *t);
-void activate_actor_animation_track_banks(Thing *t);
-void refresh_actor_control_and_snapshot_current_substate_candidate(Thing *t);
 void Enemy_ForgetTargets(Thing *t);
-void GammaHunter_AlignToFloor(Thing *t, s32 a);
 
 /* Action 4, step 1: gets up with its first get-up motion, first turning round when it was lying in the motion 0x2C,
    refilling its health if it had none; when the motion ends it chooses its next action.
@@ -47,7 +41,7 @@ void GammaHunter_GetUpTurnedStep(Thing *t) {
         gEnemySets[t->set].dead = 0;
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             GammaHunter_ChooseAction(t);
         } else if (!(t->layers[0].frame <= 80.0f)) {
             r = 2;
@@ -73,7 +67,7 @@ void GammaHunter_CollapseStep(Thing *t) {
         GammaHunter_PlayMotion(t, 0x2D, 0.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             GammaHunter_StartAction(t, 4, 0);
         }
         break;
@@ -96,10 +90,10 @@ void GammaHunter_LieDownAgainStep(Thing *t) {
     case 0:
         t->act[2]++;
         GammaHunter_PlayMotion(t, 0x2F, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         Enemy_ForgetTargets(t);
         if (t->timer1 < 0) {
-            refresh_actor_control_and_snapshot_current_substate_candidate(t);
+            Enemy_StartReactionTimer(t);
             t->act[2] = 2;
             t->hp = 0;
         }
@@ -110,18 +104,18 @@ void GammaHunter_LieDownAgainStep(Thing *t) {
         if (n < 0) {
             GammaHunter_StartAction(t, 4, 4);
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     case 2:
         if (gEnemySetTimer[t->set] == 0xFF) {
             GammaHunter_StartAction(t, 4, 4);
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     case 5:
         t->act[2] = 2;
         GammaHunter_PlayMotion(t, 0x2F, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     }
     GammaHunter_AlignToFloor(t, 0);
@@ -145,7 +139,7 @@ void GammaHunter_GetUpStep(Thing *t) {
         gEnemySets[t->set].dead = 0;
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             GammaHunter_ChooseAction(t);
         } else if (!(t->layers[0].frame <= 80.0f)) {
             r = 2;
@@ -173,10 +167,10 @@ void GammaHunter_LieDownLastStep(Thing *t) {
             t->rot[1] += -0x8000;
         }
         GammaHunter_PlayMotion(t, 0x32, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         Enemy_ForgetTargets(t);
         if (t->timer1 < 0) {
-            refresh_actor_control_and_snapshot_current_substate_candidate(t);
+            Enemy_StartReactionTimer(t);
             t->act[2] = 2;
             t->hp = 0;
         }
@@ -187,18 +181,18 @@ void GammaHunter_LieDownLastStep(Thing *t) {
         if (n < 0) {
             GammaHunter_StartAction(t, 4, 7);
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     case 2:
         if (gEnemySetTimer[t->set] == 0xFF) {
             GammaHunter_StartAction(t, 4, 7);
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     case 5:
         t->act[2] = 2;
         GammaHunter_PlayMotion(t, 0x32, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     }
 }
@@ -219,7 +213,7 @@ void GammaHunter_GetUpLastStep(Thing *t) {
         gEnemySets[t->set].dead = 0;
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             GammaHunter_ChooseAction(t);
         }
         break;

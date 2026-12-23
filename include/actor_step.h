@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > actor_step.h */
 #ifndef ACTOR_STEP_H
 #define ACTOR_STEP_H
 
@@ -12,6 +13,7 @@
 #include "item.h"
 #include "effect.h"
 #include "thing.h"
+#include "drawcb.h"
 
 typedef struct {
     f32 v[3];
@@ -69,7 +71,7 @@ extern s16 D_0048BF18[];
 extern u8 D_006D5970[];
 extern u8 gOptionsHalfRate[];
 extern Vec3 D_006D5508;
-void Effect_DrawQueuedPart(Obj250L *e);
+void Effect_DrawQueuedPart(DrawCb *e);
 extern ThreeOffsetVecs D_006D7D70;
 extern Vec3 D_006D7918;
 extern f32 gSinCosPi;              /* pi */
@@ -78,10 +80,10 @@ extern s16 D_006D7CF0[];
 
 void flSetRenderState(s32 cmd, u32 arg);
 void SetFilterMode(int mode);
-void emit_table_selected_timer_digit(s8 col, s8 pic);
-void route_encoded_interaction_id_to_kind0_or_kind1_actor_placement(u8 a, s32 b);
+void Hud_DrawTimerDigit(s8 col, s8 pic);
+void Switch_PlaceById(u8 a, s32 b);
 void func_00347240(f32 dist, f32 *pos, u16 heading);
-f32 Char_GetFloorDistance(Character *o, f32 *pos);
+f32 Char_GetFloorDistance(DrawObjFull *o, f32 *pos);
 void interpolate_position_smooth(f32 *out, f32 *from, f32 *to, f32 elapsed, f32 total);
 void Angle_Ease(s16 *h, const s16 *from, const s16 *to, f32 t, f32 n);
 s32 Lockpick_RollProgress(s16 base, u8 index);
@@ -103,9 +105,9 @@ void Eff_SpawnBoneFollow65(void *o);
 void Eff_StepBoneFollow65Children(Obj250L *e);
 void Eff_SpawnTurned5cPairs(void *pos, s32 yaw, s32 sfx);
 void Zone_StepShutterHit(ShutterZone *z);
-void Item_FollowBoneBasis(Character *o, void *fx,
+void Item_FollowBoneBasis(DrawObjFull *o, void *fx,
         s32 bone);
-void tick_signed_byte_counter_and_emit_actor_node_effect69_candidate(Thing *o, u8 *counter);
+void Enemy_DripBlood(Thing *o, u8 *counter);
 
 typedef struct { u8 unk0[24]; void *tasks[2]; u8 unk20[8]; u8 count; } CurveJobWork;
 extern u32 gEventFlags[];
@@ -158,11 +160,11 @@ typedef struct {
 } DoorRec;
 
 extern Vec3 D_006D7DB0[];
-extern u8 func_00341EB0[];
+extern u8 Actor_DrawByKind[];
 extern u8 D_00363950[];
 extern f32 D_00239D20;
 extern f32 D_00239D24;
-void build_render_work_matrix_from_short_angles_and_position_candidate(Thing *t);
+void build_matrix_from_rotation_and_position(Thing *t);
 extern u8 gNetMsg[];
 extern u8 D_0071A001[];
 extern u8 D_0071A003[];
@@ -194,5 +196,5 @@ void Eff_StepSpinShrinkFade(Obj250L *p);
 void Shot_StepDropBelowFloor(LaunchPoseWork *e);
 void Door_ChooseSlotProgram(u8 slot);
 
-void Effect_RunSparkStep(Enemy *e);
+void Effect_RunSparkStep(Thing *e);
 #endif

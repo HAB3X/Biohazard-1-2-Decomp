@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > ssl > s23_clnt.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s23_clnt.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s23_clnt.c).
    The version-negotiating client handshake: sends an SSL 2 format CLIENT-HELLO offering the newest enabled version,
    then switches to the protocol the server answers with. */

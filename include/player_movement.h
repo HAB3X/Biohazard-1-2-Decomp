@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > player_movement.h */
 #ifndef PLAYER_MOVEMENT_H
 #define PLAYER_MOVEMENT_H
 
@@ -5,6 +6,7 @@
 #include "object.h"
 #include "thing.h"
 #include "walk_step_sets.h"
+#include "ctrl_bits.h"
 
 /* Player movement: the checks a character makes each frame to start its next action, and the per-step chains that run
    them (src/game/player/movement).
@@ -33,22 +35,6 @@
         Char_SaveStart(o);                      \
     } while (0)
 
-/* The control bits the checks test (ctrl.cur: held, ctrl.pressed: newly pressed). They are the game's own bits; which
-   controller button each is depends on the button map. Left and right follow walk_step_sets.h (entry 1 turns left
-   and starts with bit 8, entry 2 turns right and starts with bit 4); the on-screen keyboard's SK_PAD_LEFT and
-   SK_PAD_RIGHT have them the other way round, so the direction of these two is a weak guess. */
-#define CTRL_FORWARD 0x1
-#define CTRL_BACK 0x2
-#define CTRL_RIGHT 0x4
-#define CTRL_LEFT 0x8
-#define CTRL_TURN (CTRL_LEFT | CTRL_RIGHT)
-#define CTRL_RUN 0x10
-#define CTRL_CONFIRM 0x20           /* the action button: confirm at a door, zone or item */
-#define CTRL_AIM_FREE 0x40          /* aim at nothing in particular */
-#define CTRL_AIM 0x400              /* aim at the nearest target */
-#define CTRL_AIM_ANY (CTRL_AIM | CTRL_AIM_FREE)
-#define CTRL_USE_ITEM 0x800         /* use the item in hand (a reload, as a good guess) */
-
 /* Per weapon (0x44 bytes): what it allows, and how it sits in the hand. Only the members the movement checks read
    are named; the types job may fold this into the shared weapon type. */
 typedef struct {
@@ -65,33 +51,34 @@ extern u16 D_006DD9B0[][2];     /* per zone action: its step (alone, and from 0x
 
 /* Defined in other parts of the game. */
 
-void serialize_actor_state_message_candidate(DrawObjFull *o, u8 kind);
+void Char_SendUpdate(DrawObjFull *o, u8 kind);
 s32 is_locally_controlled_actor(DrawObjFull *o);
 s32 is_session_submode_1_or_2(void);
 void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);
-f32 func_00340100(s16 a);
+/* match: the function takes the angle as u16; its callers here were built against this declaration. */
+f32 Angle_Cos16(s16 a);
 s32 Char_PickAimTarget(DrawObjFull *o);
-s32 test_resource_below_capacity_and_available_compatible_inventory_quantity(DrawObjFull *o, u8 item);
+s32 Char_CanLoadWeapon(DrawObjFull *o, s32 item);
 s32 prepare_contact_alignment(DrawObjFull *o, s32 angle, f32 dist);
-s32 derive_room_grid_object_exit_half_height_and_conditionally_uncount_candidate(DrawObjFull *o);
+s32 Grid_ExitHalfHeight(Actor *o);
 void Char_SetStopStatus(DrawObjFull *o);
-void execute_admitted_aux_actor_cross_room_action_then_reset_flags_and_state_candidate(DrawObjFull *o);
-void clear_actor_action_latches_and_send_compact_sequenced_event_candidate(DrawObjFull *o, u8 kind, u8 item);
-void refresh_actor_b9b_class_from_flags_and_percentage_candidate(DrawObjFull *o);
+void Npc_TakePartnerThroughDoor(DrawObjFull *o);
+void clear_answer_and_send_item_message(DrawObjFull *o, u8 kind, u8 item);
+s32 Player_SetHealthClass(DrawObjFull *o);
 DrawObjFull * Char_GetLinked(DrawObjFull *o);
 u16 Char_GetNetId(DrawObjFull *o);
-void activate_actor_animation_track_banks(DrawObjFull *o);
+void Actor_SetTrackRestartMarks(DrawObjFull *o);
 s32 Char_PickPlayerToHelp(DrawObjFull *o);
-void start_substate_a1_and_publish_related_actor_request_candidate(DrawObjFull *o, s32 a);
+void Char_StartJointAction(DrawObjFull *o, s32 a);
 void TimedText_ShowMode2For60(s32 n);
-s32 derive_room_grid_object_entry_half_height_and_conditionally_count_candidate(u8 thing, DrawObjFull *o);
+s32 Grid_EntryHalfHeight(u8 thing, Actor *o);
 s32 Char_ProbeAhead(DrawObjFull *o, s32 mask, s32 b, f32 dist);
 void Char_TouchZones(DrawObjFull *o, u8 what, s32 kind);
 s32 Char_StepAlwaysOne();
 s32 transition_substates_0f_10_34_from_selector_gates_candidate(DrawObjFull *o);
 void Char_RunAction(DrawObjFull *o);
 void ItemSlot_PutAway(u8 i);
-void remove_item_object_for_actor(DrawObjFull *o, s32, u8 item);
+void Item_RemoveFromRoomForActor(DrawObjFull *o, s32, u8 item);
 
 /* Defined in src/game/player/movement. Where a File 1 and a File 2 version exist they carry the same name. */
 s32 Char_CheckWalk(DrawObjFull *o, u8 set);

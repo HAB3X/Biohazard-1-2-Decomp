@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > actorm.h */
 #ifndef ACTORM_H
 #define ACTORM_H
 

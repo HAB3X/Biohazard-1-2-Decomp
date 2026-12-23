@@ -29,7 +29,7 @@ void SFTIM_VbIn(void) {
 int SFD_SetUsrTimeFn(void *sfd, SfdTimeFn fn) {
     SfdPly *hn = sfd;
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF000123);
+        return SFLIB_SetErr(0, 0xFF000123);
     }
     SFTIM_SetTimeFn(hn, fn, 4);
     SFSET_SetCond(hn, 15, 4);
@@ -38,7 +38,7 @@ int SFD_SetUsrTimeFn(void *sfd, SfdTimeFn fn) {
 
 /* Where the video starts, in samples at rate: the time of the first picture to show or else of the last picture
    skipped before it; -1 when neither is known. *useOfs says whether it was the first. */
-int Sofdec_choose_available_video_position_pair_and_convert_to_audio_rate_candidate(SfdTim *tim, int rate,
+int Sofdec_video_position_in_audio_rate(SfdTim *tim, int rate,
                                                                                    int *useOfs) {
     SfdTimeRec *ofs = &tim->vofst;
     SfdTimeRec *start = &tim->latest;
@@ -69,7 +69,7 @@ int SFD_SetExtClockFn(void *sfd, SfdExtClockFn get) {
     SfdTim *tim;
 
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF000129);
+        return SFLIB_SetErr(0, 0xFF000129);
     }
     tim = &hn->tim;
     if (get != 0) {

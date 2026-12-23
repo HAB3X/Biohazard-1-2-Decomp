@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Put a sign in every folder and file of src/ and libraries/: which game it is for, what it is, and what is in it.
+"""Put a sign in every folder and file of src/ and libraries/, and in the games' own headers in include/: which releases
+of the games it is for (docs/VERSIONS.md), what it is, and what is in it.
 
     python -I tools/signs.py            # rewrites the README.md of every folder and the first line of every C file
     python -I tools/signs.py --check    # changes nothing; lists the signs that are out of date
@@ -15,11 +16,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import csource  # noqa: E402
 import folders  # noqa: E402
+import versions  # noqa: E402
 import where  # noqa: E402
 
 TOPS = (folders.SRC, folders.LIBRARIES)
 CC = re.compile(r"\s*// cc:[^\n]*\n")                        # picks the compiler; has to stay the first line
-SIGN = re.compile(r"/\* (?:FILE [12] ONLY|BOTH GAMES) \| [^\n]* \*/\n")
+SIGN = re.compile(rf"/\* {versions.SIGN} \| [^\n]* \*/\n")
 NAMED = 5                                                    # functions named in a library file's row
 
 
@@ -134,28 +136,49 @@ def readme(here, titles, counts):
     return "\n".join(out) + "\n"
 
 
+def signs_it(path):
+    """Whether a file (its path in the project) gets a sign: the C files of src/ and libraries/, the headers of src/, and
+    the games' own headers, at the top of include/."""
+    top, *rest = path.split("/")
+    return path.endswith(".c") and top in ("src", "libraries") or path.endswith(".h") and (top == "src" or
+                                                                                          top == "include" and len(rest) == 1)
+
+
+def releases(path):
+    """The releases a file is for: those of the games its name and program say (folders.built_for) whose disc has its
+    program. A header in include/ has no program: the games its name says, every release."""
+    if path.relative_to(folders.ROOT).parts[0] == "include":
+        owner = folders.owner(path)
+        return versions.having(["f1", "f2"] if owner == folders.BOTH else [owner])
+    whose = folders.built_for(path)
+    return versions.having(["f1", "f2"] if whose == folders.BOTH else [whose], folders.program_of(path))
+
+
 def signed(path):
-    """A C file's text with its sign."""
+    """A C file's or header's text with its sign."""
     *above, name = below(path).split("/")
     trail = " > ".join([*map(folders.spoken, above), name])
     text = path.read_text(encoding="utf-8", errors="surrogateescape")
     cc = CC.match(text)
     head = cc[0] if cc else ""
     body = SIGN.sub("", text[len(head):], count=1) if SIGN.match(text[len(head):]) else text[len(head):]
-    return f"{head}/* {folders.SIGNS[folders.built_for(path)]} | {trail} */\n{body}", text
+    return f"{head}/* {versions.sign(releases(path))} | {trail} */\n{body}", text
 
 
 def main():
     check = sys.argv[1:] == ["--check"]
     titles, old = part_titles(), []
     files = [p for top in TOPS for p in sorted(top.rglob("*.c"))]
+    headers = sorted({*folders.SRC.rglob("*.h"), *(where.ROOT / "include").glob("*.h")})
     counts = dict.fromkeys((p for top in TOPS for p in top.rglob("*")), 0)
-    for path in files:
+    for path in [*files, *headers]:
         new, text = signed(path)
         if new != text:
             old.append(path)
             if not check:
                 path.write_text(new, encoding="utf-8", errors="surrogateescape")
+        if path.suffix != ".c":
+            continue
         n = len(functions(path)[0])
         for up in path.parents:
             if up in TOPS:
@@ -170,7 +193,7 @@ def main():
                 path.write_text(new)
     if check and old:
         sys.exit("out of date, run tools/signs.py:\n" + "\n".join(str(p.relative_to(where.ROOT)) for p in old[:20]))
-    print(f"{len(places)} folders and {len(files)} files have their sign" + ("" if check else f"; {len(old)} written"))
+    print(f"{len(places)} folders and {len(files) + len(headers)} files have their sign" + ("" if check else f"; {len(old)} written"))
 
 
 if __name__ == "__main__":

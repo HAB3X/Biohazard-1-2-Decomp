@@ -4,23 +4,18 @@
 #include "common.h"
 #include "capcom/render_state.h"
 #include "sprite2d.h"
-
-extern Sprite2D D_00217340[2];  /* 512 wide (logo 1) and 640 wide (logos 2, 3) */
-
-s32 rescache_lookup_current(s32 id);
-void begin_render_pass_once(void);
-void flSetRenderState(s32 cmd, u32 arg);
-void set_blend_mode(s32 a, s32 b);
+#include "actor_step.h"
+#include "collection_f2.h"
+#include "src/game/game_flow/room_change/game_phases.h"
+#include "cnf_work_f2_externs.h"
+#include "engine_drawing_decls.h"
+#include "logo_decls.h"
 s32 flReloadTexture(s32 n, s32 *handles);
-s32 Sprite2D_DrawTexRectScreen(Sprite2D *s);
 
 #ifdef VERSION_F2
 #define D_00216880 f2_D_0021BFA0    /* the same sprite sits at another address in File 2, whose list names it so */
-s32 flPS2DmaWait(void);
 #endif
 extern Sprite2D D_00216880;
-extern Sprite2D D_002168A0;     /* the same picture and place again */
-void Frame_RunSystemFrames(s32 a);
 
 /* Draws boot logo 1, 2 or 3 over the screen.
    File 1 only. */

@@ -78,13 +78,13 @@ void sfadxt_ChkTermFlg(SfdPly *h, int flag) {
     case 0:
         break;
     case -1:
-        sfd_ReportError(h, 0xFF000C08);
+        SFLIB_SetErr(h, 0xFF000C08);
         break;
     case -2:
-        sfd_ReportError(h, 0xFF000C09);
+        SFLIB_SetErr(h, 0xFF000C09);
         break;
     default:
-        sfd_ReportError(h, 0xFF000C07);
+        SFLIB_SetErr(h, 0xFF000C07);
         break;
     }
     if (st == 4 || st == 5) {
@@ -108,7 +108,7 @@ void sfadxt_ChkTermFlg(SfdPly *h, int flag) {
 int sfadxt_InitInf(SfdPly *h, SfdAdxCtx *ctx) {
     SfdRatio pair[4];
     if (sfadxt_para.buf == 0 || sfadxt_para.work == 0) {
-        return sfd_ReportError(h, 0xFF000C06);
+        return SFLIB_SetErr(h, 0xFF000C06);
     }
     ctx->cfg = sfadxt_para;
     ctx->adxt = 0;
@@ -184,11 +184,11 @@ int SFADXT_Create(SfdPly *h) {
     }
     adxt = sfadxt_CreateEx(cfg);
     if (adxt == 0) {
-        return sfd_ReportError(h, 0xFF000C04);
+        return SFLIB_SetErr(h, 0xFF000C04);
     }
     sj = SJRBF_Create(cfg->buf, cfg->bsize, cfg->xsize);
     if (sj == 0) {
-        return sfd_ReportError(h, 0xFF000C05);
+        return SFLIB_SetErr(h, 0xFF000C05);
     }
     ctx->adxt = adxt;
     ctx->sj = sj;

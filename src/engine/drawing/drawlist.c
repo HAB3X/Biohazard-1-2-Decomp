@@ -9,20 +9,16 @@
 #include "ps2mem.h"
 #include "drawlist.h"
 #include "options.h"
+#include "capcom/draw_helpers.h"
+#include "engine_drawing_decls.h"
+#include "drawlist_decls.h"
 /* File 2's symbol list still names this function by its address; frame.c, its caller, does the same. */
 #ifdef VERSION_F2
 #define DrawList_SendFrame func_001B5920
 #endif
 
-s32 Render_ApplyState(u8 cmd, u32 arg);
-s32 flPS2DmaAddQueue(u32 entry, DmaQueue *q);
-void func_6AC010(void);          /* GAME.BIN */
-s32 flPS2DmaWait(void);
-void Loading_Request(void);
-
 #define D2_CHCR 0x1000A000       /* DMA channel 2 (GIF) */
 
-extern u8 *gDoubleByteForms;            /* double-byte forms of the single-byte characters */
 void Text_WidenToDoubleByte(u8 *src, u8 *dst);
 
 /* Chooses the list that text and primitives are added to: 0 the main list, anything else the second one.
@@ -34,7 +30,7 @@ static void select_draw_list(s32 alt) {
     if (alt == 0) {
         gTextDrawList = &gDrawList;
     } else {
-        gTextDrawList = &D_0029CCD0;
+        gTextDrawList = &gFontDrawList;
     }
 }
 
@@ -73,7 +69,7 @@ void DrawList_PublishMain(void) {
 /* Builds the second list (GAME.BIN fills it) and closes it.
    Both games. */
 void DrawList_BuildSecond(void) {
-    DrawList *gl = &D_0029CCD0;
+    DrawList *gl = &gFontDrawList;
     u32 *p;
 
     if (gDrawList.unk88 == 0) {
@@ -122,7 +118,7 @@ void DrawList_SendFrame(void) {
     }
     if (l->unk88 > 0) {
         if (gOptions.unk2A != 0) {
-            l = &D_0029CCD0;
+            l = &gFontDrawList;
             if (flPs2VIF1Control.count[0] != 0 || flPs2VIF1Control.count[1] != 0) {
                 flPS2DmaWait();
             }
@@ -160,7 +156,7 @@ void DrawList_SendFrame(void) {
         return;
     }
     if (gOptions.unk2A != 0) {
-        l = &D_0029CCD0;
+        l = &gFontDrawList;
 #ifdef VERSION_F2
         if (flPs2VIF1Control.count[0] != 0 || flPs2VIF1Control.count[1] != 0) {
             flPS2DmaWait();
@@ -191,7 +187,9 @@ void Text_WidenToDoubleByte(u8 *src, u8 *dst) {
     s32 c;
 
     while (*src != 0) {
-        c = *(volatile u8 *)src; /* match: the original reads the byte again here instead of reusing the test's read */
+        /* match: read again as a signed char and masked, as Shift-JIS code often does; through the u8 the compiler
+           would reuse the test's read */
+        c = *(s8 *)src & 0xFF;
         if ((c >= 0x80 && c <= 0x9F) || (c >= 0xE0 && c <= 0xFF)) {
             dst[0] = src[0];
             dst[1] = src[1];

@@ -15,39 +15,27 @@
 #include "gamedecl.h"
 #include "vu0.h"
 #include "enemy_update.h"
+#include "alpha_hunter_actions.h"
+#include "game_enemies_decls.h"
+#include "actor_motion_step.h"
+#include "tentacle_tip.h"
+#include "game_setup.h"
+#include "game_enemies_common_update_file_types.h"
+#include "enemy_messages_f2_externs.h"
+#include "keeping_players_in_step_decls.h"
+#include "enums/actor_type.h"
 
-/* An object whose first byte says it is in use. */
-typedef struct {
-    s8 active;
-    u8 unk1[0x1EF];
-} Obj1F0View;
 
-/* The same, for a pool of smaller objects. */
-typedef struct {
-    s8 active;
-    u8 unk1[0xBF];
-} ObjC0View;
 
-extern Thing gEnemyPool[50];        /* the enemies */
-extern Thing *gEnemyList;           /* the first of them in use */
-extern Npc gNpcPool[];            /* the NPCs */
-extern DrawObjFull gPlayers[];    /* the players */
-extern u8 gFrameStep;           /* frames per game frame */
 extern u16 D_0023AC80[2];       /* the slope's headings: across, then down */
-extern f32 kTinyX;          /* a tiny x */
-extern Obj1F0View D_003BD5B0[];
-extern ObjC0View D_003E6A30[];
+extern Actor1F0View D_003BD5B0[];
+extern ActorC0View D_003E6A30[];
 extern u8 D_006F7B20[];         /* per enemy type: seconds it holds on to who hit it */
-extern EnemySet gEnemySets[];
-extern void *gHitEffects[];
 void Char_MoveCollSphere(Thing *t);
-void Enemy_ForgetTargets(Thing *t);
-void Char_FindFloor(Thing *t, f32 *p, s32 want);
-f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
-s32 Enemy_IsRunByThisMachine(Thing *t);
+void Char_FindFloor(Actor *t, f32 *p, s32 want);
 void *Enemy_FindAttacker(Thing *t);
-void clear_class_zero_actor_d2c_word_candidate(void *o);
-u16 lookup_actor_motion_variant_through_current_descriptor_adapter_candidate(Thing *t, u16 id);
+void Player_ClearFrameCounterD2C(DrawObjFull *o);
+u16 Char_LookUpMotionVariant(Thing *t, u16 id);
 
 /* Says how the enemy stands on the slope of the floor under a point: 1 facing down it, 0 along it, -1 across it
    (0xFF); 0 off a floor of kind 1.
@@ -96,7 +84,7 @@ s8 Enemy_ClassifySlopeFacing(Thing *t, f32 *p) {
 /* Turns the enemy's heading by the given difference when that is within one step either way (returns 1), else by one
    step toward it (returns 0).
    File 1 only. */
-u8 Thing_TurnBy(Thing *t, s16 diff, s16 step) {
+u8 Enemy_TurnBy(Actor *t, s16 diff, s16 step) {
     u8 r;
 
     if (diff <= step && diff >= -step) {
@@ -123,7 +111,7 @@ void Enemy_UpdateFloorAndSlope(Thing *t, s8 *s) {
     f32 w[3];
     u8 kind;
 
-    Char_FindFloor(t, t->pos, 0xFF);
+    Char_FindFloor(&t->actor, t->pos, 0xFF);
     if (t->floorKind == 1) {
         t->floorY = Coll_GetFloorHeight(t->pos, &kind, 1);
     }
@@ -135,7 +123,7 @@ void Enemy_UpdateFloorAndSlope(Thing *t, s8 *s) {
         v[2] = 18.0f;
         v[0] = 0.0f;
         v[1] = 0.0f;
-        Thing_RotateVector(t, v, w);
+        Actor_RotateVector(t, v, w);
         p[0] = t->pos[0] + w[0];
         p[1] = t->pos[1];
         p[2] = t->pos[2] + w[2];
@@ -147,7 +135,7 @@ void Enemy_UpdateFloorAndSlope(Thing *t, s8 *s) {
         v[2] = -18.0f;
         v[0] = 0.0f;
         v[1] = 0.0f;
-        Thing_RotateVector(t, v, w);
+        Actor_RotateVector(t, v, w);
         p[0] = t->pos[0] + w[0];
         p[1] = t->pos[1];
         p[2] = t->pos[2] + w[2];
@@ -186,14 +174,14 @@ s32 Enemy_FollowPendingTarget(Thing *t) {
     FIELD(t, s16, VER(0xC32, 0xC50)) = 300 / gFrameStep;
     t->enemyFlags |= 0x20;
     p = &gPlayers[t->targetIndex];
-    if (p->type == 0) {
+    if (p->type == ACTOR_TYPE_PLAYER) {
         t->target = &gPlayers[p->index];
-        t->unkC25 = 0;
+        t->targetIsNpc = 0;
     } else {
         t->target = &gNpcPool[p->index];
-        t->unkC25 = 1;
+        t->targetIsNpc = 1;
     }
-    t->interest[(u8)t->unkC25][t->targetIndex] = 0x1FFF;
+    t->interest[(u8)t->targetIsNpc][t->targetIndex] = 0x1FFF;
     return 1;
 }
 
@@ -210,57 +198,57 @@ void *Enemy_FindAttacker(Thing *t) {
     void *p = NULL;
     u8 i;
 
-    switch (t->parts2[10]) {
+    switch (t->hitterOwnerType) {
     case 0:
-        p = &gPlayers[t->parts2[11]];
+        p = &gPlayers[t->hitterOwnerIndex];
         break;
     case 1:
-        p = &gNpcPool[t->parts2[11]];
+        p = &gNpcPool[t->hitterOwnerIndex];
         break;
     case 2:
         for (i = 0; i < 50; i++) {
             if (gEnemyPool[i].active != 0 &&
-                t->parts2[11] == gEnemyPool[i].set) {
+                t->hitterOwnerIndex == gEnemyPool[i].set) {
                 p = &gEnemyPool[i];
                 break;
             }
         }
         break;
     case 9:
-        if (D_003BD5B0[t->parts2[11]].active != 0) {
-            p = &D_003BD5B0[t->parts2[11]];
+        if (D_003BD5B0[t->hitterOwnerIndex].active != 0) {
+            p = &D_003BD5B0[t->hitterOwnerIndex];
         }
         break;
     case 5:
-        if (D_003E6A30[t->parts2[11]].active != 0) {
-            p = &D_003E6A30[t->parts2[11]];
+        if (D_003E6A30[t->hitterOwnerIndex].active != 0) {
+            p = &D_003E6A30[t->hitterOwnerIndex];
         }
         break;
     default:
-        switch (t->parts2[8]) {
+        switch (t->hitterType) {
         case 0:
-            p = &gPlayers[t->parts2[9]];
+            p = &gPlayers[t->hitterIndex];
             break;
         case 1:
-            p = &gNpcPool[t->parts2[9]];
+            p = &gNpcPool[t->hitterIndex];
             break;
         case 2:
             for (i = 0; i < 50; i++) {
                 if (gEnemyPool[i].active != 0 &&
-                    t->parts2[9] == gEnemyPool[i].set) {
+                    t->hitterIndex == gEnemyPool[i].set) {
                     p = &gEnemyPool[i];
                     break;
                 }
             }
             break;
         case 9:
-            if (D_003BD5B0[t->parts2[9]].active != 0) {
-                p = &D_003BD5B0[t->parts2[9]];
+            if (D_003BD5B0[t->hitterIndex].active != 0) {
+                p = &D_003BD5B0[t->hitterIndex];
             }
             break;
         case 5:
-            if (D_003E6A30[t->parts2[9]].active != 0) {
-                p = &D_003E6A30[t->parts2[9]];
+            if (D_003E6A30[t->hitterIndex].active != 0) {
+                p = &D_003E6A30[t->hitterIndex];
             }
             break;
         }
@@ -276,8 +264,8 @@ void Enemy_RunHitReaction(Thing *t, s32 a) {
     void *p = Enemy_FindAttacker(t);
 
     t->attacker = p;
-    ((void (*)(Thing *, u8))gHitEffects[t->parts2[1]])(t, a);
-    clear_class_zero_actor_d2c_word_candidate(p);
+    ((void (*)(Thing *, u8))gHitEffects[t->hitKind])(t, a);
+    Player_ClearFrameCounterD2C(p);
 }
 
 /* Moves every enemy, by what carries it or into the walls, then puts it on its floor. Enemy types 1, 41 and 45 find
@@ -306,7 +294,7 @@ void Enemy_MoveAllOntoFloor(void) {
             Enemy_UpdateFloorAndSlope(t, (s8 *)t + VER(0xD24, 0xD3C));
             break;
         default:
-            Char_FindFloor(t, t->pos, 0xFF);
+            Char_FindFloor(&t->actor, t->pos, 0xFF);
             if (t->floorKind == 1) {
                 t->floorY = Coll_GetFloorHeight(t->pos, &kind, 1);
             }
@@ -321,12 +309,12 @@ void Enemy_MoveAllOntoFloor(void) {
 /* Picks at random one of the ids in a list (ended by 0xFFFF) out of the first 16 that a motion lookup accepts for the
    enemy; 0 when it accepts none.
    Both games. */
-s32 choose_random_predicate_admitted_u16_from_ffff_terminated_list_candidate(Thing *t, u16 *list) {
+s32 pick_random_available_motion(Thing *t, u16 *list) {
     u16 ok[16];
     s32 n = 0;
 
     while (*list != 0xFFFF && n < 16) {
-        if (lookup_actor_motion_variant_through_current_descriptor_adapter_candidate(t, *list) != 0) {
+        if (Char_LookUpMotionVariant(t, *list) != 0) {
             ok[n++] = *list;
         }
         list++;

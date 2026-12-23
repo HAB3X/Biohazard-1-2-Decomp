@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > effect.h */
 #ifndef EFFECT_H
 #define EFFECT_H
 
@@ -61,7 +62,9 @@ typedef struct Obj250L {
             s32 unkC8;               /* 0xC8 / 0xC8 */
             u8 unkCC[4];
             f32 unkD0;               /* 0xD0 / 0xD0 */
-            u8 unkD4[20];
+            u8 unkD4[4];
+            f32 boneOfs[3];          /* 0xD8: where on the bone it rides (Leechman_SpawnLeechEffects) */
+            u8 unkE4[4];
         };
     };
     f32 unkE8;          /* 0x0E8 */

@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > thing.h */
 #ifndef THING_H
 #define THING_H
 

@@ -5,6 +5,7 @@
    is defined before the caller, so the functions stay in address order. */
 #include "common.h"
 #include "system.h"
+#include "chunk_decls.h"
 
 typedef struct {
     u8 type;
@@ -28,7 +29,6 @@ Chunk *GetDataHeadAHI(ChunkFile *f, s32 type);
 static void *GetModelDataAHI(ChunkFile *f, u32 n);
 static s32 plAHIGetTreeModelNum2(ChunkFile *f, s32 bone);
 static void GetTreeModelNum(ChunkFile *f, s32 bone);
-extern s32 tree_model_num;
 
 /* --- Motion files (the same chunk layout): a header {u8 kind (1, 2), count, ?, loops, loop time},
    then count motions {?, tracks, size, tracks of {kind << 16 | flags, keys, size, keys}}. Loaded,
@@ -75,11 +75,7 @@ typedef struct {
     s32 unk1C;
 } MotionHdr;
 
-extern LinearHeap fms;   /* motion load heap */
-extern u32 gMotionLoadBase;          /* the motion being loaded */
-extern f32 D_00239E08;          /* a big number */
 s32 plAANGetModelNum(void *p);
-void plFCVSetBaseAddress(u32 base);
 f32 plGetFcurveStartTime(MotionTrack *t);
 f32 plGetFcurveTime(MotionTrack *t);
 
@@ -144,9 +140,7 @@ static s32 GetPrimitiveNumAMOModelMesh(WChunkFile *m, u32 n);
 static s32 GetMaterialIndexAMOModelMesh(WChunkFile *m, s32 n, s32 k);
 static s32 GetAllPrimitiveNumAMOModelMesh(WChunkFile *m);
 static s32 GetIndexListDescAMOModelMesh(WChunkFile *m, u32 n);
-s32 ModelFile_GetPartList(s16 *out, void *p, u32 n);
 static WChunkFile *GetFileHeadAMO(void *p);
-s32 plAMOGetMaterialList(void *p, u32 n, s32 *out);
 static s32 GetPrimCullTypeAMOModelMesh(WChunkFile *m, s32 n, s32 k);
 static s32 GetPrimVertexIndexAMOModelMesh(WChunkFile *m, s32 n, s32 k, s32 j);
 
@@ -177,7 +171,6 @@ s32 plAMOCreateClayFromImage(MeshOut *out, void *p, u32 n);
 static s32 CheckMaterialChangeAMO(WChunkFile *m);
 static s32 ConvertModelMeshAMO_NormalModel(MeshOut *out, WChunkFile *m);
 static s32 ConvertModelMeshAMO_WeightModel(MeshOut *out, WChunkFile *m);
-extern s32 D_0023BAC8;          /* the biggest converted mesh part so far (bytes) */
 extern u8 *gOptionsWorkMemory;          /* Options.unk4C: work memory */
 
 // src: MH1-SYM 0x0018F0B0
@@ -1369,7 +1362,10 @@ static s32 CheckMaterialChangeAMO(WChunkFile *m) {
    (colours to bytes, weights to 0-255 over at most 4 bones, the strongest last one taking what the
    rounding left). 0 when a part is too big (over 0x40000 bytes) or there's no work memory.
    Both games. */
-#ifdef NON_MATCHING /* not matching (register use and layout); checked against the original's instructions: same behaviour */
+/* ConvertModelMeshAMO_WeightModel: convert model mesh AMO (model file), weight model.
+   not matching (register use and layout); checked against the original's instructions: same behaviour
+   Both games. */
+#ifdef NON_MATCHING
 static s32 ConvertModelMeshAMO_WeightModel(MeshOut *out, WChunkFile *m) {
     s32 bones[4];
     s32 w[4];
@@ -1516,7 +1512,10 @@ static s32 ConvertModelMeshAMO_WeightModel(MeshOut *out, WChunkFile *m) {
    position, normal, colour and (when the mesh has UVs) UV: 0x24 bytes, or 0x1C without UVs (the
    buffer is sized for 0x24 either way).
    Both games. */
-#ifdef NON_MATCHING /* not matching (register use and layout); checked against the original's instructions: same behaviour */
+/* ConvertModelMeshAMO_NormalModel: convert model mesh AMO (model file), normal model.
+   not matching (register use and layout); checked against the original's instructions: same behaviour
+   Both games. */
+#ifdef NON_MATCHING
 static s32 ConvertModelMeshAMO_NormalModel(MeshOut *out, WChunkFile *m) {
     u8 *v;
     u16 *p;

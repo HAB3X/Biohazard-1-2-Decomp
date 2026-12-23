@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > offline_item_request.h */
 /* The item and room-object requests that File 2's single player answers (src/offline_mode/item_request_f2.c). */
 #ifndef OFFLINE_ITEM_REQUEST_H
 #define OFFLINE_ITEM_REQUEST_H

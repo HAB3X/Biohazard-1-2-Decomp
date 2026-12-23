@@ -16,7 +16,7 @@ int SFD_Pause(void *sfd, int sw) {
     int ret;
 
     if (SFLIB_CheckHn(h) != 0) {
-        return sfd_ReportError(0, 0xFF000142);
+        return SFLIB_SetErr(0, 0xFF000142);
     }
     pause = h->pause;
     if (sw == 0) {

@@ -11,16 +11,16 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | File | Game | Functions |
 |---|---|---|
 | [0032f938.c](0032f938.c) | Both games | `QueryIntrContext` |
-| [Dk271AF8_scan.c](Dk271AF8_scan.c) | Both games | `write_combined_VIF0_error_control_fields_candidate`, `write_combined_VIF1_error_control_fields_candidate` |
+| [Dk271AF8_scan.c](Dk271AF8_scan.c) | Both games | `write_VIF0_ERR`, `write_VIF1_ERR` |
 | [cache.c](cache.c) | Both games | `_sceSDC`, `_sceIDC` |
 | [func_002B5A08_f1.c](func_002B5A08_f1.c) | File 1 only | `func_002B5A08` |
 | [func_002B5AF0_f1.c](func_002B5AF0_f1.c) | File 1 only | `func_002B5AF0` |
-| [func_002B5BA8_f1.c](func_002B5BA8_f1.c) | File 1 only | `basic_thread` |
+| [func_002B5BA8_f1.c](func_002B5BA8_f1.c) | File 1 only |  |
 | [func_002B5F98_f1.c](func_002B5F98_f1.c) | File 1 only |  |
 | [func_002B5F98_f2.c](func_002B5F98_f2.c) | File 2 only |  |
 | [func_002B5FD8_f1.c](func_002B5FD8_f1.c) | File 1 only |  |
 | [func_002B5FD8_f2.c](func_002B5FD8_f2.c) | File 2 only |  |
-| [func_002B6A00_f1.c](func_002B6A00_f1.c) | File 1 only | `lookup_libmc2_first_level_allocation_table_word_with_page_cache` |
+| [func_002B6A00_f1.c](func_002B6A00_f1.c) | File 1 only | `lookup_libmc2_allocation_word` |
 | [func_002B8AE8_f1.c](func_002B8AE8_f1.c) | File 1 only | `_GetFreeEntrySize` |
 | [func_002B8AE8_f2.c](func_002B8AE8_f2.c) | File 2 only | `_GetFreeEntrySize` |
 | [func_002B8C10_f1.c](func_002B8C10_f1.c) | File 1 only | `_CreateEntry` |
@@ -44,7 +44,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [func_002B70C8_f2.c](func_002B70C8_f2.c) | File 2 only | `_GetEntryByPos` |
 | [func_002B5160.c](func_002B5160.c) | Both games | `func_002B5160` |
 | [func_002B5270.c](func_002B5270.c) | Both games | `func_002B5270` |
-| [func_002B5330_f1.c](func_002B5330_f1.c) | File 1 only | `queue_libmc2_opcode_64_barrier_without_device_operation` |
+| [func_002B5330_f1.c](func_002B5330_f1.c) | File 1 only | `queue_libmc2_opcode_0x64` |
 | [func_002B5490.c](func_002B5490.c) | Both games | `func_002B5490` |
 | [func_002B5570.c](func_002B5570.c) | Both games | `func_002B5570` |
 | [func_002B5628.c](func_002B5628.c) | Both games | `func_002B5628` |
@@ -66,10 +66,10 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [func_002B6218_f2.c](func_002B6218_f2.c) | File 2 only |  |
 | [func_002B6298_f1.c](func_002B6298_f1.c) | File 1 only |  |
 | [func_002B6298_f2.c](func_002B6298_f2.c) | File 2 only |  |
-| [func_002B6318_f1.c](func_002B6318_f1.c) | File 1 only | `find_first_signed_byte_in_string_as_offset_or_minus_one` |
+| [func_002B6318_f1.c](func_002B6318_f1.c) | File 1 only | `find_char_offset_or_minus_one` |
 | [func_002B6380_f1.c](func_002B6380_f1.c) | File 1 only | `isCorrNameSize` |
 | [func_002B6380_f2.c](func_002B6380_f2.c) | File 2 only | `isCorrNameSize` |
-| [func_002B6448_f1.c](func_002B6448_f1.c) | File 1 only | `test_libmc2_short_basename_excluding_dot_and_dotdot` |
+| [func_002B6448_f1.c](func_002B6448_f1.c) | File 1 only | `test_libmc2_valid_basename` |
 | [func_002B6518_f1.c](func_002B6518_f1.c) | File 1 only | `isWildFit` |
 | [func_002B6518_f2.c](func_002B6518_f2.c) | File 2 only | `isWildFit` |
 | [func_002B6808_f2.c](func_002B6808_f2.c) | File 2 only | `_make_path` |
@@ -77,25 +77,25 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [func_002B7308_f1.c](func_002B7308_f1.c) | File 1 only | `_reset_problem_patch` |
 | [func_002B7308_f2.c](func_002B7308_f2.c) | File 2 only | `_reset_problem_patch` |
 | [func_002B8188_f1.c](func_002B8188_f1.c) | File 1 only | `func_00183D48` |
-| [func_002B8260_f1.c](func_002B8260_f1.c) | File 1 only | `_SearchEntry` |
+| [func_002B8260_f1.c](func_002B8260_f1.c) | File 1 only |  |
 | [func_002B8260_f2.c](func_002B8260_f2.c) | File 2 only |  |
 | [func_002B8928_f1.c](func_002B8928_f1.c) | File 1 only | `_SetEntryByPos` |
 | [func_002B8928_f2.c](func_002B8928_f2.c) | File 2 only | `_SetEntryByPos` |
 | [func_002BA6C8_f1.c](func_002BA6C8_f1.c) | File 1 only | `func_00186288` |
 | [func_002BA950_f1.c](func_002BA950_f1.c) | File 1 only | `func_00186510` |
-| [func_002BACB8_f1.c](func_002BACB8_f1.c) | File 1 only | `scale_libmc2_cluster_read_start_and_count_to_underlying_page_units` |
-| [func_002BACB8_1_f1.c](func_002BACB8_1_f1.c) | File 1 only | `scale_libmc2_cluster_read_start_and_count_to_underlying_page_units` |
-| [func_002BAD48_f1.c](func_002BAD48_f1.c) | File 1 only | `flush_and_invalidate_libmc2_bulk_cluster_cache_even_on_write_failure` |
+| [func_002BACB8_f1.c](func_002BACB8_f1.c) | File 1 only | `scale_libmc2_cluster_read_to_pages` |
+| [func_002BACB8_1_f1.c](func_002BACB8_1_f1.c) | File 1 only | `scale_libmc2_cluster_read_to_pages` |
+| [func_002BAD48_f1.c](func_002BAD48_f1.c) | File 1 only | `flush_libmc2_cluster_cache` |
 | [func_002BB3B0_f1.c](func_002BB3B0_f1.c) | File 1 only | `func_00186F70` |
 | [func_002BB5F0_f1.c](func_002BB5F0_f1.c) | File 1 only | `SyncDmaForRead` |
 | [func_002BB300_f1.c](func_002BB300_f1.c) | File 1 only | `func_00186EC0` |
 | [func_002BB358_f1.c](func_002BB358_f1.c) | File 1 only | `func_00186F18` |
-| [func_002BB788_f1.c](func_002BB788_f1.c) | File 1 only | `find_first_free_libmc2_device_record_among_two_slots` |
-| [func_002BB898_f1.c](func_002BB898_f1.c) | File 1 only | `test_libmc2_handle_zero_or_one_has_registered_device_record_candidate` |
-| [func_002BB970_f1.c](func_002BB970_f1.c) | File 1 only | `store_four_word_libmc2_device_geometry_descriptor` |
+| [func_002BB788_f1.c](func_002BB788_f1.c) | File 1 only | `find_free_libmc2_device_record` |
+| [func_002BB898_f1.c](func_002BB898_f1.c) | File 1 only | `test_libmc2_handle_has_device_record` |
+| [func_002BB970_f1.c](func_002BB970_f1.c) | File 1 only | `store_libmc2_device_geometry` |
 | [func_002BBBB0_f1.c](func_002BBBB0_f1.c) | File 1 only | `func_002BBBB0` |
 | [func_002BC2A8_f1.c](func_002BC2A8_f1.c) | File 1 only | `func_00187E68` |
-| [func_002BC788_f1.c](func_002BC788_f1.c) | File 1 only | `test_libmc2_handle_dbc_dma_socket_ready_class` |
+| [func_002BC788_f1.c](func_002BC788_f1.c) | File 1 only | `test_libmc2_dbc_connection_ready` |
 | [glue.c](glue.c) | Both games | `sbrk` |
 | [glue_f2.c](glue_f2.c) | File 2 only | `open` |
 | [glue_1_f2.c](glue_1_f2.c) | File 2 only | `open` |

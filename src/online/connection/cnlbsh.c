@@ -26,7 +26,8 @@ static int write_col_numeric(char *out, int value, int width) {
 }
 #pragma pop
 
-/* The value of n characters at str as a decimal number; anything that is not a digit is skipped. */
+/* The value of n characters at str as a decimal number; anything that is not a digit is skipped.
+   Both games. */
 // src: MH1 0x005AE7F0
 static int read_col_numeric(str, n)
 char *str;
@@ -48,7 +49,8 @@ int n;
     return v;
 }
 
-/* Writes the 10-byte message block header: the length in `in` plus `add`, in 5 digits, twice. */
+/* Writes the 10-byte message block header: the length in `in` plus `add`, in 5 digits, twice.
+   Both games. */
 int mmbbc_encode(out, in, add)
 char *out;
 char *in;

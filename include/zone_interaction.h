@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > zone_interaction.h */
 #ifndef ZONE_INTERACTION_H
 #define ZONE_INTERACTION_H
 
@@ -22,5 +23,6 @@ typedef struct {
 } ProxyCmd;
 
 extern void (*gZoneInteractionJob[])(Job *j);
+extern void (*D_006D67B0[])(Job *j); /* File 1: the jobs a command of kind 3 starts (game_ptr_tables_f1.c) */
 
 #endif

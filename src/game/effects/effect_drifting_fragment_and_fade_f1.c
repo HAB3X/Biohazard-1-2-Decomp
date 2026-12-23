@@ -6,6 +6,8 @@
 #include "effect.h"
 #include "rwork.h"
 #include "actorm.h"
+#include "engine_sound_decls.h"
+#include "game_effects_types.h"
 
 /* A drifting thing (a spark or fragment) as its flight step sees it: it turns, moves, speeds up and fades. */
 typedef struct {
@@ -29,33 +31,23 @@ typedef struct {
     f32 fadeStep;           /* 0x0F0 */
     u8 padF4[0x214 - 0xF4];
     f32 fade;               /* 0x214 */
-} DriftThing;
+} DriftActor;
 
 /* The members of a followed character that the child effect reads. */
-typedef struct EffectFollowed {
-    u8 pad00[2];
-    u8 type; /* 0x02 */
-    u8 kind; /* 0x03 */
-    u8 pad04[0x38 - 0x4];
-    f32 pos[3]; /* 0x38 */
-    u8 pad44[0x1F0 - 0x44];
-    f32 unk1F0[3]; /* 0x1F0: the point the child follows */
-} EffectFollowed;
 
 s32 Grid_FirstTriangleHit(
     f32 *from, f32 *to, f32 *hit, f32 *normal, s32 a, s32 b, f32 *kind);
 s32 Effect_Free();
 void Effect_ReleaseParts();
-void request_actor_bank_twelve_sound_at_explicit_position_when_actor_tags_present(EffectFollowed *t, s32 id, f32 *pos);
-void request_class1_actor_sound_bank13(EffectFollowed *t, s32 id);
-void attenuate_spatial_sound_and_request(s32 a, s32 b, s32 c, f32 *pos, s32 e, s32 f, s32 g);
+void play_bank_12_sound_when_tagged(EffectFollowed *t, s32 id, f32 *pos);
+void request_class1_actor_sound_bank13(DrawObjFull *t, s32 id);
 s32 Effect_SamplePartPose();
 void Effect_UpdateWithSound(EffectChild *e);
 
 /* Moves a drifting spark or fragment one frame (turning, moving and speeding up); after its life it fades out, and it
    ends when it has faded or hits the scene.
    File 1 only. */
-void Effect_UpdateDriftingFragment(DriftThing *t) {
+void Effect_UpdateDriftingFragment(DriftActor *t) {
     f32 normal[4];
     f32 hit[3];
     f32 kind[1];
@@ -140,7 +132,7 @@ void Effect_UpdateWithSound(EffectChild *e) {
                 attenuate_spatial_sound_and_request(target->kind + 8, e->soundId, target->kind, target->pos, 1, 0, 0);
                 break;
             case 2:
-                request_actor_bank_twelve_sound_at_explicit_position_when_actor_tags_present(e->target, e->soundId,
+                play_bank_12_sound_when_tagged(e->target, e->soundId,
                     e->pos);
                 break;
             case 3:

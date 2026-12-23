@@ -4,9 +4,9 @@
 
 /* Actions. */
 EnemyStep D_0071A2C0[6] = {
-    func_005BA770,
+    TentacleTip_Init,
     Enemy_StepWithInterest4,
-    dispatch_variant_f_primary_two,
+    TentacleTip_RunAttackAction,
     (EnemyStep)Enemy_PlayLoopingMotion,
     dispatch_variant_f_terminal_action_four,
     dispatch_variant_f_persistent_hidden,
@@ -14,13 +14,13 @@ EnemyStep D_0071A2C0[6] = {
 
 /* Movement. */
 EnemyStep D_0071A2E0[8] = {
-    variant_f_motion0_boundary_count,
-    variant_f_motion1_countdown,
-    (EnemyStep)tick_variant_f_turn_wait,
-    func_005B5380,
-    tick_variant_f_turn,
-    tick_variant_f_turn_2,
-    tick_variant_f_turn_3,
+    TentacleTip_IdleLoops,
+    TentacleTip_IdleTimed,
+    (EnemyStep)TentacleTip_TurnInPlace,
+    TentacleTip_WaitStep,
+    TentacleTip_WalkToTarget,
+    TentacleTip_WalkToTargetB,
+    TentacleTip_TurnToTarget,
     (EnemyStep)TentacleTip_GlideToSentPose,
 };
 
@@ -35,6 +35,6 @@ EnemyStep D_006D8130[4] = {
 /* Hidden. */
 EnemyStep D_006D8150[3] = {
     func_005BC090,
-    func_005BC1F0,
-    variant_f_hide_and_suppress_motion_terminal_action_candidate,
+    TentacleTip_DropAndEnterRoom,
+    TentacleTip_Hide,
 };

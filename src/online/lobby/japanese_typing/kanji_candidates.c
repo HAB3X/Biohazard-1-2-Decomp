@@ -1,4 +1,4 @@
-/* BOTH GAMES | online > lobby > japanese typing > kanji_candidates.c */
+/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > japanese typing > kanji_candidates.c */
 /* Choosing kanji: the on-screen keyboard's candidate list and its conversion commands. When the player converts
    typed kana, ACCESS's ASK engine (libraries/access/ask_kana_kanji) returns the candidates for one clause (a word or
    phrase of the sentence). load_first_page_of_choices fills the first page of CANDS_PER_PAGE (3) candidate lines from
@@ -6,37 +6,31 @@
    and cmd_prev_kouho step through the candidates, turning the page with load_page_of_choices; cmd_next_bun and
    cmd_prev_bun settle the current clause and move to the next or previous one. On a symbol board the candidates come
    from the symbol table instead (yn_kouho_work_set, yn_kigou_inbuf_set). The space bar, the Shift key and the arrow
-   keys of keyboard/usb_keys.c and keyboard/f_hk_2.c run these commands. kana_conversion.c starts a conversion and
-   counts its candidates. Names: Capcom's, from Monster Hunter's symbol list, where its keyboard has the same
-   functions in the same order. Capcom's words: kouho = candidate, bun (bunsetu) = clause, kakutei = settle, kigou =
-   symbol, yn_ = Capcom's prefix on the keyboard's name and symbol checks (docs/GLOSSARY.md), zenkaku = full-width,
-   inbuf = the keyboard's input text. */
+   keys of keyboard/usb_keys.c and keyboard/other_keys_and_romaji.c run these commands. kana_conversion.c starts a
+   conversion and counts its candidates. Names: Capcom's, from Monster Hunter's symbol list, where its keyboard has
+   the same functions in the same order. Capcom's words: kouho = candidate, bun (bunsetu) = clause, kakutei = settle,
+   kigou = symbol, yn_ = Capcom's prefix on the keyboard's name and symbol checks (docs/GLOSSARY.md), zenkaku =
+   full-width, inbuf = the keyboard's input text. */
 #define gKbdSymbolCands yn_kigou_tbl
-#define lpSKey D_0023C050
 #include "common.h"
 #include "libc/string_3.h"
 #include "src/online/lobby/japanese_typing/ask_engine.h"
 #include "keyboard_functions.h"
-
-extern u8 gKbdCandText[];           /* kouho_work + 1 */
-extern s8 gKbdCandLinesCut[];       /* kouhogun + 13 */
-extern char D_005FAA98[];           /* "..." */
+#include "online_lobby_japanese_typing_decls.h"
+#include "kanji_candidates_decls.h"
 
 /* Entry i of kouho_work: the engine's value for the candidate, then its text. */
 #define CAND_VALUE(i) kouho_work[(i) * CAND_ENTRY_SIZE]
 #define CAND_TEXT(i) (kouho_work + (i) * CAND_ENTRY_SIZE + 1)
 
-typedef struct { s8 b[0x11]; } ZK;
-extern ZK lit_913_0034E410;
-
 /* kouhogun_table_set: candidate set table set.
-   kouhogun_table_set: kouhogun (the set of candidates), table set.
+   Kouhogun (the set of candidates), table set.
    Copies candidate i's text to line i of the window unless it is empty; a text longer than CAND_SHOWN_BYTES is cut
    there and ends in three dots (the text ends at byte 13 of the line, after them).
    Both games.
    match: the first text byte and the byte after the dots are reached through symbols of their own; with arrays of
    entries the compiler works out their addresses in another way.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void kouhogun_table_set(s32 i) {
     s32 off = i << 8;
     s32 entryOff = off + i;
@@ -55,7 +49,7 @@ void kouhogun_table_set(s32 i) {
 /* yn_kouho_work_set: yn_ (symbol board) candidate work set.
    Makes candidate line `line` the symbol number first + line, for choosing a symbol (the entry's value byte is the
    symbol number, its text the symbol from the symbol table).
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void yn_kouho_work_set(s32 line, s32 first) {
     s32 symbol = line + first;
     u8 *entry = (u8 *)kouho_work + line * CAND_ENTRY_SIZE;
@@ -67,7 +61,7 @@ void yn_kouho_work_set(s32 line, s32 first) {
 /* yn_kigou_inbuf_set: yn_ (symbol board) kigou (symbol), input buffer set.
    On a symbol board: copies the symbol that is highlighted (candIdx) into the current clause and into the typed
    kana.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void yn_kigou_inbuf_set(void) {
     memset(lpSKey->clause, 0, sizeof(lpSKey->clause));
     strcpy(lpSKey->clause, (char *)kouho_work + (lpSKey->candIdx % CANDS_PER_PAGE) * CAND_ENTRY_SIZE + 1);
@@ -82,7 +76,7 @@ void yn_kigou_inbuf_set(void) {
    through the engine's candidates (backwards 0) or backwards (backwards 1, filling the page from its last entry),
    then puts the engine's cursor back on the candidate that was highlighted. On a symbol board the page is read from
    the symbol table and the highlighted symbol is applied (yn_kigou_inbuf_set).
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void load_page_of_choices(int start, int backwards) {
     char w1[sizeof(lpSKey->clause)];
     char w2[sizeof(lpSKey->clause)];
@@ -144,7 +138,7 @@ void load_page_of_choices(int start, int backwards) {
    from the engine) into kouho_work and the window's lines, and highlights the first (candIdx and candPage to 0). On a
    symbol board the page is read from the symbol table and the first symbol is applied (yn_kigou_inbuf_set). Does
    nothing else when there are no candidates.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void load_first_page_of_choices(void) {
     char w1[sizeof(lpSKey->clause)];
     char w2[sizeof(lpSKey->clause)];
@@ -187,7 +181,7 @@ void load_first_page_of_choices(void) {
    Steps to the previous candidate (from the first it goes round to the last), turning the page of CANDS_PER_PAGE
    candidates when it leaves it, and copies the chosen candidate's text into the clause and its value into candValue.
    Does nothing unless a conversion is running.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void cmd_prev_kouho(void) {
     char w1[sizeof(lpSKey->clause)];
     char w2[sizeof(lpSKey->clause)];
@@ -214,17 +208,15 @@ void cmd_prev_kouho(void) {
     }
 }
 
-extern u8 D_006B7E70[];
-
 #pragma push
 /* match: at -O3 the index address is kept differently (13 instructions) */
 #pragma optimization_level 4
 /* cmd_next_kouho: Japanese typing command, next candidate.
-   cmd_next_kouho: command, next kouho (candidate).
+   Command, next kouho (candidate).
    Steps to the next candidate (from the last it goes round to the first), turning the page of CANDS_PER_PAGE
    candidates when it leaves it, and copies the chosen candidate's text into the clause and its value into candValue.
    Does nothing unless a conversion is running.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void cmd_next_kouho(void) {
     char w1[sizeof(lpSKey->clause)];
     char w2[sizeof(lpSKey->clause)];
@@ -260,7 +252,7 @@ void cmd_next_kouho(void) {
    clause"; why the first result is dropped is not known), puts the engine's cursor back on the clause's candidate
    (kata_kouho_set), cuts the clause off the end of the text before, recounts the candidates and loads the first page.
    Does nothing unless a conversion is running with a clause before, and not on a symbol board.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void cmd_prev_bun(void) {
     int r;
     int n;
@@ -282,13 +274,13 @@ void cmd_prev_bun(void) {
 }
 
 /* cmd_next_bun: Japanese typing command, next clause.
-   cmd_next_bun: command, next bun (clause).
+   Command, next bun (clause).
    Goes on to the next clause: settles the current one (apiask_25_FirstKakutei writes the settled text to D_006B7E70),
    calls the engine's choose-previous-clause step once (the library says only that; why it comes before the move
    forward is not known), then moves to the next clause, puts the engine's cursor back on the clause's candidate
    (kata_kouho_set), recounts the candidates, adds the settled text to the text before and loads the first page. Does
    nothing unless a conversion is running with a clause after, and not on a symbol board.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void cmd_next_bun(void) {
     s16 x;
 
@@ -304,12 +296,12 @@ void cmd_next_bun(void) {
 }
 
 /* sk_zenkaku_ck: soft keyboard, check full-width.
-   sk_zenkaku_ck: soft keyboard, zenkaku (full-width) check.
+   Soft keyboard, zenkaku (full-width) check.
    Tells whether the keyboard's current board types full-width characters: the byte for the board in a table (nonzero
    means yes; it is the table's byte, not 0 or 1).
    Both games.
    match: the table is a 17-byte compiler literal (MH1's @913), copied whole before it is indexed.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 sk_zenkaku_ck(void) {
     ZK z;
 

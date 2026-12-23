@@ -1,11 +1,27 @@
-"""Read retail executable code locally. Never write disc contents to a report."""
+"""Read retail executable code locally. Never write disc contents to a report.
+
+The region tools (us_gameplay, region_objects, region_progress) take the regional discs and the names each disc is
+built with from here, so they all build a release the same way: config/versions.json's releases (tools/versions.py).
+"""
 import hashlib
 import json
 import struct
 from pathlib import Path
 
+import versions
+
 ROOT = Path(__file__).resolve().parents[1]
 VERSIONS = json.loads((ROOT / "config/bytematch.json").read_text())
+
+
+def regional_discs(region=None):
+    """The US and PAL discs (keys of config/bytematch.json), or one region's, in config/versions.json's order."""
+    return [disc for r in versions.RELEASES if r.region != "JP" and region in (None, r.region) for disc in r.discs]
+
+
+def defines(disc):
+    """The -D flags a disc's C is compiled with: its release's names in config/versions.json."""
+    return [f"-D{name}" for name in versions.for_disc(disc).defines]
 
 
 def unpack(data):

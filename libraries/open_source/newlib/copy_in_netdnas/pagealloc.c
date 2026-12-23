@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > open source > newlib > copy in netdnas > pagealloc.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > open source > newlib > copy in netdnas > pagealloc.c */
 /* netdnas: the page allocator under the library's heap (the same code as INSDNAS.BIN's): malloc_pages and map_pages of
    phkmalloc, FreeBSD's malloc.c. */
 #include "http/types_5.h"

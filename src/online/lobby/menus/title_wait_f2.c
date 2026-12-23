@@ -4,6 +4,13 @@
 #include "common.h"
 #include "capcom/types_4.h"
 #include "options.h"
+#include "room_change_decls.h"
+#include "engine_starting_up_decls.h"
+#include "engine_text_decls.h"
+#include "online_game_session_decls.h"
+#include "online_lobby_menus_decls.h"
+#include "online_lobby_menus_f2_decls.h"
+#include "title_wait_f2_decls.h"
 
 typedef struct {
     u8 unk0[8];
@@ -18,20 +25,8 @@ typedef struct {
 #define BROWSER_AREA_OFFSET 0x2FF000    /* where the browser's work area starts in the work memory */
 #define LOBBY_WORK_SIZE 32768   /* D_00672AB0's size: what it holds is not known (unknowns.tsv) */
 
-extern s32 D_0023C270;
-extern u8 D_0068BA70[], CNFile[], D_00672AB0[], D_00313879[];
-void Effect_ClearWork(void);
-void set_session_byte_3243CD(void);
-void set_callback_slot_cleanup(s32, void (*)(void));
-void load_font_and_start_text_list(s32);
-void begin_immediate_text_list(void);
-void load_named_assets_pair(void);
-void configure_network_backend(void);
-void Lobby_InitKeyboard(void);
-void func_00540080(void);
-s32 load_lobby_dictionary_into_workspace(void);
+void LobbyRecord_Clear(void);
 void *memset(void *, s32, u32);
-void Browser_SetWorkArea();
 
 /* Waits 30 frames, then starts the online side: sets the cleanup callback of slot 4, loads the font and its text list
    and the assets, sets NETAQ's network mode (only the first time), starts the keyboard and the lobby dictionary,
@@ -49,7 +44,7 @@ void Lobby_WaitThenStartOnline(F2StartTask *t) {
             t->unkA = 0;
             set_session_byte_3243CD();
             t->unk8++;
-            set_callback_slot_cleanup(4, Effect_ClearWork);
+            set_callback_slot_cleanup(4, Lobby_ClearFrameCallbacksF2);
             load_font_and_start_text_list(7);
             begin_immediate_text_list();
             load_named_assets_pair();
@@ -58,9 +53,9 @@ void Lobby_WaitThenStartOnline(F2StartTask *t) {
                 D_0023C270 = 1;
             }
             Lobby_InitKeyboard();
-            func_00540080();
+            LobbyRecord_Clear();
             load_lobby_dictionary_into_workspace();
-            memset(D_0068BA70, 0, ACCOUNT_LIST_SIZE);
+            memset(gAccountList, 0, ACCOUNT_LIST_SIZE);
             memset(CNFile, 0, NET_CNF_FILE_SIZE);
             Browser_SetWorkArea((u8 *)(gOptions.workMemory + BROWSER_AREA_OFFSET));
             D_00313879[0] = 1;

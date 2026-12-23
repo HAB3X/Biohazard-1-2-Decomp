@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > thanatos.h */
 #ifndef THANATOS_H
 #define THANATOS_H
 
@@ -31,27 +32,28 @@ extern void (*gHitEffects[])(Thing *, s32);
 s32 Enemy_ApplyHitDamage(Thing *t, void *src, s16 cap);
 s32 Enemy_SwitchTargetToAttacker(Thing *t, u8 slot);
 #endif
-void clear_class_zero_actor_d2c_word_candidate(DrawObjFull *o);
+void Player_ClearFrameCounterD2C(DrawObjFull *o);
 void EvFlag_PutAsOurs(s32 flag, s32 val);
-void func_00346DE0(DrawObjFull *a, DrawObjFull *b, s16 *out);
+void get_angles_between_characters(DrawObjFull *a, DrawObjFull *b, s16 *out);
 s32 Thanatos_IsInStrikeFrames(Thing *t);
 void Thanatos_SetTurnToPoint(Thing *t, Vec3 *p, s16 rate);
 #ifdef VERSION_F1
 s32 func_006C4DA0(Thing *t);
 #endif
-s16 sample_difficulty_selector_timer_scale_by_actor_parameter_and_global_factor_candidate(Thing *t, u8 param);
+s16 Enemy_RollWaitByDifficulty(Thing *t, u8 param);
 void *Enemy_FindAttacker(Thing *t);
-s32 Thing_IsInView(Thing *t, f32 *pos, u32 halfFov);
+s32 Enemy_IsInView(Actor *t, f32 *pos, u32 halfFov);
 
-/* match: empty parameter list passes Thing * as first word while agreeing with rooms_3.c. */
-void choose_scene_program_from_resource_type_and_descriptor_first_byte_candidate();
-s32 classify_interaction_status_from_room_masks_and_scene_slot_state_candidate(s32 id);
+/* match: empty parameter list passes Thing * as first word while agreeing with rooms_route_cursor.c. */
+void Switch_SetUpFromZone();
+s32 Switch_GetStatus(s32 id);
 /* match: empty parameter list accepts Thing * or DrawObjFull * while agreeing with player_3.c. */
-void clear_active_byte_zero_for_both_actor_animation_track_banks();
+void Actor_ClearTrackRestartMarks();
 /* match: empty parameter list preserves C89 u8 zero-extension while agreeing with thanatos_7_f1.c. */
-void func_006C31B0();
+void Thanatos_AdvanceRoute();
+/* match: the function takes the yaw and time as u16; its callers here were built against this declaration. */
 s32 Thanatos_SlideToSpot(Thing *t, Vec3 *dst, s32 targetYaw, s32 dur);
-s32 unpack_linked_interaction_proxy_endpoint_bank_and_id_candidate(u8 id, u8 *a, u8 *b, u8 *c);
+s32 read_zone_link_endpoint(u8 id, u8 *a, u8 *b, u8 *c);
 
 void Thanatos_TurnAndWatchTarget(Thing *t);
 void Thanatos_StaggerAndHold(Thing *t);
@@ -71,7 +73,7 @@ typedef struct {
     u8 hitRow;          /* 0x141: hit callback table index */
     u8 pad142[0x1E2 - 0x142];
     u16 roomId;         /* 0x1E2: current room identifier */
-    f32 targetDist;     /* 0x1E4: distance to D_0023BFF4 */
+    f32 targetDist;     /* 0x1E4: distance to gThanatosTarget */
     u8 pad1E8[VER(0xB1F, 0xB37) - 0x1E8];
     u8 hitSector;       /* 0xB1F / 0xB37: 45-degree hit sector around Thanatos */
     u8 padB20[VER(0xC24, 0xC41) - VER(0xB20, 0xB38)];

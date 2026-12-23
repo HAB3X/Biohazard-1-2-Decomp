@@ -14,7 +14,7 @@ int SFD_Start(void *sfd) {
     int ret;
 
     if (SFLIB_CheckHn(h) != 0) {
-        return sfd_ReportError(0, 0xFF000132);
+        return SFLIB_SetErr(0, 0xFF000132);
     }
     if (SFSET_GetCond(h, 47) == 1) {
         ret = SFPL2_Standby(h);

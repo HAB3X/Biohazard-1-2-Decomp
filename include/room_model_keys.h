@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > room_model_keys.h */
 #ifndef ROOM_MODEL_KEYS_H
 #define ROOM_MODEL_KEYS_H
 

@@ -7,13 +7,12 @@
 #include "gamecond.h"
 #include "gamedecl.h"
 #include "options.h"
-extern s16 D_477700[][32];
-extern u16 D_00475078[];
+#include "game_rooms_collision_f2_decls.h"
 
 /* The lock state (2 bits) of the door a contact's flags name in bits 24 to 27, when flag 0x4000 marks it as a door and
    the current room has one with that number; 0 otherwise.
    File 2 only. */
-s32 func_005F3370(u32 flags) {
+s32 get_collision_header_two_bits(u32 flags) {
     if (flags & 0x4000) {
         u32 n = ((flags >> 16) & 0xF00) >> 8;
 

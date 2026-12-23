@@ -1,4 +1,4 @@
-/* BOTH GAMES | libraries > access > ask kana kanji > imew.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > access > ask kana kanji > imew.c */
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): the buffer of typed characters, and the call of a
    request.
    C from Monster Hunter's decomp (mh1-xbox, MIT licence, Copyright (c) 2026 itsbigcforme67 and the mh1-xbox

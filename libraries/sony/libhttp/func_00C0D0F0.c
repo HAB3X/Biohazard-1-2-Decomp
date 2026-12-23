@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > sony > libhttp > func_00C0D0F0.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > func_00C0D0F0.c */
 /* NETHTTP.BIN: Sony's HTTPS layer (libhttps): sceHTTPSRecv receives through the connection's SSL session.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00C0D0F0.c. */
 #include "http/scehttp_2.h"

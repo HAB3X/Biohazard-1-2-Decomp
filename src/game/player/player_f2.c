@@ -13,23 +13,21 @@
 #include "job.h"
 #include "model.h"
 #include "enemy.h"
+#include "motion.h"
+#include "actor_motion_step.h"
+#include "crow_actions.h"
+#include "alpha_hunter_actions.h"
+#include "door_slot_tasks.h"
+#include "movement_2_decls.h"
+#include "game_player_f2_decls.h"
+#include "game_player_f1_decls.h"
+#include "player_f2_decls.h"
+#include "ctrl_bits.h"
+#include "enums/actor_type.h"
 
-extern u8 D_00472F10[];
-extern u8 *D_006FC680[];
-s32 Thing_PickTarget(Thing *t, s32 a);
-extern EnemySet gEnemySets[];
-
-void tick_actor_saved_transform_restore_sequence_candidate(Npc *n);
-void func_00600A70(Npc *n);
-void poll_actor_command_transition_and_route_primary_state_candidate(Npc *n);
-s32 Enemy_IsRunByThisMachine(Thing *t);
-void advance_face_motion_weights_and_apply_node_matrices_candidate(void);
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
 void Actor_ChangeMotionSlow(DrawObjFull *o, s32 motion, f32 start);
 void func_005D8CF0(DrawObjFull *o);
-s32 Char_CheckZonesAndIdle(DrawObjFull *o);
-s32 apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(DrawObjFull *o);
-s32 configure_actor_animation_track_candidate(DrawObjFull *o, void *ms, s32 motion, u16 layer, f32 start, f32 blend);
+s32 Char_StepReadyWeapon(DrawObjFull *o);
 
 #define ENTER_ACTION_ONE(o, kind) \
     (o)->act[0] = 1; \
@@ -37,21 +35,8 @@ s32 configure_actor_animation_track_candidate(DrawObjFull *o, void *ms, s32 moti
     (o)->act[2] = 0; \
     (o)->act[3] = 0
 
-void Char_SaveStart(DrawObjFull *o);
 
-typedef struct {
-    s16 v[16];
-} TurnTable;
-
-extern TurnTable D_00717620;
-
-Thing *func_0063E0D0(u8 id);
 void func_0057CC60(DrawObjFull *o, s16 motion, f32 start, f32 blend);
-void select_all_track_motion_from_actor_bank51c_adapter_candidate_0055E740(DrawObjFull *o, s32 motion, f32 start,
-    f32 blend);
-
-extern s16 gDemoMusicState;
-void func_00340310(s16 rx, s16 ry, s16 rz, Mat44 *m);
 
 /* Returns b combined with the byte the current scene's table gives for entry D_00472F10[a].
    File 2 only. */
@@ -68,13 +53,13 @@ s32 func_00554C10(void) {
 /* Tells whether the actor may break off its action: when the zone and idle checks start another one, or
    when a control in mask 0xB3F is held and its policy allows it.
    File 2 only. */
-s32 func_00555A60(DrawObjFull *o) {
-    if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
+s32 Player_CheckIdleOrReadyWeapon(DrawObjFull *o) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
     if (o->motionPassed & 0x80) {
         if (o->ctrl.cur & 0xB3F) {
-            if (apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(o)) {
+            if (Char_StepReadyWeapon(o)) {
                 return 1;
             }
         }
@@ -84,8 +69,8 @@ s32 func_00555A60(DrawObjFull *o) {
 
 /* For a player (type 0), runs the zone and idle checks; returns 1 when they start an action.
    File 2 only. */
-s32 f2_func_00555F80(DrawObjFull *o) {
-    if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
+s32 Player_CheckIdle(DrawObjFull *o) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
     return 0;
@@ -94,7 +79,7 @@ s32 f2_func_00555F80(DrawObjFull *o) {
 /* For a player (type 0), runs the zone and idle checks; returns 1 when they start an action.
    File 2 only. */
 s32 func_00556370(DrawObjFull *o) {
-    if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
     return 0;
@@ -104,12 +89,12 @@ s32 func_00556370(DrawObjFull *o) {
    when a control in mask 0xB3F is held and its policy allows it.
    File 2 only. */
 s32 func_00556590(DrawObjFull *o) {
-    if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
     if (o->motionPassed & 0x80) {
         if (o->ctrl.cur & 0xB3F) {
-            if (apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(o)) {
+            if (Char_StepReadyWeapon(o)) {
                 return 1;
             }
         }
@@ -120,20 +105,20 @@ s32 func_00556590(DrawObjFull *o) {
 /* The heading the held direction buttons give a character: the stick's when none is held (or with status 0x800000),
    otherwise its own plus the turn D_00717620 gives for the buttons.
    File 2 only. */
-s16 func_00557E10(DrawObjFull *o) {
+s16 Player_GetStickHeading(DrawObjFull *o) {
     TurnTable turn = D_00717620;
     s32 held = 0;
 
     if (o->status & 0x800000) {
         return o->stickHeading;
     }
-    if (o->ctrl.cur & 1) {
+    if (o->ctrl.cur & CTRL_FORWARD) {
         held |= 1;
     }
     if (o->ctrl.cur & 4) {
         held |= 2;
     }
-    if (o->ctrl.cur & 2) {
+    if (o->ctrl.cur & CTRL_BACK) {
         held |= 4;
     }
     if (o->ctrl.cur & 8) {
@@ -142,13 +127,13 @@ s16 func_00557E10(DrawObjFull *o) {
     if (held == 0) {
         return o->stickHeading;
     }
-    return o->unk92 + turn.v[held];
+    return o->rot[1] + turn.v[held];
 }
 
 /* Tells whether the character's aim target (0xCE4) is gone: no longer there, or an enemy with flag 1.
    File 2 only. */
-s32 f2_func_00557EC0(Thing *t) {
-    Thing *p = func_0063E0D0(t->color[0]);
+s32 Actor_IsTargetGoneOrDisabled(Thing *t) {
+    Thing *p = Actor_FindByNumber(t->color[0]);
 
     if (p == NULL) {
         return 1;
@@ -156,7 +141,7 @@ s32 f2_func_00557EC0(Thing *t) {
     if (p->active == 0) {
         return 1;
     }
-    if (p->type != 2) {
+    if (p->type != ACTOR_TYPE_ENEMY) {
         return 0;
     }
     return (p->enemyFlags & 1) != 0;
@@ -188,7 +173,7 @@ s32 func_00558300(DrawObjFull *o) {
    or leaves it hidden in action 4 when it has no health.
    File 2 only. */
 void func_0055B2F0(Thing *t) {
-    func_00340310(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
+    Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
     if (t->hp <= 0) {
         t->act[0] = 4;
         t->visible = 0;
@@ -265,16 +250,16 @@ s32 func_0055BEF0(void) {
 
 /* Sets an animation track of the actor from its resource and records the chosen motion on that layer.
    File 2 only. */
-void func_0055E5E0(DrawObjFull *o, s32 motion, u16 layer, f32 start, f32 blend) {
-    configure_actor_animation_track_candidate(o, o->motions[1], motion, layer, start, blend);
+void Actor_StartTrackMotionSet1(DrawObjFull *o, s32 motion, u16 layer, f32 start, f32 blend) {
+    Actor_StartMotionTrack(o, o->motions[1], motion, layer, start, blend);
     /* match: the layer's offset is added first; layers[layer].frame adds it last. */
     FIELD((u8 *)(layer << 5) + (s32)o, s16, 0x1F2) = motion;
 }
 
 /* Sets an animation track of the actor from its second resource and records the chosen motion on that layer.
    File 2 only. */
-void func_0055E640(DrawObjFull *o, s32 motion, u16 layer, f32 start, f32 blend) {
-    configure_actor_animation_track_candidate(o, o->motions[2], motion, layer, start, blend);
+void Actor_StartTrackMotionSet2(DrawObjFull *o, s32 motion, u16 layer, f32 start, f32 blend) {
+    Actor_StartMotionTrack(o, o->motions[2], motion, layer, start, blend);
     /* match: the layer's offset is added first; layers[layer].frame adds it last. */
     FIELD((u8 *)(layer << 5) + (s32)o, s16, 0x1F2) = motion;
 }
@@ -282,16 +267,16 @@ void func_0055E640(DrawObjFull *o, s32 motion, u16 layer, f32 start, f32 blend) 
 /* Keeps motion id playing on o: advances it when it is already the second motion of a character in state 1, otherwise
    starts it (with a slower blend for 0x15F).
    File 2 only. */
-void func_0056A560(DrawObjFull *o, s32 id) {
+void Actor_PlayMotionOnAllTracks(DrawObjFull *o, s32 id) {
     f32 blend = 20.0f;
 
-    if (o->act[0] != 1 || o->unk1F2 != id) {
+    if (o->act[0] != 1 || o->motionTracks[0].motion != id) {
         if (id == 0x15F) {
             blend = -26.0f;
         }
-        select_all_track_motion_from_actor_bank51c_adapter_candidate_0055E740(o, id, 0.0f, blend);
+        start_motion_on_all_tracks_set_two(o, id, 0.0f, blend);
     } else {
-        tick_actor_animation_tracks_candidate(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f);
     }
 }
 
@@ -313,7 +298,7 @@ void Char_StartMotionIfNew(DrawObjFull *o, s32 id, f32 start) {
         }
         func_0057CC60(o, id, start, blend);
     } else {
-        tick_actor_animation_tracks_candidate(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f);
     }
 }
 
@@ -326,7 +311,7 @@ void func_005D5510(DrawObjFull *o) {
         Actor_ChangeMotionSlow(o, 0x2, 0.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             func_005D8CF0(o);
         }
         break;
@@ -430,7 +415,7 @@ s32 func_006028B0(void) {
 /* While control bit 1 is not held, puts the actor in action 1, substate 0x8A, and returns 1.
    File 2 only. */
 s32 func_006028C0(DrawObjFull *o) {
-    if (!(o->ctrl.cur & 1)) {
+    if (!(o->ctrl.cur & CTRL_FORWARD)) {
         ENTER_ACTION_ONE(o, 0x8A);
         Char_SaveStart(o);
         return 1;
@@ -447,7 +432,7 @@ s32 func_00602910(void) {
 /* While control bit 1 is not held, puts the actor in action 1, substate 0x8A, and returns 1.
    File 2 only. */
 s32 func_00602920(DrawObjFull *o) {
-    if (!(o->ctrl.cur & 1)) {
+    if (!(o->ctrl.cur & CTRL_FORWARD)) {
         ENTER_ACTION_ONE(o, 0x8A);
         Char_SaveStart(o);
         return 1;
@@ -487,16 +472,16 @@ s32 func_00620110(void) {
 
 /* Looks for a target for the enemy, unless byte unk39 of its enemy set is on; returns 0 when there is none.
    File 2 only. */
-s32 func_00630940(Thing *t) {
+s32 Enemy_LookForTarget(Thing *t) {
     if (gEnemySets[t->set].unk39 != 0) {
         return 0;
     }
-    return Thing_PickTarget(t, 0xFA);
+    return Enemy_PickTarget(t, 0xFA);
 }
 
 /* Sets the actor a push to pos that lasts frames frames (at least 1), with no step or turn of its own yet.
    File 2 only. */
-void func_00638950(DrawObjFull *o, f32 *pos, s32 frames) {
+void Actor_StartPushTo(DrawObjFull *o, f32 *pos, s32 frames) {
     s32 n = 1;
 
     if (frames != 0) {
@@ -546,7 +531,7 @@ s32 func_00701F00(Thing *t) {
 /* State 5 of an NPC: steps its return to the saved place.
    File 2 only. */
 void func_007036F0(Npc *n) {
-    tick_actor_saved_transform_restore_sequence_candidate(n);
+    Npc_StepRestoreSavedPose(n);
 }
 
 /* State 6 of an NPC: steps its walk to the end of its route and into the next room.
@@ -558,11 +543,11 @@ void func_00703700(Npc *n) {
 /* State 3 of an NPC (dying): looks for a change of its command.
    File 2 only. */
 void func_00703710(Npc *n) {
-    poll_actor_command_transition_and_route_primary_state_candidate(n);
+    Npc_WaitForLifeToSettle(n);
 }
 
 /* Whether this player owns the actor's room, where the session asks for an owner.
    File 2 only. */
-s32 func_00708350(Thing *t) {
+s32 Player_OwnsActorRoom(Thing *t) {
     return Enemy_IsRunByThisMachine(t);
 }

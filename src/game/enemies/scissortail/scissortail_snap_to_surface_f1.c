@@ -1,0 +1,63 @@
+/* FILE 1 ONLY | game > enemies > scissortail > scissortail_snap_to_surface_f1.c */
+/* Scissortail (type 36). */
+
+#include "common.h"
+#include "thing.h"
+#include "enemy_ai.h"
+#include "severed_arms.h"
+
+
+/* The surface it clings to. */
+typedef struct {
+    u8 pad0[0xD00];
+    f32 surfaceNormal[3];   /* 0xD00 */
+    f32 surfacePoint[3];    /* 0xD0C */
+    f32 alignment[4];       /* 0xD18: the quaternion that turns it to the surface */
+} ClingView;
+
+s32 Scissortail_ProbeNearestWall(Actor *t, f32 *normal, f32 *point);
+void Scissortail_StartMotion(Thing *t, s32 motion);
+/* match: empty parameter list accepts Thing * while agreeing with player_3.c. */
+s32 Actor_AdvanceMotionTracks(void *t, f32 speed);
+void Scissortail_ReactToTarget(Thing *t);
+void Scissortail_StartIdle(Thing *t);
+
+/* Moves it onto the surface found next to it, plays motion 8 for two seconds and then goes for a target or idles.
+   File 1 only. */
+void Scissortail_SnapToSurfaceAndPlayMotion8(Thing *t) {
+    ClingView *v = (ClingView *)t;
+
+    t->moveFlags |= 5;
+    t->enemyFlags |= 0x301;
+    t->noHitTimer = 0xFF;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        t->posture = 1;
+        if (Scissortail_ProbeNearestWall(&t->actor, v->surfaceNormal, v->surfacePoint) != 0) {
+            Quat_AlignToAxis(v->alignment, v->surfaceNormal,
+                    (s8)t->posture);
+            Vec3_Add(t->pos, v->surfacePoint, v->surfaceNormal);
+            *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
+        } else {
+            t->posture = 0;
+        }
+        Scissortail_StartMotion(t, 8);
+        Actor_SetTrackRestartMarks(t);
+        t->timer1 = 120 / gFrameStep;
+        break;
+    case 1:
+        if (--t->timer1 < 0) {
+            if (Enemy_PickTarget(t, 0xFA) != 0) {
+                Scissortail_ReactToTarget(t);
+            } else {
+                Scissortail_StartIdle(t);
+            }
+        }
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
+        break;
+    case 0xA:
+        t->act[2] = 0;
+        break;
+    }
+}

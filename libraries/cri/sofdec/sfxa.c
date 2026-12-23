@@ -40,22 +40,25 @@ SfxaHn *SFXA_Create(void) {
     return hn;
 }
 
+#ifdef NON_MATCHING /* SFXA_Destroy: one instruction short (9 for 10): the game writes the in-use word with an empty
+   delay slot after it. Writing through a volatile pointer gives the game's code, but CRI's own headers declare such
+   flags plain and nothing shows this one was volatile (the volatile came with the DW4 donor) */
 /* Frees an alpha handle. */
-/* match: the in-use word is written through a volatile pointer; the game leaves the delay slot of the branch empty. */
 // src: DW4 src/cri/sfxa.c SFXA_Destroy
-void SFXA_Destroy(volatile int *hn) {
+void SFXA_Destroy(int *hn) {
     if (hn != 0) {
         *hn = 0;
         sfxa_lib.nhn--;
     }
 }
+#endif
 
 /* Makes the table that gives a pixel its alpha by its brightness, from the handle's settings. */
 // src: DW4 src/cri/sfxa.c SFXA_MakeAlpLumiTbl
 void SFXA_MakeAlpLumiTbl(SfxaHn *hn, int unused, CftEntry *table) {
     SfxaPrm *prm = &hn->prm;
 
-    cft_MakeYccTbl(prm->mode, prm->lo, prm->hi, table);
+    CFT_MakeArgb8888AlpLumiTbl(prm->mode, prm->lo, prm->hi, table);
     hn->changed = 0;
 }
 

@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > helpers.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > helpers.c */
 /* RSA's SSL-C as linked into NETHTTP.BIN: small helpers (method calls, null-checked getters, reference counts,
    feature flags). Names from the game's symbol lists (MH1's symbols); the layouts below are only what these
    functions read. */
@@ -107,6 +107,6 @@ int bcd_to_int(unsigned char *p) {
 
 /* likely: bcd_to_int (high; the same instructions, a second copy that sceGetTime calls; name held: already a symbol of
    the game) */
-int decode_one_packed_bcd_byte_without_digit_validation(unsigned char *p) {
+int decode_packed_bcd_byte(unsigned char *p) {
     return (*p >> 4) * 10 + (*p & 0xF);
 }

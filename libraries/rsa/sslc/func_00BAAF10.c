@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > func_00BAAF10.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BAAF10.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    by_file_ctrl: the file lookup's control call; loads a certificate file, with X509_FILETYPE_DEFAULT taking SSLeay's
    default file and its environment override.

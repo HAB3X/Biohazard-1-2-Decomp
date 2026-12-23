@@ -1,4 +1,4 @@
-/* BOTH GAMES | libraries > open source > zlib > infcodes.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > open source > zlib > infcodes.c */
 /* NETWK.BIN: zlib 1.1.4's inflate_codes, which decodes the literal/length and distance codes of a block.
  *
  * zlib 1.1.4, infcodes.c. Copyright (C) 1995-2002 Mark Adler. For conditions of distribution and use, see the zlib

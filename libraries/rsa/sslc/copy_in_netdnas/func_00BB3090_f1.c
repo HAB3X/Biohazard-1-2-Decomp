@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* FILE 1 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BB3090_f1.c */
+/* FILE 1 JP/US ONLY | libraries > rsa > sslc > copy in netdnas > func_00BB3090_f1.c */
 /* netdnas (File 1): decodes one block of base64 text, skipping leading white space and trailing line ends. Returns the
    number of bytes written (three for every four characters, padding included), or -1 for bad input. RCOM 1.1.0, the
    crypto library under the overlay's SSL-C.

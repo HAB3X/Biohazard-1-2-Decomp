@@ -4,6 +4,7 @@
 #include "common.h"
 #include "ver.h"
 #include "enemy.h"
+#include "giant_bee.h"
 
 
 #ifdef VERSION_F2
@@ -23,7 +24,5 @@ typedef struct {
 
 
 #ifdef VERSION_F2
-#define D_00239E5C D_2492F8
 #endif
 
-extern f32 D_00239E5C;

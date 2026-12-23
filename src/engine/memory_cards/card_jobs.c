@@ -22,7 +22,7 @@ void mc_act_return(McJob *mc);
 #endif
 
 #ifdef VERSION_F2   /* File 2 keeps the save's directory name in the job */
-#define SAVE_DIR_NAME mc->f2_unk50
+#define SAVE_DIR_NAME mc->dir
 #else
 #define SAVE_DIR_NAME d->files[0].name
 #endif
@@ -434,8 +434,8 @@ void McActInit(s32 layout) {
     MemcardWork.sub = 0;
     MemcardWork.job = 0;
     MemcardWork.layout = layout;
-    MemcardWork.unkA4 = 0;
-    strcpy((char *)MemcardWork.f2_unk50, mc_file_tbl[layout]->files[4].name);
+    MemcardWork.file_no = 0;
+    strcpy((char *)MemcardWork.dir, mc_file_tbl[layout]->files[4].name);
 }
 #else
 /* McActInit: memory card job, set up.
@@ -459,7 +459,7 @@ void McActMain(void) {
 }
 
 /* McActStopSet: memory card job, stop set.
-   Ends the current memory card job.
+   Ends the current memory card job (the result is not used).
    Both games. */
 // src: MH1-SYM 0x0027FEA0
 void McActStopSet(s32 result) {
@@ -595,7 +595,7 @@ void McActSave0Set(s32 port, s32 buf, s32 flags) {
     MemcardWork.port = port;
     MemcardWork.buf = buf;
     MemcardWork.flags = flags;
-    sprintf(MemcardWork.path, gCardPathFmt, (char *)MemcardWork.f2_unk50, (char *)MemcardWork.f2_unk50);
+    sprintf(MemcardWork.path, gCardPathFmt, (char *)MemcardWork.dir, (char *)MemcardWork.dir);
     MemcardWork.size = d->files[4].size;
     memset((void *)MemcardWork.buf, 0, MemcardWork.size);
 }
@@ -657,7 +657,7 @@ void mc_act_read_or_check_room(McJob *mc) {
             break;
         case 1:
             mc->step += 2;
-            strcpy(mc->path, (char *)mc->f2_unk50);
+            strcpy(mc->path, (char *)mc->dir);
             mc->size = 0;
             break;
         case 2:
@@ -810,12 +810,12 @@ void McActSaveSet(s32 port, s32 buf) {
     MemcardWork.step = 0;
     MemcardWork.sub = 0;
     MemcardWork.file = 0;
-    MemcardWork.f2_unkE4 = 0;
+    MemcardWork.mask = 0;
     for (i = 4; i < SAVE_FILES; i++) {
         d->files[i].data = buf;
         buf += d->files[i].size;
         if (i != 4) {
-            mc->f2_unkE4 |= 1 << i;
+            mc->mask |= 1 << i;
         }
     }
     mc->writing = 1;
@@ -897,7 +897,7 @@ void mc_act_save(McJob *mc) {
         switch (mc_check_file(mc)) {
         case 0:
 #ifdef VERSION_F2
-            if (mc->f2_unkE4 & (1 << mc->file)) {
+            if (mc->mask & (1 << mc->file)) {
                 goto next;
             }
 #endif

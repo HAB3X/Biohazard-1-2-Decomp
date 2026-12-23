@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > menu_text_data.h */
 #ifndef MENU_TEXT_DATA_H
 #define MENU_TEXT_DATA_H
 

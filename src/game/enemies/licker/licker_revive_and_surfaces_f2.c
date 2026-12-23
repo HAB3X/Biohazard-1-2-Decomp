@@ -7,6 +7,10 @@
 #include "thing.h"
 #include "enemy.h"
 #include "vu0.h"
+#include "enemy_ai.h"
+#include "giant_spider_decls.h"
+#include "game_enemies_licker_decls.h"
+#include "enums/act_licker.h"
 
 /* The licker's own fields, which thing.h does not have yet. */
 typedef struct {
@@ -16,17 +20,11 @@ typedef struct {
     f32 tilt[4];             /* 0xD30: the quaternion that turns it to that surface */
 } Licker;
 
-extern u8 gEnemySetTimer[]; /* per enemy set: a timer (0xFF: off) */
-extern EnemySet gEnemySets[];
 
-void request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(Thing *t, s32 motion,
+void Licker_SetMotionF2(Thing *t, s32 motion,
                                                                                      f32 start);
 
-void build_up_alignment_quaternion_for_one_or_two_modes_candidate(f32 *q, f32 *v, s8 mode);
 void Licker_ChooseNextAction(Thing *t);
-void Licker_SetStepTimersF2(Thing *t);
-void Licker_BuildMatrixAndMove(Thing *t);
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 
 /* Action 4, step 1. Gets up (motion 0x2A), refilling its health when it had none left, clears its knock-down and
    its enemy set's dead mark, then picks the next action.
@@ -36,7 +34,7 @@ void Licker_ReviveStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(t, 0x2A, 0.0f);
+        Licker_SetMotionF2(t, 0x2A, 0.0f);
         gEnemySetTimer[t->set] = 0xFF;
         if (t->hp <= 0) {
             t->hp = t->maxHp;
@@ -45,7 +43,7 @@ void Licker_ReviveStep(Thing *t) {
         gEnemySets[t->set].dead = 0;
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             Licker_ChooseNextAction(t);
         }
         break;
@@ -60,7 +58,7 @@ void Licker_ReviveOtherSideStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(t, 0x2E, 0.0f);
+        Licker_SetMotionF2(t, 0x2E, 0.0f);
         gEnemySetTimer[t->set] = 0xFF;
         if (t->hp <= 0) {
             t->hp = t->maxHp;
@@ -69,7 +67,7 @@ void Licker_ReviveOtherSideStep(Thing *t) {
         gEnemySets[t->set].dead = 0;
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             Licker_ChooseNextAction(t);
         }
         break;
@@ -79,14 +77,14 @@ void Licker_ReviveOtherSideStep(Thing *t) {
 /* Starts an action at a step: remembers the old action, clears act[2] and act[3], sets the step's timers and tells
    the others.
    File 2 only. */
-void transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005FC950(Thing *t, u8 act, u8 step) {
+void Licker_StartActionSavingOld(Thing *t, u8 act, u8 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
     t->act[0] = act;
     t->act[1] = step;
     t->act[2] = 0;
     t->act[3] = 0;
-    Licker_SetStepTimersF2(t);
+    Licker_SetStepTimers(t);
     t->tellOthers = 7;
 }
 
@@ -96,11 +94,11 @@ void transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F
 void Licker_ApplyTiltAndMove(Thing *t) {
     Licker *licker = (Licker *)t;
 
-    if (t->act[0] == 1 && t->act[1] == 12) {
+    if (t->act[0] == LICKER_ACT_RUN_MOVING_ACTION && t->act[1] == 12) {
         t->mtx[12] = t->pos[0];
         t->mtx[13] = t->pos[1];
         t->mtx[14] = t->pos[2];
     }
-    build_up_alignment_quaternion_for_one_or_two_modes_candidate(licker->tilt, licker->normal, t->posture);
+    Quat_AlignToAxis(licker->tilt, licker->normal, t->posture);
     Licker_BuildMatrixAndMove(t);
 }

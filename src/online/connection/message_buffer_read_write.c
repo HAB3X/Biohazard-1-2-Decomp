@@ -4,12 +4,11 @@
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/cngmsg02.c. */
 #include "capcom/types_4.h"
 #include "cngnet.h"
+#include "netwk_lobby_screens.h"
+#include "online_connection_decls.h"
 
-void *memcpy(void *, const void *, int);
 
-int mcsls_critical_error();
 
-void CngNet_MSG_Write(CNGMSG *m, u8 *src, int n);
 
 /* CngNet_MSG_Read: in-game network library, message read.
    Reads n bytes from a message into dst, and raises a session error when fewer are left.

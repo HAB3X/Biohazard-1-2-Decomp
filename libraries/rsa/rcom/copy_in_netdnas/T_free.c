@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > T_free.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > T_free.c */
 /* netdnas: three wrappers of the C library in the crypto engine's platform layer (free only for a block, strlen,
    strcpy). Syphon Filter's decomp matched the same bytes under names from its own library; those names do not fit
    this code. */

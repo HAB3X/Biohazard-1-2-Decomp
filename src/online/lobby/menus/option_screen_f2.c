@@ -4,33 +4,14 @@
 #include "capcom/types_4.h"
 #include "netwk_widget.h"
 #include "netwk_f2.h"
-
-typedef struct { u32 color[10]; } F2PickColors;
+#include "collection_f2.h"
+#include "online_game_session_decls.h"
+#include "netwk_ranking.h"
+#include "option_screen_f2_decls.h"
 
 /* the game's option bytes as the netwk overlay sets them */
-typedef struct {
-    u8 unk0;
-    u8 flags;                       /* 0x1 */
-    u8 unk2[0x23 - 2];
-    s8 unk23;                       /* 0x23 */
-    s8 unk24;                       /* 0x24 */
-    s8 unk25;                       /* 0x25 */
-    s8 unk26;                       /* 0x26 */
-    s8 unk27;                       /* 0x27 */
-} F2Options;
 
-extern F2PickColors D_005E89A0;
-extern s8 D_0062E28F[], D_0062E291[], D_0062E292[], D_0062E293[], D_0062E294[], D_0062E295[], D_0062E296[],
-    D_0062E297[], D_0062E298[], D_0062E299[];
-extern F2Options gBootInfo;
-extern char f2_D_005F94B8[], f2_D_005F94C0[];
-
-void func_007D4EC0(s8, s8);
 s32 PlazaTable_GetTrailingByte(NetWidget *);
-int sprintf(char *, const char *, ...);
-void ui_draw_set_color(s32);
-void ui_draw_set_size(s32);
-void draw_lobby_text(s32 x, s32 y, s8 align, void *s);
 
 /* Widget task: sets the widget's colour from the table D_005E89A0, by the chosen area (area[7]).
    @bug: the clamp lets index 0xA read past the ten colours.
@@ -58,7 +39,7 @@ void set_area_marker_colour(NetWidget *w) {
 /* Copies the option screen's choices into the game's options and sends netaq the last two.
    File 2 only. */
 void apply_option_flags(void) {
-    F2Options *o = &gBootInfo;
+    BootInfo *o = &gBootInfo;
 
     if (D_0062E28F[0] != 0) {
         o->flags |= 2;
@@ -120,8 +101,8 @@ void Lobby_RunScrollBar(NetWidget *w) {
 
 /* Widget task: prints the area number at the top right.
    File 2 only. */
-void func_005B8E60(NetWidget *w) {
-    char buf[0x80];
+void Widget_DrawAreaNumber(NetWidget *w) {
+    char buf[128];
     s8 *area = gLobbySelection.b;
 
     switch (w->step) {

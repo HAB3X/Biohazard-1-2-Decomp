@@ -6,21 +6,14 @@
 #include "capcom/types_4.h"
 #include "cngnet.h"
 #include "capcom/net_tcp.h"
-
-extern s32 _mcs_sock;
-
-extern u8 _mcs_recv_buff[];
-
-extern CCnNetMsg mcs_recv_buff;
+#include "collection_f2.h"
+#include "open_source_newlib_decls.h"
+#include "session_messages_decls.h"
 
 
 void CngNet_MSG_Clear(CCnNetMsg *);
 
 void CngNet_MSG_ReadTop(CCnNetMsg *);
-
-void CngNet_MSG_Read(CNGMSG *m, u8 *dst, int n);
-
-void CngNet_MSG_WriteU16(CNGMSG *m, u16 v);
 
 /* match: the byte goes in as an int here (u8 at the definition): the original masks nothing on the way
    through, and its callers pass unmasked ints. */
@@ -34,15 +27,8 @@ int CngNet_MSG_ReadU8();
 
 f32 CngNet_MSG_ReadFloat32(CCnNetMsg *);
 
-int CCnNetMsgBob_CnReadU16(void *);
-
-int CCnNetMsgBob_CnReadU8(void *);
-
 void CCnNetMsgBob_Construct(void *, void *);
 
-void *memcpy(void *, void *, u32);
-
-void *memmove(void *, void *, u32);
 
 void tmplCCnNetMsg_CnClear(CCnNetMsg *, void *, int);
 

@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > netwk_connection_text.h */
 /* Japanese connection menu prompts, stored as Shift-JIS in NETWK.BIN. */
 #ifndef NETWK_CONNECTION_TEXT_H
 #define NETWK_CONNECTION_TEXT_H

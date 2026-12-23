@@ -13,6 +13,10 @@
 
 #include "result_work.h"
 #include "src/game/game_flow/room_change/game_phases.h"
+#include "actor_step.h"
+#include "engine_starting_up_decls.h"
+#include "shared_types.h"
+#include "screen_pictures_decls.h"
 extern ResultWork *gResultWork;
 
 typedef struct {
@@ -23,21 +27,12 @@ typedef struct {
     u16 h;
 } SpritePicW;          /* a picture: its texture (in gResultWork's table) and where in it */
 
-typedef struct {
-    s16 x, y, w, h;
-    u32 color;
-    s16 u0, v0, u1, v1;
-} SpriteQuad;
 
 typedef struct {
     s16 x0, y0, x1, y1;
     u32 color;
 } SpriteBox;
 
-typedef struct {
-    u16 id;
-    u8 unk2[10];
-} Entry358F00;
 
 /* What RoomChange_DrawSprites draws a picture at. */
 typedef struct {
@@ -50,17 +45,10 @@ typedef struct {
 
 extern SpritePicW D_006D8F80[];
 extern Entry358F00 D_00358F00[];        /* ends with id 999 */
-extern char D_0070AC40[];
-extern SpriteQuad D_006D8F60;
-extern u8 D_006D9A78[];
-extern ScreenSprite D_006D9A60[];
 extern SpritePicW D_006D98F0[];
-extern char D_0070A7A0[];
-void flSetRenderState(s32 cmd, u32 arg);
 s32 Sprite2D_DrawTexRectScreen();
 s32 Sprite2D_DrawRectScreen();
 void RoomChange_DrawSprites(void *pic, SpriteAt *at, s32 n, u32 color, s32 a);
-void func_001CFC50(void);
 
 /* match: this function and its neighbours were built with size optimisation off (the default here is on). */
 #pragma push
@@ -70,7 +58,8 @@ void func_001CFC50(void);
    entry's kind is not 0.
    Both games. */
 void ScreenSprites_Draw(ScreenSprite *s, s32 n, u32 color, s32 opaque) {
-    /* match: the loop is written with gotos because that form compiles to the original. */
+    /* match: the loop is written with gotos (test at the foot, entered by a jump). The same loop as a while or for is
+       as long but 120 of its 140 words differ (other registers): the compiler does not treat a goto loop as a loop. */
     u32 tex;
     SpriteBox b;
     SpriteQuad q;
@@ -234,7 +223,7 @@ void ResultScreen_DrawPictureCursor(u16 n) {
 void ErrorPicture_Load(void) {
     void *buf;
 
-    func_001CFC50();
+    TexCache_FreeAll();
     if (rescache_lookup_current(0x4000) == 0) {
         buf = (void *)gOptions.workMemory;
         if (gfx_decode_image_dispatch(D_0070A7A0, buf, 1, 0) != 0) {

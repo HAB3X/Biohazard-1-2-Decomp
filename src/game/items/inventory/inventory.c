@@ -16,51 +16,44 @@
 #include "options.h"
 #include "room.h"
 #include "savedtarget.h"
+#include "actor_step.h"
+#include "collection_f2.h"
+#include "shared_decls.h"
+#include "game_items_inventory_types.h"
+#include "game_setup.h"
+#include "game_items_room_items_decls.h"
+#include "game_items_inventory_f2_decls.h"
+#include "enums/item_id.h"
 
-extern DrawObjFull gPlayers[];
 DrawObjFull *Npc_FindByModel(s32 i);
-void ItemSlot_RemoveObj(u8 i);
-ItemObj *ItemObj_New(s32 id, s32 a);
+void ItemSlot_RemoveActor(u8 i);
 void ItemSlot_UseOne(DrawObjFull *o, s32 slot);
-s32 is_session_submode_1_or_2(void);
-s32 consume_or_transform_resource_by_template_flags_candidate(DrawObjFull *o, s32 slot);
-s32 remove_compact_and_destroy_actor_resource_candidate(DrawObjFull *o, s32 slot);
+s32 consume_item_by_type_flags(void *o, s32 slot);
+s32 ItemSlot_UseUpAndCloseGap(DrawObjFull *o, s32 slot);
 void convert_item_3201_to_3200(DrawObjFull *o, s32 slot, f32 *pos);
 void release_and_destroy_resource(s32 slot);
 s32 transform_resource_to_template_half(DrawObjFull *o, s32 slot);
-extern u8 D_0048C026[];
 s32 is_session_offline(void);
 void configure_resource_instance_use_vectors(s32 slot, void *a, void *b);
 s16 Item_FindCombine(ItemSlot *a, ItemSlot *b, s16 *arg);
 s8 Combine_MergeStacks(ItemSlot *a, ItemSlot *b);
 s8 Combine_ChangeRemove(ItemSlot *a, ItemSlot *b, s16 arg);
 ItemInfo *ItemSlot_TypeInfo(ItemSlot *a);
-void ItemSlot_UseUp(u8 i);
 
-typedef struct ContentProps {
-    u16 unk0;
-    u16 unk2;
-    u16 unk4;
-    u16 unk6;
-} ContentProps;
 
 extern u8 gItemTypeById[600];
 extern ContentProps gItemTypeProps[];
-void *memcpy(void *d, const void *s, u32 n);
-void *memset(void *p, s32 c, u32 n);
 extern u8 gItemCombos[0x300];
 
-s32 count_active_type3200_instances(void);
+s8 count_active_type3200_instances(void);
 void ItemSlot_SetItem(ItemSlot *e, s16 id);
-void route_resource_operation_message_with_xyz_candidate(u16 a, u8 b, u8 c, Vec3 *pos);
-void func_001AF000(s32 type, void *msg, s32 a, s32 b);
+void Item_SendOperationWithPosition(u16 a, u8 b, u8 c, Vec3 *pos);
+void Session_SendMessage(s32 type, void *msg, s32 a, s32 b);
 s32 resource_use_flag4_admission_returns_one(ItemSlot *s);
 s32 resource_use_flag1_admission_returns_one(ItemSlot *s);
-s32 resource_use_flag40_admission_returns_one(ItemSlot *s);
-s32 test_type3201_deployment_count_admission_candidate(ItemSlot *item);
-void ItemSlot_Free(u8 i);
-void route_resource_operation_state_message_candidate(u8 slot, s32 player, s32 value);
-void ItemSlot_MakeArea(ItemSlot *item);
+s32 admit_use_flag40(ItemSlot *s);
+s32 Item_CanDeployType3201(ItemSlot *item);
+void Item_SendOperation(u8 slot, s32 player, s32 value);
 
 /* Rebuilds the item object of a slot: removes the old one, creates a new one and copies the slot's flags; returns
    it or NULL.
@@ -72,11 +65,11 @@ void *recreate_resource_instance(u8 slot) {
     if (it->active == 0) {
         return NULL;
     }
-    ItemSlot_RemoveObj(slot);
+    ItemSlot_RemoveActor(slot);
     it->flags &= ~0x20000;
     if (it->obj == NULL) {
         it->flags |= 0x20000;
-        it->obj = ItemObj_New(it->itemId, 0);
+        it->obj = ItemActor_New(it->itemId, 0);
         obj = it->obj;
         if (obj != NULL) {
             obj->flags = it->flags;
@@ -88,12 +81,12 @@ void *recreate_resource_instance(u8 slot) {
 
 /* Deploys a type 0x3201 item when fewer than 11 type 0x3200 items are live; returns 4, or 0 when it did not.
    File 1 only. */
-s32 deploy_owned_type3201_when_live_type3200_count_below_eleven_candidate(ItemSlot *item, DrawObjFull *o) {
+s32 Item_DeployType3201IfRoom(ItemSlot *item, DrawObjFull *o) {
     if (item->itemId == 0x3201) {
         if ((s8)count_active_type3200_instances() > 0xA) {
             return 0;
         }
-        route_resource_operation_message_with_xyz_candidate(item->index, o->kind, 3, (Vec3 *)o->pos);
+        Item_SendOperationWithPosition(item->index, o->kind, 3, (Vec3 *)o->pos);
         convert_item_3201_to_3200(o, item->index, o->pos);
         return 4;
     }
@@ -102,7 +95,7 @@ s32 deploy_owned_type3201_when_live_type3200_count_below_eleven_candidate(ItemSl
 
 /* Whether the held item in a slot may be used, by the test for its type's flag (4, 1, 8, 0x40, the first one set).
    File 1 only. */
-s8 test_owned_resource_use_by_template_flag_priority_candidate(u8 slot) {
+s8 ItemSlot_CanUseByTypeFlag(u8 slot) {
     s8 r = 0;
     ItemSlot *s = &gRoomItems[slot];
     u32 fl;
@@ -117,9 +110,9 @@ s8 test_owned_resource_use_by_template_flag_priority_candidate(u8 slot) {
         } else if (fl & 1) {
             r = resource_use_flag1_admission_returns_one(s);
         } else if (fl & 8) {
-            r = test_type3201_deployment_count_admission_candidate(s);
+            r = Item_CanDeployType3201(s);
         } else if (fl & 0x40) {
-            r = resource_use_flag40_admission_returns_one(s);
+            r = admit_use_flag40(s);
         }
     }
     return r;
@@ -129,7 +122,7 @@ s8 test_owned_resource_use_by_template_flag_priority_candidate(u8 slot) {
    may.
    File 1 only. */
 /* match: `> 0xA` instead of `>= 0xB` puts the compare in $at, as the original does */
-s32 test_type3201_deployment_count_admission_candidate(ItemSlot *item) {
+s32 Item_CanDeployType3201(ItemSlot *item) {
     s32 r;
 
     if (item->itemId == 0x3201) {
@@ -147,7 +140,7 @@ s32 test_type3201_deployment_count_admission_candidate(ItemSlot *item) {
 /* Puts b's count onto a when both hold the same item and neither is full. Returns 0 when not, 1, or 3 when b was
    used up.
    Both games. */
-s32 merge_matching_owned_pair_unless_either_at_capacity_candidate(ItemSlot *a, ItemSlot *b) {
+s32 ItemSlot_MergePair(ItemSlot *a, ItemSlot *b) {
     s32 r = 0;
     s16 cap;
     s16 sum;
@@ -225,7 +218,7 @@ s32 fill_first_quantity(ItemSlot *dst, ItemSlot *src) {
 s32 replace_target_content(ItemSlot *item, ItemSlot *target, s16 id) {
     s32 r = 0;
 
-    if (item->itemId != 0x195) {
+    if (item->itemId != ITEM_MEDICAL_SET) {
         return r;
     }
     if (id >= 0) {
@@ -238,7 +231,7 @@ s32 replace_target_content(ItemSlot *item, ItemSlot *target, s16 id) {
 /* Turns item a into id; when b combined with it then gives result 0x14, b turns into what that names. Returns 1 when
    a changed.
    Both games. */
-s32 replace_pair_content_with_reverse_type14_followup_candidate(ItemSlot *a, ItemSlot *b, s16 id) {
+s32 ItemSlot_ChangeWithFollowUp(ItemSlot *a, ItemSlot *b, s16 id) {
     s16 other;
     s32 changed = 0;
 
@@ -257,7 +250,7 @@ s32 replace_pair_content_with_reverse_type14_followup_candidate(ItemSlot *a, Ite
 /* Tries to combine two active item slots by their recipe: merges the stacks or changes and removes one; returns
    the result.
    Both games. */
-s32 apply_active_resource_pair_recipe_types_three_four_candidate(u8 first, u8 second) {
+s32 ItemSlot_CombinePair(u8 first, u8 second) {
     s32 r = 0;
     ItemSlot *x = &gRoomItems[first];
     ItemSlot *y = &gRoomItems[second];
@@ -439,7 +432,7 @@ void start_item_action_nine(s32 index) {
 /* Looks up a combination for the item and the given partner id; returns its result type and writes its extra
    value.
    Both games. */
-s32 lookup_resource_compatibility_type_and_extra_halfword_candidate(ItemSlot *it, s16 id, s16 *out) {
+s32 Item_LookUpCombination(ItemSlot *it, s16 id, s16 *out) {
     s32 r = 0;
     s32 first;
     s32 i;
@@ -467,7 +460,7 @@ s32 lookup_resource_compatibility_type_and_extra_halfword_candidate(ItemSlot *it
 
 /* The same for the unsigned property at 0, over 100; 0.5 for ids out of range.
    Both games. */
-f32 get_content_property_zero_scaled(u16 id) {
+f32 ItemType_GetScale(u16 id) {
     f32 r = 0.5f;
     s16 key;
     s16 type;
@@ -554,8 +547,8 @@ f32 get_content_property_signed_half_six(u16 id) {
 
 /* In an online session, sends a type 9 message with an item slot, two operation bytes and a position.
    File 1 only. */
-void route_resource_operation_message_with_xyz_candidate(u16 a, u8 b, u8 c, Vec3 *pos) {
-    u8 m[0x30];         /* match: the original reserves 0x30 bytes of locals (the message is the first 0x14) */
+void Item_SendOperationWithPosition(u16 a, u8 b, u8 c, Vec3 *pos) {
+    u8 m[48];         /* match: the original reserves 0x30 bytes of locals (the message is the first 0x14) */
 
     if (is_session_submode_1_or_2()) {
         m[0] = 9;
@@ -564,7 +557,7 @@ void route_resource_operation_message_with_xyz_candidate(u16 a, u8 b, u8 c, Vec3
         m[6] = b;
         m[7] = c;
         *(Vec3 *)(m + 8) = *pos;
-        func_001AF000(5, m, 0, 4);
+        Session_SendMessage(5, m, 0, 4);
     }
 }
 
@@ -585,10 +578,10 @@ void dispatch_routed_resource_operation(s32 slot, u8 who, u8 op, f32 *pos) {
             ItemSlot_UseOne(o, slot);
             break;
         case 1:
-            consume_or_transform_resource_by_template_flags_candidate(o, slot);
+            consume_item_by_type_flags(o, slot);
             break;
         case 2:
-            remove_compact_and_destroy_actor_resource_candidate(o, slot);
+            ItemSlot_UseUpAndCloseGap(o, slot);
             break;
         case 3:
             convert_item_3201_to_3200(o, slot, pos);
@@ -605,25 +598,25 @@ void dispatch_routed_resource_operation(s32 slot, u8 who, u8 op, f32 *pos) {
 
 /* Frees an item slot if it holds a type 0x3200 item and passes operation 4 on for it.
    File 1 only. */
-void remove_type3200_and_route_operation_four_candidate(s32 slot) {
+void ItemSlot_FreeType3200AndSendOp4(s32 slot) {
     u8 id = slot;
 
     release_and_destroy_resource(id);
-    route_resource_operation_state_message_candidate(id, 0, 4);
+    Item_SendOperation(id, 0, 4);
 }
 
 /* Takes the object of an item slot out and frees the slot when it holds a type 0x3200 item.
    File 1 only. */
 void release_and_destroy_resource(s32 slot) {
     if (gRoomItems[(u16)slot].itemId == 0x3200) {
-        ItemSlot_RemoveObj(slot);
+        ItemSlot_RemoveActor(slot);
         ItemSlot_Free(slot);
     }
 }
 
 /* Returns the first active, unowned, flagged item slot of the given group and content, or 0 when there is none.
    File 1 only. */
-u8 find_unowned_flagged_resource_id_by_group_and_content_candidate(u8 group, u16 content) {
+u8 ItemSlot_FindUnownedFlagged(u8 group, u16 content) {
     s32 i;
     u8 r = 0;
     ItemSlot *it = gRoomItems;

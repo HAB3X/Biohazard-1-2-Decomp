@@ -8,7 +8,7 @@
 // src: DW4 src/cri/sfdrec.c SFD_SetSeekPosTbl
 int SFD_SetSeekPosTbl(SfdPly *h, int value) {
     if (SFLIB_CheckHn(h) != 0) {
-        return sfd_ReportError(0, 0xFF000152);
+        return SFLIB_SetErr(0, 0xFF000152);
     }
     h->see.rec->delegate = value;
     return 0;

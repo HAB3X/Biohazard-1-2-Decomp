@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2
-/* BOTH GAMES | libraries > rsa > sslc > func_00BD87D8.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BD87D8.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    SSL_SESSION_set_ex_data: stores a value in a session's extra data (offset 0xbc).
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD87D8.c. */

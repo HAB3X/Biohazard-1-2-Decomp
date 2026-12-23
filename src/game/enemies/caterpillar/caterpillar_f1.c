@@ -5,25 +5,23 @@
 #include "thing.h"
 #include "item.h"
 #include "caterpillar_init_f1.h"
+#include "enemy_splash.h"
+#include "gamma_hunter.h"
+#include "capcom/lobby_a.h"
+#include "game_enemies_caterpillar_decls.h"
+#include "actord.h"
+#include "enums/act_caterpillar.h"
 
-/* Four angles, copied at once. */
-typedef struct {
-    s16 v[4];
-} Rot4;
 
 extern Thing *D_0023BE64;               /* its target */
-extern void (*D_006D7470[])(Thing *t);  /* its actions */
 
-f32 Thing_GetPlayerDistance(Thing *t, s8 p);
-void activate_actor_animation_track_banks(void *t);
-void enqueue_work_pointer_with_tags2_7(Thing *t);
+f32 Enemy_GetPlayerDistance(Thing *t, s8 p);
+void Actor_SetTrackRestartMarks(void *t);
 void Caterpillar_TellOthersOfAction(Thing *t);
-void func_003404F0(f32 *out, const f32 *a, const f32 *b);
+void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 void Caterpillar_SetMotion(Thing *t, f32 start, f32 blend, s32 motion, s32 unused);
-void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
 void GMutant_MoveByMotionStep(Thing *t);
-void *memset(void *p, int c, int n);
-s8 tick_actor_animation_tracks_candidate(void *t, f32 speed);
+s8 Actor_AdvanceMotionTracks(void *t, f32 speed);
 
 void Caterpillar_TellOthersOfAction(Thing *t);
 
@@ -33,7 +31,7 @@ void Caterpillar_TellOthersOfAction(Thing *t);
 void Caterpillar_Update(Thing *t) {
     t->moveFlags = 0x14;
     t->noHitTimer = 0;
-    t->unkC82 = 0;
+    t->skipRootMotion = 0;
     t->tellOthers = 0;
     t->enemyFlags &= ~0x201;
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
@@ -42,16 +40,16 @@ void Caterpillar_Update(Thing *t) {
     t->rootMove[1] = 0;
     t->rootMove[0] = 0;
     if ((D_0023BE64 = t->target) != NULL) {
-        t->targetDist = Thing_GetPlayerDistance(t, D_0023BE64->kind);
+        t->targetDist = Enemy_GetPlayerDistance(t, D_0023BE64->kind);
     }
-    if (t->act[0] == 1 || t->act[0] == 5) {
+    if (t->act[0] == CATERPILLAR_ACT_RUN_MOVE_ACTION || t->act[0] == CATERPILLAR_ACT_RUN_CRAWL_ACTION) {
         Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0);
     }
     if (t->hitPending != 0) {
         Caterpillar_TakeHit(t);
     }
     D_006D7470[t->act[0]](t);
-    if (t->unkC82 == 0) {
+    if (t->skipRootMotion == 0) {
         GMutant_MoveByMotionStep(t);
     } else {
         memset((u8 *)t + 0xC0, 0, 0xC);
@@ -65,7 +63,7 @@ void Caterpillar_Update(Thing *t) {
    File 1 only. */
 void Caterpillar_GlideToSentPose(Thing *t) {
     t->moveFlags = 5;
-    t->unkC82 = 1;
+    t->skipRootMotion = 1;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -75,11 +73,11 @@ void Caterpillar_GlideToSentPose(Thing *t) {
         t->slideStep[2] /= t->slideTime;
         t->slideTurn /= t->slideTime;
         Caterpillar_SetMotion(t, 0.0f, 10.0f, 4, 0);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
-        func_003404F0(t->pos, t->slideStep, t->pos);
+        Actor_AdvanceMotionTracks(t, 1.0f);
+        Vec3_Add(t->pos, t->slideStep, t->pos);
         t->rot[1] += t->slideTurn;
         if (--t->slideTime <= 0) {
             *(Vec3 *)t->pos = *(Vec3 *)t->slideEnd;
@@ -102,7 +100,7 @@ void Caterpillar_Init(Thing *t) {
     u8 kind;
 
     if (t->hp <= 0) {
-        t->act[0] = 4;
+        t->act[0] = CATERPILLAR_ACT_DIE_AND_SHRINK;
         t->act[1] = 0;
         t->act[2] = 0x63;
         t->act[3] = 0;
@@ -120,14 +118,14 @@ void Caterpillar_Init(Thing *t) {
     memset(t->prevAct, 0, 4);
     memset(&t->timer0, 0, 8);
     t->target = D_0023BE64 = (Thing *)&gPlayers[Enemy_FindFirstPlayerInPlay(t)];
-    func_00340310(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
+    Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
     switch (gEnemySets[t->set].hiddenStep) {
     case 0:
         t->act[1] = 1;
         Caterpillar_SetMotion(t, 0.0f, 0.0f, 0, 0);
         break;
     default:
-        t->act[0] = 6;
+        t->act[0] = CATERPILLAR_ACT_WAIT_AND_DROP_IN;
         t->act[1] = 0;
         t->act[2] = 0;
         t->act[3] = 0;
@@ -141,7 +139,7 @@ void Caterpillar_Init(Thing *t) {
     t->castsShadow = 1;
     t->moveScale = 1.0f;
     t->unkC80 = 0;
-    t->unkC82 = 0;
+    t->skipRootMotion = 0;
     t->unkCE6 = 0;
     t->enemyFlags = 0;
     t->enemyFlags |= 0x201;
@@ -149,16 +147,29 @@ void Caterpillar_Init(Thing *t) {
     t->node = 0;
     t->targetIndex = 0;
     t->maxHp = t->hp;
-    for (D_0023BE70 = 0; D_0023BE70 < ((u8 *)t->anims)[1]; D_0023BE70++) {
-        t->motionTracks[D_0023BE70].unk1B = 0;
+    for (gCaterpillarLoop = 0; gCaterpillarLoop < ((u8 *)t->anims)[1]; gCaterpillarLoop++) {
+        t->motionTracks[gCaterpillarLoop].unk1B = 0;
     }
     t->shadowDef = NULL;
     t->hitShape = D_0023A840[0];
-    *(Vec4f *)&t->unkC70 = **D_006F4CA8[0];
-    *(Vec4f *)t->sphere = *(Vec4f *)&t->unkC70;
+    *(Vec4f *)&t->postureQuat = **D_006F4CA8[0];
+    *(Vec4f *)t->sphere = *(Vec4f *)&t->postureQuat;
     *(Vec4f *)t->prevSphere = *(Vec4f *)t->sphere;
     t->collMask = 0x20FFFF;
     t->collMask2 = 0;
     t->unk551 = 0;
     t->lookBone = 0;
+}
+
+/* Picks what to do next (Caterpillar_ChooseMoveStep) and resets two of its pointers and its four floats
+   to their starting values.
+   File 1 only. */
+void Caterpillar_ChooseNext(Thing *t) {
+    t->unkCE6 = 0;
+    Caterpillar_ChooseMoveStep(t);
+    t->shadowDef = NULL;
+    t->hitShape = D_0023A840[0];
+    t->postureQuat = **D_006F4CA8[0];
+    t->quat = t->postureQuat;
+    t->prevQuat = t->quat;
 }

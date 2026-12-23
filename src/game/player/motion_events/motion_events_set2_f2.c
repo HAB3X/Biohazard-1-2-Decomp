@@ -11,15 +11,14 @@
 #include "item.h"
 #include "vu0.h"
 #include "gamedecl.h"
+#include "motion_events_set2_f2_decls.h"
 
-void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed);
-void MotEvent_Sound(s32 frame, DrawObjFull *o, s32 a, s32 b, f32 speed);
 void Actor_SoundAtFrame(s32 frame, DrawObjFull *o, s32 a, s32 b, f32 speed);
 
 /* Plays the footsteps, sounds and effects of the motions 0x65 to 0x68 and 0x12C at their frames.
    File 2 only. */
 void MotionEvents_Set7(DrawObjFull *o, f32 speed) {
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     case 0x65:
         Actor_SoundAtFrame(46, o, 0, 0, speed);
         Actor_SoundAtFrame(86, o, 0, 0, speed);

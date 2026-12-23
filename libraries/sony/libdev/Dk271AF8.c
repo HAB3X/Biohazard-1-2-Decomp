@@ -51,13 +51,13 @@ typedef struct {
     u8 mode;    /* 0x3F */
 } Vif1Regs; /* size 0x40 */
 
-int classify_VIF0_status_by_low_state_stall_and_interrupt_masks_candidate(void);
-int classify_VIF1_status_by_low_state_stall_and_interrupt_masks_candidate(void);
+int classify_VIF0_status(void);
+int classify_VIF1_status(void);
 void sceVu0MemReadQ(void *dst, unsigned int addr);
 
 /* Sets whether VU0 stops on the D bit (FBRST bit 2). */
 // src: BOKURA src/Dk271AF8.cpp func_00271D48
-void set_or_clear_VU_control_vi28_bit_two_on_argument_equals_one(s32 a) {
+void set_or_clear_vi28_bit2(s32 a) {
     u32 r;
 
     CFC2(r, vi28);
@@ -68,7 +68,7 @@ void set_or_clear_VU_control_vi28_bit_two_on_argument_equals_one(s32 a) {
 
 /* Sets whether VU0 stops on the T bit (FBRST bit 3). */
 // src: BOKURA src/Dk271AF8.cpp func_00271D78
-void set_or_clear_VU_control_vi28_bit_three_on_argument_equals_one(s32 a) {
+void set_or_clear_vi28_bit3(s32 a) {
     u32 r;
 
     CFC2(r, vi28);
@@ -79,7 +79,7 @@ void set_or_clear_VU_control_vi28_bit_three_on_argument_equals_one(s32 a) {
 
 /* VU0's state: 1 stopped by the D bit, 2 by the T bit, 3 by a forced break, 4 running, 0 idle. */
 // src: BOKURA src/Dk271AF8.cpp func_00271DC8
-int classify_VU0_status_bits_in_priority_two_four_eight_one_candidate(void) {
+int classify_VU0_status(void) {
     u32 r;
     CFC2(r, vi29);
     if (r & 2) return 1;
@@ -102,7 +102,7 @@ int sceVuCheckBusy(void) {
 
 /* VU1's state: 1 stopped by the D bit, 2 by the T bit, 3 by a forced break, 4 running, 0 idle. */
 // src: BOKURA src/Dk271AF8.cpp func_00272300
-int classify_VU1_status_bits_in_priority_200_400_800_100_candidate(void) {
+int sceDevVu1Sync(void) {
     u32 r;
     int ret;
     CFC2(r, vi29);
@@ -117,7 +117,7 @@ int classify_VU1_status_bits_in_priority_200_400_800_100_candidate(void) {
 /* Halts VIF0: mode 0 is a forced break (FBRST bit 1), mode 1 a stop (bit 2). Returns 0 in states 0 and 1. */
 // src: BOKURA src/Dk271AF8.cpp func_00272680
 int sceDevVif0Pause(int mode) {
-    int s = classify_VIF0_status_by_low_state_stall_and_interrupt_masks_candidate();
+    int s = classify_VIF0_status();
     if (s == 0) return 0;
     if (s == 1) return 0;
     if (mode == 0) HWREG(0x10003810) = 2;
@@ -128,14 +128,14 @@ int sceDevVif0Pause(int mode) {
 /* Cancels VIF0's stall (FBRST bit 3). Returns 0 and does nothing unless VIF0 is in state 1. */
 // src: BOKURA src/Dk271AF8.cpp func_002726E8
 int sceDevVif0Continue(void) {
-    if (classify_VIF0_status_by_low_state_stall_and_interrupt_masks_candidate() != 1) return 0;
+    if (classify_VIF0_status() != 1) return 0;
     HWREG(0x10003810) = 8;
     return 1;
 }
 
 /* VIF0's state: 0 idle, 1 stopped, 2 waiting for a vector unit or the GIF, 3 stalled on an error, 4 at work. */
 // src: BOKURA src/Dk271AF8.cpp func_00272758
-int classify_VIF0_status_by_low_state_stall_and_interrupt_masks_candidate(void) {
+int classify_VIF0_status(void) {
     u32 s = HWREG(0x10003800);
     if (!(s & 3)) return 0;
     if (s & 0x700) return 1;
@@ -146,9 +146,9 @@ int classify_VIF0_status_by_low_state_stall_and_interrupt_masks_candidate(void) 
 
 /* Copies VIF0's registers into regs while it is idle or stopped; returns 0 in any other state. */
 // src: BOKURA src/Dk271AF8.cpp func_002727A8
-int snapshot_VIF0_register_fields_for_status_classes_zero_or_one_candidate(Vif0Regs *regs) {
+int snapshot_VIF0_registers(Vif0Regs *regs) {
     u32 cycle = HWREG(0x10003840);
-    if ((u32)classify_VIF0_status_by_low_state_stall_and_interrupt_masks_candidate() >= 2) return 0;
+    if ((u32)classify_VIF0_status() >= 2) return 0;
     regs->row[0] = HWREG(0x10003900);
     regs->row[1] = HWREG(0x10003910);
     regs->row[2] = HWREG(0x10003920);
@@ -187,7 +187,7 @@ int sceDevVif0PutFifo(u128 *p, int n) {
 /* Halts VIF1: mode 0 is a forced break (FBRST bit 1), mode 1 a stop (bit 2). Returns 0 in states 0 and 1. */
 // src: BOKURA src/Dk271AF8.cpp func_002729B0
 int sceDevVif1Pause(int mode) {
-    int s = classify_VIF1_status_by_low_state_stall_and_interrupt_masks_candidate();
+    int s = classify_VIF1_status();
     if (s == 0) return 0;
     if (s == 1) return 0;
     if (mode == 0) HWREG(0x10003C10) = 2;
@@ -198,14 +198,14 @@ int sceDevVif1Pause(int mode) {
 /* Cancels VIF1's stall (FBRST bit 3). Returns 0 and does nothing unless VIF1 is in state 1. */
 // src: BOKURA src/Dk271AF8.cpp func_00272A18
 int sceDevVif1Continue(void) {
-    if (classify_VIF1_status_by_low_state_stall_and_interrupt_masks_candidate() != 1) return 0;
+    if (classify_VIF1_status() != 1) return 0;
     HWREG(0x10003C10) = 8;
     return 1;
 }
 
 /* VIF1's state: 0 idle, 1 stopped, 2 waiting for a vector unit or the GIF, 3 stalled on an error, 4 at work. */
 // src: BOKURA src/Dk271AF8.cpp func_00272A88
-int classify_VIF1_status_by_low_state_stall_and_interrupt_masks_candidate(void) {
+int classify_VIF1_status(void) {
     u32 s = HWREG(0x10003C00);
     if (!(s & 3)) return 0;
     if (s & 0x700) return 1;
@@ -216,9 +216,9 @@ int classify_VIF1_status_by_low_state_stall_and_interrupt_masks_candidate(void) 
 
 /* Copies VIF1's registers into regs while it is idle or stopped; returns 0 in any other state. */
 // src: BOKURA src/Dk271AF8.cpp func_00272AD8
-int snapshot_VIF1_register_fields_for_status_classes_zero_or_one_candidate(Vif1Regs *regs) {
+int sceDevVif1GetCnd(Vif1Regs *regs) {
     u32 cycle = HWREG(0x10003C40);
-    if ((u32)classify_VIF1_status_by_low_state_stall_and_interrupt_masks_candidate() >= 2) return 0;
+    if ((u32)classify_VIF1_status() >= 2) return 0;
     regs->row[0] = HWREG(0x10003D00);
     regs->row[1] = HWREG(0x10003D10);
     regs->row[2] = HWREG(0x10003D20);
@@ -258,7 +258,7 @@ int sceDevVif1PutFifo(u128 *p, int n) {
 }
 
 /* VU1's program counter, read from where VU0 sees VU1's registers (quadword 0x43A). */
-unsigned short read_low16_resume_address_from_VU_window_selector_43A_candidate(void) {
+unsigned short read_VU_resume_address(void) {
     unsigned short q[8];
 
     sceVu0MemReadQ(q, 0x43A);

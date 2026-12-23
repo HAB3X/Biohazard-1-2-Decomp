@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > crypto > x509 > x509_lu.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > x509 > x509_lu.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x509_lu.c).
    The certificate store's object table (hash and compare by subject), X509_STORE_new, reference counting of stored
    objects and X509_check_private_key. */

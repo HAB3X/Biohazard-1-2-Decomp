@@ -5,32 +5,12 @@
    contributors; LICENSES/borrowed-mh1.txt): src/main/boot/boot02.c. */
 #include "capcom/types_4.h"
 #include "capcom/net_tcp.h"
-
-extern NetMsgState InetSys;
-extern u8 InetGame[0x14];
-extern u8 InetBuf[0x1000];
-extern NetConnInfo PppStatusv;   /* the PPP status read when the session starts */
-/* +4: the session's socket (-1: none); the lobby code reaches the same word through a symbol of its own */
-extern u8 ConnWork[0x2C];
-extern NetDevice *CurDevice;
-extern s32 MyDns1;          /* the first DNS server set by hand (0: none) */
-extern s32 MyDns2;          /* the second */
-extern char MyDomain[0x100];  /* the domain name */
-extern s8 MyEtherInitMode;           /* how the Ethernet address is got: 1 DHCP, 2 PPPoE, 0 fixed */
-extern s32 D_0023BC08[2];       /* the DNS servers DHCP gave */
-#ifdef VERSION_F2
-extern u8 D_0032CE82[];         /* InetGame + 2 */
-#endif
+#include "online_connection_decls.h"
+#include "cri/stdlib_2.h"
+#include "shared_decls.h"
+#include "connection_setup_decls.h"
 
 void *memset(void *, int, int);
-int atoi(const char *);
-int CpInetTcpGetOption(int, s32 *);
-int CpInetTcpSetOption(int, s32 *);
-int CpInetPppGetDns();
-s32 CpInetDhcpGetDns(char *domain, s32 *dnsServers);
-int CpInetDnsInitialize();
-s32 InetDnsCacheInitialize(void);
-void CpInetHttpResolvCacheInitialize();
 
 /* Clears the network connection state and marks the socket as unset.
    Both games. */
@@ -41,7 +21,7 @@ void InetConnectInitialize(void) {
     memset(InetBuf, 0, 4096);
     memset(&PppStatusv, 0, sizeof(PppStatusv));
     memset(ConnWork, 0, 44);
-    *(s32 *)(ConnWork + 4) = -1;
+    gConnSocket[0] = -1;
 }
 
 /* Stores the lobby's socket for the online session and sets its TCP options. Option 0x2008 is set to 1 and 0x2001 to
@@ -51,11 +31,11 @@ void InetConnectInitialize(void) {
 void LobbyToMcsInitSocket(s32 sock) {
     s32 opt[2];
 
-    *(s32 *)(ConnWork + 4) = sock;
-    CpInetTcpGetOption(*(s32 *)(ConnWork + 4), opt);
+    gConnSocket[0] = sock;
+    CpInetTcpGetOption(gConnSocket[0], opt);
     opt[0] = 1;
     opt[1] = 0;
-    CpInetTcpSetOption(*(s32 *)(ConnWork + 4), opt);
+    CpInetTcpSetOption(gConnSocket[0], opt);
 }
 
 /* What the game keeps after InetGame's first two bytes (the number of players, our player number): two bytes and
@@ -129,9 +109,9 @@ void InetDnsSetAll(void) {
                 case 0:
                     break;
                 case 1:
-                    CpInetDhcpGetDns(MyDomain, D_0023BC08);
-                    gotFirst = D_0023BC08[0];
-                    gotSecond = D_0023BC08[1];
+                    CpInetDhcpGetDns(MyDomain, gNetDhcpBuf);
+                    gotFirst = gNetDhcpBuf[0];
+                    gotSecond = gNetDhcpBuf[1];
                     break;
                 }
                 break;

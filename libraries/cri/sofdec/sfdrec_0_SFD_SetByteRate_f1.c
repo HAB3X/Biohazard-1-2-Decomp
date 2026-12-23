@@ -19,7 +19,7 @@ int SFD_SetByteRate(void *sfd, int value)  {
     SfdPly *hn = sfd;
     SfdRec *record;
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF00015B);
+        return SFLIB_SetErr(0, 0xFF00015B);
     }
     record = hn->see.rec;
     if (record == 0) {

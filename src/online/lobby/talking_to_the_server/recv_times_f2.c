@@ -2,13 +2,8 @@
 /* NETWK.BIN, File 2: two time limits received from the lobby server. */
 #include "common.h"
 #include "capcom/types_4.h"
-
-extern u8 D_0064C4E8[];
-extern s8 D_0064C69C[];
-/* how many frames the send window may stall before the session ends (File 1 has 900 fixed) */
-extern s32 D_0024955C;
-extern f32 D_00249558;              /* the second limit, in seconds */
-extern u8 recv_work[];
+#include "lobby_talking_to_the_server_decls.h"
+#include "lobby_talking_to_the_server_f2_decls.h"
 
 u8 *GetRecvData32(u32 *, u8 *);
 

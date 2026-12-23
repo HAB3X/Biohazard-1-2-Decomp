@@ -6,18 +6,9 @@
 #include "capcom/common_9.h"
 #include "capcom/sif_2.h"
 #include "capcom/ave.h"
+#include "online_connection_decls.h"
+#include "ave_rpc_bind_decls.h"
 
-extern int Inet_rpc_sema[4];
-
-extern s16 Inet_rpc_non_blocking_call_result[8];
-
-extern s16 Inet_rpc_non_blocking_call_enable[8];
-
-extern AveWrapBuf SifRpcWork;
-
-extern SifClientData Ave_wrap_sif;
-
-int sceSifCallRpc();
 
 /* Ave_SifBindRpc: AVE TCP network module, processor link (SIF) bind remote call (RPC).
    Creates the RPC semaphore if needed and binds to the network library's RPC server, retrying until it is there.

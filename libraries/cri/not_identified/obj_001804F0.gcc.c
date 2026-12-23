@@ -5,7 +5,7 @@
 #define D_0053F078 sfmps_short_writes
 #define D_006410A0 sfmps_libwork
 #define func_0016C9E8 MPS_Init
-#define func_00180180 sfd_ReportError
+#define func_00180180 SFLIB_SetErr
 #define func_00180518 SFMEM_AddRead
 #define func_00180640 SFMPS_Init
 

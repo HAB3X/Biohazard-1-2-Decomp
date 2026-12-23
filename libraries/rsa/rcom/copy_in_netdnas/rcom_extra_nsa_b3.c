@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > rcom_extra_nsa_b3.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > rcom_extra_nsa_b3.c */
 /* netdnas: adding two big numbers, and recording a block in a memory pool, from the RSA RCOM library (the bodies are
    the library's own). */
 

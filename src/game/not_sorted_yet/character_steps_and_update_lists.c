@@ -1,0 +1,409 @@
+/* BOTH GAMES | game > not sorted yet > character_steps_and_update_lists.c */
+/* Small character steps and update lists that have no part of their own yet: the linked lists and large actors whose
+   update functions run each frame, the motions of action 0x25, the NPC's break-off checks, motion set 4's events, the
+   hand-over of an item, and two render mask bits. */
+
+#include "common.h"
+#include "ver.h"
+#include "object.h"
+#include "item.h"
+#include "talkcond.h"
+#include "game.h"
+#include "effect.h"
+#include "thing.h"
+#include "zone.h"
+#include "job.h"
+#include "options.h"
+#include "gamedecl.h"
+#include "model.h"
+#include "doormot.h"
+#include "vu0.h"
+#include "actor_step.h"
+#include "batch_gameplay_step.h"
+#include "char_action_steps.h"
+#include "effect_pool.h"
+#include "enemy_update.h"
+#include "hurt_terminal_step.h"
+#include "low_detail_zombie.h"
+#include "npc_script_f1.h"
+#include "player_movement.h"
+#include "actor_motion_step.h"
+#include "room_change_decls.h"
+#include "room_model_task.h"
+#include "game_effects_decls.h"
+#include "game_effects_pool_decls.h"
+#include "game_enemies_common_update_decls.h"
+#include "game_items_inventory_decls.h"
+#include "game_rooms_decls.h"
+#include "game_not_sorted_yet_types.h"
+#include "prompt_wait_step.h"
+#include "room_model_turn.h"
+#include "game_talk_speech_decls.h"
+#include "and_scripted_play_motion_f1_decls.h"
+#include "character_steps_and_update_lists_decls.h"
+#include "enums/actor_type.h"
+
+/* The task that speaks for a character giving an item away. */
+typedef struct {
+    u8 unk0[8];
+    u8 step;            /* 0x08 */
+    u8 unk9[0x28 - 9];
+    DrawObjFull *who;   /* 0x28 */
+    u8 unk2C[0x80 - 0x2C];
+    u8 slot;            /* 0x80: the item slot */
+} ItemVoiceTask;
+
+#ifdef VERSION_F2
+typedef struct Updatable {
+    u8 pad0[0x14];
+    void (*update)(struct Updatable *o);
+    u8 pad18[4];
+    struct Updatable *next;
+} Updatable;
+#else
+typedef struct Updatable {
+    s8 active;          /* 0x00 */
+    u8 unk1[0x14 - 1];
+    void (*update)(struct Updatable *o); /* 0x14 */
+    u8 unk18[4];
+    struct Updatable *next; /* 0x1C */
+} Updatable;
+#endif
+
+/* Per player, ten timed jobs (offline: players 1 and 2's too, each as "us"). */
+
+typedef struct {
+    s8 active;          /* 0x000 */
+    u8 unk1[0x14 - 1];
+    void (*update)(void *o); /* 0x014 */
+    u8 unk18[0x1F0 - 0x18];
+} Actor1F0;
+
+/* A task (create_callback_task's, kind 5 in D_0023BDE8's list) that makes a kind-5 zone's effect
+   at its point until event flag (or flag, bit 15) unk52 is set. */
+
+/* An item glint: a sparkle effect (one of three) at pos, and the next wait: wait's top bits
+   count 0..2, its low 12 the frames. */
+
+extern Updatable *D_0023BDAC;
+extern Updatable *D_0023BDE8;
+extern Actor1F0 D_003939E0[4];
+
+/* The room's animated textures and such (D_00470090). */
+
+extern u32 D_003938E8[];
+
+
+
+void Char_StartMotionRef(DrawObjFull *o, void *ref, f32 start, f32 blend);
+s32 Char_StepReadyWeapon(DrawObjFull *o);
+s32 Char_StartOwnSpecialStep(DrawObjFull *o);
+u8 Char_FindItemSlot(void *o, s32 id);      /* inventory.c takes a u16; this caller passes id on as it is */
+void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed);
+void MotEvent_Footstep(s32 frame, DrawObjFull *o, s32 se, f32 speed);
+void MotEvent_Sound(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed);
+
+/* Calls the update function of every object on one linked list.
+   Both games. */
+void func_005437C0(void) {
+    Updatable *o;
+
+    for (o = D_0023BDE8; o != NULL; o = o->next) {
+        o->update(o);
+    }
+}
+
+/* Calls the update function of each of the four large actors that is active.
+   Both games. */
+void run_four_active_large_callbacks(void) {
+    Actor1F0 *o;
+    s32 i;
+
+    for (o = D_003939E0, i = 0; i < 4; i++, o++) {
+        if (o->active != 0) {
+            o->update(o);
+        }
+    }
+}
+
+/* Plays the motion D_006D54B0 of action 0x25 and stays in it.
+   File 1 only. */
+void actor_phase_sequence_motion02fc(DrawObjFull *o) {
+    o->moveFlags |= 0x1F;
+    o->castsShadow = 0;
+    if (Char_TakeMotionChange(o)) {
+        o->act[2] = 0;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->motionKind = 0x25;
+        o->unk_D10 = 1;
+        Char_SaveStart(o);
+        o->act[2]++;
+        o->unk4E4[0] = 0;
+        o->unk4E4[1] = 0;
+        o->unk4E4[2] = 0;
+    case 1:
+        o->act[2]++;
+        or_primary_motion_track_flags_82(o);
+        Char_StartMotionRef(o, D_006D54B0, 0.0f, 10.0f);
+        Actor_SetTrackRestartMarks(o);
+        break;
+    case 2:
+        Actor_AdvanceMotionTracks(o, 1.0f);
+        break;
+    }
+}
+
+/* Plays the motion D_006D54B8 of action 0x25 and stays in it.
+   File 1 only. */
+void actor_phase_sequence_motion02fd(DrawObjFull *o) {
+    o->moveFlags |= 0x1F;
+    o->castsShadow = 0;
+    if (Char_TakeMotionChange(o)) {
+        o->act[2] = 0;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->motionKind = 0x25;
+        o->unk_D10 = 1;
+        Char_SaveStart(o);
+        o->act[2]++;
+        o->unk4E4[0] = 0;
+        o->unk4E4[1] = 0;
+        o->unk4E4[2] = 0;
+    case 1:
+        o->act[2]++;
+        or_primary_motion_track_flags_82(o);
+        Char_StartMotionRef(o, D_006D54B8, 0.0f, 10.0f);
+        Actor_SetTrackRestartMarks(o);
+        break;
+    case 2:
+        Actor_AdvanceMotionTracks(o, 1.0f);
+        break;
+    }
+}
+
+/* Calls the update function of every object on one linked list.
+   Both games. */
+void func_00551FF0(void) {
+    Updatable *o;
+
+    for (o = D_0023BDAC; o != NULL; o = o->next) {
+        o->update(o);
+    }
+}
+
+/* Breaks off the actor's action: for a zone, for a pressed 0x20 or 0x10, and (to action 2, substate 9) once control 8
+   or both controls of 0x440 are let go; returns 1 when it did.
+   File 1 only. */
+s32 Char_StepAimCheck(DrawObjFull *o) {
+    u32 f;
+
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
+        return 1;
+    }
+    if (!(o->ctrl.cur & CTRL_AIM_ANY)) {
+        o->act[0] = 2;
+        o->act[1] = 9;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        return 1;
+    }
+    f = o->ctrl.pressed;
+    if (f & CTRL_CONFIRM) {
+        Char_StepReadyWeapon(o);
+        return 1;
+    }
+    if (f & CTRL_RUN) {
+        if (Char_StartOwnSpecialStep(o)) {
+            return 1;
+        }
+    }
+    o->unkCDC = 0xFF;
+    if (!(o->ctrl.cur & 8)) {
+        o->act[0] = 2;
+        o->act[1] = 9;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        return 1;
+    }
+    return 0;
+}
+
+/* As Char_StepAimCheck, with control 4.
+   File 1 only. */
+s32 Npc_BreakOffAction4(DrawObjFull *o) {
+    u32 f;
+
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
+        return 1;
+    }
+    if (!(o->ctrl.cur & CTRL_AIM_ANY)) {
+        o->act[0] = 2;
+        o->act[1] = 9;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        return 1;
+    }
+    f = o->ctrl.pressed;
+    if (f & CTRL_CONFIRM) {
+        Char_StepReadyWeapon(o);
+        return 1;
+    }
+    if (f & CTRL_RUN) {
+        if (Char_StartOwnSpecialStep(o)) {
+            return 1;
+        }
+    }
+    o->unkCDC = 0xFF;
+    if (!(o->ctrl.cur & 4)) {
+        o->act[0] = 2;
+        o->act[1] = 9;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        return 1;
+    }
+    return 0;
+}
+
+/* The heading (0x10000 a turn) that matrix m turns the y axis to, seen from above.
+   Both games. */
+u16 Mat_GetHeading(f32 *m) {
+    f32 v[3];
+    f32 out[3];
+
+    v[1] = 1.0f;
+    v[0] = 0.0f;
+    v[2] = 0.0f;
+    flvecApplyMat33(out, v, m);
+    return flConvertRtoS(flArcTan2(out[2], out[0]));
+}
+
+/* Moves an action on to step 1 with its speeds and its timer cleared.
+   File 1 only. */
+void initialize_sliding_wait_phase(DrawObjFull *o) {
+    o->act[1] = 1;
+    o->vel[0] = 0.0f;
+    o->accel[0] = 0.0f;
+    o->moveScale = 0.0f;
+    o->pushLocal[0] = 0.0f;
+    o->timer0 = 0;
+}
+
+/* Whether o holds item id (Char_FindItemSlot finds a slot).
+   Both games. */
+s32 Actor_HasItem(void *o, s32 id) {
+    return Char_FindItemSlot(o, id) != 0;
+}
+
+#ifndef VERSION_F2 /* File 2 has its own copy of this function */
+
+/* Plays the footsteps, sounds and effects of seven motions of a character's second layer as their listed frames pass;
+   motion 0x125 also makes a class two callback on its first frame.
+   File 1 only. */
+void MotionEvents_Set4(DrawObjFull *o, f32 speed) {
+    switch (o->unk212) {
+    case 0x65:
+        MotEvent_Footstep(0x22, o, 0, speed);
+        MotEvent_Footstep(0x4C, o, 0, speed);
+        MotEvent_Effect(0x22, o, 6, 0x81, 0, speed);
+        MotEvent_Effect(0x4C, o, 6, 0x82, 0, speed);
+        break;
+    case 0x66:
+        MotEvent_Footstep(0x1C, o, 0, speed);
+        MotEvent_Footstep(0x46, o, 0, speed);
+        MotEvent_Footstep(0x72, o, 0, speed);
+        MotEvent_Footstep(0xA0, o, 0, speed);
+        MotEvent_Effect(0x1C, o, 6, 0x41, 0, speed);
+        MotEvent_Effect(0x46, o, 6, 0x42, 0, speed);
+        MotEvent_Effect(0x72, o, 6, 0x41, 0, speed);
+        MotEvent_Effect(0xA0, o, 6, 0x42, 0, speed);
+        break;
+    case 0x67:
+        MotEvent_Footstep(0x14, o, 1, speed);
+        MotEvent_Footstep(0x2A, o, 1, speed);
+        MotEvent_Sound(0x36, o, 2, 8, speed);
+        MotEvent_Effect(0x14, o, 6, 0x81, 0, speed);
+        MotEvent_Effect(0x2A, o, 6, 0x82, 0, speed);
+        break;
+    case 0x68:
+        MotEvent_Footstep(8, o, 0, speed);
+        MotEvent_Footstep(0x18, o, 0, speed);
+        break;
+    case 0x125:
+        create_class_two_actor_callback(0, o, speed);
+        MotEvent_Sound(0x5E, o, 0, 0x10, speed);
+        MotEvent_Sound(0xB6, o, 0, 0x11, speed);
+        break;
+    case 0x12C:
+        MotEvent_Sound(0, o, 0, 0x12, speed);
+        MotEvent_Footstep(0x20, o, 2, speed);
+        break;
+    case 0x12D:
+        MotEvent_Footstep(0x28, o, 0, speed);
+        break;
+    case 0x6B:
+    case 0x122:
+    case 0x123:
+    case 0x124:
+        break;
+    }
+}
+#endif
+
+/* NOT USED BY FILE 2: its own is in game/not_sorted_yet/motion_set9_and_room_records_f2.c. */
+/* Task of a character handing over an item (action 1 step 0x24): makes the item, says the character's line when it
+   is not our player, and removes the item when the action ends.
+   File 1 only. */
+void tick_item_action_nine_task(
+    ItemVoiceTask *task) {
+    DrawObjFull *p = task->who;
+    Tbl8 voices = D_006D79D0;
+
+    if (p->act[0] != 1 || p->act[1] != 0x24) {
+        task->step = 0xFF;
+    }
+    switch (task->step) {
+    case 0:
+        task->step++;
+        task->slot = p->useItem;
+        start_item_action_nine(task->slot);
+        if (is_session_offline() == 1) {
+            if (p->kind != 0) {
+                TimedText_ShowMode2For60(0);
+                request_actor_voice_stream(p, 0, voices.v[p->character]);
+            }
+        } else if (p->kind != gGame.playerNo) {
+            TimedText_ShowMode2For60(0);
+            request_actor_voice_stream(p, 0, voices.v[p->character]);
+        }
+        break;
+    case 1:
+        break;
+    default:
+        if (task->slot != 0) {
+            ItemSlot_RemoveActor(task->slot);
+        }
+        Task_Free(task);
+        break;
+    }
+}
+
+/* Clears bit n + 28 of D_003938E8.
+   Both games. */
+void Render_ClearUpperMaskBit(s32 n) {
+    D_003938E8[0] &= ~(0x1000 << (n + 0x10));
+}
+
+/* Sets bit n + 28 of D_003938E8.
+   Both games. */
+void Render_SetUpperMaskBit(s32 n) {
+    D_003938E8[0] |= 0x1000 << (n + 0x10);
+}
+
+

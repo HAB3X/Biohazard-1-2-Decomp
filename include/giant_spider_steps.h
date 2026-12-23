@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > giant_spider_steps.h */
 #ifndef GIANT_SPIDER_STEPS_H
 #define GIANT_SPIDER_STEPS_H
 

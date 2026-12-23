@@ -1,4 +1,4 @@
-/* FILE 1 ONLY | online > game session > netaq_ptr_tables_f1.c */
+/* FILE 1 JP/US ONLY | online > game session > netaq_ptr_tables_f1.c */
 /* NETAQ.BIN: initialized online game session pointer tables. */
 #include "common.h"
 #include "src/online/game_session/netaq_ptr_tables_f1.h"
@@ -8,12 +8,5 @@ u32 D_00824580[12] = {
     (u32)D_008246C0, (u32)D_008246D0, (u32)D_008246D8, 0x00000000U, 0x00000000U, 0x00000000U,
 };
 
-u32 D_008246F0[12] = {
-    0x008201BCU, 0x008201E8U, 0x0082024CU, 0x0082025CU, 0x00820548U, 0x0082026CU, 0x00820298U, 0x008202C0U,
-    0x00820548U, 0x00000000U, 0x00000000U, 0x00000000U,
-};
-
-u32 D_00824720[12] = {
-    0x00820548U, 0x00820130U, 0x00820130U, 0x00820130U, 0x00820130U, 0x00820154U, 0x00820180U, 0x008203DCU,
-    0x008204E8U, 0x00820530U, 0x25204F52U, 0x00000064U,
-};
+/* The debug line dispatch_received_control_channel shows (aq09.c). */
+char D_00824748[8] = "RO %d";

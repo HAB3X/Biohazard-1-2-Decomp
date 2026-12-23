@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > func_00BACBE0.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BACBE0.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    SSLCERT_STORE_CTX_set_error: calls the certificate provider's function in slot 49 (SSL-C installs
    X509_STORE_CTX_set_error there, in SSLCERT_normal_setup); without one it reports a missing callback.

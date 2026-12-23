@@ -4,21 +4,23 @@
 #include "common.h"
 #include "sgltext.h"
 #include "options.h"
+#include "collection_f2.h"
+#include "gamedecl.h"
+#include "engine_sound_decls.h"
+#include "engine_text_decls.h"
+#include "menus_character_select_decls.h"
+#include "menus_results_decls.h"
+#include "shared_decls.h"
+#include "menus_results_types.h"
+#include "game_enemies_neptune_shark_decls.h"
+#include "src/engine/memory_cards/save_work.h"
+#include "cri/string_2.h"
+#include "online_game_session_decls.h"
+#include "results_f1_decls.h"
+#include "enums/scenario.h"
 
 /* The seven counts the page reads by the setting (D_0023B9A8). */
-typedef struct {
-    s8 v[7];
-} StatsCopy;
 
-extern StatsCopy D_0023B9A8;
-extern char *D_0023B998;                /* the last line's text */
-extern s32 D_0023BE14;
-extern u32 D_0083A830[];
-extern u32 D_0083A834[];
-extern u32 D_0083A838[];
-extern u32 D_0083A83C[];
-extern SglSprite D_0083A840[];          /* per chapter, its title */
-extern SglSprite D_0083A8B0[];
 SglSprite D_0083A9C0[8] = {
     { 101, 0, 0, 71, 140, 403, 16 },
     { 101, 0, 0, 71, 164, 403, 16 },
@@ -55,12 +57,6 @@ SglSprite D_0083AA20[24] = {
     { 25, 0, 0, 200, 328, 360, 32 },
     { 24, 0, 0, 560, 328, 16, 32 },
 };
-extern SglSprite D_0083AB40[];
-extern SglSprite D_0083AB4C[];
-extern SglSprite D_0083AB58[];
-extern SglSprite D_0083AB9C[];
-extern SglSprite D_0083ABA8[];
-extern SglSprite D_0083ABB8[];
 SglPos D_0083ABD0[12] = {
     { 80, 138 }, { 80, 162 }, { 80, 186 }, { 80, 210 }, { 80, 234 }, { 80, 258 },
     { 86, 282 }, { 288, 282 }, { 200, 332 }, { 0, 0 }, { 0, 0 }, { 0, 0 },
@@ -69,62 +65,14 @@ SglPos D_0083AC00[12] = {
     { 464, 138 }, { 464, 162 }, { 464, 186 }, { 464, 210 }, { 474, 234 }, { 424, 235 },
     { 464, 234 }, { 464, 258 }, { 348, 332 }, { 0, 0 }, { 0, 0 }, { 0, 0 },
 };
-extern char D_0083B6B8[];
-extern char D_0083B6C0[];
 char D_0083B6D0[] = "RANK %c  %02d:%02d:%02d";
 char D_0083B6E8[] = "%1d       ";
-extern char D_0083B6F8[];
 char D_0083B700[] = "    %1d\220l";
-extern char D_0083B710[];
 char D_0083B718[] = "%8d pts.";
-extern s8 D_0048C007[];
-extern u8 gGameDifficulty[];
-extern u8 D_0048AEA9[];
-extern u8 D_00477968[];
-extern u16 D_00477984[];
-extern u8 D_00389694[];
-extern u8 D_00389695[];
-extern u8 D_003896A5[];
-extern u8 D_003896A6[];
-extern u8 D_003896A7[];
-extern s32 D_00389654[];
-extern s32 gMenuPad[];                /* the pad's buttons pressed */
-extern s32 D_003063F8[];                /* and repeating */
-extern s32 D_00306500[];
-extern u16 gOptionsScenario[];                /* the stage's number */
 s32 D_0083B030[20] = {
     1, 35, 28, 2, 41, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 };
-extern u32 gScoreRecords[];
-extern s32 D_0048BF78[];                /* the play time in frames */
-extern u16 D_0048AC10[];
-
-u32 strlen(const char *s);
-s32 sprintf(char *s, const char *fmt, ...);
-void flSetRenderState(s32 state, u32 value);
-void draw_single_sprites(SglSprite *s, s32 n, u32 color, s32 opaque);
-void draw_menu_backdrop_and_border(void);
-void draw_animated_cursor(void);
-void set_font_square_size(s32 size);
-void set_active_font_cursor_xy(s32 x, s32 y);
-void set_active_font_draw_order(s32 z);
-void set_active_font_palette_index(s32 clut);
-void set_active_font_packed_rgba(u32 color);
-void draw_text_at_cursor(char *s);
-char **get_results_heading_group(s32 a);
-char *get_scenario_name(u8 a);
-char *get_alternate_character_name(u16 a);
-char *get_mode_and_difficulty_label(s32 a);
-u16 find_single_picture_index(u16 a);
-u8 func_0034D570(void);
-s8 func_0034CF90(void);
-void start_ADXT_archive_member(s32 ch, s32 member, s32 c);
-void request_bank_twelve_sound_by_event(s32 event);
-void stop_three_stream_channels(void);
-void release_assets_by_key_range(s32 lo, s32 n);
-void draw_single_item_list_page(void);
-void draw_results_note(void);
 
 /* Draws the stats page: its pictures, the six headings and two more by whether they are on, and nine values.
    File 1 only. */
@@ -138,7 +86,7 @@ void draw_single_stats_page(void) {
     u16 id;
     StatsCopy copy;
     s32 y;
-    char buf[0x40];
+    char buf[64];
     char **head;
     s32 x;
 
@@ -226,7 +174,7 @@ void draw_single_stats_page(void) {
             break;
         case 2:
             text = buf;
-            sprintf(text, D_0083B6C0, func_0034D570());
+            sprintf(text, D_0083B6C0, Score_GetEventsFoundPercent());
             break;
         case 3:
             text = buf;
@@ -238,7 +186,7 @@ void draw_single_stats_page(void) {
             break;
         case 4:
             text = buf;
-            sprintf(text, D_0083B6E8, func_0034CF90());
+            sprintf(text, D_0083B6E8, Players_CountInPlay());
             break;
         case 5:
             set_font_square_size(0x12);
@@ -271,12 +219,12 @@ void draw_single_stats_page(void) {
     flSetRenderState(0x6C, 1);
 }
 
+#pragma push
+#pragma optimization_level 4
 /* One step of the results screen after a game: the stats and item pages (scrolled with up and down), then each note
    found, then the close (1 when it is done).
    File 1 only. */
 /* match: only -O4 allocates the CSE'd work pointer's register as the original does. */
-#pragma push
-#pragma optimization_level 4
 s32 run_results_screen(void) {
     s32 i;
     s32 n;
@@ -347,7 +295,7 @@ s32 run_results_screen(void) {
                 gSglText->nfound++;
             }
         }
-        if (gOptions.scenario == 0x29) {
+        if (gOptions.scenario == SCENARIO_DECISIONS_DECISIONS) {
             start_ADXT_archive_member(0, 0x3B, 0);
         } else {
             start_ADXT_archive_member(0, 0x3A, 0);

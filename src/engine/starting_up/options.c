@@ -8,26 +8,26 @@
 #include "game.h"
 #include "object.h"
 #include "vu0.h"
+#include "actor_step.h"
+#include "engine_controllers_and_keyboard_decls.h"
+#include "engine_sound_decls.h"
+#include "engine_starting_up_decls.h"
+#include "offline_mode_decls.h"
+#include "online_game_session_decls.h"
+#include "cri/adx_ps2.h"
+#include "game_setup.h"
+#include "scissortail.h"
+#include "engine_starting_up_types.h"
+#include "enums/actor_type.h"
 
-typedef struct {
-    s32 target;
-    u8 pad[0x14];
-} AdxStreamTarget;
-extern AdxStreamTarget D_0029B068[];
 s32 ADXT_GetNumFiles(void *adxt);
 void ADXT_SetSeamlessLp(void *adxt, s32 n);
 void ADXT_StartSeamless(void *adxt);
 
-void func_00821400(s32 player, s32 a, s32 b);
-s32 func_00821C30(s32 player);
-s32 func_008214A0(s32 player);
-s32 func_00821C80(s32 player);
-s32 func_008214F0(s32 player);
 s32 get_session_mode_byte(void);
 s32 set_stream_channel_level(s32 n, s32 vol);
 
 s32 disabled_feature_query_zero(s32 id);
-s32 lookup_sound_archive_name(const char *name);
 s32 ADXT_EntryAfs(void *adxt, s32 pt, s32 fid);
 
 extern u8 D_48C001[], D_48C002[], D_48C003[], D_48C004[], D_48C005[]; /* (SUBMAIN.BIN) */
@@ -36,31 +36,7 @@ extern s8 gSavedOptions[0x10];        /* options as saved */
 s8 D_00231B30[16] = { 0, 7, 7, 0, 1, -128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 void func_001B6970(void);
-extern s32 D_0028216C[];
-extern s32 D_00282170[];
-s32 SdrSeMasterVol(u16 vol);
-s32 SdrMasterVol(u8 ch, u16 vol);
-s32 SdrAllMute(s32 mute);
-s32 SdrSetOutputMode(s32 on);
-extern s32 D_0023BB0C;   /* everything muted */
-void ADXT_SetOutputMono(int flag);
 
-/* The ADX streams: 0 BGM, 1 and 2 sound effects. */
-typedef struct {
-    s8 paused;     /* 0x00: 1 while the stream is paused */
-    s8 nch;        /* 0x01 */
-    s8 wait;       /* 0x02: started paused, waiting for the go */
-    s8 started;    /* 0x03 */
-    s32 vol;       /* 0x04 */
-    s32 target;    /* 0x08 */
-    f32 speed;     /* 0x0C: volume fade per frame */
-    f32 fvol;      /* 0x10 */
-    s32 limit;     /* 0x14: the fade stops here */
-} AdxStream;
-
-extern s32 D_0029B050[3];
-extern AdxStream gAdxStreams[3];
-extern void *D_0029B0A8[4];      /* work areas */
 extern void *gAdxt[3];      /* ADXT handles */
 s32 D_00216570[128] = {
     -10000, -3612, -3260, -3010, -2816, -2658, -2524, -2408,
@@ -82,11 +58,6 @@ s32 D_00216570[128] = {
 };
 void clear_all_four_room_sound_work_records(void);
 extern u8 gRoomSounds[0xF0];
-extern s32 D_0023BB10;   /* streams created */
-extern u32 D_0023BB18[2]; /* sized, so it is addressed through $gp */
-extern s8 D_00239F50[3]; /* channels per stream */
-void push_front_arena_checkpoint(u32 *mark);
-u32 alloc_front_arena_bytes(u32 size);
 void ADXT_SetAutoRcvr(void *adxt, s32 n);
 
 /* ADXT_CALC_WORK for one stream: input buffer for 1.2 MB (stereo) or 0.6 MB (mono) a second,
@@ -97,7 +68,6 @@ void ADXT_SetAutoRcvr(void *adxt, s32 n);
 #define ADXT_OBUF_BYTES(nch) (0x2060 * (nch) * sizeof(s16))
 #define ADXT_WORK_BYTES(nch, nstm, sfreq) (ADXT_IBUF_BYTES(nch, nstm, sfreq) * 1 + ADXT_OBUF_BYTES(nch) + 64)
 
-s32 lookup_sound_archive_name(const char *name);
 s32 disabled_feature_query_zero(s32 slot);
 
 /* Stops stream n. */
@@ -109,8 +79,6 @@ typedef struct {
 extern AdxStreamStarted D_0029B063[3];
 #endif
 
-extern u32 D_0023BE14;          /* players */
-extern u8 D_00476DC5[];         /* per player: a pending reset (D_00470090 + 0x6D35) */
 extern u8 D_00470090[];
 
 typedef struct {
@@ -118,46 +86,21 @@ typedef struct {
     u8 pend;
 } PendAt;
 
-extern DrawObjFull gPlayers[];
 void func_00540750(DrawObjFull *o);
 void func_008201D0(s32 a);    /* SINGLE.BIN */
-void func_00821B50(s32 a);    /* NETAQ.BIN */
-void func_00820200(void);     /* SINGLE.BIN */
 void func_00821D60(void);     /* NETAQ.BIN */
-void func_00820820(void);     /* SINGLE.BIN */
-void func_00822760(void);     /* NETAQ.BIN */
-s32 func_00821750(void);      /* SINGLE.BIN */
 s32 func_00820F20(void);      /* NETAQ.BIN */
-s32 func_00821D00(s32 i);     /* SINGLE.BIN */
 s32 func_00821570(s32 i);     /* NETAQ.BIN */
 void func_00821170(s32 to, void *msg, s32 kind, s32 a3);  /* SINGLE.BIN */
-void func_00820860(s32 to, void *msg, s32 kind, s32 a3);  /* NETAQ.BIN */
-void func_00821B10(s32 player, s32 a, s32 b);  /* SINGLE.BIN */
-void func_008212F0(s32 player, s32 a, s32 b);  /* NETAQ.BIN */
-s32 func_00821D20(s32 room);   /* SINGLE.BIN */
-s32 func_00821590(s32 room);   /* NETAQ.BIN */
-void func_00820F30(void);     /* NETAQ.BIN */
 void func_00821950(u8 player, s32 a, s32 b);  /* SINGLE.BIN */
 void func_00821130(u8 player, s32 a, s32 b);  /* NETAQ.BIN */
-void func_00820AA0(void);     /* SINGLE.BIN */
-void func_008229C0(void);     /* NETAQ.BIN */
-void ADXM_ExecMain(void);    /* CRI ADX: run the server */
 extern u16 D_0023BBA0; /* random seed (game) */
-extern u16 D_0023BB9C; /* random seed (sounds, effects) */
-extern u8 D_0023BB28;
-extern s32 D_0048BFB4[]; /* the music on each stream */
 s32 start_ADXT_archive_member(s32 n, s32 fid, s32 ptid);
 s32 ADXT_GetOutPan(ADXT adxt, s32 a);
 s32 ADXT_GetErrCode(ADXT adxt);
 s32 restore_channel_level_and_unpause(s32 n);
 s32 request_stream_or_prior_transition(s32 n, s32 bgm, s32 c);
-extern s32 *D_00217084[]; /* gSoundFalloffTables[1] */
 s32 compute_placed_sound_volume_pan(f32 *pos, s32 *tbl, s32 *vol, s32 *pan);
-extern char D_00231B18[];
-extern char D_00231FB0[]; /* "vo001%02d.afs" */
-s32 request_voice_archive_member(s32 player, s32 kind);
-extern s8 gPlayerCount;
-s32 is_pad_connected(s32 pad);
 extern s8 gCharacterPads[8]; /* per character: its pad */
 
 /* A sound at a place (an SE on bank 2, or music on stream 1): its volume and pan follow the
@@ -192,11 +135,6 @@ typedef struct {
 extern s8 D_00239F90[8];
 extern s32 *gSoundFalloffTables[];
 extern f32 gViewMatrix[16]; /* the camera's view matrix */
-extern f32 D_00239CFC;
-void flSetRenderState(s32 cmd, u32 arg);
-f32 Math_SafeSqrt(f32 x);
-s32 play_bank_sound(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2, s32 flag);
-s32 change_bank_sound(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2);
 
 /* Puts each saved option back in range: an invalid button layout, sound or vibration flag, volume, screen offset
    or brightness is reset.
@@ -245,6 +183,8 @@ void func_001B6970(void) {
 #define func_001B6990 func_001B7A80
 void func_001B7A80(s32 id);
 #else
+/* An empty function (File 1's copy).
+   File 1 only. */
 void func_001B6990(s32 id) {
 }
 #endif
@@ -256,7 +196,7 @@ void store_screen_adjust(s32 x, s32 y) {
     D_00282170[0] = y & ~1;
 }
 
-/* Stores two GS words.
+/* Moves the picture by the screen adjustment x, y: it only passes them to store_screen_adjust.
    Both games. */
 void set_screen_adjust(s32 x, s32 y) {
     store_screen_adjust(x, y);
@@ -556,7 +496,7 @@ s32 stop_stream_channel(s32 n) {
 
 /* Lets go of stream n.
    Both games. */
-void stop_stream_channel_after_backend_noop(s32 n) {
+void Stream_StopChannel(s32 n) {
     if (disabled_feature_query_zero(0xE) == 0) {
         if (gAdxt[n] != NULL) {
             ADXT_ReleaseSeamless(gAdxt[n]);
@@ -713,7 +653,7 @@ s32 is_session_offline(void) {
 /* Whether player o is played here: offline the first (the others are partners), online ours.
    Both games. */
 s32 is_locally_controlled_actor(DrawObjFull *o) {
-    if (o->type != 0) {
+    if (o->type != ACTOR_TYPE_PLAYER) {
         return 0;
     }
     if (is_session_offline() == 1) {
@@ -729,7 +669,7 @@ s32 is_locally_controlled_actor(DrawObjFull *o) {
 /* Whether o (type 0) is a character other than the first while offline.
    Both games. */
 s32 is_secondary_actor_in_mode_zero(DrawObjFull *o) {
-    if (o->type != 0) {
+    if (o->type != ACTOR_TYPE_PLAYER) {
         return 0;
     }
     if (is_session_offline() == 1) {
@@ -764,7 +704,7 @@ void run_pending_player_resets(void) {
 
 /* Sends a message to the others (offline: to the partners' code).
    Both games. */
-void func_001AF000(s32 to, void *msg, s32 kind, s32 a3) {
+void Session_SendMessage(s32 to, void *msg, s32 kind, s32 a3) {
     switch (get_session_mode_byte()) {
     case 0:
         func_00821170(to, msg, kind, a3);
@@ -1158,7 +1098,7 @@ s32 request_actor_voice_stream(DrawObjFull *o, s32 unused, s32 id) {
         return -1;
     }
     c = 5;
-    if (o->type == 0) {
+    if (o->type == ACTOR_TYPE_PLAYER) {
         c = o->kind;
     }
     if (gGame.unkA1[c] == 0) {
@@ -1209,7 +1149,7 @@ void start_owned_e3_mix_adx_on_channel_zero(void) {
 /* Player p's voice archive (the name it builds is left unused).
    File 1 only. */
 void load_voice_archive_slot(s32 player, s32 kind) {
-    char name[0x100];
+    char name[256];
 
     if (player < 5) {
         sprintf(name, D_00231FB0, kind);
@@ -1230,7 +1170,7 @@ void set_object_pad(DrawObjFull *obj, s8 pad) {
 
 /* Each character in the game is handed its pad.
    Both games. */
-void func_001AFBB0(void) {
+void Players_AssignPads(void) {
     s8 pad;
     s8 n;
     DrawObjFull *obj;
@@ -1372,14 +1312,6 @@ void service_room_sound_spatial(PlacedSound *s) {
     }
 }
 
-/* A second view of gAdxStreams's volumes, read through their own symbol. */
-typedef struct {
-    s32 vol;
-    u8 pad[0x14];
-} AdxStreamVol;
-
-extern AdxStreamVol D_0029B064[];
-
 /* Resets stream n's volume level and takes it out of the paused state.
    Both games. */
 s32 restore_channel_level_and_unpause(s32 n) {
@@ -1437,9 +1369,10 @@ s32 test_any_room_owner_by_session_mode(s32 player) {
     }
 }
 
-/* Copies the settings the save keeps into gSavedOptions.
+/* Copies the current settings the save keeps (sound, volumes, buttons, vibration, brightness, screen position) from
+   gOptions into gSavedOptions, ready to be saved.
    Both games. */
-void copy_saved_settings(void) {
+void Options_CopyToSave(void) {
     u8 a = gOptions.sound;
     u8 b = gOptions.bgmVol;
     u8 c = gOptions.seVol;

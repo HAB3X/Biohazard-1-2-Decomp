@@ -4,7 +4,7 @@
    gRoomState[room][col] is one 16-bit word per room and column, with one bit per door or switch number (0 to 15) of
    the room. What the columns hold, as the code reads them:
      0 open (probably)                      3 in use: set at both ends of a door while someone goes through
-     1 seen or used (not read here)         4 a switch is on (Switch_ShowState)
+     1 seen or used (not read here)         4 a switch is on (Switch_PlayByFlag)
      2 locked (Door_SetLockedTold)          5 not known; a set bit stops a lock-pick from wearing the lock down
    FlagWord_Set and FlagWord_Clear change one bit; the ...Told versions also send it to the other players
    (Net_SendFlagWord).
@@ -25,23 +25,18 @@
 #include "options.h"
 #include "savedtarget.h"
 #include "gamedecl.h"
-#include "item_ids.h"
+#include "enums/item_id.h"
+#include "enemy_ai.h"
+#include "game_flow_flags_and_messages_decls.h"
+#include "door_flags_decls.h"
 
 extern u8 D_004747C0[][0x60];   /* per door: its record (byte 1 is set when it is a door the player stands at) */
 extern u8 D_004747CB[];         /* per switch (0x60 apart): a flag the switch animation clears */
-extern u8 D_00472F10[];         /* per door model: its kind (0 or 1) */
-extern u16 gOptionsRoom[];
 extern u16 gRoomItemId[][30];   /* per room item: its item id first */
-extern u8 gGameDifficulty[];
 extern s16 *D_006E3850[];       /* per difficulty: the lock-pick limits */
-u16 random_number(s32 n);
-void Net_SendFlagWord(s32 row, s32 bit, s32 on, s32 col);
-void *create_callback_task(void *owner, void *fn);
-void bind_model_slot_to_external_pose_and_copy_current_pose(s32 slot, void *pose);
-void *Zone_FindDoor(u8 id);
-void Overlay_EmptyStub(void);
-void start_switch_anim_1d(s32 a);
-void start_switch_anim_c(s32 a);
+void bind_model_slot_to_pose(s32 slot, void *pose);
+void start_switch_motion_1d(s32 a);
+void start_switch_motion_c(s32 a);
 
 /* The task Door_SetLockedAndBindPose creates. */
 typedef struct {
@@ -102,7 +97,7 @@ void Door_ClearInUseTold(u8 row, u8 bit) {
    in the current room and, when the door's zone has kind 0, of the door the zone leads to (zone members unk44 and
    unk48: the room and the door number there); also clears our player's D_00476DC5.
    Both games. */
-void func_00540750(u8 *o) {
+void Door_ReleaseForPlayer(u8 *o) {
     u8 *z;
 
     if (o[3] == gGame.playerNo) {
@@ -123,7 +118,7 @@ void Actor_QueueReaction(DrawObjFull *o, u8 code) {
 }
 
 /* Ends a character's interaction at a door when the door has a record: clears the in-use bits of the door and of the
-   one it leads to (as func_00540750 does), then queues reaction 0x12.
+   one it leads to (as Door_ReleaseForPlayer does), then queues reaction 0x12.
    Both games. */
 void Door_EndInteraction(DrawObjFull *o) {
     u8 *d;
@@ -168,9 +163,9 @@ void Actor_QueueDoorReaction(DrawObjFull *o) {
 
 #ifndef VERSION_F2
 /* Plays switch `chan` of the room as its flag says (bit `chan` of column 4): animation 0x1D when it is set, 0xC when
-   it is clear. Only the current room's switches play. File 1 only.
+   it is clear. Only the current room's switches play.
    File 1 only. */
-void Switch_ShowState(u8 room, s32 chan) {
+void Switch_PlayByFlag(u8 room, s32 chan) {
     u16 w;
 
     if ((u8)chan < 0x10) {
@@ -178,11 +173,11 @@ void Switch_ShowState(u8 room, s32 chan) {
         if (w & (1 << (u8)chan)) {
             if (room == gOptions.room) {
                 D_004747CB[(u8)chan * 0x60] = 0;
-                start_switch_anim_1d(chan);
+                start_switch_motion_1d(chan);
             }
         } else if (room == gOptions.room) {
             D_004747CB[(u8)chan * 0x60] = 0;
-            start_switch_anim_c(chan);
+            start_switch_motion_c(chan);
         }
     }
 }
@@ -216,7 +211,7 @@ void Door_SetLockedAndBindPose(u8 room, u8 bit, s32 on) {
                 break;
             }
             if ((t = create_callback_task(NULL, Overlay_EmptyStub)) != NULL) {
-                bind_model_slot_to_external_pose_and_copy_current_pose(slot, t->pose);
+                bind_model_slot_to_pose(slot, t->pose);
                 t->slot = slot;
                 t->unk28 = 0;
                 t->kind = D_00472F10[(u8)slot];
@@ -227,7 +222,7 @@ void Door_SetLockedAndBindPose(u8 room, u8 bit, s32 on) {
 
 #ifndef VERSION_F2
 /* Returns the sound code for a door model slot (0: 0xB, 1: 0xD), plus 8 when the model's kind (D_00472F10) is 1. The
-   lock-pick action passes it to request_bank1_sound_no_owner. File 1 only.
+   lock-pick action passes it to request_bank1_sound_no_owner.
    File 1 only. */
 s32 Door_ChooseSoundCode(u8 sel, u8 slot) {
     s32 r = 0;
@@ -251,7 +246,8 @@ s32 Door_ChooseSoundCode(u8 sel, u8 slot) {
 }
 #endif
 
-/* How far one use of a lock-pick wears a lock down: a random number from 0 up to the limit that table D_006E3850 gives for
+/* How far one use of a lock-pick wears a lock down: a random number from 0 up to the limit that table D_006E3850 gives
+   for
    the game's difficulty (the low 2 bits), the row `base` and the kind of lock-pick the room item is (ITEM_LOCKPICK_I to
    ITEM_LOCKPICK_P); 0 for any other item. Door and zone lock code subtracts it from the lock's strength.
    Both games. */

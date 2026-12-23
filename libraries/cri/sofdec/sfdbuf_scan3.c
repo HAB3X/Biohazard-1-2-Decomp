@@ -32,7 +32,7 @@ int sfbuf_RingAddSub(SfdPly *h, int index, int len, int id) {
     if (moved < len) {
         rest = len - moved;
         if (sfbuf_MoveChunk(sj, id, rest) < rest) {
-            ret = sfd_ReportError(h, 0xFF00040B);
+            ret = SFLIB_SetErr(h, 0xFF00040B);
         }
     }
     if (id == 1) {

@@ -15,7 +15,7 @@ int SFD_SetCond__as_SFSET_SetCond(void *sfd, int index, int value) __asm__("SFSE
 int SFD_SetAudioCh(void *sfd, int value)  {
     SfdPly *h = sfd;
     if (SFLIB_CheckHn(h) != 0) {
-        return sfd_ReportError(0, 0xFF000145);
+        return SFLIB_SetErr(0, 0xFF000145);
     }
     SFD_SetCond__as_SFSET_SetCond(h, 30, value);
     return 0;

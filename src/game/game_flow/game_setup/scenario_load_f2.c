@@ -11,16 +11,11 @@
 #include "item.h"
 #include "vu0.h"
 #include "gamedecl.h"
+#include "game_rooms_objects_decls.h"
+#include "menus_inventory_map_and_files_decls.h"
+#include "game_game_flow_game_setup_f2_decls.h"
 
-void func_005BEF00(void);
-void Item_ReloadRoom(void);
-void RoomObj_LoadPlacementsF2(void);
-void load_cockpit_pictures(void);
-void load_door_records_f2(void);
-void clear_position_records_f2(void);
-void request_voice_member(s32 slot, s32 n);
-void set_background_colour(s32 n);
-void load_weapon_sound_bank(DrawObjFull *o);
+void WeaponSound_LoadBank(DrawObjFull *o);
 void load_character_voice_bank(DrawObjFull *o);
 
 /* Loads everything a scenario needs before it starts: the players' voices, models and motions, the item and room
@@ -41,19 +36,19 @@ void Scenario_LoadAllResources(void) {
     Effects_LoadTextureLists();
     func_005BEF00();
     for (obj = gPlayers, i = 0; i < (s32)D_0023BE14; i++, obj++) {
-        load_weapon_sound_bank(obj);
+        WeaponSound_LoadBank(obj);
         load_character_voice_bank(obj);
     }
-    func_001AFBB0();
-    reset_actor_progression_modifiers_for_configured_actor_count_candidate();
+    Players_AssignPads();
+    Players_ResetAllProgress();
     Item_ReloadRoom();
-    RoomObj_LoadPlacementsF2();
+    Grid_LoadPlacementsF2();
     decode_npc_set_file_to_spawns();
-    load_scenario_emd_records_and_expand_selected_spawn_group_candidate();
+    Placement_LoadEnemyList();
     load_room_script();
     Script_RunRoomRoutine1();
     load_single_player_script();
-    cache_ten_localized_resource_strings_in_bounded_slots_candidate();
+    Prompt_CachePromptStrings();
     load_scenario_message_binary();
     load_scenario_rtp_route_buffer();
     load_scenario_enemy_placement_epp();

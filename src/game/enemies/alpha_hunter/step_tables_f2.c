@@ -6,7 +6,7 @@
 EnemyStep D_0071CE80[11] = {
     func_005EA340,
     AlphaHunter_RunMoveActionF2,
-    (EnemyStep)AlphaHunter_RunTurnActionF2,
+    (EnemyStep)AlphaHunter_RunAttackActionF2,
     (EnemyStep)AlphaHunter_RunHurtActionF2,
     (EnemyStep)AlphaHunter_RunDownActionF2,
     (EnemyStep)AlphaHunter_RunHiddenActionF2,
@@ -22,7 +22,7 @@ EnemyStep D_0071CEB0[12] = {
     AlphaHunter_IdleF2,
     (EnemyStep)AlphaHunter_Roam,
     (EnemyStep)AlphaHunter_StandAndAimF2,
-    func_005EAAD0,
+    AlphaHunter_ChaseTarget,
     AlphaHunter_ApproachTarget,
     AlphaHunter_RunAfterTargetF2,
     func_005EAFE0,
@@ -33,14 +33,14 @@ EnemyStep D_0071CEB0[12] = {
     (EnemyStep)AlphaHunter_GlideToSentPose,
 };
 
-/* Turning. */
+/* Attacking. */
 ActorDStep jtbl_0071CEE0[6] = {
-    AlphaHunter_TurnAroundStep0F2,
-    AlphaHunter_TurnAroundStep1,
-    AlphaHunter_TurnAroundStep2F2,
-    AlphaHunter_TurnAroundStep3,
+    AlphaHunter_AttackStep0F2,
+    AlphaHunter_AttackStep1,
+    AlphaHunter_AttackStep2F2,
+    AlphaHunter_AttackStep3,
     func_005EBF50,
-    AlphaHunter_TurnAroundStep5,
+    AlphaHunter_AttackStep5,
 };
 
 /* After a hit. */
@@ -59,11 +59,11 @@ ActorDStep jtbl_0071CF00[10] = {
 
 /* Down. */
 ActorDStep jtbl_0071CF50[5] = {
-    func_005ED670,
+    AlphaHunter_LieDownPosture2F2,
     AlphaHunter_GetUpPosture2F2,
     AlphaHunter_LieDownPosture1F2,
     AlphaHunter_GetUpPosture1F2,
-    func_005EDBF0,
+    AlphaHunter_FadeOutAndRelocate,
 };
 
 /* Hidden. */
@@ -72,7 +72,7 @@ ActorDStep jtbl_0071CF70[7] = {
     AlphaHunter_HideF2,
     (ActorDStep)AlphaHunter_AppearAfterDelay,
     (ActorDStep)AlphaHunter_WaitForEventFlag,
-    func_005EE380,
+    AlphaHunter_RiseAndDropIn,
     func_005EE6E0,
     AlphaHunter_WaitForSetThenIdle,
 };

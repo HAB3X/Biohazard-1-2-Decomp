@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > caterpillar.h */
 #ifndef CATERPILLAR_H
 #define CATERPILLAR_H
 
@@ -36,17 +37,17 @@ extern u8 D_006D7542[];
 extern void (*gHitEffects[])(Thing *, s32);
 extern EnemySet gEnemySets[];
 
-void clear_active_byte_zero_for_both_actor_animation_track_banks(DrawObjFull *o);
+void Actor_ClearTrackRestartMarks(Actor *o);
 void Enemy_RunHitReaction(Thing *t, s32 a);
 void Player_CountHit(DrawObjFull *o);
 void *Enemy_FindAttacker(Thing *t);
 u16 return_cached_target_bearing_relative(DrawObjFull *o, u8 *t);
-s32 flip_cached_target_bearing_half_turn_and_return_signed16_candidate(Thing *t, Thing *target);
-void clear_class_zero_actor_d2c_word_candidate(DrawObjFull *o);
+s16 Enemy_BearingFromTarget(Thing *t, Thing *target);
+void Player_ClearFrameCounterD2C(DrawObjFull *o);
 s8 Nav_NeighbourToward(f32 *out, const f32 *pos, s8 from, s32 limit, s8 group, s16 ang);
 void Caterpillar_StartIdle(Thing *t);
 void Caterpillar_ChooseNext(Thing *t);
-s32 periodically_recompute_target_heading_and_return_limited_turn_step_candidate(Thing *t, SeePos *pos, s32 a, u16 view,
+s32 Enemy_TurnTowardPos(Thing *t, SeePos *pos, s32 a, u16 view,
                                                                                 s8 frames);
 
 #ifdef VERSION_F1

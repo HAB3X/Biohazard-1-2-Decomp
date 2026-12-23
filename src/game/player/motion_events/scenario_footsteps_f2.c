@@ -17,7 +17,7 @@ void Actor_SoundAtFrame(s32 frame, DrawObjFull *o, s32 a, s32 b, f32 speed);
 /* Footstep schedule of the two motions 0x64A and 0x64B.
    File 2 only. */
 void Char_PlayMotion64A64BFootsteps(DrawObjFull *o, f32 speed) {
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     case 0:
         break;
     case 0x64A:

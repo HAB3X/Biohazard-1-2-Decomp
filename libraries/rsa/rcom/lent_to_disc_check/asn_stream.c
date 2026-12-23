@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > rcom > lent to disc check > asn_stream.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > asn_stream.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (asn_stream.c). */
 
 // src: OPENBN ref/rcom-1.1.0/asn_stream.c

@@ -1,4 +1,4 @@
-// cc: ee-gcc2.96 -O2 -G0 -DXPT_TGT_EE -DTARGET_PS2
+// cc: ee-gcc2.96 -O2 -G0 -DTARGET_PS2
 /* BOTH GAMES | libraries > cri > adx > adx_mps2_0_adxm_goto_svr_border.c */
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/adx_mps2.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
@@ -38,6 +38,9 @@ void adxm_WakeupThread(Sint32 tid);
 
 extern char D_0021C138[];
 
+#ifdef NON_MATCHING /* adxm_goto_svr_border: 23 words off (62 for 54): without the empty while (0) after the last call
+   the compiler makes a tail call and lays the code out differently; nothing shows the original had one (the trick came
+   with the SF3 3rd Strike donor). Tried a plain call, a cast call with return, a return at the end */
 // src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_goto_svr_border
 void adxm_goto_svr_border(Sint32 tid, Sint32 priority)  {
     Sint32 var_s0;
@@ -62,13 +65,9 @@ void adxm_goto_svr_border(Sint32 tid, Sint32 priority)  {
 
         ChangeThreadPriority(tid, priority);
         adxm_SuspendThread(tid);
-
-        // block the tail call
-        while (0) {
-            // Do nothing
-        }
     }
 }
+#endif
 
 #if defined(TARGET_PS2)
 #else

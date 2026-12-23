@@ -4,6 +4,11 @@
 #include "common.h"
 #include "sce.h"
 #include "options.h"
+#include "gamedecl.h"
+#include "engine_files_and_disc_decls.h"
+#include "engine_movies_decls.h"
+#include "shared_decls.h"
+#include "cri/sifdev_2.h"
 
 #ifdef VERSION_F2   /* File 2's names for these */
 #endif
@@ -26,19 +31,11 @@ extern char gHddPathFmt[];   /* "hdd0:%s," */
 extern s32 gHddStatus;      /* the HDD's status: 0 ready, 1 not formatted, 2 unusable, 3 none */
 extern s32 gHddPartitionState;      /* the game's partition: 0 none, 1 ready, 2 out of date (a file differs) */
 extern s32 gFilesFromHdd;      /* files come from the HDD */
-extern u8 gFilesFromHddOption[];     /* (gOptions + 0xB7, past the struct as the header has it) */
 /* match: the original reaches the switch's first four bytes through four symbols of their own and the rest through
    a pointer; declared as one FileSourceSwitch the two functions come out shorter (tried) */
 extern u8 gFileSourceSwitch[], D_00306671[], D_00306672[], D_00306673[];
 extern s32 gFileSourceWanted[];    /* the source asked for (0 disc, 1 HDD) */
 
-s32 sceUmount(const char *name);
-s32 sceMount(const char *dev, const char *blockdev, s32 flag, void *arg, s32 len);
-s32 sceRemove(const char *path);
-void stop_three_stream_channels(void);
-void Movie_Destroy(void);
-void reset_host_file_system(const char *host, const char *prefix);
-void load_netbio_partitions(void);
 void switch_file_source_hdd_or_disc(s32 hdd);
 s32 delete_game_partition(void);
 s32 mount_hdd_partition_pfs0(s32 mode);

@@ -111,7 +111,7 @@ int InitTimer(int clock)  {
         timerCounters[i].next = &timerCounters[i + 1];
     }
     timerCounters[TIMER_COUNTERS - 1].next = 0;
-    _sceTimerAlarmInit();
+    _InitAlarm();
     handler = AddIntcHandler2(INTC_TIM2, (int (*)(int))cbTimerHandler, 0, 0);
     if (handler < 0) {
         return KE_NO_HANDLER;
@@ -340,37 +340,35 @@ int cbTimerHandler(int cause, void *arg, void *addr) {
     return 0;
 }
 
-static inline u_long readSystemTime(void)  {
-    u_long now;
-    __asm__(
-        ".set push\n.set noreorder\n"
-        "lwu %0,0(%1)\n"
-        "lw $8,0x10(%1)\n"
-        "ld $10,%2\n"
-        "andi $9,$8,0x800\n"
-        "beq $9,$0,1f\n"
-        "addiu $9,$0,2\n"
-        "lwu %0,0(%1)\n"
-        "daddiu $10,$10,1\n"
-        "1:\n"
-        "andi $8,$8,3\n"
-        "dsll $10,$10,16\n"
-        "movz $9,$0,$8\n"
-        "or %0,%0,$10\n"
-        "dsllv $9,$9,$8\n"
-        "dsllv %0,%0,$9\n"
-        ".set pop"
-        : "=&r"(now)
-        : "r"(0x10001000), "m"(g_Timer.overflows)
-        : "$8", "$9", "$10", "memory");
-    return now;
-}
+#ifdef NON_MATCHING /* readSystemTime: used only by the two drafts below */
+static inline u_long readSystemTime(void) {
+    u_long now = *(volatile unsigned int *)0x10001000;      /* timer 0's count */
+    unsigned int mode = *(volatile unsigned int *)0x10001010;      /* timer 0's mode */
+    u_long high = g_Timer.overflows;
+    int shift;
 
+    if (mode & 0x800) {                              /* it overflowed since the last interrupt */
+        now = *(volatile unsigned int *)0x10001000;
+        high++;
+    }
+    mode &= 3;
+    shift = mode != 0 ? 2 : 0;
+    now |= high << 16;
+    return now << (shift << mode);
+}
+#endif
+
+#ifdef NON_MATCHING /* iGetTimerSystemTime: matched only with readSystemTime written as one asm block of ordinary loads,
+   shifts and branches; readSystemTime is now plain C (timer 0's count, its overflow bit, the overflow count), which
+   differs throughout */
 // src: DW4 src/sony/libkernl/timer.c iGetTimerSystemTime
 u_long iGetTimerSystemTime(void)  {
     return readSystemTime();
 }
+#endif
 
+#ifdef NON_MATCHING /* GetTimerSystemTime: as iGetTimerSystemTime: 37 instructions for 31 with readSystemTime in plain C
+   */
 // src: DW4 src/sony/libkernl/timer.c GetTimerSystemTime
 u_long GetTimerSystemTime(void)  {
     u_long now;
@@ -379,6 +377,7 @@ u_long GetTimerSystemTime(void)  {
     if (intr) EIntr();
     return now;
 }
+#endif
 
 // src: DW4 src/sony/libkernl/timer.c iAllocTimerCounter
 int iAllocTimerCounter(void)  {
@@ -538,8 +537,8 @@ u_long SetTimerCount(int id, u_long count)  {
 }
 
 /* the system time at which a running counter would have read 0 */
-// src: DW4 src/sony/libkernl/timer.c isceTimerGetBaseTime
-u_long isceTimerGetBaseTime(int id)  {
+// src: DW4 src/sony/libkernl/timer.c iGetTimerBaseTime
+u_long iGetTimerBaseTime(int id)  {
     Counter *c = COUNTER_OF(id);
     if (id < 0 || (id & TIMER_ID_KEY_MASK) != c->key) return -1;
     if (c->flags & COUNTER_RUNNING) return c->base - c->count;
@@ -551,7 +550,7 @@ u_long GetTimerBaseTime(int id)  {
     int intr;
     u_long result;
     intr = DIntr();
-    result = isceTimerGetBaseTime(id);
+    result = iGetTimerBaseTime(id);
     if (intr != 0) {
         EIntr();
     }

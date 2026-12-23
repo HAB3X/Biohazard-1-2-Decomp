@@ -1,3 +1,10 @@
 config/progress/*.csv text eol=lf
-config/progress/manifest.json text eol=lf
+config/progress/manifest.json.gz binary
 tools/verify_retail.sh text eol=lf
+# Pages the tools write: when both sides of a merge or rebase changed one, keep the current side's copy (on a rebase,
+# hab3x's) instead of stopping on a conflict; tools/land.py writes them again on every landing. The `generated` driver
+# is set up by `python3 -I tools/hooks.py --install`; without it git merges these as text (docs/CHECKS.md, "Local hooks").
+docs/UNFINISHED.md merge=generated
+docs/unfinished/** merge=generated
+docs/ORIGINAL_BUGS.md merge=generated
+docs/VERSIONS.md merge=generated

@@ -19,6 +19,6 @@ extern int SFPLY_cond_dfl_guard[];
 // src: DW4 src/cri/sfdply.c sfply_ChkCondDfl
 void sfply_ChkCondDfl(void) {
     if (SFPLY_cond_dfl_guard[0] != 0x5A5A5A5A) {
-        sfd_ReportError(0, 0xFF000201);
+        SFLIB_SetErr(0, 0xFF000201);
     }
 }

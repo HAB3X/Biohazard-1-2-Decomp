@@ -1,5 +1,5 @@
-// cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > rcom > bn_mont_word.c */
+// cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > bn_mont_word.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_mont_word.c). BN_MONT_CTX_set_word: BN_MONT_CTX_set
    for the word method. The inverse is BN_mod_inverse_word on the low word, ri is 1, nwords is the word count of the
    modulus, RR is 2^(nwords * 64) mod N, and RR is padded with zero words up to nwords without changing its top. */

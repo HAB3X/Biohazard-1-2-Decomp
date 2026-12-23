@@ -1,21 +1,20 @@
+/* BOTH GAMES | include > npc.h */
 #ifndef NPC_H
 #define NPC_H
 
 #include "character.h"
 
 /* The people no one plays: survivors, guards and so on. Ten of them, in gNpcPool; what each is and wants comes from
-   its record in D_003614F0. */
+   its record in gNpcRecords. */
 #define ACTOR Npc
 typedef struct Npc {
 #define ACTOR_MODEL ObjModel
     union {
+        Actor actor;                 /* the members every actor has, as one type */
+        Person person;               /* and every person (character or NPC) */
         struct {
 #include "actor_fields.h"
-#ifdef VERSION_F1_PAL
-#define PAL_CHARACTER
-#endif
 #include "person_fields.h"
-#undef PAL_CHARACTER
     u8 unk_DA2[6];
     u8 unkDA8;                       /* 0xDA8 / 0xDAC */
     u8 unkDA9[VER(0xAF, 0xBB)];
@@ -28,7 +27,7 @@ typedef struct Npc {
     u8 unk_F78[60];
 #endif
     u8 held;                         /* 0xFB4 / 0xFD0 */
-    u8 slot;                         /* 0xFB5 / 0xFD1: its D_003614F0 record */
+    u8 slot;                         /* 0xFB5 / 0xFD1: its gNpcRecords record */
     u8 unkFB6;                       /* 0xFB6 / 0xFD2 */
     u8 way;                          /* 0xFB7 / 0xFD3: how it moves */
     s8 wayStep[4];                   /* 0xFB8 / 0xFD4 */
@@ -46,8 +45,11 @@ typedef struct Npc {
     u8 unkFD6;                       /* 0xFD6 / 0xFF2 */
     s8 unkFD7;                       /* 0xFD7 / 0xFF3 */
     f32 followDistance;              /* 0xFD8 / 0xFF4: how near it follows */
-    f32 walkGoal[3];                 /* 0xFDC / 0xFF8: where it walks to */
-    u8 unk_FE8[0xC];
+#ifdef VERSION_F2
+    u8 f2_unkFF8[0x4];               /* File 2 reads the way point at 0xFFC */
+#endif
+    f32 walkGoal[3];                 /* 0xFDC / 0xFFC: where it walks to */
+    u8 unk_FE8[VER(0xC, 0x8)];
     u16 walkHeading;                 /* 0xFF4 / 0x1010: the heading to end on */
     u8 findWho;                      /* 0xFF6 / 0x1012: who it looks for (a player number, character, NPC model...) */
     u8 unkFF7[0x28];
@@ -68,7 +70,7 @@ typedef struct Npc {
     f32 scriptGoal[3];               /* 0x1124 / 0x113C: where its scripted action ends */
     u8 unk1130[0x4];
     u8 unk1134[4];                   /* 0x1134 / 0x114C */
-    /* 0x1138 / 0x1150: a pack_actor_transition_selector_message_and_update_local_record_mirror_candidate
+    /* 0x1138 / 0x1150: a Npc_SendActionToOthers
        request pending */
     s8 unk1138;
     u8 unk1139;                      /* 0x1139 / 0x1151: its argument */

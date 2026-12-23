@@ -31,7 +31,7 @@ extern void VSync(void);
 extern long VSync2(void);
 
 // src: SYPHON src/lib/libgraph/libgraph_103228.c sceGsSyncV
-int sceGsSyncV(void)  {
+int sceGsSyncV(int mode)  {
     GsInfo3710 *g = sceGsGetGParam();
     long v;
     if (g->x8 == 0) {

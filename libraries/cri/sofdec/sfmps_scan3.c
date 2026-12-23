@@ -21,7 +21,7 @@ int SFD_SetElementOutSj(SfdPly *hn, int id, void *object, int (*cb)(void *obj, i
     SfdMpsPrm *prm;
 
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF000171);
+        return SFLIB_SetErr(0, 0xFF000171);
     }
     if ((unsigned int)(id - 0xBC) < 68) {
         prm = hn->trn[1].hn.mps;

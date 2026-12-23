@@ -4,7 +4,7 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/adx/obj_001493A0.gcc.c. */
 #define func_001493A0 ADXRNA_SetOutBalance
 #define func_001493A8 ADXRNA_SetOutVol
-#define func_0015D820 set_PS2RNA_clamped_volume_attenuation_candidate
+#define func_0015D820 set_PS2RNA_volume_clamped
 
 void func_0015D820(void *rna, int vol);
 

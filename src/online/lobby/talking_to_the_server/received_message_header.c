@@ -1,15 +1,14 @@
-/* BOTH GAMES | online > lobby > talking to the server > received_message_header.c */
+/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > talking to the server > received_message_header.c */
 /* NETWK.BIN: a message received from the lobby server: __cnetSub_RecvThreeData takes the code, category, sequence
  * number, size and result out of the header and runs the code's handler.
  *
  * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/lobby_net.c. */
 #include "capcom/lbnet.h"
 #include "capcom/lobby_net.h"
-
-extern LobbyHdr recv_header;
+#include "received_message_header_decls.h"
 
 /* Takes the code, category, sequence number, size and result out of the header received and runs the code's handler.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x00718AB0
 void __cnetSub_RecvThreeData(void) {
     u16 cmd;

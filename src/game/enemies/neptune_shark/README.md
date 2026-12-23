@@ -29,14 +29,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Neptune_SwimAndSpotTarget` | Action 5, step 1: swims toward its goal, turning around when the goal is behind it, and switches to attack when it spots the target within 500 units |
 | `Neptune_SwimRoute` | Action 1, steps 1 to 3: swims from route node to route node |
 
-### [neptune_shark_2_f1.c](neptune_shark_2_f1.c)
-
-**File 1 only.**
-
-| Function | What it does |
-|---|---|
-| `set_actor_6ce_descriptor_after_track_count_scan_candidate` | Starts a motion |
-
 ### [neptune_shark_actions_f1.c](neptune_shark_actions_f1.c)
 
 **File 1 only.**
@@ -73,6 +65,14 @@ Drafts that do not match the game yet: `Neptune_PickStartPosition`.
 | Function | What it does |
 |---|---|
 | `Neptune_TargetPlayerInAction21` | Makes the first of the four players that is in action 21 the shark's target; returns 1 when there is one |
+
+### [neptune_shark_start_motions_f1.c](neptune_shark_start_motions_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `start_motion_and_activate_banks` | Starts a motion |
 
 ### [neptune_shark_trigger_box_f1.c](neptune_shark_trigger_box_f1.c)
 

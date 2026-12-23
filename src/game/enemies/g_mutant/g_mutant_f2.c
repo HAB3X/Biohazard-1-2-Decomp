@@ -11,6 +11,11 @@
 #include "vu0.h"
 #include "enemy_update.h"
 #include "g_mutant.h"
+#include "caterpillar.h"
+#include "g_mutant_health.h"
+#include "game_enemies_g_mutant_decls.h"
+#include "enemy_splash.h"
+#include "enums/act_g_mutant.h"
 
 /* G-Mutant's own fields, and those thing.h has in another place for File 2. */
 typedef struct {
@@ -19,41 +24,30 @@ typedef struct {
     u8 padCC[0x1E8 - 0xCC];
     f32 unk1E8;              /* 0x1E8: the length of its motion */
     u8 pad1EC[0xC60 - 0x1EC];
-    f32 route[3];            /* 0xC60: thing.h's unkC44 */
+    f32 route[3];            /* 0xC60: enemy.h's goalPos */
     u8 padC6C[0xD32 - 0xC6C];
     u8 hitSide;              /* 0xD32: the side it was hit on */
     u8 padD33[0xD3F - 0xD33];
     u8 hurtMotion;           /* 0xD3F: which of the eight motions comes next */
     u8 padD40[0xD43 - 0xD40];
     u8 hidden;               /* 0xD43: its target was hidden last frame */
-} GMutant;
+} GGMutant;
 
-extern EnemySet gEnemySets[];
-extern u8 D_0023ACE8[8];
-extern u8 D_0023ACF0[8];
-extern f32 D_0023BF20;
-extern Thing *D_0023BF24;
-extern Thing *D_0023BF28; /* its target */
-extern s8 D_0023BF2C;
-extern s16 gLoopIndex; /* a shared loop counter */
-extern Thing *D_24B17C; /* who hit it */
-extern void (*D_006E0570[])(Thing *t); /* the steps of action 5 */
-extern void (*jtbl_00721290[])(Thing *); /* the steps of action 3 */
+extern Thing *gGMutantAttacker;
+extern Thing *gGMutantTarget; /* its target */
+extern Thing *gGMutantAttacker; /* who hit it */
 
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s8 n);
-void func_00340310(s32 x, s32 y, s32 z, f32 *m);
+void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void Vec3_Sub(f32 *out, const f32 *a, const f32 *b);
-u8 Nav_NeighbourToward(f32 *out, f32 *pos, s8 from, s32 limit, s8 group, s16 ang);
-u8 Nav_NextPoint(f32 *out, f32 *to, f32 *from);
-void *Enemy_FindAttacker(Thing *t);
-s32 Thing_IsPlayerHidden(Thing *t, s8 kind);
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed); /* > 0: the motion has ended */
+s8 Nav_NextPoint(f32 *out, f32 *to, f32 *from);
+u8 Enemy_IsPlayerHidden(Thing *t, s8 kind);
+s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed); /* > 0: the motion has ended */
 
 /* Returns its argument; it exists only so the position loads before the velocity, as in the original.
    File 2 only. */
 /* match: identity helper plus a named local make y and z load the position before the velocity (the original adds in
    that order) */
-static inline f32 F32Val(f32 v) {
+static inline f32 Identity_F32(f32 v) {
     return v;
 }
 
@@ -73,9 +67,9 @@ void GMutant_MoveStep5(Thing *t) {
         }
         break;
     case 1:
-        if (!(t->layers[0].frame < ((GMutant *)t)->unk1E8)) {
+        if (!(t->layers[0].frame < ((GGMutant *)t)->unk1E8)) {
             t->parts[33] |= 1;
-            if (t->act[0] == 1) {
+            if (t->act[0] == G_MUTANT_ACT_MOVE) {
                 GMutant_StartNextPatternStep(t);
                 return;
             }
@@ -105,9 +99,9 @@ void GMutant_AttackStrike(Thing *t) {
         GMutant_SetMotion(t, 8, 0, 0.0f, 10.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, D_0023BF20) > 0) {
+        if (Actor_AdvanceMotionTracks(t, D_0023BF20) > 0) {
             t->parts[33] |= 1;
-            if (t->act[0] == 1) {
+            if (t->act[0] == G_MUTANT_ACT_MOVE) {
                 GMutant_StartNextPatternStep(t);
             } else {
                 GMutant_ChooseNext(t);
@@ -122,7 +116,7 @@ void GMutant_AttackStrike(Thing *t) {
 void GMutant_Hurt(Thing *t) {
     t->parts[33] |= 1;
     gEnemySets[t->set].dead |= 0x10;
-    D_24B17C = t->attacker;
+    gGMutantAttacker = t->attacker;
     jtbl_00721290[t->act[1]](t);
 }
 
@@ -130,7 +124,7 @@ void GMutant_Hurt(Thing *t) {
    was hit on, until the wait is over, then motion 0x15 or 0x16, and picks the next action.
    File 2 only. */
 void GMutant_Stagger(Thing *t) {
-    GMutant *g = (GMutant *)t;
+    GGMutant *g = (GGMutant *)t;
     s32 motion;
 
     switch (t->act[2]) {
@@ -140,8 +134,8 @@ void GMutant_Stagger(Thing *t) {
         t->tellOthers = 0x11;
     /* falls through into step 0 */
     case 0:
-        D_0023BF24 = Enemy_FindAttacker(t);
-        t->attacker = D_0023BF24;
+        gGMutantAttacker = Enemy_FindAttacker(t);
+        t->attacker = gGMutantAttacker;
         GMutant_RunHitEffect(t);
         t->act[2] = 1;
         for (gLoopIndex = 0; gLoopIndex < t->anims->per; gLoopIndex++) {
@@ -155,7 +149,7 @@ void GMutant_Stagger(Thing *t) {
         GMutant_SetMotion(t, motion, 0, 0.0f, 0.0f);
         break;
     case 1:
-        D_0023BF2C = tick_actor_animation_tracks_candidate(t, 1.0f);
+        D_0023BF2C = Actor_AdvanceMotionTracks(t, 1.0f);
         if (--*(s16 *)t->unk10 <= 0) {
             t->act[2]++;
             motion = 0x16;
@@ -166,7 +160,7 @@ void GMutant_Stagger(Thing *t) {
         }
         break;
     default:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             GMutant_ChooseNext(t);
         }
         break;
@@ -177,10 +171,10 @@ void GMutant_Stagger(Thing *t) {
    toward it while the target is hidden (a new one within 40 units of the last, or after 600 frames).
    File 2 only. */
 void GMutant_FollowTarget(Thing *t) {
-    GMutant *g = (GMutant *)t;
+    GGMutant *g = (GGMutant *)t;
 
     if (t->target != NULL) {
-        if (Thing_IsPlayerHidden(t, D_0023BF28->kind)) {
+        if (Enemy_IsPlayerHidden(t, gGMutantTarget->kind)) {
             if (g->hidden != 0) {
                 if (--*(s16 *)t->unk10 <= 0) {
                     t->targetDist = 0.0f;
@@ -190,7 +184,7 @@ void GMutant_FollowTarget(Thing *t) {
             }
             if (t->targetDist <= 40.0f) {
                 t->node = t->nextNode;
-                t->nextNode = Nav_NextPoint(g->route, D_0023BF28->pos, t->pos);
+                t->nextNode = Nav_NextPoint(g->route, gGMutantTarget->pos, t->pos);
                 *(s16 *)t->unk10 = 600;
             }
             g->hidden = 1;
@@ -198,8 +192,8 @@ void GMutant_FollowTarget(Thing *t) {
             return;
         }
         g->hidden = 0;
-        g->route[0] = D_0023BF28->pos[0];
-        g->route[2] = D_0023BF28->pos[2];
+        g->route[0] = gGMutantTarget->pos[0];
+        g->route[2] = gGMutantTarget->pos[2];
     }
     D_006E0570[t->act[1]](t);
 }
@@ -222,7 +216,7 @@ void GMutant_FollowStep2(Thing *t) {
         }
         break;
     case 1:
-        if (--*(s16 *)t->unkC <= 0 && !(t->layers[0].frame < ((GMutant *)t)->unk1E8)) {
+        if (--*(s16 *)t->unkC <= 0 && !(t->layers[0].frame < ((GGMutant *)t)->unk1E8)) {
             GMutant_StartFollowPattern(t);
         }
         break;
@@ -233,17 +227,17 @@ void GMutant_FollowStep2(Thing *t) {
 /* Moves the G-Mutant by what its motion moves it this frame, turned and scaled as it is.
    File 2 only. */
 void GMutant_MoveByMotionStep(Thing *t) {
-    GMutant *g = (GMutant *)t;
+    GGMutant *g = (GGMutant *)t;
     f32 m[16];
     f32 s[16];
     f32 py;
     f32 pz;
 
     flmatInit(m);
-    if (t->act[0] == 3 && t->act[1] == 5) {
-        func_00340310(0, t->rot[1], 0, m);
+    if (t->act[0] == G_MUTANT_ACT_HURT && t->act[1] == 5) {
+        Mtx_SetAngles(0, t->rot[1], 0, (Mat44 *)m);
     } else {
-        func_00340310(t->rot[0], t->rot[1], t->rot[2], m);
+        Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)m);
     }
     if (!(t->moveFlags & 8)) {
         flmatMakeScale(s, t->scale[0], 1.0f, t->scale[2]);
@@ -255,9 +249,9 @@ void GMutant_MoveByMotionStep(Thing *t) {
     g->vel[1] *= t->moveScale;
     g->vel[2] *= t->moveScale;
     t->pos[0] += g->vel[0];
-    py = F32Val(t->pos[1]);
+    py = Identity_F32(t->pos[1]);
     t->pos[1] = py + g->vel[1];
-    pz = F32Val(t->pos[2]);
+    pz = Identity_F32(t->pos[2]);
     t->pos[2] = pz + g->vel[2];
 }
 
@@ -265,7 +259,7 @@ void GMutant_MoveByMotionStep(Thing *t) {
    File 2 only. */
 void GMutant_SendAction(Thing *t) {
     if (is_session_submode_1_or_2() == 1) {
-        conditionally_encode_actor_action_and_flush_changed_record_candidate(t, t->tellOthers);
+        Enemy_SendChangedMessage(t, t->tellOthers);
     }
 }
 
@@ -303,7 +297,7 @@ s32 GMutant_GlideTestReturnsZero(void) {
 /* Starts action 6, the glide to the stored pose.
    File 2 only. */
 void GMutant_StartGlide(Thing *t) {
-    t->act[0] = 6;
+    t->act[0] = G_MUTANT_ACT_GLIDE_TO_SENT_POSE;
     t->act[1] = 0;
     t->act[2] = 0;
     t->act[3] = 0;

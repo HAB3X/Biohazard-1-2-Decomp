@@ -11,13 +11,15 @@
 #include "options.h"
 #include "thing.h"
 #include "game.h"
+#include "collection_f2.h"
+#include "caterpillar_init_f1.h"
+#include "game_items_decls.h"
+#include "game_rooms_objects_f2_decls.h"
+void Actor_DrawByKind(void *a);
 
 extern RoomObjRec gRoomObjects[];
-extern s8 D_24B1AC;
 #define D_0039721C (*(s16 *)0x39721C)
 #define D_0039721E (*(s16 *)0x39721E)
-extern u32 D_007586C0[][3];
-void *memset(void *p, s32 c, u32 n);
 
 typedef struct {
     u8 pad0[0x200];
@@ -32,34 +34,26 @@ typedef struct {
     Vec3 pos; /* 0x08 */
     u8 pad14[0x2C - 0x14];
     RoomSlotView *slot; /* 0x2C */
-} RoomObjView;
-void RoomObj_GetPos(f32 *out, RoomObjView *o);
-void func_00689620(RoomObjView *o);
+} RoomGridView;
+void Grid_GetPos(f32 *out, RoomGridView *o);
+void func_00689620(RoomGridView *o);
 
 /* The update functions of the item objects, by kind. */
 typedef struct {
     void *fn[4];
 } ItemUpdateTable;
 extern s8 gRoomObjectsActive;
-extern s8 gRoomObjectsPlaced;
-extern s8 D_24B19C;
 extern ItemUpdateTable D_00726E30;
-void RoomObj_MakeThing(RoomObjRec *r);
-void RoomObj_AddCollision(RoomObjRec *r);
-void func_006899A0(void);
-ItemObj *ItemObj_Alloc(s32 at);
-void func_00341EB0(ActorF2 *a);
-extern u32 D_00395EB0[];
-void *memcpy(void *dst, const void *src, u32 n);
+void Grid_MakeActor(RoomObjRec *r);
+void Grid_AddCollision(RoomObjRec *r);
+void RoomGrid_Rebuild(void);
 
 extern u32 D_24AFCC;
-extern DrawObjFull gPlayers[];
-s32 func_0068BDF0(RoomObjRec *r, s32 who);
 
 /* Claims the first free record of the room object table (slot 0 is never used) for the given room; returns it, or NULL
    when 15 are already in use.
    File 2 only. */
-RoomObjRec *func_00688890(s8 room, s8 unk2) {
+RoomObjRec *Grid_Alloc(s8 room, s8 unk2) {
     s32 i;
     RoomObjRec *r;
 
@@ -81,20 +75,20 @@ RoomObjRec *func_00688890(s8 room, s8 unk2) {
     /* @bug: nothing is returned when the count is below 15 but no record is free. */
 }
 
-/* Updates a room object record: gets its position (RoomObj_GetPos), copies it into the record and into the record's slot,
+/* Updates a room object record: gets its position (Grid_GetPos), copies it into the record and into the record's slot,
    queries the floor under it and refreshes the collision proxies (func_00689620).
    File 2 only. */
-void func_00688950(RoomObjView *o) {
+void func_00688950(RoomGridView *o) {
     Vec3 pos;
 
     if (o == NULL || o->used == 0) {
         return;
     }
-    RoomObj_GetPos(&pos.x, o);
+    Grid_GetPos(&pos.x, o);
     o->pos = pos;
     if (o->slot != NULL) {
         o->slot->pos = pos;
-        query_floor_height_and_return_class_with_local_scratch_candidate(&o->pos.x, o->slot->sub, 0xFF);
+        find_floor_with_local_scratch(&o->pos.x, o->slot->sub, 0xFF);
     }
     func_00689620(o);
 }
@@ -121,24 +115,24 @@ void func_00688AE0(void) {
         rec->unk1B = 0;
         rec->unk27 = 0;
         if (gRoomObjectsActive != 0 && (rec->flags & 1) && rec->room == gOptions.room) {
-            RoomObj_MakeThing(rec);
-            RoomObj_AddCollision(rec);
+            Grid_MakeActor(rec);
+            Grid_AddCollision(rec);
             gRoomObjectsPlaced++;
         }
     }
-    func_006899A0();
+    RoomGrid_Rebuild();
     D_24B19C = 1;
 }
 
 /* Takes a free item object and sets it up with the given item id and model, the update function for its kind, no turn,
    scale 1 and position 0; NULL when none is free.
    File 2 only. */
-ItemObj *func_00688EF0(s16 id, s32 kind, s32 model) {
+ItemObj *Grid_CreateActor(s16 id, s32 kind, s32 model) {
     ItemUpdateTable table;
     ItemObj *o;
 
     table = D_00726E30;
-    if ((o = ItemObj_Alloc(1)) == NULL) {
+    if ((o = ItemActor_Alloc(1)) == NULL) {
         return NULL;
     }
     o->active = 1;
@@ -147,7 +141,7 @@ ItemObj *func_00688EF0(s16 id, s32 kind, s32 model) {
     o->id = id;
     o->unk4 = 2;
     o->update = table.fn[(u8)kind];
-    o->draw = func_00341EB0;
+    o->draw = Actor_DrawByKind;
     o->model = (u8)model;
     o->flags = 0;
     o->pos[2] = 0.0f;
@@ -166,7 +160,7 @@ ItemObj *func_00688EF0(s16 id, s32 kind, s32 model) {
 /* Rebuilds the table of blocked grid cells: copies the base table, then sets the cells under every room object of the
    current room that has flag 1.
    File 2 only. */
-void func_006899A0(void) {
+void RoomGrid_Rebuild(void) {
     s32 i;
     s32 col;
     s32 row;
@@ -194,7 +188,7 @@ void func_006899A0(void) {
 
 /* Sets one of the low four bits of unk19 in a room object that is in use.
    File 2 only. */
-void func_0068AA40(u8 idx, u8 bit) {
+void Grid_AddStander(u8 idx, u8 bit) {
     RoomObjRec *e = &gRoomObjects[idx & 0x1F];
 
     if (e->used != 0) {
@@ -215,7 +209,7 @@ void func_0068AA90(u8 idx, u8 bit) {
 /* Whether a player can step on the room object: it is in use, not flagged 2 or 0x40, has 0 at 0x1C and 0x28 and holds
    no more players than its limit (0x24).
    File 2 only. */
-s32 func_0068AAE0(s32 id, s32 who) {
+s32 Grid_CanStepOn(s32 id, s32 who) {
     RoomObjRec *r;
 
     r = &gRoomObjects[(u8)id & 0x1F];
@@ -225,7 +219,7 @@ s32 func_0068AAE0(s32 id, s32 who) {
     if (r->flags & 2) {
         return 0;
     }
-    if ((s8)func_0068BDF0(r, who) > r->unk24) {
+    if ((s8)Grid_CountStandingPlayers(r, who) > r->unk24) {
         return 0;
     }
     if (r->flags & 0x40) {
@@ -240,7 +234,7 @@ s32 func_0068AAE0(s32 id, s32 who) {
 /* Returns half of the room object's value at 0x1E when it is in use, not flagged 2 or 0x40 and can take the player too
    (limit at 0x24), otherwise 0.
    File 2 only. */
-s8 func_0068AE00(s32 id, ActorF2 *a) {
+s8 Grid_GetHalfValue(s32 id, ActorF2 *a) {
     s8 half;
     RoomObjRec *r;
 
@@ -255,7 +249,7 @@ s8 func_0068AE00(s32 id, ActorF2 *a) {
     if (r->flags & 0x40) {
         return 0;
     }
-    if ((s8)func_0068BDF0(r, a->kind) <= r->unk24) {
+    if ((s8)Grid_CountStandingPlayers(r, a->kind) <= r->unk24) {
         half = r->value / 2;
     }
     return half;
@@ -302,7 +296,7 @@ f32 func_0068B270(u8 idx) {
 /* Returns 1 when the grid column after the room object is inside the grid and free in every row it covers, otherwise
    0.
    File 2 only. */
-s32 func_0068B420(RoomObjRec *r) {
+s32 Grid_IsRightFree(RoomObjRec *r) {
     s32 row;
     s32 col;
     s32 last;
@@ -331,7 +325,7 @@ s32 func_0068B420(RoomObjRec *r) {
 /* Returns 1 when the grid column before the room object is inside the grid and free in every row it covers, otherwise
    0.
    File 2 only. */
-s32 f2_func_0068B4E0(RoomObjRec *r) {
+s32 Grid_IsLeftFree(RoomObjRec *r) {
     s32 col;
     s32 row;
     s32 last;
@@ -360,7 +354,7 @@ s32 f2_func_0068B4E0(RoomObjRec *r) {
 /* Returns 1 when the grid row after the room object is inside the grid and free in every column it covers, otherwise
    0.
    File 2 only. */
-s32 func_0068B590(RoomObjRec *r) {
+s32 Grid_IsFrontFree(RoomObjRec *r) {
     s32 col;
     s32 row;
     s32 last;
@@ -387,7 +381,7 @@ s32 func_0068B590(RoomObjRec *r) {
 /* Returns 1 when the grid row before the room object is inside the grid and free in every column it covers, otherwise
    0.
    File 2 only. */
-s32 func_0068B650(RoomObjRec *r) {
+s32 Grid_IsBackFree(RoomObjRec *r) {
     s32 col;
     s32 row;
     s32 last;
@@ -413,7 +407,7 @@ s32 func_0068B650(RoomObjRec *r) {
 
 /* Clears a bit of unk28 in a room object that is in use, and its unk1C once no bit is left.
    File 2 only. */
-void func_0068B880(u8 idx, u8 bit) {
+void Grid_ReleaseMover(u8 idx, u8 bit) {
     RoomObjRec *e = &gRoomObjects[idx & 0x1F];
 
     if (e->used != 0) {
@@ -425,10 +419,11 @@ void func_0068B880(u8 idx, u8 bit) {
 }
 #ifdef NON_MATCHING
 
-/* Tells how a room object record can be used by the given actor: 1 when it is free or flagged 0x10, 2 to 6 by its flags, the side the actor faces and the slot tests, 0 when usable.
+/* Tells how a room object record can be used by the given actor: 1 when it is free or flagged 0x10, 2 to 6 by its
+   flags, the side the actor faces and the slot tests, 0 when usable.
    Draft, 14 words off: registers at the start and the layout of the side test.
    File 2 only. */
-s32 func_0068B920(s32 id, ActorF2 *a) {
+s32 Grid_GetPushStatus(s32 id, ActorF2 *a) {
     s32 result;
     RoomObjRec *rec;
     s32 heading;
@@ -450,7 +445,7 @@ s32 func_0068B920(s32 id, ActorF2 *a) {
     }
     heading = (u16)a->rot[1] + 0x2000;
     sides = (1 << (heading / 0x4000 & 3)) & rec->unk18;
-    if (func_0068B2E0(id, sides) != 0) {
+    if (Grid_IsSideFree(id, sides) != 0) {
         result = 0;
         if (rec->unk27 != 0) {
             if (rec->unk1B == 0 || rec->unk1B == sides) {
@@ -459,10 +454,10 @@ s32 func_0068B920(s32 id, ActorF2 *a) {
                 return 2;
             }
         }
-        if (func_0068BD80(rec, (s8)a->kind) == 0) {
+        if (Grid_PusherCountWithinMax(rec, (s8)a->kind) == 0) {
             return 6;
         }
-        if (func_0068BCE0(rec, (s8)a->kind) == 0) {
+        if (Grid_EnoughPushersWeighted(rec, (s8)a->kind) == 0) {
             return 5;
         }
     }
@@ -474,7 +469,7 @@ s32 func_0068B920(s32 id, ActorF2 *a) {
    object allows it, as its push direction (0x1B) and sets the actor's bit in its mask (0x27), unless others already
    push it another way.
    File 2 only. */
-void func_0068BA70(s32 id, ActorF2 *a) {
+void Grid_StartPush(s32 id, ActorF2 *a) {
     RoomObjRec *r;
     u8 dir;
 
@@ -491,7 +486,7 @@ void func_0068BA70(s32 id, ActorF2 *a) {
 /* Whether the right number of players push the room object (its mask at 0x27): at least unk25, with character 1
    counting as two, and at most unk26 heads.
    File 2 only. */
-s32 func_0068BC10(s32 id) {
+s32 Grid_PushWeightOk(s32 id) {
     u32 i;
     s32 count;
     s32 weight;

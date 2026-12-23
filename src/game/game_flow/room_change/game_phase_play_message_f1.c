@@ -11,26 +11,12 @@
 #include "message.h"
 #include "gamedecl.h"
 #include "src/game/game_flow/room_change/game_phases.h"
+#include "game_setup.h"
+#include "room_change_decls.h"
+#include "engine_movies_decls.h"
 
-extern s8 D_0048BF88[];
-extern u8 D_0035FFFB[];         /* the scenario the message goes on to */
-extern u8 D_0035FFFF[];
-void load_actor_weapon_sound_bank_sync(DrawObjFull *obj);
 
-void close_sound_bank_loader(void);
 
-void configure_stream_channel_level_ramp(s32 n, s32 a, s32 b);
-void run_pending_player_resets(void);
-void stop_stream_channel(s32 n);
-void Vram_DeleteAllTextures(void);
-void func_0064A6E0(void);
-void Players_RunTransition(void);
-void Players_FinishFaces(void);
-void service_active_category_ten_model_records_in_fixed_sixteen_slot_bank(void);
-void MsgPlay_End(void);
-void CharModel_ClearSlot(s32 slot, DrawObjFull *obj);
-void release_motion_family0(void);
-void Room_Reload(void);
 
 
 /* Phase 4, a message that is played: fades out, collects the characters, runs the staged message until it ends, then
@@ -50,7 +36,7 @@ void GamePhase_PlayMessage(void) {
             g->step = 2;
             break;
         }
-        end_room_sounds_and_clear();
+        RoomSounds_EndAndClear();
         configure_stream_channel_level_ramp(0, 0, 10);
         configure_stream_channel_level_ramp(1, 0, 10);
         LevelFade_ToColour(0x10, 0xFF000000);
@@ -60,7 +46,7 @@ void GamePhase_PlayMessage(void) {
     case 1:
         if (LevelFade_IsDone() != 0) {
             set_background_colour(0);
-            func_00341B20();
+            MessageScreen_Start();
             pause_ADXT_channel(0);
             stop_stream_channel(1);
             stop_stream_channel(2);
@@ -75,7 +61,7 @@ void GamePhase_PlayMessage(void) {
         stop_stream_channel(1);
         stop_stream_channel(2);
         flSndAllStop();
-        end_room_sounds_and_clear();
+        RoomSounds_EndAndClear();
         Vram_DeleteAllTextures();
         Msg_BeginNext();
         if (D_0048BF88[0] == 0) {
@@ -93,14 +79,14 @@ void GamePhase_PlayMessage(void) {
         }
         if (D_0035FFFF[0] != 1) {
             MsgPlay_UpdateActors(D_0035FFFF[0]);
-            func_006897A0();
-            func_0064A6E0();
+            Enemy_UpdateAll();
+            Face_UpdateMotion();
             Players_RunTransition();
             Npcs_PoseSkeletons();
             Enemies_PoseSkeletons();
             Players_FinishFaces();
-            apply_model_style_override_and_advance_interaction_records_candidate();
-            service_active_category_ten_model_records_in_fixed_sixteen_slot_bank();
+            Room_UpdateDoorsAndSwitches();
+            Actor_UpdateActiveBank();
             func_005437C0();
             Effect_UpdateAll();
             run_four_active_large_callbacks();
@@ -127,12 +113,12 @@ void GamePhase_PlayMessage(void) {
             stop_pad0_vibration();
             break;
         }
-        func_00341B20();
+        MessageScreen_Start();
         set_background_colour(0);
         g->step++;
         break;
     case 5:
-        reset_room_entity_payload_and_owner_change_queue_counts();
+        clear_room_queue_counts();
         for (p = gPlayers, i = 0; i < 8; p++, i++) {
             CharModel_ClearSlot(i, p);
         }
@@ -155,15 +141,15 @@ void GamePhase_PlayMessage(void) {
             load_actor_weapon_sound_bank_sync(p);
         }
         Players_Update();
-        func_006897A0();
+        Enemy_UpdateAll();
         Npcs_PoseSkeletons();
         Enemies_PoseSkeletons();
         LevelFade_FromColour(0x10, 0xFF000000);
         GamePhase_Enter(GAME_PHASE_PLAYING);
-        AdxDelete__Fv();
+        Ingame_StartDrawing();
         select_font6_reset_text_workspace();
         ItemSlot_ClearAllReservations();
-        service_room_entity_owner_changes_and_flush_queued_payloads();
+        Claim_SendChanges();
         break;
     }
 }

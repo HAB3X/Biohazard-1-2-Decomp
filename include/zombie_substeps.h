@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > zombie_substeps.h */
 #ifndef ZOMBIE_SUBSTEPS_H
 #define ZOMBIE_SUBSTEPS_H
 
@@ -9,6 +10,7 @@ void Zombie_RunMoveStep(Thing *t);
 void Zombie_MoveStepOffFloor(Thing *t);
 void Zombie_WalkRouteStart(Thing *t);
 void Zombie_WalkRouteLoop(Thing *t);
+void Zombie_WalkRouteTurnTimer(Thing *t);
 void Zombie_ChaseAroundStart(Thing *t);
 void Zombie_ChaseRushStart(Thing *t);
 void Zombie_ApproachObstacleStart(Thing *t);
@@ -65,7 +67,10 @@ void Zombie_WaitInDoorway(Thing *t);
 
 /* Choosing the next action by zombie kind. */
 void Zombie_ChooseActionKind6(Thing *t);
-void Zombie_ChooseStateByHomeDistance(Thing *t);
+void Zombie_ChooseStepByHomeDistance(Thing *t);
 void Zombie_ChooseLieOrSlowWalk(Thing *t);
+
+/* A helper the route walk calls (zombie_steps.c). */
+s32 Zombie_PickRandomMotion(Thing *t);
 
 #endif

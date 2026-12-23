@@ -174,7 +174,7 @@ Drafts that do not match the game yet: `append_gs_image_upload_dma_packet`, `set
 | Function | What it does |
 |---|---|
 | `create_resource_message_lines` | Draws the lines of entry id of the message pack D_0030660C; returns its table of lines |
-| `get_item_use_rejection_text_unchecked` | An entry of the two-entry table gPowerOffModes |
+| `get_item_use_rejection_text_unchecked` | One of the two messages that say why an item cannot be used here (gItemUseRejectionTexts): 0 "no need to use it now", 1 "no more can be put in this room"; i is ... |
 | `get_card_message_group` | Returns the group of message lines with the given id for the card screens |
 | `get_hdd_status_msg_group` | Returns the status message lines with the given id, in the current language in File 2 |
 | `draw_color_tagged_text` | Draws a line of tagged text at (x, y); with max > 0 only its first max characters |
@@ -212,14 +212,13 @@ Drafts that do not match the game yet: `append_gs_image_upload_dma_packet`, `set
 | `get_inventory_menu_label` | Returns the label of inventory menu entry n, in the current language |
 | `get_language_text` | Returns string n of the current language's text table at 0x21EB00 |
 | `func_001C17A0` | Returns string n of the current language's text table at 0x21EB80 |
-| `func_001C1A40` | Returns string n of the current language's text table at 0x21EC00 |
+| `func_001C1A40` | Returns the description lines (NULL-terminated) of scenario n in the current language, from the table at 0x21EC00 |
 | `func_001C1AA0` | Returns string n of the current language's text table at 0x21ED20 |
 | `func_001C1EC0` | Returns string n of the current language's text table at 0x21F020 |
 | `func_001C1EF0` | Returns string n of the current language's text table at 0x21F040 |
 | `func_001C1F40` | Returns string n of the current language's text table at 0x21F080 |
 | `func_001C1850` | The same, for the 93 numbered entries; NULL for a number outside them |
-
-Drafts that do not match the game yet: `func_001C18D0`.
+| `func_001C18D0` | The string for number: kind's own line when number is 0, else the numbered entry listed under number - 1 |
 
 ### [textwidth_f2.c](textwidth_f2.c)
 

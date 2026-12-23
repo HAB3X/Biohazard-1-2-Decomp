@@ -11,6 +11,16 @@
 #include "object.h"
 #include "options.h"
 #include "vu0.h"
+#include "actor_step.h"
+#include "gamma_hunter_f1.h"
+#include "actor_motion_step.h"
+#include "game_enemies_licker_decls.h"
+#include "enemy_update.h"
+#include "gamedecl.h"
+#include "gamma_hunter.h"
+#include "avatar_scene_f1_decls.h"
+#include "enums/act_licker.h"
+#include "enums/scenario.h"
 
 /* The licker's own fields, which thing.h does not have yet. */
 typedef struct {
@@ -60,60 +70,40 @@ typedef struct {
 } ModelBones;
 
 extern f32 D_00239E14;
-extern f32 kTwoPi; /* 2 pi */
 extern u8 gFrameStep; /* frames per game frame */
-extern u8 gEnemySetTimer[]; /* per enemy set: a timer (0xFF: off) */
-extern u32 gEventFlags[]; /* the event flags */
 extern SpeedRow gEnemySpeeds[];
 extern EnemySet gEnemySets[];
 
-void build_up_alignment_quaternion_for_one_or_two_modes_candidate(f32 *q, f32 *v, s32 mode);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
-void func_340310(s16 x, s16 y, s16 z, f32 *m);
-void func_003404F0(f32 *out, f32 *a, f32 *b);
-s32 func_00346C50(f32 *a, f32 *b);
-RelocRecord *lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(u16 a, u16 b, u16 slot);
-void Char_BounceHeadingOffWall(Thing *t, f32 *v);
+void Quat_AlignToAxis(f32 *q, f32 *v, s8 mode);
+void Enemy_SendChangedMessage(Thing *t, s32 a);
+void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
+RelocRecord *Epp_LookUpRespawnPoint(u16 a, u16 b, u16 slot);
+void Char_BounceHeadingOffWall(Actor *t, f32 *v);
 void Licker_StartFall(Thing *t, f32 height, f32 speed);
 
-extern f32 D_00239CF0;
-extern f32 D_00239E80;
-extern Vec3 D_006DBCD8;
-extern Vec3 D_006DBD80;
-extern Vec3 D_006DBD90;
-void activate_actor_animation_track_banks(Thing *t);
-void build_direction_pair_quaternion_from_normalized_sum_candidate(f32 *a, f32 *b, f32 *q);
-void *create_callback_task(void *owner, void *fn);
-u16 random_number(s32 n);
+void Quat_FromDirections(f32 *a, f32 *b, f32 *q);
 void PointToPoint(f32 *out, f32 *a, f32 *b);
-s32 get_first_room_owner(u16 room);
+s32 get_first_room_owner(s32 room);
 s16 Licker_GetFacingAngle(Thing *t);
 s32 Licker_PickResponseAction(Thing *t);
 void flQuatMul(f32 *a, f32 *b, f32 *out);
-void refresh_actor_control_and_snapshot_current_substate_candidate(Thing *t);
-void request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(Thing *t, s32 motion,
+void Licker_SetMotion(Thing *t, s32 motion,
                                                                                      f32 start);
 s16 S16_ClampAbs(s16 v, s16 limit);
-void Licker_ChooseCloseAttack(Thing *t);
 void Licker_PickIdleStep(Thing *t);
-s32 select_interaction_response_code_from_actor_policy_and_contact_candidate(Thing *t, s32 range, s32 a, f32 far);
-void Task_CopyMatricesScaledByFrame(void *task);
+void Task_CopyMatricesScaledByFrame();
 void Licker_LeaveRestingPoseStep(Thing *t);
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 void Licker_ChangeAction(Thing *t, s32 act, s32 step);
 
-/* match: passing the table word through a parameter keeps the compiler's operand order of the bit test.
+/* Whether bit `bit` of a word is set (it only tests the bit). match: passing the table word through a parameter keeps
+   the compiler's operand order of the bit test.
    File 1 only. */
-static inline s32 BitSet(u32 word, s32 bit) {
+static inline s32 IsBitSet(u32 word, s32 bit) {
     return word & (1 << bit);
 }
 
-extern u8 D_006DBCB0[];
-extern Vec3 D_006DB674[];
 /* match: the original reads each goal's depth through its own symbol, D_006DB674[i].z. */
-extern f32 D_006DB67C[][3];
 s8 Nav_NextPoint(f32 *out, f32 *to, f32 *from);
-f32 Math_SafeSqrt(f32 x);
 
 void Licker_SnapToSurface(Thing *t);
 void Licker_RestoreStepMotion(Thing *t, s8 kind);
@@ -129,67 +119,67 @@ void Licker_ChangeSurfaceStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2] = 4;
-        t->unkC82 = 1;
+        t->skipRootMotion = 1;
         if (t->motion == 10) {
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 0xE, 0.0f);
+            Licker_SetMotion(t, 0xE, 0.0f);
         } else if (t->motion == 11) {
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 0xF, 0.0f);
+            Licker_SetMotion(t, 0xF, 0.0f);
         } else {
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 8, 0.0f);
+            Licker_SetMotion(t, 8, 0.0f);
         }
         break;
     case 1:
         t->act[2] = 4;
-        t->unkC82 = 1;
+        t->skipRootMotion = 1;
         if (t->motion == 10) {
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 0x10, 0.0f);
+            Licker_SetMotion(t, 0x10, 0.0f);
         } else if (t->motion == 11) {
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 0x11, 0.0f);
+            Licker_SetMotion(t, 0x11, 0.0f);
         } else {
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 9, 0.0f);
+            Licker_SetMotion(t, 9, 0.0f);
         }
         break;
     case 2:
         t->act[2] = 5;
-        t->unkC82 = 1;
+        t->skipRootMotion = 1;
         ((Licker *)t)->unkD30 = t->motion;
         if (t->motion == 10) {
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 0xE, 0.0f);
+            Licker_SetMotion(t, 0xE, 0.0f);
         } else if (t->motion == 11) {
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 0xF, 0.0f);
+            Licker_SetMotion(t, 0xF, 0.0f);
         } else {
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 8, 0.0f);
+            Licker_SetMotion(t, 8, 0.0f);
         }
         break;
     case 3:
         t->act[2] = 6;
-        t->unkC82 = 1;
+        t->skipRootMotion = 1;
         if (t->motion == 10) {
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 0xE, 0.0f);
+            Licker_SetMotion(t, 0xE, 0.0f);
         } else if (t->motion == 11) {
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 0xF, 0.0f);
+            Licker_SetMotion(t, 0xF, 0.0f);
         } else {
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 8, 0.0f);
+            Licker_SetMotion(t, 8, 0.0f);
         }
         break;
     case 4:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
-            t->unkC82 = 1;
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+            t->skipRootMotion = 1;
             t->prevAct[0] = t->act[0];
             t->prevAct[1] = t->act[1];
             t->act[1] = t->act[3];
             t->act[2] = 1;
             t->act[3] = 0;
             Licker_RestoreStepMotion(t, t->act[1]);
-            build_up_alignment_quaternion_for_one_or_two_modes_candidate(((Licker *)t)->tilt, ((Licker *)t)->normal,
+            Quat_AlignToAxis(((Licker *)t)->tilt, ((Licker *)t)->normal,
                                                                           (s8)t->posture);
             Licker_SnapToSurface(t);
             t->tellOthers = 7;
         }
         break;
     case 5:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
-            t->unkC82 = 1;
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+            t->skipRootMotion = 1;
             t->prevAct[0] = t->act[0];
             t->prevAct[1] = t->act[1];
             t->act[1] = t->act[3];
@@ -201,14 +191,14 @@ void Licker_ChangeSurfaceStep(Thing *t) {
                 t->posture = 1;
             }
             Licker_RestoreStepMotion(t, t->act[1]);
-            build_up_alignment_quaternion_for_one_or_two_modes_candidate(((Licker *)t)->tilt, ((Licker *)t)->normal,
+            Quat_AlignToAxis(((Licker *)t)->tilt, ((Licker *)t)->normal,
                                                                           (s8)t->posture);
             t->tellOthers = 7;
         }
         break;
     case 6:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
-            t->unkC82 = 1;
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+            t->skipRootMotion = 1;
             t->prevAct[0] = t->act[0];
             t->prevAct[1] = t->act[1];
             t->act[1] = t->act[3];
@@ -220,7 +210,7 @@ void Licker_ChangeSurfaceStep(Thing *t) {
                 t->posture = 1;
             }
             Licker_RestoreStepMotion(t, t->act[1]);
-            build_up_alignment_quaternion_for_one_or_two_modes_candidate(((Licker *)t)->tilt, ((Licker *)t)->normal,
+            Quat_AlignToAxis(((Licker *)t)->tilt, ((Licker *)t)->normal,
                                                                           (s8)t->posture);
             t->tellOthers = 7;
         }
@@ -244,23 +234,23 @@ void Licker_WalkToGoalStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 7, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Licker_SetMotion(t, 7, 0.0f);
+        Actor_SetTrackRestartMarks(t);
         t->pickup = t->act[3];
         t->node = 0xFF;
         t->nextNode = Nav_NextPoint(t->goalPos, (f32 *)(D_006DBCB0 + (t->pickup - 0x85) * 12), t->pos);
         if (t->nextNode != 0xFF) {
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x38);
+            Enemy_SendChangedMessage(t, 0x38);
         }
         t->timer1 = 0;
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow].speed);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
         dx = D_006DB674[t->pickup].x - t->pos[0];
         dz = D_006DB67C[t->pickup][0] - t->pos[2];
         dist = Math_SafeSqrt(dx * dx + dz * dz);
         if (dist < 200.0f || (dist < 300.0f && t->timer1 > 0x78)) {
-            d = (s16)func_00346C50(t->pos, (f32 *)(D_006DBCB0 + (t->pickup - 0x85) * 12)) - t->rot[1];
+            d = (s16)Geom_HeadingTo(t->pos, (f32 *)(D_006DBCB0 + (t->pickup - 0x85) * 12)) - t->rot[1];
             if (d < 0x800 && d > -0x800) {
                 Licker_ChangeAction(t, 1, 0x13);
                 t->act[3] = t->pickup;
@@ -276,15 +266,15 @@ void Licker_WalkToGoalStep(Thing *t) {
                 t->node = t->nextNode;
                 t->nextNode = Nav_NextPoint(t->goalPos, (f32 *)(D_006DBCB0 + (t->pickup - 0x85) * 12), t->pos);
                 if (t->nextNode != 0xFF) {
-                    conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x38);
+                    Enemy_SendChangedMessage(t, 0x38);
                 }
             }
         } else {
             *(Vec3 *)t->goalPos = D_006DB674[t->pickup];
             t->timer1++;
         }
-        t->rot[1] += S16_ClampAbs((s16)func_00346C50(t->pos, t->goalPos) - t->rot[1], t->turnSpeed2);
-        if (!BitSet(gEventFlags[t->pickup >> 5], t->pickup & 0x1F)) {
+        t->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(t->pos, t->goalPos) - t->rot[1], t->turnSpeed2);
+        if (!IsBitSet(gEventFlags[t->pickup >> 5], t->pickup & 0x1F)) {
             Licker_PickIdleStep(t);
         }
         break;
@@ -312,28 +302,28 @@ void Licker_RestWhileFlagStep(Thing *t) {
         switch (t->posture) {
         case 0:
         case 1:
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 4, start);
+            Licker_SetMotion(t, 4, start);
             break;
         case 2:
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 5, start);
+            Licker_SetMotion(t, 5, start);
             break;
         }
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         t->pickup = t->act[3];
         return;
     case 1:
         if (--t->timer1 < 0) {
-            if (gGame.playerNo == get_first_room_owner(t->scenario) && (random_number(1) & 1)) {
+            if (gGame.playerNo == get_first_room_owner(t->room) && (random_number(1) & 1)) {
                 Licker_ChangeAction(t, 1, 0x14);
                 t->act[3] = t->pickup;
             } else {
                 t->timer1 = 180 / gFrameStep;
             }
-            if (!BitSet(gEventFlags[t->pickup >> 5], t->pickup & 0x1F)) {
+            if (!IsBitSet(gEventFlags[t->pickup >> 5], t->pickup & 0x1F)) {
                 Licker_PickIdleStep(t);
             }
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         return;
     case 10:
         t->act[2] = 0;
@@ -363,8 +353,8 @@ void Licker_HoldTargetStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 0x1D, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Licker_SetMotion(t, 0x1D, 0.0f);
+        Actor_SetTrackRestartMarks(t);
         t->timer1 = 4;
         flvecRotY(&off.x, kTwoPi * (f32)(Licker_GetFacingAngle(t) & 0xFFFF) / 65536.0f);
         t->pos[0] = target->pos[0] + off.x;
@@ -374,12 +364,12 @@ void Licker_HoldTargetStep(Thing *t) {
     case 1:
         if (t->grabAnswer == 4 || target->motionKind != 0xB0) {
             t->act[2]++;
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 0x1E, 0.0f);
-        } else if (tick_actor_animation_tracks_candidate(t, 1.0f) == 2) {
+            Licker_SetMotion(t, 0x1E, 0.0f);
+        } else if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
             if (--t->timer1 <= 0) {
                 t->act[2]++;
                 target->unkB1C[2] = 0x63;
-                request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 0x1E, 0.0f);
+                Licker_SetMotion(t, 0x1E, 0.0f);
             }
         }
         if (t->layers[0].frame == 18.0f) {
@@ -395,7 +385,7 @@ void Licker_HoldTargetStep(Thing *t) {
         flmatScaleFactor33(((ModelBones *)t->model)->unk890 + 1, 1.0f, 1.0f, t->unkC40);
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             if (t->hp > 0) {
                 Licker_ChangeAction(t, 1, 0xD);
                 t->act[2] = 2;
@@ -427,10 +417,10 @@ void Licker_KnockedOffSurfaceStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 0x24, 0.0f);
+        Licker_SetMotion(t, 0x24, 0.0f);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         if (!(t->layers[0].frame < 8.0f)) {
             t->act[2]++;
             *(s16 *)t->unkC = 16 / gFrameStep;
@@ -441,29 +431,29 @@ void Licker_KnockedOffSurfaceStep(Thing *t) {
         break;
     case 2:
         licker->fall[1] -= t->unkD0;
-        func_003404F0(t->pos, t->pos, licker->fall);
+        Vec3_Add(t->pos, t->pos, licker->fall);
         if (--*(s16 *)t->unkC > 0) {
             licker->normal[1] -= D_00239CF0;
             flvecNormalize(licker->normal);
-            build_up_alignment_quaternion_for_one_or_two_modes_candidate(licker->tilt, licker->normal, 1);
+            Quat_AlignToAxis(licker->tilt, licker->normal, 1);
         } else if (*(s16 *)t->unkC == 0) {
             licker->fall[2] = 0;
             licker->fall[0] = 0;
             licker->normal[1] = -2.0f;
             flvecNormalize(licker->normal);
-            build_up_alignment_quaternion_for_one_or_two_modes_candidate(licker->tilt, licker->normal, 1);
+            Quat_AlignToAxis(licker->tilt, licker->normal, 1);
         }
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->act[2]++;
             t->noFloor = 1;
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 0x25, 0.0f);
-            activate_actor_animation_track_banks(t);
+            Licker_SetMotion(t, 0x25, 0.0f);
+            Actor_SetTrackRestartMarks(t);
             t->unkC40 = t->pos[1] - (D_00239E80 + licker->floorY);
             if (t->unkC40 == 0.0f) {
                 t->unkC40 = D_00239E14;
             }
             t->posture = 0;
-            Char_BounceHeadingOffWall(t, licker->normal);
+            Char_BounceHeadingOffWall(&t->actor, licker->normal);
             Licker_StartFall(t, t->unkC40, -10.0f);
         }
         break;
@@ -474,7 +464,7 @@ void Licker_KnockedOffSurfaceStep(Thing *t) {
         if (--t->timer1 < 0 || t->pos[1] <= D_00239E80 + licker->floorY) {
             Licker_ChangeAction(t, 4, 0);
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     }
 }
@@ -497,12 +487,12 @@ void Licker_ReturnFromHidingStep(Thing *t) {
         t->hp = t->maxHp;
         t->knockDown = 0;
         gEnemySets[t->set].dead = 0;
-        refresh_actor_control_and_snapshot_current_substate_candidate(t);
+        Enemy_StartReactionTimer(t);
         break;
     case 1:
         if (gEnemySetTimer[t->set] == 0xFF) {
-            record = lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(
-                t->scenario, licker->unkB99, t->params[9]);
+            record = Epp_LookUpRespawnPoint(
+                t->room, licker->unkB99, t->params[9]);
             if (record != NULL) {
                 t->pos[0] = record->pos[0];
                 t->pos[1] = record->pos[1];
@@ -516,7 +506,7 @@ void Licker_ReturnFromHidingStep(Thing *t) {
             step = t->act[1] + 1;
             t->unkC2B = step;
             gEnemySets[t->set].hiddenStep = step;
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x32);
+            Enemy_SendChangedMessage(t, 0x32);
         }
         break;
     }
@@ -535,7 +525,7 @@ void Licker_DropInStep(Thing *t) {
         t->act[2]++;
         t->visible = 1;
         t->posture = 2;
-        request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 0x13, 0.0f);
+        Licker_SetMotion(t, 0x13, 0.0f);
         height = t->pos[1] - licker->floorY;
         t->unkC40 = height;
         if (height == 0.0f) {
@@ -548,96 +538,26 @@ void Licker_DropInStep(Thing *t) {
         t->noFloor = 1;
         licker->fall[1] -= t->unkD0;
         t->pos[1] += licker->fall[1];
-        if (tick_actor_animation_tracks_candidate(t, 20.0f / (f32)t->timer1) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 20.0f / (f32)t->timer1) > 0) {
             t->act[2]++;
             t->posture = 0;
-            Char_BounceHeadingOffWall(t, licker->normal);
+            Char_BounceHeadingOffWall(&t->actor, licker->normal);
             t->pos[1] = licker->floorY;
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 0x14, 0.0f);
+            Licker_SetMotion(t, 0x14, 0.0f);
         }
         if (t->pos[1] < licker->floorY) {
             t->pos[1] = licker->floorY;
         }
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->unkC2B = 0;
             gEnemySets[t->set].hiddenStep = 0;
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x32);
+            Enemy_SendChangedMessage(t, 0x32);
             Licker_ChangeAction(t, 1, 0);
         }
         break;
     }
-}
-
-/* The licker picks how to answer its target (keep its distance, go for it, or attack when close), seeing 300 units
-   all round from the ceiling and 600 units straight ahead elsewhere; it returns -1 when it stays in step 8.
-   File 1 only. */
-s32 Licker_PickResponseAction(Thing *t) {
-    s32 code;
-    s32 r;
-    s32 range;
-    f32 far;
-
-    if (t->target == NULL) {
-        return 0;
-    }
-    if (t->posture == 2) {
-        far = 300.0f;
-        range = 0x10000;
-    } else {
-        far = 600.0f;
-        range = 0x2AA8;
-    }
-    code = (s8)select_interaction_response_code_from_actor_policy_and_contact_candidate(t, range, 0x10, far);
-    switch (code) {
-    case 1:
-        t->act[0] = 1;
-        t->act[1] = (random_number(1) & 1) + 5;
-        break;
-    case 2:
-        t->act[0] = 1;
-        t->act[1] = (random_number(1) & 1) + 9;
-        break;
-    case 3:
-        r = random_number(1) & 0xF;
-        if (r < 4) {
-            t->act[0] = 1;
-            t->act[1] = 0xC;
-        } else if (r < 6) {
-            t->act[0] = 1;
-            if (t->posture == 2) {
-                t->act[1] = 0xE;
-            } else {
-                t->act[1] = 0xC;
-            }
-        } else if (r < 8 && t->prevAct[0] != 2) {
-            Licker_ChooseCloseAttack(t);
-        } else {
-            t->act[0] = 1;
-            t->act[1] = 0xD;
-        }
-        break;
-    case 4:
-        Licker_ChooseCloseAttack(t);
-        break;
-    default:
-        t->act[0] = 1;
-        if (t->unkC27 == 6 && t->posture != 2) {
-            t->act[1] = 0x10;
-        } else if (t->unkC27 == 4) {
-            if (t->act[1] == 8) {
-                return -1;
-            }
-            t->act[1] = 8;
-        } else {
-            t->act[1] = 0xD;
-        }
-        break;
-    }
-    t->act[2] = 0;
-    t->act[3] = 0;
-    return code;
 }
 
 /* Builds the licker's matrix from its rotation (and the tilt of the wall or ceiling it holds), moves it by its own
@@ -652,7 +572,7 @@ void Licker_BuildMatrixAndMove(Thing *t) {
     f32 *mtx = t->mtx;
 
     flmatInit(mtx);
-    func_340310(t->rot[0], t->rot[1], t->rot[2], mtx);
+    Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)mtx);
     if (t->posture != 0) {
         flQuatCnv(licker->tilt, rot);
         flmatMul33_2(mtx, rot);
@@ -667,7 +587,7 @@ void Licker_BuildMatrixAndMove(Thing *t) {
     licker->push[2] = 0.0f;
     licker->push[1] = 0.0f;
     licker->push[0] = 0.0f;
-    if (gOptions.scenario == 2 && gOptions.room == 0x1B && t->posture == 2) {
+    if (gOptions.scenario == SCENARIO_HELLFIRE && gOptions.room == 0x1B && t->posture == 2) {
         limit = (f32)0x2D78;
         if (!(t->pos[2] <= limit)) {
             t->pos[2] = limit;
@@ -684,37 +604,37 @@ void Licker_RestoreStepMotion(Thing *t, s8 kind) {
     switch (kind) {
     case 1:
     case 5:
-        request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 6, 0.0f);
+        Licker_SetMotion(t, 6, 0.0f);
         break;
     case 6:
     case 11:
     case 17:
-        request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 7, 0.0f);
+        Licker_SetMotion(t, 7, 0.0f);
         break;
     case 7:
     case 9:
     case 12:
         if (t->motion == 14 || t->motion == 16) {
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 0xA, 0.0f);
+            Licker_SetMotion(t, 0xA, 0.0f);
         } else if (t->motion == 15 || t->motion == 17) {
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 0xB, 0.0f);
+            Licker_SetMotion(t, 0xB, 0.0f);
         }
         break;
     default:
         switch (t->posture) {
         case 0:
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 0, 0.0f);
+            Licker_SetMotion(t, 0, 0.0f);
             break;
         case 1:
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 0, 0.0f);
+            Licker_SetMotion(t, 0, 0.0f);
             break;
         case 2:
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 1, 0.0f);
+            Licker_SetMotion(t, 1, 0.0f);
             break;
         }
         break;
     }
-    activate_actor_animation_track_banks(t);
+    Actor_SetTrackRestartMarks(t);
 }
 
 /* Returns the heading from the licker to a point, as seen on the surface it holds on to.
@@ -733,23 +653,23 @@ s16 Licker_GetHeadingToPoint(Thing *t, f32 *target) {
 
     switch (t->posture) {
     case 0:
-        r = func_00346C50(t->pos, target);
+        r = Geom_HeadingTo(t->pos, target);
         break;
     case 1:
-        build_direction_pair_quaternion_from_normalized_sum_candidate(licker->normal, &b.x, q0);
+        Quat_FromDirections(licker->normal, &b.x, q0);
         flQuatCnv(q0, m);
         PointToPoint(&rel.x, target, t->pos);
         flvecApplyMat33_2(&rel.x, m);
-        r = func_00346C50(&origin.x, &rel.x);
+        r = Geom_HeadingTo(&origin.x, &rel.x);
         break;
     case 2:
-        build_direction_pair_quaternion_from_normalized_sum_candidate(&a.x, licker->normal, q2);
-        build_direction_pair_quaternion_from_normalized_sum_candidate(licker->normal, &b.x, q1);
+        Quat_FromDirections(&a.x, licker->normal, q2);
+        Quat_FromDirections(licker->normal, &b.x, q1);
         flQuatMul(q2, q1, q0);
         flQuatCnv(q0, m);
         PointToPoint(&rel.x, target, t->pos);
         flvecApplyMat33_2(&rel.x, m);
-        r = func_00346C50(&origin.x, &rel.x);
+        r = Geom_HeadingTo(&origin.x, &rel.x);
         break;
     }
     return r;
@@ -761,12 +681,12 @@ s16 Licker_GetHeadingToPoint(Thing *t, f32 *target) {
 void Licker_ReactToTarget(Thing *t) {
     s8 pick;
 
-    if (start_room23_mask_action(t) != 0) {
+    if (Licker_StartEventAction(t) != 0) {
         return;
     }
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
-    if (t->interest[(u8)t->unkC25][t->targetIndex] < 250) {
+    if (t->interest[(u8)t->targetIsNpc][t->targetIndex] < 250) {
         Licker_PickIdleStep(t);
         return;
     }
@@ -774,13 +694,16 @@ void Licker_ReactToTarget(Thing *t) {
     if (pick < 0) {
         return;
     }
-    if (t->act[0] == 1 && (pick == 1 || pick == 3) && (t->targetAngle < -0x800 || t->targetAngle > 0x800)) {
+    if (t->act[0] == LICKER_ACT_RUN_MOVING_ACTION && (pick == 1 || pick == 3) &&
+        (t->targetAngle < -0x800 || t->targetAngle > 0x800)) {
         t->act[3] = t->act[1];
         t->act[1] = 4;
     }
-    if (t->act[0] == 1 && t->act[1] != 2 && t->act[1] != 13 && (t->motion == 4 || t->motion == 5)) {
+    if (t->act[0] == LICKER_ACT_RUN_MOVING_ACTION && t->act[1] != 2 && t->act[1] != 13 &&
+        (t->motion == 4 || t->motion == 5)) {
         t->act[2] = 10;
-    } else if (t->act[0] == 2 && (t->act[1] == 1 || t->act[1] == 2) && t->motion != 4 && t->motion != 5) {
+    } else if (t->act[0] == LICKER_ACT_RUN_ATTACK_ACTION && (t->act[1] == 1 || t->act[1] == 2) && t->motion != 4 &&
+               t->motion != 5) {
         t->act[2] = 12;
     }
     Licker_SetStepTimers(t);

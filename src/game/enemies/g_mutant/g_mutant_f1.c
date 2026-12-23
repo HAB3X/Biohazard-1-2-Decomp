@@ -19,6 +19,10 @@
 #include "vu0.h"
 #include "enemy_update.h"
 #include "g_mutant.h"
+#include "caterpillar.h"
+#include "game_enemies_g_mutant_decls.h"
+#include "room_variant_step.h"
+#include "enums/act_g_mutant.h"
 
 /* G-Mutant's own fields, which thing.h does not have yet. */
 typedef struct {
@@ -28,21 +32,16 @@ typedef struct {
     f32 unk1E8;              /* 0x1E8: the length of its motion */
 } GMutant;
 
-extern EnemySet gEnemySets[];
-extern f32 D_0023BF20;
-extern Thing *D_0023BF24; /* who hit it */
-extern void (*jtbl_006E0530[])(Thing *); /* the steps of action 3 */
+extern Thing *gGMutantAttacker; /* who hit it */
 
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s8 n);
-void func_00340310(s32 x, s32 y, s32 z, f32 *m);
-u8 Nav_NeighbourToward(f32 *out, f32 *pos, s8 from, s32 limit, s8 group, s16 ang);
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed); /* > 0: the motion has ended */
+void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
+s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed); /* > 0: the motion has ended */
 
 /* Returns its argument; it exists only so the position loads before the velocity, as in the original.
    File 1 only. */
 /* match: identity helper plus a named local make y and z load the position before the velocity (the original adds in
    that order) */
-static inline f32 F32Val(f32 v) {
+static inline f32 Identity_F32(f32 v) {
     return v;
 }
 
@@ -64,7 +63,7 @@ void GMutant_MoveStep5(Thing *t) {
     case 1:
         if (!(t->layers[0].frame < ((GMutant *)t)->unk1E8)) {
             t->parts[33] |= 1;
-            if (t->act[0] == 1) {
+            if (t->act[0] == G_MUTANT_ACT_MOVE) {
                 GMutant_StartNextPatternStep(t);
                 return;
             }
@@ -94,9 +93,9 @@ void GMutant_AttackStrike(Thing *t) {
         GMutant_SetMotion(t, 8, 0, 0.0f, 10.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, D_0023BF20) > 0) {
+        if (Actor_AdvanceMotionTracks(t, D_0023BF20) > 0) {
             t->parts[33] |= 1;
-            if (t->act[0] == 1) {
+            if (t->act[0] == G_MUTANT_ACT_MOVE) {
                 GMutant_StartNextPatternStep(t);
             } else {
                 GMutant_ChooseNext(t);
@@ -111,7 +110,7 @@ void GMutant_AttackStrike(Thing *t) {
 void GMutant_Hurt(Thing *t) {
     t->parts[33] |= 1;
     gEnemySets[t->set].dead |= 0x10;
-    D_0023BF24 = t->attacker;
+    gGMutantAttacker = t->attacker;
     jtbl_006E0530[t->act[1]](t);
 }
 
@@ -151,10 +150,10 @@ void GMutant_MoveByMotionStep(Thing *t) {
     f32 pz;
 
     flmatInit(m);
-    if (t->act[0] == 3 && t->act[1] == 5) {
-        func_00340310(0, t->rot[1], 0, m);
+    if (t->act[0] == G_MUTANT_ACT_HURT && t->act[1] == 5) {
+        Mtx_SetAngles(0, t->rot[1], 0, (Mat44 *)m);
     } else {
-        func_00340310(t->rot[0], t->rot[1], t->rot[2], m);
+        Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)m);
     }
     if (!(t->moveFlags & 8)) {
         flmatMakeScale(s, t->scale[0], 1.0f, t->scale[2]);
@@ -166,9 +165,9 @@ void GMutant_MoveByMotionStep(Thing *t) {
     g->vel[1] *= t->moveScale;
     g->vel[2] *= t->moveScale;
     t->pos[0] += g->vel[0];
-    py = F32Val(t->pos[1]);
+    py = Identity_F32(t->pos[1]);
     t->pos[1] = py + g->vel[1];
-    pz = F32Val(t->pos[2]);
+    pz = Identity_F32(t->pos[2]);
     t->pos[2] = pz + g->vel[2];
 }
 
@@ -176,7 +175,7 @@ void GMutant_MoveByMotionStep(Thing *t) {
    File 1 only. */
 void GMutant_SendAction(Thing *t) {
     if (is_session_submode_1_or_2() == 1) {
-        conditionally_encode_actor_action_and_flush_changed_record_candidate(t, t->tellOthers);
+        Enemy_SendChangedMessage(t, t->tellOthers);
     }
 }
 
@@ -189,7 +188,7 @@ s32 GMutant_GlideTestReturnsZero(void) {
 /* Starts action 6, the glide to the stored pose.
    File 1 only. */
 void GMutant_StartGlide(Thing *t) {
-    t->act[0] = 6;
+    t->act[0] = G_MUTANT_ACT_GLIDE_TO_SENT_POSE;
     t->act[1] = 0;
     t->act[2] = 0;
     t->act[3] = 0;

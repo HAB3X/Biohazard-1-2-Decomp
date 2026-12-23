@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > obj_00146550.gcc.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > obj_00146550.gcc.c */
 /* NETHTTP.BIN: sets the callback RSA signs with.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/adx/obj_00146550.gcc.c. */
 

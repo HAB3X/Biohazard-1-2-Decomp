@@ -9,7 +9,7 @@
 int SFD_GetWritePtr(void *sfd, SfdBufStat *inf) {
     SfdPly *h = sfd;
     if (SFLIB_CheckHn(h) != 0) {
-        return sfd_ReportError(0, 0xFF000134);
+        return SFLIB_SetErr(0, 0xFF000134);
     }
     return SFTRN_CallTrtTrif(h, 0, 9, (int)inf, 0);
 }

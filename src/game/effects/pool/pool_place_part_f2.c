@@ -3,21 +3,14 @@
 
 #include "effect.h"
 #include "vu0.h"
+#include "gamedecl.h"
+#include "engine_maths_decls.h"
+#include "game_effects_shared_types.h"
 
 extern f32 gViewMatrix[];
 
-/* The members of an effect's part used to place it: position, angles and scale. */
-typedef struct {
-    u8 pad0[0x24];
-    f32 pos[3];             /* 0x24 */
-    s16 rot[3];             /* 0x30 */
-    u8 pad36[2];
-    f32 scale[3];           /* 0x38 */
-} ChildPlace;
 
 void add_matrix_translation_xyz(f32 *m, f32 x, f32 y, f32 z);
-void flmatScaleVector33(f32 *m, f32 *s);
-void Mtx_RotAngles();
 void Mtx_RotAnglesZYX(s32 x, s32 y, s32 z, f32 *m);
 
 /* Builds the matrix of an effect's part from its scale, angles and position, turned by the matrix the effect follows

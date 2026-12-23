@@ -209,7 +209,6 @@ extern u32 D_00359DB0[];
 extern u32 D_00359DD0[];
 extern u32 D_00359DF0[];
 extern u32 D_00359E90[];
-extern u32 D_0035BA10[];
 extern u32 D_0035BAF0[];
 
 #endif

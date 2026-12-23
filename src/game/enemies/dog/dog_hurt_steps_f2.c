@@ -14,8 +14,8 @@
 #include "gamedecl.h"
 #include "vu0.h"
 #include "enemy_update.h"
+#include "giant_spider_decls.h"
 
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 void Dog_ChangeMotion(Thing *t, s32 motion, f32 start);
 void Dog_StartDown(Thing *t);
 
@@ -33,7 +33,7 @@ void Dog_LieDownStepF2(Thing *t) {
         Dog_ChangeMotion(t, 0x23, 0.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             Dog_StartDown(t);
         }
         break;

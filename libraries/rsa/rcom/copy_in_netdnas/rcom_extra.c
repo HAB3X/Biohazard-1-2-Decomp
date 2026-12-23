@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > rcom_extra.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > rcom_extra.c */
 /* netdnas: the RSA RCOM library's RSA padding set-up, algorithm and key objects, ASN.1 decoding, BER and DER
    converters, memory pool and modular exponentiation. The bodies are the library's own; the #defines below give this overlay's
    names. */

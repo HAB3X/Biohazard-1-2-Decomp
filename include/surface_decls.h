@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > surface_decls.h */
 #ifndef SURFACE_DECLS_H
 #define SURFACE_DECLS_H
 
@@ -9,22 +10,22 @@
 #include "thing.h"
 
 void GiantSpider_PlayMotion(Thing *t, s32 motion, f32 start);
-s8 tick_actor_animation_tracks_candidate(Enemy *t, f32 speed);
+s8 Actor_AdvanceMotionTracks(Enemy *t, f32 speed);
 extern f32 D_00239E14;
 extern f32 D_00239E58;
-void func_003404F0(f32 *out, const f32 *a, const f32 *b);
-void Char_BounceHeadingOffWall(Enemy *t, f32 *v);
+void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
+void Char_BounceHeadingOffWall(Actor *t, f32 *v);
 void GiantSpider_StartAction(Thing *t, s32 act, s32 step);
 void GiantSpider_PlayWalkOrStandMotion(Thing *t, s8 k);
-void flmatInit(f32 *m);
-void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
-void flmatCopy(f32 *dst, const f32 *src);
-void flQuatCnv(f32 *q, f32 *m);
-void flmatMul33_2(f32 *a, const f32 *b);
+void flmatInit(void *m);
+void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
+void flmatCopy(void *dst, void *src);
+void flQuatCnv(f32 *q, void *m);
+void flmatMul33_2(void *a, void *b);
 void flmatMakeScale(f32 x, f32 y, f32 z, f32 *m);
-void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
-f32 flvecInnerProduct(const f32 *a, const f32 *b);
-s32 func_00346C50(const f32 *from, const f32 *to);
+void flvecApplyMat33(void *out, void *v, void *m);
+f32 flvecInnerProduct(const void *lpvec1, const void *lpvec2);
+s16 Geom_HeadingTo(const f32 *a, const f32 *b);
 s32 Grid_ShortenSegment(
     const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
 

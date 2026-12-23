@@ -1,0 +1,53 @@
+// cc: mwcps2-3.0.3-020716 -O3 -str readonly
+/* FILE 2 ONLY | game > player > player_vibration_f2.c */
+/* GAME.BIN (File 2): functions whose switch jump tables use `addi` (the trapping add), so this unit builds with
+   mwcps2-3.0.3-020716 like the other addi units. */
+
+#include "common.h"
+#include "ver.h"
+#include "actord.h"
+#include "gamedecl.h"
+#include "game_player_f2_decls.h"
+
+s32 is_locally_controlled_actor(ActorD *a);
+s32 Char_GetHeldWeaponKind(ActorD *a);
+
+/* Starts a controller vibration pattern for the local player by selector: 3 by the actor's value at 0x138 (0xC9 and
+   0x2BC thresholds), 4 and 6 to 8 fixed patterns, 5 from the held weapon's row.
+   File 2 only. */
+/* match: the three-way pattern is one ternary chain feeding a single call, as the original does. */
+void Player_StartVibration(ActorD *a, s32 selector) {
+    u8 pattern;
+    s32 weapon;
+    s32 value;
+    s32 power;
+
+    if (is_locally_controlled_actor(a) != 0) {
+        switch ((u8)selector) {
+        case 3:
+            value = a->damage;
+            power = value < 0xC9 ? 1 : value < 0x2BC ? 2 : 3;
+            start_pad0_vibration(power);
+            break;
+        case 4:
+            start_pad0_vibration(4);
+            break;
+        case 5:
+            weapon = Char_GetHeldWeaponKind(a) & 0xFFFF;
+            pattern = D_00726F98[weapon][0];
+            if (pattern != 0) {
+                start_pad0_vibration(pattern);
+            }
+            break;
+        case 6:
+            start_pad0_vibration(1);
+            break;
+        case 7:
+            start_pad0_vibration(2);
+            break;
+        case 8:
+            start_pad0_vibration(3);
+            break;
+        }
+    }
+}

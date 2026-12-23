@@ -1,4 +1,4 @@
-// cc: ee-gcc2.96 -O2 -G0 -DXPT_TGT_EE -DTARGET_PS2
+// cc: ee-gcc2.96 -O2 -G0 -DTARGET_PS2
 /* BOTH GAMES | libraries > cri > adx > adx_mps2_0__adxm_lock.c */
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/adx_mps2.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
@@ -44,8 +44,8 @@ extern Sint32 adxm_cur_tid;
 
 Sint32 adxm_ResumeThread(Sint32 tid);
 
-// src: SF3 src/anniversary/cri/libadxe/adx_mps2.c _adxm_lock
-void _adxm_lock()  {
+// src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_lock
+void adxm_lock()  {
     if (adxm_lock_level == 0) {
         Sint32 tid = GetThreadId();
         adxm_cur_prio = ChangeThreadPriority(tid, adxm_save_tprm[0]);

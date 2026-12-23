@@ -1,23 +1,21 @@
-/* BOTH GAMES | online > lobby > chat > rule_choice_requests.c */
+/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > chat > rule_choice_requests.c */
 /* NETWK.BIN: two requests about a room's rules, sent while the lobby shows a room's settings: the name of one
  * choice of a rule and its values. The caller is the room settings reader in cnlbsd.c; both replies go to
  * _cnet_CallBack_Result_RoomRuleCaption. Not chat code: the file waits for the one-tree move.
  *
  * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/net_chat.c. */
 #include "capcom/lbnet_proto.h"
+#include "rule_choice_requests_decls.h"
 
-int LobbyPkt_TownMsgTo();
-
-/* LobbyReq_TownMsgTo: lobby request, town message to.
-   Asks the server for the name of one choice of a room's rule (server request 0x6608); done gets the reply. Returns
-   the request's slot, or -1 when none is free.
-   Both games. */
+/* Asks the server for the name of one choice of a room's rule (LOBBY_CMD_RULE_CHOICE_NAME, 0x6608); done gets the
+   reply. Returns the request's slot, or -1 when none is free.
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x00700FE0
-int LobbyReq_TownMsgTo(int room, int rule, int choice, void (*done)()) {
+int RoomRule_RequestChoiceName(int room, int rule, int choice, void (*done)()) {
     int slot = __cnetSub_Set_BgProcess(1, 0, done);
 
     if (slot != -1) {
-        CnetSys_w.bg[slot].cmd = LobbyPkt_TownMsgTo(room, rule, choice);
+        CnetSys_w.bg[slot].cmd = RoomRule_AskChoiceName(room, rule, choice);
         return slot;
     }
     return -1;
@@ -25,9 +23,9 @@ int LobbyReq_TownMsgTo(int room, int rule, int choice, void (*done)()) {
 
 /* Asks the server for the values of one choice of a room's rule (server request 0x660E); done gets the reply.
    Returns the request's slot, or -1 when none is free.
-   Both games. */
-// src: MH2 0x00700FE0 (the same code as LobbyReq_TownMsgTo, other symbols)
-int func_0055C010(int room, int rule, int choice, void (*done)()) {
+   File 1 JP/US + File 2 only. */
+// src: MH2 0x00700FE0 (the same code as RoomRule_RequestChoiceName, other symbols)
+int RoomRule_RequestChoiceValues(int room, int rule, int choice, void (*done)()) {
     int slot = __cnetSub_Set_BgProcess(1, 0, done);
 
     if (slot != -1) {

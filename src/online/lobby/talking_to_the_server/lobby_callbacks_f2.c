@@ -3,20 +3,18 @@
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
+#include "collection_f2.h"
+#include "netwk_f2_screens.h"
+#include "online_lobby_rooms_and_floors_decls.h"
+#include "lobby_callbacks_f2_decls.h"
 
-extern s8 gNetFront[], gNetFrontStep[], gNetFrontStep2[], gNetFrontStep3[];
-extern u8 gNetFrontAwaitedRequest[], gLobbyFloor[], D_00630BD4[];
-extern NetPlazaInfo PlazaInfo[];
-void *memset(void *, int, unsigned int);
-void request_modal_close_by_id_or_all_marker(s32);
-void reset_to_frontend_mode_11(NetFrontWork *);
 void cnLBS_Get_RoomMemberList(u16, char *, char *, u8 *);
 void Lobby_ReadRoomJoinedUsers(u16, u8 *);
 
 /* The answer to entering a lobby: on success the lobby screen goes on to its next part, else it closes message 0x4C
    and returns to front-end screen 11.
    File 2 only. */
-void func_005D1B80(NetResult res) {
+void LobbyEnter_TakeAnswerF2(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == 5) {
         gNetFrontAwaitedRequest[0] = 0;
         if (res.val == 0) {
@@ -33,7 +31,7 @@ void func_005D1B80(NetResult res) {
 /* The answer to the room's member list: clears the four member slots, then fills each with a member's id, handle and
    details.
    File 2 only. */
-void func_005D3530(NetResult res) {
+void RoomMembers_TakeList(NetResult res) {
     s32 i;
 
     if (gNetFront[0] != 6 && gNetFront[0] == 0xE) {
@@ -52,16 +50,16 @@ void func_005D3530(NetResult res) {
 /* The answer to asking how many players are in a room: stores the count in that room's PlazaInfo entry, or 0 when it
    failed.
    File 2 only. */
-void func_005D35E0(NetResult res) {
+void RoomPlayers_TakeCount(NetResult res) {
     if (gNetFront[0] != 6 && gNetFront[0] == 0xE) {
         s32 n;
 
         gNetFrontStep3[0]++;
         n = gLobbyFloor[0];
         if (res.val == 0) {
-            Lobby_ReadRoomJoinedUsers(n, (u8 *)&PlazaInfo[n - 1].unk2);
+            Lobby_ReadRoomJoinedUsers(n, (u8 *)&PlazaInfo[n - 1].joined);
         } else {
-            PlazaInfo[n - 1].unk2 = 0;
+            PlazaInfo[n - 1].joined = 0;
         }
     }
 }

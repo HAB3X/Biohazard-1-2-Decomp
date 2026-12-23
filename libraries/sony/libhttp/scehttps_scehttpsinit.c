@@ -1,5 +1,5 @@
-// cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > sony > libhttp > scehttps_scehttpsinit.c */
+// cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttps_scehttpsinit.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttps.c).
    sceHTTPSInit and sceHTTPSInitCertFromMemory: load the CA certificates and the client certificate and key, from PEM
    files or from memory. */

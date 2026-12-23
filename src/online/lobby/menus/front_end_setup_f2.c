@@ -8,61 +8,31 @@
 #include "netwk_front.h"
 #include "netwk_browser.h"
 #include "netwk_f2_screens.h"
+#include "actor_step.h"
+#include "game_setup.h"
+#include "engine_not_sorted_yet_decls.h"
+#include "engine_pictures_and_textures_decls.h"
+#include "engine_starting_up_decls.h"
+#include "engine_text_decls.h"
+#include "lobby_accounts_and_records_decls.h"
+#include "online_lobby_decls.h"
+#include "lobby_talking_to_the_server_decls.h"
+#include "lobby_web_pages_browser_steps_decls.h"
+#include "online_lobby_web_pages_pictures_decls.h"
+#include "lobby_friends_and_mail_f2_decls.h"
+#include "front_end_setup_f2_decls.h"
 
-s32 set_active_font_render_flag(s32);
-s32 close_browser_and_restore_font();
-s32 load_eighth_font_into_own_block();
-extern s8 D_0062E64B[];
-extern s8 f2_D_0062E23E[];
-void LobbyConnect_Reset(void);
-s32 poll_lobby_connect(void);
-void arm_screen_state1_mode7(void);
-void invoke_overlay_callbacks(void);
-extern s8 D_0062E64A[];
-extern s8 D_0062E237[];
-void clear_frame_callbacks(void);
-s32 cpn_GetCNData();
-void set_background_colour(s32 i);
 s32 register_unique_render_callback_up(s32 *);
-void Loading_DrawPictureThrice(void);
-s32 func_00540240();
-s32 func_00542DD0();
-s32 func_00542E90();
-extern s32 draw_overlay_pool_and_avatars[];
-s32 init_lobby_avatar_workspace();
-s32 func_005491C0();
-void Lobby_InitKeyboard(void);
-s32 func_0059A980();
-s32 func_005BC9E0();
-s32 FriendTimers_Fill();
-s32 reset_net_session_state();
-void fade_screen_out(s32 id, s32 a1);
-s32 func_00540080();
-extern u8 D_0024B38C;
-s32 load_lobby_dictionary_into_workspace(void);
+void LobbyRecord_Clear(void);
 void func_0059A740(s32, void *);
-void func_005BE050(u8 *);
-s32 func_00540500();
-s32 release_scene_model_motion_caches_and_mode3_service_candidate();
-s32 LobbyConnect_ResetRetries();
-s32 free_image_buffer();
+void Lobby_GetTimeLimit(u8 *);
+s32 FrontEnd_RunFrame();
 s32 get_boot_state(void);
-void flSetRenderState(s32 cmd, u32 arg);
-s32 flReloadTexture(s32, s32 *);
-s32 rescache_lookup_current(s32);
-extern s32 D_006357F0[];
-extern s32 D_00635844[];
-void draw_overlay_rectangles();
-s32 func_005499C0(s32 *);
-s32 func_1BBD90();
-extern u8 D_00696DD0[];
-s32 Img_InitHeap();
-s32 flReleaseTextureHandle_NOWAITDMA(u32 handle);
-s32 flReleasePaletteHandle_NOWAITDMA(u32);
+s32 Widget_ScrollTexture(s32 *);
 
 /* Resets the screen's graphics and turns the font back on.
    File 2 only. */
-void screen_gfx_reset(void) {
+void Screen_GfxReset(void) {
     close_browser_and_restore_font();
     load_eighth_font_into_own_block();
     set_active_font_render_flag(1);
@@ -70,12 +40,12 @@ void screen_gfx_reset(void) {
 
 /* Runs the connecting screen.
    File 2 only. */
-void menu_state3_step(void) {
+void Menu_State3Step(void) {
     s8 *w = (s8 *)gNetFront;
     s32 r;
 
     f2_D_0062E23E[0] = 1;
-    switch (D_0062E64B[0]) {
+    switch (gLobbyScreenStep[0]) {
     case 0:
         LobbyConnect_Reset();
         w[0x41B]++;
@@ -102,16 +72,17 @@ void menu_state3_step(void) {
 /* Clears the online front end's two state flags.
    File 2 only. */
 void FrontEnd_ClearFlags(void) {
-    D_0062E64A[0] = 0;
-    D_0062E64B[0] = 0;
+    gLobbyScreen[0] = 0;
+    gLobbyScreenStep[0] = 0;
 }
 
-/* Sets the online front end up from scratch: clears its work, sets up sound, palette, avatars and overlay callbacks, and installs draw_overlay_pool_and_avatars as the render callback.
+/* Sets the online front end up from scratch: clears its work, sets up sound, palette, avatars and overlay callbacks,
+   and installs draw_overlay_pool_and_avatars as the render callback.
    File 2 only. */
 void FrontEnd_Setup(void) {
     *(s8 *)0x3137A0 = 0;
     memset(gNetFront, 0, 0x79F4);
-    func_00542DD0();
+    FrontEnd_ClearFade();
     fade_screen_out(0, 1);
     set_background_colour(0);
     D_0062E237[0] = 1;
@@ -119,25 +90,25 @@ void FrontEnd_Setup(void) {
     clear_overlay_callback_pool();
     func_005491C0();
     Loading_DrawPictureThrice();
-    func_00540240();
+    Lobby_LoadFontAndDictionary();
     reset_net_session_state();
     clear_frame_callbacks();
     register_unique_render_callback_up(draw_overlay_pool_and_avatars);
     Lobby_InitKeyboard();
     func_0059A980();
-    func_00542E90();
+    FriendBuffer_Clear();
     cpn_GetCNData();
     FriendTimers_Fill();
-    func_005BC9E0();
+    AccountScreens_Restart();
 }
 
 /* Sets the online front end up again without reloading the lobby connection's data.
    File 2 only. */
 void FrontEnd_Restart(void) {
-    func_00540080();
+    LobbyRecord_Clear();
     *(s8 *)0x3137A0 = 0;
     memset(gNetFront, 0, 0x79F4);
-    func_00542DD0();
+    FrontEnd_ClearFade();
     fade_screen_out(0, 1);
     set_background_colour(0);
     D_0062E237[0] = 1;
@@ -145,13 +116,13 @@ void FrontEnd_Restart(void) {
     clear_overlay_callback_pool();
     func_005491C0();
     Loading_DrawPictureThrice();
-    func_00540240();
+    Lobby_LoadFontAndDictionary();
     reset_net_session_state();
     clear_frame_callbacks();
     register_unique_render_callback_up(draw_overlay_pool_and_avatars);
     Lobby_InitKeyboard();
     func_0059A980();
-    func_005BC9E0();
+    AccountScreens_Restart();
 }
 
 /* Loads the front end's picture, font and conversion dictionary, a step a frame.
@@ -160,7 +131,7 @@ void FrontEnd_LoadAssets(void) {
     u8 *w = (u8 *)gNetFront;
     s32 assets;
 
-    switch (D_0062E64B[0]) {
+    switch (gLobbyScreenStep[0]) {
     case 0:
         Loading_DrawPictureThrice();
         load_eighth_font_into_own_block();
@@ -178,7 +149,7 @@ void FrontEnd_LoadAssets(void) {
         w[0x41A] = 1;
         w[0x41B] = 0;
         *(s32 *)(w + 0x550) = 0xE10;
-        func_005BE050(w + 0x554);
+        Lobby_GetTimeLimit(w + 0x554);
         D_0024B38C = 0;
         break;
     }
@@ -187,19 +158,19 @@ void FrontEnd_LoadAssets(void) {
 /* Runs one frame of the lobby front end.
    File 2 only. */
 s32 Lobby_RunFrontEnd(void) {
-    return func_00540500();
+    return FrontEnd_RunFrame();
 }
 
 /* Frees the lobby's pictures and effects and goes to the game start screen.
    File 2 only. */
 void FrontEnd_OpenGameStart(void) {
     free_image_buffer();
-    release_scene_model_motion_caches_and_mode3_service_candidate();
+    release_models_and_motion_caches();
     clear_overlay_callback_pool();
     clear_frame_callbacks();
     LobbyConnect_ResetRetries();
-    D_0062E64B[0] = 0;
-    D_0062E64A[0] = 5;
+    gLobbyScreenStep[0] = 0;
+    gLobbyScreen[0] = 5;
     *(s32 *)0x86BD9C = 0;
 }
 
@@ -209,9 +180,11 @@ s32 read_boot_state_byte(void) {
     return get_boot_state() & 0xFF;
 }
 
-/* Looks the front end's picture up and makes it the current texture.
+/* SoftkeyTextureSet: soft key texture set.
+   Makes the on-screen keyboard's texture (resource 0x4100) the current render texture, if it is loaded. Name:
+   Capcom's; Monster Hunter's DispSoftkeyboard calls it at the same place.
    File 2 only. */
-void bind_front_end_picture(void) {
+void SoftkeyTextureSet(void) {
     s32 tex;
 
     tex = rescache_lookup_current(0x4100);
@@ -221,16 +194,18 @@ void bind_front_end_picture(void) {
     }
 }
 
-/* Does nothing.
+/* SetBlendingMode: set blending mode.
+   Does nothing in Outbreak; the keyboard's drawing still calls it as Monster Hunter's does (Capcom's name, from
+   Monster Hunter's DispSoftkeyboard).
    File 2 only. */
-void unused_empty_step(void) {
+void SetBlendingMode(s32 mode) {
 }
 
 /* Updates and draws the two overlay chains.
    File 2 only. */
 void draw_two_overlay_chains(void) {
-    func_005499C0(D_006357F0);
-    func_005499C0(D_00635844);
+    Widget_ScrollTexture(D_006357F0);
+    Widget_ScrollTexture(D_00635844);
     draw_overlay_rectangles(D_006357F0);
     draw_overlay_rectangles(D_00635844);
 }
@@ -241,16 +216,16 @@ s32 get_boot_state(void) {
     return func_1BBD90();
 }
 
-/* Clears the effect work.
+/* Clears the frame callbacks (clear_frame_callbacks): File 2's Lobby_ClearFrameCallbacks.
    File 2 only. */
-void Effect_ClearWork(void) {
+void Lobby_ClearFrameCallbacksF2(void) {
     clear_frame_callbacks();
 }
 
 /* Goes to the screen that reloads the lobby page, at its first step.
    File 2 only. */
 void LobbyPage_RequestReload(void) {
-    D_0062E64A[0] = 10;
+    gLobbyScreen[0] = 10;
     memset(D_00696DD0, 0, 0xC);
 }
 

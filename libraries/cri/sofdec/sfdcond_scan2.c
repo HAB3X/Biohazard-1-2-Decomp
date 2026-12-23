@@ -26,7 +26,7 @@ int SFSET_GetCond(void *sfd, int index) {
 int SFD_GetPlyInf(void *sfd, SfdPlyInf *out) {
     SfdPly *hn = sfd;
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF000119);
+        return SFLIB_SetErr(0, 0xFF000119);
     }
     *out = hn->plyInf;
     return 0;

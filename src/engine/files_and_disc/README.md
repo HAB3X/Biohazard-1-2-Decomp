@@ -123,6 +123,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 |---|---|
 | `load_room_nbd_bundle` | Loads a room's bundle: its textures into the next of the two key ranges, its model, and its object model if it has one |
 | `load_actor_nbd_textures_and_model` | A character's model file (the release: \*.NBD in ROMDATA.AFS): its textures (LZ packed, ids 0x1000 + 8 \* kind, 0x1100 for the high detail), model, motion and ... |
+| `Viewer_LoadCharacterNbd` | The viewer's load of a character's model file: as load_actor_nbd_textures_and_model, but the textures go on from the current texture key, only the textures, ... |
 | `load_nbd_texture_bundle` | The pictures of COMMON\name.NBD as textures from base; ids gets their ids (up to 7, -1 ends) |
 | `load_nbd_model_sections` | A model from COMMON\name.NBD (textures from id): its parts unless flags & 0x7F &lt; 2, its motion when asked (and not flags & 0x80) |
 | `build_model_from_nbd_header` | Sets up the model of an NBD file already in memory (no motion) |

@@ -9,8 +9,11 @@
 #include "sce.h"
 #include "system.h"
 #include "sound_bank_queue.h"
-
-extern u8 gSoundBankSlotUsed[];
+#include "src/engine/memory_cards/save_work.h"
+#include "engine_sound_decls.h"
+#include "engine_starting_up_decls.h"
+#include "engine_sound_types.h"
+#include "cpinet_sleep_decls.h"
 
 typedef struct {
     u32 pkt_addr;
@@ -28,43 +31,15 @@ typedef struct {
 s32 sceSifBindRpc(sceSifClientData *cd, u32 rpc_number, u32 mode);
 s32 sceSifCallRpc(sceSifClientData *cd, u32 fno, u32 mode, void *send, s32 ssize, void *recv, s32 rsize,
                   void (*end_func)(void *), void *end_param);
-s32 SetAlarm(u16 time, void (*handler)(s32, u16, void *), void *arg);
-s32 SleepThread(void);
 /* wakes a thread from an interrupt handler */
 s32 interrupt_wakeup_thread_or_defer_current_thread_candidate(s32 thread);
 
 #define SDR_DEV 0x00000000       /* RPC ids of the two driver channels */
 #define SDR_GET 0x00000001
 
-typedef struct {
-    s32 id;
-    s32 a;
-    s32 b;
-} SdrSlot;
-
-extern s32 sbuff_idx[];
-extern volatile s32 sque_w_idx[];   /* queue write index (reloaded on every use) */
-extern s32 sque_r_idx[];
-extern SdrSlot sndque_tbl[32];
-
 extern sceSifClientData D_00292F40;   /* TSNDGET_DEV */
 extern sceSifClientData ClientData;   /* TSNDDRV_DEV */
-extern s32 D_00292FC0[4];             /* state request buffer */
-extern s32 gSdrCommandSema;                /* semaphore: command channel */
-extern s32 D_00239F1C;                /* semaphore: state channel */
-extern s32 gSdrConnected;                /* connected */
-extern s32 D_0023BB0C;
 
-extern char gSdrDelayThreadAlarmMsg[];   /* "SDR: SdrDelayThread: Error: SetAlarm faild.\n" */
-extern char gSdrInitSendBindMsg[];   /* "SDR: SdrInit: Error: TSNDDRV_DEV: sceSifBindRpc faild.\n" */
-extern char gSdrInitGetBindMsg[];   /* "SDR: SdrInit: Error: TSNDGET_DEV: sceSifBindRpc faild.\n" */
-extern char gSdrInitSendSemaMsg[];   /* "SDR: SdrInit: Error: SmId_send faild.\n" */
-extern char gSdrInitGetSemaMsg[];   /* "SDR: SdrInit: Error: SmId_get faild.\n" */
-extern char gSdrConnectedMsg[];   /* "Connected to TamsoftSoundDriver: Version %d.%d (C)Tamsoft\n" */
-extern char gSdrGetStateSendRpcMsg[];   /* "SDR: SdrGetStateSend: Error: Rpc faild.\n" */
-extern char gSdrSeChgOverflowMsg[];   /* "SDR: SdrSeChg: Warning: sndque overflow!\n" */
-
-s32 printf(const char *fmt, ...);
 #ifdef VERSION_F2
 #define SDR_WARN(...)             /* File 2 prints none of the driver's messages */
 #define sending_req func_001A7F00   /* File 2's name */
@@ -72,21 +47,10 @@ s32 printf(const char *fmt, ...);
 #define SDR_WARN(...) printf(__VA_ARGS__)
 #endif
 void clear_sound_bank_queue(void);
-void *memset(void *dst, s32 c, u32 n);
 
-
-extern s32 D_00295B48[];
-extern s32 gOptionsWorkMemory[];
-extern s32 gSoundBankFileHandle[];
 
 /* Sound command queue: 32 slots, a slot is free while its first word is negative. A command word
    is (opcode << 24) | 24-bit argument. */
-extern char gSdrSeMasterVolOverflowMsg[];   /* "SDR: SdrSeMasterVol: Warning: sndque overflow!\n" */
-
-extern char gSdrMasterVolOverflowMsg[];   /* "SDR: SdrMasterVol: Warning: sndque overflow!\n" */
-extern char gSdrAllMuteOverflowMsg[];   /* "SDR: SdrAllMute: Warning: sndque overflow!\n" */
-extern char gSdrSeReqOverflowMsg[];   /* "SDR: SdrSeReq: Warning: sndque overflow!\n" */
-extern char gSdrSeCancelOverflowMsg[];   /* "SDR: SdrSeCancel: Warning: sndque overflow!\n" */
 
 /* A sound effect request in the queue: opcode bits 0-2 say which of volume, pan and pitch are given. */
 typedef struct {
@@ -99,27 +63,11 @@ typedef struct {
 
 s32 SdrSeReq(u32 key, s8 vol, s8 pan, s16 pitch, s8 flag);
 s32 SdrSeChg(u32 key, s8 vol, s8 pan, s16 pitch);
-extern char gSdrAllStopOverflowMsg[]; /* "SDR: SdrAllStop: Warning: sndque overflow!\n" */
-extern char gSdrSetOutputModeOverflowMsg[]; /* "SDR: SdrSetOutputMode: Warning: sndque overflow!\n" */
 extern u8 sbuff[0x200];
-extern char gSdrSendReqBuffOverflowMsg[]; /* "SDR: SdrSendReq: Caution: sbuff overflow. ..." */
-extern char gSdrSendReqRpcMsg[]; /* "SDR: SdrSendReq: Error: Rpc faild.\n" */
-extern char gSdrMakebuff8LengthMsg[]; /* "SDR: snddrv.c: makebuff8: Error: Length over\n" */
-extern char gSdrMakebuffLengthMsg[]; /* "SDR: snddrv.c: makebuff: Error: Length over\n" */
-extern char gSdrMakebuffExtLengthMsg[]; /* "SDR: snddrv.c: makebuff_ext: Error: Length invalid\n" */
-extern char gSdrUnknownCommandMsg[]; /* "SDR: snddrv.c: sending_req: Error: unknown command\n" */
 #define SLOT_U8(s, off) (((u8 *)(s))[off])
 #define SLOT_U16(s, off) (*(u16 *)((u8 *)(s) + (off)))
 s32 sending_req(SdrSlot *s);
-extern char gSdrPortClrOverflowMsg[]; /* "SDR: SdrPortClr: Warning: sndque overflow!\n" */
-extern char gSdrDmaLoadBankMsg[]; /* "SDR: SdrDmaLoadReq: Error: tbl_idx over.\n" */
-extern char gSdrDmaLoadAlignMsg[]; /* "SDR: SdrDmaLoadReq: Error: Dma address invalid. (use 16byte alignment)\n" */
-extern char gSdrDmaLoadSizeMsg[]; /* "SDR: SdrDmaLoadReq: Error: Dma size over.\n" */
-extern char gSdrDmaLoadOverflowMsg[]; /* "SDR: SdrDmaLoadReq: Warning: sndque overflow!\n" */
 s32 SdrGetStateSend(u32 cmd, s32 arg);
-extern char gSdrSetRevCoreMsg[]; /* "SDR: SdrSetRev: Error: core invalid.\n" */
-extern char gSdrSetRevModeMsg[]; /* "SDR: SdrSetRev: Error: mode invalid.\n" */
-extern char gSdrSetRevOverflowMsg[]; /* "SDR: SdrSetRev: Warning: sndque overflow!\n" */
 
 /* Empties the command queue: clears the read, write and send positions and marks all 32 slots free.
    (Tamsoft's driver calls this sdr_initQue; the name comes from the game's own symbols.)
@@ -139,14 +87,13 @@ void sdr_initQue(void) {
 
 /* The alarm handler of SdrDelayThread: wakes the thread that is waiting there.
    Both games. */
-// src: MH1-SYM 0x00214130
 void wake_thread_on_alarm(s32 id, u16 time, void *thread) {
     interrupt_wakeup_thread_or_defer_current_thread_candidate((s32)thread);
     SYNC_EI();
 }
 
 /* SdrDelayThread: sound driver, delay thread.
-   SdrDelayThread: sleep for `hsync` horizontal blanks
+   Sleep for `hsync` horizontal blanks
    Both games. */
 s32 SdrDelayThread(s32 hsync) {
     if (SetAlarm(hsync & 0xFFFF, wake_thread_on_alarm, (void *)GetThreadId()) < 0) {
@@ -229,7 +176,7 @@ void signal_semaphore_from_interrupt(void *sema);
 
 /* NOT USED BY FILE 2: its own is in libraries/unidentified/nh9_a_f2.c. */
 /* SdrGetStateSend: sound driver, get state send.
-   SdrGetStateSend: ask the driver for its state (answer arrives in D_00292FC0)
+   Ask the driver for its state (answer arrives in D_00292FC0)
    File 1 only. */
 s32 SdrGetStateSend(u32 cmd, s32 arg) {
     WaitSema(D_00239F1C);
@@ -296,32 +243,24 @@ void close_sound_bank_loader(void) {
     clear_sound_bank_queue();
 }
 
-/* The queue's request fields, each reached from its own address. */
-typedef struct {
-    s8 v;
-    u8 pad[11];
-} SdrQueueByte;
-
-typedef struct {
-    s16 v;
-    u8 pad[10];
-} SdrQueueHalf;
-
-extern SdrQueueByte D_00292DC4[], D_00292DC5[], D_00292DC8[];
-extern SdrQueueHalf D_00292DC6[];
 
 /* 1 when a volume or pan argument is given (not negative). */
 #define SDR_GIVEN(x) (((x) < 0 ^ 1) & 1)
 
 #ifdef NON_MATCHING /* 10 words off: the two given bits are built one after the other; the original computes both
-                       first */
+                       first
+   2026-12-23 (7 words): the game works out both flags first (pan in t2, vol in t1) and only then masks each with 1,
+   the pan one into a new register; every form here masks each flag as soon as it is made. slt/xori/andi comes only
+   from ((x < 0) ^ 1) & 1 (>=, !, ?:, ~x >> 7, 1 - (x < 0), bit-fields and inline helpers fold the mask away or use
+   the stack). Tried 45 forms (locals, operand orders, + for |, masks taken together), 4 compiler builds at 10
+   levels. */
+#pragma push
+#pragma optimization_level 4
 /* SdrSeReq: sound driver, sound effect request.
    Queues a request to play sound key (bank << 16 | sound << 8 | ...); a negative volume, pan or pitch means the
    bank's own.
    match: -O4 is what the original was built with; the plain flags give another word order.
    Both games. */
-#pragma push
-#pragma optimization_level 4
 s32 SdrSeReq(u32 key, s8 vol, s8 pan, s16 pitch, s8 flag) {
     s32 w = sque_w_idx[0];
     s8 op;
@@ -343,7 +282,7 @@ s32 SdrSeReq(u32 key, s8 vol, s8 pan, s16 pitch, s8 flag) {
 #endif
 
 /* SdrSeCancel: sound driver, sound effect cancel.
-   SdrSeCancel: drop queued requests for the sound and queue a stop (opcode 8), once.
+   Drop queued requests for the sound and queue a stop (opcode 8), once.
    Both games. */
 s32 SdrSeCancel(u32 key) {
     s32 i = sque_r_idx[0];
@@ -375,26 +314,27 @@ s32 SdrSeCancel(u32 key) {
     return 0;
 }
 
-#ifdef NON_MATCHING /* not matching: the given bits are built as in SdrSeReq */
+#ifdef NON_MATCHING /* 32 words off, registers only: the original keeps the slot pointer in t2 and vol in v1 */
+#pragma push
+#pragma optimization_level 4
 /* SdrSeChg: sound driver, change sound effect.
    Queues a change of a playing sound's volume, pan or pitch (negative: leave it); returns 1 when none is given.
    match: -O4 as in SdrSeReq.
    Both games. */
-#pragma push
-#pragma optimization_level 4
 s32 SdrSeChg(u32 key, s8 vol, s8 pan, s16 pitch) {
     s32 w = sque_w_idx[0];
+    SdrSlot *s = &sndque_tbl[w];
     s8 op;
 
-    if (sndque_tbl[w].id >= 0) {
+    if (s->id >= 0) {
         SDR_WARN(gSdrSeChgOverflowMsg);
         return -1;
     }
-    op = ((SDR_GIVEN(pan) << 1) | SDR_GIVEN(vol)) | 8 | ((pitch >= 0) << 2);
+    op = (SDR_GIVEN(vol) | 8 | (SDR_GIVEN(pan) << 1)) | ((pitch >= 0) << 2);
     if (op == 8) {
         return 1;
     }
-    sndque_tbl[w].id = (op << 24) | (key & 0xFFFFFF);
+    s->id = (op << 24) | (key & 0xFFFFFF);
     D_00292DC4[w].v = vol;
     D_00292DC5[w].v = pan;
     D_00292DC6[w].v = pitch;
@@ -635,9 +575,11 @@ s32 makebuff_ext(u32 cmd, s32 len, s32 total) {
     return 0;
 }
 
-#ifdef NON_MATCHING /* keeps the command word in a0; the original in v0 (and three instructions fewer) */
+#ifdef NON_MATCHING /* 7 instructions short, registers: the original keeps s in a0, the command word in v0 and the
+                       opcode in v1, and copies the command to a0 before every call; here the command lives in a0
+                       and s moves to v1. Shape from MH1 sdr09.c (mh1-xbox, MIT). */
 /* sending_req: sending request.
-   sending_req: pack one queued command; its opcode says how many bytes it takes.
+   Pack one queued command; its opcode says how many bytes it takes.
    Both games. */
 s32 sending_req(SdrSlot *s) {
     s32 cmd = s->id;
@@ -647,10 +589,10 @@ s32 sending_req(SdrSlot *s) {
     if (op == 0x7F) {
         return 0;
     }
-    grp = op & 0xF0;
     if (op == -1) {
         return 0;
     }
+    grp = op & 0xF0;
     switch (grp) {
     case 0x00:
         return pack_sdr_se_command_with_optional_fields(cmd, SLOT_U8(s, 4), SLOT_U8(s, 5), SLOT_U16(s, 6),
@@ -671,7 +613,7 @@ s32 sending_req(SdrSlot *s) {
         if (op == 0x38 || op == 0x30 || op == 0x71 || op == 0x73) {
             return makebuff(cmd, 2);
         }
-        if (op == 0x31 || op == 0x37 || (op >= 0x39 && op <= 0x3B) || op == 0x72 || op == 0x75) {
+        if (op == 0x31 || op == 0x37 || (u32)(op - 0x39) <= 2 || op == 0x72 || op == 0x75) {
             return makebuff(cmd, 3);
         }
         if (op == 0x3D || op == 0x36 || op == 0x74) {
@@ -688,7 +630,7 @@ s32 sending_req(SdrSlot *s) {
         }
         return makebuff(cmd, 1);
     case 0x40:
-        if ((op >= 0x47 && op <= 0x4A) || op == 0x41 || op == 0x42) {
+        if ((u32)(op - 0x47) <= 3 || op == 0x41 || op == 0x42) {
             return makebuff(cmd, 2);
         }
         if (op == 0x4B) {
@@ -712,13 +654,13 @@ s32 sending_req(SdrSlot *s) {
         return makebuff(cmd, 2);
     default:
         SDR_WARN(gSdrUnknownCommandMsg);
-        break;
+        return -1;
     }
 }
 #endif
 
 /* SdrSendReq: sound driver, send request.
-   SdrSendReq: pack the queued commands and send them (nowait: give up if the last send is still
+   Pack the queued commands and send them (nowait: give up if the last send is still
    going). The RPC's end callback releases the semaphore.
    Both games. */
 s32 SdrSendReq(s32 nowait) {
@@ -782,38 +724,47 @@ s32 SdrPortClr(s32 port) {
     return 0;
 }
 
-#ifdef NON_MATCHING /* 45 words off: the original masks the size field with 64-bit shifts and keeps the index in t4 */
+/* A slot of the queue as command 0x4F uses it: the block's address in the place of the sound commands' bytes. */
+typedef struct SdrDmaCmd {
+    u32 id;
+    u32 addr;
+    u32 pad;
+} SdrDmaCmd;
+
 /* Queues the three blocks of a sound bank (command 0x4F); the driver reads each from EE memory. The queue index is
    read once and written back at the end.
    Both games. */
 // src: MH1-SYM 0x002145D0
-/* match: this draft was built with opt_propagation off to get closer to the original; it still does not match. */
-#pragma push
-#pragma opt_propagation off
 void sdr_dmaadr_set(u32 a0, s32 n0, u32 a1, s32 n1, u32 a2, s32 n2) {
-    SdrSlot *q = sndque_tbl;
-    s32 i;
+    s32 i = sque_w_idx[0];
+    SdrDmaCmd *s;
+    SdrDmaCmd *q = (SdrDmaCmd *)sndque_tbl;
+    u32 cmd;
 
     n0 = (n0 + 15) & ~15;
-    i = sque_w_idx[0];
-    q[i].id = 0x4F000000 | ((u32)(n0 >> 4) & 0xFFFFFF);
-    q[i].a = a0 | (n0 >> 20);
+    s = &q[i];
+    /* match: the first command word is built in two steps (it keeps its own register); the other two in one */
+    cmd = n0 >> 4;
+    cmd = 0x4F000000 | (cmd & 0xFFFFFF);
+    s->id = cmd;
+    s->addr = a0 | (n0 >> 20);
     i = (i + 1) % 32;
     n1 = (n1 + 15) & ~15;
-    q[i].id = 0x4F000000 | ((u32)(n1 >> 4) & 0xFFFFFF);
-    q[i].a = a1 | (n1 >> 20);
+    s = &q[i];
+    cmd = 0x4F000000 | ((u32)(n1 >> 4) & 0xFFFFFF);
+    s->id = cmd;
+    s->addr = a1 | (n1 >> 20);
     i = (i + 1) % 32;
     n2 = (n2 + 15) & ~15;
-    q[i].id = 0x4F000000 | ((u32)(n2 >> 4) & 0xFFFFFF);
-    q[i].a = a2 | (n2 >> 20);
-    i = (i + 1) % 32;
-    sque_w_idx[0] = i;
+    s = &q[i];
+    cmd = 0x4F000000 | ((u32)(n2 >> 4) & 0xFFFFFF);
+    s->id = cmd;
+    s->addr = a2 | (n2 >> 20);
+    sque_w_idx[0] = (i + 1) % 32;
 }
-#pragma pop
-#endif
 
 /* SdrDmaLoadReq: sound driver, DMA copy load request.
-   SdrDmaLoadReq: queue the load of sound bank `bank` (header, wave table, waves; each 16-byte aligned).
+   Queue the load of sound bank `bank` (header, wave table, waves; each 16-byte aligned).
    Both games. */
 s32 SdrDmaLoadReq(u32 bank, u32 a0, s32 n0, u32 a1, s32 n1, u32 a2, s32 n2) {
     s32 n;

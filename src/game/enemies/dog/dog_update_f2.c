@@ -9,11 +9,15 @@
 #include "gamedecl.h"
 #include "dog.h"
 #include "enemy_update.h"
+#include "capcom/objhead.h"
+#include "collection_f2.h"
+#include "enemy_splash.h"
+#include "gamma_hunter_f1.h"
+#include "gamma_hunter.h"
+#include "actord.h"
+#include "game_enemies_dog_decls.h"
+#include "enums/act_dog.h"
 
-/* Four angles, copied at once. */
-typedef struct {
-    s16 v[4];
-} Rot4;
 
 /* The dog's own fields, which thing.h does not have yet. */
 typedef struct {
@@ -23,23 +27,13 @@ typedef struct {
     u8 slots[0x10];          /* 0xCF0 */
 } Dog;
 
-extern void (*D_006DA8A0[])(Thing *t); /* its actions */
-extern void (*D_0071C590[])(Thing *t); /* the steps of action 1 */
 
-void activate_actor_animation_track_banks(Thing *t);
 void Dog_StartStepTimers(Thing *t);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s8 n);
-void Enemy_DecayKnockDown(Thing *t);
-void enqueue_work_pointer_with_tags2_7(Thing *t);
-void Enemy_RunKnockbacks();
 void Dog_ChooseAfterHitF2(Thing *t);
-void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
-void *memset(void *p, s32 c, u32 n);
 void Dog_StartDown(Thing *t);
 void Dog_ChangeMotion(Thing *t, s32 motion, f32 start);
-s32 Thing_PickTarget(Thing *t, s32 a);
-void Thing_UpdateTargetRelation(Thing *t, void *target);
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed); /* > 0: the motion has ended */
+s32 Enemy_PickTarget(Thing *t, s32 a);
+void Enemy_UpdateTargetRelation(Thing *t, ActorHead *target);
 
 /* Runs the dog for one frame: remembers where it was, answers a hit, runs its action, moves it by its motion and tells
    the other players when its action changed.
@@ -52,12 +46,12 @@ void Dog_Update(Thing *t) {
     *(Rot4 *)t->prevRot = *(Rot4 *)t->rot;
     t->moveFlags = 0x10;
     t->noFloor = 0;
-    t->unkC82 = 0;
+    t->skipRootMotion = 0;
     t->noHitTimer = 0;
     t->tellOthers = 0;
     t->pickup = t->targetIndex;
     t->enemyFlags &= ~0x2100;
-    Thing_UpdateTargetRelation(t, t->target);
+    Enemy_UpdateTargetRelation(t, t->target);
     Enemy_DecayKnockDown(t);
     if (t->hitPending != 0) {
         result = Dog_TakeHit(t) & 0xFF;
@@ -65,7 +59,7 @@ void Dog_Update(Thing *t) {
             if (result == 1) {
                 Dog_StartStepTimers(t);
             }
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 2);
+            Enemy_SendChangedMessage(t, 2);
         }
     }
     if (t->hp <= 0) {
@@ -75,7 +69,7 @@ void Dog_Update(Thing *t) {
     }
     t->unkC29 = t->posture;
     D_006DA8A0[t->act[0]](t);
-    if (t->unkC82 == 0) {
+    if (t->skipRootMotion == 0) {
         Dog_MoveByMotionStep(t);
     } else {
         memset(dog->vel, 0, sizeof(dog->vel));
@@ -83,7 +77,55 @@ void Dog_Update(Thing *t) {
     Dog_PitchToSlope(t);
     enqueue_work_pointer_with_tags2_7(t);
     Enemy_RunKnockbacks(t, D_006DA968, dog->slots);
-    conditionally_encode_actor_action_and_flush_changed_record_candidate(t, t->tellOthers);
+    Enemy_SendChangedMessage(t, t->tellOthers);
+}
+
+/* Dog_Update's copy for another enemy (its hit, timers and step tables are its own: func_0058D7B0, func_0058D640,
+   D_007186C0): no slope pitch, a call to func_0058DAC0 before its action, and while it lies (posture not 0) it is
+   kept still and cannot be hit.
+   File 2 only. */
+void func_0058B640(Thing *t) {
+    Dog *dog = (Dog *)t;
+    s32 result;
+
+    *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
+    *(Rot4 *)t->prevRot = *(Rot4 *)t->rot;
+    t->moveFlags = 0x10;
+    t->noFloor = 0;
+    t->skipRootMotion = 0;
+    t->noHitTimer = 0;
+    t->tellOthers = 0;
+    t->enemyFlags &= ~0x2100;
+    Enemy_UpdateTargetRelation(t, t->target);
+    Enemy_DecayKnockDown(t);
+    if (t->hitPending != 0) {
+        result = func_0058D7B0(t) & 0xFF;
+        if (result != 0) {
+            if (result == 1) {
+                func_0058D640(t);
+            }
+            Enemy_SendChangedMessage(t, 2);
+        }
+    }
+    if (t->hp <= 0) {
+        t->enemyFlags |= 0x201;
+    } else {
+        t->enemyFlags &= ~0x201;
+    }
+    t->unkC29 = t->posture;
+    func_0058DAC0(t);
+    D_007186C0[t->act[0]](t);
+    if (t->skipRootMotion == 0) {
+        Char_RotatedDisplacement((DrawObjFull *)t);
+    }
+    enqueue_work_pointer_with_tags2_7(t);
+    Enemy_RunKnockbacks(t, D_00718718, dog->slots);
+    if (t->posture != 0) {
+        t->moveFlags |= 4;
+        t->noHitTimer = 0xFF;
+        t->enemyFlags |= 0x201;
+    }
+    Enemy_SendChangedMessage(t, t->tellOthers);
 }
 
 /* File 2's version of Dog_RunMoveAction: the target is picked in steps 3 to 7.
@@ -91,7 +133,7 @@ void Dog_Update(Thing *t) {
 void Dog_RunMoveActionF2(Thing *t) {
     Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0x11);
     if (t->act[1] >= 3 && t->act[1] <= 7) {
-        Thing_PickTarget(t, 250);
+        Enemy_PickTarget(t, 250);
     }
     if (t->act[2] == 0) {
         t->visible = 1;
@@ -103,7 +145,7 @@ void Dog_RunMoveActionF2(Thing *t) {
     }
     D_0071C590[t->act[1]](t);
     if (t->act[1] >= 0 && t->act[1] < 3) {
-        tick_signed_byte_counter_and_emit_actor_node_effect69_candidate(t, &t->unkC37);
+        Enemy_DripBlood(t, &t->unkC37);
     }
 }
 
@@ -116,7 +158,7 @@ void Dog_RecoilStepF2(Thing *t) {
         Dog_ChangeMotion(t, 0x1B, 0.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             Dog_ChooseAfterHitF2(t);
         }
         break;
@@ -132,7 +174,7 @@ void Dog_FallDownStepF2(Thing *t) {
         Dog_ChangeMotion(t, 0x1C, 0.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             Dog_StartDown(t);
         }
         break;
@@ -147,7 +189,7 @@ void Dog_ChooseByDistance(Thing *t) {
     } else {
         t->prevAct[0] = t->act[0];
         t->prevAct[1] = t->act[1];
-        t->act[0] = 1;
+        t->act[0] = DOG_ACT_RUN_MOVE_ACTION_F2;
         t->act[1] = 2;
         t->act[2] = 0;
         t->act[3] = 0;
@@ -160,10 +202,10 @@ void Dog_ChooseByDistance(Thing *t) {
    else the motion in the action's fourth number.
    File 2 only. */
 void Dog_StartSetupMotion(Thing *t) {
-    if (t->act[0] == 4) {
+    if (t->act[0] == DOG_ACT_RUN_DOWN_ACTION_F2) {
         func_0057CC60(t, 0x24, 102.0f, 0.0f);
     } else {
         func_0057CC60(t, (s16)(s32)t->act[3], 0.0f, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
     }
 }

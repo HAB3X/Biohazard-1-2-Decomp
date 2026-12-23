@@ -1,4 +1,4 @@
-/* FILE 1 ONLY | online > lobby > network settings > settings_line_tables_f1.c */
+/* FILE 1 JP/US ONLY | online > lobby > network settings > settings_line_tables_f1.c */
 /* Network settings screen, dialog, and help Shift-JIS text line tables. */
 
 #include "common.h"

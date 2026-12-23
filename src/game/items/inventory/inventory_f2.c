@@ -7,59 +7,49 @@
 #include "talkcond.h"
 #include "game.h"
 #include "vu0.h"
+#include "actor_step.h"
+#include "batch_gameplay_step.h"
+#include "partner_ai.h"
+#include "game_game_flow_decls.h"
+#include "game_items_inventory_decls.h"
+#include "game_items_inventory_types.h"
+#include "shared_decls.h"
+#include "game_setup.h"
+#include "motionm.h"
+#include "game_items_room_items_decls.h"
+#include "game_enemies_type_58_decls.h"
+#include "game_enemies_licker_decls.h"
+#include "enums/item_id.h"
 
 ItemInfo *ItemSlot_TypeInfo(ItemSlot *a);
 void ItemSlot_UseUp(u8 i);
 
-typedef struct ContentProps {
-    u16 unk0;
-    u16 unk2;
-    u16 unk4;
-    u16 unk6;
-} ContentProps;
 
 extern u8 gItemTypeById[600];
 extern ContentProps gItemTypeProps[];
 
-extern u16 D_00491190[];            /* the item counted by D_00491188 */
 extern u16 D_00491188[];            /* how often each player used it up */
 extern Vec3 D_007186A0;             /* the offset from an actor to where it puts an item down */
 extern Vec3 D_007186B0;             /* the offset of a set-off item's flash */
-extern f32 D_2491B4;                /* two pi: a heading is 0x10000 to the turn */
 extern f32 D_006E76F0[][4][6];      /* by character and condition; the first is a use count */
 /* match: read as a struct member, so the value is loaded again after the count is stored. */
 typedef struct {
     u8 set;
 } OptionByte;
-extern u8 gOptionsHalfRate[];               /* File 1's gOptionsHalfRate: shortens the timers when set */
 #define OPTION_SET (((OptionByte *)gOptionsHalfRate)->set)
-extern u16 gOptionsRoom[];            /* the room we see */
-extern DrawObjFull gPlayers[];
 
-s32 is_locally_controlled_actor(DrawObjFull *o);
-void trigger_scenario_event(s32 op);
-void ItemSlot_SetItem(ItemSlot *e, s16 id);
-s16 ItemSlot_GetFullCount(u8 i);
-void ItemSlot_RemoveObj(u8 i);
-void ItemSlot_Free(u8 i);
-void remove_actor_inventory_reference_and_detach_selected_instances_candidate(DrawObjFull *o, u8 slot);
-void Char_TidyItems(DrawObjFull *o);
-void func_003404F0(f32 *out, f32 *a, f32 *b);
-f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
+void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 s16 *func_005521C0(void *o, f32 *m, f32 *pos, s32 id);
-ItemObj *func_00565220(s32 id, s16 frame, s32 x);
-void query_floor_height_and_return_class_with_local_scratch_candidate(f32 *pos, u8 *out, s32 want);
-void request_bank1_sound_no_owner(f32 *pos, s32 id);
+ItemObj *ItemActor_Create(s32 id, s16 frame, s32 x);
+f32 find_floor_with_local_scratch(f32 *pos, u8 *out, s32 want);
 void spawn_scaled_effect_by_table(f32 scale, f32 *pos, s32 kind);
-void construct_dual_pool_white_transient_light_from_point_surface_query_candidate(f32 *pos);
 void f2_func_0058A9A0(u8 slot);
-void route_resource_operation_state_message_candidate(u16 slot, u8 who, u8 op);
-void func_0058AB30(DrawObjFull *o, u16 slot);
+void RoomItem_BurnOut(DrawObjFull *o, u16 slot);
 
 /* Moves up to a given amount from one item slot to another within the second slot's capacity; returns 0, 1, or 3
    when the source is used up.
    File 2 only. */
-s32 func_00588340(ItemSlot *dst, ItemSlot *src, s16 amount) {
+s32 ItemSlot_TransferCount(ItemSlot *dst, ItemSlot *src, s16 amount) {
     s32 r = 0;
     s16 amt = amount;
     s32 cur;
@@ -92,9 +82,9 @@ s32 func_00588340(ItemSlot *dst, ItemSlot *src, s16 amount) {
 }
 
 /* Uses the item once: some turn into another item, some count down and go when empty. 1 when something changed.
-   File 1's consume_or_transform_resource_by_template_flags_candidate.
+   File 1's consume_item_by_type_flags.
    File 2 only. */
-s32 func_00588F90(DrawObjFull *o, u16 slot) {
+s32 Item_UseOnce(DrawObjFull *o, u16 slot) {
     s32 result = 0;
     ItemSlot *item;
 
@@ -117,7 +107,7 @@ s32 func_00588F90(DrawObjFull *o, u16 slot) {
     } else if (ItemSlot_TypeInfo(item)->flags & 0x40000) {
         item->count--;
         if (item->count <= 0) {
-            remove_actor_inventory_reference_and_detach_selected_instances_candidate(o, slot);
+            Char_LetGoOfItem(o, slot);
             Char_TidyItems(o);
             ItemSlot_UseUp(slot);
             result = 1;
@@ -129,9 +119,9 @@ s32 func_00588F90(DrawObjFull *o, u16 slot) {
 }
 
 /* Takes a carried item away for good, counting it for the player when it is the counted one. File 1's
-   remove_compact_and_destroy_actor_resource_candidate.
+   ItemSlot_UseUpAndCloseGap.
    File 2 only. */
-void func_00589150(DrawObjFull *o, u16 slot) {
+void ItemSlot_UseUpAndCloseGapF2(DrawObjFull *o, u16 slot) {
     ItemSlot *item;
 
     if (o != NULL) {
@@ -143,7 +133,7 @@ void func_00589150(DrawObjFull *o, u16 slot) {
             if (item->itemId == D_00491190[0]) {
                 D_00491188[o->kind]++;
             }
-            remove_actor_inventory_reference_and_detach_selected_instances_candidate(o, slot);
+            Char_LetGoOfItem(o, slot);
             Char_TidyItems(o);
             ItemSlot_UseUp(slot);
         }
@@ -198,13 +188,13 @@ u16 func_00589920(u16 id) {
 
 /* The point in front of the actor where an item is put down, on the floor there.
    File 2 only. */
-void func_0058A4D0(s32 unused, DrawObjFull *o, f32 *out) {
+void Item_GetDropPoint(s32 unused, DrawObjFull *o, f32 *out) {
     Vec3 v = D_007186A0;
     u8 kind;
     f32 h;
 
     flvecRotY((f32 *)&v, D_2491B4 * (s32)*(u16 *)&o->unk92 / 65536.0f);
-    func_003404F0((f32 *)&v, (f32 *)&v, (f32 *)o->pos);
+    Vec3_Add((f32 *)&v, (f32 *)&v, (f32 *)o->pos);
     h = Coll_GetFloorHeight((f32 *)&v, &kind, 1);
     if (kind == 0xFF) {
         h = Coll_GetFloorHeight((f32 *)&v, &kind, 0xFF);
@@ -220,7 +210,7 @@ void func_0058A4D0(s32 unused, DrawObjFull *o, f32 *out) {
 /* Puts a used item 0xA0, 0x2B02 or 0x2CF4 down in the room at a point, turned into its placed form (File 1's
    convert_item_3201_to_3200, with three items).
    File 2 only. */
-void func_0058A5D0(DrawObjFull *o, u16 slot, f32 *at) {
+void Item_PutDownPlaced(DrawObjFull *o, u16 slot, f32 *at) {
     ItemSlot *item = &gRoomItems[slot];
     ItemObj *obj;
     s16 uses;
@@ -238,7 +228,7 @@ void func_0058A5D0(DrawObjFull *o, u16 slot, f32 *at) {
             item->count = ItemSlot_GetFullCount(slot);
             item->place = 0;
             break;
-        case 0xA0:
+        case ITEM_TIME_BOMB:
             ItemSlot_SetItem(item, 0xA1);
             item->count = uses + (OPTION_SET ? 0x5A : 0xB4) + 5;
             *(s16 *)item->unk26 = OPTION_SET ? 0x12C : 0x258;
@@ -256,12 +246,12 @@ void func_0058A5D0(DrawObjFull *o, u16 slot, f32 *at) {
         item->unk16 = 0;
         item->unk14 = 0;
         if (gOptionsRoom[0] == (u8)item->room) {
-            if ((obj = func_00565220(item->itemId, uses, 1)) != NULL) {
+            if ((obj = ItemActor_Create(item->itemId, uses, 1)) != NULL) {
                 *(Vec3 *)obj->pos = *(Vec3 *)item->pos;
                 obj->flags = item->flags;
                 obj->index = item->index;
                 item->obj = obj;
-                query_floor_height_and_return_class_with_local_scratch_candidate(obj->pos, obj->unk241, 0xFF);
+                find_floor_with_local_scratch(obj->pos, obj->unk241, 0xFF);
             }
         }
     }
@@ -279,9 +269,9 @@ void f2_func_0058A9A0(u8 slot) {
             Vec3 v = D_007186B0;
 
             request_bank1_sound_no_owner(obj->pos, 0x41);
-            func_003404F0((f32 *)&v, (f32 *)&v, obj->pos);
+            Vec3_Add((f32 *)&v, (f32 *)&v, obj->pos);
             spawn_scaled_effect_by_table(2.0f, (f32 *)&v, 3);
-            construct_dual_pool_white_transient_light_from_point_surface_query_candidate((f32 *)&v);
+            Light_SpawnWhiteAt((f32 *)&v);
             item->flags |= 0x10000000;
         }
     }
@@ -303,14 +293,14 @@ void f2_func_0058AA70(u8 slot) {
                 who = o->kind;
             }
         }
-        route_resource_operation_state_message_candidate(slot, who, 7);
-        func_0058AB30(o, slot);
+        Item_SendOperation(slot, who, 7);
+        RoomItem_BurnOut(o, slot);
     }
 }
 
 /* Burns out a placed item 0xA1 and frees it.
    File 2 only. */
-void func_0058AB30(DrawObjFull *o, u16 slot) {
+void RoomItem_BurnOut(DrawObjFull *o, u16 slot) {
     ItemSlot *item = &gRoomItems[slot];
     ItemObj *obj;
     s16 *e;
@@ -333,7 +323,7 @@ void func_0058AB30(DrawObjFull *o, u16 slot) {
         }
         item->count = -1;
         *(s16 *)item->unk26 = -1;
-        ItemSlot_RemoveObj(slot);
+        ItemSlot_RemoveActor(slot);
         ItemSlot_Free(slot);
     }
 }

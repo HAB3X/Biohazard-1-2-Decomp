@@ -46,7 +46,7 @@ void m2v_GetLinkFlg(M2vObj *hn, int *closed_gop, int *broken_link) {
 
 /* Copies the stream's picture attributes (84 bytes) to the caller. */
 // src: DW4 src/cri/m2vget.c M2V_GetPicAtr
-void copy_M2V_public_metadata_record_after_handle_validation_candidate(M2vObj *hn, M2vPicAtr *picatr) {
+void copy_M2V_pic_attributes_checked(M2vObj *hn, M2vPicAtr *picatr) {
     if (M2VLIB_CheckHn(hn) != 0) {
         M2VERR_SetCode(0, 0xFF03020C);
         return;

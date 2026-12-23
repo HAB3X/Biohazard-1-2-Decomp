@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > obj_0015F950.gcc.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > obj_0015F950.gcc.c */
 /* NETHTTP.BIN: SSL-C: where a certificate verification failed, and why.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/sj/obj_0015F950.gcc.c. */
 

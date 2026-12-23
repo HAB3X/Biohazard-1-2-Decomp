@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > rcom > r_rand_def.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > r_rand_def.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_rand_def.c).
    R_rand_get_default: the default generator, built from the SHA-1 method on first use. */
 

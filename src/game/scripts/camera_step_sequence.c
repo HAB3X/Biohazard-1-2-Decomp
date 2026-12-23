@@ -4,11 +4,10 @@
 #include "common.h"
 #include "ver.h"
 #include "thing.h"
+#include "alpha_hunter_actions.h"
+#include "game_scripts_decls.h"
 
-extern u8 gFrameStep;
-extern u8 D_0023B3B0[8];
-extern u8 D_0023B3B1[8];
-void queue_camera_mode_five_task_parameters_and_clear_phase_candidate(f32 a, s32 b, s32 c, s8 d);
+void Camera_AskForKind5View(f32 a, s32 b, s32 c, s8 d);
 #ifdef VERSION_F2
 void func_00595390(f32 a, s32 b, s32 c, s8 d, s32 e);
 #endif
@@ -24,7 +23,7 @@ typedef struct {
    camera task from the D_0023B3B0 table and advances the mode; mode 4 resets it. File 2 keeps the two at +0xD89
    and +0xD8A and queues the task with its own routine, which takes one more argument (0).
    Both games. */
-void Thing_StepCameraSequence(Thing *t) {
+void Actor_StepCameraSequence(Thing *t) {
     CamView *v = (CamView *)t;
 
     switch (v->mode) {
@@ -40,7 +39,7 @@ void Thing_StepCameraSequence(Thing *t) {
 #ifdef VERSION_F2
             func_00595390((f32)D_0023B3B0[v->mode * 2], 0, 0, v->timer, 0);
 #else
-            queue_camera_mode_five_task_parameters_and_clear_phase_candidate((f32)D_0023B3B0[v->mode * 2], 0, 0,
+            Camera_AskForKind5View((f32)D_0023B3B0[v->mode * 2], 0, 0,
                                                                              v->timer);
 #endif
             v->mode++;

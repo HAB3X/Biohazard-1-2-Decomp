@@ -10,27 +10,20 @@
 #include "netwk_front.h"
 #include "netwk_browser.h"
 #include "netwk_f2_screens.h"
+#include "keyboard_functions.h"
+#include "gamedecl.h"
+#include "engine_starting_up_decls.h"
+#include "online_game_session_decls.h"
+#include "online_lobby_network_settings_decls.h"
+#include "online_lobby_rooms_and_floors_decls.h"
+#include "online_lobby_menus_f2_decls.h"
+#include "boottask_f2_decls.h"
 
-extern u16 gOptionsScenario[];
-extern s16 D_0031F866[], D_0031F868[];
-extern s32 D_0023C270;
-
-void Lobby_WaitThenStartOnline();
-void Obj_FreeAll(Task *t);
+void Lobby_RunTaskFrame(Task *t);
 void NetTask_Frame(Task *t);
-void func_00594270(Task *t);
-void set_callback_slot_cleanup(s32, void *);
-void load_font_and_start_text_list(s32);
-void configure_network_backend(void);
-void leave_online_session(void);
-void Effect_ClearWork();
-void open_lobby_afs(void);
-void FrontEnd_Setup(void);
-s32 close_lobby_socket(void);
+void BootTask_Connect(Task *t);
 
-void kbdExecServer_flag_clear(void);
-void kbdExecServer(void);
-s32 func_005C97B0(s32);
+s32 CnfWork_Start(s32);
 
 /* A network task: runs Lobby_WaitThenStartOnline, then NetTask_Frame.
    File 2 only. */
@@ -45,22 +38,22 @@ void func_00594050(Task *t) {
     }
 }
 
-/* The task func_001B7A10 puts in slot 4: connects (func_00594270), then runs Obj_FreeAll.
+/* The task func_001B7A10 puts in slot 4: connects (BootTask_Connect), then runs Lobby_RunTaskFrame.
    File 2 only. */
 void func_00594220(Task *t) {
     switch (t->step) {
     case 0:
-        func_00594270(t);
+        BootTask_Connect(t);
         break;
     case 1:
-        Obj_FreeAll(t);
+        Lobby_RunTaskFrame(t);
         break;
     }
 }
 
 /* The task's first step: sets the network up, connects, then keeps the result in D_0031F868 and goes on.
    File 2 only. */
-void func_00594270(Task *t) {
+void BootTask_Connect(Task *t) {
     s32 r;
 
     switch (t->sub) {
@@ -69,7 +62,7 @@ void func_00594270(Task *t) {
         gOptionsScenario[0] = 0xFFFF;
         /* fallthrough */
     case 1:
-        set_callback_slot_cleanup(4, Effect_ClearWork);
+        set_callback_slot_cleanup(4, Lobby_ClearFrameCallbacksF2);
         load_font_and_start_text_list(7);
         if (D_0023C270 == 0) {
             configure_network_backend();
@@ -97,5 +90,5 @@ void func_00594270(Task *t) {
 void NetTask_Frame(Task *t) {
     kbdExecServer_flag_clear();
     kbdExecServer();
-    func_005C97B0((s32)t);
+    CnfWork_Start((s32)t);
 }

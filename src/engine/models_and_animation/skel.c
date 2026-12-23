@@ -6,17 +6,17 @@
 #include "thing.h"
 #include "enemy.h"
 #include "vu0.h"
+#include "partner_ai.h"
+#include "engine_models_and_animation_decls.h"
+#include "enums/actor_type.h"
+extern Thing *D_0023BCCC; /* the thing being done */
 
-extern DrawObjFull gPlayers[8];
 extern Npc *gNpcList;             /* the NPCs */
 extern Thing *gEnemyList;           /* the things */
-extern Thing *D_0023BCCC;           /* the thing being done */
 void Model_AdjustRootY(void *o);
-void func_005A5BA0(void *o);
+void Char_PoseSkeletonWithFootIk(void *o);
 void Actor_PoseSkeleton(void *o);
 void Char_PlaceHandItem(void *o, u8 item, s32 bone);
-void QueenLeech_AttachAtBone();
-void flCalcTransSI(FlBone *b, f32 *parent);
 #ifdef VERSION_F2
 void func_005A39E0(void *o);        /* (File 2, GAME.BIN) */
 void func_00709FE0(void);           /* (File 2, GAME.BIN) */
@@ -26,9 +26,9 @@ typedef struct {
     u8 unk0[0xBD2];
     u16 def;
 } ThingDefView;
-#define THING_DEF(t) (((ThingDefView *)(t))->def)
+#define ACTOR_DEF(t) (((ThingDefView *)(t))->def)
 #else
-#define THING_DEF(t) ((t)->def)
+#define ACTOR_DEF(t) ((t)->def)
 #endif
 
 /* A model's first bone. */
@@ -58,7 +58,7 @@ void Players_PoseSkeletons(void) {
         SKEL_SCALE(p);
         Model_AdjustRootY(p);
         if (!(p->moveFlags & 0x12)) {
-            func_005A5BA0(p);
+            Char_PoseSkeletonWithFootIk(p);
         } else {
             Actor_PoseSkeleton(p);
         }
@@ -97,10 +97,11 @@ void Enemies_PoseSkeletons(void) {
         D_0023BCCC->mtx[12] = D_0023BCCC->pos[0];
         D_0023BCCC->mtx[13] = D_0023BCCC->pos[1];
         D_0023BCCC->mtx[14] = D_0023BCCC->pos[2];
-        flmatMakeScale(SKELETON(D_0023BCCC->model)->local[0], D_0023BCCC->scale[0], D_0023BCCC->scale[1], D_0023BCCC->scale[2]);
+        flmatMakeScale(SKELETON(D_0023BCCC->model)->local[0], D_0023BCCC->scale[0], D_0023BCCC->scale[1],
+                       D_0023BCCC->scale[2]);
         switch (D_0023BCCC->kind) {
         case 1:
-            if (gThingKinds[D_0023BCCC->kind].defs[THING_DEF(D_0023BCCC)].unk5 == 1) {
+            if (gThingKinds[D_0023BCCC->kind].defs[ACTOR_DEF(D_0023BCCC)].unk5 == 1) {
                 break;
             }
         case 0x1B:
@@ -119,7 +120,7 @@ void Enemies_PoseSkeletons(void) {
 #endif
         }
         if (!(D_0023BCCC->moveFlags & 0x12) && D_0023BCCC->form != 2) {
-            func_005A5BA0(D_0023BCCC);
+            Char_PoseSkeletonWithFootIk(D_0023BCCC);
         } else {
             Actor_PoseSkeleton(D_0023BCCC);
         }
@@ -146,12 +147,12 @@ void Character_TurnSphereCentre(DrawObjFull *o) {
    Both games. */
 void Actor_PoseSkeleton(void *p) {
     DrawObjFull *o = p;
-    void **b = (void **)((u8 *)o->model + 0x820);
+    void **b = (void **)((Slot1468 *)o->model)->blockTable;
 
     /* match: the original tests the object's type, and both branches pose the skeleton the same way. */
     switch (o->type) {
-    case 0:
-    case 1:
+    case ACTOR_TYPE_PLAYER:
+    case ACTOR_TYPE_NPC:
         flCalcTransSI(*b, (f32 *)o->unk50);
         return;
     }

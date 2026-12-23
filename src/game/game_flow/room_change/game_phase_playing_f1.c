@@ -17,11 +17,11 @@
 #include "vu0.h"
 #include "task.h"
 #include "src/game/game_flow/room_change/game_phases.h"
+#include "engine_starting_up_decls.h"
+#include "game_game_flow_room_change_f1_decls.h"
 
 extern u32 gCtrl;          /* buttons pressed this frame */
 extern u32 D_00306500;          /* buttons held */
-void clear_frame_callbacks(void);
-void invalidate_local_registry_ownership(void);
 s32 Game_IsScenarioEnding(void);
 
 #ifdef NON_MATCHING /* not matching: 207 instructions differ (original: 171) */

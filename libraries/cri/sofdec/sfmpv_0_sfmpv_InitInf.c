@@ -19,7 +19,7 @@ int sfmpv_InitInf(SfdPly *player, SfdMpv *mpv) {
     int i;
 
     if (sfmpv_CheckMpvPara() != 0) {
-        return sfd_ReportError(player, 0xFF000F15);
+        return SFLIB_SetErr(player, 0xFF000F15);
     }
     mpv->cond = sfmpv_para;
     mpv->work = sfmpv_rfb_adr_tbl;

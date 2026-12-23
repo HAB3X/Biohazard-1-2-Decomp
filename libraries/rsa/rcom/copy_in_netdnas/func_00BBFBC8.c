@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > func_00BBFBC8.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BBFBC8.c */
 /* netdnas: copies an extra item, taking its own copy of the data when either side asks for it. */
 
 #include "ssl/netdnas_sslc.h"

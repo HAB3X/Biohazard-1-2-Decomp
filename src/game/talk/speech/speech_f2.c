@@ -10,12 +10,16 @@
 #include "vu0.h"
 #include "object.h"
 #include "script.h"
+#include "collection_f2.h"
+#include "caterpillar_init_f1.h"
+#include "game_talk_speech_decls.h"
+#include "enums/actor_type.h"
 
 /* Memory the File 2 symbol lists do not name, read by absolute address. */
 #define D_00490105 (*(u8 *)0x490105)
 void func_00693D30(ActorF2 *a, s32 mode);
 s32 func_00692E90(ActorF2 *a);
-void serialize_actor_state_message_candidate(ActorF2 *a, s32 kind, s32 arg);
+void Char_SendUpdate(ActorF2 *a, s32 kind, s32 arg);
 
 typedef struct {
     s16 id; /* 0x00 */
@@ -29,8 +33,9 @@ extern u8 D_007604F4[];
 #define D_00313828 (*(u8 **)0x313828)
 TalkRef *func_00692990(s32 who, s32 i, s32 alt);
 
-/* File 2 only. */
-static inline s32 S32Val(s32 v) {
+/* Returns its argument unchanged.
+   File 2 only. */
+static inline s32 Identity_S32(s32 v) {
     return v;
 }
 
@@ -61,22 +66,17 @@ typedef struct {
 } ActorTalkF2;
 
 extern u32 D_24AFCC;
-extern DrawObjFull gPlayers[];
-extern s32 D_007195A4[];
 extern u8 gTalkWork[];
 extern PoolSlot D_00717B20[];
 extern s32 D_24B1C8;
 extern s32 D_24B1C4;
-void *memset(void *p, s32 c, u32 n);
 void func_00694970(ActorF2 *a, TalkRef *t);
-void choose_speech_history_key(s32 id);
-void zero_scene_auxiliary_sixteen_record_pool(void);
 extern s8 D_00730690[];
 
 /* Reads the current room's entry of a table in the room script: Options.script + 0x60 holds offsets to rows, ending in
    -1, and the byte at 0x490105 picks the row. -1 when there is no table or no such row.
    File 2 only. */
-s8 func_00692860(void) {
+s8 Script_LookupRoomTalkByte(void) {
     u8 *base;
     s32 n;
     s32 *table;
@@ -93,7 +93,8 @@ s8 func_00692860(void) {
     return *(s8 *)(base + table[index] + gOptions.room);
 }
 
-/* Returns the talk entry for speaker `kind` (8: the room's own) and line `index`, from the second table set when `second`
+/* Returns the talk entry for speaker `kind` (8: the room's own) and line `index`, from the second table set when
+   `second`
    is set; NULL when the speaker or line has none.
    File 2 only. */
 /* match: the value through a call keeps the speaker block as the first operand of the last sum. */
@@ -129,7 +130,7 @@ TalkRef *func_00692990(s32 kind, s32 index, s32 second) {
         } else if ((index = table[index]) == 0) {
             r = NULL;
         } else {
-            r = (TalkRef *)((s32)D_00313828 + 0x6000 + kind * 0x12800 + S32Val(index));
+            r = (TalkRef *)((s32)D_00313828 + 0x6000 + kind * 0x12800 + Identity_S32(index));
         }
         }
     }
@@ -139,7 +140,7 @@ TalkRef *func_00692990(s32 kind, s32 index, s32 second) {
 /* Resets the talk state: clears the talk table, the auxiliary record pool, marks the 32 speech history keys and the
    1000 pool slots unused, zeroes both counters and clears the talk members of every player.
    File 2 only. */
-void func_00692AA0(void) {
+void Talk_ResetAll(void) {
     s32 i;
     u32 count;
     u32 j;
@@ -177,7 +178,7 @@ void func_00692AA0(void) {
 /* Resets the talk state: clears the auxiliary record pool, marks the 32 speech history keys and the 1000 pool slots
    unused, zeroes both counters and clears the talk members of every player.
    File 2 only. */
-void func_00692B90(void) {
+void Talk_ResetKeepTable(void) {
     s32 i;
     u32 count;
     u32 j;
@@ -211,9 +212,10 @@ void func_00692B90(void) {
     }
 }
 
-/* Picks a random id for the actor: one of six when it carries the value at 0xBC8, one of three when the third argument is a real value, otherwise the table entry for its row and the second argument (-1 when that entry is 0).
+/* Picks a random id for the actor: one of six when it carries the value at 0xBC8, one of three when the third argument
+   is a real value, otherwise the table entry for its row and the second argument (-1 when that entry is 0).
    File 2 only. */
-s32 func_00692D90(ActorF2 *a, s32 kind, s32 value) {
+s32 Talk_PickReactionSound(ActorF2 *a, s32 kind, s32 value) {
     s32 id;
     s32 pick;
     s32 idx;
@@ -228,7 +230,7 @@ s32 func_00692D90(ActorF2 *a, s32 kind, s32 value) {
     pick = random_number(1) & 1;
     idx = (u8)kind * 2; /* match: the sum is built in these steps (operand order of the adds) */
     idx += pick;
-    row = a->unkBB0 * 0x10;
+    row = a->set * 0x10;
     row += idx;
     id = D_00730690[row];
     if (id == 0) {
@@ -241,18 +243,18 @@ s32 func_00692D90(ActorF2 *a, s32 kind, s32 value) {
    otherwise. In mode 2 our own player also gets 60 frames at 0xDC0 (30 when Options.unkC is set) and sends state
    message 0xB if func_00692E90 finds something.
    File 2 only. */
-void func_00693B50(ActorF2 *a) {
+void Talk_AfterLine(ActorF2 *a) {
     s32 found;
     u8 flag;
 
     if (a->unkDD0 != 0) {
         func_00693D30(a, 2);
         found = func_00692E90(a);
-        if (a->type == 0) {
+        if (a->type == ACTOR_TYPE_PLAYER) {
             if (a->kind == gGamePlayerNo[0] && found != 0) {
                 flag = gOptions.halfRate;
                 a->unkDC0 = flag != 0 ? 0x1E : 0x3C;
-                serialize_actor_state_message_candidate(a, 0xB, flag);
+                Char_SendUpdate(a, 0xB, flag);
             }
         }
         a->unkDAE = 1;
@@ -265,7 +267,7 @@ void func_00693B50(ActorF2 *a) {
 /* Looks through the 3000 talk entries of the local player's character kind and, for each real one of kind 3, passes it
    to func_00694970 and then chooses the speech history key stored for that kind.
    File 2 only. */
-void func_006946F0(void) {
+void Talk_ScanIdleEntries(void) {
     TalkRef *t;
     s32 i;
 
@@ -275,7 +277,7 @@ void func_006946F0(void) {
         if (t != NULL && t->id >= 0 && t->kind == 3) {
             func_00694970((ActorF2 *)&gPlayers[gGamePlayerNo[0]], t);
             if (*(s32 *)(gTalkWork + t->kind * 4 + 0xC4) != 0) {
-                choose_speech_history_key(*(s32 *)(gTalkWork + t->kind * 4 + 0xC4));
+                Talk_PickLeastUsedIdleLine(*(s32 *)(gTalkWork + t->kind * 4 + 0xC4));
             }
         }
     }

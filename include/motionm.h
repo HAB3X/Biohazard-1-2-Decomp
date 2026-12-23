@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > motionm.h */
 #ifndef MOTIONM_H
 #define MOTIONM_H
 #include "common.h"
@@ -38,7 +39,7 @@ typedef struct {
 } MotionActor;
 
 void Enemy_PlaySoundAtFrame(s32 key, void *t, s32 a, s32 b, f32 speed);
-s32 crossing_gated_collision_flag_and_descriptor_update_candidate(s32 frame, void *t, s8 mode, s32 sound, f32 speed);
+s32 set_flag_or_sound_on_frame_crossing(s32 frame, void *t, s8 mode, s32 sound, f32 speed);
 s32 Enemy_PlayVariedSoundAtFrame(s32 frame, void *t, s32 sound, s32 vary, f32 speed);
 void Enemy_PlayEitherSoundAtFrame(s32 frame, void *t, s32 sound2, s32 sound, s32 alt, f32 speed);
 
@@ -46,6 +47,6 @@ void Enemy_SelectDoorModelAtFrame(s32 frame, void *t, f32 speed);
 
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 
-void dispatch_actor_703300_motion_frame_audio_and_event_crossings_candidate(MotionActor *t, f32 speed);
+void MotionActor_PlayFrameSounds(MotionActor *t, f32 speed);
 
 #endif

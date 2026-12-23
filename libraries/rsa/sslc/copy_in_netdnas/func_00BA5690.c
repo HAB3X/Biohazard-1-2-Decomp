@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -Os -G0
-/* BOTH GAMES | libraries > rsa > sslc > copy in netdnas > func_00BA5690.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BA5690.c */
 /* netdnas: releases a Montgomery context's numbers, and the context when it was allocated. */
 
 #include "http/montgomery_state.h"

@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > crypto > x509 > x509name.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > x509 > x509name.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x509name.c).
    X509_NAME_get_text_by_OBJ: copies a name entry's text, truncated to the buffer, or returns its length when buf is
    null. */

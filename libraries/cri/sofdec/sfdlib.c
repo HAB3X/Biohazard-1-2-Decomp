@@ -14,7 +14,7 @@ extern int SFPLY_cond_dfl[100];
 SfdPly *sfd_cur_hn = 0;
 SfdLibInf sfd_lib = {0};
 
-void sfd_ClearSvrCnt(SfdLibInf *lib);
+void sflib_InitResetPara(SfdLibInf *lib);
 void sfd_InitErr(SfdErrInf *err);
 void sfd_FinishSj(void);
 void sfd_FinishModules(void);
@@ -29,8 +29,8 @@ char *SFD_GetVersionStr(void) {
 /* Sets up the library's data: the default conditions, no handles, the clock, the buffers and the elements. */
 /* match: long, as the header has SFD_Init, which passes it on; returning SFTRN_Init's int as int makes the last call a
    jump. */
-// src: DW4 src/cri/sfdlib.c sfd_InitLib
-long sfd_InitLib(SfdInitPrm *prm) {
+// src: DW4 src/cri/sfdlib.c sflib_InitLibWork
+long sflib_InitLibWork(SfdInitPrm *prm) {
     SfdLibInf *lib = &sfd_lib;
     int i;
 
@@ -41,7 +41,7 @@ long sfd_InitLib(SfdInitPrm *prm) {
     sfd_InitErr(&lib->err);
     SFTIM_Init(&lib->tim, prm->vrate);
     sfbuf_Init(&lib->buf);
-    sfd_ClearSvrCnt(lib);
+    sflib_InitResetPara(lib);
     for (i = 7; i >= 0; i--) {
         lib->hn[i] = 0;
     }
@@ -49,8 +49,8 @@ long sfd_InitLib(SfdInitPrm *prm) {
 }
 
 /* Clears the server counts. */
-// src: DW4 src/cri/sfdlib.c sfd_ClearSvrCnt
-void sfd_ClearSvrCnt(SfdLibInf *lib) {
+// src: DW4 src/cri/sfdlib.c sflib_InitResetPara
+void sflib_InitResetPara(SfdLibInf *lib) {
     SfdSvrCnt *svr = &lib->svr;
 
     svr->cnt = 0;
@@ -101,8 +101,8 @@ void sfd_ClearErr(SfdErrInf *err) {
 }
 
 /* Keeps the first error of a record and calls its function for each. */
-// src: DW4 src/cri/sfdlib.c sfd_RecordError
-void sfd_RecordError(SfdErrInf *err, int code) {
+// src: DW4 src/cri/sfdlib.c sflib_SetErrSub
+void sflib_SetErrSub(SfdErrInf *err, int code) {
     if (err->code == 0) {
         err->code = code;
     }
@@ -131,7 +131,7 @@ int SFLIB_CheckHn(void *sfd) {
 
 /* Starts the ring buffer stream joints. */
 // src: DW4 src/cri/sfdlib.c sfd_InitSj
-void sfd_InitSj(int size) {
+void sfd_InitSj(void) {
     SJRBF_Init();
 }
 

@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > libgraph.h */
 #ifndef LIBGRAPH_H
 #define LIBGRAPH_H
 
@@ -59,7 +60,7 @@ s32 sceGsSyncV(s32 mode);
 void *sceGsSyncVCallback(s32 (*func)(s32));
 s32 sceGsSyncPath(s32 mode, u16 timeout);
 s32 sceGsSetDefLoadImage(sceGsLoadImage *lp, s16 dbp, s16 dbw, s16 dpsm, s16 x, s16 y, s16 w, s16 h);
-s32 sceGsExecLoadImage(sceGsLoadImage *lp, void *src);
+s32 sceGsExecLoadImage(void *lp, void *src);
 
 void sceDevVif0Reset(void);
 void sceDevVif1Reset(void);

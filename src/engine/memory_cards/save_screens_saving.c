@@ -10,10 +10,10 @@
 
 #ifdef VERSION_F2
 
-/* File 2's screen 5 (its screen runner, func_001C2E20, is still unfinished): saving: checks the card, asks before
+/* File 2's screen 5 (its screen runner is SaveScreen_RunF2): saving: checks the card, asks before
    writing or formatting, then writes the save.
    File 2 only. */
-s32 save_screen_checked_save(SaveScreenWork *w) {
+s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
     s32 r;
 
     switch (w->step) {
@@ -139,7 +139,7 @@ s32 save_screen_checked_save(SaveScreenWork *w) {
             if (w->wait != 0) {
                 w->wait--;
             } else if (((w->pressed & 8) && w->cursor == 0) || ((w->pressed & 4) && w->cursor == 1)) {
-                PlComebackCameraRequest();
+                Sound_PlayCursor();
                 w->cursor ^= 1;
                 w->wait = 5;
             }
@@ -214,7 +214,7 @@ s32 save_screen_checked_save(SaveScreenWork *w) {
 #else
 /* File 1's screen 2: saving: checks for a save to replace, asks, formats or deletes as needed, and writes.
    File 1 only. */
-s32 save_screen_saving(SaveScreenWork *w) {
+s32 SaveScreen_Saving(SaveScreenWork *w) {
     s32 r;
 
     switch (w->step) {
@@ -329,7 +329,7 @@ s32 save_screen_saving(SaveScreenWork *w) {
             if (w->wait != 0) {
                 w->wait--;
             } else if (((w->pressed & 8) && w->cursor == 0) || ((w->pressed & 4) && w->cursor == 1)) {
-                PlComebackCameraRequest();
+                Sound_PlayCursor();
                 w->cursor ^= 1;
                 w->wait = 5;
             }
@@ -477,7 +477,7 @@ s32 save_screen_saving(SaveScreenWork *w) {
 /* File 1's screen 5: saving with the player's confirmation: checks the card, asks one of three questions, then formats
    and writes. A failure toggles the automatic save back.
    File 1 only. */
-s32 save_screen_confirmed_save(SaveScreenWork *w) {
+s32 SaveScreen_ConfirmedSave(SaveScreenWork *w) {
     s32 r;
 
     switch (w->step) {
@@ -542,7 +542,7 @@ s32 save_screen_confirmed_save(SaveScreenWork *w) {
             if (w->wait != 0) {
                 w->wait--;
             } else if (((w->pressed & 8) && w->cursor == 0) || ((w->pressed & 4) && w->cursor == 1)) {
-                PlComebackCameraRequest();
+                Sound_PlayCursor();
                 w->cursor ^= 1;
                 w->wait = 5;
             }
@@ -689,7 +689,7 @@ s32 save_screen_confirmed_save(SaveScreenWork *w) {
 
 /* File 1's screen 4: the automatic save: reads the save first, then writes it back; failures turn it off.
    File 1 only. */
-s32 save_screen_automatic_save(SaveScreenWork *w) {
+s32 SaveScreen_AutomaticSave(SaveScreenWork *w) {
     s32 r;
 
     switch (w->step) {

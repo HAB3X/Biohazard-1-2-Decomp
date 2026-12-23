@@ -3,7 +3,7 @@
 /* Sony's device library (libdev): letting VIF1 go on.
    From King's Field IV's decomp (Voicedrew11/kfiv-decomp, MIT; its licence is in LICENSE beside this file):
    src/game/libdev/sceDevVif1Continue.c. */
-#define sceDevVif1GetStat classify_VIF1_status_by_low_state_stall_and_interrupt_masks_candidate
+#define sceDevVif1GetStat classify_VIF1_status
 #include "sdk/libdev/libdev_internal.h"
 
 /* Cancels VIF1's stall (FBRST bit 3). Returns 0 and does nothing unless VIF1 is in state 1. */

@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > crypto > asn1 > a_type_d2i_asn1_type.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > asn1 > a_type_d2i_asn1_type.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (a_type.c).
    d2i_ASN1_TYPE: decodes a value of any of the supported universal types; sets and sequences are kept whole. */
 

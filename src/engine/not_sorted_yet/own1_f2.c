@@ -5,90 +5,47 @@
 #include "drawlist.h"
 #include "options.h"
 #include "pad.h"
+#include "kernel.h"
+#include "engine_decls.h"
+#include "engine_files_and_disc_decls.h"
+#include "engine_models_and_animation_decls.h"
+#include "engine_movies_decls.h"
+#include "engine_text_decls.h"
+#include "online_connection_decls.h"
+#include "src/game/game_flow/room_change/game_phases.h"
+#include "engine_not_sorted_yet_f2_decls.h"
+s32 flReloadTexture(s32, s32 *);
 
 s32 ADXF_OpenAfs(s32, s32);
-s32 CnInetNetworkCleanup_online();
 extern s32 D_0021C000[];
-extern s32 D_0021C0B0[];
-extern s32 D_0021CC40[];
 extern void *gRoomPartition;
 extern void *gRoomArchive;
-extern s32 D_0024AC1C;
-extern s32 D_0024AD34;
-extern s32 D_0024AD48;
-extern s32 D_0024ADC0;
-extern s32 D_00281E10[];
-extern s32 D_002F8894[];
 extern s32 gSystemSave[];
 extern s32 gSavedOptions[];
 extern s32 D_00306654[];
-extern s32 D_00308E30[];
-extern s32 D_003130D8[];
-extern s32 D_003130EC[];
-extern s32 D_00313100[];
+extern char D_00308E30[];
 extern s32 gCurrentUpdatePatch[];
 extern s32 gCurrentUpdatePatchWork[];
 extern s32 gCurrentUpdatePatchInfo[];
 extern s32 D_003160B0[];
-extern s32 D_00318334[];
-extern s32 D_00325930[];
 extern s32 D_0048A810[];
-extern s32 D_490C24[];
-s32 f2_func_001B2B50(s32);
 extern s32 flFMS[];
-s32 flPS2ReleaseSystemMemory(s32);
-void flSetRenderState(s32 cmd, u32 arg);
 s32 fmsAllocMemory(s32 *, s32, s32);
-s32 flReloadTexture(s32, s32 *);
-void set_frame_wait(s32);
-s32 is_overlay_loaded(s32, s32);
 s32 find_archive_member_index_by_name(void *, s32);
 s32 Sprite2D_DrawTexRectScreen();
-s32 flSndAllStop();
-s32 stop_three_stream_channels();
-s32 clear_heap_checkpoints();
-void begin_render_pass_once(void);
-void set_blend_mode(s32 a, s32 b);
 s32 set_bits_from_byte_list(s32 *, s32 *, s32);
-s32 merge_save_flags_into_game_state(s32);
-s32 release_cached_models();
-s32 release_all_motion_cache_tokens();
-s32 release_all_motion_resources();
-s32 clear_text_queue_and_unregister();
-s32 apply_saved_options();
-void LevelFade_Stop(void);
-void AreaFade_ResetAndClearPause(void);
-s32 decode_ff_xor_message_string(s32, s32 *);
-s32 reset_update_patch_pointers();
+s32 decode_ff_xor_message_string(s32, char *);
 s32 load_update_patches_from_block(s32);
-s32 Profile_DecodeInPlace();
-s32 func_001CFC50();
 s32 step_dnas_data_check(s32, s32, s32);
-s32 func_344AD0();
-void Movie_FreeGsMemory(void);
 void update_movie();
-s32 func_5BE900();
-s32 func_5BF7B0(s32, s32);
-s32 release_all_enemy_motion_slots();
-s32 iSignalSema(s32);
 s32 memcpy(s32 *, s32, s32);
 void *memset(void *, int, u32);
-s32 plmemRelease(s32 *, s32);
-s32 release_list_channels_and_flush();
-s32 rescache_lookup_current(s32);
-extern s32 sysmemmgr[];
 s32 tarPADFixedAnalogSelectSwitch(s32);
 
 /* Allocates memory of the given size from the file memory system.
    File 2 only. */
 void flAllocMemoryS(s32 arg0) {
     fmsAllocMemory(flFMS, arg0, 1);
-}
-
-/* Frees a block of the system allocator.
-   File 2 only. */
-void release_system_block(s32 arg0) {
-    plmemRelease(sysmemmgr, arg0);
 }
 
 /* Stores the setting that fixes the analog mode (calls tarPADFixedAnalogSelectSwitch).
@@ -145,7 +102,7 @@ void release_room_resources(void) {
         func_5BF7B0(2, -1);
         release_all_enemy_motion_slots();
     }
-    func_001CFC50();
+    TexCache_FreeAll();
     release_cached_models();
     release_all_motion_resources();
     release_all_motion_cache_tokens();
@@ -155,16 +112,16 @@ void release_room_resources(void) {
     flSndAllStop();
     stop_three_stream_channels();
     func_344AD0();
-    func_001CFC50();
+    TexCache_FreeAll();
     LevelFade_Stop();
     Movie_FreeGsMemory();
     clear_text_queue_and_unregister();
-    AreaFade_ResetAndClearPause();
+    Fade_ResetAll();
 }
 
 /* Sets how many vertical blanks each frame waits for, and keeps the number in the options.
    File 2 only. */
-void func_001AEFE0(s32 frames) {
+void Options_SetFrameWait(s32 frames) {
     set_frame_wait(frames);
     gOptions.halfRate = frames;
 }
@@ -197,7 +154,9 @@ void func_001B2A80(void) {
     memset(D_0048A810, 0xFF, 0x600);
 }
 
-/* Runs a setup step for each of the three groups 1, 2 and 3.
+/* File 2's RoomEnemies_CollectKinds: the enemy kinds and models the room's enemy sets use, for each of the three
+   enemy groups. f2_func_001B2B50 (still assembly) does one group; written as File 1's function with one group per
+   call it is 203 of 203 words, 29 instruction kinds off.
    File 2 only. */
 void func_001B2B20(void) {
     f2_func_001B2B50(1);
@@ -231,7 +190,8 @@ s32 func_001BB080(void) {
    File 2 only. */
 void build_update_patch_buffers_once(void) {
     if (D_0024ADC0 == 0) {
-        D_0024ADC0 = step_dnas_data_check(gCurrentUpdatePatch[0], gCurrentUpdatePatchWork[0], gCurrentUpdatePatchInfo[0]);
+        D_0024ADC0 = step_dnas_data_check(gCurrentUpdatePatch[0], gCurrentUpdatePatchWork[0],
+                                          gCurrentUpdatePatchInfo[0]);
         if (D_0024ADC0 != 0) {
             reset_update_patch_pointers();
         }
@@ -266,7 +226,7 @@ void release_list_screen_assets(void) {
 
 /* Returns the first message string of entry n of the message table, decoded, or NULL when there is no table.
    File 2 only. */
-s32 *get_message_table_entry_text(s32 arg0) {
+char *get_message_table_entry_text(s32 arg0) {
     if (D_00306654[0] == 0) {
         return NULL;
     }
@@ -276,7 +236,7 @@ s32 *get_message_table_entry_text(s32 arg0) {
 
 /* Returns the second message string of entry n of the message table, decoded, or NULL when there is no table.
    File 2 only. */
-s32 *get_message_string_second(s32 arg0) {
+char *get_message_string_second(s32 arg0) {
     if (D_00306654[0] == 0) {
         return NULL;
     }

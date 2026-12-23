@@ -27,19 +27,34 @@
 #include "vu0.h"
 #include "model_slot_curve.h"
 #include "actord.h"
+#include "actor_motion_step.h"
+#include "alpha_hunter_actions.h"
+#include "batch_gameplay_step.h"
+#include "collection_f2.h"
+#include "crow_actions.h"
+#include "effect_parts.h"
+#include "lift_zone.h"
+#include "game_effects_pool_decls.h"
+#include "game_flow_flags_and_messages_decls.h"
+#include "game_setup.h"
+#include "sliding_model_f1.h"
+#include "game_partner_ai_decls.h"
+#include "game_talk_speech_decls.h"
+#include "game_player_decls.h"
+#include "game_not_sorted_yet_decls.h"
+#include "shots_and_room_part_tasks_decls.h"
+#include "enums/condition.h"
+#include "enums/character.h"
+#include "enums/actor_type.h"
 
 extern u8 D_00386650[0x100];
 
-void *memset(void *p, s32 c, u32 n);
 void func_00550220(u8 opener, s32 doorId, DrawObjFull *o);
 void func_005508A0(s32 id, DrawObjFull *o);
-void Zone_PlaceActorAtLift(s32 id, DrawObjFull *o);
-s32 func_005510C0(u8 id, DrawObjFull *o, f32 *pos, s32 *angle);
 s32 find_fixed_interaction_pose(u8 id, DrawObjFull *o, f32 *pos, s32 *angle);
 #ifdef VERSION_F2
 void clear_push_walls(void);
 #endif
-void clear_push_walls(void);
 
 /* (0x44 bytes each, by DrawObjFull.unkCA8) */
 typedef struct {
@@ -76,13 +91,13 @@ typedef struct {
     f32 v[4];
 } Vec4;
 
-/* A character's motion layer (0x20 bytes from 0x1E4; cf. objmot_f2.c's ObjLayer). */
+/* A character's motion layer (0x20 bytes from 0x1E4; cf. objmot_f2.c's ActorMotionTrack). */
 typedef struct {
     f32 frame;          /* 0x00 */
     f32 end;            /* 0x04: the frame it ends on */
     f32 begin;          /* 0x08: the frame it began on */
     u8 unkC[0x20 - 0xC];
-} MotLayer;
+} CharMotionTrack;
 
 /* The fields Char_TakeStepMove reads: layer 0's play state and the move per frame. */
 typedef struct {
@@ -105,7 +120,7 @@ typedef struct {
 typedef struct {
     u8 *obj;            /* the item's thing (its muzzle at 0x200, its matrix at 0x1C0) */
     u8 pad[0x3C - 4];
-} ItemObjRef;
+} ItemActorRef;
 
 typedef struct {
     u8 v;               /* 0x06: the sound it fires with */
@@ -113,46 +128,38 @@ typedef struct {
 } WeaponSound;
 
 extern WeaponMot D_006E5944[];
-extern MotRef D_006F2780[];     /* the motions */
-extern u16 D_006F26D0[];        /* ids 0x1nnn: one motion each */
 extern u16 *D_006F1980[];       /* ids 0x2nnn: per weapon kind, four (by condition) each */
-extern u16 D_006F2250[][4];     /* ids 0x3nnn: four (by condition) each */
 extern s32 *D_006E7C30[];       /* per character */
 extern MotMove **D_006E7C50[];  /* per character */
-extern f32 D_0023A8E0;
 extern u8 gWeapons[];         /* (WeaponMot entries, flags first) */
-extern ItemObjRef D_003967EC[];
+extern ItemActorRef D_003967EC[];
 extern WeaponSound D_006E5946[];
 
 s32 Char_StartOverrideMotion(DrawObjFull *o);
 void Char_ApplyMotionRef(DrawObjFull *o, MotRef *m, f32 a, f32 b);
-void Char_OrMotionTrackEvents(DrawObjFull *o, s32 a);
-s32 configure_actor_animation_track_candidate(DrawObjFull *o, void *ms, s32 motion, u16 layer, f32 start, f32 blend);
-DrawObjFull *Char_Get(u8 a, u8 b);
+s32 Actor_StartMotionTrack(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 start, f32 blend);
 void Char_CopyMotionTrackBones(DrawObjFull *o, u16 layer);
-void attach_contact_descriptor_from_three_banks_to_owner_packet(DrawObjFull *o, u8 a, s32 b);
+void Sound_StartFromBank(DrawObjFull *o, u8 a, s32 b);
 void Shot_Fire(DrawObjFull *o, Mat44 *m, f32 *pos, u8 item);
-void func_00341EB0(void);       /* (SUBMAIN.BIN) the shot's draw */
+void Actor_DrawByKind(void*);       /* (SUBMAIN.BIN) the shot's draw */
 Shot *Shot_Alloc(s32 last);
 u32 *ItemSlot_GetInfo(u8 i);    /* (an ItemInfo: its flags first) */
 void Shot_Update(Shot *s);
-void clear_pose_work_active_and_render_flags_then_return_pool_record(Shot *s);
+void Shot_HideAndFree(Shot *s);
 void Shot_ShowOnFirstFrame(Shot *s);
-void replace_resource_pose_descriptor_after_initial_visible_phase_or_end_contact_effect(Shot *s);
+void Weapon_StepShowAndHit(Shot *s);
 void Effect_FollowHeldItemMuzzle(Shot *s);
 void Pose_FallForward(Shot *s);
 void Pose_LaunchArc(Shot *s);
 void tick_falling_pose_work(Shot *s);
-void func_00553300(Shot *s);
+void Effect_HoldThenFree(Shot *s);
 void tick_upward_falling_pose_work(Shot *s);
-void func_005534E0(Shot *s);
-void func_00553990(Shot *s);
-void func_005539F0(Shot *s);
-void Shot_ReleaseWhenDone(Shot *s);
+void Effect_OffsetThenCountdown(Shot *s);
+void Shot_FreeWhenHit(Shot *s);
 void tick_rising_pose_work(Shot *s);
 void Shot_FlyStraightThenReplace(Shot *s);
 void Shot_StepDropBelowFloor(Shot *s);
-void spawn_effect55_and_scene_position_response_then_count_down_hidden_pose_work(Shot *s);
+void Effect_StepOrangeLight(Shot *s);
 void Effect_WalkOnFloorWithFollower(Shot *s);
 
 #ifdef VERSION_F2
@@ -297,60 +304,36 @@ typedef struct ItemTextTask {
 } ItemTextTask;
 
 extern s16 gRoomCounters[0x80][0x18];
-extern u32 gEventFlags[];        /* the event flags, a bit each */
-extern DrawObjFull gPlayers[];
 extern u8 D_0048C019[];
-extern u32 D_0048AC14[];        /* flags 0x20 and up of D_0048AC10 */
 extern u8 gRoomCamerasCurrent[];
 extern CodeLine *D_0070E2A4[];
-extern u8 D_0023A820;
-extern u8 D_0023A821;
-extern u8 D_006D5CC0[][4];
-extern u8 D_0048C01D[];
-extern u16 D_0048BE02[];
-extern u8 D_00709CB0[];
 extern ChildModes D_0023A81C;     /* 0, 1, 1, 0 */
 
 void CodeEntry_EditDigitsAndRedrawLine(void *task, s32 limit, s32 value, s32 messageIndex);
-s32 resolve_resource_byte_id_table32(u8 id);
-void EvFlag_PutAsOurs(s32 id, s32 on);
-void PlayerFlag_Put(s32 id, s32 on, u8 player);
+u8 resolve_resource_byte_id_table32(u8 id);
 void Job_Clear(void *j);
-void animate_x_rotation_child_with_terminal_ack_flag_candidate(void);
-void bind_model_slot_to_external_pose_and_copy_current_pose(s32 slot, void *pose);
-void animate_z_translation_child_through_three_parent_acknowledgements_candidate(void);
-s32 test_selected_control_lock_byte_or_player_BA0_mask80000_candidate(void);
-void publish_selected_notification_ID_duration_and_active_record_candidate(u8 id, u16 duration);
-void initialize_confirmation_selection_and_register_draw_callback_candidate(void *task, s8 side);
-void display_indexed_task_message_and_two_confirmation_strings_candidate(s32 message, u16 color);
-void display_indexed_task_message_without_extra_parameter_candidate(s32 index, s32 a);
-void display_at_most_two_resource_pointer_lines_at_coordinates_candidate(void *lines, s32 a, s32 b, s32 x, s32 y);
-s8 tick_confirmation_input_and_route_parent_task_phase_candidate(void *task, s8 yes, s8 no);
-s32 compare_four_task_digit_bytes_against_code(void *task, u8 *code);
-void RoomCamera_ReleaseForced(void);
+s32 Player_IsBusy(void);
+void Camera_ForceRoomCamera(u8 id, u16 duration);
+void Prompt_StartChoice(void *task, s8 side);
+void Prompt_ShowMessageAndConfirm(s32 message, u16 color);
+void Prompt_ShowMessage(s32 msg, u16 color);
+void Prompt_DrawLines(void *lines, s32 a, s32 b, s32 x, s32 y);
+s8 Prompt_StepChoice(void *task, s8 yes, s8 no);
+s32 Job_DigitsMatchCode(void *task, u8 *code);
 s32 TimedText_ShowMode0(u16 id, s32 frames);
 void CameraJob_Finish(void *task);
-void Actor_QueueReaction(void *o, u8 code);
-extern int sprintf(char *, const char *, ...);
-s32 set_callback_cancel_phase(u8 *j, u8 v, s32 mode);
+s32 Job_WaitIfPlayerBusy(u8 *j, u8 v, s32 mode);
 void display_two_cached_confirmation_strings(u16 color);
-char *func_006AB9D0(s32 id);
-char *get_interaction_prompt_string(s32 id);
+char *SpecialItem_CopyName(s32 id);
 void create_text_message_unless_suppressed(s32 a, s32 b, s32 c, s32 d, s32 e, char *f);
-void TimedText_ShowMode2WithPriority(s32 text, s32 life, s32 prio);
-extern u8 D_006D7E00[];
-void *Effect_SpawnStandard(Mat44 *m, f32 *ofs, s32 mask, s32 id, s32 variant, s32 flags);
 typedef struct Obj250L Obj250L;
-void Eff_StepFacingParts(Obj250L *e);
-void *Effect_Spawn(void *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update);
-f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 void CodeEntry_RedrawLine(CodeEntryTask *task);
 void CharRequest_ClearQueue(void);
 
 /* Where character o stands, and which way it faces, for pose id: from 0x10 on a fixed pose
    (find_fixed_interaction_pose), below that func_005510C0's. Returns 0 when there is none.
    Both games. */
-s32 resolve_interaction_pose_through_two_id_banks_candidate(u8 id, DrawObjFull *o, f32 *pos, s32 *angle) {
+s32 Char_FindPosePlace(u8 id, DrawObjFull *o, f32 *pos, s32 *angle) {
     if (id >= 0x10) {
         return find_fixed_interaction_pose(id - 0x10, o, pos, angle);
     }
@@ -360,7 +343,7 @@ s32 resolve_interaction_pose_through_two_id_banks_candidate(u8 id, DrawObjFull *
 /* Starts a character on a door or pose by kind: 1 and 5 walk through the door, 2 and 4 use their own starts, 0 and
    3 do nothing.
    Both games. */
-void dispatch_interaction_update_mode_zero_through_five_adapter_candidate(u8 mode, s32 id, DrawObjFull *o) {
+void Char_StartDoorOrPose(u8 mode, s32 id, DrawObjFull *o) {
     switch (mode) {
     case 0:
     case 3:
@@ -399,7 +382,7 @@ u8 Room_FindModelIndex(u8 v) {
 void Shot_Fire(DrawObjFull *o, Mat44 *m, f32 *pos, u8 item) {
     s8 w = func_00584800(item);
     Shot *s;
-    ItemObjRef *h;
+    ItemActorRef *h;
     u32 f;
 
     if (o->room != gOptions.room) {
@@ -421,7 +404,7 @@ void Shot_Fire(DrawObjFull *o, Mat44 *m, f32 *pos, u8 item) {
     s->kind = 0;
     s->unk30 = 0xFF;
     s->update = Shot_Update;
-    s->draw = func_00341EB0;
+    s->draw = Actor_DrawByKind;
     s->owner = o;
     s->unk31 = 0x40 - gFreeShotCount;
     s->life = 1;
@@ -435,7 +418,7 @@ void Shot_Fire(DrawObjFull *o, Mat44 *m, f32 *pos, u8 item) {
         *(Vec3 *)s->pos = *(Vec3 *)(h->obj + 0x200);
         s->mtx = *(Mat44 *)(h->obj + 0x1C0);
         *(Rot4 *)s->rot = *(Rot4 *)&o->unk90;
-        attach_contact_descriptor_from_three_banks_to_owner_packet((DrawObjFull *)s, D_006E5946[w].v, 0);
+        Sound_StartFromBank((DrawObjFull *)s, D_006E5946[w].v, 0);
         return;
     }
     f = *(u32 *)(gWeapons + w * 0x44);   /* 0x10: three frames, 0x10400: from the item, 0x100000: kind 0xF */
@@ -444,7 +427,7 @@ void Shot_Fire(DrawObjFull *o, Mat44 *m, f32 *pos, u8 item) {
         s->life = -1;
         *(Vec3 *)s->pos = *(Vec3 *)(h->obj + 0x200);
         s->mtx = *(Mat44 *)(h->obj + 0x1C0);
-        attach_contact_descriptor_from_three_banks_to_owner_packet((DrawObjFull *)s, D_006E5946[w].v, 0);
+        Sound_StartFromBank((DrawObjFull *)s, D_006E5946[w].v, 0);
         return;
     }
     if (f & 0x10) {
@@ -458,7 +441,7 @@ void Shot_Fire(DrawObjFull *o, Mat44 *m, f32 *pos, u8 item) {
         s->weapon = w;
         s->life = -1;
     }
-    attach_contact_descriptor_from_three_banks_to_owner_packet((DrawObjFull *)s, D_006E5946[w].v, 0);
+    Sound_StartFromBank((DrawObjFull *)s, D_006E5946[w].v, 0);
 }
 
 /* A shot's frame: it ends when its life runs out, else it flies by its kind. File 2 drops kind 10 and adds 21, 22
@@ -488,7 +471,7 @@ void func_005542A0(Shot *s);
    File 2 only. */
 void Shot_Update(Shot *s) {
     if (--s->life == 0) {
-        clear_pose_work_active_and_render_flags_then_return_pool_record(s);
+        Shot_HideAndFree(s);
         return;
     }
     switch (s->kind) {
@@ -496,7 +479,7 @@ void Shot_Update(Shot *s) {
         Char_ShowAtActionStart(s);
         break;
     case 1:
-        replace_resource_pose_descriptor_after_initial_visible_phase_or_end_contact_effect(s);
+        Weapon_StepShowAndHit(s);
         break;
     case 2:
         Effect_FollowHeldItemMuzzleF2(s);
@@ -530,7 +513,7 @@ void Shot_Update(Shot *s) {
         tick_falling_pose_work(s);
         break;
     case 14:
-        func_00553300(s);
+        Effect_HoldThenFree(s);
         break;
     case 15:
         Shot_FlyStraightThenReplace(s);
@@ -545,10 +528,10 @@ void Shot_Update(Shot *s) {
         Shot_StepDropBelowFloor(s);
         break;
     case 19:
-        func_00553990(s);
+        Effect_OffsetThenCountdown(s);
         break;
     case 20:
-        spawn_effect55_and_scene_position_response_then_count_down_hidden_pose_work(s);
+        Effect_StepOrangeLight(s);
         break;
     case 21:
         func_00553F40(s);
@@ -573,9 +556,11 @@ void Shot_Update(Shot *s) {
     }
 }
 #else
+/* File 1's version: the same, with File 1's kinds.
+   File 1 only. */
 void Shot_Update(Shot *s) {
     if (--s->life == 0) {
-        clear_pose_work_active_and_render_flags_then_return_pool_record(s);
+        Shot_HideAndFree(s);
 
         return;
     }
@@ -587,7 +572,7 @@ void Shot_Update(Shot *s) {
         break;
 
     case 1:
-        replace_resource_pose_descriptor_after_initial_visible_phase_or_end_contact_effect(s);
+        Weapon_StepShowAndHit(s);
 
         break;
 
@@ -628,7 +613,7 @@ void Shot_Update(Shot *s) {
         break;
 
     case 10:
-        Shot_ReleaseWhenDone(s);
+        Shot_FreeWhenHit(s);
 
         break;
 
@@ -648,7 +633,7 @@ void Shot_Update(Shot *s) {
         break;
 
     case 14:
-        func_00553300(s);
+        Effect_HoldThenFree(s);
 
         break;
 
@@ -673,12 +658,12 @@ void Shot_Update(Shot *s) {
         break;
 
     case 19:
-        func_00553990(s);
+        Effect_OffsetThenCountdown(s);
 
         break;
 
     case 20:
-        spawn_effect55_and_scene_position_response_then_count_down_hidden_pose_work(s);
+        Effect_StepOrangeLight(s);
 
         break;
 
@@ -707,7 +692,7 @@ void Task_ShakeRoomPartByCounter(WatchTask *task) {
         d->unk29 = 0;
         d->last = gRoomCounters[d->row][d->col];
         task->unk6 = 0x22;
-        if ((child = create_callback_task(task, animate_x_rotation_child_with_terminal_ack_flag_candidate)) != NULL) {
+        if ((child = create_callback_task(task, RoomPart_TurnXOnSignal)) != NULL) {
             child->slot = resolve_resource_byte_id_table32(d->childId);
             child->unk4 = 2;
             d->child = child;
@@ -723,7 +708,7 @@ void Task_ShakeRoomPartByCounter(WatchTask *task) {
             child->unkC = 0;
             child->unkE = 0;
             child->pose = room->partMtx[child->slot];
-            bind_model_slot_to_external_pose_and_copy_current_pose(child->slot, &child->pose);
+            bind_model_slot_to_pose(child->slot, &child->pose);
             child->unk4 = 1;
             child->unk8 = 1;
             child->unkB = 1;
@@ -732,7 +717,7 @@ void Task_ShakeRoomPartByCounter(WatchTask *task) {
             child->unkC = 0;
             child->unkE = 0;
             child->pose = room->partMtx[child->slot];
-            bind_model_slot_to_external_pose_and_copy_current_pose(child->slot, &child->pose);
+            bind_model_slot_to_pose(child->slot, &child->pose);
             child->unk4 = 0;
             child->unkB = 1;
             request_bank2_sound_remapped(NULL, 0x16 + (random_number(1) & 1));
@@ -741,7 +726,7 @@ void Task_ShakeRoomPartByCounter(WatchTask *task) {
                 child->unkC = 0;
                 child->unkE = 0;
                 child->pose = room->partMtx[child->slot];
-                bind_model_slot_to_external_pose_and_copy_current_pose(child->slot, &child->pose);
+                bind_model_slot_to_pose(child->slot, &child->pose);
                 child->unk4 = 2;
                 *(u8 *)&child->unkC = 1;
                 request_bank2_sound_remapped(NULL, 0x7E + (random_number(1) & 1));
@@ -833,7 +818,7 @@ void Task_MoveFourRoomParts(HandshakeTask *task) {
         delay = gOptionsHalfRate[0] ? 0x78 : 0xF0;
         for (i = 0; i < 4; i++) {
             if ((child = create_callback_task(
-                     task, animate_z_translation_child_through_three_parent_acknowledgements_candidate)) != NULL) {
+                     task, RoomPart_SlideZWithAcks)) != NULL) {
                 child->unk6 = resolve_resource_byte_id_table32((u8)(d->base + i));
                 child->unk4 = modes.mode[i];
                 child->unk12 = delay;
@@ -906,7 +891,7 @@ void Task_MoveFourRoomPartsWithGridBit(HandshakeTask *task) {
         delay = gOptionsHalfRate[0] ? 0x78 : 0xF0;
         for (i = 0; i < 4; i++) {
             if ((child = create_callback_task(
-                     task, animate_z_translation_child_through_three_parent_acknowledgements_candidate)) != NULL) {
+                     task, RoomPart_SlideZWithAcks)) != NULL) {
                 child->unk6 = resolve_resource_byte_id_table32((u8)(d->base + i));
                 child->unk4 = modes.mode[i];
                 child->unk12 = delay;
@@ -973,25 +958,25 @@ void Task_RunCodeEntry(CodeEntryTask *task) {
     s16 n;
 
     if ((gPlayers[gGamePlayerNo[0]].status & 0x20000) ||
-        test_selected_control_lock_byte_or_player_BA0_mask80000_candidate()) {
+        Player_IsBusy()) {
         task->step = 6;
     }
     switch (task->step) {
     case 0:
         task->step++;
         task->camera = 0x17;
-        publish_selected_notification_ID_duration_and_active_record_candidate(task->camera, 0xFFFF);
-        initialize_confirmation_selection_and_register_draw_callback_candidate(task, 1);
+        Camera_ForceRoomCamera(task->camera, 0xFFFF);
+        Prompt_StartChoice(task, 1);
         task->cursor = task->digits[0] = task->digits[1] = task->digits[2] = task->digits[3] = 0;
         CodeEntry_RedrawLine(task);
-        display_indexed_task_message_and_two_confirmation_strings_candidate(task->text, 1);
+        Prompt_ShowMessageAndConfirm(task->text, 1);
         break;
     case 1:
-        if (tick_confirmation_input_and_route_parent_task_phase_candidate(task, 2, 6) == 2) {
-            display_indexed_task_message_without_extra_parameter_candidate(task->text + 1, 1);
-            display_at_most_two_resource_pointer_lines_at_coordinates_candidate(D_0070E2A4, 1, 1, 0x50, 0x198);
+        if (Prompt_StepChoice(task, 2, 6) == 2) {
+            Prompt_ShowMessage(task->text + 1, 1);
+            Prompt_DrawLines(D_0070E2A4, 1, 1, 0x50, 0x198);
         } else {
-            display_indexed_task_message_and_two_confirmation_strings_candidate(task->text, 1);
+            Prompt_ShowMessageAndConfirm(task->text, 1);
         }
         break;
     case 2:
@@ -1009,7 +994,7 @@ void Task_RunCodeEntry(CodeEntryTask *task) {
         if (D_0048AC14[0] & 8) {
             sel = 3;
         }
-        if (compare_four_task_digit_bytes_against_code(task, D_006D5CC0[sel]) == 1) {
+        if (Job_DigitsMatchCode(task, D_006D5CC0[sel]) == 1) {
             EvFlag_PutAsOurs(task->solved, 1);
             RoomCamera_ReleaseForced();
             task->step = 4;
@@ -1067,11 +1052,11 @@ void CodeEntry_RedrawLine(CodeEntryTask *task) {
    File 1 only. */
 void update_item_text_task(ItemTextTask *task) {
     ItemTextData *d = &task->data;
-    char text[0x100];
+    char text[256];
     DrawObjFull *player;
     char *name;
 
-    set_callback_cancel_phase((u8 *)task, 3, 1);
+    Job_WaitIfPlayerBusy((u8 *)task, 3, 1);
     if (D_0048C01D[0] != 0) {
         task->step = 3;
     }
@@ -1080,12 +1065,12 @@ void update_item_text_task(ItemTextTask *task) {
     switch (task->step) {
     case 0:
         task->step = 1;
-        initialize_confirmation_selection_and_register_draw_callback_candidate(task, 1);
+        Prompt_StartChoice(task, 1);
         break;
     case 1:
-        tick_confirmation_input_and_route_parent_task_phase_candidate(task, 2, 3);
+        Prompt_StepChoice(task, 2, 3);
         display_two_cached_confirmation_strings(1);
-        name = func_006AB9D0(d->itemId);
+        name = SpecialItem_CopyName(d->itemId);
         if (name != NULL) {
             sprintf(text, (char *)D_00709CB0, name, get_interaction_prompt_string(0x1D));
         }
@@ -1108,6 +1093,7 @@ void update_item_text_task(ItemTextTask *task) {
     }
 }
 
+/* match: built at optimization level 4 (7 of 57 words differ without it, checked with tools/try.py). */
 #pragma push
 
 #pragma optimization_level 4
@@ -1156,10 +1142,10 @@ void Char_NoteMotionSource(DrawObjFull *o, u8 set) {
         break;
     case 2:
         switch (o->type) {
-        case 0:
+        case ACTOR_TYPE_PLAYER:
             b = o->character + 2;
             break;
-        case 1:
+        case ACTOR_TYPE_NPC:
             b = 10;
             break;
         }
@@ -1206,16 +1192,16 @@ void Char_UnpackMotionRef(DrawObjFull *o, MotInfo *info, MotRef *m) {
     info->set = (((u8 *)m)[0] & 0xF0) >> 4;
     if (info->set == 0xF) {
         switch (o->type) {
-        case 0:
+        case ACTOR_TYPE_PLAYER:
             m = &D_006F2780[(u16)m->v[3] + o->character];
             info->set = (((u8 *)m)[0] & 0xF0) >> 4;
             break;
-        case 1:
+        case ACTOR_TYPE_NPC:
             m = &D_006F2780[(u16)m->v[3] + o->unk4[0]];
             break;
         }
     }
-    if (o->type == 1) {
+    if (o->type == ACTOR_TYPE_NPC) {
         switch (info->set) {
         case 2:
         case 0xF:
@@ -1247,7 +1233,7 @@ MotRef *Char_GetMotionRef(DrawObjFull *o, s32 id) {
         cond = 3;
     }
     if (o->status & VER(0x20, 0x40)) {
-        cond = 0;
+        cond = CONDITION_FINE;
     }
     x = id;
     n = x & 0xFFF;
@@ -1281,7 +1267,7 @@ void *Char_GetMotionSet(DrawObjFull *o, s8 set) {
     case 1:
     case 2:
         r = o->motions[set];
-        if (o->type == 1) {
+        if (o->type == ACTOR_TYPE_NPC) {
             r = o->motions[1];
         }
         break;
@@ -1384,16 +1370,16 @@ f32 Char_MapFrameToMotion(DrawObjFull *o, s32 id, u16 which) {
     f32 end;
     f32 a;
     f32 t;
-    f32 begin = ((MotLayer *)((u8 *)o + 0x1E4))[which].begin;
+    f32 begin = ((CharMotionTrack *)((u8 *)o + 0x1E4))[which].begin;
     f32 b;
 
     off = which << 5;
-    if ((*(MotLayer *)(off + (s32)o + 0x1E4)).frame < begin) {
+    if ((*(CharMotionTrack *)(off + (s32)o + 0x1E4)).frame < begin) {
         t = 0.0f;
     } else {
-        t = (*(MotLayer *)(off + (s32)o + 0x1E4)).frame - begin;
+        t = (*(CharMotionTrack *)(off + (s32)o + 0x1E4)).frame - begin;
     }
-    end = (*(MotLayer *)((which << 5) + (s32)o + 0x1E4)).end;
+    end = (*(CharMotionTrack *)((which << 5) + (s32)o + 0x1E4)).end;
     a = Char_GetMotionLoopFrame(o, id, which);
     b = Char_GetMotionEndFrame(o, id, which);
     if (end - begin <= 0.0f) {
@@ -1402,6 +1388,7 @@ f32 Char_MapFrameToMotion(DrawObjFull *o, s32 id, u16 which) {
     return a + t * (b - a) / (end - begin);
 }
 
+/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Starts motion id on a character from the start frame a, blending over b frames; some weapon, condition and
    character cases start a different motion first.
    File 1 only. */
@@ -1413,11 +1400,13 @@ void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b) {
 
 #ifdef VERSION_F2
     if ((o->status & 0x20) && func_005A4AB0(o) != 0) {
-#else
-    if ((o->status & 0x80) && Char_StartOverrideMotion(o) != 0) {
-#endif
         return;
     }
+#else
+    if ((o->status & 0x80) && Char_StartOverrideMotion(o) != 0) {
+        return;
+    }
+#endif
     o->prevCondition = o->condition;
     if (o->status & 8) {
         o->prevCondition = 3;
@@ -1426,7 +1415,7 @@ void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b) {
     switch (id) {
     case 0x2050:
     case 0x2051:
-        if (D_006E5944[(u16)o->weaponKind].heavy == 1 && o->condition < 2) {
+        if (D_006E5944[(u16)o->weaponKind].heavy == 1 && o->condition < CONDITION_DANGER) {
             m = *Char_GetMotionRef(o, (u16)id);
             APPLY_MOTION(o, &m, a, b);
             if (flags & 2) {
@@ -1437,13 +1426,13 @@ void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b) {
             o->motion = id;
             return;
         }
-        if (o->condition == 1) {
+        if (o->condition == CONDITION_CAUTION) {
             save = *(MotState *)o->unk204;
-            o->condition = 0;
+            o->condition = CONDITION_FINE;
             alt = id == 0x2050 ? 0x200C : 0x200D;
             m = *Char_GetMotionRef(o, (u16)alt);
             APPLY_MOTION(o, &m, a, b);
-            o->condition = 1;
+            o->condition = CONDITION_CAUTION;
             if (((u16 *)&save)[7] == 0x82) {
                 *(MotState *)o->unk204 = save;
                 return;
@@ -1459,7 +1448,8 @@ void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b) {
         APPLY_MOTION(o, &m, a, b);
         return;
     case 0x2003:
-        if (o->character == 5 && a < 1.0f && D_006E5944[(u16)o->weaponKind].heavy == 1 && o->condition < 2) {
+        if (o->character == CHARACTER_ALYSSA && a < 1.0f && D_006E5944[(u16)o->weaponKind].heavy == 1 &&
+            o->condition < CONDITION_DANGER) {
             m = *Char_GetMotionRef(o, (u16)id);
             APPLY_MOTION(o, &m, 62.0f, b);
             return;
@@ -1493,11 +1483,11 @@ void Char_ApplyMotionRef(DrawObjFull *o, MotRef *m, f32 a, f32 b) {
 
     Char_UnpackMotionRef(o, &info, m);
     switch (o->type) {
-    case 0:
+    case ACTOR_TYPE_PLAYER:
         t50 = D_006E7C50[o->character];
         t30 = D_006E7C30[o->character];
         break;
-    case 1:
+    case ACTOR_TYPE_NPC:
         t30 = D_006E7C30[o->unk4[0]];
         t50 = D_006E7C50[o->unk4[0]];
         break;
@@ -1508,11 +1498,11 @@ void Char_ApplyMotionRef(DrawObjFull *o, MotRef *m, f32 a, f32 b) {
     FIELD(o, f32, 0xCC8) = mv->v[0] - o->unk1AC[0];
     FIELD(o, f32, 0xCCC) = FIELD(o, MotMove *, 0xCB8)->v[1] - o->unk1AC[1];
     FIELD(o, f32, 0xCD0) = FIELD(o, MotMove *, 0xCB8)->v[2] - o->unk1B4[0];
-    FIELD(o, u8, 0xCB2) = t50[info.unk4]->frames;
-    if (FIELD(o, u8, 0xCB2) != 0) {
-        FIELD(o, f32, 0xCC8) /= (u32)FIELD(o, u8, 0xCB2);
-        FIELD(o, f32, 0xCCC) /= (u32)FIELD(o, u8, 0xCB2);
-        FIELD(o, f32, 0xCD0) /= (u32)FIELD(o, u8, 0xCB2);
+    o->sphereTime = t50[info.unk4]->frames;
+    if (o->sphereTime != 0) {
+        FIELD(o, f32, 0xCC8) /= (u32)o->sphereTime;
+        FIELD(o, f32, 0xCCC) /= (u32)o->sphereTime;
+        FIELD(o, f32, 0xCD0) /= (u32)o->sphereTime;
     } else {
         *(Vec4 *)o->unk1AC = *(Vec4 *)FIELD(o, MotMove *, 0xCB8)->v;
     }
@@ -1545,16 +1535,16 @@ void Char_ApplyMotionRef(DrawObjFull *o, MotRef *m, f32 a, f32 b) {
     if (set == NULL) {
         return;
     }
-    if (o->type == 0 && (o->motionPassed & 0x20)) {
+    if (o->type == ACTOR_TYPE_PLAYER && (o->motionPassed & 0x20)) {
         b += D_0023A8E0;
     }
     if (o->flags & 2) {
         o->flags &= ~2;
         b = 0.0f;
     }
-    configure_actor_animation_track_candidate(o, set, info.frame1, 1, info.frame1 != 0 ? a : o->motionTracks[1].frame,
+    Actor_StartMotionTrack(o, set, info.frame1, 1, info.frame1 != 0 ? a : o->motionTracks[1].frame,
                                               b);
-    configure_actor_animation_track_candidate(o, set, info.frame0, 0, info.frame0 != 0 ? a : o->unk1E4, b);
+    Actor_StartMotionTrack(o, set, info.frame0, 0, info.frame0 != 0 ? a : o->unk1E4, b);
     o->motionTracks[1].motion = info.frame1;
     o->motionTracks[0].motion = info.frame0;
     find_and_clear_animation_track_links(FIELD(o->model, void *, 0x820), 2);
@@ -1563,16 +1553,17 @@ void Char_ApplyMotionRef(DrawObjFull *o, MotRef *m, f32 a, f32 b) {
     memset(&FIELD(o, u8, 0x224), 0, 0x20);
     memset(&FIELD(o, u8, 0x244), 0, 0x20);
     memset(&FIELD(o, u8, 0x264), 0, 0x20);
-    configure_actor_animation_track_candidate(o, set, info.frame1, 2, a, b);
-    configure_actor_animation_track_candidate(o, set, info.frame1, 3, a, b);
-    configure_actor_animation_track_candidate(o, set, info.frame1, 4, a, b);
-    if (o->type == 0) {
+    Actor_StartMotionTrack(o, set, info.frame1, 2, a, b);
+    Actor_StartMotionTrack(o, set, info.frame1, 3, a, b);
+    Actor_StartMotionTrack(o, set, info.frame1, 4, a, b);
+    if (o->type == ACTOR_TYPE_PLAYER) {
         o->motionMark = o->motionGroup != 0 ? info.unk6 : info.unk5;
         o->motionPassed = 0;
     }
 }
 #endif
 
+/* NOT USED BY FILE 2: its own is in game/not_sorted_yet/char_motion_and_held_item_f2.c. */
 /* Takes the root bone's forward move out of the step motions into the character's own step distance (0 to 10), for
    motion 0x67 while it runs; other characters get 10.
    File 1 only. */
@@ -1582,7 +1573,7 @@ void Char_TakeStepMove(DrawObjFull *o) {
     f32 z = root->local[3][2];
     f32 *t = root->local[3];
 
-    if (o->character != 0) {
+    if (o->character != CHARACTER_KEVIN) {
         if (!(v->move < 10.0f)) {
             v->move = 10.0f;
         }

@@ -7,13 +7,5 @@
 #include "object.h"
 #include "severed_arms.h"
 #include "actord.h"
+#include "enemy_ai.h"
 
-#ifdef VERSION_F2
-#define func_006BBBD0 func_006CBA10
-#define D_006FD178 D_0073E0E8
-#endif
-
-
-extern Vec3 D_006FD178;
-
-void func_006BBBD0(Thing *t);

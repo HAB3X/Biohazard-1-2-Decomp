@@ -2,8 +2,7 @@
 /* Network connection state. */
 #include "common.h"
 #include "capcom/net_state.h"
-
-extern s32 Inet_interface_status[];    /* NET_IF_* */
+#include "netstate_decls.h"
 
 /* CpInetTcpConnected: network layer, TCP connected.
    Tells whether the network interface is connected (NET_IF_CONNECTED).

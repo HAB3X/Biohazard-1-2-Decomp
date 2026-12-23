@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > bn_num_bits_word.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > bn_num_bits_word.c */
 /* NETHTTP.BIN: RCOM's bignum library: the number of bits of a word, from a table of the bits of a nibble. */
 
 extern const char D_0071B438[];

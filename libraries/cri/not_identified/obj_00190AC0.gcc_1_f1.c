@@ -2,7 +2,7 @@
 /* FILE 1 ONLY | libraries > cri > not identified > obj_00190AC0.gcc_1_f1.c */
 /* CRI Sofdec (SFVOM): adding written data.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_00190AC0.gcc.c. */
-#define func_00180180 sfd_ReportError
+#define func_00180180 SFLIB_SetErr
 #define func_00190BE8 SFVOM_AddWrite
 
 void func_00180180(int sfd, int err);

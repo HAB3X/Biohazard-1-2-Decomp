@@ -4,12 +4,7 @@
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/cpinet05.c. */
 #include "capcom/types_4.h"
 #include "capcom/net_state.h"
-
-extern s32 Inet_interface_status[4];
-
-extern s32 Inet_interface_problem_status[4];
-
-extern s8 Initialized_flags[16];
+#include "cpinet_ndg_up_decls.h"
 
 /* CpInetNdgIfUp: network layer, Ethernet (NDG) if up.
    Marks the Ethernet (NDG) interface as up, with no problem. Returns 0.

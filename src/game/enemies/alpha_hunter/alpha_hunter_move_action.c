@@ -7,22 +7,21 @@
 #include "object.h"
 #include "gamedecl.h"
 #include "alpha_hunter.h"
+#include "enemy_update.h"
+#include "gamma_hunter_f1.h"
+#include "surface_decls.h"
+#include "gamma_hunter.h"
+#include "game_enemies_alpha_hunter_decls.h"
+#include "enums/act_alpha_hunter.h"
 
 extern u8 gFrameStep;               /* frames per game frame */
-extern u8 *D_0023BEC0;              /* the hunter's work block */
-extern void (*D_006DAE50[])(Thing *t);  /* the steps of action 1 */
+extern u8 *gHunterWork;              /* the hunter's work block */
 
-void activate_actor_animation_track_banks(Thing *t);
 s32 AlphaHunter_TryStartAttack(Thing *t);
-s16 Enemy_RandomWaitFrames(void);
-void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
 f32 func_3400C0(s32 angle);
 f32 func_340100(s32 angle);
-void func_3404F0(f32 *out, f32 *a, f32 *b);
-s32 Grid_ShortenSegment(
-    const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
+void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 void AlphaHunter_ChangeMotion(Thing *t, s32 motion);
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 
 /* Action 1: looks for its target and runs the step.
    File 1 only. */
@@ -39,7 +38,7 @@ void AlphaHunter_StandAndAim(Thing *t) {
     case 0:
         t->act[2]++;
         AlphaHunter_ChangeMotion(t, 0);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         AlphaHunter_AimBodyAtTarget(t, 0);
         break;
     case 1:
@@ -51,7 +50,7 @@ void AlphaHunter_StandAndAim(Thing *t) {
             AlphaHunter_AimBodyAtTarget(t, 0);
             break;
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         AlphaHunter_AimBodyAtTarget(t, 1);
         if (--t->timer1 <= 0) {
             AlphaHunter_ChooseNextAction(t);
@@ -73,10 +72,10 @@ void AlphaHunter_EntranceStep2(void) {
 
 /* Sets the timers a step starts with: steps 0 to 4 of action 1 last a while, and the last three also wait a
    second.
-   File 1 only. */
+   Both games. */
 void AlphaHunter_SetStepTimers(Thing *t) {
     t->timer1 = 0;
-    *(s16 *)t->unkC = 0;
+    t->timer0 = 0;
     switch (t->act[0]) {
     case 1:
         switch (t->act[1]) {
@@ -87,24 +86,61 @@ void AlphaHunter_SetStepTimers(Thing *t) {
             t->timer1 = ((random_number(1) & 3) * 60 + 0x78) / gFrameStep;
             break;
         case 2:
-            *(s16 *)t->unkC = 0x3C / gFrameStep;
+            t->timer0 = 0x3C / gFrameStep;
             t->timer1 = ((random_number(1) & 3) * 60 + 0x3C) / gFrameStep;
             break;
         case 3:
-            *(s16 *)t->unkC = 0x3C / gFrameStep;
+            t->timer0 = 0x3C / gFrameStep;
             t->timer1 = 0x78 / gFrameStep;
             break;
         case 4:
-            *(s16 *)t->unkC = 0x3C / gFrameStep;
+            t->timer0 = 0x3C / gFrameStep;
             t->timer1 = 0x168 / gFrameStep;
             break;
         }
         break;
-    case 2:
-    case 3:
-    case 4:
-    case 5:
+#ifdef VERSION_F2
+    /* File 2: a hit (action 3, step 7) lasts 0x2A frames when it landed somewhere, else 0x24; a new step of action 4
+       waits a frame unless the action before was 4 too. */
+    case ALPHA_HUNTER_ACT_RUN_ATTACK_ACTION_F2:
         break;
+    case ALPHA_HUNTER_ACT_RUN_HURT_ACTION_F2:
+        switch (t->act[1]) {
+        case 7:
+            if (t->hitWhere != 0) {
+                t->timer1 = 0x2A;
+            } else {
+                t->timer1 = 0x24;
+            }
+            break;
+        }
+        break;
+    case ALPHA_HUNTER_ACT_RUN_DOWN_ACTION_F2:
+        switch (t->act[1]) {
+        case 0:
+        case 2:
+        case 4:
+            if (t->prevAct[0] != 4) {
+                t->timer0 = 1;
+            }
+            break;
+        case 1:
+        case 3:
+            if (t->prevAct[0] != 4) {
+                t->timer0 = 1;
+            }
+            break;
+        }
+        break;
+    case ALPHA_HUNTER_ACT_RUN_HIDDEN_ACTION_F2:
+        break;
+#else
+    case ALPHA_HUNTER_ACT_RUN_ATTACK_ACTION:
+    case ALPHA_HUNTER_ACT_RUN_HURT_ACTION:
+    case ALPHA_HUNTER_ACT_RUN_DOWN_ACTION:
+    case ALPHA_HUNTER_ACT_RUN_HIDDEN_ACTION:
+        break;
+#endif
     }
 }
 
@@ -123,7 +159,7 @@ s32 AlphaHunter_ProbeForWall(DrawObjFull *o, f32 *normalOut, f32 *hitOut, s16 ya
     to[0] = reach * func_3400C0(yaw);
     to[2] = reach * func_340100(yaw);
     to[1] = 0;
-    func_3404F0(to, to, o->pos);
+    Vec3_Add(to, to, o->pos);
     if (Grid_ShortenSegment(
             o->pos, to, hit, normal, 0x20FFFF, 0, &kind) != 0) {
         *(Vec3 *)normalOut = *(Vec3 *)normal;
@@ -139,7 +175,7 @@ void AlphaHunter_CountDownCooldowns(void) {
     u16 i;
 
     for (i = 0; i < 2; i++) {
-        s16 *c = (s16 *)(D_0023BEC0 + i * 2 + 0x5C);
+        s16 *c = (s16 *)(gHunterWork + i * 2 + 0x5C);
 
         if (*c > 0) {
             *c = *c - 1;

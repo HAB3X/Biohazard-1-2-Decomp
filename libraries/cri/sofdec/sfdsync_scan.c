@@ -20,7 +20,7 @@ int SFD_GetTimePerFile(SfdPly *hn, int *time, int *unit, int *pos) {
     SfdTim *tim;
 
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF000162);
+        return SFLIB_SetErr(0, 0xFF000162);
     }
     rate = hn->tim.vofst.unit;
     tim = &hn->tim;

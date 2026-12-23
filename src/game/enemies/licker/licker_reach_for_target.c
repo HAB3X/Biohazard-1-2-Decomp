@@ -5,10 +5,12 @@
 #include "ver.h"
 #include "object.h"
 #include "vu0.h"
+#include "alpha_hunter_actions.h"
+#include "game_enemies_licker_decls.h"
 
 #ifdef VERSION_F2
 #define Licker_ChangeAction \
-    transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005FC950
+    Licker_StartActionSavingOld
 #endif
 
 /* The members of an actor that object.h does not name yet. */
@@ -27,17 +29,13 @@ typedef struct {
     u8 *unk82C;
     u8 pad830[0x890 - 0x830];
     Mat44 *unk890;
-} ModelBones;
+} ReachModelBones;
 
-void activate_actor_animation_track_banks(DrawObjFull *o);
-void attach_contact_descriptor_from_three_banks_to_owner_packet(DrawObjFull *o, s32 a, s32 b);
+void Sound_StartFromBank(DrawObjFull *o, s32 a, s32 b);
 void Licker_LeaveRestingPoseStep(DrawObjFull *t);
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
 void Licker_ChangeAction(DrawObjFull *t, s32 a, s32 b);
 
-extern f32 gEnemySpeedsColumn2[][3];
 void prepare_actor_61c3e0_goal_distance_scale_and_pitch_blended_action_candidate(DrawObjFull *o, void *ptr);
-u8 Licker_TickBlendedMotion(DrawObjFull *o, f32 speed);
 /* Action 2, step 1. Reaches for its target: starts a motion chosen by the distance to the target, stretches one
    bone of its model by the scale it works out, and goes back to action 1 when the motion ends.
    Both games. */
@@ -52,18 +50,18 @@ void Licker_ReachForTargetStep(DrawObjFull *o) {
     case 0:
         o->act[2]++;
         prepare_actor_61c3e0_goal_distance_scale_and_pitch_blended_action_candidate(
-            o, ((ModelBones *)target->model)->unk82C + 0x30);
-        activate_actor_animation_track_banks(o);
+            o, ((ReachModelBones *)target->model)->unk82C + 0x30);
+        Actor_SetTrackRestartMarks(o);
         v->unk115 &= 0xFE;
-        attach_contact_descriptor_from_three_banks_to_owner_packet(o, 6, 1);
+        Sound_StartFromBank(o, 6, 1);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(o, gEnemySpeedsColumn2[v->animSet][0]) > 0) {
+        if (Actor_AdvanceMotionTracks(o, gEnemySpeedsColumn2[v->animSet][0]) > 0) {
             Licker_ChangeAction(o, 1, VER(0xD, 0xA));
             o->act[2] = 2;
         }
         if (v->scale != 1.0f) {
-            flmatScaleFactor33(((ModelBones *)o->model)->unk890 + 1, 1.0f, 1.0f, v->scale);
+            flmatScaleFactor33(((ReachModelBones *)o->model)->unk890 + 1, 1.0f, 1.0f, v->scale);
         }
         break;
     case 2:
@@ -73,7 +71,7 @@ void Licker_ReachForTargetStep(DrawObjFull *o) {
             o->act[2] = 2;
         }
         if (v->scale != 1.0f) {
-            flmatScaleFactor33(((ModelBones *)o->model)->unk890 + 1, 1.0f, 1.0f, v->scale);
+            flmatScaleFactor33(((ReachModelBones *)o->model)->unk890 + 1, 1.0f, 1.0f, v->scale);
         }
         break;
     case 12:

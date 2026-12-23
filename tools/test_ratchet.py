@@ -13,8 +13,7 @@ import unittest
 from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent
-NEEDED = ("ratchet.py", "problems.py", "duplicates.py", "csource.py", "names.py", "folders.py",
-          "name_lines.py")
+CONFIG = ("versions.json", "bytematch.json")             # the releases, which the tools read when they load
 HEADER = """typedef struct {
     s32 health;
     s32 unk54;
@@ -62,8 +61,10 @@ class Ratchet(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.root)
         (self.root / "tools").mkdir()
         (self.root / "config").mkdir()
-        for name in NEEDED:
-            shutil.copy(TOOLS / name, self.root / "tools" / name)
+        for tool in TOOLS.glob("*.py"):                     # every tool: ratchet.py imports others, and they others
+            shutil.copy(tool, self.root / "tools" / tool.name)
+        for name in CONFIG:
+            shutil.copy(TOOLS.parent / "config" / name, self.root / "config" / name)
         self.write("include/thing.h", HEADER)
         self.write(f"{ENEMIES}/crow.c", CROW)
         self.write(f"{DOORS}/door.c", DOOR)
@@ -155,7 +156,7 @@ class Ratchet(unittest.TestCase):
         self.refuses("known only by address", "crow.c:14")
 
     def test_call_known_by_address(self):
-        self.plant("    Moth_DieInAir(t);\n")
+        self.plant("    func_005CB470(t);\n")
         self.refuses("known only by address", "crow.c:14")
 
     def test_extern_in_a_c_file(self):
@@ -336,6 +337,63 @@ class Ratchet(unittest.TestCase):
         self.commit()
         self.passes()
         self.assertEqual(self.run_tool("--add", "Crow_Land")[0], 1, "Crow_Land is not new")
+
+    SKIP_F2 = "config/SLPM_656.92/game.shared_skip.txt"
+    TWIN = ("\n#ifdef VERSION_F2\n/* Caws twice. */\nvoid Crow_Caw(Thing *t) {\n    t->unk54 = 4;\n    t->unk58 = 4;\n}\n"
+            "#else\n/* Caws. */\nvoid Crow_Caw(Thing *t) {\n    t->unk54 = 3;\n}\n#endif\n")
+
+    def file_2_gets_its_own_caw(self, crow=CROW):
+        """File 2 compiled File 1's shared Crow_Caw, but its skip list kept that copy out of File 2; now File 2 has its
+        own copy under VERSION_F2 and the skip line is gone."""
+        self.write(f"{ENEMIES}/crow.c", CROW + "\n/* Caws. */\nvoid Crow_Caw(Thing *t) {\n    t->unk54 = 3;\n}\n")
+        self.write(self.SKIP_F2, "Crow_Caw  # File 2 has its own\n")
+        self.write(self.SHARED_F2, "Crow_Caw = 0x00560000; // type:func\n")
+        self.allow_all()
+        self.write(f"{ENEMIES}/crow.c", crow + self.TWIN)
+        self.write(self.SKIP_F2, "")
+
+    SHARED_F2 = "config/SLPM_656.92/game.shared.symbol_addrs.txt"
+
+    def test_a_file_2_twin_first_named_in_its_shared_list_is_new(self):
+        """File 2 compiled File 1's shared Crow_Caw all along but linked its own asm (no list gave it that name);
+        naming the twin in File 2's shared list is what makes File 2 take it."""
+        caw = "\n/* Caws. */\nvoid Crow_Caw(Thing *t) {\n    t->unk54 = 3;\n}\n"
+        self.write(f"{ENEMIES}/crow.c", CROW + caw)
+        self.assertEqual(self.run_tool("--add", "Crow_Caw")[0], 0)
+        self.commit()
+        self.write(f"{ENEMIES}/crow.c", CROW + caw.replace("    t->unk54 = 3;\n", "    t->unk54 = 3;\n    t->unk58 = 3;\n"))
+        self.assertEqual(self.run_tool("--add", "Crow_Caw")[0], 1, "File 2 does not take it yet")
+        self.write(self.SHARED_F2, "Crow_Caw = 0x00560000; // type:func\n")
+        code, said = self.run_tool("--add", "Crow_Caw")
+        self.assertEqual(code, 0, said)
+        self.passes()
+
+    def test_file_2s_first_copy_of_a_skipped_shared_function_is_new(self):
+        self.file_2_gets_its_own_caw()
+        self.assertEqual(self.run_tool()[0], 1)
+        code, said = self.run_tool("--add", "Crow_Caw")
+        self.assertEqual(code, 0, said)
+        self.passes()
+        self.commit()
+        self.assertEqual(self.run_tool("--add", "Crow_Caw")[0], 1, "File 2's copy is not new a second time")
+
+    def test_file_2s_new_copy_lends_nothing_to_file_1s_lines(self):
+        self.file_2_gets_its_own_caw(CROW.replace(LAND, LAND + "    t->unk5C = 1;\n"))
+        code, said = self.run_tool("--add", "Crow_Caw")
+        self.assertEqual(code, 1, said)
+        self.assertIn("t->unk5C = 1;", said)
+
+    def test_a_function_matched_from_its_draft_is_new(self):
+        """A NON_MATCHING draft is not built into any program, so the finished function is new for both games."""
+        self.write(f"{ENEMIES}/crow.c", CROW + "\n#ifdef NON_MATCHING\n/* Caws. */\nvoid Crow_Caw(Thing *t) {\n"
+                   "    t->unk54 = 3;\n}\n#endif\n")
+        self.allow_all()
+        self.write(f"{ENEMIES}/crow.c", CROW + "\n/* Caws. */\nvoid Crow_Caw(Thing *t) {\n    t->unk54 = 3;\n"
+                   "    t->unk58 = 3;\n}\n")
+        self.assertEqual(self.run_tool()[0], 1)
+        code, said = self.run_tool("--add", "Crow_Caw")
+        self.assertEqual(code, 0, said)
+        self.passes()
 
     def test_a_new_function_may_not_bring_raw_offsets(self):
         self.write(f"{ENEMIES}/crow.c", CROW + "\n/* Caws. */\nvoid Crow_Caw(Thing *t) {\n    *(s32 *)((u8 *)t + 0x54) = 3;\n}\n")

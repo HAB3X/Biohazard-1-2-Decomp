@@ -9,9 +9,10 @@
 #include "capcom/ave.h"
 #include "capcom/net_sockets.h"
 #include "capcom/libkernl_2.h"
+#include "collection_f2.h"
+#include "online_connection_decls.h"
+#include "net_sockets_bsd_decls.h"
 
-extern s32 Err_no[4], Err_hno[4];   /* the socket layer's errno and h_errno */
-extern s32 Fd_tbl[3], Cancel_id[3];
 #undef NET_SOCK_MAX
 /* match: the file is compiled at -O3 and raised to level 4 here; compiling it all at -O4 instead, or leaving it at 3,
    changes sceNetGlueRecv and sceNetGlueSend. */
@@ -21,27 +22,6 @@ extern s32 Fd_tbl[3], Cancel_id[3];
 #undef NET_POLL_TRIES
 #define NET_POLL_TRIES 16800   /* the polls a call waits at most (MH2: 3000) */
 
-void *memset(void *p, s32 c, u32 n);
-
-extern s32 gHostCacheNext;
-
-typedef struct HostEnt {
-    s8 *h_name;                 /* 0x00 */
-    s8 **h_aliases;             /* 0x04 */
-    s32 h_addrtype;             /* 0x08 */
-    s32 h_length;               /* 0x0C */
-    s8 **h_addr_list;           /* 0x10 */
-} HostEnt;
-
-typedef struct HostSlot {
-    s8 name[256];             /* 0x000 */
-    s32 addr;                   /* 0x100 */
-    u8 pad104[12];
-    s8 *addrList[4];            /* 0x110 */
-    HostEnt ent;                /* 0x120 */
-} HostSlot;
-
-extern HostSlot gHostCache[8];
 
 s32 atoi(s8 *s);
 
@@ -183,7 +163,6 @@ typedef struct SockAddr {
 } SockAddr;
 
 s32 strncmp(s8 *a, s8 *b, s32 n);
-s16 Ave_DnsGetTicket(char *name);
 
 // src: MH2 src/sub_main/net_sockets.c sceNetGlueAbort
 /*

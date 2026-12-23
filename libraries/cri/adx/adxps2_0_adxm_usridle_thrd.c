@@ -26,8 +26,8 @@ void adxm_WakeupThread(int threadId);
 
 /* The user idle thread: runs the user idle servers, and sleeps when they have nothing to do or another thread waits
    for the end of a step. */
-// src: DW4 src/cri/adxps2.c adxm_usridle_thrd
-void adxm_usridle_thrd(void *arg) {
+// src: DW4 src/cri/adxps2.c adxm_usridle_proc
+void adxm_usridle_proc(void *arg) {
     int busy;
     while (adxm_usridle_exit_request == 0) {
         adxm_usridle_count++;

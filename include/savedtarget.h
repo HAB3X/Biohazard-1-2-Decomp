@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > savedtarget.h */
 #ifndef SAVEDTARGET_H
 #define SAVEDTARGET_H
 

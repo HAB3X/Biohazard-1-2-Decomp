@@ -1,5 +1,5 @@
 /* BOTH GAMES | game > scripts > scripts_6.c */
-/* Scripts. */
+/* Steps of scripted enemies: following a route, a set flag, a hit reaction and motion starts from a table. */
 
 #include "common.h"
 #include "ver.h"
@@ -7,6 +7,9 @@
 #include "object.h"
 #include "script.h"
 #include "vu0.h"
+#include "caterpillar.h"
+#include "gamedecl.h"
+#include "game_scripts_decls.h"
 
 /* The waypoints the actor walks to (0x40 bytes each; the used flag and the position sit in two arrays). */
 typedef struct {
@@ -27,7 +30,6 @@ typedef struct {
     u8 step; /* 0xD6F */
 } RouteView;
 extern Thing *D_0023C028;
-extern s8 D_00709290[];
 extern WaypointUsed gRoomNavNodes[];
 extern WaypointPos D_00394F24[];
 
@@ -38,21 +40,16 @@ typedef struct {
 } MotionIdRow;
 
 extern MotionIdRow D_00709500[];
-s32 configure_actor_animation_track_candidate(Thing *t, EnemyMotions *ms, s32 motion, u16 layer, f32 start, f32 blend);
+s32 Actor_StartMotionTrack(Thing *t, EnemyMotions *ms, s32 motion, u16 layer, f32 start, f32 blend);
 
-void Script_SkipFalseIf();
 
-extern EnemySet gEnemySets[];
 extern void (*jtbl_00709270[])(Thing *);
 extern s32 D_0023C024;
 extern s16 D_00709540[];
-extern u8 D_0023B3C8[8];
-extern u8 D_0023B3C0[8];
 
 void func_006D36F0(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
-void func_006D3980(Thing *t);
-s32 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-void Enemy_RunHitReaction(Thing *t, s32 a);
+void Enemy_RecoverFromHit(Thing *t);
+s32 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 
 /* script_op_condition_flag_bank: room script command, condition flag bank.
    Script condition: tests one bit of flag bank 0 to 2 and skips the false branch when it is set (or clear, with
@@ -87,7 +84,7 @@ s32 script_op_condition_flag_bank(u32 *args) {
 /* Moves the actor to the next waypoint of its route, or to its target when it has none, and wraps the step counter
    after 16.
    Both games. */
-void func_006D1FC0(Thing *t) {
+void Enemy_StepToWaypoint(Thing *t) {
     RouteView *v = (RouteView *)t;
     s8 wp;
 
@@ -126,7 +123,7 @@ void func_006D3320(Thing *t) {
 /* Reacts to a hit: starts a motion chosen by byte 0xB1F (turning the actor around when one motion had passed frame 40),
    then plays it and hands over to the next action.
    Both games. */
-void func_006D3370(Thing *t) {
+void Enemy_StepHitReaction(Thing *t) {
     switch (t->act[2]) {
     case 0:
         Enemy_RunHitReaction(t, t->kind);
@@ -144,11 +141,11 @@ void func_006D3370(Thing *t) {
         t->act[2] = 1;
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) != 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) != 0) {
             if (t->enemyFlags & 0x20) {
                 t->tellOthers = 0x58;
             }
-            func_006D3980(t);
+            Enemy_RecoverFromHit(t);
         }
         break;
     }
@@ -156,13 +153,13 @@ void func_006D3370(Thing *t) {
 
 /* Starts the motion a table row names on every animation track of the actor that has no active bank.
    Both games. */
-void func_006D3880(Thing *t, s32 motion, u32 blend, f32 start) {
+void Enemy_StartMotionsFromTable(Thing *t, s32 motion, u32 blend, f32 start) {
     s16 i;
     s16 *id = &D_00709500[(s16)motion].motion;
 
     for (i = 0; i < t->anims->per; i++) {
         if (t->layers[i].unk10[0xB] == 0) {
-            configure_actor_animation_track_candidate(t, t->anims, *id, i, start, (f32)blend);
+            Actor_StartMotionTrack(t, t->anims, *id, i, start, (f32)blend);
             t->layers[i].motion = *id;
         }
     }

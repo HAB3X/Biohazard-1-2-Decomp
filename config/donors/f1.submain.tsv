@@ -1,0 +1,101 @@
+# Made by tools/donors.py at a060258ad (with game); do not edit. Again: python -I tools/donors.py --objects DIR (DIR: the workspace's tools/cross-match/compile.py output for mh2, mh1 and mhg). A score says where to look first, not that a port works.
+game	program	function	instructions	from	rank	donor	score	evidence
+f1	submain	Camera_SetDefaults	103	MH	1	MH2 mh2-decomp/src/main/gs_setup.c:Gs_SetupDisplay	0.13	shape 0.13 (714/722 instructions); consts 0.67
+f1	submain	Camera_SetDefaults	103	MH	2	MH1 mh1-xbox/src/main/fl/flsys04_nm.c:flPS2InitRenderBuff	0.12	shape 0.12 (720/736 instructions); consts 0.67
+f1	submain	Camera_SetDefaults	103	MH	3	MH2 mh2-decomp/src/main/render_state.c:Gs_ResetState	0.12	shape 0.23 (103/117 instructions)
+f1	submain	Camera_SetDefaults	103	MH	4	MH1 mh1-xbox/src/main/sys/view_nm.c:set_aov	0.12	shape 0.00 (26/30 instructions); calls 0.58
+f1	submain	Camera_SetDefaults	103	MH	5	MH1 mh1-xbox/src/main/sys/vw02.c:set_aov	0.12	shape 0.00 (26/30 instructions); calls 0.58
+f1	submain	Camera_SetDefaults	103	twin	1	f1:submain:Camera_SendToRenderer	0.35	shape 0.37 (45 instructions); calls 0.64; consts 0.43
+f1	submain	Camera_SetDefaults	103	twin	2	f2:submain:Camera_SendToRenderer	0.35	shape 0.37 (45 instructions); calls 0.64; consts 0.43
+f1	submain	Camera_SetDefaults	103	twin	3	f1:submain:Camera_SetFixedView	0.16	shape 0.00 (25 instructions); calls 0.64; consts 0.31
+f1	submain	Camera_SetDefaults	103	other game	1	f2:submain:Camera_SetDefaults (not C)	1.10	shape 1.00 (103 instructions); calls 1.00; consts 1.00; same name
+f1	submain	Character_DrawBlobShadow	169	MH	1	MH2 mh2-decomp/src/game/em_helpers.c:Em_TurnStep	0.16	shape 0.11 (233/241 instructions); consts 1.00
+f1	submain	Character_DrawBlobShadow	169	MH	2	MH2 mh2-decomp/src/game/attack_objects.c:ItemAttack_Draw	0.15	shape 0.11 (207/228 instructions); consts 1.00
+f1	submain	Character_DrawBlobShadow	169	MH	3	MH2 mh2-decomp/src/game/monster_effects.c:MonsterFx_DrawChain	0.15	shape 0.10 (426/449 instructions); consts 1.00
+f1	submain	Character_DrawBlobShadow	169	MH	4	MH2 mh2-decomp/src/game/em_script.c:EmScript_StartRoute	0.14	shape 0.08 (306/313 instructions); consts 1.00
+f1	submain	Character_DrawBlobShadow	169	MH	5	MH2 mh2-decomp/src/sub_main/area_draw.c:Area_DrawModels	0.13	shape 0.06 (823/864 instructions); consts 1.00
+f1	submain	Character_DrawBlobShadow	169	twin	1	f1:submain:draw_object_model	0.20	shape 0.26 (158 instructions); calls 0.36
+f1	submain	Character_DrawBlobShadow	169	twin	2	f2:submain:draw_object_model	0.20	shape 0.26 (158 instructions); calls 0.36
+f1	submain	Character_DrawBlobShadow	169	twin	3	f1:submain:draw_sorted_part	0.19	shape 0.23 (131 instructions); calls 0.36
+f1	submain	Character_DrawBlobShadow	169	other game	1	f2:submain:Character_DrawBlobShadow (not C)	1.10	shape 1.00 (169 instructions); calls 1.00; consts 1.00; same name
+f1	submain	Effect_Draw	570	MH	1	MH2 mh2-decomp/src/sub_main/area_draw.c:Area_DrawModels	0.17	shape 0.14 (823/864 instructions); consts 1.00
+f1	submain	Effect_Draw	570	MH	2	MH1 mh1-xbox/src/lobby/f/lb_e25.c:eft25_t	0.17	shape 0.11 (591/622 instructions); calls 0.08; consts 1.00
+f1	submain	Effect_Draw	570	MH	3	MH1 mh1-xbox/src/lobby/f/lb_ge2505.c:eft25_t	0.17	shape 0.11 (591/622 instructions); calls 0.08; consts 1.00
+f1	submain	Effect_Draw	570	MH	4	MH1 mh1-xbox/src/lobby/b/lb_by127.c:Lb_npc_mk	0.17	shape 0.08 (129/139 instructions); calls 0.15; consts 1.00
+f1	submain	Effect_Draw	570	MH	5	MH1 mh1-xbox/src/main/sys/view_nm.c:View_move	0.16	shape 0.06 (102/104 instructions); calls 0.14; consts 1.00
+f1	submain	Effect_Draw	570	twin	1	f1:submain:Effect_DrawQueuedPart	0.23	shape 0.34 (190 instructions); calls 0.33
+f1	submain	Effect_Draw	570	twin	2	f2:submain:Effect_DrawQueuedPart	0.23	shape 0.34 (190 instructions); calls 0.33
+f1	submain	Effect_Draw	570	twin	3	f1:submain:draw_object_model	0.13	shape 0.16 (158 instructions); calls 0.24
+f1	submain	Effect_Draw	570	other game	1	f2:submain:Effect_Draw (not C)	1.10	shape 1.00 (570 instructions); calls 1.00; consts 1.00; same name
+f1	submain	Model_DrawParts	520	MH	1	MH1 mh1-xbox/src/main/sys/view_nm.c:View_move	0.15	shape 0.03 (102/104 instructions); calls 0.15; consts 1.00
+f1	submain	Model_DrawParts	520	MH	2	MH1 mh1-xbox/src/main/sys/vw01.c:View_move	0.15	shape 0.03 (102/104 instructions); calls 0.15; consts 1.00
+f1	submain	Model_DrawParts	520	MH	3	MH1 mh1-xbox/src/lobby/f/lb_e25.c:eft25_t	0.14	shape 0.05 (591/622 instructions); calls 0.09; consts 1.00
+f1	submain	Model_DrawParts	520	MH	4	MH1 mh1-xbox/src/lobby/f/lb_ge2505.c:eft25_t	0.14	shape 0.05 (591/622 instructions); calls 0.09; consts 1.00
+f1	submain	Model_DrawParts	520	MH	5	MH2 mh2-decomp/src/sub_main/area_draw.c:Area_DrawModels	0.14	shape 0.07 (823/864 instructions); consts 1.00
+f1	submain	Model_DrawParts	520	twin	1	f1:submain:Character_QueueHeldItemParts	0.28	shape 0.49 (224 instructions); calls 0.18
+f1	submain	Model_DrawParts	520	twin	2	f2:submain:Character_QueueHeldItemParts	0.28	shape 0.49 (224 instructions); calls 0.18
+f1	submain	Model_DrawParts	520	twin	3	f1:submain:draw_object_model	0.23	shape 0.22 (158 instructions); calls 0.58
+f1	submain	Model_DrawParts	520	other game	1	f2:submain:Model_DrawParts (not C)	1.10	shape 1.00 (520 instructions); calls 1.00; consts 1.00; same name
+f1	submain	RoomItem_Draw	140	MH	1	MH1 mh1-xbox/src/lobby/b/lb_vs02.c:lb_npc_item_trans	0.19	shape 0.21 (196/214 instructions); calls 0.42
+f1	submain	RoomItem_Draw	140	MH	2	MH1 mh1-xbox/src/main/weapon/weapon.c:SetPartsTrans	0.14	shape 0.08 (90/91 instructions); calls 0.48
+f1	submain	RoomItem_Draw	140	MH	3	MH1 mh1-xbox/src/main/weapon/weapon3_nm.c:Lb_player_trans	0.13	shape 0.14 (345/387 instructions); calls 0.31
+f1	submain	RoomItem_Draw	140	MH	4	MH1 mh1-xbox/src/main/eft/eft01.c:eft01_t	0.13	shape 0.08 (333/344 instructions); calls 0.44
+f1	submain	RoomItem_Draw	140	MH	5	MH1 mh1-xbox/src/main/pl/pl57.c:hit_data_expand	0.12	shape 0.16 (127/130 instructions); calls 0.22
+f1	submain	RoomItem_Draw	140	twin	1	f1:submain:draw_room_parts	0.26	shape 0.37 (160 instructions); calls 0.41
+f1	submain	RoomItem_Draw	140	twin	2	f2:submain:draw_room_parts	0.26	shape 0.37 (160 instructions); calls 0.41
+f1	submain	RoomItem_Draw	140	twin	3	f1:submain:Effect_DrawQueuedPart	0.22	shape 0.24 (190 instructions); calls 0.50
+f1	submain	RoomItem_Draw	140	other game	1	f2:submain:func_00345770 (not C)	0.65	shape 0.70 (188 instructions); calls 1.00; consts 1.00
+f1	submain	build_movie_sprite_packet	174	MH	1	MH2 mh2-decomp/src/sub_main/movie.c:MovieSfd_FramePacket	0.25	shape 0.41 (204/231 instructions); consts 0.46
+f1	submain	build_movie_sprite_packet	174	MH	2	MH2 mh2-decomp/src/sub_main/loading_screen.c:Tex_SelectPacket	0.14	shape 0.28 (128/134 instructions)
+f1	submain	build_movie_sprite_packet	174	MH	3	MH1 mh1-xbox/src/main/flfnt/flfnt_nm.c:flfntFontPutc	0.07	shape 0.06 (296/304 instructions); consts 0.40
+f1	submain	build_movie_sprite_packet	174	MH	4	MH2 mh2-decomp/src/sub_main/font.c:Font_AddGlyphSprite	0.06	shape 0.07 (187/194 instructions); consts 0.28
+f1	submain	build_movie_sprite_packet	174	MH	5	MH1 mh1-xbox/src/main/fl/clay05.c:flPS2SetMaterialData_sub	0.05	shape 0.10 (57 instructions)
+f1	submain	build_movie_sprite_packet	174	twin	1	f1:main:append_font_texture_glyph_packet	0.06	shape 0.06 (190 instructions); consts 0.27
+f1	submain	build_movie_sprite_packet	174	twin	2	f2:main:append_font_texture_glyph_packet	0.06	shape 0.06 (190 instructions); consts 0.27
+f1	submain	build_movie_sprite_packet	174	twin	3	f1:game:append_sprite_texture_setup	0.06	shape 0.11 (86 instructions)
+f1	submain	build_movie_sprite_packet	174	other game	1	f2:submain:build_movie_sprite_packet (not C)	0.90	shape 1.00 (174 instructions); consts 1.00; same name
+f1	submain	capture_game_state	518	MH	1	MH1 mh1-xbox/src/main/net/mcsls_i01.c:mcsls_init	0.12	shape 0.18 (137/139 instructions); calls 0.09; consts 0.10
+f1	submain	capture_game_state	518	MH	2	MH2 mh2-decomp/src/lobby/lobby_screen.c:LobbyScreen_Enter	0.09	shape 0.11 (223/256 instructions); calls 0.20
+f1	submain	capture_game_state	518	MH	3	MH1 mh1-xbox/src/yn/ui25.c:yn_dialog_font_setting	0.09	shape 0.11 (243/251 instructions); consts 0.33
+f1	submain	capture_game_state	518	MH	4	MH1 mh1-xbox/src/yn/ui2_nm.c:yn_dialog_font_setting	0.09	shape 0.11 (243/251 instructions); consts 0.33
+f1	submain	capture_game_state	518	MH	5	MH2 mh2-decomp/src/lobby/lobby_room.c:LobbyRoom_FetchParty	0.09	shape 0.10 (170/179 instructions); calls 0.20
+f1	submain	capture_game_state	518	twin	1	f2:submain:restore_saved_world	0.32	shape 0.48 (299 instructions); calls 0.11; consts 0.61
+f1	submain	capture_game_state	518	twin	2	f1:submain:restore_saved_world	0.32	shape 0.48 (289 instructions); calls 0.11; consts 0.61
+f1	submain	capture_game_state	518	twin	3	f2:submain:SuspendedGame_Restore	0.25	shape 0.36 (234 instructions); calls 0.36
+f1	submain	capture_game_state	518	other game	1	f2:submain:func_00351F10 (not C)	0.60	shape 0.89 (549 instructions); calls 0.46; consts 0.61
+f1	submain	func_00345E50	621	MH	1	MH2 mh2-decomp/src/sub_main/sprite_queue.c:Sprite_Queue	0.31	shape 0.60 (493/520 instructions); calls 0.07
+f1	submain	func_00345E50	621	MH	2	MH1 mh1-xbox/src/main/sprite/spriteput_nm.c:SpritePut	0.17	shape 0.31 (458/475 instructions); calls 0.07
+f1	submain	func_00345E50	621	MH	3	MH1 mh1-xbox/src/game/set/set08.c:set08_trans	0.08	shape 0.10 (344/380 instructions); calls 0.16
+f1	submain	func_00345E50	621	MH	4	MH1 mh1-xbox/src/main/model/light06.c:Pl_light_set	0.08	shape 0.10 (195/198 instructions); calls 0.15
+f1	submain	func_00345E50	621	MH	5	MH1 mh1-xbox/src/game/shell/shell12.c:shell12_trans	0.07	shape 0.08 (289/308 instructions); calls 0.17
+f1	submain	func_00345E50	621	twin	1	f2:game:Actor_StartMotionTrack	0.15	shape 0.10 (276 instructions); consts 1.00
+f1	submain	func_00345E50	621	twin	2	f2:demo:start_track_motion	0.15	shape 0.10 (288 instructions); consts 1.00
+f1	submain	func_00345E50	621	twin	3	f1:netwk:Avatar_StartMotionTrack	0.15	shape 0.10 (293 instructions); consts 1.00
+f1	submain	func_00345E50	621	other game	1	f2:submain:func_00345E50 (not C)	0.80	shape 1.00 (621 instructions); calls 1.00; consts 1.00
+f1	submain	func_00347D60	581	MH	1	MH2 mh2-decomp/src/game/player_states.c:Player_GatherAtSpot	0.06	shape 0.02 (194/204 instructions); consts 0.47
+f1	submain	func_00347D60	581	MH	2	MH1 mh1-xbox/src/main/pl/plx10.c:St_pick_ck2	0.05	shape 0.01 (91/94 instructions); consts 0.47
+f1	submain	func_00347D60	581	MH	3	MH2 mh2-decomp/src/lobby/gallery_objects.c:ActorParticles_Draw	0.04	shape 0.08 (239/250 instructions)
+f1	submain	func_00347D60	581	MH	4	MH1 mh1-xbox/src/main/fl/tx05b.c:flPS2ReloadTexture	0.04	shape 0.07 (122/127 instructions)
+f1	submain	func_00347D60	581	MH	5	MH2 mh2-decomp/src/main/texture.c:Tex_MakeResident	0.04	shape 0.07 (120/127 instructions)
+f1	submain	func_00347D60	581	twin	1	f2:submain:draw_drop_shadow	0.10	shape 0.06 (111 instructions); consts 0.69
+f1	submain	func_00347D60	581	twin	2	f1:submain:draw_drop_shadow	0.09	shape 0.05 (107 instructions); consts 0.69
+f1	submain	func_00347D60	581	twin	3	f1:single:draw_single_item_list_page	0.07	shape 0.07 (186 instructions); consts 0.31
+f1	submain	func_00347D60	581	other game	1	f2:submain:func_00347D60 (not C)	0.80	shape 1.00 (581 instructions); calls 1.00; consts 1.00
+f1	submain	func_00348880	326	MH	1	MH1 mh1-xbox/src/main/flfnt/flfnt_nm.c:flfntFontPutc	0.04	shape 0.04 (296/304 instructions); consts 0.15
+f1	submain	func_00348880	326	MH	2	MH2 mh2-decomp/src/lobby/shooting_gallery.c:Gallery_DrawPrizeList	0.03	shape 0.06 (188/198 instructions)
+f1	submain	func_00348880	326	MH	3	MH2 mh2-decomp/src/sub_main/font.c:Font_AddGlyphSprite	0.03	shape 0.03 (187/194 instructions); consts 0.15
+f1	submain	func_00348880	326	MH	4	MH1 mh1-xbox/src/main/menu/menu29.c:disp_item_sub_normal	0.03	shape 0.02 (176/178 instructions); consts 0.15
+f1	submain	func_00348880	326	MH	5	MH2 mh2-decomp/src/lobby/bait_menu.c:BaitMenu_DrawList	0.03	shape 0.05 (122/124 instructions)
+f1	submain	func_00348880	326	twin	1	f2:submain:open_shadow_packet	0.12	shape 0.22 (133 instructions); consts 0.11
+f1	submain	func_00348880	326	twin	2	f1:submain:open_shadow_packet	0.12	shape 0.22 (128 instructions); consts 0.11
+f1	submain	func_00348880	326	twin	3	f1:game:build_file_icon_packet	0.05	shape 0.04 (172 instructions); consts 0.27
+f1	submain	func_00348880	326	other game	1	f2:submain:func_00348880 (not C)	0.59	shape 0.97 (329 instructions); consts 1.00
+f1	submain	func_0034D9C0	385	MH	1	MH1 mh1-xbox/src/lobby/f/lb_online_nm.c:Lbc_GetRoomRule	0.17	shape 0.09 (149/165 instructions); calls 0.14; consts 1.00
+f1	submain	func_0034D9C0	385	MH	2	MH1 mh1-xbox/src/main/net/mcsls_r0_nm.c:mcsls_r0_pingpong	0.15	shape 0.04 (221 instructions); calls 0.14; consts 1.00
+f1	submain	func_0034D9C0	385	MH	3	MH1 mh1-xbox/src/lobby/f/lb_v16.c:Lb_make_quest_tbl_local	0.14	shape 0.07 (290/316 instructions); consts 1.00
+f1	submain	func_0034D9C0	385	MH	4	MH1 mh1-xbox/src/lobby/b/nm/lb_select_tag.c:lb_select_tag	0.14	shape 0.07 (365/378 instructions); consts 1.00
+f1	submain	func_0034D9C0	385	MH	5	MH2 mh2-decomp/src/main/packet_tim2.c:Tex_CreateFromTim2	0.14	shape 0.07 (218/230 instructions); consts 1.00
+f1	submain	func_0034D9C0	385	twin	1	f1:demo:format_network_play_scenario_clear	0.08	shape 0.10 (298 instructions); calls 0.13
+f1	submain	func_0034D9C0	385	twin	2	f1:demo:format_single_play_scenario_clear	0.08	shape 0.10 (298 instructions); calls 0.13
+f1	submain	func_0034D9C0	385	twin	3	f1:game:open_map_view	0.07	shape 0.08 (183 instructions); calls 0.13
+f1	submain	func_0034D9C0	385	other game	1	f2:submain:func_00351F10 (not C)	0.18	shape 0.10 (549 instructions); calls 0.14; consts 1.00

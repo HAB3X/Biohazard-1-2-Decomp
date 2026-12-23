@@ -17,47 +17,11 @@
 #include "capcom/packet_tim2.h"
 #include "capcom/libgraph_3.h"
 #include "capcom/libkernl_2.h"
-
-typedef struct ClearPacket {
-    u64 dmaTag;                 /* 0x000: an END tag of 19 quadwords (flPS2DmaAddEndTag) */
-    u32 vifFlush;               /* 0x008: VIF FLUSHA */
-    u32 vifDirect;              /* 0x00C: VIF DIRECTHL of 19 quadwords */
-    u64 gifTag;                 /* 0x010: 18 loops, EOP */
-    u64 gifRegs;                /* 0x018: GIF_REG_AD */
-    GsAd fba;                   /* 0x020: FBA_1 0 */
-    GsAd scissor;               /* 0x030: SCISSOR_1: the display */
-    GsAd test;                  /* 0x040: TEST_1: 0x30003, depth test off */
-    GsAd prim;                  /* 0x050: PRIM: GS_PRIM_SPRITE */
-    GsAd rgbaq;                 /* 0x060: RGBAQ: gSysBgColor */
-    GsAd xyz[2];                /* 0x070: XYZ2: the two corners */
-    GsAd scissor1;              /* 0x090: SCISSOR_1 put back (gGsScissor1) */
-    GsAd scissor2;              /* 0x0A0: SCISSOR_2 (gGsScissor2) */
-    GsAd test1;                 /* 0x0B0: TEST_1 (gGsTest1) */
-    GsAd test2;                 /* 0x0C0: TEST_2 (gGsTest2) */
-    GsAd zbuf1;                 /* 0x0D0: ZBUF_1 (gGsZbuf1) */
-    GsAd zbuf2;                 /* 0x0E0: ZBUF_2 (gGsZbuf2) */
-    GsAd fba1;                  /* 0x0F0: FBA_1 (gGsFba) */
-    GsAd fba2;                  /* 0x100: FBA_2 (gGsFba) */
-    GsAd pabe;                  /* 0x110: PABE 0 */
-    GsAd prmodecont;            /* 0x120: PRMODECONT 1 */
-    GsAd dimx;                  /* 0x130: DIMX: the dither matrix */
-} ClearPacket;
+#include "gs_setup_decls.h"
 
 typedef char ClearPacket_size_check[(sizeof(ClearPacket) == 320) ? 1 : -1];
 
-extern s32 flHeight;
-
-extern s32 flWidth;
-
-extern Image gFrameImage;
-
-extern ClearPacket flPs2DrawStart;
-
-extern u64 gDrawEnv[2][20];
-
 extern struct SysWork flPs2State;
-
-s32 sceDmaSend(DmaChan *chan, void *tag);
 
 s32 sceDmaSync(DmaChan *chan, s32 mode, s32 timeout);
 

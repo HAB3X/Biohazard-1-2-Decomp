@@ -1,5 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > helpers2.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > helpers2.c */
+/* Source: decompiled for this project from the game's code; no donor. */
 /* NETHTTP.BIN: libhttp's connect alarm handler. The name is the game's symbol lists' (Monster Hunter's symbols). */
 #include "http/scehttp_2.h"
 

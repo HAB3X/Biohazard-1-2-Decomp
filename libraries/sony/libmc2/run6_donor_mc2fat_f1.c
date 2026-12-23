@@ -5,14 +5,14 @@
    A #define maps a donor name to the name the symbol lists give its address. */
 
 #define Libc_Strncmp strncmp
-#define _sceMcCoreGetConnection test_libmc2_handle_dbc_dma_socket_ready_class
+#define _sceMcCoreGetConnection test_libmc2_dbc_connection_ready
 #define _sceMcFatCheckPath func_00183D48
-#define _sceMcpFlushCache flush_and_invalidate_libmc2_bulk_cluster_cache_even_on_write_failure
+#define _sceMcpFlushCache flush_libmc2_cluster_cache
 #define _sceMcpIsSpeckOutBlock func_00186EC0
 #define _sceMcpIsSpeckOutClust func_00186F18
 #define _sceMcpMakeSpecoutBlock func_00186F70
 #define _sceMcpReadUserClust delegate_libmc2_single_cluster_read_through_bulk_cache
-#define _sceMcpWriteClust scale_libmc2_cluster_write_start_and_count_to_underlying_page_units
+#define _sceMcpWriteClust scale_libmc2_cluster_write_to_pages
 #define _sceMcpWriteUserClust delegate_libmc2_buffered_single_cluster_write
 #define _sceMcpReadCardSpec func_001865E0
 

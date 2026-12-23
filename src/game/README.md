@@ -11,19 +11,19 @@ Built into GAME.BIN, SINGLE.BIN, SUBMAIN.BIN. A file whose name ends in `_f1` or
 | Folder | What it is | Functions in C |
 |---|---|---|
 | [camera/](camera) | The camera: the room's fixed cameras, rails and paths, which one is in use, and the cut-scene camera | 13 |
-| [combat/](combat) | Hit shapes and damage | 18 |
-| [effects/](effects) | Smoke, sparks, blood and other effects | 107 |
-| [enemies/](enemies) | One folder or file per enemy, and what they share | 2,133 |
-| [game_flow/](game_flow) | Starting a game, changing rooms, event flags, record points, the results | 197 |
-| [items/](items) | Items in the room and in the inventory | 230 |
-| [not_sorted_yet/](not_sorted_yet) | Code whose place nobody has worked out yet | 823 |
-| [other_characters/](other_characters) | Characters the computer plays | 231 |
-| [partner_ai/](partner_ai) | The partners the computer plays offline: choosing a goal, walking, fighting, using items, talking | 274 |
-| [player/](player) | The players' characters: moving, getting hurt, struggling free, pushing things | 1,344 |
-| [rooms/](rooms) | Rooms: collision, objects, lighting, door slot motion, enemy sets walking between rooms, room sound tasks | 271 |
-| [scripts/](scripts) | The scripts that run a room's events | 487 |
-| [sound/](sound) | Sound effects | 40 |
-| [talk/](talk) | Spoken lines and when they are said | 139 |
+| [combat/](combat) | Hit shapes and damage | 22 |
+| [effects/](effects) | Smoke, sparks, blood and other effects | 112 |
+| [enemies/](enemies) | One folder or file per enemy, and what they share | 2,225 |
+| [game_flow/](game_flow) | Starting a game, changing rooms, event flags, record points, the results | 207 |
+| [items/](items) | Items in the room and in the inventory | 233 |
+| [not_sorted_yet/](not_sorted_yet) | Code whose place nobody has worked out yet | 740 |
+| [other_characters/](other_characters) | Characters the computer plays | 232 |
+| [partner_ai/](partner_ai) | The partners the computer plays offline: choosing a goal, walking, fighting, using items, talking | 284 |
+| [player/](player) | The players' characters: moving, getting hurt, struggling free, pushing things | 1,366 |
+| [rooms/](rooms) | Rooms: collision, objects, lighting, door slot motion, enemy sets walking between rooms, room sound tasks | 273 |
+| [scripts/](scripts) | The scripts that run a room's events | 505 |
+| [sound/](sound) | Sound effects | 41 |
+| [talk/](talk) | Spoken lines and when they are said | 140 |
 | [weapons/](weapons) | Weapons and ammunition: a character aiming, firing, firing again and putting the weapon away | 19 |
 
 ## Files here

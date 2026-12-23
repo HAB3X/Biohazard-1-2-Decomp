@@ -1,4 +1,4 @@
-/* FILE 1 ONLY | online > lobby > menus > connection_text_f1.c */
+/* FILE 1 JP/US ONLY | online > lobby > menus > connection_text_f1.c */
 /* NETWK.BIN: the Japanese connection menu labels and settings dialogs that MAIN refers to. */
 #include "netwk_connection_text.h"
 

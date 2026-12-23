@@ -3,9 +3,6 @@
    files. font.c calls it. From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/font.c. */
 #include "capcom/common_9.h"
 #include "capcom/font.h"
-#pragma optimization_level 4
-#pragma rodata on
-#pragma rodata off
 
 /*
  * Shift JIS to JIS X 0208: the first byte (0x81-0x9F, 0xE0-0xEF) gives the row pair, the

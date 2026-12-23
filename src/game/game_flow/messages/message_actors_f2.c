@@ -17,13 +17,13 @@
 #include "message.h"
 #include "thing.h"
 #include "motionm.h"
+#include "game_game_flow_decls.h"
+#include "shared_decls.h"
 
-extern char D_00751F90[];
 extern s8 D_00755BA0[];
 s32 func_006B4BC0(u8 a, char *s);
 extern f32 D_00724148[][5];
 extern char D_00751EE0[];
-extern u8 D_00361810[];
 
 /* The ids of gMsgWork's message sets, one every 0x8C bytes. */
 typedef struct SetId {
@@ -37,7 +37,7 @@ extern SetId D_0036010C[];
    face motion by file name, 4 whether it casts a shadow, 5 and 6 two more timed values.
    File 2 only. */
 void Msg_ApplyActorCommand(CueActor *o, CueCommand *c) {
-    char name[0x80];
+    char name[128];
     f32 size;
 
     if (o == NULL) {
@@ -77,7 +77,7 @@ void Msg_ApplyActorCommand(CueActor *o, CueCommand *c) {
             o->scale[0] = 1.0f;
             o->scale[1] = 1.0f;
             o->scale[2] = 1.0f;
-            func_005A5FC0(o);
+            Char_SetupLegIk(o);
         } else {
             if (o->variant == 0) {
                 *(Vec3 *)o->scale = *(Vec3 *)gCharacterScales[o->character];
@@ -94,7 +94,7 @@ void Msg_ApplyActorCommand(CueActor *o, CueCommand *c) {
                     o->scale[0] = size;
                 }
             }
-            func_005A5FC0(o);
+            Char_SetupLegIk(o);
         }
         o->cueState = 1;
         break;
@@ -106,7 +106,8 @@ void Msg_ApplyActorCommand(CueActor *o, CueCommand *c) {
         o->unkB64 = D_0036010C[c->w[0].h.hi].id;
         break;
     case 3:
-        sprintf(name, D_00751EE0, *(u16 *)0x3137BA, D_00361810[0], c->w[0].h.hi, (s8)(o->variant == 0 ? o->character + 1 : 0));
+        sprintf(name, D_00751EE0, *(u16 *)0x3137BA, D_00361810[0], c->w[0].h.hi, (s8)(o->variant == 0 ? o->character
+                + 1 : 0));
         start_named_AFS_member(1, name);
         Char_BindFaceMotionSlot(o, c->w[1].h.lo, D_00361810[0], c->w[0].h.hi);
         break;
@@ -138,17 +139,17 @@ extern CastEntry *D_00360E80[16][8];
 extern s16 D_003617F6; /* how many cast entries the message has */
 extern s32 D_0036181C; /* the listed player that owns the item, plus 1 */
 extern s32 D_0036190C; /* how many players the message lists */
-ActorM *Players_FindFreeSlot(void);
-void configure_scene_actor(ActorM *actor, MsgSet *set, s32 flag);
+DrawObjFull *Players_FindFreeSlot(void);
+void configure_scene_actor(DrawObjFull *actor, MsgSet *set, s8 flag);
 
 /* Takes a player slot for the character, reserves it and sets it up from the message's set i.
    File 2 only. */
 static void ReserveListedCharacter(CastEntry *e, s32 i, u8 chr) {
-    ActorM *actor = Players_FindFreeSlot();
+    ActorM *actor = (ActorM *)Players_FindFreeSlot();
 
     actor->unkBB0 = chr;
     Msg_AddReservedCharacter(actor->unkBB0);
-    configure_scene_actor(actor, &gMsgWork.sets[i], e->flag ^ 1);
+    configure_scene_actor((DrawObjFull *)actor, &gMsgWork.sets[i], e->flag ^ 1);
 }
 
 /* Searches the message's listed characters for one nobody has reserved and gives it to entry e.
@@ -171,7 +172,7 @@ static s32 ReserveFirstFreeCharacter(CastEntry *e, s32 i) {
    and tells the game which ids are taken.
    File 2 only. */
 void Msg_ReserveCharacters(void) {
-    s8 ids[0x20];
+    s8 ids[32];
     s32 i;
     s32 used = 0;
     s32 kinds = 0;
@@ -219,9 +220,9 @@ void Msg_ReserveCharacters(void) {
         }
         switch (e->kind) {
         case 0:
-            actor = Players_FindFreeSlot();
+            actor = (ActorM *)Players_FindFreeSlot();
             actor->unkBB0 = e->param;
-            configure_scene_actor(actor, &gMsgWork.sets[i], e->flag ^ 1);
+            configure_scene_actor((DrawObjFull *)actor, &gMsgWork.sets[i], e->flag ^ 1);
             Msg_AddReservedCharacter(actor->unkBB0);
             used++;
             break;
@@ -251,7 +252,7 @@ void Msg_ReserveCharacters(void) {
    keeps that entry's D_00755BA0 value in unk3D[1] (message use is a guess; it is cleared when a message ends).
    File 2 only. */
 void Msg_LoadAckFlags(void) {
-    char buf[0x80];
+    char buf[128];
     s32 n;
 
     if (is_session_offline() == 0) {

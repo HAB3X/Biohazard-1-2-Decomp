@@ -5,9 +5,9 @@
 #include "ver.h"
 #include "sce.h"
 #include "mcjob.h"
+#include "engine_memory_cards_f2_decls.h"
+#include "card_sockets_f2_decls.h"
 
-extern u8 gCardSocketBufsF2[][0x100]; /* each socket's buffer */
-extern u8 gCardOpenClock[8];       /* the clock when the cards were opened */
 s32 func_00180848(s32 mode);    /* File 2's own copy of sceMc2Init (libraries/sony/libmc2/run6_lib_mc2_f2.c), so it
                                    keeps the library's address name */
 

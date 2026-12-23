@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > actor_hit_sphere.h */
 #ifndef ACTOR_HIT_SPHERE_H
 #define ACTOR_HIT_SPHERE_H
 

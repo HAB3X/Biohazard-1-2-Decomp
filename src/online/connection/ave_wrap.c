@@ -6,18 +6,13 @@
 #include "capcom/sif_2.h"
 #include "capcom/ave.h"
 #include "capcom/libkernl_2.h"
+#include "collection_f2.h"
+#include "open_source_newlib_decls.h"
+#include "ave_wrap_decls.h"
 
-extern SifClientData Ave_wrap_sif;
 
-extern AveWrapBuf SifRpcWork;
-
-void *memset(void *p, s32 c, u32 n);
-
-void *memcpy(void *dst, void *src, u32 n);
 
 char *strcpy(char *dst, char *src);
-
-void *strncpy(void *dst, const void *src, u32 n);
 
 /* Forgets the RPC binding by clearing Ave_wrap_sif. Returns 0.
    Both games. */

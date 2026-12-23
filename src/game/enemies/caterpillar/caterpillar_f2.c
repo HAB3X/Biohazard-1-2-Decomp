@@ -29,53 +29,44 @@
 #include "actorm.h"
 #include "ver.h"
 #include "zone.h"
+#include "game_enemies_caterpillar_decls.h"
+#include "enemy_zone.h"
+#include "enums/act_caterpillar.h"
+#include "enums/actor_type.h"
 
-extern void (*jtbl_249FB0)(Thing *t);
-extern void (*jtbl_249FB8)(Thing *t);
 
 extern EnemySet gEnemySets[];
 extern u8 gFrameStep;
-s32 tick_actor_animation_tracks_candidate(ActorF2 *a, f32 speed);
-void func_0069E9E0(ActorF2 *a, s32 x);
+s32 Actor_AdvanceMotionTracks(ActorF2 *a, f32 speed);
 void Caterpillar_SetMotion(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 s32 Caterpillar_IsPlayerNearAfterFrame(ActorF2 *a, f32 range);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(ActorF2 *a, s32 action);
+void Enemy_SendChangedMessage(ActorF2 *a, s32 action);
 s32 flGetHierarchySI(const f32 *pos, s8 group);
 void Nav_GetNodePos(f32 *out, s32 node);
-extern void (*jtbl_0073C600[])(Thing *t);
-extern void (*jtbl_0073C630[])(Thing *t);
 extern ActorF2 *D_24B1F4;       /* its target */
 s32 Char_IsOutOfGame(ActorF2 *a, s32 x);
 extern ActorF2 *D_24B1F0;
-void clear_active_byte_zero_for_both_actor_animation_track_banks(ActorF2 *a);
-void EvFlag_PutAsOurs(s32 id, s32 on);
-void or_primary_animation_track_flags_82(ActorF2 *a);
+void Actor_ClearTrackRestartMarks(Actor *a);
+void or_primary_motion_track_flags_82(ActorF2 *a);
 void Enemy_RunHitReaction();
 void Player_CountHit(ActorF2 *o);
 s32 Enemy_SwitchTargetToAttacker();
-s16 sample_difficulty_selector_timer_scale_by_actor_parameter_and_global_factor_candidate(ActorF2 *a, u8 kind);
-void func_003404F0(f32 *out, f32 *a, f32 *b);
+s16 Enemy_RollWaitByDifficulty(ActorF2 *a, u8 kind);
+void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 
 /* match: an identity inline, so that the divisor is read first, as in the original.
    File 2 only. */
-static inline s16 S16Val(s16 v) {
+static inline s16 Identity_S16(s16 v) {
     return v;
 }
 extern u8 gPlayers[];
-extern s16 D_24B200;
-extern u8 D_24B1F8;
-extern s16 D_249FC8[4];
-f32 Thing_MeasurePlayerDistance(ActorF2 *t, s8 p);
-s32 Caterpillar_WaitIfNotRoomOwner();
+f32 Enemy_MeasurePlayerDistance(ActorF2 *t, s8 p);
 s32 func_00611900(ActorF2 *a, ActorF2 *p, s32 mask, s32 id, f32 range);
-s32 Caterpillar_IsRoomOwner();
-s32 Thing_IsInView(ActorF2 *a, f32 *pos, s32 range);
-extern s16 D_0073C524[];
-extern u8 D_0073C928[];
-void activate_actor_animation_track_banks(ActorF2 *a);
-void initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate(ActorF2 *a, s16 motion,
+s32 Enemy_IsInView(Actor *a, f32 *pos, s32 range);
+void Actor_SetTrackRestartMarks(ActorF2 *a);
+void start_motion_on_unmarked_tracks(ActorF2 *a, s16 motion,
                                                                                          s32 blend, f32 start);
-void apply_three_signed_angles_to_selected_model_node_matrix40(Thing *t, u8 node, s16 *ang);
+void Model_SetBoneAngles(Actor *t, u8 node, s16 *ang);
 
 /* An entry of a wait record: an active flag, a value and a timer. */
 typedef struct {
@@ -109,20 +100,20 @@ void Caterpillar_WaitThenAppear(ActorF2 *a) {
     a->unkD89 = 1;
     switch (a->act[2]) {
     case 0xFF:
-        tick_actor_animation_tracks_candidate(a, 1.0f);
-        if (gEnemySets[a->unkBB0].released != 0) {
+        Actor_AdvanceMotionTracks(a, 1.0f);
+        if (gEnemySets[a->set].released != 0) {
             a->act[2] = 1;
-            a->timer0 = 0x3C / gFrameStep * gEnemySets[a->unkBB0].startDelay;
-            gEnemySets[a->unkBB0].hiddenStep = 0;
+            a->timer0 = 0x3C / gFrameStep * gEnemySets[a->set].startDelay;
+            gEnemySets[a->set].hiddenStep = 0;
             a->unkC48 = 0;
             Nav_GetNodePos(a->unkC60, flGetHierarchySI(a->pos, -1) & 0xFF);
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(a, 0x5A);
+            Enemy_SendChangedMessage(a, 0x5A);
         }
         break;
     case 0:
         a->act[2]++;
-        a->timer0 = 0x3C / gFrameStep * gEnemySets[a->unkBB0].startDelay;
-        gEnemySets[a->unkBB0].hiddenStep = 0;
+        a->timer0 = 0x3C / gFrameStep * gEnemySets[a->set].startDelay;
+        gEnemySets[a->set].hiddenStep = 0;
         a->unkC48 = 0;
         break;
     case 1:
@@ -130,17 +121,17 @@ void Caterpillar_WaitThenAppear(ActorF2 *a) {
             a->act[2]++;
             Caterpillar_SetMotion(a, 0xA, 0, 0.0f, 10.0f);
         }
-        tick_actor_animation_tracks_candidate(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f);
         break;
     case 2:
-        tick_actor_animation_tracks_candidate(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f);
         if (a->unk1F1 & 0x40) {
             a->act[2]++;
             Caterpillar_SetMotion(a, 0x10, 0, 0.0f, 0.0f);
         }
         break;
     case 3:
-        if (tick_actor_animation_tracks_candidate(a, 1.0f) != 0 || Caterpillar_IsPlayerNearAfterFrame(a, 24.0f) != 0) {
+        if (Actor_AdvanceMotionTracks(a, 1.0f) != 0 || Caterpillar_IsPlayerNearAfterFrame(a, 24.0f) != 0) {
             func_0069E9E0(a, 0);
         }
         break;
@@ -161,8 +152,8 @@ s32 Caterpillar_ShouldDropTarget(ActorF2 *a) {
 
     player = D_24B1F4;
     switch (player->type) {
-    case 0:
-    case 1:
+    case ACTOR_TYPE_PLAYER:
+    case ACTOR_TYPE_NPC:
         if (Char_IsOutOfGame(player, 0) == 0) {
             player = D_24B1F4;
             if (!(player->unkBB8 & 0x400)) {
@@ -189,8 +180,8 @@ u8 Caterpillar_CanKeepTarget(ActorF2 *a) {
 
     player = D_24B1F4;
     switch (player->type) {
-    case 0:
-    case 1:
+    case ACTOR_TYPE_PLAYER:
+    case ACTOR_TYPE_NPC:
         if (Char_IsOutOfGame(player, 0) == 0) {
             player = D_24B1F4;
             if (!(player->unkBB8 & 0x400)) {
@@ -217,25 +208,25 @@ void Caterpillar_ClimbAway(ActorF2 *a) {
         a->unkC54 = 0x40;
     case 0:
         a->unkC9E = 1;
-        tick_actor_animation_tracks_candidate(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f);
         if (a->unk1F1 & 0x40) {
             a->act[2] = 1;
             a->contactFlags |= 1;
-            or_primary_animation_track_flags_82(a);
+            or_primary_motion_track_flags_82(a);
             Caterpillar_SetMotion(a, 0xE, 0, 14.0f, 10.0f);
         }
         a->unkD87--;
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f);
         if (!(a->motionTracks < 20.0f)) {
             a->act[2]++;
             Caterpillar_SetMotion(a, 9, 0, 0.0f, 10.0f);
-            clear_active_byte_zero_for_both_actor_animation_track_banks(a);
+            Actor_ClearTrackRestartMarks(&a->actor);
         }
         break;
     case 2:
-        tick_actor_animation_tracks_candidate(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f);
         if (a->unk1F1 & 0x40) {
             a->act[2]++;
             a->pos[1] = 400.0f;
@@ -249,8 +240,8 @@ void Caterpillar_ClimbAway(ActorF2 *a) {
         break;
     case 3:
         a->noHitTimer = 0xFF;
-        if (tick_actor_animation_tracks_candidate(a, 1.0f) != 0 || Caterpillar_IsPlayerNearAfterFrame(a, 24.0f) != 0) {
-            a->act[0] = 1;
+        if (Actor_AdvanceMotionTracks(a, 1.0f) != 0 || Caterpillar_IsPlayerNearAfterFrame(a, 24.0f) != 0) {
+            a->act[0] = CATERPILLAR_ACT_RUN_MOVE_ACTION_F2;
             a->act[1] = 8;
             a->act[2] = 0xFF;
             a->act[3] = 0;
@@ -262,7 +253,7 @@ void Caterpillar_ClimbAway(ActorF2 *a) {
 /* Starts action 1, step 4, facing its saved heading.
    File 2 only. */
 void Caterpillar_StartMoveStep4(ActorF2 *a) {
-    a->act[0] = 1;
+    a->act[0] = CATERPILLAR_ACT_RUN_MOVE_ACTION_F2;
     a->act[1] = 4;
     a->act[2] = 0xFF;
     a->act[3] = 0;
@@ -317,14 +308,14 @@ void Caterpillar_AttackSingle(ActorF2 *a) {
     case 0:
         a->contactFlags |= 1;
         Caterpillar_SetMotion(a, a->act[1] * 5 + 0xD, 0, 10.0f, 10.0f);
-        clear_active_byte_zero_for_both_actor_animation_track_banks(a);
+        Actor_ClearTrackRestartMarks(&a->actor);
         if (a->act[2] == 0xFF) {
             a->unkC54 = 0x3C;
         }
         a->act[2] = 1;
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(a, 1.0f) != 0 || Caterpillar_IsPlayerNearAfterFrame(a, 56.0f) != 0) {
+        if (Actor_AdvanceMotionTracks(a, 1.0f) != 0 || Caterpillar_IsPlayerNearAfterFrame(a, 56.0f) != 0) {
             a->act[2]++;
             if (Caterpillar_IsPlayerNearAfterFrame(a, 56.0f) != 0) {
                 ((ActorAltF2 *)a)->unkD80 = 0x3C;
@@ -336,7 +327,7 @@ void Caterpillar_AttackSingle(ActorF2 *a) {
         }
         break;
     case 2:
-        tick_actor_animation_tracks_candidate(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f);
         left = a->timer1 - 1;
         a->timer1 = left;
         if (left <= 0) {
@@ -358,21 +349,21 @@ void Caterpillar_AttackDouble(ActorF2 *a) {
     case 0:
         a->contactFlags |= 1;
         Caterpillar_SetMotion(a, a->act[1] == 5 ? 0xD : 0x12, 0, 10.0f, 10.0f);
-        clear_active_byte_zero_for_both_actor_animation_track_banks(a);
+        Actor_ClearTrackRestartMarks(&a->actor);
         if (a->act[2] == 0xFF) {
             a->unkC54 = 0x3C;
         }
         a->act[2] = 1;
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(a, 1.0f) != 0 || Caterpillar_IsPlayerNearAfterFrame(a, 50.0f) != 0) {
+        if (Actor_AdvanceMotionTracks(a, 1.0f) != 0 || Caterpillar_IsPlayerNearAfterFrame(a, 50.0f) != 0) {
             a->act[2]++;
             Caterpillar_SetMotion(a, a->act[1] == 6 ? 0xD : 0x12, 0, 12.0f, 10.0f);
-            clear_active_byte_zero_for_both_actor_animation_track_banks(a);
+            Actor_ClearTrackRestartMarks(&a->actor);
         }
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(a, 1.0f) != 0 || Caterpillar_IsPlayerNearAfterFrame(a, 54.0f) != 0) {
+        if (Actor_AdvanceMotionTracks(a, 1.0f) != 0 || Caterpillar_IsPlayerNearAfterFrame(a, 54.0f) != 0) {
             a->act[2]++;
             if (Caterpillar_IsPlayerNearAfterFrame(a, 54.0f) != 0) {
                 ((ActorAltF2 *)a)->unkD80 = 0x3C;
@@ -384,7 +375,7 @@ void Caterpillar_AttackDouble(ActorF2 *a) {
         }
         break;
     case 3:
-        tick_actor_animation_tracks_candidate(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f);
         left = a->timer1 - 1;
         a->timer1 = left;
         if (left <= 0) {
@@ -416,21 +407,21 @@ void Caterpillar_LungeAttack(ActorF2 *a) {
         a->contactFlags |= 1;
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f);
         left = a->timer0 - 1;
         a->timer0 = left;
         if (left <= 0) {
             a->act[2]++;
             Caterpillar_SetMotion(a, 0xF, 0, 0.0f, 10.0f);
-            clear_active_byte_zero_for_both_actor_animation_track_banks(a);
+            Actor_ClearTrackRestartMarks(&a->actor);
         }
         break;
     case 2:
         a->noHitTimer = 0xFF;
-        tick_actor_animation_tracks_candidate(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f);
         if (a->unk1F1 & 0x40) {
             if (a->unkD82 != 0) {
-                a->act[0] = 3;
+                a->act[0] = CATERPILLAR_ACT_RUN_HURT_ACTION;
                 a->act[1] = 2;
                 a->act[2] = 0xFF;
                 a->act[3] = 0;
@@ -439,13 +430,13 @@ void Caterpillar_LungeAttack(ActorF2 *a) {
             } else {
                 a->act[2]++;
                 Caterpillar_SetMotion(a, 0x10, 0, 0.0f, 0.0f);
-                clear_active_byte_zero_for_both_actor_animation_track_banks(a);
+                Actor_ClearTrackRestartMarks(&a->actor);
             }
         }
         break;
     case 3:
         a->noHitTimer = 0xFF;
-        if (tick_actor_animation_tracks_candidate(a, 1.0f) != 0 || Caterpillar_IsPlayerNearAfterFrame(a, 24.0f) != 0) {
+        if (Actor_AdvanceMotionTracks(a, 1.0f) != 0 || Caterpillar_IsPlayerNearAfterFrame(a, 24.0f) != 0) {
             a->act[0] = 5;
             a->act[1] = 0;
             a->act[2] = 0xFF;
@@ -473,10 +464,10 @@ void Caterpillar_KnockedDown(ActorF2 *a) {
     case 0:
         Enemy_RunHitReaction(a, a->kind);
     case 0xFF:
-        or_primary_animation_track_flags_82(a);
+        or_primary_motion_track_flags_82(a);
         Caterpillar_SetMotion(a, 0x1A, 0, 0.0f, 10.0f);
-        clear_active_byte_zero_for_both_actor_animation_track_banks(a);
-        a->timer2 = sample_difficulty_selector_timer_scale_by_actor_parameter_and_global_factor_candidate(a, a->unkC47);
+        Actor_ClearTrackRestartMarks(&a->actor);
+        a->timer2 = Enemy_RollWaitByDifficulty(a, a->unkC47);
         if (a->act[2] == 0xFF) {
             a->unkC54 = 0x3E;
         }
@@ -484,21 +475,21 @@ void Caterpillar_KnockedDown(ActorF2 *a) {
         a->unkD7E = 0;
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f);
         if (a->unk1F1 & 0x40) {
             a->act[2]++;
             Caterpillar_SetMotion(a, 0x17, 0, 0.0f, 10.0f);
         }
         break;
     case 2:
-        tick_actor_animation_tracks_candidate(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f);
         if (--a->timer2 <= 0) {
             a->act[2]++;
             Caterpillar_SetMotion(a, 0x18, 0, 0.0f, 10.0f);
         }
         break;
     case 3:
-        tick_actor_animation_tracks_candidate(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f);
         if (a->unk1F1 & 0x40) {
             func_0069E9E0(a, 0);
         }
@@ -525,19 +516,19 @@ void Caterpillar_Die(ActorF2 *a) {
         }
         a->act[2] = 1;
         a->timer1 = 0x3C / gFrameStep;
-        gEnemySets[a->unkBB0].hp = -1;
-        gEnemySets[a->unkBB0].dead |= 1;
+        gEnemySets[a->set].hp = -1;
+        gEnemySets[a->set].dead |= 1;
         Caterpillar_SetMotion(a, 0x16, 0, 0.0f, 10.0f);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f);
         if (!(a->motionTracks < 44.0f)) {
             a->act[2]++;
             Caterpillar_SetMotion(a, 0x1B, 0, 0.0f, 10.0f);
         }
         break;
     case 2:
-        tick_actor_animation_tracks_candidate(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f);
         if (a->unk1F1 & 0x40) {
             a->act[2]++;
             Caterpillar_SetMotion(a, 0x17, 0, 0.0f, 10.0f);
@@ -545,7 +536,7 @@ void Caterpillar_Die(ActorF2 *a) {
         break;
     default:
         a->moveFlags |= 1;
-        tick_actor_animation_tracks_candidate(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f);
         break;
     }
     if (--a->timer1 <= 0) {
@@ -568,7 +559,7 @@ void Caterpillar_Hide(ActorF2 *a) {
 /* Starts action 7, the glide to the pose another machine sent.
    File 2 only. */
 void Caterpillar_StartGlide(ActorF2 *a) {
-    a->act[0] = 7;
+    a->act[0] = CATERPILLAR_ACT_GLIDE_TO_SENT_POSE;
     a->act[1] = 0;
     a->act[2] = 0;
     a->act[3] = 0;
@@ -589,7 +580,7 @@ void Caterpillar_GlideToSentPose(ActorF2 *a) {
         a->unkCC8[0] = a->unkCC8[0] / (f32)a->unkCD4;
         a->unkCC8[1] = a->unkCC8[1] / (f32)a->unkCD4;
         a->unkCC8[2] = a->unkCC8[2] / (f32)a->unkCD4;
-        a->unkCD8 = a->unkCD8 / S16Val(a->unkCD4);
+        a->unkCD8 = a->unkCD8 / Identity_S16(a->unkCD4);
         if (a->unkCE2 != 0) {
             Caterpillar_SetMotion(a, 3, 0, 0.0f, 10.0f);
         } else {
@@ -597,8 +588,8 @@ void Caterpillar_GlideToSentPose(ActorF2 *a) {
         }
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(a, 1.0f);
-        func_003404F0(a->pos, a->unkCC8, a->pos);
+        Actor_AdvanceMotionTracks(a, 1.0f);
+        Vec3_Add(a->pos, a->unkCC8, a->pos);
         a->rot[1] = a->rot[1] + a->unkCD8;
         n = a->unkCD4 - 1;
         a->unkCD4 = n;
@@ -619,10 +610,10 @@ void Caterpillar_GlideToSentPose(ActorF2 *a) {
 /* Whether it is in any action but 0 and 4.
    File 2 only. */
 s32 Caterpillar_IsInPlay(ActorF2 *a) {
-    if (a->act[0] == 0) {
+    if (a->act[0] == CATERPILLAR_ACT_ENTER) {
         return 0;
     }
-    return a->act[0] != 4;
+    return a->act[0] != CATERPILLAR_ACT_DIE;
 }
 
 /* Looks for a player to catch: needs its wait timer to be spent, the enemy to be ours to run and its target player
@@ -649,14 +640,14 @@ s32 Caterpillar_FindPlayerToCatch(ActorF2 *a) {
     if (!(a->unkBEC < 200.0f)) {
         return 0;
     }
-    for (D_24B200 = 0; D_24B200 < 4; D_24B200++, p += 0x1100) {
+    for (gCaterpillarLoop = 0; gCaterpillarLoop < 4; gCaterpillarLoop++, p += 0x1100) {
         res = func_00611900(a, (ActorF2 *)p, 0x4718, 0x16, 200.0f) & 0xFFFF;
         if (res & 0x8000) {
             player = D_24B1F4;
             hp = player->hp;
             if (hp <= player->maxHp / 3) {
-                D_24B1F8 = random_number(1) & 0xF;
-                if (a->unkBCD > D_24B1F8) {
+                gCaterpillarRandom = random_number(1) & 0xF;
+                if (a->unkBCD > gCaterpillarRandom) {
                     return 0xFFFF;
                 }
             }
@@ -670,12 +661,12 @@ s32 Caterpillar_FindPlayerToCatch(ActorF2 *a) {
    when motion 0x6E was playing) and returns 1; otherwise returns 0.
    File 2 only. */
 s32 Caterpillar_TryMoveAtTarget(ActorF2 *a) {
-    if (Thing_IsInView(a, D_24B1F4->pos, 0x71C)) {
-        a->act[0] = 1;
+    if (Enemy_IsInView(&a->actor, D_24B1F4->pos, 0x71C)) {
+        a->act[0] = CATERPILLAR_ACT_RUN_MOVE_ACTION_F2;
         a->act[1] = 2;
         a->act[2] = 0xFF;
         a->act[3] = 0;
-        or_primary_animation_track_flags_82(a);
+        or_primary_motion_track_flags_82(a);
         if (a->unk1F2 == 0x6E) {
             Caterpillar_SetMotion(a, 3, 0, 16.0f, 10.0f);
         } else {
@@ -698,9 +689,9 @@ s32 Caterpillar_TryCloseAttack(ActorF2 *a) {
         return 0;
     }
     if (a->unkD7C != 0) {
-        D_24B1F8 = random_number(1) & 0xF;
-        if (D_24B1F8 > 0xA) {
-            a->act[0] = 2;
+        gCaterpillarRandom = random_number(1) & 0xF;
+        if (gCaterpillarRandom > 0xA) {
+            a->act[0] = CATERPILLAR_ACT_ATTACK;
             a->act[2] = 0xFF;
             a->act[3] = 0;
             if ((u16)func_00611900(a, D_24B1F4, 0x10000, 0x16, 200.0f) & 1) {
@@ -723,12 +714,12 @@ void Caterpillar_ChoosePatternMove(ActorF2 *a, s32 pattern) {
     s32 i;
 
     if (Caterpillar_WaitIfNotRoomOwner(a) == 0) {
-        D_24B1F8 = random_number(1) & 0xF;
-        D_24B200 = 0;
+        gCaterpillarRandom = random_number(1) & 0xF;
+        gCaterpillarLoop = 0;
         row = D_0073C790[(u8)pattern];
-        while ((i = D_24B200) < 4) {
-            a->act[i] = row[D_24B1F8][i];
-            D_24B200++;
+        while ((i = gCaterpillarLoop) < 4) {
+            a->act[i] = row[gCaterpillarRandom][i];
+            gCaterpillarLoop++;
         }
         a->act[2] = 0xFF;
         a->timer1 = D_249FC8[random_number(1) & 3];
@@ -744,15 +735,15 @@ void Caterpillar_ChooseMove(ActorF2 *a) {
     u8 flag;
 
     if (Caterpillar_WaitIfNotRoomOwner(a) == 0) {
-        D_24B1F8 = random_number(1) & 0xF;
-        D_24B200 = 0;
-        while ((i = D_24B200) < 3) {
-            a->act[i] = D_0073C890[D_24B1F8][i];
-            D_24B200++;
+        gCaterpillarRandom = random_number(1) & 0xF;
+        gCaterpillarLoop = 0;
+        while ((i = gCaterpillarLoop) < 3) {
+            a->act[i] = D_0073C890[gCaterpillarRandom][i];
+            gCaterpillarLoop++;
         }
         a->act[2] = 0xFF;
         a->act[3] = 0;
-        flag = D_0073C893[D_24B1F8 * 4];
+        flag = D_0073C893[gCaterpillarRandom * 4];
         a->unkD83 = flag;
         if (flag != 0) {
             ((ActorAltF2 *)a)->unkD6E = 0x1E;
@@ -768,16 +759,16 @@ s32 Caterpillar_ChooseMoveFromTable2(ActorF2 *a) {
     s32 i;
     u8 flag;
 
-    D_24B1F8 = random_number(1) & 0xF;
-    D_24B200 = 0;
-    while ((i = D_24B200) < 3) {
-        a->act[i] = D_0073C8D0[D_24B1F8][i];
-        D_24B200++;
+    gCaterpillarRandom = random_number(1) & 0xF;
+    gCaterpillarLoop = 0;
+    while ((i = gCaterpillarLoop) < 3) {
+        a->act[i] = D_0073C8D0[gCaterpillarRandom][i];
+        gCaterpillarLoop++;
     }
     a->act[2] = 0xFF;
     a->act[3] = 0;
     /* @bug: the flag comes from the other table instead of this move's row. */
-    flag = D_0073C893[D_24B1F8 * 4];
+    flag = D_0073C893[gCaterpillarRandom * 4];
     a->unkD83 = flag;
     if (flag != 0) {
         ((ActorAltF2 *)a)->unkD6E = 0x1E;
@@ -797,13 +788,13 @@ s32 Caterpillar_CanGoForPlayer(ActorF2 *a) {
         return 0;
     }
     action = a->act[0];
-    if (action == 0 || action == 3) {
+    if (action == CATERPILLAR_ACT_ENTER || action == CATERPILLAR_ACT_RUN_HURT_ACTION) {
         return 0;
     }
-    if (action == 1 && a->act[1] == 6) {
+    if (action == CATERPILLAR_ACT_RUN_MOVE_ACTION_F2 && a->act[1] == 6) {
         return 0;
     }
-    if (action == 1 && a->act[1] == 5) {
+    if (action == CATERPILLAR_ACT_RUN_MOVE_ACTION_F2 && a->act[1] == 5) {
         return 0;
     }
     return 1;
@@ -821,25 +812,25 @@ void Caterpillar_SetMotion(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend)
     id = D_0073C524[motion * 3];
     if (a->unk1F2 != id) {
         row = D_0073C928 + set * 5;
-        D_24B200 = 0;
-        while ((i = D_24B200) < ((EnemyMotions *)a->anims)->per) {
+        gCaterpillarLoop = 0;
+        while ((i = gCaterpillarLoop) < ((EnemyMotions *)a->anims)->per) {
             ((u8 *)a)[(i << 5) + 0x1FF] = row[i];
-            D_24B200++;
+            gCaterpillarLoop++;
         }
         if (a->unkD69 != 0) {
             if (id == 0x64) {
                 start = 60.0f;
             }
-            initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate(a, (s16)motion, 0,
+            start_motion_on_unmarked_tracks(a, (s16)motion, 0,
                                                                                                 start);
-            activate_actor_animation_track_banks(a);
+            Actor_SetTrackRestartMarks(a);
             return;
         }
-        initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate(a, (s16)motion, (s32)blend,
+        start_motion_on_unmarked_tracks(a, (s16)motion, (s32)blend,
                                                                                             start);
-        activate_actor_animation_track_banks(a);
+        Actor_SetTrackRestartMarks(a);
     } else {
-        tick_actor_animation_tracks_candidate(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f);
     }
 }
 
@@ -851,19 +842,19 @@ s32 Caterpillar_IsPlayerNearAfterFrame(ActorF2 *a, f32 frame) {
     if (a->motionTracks < frame) {
         return 0;
     }
-    D_24B200 = 0;
-    while ((i = D_24B200) < 4) {
-        if (*(s8 *)(gPlayers + i * 0x1100) != 0 && Thing_MeasurePlayerDistance(a, i) < 400.0f) {
+    gCaterpillarLoop = 0;
+    while ((i = gCaterpillarLoop) < 4) {
+        if (*(s8 *)(gPlayers + i * 0x1100) != 0 && Enemy_MeasurePlayerDistance(a, i) < 400.0f) {
             return 1;
         }
-        D_24B200++;
+        gCaterpillarLoop++;
     }
     return 0;
 }
 
 /* A value for motions 0x78 and 0x79 by their frame: limits at 32, 54 and 122 pick it; 0 for any other motion.
    File 2 only. */
-s32 func_0069F850(ActorF2 *a) {
+s32 Caterpillar_PickByMotionFrame(ActorF2 *a) {
     f32 frame;
 
     switch (a->unk1F2) {
@@ -899,7 +890,7 @@ s32 func_0069F850(ActorF2 *a) {
 /* A value for motion 0x6E by its frame, for kind 5 or 6: limits at 26, 54 and 126 pick it; 0 for any other motion or
    kind.
    File 2 only. */
-s32 func_0069F940(ActorF2 *a, s32 kind) {
+s32 Caterpillar_PickByMotionFrameKind(ActorF2 *a, s32 kind) {
     f32 frame;
 
     if (a->unk1F2 != 0x6E) {
@@ -944,7 +935,7 @@ void Caterpillar_UpdateBodyTwist(Thing *t) {
         FIELD(t, s16, 0xD4C) = 0;
         FIELD(t, s16, 0xD5E) = 0;
     } else {
-        apply_three_signed_angles_to_selected_model_node_matrix40(t, FIELD(t, u8, 0xD55), (s16 *)((u8 *)t + 0xD44));
+        Model_SetBoneAngles(&t->actor, FIELD(t, u8, 0xD55), (s16 *)((u8 *)t + 0xD44));
     }
 }
 

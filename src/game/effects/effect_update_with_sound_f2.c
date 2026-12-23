@@ -5,22 +5,14 @@
 #include "item.h"
 #include "game.h"
 #include "options.h"
+#include "engine_sound_decls.h"
+#include "game_effects_types.h"
 
 /* The part of a followed actor the child effect reads: its kind byte and position. */
-typedef struct EffectFollowed {
-    u8 pad00[2];
-    u8 type; /* 0x02 */
-    u8 kind; /* 0x03 */
-    u8 pad04[0x38 - 0x4];
-    f32 pos[3]; /* 0x38 */
-    u8 pad44[0x1F0 - 0x44];
-    f32 unk1F0[3]; /* 0x1F0: the point the child follows */
-} EffectFollowed;
 s32 Effect_Free();
 void Effect_ReleaseParts();
-void request_actor_bank_twelve_sound_at_explicit_position_when_actor_tags_present(EffectFollowed *t, s32 id, f32 *pos);
-void request_class1_actor_sound_bank13(EffectFollowed *t, s32 id);
-void attenuate_spatial_sound_and_request(s32 a, s32 b, s32 c, f32 *pos, s32 e, s32 f, s32 g);
+void play_bank_12_sound_when_tagged(EffectFollowed *t, s32 id, f32 *pos);
+void request_class1_actor_sound_bank13(DrawObjFull *o, s32 se);
 s32 Effect_SamplePartPose();
 
 /* Child effect update: counts its delay down (hidden until it ends), then after the sound delay plays the variant's
@@ -49,7 +41,7 @@ void Effect_UpdateWithSound(EffectChild *e) {
                 attenuate_spatial_sound_and_request(target->kind + 8, e->soundId, target->kind, target->pos, 1, 0, 0);
                 break;
             case 2:
-                request_actor_bank_twelve_sound_at_explicit_position_when_actor_tags_present(
+                play_bank_12_sound_when_tagged(
                     e->target, e->soundId, e->pos);
                 break;
             case 3:

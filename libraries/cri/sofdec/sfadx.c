@@ -156,7 +156,7 @@ char *sfadxt_SearchAlign(SfdPly *h, char *buf, int size) {
     }
     if (found) {
         if (bestBase == 0) {
-            sfd_ReportError(h, 0xFF000C0A);
+            SFLIB_SetErr(h, 0xFF000C0A);
             return buf;
         }
         base = bestBase;
@@ -281,25 +281,25 @@ void sfadxt_GetTimeOneFrmAudio(void *blk, int *result, int target) {
 /* Audio element: does not take this call; reports an error. */
 // src: DW4 src/cri/sfadx.c SFADXT_GetWrite
 void SFADXT_GetWrite(SfdPly *h) {
-    sfd_ReportError(h, 0xFF000C03);
+    SFLIB_SetErr(h, 0xFF000C03);
 }
 
 /* Audio element: does not take this call; reports an error. */
 // src: DW4 src/cri/sfadx.c SFADXT_AddWrite
 void SFADXT_AddWrite(SfdPly *h) {
-    sfd_ReportError(h, 0xFF000C03);
+    SFLIB_SetErr(h, 0xFF000C03);
 }
 
 /* Audio element: does not take this call; reports an error. */
 // src: DW4 src/cri/sfadx.c SFADXT_GetRead
 void SFADXT_GetRead(SfdPly *h) {
-    sfd_ReportError(h, 0xFF000C03);
+    SFLIB_SetErr(h, 0xFF000C03);
 }
 
 /* Audio element: does not take this call; reports an error. */
 // src: DW4 src/cri/sfadx.c SFADXT_AddRead
 void SFADXT_AddRead(SfdPly *h) {
-    sfd_ReportError(h, 0xFF000C03);
+    SFLIB_SetErr(h, 0xFF000C03);
 }
 
 /* Sets the left to right position of a channel of the movie's sound. */

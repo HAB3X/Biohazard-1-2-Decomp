@@ -183,7 +183,7 @@ void sfmps_SetMpsRaw(SfdPly *hn, MpsHn *mps, unsigned char *data, int len) {
 // src: DW4 src/cri/sfmps.c SFMPS_Destroy
 void SFMPS_Destroy(SfdPly *hn) {
     if (sfmps_DestroySub(hn->trn[1].hn.mps->mps) != 0) {
-        sfd_ReportError(hn, 0xFF000D0A);
+        SFLIB_SetErr(hn, 0xFF000D0A);
     }
 }
 
@@ -191,14 +191,14 @@ void SFMPS_Destroy(SfdPly *hn) {
 // src: DW4 src/cri/sfmps.c sfmps_ReprocessHdr
 int sfmps_ReprocessHdr(SfdPly *hn, SfdMpsPrm *prm, SfdRecSys *rec) {
     int consumed;
-    int flags;
+    MpsScKind flags;
     SfdSysHd *raw = &rec->syshd;
     MpsHn *mps = prm->mps;
-    int r0 = MPS_DecodeChunk(mps, (unsigned char *)raw->data[0], raw->len[0], &consumed, &flags);
-    int r1 = MPS_DecodeChunk(mps, (unsigned char *)raw->data[1], raw->len[1], &consumed, &flags);
+    int r0 = MPS_DecHd(mps, (unsigned char *)raw->data[0], raw->len[0], &consumed, &flags);
+    int r1 = MPS_DecHd(mps, (unsigned char *)raw->data[1], raw->len[1], &consumed, &flags);
 
     if (r0 != 0 || r1 != 0) {
-        return sfd_ReportError(hn, 0xFF000D0D);
+        return SFLIB_SetErr(hn, 0xFF000D0D);
     }
     return r1;
 }
@@ -227,7 +227,7 @@ int sfmps_IsPrepEnd(SfdPly *hn, int ch) {
 }
 
 /* Counts one more stream joined on (SFMPS_GetConcatCnt reads the count). */
-void Sofdec_increment_program_context_word14_candidate(void *sfd) {
+void Sofdec_increment_picture_count(void *sfd) {
     SfdPly *hn = sfd;
 
     hn->trn[1].hn.mps->nPics++;

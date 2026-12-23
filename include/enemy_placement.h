@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > enemy_placement.h */
 #ifndef ENEMY_PLACEMENT_H
 #define ENEMY_PLACEMENT_H
 
@@ -50,16 +51,16 @@ typedef struct {
 extern Slot1468 D_0042A2C0[];
 extern EnemySet gEnemySets[];
 
-void initialize_or_advance_scripted_actor_motion_and_apply_pending_track_two_motion(DrawObjFull *a);
+void Char_StepScriptedMotion(DrawObjFull *a);
 void Char_RotatedDisplacement(DrawObjFull *a);
 void Char_UpdateMatrix(DrawObjFull *a);
-void func_00340310(s32 rx, s32 ry, s32 rz, Mat44 *m);
+void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 Thing *Enemy_Alloc(s32 type);
-/* match: ee-gcc masks u8 args before calling func_001D5100. */
-void func_001D5100(u8 n, u8 slot, u8 type, u8 def);
+/* match: ee-gcc masks u8 args before calling Enemy_TexLoadHook. */
+void Enemy_TexLoadHook(u8 n, u8 slot, u8 type, u8 def);
 void load_thing_slot_model(u8 n, u8 slot, u8 type, u8 def, s32 shared);
 s32 Character_LoadDataBlock(DrawObjFull *t, s8 a, s32 b);
-void func_00347580();
+void Char_DataLoadHook();
 void Leechman_UpdatePulses(DrawObjFull *t);
 
 void ScriptedEnemy_Update(CutsceneActor *a);

@@ -9,16 +9,16 @@ void Effect_ReleaseParts();
 s8 Effect_SamplePartPose(RenderWork *e, RenderChild *part, s16 id);
 
 /* An effect's partIds and parts as one table. */
-typedef struct EffectPartTab {
+typedef struct EffectEffectPartTab {
     u16 ids[16];
     RenderChild *parts[16];
-} EffectPartTab;
+} EffectEffectPartTab;
 
 /* A delayed effect that samples the transform of each of its parts every frame: waits out its delay, then runs until
    its timer ends, when it restarts, holds or releases itself by its completion mode.
    File 2 only. */
 void Effect_UpdateStandard(RenderWork *e) {
-    EffectPartTab *tab;
+    EffectEffectPartTab *tab;
     s16 delay;
     s32 i;
 
@@ -56,7 +56,7 @@ void Effect_UpdateStandard(RenderWork *e) {
         }
         return;
     }
-    tab = (EffectPartTab *)e->list;
+    tab = (EffectEffectPartTab *)e->list;
     for (i = 0; i < e->count; i++) {
         e->unkF4[i] = Effect_SamplePartPose(e, tab->parts[i], tab->ids[i]);
     }

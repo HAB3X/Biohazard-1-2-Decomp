@@ -3,10 +3,9 @@
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/cpinet10.c. */
 #include "capcom/types_4.h"
+#include "online_connection_decls.h"
+#include "cpinet_tcp_receive_decls.h"
 
-int Ave_TcpRecv();
-
-int common_error(int);
 
 /* Receives up to len bytes from a TCP socket into buf; AVE's result is passed back unchanged.
    Both games. */

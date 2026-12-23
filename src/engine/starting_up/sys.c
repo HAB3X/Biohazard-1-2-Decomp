@@ -6,6 +6,12 @@
 #include "ps2mem.h"
 #include "cri.h"
 #include "system.h"
+#include "engine_decls.h"
+#include "engine_files_and_disc_decls.h"
+#include "sdk/libvu0.h"
+#include "engine_starting_up_decls.h"
+#include "capcom/gs_setup.h"
+#include "engine_starting_up_types.h"
 
 typedef struct {
     s32 index;
@@ -13,22 +19,12 @@ typedef struct {
     char *args;
 } ModuleEntry;
 
-/* DRIVE.DAT: packed IOP modules */
-typedef struct {
-    s32 offset;
-    s32 size;
-} DriveEntry;
 typedef struct {
     s32 unk0;
     s32 count;
     DriveEntry entry[1];  /* offset from the file start; IOP address once copied */
 } DriveDat;
 
-extern char D_00231A40[];        /* "cdrom0:\IOP\MODULES\DNAS280.IMG;1" (IOP replacement image) */
-extern char D_00231A70[];        /* "cdrom0:\IOP\MODULES\DRIVE.DAT;1" (packed IOP modules) */
-extern char D_00231A90[];        /* "cdrom0:\IOP\MODULES\USBD.IRX;1" */
-extern char D_00231AB0[];        /* "cdrom0:\IOP\MODULES\USBKB.IRX;1" */
-extern char D_00231AD0[];        /* "keybd=1" */
 ModuleEntry D_00216380[12] = {
     { 0, 0, 0 }, { 1, 0, 0 }, { 2, 0, 0 }, { 3, 0, 0 },
     { 4, 0, 0 }, { 5, 0, 0 }, { 6, 0, 0 }, { 7, 0, 0 },
@@ -37,19 +33,9 @@ ModuleEntry D_00216380[12] = {
     { -1, 0, 0 },
 };
 
-extern DriveEntry D_01000008[]; /* DRIVE.DAT's entries once it is loaded at 0x01000000 */
-
 void flPS2IopModuleLoad(char *path, s32 argLen, char *args, s32 tries);
-void set_up_hdd_driver_stack(void);
 
-void sceVpu0Reset(void);
 void flPS2DmaInitControl(DmaQueue *q, s32 size, s32 (*handler)(s32));
-s32 flPS2DmaInterrupt(s32 channel);
-void flPS2VramFullClear(void);
-void Gs_SetupDisplay(s32 a, s32 b, s32 c, s32 d, s32 e);
-void Gs_ShowFrame(s32 a, s32 b);
-void flPADInitialize(void);
-extern s32 flClayNum;
 extern s32 gPalCount;
 extern s32 flSystemRenderOperation;
 extern s32 flSystemRenderState;
@@ -61,14 +47,9 @@ extern void *D_0023BAD4;    /* malloc() for the engine */
 #define D_0023BAD0 D_0024ACD8
 #define D_0023BAD4 D_0024ACDC
 #define D_0023BA94 D_0024AC9C
-extern void *D_0024ACD8, *D_0024ACDC;
-extern s32 D_0024AC9C;
-extern s32 D_0024AC1C;       /* (dmaq.c, frame.c) */
 #endif
-extern s32 D_0023BAA8;
 void mflInit(u32 base, u32 size, s32 align);
 void flPS2SystemTmpBuffFlush(void);
-extern s32 gClays;
 
 /* Loads and starts an IOP module held in the boot archive, retrying until the load succeeds, and returns its
    result.

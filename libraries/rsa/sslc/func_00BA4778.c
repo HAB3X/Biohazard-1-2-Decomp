@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > func_00BA4778.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA4778.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    BN_get_word: the number's value as one machine word, or all ones when it does not fit. Derived from SSLeay /
    OpenSSL (notice below). */

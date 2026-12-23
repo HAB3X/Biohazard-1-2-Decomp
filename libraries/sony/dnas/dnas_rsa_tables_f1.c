@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* FILE 1 ONLY | libraries > sony > dnas > dnas_rsa_tables_f1.c */
+/* FILE 1 JP/US ONLY | libraries > sony > dnas > dnas_rsa_tables_f1.c */
 /* NETDNAS.BIN: RSA SSL-C, RCOM, Medius, and DNAS protocol/ASN.1 tables and strings. */
 // src: OPENBN ref/sslc-2.1.0 and ref/rcom-1.1.0 ASN.1, cipher, and protocol tables
 

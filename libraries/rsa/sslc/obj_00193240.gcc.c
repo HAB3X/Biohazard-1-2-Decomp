@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > obj_00193240.gcc.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > obj_00193240.gcc.c */
 /* NETHTTP.BIN: SSL-C's shutdown state of a connection.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_00193240.gcc.c. */
 

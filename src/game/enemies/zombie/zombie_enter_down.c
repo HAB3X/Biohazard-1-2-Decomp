@@ -5,22 +5,22 @@
 #include "common.h"
 #include "ver.h"
 #include "thing.h"
+#include "zombie_f1.h"
+#include "enums/act_zombie.h"
 
-extern EnemySet gEnemySets[];
 
 /* File 2 has this function at 0x688010. */
 #ifdef VERSION_F2
-#define Enemy_HasNoHealthAndSetFlagged f2_func_00688010
+#define Enemy_HasNoHealthAndSetFlagged Zombie_IsDeadAndFlaggedB
 #endif
 
-s32 Enemy_HasNoHealthAndSetFlagged(Thing *t);
 
 /* Puts the zombie into its down action (action 4) at the step its kind and whether it has health left decide.
    Both games. */
 void Zombie_EnterDown(Thing *t) {
     u8 kind;
 
-    t->act[0] = 4;
+    t->act[0] = ZOMBIE_ACT_DOWNED;
     t->act[2] = 0;
     t->act[3] = 0;
     kind = t->unk4;

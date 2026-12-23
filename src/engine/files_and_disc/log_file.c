@@ -3,9 +3,9 @@
 /* From Marvel vs. Capcom 2's decomp (g-guthrie/mvc2-ps2-decomp, used with the author's permission): src/nq38_a.c.
    It compiles to the same bytes as Outbreak's. */
 #include "common.h"
+#include "sce.h"
+#include "libc/stdio_3.h"
 
-s32 vsprintf(char *buf, const char *fmt, char *ap);
-s32 strlen(const char *s);
 s32 flFileWrite(s8 *filename, void *buf, s32 len);
 s32 flFileAppend(char *filename, void *buf, s32 len);
 

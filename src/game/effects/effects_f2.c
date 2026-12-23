@@ -20,22 +20,18 @@
 #include "gamecond.h"
 #include "rwork.h"
 #include "effect_pool.h"
+#include "surface_decls.h"
+#include "game_effects_pool_decls.h"
+#include "game_effects_shared_types.h"
 
 /* match: declared with more arguments, as collision_and_npc_movement.c needs; this file keeps its own declaration. */
-void flmatInit(void *lpmat);
 
 typedef struct ChildTrackPart ChildTrackPart;
 s32 Eff_SampleChildTrack(Obj250L *e, ChildTrackPart *p, s32 id, s32 flags);
 
-/* An effect's partIds and parts as one table. */
-typedef struct {
-    s16 ids[16];
-    void *parts[16];
-} EffectPartTab;
 
 /* The floats at 0x208 of an effect. */
 #define EFFECT_FLOATS(e) ((f32 *)(e)->unk208)
-s32 Effect_Free(Obj250L *p);
 s32 Grid_FirstTriangleHit(
     const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 unused4, s32 unused5, f32 *kind);
 
@@ -75,6 +71,26 @@ s32 Effect_UpdateOnJoint(Obj250L *e) {
     return 0;
 }
 
+/* Runs the effect's step from jtbl_007179C8: func_0055FC60, Effect_WaitThenFall, Effect_UpdateFalling.
+   File 2 only. */
+void func_0055FC40(Obj250L *e) {
+    jtbl_007179C8[e->act[0]](e);
+}
+
+/* Step 0: goes to step 1 hidden; with a count in byte 5, shrinks its scale by a fifth for each and sets bit 0x100 of
+   0x23E.
+   File 2 only. */
+void func_0055FC60(Obj250L *e) {
+    e->act[0] = 1;
+    e->act[1] = 0;
+    e->act[2] = 0;
+    e->visible = 0;
+    if (e->unk5 != 0) {
+        e->scale = 1.0f - D_002491B0 * (f32)(u32)e->unk5;
+        e->unk23E |= 0x100;
+    }
+}
+
 /* Counts down an effect's timer; below zero, shows the effect and runs its last step (2).
    File 2 only. */
 void Effect_WaitThenFall(Obj250L *e) {
@@ -89,6 +105,74 @@ void Effect_WaitThenFall(Obj250L *e) {
    File 2 only. */
 void Effect_ReturnToPool(Obj250L *e) {
     Effect_Free(e);
+}
+
+/* A drifting spark, as its start sets it up (an Obj250L). */
+typedef struct {
+    u8 pad0[1];
+    s8 visible;         /* 0x01 */
+    u8 pad2[6];
+    s8 act[2];          /* 0x08 */
+    u8 padA[2];
+    s16 timer0;         /* 0x0C */
+    u8 padE[0x28 - 0xE];
+    u8 *owner;          /* 0x28: the actor whose turn it takes (its matrix at 0x50), or none */
+    u8 pad2C[0x38 - 0x2C];
+    Vec3 pos;           /* 0x38 */
+    Vec3 prev;          /* 0x44 */
+    u8 pad50[0x98 - 0x50];
+    s16 spin1;          /* 0x98 */
+    s16 spin0;          /* 0x9A */
+    u8 pad9C[0xC0 - 0x9C];
+    Vec3 vel;           /* 0xC0 */
+    f32 unkCC;          /* 0xCC */
+    f32 unkD0;          /* 0xD0 */
+    f32 unkD4;          /* 0xD4 */
+    Vec3 start;         /* 0xD8 */
+    u8 padE4[0xF0 - 0xE4];
+    f32 unkF0;          /* 0xF0 */
+} SparkFxF2;
+
+/* Runs the spark's step from jtbl_00717CE8: func_00563740, Effect_UpdateDriftingFragment, Effect_Release.
+   File 2 only. */
+void func_00563720(Obj250L *e) {
+    jtbl_00717CE8[e->act[0]](e);
+}
+
+/* Starts a drifting spark, as File 1's Effect_InitSpark: shown at its start with two random spins, for 5 frames
+   before it fades. With an owner, its drift (backwards and up, a little at random) is turned by the owner's matrix;
+   without one it drifts sideways at random and up.
+   File 2 only. */
+void func_00563740(SparkFxF2 *p) {
+    f32 m[16];
+    Vec3 v;
+    u8 *owner;
+
+    p->visible = 1;
+    p->act[0] = 1;
+    p->act[1] = 0;
+    p->pos = p->start;
+    p->prev = p->pos;
+    p->spin0 = random_number(1) & 0x7FFF;
+    p->spin1 = random_number(1) & 0x7FFF;
+    owner = p->owner;
+    if (owner != NULL) {
+        flmatInit(m);
+        flmatCopy33(m, owner + 0x50);
+        v.x = -((f32)(random_number(1) & 0xF) / 10.0f) - 4.5f;
+        v.y = 5.0f;
+        v.z = -((f32)(random_number(1) & 0xF) / 10.0f) - 4.5f;
+        flvecApplyMat33(&p->vel, &v, m);
+    } else {
+        p->vel.x = (f32)(random_number(1) & 7) - 3.5f;
+        p->vel.y = 5.0f;
+        p->vel.z = 0.0f;
+    }
+    p->unkCC = 0.0f;
+    p->unkD0 = D_00239D20;
+    p->unkD4 = 0.0f;
+    p->timer0 = 5;
+    p->unkF0 = D_002491C0;
 }
 
 /* Moves a drifting spark or fragment one frame (turning, moving and speeding up); after its life it fades out, and it
@@ -126,7 +210,7 @@ void Effect_UpdateDriftingFragment(ActorM *a) {
 /* Sets a new effect's model and resets its three scale values, its colour, its two float parameters and the
    diagonal of its matrix to 1.
    File 2 only. */
-void func_00627AC0(Obj250L *e, s16 model) {
+void Effect_ResetModelAndScale(Obj250L *e, s16 model) {
     e->unk23A = model;
     e->velocity[2] = 1.0f;
     e->velocity[1] = 1.0f;

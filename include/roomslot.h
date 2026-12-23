@@ -1,10 +1,11 @@
+/* BOTH GAMES | include > roomslot.h */
 #ifndef ROOMSLOT_H
 #define ROOMSLOT_H
 
 #include "common.h"
 #include "item.h"
 
-/* The things placed on a room's grid (GAME.BIN: roomsets.c and the files split off it). */
+/* The things placed on a room's grid (GAME.BIN: the code in game/rooms/objects). */
 
 typedef struct {
     s8 rect[4][4];      /* per turn: x0, y0, x1, y1 */
@@ -35,7 +36,7 @@ typedef struct {
     s8 x;               /* 0x18 / 0x16 */
     s8 y;               /* 0x19 / 0x17 */
     u8 sides;           /* 0x1A / 0x18: which sides it is reached from (by turn) */
-    s8 unk1B;           /* 0x1B: (> 0) it cannot be moved (test_room_grid_object_allowed_direction...) */
+    s8 unk1B;           /* 0x1B: (> 0) it cannot be moved */
     s8 push;            /* 0x1C: how long it has been pushed */
     u8 move;            /* 0x1D: the way it is pushed (1 +y, 2 +x, 4 -y, 8 -x) */
     u8 unk1E;
@@ -73,6 +74,6 @@ s8 Grid_FindOccupant(s8 x, s8 y);
 
 extern SlotDirs D_006E5800;
 
-void RoomObj_GetPos(f32 *out, RoomExtraSlot *s);
+void Grid_GetPos(f32 *out, RoomExtraSlot *s);
 
 #endif

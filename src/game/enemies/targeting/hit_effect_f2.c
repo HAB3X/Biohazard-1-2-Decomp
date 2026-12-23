@@ -1,14 +1,13 @@
 // cc: mwcps2-3.0b52-030722 -O4 -str readonly
 /* FILE 2 ONLY | game > enemies > targeting > hit_effect_f2.c */
 /* Select the effect for a hit and place it at the point of contact. */
-/* FILE 2 ONLY | game > enemies > targeting > hit_effect_f2.c */
 #include "common.h"
 #include "enemy_hit.h"
-#include "enemy_types.h"
+#include "enums/enemy_type.h"
 #include "vu0.h"
 
-/* Face back along the hit direction in the horizontal plane. Some enemies
-   change the effect according to what hit them and how they reacted.
+/* Shows the effect of a hit on an enemy: builds a matrix facing back along the hit direction (flat), picks the effect
+   from the hit kind, changed for some enemy types by the weapon or how they reacted, and spawns it at the hit point.
    File 2 only. */
 void Enemy_ShowHitEffect(Thing *t, u8 enemyType) {
     f32 up[4];

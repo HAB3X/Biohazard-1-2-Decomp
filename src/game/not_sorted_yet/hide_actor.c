@@ -1,5 +1,6 @@
 /* BOTH GAMES | game > not sorted yet > hide_actor.c */
-/* Hiding an enemy: one function. It stays here because nothing found shows which enemies use it. */
+/* Hiding an enemy: one function. In File 1 it sits between two of type 58's functions (enemies/type_58/enemy58_f1.c),
+   so it is likely type 58's; in File 2 its neighbours are in other files, so it stays here, built for both games. */
 
 #include "common.h"
 #include "ver.h"

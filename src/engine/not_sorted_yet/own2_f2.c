@@ -3,31 +3,32 @@
    keep their address names until someone works out what they do. */
 #include "common.h"
 #include "vu0.h"
+#include "model.h"
 #include "options.h"
+#include "collection_f2.h"
+#include "crow_actions.h"
+#include "gamedecl.h"
+#include "engine_files_and_disc_decls.h"
+#include "engine_sound_decls.h"
+#include "engine_text_decls.h"
+#include "menus_inventory_map_and_files_decls.h"
+#include "shared_decls.h"
+#include "engine_starting_up_decls.h"
+#include "sce.h"
+#include "tentacle_tip.h"
+#include "engine_not_sorted_yet_f2_decls.h"
+
 
 extern s32 *gCurrentUpdatePatch[];
 extern s32 *gCurrentUpdatePatchWork[];
 extern s32 *gCurrentUpdatePatchInfo[];
 extern s32 gUpdatePatch[];
-extern s32 gUpdatePatchWork[];
 extern s32 gUpdatePatchInfo[];
-s32 release_motion_store_pairs();
-s32 release_scene_motion_resources();
-s32 func_001B1A60();
-s32 release_extra_motion_stores();
-s32 restore_saved_options_from_block(s32);
-s32 copy_game_state_from_block(s32);
-s32 Profile_DecodeInPlace();
-
-extern s32 sbuff_idx[];        /* bytes in the send buffer */
-extern u8 sbuff[];         /* the sound driver's send buffer (ended by 0xFF) */
-extern u8 D_003065CD[];         /* (Options) the language */
-extern char ***D_0021EC60[];    /* per language: each text is a list of lines */
 
 /* Releases the extra, paired and scene motion stores and the resources tied to them.
    File 2 only. */
 void release_all_motion_resources(void) {
-    func_001B1A60();
+    CharMotions_ReleaseAll();
     release_extra_motion_stores();
     release_motion_store_pairs();
     release_scene_motion_resources();
@@ -86,13 +87,6 @@ char **get_save_screen_text(s32 n) {
     return D_0021EC60[D_003065CD[0]][n];
 }
 
-extern char *D_0021F0A0[];
-void set_font_square_size(s32 a);
-void set_active_font_packed_rgba(u32 color);
-void set_active_font_cursor_xy(s32 x, s32 y);
-void set_text_no_shadow(s32 a);
-void draw_text_at_cursor(char *s);
-
 /* Draws the list D_0021F0A0 (ends at a NULL) as 20-pixel lines from y = 180 at x = 30.
    File 2 only. */
 void draw_text_list_fixed_lines(void) {
@@ -115,17 +109,7 @@ void draw_text_list_fixed_lines(void) {
 
 /* File 2's small leaf functions (placeholders: what they are for is not shown yet). */
 extern s32 flSystemRenderOperation;
-void flPS2SendRenderState_ALPHA(s32 op, s32 value);
 void merge_save_flags_into_game_state(s32 p);
-extern char D_003164D0[];
-extern s32 D_0024AE18;
-extern s32 D_00249564;
-extern u8 D_00325921[];
-void mcsls_set_status(s32 status);
-extern s8 D_0024AEF4;
-extern s8 D_0024AEF0;
-extern s8 D_0024AEEC;
-extern s8 D_0024AEE8;
 void load_overlay_4_or_6(s32 a);
 
 /* Sets the alpha render state to mode 2.
@@ -164,11 +148,7 @@ void reset_data_check_state(void) {
     load_overlay_4_or_6(1);
 }
 
-extern char D_002F87F0[];       /* name of the patch set in use */
-void apply_overlay_patch(s32 id);
 s32 func_006AF1D0(s8 *step, s8 *count, u8 *data, s32 size, s32 limit);
-s32 strncmp(const char *a, const char *b, u32 n);
-void *memcpy(void *dst, const void *src, u32 n);
 
 /* step_dnas_data_check: step online disc check (DNAS) data check.
    Runs one step of the DNAS data check on the block at src (copied into work) described by info, and applies the
@@ -264,17 +244,9 @@ typedef struct Slot8C {
 
 extern Slot8C D_002F7450[32];
 extern char gSuspendedGame[];
-extern char D_002479B8[];
-extern u16 gOptionsScenario[];
-extern u8 D_003181D6[];
 extern char app_send_que[];
 extern char tcp_send_buff[];
-extern u8 gLastNetOverlay[];
-s32 load_overlay(s32 a);
 s32 CCnNetMsg_CnGetReadSize(void *q);
-void release_assets_by_key_range(s32 id, s32 n);
-void flCompact(void);
-void read_snd_file_and_install_bank(char *name, s32 n);
 
 /* Clears four pairs of option values.
    File 2 only. */
@@ -311,7 +283,7 @@ void load_save_sections_from_block(char *base) {
 /* Loads the current scenario's sound bank into slot 13.
    File 2 only. */
 void load_scenario_sound_bank(void) {
-    char name[0x80];
+    char name[128];
 
     sprintf(name, D_002479B8, gOptionsScenario[0]);
     read_snd_file_and_install_bank(name, 0xD);
@@ -361,9 +333,6 @@ s32 count_pending_send_bytes(void) {
     return n;
 }
 
-extern s8 D_73DED1[];   /* (GAME.BIN) */
-extern s8 D_73E000[];   /* (GAME.BIN) */
-
 /* Returns a value from one of two tables, chosen by the object's variant and kind fields.
    File 2 only. */
 s32 func_001B87B0(u8 *obj) {
@@ -381,41 +350,28 @@ typedef struct {
     f32 x, y, z;
 } SoundPos;
 
-/* File 2 only. */
-static inline void set_sound_pos(SoundPos *v, f32 x, f32 y, f32 z) {
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
-u16 random_number(s32 n);
-u16 func_005445D0(SoundPos *pos);   /* (GAME.BIN) */
-void attenuate_spatial_sound_and_request(s32 bank, s32 id, s32 unused, SoundPos *pos, s32 k, s32 once, s32 flag);
 extern f32 gViewMatrix[4][4];
 
 /* Plays the actor's sound of one kind at the actor or at one of its bones, on a second channel too when the place
-   asks for one. */
-#ifdef NON_MATCHING
-/* 1 instruction short: the original holds &at and the bone position in registers and allocates s0-s2 differently.
+   asks for one. File 1's play_footstep_sound (engine/sound/sebank.c) is its relative.
    File 2 only. */
 void Actor_PlayKindSound(u8 *obj, s32 kind, s32 part) {
     f32 inverse[4][4];
-    SoundPos at;
     SoundPos from;
-    f32 *p;
-    s32 style;
-    u16 inverted;
-    u16 high;
+    SoundPos at;
     u16 sound;
     u16 id;
     u16 channels;
+    u16 inverted;
+    f32 *p;
+    s32 style;
 
     if (part == 0) {
         p = (f32 *)(obj + 0x38);
     } else {
         p = ((f32 (**)[4])(*(u8 **)(obj + 0x34) + 0x820))[part][3];
     }
-    set_sound_pos(&at, p[0], p[1], p[2]);
+    at = *(SoundPos *)p;
     style = (s8)kind;
     switch (style) {
     case 0:
@@ -441,7 +397,7 @@ void Actor_PlayKindSound(u8 *obj, s32 kind, s32 part) {
     } else {
         id = sound;
     }
-    channels = func_005445D0(&at);
+    channels = func_005445D0(&at.x);
     if (inverted) {
         flmatInvert(inverse, gViewMatrix);
         from.x = inverse[3][0];
@@ -450,19 +406,15 @@ void Actor_PlayKindSound(u8 *obj, s32 kind, s32 part) {
     } else {
         from = at;
     }
-    attenuate_spatial_sound_and_request(3, id, obj[3], &from, 1, 0, channels & 0xFF);
-    high = channels >> 8;
-    if (high) {
-        attenuate_spatial_sound_and_request(3, id, obj[3], &from, 1, 0, high);
+    attenuate_spatial_sound_and_request(3, id, obj[3], &from.x, 1, 0, channels & 0xFF);
+    if ((u16)(channels >> 8)) {
+        attenuate_spatial_sound_and_request(3, id, obj[3], &from.x, 1, 0, (u16)(channels >> 8));
     }
 }
-#endif
 
 extern char gSuspendedGame[];
 extern char gSystemSave[][20];
 extern u8 D_002493F8[5];
-extern s32 *D_0021E9F0[];
-extern s32 D_0021EA20[];
 typedef struct F2Menu {
     s32 unk0;
     s32 unk4;
@@ -472,10 +424,6 @@ typedef struct F2Menu {
 } F2Menu;
 extern F2Menu D_003160B0;
 void load_next_timed_text(F2Menu *m);
-extern char D_0023DDB0[];
-extern u8 D_48C001[];
-s32 request_voice_archive_member(s32 id, s32 n);
-s32 query_stream_channel(s32 a, s32 b);
 void f2_func_001AD420(s32 a, s32 b, s32 c);
 void request_voice_member(s32 id, s32 n);
 
@@ -510,16 +458,7 @@ void start_timed_text(s32 n) {
     load_next_timed_text(&D_003160B0);
 }
 
-extern u8 D_0021BFE0[];
 extern u8 D_0021C000[];
-extern u8 D_0021C020[];
-extern u8 D_0021C060[];
-extern u8 D_0021C0A0[];
-extern u32 D_0021C100[];
-extern u8 D_002493E0[4];
-extern u8 D_002493E8[8];
-
-extern u8 D_0021C110[];         /* 16 groups of 5 item ids, 0xFF ending a short one */
 
 /* One entry of the numbered item table; the list ends at id 999. */
 typedef struct {
@@ -576,7 +515,7 @@ void merge_save_flags_into_game_state(s32 block) {
         }
     }
     /* match: the cast keeps the loop test at the bottom, entered by a jump (as fill_save_flag_sets). */
-    for (k = 0; (u8)((u32)k < 0x1F); k++) {
+    for (k = 0; (u8)((u32)k < 31); k++) {
         if (test_bit_in_array((u32 *)(obj + 0x40F4), D_0021BFE0[k])) {
             set_bit_in_array((u32 *)(g + 0x13BC), D_0021C000[k]);
             set_bit_in_array((u32 *)(g + 0x1420), D_0021C000[k]);
@@ -608,7 +547,7 @@ void fill_save_flag_sets(u8 *obj) {
         *(u32 *)(obj + 0xC + i * 4) |= *(u32 *)(g + 0x10 + i * 4) & D_0021C100[i];
     }
     /* match: the cast makes the loop test stay at the bottom, entered by a jump (as the original's). */
-    for (j = 0; (u8)(j < 0x1F); j++) {
+    for (j = 0; (u8)(j < 31); j++) {
         if (test_bit_in_array((u32 *)(g + 0x1420), D_0021C000[j])) {
             set_bit_in_array((u32 *)(obj + 0x40F4), D_0021BFE0[j]);
         }
@@ -630,11 +569,6 @@ void set_default_flag_bits(void) {
         }
     }
 }
-
-extern u8 D_002493F0[8];
-extern u32 D_0021C0E0[4];
-extern u32 D_0021C0F0[4];
-extern u8 D_00311D53[];     /* unlock flags */
 
 /* Gives a new game state its opening flags: the extra flag sets, the eight bytes at +8, the words at +0x10 and the
    fixed values.
@@ -669,7 +603,7 @@ void set_new_game_flags(void) {
 /* Requests voice archive member n for voice slot id (0 to 4) and records n plus 1, or 0 when the request fails.
    File 2 only. */
 void request_voice_member(s32 id, s32 n) {
-    char buf[0x100];
+    char buf[256];
 
     if (id < 5) {
         sprintf(buf, D_0023DDB0, 2, n);
@@ -700,9 +634,6 @@ void start_voice_member_5_stream(s32 a, s32 b) {
     f2_func_001AD420(1, b, 5);
 }
 
-extern u8 *D_0031383C[];
-s32 copy_saved_option_bytes();
-void func_001C6AB0();
 s32 encode_profile_container();
 void fill_save_flag_sets();
 
@@ -714,7 +645,7 @@ void fill_and_sign_save_image(char *obj) {
     char *b = a + 0x84D0;
 
     copy_saved_option_bytes(p + 0x10);
-    func_001C6AB0(p + 0x30, *(s32 *)(obj + 0x20));
+    SystemSave_CopyTo(p + 0x30, *(s32 *)(obj + 0x20));
     encode_profile_container(p, 0x2030, *(s32 *)(obj + 0x20));
     store_save_sections_to_block(a);
     encode_profile_container(a, 0x84D0, *(s32 *)(obj + 0x20));
@@ -761,7 +692,7 @@ void write_and_sign_save_part(char *obj) {
     switch (*(s32 *)(obj + 0xF8)) {
     case 0:
         copy_saved_option_bytes(p + 0x10);
-        func_001C6AB0(p + 0x30, *(s32 *)(obj + 0x20));
+        SystemSave_CopyTo(p + 0x30, *(s32 *)(obj + 0x20));
         encode_profile_container(p, 0x2030, *(s32 *)(obj + 0x20));
         break;
     case 1:
@@ -775,13 +706,7 @@ void write_and_sign_save_part(char *obj) {
     }
 }
 
-extern s32 D_003130BC[];
 extern s32 D_00312758[];
-extern u8 D_00311D51[];
-extern u8 D_00311D55[];
-extern u8 D_00311D54[];
-extern u8 D_0021BF00[];
-void set_starting_flag_bits(void);
 
 /* Clears the game state and sets the starting flags of a new game (File 2's version).
    File 2 only. */
@@ -799,15 +724,7 @@ void start_new_game_state(void) {
     D_00311D54[0] = i;
 }
 
-s32 is_overlay_loaded();
-s32 func_34E4B0();
-char *func_001C1EC0(s32 n);
-char *get_default_character_name_unchecked(s32 n);
-void copy_map_room_name(void *out);
-s32 find_npc_model_name_index();
 char *strcpy();
-char *get_alternate_character_name(s32 n);
-extern u16 gOptionsScenario[];
 extern u8 gPlayers[];
 
 /* Builds the summary text of a save (area and character names) in the extra save block.
@@ -835,8 +752,6 @@ void build_save_summary_text(void) {
 }
 
 extern u8 *gPadInputPorts;
-s32 forward_analog_select_switch();
-s32 is_known_pad_in_port0();
 
 /* check_first_pad_ready: check first controller ready.
    Checks the first pad's state and returns a negative code for each reason it cannot continue.
@@ -878,7 +793,6 @@ typedef struct F2Overlay {
 } F2Overlay;
 
 extern F2Overlay gFullscreenFade;
-s32 disabled_feature_query_zero(s32 id);
 s32 Sprite2D_DrawRectScreen();
 
 /* Draws the full-screen fade rectangle (640 by 448) when the fade overlay is enabled.
@@ -903,17 +817,7 @@ typedef struct McFile {
 } McFile;
 
 extern McFile *mc_file_tbl[];
-extern s32 D_00316094[];
-extern s32 D_00308E18[];
-extern s32 D_00308DA4[];
 extern s32 MemcardWork[];
-extern s32 D_00308D84[];
-extern s32 D_00308D94[];
-extern s32 D_00308E1C[];
-extern char D_00308DC4[];
-extern char gCardPathFmt[];
-extern char D_00316010[];
-extern s32 D_0031607C[];
 
 /* Starts memory card job 2 for the current layout with two parameters.
    File 2 only. */
@@ -930,15 +834,11 @@ void start_card_job_two(s32 a, s32 b) {
     D_0031607C[0] = mc->unk54;
 }
 
-extern char D_00247948[];
-s32 func_5895C0(u8 a);
-void func_6905D0();
-s32 enqueue_sound_bank_load(char *name, s32 slot);
-
-/* Builds the sound bank name of the object's costume and queues it for loading into slot obj[3] plus 8.
+/* Builds the sound bank name of the item in the character's hand (byte 0xC8C, "weapon%02d") and queues it for
+   loading into slot obj[3] plus 8.
    File 2 only. */
-void func_001DABC0(u8 *obj) {
-    char buf[0x80];
+void WeaponSound_QueueBank(u8 *obj) {
+    char buf[128];
     s32 v;
     s32 c = obj[0xC8C];
 
@@ -952,16 +852,9 @@ void func_001DABC0(u8 *obj) {
     }
 }
 
-extern u16 gOptionsRoom[];
-extern u16 D_490910[];  /* (GAME.BIN) */
-extern u16 D_490A10[];  /* (GAME.BIN) */
-extern u16 D_490B10[];  /* (GAME.BIN) */
-
-extern u16 D_490C10[];  /* the three stage kinds that group rooms (GAME.BIN) */
-
 /* 1 when the actor's kind (byte 2) groups rooms and its room (byte 0x22) is in the same group as the room in view.
    File 2 only. */
-s32 func_001B2E80(u8 *actor) {
+s32 Actor_InViewRoomGroup(u8 *actor) {
     if (actor[2] == D_490C10[0] && D_490910[gOptionsRoom[0]] == D_490910[actor[0x22]]) {
         return 1;
     }
@@ -974,17 +867,20 @@ s32 func_001B2E80(u8 *actor) {
     return 0;
 }
 
-void func_001C6AB0(p)
+/* Copies the system save (gSystemSave, 0x1474 bytes) into p, after clearing its first 4 bytes.
+   File 2 only. */
+void SystemSave_CopyTo(p)
 char *p;
 {
     memset(p, 0, 4);
     memcpy(p, gSystemSave, 0x1474);
 }
 
-/* Loads the sound bank of the object's costume straight into slot obj[3] plus 8.
+/* Loads the sound bank of the item in the character's hand (byte 0xC8C, "weapon%02d") straight into slot obj[3]
+   plus 8.
    File 2 only. */
-void load_weapon_sound_bank(u8 *obj) {
-    char buf[0x80];
+void WeaponSound_LoadBank(u8 *obj) {
+    char buf[128];
     s32 v;
     s32 c = obj[0xC8C];
 
@@ -998,14 +894,10 @@ void load_weapon_sound_bank(u8 *obj) {
     }
 }
 
-extern char D_00247988[];
-extern char D_00247998[];
-extern char D_002479A8[];
-
 /* Loads the sound bank named for the object's variant into its slot.
    File 2 only. */
 void load_character_voice_bank(u8 *obj) {
-    char buf[0x80];
+    char buf[128];
     s32 k = *(u16 *)(obj + 0xBC8);
 
     if (k == 0) {
@@ -1019,7 +911,6 @@ void load_character_voice_bank(u8 *obj) {
 }
 
 void *flFindGroupRoot(void *g);
-void func_00193270(void *root, s32 a, f32 t, f32 inv);
 
 /* Blends one layer's motion with weight t and 1 minus t.
    File 2 only. */
@@ -1027,7 +918,39 @@ s32 blend_layer_motion(void *g, s32 a, f32 t) {
     void *root = flFindGroupRoot(g);
 
     if (root != NULL) {
-        func_00193270(root, a, t, 1.0f - t);
+        blend_layer_pose(root, t, 1.0f - t, a);
+    }
+    return 1;
+}
+
+/* Blends every bone of layer id from n on toward the pose save_layer_pose kept: its scale, its local matrix's first two
+   rows (made into a basis again) and its translation, weighted t for the current pose and inv for the kept one.
+   Always 1.
+   File 2 only. */
+s32 blend_layer_pose(FlBone *n, f32 t, f32 inv, s32 id) {
+    f32 y[3];
+    f32 x[3];
+
+    if (n->layer == (u16)id) {
+        n->cur[0][0] = n->cur[0][0] * t + n->savedScale[0] * inv;
+        n->cur[0][1] = n->cur[0][1] * t + n->savedScale[1] * inv;
+        n->cur[0][2] = n->cur[0][2] * t + n->savedScale[2] * inv;
+        x[0] = n->local[0][0] * t + n->savedAxisX[0] * inv;
+        x[1] = n->local[0][1] * t + n->savedAxisX[1] * inv;
+        x[2] = n->local[0][2] * t + n->savedAxisX[2] * inv;
+        y[0] = n->local[1][0] * t + n->savedAxisY[0] * inv;
+        y[1] = n->local[1][1] * t + n->savedAxisY[1] * inv;
+        y[2] = n->local[1][2] * t + n->savedAxisY[2] * inv;
+        Mat_MakeBasisXAxisXY(n->local, x, y);
+        n->local[3][0] = n->local[3][0] * t + n->savedPos[0] * inv;
+        n->local[3][1] = n->local[3][1] * t + n->savedPos[1] * inv;
+        n->local[3][2] = n->local[3][2] * t + n->savedPos[2] * inv;
+        if (n->child != NULL) {
+            blend_layer_pose(n->child, t, inv, id);
+        }
+    }
+    if (n->next != NULL) {
+        blend_layer_pose(n->next, t, inv, id);
     }
     return 1;
 }
@@ -1040,7 +963,7 @@ void f2_func_001B29F0(void) {
 
 /* Clears a 0x820-byte block and sets its halfword at offset 0x810 to 0xFFFF.
    File 2 only. */
-void f2_func_001B1E30(char *p) {
+void CollectionSlot_Clear(char *p) {
     memset(p, 0, 0x820);
     *(u16 *)(p + 0x810) = 0xFFFF;
 }

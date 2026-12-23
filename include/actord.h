@@ -1,7 +1,9 @@
+/* BOTH GAMES | include > actord.h */
 #ifndef ACTORD_H
 #define ACTORD_H
 
 #include "common.h"
+#include "actor.h"
 
 /* A word of flags that some code reads as separate bytes. */
 typedef union FlagWord {
@@ -24,6 +26,9 @@ typedef struct SnapshotRec {
 /* An actor (DrawObjFull) as File 2 lays it out, for the game code between 0x5C0000 and 0x640000: members named by
    offset until their meaning is known. */
 typedef struct ActorD {
+    union {
+        Actor actor;                 /* the members every actor has, as one type */
+        struct {
     s8 active; /* 0x000 */
     s8 visible; /* 0x001 */
     u8 type; /* 0x002 */
@@ -143,7 +148,7 @@ typedef struct ActorD {
     u8 padB4E[0xBA8 - 0xB4E];
     s32 unkBA8; /* 0xBA8 */
     u8 padBAC[0xBB0 - 0xBAC];
-    u8 unkBB0; /* 0xBB0 */
+    u8 set; /* 0xBB0: its row of gEnemySets */
     u8 padBB1[0xBB2 - 0xBB1];
     u8 unkBB2; /* 0xBB2 */
     u8 padBB3[0xBB4 - 0xBB3];
@@ -327,9 +332,10 @@ typedef struct ActorD {
     u8 pad10CC[0x10D0 - 0x10CC];
     u8 unk10D0; /* 0x10D0 */
     u8 pad10D1[0x1100 - 0x10D1];
+        };
+    };
 } ActorD; /* 0x1100 bytes */
 
 /* File 2's own version of the first-active-player search (File 1: find_first_active_player_index_from_...). */
-u8 Enemy_PickListedPlayer(ActorD *a);
 
 #endif

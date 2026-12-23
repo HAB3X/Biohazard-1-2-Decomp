@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > rcom > cert.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > cert.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (cert.c). The SSLCERT layer of SSL-C: a table of
    methods over the X509 functions and the private keys, filled by SSLCERT_normal_setup through SSLCERT_set_field, and
    the trampolines that call them. A trampoline with an empty slot reports ERR_put_error(26, function, 14) and returns 0

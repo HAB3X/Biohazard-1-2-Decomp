@@ -6,18 +6,18 @@
 #include "object.h"
 #include "thing.h"
 #include "enemy.h"
+#include "crow_actions.h"
+#include "dog_f1.h"
+#include "gamedecl.h"
+#include "game_enemies_common_update_decls.h"
+#include "game_setup.h"
+#include "enemy_messages_f2_externs.h"
+#include "enums/actor_type.h"
 
-extern u8 gEnemySetsDead[];
-extern u8 D_00737A90[];
-extern DrawObjFull gPlayers[];
-extern Npc gNpcPool[];
-extern u8 gFrameStep;
 
 u8 Enemy_IsRunByThisMachine(Thing *t);
-u16 random_number(s32 which);
 s32 Char_IsOutOfGame(DrawObjFull *o, s32 a);
 s32 Char2_IsInMotion41(DrawObjFull *o);
-void Enemy_ForgetTargets(Thing *t);
 
 /* With a chance of the given number in 32, an enemy that this machine runs turns on whoever hit it: if that is a
    player or NPC in its room, in the game and not poisoned, it becomes the target, the set's follow flag goes up and
@@ -40,10 +40,10 @@ s32 Enemy_SwitchTargetToAttacker(Thing *t, s32 chance) {
         return 0;
     }
     c = (Character *)t->partner;
-    if (c->room != t->scenario) {
+    if (c->room != t->room) {
         return 0;
     }
-    if (c->type != 0 && c->type != 1) {
+    if (c->type != ACTOR_TYPE_PLAYER && c->type != ACTOR_TYPE_NPC) {
         return 0;
     }
     if (c->active == 0) {
@@ -67,14 +67,14 @@ s32 Enemy_SwitchTargetToAttacker(Thing *t, s32 chance) {
     gEnemySetsDead[set * 0x60] |= 0x20;
     Enemy_ForgetTargets(t);
     t->targetIndex = c->kind;
-    if (c->type == 0) {
+    if (c->type == ACTOR_TYPE_PLAYER) {
         t->target = &gPlayers[c->index];
-        t->unkC25 = 0;
+        t->targetIsNpc = 0;
     } else {
         t->target = &gNpcPool[c->index];
-        t->unkC25 = 1;
+        t->targetIsNpc = 1;
     }
-    t->interest[(u8)t->unkC25][t->targetIndex] = 0x1FFF;
+    t->interest[(u8)t->targetIsNpc][t->targetIndex] = 0x1FFF;
     t->unkC30 = (s16)D_00737A90[t->kind] * (s16)(60 / gFrameStep);
     FIELD(t, s16, 0xC50) = 300 / gFrameStep;
     return 1;

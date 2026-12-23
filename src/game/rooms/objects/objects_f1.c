@@ -6,6 +6,11 @@
 #include "thing.h"
 #include "object.h"
 #include "vu0.h"
+#include "actor_step.h"
+#include "collection_f2.h"
+#include "game_rooms_objects_types.h"
+#include "player_start_action_steps_decls.h"
+#include "objects_f1_decls.h"
 
 typedef struct {
     s8 active;
@@ -17,24 +22,13 @@ typedef struct {
     s8 halfDepth;
 } QuadObject;
 
-typedef struct {
-    f32 x;
-    f32 z;
-} Point2;
 
-typedef struct {
-    s32 x;
-    s32 z;
-} MapPoint;
 
-typedef struct {
-    Point2 p[4];
-} UnitQuad;
 
 extern UnitQuad D_006E5860;
 
-void RoomObj_GetPos(f32 *out, QuadObject *o);
-void func_00340310(s32 a, s32 yaw, s32 c, f32 *m);
+void Grid_GetPos(f32 *out, QuadObject *o);
+void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 
 typedef struct {
     s8 used;
@@ -46,34 +40,15 @@ typedef struct {
     s32 soundC;
 } GridObject;
 
-typedef struct {
-    u8 pad[0x1C0];
-    Mat44 pose;
-    u8 pad200[0x23C - 0x200];
-    u32 flags;
-    u8 pad240[2];
-    u8 modelId;
-} GridModel;
 
 extern u8 D_00470BB0[];
 
-GridObject *RoomObj_FindById(s8 id);
-u8 resolve_resource_byte_id_table32(u8 model);
-void unbind_model_slot_and_clear_external_pose_pointer(u8 n);
+GridObject *Grid_FindById(s8 id);
+void Model_ClearSlotFlag(u8 n);
 s32 Zone_Free();
-s32 ItemObj_Free(void *o);
-void RoomObj_AddAllCollision(void);
+s32 ItemActor_Free(void *o);
 /* The front of every actor record (players, NPCs, things): in use, visible, and where it stands. */
-typedef struct {
-    s8 active;          /* 0x00 */
-    s8 visible;         /* 0x01 */
-    u8 pad2[0x38 - 2];
-    f32 pos[3];         /* 0x38 */
-} Occupant;
 
-typedef struct {
-    f32 v[8][2];
-} FootprintOffsets;
 
 extern FootprintOffsets D_006E5880;     /* the eight points around an actor that count as its footprint (x, z) */
 extern u32 D_00710C00[][3];             /* the room grid's cells in use this frame: a bit per row cell */
@@ -82,26 +57,9 @@ extern f32 D_00395EA4[];                /* the room's floor height */
 extern u8 gPlayers[8][0x10E0];
 extern u8 gNpcPool[10][0x1170];
 extern u8 gEnemyPool[50][0xD90];
-s32 RoomObj_GetCell(s32 *xy, f32 *pos);
-void *memcpy(void *dst, const void *src, u32 n);
+s32 Grid_GetCell(s32 *xy, f32 *pos);
 /* Each frame, starts the combined room grid from the room's own cells and adds the cells every player, NPC and thing
    stands on. */
-#ifdef NON_MATCHING /* same 258 instructions, 25 words differ: the loop indexes and footprint pointers land in other
-                      saved registers */
-#define MARK_OCCUPIED_CELLS(o)                                                                  \
-    if ((o)->active != 0 && (o)->visible != 0 &&                                                \
-        (s32)(1.0f + ((o)->pos[1] - D_00395EA4[0])) / 50 == 0) {                                \
-        pz = &(o)->pos[2];                                                                      \
-        px = &(o)->pos[0];                                                                      \
-        for (k = 0; k < 8; k++) {                                                               \
-            probe[0] = *px + offsets.v[k][0];                                                   \
-            *probeZ = *pz + offsets.v[k][1];                                                   \
-            if (RoomObj_GetCell(cell, probe) != 0) {                                            \
-                D_00710C00[cell[0]][*column >> 5] |= 1 << (*column & 0x1F);                     \
-            }                                                                                   \
-        }                                                                                       \
-    }
-#endif
 
 typedef struct {
     s8 used;
@@ -114,21 +72,19 @@ typedef struct {
     u8 pad21[3];
     s32 flags;
     u8 pad28[0x3C - 0x28];
-} GridObjEntry;
+} GridPartEntry;
 typedef struct {
     s8 v;
     u8 pad[7];
 } Cap8;
-extern GridObjEntry gRoomObjects[];
+extern GridPartEntry gRoomObjects[];
 extern Cap8 D_00716001[];
-s32 is_session_submode_1_or_2(void);
-void increment_room_grid_object_capacity(s32 id);
-void decrement_room_grid_object_capacity(u8 id);
-s32 RoomObj_FindUnder(u8 *area, f32 *pos);
+void Grid_IncrementCount(s32 id);
+s32 Grid_FindUnder(u8 *area, f32 *pos);
 
 /* Builds the four corners of a grid object's footprint, turned by its heading, as map coordinates.
    File 1 only. */
-void build_grid_object_quad(QuadObject *obj, MapPoint *out) {
+void Grid_BuildFootprintQuad(QuadObject *obj, MapPoint *out) {
     f32 offset[3];
     f32 pos[3];
     f32 rot[16];
@@ -146,10 +102,10 @@ void build_grid_object_quad(QuadObject *obj, MapPoint *out) {
     }
     sx = 50.0f * obj->halfWidth;
     sz = 50.0f * obj->halfDepth;
-    RoomObj_GetPos(pos, obj);
+    Grid_GetPos(pos, obj);
     /* match: the loop keeps the addresses of offset[1], offset[2] and pos[2] in registers. */
     for (i = 0, offY = &offset[1], offZ = &offset[2], posZ = &pos[2]; i < 4; i++) {
-        func_00340310(0, obj->heading << 14, 0, rot);
+        Mtx_SetAngles(0, obj->heading << 14, 0, (Mat44 *)rot);
         offset[0] = sx * unit.p[i].x;
         *offY = 0;
         *offZ = sz * unit.p[i].z;
@@ -161,12 +117,12 @@ void build_grid_object_quad(QuadObject *obj, MapPoint *out) {
 
 /* Switches a grid object off, frees its model and sounds, and rebuilds the room's collision.
    File 1 only. */
-void disable_grid_object(s8 id) {
+void Grid_Disable(s8 id) {
     GridObject *obj;
     u8 slot;
     GridModel *model;
 
-    obj = RoomObj_FindById(id);
+    obj = Grid_FindById(id);
     if (obj == NULL || obj->used == 0) {
         return;
     }
@@ -175,7 +131,7 @@ void disable_grid_object(s8 id) {
     if (model != NULL) {
         if (model->flags & 8) {
             slot = resolve_resource_byte_id_table32(model->modelId);
-            unbind_model_slot_and_clear_external_pose_pointer(slot);
+            Model_ClearSlotFlag(slot);
             *(Mat44 *)(D_00470BB0 + (slot << 6)) = model->pose;
         }
         if (obj->soundA != 0) {
@@ -187,16 +143,31 @@ void disable_grid_object(s8 id) {
         if (obj->soundC != 0) {
             Zone_Free(obj->soundC);
         }
-        ItemObj_Free(obj->model);
+        ItemActor_Free(obj->model);
         obj->model = NULL;
     }
-    RoomObj_AddAllCollision();
+    Grid_AddAllCollision();
 }
 #ifdef NON_MATCHING /* same 258 instructions, 25 words differ: the loop indexes and footprint pointers land in other
                       saved registers */
+#define MARK_OCCUPIED_CELLS(o)                                                                  \
+    if ((o)->active != 0 && (o)->visible != 0 &&                                                \
+        (s32)(1.0f + ((o)->pos[1] - D_00395EA4[0])) / 50 == 0) {                                \
+        pz = &(o)->pos[2];                                                                      \
+        px = &(o)->pos[0];                                                                      \
+        for (k = 0; k < 8; k++) {                                                               \
+            probe[0] = *px + offsets.v[k][0];                                                   \
+            *probeZ = *pz + offsets.v[k][1];                                                   \
+            if (Grid_GetCell(cell, probe) != 0) {                                            \
+                D_00710C00[cell[0]][*column >> 5] |= 1 << (*column & 0x1F);                     \
+            }                                                                                   \
+        }                                                                                       \
+    }
 
-/* File 1 only. */
-void rebuild_room_grid_combined_object_and_actor_occupancy_candidate(void) {
+/* Restores the room grid's cells from their saved copy, then marks the cells that each player, NPC and enemy
+   stands on.
+   File 1 only. */
+void Grid_RebuildOccupancy(void) {
     FootprintOffsets offsets = D_006E5880;
     s32 i;
     s32 cell[2];
@@ -229,8 +200,8 @@ void rebuild_room_grid_combined_object_and_actor_occupancy_candidate(void) {
 /* Returns half the difference between a grid object's base height and the actor's height above D_00395EA4, in units of
    50, and offline counts the object's use; 0 when the object is unused, disabled or full.
    File 1 only. */
-s8 derive_room_grid_object_entry_half_height_and_conditionally_count_candidate(s32 id, Thing *t) {
-    GridObjEntry *e = &gRoomObjects[(u8)id & 0x1F];
+s8 Grid_EntryHalfHeight(s32 id, Actor *t) {
+    GridPartEntry *e = &gRoomObjects[(u8)id & 0x1F];
     s8 r = 0;
     s32 d;
 
@@ -242,7 +213,7 @@ s8 derive_room_grid_object_entry_half_height_and_conditionally_count_candidate(s
     }
     if (e->count < D_00716001[e->type].v) {
         if (is_session_submode_1_or_2() == 0) {
-            increment_room_grid_object_capacity(id);
+            Grid_IncrementCount(id);
         }
         d = e->base - (s8)((s32)(1.0f + (t->pos[1] - D_00395EA4[0])) / 50);
         r = d / 2;
@@ -253,15 +224,15 @@ s8 derive_room_grid_object_entry_half_height_and_conditionally_count_candidate(s
 /* Returns half the actor's height above D_00395EA4, in units of 50, and offline takes back one use of the grid object
    under it; 0 when the actor is not above that height or the object is not in use.
    File 1 only. */
-s32 derive_room_grid_object_exit_half_height_and_conditionally_uncount_candidate(Thing *t) {
+s32 Grid_ExitHalfHeight(Actor *t) {
     u8 id = 0xFF;
     s8 h = (s32)(1.0f + (t->pos[1] - D_00395EA4[0])) / 50;
-    GridObjEntry *e;
+    GridPartEntry *e;
 
     if (h <= 0) {
         return 0;
     }
-    RoomObj_FindUnder(&id, t->pos);
+    Grid_FindUnder(&id, t->pos);
     /* @bug: id is unsigned, so this never catches the 0xFF of "no object found"; entry 0x1F is used instead. */
     if (id < 0) {
         return 0;
@@ -271,7 +242,7 @@ s32 derive_room_grid_object_exit_half_height_and_conditionally_uncount_candidate
         return 0;
     }
     if (is_session_submode_1_or_2() == 0) {
-        decrement_room_grid_object_capacity(id);
+        Grid_DecrementCount(id);
     }
     return (s8)(h / 2);
 }

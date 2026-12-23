@@ -1,4 +1,3 @@
-from pathlib import Path
 #!/usr/bin/env python3
 """Rename the per-function sections of a Metrowerks PS2 object so GNU ld can place
 functions individually: `.text` -> `.text.<func>` (and `.rel.text` -> `.rel.text.<func>`), and a
@@ -15,6 +14,7 @@ Adapted from dmc3-decomp's tools/mwo_sections.py (CC0).
 """
 import struct
 import sys
+from pathlib import Path
 
 SHT_SYMTAB, SHT_REL, STT_OBJECT, STT_FUNC = 2, 9, 1, 2
 DATA_KINDS = (".rodata", ".data", ".sdata", ".bss", ".sbss")

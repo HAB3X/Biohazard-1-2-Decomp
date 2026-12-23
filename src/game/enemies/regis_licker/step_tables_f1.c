@@ -29,6 +29,6 @@ EnemyStep jtbl_006D64A8[3] = {
 /* Hurt. */
 EnemyStep jtbl_006D64D0[3] = {
     RegisLicker_Flinch,
-    (EnemyStep)related_actor_motion_e,
-    (EnemyStep)related_actor_motion_f,
+    (EnemyStep)RegisLicker_RecoilA,
+    (EnemyStep)RegisLicker_RecoilB,
 };

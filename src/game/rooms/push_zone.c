@@ -2,6 +2,7 @@
 /* Pushing an object on the room's grid. */
 #include "push_zone.h"
 #include "vu0.h"
+#include "enums/actor_type.h"
 
 Vec3 gPushForward = { 0.0f, 0.0f, 1.0f };
 
@@ -19,21 +20,21 @@ void Count_PushContact(void *data) {
 
     who = z->who;
     switch (who->type) {
-    case 0:
+    case ACTOR_TYPE_PLAYER:
         object = (ItemObj *)z->u.def;
         PointToPoint(toObject, object->pos, who->pos);
         flvecNormalize(toObject);
-        func_00340310(0, who->rot[1], 0, &rot);
+        Mtx_SetAngles(0, who->rot[1], 0, &rot);
         flvecApplyMat33(world, &forward, &rot);
         facing = flvecInnerProduct(toObject, world);
-        if (!(facing < func_00340100(0x2000)) && RoomObj_IsAtPushSide(who, object->index)) {
+        if (!(facing < Angle_Cos16(0x2000)) && Grid_IsAtPushSide(who, object->index)) {
             if (who->pushFrames != 0xFF) {
                 who->pushFrames++;
             }
             who->pushObject = z->push.id;
         }
         break;
-    case 2:
+    case ACTOR_TYPE_ENEMY:
         ((Enemy *)who)->touchingPushObject = 1;
         break;
     }
@@ -48,7 +49,7 @@ void Zone_MarkTouchingCharacter(void *data) {
 
     who = z->who;
 #ifdef VERSION_F1
-    allowed = (s8)test_room_grid_object_counter_below_capacity_and_not_transitioning_candidate(z->push.id);
+    allowed = (s8)Grid_HasCapacity(z->push.id);
 #else
     allowed = (s8)Grid_CanStartPush(z->push.id, who->pos, who->kind);
 #endif
@@ -76,9 +77,9 @@ void Char_TurnToGridExitSide(void *data) {
 
     who = z->who;
     if ((who->status & VER(0x4000, 0x1000000)) || who->pushObject != z->push.id) {
-        side = choose_forward_xz_rectangle_exit_side_and_inset_target_candidate(who->pos, who->rot[1], z, out) & 0xFF;
+        side = Zone_FindFacedBoxSide(who->pos, who->rot[1], z, out) & 0xFF;
 #ifdef VERSION_F1
-        allowed = (s8)test_room_grid_object_direction_against_padded_static_mask_and_cell_owners_candidate(
+        allowed = (s8)Grid_IsPushPathFree(
             z->push.id, side);
 #else
         allowed = (s8)Grid_CanPushFromCell(who->pos, side);

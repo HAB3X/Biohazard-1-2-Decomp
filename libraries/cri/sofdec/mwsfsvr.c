@@ -50,8 +50,8 @@ void mwsfsvr_StartSfd(MwsfdPly *ply) {
 }
 
 /* Counts the vertical sync and runs Sofdec's own vertical sync step, unless another call is in it. */
-// src: DW4 src/cri/mwsfsvr.c mwsfsvr_VsyncProc
-void mwsfsvr_VsyncProc(void) {
+// src: DW4 src/cri/mwsfsvr.c mwSfdVsync
+void mwSfdVsync(void) {
     int *execLock;
 
     mwsfsvr_vsync_cnt++;

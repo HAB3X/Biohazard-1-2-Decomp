@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > func_00BAB6B8.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BAB6B8.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    sslcert_do_d2i_PublicKey: decodes a DER public key info record into an EVP key, replacing *out and holding a
    second reference for it. The type argument is not used.

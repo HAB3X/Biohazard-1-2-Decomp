@@ -43,7 +43,7 @@ u8 D_0073C928[] = {
     0, 1, 1, 1, 1,
 };
 
-/* Local Z offsets rotated by Thing_RotateVector when checking the floor. */
+/* Local Z offsets rotated by Actor_RotateVector when checking the floor. */
 f32 D_0073C938 = 100.0f;
 f32 D_0073C93C = 100.0f;
 f32 D_0073C940 = 100.0f;

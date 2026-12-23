@@ -11,11 +11,17 @@ from netdnas's own words where every symbol the C uses is there, and writes:
 
 The lists only propose: tools/build.py's byte comparison is the check.
 
-    python -I tools/overlay_lib.py f1 netdnas nethttp     # after building f1.nethttp and f1.netdnas
+    python -I tools/overlay_lib.py f1 netdnas nethttp     # after building f1.nethttp (netdnas need not build)
     python -m splat split config/SLPM_654.28/netdnas.yaml  # splits netdnas at the new starts; then delete
                                                            # build/SLPM_654.28/netdnas/{obj,chunks}
 
+A function newly finished in nethttp's crypto C breaks netdnas's link ("defined in discarded section") until this
+list has it. Build nethttp alone (tools/build.py f1.nethttp), run this, then build netdnas: it reads netdnas's own C
+from the source, not from a netdnas build.
+
 To make the lists afresh, empty netdnas.lib.symbol_addrs.txt, delete netdnas.lib.txt, split and build netdnas first.
+A rewrite keeps what the search can't find again: the old list's lines for functions the lender doesn't link
+(written by hand: rsa/rcom/lent_to_disc_check), checked against the destination's words, and its `=` and `jt` lines.
 """
 import bisect
 import collections
@@ -29,13 +35,14 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import csource  # noqa: E402
 import folders  # noqa: E402
-import mwo_sections  # noqa: E402
 
 R_26, R_HI16, R_LO16, R_GPREL16, R_LITERAL = 4, 5, 6, 7, 8
 MASKS = {R_26: 0xFC000000, R_HI16: 0xFFFF0000, R_LO16: 0xFFFF0000, R_GPREL16: 0xFFFF0000, R_LITERAL: 0xFFFF0000}
 SHN_UNDEF, SHN_RESERVED, STB_LOCAL, STT_SECTION = 0, 0xFF00, 0, 3
 SYMBOL_LINE = re.compile(r"^\s*(\w+)\s*=\s*(0x[0-9A-Fa-f]+)\s*;")
+RENAME = re.compile(r"(?m)^[ \t]*#[ \t]*define[ \t]+(\w+)[ \t]+(\w+)[ \t]*$")   # a file's own name for a function
 
 
 def object_name(src):
@@ -123,15 +130,20 @@ class Overlay:
         return out
 
     def own_c(self):
-        """The functions the target's own and shared C define, linked or held back, from the last build's objects"""
+        """The functions the target's own and shared C define for this game, linked or held back, drafts left out, under
+        both names when a #define renames one. Read from the source, not the target's objects, so that the lists can be
+        written after the lender's build and before the target's: a function newly finished in the lender breaks the
+        target's link until the list has it."""
         out = set()
         for owner in (folders.BOTH, self.elf):
             for src in folders.sources(owner, self.target):
-                obj = self.build / "c" / object_name(src)
-                if obj.exists():
-                    out.update(n[len(".text."):] for n, _ in mwo_sections.sections(obj) if n.startswith(".text."))
+                text = src.read_text(errors="replace")
+                renamed = dict(RENAME.findall(text))
+                for f in csource.parse(src.relative_to(ROOT).as_posix(), text, self.key).functions:
+                    if not f.draft:
+                        out |= {f.name, renamed.get(f.name, f.name)}
         if not out:
-            sys.exit(f"{self.build}: no compiled C: build {self.key}.{self.target} first")
+            sys.exit(f"{self.target}: no C of its own for {self.key} in {folders.BOTH} or {self.elf}")
         return out
 
     def linked_c(self):
@@ -386,14 +398,59 @@ def main():
         if not cands[k]:
             del cands[k]
     placed, known = solve(funcs, dest, cands)
-    report(key, funcs, dest, cands, placed, name_at)
+    old = keep_hand_kept(lib, dest, funcs, cands, placed)
+    report(key, funcs, dest, cands, placed, name_at, old)
+
+
+class OldList:
+    """The parts of an old <target>.lib.txt a rewrite keeps. No search finds them, so they were written by hand:
+    `functions`, [(address, function, source)] the lender doesn't link (rsa/rcom/lent_to_disc_check: code the
+    destination has but the lender's program doesn't); `symbols`, {name: address} (data the lender's files define
+    among them); `jumps`, {(function, source): address}."""
+
+    def __init__(self, text, linked):
+        self.functions, self.symbols, self.jumps = [], {}, {}
+        for line in text.splitlines():
+            f = line.split()
+            if len(f) == 3 and f[0] == "=":
+                self.symbols[f[1]] = int(f[2], 16)
+            elif len(f) == 4 and f[0] == "jt":
+                self.jumps[f[1], f[3]] = int(f[2], 16)
+            elif len(f) == 3 and f[0].startswith("0x") and f[1] not in linked:
+                self.functions.append((int(f[0], 16), f[1], f[2]))
+
+
+def keep_hand_kept(lib, dest, funcs, cands, placed):
+    """The old list (an empty one if there is none), its hand-kept functions added to `placed` after a check against
+    the destination's words, so their lines, outside symbols, read-only data and starts are written like the found
+    ones."""
+    path = ROOT / "config" / dest.elf / f"{dest.target}.lib.txt"
+    old = OldList(path.read_text() if path.exists() else "", {f.name for f in funcs})
+    objs = {}
+    for addr, name, src in old.functions:
+        obj = lib.build / "c" / object_name(ROOT / src)
+        if not obj.exists():
+            sys.exit(f"{path.relative_to(ROOT)}: {src} has no object in {lib.build}: build {lib.key}.{lib.target}")
+        if obj not in objs:
+            objs[obj] = Obj(obj)
+        f = Func(objs[obj], src, f".text.{name}", addr)
+        p = (addr - dest.base) // 4
+        got = dest.words[p:p + f.size]
+        refs = references(f, dest, p) if len(got) == f.size else None
+        if refs is None or any(g & m != w & m for g, w, m in zip(got, f.words, f.masks)):
+            sys.exit(f"{path.relative_to(ROOT)}: {name} ({src}) is not {dest.target}'s code at {addr:#x}")
+        k = len(funcs)
+        funcs.append(f)
+        cands[k] = {p: refs}
+        placed[k] = p
+    return old
 
 
 def starts_list(ov):
     return f"config/{ov.elf}/{ov.target}.lib.symbol_addrs.txt"
 
 
-def report(key, funcs, dest, cands, placed, name_at):
+def report(key, funcs, dest, cands, placed, name_at, old):
     address = lambda p: dest.base + p * 4
     print(f"{key}: {len(funcs)} library functions in C, {len(cands)} found in {dest.target}, {len(placed)} placed, "
           f"{sum(funcs[k].size for k in placed) * 4:,} bytes")
@@ -431,6 +488,9 @@ def report(key, funcs, dest, cands, placed, name_at):
             "#   <address here> <function> <source file>",
             "#   = <symbol the C uses> <its address here>",
             "#   jt <function> <address of its read-only data here> <source file>"]
+    # what the old list has that the search can't find again stays, with the address it had
+    externs = {**old.symbols, **externs}
+    jumps = {**old.jumps, **jumps}
     out.write_text("\n".join(head + lines + [f"= {n} {a:#010x}" for n, a in sorted(externs.items())] +
                              [f"jt {n} {a:#010x} {p}" for (n, p), a in sorted(jumps.items())]) + "\n")
     print(f"  {len(externs)} outside symbols, {len(jumps)} read-only data blocks, {len(names)} listed starts")

@@ -10,18 +10,23 @@
 #include "common.h"
 #include "game.h"
 #include "sgltext.h"
+#include "collection_f2.h"
+#include "engine_sound_decls.h"
+#include "engine_text_decls.h"
+#include "menus_character_select_decls.h"
+#include "menus_decls.h"
+#include "menus_results_decls.h"
+#include "shared_types.h"
+#include "menus_collection_decls.h"
+#include "cri/string_2.h"
+#include "engine_drawing_decls.h"
+#include "online_lobby_network_settings_decls.h"
+#include "menus_title_screen_decls.h"
+#include "sgltext_decls.h"
+s32 flReloadTexture();
 
-typedef struct {
-    s16 x, y, w, h;
-    u32 color;
-    s16 u0, v0, u1, v1;
-} SpriteQuad;
 
-/* D_00358F00's entry (as GAME.BIN's, gametask.c). */
-typedef struct {
-    u16 id;
-    u8 unk2[10];
-} Entry358F00;
+/* D_00358F00's entry (as GAME.BIN's, game_flow/room_change/game_task.c). */
 
 #ifdef VERSION_F2
 #define NOTES 17
@@ -29,8 +34,8 @@ typedef struct {
 #define NOTES 15
 #endif
 
-extern SglText *gSglText;
 #ifdef VERSION_F2
+/* File 2 only. */
 SglPicture D_0083A2A0[118] = {
     { 0, 0, 0, 160, 24 },
     { 0, 0, 24, 256, 24 },
@@ -152,6 +157,7 @@ SglPicture D_0083A2A0[118] = {
     { 3, 64, 0, 32, 16 },
 };
 #else
+/* File 1 only. */
 SglPicture D_0083A2A0[118] = {
     { 0, 0, 0, 160, 24 },
     { 0, 0, 24, 256, 24 },
@@ -277,51 +283,39 @@ SglSprite D_0083A880[2] = {
     { 113, 0, 0, 432, 396, 160, 32 },
     { 16, 0, 0, 455, 401, 112, 24 },
 };
-extern SglSprite D_0083A898[];
-extern Entry358F00 D_00358F00[];        /* ends with id 999 */
 
-extern u8 *gOptionsWorkMemory[];            /* (Options) work buffer */
-extern SglText *D_003065F4[];       /* (Options) work memory */
-extern u8 *D_003065FC[];            /* (Options) work memory */
 #ifdef VERSION_F2
-extern s32 D_0083B010[];
 #else
+/* File 1 only. */
 s32 D_0083B010[8] = { 0x0, 0x10500, 0x20a00, 0x30f00, 0x35400, 0x45900, 0x0, 0x0 };
 #endif
-extern u8 D_0048BF88[];
-extern u8 D_0048C00C[];
-extern u8 D_0048C00D[];
-extern u8 D_0048C00E[];
-extern u8 D_0048C02A[];
 #ifdef VERSION_F2
-extern char D_0083B600[];
 #else
+/* File 1 only. */
 char D_0083B600[] = "data\\rom\\scene\\pit_tex\\result.tex";
 #endif
 #ifdef VERSION_F2
-extern char D_0083B630[];
 #else
+/* File 1 only. */
 char D_0083B630[] = "data\\rom\\scene\\item_msg\\evelist.dat";
 #endif
 #ifdef VERSION_F2
-extern char D_0083B660[];
 #else
+/* File 1 only. */
 char D_0083B660[] = "data\\rom\\scene\\item_msg\\spitem.dat";
 #endif
 #ifdef VERSION_F2
-extern char D_0083B690[];
 #else
+/* File 1 only. */
 char D_0083B690[] = "data\\rom\\scene\\item_msg\\newfact.dat";
 #endif
-extern SglSprite D_0083ABB8[];
 SglSprite D_0083AF00[1] = {
     { 104, 0, 0, 216, 128, 208, 176 },
 };
-extern SglSprite D_0083AF0C[];
 
 #ifdef VERSION_F2
-extern SglSprite D_0083A840[];
 #else
+/* File 1 only. */
 SglSprite D_0083A840[5] = {
     { 0, 0, 0, 88, 24, 200, 24 },
     { 1, 0, 0, 88, 24, 320, 24 },
@@ -331,8 +325,8 @@ SglSprite D_0083A840[5] = {
 };
 #endif
 #ifdef VERSION_F2
-extern SglSprite D_0083A8B0[];
 #else
+/* File 1 only. */
 SglSprite D_0083A8B0[22] = {
     { 57, 0, 0, 32, 46, 32, 32 },
     { 58, 0, 0, 32, 369, 32, 32 },
@@ -358,11 +352,9 @@ SglSprite D_0083A8B0[22] = {
     { 108, 0, 0, 104, 21, 432, 32 },
 };
 #endif
-extern SglSprite D_0083AC30[];
-extern SglSprite D_0083AC48[];
 #ifdef VERSION_F2
-extern SglSprite D_0083AC90[];
 #else
+/* File 1 only. */
 SglSprite D_0083AC90[44] = {
     { 23, 0, 0, 392, 64, 16, 32 },
     { 24, 0, 0, 560, 64, 16, 32 },
@@ -410,49 +402,19 @@ SglSprite D_0083AC90[44] = {
     { 14, 0, 0, 516, 24, 32, 24 },
 };
 #endif
-extern SglSprite D_0083AEA0[];          /* the arrow up */
-extern SglSprite D_0083AEAC[];          /* and down */
-extern SglPos D_0083AEC0[];             /* text places: the item share, five items, six facts */
-extern u32 D_0023B9A0;
-extern u32 D_0023B9A4;
-extern u8 D_0048AEA9[];                 /* facts collected */
-extern u16 D_0048AC10[];
 #ifdef VERSION_F2
-extern char D_0083B760[];
 #else
+/* File 1 only. */
 char D_0083B760[] = "\222B\220\254\227\246\201@  %3d\201\223";
 #endif
 
-u32 strlen(const char *s);
-void set_blend_mode(s32 a, s32 b);
-void flSetRenderState(s32 state, u32 value);
-s32 flReloadTexture();
-s32 Sprite2D_DrawTexRectScreen();
-s32 Sprite2D_DrawRectScreen();
 void draw_single_sprites(SglSprite *s, s32 n, u32 color, s32 opaque);
 void draw_single_sprites_one_picture(SglSprite *s, SglPicture *pic, s32 n, u32 color, s32 opaque);
-void *memset(void *p, s32 c, u32 n);
-void set_current_asset_registry_key(s32 base);
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 byNumber);
-void lz_decompress_halfwords(u8 *src, u8 *dst);
 void rescache_alloc_load_variantA(s32 id, u32 addr);
-s32 rescache_lookup_current(s32 id);
-void load_item_message_files(s32 which);
-void func_001D6CF0(void);
-void func_0034BBC0(s32 a);
-void draw_menu_backdrop_and_border(void);
-void set_font_square_size(s32 size);
-void set_active_font_cursor_xy(s32 x, s32 y);
-void set_active_font_draw_order(s32 z);
-void set_active_font_palette_index(s32 clut);
-void set_active_font_packed_rgba(u32 color);
-void draw_text_at_cursor(char *s);
 char *get_results_note_text(s32 k);
 void draw_animated_cursor(void);
-u8 func_0034D570(void);
-char *func_006AB9D0(u16 id);
+char *SpecialItem_CopyName(u16 id);
 char *get_results_chapter_line(s32 chapter, s32 line);
-s32 sprintf(char *s, const char *fmt, ...);
 
 /* Loads the screen's six pictures (result.tex).
    File 1 only. */
@@ -494,8 +456,8 @@ void init_single_text_screen(void) {
     n = gfx_decode_image_dispatch(D_0083B660, gSglText->unk90, 1, 0);
     gSglText->notes = (void *)(gSglText->unk90 + n);
     gfx_decode_image_dispatch(D_0083B690, gSglText->notes, 1, 0);
-    func_001D6CF0();
-    func_0034BBC0(1);
+    FrontEnd_LoadSoundBank2();
+    Results_AddToSystemSave(1);
 }
 
 /* Draws the results screen: its pictures, the share of items found, the five items from the top one
@@ -508,7 +470,7 @@ void draw_single_item_list_page(void) {
     s32 y;
     s32 end;
     s32 factPlace;
-    char buf[0x100];
+    char buf[256];
     s32 k;              /* an item, then a fact's index */
     char *line;
     s32 chapter;
@@ -529,7 +491,7 @@ void draw_single_item_list_page(void) {
     set_active_font_packed_rgba(0x80808080);
     set_font_square_size(0x14);
     set_active_font_palette_index(0);
-    sprintf(buf, D_0083B760, func_0034D570());
+    sprintf(buf, D_0083B760, Score_GetEventsFoundPercent());
     set_active_font_cursor_xy(D_0083AEC0[0].x, D_0083AEC0[0].y);
     draw_text_at_cursor(buf);
     set_font_square_size(0x12);
@@ -555,7 +517,7 @@ void draw_single_item_list_page(void) {
     set_font_square_size(0x10);
     for (factPlace = 6, k = 0; k < D_0048AEA9[0]; factPlace++, k++) {
         set_active_font_cursor_xy(D_0083AEC0[factPlace].x, D_0083AEC0[factPlace].y);
-        draw_text_at_cursor(func_006AB9D0(D_0048AC10[0x11F2 / 2 + k]));
+        draw_text_at_cursor(SpecialItem_CopyName(D_0048AC10[0x11F2 / 2 + k]));
     }
     flSetRenderState(0x6C, 1);
 }
@@ -590,7 +552,7 @@ static inline s32 Centred(s32 n) {
 /* Draws the note shown, centred line by line.
    Both games. */
 void draw_results_note(void) {
-    char line[0x100];
+    char line[256];
     s32 y;
     char *s;
     s32 n;

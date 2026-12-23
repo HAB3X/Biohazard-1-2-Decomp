@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > copy in netdnas > func_00BB4BE8_1.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BB4BE8_1.c */
 /* netdnas: looks up a cipher by its numeric object identifier, through its short name. */
 
 /* the shared donor headers' names for what this file uses; a comment gives the likely name */

@@ -13,19 +13,21 @@
 #include "options.h"
 #include "job.h"
 #include "actor_f2.h"
+#include "collection_f2.h"
+#include "game_items_room_items_decls.h"
+#include "enums/item_id.h"
+#include "enums/scenario.h"
 
 extern char D_007514B0[];
 extern char D_007514D0[];
 extern char D_007514F0[];
-s32 sprintf(char *buf, const char *fmt, ...);
-ItemSlot *ItemSlot_New(s8 a, u16 place, u16 id);
 
-void func_0058A830(u8 index);
+void RoomItem_SendRemove(u8 index);
 
 /* Loads the room's random placement file for a random variant and, for each group of three {id, count, weight}, rolls
    once and creates the one entry its weight range covers.
    File 2 only. */
-s32 func_00565B10(u16 room) {
+s32 RoomItems_PlaceRandom(u16 room) {
     s32 table;
     s32 left;
     s32 i;
@@ -36,7 +38,7 @@ s32 func_00565B10(u16 room) {
     s32 k;
     s32 r;
     ItemSlot *e;
-    char name[0x40];
+    char name[64];
 
     table = *(u8 *)0x49135A * 4 + (random_number(2) & 3);
     r = random_number(0) % 100;
@@ -70,7 +72,7 @@ s32 func_00565B10(u16 room) {
                         e->itemId = *(u16 *)pick;
                         e->count = pick[2];
                         e->flags = 0x800;
-                        if (e->itemId == 0xA0) {
+                        if (e->itemId == ITEM_TIME_BOMB) {
                             *(s16 *)e->unk26 = *(u8 *)0x3137AC != 0 ? 0x12C : 0x258;
                         }
                     }
@@ -85,8 +87,8 @@ s32 func_00565B10(u16 room) {
 /* Loads the room's fixed placement file and creates an item slot for every entry that names an item; stops when the
    slots run out.
    File 2 only. */
-s32 func_00565CF0(u16 room) {
-    char name[0x40];
+s32 RoomItems_PlaceFixed(u16 room) {
+    char name[64];
     ItemSlot *e;
     s32 lang = *(u8 *)0x49135A + 0x10;
     s32 i;
@@ -119,7 +121,7 @@ s32 func_00565CF0(u16 room) {
             e->itemId = *(u16 *)spot;
             e->count = spot[2];
             e->flags = 0x800;
-            if (e->itemId == 0xA0) {
+            if (e->itemId == ITEM_TIME_BOMB) {
                 *(s16 *)e->unk26 = *(u8 *)0x3137AC != 0 ? 0x12C : 0x258;
             }
         }
@@ -127,14 +129,14 @@ s32 func_00565CF0(u16 room) {
     return 1;
 }
 
-/* In scene 0xF, counts down each item 0x2CF7 that lies in a room and runs func_0058A830 on it at 0 while the session is
-   up.
+/* In scene 0xF, counts down each item 0x2CF7 that lies in a room and runs RoomItem_SendRemove on it at 0 while the
+   session is up.
    File 2 only. */
 void func_00566DA0(void) {
     s32 i;
     ItemSlot *a;
 
-    if (gOptions.scenario == 0xF) {
+    if (gOptions.scenario == SCENARIO_DESPERATE_TIMES) {
         a = gRoomItems;
         for (i = 0; i < 256; i++, a++) {
             if (a->active != 0 && (a->flags & 1) && a->itemId == 0x2CF7) {
@@ -142,7 +144,7 @@ void func_00566DA0(void) {
                     a->count--;
                 }
                 if (is_session_up() != 0 && a->count == 0) {
-                    func_0058A830(i);
+                    RoomItem_SendRemove(i);
                 }
             }
         }

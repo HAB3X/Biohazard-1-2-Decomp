@@ -4,29 +4,17 @@
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_widget.h"
+#include "netwk_lobby_screens.h"
+#include "room_header_f2_decls.h"
 
-extern u16 f2_D_005DE0B0[];
-extern char *D_005DCFE0[];
-extern s32 *D_005DCEE0[];
-extern s32 *D_005DCDA0[];
-extern u8 D_0062E6D5[];
-extern u8 ClassInfo_by39[];
-extern u8 D_008B90AC[];
-extern char f2_D_005F1358[], f2_D_005F1360[], f2_D_0062CAE0[];
-void release_overlay_callback_record(void *);
-void ui_draw_set_size(s32);
-void ui_draw_set_color(s32);
-void draw_lobby_text(s32, s32, s8, void *);
 s32 PlazaTable_GetEntryBar(s32);
-u8 *PlazaTable_GetName(u16 i);
-s32 sprintf(char *, const char *, ...);
 
 /* The room header's task: takes its header number from the header table (0 ends it), then draws each frame what
    the number's top bits ask: 0x8000 the room's text and a line for the chosen class's record (and a second line
    when the record has one), 0x4000 one line from the header text table.
    File 2 only. */
 void draw_header_label(NetWidget *w) {
-    char buf[0x80];
+    char buf[128];
     u16 id;
 
     switch (w->step) {

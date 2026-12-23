@@ -3,11 +3,11 @@
 
 #include "common.h"
 #include "thing.h"
+#include "caterpillar.h"
 
 extern f32 gEnemySpeeds[][3];
 
-s32 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-void Enemy_RunHitReaction(Thing *t, s32 a);
+s32 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 void QueenLeech_StartMotion(Thing *t, s32 a, s32 b, s32 c, f32 d);
 void QueenLeech_ChooseNext(Thing *t, s32 a);
 
@@ -25,7 +25,7 @@ void QueenLeech_Flinch(Thing *t) {
         t->act[2] = 1;
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow][0]) != 0) {
+        if (Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]) != 0) {
             QueenLeech_ChooseNext(t, 0);
         }
         break;

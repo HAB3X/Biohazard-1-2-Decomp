@@ -4,7 +4,7 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_00193240.gcc.c. */
 #define func_00193328 SFX_SetOutZoffset
 #define func_00193420 SFXSET_SetTblPtn
-#define func_00193428 SFXSET_GetTblPtn
+#define func_00193428 AHXSJD_GetTrapDtLen
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 
 /* Sets the offset added to the Z values of the handle's output. */

@@ -55,7 +55,7 @@ Drafts that do not match the game yet: `flPS2DmaInterrupt`.
 | `Brightness_DrawTint` | The brightness option: above 0x80 the screen is brightened (added white), below it darkened |
 | `Fade_DrawFullAndArea` | The frame's screen effects: the full-screen fade (outside the game only), then the area fade over its rectangle |
 | `AreaFade_Start` | Starts area fade `id` (1-based, an index into gFadeAreas): the colour's alpha goes from the area's `from` to its `to` over its `frames`, in the colour ... |
-| `AreaFade_ResetAndClearPause` | Resets the area fade to idle with no target, then clears the pause work |
+| `Fade_ResetAll` | Resets both fades: the area fade goes idle with no target, then clear_fullscreen_fade empties the full-screen fade (gFullscreenFade) |
 | `Letterbox_Update` | Task: each frame moves the black letterbox bars' alpha up (mode 1) or down (mode 2) over their set duration |
 | `Letterbox_SetBars` | Bars of these heights at the top and bottom of the 640x448 screen |
 | `Letterbox_Start` | Starts the bars: they fade in over `frames` (out == 0) or fade out (out != 0) |
@@ -144,16 +144,18 @@ Drafts that do not match the game yet: `Backdrop_UpdateColour`.
 |---|---|
 | `clear_shadow_queue` | Clears the count of drop shadows queued this frame |
 | `Mtx_RotAngles` | Rotates m by three 16-bit angles (x, then y, then z) |
-| `func_00340310` | A rotation matrix from three 16-bit angles |
+| `Mtx_SetAngles` | A rotation matrix from three 16-bit angles |
 | `Mtx_RotAnglesZYX` | Rotates m by three 16-bit angles (flmatRotZYX33's order) |
 | `Vec3_ZeroTinyParts` | out = v with its tiny components set to 0 |
-| `Camera_MoveAndAim` | Moves the camera by unk30 turned by its angles (unk64, unk68), and puts what it looks at unk54 ahead of it |
+| `Camera_MoveAndAim` | Moves the camera by move turned by its angles (angX, angY), and puts what it looks at aimDist ahead of it |
 | `build_view_matrix` | The view matrix from the camera |
 | `Camera_SendToRenderer` | Hands the camera to the renderer |
-| `AdxDelete__Fv` | Clears the effect work and starts the in-game screen's per-frame work: registers its render callbacks and resets the user interface |
+| `Ingame_StartDrawing` | Clears the effect work and starts the in-game screen's per-frame work: registers its render callbacks and resets the user interface |
+| `Ingame_RenderFrame` | Draws one in-game frame: the shadows of players, partners and enemies, the characters and what they hold, shots, effects, the draw callbacks, the brightness ... |
 | `Model_GetSkinWorkArea` | The glow pass n's 8 KiB of the work area (0xFF: the current pass); 0 past 8 |
 | `Camera_SetFixedView` | A fixed camera (D_00358B90 looking at D_00358B9C) |
 | `Character_QueueHeldItemParts` | Queues what a character holds (held + 4) for sorted drawing: each part with a packet group, placed by the bone of the character that anim->alphaXf names for it |
+| `Actor_DrawByKind` | Draws one object by its kind: players, NPCs and enemies through their model parts (with their lights), the room and items through their own routines, and ... |
 | `reset_texture_matrix` | Resets the texture matrix (render state 0x19) to the identity |
 | `apply_part_render_state` | Sets the render states a room part is drawn with: its blend, fog and lighting values, and a's value as the tint (-1 without a) |
 | `draw_room_parts` | Draws a room's shown parts, group by group, each lit at its group's place, with its textures and through its own matrix (or the override pointer's), moved by ... |
@@ -161,9 +163,10 @@ Drafts that do not match the game yet: `Backdrop_UpdateColour`.
 | `draw_enemy_shadow` | An enemy's shadow, unless switched off or out of its draw distance |
 | `Points_RotateAboutCenter` | Turns n points about center by the three angles (0x10000 per turn); with camera set, relative to the view |
 | `draw_picture_with_texture` | Draws the picture p, textured with resource tex when its kind is 2 or 3 |
-| `Effect_QueuePictureDraw` | Queues a light or shadow object's drawing (func_00345E50) unless flag 0x8000: flat ones by depth, the others by place, with flag 0x800 pushed out toward the ... |
-| `queue_drop_shadow` | Makes obj's shadow normals, then queues its shadow at D_003062C0 (func_003479E0 draws the frame's); 0 when 0x10 are queued |
-| `func_003479E0` | Once a frame: draws the queued drop shadows into a packet of their own and queues it |
+| `Effect_QueuePictureDraw` | Queues a light or shadow object's drawing (Effect_DrawQueuedPicture) unless flag 0x8000: flat ones by depth, the others by place, with flag 0x800 pushed out ... |
+| `Effect_DrawQueuedPicture` | Draws a queued picture effect (Effect_QueuePictureDraw queues it): works out its two corners from the frame's anchor and size, its colour and its texture ... |
+| `queue_drop_shadow` | Makes obj's shadow normals, then queues its shadow at D_003062C0 (Shadow_DrawQueued draws the frame's); 0 when 0x10 are queued |
+| `Shadow_DrawQueued` | Once a frame: draws the queued drop shadows into a packet of their own and queues it |
 | `PutGsReg` | Writes one GS register (A+D data, then its number) at the end of the packet |
 | `open_shadow_packet` | Opens the shadow packet (its two tags are filled by SEND_EFFECT_PACKET): draws into the buffer at D_003065E6 and clears it with a full screen sprite |
 | `compute_shadow_normals` | The drop shadow's normals: at each of a strip's first four points, the normal of the face from it to the point 4 on and the next of the four, stored 8 points on |
@@ -174,10 +177,11 @@ Drafts that do not match the game yet: `Backdrop_UpdateColour`.
 | `func_003419D0` | Runs func_001CF590, which is empty in the release |
 | `Math_SafeSqrt` | sqrt that's 0 for 0 |
 | `sqrt_abs` | sqrt of \|x\|, 0 for 0 |
-| `func_00343330` | Draws an effect (a draw callback) |
+| `Effect_DrawCallback` | Draws an effect (a draw callback) |
+| `Character_DrawBlobShadow` | Draws a character's blob shadow (a draw callback): the shadow model's part scaled to the shadow's size and length, turned its way, on the floor under its ... |
 | `Effect_DrawQueuedPart` | Draws one queued part of an effect: its scroll, materials and matrix |
-| `func_003419C0` | Lets go of the movie playing (release_effect_movie) |
-| `build_zyx_rotation_matrix` | A rotation matrix from three 16-bit angles, applied z, y, x (func_00340310 with flmatSetZYX33) |
+| `Effect_ReleaseMovie` | Lets go of the movie playing (release_effect_movie) |
+| `build_zyx_rotation_matrix` | A rotation matrix from three 16-bit angles, applied z, y, x (Mtx_SetAngles with flmatSetZYX33) |
 | `set_texture_matrix_translation` | Sets the texture matrix (render state 0x19) to a translation to pos |
 | `get_env_map_offsets` | The texture offsets (u, v) for an environment map seen on a surface at pos with normal angles rot (0x10000 per turn) |
 | `set_env_map_texture_matrix` | Sets the texture matrix (render state 0x19) to the environment map offsets for angles rot seen from the camera, each multiplied by 5 |
@@ -188,7 +192,7 @@ Drafts that do not match the game yet: `Backdrop_UpdateColour`.
 | `draw_object_model` | Draws an object's own model with its skin matrices, the parts with a render block environment mapped |
 | `draw_object_model_cb` | A drawing callback's wrapper for draw_object_model |
 
-Drafts that do not match the game yet: `Camera_SetDefaults`, `func_00341B80`, `func_003424B0`, `func_003435F0`, `func_00341EB0`, `Character_DrawBlobShadow`, `func_00342740`.
+Drafts that do not match the game yet: `Camera_SetDefaults`, `RoomItem_Draw`, `Model_DrawParts`, `Effect_Draw`.
 
 ### [ingame_f2.c](ingame_f2.c)
 
@@ -197,11 +201,12 @@ Drafts that do not match the game yet: `Camera_SetDefaults`, `func_00341B80`, `f
 | Function | What it does |
 |---|---|
 | `Angle_SinEighthTurns` | sin of an angle in eighths of a turn (as Angle_SinEighthTurns) |
-| `func_003430C0` | sin of a 16-bit angle |
-| `func_00343100` | cos of a 16-bit angle (as func_00340100) |
+| `Angle_Sin16F2` | sin of a 16-bit angle |
+| `Angle_Cos16F2` | cos of a 16-bit angle (as Angle_Cos16) |
 | `Mtx_RotAnglesZYX` | Rotates m by three 16-bit angles (File 2's copy of Mtx_RotAnglesZYX) |
-| `func_00343310` | A rotation matrix from three 16-bit angles (File 2's copy of func_00340310) |
-| `func_003466B0` | Render callback: runs func_00342740 on the callback's argument |
+| `Mtx_SetAnglesF2` | A rotation matrix from three 16-bit angles (File 2's copy of Mtx_SetAngles) |
+| `Ingame_RenderFrameF2` | Draws one in-game frame, File 2's form of Ingame_RenderFrame: the shadows of players, partners and enemies (only of those more than 0x30 opaque), the ... |
+| `Effect_DrawCallbackF2` | Render callback: runs Effect_Draw on the callback's argument |
 
 ### [logo.c](logo.c)
 
@@ -210,12 +215,6 @@ Drafts that do not match the game yet: `Camera_SetDefaults`, `func_00341B80`, `f
 | `Logo_Draw` | Draws boot logo 1, 2 or 3 over the screen |
 | `Loading_DrawPictureThrice` | The "now loading" picture (texture 0, a 256x128 sprite at 368,320) drawn for 3 frames |
 | `Loading_DrawPicture` | Draws the "now loading" picture (texture 0) into the frame being built |
-
-### [mat_build_basis_xy.c](mat_build_basis_xy.c)
-
-| Function | What it does |
-|---|---|
-| `Mat_MakeBasisYAxisYZ` | Builds an orthonormal 4x4 basis matrix: row 0 is a normalised, row 2 is a x b normalised, and row 1 completes the basis |
 
 ### [ordering_table.c](ordering_table.c)
 

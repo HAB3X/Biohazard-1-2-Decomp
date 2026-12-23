@@ -1,10 +1,11 @@
+/* BOTH GAMES | include > drawlist.h */
 #ifndef DRAWLIST_H
 #define DRAWLIST_H
 
 #include "common.h"
 
 /* A double-buffered list of GS packets the game builds each frame (gDrawList the main one,
-   D_0029CCD0 a second one sent straight to the GIF). */
+   gFontDrawList a second one sent straight to the GIF). */
 typedef struct {
     s32 sendNow;           /* 0x00 */
     s32 mode;           /* 0x04: the font (index into D_00216A80) */
@@ -48,7 +49,7 @@ typedef struct {
     u8 unkA8[0xB0 - 0xA8];
 } DrawList;
 
-extern DrawList D_0029CCD0;
+extern DrawList gFontDrawList;
 extern DrawList gDrawList;
 extern DrawList *gTextDrawList;    /* the list text goes to */
 

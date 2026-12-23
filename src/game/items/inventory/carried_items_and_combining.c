@@ -13,35 +13,35 @@
 #include "model.h"
 #include "gamedecl.h"
 #include "item_bank_step.h"
+#include "batch_gameplay_step.h"
+#include "collection_f2.h"
+#include "game_setup.h"
+#include "game_game_flow_decls.h"
+#include "game_items_decls.h"
+#include "game_items_inventory_types.h"
+#include "game_items_room_items_decls.h"
+#include "game_items_inventory_f1_decls.h"
+#include "enums/item_id.h"
 
-typedef struct {
-    s16 with;           /* the other item's id */
-    s16 arg;
-    s16 kind;           /* how they combine (Item_Combine) */
-} ItemCombo;
 extern u8 gItemCombos[0x300];
-extern u32 D_0023BE14;
 
-extern DrawObjFull gPlayers[];
 
-void *memset(void *p, s32 c, u32 n);
 s32 Zone_Free();
 
-void ItemSlot_RemoveObj(u8 i);
-void remove_actor_inventory_reference_and_detach_selected_instances_candidate(DrawObjFull *o, u8 slot);
+void ItemSlot_RemoveActor(u8 i);
+s32 Char_LetGoOfItem(DrawObjFull *o, u8 slot);
 void request_actor_sound_or_class1_remap(DrawObjFull *o, s32 a);
-s16 ItemSlot_GetFullCount(u8 i);
 static ItemInfo *ItemSlot_TypeInfo(ItemSlot *a);
-s8 merge_matching_owned_pair_unless_either_at_capacity_candidate(ItemSlot *a, ItemSlot *b);
-s8 swap_pair_quantities(ItemSlot *a, ItemSlot *b);
-s8 fill_first_quantity(ItemSlot *a, ItemSlot *b);
+s32 ItemSlot_MergePair(ItemSlot *a, ItemSlot *b);
+s32 swap_pair_quantities(ItemSlot *a, ItemSlot *b);
+s32 fill_first_quantity(ItemSlot *a, ItemSlot *b);
 void ItemSlot_ChangeItem(u8 slot, s32 id);
-s8 replace_first_content_and_redistribute_pair_quantities_candidate(ItemSlot *a, ItemSlot *b, s16 arg);
-s8 replace_target_content(ItemSlot *a, ItemSlot *b, s16 arg);
-s32 Item_ApplyBank199Recipe(ItemSlot *a, ItemSlot *b, s32 arg);
-s8 consume_type19a_quantity(ItemSlot *a, ItemSlot *b, s16 arg);
-s8 replace_pair_content_with_reverse_type14_followup_candidate(ItemSlot *a, ItemSlot *b, s16 arg);
-s16 classify_owner_inventory_199_special_resource_recipe_candidate(ItemSlot *a, ItemSlot *b, s16 *arg);
+s32 ItemSlot_ReplaceAndSplitCount(ItemSlot *a, ItemSlot *b, s32 item);
+s32 replace_target_content(ItemSlot *a, ItemSlot *b, s16 arg);
+s32 ItemCombine_UseVinylTape(ItemSlot *a, ItemSlot *b, s32 arg);
+s32 consume_type19a_quantity(ItemSlot *a, ItemSlot *b, s16 arg);
+s32 ItemSlot_ChangeWithFollowUp(ItemSlot *a, ItemSlot *b, s16 arg);
+s16 Item_ClassifyBank199Recipe(ItemSlot *a, ItemSlot *b, s16 *arg);
 void record_local_actor_resource_recipe(s16 kind, s16 arg, s16 x, DrawObjFull *o);
 s8 Item_Combine(u8 ia, u8 ib);
 void queue_actor_weapon_sound_bank(DrawObjFull *o);
@@ -50,17 +50,15 @@ void func_1DABC0(DrawObjFull *o);
 #endif
 void ItemSlot_Remove(u8 i);
 void ItemSlot_SetItem(ItemSlot *e, s16 id);
-s32 ItemObj_Free(ItemObj *o);
-ItemObj *ItemObj_New(s32 id, s32 a);
 
 /* Removes item slot i's thing and pick-up area.
    Both games. */
-void ItemSlot_RemoveObj(u8 i) {
+void ItemSlot_RemoveActor(u8 i) {
     ItemSlot *e = &gRoomItems[i];
 
     if (e->active != 0) {
         if (e->obj != NULL) {
-            ItemObj_Free(e->obj);
+            ItemActor_Free(e->obj);
             e->obj = NULL;
         }
         if (e->proxy != 0) {
@@ -70,17 +68,16 @@ void ItemSlot_RemoveObj(u8 i) {
     }
 }
 
-/* Takes item slot i out of play: ItemSlot_RemoveObj, and flag 0x20000 cleared.
+/* Takes item slot i out of play: ItemSlot_RemoveActor, and flag 0x20000 cleared.
    Both games. */
 void ItemSlot_PutAway(u8 i) {
     ItemSlot *e = &gRoomItems[i];
 
     if (e->active != 0) {
-        ItemSlot_RemoveObj(i);
+        ItemSlot_RemoveActor(i);
         e->flags &= ~0x20000;
     }
 }
-void ItemSlot_Free(u8 i);
 s32 Item_CanTake(u16 who, u8 item);
 
 /* Combine kind: b's count tops up a's stack; 1, or 3 when b is used up (0: a is full already).
@@ -115,7 +112,7 @@ s8 Combine_TopUp(ItemSlot *a, ItemSlot *b) {
 #ifdef VERSION_F2
 /* Combine kind (File 2 only): b adds 8 to a's stack, up to a full one, and is used up (3); 0 when a is full already.
    File 2 only. */
-s32 func_00587F40(ItemSlot *a, ItemSlot *b) {
+s32 ItemCombine_AddEight(ItemSlot *a, ItemSlot *b) {
     s32 r = 0;
     s16 max = ItemSlot_TypeInfo(a)->max;
 
@@ -133,11 +130,12 @@ extern u16 gRoomItemId[];
 
 /* Takes the item in slot i out of the room when it is one of the three single-use ids (0x2CF7, 0x2B01, 0xA1).
    File 2 only. */
-void func_0058A890(u16 i) {
+void RoomItem_RemoveSingleUse(u16 i) {
     ItemSlot *e = &gRoomItems[i];
 
-    if (e->active != 0 && (gRoomItemId[i * 0x1E] == 0x2CF7 || gRoomItemId[i * 0x1E] == 0x2B01 || gRoomItemId[i * 0x1E] == 0xA1)) {
-        ItemSlot_RemoveObj((u8)i);
+    if (e->active != 0 && (gRoomItemId[i * 0x1E] == 0x2CF7 || gRoomItemId[i * 0x1E] == 0x2B01
+            || gRoomItemId[i * 0x1E] == 0xA1)) {
+        ItemSlot_RemoveActor((u8)i);
         ItemSlot_Free((u8)i);
     }
 }
@@ -168,9 +166,9 @@ s8 Combine_ChangeKeep(ItemSlot *a, ItemSlot *b, s32 arg) {
     return r;
 }
 
-/* NOT USED BY FILE 2: its own is in game/items/inventory/inventory_13_f2.c. */
+/* NOT USED BY FILE 2: its own is in game/items/inventory/item_combine_lookup_f2.c. */
 /* How items a and b combine (and its arg): character 4 carrying both has her own ways for some
-   (classify_owner_inventory_199_special_resource_recipe_candidate); else a's entries in gItemCombos. 0: they don't.
+   (Item_ClassifyBank199Recipe); else a's entries in gItemCombos. 0: they don't.
    File 1 only. */
 s16 Item_FindCombine(ItemSlot *a, ItemSlot *b, s16 *arg) {
     s16 kind = 0;
@@ -189,15 +187,15 @@ s16 Item_FindCombine(ItemSlot *a, ItemSlot *b, s16 *arg) {
     if ((u16)a->owner < 5 && (u16)b->owner < 5 && gPlayers[(u16)a->owner - 1].character == 4 &&
         gPlayers[(u16)b->owner - 1].character == 4) {
         switch (a->itemId) {
-        case 0x1C:
-        case 0x66:
-        case 0x67:
-        case 0x6A:
-        case 0x6F:
-        case 0x76:
-        case 0x1C2:
-        case 0x1C7:
-            kind = classify_owner_inventory_199_special_resource_recipe_candidate(a, b, arg);
+        case ITEM_PESTICIDE_SPRAY:
+        case ITEM_KITCHEN_KNIFE:
+        case ITEM_IRON_PIPE:
+        case ITEM_LONG_POLE:
+        case ITEM_WOODEN_STICK:
+        case ITEM_CONCRETE_PIECE:
+        case ITEM_LIGHTER:
+        case ITEM_BATTERY:
+            kind = Item_ClassifyBank199Recipe(a, b, arg);
             if (kind != 0) {
                 return kind;
             }
@@ -219,10 +217,11 @@ s16 Item_FindCombine(ItemSlot *a, ItemSlot *b, s16 *arg) {
     return kind;
 }
 
-/* Spends one of the herb case's charges (item 0x199) in the owner's inventory, turns a into item arg and uses b up;
+/* Spends one charge of the vinyl tape (item 0x199, ITEM_VINYL_TAPE) the owner carries, turns a into item arg and uses
+   b up;
    3 when it did. Item 0x1D keeps the count of whichever of the two was item 0x1C.
    File 1 only. */
-s32 Item_ApplyBank199Recipe(ItemSlot *a, ItemSlot *b, s32 arg) {
+s32 ItemCombine_UseVinylTape(ItemSlot *a, ItemSlot *b, s32 arg) {
     s32 r = 0;
     s16 count = 1;
     s32 i;
@@ -241,10 +240,10 @@ s32 Item_ApplyBank199Recipe(ItemSlot *a, ItemSlot *b, s32 arg) {
             if (n != 0) {
                 ItemSlot *s = &gRoomItems[n];
 
-                if (s->active != 0 && s->itemId == 0x199 && s->count > 0) {
+                if (s->active != 0 && s->itemId == ITEM_VINYL_TAPE && s->count > 0) {
                     s->count--;
                     if (s->count <= 0) {
-                        remove_actor_inventory_reference_and_detach_selected_instances_candidate(o, o->extraItems[i]);
+                        Char_LetGoOfItem(o, o->extraItems[i]);
                         ItemSlot_UseUp(o->extraItems[i]);
                     }
                     break;
@@ -252,7 +251,7 @@ s32 Item_ApplyBank199Recipe(ItemSlot *a, ItemSlot *b, s32 arg) {
             }
         }
         if (k == 0x1D) {
-            if (a->itemId == 0x1C) {
+            if (a->itemId == ITEM_PESTICIDE_SPRAY) {
                 count = a->count;
             } else {
                 count = b->count;
@@ -308,7 +307,7 @@ s8 Item_Combine(u8 ia, u8 ib) {
             }
             break;
         case 3:
-            r = merge_matching_owned_pair_unless_either_at_capacity_candidate(a, b);
+            r = ItemSlot_MergePair(a, b);
             break;
         case 4:
             r = Combine_ChangeUseUp(a, b, arg);
@@ -323,10 +322,10 @@ s8 Item_Combine(u8 ia, u8 ib) {
             }
             break;
         case 7:
-            r = replace_first_content_and_redistribute_pair_quantities_candidate(a, b, arg);
+            r = ItemSlot_ReplaceAndSplitCount(a, b, arg);
             break;
         case 8:
-            r = replace_first_content_and_redistribute_pair_quantities_candidate(b, a, arg);
+            r = ItemSlot_ReplaceAndSplitCount(b, a, arg);
             if (r == 3) {
                 r = 2;
             }
@@ -361,7 +360,7 @@ s8 Item_Combine(u8 ia, u8 ib) {
             r = replace_target_content(b, a, arg);
             break;
         case 17:
-            r = Item_ApplyBank199Recipe(a, b, arg);
+            r = ItemCombine_UseVinylTape(a, b, arg);
             break;
         case 18:
             r = consume_type19a_quantity(a, b, arg);
@@ -373,7 +372,7 @@ s8 Item_Combine(u8 ia, u8 ib) {
             }
             break;
         case 20:
-            r = replace_pair_content_with_reverse_type14_followup_candidate(a, b, arg);
+            r = ItemSlot_ChangeWithFollowUp(a, b, arg);
             break;
         case 22:
             r = Combine_TopUp(a, b);
@@ -400,13 +399,13 @@ s8 Item_Combine(u8 ia, u8 ib) {
 }
 #endif
 
-/* Uses up the carried item in slot i (ItemSlot_RemoveObj, and its thing).
+/* Uses up the carried item in slot i (ItemSlot_RemoveActor, and its thing).
    Both games. */
 void ItemSlot_UseUp(u8 i) {
     ItemSlot *e = &gRoomItems[i];
 
     if (e->active != 0 && (u16)e->owner != 0) {
-        ItemSlot_RemoveObj(i);
+        ItemSlot_RemoveActor(i);
         ItemSlot_Free(e->index);
     }
 }
@@ -422,9 +421,9 @@ ItemObj *ItemSlot_ShowInHand(u8 i) {
     if (!((u16)e->owner > 0)) {
         return NULL;
     }
-    ItemSlot_RemoveObj(i);
+    ItemSlot_RemoveActor(i);
     e->flags |= 0x20000;
-    e->obj = ItemObj_New(e->itemId, 0);
+    e->obj = ItemActor_New(e->itemId, 0);
     if (e->obj != NULL) {
         ((ItemObj *)e->obj)->flags = e->flags;
         ((ItemObj *)e->obj)->index = i;
@@ -460,7 +459,7 @@ s8 ItemSlot_PickUp(u8 i, u16 who) {
     e->flags &= ~0x400;
     e->unk2C = ItemSlot_TypeInfo(e)->unkC + 2;
     if (e->obj != NULL) {
-        ItemObj_Free(e->obj);
+        ItemActor_Free(e->obj);
         e->obj = NULL;
     }
     if (e->proxy != 0) {
@@ -481,7 +480,7 @@ void ItemSlot_Remove(u8 i) {
             ItemSlot_UseUp(i);
         } else {
             if (e->obj != NULL) {
-                ItemObj_Free(e->obj);
+                ItemActor_Free(e->obj);
                 e->obj = NULL;
             }
             if (e->proxy != 0) {
@@ -532,13 +531,11 @@ s8 Combine_ChangeRemove(ItemSlot *a, ItemSlot *b, s16 arg) {
     }
     return r;
 }
-void func_005AE8E0(ItemObj *o);
+void Item_SpawnSlotEffects(ItemObj *o);
 
-s32 is_locally_controlled_actor(DrawObjFull *o);
-void trigger_scenario_event(s32 op);
-void route_resource_operation_state_message_candidate(u16 a, u8 b, u8 c);
+void Item_SendOperation(u16 a, u8 b, u8 c);
 void ItemSlot_UseOne(DrawObjFull *o, s32 slot);
-s32 remove_compact_and_destroy_actor_resource_candidate(DrawObjFull *o, s32 slot);
+void ItemSlot_UseUpAndCloseGap(DrawObjFull *o, u16 slot);
 
 /* Slot e's item type (the empty one, gItemInfo[0x80], for none). It is static and defined here, after every
    function of the file that sits below it in the original, so the compiler knows which registers it leaves alone
@@ -556,7 +553,7 @@ static ItemInfo *ItemSlot_TypeInfo(ItemSlot *e) {
 
 /* Uses one of the item the actor holds in its four hand slots when the item can be used up, and tells the others.
    Both games. */
-void consume_matching_primary_inventory(DrawObjFull *o, u16 item) {
+void Char_UseItemById(DrawObjFull *o, u16 item) {
     s32 i;
     ItemSlot *it;
     u8 id;
@@ -575,7 +572,7 @@ void consume_matching_primary_inventory(DrawObjFull *o, u16 item) {
                 if ((ItemSlot_TypeInfo(it)->flags & 0x40000) == 0) {
                     return;
                 }
-                route_resource_operation_state_message_candidate(it->index, ((u8 *)o)[3], 0);
+                Item_SendOperation(it->index, ((u8 *)o)[3], 0);
                 ItemSlot_UseOne(o, it->index);
                 break;
             }
@@ -586,7 +583,7 @@ void consume_matching_primary_inventory(DrawObjFull *o, u16 item) {
 /* NOT USED BY FILE 2: its own is in game/items/inventory/inventory_2_f2.c. */
 /* Takes the first copy of an item out of an actor's inventory, tells the others and frees its slot.
    File 1 only. */
-void destroy_first_matching_inventory_content(DrawObjFull *o, u16 item) {
+void Char_ConsumeItemById(DrawObjFull *o, u16 item) {
     s32 i;
     ItemSlot *it;
     u8 id;
@@ -599,8 +596,8 @@ void destroy_first_matching_inventory_content(DrawObjFull *o, u16 item) {
         if (id != 0) {
             it = &gRoomItems[id];
             if (it->itemId == item) {
-                route_resource_operation_state_message_candidate(it->index, ((u8 *)o)[3], 2);
-                remove_compact_and_destroy_actor_resource_candidate(o, it->index);
+                Item_SendOperation(it->index, ((u8 *)o)[3], 2);
+                ItemSlot_UseUpAndCloseGap(o, it->index);
                 return;
             }
         }
@@ -611,8 +608,8 @@ void destroy_first_matching_inventory_content(DrawObjFull *o, u16 item) {
             if (id != 0) {
                 it = &gRoomItems[id];
                 if (it->itemId == item) {
-                    route_resource_operation_state_message_candidate(it->index, ((u8 *)o)[3], 2);
-                    remove_compact_and_destroy_actor_resource_candidate(o, it->index);
+                    Item_SendOperation(it->index, ((u8 *)o)[3], 2);
+                    ItemSlot_UseUpAndCloseGap(o, it->index);
                     return;
                 }
             }
@@ -667,11 +664,11 @@ s32 replace_depleted_owned_resource(u8 slot, DrawObjFull *o) {
                     if ((s8)((ItemObj *)it->obj)->modelLoaded == 1) {
 #ifdef VERSION_F2
                         if (ItemSlot_TypeInfo(it)->flags & 0x02000000) {
-                            func_005AE8E0(it->obj);
+                            Item_SpawnSlotEffects(it->obj);
                             request_actor_sound_or_class1_remap(o, 5);
                         }
 #else
-                        func_005AE8E0(it->obj);
+                        Item_SpawnSlotEffects(it->obj);
                         request_actor_sound_or_class1_remap(o, 5);
 #endif
                     }
@@ -679,7 +676,7 @@ s32 replace_depleted_owned_resource(u8 slot, DrawObjFull *o) {
                 ItemSlot_SetItem(it, alt);
 #ifdef VERSION_F2
                 if (alt == 0x1C2 && it->obj != NULL) {
-                    ItemSlot_RemoveObj(slot);
+                    ItemSlot_RemoveActor(slot);
                 }
                 it->count = ItemSlot_GetFullCount(slot);
                 func_1DABC0(o);
@@ -697,7 +694,8 @@ s32 replace_depleted_owned_resource(u8 slot, DrawObjFull *o) {
 /* Here rather than in items.c so that the static ItemSlot_TypeInfo above is known to the compiler. */
 extern u8 D_0048AC10[];
 
-/* match: the zero-fill is a helper of the file's own, inlined with its null test.
+/* Fills size bytes at p with zero; nothing when p is null.
+   match: the zero-fill is a helper of the file's own, inlined with its null test.
    Both games. */
 static inline void ClearBytes(u8 *p, s32 size) {
     if (p != NULL) {
@@ -716,7 +714,7 @@ typedef struct {
 /* Takes id out of bank's list of 8 resource ids and regroups the rest by kind (4 kinds, at most 12 kept). 1 when
    id was in the list.
    Both games. */
-s8 remove_resource_id_and_regroup_auxiliary_list_candidate(s8 bank, u8 id) {
+s8 Item_RemoveFromBankList(s8 bank, u8 id) {
     u8 ids[4][8];
     s32 n[4];
     s8 found = 0;
@@ -757,7 +755,7 @@ s8 remove_resource_id_and_regroup_auxiliary_list_candidate(s8 bank, u8 id) {
 /* Regroups bank's 8 resource ids by kind (kinds 3 down to 0, at most 12) and returns how many there are. File 2 keeps
    only the ids of items the bank's character owns.
    Both games. */
-s32 regroup_active_auxiliary_resource_list_and_return_count_candidate(s8 bank) {
+s32 Item_RegroupBankList(s8 bank) {
     u8 ids[4][8];
     s32 n[4];
     s32 i, j, k;
@@ -773,11 +771,11 @@ s32 regroup_active_auxiliary_resource_list_and_return_count_candidate(s8 bank) {
         s = list->id[i];
         if (s != 0) {
             e = &gRoomItems[s];
+            if (e->active != 0
 #ifdef VERSION_F2
-            if (e->active != 0 && e->owner == bank + 1) {
-#else
-            if (e->active != 0) {
+                && e->owner == bank + 1
 #endif
+            ) {
                 kind = ItemSlot_TypeInfo(e)->unk15[0];
                 ids[kind][n[kind]] = s;
                 n[kind]++;

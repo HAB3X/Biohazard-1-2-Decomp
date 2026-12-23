@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > R_time_import.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > R_time_import.c */
 /* NETHTTP.BIN: two of RCOM's time functions that call an installed hook, 0 without one.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpvhook.c. */
 

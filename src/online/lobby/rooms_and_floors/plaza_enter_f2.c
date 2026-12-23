@@ -5,26 +5,11 @@
 #include "netwk_front.h"
 #include "netwk_f2.h"
 #include "options.h"
+#include "keyboard_functions.h"
+#include "netwk_message_boxes.h"
+#include "online_lobby_rooms_and_floors_decls.h"
+#include "plaza_enter_f2_decls.h"
 
-extern NetPlazaInfo f2_D_0062CAE0[];
-extern u8 ClassInfo_by39[];
-
-void fade_screen_in(s32, s32);
-void PlazaList_Build(void);
-s32 input_pressed(s32);
-void request_bank12_sound_by_event(s32);
-void request_modal_close_by_id_or_all_marker(s32);
-void create_predefined_modal_text_callback(s32);
-void create_modal_for_tagged_text(s32, char *);
-void start_request_timeout(void);
-s32 wait_request_or_leave(void);
-s32 cnLbc_CheckInFloorOrder(s32);
-void cnLBS_PlazaEntry(u16, void *);
-void PlazaList_TakeEntryAnswer();
-u8 PlazaTable_GetKind(u16);
-s8 PlazaTable_GetEntryBar(u16 i);
-s8 PlazaTable_GetByte2(u16);
-s32 FloorEntry_AskQuestion(NetF2Work *, s32);
 s32 PlazaList_CheckEntry(NetF2Work *w, s32 n);
 
 /* Screen step of the floor list: moves the cursor over the ten floors (two columns of five), enters the chosen
@@ -133,7 +118,7 @@ s32 PlazaList_CheckEntry(NetF2Work *w, s32 n) {
 
     switch (w->step3) {
     case 0:
-        if (f2_D_0062CAE0[n].unkE != 3) {
+        if (f2_D_0062CAE0[n].status != 3) {
             return -1;
         }
         k = PlazaTable_GetEntryBar(n);

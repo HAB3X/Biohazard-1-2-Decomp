@@ -21,6 +21,7 @@
 #include "rwork.h"
 #include "sce.h"
 #include "player_movement.h"
+#include "enums/actor_type.h"
 
 
 /* Step table entry 9 (backing away). For a player, in order: confirm while busy, the condition change (for
@@ -29,28 +30,28 @@
    the one it links.
    File 2 only. */
 s32 Char_ChooseActionBackingAway_f2(DrawObjFull *o) {
-    if (o->type == 0 && Char_CheckConfirmWhileBusy(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckConfirmWhileBusy(o)) {
         return 1;
     }
     if (Char_CheckConditionChange(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckObstacle(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckObstacle(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckAim(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckAim(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckQuickTurn(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckQuickTurn(o)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckTurn(o, 0)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckTurn(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckBackAwayRelease(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckBackAwayRelease(o)) {
         return 1;
     }
     return 0;
@@ -60,7 +61,7 @@ s32 Char_ChooseActionBackingAway_f2(DrawObjFull *o) {
    started an action.
    File 2 only. */
 s32 Char_CheckZonesInStep16(DrawObjFull *o) {
-    if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
     return 0;
@@ -69,7 +70,7 @@ s32 Char_CheckZonesInStep16(DrawObjFull *o) {
 /* Step table entry 0x39: for a player, runs Char_CheckZonesAndIdle. Returns 1 when that started an action.
    File 2 only. */
 s32 Char_CheckZonesInStep39_f2(DrawObjFull *o) {
-    if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
     return 0;
@@ -84,11 +85,11 @@ s32 Char_CheckStep2CInterrupt_f2(DrawObjFull *o) {
         if (o->moveSum[2] - o->rootMove[2] <= 0.0f && (o->ctrl.cur & 0xF3F)) {
             o->motionPassed |= 0x20;
             o->motionKind = 0;
-            o->unk548 &= ~1;
+            o->actionFlags &= ~1;
             Char_StartActionSub(o, 1, 0, 1);
             Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            activate_actor_animation_track_banks(o);
-            serialize_actor_state_message_candidate(o, 1);
+            Actor_SetTrackRestartMarks(o);
+            Char_SendUpdate(o, 1);
             Char_RunAction(o);
             return 1;
         }
@@ -101,10 +102,10 @@ s32 Char_CheckStep2CInterrupt_f2(DrawObjFull *o) {
    one starts.
    File 2 only. */
 s32 Char_ChooseActionReadyBackingAway_f2(DrawObjFull *o) {
-    if (o->type == 0 && Char_CheckObstacle(o) != 0) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckObstacle(o) != 0) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckZonesAndIdle(o) != 0) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o) != 0) {
         return 1;
     }
     if (!(o->status & 0x28) && (o->ctrl.pressed & CTRL_AIM_ANY)) {
@@ -115,7 +116,7 @@ s32 Char_ChooseActionReadyBackingAway_f2(DrawObjFull *o) {
         Char_StartAction(o, 1, 0x5A);
         return 1;
     }
-    if (o->type == 0 && Char_CheckTurn(o, 1) != 0) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckTurn(o, 1) != 0) {
         return 1;
     }
     if (!(o->ctrl.cur & CTRL_BACK)) {
@@ -130,10 +131,10 @@ s32 Char_ChooseActionReadyBackingAway_f2(DrawObjFull *o) {
    step 1. Returns 1 once one starts.
    File 2 only. */
 s32 Char_ChooseActionReadyTurnBackAway_f2(DrawObjFull *o) {
-    if (o->type == 0 && Char_CheckObstacle(o) != 0) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckObstacle(o) != 0) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckZonesAndIdle(o) != 0) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o) != 0) {
         return 1;
     }
     if (!(o->status & 0x28) && (o->ctrl.pressed & CTRL_AIM_ANY)) {
@@ -144,7 +145,7 @@ s32 Char_ChooseActionReadyTurnBackAway_f2(DrawObjFull *o) {
         Char_StartAction(o, 1, 0x4A);
         return 1;
     }
-    if (o->type == 0 && Char_CheckTurn(o, 1) != 0) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckTurn(o, 1) != 0) {
         return 1;
     }
     if (o->ctrl.cur & CTRL_BACK) {
@@ -176,7 +177,7 @@ s32 Char_WaitForServerAnswer(DrawObjFull *o) {
     case 2:
         if (o->act[3] == 1) {
             o->act[2] = 3;
-            serialize_actor_state_message_candidate(o, 1);
+            Char_SendUpdate(o, 1);
             return 1;
         }
         if (o->timer0 != 0) {
@@ -184,10 +185,10 @@ s32 Char_WaitForServerAnswer(DrawObjFull *o) {
         }
         if (o->timer0 == 0 || o->act[3] == 2) {
             o->motionKind = 0;
-            o->unk548 &= ~1;
+            o->actionFlags &= ~1;
             Char_StartActionSub(o, 1, 0, 1);
             Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            activate_actor_animation_track_banks(o);
+            Actor_SetTrackRestartMarks(o);
             return 1;
         }
         break;
@@ -203,7 +204,7 @@ s32 Char_CheckBackAwayRelease(DrawObjFull *o) {
     s32 flags = o->ctrl.cur;
     u8 row;
 
-    if (!(flags & 2)) {
+    if (!(flags & CTRL_BACK)) {
         switch (o->motionKind) {
         case 3:
         case 1:

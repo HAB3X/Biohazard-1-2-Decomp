@@ -6,16 +6,16 @@
 #include "common.h"
 
 extern u8 Job_Clear[];
-extern u8 clear_actor_transient_command_and_restore_saved_word_candidate[];
-extern u8 clear_actor_transient_command_then_set_secondary6f_and_snapshot_candidate[];
-extern u8 conditionally_set_actor_secondary_e0_from_type2b_and_state6d_candidate[];
-extern u8 enter_actor_action_one_d7[];
+extern u8 Player_CancelForReaction[];
+extern u8 Npc_CancelAndStartAction1Step6F[];
+extern u8 Npc_StartAction1StepE0From6D[];
+extern u8 Player_StartGrabbed[];
 extern u8 Effect_FreePartsAndSlotAF2[];
 extern u8 Effect_StartWithNoMotion[];
 extern u8 func_00547AA0[];
 extern u8 Effect_FreePartsAndSlotCF2[];
 extern u8 func_005488D0[];
-extern u8 func_00548970[];
+extern u8 Effect_WaitThenShow[];
 extern u8 func_005489B0[];
 extern u8 Char_StartStepD9F2[];
 extern u8 Reaction23_EnterStepDA[];
@@ -48,7 +48,7 @@ extern u8 func_00601C10[];
 extern u8 Reaction2B_EnterStepB9[];
 extern u8 func_006A3EF0[];
 extern u8 func_006A3F40[];
-extern u8 func_006DEF10[];
+extern u8 Char_ResetToStart[];
 extern u8 func_006E6180[];
 extern u8 func_006E6310[];
 extern u8 func_006E63C0[];
@@ -66,16 +66,16 @@ extern u8 func_006E7510[];
 extern u8 func_006E75A0[];
 extern u8 func_006E78B0[];
 extern u8 func_006E7AA0[];
-extern u8 func_006E7BD0[];
+extern u8 Job_PlacePlayerAtProxy[];
 extern u8 func_00712A00[];
 extern u8 initialize_actor_zero_health_flags[];
 extern u8 restore_actor_saved_transform[];
 extern u8 set_actor_action_one_secondary_0[];
-extern u8 set_actor_action_one_secondary_0_snapshot_and_publish_selector_1_005F4C70[];
-extern u8 set_actor_action_one_secondary_2e_variant_0_and_snapshot[];
-extern u8 set_actor_action_one_secondary_2e_variant_1_and_snapshot[];
-extern u8 set_actor_ad5_selected_action_snapshot_and_publish_selector_three_candidate[];
-extern u8 set_actor_command_pending_flag_and_global_notification_byte[];
+extern u8 Npc_StartAction1Step0AndTell[];
+extern u8 Npc_StartAction1Step2ESub0[];
+extern u8 Npc_StartAction1Step2ESub1[];
+extern u8 Npc_StartAction1AtSelectedStep[];
+extern u8 Npc_MarkCommandPending[];
 extern u8 set_actor_secondary8c_or8d[];
 
 #endif

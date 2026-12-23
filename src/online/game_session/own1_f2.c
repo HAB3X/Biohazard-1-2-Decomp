@@ -1,16 +1,10 @@
 /* FILE 2 ONLY | online > game session > own1_f2.c */
 /* File 2's own functions in this overlay (no File 1 twin). A function whose role is unknown keeps its address name. */
 #include "common.h"
-
-extern s32 D_0024B538;
-extern s32 D_0024B53C;
-extern s8 D_0024B540;
-extern s8 D_0024B541;
-extern s32 D_0024B544;
-extern s32 D_008B4C40[];
-extern s32 lbShop[];
-s32 func_1C17D0(s32);
-s32 memset(s32 *, s32, s32);
+#include "shared_decls.h"
+#include "online_game_session_f2_decls.h"
+#include "own1_f2_decls.h"
+char *func_1C17D0(s32 kind);
 
 /* Stores two values.
    File 2 only. */
@@ -26,20 +20,20 @@ void func_007D4ED0(s8 *first, s8 *second) {
     *second = D_0024B541 - 1;
 }
 
-/* Passes bits 12 to 15 of flags to func_1C17D0 (0 when they are 8 or more).
+/* Returns the name func_1C17D0 gives for bits 12 to 15 of flags (for 0 when they are 8 or more).
    File 2 only. */
-void func_007D66D0(s32 flags) {
+char *func_007D66D0(s32 flags) {
     u32 mode = (flags & 0xF000) >> 12;
 
     if (mode >= 8) {
         mode = 0;
     }
-    func_1C17D0(mode);
+    return func_1C17D0(mode);
 }
 
-/* Clears the lobby shop slots and the buffers beside them.
+/* Clears the four match player slots (lbShop) and the buffers beside them.
    File 2 only. */
-void reset_lobby_shop(void) {
+void MatchPlayer_ClearAll(void) {
     memset(lbShop, 0, 0x90);
     D_0024B53C = 0;
     D_0024B538 = 0;

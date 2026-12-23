@@ -1,5 +1,6 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > ber_wrappers_f2.c */
+/* Source: decompiled for this project from the game's code; no donor. */
 /* INSDNAS.BIN (File 2): the old BER interface: wrappers that translate the status of the new BER and DER routines
    (_A_BSafeError) and small converters; the same code as netdnas's ber_wrappers.c. */
 

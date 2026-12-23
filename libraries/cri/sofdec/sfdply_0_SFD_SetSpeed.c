@@ -9,7 +9,7 @@
 int SFD_SetSpeed(void *sfd, int value) {
     SfdPly *h = sfd;
     if (SFLIB_CheckHn(h) != 0) {
-        return sfd_ReportError(0, 0xFF000144);
+        return SFLIB_SetErr(0, 0xFF000144);
     }
     SFTIM_SetSpeed(h, value);
     SFAOAP_SetSpeed(h, value);

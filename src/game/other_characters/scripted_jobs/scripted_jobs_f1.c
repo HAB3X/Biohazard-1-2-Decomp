@@ -8,28 +8,27 @@
 #include "gamedecl.h"
 #include "effect.h"
 #include "item.h"
+#include "actor_step.h"
+#include "caterpillar_init_f1.h"
+#include "game_setup.h"
+#include "other_characters_scripted_jobs_decls.h"
+#include "characters_scripted_jobs_file_types.h"
+#include "enums/character.h"
 
-extern DrawObjFull gPlayers[];
-extern u32 D_0023BE14;
 extern Vec3 D_006FB6B8;
 extern u16 D_0048AFEC[];
-extern u32 gEventFlags[];
 s32 test_near_script_position(Thing *t);
 f32 Char_GetDistance(Thing *o, f32 *pos);
-void queue_actor_control_publication_mode_candidate(Thing *t, u8 kind);
-void pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(Thing *t, u8 kind);
-void Npc_FollowPlayer(Npc *n);
+void Npc_QueueTransitionMessage(Thing *t, u8 kind);
+void Npc_SendActionToOthers(Thing *t, u8 kind);
 
 extern Vec3 D_006FB678;
-typedef struct {
-    Vec3 v[3];
-} Pos3;
 typedef struct {
     u8 pad[0xFB7];
     u8 held;
     s8 heldB;
-} HeldView;
-extern Pos3 D_006FB690;
+} ScriptedHeldView;
+extern ScriptedPos3 D_006FB690;
 void Npc_WalkTo(Thing *t, f32 *pos);
 
 /* The fields of an actor that runs a scripted motion. */
@@ -65,13 +64,13 @@ static inline void SetActorMode(Thing *t, MotionView *v, u8 mode) {
 
 /* Tells whether an active player of kind 1 is in the same room as the actor and has none of the flags 0x1F0.
    File 1 only. */
-s32 test_active_roster_record_id_one_in_same_room_without_ba0_1f0_candidate(Thing *t) {
+s32 test_character_one_present_in_room(Actor *t) {
     DrawObjFull *r;
     u32 i;
 
     r = gPlayers;
     for (i = 0; i < D_0023BE14; i++, r++) {
-        if (r->active != 0 && r->character == 1 && r->room == t->scenario && !(r->status & 0x1F0)) {
+        if (r->active != 0 && r->character == CHARACTER_MARK && r->room == t->room && !(r->status & 0x1F0)) {
             return 1;
         }
     }
@@ -80,7 +79,7 @@ s32 test_active_roster_record_id_one_in_same_room_without_ba0_1f0_candidate(Thin
 
 /* 1 when the script position test passes, or when bit 3 of gEventFlags is set and bit 17 is clear.
    File 1 only. */
-s32 test_script_position_or_global_flag8_without_flag20000_candidate(Thing *t) {
+s32 test_near_position_or_event_flag8(Thing *t) {
     u32 v;
 
     if (test_near_script_position(t) != 0) {
@@ -115,9 +114,9 @@ s32 test_near_script_position(Thing *t) {
 /* Walks the actor to the idx-th of three fixed script positions (D_006FB690), kept as its goal at 0x1124; unless flag
    0x80000 is set it also shows the actor and, when its way changes to 1, clears its action.
    File 1 only. */
-void steer_actor_toward_indexed_fixed_script_position_candidate(Thing *t, s32 idx) {
-    Pos3 p = D_006FB690;
-    HeldView *v = (HeldView *)t;
+void Npc_WalkToScriptPosition(Thing *t, s32 idx) {
+    ScriptedPos3 p = D_006FB690;
+    ScriptedHeldView *v = (ScriptedHeldView *)t;
 
     FIELD(t, f32, 0x1124) = p.v[idx].x;
     FIELD(t, f32, 0x1128) = p.v[idx].y;
@@ -153,7 +152,7 @@ void start_scripted_motion(Thing *t, s32 kind) {
         }
         v->pending = 1;
         SetActorMode(t, v, 0xD);
-        queue_actor_control_publication_mode_candidate(t, 1);
+        Npc_QueueTransitionMessage(t, 1);
         v->phase = 1;
         /* fall through */
     case 1:
@@ -166,15 +165,15 @@ void start_scripted_motion(Thing *t, s32 kind) {
 /* Within 250 units of the fixed script position: queues the publication mode and finishes; otherwise, unless bit 3 of
    D_0048AFEC is set, publishes the actor transition.
    File 1 only. */
-s32 complete_script_phase_near_fixed_position_or_publish_when_bit8_clear_candidate(Thing *t) {
+s32 finish_near_point_or_send_to_others(Thing *t) {
     Vec3 p = D_006FB6B8;
 
     if (250.0f > Char_GetDistance(t, (f32 *)&p)) {
-        queue_actor_control_publication_mode_candidate(t, 1);
+        Npc_QueueTransitionMessage(t, 1);
         return 1;
     }
     if (!(D_0048AFEC[0] & 8)) {
-        pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(t, 1);
+        Npc_SendActionToOthers(t, 1);
         return 1;
     }
     return 0;
@@ -182,6 +181,6 @@ s32 complete_script_phase_near_fixed_position_or_publish_when_bit8_clear_candida
 
 /* Calls Npc_FollowPlayer with its arguments.
    File 1 only. */
-void tail_follow_script_roster_target_6bcba0(Npc *n) {
+void Npc_StepFollowPlayer(Npc *n) {
     Npc_FollowPlayer(n);
 }

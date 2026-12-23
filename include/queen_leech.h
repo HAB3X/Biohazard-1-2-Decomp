@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > queen_leech.h */
 #ifndef QUEEN_LEECH_H
 #define QUEEN_LEECH_H
 
@@ -20,7 +21,7 @@ typedef struct {
 
 extern u8 gFrameStep;
 extern u8 D_006FB960[16];
-extern JointSwing D_00720130[16];
+extern JointSwing gQueenLeechSwings[16];
 
 void QueenLeech_InitTailSwing(Enemy *t);
 void QueenLeech_StepJointSwing(Enemy *t, u8 index);

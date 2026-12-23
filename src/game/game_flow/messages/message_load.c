@@ -12,24 +12,14 @@
 #include "object.h"
 #include "message.h"
 #include "gamedecl.h"
+#include "room_change_decls.h"
+#include "game_game_flow_messages_decls.h"
+#include "game_rooms_lights_decls.h"
 
-void CharModel_ClearSlot(s32 slot, DrawObjFull *obj);
-void release_motion_family0(void);
-s32 Msg_LoadEventFile(void);
-void RoomCamera_ClearOverrides(void);
-void clear_thirty_two_cutscene_light_start_end_record_pairs(void);
-void CutWork_Clear(void);
-void func_0064A670(void);
-void func_005BF950(void);
-void load_room_lighting(void);
 void load_demo_motions(s32 room, s32 a, s32 b, s32 who);
 void load_cutscene_texture_list_key_3000(u8 i, u16 id);
 void load_slot_small_model(void *t, u8 i, u16 id);
 void load_demo_bg_motion(s32 room, s32 a, s32 b, s32 who);
-void func_0064A6F0(s32 id, s32 a, s32 x, s32 y);
-void load_effect_texture_list_2(void);
-void load_file_list_screen_model(void);
-void initialize_sixteen_category_ten_model_work_records_when_session_gate_enabled(DrawObjFull *o);
 
 /* Clears the message's work memory and its 8 actors.
    Both games. */
@@ -43,7 +33,7 @@ void Msg_ClearActors(void) {
         memset(o, 0, sizeof(DrawObjFull));
         o->kind = i;
     }
-    initialize_sixteen_category_ten_model_work_records_when_session_gate_enabled(o);
+    init_sixteen_model_work_records(o);
 }
 
 /* Loads the message's room, textures, motions and event file. Returns 1 when it is not ready yet.
@@ -61,7 +51,7 @@ s32 Msg_LoadResources(void) {
         return 1;
     }
     RoomCamera_ClearOverrides();
-    clear_thirty_two_cutscene_light_start_end_record_pairs();
+    clear_light_pairs();
     CutWork_Clear();
     Backdrop_Init(0xFF000000);
     func_0064A670();
@@ -74,8 +64,8 @@ s32 Msg_LoadResources(void) {
     Room_LoadResourcesIfChanged(gMsgWork.room2[0], gMsgWork.room2[1], gMsgWork.room2[2]);
     func_005BF950();
     load_room_lighting();
-    reset_model_slot_bindings_styles_and_sixteen_interaction_records_candidate();
-    initialize_scene_texture_color_and_render_program_workers_candidate();
+    Room_ClearWork();
+    Scenario_StartRenderWorkers();
     load_demo_motions(gOptions.scenario, gMsgWork.a, gMsgWork.b, gMsgWork.who);
     for (i = 0, t = gMsgWork.things; i < gMsgWork.unk18; i++, t++) {
         load_cutscene_texture_list_key_3000(i, t->id);
@@ -110,7 +100,7 @@ void Msg_ReleasePlayerModels(void) {
 /* Takes the first free one of the message's 16 things: sets its type to 10 and marks it taken. Returns NULL when all
    are taken.
    Both games. */
-void *Msg_ClaimThingSlot(void) {
+void *Msg_ClaimActorSlot(void) {
     MsgThing *p = D_00360104[0];
     s32 i;
 

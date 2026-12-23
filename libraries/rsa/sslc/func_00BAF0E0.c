@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > func_00BAF0E0.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BAF0E0.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    des_encrypt: one DES block in place with a key schedule, either direction, with the initial and final
    permutations; the S-boxes come from RCOM's common data.

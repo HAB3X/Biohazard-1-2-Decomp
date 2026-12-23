@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > sony > libhttp > obj_001487F0.gcc.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > obj_001487F0.gcc.c */
 /* NETHTTP.BIN: libhttp's memory: the last caller of its allocator, and freeing a block.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/adx/obj_001487F0.gcc.c. */
 

@@ -1,0 +1,47 @@
+#: enum EnemyType
+#: header enemy_type.h
+#: about The enemy types: an enemy's kind member, the row of the type table D_00357500 and of the per-type handler
+#: about tables, and the type byte of an enemy file's record (.emd, byte 2). Capcom's own ID for a type is this number in
+#: about two decimal digits after an e: load_enemy_motion_variant names motion files e%02d_%03d.bin. Numbers not listed
+#: about are not identified yet. What proves the first 25: each type's own code is reached through its number
+#: about (config/<game>/game.parts.tsv lists the code of each) and the type table has a row with a model for it in both
+#: about games. The File 2 types after them are leads from caprado's File 2 format notes (his list agrees with ours on
+#: about every type both name); the disc and our code confirm each is a File 2 type, not which enemy it is.
+#: self Enemy,Thing,ActorF2,ActorD kind under src/game/enemies
+#: review Enemy,Thing,ActorF2,ActorD kind
+#: field EnemySet type
+value	name	games	confidence	evidence
+0	ENEMY_LICKER	both	proven	its own code is reached through this number (game.parts.tsv) and the type table has its model
+1	ENEMY_ZOMBIE	both	proven	its own code is reached through this number (game.parts.tsv) and the type table has its model
+2	ENEMY_DOG	both	proven	its own code is reached through this number (game.parts.tsv) and the type table has its model; Cerberus
+4	ENEMY_RAT	both	proven	its own code is reached through this number (game.parts.tsv) and the type table has its model
+5	ENEMY_CROW	both	proven	its own code is reached through this number (game.parts.tsv) and the type table has its model
+6	ENEMY_GIANT_BEE	both	proven	its own code is reached through this number (game.parts.tsv) and the type table has its model
+7	ENEMY_GIANT_SPIDER	both	proven	its own code is reached through this number (game.parts.tsv) and the type table has its model
+9	ENEMY_GIANT_MOTH	both	proven	its own code is reached through this number (game.parts.tsv) and the type table has its model
+10	ENEMY_CATERPILLAR	both	proven	its own code is reached through this number (game.parts.tsv) and the type table has its model
+17	ENEMY_CROWD	both	proven	its own code is reached through this number (game.parts.tsv) and the type table has its model; flat zombies that fill out crowds
+19	ENEMY_QUEEN_LEECH	both	proven	its own code is reached through this number (game.parts.tsv) and the type table has its model
+20	ENEMY_REGIS_LICKER	both	proven	its own code is reached through this number (game.parts.tsv) and the type table has its model
+22	ENEMY_ALPHA_HUNTER	both	proven	its own code is reached through this number (game.parts.tsv) and the type table has its model
+23	ENEMY_GAMMA_HUNTER	both	proven	its own code is reached through this number (game.parts.tsv) and the type table has its model
+26	ENEMY_NEPTUNE	both	proven	its own code is reached through this number (game.parts.tsv) and the type table has its model; the mutant shark
+27	ENEMY_LEECHMAN	both	proven	its own code is reached through this number (game.parts.tsv) and the type table has its model
+29	ENEMY_G_MUTANT	both	proven	its own code is reached through this number (game.parts.tsv) and the type table has its model
+36	ENEMY_SCISSORTAIL	both	proven	its own code is reached through this number (game.parts.tsv) and the type table has its model
+37	ENEMY_LOW_DETAIL_ZOMBIE	both	proven	its own code is reached through this number (game.parts.tsv) and the type table has its model
+38	ENEMY_COCOON	both	proven	its own code is reached through this number (game.parts.tsv) and the type table has its model; a moth cocoon holding a victim
+43	ENEMY_THANATOS	both	proven	its own code is reached through this number (game.parts.tsv) and the type table has its model
+55	ENEMY_TENTACLE_TIP	both	proven	its own code is reached through this number (game.parts.tsv) and the type table has its model
+56	ENEMY_RUSTED_RODS	both	proven	its own code is reached through this number (game.parts.tsv) and the type table has its model
+59	ENEMY_SEVERED_ARMS	both	proven	its own code is reached through this number (game.parts.tsv) and the type table has its model
+61	ENEMY_TYPEWRITER	both	proven	its own code is reached through this number (game.parts.tsv) and the type table has its model; the save typewriter
+16	ENEMY_GNEW	f2	lead	caprado's File 2 format notes call type 0x10 "Gnew"; which enemy that is has not been checked
+32	ENEMY_ELEPHANT	f2	lead	caprado's File 2 format notes call type 0x20 elephant. Checked: File 2 has a model and textures for it (DATA\ROM\MODEL\EM\E32_00 in the main ELF's file list) and row 32 of the motion-event table D_00718320 is Enemy32_PlayMotionEvents; neither says which enemy it is, so the word stays a lead
+33	ENEMY_LION	f2	lead	caprado's File 2 format notes call type 0x21 lion. Checked: File 2 has a model and textures for it (DATA\ROM\MODEL\EM\E33_00 in the main ELF's file list) and row 33 of the motion-event table D_00718320 is MotionEvents_00697BA0; neither says which enemy it is, so the word stays a lead
+35	ENEMY_IVY	f2	lead	caprado's File 2 format notes call type 0x23 ivy. Checked: File 2 has a model and textures for it (DATA\ROM\MODEL\EM\E35_00 in the main ELF's file list) and row 35 of the motion-event table D_00718320 is Enemy35_PlayMotionEvents; neither says which enemy it is, so the word stays a lead
+41	ENEMY_TYRANT	f2	lead	caprado's File 2 format notes call type 0x29 tyrant. Checked: File 2 has a model and textures for it (DATA\ROM\MODEL\EM\E41_00 in the main ELF's file list) and row 41 of the motion-event table D_00718320 is Enemy41_PlayMotionEvents; neither says which enemy it is, so the word stays a lead
+45	ENEMY_AXEMAN	f2	lead	caprado's File 2 format notes call type 0x2D axeman. Checked: File 2 has a model and textures for it (DATA\ROM\MODEL\EM\E45_00 in the main ELF's file list) and row 45 of the motion-event table D_00718320 is func_005DFD50; neither says which enemy it is, so the word stays a lead
+48	ENEMY_FLYING_BUG	f2	lead	caprado's File 2 format notes call type 0x30 flying bug. Checked: File 2 has a model and textures for it (DATA\ROM\MODEL\EM\E48_00 in the main ELF's file list) and row 48 of the motion-event table D_00718320 is Enemy48_PlayMotionEvents; neither says which enemy it is, so the word stays a lead
+49	ENEMY_HORNBILL	f2	lead	caprado's File 2 format notes call type 0x31 hornbill. Checked: File 2 has a model and textures for it (DATA\ROM\MODEL\EM\E49_00 in the main ELF's file list) and row 49 of the motion-event table D_00718320 is Enemy49_PlayMotionEvents; neither says which enemy it is, so the word stays a lead
+65	ENEMY_HYENA	f2	lead	caprado's File 2 format notes call type 0x41 hyena. Checked: File 2 has a model and textures for it (DATA\ROM\MODEL\EM\E65_00 in the main ELF's file list) and row 65 of the motion-event table D_00718320 is Dog_PlayMotionEvents (the dog's own); neither says which enemy it is, so the word stays a lead

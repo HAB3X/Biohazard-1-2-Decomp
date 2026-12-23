@@ -1,4 +1,4 @@
-/* BOTH GAMES | online > lobby > friends and mail > friend_list_screens.c */
+/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > friends and mail > friend_list_screens.c */
 /* NETWK.BIN: the friend list screens: their widgets and cursor, and the helpers that search and count the saved
    names. */
 #include "common.h"
@@ -8,10 +8,12 @@
 #include "netwk_widget.h"
 #include "netwk_ver.h"
 #include "netwk_lobby_screens.h"
+#include "engine_maths_decls.h"
+#include "online_lobby_friends_and_mail_decls.h"
 
 /* Shows the mark beside a row (one of two pictures by the row's flag) when the list has that row, otherwise hides
    it.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void update_unread_marker(s8 *w) {
     switch (w[4]) {
     case 0:
@@ -37,8 +39,8 @@ void update_unread_marker(s8 *w) {
 s32 find_empty_name_slot(ObSlot30 *, u8);
 
 /* Puts name and comment in a list of 50 rows: 0 if the name was there, 1 if a free row was taken, -1 if none.
-   Both games. */
-s32 func_005AB210(NetFriendRow *list, char *name, char *comment) {
+   File 1 JP/US + File 2 only. */
+s32 FriendList_PutName(NetFriendRow *list, char *name, char *comment) {
     s32 i;
     s32 isNew;
 
@@ -57,8 +59,8 @@ s32 func_005AB210(NetFriendRow *list, char *name, char *comment) {
 
 /* Adds one to the counter of the friend with this name unless it is at -1; returns 1 if the friend is in the list,
    else -1.
-   Both games. */
-s32 func_005AB2F0(NetFriendRow *list, char *name) {
+   File 1 JP/US + File 2 only. */
+s32 FriendList_CountName(NetFriendRow *list, char *name) {
     s32 i = find_first_name_row((NetListName *)list, 0x32, name);
 
     if (i != -1) {
@@ -71,8 +73,8 @@ s32 func_005AB2F0(NetFriendRow *list, char *name) {
 }
 
 /* Returns 0 when the name is among the 50 pending names or is our own name, otherwise 1.
-   Both games. */
-s32 func_005BA160(char *name) {
+   File 1 JP/US + File 2 only. */
+s32 FriendList_IsNewName(char *name) {
     s32 i;
 
     for (i = 0; i < 50; i++) {
@@ -87,7 +89,7 @@ s32 func_005BA160(char *name) {
 }
 
 /* Counts the rows in use from the start of a list; it stops at the first unused row.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 count_nonempty_names(ObSlot30 *p, u8 n) {
     s32 count = 0;
     s32 i;
@@ -102,7 +104,7 @@ s32 count_nonempty_names(ObSlot30 *p, u8 n) {
 }
 
 /* Returns the first row whose name matches the first 8 characters of the given name, or -1.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 find_first_name_row(NetListName *list, u8 count, char *name) {
     s32 i;
 
@@ -115,7 +117,7 @@ s32 find_first_name_row(NetListName *list, u8 count, char *name) {
 }
 
 /* Returns the first unused row of the list, or -1 when every row is in use.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 find_empty_name_slot(ObSlot30 *p, u8 n) {
     s32 i;
 
@@ -128,7 +130,7 @@ s32 find_empty_name_slot(ObSlot30 *p, u8 n) {
 }
 
 /* Returns 1 when any of the 50 pending names is in state 1, else 2 when any is in state 3, else 0.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 classify_pending_names(void) {
     s32 i;
     s32 found;
@@ -145,12 +147,11 @@ s32 classify_pending_names(void) {
 }
 
 void show_friend_row();
-void UserList_DrawLine();
 void draw_friend_list_heading();
 
 /* The friend list's widgets: its frame, a mark and a cursor for each of up to 7 friends (the front work's count,
    0x8D5), the two scroll arrows and, with friends, the menu.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void spawn_friend_list_widgets(NetFrontWork *w) {
     NetWidget *o;
     s32 i;
@@ -220,12 +221,11 @@ void spawn_friend_list_widgets(NetFrontWork *w) {
     enable_special_black_overlay_pass();
 }
 
-f32 flSin(f32);
 
 /* The friend list's pulsing cursor beside the chosen row: hidden when that friend is busy, shown otherwise; its
    brightness follows a sine wave. The original also tests for a full list, but that test can never hide the
    cursor.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void animate_friend_cursor(NetWidget *w) {
     s32 n;
     s32 k;
@@ -273,9 +273,9 @@ void animate_friend_cursor(NetWidget *w) {
 
 /* Draws the friend list's captions: the count of names shown, the page and the number of friends saved; its second
    widget is the shine that pulses over the chosen row.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void draw_friend_list_heading(NetWidget *w) {
-    char buf[0x80];
+    char buf[128];
     NetListLine *line;
     s32 page;
 
@@ -308,7 +308,8 @@ void draw_friend_list_heading(NetWidget *w) {
             draw_lobby_text(line[0].x, line[0].y, line[0].align, buf);
             ui_draw_set_size(line[4].size);
             ui_draw_set_color((s8)line[4].unk2);
-            sprintf(buf, D_005FA828, line[4].text, count_nonempty_names((ObSlot30 *)tmp_friend_data, 0x32), line[5].text);
+            sprintf(buf, D_005FA828, line[4].text, count_nonempty_names((ObSlot30 *)tmp_friend_data, 0x32),
+                    line[5].text);
             draw_lobby_text(line[4].x, line[4].y, line[4].align, buf);
             for (line += 6;; line++) {
                 ui_draw_set_size(line->size);
@@ -330,7 +331,7 @@ void draw_friend_list_heading(NetWidget *w) {
 }
 
 /* Shows the row's picture.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void show_friend_row(u8 *o) {
     s8 k = o[4];
 

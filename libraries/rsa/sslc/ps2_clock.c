@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > ps2_clock.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ps2_clock.c */
 /* NETHTTP.BIN: RCOM's time on the PS2: the clock of the disc drive, and the conversion to seconds since 1970. */
 
 /* The members of the C library's struct tm the conversion uses. */
@@ -27,7 +27,7 @@ long ydhms_tm_diff(int year, int yday, int hour, int min, int sec, const struct 
 
 int sceCdReadClock(unsigned char *clock);
 
-int decode_one_packed_bcd_byte_without_digit_validation(unsigned char *bcd);
+int decode_packed_bcd_byte(unsigned char *bcd);
 
 /* The disc drive's clock as seconds since 1970, or -1. */
 long sceGetTime(void) {
@@ -37,12 +37,12 @@ long sceGetTime(void) {
     if (!sceCdReadClock(clock) || clock[0] != 0) {
         return -1;
     }
-    tm.tm_year = decode_one_packed_bcd_byte_without_digit_validation(&clock[7]) + 100;
-    tm.tm_mon = decode_one_packed_bcd_byte_without_digit_validation(&clock[6]) - 1;
-    tm.tm_mday = decode_one_packed_bcd_byte_without_digit_validation(&clock[5]);
-    tm.tm_hour = decode_one_packed_bcd_byte_without_digit_validation(&clock[3]);
-    tm.tm_min = decode_one_packed_bcd_byte_without_digit_validation(&clock[2]);
-    tm.tm_sec = decode_one_packed_bcd_byte_without_digit_validation(&clock[1]);
+    tm.tm_year = decode_packed_bcd_byte(&clock[7]) + 100;
+    tm.tm_mon = decode_packed_bcd_byte(&clock[6]) - 1;
+    tm.tm_mday = decode_packed_bcd_byte(&clock[5]);
+    tm.tm_hour = decode_packed_bcd_byte(&clock[3]);
+    tm.tm_min = decode_packed_bcd_byte(&clock[2]);
+    tm.tm_sec = decode_packed_bcd_byte(&clock[1]);
     tm.tm_yday = get_yday(tm.tm_year + 1900, tm.tm_mon, tm.tm_mday);
     return mktime(&tm);
 }

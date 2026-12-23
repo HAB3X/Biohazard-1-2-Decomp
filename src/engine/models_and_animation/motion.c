@@ -3,6 +3,7 @@
    0x11 {u16, s16 time}, 0x12 {u16, s16 time, u16, u16}, 0x13 {u32, u16, s16 time, u16, u16},
    0x21 {f32, f32 time}, 0x22 {f32, f32 time, f32, f32}, 0x23 {u32, f32, f32 time, f32, f32}. */
 #include "common.h"
+#include "motion_decls.h"
 
 typedef struct {
     u8 kind;
@@ -10,8 +11,6 @@ typedef struct {
     u16 n;
     u32 keys;           /* offset from D_0023BACC */
 } MotionTrack;
-
-extern u32 D_0023BACC;          /* the motions' base address */
 
 f32 plGetFcurveEndTime(MotionTrack *t);
 

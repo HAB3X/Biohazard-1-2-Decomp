@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > rcom > sio_retry.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > sio_retry.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0 (sio_retry.c).
    SIO_fd_non_fatal_error: the errno values after which a descriptor operation is worth retrying. */
 

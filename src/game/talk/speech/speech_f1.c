@@ -8,15 +8,16 @@
 #include "ver.h"
 #include "thing.h"
 #include "vu0.h"
+#include "caterpillar_init_f1.h"
+#include "game_talk_speech_types.h"
+#include "game_talk_speech_decls.h"
 
 extern u8 *D_00719EB8[5];
 extern u8 *D_00719ECC[5];
 extern u8 *D_00719EE0[5];
 extern s8 D_00719EF4[];
-extern DrawObjFull gPlayers[];
 
 extern u8 D_00470090[];
-void unbind_model_slot_and_clear_external_pose_pointer(s32 slot);
 
 /* A curve task that drives a model slot's matrix from ten channels of keyframes (three angles, three offsets, and a
    sound id): one channel's keyframes and the task. */
@@ -53,19 +54,13 @@ typedef struct {
 
 #define SLOT_POSE(i) (&base->pose[i])
 
-typedef struct {
-    s16 key;
-    s16 count;
-} HistoryPair;
 
-extern s32 D_007195A4[];
-
-HistoryPair *find_or_claim_first_free_spk_history(s32 id);
+HistoryPair *Talk_FindHistorySlot(s32 id);
 
 /* After a delay, steps ten keyframe channels one frame at a time to turn and move a model slot's matrix; when every
    channel is past its last key it ends, writing the matrix back to the slot if asked.
    File 1 only. */
-void tick_delayed_ten_channel_matrix_curve_task_and_conditional_commit_candidate(CurveTask *t) {
+void CurveTask_StepSlotMatrix(CurveTask *t) {
     SlotPoses *base = (SlotPoses *)D_00470090;
     f32 rot[16];
     f32 chan[10];
@@ -135,7 +130,7 @@ void tick_delayed_ten_channel_matrix_curve_task_and_conditional_commit_candidate
         if (t->channels[0].commit != 0) {
             *SLOT_POSE(t->slot) = t->pose;
         }
-        unbind_model_slot_and_clear_external_pose_pointer(t->slot);
+        Model_ClearSlotFlag(t->slot);
         Task_Free(t);
         break;
     }
@@ -157,19 +152,19 @@ void bind_actor_or_common_spk_subtables(u8 *p, s32 kind, s32 slot) {
 
 /* Makes the new speech the current history key when it was used less, or as often with a lower key.
    File 1 only. */
-void choose_speech_history_key(s32 id) {
+void Talk_PickLeastUsedIdleLine(s32 id) {
     HistoryPair *cur;
     HistoryPair *next;
     s16 nextCount;
     s16 curCount;
 
     if (D_007195A4[0] < 0) {
-        find_or_claim_first_free_spk_history(id);
+        Talk_FindHistorySlot(id);
         D_007195A4[0] = id;
         return;
     }
-    cur = find_or_claim_first_free_spk_history(D_007195A4[0]);
-    next = find_or_claim_first_free_spk_history(id);
+    cur = Talk_FindHistorySlot(D_007195A4[0]);
+    next = Talk_FindHistorySlot(id);
     if (cur != NULL && next != NULL) {
         nextCount = next->count;
         curCount = cur->count;

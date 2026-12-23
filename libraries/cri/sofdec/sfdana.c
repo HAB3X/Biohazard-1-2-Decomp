@@ -221,13 +221,13 @@ unsigned char *sfcre_SearchMpsDelim(unsigned char *p, int size, int kind) {
 unsigned char *sfcre_GetPketData(unsigned char *pes, int size) {
     MpsHn *mps;
     int consumed;
-    int flags;
+    MpsScKind flags;
 
     mps = MPS_Create();
     if (mps == 0) {
         return pes + (size < 7 ? size : 6);
     }
-    MPS_DecodeChunk(mps, pes, size, &consumed, &flags);
+    MPS_DecHd(mps, pes, size, &consumed, &flags);
     MPS_Destroy(mps);
     return pes + consumed;
 }

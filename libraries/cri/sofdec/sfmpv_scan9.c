@@ -2,7 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmpv_scan9.c */
 /* CRI Sofdec video: decoding a picture header, a picture or whatever comes next in the input.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c. */
-#define MPV_GetPicInf MPV_copy_public_video_metadata_84_bytes_candidate
+#define MPV_GetPicInf MPV_copy_pic_attributes
 #define sfmpv_SetFrmPicUsr Sofdec_preserve_reference_userdata_and_select_B_picture_userdata_candidate
 #define sfmpv_SetFrmTime Sofdec_publish_picture_timestamp_and_track_latest_movie_position_candidate
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
@@ -26,8 +26,8 @@ void sfmpv_GoDdelim(SfdPly *player, SfdSj *sj, int mask);
 
 int Sofdec_reserve_or_reuse_picture_record_and_prepare_reference_request_candidate(SfdPly *player, M2vPicAtr *pic,
                                                                                    SfdFrmPara *para, SfdSlot **frm);
-void sfmpv_CopyPicUsr(SfdSjChunk *dst, SfdSjChunk *src);
-void Sofdec_latch_first_published_picture_baseline_with_B_reference_policy_candidate(SfdPly *player);
+void sfmpv_CopyPicUsrInf(SfdSjChunk *dst, SfdSjChunk *src);
+void Sofdec_latch_first_picture_offset(SfdPly *player);
 void SFMPVF_FreeFrm(SfdSlot *slot);
 void SFMPVF_StbyFrm(SfdSlot *slot);
 void SFMPVF_RefStbyFrm(SfdSlot *slot);
@@ -38,8 +38,8 @@ void sfmpv_SetFrmPicUsr(SfdPly *player, SfdSlot *slot, void *source);
 SfdMpv *SFMPVF_SetGopStat(SfdPly *player, int value);
 void sfmpv_ReadPtsQue(SfdPly *player, M2vPicAtr *pic, SfdSjChunk *chunk, int *time, int newgop);
 void sfmpv_ReformTc(SfdPly *player, M2vPicAtr *pic, long long a, int b);
-void Sofdec_latch_first_video_timecode_baseline_with_zero_reference_candidate(SfdPly *player, M2vPicAtr *pic);
-void Sofdec_publish_relative_video_timecode_and_non_decreasing_latest_record_candidate(SfdPly *player, M2vPicAtr *pic);
+void Sofdec_latch_first_timecode(SfdPly *player, M2vPicAtr *pic);
+void Sofdec_publish_relative_timecode(SfdPly *player, M2vPicAtr *pic);
 int sfmpv_FirstPicAtr(SfdPly *player, void *sj, M2vPicAtr *pic, SfdSjChunk *chunk);
 void SFLIB_LockCs(void *guard);
 void SFLIB_UnlockCs(void *guard);
@@ -145,8 +145,8 @@ int sfmpv_DecodeFrm(SfdPly *player, SfdSj *sj) {
     if (Sofdec_reserve_or_reuse_picture_record_and_prepare_reference_request_candidate(player, pic, &para, &frm) != 0) {
         return 0;
     }
-    sfmpv_CopyPicUsr(frm->blob, &mpv->pool.slot[0]);
-    Sofdec_latch_first_published_picture_baseline_with_B_reference_policy_candidate(player);
+    sfmpv_CopyPicUsrInf(frm->blob, &mpv->pool.slot[0]);
+    Sofdec_latch_first_picture_offset(player);
     start = UTY_GetTmr();
     before = SJRBF_GetFlowCnt(sj, 0, 1);
     status = SFMPVP_DecodeFrmSj(handle, sj, &para, player);
@@ -214,7 +214,7 @@ int sfmpv_DecodePicAtr(SfdPly *player, SfdSjChunk *chunk, SfdSj *sj, int match) 
     }
     MPV_GetPicUsr(handle, 0, &pool->slot[0].len);
     if (MPV_GetPicInf(handle, pic) != 0) {
-        return sfd_ReportError(player, 0xFF000F05);
+        return SFLIB_SetErr(player, 0xFF000F05);
     }
     if (mpv->last_ngop != pic->gsc_count) {
         mpv->last_ngop = pic->gsc_count;
@@ -227,8 +227,8 @@ int sfmpv_DecodePicAtr(SfdPly *player, SfdSjChunk *chunk, SfdSj *sj, int match) 
         return 0;
     }
     sfmpv_ReformTc(player, pic, time, mpv->newgop);
-    Sofdec_latch_first_video_timecode_baseline_with_zero_reference_candidate(player, pic);
-    Sofdec_publish_relative_video_timecode_and_non_decreasing_latest_record_candidate(player, pic);
+    Sofdec_latch_first_timecode(player, pic);
+    Sofdec_publish_relative_timecode(player, pic);
     return sfmpv_FirstPicAtr(player, handle, pic, chunk);
 }
 

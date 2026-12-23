@@ -99,7 +99,7 @@ int SFD_GetNumFrm(void *sfd, int *out) {
     SfdPly *player = sfd;
     *out = 0;
     if (SFLIB_CheckHn(player) != 0) {
-        return sfd_ReportError(0, 0xFF000182);
+        return SFLIB_SetErr(0, 0xFF000182);
     }
     *out = SFMPVF_GetNumFrm(player);
     return 0;
@@ -117,7 +117,7 @@ int SFMPV_Init(void) {
     }
     result = MPV_Init(8, sfmpv_work);
     if (result != 0) {
-        return sfd_ReportError(0, (result == (int)0xFF03FF05) ? 0xFF000F13 : 0xFF000F01);
+        return SFLIB_SetErr(0, (result == (int)0xFF03FF05) ? 0xFF000F13 : 0xFF000F01);
     }
     memset(&sfmpv_para, 0, 36);
     memset(&sfmpv_rfb_adr_tbl, 0, 8);
@@ -359,8 +359,8 @@ void sfmpv_PeekPicUsr(SfdSj *source, int *kind, char **data, int *size) {
 }
 
 /* Copies a picture's user data and its length. */
-// src: DW4 src/cri/sfmpv.c sfmpv_CopyPicUsr
-void sfmpv_CopyPicUsr(SfdSjChunk *dst, SfdSjChunk *src) {
+// src: DW4 src/cri/sfmpv.c sfmpv_CopyPicUsrInf
+void sfmpv_CopyPicUsrInf(SfdSjChunk *dst, SfdSjChunk *src) {
     memcpy(dst->data, src->data, src->len);
     dst->len = src->len;
 }
@@ -419,13 +419,13 @@ int SFMPV_Standby(void) {
 /* Reports an error: nothing writes to the video part through the module table. */
 // src: DW4 src/cri/sfmpv.c SFMPV_GetWrite
 void SFMPV_GetWrite(SfdPly *player) {
-    sfd_ReportError(player, 0xFF000F0D);
+    SFLIB_SetErr(player, 0xFF000F0D);
 }
 
 /* Reports the same error. */
 // src: DW4 src/cri/sfmpv.c SFMPV_AddWrite
 void SFMPV_AddWrite(SfdPly *player) {
-    sfd_ReportError(player, 0xFF000F0D);
+    SFLIB_SetErr(player, 0xFF000F0D);
 }
 
 /* Takes back a frame that has been shown, with the library locked. */
@@ -500,5 +500,5 @@ void sfmpv_ErrFn(void *hn, unsigned int code) {
     case 0xFFFFFFFD:
         return;
     }
-    sfd_ReportError(hn, code);
+    SFLIB_SetErr(hn, code);
 }

@@ -1,4 +1,4 @@
-// cc: ee-gcc2.96 -O2 -G0 -D_COMPILING_NEWLIB -fno-builtin -DMISSING_SYSCALL_NAMES -DREENTRANT_SYSCALLS_PROVIDED -Iinclude/newlib -idirafter include/gcc
+// cc: ee-gcc2.96 -O2 -G0 -fno-builtin -Iinclude/newlib -idirafter include/gcc
 /* BOTH GAMES | libraries > open source > newlib > fvwrite.c */
 /* newlib 1.10.0, libc/stdio/fvwrite.c. Outbreak's C library was built from this file: with Sony's ee-gcc 2.96 and newlib's
    own flags (line 1) it gives the game's bytes for __sfvwrite.

@@ -1,4 +1,4 @@
-/* BOTH GAMES | libraries > access > ask kana kanji > synref.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > access > ask kana kanji > synref.c */
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): the dictionary's synonym references.
    Build: every finished function here compiles to the game's bytes; the draft under NON_MATCHING do not yet.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.". */

@@ -22,10 +22,8 @@
 #include "task.h"
 #include "tim2.h"
 #include "src/game/game_flow/room_change/game_phases.h"
-
-void initialize_model_part_record_arena(s32 n);
-void set_callback_slot_cleanup(s32 slot, void *fn);
-void func_1AC0D0(void);
+#include "engine_starting_up_decls.h"
+#include "game_game_flow_room_change_f2_decls.h"
 
 /* Starts the game task: clears the two scene blocks, marks the game as in play, enters phase 0, sets up the model
    part arena and registers the cleanup function.

@@ -1,0 +1,38 @@
+# Made by tools/donors.py at a060258ad (with game); do not edit. Again: python -I tools/donors.py --objects DIR (DIR: the workspace's tools/cross-match/compile.py output for mh2, mh1 and mhg). A score says where to look first, not that a port works.
+game	program	function	instructions	from	rank	donor	score	evidence
+f1	nethttp	MD5_Transform	64	MH	1	MH1 mh1-xbox/src/main/net/netbgm01.c:net_bgm_set	0.07	shape 0.14 (13 instructions)
+f1	nethttp	MD5_Transform	64	MH	2	MH1 mh1-xbox/src/main/net/netbgm_nm.c:net_bgm_set	0.07	shape 0.14 (13 instructions)
+f1	nethttp	MD5_Transform	64	MH	3	MH1 mh1-xbox/src/main/sound/rev01.c:Init_rev_set	0.07	shape 0.13 (17 instructions)
+f1	nethttp	MD5_Transform	64	MH	4	MH2 mh2-decomp/src/sub_main/bgm.c:Sound_ReverbOn	0.07	shape 0.13 (17 instructions)
+f1	nethttp	MD5_Transform	64	MH	5	MH1 mh1-xbox/src/game/em/em15_nm.c:act_dist_select_005C2E90	0.07	shape 0.13 (18/19 instructions)
+f1	nethttp	MD5_Transform	64	twin	1	f1:nethttp:MD5_Update	0.21	shape 0.01 (114 instructions); calls 1.00
+f1	nethttp	MD5_Transform	64	twin	2	f2:nethttp:MD5_Update	0.21	shape 0.01 (114 instructions); calls 1.00
+f1	nethttp	MD5_Transform	64	twin	3	f1:nethttp:MD5_Final	0.20	shape 0.00 (109 instructions); calls 1.00
+f1	nethttp	MD5_Transform	64	other game	1	f2:nethttp:MD5_Transform (not C)	1.00	shape 1.00 (64 instructions); calls 1.00; same name
+f1	nethttp	SHA1_Update	369	MH	1	MH2 mh2-decomp/src/sub_main/packs.c:AreaPack_ReadBlock3	0.02	shape 0.04 (156 instructions)
+f1	nethttp	SHA1_Update	369	MH	2	MH2 mh2-decomp/src/lobby/kitchen.c:Kitchen_EffectLevel	0.02	shape 0.04 (31/37 instructions)
+f1	nethttp	SHA1_Update	369	MH	3	MH2 mh2-decomp/src/select/select_title.c:CharaSel_Update	0.02	shape 0.04 (175/182 instructions)
+f1	nethttp	SHA1_Update	369	MH	4	MH2 mh2-decomp/src/game/em_rathalos.c:EmRathalos_AirFireballB	0.02	shape 0.04 (134/139 instructions)
+f1	nethttp	SHA1_Update	369	MH	5	MH1 mh1-xbox/src/game/em/em01_ai_nm.c:em_atk10_0056DF20	0.02	shape 0.04 (139/143 instructions)
+f1	nethttp	SHA1_Update	369	twin	1	f1:nethttp:RSA_sign	0.04	shape 0.08 (85 instructions)
+f1	nethttp	SHA1_Update	369	twin	2	f2:nethttp:RSA_sign	0.04	shape 0.08 (85 instructions)
+f1	nethttp	SHA1_Update	369	twin	3	f1:nethttp:MD2_Update	0.04	shape 0.08 (63 instructions)
+f1	nethttp	SHA1_Update	369	other game	1	f2:nethttp:SHA1_Update (not C)	0.80	shape 1.00 (369 instructions); same name
+f1	nethttp	read_response	974	MH	1	MH1 mh1-xbox/src/main/tu/sk_all.c:SoftKeyboard_move	0.03	shape 0.03 (288/307 instructions); consts 0.11
+f1	nethttp	read_response	974	MH	2	MH1 mh1-xbox/src/main/sk/sk_nm.c:SoftKeyboard_move	0.03	shape 0.03 (284/303 instructions); consts 0.11
+f1	nethttp	read_response	974	MH	3	MH2 mh2-decomp/src/sub_main/model_draw.c:Model_BuildVifPackets	0.03	shape 0.03 (1037/1138 instructions); consts 0.09
+f1	nethttp	read_response	974	MH	4	MH2 mh2-decomp/src/game/monster_effects.c:MonsterFx_SetupSeq	0.02	shape 0.01 (2381/2550 instructions); consts 0.20
+f1	nethttp	read_response	974	MH	5	MH1 mh1-xbox/src/main/eft/eft20_nm.c:eft20_i	0.02	shape 0.01 (920/1080 instructions); consts 0.20
+f1	nethttp	read_response	974	twin	1	f1:nethttp:prepare_headers	0.11	shape 0.05 (300 instructions); strings 0.31; calls 0.17; consts 0.10
+f1	nethttp	read_response	974	twin	2	f2:nethttp:prepare_headers	0.11	shape 0.05 (300 instructions); strings 0.31; calls 0.17; consts 0.10
+f1	nethttp	read_response	974	twin	3	f1:nethttp:read_headers	0.10	shape 0.07 (196 instructions); calls 0.23; consts 0.22
+f1	nethttp	read_response	974	other game	1	f2:nethttp:read_response (not C)	1.25	shape 1.00 (974 instructions); strings 1.00; calls 1.00; consts 1.00; same name
+f1	nethttp	timeout	46	MH	1	MH2 mh2-decomp/src/sub_main/file_load.c:Tex_LoadSystemPack	0.07	shape 0.14 (72/81 instructions)
+f1	nethttp	timeout	46	MH	2	MH2 mh2-decomp/src/sub_main/area_anim.c:AreaAnim_UvScrollTranslate	0.07	shape 0.14 (17 instructions)
+f1	nethttp	timeout	46	MH	3	MH2 mh2-decomp/src/gm_sub/gm_em.c:GmEm_ResetSize	0.07	shape 0.13 (49 instructions)
+f1	nethttp	timeout	46	MH	4	MH2 mh2-decomp/src/game/stage_objects.c:EmTail_Drop	0.05	shape 0.11 (16 instructions)
+f1	nethttp	timeout	46	MH	5	MH2 mh2-decomp/src/sub_main/movie.c:MovieSfd_RequestStop	0.05	shape 0.11 (16/19 instructions)
+f1	nethttp	timeout	46	twin	1	f1:nethttp:X509_cmp_current_time	0.22	shape 0.26 (36 instructions); calls 0.43
+f1	nethttp	timeout	46	twin	2	f2:nethttp:X509_cmp_current_time	0.22	shape 0.26 (36 instructions); calls 0.43
+f1	nethttp	timeout	46	twin	3	f1:main:MWSFD_GetZfrmRange	0.17	shape 0.34 (30 instructions)
+f1	nethttp	timeout	46	other game	1	f2:nethttp:timeout (not C)	1.00	shape 1.00 (46 instructions); calls 1.00; same name

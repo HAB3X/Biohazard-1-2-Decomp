@@ -11,42 +11,26 @@
 #include "uiscreen.h"
 #include "object.h"
 #include "sprite2d.h"
+#include "actor_step.h"
+#include "partner_ai.h"
+#include "ui_page_cb.h"
+#include "engine_sound_decls.h"
+#include "shared_decls.h"
+#include "menus_inventory_map_and_files_types.h"
+#include "enemy_ai.h"
+#include "game_player_decls.h"
+#include "inventory_map_and_files_f2_decls.h"
+#include "cnf_work_f2_externs.h"
+#include "game_items_inventory_decls.h"
+#include "enums/character.h"
 
-typedef struct {
-    s16 id;
-    s8 kind;
-    s8 flip;
-    s16 x;
-    s16 y;
-    s16 w;
-    s16 h;
-} UiSprite;
 
-typedef struct {
-    u8 pad[6];
-    u8 w;
-    u8 h;
-} AtlasEntry;
 
-extern u8 gGamePlayerNo[];
 extern s16 D_006FEDC0[];
 extern s16 D_006FEDC2[];
-extern volatile u8 D_0038AE32[];
-s8 Item_Combine(u8 ia, u8 ib);
-void ItemSlot_PutAway(u8 slot);
-void Char_TidyItems(DrawObjFull *o);
-void play_bank_sound_default(s32 id, s32 bank);
 void mark_own_items_changed(DrawObjFull *o);
-void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
-void request_bank_zero_sound_event_three(void);
-void request_bank_zero_sound_event_zero(void);
-s32 rescache_lookup_current(s32 id);
-s32 flReloadTexture(s32 n, s32 *handles);
-void flSetRenderState(s32 cmd, u32 arg);
 s32 Sprite2D_DrawTexRectScreen(Sprite2D *s);
-extern DrawObjFull gPlayers[];
 extern u8 D_00720B81[];
-extern u8 D_00755218[];
 extern UiSprite D_006FEA80[];
 extern UiSprite D_006FE9F0[];
 extern UiSprite D_006FEAD0[];
@@ -62,7 +46,6 @@ void func_006B5B60(s32 player, s32 slot);
 void send_item_icon_packets(void);
 void func_006B4C70(void);
 void draw_item_message(void);
-void Inventory_DrawVirusPercent(void);
 s32 sprintf(u8 *buf, u8 *fmt, ...);
 void draw_ui_sprites(UiSprite *s, s32 n, u32 color);
 
@@ -125,11 +108,11 @@ void draw_item_atlas_icon(u32 id, s32 b, s32 n, s32 x, s32 y, s32 mode) {
     }
 }
 
+#ifdef NON_MATCHING /* combine_selected_items: 121 instructions for 127: the game reads the selected slot D_0038AE32
+   again for each use; that came only from declaring it volatile, and nothing shows it is */
 /* Combines the item in *slot with the one in the selected storage slot and reacts to Item_Combine's answer: 0 they do
    not combine (error sound), 1 a result without losing either (notifies the other players), 2 the item in the slot is
    used up, 3 the stored item is used up; puts away an item in hand that was used up and tells the other players.
-   match: D_0038AE32 (the selected slot) is volatile: the original reads it again for each use instead of keeping the
-   first read.
    File 2 only. */
 void combine_selected_items(DrawObjFull *o, u8 *slot) {
     o->itemA = *slot;
@@ -142,7 +125,7 @@ void combine_selected_items(DrawObjFull *o, u8 *slot) {
         play_bank_sound_default(5, 0);
         mark_own_items_changed(o);
         if (o->itemEvents != 0) {
-            serialize_actor_state_message_candidate(o, 7);
+            Char_SendUpdate(o, 7);
             o->itemEvents = 0;
         }
         request_bank_zero_sound_event_zero();
@@ -160,7 +143,7 @@ void combine_selected_items(DrawObjFull *o, u8 *slot) {
         Char_TidyItems(o);
         mark_own_items_changed(o);
         if (o->itemEvents != 0) {
-            serialize_actor_state_message_candidate(o, 7);
+            Char_SendUpdate(o, 7);
             o->itemEvents = 0;
         }
         request_bank_zero_sound_event_zero();
@@ -180,13 +163,14 @@ void combine_selected_items(DrawObjFull *o, u8 *slot) {
         Char_TidyItems(o);
         mark_own_items_changed(o);
         if (o->itemEvents != 0) {
-            serialize_actor_state_message_candidate(o, 7);
+            Char_SendUpdate(o, 7);
             o->itemEvents = 0;
         }
         request_bank_zero_sound_event_zero();
         break;
     }
 }
+#endif
 
 /* Draws the whole inventory screen (backdrop pieces, the player tabs and every list) when a player is selected.
    File 2 only. */
@@ -200,7 +184,7 @@ void draw_inventory_screen(void) {
     s32 n;
     UiSprite *q;
 
-    if (D_0023BFBC->sel != 0xFF) {
+    if (gUiScreen->sel != 0xFF) {
         p = D_006FEA80;
         i = 0;
         pw = &s.w;
@@ -228,8 +212,8 @@ void draw_inventory_screen(void) {
         draw_ui_sprites(&s, 1, -1);
         draw_ui_sprites(D_006FEDE0, 1, -1);
         for (i = 0; i < 4; i++) {
-            if (D_0023BFBC->players[i] != 0xFF) {
-                func_006B5B60(D_0023BFBC->players[i], i);
+            if (gUiScreen->players[i] != 0xFF) {
+                func_006B5B60(gUiScreen->players[i], i);
             }
         }
         draw_item_action_buttons();
@@ -254,13 +238,13 @@ void draw_item_counts(s32 player) {
     s32 j;
     s32 n;
     s32 held;
-    u8 buf[0x10];
+    u8 buf[16];
 
     if (player == gGamePlayerNo[0]) {
         o = &gPlayers[player];
         if (D_00720B81[0] == 0) {
-            c = (InvCell *)((u8 *)D_0023BFBC + player * 0x720 + 0x20);
-            for (i = 0; i < D_0023BFBC->unk3109[player]; i++, c++) {
+            c = (InvCell *)((u8 *)gUiScreen + player * 0x720 + 0x20);
+            for (i = 0; i < gUiScreen->itemCursor[player]; i++, c++) {
                 if (c->present != 0) {
                     if (item_shows_count(c->flags, c->content) == 1) {
                         sprintf(buf, D_00755218, c->count);
@@ -272,7 +256,7 @@ void draw_item_counts(s32 player) {
                     }
                 }
             }
-            c = (InvCell *)((u8 *)D_0023BFBC + 0x1D38);
+            c = (InvCell *)((u8 *)gUiScreen + 0x1D38);
             if (c->present != 0) {
                 if (item_shows_count(c->flags, c->content) == 1) {
                     sprintf(buf, D_00755218, c->count);
@@ -284,9 +268,9 @@ void draw_item_counts(s32 player) {
                 }
             }
         } else {
-            c = (InvCell *)((u8 *)D_0023BFBC + 0x1D38);
+            c = (InvCell *)((u8 *)gUiScreen + 0x1D38);
             c++;
-            if (o->character == 7) {
+            if (o->character == CHARACTER_CINDY) {
                 j = 0;
                 n = 0;
                 do {
@@ -304,7 +288,7 @@ void draw_item_counts(s32 player) {
                 } while (j < 3);
                 return;
             }
-            for (i = 0; i < D_0023BFBC->unk3109[player]; i++, c++) {
+            for (i = 0; i < gUiScreen->itemCursor[player]; i++, c++) {
                 if (item_shows_count(c->flags, c->content) == 1) {
                     sprintf(buf, D_00755218, c->count);
                     draw_item_count_digits(i, (s8 *)buf);

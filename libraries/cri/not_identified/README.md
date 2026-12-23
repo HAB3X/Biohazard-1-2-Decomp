@@ -74,8 +74,8 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [glue_f2.c](glue_f2.c) | File 2 only | `close`, `sfuo_IsTerm` |
 | [glue_1_f2.c](glue_1_f2.c) | File 2 only | `func_001149D0`, `sfuo_IsPrepEnd` |
 | [libkernl_5_f2.c](libkernl_5_f2.c) | File 2 only | `Exit` |
-| [obj_0013ED80.gcc.c](obj_0013ED80.gcc.c) | Both games | `get_PS2RNA_configured_sampling_frequency_candidate`, `func_0013ED88`, `get_PS2RNA_configured_volume_attenuation_candidate` |
-| [obj_0013ED80.gcc_1.c](obj_0013ED80.gcc_1.c) | Both games | `get_PS2RNA_configured_sampling_frequency_candidate` |
+| [obj_0013ED80.gcc.c](obj_0013ED80.gcc.c) | Both games | `get_PS2RNA_sampling_frequency`, `func_0013ED88`, `get_PS2RNA_volume` |
+| [obj_0013ED80.gcc_1.c](obj_0013ED80.gcc_1.c) | Both games | `get_PS2RNA_sampling_frequency` |
 | [obj_0013F7B0.gcc.c](obj_0013F7B0.gcc.c) | Both games | `func_0013F858`, `func_0013F860`, `func_0013F868` |
 | [obj_0014A3E0.gcc.c](obj_0014A3E0.gcc.c) | Both games | `func_0014A850`, `func_0014A858` |
 | [obj_0014A8A0.gcc.c](obj_0014A8A0.gcc.c) | Both games | `func_0014A958`, `func_0014A960`, `func_0014A998`, `func_0014A9B0` |
@@ -119,7 +119,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [obj_00172CD0.gcc_g8_f1.c](obj_00172CD0.gcc_g8_f1.c) | File 1 only | `func_00172D50` |
 | [obj_00173C60.gcc.c](obj_00173C60.gcc.c) | Both games | `func_00173FF8` |
 | [obj_00174FF0.gcc.c](obj_00174FF0.gcc.c) | Both games | `func_001750D8`, `func_001753D8`, `func_001753F0`, `func_00175408` |
-| [obj_00176C80.gcc.c](obj_00176C80.gcc.c) | Both games | `movie_main_context_delegate_169ff0_adapter_candidate`, `func_00176D48`, `func_00176D70`, `func_00176D88` |
+| [obj_00176C80.gcc.c](obj_00176C80.gcc.c) | Both games | `Mwsfd_forward_to_sfd`, `func_00176D48`, `func_00176D70`, `func_00176D88` |
 | [obj_00179DA0.gcc.c](obj_00179DA0.gcc.c) | Both games | `func_0017A4E8`, `func_0017A4F0` |
 | [obj_00188F90.gcc.c](obj_00188F90.gcc.c) | Both games | `func_00188FF8` |
 | [obj_00190AC0.gcc_f1.c](obj_00190AC0.gcc_f1.c) | File 1 only | `func_00190BA8`, `func_00190BB0`, `func_00190BB8`, `func_00190BE8` |

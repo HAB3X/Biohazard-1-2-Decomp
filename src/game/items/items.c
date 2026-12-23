@@ -11,18 +11,18 @@
 #include "item.h"
 #include "model.h"
 #include "gamedecl.h"
+#include "collection_f2.h"
 
 extern ItemObj D_003C51B0[0x40];
 extern ItemObj *D_00386950[0x40];   /* the free ones */
 extern ItemObj *D_0023BDB4;         /* the list's first */
 extern ItemObj *gLastItemObj;         /* its last */
 
-void *memset(void *p, s32 c, u32 n);
 void ItemSlot_ClearReservations(u8 p);
 
 /* A new (cleared) item thing, put last in the list (first when at != 0); NULL when none is free.
    Both games. */
-ItemObj *ItemObj_Alloc(s32 at) {
+ItemObj *ItemActor_Alloc(s32 at) {
     ItemObj *o;
 
     if (D_0023BDB0 == 0) {
@@ -53,7 +53,7 @@ ItemObj *ItemObj_Alloc(s32 at) {
 
 /* Gives an item thing back (0 when the pool is full).
    Both games. */
-s32 ItemObj_Free(ItemObj *o) {
+s32 ItemActor_Free(ItemObj *o) {
     if (D_0023BDB0 == 0x40) {
         return 0;
     }

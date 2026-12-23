@@ -1,7 +1,9 @@
+/* BOTH GAMES | include > object.h */
 #ifndef OBJECT_H
 #define OBJECT_H
 
-/* The old home of the characters and NPCs: character.h and npc.h have them now. Kept while files still use its names. */
+/* The old home of the characters and NPCs: character.h and npc.h have them now. Kept while files still use its
+   names. */
 #include "npc.h"
 
 #define DrawObjFull Character

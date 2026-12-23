@@ -2,7 +2,7 @@
 /* File 2's phases for a door to the next room (3) and leaving the game (15), and its scenario opening music. */
 
 #include "common.h"
-#include "scenarios.h"
+#include "enums/scenario.h"
 #include "ver.h"
 #include "actord.h"
 #include "gamedecl.h"
@@ -26,20 +26,8 @@
 #include "itemm.h"
 #include "gamem.h"
 #include "src/game/game_flow/room_change/game_phases.h"
-
-/* GAME.BIN, File 2: functions between 0x5C0000 and 0x640000. Those under NON_MATCHING behave like the original but do
-   not match yet. */
-extern char D_007526E0[];
-
-extern char D_00752700[];
-void prepare_stream_channel_afs_start(s32 n, s32 byId, s32 file, s32 ptid);
-s32 sprintf(char *buf, const char *fmt, ...);
-s32 func_1D6FA0(s32 at);
-void func_1D6FE0(s32 at);
-void func_1AEDF0(void);
-void release_room_resources(void);
-void func_1B7A10(void);
-void flPS2VramFullClear(void);
+#include "engine_not_sorted_yet_decls.h"
+#include "game_game_flow_room_change_f2_decls.h"
 
 /* File 2 behaviour drafts: readable C that does what the original does but is not byte-identical. Build with
    -DNON_MATCHING to compile them; the matching build ignores them. */
@@ -57,7 +45,7 @@ void Game_LoadMapAfterSpeech(void) {
 void GamePhase_LeaveGame(void) {
     func_1AEDF0();
     LevelFade_Stop();
-    AreaFade_ResetAndClearPause();
+    Fade_ResetAll();
     Backdrop_Init(0);
     Letterbox_Start(1, 1);
     GameTask_Cleanup();

@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > sgltext.h */
 #ifndef SGLTEXT_H
 #define SGLTEXT_H
 
@@ -39,7 +40,7 @@ typedef struct {
 /* The results screen's work (File 1 at 0x23C268, File 2 at 0x24B518). */
 extern SglText *gSglText;
 
-/* A 2D sprite (12 bytes): its picture, or (kind not 0) a plain box (as GAME.BIN's, gametask.c). */
+/* A 2D sprite (12 bytes): its picture, or (kind not 0) a plain box (as GAME.BIN's). */
 typedef struct {
     s16 id;
     s8 kind;

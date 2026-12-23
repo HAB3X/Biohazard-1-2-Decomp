@@ -12,9 +12,10 @@
 #include "item.h"
 #include "gamedecl.h"
 #include "alpha_hunter.h"
-s32 Enemy_IsRunByThisMachine(Thing *t);
-s32 func_005F1230(Thing *t);
-void func_005F0DD0(Thing *t);
+#include "actor_steps_f2.h"
+#include "game_enemies_alpha_hunter_decls.h"
+#include "enums/act_alpha_hunter.h"
+s32 AlphaHunter_TryStartAttackF2(Thing *t);
 
 /* Picks the next action when the character has a target: an idle or roaming step while its score for the target is
    below 250, else a new target step.
@@ -28,26 +29,26 @@ void AlphaHunter_ChooseNextAction(Thing *t) {
     t->act[2] = 0;
     t->act[3] = 0;
     if (Enemy_IsRunByThisMachine(t) == 0) {
-        t->act[0] = 1;
+        t->act[0] = ALPHA_HUNTER_ACT_RUN_MOVE_ACTION_F2;
         t->act[1] = 0;
-        func_005F0DD0(t);
+        AlphaHunter_SetStepTimers(t);
         return;
     }
-    if ((u8)t->unkC25 == 2) {
-        if (t->interest[(u8)t->unkC25][0] < 0xFA) {
+    if ((u8)t->targetIsNpc == 2) {
+        if (t->interest[(u8)t->targetIsNpc][0] < 0xFA) {
             AlphaHunter_StartIdleOrRoam(t);
             return;
         }
     } else {
-        if (t->interest[(u8)t->unkC25][t->targetIndex] < 0xFA) {
+        if (t->interest[(u8)t->targetIsNpc][t->targetIndex] < 0xFA) {
             AlphaHunter_StartIdleOrRoam(t);
             return;
         }
     }
-    if (func_005F1230(t) == 0) {
-        t->act[0] = 1;
+    if (AlphaHunter_TryStartAttackF2(t) == 0) {
+        t->act[0] = ALPHA_HUNTER_ACT_RUN_MOVE_ACTION_F2;
         t->act[1] = 3;
-        func_005F0DD0(t);
+        AlphaHunter_SetStepTimers(t);
         t->tellOthers = 1;
     }
 }

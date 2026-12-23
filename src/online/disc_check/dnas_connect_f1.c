@@ -1,63 +1,27 @@
-/* FILE 1 ONLY | online > disc check > dnas_connect_f1.c */
+/* FILE 1 JP/US ONLY | online > disc check > dnas_connect_f1.c */
 /* NETDNAS.BIN (File 1): the wrapper that runs DNAS authentication for the game, one step per call (an older form than
    File 2's func_006AF0B0). */
 #include "dnas2.h"
+#include "collection_f2.h"
+#include "online_connection_decls.h"
+#include "online_disc_check_decls.h"
+#include "online_disc_check_types.h"
+#include "capcom/net_sockets.h"
+#include "capcom/net_tcp.h"
+#include "online_disc_check_f1_decls.h"
+#include "dnas_connect_f1_decls.h"
+#include "sony_dnas_decls.h"
 
 /* What sceDNAS2InitNoHDD is given: 0x14 bytes. */
-typedef struct DnasInitArg {
-    s32 unk0;
-    void *unk4;
-    s32 unk8;
-    void *unkC;
-    s32 unk10;
-} DnasInitArg;
 
-typedef struct NetInfo {
-    u8 unk0[8];
-    s32 unk8;
-} NetInfo;
 
-extern s32 *CurDevice;
-extern NetInfo *gPadInputPorts;
-extern u8 D_0023B8F0[8];
-extern s8 D_0023C0B8;
-extern s32 D_0023C238;     /* calls spent in the current step */
-extern s32 D_0023C240;     /* the DNS client was set up here */
-extern s32 D_0023C244;     /* last error */
-extern char MyDomain[];
-extern u8 D_00764CE0[];
-extern char D_0080C730[]; /* proxy "host:port" */
-extern u8 D_0080C830[];   /* the last status seen */
-extern u8 D_0080C840[];   /* the copy of D_00764CE0 DNAS is given */
-extern char D_0068B858[];
-extern char D_0068B967[];
-
-void *memset(void *dst, int c, u32 n);
-void *memcpy(void *dst, const void *src, u32 n);
 int memcmp(const void *a, const void *b, u32 n);
-void *strncpy(void *dst, const void *src, u32 n);
 u32 strlen(const char *s);
-int atoi(const char *s);
-s32 sceCdDiskReady(s32 mode);
-s32 sceCdStandby(void);
-s32 sceCdSync(s32 mode);
-s32 CpInetDnsDispose(void);
-s32 CpInetDnsInitialize(char *domain, s32 primary, s32 secondary);
-s32 CpInetInterfaceProblemEnable(s32 on);
-void CpInetHttpResolvCacheInitialize(void);
-void CpInetHttpInitialize(void);
-void InetDnsSetAll(void);
 s32 sceDNAS2InitNoHDD(DnasInitArg *arg, s32 arg1, void *arg2, void *arg3, s32 arg4);
-s32 sceDNAS2AuthInstall(void);
-s32 sceDNAS2AuthNetStart(void);
-s32 sceDNAS2Shutdown(void);
-s32 sceDNAS2Abort(void);
-s32 sceDNAS2GetStatus(DnasStatus *status);
-s32 sceDNAS2SetProxy(s32 mode, const char *host, u16 port);
 
 /* One step of the connection: 1 when done, -1 once it has failed and cleaned up, 0 otherwise. `step` is the state,
    `time` the seconds spent so far and `progress` the 0 to 100 shown to the player.
-   File 1 only. */
+   File 1 JP/US only. */
 s32 func_007437E0(s8 *step, s16 *time, s16 *progress, s8 install) {
     DnasInitArg arg;
     DnasStatus status;

@@ -12,9 +12,8 @@
 #include "gamedecl.h"
 #include "vu0.h"
 #include "hit_shapes.h"
-
-void func_003404F0(f32 *out, const f32 *a, const f32 *b);        /* vector add: out = a + b (SUBMAIN.BIN) */
-void Vec3_Sub(f32 *out, const f32 *to, const f32 *from);    /* vector subtract: out = to - from (SUBMAIN.BIN) */
+#include "alpha_hunter_actions.h"
+#include "crow_actions.h"
 
 #ifdef VERSION_F2
 /* Tests two spheres; when they overlap, writes in `push` the move that takes sphere A out of sphere B (nothing when the
@@ -68,10 +67,12 @@ u8 test_sphere_overlap(f32 radiusA, f32 radiusB, f32 *centerA, f32 *centerB, f32
    Returns 1 on overlap. File 1's takes the radius first and returns a byte.
    match: the axis is copied as one struct, and the sum of the radii is negated in place when the push goes the other
    way.
-   Both games. */
+   File 2 only. */
 #ifdef VERSION_F2
 s32 test_capsule_sphere_overlap(HitShape *capsule, const f32 *center, f32 *push, f32 radius) {
 #else
+/* File 1's: the same test, with the radius first and a byte for the result.
+   File 1 only. */
 u8 test_capsule_sphere_overlap(f32 radius, HitShape *capsule, const f32 *center, f32 *push) {
 #endif
     f32 axis[3];
@@ -93,7 +94,7 @@ u8 test_capsule_sphere_overlap(f32 radius, HitShape *capsule, const f32 *center,
         return 0;
     }
     Vec3_Scale(side, normal, distance);
-    func_003404F0(foot, center, side);
+    Vec3_Add(foot, center, side);
     Vec3_Sub(toCenter, foot, capsule->start);
     if (flvecInnerProduct(toCenter, axis) < 0.0f) {
         Vec3_Sub(toCenter, capsule->start, center);
@@ -198,7 +199,7 @@ u8 test_capsule_capsule_overlap(HitShape *a, HitShape *b, f32 *push) {
             Vec3_Scale(&n.x, &n.x, reach);
         } else {
             Vec3_Scale(&n.x, &dirA.x, dotA);
-            func_003404F0(&p.x, a->start, &n.x);
+            Vec3_Add(&p.x, a->start, &n.x);
             Vec3_Sub(&n.x, b->start, &p.x);
             Vec3_Scale(&n.x, &n.x, (reach - dist) / dist);
         }
@@ -318,9 +319,9 @@ u8 test_capsule_capsule_overlap(HitShape *a, HitShape *b, f32 *push) {
             return 0;
         case 1:
             Vec3_Scale(&d.x, &dirA.x, alongA);
-            func_003404F0(&p.x, a->start, &d.x);
+            Vec3_Add(&p.x, a->start, &d.x);
             Vec3_Scale(&d.x, &dirB.x, alongB);
-            func_003404F0(&q.x, b->start, &d.x);
+            Vec3_Add(&q.x, b->start, &d.x);
             Vec3_Sub(&d.x, &q.x, &p.x);
             len = flvecCalcLength(&d.x);
             if (len <= reach) {
@@ -413,16 +414,16 @@ void find_closest_point_on_segment(f32 length, f32 *start, f32 *end, f32 *dir, f
         return;
     }
     Vec3_Scale(&offset.x, dir, along);
-    func_003404F0(out, start, &offset.x);
+    Vec3_Add(out, start, &offset.x);
 }
 
-/* get_push_past_sphere: collision, push out of sphere along.
+/* Vec3_PushPastSphere: collision, push out of sphere along.
    Works out how to push a point forward along `dir` until it is clear of a sphere (radius `radius`, centre `center`):
    writes the push in `out` and returns 1, or returns 0 when the point is already past the sphere (further along `dir`
    than the centre by more than the radius). The only caller, Face_UpdateEyes (player.c), uses it to push an eye's
    look-target out of the head sphere (bone 0x15).
    Both games. */
-s32 get_push_past_sphere(f32 *p, f32 *center, f32 *dir, f32 *out, f32 radius) {
+s32 Vec3_PushPastSphere(f32 *p, f32 *center, f32 *dir, f32 *out, f32 radius) {
     f32 toCenter[3];
     f32 unitDir[3];
     f32 along;

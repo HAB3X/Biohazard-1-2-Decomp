@@ -10,6 +10,20 @@
 #include "object.h"
 #include "game.h"
 #include "gamedecl.h"
+#include "collection_f2.h"
+#include "game_setup.h"
+#include "inventory_screens_f2.h"
+#include "engine_sound_decls.h"
+#include "engine_starting_up_decls.h"
+#include "engine_text_decls.h"
+#include "menus_inventory_map_and_files_decls.h"
+#include "shared_decls.h"
+#include "menus_inventory_map_and_files_types.h"
+#include "prompt_wait_step.h"
+#include "src/game/game_flow/room_change/game_phases.h"
+#include "menus_collection_decls.h"
+#include "enums/scenario.h"
+#include "files_and_map_3_decls.h"
 
 /* An entry of the map table (0x5C bytes). */
 typedef struct {
@@ -19,13 +33,13 @@ typedef struct {
     s16 unk4C;   /* 0x4C */
     s16 originZ; /* 0x4E */
     u8 unk50[0x5C - 0x50];
-} MapInfo;
+} FilesAndMapMapInfo;
 
 /* The map screen's state: its map table. */
 typedef struct {
     u8 unk0[0x78];
-    MapInfo *maps; /* 0x78 */
-} MapScreen;
+    FilesAndMapMapInfo *maps; /* 0x78 */
+} FilesAndMapMapScreen;
 
 /* The map view: the map it shows, that map's scale and the zoom. */
 typedef struct {
@@ -34,76 +48,19 @@ typedef struct {
     u8 unk15[0x1C - 0x15];
     f32 scale; /* 0x1C */
     f32 zoom;  /* 0x20 */
-} MapView;
+} FilesAndMapMapView;
 
-extern s32 D_00720B18[];
-extern MapScreen gMapScreen;
+extern FilesAndMapMapScreen gMapScreen;
 
-/* One marker entry (8 bytes); the map screen shows it once marked. */
-typedef struct {
-    u8 pad0[6];
-    u8 marked; /* 0x06 */
-    u8 pad7;
-} MarkerEntry;
-
-/* A group of marker entries: the number of entries and then the entries themselves. */
-typedef struct {
-    s32 count;
-    MarkerEntry entries[1];
-} MarkerGroup;
-
-/* The loaded marker records: where the groups start and end. */
-typedef struct {
-    s32 loaded;
-    MarkerGroup *end;    /* 0x04 */
-    MarkerGroup *groups; /* 0x08 */
-    u8 padC[0x0C];
-    u8 *admitted;        /* 0x18 */
-} MarkerTable;
 
 extern MarkerTable gMapData[];
-extern void reload_map_if_loaded(void);
-extern void list_room_map_parts(s32 room, s32 *groups);
 
 /* Admits the map room and marks every entry of the marker groups its door records point to. */
 s32 mark_room_seen(s32 room);
 
-/* The subtitle window: how long it is still shown, the glyph buffers of its two lines and their texts. */
-typedef struct {
-    s32 active;         /* 0x00 */
-    u8 pad4[4];
-    s32 timer;          /* 0x08 */
-    u8 padC[0x20 - 0xC];
-    s32 speakerGlyphs;  /* 0x20 */
-    s32 textGlyphs;     /* 0x24 */
-    char speaker[0x40]; /* 0x28 */
-    char text[0x80];    /* 0x68 */
-} TextWindowState;
-
 extern TextWindowState D_007209B0;
 
 char *strchr(const char *s, s32 c);
-void on_text_window_ended(void);
-void set_active_font_draw_order(s32 order);
-void set_font_square_size(s32 size);
-void set_active_font_palette_index(s32 index);
-void set_active_font_packed_rgba(u32 rgba);
-void set_active_font_cursor_xy(s32 x, s32 y);
-s32 draw_expanded_glyphs_with_shadow(char *text, s32 buf,
-                                                                                       s32 vertical);
-
-/* One cell of the extra storage panel (stride 0x98). */
-typedef struct {
-    u8 flags;           /* 0x00: bit 0 filled, bit 7 marked */
-    u8 pad1[0x48 - 1];
-    u32 info;           /* 0x48 */
-    u8 itemId;          /* 0x4C */
-    u8 pad4D;
-    s8 unk4E;
-    s8 unk4F;
-    u8 pad50[0x94 - 0x50];
-    u8 *mark;           /* 0x94: bit 0 of its third byte marks the cell */
-} StorageCell;
 
 /* The actor whose extra storage the panel shows. */
 typedef struct {
@@ -114,11 +71,6 @@ typedef struct {
     u8 padNext[11];
     u8 items[32];       /* the item ids of the thirty-two cells */
 } StorageOwner;
-
-typedef struct {
-    u8 pad0[0x304C];
-    u16 cursor[4];      /* 0x304C: the selected item per player */
-} StoragePanel;
 
 typedef struct {
     s32 word0;
@@ -140,12 +92,6 @@ typedef struct {
 /* A record of the 64-entry position pool at gPositionRecords: the first halfword holds the type (bit 7 set while the
    record
    is in use) and the id, then three coordinates. */
-typedef struct {
-    s16 head;
-    s16 x;
-    s16 y;
-    s16 z;
-} PosRecord;
 
 /* The same record seen as bytes. */
 typedef struct {
@@ -155,121 +101,29 @@ typedef struct {
 } PosRecordBytes;
 
 extern PosRecord gPositionRecords[];
-void deactivate_first_position_record(s32 id);
 extern u8 gRoomItems[];
 
 ItemInfo *ItemSlot_GetInfo(u8 id);
 void fill_item_cell_text(u8 *a, StorageCell *out);
 
 /* One 2D UI sprite (12 bytes): a picture of the UI atlas, or (kind not 0) a plain box. */
-typedef struct {
-    s16 id; /* 0x0: in the UI atlas; negative ends a list */
-    s8 kind; /* 0x2: 0 a picture, else a box */
-    s8 flip; /* 0x3: mirrored */
-    s16 x;
-    s16 y;
-    s16 w;
-    s16 h;
-} UiSprite;
-
-/* The options screen's state at D_00720BE0. */
-typedef struct {
-    u8 step;            /* 0x0: 0 set-up, 1 running */
-    u8 row;             /* 0x1: 0 to 7 settings, 8 reset to defaults, 9 the quit question, 10 leave, 11 closing */
-    u8 phase;           /* 0x2: 0 browsing, 1 answering the quit question, else the closing countdown */
-    u8 choice;          /* 0x3: the quit answer under the cursor, 0 leave and 1 stay */
-} OptionsMenu;
 
 /* An array so that the compiler addresses it as ordinary data, not as small data. */
 extern OptionsMenu D_00720BE0[];
 extern Ctrl gMenuPad;
-extern s32 D_0048C020[];   /* button bits (0x20: confirm) */
-extern u8 D_00306659[];
-extern DrawObjFull gPlayers[];
 
-void hide_virus_meter(void);
-void register_menu_draw(void);
-void request_bank_zero_sound_event_zero(void);
-void request_bank_zero_sound_event_one(void);
-void request_bank_zero_sound_event_two(void);
-s32 get_session_mode_byte(void);
-void close_status_menu(void);
 #ifdef VERSION_F2
-void func_0063DA40(void *player);
-s32 func_1B3820(s32 a);
 #else
-void func_00637ED0(void *player);
+void Player_BecomeZombie(DrawObjFull *player);
 #endif
-void copy_saved_settings(void);
-void apply_stereo_mono_option(s32 sound);
-void apply_se_volume(s32 vol);
-void apply_bgm_volume(s32 vol);
-void set_screen_adjust(s32 x, s32 y);
-void draw_text_at_cursor(char *text);
 void draw_ui_sprites(UiSprite *list, s32 count, u32 color);
-void draw_menu_border(void);
-void flSetRenderState(s32 cmd, u32 arg);
-
-#ifdef VERSION_F2
-extern UiSprite D_00740000[]; /* the screen's frame sprites */
-extern UiSprite D_00740160[]; /* the same frame in the layout used when the session mode is 1 */
-extern s16 D_007402C0[][2]; /* where each of the seven row labels is drawn */
-extern s16 D_007402E0[]; /* positions of the controller layout lines and the vibration value */
-extern s16 D_007402E2[]; /* its second entry */
-extern s16 D_00740300[]; /* positions of the values of the other rows */
-extern s16 D_00740302[]; /* its second entry */
-extern u8 D_00740320[][3]; /* the three button names of each controller layout */
-extern char D_0070DDB0[];
-extern char D_00755260[]; /* a plain number */
-extern char D_00755268[]; /* brightness at its default */
-extern char D_00755270[]; /* brightness above the default */
-extern char D_00755278[]; /* screen X offset at zero */
-extern char D_00755280[]; /* screen X offset to the right */
-extern char D_00755288[]; /* screen X offset to the left */
-extern char D_00755290[]; /* screen Y offset at zero */
-extern char D_00755298[]; /* screen Y offset down */
-extern char D_007552A0[]; /* screen Y offset up */
-char **func_1C1D40(void); /* the quit question's lines */
-char **get_button_hint_text(void); /* the button names */
-char **get_in_game_options_text(void); /* the row labels and setting names */
-char *get_plain_yes_no_label_unchecked(s32 n);
-#else
-extern UiSprite D_006FF1F0[]; /* the screen's frame sprites */
-extern UiSprite D_006FF350[]; /* the same frame in the layout used when the session mode is 1 */
-extern s16 D_006FF4B0[][2]; /* where each of the seven row labels is drawn */
-extern char *D_006FF4D0[]; /* the row labels */
-extern s16 D_006FF4F0[]; /* positions of the controller layout lines and the vibration value */
-extern s16 D_006FF4F2[]; /* its second entry */
-extern s16 D_006FF510[]; /* positions of the values of the other rows */
-extern s16 D_006FF512[]; /* its second entry */
-extern char *D_006FF530[]; /* the button names */
-extern u8 D_006FF540[][3]; /* the three button names of each controller layout */
-extern char *D_006FFE90[]; /* the five lines of the quit question */
-extern char D_0070DEA0[]; /* the layout line, its letter filled in at index 5 */
-extern char D_0070DEA8[]; /* the vibration label */
-extern char D_0070DEB8[]; /* vibration on */
-extern char D_0070DEC0[]; /* vibration off */
-extern char D_0070DEC8[]; /* sound: stereo */
-extern char D_0070DED0[]; /* sound: mono */
-extern char D_0070DEE0[]; /* the music volume label */
-extern char D_0070DEF0[]; /* a plain number */
-extern char D_0070DEF8[]; /* the sound effects volume label */
-extern char D_0070DF08[]; /* brightness at its default */
-extern char D_0070DF10[]; /* brightness above the default */
-extern char D_0070DF18[]; /* screen X offset at zero */
-extern char D_0070DF20[]; /* screen X offset to the right */
-extern char D_0070DF28[]; /* screen X offset to the left */
-extern char D_0070DF30[]; /* screen Y offset at zero */
-extern char D_0070DF38[]; /* screen Y offset down */
-extern char D_0070DF40[]; /* screen Y offset up */
-#endif
 
 /* Turns a world position into the map view's units, from the scale and origin of the map it shows; returns 0 when the
    map screen is off or that map has no origin.
    Both games. */
-s32 project_integer_world_xz(MapView *view, s32 x, s32 z, f32 *out) {
-    MapScreen *screen = &gMapScreen;
-    MapInfo *map;
+s32 project_integer_world_xz(FilesAndMapMapView *view, s32 x, s32 z, f32 *out) {
+    FilesAndMapMapScreen *screen = &gMapScreen;
+    FilesAndMapMapInfo *map;
     s16 originX;
     u8 i;
 
@@ -346,7 +200,9 @@ void *get_or_mark_marker_group(s32 index, s32 *countOut) {
     }
     return NULL;
 }
-#ifdef NON_MATCHING   /* same 89 instructions; 52 words differ only in register choice: the loop counters and temporaries sit in other registers (a0/v0 instead of a1/v1) and the zero of the count starts in another slot */
+/* same 89 instructions; 52 words differ only in register choice: the loop counters and temporaries sit in other
+   registers (a0/v0 instead of a1/v1) and the zero of the count starts in another slot */
+#ifdef NON_MATCHING
 
 /* Marks a room as admitted on the map (reloading the map first if it is loaded) and marks every entry of the door
    record groups that belong to the room. Returns how many groups the room has.
@@ -403,7 +259,7 @@ s32 mark_room_seen(s32 room) {
    layout on the right, fading out in the last 20 frames.
    Both games. */
 void draw_message_subtitle(void) {
-    char line[0x100];
+    char line[256];
     TextWindowState *w;
     char *eol;
     s32 next;
@@ -467,7 +323,7 @@ void load_storage_cells(StorageOwner *owner) {
     s32 mark;
 
     if (owner->player == gGamePlayerNo[0]) {
-        cell = (StorageCell *)D_0023BFBC->storage;
+        cell = (StorageCell *)gUiScreen->storage;
         for (i = 0; i < 32; i++, cell++) {
             cell->flags = owner->items[i] != 0;
             if (cell->flags != 0) {
@@ -487,7 +343,7 @@ void load_storage_cells(StorageOwner *owner) {
                     }
                     cell->flags |= (u8)(((u8)mark & 1) << 7);
                     if (cell->itemId == owner->selected) {
-                        ((StoragePanel *)D_0023BFBC)->cursor[owner->player] = owner->selected;
+                        gUiScreen->storageCursor[owner->player] = owner->selected;
                     }
                 }
             }
@@ -543,7 +399,7 @@ static s32 count_sprites(UiSprite *s) {
    bright colours. While the quit question is up (or the screen is closing) it draws the question's lines instead.
    File 2 only. */
 void draw_options_screen(void) {
-    char text[0x88];
+    char text[136];
     char letter[8]; /* match: the buffer's size sets where it sits in the frame */
     u8 *buttons;
     s32 line;
@@ -580,7 +436,7 @@ void draw_options_screen(void) {
             if (line == 1 && get_session_mode_byte() == 0) {
                 continue;
             }
-            if (line >= 3 && gOptions.scenario == 0x14) {
+            if (line >= 3 && gOptions.scenario == SCENARIO_TRAINING_GROUND) {
                 y += 0x14;
                 continue;
             }
@@ -604,7 +460,7 @@ void draw_options_screen(void) {
                     set_active_font_packed_rgba(0x80008080);
                 }
                 set_active_font_cursor_xy(0x96, y);
-                draw_text_at_cursor(func_1C1D40()[line]);
+                draw_text_at_cursor(QuitConfirm_GetText()[line]);
                 set_active_font_packed_rgba(0x80808080);
             }
             y += 0x14;
@@ -785,7 +641,7 @@ void draw_options_screen(void) {
    File 1 only. */
 void draw_options_screen(void) {
     /* match: the order of the locals' declarations decides the saved registers */
-    char text[0x80];
+    char text[128];
     u8 *buttons;
     s32 line;
     s32 label;
@@ -1323,7 +1179,7 @@ void update_options_screen(void) {
 #ifdef VERSION_F2
                 func_0063DA40(&gPlayers[gGame.playerNo]);
 #else
-                func_00637ED0(&gPlayers[gGame.playerNo]);
+                Player_BecomeZombie(&gPlayers[gGame.playerNo]);
 #endif
                 gGame.unkA7 = 1;
                 gGame.unkA6 = 1;
@@ -1348,7 +1204,92 @@ void update_options_screen(void) {
             break;
 #endif
         }
-        copy_saved_settings();
+        Options_CopyToSave();
         break;
     }
 }
+
+#ifdef VERSION_F1
+/* Runs one frame of the suspend question (menu screen 5): asks whether to suspend the game; on yes, saves it to the
+   memory card and marks it suspended, on no, closes the menu.
+   File 1 only. */
+void SuspendScreen_Run(void) {
+    SuspendMenu *menu;
+    Ctrl *pad;
+    u16 action;
+    u32 buttons;
+
+    pad = &gMenuPad;
+    menu = (SuspendMenu *)D_00720BE0;
+    action = D_0048C020[0];
+    switch (D_00720BE0->step) {
+    case 0:
+        hide_virus_meter();
+        register_menu_draw();
+        gHasSuspendedGame[0] = 0;
+        capture_game_state();
+        menu->choice = 1;
+        menu->step++;
+    case 1:
+        buttons = pad->pressed | pad->repeat;
+        if ((buttons & 8) && menu->choice == 0) {
+            request_bank_zero_sound_event_two();
+            menu->choice = 1;
+        } else if ((buttons & 4) && menu->choice == 1) {
+            request_bank_zero_sound_event_two();
+            menu->choice = 0;
+        } else if (action & 0x20) {
+            if (menu->choice == 1) {
+                request_bank_zero_sound_event_one();
+                gGame.unk_C7 = 0;
+                gGame.mapOpen = 0;
+                close_status_menu();
+                load_item_message_files(0);
+                return;
+            }
+            gGame.filesScreenLoaded = 0;
+            gGame.itemMessagesLoaded = 0;
+            gGame.mapLoaded = 0;
+            request_bank_zero_sound_event_zero();
+            gHasSuspendedGame[0] = 1;
+            menu->autosave = gAutosaveOn[0];
+            Card_SetUpScreen(3, 1);
+            menu->step++;
+        }
+        set_active_font_draw_order(-2);
+        set_font_square_size(0x14);
+        set_active_font_palette_index(0);
+        set_active_font_packed_rgba(0x80808080);
+        set_active_font_cursor_xy(0x96, 0xB8);
+        draw_text_at_cursor(D_0023B238[0]);
+        set_active_font_cursor_xy(0x96, 0xCC);
+        draw_text_at_cursor(D_0023B238[1]);
+        if (menu->choice == 0) {
+            set_active_font_packed_rgba(0x80000080);
+            draw_text_at_cursor(D_0070DFE0);
+            set_active_font_packed_rgba(0x80808080);
+            draw_text_at_cursor(D_0070DFE8);
+        } else {
+            set_active_font_packed_rgba(0x80808080);
+            draw_text_at_cursor(D_0070DFF0);
+            set_active_font_packed_rgba(0x80000080);
+            draw_text_at_cursor(D_0070DFF8);
+        }
+        break;
+    case 2:
+        if (SaveScreen_Run() != 0) {
+            break;
+        }
+        if (McActResult() >= 0 && menu->autosave == gAutosaveOn[0]) {
+            gGame.unk_C7 = 2;
+            menu->step++;
+            break;
+        }
+        gHasSuspendedGame[0] = 0;
+        menu->step = 0;
+        break;
+    case 3:
+        break;
+    }
+}
+#endif

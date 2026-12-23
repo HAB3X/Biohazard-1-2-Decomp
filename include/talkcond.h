@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > talkcond.h */
 #ifndef TALKCOND_H
 #define TALKCOND_H
 

@@ -13,28 +13,27 @@
 #include "gamedecl.h"
 #include "vu0.h"
 #include "camera.h"
+#include "actor_motion_step.h"
+#include "actor_step.h"
+#include "effect_parts.h"
+#include "enemy_update.h"
+#include "hurt_terminal_step.h"
+#include "game_effects_pool_decls.h"
+#include "game_items_inventory_decls.h"
+#include "game_player_commands_decls.h"
+#include "game_player_types.h"
+#include "crow_actions.h"
+#include "game_player_f1_decls.h"
+#include "game_player_decls.h"
+#include "player_f1_decls.h"
 
 
-s16 Char_GetHeldWeaponKind(void *o);
-void Char_SaveStart(DrawObjFull *o);
-s32 classify_ordered_resource_pair_deferred_action_and_reorder_id_bytes_candidate(DrawObjFull *o, u8 *first, u8 *second);
-s8 Item_Combine(u8 a, u8 b);
-s16 Item_GetCombineKind(u8 a, u8 b);
-void remove_actor_inventory_reference_and_detach_selected_instances_candidate(DrawObjFull *o, s32 id);
 
-
-void activate_actor_animation_track_banks(DrawObjFull *o);
 
 /* The animation speed factor (1, or 0.5 when the actor's flag is set) and the blend length factor (1 or 2). */
 
-/* The NPC cycle record at 0x10A4 of an NPC (npcs.c). */
+/* The NPC cycle record at 0x10A4 of an NPC (game/other_characters/scripted_jobs/scripted_jobs.c). */
 typedef struct NpcCycle NpcCycle;
-
-void advance_face_motion_weights_and_apply_node_matrices_candidate(void);
-void tick_actor_saved_transform_restore_sequence_candidate(Npc *n);
-void tick_actor_route_endpoint_and_room_transfer_sequence_candidate(Npc *n);
-void poll_actor_command_transition_and_route_primary_state_candidate(Npc *n);
-void tick_actor_related_record_retry_sequence_candidate(Npc *n, NpcCycle *c);
 
 /* An actor as the motion dispatchers read it: its motion layers and the few members their conditions test. */
 typedef struct {
@@ -58,61 +57,21 @@ typedef struct {
 void Enemy_PlaySoundAtFrame(s32 frame, MotionActor *t, s32 sound, s32 range, f32 speed);
 
 /* The slot update message: the slot, whether it is set, and how often it was set. */
-typedef struct {
-    s8 kind;
-    s8 size;
-    s8 pad2;
-    s8 type;
-    s8 slot;
-    s8 set;
-    s16 count;
-    u8 tail[0x28];
-} ClaimMsg;
-
-extern u8 gClaimHolders[];
-extern s16 gClaimTimes[];
-extern s16 gClaimCounts[];
-s32 is_session_submode_1_or_2(void);
-void func_001AF000(s32 type, void *msg, s32 a, s32 b);
 
 /* The table of an effect's parts: their ids and the parts themselves. */
 typedef struct {
     s16 ids[16];
     void *parts[16];
 } PartTable;
-void func_00340310(s32 x, s32 y, s32 z, f32 *m);
-void Effect_ReleaseParts(Obj250L *e);
-s32 Effect_Free(Obj250L *p);
-s8 evaluate_render_effect_child_transform_scalar_tracks_and_camera_adjustment(Obj250L *e, void *part, s16 id, s16 arg);
-extern Thing *D_0023BE00;
-extern Thing *gNpcList;
-extern Thing *D_00386BA0[];
-
-typedef struct {
-    u8 pad0[0x22];
-    u16 flags;
-    u8 pad24[0x78 - 0x24];
-} Actor78F;
+void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 
 typedef struct {
     u8 pad[0x1124];
     Vec3 goal;
 } GoalView;
 
-extern Actor78F D_003614F0[];
-extern Vec3 D_006FB840;
-
-void Npc_WalkTo(Npc *n, f32 *pos);
 f32 Char_GetDistance(void *a, void *b);
-void pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(Npc *n, u8 kind);
-void advance_class64_script_phase(Npc *n);
-void Npc_FindWantedTarget(Npc *n);
-
-typedef struct {
-    Vec3 v[5];
-} Pos5;
-
-extern Pos5 D_006FB800;
+void Npc_NextPhase(Npc *n);
 
 /* Combines two held items: a recipe that applies at once is done on the spot, anything else starts the combine action
    on the actor. Returns 1 when nothing further is waiting, 0 when the action started.
@@ -135,7 +94,7 @@ s32 combine_items(DrawObjFull *o, u8 first, u8 second) {
     case 0x17:
         switch (Item_Combine(first, second)) {
         case 3:
-            remove_actor_inventory_reference_and_detach_selected_instances_candidate(o, second);
+            Char_LetGoOfItem(o, second);
             break;
         }
         o->weaponKind = Char_GetHeldWeaponKind(o);
@@ -162,18 +121,18 @@ s32 combine_items(DrawObjFull *o, u8 first, u8 second) {
 
 /* (empty)
    File 1 only. */
-void func_0064A660(void) {
+void Noop_Void(void) {
 }
 
 /* Calls advance_face_motion_weights_and_apply_node_matrices_candidate.
    File 1 only. */
-void func_0064A6E0(void) {
+void Face_UpdateMotion(void) {
     advance_face_motion_weights_and_apply_node_matrices_candidate();
 }
 
 /* Plays the sounds of the primary motions of the 67d440 actor family as their listed frames pass.
    File 1 only. */
-void request_sound_crossings_for_primary_clip67d440_family_candidate(MotionActor *t, f32 speed) {
+void Enemy_PlayMotionSounds(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x68:
         Enemy_PlaySoundAtFrame(0, t, 8, 2, speed);
@@ -305,7 +264,7 @@ void request_sound_crossings_for_primary_clip67d440_family_candidate(MotionActor
 
 /* Claims or releases a player's timed slot and, in a running session, sends the new state to the other players.
    File 1 only. */
-void claim_timed_slot(s32 slot, s32 set, s16 time, u8 owner) {
+void Claim_TakeOrRelease(s32 slot, s32 set, s16 time, u8 owner) {
     ClaimMsg msg;
     u8 *claimed;
     u8 held;
@@ -327,7 +286,7 @@ void claim_timed_slot(s32 slot, s32 set, s16 time, u8 owner) {
         msg.type = 3;
         msg.set = set;
         msg.count = gClaimCounts[slot];
-        func_001AF000(5, &msg, 1, 4);
+        Session_SendMessage(5, &msg, 1, 4);
         return;
     }
     if (set != 0) {
@@ -359,7 +318,7 @@ void tick_follow_effect(Obj250L *e) {
         e->mtxCopy = *(Mat44 *)e->target;
         if (e->unk23C & 8) {
             flmatInit((f32 *)&m);
-            func_00340310(*(s16 *)e->unk90, e->unk92, *(s16 *)e->unk94, (f32 *)&m);
+            Mtx_SetAngles(*(s16 *)e->unk90, e->unk92, *(s16 *)e->unk94, (Mat44 *)&m);
             flmatMul33_2((f32 *)&e->mtxCopy, (f32 *)&m);
         }
         flvecApplyMat33(e->ofs, (f32 *)&e->unkC0[0x18], (f32 *)&e->mtxCopy);
@@ -475,13 +434,13 @@ s32 func_006511E0(Thing *t) {
     }
 }
 
-/* Marks the actor's record (D_003614F0) with flags 9, clears the action bytes and the held state, and selects the
+/* Marks the actor's record (gNpcRecords) with flags 9, clears the action bytes and the held state, and selects the
    script start from the byte-0x1040 word: 0x28 for 9, 0x14 for 6, 0 otherwise.
    File 1 only. */
-void initialize_command_state_one(Npc *n) {
+void Npc_InitCommandStep1(Npc *n) {
     Actor78F *a;
 
-    a = &D_003614F0[n->slot];
+    a = &gNpcRecords[n->slot];
     a->flags |= 9;
     n->scriptStep[3] = 0;
     n->scriptStep[2] = 0;
@@ -519,46 +478,46 @@ void initialize_command_state_one(Npc *n) {
     }
 }
 
-/* Sets the NPC's command state to 2, shows it and runs its related record retry sequence.
+/* Sets the NPC's command state to 2, shows it and steps its conversation turn (Npc_StepConversationTurn).
    File 1 only. */
-void enter_command_state_two(Npc *n) {
+void Npc_EnterCommandStep2(Npc *n) {
     n->state = 2;
     n->visible = 1;
-    tick_actor_related_record_retry_sequence_candidate(n, (NpcCycle *)((u8 *)n + 0x10A4));
+    Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + 0x10A4));
 }
 
-/* Calls tick_actor_saved_transform_restore_sequence_candidate with its arguments.
+/* Calls Npc_StepRestoreSavedPose with its arguments.
    File 1 only. */
-void tail_enter_command_625930_without(Npc *n) {
-    tick_actor_saved_transform_restore_sequence_candidate(n);
+void Npc_StepRestorePoseCmd(Npc *n) {
+    Npc_StepRestoreSavedPose(n);
 }
 
-/* Calls tick_actor_route_endpoint_and_room_transfer_sequence_candidate with its arguments.
+/* Calls Npc_WalkRouteToNextRoom with its arguments.
    File 1 only. */
-void tail_enter_command_625c50_from_6bda50(Npc *n) {
-    tick_actor_route_endpoint_and_room_transfer_sequence_candidate(n);
+void Npc64_WalkToNextRoom(Npc *n) {
+    Npc_WalkRouteToNextRoom(n);
 }
 
-/* Calls poll_actor_command_transition_and_route_primary_state_candidate with its arguments.
+/* Calls Npc_WaitForLifeToSettle with its arguments.
    File 1 only. */
-void tail_enter_command_625670_from_6bda50(Npc *n) {
-    poll_actor_command_transition_and_route_primary_state_candidate(n);
+void Npc64_WaitForLife(Npc *n) {
+    Npc_WaitForLifeToSettle(n);
 }
 
-/* Runs the NPC's related record retry sequence.
+/* Steps the NPC's conversation turn (Npc_StepConversationTurn).
    File 1 only. */
-void tail_route_actor_motion_10a4_from_6bda50(Npc *n) {
-    tick_actor_related_record_retry_sequence_candidate(n, (NpcCycle *)((u8 *)n + 0x10A4));
+void Npc64_ConversationTurn(Npc *n) {
+    Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + 0x10A4));
 }
 
 /* (empty)
    File 1 only. */
-void actor_6bda50_command_state_four_noop(Npc *n) {
+void Npc_DeadNoop(Npc *n) {
 }
 
 /* Moves an NPC's script on one phase and clears its sub-phase state.
    File 1 only. */
-void advance_class64_script_phase(Npc *n) {
+void Npc_NextPhase(Npc *n) {
     n->scriptStep[0] = 0;
     n->phase++;
     n->scriptStep[2] = 0;
@@ -588,8 +547,8 @@ void select_motion_nine(Npc *n) {
         Npc_FindWantedTarget(n);
         p = n->found;
         if (p != NULL && !(300.0f <= Char_GetDistance(n, p->pos))) {
-            pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(n, 1);
-            advance_class64_script_phase(n);
+            Npc_SendActionToOthers(n, 1);
+            Npc_NextPhase(n);
         }
         break;
     }
@@ -620,8 +579,8 @@ void steer_motion_seven(Npc *n, s32 idx) {
     /* match: the guard is written `100.0f > distance` (c.le.s with the constant first, branch over the calls);
        `distance < 100.0f` makes c.lt.s/bc1f. */
     if (100.0f > Char_GetDistance(n, &g->goal)) {
-        pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(n, 1);
-        advance_class64_script_phase(n);
+        Npc_SendActionToOthers(n, 1);
+        Npc_NextPhase(n);
         return;
     }
 }
@@ -650,26 +609,19 @@ void steer_motion_two(Npc *n) {
         n->visible = 1;
     }
     if (100.0f > Char_GetDistance(n, &g->goal)) {
-        pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(n, 1);
-        advance_class64_script_phase(n);
+        Npc_SendActionToOthers(n, 1);
+        Npc_NextPhase(n);
         return;
     }
 }
 
 /* Returns 0.
    File 1 only. */
-s32 return_zero_o2_terminal_adapter(void) {
+s32 Always_Zero(void) {
     return 0;
 }
 
-extern u8 D_0023B3E8[8];
-s32 Char_TakeMotionChange(DrawObjFull *o);
-void Char_StartMotion(DrawObjFull *o, s32 id, f32 start, f32 blend);
-s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
-void or_primary_animation_track_flags_82(DrawObjFull *o);
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
-void set_resource_instance_high_flag(u8 a, s32 b);
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
 
 /* The last entry of the player's scripted action table: walks to the door spot (standPos, standHeading), plays motion
    D_0023B3E8 with the top flag of the item in hand's object set, then clears the flag and stands (motion 0x2050,
@@ -677,30 +629,30 @@ s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
    File 1 only. */
 void Char_UseHandItemAtDoorSpot(DrawObjFull *o) {
     o->moveFlags |= 0x1F;
-    o->unk31[1] = 0xFF;
+    o->noHitTimer = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->motionKind = 0;
-        o->unk548 &= ~1;
+        o->actionFlags &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
         Char_SaveStart(o);
         Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
     }
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x43;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
-        o->unk4E4[0] = 0;
-        o->unk4E4[1] = 0;
-        o->unk4E4[2] = 0;
-        FIELD(o, f32, 0xC34) = o->standPos[0];
-        FIELD(o, f32, 0xC3C) = o->standPos[2];
-        FIELD(o, f32, 0xC38) = o->pos[1];
-        FIELD(o, s16, 0xC4C) = o->standHeading;
+        o->rootMove[0] = 0;
+        o->rootMove[1] = 0;
+        o->rootMove[2] = 0;
+        o->moveStart[0] = o->standPos[0];
+        o->moveStart[2] = o->standPos[2];
+        o->moveStart[1] = o->pos[1];
+        o->moveHeading = o->standHeading;
         Char_StepToDoorSpot(o, 0);
         break;
     default:
@@ -712,26 +664,26 @@ void Char_UseHandItemAtDoorSpot(DrawObjFull *o) {
         o->act[2]++;
         o->motionKind = 0x43;
         o->motionSpeed = 1.0f;
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_0023B3E8);
         set_resource_instance_high_flag(o->handItem, 0);
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(o, o->motionSpeed) > 0) {
+        if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
             o->act[2]++;
         }
         break;
     case 3:
         set_resource_instance_high_flag(o->handItem, 1);
         o->motionKind = 0;
-        o->unk548 &= ~1;
+        o->actionFlags &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
         Char_SaveStart(o);
         Char_StartMotion(o, 0x2050, 0.0f, 20.0f);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         break;
     }
 }

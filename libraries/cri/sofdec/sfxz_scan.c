@@ -31,14 +31,16 @@ void sfxzmv_InitLibWork(void) {
     SFXZ_SetZbufType(0);
 }
 
+#ifdef NON_MATCHING /* sfxzmv_SearchFreeHn: 9 words off (same length): the game leaves the delay slot of the loop's
+   branch empty; this compiler fills it. Reading the in-use word through a volatile pointer gives the game's code, but
+   CRI's own headers declare such flags plain (cri_adxt_2.h, cri_adxf_2.h) and the other handle searches match without
+   it (the volatile came with the DW4 donor) */
 /* The first free depth handle, or 0. */
-/* match: the in-use word is read through a volatile pointer; the game leaves the delay slot of the loop branch
-   empty. */
 // src: DW4 src/cri/sfxz.c sfxzmv_SearchFreeHn
 SfxZHn *sfxzmv_SearchFreeHn(void) {
     int maxhn = sfxz_work.maxhn;
     SfxZHn *tbl = sfxz_work.hn;
-    volatile SfxZHn *zhn;
+    SfxZHn *zhn;
     int i;
 
     for (i = 0; i < maxhn; i++) {
@@ -49,6 +51,7 @@ SfxZHn *sfxzmv_SearchFreeHn(void) {
     }
     return 0;
 }
+#endif
 
 /* Converts a frame's depth picture to Z values of zbit bits at arg; an error when no depth range is set or the frame
    format has no conversion. */

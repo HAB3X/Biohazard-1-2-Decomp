@@ -7,79 +7,25 @@
 #include "uiscreen.h"
 #include "options.h"
 #include "enemy.h"
+#include "actor_step.h"
+#include "gamedecl.h"
+#include "item_msg_bg.h"
+#include "caterpillar_init_f1.h"
+#include "game_flow_flags_and_messages_decls.h"
+#include "menus_inventory_map_and_files_decls.h"
+#include "menus_inventory_map_and_files_types.h"
+#include "src/engine/memory_cards/save_work.h"
+#include "capcom/lobby_a.h"
 
-typedef struct {
-    s16 id;
-    s8 kind;
-    s8 flip;
-    s16 x;
-    s16 y;
-    s16 w;
-    s16 h;
-} UiSprite;
 
-typedef struct {
-    u8 pad0[0x3074];
-    s8 unk3074;
-    s8 unk3075;
-    u8 row;             /* 0x3076: the selected row of the visible window */
-    u8 pad3077[3];
-    s16 count;          /* 0x307A: the number of entries */
-    s16 scroll;         /* 0x307C: the first entry of the visible window */
-    u8 page_count;      /* 0x307E: the pages of the open file */
-    u8 page;            /* 0x307F: the page being read */
-    u8 title[0x3100 - 0x3080]; /* 0x3080: the open file's title */
-    s32 *pages;         /* 0x3100: start offsets of the file's pages in the text bank */
-    u8 *bank_end;       /* 0x3104: end of the text bank */
-    u8 unk3108;
-} ListView;
-
-extern UiSprite D_006FEAD0[];
-extern s32 D_0076A6B8[];
-extern DrawObjFull gPlayers[];
-extern UiSprite D_0073FE70[];
-extern UiSprite D_0073FF80[];
-extern UiSprite D_0073FF8C[];
-extern UiSprite D_0073FFC0[];
-extern UiSprite D_0073FBFC[];
-extern s16 D_0073FF70[];
-extern s16 D_0073FFF0[];
-extern s16 D_24A212;
-extern s16 D_24A214;
-extern u16 D_00491166[];
 extern u8 D_00720BE0[];
 extern u8 *D_0023BFB4;
-extern u8 D_00491364[];
-extern u8 gGamePlayerNo[];
-extern u8 D_00723F95[];
-extern s32 D_00723EB4[];
-extern s32 D_00723EB8[];
-extern s32 D_00723EBC[];
-extern s32 D_00723EC0[];
-extern u8 D_00755258[];
 s32 count_sprites(UiSprite *s);
 void draw_ui_sprites(UiSprite *s, s32 n, u32 color);
 void set_font_square_size(s32 n);
 void set_active_font_packed_rgba(u32 rgba);
-void set_active_font_cursor_xy(s32 x, s32 y);
-void append_file_icon_sprite(s32 n);
-void enqueue_file_icon_packet(void);
-void decode_message_text_range(void *a, u8 *src, s32 from, s32 to);
-void draw_text_at_cursor(char *s);
-s32 disabled_feature_query_zero(s32 id);
-s32 FlagBank_Test(u32 n);
-void flSetRenderState(s32 cmd, u32 arg);
-void set_blend_mode(s32 a, s32 b);
-void queue_menu_background(s32 onlySpark);
-s32 rescache_lookup_current(s32 id);
-f32 Player_GetVirusPercent(void);
 s32 fptodp(f32 v);
-s32 sprintf(void *buf, void *fmt, ...);
 s32 strlen(void *s);
-void draw_menu_border(void);
-u8 *copy_file_title_text(s32 id);
-u8 *copy_file_description_text(s32 id);
-void func_006C5F60(void);
 
 /* Draws the file reader page: the frame, then the open file's icon and text (page 3), or else up to six file titles
    taken from the scenario's document pack (the text bank D_0023BFB4) with the selection bars on the chosen row and
@@ -87,7 +33,7 @@ void func_006C5F60(void);
    File 2 only. */
 void draw_file_reader_page(void) {
     UiSprite s;
-    u8 text[0x100];
+    u8 text[256];
     UiSprite *q;
     s16 *py;
     s32 j;
@@ -110,7 +56,7 @@ void draw_file_reader_page(void) {
     draw_ui_sprites(&s, 1, -1);
     draw_ui_sprites(D_0073FE70, count_sprites(D_0073FE70), -1);
     if (D_00720BE0[0] == 3) {
-        append_file_icon_sprite(((ListView *)D_0023BFBC)->unk3108);
+        append_file_icon_sprite(gUiScreen->unk3108);
         enqueue_file_icon_packet();
         func_006C5F60();
         return;
@@ -129,17 +75,17 @@ void draw_file_reader_page(void) {
             for (; i < count; i++) {
                 size = *p;
                 if (disabled_feature_query_zero(0x5B) != 0 || FlagBank_Test(i) != 0) {
-                    if (shown >= ((ListView *)D_0023BFBC)->scroll) {
-                        if (shown > ((ListView *)D_0023BFBC)->scroll + 5) {
+                    if (shown >= gUiScreen->scroll) {
+                        if (shown > gUiScreen->scroll + 5) {
                             break;
                         }
                         decode_message_text_range(text, base, p[2], p[3]);
                         set_active_font_cursor_xy(0x90, *ys++);
                         draw_text_at_cursor((char *)text);
-                        if (shown == ((ListView *)D_0023BFBC)->row + ((ListView *)D_0023BFBC)->scroll) {
+                        if (shown == gUiScreen->row + gUiScreen->scroll) {
                             for (j = 0; j < 3; j++) {
                                 s = D_0073FFC0[j];
-                                *py = D_0073FFF0[((ListView *)D_0023BFBC)->row];
+                                *py = D_0073FFF0[gUiScreen->row];
                                 draw_ui_sprites(&s, 1, -1);
                             }
                         }
@@ -148,24 +94,23 @@ void draw_file_reader_page(void) {
                 }
                 p = (s32 *)(base + size);
             }
-            if (((ListView *)D_0023BFBC)->scroll != 0) {
+            if (gUiScreen->scroll != 0) {
                 draw_ui_sprites(D_0073FF80, 1, -1);
             }
-            if (shown < ((ListView *)D_0023BFBC)->count && shown != 0) {
+            if (shown < gUiScreen->entryCount && shown != 0) {
                 draw_ui_sprites(D_0073FF8C, 1, -1);
             }
         }
     }
 }
 
-void queue_menu_background(s32 n);
 
 /* Draws the item message background (unless D_00723F95 is set), then the local player's virus percentage as sprite
    digits, unless the player's flag 0x1000 is set or one of the four textures is missing.
    File 2 only. */
 void Inventory_DrawVirusPercent(void) {
     UiSprite s;
-    u8 text[0x20];
+    u8 text[32];
     s32 len;
     s32 i;
     s32 x;
@@ -267,7 +212,7 @@ void draw_special_item_list_page(void) {
     draw_ui_sprites(&s, 1, -1);
     draw_ui_sprites(D_0073FE70, count_sprites(D_0073FE70), -1);
     if (D_00720BE0[0] == 3) {
-        id = ((ListView *)D_0023BFBC)->row + ((ListView *)D_0023BFBC)->scroll;
+        id = gUiScreen->row + gUiScreen->scroll;
         if (disabled_feature_query_zero(0x5B) == 0) {
             id = D_00491166[id];
         }
@@ -278,14 +223,14 @@ void draw_special_item_list_page(void) {
         set_active_font_cursor_xy(0x8C, 0x94);
         draw_text_at_cursor((char *)copy_file_description_text(id));
     } else {
-        if (((ListView *)D_0023BFBC)->count == 0) {
+        if (gUiScreen->entryCount == 0) {
             return;
         }
         set_font_square_size(0x14);
         ys = D_0073FF70;
         k = 0;
-        count = ((ListView *)D_0023BFBC)->count;
-        i = ((ListView *)D_0023BFBC)->scroll;
+        count = gUiScreen->entryCount;
+        i = gUiScreen->scroll;
         py = &s.y;
         for (; i < count; k++, i++) {
             if (k < 6 && i < count) {
@@ -296,16 +241,16 @@ void draw_special_item_list_page(void) {
                     /* match: the address is D_00491166[i]; by that name one instruction differs */
                     draw_text_at_cursor((char *)copy_file_title_text(*(u16 *)((u8 *)&D_0048AC10 + (i << 1) + 0x12F6)));
                 }
-                if (k == ((ListView *)D_0023BFBC)->row) {
+                if (k == gUiScreen->row) {
                     for (j = 0; j < 3; j++) {
                         s = D_0073FFC0[j];
-                        *py = D_0073FFF0[((ListView *)D_0023BFBC)->row];
+                        *py = D_0073FFF0[gUiScreen->row];
                         draw_ui_sprites(&s, 1, -1);
                     }
                 }
             }
         }
-        if (((ListView *)D_0023BFBC)->scroll != 0) {
+        if (gUiScreen->scroll != 0) {
             draw_ui_sprites(D_0073FF80, 1, -1);
         }
         if (k > 6) {

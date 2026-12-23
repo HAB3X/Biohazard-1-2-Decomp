@@ -1,4 +1,4 @@
-/* FILE 1 ONLY | online > lobby > menus > error_html_tables_f1.c */
+/* FILE 1 JP/US ONLY | online > lobby > menus > error_html_tables_f1.c */
 /* File 1 built-in browser fallback error HTML template lines. */
 
 #include "common.h"

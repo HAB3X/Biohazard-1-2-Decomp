@@ -10,34 +10,27 @@
 #include "zone.h"
 #include "vu0.h"
 #include "g_mutant.h"
+#include "actor_steps_f2.h"
+#include "caterpillar.h"
+#include "g_mutant_health.h"
+#include "game_enemies_g_mutant_decls.h"
+#include "game_enemies_types.h"
 
-extern s16 gLoopIndex;
-extern DrawObjFull *D_0023BF24;
-extern s8 D_0023BF2C;
-extern u8 D_0023ACE8[8];
-extern u8 D_0023ACF0[8];
-void *Enemy_FindAttacker(Thing *t);
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-typedef struct {
-    s16 v;
-    u8 pad[0x5E];
-} Row60S;
+extern DrawObjFull *gGMutantAttacker;
 extern Row60S D_0071A04C[];
-void Player_CountHit(DrawObjFull *o);
 void set_flag28_only_for_scenario23(s32 on);
-extern Thing *D_0023BF28;
-extern void (*D_006E0570[])(Thing *t);
-s32 Thing_IsPlayerHidden(Thing *t, s8 kind);
+extern Thing *gGMutantTarget;
+u8 Enemy_IsPlayerHidden(Thing *t, s8 kind);
 typedef struct {
     u8 pad0[0xD2B];
     u8 seen;
 } SeenView;
-u8 Nav_NextPoint(f32 *out, f32 *to, f32 *from);
+s8 Nav_NextPoint(f32 *out, f32 *to, f32 *from);
 
 typedef struct {
     u8 pad[0xCCA];
     s8 unkCCA;
-} ProbeView;
+} StaggerProbeView;
 void Vec3_Sub(f32 *out, const f32 *a, const f32 *b);
 
 /* Action 3, step 4: is held back by a hit: plays one of eight motions, taken in turn from the table for the side it
@@ -53,8 +46,8 @@ void GMutant_Stagger(Thing *t) {
         t->tellOthers = 0x11;
     /* falls through into step 0 */
     case 0:
-        D_0023BF24 = Enemy_FindAttacker(t);
-        t->partner = D_0023BF24;
+        gGMutantAttacker = Enemy_FindAttacker(t);
+        t->partner = gGMutantAttacker;
         GMutant_RunHitEffect(t);
         t->act[2] = 1;
         for (gLoopIndex = 0; gLoopIndex < t->anims->per; gLoopIndex++) {
@@ -68,7 +61,7 @@ void GMutant_Stagger(Thing *t) {
         GMutant_SetMotion(t, mot, 0, 0.0f, 0.0f);
         break;
     case 1:
-        D_0023BF2C = tick_actor_animation_tracks_candidate(t, 1.0f);
+        D_0023BF2C = Actor_AdvanceMotionTracks(t, 1.0f);
         if (--t->timer2 <= 0) {
             t->act[2]++;
             mot = 0x16;
@@ -79,7 +72,7 @@ void GMutant_Stagger(Thing *t) {
         }
         break;
     default:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             GMutant_ChooseNext(t);
         }
         break;
@@ -95,7 +88,7 @@ void GMutant_Die(Thing *t) {
     /* falls through into step 0 */
     case 0:
         GMutant_RunHitEffect(t);
-        Player_CountHit(D_0023BF24);
+        Player_CountHit(gGMutantAttacker);
         set_flag28_only_for_scenario23(1);
         t->act[2] = 1;
         t->hasGoal = 0;
@@ -107,7 +100,7 @@ void GMutant_Die(Thing *t) {
         GMutant_SetMotion(t, 0x13, 0, 0.0f, 7.0f);
         break;
     default:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     }
 }
@@ -119,7 +112,7 @@ void GMutant_FollowTarget(Thing *t) {
     SeenView *sv = (SeenView *)t;
 
     if (t->target != NULL) {
-        if (Thing_IsPlayerHidden(t, D_0023BF28->kind)) {
+        if (Enemy_IsPlayerHidden(t, gGMutantTarget->kind)) {
             if (sv->seen != 0) {
                 if (--t->timer2 <= 0) {
                     t->targetDist = 0.0f;
@@ -129,7 +122,7 @@ void GMutant_FollowTarget(Thing *t) {
             }
             if (t->targetDist <= 40.0f) {
                 t->node = t->nextNode;
-                t->nextNode = Nav_NextPoint((f32 *)t->unkC44, D_0023BF28->pos, t->pos);
+                t->nextNode = Nav_NextPoint(t->goalPos, gGMutantTarget->pos, t->pos);
                 t->timer2 = 600;
             }
             sv->seen = 1;
@@ -137,8 +130,8 @@ void GMutant_FollowTarget(Thing *t) {
             return;
         }
         sv->seen = 0;
-        FIELD(t, f32, 0xC44) = D_0023BF28->pos[0];
-        FIELD(t, f32, 0xC4C) = D_0023BF28->pos[2];
+        FIELD(t, f32, 0xC44) = gGMutantTarget->pos[0];
+        FIELD(t, f32, 0xC4C) = gGMutantTarget->pos[2];
     }
     D_006E0570[t->act[1]](t);
 }
@@ -159,9 +152,9 @@ s32 GMutant_CanGlideToSentPose(Thing *t) {
             return 0;
         }
         if (len <= 200.0f) {
-            ((ProbeView *)t)->unkCCA = 0;
+            ((StaggerProbeView *)t)->unkCCA = 0;
         } else {
-            ((ProbeView *)t)->unkCCA = 1;
+            ((StaggerProbeView *)t)->unkCCA = 1;
         }
         return 1;
     }

@@ -1,4 +1,4 @@
-/* FILE 1 ONLY | online > lobby > network settings > short_help_tables_f1.c */
+/* FILE 1 JP/US ONLY | online > lobby > network settings > short_help_tables_f1.c */
 /* Short network configuration help page layouts and line arrays. */
 
 #include "common.h"

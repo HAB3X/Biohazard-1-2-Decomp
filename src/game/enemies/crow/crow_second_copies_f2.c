@@ -4,13 +4,13 @@
    wait-for-release steps; the originals are in perch_and_landing.c. */
 
 #include "crow_actions.h"
+#include "game_enemies_crow_decls.h"
 
 /* The second copy's own routines. */
 void func_006F7500(Thing *t, s32 motion, f32 start);
-void func_006F76E0(Vec3 *v, f32 x, f32 y, f32 z);
-void Enemy_EnterActionStep(Thing *t, s32 act, s32 step);
+void Vec3_Set(Vec3 *v, f32 x, f32 y, f32 z);
 #define Crow_SetMotion func_006F7500
-#define SetVector func_006F76E0
+#define SetVector Vec3_Set
 #define Crow_StartAction Enemy_EnterActionStep
 
 /* match: the AND through a helper keeps the original's operand order.
@@ -41,22 +41,22 @@ void Crow_DescendAndLand2(Thing *t) {
         SetVector((Vec3 *)t->accel, 0.0f, -4.5f, 0.0f);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
-        func_003404F0(t->pos, t->pos, t->accel);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Vec3_Add(t->pos, t->pos, t->accel);
         if (22.5f + Coll_GetFloorHeight(t->pos, &kind, 0xFF) >= t->pos[1]) {
             t->act[2]++;
             Crow_SetMotion(t, 8, 0.0f);
-            clear_active_byte_zero_for_both_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_ClearTrackRestartMarks(&t->actor);
         }
         break;
     case 2:
-        func_003404F0(t->pos, t->pos, t->accel);
+        Vec3_Add(t->pos, t->pos, t->accel);
         floorY = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
         if (floorY >= t->pos[1]) {
             t->pos[1] = floorY;
             t->noFloor = 0;
         }
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             Crow_StartAction(t, 1, 0);
         }
         break;
@@ -73,10 +73,10 @@ void Crow_DiveAndLand2(Thing *t) {
     case 0:
         t->act[2]++;
         Crow_SetMotion(t, 0x19, 0.0f);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         if (!(t->motionTracks[0].frame < 16.0f)) {
             t->act[2]++;
             SetVector((Vec3 *)&cw->speedX, 0.0f, -8.0f, 0.0f);
@@ -85,9 +85,9 @@ void Crow_DiveAndLand2(Thing *t) {
         }
         break;
     case 2:
-        func_003404F0(t->pos, t->pos, &cw->speedX);
-        func_003404F0(&cw->speedX, &cw->speedX, t->accel);
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
+        Vec3_Add(t->pos, t->pos, &cw->speedX);
+        Vec3_Add(&cw->speedX, &cw->speedX, t->accel);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         if (!(cw->groundY + 17.0f < t->pos[1])) {
             t->act[2]++;
             Crow_SetMotion(t, 0x14, 0.0f);
@@ -96,13 +96,13 @@ void Crow_DiveAndLand2(Thing *t) {
         }
         break;
     case 3:
-        func_003404F0(t->pos, t->pos, &cw->speedX);
-        func_003404F0(&cw->speedX, &cw->speedX, t->accel);
+        Vec3_Add(t->pos, t->pos, &cw->speedX);
+        Vec3_Add(&cw->speedX, &cw->speedX, t->accel);
         groundY = cw->groundY;
         if (groundY > t->pos[1]) {
             t->pos[1] = groundY;
         }
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++;
             t->noFloor = 0;
             t->pos[1] = groundY;
@@ -110,9 +110,9 @@ void Crow_DiveAndLand2(Thing *t) {
         }
         break;
     case 4:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Crow_SetMotion(t, 7, 20.0f);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
             Crow_StartAction(t, 1, 8);
         }
         break;
@@ -136,7 +136,7 @@ void Crow_WaitReleaseTakeOff2(Thing *t) {
         Crow_SetMotion(t, 0, 0.0f);
         break;
     case 1:
-        t->unkC82 = 1;
+        t->skipRootMotion = 1;
 #ifdef VERSION_F2
         t->visible = 0;
 #endif
@@ -145,10 +145,10 @@ void Crow_WaitReleaseTakeOff2(Thing *t) {
             t->timer1 = (s16)gEnemySets[t->set].startDelay * 60 / gFrameStep;
             t->visible = 1;
         }
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 0.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f);
         break;
     case 2:
-        t->unkC82 = 1;
+        t->skipRootMotion = 1;
         if (--t->timer1 <= 0) {
             t->act[2]++;
             t->visible = 1;
@@ -158,14 +158,14 @@ void Crow_WaitReleaseTakeOff2(Thing *t) {
                 EvFlag_PutAsOurs(flag, 1);
             }
             Crow_SetMotion(t, 7, 20.0f);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
             t->unkC2B = 0;
             Nav_GetNodePos(t->goalPos, (u8)flGetHierarchySI(t->pos, -1));
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x1E);
+            Enemy_SendChangedMessage(t, 0x1E);
         }
         break;
     case 3:
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         if (--t->timer1 <= 0) {
             Crow_StartAction(t, 1, 8);
         }

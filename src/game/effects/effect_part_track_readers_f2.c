@@ -2,6 +2,7 @@
 /* Effects: reading where a part is, how big it is and how it is turned from its tracks. */
 
 #include "common.h"
+#include "effect_parts.h"
 
 #ifdef NON_MATCHING   /* 96 words: the original writes out the angle conversion and the division in each case */
 /* One animation channel of a track: where its keys are, how many and which quantity it drives. */
@@ -33,7 +34,6 @@ typedef struct SceneObject {
     u8 *animation; /* 0x1F4: its animation block; the animation file starts at the pointer at 0x1C */
 } SceneObject;
 
-f32 Key_Interpolate(void *keys, s32 frame, s32 n);
 
 /* Samples every channel of one part's tracks at the effect's frame into out: position and scale (the key's value over
    16) and the three angles as 16-bit turns.
@@ -46,7 +46,7 @@ void Effect_SampleTrackPose(SceneObject *obj, PieceChannels *out,
     s32 i;
 
     for (i = 0; i < set->count; i++, track++) {
-        u8 *keys = file + track->keys;
+        LightKey *keys = (LightKey *)(file + track->keys);
 
         switch (track->channel) {
         case 0:

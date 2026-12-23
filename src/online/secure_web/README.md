@@ -16,15 +16,15 @@ Built into NETHTTP.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 o
 | `HttpTaskPull` | Hands out a free transfer slot (there is one), cleared and set to run the state table; 0 when none is free |
 | `HttpTaskPullCheck` | Returns 1 when a transfer slot is free |
 | `http_test_proc` | A transfer's `run`: calls the handler of its state |
-| `func_00712A80` |  |
-| `func_00712A90` |  |
-| `is_sjis` |  |
+| `Http_StoreOptionResult` | Stores value at dst |
+| `func_00712A90` | Stores value at dst |
+| `is_sjis` | Sets and returns whether the first n bytes of the text contain a Shift-JIS lead byte (0x81-0x8D or 0x8F-0xA0) |
 | `http_test_09` | State 9: frees what the request made, the libhttp client and the URLs, and steps on |
 | `http_test_18` | State 18: has read_room_file_by_number fill the buffer for the number at url + 9, and steps on |
 | `http_test_10` | States 10 and 12: the transfer is over; turns the interface-problem checks back on |
-| `http_test_12` |  |
+| `http_test_12` | Marks the HTTP task as in use (2) and turns on the network interface problem check |
 | `http_test_15` | States 15 and 17: the transfer is over |
-| `http_test_17` |  |
+| `http_test_17` | Marks the request as used with value 2 |
 | `http_test_11` | State 11, after an error: releases as much as error_stage says was set up (each case falls into the next), turns libhttp's error into the number left in ... |
 | `http_test_00` | State 0: picks by the URL's scheme what to do: a file, one of the three pages built into memory, a request to the lobby server, or a request over the network |
 | `http_test_07` | State 7: closes the connection and goes by the status code: follows a redirection, asks for the user's name and password on 401 and 407, notes other errors, ... |
@@ -45,40 +45,38 @@ Built into NETHTTP.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 o
 
 ### [lb_t.c](lb_t.c)
 
-| Function | What it does |
-|---|---|
-| `get_CA_size` |  |
+Drafts that do not match the game yet: `get_CA_size`.
 
 ### [lb_z07.c](lb_z07.c)
 
 | Function | What it does |
 |---|---|
-| `HttpTaskCleanup` |  |
+| `HttpTaskCleanup` | Shuts down the HTTPS and HTTP libraries and returns 0 |
 
 ### [lb_z08.c](lb_z08.c)
 
 | Function | What it does |
 |---|---|
-| `http_test_02` |  |
+| `http_test_02` | State 2 of the HTTP task: makes the libhttp client, or ends the task with an error when it was aborted or the client cannot be made |
 
 ### [lb_z09.c](lb_z09.c)
 
 | Function | What it does |
 |---|---|
-| `http_test_16` |  |
+| `http_test_16` | Records an error at stage 1 and sets the HTTP task to state 0x11 |
 
 ### [lb_z10.c](lb_z10.c)
 
 | Function | What it does |
 |---|---|
-| `http_test_19` |  |
-| `http_test_20` |  |
+| `http_test_19` | Moves the HTTP task on to its next state |
+| `http_test_20` | Marks the transfer finished (used = 2) |
 
 ### [lb_z121.c](lb_z121.c)
 
 | Function | What it does |
 |---|---|
-| `HttpTaskPush` |  |
+| `HttpTaskPush` | Clears the HTTP task record if it is in use and returns 0 |
 
 ### [nethttp_table_data_f1.c](nethttp_table_data_f1.c)
 

@@ -27,10 +27,10 @@ typedef union {
     QuadPair pair;
 } Quad;
 
-s32 test_VU0_low_status_nibble_equals_one_candidate(void);
+s32 test_VU0_status_nibble_is_one(void);
 
 /* Non-zero while VU0 is running a microprogram and nothing else in VU0's status nibble is set. */
-s32 test_VU0_low_status_nibble_equals_one_candidate(void) {
+s32 test_VU0_status_nibble_is_one(void) {
     u32 status;
 
     CFC2(status, vi29);
@@ -72,7 +72,7 @@ u32 read_VU_control_vi28_bit_three(void) {
 }
 
 /* VU1's D-bit stop enable (FBRST bit 10). */
-u32 read_VU_control_vi28_bit_ten(void) {
+u32 sceDevVu1GetDBit(void) {
     u32 fbrst;
 
     CFC2(fbrst, vi28);
@@ -80,7 +80,7 @@ u32 read_VU_control_vi28_bit_ten(void) {
 }
 
 /* VU1's T-bit stop enable (FBRST bit 11). */
-u32 read_VU_control_vi28_bit_eleven(void) {
+u32 sceDevVu1GetTBit(void) {
     u32 fbrst;
 
     CFC2(fbrst, vi28);
@@ -88,7 +88,7 @@ u32 read_VU_control_vi28_bit_eleven(void) {
 }
 
 /* Starts VU0's microprogram at `address` (CMSAR0, vi27). */
-void write_low16_VU0_micro_address_and_issue_vcallmsr_candidate(u32 address) {
+void vcallmsr_at_address(u32 address) {
     address &= 0xFFFF;
     __asm__ __volatile__("ctc2 %0,$vi27" : : "r"(address));
     __asm__ __volatile__("vcallmsr $vi27");
@@ -103,18 +103,18 @@ u32 read_low16_VU_control_vi26(void) {
 }
 
 /* Sets VU1's microprogram start address (CMSAR1, vi31), which starts it. */
-void write_low16_VU_control_vi31_candidate(u32 address) {
+void sceDevVu1Exec(u32 address) {
     address &= 0xFFFF;
     CTC2(address, vi31);
 }
 
 /* VIF0's error control register (ERR). */
-u32 read_VIF0_error_control_register_candidate(void) {
+u32 read_VIF0_ERR(void) {
     return HWREG(0x10003820);
 }
 
 /* VIF1's error control register (ERR). */
-u32 read_VIF1_error_control_register_candidate(void) {
+u32 read_VIF1_ERR(void) {
     return HWREG(0x10003C20);
 }
 
@@ -123,7 +123,7 @@ s32 save_VU0_vector_and_selected_control_context_unless_running_predicate_candid
     u32 value;
     u128 *vf = context->vf;
 
-    if (test_VU0_low_status_nibble_equals_one_candidate()) {
+    if (test_VU0_status_nibble_is_one()) {
         return 0;
     }
     __asm__ __volatile__(
@@ -211,7 +211,7 @@ s32 save_VU0_vector_and_selected_control_context_unless_running_predicate_candid
 s32 restore_VU0_vector_and_selected_control_context_unless_running_predicate_candidate(Vu0Context *context) {
     u128 *vf = context->vf;
 
-    if (test_VU0_low_status_nibble_equals_one_candidate()) {
+    if (test_VU0_status_nibble_is_one()) {
         return 0;
     }
     __asm__ __volatile__(

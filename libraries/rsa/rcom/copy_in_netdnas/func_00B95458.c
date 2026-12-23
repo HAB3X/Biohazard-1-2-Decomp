@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > func_00B95458.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00B95458.c */
 /* netdnas: compares two byte strings as unsigned values: -1, 0 or 1. */
 
 #include "rcom/netdnas_bsafe.h"

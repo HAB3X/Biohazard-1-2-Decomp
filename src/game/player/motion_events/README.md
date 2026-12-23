@@ -8,22 +8,44 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [motion_event_sets_f1.c](motion_event_sets_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `MotionEvents_Set6` | Plays the footsteps, sounds, effects and attack events of the motions in motion set 6 as their listed frames pass |
+| `MotionEvents_Set8` | Plays the footsteps, sounds and effects of the motions in motion set 8 as their listed frames pass |
+| `MotionEvents_Set5` | Plays the footsteps, sounds, effects and attack events of the motions in motion set 5 as their listed frames pass |
+
+### [motion_event_sets_f2.c](motion_event_sets_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `MotionEvents_Set3` | Plays the sounds, footsteps, attacks and effects for the characters whose motion set is 3, as the frames of each motion pass: motions 0x65 to 0x68, 0x12C to ... |
+| `MotionEvents_Set4` | Plays the sounds, footsteps, attacks and effects for the characters whose motion set is 4: motions 0x65 to 0x68, 0x125 and 0x12C to 0x130 |
+| `MotionEvents_Set5` | Plays the sounds, footsteps, attacks and effects for the characters whose motion set is 5: motions 0x65 to 0x68 and 0x12D. The attack depends on the action step |
+| `MotionEvents_Set6` | Plays the sounds, footsteps, attacks and effects for the characters whose motion set is 6: motions 0x65 to 0x68, 0x12C to 0x133, 0x172 and 0x174 |
+| `MotionEvents_Set8` | Plays the sounds, footsteps, attacks and effects for the characters whose motion set is 8: motions 0x65 to 0x68 and 0x12C to 0x131 |
+
 ### [motion_events.c](motion_events.c)
 
 | Function | What it does |
 |---|---|
-| `dispatch_actor_ce_effect` | A character's own step for its current motion's set (another character's: dispatch_extended_actor_ce_effect_sparse_types_to_fifteen_handlers) |
-| `dispatch_extended_actor_ce_effect_sparse_types_to_fifteen_handlers` | Runs the motion event handler of the motion set a character uses (unkCE1) |
+| `MotionEvents_Dispatch` | A character's own step for its current motion's set (another character's: Char_RunMotionEvents) |
+| `Char_RunMotionEvents` | Runs the motion event handler of the motion set a character uses (unkCE1) |
 | `create_class_two_actor_callback` | For class 2 actors, starts a callback task when an animation event crosses the given frame |
-| `emit_model_node_audio_selected_by_kind_and_surface_table_candidate` | Plays the sound for what a door does (kind 0 or 1) and its model, at its bone 15 |
+| `Door_PlayDoorSound` | Plays the sound for what a door does (kind 0 or 1) and its model, at its bone 15 |
 | `Char_PlayMotionSet0Events` | Requests the sounds, effects and footsteps of the player character's motions as their listed frames pass: first by the motion of layer 0 (unk1F2), then by the ... |
-| `Char_PlayMotionSet1Events` | Player motions' timed events (sounds and effects at frames), by the second motion (unk1F2) and the motion (unk212); then ... |
-| `dispatch_additional_bank_one_motion_audio_and_effect_schedules_candidate` | Runs the footsteps, sounds, attack and effect events of the second layer's other motions as their listed frames pass |
+| `Char_PlayMotionSet1Events` | Player motions' timed events (sounds and effects at frames), by the second motion (unk1F2) and the motion (unk212); then MotEvent_RunSecondTrackMotions's |
+| `MotEvent_RunSecondTrackMotions` | Runs the footsteps, sounds, attack and effect events of the second layer's other motions as their listed frames pass |
 | `dispatch_three_paired_motion_node` | For three pairs of motions, plays the attack, effect and sound events that go with each |
 | `motion_event_callback_59fca0_no_op` | Empty function |
 | `motion1_4_node_effect_profile1_schedules` | For motions 1 and 4 (and their paired motions), schedules an effect on a node |
 | `dispatch_five_paired_motion_node15` | For five pairs of motions, starts the effects that go with each: on node 0x15 for three, kind 1 for the other two |
-| `dispatch_long_paired_motion_node_audio_and_effect41_schedules_candidate` | Runs the footsteps and node effects of two long paired motions (1 and 2, or 0x33 and 0x34) as their listed frames pass |
+| `MotEvent_RunLongPairedMotions` | Runs the footsteps and node effects of two long paired motions (1 and 2, or 0x33 and 0x34) as their listed frames pass |
 | `motion1_2_kind2_audio_at_variant_frame` | For motions 1 and 2 (and their paired motions), plays a footstep sound |
 | `dispatch_six_paired_motion_node_audio` | For six pairs of motions, plays the sound, attack and effect events that go with each |
 | `motion1_2_paired_kind2_audio` | For motions 1 and 2 and their paired motions, plays a footstep sound and starts a node effect |
@@ -57,7 +79,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `dispatch_eighteen_paired_motion_audio_node_effect_schedules_candidate` | Runs the sound and effect events of eighteen paired motions as their listed frames pass |
+| `MotEvent_RunEighteenPairedMotions` | Runs the sound and effect events of eighteen paired motions as their listed frames pass |
 
 ### [motion_events_f2.c](motion_events_f2.c)
 
@@ -78,35 +100,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `motion_event_callback_5a09d0_no_op` | Motion 0x65B: does the held item's work at frame 174 |
 | `motion_event_callback_5a0a20_no_op` | Motion 0x660, at frame 0x1A: a player character plays sound 0xA or 0xB, any other character sound 3 of bank 13 |
 
-### [motion_events_2.c](motion_events_2.c)
-
-| Function | What it does |
-|---|---|
-| `MotEvent_Footstep` | A footstep: sound se, then one of 12/13 |
-| `MotEvent_Footstep0` | MotEvent_Footstep on layer 0 |
-| `MotEvent_Sound` | Sound base (or one of the n from it) |
-| `emit_alternate_actor_audio_range_on_frame_crossing_candidate` | MotEvent_Sound through request_class1_actor_sound_bank13 |
-| `emit_actor_1b8c70_event_on_frame_crossing_candidate` | Motion event: request_actor_sound_or_class1_remap's sound se |
-| `create_actor_effect_callback_after_resource_frame_crossing_candidate` | The weapon in hand's effect (Task_KeepItemInHand's) gets its timer set |
-| `emit_model_node_audio_selector_on_frame_crossing_candidate` | Motion event: emit_model_node_audio_selected_by_kind_and_surface_table_candidate(o, a) |
-| `emit_position_audio_event_on_frame_crossing_candidate` | Motion event: request_bank2_sound_remapped's sound a at o |
-| `MotEvent_Attack` | The hit of an attack (what: 0 by b, 1 the weapon's, 2 a thrust, 3 flag only) |
-| `dispatch_actor_6b4420_control_on_frame_crossing_candidate` | Motion event: Weapon_SelectMotionSet with 1-3 for what 2-4; what 5 runs it with 0 once, for flag 0x100000 |
-| `spawn_node41_effect_on_bank_one_animation_crossing_candidate` | Makes effect 0x41 at the actor's height when its motion passes a frame |
-| `motion3_35_node14_effect_profile1_at_frame1a_candidate` | At frame 0x1A of motion 3 (and 0x35), an effect on node 0x14 |
-| `motion12_44_node14_effect_profile1_at_frame12_candidate` | At frame 0x12 of motion 0x12 (and 0x44), an effect on node 0x14 |
-| `alternate_motion3_35_node14_effect_profile1_at_frame1a_candidate` | At frame 0x1A of motion 3 (and 0x35), an effect on node 0x14 |
-
-Drafts that do not match the game yet: `MotEvent_Effect`.
-
 ### [motion_events_3_f2.c](motion_events_3_f2.c)
 
 **File 2 only.**
 
 | Function | What it does |
 |---|---|
-| `dispatch_extended_actor_ce_effect_sparse_types_to_fifteen_handlers` | Motion events of a character on another character's motion set: runs the handler of that set (byte 0xCE9) |
-| `func_0056AD50` | Plays sound `base`, or one of the n from it, when the motion crosses `frame` |
+| `Char_RunMotionEvents` | Motion events of a character on another character's motion set: runs the handler of that set (byte 0xCE9) |
+| `Actor_RandomSoundAtFrame` | Plays sound `base`, or one of the n from it, when the motion crosses `frame` |
 | `func_00576B10` | Empty function |
 | `MotionEvents_00570310` | Motion events of the current room: runs its callback, which is empty for most rooms |
 
@@ -117,26 +118,8 @@ Drafts that do not match the game yet: `MotEvent_Effect`.
 | Function | What it does |
 |---|---|
 | `Actor_SoundAtFrame` | Plays a footstep when the animation event at `frame` is crossed: runs the model's step effect, then asks for one of two step sounds (12 or 13) of the actor's ... |
-| `func_0056AC10` | Actor_SoundAtFrame for layer 0's animation |
+| `Actor_SoundAtMainFrame` | Actor_SoundAtFrame for layer 0's animation |
 | `func_0056B5B0` | When the animation event at `frame` is crossed, starts the effect at a copy of pos for the owner, with the given scale |
-
-### [motion_events_5_f2.c](motion_events_5_f2.c)
-
-**File 2 only.**
-
-| Function | What it does |
-|---|---|
-| `func_005774F0` | Plays the footstep and the node effect of motions 1 and 2 (frame 0x16) and 0x33 and 0x34 (frame 0x18) |
-| `func_00578840` | Plays the footstep and the node effect of motions 1 and 2 (frame 0x16) and 0x33 and 0x34 (frame 0x18) |
-| `func_00578900` | Plays the footstep and the node effect of motions 1 and 2 (frame 0x16) and 0x33 and 0x34 (frame 0x18) |
-
-### [motion_events_8_f1.c](motion_events_8_f1.c)
-
-**File 1 only.**
-
-| Function | What it does |
-|---|---|
-| `MotionEvents_00570310` | Runs the motion event callback of the current room (most rooms have an empty one); every callback takes the actor and its frame speed |
 
 ### [motion_events_9_f2.c](motion_events_9_f2.c)
 
@@ -149,6 +132,45 @@ Drafts that do not match the game yet: `MotEvent_Effect`.
 | `func_00576F70` | In motions 3 and 0x35, starts effect 0x14 when the motion crosses frame 0x1A |
 | `func_005772D0` | Plays a footstep in motion 1 or 0x33 at frame 0x24, and in motion 2 or 0x34 at frame 0x28 |
 | `func_00577AE0` | Plays a sound at frame 0x3C of motion 2 or 0x34 |
+
+### [motion_events_footsteps_and_sounds.c](motion_events_footsteps_and_sounds.c)
+
+| Function | What it does |
+|---|---|
+| `MotEvent_Footstep` | A footstep: sound se, then one of 12/13 |
+| `MotEvent_Footstep0` | MotEvent_Footstep on layer 0 |
+| `MotEvent_Sound` | Sound base (or one of the n from it) |
+| `request_bank13_sound_on_frame` | MotEvent_Sound through request_class1_actor_sound_bank13 |
+| `request_sound_on_frame_crossing` | Motion event: request_actor_sound_or_class1_remap's sound se |
+| `MotEvent_SetHeldWeaponEffectTimer` | The weapon in hand's effect (Task_KeepItemInHand's) gets its timer set |
+| `door_sound_on_frame_crossing` | Motion event: Door_PlayDoorSound(o, a) |
+| `request_bank2_sound_on_frame_crossing` | Motion event: request_bank2_sound_remapped's sound a at o |
+| `MotEvent_Attack` | The hit of an attack (what: 0 by b, 1 the weapon's, 2 a thrust, 3 flag only) |
+| `MotEvent_SelectWeaponMotionSet` | Motion event: Weapon_SelectMotionSet with 1-3 for what 2-4; what 5 runs it with 0 once, for flag 0x100000 |
+| `MotEvent_SpawnEffect41` | Makes effect 0x41 at the actor's height when its motion passes a frame |
+| `MotEvent_Effect14AtFrame1A` | At frame 0x1A of motion 3 (and 0x35), an effect on node 0x14 |
+| `MotEvent_Effect14AtFrame12` | At frame 0x12 of motion 0x12 (and 0x44), an effect on node 0x14 |
+| `start_effect_for_motion_3_or_0x35` | At frame 0x1A of motion 3 (and 0x35), an effect on node 0x14 |
+
+Drafts that do not match the game yet: `MotEvent_Effect`.
+
+### [motion_events_one_enemy_f1.c](motion_events_one_enemy_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `MotionEvents_00570310` | Runs the motion event callback of the current room (most rooms have an empty one); every callback takes the actor and its frame speed |
+
+### [motion_events_paired_long_f2.c](motion_events_paired_long_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `func_005774F0` | Plays the footstep and the node effect of motions 1 and 2 (frame 0x16) and 0x33 and 0x34 (frame 0x18) |
+| `func_00578840` | Plays the footstep and the node effect of motions 1 and 2 (frame 0x16) and 0x33 and 0x34 (frame 0x18) |
+| `func_00578900` | Plays the footstep and the node effect of motions 1 and 2 (frame 0x16) and 0x33 and 0x34 (frame 0x18) |
 
 ### [motion_events_set2.c](motion_events_set2.c)
 
@@ -170,7 +192,7 @@ Drafts that do not match the game yet: `MotEvent_Effect`.
 
 | Function | What it does |
 |---|---|
-| `MotionEvents_Set2` | Motion events of the characters' motion set 2: the footsteps, sounds, attacks and effects of layer 1's motion, then what func_0056AC10 plays for layer 0's ... |
+| `MotionEvents_Set2` | Motion events of the characters' motion set 2: the footsteps, sounds, attacks and effects of layer 1's motion, then what Actor_SoundAtMainFrame plays for layer ... |
 
 ### [motion_set7_events_f1.c](motion_set7_events_f1.c)
 

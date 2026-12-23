@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2
-/* FILE 1 ONLY | libraries > sony > netgui > func_002DA838_f1.c */
+/* FILE 1 JP/US ONLY | libraries > sony > netgui > func_002DA838_f1.c */
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/sdk/netcnfif/func_002DA838.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.

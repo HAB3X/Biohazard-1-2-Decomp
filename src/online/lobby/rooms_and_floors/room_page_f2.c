@@ -9,38 +9,20 @@
 #include "netwk_browser.h"
 #include "capcom/lbnet_proto.h"
 #include "netwk_f2_screens.h"
+#include "online_lobby_decls.h"
+#include "online_lobby_rooms_and_floors_decls.h"
+#include "lobby_rooms_and_floors_f2_decls.h"
+#include "room_page_f2_decls.h"
 
-void NetFront_ResetBackground();
-void PlazaMenu_StepEnter();
 void PlazaMenu_StepEnterFirstLobby(NetFrontWork *w);
-void func_005A5EC0();
-void PlazaMenu_TakeChoice();
-void func_005407F0();
 void PlazaMenu_TakeLobbyEntryAnswer(NetResult res);
-void enter_screen_mode(s32);
-s32 func_00542890();
 void MemberPage_Run(NetF2Work *);
-void UserSearch_Close(NetF2Work *, s32);
-void func_005ADF40(NetF2Work *);
-void func_005B2AD0();
-void func_005B3B30();
-void func_005B31B0();
-void func_005B2C10();
 void RoomPage_StepAskMembers();
-void func_0055ED40(void (*)(NetResult));
-void func_0055EC20(void (*)(NetResult));
+void Annex_RequestMemberList(void (*)(NetResult));
+void Annex_RequestPlayerCount(void (*)(NetResult));
 void func_005B4390(NetResult);
-extern u8 D_00630BD4[];
-s32 func_0055EDC0();
-extern s16 D_0024AA10[2][2], D_0024AA18;
-extern s8 D_0062EBAA[], D_0062EBAE[];
-extern s32 D_003065F4[];
-extern s16 f2_D_005E88B0[];  /* 5 an id */
-void func_005B98C0(NetF2Work *);
-s32 f2_func_005B1E90();
-extern u8 D_0062E6D4[];
-extern u8 D_0062E6D5[];
-void room_subpage_dispatcher(NetF2Work *w);
+void MemberList_FillFromChat(NetF2Work *);
+void Room_SubpageDispatcher(NetF2Work *w);
 void RoomSlots_TakePlayers(NetResult res);
 
 /* Goes back to the plaza menu and closes the message box.
@@ -69,13 +51,13 @@ void PlazaMenu_Run(NetF2Work *w) {
         PlazaMenu_StepEnter(w);
         break;
     case 1:
-        func_005A5EC0(w);
+        PlazaMenu_StepChoose(w);
         break;
     case 2:
         PlazaMenu_TakeChoice(w);
         break;
     case 3:
-        func_005407F0(w);
+        FrontEnd_RunFirstStep(w);
         break;
     case 4:
         PlazaMenu_StepEnterFirstLobby((NetFrontWork *)w);
@@ -178,13 +160,14 @@ void Match_TakeEntryAnswer(NetResult res) {
     }
 }
 
-/* Runs the lobby page: the sub-page it is on, then the row cursor when there is a list.
+/* Runs the room screen, unless FrontEnd_HandleRequests started something: its sub-page, the member page or the user
+   search, then sends the match data when it is due.
    File 2 only. */
-void lobby_page_dispatcher(NetF2Work *w) {
-    if (func_00542890(w) == 0) {
+void RoomScreen_Run(NetF2Work *w) {
+    if (FrontEnd_HandleRequests(w) == 0) {
         switch ((s8)w->unk1) {
         case 0:
-            room_subpage_dispatcher(w);
+            Room_SubpageDispatcher(w);
             break;
         case 1:
             MemberPage_Run(w);
@@ -196,26 +179,26 @@ void lobby_page_dispatcher(NetF2Work *w) {
             break;
         }
         if (FIELD(w, s16, 0x43A) != 0) {
-            func_005ADF40(w);
+            Room_SendMatchData((struct NetFrontWork *)w);
         }
     }
 }
 
 /* Runs the part of the room page it is on.
    File 2 only. */
-void room_subpage_dispatcher(NetF2Work *w) {
+void Room_SubpageDispatcher(NetF2Work *w) {
     switch (w->step) {
     case 0:
-        func_005B2AD0(w);
+        Room_RequestTiming(w);
         break;
     case 1:
         RoomPage_StepAskMembers(w);
         break;
     case 2:
-        func_005B2C10(w);
+        Room_FillOwnRecord(w);
         break;
     case 3:
-        func_005B31B0(w);
+        Handoff_RunMemberScreen(w);
         break;
     case 4:
         func_005B3B30(w);
@@ -228,8 +211,8 @@ void room_subpage_dispatcher(NetF2Work *w) {
 void RoomPage_StepAskMembers(NetF2Work *w) {
     switch (w->step2) {
     case 0:
-        func_0055ED40(RoomSlots_TakePlayers);
-        func_0055EC20(func_005B4390);
+        Annex_RequestMemberList(RoomSlots_TakePlayers);
+        Annex_RequestPlayerCount(func_005B4390);
         w->step2++;
         w->countdown = 0x10;
         break;
@@ -261,7 +244,7 @@ void RoomSlots_TakePlayers(NetResult res) {
                 /* match: the view is moved by a record, so that each member keeps its whole offset; rec[i] adds rec's
                    offset first */
                 slot = (NetListedView *)((u8 *)gNetFront + i * sizeof(NetRoomRec));
-                func_0055EDC0((u16)i, slot->rec[0].name, slot->rec[0].unk288, slot->rec[0].info);
+                Cnet_GetAnnexMember((u16)i, slot->rec[0].name, slot->rec[0].unk288, slot->rec[0].info);
                 memset(row, 0, 0x820);
                 strcpy((char *)row + 4, slot->rec[0].name);
                 if ((s8)row[4] != 0) {
@@ -366,10 +349,10 @@ void MemberPage_Run(NetF2Work *w) {
     switch (w->step) {
     case 0:
         w->step = 1;
-        func_005B98C0(w);
+        MemberList_FillFromChat(w);
         break;
     case 1:
-        if (f2_func_005B1E90() == 0) {
+        if (MemberPage_AddFriends() == 0) {
             w->unk1 = 0;
             if ((s8)w->unk0 == 0xC) {
                 w->step = 3;

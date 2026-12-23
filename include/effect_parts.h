@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > effect_parts.h */
 #ifndef EFFECT_PARTS_H
 #define EFFECT_PARTS_H
 

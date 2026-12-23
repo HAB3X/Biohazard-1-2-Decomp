@@ -20,17 +20,17 @@ void Licker_TurnToSurface(Thing *t) {
         } else if (v->alignStep == 1) {
             Vec3 origin = {0};
 
-            yawDiff = func_00346C50(v->refVec, &origin.x) - t->rot[1];
+            yawDiff = Geom_HeadingTo(v->refVec, &origin.x) - t->rot[1];
         }
         if (yawDiff != 0) {
             if (yawDiff < 0) {
                 Licker_RequestMotion(t, 0xC, 0.0f);
-                t->unk9A = gFrameStep * -0x249;
+                t->turnStep = gFrameStep * -0x249;
             } else {
                 Licker_RequestMotion(t, 0xD, 0.0f);
-                t->unk9A = gFrameStep * 0x249;
+                t->turnStep = gFrameStep * 0x249;
             }
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
             if (yawDiff < 0) {
                 yawDiff *= -1;
             }
@@ -44,9 +44,9 @@ void Licker_TurnToSurface(Thing *t) {
             Licker_SetAction(t, 1, VER(0x11, 0xE));
         } else {
             v->rootLock = 1;
-            t->rot[1] += t->unk9A;
+            t->rot[1] += t->turnStep;
         }
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         break;
     case 0xA:
     case 0xB:
@@ -91,22 +91,22 @@ void Licker_RecoilAndFall(Thing *t) {
         }
         Licker_StartFall(t, v->dropHeight, 0.0f);
         Licker_RequestMotion(t, 0x28, 0.0f);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
         v->recoilVel[1] -= v->gravity;
         if (--v->recoilTimer > 0) {
-            func_003404F0(t->pos, t->pos, v->recoilVel);
+            Vec3_Add(t->pos, t->pos, v->recoilVel);
         } else {
             t->pos[1] += v->recoilVel[1];
         }
         if (--v->fallTimer < 0) {
             v->alignStep = 0;
-            Char_BounceHeadingOffWall(t, v->refVec);
+            Char_BounceHeadingOffWall(&t->actor, v->refVec);
             t->pos[1] = v->surfaceOfs;
             Licker_SetAction(t, 4, 0);
         }
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         break;
     }
 }
@@ -114,7 +114,7 @@ void Licker_RecoilAndFall(Thing *t) {
 /* Interpolates clamped head-track angles toward target and updates bone 15 and 21 transforms.
    Both games. */
 // src: BEHAVIOUR (head-track bone step)
-void Licker_StepHeadTrack(Thing *t, s16 *angles) {
+void Licker_StepHeadTrack(Actor *t, s16 *angles) {
     LickerTrackView *v = (LickerTrackView *)t;
     Slot1468 *mdl;
     FlBone **bones;
@@ -146,13 +146,13 @@ void Licker_StepHeadTrack(Thing *t, s16 *angles) {
     angles[0] += (s16)(u16)(s16)(s32)(0.5f + 65536.0f * ((FlBone **)mdl->blockTable)[15]->cur[1][0] / kTwoPi);
     angles[1] += (s16)(u16)(s16)(s32)(0.5f + 65536.0f * ((FlBone **)mdl->blockTable)[15]->cur[1][1] / kTwoPi);
     angles[2] += (s16)(u16)(s16)(s32)(0.5f + 65536.0f * ((FlBone **)mdl->blockTable)[15]->cur[1][2] / kTwoPi);
-    func_00340310(angles[0], angles[1], angles[2], (Mat44 *)((FlBone **)mdl->blockTable)[15]->local);
+    Mtx_SetAngles(angles[0], angles[1], angles[2], (Mat44 *)((FlBone **)mdl->blockTable)[15]->local);
     flCalcTransSISub(bones[21], (f32 *)bones[4], bones[20]->cur[0][0], bones[20]->cur[0][1], bones[20]->cur[0][2]);
 }
 
 /* Steps the licker's random two-axis head-look cycle (cmd 1 starts a look, cmd 2 returns to neutral, cmd 0 holds).
    Both games. */
-void Licker_StepRandomHeadTrack(Thing *t, s32 cmd) {
+void Licker_StepRandomHeadTrack(Person *t, s32 cmd) {
     LickerHeadCycleView *v = (LickerHeadCycleView *)t;
     s16 angles[3];
     s16 delta;
@@ -178,7 +178,7 @@ void Licker_StepRandomHeadTrack(Thing *t, s32 cmd) {
             angles[0] = -v->goalX;
             angles[1] = 0;
             angles[2] = v->goalZ;
-            Licker_StepHeadTrack(t, angles);
+            Licker_StepHeadTrack(&t->actor, angles);
         } else if ((s8)cmd == 2) {
             v->goalX = 0;
             v->goalZ = 0;
@@ -186,12 +186,12 @@ void Licker_StepRandomHeadTrack(Thing *t, s32 cmd) {
             angles[2] = 0;
             angles[1] = 0;
             angles[0] = 0;
-            Licker_StepHeadTrack(t, angles);
+            Licker_StepHeadTrack(&t->actor, angles);
         } else {
             angles[0] = -v->goalX;
             angles[1] = 0;
             angles[2] = v->goalZ;
-            Licker_StepHeadTrack(t, angles);
+            Licker_StepHeadTrack(&t->actor, angles);
         }
         break;
     case 1:
@@ -211,19 +211,19 @@ void Licker_StepRandomHeadTrack(Thing *t, s32 cmd) {
             angles[0] = -v->goalX;
             angles[1] = 0;
             angles[2] = v->goalZ;
-            Licker_StepHeadTrack(t, angles);
+            Licker_StepHeadTrack(&t->actor, angles);
         } else {
             angles[0] = -v->goalX;
             angles[1] = 0;
             angles[2] = v->goalZ;
-            Licker_StepHeadTrack(t, angles);
+            Licker_StepHeadTrack(&t->actor, angles);
         }
         break;
     case 2:
         angles[0] = -v->goalX;
         angles[1] = 0;
         angles[2] = v->goalZ;
-        Licker_StepHeadTrack(t, angles);
+        Licker_StepHeadTrack(&t->actor, angles);
         if (v->trackTimer == 0) {
             v->trackStep = 0;
         }

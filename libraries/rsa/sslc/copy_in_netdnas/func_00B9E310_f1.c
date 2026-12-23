@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* FILE 1 ONLY | libraries > rsa > sslc > copy in netdnas > func_00B9E310_f1.c */
+/* FILE 1 JP/US ONLY | libraries > rsa > sslc > copy in netdnas > func_00B9E310_f1.c */
 /* netdnas (File 1): writes an ASN.1 object identifier as text: its long or short name when it is a known object,
    otherwise the dotted numbers. Returns the length of the text. RCOM 1.1.0, the crypto library under the overlay's
    SSL-C.

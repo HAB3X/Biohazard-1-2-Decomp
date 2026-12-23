@@ -1,5 +1,6 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_platform_f2.c */
+/* Source: decompiled for this project from the game's code; no donor. */
 /* INSDNAS.BIN (File 2): the platform layer under BSAFE: memory fill, copy and compare, a pseudo-random number generator
    and the SHA-1 starting state; the same code as netdnas's bsafe_platform.c. */
 

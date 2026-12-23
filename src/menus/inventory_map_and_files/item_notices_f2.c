@@ -13,36 +13,27 @@
 #include "sce.h"
 #include "options.h"
 #include "actor_f2.h"
+#include "game_setup.h"
+#include "item_msg_bg.h"
+#include "engine_not_sorted_yet_decls.h"
+#include "engine_sound_decls.h"
+#include "engine_text_decls.h"
+#include "menus_inventory_map_and_files_types.h"
+#include "player_movement.h"
+#include "src/game/game_flow/room_change/game_phases.h"
+#include "inventory_map_and_files_f2_decls.h"
+#include "inventory_map_and_files_f1_decls.h"
 
-typedef struct {
-    u16 base;
-    u16 count;
-} NameRange;
 
-extern NameRange D_006FE4E0[];
-extern u8 D_006FE508[];
-extern u8 D_006FE509[];
-extern s32 D_00723EC4[];
-extern u8 *D_24B230;
 extern u8 D_00720890[];
 extern u8 D_00720910[];
-extern u8 D_00755090[];
-extern u8 D_00755098[];
-extern u8 D_00755088[];
-u8 *find_room_message_block(u8 id);
 void decode_ff_xor_message_string(u8 *src, u8 *dst);
-s32 func_006BCF00(void);
 void split_text_at_tag(u8 *a, u8 *b, u8 *c);
 void Char_PlayVoiceStream(DrawObjFull *o);
-s32 get_session_mode_byte(void);
-void deactivate_queued_messages_by_text(u8 *text);
-s32 find_npc_model_name_index(s32 id);
 char *get_inventory_action_help_text_unchecked(s32 n);
 char *func_1C17D0(s32 kind);
-s32 count_text_cells_by_encoding(u8 *s);
 void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 color, s32 size, u8 *text);
 char *get_alternate_character_name(s32 a);
-extern DrawObjFull gPlayers[];
 
 /* The item screen's cell this function fills in. */
 typedef struct {
@@ -61,33 +52,19 @@ typedef struct {
     char text[0x40];
     u8 *entry;
 } ItemCellText;
-extern char *D_0023B1A8[2];
 
-/* The map screen state. */
-typedef struct ScreenState {
-    u8 pad0[4];
-    u8 open; /* 0x04 */
-} ScreenState;
 extern ScreenState D_00720BE0[];
-extern u8 gOpenMenuPage[];
 extern u8 D_00723F94[];
-extern u8 *D_24B22C;
-void clear_actor_action_latches_and_send_compact_sequenced_event_candidate(DrawObjFull *o, s32 x, u8 y);
-void clear_item_message(void);
-void request_bank_zero_sound_event_one(void);
-void unregister_menu_draw(void);
-void hide_virus_meter(void);
-s32 scenario_silences_map_close(void);
 
 /* Online session (mode 1) only: removes the two lines it showed before, then shows two new ones, one naming the
    player and one naming the item, centred by the item line's width. Nothing shows when the screen mode is 5 or 6.
    isGuest picks the other wording and skips the player's own notice refresh.
    File 2 only. */
 void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
-    u8 labelBuf[0x80];
-    u8 itemName[0x80];
-    u8 fitBuf[0x80];
-    u8 playerName[0x40];
+    u8 labelBuf[128];
+    u8 itemName[128];
+    u8 fitBuf[128];
+    u8 playerName[64];
     u8 *sceneRec;
     s32 row;
     u8 *entry;
@@ -214,8 +191,8 @@ void fill_item_cell_text(ItemSlot *slot, ItemCellText *out) {
     s32 key;
     u32 first;
     u32 last;
-    u8 nameSrc[0x40];
-    u8 textSrc[0x40];
+    u8 nameSrc[64];
+    u8 textSrc[64];
 
     out->index = slot->index;
     out->itemId = slot->itemId;
@@ -308,8 +285,8 @@ void close_status_menu(void) {
     case 0:
         return;
     case 1:
-        if (D_24B22C[0x310D] != 0) {
-            clear_actor_action_latches_and_send_compact_sequenced_event_candidate(&gPlayers[k], 2,
+        if (gUiScreen->unk310D != 0) {
+            clear_answer_and_send_item_message(&gPlayers[k], 2,
                                                                                   gPlayers[k].pickUpItem);
         }
         D_00723F94[0] = 0;
@@ -326,6 +303,6 @@ void close_status_menu(void) {
     m->open = 0;
     unregister_menu_draw();
     D_0048BF7E[0] = 0;
-    set_item_icon_drawing(0);
+    MenuPage_SetShown(0);
     hide_virus_meter();
 }

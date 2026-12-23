@@ -5,35 +5,29 @@
 #include "options.h"
 #include "collection.h"
 #include "vu0.h"
+#include "collection_f2.h"
+#include "gamedecl.h"
+#include "room_change_decls.h"
+#include "engine_files_and_disc_decls.h"
+#include "engine_memory_cards_decls.h"
+#include "engine_sound_decls.h"
+#include "menus_decls.h"
+#include "src/engine/memory_cards/save_work.h"
+#include "src/game/game_flow/room_change/game_phases.h"
+#include "capcom/libc.h"
+#include "menus_collection_types.h"
+#include "engine_drawing_decls.h"
+#include "menus_collection_f2_decls.h"
 
-extern ShopWork *gShopWork;
 extern u32 D_00311D34[];
 extern s32 gOptionsWorkMemory[];        /* File 2's gOptions (Options) at 0x5C; include/options.h lacks File 2's
                                            layout */
-extern f32 D_00568730[3];
-extern char *D_005684BC[];      /* three prompts */
-extern s32 gCollectionFonts[];
-extern s32 D_00565FA4[];
-extern char D_0056BC40[];       /* the screen's picture file */
 
-int sprintf(char *s, const char *fmt, ...);
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
-void lz_decompress_halfwords(void *src, void *dst);
 void rescache_alloc_load_variantA(s32 id, void *data);
 void release_char_motion_record(void *p);
 void destroy_model_nodes_and_parts(void *p);
-void f2_func_001B1E30(void *p);
-void release_assets_by_key_range(s32 id, s32 n);
-void flCompact(void);
-void Collection_SetFlag(s32 a, s32 b, s32 c);
-void request_bank_twelve_sound_by_event(s32 a);
-void func_0054BDB0(void *items, void *font, s32 n, u32 color);
-void set_font_square_size(s32 a);
-void set_active_font_cursor_xy(s32 x, s32 y);
-void set_active_font_draw_order(s32 a);
-void set_active_font_palette_index(s32 a);
-void set_active_font_packed_rgba(u32 color);
-void draw_text_at_cursor(char *s);
+void CollectionSlot_Clear(void *p);
+void draw_collection_layout_spritesF2(void *items, void *font, s32 n, u32 color);
 
 /* A row of a list's 8-byte entries (D_00565520[list]). */
 typedef struct {
@@ -42,31 +36,10 @@ typedef struct {
     u8 unk4[4];
 } ShopItem;
 
-typedef struct {
-    u16 x, y, w, h;
-} UiBox;
-
-extern MenuText2 gCollectionLayout[];
-extern s32 gMenuPad[];        /* pad buttons (two pads: gMenuPad, D_00313608) */
-extern s32 D_00313608[];
-extern u8 D_003137DD[];
 extern s32 D_00565520[];        /* per list, its entries */
-extern u8 D_00565F18[];
-extern char *D_00568488[];      /* the yes/no prompt's three lines */
-extern char *D_00568494[];
-extern char *D_005684B8[];
-extern u8 D_00568870[2][5][2];     /* dim and lit tabs */
-extern char D_0056BF10[];
 s32 measure_text_width(char *s);
-void register_unique_render_callback_up(void (*fn)(void));
-void AreaFade_Start(s32 a);
-void decode_ff_xor_message_string(char *s, char *out);
-void CollectionPictures_Enter(s32 sel);
-void CollectionPreview_Enter(s32 sel);
-void func_00544650(ShopWork *w, s32 sel);
-void func_00544670(ShopWork *w, s32 sel);
-s16 CollectionFlagsA_IsSetByte(s32 kind, s32 id);
-s16 CollectionFlagsB_IsSetByte(s32 kind, s32 id);
+void Shop_GoToState4(ShopWork *w, s32 sel);
+void Shop_GoToState5(ShopWork *w, s32 sel);
 void Shop_RunState(ShopWork *w);
 void Shop_DrawScreen(void);
 void Shop_ChangeList(ShopWork *w, s32 next);
@@ -78,9 +51,6 @@ void Shop_CountPointsDown(ShopWork *w, u16 pad);
 s32 Shop_AnimateWindow(ShopWork *w, s32 closing);
 void Shop_DrawPrompts(ShopWork *w);
 void Shop_DrawLeavePrompt(ShopWork *w);
-void Shop_DrawTitle();
-void func_0054B2A0(ShopWork *w);
-void Shop_DrawPoints();
 void Shop_DrawBuyWindow(ShopWork *w);
 void func_0054BC60(ShopWork *w, s32 k);
 void Shop_PicturesStep(ShopWork *w, u16 pad);
@@ -88,7 +58,6 @@ void Shop_SoundPlayerStep(ShopWork *w, u16 pad);
 void Shop_DrawSoundPlayer(ShopWork *w);
 void Shop_LeaveStep(ShopWork *w, u16 pad);
 void Shop_ApplyAndLeave(ShopWork *w, u16 pad);
-void func_0054DC70(u8 *w, u32 i);
 void Shop_DrawPictures(ShopWork *w);
 
 /* Returns the id of entry i of a list.
@@ -96,12 +65,6 @@ void Shop_DrawPictures(ShopWork *w);
 static inline u16 ItemId(ShopItem *list, s32 i) {
     return list[i].id;
 }
-
-/* An item shown from the shop (D_00567F00, five bytes each): its group, then MovieSubtitles_Start's four. */
-typedef struct {
-    s8 group;
-    u8 a, b, c, d;
-} ShopShow;
 
 /* An entry of the unlockable items' list (D_00564FC0). */
 typedef struct {
@@ -259,7 +222,6 @@ ShopUnlock D_00564FC0[146] = {
     { 1, 144, 144, 144 },
     { 1, 145, 145, 145 },
 };
-extern u16 D_0056493C[];        /* D_00564FC0's count */
 ShopShow D_00567F00[147] = {
     { 0, 0, 0, 0, 0 },
     { 1, 2, 0, 0, 0 },
@@ -409,64 +371,18 @@ ShopShow D_00567F00[147] = {
     { 6, 1, 2, 0, 7 },
     { 0, 0, 0, 0, 0 },
 };
-extern ShopShow D_00249698;     /* shown after entry 0x89 */
 extern s16 *D_00568440[];       /* per unlocked item: its settings */
-extern UiBox D_00568890[];
-extern s32 D_0024B07C;          /* the D_00567F00 entry being shown (-1) */
-extern u16 gOptionsScenario[];
-s32 Collection_IsFlagSet(s32 row, s32 n);
-void stop_three_stream_channels(void);
-void configure_stream_channel_level_ramp(s32 a, s32 b, s32 c);
-void unregister_render_callback(void (*fn)(void));
-void set_frame_wait_and_remember(s32 a);
-void initialize_model_part_record_arena(s32 a);
-void draw_queued_messages(void);
-void clear_message_queue(void);
-void load_font_and_start_text_list(s32 a);
-void select_room_archive(u16 a);
-void play_sound_table_entry(s32 a, s32 b);
-void draw_transition_panel_10(void);
-void func_001C2A50(s32 a, s32 b);
-s32 func_001C2E20(void);
-void draw_scrolling_menu_background(void);
-void Collection_RequestExit(void);
-void func_005447C0(ShopWork *w);
+s32 SaveScreen_RunF2(void);
 void Collection_FreeModels(s32 keep);
-void func_00544B50(void);
-void func_00547C50(s32 a);
 void func_0054C2F0(ShopWork *w);
 void Shop_ShowItem(ShopWork *w, u16 pad);
-void func_0054D770(s32 n);
-void CollectionEntry_MarkUnlockedFiles(u32 i);
-void func_0054D970(s32 n);
-void UnlockList_Build(ShopWork *w);
-void MovieSubtitles_Start(s32 a, s32 b, s32 c, s32 d);
-void MovieSubtitles_Tick(void);
-s32 start_recorded_scene();
-s32 finish_scene_when_movie_ends(void);
-s32 wait_scene_stream_ready(void);
-void func_0055C2F0(void);
 
 void func_0054D140(ShopWork *w, s32 id);
-void draw_shaded_boxes();
-extern char D_0056BFD8[];       /* a setting's format */
-extern char *D_0056849C[];
 extern char *D_005684A0[];
-extern char *D_005684A8[];
-extern char *D_005684C8[];
-char *strcpy(char *d, const char *s);
 void Shop_DrawScrollBar(void *list, s16 x, s16 y, s32 rows, s32 steps, s32 pos, s32 h);
 
-extern char *D_00568484[];
-extern char *D_0056848C[];
-extern char *D_00568498[];
-extern char *D_005684B4[];
-extern char *D_005684A4[];
-extern char *D_005684AC[];
 extern char *D_005684B0[];
 extern char *D_00568510[];      /* the groups' names */
-extern char D_0056BF60[];       /* the cost's format */
-void Text_WidenToDoubleByte();
 
 /* Loads the screen's pictures (rescache 0x2600 on) from its packed file.
    File 2 only. */
@@ -476,7 +392,7 @@ void Collection_LoadPictures(void) {
     u8 *file;
     s32 *entry;
     s32 i;
-    char buf[0x100];
+    char buf[256];
 
     gOptions.scenario = 0xFFFF;
     sprintf(buf, D_0056BC40);
@@ -497,14 +413,14 @@ void Collection_FreeModels(s32 keep) {
     s32 i;
 
     if (keep == 0) {
-        release_char_motion_record(gCollectionWork->unk16C);
+        release_char_motion_record(gCollectionWork->motionMem);
     }
     for (i = 0; i < 8; i++) {
         ModelSlot *slot = gCollectionWork->slots + i;
 
         if (slot != NULL) {
             destroy_model_nodes_and_parts(slot);
-            f2_func_001B1E30(gCollectionWork->slots + i);
+            CollectionSlot_Clear(gCollectionWork->slots + i);
         }
     }
     release_assets_by_key_range(0x1000, 0x40);
@@ -523,21 +439,21 @@ void Collection_ResetView(void) {
     gCollectionWork->unk20CC[0] = gCollectionWork->eye[0];
     gCollectionWork->unk20CC[1] = 105.0f;
     gCollectionWork->unk20CC[2] = gCollectionWork->eye[2] - 100.0f;
-    gCollectionWork->unk20E4[0] = 0.0f;
-    gCollectionWork->unk20E4[1] = 0.0f;
-    gCollectionWork->unk20E4[2] = 0.0f;
+    gCollectionWork->cameraOffset[0] = 0.0f;
+    gCollectionWork->cameraOffset[1] = 0.0f;
+    gCollectionWork->cameraOffset[2] = 0.0f;
 }
 
 /* Starts the count from the points (at most 999999999), then runs it.
    File 2 only. */
-void func_00549BB0(void) {
+void Shop_CountPoints(void) {
     switch (gShopWork->step) {
     case 0:
         gShopWork->step++;
         gShopWork->next = 0;
         gShopWork->timer = 30;
         gShopWork->done = 0;
-        gShopWork->unk10 = 0;
+        gShopWork->list = 0;
         gShopWork->points = D_00311D34[0] > 999999999U ? 999999999U : D_00311D34[0];
     case 1:
         Shop_RunState(gShopWork);
@@ -555,8 +471,8 @@ void Shop_RunState(ShopWork *w) {
         w->next++;
         w->sub = 0;
         w->timer = 10;
-        w->unkA4 = D_00565520[w->unk10];
-        switch (w->unk10) {
+        w->entries = D_00565520[w->list];
+        switch (w->list) {
         case 0:
             w->n = gCollectionWork->unk2254;
             break;
@@ -595,7 +511,7 @@ void Shop_RunState(ShopWork *w) {
    cost, or the windows over them.
    File 2 only. */
 void Shop_DrawScreen(void) {
-    char buf[0x20];
+    char buf[32];
     ShopWork *w;
     s32 x;
     s32 y;
@@ -620,7 +536,7 @@ void Shop_DrawScreen(void) {
                         set_font_square_size(0x10);
                         set_active_font_cursor_xy(0x1C, 0x134);
                         draw_text_at_cursor(w->text[0]);
-                        if (w->unk10 != 1 && measure_text_width(w->text[1]) != 0) {
+                        if (w->list != 1 && measure_text_width(w->text[1]) != 0) {
                             set_active_font_cursor_xy(0x1C, 0x144);
                             draw_text_at_cursor(w->text[1]);
                         }
@@ -677,22 +593,22 @@ void Shop_ChangeList(ShopWork *w, s32 next) {
 
     request_bank_twelve_sound_by_event(2);
     if (next == 0) {
-        w->unk10--;
-        if (w->unk10 < 0) {
-            w->unk10 = 4;
+        w->list--;
+        if (w->list < 0) {
+            w->list = 4;
         }
     } else {
-        w->unk10++;
-        if (w->unk10 >= 5) {
-            w->unk10 = 0;
+        w->list++;
+        if (w->list >= 5) {
+            w->list = 0;
         }
     }
-    switch (w->unk10) {
+    switch (w->list) {
     case 0:
         w->n = gCollectionWork->unk2254;
         break;
     case 1:
-        w->n = gCollectionWork->unk224C;
+        w->n = gCollectionWork->entryCount;
         break;
     case 3:
         w->n = gCollectionWork->unk2264;
@@ -719,7 +635,7 @@ void Shop_ChangeList(ShopWork *w, s32 next) {
             w->top = t;
         }
     }
-    w->unkA4 = D_00565520[w->unk10];
+    w->entries = D_00565520[w->list];
 }
 
 /* Reads the picked entry: its two text lines, its cost and what CollectionFlagsA_IsSetByte and
@@ -740,14 +656,14 @@ void Shop_ReadPickedEntry(ShopWork *w) {
         w->text[0][0] = 0;
         w->text[1][0] = 0;
         w->cost = 0;
-        w->unk2B4 = 0;
+        w->pickedId = 0;
         w->unk2B8 = 0;
         w->unk2BC = 0;
-        id = ItemId((ShopItem *)w->unkA4, w->sel);
-        a = (s8)CollectionFlagsA_IsSetByte(w->unk10, id);
-        b = (s8)CollectionFlagsB_IsSetByte(w->unk10, id);
+        id = ItemId((ShopItem *)w->entries, w->sel);
+        a = (s8)CollectionFlagsA_IsSetByte(w->list, id);
+        b = (s8)CollectionFlagsB_IsSetByte(w->list, id);
         if (a != 0 || b != 0) {
-            switch (w->unk10) {
+            switch (w->list) {
             case 0:
                 {
                 u32 i = w->sel;
@@ -760,7 +676,7 @@ void Shop_ReadPickedEntry(ShopWork *w) {
                     decode_ff_xor_message_string(f->title, w->text[0]);
                     decode_ff_xor_message_string(f->text, w->text[1]);
                     w->cost = f->cost;
-                    w->unk2B4 = id;
+                    w->pickedId = id;
                     w->unk2B8 = a;
                     w->unk2BC = b;
                 }
@@ -770,7 +686,7 @@ void Shop_ReadPickedEntry(ShopWork *w) {
                 {
                 u32 i = w->sel;
 
-                if (i < gCollectionWork->unk224C) {
+                if (i < gCollectionWork->entryCount) {
                     e = gCollectionWork->unk2248;
 
                     e += i;
@@ -778,7 +694,7 @@ void Shop_ReadPickedEntry(ShopWork *w) {
                     decode_ff_xor_message_string(e->title, w->text[0]);
                     decode_ff_xor_message_string(e->text, w->text[1]);
                     w->cost = e->cost;
-                    w->unk2B4 = id;
+                    w->pickedId = id;
                     w->unk2B8 = a;
                     w->unk2BC = b;
                 }
@@ -796,7 +712,7 @@ void Shop_ReadPickedEntry(ShopWork *w) {
                     decode_ff_xor_message_string(r->name, w->text[0]);
                     decode_ff_xor_message_string(r->text, w->text[1]);
                     w->cost = r->cost;
-                    w->unk2B4 = id;
+                    w->pickedId = id;
                     w->unk2B8 = a;
                     w->unk2BC = b;
                 }
@@ -814,7 +730,7 @@ void Shop_ReadPickedEntry(ShopWork *w) {
                     decode_ff_xor_message_string(r->name, w->text[0]);
                     decode_ff_xor_message_string(r->text, w->text[1]);
                     w->cost = r->cost;
-                    w->unk2B4 = id;
+                    w->pickedId = id;
                     w->unk2B8 = a;
                     w->unk2BC = b;
                 }
@@ -832,7 +748,7 @@ void Shop_ReadPickedEntry(ShopWork *w) {
                     decode_ff_xor_message_string(r->name, w->text[0]);
                     decode_ff_xor_message_string(r->text, w->text[1]);
                     w->cost = r->cost;
-                    w->unk2B4 = id;
+                    w->pickedId = id;
                     w->unk2B8 = a;
                     w->unk2BC = b;
                 }
@@ -912,9 +828,9 @@ void Shop_BrowseStep(ShopWork *w, u16 pad) {
         Shop_ChangeList(w, 1);
     } else {
         if (pad & 0x20) {
-            id = ItemId((ShopItem *)w->unkA4, w->sel);
-            if (CollectionFlagsB_IsSetByte(w->unk10, id)) {
-                switch (w->unk10) {
+            id = ItemId((ShopItem *)w->entries, w->sel);
+            if (CollectionFlagsB_IsSetByte(w->list, id)) {
+                switch (w->list) {
                 case 0:
                     request_bank_twelve_sound_by_event(1);
                     CollectionPictures_Enter(w->sel);
@@ -925,17 +841,17 @@ void Shop_BrowseStep(ShopWork *w, u16 pad) {
                     return;
                 case 3:
                     request_bank_twelve_sound_by_event(1);
-                    func_00544670(w, w->sel);
+                    Shop_GoToState5(w, w->sel);
                     return;
                 case 2:
                     request_bank_twelve_sound_by_event(1);
-                    func_00544650(w, w->sel);
+                    Shop_GoToState4(w, w->sel);
                     return;
                 case 4:
                     return;
                 }
             }
-            if (CollectionFlagsA_IsSetByte(w->unk10, id)) {
+            if (CollectionFlagsA_IsSetByte(w->list, id)) {
                 request_bank_twelve_sound_by_event(1);
                 w->next = 3;
                 w->sub = 0;
@@ -1024,7 +940,7 @@ void Shop_ConfirmPurchase(ShopWork *w, u16 pad) {
             if (w->points >= w->cost) {
                 w->sub++;
                 w->points = D_00311D34[0] > 999999999U ? 999999999U : D_00311D34[0];
-                w->unk34 = w->points - w->cost;
+                w->countEnd = w->points - w->cost;
                 w->speed = w->cost / 37;
                 if (w->speed < 7) {
                     w->speed = 7;
@@ -1058,12 +974,12 @@ void Shop_ConfirmPurchase(ShopWork *w, u16 pad) {
    File 2 only. */
 void Shop_CountPointsDown(ShopWork *w, u16 pressed) {
     w->points -= w->speed;
-    if (w->points <= w->unk34 || (pressed & 0x20)) {
+    if (w->points <= w->countEnd || (pressed & 0x20)) {
         w->sub = 6;
         w->timer = 10;
-        D_00311D34[0] = w->unk34;
-        w->points = w->unk34;
-        Collection_SetFlag(w->unk10, w->unk2B4, 1);
+        D_00311D34[0] = w->countEnd;
+        w->points = w->countEnd;
+        Collection_SetFlag(w->list, w->pickedId, 1);
         w->done = 1;
     }
     request_bank_twelve_sound_by_event(3);
@@ -1080,17 +996,17 @@ s32 Shop_AnimateWindow(ShopWork *w, s32 closing) {
             w->anim++;
             w->unk70 = 0;
             w->unk74 = 0;
-            w->unk78 = 0;
+            w->alpha = 0;
             w->unk80 = 1;
             request_bank_twelve_sound_by_event(6);
             break;
         case 1:
-            if (w->unk78 >= 0xDF) {
+            if (w->alpha >= 0xDF) {
                 w->anim++;
-                w->unk78 = 0xFF;
+                w->alpha = 0xFF;
                 w->unk80 = 0;
             } else {
-                w->unk78 += 0x20;
+                w->alpha += 0x20;
             }
             break;
         case 2:
@@ -1101,7 +1017,7 @@ s32 Shop_AnimateWindow(ShopWork *w, s32 closing) {
             break;
         case 3:
             if (++w->unk70 >= 4) {
-                w->unk78 = 0;
+                w->alpha = 0;
                 done = 1;
             }
             break;
@@ -1112,7 +1028,7 @@ s32 Shop_AnimateWindow(ShopWork *w, s32 closing) {
             w->anim++;
             w->unk70 = 4;
             w->unk74 = 3;
-            w->unk78 = 0xFF;
+            w->alpha = 0xFF;
             w->unk80 = 0;
             request_bank_twelve_sound_by_event(5);
             break;
@@ -1130,12 +1046,12 @@ s32 Shop_AnimateWindow(ShopWork *w, s32 closing) {
             }
             break;
         case 3:
-            if (w->unk78 <= 0x40) {
-                w->unk78 = 0;
+            if (w->alpha <= 0x40) {
+                w->alpha = 0;
                 done = 1;
                 w->unk80 = 2;
             } else {
-                w->unk78 -= 0x20;
+                w->alpha -= 0x20;
             }
             break;
         }
@@ -1143,16 +1059,16 @@ s32 Shop_AnimateWindow(ShopWork *w, s32 closing) {
     return done;
 }
 
+#pragma push
+#pragma opt_propagation off
 /* The three prompts along the bottom.
    File 2 only. */
 /* match: with constant propagation the original's pointer to the prompts (kept in a saved register) is
    folded away. */
-#pragma push
-#pragma opt_propagation off
 void Shop_DrawPrompts(ShopWork *w) {
     char **prompt;
 
-    func_0054BDB0(D_00565FA4, gCollectionFonts, 3, -1);
+    draw_collection_layout_spritesF2(D_00565FA4, gCollectionFonts, 3, -1);
     prompt = D_005684BC;
     set_active_font_draw_order(-2);
     set_active_font_palette_index(0);
@@ -1183,34 +1099,34 @@ void Shop_DrawScrollBar(void *list, s16 x, s16 y, s32 rows, s32 steps, s32 pos, 
     rec.y = (f32)pos * ((f32)((s16)h - n * 8) / (f32)steps);
     rec.y += y;
     for (i = 0; i < n; i++) {
-        func_0054BDB0(&rec, gCollectionFonts, 1, -1);
+        draw_collection_layout_spritesF2(&rec, gCollectionFonts, 1, -1);
         rec.y += 8;
     }
 }
 
+#pragma push
+#pragma opt_propagation off
+#pragma opt_common_subs off
 /* The yes/no window over the list (unk80 2: with the cursor and the three prompts).
    File 2 only. */
 /* match: without these the original's prompt pointer (kept in a saved register) is folded away, and
    -1 is kept in one. */
-#pragma push
-#pragma opt_propagation off
-#pragma opt_common_subs off
 void Shop_DrawLeavePrompt(ShopWork *w) {
     MenuText2 rec;
     char **msg;
 
     switch (w->unk80) {
     case 1:
-        func_0054BDB0(D_00565F18, gCollectionFonts, 9, -1);
+        draw_collection_layout_spritesF2(D_00565F18, gCollectionFonts, 9, -1);
         break;
     case 2:
-        func_0054BDB0(D_00565F18, gCollectionFonts, 9, -1);
+        draw_collection_layout_spritesF2(D_00565F18, gCollectionFonts, 9, -1);
         rec = gCollectionLayout[63];
         rec.y = 0xDC;
         if (w->cursor != 0) {
             rec.x += 0x80;
         }
-        func_0054BDB0(&rec, gCollectionFonts, 1, -1);
+        draw_collection_layout_spritesF2(&rec, gCollectionFonts, 1, -1);
         msg = D_00568488;
         set_active_font_draw_order(-2);
         set_active_font_palette_index(0);
@@ -1233,24 +1149,24 @@ void Shop_DrawTabs(ShopWork *w) {
     s8 i;
 
     for (i = 4; i >= 0; i--) {
-        func_0054BDB0(&gCollectionLayout[D_00568870[0][i][0]], gCollectionFonts, 1, 0xFF808080);
-        func_0054BDB0(&gCollectionLayout[D_00568870[0][i][1]], gCollectionFonts, 1, 0xFF808080);
+        draw_collection_layout_spritesF2(&gCollectionLayout[D_00568870[0][i][0]], gCollectionFonts, 1, 0xFF808080);
+        draw_collection_layout_spritesF2(&gCollectionLayout[D_00568870[0][i][1]], gCollectionFonts, 1, 0xFF808080);
     }
-    func_0054BDB0(&gCollectionLayout[D_00568870[1][w->unk10][0]], gCollectionFonts, 1, -1);
-    func_0054BDB0(&gCollectionLayout[D_00568870[1][w->unk10][1]], gCollectionFonts, 1, -1);
+    draw_collection_layout_spritesF2(&gCollectionLayout[D_00568870[1][w->list][0]], gCollectionFonts, 1, -1);
+    draw_collection_layout_spritesF2(&gCollectionLayout[D_00568870[1][w->list][1]], gCollectionFonts, 1, -1);
 }
 
+#pragma push
+#pragma opt_propagation off
+#pragma opt_common_subs off
 /* The buying window: the yes/no question over the picked entry, its two lines and the cost (state 2),
    and the not-enough-points notice (unk84). */
 /* match: without these the prompts' pointers (kept in saved registers) are folded away. */
 /* @bug: y is set only when the first line shows (the original's delay slot sets it either way).
    File 2 only. */
-#pragma push
-#pragma opt_propagation off
-#pragma opt_common_subs off
 void Shop_DrawBuyWindow(ShopWork *w) {
-    char text[0x100];
-    char conv[0x100];
+    char text[256];
+    char conv[256];
     MenuText2 rec;
     char **msg;
     s32 y;
@@ -1259,15 +1175,15 @@ void Shop_DrawBuyWindow(ShopWork *w) {
 
     switch (w->unk80) {
     case 1:
-        func_0054BDB0(&gCollectionLayout[48], gCollectionFonts, 9, -1);
+        draw_collection_layout_spritesF2(&gCollectionLayout[48], gCollectionFonts, 9, -1);
         break;
     case 2:
-        func_0054BDB0(&gCollectionLayout[48], gCollectionFonts, 9, -1);
+        draw_collection_layout_spritesF2(&gCollectionLayout[48], gCollectionFonts, 9, -1);
         rec = gCollectionLayout[63];
         if (w->cursor != 0) {
             rec.x += 0x80;
         }
-        func_0054BDB0(&rec, gCollectionFonts, 1, -1);
+        draw_collection_layout_spritesF2(&rec, gCollectionFonts, 1, -1);
         set_active_font_draw_order(-2);
         set_active_font_palette_index(0);
         set_active_font_packed_rgba(0x80808080);
@@ -1288,7 +1204,7 @@ void Shop_DrawBuyWindow(ShopWork *w) {
             set_active_font_cursor_xy(0x6E, y);
             draw_text_at_cursor(line);
         }
-        if (w->unk10 != 1) {
+        if (w->list != 1) {
             line = w->text[1];
             if (measure_text_width(line) != 0) {
                 set_active_font_packed_rgba(0x80008000);
@@ -1311,71 +1227,77 @@ void Shop_DrawBuyWindow(ShopWork *w) {
     }
     set_active_font_packed_rgba(0x80808080);
     if (w->unk84 != 0) {
-        func_0054BDB0(&gCollectionLayout[57], gCollectionFonts, 6, -1);
+        draw_collection_layout_spritesF2(&gCollectionLayout[57], gCollectionFonts, 6, -1);
         set_active_font_cursor_xy(0x148, 0x114);
         draw_text_at_cursor(D_00568484[0]);
     }
 }
 #pragma pop
 
+/* match: level 4 for this function, as File 1's draw_collection_animated_modal_frame; the locals' order gives the
+   original's registers. */
+#pragma push
+#pragma optimization_level 4
 /* One of the yes/no window's boxes (D_00568890[k]) growing open: across over unk70, down over
-   unk74, faded by unk78.
+   unk74, faded by alpha.
    File 2 only. */
-#ifdef NON_MATCHING   /* the load order of the box's fields; one mask short */
 void func_0054BC60(ShopWork *w, s32 k) {
-    MenuText2 rec;
-    u16 width;
+    u16 cw;
+    s32 m;
+    u16 ch;
+    u16 x;
     u16 dw;
-    u16 height;
-    u16 dh;
-    u16 cx;
-    u16 cy;
+    MenuText2 t;
+    u16 h;
 
-    if (w->unk78 != 0) {
-        width = D_00568890[k].w;
+    if (w->alpha != 0) {
+        cw = D_00568890[k].w;
         if (w->unk70 >= 4) {
             dw = 0;
         } else {
-            dw = width - (u16)(width / 4 * w->unk70);
+            dw = cw - (u16)(((u32)cw >> 2) * w->unk70);
         }
-        cx = D_00568890[k].x + width / 2;
-        rec.x = cx - dw / 2;
-        height = D_00568890[k].h;
-        if (w->unk74 >= 3) {
-            dh = 2;
+        x = (u16)(((u32)cw >> 1) + D_00568890[k].x) - ((u32)dw >> 1);
+        ch = D_00568890[k].h;
+        m = w->unk74;
+        if (m >= 3) {
+            h = 2;
         } else {
-            dh = height - (u16)(height / 3 * w->unk74);
+            h = ch - (u16)(ch / 3 * m);
         }
-        cy = D_00568890[k].y + height / 2;
-        rec.y = cy - dh / 2;
-        rec.w = dw;
-        rec.h = dh;
-        rec.id = 0;
-        rec.kind = 1;
-        rec.flip = 0;
-        func_0054BDB0(&rec, gCollectionFonts, 1, (w->unk78 << 24) | 0xFFFFFF);
+        t.y = (u16)(((u32)ch >> 1) + D_00568890[k].y) - ((u32)h >> 1);
+        t.w = dw;
+        t.x = x;
+        t.h = h;
+        t.id = 0;
+        t.kind = 1;
+        t.flip = 0;
+        draw_collection_layout_spritesF2(&t, gCollectionFonts, 1, (w->alpha << 24) | 0xFFFFFF);
     }
 }
-#endif
+#pragma pop
 
 /* Sorts the unlocked items of D_00564FC0 into the seven groups (by D_00567F00's group), keeping
    sel's item picked.
    File 2 only. */
-#ifdef NON_MATCHING   /* the group pointer and count the original keeps; registers */
+#ifdef NON_MATCHING   /* 65 words, right length: when it adds a row the original keeps (s16)j in a register, makes the
+                         group's address and the count's address before the `i == w->sel` test, reads the count
+                         there, and works the group's address out again for the store */
 void func_0054C2F0(ShopWork *w) {
     ShopUnlock *u;
     u16 count;
     u16 i;
     u16 j;
+    ShopGroup *g;
 
     for (j = 0; j < 7; j++) {
         w->groups[j].id = -1;
         w->groups[j].n = 0;
     }
-    w->unk4C = 0;
-    w->unk50 = 0;
-    w->unk54 = 0;
-    w->unk58 = 0;
+    w->group = 0;
+    w->row = 0;
+    w->groupTop = 0;
+    w->rowTop = 0;
     u = D_00564FC0;
     count = D_0056493C[0];
     for (i = 0; i < count; i++, u++) {
@@ -1388,33 +1310,34 @@ void func_0054C2F0(ShopWork *w) {
             }
             if ((s16)j != 7) {
                 if (i == w->sel) {
-                    w->unk4C = (s16)j;
-                    w->unk50 = w->groups[(s16)j].n;
+                    w->group = (s16)j;
+                    w->row = w->groups[(s16)j].n;
                 }
                 w->groups[(s16)j].rows[w->groups[(s16)j].n] = u->show;
                 w->groups[(s16)j].n++;
             }
         }
     }
-    for (j = 0; j < 7; j++) {
-        if (w->groups[j].id == -1) {
+    g = w->groups;
+    for (j = 0; j < 7; j++, g++) {
+        if (g->id == -1) {
             break;
         }
     }
     if ((s16)j < 4) {
-        w->unk54 = 0;
-    } else if ((s16)j - w->unk4C >= 4) {
-        w->unk54 = w->unk4C;
+        w->groupTop = 0;
+    } else if ((s16)j - w->group >= 4) {
+        w->groupTop = w->group;
     } else {
-        w->unk54 = (s16)j - 4;
+        w->groupTop = (s16)j - 4;
     }
-    w->unk5C = (s16)j;
-    if (w->groups[w->unk4C].n < 4) {
-        w->unk58 = 0;
-    } else if (w->groups[w->unk4C].n - w->unk50 >= 4) {
-        w->unk58 = w->unk50;
+    w->nGroups = (s16)j;
+    if (w->groups[w->group].n < 4) {
+        w->rowTop = 0;
+    } else if (w->groups[w->group].n - w->row >= 4) {
+        w->rowTop = w->row;
     } else {
-        w->unk58 = w->groups[w->unk4C].n - 4;
+        w->rowTop = w->groups[w->group].n - 4;
     }
 }
 #endif
@@ -1427,7 +1350,7 @@ void Shop_PicturesStep(ShopWork *w, u16 pad) {
         w->sub++;
         w->subStep = 0;
         w->timer = 5;
-        w->unk78 = 0;
+        w->alpha = 0;
         w->unk7C = 0;
         func_0054C2F0(w);
         break;
@@ -1449,32 +1372,32 @@ void Shop_PicturesStep(ShopWork *w, u16 pad) {
         break;
     case 3:
         if (pad & 1) {
-            if (w->unk4C > 0) {
-                w->unk4C--;
+            if (w->group > 0) {
+                w->group--;
                 request_bank_twelve_sound_by_event(0);
             } else {
-                w->unk4C = 0;
+                w->group = 0;
             }
-            if (w->unk54 > w->unk4C) {
-                if (--w->unk54 < 0) {
-                    w->unk54 = 0;
+            if (w->groupTop > w->group) {
+                if (--w->groupTop < 0) {
+                    w->groupTop = 0;
                 }
             }
         } else if (pad & 2) {
-            if (w->unk4C < w->unk5C - 1) {
-                w->unk4C++;
+            if (w->group < w->nGroups - 1) {
+                w->group++;
                 request_bank_twelve_sound_by_event(0);
             } else {
-                w->unk4C = w->unk5C - 1;
+                w->group = w->nGroups - 1;
             }
-            if (w->unk54 + 4 <= w->unk4C) {
-                w->unk54++;
+            if (w->groupTop + 4 <= w->group) {
+                w->groupTop++;
             }
         }
         if (gMenuPad[0] & 0x20) {
             w->sub = 8;
-            w->unk58 = 0;
-            w->unk50 = 0;
+            w->rowTop = 0;
+            w->row = 0;
             request_bank_twelve_sound_by_event(1);
         } else if (gMenuPad[0] & 0x10) {
             request_bank_twelve_sound_by_event(7);
@@ -1485,26 +1408,26 @@ void Shop_PicturesStep(ShopWork *w, u16 pad) {
         break;
     case 8:
         if (pad & 1) {
-            if (w->unk50 > 0) {
-                w->unk50--;
+            if (w->row > 0) {
+                w->row--;
                 request_bank_twelve_sound_by_event(0);
             } else {
-                w->unk50 = 0;
+                w->row = 0;
             }
-            if (w->unk58 > w->unk50) {
-                if (--w->unk58 < 0) {
-                    w->unk58 = 0;
+            if (w->rowTop > w->row) {
+                if (--w->rowTop < 0) {
+                    w->rowTop = 0;
                 }
             }
         } else if (pad & 2) {
-            if (w->unk50 < w->groups[w->unk4C].n - 1) {
-                w->unk50++;
+            if (w->row < w->groups[w->group].n - 1) {
+                w->row++;
                 request_bank_twelve_sound_by_event(0);
             } else {
-                w->unk50 = w->groups[w->unk4C].n - 1;
+                w->row = w->groups[w->group].n - 1;
             }
-            if (w->unk58 + 4 <= w->unk50) {
-                w->unk58++;
+            if (w->rowTop + 4 <= w->row) {
+                w->rowTop++;
             }
         }
         if (gMenuPad[0] & 0x20) {
@@ -1537,26 +1460,26 @@ void Shop_PicturesStep(ShopWork *w, u16 pad) {
         w->text[0][0] = 0;
         w->text[1][0] = 0;
         if (Shop_AnimateWindow(w, 1) != 0) {
-            func_005447C0(w);
+            Shop_BackToState2(w);
         }
         break;
     }
 }
 
+#pragma push
+#pragma opt_propagation off
 /* Shows the picked row's item: its picture or movie (MovieSubtitles_Start, start_recorded_scene) until a button,
    0x30 or its end; then back to the list.
    File 2 only. */
 /* match: with constant propagation the pointer to D_00249698 becomes gp offsets. */
-#pragma push
-#pragma opt_propagation off
 void Shop_ShowItem(ShopWork *w, u16 pad) {
     ShopShow *e;
 
     switch (w->subStep) {
     case 0:
         Collection_FreeModels(0);
-        D_0024B07C = w->groups[w->unk4C].rows[w->unk50];
-        set_frame_wait_and_remember(1);
+        D_0024B07C = w->groups[w->group].rows[w->row];
+        Options_SetFrameWait(1);
         stop_three_stream_channels();
         w->unk98 = 0;
         w->unk9C = 0;
@@ -1585,7 +1508,7 @@ void Shop_ShowItem(ShopWork *w, u16 pad) {
         } else {
             w->timer++;
             if (w->timer > 0x96) {
-                func_0055C2F0();
+                Lists_StopMusicAndMovie();
                 w->timer = 10;
                 w->subStep = 4;
             }
@@ -1599,7 +1522,7 @@ void Shop_ShowItem(ShopWork *w, u16 pad) {
         } else if ((D_0024B07C == 0 && gCollectionWork->unk22E0 / 60 * 30 >= 0x1848) || (gMenuPad[0] & 0x30)) {
             clear_message_queue();
             unregister_render_callback(draw_queued_messages);
-            func_0055C2F0();
+            Lists_StopMusicAndMovie();
             w->timer = 10;
             w->subStep++;
         }
@@ -1634,10 +1557,10 @@ void Shop_ShowItem(ShopWork *w, u16 pad) {
             select_room_archive(gOptionsScenario[0]);
             w->sub = 8;
             w->subStep = 0;
-            set_frame_wait_and_remember(0);
+            Options_SetFrameWait(0);
             initialize_model_part_record_arena(0x400);
-            gCollectionWork->unkE8 = 0;
-            func_00547C50(0);
+            gCollectionWork->motionLoaded = 0;
+            Viewer_Start(0);
             gOptions.inGame = 0;
         }
         break;
@@ -1662,7 +1585,7 @@ void Shop_SoundPlayerStep(ShopWork *w, u16 pad) {
         w->sub++;
         w->subStep = 0;
         w->timer = 5;
-        w->unk78 = 0;
+        w->alpha = 0;
         w->unk7C = 0;
         w->unk90 = 0;
         UnlockList_Build(w);
@@ -1712,13 +1635,13 @@ void Shop_SoundPlayerStep(ShopWork *w, u16 pad) {
             u = D_00568440[w->shown[w->pick].id];
             if (pad & 4) {
                 request_bank_twelve_sound_by_event(2);
-                if (--w->shown[w->pick].unk2 < 0) {
-                    w->shown[w->pick].unk2 = u[0] - 1;
+                if (--w->shown[w->pick].setting < 0) {
+                    w->shown[w->pick].setting = u[0] - 1;
                 }
             } else if (pad & 8) {
                 request_bank_twelve_sound_by_event(2);
-                if (++w->shown[w->pick].unk2 >= u[0]) {
-                    w->shown[w->pick].unk2 = 0;
+                if (++w->shown[w->pick].setting >= u[0]) {
+                    w->shown[w->pick].setting = 0;
                 }
             }
             if (gMenuPad[0] & 0x20) {
@@ -1731,7 +1654,7 @@ void Shop_SoundPlayerStep(ShopWork *w, u16 pad) {
                     configure_stream_channel_level_ramp(0, 0, 0xA);
                     w->timer = 0xF;
                 } else {
-                    play_sound_table_entry(u[1], At16(u, w->shown[w->pick].unk2 + 2));
+                    play_sound_table_entry(u[1], At16(u, w->shown[w->pick].setting + 2));
                 }
             } else if (gMenuPad[0] & 0x10) {
                 request_bank_twelve_sound_by_event(7);
@@ -1744,7 +1667,7 @@ void Shop_SoundPlayerStep(ShopWork *w, u16 pad) {
             if (--w->timer <= 0) {
                 w->subStep++;
                 u = D_00568440[w->shown[w->pick].id];
-                play_sound_table_entry(u[1], At16(u, w->shown[w->pick].unk2 + 2));
+                play_sound_table_entry(u[1], At16(u, w->shown[w->pick].setting + 2));
             }
             break;
         case 2:
@@ -1779,7 +1702,7 @@ void Shop_SoundPlayerStep(ShopWork *w, u16 pad) {
         w->text[0][0] = 0;
         w->text[1][0] = 0;
         if (Shop_AnimateWindow(w, 1) != 0) {
-            func_005447C0(w);
+            Shop_BackToState2(w);
         }
         break;
     }
@@ -1790,7 +1713,7 @@ void Shop_SoundPlayerStep(ShopWork *w, u16 pad) {
    File 2 only. */
 /* match: width also holds the name's x. */
 void Shop_DrawSoundPlayer(ShopWork *w) {
-    char buf[0x100];
+    char buf[256];
     MenuText2 rec;
     u32 i;
     s32 width;
@@ -1804,10 +1727,10 @@ void Shop_DrawSoundPlayer(ShopWork *w) {
     set_font_square_size(0x10);
     switch (w->unk80) {
     case 1:
-        func_0054BDB0(&gCollectionLayout[88], gCollectionFonts, 0xB, -1);
+        draw_collection_layout_spritesF2(&gCollectionLayout[88], gCollectionFonts, 0xB, -1);
         break;
     case 2:
-        func_0054BDB0(&gCollectionLayout[88], gCollectionFonts, 3, -1);
+        draw_collection_layout_spritesF2(&gCollectionLayout[88], gCollectionFonts, 3, -1);
         if (w->unk90 == 0) {
             rec = gCollectionLayout[105];
             rec.y += (s16)((w->pick - w->pickTop) * 0x18);
@@ -1816,7 +1739,7 @@ void Shop_DrawSoundPlayer(ShopWork *w) {
             rec.y += (s16)((w->pick - w->pickTop) * 0x18);
             draw_shaded_boxes(&rec, gCollectionFonts, 1, 0xFFFF0000, 0, 0xFFFF0000, 0);
         }
-        func_0054BDB0(&gCollectionLayout[91], gCollectionFonts, 8, -1);
+        draw_collection_layout_spritesF2(&gCollectionLayout[91], gCollectionFonts, 8, -1);
         n = w->nShown - 4;
         if (n < 0) {
             n = 0;
@@ -1835,7 +1758,7 @@ void Shop_DrawSoundPlayer(ShopWork *w) {
                 set_active_font_cursor_xy(width - 0x3C, i * 0x18 + 0xAA);
                 draw_text_at_cursor(buf);
             }
-            k = w->shown[idx].unk2;
+            k = w->shown[idx].setting;
             if (k < 0) {
                 k = 0;
             }
@@ -1843,7 +1766,7 @@ void Shop_DrawSoundPlayer(ShopWork *w) {
             set_active_font_cursor_xy(0x186, i * 0x18 + 0xAA);
             draw_text_at_cursor(buf);
         }
-        func_0054BDB0(&gCollectionLayout[110], gCollectionFonts, 4, -1);
+        draw_collection_layout_spritesF2(&gCollectionLayout[110], gCollectionFonts, 4, -1);
         strcpy(buf, D_0056849C[0]);
         set_active_font_cursor_xy(0xA2, 0x108);
         draw_text_at_cursor(buf);
@@ -1923,7 +1846,7 @@ void Shop_LeaveStep(ShopWork *w, u16 pad) {
             w->anim = 0;
         }
         if (Shop_AnimateWindow(w, 1) != 0) {
-            func_005447C0(w);
+            Shop_BackToState2(w);
         }
         break;
     case 6:
@@ -1949,7 +1872,7 @@ void Shop_ApplyAndLeave(ShopWork *w, u16 pad) {
             for (j = 0; j < 32; j++) {
                 if (Collection_IsFlagSet(1, j + i * 32)) {
                     if (j + i * 32 < 0x16) {
-                        func_0054D770(j + i * 32);
+                        Collection_UnlockPicture(j + i * 32);
                     } else {
                         CollectionEntry_MarkUnlockedFiles(j + i * 32);
                     }
@@ -1959,7 +1882,7 @@ void Shop_ApplyAndLeave(ShopWork *w, u16 pad) {
         for (i = 0; i < 5; i++) {
             for (j = 0; j < 32; j++) {
                 if (Collection_IsFlagSet(4, j + i * 32)) {
-                    func_0054D970(j + i * 32);
+                    Collection_UnlockEntry(j + i * 32);
                 }
             }
         }
@@ -1967,7 +1890,7 @@ void Shop_ApplyAndLeave(ShopWork *w, u16 pad) {
             w->sub++;
             unregister_render_callback(Shop_DrawScreen);
             unregister_render_callback(draw_scrolling_menu_background);
-            unregister_render_callback(func_00544B50);
+            unregister_render_callback(CollectionChoice_DrawText);
             register_unique_render_callback_up(draw_transition_panel_10);
             AreaFade_Start(8);
             w->timer = 0x10;
@@ -1978,12 +1901,12 @@ void Shop_ApplyAndLeave(ShopWork *w, u16 pad) {
     case 1:
         if (--w->timer == 0) {
             load_font_and_start_text_list(6);
-            func_001C2A50(1, 1);
+            Card_SetUpScreenF2(1, 1);
             w->sub++;
         }
         break;
     case 2:
-        if (func_001C2E20() == 0) {
+        if (SaveScreen_RunF2() == 0) {
             AreaFade_Start(7);
             w->timer = 0x14;
             w->sub++;
@@ -1998,14 +1921,14 @@ void Shop_ApplyAndLeave(ShopWork *w, u16 pad) {
     }
 }
 
+#pragma push
+#pragma optimization_level 4
 /* The picture list's window drawn: in state 3 or 10 the groups from unk54, in state 8 the picked group's rows from
    unk58, each with the cursor, scroll bar and prompts.
    File 2 only. */
 /* match: level 4 for the delay slots */
-#pragma push
-#pragma optimization_level 4
 void Shop_DrawPictures(ShopWork *w) {
-    char buf[0x100];
+    char buf[256];
     MenuText2 rec;
     s32 i;
     s32 width;
@@ -2019,17 +1942,17 @@ void Shop_DrawPictures(ShopWork *w) {
     set_font_square_size(0x10);
     switch (w->unk80) {
     case 1:
-        func_0054BDB0(&gCollectionLayout[99], gCollectionFonts, 3, -1);
+        draw_collection_layout_spritesF2(&gCollectionLayout[99], gCollectionFonts, 3, -1);
         break;
     case 2:
-        func_0054BDB0(&gCollectionLayout[99], gCollectionFonts, 3, -1);
+        draw_collection_layout_spritesF2(&gCollectionLayout[99], gCollectionFonts, 3, -1);
         if (w->sub == 3 || w->sub == 10) {
-            n = w->unk5C - 4;
+            n = w->nGroups - 4;
             if (n < 0) {
                 n = 0;
             }
-            Shop_DrawScrollBar(w, 0x204, 0xB8, 7, (s16)n, (s16)w->unk54, 0x38);
-            top = w->unk54;
+            Shop_DrawScrollBar(w, 0x204, 0xB8, 7, (s16)n, (s16)w->groupTop, 0x38);
+            top = w->groupTop;
             for (i = 0; i < 4; i++) {
                 idx = top + i;
                 if (w->groups[idx].id == -1) {
@@ -2044,12 +1967,12 @@ void Shop_DrawPictures(ShopWork *w) {
                 }
             }
             rec = gCollectionLayout[105];
-            rec.y += (s16)((w->unk4C - w->unk54) * 0x18);
+            rec.y += (s16)((w->group - w->groupTop) * 0x18);
             draw_shaded_boxes(&rec, gCollectionFonts, 1, 0, 0xFFFF0000, 0, 0xFFFF0000);
             rec = gCollectionLayout[125];
-            rec.y += (s16)((w->unk4C - w->unk54) * 0x18);
+            rec.y += (s16)((w->group - w->groupTop) * 0x18);
             draw_shaded_boxes(&rec, gCollectionFonts, 1, 0xFFFF0000, 0, 0xFFFF0000, 0);
-            func_0054BDB0(&gCollectionLayout[106], gCollectionFonts, 2, -1);
+            draw_collection_layout_spritesF2(&gCollectionLayout[106], gCollectionFonts, 2, -1);
             strcpy(buf, D_005684AC[0]);
             set_active_font_cursor_xy(0xA2, 0x108);
             draw_text_at_cursor(buf);
@@ -2057,18 +1980,18 @@ void Shop_DrawPictures(ShopWork *w) {
             set_active_font_cursor_xy(0x128, 0x108);
             draw_text_at_cursor(buf);
         } else if (w->sub == 8) {
-            n = w->groups[w->unk4C].n - 4;
+            n = w->groups[w->group].n - 4;
             if (n < 0) {
                 n = 0;
             }
-            Shop_DrawScrollBar(w, 0x204, 0xB8, 7, (s16)n, (s16)w->unk58, 0x38);
-            top = w->unk58;
+            Shop_DrawScrollBar(w, 0x204, 0xB8, 7, (s16)n, (s16)w->rowTop, 0x38);
+            top = w->rowTop;
             for (i = 0; i < 4; i++) {
                 idx = top + i;
-                if (!(idx < w->groups[w->unk4C].n)) {
+                if (!(idx < w->groups[w->group].n)) {
                     break;
                 }
-                func_0054DC70((u8 *)w, w->groups[w->unk4C].rows[idx]);
+                func_0054DC70((u8 *)w, w->groups[w->group].rows[idx]);
                 strcpy(buf, w->text[1]);
                 width = measure_text_width(buf);
                 if (width != 0) {
@@ -2078,12 +2001,12 @@ void Shop_DrawPictures(ShopWork *w) {
                 }
             }
             rec = gCollectionLayout[105];
-            rec.y += (s16)((w->unk50 - w->unk58) * 0x18);
+            rec.y += (s16)((w->row - w->rowTop) * 0x18);
             draw_shaded_boxes(&rec, gCollectionFonts, 1, 0, 0xFFFF0000, 0, 0xFFFF0000);
             rec = gCollectionLayout[125];
-            rec.y += (s16)((w->unk50 - w->unk58) * 0x18);
+            rec.y += (s16)((w->row - w->rowTop) * 0x18);
             draw_shaded_boxes(&rec, gCollectionFonts, 1, 0xFFFF0000, 0, 0xFFFF0000, 0);
-            func_0054BDB0(&gCollectionLayout[108], gCollectionFonts, 4, -1);
+            draw_collection_layout_spritesF2(&gCollectionLayout[108], gCollectionFonts, 4, -1);
             strcpy(buf, D_0056849C[0]);
             set_active_font_cursor_xy(0xA2, 0x108);
             draw_text_at_cursor(buf);

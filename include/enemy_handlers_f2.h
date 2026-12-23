@@ -1,3 +1,4 @@
+/* FILE 2 ONLY | include > enemy_handlers_f2.h */
 #ifndef ENEMY_HANDLERS_F2_H
 #define ENEMY_HANDLERS_F2_H
 
@@ -24,14 +25,14 @@ s32 Enemy32_CheckSavedPose(SavedTargetThing *t);
 s32 Caterpillar_MeasureSavedPoseDistance(SavedTargetThing *t);
 s32 func_00630ED0(ActorD *a);
 s32 func_00708C60(ActorF2 *a);
-s32 func_006D5740(ActorF2 *a);
-s32 func_007100D0(Thing *t);
-s32 func_005E9B10(ActorD *a);
+s32 Enemy_CheckNearSavedPoint(ActorF2 *a);
+s32 Enemy_IsNearSavedPlaceB(Thing *t);
+s32 Zombie_CanApproachSavedSpot(ActorD *a);
 s32 TentacleTip_CheckSavedPose(Thing *t);
 
 /* Starts the slide selected for this enemy type. */
 void Licker_EnterStepF(ActorF2 *a);
-void func_006883F0(ActorF2 *a);
+void Zombie_StartStep25(ActorF2 *a);
 void Dog_EnterStep8(ActorF2 *a);
 void Enemy_EmptyHandlerD(Thing *t);
 void Crow_EnterStepD(ActorF2 *a);
@@ -46,7 +47,7 @@ void Enemy32_EnterStep12(ActorF2 *a);
 void Caterpillar_StartGlide(ActorF2 *a);
 void func_00630FE0(ActorF2 *a);
 void func_00708D80(ActorF2 *a);
-void enter_actor_6f18a0_primary_four_or_seven(Thing *t);
+void Thanatos_StartAction4Or7(Thing *t);
 void func_00710190(ActorF2 *a);
 void Enemy45_StartSlideToSavedPlace(ActorF2 *a);
 void TentacleTip_EnterStep7(ActorF2 *a);

@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > ctrl.h */
 #ifndef CTRL_H
 #define CTRL_H
 

@@ -171,7 +171,7 @@ void mwsfsfx_SetCompoMode(MwsfdPly *ply);
 
 /* the stream starter */
 void mwsst_Start(MwsfdSst *sst);
-void mwsst_Stop(MwsfdSst *sst);
+void MWSST_Stop(MwsfdSst *sst);
 int mwsst_GetStat(MwsfdSst *sst);
 void mwsst_Pause(MwsfdSst *sst, int sw);
 void MWSST_Restart(MwsfdPly *ply);
@@ -187,9 +187,9 @@ void mwsfsvr_SetVsyncHooks(void);
 void mwsfsvr_DelVsyncHooks(void);
 void MWSFSVM_Error(const char *format, ...);
 void MWSFSVM_GotoIdleBorder(void);
-int mwsfsvr_VsyncSvr(void *obj);
-int mwsfsvr_MainSvr(void *obj);
-int mwsfsvr_IdleSvr(void *obj);
+int MWSFSVR_VsyncThrdProc(void *obj);
+int MWSFSVR_MainThrdProc(void *obj);
+int MWSFSVR_IdleThrdProc(void *obj);
 void MWSFSVR_SetHnMwplySvrFlg(MwsfdPly *ply, int sw);
 void MWSFSVR_SetHnSfdSvrFlg(MwsfdPly *ply, int sw);
 void mwlSfdSleepDecSvr(MwsfdPly *ply);

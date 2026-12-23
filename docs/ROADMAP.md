@@ -115,7 +115,7 @@ The game logic stays at its original 30 Hz tick, which online play needs; render
 Every release of both games joins the decomp, so the project holds everything there is to learn from them, and a
 player can run any version and still play with everyone else.
 
-Versions (all compared with the Japanese games on 2026-12-11; `map/all-releases-vs-japan.json`):
+Versions (all compared with the Japanese games on 2026-12-11, by a comparison kept outside this repository):
 
 | Version | Functions that differ from Japan's |
 |---|---|
@@ -136,7 +136,8 @@ Steps:
    room files compared per version), and names carried over from the community's US-version projects (trackers,
    cheats, Recompiled) through the version maps.
 2. **Each version as a byte-identical target**, sharing C with the Japanese games the way File 1 and File 2 share
-   `src/` (`VERSION_` macros for what differs). Order: USA v2.00 and File 2 USA, then Europe, then the rest.
+   `src/` (`VERSION_` macros for what differs). [VERSIONS.md](VERSIONS.md) has the release names, the one switch,
+   the markers that say which release each part is for, and a table of how the releases differ. Order: USA v2.00 and File 2 USA, then Europe, then the rest.
 3. **Decompile the version-only functions**, starting from the Japanese C they vary.
 4. **One PC build plays any version's disc**, with that version's text, sound and languages (all five European
    languages included).

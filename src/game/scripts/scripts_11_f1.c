@@ -1,24 +1,34 @@
 /* FILE 1 ONLY | game > scripts > scripts_11_f1.c */
-/* Scripts. */
+/* Room script ops from File 1's 0x6C0000 range: callback tasks, extended flag bits, actor mapping flags, an
+   actor's matrix and a grid object's cell; and motion steps of scripted actors. */
 
 #include "common.h"
 #include "thing.h"
 #include "object.h"
 #include "item.h"
 #include "ver.h"
+#include "actor_step.h"
+#include "vu0.h"
+#include "partner_ai.h"
+#include "game_rooms_objects_decls.h"
+#include "game_scripts_decls.h"
+#include "shared_decls.h"
+#include "game_scripts_types.h"
+#include "game_setup.h"
+#include "room_model_turn.h"
+#include "room_variant_step.h"
+#include "game_enemies_type_58_decls.h"
+#include "game_enemies_thanatos_decls.h"
 
-extern s32 gScriptIfDepth[];
-extern u8 D_0048BF51[];
 extern u32 gScriptCounters[];
-void Script_SkipFalseIf();
 
-/* match: passing both values through parameters keeps the compiler's operand order of the equality tests.
+/* Whether a equals b.
+   match: passing both values through parameters keeps the compiler's operand order of the equality tests.
    File 1 only. */
 static inline s32 Equal(u32 a, u32 b) {
     return a == b;
 }
 
-extern DrawObjFull gPlayers[];
 typedef struct {
     s32 v;
     u8 pad[0x1C];
@@ -27,7 +37,6 @@ typedef struct {
     s16 v;
     u8 pad[0x1E];
 } Row20H;
-extern u8 gGamePlayerNo[];
 extern u8 D_0048BF50[];
 extern u8 D_0048AE90[];
 extern u8 D_0048AE91[];
@@ -36,30 +45,15 @@ extern Row20W D_00489C10[];
 extern Row20W D_00489C14[];
 extern Row20H D_00489C18[];
 extern Row20W D_00489C24[];
-void restore_actor_saved_transform(Thing *t);
+void restore_actor_saved_transform(Actor *t);
 
-void *create_callback_task(void *owner, void *fn);
-u8 resolve_resource_byte_id_table32(u8 model);
-void bind_model_slot_to_external_pose_and_copy_current_pose(u8 k, void *m);
-void tick_four_mode_axis_rotation_curve_task_with_packed_sound_and_commit_candidate(void);
+void bind_model_slot_to_pose(u8 k, void *m);
+void SlotTask_TurnSlotMatrix(void);
 
-extern u8 D_00470930[];
-extern u32 D_0048BFA0[];
-u8 resolve_resource_byte_id_table16_00551650(u8 id);
+s32 Room_ModelOfTableEntry(u8 id);
 
-typedef struct {
-    f32 rot[3];
-    f32 off[3];
-} MatrixAdjust;
 
-extern MatrixAdjust D_006E3530[];
 extern u8 D_00470090[];
-/* match: the original caller leaves the table and the index in a1 and a2 for flmatInit, so they are passed on. */
-void flmatInit();
-void flvecApplyMat33(void *vertex_out, const void *vertex_in, const void *lpmat);
-void flmatRotXYZ33(void *lpmat, f32 x, f32 y, f32 z);
-void flmatMul33_2(void *lpsrc1andres, const void *lpsrc2);
-void flmatCopy33(void *lpdst, const void *lpsrc);
 
 typedef struct {
     s8 used;
@@ -76,26 +70,9 @@ extern GridObjectSlot gRoomObjects[];
 extern s16 D_00395EAC[];
 extern s16 D_00395EAE[];
 
-void publish_room_grid_object_center(u8 slot);
 
-typedef struct {
-    u8 pad0[2];
-    u8 type;
-    u8 pad3[0x1C - 3];
-    s16 unk1C;
-    u8 pad1E[0x2A - 0x1E];
-    u8 owner;
-    u8 pad2B[4];
-    u8 armed;
-    s8 unk30;
-    s8 unk31;
-    u8 pad32[0x60 - 0x32];
-} Slot60;
 extern Slot60 gEnemySets[0x100];
-extern Thing gEnemyPool[50];
 
-int is_session_submode_1_or_2(void);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s8 code);
 extern u8 gFrameStep;
 typedef struct {
     u8 pad0[0xD6D];
@@ -103,7 +80,7 @@ typedef struct {
     s8 timer;
 } CamView;
 
-s32 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
+s32 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 void func_006D36F0(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 
 typedef struct {
@@ -117,14 +94,11 @@ extern DrawObjFull *D_0023C024;
 extern s16 D_00709540[16];
 void Enemy_RunHitReaction(Thing *t, s32 a);
 void Player_CountHit(DrawObjFull *o);
-void flmatInit33(void *lpmat);
-void EvFlag_PutAsOurs(s32 id, s32 on);
 
 extern s8 D_0023C030;
 
-void func_006D3980(Thing *t);
+void Enemy_RecoverFromHit(Thing *t);
 s32 func_006D0840(Thing *t);
-extern s16 D_0070950A[];
 
 /* script_op_queue_actor_control: room script command, queue actor control.
    Script command: for actor args[0] (4: our player), command 0xF0 restores its saved transform with the position from
@@ -152,7 +126,7 @@ s32 script_op_queue_actor_control(u8 *args) {
         t->standPos[2] = D_00489C14[b].v;
         t->standHeading = D_00489C18[b].v;
     case 0xF1:
-        restore_actor_saved_transform(t);
+        restore_actor_saved_transform(&t->actor);
         break;
     default:
         D_0048AE90[who * 3] = 0;
@@ -194,7 +168,7 @@ s32 script_op_queue_actor_control_with_mode(u8 *args) {
         t->standPos[2] = D_00489C14[b].v;
         t->standHeading = D_00489C18[b].v;
     case 0xF1:
-        restore_actor_saved_transform(t);
+        restore_actor_saved_transform(&t->actor);
         break;
     default:
         D_0048AE90[who * 3] = 0;
@@ -215,9 +189,9 @@ s32 script_op_create_actor_callback_task(s32 *args) {
     u8 *e;
 
     if ((e = create_callback_task(
-             0, tick_four_mode_axis_rotation_curve_task_with_packed_sound_and_commit_candidate)) != NULL) {
+             0, SlotTask_TurnSlotMatrix)) != NULL) {
         e[6] = resolve_resource_byte_id_table32(*(u8 *)args);
-        bind_model_slot_to_external_pose_and_copy_current_pose(e[6], e + 0x30);
+        bind_model_slot_to_pose(e[6], e + 0x30);
         e[4] = args[1];
     }
     return 0;
@@ -247,7 +221,7 @@ s32 script_op_clear_actor_mapping_flag80(u32 *args) {
    Script command: clears flag 0x80 of an actor's alternate mapping entry.
    File 1 only. */
 s32 script_op_clear_alternate_actor_mapping(u32 *args) {
-    u8 k = resolve_resource_byte_id_table16_00551650(args[0]);
+    u8 k = Room_ModelOfTableEntry(args[0]);
 
     D_00470930[k] &= 0x7F;
     return 0;
@@ -257,7 +231,7 @@ s32 script_op_clear_alternate_actor_mapping(u32 *args) {
    Script command: sets flag 0x80 of an actor's alternate mapping entry.
    File 1 only. */
 s32 script_op_set_alternate_actor_mapping(u32 *args) {
-    u8 k = resolve_resource_byte_id_table16_00551650(args[0]);
+    u8 k = Room_ModelOfTableEntry(args[0]);
 
     D_00470930[k] |= 0x80;
     return 0;
@@ -313,18 +287,19 @@ s32 script_op_set_grid_object_pos(u32 *args) {
         if (obj->used != 0 && obj->id == id) {
             obj->x = x;
             obj->y = y;
-            publish_room_grid_object_center(obj->slot);
+            Grid_UpdatePositionRecord(obj->slot);
             break;
         }
     }
     return 0;
 }
 
-/* script_op_condition_counter_four_unsigned_compare: room script command, condition counter four unsigned compare.
+/* script_op_if_counter_unsigned_compare: room script command, if counter unsigned compare.
+   Room script command, condition counter four unsigned compare.
    Script condition: compares one of four counters with a value (by the mode word: equal, different, below, above, at
    most or at least) and skips the false branch when the test holds.
    File 1 only. */
-s32 script_op_condition_counter_four_unsigned_compare(u32 *args) {
+s32 script_op_if_counter_unsigned_compare(u32 *args) {
     u32 value = args[1];
     u32 mode = args[2];
     u32 counter = args[0];
@@ -444,10 +419,11 @@ s32 script_op_arm_type35_records(s32 *args) {
     return 0;
 }
 
-/* script_op_1ad_mark_active_first_three: room script command, 1 ad mark active first three.
+/* Scr_SetPlayerStatusBit: room script command set player status bit.
+   Scr_SetPlayerStatusBit: room script command, 1 ad mark active first three.
    Script command: sets a flag on one of the first three player actors when it is active.
    File 1 only. */
-s32 script_op_1ad_mark_active_first_three(u32 *args) {
+s32 Scr_SetPlayerStatusBit(u32 *args) {
     u32 n = args[0];
     DrawObjFull *o;
 
@@ -480,13 +456,13 @@ void func_006D0C00(Thing *t) {
         func_006D36F0(t, 0xA, 0, 0.0f, 10.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) != 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) != 0) {
             t->act[2]++;
             t->timer0 = 2 / gFrameStep;
         }
         break;
     case 2:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         if (--t->timer0 <= 0) {
             t->act[0] = 5;
             t->act[1] = 0;
@@ -512,24 +488,26 @@ void func_006D11C0(Thing *t) {
         func_006D36F0(t, t->act[1], 0, 0.0f, 20.0f);
         break;
     case 1:
-        D_0023C030 = tick_actor_animation_tracks_candidate(t, 1.0f);
+        D_0023C030 = Actor_AdvanceMotionTracks(t, 1.0f);
         if (--t->timer1 <= 0) {
             if (D_0023C030 != 0) {
-                func_006D3980(t);
+                Enemy_RecoverFromHit(t);
             } else {
                 t->act[2]++;
             }
         }
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) != 0 && func_006D0840(t) == 0) {
-            func_006D3980(t);
+        if (Actor_AdvanceMotionTracks(t, 1.0f) != 0 && func_006D0840(t) == 0) {
+            Enemy_RecoverFromHit(t);
         }
         break;
     }
 }
 
-/* The same as func_006C21E0, but with the whole low byte of the frame.
+/* The step the enemy's attack motion 0xC8 gives this frame: 0 within 300 of its target; else 1 unless motion 0xC8
+   plays, else 0x2A, 0x18, 0x1A, 0x28 or 0x18 on frames 0x1A, 0x30, 0x3E, 0x6C and 0x8C (0 on other frames). As
+   func_006C21E0, but with the whole low byte of the frame.
    File 1 only. */
 s32 func_006D2B30(Thing *t) {
     if (t->targetDist <= 300.0f) {
@@ -558,7 +536,7 @@ s32 func_006D2B30(Thing *t) {
    File 1 only. */
 void func_006D34D0(Thing *t) {
     if (is_session_submode_1_or_2() == 1) {
-        conditionally_encode_actor_action_and_flush_changed_record_candidate(t, t->tellOthers);
+        Enemy_SendChangedMessage(t, t->tellOthers);
     }
 }
 
@@ -590,14 +568,14 @@ void func_006D3510(Thing *t) {
         func_006D36F0(t, 0x16, 0, 0.0f, 10.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) != 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) != 0) {
             t->act[2]++;
             v->wait = 0x5A / gFrameStep;
             func_006D36F0(t, 0x1C, 0, 0.0f, 10.0f);
         }
         break;
     case 2:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         if (--v->wait <= 0) {
             t->act[2]++;
             if (t->unk4 == 0) {
@@ -607,14 +585,16 @@ void func_006D3510(Thing *t) {
         }
         break;
     default:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     }
 }
 
-/* The same body as adjust_actor_6f18a0_yaw_during_motion_65_frame_window_candidate, for another actor kind.
+/* Between frames 240 and 770 of the motion D_0070950A[0], turns the enemy a quarter turn and clears the turn of
+   its model's bone 1 (the body of turn_yaw_quarter_in_frame_window, for this kind). It takes the five arguments
+   its caller passes (func_006D36F0) and reads only t.
    File 1 only. */
-void func_006D3800(Thing *t) {
+void func_006D3800(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
     if (D_0070950A[0] == (u16)t->layers[0].motion) {
         if (!(t->layers[0].frame < 240.0f) && t->layers[0].frame <= 770.0f) {
             t->rot[1] += 0x4000;

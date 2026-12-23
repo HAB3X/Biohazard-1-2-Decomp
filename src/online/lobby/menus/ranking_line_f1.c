@@ -1,4 +1,4 @@
-/* FILE 1 ONLY | online > lobby > menus > ranking_line_f1.c */
+/* FILE 1 JP/US ONLY | online > lobby > menus > ranking_line_f1.c */
 /* NETWK.BIN, File 1: one line of the online ranking list. The list screen makes one widget for each slot and part;
    Lobby_RunRankingLine is their task. The ranking list shows each record's profile name, its rank (1st, 2nd, 3rd,
    then "nth", or OUT OF RANKING), the character played and either the points (view 2) or the time (the other view). */
@@ -26,7 +26,7 @@
    after the rows shown, slot 5 the row above the chosen one. The line follows the list's chosen row and scale (the
    part 0 does the drawing, the others only follow). It draws the record's profile name, its rank, the character and,
    by the screen's view, the points (view 2) or the time. A row with no record is handed to func_005C0490.
-   File 1 only. */
+   File 1 JP/US only. */
 void Lobby_RunRankingLine(NetWidget *w) {
     char buf[RANK_TEXT_SIZE];
     char *nm;
@@ -185,3 +185,200 @@ void Lobby_RunRankingLine(NetWidget *w) {
         break;
     }
 }
+
+#pragma push
+/* match: built at optimisation level 4, as Lobby_RunRankingLine above is the same at 3 and 4. */
+#pragma optimization_level 4
+/* Widget task: one line of the full ranking list, by slot as Lobby_RunRankingLine. It draws the record's profile
+   name, its rank (or OUT OF RANKING), the character, the points (view 3) or the time, and under them up to three
+   other players: a word by their state, their character, "HN:" with the handle and "ID:" with the id. A row with
+   no record is handed to func_005C0E70.
+   File 1 JP/US only. */
+void func_005C04F0(NetWidget *w) {
+    s32 value;
+    char buf[64];
+    char *nm;
+    s32 i;
+    s32 a;
+    s16 x;
+    s16 y;
+    s32 rank;
+    s32 chr;
+    s32 j;
+    NetRankRow *row;
+    u8 st;
+    NetRankView *v = gNetFront;
+
+    switch (w->step) {
+    case 0:
+        w->step++;
+        w->flags |= 0x200;
+        w->unk3C = D_23B820[w->unk3];
+        w->unk3E = 8;
+        w->x = D_23B828[w->unk3];
+        w->y = D_005E9FB0[(u8)w->unk38][w->unk3];
+        w->unk39 = v->choice;
+        w->unk44 = v->scale;
+    case 1:
+        if (w->unk39 != v->choice) {
+            w->y = D_005E9FB0[(u8)w->unk38][w->unk3];
+            w->unk39 = v->choice;
+        }
+        if (w->unk44 != v->scale) {
+            w->y = (s16)(144.0f * ((f32)v->scale / 100.0f)) + D_005E9FB0[(u8)w->unk38][w->unk3];
+            w->unk44 = v->scale;
+        }
+        if (w->unk3 != 0) {
+            break;
+        }
+        if ((u8)w->unk38 == 5) {
+            if (v->choice - 1 < 0) {
+                break;
+            }
+            i = v->choice - 1;
+        } else if ((u8)w->unk38 == 4) {
+            a = v->shown;
+            if (v->choice > v->total - a - 1) {
+                break;
+            }
+            i = v->choice + a;
+        } else {
+            i = v->choice + (u8)w->unk38;
+        }
+        if (i >= v->total) {
+            break;
+        }
+        if (v->view == 3) {
+            if (v->fullRow[i].points == 0) {
+                func_005C0E70(&v->fullRow[i], w, i, v->view);
+                break;
+            }
+        } else if (v->fullRow[i].flag == 0 && v->fullRow[i].frames == 0) {
+            func_005C0E70(&v->fullRow[i], w, i, v->view);
+            break;
+        }
+        ui_draw_set_color(0);
+        ui_draw_set_size(24);
+        x = w->x;
+        y = w->y - 24;
+        nm = resolve_profile_record_name(v->name[i]);
+        if (nm != NULL) {
+            draw_lobby_text(x, y, 0, nm);
+        } else {
+            func_005C0E70(&v->fullRow[i], w, i, v->view);
+            break;
+        }
+        ui_draw_set_color(10);
+        ui_draw_set_size(24);
+        if (v->view == 3) {
+            rank = v->fullRow[i].pointsRank;
+            value = v->fullRow[i].points;
+            chr = v->fullRow[i].pointsChar;
+        } else {
+            rank = v->fullRow[i].timeRank;
+            value = v->fullRow[i].frames;
+            chr = v->fullRow[i].timeChar;
+        }
+        if (rank != 0) {
+            switch (rank) {
+            case 1:
+                sprintf(buf, gRankFormat1st, rank);
+                break;
+            case 2:
+                sprintf(buf, gRankFormat2nd, rank);
+                break;
+            case 3:
+                sprintf(buf, gRankFormat3rd, rank);
+                break;
+            default:
+                sprintf(buf, gRankFormatOther, rank);
+                break;
+            }
+            draw_lobby_text(x, y + 77, 0, buf);
+        } else {
+            draw_lobby_text(x + 21, y + 47, 0, D_005FAB30);
+            draw_lobby_text(x + 16, y + 77, 0, D_005FAB38);
+        }
+        ui_draw_set_size(20);
+        ui_draw_set_color(0);
+        if (chr >= 8) {
+            nm = get_alternate_character_name(lookup_id_to_index(chr - 8));
+            if (nm != NULL) {
+                draw_lobby_text(x + 144, y + 32, 0, nm);
+            }
+        } else {
+            draw_lobby_text(x + 144, y + 32, 0, get_scenario_name(chr));
+        }
+        if (v->fullRow[i].flag != 0) {
+            draw_lobby_text(x + 244, y + 32, 0, *D_005DE2E8[0]);
+        } else {
+            draw_lobby_text(x + 244, y + 32, 0, *D_005DE2EC[0]);
+        }
+        if (v->view == 3) {
+            sprintf(buf, gPointsFormat, value);
+        } else {
+            sprintf(buf, gTimeFormat, (s16)(value / 108000), (s16)(value / 1800 % 60), (s16)(value / 30 % 60));
+        }
+        draw_lobby_text(x + 394, y + 32, 0, buf);
+        row = &v->fullRow[i];
+        y += 64;
+        ui_draw_set_size(16);
+        x += 144;
+        for (j = 0; j < RANK_MATES; j++) {
+            if (v->view == 3) {
+                st = row->pointsMates.state[j];
+                if (!st) {
+                    ui_draw_set_color(0);
+                    continue;
+                }
+                if (st == 1) {
+                    ui_draw_set_color(0);
+                    draw_lobby_text(x + 90, y, 0, *D_005DE2E8[0]);
+                } else {
+                    ui_draw_set_color(7);
+                    draw_lobby_text(x + 90, y, 0, *D_005DE2EC[0]);
+                }
+                if (row->pointsMates.character[j] >= 8) {
+                    nm = get_alternate_character_name(lookup_id_to_index(row->pointsMates.character[j] - 8));
+                    if (nm != NULL) {
+                        draw_lobby_text(x, y, 0, nm);
+                    }
+                } else {
+                    draw_lobby_text(x, y, 0, get_scenario_name(row->pointsMates.character[j]));
+                }
+                sprintf(buf, D_005FAB40, row->pointsMates.handle[j]);
+                draw_lobby_text(x + 150, y, 0, buf);
+                sprintf(buf, D_005FAB48, row->pointsMates.id[j]);
+                draw_lobby_text(x + 300, y, 0, buf);
+            } else {
+                st = row->timeMates.state[j];
+                if (!st) {
+                    ui_draw_set_color(0);
+                    continue;
+                }
+                if (st == 1) {
+                    ui_draw_set_color(0);
+                    draw_lobby_text(x + 90, y, 0, *D_005DE2E8[0]);
+                } else {
+                    ui_draw_set_color(7);
+                    draw_lobby_text(x + 90, y, 0, *D_005DE2EC[0]);
+                }
+                if (row->timeMates.character[j] >= 8) {
+                    nm = get_alternate_character_name(lookup_id_to_index(row->timeMates.character[j] - 8));
+                    if (nm != NULL) {
+                        draw_lobby_text(x, y, 0, nm);
+                    }
+                } else {
+                    draw_lobby_text(x, y, 0, get_scenario_name(row->timeMates.character[j]));
+                }
+                sprintf(buf, D_005FAB40, row->timeMates.handle[j]);
+                draw_lobby_text(x + 150, y, 0, buf);
+                sprintf(buf, D_005FAB48, row->timeMates.id[j]);
+                draw_lobby_text(x + 300, y, 0, buf);
+            }
+            y += 18;
+        }
+        break;
+    }
+}
+#pragma pop

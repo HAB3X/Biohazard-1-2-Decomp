@@ -6,39 +6,29 @@
 #include "thing.h"
 #include "object.h"
 #include "gamedecl.h"
+#include "game_enemies_targeting_decls.h"
+#include "game_enemies_thanatos_decls.h"
+#include "actor_step.h"
+#include "hit_shapes_decls.h"
+#include "neptune_shark.h"
+#include "game_enemies_thanatos_file_types.h"
+#include "enums/condition.h"
 
-s16 func_00346C50(const f32 *a, const f32 *b);
 extern u8 gFrameStep;
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-typedef struct {
-    u8 v[0x60];
-} Rec60;
+s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 extern Rec60 gEnemySets[];
-void *lookup_record_route_sequence_for_type_bank_and_selector_candidate(void *rec);
-void advance_record_route_cursor_and_wrap_at_negative_sentinel_candidate(void *rec, void *seq);
-void Enemy_PickRoutePoint(Vec3 *out, s32 node, s32 scen);
-void update_actor_record_position_from_resolved_interaction_descriptor_candidate(Thing *t, void *b, s32 c, s16 d);
-void func_006C4410(void);
+void *EnemySet_FindRouteList(void *rec);
+void EnemySet_AdvanceRouteCursor(void *rec, void *seq);
+void Enemy_PickRoutePoint(void *out, s32 node, s32 scen);
+void Thanatos_ChooseNext(void);
 void Enemy_ForgetTargets(Thing *t);
-void PlayerFlag_Put(s32 flag, s32 a, s32 b);
 
-extern s16 gSharedLoopCounter;
-extern u8 D_0023BFF8;
-extern s16 D_0023B2F0[4];
-extern DrawObjFull *D_0023BFF4;
-extern u8 D_00707BA0[][4];
-extern u8 D_00707BE0[][4];
-extern u8 D_00707BE3[];
-extern u8 D_00707C20[][4];
-extern u8 D_00707C23[];
+extern DrawObjFull *gThanatosTarget;
 
-s32 Thanatos_WaitIfNotRoomOwner(Thing *t);
 #ifdef VERSION_F2
 u8 func_006D4B20(Thing *t);
-void func_006D4F90(Thing *t);
+s8 func_006D4F90(Thing *t);
 #endif
-s8 Thanatos_FindPlayerBehind(Thing *t);
-s16 draw_signed_byte_row_value_divide_clock(u8 row);
 
 #ifdef VERSION_F1
 /* Sets the turn rate (0x9A) and the frame count (0xC) needed to face point p.
@@ -49,7 +39,7 @@ void Thanatos_SetTurnToPoint(Thing *t, Vec3 *p, s16 rate) {
     u32 cur;
     s32 step;
 
-    d = (u16)func_00346C50(t->pos, &v.x);
+    d = (u16)Geom_HeadingTo(t->pos, &v.x);
     cur = (u16)t->rot[1];
     if (d < cur) {
         d += 0x10000;
@@ -58,11 +48,11 @@ void Thanatos_SetTurnToPoint(Thing *t, Vec3 *p, s16 rate) {
     /* @bug: turning back takes 0x10000 - d, not d - 0x8000, so the count is right only for a quarter turn. */
     if (d > 0x8000) {
         step = rate * gFrameStep;
-        t->unk9A = -step;
+        t->turnStep = -step;
         t->timer0 = (d - 0x8000) / step;
     } else {
         step = rate * gFrameStep;
-        t->unk9A = step;
+        t->turnStep = step;
         t->timer0 = d / step;
     }
 }
@@ -96,16 +86,16 @@ s32 func_006C21E0(Thing *t) {
 /* Advances the record route of this actor's slot, samples its first route point and updates the actor's record
    position from the resolved descriptor with a random 0 to 7 variant.
    File 1 only. */
-void func_006C31B0(Thing *t, s8 a, void *b) {
+void Thanatos_AdvanceRoute(Thing *t, s8 a, void *b) {
     void *seq;
     Vec3 pt;
 
-    seq = lookup_record_route_sequence_for_type_bank_and_selector_candidate(&gEnemySets[t->set]);
+    seq = EnemySet_FindRouteList(&gEnemySets[t->set]);
     if (seq != NULL) {
-        advance_record_route_cursor_and_wrap_at_negative_sentinel_candidate(&gEnemySets[t->set], seq);
+        EnemySet_AdvanceRouteCursor(&gEnemySets[t->set], seq);
     }
-    Enemy_PickRoutePoint(&pt, a, (s8)t->scenario);
-    update_actor_record_position_from_resolved_interaction_descriptor_candidate(t, b, 0x23, random_number(1) & 7);
+    Enemy_PickRoutePoint(&pt, a, (s8)t->room);
+    EnemySet_MoveThroughLinkAndTell(t, b, 0x23, random_number(1) & 7);
 }
 
 #endif
@@ -113,11 +103,6 @@ void func_006C31B0(Thing *t, s8 a, void *b) {
 /* The float the slide keeps the root motion's z in: at 0xD60 in File 1, 0xD7C in File 2. */
 #define SLIDE_SAVED_Z(t) (*(f32 *)VER(&(t)->unkD60, &(t)->f2_unkD7C))
 
-extern u8 D_0023BFE0;
-extern f32 D_0023BFEC;
-extern f32 D_0023BFE8;
-extern f32 D_0023BFE4;
-void Geom_PitchAndHeadingTo(s16 *ang, const f32 *from, const f32 *to);
 
 /* One step (act[3]) of moving onto a spot over a number of frames: step 0 sets the forward speed so the walk covers
    the distance to the spot in `frames` frames (frames / gFrameStep ticks) and a turn per tick that reaches heading
@@ -136,13 +121,13 @@ s32 Thanatos_SlideToSpot(Thing *t, Vec3 *to, u16 yaw, u16 frames) {
     case 0:
         D_0023BFE0 = 1;
         t->act[3]++;
-        D_0023BFEC = t->pos[0] - p.x;
-        D_0023BFE8 = t->pos[2] - p.z;
-        D_0023BFE4 = Math_SafeSqrt(D_0023BFEC * D_0023BFEC + D_0023BFE8 * D_0023BFE8);
+        gThanatosDx = t->pos[0] - p.x;
+        gThanatosDz = t->pos[2] - p.z;
+        gThanatosDistance = Math_SafeSqrt(gThanatosDx * gThanatosDx + gThanatosDz * gThanatosDz);
         t->rootMove[0] = 0.0f;
         t->rootMove[1] = 0.0f;
         n = frames / gFrameStep;
-        t->rootMove[2] = D_0023BFE4 / (f32)n;
+        t->rootMove[2] = gThanatosDistance / (f32)n;
         SLIDE_SAVED_Z(t) = t->rootMove[2];
         t->timer0 = n;
         y = yaw;
@@ -185,9 +170,8 @@ s32 Thanatos_SlideToSpot(Thing *t, Vec3 *to, u16 yaw, u16 frames) {
 }
 
 #ifdef VERSION_F1
-/* Two-step timer tick (act[2] 0 and 1): sets a countdown, then calls func_006C4410 and Enemy_ForgetTargets when it
-   ends;
-   runs the actor's animation and sets player flag 0x50 every frame.
+/* Two-step timer tick (act[2] 0 and 1): sets a countdown, then calls Thanatos_ChooseNext and Enemy_ForgetTargets
+   when it ends; runs the actor's animation and sets player flag 0x50 every frame.
    File 1 only. */
 void Thanatos_PauseAfterEntryStep(Thing *t) {
     switch (t->act[2]) {
@@ -197,12 +181,12 @@ void Thanatos_PauseAfterEntryStep(Thing *t) {
         break;
     case 1:
         if (--t->timer0 <= 0) {
-            func_006C4410();
+            Thanatos_ChooseNext();
             Enemy_ForgetTargets(t);
         }
         break;
     }
-    tick_actor_animation_tracks_candidate(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f);
     PlayerFlag_Put(0x50, 1, 0);
 }
 #endif
@@ -216,10 +200,10 @@ void Thanatos_PickCalmAction(Thing *t) {
     /* File 2 asks its own check, which answers the other way round, and looks behind with its own routine */
     if (VER(Thanatos_WaitIfNotRoomOwner(t) == 0, func_006D4B20(t) != 0)) {
         VER(Thanatos_FindPlayerBehind, func_006D4F90)(t);
-        D_0023BFF8 = random_number(1) & 0xF;
+        gThanatosRandom = random_number(1) & 0xF;
         /* match: the index is copied in the condition; using the counter itself loads it again */
         for (gSharedLoopCounter = 0; (i = gSharedLoopCounter) < 4; gSharedLoopCounter++) {
-            t->act[i] = D_00707BA0[D_0023BFF8][i];
+            t->act[i] = D_00707BA0[gThanatosRandom][i];
         }
         t->act[2] = 0xFF;
         t->timer1 = D_0023B2F0[random_number(1) & 3];
@@ -235,13 +219,13 @@ void Thanatos_PickSpottedAction(Thing *t) {
     s32 i;
 
     if (VER(Thanatos_WaitIfNotRoomOwner(t) == 0, func_006D4B20(t) != 0)) {
-        D_0023BFF8 = random_number(1) & 0xF;
+        gThanatosRandom = random_number(1) & 0xF;
         for (gSharedLoopCounter = 0; (i = gSharedLoopCounter) < 3; gSharedLoopCounter++) {
-            t->act[i] = D_00707BE0[D_0023BFF8][i];
+            t->act[i] = D_00707BE0[gThanatosRandom][i];
         }
         t->act[2] = 0xFF;
         t->act[3] = 0;
-        t->unkD65 = D_00707BE3[D_0023BFF8 * 4];
+        t->unkD65 = D_00707BE3[gThanatosRandom * 4];
         t->timer1 = D_0023B2F0[random_number(1) & 3];
         t->timer1 = t->timer1 / gFrameStep;
     }
@@ -256,16 +240,16 @@ void Thanatos_PickAttack(Thing *t) {
     s32 i;
 
     if (VER(Thanatos_WaitIfNotRoomOwner(t) == 0, func_006D4B20(t) != 0)) {
-        D_0023BFF8 = random_number(1) & 0xF;
+        gThanatosRandom = random_number(1) & 0xF;
         for (gSharedLoopCounter = 0; (i = gSharedLoopCounter) < 3; gSharedLoopCounter++) {
-            t->act[i] = D_00707C20[D_0023BFF8][i];
+            t->act[i] = D_00707C20[gThanatosRandom][i];
         }
         t->act[2] = 0xFF;
-        t->unkD65 = D_00707C23[D_0023BFF8 * 4];
+        t->unkD65 = D_00707C23[gThanatosRandom * 4];
         t->timer1 = D_0023B2F0[random_number(1) & 3];
         t->timer1 = t->timer1 / gFrameStep;
-        t->timer3 = draw_signed_byte_row_value_divide_clock(t->unkC88);
-        if (D_0023BFF4->condition == 2 && t->act[1] == 2) {
+        t->timer3 = Enemy_PickRandomWait(t->unkC88);
+        if (gThanatosTarget->condition == CONDITION_DANGER && t->act[1] == 2) {
             t->act[1] = 1;
         }
     }

@@ -7,11 +7,10 @@
 #include "game.h"
 #include "gamedecl.h"
 #include "item.h"
+#include "alpha_hunter_actions.h"
+#include "game_enemies_common_decls.h"
 
-extern void (*D_00718320[])(Thing *, f32);
-void select_all_track_motion_from_actor_bank51c_adapter_candidate_0055E740(DrawObjFull *o, s32 motion, f32 start, f32 blend);
-void activate_actor_animation_track_banks(DrawObjFull *o);
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
+void start_motion_on_all_tracks_set_two(DrawObjFull *o, s32 motion, f32 start, f32 blend);
 
 /* Runs the callback for a visible object's kind, if the kind has one.
    File 2 only. */
@@ -32,11 +31,11 @@ void Enemy_PlayLoopingMotion(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        select_all_track_motion_from_actor_bank51c_adapter_candidate_0055E740(o, 0x64, 0.0f, 0.0f);
-        activate_actor_animation_track_banks(o);
+        start_motion_on_all_tracks_set_two(o, 0x64, 0.0f, 0.0f);
+        Actor_SetTrackRestartMarks(o);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f);
         break;
     }
 }

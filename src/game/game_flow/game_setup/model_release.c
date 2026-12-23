@@ -21,6 +21,8 @@
 #include "model.h"
 #include "relation.h"
 #include "room.h"
+#include "engine_models_and_animation_decls.h"
+#include "game_game_flow_game_setup_decls.h"
 
 /* One slot of the model table at D_003B9490: the flag that says its model has parts loaded (at 0x80C). */
 typedef struct {
@@ -29,21 +31,13 @@ typedef struct {
     u8 pad810[0x824 - 0x810];
 } ModelSlot;
 
-extern u8 D_004700F0[];
 extern u8 D_0038E774[];
 void release_model_parts_keep_motion(void *m);
 extern Npc gNpcPool[10];
 extern ModelSlot D_003B9490[];
 void release_model_alt_status_gate(void *model);
-void release_auxiliary_actor_attachment_slot(u8 i);
-void release_unused_npc_models(void);
-void modelcache_bulk_clear_by_flags(s32 flags, s32 a);
-void texset_bulk_clear_by_flags(s32 flags, s32 a);
-void release_all_enemy_motion_slots(void);
 extern u8 D_0039A3D0[];
 extern u8 D_0070E4D0[];
-extern u8 D_0070E4D1[];
-extern u8 D_0070E4D2[];
 
 /* Releases the room's model and the object model, then assets 0x1800 to 0x1FFF.
    Both games. */
@@ -76,7 +70,7 @@ void Npcs_ReleaseModels(s32 keepOne) {
         }
     }
     release_assets_by_key_range(0x1600, 0x200);
-    func_00651040();
+    NpcPool_Clear();
     if (keepOne == 0) {
         func_005BB110(4, 2);
     } else {

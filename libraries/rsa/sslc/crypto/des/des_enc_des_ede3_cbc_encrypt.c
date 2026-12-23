@@ -1,5 +1,5 @@
-// cc: ee-gcc2.9-991111 -O2 -G0 -DDES_PTR -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > crypto > des > des_enc_des_ede3_cbc_encrypt.c */
+// cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > des > des_enc_des_ede3_cbc_encrypt.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (des_enc.c).
    des_ede3_cbc_encrypt: triple DES in cipher block chaining mode. */
 /* crypto/des/des_enc.c */

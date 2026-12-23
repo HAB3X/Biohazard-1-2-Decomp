@@ -3,12 +3,11 @@
    renamed and pointed at File 2's own callees and data. The declarations and notes below are that file's. */
 #include "cri.h"
 #include "sce.h"
+#include "npc_script_f1.h"
+#include "engine_sound_decls.h"
 
 /* Look a file name up in a partition's name table (stored XORed with 0xFF). Leading ROM\, RDT\ or
    EDIT\ is dropped and \ / . - become _. */
-s32 find_archive_name_in_table(char **table, s32 n, const char *name);
-extern char *gRoomPartNames[];
-s32 request_sound_default_params(s32 bank, s32 id, s32 unused);
 
 /* Looks a file name up in the table of 1397 names at gRoomPartNames (the movie player's lookup).
    File 2 only. */

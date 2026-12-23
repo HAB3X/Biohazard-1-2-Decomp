@@ -4,6 +4,9 @@
 #include "common.h"
 #include "effect.h"
 #include "vu0.h"
+#include "effect_parts.h"
+#include "game_effects_pool_decls.h"
+#include "game_effects_decls.h"
 
 /* A job that starts effects: the values it was given. */
 typedef struct {
@@ -12,16 +15,9 @@ typedef struct {
 } EffectJob;
 
 extern Vec3 D_0074E580[];
-extern Vec3 D_0074E490[];
-extern s32 D_0074E4C0[];
-extern Vec3 *D_0074E570[];
-extern s16 D_24A3D8[4];
-extern u8 D_24A3E0[8];
-s32 Effect_Free(Obj250L *e);
 void Job_Clear(void *j);
 Obj250L *func_005521C0(s32 a, f32 *m, Vec3 *pos, s32 id);
 void func_005B14E0(Vec3 *pos, s32 a, s32 b);
-void Effect_ReleaseParts(Obj250L *e);
 
 /* Releases an effect's matrix records and returns its slot to the pool.
    File 2 only. */

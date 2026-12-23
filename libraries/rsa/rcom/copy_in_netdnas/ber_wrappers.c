@@ -1,5 +1,6 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > ber_wrappers.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > ber_wrappers.c */
+/* Source: decompiled for this project from the game's code; no donor. */
 /* netdnas: the old BER interface of the RSA RCOM library (its OldBER routines): each calls the routine of the new one
    and translates its status with func_00717328. Then a few small BER and DER converters. */
 

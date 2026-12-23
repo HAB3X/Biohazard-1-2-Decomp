@@ -1,0 +1,147 @@
+#: enum ItemId
+#: header item_id.h
+#: radix hex
+#: about Which number is which item: the number in ItemSlot.itemId and ItemInfo.id, and what ItemSlot_New and
+#: about Char_FindItemSlot take. Both games use the same ids. What proves a name: the game's own item label file gives
+#: about each id a label (File 1: itmsg.dat in ROMDATA.AFS; File 2: the last part of pit_comn.dat), and each scenario's
+#: about item table (item%03d.dat) uses the same ids. Ids from 10000 up are one scenario's own things and have no name here.
+#: field ItemSlot,ItemInfo itemId
+#: field ItemInfo id
+#: arg Char_FindItemSlot 2
+#: arg ItemSlot_New 3
+#: arg ItemSlot_NewOwned 2
+#: arg ItemSlot_SetItem 2
+#: arg find_single_carried_item_id_by_type 2
+value	name	games	confidence	evidence
+0x0	ITEM_HANDGUN	both	proven	label files and item tables; group: Guns and sprays
+0x1	ITEM_HANDGUN_SG	both	proven	label files and item tables; group: Guns and sprays; SG, GL and HP: the letters the labels give the models
+0x2	ITEM_HANDGUN_GL	both	proven	label files and item tables; group: Guns and sprays
+0x3	ITEM_MAGNUM_HANDGUN	both	proven	label files and item tables; group: Guns and sprays
+0x4	ITEM_MAGNUM_REVOLVER	both	proven	label files and item tables; group: Guns and sprays
+0x5	ITEM_HANDGUN_HP	both	proven	label files and item tables; group: Guns and sprays
+0x6	ITEM_HIGH_POWER_REVOLVER	both	proven	label files and item tables; group: Guns and sprays; not placed
+0x7	ITEM_REVOLVER	both	proven	label files and item tables; group: Guns and sprays
+0x8	ITEM_BURST_HANDGUN	both	proven	label files and item tables; group: Guns and sprays
+0xA	ITEM_SUBMACHINE_GUN	both	proven	label files and item tables; group: Guns and sprays
+0xB	ITEM_SHOTGUN	both	proven	label files and item tables; group: Guns and sprays
+0xC	ITEM_SHOTGUN_E	both	proven	label files and item tables; group: Guns and sprays; File 2 label only
+0xD	ITEM_HUNTING_RIFLE	both	proven	label files and item tables; group: Guns and sprays
+0xE	ITEM_ASSAULT_RIFLE	both	proven	label files and item tables; group: Guns and sprays
+0xF	ITEM_CAPSULE_SHOOTER_BLUE	both	proven	label files and item tables; group: Guns and sprays; File 2 label only; takes recovery medicine
+0x10	ITEM_CAPSULE_SHOOTER_RED	both	proven	label files and item tables; group: Guns and sprays; File 2 label only; takes hemostat
+0x11	ITEM_CAPSULE_SHOOTER_GREEN	both	proven	label files and item tables; group: Guns and sprays; File 2 label only; takes antidote
+0x12	ITEM_CAPSULE_SHOOTER_WHITE	both	proven	label files and item tables; group: Guns and sprays; File 2 label only; takes antivirus
+0x13	ITEM_MINE_DETECTOR	f2	proven	label files and item tables; group: Guns and sprays; File 2's meaning: File 1's label differs (its own row)
+0x13	ITEM_UNPLACED_GUN	f1	proven	label files and item tables; group: Guns and sprays; File 1's label file calls it a gun; no File 1 scenario places it
+0x14	ITEM_ROCKET_LAUNCHER	both	proven	label files and item tables; group: Guns and sprays
+0x17	ITEM_GRENADE_LAUNCHER_BURST	both	proven	label files and item tables; group: Guns and sprays; 0x17 to 0x1B: the inventory code turns each into its round,
+0x18	ITEM_GRENADE_LAUNCHER_FLAME	both	proven	label files and item tables; group: Guns and sprays; 0x101 to 0x105 (below)
+0x19	ITEM_GRENADE_LAUNCHER_ACID	both	proven	label files and item tables; group: Guns and sprays
+0x1A	ITEM_GRENADE_LAUNCHER_EXTINGUISHER	both	proven	label files and item tables; group: Guns and sprays; File 1 label only; not placed
+0x1B	ITEM_GRENADE_LAUNCHER_GAS	both	proven	label files and item tables; group: Guns and sprays; File 1 label only
+0x1C	ITEM_PESTICIDE_SPRAY	both	proven	label files and item tables; group: Guns and sprays; 0x1C and 0x1D: David's recipes make the flame spray from the
+0x1D	ITEM_FLAME_SPRAY	both	proven	label files and item tables; group: Guns and sprays; pesticide spray and keep its count
+0x1E	ITEM_STUN_GUN	both	proven	label files and item tables; group: Guns and sprays; File 2 label only; recharged with a battery
+0x1F	ITEM_NAIL_GUN	both	proven	label files and item tables; group: Guns and sprays
+0x20	ITEM_AMPOULE_SHOOTER	both	proven	label files and item tables; group: Guns and sprays; takes Daylight
+0x64	ITEM_SURVIVAL_KNIFE	both	proven	label files and item tables; group: Close-range weapons and things to swing or throw
+0x65	ITEM_FOLDING_KNIFE	both	proven	label files and item tables; group: Close-range weapons and things to swing or throw
+0x66	ITEM_KITCHEN_KNIFE	both	proven	label files and item tables; group: Close-range weapons and things to swing or throw
+0x67	ITEM_IRON_PIPE	both	proven	label files and item tables; group: Close-range weapons and things to swing or throw
+0x68	ITEM_BENT_IRON_PIPE	both	proven	label files and item tables; group: Close-range weapons and things to swing or throw
+0x69	ITEM_BROKEN_IRON_PIPE	both	proven	label files and item tables; group: Close-range weapons and things to swing or throw
+0x6A	ITEM_LONG_POLE	both	proven	label files and item tables; group: Close-range weapons and things to swing or throw
+0x6B	ITEM_SQUARE_TIMBER	both	proven	label files and item tables; group: Close-range weapons and things to swing or throw
+0x6C	ITEM_DETONATOR_SWITCH	f2	proven	label files and item tables; group: Close-range weapons and things to swing or throw; File 2's meaning: File 1's label differs (its own row)
+0x6C	ITEM_UNPLACED_WOOD	f1	proven	label files and item tables; group: Close-range weapons and things to swing or throw; File 1's label file calls it wood; no File 1 scenario places it
+0x6D	ITEM_AXE	both	proven	label files and item tables; group: Close-range weapons and things to swing or throw
+0x6E	ITEM_DECK_BRUSH	both	proven	label files and item tables; group: Close-range weapons and things to swing or throw
+0x6F	ITEM_WOODEN_STICK	both	proven	label files and item tables; group: Close-range weapons and things to swing or throw
+0x70	ITEM_STICK_STUB	both	proven	label files and item tables; group: Close-range weapons and things to swing or throw
+0x71	ITEM_SPEAR	both	proven	label files and item tables; group: Close-range weapons and things to swing or throw
+0x72	ITEM_FIREBOMB	both	proven	label files and item tables; group: Close-range weapons and things to swing or throw; a lighter and a newspaper bottle make it
+0x73	ITEM_HAMMER	both	proven	label files and item tables; group: Close-range weapons and things to swing or throw
+0x74	ITEM_CRUTCH	both	proven	label files and item tables; group: Close-range weapons and things to swing or throw
+0x75	ITEM_STUN_ROD	both	proven	label files and item tables; group: Close-range weapons and things to swing or throw
+0x76	ITEM_CONCRETE_PIECE	both	proven	label files and item tables; group: Close-range weapons and things to swing or throw
+0x77	ITEM_BROKEN_CRUTCH	both	proven	label files and item tables; group: Close-range weapons and things to swing or throw
+0x9B	ITEM_EMPTY_BOTTLE	both	proven	label files and item tables; group: Bottles and the time bomb; File 2 label only
+0x9C	ITEM_BOTTLE_RED	both	proven	label files and item tables; group: Bottles and the time bomb; not placed
+0x9D	ITEM_BOTTLE_SOLVENT	f2	proven	label files and item tables; group: Bottles and the time bomb; File 2's meaning: File 1's label differs (its own row)
+0x9D	ITEM_UNPLACED_BLUE	f1	proven	label files and item tables; group: Bottles and the time bomb; File 1's label file calls it blue; no File 1 scenario places it
+0x9E	ITEM_BOTTLE_YELLOW	both	proven	label files and item tables; group: Bottles and the time bomb
+0x9F	ITEM_BOTTLE_GREY	both	proven	label files and item tables; group: Bottles and the time bomb
+0xA0	ITEM_TIME_BOMB	both	proven	label files and item tables; group: Bottles and the time bomb; File 2 label only
+0xC8	ITEM_HANDGUN_MAGAZINE	both	proven	label files and item tables; group: Magazines and speed loaders
+0xC9	ITEM_HANDGUN_SG_MAGAZINE	both	proven	label files and item tables; group: Magazines and speed loaders
+0xCA	ITEM_HANDGUN_GL_MAGAZINE	both	proven	label files and item tables; group: Magazines and speed loaders
+0xCB	ITEM_MAGNUM_HANDGUN_MAGAZINE	both	proven	label files and item tables; group: Magazines and speed loaders
+0xCC	ITEM_MAGNUM_REVOLVER_LOADER	both	proven	label files and item tables; group: Magazines and speed loaders
+0xCD	ITEM_REVOLVER_LOADER	both	proven	label files and item tables; group: Magazines and speed loaders
+0xCE	ITEM_SUBMACHINE_GUN_MAGAZINE	both	proven	label files and item tables; group: Magazines and speed loaders
+0xCF	ITEM_ASSAULT_RIFLE_MAGAZINE	both	proven	label files and item tables; group: Magazines and speed loaders
+0xD0	ITEM_SUBMACHINE_GUN_FP_MAGAZINE	both	proven	label files and item tables; group: Magazines and speed loaders; File 1 label only; not placed. FP: the label's model letters
+0xD1	ITEM_BURST_HANDGUN_MAGAZINE	both	proven	label files and item tables; group: Magazines and speed loaders
+0xD2	ITEM_45_AUTO_MAGAZINE	both	proven	label files and item tables; group: Magazines and speed loaders; for Kevin's .45
+0xD3	ITEM_HANDGUN_HP_MAGAZINE	both	proven	label files and item tables; group: Magazines and speed loaders
+0xFA	ITEM_HANDGUN_ROUNDS	both	proven	label files and item tables; group: Ammunition
+0xFB	ITEM_MAGNUM_HANDGUN_ROUNDS	both	proven	label files and item tables; group: Ammunition
+0xFC	ITEM_MAGNUM_REVOLVER_ROUNDS	both	proven	label files and item tables; group: Ammunition
+0xFD	ITEM_REVOLVER_ROUNDS	both	proven	label files and item tables; group: Ammunition
+0xFE	ITEM_SHOTGUN_SHELLS	both	proven	label files and item tables; group: Ammunition
+0xFF	ITEM_RIFLE_ROUNDS	both	proven	label files and item tables; group: Ammunition; for the hunting rifle
+0x100	ITEM_ROCKET_ROUNDS	both	proven	label files and item tables; group: Ammunition; not placed
+0x101	ITEM_GRENADE_BURST	both	proven	label files and item tables; group: Ammunition
+0x102	ITEM_GRENADE_FLAME	both	proven	label files and item tables; group: Ammunition
+0x103	ITEM_GRENADE_ACID	both	proven	label files and item tables; group: Ammunition
+0x104	ITEM_GRENADE_EXTINGUISHER	both	proven	label files and item tables; group: Ammunition; File 1 label only; not placed
+0x105	ITEM_GRENADE_GAS	both	proven	label files and item tables; group: Ammunition; File 1 label only
+0x106	ITEM_45_AUTO_ROUNDS	both	proven	label files and item tables; group: Ammunition
+0x107	ITEM_HIGH_POWER_REVOLVER_ROUNDS	both	proven	label files and item tables; group: Ammunition; not placed
+0x12C	ITEM_GREEN_HERB	both	proven	label files and item tables; group: Herbs and medicine
+0x12D	ITEM_BLUE_HERB	both	proven	label files and item tables; group: Herbs and medicine
+0x12E	ITEM_RED_HERB	both	proven	label files and item tables; group: Herbs and medicine
+0x12F	ITEM_MIXED_HERB_GG	both	proven	label files and item tables; group: Herbs and medicine
+0x130	ITEM_MIXED_HERB_GGG	both	proven	label files and item tables; group: Herbs and medicine
+0x131	ITEM_MIXED_HERB_GR	both	proven	label files and item tables; group: Herbs and medicine
+0x132	ITEM_MIXED_HERB_GB	both	proven	label files and item tables; group: Herbs and medicine
+0x133	ITEM_MIXED_HERB_GGB	both	proven	label files and item tables; group: Herbs and medicine
+0x134	ITEM_MIXED_HERB_GRB	both	proven	label files and item tables; group: Herbs and medicine
+0x135	ITEM_FIRST_AID_SPRAY	both	proven	label files and item tables; group: Herbs and medicine
+0x136	ITEM_RECOVERY_MEDICINE	both	proven	label files and item tables; group: Herbs and medicine
+0x137	ITEM_HEMOSTAT	both	proven	label files and item tables; group: Herbs and medicine; stops bleeding
+0x138	ITEM_DAYLIGHT	both	proven	label files and item tables; group: Herbs and medicine
+0x139	ITEM_MIXED_HERB_BR	both	proven	label files and item tables; group: Herbs and medicine
+0x13A	ITEM_ANTIDOTE	both	proven	label files and item tables; group: Herbs and medicine
+0x13B	ITEM_RECOVERY_MEDICINE_LARGE	both	proven	label files and item tables; group: Herbs and medicine; File 1 label only, as is 0x13D
+0x13C	ITEM_ANTIVIRUS	both	proven	label files and item tables; group: Herbs and medicine
+0x13D	ITEM_ANTIVIRUS_LARGE	both	proven	label files and item tables; group: Herbs and medicine
+0x13E	ITEM_RECOVERY_BASE	both	proven	label files and item tables; group: Herbs and medicine
+0x190	ITEM_KEVIN_45	both	proven	label files and item tables; group: The characters' own things
+0x191	ITEM_MARK_HANDGUN	both	proven	label files and item tables; group: The characters' own things
+0x192	ITEM_WALLET	both	proven	label files and item tables; group: The characters' own things; File 1 label only
+0x193	ITEM_COIN	both	proven	label files and item tables; group: The characters' own things
+0x194	ITEM_KEY_PICK	both	proven	label files and item tables; group: The characters' own things; File 1 label only
+0x195	ITEM_MEDICAL_SET	both	proven	label files and item tables; group: The characters' own things
+0x196	ITEM_TOOL_POUCH	both	proven	label files and item tables; group: The characters' own things
+0x197	ITEM_DAVID_KNIFE	both	proven	label files and item tables; group: The characters' own things
+0x198	ITEM_WRENCH	both	proven	label files and item tables; group: The characters' own things
+0x199	ITEM_VINYL_TAPE	both	proven	label files and item tables; group: The characters' own things
+0x19A	ITEM_JUNK_PARTS	both	proven	label files and item tables; group: The characters' own things
+0x19B	ITEM_PICKING_TOOL	both	proven	label files and item tables; group: The characters' own things
+0x19C	ITEM_KNAPSACK	both	proven	label files and item tables; group: The characters' own things
+0x19D	ITEM_HERB_CASE	both	proven	label files and item tables; group: The characters' own things
+0x19E	ITEM_LOCKPICK_I	both	proven	label files and item tables; group: The characters' own things
+0x19F	ITEM_LOCKPICK_S	both	proven	label files and item tables; group: The characters' own things
+0x1A0	ITEM_LOCKPICK_W	both	proven	label files and item tables; group: The characters' own things
+0x1A1	ITEM_LOCKPICK_P	both	proven	label files and item tables; group: The characters' own things
+0x1A2	ITEM_TOURNIQUET	both	proven	label files and item tables; group: The characters' own things; File 2 label only, as are 0x1A3 and 0x1A4
+0x1A3	ITEM_LUCKY_COIN	both	proven	label files and item tables; group: The characters' own things
+0x1A4	ITEM_CHARM	both	proven	label files and item tables; group: The characters' own things
+0x1C2	ITEM_LIGHTER	both	proven	label files and item tables; group: Lighter, bottles, broken guns and battery
+0x1C3	ITEM_ALCOHOL_BOTTLE	both	proven	label files and item tables; group: Lighter, bottles, broken guns and battery
+0x1C4	ITEM_NEWSPAPER_BOTTLE	both	proven	label files and item tables; group: Lighter, bottles, broken guns and battery
+0x1C5	ITEM_BROKEN_HANDGUN	both	proven	label files and item tables; group: Lighter, bottles, broken guns and battery
+0x1C6	ITEM_BROKEN_SHOTGUN	both	proven	label files and item tables; group: Lighter, bottles, broken guns and battery
+0x1C7	ITEM_BATTERY	both	proven	label files and item tables; group: Lighter, bottles, broken guns and battery
+0x1C8	ITEM_BROKEN_HANDGUN_SG	both	proven	label files and item tables; group: Lighter, bottles, broken guns and battery; File 1 label only

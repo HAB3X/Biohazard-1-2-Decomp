@@ -93,7 +93,7 @@ void mwSfdStopDec(MwsfdPly *ply) {
             MWSFLIB_SetErrCode(-308);
             MWSFSVM_Error(D_00220E00);
         }
-        mwsst_Stop(&ply->sst);
+        MWSST_Stop(&ply->sst);
         ply->rsv = 0;
         if (ply->stm != 0) {
             MWSTM_ReqStop(ply->stm);

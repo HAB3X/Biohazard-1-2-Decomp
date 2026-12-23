@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > lift_zone.h */
 #ifndef LIFT_ZONE_H
 #define LIFT_ZONE_H
 

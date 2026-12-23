@@ -13,18 +13,18 @@
 #include "item.h"
 #include "options.h"
 #include "message.h"
+#include "caterpillar_init_f1.h"
+#include "game_items_room_items_decls.h"
+#include "enums/item_id.h"
 
-void ItemSlot_MakeArea(void *rec);
 DrawObjFull *Npc_FindByModel(s32 n);
-extern DrawObjFull gPlayers[];
 
-s32 func_0058AC30(u8 room, s32 id);
+s8 RoomItem_CountInRoom(u8 room, u16 id);
 s32 ItemSlot_ChangeItem(u8 slot, s32 id);
 
-s32 Char_FindItemSlot(DrawObjFull *o, u16 id);
-void route_resource_operation_state_message_candidate(u16 a, u8 b, u8 c);
-void func_00589150(DrawObjFull *o, u16 slot);
-s32 ItemSlot_TestFlags(u8 slot, u32 flags);
+u8 Char_FindItemSlot(DrawObjFull *o, u16 id);
+void Item_SendOperation(u16 a, u8 b, u8 c);
+void ItemSlot_UseUpAndCloseGapF2(DrawObjFull *o, u16 slot);
 void f2_func_0058A9A0(u8 slot);
 
 /* Returns 1.
@@ -43,20 +43,20 @@ s32 func_005870E0(void) {
    are under ten 0xA1, 0x2B02 under ten 0x2B01 and 0x2CF4 no 0x2CF7; none of them with status 0x1000000. Any other
    item can.
    File 2 only. */
-s8 func_005870F0(ItemSlot *item, DrawObjFull *who) {
+s8 Item_CanUseInRoom(ItemSlot *item, DrawObjFull *who) {
     switch (item->itemId) {
     case 0x2CF4:
-        if ((s8)func_0058AC30((u8)who->room, 0x2CF7) > 0) {
+        if ((s8)RoomItem_CountInRoom((u8)who->room, 0x2CF7) > 0) {
             return 0;
         }
         break;
     case 0x2B02:
-        if ((s8)func_0058AC30((u8)who->room, 0x2B01) >= 10) {
+        if ((s8)RoomItem_CountInRoom((u8)who->room, 0x2B01) >= 10) {
             return 0;
         }
         break;
-    case 0xA0:
-        if ((s8)func_0058AC30((u8)who->room, 0xA1) >= 10) {
+    case ITEM_TIME_BOMB:
+        if ((s8)RoomItem_CountInRoom((u8)who->room, 0xA1) >= 10) {
             return 0;
         }
         break;
@@ -75,7 +75,7 @@ s32 func_005871D0(void) {
 /* Changes an item slot into the given item (setting its count to 5 for item 0x72); returns 1 when the item is
    valid.
    File 2 only. */
-s32 func_005877E0(ItemSlot *it, s32 unused, s32 id) {
+s32 ItemSlot_ConvertTo(ItemSlot *it, s32 unused, s32 id) {
     s16 v = id;
     s32 r = 0;
 
@@ -91,7 +91,7 @@ s32 func_005877E0(ItemSlot *it, s32 unused, s32 id) {
 
 /* Places a room item on its owner (a player, or the one Npc_FindByModel finds), 90 above it, and makes it an area.
    File 2 only. */
-void func_00588650(u8 slot) {
+void RoomItem_PlaceOnOwner(u8 slot) {
     ItemSlot *rec = &gRoomItems[slot];
     DrawObjFull *owner;
 
@@ -112,14 +112,14 @@ void func_00588650(u8 slot) {
 
 /* Takes the first copy of an item out of an actor's inventory, tells the others and frees its slot.
    File 2 only. */
-void destroy_first_matching_inventory_content(DrawObjFull *o, u16 item) {
+void Char_ConsumeItemById(DrawObjFull *o, u16 item) {
     u8 slot;
 
     if (o != NULL) {
         slot = Char_FindItemSlot(o, item);
         if (slot != 0) {
-            route_resource_operation_state_message_candidate(slot, o->kind, 2);
-            func_00589150(o, slot);
+            Item_SendOperation(slot, o->kind, 2);
+            ItemSlot_UseUpAndCloseGapF2(o, slot);
         }
     }
 }
@@ -150,7 +150,7 @@ s8 get_resource_template_signed_byte(u8 i) {
    File 2 only. */
 void func_0058A920(u32 slot) {
     if (gRoomItems[(u8)slot].active != 0 && gRoomItems[(u8)slot].itemId == 0xA1) {
-        route_resource_operation_state_message_candidate((u8)slot, 0, 6);
+        Item_SendOperation((u8)slot, 0, 6);
         f2_func_0058A9A0(slot);
     }
 }

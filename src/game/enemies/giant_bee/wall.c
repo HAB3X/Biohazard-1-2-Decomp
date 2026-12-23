@@ -6,12 +6,13 @@
 #include "enemy.h"
 #include "object.h"
 #include "enemy_ai.h"
+#include "gamedecl.h"
+#include "hurt_terminal_step.h"
+#include "vu0.h"
 
 #ifdef VERSION_F2
-#define D_00239CD0 D_2492C0
 #endif
 
-extern f32 D_00239CD0;
 
 typedef struct {
     u8 pad0[0xC0];
@@ -32,7 +33,6 @@ typedef struct {
 } WallView;
 
 
-s32 func_00346C50(const f32 *from, const f32 *to);
 
 
 
@@ -42,8 +42,8 @@ s32 func_00346C50(const f32 *from, const f32 *to);
 static inline void save_surface_turn(Enemy *t) {
     WallView *v = (WallView *)t;
 
-    t->unkBE8[0] = t->act[0];
-    t->unkBE8[1] = t->act[1];
+    t->prevAct[0] = t->act[0];
+    t->prevAct[1] = t->act[1];
     v->savedMotion = t->unk520;
     t->act[3] = t->act[1];
     t->act[1] = 7;
@@ -57,7 +57,6 @@ static inline void start_surface_turn(Enemy *t, s32 step) {
     t->act[2] = step;
 }
 
-f32 flvecInnerProduct(const f32 *a, const f32 *b);
 
 /* Both games. */
 /* Puts the bee on the wall it touched: turns it to face along it (turned half way round when it hangs on a ceiling and
@@ -70,22 +69,22 @@ static inline void turn_onto_wall(Enemy *t, const Vec3 *hit, const Vec3 *normal,
 
     save_surface_turn(t);
     reverse = 0;
-    if (!t->unkBA3) {
+    if (!t->posture) {
         t->act[2] = 2;
     } else {
         t->act[2] = 3;
     }
-    if (t->unkBA3 == 2) {
+    if (t->posture == 2) {
         if (flvecInnerProduct(v->refVec, &normal->x) == 0.0f) {
-            t->rot[1] = func_00346C50(&normal->x, &origin->x);
+            t->rot[1] = Geom_HeadingTo(&normal->x, &origin->x);
             reverse = 1;
         } else {
-            t->rot[1] = func_00346C50(&origin->x, &normal->x);
+            t->rot[1] = Geom_HeadingTo(&origin->x, &normal->x);
         }
     } else {
-        t->rot[1] = func_00346C50(&normal->x, &origin->x);
+        t->rot[1] = Geom_HeadingTo(&normal->x, &origin->x);
     }
-    t->unk54A |= 1;
+    t->moveFlags |= 1;
     t->pos[0] = hit->x + normal->x * radius;
     t->pos[1] = hit->y + normal->y * radius;
     t->pos[2] = hit->z + normal->z * radius;
@@ -93,7 +92,7 @@ static inline void turn_onto_wall(Enemy *t, const Vec3 *hit, const Vec3 *normal,
     if (reverse) {
         t->rot[1] += 0x8000;
     }
-    t->unkC36 = 7;
+    t->tellOthers = 7;
     v->contact = *hit;
     *(Vec3 *)v->refVec = *normal;
 }

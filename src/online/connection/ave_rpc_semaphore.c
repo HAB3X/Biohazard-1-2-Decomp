@@ -4,14 +4,12 @@
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/ave01.c. */
 #include "capcom/common_9.h"
 #include "capcom/ave.h"
+#include "dnas2.h"
+#include "online_connection_decls.h"
+#include "ave_rpc_semaphore_decls.h"
 
-extern int Inet_rpc_sema[4];
 
-extern AveWrapBuf SifRpcWork;
 
-int WaitSema();
-
-int SignalSema();
 
 
 

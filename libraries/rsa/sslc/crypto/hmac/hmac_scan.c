@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > crypto > hmac > hmac_scan.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > hmac > hmac_scan.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (hmac.c).
    HMAC_copy: copies an HMAC context's digest, key and three digest states. */
 

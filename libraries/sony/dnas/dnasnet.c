@@ -1,5 +1,6 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > sony > dnas > dnasnet.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > dnas > dnasnet.c */
+/* Source: decompiled for this project from the game's code; no donor. */
 /* netdnas: the DNAS library's socket layer: a timer that aborts a stalled request, and send and receive loops over the
    EE network glue or over the SSL channel. */
 

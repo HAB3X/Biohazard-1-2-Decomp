@@ -9,24 +9,21 @@
 #include "effect.h"
 #include "item.h"
 #include "options.h"
+#include "batch_gameplay_step.h"
+#include "game_items_item_actions_f1_decls.h"
+#include "enums/actor_type.h"
 
-void ItemSlot_PutAway(u8 slot);
 s8 remap_active_resource_content_zero_one_b(s8 slot);
-extern u8 D_00476890[];
-extern u8 D_00476888[];
 extern u8 gPlayers[];
 extern u16 gRoomItemId[];
-extern u16 D_0038968E[];
-extern u16 D_00389690[];
-void Log_EventRecordWithValues(u16 id, u16 a, u16 b);
-s32 is_locally_controlled_actor(DrawObjFull *o);
 
-/* Remaps a special item's content and puts it away if it is the item in hand. Mode 0 acts only for the player's own actor and mode 1 only for others; logs the change in the actor's item-action word.
+/* Remaps a special item's content and puts it away if it is the item in hand. Mode 0 acts only for the player's own
+   actor and mode 1 only for others; logs the change in the actor's item-action word.
    File 1 only. */
 s32 remap_item_content(DrawObjFull *o, s32 mode, s8 slot) {
     s32 result;
 
-    if (o->type != 1) {
+    if (o->type != ACTOR_TYPE_NPC) {
         switch ((u8)mode) {
         case 0:
             if (o->kind != gGame.playerNo) {
@@ -58,7 +55,8 @@ s32 remap_item_content(DrawObjFull *o, s32 mode, s8 slot) {
     return result;
 }
 
-/* Counts an acquisition for statistics: when the owner is not in the excluded states, the local machine reports the item taken from it and the item given to the actor.
+/* Counts an acquisition for statistics: when the owner is not in the excluded states, the local machine reports the
+   item taken from it and the item given to the actor.
    File 1 only. */
 void report_item_transfer(DrawObjFull *o, s32 owner, s32 item) {
     s32 index;

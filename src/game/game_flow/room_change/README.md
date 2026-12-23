@@ -96,7 +96,7 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 | `GameTask_RunPhase` | Runs the current game phase (gGame.state) once a frame, between the session's start-of-frame and end-of-frame work (phase 15 returns before the end-of-frame ... |
 | `GameTask_Run` | The game task's callback: step 0 starts the task (GameTask_Init), step 1 runs the game phase each frame (GameTask_RunPhase) |
 | `GamePhase_Enter` | Switches to a game phase and clears its step counters and timer |
-| `GamePhase_Start` | Phase 0, the start of the game: offline it goes to phase 8 when byte gBootInfo[0x20] (File 2: 0x22) is set and to phase 14 otherwise (what the byte means is ... |
+| `GamePhase_Start` | Phase 0, the start of the game: offline it goes to phase 8 (back into the saved room) when gBootInfo.resume is set (the player chose to go on with a suspended ... |
 | `GamePhase_EnterRoom` | Phase 1: loads the current room, fades in and goes on to phase 2 (playing) |
 | `Players_RestoreRooms` | Clears the model slots and interaction records and, from the room saved for each player (or the current room), sets the room of our player and of the four ... |
 
@@ -163,7 +163,6 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 | Function | What it does |
 |---|---|
 | `RoomChange_DrawSprites` | Draws n sprites in color using an explicit picture UV rectangle (or solid boxes when kind is nonzero) |
-| `GamePhase_PlayMessage` | State 4: changing rooms: (0) out with a fade (or straight to 2 for a cut), (1) until the streams stop, (2) the old room goes, (3) the new one loads ... |
 
 ### [screen_pictures.c](screen_pictures.c)
 

@@ -8,44 +8,44 @@
 #include "job.h"
 #include "ver.h"
 #include "options.h"
+#include "game_player_commands_decls.h"
+#include "enums/scenario.h"
 
 void classify_command_admission_or_tick_room(Npc *n);
 void classify_command_admission_or_tick(Npc *n);
-void enter_room_route_command_two_enable(Npc *n);
-void enter_scenario29_command_two_enable(Npc *n);
-void func_0068FD00(Npc *n);
-void func_0068FD10(Npc *n);
-void func_0068FD20(Npc *n);
-void func_0068FD30(Npc *n);
-void func_0068FD40(Npc *n);
-void func_00690800(Npc *n);
-void func_00690810(Npc *n);
-void func_00690820(Npc *n);
-void func_00690830(Npc *n);
-void func_00690840(Npc *n);
-void initialize_room_route_command_state_one(Npc *n);
+void NpcCE_Start(Npc *n);
+void NpcCB_Start(Npc *n);
+void NpcCE_RestorePose(Npc *n);
+void NpcCE_WalkRoute(Npc *n);
+void NpcCE_WaitForLife(Npc *n);
+void NpcCE_ConversationTurn(Npc *n);
+void NpcCE_Dead(Npc *n);
+void NpcCB_RestorePose(Npc *n);
+void NpcCB_WalkRoute(Npc *n);
+void NpcCB_WaitForLife(Npc *n);
+void NpcCB_ConversationTurn(Npc *n);
+void NpcCB_Dead(Npc *n);
+void Npc_InitRoomRouteCommandStep1(Npc *n);
 void initialize_room_route_command_reset(Npc *n);
-s32 service_actor_resource_and_pose_helpers_without_action_dispatch_candidate(Npc *n);
-s32 flush_queued_actor_control_publication_candidate(Npc *n);
-s32 schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action_candidate(Npc *n);
-s32 actor_command_post_update_original_noop(Npc *n);
+s32 Player_StepReduced(Npc *n);
+void send_periodic_actions_to_others(Npc *n);
+void actor_command_post_update_original_noop(Npc *n);
 
-/* The NPC cycle record at 0x10A4 of an NPC (npcs.c). */
+/* The NPC cycle record at 0x10A4 of an NPC (game/other_characters/scripted_jobs/scripted_jobs.c). */
 typedef struct NpcCycle NpcCycle;
-void tick_actor_saved_transform_restore_sequence_candidate(Npc *n);
-void tick_actor_route_endpoint_and_room_transfer_sequence_candidate(Npc *n);
-void poll_actor_command_transition_and_route_primary_state_candidate(Npc *n);
-void tick_actor_related_record_retry_sequence_candidate(Npc *n, NpcCycle *c);
-void idle_until_global_4b9c04_bit_one_then_advance_room_route_phase_candidate(Npc *n);
-void approach_fixed_exit_then_deactivate(Npc *n);
-void place_room_two_actor_then_approach_wait_point_or_skip_on_global400_candidate(Npc *n);
+void Npc_StepRestoreSavedPose(Npc *n);
+void Npc_WaitForLifeToSettle(Npc *n);
+void Npc_StepConversationTurn(Npc *n, NpcCycle *c);
+void idle_until_global_bit_then_advance(Actor *n);
+void approach_fixed_exit_then_deactivate(Actor *n);
+void Npc_WalkInToWaitPoint(Actor *n);
 void wait_global400_then_advance(Npc *n);
 void Npc_StepRoom2Route(Npc *n);
 
-void advance_room_route_script_phase_and_clear_local_subphase_state_candidate(Npc *n);
+void Npc_AdvanceScriptPhase(void *n);
 void save_actor_6d6de0_transform(void);
 
-void initialize_idle_and_immediately_advance_scenario29_phase_candidate(Thing *t);
+void idle_then_advance_script_phase(Actor *t);
 void approach_scenario29_fixed_position(Thing *t);
 void rotate_then_relocate_actor(Thing *t);
 
@@ -65,47 +65,48 @@ typedef struct {
     s32 phase;
     u8 pad1154;
     s8 unk1155;
-} ScenarioView;
-void dispatch_scenario29_room50_phases_or_room4c_fcc_motion_eight_candidate(Thing *t);
+} CommandsScenarioView;
+void Npc_RunScenario29Job(Thing *t);
 
-/* Runs the handler for the NPC's current command state, then its common updates.
+/* The update of NPC model 0xCE (the NPC pool sets it by model): runs the handler for the NPC's current
+   command state, then its common updates.
    File 1 only. */
-void dispatch_6c20b0_eight_command_states_and_common_post_steps_candidate(Npc *n) {
+void NpcCE_Update(Npc *n) {
     switch (n->state) {
     case 0:
-        initialize_room_route_command_state_one(n);
+        Npc_InitRoomRouteCommandStep1(n);
         break;
     case 1:
-        enter_room_route_command_two_enable(n);
+        NpcCE_Start(n);
         break;
     case 2:
         classify_command_admission_or_tick_room(n);
         break;
     case 3:
-        func_0068FD20(n);
+        NpcCE_WaitForLife(n);
         break;
     case 5:
-        func_0068FD00(n);
+        NpcCE_RestorePose(n);
         break;
     case 6:
-        func_0068FD10(n);
+        NpcCE_WalkRoute(n);
         break;
     case 7:
-        func_0068FD30(n);
+        NpcCE_ConversationTurn(n);
         break;
     case 4:
-        func_0068FD40(n);
+        NpcCE_Dead(n);
         break;
     }
-    service_actor_resource_and_pose_helpers_without_action_dispatch_candidate(n);
-    flush_queued_actor_control_publication_candidate(n);
-    schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action_candidate(n);
+    Player_StepReduced(n);
+    Npc_PlayQueuedTransitionMessage(n);
+    send_periodic_actions_to_others(n);
     actor_command_post_update_original_noop(n);
 }
 
 /* Clears the NPC's way and step bytes, puts it in action 0 and state 1 and, unless flag 0x80000 is set, shows it.
    File 1 only. */
-void initialize_room_route_command_state_one(Npc *n) {
+void Npc_InitRoomRouteCommandStep1(Npc *n) {
     n->scriptStep[3] = 0;
     n->scriptStep[2] = 0;
     n->scriptStep[1] = 0;
@@ -130,41 +131,41 @@ void initialize_room_route_command_state_one(Npc *n) {
     }
 }
 
-/* Sets the NPC's command state to 2, shows it and runs its related record retry sequence.
+/* Sets the NPC's command state to 2, shows it and steps its conversation turn (Npc_StepConversationTurn).
    File 1 only. */
-void enter_room_route_command_two_enable(Npc *n) {
+void NpcCE_Start(Npc *n) {
     n->state = 2;
     n->visible = 1;
-    tick_actor_related_record_retry_sequence_candidate(n, (NpcCycle *)((u8 *)n + 0x10A4));
+    Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + 0x10A4));
 }
 
-/* Calls tick_actor_saved_transform_restore_sequence_candidate with its arguments.
+/* Calls Npc_StepRestoreSavedPose with its arguments.
    File 1 only. */
-void func_0068FD00(Npc *n) {
-    tick_actor_saved_transform_restore_sequence_candidate(n);
+void NpcCE_RestorePose(Npc *n) {
+    Npc_StepRestoreSavedPose(n);
 }
 
-/* Calls tick_actor_route_endpoint_and_room_transfer_sequence_candidate with its arguments.
+/* Calls Npc_WalkRouteToNextRoom with its arguments.
    File 1 only. */
-void func_0068FD10(Npc *n) {
-    tick_actor_route_endpoint_and_room_transfer_sequence_candidate(n);
+void NpcCE_WalkRoute(Npc *n) {
+    Npc_WalkRouteToNextRoom(n);
 }
 
-/* Calls poll_actor_command_transition_and_route_primary_state_candidate with its arguments.
+/* Calls Npc_WaitForLifeToSettle with its arguments.
    File 1 only. */
-void func_0068FD20(Npc *n) {
-    poll_actor_command_transition_and_route_primary_state_candidate(n);
+void NpcCE_WaitForLife(Npc *n) {
+    Npc_WaitForLifeToSettle(n);
 }
 
-/* Runs the NPC's related record retry sequence.
+/* Steps the NPC's conversation turn (Npc_StepConversationTurn).
    File 1 only. */
-void func_0068FD30(Npc *n) {
-    tick_actor_related_record_retry_sequence_candidate(n, (NpcCycle *)((u8 *)n + 0x10A4));
+void NpcCE_ConversationTurn(Npc *n) {
+    Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + 0x10A4));
 }
 
 /* (empty)
    File 1 only. */
-void func_0068FD40(Npc *n) {
+void NpcCE_Dead(Npc *n) {
 }
 
 /* Runs the room 1 or room 2 script routine selected by the actor's id (0x1E2) and phase (0x1150).
@@ -174,10 +175,10 @@ void dispatch_room_one_two_script(Npc *n) {
     if (n->room == 1) {
         switch (n->phase) {
         case 0:
-            idle_until_global_4b9c04_bit_one_then_advance_room_route_phase_candidate(n);
+            idle_until_global_bit_then_advance(&n->actor);
             break;
         case 1:
-            approach_fixed_exit_then_deactivate(n);
+            approach_fixed_exit_then_deactivate(&n->actor);
             break;
         case 2:
             if (!(n->status & 0x80000)) {
@@ -196,7 +197,7 @@ void dispatch_room_one_two_script(Npc *n) {
     } else if (n->room == 2) {
         switch (n->phase) {
         case 0:
-            place_room_two_actor_then_approach_wait_point_or_skip_on_global400_candidate(n);
+            Npc_WalkInToWaitPoint(&n->actor);
             break;
         case 1:
             wait_global400_then_advance(n);
@@ -212,7 +213,7 @@ void dispatch_room_one_two_script(Npc *n) {
    File 1 only. */
 void wait_global400_then_advance(Npc *n) {
     if (*(s32 *)0x48AD94 & 0x400) {
-        advance_room_route_script_phase_and_clear_local_subphase_state_candidate(n);
+        Npc_AdvanceScriptPhase(n);
         /* match: called without its actor, which the call before leaves in a0; passing it adds two instructions */
         save_actor_6d6de0_transform();
         return;
@@ -230,38 +231,40 @@ void wait_global400_then_advance(Npc *n) {
     }
 }
 
-/* Runs the handler for the NPC's current command state, then its common updates.
+/* NpcCB_Update: NPC callback, update.
+   The update of NPC model 0xCB (the NPC pool sets it by model): runs the handler for the NPC's current
+   command state, then its common updates.
    File 1 only. */
-void dispatch_6c2bb0_eight_command_states_and_common_post_steps_candidate(Npc *n) {
+void NpcCB_Update(Npc *n) {
     switch (n->state) {
     case 0:
         initialize_room_route_command_reset(n);
         break;
     case 1:
-        enter_scenario29_command_two_enable(n);
+        NpcCB_Start(n);
         break;
     case 2:
         classify_command_admission_or_tick(n);
         break;
     case 3:
-        func_00690820(n);
+        NpcCB_WaitForLife(n);
         break;
     case 5:
-        func_00690800(n);
+        NpcCB_RestorePose(n);
         break;
     case 6:
-        func_00690810(n);
+        NpcCB_WalkRoute(n);
         break;
     case 7:
-        func_00690830(n);
+        NpcCB_ConversationTurn(n);
         break;
     case 4:
-        func_00690840(n);
+        NpcCB_Dead(n);
         break;
     }
-    service_actor_resource_and_pose_helpers_without_action_dispatch_candidate(n);
-    flush_queued_actor_control_publication_candidate(n);
-    schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action_candidate(n);
+    Player_StepReduced(n);
+    Npc_PlayQueuedTransitionMessage(n);
+    send_periodic_actions_to_others(n);
     actor_command_post_update_original_noop(n);
 }
 
@@ -292,49 +295,52 @@ void initialize_room_route_command_reset(Npc *n) {
     }
 }
 
-/* Sets the NPC's command state to 2, shows it and runs its related record retry sequence.
+/* NpcCB_Start: NPC callback, start.
+   Sets the NPC's command state to 2, shows it and steps its conversation turn (Npc_StepConversationTurn).
    File 1 only. */
-void enter_scenario29_command_two_enable(Npc *n) {
+void NpcCB_Start(Npc *n) {
     n->state = 2;
     n->visible = 1;
-    tick_actor_related_record_retry_sequence_candidate(n, (NpcCycle *)((u8 *)n + 0x10A4));
+    Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + 0x10A4));
 }
 
-/* Calls tick_actor_saved_transform_restore_sequence_candidate with its arguments.
+/* NpcCB_RestorePose: NPC callback, restore pose.
+   Calls Npc_StepRestoreSavedPose with its arguments.
    File 1 only. */
-void func_00690800(Npc *n) {
-    tick_actor_saved_transform_restore_sequence_candidate(n);
+void NpcCB_RestorePose(Npc *n) {
+    Npc_StepRestoreSavedPose(n);
 }
 
-/* Calls tick_actor_route_endpoint_and_room_transfer_sequence_candidate with its arguments.
+/* NpcCB_WalkRoute: NPC callback, walk route.
+   Calls Npc_WalkRouteToNextRoom with its arguments.
    File 1 only. */
-void func_00690810(Npc *n) {
-    tick_actor_route_endpoint_and_room_transfer_sequence_candidate(n);
+void NpcCB_WalkRoute(Npc *n) {
+    Npc_WalkRouteToNextRoom(n);
 }
 
-/* Calls poll_actor_command_transition_and_route_primary_state_candidate with its arguments.
+/* Calls Npc_WaitForLifeToSettle with its arguments.
    File 1 only. */
-void func_00690820(Npc *n) {
-    poll_actor_command_transition_and_route_primary_state_candidate(n);
+void NpcCB_WaitForLife(Npc *n) {
+    Npc_WaitForLifeToSettle(n);
 }
 
-/* Runs the NPC's related record retry sequence.
+/* Steps the NPC's conversation turn (Npc_StepConversationTurn).
    File 1 only. */
-void func_00690830(Npc *n) {
-    tick_actor_related_record_retry_sequence_candidate(n, (NpcCycle *)((u8 *)n + 0x10A4));
+void NpcCB_ConversationTurn(Npc *n) {
+    Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + 0x10A4));
 }
 
 /* (empty)
    File 1 only. */
-void func_00690840(Npc *n) {
+void NpcCB_Dead(Npc *n) {
 }
 
 /* Runs the NPC's room script when the scenario is 0x29.
    File 1 only. */
-void tick_room_script_only_when_scenario_3243da_equals29(Thing *t) {
+void Npc_StepRoomScriptInScenario29(Thing *t) {
     switch (gOptions.scenario) {
-    case 0x29:
-        dispatch_scenario29_room50_phases_or_room4c_fcc_motion_eight_candidate(t);
+    case SCENARIO_DECISIONS_DECISIONS:
+        Npc_RunScenario29Job(t);
         break;
     }
 }
@@ -342,13 +348,13 @@ void tick_room_script_only_when_scenario_3243da_equals29(Thing *t) {
 /* Scenario 0x29: in room 0x50 runs the handler for the NPC's script phase (0x1150); in room 0x4C keeps it at request
    0x64D (way 8), asking again each time it ends.
    File 1 only. */
-void dispatch_scenario29_room50_phases_or_room4c_fcc_motion_eight_candidate(Thing *t) {
-    ScenarioView *v = (ScenarioView *)t;
+void Npc_RunScenario29Job(Thing *t) {
+    CommandsScenarioView *v = (CommandsScenarioView *)t;
 
-    if (t->scenario == 0x50) {
+    if (t->room == 0x50) {
         switch (v->phase) {
         case 0:
-            initialize_idle_and_immediately_advance_scenario29_phase_candidate(t);
+            idle_then_advance_script_phase(&t->actor);
             break;
         case 1:
             approach_scenario29_fixed_position(t);
@@ -357,7 +363,7 @@ void dispatch_scenario29_room50_phases_or_room4c_fcc_motion_eight_candidate(Thin
             rotate_then_relocate_actor(t);
             break;
         }
-    } else if (t->scenario == 0x4C) {
+    } else if (t->room == 0x4C) {
         switch (v->phase) {
         case 0:
             v->motion = 0x64D;

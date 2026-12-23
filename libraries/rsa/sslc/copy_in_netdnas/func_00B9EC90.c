@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > copy in netdnas > func_00B9EC90.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00B9EC90.c */
 /* netdnas: checks that an ASN.1 UTCTime string (YYMMDDhhmm[ss] followed by Z or a +hhmm/-hhmm offset) is well formed,
    field by field against the limit tables in the overlay's data. RCOM 1.1.0, the crypto library under the overlay's
    SSL-C.

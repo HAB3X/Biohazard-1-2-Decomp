@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > crypto > bio > bio_lib_int_ctrl.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > bio > bio_lib_int_ctrl.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bio_lib_int_ctrl.c).
    BIO_int_ctrl: a control call whose pointer argument is an int. */
 

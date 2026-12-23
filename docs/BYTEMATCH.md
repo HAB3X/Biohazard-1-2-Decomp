@@ -98,7 +98,10 @@ python -I tools/firewall.py
 From a Windows checkout, `bash tools/verify_retail.sh` in WSL runs the private build in a
 fresh Linux directory and copies the verified results back to `build/bytematch/`. Run
 `stage` and `ci` in the checkout using the project's Python environment. Review and commit
-the two CSVs and manifest under `config/progress/` with the source changes.
+the two CSVs and `manifest.json.gz` under `config/progress/` with the source changes. The
+manifest is gzip-compressed (about 160 KB instead of 5 MB as plain JSON, so it stays under
+the publishing size limit) and written without a time stamp, so the same build gives the
+same bytes. The tools that read it say how to make it when it is missing.
 
 The private build checks all retail SHA-1s and byte comparisons. It records a source digest,
 function names, addresses, sizes, source paths, flags and hashes. The draft flag comes from

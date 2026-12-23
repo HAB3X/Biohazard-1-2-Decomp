@@ -6,17 +6,18 @@
 #include "object.h"
 #include "item.h"
 #include "ver.h"
+#include "caterpillar_init_f1.h"
+#include "menus_character_select_decls.h"
 
-extern DrawObjFull gPlayers[];
 extern s8 D_0023BE14;
-void select_actor_attached_resource_candidate(DrawObjFull *o, u8 v);
 
-/* script_op_select_actor_resource_by_id_candidate: room script command, select actor resource by ID.
+/* Scr_SelectItemById: room script command select item by ID.
+   Room script command, select actor resource by ID.
    Script op: selects the attached resource of player args[0] when the item id args[1] is in one of that player's item
    slots; ids 400 to 420 (400 to 417 in File 2) are looked up in the extra item list at 0xC88, the others in the
    four-slot list.
    Both games. */
-s32 script_op_select_actor_resource_by_id_candidate(s8 *args) {
+s32 Scr_SelectItemById(s8 *args) {
     s8 who = args[0];
     s16 id = *(s16 *)(args + 4);
     DrawObjFull *obj;
@@ -35,7 +36,7 @@ s32 script_op_select_actor_resource_by_id_candidate(s8 *args) {
         for (i = 0; i < 32; i++) {
             slot = obj->extraItems[i];
             if (slot != 0 && id == gRoomItems[slot].itemId) {
-                select_actor_attached_resource_candidate(obj, slot);
+                put_item_in_hand(obj, slot);
                 break;
             }
         }
@@ -43,7 +44,7 @@ s32 script_op_select_actor_resource_by_id_candidate(s8 *args) {
         for (i = 0; i < 4; i++) {
             slot = obj->items[i];
             if (slot != 0 && id == gRoomItems[slot].itemId) {
-                select_actor_attached_resource_candidate(obj, slot);
+                put_item_in_hand(obj, slot);
                 break;
             }
         }
@@ -52,12 +53,13 @@ s32 script_op_select_actor_resource_by_id_candidate(s8 *args) {
     return 0;
 }
 
-/* script_op_select_actor_type_resource_candidate: room script command, select actor type resource.
+/* Scr_SelectItemByType: room script command select item by type.
+   Room script command, select actor type resource.
    Script command: for the player of character args[0], selects the attached resource of the first slot whose record id
    equals args[2]; ids 400 to 420 (400 to 417 in File 2) are looked up in the extra item list, the others in the
    four-slot list. File 1 stops at the first extra-list hit, File 2 goes on to the next player. Returns 0.
    Both games. */
-s32 script_op_select_actor_type_resource_candidate(s8 *args) {
+s32 Scr_SelectItemByType(s8 *args) {
     s8 who = args[0];
     s16 id = *(s16 *)(args + 4);
     s32 n;
@@ -77,7 +79,7 @@ s32 script_op_select_actor_type_resource_candidate(s8 *args) {
             for (i = 0; i < 32; i++) {
                 slot = obj->extraItems[i];
                 if (slot != 0 && id == gRoomItems[slot].itemId) {
-                    select_actor_attached_resource_candidate(obj, slot);
+                    put_item_in_hand(obj, slot);
 #ifdef VERSION_F2
                     break;   /* File 2 goes on to the next player */
 #else
@@ -89,7 +91,7 @@ s32 script_op_select_actor_type_resource_candidate(s8 *args) {
             for (i = 0; i < 4; i++) {
                 slot = obj->items[i];
                 if (slot != 0 && id == gRoomItems[slot].itemId) {
-                    select_actor_attached_resource_candidate(obj, slot);
+                    put_item_in_hand(obj, slot);
                     break;
                 }
             }

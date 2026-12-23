@@ -8,22 +8,18 @@
 #include "demoui.h"
 #include "object.h"
 #include "collection_f2.h"
+#include "engine_text_decls.h"
+#include "menus_collection_types.h"
+#include "actor_step.h"
+#include "partner_ai_file2.h"
+#include "menus_collection_decls.h"
+#include "menus_collection_f2_decls.h"
 
-extern char D_0056C030[];       /* a path format */
-extern char D_0056C040[];
-extern u16 gOptionsScenario[];
 extern s32 gOptionsWorkMemory[];        /* File 2's gOptions (Options) at 0x5C; include/options.h lacks File 2's
                                            layout */
 void flMemcpy(void *dst, const void *src, s32 n);
 
 /* A packed table being appended to (24-byte records, their offsets relative to its base). */
-typedef struct {
-    s32 base;               /* 0x00 */
-    s32 n;                  /* 0x04 */
-    s32 unk8;
-    s32 unkC;
-    u8 *rec;                /* 0x10 */
-} PackTable;
 /* A movie's subtitle record (24 bytes). */
 typedef struct {
     u16 unk0;
@@ -34,39 +30,22 @@ typedef struct {
     u8 unkC[0xC];
 } SubtitleRec;
 
-/* The subtitle files added to others. */
-typedef struct {
-    s32 b;
-    s32 c;
-    s32 d;                  /* -1: the movie's own */
-} SubtitleAdd;
-
 typedef struct {
     u8 unk0[0xC];
     u8 unkC;
 } CardMsgWork;
 
-extern SubtitleAdd D_00568950[];
-extern SpriteBox D_00568AE0[];  /* the message box's 15 pieces */
-extern char D_0056C050[];       /* the subtitle file's path format */
-extern u8 gOptionsHalfRate[];         /* 1: 30 frames a second */
-extern s32 *D_002496A0[2];
 s32 SubtitlePack_ReadHeader(u8 *file, PackTable *t);
 s32 SubtitlePack_Append(PackTable *src, PackTable *dst);
-void start_timed_text(s32 a);
-void func_001C2920(void);
-void func_001C2930(void);
-void advance_queued_text_lifetimes(void);
 void clear_message_queue(void);
-void draw_queued_messages(void);
 void create_text_message_unless_suppressed(s32 a, s32 b, u8 *c, s32 d, s32 e, u8 *f);
-char **func_001C1D40(void);
+char **QuitConfirm_GetText(void);
 void MovieSubtitles_RunFrame(void);
 
 /* Loads the picture file of the chosen scenario into the buffer; 0 when it fails.
    File 2 only. */
-void func_0054E9F0(s32 *out) {
-    char path[0x100];
+void Scenario_LoadPicture(s32 *out) {
+    char path[256];
 
     sprintf(path, D_0056C030, D_0056C040, gOptionsScenario[0]);
     if (gfx_decode_image_dispatch(path, out, 0x10001, 0) <= 0) {
@@ -74,13 +53,13 @@ void func_0054E9F0(s32 *out) {
     }
 }
 
+#pragma push
+#pragma optimization_level 4
 /* Starts a movie's subtitles: loads its subtitle files (and the extra ones some movies add) and, unless the movie
    is of the first kind, the text file for them.
    File 2 only. */
-#pragma push
-#pragma optimization_level 4
 void MovieSubtitles_Start(s32 a, s32 b, s32 c, s32 d) {
-    char path[0x100];
+    char path[256];
     PackTable t;
     PackTable pack;
     u8 *file;
@@ -156,12 +135,12 @@ void MovieSubtitles_Start(s32 a, s32 b, s32 c, s32 d) {
                 SubtitlePack_Append(&t, &pack);
             }
         }
-        copy = gCollectionWork->unk22D8;
+        copy = gCollectionWork->subtitleRecords;
         memset(copy, 0, 0x8000);
         memcpy(copy, pack.rec, pack.n * 0x18);
         if (pack.n != 0) {
             gCollectionWork->unk22D4 = (s32)copy;
-            func_0054E9F0(gCollectionWork->unk22DC);
+            Scenario_LoadPicture(gCollectionWork->subtitleFile);
         }
     }
     load_font_and_start_text_list(6);
@@ -241,7 +220,7 @@ void MovieSubtitles_RunFrame(void) {
     }
     if ((s32)r == 2) {
         advance_queued_text_lifetimes();
-        func_001C2930();
+        TimedText_Update();
         return;
     }
     if (r != NULL) {
@@ -252,28 +231,29 @@ void MovieSubtitles_RunFrame(void) {
             now >>= 1;
         }
         if (time == now) {
-            file = (u8 *)gCollectionWork->unk22DC;
+            file = (u8 *)gCollectionWork->subtitleFile;
             tab = (s32 *)(file + 4);
             memset(gCollectionWork->unk22C0, 0, 0x14);
             if (*tab != 0) {
                 if (gOptionsHalfRate[0] != 0) {
-                    gCollectionWork->unk22C8 = r->frames / 2;
+                    gCollectionWork->noticeFrames = r->frames / 2;
                 } else {
-                    gCollectionWork->unk22C8 = r->frames;
+                    gCollectionWork->noticeFrames = r->frames;
                 }
-                gCollectionWork->unk22C4 = r->line;
-                gCollectionWork->unk22D0 = (s32)(file + tab[gCollectionWork->unk22C4 * 2]);
-                count = tab[gCollectionWork->unk22C4 * 2 + 1];
+                gCollectionWork->subtitleLine = r->line;
+                gCollectionWork->lineTexts = (s32)(file + tab[gCollectionWork->subtitleLine * 2]);
+                count = tab[gCollectionWork->subtitleLine * 2 + 1];
                 entry = &D_002496A0[count] - 1;
                 for (i = 0; i < count; i++) {
-                    create_text_message_unless_suppressed(0, 0, (u8 *)*entry + i * 0x16, gCollectionWork->unk22C8, 0x18,
-                                  file + ((s32 *)gCollectionWork->unk22D0)[i]);
+                    create_text_message_unless_suppressed(0, 0, (u8 *)*entry + i * 0x16,
+                                                          gCollectionWork->noticeFrames, 0x18,
+                                                          file + ((s32 *)gCollectionWork->lineTexts)[i]);
                 }
             }
             r++;
             if (r->time == 0xFFFF) {
-                if (gCollectionWork->unk22C8 != 0) {
-                    gCollectionWork->unk22C8 *= 2;
+                if (gCollectionWork->noticeFrames != 0) {
+                    gCollectionWork->noticeFrames *= 2;
                 }
                 r = NULL;
             }
@@ -281,10 +261,10 @@ void MovieSubtitles_RunFrame(void) {
         gCollectionWork->unk22D4 = (s32)r;
     }
     if (r == NULL) {
-        if (gCollectionWork->unk22C8 != 0) {
-            gCollectionWork->unk22C8--;
+        if (gCollectionWork->noticeFrames != 0) {
+            gCollectionWork->noticeFrames--;
         }
-        if (gCollectionWork->unk22C8 == 0) {
+        if (gCollectionWork->noticeFrames == 0) {
             clear_message_queue();
             unregister_render_callback(draw_queued_messages);
         }
@@ -345,7 +325,7 @@ void CardMessageBox_Draw(CardMsgWork *w) {
     set_active_font_palette_index(0);
     set_active_font_packed_rgba(0x80808080);
     set_active_font_cursor_xy(0x64, 0x14A);
-    msg = func_001C1D40();
+    msg = QuitConfirm_GetText();
     if (w->unkC == 0) {
         draw_text_at_cursor(msg[7]);
         draw_text_at_cursor(msg[8]);

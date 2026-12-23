@@ -1,5 +1,5 @@
-#ifndef SYSSAVE_H
-#define SYSSAVE_H
+#ifndef CAPCOM_SYSSAVE_2_H
+#define CAPCOM_SYSSAVE_2_H
 
 #include "capcom/common_9.h"
 #include "capcom/save.h"
@@ -88,4 +88,4 @@ typedef struct SysFileBody {
 
 extern SysSave gSysSave;
 
-#endif /* SYSSAVE_H */
+#endif /* CAPCOM_SYSSAVE_2_H */

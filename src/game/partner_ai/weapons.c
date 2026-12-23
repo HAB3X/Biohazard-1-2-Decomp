@@ -2,17 +2,19 @@
 /* BOTH GAMES | game > partner ai > weapons.c */
 /* SINGLE.BIN, the computer-controlled partner: its weapons: how good each one it carries is, which one it should
    have in hand, and the parts of a fight that turn on what it holds: a plan picked at random, the reach, and pulling
-   the trigger. They share classify_record_empty_state, which the compiler has to see as this file's own. */
+   the trigger. They share Partner_ClassifyHeldItem, which the compiler has to see as this file's own. */
 #include "partner_ai.h"
 #include "partner_ai_talking.h"
+#include "weapons_decls.h"
+#include "enums/character.h"
+#include "ctrl_bits.h"
 
 typedef struct {
     u8 unk0[0x820];
     u8 *bone[16];       /* 0x820: its bones (position at 0x30) */
 } PartnerModel;
 
-static s32 classify_record_empty_state(DrawObjFull *obj);
-extern u8 D_006E594B[][0x44];       /* (gWeapons + 0xB) a weapon's reach, in hundreds */
+static s32 Partner_ClassifyHeldItem(DrawObjFull *obj);
 PartnerPlan D_00839500[28] = {
     { { { 10.0f, 5.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f, 0.0f } }, 100.0f, 0.0f, 0.0f, { 0x00, 0x00,
         0xC8, 0x42, 0x00, 0x00, 0x00, 0x00 } },
@@ -71,13 +73,6 @@ PartnerPlan D_00839500[28] = {
     { { { 0.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f, 0.0f } }, 100.0f, 0.0f, 0.0f, { 0x00, 0x00,
         0xC8, 0x42, 0x00, 0x00, 0x00, 0x00 } },
 };
-extern PartnerOdds D_00839530[];     /* (D_00839500 + 0x30) */
-
-#ifdef VERSION_F2
-/* match: declared with a byte for the slot, though the function takes an int, so that the call passes the byte as
-   it is. */
-u8 Partner_RankCapsuleShooter(DrawObjFull *obj, u8 item);
-#endif
 
 typedef struct {
     s32 v[4];
@@ -94,6 +89,7 @@ typedef struct {
 } WeaponRank;
 
 #ifdef VERSION_F2
+/* File 2 only. */
 WeaponRank D_00839D50[25] = {
     { 0x0197, 1, 255, 142, 20 },
     { 0x001E, 1, 255, 105, 15 },
@@ -122,6 +118,7 @@ WeaponRank D_00839D50[25] = {
     { 0xFFFF, 0, 0, 0, 0 },
 };
 #else
+/* File 1 only. */
 WeaponRank D_00839D50[26] = {
     { 0x0197, 1, 255, 100, 20 },
     { 0x0067, 1, 255, 78, 25 },
@@ -152,6 +149,7 @@ WeaponRank D_00839D50[26] = {
 };
 #endif
 #ifdef VERSION_F2
+/* File 2 only. */
 WeaponRank D_00839DF0[35] = {
     { 0x0190, 1, 255, 15, 60 },
     { 0x0190, 0, 0, 174, 0 },
@@ -190,6 +188,7 @@ WeaponRank D_00839DF0[35] = {
     { 0xFFFF, 0, 0, 0, 0 },
 };
 #else
+/* File 1 only. */
 WeaponRank D_00839DF0[35] = {
     { 0x0190, 1, 255, 5, 60 },
     { 0x0190, 0, 0, 101, 0 },
@@ -229,6 +228,7 @@ WeaponRank D_00839DF0[35] = {
 };
 #endif
 #ifdef VERSION_F2
+/* File 2 only. */
 WeaponRank D_00839ED0[32] = {
     { 0x000B, 4, 255, 41, 50 },
     { 0x000B, 1, 3, 67, 40 },
@@ -264,6 +264,7 @@ WeaponRank D_00839ED0[32] = {
     { 0xFFFF, 0, 0, 0, 0 },
 };
 #else
+/* File 1 only. */
 WeaponRank D_00839ED0[42] = {
     { 0x000B, 4, 255, 27, 50 },
     { 0x000B, 1, 3, 43, 40 },
@@ -310,6 +311,7 @@ WeaponRank D_00839ED0[42] = {
 };
 #endif
 #ifdef VERSION_F2
+/* File 2 only. */
 WeaponRank D_00839FD0[22] = {
     { 0x000F, 6, 255, 27, 0 },
     { 0x000F, 1, 5, 36, 0 },
@@ -335,6 +337,7 @@ WeaponRank D_00839FD0[22] = {
     { 0xFFFF, 0, 0, 0, 0 },
 };
 #else
+/* File 1 only. */
 WeaponRank D_00839FD0[12] = {
     { 0x001F, 10, 255, 34, 20 },
     { 0x001F, 4, 9, 49, 15 },
@@ -351,6 +354,7 @@ WeaponRank D_00839FD0[12] = {
 };
 #endif
 #ifdef VERSION_F2
+/* File 2 only. */
 WeaponRank D_0083A020[18] = {
     { 0x012C, 1, 255, 134, 0 },
     { 0x012D, 1, 255, 160, 0 },
@@ -372,6 +376,7 @@ WeaponRank D_0083A020[18] = {
     { 0xFFFF, 0, 0, 0, 0 },
 };
 #else
+/* File 1 only. */
 WeaponRank D_0083A020[20] = {
     { 0x0138, 1, 255, 4, 0 },
     { 0x012C, 1, 255, 102, 0 },
@@ -396,6 +401,7 @@ WeaponRank D_0083A020[20] = {
 };
 #endif
 #ifdef VERSION_F2
+/* File 2 only. */
 WeaponRank D_0083A0A0[38] = {
     { 0x00FA, 1, 14, 114, 0 },
     { 0x00FA, 15, 255, 63, 0 },
@@ -437,6 +443,7 @@ WeaponRank D_0083A0A0[38] = {
     { 0xFFFF, 0, 0, 0, 0 },
 };
 #else
+/* File 1 only. */
 WeaponRank D_0083A0A0[37] = {
     { 0x00FA, 1, 255, 108, 0 },
     { 0x00FE, 1, 255, 120, 0 },
@@ -478,6 +485,7 @@ WeaponRank D_0083A0A0[37] = {
 };
 #endif
 #ifdef VERSION_F2
+/* File 2 only. */
 WeaponRank D_0083A180[13] = {
     { 0x01A2, 1, 255, 12, 0 },
     { 0x01A3, 1, 255, 13, 0 },
@@ -494,6 +502,7 @@ WeaponRank D_0083A180[13] = {
     { 0xFFFF, 0, 0, 0, 0 },
 };
 #else
+/* File 1 only. */
 WeaponRank D_0083A180[8] = {
     { 0x01C2, 1, 255, 158, 0 },
     { 0x01C3, 1, 255, 160, 0 },
@@ -519,81 +528,82 @@ s32 select_policy_task_random(DrawObjFull *obj, s32 mode) {
     if (mode == 1) {
         t = obj->watched;
         if (t != NULL) {
-            a = func_00346C50(obj->pos, t->pos);
+            a = Geom_HeadingTo(obj->pos, t->pos);
             /* match: the byte cast keeps 0x8001 and the result in ordinary registers (a plain test uses $at) */
-            if ((u8)((u16)(s16)(t->unk92 - a + 0x4000) < 0x8001)) {
+            if ((u8)((u16)(s16)(t->rot[1] - a + 0x4000) < 0x8001)) {
                 odds = D_00839500[obj->unk103E].unk0[1];
             }
         }
     }
     if ((f32)((random_number(1) & 0xFFFF) % 100) < odds[obj->unk104C[4]]) {
-        if ((f32)((random_number(1) & 0xFFFF) % 100) < D_00839530[obj->unk103E].chance && !classify_record_empty_state(obj)) {
-            obj->unk103B = 6;
+        if ((f32)((random_number(1) & 0xFFFF) % 100) < D_00839530[obj->unk103E].chance
+                && !Partner_ClassifyHeldItem(obj)) {
+            obj->moveReason = 6;
             obj->thinkStep[1] = 0x3C;
             return 0;
         }
-        obj->unk103B = 2;
+        obj->moveReason = 2;
         obj->thinkStep[1] = 0xC8;
         return 1;
     }
-    obj->unk103B = 1;
+    obj->moveReason = 1;
     obj->thinkStep[1] = 0x32;
     return 0;
 }
 
 /* The attack step (sub-step unk1008[2]): holds button 0x400, presses 0x800 when ready, then by what is in hand
-   (classify_record_empty_state) 0x20 or 0x10, and keeps 0x20 held for unk1042 frames with a loaded weapon. 1 when done.
+   (Partner_ClassifyHeldItem) 0x20 or 0x10, and keeps 0x20 held for countdown frames with a loaded weapon. 1 when done.
    Both games. */
-s32 run_control_400_trigger_repeat(DrawObjFull *obj) {
+s32 Partner_StepFireWeapon(DrawObjFull *obj) {
     s32 k;
 
     switch (obj->moveSubStep[2]) {
     case 0:
         obj->moveSubStep[2]++;
     case 1:
-        obj->ctrl.cur |= 0x400;
+        obj->ctrl.cur |= CTRL_AIM;
         if (obj->motionKind == 0x80) {
             if (obj->act[1] == 1 || (obj->act[1] == 0 && !(gWeapons[(u16)obj->weaponKind].flags & 2))) {
                 obj->moveSubStep[2]++;
-                obj->ctrl.pressed |= 0x800;
+                obj->ctrl.pressed |= CTRL_USE_ITEM;
             }
         }
         break;
     case 2:
-        obj->ctrl.cur |= 0x400;
+        obj->ctrl.cur |= CTRL_AIM;
         if (obj->motionKind == 0x80) {
             if (obj->act[1] == 1 || (obj->act[1] != 10 && !(gWeapons[(u16)obj->weaponKind].flags & 2))) {
                 obj->moveSubStep[2]++;
-                k = classify_record_empty_state(obj);
+                k = Partner_ClassifyHeldItem(obj);
                 if (obj->unkCDC == 0xFF) {
                     k = 2;
                 }
                 switch (k) {
                 case 0:
-                    obj->ctrl.pressed |= 0x20;
+                    obj->ctrl.pressed |= CTRL_CONFIRM;
                     obj->ctrl.prev[0] &= ~0x20;
                     break;
                 case 1:
-                    obj->ctrl.pressed |= 0x10;
+                    obj->ctrl.pressed |= CTRL_RUN;
                     obj->ctrl.prev[0] &= ~0x10;
                     break;
                 case 2:
                 default:
                     obj->holdTimer = 0;
-                    obj->unk1042 = 0;
+                    obj->countdown = 0;
                     obj->moveSubStep[2] = 0xFF;
                     break;                }
             }
         }
         break;
     case 3:
-        obj->ctrl.cur |= 0x400;
+        obj->ctrl.cur |= CTRL_AIM;
         if ((gWeapons[(u16)obj->weaponKind].flags & 8) && gRoomItems[obj->handItem].count != 0) {
-            if (obj->unk1042 != 0) {
-                obj->ctrl.cur |= 0x20;
+            if (obj->countdown != 0) {
+                obj->ctrl.cur |= CTRL_CONFIRM;
             }
-            if (obj->timer0 == 0 && obj->unk1042 != 0) {
-                obj->unk1042--;
+            if (obj->timer0 == 0 && obj->countdown != 0) {
+                obj->countdown--;
             }
         }
         if (obj->motionKind != 0x80 || obj->act[1] != 1) {
@@ -610,13 +620,14 @@ s32 run_control_400_trigger_repeat(DrawObjFull *obj) {
     return 0;
 }
 
-/* Whether the watched character (unk1068) is within reach: 100 for classify_record_empty_state's 1, else the weapon's reach
+/* Whether the watched character (unk1068) is within reach: 100 for Partner_ClassifyHeldItem's 1, else the weapon's
+   reach
    (at least 200 for character kind 0x13; 100 more in thinking step 6 with a weapon that needn't be loaded);
    1 at once when it is the target already (unkC53, unkC54).
    Both games. */
 s32 single_target_within_descriptor_reach(DrawObjFull *obj) {
     DrawObjFull *t = obj->watched;
-    s32 k = classify_record_empty_state(obj);
+    s32 k = Partner_ClassifyHeldItem(obj);
     f32 *b;
     f32 lim;
     PartnerModel *m;
@@ -638,7 +649,7 @@ s32 single_target_within_descriptor_reach(DrawObjFull *obj) {
     if (t->kind == 0x13 && lim < 200.0f) {
         lim = 200.0f;
     }
-    if (obj->unk103B == 6 && k == 0 && !(gWeapons[(u16)obj->weaponKind].flags & 0x10)) {
+    if (obj->moveReason == 6 && k == 0 && !(gWeapons[(u16)obj->weaponKind].flags & 0x10)) {
         lim += step;
     }
 #ifdef VERSION_F2
@@ -677,7 +688,7 @@ s32 single_target_within_descriptor_reach(DrawObjFull *obj) {
 /* What the partner can do with the item in hand: 0 nothing in hand, or one with a count (unk24) left; else 1 for
    characters 0 and 3, 2 for the others.
    Both games. */
-static s32 classify_record_empty_state(DrawObjFull *obj) {
+static s32 Partner_ClassifyHeldItem(DrawObjFull *obj) {
     s32 item = obj->handItem;
 
     if (item == 0) {
@@ -687,33 +698,34 @@ static s32 classify_record_empty_state(DrawObjFull *obj) {
         return 0;
     }
     switch (obj->character) {
-    case 0:
+    case CHARACTER_KEVIN:
         return 1;
-    case 3:
+    case CHARACTER_GEORGE:
         return 1;
 #ifdef VERSION_F2
-    case 4:
+    case CHARACTER_DAVID:
         return 1;
 #endif
     }
     return 2;
 }
 
-/* When classify_record_empty_state gives 2: step 2 for 200 frames
+/* When Partner_ClassifyHeldItem gives 2: step 2 for 200 frames
    Both games. */
 s32 select_single_empty_record_fallback_task(DrawObjFull *obj) {
-    if (classify_record_empty_state(obj) == 2) {
-        obj->unk103B = 2;
+    if (Partner_ClassifyHeldItem(obj) == 2) {
+        obj->moveReason = 2;
         obj->thinkStep[1] = 0xC8;
         return 1;
     }
     return 0;
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
-/* File 2: 23 instructions differ (saved registers), so File 2 still links its assembly.
-   File 1 only. */
-u8 find_compatible_partner_id(DrawObjFull *obj, u8 w) {
+/* Which carried item reloads weapon w: the fullest ammunition that holds more than the weapon does, else the
+   fullest box that combines with it; File 2 lets Partner_ChooseCapsuleMedicine pick for the capsule shooters.
+   0 when the weapon is full or nothing fits.
+   Both games. */
+u8 Partner_FindReloadItem(DrawObjFull *obj, u8 w) {
     u8 slots[8];
     s16 have;
     s32 i;
@@ -739,7 +751,9 @@ u8 find_compatible_partner_id(DrawObjFull *obj, u8 w) {
 #endif
 #ifdef VERSION_F2   /* File 2 handles items 0xF to 0x12 apart */
     if (gRoomItems[w].itemId >= 0xF && gRoomItems[w].itemId < 0x13) {
-        return Partner_ChooseCapsuleMedicine(obj, w);
+        /* match: the pick goes through gun, which gives the original its registers */
+        gun = Partner_ChooseCapsuleMedicine(obj, w);
+        return gun;
     }
 #endif
     for (i = 0; i < n; i++) {
@@ -845,9 +859,9 @@ u8 get_single_inventory_priority_byte(DrawObjFull *obj, u8 slot) {
 }
 
 /* With its enemy out of D_0083A1F0's range: the best (get_single_inventory_priority_byte) of the partner's other
-   weapons that can be loaded (find_compatible_partner_id) into *item, 1; else 0.
+   weapons that can be loaded (Partner_FindReloadItem) into *item, 1; else 0.
    Both games. */
-s32 func_008356E0(DrawObjFull *obj, u8 *item) {
+s32 Partner_PickWeaponToReload(DrawObjFull *obj, u8 *item) {
     u8 rank = 0xFF;
     u8 slots[8];
     s32 i;
@@ -877,7 +891,7 @@ s32 func_008356E0(DrawObjFull *obj, u8 *item) {
     for (i = 0; i < n; i++) {
         u8 *p = &slots[i];
         if (*p != 0 && *p != obj->handItem) {
-            u8 w = find_compatible_partner_id(obj, *p);
+            u8 w = Partner_FindReloadItem(obj, *p);
             if (w != 0) {
                 if ((u8)obj->dangerEnemy != 0xFF && gRoomItems[*p].count > D_0023B980[obj->character]) {
                     continue;
@@ -903,7 +917,7 @@ s32 func_008356E0(DrawObjFull *obj, u8 *item) {
    0x135 or 0x20) into *item: 1 to change to it, 2 an empty one it keeps in hand at the range of its
    enemy (D_0083A290), 0 none.
    Both games. */
-s32 select_single_current_inventory_item(DrawObjFull *obj, u8 *item) {
+s32 Partner_ChooseWeapon(DrawObjFull *obj, u8 *item) {
     u8 slots[8];
     RangeBits bits;
     f32 dist;
@@ -928,7 +942,7 @@ s32 select_single_current_inventory_item(DrawObjFull *obj, u8 *item) {
     }
 #endif
     *item = obj->handItem;
-    if ((s8)func_008356E0(obj, item) != 0) {
+    if ((s8)Partner_PickWeaponToReload(obj, item) != 0) {
         return 1;
     }
 #ifdef VERSION_F2

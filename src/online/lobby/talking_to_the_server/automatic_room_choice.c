@@ -1,4 +1,4 @@
-/* BOTH GAMES | online > lobby > talking to the server > automatic_room_choice.c */
+/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > talking to the server > automatic_room_choice.c */
 /* NETWK.BIN: the automatic room choice, which looks through the plazas, lobbies and rooms for a room to join.
  * Start at service_auto_room_flow, which runs it each frame while nothing else holds the screen.
  *
@@ -9,17 +9,18 @@
 #include "netwk_browser.h"
 #include "netwk_front.h"
 #include "netwk_ver.h"
+#include "online_lobby_keyboard_decls.h"
+#include "engine_drawing_decls.h"
+#include "automatic_room_choice_decls.h"
 
-void request_dir2_then_join_option();
 void dispatch_auto_room_search();
-void func_005D2210();
-s32 func_00542890(void *);
+void AutoRoom_RunFrame();
 void dispatch_auto_room_flow(u8 *);
 
 /* Each frame while nothing else holds the screen: runs the automatic room choice.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void service_auto_room_flow(u8 *w) {
-    if (func_00542890(w) == 0) {
+    if (FrontEnd_HandleRequests(w) == 0) {
         switch (((s8 *)w)[1]) {
         case 0:
             dispatch_auto_room_flow(w);
@@ -29,13 +30,8 @@ void service_auto_room_flow(u8 *w) {
 }
 
 #ifdef VERSION_F2
-void LobbyList_StepChoose();
-void softkbd_try_open(void);
-s32 run_chat_line(void);
 void Room_StepEnterPickedLobby(u8 *);
-void RoomEntry_Run();
 void Room_RunWaiting(u8 *, s32);
-void func_005D2B80();
 /* Runs the stage of the automatic room choice that its work says.
    File 2 only. */
 void dispatch_auto_room_flow(u8 *o) {
@@ -71,46 +67,41 @@ void dispatch_auto_room_flow(u8 *o) {
 }
 #else
 /* Runs the stage of the automatic room choice that its work says.
-   File 1 only. */
+   File 1 JP/US only. */
 void dispatch_auto_room_flow(u8 *o) {
     switch (*(s8 *)(o + 0xe)) {
     case 0:
-        request_dir2_then_join_option(o);
+        LobbyList_Step(o);
         break;
     case 1:
         dispatch_auto_room_search(o);
         break;
     case 2:
-        func_005D2210(o);
+        AutoRoom_RunFrame(o);
         break;
     }
 }
 #endif
 
-void Loading_DrawPicture(void);
-void initialize_thirty_rooms_and_start_browse(u8 *);
-void QuickEntry_PickRoom();
-void func_005D1AE0(u8 *);
-void func_005D1CC0(u8 *);
-void show_notice_then_return_to_menu();
+void PlazaList_Request(u8 *);
 
 /* Shows the status and runs the step of the room search: list thirty rooms, pick one, then join it.
-   File 1 only. */
+   File 1 JP/US only. */
 void dispatch_auto_room_search(u8 *w) {
     Loading_DrawPicture();
     w[0x44A] = 1;
     switch (*(s8 *)(w + 0xF)) {
     case 0:
-        initialize_thirty_rooms_and_start_browse(w);
+        PlazaList_Request(w);
         break;
     case 1:
         QuickEntry_PickRoom(w);
         break;
     case 2:
-        func_005D1AE0(w);
+        QuickEntry_Enter(w);
         break;
     case 3:
-        func_005D1CC0(w);
+        QuickEntry_MakeRoom(w);
         break;
     case 4:
         show_notice_then_return_to_menu(w);
@@ -118,23 +109,19 @@ void dispatch_auto_room_search(u8 *w) {
     }
 }
 
-void func_005D22C0();
-void func_005D2570();
-void do_nothing_a();
-void leave_joined_room_after_fade();
-void update_lobby_avatars(void);
+void AutoRoom_StartMatch();
 
 /* Each frame while nothing else holds the screen: runs the step after the room was joined, then updates the lobby's
    players.
-   File 1 only. */
-void func_005D2210(u8 *w) {
-    if (func_00542890(w) == 0) {
+   File 1 JP/US only. */
+void AutoRoom_RunFrame(u8 *w) {
+    if (FrontEnd_HandleRequests(w) == 0) {
         switch (*(s8 *)(w + 0xF)) {
         case 0:
-            func_005D22C0(w);
+            MatchStart_Run(w);
             break;
         case 1:
-            func_005D2570(w);
+            AutoRoom_StartMatch(w);
             break;
         case 2:
             do_nothing_a(w);
@@ -147,12 +134,9 @@ void func_005D2210(u8 *w) {
     }
 }
 
-s32 cnLbc_CheckInFloorOrder(s32);
-int cnLBS_MatchStart();
-
 /* Starts the match from the joined room, then waits before starting over.
-   File 1 only. */
-void func_005D2570(s8 *w) {
+   File 1 JP/US only. */
+void AutoRoom_StartMatch(s8 *w) {
     switch (w[0x10]) {
     case 0:
         w[0x10]++;

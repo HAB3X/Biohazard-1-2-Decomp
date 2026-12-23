@@ -4,19 +4,13 @@
 #include "capcom/types_4.h"
 #include "netwk_front.h"
 #include "netwk_f2.h"
-
-extern u8 D_0062DCEA[], D_0062DCEB[];
-
-s32 input_pressed(s32);
-s32 input_confirm_pressed(void);
-s32 input_cancel_pressed(void);
-void request_bank12_sound_by_event(s32);
-void request_modal_close_by_id_or_all_marker(s32);
-void create_predefined_modal_text_callback(s32);
-void create_modal_with_choice_cursor(s32, void *);
-void begin_resource_root_switch(s32);
-s32 service_resource_root_switch(void);
-void start_music_if_idle(s32);
+#include "keyboard_functions.h"
+#include "netwk_f2_screens.h"
+#include "netwk_message_boxes.h"
+#include "engine_files_and_disc_decls.h"
+#include "online_lobby_menus_decls.h"
+#include "lobby_friends_and_mail_f2_decls.h"
+#include "class_question_f2_decls.h"
 
 /* Asks the question about the floor's class (kind picks the wording) by pad or keyboard, then runs
    begin_resource_root_switch and shows its result; returns 1 to enter, -1 to give up, 0 while asking.
@@ -36,12 +30,13 @@ s32 FloorEntry_AskQuestion(NetF2Work *w, s32 kind) {
         }
         break;
     case 1:
-        if (input_pressed(0x40004) != 0 || D_0062DCEA[0] == 0x50 || (D_0062DCEA[0] == 0x2B && (D_0062DCEB[0] & 0x22))) {
+        if (input_pressed(0x40004) != 0 || gNetUsbKey[0] == 0x50 ||
+            (gNetUsbKey[0] == 0x2B && (gNetUsbMods[0] & 0x22))) {
             if (w->yesNoCursor != 0) {
                 request_bank12_sound_by_event(0);
             }
             w->yesNoCursor = 0;
-        } else if (input_pressed(0x80008) != 0 || D_0062DCEA[0] == 0x4F || D_0062DCEA[0] == 0x2B) {
+        } else if (input_pressed(0x80008) != 0 || gNetUsbKey[0] == 0x4F || gNetUsbKey[0] == 0x2B) {
             if (w->yesNoCursor == 0) {
                 request_bank12_sound_by_event(0);
             }

@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > message.h */
 #ifndef MESSAGE_H
 #define MESSAGE_H
 
@@ -167,7 +168,7 @@ typedef struct {
     u8 unk1182[0x118C - 0x1182];
     s32 flags;          /* 0x118C: 1 unk117C set, 2 placed */
     u8 unk1190[0x1198 - 0x1190];
-    s32 taken;          /* 0x1198: claimed by Msg_ClaimThingSlot */
+    s32 taken;          /* 0x1198: claimed by Msg_ClaimActorSlot */
     s32 unk119C;        /* 0x119C */
 } MsgThing;
 

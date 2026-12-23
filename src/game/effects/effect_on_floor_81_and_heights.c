@@ -8,11 +8,10 @@
 #include "item.h"
 #include "effect_parts.h"
 #include "gamedecl.h"
+#include "alpha_hunter_actions.h"
+#include "game_effects_decls.h"
 
-extern f32 D_0070E4C0[4];
 
-Obj250L *Effect_SpawnSurfaceEffect(DrawObjFull *owner, s32 kind, f32 *ofs);
-f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_f2.c. */
 /* Makes effect kind on the floor under pos when that floor is of kind 0x81; scale (when given)
@@ -37,7 +36,7 @@ void Effect_SpawnSurfaceEffectOnFloor(u8 *pos, f32 *scale, s32 kind) {
 
 /* Keeps the height of a thing of kind 0 to 3 in the table of recorded heights.
    Both games. */
-void Effect_RecordHeight(Thing *t) {
+void Effect_RecordHeight(Actor *t) {
     if (t->kind < 4) {
         D_0070E4C0[t->kind] = t->pos[1];
     }

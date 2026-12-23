@@ -7,29 +7,13 @@
 #include "demoui.h"
 #include "object.h"
 #include "collection_f2.h"
-
-extern u8 D_00311D55[];
-extern u8 D_00311D53[];
-extern u8 D_00311D38[];
-extern u32 D_003130BC[];
-extern u32 D_00312758[];
-extern u8 gSystemSave[];         /* the system save */
-
-/* The files that unlock things (id 999 ends the list). */
-typedef struct {
-    u16 id;
-    u8 unk2[0xA];
-} UnlockFile;               /* 0xC */
-extern UnlockFile D_0035A080[];
-
-/* The unlockable list of the second screen. */
-typedef struct {
-    u16 unk0;
-    u16 n;                  /* 0x2 */
-    u16 unk4;
-    s16 id;                 /* 0x6 */
-} UnlockItem;
-extern UnlockItem D_00565450[];
+#include "shared_decls.h"
+#include "menus_collection_types.h"
+#include "src/engine/memory_cards/save_work.h"
+#include "menus_collection_decls.h"
+#include "menus_title_screen_decls.h"
+#include "lobby_rooms_and_floors_f2_decls.h"
+#include "menus_collection_f2_decls.h"
 
 /* Copies the second list's row i's two texts into the screen's.
    File 2 only. */
@@ -46,10 +30,10 @@ void func_0054D140(u8 *w, u32 i) {
 
 /* Marks entry i's picture as unlocked in the picture table.
    File 2 only. */
-void func_0054D770(u32 i) {
+void Collection_UnlockPicture(u32 i) {
     CollectionEntry *e;
 
-    if (i < gCollectionWork->unk224C) {
+    if (i < gCollectionWork->entryCount) {
         e = gCollectionWork->unk2248;
         e += i;
         D_00311D38[e->items[0]] |= (u8)(1 << (e->items[1] - 1));
@@ -67,7 +51,7 @@ void CollectionEntry_MarkUnlockedFiles(u32 i) {
     u8 *p;
     u8 id;
 
-    if (i < gCollectionWork->unk224C) {
+    if (i < gCollectionWork->entryCount) {
         e = gCollectionWork->unk2248;
         e += i;
         n = e->n;
@@ -98,11 +82,11 @@ void func_0054D8F0(s32 bits) {
     D_00311D53[0] |= (u8)bits;
 }
 
-/* Sets flag n in both of the two unlock flag tables.
-   File 2 only. */
 #pragma push
 #pragma optimization_level 4    /* match: at the file's level the bit and the addresses are set up in another order */
-void func_0054D910(s32 n) {
+/* Sets flag n in both of the two unlock flag tables.
+   File 2 only. */
+void Unlock_SetFlag(s32 n) {
     s32 w = n >> 5;
     u32 bit = 1 << (n % 32);
 
@@ -136,7 +120,7 @@ void UnlockList_Build(ShopWork *l) {
         it = &D_00565450[i];
         if (Collection_IsFlagSet(3, it->n) != 0) {
             l->shown[n].id = it->id;
-            l->shown[n].unk2 = 0;
+            l->shown[n].setting = 0;
             if (i == l->sel) {
                 l->pick = n;
             }

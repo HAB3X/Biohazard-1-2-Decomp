@@ -33,17 +33,17 @@ s32 flPS2AddVramList(TexEntry *after, FlTexture *t) {
             return 0;
         }
         flPS2ChainVramWork(after, w);
-        a = t->align - 1;
+        a = t->block_align - 1;
         addr = ~a & (a + (after->addr + after->size));
     }
-    t->vram = addr;
-    t->inVram = 1;
+    t->tbp = addr;
+    t->vram_on_flag = 1;
     w->tex = t;
-    w->flags = t->flags;
-    w->owner = t->owner;
+    w->flags = t->desc;
+    w->owner = t->flag;
     w->addr = addr;
-    w->size = t->blocks;
-    w->align = t->align;
+    w->size = t->block_size;
+    w->align = t->block_align;
     return 1;
 }
 
@@ -59,7 +59,7 @@ s32 flPS2RewriteVramList(TexEntry *at, FlTexture *t) {
         at->addr = flPs2State.vramNext;
     } else {
         if (at->next != NULL) {
-            while (at->next->addr - at->addr < t->blocks) {
+            while (at->next->addr - at->addr < t->block_size) {
                 flPS2PushVramWork(at->next);
                 if (at->next == NULL) {
                     break;
@@ -68,16 +68,16 @@ s32 flPS2RewriteVramList(TexEntry *at, FlTexture *t) {
         }
     }
     if (at->tex != NULL) {
-        at->tex->inVram = 0;
-        at->tex->owner = 4;
+        at->tex->vram_on_flag = 0;
+        at->tex->flag = 4;
     }
-    t->vram = at->addr;
-    t->inVram = 1;
+    t->tbp = at->addr;
+    t->vram_on_flag = 1;
     at->tex = t;
-    at->flags = t->flags;
-    at->owner = t->owner;
-    at->size = t->blocks;
-    at->align = t->align;
+    at->flags = t->desc;
+    at->owner = t->flag;
+    at->size = t->block_size;
+    at->align = t->block_align;
     return 1;
 }
 

@@ -3,13 +3,10 @@
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/aqcmd02.c. */
 #include "capcom/aqcmd.h"
+#include "collection_f2.h"
+#include "online_connection_decls.h"
 
 /* A command as it arrives. */
-int CngNet_MSG_ReadU16();
-int CngNet_MSG_ReadU8();
-u32 CngNet_MSG_ReadU32();
-int CngNet_MSG_Read();
-void *memcpy(void *, const void *, u32);
 AQNODE *AQGetFreeNode(AQLIST *l);
 s32 AQListHasRoom(AQUNIT *u, u8 flag);
 
@@ -18,7 +15,6 @@ void MakePointerList(AQNODE **v, AQLIST *l);
 void UpdateAQcommandList(AQLIST *l, AQNODE **v);
 void AQQuickSort(AQNODE **v, int n);
 void AQQuickSortSub(AQNODE **v, int lo, int hi);
-void AQSwap(AQNODE **a, AQNODE **b);
 
 /* AQGetFreeNode: online packet queue, get free node.
    The first free node of the list's pool, 0 when there is none. Each node is esize + 8 bytes: prev and next, then
@@ -138,7 +134,7 @@ s32 AQListHasRoom(AQUNIT *u, u8 flag) {
    Both games. */
 // src: MH1 0x0022F4F0
 void CngNetAQcommandSort(AQLIST *l) {
-    AQNODE *v[0x100];
+    AQNODE *v[256];
 
     MakePointerList(v, l);
     AQQuickSort(v, l->count);

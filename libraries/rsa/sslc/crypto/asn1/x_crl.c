@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > crypto > asn1 > x_crl.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > asn1 > x_crl.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x_crl.c).
    X509_REVOKED_seq_cmp: orders revoked entries by their position in the list. */
 

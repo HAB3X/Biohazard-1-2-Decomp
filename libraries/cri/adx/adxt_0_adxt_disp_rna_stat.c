@@ -13,8 +13,8 @@ extern char stat_4d_ttl_4d[];
 // src: DW4 src/cri/adxt.c adxt_disp_rna_stat
 void adxt_disp_rna_stat(AdxtObj *adxt) {
     Ps2Rna *rna = adxt->rna;
-    void *sjrmt = PS2RNA_GetSjRmt(rna, 0);
-    SfdSj *sjuni = PS2RNA_GetSjUni(rna, 0);
+    void *sjrmt = PS2RNA_GetSjiop(rna, 0);
+    SfdSj *sjuni = PS2RNA_GetSjtmp(rna, 0);
     int ntmp1 = sjuni->vtbl->getNumData(sjuni, SJ_LIN_DATA);
     int ntmp0 = sjuni->vtbl->getNumData(sjuni, SJ_LIN_FREE);
     int niop1 = SJRMT_GetNumData(sjrmt, SJ_LIN_DATA);

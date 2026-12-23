@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > alpha_hunter.h */
 #ifndef ALPHA_HUNTER_H
 #define ALPHA_HUNTER_H
 

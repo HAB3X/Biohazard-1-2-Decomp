@@ -6,12 +6,18 @@
 #include "options.h"
 #include "object.h"
 #include "model.h"
+#include "collection_f2.h"
+#include "game_setup.h"
+#include "engine_controllers_and_keyboard_decls.h"
+#include "engine_decls.h"
+#include "engine_files_and_disc_decls.h"
+#include "engine_starting_up_decls.h"
+#include "shared_decls.h"
+#include "src/game/game_flow/room_change/game_phases.h"
+#include "partner_ai_file2.h"
+#include "charload_decls.h"
 
-void flSetRenderState(s32 cmd, u32 arg);
-void set_current_asset_registry_key(s32 base);
-void load_texture_list_file(u32 arg, s32 id);
 s32 load_model_by_file_name(u32 arg, s32 id, Slot1468 *m, u32 flags);
-u8 *record_pool_reserve(s32 count, s32 owner);
 
 extern u8 D_003BB520[][0x824];      /* per character: what they hold (byte 0: loaded) */
 extern Slot1468 gCharacterModelSlots[];
@@ -23,13 +29,7 @@ typedef struct {
 } Unk3559A0;
 
 extern Unk3559A0 D_003559A0[];
-extern s32 gAssetKeyBase;
-void load_model_materials(Slot1468 *m, void *model, s16 *tex);
-void func_001B1D30(Slot1468 *m);
-void load_model_parts(Slot1468 *m, void *model, u8 mode);
 void load_model_motion_by_id(s32 id, Slot1468 *m, void *motion);
-char *build_texture_file_name(s32 id, u32 arg, s32 mode, s32 high);
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
 extern u8 *gTextureLoadBuffer;      /* the load buffer */
 extern char D_00238098[];   /* ".AMO" */
 extern char D_002380A0[];   /* ".AHI" */
@@ -49,26 +49,12 @@ typedef struct {
 extern EffectData D_00363950;
 extern Slot1468 D_00389750;
 extern Slot1468 D_0039A3D0;
-extern char D_002382D0[];   /* "ef%02d" */
-extern char D_002382E0[];   /* "data\\rom\\etc\\efdata%02d.bin" */
-extern char D_00238300[];   /* "efdata%02d.bin" */
-extern char D_00238218[];   /* "objS%02d" */
-extern char D_002380A8[];
-extern char D_002380B8[];
-extern char D_00238310[];
-extern char D_00238320[];
-extern char D_00238340[];
-extern u16 gOptionsScenario[];        /* (Options) */
 void *texset_find_by_key(u8 group, u16 id);
-void build_model_from_nbd_header(Slot1468 *slot, u8 *file, u8 flags, s16 *tex);
 extern u8 *gOptionsWorkMemory;
-void load_nbd_bundle_by_name(const char *name, Slot1468 *m, s32 id, u32 flags);
 void load_room_object_model(u8 room);
-extern u8 D_0023BE2C;           /* the room texture buffer in use (0/1) */
 extern Slot1468 D_004700F0;     /* (Room + 0x60) */
 extern u8 D_00470090[];         /* Room */
 extern Slot1468 D_0038E774;
-void load_room_nbd_bundle(u8 room, u8 a, u8 b);
 
 /* The room's effects (e%03d%02d%02d.bin): {n1, n1 * 8 bytes} {n2, n2 * 12} {n3, n3 * 0x30} and
    the rest for RoomData_CopyThreeTables; the object model (D_0038E774) draws them. */
@@ -82,33 +68,9 @@ typedef struct {
 } RoomEffects;
 
 extern RoomEffects D_0036397C;
-extern Slot1468 *D_00363994;    /* (D_0036397C.model) */
-extern u8 D_00363910[];
-extern u8 D_003632F0[];
-extern u8 D_00363310[];
-extern u8 D_0037B9B0[];
-extern char *D_0023A0F8;
-extern char D_00238230[];   /* "%sr%03d\\e%03d%02d%02d.bin" */
-extern char D_00238250[];   /* "e%03d%02d%02d.bin" */
-extern char D_00238270[];   /* "ROOM EFFECT OVER!! (num %d)" */
-extern char D_00238290[];   /* "ROOM EFFECT OVER!! (size %x)" */
-extern char D_002382B0[];   /* "    ARE U OK?" */
-extern char D_002382C0[];   /* "   PUSH START" */
-extern s16 D_0023BB98;          /* debug checks */
 extern u32 gCtrl[];        /* (pad 1: buttons) */
-s32 read_room_file(const char *name, void *buf);
-void update_player_ctrls(void);
-void set_background_colour(s32 a);
-void printf_at_in_color(s32 x, s32 y, s32 color, s32 a, const char *fmt, ...);
-void Frame_RunSystemFrames(s32 a);
 void RoomData_CopyThreeTables(void *data, RoomEffects *fx, u8 *out);
 void load_room_effects(u8 room, u8 a, u8 b);
-extern char D_002380C0[]; /* "%03d%02d%02d.bin" */
-extern char D_002380E0[]; /* "DATA\\ROM\\MODEL\\ST_HIT\\r%03d\\w%s" */
-extern char D_00238100[]; /* "w%s" */
-extern char D_00238110[]; /* "DATA\\ROM\\MODEL\\ST_HIT\\r%03d\\g%s" */
-extern char D_00238130[]; /* "g%s" */
-extern u8 *D_003065FC[]; /* (Options) */
 void initialize_and_relocate_collision_grid(u8 *walls);
 void initialize_and_relocate_floor_grid_b(u8 *ground);
 s32 load_room_collision_files(u8 room, u8 a, u8 b);
@@ -220,7 +182,7 @@ void load_character_model(DrawObjFull *obj, u8 kind, u8 costume) {
    model up (1), the .AHI file its motion (2). The sum of what was loaded.
    Both games. */
 s32 load_model_by_file_name(u32 arg, s32 id, Slot1468 *m, u32 flags) {
-    char path[0x100];
+    char path[256];
     s32 loaded = 0;
     char *name;
     u8 *buf;
@@ -282,7 +244,7 @@ void decode_motion_file_20_groups(u16 *file, void *set, s32 size, s32 a);
 /* Loads kind's motion set file into its place unless it is already filled.
    File 2 only. */
 void load_character_motion_set_if_empty(u8 kind) {
-    char name[0x80];
+    char name[128];
     u8 *buf;
     s32 size;
 
@@ -304,7 +266,7 @@ void load_character_motion_set_if_empty(u8 kind) {
    Both games. */
 // src: PAL-SERVER 0x001D0040 GUESS (confidence: high)
 void load_scenario_effects(void) {
-    char name[0x20];
+    char name[32];
     void *p;
     u8 *buf;
     s32 n;
@@ -386,7 +348,7 @@ void load_room_object_textures(u16 room) {
 /* The room's object model (objS%02d, textures 0x2A00).
    File 1 only. */
 void load_room_object_model(u8 room) {
-    char name[0x100];
+    char name[256];
     Slot1468 *m;
 
     set_current_asset_registry_key(0x2A00);
@@ -444,17 +406,19 @@ void load_room_objects(u8 room, u8 a, u8 b) {
 }
 #pragma pop
 
-#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
-   differently from the original */
+#ifdef NON_MATCHING /* 90 of 233 words differ: the original keeps &D_0036397C in s4 for its members (here they are
+   reached absolutely) and allocates the saved registers otherwise. The 272-byte name gives the original's frame. */
 /* Reads the room's effects file (e%03d%02d%02d.bin) into a RoomEffects block; prints "ROOM EFFECT OVER!!" when it is
    too big.
    Both games. */
 void load_room_effects(u8 room, u8 a, u8 b) {
-    char name[0x100];
+    char name[272];
     s32 *p;
     u32 size;
     s32 n1;
     s32 n3;
+    RoomEffects *e;
+    Slot1468 *m;
 
     set_current_asset_registry_key(D_0023BE2C * 0x30 + 0x2100);
     flSetRenderState(0x15, 0);
@@ -464,18 +428,20 @@ void load_room_effects(u8 room, u8 a, u8 b) {
     flSetRenderState(0xC, 0);
     flSetRenderState(0x66, 1);
     flSetRenderState(2, 0);
+    m = &D_0038E774;
     if (gOptions.useArchives == 0) {
-        D_0038E774.buf = record_pool_reserve(0x400, 7);
-        D_0038E774.unk818 = NULL;
-        load_model_by_file_name((room << 16) | (a << 8) | b, -1, &D_0038E774, 2);
+        m->buf = record_pool_reserve(0x400, 7);
+        m->unk818 = NULL;
+        load_model_by_file_name((room << 16) | (a << 8) | b, -1, m, 2);
     }
     D_00363994 = &D_0038E774;
-    D_0036397C.model = &D_0038E774;
-    D_0036397C.n1 = 0;
+    e = &D_0036397C;
+    e->model = &D_0038E774;
+    e->n1 = 0;
     p = (s32 *)(gOptionsWorkMemory + 0x200000);
-    D_0036397C.n3 = 0;
-    D_0036397C.n2 = 0;
-    memset(name, 0, sizeof(name));
+    e->n3 = 0;
+    e->n2 = 0;
+    memset(name, 0, 0x100);
     if (gOptions.useArchives == 0) {
         sprintf(name, D_00238230, D_0023A0F8, gOptions.scenario, gOptions.scenario,
             gOptions.room, gOptions.roomVariant);
@@ -490,9 +456,9 @@ void load_room_effects(u8 room, u8 a, u8 b) {
     n1 = *p++;
     memcpy(D_00363910, p, n1 * 8);
     p = (s32 *)((u8 *)p + ((n1 * 8) & ~3));
-    D_0036397C.n2 = *p++;
-    memcpy(D_003632F0, p, D_0036397C.n2 * 12);
-    p = (s32 *)((u8 *)p + ((D_0036397C.n2 * 12) & ~3));
+    e->n2 = *p++;
+    memcpy(D_003632F0, p, e->n2 * 12);
+    p = (s32 *)((u8 *)p + ((e->n2 * 12) & ~3));
     n3 = *p++;
     if (D_0023BB98 != 0) {
         if (n3 > 0x20 || size > 0x8000) {
@@ -512,9 +478,9 @@ void load_room_effects(u8 room, u8 a, u8 b) {
         set_background_colour(0);
     }
     memcpy(D_00363310, p, n3 * 0x30);
-    RoomData_CopyThreeTables((u8 *)p + ((n3 * 0x30) & ~3), &D_0036397C, D_0037B9B0);
-    D_0036397C.n1 = n1;
-    D_0036397C.n3 = n3;
+    RoomData_CopyThreeTables((u8 *)p + ((n3 * 0x30) & ~3), e, D_0037B9B0);
+    e->n1 = n1;
+    e->n3 = n3;
 }
 #endif
 
@@ -562,58 +528,59 @@ void load_held_item_model(u8 held, u8 model) {
     }
 }
 
-#ifdef NON_MATCHING /* 1 word off: the original loads 1 into the result (li); ++ is what keeps the registers */
-/* Both games. */
+/* Loads a room's two collision files, the walls and then the floor, from loose files or the archive into the buffer
+   at D_003065FC[0], and sets each up; returns 1 for the walls plus 2 for the floor.
+   Both games. */
 // src: PAL-SERVER 0x001CD160 GUESS (confidence: high)
 s32 load_room_collision_files(u8 room, u8 a, u8 b) {
-    char id[0x100];
-    char name[0x100];
-    u8 *buf;
-    u32 off;
+    char id[256];
+    char name[256];
+    u8 *walls;
     s32 r;
+    u32 off;
+    u8 *floor;
     s32 n;
 
     sprintf(id, D_002380C0, room, a, b);
     r = 0;
     off = 0;
-    buf = D_003065FC[0];
+    walls = D_003065FC[0];
     /* match: each pair of branches ends in one shared block, reached by goto from the other. */
     if (gOptions.useArchives == 0) {
         sprintf(name, D_002380E0, room, id);
-        n = gfx_decode_image_dispatch(name, buf, 1, 0);
+        n = gfx_decode_image_dispatch(name, walls, 1, 0);
         if (n > 0) {
             off = (n + 0x3F) & ~0x3F;
-            goto walls;
+            goto set_up_walls;
         }
     } else {
         sprintf(name, D_00238100, id);
-        n = read_room_file(name, buf);
+        n = read_room_file(name, walls);
         if (n > 0) {
             off = (n + 0x3F) & ~0x3F;
-        walls:
-            initialize_and_relocate_collision_grid(buf);
-            r++;
+        set_up_walls:
+            initialize_and_relocate_collision_grid(walls);
+            r = 1;
         }
     }
-    buf += off;
+    floor = walls + off;
     if (gOptions.useArchives == 0) {
         sprintf(name, D_00238110, room, id);
-        n = gfx_decode_image_dispatch(name, buf, 1, 0);
+        n = gfx_decode_image_dispatch(name, floor, 1, 0);
         if (n > 0) {
-            goto floor;
+            goto set_up_floor;
         }
     } else {
         sprintf(name, D_00238130, id);
-        n = read_room_file(name, buf);
+        n = read_room_file(name, floor);
         if (n > 0) {
-        floor:
-            initialize_and_relocate_floor_grid_b(buf);
+        set_up_floor:
+            initialize_and_relocate_floor_grid_b(floor);
             r += 2;
         }
     }
     return r;
 }
-#endif
 
 /* Loads a room's paired data files (collision data).
    Both games. */
@@ -623,7 +590,7 @@ void room_collision_load_adapter(u8 room, u8 a, u8 b) {
    1 when it was built. */
 /* Both games. */
 s32 load_held_item_model_file(s32 model, s32 kind, Slot1468 *slot, s32 flags) {
-    char path[0x100];
+    char path[256];
     char *file;
     u8 *texSet;
     u8 *buf;
@@ -667,8 +634,8 @@ s32 load_held_item_model_file(s32 model, s32 kind, Slot1468 *slot, s32 flags) {
    buffers.
    Both games. */
 void load_file_list_screen_model(void) {
-    char model[0x20];
-    char picture[0x20];
+    char model[32];
+    char picture[32];
     EffectData *screen;
     Slot1468 *slot;
     s32 language;
@@ -718,7 +685,7 @@ void load_model_picture_sets(u8 *data);
 /* Loads model n (by number, or by name when the named files are in use) into its slot, then its picture file.
    File 2 only. */
 void load_object_model_with_pictures(u8 n) {
-    char path[0x100];
+    char path[256];
     Slot1468 *m;
     u8 *load;
 

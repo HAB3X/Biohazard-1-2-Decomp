@@ -299,7 +299,6 @@ extern char D_002234A8[];
 extern char D_002234B8[];
 extern char D_002234C8[];
 extern unsigned int gPadButtonBits[];
-extern unsigned int D_00223830[];
 extern unsigned int D_00223890[];
 extern char D_00224298[];
 extern char D_002242A8[];
@@ -322,7 +321,6 @@ extern char D_00232358[];
 extern char D_002323A8[];
 extern char D_00234678[];
 extern char D_00234C68[];
-extern unsigned int D_00234E10[];
 extern char D_00237F28[];
 extern char kTexSuffix[];
 extern char D_00238008[];
@@ -990,9 +988,9 @@ unsigned int Vu1Pkt_PointFadeFogScrollView();
 unsigned int Vu1Pkt_PointFadeScrollView();
 unsigned int Vu1Pkt_Scroll();
 void complete_hdd_install();
-void convert_movie_timecode_with_24_base_minute_correction_candidate();
-void convert_movie_timecode_with_30_base_minute_correction_candidate();
-void convert_movie_timecode_with_60_base_minute_correction_candidate();
+void convert_timecode_24_base();
+void convert_timecode_30_base();
+void convert_timecode_60_base();
 void copy_disc_files_to_hdd();
 extern unsigned char empty_locale[];
 void format_and_mount_hdd_partition();
@@ -1005,7 +1003,7 @@ void htCiExecServer();
 int htCiGetNumTr();
 int htCiGetSctLen();
 int htCiGetStat();
-int htCiIsExistFileOnHost();
+int htCiIsExistFile();
 int htCiOptFn1();
 int htCiReqRd();
 void htCiStopTr();
@@ -1048,7 +1046,7 @@ void mwSfdSetOutVol();
 void mwSfdStartMem();
 void mwSfdStartSj();
 void mwSfdStop();
-void mwsfsvr_VsyncProc();
+void mwSfdVsync();
 void pick_hdd_install_layout();
 void service_room_sound_retrigger();
 void service_room_sound_spatial();
@@ -1103,7 +1101,7 @@ unsigned int htci_vtbl[2] = {
 unsigned int D_00200028[18] = {
     (unsigned int)htCiReqRd, 0x00000000U, (unsigned int)htCiStopTr, (unsigned int)htCiGetStat,
     (unsigned int)htCiGetSctLen, 0x00000000U, (unsigned int)htCiGetNumTr, 0x00000000U,
-    (unsigned int)htCiIsExistFileOnHost, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
+    (unsigned int)htCiIsExistFile, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
     0x00000000U, 0x00000000U, (unsigned int)htCiOptFn1, 0x00000000U,
 };
 
@@ -1120,7 +1118,7 @@ unsigned int sjrmt_build[4] = {
 };
 
 unsigned int mwsfd_if[18] = {
-    0x00000000U, 0x00000000U, 0x00000000U, (unsigned int)mwsfsvr_VsyncProc, (unsigned int)mwPlyExecSvrHndl,
+    0x00000000U, 0x00000000U, 0x00000000U, (unsigned int)mwSfdVsync, (unsigned int)mwPlyExecSvrHndl,
     (unsigned int)mwSfdDestroy, (unsigned int)mwPlyStartFname, (unsigned int)mwSfdStop,
     (unsigned int)mwSfdGetStat, (unsigned int)mwSfdGetTime, (unsigned int)mwSfdPause,
     (unsigned int)mwSfdSetOutVol, (unsigned int)mwSfdGetOutVol, (unsigned int)mwSfdSetOutPan,
@@ -2432,13 +2430,13 @@ unsigned int D_00222598[6] = {
 
 unsigned int sftim_tc2time[18] = {
     0x00000000U, 0x00000000U, (unsigned int)sftim_Tc2Time23N,
-    (unsigned int)convert_movie_timecode_with_24_base_minute_correction_candidate,
+    (unsigned int)convert_timecode_24_base,
     (unsigned int)sftim_Tc2TimeN, (unsigned int)sftim_Tc2TimeN, (unsigned int)sftim_Tc2TimeN,
     (unsigned int)sftim_Tc2TimeN, (unsigned int)sftim_Tc2Time29N,
-    (unsigned int)convert_movie_timecode_with_30_base_minute_correction_candidate,
+    (unsigned int)convert_timecode_30_base,
     (unsigned int)sftim_Tc2TimeN, (unsigned int)sftim_Tc2TimeN, (unsigned int)sftim_Tc2TimeN,
     (unsigned int)sftim_Tc2TimeN, (unsigned int)sftim_Tc2Time59N,
-    (unsigned int)convert_movie_timecode_with_60_base_minute_correction_candidate,
+    (unsigned int)convert_timecode_60_base,
     (unsigned int)sftim_Tc2TimeN, (unsigned int)sftim_Tc2TimeN,
 };
 
@@ -2536,9 +2534,6 @@ unsigned int gPadButtonBits[28] = {
     0x00000000U,
 };
 
-unsigned int D_00223830[8] = {
-    0x0018AFE4U, 0x0018B0B0U, 0x0018B1A4U, 0x0018B374U, 0x0018B3F4U, 0x0018B4A0U, 0x00000000U, 0x00000000U,
-};
 
 unsigned int D_00223890[8] = {
     0x0018CDB0U, 0x0018CDB0U, 0x0018CE28U, 0x0018CDB0U, 0x0018CDB0U, 0x0018CDB0U, 0x00000000U, 0x00000000U,
@@ -2617,11 +2612,6 @@ unsigned int gCardTagSlot[2] = {
 char gSaveIconPackName[24] = "CNICON.BIN";
 
 char D_00234C68[24] = "Conexant";
-
-unsigned int D_00234E10[12] = {
-    0x001CDDA4U, 0x001CDCE4U, 0x001CDD14U, 0x001CDD40U, 0x001CDD6CU, 0x001CDDA4U, 0x001CDDA4U, 0x001CDDA4U,
-    0x001CDDA4U, 0x001CDDA4U, 0x00000000U, 0x00000000U,
-};
 
 char D_00237F28[24] = "DATA\\ROM\\TEX\\";
 

@@ -1,9 +1,10 @@
+/* BOTH GAMES | include > relation.h */
 #ifndef RELATION_H
 #define RELATION_H
 
 #include "common.h"
 
-/* How one character stands to another (game/relations.c fills these each frame). */
+/* How one character stands to another (filled each frame). */
 typedef struct {
     f32 dist;           /* 0x0 */
     s16 angle;          /* 0x4 */

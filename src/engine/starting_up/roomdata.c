@@ -3,11 +3,9 @@
    and handed to it. */
 #include "common.h"
 #include "options.h"
+#include "collection_f2.h"
+#include "gamedecl.h"
 
-void *memset(void *p, s32 c, u32 n);
-s32 sprintf(char *dst, const char *fmt, ...);
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
-s32 read_room_file(const char *name, void *buf);
 void flMemcpy(void *dst, const void *src, s32 n);
 char D_00238590[] = "%s/r%03d%02d%02d.rdt";
 char D_002385A8[] = "data/rdt";
@@ -18,20 +16,18 @@ typedef struct {
     s32 part;           /* 0x4: (99: none) */
     s32 slot;           /* 0x8: where it is copied, 0 or 1 (99: not) */
     s32 call;           /* 0xC: 0 fn(copy 0, size), 1 fn(copy 1), 2 fn(copy 0, copy 1), 99 fn(), 999 end */
-} RoomPart;
+} RoomDataRoomPart;
 
-extern RoomPart D_00218F20[];
+extern RoomDataRoomPart D_00218F20[];
 void load_relocate_dispatch_room_sections(void);
 char D_00238728[] = "%s/dm%03d.bin";
 char D_00238738[] = "data/edit/eve";
 char D_00238748[] = "dm%03d.bin";
-s32 sprintf(char *s, const char *fmt, ...);
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 size);
 
 /* Reads the current room's RDT file into its buffer and records its size.
    Both games. */
 void read_room_rdt(void) {
-    char name[0x100];
+    char name[256];
     Options *o = &gOptions;
 
     if (gOptions.useArchives == 0) {
@@ -51,7 +47,7 @@ void load_relocate_dispatch_room_sections(void) {
     Options *o = &gOptions;
     u32 *e;
     u32 *parts;
-    RoomPart *p;
+    RoomDataRoomPart *p;
     u32 i;
     u8 **copy1;
     s32 *size1;
@@ -112,7 +108,7 @@ void load_relocate_dispatch_room_sections(void) {
    leaves a zero word.
    Both games. */
 void load_scenario_dm_event_file(s32 mode) {
-    char name[0x80];
+    char name[128];
     Options *o = &gOptions;
     s32 *buf;
     s32 size;

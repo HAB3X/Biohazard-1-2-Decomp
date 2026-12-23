@@ -1,5 +1,5 @@
 /* FILE 1 ONLY | game > player > motion events > motion_set7_events_f1.c */
-/* The sounds and effects of motion set 7 (case 7 of dispatch_actor_ce_effect). */
+/* The sounds and effects of motion set 7 (case 7 of MotionEvents_Dispatch). */
 
 #include "common.h"
 #include "thing.h"

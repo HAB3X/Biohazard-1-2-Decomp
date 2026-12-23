@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > sony > libhttp > scebase64.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scebase64.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp): the base64 coder and decoder.
    From open-bn (MatteoTurri/open-bn, MIT; its licence is in the LICENSE of this library's folder): src/http/scebase64.c. */
 

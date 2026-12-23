@@ -7,15 +7,12 @@
 #include "object.h"
 #include "thing.h"
 #include "game.h"
-extern u8 gEnemySetTimer[];
-extern EnemySet gEnemySets[];
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
-void Enemy_ForgetTargets(Thing *t);
-s32 get_first_room_owner(u16 room);
-void refresh_actor_control_and_snapshot_current_substate_candidate(Thing *t);
+#include "enemy_ai.h"
+#include "enemy_update.h"
+s32 get_first_room_owner(s32 room);
 void Leechman_StartAction(Thing *t, s32 act, s32 step);
 void Leechman_PlayMotion(Thing *t, s32 motion, f32 start);
-s8 tick_actor_animation_tracks_candidate(void *o, f32 speed);   /* a DrawObjFull or a Thing */
+s8 Actor_AdvanceMotionTracks(void *o, f32 speed);   /* a DrawObjFull or a Thing */
 
 /* Action 4, step 5: plays that motion to its end, then goes to action 4, step 0.
    File 1 only. */
@@ -27,7 +24,7 @@ void Leechman_PlayTurnedMotionStep(Thing *o) {
         Leechman_PlayMotion(o, 0x21, 0.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             Leechman_StartAction(o, 4, 0);
         }
         break;
@@ -44,7 +41,7 @@ void Leechman_PlayTurnedOtherWayMotionStep(Thing *o) {
         Leechman_PlayMotion(o, 0x22, 0.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             Leechman_StartAction(o, 4, 0);
         }
         break;
@@ -68,7 +65,7 @@ void Leechman_GetUpStep(Thing *o) {
         gEnemySets[o->set].dead = 0;
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             Leechman_StartAction(o, 1, 0);
             o->act[2] = 0xA;
         }
@@ -93,7 +90,7 @@ void Leechman_GetUpAfterLieStillStep(Thing *o) {
         gEnemySets[o->set].dead = 0;
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             Leechman_StartAction(o, 1, 0);
             o->act[2] = 0xA;
         }
@@ -115,7 +112,7 @@ void Leechman_HoldTurnedStep(Thing *o) {
         o->rot[1] += 0x4000;
         Leechman_PlayMotion(o, 0x21, 0.0f);
         Enemy_ForgetTargets(o);
-        refresh_actor_control_and_snapshot_current_substate_candidate(o);
+        Enemy_StartReactionTimer(o);
         break;
     case 1:
         t = o->timer1 - 1;
@@ -123,7 +120,7 @@ void Leechman_HoldTurnedStep(Thing *o) {
         if (t < 0) {
             Leechman_StartAction(o, 4, 5);
         }
-        tick_actor_animation_tracks_candidate(o, 0.0f);
+        Actor_AdvanceMotionTracks(o, 0.0f);
         break;
     case 5:
         o->act[2] = 1;
@@ -146,7 +143,7 @@ void Leechman_HoldTurnedOtherWayStep(Thing *o) {
         o->rot[1] -= 0x4000;
         Leechman_PlayMotion(o, 0x22, 0.0f);
         Enemy_ForgetTargets(o);
-        refresh_actor_control_and_snapshot_current_substate_candidate(o);
+        Enemy_StartReactionTimer(o);
         break;
     case 1:
         t = o->timer1 - 1;
@@ -154,7 +151,7 @@ void Leechman_HoldTurnedOtherWayStep(Thing *o) {
         if (t < 0) {
             Leechman_StartAction(o, 4, 7);
         }
-        tick_actor_animation_tracks_candidate(o, 0.0f);
+        Actor_AdvanceMotionTracks(o, 0.0f);
         break;
     case 5:
         o->act[2] = 1;
@@ -168,18 +165,18 @@ void Leechman_HoldTurnedOtherWayStep(Thing *o) {
    File 1 only. */
 void Leechman_WaitToEmergeStep(Thing *o) {
     o->moveFlags |= 0xD;
-    o->unkC82 = 1;
+    o->skipRootMotion = 1;
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
         o->visible = 0;
         break;
     case 1:
-        if (gGame.playerNo == get_first_room_owner(o->scenario)) {
+        if (gGame.playerNo == get_first_room_owner(o->room)) {
             if (gEnemySets[o->set].released != 0) {
                 o->unkC2B = 4;
                 gEnemySets[o->set].hiddenStep = 4;
-                conditionally_encode_actor_action_and_flush_changed_record_candidate(o, 0x32);
+                Enemy_SendChangedMessage(o, 0x32);
                 Leechman_StartAction(o, 5, 3);
             }
         }

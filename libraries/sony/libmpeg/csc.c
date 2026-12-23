@@ -41,8 +41,8 @@ typedef struct {
 #define IPU_CTRL_RST 0x40000000
 
 /* Clears `size` bytes at `addr` in the scratchpad with an IPU-to-memory transfer. */
-// src: DW4 src/sony/libmpeg/csc.c _sprClear
-void _sprClear(unsigned int addr, int size)  {
+// src: DW4 src/sony/libmpeg/csc.c receiveDataFromIPU
+void receiveDataFromIPU(unsigned int addr, int size)  {
     int intr = DIntr();
     *(volatile unsigned int *)0x1000B010 = (addr & 0x0FFFFFFF) | 0x80000000;
     *(volatile int *)0x1000B020 = size >> 4;

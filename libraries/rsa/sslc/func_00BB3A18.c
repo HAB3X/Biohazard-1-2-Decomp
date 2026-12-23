@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > func_00BB3A18.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB3A18.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    ERR_add_error_data: concatenates count strings and attaches the result to the newest error. Derived from SSLeay /
    OpenSSL (notice below). */

@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > obj_001931A0.gcc.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > obj_001931A0.gcc.c */
 /* NETHTTP.BIN: SSL-C's BIO callback and its argument.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_001931A0.gcc.c. */
 

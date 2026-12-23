@@ -55,9 +55,9 @@ typedef struct Ps2Rna {
 
 void PS2RNA_SetupVoice(int nste, int nmono);
 void PS2RNA_Init(void);
-void PS2RNA_SendOutMode(int outmode);
-void PS2RNA_StartAux(void);
-void PS2RNA_StopAux(void);
+void PS2RNA_RestoreIopSnd(int outmode);
+void PS2RNA_SetupDolby(void);
+void PS2RNA_ShutdownDolby(void);
 void PS2RNA_SetAuxSw(Ps2Rna *rna, int sw);
 void PS2RNA_SetDualSw(Ps2Rna *rna, int sw);
 signed char PS2RNA_GetDualSw(Ps2Rna *rna);
@@ -99,8 +99,8 @@ void PS2RNA_Flush(void);
 int PS2RNA_DiscardData(Ps2Rna *rna, int nsmpl);
 void PS2RNA_SetTotalNumSmpl(void);
 int PS2RNA_SetStmHdInfo(Ps2Rna *rna, char *info);
-SfdSj *PS2RNA_GetSjUni(Ps2Rna *rna, int ch);
-void *PS2RNA_GetSjRmt(Ps2Rna *rna, int ch);
+SfdSj *PS2RNA_GetSjtmp(Ps2Rna *rna, int ch);
+void *PS2RNA_GetSjiop(Ps2Rna *rna, int ch);
 
 #ifdef __cplusplus
 }

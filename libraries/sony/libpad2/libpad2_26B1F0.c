@@ -16,7 +16,7 @@ extern unsigned int D_00211F60[4];
 extern char D_004FBB88;
 
 // src: SYPHON src/lib/libdbc/libdbc_26B1F0.c scePad2Init
-int scePad2Init(void)  {
+int scePad2Init(int mode)  {
     char *var_a0;
 
     (*(int*)D_00211F60) = 1;

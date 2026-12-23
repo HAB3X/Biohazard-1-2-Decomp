@@ -4,11 +4,12 @@
 
 #include "common.h"
 #include "thing.h"
+#include "gamedecl.h"
+#include "game_enemies_crow_decls.h"
+#include "game_enemies_giant_bee_decls.h"
+#include "gamem.h"
+#include "enums/floor_kind.h"
 
-/* A vector that is copied as a whole, float by float. */
-typedef struct {
-    f32 v[3];
-} V3F;
 
 /* The bee's own fields, which thing.h does not have yet. */
 typedef struct {
@@ -22,14 +23,9 @@ typedef struct {
     f32 bobSpeed;            /* 0xD3C */
     f32 bobAccel;            /* 0xD40 */
     s16 bobTimer;            /* 0xD44 */
-} GiantBee;
+} SteeringGiantBee;
 
-extern f32 kTwoPi; /* 2 pi */
-extern s16 D_0023B080[4];
-extern f32 D_0023B088[2];
-extern Vec3 D_006FC1F8;
 
-void Actor_BuildRotationFromTurns(s32 rx, s32 ry, s32 rz, f32 *m);
 void flmatInit(void *lpmat);
 void flmatMul33_2(void *lpsrc1andres, const void *lpsrc2);
 void flQuatCnv(const f32 *quat, void *lpmat);
@@ -37,17 +33,15 @@ void flvecApplyMat33(void *vertex_out, const void *vertex_in, const void *lpmat)
 /* match: the original leaves a second pointer in a1 when it calls flvecRotY, so this file declares it with one more
    argument and keeps its own declarations of the maths functions instead of including vu0.h. */
 void flvecRotY(f32 angle, f32 *dst, f32 *src);
-void Mtx_RotAngles();
-void func_00340310(s32 x, s32 y, s32 z, f32 *m);
-void func_003404F0(f32 *out, f32 *a, f32 *b);
-f32 Math_SafeSqrt(f32 x); /* square root */
+void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
+void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 s16 S16_ClampAbs(s16 v, s16 limit);
 s32 Grid_ShortenSegment(
     const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
 
 /* Returns v; only there for the order in which the caller loads it.
    File 1 only. */
-static inline f32 F32Val(f32 v) {
+static inline f32 Identity_F32(f32 v) {
     return v;
 }
 
@@ -58,13 +52,13 @@ void GiantBee_CommitMovement(Thing *t) {
     f32 w[3];
     f32 q[16];
     f32 *m = t->mtx;
-    GiantBee *bee = (GiantBee *)t;
+    SteeringGiantBee *bee = (SteeringGiantBee *)t;
 
     flmatInit(m);
     if (t->posture == 3) {
         Actor_BuildRotationFromTurns(t->rot[0], t->rot[1], t->rot[2], m);
     } else {
-        func_00340310(t->rot[0], t->rot[1], t->rot[2], m);
+        Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)m);
         if (t->posture != 0) {
             flQuatCnv(bee->tilt, q);
             flmatMul33_2(m, q);
@@ -104,7 +98,7 @@ s32 GiantBee_FindWallAhead(Thing *t, Vec3 *normalOut,
     flmatInit(m);
     Mtx_RotAngles(pitch, yaw, 0, m);
     flvecApplyMat33(&end.x, dir.v, m);
-    func_003404F0(&end.x, &end.x, t->pos);
+    Vec3_Add(&end.x, &end.x, t->pos);
     if (Grid_ShortenSegment(
             t->pos, &end.x, hit.v, dir.v, 0x20FFFF, 0, &kind) != 0) {
         if ((kind & 0xFF) != 2 && (kind & 0x100000)) {
@@ -130,10 +124,10 @@ void GiantBee_SteerTowardPoint(Thing *t, s16 ang, Vec3 *target) {
         lim = 50.0f;
     }
     if (!(dist < lim) && (ang >= 0x38F || ang < -0x38E)) {
-        t->unk9A += S16_ClampAbs(ang, 0x3D7);
+        t->turnStep += S16_ClampAbs(ang, 0x3D7);
     }
     off = D_006FC1F8;
-    flvecRotY(kTwoPi * (f32)(s32)(u16)t->unk9A / 65536.0f, &off.x, &D_006FC1F8.x);
+    flvecRotY(kTwoPi * (f32)(s32)(u16)t->turnStep / 65536.0f, &off.x, &D_006FC1F8.x);
     t->pos[0] += off.x;
     t->pos[2] += off.z;
 }
@@ -143,7 +137,7 @@ void GiantBee_SteerTowardPoint(Thing *t, s16 ang, Vec3 *target) {
    File 1 only. */
 void GiantBee_Bob(Thing *t, s8 mode, s8 idx) {
     f32 vel;
-    GiantBee *bee = (GiantBee *)t;
+    SteeringGiantBee *bee = (SteeringGiantBee *)t;
 
     if (mode == 0) {
         bee->bobSpeed = 0.0f;
@@ -151,11 +145,11 @@ void GiantBee_Bob(Thing *t, s8 mode, s8 idx) {
         bee->bobTimer = D_0023B080[idx] / 2;
         return;
     }
-    /* match: F32Val makes the load of bobAccel come first; a plain sum loads bobSpeed first. */
-    vel = bee->bobSpeed + F32Val(bee->bobAccel);
+    /* match: Identity_F32 makes the load of bobAccel come first; a plain sum loads bobSpeed first. */
+    vel = bee->bobSpeed + Identity_F32(bee->bobAccel);
     bee->bobSpeed = vel;
     t->pos[1] += vel;
-    if (t->floorKind != 0xFF) {
+    if (t->floorKind != FLOOR_KIND_NONE) {
         if (t->pos[1] < bee->floorY) {
             t->pos[1] = bee->floorY;
         }

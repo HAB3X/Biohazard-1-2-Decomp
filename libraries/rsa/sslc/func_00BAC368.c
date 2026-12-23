@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > func_00BAC368.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BAC368.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    SSLCERT_NAME_new: calls the certificate provider's function in slot 16 (SSL-C installs X509_NAME_new there, in
    SSLCERT_normal_setup); without one it reports a missing callback and returns 0.

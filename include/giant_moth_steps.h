@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > giant_moth_steps.h */
 #ifndef GIANT_MOTH_STEPS_H
 #define GIANT_MOTH_STEPS_H
 

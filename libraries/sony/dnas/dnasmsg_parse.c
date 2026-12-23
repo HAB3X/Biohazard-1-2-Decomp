@@ -1,5 +1,6 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > sony > dnas > dnasmsg_parse.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > dnas > dnasmsg_parse.c */
+/* Source: decompiled for this project from the game's code; no donor. */
 /* netdnas: three routines of the DNAS library's messages. The first two read messages, the third builds a message part.
    -0x6A is the library's "bad message" result. */
 

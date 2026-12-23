@@ -4,13 +4,12 @@
 
 #include "common.h"
 #include "rusted_rods.h"
+#include "actor_step.h"
+#include "enemy_splash.h"
 
 #ifdef VERSION_F2
-s32 is_session_submode_1_or_2();
 #else
-s32 is_session_submode_1_or_2(void);
 #endif
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 se);
 
 /* Places a waiting rod cluster ahead of Queen Leech during phase 2, spawns surface effect 89 and sound 15, and starts
    action 2.
@@ -21,7 +20,7 @@ void RustedRods_StartDropAhead(RodsCluster *o) {
     f32 fx[3];
 
     o->visible = 0;
-    if (((RodsCluster *)D_0023BE58)->step3Phase == 2) {
+    if (((RodsCluster *)gRustedRodsOwner)->step3Phase == 2) {
         o->act[0] = 2;
         o->act[1] = 0;
         o->act[2] = 0xFF;
@@ -36,20 +35,20 @@ void RustedRods_StartDropAhead(RodsCluster *o) {
             o->variantA &= 3;
             o->variantB = 0;
         }
-        Thing_RotateVector((Thing *)D_0023BE58, off, rot);
-        o->pos[0] = D_0023BE58->pos[0] + rot[0];
-        o->pos[1] = D_0023BE58->pos[1];
-        o->pos[2] = D_0023BE58->pos[2] + rot[2];
+        Actor_RotateVector((Thing *)gRustedRodsOwner, off, rot);
+        o->pos[0] = gRustedRodsOwner->pos[0] + rot[0];
+        o->pos[1] = gRustedRodsOwner->pos[1];
+        o->pos[2] = gRustedRodsOwner->pos[2] + rot[2];
         if (o->pos[2] < 3600.0f) {
             o->pos[2] = 3600.0f;
         }
         *(Vec3 *)fx = *(Vec3 *)o->pos;
         fx[1] += 40.0f;
         off[2] += 50.0f;
-        Thing_RotateVector((Thing *)D_0023BE58, off, rot);
-        fx[0] = D_0023BE58->pos[0] + rot[0];
-        fx[1] = D_0023BE58->pos[1];
-        fx[2] = D_0023BE58->pos[2] + rot[2];
+        Actor_RotateVector((Thing *)gRustedRodsOwner, off, rot);
+        fx[0] = gRustedRodsOwner->pos[0] + rot[0];
+        fx[1] = gRustedRodsOwner->pos[1];
+        fx[2] = gRustedRodsOwner->pos[2] + rot[2];
         if (fx[2] < 3550) {
             fx[2] = 3550;
         }
@@ -62,6 +61,6 @@ void RustedRods_StartDropAhead(RodsCluster *o) {
    Both games. */
 void RustedRods_SendActionOnline(Thing *t) {
     if (is_session_submode_1_or_2() == 1) {
-        conditionally_encode_actor_action_and_flush_changed_record_candidate(t, t->tellOthers);
+        Enemy_SendChangedMessage(t, t->tellOthers);
     }
 }

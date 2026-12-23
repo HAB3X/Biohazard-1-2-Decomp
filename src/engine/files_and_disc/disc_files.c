@@ -3,22 +3,23 @@
    Start with flFileRead. */
 #include "capcom/g_alias.h"
 #include "capcom/types_4.h"
+#include "kernel.h"
+#include "netwk_lobby_screens.h"
+#include "cri/adx_ps2.h"
+#include "src/engine/memory_cards/card_jobs.h"
+#include "engine_starting_up_decls.h"
 
 extern char gFlDiscDevice[];
 
 extern char gFlDiscFileVersion[];
 
-char *strcpy(char *, const char *);
 
 char *strcat(char *, const char *);
 
-u32 strlen(const char *);
 
 char *strupr(char *);
 
-void ADXM_Lock(void);
 
-void ADXM_Unlock(void);
 
 int sceOpen();
 
@@ -28,16 +29,12 @@ int sceLseek();
 
 int sceClose();
 
-int sceRead();
 
 /* The disc lock, under the names the symbol lists give its two functions (flFileWrite's too). */
-void adxm_lock_counted(void);
 
-void adxm_unlock_counted(void);
 
 extern char gDiscPrefix[];   /* "cdrom0:\\" */
 extern char gDiscFileVersion[];   /* ";1" */
-extern s32 gDiscLockOn;      /* non-zero: hold the disc lock around file access */
 /* The file functions of the Capcom library (the same order and sizes as in Monster Hunter's symbol list). */
 
 /* Does nothing with the path (the file calls below make it before opening a file).

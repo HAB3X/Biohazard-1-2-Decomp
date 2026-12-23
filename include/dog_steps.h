@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > dog_steps.h */
 #ifndef DOG_STEPS_H
 #define DOG_STEPS_H
 

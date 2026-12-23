@@ -1,4 +1,4 @@
-// cc: ee-gcc2.96 -O2 -G0 -DASM_ROOT -DVERSION_ -DSKIP_ASM
+// cc: ee-gcc2.96 -O2 -G0 -DSKIP_ASM
 /* BOTH GAMES | libraries > open source > libgcc > _mul_df.c */
 /* From Raidou's decomp (Megami-Decomps/raidou-decomp, used with the author's permission): src/shared/sdk/libgcc/_mul_df.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block

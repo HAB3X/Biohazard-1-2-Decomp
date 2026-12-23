@@ -15,7 +15,7 @@ int SFD_SetErrFn(void *sfd, SfdErrFn func, void *obj) {
         sfd_SetErrFn(&sfd_lib.err, func, obj);
     } else {
         if (SFLIB_CheckHn(hn) != 0) {
-            return sfd_ReportError(0, 0xFF000101);
+            return SFLIB_SetErr(0, 0xFF000101);
         }
         sfd_SetErrFn(&hn->err, func, obj);
     }

@@ -125,8 +125,8 @@ pictures (netwk.tex).
 ## Hit shapes, pushing actors apart and the push wall (game/combat/hit_shapes)
 
 **What it does.** Every frame, each character, partner, NPC and enemy registers itself in a list of at most 32 (a kind: 1
-character or NPC, 2 enemy; and a mask of the kinds it checks itself against). `update_all_hit_shapes` (the lead will
-rename it update_all_hit_shapes) then does four things: it builds each actor's hit
+character or NPC, 2 enemy; and a mask of the kinds it checks itself against). `Actors_UpdatePushing` (the lead will
+rename it Actors_UpdatePushing) then does four things: it builds each actor's hit
 shape (a sphere or a capsule, from its shadow definition and bones), keeps the shape for the shadow code, finds the actors
 whose shapes overlap and pushes the lighter one away (weights: human players 10, partners 2 to 9, NPC 30 in File 1 and 90 in
 File 2, enemies by type), and finally runs the push wall. The push wall is one wall that Queen Leech sets while it is in the
@@ -183,7 +183,7 @@ clauses (`cmd_next_bun`, `cmd_prev_bun`). The no-conversion key (`cmd_muhenkan`)
 board the same lists hold symbols from a table instead (`kbd_yn_kigou_kakutei` settles the chosen symbol). `handle_convert_key` is
 what the convert key itself does (the space key and the soft keyboard's convert command call it).
 
-**Where it starts.** `sk_conv_init` runs when the keyboard opens (keyboard/f_sk.c); the keys are in keyboard/f_hk_2.c and
+**Where it starts.** `sk_conv_init` runs when the keyboard opens (keyboard/f_sk.c); the keys are in keyboard/other_keys_and_romaji.c and
 keyboard/usb_keys.c. All of the keyboard's state is one struct, `SoftKeyboard` (include/keyboard.h), whose members sit 4
 bytes further on in File 2; use the member names, never offsets.
 

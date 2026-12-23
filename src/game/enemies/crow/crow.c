@@ -23,26 +23,17 @@
 #include "vu0.h"
 #include "crow.h"
 #include "enemy_update.h"
+#include "gamma_hunter_f1.h"
+#include "game_setup.h"
+#include "gamma_hunter.h"
+#include "regis_licker.h"
+#include "game_enemies_crow_decls.h"
 
-extern void (*D_006D7FB0[])(Thing *t);
-void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-s32 Thing_PickTarget(Thing *t, s32 range);
 
-void activate_actor_animation_track_banks(Thing *t);
 
-extern void (*jtbl_006D8000[])(Thing *t);
-extern void (*jtbl_006D7FE8[])(Thing *t);
-extern void (*jtbl_006D8020[])(Thing *t);
-extern void (*jtbl_23A930)(Thing *t);
-void func_003404F0(f32 *out, const f32 *a, const f32 *b);
 
-extern DrawObjFull gPlayers[];
-extern Npc gNpcPool[];
 
-s8 Thing_Notices(Thing *t, DrawObjFull *target, u32 range, s32 a, f32 far);
-extern EnemySet gEnemySets[];
-extern u8 gFrameStep;
+s8 Enemy_Notices(Thing *t, void *p, s32 range, s32 b, f32 far);
 
 /* Action 1 of the crow, moving: looks for targets, then runs the step from the table.
    File 1 only. */
@@ -62,14 +53,14 @@ void Crow_MoveStep0(Thing *t) {
         t->act[2]++;
         t->timer1 = Enemy_RandomWaitFrames();
         Crow_SetMotion(t, 0, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
         if (t->timer3 != 0) {
             Crow_TakeOffOrChooseNextStep(t);
             break;
         }
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
             n = t->timer1 - 1;
             t->timer1 = n;
             if (n < 0) {
@@ -77,9 +68,9 @@ void Crow_MoveStep0(Thing *t) {
             }
             break;
         }
-        if (Thing_PickTarget(t, 250)) {
+        if (Enemy_PickTarget(t, 250)) {
             t->act[2]++;
-            *(s16 *)t->unkC = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(t->waitRow);
+            *(s16 *)t->unkC = Enemy_RollWaitFrames(t->waitRow);
         }
         break;
     case 2:
@@ -89,14 +80,14 @@ void Crow_MoveStep0(Thing *t) {
             n = *(s16 *)t->unkC - 1;
             *(s16 *)t->unkC = n;
             if (n < 0) {
-                if (Thing_PickTarget(t, 250)) {
+                if (Enemy_PickTarget(t, 250)) {
                     Crow_TakeOffOrChooseNextStep(t);
                 } else {
                     t->act[2] = 1;
                 }
             }
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     }
 }
@@ -110,20 +101,20 @@ void Crow_MoveStep1(Thing *t) {
     case 0:
         t->act[2]++;
         Crow_SetMotion(t, 1, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
         if (t->timer3 != 0) {
             Crow_TakeOffOrChooseNextStep(t);
             break;
         }
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
             Crow_ChooseNextMoveStep(t);
             break;
         }
-        if (Thing_PickTarget(t, 250)) {
+        if (Enemy_PickTarget(t, 250)) {
             t->act[2]++;
-            *(s16 *)t->unkC = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(t->waitRow);
+            *(s16 *)t->unkC = Enemy_RollWaitFrames(t->waitRow);
         }
         break;
     case 2:
@@ -133,14 +124,14 @@ void Crow_MoveStep1(Thing *t) {
             n = *(s16 *)t->unkC - 1;
             *(s16 *)t->unkC = n;
             if (n < 0) {
-                if (Thing_PickTarget(t, 250)) {
+                if (Enemy_PickTarget(t, 250)) {
                     Crow_TakeOffOrChooseNextStep(t);
                 } else {
                     t->act[2] = 1;
                 }
             }
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     }
 }
@@ -154,20 +145,20 @@ void Crow_MoveStep2(Thing *t) {
     case 0:
         t->act[2]++;
         Crow_SetMotion(t, 2, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
         if (t->timer3 != 0) {
             Crow_TakeOffOrChooseNextStep(t);
             break;
         }
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
             Crow_ChooseNextMoveStep(t);
             break;
         }
-        if (Thing_PickTarget(t, 250)) {
+        if (Enemy_PickTarget(t, 250)) {
             t->act[2]++;
-            *(s16 *)t->unkC = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(t->waitRow);
+            *(s16 *)t->unkC = Enemy_RollWaitFrames(t->waitRow);
         }
         break;
     case 2:
@@ -177,14 +168,14 @@ void Crow_MoveStep2(Thing *t) {
             n = *(s16 *)t->unkC - 1;
             *(s16 *)t->unkC = n;
             if (n < 0) {
-                if (Thing_PickTarget(t, 250)) {
+                if (Enemy_PickTarget(t, 250)) {
                     Crow_TakeOffOrChooseNextStep(t);
                 } else {
                     t->act[2] = 1;
                 }
             }
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     }
 }
@@ -199,14 +190,14 @@ void Crow_MoveStep6(Thing *t) {
         t->act[2]++;
         t->timer1 = Enemy_RandomWaitFrames();
         Crow_SetMotion(t, 6, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
         if (t->timer3 != 0) {
             Crow_TakeOffOrChooseNextStep(t);
             break;
         }
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
             n = t->timer1 - 1;
             t->timer1 = n;
             if (n < 0) {
@@ -214,9 +205,9 @@ void Crow_MoveStep6(Thing *t) {
             }
             break;
         }
-        if (Thing_PickTarget(t, 250)) {
+        if (Enemy_PickTarget(t, 250)) {
             t->act[2]++;
-            *(s16 *)t->unkC = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(t->waitRow);
+            *(s16 *)t->unkC = Enemy_RollWaitFrames(t->waitRow);
         }
         break;
     case 2:
@@ -226,14 +217,14 @@ void Crow_MoveStep6(Thing *t) {
             n = *(s16 *)t->unkC - 1;
             *(s16 *)t->unkC = n;
             if (n < 0) {
-                if (Thing_PickTarget(t, 250)) {
+                if (Enemy_PickTarget(t, 250)) {
                     Crow_TakeOffOrChooseNextStep(t);
                 } else {
                     t->act[2] = 1;
                 }
             }
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     }
 }
@@ -241,17 +232,17 @@ void Crow_MoveStep6(Thing *t) {
 /* Action 1, step 7: the crow takes off. It plays motion 7 up to frame 20 and goes on to step 8.
    File 1 only. */
 void Crow_TakeOffStep(Thing *t) {
-    t->unkC82 = 1;
+    t->skipRootMotion = 1;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
         Crow_SetMotion(t, 7, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         if (!(t->layers[0].frame < 20.0f)) {
-            t->unkC82 = 0;
+            t->skipRootMotion = 0;
             Crow_StartAction(t, 1, 8);
         }
         break;
@@ -273,7 +264,7 @@ void Crow_ClimbAwayStep(Thing *t) {
         t->unkD0 = 2.5f;
         break;
     case 1:
-        t->unkC82 = 1;
+        t->skipRootMotion = 1;
         if (!(t->pos[1] < (f32)1500 + t->pushB.unk6)) {
             t->act[0] = 5;
             t->act[1] = 3;
@@ -311,7 +302,7 @@ void Crow_ClimbAwayStep(Thing *t) {
                 t->rot[2] = 0;
             }
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     }
 }
@@ -321,7 +312,7 @@ void Crow_ClimbAwayStep(Thing *t) {
    Both games. */
 void Crow_GlideToSentPose(Thing *t) {
     t->moveFlags = 5;
-    t->unkC82 = 1;
+    t->skipRootMotion = 1;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -331,11 +322,11 @@ void Crow_GlideToSentPose(Thing *t) {
         t->slideStep[2] /= t->slideTime;
         t->slideTurn /= t->slideTime;
         Crow_SetMotion(t, 7, 20.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
-        func_003404F0(t->pos, t->slideStep, t->pos);
+        Actor_AdvanceMotionTracks(t, 1.0f);
+        Vec3_Add(t->pos, t->slideStep, t->pos);
         t->rot[1] += t->slideTurn;
         if (--t->slideTime <= 0) {
             *(Vec3 *)t->pos = *(Vec3 *)t->slideEnd;
@@ -385,14 +376,18 @@ s32 Crow_TargetContactActor(Thing *o) {
 }
 
 /* Action 3, hurt: raises the hurt flag of its set and runs the step from the table.
-   File 1 only. */
+   Both games. */
 void Crow_RunHurtAction(Thing *t) {
     gEnemySets[t->set].dead |= 0x10;
+#ifdef VERSION_F2
+    D_0071A1E0[t->act[1]](t);
+#else
     jtbl_006D8000[t->act[1]](t);
+#endif
 }
 
 /* Action 3, step 0: plays motion 0x10, then takes to the air (action 1, step 8) with motion 7 from frame 20.
-   File 1 only. */
+   Both games. */
 void Crow_TakeOffAfterHitStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -400,10 +395,14 @@ void Crow_TakeOffAfterHitStep(Thing *t) {
         Crow_SetMotion(t, 0x10, 0.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             Crow_SetMotion(t, 7, 20.0f);
-            activate_actor_animation_track_banks(t);
+            Actor_SetTrackRestartMarks(t);
+#ifdef VERSION_F2
+            Crow_StartActionF2(t, 1, 8);
+#else
             Crow_StartAction(t, 1, 8);
+#endif
         }
         break;
     }
@@ -418,21 +417,21 @@ void Crow_HurtAndTakeOffStep(Thing *t) {
         Crow_SetMotion(t, 0x18, 0.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->act[2]++;
             Crow_SetMotion(t, 0x14, 0.0f);
         }
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->act[2]++;
             Crow_SetMotion(t, 0x16, 0.0f);
         }
         break;
     case 3:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             Crow_SetMotion(t, 7, 20.0f);
-            activate_actor_animation_track_banks(t);
+            Actor_SetTrackRestartMarks(t);
             Crow_StartAction(t, 1, 8);
         }
         break;
@@ -440,7 +439,7 @@ void Crow_HurtAndTakeOffStep(Thing *t) {
 }
 
 /* Action 4, down: marks the crow as down and out of reach and runs the step from the table.
-   File 1 only. */
+   Both games. */
 void Crow_Down(Thing *t) {
     t->moveFlags |= 4;
     t->noHitTimer = 0xFF;
@@ -449,34 +448,38 @@ void Crow_Down(Thing *t) {
 }
 
 /* Action 4: lies in motion 0x15, which loops; phase 5 starts it again.
-   File 1 only. */
+   Both games. */
 void Crow_LieStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
         Crow_SetMotion(t, 0x15, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     case 5:
         t->act[2] = 1;
         Crow_SetMotion(t, 0x15, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     }
 }
 
 /* Action 5, away: runs the step from the table.
-   File 1 only. */
+   Both games. */
 void Crow_Waiting(Thing *t) {
+#ifdef VERSION_F2
+    D_0071A200[t->act[1]](t);
+#else
     jtbl_006D8020[t->act[1]](t);
+#endif
 }
 
 /* Action 5, steps 0 and 1: hidden until its set starts, then flies in circles with motion 7, turning at the rate its
    parameters give.
-   File 1 only. */
+   Both games. */
 void Crow_CircleStep(Thing *t) {
     t->moveFlags = 5;
     t->noHitTimer = 0xFF;
@@ -489,11 +492,11 @@ void Crow_CircleStep(Thing *t) {
             t->act[2]++;
             t->visible = 1;
             Crow_SetMotion(t, 7, 20.0f);
-            activate_actor_animation_track_banks(t);
+            Actor_SetTrackRestartMarks(t);
         }
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         t->rot[1] += (s16)((s8)t->params[5] << 8);
         break;
     }
@@ -529,7 +532,7 @@ void Crow_ChooseAction(Thing *t) {
         } else if ((target->status & 0x2000178) || target->act[0] == 5) {
             t->act[0] = 1;
             t->act[1] = 8;
-        } else if (!Thing_Notices(t, target, 0x10000, 10, 800.0f)) {
+        } else if (!Enemy_Notices(t, target, 0x10000, 10, 800.0f)) {
             t->act[0] = 1;
             t->act[1] = 8;
         } else if ((random_number(1) & 0xF) < 10) {
@@ -550,7 +553,11 @@ void Crow_ChooseAction(Thing *t) {
 static void Crow_ReadStepForMatch(Thing *t) {
     if (t->target != NULL) {
         if (t->act[0] == 1) {
-            *(volatile u8 *)&t->act[2];
+            /* match: a switch on the step whose one case returns: only the step's load is left */
+            switch (t->act[2]) {
+            case 0:
+                return;
+            }
         }
     }
 }
@@ -671,7 +678,7 @@ void Crow_MoveByMotionStep(Thing *t) {
     f32 move[3];
 
     flmatInit((f32 *)&rot);
-    func_00340310(0, t->rot[1], 0, (f32 *)&rot);
+    Mtx_SetAngles(0, t->rot[1], 0, (f32 *)&rot);
     if (!(t->moveFlags & 8)) {
         flmatMakeScale((f32 *)&scale, t->scale[0], 1.0f, t->scale[2]);
         flmatMul2((f32 *)&rot, (f32 *)&scale);

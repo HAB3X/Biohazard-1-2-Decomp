@@ -2,9 +2,9 @@
 /* SINGLE.BIN, File 2's computer-controlled partner: the ad-libs it calls. A partner never speaks itself: it leaves an
    ad-lib number and a delay in its character, and the talk code (Talk_Update in game/talk/speech) says it. File 2
    queues up to two ad-libs, where File 1 queues one (see talking_f1.c). Where to start: Partner_RollObeyAdLib answers
-   the player's ad-lib, and Partner_QueueAdLibEntry (called by Partner_QueueAdLib, which is not finished yet) leaves
-   the partner's own ad-lib. The danger flags they read are set in danger_f2.c, and the capsule shooter and item
-   functions of the partner are in partner_items_f2.c. */
+   the player's ad-lib, and Partner_QueueAdLib leaves the partner's own ad-lib (through Partner_QueueAdLibEntry). The
+   danger flags they read are set in danger_f2.c, and the capsule shooter and item functions of the partner are in
+   partner_items_f2.c. */
 #include "partner_ai_file2.h"
 #include "partner_ai_talking.h"
 
@@ -209,6 +209,91 @@ s32 Partner_RollObeyAdLib(DrawObjFull *o, DrawObjFull *other, s32 kind) {
         o->unk107C = o->room;
     }
     return 0;
+}
+
+/* Queues the ad-lib for a situation. Situations 5 to 8 answer the player's ad-libs: the partner calls ad-lib 9 when
+   its strongest goal weight is the situation's own goal, ad-lib 0xB when it is goal 3, and the table's otherwise.
+   A number with SITUATION_CALL_FLAG set (0x81 to 0x8B) queues that ad-lib itself, 10 frames ahead.
+   File 2 only. */
+void Partner_QueueAdLib(DrawObjFull *obj, u32 what) {
+    RemarkOrder *o = (RemarkOrder *)obj;
+
+    switch (what) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+    case 17:
+    case 18:
+    case 19:
+        Partner_QueueAdLibEntry(obj, what);
+        break;
+    case 5:
+    case 6:
+    case 7:
+    case 8: {
+        s32 i;
+        u8 strongest;
+        u8 most;
+        u8 goal;
+
+        switch (what) {
+        case 5:
+        default:
+            goal = 2;
+            break;
+        case 6:
+            goal = 0;
+            break;
+        case 7:
+            goal = 0;
+            break;
+        case 8:
+            goal = 4;
+            break;
+        }
+        strongest = 0;
+        most = 0;
+        for (i = 0; i < GOAL_COUNT; i++) {
+            if (most < obj->weights[i]) {
+                most = obj->weights[i];
+                strongest = i;
+            }
+        }
+        if (strongest == goal) {
+            Partner_QueueAdLibEntry(obj, what | SITUATION_CALL_FLAG);
+        } else if (strongest == 3) {
+            o->unk10BD = 0xB;
+            o->unk10C0 = (u8)gAdLibEntries[what].delay;
+        } else {
+            Partner_QueueAdLibEntry(obj, what);
+        }
+        break;
+    }
+    case 0x81:
+    case 0x82:
+    case 0x83:
+    case 0x84:
+    case 0x85:
+    case 0x86:
+    case 0x87:
+    case 0x88:
+    case 0x89:
+    case 0x8A:
+    case 0x8B:
+        o->unk10BD = what & SITUATION_MASK;
+        o->unk10C0 = 10;
+        break;
+    }
 }
 
 /* Queues the partner's ad-lib for a situation: the number is the table's row, and SITUATION_CALL_FLAG set means ad-lib

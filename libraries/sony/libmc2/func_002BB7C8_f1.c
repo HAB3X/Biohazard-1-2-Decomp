@@ -9,7 +9,7 @@ typedef struct { int x0, x4, x8, xC, x10; char x14; char pad[0x1B]; } SockP;
 typedef struct { int used; int sock; char pad[0x14]; } SBB7C8;
 extern SBB7C8 D_0026DDC8[];
 extern char D_0026FE80[];
-extern int find_first_free_libmc2_device_record_among_two_slots(void);
+extern int find_free_libmc2_device_record(void);
 extern void *memset(void *, int, unsigned int);
 extern int sceDbcCreateSocket(SockP *, char *, char *);
 
@@ -19,7 +19,7 @@ int _sceMcCoreCreateSocket(SockP *in) {
     SockP s;
     int i;
     int r;
-    i = find_first_free_libmc2_device_record_among_two_slots();
+    i = find_free_libmc2_device_record();
     if (i < 0) return -1;
     s.x0 = in->x0;
     s.x8 = in->x8;

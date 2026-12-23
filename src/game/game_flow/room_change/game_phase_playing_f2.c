@@ -22,11 +22,11 @@
 #include "task.h"
 #include "tim2.h"
 #include "src/game/game_flow/room_change/game_phases.h"
+#include "game_game_flow_room_change_decls.h"
+#include "game_game_flow_room_change_f2_decls.h"
 
 s32 pad0_is_dualshock2(void);
 extern u32 gCtrl[];            /* buttons pressed this frame */
-extern s16 D_0024ADA8;
-s32 Map_IsBlocked(s32 unused);
 
 /* Outside session mode 1, opens the map (which pauses the game) when the pad in port 0 is not a DualShock 2.
    File 2 only. */

@@ -7,7 +7,7 @@
    declaration here. */
 #define func_0017EE70 release_cached_models
 #define func_0017FD90 release_global_character_additional_and_scene_motion_stores_candidate
-#define func_00180580 func_001CFC50
+#define func_00180580 TexCache_FreeAll
 #define func_00180C50 release_all_motion_cache_tokens
 #define func_00180FA0 func_00548CD0
 #include "http/m2c.h"
@@ -23,7 +23,7 @@ M2C_UNK func_00180FA0();
 void release_all_motion_resources(void);
 #endif
 // src: PES6 src/game/filesystem/unit_0017E110/func_0017E600.c func_0017E600
-void release_scene_model_motion_caches_and_mode3_service_candidate(void) {
+void release_models_and_motion_caches(void) {
     func_00180580();
     func_0017EE70();
 #ifdef VERSION_F2

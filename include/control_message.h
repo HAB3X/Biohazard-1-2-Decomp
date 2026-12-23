@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > control_message.h */
 #ifndef CONTROL_MESSAGE_H
 #define CONTROL_MESSAGE_H
 

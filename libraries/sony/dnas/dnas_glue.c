@@ -1,5 +1,6 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > sony > dnas > dnas_glue.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > dnas > dnas_glue.c */
+/* Source: decompiled for this project from the game's code; no donor. */
 /* netdnas: small pieces around the DNAS library's socket and IOP code. */
 
 #ifdef VERSION_F2

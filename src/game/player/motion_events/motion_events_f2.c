@@ -9,22 +9,17 @@
 #include "gamedecl.h"
 #include "options.h"
 #include "item.h"
+#include "motion_events_f2_decls.h"
+#include "enums/actor_type.h"
 
-void MotEvent_Attack(s32 frame, DrawObjFull *o, s32 a, s32 b, f32 speed);
-void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed);
-void MotEvent_Sound(s32 frame, DrawObjFull *o, s32 a, s32 b, f32 speed);
-void emit_position_audio_event_on_frame_crossing_candidate(s32 frame, DrawObjFull *o, s32 a, f32 speed);
 void Actor_SoundAtFrame(s32 frame, DrawObjFull *o, s32 a, s32 b, f32 speed);
 void func_0056B5B0(s32 frame, DrawObjFull *o, s32 a, f32 *pos, s32 b, f32 scale, f32 speed);
-void spawn_node41_effect_on_bank_one_animation_crossing_candidate(s32 frame, DrawObjFull *o, s32 a, f32 speed);
-void func_0056AD50(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed);
-s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, s32 layer, f32 frame, f32 speed);
 void update_held_item(DrawObjFull *o);
 
 /* Plays the footsteps, sounds, attacks and effects of the largest group of motions (0xA9 to 0x39E).
    File 2 only. */
 void MotionEvents_005755B0(DrawObjFull *o, f32 speed) {
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     case 0xA9:
         Actor_SoundAtFrame(8, o, 0, 0, speed);
         Actor_SoundAtFrame(24, o, 0, 0, speed);
@@ -249,7 +244,7 @@ void MotionEvents_005755B0(DrawObjFull *o, f32 speed) {
         Actor_SoundAtFrame(63, o, 0, 0, speed);
         break;
     case 0x352:
-        emit_position_audio_event_on_frame_crossing_candidate(32, o, 50, speed);
+        request_bank2_sound_on_frame_crossing(32, o, 50, speed);
         break;
     case 0x355:
         Actor_SoundAtFrame(25, o, 0, 0, speed);
@@ -267,10 +262,10 @@ void MotionEvents_005755B0(DrawObjFull *o, f32 speed) {
         Actor_SoundAtFrame(10, o, 0, 0, speed);
         break;
     case 0x394:
-        emit_position_audio_event_on_frame_crossing_candidate(68, o, 63, speed);
+        request_bank2_sound_on_frame_crossing(68, o, 63, speed);
         break;
     case 0x395:
-        emit_position_audio_event_on_frame_crossing_candidate(0, o, 63, speed);
+        request_bank2_sound_on_frame_crossing(0, o, 63, speed);
         break;
     case 0x39E:
         Actor_SoundAtFrame(6, o, 0, 0, speed);
@@ -281,7 +276,7 @@ void MotionEvents_005755B0(DrawObjFull *o, f32 speed) {
 /* Plays the footsteps, sounds, attacks and effects of the motions 4 to 0x20 and their second set, 0x32 higher.
    File 2 only. */
 void MotionEvents_005764C0(DrawObjFull *o, f32 speed) {
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     case 0x4:
     case 0x36:
         MotEvent_Sound(26, o, 2, 3, speed);
@@ -369,7 +364,7 @@ void MotionEvents_005764C0(DrawObjFull *o, f32 speed) {
 /* Plays the footsteps, sounds and effects of the motions 2 to 6 and their second set, 0x32 higher.
    File 2 only. */
 void MotionEvents_00576BA0(DrawObjFull *o, f32 speed) {
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     case 0x1:
     case 0x33:
         break;
@@ -411,7 +406,7 @@ void MotionEvents_00576BA0(DrawObjFull *o, f32 speed) {
    MotionEvents_00578530 play the same schedule.
    File 2 only. */
 void MotionEvents_00576FC0(DrawObjFull *o, f32 speed) {
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     case 0x1:
     case 0x33:
         MotEvent_Effect(0, o, 0, 11, 1, speed);
@@ -426,7 +421,7 @@ void MotionEvents_00576FC0(DrawObjFull *o, f32 speed) {
         Actor_SoundAtFrame(80, o, 0, 0, speed);
         Actor_SoundAtFrame(216, o, 2, 0, speed);
         Actor_SoundAtFrame(260, o, 2, 0, speed);
-        spawn_node41_effect_on_bank_one_animation_crossing_candidate(216, o, 0, speed);
+        MotEvent_SpawnEffect41(216, o, 0, speed);
         break;
     case 0x2:
     case 0x34:
@@ -442,7 +437,7 @@ void MotionEvents_00576FC0(DrawObjFull *o, f32 speed) {
         Actor_SoundAtFrame(88, o, 0, 0, speed);
         Actor_SoundAtFrame(212, o, 2, 0, speed);
         Actor_SoundAtFrame(254, o, 2, 0, speed);
-        spawn_node41_effect_on_bank_one_animation_crossing_candidate(212, o, 0, speed);
+        MotEvent_SpawnEffect41(212, o, 0, speed);
         break;
     }
 }
@@ -451,16 +446,16 @@ void MotionEvents_00576FC0(DrawObjFull *o, f32 speed) {
    an effect at the character's position.
    File 2 only. */
 void MotionEvents_005775B0(DrawObjFull *o, f32 speed) {
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     case 0x1:
     case 0x33:
         Actor_SoundAtFrame(6, o, 2, 0, speed);
-        spawn_node41_effect_on_bank_one_animation_crossing_candidate(6, o, 0, speed);
+        MotEvent_SpawnEffect41(6, o, 0, speed);
         break;
     case 0x2:
     case 0x34:
         Actor_SoundAtFrame(6, o, 2, 0, speed);
-        spawn_node41_effect_on_bank_one_animation_crossing_candidate(6, o, 0, speed);
+        MotEvent_SpawnEffect41(6, o, 0, speed);
         break;
     case 0x3:
     case 0x35:
@@ -474,12 +469,12 @@ void MotionEvents_005775B0(DrawObjFull *o, f32 speed) {
     case 0x5:
     case 0x6:
         Actor_SoundAtFrame(22, o, 2, 0, speed);
-        spawn_node41_effect_on_bank_one_animation_crossing_candidate(22, o, 0, speed);
+        MotEvent_SpawnEffect41(22, o, 0, speed);
         break;
     case 0x37:
     case 0x38:
         Actor_SoundAtFrame(24, o, 2, 0, speed);
-        spawn_node41_effect_on_bank_one_animation_crossing_candidate(24, o, 0, speed);
+        MotEvent_SpawnEffect41(24, o, 0, speed);
         break;
     }
 }
@@ -488,7 +483,7 @@ void MotionEvents_005775B0(DrawObjFull *o, f32 speed) {
    MotionEvents_00578530 play the same schedule.
    File 2 only. */
 void MotionEvents_005777D0(DrawObjFull *o, f32 speed) {
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     case 0x1:
     case 0x33:
         MotEvent_Effect(0, o, 0, 11, 1, speed);
@@ -503,7 +498,7 @@ void MotionEvents_005777D0(DrawObjFull *o, f32 speed) {
         Actor_SoundAtFrame(80, o, 0, 0, speed);
         Actor_SoundAtFrame(216, o, 2, 0, speed);
         Actor_SoundAtFrame(260, o, 2, 0, speed);
-        spawn_node41_effect_on_bank_one_animation_crossing_candidate(216, o, 0, speed);
+        MotEvent_SpawnEffect41(216, o, 0, speed);
         break;
     case 0x2:
     case 0x34:
@@ -519,7 +514,7 @@ void MotionEvents_005777D0(DrawObjFull *o, f32 speed) {
         Actor_SoundAtFrame(88, o, 0, 0, speed);
         Actor_SoundAtFrame(212, o, 2, 0, speed);
         Actor_SoundAtFrame(254, o, 2, 0, speed);
-        spawn_node41_effect_on_bank_one_animation_crossing_candidate(212, o, 0, speed);
+        MotEvent_SpawnEffect41(212, o, 0, speed);
         break;
     }
 }
@@ -527,7 +522,7 @@ void MotionEvents_005777D0(DrawObjFull *o, f32 speed) {
 /* Plays the footsteps and effects of the motions 1 to 3 and their second set, 0x32 higher.
    File 2 only. */
 void MotionEvents_00577C20(DrawObjFull *o, f32 speed) {
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     case 0x1:
         MotEvent_Effect(0, o, 0, 11, 1, speed);
         MotEvent_Effect(10, o, 0, 10, 1, speed);
@@ -552,7 +547,7 @@ void MotionEvents_00577C20(DrawObjFull *o, f32 speed) {
         Actor_SoundAtFrame(202, o, 0, 0, speed);
         Actor_SoundAtFrame(326, o, 2, 0, speed);
         Actor_SoundAtFrame(360, o, 2, 0, speed);
-        spawn_node41_effect_on_bank_one_animation_crossing_candidate(326, o, 0, speed);
+        MotEvent_SpawnEffect41(326, o, 0, speed);
         break;
     case 0x2:
         Actor_SoundAtFrame(14, o, 0, 0, speed);
@@ -587,7 +582,7 @@ void MotionEvents_00577C20(DrawObjFull *o, f32 speed) {
         Actor_SoundAtFrame(278, o, 0, 0, speed);
         Actor_SoundAtFrame(336, o, 2, 0, speed);
         Actor_SoundAtFrame(354, o, 2, 0, speed);
-        spawn_node41_effect_on_bank_one_animation_crossing_candidate(336, o, 0, speed);
+        MotEvent_SpawnEffect41(336, o, 0, speed);
         break;
     case 0x34:
         Actor_SoundAtFrame(20, o, 0, 0, speed);
@@ -603,7 +598,7 @@ void MotionEvents_00577C20(DrawObjFull *o, f32 speed) {
 /* Plays the footstep schedule of the four paired motions 1/0x33, 2/0x34, 3/0x35 and 4/0x36.
    File 2 only. */
 void MotionEvents_00578280(DrawObjFull *o, f32 speed) {
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     case 0x1:
     case 0x33:
         Actor_SoundAtFrame(262, o, 2, 0, speed);
@@ -628,12 +623,12 @@ void MotionEvents_00578280(DrawObjFull *o, f32 speed) {
 /* Plays the footsteps, sounds and effects of the motions 1, 7, 9 and 0xA and their second set, 0x32 higher.
    File 2 only. */
 void MotionEvents_005783B0(DrawObjFull *o, f32 speed) {
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     case 0x1:
     case 0x33:
         MotEvent_Sound(0, o, 2, 1, speed);
         Actor_SoundAtFrame(6, o, 2, 0, speed);
-        spawn_node41_effect_on_bank_one_animation_crossing_candidate(6, o, 0, speed);
+        MotEvent_SpawnEffect41(6, o, 0, speed);
         break;
     case 0x5:
     case 0x37:
@@ -647,12 +642,12 @@ void MotionEvents_005783B0(DrawObjFull *o, f32 speed) {
     case 0x9:
     case 0xA:
         Actor_SoundAtFrame(22, o, 2, 0, speed);
-        spawn_node41_effect_on_bank_one_animation_crossing_candidate(22, o, 0, speed);
+        MotEvent_SpawnEffect41(22, o, 0, speed);
         break;
     case 0x3B:
     case 0x3C:
         Actor_SoundAtFrame(24, o, 2, 0, speed);
-        spawn_node41_effect_on_bank_one_animation_crossing_candidate(24, o, 0, speed);
+        MotEvent_SpawnEffect41(24, o, 0, speed);
         break;
     }
 }
@@ -661,7 +656,7 @@ void MotionEvents_005783B0(DrawObjFull *o, f32 speed) {
    MotionEvents_005777D0 play the same schedule.
    File 2 only. */
 void MotionEvents_00578530(DrawObjFull *o, f32 speed) {
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     case 0x1:
     case 0x33:
         MotEvent_Effect(0, o, 0, 11, 1, speed);
@@ -676,7 +671,7 @@ void MotionEvents_00578530(DrawObjFull *o, f32 speed) {
         Actor_SoundAtFrame(80, o, 0, 0, speed);
         Actor_SoundAtFrame(216, o, 2, 0, speed);
         Actor_SoundAtFrame(260, o, 2, 0, speed);
-        spawn_node41_effect_on_bank_one_animation_crossing_candidate(216, o, 0, speed);
+        MotEvent_SpawnEffect41(216, o, 0, speed);
         break;
     case 0x2:
     case 0x34:
@@ -692,7 +687,7 @@ void MotionEvents_00578530(DrawObjFull *o, f32 speed) {
         Actor_SoundAtFrame(88, o, 0, 0, speed);
         Actor_SoundAtFrame(212, o, 2, 0, speed);
         Actor_SoundAtFrame(254, o, 2, 0, speed);
-        spawn_node41_effect_on_bank_one_animation_crossing_candidate(212, o, 0, speed);
+        MotEvent_SpawnEffect41(212, o, 0, speed);
         break;
     }
 }
@@ -700,9 +695,9 @@ void MotionEvents_00578530(DrawObjFull *o, f32 speed) {
 /* Motion 0x65B: does the held item's work at frame 174.
    File 2 only. */
 void motion_event_callback_5a09d0_no_op(DrawObjFull *o, f32 speed) {
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     case 0x65B:
-        if (animation_event_crosses_frame_candidate_00543460(o, 1, 174.0f, speed) != 0) {
+        if (Motion_PassesFrame(o, 1, 174.0f, speed) != 0) {
             update_held_item(o);
         }
         break;
@@ -714,14 +709,14 @@ void motion_event_callback_5a09d0_no_op(DrawObjFull *o, f32 speed) {
 /* Motion 0x660, at frame 0x1A: a player character plays sound 0xA or 0xB, any other character sound 3 of bank 13.
    File 2 only. */
 void motion_event_callback_5a0a20_no_op(DrawObjFull *o, f32 speed) {
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     case 0:
         break;
     case 0x660:
-        if (o->type == 0) {
+        if (o->type == ACTOR_TYPE_PLAYER) {
             MotEvent_Sound(0x1A, o, 2, 0xA, speed);
         } else {
-            func_0056AD50(0x1A, o, 0, 3, speed);
+            Actor_RandomSoundAtFrame(0x1A, o, 0, 3, speed);
         }
         break;
     }

@@ -1,25 +1,24 @@
-/* BOTH GAMES | online > secure web > lb_dr2.c */
+/* FILE 1 JP/US + FILE 2 ONLY | online > secure web > lb_dr2.c */
 /* NETHTTP.BIN: two states of Capcom's HTTP client (nethttp/cp_http.h): picking up the response body, and parsing the
    transfer's URLs.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
    contributors; LICENSES/borrowed-mh1.txt): src/lobby/f/lb_dr2.c. */
 #include "nethttp/cp_http.h"
+#include "collection_f2.h"
+#include "sce.h"
+#include "lb_dr2_decls.h"
 
 /* netwk's EUC to Shift-JIS conversion, in place. likely: KanjiEuc2SjisEx (high; Monster Hunter's handler calls it at
    the same place) */
 #define KanjiEuc2SjisEx euc_string_to_sjis_in_place
 
-void *memcpy(void *, const void *, unsigned int);
-extern int strlen();
 CpResponse *sceHTTPGetResponse(struct sceHTTPClient *client);
 struct sceHTTPParsedURI *sceHTTPParseURI(const char *uri, int flags);
-int CpInetInterfaceProblemEnable(int on);
-int is_sjis(CpHttp *http, unsigned char *s, int n);
 void KanjiEuc2SjisEx();
 
 /* State 6: copies the response body into the transfer's buffer, converted to Shift-JIS when asked and the page is not
    already in it.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005DA880
 void http_test_06(CpHttp *http) {
     CpResponse *response;
@@ -61,7 +60,7 @@ void http_test_06(CpHttp *http) {
 }
 
 /* State 1: parses the request's URL, and the proxy URLs the flags ask for.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005D9B20
 void http_test_01(CpHttp *http) {
     int flags;

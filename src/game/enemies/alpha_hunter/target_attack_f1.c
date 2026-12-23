@@ -4,6 +4,8 @@
 
 #include "alpha_hunter.h"
 #include "alpha_hunter_actions.h"
+#include "enums/act_alpha_hunter.h"
+#include "enums/scenario.h"
 
 /* Checks whether the hunter owns the room and can attack its target, choosing a close slash (fatal when the target is
    at a quarter health or below), a mid-range cooldown slash, a 200-range low-health slash, or a forward pounce.
@@ -18,16 +20,16 @@ s32 AlphaHunter_TryStartAttack(Thing *t) {
     if (p == NULL) {
         return 0;
     }
-    if (t->unkBF8[(u8)t->unkC25][t->unkC26] < 250) {
+    if (t->unkBF8[(u8)t->targetIsNpc][t->targetIndex] < 250) {
         return 0;
     }
     if ((p->statusFlags & 0x02000178) || p->act[0] == 5) {
         return 0;
     }
-    if (t->act[0] == 2) {
+    if (t->act[0] == ALPHA_HUNTER_ACT_RUN_ATTACK_ACTION) {
         return 0;
     }
-    if (t->unkBD4 <= 100.0f) {
+    if (t->targetDist <= 100.0f) {
         if (p->hp <= p->maxHp / 4) {
             AlphaHunter_ChangeAction(t, 2, 0);
         } else {
@@ -37,8 +39,8 @@ s32 AlphaHunter_TryStartAttack(Thing *t) {
         AlphaHunter_AimBodyAtTarget(t, 0);
         return 1;
     }
-    if (D_0023BEC0->midCooldown <= 0 && t->unkBD4 <= 150.0f) {
-        D_0023BEC0->midCooldown = 180 / gFrameStep;
+    if (gHunterWork->midCooldown <= 0 && t->targetDist <= 150.0f) {
+        gHunterWork->midCooldown = 180 / gFrameStep;
         if (p->equipKind == 0 || p->equipKind == 0x80) {
             AlphaHunter_ChangeAction(t, 2, 3);
         } else {
@@ -49,23 +51,23 @@ s32 AlphaHunter_TryStartAttack(Thing *t) {
         AlphaHunter_AimBodyAtTarget(t, 0);
         return 1;
     }
-    if (D_0023BEC0->wideCooldown <= 0 && (t->hp <= t->maxHp / 3 || p->hp <= p->maxHp / 4) && t->unkBD4 <= 200.0f) {
-        D_0023BEC0->wideCooldown = 300 / gFrameStep;
+    if (gHunterWork->wideCooldown <= 0 && (t->hp <= t->maxHp / 3 || p->hp <= p->maxHp / 4) && t->targetDist <= 200.0f) {
+        gHunterWork->wideCooldown = 300 / gFrameStep;
         AlphaHunter_ChangeAction(t, 2, 2);
         AlphaHunter_ClearAim(t);
         AlphaHunter_AimBodyAtTarget(t, 0);
         return 1;
     }
-    if (gOptions.scenario != 0x23 || gOptions.room != 0x18) {
-        if (!(t->unkBD8 >= 0x1000 || t->unkBD8 <= -0x1000)) {
-            if (t->act[0] == 1 && t->act[1] == 4) {
+    if (gOptions.scenario != SCENARIO_BELOW_FREEZING_POINT || gOptions.room != 0x18) {
+        if (!(t->targetAngle >= 0x1000 || t->targetAngle <= -0x1000)) {
+            if (t->act[0] == ALPHA_HUNTER_ACT_RUN_MOVE_ACTION && t->act[1] == 4) {
                 if (t->unkE <= 240 / gFrameStep) {
                     AlphaHunter_ChangeAction(t, 2, 4);
                     AlphaHunter_ClearAim(t);
                     AlphaHunter_AimBodyAtTarget(t, 0);
                     return 1;
                 }
-            } else if (t->unkBE8[0] == 3 && t->unkBE8[1] == 0 && !(t->unkBD4 < 150.0f)) {
+            } else if (t->prevAct[0] == 3 && t->prevAct[1] == 0 && !(t->targetDist < 150.0f)) {
                 AlphaHunter_ChangeAction(t, 2, 4);
                 AlphaHunter_ClearAim(t);
                 AlphaHunter_AimBodyAtTarget(t, 0);

@@ -1,9 +1,9 @@
 /* FILE 2 ONLY | menus > title screen > scene_f2.c */
-/* File 2's demo copy of a lighting mode of GAME.BIN's (publish_scene_secondary_color_adjusted). */
+/* File 2's demo copy of a lighting mode of GAME.BIN's (Lights_ApplySecondSet). */
 #include "common.h"
 #include "scene.h"
+#include "actor_step.h"
 
-void flSetRenderState(s32 cmd, u32 arg);
 
 /* Adds a value to a colour component and clamps the result to 0 to 255.
    File 2 only. */
@@ -14,7 +14,7 @@ static inline s16 clamp_color(s16 c, s16 add) {
     return v < 0 ? 0 : v > 0xFF ? 0xFF : v;
 }
 
-/* As GAME's publish_scene_secondary_color_adjusted (mode 2), with all three lights always handed over unmoved.
+/* As GAME's Lights_ApplySecondSet (mode 2), with all three lights always handed over unmoved.
    File 2 only. */
 void publish_secondary_scene_color(void) {
     s16 r;

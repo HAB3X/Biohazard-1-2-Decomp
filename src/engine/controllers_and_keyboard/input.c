@@ -4,28 +4,7 @@
 #include "common.h"
 #include "libpad2.h"
 #include "pad.h"
-
-extern u8 D_00292B80[];         /* socket buffer */
-extern s32 gPadOpenMode;          /* which controllers to open: -1 port 1 only, 0 every port of a multitap... */
-extern PadVec D_00239F10;
-extern s32 gPadSlotsPerPort;          /* slots per port */
-extern u8 D_0023BADC;
-extern u8 gFixedAnalogSwitch;
-
-void flpad_ram_clear(void *dst, s32 size);
-s32 tarPADInit(void);
-
-extern Input flpad_root[1];
-
-typedef struct {
-    s16 a, b, c, d;
-} PadCfg;
-
-extern PadCfg gDefaultPadConfig[]; /* default analog setting */
-extern PadCfg gPadConfigs[1];
-void flPADWorkClear(void);
-void flPADConfigSet(PadCfg *cfg, s32 i);
-s32 is_pad_connected(s32 n);
+#include "engine_controllers_and_keyboard_decls.h"
 
 /* PADDeviceInit: controller device set up.
    Starts the controller libraries; returns 0 when either fails.
@@ -36,16 +15,6 @@ s32 PADDeviceInit(void) {
         return 0;
     }
     return scePad2Init(0) == 1;
-}
-
-/* ps2PADWorkClear: PS2 controller work clear.
-   Clears the pad work areas.
-   Both games. */
-void ps2PADWorkClear(void) {
-    flpad_ram_clear(gPadStates, sizeof(gPadStates));
-    flpad_ram_clear(gPadRawData, sizeof(gPadRawData));
-    flpad_ram_clear(ps2pad_backup, sizeof(ps2pad_backup));
-    flpad_ram_clear(&ps2pad_clear, sizeof(ps2pad_clear));
 }
 
 /* PADPortOpen: controller port open.
@@ -135,41 +104,6 @@ s32 tarPADInit(void) {
     return 1;
 }
 #pragma pop
-
-/* Stores the three dead-zone values of pad i (x, then y for the right stick and z for the left).
-   Both games. */
-void flPADConfigSetACRtoXX(s32 i, s16 a, s16 b, s16 c) {
-    gPadDeadZones[i].x = a;
-    gPadDeadZones[i].y = b;
-    gPadDeadZones[i].z = c;
-}
-
-/* flPADInitialize: Capcom's low-level library, controller initialize.
-   Starts the pads and gives the game an empty input record per pad, with the default dead zones.
-   Both games. */
-s32 flPADInitialize(void) {
-    s32 ok = tarPADInit();
-
-    flPADWorkClear();
-    gPadInputPorts = flpad_root;
-    D_0023BABC = flpad_root;
-    flPADConfigSet(gDefaultPadConfig, 0);
-    return ok;
-}
-
-/* flPADWorkClear: Capcom's low-level library, controller work clear.
-   Clears the game's per-pad input records (flpad_root).
-   Both games. */
-void flPADWorkClear(void) {
-    flpad_ram_clear(flpad_root, sizeof(flpad_root));
-}
-
-/* Stores the configuration of pad i and applies its three dead-zone values.
-   Both games. */
-void flPADConfigSet(PadCfg *cfg, s32 i) {
-    gPadConfigs[i] = *cfg;
-    flPADConfigSetACRtoXX(i, gPadConfigs[i].a, gPadConfigs[i].b, gPadConfigs[i].c);
-}
 
 /* is_pad_connected: is controller connected.
    Pad n is connected (type 0x8000: none).

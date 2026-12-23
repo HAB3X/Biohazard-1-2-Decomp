@@ -98,7 +98,7 @@ int SFBUF_SetSupplySj(void *sfd, SfdBufInf *inf) {
     SfdPly *h = sfd;
     int index;
     if (sfbuf_ChkSupSj(inf) != 0) {
-        return sfd_ReportError(h, 0xFF000408);
+        return SFLIB_SetErr(h, 0xFF000408);
     }
     if (SFTRN_IsSetup(h, 1) != 0) {
         index = 0;
@@ -217,11 +217,8 @@ int SFBUF_VfrmGetWrite(void) {
 }
 
 /* Tells the server that a frame was written. */
-/* match: the do while (0) keeps the store ahead of the return value; without it the two change places. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_VfrmAddWrite
 int SFBUF_VfrmAddWrite(SfdPly *h, int index, int len) {
-    do {
-        h->pending = 1;
-    } while (0);
+    h->pending = 1;
     return 0;
 }

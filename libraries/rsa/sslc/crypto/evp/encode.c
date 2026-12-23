@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > crypto > evp > encode.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > encode.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (encode.c).
    Base64 contexts: freeing, starting an encoder or decoder, and encoding by lines of 64 characters. */
 

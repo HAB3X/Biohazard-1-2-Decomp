@@ -3,10 +3,10 @@
 /* CRI Sofdec server: running it once.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsvr.c. */
 
-int mwsfsvr_ExecServer(void *obj);
+int MWSFSVR_DecodeServer(void *obj);
 
 /* Runs the server once. */
 // src: DW4 src/cri/mwsfsvr.c mwsfsvr_Exec
 void mwsfsvr_Exec(void) {
-    mwsfsvr_ExecServer(0);
+    MWSFSVR_DecodeServer(0);
 }

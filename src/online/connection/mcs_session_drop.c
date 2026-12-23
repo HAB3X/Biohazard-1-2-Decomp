@@ -4,11 +4,9 @@
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/mcsls_t03.c. */
 #include "capcom/types_4.h"
 #include "capcom/mcsls.h"
+#include "collection_f2.h"
+#include "online_connection_decls.h"
 
-void *memcpy(void *dst, const void *src, u32 n);
-void CCnNetMsg_CnWriteU8(CCnNetMsg *m, int v);
-void CCnNetMsg_CnWriteU16(CCnNetMsg *m, u16 v);
-void mcsls_set_error(int err, int errA, int errB);
 
 /* Puts a player-drop message (a system message of 3 bytes) into the receive queue as if the system had sent it:
    which player dropped and who is the host now.

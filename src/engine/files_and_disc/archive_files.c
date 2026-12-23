@@ -7,15 +7,12 @@
 #include "options.h"
 #include "object.h"
 #include "model.h"
+#include "game_setup.h"
+#include "engine_files_and_disc_decls.h"
+#include "engine_sound_decls.h"
 
 
-s32 sprintf(char *dst, const char *fmt, ...);
-s32 strlen(const char *s);
-char *strupr(char *s);
-s32 find_archive_name_in_table(char **table, s32 n, const char *name);
-s32 find_data_archive_member(const char *path);
 void load_room_part_partition(const char *name, RoomPart *part, s32 unused);
-s32 get_session_mode_byte(void);
 void func_822180(void);     /* NETAQ.BIN: keep the connection going while loading */
 
 extern ADXF gReadingFile;     /* file being read */

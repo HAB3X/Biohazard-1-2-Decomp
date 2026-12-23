@@ -72,24 +72,24 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `func_00346C50` | The heading (0x10000 a turn) from a to b, in the x-z plane |
+| `Geom_HeadingTo` | The heading (0x10000 a turn) from a to b, in the x-z plane |
 | `Angle_SinEighthTurns` | sin of an angle in eighths of a turn (a \* pi / 4 radians) |
-| `func_00346DE0` | The angles from one character to another |
+| `get_angles_between_characters` | The angles from one character to another |
 | `get_angles_between_bones` | The angles from one character's bone to another's (their positions while they have no bones) |
 | `get_shorter_turn_direction` | Which way is shorter from heading a to heading b: 1 or -1 |
 | `Angle_TurnToward` | Turns \*cur by step towards to: 1 once it is there |
-| `get_yaw_between_points` | The heading from a to b, atan2(dx, dz), as func_00346C50 gives it |
+| `get_yaw_between_points` | The heading from a to b, atan2(dx, dz), as Geom_HeadingTo gives it |
 | `get_pitch_between_points` | The pitch from a to b: atan2(dy, the flat distance) |
 | `Effect_FindModelIndex` | Which loaded effect model id is (-1: none) |
-| `func_00342450` | Which of the room's object models is id (-1: none) |
+| `RoomModel_FindRoot` | Which of the room's object models is id (-1: none) |
 | `EffectMovie_Request` | Asks for effect movie id (0x80 instead in scenario 0, room 1) and lets go of the one playing; it starts on the next frame |
 | `EffectMovie_StartRequested` | Starts the movie asked for, once |
-| `draw_message_screen` | The per-frame work while a message is up (installed by func_00341B20/func_00341B50) |
-| `func_00341B20` | Starts the message screen: clears the effects and installs draw_message_screen as its per-frame render callback |
-| `func_00341B50` | The same, when a message comes up (compiles to the same code as func_00341B20) |
+| `draw_message_screen` | The per-frame work while a message is up (installed by MessageScreen_Start/MessageScreen_StartForMessage) |
+| `MessageScreen_Start` | Starts the message screen: clears the effects and installs draw_message_screen as its per-frame render callback |
+| `MessageScreen_StartForMessage` | The same, when a message comes up (compiles to the same code as MessageScreen_Start) |
 | `Vec3_AddScaledDirection` | out = p + s \* the direction of dir |
-| `func_003400C0` | The sine of a game angle (0x10000 a turn) |
-| `func_00340100` | The cosine of a 16-bit angle |
+| `Angle_Sin16` | The sine of a game angle (0x10000 a turn) |
+| `Angle_Cos16` | The cosine of a 16-bit angle |
 | `find_nearest_point_on_line_3d` | The point on the line through a and b nearest p |
 | `find_nearest_point_on_line` | The point on the line through a and b nearest p (x, z pairs) |
 | `Segment_IsNearPoint` | Whether the segment a-b passes within r of p |
@@ -110,10 +110,8 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `get_triangle_normal` | The unit normal of triangle a b c ((b - c) across (a - c)) into out; 0 when it is flat |
 | `truncate_float` | x with its fraction dropped (towards 0) |
 | `get_matrix_yaw` | The angle between the x axis and where the matrix m turns it |
-| `func_003419E0` | Passes on to func_001CF5A0, which sets render state 4 from D_00320A34 |
+| `Geom_UseMovieTexture` | Passes on to Movie_UseTexture, which sets render state 4 from D_00320A34 |
 | `Camera_IsPointOnScreen` | Whether pos is on the screen (640 x 448, depth 0-1) |
-
-Drafts that do not match the game yet: `Geom_PitchAndHeadingTo`.
 
 ### [geom_f2.c](geom_f2.c)
 
@@ -121,12 +119,12 @@ Drafts that do not match the game yet: `Geom_PitchAndHeadingTo`.
 
 | Function | What it does |
 |---|---|
-| `func_00344C80` | Opens the message screen: clears the effect work, then starts its drawing and the interface's |
-| `func_00345610` | Copies object id's set of blocks from the room object model into w; the set (-1: no such object) |
-| `func_00345710` | As SUBMAIN's func_00342450: which of the room's object models is id (-1: none) |
-| `HasBones` |  |
+| `MessageScreen_Open` | Opens the message screen: clears the effect work, then starts its drawing and the interface's |
+| `RoomModel_LoadBlockSet` | Copies object id's set of blocks from the room object model into w; the set (-1: no such object) |
+| `RoomModel_FindRootF2` | As SUBMAIN's RoomModel_FindRoot: which of the room's object models is id (-1: none) |
+| `HasBones` | Tells whether the actor's model has a bone set loaded (1) or not (0) |
 | `get_angles_between_bones` | As SUBMAIN's get_angles_between_bones (the angles from one character's bone to another's, their positions while they have no bones), for two active characters ... |
-| `func_00344340` | Where the line from p along d crosses the one from q along e, on the ground plane: 1 with it in out (z 0), 0 when either direction is zero or they are parallel |
+| `Ground_IntersectLines` | Where the line from p along d crosses the one from q along e, on the ground plane: 1 with it in out (z 0), 0 when either direction is zero or they are parallel |
 
 ### [mathf.c](mathf.c)
 

@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > item_bank_step.h */
 #ifndef ITEM_BANK_STEP_H
 #define ITEM_BANK_STEP_H
 

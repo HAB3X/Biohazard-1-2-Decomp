@@ -25,7 +25,6 @@
 #include "capcom/mem_util.h"
 #include "capcom/tim2_file.h"
 
-void Tex_AlphaToGs(u8 *pixels, s32 width, s32 height);
 
 /*
  * Makes a texture (and, for 4- and 8-bit pictures, a palette) from

@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > rcom > pk_rsa_privdec.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > pk_rsa_privdec.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_rsa_privdec.c).
    pk_rsa_private_decrypt_sslc: the private key operation by CRT and the removal of the padding. */
 

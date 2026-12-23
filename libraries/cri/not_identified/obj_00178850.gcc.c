@@ -5,7 +5,7 @@
 #define func_0015AB90 LSC_SetFlowLimit
 #define func_00178B48 MWSFLSC_SetFlowLimit
 #define func_00178CA8 mwPlyGetDolbyDigitalWorkSize
-#define func_00178D20 mwsst_GetWorkSizes
+#define func_00178D20 MWSST_CalcAdxWorkSize
 #include "cri/mwply_ob.h" /* Outbreak's layout */
 
 void func_0015AB90(struct LscObj *lsc, int min);

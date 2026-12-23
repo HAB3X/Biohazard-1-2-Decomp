@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > gamma_hunter_actions.h */
 #ifndef GAMMA_HUNTER_ACTIONS_H
 #define GAMMA_HUNTER_ACTIONS_H
 
@@ -35,11 +36,11 @@ extern GammaMotionPair D_006D62F0;
 extern Vec3 D_006D63B0;
 extern f32 gEnemySpeeds[][3];
 
-void activate_actor_animation_track_banks(DrawObjFull *o);
+void Actor_SetTrackRestartMarks(DrawObjFull *o);
 void GammaHunter_ChooseAction(Thing *t);
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
-void func_003404F0(f32 *out, const f32 *a, const f32 *b);
-s16 func_00346C50(const f32 *from, const f32 *to);
+void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
+s16 Geom_HeadingTo(const f32 *a, const f32 *b);
 void GammaHunter_AlignToFloor(Thing *t, s32 a);
 void Enemy_UpdateChaseGoal(Thing *t, s32 restart);
 void Enemy_UpdateRouteGoal(Thing *t, s32 restart, s8 group);
@@ -47,10 +48,10 @@ void GammaHunter_StartMoving(Thing *t);
 s16 S16_ClampAbs(s16 v, s16 lim);
 void GammaHunter_PlayMotion(Thing *t, s32 motion, f32 start);
 void GammaHunter_StartAction(Thing *t, s32 a, s32 b);
-s32 Thing_PickTarget(Thing *t, s32 range);
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
+s32 Enemy_PickTarget(Thing *t, s32 range);
+s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 
-void func_00340310(s32 rx, s32 ry, s32 rz, Mat44 *m);
+void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 
 void GammaHunter_GlideToSavedSpot(Thing *t);
 void GammaHunter_IdleCycle(Thing *t);
@@ -73,7 +74,7 @@ extern EnemySet gEnemySets[];
 
 s32 Enemy_ApplyHitDamage(Thing *t, void *src, s16 cap);
 s32 Enemy_SwitchTargetToAttacker(Thing *t, u8 slot);
-void clear_class_zero_actor_d2c_word_candidate(DrawObjFull *o);
+void Player_ClearFrameCounterD2C(DrawObjFull *o);
 void Vec3_Scale(f32 *out, const f32 *v, f32 s);
 void Knockback_StartRandomPair(u8 *pairs, Knock *slots);
 void Net_ReportHit(DrawObjFull *o);
@@ -82,7 +83,7 @@ void request_spatial_actor_sound_bank12();
 s32 Grid_ShortenSegment(
     f32 *from, f32 *to, f32 *hit, f32 *normal, s32 mask, s32 a, s32 *kind);
 void *Enemy_FindAttacker(Thing *t);
-u16 Thing_GetPlayerAngleFromFacing(Thing *t, s8 player);
+u16 Enemy_GetPlayerAngleFromFacing(Thing *t, s8 player);
 
 void GammaHunter_CheckWaterEdge(Thing *t);
 s32 GammaHunter_TakeHit(Thing *t);

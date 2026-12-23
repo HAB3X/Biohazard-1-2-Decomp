@@ -58,8 +58,18 @@ Code whose part nobody knows yet is in `not_sorted_yet`. If you work out where s
 
 ## Names
 
-- Functions are `System_Verb`, a verb and a noun, 40 letters at most: `Moth_LeaveWall`. Never an address and never
-  `_candidate`, `_maybe` or similar in the name. If you can't tell what it does, keep `Moth_FlyAndPerch`.
+- Functions are `System_Verb`: a capitalised word for the part of the game, an underscore, then capitalised words that
+  say what it does, 40 letters at most: `Moth_LeaveWall`, `SaveScreen_Run`, `Coll_ResolveHits`. A File 2 twin may end in
+  `F2` (`Card_SetUpScreenF2`). Never an address and never `_candidate`, `_maybe` or similar in the name. If you can't
+  tell what it does, keep `Moth_FlyAndPerch`.
+- Names that are someone else's keep their form, even when they read worse: a Capcom symbol table's name (`quorem`,
+  `MWSST_GetTime`), a name the game's own text prints, a library's name and another decomp's name. Their `// src:` line
+  in the symbol list says whose they are, and that line is what makes them an exception. Keep our plain explanation in
+  the function's comment. So do address names (`func_005D2AF0`), names in libraries/, and `static inline` helpers that
+  wrap one expression (`IdF32`).
+- `tools/naming.py --check` refuses a new name that breaks this. The older names that break it are listed in
+  `config/naming_allowed.txt`; the list can only shrink. `tools/naming.py --exceptions` lists the names kept in another
+  form, each with its `// src:` line.
 - Every function name says in the symbol list how sure it is: a `// src:` line above it with the evidence, or `guess`
   at the end of its line. [CHECKS.md](CHECKS.md#how-sure-is-a-name) explains the levels.
 - Data and struct members are named only with evidence: they spread everywhere, so a wrong one costs more. Record the

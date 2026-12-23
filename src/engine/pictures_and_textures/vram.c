@@ -41,8 +41,8 @@ void flPS2PushVramWork(TexEntry *e) {
         next->prev = prev;
     }
     if (e->tex != NULL) {
-        e->tex->inVram = 0;
-        e->tex->owner = 4;
+        e->tex->vram_on_flag = 0;
+        e->tex->flag = 4;
     }
     flMemset(e, 0, sizeof(TexEntry));
     gVramNodeCount--;

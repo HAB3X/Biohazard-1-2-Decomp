@@ -16,7 +16,9 @@ ActorHitSphere D_006FD270[] = {
 };
 
 #ifndef VERSION_F2
-/* In File 2 these are reached through a separate table at D_0073E250. */
+/* In File 2 these are reached through a separate table at D_0073E250.
+   File 1 only. */
 Vec4f D_006FD2B0 = { { 0.0f,   0.0f, 0.0f, 120.0f } };
+/* File 1 only. */
 Vec4f D_006FD2C0 = { { 0.0f, 120.0f, 0.0f, 120.0f } };
 #endif

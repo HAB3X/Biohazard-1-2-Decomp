@@ -3,8 +3,8 @@
 /* File 1's phase 14: how a scenario begins, and its opening music. */
 
 #include "common.h"
-#include "characters.h"
-#include "scenarios.h"
+#include "enums/character.h"
+#include "enums/scenario.h"
 #include "ver.h"
 #include "options.h"
 #include "task.h"
@@ -13,30 +13,20 @@
 #include "message.h"
 #include "gamedecl.h"
 #include "src/game/game_flow/room_change/game_phases.h"
+#include "game_game_flow_game_setup_decls.h"
+#include "game_scripts_decls.h"
+#include "game_setup.h"
+#include "game_game_flow_room_change_f1_decls.h"
+#include "game_game_flow_messages_decls.h"
 
-extern u32 D_0023BE14;          /* players */
 extern u32 gCtrl[];        /* buttons pressed this frame (unsized: not $gp-relative) */
-extern u8 D_00825400[][3];      /* (online) the players: character, ... */
 extern char *D_006DA350[];      /* Outbreak's music by our character: without Mark */
 extern char *D_006DA370[];      /* ... with Mark */
-extern char D_0070AEA0[];
-extern char D_0070AEC0[];
-extern char D_0070AEE0[];
 void start_owned_e3_mix_adx_on_channel_zero(s32 a);
-s32 query_stream_channel_start_ready(s32 a);
 void Movie_PlayOpening(void);
 s32 Movie_GetState(void);
-s32 Movie_IsRunning(void);
-void conditionally_release_stream_start_wait(s32 a);
-void Movie_Destroy(void);
-void Script_RunRoomStart(void);
 void ScenarioIntro_StartMusic(s16 a);
-void Msg_ShowNext();           /* (s16, unused: one call passes nothing) */
-void Msg_StartCuePlayback(void);
-void Movie_PlayMessageMovies(void);
-void Msg_RunFrame(void);
-void route_registry_member_state_type_one_notice(s32 a);
-void Scenario_SetFromBootInfo(GameState *g);
+void Room_SendMemberNotice(s32 a);
 
 /* Phase 14, how a scenario begins: sets the scenario up, plays Outbreak's opening movie unless session mode 1 is on
    (a button press skips it), runs the room's start script and the opening messages with their music, then fades and
@@ -176,7 +166,7 @@ void GamePhase_ScenarioIntro(void) {
         }
         if (gCtrl[0] & 0x8000) {
             if (get_session_mode_byte() == 1) {
-                route_registry_member_state_type_one_notice(2);
+                Room_SendMemberNotice(2);
             } else {
                 g->unkC = 5;
             }
@@ -185,7 +175,7 @@ void GamePhase_ScenarioIntro(void) {
     case 9:
         AreaFade_Start(6);
         if (--g->unkC == 0) {
-            AreaFade_ResetAndClearPause();
+            Fade_ResetAll();
             Players_RestoreRooms();
             GamePhase_Enter(GAME_PHASE_ENTER_ROOM);
         }

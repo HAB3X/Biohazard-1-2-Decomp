@@ -1,13 +1,12 @@
-/* BOTH GAMES | online > lobby > menus > cng01.c */
+/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > menus > cng01.c */
 /* NETWK.BIN: the modal box's closing mark.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/cng01.c. */
 #include "capcom/types_4.h"
-
-extern s8 D_0062E66D[];
+#include "cng01_decls.h"
 
 /* Asks for the modal box with this id to be closed (-1: none).
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x0022E010
 void request_modal_close_by_id_or_all_marker(s8 id) {
     D_0062E66D[0] = id;

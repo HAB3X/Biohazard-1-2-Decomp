@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > crow_actions.h */
 #ifndef CROW_ACTIONS_H
 #define CROW_ACTIONS_H
 
@@ -27,37 +28,38 @@ extern u8 gFrameStep;
 extern u32 gEventFlags[];
 extern EnemySet gEnemySets[];
 
-void activate_actor_animation_track_banks(DrawObjFull *o);
+void Actor_SetTrackRestartMarks(DrawObjFull *o);
 void Crow_TakeOffOrChooseNextStep(Thing *t);
-void clear_active_byte_zero_for_both_actor_animation_track_banks(DrawObjFull *o);
+void Actor_ClearTrackRestartMarks(Actor *o);
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
+void Enemy_SendChangedMessage(Thing *t, s32 a);
 void EvFlag_PutAsOurs(s32 id, s32 on);
 s8 flGetHierarchySI(f32 *pos, s8 prev);
 /* match: empty parameter list preserves C89 s16 sign-extension while agreeing with geom.c. */
-f32 func_003400C0();
-f32 func_00340100();
-void func_003404F0(f32 *out, const f32 *a, const f32 *b);
+f32 Angle_Sin16();
+f32 Angle_Cos16();
+void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 void Crow_SetMotion(Thing *t, s32 motion, f32 start);
 void Nav_GetNodePos(f32 *out, s32 node);
 u16 random_number(s32 n);
 void Crow_ChooseNextMoveStep(Thing *t);
-s16 sample_factor_scaled_actor_timer_from_eight_value_row_candidate(u8 row);
+s16 Enemy_RollWaitFrames(u8 row);
 void Crow_StartAction(Thing *t, s32 act, s32 step);
 void SetVector(Vec3 *v, f32 x, f32 y, f32 z);
-s32 Thing_PickTarget(Thing *t, s32 range);
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
+s32 Enemy_PickTarget(Thing *t, s32 range);
+s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 
 #ifdef VERSION_F1
 s32 Enemy_ApplyHitDamage(Thing *t, void *src, s16 cap);
 #endif
-void clear_class_zero_actor_d2c_word_candidate(DrawObjFull *o);
-s32 flip_cached_target_bearing_half_turn_and_return_signed16_candidate(Thing *t, Thing *target);
+void Player_ClearFrameCounterD2C(DrawObjFull *o);
+/* match: the function returns s16; its callers here were built against this declaration. */
+s32 Enemy_BearingFromTarget(Thing *t, Thing *target);
 void Crow_StartHurt(Thing *t, u8 k);
 void func_005B45C0(Thing *t);
 void Knockback_StartRandomPair(u8 *pairs, Knock *slots);
 void Net_ReportHit(DrawObjFull *o);
-void refresh_actor_control_and_store_explicit_substate_candidate(Thing *t, s32 keep);
+void Enemy_StartReactionTimerAtStep(Thing *t, s32 keep);
 /* match: empty parameter list passes the third zero argument ignored by sebank.c while agreeing with its definition. */
 void request_spatial_actor_sound_bank12();
 void spawn_actor_effect_c6_with_random_mode_count_candidate(Thing *t, s32 mode);

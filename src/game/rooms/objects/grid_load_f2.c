@@ -1,0 +1,74 @@
+// cc: mwcps2-3.0b52-030722 -O4,s -str readonly
+/* FILE 2 ONLY | game > rooms > objects > grid_load_f2.c */
+/* Loads the room's grid and adds the collision of all its grid objects (File 2). */
+#include "common.h"
+#include "options.h"
+#include "item.h"
+#include "object.h"
+#include "gamedecl.h"
+#include "collection_f2.h"
+#include "game_rooms_objects_types.h"
+#include "game_rooms_objects_f2_decls.h"
+typedef struct {
+    s8 used;
+    u8 room;            /* 0x01 */
+    u8 unk2[2];
+    u16 kind;           /* 0x04 */
+    u8 unk6[2];
+    f32 pos[3];         /* 0x08 */
+    u16 dir;            /* 0x14 */
+    u8 unk16[0xA];
+    s32 flags;          /* 0x20 */
+    u8 unk24[0x1C];
+} RoomExtraSlot;
+extern u8 gRoomObjectsActive;
+extern RoomExtraSlot gRoomObjects[16];
+extern RoomExtra gRoomGrid;
+void Grid_AddCollision(RoomExtraSlot *s);
+
+/* Loads a room's extra grid definition into the work area and builds its blocked-cell grid.
+   File 2 only. */
+void Grid_LoadGrid(RoomExtraDef *d) {
+    s32 i;
+    RoomExtraSlot *s;
+    s32 j;
+    u16 room;
+
+    if (D_24B1AC != 0) {
+        room = gOptions.room;
+        for (s = gRoomObjects, i = 0; i < 16; i++, s++) {
+            if (s->used != 0 && s->room == room) {
+                *(Vec3 *)gRoomGrid.pos = *(Vec3 *)d->pos;
+                gRoomGrid.unkC = d->unkC;
+                gRoomGrid.unkE = d->unk10;
+                memcpy(gRoomGrid.a, d->a, sizeof(d->a));
+                memcpy(gRoomGrid.b, d->b, sizeof(d->b));
+                for (j = 0; j < 8; j++) {
+                    if (d->flags[j] & 1) {
+                        gRoomGrid.e[j].on = 1;
+                        gRoomGrid.e[j].x = (d->flags[j] >> 16) & 0x7F;
+                        gRoomGrid.e[j].y = (d->flags[j] >> 24) & 0x7F;
+                    }
+                    gRoomGrid.e[j].unk3 = -1;
+                }
+                gRoomObjectsActive = 1;
+                break;
+            }
+        }
+        Grid_BuildBlockedGrid();
+    }
+}
+
+/* Rebuilds the collision of this room's placed objects.
+   File 2 only. */
+void Grid_AddAllCollision(void) {
+    s32 i;
+    RoomExtraSlot *s;
+
+    func_005E8600();
+    for (s = gRoomObjects, i = 0; i < 16; i++, s++) {
+        if (s->used != 0 && (s->flags & 1) && s->room == gOptions.room) {
+            Grid_AddCollision(s);
+        }
+    }
+}

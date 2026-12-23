@@ -4,17 +4,15 @@
 #include "common.h"
 #include "thing.h"
 #include "ver.h"
+#include "gamma_hunter_f1.h"
+#include "thanatos.h"
+#include "game_enemies_types.h"
+#include "hit_shapes_decls.h"
 
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 void QueenLeech_StartMotion(Thing *t, s32 motion, s32 set, s32 c, f32 d);
 void QueenLeech_ChooseNext(Thing *t, s32 mode);
 void Enemy_RunHitReaction(Thing *t, s32 a);
-void clear_active_byte_zero_for_both_actor_animation_track_banks(Thing *t);
 
-typedef struct {
-    f32 speed;
-    u8 pad[8];
-} Speed12;
 
 extern Speed12 gEnemySpeeds[];
 
@@ -32,8 +30,6 @@ typedef struct {
     u8 alt;         /* 0xCCA */
 } SlideView;
 
-void activate_actor_animation_track_banks(Thing *t);
-void func_003404F0(f32 *out, f32 *a, f32 *b);
 
 /* Action 3, step 2. Reacts to a hit with motion 0xD, followed by motion 2 when the knock-down has reached 1000.
    Both games. */
@@ -49,19 +45,19 @@ void QueenLeech_StaggerStep(Thing *t) {
         t->act[2] = 1;
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow].speed);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
         if ((s8)t->layers[0].unk4[9] & 0x40) {
             if (t->knockDown >= 0x3E8) {
                 t->act[2]++;
                 QueenLeech_StartMotion(t, 2, 0xA, 0, 0.0f);
-                clear_active_byte_zero_for_both_actor_animation_track_banks(t);
+                Actor_ClearTrackRestartMarks(t);
             } else {
                 QueenLeech_ChooseNext(t, 0);
             }
         }
         break;
     case 2:
-        tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow].speed);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
         if ((s8)t->layers[0].unk4[9] & 0x40) {
             QueenLeech_ChooseNext(t, 0);
         }
@@ -76,7 +72,7 @@ void QueenLeech_GlideToSavedSpotStep(Thing *t) {
     SlideView *p = (SlideView *)t;
 
     t->moveFlags = 5;
-    t->unkC82 = 1;
+    t->skipRootMotion = 1;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -87,15 +83,15 @@ void QueenLeech_GlideToSavedSpotStep(Thing *t) {
         p->yawStep /= p->count;
         if (p->alt != 0) {
             QueenLeech_StartMotion(t, 6, 0xA, 0, 0.0f);
-            activate_actor_animation_track_banks(t);
+            Actor_SetTrackRestartMarks(t);
         } else {
             QueenLeech_StartMotion(t, 5, 0xA, 0, 0.0f);
-            activate_actor_animation_track_banks(t);
+            Actor_SetTrackRestartMarks(t);
         }
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
-        func_003404F0(t->pos, p->step, t->pos);
+        Actor_AdvanceMotionTracks(t, 1.0f);
+        Vec3_Add(t->pos, p->step, t->pos);
         t->rot[1] += p->yawStep;
         if (--p->count <= 0) {
             *(Vec3 *)t->pos = p->savedPos;

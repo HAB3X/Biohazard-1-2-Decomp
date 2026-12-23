@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > rcom > pk_rsa_init.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > pk_rsa_init.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_rsa_init.c).
    pk_rsa_sslc_init: builds the RSA implementation record from the value list: the factors and their exponentiation
    contexts for the private key, and the modulus and public exponent. */

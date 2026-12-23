@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > licker_steps.h */
 #ifndef LICKER_STEPS_H
 #define LICKER_STEPS_H
 
@@ -48,8 +49,8 @@ void Licker_RunHiddenAction(Thing *t);
 
 /* Movement. */
 void Licker_WalkRouteStep(Thing *t);
-void tick_actor_61c3e0_primary_one_secondary(Thing *o);
-void tick_actor_61c3e0_primary_one_motion7(Thing *o);
+void Licker_ChaseWithMotion6(Thing *o);
+void Licker_ChaseWithMotion7(Thing *o);
 void Licker_SideStepTurnStep(Thing *t);
 void Licker_SideStepOppositeStep(Thing *t);
 void Licker_TurnAwayStep(Thing *t);
@@ -58,7 +59,7 @@ void Licker_SideStepTurnRepeatStep(Thing *t);
 void Licker_WalkToGoalStep(Thing *t);
 void Licker_RestWhileFlagStep(Thing *t);
 void Licker_ReachForGoalStep(DrawObjFull *o);
-void tick_actor_61c3e0_primary_one_secondary_twenty_one_twenty_step_snapshot_restore_candidate(Thing *t);
+void Licker_GlideToSentPose(Thing *t);
 
 /* Attacks. */
 void Licker_MeleeAttackStep(Thing *t);
@@ -70,11 +71,11 @@ void Licker_Flinch(Thing *t);
 
 /* Down. */
 void Licker_FallDownStep(Thing *t);
-void tick_actor_61c3e0_primary_four_motion2a(Thing *o);
-void tick_actor_61c3e0_primary_four_motion2b(Thing *o);
+void Licker_ReviveA(Thing *o);
+void Licker_CollapseA(Thing *o);
 void Licker_LieStep(Thing *t);
-void tick_actor_61c3e0_primary_four_motion2e(Thing *o);
-void tick_actor_61c3e0_primary_four_motion2f(Thing *o);
+void Licker_ReviveB(Thing *o);
+void Licker_CollapseB(Thing *o);
 void Licker_LieOtherSideStep(Thing *t);
 void Licker_FadeOutStep(Thing *t);
 

@@ -1,5 +1,5 @@
-// cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > crypto > rc2 > rc2_skey_bn.c */
+// cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > rc2 > rc2_skey_bn.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rc2_skey_bn.c).
    RC2_set_key: expands a key to 64 words with the effective key bits. */
 

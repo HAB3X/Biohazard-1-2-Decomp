@@ -18,13 +18,13 @@ int SFD_SetSystemUsrSj(SfdPly *hn, int index, int kind, void *buf, int size) {
     SfainfList *list;
 
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF000192);
+        return SFLIB_SetErr(0, 0xFF000192);
     }
     trn = &hn->trn[SFAINF_SLOT];
     from = trn->bufIn;
     list = trn->hn.uo;
     if (from == SFD_BUF_NONE) {
-        return sfd_ReportError(hn, 0xFF000602);
+        return SFLIB_SetErr(hn, 0xFF000602);
     }
     out = &list->out[index];
     sfuo_SetUoch(out, kind, 0, buf, size);
@@ -43,12 +43,12 @@ int SFD_SetUsrSj(void *sfd, int index, int kind, void *sj) {
     SfainfList *list;
 
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF000191);
+        return SFLIB_SetErr(0, 0xFF000191);
     }
     from = trn->bufIn;
     list = trn->hn.uo;
     if (from == SFD_BUF_NONE) {
-        return sfd_ReportError(hn, 0xFF000602);
+        return SFLIB_SetErr(hn, 0xFF000602);
     }
     out = &list->out[index];
     sfuo_SetUoch(out, kind, sj, 0, 0);

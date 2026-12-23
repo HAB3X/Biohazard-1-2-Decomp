@@ -8,13 +8,10 @@
 #include "game.h"
 #include "gamedecl.h"
 #include "gamma_hunter.h"
+#include "actor_steps_f2.h"
 
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 void GammaHunter_ChooseAction(Thing *t);
 
-extern EnemySet gEnemySets[];
-extern u8 gEnemySetTimer[];
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
 
 /* Gets up with the get-up motion, refilling its health if it had none and telling the other players; when the
    motion ends it chooses its next action.
@@ -28,14 +25,14 @@ void GammaHunter_GetUpStep(Thing *t) {
         GammaHunter_PlayMotion(t, 0x31, 0.0f);
         if (t->hp <= 0) {
             t->hp = t->maxHp;
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 8);
+            Enemy_SendChangedMessage(t, 8);
         }
         gEnemySetTimer[t->set] = 0xFF;
         t->knockDown = 0;
         gEnemySets[t->set].dead = 0;
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             GammaHunter_ChooseAction(t);
         } else if (!(t->layers[0].frame <= 80.0f)) {
             next = 2;
@@ -60,14 +57,14 @@ void GammaHunter_GetUpTurnedStep(Thing *t) {
         GammaHunter_PlayMotion(t, 0x2E, 0.0f);
         if (t->hp <= 0) {
             t->hp = t->maxHp;
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 8);
+            Enemy_SendChangedMessage(t, 8);
         }
         gEnemySetTimer[t->set] = 0xFF;
         t->knockDown = 0;
         gEnemySets[t->set].dead = 0;
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             GammaHunter_ChooseAction(t);
         } else if (!(t->layers[0].frame <= 80.0f)) {
             next = 2;

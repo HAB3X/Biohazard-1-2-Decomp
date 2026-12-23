@@ -5,8 +5,8 @@
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
 /* Calls the function registered to run before the server's players. */
-// src: DW4 src/cri/mwsfsvr.c mwsfsvr_CallPreSvr
-void mwsfsvr_CallPreSvr(void) {
+// src: DW4 src/cri/mwsfsvr.c mwsfsvr_ExecCbFnDecSvrTop
+void mwsfsvr_ExecCbFnDecSvrTop(void) {
     MwsfdWork *work = MWSFLIB_GetLibWorkPtr();
     void (*fn)(void *obj) = work->preSvrFn;
     void *obj = work->preSvrObj;

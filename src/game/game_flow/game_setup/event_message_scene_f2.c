@@ -17,10 +17,14 @@
 #include "gamem.h"
 #include "enemy.h"
 #include "src/game/game_flow/game_setup/event_messages.h"
+#include "room_change_decls.h"
+#include "game_game_flow_decls.h"
+#include "game_game_flow_game_setup_f2_decls.h"
+
+extern s8 D_00755BA0[];
+s32 func_006B4BC0(u16 id, char *name);
 
 #ifdef NON_MATCHING
-/* registers: the record pointer, the counter and the slot take other temporaries; 29 words off (the row-count
-   pointer is right; all 24 declaration orders tried) */
 typedef struct Rec24 {
     u8 unk0[2];
     u16 id;
@@ -39,32 +43,6 @@ typedef struct Slot8C {
 
 extern u8 D_00360E8C[];
 extern s32 D_00360110[];
-#endif
-
-#ifdef NON_MATCHING
-
-#endif
-
-#ifdef NON_MATCHING
-
-/* A scene slot record (File 2 layout): what is placed in it and by which actor. */
-typedef struct SceneSlot {
-    s8 unk0; /* 0x00 */
-    s8 index; /* 0x01: the table entry copied, or -1 */
-    s8 unk2; /* 0x02 */
-    s8 unk3; /* 0x03 */
-    ActorScene *actor; /* 0x04 */
-} SceneSlot;
-extern u8 D_3618D0[];
-void CharModel_ClearSlot(s32 slot, void *obj);
-#endif
-
-extern char D_00751F90[];
-extern s8 D_00755BA0[];
-extern s32 D_24AFCC;
-s32 func_006B4BC0(u16 id, char *name);
-
-#ifdef NON_MATCHING
 /* registers: the record pointer, the counter and the slot take other temporaries; 29 words off (the row-count
    pointer is right; all 24 declaration orders tried) */
 
@@ -94,6 +72,16 @@ void MsgSet_LoadMoves(s32 n) {
 #endif
 
 #ifdef NON_MATCHING
+
+/* A scene slot record (File 2 layout): what is placed in it and by which actor. */
+typedef struct SceneSlot {
+    s8 unk0; /* 0x00 */
+    s8 index; /* 0x01: the table entry copied, or -1 */
+    s8 unk2; /* 0x02 */
+    s8 unk3; /* 0x03 */
+    ActorScene *actor; /* 0x04 */
+} SceneSlot;
+extern u8 D_3618D0[];
 
 /* REWRITE | 27 words off (97 vs 98) | confidence high | next: the original keeps the found index as an s8 in s4 and
    tests it again after the stores (dsll32/dsra32 pairs). */
@@ -148,7 +136,7 @@ void configure_scene_actor(ActorScene *actor, SceneSlot *slot, s8 kind) {
    in the slot's byte (our own player bit 0, any other the first free bit); offline it only raises a flag.
    File 2 only. */
 void Msg_MarkPlayerAcknowledged(s32 player, u16 *rec) {
-    char name[0x80];
+    char name[128];
     s32 slot;
     s32 bit;
 

@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > rcom > rsa_ssl_check.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > rsa_ssl_check.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (rsa_ssl_check.c). The SSLv23 padding of RSA (the SSLv2
    rollback detection), the SSL-C rsa_ssl.c in the conventions of the fork: an extra first argument (the random object
    to pad, to to check), the length returned through outlen, 0 ok / 1 too large / 2 error, and a last flags argument

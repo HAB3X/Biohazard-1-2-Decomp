@@ -4,11 +4,12 @@
 #include "common.h"
 #include "ver.h"
 #include "object.h"
+#include "alpha_hunter_actions.h"
+#include "giant_moth.h"
 
 #ifdef VERSION_F2
-#define request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810 \
-    request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40
-#define func_340310 func_00340310
+#define Licker_SetMotion \
+    Licker_SetMotionF2
 #endif
 
 /* The members of a dropping actor that object.h does not name yet. */
@@ -33,17 +34,13 @@ typedef struct {
     f32 surfaceOfs;
 } DropView;
 
-extern u8 gFrameStep;
-extern f32 D_00239E88;
 
 void Licker_ChooseNextAction(DrawObjFull *o);
-void request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(DrawObjFull *t, s32 motion,
+void Licker_SetMotion(DrawObjFull *t, s32 motion,
                                                                                      f32 start);
 void Licker_LeaveRestingPoseStep(DrawObjFull *t);
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
 
-void func_340310(s32 x, s32 y, s32 z, f32 *m);
-void Char_BounceHeadingOffWall(DrawObjFull *o, f32 *v);
+void Char_BounceHeadingOffWall(Actor *o, f32 *v);
 void Licker_StartFall(DrawObjFull *o, f32 height, f32 speed);
 
 /* Action 1, step 14 (File 2: step 11). Jumps down to the floor: motion 0x12, then 0x13 stretched to the length of
@@ -56,13 +53,13 @@ void Licker_JumpDownStep(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(o, 0x12, 0.0f);
+        Licker_SetMotion(o, 0x12, 0.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             o->act[2]++;
             v->unkBA5 = 1;
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(o, 0x13, 0.0f);
+            Licker_SetMotion(o, 0x13, 0.0f);
             height = o->pos[1] - v->surfaceOfs;
             v->dropHeight = height;
             if (height == 0.0f) {
@@ -76,17 +73,17 @@ void Licker_JumpDownStep(DrawObjFull *o) {
         v->unkBA5 = 1;
         v->fallSpeed -= v->gravity;
         o->pos[1] += v->fallSpeed;
-        if (tick_actor_animation_tracks_candidate(o, 20.0f / (f32)o->timer1) > 0) {
+        if (Actor_AdvanceMotionTracks(o, 20.0f / (f32)o->timer1) > 0) {
             o->act[2]++;
             v->posture = 0;
-            Char_BounceHeadingOffWall(o, v->refVec);
+            Char_BounceHeadingOffWall(&o->actor, v->refVec);
             o->pos[1] = v->surfaceOfs;
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(o, 0x14, 0.0f);
+            Licker_SetMotion(o, 0x14, 0.0f);
             v->unkC36 = 7;
         }
         break;
     case 3:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             Licker_ChooseNextAction(o);
         }
         break;

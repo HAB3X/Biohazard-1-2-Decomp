@@ -7,33 +7,19 @@
 #include "enemy.h"
 #include "gamedecl.h"
 #include "actor_f2.h"
+#include "regis_licker.h"
+#include "room_model_turn.h"
+#include "game_player_f2_decls.h"
+#include "player_20_f2_decls.h"
 
-extern EnemySet gEnemySets[];
-extern u8 gFrameStep;
-extern u32 D_0048FFF8[];
-extern u32 D_0048FFFC[];
-
-s8 tick_actor_animation_tracks_candidate(ActorD *a, f32 speed);
-void activate_actor_animation_track_banks(ActorD *a);
-void select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(ActorD *a, s32 motion);
-void reroll_actor_step(ActorD *a);
-s32 func_00630940(ActorD *a);
-void select_actor_target_response_then_adjust_approach_turn_and_restore_phase(ActorD *a);
-void Actor_ChangeMotionSlow(ActorD *a, s32 motion, f32 start);
-void Actor_SetAction();
-void func_005DA1D0(ActorD *a, s32 x, s32 y);
-void EvFlag_PutAsOurs(s32 id, s32 on);
+s8 Actor_AdvanceMotionTracks(ActorD *a, f32 speed);
+void Actor_SetTrackRestartMarks(ActorD *a);
+void Scissortail_StartMotion(ActorD *a, s32 motion);
+s32 Enemy_LookForTarget(ActorD *a);
+void Scissortail_ReactToTarget(ActorD *a);
+void Enemy_SetSpawnSpot(ActorD *a, s32 x, s32 y);
 void request_spatial_actor_sound_bank12(ActorD *a, s32 bank, s32 id);
-void attach_contact_descriptor_from_three_banks_to_owner_packet(ActorD *a, s32 bank, s32 x);
-/* match: the original passes these callees an argument register it did not set (a third value in a2, the character
-   slot in a1), so they are declared without a prototype. */
-void conditionally_encode_actor_action_and_flush_changed_record_candidate();
-void Enemy_ForgetTargets();
-extern u8 gGamePlayerNo[];
-s8 func_0070F9B0(void);
-s8 func_0070EFD0(ActorF2 *a);
-void func_0070DE90(ActorF2 *a);
-s32 get_first_room_owner(u16 id);
+void Sound_StartFromBank(ActorD *a, s32 bank, s32 x);
 #ifdef NON_MATCHING
 /* 1 when the roll's low three bits are not all clear, else 0.
    File 2 only. */
@@ -61,22 +47,22 @@ void func_005D7F70(ActorD *a) {
         a->act[2]++;
         a->motion = -1;
         a->visible = 1;
-        func_005DA1D0(a, 2, 1);
+        Enemy_SetSpawnSpot(a, 2, 1);
         if (!(D_0048FFF8[0] & 8)) {
             EvFlag_PutAsOurs(0x43, 1);
         }
         request_spatial_actor_sound_bank12(a, 0x34, 0);
         Actor_ChangeMotionSlow(a, 0x19, 0.0f);
         a->contactFlags &= 0xFE;
-        attach_contact_descriptor_from_three_banks_to_owner_packet(a, 0x4A, 1);
+        Sound_StartFromBank(a, 0x4A, 1);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(a, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
             a->contactFlags |= 1;
             a->unkC48 = 3;
-            slot = a->unkBB0;
+            slot = a->set;
             gEnemySets[slot].hiddenStep = 3;
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(a, 0x32, slot, 3);
+            Enemy_SendChangedMessage(a, 0x32, slot, 3);
             Actor_SetAction(a, 5, 2);
             if (!(D_0048FFFC[0] & 0x04000000)) {
                 EvFlag_PutAsOurs(0x7A, 1);
@@ -99,17 +85,17 @@ void func_0062D980(ActorD *a) {
     case 0:
         a->act[2]++;
         a->visible = 1;
-        select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(a, 8);
-        activate_actor_animation_track_banks(a);
+        Scissortail_StartMotion(a, 8);
+        Actor_SetTrackRestartMarks(a);
         a->unkCE6 = 0xFF;
         a->unkCE5 = 0xFF;
         a->unkCE4 = 0xFF;
         a->unkCE7 = 0xFF;
         a->timer1 = 0xB4 / gFrameStep;
         a->hp = a->maxHp;
-        conditionally_encode_actor_action_and_flush_changed_record_candidate(a, 8);
+        Enemy_SendChangedMessage(a, 8);
         a->unkC4C = 0;
-        slot = a->unkBB0;
+        slot = a->set;
         gEnemySets[slot].dead = 0;
         Enemy_ForgetTargets(a, slot);
         break;
@@ -117,29 +103,30 @@ void func_0062D980(ActorD *a) {
         left = a->timer1 - 1;
         a->timer1 = left;
         if (left < 0) {
-            if (func_00630940(a) != 0) {
-                select_actor_target_response_then_adjust_approach_turn_and_restore_phase(a);
+            if (Enemy_LookForTarget(a) != 0) {
+                Scissortail_ReactToTarget(a);
             } else {
                 reroll_actor_step(a);
             }
             a->unkC48 = 0;
-            slot = a->unkBB0;
+            slot = a->set;
             gEnemySets[slot].hiddenStep = 0;
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(a, 0x32, slot);
+            Enemy_SendChangedMessage(a, 0x32, slot);
         }
-        tick_actor_animation_tracks_candidate(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f);
         break;
     }
 }
 #ifdef NON_MATCHING
 
-/* Unless func_0070F9B0 reports the actor busy, remembers the actor's action and step, then (when it belongs to another room owner, is hurt or cannot continue) restarts it in action 1 with a random step.
+/* Unless Enemy_CheckDeathOrHit reports the actor busy, remembers the actor's action and step, then (when it belongs
+   to another room owner, is hurt or cannot continue) restarts it in action 1 with a random step.
    4 words off: the original selects the step with movn (REG-ONLY, step = 0 then a conditional move).
    File 2 only. */
 void func_0070D990(ActorF2 *a) {
     u8 local;
 
-    if (func_0070F9B0() == 0) {
+    if (Enemy_CheckDeathOrHit(a) == 0) {
         a->unkBFC = a->act[0];
         a->unkBFD = a->act[1];
         local = gGamePlayerNo[0];

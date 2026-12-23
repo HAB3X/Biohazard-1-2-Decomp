@@ -4,27 +4,11 @@
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/netdev14.c. */
 #include "capcom/types_4.h"
 #include "capcom/net_state.h"
+#include "kernel.h"
+#include "netdev_load_selected_driver_decls.h"
 
-
-extern NetDevice *CurDevice;
-extern s32 Device_driver_rollbacked;
-extern s32 INET_ATERMAS_LOCATION;
-extern s32 INET_ATERMCS_LOCATION;
-extern s32 INET_AVEDHCP_LOCATION;
-extern s32 INET_AVEPPP_LOCATION;
-extern s32 INET_AVE_WRAPM_LOCATION;
-extern s32 INET_CXTMDM_LOCATION;
-extern s32 INET_DEVGLUE_LOCATION;
-extern s32 INET_MINIJPS2_LOCATION;
-extern s32 INET_OSTMDM_A_LOCATION;
-extern s8 LoadedDeviceType;
-extern char lit_317_0036CDD0[];     /* "Capcom_USB_Device_Searcher" */
-extern char lit_347_0036CE08[];     /* "" */
 
 void module_load_00232F60();
-s32 module_unload_00232D00(s32 id);
-void rpc_initialize();
-int sceSifSearchModuleByName();
 
 /* Unloads the USB device searcher and loads the modules the selected device needs: for a modem or another PPP
    device its driver, AVE's PPP and wrapper; for Ethernet AVE's DHCP and PPP. Does nothing once the driver has been

@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > caterpillar_steps.h */
 #ifndef CATERPILLAR_STEPS_H
 #define CATERPILLAR_STEPS_H
 

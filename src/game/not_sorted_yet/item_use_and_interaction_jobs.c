@@ -6,14 +6,15 @@
  *   step 0 Char_ItemStepReady; steps 2 and 14 and 17 Char_ItemStepRepeatUseBroad / Char_ItemStepRepeatUseNarrow;
  *   step 7 Char_ItemStepLeaveOnControl;
  *   steps 8 and 12 Char_ItemStep8ZoneCheck / Char_ItemStep12ZoneCheck; the rest are in other files.
- *   enter_character_specific_secondary_action_fourteen_to_twentyseven starts each character's own special action;
- *   select_actor_resource_action_exit_by_locality_and_flag2_candidate ends the use;
- *   test_actor_substate_blocks_resource_action_with_auxiliary_mode_exception_candidate says when it may not start.
+ *   Char_StartOwnSpecialStep starts each character's own special action;
+ *   Char_EndItemUse ends the use;
+ *   Char_TooBusyToUseItem says when it may not start.
  *
  * Jobs (a character's interaction with a room part, one job step table each): the interaction job runs one
- * step function a frame, is started by InteractionJob_Start and ended by one that also has a version for a single player
+ * step function a frame, is started by InteractionJob_Start and ended by one that also has a version for a single
+ player
  * (InteractionJob_FinishForPlayer), waiting on its claim in InteractionJob_WaitForClaim and resumed or cancelled by
- * InteractionJob_ResumeOrCancel. The pose job is finish_pose_request_clear_two_session_flags_and_recycle_candidate,
+ * InteractionJob_ResumeOrCancel. The pose job is Job_FinishPose,
  * PoseJob_FinishForPlayer and PoseJob_ResumeOrCancel. Other jobs: Job_SpawnPoseShot, Job_SpawnListedEffects,
  * Job_SpawnEffectsOnPlayer, Job_SetPlayerFlagAfterRandomDelay, Job_ForceRoomCameraUntilReleased, CameraJob_Finish,
  * Job_SetStepOfOwnJob.
@@ -21,7 +22,7 @@
  * Enemy sets told to the other players (online): EnemySet_MoveAndTell, write_record_position_flag,
  * EnemySet_SetPoseResetAndTell, write_record_pose, write_record_position_flags, EnemySet_MoveToRoomAndTell. Effects:
  * tick_surface_mark, JointEffect_FadeOutWhenOwnerGone, Effect_SpawnFloorBurst and others. Pools: Shot_Free,
- * func_005A9890. The four-digit code lock's editing is CodeInput_EditDigits. */
+ * ShotPool2_Release. The four-digit code lock's editing is CodeInput_EditDigits. */
 
 #include "common.h"
 #include "ver.h"
@@ -40,6 +41,34 @@
 #include "options.h"
 #include "enemy.h"
 #include "map_state.h"
+#include "actor_motion_step.h"
+#include "collection_f2.h"
+#include "effect_pool.h"
+#include "enemy_update.h"
+#include "npc_script_f1.h"
+#include "game_setup.h"
+#include "engine_sound_decls.h"
+#include "game_effects_decls.h"
+#include "game_flow_flags_and_messages_decls.h"
+#include "game_items_decls.h"
+#include "game_player_push_and_scripted_decls.h"
+#include "shared_decls.h"
+#include "menus_inventory_map_and_files_decls.h"
+#include "motionm.h"
+#include "room_model_turn.h"
+#include "game_enemies_decls.h"
+#include "game_player_f2_decls.h"
+#include "and_scripted_play_motion_f1_decls.h"
+#include "game_enemies_scissortail_decls.h"
+#include "player_41_f2_decls.h"
+#include "game_not_sorted_yet_decls.h"
+#include "game_player_decls.h"
+#include "item_use_and_interaction_jobs_decls.h"
+#include "enums/enemy_type.h"
+#include "enums/character.h"
+#include "ctrl_bits.h"
+#include "enums/actor_type.h"
+#include "enums/scenario.h"
 
 /* What an effect's unk1F4 points at. */
 typedef struct {
@@ -87,77 +116,35 @@ typedef struct PhaseView {
     f32 unkD24;
     f32 unkD28;
 } PhaseView;
-extern u32 D_0048ADDC[];
 extern Vec3 D_006D5F38;
 
-void flSetRenderState(s32 cmd, u32 arg);
 Obj250L *Effect_SpawnStandard();
-f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
-void Effect_SetTint(Obj250L *p, f32 r, f32 g, f32 b);
-void attach_contact_descriptor_from_three_banks_to_owner_packet(DrawObjFull *o, s32 a, s32 b);
+void Sound_StartFromBank(DrawObjFull *o, s32 a, s32 b);
 void request_bank2_sound_remapped(f32 *pos, s32 a);
-s32 Effect_Free(Obj250L *p);
 
 typedef struct {
     s16 v[8];
 } Delays16;
-extern u16 D_003065B2[];
-extern u8 D_0048BF50[];
-extern f32 D_00239DAC;
 extern void (*jtbl_006D4EC0[])(Obj250L *e);
 extern void (*jtbl_006D53B8[])(Obj250L *e);
 extern void (*jtbl_006D5DB0[])(Job *j);
 extern u16 gOptionsRoom[];
 extern u8 D_0048C019[];
-extern DrawObjFull gPlayers[];
-extern u8 D_0048C027[];
-extern u32 D_0023BE14;
-extern u8 D_00341EB0[];
-extern u8 gGamePlayerNo[];
 extern Delays16 D_006D66E0;
-extern u32 D_006D67A0[];
 extern u16 D_0048AFB2[][6];
-extern u8 D_004747C2[];
 s32 Zone_Contains(void *z, f32 *p);
-void PlayerFlag_Put(s32 id, s32 on, u8 player);
-void Job_Clear(void *j);
-s32 is_session_offline(void);
-void func_005719B0(Job *r, DrawObjFull *o);
-void finish_pose_request_clear_two_session_flags_and_recycle_candidate(Job *j, void *a);
-void Actor_QueueReaction(void *o, u8 code);
-s32 Job_IsOtherPlayerInStepC5OrC8(Job *j, DrawObjFull *self);
-void TimedText_ShowMode0WithPriority(u16 msg, s32 a, s32 b);
-void request_or_release_timed_claim_slot_using_local_session_owner(s32 slot, s32 a, s32 b);
+void Job_End(Job *r, DrawObjFull *o);
+void Job_FinishPose(Job *j, void *a);
 void create_text_message_unless_suppressed(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
-void func_005426E0(Obj250L *e);
 void func_00547AA0(Obj250L *e);
-void publish_selected_notification_ID_duration_and_active_record_candidate(u8 id, u16 duration);
-void RoomCamera_ReleaseForced(void);
+void Camera_ForceRoomCamera(u8 id, u16 duration);
 void Licker_AlignAndMove(void *a);
-void GiantBee_ApplyTiltAndMove(void *a);
-void GiantSpider_AlignAndMove(void *a);
-void refresh_scripted_actor_up_alignment_and_commit_local_world_motion(void *a);
-void refresh_actor_up_alignment_quaternion_then_consume_local_world_motion_and_commit_matrix(void *a);
-Obj250L *Effect_Alloc(Obj250L *at, u8 list, s8 where);
-void func_005B9E50(void);
 #ifdef VERSION_F2
-void func_00341EB0(DrawObjFull *obj);
+void Actor_DrawByKind(void *obj);
 #endif
-void resolve_owner_resource_visual_content_delay_then_create_and_follow_joint_f_candidate(u8 *t);
-s32 ItemObj_Free(void *o);
-s32 Task_Free(void *p);
+void Char_ShowHeldItem(u8 *t);
 u16 random_number(s32 n);
-s32 Char_CheckZonesAndIdle(DrawObjFull *o);
-s32 Char_CheckReload(DrawObjFull *o);
-void Char_SaveStart(DrawObjFull *o);
-void Char_RunAction(DrawObjFull *o);
 extern EnemySet gEnemySets[];
-extern u16 gOptionsScenario[];
-extern void *D_006DA3A0[];
-extern void *D_006D4F20[];
-extern void *D_006FD7C0[];
-extern void *D_006FD720[];
-extern void *D_00707F30[];
 
 typedef struct {
     u32 flags;
@@ -165,55 +152,23 @@ typedef struct {
 } ActionWeaponRow;
 extern ActionWeaponRow gWeapons[];
 extern u8 gEffectMasks[];
-extern s16 D_0023A7C0[4];
-extern u8 D_0023BE2C;
 extern u8 gMaterials[];
-extern u16 D_0038E77C[];
-extern f32 D_006D5E00[][3];
-extern s16 D_006D5E40[];
-extern s32 D_006D5E50[];
 extern u8 gRoomCamerasCurrent[];
 extern s16 D_003AEF56[];
 extern u8 D_003AEF84[][0x198];
-extern u16 D_006DC3CE[];
-extern u16 D_006DC3D6[];
-extern u8 D_006DC3C8[];
-extern u8 D_006DC3D0[];
 extern Thing *gEnemyList;
-s32 Char_TakeMotionChange(DrawObjFull *o);
-s32 rescache_lookup_current(s32 id);
-s32 apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(DrawObjFull *o);
+s32 Char_StepReadyWeapon(DrawObjFull *o);
 void Effect_SpawnThreeAtSpot(f32 *pos, s32 yaw, s32 a);
 s32 Char_ItemStepReady(DrawObjFull *o);
 s32 Char_ItemStepRepeatUseBroad(DrawObjFull *o);
 s32 Char_ItemStepRepeatUseNarrow(DrawObjFull *o);
-s32 allow_broad_action_interrupt_only_when_ce2_bit80_and_control_mask_b3f(DrawObjFull *o);
-s32 interrupt_direction_eight_state_on_control_loss_primary_request_or_target_reset(DrawObjFull *o);
-s32 interrupt_direction_four_state_on_control_loss_primary_request_or_target_reset(DrawObjFull *o);
 s32 Char_ItemStepLeaveOnControl(DrawObjFull *o);
-s32 Char_ItemStep8ZoneCheck(DrawObjFull *o);
-s32 enter_resource_state_one_on_low_control_bits_else_run_policy_but_return_zero(DrawObjFull *o);
 s32 actor_action_two_default_zero_stub(DrawObjFull *o);
-s32 allow_narrow_action_interrupt_only_when_ce2_bit80_and_control_mask440(DrawObjFull *o);
-s32 Char_ItemStep12ZoneCheck(DrawObjFull *o);
-s32 Char_PickFollowUpOrInterrupt(DrawObjFull *o);
-s32 allow_second_broad_action_interrupt_only_when_ce2_bit80_and_control_mask_b3f(DrawObjFull *o);
-s32 actor_category_zero_transition_predicate_candidate_005F7EC0(DrawObjFull *o);
-s32 steer_actor_yaw(DrawObjFull *o);
-s32 gate_actor_phase4_5_exit_by_gauge_cap_and_ce2_pair_candidate(DrawObjFull *o);
-s32 route_actor_phase2_3_request_release_to_phase5_or_action2f_candidate_005F8110(DrawObjFull *o);
-s32 actor_category_zero_transition_predicate_candidate_005F81F0(DrawObjFull *o);
-s32 actor_category_zero_transition_predicate_candidate_005F8230(DrawObjFull *o);
-s32 end_actor_phase4_when_f80_bit10_released_candidate(DrawObjFull *o);
-s32 actor_category_zero_transition_predicate_candidate_005F82E0(DrawObjFull *o);
-void update_local_actor_resource_pose_pitch_candidate(DrawObjFull *o, s32 smooth);
-s16 Char_GetHeldWeaponKind(void *o);
+s32 Char_MayBreakOffActionNarrow(DrawObjFull *o);
 s32 select_resource_use_action_from_quantity_class_template_and_character_flags(DrawObjFull *o);
-s32 enter_character_specific_secondary_action_fourteen_to_twentyseven(DrawObjFull *o);
-s32 check_inventory_content_198_and_remove_inactive_first_match(DrawObjFull *o);
+s32 Char_StartOwnSpecialStep(DrawObjFull *o);
 void Char_StartMotionRef(DrawObjFull *o, void *m);
-s32 Enemy_IsRunByThisMachine(Thing *t);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
+void Enemy_SendChangedMessage(Thing *t, s32 a);
 
 /* A record of the pool Shot_Free gives back to. */
 typedef struct PoolRecA {
@@ -223,7 +178,7 @@ typedef struct PoolRecA {
     struct PoolRecA *prev; /* 0x20 */
 } PoolRecA;
 
-/* A record of the pool func_005A9890 gives back to. */
+/* A record of the pool ShotPool2_Release gives back to. */
 typedef struct PoolRecB {
     struct PoolRecB *next; /* 0x00 */
     struct PoolRecB *prev; /* 0x04 */
@@ -231,7 +186,6 @@ typedef struct PoolRecB {
     u8 active;          /* 0x0C */
 } PoolRecB;
 
-extern s16 gFreeShotCount;
 extern PoolRecA *D_0023BDA8;
 extern PoolRecA *D_0023BDAC;
 extern PoolRecA *gFreeShotStack[];
@@ -239,30 +193,17 @@ extern s16 D_0023BD98;
 extern PoolRecB *D_0023BD9C;
 extern PoolRecB *D_0023BDA0;
 extern PoolRecB *D_00386750[];
-extern Vec3 gPoseShotPosition;
-extern Vec3 D_006D66D0;
-void create_pose_shot(s32 a, f32 *m, Vec3 *pos, s32 b);
-void clear_pose_work_active_and_render_flags_then_return_pool_record(void *w);
-s32 classify_timed_claim_slot_against_local(s32 slot);
-void spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate(DrawObjFull *o, f32 *m,
-    Vec3 *pos, s32 a);
+void Shot_CreateFromItem(s32 a, f32 *m, Vec3 *pos, s32 b);
+void Shot_HideAndFree(void *w);
 
-s32 is_session_submode_1_or_2(void);
-void func_001AF000(s32 kind, u8 *buf, s32 a, s32 size);
-u8 *encode_float_xyz(f32 *v, u8 *p, s8 bit, s8 *end);
-void EnemySet_ApplyToEnemy(void *entity, EnemySet *rec);
+void EnemySet_ApplyToEnemy();
 #ifdef VERSION_F2
-void func_0057D4E0(void *entity, EnemySet *rec);
+void EnemySet_ApplyToEnemy();
 #endif
 
 extern u8 gEnemyPool[][VER(0xD90, 0xDB0)];
-extern u8 D_0071A005[];
 extern u8 D_0071A006[];
 extern u8 gNetMsg[];
-extern u8 D_0071A001[];
-extern u8 D_0071A003[];
-extern u8 D_0071A004[];
-extern u8 D_0071A00B[];
 extern u16 D_0071A00C[];
 extern u8 D_0071A00E[];
 
@@ -280,26 +221,20 @@ extern s32 gMenuPad[];        /* directions pressed this frame */
 extern s32 D_0048C020[];        /* buttons pressed this frame */
 extern u8 *D_0070E2A4[];        /* the line showing the code */
 
-void play_bank_sound_default(s32 id, s32 bank);
 void CodeEntry_WriteCellsWithLetters(CodeInput *e);
-void display_indexed_task_message_without_extra_parameter_candidate(s32 msg, u16 color);
-void display_at_most_two_resource_pointer_lines_at_coordinates_candidate(u8 **lines, u16 color, u8 n, s32 x, s32 y);
+void Prompt_ShowMessage(s32 msg, u16 color);
+void Prompt_DrawLines(u8 **lines, u16 color, u8 n, s32 x, s32 y);
 s32 Grid_ShortenSegment(const f32 *from,
                                                                                            const f32 *to, f32 *hit,
                                                                                            f32 *normal, s32 mask, s32 b,
                                                                                            s32 *kind);
 s32 Grid_FirstTriangleHit(f32 *prev, f32 *cur, f32 *a, f32 *b, s32 c, s32 d,
                                                                 u8 *kind);
-void func_003404F0(f32 *out, f32 *a, f32 *b);
+void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 
-void func_006C5950(Thing *t, void *rec, s32 kind);
 void Actor_PlaceFromScenarioRecord(Thing *t, void *rec);
-void Zone_PlaceActorAtSide();
-void refresh_single_actor_active_room_transition_candidate(Thing *t, s32 a);
+void Partner_EnterOrLeaveRoom(Thing *t, s32 a);
 
-extern s32 D_00281DB4[];    /* 0 when the display draws half the lines */
-extern s32 D_00281DBC[];    /* the screen's width and height */
-extern s32 D_00281DC0[];
 /* Appends the packet that draws one sprite of the map texture and returns where the next one goes.
    Both games. */
 #ifdef NON_MATCHING /* register allocation: the sprite's corner and texture corner are computed into other registers */
@@ -347,7 +282,8 @@ u8 *Map_AddTileSprite(MapState *st, u8 *p) {
     q[3] = 0xE;
     q[4] = 0;
     q[5] = 0x3F;
-    q[6] = (u64)(u32)st->tbp | ((u64)(st->width >> 6) << 14) | (0x14 << 20) | ((u64)st->tw << 26) | ((u64)st->th << 30) |
+    q[6] = (u64)(u32)st->tbp | ((u64)(st->width >> 6) << 14) | (0x14 << 20) | ((u64)st->tw << 26) | ((u64)st->th
+            << 30) |
            ((u64)1 << 34) | ((u64)(u32)(st->tbp2 + st->palette) << 37) | ((u64)1 << 61);
     q[7] = 6;
     q[8] = 0x60;
@@ -438,7 +374,7 @@ void *resolve_scenario_callback_pointer(u8 idx) {
 
 /* Flips a material's texture through a run of pictures, holding each picture for a set number of frames.
    Both games. */
-void func_00547530(DrawObjFull *o) {
+void Material_AnimateFrames(DrawObjFull *o) {
     u8 *a;
     u8 *row;
     s32 v;
@@ -511,7 +447,6 @@ void Effect_SpawnFloorBurst(void *owner, f32 *pos, s32 count) {
     }
 }
 
-void Effect_SetTint(Obj250L *p, f32 r, f32 g, f32 b);
 
 /* Fills in an effect of type 13 from a parameter block: its scale, then an optional new tint and size.
    Both games. */
@@ -589,7 +524,7 @@ s32 Shot_Free(PoolRecA *n) {
 
 /* Waits until a shot has finished its work, then marks it done and gives it back to its pool.
    File 1 only. */
-void Shot_ReleaseWhenDone(DrawObjFull *o) {
+void Shot_FreeWhenHit(DrawObjFull *o) {
     switch (o->act[0]) {
     case 0:
         o->act[0]++;
@@ -598,7 +533,7 @@ void Shot_ReleaseWhenDone(DrawObjFull *o) {
         if (o->hitPending != 0) {
             o->act[0]++;
             o->contactFlags |= 1;
-            clear_pose_work_active_and_render_flags_then_return_pool_record(o);
+            Shot_HideAndFree(o);
         }
         break;
     }
@@ -636,27 +571,27 @@ s32 Char_RunItemActionStep(DrawObjFull *o) {
     case 0:
         return Char_ItemStepReady(o);
     case 1:
-        return apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(o);
+        return Char_StepReadyWeapon(o);
     case 2:
         return Char_ItemStepRepeatUseBroad(o);
     case 3:
         return Char_ItemStepRepeatUseNarrow(o);
     case 4:
-        return allow_broad_action_interrupt_only_when_ce2_bit80_and_control_mask_b3f(o);
+        return Char_MayBreakOffAction(o);
     case 5:
-        return interrupt_direction_eight_state_on_control_loss_primary_request_or_target_reset(o);
+        return Char_StepAimCheck(o);
     case 6:
-        return interrupt_direction_four_state_on_control_loss_primary_request_or_target_reset(o);
+        return Npc_BreakOffAction4(o);
     case 7:
         return Char_ItemStepLeaveOnControl(o);
     case 8:
         return Char_ItemStep8ZoneCheck(o);
     case 9:
-        return enter_resource_state_one_on_low_control_bits_else_run_policy_but_return_zero(o);
+        return Char_StartAction2Step1OnControl(o);
     case 10:
         return actor_action_two_default_zero_stub(o);
     case 11:
-        return allow_narrow_action_interrupt_only_when_ce2_bit80_and_control_mask440(o);
+        return Char_MayBreakOffActionNarrow(o);
     case 12:
         return Char_ItemStep12ZoneCheck(o);
     case 13:
@@ -664,9 +599,9 @@ s32 Char_RunItemActionStep(DrawObjFull *o) {
     case 14:
         return Char_ItemStepRepeatUseNarrow(o);
     case 15:
-        return allow_second_broad_action_interrupt_only_when_ce2_bit80_and_control_mask_b3f(o);
+        return Char_CanBreakOffAction(o);
     case 16:
-        return allow_second_broad_action_interrupt_only_when_ce2_bit80_and_control_mask_b3f(o);
+        return Char_CanBreakOffAction(o);
     case 17:
         return Char_ItemStepRepeatUseNarrow(o);
     case 18:
@@ -674,21 +609,21 @@ s32 Char_RunItemActionStep(DrawObjFull *o) {
     case 19:
         return actor_action_two_default_zero_stub(o);
     case 20:
-        return actor_category_zero_transition_predicate_candidate_005F7EC0(o);
+        return check_player_zones_and_idle_005F7EC0(o);
     case 21:
         return steer_actor_yaw(o);
     case 22:
-        return gate_actor_phase4_5_exit_by_gauge_cap_and_ce2_pair_candidate(o);
+        return exit_phases_4_5_by_virus_gauge(o);
     case 23:
-        return route_actor_phase2_3_request_release_to_phase5_or_action2f_candidate_005F8110(o);
+        return step_held_release_to_five_or_action_2f(o);
     case 24:
-        return actor_category_zero_transition_predicate_candidate_005F81F0(o);
+        return check_player_zones_and_idle_005F81F0(o);
     case 25:
-        return actor_category_zero_transition_predicate_candidate_005F8230(o);
+        return check_player_zones_and_idle_005F8230(o);
     case 26:
-        return end_actor_phase4_when_f80_bit10_released_candidate(o);
+        return end_step_four_when_input_bit_10_clear(o);
     case 27:
-        return actor_category_zero_transition_predicate_candidate_005F82E0(o);
+        return check_player_zones_and_idle_005F82E0(o);
     default:
         return actor_action_two_default_zero_stub(o);
     }
@@ -700,19 +635,19 @@ s32 Char_RunItemActionStep(DrawObjFull *o) {
 s32 Char_ItemStepReady(DrawObjFull *o) {
     o->weaponKind = Char_GetHeldWeaponKind(o);
     o->flags &= ~0x800;
-    if (!(o->ctrl.cur & 0x440)) {
+    if (!(o->ctrl.cur & CTRL_AIM_ANY)) {
         return 1;
     }
-    if (o->ctrl.pressed & 0x20) {
+    if (o->ctrl.pressed & CTRL_CONFIRM) {
         if (!(gWeapons[(u16)o->weaponKind].flags & 2)) {
-            update_local_actor_resource_pose_pitch_candidate(o, 0);
+            Player_UpdateGunElevation(o, 0);
             if (select_resource_use_action_from_quantity_class_template_and_character_flags(o)) {
                 return 1;
             }
         }
     }
-    if (o->ctrl.pressed & 0x10) {
-        if (enter_character_specific_secondary_action_fourteen_to_twentyseven(o)) {
+    if (o->ctrl.pressed & CTRL_RUN) {
+        if (Char_StartOwnSpecialStep(o)) {
             o->flags &= ~0x800;
             return 1;
         }
@@ -727,12 +662,12 @@ s32 Char_ItemStepReady(DrawObjFull *o) {
 s32 Char_ItemStepRepeatUseBroad(DrawObjFull *o) {
     u32 f;
 
-    if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
     if (gWeapons[(u16)o->weaponKind].flags & 8) {
         f = o->ctrl.cur;
-        if (!(f & 0x20)) {
+        if (!(f & CTRL_CONFIRM)) {
             o->act[0] = 2;
             o->act[1] = 8;
             o->act[2] = 0;
@@ -740,7 +675,7 @@ s32 Char_ItemStepRepeatUseBroad(DrawObjFull *o) {
             Char_SaveStart(o);
             return 1;
         }
-        if (!(f & 0x440)) {
+        if (!(f & CTRL_AIM_ANY)) {
             o->act[0] = 2;
             o->act[1] = 8;
             o->act[2] = 0;
@@ -759,7 +694,7 @@ s32 Char_ItemStepRepeatUseBroad(DrawObjFull *o) {
     }
     if ((o->motionPassed & 0x80) != 0) {
         if ((o->ctrl.cur & 0xB3F) != 0) {
-            if (apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(o) != 0) {
+            if (Char_StepReadyWeapon(o) != 0) {
                 return 1;
             }
         }
@@ -772,12 +707,12 @@ s32 Char_ItemStepRepeatUseBroad(DrawObjFull *o) {
 s32 Char_ItemStepRepeatUseNarrow(DrawObjFull *o) {
     u32 f;
 
-    if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
     if (gWeapons[(u16)o->weaponKind].flags & 8) {
         f = o->ctrl.cur;
-        if (!(f & 0x20)) {
+        if (!(f & CTRL_CONFIRM)) {
             o->act[0] = 2;
             o->act[1] = 8;
             o->act[2] = 0;
@@ -785,7 +720,7 @@ s32 Char_ItemStepRepeatUseNarrow(DrawObjFull *o) {
             Char_SaveStart(o);
             return 1;
         }
-        if (!(f & 0x440)) {
+        if (!(f & CTRL_AIM_ANY)) {
             o->act[0] = 2;
             o->act[1] = 8;
             o->act[2] = 0;
@@ -803,10 +738,10 @@ s32 Char_ItemStepRepeatUseNarrow(DrawObjFull *o) {
         }
     }
     if ((o->motionPassed & 0x80) != 0) {
-        if ((o->ctrl.cur & 0x440) == 0) {
+        if ((o->ctrl.cur & CTRL_AIM_ANY) == 0) {
             return 0;
         }
-        if (apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(o) != 0) {
+        if (Char_StepReadyWeapon(o) != 0) {
             return 1;
         }
     }
@@ -819,10 +754,10 @@ s32 Char_ItemStepRepeatUseNarrow(DrawObjFull *o) {
 s32 Char_ItemStepLeaveOnControl(DrawObjFull *o) {
     u8 f;
 
-    if (o->type == 0 && Char_CheckZonesAndIdle(o) != 0) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o) != 0) {
         return 1;
     }
-    if (o->type == 0 && Char_CheckReload(o) != 0) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckReload(o) != 0) {
         return 1;
     }
     f = o->motionPassed;
@@ -844,38 +779,38 @@ s32 Char_ItemStepLeaveOnControl(DrawObjFull *o) {
 /* Starts the character's own special action of action 2, one step for each character (steps 20 to 27 in File 1, 30
    to 37 in File 2). Character 4 needs the wrench for it.
    Both games. */
-s32 enter_character_specific_secondary_action_fourteen_to_twentyseven(DrawObjFull *o) {
+s32 Char_StartOwnSpecialStep(DrawObjFull *o) {
     switch (o->character) {
-    case 0:
+    case CHARACTER_KEVIN:
         o->act[0] = 2;
         o->act[1] = VER(0x14, 0x1E);
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o);
         return 1;
-    case 1:
+    case CHARACTER_MARK:
         o->act[0] = 2;
         o->act[1] = VER(0x15, 0x1F);
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o);
         return 1;
-    case 2:
+    case CHARACTER_JIM:
         o->act[0] = 2;
         o->act[1] = VER(0x16, 0x20);
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o);
         return 1;
-    case 3:
+    case CHARACTER_GEORGE:
         o->act[0] = 2;
         o->act[1] = VER(0x17, 0x21);
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o);
         return 1;
-    case 4:
-        if (check_inventory_content_198_and_remove_inactive_first_match(o)) {
+    case CHARACTER_DAVID:
+        if (Char_HasItem198(o)) {
             o->act[0] = 2;
             o->act[1] = VER(0x18, 0x22);
             o->act[2] = 0;
@@ -884,14 +819,14 @@ s32 enter_character_specific_secondary_action_fourteen_to_twentyseven(DrawObjFul
             return 1;
         }
         break;
-    case 5:
+    case CHARACTER_ALYSSA:
         o->act[0] = 2;
         o->act[1] = VER(0x19, 0x23);
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o);
         return 1;
-    case 6:
+    case CHARACTER_YOKO:
         o->act[0] = 2;
         o->act[1] = VER(0x1A, 0x24);
         o->act[2] = 0;
@@ -901,7 +836,7 @@ s32 enter_character_specific_secondary_action_fourteen_to_twentyseven(DrawObjFul
         o->act[3] = 0;
 #endif
         return 1;
-    case 7:
+    case CHARACTER_CINDY:
         o->act[0] = 2;
         o->act[1] = VER(0x1B, 0x25);
         o->act[2] = 0;
@@ -915,8 +850,8 @@ s32 enter_character_specific_secondary_action_fourteen_to_twentyseven(DrawObjFul
 /* Ends using an item: the character of this machine's player (and partners) goes to action 2 step 1, or to step 9
    when the weapon has flag 2; other players' characters go to step 7.
    File 1 only. */
-void select_actor_resource_action_exit_by_locality_and_flag2_candidate(DrawObjFull *o) {
-    if (o->kind == gGame.playerNo || o->type == 1) {
+void Char_EndItemUse(DrawObjFull *o) {
+    if (o->kind == gGame.playerNo || o->type == ACTOR_TYPE_NPC) {
         if (!(gWeapons[(u16)o->weaponKind].flags & 2)) {
             o->act[0] = 2;
             o->act[1] = 1;
@@ -924,7 +859,7 @@ void select_actor_resource_action_exit_by_locality_and_flag2_candidate(DrawObjFu
             o->act[3] = 0;
             Char_SaveStart(o);
         } else {
-            update_local_actor_resource_pose_pitch_candidate(o, 1);
+            Player_UpdateGunElevation(o, 1);
             o->act[0] = 2;
             o->act[1] = 9;
             o->act[2] = 0;
@@ -970,11 +905,12 @@ void InteractionJob_Start(Job *a, void *b) {
     Actor_QueueReaction(b, 5);
 }
 
+/* NOT USED BY FILE 2: its own is in game/player/player_39_f2.c. */
 /* Completes an interaction job. With a count, the character is sent to a fixed place when another player is in the
    same kind of step, otherwise a real player sees a text; the job then ends. Without a count it releases its claim
    slot and goes to step 4.
    File 1 only. */
-void func_005719B0(Job *r, DrawObjFull *o) {
+void Job_End(Job *r, DrawObjFull *o) {
     if ((s8)r->unk7[0] == 0) {
         Actor_QueueReaction(o, 0);
     }
@@ -992,7 +928,7 @@ void func_005719B0(Job *r, DrawObjFull *o) {
         Job_Clear(r);
     } else {
         if ((s8)r->unk7[1] != 0) {
-            request_or_release_timed_claim_slot_using_local_session_owner(r->args[2], 0, 0);
+            Claim_RequestOrRelease(r->args[2], 0, 0);
             r->unk7[1] = 0;
             FIELD(r, s16, 0xC) = 0x12C;
         }
@@ -1014,26 +950,38 @@ void InteractionJob_WaitForClaim(Job *j) {
     t = *(s16 *)&j->unk7[0xC - 7] - 1;
     *(s16 *)&j->unk7[0xC - 7] = t;
     if (t < 0) {
-        request_or_release_timed_claim_slot_using_local_session_owner(j->args[2], 0, 0);
+        Claim_RequestOrRelease(j->args[2], 0, 0);
         *(s16 *)&j->unk7[0xC - 7] = 300;
     }
 }
 
+/* Ends an interaction job: clears its flag, releases its claim and clears the job.
+   Both games. */
+static inline void InteractionJob_Cancel(Job *j) {
+    PlayerFlag_Put(j->args[1], 0, j->player);
+    if ((s8)j->unk7[1] != 0) {
+        Claim_RequestOrRelease(j->args[2], 0, 0);
+        j->unk7[1] = 0;
+    }
+    Job_Clear(j);
+}
+
 /* Moves an interaction job on to its saved step while the character is still valid; otherwise clears its flag,
-   releases its claim and ends the job.
-   File 1 only. */
+   releases its claim and ends the job (in File 2's End of the Road, always for a non-player character).
+   Both games. */
 void InteractionJob_ResumeOrCancel(Job *j, DrawObjFull *a) {
+#ifdef VERSION_F2
+    if (gOptions.scenario == SCENARIO_END_OF_THE_ROAD && a->isNpc != 0) {
+        InteractionJob_Cancel(j);
+        return;
+    }
+#endif
     if ((a->isNpc == 0 || a->room == gOptions.nextRoom) && D_0048BF50[0] == 0 && (a->flags & 0x40)) {
         j->step = j->unk3;
         j->unk3 = 5;
         return;
     }
-    PlayerFlag_Put(j->args[1], 0, j->player);
-    if ((s8)j->unk7[1] != 0) {
-        request_or_release_timed_claim_slot_using_local_session_owner(j->args[2], 0, 0);
-        j->unk7[1] = 0;
-    }
-    Job_Clear(j);
+    InteractionJob_Cancel(j);
 }
 
 /* Finishes this player's interaction job when it is the one of kind 6 in the third job slot, marking it as
@@ -1049,7 +997,7 @@ void InteractionJob_FinishForPlayer(DrawObjFull *o) {
     }
     if (o->kind == r->player && r->active != 0 && r->slot == 2 && r->kind == 6) {
         r->unk7[0] = 1;
-        func_005719B0(r, o);
+        Job_End(r, o);
     }
 }
 
@@ -1062,7 +1010,7 @@ void Job_SpawnPoseShot(Job *j) {
     switch (j->step) {    /* match: a one-case switch gives the original's branch over the return */
     case 0:
         flmatInit(m);
-        create_pose_shot(0, m, &pos, 0);
+        Shot_CreateFromItem(0, m, &pos, 0);
         Job_Clear(j);
         break;
     }
@@ -1088,7 +1036,7 @@ void Job_SpawnListedEffects(Job *job) {
 /* Ends a pose job: starts reaction 0 for the character when needed, clears the job's two player flags and frees the
    job.
    Both games. */
-void finish_pose_request_clear_two_session_flags_and_recycle_candidate(Job *j, void *a) {
+void Job_FinishPose(Job *j, void *a) {
     if (j->count == 0) {
         Actor_QueueReaction(a, 0);
     }
@@ -1109,7 +1057,7 @@ void PoseJob_FinishForPlayer(DrawObjFull *o) {
     }
     if (o->kind == r->player && r->active != 0 && r->slot == 0 && r->kind == 0xC) {
         r->unk7[0] = 1;
-        finish_pose_request_clear_two_session_flags_and_recycle_candidate(r, o);
+        Job_FinishPose(r, o);
     }
 }
 
@@ -1166,9 +1114,9 @@ void start_sliding(DrawObjFull *o) {
         o->act[1] = 0;
         o->act[3] = 0;
         v->unk115 &= 0xFE;
-        attach_contact_descriptor_from_three_banks_to_owner_packet(o, 0x20, 1);
-        attach_contact_descriptor_from_three_banks_to_owner_packet(o, 0x21, 1);
-        attach_contact_descriptor_from_three_banks_to_owner_packet(o, 0x22, 1);
+        Sound_StartFromBank(o, 0x20, 1);
+        Sound_StartFromBank(o, 0x21, 1);
+        Sound_StartFromBank(o, 0x22, 1);
         v->unkC40->unk54 = 0;
         v->unkC40->unk50 = 0;
         v->unkC40->unk4C = 0;
@@ -1192,7 +1140,7 @@ void Enemy_StartKind34Action(void) {
                 *(s16 *)p->unkC = 0x2D;
                 p->contactFlags |= 1;
                 p->unkC37 = 1;
-                conditionally_encode_actor_action_and_flush_changed_record_candidate(p, 0x14);
+                Enemy_SendChangedMessage(p, 0x14);
             }
             return;
         }
@@ -1214,7 +1162,7 @@ void EnemySet_MoveAndTell(EnemySet *rec, f32 *pos) {
         D_0071A003[0] = rec->index;
         end = 0;
         encode_float_xyz(pos, D_0071A004, 0, &end);
-        func_001AF000(8, gNetMsg, 0, 4);
+        Session_SendMessage(8, gNetMsg, 0, 4);
     }
     rec->pos[0] = pos[0];
     rec->pos[1] = pos[1];
@@ -1237,7 +1185,7 @@ void write_record_position_flag(EnemySet *rec, f32 *pos, u8 value) {
         end = 0;
         encode_float_xyz(pos, D_0071A004, 0, &end);
         D_0071A00B[0] = value;
-        func_001AF000(8, gNetMsg, 0, 4);
+        Session_SendMessage(8, gNetMsg, 0, 4);
     }
     rec->pos[0] = pos[0];
     rec->pos[1] = pos[1];
@@ -1263,7 +1211,7 @@ void EnemySet_SetPoseResetAndTell(EnemySet *rec, f32 *pos, s16 hp, u8 b, u8 c) {
         D_0071A00C[0] = hp;
         D_0071A00E[0] = b;
         D_0071A00B[0] = c;
-        func_001AF000(8, gNetMsg, 0, 4);
+        Session_SendMessage(8, gNetMsg, 0, 4);
     }
     rec->pos[0] = pos[0];
     rec->pos[1] = pos[1];
@@ -1271,7 +1219,7 @@ void EnemySet_SetPoseResetAndTell(EnemySet *rec, f32 *pos, s16 hp, u8 b, u8 c) {
     rec->hp = hp;
     rec->dead = b;
     rec->unk3B[5] = c;
-    if (rec->type == 1 && rec->unk46 == 1) {
+    if (rec->type == ENEMY_ZOMBIE && rec->unk46 == 1) {
         rec->unk39 = 0;
     }
 }
@@ -1293,7 +1241,7 @@ void write_record_pose(EnemySet *rec, f32 *pos, s16 hp, u8 b, u8 c) {
         D_0071A00C[0] = hp;
         D_0071A00E[0] = b;
         D_0071A00B[0] = c;
-        func_001AF000(8, gNetMsg, 0, 4);
+        Session_SendMessage(8, gNetMsg, 0, 4);
     }
     rec->pos[0] = pos[0];
     rec->pos[1] = pos[1];
@@ -1319,7 +1267,7 @@ void write_record_position_flags(EnemySet *rec, f32 *pos, u8 a, u8 b) {
         encode_float_xyz(pos, D_0071A004, 0, &end);
         D_0071A00B[0] = a;
         *(u8 *)D_0071A00C = b;
-        func_001AF000(8, gNetMsg, 0, 4);
+        Session_SendMessage(8, gNetMsg, 0, 4);
     }
     rec->pos[0] = pos[0];
     rec->pos[1] = pos[1];
@@ -1342,7 +1290,7 @@ void EnemySet_MoveToRoomAndTell(EnemySet *rec, s32 room, f32 *pos, s32 value) {
         D_0071A004[0] = room;
         D_0071A005[0] = value;
         encode_float_xyz(pos, D_0071A006, 0, &end);
-        func_001AF000(8, gNetMsg, 0, 4);
+        Session_SendMessage(8, gNetMsg, 0, 4);
         rec->pos[0] = pos[0];
         rec->pos[1] = pos[1];
         rec->pos[2] = pos[2];
@@ -1352,7 +1300,7 @@ void EnemySet_MoveToRoomAndTell(EnemySet *rec, s32 room, f32 *pos, s32 value) {
         if (rec->obj != 0xFF) {
 #ifdef VERSION_F2
             /* File 2 has its own version of EnemySet_ApplyToEnemy. */
-            func_0057D4E0(gEnemyPool[rec->obj], rec);
+            EnemySet_ApplyToEnemy(gEnemyPool[rec->obj], rec);
 #else
             EnemySet_ApplyToEnemy(gEnemyPool[rec->obj], rec);
 #endif
@@ -1375,14 +1323,15 @@ void Enemy_AlignToFloorByType(Thing *t) {
         GiantSpider_AlignAndMove(t);
         break;
     case 0x12:
-        refresh_scripted_actor_up_alignment_and_commit_local_world_motion(t);
+        align_actor_up_and_build_matrix(t);
         break;
     case 0x24:
-        refresh_actor_up_alignment_quaternion_then_consume_local_world_motion_and_commit_matrix(t);
+        Scissortail_AlignToSurfaceAndMove(t);
         break;
     }
 }
-#ifdef NON_MATCHING   /* 73 words: the four clamps branch the other way round (beqz/blez here, bnez on slt in the original) */
+/* 73 words: the four clamps branch the other way round (beqz/blez here, bnez on slt in the original) */
+#ifdef NON_MATCHING
 
 /* Lets the player edit a four-digit code: up and down change the digit under the cursor (0 up to a limit,
    wrapping), left and right move the cursor, confirm moves on and cancel goes back to a step; then draws the code
@@ -1408,8 +1357,8 @@ void CodeInput_EditDigits(CodeInput *e, s16 max, s8 back, s32 msg) {
         e->step = back;
     }
     CodeEntry_WriteCellsWithLetters(e);
-    display_indexed_task_message_without_extra_parameter_candidate(msg, 1);
-    display_at_most_two_resource_pointer_lines_at_coordinates_candidate(D_0070E2A4, 1, 1, 0x50, 0x198);
+    Prompt_ShowMessage(msg, 1);
+    Prompt_DrawLines(D_0070E2A4, 1, 1, 0x50, 0x198);
 }
 #endif
 
@@ -1426,14 +1375,15 @@ void Job_SpawnEffectsOnPlayer(Job *j) {
     Job_Clear(j);
 }
 
-#ifdef NON_MATCHING /* 21 words off: only the saved registers differ (the original keeps the loop index in s5, the job in s1 and the matrix, then the effect, in s4) */
+/* 21 words off: only the saved registers differ (the original keeps the loop index in s5, the job in s1 and the
+   matrix, then the effect, in s4) */
+#ifdef NON_MATCHING
+u16 random_number(s32 n);
+
 /* For each player in this room (unk1E2 the room's id) not flagged 0x160, counts its timer in the job (unkC, one
    s16 a player) down; past 0 it spawns effect 0x1F at (0, -10, 20) turned by the player's model matrix and
    following the player, and sets the timer again to half the effect's unk240 plus 0 to 15 frames.
    File 1 only. */
-u16 random_number(s32 n);
-
-/* File 1 only. */
 void Job_SpawnEffectOnRoomPlayers(Job *j) {
     Vec3 at;
     f32 *py = &at.y;
@@ -1446,7 +1396,7 @@ void Job_SpawnEffectOnRoomPlayers(Job *j) {
 
     for (i = 0; i < 4; i++) {
         p = &gPlayers[i];
-        if (FIELD(p, u16, 0x1E2) != *(u16 *)VER(0x3065AC, 0x3137BC)) {
+        if (p->room != *(u16 *)VER(0x3065AC, 0x3137BC)) {
             continue;
         }
         if (FIELD(p, u32, 0xBA0) & 0x160) {
@@ -1530,7 +1480,7 @@ void Job_ForceRoomCameraUntilReleased(Job *j) {
 
     switch (j->step) {
     case 0:
-        publish_selected_notification_ID_duration_and_active_record_candidate(*id, 0xFFFF);
+        Camera_ForceRoomCamera(*id, 0xFFFF);
         j->step = 1;
         break;
     case 1:
@@ -1553,7 +1503,7 @@ void Zone_MarkUsedAndFlagPlayer(u8 *p) {
     DrawObjFull *a = *(DrawObjFull **)(p + 0x34);
 
     switch (a->type) {
-    case 0:
+    case ACTOR_TYPE_PLAYER:
         if (is_locally_controlled_actor(a)) {
             D_0048AFB2[gOptionsRoom[0]][0] |= (u16)(1 << *(s32 *)(z + 0x40));
             a->flags |= 0x20000;
@@ -1562,8 +1512,8 @@ void Zone_MarkUsedAndFlagPlayer(u8 *p) {
             a->flags |= 0x20000;
         }
         break;
-    case 1:
-    case 2:
+    case ACTOR_TYPE_NPC:
+    case ACTOR_TYPE_ENEMY:
         break;
     }
     D_004747C2[*(s32 *)(z + 0x40) * 0x60] = 1;
@@ -1648,11 +1598,11 @@ void Task_KeepItemInHand(u8 *t) {
                                owner->act[1] != 0x40)) {
         t[8] = 0xFF;
     } else {
-        resolve_owner_resource_visual_content_delay_then_create_and_follow_joint_f_candidate(t);
+        Char_ShowHeldItem(t);
     }
     if (t[8] == 0xFF) {
         if (*(void **)(t + 0x2C) != NULL) {
-            ItemObj_Free(*(void **)(t + 0x2C));
+            ItemActor_Free(*(void **)(t + 0x2C));
         }
         Task_Free(t);
     }
@@ -1661,7 +1611,7 @@ void Task_KeepItemInHand(u8 *t) {
 /* Gives a sound slot back to its pool of 64 and unlinks it from the active list; returns 0 when the pool is already
    full.
    Both games. */
-s32 func_005A9890(PoolRecB *n) {
+s32 ShotPool2_Release(PoolRecB *n) {
     if (D_0023BD98 == 0x40) {
         return 0;
     }
@@ -1723,7 +1673,7 @@ u8 trace_contact_surface(f32 *from, f32 *to, f32 *hit, Mat44 *basis) {
     switch (result) {
     case 1:
         if (!(kindA & 2)) {
-            func_003404F0(dir, hit, normalA);
+            Vec3_Add(dir, hit, normalA);
             up[0] = 0.0f;
             up[1] = 1.0f;
             up[2] = 0.0f;
@@ -1732,7 +1682,7 @@ u8 trace_contact_surface(f32 *from, f32 *to, f32 *hit, Mat44 *basis) {
         }
         break;
     case 2:
-        func_003404F0(dir, hit, normalB);
+        Vec3_Add(dir, hit, normalB);
         up[0] = 0.0f;
         up[1] = 0.0f;
         up[2] = 1.0f;
@@ -1745,7 +1695,7 @@ u8 trace_contact_surface(f32 *from, f32 *to, f32 *hit, Mat44 *basis) {
 
 /* Makes one hidden effect of kind 23 for each player's character.
    Both games. */
-void construct_type17_effect_for_each_fixed_actor_candidate(void) {
+void Effect_NewHiddenPerPlayer(void) {
     Obj250L *e;
     u32 i;
 
@@ -1756,7 +1706,7 @@ void construct_type17_effect_for_each_fixed_actor_candidate(void) {
             e->visible = 0;
             e->update = func_005B9E50;
 #ifdef VERSION_F2
-            e->draw = func_00341EB0;
+            e->draw = Actor_DrawByKind;
 #else
             e->draw = D_00341EB0;
 #endif
@@ -1767,6 +1717,7 @@ void construct_type17_effect_for_each_fixed_actor_candidate(void) {
     }
 }
 
+/* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_f2.c. */
 /* Makes effect number id on a matrix at an offset (or at its middle) and sets its counter.
    File 1 only. */
 Obj250L *Effect_SpawnWithCounter(s32 id, Mat44 *m, f32 *ofs,
@@ -1787,11 +1738,11 @@ Obj250L *Effect_SpawnWithCounter(s32 id, Mat44 *m, f32 *ofs,
 /* Tells whether a character is too busy to use an item: not in action 1, or in one of ten steps; a partner in an
    offline game is free in steps 0 to 11.
    File 1 only. */
-s32 test_actor_substate_blocks_resource_action_with_auxiliary_mode_exception_candidate(DrawObjFull *o) {
+s32 Char_TooBusyToUseItem(DrawObjFull *o) {
     if (o->act[0] != 1) {
         return 1;
     }
-    if (o->type == 0 && is_session_offline() == 1 && o->isNpc != 0) {
+    if (o->type == ACTOR_TYPE_PLAYER && is_session_offline() == 1 && o->isNpc != 0) {
         switch (o->act[1]) {
         case 0:
         case 1:
@@ -1848,7 +1799,7 @@ void Actor_PlaceFromRoomData(Thing *t, s16 id, void *rec, s32 kind) {
         }
     }
     FIELD(t, s16, 0x1E2) = id;
-    refresh_single_actor_active_room_transition_candidate(t, 1);
+    Partner_EnterOrLeaveRoom(t, 1);
 }
 
 #ifndef VERSION_F2

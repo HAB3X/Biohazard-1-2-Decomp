@@ -3,9 +3,8 @@
 /* Opening the memory cards at start-up (MemcardInit): a libmc2 socket for each port, then reads the clock. */
 #include "sce.h"
 #include "mcjob.h"
-
-extern u8 gCardSocketBufs[][0x100];  /* each socket's buffer */
-extern u8 gCardOpenClock[8];        /* the clock when the cards were opened */
+#include "engine_memory_cards_f1_decls.h"
+#include "card_sockets_f1_decls.h"
 
 /* Clears the memory card work and opens a card socket for each port.
    File 1 only. */

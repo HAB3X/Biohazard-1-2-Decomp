@@ -163,15 +163,7 @@ typedef struct CNET_CHAT {
     u8 a, b, c, d;      /* 0x11C */
 } CNET_CHAT;
 
-typedef struct CNET_FIRSTDATA { s16 h[18]; } CNET_FIRSTDATA;    /* 0x24 bytes, halfword copy loop */
-typedef struct CNET_LOGIN {     /* 0x40 bytes, copied by value (word copy loop) */
-    u8 x00[2];          /* 0x00 */
-    char key[0xB];      /* 0x02 key encoded into the connection-pair packet */
-    char pass[0x13];    /* 0x0D */
-    s32 patch_buf;      /* 0x20 patch download buffer */
-    u8 x24[8];          /* 0x24 */
-    char tel[0x14];     /* 0x2C telephone number */
-} CNET_LOGIN;
+#include "capcom/cnet_login.h"
 typedef struct CNET_BUF2000 { u8 b[0x2000]; } CNET_BUF2000;
 typedef struct CNET_LUSER {     /* a user returned by the login server (0x5C bytes) */
     char id[8];         /* 0x00 */

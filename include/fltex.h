@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > fltex.h */
 #ifndef FLTEX_H
 #define FLTEX_H
 
@@ -16,32 +17,34 @@
 #define PSMT8    0x13
 #define PSMT4    0x14
 
+/* Member names are Capcom's (the same struct in Capcom Fighting Evolution's debug build, src: phaseA-capcom-proposals,
+   flPS2AddVramList and four more functions read it alike). */
 typedef struct {
-    u32 owner;          /* 0x00: how it's kept: 1/4 stay in main memory until used */
-    u32 flags;          /* 0x04 */
+    u32 flag;           /* 0x00: how it's kept: 1/4 stay in main memory until used */
+    u32 desc;           /* 0x04 */
     s32 size;           /* 0x08: bytes, every mipmap level */
-    s32 bpp;            /* 0x0C: bytes per pixel (0 for 4-bit) */
-    s16 blocks;         /* 0x10: VRAM it needs, in 256-byte blocks */
-    s16 align;          /* 0x12: VRAM alignment in blocks */
-    s16 vram;           /* 0x14: its block address once in VRAM */
+    s32 bitdepth;       /* 0x0C: bytes per pixel (0 for 4-bit) */
+    s16 block_size;     /* 0x10: VRAM it needs, in 256-byte blocks */
+    s16 block_align;    /* 0x12: VRAM alignment in blocks */
+    s16 tbp;            /* 0x14: its block address once in VRAM */
     s16 tw;             /* 0x16: log2 width */
     s16 th;             /* 0x18: log2 height */
-    s16 w;              /* 0x1A */
-    s16 h;              /* 0x1C */
+    s16 width;          /* 0x1A */
+    s16 height;         /* 0x1C */
     s16 pad1E;
     union {
-        s32 psm;        /* 0x20 */
-        u32 format;     /* the same word, unsigned: the original reads it that way in places */
+        s32 format;     /* 0x20: the GS pixel format (PSM*) */
+        u32 uformat;    /* the same word, unsigned: the original reads it that way in places */
     };
-    s32 mem;            /* 0x24: main-memory handle of the pixels */
-    s16 sw;             /* 0x28: size when swizzled to PSMCT32 */
-    s16 sh;             /* 0x2A */
-    s32 unk2C;
-    u32 mips;           /* 0x30 */
-    s8 used;            /* 0x34 */
-    s8 inVram;          /* 0x35 */
-    s8 swizzled;        /* 0x36: stored as PSMCT32 */
-    s8 unk37;
+    s32 mem_handle;     /* 0x24: main-memory handle of the pixels */
+    s16 dma_width;      /* 0x28: size when swizzled to PSMCT32 */
+    s16 dma_height;     /* 0x2A */
+    s32 lock_ptr;       /* 0x2C */
+    u32 tex_num;        /* 0x30: mipmap levels */
+    s8 be_flag;         /* 0x34: the slot is in use */
+    s8 vram_on_flag;    /* 0x35: it is in VRAM */
+    s8 dma_type;        /* 0x36: stored as PSMCT32 (swizzled) */
+    s8 lock_flag;       /* 0x37 */
 } FlTexture;
 
 /* VRAM allocations, a list in address order */
@@ -64,6 +67,6 @@ extern FlVramNode *flVramList;          /* first allocation */
 extern s32 gVramNodeCount;                  /* VRAM nodes in use */
 extern s16 D_00281DF8;                  /* first VRAM block for textures */
 
-s32 Tex_CreateFromTim2(Tim2File *tim, u32 owner);
+u32 Tex_CreateFromTim2(u8 *file, s32 mode);
 
 #endif

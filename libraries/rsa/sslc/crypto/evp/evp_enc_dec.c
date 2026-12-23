@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > crypto > evp > evp_enc_dec.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > evp_enc_dec.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_enc_dec.c).
    EVP_EncryptInit and EVP_DecryptUpdate, which holds back the last full block for its padding. */
 

@@ -32,9 +32,14 @@ void mwPlyFxSetCompoMode(MwsfdPly *ply, int mode) {
     MWSFSFX_SetCompoMode(ply, mode);
 }
 
+#ifdef NON_MATCHING /* mwPlyFxGetLumiPrm: 2 words off: the game loads b after the comparison of the key, this loads it before. The compiler's second scheduling pass puts the load of b first whenever all three loads are free to go at once (the load has more later instructions waiting on it than the comparison has); the game's order needs the load of c to hold the other two back, which in this compiler only a loop mark before it does. A do while (0) round the last five statements gives the game's code, but nothing shows what loop the original had there.
+   Measured 2026-12-23 with the compiler's own trace (-dS -fsched-verbose=6): the first scheduling pass already gives
+   the game's order. In the second pass the load of b and the comparison tie at priority 6, and the load wins because 5
+   later instructions wait on it against 3 (after register allocation every store through a pointer waits on every
+   stack load). Nothing in the C changes those counts: 90 statement orders and forms of the key test, a block, an inline
+   helper, a statement expression, a switch, int/unsigned/enum/float types for the locals and the pointers, 16 flag
+   sets and the three ee-gcc 2.9 builds all leave 2 words or more. It probably needs CRI's exact compiler build */
 /* The luminance key of a movie's alpha: its two limits, and the key as 1 only when it is 1. */
-/* match: the do while (0) keeps the load of b behind the comparison, and the enum type of the key keeps its store apart
-   from the int ones; without either, instructions change places. */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxGetLumiPrm
 void mwPlyFxGetLumiPrm(MwsfdPly *ply, int *first, int *second, MwsfdLumiKey *flag) {
     int a;
@@ -43,13 +48,12 @@ void mwPlyFxGetLumiPrm(MwsfdPly *ply, int *first, int *second, MwsfdLumiKey *fla
     MwsfdLumiKey fl;
 
     SFX_GetALumiPrm(MWSFSFX_GetSfxHn(ply), &a, &b, &c);
-    do {
-        fl = c;
-        if (fl != 1) {
-            fl = 0;
-        }
-        *first = a;
-        *flag = fl;
-        *second = b;
-    } while (0);
+    fl = c;
+    if (fl != 1) {
+        fl = 0;
+    }
+    *first = a;
+    *flag = fl;
+    *second = b;
 }
+#endif

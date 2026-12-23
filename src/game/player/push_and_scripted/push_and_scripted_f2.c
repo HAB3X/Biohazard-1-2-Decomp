@@ -17,49 +17,30 @@
 #include "sce.h"
 #include "savedtarget.h"
 #include "gamecond.h"
+#include "game_items_inventory_decls.h"
+#include "game_player_push_and_scripted_decls.h"
+#include "player_push_and_scripted_f2_decls.h"
+#include "push_and_scripted_f2_decls.h"
+#include "enums/actor_type.h"
 
 s32 Char_CheckZonesAndIdle(ActorD *a);
-void TimedText_ShowMode2For60(s32 id);
-extern u8 D_0071DC78[];
 void Char_DropHeldItems(ActorD *a, s32 x);
 void Char_RunAction(ActorD *a);
 void Char_SaveStart(ActorD *a);
 void Char_StartMotionRef(ActorD *a, void *ref, f32 start, f32 blend);
 s32 Char_TakeMotionChange(ActorD *a);
-void activate_actor_animation_track_banks(ActorD *a);
-void or_primary_animation_track_flags_82(ActorD *a);
-s8 reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(ActorD *a);
-void serialize_actor_state_message_candidate(ActorD *a, s32 x);
-void set_resource_instance_high_flag(u8 a, s32 b);
-s8 tick_actor_animation_tracks_candidate(ActorD *a, f32 speed);
-extern f32 D_249228;
-extern u8 D_0023AC58;
-extern u8 D_006DC128[];
-extern u8 D_006DC170[];
-extern u8 D_006DC188[];
-extern u8 D_006DC190[];
-extern u8 D_006DC198[];
-extern u8 D_006DC1A0[];
-extern u8 D_006DC1C8[];
-extern u8 D_006DC3C0[];
+void Actor_SetTrackRestartMarks(ActorD *a);
+void or_primary_motion_track_flags_82(ActorD *a);
+s8 Player_ReduceMashCount(ActorD *a);
+void Char_SendUpdate(ActorD *a, s32 x);
+s8 Actor_AdvanceMotionTracks(ActorD *a, f32 speed);
 
 void Char_ClearStart(ActorD *a);
 s16 Char_GetTurnSpeed(ActorD *a);
 void Char_StartMotion(ActorD *a, s16 id, f32 start, f32 blend);
 void Player_StartYawModelTask(ActorD *a, u8 model, u8 b);
 
-extern ActorD gPlayers[];
-extern s32 D_24AFCC;
-extern u8 D_00760631[];
-
 /* A pool entry of 0xDB0 bytes whose first two bytes say it is in use and shown. */
-typedef struct PoolEntry {
-    s8 active; /* 0x00 */
-    s8 visible; /* 0x01 */
-    u8 padding[0xDB0 - 2];
-} PoolEntry;
-extern PoolEntry gEnemyPool[];
-void func_007101B0(PoolEntry *e, u8 id, s32 a, u8 b);
 
 /* Returns 0.
    File 2 only. */
@@ -76,10 +57,10 @@ s32 func_00604240(void) {
 /* In step 3 a coin flip either raises the player's value at 0xBD4 by 10 (to at most 100) and shows text 0x16, or clears
    it and shows text 0x17. Returns 1 when it did, or when the zone and idle check ends the action.
    File 2 only. */
-s32 func_006049E0(ActorD *a) {
+s32 Player_RollCritChance(ActorD *a) {
     u8 reset;
 
-    if (a->type == 0 && Char_CheckZonesAndIdle(a) != 0) {
+    if (a->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(a) != 0) {
         return 1;
     }
     if (a->act[2] != 3) {
@@ -114,7 +95,7 @@ s32 func_00604B80(void) {
    (returning 1). Returns 1 as well when the zone check ends the action.
    File 2 only. */
 s32 route_actor_by_stick(ActorD *a) {
-    if (a->type == 0 && Char_CheckZonesAndIdle(a) != 0) {
+    if (a->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(a) != 0) {
         return 1;
     }
     switch (a->act[2]) {
@@ -149,10 +130,10 @@ s32 route_actor_by_stick(ActorD *a) {
    count is used up.
    File 2 only. */
 s32 check_virus_gauge_full(ActorD *a) {
-    if (a->type == 0 && Char_CheckZonesAndIdle(a) != 0) {
+    if (a->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(a) != 0) {
         return 1;
     }
-    if (a->unkBC4.word >= gVirusMax[a->unkBB0]) {
+    if (a->unkBC4.word >= gVirusMax[a->set]) {
         a->unkBB8.word |= 0x140;
         Char_DropHeldItems(a, 0);
         a->motionKind = 0xA0;
@@ -169,10 +150,10 @@ s32 check_virus_gauge_full(ActorD *a) {
     if (a->act[2] == 0) {
         a->unkCE5 = 0x28;
     } else if (a->act[2] < 0xA) {
-        if (reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(a) <= 0) {
+        if (Player_ReduceMashCount(a) <= 0) {
             a->unkCE5 = 0x28;
             a->act[2] = 0xA;
-            serialize_actor_state_message_candidate(a, 1);
+            Char_SendUpdate(a, 1);
             return 1;
         }
     }
@@ -187,7 +168,7 @@ s32 steer_actor_yaw(ActorD *a) {
     s16 step = 0x16C;
     s32 flags;
 
-    if (a->type == 0 && Char_CheckZonesAndIdle(a) != 0) {
+    if (a->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(a) != 0) {
         return 1;
     }
     switch (a->act[2]) {
@@ -233,12 +214,12 @@ void func_00605820(ActorD *a) {
         set_resource_instance_high_flag(a->unkC8C, 0);
     case 1:
         a->act[2]++;
-        or_primary_animation_track_flags_82(a);
+        or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, D_0071DC78, 0.0f, 0.0f);
-        activate_actor_animation_track_banks(a);
+        Actor_SetTrackRestartMarks(a);
         return;
     case 2:
-        tick_actor_animation_tracks_candidate(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f);
         break;
     }
 }
@@ -264,13 +245,13 @@ void play_descriptor_2d6_with_task(ActorD *a) {
         a->unk4EC = 0.0f;
     case 1:
         a->act[2]++;
-        or_primary_animation_track_flags_82(a);
+        or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, D_006DC128, 0.0f, 20.0f);
-        activate_actor_animation_track_banks(a);
+        Actor_SetTrackRestartMarks(a);
         Player_StartYawModelTask(a, a->doorModel, 3);
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(a, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks(a, 1.0f) == 1) {
             a->act[2]++;
         }
         break;
@@ -283,7 +264,7 @@ void play_descriptor_2d6_with_task(ActorD *a) {
         a->act[3] = 0;
         Char_SaveStart(a);
         Char_StartMotion(a, 0x2050, 0.0f, 10.0f);
-        activate_actor_animation_track_banks(a);
+        Actor_SetTrackRestartMarks(a);
         break;
     }
 }
@@ -291,7 +272,7 @@ void play_descriptor_2d6_with_task(ActorD *a) {
 /* Turns the actor by its turn speed, one way in step 0x75 and the other in step 0x76, while it holds motion 0x2DE; goes
    to action 1 step 0x74 when the motion set changes.
    File 2 only. */
-void steer_by_state_75_76(ActorD *a) {
+void Char_SteerWhileTurningInPlace(ActorD *a) {
     a->moveFlags |= 0x14;
     a->noHitTimer = 0xFF;
     if (Char_TakeMotionChange(a) != 0) {
@@ -328,11 +309,11 @@ void steer_by_state_75_76(ActorD *a) {
                 Char_StartMotionRef(a, D_006DC188, 0.0f, 20.0f);
                 break;
             }
-            activate_actor_animation_track_banks(a);
+            Actor_SetTrackRestartMarks(a);
         }
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f);
         break;
     }
 }
@@ -371,10 +352,10 @@ void steer_states77_78_79(ActorD *a) {
         Char_ClearStart(a);
         if (a->motion != 0x2DE) {
             Char_StartMotionRef(a, D_006DC188, 0.0f, 20.0f);
-            activate_actor_animation_track_banks(a);
+            Actor_SetTrackRestartMarks(a);
         }
     case 2:
-        tick_actor_animation_tracks_candidate(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f);
         break;
     }
 }
@@ -413,17 +394,17 @@ void steer_states7a_7b_7c(ActorD *a) {
         Char_ClearStart(a);
         if (a->motion != 0x2DF) {
             Char_StartMotionRef(a, D_006DC190, 0.0f, 20.0f);
-            activate_actor_animation_track_banks(a);
+            Actor_SetTrackRestartMarks(a);
         }
     case 2:
-        tick_actor_animation_tracks_candidate(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f);
         break;
     }
 }
 
 /* Plays the motion reference of descriptor 0x2DD, waits for the animation and switches to action 1 step 0x74.
    File 2 only. */
-void play_descriptor_2dd_then_state_74(ActorD *a) {
+void play_descriptor_2dd_then_step_74(ActorD *a) {
     a->moveFlags |= 0x14;
     a->noHitTimer = 0xFF;
     if (Char_TakeMotionChange(a) != 0) {
@@ -440,12 +421,12 @@ void play_descriptor_2dd_then_state_74(ActorD *a) {
         a->unk4EC = 0.0f;
     case 1:
         a->act[2]++;
-        or_primary_animation_track_flags_82(a);
+        or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, D_006DC198, 0.0f, 20.0f);
-        activate_actor_animation_track_banks(a);
+        Actor_SetTrackRestartMarks(a);
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(a, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks(a, 1.0f) == 1) {
             a->act[0] = 1;
             a->act[1] = 0x74;
             a->act[2] = 0;
@@ -476,12 +457,12 @@ void play_descriptor_2e1_then_return(ActorD *a) {
         a->unk4EC = 0.0f;
     case 1:
         a->act[2]++;
-        or_primary_animation_track_flags_82(a);
+        or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, D_006DC1A0, 0.0f, 20.0f);
-        activate_actor_animation_track_banks(a);
+        Actor_SetTrackRestartMarks(a);
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(a, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks(a, 1.0f) == 1) {
             a->act[2] = 0xFF;
         }
         break;
@@ -494,7 +475,7 @@ void play_descriptor_2e1_then_return(ActorD *a) {
         a->act[3] = 0;
         Char_SaveStart(a);
         Char_StartMotion(a, 0x2050, 0.0f, 10.0f);
-        activate_actor_animation_track_banks(a);
+        Actor_SetTrackRestartMarks(a);
         break;
     }
 }
@@ -519,12 +500,12 @@ void play_descriptor2e3_turn_half_circle(ActorD *a) {
         a->unk4EC = 0.0f;
     case 1:
         a->act[2]++;
-        or_primary_animation_track_flags_82(a);
+        or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, D_006DC1C8, 0.0f, 20.0f);
-        activate_actor_animation_track_banks(a);
+        Actor_SetTrackRestartMarks(a);
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(a, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks(a, 1.0f) == 1) {
             a->act[2] = 0xFF;
         }
         break;
@@ -553,7 +534,7 @@ void play_visual37_descriptorf6(ActorD *a) {
         a->act[3] = 0;
         Char_SaveStart(a);
         Char_StartMotion(a, 0x2050, 0.0f, 10.0f);
-        activate_actor_animation_track_banks(a);
+        Actor_SetTrackRestartMarks(a);
         return;
     }
     switch (a->act[2]) {
@@ -567,11 +548,11 @@ void play_visual37_descriptorf6(ActorD *a) {
         a->unk4EC = 0.0f;
     case 1:
         a->act[2]++;
-        or_primary_animation_track_flags_82(a);
+        or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, D_006DC3C0, 0.0f, 10.0f);
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(a, D_249228) == 1) {
+        if (Actor_AdvanceMotionTracks(a, D_249228) == 1) {
             a->act[2]++;
         }
         break;
@@ -585,7 +566,7 @@ void play_visual37_descriptorf6(ActorD *a) {
         a->act[3] = 0;
         Char_SaveStart(a);
         Char_StartMotion(a, 0x2050, 0.0f, 10.0f);
-        activate_actor_animation_track_banks(a);
+        Actor_SetTrackRestartMarks(a);
         break;
     }
 }
@@ -603,7 +584,7 @@ void play_visual_42_then_return(ActorD *a) {
         a->act[3] = 0;
         Char_SaveStart(a);
         Char_StartMotion(a, 0x2050, 0.0f, 10.0f);
-        activate_actor_animation_track_banks(a);
+        Actor_SetTrackRestartMarks(a);
         return;
     }
     switch (a->act[2]) {
@@ -618,7 +599,7 @@ void play_visual_42_then_return(ActorD *a) {
         Char_StartMotionRef(a, &D_0023AC58, 0.0f, 10.0f);
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(a, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks(a, 1.0f) == 1) {
             a->act[2]++;
         }
         break;
@@ -631,7 +612,7 @@ void play_visual_42_then_return(ActorD *a) {
         a->act[3] = 0;
         Char_SaveStart(a);
         Char_StartMotion(a, 0x2050, 0.0f, 10.0f);
-        activate_actor_animation_track_banks(a);
+        Actor_SetTrackRestartMarks(a);
         break;
     }
 }

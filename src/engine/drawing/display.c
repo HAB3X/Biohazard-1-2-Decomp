@@ -4,13 +4,12 @@
 #include "libgraph.h"
 #include "sce.h"
 #include "kernel.h"
+#include "engine_decls.h"
+#include "engine_starting_up_decls.h"
+#include "capcom/gs_setup.h"
+#include "engine_memory_decls.h"
+#include "display_decls.h"
 
-extern s32 ps2_v_counter;
-
-void flPS2_Clear_Mem16_16A(u128 *dst, s32 count);   /* asm: clear 16-byte units */
-s32 flPS2ReleaseSystemMemory(s32 handle);
-void Gs_ShowFrame(s32 buffer, s32 inInterrupt);
-s32 service_adx_vblank(void);
 
 /* flPS2VramFullClear: Capcom's PS2 hardware code, graphics memory full clear.
    Clears all of GS memory (16 strips of 1024x64 32-bit pixels) from a zeroed 256 KiB block.

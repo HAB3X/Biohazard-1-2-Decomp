@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > misc_small.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > misc_small.c */
 /* NETHTTP.BIN: small functions of RSA SSL-C 2.1.0 and RCOM. Only the members used here are declared. */
 
 /* A cipher suite of SSL-C. */

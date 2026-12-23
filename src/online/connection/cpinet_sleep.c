@@ -4,16 +4,11 @@
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/cpinet22.c. */
 #include "capcom/types_4.h"
 #include "system.h"
-
-int GetThreadId();
-
-int SetAlarm();
-
-int SleepThread();
-
-int CancelWakeupThread();
-
+#include "dnas2.h"
+#include "cpinet_sleep_decls.h"
+#include "cpinet_sleep_externs.h"
 void interrupt_wakeup_thread_or_defer_current_thread_candidate(int thread);
+
 
 
 /* The alarm handler: wakes the thread whose id arg points to.

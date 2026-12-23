@@ -12,26 +12,18 @@
 #include "gamedecl.h"
 #include "vu0.h"
 #include "effect_pool.h"
+#include "collection_f2.h"
+#include "dog_f1.h"
+#include "game_types.h"
+#include "game_effects_shared_types.h"
 
 #ifdef VERSION_F2   /* File 2 names the things' draw function by its code address */
-void func_00341EB0(DrawObjFull *obj);
-#define D_00341EB0 func_00341EB0
+void Actor_DrawByKind(void *obj);
+#define D_00341EB0 Actor_DrawByKind
 #endif
 
-typedef struct {
-    u8 unk0[4];
-    u8 unk4;            /* 0x4 */
-    u8 unk5;            /* 0x5 */
-    u8 unk6;            /* 0x6 */
-    u8 unk7;
-} EffectPartDef;        /* 0x8 */
+       /* 0x8 */
 
-typedef struct {
-    u8 unk0[0xC];
-    u16 nparts;         /* 0xC */
-    u8 unkE[4];
-    s16 unk12;          /* 0x12 */
-} EffectDef;
 
 typedef struct {
     u8 unk0;
@@ -48,7 +40,7 @@ typedef struct {
 typedef struct {
     s16 ids[16];
     EffectPart *parts[16];
-} EffectPartTab;
+} PoolEffectPartTab;
 
 /* An effect part as its pool holds it (EffectPart is its start). */
 typedef struct {
@@ -63,15 +55,13 @@ extern Obj250L *gRenderWorkHead[2];  /* each list's first */
 extern u8 D_00363950[];
 extern u8 Effect_DrawQueuedPart[];
 
-void *memset(void *p, s32 c, u32 n);
 s16 Effect_FindModelIndex();     /* match: s32, because callers extend their s16 id for the call */
 #ifdef VERSION_F2   /* File 2 has its own, which also sets the matrix */
-#define Effect_ResetScaleAndColour func_00627AC0
+#define Effect_ResetScaleAndColour Effect_ResetModelAndScale
 #else
 #endif
 EffectPart *Effect_TakePart(void);
 void Effect_FreePart(EffectPart *e);
-void PointToPoint(f32 *out, const f32 *a, const f32 *b);
 void Effect_FindDefinition(s32 unused, void **out, s32 n);
 void Effect_UpdateStandard(Obj250L *p);
 
@@ -199,7 +189,7 @@ Obj250L *Effect_AllocForId(s16 id) {
    its mask leaves out get flag 0x800.
    Both games. */
 void Effect_InitParts(Obj250L *p, EffectDef *def, EffectPartDef *parts, s32 mask) {
-    EffectPartTab *tab = (EffectPartTab *)p->partIds;
+    PoolEffectPartTab *tab = (PoolEffectPartTab *)p->partIds;
     EffectPart *e;
     s32 i;
 
@@ -233,7 +223,7 @@ void Effect_InitParts(Obj250L *p, EffectDef *def, EffectPartDef *parts, s32 mask
 /* Frees effect p's parts.
    Both games. */
 void Effect_ReleaseParts(Obj250L *p) {
-    EffectPartTab *tab = (EffectPartTab *)p->partIds;
+    PoolEffectPartTab *tab = (PoolEffectPartTab *)p->partIds;
     s32 i;
 
     for (i = 0; i < p->nparts; i++) {

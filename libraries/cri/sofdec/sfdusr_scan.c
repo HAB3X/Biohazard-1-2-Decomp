@@ -9,7 +9,7 @@
 void SFD_SetOutPan(void *sfd, int ch, int pan) {
     SfdPly *h = sfd;
     if (SFLIB_CheckHn(h) != 0) {
-        sfd_ReportError(0, 0xFF0001A1);
+        SFLIB_SetErr(0, 0xFF0001A1);
         return;
     }
     if (SFSET_GetCond(h, 6) != 0) {
@@ -22,7 +22,7 @@ void SFD_SetOutPan(void *sfd, int ch, int pan) {
 int SFD_GetOutPan(void *sfd, int ch) {
     SfdPly *h = sfd;
     if (SFLIB_CheckHn(h) != 0) {
-        sfd_ReportError(0, 0xFF0001A2);
+        SFLIB_SetErr(0, 0xFF0001A2);
         return 0;
     }
     if (SFSET_GetCond(h, 6) == 0) {
@@ -36,7 +36,7 @@ int SFD_GetOutPan(void *sfd, int ch) {
 void SFD_SetOutVol(void *sfd, int vol) {
     SfdPly *h = sfd;
     if (SFLIB_CheckHn(h) != 0) {
-        sfd_ReportError(0, 0xFF0001A3);
+        SFLIB_SetErr(0, 0xFF0001A3);
         return;
     }
     if (SFSET_GetCond(h, 6) != 0) {
@@ -49,7 +49,7 @@ void SFD_SetOutVol(void *sfd, int vol) {
 int SFD_GetOutVol(void *sfd) {
     SfdPly *h = sfd;
     if (SFLIB_CheckHn(h) != 0) {
-        sfd_ReportError(0, 0xFF0001A4);
+        SFLIB_SetErr(0, 0xFF0001A4);
         return 0;
     }
     if (SFSET_GetCond(h, 6) == 0) {

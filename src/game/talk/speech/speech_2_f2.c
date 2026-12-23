@@ -17,10 +17,9 @@
 #include "job.h"
 #include "thing.h"
 #include "vu0.h"
-
-void remove_text_bank_messages(s32 kind, s32 entry);
-void adapt_text_bank_layout_parameters_then_apply_auxiliary_flags_candidate(
-    s32 kind, s32 entry, s32 c, s32 d, s32 frames, s32 f);
+#include "caterpillar_init_f1.h"
+#include "game_talk_speech_types.h"
+#include "game_talk_speech_decls.h"
 
 /* A key of a scripted curve: the value at a frame. A key whose frame is -1 ends the list. */
 typedef struct CurveKey {
@@ -51,13 +50,13 @@ typedef struct ChannelTask {
 } ChannelTask;
 
 extern u8 D_00470090[];
-void unbind_model_slot_and_clear_external_pose_pointer(u8 slot);
 
 typedef struct PoseCopy {
     f32 m[16];
 } PoseCopy;
 
-/* File 2 only. */
+/* Fills n bytes at dst with zero, doing nothing if dst is null.
+   File 2 only. */
 static inline void ClearBytes(void *dst, s32 n) {
     u8 *p = dst;
     s32 left = n;
@@ -78,29 +77,21 @@ static inline f32 Raised(f32 height, f32 rise) {
 #ifdef NON_MATCHING
 
 extern u8 D_00470090[];
-void request_bank2_sound_remapped(f32 *pos, s32 id);
-void unbind_model_slot_and_clear_external_pose_pointer(u8 slot);
+void Model_ClearSlotFlag(u8 slot);
 #endif
 
 extern u8 *D_007604B8[5];
 extern u8 *D_007604CC[5];
 extern u8 *D_007604E0[5];
 extern s8 D_007604F4[];
-extern DrawObjFull gPlayers[];
 
-typedef struct {
-    s16 key;
-    s16 count;
-} HistoryPair;
 
-extern s32 D_007195A4[];
-
-HistoryPair *find_or_claim_first_free_spk_history(s32 id);
+HistoryPair *Talk_FindHistorySlot(s32 id);
 
 /* Task of a delayed text display: waits the delay, applies the bank's layout, keeps the text up for its timer, and
    ends the task early when the global flag byte clears or the other flag byte is set.
    File 2 only. */
-void tick_spk_text_task(TextShowTask *t) {
+void Task_ShowTimedSpeechText(TextShowTask *t) {
     if ((u8)gGame.unk3A == 0 || gGame.unk1E[0] != 0) {
         remove_text_bank_messages(t->unkE, t->unk12);
         gGame.unk3A = 0;
@@ -112,7 +103,7 @@ void tick_spk_text_task(TextShowTask *t) {
             t->delay--;
             return;
         }
-        adapt_text_bank_layout_parameters_then_apply_auxiliary_flags_candidate(
+        Text_DrawBankAndApplyFlags(
             t->unkE, t->unk12, (s32)t->unk70, (s32)t->unk74, t->timer, t->unk5);
         t->step++;
         /* fall through */
@@ -131,7 +122,7 @@ void tick_spk_text_task(TextShowTask *t) {
 /* Drives a model slot's matrix from ten scripted curves (three rotations, a position offset and a sound on the last
    channel), and ends once every curve has reached its last key.
    File 2 only. */
-void tick_ten_channel_scene_curve_matrix_task_and_release_bound_slot_candidate(ChannelTask *t) {
+void SceneCurve_StepSlotMatrix(ChannelTask *t) {
     u8 *base = D_00470090;
     f32 rot[16];
     f32 value[10];
@@ -200,7 +191,7 @@ void tick_ten_channel_scene_curve_matrix_task_and_release_bound_slot_candidate(C
         if (t->channels[0].unk4 != 0) {
             *(PoseCopy *)((u8 *)((t->slot << 6) + (s32)base) + 0xB20) = *(PoseCopy *)t->mat;
         }
-        unbind_model_slot_and_clear_external_pose_pointer(t->slot);
+        Model_ClearSlotFlag(t->slot);
         Task_Free(t);
         break;
     }
@@ -209,7 +200,7 @@ void tick_ten_channel_scene_curve_matrix_task_and_release_bound_slot_candidate(C
 /* Keeps where a loaded motion file p is for slot: its two tables (at the offsets in 0x10 and 0x14) for kind 0, the file
    itself otherwise; then notes which slot the player's kind uses (slot 4 is nobody's).
    File 2 only. */
-void func_006927D0(u8 *p, s32 kind, s32 slot) {
+void Talk_RegisterPack(u8 *p, s32 kind, s32 slot) {
     if (kind == 0) {
         D_007604CC[slot] = p + *(s32 *)(p + 0x10);
         D_007604B8[slot] = p + *(s32 *)(p + 0x14);
@@ -228,19 +219,19 @@ void func_00693D30(void) {
 
 /* Makes the new speech the current history key when it was used less, or as often with a lower key.
    File 2 only. */
-void choose_speech_history_key(s32 id) {
+void Talk_PickLeastUsedIdleLine(s32 id) {
     HistoryPair *cur;
     HistoryPair *next;
     s16 nextCount;
     s16 curCount;
 
     if (D_007195A4[0] < 0) {
-        find_or_claim_first_free_spk_history(id);
+        Talk_FindHistorySlot(id);
         D_007195A4[0] = id;
         return;
     }
-    cur = find_or_claim_first_free_spk_history(D_007195A4[0]);
-    next = find_or_claim_first_free_spk_history(id);
+    cur = Talk_FindHistorySlot(D_007195A4[0]);
+    next = Talk_FindHistorySlot(id);
     if (cur != NULL && next != NULL) {
         nextCount = next->count;
         curCount = cur->count;

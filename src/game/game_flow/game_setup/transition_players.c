@@ -21,12 +21,11 @@
 #include "model.h"
 #include "relation.h"
 #include "room.h"
+#include "player_25_f1_decls.h"
+#include "game_game_flow_game_setup_decls.h"
 
 extern DrawObjFull *D_00360100[];
 extern DrawObjFull *gNpcList;
-void func_0064A530(DrawObjFull *o);
-void Char_UpdateFace(DrawObjFull *o);
-void Character_PoseSkeleton(DrawObjFull *o);
 
 /* Runs Character_PoseSkeleton on each active one of the 8 pool players.
    Both games. */
@@ -54,7 +53,7 @@ void Players_FinishFaces(void) {
     if (p != NULL) {
         for (i = 0; i < 8; i++, p++) {
             if (p->active != 0 && p->visible != 0) {
-                func_0064A530(p);
+                Char_UpdateHeadAim(p);
                 Char_UpdateFace(p);
             }
         }
@@ -64,7 +63,7 @@ void Players_FinishFaces(void) {
         if (p->active == 0 || p->visible == 0) {
             p = p->next;
         } else {
-            func_0064A530(p);
+            Char_UpdateHeadAim(p);
             Char_UpdateFace(p);
             p = p->next;
         }

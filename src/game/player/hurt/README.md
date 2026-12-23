@@ -12,61 +12,74 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `enter_secondary_three_forced_zero_health` | Sets up an actor forced to zero health: flags it, drops its held items and moves it to action 4 |
+| `Actor_StartDead` | Sets up an actor forced to zero health: flags it, drops its held items and moves it to action 4 |
 | `Char_RestoreBaseMotion` | Clears the character's status (Char_Recover 3) and puts it back in action 1, step 0 with motion 0x2050 |
 | `Char_StepGetUp` | Plays the get-up motion after a fall, cut short when in danger, and returns to the idle state |
 | `Char_StepDoorHit` | Walks to the door spot, plays the door motion and applies the knock and damage on its hit frame |
 | `Char_StepSideDrop` | Turns with or against the actor in contact, plays the drop motions for its front or back and ends in substate 0x4A |
 | `Char_StepShoved` | Turns to face the actor in contact, plays the shove reaction for its side, then knocks the character down |
-| `tick_related_actor_facing_motion_then_inverse_quarter_turn_response_candidate` | File 2 sets move flag 0x10 too, keeps its fields 0x18 later (two fewer at 0x544) and knocks down with its own routine |
+| `func_005A1EA0` | Char_StepShoved with the side picked at random and its own table of motions (D_007190E0) |
+| `Actor_StepKnockdownByHitter` | File 2 sets move flag 0x10 too, keeps its fields 0x18 later (two fewer at 0x544) and knocks down with its own routine |
 | `Char_StepDeathFall` | Plays the fall of a character without health, then its lying motion; our own also plays a sound |
-| `delegate_terminal_actor_motion_to_directional_response_with_reverse_yaw_vector_candidate` | A player dying as if hit from behind: leaves its room, plays our own player's sound 0, sets the hit's direction to half a turn off its heading and leaves the ... |
+| `Player_DieAsIfHitFromBehind` | A player dying as if hit from behind: leaves its room, plays our own player's sound 0, sets the hit's direction to half a turn off its heading and leaves the ... |
 
 ### [hurt_f1.c](hurt_f1.c)
 
 **File 1 only.**
 
-Drafts that do not match the game yet: `tick_secondary_three_surface_selected_fall_land_or_model_sink_sequence_candidate`.
+Drafts that do not match the game yet: `Actor_StepFall`.
 
-### [hurt_2.c](hurt_2.c)
+### [hurt_die_from_attack_f2.c](hurt_die_from_attack_f2.c)
 
-| Function | What it does |
-|---|---|
-| `enter_zero_health_stop_then_tick_animation_with_root_delta_cleared_candidate` | Sets up an actor whose health is gone, then ticks its animation with its root movement cleared |
-| `tick_secondary_three_motion_30C` | Cries out, plays motion D_006D5818 and goes on to step 0x81 |
-| `tick_related_actor_148_149_reverse` | Hit by the character 0x148 and 0x149 name: turns its back to it and plays the reaction of its motion set, then goes on to step 0x4A. Without such a character ... |
-| `tick_related_actor_14A_14B_facing` | As tick_related_actor_facing_motion for the character 0x14A and 0x14B name, with other motions, and o stands up again |
-| `tick_related_actor_facing_alternate` | As tick_related_actor_facing_motion, with the motions of D_006D6EB0 |
-
-### [hurt_3_f1.c](hurt_3_f1.c)
-
-**File 1 only.**
+**File 2 only.**
 
 | Function | What it does |
 |---|---|
-| `secondary_three_response_alias_to_directional_ballistic_handler_candidate` | Only passes on to func_00596850 |
-| `secondary_three_second_response_alias_to_directional_ballistic_handler_candidate` | Only passes on to func_00596850 |
-| `hide_zero_health_actor_and_publish_authority_event_zero_for_action_four_variant_candidate` | Takes a dead character out of the game: hidden, health 0, its status set and its movement stopped |
-| `hide_zero_health_actor_and_publish_authority_event_zero_second_entry_candidate` | The same again |
-| `hide_zero_health_actor_and_publish_authority_event_zero_third_entry_candidate` | The same again |
+| `Char_DieFromAttackA` | Kills a character with an attack: turns it toward or away from the attacker, plays the motion its own table gives for that side, then drops its items and ... |
+| `Char_DieFromAttackB` | Kills a character with an attack, the same as Char_DieFromAttackA with the motion table of the second copy |
+| `Char_DieFromAttackC` | Kills a character with an attack, the same as Char_DieFromAttackA with the motion table of the third copy |
+| `Char_DieFromAttackD` | Kills a character with an attack, the same as Char_DieFromAttackA with the motion table of the fourth copy |
+| `Char_DieFromAttackE` | Kills a character with an attack, the same as Char_DieFromAttackA with the motion table of the fifth copy |
 
-### [hurt_4_f1.c](hurt_4_f1.c)
-
-**File 1 only.**
+### [hurt_die_without_motion.c](hurt_die_without_motion.c)
 
 | Function | What it does |
 |---|---|
-| `hide_zero_health_actor_without_authority_event_zero_publication_candidate` | Takes a dead character out of the game: hidden, health 0, its status set and its movement stopped; a player also leaves the room |
-| `enter_zero_health_terminal_actor_and_request_authority_sound_zero_variant_candidate` | Sets up an actor whose health is gone: flags it, stops its motion, requests its room owner and plays its death sound |
-| `enter_zero_health_terminal_actor_and_request_authority_sound_zero_second_variant_candidate` | The same as enter_zero_health_terminal_actor_and_request_authority_sound_zero_variant_candidate |
-
-### [hurt_5.c](hurt_5.c)
-
-| Function | What it does |
-|---|---|
-| `enter_zero_health_action_four_and_publish_authority_event_zero_once_candidate` | A player dying without a motion: health 0, leaves the room, and our own player makes sound 0 |
-| `actor_action_four_secondary_dispatch` | Runs a character's action 4 (dying) by its step: puts the item in hand away and drops what it carries first |
+| `Player_DieWithoutMotion` | A player dying without a motion: health 0, leaves the room, and our own player makes sound 0 |
+| `Actor_RunDeadAction` | Runs a character's action 4 (dying) by its step: puts the item in hand away and drops what it carries first |
 | `Char_StepTerminalMotion` | Starts terminal death motion 0x1043 or 0x1044 from torso orientation (or sub-step 1..2) and ticks its tracks |
+
+### [hurt_dying_f1.c](hurt_dying_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_RemoveDeadFromGame` | Takes a dead character out of the game: hidden, health 0, its status set and its movement stopped; a player also leaves the room |
+| `Actor_DieVisible` | Sets up an actor whose health is gone: flags it, stops its motion, requests its room owner and plays its death sound |
+| `Actor_DieVisibleB` | The same as Actor_DieVisible |
+
+### [hurt_forwards_and_zero_health_hides_f1.c](hurt_forwards_and_zero_health_hides_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `hurt_three_forwards_to_ballistic` | Only passes on to func_00596850 |
+| `hurt_three_second_forwards_to_ballistic` | Only passes on to func_00596850 |
+| `Actor_DieHiddenLoud` | Takes a dead character out of the game: hidden, health 0, its status set and its movement stopped |
+| `Actor_DieHiddenLoudB` | The same again |
+| `Actor_DieHiddenLoudC` | The same again |
+
+### [hurt_step_dead.c](hurt_step_dead.c)
+
+| Function | What it does |
+|---|---|
+| `Char_StepDead` | Sets up an actor whose health is gone, then ticks its animation with its root movement cleared |
+| `tick_secondary_three_motion_30C` | Cries out, plays motion D_006D5818 and goes on to step 0x81 |
+| `Actor_StepHitTurnAway` | Hit by the character 0x148 and 0x149 name: turns its back to it and plays the reaction of its motion set, then goes on to step 0x4A. Without such a character ... |
+| `Actor_StepHitByOwner` | As Actor_StepHitThenDie for the character 0x14A and 0x14B name, with other motions, and o stands up again |
+| `Actor_StepHitThenDieB` | As Actor_StepHitThenDie, with the motions of D_006D6EB0 |
 
 ### [shove_copies_f2.c](shove_copies_f2.c)
 

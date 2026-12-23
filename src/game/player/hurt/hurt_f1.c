@@ -7,24 +7,16 @@
 #include "gamedecl.h"
 #include "options.h"
 #include "thing.h"
-
-s32 Char_TakeMotionChange(DrawObjFull *o);
-void Char_SaveStart(DrawObjFull *o);
-void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);
-void Char_StartMotionRef(DrawObjFull *o, void *ref, f32 start, f32 blend);
-void Char_DropHeldItems(DrawObjFull *o, s32 a);
-void Char_KnockDown(DrawObjFull *o);
-void activate_actor_animation_track_banks(DrawObjFull *o);
-void or_primary_animation_track_flags_82(DrawObjFull *o);
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
-f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
-void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
-void request_random_actor_sound_variant(DrawObjFull *o);
-void Effect_RecordHeight(DrawObjFull *o);
-void request_class0_actor_sound(DrawObjFull *o, s32 a);
-void play_footstep_sound(DrawObjFull *o, s32 a);
-void Eff_SpawnWaterSplash(DrawObjFull *o, s32 which);
-void spawn_effect41_at_actor_node_xz_and_actor_height_candidate(DrawObjFull *o);
+#include "motion_ref.h"
+#include "alpha_hunter_actions.h"
+#include "effect_parts.h"
+#include "enemy_update.h"
+#include "hurt_terminal_step.h"
+#include "game_player_hurt_f1_decls.h"
+#include "game_effects_decls.h"
+#include "game_not_sorted_yet_decls.h"
+#include "game_player_decls.h"
+#include "hurt_f1_decls.h"
 
 /* The model's root part, whose offset the sinking sequence moves. */
 typedef struct {
@@ -32,16 +24,16 @@ typedef struct {
     f32 offset[3];          /* 0x70 */
 } ModelRoot;
 
-extern Vec3 D_006D6F00;
-extern u8 D_006DC208[];
-extern u8 D_006DC210[];
-
 
 /* Runs a character's drop onto a surface: it looks at the floor under it to choose a fall, a landing or a sinking
    motion, plays it, and ends with the character knocked down.
    File 1 only. */
-#ifdef NON_MATCHING /* DELAY-SLOT, about 40 words off: the original fills every other delay slot of the case chain with the next case value and loads the vector copies and float constants in a different order; next: find what makes the chain fill (default placement and case order tried) */
-void tick_secondary_three_surface_selected_fall_land_or_model_sink_sequence_candidate(DrawObjFull *o) {
+/* DELAY-SLOT, about 40 words off: the original fills every other delay slot of the case chain with the next case value
+   and loads the vector copies and float constants in a different order; next: find what makes the chain fill (default
+   placement and case order tried)
+   File 1 only. */
+#ifdef NON_MATCHING
+void Actor_StepFall(DrawObjFull *o) {
     u8 floorKind = 0;
     Vec3 ahead;
     Vec3 below;
@@ -55,7 +47,7 @@ void tick_secondary_three_surface_selected_fall_land_or_model_sink_sequence_cand
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x31;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         o->motionSpeed = 1.0f;
         o->act[2]++;
@@ -84,24 +76,24 @@ void tick_secondary_three_surface_selected_fall_land_or_model_sink_sequence_cand
             }
         }
         request_random_actor_sound_variant(o);
-        Effect_RecordHeight(o);
-        or_primary_animation_track_flags_82(o);
+        Effect_RecordHeight(&((Enemy *)o)->actor);
+        or_primary_motion_track_flags_82(o);
         switch (o->act[2]) {
         case 0x1E:
-            Char_StartMotionRef(o, D_006DC208, 0.0f, 0.0f);
+            Char_StartMotionRef(o, (MotRef *)D_006DC208, 0.0f, 0.0f);
             request_class0_actor_sound(o, 5);
             break;
         case 0x14:
-            Char_StartMotionRef(o, D_006DC210, 0.0f, 0.0f);
+            Char_StartMotionRef(o, (MotRef *)D_006DC210, 0.0f, 0.0f);
             break;
         case 0xA:
-            Char_StartMotionRef(o, D_006DC208, 0.0f, 0.0f);
+            Char_StartMotionRef(o, (MotRef *)D_006DC208, 0.0f, 0.0f);
             break;
         }
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         return;
     case 0xA:
-        if (tick_actor_animation_tracks_candidate(o, o->motionSpeed) == 1) {
+        if (Actor_AdvanceMotionTracks(o, o->motionSpeed) == 1) {
             o->act[2]++;
         }
         if (o->act[3] != 0) {
@@ -127,13 +119,13 @@ void tick_secondary_three_surface_selected_fall_land_or_model_sink_sequence_cand
         return;
     case 0xD:
         o->act[2]++;
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x1019, 0.0f, 20.0f);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         Eff_SpawnWaterSplash(o, 1);
         return;
     case 0xE:
-        if (tick_actor_animation_tracks_candidate(o, o->motionSpeed) == 1) {
+        if (Actor_AdvanceMotionTracks(o, o->motionSpeed) == 1) {
             o->act[2]++;
         }
         return;
@@ -143,22 +135,22 @@ void tick_secondary_three_surface_selected_fall_land_or_model_sink_sequence_cand
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o);
-        serialize_actor_state_message_candidate(o, 1);
+        Char_SendUpdate(o, 1);
         return;
     case 0x14:
-        if (tick_actor_animation_tracks_candidate(o, o->motionSpeed)) {
+        if (Actor_AdvanceMotionTracks(o, o->motionSpeed)) {
             o->act[2]++;
         }
         return;
     case 0x15:
         o->act[2]++;
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x1042, 2.0f, 0.0f);
-        spawn_effect41_at_actor_node_xz_and_actor_height_candidate(o);
+        Effect_Spawn41AtActor(o);
         o->moveFlags &= ~2;
         return;
     case 0x16:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f)) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f)) {
             o->act[2]++;
         }
         o->moveFlags &= ~2;
@@ -168,7 +160,7 @@ void tick_secondary_three_surface_selected_fall_land_or_model_sink_sequence_cand
         o->moveFlags &= ~2;
         return;
     case 0x1E:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
             o->act[2]++;
             o->timer0 = gOptions.halfRate ? 0x3C : 0x78;
             o->accel[0] = 0.0f;
@@ -203,7 +195,7 @@ void tick_secondary_three_surface_selected_fall_land_or_model_sink_sequence_cand
         o->act[3] = 0;
         Char_SaveStart(o);
         o->status |= 0x1000;
-        serialize_actor_state_message_candidate(o, 1);
+        Char_SendUpdate(o, 1);
         break;
     default:
         break;

@@ -15,61 +15,51 @@
 #include "sce.h"
 #include "job.h"
 #include "vu0.h"
+#include "actor_motion_step.h"
+#include "char_action_steps.h"
+#include "effect_pool.h"
+#include "enemy_set_routes_f2.h"
+#include "gamma_hunter_f1.h"
+#include "caterpillar_init_f1.h"
+#include "game_enemies_common_update_decls.h"
+#include "regis_licker.h"
+#include "room_model_turn.h"
+#include "game_not_sorted_yet_f2_decls.h"
+#include "enums/scenario.h"
+#include "enums/actor_type.h"
 
-s32 initialize_record_route_work_phase_from_flags_candidate(void *a, void *b);
-s32 func_006B2460(void *a, void *b);
 
-extern DrawObjFull gPlayers[];
-void *func_005B2910(s32 id, void *m, f32 *ofs, s32 counter);
+void *Effect_SpawnWithDelay(s32 id, void *m, f32 *ofs, s32 counter);
 extern u16 D_003AEF56[];
 extern u8 D_003AEF75[];
 void Char_SaveStart(DrawObjFull *o);
-void func_005B7E40(void *t);
 
 typedef struct {
     u8 pad[0xC0];
-} ObjC4;
+} ActorC4;
 
-extern ObjC4 D_003B2290[0x80];
-extern ObjC4 *D_00386410[0x80];
+extern ActorC4 D_003B2290[0x80];
+extern ActorC4 *D_00386410[0x80];
 extern Thing *D_003937A0[0x40];
 extern s32 D_0023BD8C;
 extern s32 gZoneList;
 extern f32 D_006D6CF0[];
 
 Obj250L *Effect_SpawnSurfaceEffect(Thing *t, s32 kind, f32 *pos);
-f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
-extern s32 D_0071A350[];
-void Effect_UpdateSimple(Obj250L *e);
 Obj250L *Effect_Spawn();
-void Effect_SetDefaultTint(Obj250L *p);
 void Char_RunSecondaryAction(DrawObjFull *o);
 void Player_StepHeldStill(DrawObjFull *o);
-void Npc_StepWay(DrawObjFull *o);
 void Char_TakePendingHit(DrawObjFull *o);
 s32 Char_DropHeldItems(DrawObjFull *o, s32 a);
 extern DrawObjFull *gNpcList;
-void func_00637630(DrawObjFull *o);
-void Enemy_MoveAllOntoFloor(void);
-extern void *D_0074ECF0[];
-extern void *D_00750ED0[];
-extern void *D_0074FDC0[];
-extern void *D_00750440[];
-extern void *D_24A628[];
-extern void *D_0076AE20[];
 void Effect_FreePartsAndSlotBF2(s32 sound);
 void Effect_FreePartsAndSlotCF2(s32 sound);
 void Effect_FreePartsAndSlotDF2(s32 sound);
 
-void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
-s32 Thing_PickTarget(Thing *t, s32 a);
-void func_00548E30(Thing *t, s32 a);
-void func_00548D70(Thing *t, s32 a);
-void activate_actor_animation_track_banks(Thing *t);
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
+s32 Enemy_PickTarget(Thing *t, s32 a);
+void Actor_PlayOrContinueMotion(Thing *t, s32 a);
 extern void (*D_0071A2E0[])(Thing *);
-s32 refresh_variant_f_contact_and_priority_target_returning_boolean_candidate(Thing *t);
-f32 read_category_resource_float_at_bba_index(Thing *t);
+f32 Enemy_GetScale(Thing *t);
 
 void Enemy_PlaySoundAtFrame(s32 id, Thing *t, s32 a, s32 b, f32 speed);
 
@@ -80,17 +70,12 @@ void Enemy_PlaySoundAtFrame(s32 id, Thing *t, s32 a, s32 b, f32 speed);
     (o)->act[3] = 0
 
 extern u8 *D_00313814[];
-extern Obj250L *D_0024AF94;
 void func_005B1210(f32 a);
-void Job_Clear(void *j);
 void func_005521C0(void);
-void Job_SetStepOfOwnJob(void *h, s32 category, s32 phase);
-void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
+void Job_SetStepOfOwnJob(DrawObjFull *o, s32 cat, u8 phase);
+void Char_SendUpdate(DrawObjFull *o, u8 kind);
+void Enemy_SendChangedMessage(Thing *t, s32 a);
 extern void (*D_007173F0[])(Thing *);
-extern u8 gFrameStep;
-void func_00551560(Thing *t);
-void func_005511F0(Thing *t);
 
 /* The task as this reads it. */
 typedef struct {
@@ -115,25 +100,14 @@ typedef struct {
 } MirrorTask;
 extern void (*D_0071A190[])(Thing *t);
 
-void Actor_QueueReaction(void *o, u8 code);
 
-extern Job D_00387890[];
-void func_005719B0(Job *j, DrawObjFull *o);
-
-/* Where the character is told to go (unkFDC) and the yaw to take there; object.h's File 2 layout has them 4 bytes too
-   low. */
-#define WAY_POS(o) ((f32 *)((u8 *)(o) + 0xFFC))
+/* The yaw the character is told to take at walkGoal. */
 #define WAY_YAW(o) FIELD(o, s16, 0x1014)
 
-void Char_RunKindStep(DrawObjFull *o);
-s32 classify_explicit_target_yaw_against_actor_into_four_action_codes_candidate(DrawObjFull *o, s16 ang, s16 w);
+s32 Npc_ClassifyTargetYaw(DrawObjFull *o, s16 ang, s16 w);
 u8 Char_GetStepToward(DrawObjFull *o, f32 *to, s16 tol);
 f32 Char_GetFloorDistance(DrawObjFull *o, f32 *to);
-void Char_TurnToward(DrawObjFull *o, s32 a);
 
-void PointToPoint(f32 *out, const f32 *a, const f32 *b);
-
-void func_0059D490(void *o, u8 model);
 
 s32 Char_TakeMotionChange(DrawObjFull *o);
 s32 is_locally_controlled_actor(DrawObjFull *o);
@@ -148,7 +122,7 @@ s32 func_00545410(void *a, void *b, u8 x, u8 y) {
     if (y == 0) {
         switch (x) {
         case 0:
-            r = initialize_record_route_work_phase_from_flags_candidate(a, b);
+            r = EnemySet_InitRouteWorkPhase(a, b);
             break;
         }
     }
@@ -170,7 +144,7 @@ s32 func_005454A0(void *a, void *b, u8 x, u8 y) {
     if (y == 0) {
         switch (x) {
         case 0:
-            r = initialize_record_route_work_phase_from_flags_candidate(a, b);
+            r = EnemySet_InitRouteWorkPhase(a, b);
             break;
         }
     }
@@ -189,17 +163,17 @@ s32 func_005454A0(void *a, void *b, u8 x, u8 y) {
    File 2 only. */
 void *resolve_scenario_callback_pointer(u8 idx) {
     switch (gOptions.scenario) {
-    case 6:
+    case SCENARIO_END_OF_THE_ROAD:
         return D_0074ECF0[idx];
-    case 0xA:
+    case SCENARIO_UNDERBELLY:
         return D_00750ED0[idx];
-    case 0xF:
+    case SCENARIO_DESPERATE_TIMES:
         return D_0074FDC0[idx];
-    case 0x1A:
+    case SCENARIO_FLASHBACK:
         return D_00750440[idx];
-    case 0x1E:
+    case SCENARIO_ELIMINATION_2:
         return D_24A628[idx];
-    case 0x28:
+    case SCENARIO_WILD_THINGS:
         return D_0076AE20[idx];
     }
     return NULL;
@@ -239,17 +213,17 @@ void Enemy_WaitLookingForTarget(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        func_00548E30(t, (t->act[3] & 1) + 0x64);
-        activate_actor_animation_track_banks(t);
+        Actor_PlayOrContinueMotion(t, (t->act[3] & 1) + 0x64);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
             n = t->timer0 - 1;
             t->timer0 = n;
             if ((s16)n < 0) {
                 t->act[2] = 0;
             }
-        } else if (Thing_PickTarget(t, 0xFA)) {
+        } else if (Enemy_PickTarget(t, 0xFA)) {
             func_00548D70(t, 2);
         }
         break;
@@ -313,7 +287,7 @@ void Char_StartStepDFSyncedF2(Thing *t) {
     t->act[3] = 0;
     Char_SaveStart((DrawObjFull *)t);
     t->act[3] = 0;
-    serialize_actor_state_message_candidate((DrawObjFull *)t, 3);
+    Char_SendUpdate((DrawObjFull *)t, 3);
 }
 
 /* The same as Char_StartStepDFSyncedF2 with variant 1.
@@ -325,7 +299,7 @@ void Char_StartStepDFSyncedVariant1(Thing *t) {
     t->act[3] = 0;
     Char_SaveStart((DrawObjFull *)t);
     t->act[3] = 1;
-    serialize_actor_state_message_candidate((DrawObjFull *)t, 3);
+    Char_SendUpdate((DrawObjFull *)t, 3);
 }
 
 /* Returns the model number at index `id` of the room data's table of 16, or 0 for an index above 15.
@@ -353,7 +327,7 @@ void Enemy_RunActionTableAndTell(Thing *t) {
         }
     }
     D_007173F0[t->act[0]](t);
-    conditionally_encode_actor_action_and_flush_changed_record_candidate(t, t->tellOthers);
+    Enemy_SendChangedMessage(t, t->tellOthers);
 }
 
 /* With no health left the enemy is made unhittable (its no-hit timer set to 255); otherwise it is hittable, runs
@@ -427,7 +401,7 @@ void Effect_FollowHeldItemMuzzleF2(MirrorTask *t) {
 void Char_StartStepCFAndTell(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xCF);
     Char_SaveStart(o);
-    serialize_actor_state_message_candidate(o, 3);
+    Char_SendUpdate(o, 3);
 }
 
 /* Hides the enemy, resets a byte and marks its enemy set dead.
@@ -443,7 +417,7 @@ void EnemySet_HideAndMarkDead(DrawObjFull *o) {
 void Char_StartStepBEAndTell(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xBE);
     Char_SaveStart(o);
-    serialize_actor_state_message_candidate(o, 3);
+    Char_SendUpdate(o, 3);
 }
 
 /* Ends the job: a table entry that only calls Job_Clear.
@@ -488,7 +462,7 @@ void route_matching_actor_event_record(DrawObjFull *o) {
     }
     if (o->kind == j->player && j->active != 0 && j->slot == 3 && j->kind == 11) {
         j->count = 1;
-        func_005719B0(j, o);
+        Job_End(j, o);
     }
 }
 
@@ -496,7 +470,7 @@ void route_matching_actor_event_record(DrawObjFull *o) {
    pending hit and runs its action, on its own for actions 3 and up and with status 0x8000000, otherwise by its way
    of moving.
    File 2 only. */
-void Command_UpdateEndFlags(DrawObjFull *o) {
+void Char_StepComputerRun(DrawObjFull *o) {
     if (o->hp == 0) {
         switch (o->act[0]) {
         case 3:
@@ -550,7 +524,7 @@ void Command_UpdateEndFlags(DrawObjFull *o) {
 
 /* Way 2: turns the character toward its point, then moves to it (step 6) until it is within 20 units.
    File 2 only. */
-void tick_FB7_two_point_approach_using_substate_six_candidate(DrawObjFull *o) {
+void Npc_WayRunTo(DrawObjFull *o) {
     u8 before = o->act[1];
 
     switch (o->wayStep) {
@@ -559,7 +533,7 @@ void tick_FB7_two_point_approach_using_substate_six_candidate(DrawObjFull *o) {
     case 1:
         o->wayStep++;
         o->act[0] = 1;
-        o->act[1] = Char_GetStepToward(o, WAY_POS(o), 0x600);
+        o->act[1] = Char_GetStepToward(o, o->walkGoal, 0x600);
         switch (o->act[1]) {
         case 3:
             o->wayStep = 4;
@@ -584,7 +558,7 @@ void tick_FB7_two_point_approach_using_substate_six_candidate(DrawObjFull *o) {
     case 2:
         Char_RunKindStep(o);
         o->act[0] = 1;
-        o->act[1] = Char_GetStepToward(o, WAY_POS(o), 0x600);
+        o->act[1] = Char_GetStepToward(o, o->walkGoal, 0x600);
         if (o->act[1] == 3) {
             o->act[1] = 6;
         }
@@ -605,7 +579,7 @@ void tick_FB7_two_point_approach_using_substate_six_candidate(DrawObjFull *o) {
         }
         break;
     case 4:
-        if (Char_GetFloorDistance(o, WAY_POS(o)) < 20.0f) {
+        if (Char_GetFloorDistance(o, o->walkGoal) < 20.0f) {
             o->unkFCC = 0;
         }
         Char_TurnToward(o, 1);
@@ -617,7 +591,7 @@ void tick_FB7_two_point_approach_using_substate_six_candidate(DrawObjFull *o) {
 /* Way 7: turns the character's back to its point, then moves to it facing away (step 9) until it is within 20
    units.
    File 2 only. */
-void tick_FB7_seven_reverse_point_approach_then_face_away_candidate(DrawObjFull *o) {
+void Npc_WayBackAwayTo(DrawObjFull *o) {
     u8 before = o->act[1];
 
     switch (o->wayStep) {
@@ -626,7 +600,7 @@ void tick_FB7_seven_reverse_point_approach_then_face_away_candidate(DrawObjFull 
     case 1:
         o->wayStep++;
         o->act[0] = 1;
-        o->act[1] = Char_GetStepToward(o, WAY_POS(o), 0x600);
+        o->act[1] = Char_GetStepToward(o, o->walkGoal, 0x600);
         switch (o->act[1]) {
         case 3:
             o->wayStep = 3;
@@ -654,7 +628,7 @@ void tick_FB7_seven_reverse_point_approach_then_face_away_candidate(DrawObjFull 
     case 2:
         Char_RunKindStep(o);
         o->act[0] = 1;
-        o->act[1] = Char_GetStepToward(o, WAY_POS(o), 0x600);
+        o->act[1] = Char_GetStepToward(o, o->walkGoal, 0x600);
         switch (o->act[1]) {
         case 3:
             o->act[1] = 0x15;
@@ -684,7 +658,7 @@ void tick_FB7_seven_reverse_point_approach_then_face_away_candidate(DrawObjFull 
         }
         break;
     case 4:
-        if (Char_GetFloorDistance(o, WAY_POS(o)) < 20.0f) {
+        if (Char_GetFloorDistance(o, o->walkGoal) < 20.0f) {
             o->unkFCC = 0;
         }
         Char_TurnToward(o, 2);
@@ -695,7 +669,7 @@ void tick_FB7_seven_reverse_point_approach_then_face_away_candidate(DrawObjFull 
 
 /* Way 13: turns the character to the facing it is given, then stands and ends the way.
    File 2 only. */
-void tick_FB7_thirteen_align_explicit_command_yaw_and_clear_acknowledgement_candidate(DrawObjFull *o) {
+void Npc_WayTurnToFacing(DrawObjFull *o) {
     u8 before = o->act[1];
 
     switch (o->wayStep) {
@@ -704,7 +678,7 @@ void tick_FB7_thirteen_align_explicit_command_yaw_and_clear_acknowledgement_cand
     case 1:
         o->wayStep++;
         o->act[0] = 1;
-        o->act[1] = classify_explicit_target_yaw_against_actor_into_four_action_codes_candidate(o, WAY_YAW(o), 0x400);
+        o->act[1] = Npc_ClassifyTargetYaw(o, WAY_YAW(o), 0x400);
         switch (o->act[1]) {
         case 3:
             o->wayStep = 4;
@@ -728,7 +702,7 @@ void tick_FB7_thirteen_align_explicit_command_yaw_and_clear_acknowledgement_cand
     case 2:
         Char_RunKindStep(o);
         o->act[0] = 1;
-        o->act[1] = classify_explicit_target_yaw_against_actor_into_four_action_codes_candidate(o, WAY_YAW(o), 0x400);
+        o->act[1] = Npc_ClassifyTargetYaw(o, WAY_YAW(o), 0x400);
         if (o->act[1] == 3) {
             o->wayStep = 4;
             o->act[3] = 0;
@@ -757,7 +731,7 @@ void tick_FB7_thirteen_align_explicit_command_yaw_and_clear_acknowledgement_cand
 
 /* Way 15: turns the character to the facing it is given, then moves on (step 6) while it turns toward its point.
    File 2 only. */
-void tick_FB7_fifteen_classify_command_yaw_then_point_steer_substate_six_candidate(DrawObjFull *o) {
+void Npc_WayTurnThenRun(DrawObjFull *o) {
     u8 before = o->act[1];
 
     switch (o->wayStep) {
@@ -766,7 +740,7 @@ void tick_FB7_fifteen_classify_command_yaw_then_point_steer_substate_six_candida
     case 1:
         o->wayStep++;
         o->act[0] = 1;
-        o->act[1] = classify_explicit_target_yaw_against_actor_into_four_action_codes_candidate(o, WAY_YAW(o), 0x600);
+        o->act[1] = Npc_ClassifyTargetYaw(o, WAY_YAW(o), 0x600);
         switch (o->act[1]) {
         case 3:
             o->wayStep = 4;
@@ -791,7 +765,7 @@ void tick_FB7_fifteen_classify_command_yaw_then_point_steer_substate_six_candida
     case 2:
         Char_RunKindStep(o);
         o->act[0] = 1;
-        o->act[1] = classify_explicit_target_yaw_against_actor_into_four_action_codes_candidate(o, WAY_YAW(o), 0x600);
+        o->act[1] = Npc_ClassifyTargetYaw(o, WAY_YAW(o), 0x600);
         if (o->act[1] == 3) {
             o->act[1] = 6;
         }
@@ -837,7 +811,7 @@ void Char_SetPushTo(DrawObjFull *o, f32 *pos, s32 frames) {
 
 /* Clears the forced room camera's timer and override kind, and one more flag byte.
    File 2 only. */
-void reset_camera_notification_duration(void) {
+void Camera_ClearForcedCamera(void) {
     D_003AEF56[0] = 0;
     D_003AEF75[0] = 0;
     *(u8 *)0x3B31F7 = 0;
@@ -855,7 +829,7 @@ s32 Plane_IsPointInFrontF2(f32 *p, f32 *q, f32 *n) {
 /* Tells whether a position is nearer to the camera than the distance a table gives for the range (measured from 100
    units above the point for ranges over 0); never while the game's hold flag is set.
    File 2 only. */
-s32 func_005902F0(f32 *pos, s8 range) {
+s32 Zone_IsNearCamera(f32 *pos, s8 range) {
     Vec3 p;
 
     if (gGame.unk28 != 0) {
@@ -871,7 +845,7 @@ s32 func_005902F0(f32 *pos, s8 range) {
     return 0;
 }
 
-/* The same test as func_005902F0 with a longer reach for some characters: range 3 counts as 4 when `alive`
+/* The same test as Zone_IsNearCamera with a longer reach for some characters: range 3 counts as 4 when `alive`
    is 0.
    File 2 only. */
 s32 Camera_IsPointInRangeLongReach(f32 *pos, s8 range, u8 alive) {
@@ -929,13 +903,13 @@ void Char_RemoveFromPlayA(DrawObjFull *o) {
         o->visible = 0;
         o->motionKind = 0xA0;
         o->status |= 0x400140;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         o->hp = 0;
         Char_SaveStart(o);
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
-        if (o->type == 0) {
+        if (o->type == ACTOR_TYPE_PLAYER) {
             announce_own_player_left_room(o->kind);
         }
         if (is_locally_controlled_actor(o) == 1) {
@@ -962,13 +936,13 @@ void Char_RemoveFromPlayB(DrawObjFull *o) {
         o->visible = 0;
         o->motionKind = 0xA0;
         o->status |= 0x400140;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         o->hp = 0;
         Char_SaveStart(o);
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
-        if (o->type == 0) {
+        if (o->type == ACTOR_TYPE_PLAYER) {
             announce_own_player_left_room(o->kind);
         }
         if (is_locally_controlled_actor(o) == 1) {
@@ -996,13 +970,13 @@ void Char_RemoveFromPlayQuietly(DrawObjFull *t) {
         t->visible = 0;
         t->motionKind = 0xA0;
         t->status |= 0x400140;
-        t->unkD10[0] = 1;
+        t->unk_D10 = 1;
         t->hp = 0;
         Char_SaveStart(t);
         t->unk4E4[0] = 0;
         t->unk4E4[1] = 0;
         t->unk4E4[2] = 0;
-        if (t->type == 0) {
+        if (t->type == ACTOR_TYPE_PLAYER) {
             announce_own_player_left_room(t->kind);
         }
         break;
@@ -1025,13 +999,13 @@ void Char_RemoveFromPlayC(DrawObjFull *o) {
         o->visible = 0;
         o->motionKind = 0xA0;
         o->status |= 0x400140;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         o->hp = 0;
         Char_SaveStart(o);
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
-        if (o->type == 0) {
+        if (o->type == ACTOR_TYPE_PLAYER) {
             announce_own_player_left_room(o->kind);
         }
         if (is_locally_controlled_actor(o) == 1) {
@@ -1046,7 +1020,7 @@ void Char_RemoveFromPlayC(DrawObjFull *o) {
 
 /* Finds the first effect with the given kind in the list; NULL when there is none.
    File 2 only. */
-Obj250L *func_005ABAA0(u8 kind) {
+Obj250L *Effect_FindByKind(u8 kind) {
     Obj250L *p;
 
     for (p = D_0024AF94; p != NULL; p = p->next) {
@@ -1060,15 +1034,15 @@ Obj250L *func_005ABAA0(u8 kind) {
 /* Runs the collision step on the eight players' characters and every computer-run character, then puts the enemies
    onto the floor.
    File 2 only. */
-void func_005A9D20(void) {
+void Characters_StepMoveAll(void) {
     DrawObjFull *n;
     u32 i;
 
     for (i = 0; i < 8; i++) {
-        func_00637630(&gPlayers[i]);
+        Char_SettleAfterMove(&gPlayers[i]);
     }
     for (n = gNpcList; n != NULL; n = n->next) {
-        func_00637630(n);
+        Char_SettleAfterMove(n);
     }
     Enemy_MoveAllOntoFloor();
 }
@@ -1076,7 +1050,7 @@ void func_005A9D20(void) {
 /* Clears a character's hits for the frame and, unless it is still in its no-hit wait (255 means never), lists it
    among the hit targets when it has a hit shape.
    File 2 only. */
-void reset_actor_contact_result_and_enqueue_collision_shape_with_cooldown_candidate(Thing *t) {
+void Actor_ClearContactsAndQueueShape(Thing *t) {
     u8 w;
 
     t->damage = 0;
@@ -1108,7 +1082,7 @@ void func_005B14E0(void) {
 /* Spawns an effect by id with the given matrix, offset and counter.
    File 2 only. */
 void *Effect_SpawnWithCounter(s32 id, void *m, f32 *ofs, s32 counter) {
-    return func_005B2910(id, m, ofs, counter);
+    return Effect_SpawnWithDelay(id, m, ofs, counter);
 }
 
 /* Updates the enemy's interest in the players (reach 10), then runs the function for its current step.
@@ -1139,14 +1113,14 @@ void Enemy_StepWithInterest4(Thing *t) {
 
     Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 4);
     if (t->act[1] >= 3 && t->act[1] <= 6) {
-        refresh_variant_f_contact_and_priority_target_returning_boolean_candidate(t);
+        TentacleTip_PickTarget(t);
     }
     if (t->act[2] == 0) {
         t->visible = 1;
         t->color[2] = 0xFF;
         t->color[1] = 0xFF;
         t->color[0] = 0xFF;
-        f = read_category_resource_float_at_bba_index(t);
+        f = Enemy_GetScale(t);
         t->scale[0] = t->scale[1] = t->scale[2] = f;
     }
     D_0071A2E0[t->act[1]](t);
@@ -1154,7 +1128,7 @@ void Enemy_StepWithInterest4(Thing *t) {
 
 /* Saves the enemy's action and moves it to action 1 with a random step from 0 to 2, and tells the other players.
    File 2 only. */
-void choose_variant_f_random_primary_one_state_zero_to_two_candidate(Thing *t) {
+void Enemy_StartRandomAction1Step(Thing *t) {
     u16 r;
 
     t->prevAct[0] = t->act[0];
@@ -1164,7 +1138,7 @@ void choose_variant_f_random_primary_one_state_zero_to_two_candidate(Thing *t) {
     t->act[1] = r % 3;
     t->act[2] = 0;
     t->act[3] = 0;
-    func_005B7E40(t);
+    TentacleTip_SetStepTimers(t);
     t->tellOthers = 1;
 }
 
@@ -1252,8 +1226,8 @@ void Char_StartStep2EVariant4(DrawObjFull *o) {
 
 /* Puts the character in action 1, step 184, saves where it started and tells the other players.
    File 2 only. */
-void f2_func_00601D10(DrawObjFull *o) {
+void Actor_EnterStepB8(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xB8);
     Char_SaveStart(o);
-    serialize_actor_state_message_candidate(o, 1);
+    Char_SendUpdate(o, 1);
 }

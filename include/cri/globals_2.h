@@ -246,7 +246,6 @@ extern volatile int D_003D8478;
 extern volatile int D_003D847C;
 extern int D_003D8480;
 extern int D_003D8484;
-extern volatile int D_003D8488; /* volatile: keeps retail's separate address add before the load */
 extern volatile int D_003D848C;
 extern int D_003D8490;
 extern int D_003D84AC;
@@ -2261,11 +2260,9 @@ extern volatile int*D_00766C88;
 extern int* volatile D_00766CA0;
 extern int* volatile D_00766CA4;
 extern int* volatile D_00766CD0;
-extern char* volatile D_00766CD4; /* active mode table, volatile keeps retail's lui+addiu address */
 extern int D_00766CD8;
 extern volatile int D_00766CE0;
 extern char D_00766D48[];
-extern unsigned char* volatile D_0076A588; /* entry table pointer, volatile keeps retail's lui+addiu address */
 extern int*D_0076A5D8;
 extern int D_0076A7A4;
 extern int D_0076A7AC; /* which allocator D_003F2810 uses */

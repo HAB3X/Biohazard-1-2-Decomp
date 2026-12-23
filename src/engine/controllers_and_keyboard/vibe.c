@@ -4,6 +4,8 @@
 #include "pad.h"
 #include "task.h"
 #include "options.h"
+#include "capcom/libvib.h"
+#include "vibe_decls.h"
 
 typedef struct {
     s16 frames;         /* 0: end */
@@ -22,9 +24,6 @@ typedef struct {
 } Vibration;
 
 extern Vibration gVibration;
-extern s32 D_0023BB58;
-extern s32 D_0023BB5C;
-s32 sceVibSetActParam(s32 socket, s32 n, u8 *mode, s32 len, u8 *data);
 
 #define VIBRATION_PATTERN_COUNT 9
 extern VibStep *gVibrationPatterns[VIBRATION_PATTERN_COUNT];  /* the patterns */
@@ -79,7 +78,6 @@ void stop_vibration_pattern(s32 port) {
     gVibration.playing = 0;
 }
 
-#ifdef NON_MATCHING   /* the pointer to the state is set a little earlier in the original */
 /* Counts the current step down and sends the next step's motor bytes when it ends; stops the pattern after its
    last step.
    Both games. */
@@ -88,19 +86,19 @@ void advance_vibration_pattern(s32 port) {
 
     if (gVibration.enabled != 0 && v->pattern != NULL) {
         v->timer -= (s16)(1 << gOptions.halfRate);
-        if (v->timer > 0) {
-            return;
-        }
-        v->timer = v->pattern[v->step].frames;
-        if (v->timer != 0) {
+        if (v->timer <= 0) {
+            v->timer = v->pattern[v->step].frames;
+            if (v->timer == 0) {
+                goto stop; /* match: the original shares one call to stop_vibration_pattern */
+            }
             submit_vibration_bytes(port, v->pattern[v->step].motor);
             v->step++;
-            return;
         }
+        return;
     }
+stop:
     stop_vibration_pattern(port);
 }
-#endif
 
 /* Task: keeps the vibration state current each frame and advances the pattern that is playing.
    Both games. */

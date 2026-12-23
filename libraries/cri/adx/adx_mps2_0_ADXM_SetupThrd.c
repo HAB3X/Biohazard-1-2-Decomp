@@ -1,4 +1,4 @@
-// cc: ee-gcc2.96 -O2 -G0 -DXPT_TGT_EE -DTARGET_PS2
+// cc: ee-gcc2.96 -O2 -G0 -DTARGET_PS2
 /* BOTH GAMES | libraries > cri > adx > adx_mps2_0_ADXM_SetupThrd.c */
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/adx_mps2.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
@@ -24,9 +24,9 @@ extern Sint32 volatile adxm_waiting_main_th_flag;
 extern Sint32 volatile adxm_id_main;
 
 extern Sint32 adxm_main_prio_def;
-void _adxm_lock();
+void adxm_lock();
 
-void _adxm_unlock();
+void adxm_unlock();
 
 void adxm_goto_mwidle_border();
 
@@ -55,8 +55,8 @@ void ADXM_SetupThrd(ADXM_TPRM* tprm)  {
 
     if (adxm_init_level == 0) {
         SVM_Init();
-        SVM_SetCbLock(_adxm_lock, NULL);
-        SVM_SetCbUnlock(_adxm_unlock, NULL);
+        SVM_SetCbLock(adxm_lock, NULL);
+        SVM_SetCbUnlock(adxm_unlock, NULL);
 
         if (tprm == NULL) {
             adxm_save_tprm[5] = 24;

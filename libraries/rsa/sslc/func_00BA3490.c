@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > func_00BA3490.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA3490.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    BN_usub: subtracts b's magnitude from a's into result and trims it; returns 0 without writing when b has more
    words than a. Derived from SSLeay / OpenSSL (notice below). */

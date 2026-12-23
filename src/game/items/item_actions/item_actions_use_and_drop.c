@@ -1,0 +1,208 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
+/* BOTH GAMES | game > items > item actions > item_actions_use_and_drop.c */
+/* GAME.BIN: the characters' per-frame work: head and eye turning, looking for things in view, movement, pushing and
+   floors, the hit shapes, bleeding, poison and breathing, picking up and using items, and their action handlers
+   (D_006DEC90). */
+
+#include "common.h"
+#include "doormot.h"
+#include "ver.h"
+#include "options.h"
+#include "game.h"
+#include "object.h"
+#include "model.h"
+#include "vu0.h"
+#include "thing.h"
+#include "relation.h"
+#include "zone.h"
+#include "item.h"
+#include "gamedecl.h"
+#include "actor_motion_step.h"
+#include "collection_f2.h"
+#include "inventory_screens_f2.h"
+#include "game_items_decls.h"
+#include "enums/character.h"
+#include "enums/actor_type.h"
+s32 ItemSlot_MovePairQuantity(u8 item, u8 other, u8 holder);
+s32 Char_LetGoOfItem(DrawObjFull *o, u8 slot);
+void Char_TidyItems(DrawObjFull *p);
+void func_005C41A0(DrawObjFull *o);
+s32 Char_DropHeldItems(DrawObjFull *o, s32 a);
+#ifdef VERSION_F2
+#else
+#endif
+
+#ifdef VERSION_F2
+void func_00631CE0(void);
+typedef struct {
+    u8 pad0[0x10AC];
+    u8 held[3];         /* 0x10AC */
+    u8 pad10AF[0x10B6 - 0x10AF];
+    u8 extra;           /* 0x10B6 */
+} HeldView;
+#endif
+/* Drops what character o holds (a: 0 our own player only, 1 the others only, else any): puts
+   away the item in hand, then once (0x2000000) drops the extra items (unkC84, and unkC88 for
+   character 6). Returns how many dropped, -1 when nothing.
+   Both games. */
+s32 Char_DropHeldItems(DrawObjFull *o, s32 a) {
+#ifdef VERSION_F2
+    HeldView *view = (HeldView *)o;
+#endif
+    s32 n;
+    s32 m;
+
+    if (o->type != ACTOR_TYPE_PLAYER) {
+        return -1;
+    }
+    m = (u8)a;
+    switch (m) {
+    case 0:
+        if (o->kind != gGame.playerNo) {
+            return -1;
+        }
+#ifdef VERSION_F2
+        func_00631CE0();
+#endif
+        break;
+    case 1:
+        if (o->kind == gGame.playerNo) {
+            return -1;
+        }
+        break;
+    }
+    if (o->handItem != 0) {
+        ItemSlot_PutAway(o->handItem);
+        o->handItem = 0;
+        o->weaponKind = 0;
+    }
+    if (o->flags & 0x2000000) {
+        return -1;
+    }
+    o->flags |= 0x2000000;
+    if (o->items[0] == 0 && o->extraItems[0] == 0) {
+        return -1;
+    }
+    n = (s8)Item_AppendOwnedToBank(o->kind, o->items, 4);
+    if (o->character == CHARACTER_YOKO) {
+        n = (s8)(n + Item_AppendOwnedToBank(o->kind, o->extraItems,
+                0x20));
+    }
+#ifdef VERSION_F2
+    if (o->isNpc != 0) {
+        ItemSlot_Release(view->held[0], o->kind);
+        ItemSlot_Release(view->held[1], o->kind);
+        ItemSlot_Release(view->held[2], o->kind);
+        ItemSlot_Release(view->extra, o->kind);
+        view->held[0] = 0;
+        view->held[1] = 0;
+        view->held[2] = 0;
+        view->extra = 0;
+    }
+#endif
+    memset(o->items, 0, 4);
+    memset(o->extraItems, 0, 0x20);
+    if (m == 1) {
+        return n;
+    }
+    o->itemEvents |= 0x2000;
+    return n;
+}
+
+/* Clears gGame.unk1E[0] and runs close_status_menu.
+   Both games. */
+void ItemMenu_CloseStatus(void) {
+    gGame.unk1E[0] = 0;
+    close_status_menu();
+}
+
+/* o uses item (with other, from holder): mode 0 only for our own player, mode 1 only for the
+   others (an NPC, type 1, always). Returns ItemSlot_MovePairQuantity's result (0 nothing, 1 done, 2/3 item or
+   other used up: removed and the inventory redrawn), or -1 when it isn't o's turn. Outside mode 1
+   the use is recorded in unkD92 (0x1000) and unkDA2-4 for the network.
+   Both games. */
+s8 Char_UseItem(DrawObjFull *o, u8 mode, u8 item, u8 other, u8 holder) {
+    s8 r = 0;
+    s8 k;
+
+    if (o->type != ACTOR_TYPE_NPC) {
+        switch (mode) {
+        case 0:
+            if (o->kind != gGamePlayerNo[0]) {
+                return -1;
+            }
+            break;
+        case 1:
+            if (o->kind == gGamePlayerNo[0]) {
+                return -1;
+            }
+            break;
+        }
+    }
+    k = ItemSlot_MovePairQuantity(item, other, holder);
+    switch (k) {
+    case 0:
+        return 0;
+    case 1:
+        r = 1;
+        break;
+    case 2:
+        r = 2;
+        Char_LetGoOfItem(o, item);
+        Char_TidyItems(o);
+        break;
+    case 3:
+        r = 3;
+        Char_LetGoOfItem(o, other);
+        Char_TidyItems(o);
+        break;
+    }
+    if (mode == 1) {
+        return r;
+    }
+    o->itemEvents |= 0x1000;
+    o->itemA = item;
+    o->itemB = other;
+    o->itemHolder = holder;
+    return r;
+}
+
+/* (Ours, when 0x48BF7E holds our player number + 1, 1-4) the map's request: done once
+   func_006AC490 says so.
+   File 1 only. */
+void func_005C41A0(DrawObjFull *o) {
+    s32 w;
+    s32 k;
+
+    if (o->type != ACTOR_TYPE_PLAYER) {
+        return;
+    }
+    w = D_0048BF7E[0];
+    k = o->kind + 1;
+    if (k != w) {
+        return;
+    }
+    switch (w) {
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+        switch (D_0023BB98) {
+        case 1:
+            goto one;
+        default:
+            if (k == w && !func_006AC490()) {
+                D_0048BF7E[0] = 0;
+            }
+            return;
+        }
+        break;
+    default:
+        break;
+    }
+    return;
+one:
+    if (w == 0) {
+        close_status_menu();
+    }
+}

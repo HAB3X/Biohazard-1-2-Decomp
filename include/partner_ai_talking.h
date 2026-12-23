@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > partner_ai_talking.h */
 /* What the computer partners' ad-lib, danger and item code shares (src/game/partner_ai/talking_f1.c, talking_f2.c,
    danger_f1.c, danger_f2.c and partner_items_f2.c).
 
@@ -10,8 +11,8 @@
 
 #include "common.h"
 #include "object.h"
-#include "item_ids.h"
-#include "characters.h"
+#include "enums/item_id.h"
+#include "enums/character.h"
 
 #define PLAYER_COUNT 8          /* the players (and partners) a room can have */
 #define GOAL_COUNT 8            /* the goals a partner weighs against each other (Character.weights) */
@@ -42,6 +43,7 @@
 
 /* A roll at or over this (30%) swaps the table's ad-lib for the next one. */
 #define ADLIB_SWAP_ROLL 70
+#include "item.h"
 
 /* Whether a character's state counts as danger: by its health level, by its virus level, or when it is poisoned or
    bleeding. */
@@ -76,13 +78,13 @@ extern f32 D_00249238;      /* 0.7: the cut to it when the partner is in danger 
 s32 Player_GetHealthLevel(s32 player);
 s32 Player_GetVirusLevel(s32 player);
 s32 Char_GetItemRoom(DrawObjFull *o);
-s32 count_category_special_bank_capacity_for_active_resource_content_candidate(DrawObjFull *o, s32 item);
-s32 remove_actor_inventory_reference_and_detach_selected_instances_candidate(DrawObjFull *o, u8 item);
+s32 Char_ExtraRoomForItem(DrawObjFull *o, s32 item);
+s32 Char_LetGoOfItem(DrawObjFull *o, u8 item);
 void ItemSlot_UseUp(u8 item);                    /* ItemSlot_UseUp in GAME.BIN */
 void Char_AddItem();   /* Char_AddItem in GAME.BIN */
 /* match: no prototype, so the item number is passed as it is, without being cut to a byte. */
 void Char_AddExtraItem();
-void ItemPlace_Take(s16 place);                  /* ItemPlace_Take in GAME.BIN */
+ItemSlot *ItemPlace_Take(s16 place);                  /* ItemPlace_Take in GAME.BIN */
 
 void Partner_QueueAdLibEntry(DrawObjFull *obj, s32 id);
 /* Partner_RankCapsuleShooter is declared in weapons.c, which must see its slot as a byte (see the match note there). */

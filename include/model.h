@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > model.h */
 #ifndef MODEL_H
 #define MODEL_H
 
@@ -67,7 +68,11 @@ typedef struct FlBone {
     f32 bind[3][3];     /* 0x0DC: scale, rotation, translation from the file */
     u8 unk100[4];
     f32 cur[3][3];      /* 0x104: the same, as posed */
-    u8 unk128[0x15C - 0x128];
+    u8 unk128[4];
+    f32 savedScale[3];  /* 0x12C: cur[0] as save_layer_pose kept it; blend_layer_pose blends back towards these */
+    f32 savedAxisX[3];  /* 0x138: local[0] (the X axis) */
+    f32 savedPos[3];    /* 0x144: local[3] (the translation) */
+    f32 savedAxisY[3];  /* 0x150: local[1] (the Y axis) */
     u16 lastKey[12];    /* 0x15C: per motion channel: the key flFCVGetValue2 found last */
     s32 modelDataId;         /* 0x174 */
     s32 cnsFunc;
@@ -82,7 +87,7 @@ typedef struct {
     s32 group;          /* 0x00: its packet group (-1: none) */
     s32 nmats;          /* 0x04 */
     s32 mats[0x20];     /* 0x08: indices into the model's material ids */
-    s8 lit;             /* 0x88: it has a render block (write_part_render_commands) */
+    u8 lit;             /* 0x88: it has a render block (write_part_render_commands) */
     s8 unk89;           /* 0x89: from the block's 0x2C, 0x30, 0x34 */
     s8 unk8A;
     s8 unk8B;
@@ -123,5 +128,23 @@ typedef struct {
 } GameWork;
 
 extern GameWork gModelPartPool;
+
+/* A part's own placement: its bone and the offset from it. */
+typedef struct {
+    s32 bone;           /* 0x0: index into the model's bones (Slot1468.unk0) */
+    f32 v[3];           /* 0x4 */
+} PartXf;
+
+/* Which of a model's parts need special drawing (by character / enemy variant). */
+typedef struct {
+    s16 alpha;          /* 0x00: these are drawn sorted, with their own matrix (alphaXf) */
+    s16 nalpha;         /* 0x02 */
+    s16 env;            /* 0x04: these are environment mapped */
+    s16 nenv;           /* 0x06 */
+    s16 glow;           /* 0x08: these are drawn sorted, glowing (glowXf) */
+    s16 nglow;          /* 0x0A */
+    PartXf *alphaXf;    /* 0x0C: per alpha part */
+    PartXf *glowXf;     /* 0x10: per glow part */
+} MotionEntry;          /* 0x14 */
 
 #endif

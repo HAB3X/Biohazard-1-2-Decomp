@@ -1,4 +1,4 @@
-/* BOTH GAMES | libraries > access > ask kana kanji > romaji.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > access > ask kana kanji > romaji.c */
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): turning a romaji request string into two-byte
    character codes.
    Build: every finished function here compiles to the game's bytes.

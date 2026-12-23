@@ -3,6 +3,7 @@
 
 #include "gamma_hunter.h"
 #include "gamma_hunter_actions.h"
+#include "enums/act_gamma_hunter.h"
 
 /* Cycles between the gamma hunter's base idle motion and the alternate motion pair in D_006D62F0 until its loop count
    runs out or it picks a target.
@@ -18,16 +19,16 @@ void GammaHunter_IdleCycle(Thing *t) {
         } else {
             GammaHunter_PlayMotion(t, 0, 0.0f);
         }
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             if (--t->timer1 <= 0) {
                 GammaHunter_StartMoving(t);
             } else {
                 t->act[2]++;
             }
-        } else if (Thing_PickTarget(t, 0xFA)) {
+        } else if (Enemy_PickTarget(t, 0xFA)) {
             GammaHunter_ChooseAction(t);
         }
         break;
@@ -41,7 +42,7 @@ void GammaHunter_IdleCycle(Thing *t) {
             GammaHunter_PlayMotion(t, pair.m[0][t->act[3]],
                                                                                            0.0f);
         }
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     }
 }
@@ -61,7 +62,7 @@ void GammaHunter_ChaseTarget(Thing *t) {
         } else {
             GammaHunter_PlayMotion(t, 6, 0.0f);
         }
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         if (gNavNodeCount > 0) {
             if (t->prevAct[0] != 1 || t->prevAct[1] != 4) {
                 Enemy_UpdateChaseGoal(t, 0);
@@ -78,13 +79,13 @@ void GammaHunter_ChaseTarget(Thing *t) {
         } else if ((t->motion == 6 && t->inWater != 0) || (t->motion == 5 && t->inWater == 0)) {
             t->act[2] = 0;
         } else if (gNavNodeCount > 0) {
-            t->rot[1] += S16_ClampAbs(func_00346C50(t->pos, t->goalPos) - t->rot[1], t->turnSpeed2);
+            t->rot[1] += S16_ClampAbs(Geom_HeadingTo(t->pos, t->goalPos) - t->rot[1], t->turnSpeed2);
             Enemy_UpdateChaseGoal(t, 1);
             GammaHunter_CheckWaterEdge(t);
         } else {
             t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnSpeed2);
         }
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, gEnemySpeeds[t->speedRow][1]);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow][1]);
         break;
     }
 }
@@ -111,7 +112,7 @@ void GammaHunter_FinishFall(Thing *t) {
         }
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp > 0) {
                 if (t->inWater != 0) {
                     GammaHunter_StartAction(t, 4, 6);
@@ -141,7 +142,7 @@ void GammaHunter_FinishFall(Thing *t) {
 // src: BEHAVIOUR (action 0, network glide)
 void GammaHunter_GlideToSavedSpot(Thing *t) {
     t->moveFlags = 5;
-    t->unkC82 = 1;
+    t->skipRootMotion = 1;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -152,30 +153,30 @@ void GammaHunter_GlideToSavedSpot(Thing *t) {
         t->slideTurn /= t->slideTime;
         if (t->inWater != 0) {
             GammaHunter_PlayMotion(t, 5, 0.0f);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
         } else if (t->unkCCA[0] != 0) {
             GammaHunter_PlayMotion(t, 6, 0.0f);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
         } else {
             GammaHunter_PlayMotion(t, 4, 0.0f);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
         }
         break;
     case 1:
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         if ((t->motion == 4 || t->motion == 6) && t->inWater != 0) {
             GammaHunter_PlayMotion(t, 5, 0.0f);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
         } else if (t->motion == 5 && t->inWater == 0) {
             if (t->unkCCA[0] != 0) {
                 GammaHunter_PlayMotion(t, 6, 0.0f);
-                activate_actor_animation_track_banks((DrawObjFull *)t);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t);
             } else {
                 GammaHunter_PlayMotion(t, 4, 0.0f);
-                activate_actor_animation_track_banks((DrawObjFull *)t);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t);
             }
         }
-        func_003404F0(t->pos, t->slideStep, t->pos);
+        Vec3_Add(t->pos, t->slideStep, t->pos);
         t->rot[1] += t->slideTurn;
         if (--t->slideTime <= 0) {
             *(Vec3 *)t->pos = *(Vec3 *)t->slideEnd;
@@ -189,4 +190,49 @@ void GammaHunter_GlideToSavedSpot(Thing *t) {
         }
         break;
     }
+}
+
+/* match: inline return keeps py/pz temporaries ordered identically to the retail register allocation.
+   Both games. */
+static inline f32 Gamma_F32Val(f32 v) {
+    return v;
+}
+
+/* Scales and rotates rootMove into vel for the active action/step and advances pos.
+   Both games. */
+// src: BEHAVIOUR (root-motion step)
+void GammaHunter_ApplyRootMotion(Thing *t) {
+    f32 py;
+    f32 pz;
+    GammaScaleTable scaleTbl = D_006D6360;
+    f32 rotMat[16];
+    f32 scaleMat[16];
+
+    flmatInit(rotMat);
+    Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)rotMat);
+    if (t->act[0] == GAMMA_HUNTER_ACT_MOVE && t->act[1] == 6) {
+        flmatMakeScale(scaleMat, 1.0f, scaleTbl.s[t->unkC37][0], scaleTbl.s[t->unkC37][1]);
+        flmatMul33_2(rotMat, scaleMat);
+#ifndef VERSION_F2 /* File 2 does not stretch step 7 */
+    } else if (t->act[0] == GAMMA_HUNTER_ACT_MOVE && t->act[1] == 7) {
+        flmatMakeScale(scaleMat, 1.0f, 2.5f, 1.0f);
+        flmatMul33_2(rotMat, scaleMat);
+#endif
+    } else if (t->act[0] == GAMMA_HUNTER_ACT_ATTACK && t->act[1] == 0) {
+        flmatMakeScale(scaleMat, 1.0f, t->unkC40, 1.0f);
+        flmatMul33_2(rotMat, scaleMat);
+    } else if (!(t->moveFlags & 8)) {
+        flmatMakeScale(scaleMat, t->scale[0], t->scale[1], t->scale[2]);
+        flmatMul33_2(rotMat, scaleMat);
+    }
+    t->moveFlags &= ~8;
+    flvecApplyMat33(t->vel, t->rootMove, rotMat);
+    t->vel[0] *= t->moveScale;
+    t->vel[1] *= t->moveScale;
+    t->vel[2] *= t->moveScale;
+    t->pos[0] += t->vel[0];
+    py = Gamma_F32Val(t->pos[1]);
+    t->pos[1] = py + t->vel[1];
+    pz = Gamma_F32Val(t->pos[2]);
+    t->pos[2] = pz + t->vel[2];
 }

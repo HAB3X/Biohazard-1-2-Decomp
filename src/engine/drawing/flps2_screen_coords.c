@@ -10,11 +10,11 @@
    Both games. */
 // src: MH1 0x00179B80
 void flPS2CheckUV(FlTexture *t, u16 *u, u16 *v) {
-    if (t->w < *u) {
-        *u = t->w;
+    if (t->width < *u) {
+        *u = t->width;
     }
-    if (t->h < *v) {
-        *v = t->h;
+    if (t->height < *v) {
+        *v = t->height;
     }
 }
 

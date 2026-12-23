@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2
-/* BOTH GAMES | libraries > rsa > sslc > func_00BDDA58_1.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BDDA58_1.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_STORE_CTX_get_ex_data: reads a value from a store context's extra data (offset 0x2c).
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDDA58.c. */

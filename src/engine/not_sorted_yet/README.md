@@ -16,29 +16,28 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 |---|---|
 | `get_stage_list_value` | The value of name in the stage's list, -1 when it isn't there |
 | `func_00344AE0` | Runs func_1D30E0, an empty function in File 2's main code (File 2's copy of func_003419D0) |
-| `func_00344BC0` | File 2's copy of AdxDelete__Fv (the start of in-game drawing): clears the effect work and shadow queue, registers File 2's frame callback and resets the ... |
-| `func_00344C40` | File 2's start of the message screen's drawing: clears the effect work and shadow queue, registers draw_message_screen and resets the interface |
+| `Ingame_StartDrawingF2` | File 2's copy of Ingame_StartDrawing (the start of in-game drawing): clears the effect work and shadow queue, registers File 2's frame callback and resets the ... |
+| `MsgScreen_StartDrawing` | File 2's start of the message screen's drawing: clears the effect work and shadow queue, registers draw_message_screen and resets the interface |
 | `get_angles_between_actors` | The angles from a to b (while both are active) |
 | `queue_drop_shadow` | Remakes obj's drop shadow normals and queues it at D_003134D0's position; 0 when off or the queue is full |
 | `play_movie_sound` | Plays movie n's sound (n 8 while D_0024B044 is set): D_0035F820's name for 8, else one from its letter |
-| `func_0034DC50` | Plays ending movie arg0 (0: the default) after starting its sound, and remembers whether it was 9 |
-| `func_0034E530` | Whether n is one of 0x15, 0x16, 0x17, 0x1B, 0x1D and 0x1E |
-| `func_00351000` | File 2's record log copy: as File 1's copy_record_log, but a character's id 0xC entry is kept only once, and of the id 0xD or else the id 0x26 entries (level ... |
+| `Ending_Start` | Plays ending movie arg0 (0: the default) after starting its sound, and remembers whether it was 9 |
+| `Scenario_IsSpecial` | Whether n is one of 0x15, 0x16, 0x17, 0x1B, 0x1D and 0x1E |
+| `Records_CopyLogF2` | File 2's record log copy: as File 1's Records_CopyLog, but a character's id 0xC entry is kept only once, and of the id 0xD or else the id 0x26 entries (level ... |
 | `does_object_match_char_id` | Whether o is the character id names: model (id & 0xFFF) - 1, or without one, the kind (id >> 12) |
-| `func_00351EF0` | Clears gSuspendedGame's 0x7800 bytes |
+| `SuspendedGame_Clear` | Clears gSuspendedGame's 0x7800 bytes |
+| `Results_AddToSystemSave` | Adds the finished game to the system save's results block (0 from the results after a game, 1 from the offline screens): its time, tallies and virus percent, ... |
 | `func_0034FD70` | 1 unless D_00389696 is set, stage 5 is chosen and player 1's hits there sum to exactly 1 |
-| `func_0034FDF0` | File 2's version of func_0034CAD0's score: facts worth 10 each, 100 instead of 500 for k 3 after an event, players down counted for its own stages, doubled by ... |
-| `func_003501F0` | File 2's version of calc_scenario_score's score: facts worth 10 each, 100 instead of 500 for k 3 after an event, 10 a point of D_0049010C for k 6 to 8, doubled ... |
+| `Score_CalcTotalF2` | File 2's version of Score_CalcTotal: facts worth 10 each, 100 instead of 500 for k 3 after an event, players down counted for its own stages, doubled by ... |
+| `Score_CalcScenarioF2` | File 2's version of Score_CalcScenario's score: facts worth 10 each, 100 instead of 500 for k 3 after an event, 10 a point of D_0049010C for k 6 to 8, doubled ... |
 | `get_hits_per_100_shots` | Player's hits per 100 shots over the sixteen stages (0 without shots) |
-| `ShotsShort` | The player's shots over the sixteen stages, with a halfword counter |
+| `CountShotsS16` | The player's shots over the sixteen stages, with a halfword counter |
 | `get_shot_tally_percents` | The player's eight unk900 tallies as percentages into out[1..7]; out[0] gets what is left of 100 |
 | `get_count_percents` | The player's nine unk948 counts as percentages of their sum; what the rounding leaves of 100 goes to one of them |
-| `func_00350A70` | The player's four unk924 tallies as percentages of their sum, the fourth getting what is left of 100 |
-| `Shots` | The player's shots over the sixteen stages |
+| `Save_GetTallyPercents` | The player's four unk924 tallies as percentages of their sum, the fourth getting what is left of 100 |
+| `CountShots` | The player's shots over the sixteen stages |
 | `get_count_per_shot` | The player's unk920 count per shot, at most 100 |
-| `func_00350DC0` | The factor of the time played (frames) for mode and k, File 2's way: k picks a row of band times (rows 12-14, 0x18 bytes each, instead for k 2, 3 and 5 after ... |
-| `func_0034CFD0` | Replaces the shown messages before first with two headers (0x1E, then 0x16 with first's speaker) and moves those after first up behind them |
-| `func_0034D0F0` | The same with a third header: 0x1E, 0x16 (first's speaker) and 0x1E |
+| `Score_GetTimeFactorF2` | The factor of the time played (frames) for mode and k, File 2's way: k picks a row of band times (rows 12-14, 0x18 bytes each, instead for k 2, 3 and 5 after ... |
 | `unlock_collection_entry` | Unlocks the collection entry func_7D4ED0 names (kind and number): sets its got bit and, if new, its fresh bit, then the flags that kind 1 (items, with unlock ... |
 
 ### [helpers_stubs_f2.c](helpers_stubs_f2.c)
@@ -47,7 +46,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `func_00344AD0` | Calls release_effect_movie and returns its value |
+| `Effect_ReleaseMovieF2` | Calls release_effect_movie and returns its value |
 | `func_0034A870` | Does nothing |
 | `func_0034E2F0` | Does nothing |
 | `func_0034E300` | Does nothing |
@@ -59,18 +58,17 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | Function | What it does |
 |---|---|
 | `flAllocMemoryS` | Allocates memory of the given size from the file memory system |
-| `release_system_block` | Frees a block of the system allocator |
 | `forward_analog_select_switch` | Stores the setting that fixes the analog mode (calls tarPADFixedAnalogSelectSwitch) |
 | `signal_semaphore_from_interrupt` | Signals a semaphore from an interrupt callback |
 | `tick_sync_counter` | Asks for the display swap (D_00281E10), or, while the delay D_0024AC1C runs, counts that down instead |
 | `open_archive_member_by_name` | Opens an archive member by name in one of two archives and returns its handle, or 0 when it is not found |
 | `reset_session_state` | Clears the options and session state (0x100 bytes from gOptions) and the heap checkpoints |
 | `release_room_resources` | Releases the room's models, motions and cached resources, including overlay 2's groups when it is loaded |
-| `func_001AEFE0` | Sets how many vertical blanks each frame waits for, and keeps the number in the options |
+| `Options_SetFrameWait` | Sets how many vertical blanks each frame waits for, and keeps the number in the options |
 | `set_starting_flag_bits` | Sets the flag bits listed in three byte lists |
 | `pad0_is_dualshock2` | Whether pad 0 is a DualShock 2 (analog with pressure: flags 0x73) |
 | `func_001B2A80` | Clears five session values and fills a 0x600-byte table with 0xFF |
-| `func_001B2B20` | Runs a setup step for each of the three groups 1, 2 and 3 |
+| `func_001B2B20` | File 2's RoomEnemies_CollectKinds: the enemy kinds and models the room's enemy sets use, for each of the three enemy groups |
 | `free_image_buffer` | Frees the image buffer, if there is one |
 | `set_text_no_shadow` | Turns the shadow of the current draw list's text off (nonzero) or on |
 | `func_001BB080` | Whether the full-screen fade with a float level (LevelFade in fade.c) has reached its end (0x63) |
@@ -121,7 +119,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `register_lobby_texture_slots` | Releases the assets under the lobby's texture keys and compacts memory |
 | `count_pending_send_bytes` | Returns the unread bytes in the two send queues, or 0 when the session is in its final status (7) |
 | `func_001B87B0` | Returns a value from one of two tables, chosen by the object's variant and kind fields |
-| `set_sound_pos` |  |
+| `Actor_PlayKindSound` | Plays the actor's sound of one kind at the actor or at one of its bones, on a second channel too when the place asks for one |
 | `store_save_sections_to_block` | Clears two sections of a save block and fills them from the work areas (0x7800 and 0x140 bytes) |
 | `store_update_patches_to_block` | Copies the update patches (0x8000 and 0x40 bytes) into a save block, setting the default buffer pointers first when unset |
 | `start_timed_text` | Sets up the menu list entry for item n and loads it |
@@ -140,15 +138,14 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `check_first_pad_ready` | Checks the first pad's state and returns a negative code for each reason it cannot continue |
 | `draw_fullscreen_fade_rect` | Draws the full-screen fade rectangle (640 by 448) when the fade overlay is enabled |
 | `start_card_job_two` | Starts memory card job 2 for the current layout with two parameters |
-| `func_001DABC0` | Builds the sound bank name of the object's costume and queues it for loading into slot obj[3] plus 8 |
-| `func_001B2E80` | 1 when the actor's kind (byte 2) groups rooms and its room (byte 0x22) is in the same group as the room in view |
-| `load_weapon_sound_bank` | Loads the sound bank of the object's costume straight into slot obj[3] plus 8 |
+| `WeaponSound_QueueBank` | Builds the sound bank name of the item in the character's hand (byte 0xC8C, "weapon%02d") and queues it for loading into slot obj[3] plus 8 |
+| `Actor_InViewRoomGroup` | 1 when the actor's kind (byte 2) groups rooms and its room (byte 0x22) is in the same group as the room in view |
+| `WeaponSound_LoadBank` | Loads the sound bank of the item in the character's hand (byte 0xC8C, "weapon%02d") straight into slot obj[3] plus 8 |
 | `load_character_voice_bank` | Loads the sound bank named for the object's variant into its slot |
 | `blend_layer_motion` | Blends one layer's motion with weight t and 1 minus t |
+| `blend_layer_pose` | Blends every bone of layer id from n on toward the pose save_layer_pose kept: its scale, its local matrix's first two rows (made into a basis again) and its ... |
 | `f2_func_001B29F0` | Clears a 16-bit session value |
-| `f2_func_001B1E30` | Clears a 0x820-byte block and sets its halfword at offset 0x810 to 0xFFFF |
-
-Drafts that do not match the game yet: `Actor_PlayKindSound`.
+| `CollectionSlot_Clear` | Clears a 0x820-byte block and sets its halfword at offset 0x810 to 0xFFFF |
 
 ### [own3_f2.c](own3_f2.c)
 
@@ -157,7 +154,6 @@ Drafts that do not match the game yet: `Actor_PlayKindSound`.
 | Function | What it does |
 |---|---|
 | `draw_list_entries_in_column` | Draws the lines of card message group 0x48, one under the other, below the save screen's own text |
-| `save_layer_pose` | Keeps the pose of every bone of layer id from n on: its scale and its local matrix's first two rows and translation are copied to 0x12C to 0x158 of the bone |
 | `play_sound_table_entry` | Stops the sound on the channels, then plays what entry b of table a says: a bank sound (1), a stream (3), or one of eight others (4 to 11) that need the ... |
 | `start_save_of_file_n` | Sets the card job to extra file n of its save layout (entry n + 4): its path and size, and a bit in f2_unkE4 for each of the other extra files |
 | `draw_fade_overlay` | Draws the full-screen fade in its colour with its level as the alpha, when it is shown and not zero (File 1's LevelFade_Draw) |
@@ -165,10 +161,10 @@ Drafts that do not match the game yet: `Actor_PlayKindSound`.
 | `draw_screen_effects_f2` | The frame's screen effects (File 1's Fade_DrawFullAndArea): clears the screen to black, draws the fade to black when the first option is 0, then the coloured ... |
 | `draw_save_yes_no_choice` | Draws the save screen's yes/no choice, the chosen one in red (File 1's draw_yes_no_choice), after the string D_00243830 or D_00243838 |
 | `load_next_timed_text` | Loads the next entry of a menu's list: its two numbers, and up to two of its message strings |
-| `func_001C2930` | Runs the timed message list one frame: waits for the entry's start frame, shows its lines until its end frame, then loads the next one |
-| `card_confirm_msg37` | Save screen: asks whether to try again (message 0x37 or 0x35 by the first option; File 1's save_screen_ask_quit_unsaved), then starts job kind 1 on yes |
+| `TimedText_Update` | Runs the timed message list one frame: waits for the entry's start frame, shows its lines until its end frame, then loads the next one |
+| `card_confirm_msg37` | Save screen: asks whether to try again (message 0x37 or 0x35 by the first option; File 1's SaveScreen_AskQuitUnsaved), then starts job kind 1 on yes |
 | `card_confirm_msg37_twin` | Save screen: the same code as card_confirm_msg37, for another of the work's states |
-| `card_confirm_msg38` | Save screen: as card_confirm_msg37 with message 0x38 and job kind 2 (File 1's save_screen_ask_quit_unloaded) |
+| `card_confirm_msg38` | Save screen: as card_confirm_msg37 with message 0x38 and job kind 2 (File 1's SaveScreen_AskQuitUnloaded) |
 | `card_confirm_msg38_twin` | Save screen: the same code as card_confirm_msg38, for another of the work's states |
 | `card_confirm_msg47_with_list` | Save screen: asks message 0x47, with the lines of group 0x48 drawn below it when offline; starts job kind 1 on no and returns 0 on yes |
 
@@ -181,13 +177,18 @@ Drafts that do not match the game yet: `Actor_PlayKindSound`.
 | `load_cockpit_pictures` | Loads pictures 0x2600 to 0x2603 from one packed file and then, unless it is already cached, the language's or the numbered picture as 0x2604 |
 | `load_init_tex_pictures` | Loads the pictures of the init.tex bundle into the resource cache: at most four, the last one under the id 0xA |
 | `load_demo_common_pictures` | The same bundle read for the ids 1 up: each picture's cache entry is stored in the array given |
+| `Profile_DecodeInPlace` | Decodes a profile container in place: each halfword after the 16-byte header is xored with a running key (the key starts at the halfword at 2 and steps by x \* ... |
 | `update_flagged_player_objects` | Once the game is idle, updates each player object that is flagged and clears its flag |
+| `update_following_room_sound` | Keeps a bank 2 sound on its source: starts it at the source's position (or with none, and stops following), then every 5 frames sets its volume and pan again ... |
+| `request_bank0_event_sound` | Asks for a sound effect from bank 0: 0x50 or 0x51 in three of the game's modes, else 0 or 1, plus 2 when the player's first counter is under 40 percent of the ... |
 | `load_npc_motion_table_if_allowed` | Loads the motion table of the character with this id (one of the ids listed in D_00247710, ended by -1) into the roster grid, from the file named after the id ... |
 | `count_text_cells_by_encoding` | The same count for the file's text encoding: with a UTF-8 font, glyphs the font has count 1 and others 2, a control character 2, the tags none; with any other ... |
-| `end_room_sounds_and_clear_twin` | Starts the position sound of each of the four active slots (a fixed place, the slot's own position or the position of the object it follows) and then clears ... |
+| `RoomSounds_EndAndClearF2` | File 2's RoomSounds_EndAndClear, for leaving the room: each of the four active slots whose sound does not loop plays its end sound (the next sound, id + 1) at ... |
+| `encode_profile_container` | Encodes a profile container in place (the decoder is Profile_DecodeInPlace): 16 random bytes, the header halfwords, then each halfword of the rest is added to ... |
 | `start_object_stream` | Starts the stream with this id on channel ch + 1 for the object o, from the stream slot the object names (4 when its byte 2 is set), and sets the channel's ... |
+| `load_select_pictures` | Loads the pictures of the third picture bundle under the ids 0x4200 up and stores each one's cache entry in the array given |
 
-Drafts that do not match the game yet: `Profile_DecodeInPlace`, `request_bank0_event_sound`, `encode_profile_container`, `load_archive_pictures_to_memory`, `load_select_pictures`.
+Drafts that do not match the game yet: `load_archive_pictures_to_memory`.
 
 ### [stubs_f1.c](stubs_f1.c)
 
@@ -212,8 +213,8 @@ Drafts that do not match the game yet: `Profile_DecodeInPlace`, `request_bank0_e
 | `func_001AC0D0` | Empty function |
 | `func_001AC0E0` | Empty function |
 | `func_001AC0F0` | Empty function |
-| `func_001AC140` | Sends the queued sound commands to the driver (calls SdrSendReq) |
-| `func_001AC9C0` | Calls func_001AD1B0 and returns its result |
+| `Sound_SendRequests` | Sends the queued sound commands to the driver (calls SdrSendReq) |
+| `func_001AC9C0` | Calls SoundBank_ServiceQueueF2 and returns its result |
 | `func_001AEDF0` | Clears byte 0xD of the options |
 | `func_001AF180` | Empty function |
 | `func_001B0420` | Returns byte 0xB of the options |
@@ -225,8 +226,8 @@ Drafts that do not match the game yet: `Profile_DecodeInPlace`, `request_bank0_e
 | `func_001B98E0` | Calls File 2's stop_stream_channel with the same arguments |
 | `func_001BA950` | Empty function |
 | `func_001BBD90` | Returns a boot state byte |
-| `func_001BC1A0` | Calls reset_data_check_state |
-| `func_001BC6C0` | Runs one step of the boot sequence |
+| `DataCheck_Reset` | Calls reset_data_check_state |
+| `Boot_RunStep` | Runs one step of the boot sequence |
 | `func_001BFBE0` | Empty function |
 | `get_options_menu_text` | Returns the current language's entry of gOptionsMenuTexts |
 | `get_button_action_names` | Returns the current language's list of the controller settings' action names (appeal shift, reload, move/select ...) (read from the disc) |
@@ -240,10 +241,10 @@ Drafts that do not match the game yet: `Profile_DecodeInPlace`, `request_bank0_e
 | `get_character_profile_text` | Returns the current language's list of a character's profile (name, job, age, height and weight) (read from the disc) |
 | `get_difficulty_names` | Returns the difficulty names in the current language (the save summary shows the saved one) |
 | `get_extra_rule_names` | Returns the extra rule names (default, no partner, infinity, nightmare) in the current language |
-| `func_001C1D40` | Returns the current language's entry of gQuitConfirmTexts |
+| `QuitConfirm_GetText` | Returns the current language's entry of gQuitConfirmTexts |
 | `get_button_hint_text` | Returns the current language's entry of gButtonHintTexts |
 | `get_in_game_options_text` | Returns the current language's entry of gInGameOptionsTexts |
-| `func_001C1DA0` | Returns the current language's entry of gSaveConfirmTexts |
+| `SaveConfirm_GetText` | Returns the current language's entry of gSaveConfirmTexts |
 | `get_achievement_list_text` | Returns the current language's list of achieved items and obtained SP items, CHARACTER, DIFFICULTY, PLAY TIME (read from the disc) |
 | `get_character_log_basic_text` | Returns the current language's list of basic data: play time, result points, moved distance, survival rate (read from the disc) |
 | `get_character_log_scenario_text` | Returns the current language's entry of gCharacterLogScenarioTexts |
@@ -253,7 +254,7 @@ Drafts that do not match the game yet: `Profile_DecodeInPlace`, `request_bank0_e
 | `get_character_log_menu_text` | Returns the current language's entry of gCharacterLogMenuTexts |
 | `get_character_log_tab_text` | Returns the current language's list of tab names: basic, battle and cooperation, scenario (read from the disc) |
 | `get_violence_warning_text` | Returns the current language's list of 'this game contains violent scenes and grotesque expressions' (read from the disc) |
-| `func_001C50A0` | Returns 0 |
+| `func_001C50A0` | Save screen 4 (SaveScreen_RunF2 runs it with the save work): ends at once |
 | `func_001CCB60` | Empty function |
 | `func_001CCB70` | Empty function |
 | `CngExitSession` | Empty function |

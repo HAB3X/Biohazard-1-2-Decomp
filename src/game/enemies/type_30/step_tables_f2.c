@@ -4,35 +4,35 @@
 
 /* Actions. */
 ActorDStep D_0071CAF0[6] = {
-    (ActorDStep)initialize_actor_60bd20,
+    (ActorDStep)Enemy30_Init,
     (ActorDStep)dispatch_actor_60bd20_primary_one_target,
     (ActorDStep)Enemy30_Attack,
-    (ActorDStep)dispatch_actor_60bd20_primary_three,
+    (ActorDStep)Enemy30_RunHurtAction,
     (ActorDStep)Enemy30_Die,
-    update_target_approach_state,
+    Enemy_StepHiddenReturn,
 };
 
 /* Movement. */
 EnemyStep D_006DACD0[9] = {
     Type30_BallisticEntry,
-    tick_actor_60bd20_secondary_one_motion0,
-    tick_actor_60bd20_secondary_two_motion1_then_motion2_idle_cycle_candidate,
+    Enemy30_Idle,
+    Enemy30_IdleTwoPart,
     tick_roam,
-    start_chase_rotated,
+    Enemy30_StandAndWait,
     Enemy30_ApproachStep,
     tick_chase_turn,
     Enemy30_TurnToTargetStep,
-    (EnemyStep)func_005E1D20,
+    (EnemyStep)Enemy30_GlideToSentPoseF2,
 };
 
 /* Death. */
 EnemyStep D_006DAD20[8] = {
     (EnemyStep)tick_offset_start,
-    tick_actor_60bd20_primary_four_flags,
+    Enemy30_GetUp,
     Enemy30_FallWithEffectsStep,
     tick_shrink_timer,
-    tick_actor_60bd20_primary_four_secondary,
-    tick_actor_60bd20_primary_four_resume,
+    Enemy30_FallDown,
+    Enemy30_Recover,
     Enemy30_FallOtherWayStep,
     tick_fade_timer,
 };
@@ -46,7 +46,7 @@ EnemyStep D_006DACF8[3] = {
 
 /* Action 3. */
 EnemyStep D_006DAD08[3] = {
-    tick_actor_60bd20_primary_three,
-    tick_actor_60bd20_primary_three_recoil,
+    Enemy30_PlayHurtMotion,
+    Enemy30_Recoil,
     Type30_FallFromTarget,
 };

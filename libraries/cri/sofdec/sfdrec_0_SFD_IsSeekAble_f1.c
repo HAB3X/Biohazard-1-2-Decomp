@@ -18,7 +18,7 @@ void sfsee_IsSeekAble(SfdRec *record, int *ready);
 int SFD_IsSeekAble(SfdPly *hn, int *ready)  {
     *ready = 0;
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF000155);
+        return SFLIB_SetErr(0, 0xFF000155);
     }
     sfsee_IsSeekAble(hn->see.rec, ready);
     return 0;

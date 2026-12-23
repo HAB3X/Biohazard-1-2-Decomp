@@ -1,4 +1,4 @@
-/* BOTH GAMES | libraries > access > ask kana kanji > ime_nm.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > access > ask kana kanji > ime_nm.c */
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): the functions of MH1's ime_nm.c that Outbreak has,
    from typing romaji to registering words.
    C from Monster Hunter's decomp (mh1-xbox, MIT licence, Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
@@ -750,14 +750,18 @@ u8 D_005E7B70[1536] = {
 extern s16 D_005E8170[];       /* per first kana: its first and last entry */
 extern s16 D_005E8172[];
 void *srch_pword(u8 *key, int n, int *hit);
-#ifdef NON_MATCHING   /* 7 words differ: the pattern pointer and the table's lower end swap registers (t8/t4) in the loop */
 /* Finds the word of the prefix table that the typed kana start with, searching the entries for the first kana from the
    last; *hit gets the longest part that matched. Returns the entry, or 0; -1 when the kana end mid-word while
    converting in the modes from 3 up. */
 void *srch_pword(u8 *key, int n, int *hit) {
     int best = 1;
     u8 *p;
+    u8 *pat;
+    u8 *s;
+    int m;
+    int left;
     u8 *lo;
+    int len;
     int c = *key;
     u8 idx;
 
@@ -769,11 +773,10 @@ void *srch_pword(u8 *key, int n, int *hit) {
     p = D_005E7B70 + D_005E8172[idx] * 4 - 4;
     lo = D_005E7B70 + D_005E8170[idx] * 4;
     for (; p >= lo; p -= 4) {
-        u8 *s = key + 1;
-        int m;
-        int left = n - 1;
-        u8 *pat = D_005E7A70 + p[2];
-        int len = 1;
+        s = key + 1;
+        left = n - 1;
+        pat = D_005E7A70 + p[2];
+        len = 1;
 
         m = *pat++ - 1;
 
@@ -807,7 +810,6 @@ void *srch_pword(u8 *key, int n, int *hit) {
     *hit = best;
     return 0;
 }
-#endif
 
 PWM *pword_list(int pos, int end, int a2, int a3);
 

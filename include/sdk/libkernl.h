@@ -59,7 +59,7 @@ int StartTimerCounter(int id);
 int iStartTimerCounter(int id);
 
 /* timeralarm.c */
-int _sceTimerAlarmInit(void);
+int _InitAlarm(void);
 int SetTimerAlarm(unsigned long clocks, AlarmCallback callback, void *arg);
 int iSetTimerAlarm(unsigned long clocks, AlarmCallback callback, void *arg);
 

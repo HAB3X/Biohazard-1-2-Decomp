@@ -5,8 +5,8 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
-#define func_00102748 classify_VU0_status_bits_in_priority_two_four_eight_one_candidate
-#define func_00102788 write_low16_VU0_micro_address_and_issue_vcallmsr_candidate
+#define func_00102748 classify_VU0_status
+#define func_00102788 vcallmsr_at_address
 #define func_00102798 read_low16_VU_control_vi26
 
 int func_00102748(void);
@@ -15,7 +15,7 @@ unsigned short func_00102798(void);
 
 /* Restarts VU0's program from its saved program counter when the VU0 status is 1, 2 or 3; returns whether it did. */
 // src: PES6 src/sdk/libdma/func_00102678.c func_00102678
-int resume_VU0_from_saved_low16_program_counter_for_status_codes_one_to_three_candidate(void) {
+int resume_VU0_on_status_1_to_3(void) {
     int resumed = 0;
 
     switch (func_00102748()) {

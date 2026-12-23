@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > open source > newlib > copy in netdnas > libc.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > open source > newlib > copy in netdnas > libc.c */
 /* netdnas: an empty function. */
 
 /* likely: __env_unlock (low; Syphon Filter's decomp names these bytes so; nothing here shows a use) */

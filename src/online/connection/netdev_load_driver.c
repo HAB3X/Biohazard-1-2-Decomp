@@ -4,21 +4,10 @@
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/netdev13.c. */
 #include "capcom/types_4.h"
 #include "capcom/net_state.h"
+#include "kernel.h"
+#include "online_connection_decls.h"
+#include "netdev_load_driver_decls.h"
 
-
-extern NetDevice *CurDevice;
-extern s32 INET_AN986_LOCATION;
-extern s32 INET_AVE_WRAPE_LOCATION;
-extern s32 INET_LANEGG_LOCATION;
-extern s32 INET_SMAP_LOCATION;
-extern char lit_317_0036CDD0[];     /* "Capcom_USB_Device_Searcher" */
-extern char lit_318_0036CDF0[];     /* "thpri=9" */
-extern char lit_319_0036CDF8[];     /* "thpri=10" */
-
-s32 module_loadhigh();
-s32 module_unload_00232D00(s32 id);
-void rpc_initialize();
-int sceSifSearchModuleByName();
 
 /* Unloads the USB device searcher; for an Ethernet device then loads its adapter's driver and AVE's wrapper
    module, and starts the network library. Returns 1.

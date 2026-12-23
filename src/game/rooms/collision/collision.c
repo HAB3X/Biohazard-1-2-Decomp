@@ -1,12 +1,21 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | game > rooms > collision > collision.c */
 /* GAME.BIN: line-of-sight tests against the room's collision triangles. The second collision grid
-   (see collgrid.c) gives the cells a segment crosses; each cell lists triangles (-1 ends). */
+   gives the cells a segment crosses; each cell lists triangles (-1 ends). */
 
 #include "common.h"
 #include "ver.h"
 #include "vu0.h"
+#include "object.h"
 #include "gamedecl.h"
+#include "alpha_hunter_actions.h"
+#include "dog_f1.h"
+#include "engine_maths_decls.h"
+#include "game_rooms_decls.h"
+#include "game_types.h"
+#include "tentacle_tip.h"
+#include "game_rooms_collision_decls.h"
+#include "collision_decls.h"
 
 typedef struct {
     u32 unk0;           /* cell width */
@@ -25,12 +34,6 @@ typedef struct {
 } CollGrids;
 
 /* A triangle: its kind (low byte), sub-kind and id, three vertices, the plane (normal, d). */
-typedef struct {
-    u32 info;
-    f32 v[3][3];        /* 0x04 */
-    f32 n[3];           /* 0x28 */
-    f32 d;              /* 0x34 */
-} CollTri;
 
 typedef struct {
     f32 x, y, z;
@@ -49,44 +52,22 @@ typedef struct {
 } CollVec;
 
 extern CollGrids gCollGrids;
-extern u8 D_004747C0[0x10][0x60];   /* (D_00470090's switch entries, see aots.c) */
-extern CollTri D_0070E750[0x1F];
-extern CollTri *D_0070F120[];   /* the triangles hit this time */
-extern f32 D_006DB1C0[][2];     /* per quarter of a cell: which way the next cells lie */
-extern s16 D_0023BECC;
-extern s8 D_0023BEC8;
+extern u8 D_004747C0[0x10][0x60];   /* (D_00470090's switch entries) */
 #ifdef VERSION_F2   /* File 2's names for the lock state and lock group tables */
 #define D_00470928 D_00475078
 #define D_00472FB0 D_477700
 #endif
-extern u16 gOptionsRoom[];
 extern s16 D_00472FB0[][VER(24, 32)]; /* 2-bit lock groups by room and kind; File 2 has wider rows */
 extern u16 D_00470928[];
 
-/* The walls the sphere touched this frame (up to 6). */
-extern s16 D_0070EE50[];        /* 1: touched at an edge or corner */
-
-extern s16 D_0070EE60[];        /* the side (1: behind the plane) and 2: past it */
-extern f32 D_0070EE70[][3];     /* the point on the plane (edge touches) */
-extern f32 D_0070EED0[][3];     /* the point touched */
-extern f32 D_0070EF30[][3];     /* where the sphere was */
-extern CollTri D_0070EF90[];    /* the walls */
-extern s8 D_0023BED0[];         /* the walls that pushed this time */
-extern f32 D_00239E70;          /* the longest push, as a share of the move */
-
-s32 Polygon_ContainsPoint();
-void Mtx_MakeFacing(const f32 *n, const f32 *a, const f32 *b, f32 *m);
 s32 filter_collision_record_by_type_masks(CollTri *t, u32 want, u32 skip, s32 open);
-s16 func_005E7280(CollSweep *s, f32 *push);
-s32 query_actor_rotated_probe_and_dynamic_two_bit_state_candidate(u8 *o, f32 *off, u16 ang, f32 *hit, f32 *normal);
+s16 Coll_ResolveHits(CollSweep *s, f32 *push);
+s32 probe_rotated_offset_against_grid(u8 *o, f32 *off, u16 ang, f32 *hit, f32 *normal);
 
-void PointToPoint(f32 *out, const f32 *a, const f32 *b);
-void func_003404F0(f32 *out, const f32 *a, const f32 *b);
-void Vec3_ZeroTinyParts(Vec3 *out, Vec3 *v);
 s32 classify_segment_plane_crossing(CollSweep *s, const f32 *n, const f32 *p, f32 *out);
 void func_00340630(const f32 *a, const f32 *b, const f32 *p, f32 *out);
-s32 func_005E6A90(CollSweep *s, CollTri *t, f32 *hit, f32 *n);
-s8 func_005E8180(CollSweep *s, f32 *out, s8 k);
+s32 Coll_SphereVsTriangle(CollSweep *s, CollTri *t, f32 *hit, f32 *n);
+s8 Coll_PushOutVector(CollSweep *s, f32 *out, s8 k);
 
 /* Coll_IsOverGrid1: collision, is over grid 1.
    Whether p is over grid 1 (in x/z).
@@ -104,7 +85,6 @@ s32 Coll_IsOverGrid1(const f32 *p) {
     }
     return r;
 }
-s32 Coll_CellQuarter(const f32 *p);
 
 /* Coll_GetGrid0Triangles: collision, get grid 0 triangles.
    The triangle list of grid 0's cell under p.
@@ -115,7 +95,6 @@ CollTri **Coll_GetGrid0Triangles(const f32 *p) {
 
     return (CollTri **)gCollGrids.g[0].cells[cx * gCollGrids.g[0].nx + cz];
 }
-s32 Coll_IsOverGrid0(const f32 *p);
 
 /* Coll_GetGrid1Triangles: collision, get grid 1 triangles.
    The triangle list of grid 1's cell under p.
@@ -247,7 +226,6 @@ s32 convert_collision_header_to_type_bit(u32 info) {
     r = r | (1 << bit);
     return r;
 }
-s32 Grid_ShortenSegment(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
 
 /* Coll_FindFloor: collision, find floor.
    The floor under p (the highest facing up below p + 100, of kind want or, with 0xFF, any without
@@ -334,6 +312,14 @@ f32 Coll_FindFloor(const f32 *p, f32 *normal, f32 *m, u8 *kind, s32 want, u8 *su
     return best;
 }
 
+/* The floor under p for character o (its height, normal, kind, sub-kind and id).
+   Both games. */
+void Char_FindFloor(Actor *o, f32 *p, s32 want) {
+    f32 m[16];
+
+    o->floorY = Coll_FindFloor(p, o->floorNormal, m, &o->floorKind, want, &o->floorSubKind, &o->floorId, 0);
+}
+
 /* Coll_GetFloorHeight: collision, get floor height.
    The height of the floor under p (want: a kind, 0xFF any); kind gets the floor's.
    Both games. */
@@ -348,7 +334,7 @@ f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want) {
 
 /* The same, wanting the floor's sub-kind.
    Both games. */
-f32 query_floor_height_and_return_class_with_local_scratch_candidate(const f32 *p, u8 *sub, s32 want) {
+f32 find_floor_with_local_scratch(const f32 *p, u8 *sub, s32 want) {
     f32 m[16];
     f32 normal[3];
     u16 id;
@@ -383,7 +369,7 @@ s32 Coll_AddObjectTriangle(f32 *a, f32 *b, f32 *c, f32 *n) {
 /* Probes from o's position (at off's height) to off turned by ang; on a hit of a door-like
    triangle (0x4000) returns its lock state (D_00470928, 2 bits by the triangle's id).
    Both games. */
-s32 query_actor_rotated_probe_and_dynamic_two_bit_state_candidate(u8 *o, f32 *off, u16 ang, f32 *hit, f32 *normal) {
+s32 probe_rotated_offset_against_grid(u8 *o, f32 *off, u16 ang, f32 *hit, f32 *normal) {
     f32 m[16];
     f32 from[3];
     f32 to[3];
@@ -412,7 +398,8 @@ s32 query_actor_rotated_probe_and_dynamic_two_bit_state_candidate(u8 *o, f32 *of
    open: push gets the way out, n and q what the last one hit gave; the number hit.
    Both games. */
 #ifdef NON_MATCHING /* not matching: 141 instructions differ (original: 427) */
-s32 query_swept_sphere_grid_and_collect_contacts_candidate(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *q, u32 want, u32 skip, s32 open) {
+s32 Coll_SweepSphereContacts(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *q,
+                                                           u32 want, u32 skip, s32 open) {
     CollSweep sw;
     CollVec p;
     CollTri *recent[20];
@@ -497,7 +484,7 @@ s32 query_swept_sphere_grid_and_collect_contacts_candidate(f32 r, f32 *from, f32
                 if (found) {
                     continue;
                 }
-                if (func_005E6A90(&sw, t, n, q)) {
+                if (Coll_SphereVsTriangle(&sw, t, n, q)) {
                     D_0070F120[nhit++] = t;
                 }
                 recent[nrecent++] = t;
@@ -533,7 +520,7 @@ s32 query_swept_sphere_grid_and_collect_contacts_candidate(f32 r, f32 *from, f32
         if (found) {
             continue;
         }
-        if (func_005E6A90(&sw, t, n, q)) {
+        if (Coll_SphereVsTriangle(&sw, t, n, q)) {
             D_0070F120[nhit++] = t;
         }
         recent[nrecent++] = t;
@@ -541,7 +528,7 @@ s32 query_swept_sphere_grid_and_collect_contacts_candidate(f32 r, f32 *from, f32
             nrecent = 0;
         }
     }
-    func_005E7280(&sw, push);
+    Coll_ResolveHits(&sw, push);
     return nhit;
 }
 #endif
@@ -561,11 +548,11 @@ s32 classify_segment_plane_crossing(CollSweep *s, const f32 *n, const f32 *p, f3
     PointToPoint(back, s->from, s->pos);
     PointToPoint(fwd, s->pos, s->from);
     side = 0;
-    PointToPoint(w, s->pos, p);
+    PointToPoint(w, (f32 *)s->pos, (f32 *)p);
     if (!((da = flvecInnerProduct(w, n)) < 0.0f)) {
         side |= 1;
     }
-    PointToPoint(w, s->from, p);
+    PointToPoint(w, (f32 *)s->from, (f32 *)p);
     if (!((db = flvecInnerProduct(w, n)) < 0.0f)) {
         side |= 2;
     }
@@ -631,9 +618,10 @@ s32 NormalClipFace(const f32 *p, const f32 *v, const f32 *n) {
 /* Whether sweep s touches triangle t (from its front): noted in D_0070EE50 on (the plane at the
    sphere, or where the move crosses it; then the nearest point of an edge when that isn't in
    the triangle). hit and n get the point and the wall's normal when it is far off (10000+).
+   not matching: File 1: 326 instructions differ (original: 507), File 2: 328 instructions differ (original: 507)
    Both games. */
-#ifdef NON_MATCHING /* not matching: File 1: 326 instructions differ (original: 507), File 2: 328 instructions differ (original: 507) */
-s32 func_005E6A90(CollSweep *s, CollTri *t, f32 *hit, f32 *n) {
+#ifdef NON_MATCHING
+s32 Coll_SphereVsTriangle(CollSweep *s, CollTri *t, f32 *hit, f32 *n) {
     f32 e[4][3];
     Vec3f near;
     Vec3f pc;
@@ -673,7 +661,7 @@ s32 func_005E6A90(CollSweep *s, CollTri *t, f32 *hit, f32 *n) {
             return 0;
         }
         D_0070EF90[D_0023BECC] = *t;
-        Vec3_ZeroTinyParts(D_0070EF90[D_0023BECC].n, D_0070EF90[D_0023BECC].n);
+        Vec3_ZeroTinyParts((Vec3 *)D_0070EF90[D_0023BECC].n, (Vec3 *)D_0070EF90[D_0023BECC].n);
         k = D_0023BECC;
         *(Vec3f *)D_0070EF30[k] = *(Vec3f *)v;
         D_0070EE60[k] = how;
@@ -711,7 +699,7 @@ s32 func_005E6A90(CollSweep *s, CollTri *t, f32 *hit, f32 *n) {
         switch (side) {
         case 0:
             Vec3_Scale(&c.x, v, d);
-            func_003404F0(&c.x, &c.x, a + 3);
+            Vec3_Add(&c.x, &c.x, a + 3);
             break;
         case 1:
             *(Vec3f *)&c = *(Vec3f *)a;
@@ -735,7 +723,7 @@ s32 func_005E6A90(CollSweep *s, CollTri *t, f32 *hit, f32 *n) {
         return 0;
     }
     D_0070EF90[D_0023BECC] = *t;
-    Vec3_ZeroTinyParts(D_0070EF90[D_0023BECC].n, D_0070EF90[D_0023BECC].n);
+    Vec3_ZeroTinyParts((Vec3 *)D_0070EF90[D_0023BECC].n, (Vec3 *)D_0070EF90[D_0023BECC].n);
     k = D_0023BECC;
     *(Vec3f *)D_0070EF30[k] = *(Vec3f *)s->pos;
     D_0070EE60[k] = how;
@@ -750,12 +738,13 @@ s32 func_005E6A90(CollSweep *s, CollTri *t, f32 *hit, f32 *n) {
     return 1;
 }
 #endif
-/* The push off wall touch i for sweep s, into out (1; 0 when there is none): a face's out
+/* Coll_PushOutVector: collision, push out vector.
+   The push off wall touch i for sweep s, into out (1; 0 when there is none): a face's out
    along its normal from the touch, an edge's away from the edge point; either as far as the
    sphere's centre then was from where it ends up.
    Both games. */
 #ifdef NON_MATCHING /* registers: the original keeps i * 12 (in i's s0) for the edge path's tables */
-s8 func_005E8180(CollSweep *s, f32 *out, s8 k) {
+s8 Coll_PushOutVector(CollSweep *s, f32 *out, s8 k) {
     f32 n[3];
     f32 b[3];
     f32 a[3];
@@ -769,7 +758,7 @@ s8 func_005E8180(CollSweep *s, f32 *out, s8 k) {
         n[1] = D_0070EF90[i].n[1];
         n[2] = D_0070EF90[i].n[2];
         Vec3_Scale(b, n, s->r);
-        func_003404F0(a, D_0070EED0[i], b);
+        Vec3_Add(a, D_0070EED0[i], b);
         PointToPoint(b, a, D_0070EF30[i]);
         l = flvecCalcLength(b);
         flvecNormalize(b);
@@ -788,7 +777,7 @@ s8 func_005E8180(CollSweep *s, f32 *out, s8 k) {
         }
         flvecNormalize(a);
         Vec3_Scale(b, a, s->r);
-        func_003404F0(a, p, b);
+        Vec3_Add(a, p, b);
         c[0] = D_0070EF30[i][0];
         c[1] = D_0070EF30[i][1];
         c[2] = D_0070EF30[i][2];
@@ -809,7 +798,7 @@ s8 func_005E8180(CollSweep *s, f32 *out, s8 k) {
 
 /* Grows the push box acc (the most each way: [0..2] up, [3..5] down) to take in v.
    Both games. */
-void func_005E8410(const f32 *v, f32 *acc) {
+void Coll_GrowPushBox(const f32 *v, f32 *acc) {
     if (v[0] >= 0.0f) {
         if (acc[0] < v[0]) {
             acc[0] = v[0];
@@ -832,7 +821,8 @@ void func_005E8410(const f32 *v, f32 *acc) {
         acc[5] = v[2];
     }
 }
-#ifdef NON_MATCHING /* not matching: File 1: 1033 instructions differ (original: 959), File 2: 1071 instructions differ (original: 954) */
+/* not matching: File 1: 1033 instructions differ (original: 959), File 2: 1071 instructions differ (original: 954) */
+#ifdef NON_MATCHING
 
 /* Whether wall b's vertex that isn't shared with wall a (when they share an edge and neither
    is level) lies on or behind face f: the corner between them is convex.
@@ -882,7 +872,7 @@ static s32 corner_hidden(CollTri *a, CollTri *b, CollTri *f) {
    (no longer than D_00239E70 of the move): faces each push; edges only when no face already
    covers them (the same plane, a convex corner, or the same point). Returns how many touched.
    Both games. */
-s16 func_005E7280(CollSweep *s, f32 *push) {
+s16 Coll_ResolveHits(CollSweep *s, f32 *push) {
     f32 v[3];
     f32 out[3];
     f32 acc[6];
@@ -906,7 +896,7 @@ s16 func_005E7280(CollSweep *s, f32 *push) {
     case 0:
         break;
     case 1:
-        if (func_005E8180(s, out, 0)) {
+        if (Coll_PushOutVector(s, out, 0)) {
             v[0] = out[0];
             v[1] = out[1];
             v[2] = out[2];
@@ -1013,8 +1003,8 @@ s16 func_005E7280(CollSweep *s, f32 *push) {
             acc[i] = 0.0f;
         }
         for (i = 0; i < nface; i++) {
-            if (func_005E8180(s, out, face[i])) {
-                func_005E8410(out, acc);
+            if (Coll_PushOutVector(s, out, face[i])) {
+                Coll_GrowPushBox(out, acc);
                 D_0023BED0[D_0023BEC8] = face[i];
                 D_0023BEC8++;
             }
@@ -1027,8 +1017,8 @@ s16 func_005E7280(CollSweep *s, f32 *push) {
                     break;
                 }
             }
-            if (found == 0 && func_005E8180(s, out, edge[i])) {
-                func_005E8410(out, acc);
+            if (found == 0 && Coll_PushOutVector(s, out, edge[i])) {
+                Coll_GrowPushBox(out, acc);
                 D_0023BED0[D_0023BEC8] = edge[i];
                 D_0023BEC8++;
             }

@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
-/* FILE 1 ONLY | libraries > sony > libnetcnfif > copy in netwk > sceNetcnfifGetAddr_f1.c */
+/* FILE 1 JP/US ONLY | libraries > sony > libnetcnfif > copy in netwk > sceNetcnfifGetAddr_f1.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_0027CF38.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.

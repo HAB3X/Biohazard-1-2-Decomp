@@ -3,7 +3,7 @@
    writers, the scenario and room tests the map and item screens ask, the menu border, and a few actor and enemy
    functions (the scene stream start, the enemy action runners, the kill flag) that have no better file yet. */
 
-/* File 2's own functions (no File 1 twin) in GAME.BIN that compile from the C of File 1's tarpad01_f1.c: two calls
+/* File 2's own functions (no File 1 twin) in GAME.BIN that compile from the C of the engine's tarpad01.c: two calls
    each. From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
    contributors; LICENSES/borrowed-mh1.txt): src/main/fl/tarpad01.c. */
 
@@ -22,90 +22,57 @@
 #include "job.h"
 #include "ctrl.h"
 #include "sprite2d.h"
+#include "actor_steps_f2.h"
+#include "caterpillar_init_f1.h"
+#include "item_msg_bg.h"
+#include "engine_text_decls.h"
+#include "game_items_inventory_decls.h"
+#include "menus_decls.h"
+#include "shared_decls.h"
+#include "enemy_splash.h"
+#include "libgraph.h"
+#include "capcom/lobby_a.h"
+#include "menus_inventory_map_and_files_types.h"
+#include "inventory_map_and_files_f2_decls.h"
+#include "enums/scenario.h"
 
-extern u8 D_00361810[];
-extern u8 D_00361811[];
-extern u8 D_00361812[];
 extern u8 D_0070D868[];
 extern u8 D_0070D878[];
 extern u8 D_0070D888[];
 
-s32 sprintf(u8 *buf, u8 *fmt, ...);
-void *memset(void *dst, s32 c, u32 n);
 s32 strcmp(const s8 *a, const s8 *b);
 s8 *strcpy(s8 *dst, const s8 *src);
 s32 find_demo_stream_name(u8 *key);
 extern void (*D_0073F160[])(Thing *);
-void enqueue_work_pointer_with_tags2_7(Thing *t);
 extern void (*D_0073F190[])(Thing *);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
 extern u32 gEventFlags[];
-s32 get_first_room_owner(u16 room);
+s32 get_first_room_owner(s32 room);
 extern u8 gPositionRecords[];
-extern s32 D_0076A70C[];
 extern void *gFilesBackground;
 void init_files_background(s32 a, s32 b, s32 c, s32 d, s32 e);
 
-extern DrawObjFull gPlayers[];
-extern u8 gOpenMenuPage[];
 extern u8 *gMapDefinition;
-extern s32 D_00740AD0[];
-s32 start_object_stream();
 
-u32 *append_gs_image_upload_dma_packet(u32 *p, u32 src, s32 dbp, s32 dbw, s32 psm, s32 dx, s32 dy, s32 w, s32 h);
 
-extern u8 *D_0076A6E0[];            /* the loaded scenario data's entries */
-s8 collect_unowned_flagged_item_positions(s32 room);
-typedef struct {
-    s32 loaded;
-    u8 unk4[0x14];
-    u8 *seen;
-} MapSeen;
 extern MapSeen gMapData;
 
-/* The header of the scene sound table: its entries start at the offset stored at 8. */
-typedef struct {
-    u8 pad0[8];
-    s32 entries; /* 0x08 */
-} SoundTable;
-extern s32 D_0076A6C0[];
 extern SoundTable *D_0076A700[];
 extern u8 gOptionsRoom[];
-extern u8 D_003137DD[];
 void decode_ff_xor_message_string(u8 *src, u8 *dst);
-
-/* The menu's copy of the controls: the local player's buttons, the repeating buttons and the two sticks. */
-typedef struct {
-    u8 pad00[0x32C2];
-    s16 buttons; /* 0x32C2 */
-    s16 repeat; /* 0x32C4 */
-    s16 rx; /* 0x32C6 */
-    s16 lx; /* 0x32C8 */
-    s16 ry; /* 0x32CA */
-    s16 ly; /* 0x32CC */
-    s16 rmag; /* 0x32CE */
-    s16 lmag; /* 0x32D0 */
-} MenuInput;
 
 extern MenuInput D_00720BE0;
 extern Ctrl gMenuPad;
-extern s32 D_00491360[];
 extern s16 D_00723EA0[];
-s32 is_session_submode_1_or_2(void);
-extern u8 D_0048C026[];
 
-void flSetRenderState(s32 cmd, u32 arg);
 s32 Sprite2D_DrawRectScreen(Rect2D *r);
 void draw_menu_border(void);
 void draw_menu_backdrop(void);
-extern RoomObjRec gRoomObjects[];
-void func_00688950(RoomObjRec *r);
 
 /* Starts the stream channel for the scene named by the current scenario and scene key, when it has a sound file.
    File 2 only. */
 void prepare_message_demo_stream_f2(void) {
-    u8 path[0x80];
-    u8 name[0x80];
+    u8 path[128];
+    u8 name[128];
     s32 id;
 
     sprintf(name, D_0070D868, D_00361810[0], D_00361811[0], D_00361812[0]);
@@ -142,7 +109,7 @@ void Enemy_RunVariantHandler(Thing *t) {
         t->act[3] = 0;
         t->act[2] = 0;
         t->act[1] = 0;
-        conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 2);
+        Enemy_SendChangedMessage(t, 2);
     }
 }
 
@@ -189,32 +156,32 @@ s32 scenario_silences_map_close(void) {
     if (s == 0) {
         return 0;
     }
-    if (s == 0x28) {
+    if (s == SCENARIO_WILD_THINGS) {
         return 0;
     }
-    if (s == 6) {
+    if (s == SCENARIO_END_OF_THE_ROAD) {
         return 0;
     }
-    if (s == 0xF) {
+    if (s == SCENARIO_DESPERATE_TIMES) {
         return 0;
     }
-    if (s == 0xA) {
+    if (s == SCENARIO_UNDERBELLY) {
         return 0;
     }
-    if (s == 0x1A) {
+    if (s == SCENARIO_FLASHBACK) {
         return 0;
     }
-    return s != 0x14;
+    return s != SCENARIO_TRAINING_GROUND;
 }
 
 /* Whether map view id is not the current one: 1 for id 0xB in room 0xA, when the view's entry differs from the current
    one (0x68), or when it has none (0xFF).
    File 2 only. */
-s32 map_view_differs_from_current(s32 id) {
+s32 MapView_DiffersFromCurrent(s32 id) {
     u8 *p;
     u8 cur;
 
-    if (gOptions.scenario == 0xA && id == 0xB) {
+    if (gOptions.scenario == SCENARIO_UNDERBELLY && id == 0xB) {
         return 1;
     }
     p = gMapDefinition;
@@ -228,7 +195,7 @@ s32 map_view_differs_from_current(s32 id) {
 /* Returns 1 in room 0xA variant 4 when the local player is character 2.
    File 2 only. */
 s32 is_jim_in_underbelly_room_4(void) {
-    if (gOptions.scenario == 0xA && gOptions.room == 4 && gPlayers[gGamePlayerNo[0]].character == 2) {
+    if (gOptions.scenario == SCENARIO_UNDERBELLY && gOptions.room == 4 && gPlayers[gGamePlayerNo[0]].character == 2) {
         return 1;
     }
     return 0;
@@ -412,8 +379,8 @@ s32 test_room_seen(s32 a, s32 room) {
     return m->seen[room] != 0;
 }
 
-/* Copies the name of the scene sound entry whose key matches gOptionsRoom (the second form when D_003137DD is set)
-   into the buffer; an empty name when the table is not loaded.
+/* Copies the name of the current room (gOptionsRoom) from the map's room records (0x58 bytes each; the second form
+   of the name when D_003137DD is set) into the buffer; an empty name when the map is not loaded.
    File 2 only. */
 void copy_map_room_name(void *dest) {
     u8 *out = dest;
@@ -487,7 +454,7 @@ void Char_PlayVoiceStream(ActorF2 *a) {
     s32 id = a->unkBC8;
 
     if (id == 0 || (u16)id == 0x5B) {
-        start_object_stream(a, 0, D_00740AD0[a->unkBB0]);
+        start_object_stream(a, 0, D_00740AD0[a->set]);
     } else {
         start_object_stream(a, 0, 0xBD);
     }

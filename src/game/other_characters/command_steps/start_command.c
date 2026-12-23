@@ -4,8 +4,8 @@
 #include "common.h"
 #include "ver.h"
 #include "npc.h"
+#include "gamedecl.h"
 
-extern u16 gOptionsScenario[];
 
 #ifdef VERSION_F2
 #define D_0048AD94 D_0048FFF4
@@ -33,7 +33,8 @@ typedef struct {
 } CommandView;
 
 /* File 1 only. */
-/* Asks the character for command 0x64D: sets the request, goes to mode 8 with its steps cleared and makes it visible, unless its state flag already forbids it.
+/* Asks the character for command 0x64D: sets the request, goes to mode 8 with its steps cleared and makes it visible,
+   unless its state flag already forbids it.
    File 1 only. */
 static inline void request_6c_command(Npc *t, CommandView *v) {
     v->request = 0x64D;

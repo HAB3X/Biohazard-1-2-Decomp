@@ -4,6 +4,16 @@
 #include "capcom/types_4.h"
 #include "netwk_f2.h"
 #include "options.h"
+#include "collection_f2.h"
+#include "keyboard_functions.h"
+#include "netwk_f2_screens.h"
+#include "lobby_accounts_and_records_decls.h"
+#include "online_lobby_menus_decls.h"
+#include "online_lobby_rooms_and_floors_decls.h"
+#include "lobby_web_pages_browser_steps_decls.h"
+#include "cri/string_2.h"
+#include "lobby_rooms_and_floors_f2_decls.h"
+#include "lobby_reload_f2_decls.h"
 
 typedef struct {
     u8 unk0[0x2E6C];
@@ -18,44 +28,19 @@ typedef struct {
     char own[8];                    /* 0x3D0C: our room's name */
 } F2ChoiceWork;
 
-extern s8 D_00696DD0[];
-extern u8 D_0062E237[];
-extern u8 D_0068C4A0[];
-extern char D_005FA930[];
-extern u8 D_0024AEF8, gBrowserTopMode;
-extern s8 D_0024B4A0;
-
-s32 input_pressed(s32);
-s32 func_005B3900(s8, s32);
-void request_bank12_sound_by_event(s32);
-int strcmp(const char *, const char *);
-void clear_overlay_callback_pool(void);
-void func_00542DD0(void);
-void FlushCache(int);
-void *memset(void *, int, unsigned int);
-void Browser_SetWorkArea();
-char *strcpy(char *, const char *);
-void Browser_Start(u8 mode);
-s32 Browser_RunFrame(void);
 s32 Browser_IsDialogIdle(void);
-void screen_gfx_reset(void);
-void func_005BC1B0(void);
-void register_lobby_texture_slots();
-void FrontEnd_Restart(void);
-s32 InetDisconnect_Poll(void);
-void go_to_screen_9(void);
 
 /* Shows the next or the previous member with the page-down and page-up buttons; returns 1 when another member is
    now shown.
    File 2 only. */
-s32 RoomList_ShiftShown(F2ChoiceWork *w) {
+s32 MemberList_ShiftShown(F2ChoiceWork *w) {
     s32 r = 0;
     s8 old;
     s32 n;
 
     if (input_pressed(0x800) != 0) {
         old = w->unk900;
-        n = (u8)func_005B3900(old, 0);
+        n = (u8)RoomSlot_FindNextListed(old, 0);
         if ((u8)old != n) {
             w->unk900 = n;
             r = 1;
@@ -66,7 +51,7 @@ s32 RoomList_ShiftShown(F2ChoiceWork *w) {
             F2RoomAt *room = (F2RoomAt *)(off + (s32)w);
 
             if (room->id[0] == 0) {
-                w->unk900 = func_005B3900(w->unk900, 0);
+                w->unk900 = RoomSlot_FindNextListed(w->unk900, 0);
                 r = 1;
             } else if (strcmp(w->own, room->id) != 0) {
                 r = 1;
@@ -77,7 +62,7 @@ s32 RoomList_ShiftShown(F2ChoiceWork *w) {
         }
     } else if (input_pressed(0x400) != 0) {
         old = w->unk900;
-        n = (u8)func_005B3900(old, 1);
+        n = (u8)RoomSlot_FindNextListed(old, 1);
         if ((u8)old != n) {
             w->unk900 = n;
             r = 1;
@@ -88,7 +73,7 @@ s32 RoomList_ShiftShown(F2ChoiceWork *w) {
             F2RoomAt *room = (F2RoomAt *)(off + (s32)w);
 
             if (room->id[0] == 0) {
-                w->unk900 = func_005B3900(w->unk900, 1);
+                w->unk900 = RoomSlot_FindNextListed(w->unk900, 1);
                 r = 1;
             } else if (strcmp(w->own, room->id) != 0) {
                 r = 1;
@@ -99,7 +84,7 @@ s32 RoomList_ShiftShown(F2ChoiceWork *w) {
         }
     }
     if (w->own[0] == 0) {
-        w->unk900 = func_005B3900(w->unk900, 0);
+        w->unk900 = RoomSlot_FindNextListed(w->unk900, 0);
     }
     w->unk44C = w->unk900;
     return r;
@@ -114,17 +99,17 @@ void LobbyPage_Reload(void) {
     case 0:
         (*step)++;
         clear_overlay_callback_pool();
-        func_00542DD0();
+        FrontEnd_ClearFade();
         D_0062E237[0] = 0;
         break;
     case 1:
         (*step)++;
         FlushCache(0);
-        memset(D_0068C4A0, 0, 0x100);
+        memset(gBrowserStartUrl, 0, 0x100);
         Browser_SetWorkArea(gOptions.workMemory + 0x2FF000);
         D_0024AEF8 = 0;
         gBrowserTopMode = 0;
-        strcpy((char *)D_0068C4A0, D_005FA930);
+        strcpy((char *)gBrowserStartUrl, D_005FA930);
         Browser_Start(0);
         break;
     case 2:
@@ -133,7 +118,7 @@ void LobbyPage_Reload(void) {
             break;
         case 1:
             if (Browser_IsDialogIdle() != 0) {
-                screen_gfx_reset();
+                Screen_GfxReset();
                 *step = 4;
                 D_0024AEF8 = 0;
             } else {
@@ -144,20 +129,20 @@ void LobbyPage_Reload(void) {
         case 2:
             break;
         case -1:
-            screen_gfx_reset();
+            Screen_GfxReset();
             D_0024AEF8 = 0;
             D_0024B4A0 = -0x7B;
-            func_005BC1B0();
+            InetDisconnect_Start();
             break;
         case -100:
-            screen_gfx_reset();
+            Screen_GfxReset();
             *step = 1;
             break;
         }
         break;
     case 3:
         (*step)++;
-        screen_gfx_reset();
+        Screen_GfxReset();
         register_lobby_texture_slots(0);
         FrontEnd_Restart();
         break;

@@ -1,4 +1,5 @@
 /* FILE 2 ONLY | game > player > movement > action_checks_f2.c */
+/* Checks whether a character walks, runs, backs away or turns, from the buttons held (File 2). */
 #include "common.h"
 #include "object.h"
 #include "thing.h"
@@ -11,6 +12,7 @@
 #include "actor_f2.h"
 #include "walk_step_sets.h"
 #include "player_movement.h"
+#include "enums/actor_type.h"
 
 /* How a player character decides what to do next, File 2's own copies of the checks in action_checks.c.
 
@@ -182,7 +184,7 @@ s32 Char_CheckWalkTurn(DrawObjFull *o) {
                 Char_StartAction(o, 1, gWalkStepSets[k].s[2]);
                 return 1;
             }
-        } else if (o->type == 0 && Char_CheckTurn(o, 0)) {
+        } else if (o->type == ACTOR_TYPE_PLAYER && Char_CheckTurn(o, 0)) {
             return 1;
         }
         o->act[2] = 0xFF;
@@ -208,8 +210,8 @@ s32 Char_CheckZonesAndIdle(DrawObjFull *o) {
         return 1;
     }
     if (o->doorPending) {
-        if (o->type == 0 && !o->isNpc) {
-            clear_gameplay_ui_owner_gate_and_close_candidate();
+        if (o->type == ACTOR_TYPE_PLAYER && !o->isNpc) {
+            ItemMenu_CloseStatus();
         }
         switch (o->motionKind) {
         case 0x16:
@@ -222,7 +224,7 @@ s32 Char_CheckZonesAndIdle(DrawObjFull *o) {
         }
     }
     if (Char_DoZoneAction(o, 0)) {
-        serialize_actor_state_message_candidate(o, 3);
+        Char_SendUpdate(o, 3);
         return 1;
     }
     if (o->unkBBD == old) {
@@ -234,7 +236,7 @@ s32 Char_CheckZonesAndIdle(DrawObjFull *o) {
         case 3:
             o->timer0 = gOptions.halfRate ? 900 : 1800;
             Char_StartAction(o, 1, 0xAE);
-            clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 3, o->unkCB0);
+            clear_answer_and_send_item_message(o, 3, o->unkCB0);
             return 1;
         }
     }

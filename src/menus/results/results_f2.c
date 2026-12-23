@@ -11,12 +11,18 @@
 #include "common.h"
 #include "sgltext.h"
 #include "options.h"
+#include "collection_f2.h"
+#include "gamedecl.h"
+#include "room_change_decls.h"
+#include "engine_sound_decls.h"
+#include "menus_decls.h"
+#include "menus_results_decls.h"
+#include "menus_results_types.h"
+#include "src/engine/memory_cards/save_work.h"
+#include "cri/string_2.h"
+#include "results_f2_decls.h"
+#include "enums/scenario.h"
 
-extern SglPos D_007EEE40[];             /* text places: the item share, five items, six facts, ... */
-extern SglSprite D_0083ABB8[];
-extern SglSprite D_007EE830[];
-extern SglSprite D_007EEBB0[];
-extern SglSprite D_007EEBC8[];
 SglSprite D_007EEC10[44] = {
     { 23, 0, 0, 392, 64, 16, 32 },
     { 24, 0, 0, 560, 64, 16, 32 },
@@ -63,43 +69,10 @@ SglSprite D_007EEC10[44] = {
     { 12, 0, 0, 516, 24, 16, 24 },
     { 14, 0, 0, 516, 24, 32, 24 },
 };
-extern SglSprite D_007EEE20[];          /* the arrow up */
-extern SglSprite D_007EEE2C[];          /* and down */
-extern u32 D_0024AB30;
-extern u32 D_0024AB34;
-extern SglPos D_0024AB38;
-extern u32 D_0024AB3C;
-extern u8 D_003137DD[];
-extern u8 D_00490109[];                 /* facts collected */
-extern u16 D_0048AC10[];
-extern char gResultsNamePercentFullWidthFmt[]; /* "%s    %3d％": full-width percent sign */
-extern char gResultsNamePercentFmt[];
-extern char gResultsSpaceStr[];
 
-typedef struct {
-    u8 unk0[0x30];
-    s32 unk30;
-} ResultsInfo;
-
-void flSetRenderState(s32 state, u32 value);
-void draw_single_sprites(SglSprite *s, s32 n, u32 color, s32 opaque);
-void draw_menu_backdrop_and_border(void);
-void draw_animated_cursor(void);
-void set_font_square_size(s32 size);
-void set_active_font_cursor_xy(s32 x, s32 y);
-void set_active_font_draw_order(s32 z);
-void set_active_font_palette_index(s32 clut);
-void set_active_font_packed_rgba(u32 color);
-void draw_text_at_cursor(char *s);
 s32 measure_text_width(char *s);
 ResultsInfo *get_results_heading_group(s32 a);
 char *get_message_table_entry_text(u16 id);
-char *func_001C1EC0(s32 chapter);
-char *func_001C1EF0(s32 chapter);
-u8 func_00350C40(void);
-char *get_results_chapter_line(s32 chapter, s32 line);
-s32 sprintf(char *s, const char *fmt, ...);
-s32 Sprite2D_DrawRectGame();
 
 /* Draws the results screen: as File 1's draw_single_item_list_page, with the share's line by language, boxes under the
    facts for chapters 6-11 and the chapter's two captions.
@@ -111,7 +84,7 @@ void draw_single_item_list_page_f2(void) {
     s32 y;
     s32 end;
     s32 chapter;
-    char buf[0x100];
+    char buf[256];
     SglBox box;
     s32 k;
     char *line;
@@ -209,20 +182,6 @@ void draw_single_item_list_page_f2(void) {
     flSetRenderState(0x6C, 1);
 }
 
-extern s32 gMenuPad[];                /* the pad's buttons pressed */
-extern s32 D_003063F8[];                /* and repeating */
-extern u32 gScoreRecords[];                  /* the notes and items found (File 1: the same table at 0x00389650) */
-extern s32 D_004912B8[];                /* the play time in frames */
-s32 func_34E4B0(u16 stage);
-void request_stream_or_prior_transition(s32 ch, s32 member, s32 c);
-void register_unique_render_callback_up(void (*cb)(void));
-void unregister_render_callback(void (*cb)(void));
-void configure_stream_channel_level_ramp(s32 a, s32 b, s32 c);
-void request_bank_twelve_sound_by_event(s32 event);
-void stop_three_stream_channels(void);
-void release_assets_by_key_range(s32 lo, s32 n);
-void ResultsScreen_Draw(void);
-
 /* match: only -O4 allocates the CSE'd work pointer's register as the original does. */
 #pragma push
 #pragma optimization_level 4
@@ -281,7 +240,7 @@ s32 run_results_screen_f2(void) {
                 gSglText->nfound++;
             }
         }
-        if (gOptions.scenario == 6) {
+        if (gOptions.scenario == SCENARIO_END_OF_THE_ROAD) {
             request_stream_or_prior_transition(0, 0xA, 0);
         } else {
             request_stream_or_prior_transition(0, 9, 0);
@@ -400,12 +359,6 @@ s32 run_results_screen_f2(void) {
 }
 #pragma pop
 
-extern SglSprite D_007EE940[];          /* the stats page's pictures, one at a time */
-extern SglSprite D_007EEAC0[];
-extern SglSprite D_007EEACC[];
-extern SglSprite D_007EEAD8[];
-extern SglSprite D_007EEB1C[];
-extern SglSprite D_007EEB28[];
 SglPos D_007EEB50[12] = {
     { 80, 138 },
     { 80, 162 },
@@ -434,44 +387,7 @@ SglPos D_007EEB80[12] = {
     { 0, 0 },
     { 0, 0 },
 };
-extern u32 D_007EE7F0[];
-extern u32 D_007EE7F4[];
-extern u32 D_007EE7F8[];
-extern u32 D_007EE7FC[];
-extern char D_007F26D8[];
-extern char gResultsPercentFullWidthFmt[];     /* "%d％": the percent sign is the full-width Japanese one */
-extern char gResultsPercentFmt[];
-extern char gResultsTimeFmt[];
-extern char gResultsNumberSpaceFmt[];
-extern char gResultsNumberPaddedFmt[];
-extern char gResultsSlashStr[];
-extern char gResultsPeopleFmt[];               /* "    %1d人": the kanji means "people" */
-extern char gResultsNumberFmt[];
-extern char gResultsPointsFmt[];
-extern u8 D_0038AE14[];                 /* the page's flags and counts: File 1's D_00389694 on */
-extern u8 D_0038AE15[];
-extern u8 D_0038AE25[];
-extern u8 D_0038AE26[];
-extern u8 D_0038AE27[];
-extern s32 D_0038ADD4[];
-extern s8 D_00491347[];
-extern u8 gGameDifficulty[];
-extern u16 D_0047C8F8[];
-extern u8 D_0047C8E0[];
-extern u8 gGamePlayerNo[];
-extern s32 D_0024AFCC;
-char *get_scenario_name(u8 a);
-char *get_alternate_character_name(u16 a);
-char *get_mode_and_difficulty_label(s32 a);
-u16 find_single_picture_index(u16 a);
-s8 func_003505D0(void);
-u32 strlen(const char *s);
 
-typedef struct {
-    s8 v[7];
-} StatsCopy;
-
-extern StatsCopy D_0024AB40;
 
 /* Draws the stats page (File 2's draw_single_stats_page): as File 1's, with the pictures one at a time, the headings
    and values by chapter, and the chapter's two captions.
@@ -489,7 +405,7 @@ void draw_single_stats_page_f2(void) {
     s32 j;
     s32 y;
     SglPos *at;
-    char buf[0x40];
+    char buf[64];
     u16 id;
 
     copy = D_0024AB40;

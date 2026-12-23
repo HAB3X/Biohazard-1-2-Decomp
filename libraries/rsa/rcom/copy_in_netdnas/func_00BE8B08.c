@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > func_00BE8B08.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BE8B08.c */
 /* netdnas: reads an unsigned INTEGER of at most two bytes from a BER element. */
 
 #include "rcom/netdnas_bsafe.h"
