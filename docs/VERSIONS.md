@@ -195,9 +195,9 @@ Each `#if` in the games' own code that asks about one release (not only about Fi
 |---|---|---|---|
 | include/alpha_hunter_actions.h:55 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `pad550` |
 | include/character.h:233 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `SIZE_CHECK(Character, 0x10F0);` |
-| include/enemy.h:216 | `#elif defined(VERSION_F1_PAL)` | File 1 PAL | `unk_B1C` |
-| include/enemy.h:495 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `unkD7E` |
-| include/enemy.h:514 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `SIZE_CHECK(Enemy, 0xDB0);` |
+| include/enemy.h:222 | `#elif defined(VERSION_F1_PAL)` | File 1 PAL | `unk_B1C` |
+| include/enemy.h:501 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `unkD7E` |
+| include/enemy.h:520 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `SIZE_CHECK(Enemy, 0xDB0);` |
 | include/giant_spider.h:15 | `#if defined(VERSION_F2) \|\| defined(VERSION_F1_PAL)` | File 1 PAL, File 2 JP, File 2 US, File 2 PAL | `pad0` |
 | include/leechman.h:14 | `#if defined(VERSION_F2) \|\| defined(VERSION_F1_PAL)` | File 1 PAL, File 2 JP, File 2 US, File 2 PAL | `pad0` |
 | include/message_cue.h:114 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `palB38` |

@@ -115,14 +115,17 @@ typedef struct {
     u8 always;          /* 0x26: placed whatever the scenario */
     u8 unk27[2];
     u8 unk29;
-    u8 hiddenStep;           /* 0x2A: (hidden enemies) the step of action 5 + 1; 0 not hidden. Told to the other
-                                players */
+    union {
+        u8 hiddenStep;  /* 0x2A: (hidden enemies) the step of action 5 + 1; 0 not hidden. Told to the other players */
+        u8 owner;       /* 0x2A: (types 0x33 and 0x35) the id that owns it, as room scripts give it (Enemy.unkC2B) */
+    };
     union { u8 scripted; u8 unk2B; };  /* 0x2B: Enemy.scripted */
     u8 unk2C;
     union { u8 groupNumber; u8 unk2D; };  /* 0x2D: its number among the rows that share flag */
     union { u8 released; u8 unk2E; };  /* 0x2E: a waiting enemy may start */
     union { u8 params[10]; u8 unk2F[10]; };  /* 0x2F: Enemy.params */
-    u8 unk39;
+    union { u8 scriptStep; u8 unk39; };  /* 0x39: (zombies) how many script commands it has run; it runs them
+                                           again to pick up where it left off (Enemy.unkD7B) */
     union { s8 routeGroup; u8 unk3A; };  /* 0x3A: Enemy.routeGroup */
     union {
         struct {
@@ -162,6 +165,9 @@ typedef struct {
     union { u8 targetChoice; u8 unk5A; };  /* 0x5A: Enemy.targetChoice */
     u8 unk5B[0x60 - 0x5B];
 } EnemySet;             /* 0x60 */
+
+/* The scenario's enemy sets, one row per place an enemy can appear at. */
+extern EnemySet gEnemySets[0x100];
 
 /* The NPC models a scenario loads (0xFFFF: none). */
 typedef struct {

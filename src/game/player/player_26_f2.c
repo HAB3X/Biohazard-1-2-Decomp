@@ -558,7 +558,7 @@ void func_005D4E30(Thing *t) {
         t->parts[33] |= 1;
     }
     D_0071C400[t->act[1]](t);
-    if (t->act[1] != 0xA && t->room != D_0071A052[t->set * 0x60]) {
+    if (t->act[1] != 0xA && t->room != gEnemySets[t->set].room) {
         t->visible = 0;
         t->act[0] = 5;
         t->act[1] = 6;
@@ -686,7 +686,7 @@ void dispatch_actor_61c3e0_motion_primary_track_sound_crossings_candidate(Motion
    File 2 only. */
 void func_0062A270(Thing *t) {
     Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0x19);
-    if (D_00760669[t->set * 0x60] == 0 && t->act[1] >= 4 && t->act[1] <= 8) {
+    if (gEnemySets[t->set].scriptStep == 0 && t->act[1] >= 4 && t->act[1] <= 8) {
         Enemy_PickTarget(t, 0xFA);
     }
     if (t->act[2] == 0) {

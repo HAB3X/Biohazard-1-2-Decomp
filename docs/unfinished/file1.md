@@ -275,8 +275,8 @@ The partners the computer plays offline: choosing a goal, walking, fighting, usi
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `select_position_node_query_mode` | `single` 00825B80 | 70 | [draft](../../src/game/partner_ai/places_and_zones.c#L634) | The place (of the room's, for id unk1E2) at pos: by mode 2, 1 or (0) as the partner's state says |
-| `choose_weighted_admitted_room_node` | `single` 008264F0 | 181 | [draft](../../src/game/partner_ai/places_and_zones.c#L149) | A place of room `room` to go to (not `not`; with check 1 only ones find\_single\_cross\_room\_link\_by\_triplet allows) that the partner can reach, picked at random by the places' weights; -1 none |
+| `select_position_node_query_mode` | `single` 00825B80 | 70 | [draft](../../src/game/partner_ai/places_and_zones.c#L639) | The place (of the room's, for id unk1E2) at pos: by mode 2, 1 or (0) as the partner's state says |
+| `choose_weighted_admitted_room_node` | `single` 008264F0 | 181 | [draft](../../src/game/partner_ai/places_and_zones.c#L153) | A place of room `room` to go to (not `not`; with check 1 only ones find\_single\_cross\_room\_link\_by\_triplet allows) that the partner can reach, picked at random by the places' weights; -1 none |
 | `combine_char_specific_items` | `single` 00834A20 | 269 | [draft](../../src/game/partner_ai/using_items.c#L190) | The partner combines items its character knows how to: character 3's 0x195 (with D\_0083A248's, some only hurt or ...), character 4's 0x19A and pairs Item\_GetCombineKind rates, character 7's 0x12C ... |
 
 ## Game: player
@@ -412,7 +412,7 @@ The scripts that run a room's events.
 | `func_006D0840` | `game` 006D0840 | 141 | [scripts_2.c](../../src/game/scripts/scripts_2.c) | Called by func\_006D03B0, func\_006D11C0, func\_006D2160. Calls Enemy\_IsRunByThisMachine, Enemy\_CanTargetPlayer |
 | `func_006D3B60` | `game` 006D3B60 | 155 | [scripts_f1.c](../../src/game/scripts/scripts_f1.c) | Called by func\_006D03B0, func\_006D1150. Calls or\_primary\_motion\_track\_flags\_82, Enemy\_StartMotionForSet, func\_006D4380 |
 | `Script_RunForAllPlayers` | `game` 006CCEE0 | 179 | [draft](../../src/game/scripts/scripts_room_script_online.c#L122) | Runs the room script for thread t: thread 1 once per active player, from that player's room and with the event flags as they were before, then merges the flags each run set and cleared; any other ... |
-| `ScriptOp_MoveEnemySetToPlayer` | `game` 006626A0 | 185 | [draft](../../src/game/scripts/script_ops_pair_flag_and_room_pick_f1.c#L65) | In scenario 0x1C, moves the type 0x1B enemy set named by the script op to the room a living player is in, unless two such sets already stand there, and marks the players that are out of game for that ... |
+| `ScriptOp_MoveEnemySetToPlayer` | `game` 006626A0 | 185 | [draft](../../src/game/scripts/script_ops_pair_flag_and_room_pick_f1.c#L51) | In scenario 0x1C, moves the type 0x1B enemy set named by the script op to the room a living player is in, unless two such sets already stand there, and marks the players that are out of game for that ... |
 | `func_006CFD10` | `game` 006CFD10 | 197 | [scripts_give_partner_item_f1.c](../../src/game/scripts/scripts_give_partner_item_f1.c) | Called by Thanatos\_Update. Calls Enemy\_GetPlayerDistance, Enemy\_UpdatePlayerInterest, Thanatos\_TakeHitB |
 | `render_registered_timer_digits_or_pulsing_status_glyph_candidate` | `game` 00589FB0 | 232 | [room_script_instructions.c](../../src/game/scripts/room_script_instructions.c) | Its name says: render registered timer digits or pulsing status glyph |
 | `func_006D0D40` | `game` 006D0D40 | 260 | [scripts_11_f1.c](../../src/game/scripts/scripts_11_f1.c) | Calls Enemy\_PickTarget, Nav\_NeighbourToward, Enemy\_StartMotionForSet |
@@ -512,8 +512,8 @@ Character select: the lookups behind the select screen and the record pages.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `func_0034D9C0` | `submain` 0034D9C0 | 385 | [draft](../../src/menus/character_select/scores_stats_and_restore.c#L1043) | Fills the got list (D\_0035D370) at the end of a game from the system save: the descriptions seen in whole groups, which characters and record slots have results in each scenario, the items found, the ... |
-| `capture_game_state` | `submain` 0034E1C0 | 518 | [draft](../../src/menus/character_select/scores_stats_and_restore.c#L1556) | Puts the whole game state into gSuspendedGame: the flags, the rooms' entry states and timers, the records, the first three players, the room's things, the enemies, the items, the doors and ... |
+| `func_0034D9C0` | `submain` 0034D9C0 | 385 | [draft](../../src/menus/character_select/scores_stats_and_restore.c#L1021) | Fills the got list (D\_0035D370) at the end of a game from the system save: the descriptions seen in whole groups, which characters and record slots have results in each scenario, the items found, the ... |
+| `capture_game_state` | `submain` 0034E1C0 | 518 | [draft](../../src/menus/character_select/scores_stats_and_restore.c#L1534) | Puts the whole game state into gSuspendedGame: the flags, the rooms' entry states and timers, the records, the first three players, the room's things, the enemies, the items, the doors and ... |
 
 ## Menus: collection
 

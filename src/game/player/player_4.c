@@ -152,14 +152,14 @@ void NpcMark_UpdateRoute(Mark *m);
 void EnemySetMark_UpdateRoute(Mark *m);
 void single_actor_goal_support_no_op(Mark *m);
 s8 Room_NextRoomOnRoute(s8 room, s8 a, u8 *out);
-void EnemySet_MoveToRoomOnline(EnemySetRoom *e, u8 a, u8 b);
-s32 EnemySet_RunRouteWork(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-s32 run_hellfire_enemy_set_operation(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-s32 Route_StepKind0Record(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-s32 dispatch_optional_zero_stubs(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-s32 dispatch_relocation_query(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-s32 Route_StepKind0RecordOther(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-s32 EnemySet_RunScenarioOp(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+void EnemySet_MoveToRoomOnline(EnemySet *e, u8 a, u8 b);
+s32 EnemySet_RunRouteWork(EnemySet *e, Mark *m, u8 a, s32 b);
+s32 run_hellfire_enemy_set_operation(EnemySet *e, Mark *m, u8 a, s32 b);
+s32 Route_StepKind0Record(EnemySet *e, Mark *m, u8 a, s32 b);
+s32 dispatch_optional_zero_stubs(EnemySet *e, Mark *m, u8 a, s32 b);
+s32 dispatch_relocation_query(EnemySet *e, Mark *m, u8 a, s32 b);
+s32 Route_StepKind0RecordOther(EnemySet *e, Mark *m, u8 a, s32 b);
+s32 EnemySet_RunScenarioOp(EnemySet *e, Mark *m, u8 a, s32 b);
 void send_descriptor_type_8_message(ActorRec *t, u8 a, u8 b);
 void route_auxiliary_descriptor_position(ActorRec *t);
 void Char_StartPush(Person *n, Vec3 *to, s32 a);
@@ -170,7 +170,7 @@ static inline u32 Identity_U8(u8 v) {
     return v;
 }
 
-s32 EnemySet_RunScenarioOp(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+s32 EnemySet_RunScenarioOp(EnemySet *e, Mark *m, u8 a, s32 b);
 
 /* Plays the motion D_006D5820 of action 0x27, then puts the actor in action 1, substate 0xCD.
    File 1 only. */
@@ -304,7 +304,7 @@ void NpcMark_InitTimers(Mark *m) {
     case 3:
         m->unk10 = 0;
         m->unk12 = 0;
-        EnemySet_RunScenarioOp((EnemySetRoom *)r, m, m->operation, 0);
+        EnemySet_RunScenarioOp((EnemySet *)r, m, m->operation, 0);
         break;
     }
 }
@@ -312,7 +312,7 @@ void NpcMark_InitTimers(Mark *m) {
 /* Sets the timers of a compact record by its state.
    Both games. */
 void EnemySetMark_InitTimers(Mark *m) {
-    EnemySetRoom *r = &gEnemySets[m->id];
+    EnemySet *r = &gEnemySets[m->id];
 
     switch (m->state) {
     case 0:
@@ -386,7 +386,7 @@ void NpcMark_UpdateRoute(Mark *m) {
         }
         break;
     case 3:
-        EnemySet_RunScenarioOp((EnemySetRoom *)t, m, m->operation, 1);
+        EnemySet_RunScenarioOp((EnemySet *)t, m, m->operation, 1);
         break;
     }
 }
@@ -394,7 +394,7 @@ void NpcMark_UpdateRoute(Mark *m) {
 /* An enemy mark's step: 1 after its wait, 3 ...
    Both games. */
 void EnemySetMark_UpdateRoute(Mark *m) {
-    EnemySetRoom *e = &gEnemySets[m->id];
+    EnemySet *e = &gEnemySets[m->id];
     u8 r;
 
     switch (m->state) {
@@ -424,7 +424,7 @@ void EnemySetMark_UpdateRoute(Mark *m) {
 /* NOT USED BY FILE 2: its own is in game/player/player_38_f2.c. */
 /* The scenario's own handler for a mark (by gOptions.scenario); 0 when it has none.
    File 1 only. */
-s32 EnemySet_RunScenarioOp(EnemySetRoom *e, Mark *m, u8 a, s32 b) {
+s32 EnemySet_RunScenarioOp(EnemySet *e, Mark *m, u8 a, s32 b) {
     s32 r = 0;
 
     switch (gOptions.scenario) {
@@ -833,7 +833,7 @@ void Room_RegisterActor(u8 type, s16 id) {
    Both games. */
 u8 derive_actor_registry_owner(Mark *m) {
     Rec3614F0 *rec;
-    EnemySetRoom *es;
+    EnemySet *es;
     DrawObjFull *o;
     s32 r;
     u8 v;

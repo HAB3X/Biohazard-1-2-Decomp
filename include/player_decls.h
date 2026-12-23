@@ -89,11 +89,6 @@ typedef struct {
     s32 bottom;
 } PickShape;
 typedef struct {
-    u8 unk0;
-    u8 thing;
-    u8 unk2[0x60 - 0x2];
-} SetThing;
-typedef struct {
     u8 heavy;
     u8 unk1;
     u8 unk2[0x42];
@@ -110,7 +105,6 @@ typedef struct {
 extern EyeDef D_006DB6E0[];
 extern WeaponDef D_006E5948[];
 extern PickShape D_006EF080[];
-extern SetThing gEnemySets[];
 extern WeaponTurn D_006E5944[];
 void Task_HideTakenItem(HandTask *t);
 

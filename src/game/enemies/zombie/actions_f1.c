@@ -516,7 +516,7 @@ void Zombie_TickScriptWait(Thing *t) {
     f32 dz;
     s32 flag;
 
-    if (gEnemySets[t->set].unk39 > v->scriptSeq) {
+    if (gEnemySets[t->set].scriptStep > v->scriptSeq) {
         Zombie_RunScriptCommand(t);
         return;
     }
@@ -611,7 +611,7 @@ void Zombie_WaitInitialIncline(Thing *t) {
         t->timer1 = D_006E5650[D_0071A06E[t->set].waitIdx];
         if (t->unk_4 == 1) {
             z->scriptReset = 0;
-            gEnemySets[t->set].unk39 = 0;
+            gEnemySets[t->set].scriptStep = 0;
         }
         Enemy_ResetColour(t);
         break;

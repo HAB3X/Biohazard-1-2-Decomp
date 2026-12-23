@@ -16,7 +16,6 @@
 
 extern u8 gFrameStep;
 s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
-extern Rec60 gEnemySets[];
 void *EnemySet_FindRouteList(void *rec);
 void EnemySet_AdvanceRouteCursor(void *rec, void *seq);
 void Enemy_PickRoutePoint(void *out, s32 node, s32 scen);

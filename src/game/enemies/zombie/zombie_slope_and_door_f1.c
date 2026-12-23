@@ -172,7 +172,7 @@ void Zombie_LieDowned(Thing *t) {
     if (t->hp <= 0) {
         t->noHitTimer = 0xFF;
     }
-    gEnemySetsDead[t->set * 0x60] &= 0xF7;
+    gEnemySets[t->set].dead &= 0xF7;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -193,7 +193,7 @@ void Zombie_LieDowned(Thing *t) {
             t->timer1--;
         }
         if (Enemy_IsRunByThisMachine(t) && t->timer1 < 0) {
-            gEnemySetsDead[t->set * 0x60] = 0;
+            gEnemySets[t->set].dead = 0;
             Enemy_EnterAction(t, 4, 1);
         } else {
             if (--t->timer0 < 0) {
@@ -208,7 +208,7 @@ void Zombie_LieDowned(Thing *t) {
         }
         if (Enemy_IsRunByThisMachine(t)) {
             if (t->timer1 < 0) {
-                gEnemySetsDead[t->set * 0x60] = 0;
+                gEnemySets[t->set].dead = 0;
                 Enemy_EnterAction(t, 4, 1);
                 break;
             }
@@ -221,7 +221,7 @@ void Zombie_LieDowned(Thing *t) {
     case 3:
         if (Enemy_IsRunByThisMachine(t)) {
             if (gEnemySetTimer[t->set] == 0xFF) {
-                gEnemySetsDead[t->set * 0x60] = 0;
+                gEnemySets[t->set].dead = 0;
                 t->hp = D_0071A04E[t->set].v;
                 t->prevAct[0] = t->act[0];
                 t->prevAct[1] = t->act[1];
@@ -259,7 +259,7 @@ void Zombie_ComeInDoorStart(Thing *t) {
 
     t->visible = 1;
     t->shadow = 0;
-    if (gEnemySetsDead[t->set * 0x60] & 8) {
+    if (gEnemySets[t->set].dead & 8) {
         create_three_model_works(t, 3);
     }
     v->active = 0;

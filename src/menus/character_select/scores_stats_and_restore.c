@@ -184,27 +184,6 @@ typedef struct {
 } ThingView;            /* 0x78 */
 
 typedef struct {
-    u8 unk0[0x10];
-    u32 unk10;
-    u32 unk14;
-    u32 unk18;
-    s16 unk1C;
-    u8 unk1E[2];
-    u8 unk20;
-    s8 unk21;
-    u8 unk22;
-    u8 unk23[0x2A - 0x23];
-    u8 unk2A;
-    u8 unk2B[3];
-    u8 unk2E;
-    u8 unk2F[0x40 - 0x2F];
-    u8 unk40;
-    u8 unk41[4];
-    u8 unk45;
-    u8 unk46[0x60 - 0x46];
-} EnemyView;            /* 0x60 */
-
-typedef struct {
     s8 active;
     u8 unk1;
     u8 unk2;
@@ -346,7 +325,6 @@ extern u16 gOptionsScenario[];
 extern u16 gOptionsRoom[];
 
 extern ThingView gNpcRecords[0x40];
-extern EnemyView gEnemySets[];
 extern ItemView gRoomItems[0x100];
 extern DoorView gRoomObjects[0x20];
 #ifdef VERSION_F2
@@ -1280,7 +1258,7 @@ void restore_saved_players(void) {
 void restore_saved_world(void) {
     ItemView *it;       /* match: this declaration order. */
     s32 i;
-    EnemyView *e;
+    EnemySet *e;
     ThingView *t;
     SavedEnemy *se;
     SavedThing *st;
@@ -1348,17 +1326,17 @@ void restore_saved_world(void) {
         }
     }
     for (e = gEnemySets, se = gSuspendedGame.enemy, i = 0; i < gGame.enemySetCount; i++, se++, e++) {
-        e->unk10 = se->unk0;
-        e->unk14 = se->unk4;
-        e->unk18 = se->unk8;
-        e->unk1C = se->unkC;
-        e->unk20 = se->unkE;
+        e->pos[0] = se->unk0;
+        e->pos[1] = se->unk4;
+        e->pos[2] = se->unk8;
+        e->hp = se->unkC;
+        e->posture = se->unkE;
         e->unk21 = se->unkF;
-        e->unk22 = se->unk10;
-        e->unk2A = se->unk11;
-        e->unk2E = se->unk12;
-        e->unk40 = se->unk13;
-        e->unk45 = se->unk14;
+        e->room = se->unk10;
+        e->hiddenStep = se->unk11;
+        e->released = se->unk12;
+        e->routeNode = se->unk13;
+        e->dead = se->unk14;
     }
     for (it = gRoomItems, si = gSuspendedGame.item, i = 0; i < 256; i++, it++, si++) {
         it->active = si->unk0;
@@ -1561,7 +1539,7 @@ void capture_game_state(void) {
     SavedPlayer *p;
     ThingView *t;
     SavedThing *st;
-    EnemyView *e;
+    EnemySet *e;
     SavedEnemy *se;
     ItemView *it;
     SavedItem *si;
@@ -1695,17 +1673,17 @@ next:
         }
     }
     for (e = gEnemySets, se = gSuspendedGame.enemy, i = 0; i < gGame.enemySetCount; i++, se++, e++) {
-        se->unk0 = e->unk10;
-        se->unk4 = e->unk14;
-        se->unk8 = e->unk18;
-        se->unkC = e->unk1C;
-        se->unkE = e->unk20;
+        se->unk0 = e->pos[0];
+        se->unk4 = e->pos[1];
+        se->unk8 = e->pos[2];
+        se->unkC = e->hp;
+        se->unkE = e->posture;
         se->unkF = e->unk21;
-        se->unk10 = e->unk22;
-        se->unk11 = e->unk2A;
-        se->unk12 = e->unk2E;
-        se->unk13 = e->unk40;
-        se->unk14 = e->unk45 & 7;
+        se->unk10 = e->room;
+        se->unk11 = e->hiddenStep;
+        se->unk12 = e->released;
+        se->unk13 = e->routeNode;
+        se->unk14 = e->dead & 7;
     }
     copy_entire_room_entity_registry_state(&gSuspendedGame.enemy[256], 0);
     for (it = gRoomItems, si = gSuspendedGame.item, i = 0; i < 256; i++, it++, si++) {

@@ -43,10 +43,10 @@ void Zombie_HideThenWalkAndGetUp(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->visible = 0;
-        if (gEnemySetsReleased[t->set * 0x60] != 0) {
+        if (gEnemySets[t->set].released != 0) {
             t->act[2]++;
             who = t->set;
-            delay = gEnemySetsStartDelay[who * 0x60];
+            delay = gEnemySets[who].startDelay;
             t->timer1 = delay * 0x3C / gFrameStep;
             Enemy_ClearAndSendEvent(t, 1);
         }
@@ -134,9 +134,9 @@ void Zombie_StandThenRaiseFlag(Thing *t) {
         break;
     case 1:
         Actor_AdvanceMotionTracks(t, 1.0f);
-        if (gEnemySetsReleased[t->set * 0x60] != 0) {
+        if (gEnemySets[t->set].released != 0) {
             t->act[2]++;
-            t->timer1 = (s16)gEnemySetsStartDelay[t->set * 0x60] * 0x3C / gFrameStep;
+            t->timer1 = (s16)gEnemySets[t->set].startDelay * 0x3C / gFrameStep;
         }
         break;
     case 2:

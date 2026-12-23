@@ -410,7 +410,7 @@ void Char_StartStepCFAndTell(DrawObjFull *o) {
 void EnemySet_HideAndMarkDead(DrawObjFull *o) {
     o->visible = 0;
     o->unk31[1] = 0xFF;
-    gEnemySetsDead[o->character * 96] |= 1;
+    gEnemySets[o->character].dead |= 1;
 }
 
 /* Puts the character in action 1, step 190, saves where it started and tells the other players.

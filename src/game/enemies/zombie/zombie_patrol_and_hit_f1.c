@@ -36,7 +36,6 @@ extern u8 D_0071A054[];
 extern u8 D_0071A06E[];
 
 
-extern u8 D_0071A069[];
 
 void Zombie_SetMotion(Thing *t, s32 motion, s8 mode);
 void Enemy_ClearAndSendEvent(Thing *t, s32 a);
@@ -100,7 +99,6 @@ typedef struct {
     u8 pad[0xB98];
     u8 route;
 } PatrolRouteView;
-extern u8 gEnemySets[];
 void *EnemySet_FindRouteList(void *rec);
 void EnemySet_AdvanceRouteCursor(void *rec, void *seq);
 void Enemy_PickRoutePoint(void *out, s32 node, s32 scen);
@@ -416,7 +414,7 @@ void Zombie_SwipeFinish(Thing *t) {
 void Zombie_RecoverFromHit(Thing *t) {
 
     t->enemyFlags |= 0x201;
-    gEnemySetsDead[t->set * 0x60] &= 0xF7;
+    gEnemySets[t->set].dead &= 0xF7;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -444,7 +442,7 @@ void Zombie_RecoverFromHit(Thing *t) {
 void Zombie_ReactByHitSide(Thing *t) {
 
     t->enemyFlags |= 0x201;
-    gEnemySetsDead[t->set * 0x60] &= 0xF7;
+    gEnemySets[t->set].dead &= 0xF7;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -499,9 +497,9 @@ void Zombie_LieThenStart(Thing *t) {
         break;
     case 1:
         Actor_AdvanceMotionTracks(t, 0.0f);
-        if (gEnemySetsReleased[t->set * 0x60] != 0) {
+        if (gEnemySets[t->set].released != 0) {
             t->act[2]++;
-            delay = gEnemySetsStartDelay[t->set * 0x60];
+            delay = gEnemySets[t->set].startDelay;
             t->timer1 = (delay * 0x3C) / gFrameStep;
         }
         break;
@@ -534,9 +532,9 @@ void Zombie_LieThenStartOtherPose(Thing *t) {
         break;
     case 1:
         Actor_AdvanceMotionTracks(t, 0.0f);
-        if (gEnemySetsReleased[t->set * 0x60] != 0) {
+        if (gEnemySets[t->set].released != 0) {
             t->act[2]++;
-            delay = gEnemySetsStartDelay[t->set * 0x60];
+            delay = gEnemySets[t->set].startDelay;
             t->timer1 = (delay * 0x3C) / gFrameStep;
         }
         break;
@@ -649,7 +647,7 @@ void Zombie_ComeInFourCycles(Thing *t) {
         Actor_SetTrackRestartMarks(t);
         if (t->unk4 == 1) {
             t->unkD58 = 0;
-            D_0071A069[t->set * 0x60] = 0;
+            gEnemySets[t->set].scriptStep = 0;
         }
         Enemy_ResetColour(t);
         break;
@@ -801,9 +799,9 @@ void Zombie_FinishRouteToDoor(Thing *t, s8 node, void *desc) {
     if (FIELD(t, u8, 4) == 1) {
         Enemy_SetScenarioEventFlag(v->route, 1);
     }
-    seq = EnemySet_FindRouteList(gEnemySets + v->route * 0x60);
+    seq = EnemySet_FindRouteList(&gEnemySets[v->route]);
     if (seq != 0) {
-        EnemySet_AdvanceRouteCursor(gEnemySets + v->route * 0x60, seq);
+        EnemySet_AdvanceRouteCursor(&gEnemySets[v->route], seq);
     }
     Enemy_PickRoutePoint(&pt, node, FIELD(t, s8, 0x1E2));
     EnemySet_MoveThroughLinkAndTell(t, desc, 0x23, random_number(1) & 7);
