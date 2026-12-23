@@ -246,7 +246,7 @@ void Zombie_RespawnAtRoomPoint(Thing *t) {
     t->moveFlags |= 1;
     t->visible = 0;
     if (gEnemySetTimer[t->set] == 0xFF) {
-        r = Epp_LookUpRespawnPoint(t->room, gRoomVariant[t->room],
+        r = (RelocRecord *)Epp_LookUpRespawnPoint(t->room, gRoomVariant[t->room],
                 t->params[9]);
         if (r != NULL) {
             gEnemySetsDead[t->set].v = 0;

@@ -11,7 +11,7 @@ Built into GAME.BIN, SINGLE.BIN, SUBMAIN.BIN. A file whose name ends in `_f1` or
 | Folder | What it is | Functions in C |
 |---|---|---|
 | [camera/](camera) | The camera: the room's fixed cameras, rails and paths, which one is in use, and the cut-scene camera | 13 |
-| [combat/](combat) | Hit shapes and damage | 23 |
+| [combat/](combat) | Hit shapes and damage | 26 |
 | [effects/](effects) | Smoke, sparks, blood and other effects | 114 |
 | [enemies/](enemies) | One folder or file per enemy, and what they share | 2,248 |
 | [game_flow/](game_flow) | Starting a game, changing rooms, event flags, record points, the results | 217 |

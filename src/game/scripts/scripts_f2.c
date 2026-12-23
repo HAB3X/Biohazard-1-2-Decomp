@@ -71,7 +71,7 @@ ItemSlot *ItemPlace_Take(s16 place);
 
 ItemSlot *ItemPlace_SetGlint();
 ItemSlot *ItemPlace_SetNoGlint();
-#define D_00491366 (*(u8 *)0x491366)
+#define gRuleBits (*(u8 *)0x491366)
 
 /* A thing (File 2's is 0xDB0 bytes) with the two bytes Scr_MoveEnemy looks for. */
 typedef struct {
@@ -1069,7 +1069,7 @@ s32 script_op_update_record_transform(u32 *args) {
 }
 
 /* Script op: sets how many of item +0 are left to the count at +4, at most a full stack; with a count of 0 an item with
-   flag 0x40000 is taken from its holder instead. Item 0x1F is skipped when bit 0 of D_00491366 is set. Always returns
+   flag 0x40000 is taken from its holder instead. Item 0x1F is skipped when bit 0 of gRuleBits is set. Always returns
    0.
    File 2 only. */
 s32 Script_SetItemCount(ItemCountOp *op) {
@@ -1081,7 +1081,7 @@ s32 Script_SetItemCount(ItemCountOp *op) {
 
     raw = op->id;
     count = op->count;
-    if (D_00491366 & 1) {
+    if (gRuleBits & 1) {
         if (raw == 0x1F) {
             return 0;
         }

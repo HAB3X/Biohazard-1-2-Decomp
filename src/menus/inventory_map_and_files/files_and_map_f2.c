@@ -493,7 +493,7 @@ void func_006BDE30(u8 *p) {
    and 0x9B).
    File 2 only. */
 s32 item_shows_count(s32 flags, s32 id) {
-    if (!(D_0048C026[0] & 1)) {
+    if (!(gRuleBits[0] & 1)) {
         if (id == 0x13) {
             return 0;
         }

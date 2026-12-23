@@ -421,7 +421,7 @@ s32 script_op_update_record_transform(u32 *args) {
 
 /* script_op_set_item_count_capped: room script command, set resource quantity with cap.
    Script op: sets the owned item's count, capped at its maximum; an item that cannot be kept at zero is taken from
-   its holder instead. Does nothing for item 0x1F while idle with bit 0 of D_0048C026 set.
+   its holder instead. Does nothing for item 0x1F while idle with bit 0 of gRuleBits set.
    File 1 only. */
 s32 script_op_set_item_count_capped(u16 *args) {
     OwnedSlot *slot;
@@ -431,7 +431,7 @@ s32 script_op_set_item_count_capped(u16 *args) {
 
     id = args[0];
     n = args[2];
-    if (is_session_offline() == 1 && (D_0048C026[0] & 1) && id == 0x1F) {
+    if (is_session_offline() == 1 && (gRuleBits[0] & 1) && id == 0x1F) {
         return 0;
     }
     slot = ItemSlot_FindOwned((s16)id, &who);

@@ -91,7 +91,7 @@ s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
         prev = *(Vec3 *)rec->last;
     }
     *(Vec3 *)rec->last = cur;
-    if (func_0054AB30((f32)(u32)p->radius, rec, &prev.x, &cur.x) == 0) {
+    if (Hit_SweepBall((f32)(u32)p->radius, (HitSweep *)rec, &prev, &cur) == 0) {
         if (rec->flags & 0x10) {
             found = 0;
             if (!(rec->info[22] & 8)) {
@@ -227,7 +227,7 @@ s32 Contact_SweepSegmentWithMargin(SegHit *h, SegOwner *o, SegMarginHolder *d, s
             o->unk188 = 1;
         }
     }
-    if (func_00549EA0((f32)(u32)s->margin, h, &from.x, &to.x, &stop.x) != 0) {
+    if (Hit_SweepLine((f32)(u32)s->margin, (HitSweep *)h, &from, &to, &stop) != 0) {
         h->result = 0;
         r = 0;
         *done = 1;

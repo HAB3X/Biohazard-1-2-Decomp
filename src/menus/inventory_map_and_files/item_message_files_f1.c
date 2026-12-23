@@ -300,7 +300,7 @@ s32 func_006AEE70(s32 idx, u8 *base) {
    0x199 are always shown.
    File 1 only. */
 s32 item_shows_count(s32 flags, s32 id) {
-    if (!(D_0048C026[0] & 1)) {
+    if (!(gRuleBits[0] & 1)) {
         if (((flags & 1) && (id < 0x64 || (u32)(id - 0x190) <= 1)) || (flags & 0xC02)) {
             return 1;
         }

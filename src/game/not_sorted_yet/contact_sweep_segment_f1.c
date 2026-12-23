@@ -27,6 +27,7 @@
 #include "game_player_decls.h"
 #include "char_motion_and_held_item_f1_decls.h"
 #include "contact_sweep_types.h"
+#include "hit_sweep_f1.h"
 
 typedef struct {
     s32 kind;           /* 0x00 */
@@ -37,7 +38,6 @@ typedef struct {
     Vec3 v1;
     u32 color[2];
 } SegLine;
-s32 func_00549EA0(f32 z, SegHit *h, f32 *a, f32 *b, f32 *out);
 s32 Grid_FirstTriangleHit(f32 *from, f32 *to, f32 *hit, f32 *normal, s32 a, s32 b, u8 *kind);
 s32 Grid_ShortenSegment(f32 *from, f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
 
@@ -112,7 +112,7 @@ s32 Contact_SweepSegment(SegHit *h, SegOwner *o,
             o->unk188 = 1;
         }
     }
-    if (func_00549EA0(0.0f, h, &from.x, &to.x, &stop.x) != 0) {
+    if (Hit_SweepLine(0.0f, (HitSweep *)h, &from, &to, &stop) != 0) {
         h->result = 0;
         r = 0;
         *done = 1;

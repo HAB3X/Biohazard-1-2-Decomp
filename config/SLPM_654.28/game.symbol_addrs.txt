@@ -9442,3 +9442,17 @@ gPlayersNearNpc = 0x00383AB0;
 gPlayerNpcRelations = 0x00384270;
 // src: BEHAVIOUR moves gRoomObjects[unkCB0] with its pushers, faster with more of them (count_helpers)
 Char_PushTogether = 0x005FD920; // type:func
+// src: BEHAVIOUR bit 0 stops item 0x1F and bit 1 lets attacks on one kind of target reach the others (Hit_SweepBall); bit 3 cuts healing
+gRuleBits = 0x0048C026;
+// src: BEHAVIOUR the sweeps add one of eight values by the attack's damage row and the difficulty to a target's damage
+gDamageRolls = 0x006F7B60;
+// src: BEHAVIOUR the sweeps add one of eight values by the attack's damage row and the difficulty to a target's stagger damage
+gStaggerRolls = 0x006F9120;
+// src: BEHAVIOUR the sweeps test the attack's target bits with the entry for the target's type
+gTargetBitOfType = 0x0023A7CC;
+// src: BEHAVIOUR moves a ball between two points past the targets and hits those it touches
+Hit_SweepBall = 0x0054AB30; // type:func
+// src: BEHAVIOUR hits the targets within a distance and two opening angles of a direction
+Hit_SweepAngle = 0x0054B5C0; // type:func
+// src: BEHAVIOUR follows a line or a ball along it and hits the first of each target or the nearest
+Hit_SweepLine = 0x00549EA0; // type:func

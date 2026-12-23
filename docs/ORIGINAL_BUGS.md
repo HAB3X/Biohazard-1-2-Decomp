@@ -2,7 +2,7 @@
 
 The C keeps these bugs, because it has to rebuild the original games byte for byte. Each is marked in the code with an `@bug:` comment, and this page lists them all. `python3 -I tools/bugs.py --write` makes it again; please don't edit it by hand.
 
-131 bugs are marked so far.
+134 bugs are marked so far.
 
 | Where | Function | Game | What goes wrong |
 |---|---|---|---|
@@ -26,6 +26,9 @@ The C keeps these bugs, because it has to rebuild the original games byte for by
 | [`engine/text/font.c:1046`](../src/engine/text/font.c#L1046) | `expand_glyph_2bit_to_4bit` | both | the font, glyph size and upload size come from the main list (gDrawList), not from dl. Its one caller, expand_glyph_pictures, passes the picture list (gFontDrawList), which set_up_picture_font_list set up over its own font file, so the glyphs come out right only while both lists use the same font (the original's loading-message code starts the picture list with font 6). |
 | [`engine/text/font.c:1348`](../src/engine/text/font.c#L1348) | `lookup_font_codepoint` | both | a font that maps all of Unicode but has no '?' glyph makes this call itself for ever (its page table has no entry for '?', so every miss lands here again). No shipped font is known to lack it. |
 | [`game/combat/hit_shapes/hit_shapes.c:122`](../src/game/combat/hit_shapes/hit_shapes.c#L122) | `Hit_RecordActorPair` | both | checks tp->kind == 2, then records atk's set/id and kind instead of tp's. |
+| [`game/combat/hit_sweeps_f1.c:110`](../src/game/combat/hit_sweeps_f1.c#L110) | `Hit_SweepBall` | File 1 | the damage of the nearest target is added, but the last target's is the one kept in range. File 1 only. |
+| [`game/combat/hit_sweeps_f1.c:208`](../src/game/combat/hit_sweeps_f1.c#L208) | `Hit_SweepAngle` | File 1 | as in Hit_SweepBall, the last target's damage is kept in range instead of the nearest's. File 1 only. |
+| [`game/combat/hit_sweeps_f1.c:302`](../src/game/combat/hit_sweeps_f1.c#L302) | `Hit_SweepLine` | File 1 | as in Hit_SweepBall, the last target's damage is kept in range instead of the nearest's; and `nearest` is not set before the first hit. File 1 only. |
 | [`game/effects/effect_on_floor_81_and_heights.c:29`](../src/game/effects/effect_on_floor_81_and_heights.c#L29) | `Effect_SpawnSurfaceEffectOnFloor` | both | the spawn returns NULL when the effect pool is full; the write below has no test. |
 | [`game/effects/effect_spark_start_f1.c:53`](../src/game/effects/effect_spark_start_f1.c#L53) | `Effect_InitSpark` | File 1 | the random drift along z is overwritten at once. |
 | [`game/effects/effect_texture_offsets_and_spinners.c:121`](../src/game/effects/effect_texture_offsets_and_spinners.c#L121) | `Effect_SpawnSurfaceEffectAtBone` | both | the spawn returns NULL when the effect pool is full; the write below has no test. |

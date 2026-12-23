@@ -360,7 +360,7 @@ s32 Char_ChangeHealth(DrawObjFull *o, s32 delta, s32 mode) {
         if (o->status & 0x10000000) {
             return 0;
         }
-        if ((D_0048C026[0] & 8) && (s16)delta < 0) {
+        if ((gRuleBits[0] & 8) && (s16)delta < 0) {
             delta = (s16)((f32)delta * scale);
         }
         o->hp = o->hp - delta;
@@ -373,7 +373,7 @@ s32 Char_ChangeHealth(DrawObjFull *o, s32 delta, s32 mode) {
         }
         return 0;
     case 1:
-        if (D_0048C026[0] & 8) {
+        if (gRuleBits[0] & 8) {
             delta = (s16)((f32)delta * scale);
         }
         o->hp = o->hp + delta;

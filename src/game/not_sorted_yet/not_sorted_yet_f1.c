@@ -22,6 +22,7 @@
 #include "game_enemies_type_58_decls.h"
 #include "alpha_hunter_actions.h"
 #include "not_sorted_yet_f1_decls.h"
+#include "contact_damage_f1.h"
 #include "enums/condition.h"
 #include "enums/character.h"
 #include "ctrl_bits.h"
@@ -399,29 +400,6 @@ void Model_ClearSlotFlag(u8 n);
 static inline f32 Offset(f32 base, f32 by) {
     return base + by;
 }
-
-/* An attacker or victim as the contact value code reads it. */
-typedef struct {
-    u8 pad0[2];
-    u8 type;                /* 0x002 */
-    u8 kind;                /* 0x003 */
-    u8 pad4[0x38 - 4];
-    f32 pos[3];             /* 0x038 */
-    u8 pad44[0xB98 - 0x44];
-    u8 character;           /* 0xB98 */
-    u8 padB99[0xBC4 - 0xB99];
-    f32 damageScale;        /* 0xBC4 */
-} ContactActor;
-
-/* One hit record: its kind code (200 and up carry their own power) and what class of reaction it asks for. */
-typedef struct {
-    u8 pad0[2];
-    s16 power;              /* 0x02 */
-    u8 pad4[0x11 - 4];
-    u8 reaction;            /* 0x11 */
-    u8 pad12;
-    u8 code;                /* 0x13 */
-} ContactRecord;
 
 extern s16 D_00700090[];        /* per hit code: its base percentage */
 

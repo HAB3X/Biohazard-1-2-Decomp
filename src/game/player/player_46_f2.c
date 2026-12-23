@@ -143,7 +143,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
     if (o->unkBD0 != 0 && hit->attackerKind == 0) {
         return;
     }
-    if ((D_0048C026[0] & 2) && o->act[0] >= 3) {
+    if ((gRuleBits[0] & 2) && o->act[0] >= 3) {
         switch (hit->attackerKind) {
         case 0:
         case 1:
