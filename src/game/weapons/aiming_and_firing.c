@@ -30,7 +30,6 @@
 #define Char_StepDirectionalPose func_005A7530
 #define Player_PutAwayHandItem func_00631C50
 #define Char_EndItemUse func_00557680
-#define consume_current_actor_resource_with_cross_room_and_parameterized_instance_paths_candidate func_005C9740
 #endif
 
 /* The idle motion an upper body returns to; File 2 has its own after a shot. */
@@ -57,7 +56,7 @@ u8 Char_StepDirectionalPose(DrawObjFull *o, f32 speed);
 void select_actor_resource_pose_motion_and_secondary_channel_pair_candidate(DrawObjFull *o, s32 a);
 u8 evaluate_curve_matrix(void *model, void *curves, f32 time);
 void Player_PutAwayHandItem(DrawObjFull *o);
-void consume_current_actor_resource_with_cross_room_and_parameterized_instance_paths_candidate(DrawObjFull *o, s32 a);
+void Char_ThrowHeldItem(DrawObjFull *o, s32 a);
 void Char_SendUpdate(DrawObjFull *o, u8 kind);
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 void Char_EndItemUse(DrawObjFull *o);
@@ -967,7 +966,7 @@ void Char_StepUseItem(DrawObjFull *o) {
             case 0:
                 if (Motion_PassesFrame(
                         o, 0, (u8)o->motionGroup == 0 ? 32.0f : 36.0f, o->motionSpeed)) {
-                    consume_current_actor_resource_with_cross_room_and_parameterized_instance_paths_candidate(o, 0);
+                    Char_ThrowHeldItem(o, 0);
                 }
             }
             if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {

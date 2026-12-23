@@ -192,7 +192,6 @@ apply_item_use_result
 apply_markup_tag
 apply_option_flags
 apply_overlay_patch
-apply_owned_resource_quantity_policy
 apply_part_render_state
 apply_purchased_collection_unlocks
 apply_room_table_update

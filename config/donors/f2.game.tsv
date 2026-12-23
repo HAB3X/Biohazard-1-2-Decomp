@@ -3604,19 +3604,19 @@ f2	game	func_00584340	255	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_001F8
 f2	game	func_00584340	255	twin	1	f1:game:RegisLicker_TongueSnare	0.67	shape 0.96 (251 instructions); calls 0.92
 f2	game	func_00584340	255	twin	2	f2:game:Licker_PounceStep	0.28	shape 0.24 (127 instructions); calls 0.28; consts 1.00
 f2	game	func_00584340	255	twin	3	f1:game:Licker_PounceStep	0.16	shape 0.24 (123 instructions); calls 0.20
-f2	game	func_00586650	84	MH	1	MH2 mh2-decomp/src/main/save_helpers.c:Rate_InitSave	0.08	shape 0.15 (49/54 instructions)
-f2	game	func_00586650	84	MH	2	MH2 mh2-decomp/src/sub_main/scene.c:Player_SetupQuest	0.07	shape 0.14 (21 instructions)
-f2	game	func_00586650	84	MH	3	MH2 mh2-decomp/src/sub_main/equip_save.c:ItemBox_Remove	0.07	shape 0.14 (78 instructions)
-f2	game	func_00586650	84	MH	4	MH2 mh2-decomp/src/game/player_states.c:Player_UpdateMashEscape	0.07	shape 0.06 (136/146 instructions); consts 0.41
-f2	game	func_00586650	84	MH	5	MH1 mh1-xbox/src/main/menu/menu12.c:Menu_chatcnfg_mv	0.07	shape 0.05 (79/83 instructions); consts 0.41
-f2	game	func_00586650	84	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_00228620_2.c:func_0022A750	0.06	shape 0.12 (21/22 instructions)
-f2	game	func_00586650	84	Capcom	2	DMC3 dmc3-decomp/src/game/unsorted/unit_0028C110.c:func_0028C1A0	0.06	shape 0.12 (21/22 instructions)
-f2	game	func_00586650	84	Capcom	3	DMC3 dmc3-decomp/src/game/player/Pl000Shl02.c:func_002F92C0	0.06	shape 0.12 (61/71 instructions)
-f2	game	func_00586650	84	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_0032FB30.c:func_00330140	0.06	shape 0.12 (41 instructions)
-f2	game	func_00586650	84	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_001FEEC0_2.c:func_001FF040	0.06	shape 0.12 (40/43 instructions)
-f2	game	func_00586650	84	twin	1	f2:game:apply_owned_resource_quantity_policy	0.38	shape 0.41 (83 instructions); calls 0.38; consts 1.00
-f2	game	func_00586650	84	twin	2	f1:game:func_00581A00	0.28	shape 0.42 (76 instructions); calls 0.38
-f2	game	func_00586650	84	twin	3	f2:game:Item_CanUse	0.23	shape 0.31 (64 instructions); calls 0.38
+f2	game	ItemSlot_UseUpShots	84	MH	1	MH2 mh2-decomp/src/main/save_helpers.c:Rate_InitSave	0.08	shape 0.15 (49/54 instructions)
+f2	game	ItemSlot_UseUpShots	84	MH	2	MH2 mh2-decomp/src/sub_main/scene.c:Player_SetupQuest	0.07	shape 0.14 (21 instructions)
+f2	game	ItemSlot_UseUpShots	84	MH	3	MH2 mh2-decomp/src/sub_main/equip_save.c:ItemBox_Remove	0.07	shape 0.14 (78 instructions)
+f2	game	ItemSlot_UseUpShots	84	MH	4	MH2 mh2-decomp/src/game/player_states.c:Player_UpdateMashEscape	0.07	shape 0.06 (136/146 instructions); consts 0.41
+f2	game	ItemSlot_UseUpShots	84	MH	5	MH1 mh1-xbox/src/main/menu/menu12.c:Menu_chatcnfg_mv	0.07	shape 0.05 (79/83 instructions); consts 0.41
+f2	game	ItemSlot_UseUpShots	84	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_00228620_2.c:func_0022A750	0.06	shape 0.12 (21/22 instructions)
+f2	game	ItemSlot_UseUpShots	84	Capcom	2	DMC3 dmc3-decomp/src/game/unsorted/unit_0028C110.c:func_0028C1A0	0.06	shape 0.12 (21/22 instructions)
+f2	game	ItemSlot_UseUpShots	84	Capcom	3	DMC3 dmc3-decomp/src/game/player/Pl000Shl02.c:func_002F92C0	0.06	shape 0.12 (61/71 instructions)
+f2	game	ItemSlot_UseUpShots	84	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_0032FB30.c:func_00330140	0.06	shape 0.12 (41 instructions)
+f2	game	ItemSlot_UseUpShots	84	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_001FEEC0_2.c:func_001FF040	0.06	shape 0.12 (40/43 instructions)
+f2	game	ItemSlot_UseUpShots	84	twin	1	f2:game:Item_UseOne	0.38	shape 0.41 (83 instructions); calls 0.38; consts 1.00
+f2	game	ItemSlot_UseUpShots	84	twin	2	f1:game:func_00581A00	0.28	shape 0.42 (76 instructions); calls 0.38
+f2	game	ItemSlot_UseUpShots	84	twin	3	f2:game:Item_CanUse	0.23	shape 0.31 (64 instructions); calls 0.38
 f2	game	func_00586DD0	100	MH	1	MH2 mh2-decomp/src/game/player_hit.c:Player_CanGuardHit	0.12	shape 0.24 (90/97 instructions)
 f2	game	func_00586DD0	100	MH	2	MH2 mh2-decomp/src/game/horn_gunlance_bow.c:Bow_ArcVisible	0.11	shape 0.22 (98/100 instructions)
 f2	game	func_00586DD0	100	MH	3	MH2 mh2-decomp/src/sub_main/menu_windows.c:MonsterNote_NextKnown	0.10	shape 0.21 (70/81 instructions)
@@ -4957,20 +4957,20 @@ f2	game	func_005C8600	253	twin	1	f1:game:update_item_prompt	0.19	shape 0.18 (84 
 f2	game	func_005C8600	253	twin	2	f2:game:update_item_prompt	0.19	shape 0.18 (84 instructions); calls 0.50
 f2	game	func_005C8600	253	twin	3	f2:game:Enemy16_PlayMotionEvents	0.14	shape 0.07 (219 instructions); consts 1.00
 f2	game	func_005C8600	253	other game	1	f1:game:pickup_confirmation_ui_service (not C)	0.66	shape 0.72 (329 instructions); calls 1.00; consts 1.00
-f2	game	func_005C9740	359	MH	1	MH2 mh2-decomp/src/game/attack_families.c:StageShot_Setup	0.08	shape 0.16 (279/297 instructions)
-f2	game	func_005C9740	359	MH	2	MH1 mh1-xbox/src/game/shell/shell22_nm.c:shell22_i	0.08	shape 0.13 (288/301 instructions); calls 0.07
-f2	game	func_005C9740	359	MH	3	MH2 mh2-decomp/src/game/em_effect_attack.c:EmEffectAttack_Setup	0.07	shape 0.15 (332/340 instructions)
-f2	game	func_005C9740	359	MH	4	MH1 mh1-xbox/src/game/set/set09.c:set09_m11	0.07	shape 0.11 (146/150 instructions); calls 0.07
-f2	game	func_005C9740	359	MH	5	MH2 mh2-decomp/src/game/em_shakalaka.c:EmShakalaka_RunToFlank	0.07	shape 0.11 (121/128 instructions); consts 0.13
-f2	game	func_005C9740	359	Capcom	1	DMC3 dmc3-decomp/src/game/enemy/Em010.c:func_003E6750	0.06	shape 0.12 (307/324 instructions)
-f2	game	func_005C9740	359	Capcom	2	DMC3 dmc3-decomp/src/game/unsorted/unit_002FA800.c:func_002FB250	0.06	shape 0.08 (185/214 instructions); consts 0.16
-f2	game	func_005C9740	359	Capcom	3	GH god-hand-decomp/src/cod/00312b00.c:func_00312B00	0.05	shape 0.07 (173 instructions); consts 0.16
-f2	game	func_005C9740	359	Capcom	4	DMC3 dmc3-decomp/src/game/AfterImage.c:func_002FFE20	0.05	shape 0.10 (120/125 instructions)
-f2	game	func_005C9740	359	Capcom	5	DMC3 dmc3-decomp/src/game/AfterImage_2.c:func_003008D0	0.05	shape 0.10 (109 instructions)
-f2	game	func_005C9740	359	twin	1	f1:game:apply_item_use_result	0.13	shape 0.08 (74 instructions); calls 0.46
-f2	game	func_005C9740	359	twin	2	f2:game:Char_StepAim	0.12	shape 0.14 (339 instructions); calls 0.27
-f2	game	func_005C9740	359	twin	3	f2:single:repeat_item_operation_bounded	0.11	shape 0.11 (92 instructions); calls 0.29
-f2	game	func_005C9740	359	other game	1	f1:game:consume_current_actor_resource_with_cross_room_and_parameterized_instance_paths_candidate (not C)	0.68	shape 0.96 (363 instructions); calls 0.73; consts 0.53
+f2	game	Char_ThrowHeldItem	359	MH	1	MH2 mh2-decomp/src/game/attack_families.c:StageShot_Setup	0.08	shape 0.16 (279/297 instructions)
+f2	game	Char_ThrowHeldItem	359	MH	2	MH1 mh1-xbox/src/game/shell/shell22_nm.c:shell22_i	0.08	shape 0.13 (288/301 instructions); calls 0.07
+f2	game	Char_ThrowHeldItem	359	MH	3	MH2 mh2-decomp/src/game/em_effect_attack.c:EmEffectAttack_Setup	0.07	shape 0.15 (332/340 instructions)
+f2	game	Char_ThrowHeldItem	359	MH	4	MH1 mh1-xbox/src/game/set/set09.c:set09_m11	0.07	shape 0.11 (146/150 instructions); calls 0.07
+f2	game	Char_ThrowHeldItem	359	MH	5	MH2 mh2-decomp/src/game/em_shakalaka.c:EmShakalaka_RunToFlank	0.07	shape 0.11 (121/128 instructions); consts 0.13
+f2	game	Char_ThrowHeldItem	359	Capcom	1	DMC3 dmc3-decomp/src/game/enemy/Em010.c:func_003E6750	0.06	shape 0.12 (307/324 instructions)
+f2	game	Char_ThrowHeldItem	359	Capcom	2	DMC3 dmc3-decomp/src/game/unsorted/unit_002FA800.c:func_002FB250	0.06	shape 0.08 (185/214 instructions); consts 0.16
+f2	game	Char_ThrowHeldItem	359	Capcom	3	GH god-hand-decomp/src/cod/00312b00.c:func_00312B00	0.05	shape 0.07 (173 instructions); consts 0.16
+f2	game	Char_ThrowHeldItem	359	Capcom	4	DMC3 dmc3-decomp/src/game/AfterImage.c:func_002FFE20	0.05	shape 0.10 (120/125 instructions)
+f2	game	Char_ThrowHeldItem	359	Capcom	5	DMC3 dmc3-decomp/src/game/AfterImage_2.c:func_003008D0	0.05	shape 0.10 (109 instructions)
+f2	game	Char_ThrowHeldItem	359	twin	1	f1:game:apply_item_use_result	0.13	shape 0.08 (74 instructions); calls 0.46
+f2	game	Char_ThrowHeldItem	359	twin	2	f2:game:Char_StepAim	0.12	shape 0.14 (339 instructions); calls 0.27
+f2	game	Char_ThrowHeldItem	359	twin	3	f2:single:repeat_item_operation_bounded	0.11	shape 0.11 (92 instructions); calls 0.29
+f2	game	Char_ThrowHeldItem	359	other game	1	f1:game:consume_current_actor_resource_with_cross_room_and_parameterized_instance_paths_candidate (not C)	0.68	shape 0.96 (363 instructions); calls 0.73; consts 0.53
 f2	game	func_005CA610	110	MH	1	MH1 mh1-xbox/src/main/ime/ime_nm.c:current_makedisp	0.08	shape 0.16 (39/43 instructions)
 f2	game	func_005CA610	110	MH	2	MH1 mh1-xbox/src/main/ime/imeb.c:current_makedisp	0.08	shape 0.16 (39/43 instructions)
 f2	game	func_005CA610	110	MH	3	MH2 mh2-decomp/src/sub_main/pouch.c:Pouch_Space	0.07	shape 0.14 (77/82 instructions)
@@ -8229,20 +8229,20 @@ f2	game	func_0065CCD0	228	twin	1	f2:single:dispatch_single_gameplay_message	0.10
 f2	game	func_0065CCD0	228	twin	2	f1:single:dispatch_single_gameplay_message	0.09	shape 0.18 (233 instructions)
 f2	game	func_0065CCD0	228	twin	3	f1:game:service_disconnected_timed_claim_owners	0.09	shape 0.08 (87 instructions); calls 0.24
 f2	game	func_0065CCD0	228	other game	1	f1:game:Net_RecvFlagMsg (not C)	0.74	shape 0.93 (258 instructions); calls 0.89; consts 1.00
-f2	game	func_0065DE20	1359	MH	1	MH1 mh1-xbox/src/main/net/netsyn11_nm.c:net_receive_em	0.08	shape 0.15 (877/916 instructions)
-f2	game	func_0065DE20	1359	MH	2	MH2 mh2-decomp/src/game/em_blangonga.c:EmBlangonga_ChangeState	0.07	shape 0.15 (653/671 instructions)
-f2	game	func_0065DE20	1359	MH	3	MH2 mh2-decomp/src/game/em_hermitaur.c:EmHermitaur_ChangeState	0.07	shape 0.13 (858/876 instructions); consts 0.09
-f2	game	func_0065DE20	1359	MH	4	MH2 mh2-decomp/src/game/stage_objects.c:EmTail_Run	0.07	shape 0.15 (331/333 instructions)
-f2	game	func_0065DE20	1359	MH	5	MH2 mh2-decomp/src/game/em_hermitaur.c:EmHermitaur_Update	0.07	shape 0.14 (902/957 instructions)
-f2	game	func_0065DE20	1359	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_00253870.c:func_0026B7A0	0.04	shape 0.08 (413/414 instructions)
-f2	game	func_0065DE20	1359	Capcom	2	DMC3 dmc3-decomp/src/game/unsorted/unit_0021B790.c:func_002238B0	0.04	shape 0.08 (335/348 instructions)
-f2	game	func_0065DE20	1359	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_00253870.c:func_00274140	0.04	shape 0.08 (641/648 instructions)
-f2	game	func_0065DE20	1359	Capcom	4	DMC3 dmc3-decomp/src/game/camera/CameraPlayer_3.c:func_00241230	0.03	shape 0.07 (256/264 instructions)
-f2	game	func_0065DE20	1359	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_0021B790_4.c:func_00227DE0	0.03	shape 0.07 (203/216 instructions)
-f2	game	func_0065DE20	1359	twin	1	f1:game:Char_HandleJointRequest	0.09	shape 0.08 (240 instructions); calls 0.07; consts 0.33
-f2	game	func_0065DE20	1359	twin	2	f2:game:Char_TakePendingHit	0.08	shape 0.10 (493 instructions); calls 0.10; consts 0.15
-f2	game	func_0065DE20	1359	twin	3	f1:game:Item_TakeConfirmed	0.08	shape 0.07 (265 instructions); calls 0.21
-f2	game	func_0065DE20	1359	other game	1	f1:game:func_0064D140 (not C)	0.57	shape 0.77 (1159 instructions); calls 0.79; consts 0.33
+f2	game	Char_ReceiveUpdate	1359	MH	1	MH1 mh1-xbox/src/main/net/netsyn11_nm.c:net_receive_em	0.08	shape 0.15 (877/916 instructions)
+f2	game	Char_ReceiveUpdate	1359	MH	2	MH2 mh2-decomp/src/game/em_blangonga.c:EmBlangonga_ChangeState	0.07	shape 0.15 (653/671 instructions)
+f2	game	Char_ReceiveUpdate	1359	MH	3	MH2 mh2-decomp/src/game/em_hermitaur.c:EmHermitaur_ChangeState	0.07	shape 0.13 (858/876 instructions); consts 0.09
+f2	game	Char_ReceiveUpdate	1359	MH	4	MH2 mh2-decomp/src/game/stage_objects.c:EmTail_Run	0.07	shape 0.15 (331/333 instructions)
+f2	game	Char_ReceiveUpdate	1359	MH	5	MH2 mh2-decomp/src/game/em_hermitaur.c:EmHermitaur_Update	0.07	shape 0.14 (902/957 instructions)
+f2	game	Char_ReceiveUpdate	1359	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_00253870.c:func_0026B7A0	0.04	shape 0.08 (413/414 instructions)
+f2	game	Char_ReceiveUpdate	1359	Capcom	2	DMC3 dmc3-decomp/src/game/unsorted/unit_0021B790.c:func_002238B0	0.04	shape 0.08 (335/348 instructions)
+f2	game	Char_ReceiveUpdate	1359	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_00253870.c:func_00274140	0.04	shape 0.08 (641/648 instructions)
+f2	game	Char_ReceiveUpdate	1359	Capcom	4	DMC3 dmc3-decomp/src/game/camera/CameraPlayer_3.c:func_00241230	0.03	shape 0.07 (256/264 instructions)
+f2	game	Char_ReceiveUpdate	1359	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_0021B790_4.c:func_00227DE0	0.03	shape 0.07 (203/216 instructions)
+f2	game	Char_ReceiveUpdate	1359	twin	1	f1:game:Char_HandleJointRequest	0.09	shape 0.08 (240 instructions); calls 0.07; consts 0.33
+f2	game	Char_ReceiveUpdate	1359	twin	2	f2:game:Char_TakePendingHit	0.08	shape 0.10 (493 instructions); calls 0.10; consts 0.15
+f2	game	Char_ReceiveUpdate	1359	twin	3	f1:game:Item_TakeConfirmed	0.08	shape 0.07 (265 instructions); calls 0.21
+f2	game	Char_ReceiveUpdate	1359	other game	1	f1:game:func_0064D140 (not C)	0.57	shape 0.77 (1159 instructions); calls 0.79; consts 0.33
 f2	game	func_00660390	88	MH	1	MH2 mh2-decomp/src/lobby/server_menu.c:LobbySrv_Color	0.10	shape 0.20 (36/38 instructions)
 f2	game	func_00660390	88	MH	2	MH2 mh2-decomp/src/sub_main/text_layer.c:Text_AddIcon	0.10	shape 0.20 (56/57 instructions)
 f2	game	func_00660390	88	MH	3	MH2 mh2-decomp/src/lobby/pets.c:PoogieMenu_GetOutfits	0.09	shape 0.19 (68 instructions)
@@ -8269,19 +8269,19 @@ f2	game	func_00661020	22	Capcom	5	DMC3 dmc3-decomp/src/game/stage/StageSetHeart.
 f2	game	func_00661020	22	twin	1	f1:game:mark_member_bit	0.06	shape 0.12 (18 instructions)
 f2	game	func_00661020	22	twin	2	f2:game:Enemy_ApplySetTimerMsg9	0.05	shape 0.11 (22 instructions)
 f2	game	func_00661020	22	twin	3	f2:game:func_006A4E50	0.05	shape 0.10 (23 instructions)
-f2	game	func_00661080	59	MH	1	MH2 mh2-decomp/src/sub_main/equip_save.c:Save_GetEquipFlags	0.14	shape 0.28 (26/28 instructions)
-f2	game	func_00661080	59	MH	2	MH2 mh2-decomp/src/game/player_hit.c:Player_InMashStatus	0.12	shape 0.24 (29/30 instructions)
-f2	game	func_00661080	59	MH	3	MH1 mh1-xbox/src/main/tu/sk_all.c:key_mask_check	0.12	shape 0.24 (72/74 instructions)
-f2	game	func_00661080	59	MH	4	MH2 mh2-decomp/src/game/em_hermitaur.c:EmHermitaur_ScriptQuery	0.10	shape 0.21 (59/62 instructions)
-f2	game	func_00661080	59	MH	5	MH2 mh2-decomp/src/game/em_script.c:EmScript_SwitchScriptPlayerFloorAttr	0.10	shape 0.21 (127/130 instructions)
-f2	game	func_00661080	59	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_0021B790_2.c:func_0021D1D0	0.11	shape 0.22 (35/36 instructions)
-f2	game	func_00661080	59	Capcom	2	DMC3 dmc3-decomp/src/game/camera/CameraPlayer.c:func_0023C490	0.11	shape 0.22 (122/123 instructions)
-f2	game	func_00661080	59	Capcom	3	DMC3 dmc3-decomp/src/game/enemy/Em032.c:func_003C7FC0	0.11	shape 0.21 (60/64 instructions)
-f2	game	func_00661080	59	Capcom	4	DMC3 dmc3-decomp/src/game/ui/UIDStatusItem.c:func_00417B10	0.10	shape 0.21 (14 instructions)
-f2	game	func_00661080	59	Capcom	5	DMC3 dmc3-decomp/src/game/ui/UIDCockpit02.c:func_0031D410	0.10	shape 0.20 (36/38 instructions)
-f2	game	func_00661080	59	twin	1	f1:game:classify_actor_action_A2	0.40	shape 0.79 (43 instructions)
-f2	game	func_00661080	59	twin	2	f2:netwk:SoftKeyboard_IsKeyRefused	0.12	shape 0.24 (72 instructions)
-f2	game	func_00661080	59	twin	3	f1:single:resolve_actor_applicable_room_condition	0.09	shape 0.17 (74 instructions)
+f2	game	classify_actor_action_A2	59	MH	1	MH2 mh2-decomp/src/sub_main/equip_save.c:Save_GetEquipFlags	0.14	shape 0.28 (26/28 instructions)
+f2	game	classify_actor_action_A2	59	MH	2	MH2 mh2-decomp/src/game/player_hit.c:Player_InMashStatus	0.12	shape 0.24 (29/30 instructions)
+f2	game	classify_actor_action_A2	59	MH	3	MH1 mh1-xbox/src/main/tu/sk_all.c:key_mask_check	0.12	shape 0.24 (72/74 instructions)
+f2	game	classify_actor_action_A2	59	MH	4	MH2 mh2-decomp/src/game/em_hermitaur.c:EmHermitaur_ScriptQuery	0.10	shape 0.21 (59/62 instructions)
+f2	game	classify_actor_action_A2	59	MH	5	MH2 mh2-decomp/src/game/em_script.c:EmScript_SwitchScriptPlayerFloorAttr	0.10	shape 0.21 (127/130 instructions)
+f2	game	classify_actor_action_A2	59	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_0021B790_2.c:func_0021D1D0	0.11	shape 0.22 (35/36 instructions)
+f2	game	classify_actor_action_A2	59	Capcom	2	DMC3 dmc3-decomp/src/game/camera/CameraPlayer.c:func_0023C490	0.11	shape 0.22 (122/123 instructions)
+f2	game	classify_actor_action_A2	59	Capcom	3	DMC3 dmc3-decomp/src/game/enemy/Em032.c:func_003C7FC0	0.11	shape 0.21 (60/64 instructions)
+f2	game	classify_actor_action_A2	59	Capcom	4	DMC3 dmc3-decomp/src/game/ui/UIDStatusItem.c:func_00417B10	0.10	shape 0.21 (14 instructions)
+f2	game	classify_actor_action_A2	59	Capcom	5	DMC3 dmc3-decomp/src/game/ui/UIDCockpit02.c:func_0031D410	0.10	shape 0.20 (36/38 instructions)
+f2	game	classify_actor_action_A2	59	twin	1	f1:game:classify_actor_action_A2	0.40	shape 0.79 (43 instructions)
+f2	game	classify_actor_action_A2	59	twin	2	f2:netwk:SoftKeyboard_IsKeyRefused	0.12	shape 0.24 (72 instructions)
+f2	game	classify_actor_action_A2	59	twin	3	f1:single:resolve_actor_applicable_room_condition	0.09	shape 0.17 (74 instructions)
 f2	game	func_00661900	121	MH	1	MH1 mh1-xbox/src/main/npc/npc.c:npc_trans	0.09	shape 0.09 (139/144 instructions); calls 0.21
 f2	game	func_00661900	121	MH	2	MH1 mh1-xbox/src/main/weapon/weapon_em.c:enemy_trans	0.09	shape 0.09 (225/228 instructions); calls 0.21
 f2	game	func_00661900	121	MH	3	MH1 mh1-xbox/src/main/weapon/weapon3_nm.c:lb_pl_item_trans	0.08	shape 0.08 (127/131 instructions); calls 0.21

@@ -1,6 +1,6 @@
 # File 1: functions that are left
 
-401 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+400 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -141,7 +141,7 @@ Items in the room and in the inventory.
 |---|---|---|---|---|
 | `request_take_item_from_zone` | `game` 00562E10 | 62 | [draft](../../src/game/items/room_items/room_items_f1.c#L83) | 4 words in the prologue: the original tests a0 for NULL and copies it to s1 after loading a->who; this copies first and tests s1 |
 | `consume_item_by_type_flags` | `game` 00584150 | 83 | [draft](../../src/game/items/inventory/inventory_f1.c#L138) | the result flag lands in s0 and the slot pointer in s1 (swapped), and the two early returns of 0 are laid out differently (about 41 of 83 words differ) |
-| `record_local_actor_resource_recipe` | `game` 005861E0 | 152 | [draft](../../src/game/items/inventory/item_swap_and_health_effects.c#L685) | After combining (kind, giving item arg), the file notes it unlocks for o's character (Log\_EventRecordWithValues): character 3's (kinds 15/16) and 4's (17-19), anyone's 0x19 |
+| `record_local_actor_resource_recipe` | `game` 005861E0 | 152 | [draft](../../src/game/items/inventory/item_swap_and_health_effects.c#L686) | After combining (kind, giving item arg), the file notes it unlocks for o's character (Log\_EventRecordWithValues): character 3's (kinds 15/16) and 4's (17-19), anyone's 0x19 |
 | `handle_selected_resource_self_or_near_actor_use_with_slot_cleanup_candidate` | `game` 005C2470 | 196 | [item_actions_4.c](../../src/game/items/item_actions/item_actions_4.c) | Its name says: handle selected resource self or near actor use with slot cleanup |
 | `Item_CombineRoomAndHeld` | `game` 005C4400 | 204 | [draft](../../src/game/items/item_actions/item_actions_take_confirmed.c#L159) | Combines the room item `item` with the carried item `held`. `mode` 0 is our own character's request and 1 another player's |
 | `swap_owned_resource_contents_with_peer_claims_and_authority_reporting_candidate` | `game` 005C4B00 | 248 | [item_actions_give_and_take.c](../../src/game/items/item_actions/item_actions_give_and_take.c) | Its name says: swap owned resource contents with peer claims and authority reporting |
@@ -150,7 +150,7 @@ Items in the room and in the inventory.
 | `test_actor_inventory_resource_predicate_by_selector_candidate` | `game` 00584E00 | 320 | [inventory_flagged_item_positions.c](../../src/game/items/inventory/inventory_flagged_item_positions.c) | Its name says: test actor inventory resource predicate by selector |
 | `pickup_confirmation_ui_service` | `game` 005C3C70 | 329 | [item_actions.c](../../src/game/items/item_actions/item_actions.c) | Its name says: pickup confirmation ui service |
 | `consume_actor_content_one_nine_eight_with_parameterized_instance_paths_candidate` | `game` 005C5560 | 329 | [item_actions.c](../../src/game/items/item_actions/item_actions.c) | Its name says: consume actor content one nine eight with parameterized instance paths |
-| `consume_current_actor_resource_with_cross_room_and_parameterized_instance_paths_candidate` | `game` 005C4FB0 | 363 | [item_actions.c](../../src/game/items/item_actions/item_actions.c) | Its name says: consume current actor resource with cross room and parameterized instance paths |
+| `Char_ThrowHeldItem` | `game` 005C4FB0 | 363 | [item_actions.c](../../src/game/items/item_actions/item_actions.c) | Its name says: Char ThrowHeldItem |
 | `classify_ordered_resource_pair_deferred_action_and_reorder_id_bytes_candidate` | `game` 005C2940 | 513 | [item_actions_4.c](../../src/game/items/item_actions/item_actions_4.c) | Its name says: classify ordered resource pair deferred action and reorder id bytes |
 
 ## Game: not sorted yet
@@ -337,7 +337,6 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `Actor_StepFall` | `game` 00597DD0 | 455 | [draft](../../src/game/player/hurt/hurt_f1.c#L36) | Runs a character's drop onto a surface: it looks at the floor under it to choose a fall, a landing or a sinking motion, plays it, and ends with the character knocked down |
 | `update_paired_same_yaw_two62_stages_then63_release_candidate` | `game` 006142B0 | 461 | [held_by_neptune_f1.c](../../src/game/player/held_by_neptune_f1.c) | Its name says: update paired same yaw two62 stages then63 release |
 | `update_paired_opposite_yaw_joint_alignment_then_recoil_and_directional_release_candidate` | `game` 00615080 | 495 | [held_by_neptune_f1.c](../../src/game/player/held_by_neptune_f1.c) | Its name says: update paired opposite yaw joint alignment then recoil and directional release |
-| `func_0064D140` | `game` 0064D140 | 1,159 | [send_char_update.c](../../src/game/player/send_char_update.c) | Calls Npc\_FindInUseByModel, Effect\_SpawnPlayerFollowers, get\_actor\_d90\_unsigned\_halfword |
 
 ## Game: rooms
 

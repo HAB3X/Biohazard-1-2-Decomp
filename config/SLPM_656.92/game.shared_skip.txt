@@ -221,3 +221,4 @@ Char_TakeHitByKind  # File 2's doubles both amounts on its hardest setting and k
 Char_SlideToDoorSpot  # File 2's own copy differs; not decompiled yet
 Placement_CreateRoomEnemies  # File 2's own copy differs: placement_create_f2.c
 Enemy_LoadTargetPriorities  # File 2's own copy differs; not decompiled yet
+Item_UseOne  # File 2's own copy differs: inventory_10_f2.c

@@ -1,6 +1,6 @@
 # File 2: functions that are left
 
-1,113 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+1,112 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -283,7 +283,7 @@ Items in the room and in the inventory.
 |---|---|---|---|---|
 | `func_0061FFC0` | `game` 0061FFC0 | 57 | [draft](../../src/game/items/items_f2.c#L90) | Handles an item pickup by the kind of the item (the half word at 0x3967D6 + 0x3C a row): kind 0x193 runs Actor\_EnterStepB6, kind 0xA0 also marks the local player, and the kinds 0x2CF4, 0x2B02 and ... |
 | `func_00566280` | `game` 00566280 | 73 | [room_items.c](../../src/game/items/room_items/room_items.c) | Called by Item\_ReloadRoom. Calls Char\_GetItemRoom, ItemSlot\_New, Char\_AddItem |
-| `func_00586650` | `game` 00586650 | 84 | [inventory_10_f2.c](../../src/game/items/inventory/inventory_10_f2.c) | Called by func\_0065DE20. Calls ItemSlot\_TypeInfo, ItemSlot\_SpendCount, func\_00584800 |
+| `ItemSlot_UseUpShots` | `game` 00586650 | 84 | [inventory_10_f2.c](../../src/game/items/inventory/inventory_10_f2.c) | Its name says: ItemSlot UseUpShots |
 | `func_00567390` | `game` 00567390 | 98 | [item_can_take_f2.c](../../src/game/items/room_items/item_can_take_f2.c) | Calls test\_zone\_who\_matches, TimedText\_ShowMode0WithPriority, Item\_CanTake |
 | `func_0057D270` | `game` 0057D270 | 100 | [items_f2.c](../../src/game/items/items_f2.c) | Called by func\_0054C600 |
 | `func_00586DD0` | `game` 00586DD0 | 100 | [inventory_more_near_misses_f2.c](../../src/game/items/inventory/inventory_more_near_misses_f2.c) | Called by Item\_UseOnCharacter. Calls RoomItem\_CountInRoom, Char\_FindItemSlot, Item\_GetDropPoint |
@@ -300,7 +300,7 @@ Items in the room and in the inventory.
 | `test_actor_inventory_resource_predicate_by_selector_candidate` | `game` 00589C10 | 320 | [inventory_flagged_item_positions.c](../../src/game/items/inventory/inventory_flagged_item_positions.c) | Its name says: test actor inventory resource predicate by selector |
 | `consume_actor_content_one_nine_eight_with_parameterized_instance_paths_candidate` | `game` 005C9CE0 | 323 | [item_actions_f2.c](../../src/game/items/item_actions/item_actions_f2.c) | Its name says: consume actor content one nine eight with parameterized instance paths |
 | `func_005C79B0` | `game` 005C79B0 | 329 | [item_actions_pre_use.c](../../src/game/items/item_actions/item_actions_pre_use.c) | Calls Item\_GetCombineKind, Char\_SaveStart, Char\_SendUpdate |
-| `func_005C9740` | `game` 005C9740 | 359 | [item_actions_f2.c](../../src/game/items/item_actions/item_actions_f2.c) | Called by Char\_StepUseItem, func\_0065DE20. Calls Char\_TakeOutItem, Char\_GetHeldWeaponKind, Char\_TidyItems |
+| `Char_ThrowHeldItem` | `game` 005C9740 | 359 | [item_actions_f2.c](../../src/game/items/item_actions/item_actions_f2.c) | Its name says: Char ThrowHeldItem |
 | `func_005C72C0` | `game` 005C72C0 | 444 | [item_actions_pre_use.c](../../src/game/items/item_actions/item_actions_pre_use.c) | Called by Char\_StartCombineItems, func\_005C79B0. Calls ItemSlot\_GetInfo, ItemSlot\_TestFlags, Char\_ItemActionBlocked |
 
 ## Game: not sorted yet
@@ -518,7 +518,7 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `func_006F4E50` | `game` 006F4E50 | 56 | [player_28_f2.c](../../src/game/player/player_28_f2.c) | Called by func\_006F4D40, func\_006F5500. Calls S16\_ClampAbs, Actor\_AdvanceMotionTracks, Crow\_SetMotionCopyF2 |
 | `func_00709C60` | `game` 00709C60 | 56 | [player_28_f2.c](../../src/game/player/player_28_f2.c) | Called by Actor\_PlayThenHide, func\_00709660, func\_00709870. Calls Actor\_StartTrackMotionSet2, Actor\_SetTrackRestartMarks, func\_00709D40 |
 | `func_0055FB50` | `game` 0055FB50 | 59 | [player_3.c](../../src/game/player/player_3.c) | Called by Char\_StepShotEnd, func\_0064D5C0, func\_00650B80. Calls interpolate\_key\_pairs\_and\_mark\_end |
-| `func_00661080` | `game` 00661080 | 59 | [player_near_misses_f2.c](../../src/game/player/player_near_misses_f2.c) | Called by func\_0065DE20 |
+| `classify_actor_action_A2` | `game` 00661080 | 59 | [player_near_misses_f2.c](../../src/game/player/player_near_misses_f2.c) | As in the other game: An action request (kind 1) for action 0xA2 or 0xAD: 3 when the actor's byte 0x54F is not 0x16 (0x3B) or it already runs that action, else 1; 0 for every other request |
 | `func_006FB9F0` | `game` 006FB9F0 | 59 | [player_30_f2.c](../../src/game/player/player_30_f2.c) | Calls Job\_Clear |
 | `func_006FD540` | `game` 006FD540 | 59 | [player_32_f2.c](../../src/game/player/player_32_f2.c) | Calls Actor\_QueueReaction, Camera\_ForceRoomCamera, close\_status\_menu |
 | `func_00701FE0` | `game` 00701FE0 | 59 | [player_22_f2.c](../../src/game/player/player_22_f2.c) | Called by Enemy\_PlayActionMotion, func\_006FE600, func\_006FE7E0. Calls func\_007020D0 |
@@ -572,7 +572,7 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `func_006F2270` | `game` 006F2270 | 93 | [player_37_f2.c](../../src/game/player/player_37_f2.c) | Called by func\_006F2740. Calls find\_signed\_byte, EnemySet\_SetByte40AndSend, build\_previous\_current\_next\_route\_node |
 | `func_0070F1C0` | `game` 0070F1C0 | 93 | [player_36_f2.c](../../src/game/player/player_36_f2.c) | Called by func\_0070B4E0. Calls EvFlag\_PutAsOurs, Net\_ReportHit, Enemy\_SendChangedMessage |
 | `choose_step_3_or_4_by_chance_or_frames` | `game` 0055B8B0 | 94 | [draft](../../src/game/player/player_39_f2.c#L94) | Draft, 2 words off: the original leaves the delay slot of the 130 test empty |
-| `func_00631D60` | `game` 00631D60 | 94 | [player_28_f2.c](../../src/game/player/player_28_f2.c) | Called by update\_held\_item. Calls apply\_owned\_resource\_quantity\_policy, Char\_TakeOutItem, Char\_GetHeldWeaponKind |
+| `func_00631D60` | `game` 00631D60 | 94 | [player_28_f2.c](../../src/game/player/player_28_f2.c) | Called by update\_held\_item. Calls Item\_UseOne, Char\_TakeOutItem, Char\_GetHeldWeaponKind |
 | `func_00700B80` | `game` 00700B80 | 94 | [player_9_f2.c](../../src/game/player/player_9_f2.c) | Calls Actor\_AdvanceMotionTracks, read\_zone\_link\_endpoint, Npc\_PickRouteSpot |
 | `func_0070FAC0` | `game` 0070FAC0 | 94 | [player_30_f2.c](../../src/game/player/player_30_f2.c) | Called by func\_0070B660, func\_0070D230, func\_0070E070. Calls Enemy\_SendChangedMessage |
 | `func_006F7A10` | `game` 006F7A10 | 96 | [player_41_f2.c](../../src/game/player/player_41_f2.c) | Calls Effect\_FindByKind, Task\_Free |
@@ -891,7 +891,6 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `func_00608D70` | `game` 00608D70 | 489 | [shoulder_partner.c](../../src/game/player/shoulder_partner.c) | Calls Char\_GetLinked, Char\_TakeMotionChange, Char\_SaveStart |
 | `func_0061BC80` | `game` 0061BC80 | 493 | [held_and_dragged_f2.c](../../src/game/player/held_and_dragged_f2.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Char\_StartMotion |
 | `Char_UpdateHeadLook` | `game` 00635270 | 883 | [the other game's C](../../src/game/player/player.c#L342) | Where the head looks (mode, from the caller; forced to 0 while hurt (0xBA0 0x8038), and on motions with 0x211 bits 0x18 it is taken as already done): 0 back to the motion's own turn, 1 at the nearest ... |
-| `func_0065DE20` | `game` 0065DE20 | 1,359 | [send_char_update.c](../../src/game/player/send_char_update.c) | Calls Npc\_FindInUseByModel, get\_actor\_d90\_unsigned\_halfword, Actor\_StartPushTo |
 
 ## Game: rooms
 

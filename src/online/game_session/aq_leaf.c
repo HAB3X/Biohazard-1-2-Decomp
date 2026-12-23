@@ -70,7 +70,8 @@ void send_peer_action_result_message(int a, u8 b, u8 c) {
     enqueue_outgoing_net_message(7, m, 0, 4);
 }
 
-/* Hands each gameplay update bundled in msg (after its 4-byte header, each padded to a whole word) to func_0064D140.
+/* Hands each gameplay update bundled in msg (after its 4-byte header, each padded to a whole word) to
+   Char_ReceiveUpdate.
    File 1 JP/US + File 2 only. */
 void unpack_bundled_messages(s32 a, u8 *msg) {
     s32 n;
@@ -82,7 +83,7 @@ void unpack_bundled_messages(s32 a, u8 *msg) {
     while (n > 0) {
         s32 len = p[1];
 
-        func_0064D140(a, p, 0);
+        Char_ReceiveUpdate(a, p, 0);
         len = (len + 3) / 4 * 4;
         n -= len;
         p += len;

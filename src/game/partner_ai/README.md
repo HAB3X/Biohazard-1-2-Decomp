@@ -385,7 +385,7 @@ Drafts that do not match the game yet: `choose_weighted_admitted_room_node`, `es
 | `change_single_actor_current_item` | Takes item in hand: puts the old one back, makes the new one ours and loads its weapon |
 | `should_stop_item_partner_action` | Whether to switch weapons: nothing usable in hand, or the enemy within the character's range |
 | `apply_item_partner_operation` | ItemSlot_MovePairQuantity of the item in hand with item; 3 also runs Char_LetGoOfItem |
-| `repeat_item_operation_bounded` | Runs func_00581A00 on the item in hand up to n times (2: the item is used up); 1 when it did anything |
+| `repeat_item_operation_bounded` | Runs Item_UseOne on the item in hand up to n times (2: the item is used up); 1 when it did anything |
 | `combine_item_with_partner` | Combines item with at (ItemSlot_CombinePair; 2: its owner gives it up first); 1 when it did, noted in unkD92 |
 
 Drafts that do not match the game yet: `combine_char_specific_items`.

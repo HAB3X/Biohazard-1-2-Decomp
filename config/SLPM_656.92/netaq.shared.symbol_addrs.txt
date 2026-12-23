@@ -114,7 +114,7 @@ D_008B910C = 0x0086BDBC;
 CNFile = 0x0035FA80;
 Map_FindLabel = 0x00594740;
 Net_RecvFlagMsg = 0x0065CCD0;
-func_0064D140 = 0x0065DE20;
+Char_ReceiveUpdate = 0x0065DE20;
 // File 2 addresses of symbols shared C names, read from File 2's code (online branch)
 D_002F88B6 = 0x00308076;
 // src: BEHAVIOUR GameState+0x1D: our player number, indexes the players

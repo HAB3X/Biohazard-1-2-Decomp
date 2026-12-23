@@ -155,7 +155,7 @@ typedef struct {
     u8 object;
     s8 x;
     s8 y;
-    s8 unk3;            /* File 2 only */
+    u8 unk3;            /* File 2 only */
 } CharPushMsg;
 
 /* Kind 10: what it carries, with two bytes more. */
@@ -167,8 +167,8 @@ typedef struct {
 /* Kind 11: what it says. */
 typedef struct {
     s32 entry;
-    s16 listener;
-    s16 listenerPlayer;
+    u16 listener;
+    u16 listenerPlayer;
     s8 picked;
     s8 infected;        /* its virus stands at 90% or more */
     s8 cmd;
@@ -182,27 +182,30 @@ typedef struct {
     s16 hp;
 } CharHealthMsg;
 
+/* A message's part of its own, by kind. */
+typedef union {
+    CharStateMsg state;
+    CharPlaceMsg place;
+    CharDoorMsg door;
+    CharPickUpMsg pickUp;
+    CharHitMsg hit;
+    CharMoveMsg move;
+    CharItemMsg item;
+    CharJointMsg joint;
+    CharPushMsg push;
+    CharCarryMsg carry;
+    CharTalkMsg talk;
+    CharHealthMsg health;
+    u8 items[4];        /* kinds 12 and 15 */
+    u8 data[0x3C];
+} CharUpdateData;
+
 typedef struct {
     u8 kind;
     u8 len;
     u8 unk2;
     u8 unk3;
-    union {
-        CharStateMsg state;
-        CharPlaceMsg place;
-        CharDoorMsg door;
-        CharPickUpMsg pickUp;
-        CharHitMsg hit;
-        CharMoveMsg move;
-        CharItemMsg item;
-        CharJointMsg joint;
-        CharPushMsg push;
-        CharCarryMsg carry;
-        CharTalkMsg talk;
-        CharHealthMsg health;
-        u8 items[4];    /* kinds 12 and 15 */
-        u8 data[0x3C];
-    } u;
+    CharUpdateData u;
 } CharUpdateMsg;        /* 0x40 */
 
 #endif

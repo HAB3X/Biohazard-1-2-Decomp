@@ -54,7 +54,7 @@ void Enemy_RunKnockbacks();
 void Scissortail_BuildMatrixAndMove(Thing *t);
 void Scissortail_PitchToSlope(Thing *t);
 s16 heading_to_target_aligned(void *v, f32 *target);
-s8 func_00581A00(s32 item, DrawObjFull *o);
+s8 Item_UseOne(s32 item, DrawObjFull *o);
 void Char_TidyItems(DrawObjFull *o);
 void Scissortail_SetAction(Thing *t, s32 act, s32 step);
 void request_spatial_actor_sound_bank12(Thing *t, s32 a, s32 b);
@@ -446,7 +446,7 @@ s32 apply_item_use_result(DrawObjFull *o, s32 item) {
     if ((u8)item == 0) {
         return 0;
     }
-    result = func_00581A00(item, o);
+    result = Item_UseOne(item, o);
     if (is_locally_controlled_actor(o) == 1 && result != 0) {
         D_00389695[0] = 1;
         if (gWeapons[(u16)o->weaponKind].flags & 0x10) {

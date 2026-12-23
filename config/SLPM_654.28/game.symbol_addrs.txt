@@ -3052,9 +3052,6 @@ Item_SwapRoomItemAndLog = 0x005C4730; // type:func
 Item_PickUpFromRoom = 0x005C4900; // type:func
 // src: COMMUNITY unverified community label (high)
 swap_owned_resource_contents_with_peer_claims_and_authority_reporting_candidate = 0x005C4B00; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-// src: COMMUNITY unverified community label (high)
-consume_current_actor_resource_with_cross_room_and_parameterized_instance_paths_candidate = 0x005C4FB0; // type:func
 // src: COMMUNITY unverified community label (high)
 consume_actor_content_one_nine_eight_with_parameterized_instance_paths_candidate = 0x005C5560; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -9457,3 +9454,9 @@ Char_SteerPair = 0x005F61C0; // type:func
 Char_StepReload = 0x00642780; // type:func
 // src: BEHAVIOUR loads one item with another, both picked on the item screen
 Char_StepCombineItems = 0x00643B50; // type:func
+// src: BEHAVIOUR takes over a character update message from another machine (the counterpart of Char_SendUpdate)
+Char_ReceiveUpdate = 0x0064D140; // type:func
+// src: BEHAVIOUR throws the item in a character's hand (Shot_Fire with an upward push), and takes it out of the hand
+Char_ThrowHeldItem = 0x005C4FB0; // type:func
+// src: BEHAVIOUR uses up one of an item slot whose type has flag 1 (ItemSlot_TakeUseCost says how), the slot too when its last one is gone
+Item_UseOne = 0x00581A00; // type:func

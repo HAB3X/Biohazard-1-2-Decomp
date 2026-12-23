@@ -33,7 +33,7 @@ void Log_EventRecordWithValues();
 /* Uses up one of a carried item whose type has flag 1, as func_00586CC0 answers. Returns 0 nothing done, 1 done, 2 the
    last one is gone, 3 for func_00586CC0's answer 3; flag 0x40 marks an empty slot.
    File 2 only. */
-s8 apply_owned_resource_quantity_policy(s32 slot, s32 mode) {
+s8 Item_UseOne(s32 slot, s32 mode) {
     s32 tf;
     s16 cnt;
     s32 r = 0;

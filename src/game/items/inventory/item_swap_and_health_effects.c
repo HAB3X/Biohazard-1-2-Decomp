@@ -119,6 +119,7 @@ s32 Item_SwapHeldWithRoomItem(u8 item, u8 held) {
     return result;
 }
 
+/* NOT USED BY FILE 2: its own is in game/items/inventory/inventory_10_f2.c. */
 /* For an item slot in use with an owner: runs the cost update when its type has flag 1, takes one off the count when
    the
    update says 1, uses the slot up when the count has run out and the type has flag 0x40000. Returns 0, 1 (used), 2
@@ -126,7 +127,7 @@ s32 Item_SwapHeldWithRoomItem(u8 item, u8 held) {
    up) or 3 (the update said 3).
    File 1 only. */
 /* match: K&R parameters, so the u8 item reaches ItemSlot_UseUp unmasked. */
-s8 func_00581A00(item, user)
+s8 Item_UseOne(item, user)
 u8 item;
 DrawObjFull *user;
 {
@@ -164,7 +165,7 @@ DrawObjFull *user;
 }
 
 /* NOT USED BY FILE 2: its own is in game/items/inventory/inventory_10_f2.c. */
-/* As func_00581A00 for the item types with an effect (flags 4, 8 or 0x40 give the effect call; the result 4 counts as 2
+/* As Item_UseOne for the item types with an effect (flags 4, 8 or 0x40 give the effect call; the result 4 counts as 2
    used up),
    and a local actor hears the item sound (trigger_scenario_event) when anything happened.
    File 1 only. */

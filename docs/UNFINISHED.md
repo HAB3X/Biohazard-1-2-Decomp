@@ -1,6 +1,6 @@
 # What is left to do
 
-**1,514 functions are unfinished: 401 in File 1 and 1,113 in File 2.** 389 of them have C to start from: a draft, or the other game's version. A function both games use counts once for each.
+**1,512 functions are unfinished: 400 in File 1 and 1,112 in File 2.** 389 of them have C to start from: a draft, or the other game's version. A function both games use counts once for each.
 
 **The game's own code is open to everyone.** Pick anything below, open an issue that names it so that nobody does it
 twice, and follow [Decompiling a function](DECOMPILING.md).
@@ -16,7 +16,7 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 
 | Program | Left in File 1 | Left in File 2 |
 |---|---|---|
-| GAME.BIN (`game`) | 315 of 4,558 | 1,013 of 5,253 |
+| GAME.BIN (`game`) | 314 of 4,558 | 1,012 of 5,253 |
 | the main executable (`main`) | 43 of 5,174 | 45 of 5,267 |
 | NETWK.BIN (`netwk`) | 21 of 2,385 | 24 of 2,395 |
 | DEMO.BIN (`demo`) | 5 of 171 | 11 of 311 |
@@ -39,8 +39,8 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Game: items | [13](unfinished/file1.md#game-items) | [21](unfinished/file2.md#game-items) | 7 | 243 | 51% |
 | Game: not sorted yet | [64](unfinished/file1.md#game-not-sorted-yet) | [149](unfinished/file2.md#game-not-sorted-yet) | 44 | 784 | 34% |
 | Game: other characters | [1](unfinished/file1.md#game-other-characters) | [14](unfinished/file2.md#game-other-characters) | 4 | 233 | 36% |
-| Game: partner ai | [4](unfinished/file1.md#game-partner-ai) | [4](unfinished/file2.md#game-partner-ai) | 8 | 302 | 62% |
-| Game: player | [89](unfinished/file1.md#game-player) | [395](unfinished/file2.md#game-player) | 54 | 1,427 | 34% |
+| Game: partner ai | [4](unfinished/file1.md#game-partner-ai) | [4](unfinished/file2.md#game-partner-ai) | 8 | 302 | 63% |
+| Game: player | [88](unfinished/file1.md#game-player) | [394](unfinished/file2.md#game-player) | 54 | 1,428 | 34% |
 | Game: rooms | [18](unfinished/file1.md#game-rooms) | [47](unfinished/file2.md#game-rooms) | 28 | 278 | 27% |
 | Game: scripts | [11](unfinished/file1.md#game-scripts) | [67](unfinished/file2.md#game-scripts) | 10 | 512 | 39% |
 | Game: sound | 0 | [15](unfinished/file2.md#game-sound) | 0 | 42 | 57% |
@@ -64,7 +64,7 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Menus: title screen | [3](unfinished/file1.md#menus-title-screen) | [4](unfinished/file2.md#menus-title-screen) | 4 | 185 | 45% |
 | Online: connection | [1](unfinished/file1.md#online-connection) | [1](unfinished/file2.md#online-connection) | 1 | 311 | 95% |
 | Online: disc check | 0 | [1](unfinished/file2.md#online-disc-check) | 1 | 8 | 0% |
-| Online: game session | 0 | [1](unfinished/file2.md#online-game-session) | 1 | 81 | 33% |
+| Online: game session | 0 | [1](unfinished/file2.md#online-game-session) | 1 | 81 | 35% |
 | Online: game session, keeping players in step | [2](unfinished/file1.md#online-game-session-keeping-players-in-step) | [12](unfinished/file2.md#online-game-session-keeping-players-in-step) | 2 | 53 | 28% |
 | Online: lobby, chat | [1](unfinished/file1.md#online-lobby-chat) | [1](unfinished/file2.md#online-lobby-chat) | 2 | 24 | 46% |
 | Online: lobby, keyboard | [2](unfinished/file1.md#online-lobby-keyboard) | [2](unfinished/file2.md#online-lobby-keyboard) | 2 | 119 | 95% |
@@ -79,7 +79,7 @@ to understand the game.
 
 A shared function that both games build counts once under *Finished C*.
 
-Over the whole game: 6,086 of the games' own 12,219 finished functions are readable (49.8%).
+Over the whole game: 6,089 of the games' own 12,220 finished functions are readable (49.8%).
 
 To search this list on your own computer, without a disc: `python3 -I tools/todo.py enemies`.
 

@@ -1381,6 +1381,12 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 | `Actor_EnterStepB6` | Puts the character into step 0xB6 of action 1, saves where it starts and sends its state (message kind 1); it is not in the table, func_0061FFC0 calls it ... |
 | `Action1_RunStep12` | File 1 only |
 
+### [receive_char_update.c](receive_char_update.c)
+
+| Function | What it does |
+|---|---|
+| `Char_ReceiveUpdate` | Takes over a message another machine sent about character number `from` (1 to 4) or an NPC it runs, by kind: 1 its whole state, 2 where it is, 3 the door it ... |
+
 ### [recovery_prompt_f1.c](recovery_prompt_f1.c)
 
 **File 1 only.**

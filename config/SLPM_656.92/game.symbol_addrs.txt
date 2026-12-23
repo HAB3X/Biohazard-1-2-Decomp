@@ -26,8 +26,6 @@ resolve_resource_byte_id_table16 = 0x00550750; // type:func guess
 start_motion_on_all_tracks_set_two = 0x0055E740; // type:func
 // src: COMMUNITY unverified community label (probable)
 set_first_matching_record2e = 0x0057D660; // type:func guess
-// src: COMMUNITY unverified community label (high)
-apply_owned_resource_quantity_policy = 0x00586500; // type:func guess
 // src: BEHAVIOUR sets step 1, clears its counters, gives the character reaction 5
 InteractionJob_BeginAtStep1 = 0x0058FE70; // type:func
 // src: COMMUNITY unverified community label (probable)
@@ -2240,3 +2238,13 @@ Char_LoadWhileHeld = 0x00648FB0; // type:func
 Char_LoadWhileHeldB = 0x006490D0; // type:func
 // src: TWIN File 2 copy of advance_item_use_motion_c: the same for other parts of Char_StepReload
 Char_LoadWhileHeldC = 0x006491F0; // type:func
+// src: TWIN f1 Char_ReceiveUpdate
+Char_ReceiveUpdate = 0x0065DE20; // type:func
+// src: BEHAVIOUR takes n rounds from a weapon's slot, and marks it empty (flag 0x40) when none are left
+ItemSlot_UseUpShots = 0x00586650; // type:func
+// src: TWIN f1 Char_ThrowHeldItem
+Char_ThrowHeldItem = 0x005C9740; // type:func
+// src: TWIN f1 classify_actor_action_A2
+classify_actor_action_A2 = 0x00661080; // type:func
+// src: TWIN f1 Item_UseOne
+Item_UseOne = 0x00586500; // type:func

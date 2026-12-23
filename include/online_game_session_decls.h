@@ -54,7 +54,7 @@ extern u8 D_00825A10[][0xAC];
 void CngNetPS2ModuleBootInitialize();
 u8 *CngNetAQcommandExec();
 int CngNetAQSessionCheck();
-void func_0064D140(s32, u8 *, s32);
+void Char_ReceiveUpdate();
 extern u8 D_0023B9B0[8]; /* two IPv4 addresses */
 extern f32 D_0023C274;
 extern s8 D_0048C006[];

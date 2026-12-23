@@ -20,7 +20,7 @@ extern s16 D_006F17B8[][16];
 #endif
 
 s32 Char_TakeMotionChange(DrawObjFull *o);
-s8 Char_UseItem(DrawObjFull *o, u8 mode, u8 item, u8 other, u8 holder);
+s8 Char_UseItem(DrawObjFull *o, u8 mode, u8 item, u8 other, s16 holder);
 ItemInfo *ItemSlot_GetInfo(u8 i);
 ItemObj *ItemSlot_ShowInHand(u8 i);
 s16 Char_GetHeldWeaponKind(DrawObjFull *o);

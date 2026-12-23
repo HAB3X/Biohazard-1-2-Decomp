@@ -49,7 +49,7 @@ Built into GAME.BIN, NETAQ.BIN. A file whose name ends in `_f1` or `_f2` is for 
 | Function | What it does |
 |---|---|
 | `send_peer_action_result_message` | Sends message 0 (7 bytes) from this console's player: three values |
-| `unpack_bundled_messages` | Hands each gameplay update bundled in msg (after its 4-byte header, each padded to a whole word) to func_0064D140 |
+| `unpack_bundled_messages` | Hands each gameplay update bundled in msg (after its 4-byte header, each padded to a whole word) to Char_ReceiveUpdate |
 | `func_00820F20` | 1 when this console is the session's host: receive_session_packets sets D_00825CF5 when the library says so |
 | `func_00820F30` | Empty |
 | `apply_room_table_update` | Applies the room table update a message carries: each 5-byte entry names a room and gives its four players |
