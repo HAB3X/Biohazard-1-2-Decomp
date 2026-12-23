@@ -151,7 +151,7 @@ void Msg_MarkPlayerAcknowledged(s32 player, u16 *rec) {
             D_00755BA0[slot] |= 1;
             return;
         }
-        for (bit = 1; bit < D_24AFCC; bit++) {
+        for (bit = 1; bit < (s32)gCharacterCount; bit++) {
             if (!(D_00755BA0[slot] & (1 << bit))) {
                 D_00755BA0[slot] |= 1 << bit;
                 return;

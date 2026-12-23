@@ -121,7 +121,7 @@ void GamePhase_WaitForOnlinePlayers(void) {
             *(u8 *)&D_0023BEA0->unk62 = 0xFF;
             for (i = 0; i < 4; i++) {
                 for (j = 2; j >= 0; j--) {
-                    D_825400[i * 3 + j] = 0xFF;
+                    gPeerCharacters[i * 3 + j] = 0xFF;
                 }
             }
         }

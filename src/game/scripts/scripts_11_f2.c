@@ -64,7 +64,6 @@ extern NpcRecord gNpcRecords[];
 s32 Char_FindItemSlot(ActorF2 *a, u16 id, u8 who);
 s32 Char_IsOutOfGame(DrawObjFull *p, s32 a);
 void Player_LeaveRoomTemporarily(DrawObjFull *p);
-extern s32 D_0023BE14;      /* players in the game */
 void func_006634C0(s32 id, s32 a);
 
 typedef struct {
@@ -75,7 +74,7 @@ typedef struct {
     s32 flag; /* 0x08 */
 } ScriptOpArgs;
 
-extern u32 D_24AFCC;
+extern u32 gCharacterCount;
 u8 *Char_Get(s32 kind, s32 id);
 extern u16 D_47C806[];      /* gPlayers[0].unkAD6 */
 
@@ -231,7 +230,7 @@ s32 Script_SendOutLocalPlayer(u32 *args) {
 s32 Script_SetAllPlayersForm(u8 *p) {
     s32 i;
     u8 v = *p;
-    s32 n = D_0023BE14;
+    s32 n = gCharacterCount;
 
     for (i = 0; i < n; i++) {
         gPlayers[i].form = v;
@@ -374,7 +373,7 @@ s32 Scr_FlagIfCharacterIn(ScriptOpArgs *op) {
     flag = op->flag;
     kind = op->kind;
     id = op->id;
-    for (i = 0; i < D_24AFCC; i++) {
+    for (i = 0; i < gCharacterCount; i++) {
         rec = Char_Get(2, Char_GetHitterIndex(&gPlayers[i]));
         if (rec != NULL && rec[3] == kind && rec[4] == id) {
             EvFlag_PutAsOurs(flag, 1);
@@ -674,6 +673,35 @@ void Thanatos_SetTurnToPoint(Thing *t, Vec3 *target, s16 frames) {
         t->turnStep = speed;
         t->timer0 = diff / speed;
     }
+}
+
+/* Whether the Thanatos should let go of its target (gThanatosTarget): a player or NPC that is out of the game, has bit
+   0x400 or 8 of 0xBB8, or is in motion kind 0xA; with any other target, whether the actor's flag 0xC4A is 0.
+   Caterpillar_ShouldDropTarget for the Thanatos's target.
+   File 2 only. */
+s32 func_006D2460(ActorF2 *a) {
+    ActorF2 *t;
+
+    t = (ActorF2 *)gThanatosTarget;
+    switch (t->type) {
+    case ACTOR_TYPE_PLAYER:
+    case ACTOR_TYPE_NPC:
+        if (Char_IsOutOfGame((DrawObjFull *)t, 0) == 0) {
+            t = (ActorF2 *)gThanatosTarget;
+            if (!(t->unkBB8 & 0x400)) {
+                if (t->motionKind != 0xA && !(t->unkBB8 & 8)) {
+                    break;
+                }
+            }
+        }
+        return 1;
+    default:
+        if (a->unkC4A == 0) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
 }
 
 /* 1 while the Thanatos's target (gThanatosTarget) is a player or NPC who is in the game, without bit 0x400 or 8 of

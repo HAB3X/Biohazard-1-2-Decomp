@@ -44,7 +44,7 @@ extern SpeedRow gEnemySpeedsColumn1[];
 s32 func_006511E0(Thing *t);
 void Char_SaveStart(Thing *t);
 void Crow_SetMotionCopyF2(Thing *t, s32 motion, f32 start);
-void func_006F6CE0(Thing *t);
+void Enemy_PickNextIdleStep(Thing *t);
 
 void Actor_ApplyRootMotion(Thing *t);
 
@@ -290,7 +290,7 @@ void load_spawn_table_and_place_actors(s32 *table) {
 
     D_24AFC8 = table[0];
     flMemcpy(D_48EC70, &table[1], D_24AFC8 << 5);
-    for (i = 0; (u32)i < D_24AFCC; i++) { /* match: the cast keeps the loop test on the unsigned count */
+    for (i = 0; (u32)i < gCharacterCount; i++) { /* match: the cast keeps the loop test on the unsigned count */
         actor = &gPlayers[i];
         if (actor->active != 0) {
             entry = (u8 *)&D_0048AC10 + i * 3;
@@ -522,8 +522,8 @@ void Enemy_StartMotionBlended(Thing *t, s32 motion) {
     Actor_AdvanceMotionTracks(t, 1.0f);
 }
 
-/* Idles with motion 0 for a random number of loops, then picks the next idle step (func_006F6CE0). Once it has a
-   target, or its countdown unk12 runs, it goes after it (Enemy_GoAfterTarget): at once for the countdown, after a
+/* Idles with motion 0 for a random number of loops, then picks the next idle step (Enemy_PickNextIdleStep). Once it has
+   a target, or its countdown unk12 runs, it goes after it (Enemy_GoAfterTarget): at once for the countdown, after a
    short wait
    for the target.
    File 2 only. */
@@ -546,7 +546,7 @@ void Enemy_IdleLookout(Thing *t) {
             n = t->timer1 - 1;
             t->timer1 = n;
             if (n < 0) {
-                func_006F6CE0(t);
+                Enemy_PickNextIdleStep(t);
             }
             break;
         }
@@ -574,8 +574,9 @@ void Enemy_IdleLookout(Thing *t) {
     }
 }
 
-/* Idles with motion 1 once, then picks the next idle step (func_006F6CE0). Once it has a target, or its countdown unk12
-   runs, it goes after it (Enemy_GoAfterTarget): at once for the countdown, after a short wait for the target.
+/* Idles with motion 1 once, then picks the next idle step (Enemy_PickNextIdleStep). Once it has a target, or its
+   countdown unk12 runs, it goes after it (Enemy_GoAfterTarget): at once for the countdown, after a short wait for the
+   target. File 2 only.
    File 2 only. */
 void Enemy_IdleLookout2(Thing *t) {
     s16 n;
@@ -592,7 +593,7 @@ void Enemy_IdleLookout2(Thing *t) {
             break;
         }
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
-            func_006F6CE0(t);
+            Enemy_PickNextIdleStep(t);
             break;
         }
         if (Enemy_PickTarget(t, 0xFA)) {
@@ -619,8 +620,8 @@ void Enemy_IdleLookout2(Thing *t) {
     }
 }
 
-/* Idles with motion 6 for a random number of loops, then picks the next idle step (func_006F6CE0). Once it has a
-   target, or its countdown unk12 runs, it goes after it (Enemy_GoAfterTarget): at once for the countdown, after a
+/* Idles with motion 6 for a random number of loops, then picks the next idle step (Enemy_PickNextIdleStep). Once it has
+   a target, or its countdown unk12 runs, it goes after it (Enemy_GoAfterTarget): at once for the countdown, after a
    short wait
    for the target.
    File 2 only. */
@@ -643,7 +644,7 @@ void Enemy_IdleLookout3(Thing *t) {
             n = t->timer1 - 1;
             t->timer1 = n;
             if (n < 0) {
-                func_006F6CE0(t);
+                Enemy_PickNextIdleStep(t);
             }
             break;
         }
@@ -775,7 +776,7 @@ void Enemy_AppearAndSpin(Thing *t) {
 /* Saves the actor's action and picks the next substate of action 1: one of the other two in its D_0074ECE0 row (by
    unkB9F), or 9 when the substate was 7 or more.
    File 2 only. */
-void func_006F6CE0(Thing *t) {
+void Enemy_PickNextIdleStep(Thing *t) {
     s8 i;
 
     t->prevAct[0] = t->act[0];

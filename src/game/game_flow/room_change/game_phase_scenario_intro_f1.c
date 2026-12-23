@@ -149,12 +149,12 @@ void GamePhase_ScenarioIntro(void) {
         Msg_RunFrame();
         if (get_session_mode_byte() == 1) {
             n = 0;
-            for (i = 0; i < D_0023BE14; i++) {
+            for (i = 0; i < gCharacterCount; i++) {
                 if (g->unkCB & (1 << i)) {
                     n++;
                 }
             }
-            if (n == D_0023BE14) {
+            if (n == gCharacterCount) {
                 Movie_Destroy();
                 stop_three_stream_channels();
                 break;
@@ -191,13 +191,13 @@ s32 IsMarkInGame(void) {
 
     if (get_session_mode_byte() == 1) {
         for (i = 0; i < 4; i++) {
-            if (D_00825400[i][0] == CHARACTER_MARK) {
+            if (gPeerCharacters[i][0] == CHARACTER_MARK) {
                 return 1;
             }
         }
         return 0;
     }
-    for (i = 0; i < D_0023BE14; i++) {
+    for (i = 0; i < gCharacterCount; i++) {
         if (gPlayers[i].character == CHARACTER_MARK) {
             return 1;
         }

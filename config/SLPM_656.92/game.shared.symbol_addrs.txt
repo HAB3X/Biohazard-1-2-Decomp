@@ -3605,7 +3605,8 @@ D_00707D78 = 0x0074CAF8;
 D_00707E90 = 0x0074CC10;
 D_00707EBE = 0x0074CC3E;
 D_00708460 = 0x0074CCB0;
-D_00708478 = 0x0074CCC8;
+// src: BEHAVIOUR by character kind, the room-script thread that player runs (Script_StartPlayerThreads, Script_RunForAllPlayers) (read-names)
+gPlayerScriptThreads = 0x0074CCC8;
 gScriptOpHandlersPerPlayer = 0x0074CCE0;
 D_00709230 = 0x0074DA80;
 D_00709250 = 0x0074DAB0;
@@ -3706,7 +3707,8 @@ D_0070DDB8 = 0x00755208;
 D_0070DDD0 = 0x00755220;
 D_0070DDE8 = 0x00755238;
 jtbl_0070E080 = 0x00755390;
-D_0070E280 = 0x00755900;
+// src: BEHAVIOUR Prompt_CachePromptStrings stores ten text pointers; Prompt_StartChoice recolours them and display_two_cached_confirmation_strings draws them (read-names)
+gPromptStrings = 0x00755900;
 D_0070E284 = 0x00755904;
 D_0070E2A4 = 0x00755924;
 D_0070E2B0 = 0x00755930;
@@ -3800,7 +3802,8 @@ D_00719574 = 0x0075FB74;
 D_00719578 = 0x0075FB78;
 D_00719590 = 0x0075FB90;
 D_007195A4 = 0x0075FBA4;
-D_00719628 = 0x0075FC28;
+// src: BEHAVIOUR one bit per timer, set while it runs: Scr_IfTimerRunning and TalkCond_TimerRunning test it, set_bit_in_719628 and clear_bit_in_719628 change it (read-names)
+gTimerRunningBits = 0x0075FC28;
 D_00719668 = 0x0075FC68;
 D_00719F00 = 0x00760500;
 D_00719F80 = 0x00760580;
@@ -4032,7 +4035,8 @@ D_00363950 = 0x003650D0;
 D_0036397C = 0x003650FC;
 D_003639B0 = 0x00365130;
 D_00363BB0 = 0x00365330;
-D_003839B0 = 0x00385130;
+// src: BEHAVIOUR the 16 event messages queued: Msg_Queue writes at gMsgQueueWritePos, Msg_ShowNext reads the next, Msg_ClearQueue clears it (read-names)
+gMsgQueue = 0x00385130;
 D_003839B2 = 0x00385132;
 D_003839B4 = 0x00385134;
 D_003839B6 = 0x00385136;
@@ -4190,7 +4194,8 @@ gScriptCounters = 0x00491268;
 gGame = 0x004912A0;
 // src: BEHAVIOUR body: applies the actor matrix to the sphere centre; called by Players_Update (review-49)
 Character_TurnSphereCentre = 0x00349E10; // type:func
-D_0048BFA0 = 0x004912E0;
+// src: BEHAVIOUR script ops 0xA4 and 0xA5 set and clear its bits (SCR_OP_SET_EXTENDED_FLAG_BIT; docs/SCRIPT_OPCODES.md) (read-names)
+gExtendedFlags = 0x004912E0;
 D_0048C074 = 0x004913D4;
 D_0048CD00 = 0x00492060;
 D_0048CD04 = 0x00492064;
@@ -4241,7 +4246,8 @@ D_00470924 = 0x00475074;
 gScriptGlobalMask = 0x004900FC;
 D_0048AEA4 = 0x00490104;
 D_0048AEA7 = 0x00490107;
-D_0048BDE0 = 0x00491144;
+// src: BEHAVIOUR Map_ShowLevel sets a level's bit and Map_IsLevelShown tests it; saved with the suspended game (read-names)
+gShownMapLevels = 0x00491144;
 D_0048BE14 = 0x00491178;
 // src: BEHAVIOUR GameState+0x1D: our player number, indexes the players
 gGamePlayerNo = 0x004912BD;
@@ -4456,7 +4462,8 @@ D_0023BD8C = 0x0024AF44;
 D_0023BDDC = 0x0024AF94;
 // src: BEHAVIOUR list of the NPCs in use
 gNpcList = 0x0024AFBC;
-D_0023BE14 = 0x0024AFCC;
+// src: BEHAVIOUR game_start.c sets it to the selection's players plus partners; its users loop over gPlayers up to it (read-names)
+gCharacterCount = 0x0024AFCC;
 // src: BEHAVIOUR scripts_room_script_online.c comment: the player it runs as, 1-based (0: the scene); set to o->kind + 1 before a script thread runs
 gScriptPlayerNo = 0x0024B274;
 D_00341EB0 = 0x00341EB0;
@@ -4554,7 +4561,8 @@ D_0048BF9A = 0x004912DA;
 gMsgPlayerAcks = 0x004912DE;
 D_0048BFC2 = 0x00491302;
 D_0048C029 = 0x0049136D;
-D_825400 = 0x007D7680;
+// src: BEHAVIOUR netaq: per online player, character, costume and model; save_players_to_boot_info copies them, IsMarkInGame looks for CHARACTER_MARK (read-names)
+gPeerCharacters = 0x007D7680;
 // src: BEHAVIOUR body: loops flFlip(0) the given number of frames, then stores the vblank counter; called to draw the loading picture
 Frame_RunSystemFrames = 0x001BA2A0; // type:func
 // src: BEHAVIOUR the symbol list already has this name
@@ -5937,3 +5945,12 @@ MsgPlay_StartDueCues = 0x005C3440; // type:func
 D_0023A948 = 0x00249830;
 GammaHunter_ApplyRootMotion = 0x00582A40; // type:func
 GiantBee_PickAttackNearPoint = 0x006AA0B0; // type:func
+Char_ChooseActionStopping = 0x006210D0; // type:func
+Thanatos_OpenAndCrossDoor = 0x006D3330; // type:func
+D_00709504 = 0x0074DD64;
+D_007092A0 = 0x0074DB00;
+AlphaHunter_Update = 0x005EA0E0; // type:func
+D_006DAE20 = 0x0071CE80;
+D_006DAE10 = 0x0071CE58;
+D_0023AB1C = 0x00249B04;
+D_0023AB20 = 0x00249B08;

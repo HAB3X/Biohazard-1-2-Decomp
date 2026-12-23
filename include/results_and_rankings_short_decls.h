@@ -46,7 +46,7 @@ extern u8 gNetFrontAwaitedRequest[];
 extern s8 gNetFrontStep3[];
 extern s8 gNetFront[];
 extern u8 gBrowserKeepAccount;
-extern u32 D_003065F4[];
+extern u32 gScreenWorkMem[];
 extern s8 D_0062E777[];
 extern u8 D_00306645[];
 s8 SoftKeyboard_alive_check(void);

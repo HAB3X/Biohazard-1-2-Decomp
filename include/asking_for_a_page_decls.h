@@ -11,7 +11,7 @@ extern char *D_0023C098; /* the account: its user ID, and at 0x11 its connection
 s32 BrowserForm_Add(char *name, char *value);
 extern char D_008B5BCC[]; /* MmbbData.sessionUrl */
 #ifdef VERSION_F2
-extern u8 f2_D_0024B328;        /* cleared when a browser request answers, set while idle */
+extern u8 gBrowserAwaitingAnswer;        /* cleared when a browser request answers, set while idle */
 #endif
 
 #endif

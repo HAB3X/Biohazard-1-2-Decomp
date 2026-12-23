@@ -42,7 +42,7 @@ void Char_SaveStart(DrawObjFull *o);
 
 /* from player_28_f2.c */
 void Enemy_StartMotionLayers(Thing *t, s16 id, f32 start, f32 blend);
-void func_0057CC60(Thing *t, s16 id, f32 start, f32 blend);
+void Enemy_StartMotionF2(Thing *t, s16 id, f32 start, f32 blend);
 
 /* from player_26_f2.c */
 void Enemy_StartMotionOnTrackF2(Thing *t, s16 idx, s8 layer, f32 start, f32 blend);

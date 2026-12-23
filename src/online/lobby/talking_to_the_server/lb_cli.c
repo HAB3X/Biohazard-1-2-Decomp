@@ -90,34 +90,34 @@ void CallBack_Event_RoomCapacity(void) {
     cnLBS_Get_RoomJoinInfo(room, &info->ri[0], &info->ri[1], &info->ri[2], &info->ri[3], &info->ri[4]);
 }
 
-/* True when the lobby was entered in a way (D_008B90A5) that level lets through: 1 only way 1, 2 ways 1 and 3, 3 all
-   three. The lobby shows the server's top information by this, with the level that comes with it.
+/* True when the lobby was entered in a way (gLobbyEntryKind) that level lets through: 1 only way 1, 2 ways 1 and 3, 3
+   all three. The lobby shows the server's top information by this, with the level that comes with it.
    File 1 JP/US + File 2 only. */
 s32 check_top_information_level(s32 level) {
     switch (level & 0xFF) {
     case 0:
         return 0;
     case 1:
-        if (D_008B90A5[0] == 1) {
+        if (gLobbyEntryKind[0] == 1) {
             return 1;
         }
         break;
     case 2:
-        if (D_008B90A5[0] == 1) {
+        if (gLobbyEntryKind[0] == 1) {
             return 1;
         }
-        if (D_008B90A5[0] == 3) {
+        if (gLobbyEntryKind[0] == 3) {
             return 1;
         }
         break;
     case 3:
-        if (D_008B90A5[0] == 1) {
+        if (gLobbyEntryKind[0] == 1) {
             return 1;
         }
-        if (D_008B90A5[0] == 3) {
+        if (gLobbyEntryKind[0] == 3) {
             return 1;
         }
-        if (D_008B90A5[0] == 2) {
+        if (gLobbyEntryKind[0] == 2) {
             return 1;
         }
         break;

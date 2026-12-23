@@ -55,10 +55,9 @@ static inline s32 Identity_S32(s32 v) {
     return v;
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Starts the next cue of the loaded messages once the message clock reaches its time: its caption lines are shown
-   for the cue's duration.
-   File 1 only. */
+   for the cue's duration (File 2 halves it only at the half frame rate).
+   Both games. */
 void Msg_StartDueCues(void) {
     MsgCue *e = gNextMsgCue;
     u16 now;
@@ -83,7 +82,15 @@ void Msg_StartDueCues(void) {
         tab = (s32 *)(base + 4);
         memset(&gMsgCueFx, 0, sizeof(gMsgCueFx));
         if (*tab != 0) {
+#ifdef VERSION_F2
+            if (gOptions.halfRate != 0) {
+                gMsgCueFx.dur = e->dur / 2;
+            } else {
+                gMsgCueFx.dur = e->dur;
+            }
+#else
             gMsgCueFx.dur = e->dur / 2;
+#endif
             gMsgCueFx.index = e->fx;
             gMsgCueFx.data = (s32 *)(base + tab[gMsgCueFx.index * 2]);
             n = tab[gMsgCueFx.index * 2 + 1];

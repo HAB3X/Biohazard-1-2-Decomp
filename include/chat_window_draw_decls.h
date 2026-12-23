@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-extern s32 D_003065F4[];
+extern s32 gScreenWorkMem[];
 extern s8 gNetFront[];
 extern s8 D_0062E777[];        /* not 0 while the chat window has the focus */
 extern f32 D_00239D7C;

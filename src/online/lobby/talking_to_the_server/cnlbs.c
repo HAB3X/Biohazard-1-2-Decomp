@@ -230,7 +230,7 @@ void _cnet_RecvFromLbs_BothPlazaJoinUser(void) {
 
     if (CnetSys_w.rres == 0) {
 #ifdef VERSION_F2
-        f2_func_0055E350(2, &id, &ja.ja);
+        Reply_ReadIdAndValues(2, &id, &ja.ja);
         CnetSys_w.plaza[id - 1].id = id;
         CnetSys_w.plaza[id - 1].ja = ja.ja;
         CnetSys_w.plaza[id - 1].jb = ja.jb;
@@ -296,7 +296,7 @@ void _cnet_RecvFromLbs_BothLobbyJoinUser(void) {
 
     if (CnetSys_w.rres == 0) {
 #ifdef VERSION_F2
-        f2_func_0055E350(2, &id, &ja.ja);
+        Reply_ReadIdAndValues(2, &id, &ja.ja);
         CnetSys_w.lobby[id - 1].id = id;
         CnetSys_w.lobby[id - 1].ja = ja.ja;
         CnetSys_w.lobby[id - 1].jb = ja.jb;
@@ -363,7 +363,7 @@ void _cnet_RecvFromLbs_BothRoomJoinUser(void) {
 
     if (CnetSys_w.rres == 0) {
 #ifdef VERSION_F2
-        f2_func_0055E350(2, &id, &ja.ja);
+        Reply_ReadIdAndValues(2, &id, &ja.ja);
         CnetSys_w.room[id - 1].id = id;
         CnetSys_w.room[id - 1].ja = ja.ja;
         CnetSys_w.room[id - 1].jb = ja.jb;

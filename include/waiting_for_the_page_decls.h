@@ -5,6 +5,6 @@
 #include "common.h"
 
 s32 retry_page_load(void);
-extern char D_005F2F60[]; /* the prefix of the game's own pages */
+extern char gOwnPagePrefix[]; /* the prefix of the game's own pages */
 
 #endif

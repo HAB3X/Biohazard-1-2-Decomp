@@ -120,7 +120,7 @@ void Dialog_PageStep(void) {
         if (BsRouteReloadCheck() == 0) {
             return;
         }
-        if (memcmp(BsRouteCurrent(), D_005F2F60, strlen(D_005F2F60)) == 0) {
+        if (memcmp(BsRouteCurrent(), gOwnPagePrefix, strlen(gOwnPagePrefix)) == 0) {
             return;
         }
         page = gBrowserState->page;

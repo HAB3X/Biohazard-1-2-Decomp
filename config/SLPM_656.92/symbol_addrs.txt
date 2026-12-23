@@ -925,3 +925,9 @@ SaveConfirm_GetText = 0x001C1DA0; // type:func
 SoundBank_ServiceQueueF2 = 0x001AD1B0; // type:func
 // src: BEHAVIOUR copies the system save (gSystemSave, 0x1474 bytes) into p (blind reading round 3)
 SystemSave_CopyTo = 0x001C6AB0; // type:func
+// src: BEHAVIOUR the collection shop's points: Shop_CountPoints shows it capped at 999999999, Shop_CountPointsDown and Collection_Close write it back (read-names)
+gShopPoints = 0x00311D34;
+// src: BEHAVIOUR rows of five flag words: Collection_IsFlagSet, Collection_SetFlagBit and Collection_ClearFlag (read-names)
+gCollectionFlags = 0x0031313C;
+// src: BEHAVIOUR start_scene_music sets 2, start_recorded_scene 1; wait_scene_stream_ready and finish_scene_when_movie_ends switch on it (read-names)
+gSceneMusicState = 0x0024B084;

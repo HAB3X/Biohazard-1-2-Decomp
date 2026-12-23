@@ -53,7 +53,7 @@ s32 script_op_set_flag_on_actor_pair_match(s32 *args) {
     u32 i;
     DrawObjFull *c;
 
-    for (i = 0; i < D_0023BE14; i++) {
+    for (i = 0; i < gCharacterCount; i++) {
         c = Char_Get(2, Char_GetHitterIndex(&gPlayers[i]));
         if (c != NULL && c->kind == a && c->unk4[0] == b) {
             EvFlag_PutAsOurs(flag, 1);
@@ -82,7 +82,7 @@ s32 ScriptOp_MoveEnemySetToPlayer(u8 *op) {
     if (gOptionsScenario[0] != 0x1C) {
         return 0;
     }
-    for (i = 0; i < D_0023BE14; i++) {
+    for (i = 0; i < gCharacterCount; i++) {
         DrawObjFull *p = &gPlayers[i];
 
         if (p->active == 0 || Char_IsOutOfGame(p, 0) != 0) {
@@ -125,7 +125,7 @@ s32 ScriptOp_MoveEnemySetToPlayer(u8 *op) {
             break;
         }
     }
-    for (i = 0; i < D_0023BE14; i++) {
+    for (i = 0; i < gCharacterCount; i++) {
         DrawObjFull *p = &gPlayers[i];
 
         if (p->active != 0 && Char_IsOutOfGame(p, 0) != 0 && p->character == id - 0x10) {

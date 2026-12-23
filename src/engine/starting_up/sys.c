@@ -136,7 +136,7 @@ void flPS2VramInit(void) {
     s32 i;
 
     gVramBlockCount = 0;
-    D_0023BAA8 = 1;
+    gCurrentTexture = 1;
     for (i = 0; i < 6; i++) {
         flMemset(&gVramBlocks[i], 0, sizeof(VramBlock));
     }

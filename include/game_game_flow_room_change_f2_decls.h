@@ -28,4 +28,20 @@ void func_005D1D60(void);
 void func_005D2710(void);
 void draw_menu_backdrop_and_border(void);
 
+extern GameState *D_0023AAD0;   /* the game state (File 2 at 0x249AC0) */
+
+void LevelFade_Stop(void);
+void Fade_ResetAll(void);
+void Backdrop_Init(u32 color);
+void Letterbox_Start(s32 a, s32 b);
+void TexCache_FreeAll(void);
+s32 func_005D0FE0(void);
+void SaveNotice_LoadPicture(void);
+void AreaFade_Start(s32);
+void Card_SetUpScreenF2(s32 mode, s32 kind);
+s32 SaveScreen_RunF2();
+void GamePhase_Enter(s8 state);
+void SaveNotice_Draw(void);
+void SaveNotice_ReleasePicture(void);
+
 #endif

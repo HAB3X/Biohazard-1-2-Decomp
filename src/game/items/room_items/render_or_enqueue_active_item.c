@@ -61,7 +61,7 @@ void RoomItems_DrawAll(void) {
     if (D_0048C02A[0] != 0) {
         return;
     }
-    memcpy(&l, &D_00305FA0.b[0], sizeof(Light));
+    memcpy(&l, &gSceneLights.b[0], sizeof(Light));
     l.w[3] = 1.0f;
     l.w[2] = 1.0f;
     l.w[1] = 1.0f;

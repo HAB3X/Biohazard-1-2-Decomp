@@ -237,7 +237,7 @@ void RoomSlots_TakePlayers(NetResult res) {
     NetListedView *slot;
 
     if (gNetFront[0] != 6) {
-        memset(D_00630BD4, 0, 0xEA0);
+        memset(gRoomMembers, 0, 0xEA0);
         if (res.val == 0) {
             row = (u8 *)(D_00313814[0] + 0xC3048);
             for (i = 0; i < 4; i++, row += 0x820) {
@@ -288,7 +288,7 @@ void RoomSlots_DrawMark(NetWidget *w) {
 /* Widget callback: picks the label for the picked room's scenario or rule, and where it goes.
    File 2 only. */
 void RoomIcon_SetLabel(NetWidget *w) {
-    NetMiniData *s = (NetMiniData *)(D_003065F4[0] + 0xC9180);
+    NetMiniData *s = (NetMiniData *)(gScreenWorkMem[0] + 0xC9180);
     s16 msg;
 
     switch (w->step) {

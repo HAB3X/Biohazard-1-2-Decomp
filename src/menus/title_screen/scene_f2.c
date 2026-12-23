@@ -22,12 +22,12 @@ void publish_secondary_scene_color(void) {
     s16 b;
     s16 a;
 
-    r = clamp_color(D_00305FA0.color2[0], D_00305FA0.offset2[0]);
-    g = clamp_color(D_00305FA0.color2[1], D_00305FA0.offset2[1]);
-    b = clamp_color(D_00305FA0.color2[2], D_00305FA0.offset2[2]);
-    a = clamp_color(D_00305FA0.color2[3], D_00305FA0.offset2[3]);
+    r = clamp_color(gSceneLights.color2[0], gSceneLights.offset2[0]);
+    g = clamp_color(gSceneLights.color2[1], gSceneLights.offset2[1]);
+    b = clamp_color(gSceneLights.color2[2], gSceneLights.offset2[2]);
+    a = clamp_color(gSceneLights.color2[3], gSceneLights.offset2[3]);
     flSetRenderState(0xE, b | (g << 8 | (a << 24 | r << 16)));
-    flSetRenderState(0x5A, (u32)&D_00305FA0.b[0]);
-    flSetRenderState(0x5B, (u32)&D_00305FA0.b[1]);
-    flSetRenderState(0x5C, (u32)&D_00305FA0.b[2]);
+    flSetRenderState(0x5A, (u32)&gSceneLights.b[0]);
+    flSetRenderState(0x5B, (u32)&gSceneLights.b[1]);
+    flSetRenderState(0x5C, (u32)&gSceneLights.b[2]);
 }

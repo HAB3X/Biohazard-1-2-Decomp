@@ -2220,15 +2220,15 @@ void run_partner_stepF2(TitleWork *w, SelectWork *s) {
 
 s32 Movie_GetState(void);
 
-/* Waits until the scene's music or movie has loaded and can start, by D_0024B084 (0 or 1: until Movie_GetState gives
-   2; 2: until the stream's start is ready, then releases the held start); 1 once it can.
+/* Waits until the scene's music or movie has loaded and can start, by gSceneMusicState (0 or 1: until Movie_GetState
+   gives 2; 2: until the stream's start is ready, then releases the held start); 1 once it can.
    File 2 only. */
 s32 wait_scene_stream_ready(void) {
-    switch (D_0024B084) {
+    switch (gSceneMusicState) {
     case 0:
     case 1:
         if (Movie_GetState() == 2) {
-            if (D_0024B084 != 0) {
+            if (gSceneMusicState != 0) {
                 restore_channel_level_and_unpause(0);
             }
             return 1;
@@ -4772,7 +4772,7 @@ char D_0056C500[] = "demo\\s060103a.adx";
 void ADXT_EntryAfs(void *adxt, s32 patid, s32 fid);
 
 /* Starts the music for kind (0 and 1 under the movie, 2 an ADX file picked by pick[1]'s language) and notes
-   how in D_0024B084 (for finish_scene_when_movie_ends).
+   how in gSceneMusicState (for finish_scene_when_movie_ends).
    File 2 only. */
 void start_scene_music(s32 kind, s8 *pick) {
     char path[128];
@@ -4783,7 +4783,7 @@ void start_scene_music(s32 kind, s8 *pick) {
     case 0:
         prepare_stream_channel_afs_start(0, 0, (s32)D_0056C4A0, 0);
         Movie_StartOpeningOnce();
-        D_0024B084 = 2;
+        gSceneMusicState = 2;
         break;
     case 1:
         if (pick[1] == 1) {
@@ -4792,7 +4792,7 @@ void start_scene_music(s32 kind, s8 *pick) {
         } else {
             Ending_Start(pick[3] + 1);
         }
-        D_0024B084 = 2;
+        gSceneMusicState = 2;
         break;
     case 2:
         if (pick[1] == 0) {
@@ -4802,13 +4802,13 @@ void start_scene_music(s32 kind, s8 *pick) {
             Movie_PlayOpening(1);
             strcpy(path, D_0056C500);
         }
-        D_0024B084 = 0;
+        gSceneMusicState = 0;
         id = lookup_sound_archive_name(path);
         if (id >= 0) {
             ADXT_EntryAfs(gAdxt[0], 3, id);
             restart_stream_backend(0);
             pause_ADXT_channel(0);
-            D_0024B084 = 1;
+            gSceneMusicState = 1;
         }
         break;
     }
@@ -4915,7 +4915,7 @@ s32 start_recorded_scene(s8 *rec) {
     gOptions.inGame = 1;
     gOptionsMovieKind[0] = 1;
     Movie_PlayMessageMoviesF2();
-    D_0024B084 = 0;
+    gSceneMusicState = 0;
     sprintf(path, D_0056C520, rec[0], rec[1], rec[2]);
     {
         s32 letter = rec[3];
@@ -4930,7 +4930,7 @@ s32 start_recorded_scene(s8 *rec) {
         ADXT_EntryAfs(gAdxt[0], 3, id);
         restart_stream_backend(0);
         pause_ADXT_channel(0);
-        D_0024B084 = 1;
+        gSceneMusicState = 1;
     }
     return 0;
 }
@@ -4938,18 +4938,18 @@ s32 start_recorded_scene(s8 *rec) {
 /* 1 once the screen's movie is over (Movie_IsRunning is 0); it stops the screen's music then.
    File 2 only. */
 s32 finish_scene_when_movie_ends(void) {
-    switch (D_0024B084) {
+    switch (gSceneMusicState) {
     case 0:
     case 1:
         if (Movie_IsRunning() == 0) {
-            D_0024B084 = 0;
+            gSceneMusicState = 0;
             Stream_StopChannel(0);
             return 1;
         }
         break;
     case 2:
         if (Movie_IsRunning() == 0) {
-            D_0024B084 = 0;
+            gSceneMusicState = 0;
             stop_stream_channel(0);
             return 1;
         }

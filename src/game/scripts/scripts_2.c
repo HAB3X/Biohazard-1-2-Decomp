@@ -40,7 +40,7 @@ typedef struct {
 
 extern SoundSrcRec D_003941A0[];
 
-extern u32 D_0048BFA0[];
+extern u32 gExtendedFlags[];
 void set_control_gate_4bae8d(void);
 
 extern u8 D_0048AEA7[];
@@ -263,12 +263,12 @@ s32 Script_IfGlobalMaskBit(u32 *args) {
 
     gScript.ifDepth[(u8)gScript.cur]++;
     if (v != 0) {
-        if ((D_0048BDE0[0] & (1 << n)) == 0) {
+        if ((gShownMapLevels[0] & (1 << n)) == 0) {
             Script_SkipFalseIf();
             return 2;
         }
     } else {
-        if ((D_0048BDE0[0] & (1 << n)) != 0) {
+        if ((gShownMapLevels[0] & (1 << n)) != 0) {
             Script_SkipFalseIf();
             return 2;
         }
@@ -820,7 +820,7 @@ s32 script_op_clear_global_mask_all(u32 *args) {
 s32 script_op_clear_extended_flag_bit(u32 *args) {
     u32 n = args[0];
 
-    D_0048BFA0[n >> 5] &= ~(1 << (n & 0x1F));
+    gExtendedFlags[n >> 5] &= ~(1 << (n & 0x1F));
     return 0;
 }
 

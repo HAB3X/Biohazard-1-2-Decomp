@@ -56,4 +56,8 @@ extern u16 D_0048AEAA[];
 extern u8 D_006DE4B6[];
 extern u8 D_006DE4B3[];
 
+#ifdef VERSION_F2
+void func_005BD7D0(Obj250L *e);   /* the owner effect's step (File 1: Effect_RunOwnerEffectStep) */
+#endif
+
 #endif

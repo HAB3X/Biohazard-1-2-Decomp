@@ -154,7 +154,7 @@ s32 TalkCond_TimerRunning(TalkCond *c, DrawObjFull *p) {
     s32 on = 0;
     u32 w;
 
-    w = D_00719628[(u32)t >> 5];
+    w = gTimerRunningBits[(u32)t >> 5];
     if (w & (1 << (t % 32))) {
         on = 1;
     }
@@ -174,7 +174,7 @@ s32 TalkCond_TimerValue(TalkCond *c, DrawObjFull *p) {
     s32 t = c->arg;
     u32 w;
 
-    w = D_00719628[(u32)t >> 5];
+    w = gTimerRunningBits[(u32)t >> 5];
     if (w & (1 << (t % 32))) {
         switch (c->not) {
         case 0:

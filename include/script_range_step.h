@@ -38,7 +38,7 @@ extern u8 gFrameStep;
 extern u8 D_0023C02C;
 extern s16 D_0023B3D0[4];
 extern u8 D_007093F0[][2][16][4];
-extern s32 D_0023BE14;
+extern s32 gCharacterCount;
 extern Character gPlayers[8];
 extern AbsentNpcRec gNpcRecords[64];
 extern EnemySet gEnemySets[];

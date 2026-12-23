@@ -12,7 +12,7 @@
 #include "game_items_room_items_decls.h"
 
 /* The arguments of the item script ops: each value sits in the low half of a four byte slot. */
-extern s8 D_0023BE14;
+extern s8 gCharacterCount;
 
 /* script_op_give_slot_partner_item: room script command, give slot partner item.
    Script op: gives the item args->item to the computer-controlled partner in player slot args->player.
@@ -28,7 +28,7 @@ s32 script_op_give_slot_partner_item(GiveItemArgs *args) {
     if (id < 0) {
         return 0;
     }
-    if (who < 0 || who >= D_0023BE14) {
+    if (who < 0 || who >= gCharacterCount) {
         return 0;
     }
     obj = &gPlayers[who];
@@ -61,7 +61,7 @@ s32 script_op_give_partner_item(s16 *args) {
     if (who < 0 || who > 7) {
         return 0;
     }
-    for (i = 0; i < D_0023BE14; i++) {
+    for (i = 0; i < gCharacterCount; i++) {
         DrawObjFull *p = &gPlayers[i];
 
         if (p->active != 0 && who == p->character) {

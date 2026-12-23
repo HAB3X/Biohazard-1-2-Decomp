@@ -98,9 +98,9 @@ FlagWord_Set = 0x00540670; // type:func
 FlagWord_SetTold = 0x005406B0; // type:func
 // src: BEHAVIOUR FlagWord_Clear and tells the others
 FlagWord_ClearTold = 0x00540700; // type:func
-// src: BEHAVIOUR sets the level bit of the shown map levels D_0048BDE0
+// src: BEHAVIOUR sets the level bit of the shown map levels gShownMapLevels
 Map_ShowLevel = 0x005409E0; // type:func
-// src: BEHAVIOUR tests the level bit of the shown map levels D_0048BDE0
+// src: BEHAVIOUR tests the level bit of the shown map levels gShownMapLevels
 Map_IsLevelShown = 0x00540A10; // type:func
 // src: BEHAVIOUR sends a flag word change (message 1) to the other players online
 Net_SendFlagWord = 0x0064C0A0; // type:func
@@ -820,7 +820,7 @@ Scr_IfAllPlayersInRoom = 0x00661450; // type:func
 Scr_IfOurKind = 0x00661850; // type:func
 // src: BEHAVIOUR script op 0x164: marks enemy group args[0] gone (descriptive name)
 Scr_SetEnemyGroupGone = 0x00662380; // type:func
-// src: BEHAVIOUR puts an event message on the queue D_003839B0 (descriptive name)
+// src: BEHAVIOUR puts an event message on the queue gMsgQueue (descriptive name)
 Msg_Queue = 0x005BF4C0; // type:func
 // src: BEHAVIOUR which character says a message of a kind (descriptive name)
 Msg_GetSpeaker = 0x005BF590; // type:func
@@ -7058,7 +7058,8 @@ SeveredArms_StartWaitPhase = 0x006BB330; // type:func
 SeveredArms_HideStep = 0x006BBAC0; // type:func
 // src: BEHAVIOUR function: Hides the severed arms and puts them back into their waiting action. (C name func_006BBAF0; table 23B240[6] 23B240[7]; src/both_games/game/enemies/severed_arms/severed_arms.c:232)
 SeveredArms_ResetStep = 0x006BBAF0; // type:func
-func_006BEE80 = 0x006BEE80; // type:func
+// src: BEHAVIOUR thanatos action 0 step 0: sets it up when it appears
+Thanatos_Init = 0x006BEE80; // type:func
 // src: BEHAVIOUR function: The Thanatos walks to the door of the next room, attacking a player who comes within reach on the way. (C name func_006C2B40; table 23B288[6]; src/file1_only/game/enemies/thanatos/thanatos.c
 Thanatos_WalkToDoorStep = 0x006C2B40; // type:func
 Thanatos_StepDoorBreakthrough = 0x006C34C0; // type:func guess
@@ -9079,3 +9080,27 @@ NpcCB_WalkRoute = 0x00690810; // type:func
 NpcCB_WaitForLife = 0x00690820; // type:func
 // src: BEHAVIOUR what the code does (blind reading round 4)
 NpcCB_Dead = 0x00690840; // type:func
+// src: BEHAVIOUR turns the room models one way and back, then frees the player
+Job_TurnRoomModelsAndBack = 0x006CBB10; // type:func
+// src: BEHAVIOUR a scripted Thanatos leaps from waypoint to waypoint of its route
+Thanatos_ScriptedLeapAlongRoute = 0x006D1880; // type:func
+// src: BEHAVIOUR thanatos action 2 steps 0, 1 and 3: strikes at its target
+Thanatos_StrikeStep = 0x006C0DA0; // type:func
+// src: BEHAVIOUR one bit per timer, set while it runs: Scr_IfTimerRunning and TalkCond_TimerRunning test it, set_bit_in_719628 and clear_bit_in_719628 change it (read-names)
+gTimerRunningBits = 0x00719628;
+// src: BEHAVIOUR per room, the list of xyz points the leech man picks his nearest or spawn point from (read-names)
+gLeechmanRoomPoints = 0x006FC040;
+// src: BEHAVIOUR by character kind, the room-script thread that player runs (Script_StartPlayerThreads, Script_RunForAllPlayers) (read-names)
+gPlayerScriptThreads = 0x00708478;
+// src: BEHAVIOUR Prompt_CachePromptStrings stores ten text pointers; Prompt_StartChoice recolours them and display_two_cached_confirmation_strings draws them (read-names)
+gPromptStrings = 0x0070E280;
+// src: BEHAVIOUR Map_ShowLevel sets a level's bit and Map_IsLevelShown tests it; saved with the suspended game (read-names)
+gShownMapLevels = 0x0048BDE0;
+// src: BEHAVIOUR netaq: per online player, character, costume and model; save_players_to_boot_info copies them, IsMarkInGame looks for CHARACTER_MARK (read-names)
+gPeerCharacters = 0x00825400;
+// src: BEHAVIOUR the 16 event messages queued: Msg_Queue writes at gMsgQueueWritePos, Msg_ShowNext reads the next, Msg_ClearQueue clears it (read-names)
+gMsgQueue = 0x003839B0;
+// src: BEHAVIOUR raised each time a character takes an item from another (report_item_transfer, combine_item_with_partner); the file notes count (read-names)
+gItemsTakenCount = 0x0038968E;
+// src: BEHAVIOUR script ops 0xA4 and 0xA5 set and clear its bits (SCR_OP_SET_EXTENDED_FLAG_BIT; docs/SCRIPT_OPCODES.md) (read-names)
+gExtendedFlags = 0x0048BFA0;

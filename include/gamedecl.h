@@ -76,7 +76,7 @@ extern f32 gCharacterScales[][3];   /* per character: its size */
 extern s32 D_0070E6D0[];   /* the objects' triangles */
 extern u8 D_0070F8B0[0x848];   /* (the map marks) */
 extern s8 gItemTypeById[600];
-extern u32 D_00719628[];   /* the timers running (a bit each) */
+extern u32 gTimerRunningBits[];   /* the timers running (a bit each) */
 extern u8 D_0071A005[];
 extern s16 D_0071A006[];
 extern u8 D_0071A074[];

@@ -5,6 +5,7 @@
 /* Placement copies a frame handler into the new enemy according to its update slot. */
 #include "enemy_step.h"
 #include "room_model_task.h"
+void AlphaHunter_Update(Thing *t);
 #ifdef VERSION_F1
 #include "giant_bee.h"
 #include "enemy_splash.h"
@@ -22,7 +23,6 @@ void Caterpillar_Update(Thing *t);
 void Crowd_Update(Thing *t);
 void QueenLeech_Update(Thing *t);
 void RegisLicker_Update(Thing *t);
-void AlphaHunter_Update(Thing *t);
 void Neptune_Update(Thing *t);
 void Leechman_Update(Thing *t);
 void func_00655B10(Thing *t);
@@ -57,7 +57,6 @@ void func_0058B640(Thing *t);
 void func_006541C0(Thing *t);
 void QueenLeech_Update(Thing *t);
 void RegisLicker_Update(Thing *t);
-void func_005EA0E0(Thing *t);
 void func_0057E750(Thing *t);
 void func_00666FE0(Thing *t);
 void Enemy30_UpdateF2(ActorD *a);

@@ -69,7 +69,7 @@ typedef struct {
     u8 done;
 } CounterArgs;
 extern s16 gRoomCounters[0x80][0x18];
-extern u32 D_0023BE14;
+extern u32 gCharacterCount;
 #define PLAYERS ((DrawObjFull *)gPlayers)
 extern s8 D_00477968[][0x10E0]; /* gPlayers[0].character */
 
@@ -189,7 +189,7 @@ void Job_PutFlagsByItemCountAndPair(Job *j) {
             PlayerFlag_Put(0x41, 1, j->player);
         }
         if (n == 0) {
-            for (i = 0; i < D_0023BE14; i++) {
+            for (i = 0; i < gCharacterCount; i++) {
                 if ((PLAYERS[i].status & 0x5E0) || PLAYERS[i].active == 0) {
                     here[PLAYERS[i].character] = 0;
                 } else {

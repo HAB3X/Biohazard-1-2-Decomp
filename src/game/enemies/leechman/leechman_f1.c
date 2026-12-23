@@ -46,7 +46,7 @@ typedef struct {
 extern void *D_0023B00C[];
 extern void *D_0023B010[];
 extern Vec4f *D_0023B014[];
-extern s8 D_0023BE14; /* how many players are in the game */
+extern s8 gCharacterCount; /* how many players are in the game */
 extern s8 gRoomLeechmanPointCounts[]; /* per room: how many points it has for a leechman to come out at */
 extern void (*D_006D6F20[])(Thing *t); /* its actions */
 extern Vec3 D_006D7030;
@@ -207,7 +207,7 @@ s32 Leechman_ShouldLeaveRoom(Thing *t) {
     if (t->motion == 5) {
         return 0;
     }
-    for (i = 0; i < D_0023BE14; i++, p++) {
+    for (i = 0; i < gCharacterCount; i++, p++) {
         if (p->active != 0 && p->visible != 0 && Char_IsOutOfGame(p, 0) == 0 && p->room == t->room) {
             found = 1;
             break;
@@ -395,7 +395,7 @@ void Leechman_RunAction1(Thing *t) {
                 s32 count = 0;
 
                 /* match: Leechman_RunAction1 loads the 4-byte player count word with lw; line 213 reads s8. */
-                for (i = 0; i < *(s32 *)&D_0023BE14; i++) {
+                for (i = 0; i < *(s32 *)&gCharacterCount; i++) {
                     DrawObjFull *p = &gPlayers[i];
 
                     if (Char_IsOutOfGame(p, 0) == 0 && p->isNpc != 0 && p != target && t->room == p->room) {

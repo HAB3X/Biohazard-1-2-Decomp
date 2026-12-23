@@ -281,7 +281,7 @@ typedef struct {
     u8 unkD26[0x200];   /* File 2: 0x0D24: D_0048B9C0 */
     u8 unkF24[0x100];
     u8 unkF28[0x20];    /* File 2: 0x1024: D_0048BBC0 */
-    u16 unkF48;         /* File 2: 0x1044: D_0048BDE0 */
+    u16 unkF48;         /* File 2: 0x1044: gShownMapLevels */
     u8 unk1046[2];
     u8 unkF4A[0x20];    /* File 2: 0x1048: D_0048BDE2 */
     u8 unkF6A[0x10];    /* File 2: 0x1068: D_0048BE02 */
@@ -318,7 +318,7 @@ typedef struct {
     u8 unkD26[0x200];   /* 0x0D26: D_0048B9C0 */
     u8 unkF26[2];
     u8 unkF28[0x20];    /* 0x0F28: D_0048BBC0 */
-    u16 unkF48;         /* 0x0F48: D_0048BDE0 */
+    u16 unkF48;         /* 0x0F48: gShownMapLevels */
     u8 unkF4A[0x20];    /* 0x0F4A: D_0048BDE2 */
     u8 unkF6A[0x10];    /* 0x0F6A: D_0048BE02 */
     s8 unkF7A[0x80][4];         /* 0x0F7A: per room and entry: select_single_resource_variant's n (-1: leave) */
@@ -485,7 +485,7 @@ void Results_AddToSystemSave(u8 file) {
     }
     if (file == 0 && get_session_mode_byte() == 1) {
         set_network_auxiliary_flag_byte(0);
-        for (i = 0; i < D_0023BE14; i++) {
+        for (i = 0; i < gCharacterCount; i++) {
             p = &gPlayers[i];
             MatchPlayer_SetState(can_show_player(p) & 0xFF, p->unkB98);
         }
@@ -692,7 +692,7 @@ s32 Score_CalcTotal(u8 k) {
     flags = 0;
     if (D_00389696[0] != 0) {
         extra = 500.0f;
-        if (D_0023BE14 == 1) {
+        if (gCharacterCount == 1) {
             down = 3;
         } else {
             down = 0;
@@ -793,7 +793,7 @@ s8 Players_CountInPlay(void) {
     s8 n = 0;
 
     if (D_00389696[0] != 0) {
-        for (i = 0; i < D_0023BE14; i++) {
+        for (i = 0; i < gCharacterCount; i++) {
             /* match: this caller masks the result to a byte; the s32 declaration alone drops the andi. */
             if ((u8)Char_IsOutOfGame(&gPlayers[i], 0) == 0) {
                 n++;
@@ -1100,7 +1100,7 @@ void restore_saved_players(void) {
     gGame.playFrames = gSuspendedGame.time;
     gGame.unkC6 = gSuspendedGame.unkA;
     gGame.unkBF = gSuspendedGame.unkB;
-    D_0023BE14 = gGame.unkBF;
+    gCharacterCount = gGame.unkBF;
     memcpy(&D_0048AC10, gSuspendedGame.unkC, 0xC0);
     memcpy(D_0048ACD0, gSuspendedGame.unkCC, 0xC0);
     memcpy(gEventFlags, gSuspendedGame.unk18C, 0x40);
@@ -1162,7 +1162,7 @@ void restore_saved_world(void) {
 #else
     memcpy(D_0048BBC0, gSuspendedGame.unkF28, 0x40);
 #endif
-    D_0048BDE0[0] = gSuspendedGame.unkF48;
+    gShownMapLevels[0] = gSuspendedGame.unkF48;
     memcpy(D_0048BDE2, gSuspendedGame.unkF4A, 0x20);
     memcpy(D_0048BE02, gSuspendedGame.unkF6A, 0x10);
 #ifdef VERSION_F2
@@ -1434,7 +1434,7 @@ void capture_game_state(void) {
     memcpy(gSuspendedGame.unk926, D_0048B5B0, 0x400);
     memcpy(gSuspendedGame.unkD26, D_0048B9C0, 0x200);
     memcpy(gSuspendedGame.unkF28, D_0048BBC0, 0x20);
-    gSuspendedGame.unkF48 = D_0048BDE0[0];
+    gSuspendedGame.unkF48 = gShownMapLevels[0];
     memcpy(gSuspendedGame.unkF4A, D_0048BDE2, 0x20);
     memcpy(gSuspendedGame.unkF6A, D_0048BE02, 0x10);
     for (i = 0; i < 128; i++) {

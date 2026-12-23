@@ -794,7 +794,7 @@ void RoomMembers_TakeAllRooms(NetResult res) {
     s32 i;
 
     if (gNetFront[0] != 6) {
-        memset(D_00630BD4, 0, 0xEA0);
+        memset(gRoomMembers, 0, 0xEA0);
         if (res.val == 0) {
             for (i = 0; i < 4; i++) {
                 u8 *r = (u8 *)gNetFront + i * 0x3A8;

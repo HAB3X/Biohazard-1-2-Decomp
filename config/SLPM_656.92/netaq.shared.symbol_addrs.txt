@@ -81,7 +81,8 @@ D_00824890 = 0x007D7210;
 D_008248B0 = 0x007D7230;
 D_008248C0 = 0x007D7240;
 D_00824BC8 = 0x007D7548;
-D_00825400 = 0x007D7680;
+// src: BEHAVIOUR netaq: per online player, character, costume and model; save_players_to_boot_info copies them, IsMarkInGame looks for CHARACTER_MARK (read-names)
+gPeerCharacters = 0x007D7680;
 D_00825410 = 0x007D7690;
 D_00825610 = 0x007D7890;
 D_00825810 = 0x007D7A90;

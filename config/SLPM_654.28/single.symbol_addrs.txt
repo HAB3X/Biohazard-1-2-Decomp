@@ -80,7 +80,7 @@ drain_nine_single_local_channels = 0x008207B0; // type:func guess
 append_single_packet_to_fixed_local_slot = 0x00820860; // type:func guess
 // src: COMMUNITY unverified community label (probable)
 wrap_and_append_single_outgoing_message = 0x00820940; // type:func guess
-// src: BEHAVIOUR sets the first D_0023BE14 entries of gPartnerWork.unk38, the per-player in-session bytes, to 1 and returns that count
+// src: BEHAVIOUR sets the first gCharacterCount entries of gPartnerWork.unk38, the per-player in-session bytes, to 1 and returns that count
 mark_players_in_session = 0x00820A60; // type:func guess
 // src: COMMUNITY unverified community label (probable)
 dispatch_single_gameplay_message = 0x00820AC0; // type:func guess
@@ -805,3 +805,7 @@ Script_RunOwnRoomThread = 0x006CCDE0; // type:func guess
 Results_AddToSystemSave = 0x0034BBC0; // type:func guess
 // src: BEHAVIOUR what the code does (blind reading round 4)
 Partner_PickWeaponToReload = 0x008356E0; // type:func
+// src: BEHAVIOUR finding_the_way.c: memset to -1 before a route search, then 1 for each room visited and -1 again when the search backs out (read-names)
+gRouteSearchMarks = 0x008A34C0;
+// src: BEHAVIOUR raised each time a character takes an item from another (report_item_transfer, combine_item_with_partner); the file notes count (read-names)
+gItemsTakenCount = 0x0038968E;

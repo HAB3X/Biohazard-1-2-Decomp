@@ -39,8 +39,8 @@ void Download_TakeFiles(NetResult res) {
                 f2_D_005FF660[i] = *rows;
                 rows++;
             }
-            memset((u8 *)D_003065F4[0], 0, 0x2100);
-            p = (u8 *)D_003065F4[0];
+            memset((u8 *)gScreenWorkMem[0], 0, 0x2100);
+            p = (u8 *)gScreenWorkMem[0];
             for (i = 0; i < count; i++) {
                 memcpy(p, *(void **)&f2_D_005FF660[i].f2, *(s32 *)&f2_D_005FF660[i].f0);
                 ((NetF2Work *)gNetFront)->file[i] = p;
@@ -342,7 +342,7 @@ void func_0055C230(void) {
 
 /* Reads an id and then n values from the reply.
    File 2 only. */
-void f2_func_0055E350(u16 n, u16 *id, u16 *vals) {
+void Reply_ReadIdAndValues(u16 n, u16 *id, u16 *vals) {
     int r = GetRecvData16(id, recv_work);
     s32 i;
 

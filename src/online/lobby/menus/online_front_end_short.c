@@ -32,7 +32,7 @@ void Lobby_LoadFontAndDictionary(void) {
     load_named_assets_pair();
     loaded = load_lobby_dictionary_into_workspace();
     if (loaded != 0) {
-        func_0059A740(D_003065F4[0] + BY_GAME(0x47640, 0x32100), loaded);
+        func_0059A740(gScreenWorkMem[0] + BY_GAME(0x47640, 0x32100), loaded);
         return;
     }
     func_0059A740(0, 0);
@@ -57,7 +57,7 @@ void FrontEnd_FirstScreen(void) {
     case 1:
         r = load_lobby_dictionary_into_workspace();
         if (r != 0) {
-            func_0059A740(D_003065F4[0] + 0x47640, r);
+            func_0059A740(gScreenWorkMem[0] + 0x47640, r);
         } else {
             func_0059A740(0, 0);
         }
@@ -165,8 +165,8 @@ void Download_TakeList(NetResult res) {
                 D_005FFEC0[i] = *rows;
                 rows++;
             }
-            memset((u8 *)(D_003065F4[0] + 0x15540), 0, 0x2100);
-            memcpy((u8 *)(D_003065F4[0] + 0x15540), *(void **)&D_005FFEC0[0].f2, *(s32 *)&D_005FFEC0[0].f0);
+            memset((u8 *)(gScreenWorkMem[0] + 0x15540), 0, 0x2100);
+            memcpy((u8 *)(gScreenWorkMem[0] + 0x15540), *(void **)&D_005FFEC0[0].f2, *(s32 *)&D_005FFEC0[0].f0);
             gNetFrontStep3[0] = 0;
             gNetFrontStep2[0]++;
         } else if (res.val == -1) {

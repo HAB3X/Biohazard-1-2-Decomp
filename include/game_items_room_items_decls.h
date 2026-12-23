@@ -41,4 +41,6 @@ ItemSlot *ItemSlot_NewOwned(u16 owner, u16 id, s16 arg);
 
 void activate_delayed_item_at_zero(void *o);
 
+extern void *D_006D5C30[];             /* by item kind: the thing's update function */
+
 #endif

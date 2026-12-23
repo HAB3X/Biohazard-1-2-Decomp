@@ -512,7 +512,7 @@ Drafts that do not match the game yet: `draw_menu_page_lines`.
 | `run_startup_step` | Runs the start-up step that byte 0xE of o selects (identity request, notice, configuration choice, timed message, connection mode and the later steps up to 9) |
 | `LobbyLogin_RunStep` | The start-up's login step: registers the lobby server's notice handlers and the first data the login sends (the game's version and the network device's state), ... |
 | `show_three_line_notice` | Shows a three-line notice until the confirm button is pressed, then hands back to the caller by setting its mode to 2 and restarting |
-| `test_notice_priority` | Whether a notice of the given level (0 to 4) may be shown for the account state in D_008B90A5 (0 to 3): level 0 always, level 4 for every state, the levels ... |
+| `test_notice_priority` | Whether a notice of the given level (0 to 4) may be shown for the account state in gLobbyEntryKind (0 to 3): level 0 always, level 4 for every state, the ... |
 | `LoginWarning_RunStep` | The start-up's login warning step: shows the server's warning message when its level calls for it (after the seconds it asks to wait, until the confirm ... |
 | `LobbyPatch_RunStep` | The start-up's patch step: reads the patch information, fades out, runs the network screens that apply the patch until they finish (or fail), then reports the ... |
 | `AccountChoice_RunStep` | The start-up's account step: reads the accounts the login server returned (ids, handles and mini data) into the configuration list, lets the player choose one ... |
@@ -581,7 +581,7 @@ Drafts that do not match the game yet: `draw_menu_page_lines`.
 | `create_progress_overlay` | Creates two overlay tasks for the progress bar and sets the bar's start value to 0 and its end to 100 |
 | `progress_gauge_dismiss` | Dismisses the progress gauge by setting its value to 255 |
 | `ProgressBar_Draw` | The bar and percentage shown while the progress counts up to 200: widget 0 the frame, widget 1 the bar, its width D_00239EB4 per unit, and the number in full ... |
-| `resolve_session_profile_blob_workspace` | Returns the work area at D_003065F4[0] + 0x15540, which the functions below read as 0x48-byte records with names and labels |
+| `resolve_session_profile_blob_workspace` | Returns the work area at gScreenWorkMem[0] + 0x15540, which the functions below read as 0x48-byte records with names and labels |
 | `resolve_profile_record_name` | Formats the name and number of profile record i (0 to 0xB) into a text buffer and returns it; returns 0 when i is above 0xB |
 | `resolve_profile_record_resource` | Returns the text of profile record i from the session's profile data, or 0 when the record has none |
 | `read_profile_record_byte_two_when_valid` | Returns byte 2 of leaderboard entry i when its key is set, otherwise 0 |

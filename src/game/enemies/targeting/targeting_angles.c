@@ -26,18 +26,21 @@ void enqueue_work_pointer_with_tags2_7(Thing *t) {
     }
 }
 
-#ifdef NON_MATCHING   /* 11 of 29 instructions differ: the division's registers (v0 and v1 swapped) and the order of the
-                         masks */
 /* One of the eight waits in row of D_006F7700 at random, in game frames (at least 1).
+   match: the random number is masked into a u16 before the table is read, and the division is on its own line.
    Both games. */
 s16 Enemy_PickRandomWait(u8 row) {
-    s16 v = D_006F7700[row][random_number(1) & 7] / gFrameStep;
+    u16 r = random_number(1) & 7;
+    s16 v = D_006F7700[row][r];
 
+    v /= gFrameStep;
     if (v == 0) {
         v = 1;
     }
     return v;
 }
+
+#ifdef NON_MATCHING   /* 11 of 29 instructions differ: the division's registers (v0 and v1 swapped) and the order of the
 #endif
 
 #ifdef NON_MATCHING   /* 8 of 36 instructions differ: the copy of the difference and the limit's sign test use other

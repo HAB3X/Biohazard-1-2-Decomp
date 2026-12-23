@@ -15,7 +15,7 @@ void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 void Scissortail_SetAction();
 s16 Geom_HeadingTo(const f32 *a, const f32 *b);
 extern ActorD gPlayers[];
-extern s32 D_24AFCC;
+extern s32 gCharacterCount;
 void Scissortail_ReactToHit(ActorD *a);
 extern u8 gRoomObjects[][0x40];
 extern u8 gWeapons[][0x44];

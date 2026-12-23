@@ -28,7 +28,7 @@
 extern DrawObjFull *gNpcList;     /* the NPCs in use */
 
 s32 test_actor_inventory_resource_predicate_by_selector_candidate(DrawObjFull *p, s32 sel);
-extern u8 D_0023BE14;
+extern u8 gCharacterCount;
 extern DrawObjFull *gEnemyList;
 
 /* Compares a halfword at 0xD14 of an actor with the condition's value, by the condition's operator.
@@ -249,7 +249,7 @@ s32 TalkCond_MotionKindIs(TalkCond *c, DrawObjFull *o) {
 /* Compares the number of players with the condition's value, by the condition's operator.
    Both games. */
 s32 TalkCond_CompareNumPlayers(TalkCond *c, DrawObjFull *p) {
-    u8 v = D_0023BE14;
+    u8 v = gCharacterCount;
 
     switch (c->not) {
     case 0:

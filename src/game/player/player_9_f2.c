@@ -32,7 +32,7 @@ void func_00707740(ActorF2 *a, s32 node, s32 slot);
 void Crow_SetMotionCopyF2(ActorF2 *a, s32 motion, f32 start);
 void Sound_StartFromBank(ActorF2 *a, s32 id, s32 kind);
 void Enemy_GoAfterTarget(ActorF2 *a);
-void func_006F6CE0(ActorF2 *a);
+void Enemy_PickNextIdleStep(ActorF2 *a);
 
 /* Walk action handler: step 0 starts motion 2 and refreshes the route goal. Step 1 ends through Enemy_PickNextAction
    when its
@@ -414,8 +414,8 @@ void Enemy_Reappear(ActorF2 *a) {
 }
 
 /* Idle action handler: step 0 starts motion 2. Step 1 arms a reaction delay once it can pick a target, and hands over
-   to func_006F6CE0 when the animation has gone round. Step 2 waits out the delay and then calls Enemy_GoAfterTarget
-   or goes
+   to Enemy_PickNextIdleStep when the animation has gone round. Step 2 waits out the delay and then calls
+   Enemy_GoAfterTarget or goes
    back to step 1. The timer at 0x12 calls Enemy_GoAfterTarget at once.
    File 2 only. */
 void Crow_IdleLookout(ActorF2 *a) {
@@ -433,7 +433,7 @@ void Crow_IdleLookout(ActorF2 *a) {
             break;
         }
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) == 2) {
-            func_006F6CE0(a);
+            Enemy_PickNextIdleStep(a);
             break;
         }
         if (Enemy_PickTarget(a, 0xFA) != 0) {
@@ -477,7 +477,7 @@ void Crow_IdleLookout3(ActorF2 *a) {
             break;
         }
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) == 2) {
-            func_006F6CE0(a);
+            Enemy_PickNextIdleStep(a);
             break;
         }
         if (Enemy_PickTarget(a, 0xFA) != 0) {
@@ -521,7 +521,7 @@ void Crow_IdleLookout4(ActorF2 *a) {
             break;
         }
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) == 2) {
-            func_006F6CE0(a);
+            Enemy_PickNextIdleStep(a);
             break;
         }
         if (Enemy_PickTarget(a, 0xFA) != 0) {

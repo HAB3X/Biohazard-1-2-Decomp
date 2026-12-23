@@ -26,7 +26,7 @@ extern u8 D_0048AE10[];
 extern u8 D_0048AEA3[];
 extern u8 D_0048AEA5[];
 extern u8 D_0048B9C0[];
-extern u16 D_0048BDE0[];
+extern u16 gShownMapLevels[];
 extern u8 D_0048BF89[];
 extern u8 D_0048BFC2[];
 extern u8 D_0048C015[];

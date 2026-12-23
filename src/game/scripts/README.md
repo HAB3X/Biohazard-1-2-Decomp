@@ -272,7 +272,7 @@ Drafts that do not match the game yet: `ScriptOp_MoveEnemySetToPlayer`.
 | `Scr_IfFlagPair` | Script condition on a pair of flag banks (D_0048AC10 and D_0048ACD0): with the second word set both bits must be set and clear respectively to continue, ... |
 | `f2_func_00671430` | Script command: sets the given bit of the upper scene render mask |
 | `Scr_SetDoorStandPoint` | Script op: sets where a player stands to go through a door (0xABC) and the heading for it (0xAC8); player 4 means our own |
-| `Scr_IfTimerRunning` | Script condition: passes when the running bit of timer +0 (D_00719628) is as the word at +4 says; otherwise, and for a number from 0x200 on, skips the false ... |
+| `Scr_IfTimerRunning` | Script condition: passes when the running bit of timer +0 (gTimerRunningBits) is as the word at +4 says; otherwise, and for a number from 0x200 on, skips the ... |
 | `Script_StartRandomContactZone` | Script op: switches on the kind 5 zones with id args[0], starting their periodic effect when they were off, and sets their three halfwords from args[1] to ... |
 | `Scr_RestartKind5ZoneFull` | Script op: like script_op_restart_kind5_zone with the full parameter set |
 | `Scr_IfPlayerCount` | Script op: counts the players whose id at 0x1E2 equals the op's first word, as present or absent, compares the count with the wanted number and skips the false ... |
@@ -378,7 +378,7 @@ Drafts that do not match the game yet: `func_0066B860`, `Script_SetPlayerRow`, `
 
 | Function | What it does |
 |---|---|
-| `func_006D36F0` | Starts motion `motion` from frame start, blending by blend, with each layer's motion bank as variation set has it (D_007092A0[set]): Thanatos_SetMotion's steps ... |
+| `func_006D36F0` | Thanatos_SetMotion for another kind: func_006D3800, the banks from D_007092A0[set], then Enemy_StartMotionsFromTable and Actor_SetTrackRestartMarks |
 
 ### [scripts_11_f1.c](scripts_11_f1.c)
 
@@ -455,6 +455,7 @@ Drafts that do not match the game yet: `func_0066B860`, `Script_SetPlayerRow`, `
 | `func_006D0950` | Whether the actor's points at 0xABC and 0xC60 are the same |
 | `Thanatos_RunAction` | Runs the handler for the enemy's current substate, then sets player flag 0x50 outside scenes 0x15 to 0x17 |
 | `Thanatos_SetTurnToPoint` | Works out the turn step and the number of frames the actor needs to face a target point |
+| `func_006D2460` | Whether the Thanatos should let go of its target (gThanatosTarget): a player or NPC that is out of the game, has bit 0x400 or 8 of 0xBB8, or is in motion kind ... |
 | `Thanatos_CanKeepTarget` | 1 while the Thanatos's target (gThanatosTarget) is a player or NPC who is in the game, without bit 0x400 or 8 of 0xBB8 and not in motion kind 0xA; with any ... |
 | `func_006C21E0` | The frames of motion 0xC8 that start something: returns 0x2A, 0x18, 0x1A or 0x28 on them and 0 on the others; 1 during another motion, 0 while the target is ... |
 | `filter_kind_by_distance` | Returns the requested kind while the target is within that kind's range, else 0; while its score (0xC00) is below 250 the range does not matter |
@@ -496,6 +497,7 @@ Drafts that do not match the game yet: `func_0066B860`, `Script_SetPlayerRow`, `
 | `Scr_SetFlagIfHasItem` | Script op: sets or clears a bit of the session flag words according to Char_FindItemSlot on the local player |
 | `func_006D1360` | Motion step (act[2] 0xFF, 0 to 3): starts motion 5 or 0x19/0x1A by the current frame and act[1], waits for the animation and the view check, then hands over to ... |
 | `Scr_MotionStepSpawningFloorEffects` | Motion step (act[2] 0xFF, 0 to 3): starts motion 5 or 0x17 by the motion now playing, and at frame 110 of 0x17 puts effect 0x81 on the floor under two bones of ... |
+| `Thanatos_ScriptedLeapAlongRoute` | A scripted Thanatos's run of leaps: like func_006D2C90 it crouches, leaps up and comes down, but each time it comes down on the next waypoint of its route ... |
 | `func_006D0150` | Sets up an enemy of the kind Enemy_RecoverFromHit finishes: targets the first player in play (D_0023C028), builds its matrix, shows it, starts motion 0, sets ... |
 
 ### [scripts_12_f2.c](scripts_12_f2.c)

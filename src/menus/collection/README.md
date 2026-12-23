@@ -253,7 +253,7 @@ Drafts that do not match the game yet: `build_purchased_movie_groups`, `draw_col
 | `find_unlock_file_index` | Which unlock file's id is n - 1 (-1: none) |
 | `draw_select_step_15F2` | Draws select step 15 (the extra characters): the wheel, the picked character's name over the profile lines and under the wheel, or one of the scenario's two ... |
 | `run_partner_stepF2` | Runs select state 10, the partners' step: the character step's wheel again, once for the second character and once for the third (gBootInfo.partnerCount counts ... |
-| `wait_scene_stream_ready` | Waits until the scene's music or movie has loaded and can start, by D_0024B084 (0 or 1: until Movie_GetState gives 2; 2: until the stream's start is ready, ... |
+| `wait_scene_stream_ready` | Waits until the scene's music or movie has loaded and can start, by gSceneMusicState (0 or 1: until Movie_GetState gives 2; 2: until the stream's start is ... |
 | `Title_SaveDemoOptionsF2` | Saves the options for the screen (File 2's Title_RestoreDemoOptions puts them back), keeping them in range, then puts them back |
 | `copy_options_from_screen` | Puts the options the screen saved back (File 2's Title_RestoreDemoOptions) |
 | `draw_install_overlay` | Draws the hard disk install screens: runs one of two draw steps, by the list's page, when the title screen is past its first step |
@@ -290,7 +290,7 @@ Drafts that do not match the game yet: `build_purchased_movie_groups`, `draw_col
 | `func_0055B3B0` | Starts each wheel entry's move to the next place (back: the previous one): from and to on the wheel (680 around, entries 40 apart past the end), the step per ... |
 | `step_wheel_off_entry` | Steps the wheel off an entry that shouldn't stay picked (9 never moves; 8 only with picks): off one of the two entries the options name once their ids are ... |
 | `draw_screen_pieces` | Draws D_0056A030's pieces (u1 and v1 given as sizes) with the resource cache's picture 0xC |
-| `start_scene_music` | Starts the music for kind (0 and 1 under the movie, 2 an ADX file picked by pick[1]'s language) and notes how in D_0024B084 (for finish_scene_when_movie_ends) |
+| `start_scene_music` | Starts the music for kind (0 and 1 under the movie, 2 an ADX file picked by pick[1]'s language) and notes how in gSceneMusicState (for ... |
 | `func_0055BC70` | The pick screen's task step: fades in, runs Card_SetUpScreenF2 until SaveScreen_RunF2 is done, then leaves (or, with gSaveJustLoaded set, sets D_00308092 and ... |
 | `start_recorded_scene` | Starts a recorded scene (rec: stage, two numbers, a letter; stage -1: none, -1): early stages play their music (start_scene_music), later ones show the line's ... |
 | `finish_scene_when_movie_ends` | 1 once the screen's movie is over (Movie_IsRunning is 0); it stops the screen's music then |

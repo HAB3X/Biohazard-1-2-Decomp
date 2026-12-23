@@ -224,6 +224,36 @@ void Job_PlaceCharacterAtStandPoint(Job *j, DrawObjFull *who) {
     }
 }
 
+/* Completes an interaction job. With a count, the character is sent to the stand place of entry args[0] / 2 when
+   another player is busy (Job_IsOtherPlayerBusy), otherwise a real player sees text args[4]; the job then ends.
+   Without a count it releases its claim slot and goes to step 4. Job_End's steps with File 2's table and text.
+   File 2 only. */
+void func_00590010(Job *r, Thing *t) {
+    DrawObjFull *o = (DrawObjFull *)t;
+
+    if ((s8)r->unk7[0] == 0) {
+        Actor_QueueReaction(o, 0);
+    }
+    if (r->count != 0) {
+        if (Job_IsOtherPlayerBusy(r, o) == 1) {
+            *(Vec3 *)o->standPos = *(Vec3 *)D_00751970[(u32)r->args[0] / 2];
+            o->standHeading = D_0075197C[(u32)r->args[0] / 2][0];
+            Actor_QueueReaction(o, 0x15);
+        } else if (o->isNpc == 0) {
+            TimedText_ShowMode0WithPriority((u16)r->args[4], 0x3C, 4);
+        }
+        PlayerFlag_Put(r->args[1], 0, r->player);
+        Job_Clear(r);
+    } else {
+        if ((s8)r->unk7[1] != 0) {
+            Claim_RequestOrRelease(r->args[2], 0, 0);
+            r->unk7[1] = 0;
+            r->unkC = 0x12C;
+        }
+        r->step = 4;
+    }
+}
+
 /* A job test: returns 1 when args[0] has bit 0 set and another player is in action 1, step 0xC5 or 0xC8; otherwise
    0.
    File 2 only. */
@@ -278,9 +308,9 @@ void func_00595390(s16 a, u8 b, f32 d, s16 c) {
    File 2 only. */
 void TentacleTip_StartBaseMotion(Thing *t) {
     if (t->act[0] == 4) {
-        func_0057CC60(t, 0xB, 50.0f, 0.0f);
+        Enemy_StartMotionF2(t, 0xB, 50.0f, 0.0f);
     } else {
-        func_0057CC60(t, 0, 0.0f, 0.0f);
+        Enemy_StartMotionF2(t, 0, 0.0f, 0.0f);
         Actor_SetTrackRestartMarks(t);
     }
 }

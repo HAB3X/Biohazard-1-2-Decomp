@@ -96,7 +96,7 @@ void MsgPlay_End(void) {
         gOptionsScenario[4] = gOptionsScenario[1];
 #endif
     }
-    for (n = 0; n < D_0023BE14; n++) {
+    for (n = 0; n < gCharacterCount; n++) {
         gPlayers[n].flags |= 0x80;
     }
     gMsgWork.objs = 0;
@@ -213,7 +213,7 @@ void Msg_MarkPlayerAcknowledged(u8 slot, u16 *ack) {
             gMsgPlayerAcks[0] |= 1;
             return;
         }
-        for (i = 1; i < D_0023BE14; i++) {
+        for (i = 1; i < gCharacterCount; i++) {
             if (!(gMsgPlayerAcks[0] & (1 << i))) {
                 gMsgPlayerAcks[0] |= (1 << i);
                 return;

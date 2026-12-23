@@ -44,6 +44,90 @@ extern u8 gFrameStep;
 
 void Enemy_StartMotionLayers(ActorD *a, s16 motion, f32 start, f32 blend);
 
+/* Sets the alpha hunter up in File 2: as File 1's AlphaHunter_Init, but it starts off the floor and settles on it only
+   when it starts idling, sets two more bytes of its work block (3 at 0x71, 0xC at 0x83), and a hidden hunter skips
+   its root motion.
+   File 2 only. */
+void AlphaHunter_InitF2(Thing *t) {
+    Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
+    t->visible = 1;
+    t->moveScale = 1.0f;
+    t->unkC80 = 0;
+    t->motion = -1;
+    t->knockDown = 0;
+    t->noFloor = 1;
+    t->toldOthers = 0;
+    t->enemyFlags |= 0x201;
+    t->node = 0xFF;
+    t->nextNode = 0xFF;
+    t->shadowDef = D_0023AB1C[0];
+    t->hitShape = D_0023AB20[0];
+    t->postureQuat = *gHunterPoseSources[0]->pose0;
+    t->quat = t->postureQuat;
+    t->prevQuat = t->quat;
+    t->collMask = 0x20FFFF;
+    t->collMask2 = 0;
+    t->lookBone = 0x18;
+    t->unk551 = 0xD;
+    AlphaHunter_ClearAim(t);
+    gHunterWork->pad0[0x10] = 0;
+    gHunterWork->pad0[0x24] = 0;
+    gHunterWork->pad0[0x71] = 3;
+    gHunterWork->pad0[0x83] = 0xC;
+    memset(t->prevAct, 0, 4);
+    memset(t->unkC, 0, 8);
+    if (gOptions.room != D_0071A052[t->set * 0x60]) {
+        t->act[0] = ALPHA_HUNTER_ACT_RUN_HIDDEN_ACTION_F2;
+        t->act[1] = 1;
+        t->act[2] = 0;
+        t->act[3] = 0;
+        t->visible = 0;
+        t->partShown[1] = 0;
+        t->unk_CA0 = -1;
+        t->unk_CA1 = 0xFF;
+        return;
+    }
+    if (gEnemySetsDead[t->set * 0x60] & 3) {
+        AlphaHunter_ChangeMotionF2(t, D_249B38[t->unkB9E]);
+        t->act[0] = ALPHA_HUNTER_ACT_RUN_DOWN_ACTION_F2;
+        t->act[1] = t->unkB9E;
+        t->act[2] = 3;
+        t->act[3] = 0;
+        t->hp = 0;
+        t->partShown[1] = 0;
+        t->unk_CA0 = -1;
+        t->unk_CA1 = 0xFF;
+        return;
+    }
+    if (t->unkC2B != 0) {
+        AlphaHunter_ChangeMotionF2(t, D_249B40[t->unkC2B & 0xFF]);
+        t->act[0] = ALPHA_HUNTER_ACT_RUN_HIDDEN_ACTION_F2;
+        t->act[1] = t->unkC2B;
+        t->act[2] = 0;
+        t->act[3] = 0;
+        t->visible = 0;
+        if (t->unkC2B != 2) {
+            t->partShown[1] = 0;
+            t->unk_CA0 = -1;
+            t->unk_CA1 = 0xFF;
+        }
+        t->skipRootMotion = 1;
+        return;
+    }
+    AlphaHunter_ChangeMotionF2(t, 0);
+    t->posture = 0;
+    t->act[0] = ALPHA_HUNTER_ACT_RUN_MOVE_ACTION_F2;
+    t->act[1] = 0;
+    t->act[2] = 0;
+    t->act[3] = 0;
+    t->partShown[1] = 0;
+    t->unk_CA0 = -1;
+    t->unk_CA1 = 0xFF;
+    t->noFloor = 0;
+    AlphaHunter_SetStepTimers(t);
+    t->tellOthers = 1;
+}
+
 /* Roaming step handler: step 0 starts motion 1 and picks a route goal. Step 1 keeps the goal fresh and turns toward the
    route point, picks the next idle or roam action when its timer runs out, and arms a reaction delay once it
    has a target. Step 2 waits out that delay and then starts the chase or goes back to step 1.

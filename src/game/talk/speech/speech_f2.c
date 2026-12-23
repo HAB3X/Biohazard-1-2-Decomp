@@ -65,7 +65,7 @@ typedef struct {
     u8 unkDD7; /* 0xDD7 */
 } ActorTalkF2;
 
-extern u32 D_24AFCC;
+extern u32 gCharacterCount;
 extern u8 gTalkWork[];
 extern PoolSlot D_00717B20[];
 extern s32 D_24B1C8;
@@ -155,7 +155,7 @@ void Talk_ResetAll(void) {
         D_00717B20[i].id = -1;
         D_00717B20[i].unk2 = 0;
     }
-    count = D_24AFCC;
+    count = gCharacterCount;
     D_24B1C8 = 0;
     D_24B1C4 = 0;
     for (j = 0; j < count; j++) {
@@ -192,7 +192,7 @@ void Talk_ResetKeepTable(void) {
         D_00717B20[i].id = -1;
         D_00717B20[i].unk2 = 0;
     }
-    count = D_24AFCC;
+    count = gCharacterCount;
     D_24B1C8 = 0;
     D_24B1C4 = 0;
     for (j = 0; j < count; j++) {

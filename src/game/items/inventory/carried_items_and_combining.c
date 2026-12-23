@@ -429,7 +429,7 @@ ItemObj *ItemSlot_ShowInHand(u8 i) {
         ((ItemObj *)e->obj)->index = i;
     }
     if (ItemSlot_TypeInfo(e)->flags & 1) {
-        if ((u16)e->owner <= D_0023BE14) {
+        if ((u16)e->owner <= gCharacterCount) {
 #ifdef VERSION_F2
             func_1DABC0(&gPlayers[(u16)e->owner - 1]);
 #else

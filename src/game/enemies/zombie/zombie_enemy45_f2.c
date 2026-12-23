@@ -25,6 +25,7 @@
 #include "regis_licker.h"
 #include "thanatos.h"
 #include "enums/act_zombie.h"
+#include "zombie_enemy45_f2_decls.h"
 
 void Enemy45_SetStep(Thing *t, s32 act, s32 step);
 void func_005E94F0(Thing *t, s32 a, s32 b);
@@ -897,6 +898,48 @@ void Zombie_PickStagger(Thing *t) {
     if (t->parts[74] == 0) {
         request_spatial_actor_sound_bank12(t, 0xA, 0);
     }
+}
+
+/* Starts the hit reaction (action 3) after a hit, at the step that suits its kind and how hard it was hit; returns
+   1 for a hit on a kind 2 zombie, which also sets its mode.
+   File 2 starts step 6 or 8 for kinds 6 and 9, and its flinch motions are 2 to 5.
+   File 2 only. */
+s32 Zombie_EnterHitReactionByKind(Thing *t) {
+    s32 handled = 0;
+
+    t->act[0] = 3;
+    t->act[2] = 0;
+    t->act[3] = 0;
+    if (t->unk4 == 6) {
+        t->act[1] = 6;
+    } else if (t->unk4 == 9) {
+        t->act[1] = 8;
+    } else {
+        switch (t->parts2[0]) {
+        case 0:
+            Zombie_PickFlinchMotion(t);
+            /* File 2 flinch motions are 2 to 5; match: written as a range of three and then 5 */
+            if ((u32)(t->motion - 2) <= 2 || t->motion == 5) {
+                if (random_number(1) % 100 > 0x14) {
+                    t->act[3] |= 0x10;
+                }
+            }
+            break;
+        case 1:
+            t->act[1] = 1;
+            break;
+        case 2:
+            Zombie_PickStagger(t);
+            if (t->act[3] != 0) {
+                t->posture = 1;
+            } else {
+                t->posture = 2;
+            }
+            handled = 1;
+            break;
+        }
+    }
+    return handled;
 }
 
 /* Whether the actor is in action 3 at step 2, 3, 4, 5, 7 or 9 (File 2 numbers its steps one higher from step 5 on).

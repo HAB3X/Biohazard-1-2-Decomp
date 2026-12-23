@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-extern s32 D_0023BE14;
+extern s32 gCharacterCount;
 extern u8 D_00477968[];
 extern u8 D_00389694[];
 extern s32 D_00306500[];

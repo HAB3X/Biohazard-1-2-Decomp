@@ -11,7 +11,7 @@
  *   Action 4 (Leechman_Down): 0 LieDownStep, 1 GetUpStep, 2 LieStillStep, 3 GetUpAfterLieStillStep, 4 HoldTurnedStep,
  *     5 PlayTurnedMotionStep, 6 HoldTurnedOtherWayStep, 7 PlayTurnedOtherWayMotionStep.
  *   Action 5 (Leechman_Hidden): 0 StayHidden, 2 WaitToEmergeStep, 3 EmergeAtSpawnPoint, 4 HideForAWhileStep.
- * It can leave its room and come out again in another one, at one of the points D_006FC040 has for it. */
+ * It can leave its room and come out again in another one, at one of the points gLeechmanRoomPoints has for it. */
 
 #include "common.h"
 #include "ver.h"
@@ -679,7 +679,7 @@ s32 Leechman_GetSpawnPoint(f32 *out, u8 room, s8 index) {
     f32 *src;
 
     if (index >= 0 && index < gRoomLeechmanPointCounts[room]) {
-        src = D_006FC040[room] + index * 3;
+        src = gLeechmanRoomPoints[room] + index * 3;
         *(Vec3 *)out = *(Vec3 *)src;
         return 1;
     }
@@ -693,7 +693,7 @@ void Leechman_TrackFlaggedPlayers(DrawObjFull *o) {
     s32 i;
     DrawObjFull *p = gPlayers;
 
-    for (i = 0; i < *(s8 *)&D_0023BE14; i++, p++) {
+    for (i = 0; i < *(s8 *)&gCharacterCount; i++, p++) {
         if (p->active != 0) {
             if (p->status & 2) {
                 if (!(o->unkD30[1] & (1 << i))) {

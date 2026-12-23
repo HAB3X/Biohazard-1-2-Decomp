@@ -45,7 +45,7 @@ typedef struct {
     u8 pad30[4];
     u16 *lists[3]; /* 0x34 */
 } StageRecF2;
-extern s8 D_24AFCC;
+extern s8 gCharacterCount;
 extern u8 gPlayers[];
 extern NpcRecord gNpcRecords[];
 #define D_00313814 (*(u8 **)0x313814)
@@ -317,7 +317,7 @@ s32 Scr_GiveItemToPlayer(s16 *op) {
     if (slot == NULL) {
         return 0;
     }
-    if (who < D_24AFCC) {
+    if (who < gCharacterCount) {
         player = (ActorAltF2 *)(gPlayers + who * 0x1100);
         if (*(s8 *)player == 0) {
             return 0;
@@ -360,7 +360,7 @@ s32 Scr_GiveItemToCharacter(s16 *op) {
         return 0;
     }
     player = (ActorF2 *)gPlayers;
-    for (i = 0; i < D_24AFCC; i++, player = (ActorF2 *)((u8 *)player + 0x1100)) {
+    for (i = 0; i < gCharacterCount; i++, player = (ActorF2 *)((u8 *)player + 0x1100)) {
         if (player->active != 0 && player->set == who) {
             slot = ItemSlot_NewOwned(i, item, count);
             if (slot == NULL) {
@@ -758,8 +758,8 @@ s32 Scr_SetDoorStandPoint(u32 *op) {
     return 0;
 }
 
-/* Script condition: passes when the running bit of timer +0 (D_00719628) is as the word at +4 says; otherwise, and for
-   a number from 0x200 on, skips the false branch and returns 2. Counts the test in the script's counter.
+/* Script condition: passes when the running bit of timer +0 (gTimerRunningBits) is as the word at +4 says; otherwise,
+   and for a number from 0x200 on, skips the false branch and returns 2. Counts the test in the script's counter.
    File 2 only. */
 s32 Scr_IfTimerRunning(u32 *op) {
     u32 id;
@@ -774,13 +774,13 @@ s32 Scr_IfTimerRunning(u32 *op) {
         return 2;
     }
     if (expected != 0) {
-        p = &D_00719628[id >> 5];
+        p = &gTimerRunningBits[id >> 5];
         if (!(*p & (1 << (id & 0x1F)))) {
             Script_SkipFalseIf();
             return 2;
         }
     } else {
-        p = &D_00719628[id >> 5];
+        p = &gTimerRunningBits[id >> 5];
         if (*p & (1 << (id & 0x1F))) {
             Script_SkipFalseIf();
             return 2;
@@ -894,7 +894,7 @@ s32 Scr_IfPlayerCount(s32 *op) {
     mode = op[2];
     gScriptIfDepth[D_00491291]++;
     if (id == -1) {
-        if (want == *(u32 *)&D_24AFCC) {
+        if (want == *(u32 *)&gCharacterCount) {
             count = 1;
         }
     } else {
@@ -904,9 +904,9 @@ s32 Scr_IfPlayerCount(s32 *op) {
             miss = 1;
         }
         if (want == 6) {
-            want = *(u32 *)&D_24AFCC;
+            want = *(u32 *)&gCharacterCount;
         }
-        for (i = 0; i < *(u32 *)&D_24AFCC; i++) {
+        for (i = 0; i < *(u32 *)&gCharacterCount; i++) {
             player = (ActorF2 *)(gPlayers + i * 0x1100);
             if (id == ((ActorFlagsF2 *)player)->unk1E2) {
                 if (!(Char_IsOutOfGame(player, 0) & 0xFF)) {

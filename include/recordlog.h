@@ -31,7 +31,7 @@ typedef struct RecordNode {
 
 extern RecordNode *gRecordFreeStack[RECORD_POOL_SIZE];    /* the free ones */
 extern s16 gRecordFreeCount;          /* free */
-extern RecordNode *D_0023BD34;  /* last */
+extern RecordNode *gRecordLast;  /* last */
 extern RecordNode *gRecordFirst;  /* first */
 
 /* An entry of the saved record log: a RecordNode's values. */

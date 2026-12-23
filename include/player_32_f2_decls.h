@@ -24,7 +24,7 @@ void func_006F4DE0(Thing *t);
 void func_006F4E50(Thing *t);
 void func_006F4F30(Thing *t);
 void func_006F50A0(Thing *t);
-void func_006F6CE0(Thing *t);
+void Enemy_PickNextIdleStep(Thing *t);
 void Enemy_InitStepTimer(Thing *t);
 extern u8 D_00491192[];
 void Job_Clear(Job *t);

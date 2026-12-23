@@ -14,7 +14,7 @@
 #include "caterpillar_init_f1.h"
 #include "enums/item_id.h"
 
-extern u32 D_24AFCC;                /* the players in the session */
+extern u32 gCharacterCount;                /* the players in the session */
 
 ItemInfo *ItemSlot_TypeInfo(ItemSlot *a);
 void ItemSlot_SetItem(void *slot, s32 item);
@@ -232,7 +232,7 @@ s32 ItemSlot_ReplaceAndSplitCountF2(ItemSlot *a, ItemSlot *b, s32 item) {
     a->count = 0;
     ItemSlot_SetItem(a, item);
     other = b->count;
-    if (a->itemId >= ITEM_GRENADE_LAUNCHER_BURST && a->itemId < ITEM_PESTICIDE_SPRAY && a->owner <= D_24AFCC) {
+    if (a->itemId >= ITEM_GRENADE_LAUNCHER_BURST && a->itemId < ITEM_PESTICIDE_SPRAY && a->owner <= gCharacterCount) {
         func_1DABC0(&gPlayers[a->owner - 1]);
     }
     max = ItemSlot_TypeInfo(a)->max;

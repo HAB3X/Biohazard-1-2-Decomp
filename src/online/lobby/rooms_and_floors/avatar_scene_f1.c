@@ -140,7 +140,7 @@ s32 AvatarScene_StepStart(AvatarSceneStep *s) {
 /* Returns where a lobby avatar's record is (the eight records are 4,320 bytes each).
    File 1 JP/US only. */
 s32 Avatar_Get(s32 slot) {
-    s32 record = D_003065F4[0];
+    s32 record = gScreenWorkMem[0];
     record += slot * 0x10E0;
     return record;
 }
@@ -211,13 +211,13 @@ void Avatar_LoadAll(void) {
     Slot1468 *m;
 
     if (D_008B90EC[0] == 0) {
-        o = (DrawObjFull *)D_003065F4[0];
+        o = (DrawObjFull *)gScreenWorkMem[0];
         for (i = 0; i < 8; i++, o = (DrawObjFull *)((u8 *)o + 0x10E0)) {
             load_avatar_model_resources((u8 *)o);
             load_mp80_motion_table((u8 *)o);
             /* The model slots follow the eight avatars.
                match: Sum keeps the address arithmetic in the original's registers. */
-            m = &((Slot1468 *)Sum(D_003065F4[0], 8 * 0x10E0))[((u8 *)o)[3]];
+            m = &((Slot1468 *)Sum(gScreenWorkMem[0], 8 * 0x10E0))[((u8 *)o)[3]];
             o->model = (ObjModel *)m;
             o->unk30 = o->character;
             for (j = 0; j < ((Slot1468 *)o->model)->nparts; j++) {

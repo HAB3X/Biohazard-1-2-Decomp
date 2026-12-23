@@ -110,6 +110,7 @@ Drafts that do not match the game yet: `Enemy_DecayInterest`.
 | Function | What it does |
 |---|---|
 | `enqueue_work_pointer_with_tags2_7` | Queues the enemy for this frame's later work (request 2, 7), unless bit 2 of 0x54A says not |
+| `Enemy_PickRandomWait` | One of the eight waits in row of D_006F7700 at random, in game frames (at least 1) |
 | `Vec_RotateByAngles` | Turns the vector v by three angles into out |
 | `return_geometric_target_bearing_relative` | The direction from o to t, measured now, counted from a quarter turn before o's heading: under 0x8000 is in front of it |
 | `return_cached_target_bearing_relative` | The direction of player t from o, by the relation table, counted from an eighth of a turn before o's heading: under 0x4000 is within 45 degrees of it |
@@ -118,7 +119,7 @@ Drafts that do not match the game yet: `Enemy_DecayInterest`.
 | `Enemy_CanTargetPlayer` | Whether enemy a can pick player idx: 1 when they are in the same room and the player is in the game, without status 8 and not in motion 10 or (as character 2) ... |
 | `Enemy_GetTurnRate` | How far to turn at once towards something at distance base: half of angle, less factor times a fifth of the distance (kept between 10 and 1000), at least 1 |
 
-Drafts that do not match the game yet: `Enemy_PickRandomWait`, `Angle_TurnStepToward`.
+Drafts that do not match the game yet: `Angle_TurnStepToward`.
 
 ### [targeting_interest_and_waits.c](targeting_interest_and_waits.c)
 

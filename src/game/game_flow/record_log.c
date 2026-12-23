@@ -19,10 +19,10 @@ void clear_record_log(void) {
     u8 i;
 
     memset(D_0035D470, 0, sizeof(D_0035D470));
-    D_0023BD34 = NULL;
+    gRecordLast = NULL;
     gRecordFreeCount = RECORD_POOL_SIZE;
     gRecordFirst = NULL;
-    D_0023BD2C = 0;
+    gRecordDropLevel = 0;
     for (i = 0; i < RECORD_POOL_SIZE; i++) {
         gRecordFreeStack[i] = &D_0035D470[i];
     }

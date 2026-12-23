@@ -36,7 +36,7 @@ s32 Char_StepReadyWeapon(DrawObjFull *o);
     (o)->act[3] = 0
 
 
-void func_0057CC60(DrawObjFull *o, s16 motion, f32 start, f32 blend);
+void Enemy_StartMotionF2(DrawObjFull *o, s16 motion, f32 start, f32 blend);
 
 /* Returns b combined with the byte the current scene's table gives for entry D_00472F10[a].
    File 2 only. */
@@ -296,7 +296,7 @@ void Char_StartMotionIfNew(DrawObjFull *o, s32 id, f32 start) {
                 blend = 10.0f;
             }
         }
-        func_0057CC60(o, id, start, blend);
+        Enemy_StartMotionF2(o, id, start, blend);
     } else {
         Actor_AdvanceMotionTracks(o, 1.0f);
     }

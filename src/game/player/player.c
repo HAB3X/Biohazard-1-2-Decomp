@@ -639,9 +639,9 @@ void Net_ReportHit(DrawObjFull *o) {
             return;
         }
 #ifdef VERSION_F2
-        if (((ReportView *)o)->attackerSlot2 >= D_0023BE14) {
+        if (((ReportView *)o)->attackerSlot2 >= gCharacterCount) {
 #else
-        if (o->hitterOwnerIndex >= D_0023BE14) {
+        if (o->hitterOwnerIndex >= gCharacterCount) {
 #endif
             return;
         }
@@ -652,9 +652,9 @@ void Net_ReportHit(DrawObjFull *o) {
 #endif
     } else {
 #ifdef VERSION_F2
-        if (((ReportView *)o)->attackerSlot >= D_0023BE14) {
+        if (((ReportView *)o)->attackerSlot >= gCharacterCount) {
 #else
-        if (o->hitterIndex >= D_0023BE14) {
+        if (o->hitterIndex >= gCharacterCount) {
 #endif
             return;
         }

@@ -1402,7 +1402,7 @@ void (*D_00709240[4])() = {
 
 void (*D_00709250[8])() = {
     func_006D1360, func_006D1360, Scr_MotionStepSpawningFloorEffects, func_006D2C90,
-     func_006D1880,
+     Thanatos_ScriptedLeapAlongRoute,
     NULL, NULL, NULL,
 };
 
@@ -1735,6 +1735,3 @@ u32 D_0070E1D0[12] = {
     0x006CB7F4U, 0x006CB840U, 0x006CB9BCU, 0x00000000U,
 };
 
-u32 D_0070E200[8] = {
-    0x006CBB50U, 0x006CBC14U, 0x006CBC40U, 0x006CBC9CU, 0x006CBD1CU, 0x006CBD64U, 0x006CBDA8U, 0x006CBDD8U,
-};

@@ -46,7 +46,7 @@ void RoomListMenu_Run(NetFrontWork *w) {
                 w->step4 ^= 1;
                 l->unk8D8 = l->choice;
                 w->unk962 = 0;
-                memcpy((void *)(D_003065F4[0] + BY_GAME(0xDD6C0, 0xC9180)), l->rec[l->cur].info, 0xD0);
+                memcpy((void *)(gScreenWorkMem[0] + BY_GAME(0xDD6C0, 0xC9180)), l->rec[l->cur].info, 0xD0);
                 memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
                 break;
             }
@@ -75,7 +75,7 @@ void RoomListMenu_Run(NetFrontWork *w) {
                 w->step3 = 0;
                 w->step4 ^= 1;
                 l->unk8D8 = l->choice;
-                memcpy((void *)(D_003065F4[0] + BY_GAME(0xDD6C0, 0xC9180)), l->rec[l->cur].info, 0xD0);
+                memcpy((void *)(gScreenWorkMem[0] + BY_GAME(0xDD6C0, 0xC9180)), l->rec[l->cur].info, 0xD0);
                 memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
                 break;
             }
@@ -430,7 +430,7 @@ void MatchDetails_Build(NetFrontWork *w) {
    of the room detail page.
    File 1 JP/US only. */
 void select_preview_icon(s8 *w) {
-    NetMiniData *info = (NetMiniData *)(D_003065F4[0] + BY_GAME(0xDD6C0, 0xC9180));
+    NetMiniData *info = (NetMiniData *)(gScreenWorkMem[0] + BY_GAME(0xDD6C0, 0xC9180));
     s32 kind;
     s32 side;
     s16 x;
@@ -567,7 +567,7 @@ void RoomDetail_DrawText(NetWidget *o) {
         draw_lobby_text(0xC4, 0xC8, 0, *D_005DE24C[0]);
         ui_draw_set_color(0x11);
         draw_lobby_text(0xEC, 0xC8, 0, D_00631CFC);
-        info = (NetMiniData *)(D_003065F4[0] + NET_MEM_SHOWN_INFO);
+        info = (NetMiniData *)(gScreenWorkMem[0] + NET_MEM_SHOWN_INFO);
         ui_draw_set_color(0);
         sprintf(buf, D_005FA630, *D_005DE260[0]);
         draw_lobby_text(line[5].x, 0xC8, 0, buf);
@@ -584,7 +584,7 @@ void RoomDetail_DrawText(NetWidget *o) {
             }
         }
         ui_draw_set_size(0x10);
-        rec = (NetPlayerRec *)(D_003065F4[0] + NET_MEM_SHOWN_REC);
+        rec = (NetPlayerRec *)(gScreenWorkMem[0] + NET_MEM_SHOWN_REC);
         if (rec->unk3 != 0) {
             for (i = 0; i < 5; i++) {
                 get_result_text_line((AQRESULT *)rec->unk20, D_0023C1C8 + i, buf);

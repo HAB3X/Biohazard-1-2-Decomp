@@ -22,7 +22,7 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 | `reset_offline_session` | Sets up the offline session: clears its state, sets the three room tables to 0xFF (empty) and gives each message queue its buffer |
 | `func_008201D0` | Sets the offline session up and notes in the options (sessionReady) that it has been |
 | `func_00820200` | Runs the offline session once a frame: draws the debug display, then by state starts the session, counts the frame's bytes, drains the message queues, sends ... |
-| `mark_players_in_session` | Marks the first D_0023BE14 players in gPartnerWork.unk38 as in the session; returns that number |
+| `mark_players_in_session` | Marks the first gCharacterCount players in gPartnerWork.unk38 as in the session; returns that number |
 | `activate_single_local_peer_zero` | Starts the offline session as player 0: marks it running and records the start time |
 | `drain_single_control_packet_slots` | Hands each control message queued for remote player n to the control channel handler, then empties the queue |
 | `drain_single_gameplay_packet_slots` | Hands each gameplay message queued for remote player n to the gameplay message handler, then empties the queue |

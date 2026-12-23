@@ -12833,7 +12833,7 @@ gMovieMem = 0x0023BD28;
 gRecordFreeCount = 0x0023BD30;
 // src: BEHAVIOUR recordlog.h comment 'first'; alloc_record_node links a new node as the first and clear_record_log sets it to NULL
 gRecordFirst = 0x0023BD38;
-// src: BEHAVIOUR message.h comment 'write position'; Msg_Queue stores into D_003839B0[D_0023BD78] and func_005BDA70 compares it with the read position D_0023BD7C
+// src: BEHAVIOUR message.h comment 'write position'; Msg_Queue stores into gMsgQueue[D_0023BD78] and func_005BDA70 compares it with the read position D_0023BD7C
 gMsgQueueWritePos = 0x0023BD78;
 // src: BEHAVIOUR gamedecl.h comment 'shots free'; Shot_Free returns a shot of the 64-record pool and increments it; Shot_CreateFromItem numbers a shot by 0x40 minus it
 gFreeShotCount = 0x0023BDA4;
@@ -13439,3 +13439,21 @@ Movie_CreateTexture = 0x0034A380; // type:func
 Build_MakeStamp = 0x001B98A0; // type:func
 // src: BEHAVIOUR the enemy kinds and models the room's enemy sets have now (blind reading round 3)
 RoomEnemies_CollectKinds = 0x001B1E70; // type:func
+// src: BEHAVIOUR game_start.c sets it to the selection's players plus partners; its users loop over gPlayers up to it (read-names)
+gCharacterCount = 0x0023BE14;
+// src: BEHAVIOUR allocate_game_system_memory puts a 0x18000-byte small-arena block here; the title, single-mode text and lobby screens each take it as their own work struct (read-names)
+gScreenWorkMem = 0x003065F4;
+// src: BEHAVIOUR the Scene struct that lights.c builds: Lights_Init, Lights_SetMode and the colour and direction steps read and write only it (read-names)
+gSceneLights = 0x00305FA0;
+// src: BEHAVIOUR Render_ApplyState stores the texture it binds; Sprite2D_DrawTexTriGame reads flTexture[it - 1]; flPS2VramInit starts it at 1 (read-names)
+gCurrentTexture = 0x0023BAA8;
+// src: BEHAVIOUR options.c: the stream channels' volume steps; ADXT_SetOutVol takes entry vol / 10 (read-names)
+gStreamVolumeLevels = 0x00216570;
+// src: BEHAVIOUR allocate_game_system_memory puts a 0x90000-byte small-arena block here; item messages, the map and the net save file are loaded through it (read-names)
+gMainLoadBuffer = 0x00306608;
+// src: BEHAVIOUR drop_low_level_records raises it and releases every record at or below it; clear_record_log zeroes it (read-names)
+gRecordDropLevel = 0x0023BD2C;
+// src: BEHAVIOUR the last node of the record list (recordlog.h); alloc_record_node appends after it, beside gRecordFirst (read-names)
+gRecordLast = 0x0023BD34;
+// src: BEHAVIOUR its body is empty; the message and browser dialog drawing calls it between draws (read-names)
+Font_DoNothing = 0x001B5F10; // type:func

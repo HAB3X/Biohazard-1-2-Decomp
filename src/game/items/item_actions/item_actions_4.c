@@ -18,6 +18,7 @@
 #include "engine_sound_decls.h"
 #include "menus_inventory_map_and_files_decls.h"
 #include "player_movement.h"
+#include "game_items_item_actions_f2_decls.h"
 
 extern s32 D_0023BE94;
 extern s16 D_0023BE90;
@@ -28,8 +29,9 @@ s32 Char_ItemActionBlocked(DrawObjFull *o, u8 what);
 s32 ItemSlot_LacksFlag1(DrawObjFull *o, u8 slot);
 
 /* Uses item slot of o on p from the item screen, remembers it, and shows the message that tells whether it worked.
-   Returns the effect's result.
-   File 1 only. */
+   Returns the effect's result. In File 2 three items (0x3201, 0x2B02, 0x2CF4) that it cannot use take the "used" mark
+   off again.
+   Both games. */
 s8 ItemScreen_UseOnCharacter(s32 slot, DrawObjFull *o, DrawObjFull *p) {
     s8 r = Item_UseOnCharacter(slot, p);
 
@@ -40,7 +42,18 @@ s8 ItemScreen_UseOnCharacter(s32 slot, DrawObjFull *o, DrawObjFull *p) {
     Char_TouchZones(o, 1, 2);
     switch (r) {
     case 0:
+#ifdef VERSION_F2
+        switch (gRoomItemId[(u8)slot][0]) {
+        case 0x3201:
+        case 0x2B02:
+        case 0x2CF4:
+            o->itemEvents &= ~0x10;
+            break;
+        }
+        D_0023BE94 = (s32)func_005C5A20(slot);
+#else
         D_0023BE94 = (s32)Item_CopyRejectionText(slot);
+#endif
         D_0023BE90 = 0x78;
         set_item_message((void *)D_0023BE94, 0x78);
         break;

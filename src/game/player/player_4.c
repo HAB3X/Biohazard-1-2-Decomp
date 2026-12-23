@@ -599,7 +599,7 @@ void cancel_four_pending_commands(void) {
     if (is_session_offline() == 1) {
         return;
     }
-    for (i = 0; i < (s32)D_0023BE14; i++) {
+    for (i = 0; i < (s32)gCharacterCount; i++) {
         if (is_player_in_session(i) != 0) {
             continue;
         }

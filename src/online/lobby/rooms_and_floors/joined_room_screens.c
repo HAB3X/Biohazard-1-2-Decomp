@@ -403,7 +403,7 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
         l->cur = w->unk448;
         w->countdown = 0xA;
         PlayRecord_FillPage(w);
-        memcpy((void *)(D_003065F4[0] + 0xC9180), l->rec[l->cur].info, 0xD0);
+        memcpy((void *)(gScreenWorkMem[0] + 0xC9180), l->rec[l->cur].info, 0xD0);
         memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
         break;
     case 1:
@@ -413,7 +413,7 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
             w->unk450 = 1;
         }
         PlayRecord_FillPage(w);
-        memcpy((void *)(D_003065F4[0] + 0xC9180), l->rec[l->cur].info, 0xD0);
+        memcpy((void *)(gScreenWorkMem[0] + 0xC9180), l->rec[l->cur].info, 0xD0);
         memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
         break;
     case 2:
@@ -427,7 +427,7 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
         }
         if (MemberList_ShiftShown(w) != 0) {
             memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
-            memcpy((void *)(D_003065F4[0] + 0xC9180), l->rec[l->cur].info, 0xD0);
+            memcpy((void *)(gScreenWorkMem[0] + 0xC9180), l->rec[l->cur].info, 0xD0);
         } else if (input_pressed(0x80) != 0) {
             (*(s8 *)&w->unk97B)++;
             *(s8 *)&w->unk97B &= 3;
@@ -648,7 +648,7 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
             w->unk450 = 1;
         }
         PlayRecord_FillPage(w);
-        memcpy((void *)(D_003065F4[0] + BY_GAME(0xDD6C0, 0xC9180)), l->rec[l->cur].info, 0xD0);
+        memcpy((void *)(gScreenWorkMem[0] + BY_GAME(0xDD6C0, 0xC9180)), l->rec[l->cur].info, 0xD0);
         memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
         break;
     case 2:
@@ -661,7 +661,7 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
         } else {
             if (MemberView_Step(w) != 0) {
                 memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
-                memcpy((void *)(D_003065F4[0] + BY_GAME(0xDD6C0, 0xC9180)), l->rec[l->cur].info, 0xD0);
+                memcpy((void *)(gScreenWorkMem[0] + BY_GAME(0xDD6C0, 0xC9180)), l->rec[l->cur].info, 0xD0);
             } else if (input_pressed(0x80) != 0) {
                 (*(s8 *)&w->unk97B)++;
                 *(s8 *)&w->unk97B &= 3;
@@ -821,7 +821,7 @@ void Room_RequestTiming(s8 *w) {
         w[0x42B] = BY_GAME(0x20, 0x21);
         Annex_RequestEntry(handle_timing_value_answer);
         w[0xF]++;
-        memset((u8 *)(D_003065F4[0] + BY_GAME(0xD8588, 0xC3048)), 0, sizeof(u8[0x2080]));
+        memset((u8 *)(gScreenWorkMem[0] + BY_GAME(0xD8588, 0xC3048)), 0, sizeof(u8[0x2080]));
         break;
     case 1:
         wait_request_or_leave();
@@ -829,8 +829,8 @@ void Room_RequestTiming(s8 *w) {
     }
 }
 
-/* The four members' records, in the work memory (D_003065F4). */
-#define NET_PLAYER_RECS ((NetPlayerRec *)(D_003065F4[0] + BY_GAME(0xD8588, 0xC3048)))
+/* The four members' records, in the work memory (gScreenWorkMem). */
+#define NET_PLAYER_RECS ((NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(0xD8588, 0xC3048)))
 
 void RoomDetail_Build();
 
@@ -862,8 +862,8 @@ void Room_FillOwnRecord(NetFrontWork *w) {
     p->unk1 = 4;
     p->unk3 = 1;
     w->step++;
-    memcpy((void *)(D_003065F4[0] + BY_GAME(0xDA608, 0xC50C8)), p, sizeof(NetPlayerRec));
-    memcpy((void *)(D_003065F4[0] + BY_GAME(0xDD6C0, 0xC9180)), l->rec[l->cur].info, 0xD0);
+    memcpy((void *)(gScreenWorkMem[0] + BY_GAME(0xDA608, 0xC50C8)), p, sizeof(NetPlayerRec));
+    memcpy((void *)(gScreenWorkMem[0] + BY_GAME(0xDD6C0, 0xC9180)), l->rec[l->cur].info, 0xD0);
     memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
     fade_screen_in(0, 1);
     RoomDetail_Build(w);
@@ -937,7 +937,7 @@ void Room_SendMatchData(struct NetFrontWork *w) {
         }
         start_request_timeout();
         src = to->unk20;
-        q = (s32 *)(D_003065F4[0] + BY_GAME(0x17640, 0x2100));
+        q = (s32 *)(gScreenWorkMem[0] + BY_GAME(0x17640, 0x2100));
         *q++ = 1;
         src += p->sent;
         p->sent += 0x40;
@@ -952,10 +952,10 @@ void Room_SendMatchData(struct NetFrontWork *w) {
         memcpy(q + 1, src, 0x40);
         /* the same request under each game's own names */
 #ifdef VERSION_F2
-        LobbyReq_ChatData(p->name, (s32 *)(D_003065F4[0] + BY_GAME(0x17640, 0x2100)), 0x4C,
+        LobbyReq_ChatData(p->name, (s32 *)(gScreenWorkMem[0] + BY_GAME(0x17640, 0x2100)), 0x4C,
                 advance_lobby_sub_step);
 #else
-        cnLBS_Send_ChatBinaryTU(p->name, (s32 *)(D_003065F4[0] + BY_GAME(0x17640, 0x2100)), 0x4C,
+        cnLBS_Send_ChatBinaryTU(p->name, (s32 *)(gScreenWorkMem[0] + BY_GAME(0x17640, 0x2100)), 0x4C,
                 advance_screen_sub_step);
 #endif
         break;
@@ -1223,10 +1223,10 @@ void PlayRecord_FillPage(NetFrontWork *w) {
     s32 k;
     char *name;
 
-    st = (NetMiniData *)(D_003065F4[0] + NET_MEM_SHOWN_INFO);
+    st = (NetMiniData *)(gScreenWorkMem[0] + NET_MEM_SHOWN_INFO);
     own = (NetMiniData *)((u8 *)w + NET_FRONT_MINI_DATA);
     w->unk97A = 0;
-    row = (NetNameRow *)(D_003065F4[0] + BY_GAME(0xDC688, 0xC7148));
+    row = (NetNameRow *)(gScreenWorkMem[0] + BY_GAME(0xDC688, 0xC7148));
     switch ((s8)w->unk97B) {
     case 0:
         sprintf(row->name, BY_GAME(D_005FA5F8, f2_D_005F9080), BY_GAME(D_005DE270, D_005DCE10)[0][0]);
@@ -1564,7 +1564,7 @@ void draw_scrolling_name_list(void) {
     s32 i;
 
     ui_draw_set_size(0x12);
-    row = (NetNameRow *)(D_003065F4[0] + BY_GAME(0xDC688, 0xC7148));
+    row = (NetNameRow *)(gScreenWorkMem[0] + BY_GAME(0xDC688, 0xC7148));
     row += D_0062EBAE[0];
     count = D_0062EBAA[0];
     if (count > 9) {
@@ -1930,7 +1930,7 @@ void ScrollBar_Place(u8 *w) {
 /* Appends a received chunk to the slot with this name, starting the slot's state by whether more follows.
    File 1 JP/US + File 2 only. */
 void Chat_AppendChunk(u8 *msg) {
-    u8 *row = (u8 *)(D_003065F4[0] + BY_GAME(0xD8588, 0xC3048));
+    u8 *row = (u8 *)(gScreenWorkMem[0] + BY_GAME(0xD8588, 0xC3048));
     s32 i = 0;
     s32 found = -1;
     u8 *body;
@@ -2047,7 +2047,7 @@ void MemberList_DrawTexts(NetWidget *o) {
             BY_GAME(ChatWindow_DrawRows(0), ChatWindow_DrawRowsF2(2));
             break;
         }
-        info = (NetMiniData *)(D_003065F4[0] + BY_GAME(0xDD6C0, 0xC9180));
+        info = (NetMiniData *)(gScreenWorkMem[0] + BY_GAME(0xDD6C0, 0xC9180));
         ui_draw_set_size(line[1].size);
         ui_draw_set_color((s8)line[1].unk2);
         draw_lobby_text(line[1].x, line[1].y, line[1].align, line[1].text);

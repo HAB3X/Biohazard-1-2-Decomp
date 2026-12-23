@@ -7,6 +7,6 @@
 
 extern NetPlazaInfo PlazaInfo[];
 extern s8 gNetFront[], gNetFrontStep[], gNetFrontStep2[], gNetFrontStep3[];
-extern u8 gNetFrontAwaitedRequest[], gLobbyFloor[], D_00630BD4[];
+extern u8 gNetFrontAwaitedRequest[], gLobbyFloor[], gRoomMembers[];
 
 #endif

@@ -27,7 +27,7 @@
 
 char D_0056C030[] = "%sdm%03d.bin";       /* a path format */
 /* File 2's gOptions (Options) at 0x5C; include/options.h lacks File 2's layout */
-extern s32 D_00311D34[];
+extern s32 gShopPoints[];
 char D_0056B9C8[] = "COLLECTION";       /* "COLLECTION" */
 char D_0056BC60[] = "COLLECTION MENU";       /* "COLLECTION MENU" */
 char D_0056BC70[] = "DATA CONVERT";       /* "DATA CONVERT" */
@@ -1347,7 +1347,7 @@ s32 Collection_CancelPressed(void) {
    pointer.
    File 2 only. */
 void Collection_Close(void) {
-    D_00311D34[0] = gShopWork->points;
+    gShopPoints[0] = gShopWork->points;
     Collection_FreeModels(0);
     release_assets_by_key_range(0x2600, 0x10);
     if (gCollectionWork->memory != NULL) {

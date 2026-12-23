@@ -441,7 +441,8 @@ __cnet_SendReq_PieceCount = 0x0055D970; // type:func
 __cnet_SendReq_PieceEntry = 0x0055DD10; // type:func
 __cnet_SendReq_RoomEntry = 0x0055DDD0; // type:func
 __cnet_Recv_GameJoin = 0x0055E2F0; // type:func
-f2_func_0055E350 = 0x0055E350; // type:func
+// src: BEHAVIOUR reads an id, then n 16-bit values, from the lobby server's reply (GetRecvData16) (read-names)
+Reply_ReadIdAndValues = 0x0055E350; // type:func
 __cnet_Recv_RuleControl = 0x0055E450; // type:func
 __cnet_SendReq_RoomCreate = 0x0055E4A0; // type:func
 __cnet_SendReq_RoomSetName = 0x0055E510; // type:func
@@ -2766,7 +2767,8 @@ jtbl_005F2E50 = 0x005F1730;
 jtbl_005F2EB0 = 0x005F1790;
 jtbl_005F2ED0 = 0x005F17B0;
 jtbl_005F2F20 = 0x005F1800;
-D_005F2F60 = 0x005F1840;
+// src: BEHAVIOUR the address prefix of the game's own pages: the browser compares its start address with it (strncmp) before leaving on a lost line (read-names)
+gOwnPagePrefix = 0x005F1840;
 D_005F2F80 = 0x005F1860;
 jtbl_005F3000 = 0x005F1910;
 // src: MH2 gPortalTopUrl (mh2-decomp src/lobby/page_input.c, CC0): the URL Page_Click gives SetNextURL for a button of field 0; the text is the portal's top page
@@ -4292,7 +4294,8 @@ gNetCommonStep = 0x006AE221;
 gNetCommonSub = 0x006AE222;
 D_0068C5F3 = 0x006AE223;
 gNetCommonTimer = 0x006AE224;
-D_0068C5F6 = 0x006AE226;
+// src: BEHAVIOUR frames left on the network screens' countdown: Net_DrawCountdown counts it down and shows it as seconds (/ 30); disconnect_from_network sets it (read-names)
+gNetCountdown = 0x006AE226;
 gNetCommonCursor = 0x006AE228;
 D_0068C5FA = 0x006AE22A;
 D_0068C5FD = 0x006AE22D;
@@ -4635,10 +4638,12 @@ daisyo_tbl_1423 = 0x005E0010;
 D_0062E242 = 0x0062DE02;
 D_0062E65E = 0x0062E21E;
 D_0062E75C = 0x0062E338;
-D_00630BD4 = 0x006309DC;
+// src: BEHAVIOUR the 0xEA0-byte list of online room members: cleared before each room member slots or names answer is stored (read-names)
+gRoomMembers = 0x006309DC;
 D_0064B420 = 0x00637A30;
 gNetCommonUnk14 = 0x006AE234;
-D_008B90A5 = 0x0086BD55;
+// src: BEHAVIOUR how the lobby was entered (0 first time, 1, 2, 3): choose_connection_mode and LoginFinish_RunStep set it, the account and notice screens branch on it (read-names)
+gLobbyEntryKind = 0x0086BD55;
 D_008B90A6 = 0x0086BD56;
 D_008B910C = 0x0086BDBC;
 // File 2 addresses of symbols shared C names, read from File 2's code (online branch)
@@ -4696,7 +4701,8 @@ f2_D_0024AB1C = 0x0024AB1C;
 kbd_wait_timer = 0x0024B308;
 f2_D_0024B30C = 0x0024B30C;
 f2_D_0024B310 = 0x0024B310;
-f2_D_0024B328 = 0x0024B328;
+// src: BEHAVIOUR set to 1 when a page request or post is sent and 0 when its answer comes; on a lost line watching_the_connection.c cancels the request only while it is set (read-names)
+gBrowserAwaitingAnswer = 0x0024B328;
 gUrlLocalIndexF2 = 0x005F18E0;
 // File 2 addresses of symbols shared C names, read from File 2's code (online branch)
 wait_for_post_answer = 0x00561770; // type:func

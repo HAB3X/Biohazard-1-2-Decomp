@@ -40,7 +40,7 @@ s32 CheckHTMLSource(void) {
         return 0;
     }
 #ifdef VERSION_F2
-    f2_D_0024B328 = 0;
+    gBrowserAwaitingAnswer = 0;
 #endif
     gBrowserState->forceStyle8 = 0;
     /* Outbreak's result codes: 8 and 9 are MH2's BRES_NOT_CACHED and BRES_REDIRECTED */

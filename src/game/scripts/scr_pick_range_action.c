@@ -60,7 +60,7 @@ s32 Scr_RemapAbsentChars(void) {
     out = 0;
     for (i = 0; i < 8; i++) {
         present = 0;
-        for (j = 0; j < D_0023BE14; j++) {
+        for (j = 0; j < gCharacterCount; j++) {
             if ((u8)gPlayers[j].character == i) {
                 present = 1;
             }

@@ -152,6 +152,7 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 | `ResultScreen_Update` | Runs the results scene once a frame: mode 1 calls the handler of the current step (0 to 2), mode 2 draws the note |
 | `ResultScreen_DrawNote` | Draws the note line by line, each line centred on the 640 pixel wide screen from y = 144, with a dim backdrop behind it |
 | `SaveNotice_Draw` | Draws the picture in the cached texture 0x2600 (probably the save picture) with its render states |
+| `GamePhase_ShowResultsOnline` | Phase 13 in session mode 1: loads the results files and pictures, shows the results screen and the save notice, fades and goes on to phase 15 |
 | `ResultScreen_DecodeNote` | Decodes note `n` of the second text file (every byte inverted) into the note buffer and returns it |
 | `ErrorPicture_Release` | Releases the error picture (resource 0x4000) |
 | `SaveNotice_ReleasePicture` | Releases the save picture (resource 0x2600) |

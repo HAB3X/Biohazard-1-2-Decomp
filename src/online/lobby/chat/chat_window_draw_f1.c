@@ -30,7 +30,7 @@ void ChatWindow_DrawRows(s32 small) {
     s32 n;
     s16 keys;
 
-    log = (NetChatLog *)(D_003065F4[0] + BY_GAME(0xD7640, 0xC2100));
+    log = (NetChatLog *)(gScreenWorkMem[0] + BY_GAME(0xD7640, 0xC2100));
     ui_draw_set_size(0x10);
     width = 16.0f;
     width -= D_00239D7C;

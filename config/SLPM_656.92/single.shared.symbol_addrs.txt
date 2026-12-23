@@ -12,7 +12,7 @@ drain_nine_single_local_channels = 0x007D27B0; // type:func guess
 func_00820820 = 0x007D2820; // type:func
 append_single_packet_to_fixed_local_slot = 0x007D2860; // type:func guess
 wrap_and_append_single_outgoing_message = 0x007D2940; // type:func guess
-// src: BEHAVIOUR sets the first D_0023BE14 entries of gPartnerWork.unk38, the per-player in-session bytes, to 1 and returns that count
+// src: BEHAVIOUR sets the first gCharacterCount entries of gPartnerWork.unk38, the per-player in-session bytes, to 1 and returns that count
 mark_players_in_session = 0x007D2A60; // type:func guess
 SaveNetFile_init = 0x007D2AA0; // type:func
 dispatch_single_gameplay_message = 0x007D2AC0; // type:func guess
@@ -347,7 +347,8 @@ D_0084E080 = 0x00805500;
 D_0084E088 = 0x00805508;
 D_0084E098 = 0x00805518;
 D_0084E09C = 0x0080551C;
-D_008A34C0 = 0x00805520;
+// src: BEHAVIOUR finding_the_way.c: memset to -1 before a route search, then 1 for each room visited and -1 again when the search backs out (read-names)
+gRouteSearchMarks = 0x00805520;
 D_0084E0A0 = 0x00805640;
 // src: BEHAVIOUR the partner AI's buffers: a size and the links
 gPartnerBufs = 0x00805840;
@@ -511,7 +512,8 @@ Log_EventRecordWithValues = 0x0034ECB0; // type:func
 sort_nearest_active_room_nodes = 0x007D70E0; // type:func guess
 ItemSlot_CombinePair = 0x00587FC0; // type:func
 D_0023B980 = 0x0024AB50;
-D_0038968E = 0x0038AE0E;
+// src: BEHAVIOUR raised each time a character takes an item from another (report_item_transfer, combine_item_with_partner); the file notes count (read-names)
+gItemsTakenCount = 0x0038AE0E;
 service_inventory_combinations = 0x007E5340; // type:func guess
 combine_char_specific_items = 0x007E55A0; // type:func guess
 test_near_selected_waypoint_collision = 0x007DA160; // type:func guess

@@ -1220,7 +1220,7 @@ s32 pick_related_actor_in_slots(DrawObjFull *o, s32 mode, f32 bound) {
     u32 i;
     s32 r;
 
-    for (i = 0; i < D_0023BE14; i++) {
+    for (i = 0; i < gCharacterCount; i++) {
         if (o->kind != gPlayers[i].kind) {
             r = admit_related_actor_and_update_shared_distance_bound_candidate(o, &gPlayers[i], &bound, mode);
             if (r != 0) {
@@ -1239,7 +1239,7 @@ s32 pick_related_actor(DrawObjFull *o, s32 mode, f32 bound) {
     DrawObjFull *p;
     s32 r;
 
-    for (i = 0; i < D_0023BE14; i++) {
+    for (i = 0; i < gCharacterCount; i++) {
         if (o->kind != gPlayers[i].kind) {
             r = admit_related_actor_and_update_shared_distance_bound_candidate(o, &gPlayers[i], &bound, mode);
             if (r != 0) {

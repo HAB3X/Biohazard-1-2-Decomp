@@ -165,7 +165,7 @@ all:
         gScriptPlayerNo = o->kind + 1;
         memcpy(gEventFlags, D_007246B0, 0x40);
         memcpy(gGlobalFlags, D_007246F0, 0x40);
-        interpret_context_filtered_room_script(D_00708478[o->kind][0]);
+        interpret_context_filtered_room_script(gPlayerScriptThreads[o->kind][0]);
         for (i = 0; i < 16; i++) {
             D_00724530[p][i] = D_0048AC10.ev[i] & ~D_007246B0[i];
             D_00724530[p][i + 0x10] = D_0048AC10.ev2[i] & ~D_007246B0[i + 0x10];
@@ -405,7 +405,7 @@ s32 script_op_1a1_set_single_actor_weight(u32 *args) {
             Partner_SetProfile(p, mode);
         }
     } else {
-        for (p = gPlayers, i = 0; i < D_0023BE14; i++, p++) {
+        for (p = gPlayers, i = 0; i < gCharacterCount; i++, p++) {
             if (p->active != 0 && p->isNpc != 0 && p->character == who) {
                 Partner_SetProfile(p, (u32)mode);
             }
@@ -1114,7 +1114,7 @@ void Script_StartPlayerThreads(void) {
 
     for (i = 0; i < 3; i++) {
         if (gPlayers[i].active != 0) {
-            Script_StartRoomThread(*(s32 *)D_00708478[i], gPlayers[i].room);
+            Script_StartRoomThread(*(s32 *)gPlayerScriptThreads[i], gPlayers[i].room);
         }
     }
 }
@@ -1123,16 +1123,16 @@ void Script_StartPlayerThreads(void) {
    Both games. */
 void Script_StartPartnerThread(DrawObjFull *o) {
     if (o->kind < 3) {
-        Script_StartRoomThread(*(s32 *)D_00708478[o->kind], o->room);
+        Script_StartRoomThread(*(s32 *)gPlayerScriptThreads[o->kind], o->room);
     }
 }
 
 /* Runs the first character's thread on room's script, as our own player.
    Both games. */
 void Script_RunOwnRoomThread(s32 room) {
-    Script_StartRoomThread(*(s32 *)D_00708478[0], room);
+    Script_StartRoomThread(*(s32 *)gPlayerScriptThreads[0], room);
     gScriptOwner = 2;
     gScriptRoom = room;
     gScriptPlayerNo = 1;
-    interpret_context_filtered_room_script(D_00708478[0][0]);
+    interpret_context_filtered_room_script(gPlayerScriptThreads[0][0]);
 }

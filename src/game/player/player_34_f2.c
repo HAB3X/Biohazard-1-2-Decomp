@@ -100,7 +100,7 @@ void Enemy_EndAction(ActorF2 *a);
 void Enemy_EnterAction(ActorF2 *a, s32 act,
                                                                                                   s32 step);
 s32 Npc_MayInteractWith(ActorF2 *a, void *p, u32 range, s32 n, f32 far);
-void func_0057CC60(ActorF2 *a, s16 motion, f32 start, f32 blend);
+void Enemy_StartMotionF2(ActorF2 *a, s16 motion, f32 start, f32 blend);
 
 /* Resets an actor's per-room state when it changes rooms: clears its flags and speed, clears its twelve motion layers,
    clears the link words at 0xCF0 to 0xCF8 and the transition flags, then enters the room the way the session mode calls
@@ -1312,7 +1312,7 @@ void Actor_ChangeMotion(ActorF2 *a, s32 motion, f32 start) {
         } else if (a->act[0] == 1) {
             blend = 10.0f;
         }
-        func_0057CC60(a, (s16)motion, start, blend);
+        Enemy_StartMotionF2(a, (s16)motion, start, blend);
         return;
     }
     Actor_AdvanceMotionTracks(a, 1.0f);

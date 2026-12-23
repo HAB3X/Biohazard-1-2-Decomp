@@ -93,7 +93,7 @@ void save_personal_data_and_load_dictionary(NetFrontWork *w) {
         func_0059A980();
         r = load_lobby_dictionary_into_workspace();
         if (r != 0) {
-            func_0059A740(D_003065F4[0] + BY_GAME(0x47640, 0x32100), r);
+            func_0059A740(gScreenWorkMem[0] + BY_GAME(0x47640, 0x32100), r);
         } else {
             func_0059A740(0, 0);
         }

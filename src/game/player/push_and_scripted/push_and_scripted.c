@@ -2189,7 +2189,7 @@ u8 count_other_actors_in_motion_8(DrawObjFull *o) {
     u8 i;
     DrawObjFull *p;
 
-    for (i = 0; i < D_0023BE14; i++) {
+    for (i = 0; i < gCharacterCount; i++) {
         if (o->kind != i) {
             p = &gPlayers[i];
             if (p->motionKind == 8 && o->unkCB0 == p->unkCB0) {

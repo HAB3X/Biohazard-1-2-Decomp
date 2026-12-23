@@ -57,7 +57,7 @@ void RegisLicker_StartMotion(Thing *t, s32 motion, f32 start) {
         } else if (t->act[0] == REGIS_LICKER_ACT_RUN_IDLE_ACTION) {
             blend = 10.0f;
         }
-        func_0057CC60(t, motion, start, blend);
+        Enemy_StartMotionF2(t, motion, start, blend);
     } else {
         Actor_AdvanceMotionTracks(t, 1.0f);
     }
@@ -68,10 +68,10 @@ void RegisLicker_StartMotion(Thing *t, s32 motion, f32 start) {
    File 2 only. */
 void RegisLicker_StartFirstMotion(Thing *t) {
     if (t->act[0] == 4) {
-        func_0057CC60(t, 0x11, 0.0f, 0.0f);
+        Enemy_StartMotionF2(t, 0x11, 0.0f, 0.0f);
         Actor_SetTrackRestartMarks(t);
     } else {
-        func_0057CC60(t, 0, 0.0f, 0.0f);
+        Enemy_StartMotionF2(t, 0, 0.0f, 0.0f);
         Actor_SetTrackRestartMarks(t);
     }
 }

@@ -61,15 +61,18 @@ typedef struct {
     s16 frame;          /* 0x0C */
     s16 key;            /* 0x0E: in D_006ED8D0[unk9] */
     s16 ev;             /* 0x10: in D_006EDD70[unk9] (-1 done) */
-    u8 unk12[0x20 - 0x12];
+    u8 unk12[3];
+    u8 unk15;           /* 0x15: (File 2) cleared when unk16 runs out */
+    s16 unk16;          /* 0x16: (File 2) a countdown */
+    u8 unk18[0x20 - 0x18];
     Mat44 mtx;          /* 0x20 */
 } RoomSwitch;
 /* D_00470090 seen as the switches and the players' pending flags. */
 typedef struct {
-    u8 unk0[0x4730];
-    RoomSwitch sw[0x10];        /* 0x4730 */
-    u8 unk4D30[0x6D35 - 0x4D30];
-    u8 pend[8];                 /* 0x6D35: per player, Door_ReleaseForPlayer to run */
+    u8 unk0[VER(0x4730, 0x4F40)];
+    RoomSwitch sw[0x10];        /* 0x4730 / 0x4F40 */
+    u8 unk4D30[VER(0x6D35 - 0x4D30, 0x7545 - 0x5540)];
+    u8 pend[8];                 /* 0x6D35 / 0x7545: per player, Door_ReleaseForPlayer to run */
 } RoomSw;
 #define ROOMSW ((RoomSw *)D_00470090)
 /* (In D_00470090) the room object models' matrices: model k's is copied to m, and m is
@@ -78,7 +81,7 @@ extern u32 D_00472D00[];
 extern Mat44 *D_00472D10[];
 extern u16 D_0048AFB4[][6];      /* (gRoomState column 2: the room's switches) */
 extern u8 D_006ED780[][2];
-extern u32 D_0023BE14;          /* players */
+extern u32 gCharacterCount;          /* players */
 void func_00663560(void);
 void start_door_slot_program_from_zone(u8 i);
 void Switch_UpdateAll(void);
@@ -241,8 +244,8 @@ void Room_ClearTextureAnimations(void) {
 #pragma optimization_level 4
 
 /* Each frame: runs each player's pending Door_ReleaseForPlayer (all players offline, our own online), then steps the 16
-   switches' animations.
-   File 1 only. */
+   switches' animations (File 2 also counts down each switch's unk16 and clears its unk15 at 0).
+   Both games. */
 void Switch_UpdateAll(void) {
     s32 i;
     u8 p;
@@ -250,7 +253,7 @@ void Switch_UpdateAll(void) {
     u8 *c;
 
     if (is_session_offline() == 1) {
-        for (i = 0; i < D_0023BE14; i++) {
+        for (i = 0; i < gCharacterCount; i++) {
             if (ROOMSW->pend[i] != 0 && gPlayers[i].motionKind != 0x32) {
                 ROOMSW->pend[i] = 0;
                 Door_ReleaseForPlayer(&gPlayers[i]);
@@ -266,6 +269,14 @@ void Switch_UpdateAll(void) {
     }
     for (i = 0; i < 16; i++) {
         Switch_RunAnimation(i);
+#ifdef VERSION_F2
+        if (ROOMSW->sw[i].unk16 != 0) {
+            ROOMSW->sw[i].unk16--;
+            if (ROOMSW->sw[i].unk16 == 0) {
+                ROOMSW->sw[i].unk15 = 0;
+            }
+        }
+#endif
         if (ROOMSW->sw[i].state != 2) {
             continue;
         }

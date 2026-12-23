@@ -278,7 +278,7 @@ void Msg_BeginNext(void) {
     } else {
         gMsgWork.owner = gEventFlagOwners[gMsgWork.item];
     }
-    cnt = D_0023BE14;
+    cnt = gCharacterCount;
     gMsgWork.n = 0;
     for (i = 0, n = 0; i < cnt; i++) {
         o = &gPlayers[i];

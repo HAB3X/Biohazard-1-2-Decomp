@@ -49,7 +49,7 @@ void refresh_player_ui_status_bytes(s32 player) {
     D_00720BD1[player] = Player_GetVirusLevel(player);
 }
 
-extern u32 D_0023BE14;      /* how many players */
+extern u32 gCharacterCount;      /* how many players */
 
 /* Rebuilds the menu's player list: our player first, then the others who are shown, 0xFF for the rest.
    File 1 only. */
@@ -62,7 +62,7 @@ void rebuild_menu_player_list(void) {
     gUiScreen->players[n] = gGamePlayerNo[0];
     refresh_player_ui_status_bytes(gGamePlayerNo[0]);
     n++;
-    for (i = 0; i < D_0023BE14; i++) {
+    for (i = 0; i < gCharacterCount; i++) {
         rec = &gPlayers[i];
         if (i == gGamePlayerNo[0]) {
             continue;

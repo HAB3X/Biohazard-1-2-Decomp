@@ -48,7 +48,7 @@ void BsPoster_NextStep(void) {
 }
 
 /* The action of the browser's address dialog: checks the images, or loads the page whose address was typed
-   (end_wait_and_request_url of browser_steps/waiting_for_requests_to_end.c, also setting f2_D_0024B328
+   (end_wait_and_request_url of browser_steps/waiting_for_requests_to_end.c, also setting gBrowserAwaitingAnswer
    before the page loads).
    File 2 only. */
 void Browser_AddressAction(void) {
@@ -60,7 +60,7 @@ void Browser_AddressAction(void) {
     case PAGE_LOAD_DONE:
         BsUrlSet(gBrowserWork->urlWork, gBrowserState->url);
         BrowserReq_Post((char **)gBrowserWork->urlWork);
-        f2_D_0024B328 = 1;
+        gBrowserAwaitingAnswer = 1;
         To_BodyMain_RcvSrc();
         break;
     }
@@ -86,7 +86,7 @@ void Browser_OpenAccount(void) {
             BrowserForm_Add(D_005F2F70, gMmbbData->connectionId);
             BsUrlSet(gBrowserWork->urlWork, gMmbbData->nextUrl);
             BrowserReq_Post((char **)gBrowserWork->urlWork);
-            f2_D_0024B328 = 1;
+            gBrowserAwaitingAnswer = 1;
             gBrowserWork->dlgBoxKind = BDLG_KIND_LOADING_SMALL;
             gBrowserState->step = PAGE_STEP_READY;
             return;
@@ -142,7 +142,7 @@ void Browser_SetupDialog(void) {
     BsWorkMove(6);
     TransSet(BsDialogTrans);
     if (BsRequestCheck(gBrowserWork->urlWork) != 0) {
-        f2_D_0024B328 = 0;
+        gBrowserAwaitingAnswer = 0;
         gMmbbData->nextUrl[0] = 0;
         gBrowserWork->freedObjs = 0;
         gBrowserWork->dlgBackImgState = BDLG_BACK_CLOSE;

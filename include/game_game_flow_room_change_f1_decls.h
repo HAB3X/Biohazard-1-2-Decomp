@@ -6,13 +6,13 @@
 #include "game.h"
 
 void invalidate_local_registry_ownership(void);
-extern u8 D_00825400[][3]; /* (online) the players: character, ... */
+extern u8 gPeerCharacters[][3]; /* (online) the players: character, ... */
 extern char D_0070AEA0[];
 extern char D_0070AEC0[];
 extern char D_0070AEE0[];
 s32 query_stream_channel_start_ready(s32 a);
 void conditionally_release_stream_start_wait(s32 a);
-extern u8 *D_00306608[];
+extern u8 *gMainLoadBuffer[];
 extern u8 *D_00306648[];
 s32 load_item_message_event_list(u32 addr);
 void clear_session_byte_3243CD(void);

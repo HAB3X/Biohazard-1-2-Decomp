@@ -444,6 +444,41 @@ void Shot_Fire(DrawObjFull *o, Mat44 *m, f32 *pos, u8 item) {
     Sound_StartFromBank((DrawObjFull *)s, D_006E5946[w].v, 0);
 }
 
+#ifdef VERSION_F2
+/* Creates a shot for a character in the current room: it flies from the given matrix, position and angles for 180
+   frames. `item` picks the shot's kind and sound; `weapon` is stored in it. Does nothing when the character is in
+   another room, the item is past the table's 11 entries, or no shot is free. File 1's is in
+   effect_and_shot_tasks_f1.c (its table has five bytes an entry and holds the kind less 6; its sound call has
+   another declaration).
+   File 2 only. */
+void Shot_Create(DrawObjFull *owner, f32 *matrix, f32 *pos, s16 *rot, s32 item, s32 weapon) {
+    Shot *s;
+
+    if (owner->room == gOptions.room && (u8)item < 11 && (s = Shot_Alloc(1)) != NULL) {
+        s->active = 1;
+        s->type = 9;
+        s->item = item;
+        s->kind = D_006D56A0[(u8)item][0];
+        s->weapon = weapon;
+        s->unk30 = D_006D56A1[(u8)item][0];
+        s->update = Shot_Update;
+        s->draw = Actor_DrawByKind;
+        s->owner = owner;
+        s->owner2 = owner;
+        s->unk31 = 0x40 - gFreeShotCount;
+        s->life = 0xB4;
+        *(Vec3 *)s->pos = *(Vec3 *)pos;
+        *(Rot4 *)s->rot = *(Rot4 *)rot;
+        s->mtx = *(Mat44 *)matrix;
+        s->unkC4 = 0;
+        s->unkC0 = 0;
+        s->unkC8 = 0;
+        Sound_StartFromBank((DrawObjFull *)s, D_006D56A2[(u8)item][0], 1);
+    }
+}
+#endif
+
+
 /* A shot's frame: it ends when its life runs out, else it flies by its kind. File 2 drops kind 10 and adds 21, 22
    and 101-104 (its own functions).
    File 1 only. */

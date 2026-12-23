@@ -40,7 +40,7 @@ void Actor_ChangeMotion(Thing *t, s32 motion, f32 start);
 void hand_actor_over_to_target(Thing *t);
 
 extern void (*D_00717E68[])(Thing *t);
-void func_0057CC60(Thing *t, s16 motion, f32 start, f32 blend);
+void Enemy_StartMotionF2(Thing *t, s16 motion, f32 start, f32 blend);
 void start_motion_on_all_tracks_set_two(Thing *t, s32 motion, f32 start, f32 blend);
 void Enemy_TiltBone(Thing *t, s32 a);
 void func_00709C60(Thing *t, s32 a, f32 x);
@@ -366,7 +366,7 @@ void Enemy_StartMotionLayers(Thing *t, s16 id, f32 start, f32 blend) {
 /* Starts motion id of the thing's kind on each layer of its bank that is not marked (byte 0x1FF of the layer), each at
    its start frame; a marked layer is only unmarked.
    File 2 only. */
-void func_0057CC60(Thing *t, s16 id, f32 start, f32 blend) {
+void Enemy_StartMotionF2(Thing *t, s16 id, f32 start, f32 blend) {
     MotEntry8 *table = (MotEntry8 *)gEnemyMotionTables[t->kind];
     MotEntry8 *entry;
     s32 frames[2];
@@ -622,9 +622,9 @@ void func_0058D150(Thing *t) {
    File 2 only. */
 void func_0058DA60(Thing *t) {
     if (t->act[0] == 4) {
-        func_0057CC60(t, 0x10, 0.0f, 0.0f);
+        Enemy_StartMotionF2(t, 0x10, 0.0f, 0.0f);
     } else {
-        func_0057CC60(t, 0, 0.0f, 0.0f);
+        Enemy_StartMotionF2(t, 0, 0.0f, 0.0f);
     }
     Actor_SetTrackRestartMarks(t);
 }
@@ -761,9 +761,9 @@ void func_005D7B00(Thing *t) {
    File 2 only. */
 void func_005D9E40(Thing *t) {
     if (t->act[0] == 4) {
-        func_0057CC60(t, 0x17, 0.0f, 0.0f);
+        Enemy_StartMotionF2(t, 0x17, 0.0f, 0.0f);
     } else {
-        func_0057CC60(t, 0, 0.0f, 0.0f);
+        Enemy_StartMotionF2(t, 0, 0.0f, 0.0f);
     }
     Actor_SetTrackRestartMarks(t);
 }
@@ -780,7 +780,7 @@ s32 snap_actor_to_nearest_point(ActorD *a, f32 *distOut) {
     f32 best = 1000.0f;
     f32 d;
 
-    for (i = 0; i < D_24AFCC; i++) {
+    for (i = 0; i < gCharacterCount; i++) {
         if (gPlayers[i].active != 0 && gPlayers[i].visible != 0) {
             epos = gPlayers[i].pos;
             for (j = 0; j < 4; j++) {

@@ -49,7 +49,7 @@ extern u32 D_0023C284;
 extern u32 D_0023C288;
 extern s32 gAqHandle;
 extern char D_00824BC8[];
-extern u8 D_00825400[][3];
+extern u8 gPeerCharacters[][3];
 extern u8 D_00825A10[][0xAC];
 void CngNetPS2ModuleBootInitialize();
 u8 *CngNetAQcommandExec();

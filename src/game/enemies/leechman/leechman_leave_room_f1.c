@@ -195,7 +195,7 @@ s8 Leechman_FindNearestRoomPoint(DrawObjFull *o, f32 *out) {
     if ((s8)Leechman_IsRoomClosed(*((u8 *)&o->motionSpeed + 1), o->room) != 0) {
         return -1;
     }
-    points = D_006FC040[o->room];
+    points = gLeechmanRoomPoints[o->room];
     if (points == NULL) {
         return -1;
     }
@@ -207,12 +207,12 @@ s8 Leechman_FindNearestRoomPoint(DrawObjFull *o, f32 *out) {
         }
     }
     if (best >= 0) {
-        *(Vec3 *)out = *(Vec3 *)(D_006FC040[o->room] + best * 3);
+        *(Vec3 *)out = *(Vec3 *)(gLeechmanRoomPoints[o->room] + best * 3);
     }
     return best;
 }
 
-extern s8 D_0023BE14; /* how many players are in the game */
+extern s8 gCharacterCount; /* how many players are in the game */
 
 /* match: a macro, not a function: the original writes the search out in each case */
 #define KEEP_NEAREST_POINT(from)                                                                                       \
@@ -238,7 +238,7 @@ u8 Leechman_PickSpawnPoint(s32 room, s8 mode) {
     ItemSlot *it;
     DrawObjFull *p;
 
-    points = D_006FC040[at];
+    points = gLeechmanRoomPoints[at];
     if (points == NULL) {
         return 0xFF;
     }
@@ -253,14 +253,14 @@ u8 Leechman_PickSpawnPoint(s32 room, s8 mode) {
         }
         break;
     case 2:
-        for (p = gPlayers, i = 0; i < D_0023BE14; i++, p++) {
+        for (p = gPlayers, i = 0; i < gCharacterCount; i++, p++) {
             if (p->active != 0 && p->room == at && (p->status & 2)) {
                 KEEP_NEAREST_POINT(p->pos);
             }
         }
         break;
     case 3:
-        for (p = gPlayers, i = 0; i < D_0023BE14; i++, p++) {
+        for (p = gPlayers, i = 0; i < gCharacterCount; i++, p++) {
             if (p->active != 0 && p->room == at) {
                 KEEP_NEAREST_POINT(p->pos);
             }

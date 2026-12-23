@@ -37,7 +37,7 @@ void Browser_CheckConnection(void) {
 #ifdef VERSION_F2
                 f2_D_0024B324 = 0;
 #endif
-                if (strncmp((char *)gBrowserWork->startUrl, D_005F2F60, strlen(D_005F2F60)) != 0) {
+                if (strncmp((char *)gBrowserWork->startUrl, gOwnPagePrefix, strlen(gOwnPagePrefix)) != 0) {
                     gBrowserWork->endReason = 1;
                     gBrowserWork->dlgInputState = BDLG_INPUT_IDLE;
 #ifdef VERSION_F2
@@ -45,7 +45,7 @@ void Browser_CheckConnection(void) {
 #endif
                     switch (gBrowserTopMode) {
                     case 0:
-                        if (BY_GAME(1, f2_D_0024B328 != 0) && gBrowserState->page == PAGE_LOAD_REQUESTED) {
+                        if (BY_GAME(1, gBrowserAwaitingAnswer != 0) && gBrowserState->page == PAGE_LOAD_REQUESTED) {
                             To_ReqCancelWait(PAGE_STEP_WAIT_REQ);
                         } else if (gBrowserState->page == PAGE_LOAD_IMAGES) {
                             To_ReqCancelWait(PAGE_STEP_IMAGES);

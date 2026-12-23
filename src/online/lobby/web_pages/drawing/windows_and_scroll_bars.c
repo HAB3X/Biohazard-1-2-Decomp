@@ -331,7 +331,7 @@ void DlgStatus_Draw(BrowserObj *obj) {
                 }
             }
             if (gBrowserSub->dlgMode == BDLG_MODE_PAGE) {
-                func_001B5F10();
+                Font_DoNothing();
             }
         }
     }

@@ -147,7 +147,7 @@ void Page_RequestStep(void) {
     } else {
         BrowserReq_Page((char **)gBrowserWork->urlWork);
 #ifdef VERSION_F2
-        f2_D_0024B328 = 1;
+        gBrowserAwaitingAnswer = 1;
 #endif
     }
     To_BodyMain_RcvSrc();

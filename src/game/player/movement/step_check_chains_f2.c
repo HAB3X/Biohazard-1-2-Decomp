@@ -154,6 +154,50 @@ s32 Char_ChooseActionReadyTurnBackAway_f2(DrawObjFull *o) {
     }
     return 0;
 }
+/* Char_ChooseActionReadyWalking's checks, once motion 0x101C has reached frame 6. Returns 1 once one starts.
+   File 2 only. */
+s32 func_00622570(DrawObjFull *o) {
+    if (o->motion != 0x101C) {
+        return 0;
+    }
+    if (o->motionTracks[0].frame < 6.0f) {
+        return 0;
+    }
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckNothingAfterCondition(o)) {
+        return 1;
+    }
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckObstacle(o)) {
+        return 1;
+    }
+    if (o->type == ACTOR_TYPE_PLAYER && check_action_button_for_local_player(o)) {
+        return 1;
+    }
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
+        return 1;
+    }
+    if (!(o->status & 0x28) && (o->ctrl.pressed & CTRL_AIM_ANY)) {
+        Char_StartAction(o, 1, 0x59);
+        return 1;
+    }
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckRun(o, 1)) {
+        return 1;
+    }
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckBackAway(o, 1)) {
+        return 1;
+    }
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckTurn(o, 1)) {
+        return 1;
+    }
+    if (!(o->ctrl.cur & CTRL_FORWARD)) {
+        if (resume_turn_step_from_held_button(o, 1)) {
+            return 1;
+        }
+        Char_StartAction(o, 1, 0x4A);
+        return 1;
+    }
+    return 0;
+}
+
 
 /* Step table entry 0x36: takes the server's answer (serverAnswer, for request requestId). Yes moves the sub-step
    on, no or a timeout (timer0 counting down) returns to step 0 with motion 0x2050. Returns 1 when the action

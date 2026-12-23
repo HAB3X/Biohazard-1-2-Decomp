@@ -232,7 +232,7 @@ void TentacleTip_RecoilAndDie(Thing *t) {
     }
 }
 
-extern s8 D_0023BE14;                   /* how many players */
+extern s8 gCharacterCount;                   /* how many players */
 
 /* Makes the nearest visible player in its room with status 2 its target and returns 1, or 0 when there is
    none.
@@ -244,7 +244,7 @@ u8 TentacleTip_PickNearestPlayer(Thing *t) {
     f32 bestDist = 10000;
     DrawObjFull *p = gPlayers;
 
-    for (i = 0; i < D_0023BE14; i++, p++) {
+    for (i = 0; i < gCharacterCount; i++, p++) {
         if (p->active != 0 && p->visible != 0 && Char_IsOutOfGame(p, 0) == 0 && p->room == t->room &&
             (p->status & 2)) {
             f32 d = flvecCalcDistance(t->pos, p->pos);

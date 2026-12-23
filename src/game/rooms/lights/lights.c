@@ -75,142 +75,142 @@ void Lights_Init(void);
 #ifdef NON_MATCHING
 /* Both games. */
 void Lights_Init(void) {
-    D_00305FA0.a[0].w[7] = 0;
-    D_00305FA0.a[0].w[6] = 0;
-    D_00305FA0.a[0].w[3] = 1.0f;
-    D_00305FA0.a[0].w[20] = 100.0f;
-    D_00305FA0.a[0].w[2] = 1.0f;
-    D_00305FA0.a[0].w[1] = 1.0f;
-    D_00305FA0.a[0].w[5] = 0;
-    D_00305FA0.a[0].w[0] = 0;
-    D_00305FA0.a[0].w[18] = 0;
-    D_00305FA0.b[1].w[17] = 132.0f;
-    D_00305FA0.a[0].w[17] = 0;
-    D_00305FA0.b[1].w[18] = 340.0f;
-    D_00305FA0.a[0].w[16] = 0;
-    D_00305FA0.a[0].w[19] = 0;
-    D_00305FA0.a[0].w[21] = 0;
-    D_00305FA0.b[1].w[16] = 1785;
-    D_00305FA0.a[1].w[7] = 0;
-    D_00305FA0.a[1].w[6] = 0;
-    D_00305FA0.a[1].w[5] = 0;
-    D_00305FA0.a[1].w[13] = 0;
-    D_00305FA0.a[1].w[14] = 0;
-    D_00305FA0.a[1].w[15] = -1.0f;
-    D_00305FA0.a[1].w[0] = 0;
-    D_00305FA0.a[2].w[7] = 0;
-    D_00305FA0.a[2].w[6] = 0;
-    D_00305FA0.a[2].w[5] = 0;
-    D_00305FA0.a[2].w[13] = 0;
-    D_00305FA0.a[2].w[14] = 0;
-    D_00305FA0.a[2].w[15] = -1.0f;
-    D_00305FA0.a[2].w[0] = 0;
-    D_00305FA0.enable[0] = 2;
-    D_00305FA0.enable[2] = 1;
-    D_00305FA0.enable[1] = 1;
-    D_00305FA0.enable[3] = 1;
-    D_00305FA0.b[0].w[7] = 0;
-    D_00305FA0.b[0].w[6] = 0;
-    D_00305FA0.b[0].w[5] = 0;
-    D_00305FA0.b[0].w[13] = 0;
-    D_00305FA0.b[0].w[14] = 0;
-    D_00305FA0.b[0].w[15] = -1.0f;
-    D_00305FA0.b[0].w[0] = 0;
-    D_00305FA0.b[1].w[3] = 1.0f;
-    D_00305FA0.b[1].w[2] = 1.0f;
-    D_00305FA0.b[1].w[1] = 1.0f;
-    D_00305FA0.b[1].w[7] = 0;
-    D_00305FA0.b[1].w[6] = 0;
-    D_00305FA0.b[1].w[5] = 0;
-    D_00305FA0.b[1].w[13] = 0;
-    D_00305FA0.b[1].w[14] = 0;
-    D_00305FA0.b[1].w[15] = -1.0f;
-    D_00305FA0.b[2].w[15] = -1.0f;
-    D_00305FA0.b[1].w[0] = 0;
-    D_00305FA0.a[1].w[19] = 0;
-    D_00305FA0.a[1].w[21] = 0;
-    D_00305FA0.b[2].w[11] = 0;
-    D_00305FA0.b[2].w[10] = 0;
-    D_00305FA0.b[2].w[9] = 0;
-    D_00305FA0.b[2].w[3] = 1.0f;
-    D_00305FA0.b[2].w[2] = 1.0f;
-    D_00305FA0.b[2].w[1] = 1.0f;
-    D_00305FA0.b[2].w[7] = 0;
-    D_00305FA0.b[2].w[6] = 0;
-    D_00305FA0.b[2].w[5] = 0;
-    D_00305FA0.b[2].w[13] = 0;
-    D_00305FA0.b[2].w[14] = 0;
-    D_00305FA0.b[2].w[0] = 0;
-    D_00305FA0.b[2].w[18] = 0;
-    D_00305FA0.b[2].w[17] = 0;
-    D_00305FA0.b[2].w[16] = 0;
-    D_00305FA0.b[2].w[19] = 0;
-    D_00305FA0.b[2].w[21] = 0;
-    D_00305FA0.enable[5] = 2;
-    D_00305FA0.enable[4] = 2;
-    D_00305FA0.a[0].w[11] = 0.2f;
-    D_00305FA0.a[0].w[10] = 0.2f;
-    D_00305FA0.a[0].w[9] = 0.2f;
-    D_00305FA0.a[1].w[11] = 0.01f;
-    D_00305FA0.a[1].w[10] = 0.01f;
-    D_00305FA0.a[1].w[9] = 0.01f;
-    D_00305FA0.a[1].w[3] = 0.2f;
-    D_00305FA0.a[1].w[2] = 0.2f;
-    D_00305FA0.a[1].w[1] = 0.2f;
-    D_00305FA0.a[2].w[11] = 0.01f;
-    D_00305FA0.a[2].w[10] = 0.01f;
-    D_00305FA0.a[2].w[9] = 0.01f;
-    D_00305FA0.a[2].w[3] = 0.2f;
-    D_00305FA0.a[2].w[2] = 0.2f;
-    D_00305FA0.a[2].w[1] = 0.2f;
-    D_00305FA0.b[0].w[11] = 0.01f;
-    D_00305FA0.b[0].w[10] = 0.01f;
-    D_00305FA0.b[0].w[9] = 0.01f;
-    D_00305FA0.b[0].w[3] = 0.2f;
-    D_00305FA0.b[0].w[2] = 0.2f;
-    D_00305FA0.b[0].w[1] = 0.2f;
-    D_00305FA0.b[1].w[11] = 0.1f;
-    D_00305FA0.b[1].w[10] = 0.1f;
-    D_00305FA0.b[1].w[9] = 0.1f;
-    D_00305FA0.b[1].w[20] = 0.01f;
-    D_00305FA0.b[2].w[20] = 0.01f;
+    gSceneLights.a[0].w[7] = 0;
+    gSceneLights.a[0].w[6] = 0;
+    gSceneLights.a[0].w[3] = 1.0f;
+    gSceneLights.a[0].w[20] = 100.0f;
+    gSceneLights.a[0].w[2] = 1.0f;
+    gSceneLights.a[0].w[1] = 1.0f;
+    gSceneLights.a[0].w[5] = 0;
+    gSceneLights.a[0].w[0] = 0;
+    gSceneLights.a[0].w[18] = 0;
+    gSceneLights.b[1].w[17] = 132.0f;
+    gSceneLights.a[0].w[17] = 0;
+    gSceneLights.b[1].w[18] = 340.0f;
+    gSceneLights.a[0].w[16] = 0;
+    gSceneLights.a[0].w[19] = 0;
+    gSceneLights.a[0].w[21] = 0;
+    gSceneLights.b[1].w[16] = 1785;
+    gSceneLights.a[1].w[7] = 0;
+    gSceneLights.a[1].w[6] = 0;
+    gSceneLights.a[1].w[5] = 0;
+    gSceneLights.a[1].w[13] = 0;
+    gSceneLights.a[1].w[14] = 0;
+    gSceneLights.a[1].w[15] = -1.0f;
+    gSceneLights.a[1].w[0] = 0;
+    gSceneLights.a[2].w[7] = 0;
+    gSceneLights.a[2].w[6] = 0;
+    gSceneLights.a[2].w[5] = 0;
+    gSceneLights.a[2].w[13] = 0;
+    gSceneLights.a[2].w[14] = 0;
+    gSceneLights.a[2].w[15] = -1.0f;
+    gSceneLights.a[2].w[0] = 0;
+    gSceneLights.enable[0] = 2;
+    gSceneLights.enable[2] = 1;
+    gSceneLights.enable[1] = 1;
+    gSceneLights.enable[3] = 1;
+    gSceneLights.b[0].w[7] = 0;
+    gSceneLights.b[0].w[6] = 0;
+    gSceneLights.b[0].w[5] = 0;
+    gSceneLights.b[0].w[13] = 0;
+    gSceneLights.b[0].w[14] = 0;
+    gSceneLights.b[0].w[15] = -1.0f;
+    gSceneLights.b[0].w[0] = 0;
+    gSceneLights.b[1].w[3] = 1.0f;
+    gSceneLights.b[1].w[2] = 1.0f;
+    gSceneLights.b[1].w[1] = 1.0f;
+    gSceneLights.b[1].w[7] = 0;
+    gSceneLights.b[1].w[6] = 0;
+    gSceneLights.b[1].w[5] = 0;
+    gSceneLights.b[1].w[13] = 0;
+    gSceneLights.b[1].w[14] = 0;
+    gSceneLights.b[1].w[15] = -1.0f;
+    gSceneLights.b[2].w[15] = -1.0f;
+    gSceneLights.b[1].w[0] = 0;
+    gSceneLights.a[1].w[19] = 0;
+    gSceneLights.a[1].w[21] = 0;
+    gSceneLights.b[2].w[11] = 0;
+    gSceneLights.b[2].w[10] = 0;
+    gSceneLights.b[2].w[9] = 0;
+    gSceneLights.b[2].w[3] = 1.0f;
+    gSceneLights.b[2].w[2] = 1.0f;
+    gSceneLights.b[2].w[1] = 1.0f;
+    gSceneLights.b[2].w[7] = 0;
+    gSceneLights.b[2].w[6] = 0;
+    gSceneLights.b[2].w[5] = 0;
+    gSceneLights.b[2].w[13] = 0;
+    gSceneLights.b[2].w[14] = 0;
+    gSceneLights.b[2].w[0] = 0;
+    gSceneLights.b[2].w[18] = 0;
+    gSceneLights.b[2].w[17] = 0;
+    gSceneLights.b[2].w[16] = 0;
+    gSceneLights.b[2].w[19] = 0;
+    gSceneLights.b[2].w[21] = 0;
+    gSceneLights.enable[5] = 2;
+    gSceneLights.enable[4] = 2;
+    gSceneLights.a[0].w[11] = 0.2f;
+    gSceneLights.a[0].w[10] = 0.2f;
+    gSceneLights.a[0].w[9] = 0.2f;
+    gSceneLights.a[1].w[11] = 0.01f;
+    gSceneLights.a[1].w[10] = 0.01f;
+    gSceneLights.a[1].w[9] = 0.01f;
+    gSceneLights.a[1].w[3] = 0.2f;
+    gSceneLights.a[1].w[2] = 0.2f;
+    gSceneLights.a[1].w[1] = 0.2f;
+    gSceneLights.a[2].w[11] = 0.01f;
+    gSceneLights.a[2].w[10] = 0.01f;
+    gSceneLights.a[2].w[9] = 0.01f;
+    gSceneLights.a[2].w[3] = 0.2f;
+    gSceneLights.a[2].w[2] = 0.2f;
+    gSceneLights.a[2].w[1] = 0.2f;
+    gSceneLights.b[0].w[11] = 0.01f;
+    gSceneLights.b[0].w[10] = 0.01f;
+    gSceneLights.b[0].w[9] = 0.01f;
+    gSceneLights.b[0].w[3] = 0.2f;
+    gSceneLights.b[0].w[2] = 0.2f;
+    gSceneLights.b[0].w[1] = 0.2f;
+    gSceneLights.b[1].w[11] = 0.1f;
+    gSceneLights.b[1].w[10] = 0.1f;
+    gSceneLights.b[1].w[9] = 0.1f;
+    gSceneLights.b[1].w[20] = 0.01f;
+    gSceneLights.b[2].w[20] = 0.01f;
     flSetRenderState(0xE, 0xFF808080);
-    D_00305FA0.fogColor[0] = 0;
-    D_00305FA0.unk31D = -1;
-    D_00305FA0.fogNear = 100.0f;
-    D_00305FA0.fogColor[1] = 0;
-    D_00305FA0.fogColor[2] = 0;
-    D_00305FA0.ambient[0] = 7;
-    D_00305FA0.ambient[1] = 0xA;
-    D_00305FA0.ambient[2] = 0x14;
-    D_00305FA0.ambient[3] = 0x80;
-    D_00305FA0.color1[0] = 0xFF;
-    D_00305FA0.fogFar = 4300;
-    D_00305FA0.color1[1] = 0xFF;
-    D_00305FA0.color1[2] = 0xFF;
-    D_00305FA0.color1[3] = 0xFF;
-    D_00305FA0.color2[3] = 0xFF;
-    D_00305FA0.color2[0] = 0x80;
-    D_00305FA0.color2[1] = 0x80;
-    D_00305FA0.color2[2] = 0x80;
-    memset(&D_00305FA0.offset1, 0, sizeof(D_00305FA0.offset1));
-    memset(&D_00305FA0.offset2, 0, sizeof(D_00305FA0.offset2));
-    memset(&D_00305FA0.unk310, 0, sizeof(D_00305FA0.unk310));
-    memset(&D_00305FA0.unk304, 0, sizeof(D_00305FA0.unk304));
-    memset(&D_00305FA0.offset0, 0, sizeof(D_00305FA0.offset0));
+    gSceneLights.fogColor[0] = 0;
+    gSceneLights.unk31D = -1;
+    gSceneLights.fogNear = 100.0f;
+    gSceneLights.fogColor[1] = 0;
+    gSceneLights.fogColor[2] = 0;
+    gSceneLights.ambient[0] = 7;
+    gSceneLights.ambient[1] = 0xA;
+    gSceneLights.ambient[2] = 0x14;
+    gSceneLights.ambient[3] = 0x80;
+    gSceneLights.color1[0] = 0xFF;
+    gSceneLights.fogFar = 4300;
+    gSceneLights.color1[1] = 0xFF;
+    gSceneLights.color1[2] = 0xFF;
+    gSceneLights.color1[3] = 0xFF;
+    gSceneLights.color2[3] = 0xFF;
+    gSceneLights.color2[0] = 0x80;
+    gSceneLights.color2[1] = 0x80;
+    gSceneLights.color2[2] = 0x80;
+    memset(&gSceneLights.offset1, 0, sizeof(gSceneLights.offset1));
+    memset(&gSceneLights.offset2, 0, sizeof(gSceneLights.offset2));
+    memset(&gSceneLights.unk310, 0, sizeof(gSceneLights.unk310));
+    memset(&gSceneLights.unk304, 0, sizeof(gSceneLights.unk304));
+    memset(&gSceneLights.offset0, 0, sizeof(gSceneLights.offset0));
     memset(D_007131A0, 0, sizeof(D_007131A0));
     D_0023BF64 = 0;
     memset(D_007123A0, 0, sizeof(D_007123A0));
     D_0023BF60 = 0;
     D_0023BF5C = 0;
     memset(gRoomLights, 0, sizeof(gRoomLights));
-    D_00305FA0.unk328 = 0;
-    D_00305FA0.unk31E = -1;
-    D_00305FA0.mode = -1;
-    D_00305FA0.unk32C = 1;
-    D_00305FA0.unk324 = 0;
-    D_00305FA0.unk320 = 0;
-    D_00305FA0.flags = 0;
+    gSceneLights.unk328 = 0;
+    gSceneLights.unk31E = -1;
+    gSceneLights.mode = -1;
+    gSceneLights.unk32C = 1;
+    gSceneLights.unk324 = 0;
+    gSceneLights.unk320 = 0;
+    gSceneLights.flags = 0;
 }
 #endif
 
@@ -238,40 +238,40 @@ void publish_primary_scene_light_directions(void) {
     f32 far;
 
     for (i = 0; i < 3; i++) {
-        if (D_00305FA0.enable[i] == 1) {
-            Mtx_SetAngles(D_00305FA0.angA[i].x, D_00305FA0.angA[i].y, D_00305FA0.angA[i].z, &m);
+        if (gSceneLights.enable[i] == 1) {
+            Mtx_SetAngles(gSceneLights.angA[i].x, gSceneLights.angA[i].y, gSceneLights.angA[i].z, &m);
             flvecApplyMat33((Vec3 *)v, &D_006EC0C8, &m);
-            D_00305FA0.a[i].w[13] = v[0];
-            D_00305FA0.a[i].w[14] = v[1];
-            D_00305FA0.a[i].w[15] = v[2];
+            gSceneLights.a[i].w[13] = v[0];
+            gSceneLights.a[i].w[14] = v[1];
+            gSceneLights.a[i].w[15] = v[2];
         }
-        if (D_00305FA0.enable[i + 3] == 1) {
-            if ((D_00305FA0.flags & 1) && gGame.unk28 == 0) {
+        if (gSceneLights.enable[i + 3] == 1) {
+            if ((gSceneLights.flags & 1) && gGame.unk28 == 0) {
                 Vec3_Sub((Vec3 *)v, &gCamera.target, &gCamera.pos);
                 flvecNormalize((Vec3 *)v);
             } else {
-                Mtx_SetAngles(D_00305FA0.angB[i].x, D_00305FA0.angB[i].y, D_00305FA0.angB[i].z, &m);
+                Mtx_SetAngles(gSceneLights.angB[i].x, gSceneLights.angB[i].y, gSceneLights.angB[i].z, &m);
                 flvecApplyMat33((Vec3 *)v, &D_006EC0C8, &m);
             }
-            D_00305FA0.b[i].w[13] = v[0];
-            D_00305FA0.b[i].w[14] = v[1];
-            D_00305FA0.b[i].w[15] = v[2];
+            gSceneLights.b[i].w[13] = v[0];
+            gSceneLights.b[i].w[14] = v[1];
+            gSceneLights.b[i].w[15] = v[2];
         }
     }
-    r = clamp_color(D_00305FA0.ambient[0], D_00305FA0.offset0[0]);
-    g = clamp_color(D_00305FA0.ambient[1], D_00305FA0.offset0[1]);
-    b = clamp_color(D_00305FA0.ambient[2], D_00305FA0.offset0[2]);
-    a = clamp_color(D_00305FA0.ambient[3], D_00305FA0.offset0[3]);
+    r = clamp_color(gSceneLights.ambient[0], gSceneLights.offset0[0]);
+    g = clamp_color(gSceneLights.ambient[1], gSceneLights.offset0[1]);
+    b = clamp_color(gSceneLights.ambient[2], gSceneLights.offset0[2]);
+    a = clamp_color(gSceneLights.ambient[3], gSceneLights.offset0[3]);
     flSetRenderState(0xF, b | (g << 8 | (a << 24 | r << 16)));
-    flSetRenderState(0x10, *(u32 *)&D_00305FA0.fogNear);
-    far = D_00305FA0.fogFar;
-    if (D_00305FA0.fogNear == far) {
+    flSetRenderState(0x10, *(u32 *)&gSceneLights.fogNear);
+    far = gSceneLights.fogFar;
+    if (gSceneLights.fogNear == far) {
         far += 1.0f;
     }
     flSetRenderState(0x11, *(u32 *)&far);
     flSetRenderState(0x67, -1);
-    flSetRenderState(0x14, D_00305FA0.fogColor[2] |
-                               ((D_00305FA0.fogColor[0] << 16) | 0xFF000000 | (D_00305FA0.fogColor[1] << 8)));
+    flSetRenderState(0x14, gSceneLights.fogColor[2] |
+                               ((gSceneLights.fogColor[0] << 16) | 0xFF000000 | (gSceneLights.fogColor[1] << 8)));
 }
 
 /* Mode 1: ambient and the first light as it is. */
@@ -285,13 +285,13 @@ void Lights_ApplyPrimaryColour(void) {
     s16 b;
     s16 a;
 
-    r = clamp_color(D_00305FA0.color1[0], D_00305FA0.offset1[0]);
-    g = clamp_color(D_00305FA0.color1[1], D_00305FA0.offset1[1]);
-    b = clamp_color(D_00305FA0.color1[2], D_00305FA0.offset1[2]);
-    a = clamp_color(D_00305FA0.color1[3], D_00305FA0.offset1[3]);
+    r = clamp_color(gSceneLights.color1[0], gSceneLights.offset1[0]);
+    g = clamp_color(gSceneLights.color1[1], gSceneLights.offset1[1]);
+    b = clamp_color(gSceneLights.color1[2], gSceneLights.offset1[2]);
+    a = clamp_color(gSceneLights.color1[3], gSceneLights.offset1[3]);
     flSetRenderState(0xE, b | (g << 8 | (a << 24 | r << 16)));
-    if (D_00305FA0.enable[0] != 0) {
-        flSetRenderState(0x5A, (u32)&D_00305FA0.a[0]);
+    if (gSceneLights.enable[0] != 0) {
+        flSetRenderState(0x5A, (u32)&gSceneLights.a[0]);
     }
 }
 
@@ -304,29 +304,29 @@ void Lights_ApplySecondSet(void) {
     s16 b;
     s16 a;
 
-    r = clamp_color(D_00305FA0.color2[0], D_00305FA0.offset2[0]);
-    g = clamp_color(D_00305FA0.color2[1], D_00305FA0.offset2[1]);
-    b = clamp_color(D_00305FA0.color2[2], D_00305FA0.offset2[2]);
-    a = clamp_color(D_00305FA0.color2[3], D_00305FA0.offset2[3]);
+    r = clamp_color(gSceneLights.color2[0], gSceneLights.offset2[0]);
+    g = clamp_color(gSceneLights.color2[1], gSceneLights.offset2[1]);
+    b = clamp_color(gSceneLights.color2[2], gSceneLights.offset2[2]);
+    a = clamp_color(gSceneLights.color2[3], gSceneLights.offset2[3]);
     flSetRenderState(0xE, b | (g << 8 | (a << 24 | r << 16)));
-    if (D_00305FA0.enable[3] != 0) {
-        memcpy(&l, &D_00305FA0.b[0], sizeof(Light));
-        add_rgb_vectors((Vec3 *)&l.w[1], (Vec3 *)&D_00305FA0.b[0].w[1], &D_00305FA0.unk304);
-        add_rgb_vectors((Vec3 *)&l.w[9], (Vec3 *)&D_00305FA0.b[0].w[9], &D_00305FA0.unk304);
+    if (gSceneLights.enable[3] != 0) {
+        memcpy(&l, &gSceneLights.b[0], sizeof(Light));
+        add_rgb_vectors((Vec3 *)&l.w[1], (Vec3 *)&gSceneLights.b[0].w[1], &gSceneLights.unk304);
+        add_rgb_vectors((Vec3 *)&l.w[9], (Vec3 *)&gSceneLights.b[0].w[9], &gSceneLights.unk304);
         flSetRenderState(0x5A, (u32)&l);
     }
-    if (D_00305FA0.enable[4] != 0) {
-        flSetRenderState(0x5B, (u32)&D_00305FA0.b[1]);
+    if (gSceneLights.enable[4] != 0) {
+        flSetRenderState(0x5B, (u32)&gSceneLights.b[1]);
     }
-    if (D_00305FA0.enable[5] != 0) {
-        flSetRenderState(0x5C, (u32)&D_00305FA0.b[2]);
+    if (gSceneLights.enable[5] != 0) {
+        flSetRenderState(0x5C, (u32)&gSceneLights.b[2]);
     }
 }
 
 /* Sets the lighting mode (0-2) unless it is already set.
    Both games. */
 void Lights_SetMode(s32 mode) {
-    if (D_00305FA0.mode != mode) {
+    if (gSceneLights.mode != mode) {
         switch (mode) {
         case 0:
             publish_primary_scene_light_directions();
@@ -338,7 +338,7 @@ void Lights_SetMode(s32 mode) {
             Lights_ApplySecondSet();
             break;
         }
-        D_00305FA0.mode = mode;
+        gSceneLights.mode = mode;
     }
 }
 
@@ -420,12 +420,12 @@ void choose_actor_auxiliary_geometry(DrawObjFull *o) {
     switch (o->type) {
     case 0:
         if (o->npcModel != 0) {
-            m = D_00305FA0.shadows & 3;
+            m = gSceneLights.shadows & 3;
             if (m == 0 || m == 2) {
                 queue_ground_projected_effect(o);
             }
         } else if (o->kind == gGame.playerNo) {
-            m = D_00305FA0.shadows & 3;
+            m = gSceneLights.shadows & 3;
             if (m == 0) {
                 if (((Slot1468 *)o->model)->unk1460 != NULL) {
                     queue_drop_shadow(o);
@@ -434,7 +434,7 @@ void choose_actor_auxiliary_geometry(DrawObjFull *o) {
                 queue_ground_projected_effect(o);
             }
         } else {
-            m = (D_00305FA0.shadows & 0xC) >> 2;
+            m = (gSceneLights.shadows & 0xC) >> 2;
             if (m == 0) {
                 if (((Slot1468 *)o->model)->unk1460 != NULL) {
                     queue_drop_shadow(o);
@@ -446,7 +446,7 @@ void choose_actor_auxiliary_geometry(DrawObjFull *o) {
         break;
     case 1:
         if (((Slot1468 *)o->model)->unk1460 != NULL) {
-            m = (D_00305FA0.shadows & 0x30) >> 4;
+            m = (gSceneLights.shadows & 0x30) >> 4;
             if (m == 0) {
                 queue_drop_shadow(o);
             } else if (m == 2) {
@@ -455,7 +455,7 @@ void choose_actor_auxiliary_geometry(DrawObjFull *o) {
         }
         break;
     case 2:
-        m = (D_00305FA0.shadows & 0xC0) >> 6;
+        m = (gSceneLights.shadows & 0xC0) >> 6;
         if (m == 0) {
 #ifdef VERSION_F2
             if (gThingKinds[o->kind].defs[FIELD(o, u16, 0xBD2)].hasData == 0
@@ -482,20 +482,20 @@ void publish_selected_auxiliary_light_payload(s32 i) {
     if (i >= 0 && i < 64) {
         l = &D_007131A0[i];
         if (l->on) {
-            memcpy(&D_00305FA0.a[0].w[1], l->color, 0x10);
-            memcpy(&D_00305FA0.a[0].w[9], l->unk14, 0x10);
-            memcpy(&D_00305FA0.a[0].w[16], l->pos, 0xC);
-            D_00305FA0.a[0].w[20] = l->range;
+            memcpy(&gSceneLights.a[0].w[1], l->color, 0x10);
+            memcpy(&gSceneLights.a[0].w[9], l->unk14, 0x10);
+            memcpy(&gSceneLights.a[0].w[16], l->pos, 0xC);
+            gSceneLights.a[0].w[20] = l->range;
         } else {
-            memset(&D_00305FA0.a[0], 0, 0x68);
+            memset(&gSceneLights.a[0], 0, 0x68);
         }
     } else {
-        memset(&D_00305FA0.a[0], 0, 0x68);
+        memset(&gSceneLights.a[0], 0, 0x68);
     }
-    if (D_00305FA0.enable[0] != 0) {
-        flSetRenderState(0x5A, (u32)&D_00305FA0.a[0]);
+    if (gSceneLights.enable[0] != 0) {
+        flSetRenderState(0x5A, (u32)&gSceneLights.a[0]);
     }
-    D_00305FA0.mode = -1;
+    gSceneLights.mode = -1;
 }
 
 /* The brightest room light at p (of the group, or of any with 0) becomes the characters'.
@@ -692,10 +692,10 @@ void select_top_two_eligible_lights(f32 *p, s32 group) {
             l = &D_007123A0[idx[i]];
             c = l->color;
             if (l->kind == 0 || l->kind == 3 || l->kind == 4) {
-                memcpy(&D_00305FA0.b[i + 1].w[1], c, 0x10);
-                memcpy(&D_00305FA0.b[i + 1].w[9], c + 4, 0x10);
-                memcpy(&D_00305FA0.b[i + 1].w[16], c + 8, 0xC);
-                D_00305FA0.b[i + 1].w[20] = c[11];
+                memcpy(&gSceneLights.b[i + 1].w[1], c, 0x10);
+                memcpy(&gSceneLights.b[i + 1].w[9], c + 4, 0x10);
+                memcpy(&gSceneLights.b[i + 1].w[16], c + 8, 0xC);
+                gSceneLights.b[i + 1].w[20] = c[11];
             } else {
                 m = c[0];
                 if (m < c[1]) {
@@ -711,22 +711,22 @@ void select_top_two_eligible_lights(f32 *p, s32 group) {
                 c2[0] = c[4] * best[i];
                 c2[1] = c[5] * best[i];
                 c2[2] = c[6] * best[i];
-                add_rgb_vectors((Vec3 *)&D_00305FA0.b[i + 1].w[1], (Vec3 *)c1, &D_00305FA0.unk310);
-                add_rgb_vectors((Vec3 *)&D_00305FA0.b[i + 1].w[9], (Vec3 *)c2, &D_00305FA0.unk310);
-                memcpy(&D_00305FA0.b[i + 1].w[16], c + 8, 0xC);
-                D_00305FA0.b[i + 1].w[20] = c[11];
+                add_rgb_vectors((Vec3 *)&gSceneLights.b[i + 1].w[1], (Vec3 *)c1, &gSceneLights.unk310);
+                add_rgb_vectors((Vec3 *)&gSceneLights.b[i + 1].w[9], (Vec3 *)c2, &gSceneLights.unk310);
+                memcpy(&gSceneLights.b[i + 1].w[16], c + 8, 0xC);
+                gSceneLights.b[i + 1].w[20] = c[11];
             }
         } else {
-            memset(&D_00305FA0.b[i + 1], 0, sizeof(Light));
+            memset(&gSceneLights.b[i + 1], 0, sizeof(Light));
         }
     }
-    if (D_00305FA0.enable[4] != 0) {
-        flSetRenderState(0x5B, (u32)&D_00305FA0.b[1]);
+    if (gSceneLights.enable[4] != 0) {
+        flSetRenderState(0x5B, (u32)&gSceneLights.b[1]);
     }
-    if (D_00305FA0.enable[5] != 0) {
-        flSetRenderState(0x5C, (u32)&D_00305FA0.b[2]);
+    if (gSceneLights.enable[5] != 0) {
+        flSetRenderState(0x5C, (u32)&gSceneLights.b[2]);
     }
-    D_00305FA0.mode = -1;
+    gSceneLights.mode = -1;
 }
 #endif
 
@@ -747,19 +747,19 @@ static void add_rgb_vectors(Vec3 *out, Vec3 *a, Vec3 *b) {
 void publish_global_light_parameter_blocks(void) {
     Light l;
 
-    if (D_00305FA0.enable[3] != 0) {
-        memcpy(&l, &D_00305FA0.b[0], sizeof(Light));
-        add_rgb_vectors((Vec3 *)&l.w[1], (Vec3 *)&D_00305FA0.b[0].w[1], &D_00305FA0.unk304);
-        add_rgb_vectors((Vec3 *)&l.w[9], (Vec3 *)&D_00305FA0.b[0].w[9], &D_00305FA0.unk304);
+    if (gSceneLights.enable[3] != 0) {
+        memcpy(&l, &gSceneLights.b[0], sizeof(Light));
+        add_rgb_vectors((Vec3 *)&l.w[1], (Vec3 *)&gSceneLights.b[0].w[1], &gSceneLights.unk304);
+        add_rgb_vectors((Vec3 *)&l.w[9], (Vec3 *)&gSceneLights.b[0].w[9], &gSceneLights.unk304);
         flSetRenderState(0x5A, (u32)&l);
     }
-    if (D_00305FA0.enable[1] != 0) {
-        flSetRenderState(0x5B, (u32)&D_00305FA0.a[1]);
+    if (gSceneLights.enable[1] != 0) {
+        flSetRenderState(0x5B, (u32)&gSceneLights.a[1]);
     }
-    if (D_00305FA0.enable[2] != 0) {
-        flSetRenderState(0x5C, (u32)&D_00305FA0.a[2]);
+    if (gSceneLights.enable[2] != 0) {
+        flSetRenderState(0x5C, (u32)&gSceneLights.a[2]);
     }
-    D_00305FA0.mode = -1;
+    gSceneLights.mode = -1;
 }
 
 /* Restores the renderer's first light (mode 2's, moved by unk304).
@@ -767,9 +767,9 @@ void publish_global_light_parameter_blocks(void) {
 void publish_base_lighting_block(void) {
     Light l;
 
-    memcpy(&l, &D_00305FA0.b[0], sizeof(Light));
-    add_rgb_vectors((Vec3 *)&l.w[1], (Vec3 *)&D_00305FA0.b[0].w[1], &D_00305FA0.unk304);
-    add_rgb_vectors((Vec3 *)&l.w[9], (Vec3 *)&D_00305FA0.b[0].w[9], &D_00305FA0.unk304);
+    memcpy(&l, &gSceneLights.b[0], sizeof(Light));
+    add_rgb_vectors((Vec3 *)&l.w[1], (Vec3 *)&gSceneLights.b[0].w[1], &gSceneLights.unk304);
+    add_rgb_vectors((Vec3 *)&l.w[9], (Vec3 *)&gSceneLights.b[0].w[9], &gSceneLights.unk304);
     flSetRenderState(0x5A, (u32)&l);
 }
 

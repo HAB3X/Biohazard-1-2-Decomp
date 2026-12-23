@@ -11,9 +11,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Folder | What it is | Functions in C |
 |---|---|---|
 | [commands/](commands) | Starting, refusing and cancelling a character's actions | 79 |
-| [hurt/](hurt) | Falling, getting up, being shoved and dying | 33 |
+| [hurt/](hurt) | Falling, getting up, being shoved and dying | 35 |
 | [motion_events/](motion_events) | Sounds, attacks and effects that go with each character motion | 96 |
-| [movement/](movement) | Standing, walking, running, turning and aiming from the controls | 80 |
+| [movement/](movement) | Standing, walking, running, turning and aiming from the controls | 81 |
 | [push_and_scripted/](push_and_scripted) | Pushing objects, holding and releasing others, scripted walking | 100 |
 | [struggle/](struggle) | Breaking free of a grab (button mashing) | 41 |
 
@@ -581,7 +581,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `func_0057A140` | Starts motion 0x12D and clears the actor's counters, then returns it to action 1 when the animation ends |
 | `func_0057A730` | Starts motion 0x12C from frame 110 in action 4, or motion 0x64 otherwise, on all tracks |
 | `Enemy_StartMotionLayers` | Starts motion id of the thing's kind on each layer of its bank, each at its start frame (layers past two use the first) |
-| `func_0057CC60` | Starts motion id of the thing's kind on each layer of its bank that is not marked (byte 0x1FF of the layer), each at its start frame; a marked layer is only ... |
+| `Enemy_StartMotionF2` | Starts motion id of the thing's kind on each layer of its bank that is not marked (byte 0x1FF of the layer), each at its start frame; a marked layer is only ... |
 | `func_0058B9D0` | Tracks the actor's target, picks a new one in the chase substates and runs the handler for its current substate |
 | `func_0058BA50` | Starts motion 0, then moves the actor on when the animation ends or reacts to a target, with a sound for some actors |
 | `func_0058BCD0` | Plays motion 0 until the actor's timer runs out, then runs func_0058D2D0 |
@@ -751,7 +751,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `func_006F6510` | Sets the actor's flags (4 in unk54A, 0x201 in unkC94) and its byte 0x32 to 0xFF, then runs the handler for its current substate |
 | `func_006F6830` | Runs the handler for the actor's current substate |
 | `func_006F6B80` | Hides the actor and sets the flags and values that keep it out of play |
-| `Enemy_GoAfterTarget` | Sends an enemy that has a target after it: action 1, substate 7, or func_006F6CE0's idle step while its interest in that player is under 250 and no countdown ... |
+| `Enemy_GoAfterTarget` | Sends an enemy that has a target after it: action 1, substate 7, or Enemy_PickNextIdleStep's idle step while its interest in that player is under 250 and no ... |
 | `func_006F74C0` | Puts the actor in action 3 with substate 7 or 6, by a flag |
 | `Vec3_Set` | Stores x, y and z in a vector |
 | `func_006FC0C0` | Resets the actor to kind 3 and tells the other actor to wait for an interaction (code 5) |
@@ -853,12 +853,14 @@ Drafts that do not match the game yet: `Scissortail_ReactToHit`, `interpolate_po
 | `Job_SpawnFourEffects` | Starts effect 12 at four positions, giving each the job's first two values, then ends the job |
 | `Motion_IsInHitWindow` | Returns 1 while motion 0x82 is between frame 0 and 28 or motion 0xD3 is between frame 150 and 168, otherwise 0 |
 | `Npc_PickRouteSpot` | Samples a node's first route point, which it does not use, and updates the actor's record with a random descriptor index 0 to 7 |
+| `func_00702220` | Thanatos_PickSpottedAction's copy without the room check and with its own random pick (D_24B2C8) and counter (D_24B2D0): picks one of sixteen actions at random ... |
 | `Npc_IsInSpecialMotion` | Tells whether the actor's motion at 0x1F2 is 0x6E, 0x6F or 0x70 and differs from the one at 0x212 |
 | `Npc_ApplyBoneAngles` | Applies the actor's two stored angle triples (at 0xD2C and 0xD3E) to model nodes (the first to the node at 0xD3D and to node 4, the second to the node at ... |
 | `func_007037C0` | Runs the handler for the NPC's current phase (four phases) |
 | `Npc_UpdateBrainA` | Runs the handler of the actor's current step; while the byte at 0xD6B is 0 and it finds a target it goes to func_00708780 or func_007086A0 instead |
 | `Npc_UpdateBrainB` | Follows the actor's target: with no target runs func_00708430; when the target gate admits it hands over to func_00708780; otherwise runs the handler for the ... |
 | `func_00705AA0` | 1 when the target in D_24B2EC should be dropped: a player or NPC who is out of the game, has bit 0x400 or 8 of 0xBB8 set or is in motion kind 0xA; any other ... |
+| `func_007086A0` | Thanatos_PickSpottedAction's copy without the room check and with its own random pick (D_24B2F0) and counter (D_24B2F8): picks one of sixteen actions at random ... |
 | `Npc_IsInSpecialMotion2` | Same test as Npc_IsInSpecialMotion, for another kind's table |
 | `Npc_TickLoopTimer` | Counts the frames in which Player_OwnsActorRoom holds and after 30 of them sets byte 0xC54 to 0x47 and starts again |
 | `Npc_ApplyBoneAngles2` | Same as Npc_ApplyBoneAngles, for another kind |
@@ -891,13 +893,13 @@ Drafts that do not match the game yet: `Scissortail_ReactToHit`, `interpolate_po
 | `Zombie_StartMotion13B` | Moves to the next phase and starts motion 0x13 |
 | `Zombie_ThenMotion29` | When the animation reaches its end, moves to the next phase and starts motion 0x29 with a count of 4 |
 | `Enemy_StartMotionBlended` | Starts the given motion (with a blend unless the actor is in action 0) or ticks it when it is already playing |
-| `Enemy_IdleLookout` | Idles with motion 0 for a random number of loops, then picks the next idle step (func_006F6CE0) |
-| `Enemy_IdleLookout2` | Idles with motion 1 once, then picks the next idle step (func_006F6CE0) |
-| `Enemy_IdleLookout3` | Idles with motion 6 for a random number of loops, then picks the next idle step (func_006F6CE0) |
+| `Enemy_IdleLookout` | Idles with motion 0 for a random number of loops, then picks the next idle step (Enemy_PickNextIdleStep) |
+| `Enemy_IdleLookout2` | Idles with motion 1 once, then picks the next idle step (Enemy_PickNextIdleStep) |
+| `Enemy_IdleLookout3` | Idles with motion 6 for a random number of loops, then picks the next idle step (Enemy_PickNextIdleStep) |
 | `Enemy_FloatUp` | Slides the actor up to a height limit while its rotation eases back, then moves to action 5, substate 3 |
 | `Enemy_LoopMotion15` | Plays motion 0x15 on the actor and restarts it when told to |
 | `Enemy_AppearAndSpin` | Keeps the actor hidden until its record is active, then shows it, starts motion 7 and turns it each frame |
-| `func_006F6CE0` | Saves the actor's action and picks the next substate of action 1: one of the other two in its D_0074ECE0 row (by unkB9F), or 9 when the substate was 7 or more |
+| `Enemy_PickNextIdleStep` | Saves the actor's action and picks the next substate of action 1: one of the other two in its D_0074ECE0 row (by unkB9F), or 9 when the substate was 7 or more |
 | `Enemy_NoOpCheck` | Reads the enemy's step when it has a target and is in action 1; nothing uses it |
 | `Enemy_InitStepTimer` | The same timer set-up for the other actor kind |
 | `Enemy_EnterDamageStep` | Puts the actor in action 3 and picks its substate from the given kind and whether it has a flag set |
@@ -1009,6 +1011,8 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 | `Player_InteractionMotionA` | Plays the motion D_006D5958 of action 0x30, ends the player's job that waits for it and puts the actor back in action 1, standing (motion 0x2050); a pending ... |
 | `Player_InteractionMotionB` | As Player_InteractionMotionA, with the motion D_006D5968 |
 | `hold_action30_descriptor7092c8` | Plays the motion D_006D5998 of action 0x30 and stays in it |
+| `f2_func_0055D6D0` | play_ba0_ba4_flagged_action30's copy with its own motion (D_007179A0); it ends in action 1, substate 0xC8 |
+| `func_0055DD90` | Action 0x30 with motion D_007179C0: plays it with all five move flags, status bit 0x2000 and flag 0x40, no shadow and no hits, then finishes the player's ... |
 | `play_ba0_ba4_flagged_action30` | Plays the motion D_006D59A0 of action 0x30, then puts the actor in action 1, substate 0xC8 |
 | `hold_action30_descriptor7092d8` | Plays the motion D_006D59A8 of action 0x30 and stays in it |
 | `play_ba0_ba4_flagged_action30_c5` | As play_ba0_ba4_flagged_action30, with the motion D_006D59B0 and substate 0xC5 |

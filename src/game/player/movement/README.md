@@ -123,6 +123,7 @@ Drafts that do not match the game yet: `Char_DoZoneAction`.
 | `Char_CheckStep2CInterrupt_f2` | Step table entry 0x2C, File 2's own copy: as in File 1, but it also sets motion 0x2050 going, tells the others (message 1) and runs the action at once |
 | `Char_ChooseActionReadyBackingAway_f2` | Step table entry 0x53 (backing away in set 1): obstacles, zones and idle; an aim button (0x440) pressed starts step 0x59, run with back held (the quick turn) ... |
 | `Char_ChooseActionReadyTurnBackAway_f2` | Step table entries 0x54 and 0x55 (turning while backing away in set 1): obstacles, zones and idle; an aim button (0x440) pressed starts step 0x59, with back ... |
+| `func_00622570` | Char_ChooseActionReadyWalking's checks, once motion 0x101C has reached frame 6 |
 | `Char_WaitForServerAnswer` | Step table entry 0x36: takes the server's answer (serverAnswer, for request requestId) |
 | `Char_CheckBackAwayRelease` | Back is let go while backing away: turns left (8) or right (4) with the entry of the floor's step set when a turn button is held, otherwise ends the move ... |
 

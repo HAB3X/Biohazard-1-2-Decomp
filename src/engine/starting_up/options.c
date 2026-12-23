@@ -38,7 +38,7 @@ s8 D_00231B30[16] = { 0, 7, 7, 0, 1, -128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 void func_001B6970(void);
 
 extern void *gAdxt[3];      /* ADXT handles */
-s32 D_00216570[128] = {
+s32 gStreamVolumeLevels[128] = {
     -10000, -3612, -3260, -3010, -2816, -2658, -2524, -2408,
     -2305, -2214, -2131, -2056, -1986, -1922, -1862, -1806,
     -1753, -1703, -1656, -1612, -1569, -1529, -1490, -1453,
@@ -248,7 +248,7 @@ void apply_stereo_mono_option(s32 sound) {
    Both games. */
 s32 set_stream_channel_max_level(s32 n, s32 vol) {
     vol &= 0x7F;
-    ADXT_SetOutVol(gAdxt[n], D_00216570[vol] / 10);
+    ADXT_SetOutVol(gAdxt[n], gStreamVolumeLevels[vol] / 10);
     gAdxStreams[n].target = vol;
     if (vol < gAdxStreams[n].vol) {
         gAdxStreams[n].vol = vol;
@@ -511,7 +511,7 @@ s32 set_stream_channel_level(s32 n, s32 vol) {
     s32 v;
 
     v = (s32)(((f32)vol / 127.0f) * (f32)gAdxStreams[n].target) & 0x7F;
-    ADXT_SetOutVol(gAdxt[n], D_00216570[v] / 10);
+    ADXT_SetOutVol(gAdxt[n], gStreamVolumeLevels[v] / 10);
     gAdxStreams[n].vol = v;
     gAdxStreams[n].fvol = v;
     gAdxStreams[n].speed = 0.0f;
@@ -687,7 +687,7 @@ void run_pending_player_resets(void) {
     u8 k;
 
     if (is_session_offline() == 1) {
-        for (i = 0; i < D_0023BE14; i++) {
+        for (i = 0; i < gCharacterCount; i++) {
             if (((PendAt *)(D_00470090 + i))->pend != 0) {
                 func_00540750(&gPlayers[i]);
                 ((PendAt *)(D_00470090 + i))->pend = 0;
@@ -934,7 +934,7 @@ void service_stream_volume_ramps(void) {
                 v = s->target;
             }
             if (vol != s->vol) {
-                ADXT_SetOutVol(gAdxt[i], D_00216570[vol & 0x7F] / 10);
+                ADXT_SetOutVol(gAdxt[i], gStreamVolumeLevels[vol & 0x7F] / 10);
             }
             s->vol = vol;
             *fvol = v;

@@ -417,12 +417,12 @@ void Title_ClearScreenWork(void) {
 /* Stops stream channel 0 in the way the music's state asks for, then runs Movie_Destroy.
    File 2 only. */
 void Lists_StopMusicAndMovie(void) {
-    s32 state = D_0024B084;
+    s32 state = gSceneMusicState;
 
     if (state == 2) {
         stop_stream_channel(0);
     } else if (state != 0) {
-        D_0024B084 = 0;
+        gSceneMusicState = 0;
         Stream_StopChannel(0);
     }
     Movie_Destroy();

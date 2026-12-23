@@ -84,7 +84,6 @@ typedef struct RoomGridF2 {
 } RoomGridF2;
 void bind_model_slot_to_pose(u8 k, void *m);
 void func_00688950(RoomGridF2 *r);
-extern s32 D_24AFCC;
 
 /* Clears the room object records, the room's grid data (gRoomGrid) and the five counters that go with them.
    File 2 only. */
@@ -195,7 +194,7 @@ s32 Grid_EnoughPushersWeighted(RoomObjRec *rec, s32 slot) {
         return 0;
     }
     mask = rec->unk27 | (1 << (s8)slot);
-    for (i = 0; i < D_24AFCC; i++) {
+    for (i = 0; i < (s32)gCharacterCount; i++) {
         if (mask & (1 << i)) {
             total += (gPlayers[i].character == 1) ? 2 : 1;
         }
@@ -215,7 +214,7 @@ s32 Grid_PusherCountWithinMax(RoomObjRec *rec, s32 slot) {
         return 0;
     }
     mask = rec->unk27 | (1 << (s8)slot);
-    for (i = 0; i < D_24AFCC; i++) {
+    for (i = 0; i < (s32)gCharacterCount; i++) {
         if (mask & (1 << i)) {
             count++;
         }
@@ -234,7 +233,7 @@ s32 Grid_CountStandingPlayers(RoomObjRec *rec, s32 slot) {
         return 0;
     }
     mask = rec->unk19 | (1 << (u8)slot);
-    for (i = 0; i < D_24AFCC; i++) {
+    for (i = 0; i < (s32)gCharacterCount; i++) {
         if (mask & (1 << i)) {
             count++;
         }

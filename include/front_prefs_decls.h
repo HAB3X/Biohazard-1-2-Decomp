@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-extern s32 D_003065F4[];
+extern s32 gScreenWorkMem[];
 void fade_screen_in(s32, s32);
 void fade_screen_out(s32, s32);
 s32 input_pressed(s32);

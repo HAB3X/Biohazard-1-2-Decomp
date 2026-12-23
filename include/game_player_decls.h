@@ -107,6 +107,10 @@ extern u8 D_006D5958[];
 extern u8 D_006D5968[];
 extern u8 D_006D5998[];
 extern u8 D_006D59A0[];
+#ifdef VERSION_F2
+extern u8 D_007179A0[]; /* f2_func_0055D6D0's motion */
+extern u8 D_007179C0[]; /* func_0055DD90's motion */
+#endif
 extern u8 D_006D59A8[];
 extern u8 D_006D59B0[];
 extern u16 D_006E77B0[][4];

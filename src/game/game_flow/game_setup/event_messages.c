@@ -56,14 +56,14 @@ s32 MsgFile_GetTables(u8 *file, MsgFile *out);
 /* Adds an event message to the queue of 16 that Msg_ShowNext reads; the queue wraps around.
    Both games. */
 void Msg_Queue(EventMsg *m) {
-    D_003839B0[gMsgQueueWritePos].v[0] = m->v[0];
-    D_003839B0[gMsgQueueWritePos].v[1] = m->v[1];
-    D_003839B0[gMsgQueueWritePos].v[2] = m->v[2];
-    D_003839B0[gMsgQueueWritePos].v[3] = m->v[3];
-    D_003839B0[gMsgQueueWritePos].v[4] = m->v[4];
-    D_003839B0[gMsgQueueWritePos].v[5] = m->v[5];
-    D_003839B0[gMsgQueueWritePos].v[6] = m->v[6];
-    D_003839B0[gMsgQueueWritePos].v[7] = m->v[7];
+    gMsgQueue[gMsgQueueWritePos].v[0] = m->v[0];
+    gMsgQueue[gMsgQueueWritePos].v[1] = m->v[1];
+    gMsgQueue[gMsgQueueWritePos].v[2] = m->v[2];
+    gMsgQueue[gMsgQueueWritePos].v[3] = m->v[3];
+    gMsgQueue[gMsgQueueWritePos].v[4] = m->v[4];
+    gMsgQueue[gMsgQueueWritePos].v[5] = m->v[5];
+    gMsgQueue[gMsgQueueWritePos].v[6] = m->v[6];
+    gMsgQueue[gMsgQueueWritePos].v[7] = m->v[7];
     gMsgQueueWritePos++;
     gMsgQueueWritePos &= 0xF;
 }
@@ -113,12 +113,12 @@ void Msg_ShowNext(s16 unused) {
     s32 i;
     s32 k;
 
-    gMsgWork.kind = D_003839B0[r].v[0];
-    gMsgWork.a = D_003839B0[r].v[1];
-    gMsgWork.b = D_003839B0[r].v[2];
-    gMsgWork.who = D_003839B0[r].v[3];
+    gMsgWork.kind = gMsgQueue[r].v[0];
+    gMsgWork.a = gMsgQueue[r].v[1];
+    gMsgWork.b = gMsgQueue[r].v[2];
+    gMsgWork.who = gMsgQueue[r].v[3];
     gMsgWork.who2 = gMsgWork.who;
-    gMsgWork.item = D_003839B0[r].v[4];
+    gMsgWork.item = gMsgQueue[r].v[4];
     gMsgQueueReadPos = r + 1;
     gMsgQueueReadPos &= 0xF;
     gMsgWork.who = Msg_GetSpeaker(gMsgWork.who);
@@ -137,12 +137,12 @@ void Msg_ShowNext(s16 unused) {
             if (k == gMsgQueueWritePos) {
                 break;
             }
-            if (D_003839B0[k].v[0] == 0) {
+            if (gMsgQueue[k].v[0] == 0) {
                 break;
             }
-            gGame.msgs[gGame.msgCount][0] = D_003839B0[k].v[1];
-            gGame.msgs[gGame.msgCount][1] = D_003839B0[k].v[2];
-            gGame.msgs[gGame.msgCount][2] = Msg_GetSpeaker(D_003839B0[k].v[3]);
+            gGame.msgs[gGame.msgCount][0] = gMsgQueue[k].v[1];
+            gGame.msgs[gGame.msgCount][1] = gMsgQueue[k].v[2];
+            gGame.msgs[gGame.msgCount][2] = Msg_GetSpeaker(gMsgQueue[k].v[3]);
             k++;                /* match: two statements give addiu then andi on one register */
             k &= 0xF;
             gGame.msgCount++;
@@ -383,6 +383,6 @@ s32 Msg_LoadShown(s32 mode) {
 void Msg_ClearQueue(void) {
     gMsgQueueWritePos = 0;
     gMsgQueueReadPos = 0;
-    memset(D_003839B0, 0, sizeof(D_003839B0));
+    memset(gMsgQueue, 0, sizeof(gMsgQueue));
     memset(&gMsgWork, 0, sizeof(gMsgWork));
 }

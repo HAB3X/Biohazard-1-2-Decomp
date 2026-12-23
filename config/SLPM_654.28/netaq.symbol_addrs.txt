@@ -137,3 +137,7 @@ Script_RunOwnRoomThread = 0x006CCDE0; // type:func guess
 MatchPlayer_Set = 0x00823FF0; // type:func
 // src: BEHAVIOUR Takes a player out of play: releases its room ownership and held grid object, then starts its down action (dro (blind reading round 4)
 Player_BecomeZombie = 0x00637ED0; // type:func
+// src: BEHAVIOUR how the lobby was entered (0 first time, 1, 2, 3): choose_connection_mode and LoginFinish_RunStep set it, the account and notice screens branch on it (read-names)
+gLobbyEntryKind = 0x008B90A5;
+// src: BEHAVIOUR netaq: per online player, character, costume and model; save_players_to_boot_info copies them, IsMarkInGame looks for CHARACTER_MARK (read-names)
+gPeerCharacters = 0x00825400;

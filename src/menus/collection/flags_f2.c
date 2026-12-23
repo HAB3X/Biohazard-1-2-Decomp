@@ -16,7 +16,7 @@ s32 CollectionFlagsA_IsSet(s32 row, s32 n) {
 /* Tells whether bit n of a row of the second flag table is set.
    File 2 only. */
 s32 Collection_IsFlagSet(s32 row, s32 n) {
-    u32 w = D_0031313C[row][n / 32];
+    u32 w = gCollectionFlags[row][n / 32];
 
     return (w & (1 << (n & 0x1F))) != 0;
 }
@@ -24,11 +24,11 @@ s32 Collection_IsFlagSet(s32 row, s32 n) {
 /* Sets bit n of a row of the second flag table.
    File 2 only. */
 void Collection_SetFlagBit(s32 row, s32 n) {
-    D_0031313C[row][n / 32] |= 1 << (n & 0x1F);
+    gCollectionFlags[row][n / 32] |= 1 << (n & 0x1F);
 }
 
 /* Clears bit n of a row of the second flag table.
    File 2 only. */
 void Collection_ClearFlag(s32 row, s32 n) {
-    D_0031313C[row][n / 32] &= ~(1 << (n & 0x1F));
+    gCollectionFlags[row][n / 32] &= ~(1 << (n & 0x1F));
 }

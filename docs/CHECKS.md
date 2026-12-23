@@ -189,7 +189,8 @@ names inside `#ifdef VERSION_F2` lines of shared files are renamed by a File 2 r
 `*.shared` lists only by a File 1 row; short forms (`func_1C1D40`) with their name. A function another program calls by
 its address name (main calling a game function: main links without the game's list) keeps it, and so does a header line
 that could mean either overlay's function: those rows are refused, and nothing is written unless `--apply-rest`. A new
-function name goes into its own program's own list. tests/test_rename.py has a test for each rule. After renaming, run
+function or data name goes into its own program's own list. Another overlay's data (`D_` and an address) that a program
+reads by name is renamed there too, and that program's own list gets the new name with the same address. tests/test_rename.py has a test for each rule. After renaming, run
 `land.py --check` and build.
 
 ### Publishing from the landing build

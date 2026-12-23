@@ -787,7 +787,7 @@ s32 func_00541210(u8 *w) {
     w[BY_GAME(0x449, 0x44D)] = 0;
     r = load_lobby_dictionary_into_workspace();
     if (r != 0) {
-        func_0059A740(D_003065F4[0] + BY_GAME(0x47640, 0x32100), r);
+        func_0059A740(gScreenWorkMem[0] + BY_GAME(0x47640, 0x32100), r);
     } else {
         func_0059A740(0, 0);
     }
@@ -2653,7 +2653,7 @@ s32 is_typing_key_pressed(void) {
    File 1 JP/US only. */
 void clear_lobby_avatar_slots(void) {
     s32 i;
-    u8 *p = (u8 *)D_003065F4[0];
+    u8 *p = (u8 *)gScreenWorkMem[0];
 
     for (i = 0; i < 8; i++) {
         memset(p, 0, 0x10E0);
@@ -2713,7 +2713,7 @@ void init_lobby_avatar(u8 *o, u8 slot, s32 kind) {
     *(f32 *)(o + 0x3C) = p[1];
     *(f32 *)(o + 0x40) = p[2];
     flmatInit((f32 *)(o + 0x50));
-    *(s32 *)(o + 0x34) = D_003065F4[0] + 0x8700 + kind * 0x1468;
+    *(s32 *)(o + 0x34) = gScreenWorkMem[0] + 0x8700 + kind * 0x1468;
     o[0x30] = kind;
     if (o[0xB98] == D_0062E23C[0]) {
         set_object_pad(o, slot);
@@ -2772,13 +2772,13 @@ void update_lobby_avatars(void) {
     DrawObjFull *o;
     f32 pos[4];
 
-    for (i = 0, o = (DrawObjFull *)D_003065F4[0]; i < 8; i++, o = (DrawObjFull *)((u8 *)o + 0x10E0)) {
+    for (i = 0, o = (DrawObjFull *)gScreenWorkMem[0]; i < 8; i++, o = (DrawObjFull *)((u8 *)o + 0x10E0)) {
         if (o->active != 0) {
             copy_mapped_input_to_actor(o);
             Avatar_StickToButtons(o);
             dispatch_avatar_init_or_action((u8 *)o);
             if (o->act[0] != 1 || o->motionKind != 7) {
-                AvatarGrid_SlideStep(o->pos, o->prevPos, pos, D_003065F4[0] + 0x14A40);
+                AvatarGrid_SlideStep(o->pos, o->prevPos, pos, gScreenWorkMem[0] + 0x14A40);
                 *(NetPos *)o->pos = *(NetPos *)pos;
             }
             if (disabled_feature_query_zero(0) != 0 && disabled_feature_query_zero(0x76) != 0) {
@@ -4291,7 +4291,7 @@ void submit_visible_lobby_avatars(void) {
         s8 *o = (s8 *)Avatar_Get(i);
 
         if (o[0] != 0 && o[1] != 0 && D_0062E67A[0] == 0) {
-            LobbyLights_PickTwo((u8 *)o + 0x38, D_003065F4[0] + 0x15370);
+            LobbyLights_PickTwo((u8 *)o + 0x38, gScreenWorkMem[0] + 0x15370);
             Lobby_DrawAvatarModel(o, (u8 *)o + 0xF4);
         }
     }
@@ -4319,7 +4319,7 @@ void Lobby_DrawAvatarModel(void *obj, u8 *shown) {
     flSetRenderState(0x19, (u32)&m);
     flSetRenderState(0x5E, 0x32);
     if (model->unk818 != NULL) {
-        flSetSkinTransMatrixList(D_003065F4[0] + 0x12A40, *model->blocks);
+        flSetSkinTransMatrixList(gScreenWorkMem[0] + 0x12A40, *model->blocks);
     } else {
         flSetSkinTrans(*model->blocks);
     }
@@ -4332,7 +4332,7 @@ void Lobby_DrawAvatarModel(void *obj, u8 *shown) {
             flSetRenderState((u8)(j + 0x3A), (u32)gMaterials[model->ids[((ModelPart *)model->buf)[i].mats[j]]]);
         }
         if (model->unk818 != NULL) {
-            flSetMatrixList(model->unk818 + i * 0x42, D_003065F4[0] + 0x12A40);
+            flSetMatrixList(model->unk818 + i * 0x42, gScreenWorkMem[0] + 0x12A40);
         }
         flExecuteClay(((ModelPart *)model->buf)[i].group, 0);
     }
@@ -4348,9 +4348,9 @@ s32 load_lobby_dictionary_into_workspace(void) {
 
     sprintf(path, D_005ED800);
 #ifdef VERSION_F2
-    dst = D_003065F4[0] + 0x32100;
+    dst = gScreenWorkMem[0] + 0x32100;
 #else
-    dst = D_003065F4[0] + 0x47640;
+    dst = gScreenWorkMem[0] + 0x47640;
 #endif
     /* match: the chained assignment through a local nothing reads makes the compiler form the buffer's address after
        the offset constants */
@@ -4378,9 +4378,9 @@ void load_lobby_scene_files(void) {
     replace_lobby_room_texture_key(0, 0, gLobbyDialogGrow[0]);
     n = *(s32 *)((u8 *)D_0062EAF8[0] + 0x14);
     sprintf(text, D_005ED820, n);
-    load_scene_grid_header_and_fixed_bitmap((u8 *)(D_003065F4[0] + 0x14A40), text);
+    load_scene_grid_header_and_fixed_bitmap((u8 *)(gScreenWorkMem[0] + 0x14A40), text);
     sprintf(text, D_005ED828, n);
-    AvatarScene_LoadLights((u8 *)(D_003065F4[0] + 0x15370), text);
+    AvatarScene_LoadLights((u8 *)(gScreenWorkMem[0] + 0x15370), text);
     sprintf(text, D_005ED830, n);
     AvatarScene_LoadFog(text);
 }
@@ -4400,13 +4400,13 @@ void init_lobby_avatar_workspace(void) {
     Materials_Clear();
     Camera_SetDefaults();
 #ifndef VERSION_F2
-    p = (u8 *)D_003065F4[0];
+    p = (u8 *)gScreenWorkMem[0];
     for (i = 0; i < 8; i++, p += 0x10E0) {
         memset(p, 0, 0x10E0);
         p[3] = i;
         p[0xB98] = i;
     }
-    memset((void *)((u32)D_003065F4[0] + 0x14A40), 0, 0x930);
+    memset((void *)((u32)gScreenWorkMem[0] + 0x14A40), 0, 0x930);
 #endif
 }
 
@@ -4443,7 +4443,7 @@ void load_avatar_model_resources(u8 *w) {
     flSetRenderState(0x62, 1);
     flSetRenderState(0, 0);
     flSetRenderState(2, 0);
-    m = (Slot1468 *)((u32)D_003065F4[0] + 0x8700);
+    m = (Slot1468 *)((u32)gScreenWorkMem[0] + 0x8700);
     m += w[3];
     m->buf = record_pool_reserve(0x20, 0);
     m->blocks = (u32 *)m->blockTable;
@@ -4843,7 +4843,7 @@ void show_three_line_notice(u8 *obj) {
     }
 }
 
-/* Whether a notice of the given level (0 to 4) may be shown for the account state in D_008B90A5 (0 to 3): level 0
+/* Whether a notice of the given level (0 to 4) may be shown for the account state in gLobbyEntryKind (0 to 3): level 0
    always, level 4 for every state, the levels between for the states listed in each case. What the states mean is not
    known.
    File 1 JP/US + File 2 only. */
@@ -4852,40 +4852,40 @@ s32 test_notice_priority(u8 level) {
     case 0:
         return 1;
     case 1:
-        if (D_008B90A5[0] == 0) {
+        if (gLobbyEntryKind[0] == 0) {
             return 1;
         }
         break;
     case 2:
-        if (D_008B90A5[0] == 0) {
+        if (gLobbyEntryKind[0] == 0) {
             return 1;
         }
-        if (D_008B90A5[0] == 3) {
+        if (gLobbyEntryKind[0] == 3) {
             return 1;
         }
         break;
     case 3:
-        if (D_008B90A5[0] == 0) {
+        if (gLobbyEntryKind[0] == 0) {
             return 1;
         }
-        if (D_008B90A5[0] == 3) {
+        if (gLobbyEntryKind[0] == 3) {
             return 1;
         }
-        if (D_008B90A5[0] == 2) {
+        if (gLobbyEntryKind[0] == 2) {
             return 1;
         }
         break;
     case 4:
-        if (D_008B90A5[0] == 0) {
+        if (gLobbyEntryKind[0] == 0) {
             return 1;
         }
-        if (D_008B90A5[0] == 3) {
+        if (gLobbyEntryKind[0] == 3) {
             return 1;
         }
-        if (D_008B90A5[0] == 2) {
+        if (gLobbyEntryKind[0] == 2) {
             return 1;
         }
-        if (D_008B90A5[0] == 1) {
+        if (gLobbyEntryKind[0] == 1) {
             return 1;
         }
         break;
@@ -5196,8 +5196,8 @@ void choose_connection_mode(u8 *obj) {
         clear_overlay_callback_pool();
         enable_special_black_overlay_pass();
         cnLbc_Init_NgServerId();
-        if (D_008B90A5[0] == 0) {
-            D_008B90A5[0] = 1;
+        if (gLobbyEntryKind[0] == 0) {
+            gLobbyEntryKind[0] = 1;
             if (gAccountCount != 1) {
                 enter_screen_mode(0);
             }
@@ -5210,7 +5210,7 @@ void choose_connection_mode(u8 *obj) {
 }
 #else
 /* Leaves the lobby's connect screen: step 1 records from AccountList_GetKinds which way it was reached (D_008B90A3,
-   D_008B90A5), then enters screen mode 0 the first time, else sends the widget on to state 6.
+   gLobbyEntryKind), then enters screen mode 0 the first time, else sends the widget on to state 6.
    File 1 JP/US only. */
 void choose_connection_mode(u8 *obj) {
     switch (((s8 *)obj)[0xF]) {
@@ -5228,11 +5228,11 @@ void choose_connection_mode(u8 *obj) {
                 D_008B90A3[0] = 1;
             }
         }
-        if (D_008B90A5[0] == 0 && AccountList_GetKinds() != 3) {
-            D_008B90A5[0] = 1;
+        if (gLobbyEntryKind[0] == 0 && AccountList_GetKinds() != 3) {
+            gLobbyEntryKind[0] = 1;
         }
-        if (D_008B90A5[0] == 0) {
-            D_008B90A5[0] = 1;
+        if (gLobbyEntryKind[0] == 0) {
+            gLobbyEntryKind[0] = 1;
             enter_screen_mode(0);
         } else {
             obj[0xE] = 6;
@@ -5385,7 +5385,7 @@ void LoginFinish_RunStep(NetFrontWork *w) {
         wait_request_or_leave();
         break;
     case 5:
-        if (D_008B90A5[0] == 3) {
+        if (gLobbyEntryKind[0] == 3) {
             w->step2 = 6;
             w->step3 = 0;
             w->step4 = 0;
@@ -5422,7 +5422,7 @@ void LoginFinish_RunStep(NetFrontWork *w) {
             break;
         case 3:
             cnLBS_Send_LoginFinish();
-            D_008B90A5[0] = 2;
+            gLobbyEntryKind[0] = 2;
 #ifdef VERSION_F2
             init_handoff_frontend_14();
 #else
@@ -5443,7 +5443,7 @@ void LoginFinish_RunStep(NetFrontWork *w) {
             w->step3 = 0;
             w->step4 = 0;
             cnLBS_Send_LoginFinish();
-            D_008B90A5[0] = 2;
+            gLobbyEntryKind[0] = 2;
             reset_screen_object_and_close_keyboard((u8 *)w);
         }
         break;
@@ -5870,9 +5870,9 @@ extern u8 D_006387A8[], D_0062FC0C[], D_0062FC14[], D_0062FC28[], D_008B9120[], 
 #endif
 
 /* The lobby server's answers while logging in (res.val -1 for a refusal, res.id which answer). Answer 4 asks for the
-   login warning, 1 moves on to step 3 (straight on, or by step 7 when the account state D_008B90A5 is set), 2 keeps
-   the decided user ID, handle and mini data and copies the ID and handle aside, 5, 3 and 0 move to steps 1, 8 and 5.
-   File 2 also takes answer 12: the two values of the server's notice, as counts of half seconds (x 30 frames, not
+   login warning, 1 moves on to step 3 (straight on, or by step 7 when the account state gLobbyEntryKind is set), 2
+   keeps the decided user ID, handle and mini data and copies the ID and handle aside, 5, 3 and 0 move to steps 1, 8 and
+   5. File 2 also takes answer 12: the two values of the server's notice, as counts of half seconds (x 30 frames, not
    below 0), around Lobby_GetTimeLimit. A refusal with id 7 or 8 shows the server's message (the notice kind 1 or 2) and
    id 9 goes to screen mode 4.
    Both games: File 2 adds answer 12, which makes its switch a chain of tests instead of a jump table.
@@ -5890,7 +5890,7 @@ void CallBack_Event_Login(CNET_RES res) {
             cnLBS_Get_LoginWarningMessage(LOGIN_WARNING);
             break;
         case 1:
-            if (D_008B90A5[0] == 0) {
+            if (gLobbyEntryKind[0] == 0) {
                 gNetFrontStep2[0] = 0;
                 gNetFrontStep[0] = 3;
                 gNetFrontStep3[0] = 0;
@@ -5999,7 +5999,7 @@ void Room_OtherLeftCallback(NetResult r) {
             break;
         }
     }
-    for (i = 0, e = (u8 *)(D_003065F4[0] + BY_GAME(0xD8588, 0xC3048)); i < 4; i++, e += 0x820) {
+    for (i = 0, e = (u8 *)(gScreenWorkMem[0] + BY_GAME(0xD8588, 0xC3048)); i < 4; i++, e += 0x820) {
         if (*(s8 *)(e + 4) == 0) {
             strcpy((char *)e + 4, u.id);
             e[0] = 1;
@@ -6258,7 +6258,7 @@ void record_battle_result(ResultScreen *w) {
     }
     cnLBS_Set_BattleResult(&r);
     w->unk439 = 0;
-    if (D_008B90A5[0] == 3) {
+    if (gLobbyEntryKind[0] == 3) {
         if (r.time0 == 0) {
             w->unk439 = 0;
         } else if (get_network_auxiliary_flag_byte() == 0) {
@@ -7124,11 +7124,11 @@ void ProgressBar_Draw(NetWidget *w) {
     }
 }
 
-/* Returns the work area at D_003065F4[0] + 0x15540, which the functions below read as 0x48-byte records with names and
-   labels. "Profile" is a guess: the same area also holds a file the lobby downloads (see unknowns.tsv).
+/* Returns the work area at gScreenWorkMem[0] + 0x15540, which the functions below read as 0x48-byte records with names
+   and labels. "Profile" is a guess: the same area also holds a file the lobby downloads (see unknowns.tsv).
    File 1 JP/US only. */
 s32 resolve_session_profile_blob_workspace(void) {
-    return D_003065F4[0] + 0x15540;
+    return gScreenWorkMem[0] + 0x15540;
 }
 
 typedef struct { u8 unk0[3]; char unk3[0x41]; s32 unk44; } ObRec48;

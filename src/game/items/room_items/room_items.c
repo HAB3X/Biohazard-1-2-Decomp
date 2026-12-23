@@ -426,7 +426,7 @@ void Item_GiveNpcItems(void) {
     u16 count;
     DrawObjFull *obj;
 
-    for (i = 0, obj = gPlayers; i < (s32)D_0023BE14; i++, obj++) {
+    for (i = 0, obj = gPlayers; i < (s32)gCharacterCount; i++, obj++) {
         if (obj->npcModel == 0 || obj->npcModel >= 0x99) {
             continue;
         }

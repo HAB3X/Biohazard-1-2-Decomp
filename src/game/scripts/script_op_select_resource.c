@@ -9,7 +9,7 @@
 #include "caterpillar_init_f1.h"
 #include "menus_character_select_decls.h"
 
-extern s8 D_0023BE14;
+extern s8 gCharacterCount;
 
 /* Scr_SelectItemById: room script command select item by ID.
    Room script command, select actor resource by ID.
@@ -27,7 +27,7 @@ s32 Scr_SelectItemById(s8 *args) {
     if (who < 0 || id < 0) {
         return 0;
     }
-    if (who < D_0023BE14) {
+    if (who < gCharacterCount) {
         obj = &gPlayers[who];
         if (obj->active == 0) {
             return 0;
@@ -71,7 +71,7 @@ s32 Scr_SelectItemByType(s8 *args) {
         return 0;
     }
     obj = gPlayers;
-    for (n = 0; n < D_0023BE14; n++, obj++) {
+    for (n = 0; n < gCharacterCount; n++, obj++) {
         if (obj->active == 0 || obj->character != who) {
             continue;
         }

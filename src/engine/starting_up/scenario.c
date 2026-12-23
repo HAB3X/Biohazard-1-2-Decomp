@@ -511,7 +511,7 @@ void refresh_spk_spm_resource_tables(void) {
     if (v < 0) {
         return;
     }
-    for (i = 0, buf = gOptions.speech + 0x6000; i < (s32)D_0023BE14; i++, buf += 0x12800) {
+    for (i = 0, buf = gOptions.speech + 0x6000; i < (s32)gCharacterCount; i++, buf += 0x12800) {
         if (gOptions.useArchives == 0) {
             sprintf(name, D_00238760, gOptions.scenario, gOptions.scenario, v, gPlayers[i].character);
         } else {
@@ -530,7 +530,7 @@ void refresh_spk_spm_resource_tables(void) {
     if (gfx_decode_image_dispatch(name, buf + 0x4A000, 0x10001, 0) > 0) {
         bind_actor_or_common_spk_subtables(buf + 0x4A000, 0, 4);
     }
-    for (i = 0, buf = gOptions.speech + 0x5C000; i < (s32)D_0023BE14; i++, buf += 0x5C00) {
+    for (i = 0, buf = gOptions.speech + 0x5C000; i < (s32)gCharacterCount; i++, buf += 0x5C00) {
         if (gOptions.useArchives == 0) {
             sprintf(name, D_00238800, gOptions.scenario, gOptions.scenario, v, gPlayers[i].character);
         } else {

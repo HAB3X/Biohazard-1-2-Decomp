@@ -48,7 +48,7 @@ s32 Grid_SettleSharedPusher(DrawObjFull *o) {
         Actor_SetTrackRestartMarks(o);
         return 1;
     }
-    for (i = 0; i < D_0023BE14; i++) {
+    for (i = 0; i < gCharacterCount; i++) {
         if (o->kind != i) {
             if ((gPlayers[i].status & 0x04000000) && id == ((ActorUnnamedMembers *)&gPlayers[i])->unkCB0) {
                 switch (Grid_ClassifyPush(id, &o->actor)) {
@@ -133,7 +133,7 @@ s32 Char_YieldSharedGrid(DrawObjFull *o) {
         return 1;
     }
     if (o->status & 0x04000000) {
-        for (i = 0; i < D_0023BE14; i++) {
+        for (i = 0; i < gCharacterCount; i++) {
             if (o->kind != i) {
                 other = &gPlayers[i];
                 if ((other->status & 0x04000000) && v->unkCB0 == ((ActorUnnamedMembers *)other)->unkCB0
@@ -179,7 +179,7 @@ s32 Char_JoinSharedGridPush(DrawObjFull *o) {
         Char_StartAction1Step(o, 0xB1);
         return 1;
     }
-    for (i = 0; i < D_0023BE14; i++) {
+    for (i = 0; i < gCharacterCount; i++) {
         if (o->kind != i) {
             if ((gPlayers[i].status & 0x04000000) && id == ((ActorUnnamedMembers *)&gPlayers[i])->unkCB0) {
                 {

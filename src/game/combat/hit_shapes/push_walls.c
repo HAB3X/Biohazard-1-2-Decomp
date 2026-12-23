@@ -88,7 +88,7 @@ void push_players_behind_wall(PushWall *wall) {
 
     if (is_session_offline() == 1) {
         room = gOptions.room;
-        n = D_0023BE14;
+        n = gCharacterCount;
         for (i = 0; i < n; i++) {
             p = &gPlayers[i];
             z = o->pos[2] - 200.0f;

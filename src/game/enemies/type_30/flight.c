@@ -12,7 +12,7 @@
 #include "enums/actor_type.h"
 
 #ifdef VERSION_F2
-#define Enemy_StartMotion func_0057CC60
+#define Enemy_StartMotion Enemy_StartMotionF2
 #endif
 
 

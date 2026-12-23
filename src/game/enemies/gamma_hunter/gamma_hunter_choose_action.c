@@ -182,7 +182,7 @@ void GammaHunter_PlayMotion(Thing *t, s32 motion, f32 start) {
             }
         }
 #ifdef VERSION_F2
-        func_0057CC60(t, motion, start, blend);
+        Enemy_StartMotionF2(t, motion, start, blend);
 #else
         Enemy_StartMotion(t, motion, start, blend);
 #endif

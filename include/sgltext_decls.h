@@ -9,7 +9,7 @@
 
 extern Entry358F00 D_00358F00[]; /* ends with id 999 */
 extern u8 *gOptionsWorkMemory[]; /* (Options) work buffer */
-extern SglText *D_003065F4[]; /* (Options) work memory */
+extern SglText *gScreenWorkMem[]; /* (Options) work memory */
 extern u8 *D_003065FC[]; /* (Options) work memory */
 extern u8 D_0048BF88[];
 extern u16 D_0048AC10[];

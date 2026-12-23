@@ -49,7 +49,7 @@ void MsgText_DrawCentred(char **lines, s32 y) {
     s32 w;
     s32 x;
 
-    func_001B5F10();
+    Font_DoNothing();
     func_001B5F00(1);
     set_font_glyph_sizes(0x14, 0x14);
     set_second_font_clut(0);

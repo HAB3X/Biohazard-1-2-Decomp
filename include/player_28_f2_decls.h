@@ -28,7 +28,7 @@ void Scissortail_PlayMotion6(Thing *o);
 void Scissortail_ReactToTarget(Thing *t);
 void func_0070E4B0(Thing *t, s32 motion, s32 b, f32 start);
 extern ActorD gPlayers[];
-extern s16 D_24AFCC;
+extern s16 gCharacterCount;
 s16 Geom_HeadingTo(const f32 *a, const f32 *b);
 extern u32 gWeapons[][0x11];
 

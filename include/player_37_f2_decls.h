@@ -10,7 +10,7 @@ void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode);
 s32 Enemy_PickIdleMotion(Thing *t);
 void func_0070DA60(Thing *t);
 extern ActorD gPlayers[];
-extern u32 D_24AFCC;
+extern u32 gCharacterCount;
 void request_class0_actor_sound();
 s16 Geom_HeadingTo(const f32 *a, const f32 *b);
 void Scissortail_PlayMotion6(Thing *t);

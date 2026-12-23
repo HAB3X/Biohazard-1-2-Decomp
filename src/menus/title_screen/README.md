@@ -178,7 +178,7 @@ Drafts that do not match the game yet: `Viewer_StepMotion`.
 | `stop_movie_and_set_wait` | Stops the movie: wait 10 frames for it, 1 if none is running |
 | `start_opening_movie_if_enabled` | Starts the opening's movie (Movie_PlayTitle, in SUBMAIN; a good guess from where run_opening_movie_and_title calls it) unless feature 0xE is disabled |
 | `Render_EmptyCallback` | A render callback that draws nothing |
-| `Title_CheckButtonCode` | File 2: from 0xC3501 on D_00311D34, watches the buttons for the code D_00568C10; 1 when entered |
+| `Title_CheckButtonCode` | File 2: from 0xC3501 on gShopPoints, watches the buttons for the code D_00568C10; 1 when entered |
 | `run_opening_movie_and_title` | Intro part 2: plays the opening movie, then shows the title picture |
 | `run_attract_movies` | Attract mode: plays the two demo movies in turn, each with its own sound, then goes back to the intro |
 | `func_0054FE60` | File 2's sub 0: its first movie and sound; start skips it |

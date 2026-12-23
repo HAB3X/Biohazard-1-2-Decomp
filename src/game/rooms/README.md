@@ -88,6 +88,7 @@ Drafts that do not match the game yet: `set_door_slot_pose_from_first_key`, `sta
 | `get_enemy_type_route_value` | Returns the value that goes with an enemy type when it goes through a door (60 for most types) |
 | `start_enemy_set_route` | Puts an enemy set on its route: finds its room in the route, moves it to the room's respawn point and on to the nearest route point and a jittered end point, ... |
 | `poll_enemy_set_door_gate` | The gate of an enemy set walking along a route to room `to`: counts its wait down |
+| `func_006B2B60` | The gate of an enemy set at a two-way door to room `to`: 0 when the route has no door either way; when its wait has run out, reloads the wait and puts the ... |
 | `run_underbelly_enemy_set_operation` | The enemy set operation of Underbelly (scenario 10): for step 0 it starts the set's route the usual way (variant 0) or through func_006B2460 (variant 1) and ... |
 | `run_desperate_times_enemy_set_operation` | The enemy set operation of Desperate Times (scenario 15): for step 0 it starts the set's route the usual way (variant 0) or through func_006B2460 (variant 1), ... |
 

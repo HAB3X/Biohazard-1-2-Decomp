@@ -143,7 +143,7 @@ get_char_data_base = 0x00347320; // type:func guess
 attach_char_data_block = 0x00347590; // type:func guess
 test_event_condition = 0x0034B410; // type:func guess
 alloc_record_node = 0x0034B950; // type:func guess
-// src: BEHAVIOUR code: raises the dropped level D_0023BD2C and releases every record whose level is at or below it
+// src: BEHAVIOUR code: raises the dropped level gRecordDropLevel and releases every record whose level is at or below it
 drop_low_level_records = 0x0034BAC0; // type:func guess
 // src: BEHAVIOUR code: logs an event id only (used 1, level 9); Log_RecordEvent logs id with two values
 log_event_record = 0x0034B720; // type:func guess
@@ -344,3 +344,11 @@ Score_CalcTotal = 0x0034CAD0; // type:func
 Char_PoseSkeletonWithFootIk = 0x005A5BA0; // type:func
 // src: BEHAVIOUR Tells whether a point (100 units up) is within a distance of the camera taken from a table by range; never whi (blind reading round 4)
 Zone_IsNearCamera = 0x005902F0; // type:func
+// src: BEHAVIOUR Map_ShowLevel sets a level's bit and Map_IsLevelShown tests it; saved with the suspended game (read-names)
+gShownMapLevels = 0x0048BDE0;
+// src: BEHAVIOUR the 16 event messages queued: Msg_Queue writes at gMsgQueueWritePos, Msg_ShowNext reads the next, Msg_ClearQueue clears it (read-names)
+gMsgQueue = 0x003839B0;
+// src: BEHAVIOUR raised each time a character takes an item from another (report_item_transfer, combine_item_with_partner); the file notes count (read-names)
+gItemsTakenCount = 0x0038968E;
+// src: BEHAVIOUR script ops 0xA4 and 0xA5 set and clear its bits (SCR_OP_SET_EXTENDED_FLAG_BIT; docs/SCRIPT_OPCODES.md) (read-names)
+gExtendedFlags = 0x0048BFA0;

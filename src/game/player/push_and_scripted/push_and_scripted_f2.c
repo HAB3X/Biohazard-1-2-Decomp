@@ -623,7 +623,7 @@ ActorD *func_0060F750(ActorD *a) {
     u32 i;
     ActorD *e;
 
-    for (i = 0; i < D_24AFCC; i++) {
+    for (i = 0; i < gCharacterCount; i++) {
         e = &gPlayers[i];
         if ((e->unkBB8.word & 0x20000000) && a->unkCC0 == e->unkCC0) {
             return e;

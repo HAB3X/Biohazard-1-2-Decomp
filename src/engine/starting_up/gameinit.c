@@ -243,14 +243,14 @@ void init_new_game_state(void) {
 #ifdef VERSION_F2
 extern u32 gOptionsWorkMemory[];
 extern u32 D_00306618[];
-extern u32 D_003065F4[];
+extern u32 gScreenWorkMem[];
 extern u32 D_003065FC[];
 extern u32 D_0030662C[];
 extern u32 D_0030663C[];
 extern u32 D_0030660C[];
 extern u32 D_003065F8[];
 extern u32 D_00306640[];
-extern u32 D_00306608[];
+extern u32 gMainLoadBuffer[];
 extern u32 D_00306638[];
 extern u32 D_0031383C[];
 extern u32 gDictionaryBuffer[];
@@ -282,7 +282,7 @@ void allocate_game_system_memory(void) {
     func_001A0990(D_00313844[0]);
     D_00306618[0] = alloc_small_arena_bytes(0xC000);
     D_0030661C[0] = alloc_small_arena_bytes(0xC000);
-    D_003065F4[0] = alloc_small_arena_bytes(0x18000);
+    gScreenWorkMem[0] = alloc_small_arena_bytes(0x18000);
     D_003065FC[0] = alloc_small_arena_bytes(0x20000);
     D_0030662C[0] = alloc_small_arena_bytes(0x18000);
     D_0030663C[0] = alloc_small_arena_bytes(0x10000);
@@ -290,14 +290,14 @@ void allocate_game_system_memory(void) {
     D_003065F8[0] = alloc_small_arena_bytes(0x80000);
     D_00313830[0] = alloc_small_arena_bytes(0x10000);
     D_00306640[0] = alloc_small_arena_bytes(0x18000);
-    D_00306608[0] = alloc_small_arena_bytes(0x90000);
+    gMainLoadBuffer[0] = alloc_small_arena_bytes(0x90000);
     D_00313848[0] = alloc_small_arena_bytes(0x4000);
     D_00306634[0] = alloc_small_arena_bytes(0xC000);
     D_00306638[0] = alloc_small_arena_bytes(0x5400);
     D_00313840[0] = 0x20000;
     D_0031383C[0] = alloc_small_arena_bytes(D_00313840[0]);
     D_0031388C[0] = D_0031383C[0];
-    D_00313824[0] = D_003065F4[0] + 0x8000;
+    D_00313824[0] = gScreenWorkMem[0] + 0x8000;
     D_003065F0[0] = gOptionsWorkMemory[0];
     D_00313820[0] = D_003065F0[0] + 0x180000;
     gDictionaryBuffer[0] = ((u32)malloc(0x110000 + 0x3F) + 0x3F) & ~0x3F;

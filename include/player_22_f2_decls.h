@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-extern s8 D_0023BE14;
+extern s8 gCharacterCount;
 void start_motion_on_unmarked_tracks(Thing *t, s16 motion,
 s32 blend, f32 start);
 

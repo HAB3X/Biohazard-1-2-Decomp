@@ -207,7 +207,7 @@ typedef struct {
 #define F1_ROOM(i) ((F1RoomAt *)(gNetFront + (i) * 0x3A8))
 
 /* A member leaving the room (screen 0xE): removes it from the room's member list and from the 0x820-byte records at
-   0xD8588 of the data D_003065F4 points to, closing the gap.
+   0xD8588 of the data gScreenWorkMem points to, closing the gap.
    File 1 JP/US only. */
 void RoomMember_Leave(NetResult res) {
     char id[272];
@@ -239,7 +239,7 @@ void RoomMember_Leave(NetResult res) {
         memset(D_0063194C, 0, 8);
         memset(D_00631954, 0, 0x10);
         memset(D_00631968, 0, 0xF0);
-        p = (u8 *)(D_003065F4[0] + 0xD8588);
+        p = (u8 *)(gScreenWorkMem[0] + 0xD8588);
         for (i = 0; i < 4; i++, p += 0x820) {
             if (strcmp((char *)p + 4, id) == 0) {
                 memset(p, 0, 0x820);
@@ -250,7 +250,7 @@ void RoomMember_Leave(NetResult res) {
         for (j = i + 1; i < 4; i++, j++, p += 0x820, q += 0x820) {
             memcpy(p, q, 0x820);
         }
-        memset((u8 *)(D_003065F4[0] + 0xD8588) + 0x1860, 0, 0x820);
+        memset((u8 *)(gScreenWorkMem[0] + 0xD8588) + 0x1860, 0, 0x820);
     }
 }
 

@@ -1032,7 +1032,7 @@ typedef struct {
     s8 pad;
 } RoomPair;
 
-/* The scene work memory D_003065F4 points to: its resident data and the table of model slots by scene model. */
+/* The scene work memory gScreenWorkMem points to: its resident data and the table of model slots by scene model. */
 
 /* A 4x4 matrix copied as one block. */
 

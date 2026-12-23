@@ -3851,7 +3851,8 @@ draw_expanded_glyphs_with_shadow = 0x001B6DC0; // type:func
 func_001B5ED0 = 0x001B7050; // type:func
 func_001B5EF0 = 0x001B7070; // type:func
 func_001B5F00 = 0x001B7080; // type:func
-func_001B5F10 = 0x001B7090; // type:func
+// src: BEHAVIOUR its body is empty; the message and browser dialog drawing calls it between draws (read-names)
+Font_DoNothing = 0x001B7090; // type:func
 func_001B5F20 = 0x001B70A0; // type:func
 func_001B5F30 = 0x001B70B0; // type:func
 set_font_glyph_sizes = 0x001B70C0; // type:func guess
@@ -5163,7 +5164,8 @@ gScreenRectPacket = 0x0021BBF0;
 gScreenGradientRectPacket = 0x0021BC30;
 // src: BEHAVIOUR template copied by the drawer of a textured triangle in 640x448 screen coordinates
 gScreenTexturedTrianglePacket = 0x0021BCA0;
-D_00216570 = 0x0021BD00;
+// src: BEHAVIOUR options.c: the stream channels' volume steps; ADXT_SetOutVol takes entry vol / 10 (read-names)
+gStreamVolumeLevels = 0x0021BD00;
 D_002167F0 = 0x0021BF10;
 D_00216820 = 0x0021BF40;
 // src: BEHAVIOUR bootinit.c: background colour presets (r, g, b)
@@ -7732,7 +7734,8 @@ D_0023BA98 = 0x0024ACA0;
 flHeight = 0x0024ACA4;
 flWidth = 0x0024ACA8;
 gTexCount = 0x0024ACAC;
-D_0023BAA8 = 0x0024ACB0;
+// src: BEHAVIOUR Render_ApplyState stores the texture it binds; Sprite2D_DrawTexTriGame reads flTexture[it - 1]; flPS2VramInit starts it at 1 (read-names)
+gCurrentTexture = 0x0024ACB0;
 D_0023BAAC = 0x0024ACB4;
 // src: BEHAVIOUR flPADConfigSet stores each pad's PadCfg here
 gPadConfigs = 0x0024ACB8;
@@ -7888,7 +7891,7 @@ D_0023BD6C = 0x0024AF24;
 D_0023BD70 = 0x0024AF28;
 // src: BEHAVIOUR the cue Msg_StartDueCues starts next: it starts it when the message clock reaches its time and then steps to the next one, NULL after the last
 gNextMsgCue = 0x0024AF2C;
-// src: BEHAVIOUR message.h comment 'write position'; Msg_Queue stores into D_003839B0[D_0023BD78] and func_005BDA70 compares it with the read position D_0023BD7C
+// src: BEHAVIOUR message.h comment 'write position'; Msg_Queue stores into gMsgQueue[D_0023BD78] and func_005BDA70 compares it with the read position D_0023BD7C
 gMsgQueueWritePos = 0x0024AF30;
 // src: BEHAVIOUR compared with gMsgQueueWritePos in game_setup.c to see whether the message queue holds a message; wraps with & 0xF in Msg_Queue's reader Msg_ShowNext (review-65)
 gMsgQueueReadPos = 0x0024AF34;
@@ -7923,7 +7926,8 @@ D_0023BE00 = 0x0024AFB8;
 gNpcList = 0x0024AFBC;
 D_0023BE08 = 0x0024AFC0;
 D_0023BE0C = 0x0024AFC4;
-D_0023BE14 = 0x0024AFCC;
+// src: BEHAVIOUR game_start.c sets it to the selection's players plus partners; its users loop over gPlayers up to it (read-names)
+gCharacterCount = 0x0024AFCC;
 // src: BEHAVIOUR gamedata.c: top of the stack of free node blocks
 gFreeNodeBlockTop = 0x0024AFD0;
 // src: BEHAVIOUR gamedata.c: free node blocks
@@ -7952,10 +7956,12 @@ D_0023BD20 = 0x0024B054;
 D_0023BD24 = 0x0024B058;
 // src: BEHAVIOUR movie.c declares MovieMem *; the upload and sprite packet builders read and write its blocks, vram, sprite and packetSize
 gMovieMem = 0x0024B05C;
-D_0023BD2C = 0x0024B060;
+// src: BEHAVIOUR drop_low_level_records raises it and releases every record at or below it; clear_record_log zeroes it (read-names)
+gRecordDropLevel = 0x0024B060;
 // src: BEHAVIOUR recordlog.h comment 'free'; alloc_record_node decrements it and takes D_0035E070[count], clear_record_log sets it to RECORD_POOL_SIZE
 gRecordFreeCount = 0x0024B064;
-D_0023BD34 = 0x0024B068;
+// src: BEHAVIOUR the last node of the record list (recordlog.h); alloc_record_node appends after it, beside gRecordFirst (read-names)
+gRecordLast = 0x0024B068;
 // src: BEHAVIOUR recordlog.h comment 'first'; alloc_record_node links a new node as the first and clear_record_log sets it to NULL
 gRecordFirst = 0x0024B06C;
 D_0023BE34 = 0x0024B070;
@@ -8835,7 +8841,8 @@ gSystemSave = 0x00311D30;
 D_003023FC = 0x00311E00;
 f2_D_0031203D = 0x0031203D;
 f2_D_00313032 = 0x00313032;
-D_00305FA0 = 0x003131B0;
+// src: BEHAVIOUR the Scene struct that lights.c builds: Lights_Init, Lights_SetMode and the colour and direction steps read and write only it (read-names)
+gSceneLights = 0x003131B0;
 D_00305FA4 = 0x003131B4;
 D_00305FC4 = 0x003131D4;
 D_00305FE0 = 0x003131F0;
@@ -8955,10 +8962,12 @@ D_003065D5 = 0x003137F5;
 gOptionsWorkMemory = 0x003137FC;
 D_003065E4 = 0x00313804;
 D_003065F0 = 0x00313810;
-D_003065F4 = 0x00313814;
+// src: BEHAVIOUR allocate_game_system_memory puts a 0x18000-byte small-arena block here; the title, single-mode text and lobby screens each take it as their own work struct (read-names)
+gScreenWorkMem = 0x00313814;
 D_003065F8 = 0x00313818;
 D_003065FC = 0x0031381C;
-D_00306608 = 0x00313828;
+// src: BEHAVIOUR allocate_game_system_memory puts a 0x90000-byte small-arena block here; item messages, the map and the net save file are loaded through it (read-names)
+gMainLoadBuffer = 0x00313828;
 D_0030660C = 0x0031382C;
 D_00306618 = 0x00313834;
 D_0030661C = 0x00313838;

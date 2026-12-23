@@ -195,7 +195,7 @@ void draw_single_stats_page(void) {
             break;
         case 6:
             text = buf;
-            sprintf(text, D_0083B700, D_0023BE14);
+            sprintf(text, D_0083B700, gCharacterCount);
             break;
         case 7:
             text = buf;

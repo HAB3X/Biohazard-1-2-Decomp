@@ -12,7 +12,7 @@ void clear_form_query(void);
 * own table, which holds the step that follows it in the code. */
 extern char D_005F2F68[], D_005F2F70[]; /* the post's two field names */
 #ifdef VERSION_F2
-extern u8 f2_D_0024B328;      /* File 2 only: cleared when a browser request answers, set while idle */
+extern u8 gBrowserAwaitingAnswer;      /* File 2 only: cleared when a browser request answers, set while idle */
 #endif
 
 #endif

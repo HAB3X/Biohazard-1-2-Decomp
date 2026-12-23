@@ -86,8 +86,8 @@ void Players_SetUpFromBootInfo(void) {
         o->npcModel = sel->partnerModel[i];
         o->isNpc = 1;
     }
-    D_0023BE14 = sel->playerCount + sel->partnerCount;
-    gGame.unkBF = D_0023BE14;
+    gCharacterCount = sel->playerCount + sel->partnerCount;
+    gGame.unkBF = gCharacterCount;
     g->difficulty = sel->difficulty;
     D_0023BB28 = random_number(3) & 3;
 }

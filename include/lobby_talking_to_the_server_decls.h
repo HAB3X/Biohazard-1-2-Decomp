@@ -36,7 +36,7 @@ s32 async_request_begin(s32 base, void (*cb)());
 s32 check_top_information_level(s32 level);
 s32 cnLBS_Get_FileDownloadInfo(u8 *count, u8 **list);
 s32 connect_ps2(u32 addr, u16 port, s32 openArg);
-void f2_func_0055E350(u16 n, u16 *id, u16 *vals);
+void Reply_ReadIdAndValues(u16 n, u16 *id, u16 *vals);
 void Lbs_AnswerMatchRecord(void);
 void ServerNotice_GetFirst(s32 *out);
 void func_00557770(void);

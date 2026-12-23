@@ -1,6 +1,7 @@
-/* FILE 1 ONLY | game > enemies > alpha hunter > hops_f1.c */
+/* BOTH GAMES | game > enemies > alpha hunter > hops.c */
 /* Alpha Hunter (type 22): backward hop, turn-and-pounce leap, and ceiling drop-in arrival. */
 
+#include "ver.h"
 #include "alpha_hunter.h"
 #include "alpha_hunter_actions.h"
 #include "capcom/objhead.h"
@@ -16,22 +17,36 @@ void Enemy_UpdateTargetRelation(Thing *t, ActorHead *target);
 void Zone_Trigger(f32 r, f32 *pos, Thing *o, s32 mask);
 void Char_RotatedDisplacement(Thing *o);
 
+/* The hit check the update runs first: File 1's func_005E31F0, File 2's func_005EFDC0 (both still assembly). */
+#ifdef VERSION_F2
+#define AlphaHunter_TakeHitCheck func_005EFDC0
+#else
+#define AlphaHunter_TakeHitCheck func_005E31F0
+#endif
+
+/* The hiding action, in each game's action numbers. */
+#define HUNTER_ACT_HIDDEN VER(ALPHA_HUNTER_ACT_RUN_HIDDEN_ACTION, ALPHA_HUNTER_ACT_RUN_HIDDEN_ACTION_F2)
+
 
 /* Runs the alpha hunter for one frame: points gHunterWork at its work block, remembers where it was, answers a hit,
    sets its collision sphere, runs its action (D_006DAE20), lets zones see it, moves it by its motion and tells the
    other players what changed. An active hunter whose enemy set is not in our room hides (action 5, step 1).
-   File 1 only. */
+   Both games: File 2 also shows it each frame, lets zones of kind 4 see it and turns its aim.
+   Both games. */
 void AlphaHunter_Update(Thing *t) {
-    gHunterWork = (HunterWork *)((u8 *)t + 0xCD8);
+    gHunterWork = (HunterWork *)((u8 *)t + VER(0xCD8, 0xCF0));
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
     *(HunterRot4 *)t->prevRot = *(HunterRot4 *)t->rot;
     t->moveFlags = 0;
     t->skipRootMotion = 0;
     t->noHitTimer = 0;
     t->tellOthers = 0;
+#ifdef VERSION_F2
+    t->visible = 1;
+#endif
     Enemy_UpdateTargetRelation(t, t->target);
     Enemy_DecayKnockDown(t);
-    if (t->hitPending != 0 && func_005E31F0(t) != 0) {
+    if (t->hitPending != 0 && AlphaHunter_TakeHitCheck(t) != 0) {
         AlphaHunter_SetStepTimers(t);
         Enemy_SendChangedMessage(t, 2);
     }
@@ -47,18 +62,21 @@ void AlphaHunter_Update(Thing *t) {
     AlphaHunter_CountDownCooldowns(t);
     D_006DAE20[t->act[0]](t);
     if (t->visible == 1) {
-        Zone_Trigger(50.0f, t->pos, t, 1);
+        Zone_Trigger(50.0f, t->pos, t, VER(1, 4));
     }
     if (t->skipRootMotion == 0) {
         Char_RotatedDisplacement(t);
     }
     enqueue_work_pointer_with_tags2_7(t);
     Enemy_RunKnockbacks(t, D_006DAE10, gHunterWork);
+#ifdef VERSION_F2
+    AlphaHunter_ApplyAimTurns((ActorD *)t);
+#endif
     Enemy_SendChangedMessage(t, t->tellOthers);
     Enemy_SendScenarioMessageOnce(t, 0);
-    if (t->act[0] != ALPHA_HUNTER_ACT_INIT && (t->act[0] != ALPHA_HUNTER_ACT_RUN_HIDDEN_ACTION || t->act[1] != 1) &&
+    if (t->act[0] != ALPHA_HUNTER_ACT_INIT && (t->act[0] != HUNTER_ACT_HIDDEN || t->act[1] != 1) &&
         gOptions.room != gEnemySets[t->set].room) {
-        t->act[0] = ALPHA_HUNTER_ACT_RUN_HIDDEN_ACTION;
+        t->act[0] = HUNTER_ACT_HIDDEN;
         t->act[1] = 1;
         t->act[2] = 0;
         t->act[3] = 0;
@@ -70,6 +88,7 @@ void AlphaHunter_Update(Thing *t) {
    it hides when its enemy set's room is not ours, lies down when the set says it is dead or down, hides behind its
    entrance (unkC2B) when it has one, and otherwise starts moving with fresh step timers and tells the others.
    File 1 only. */
+#ifndef VERSION_F2
 /* match: the room test reads the enemy set rows as bytes, as gEnemySetsDead does. */
 void AlphaHunter_Init(Thing *t) {
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
@@ -145,7 +164,9 @@ void AlphaHunter_Init(Thing *t) {
     AlphaHunter_SetStepTimers(t);
     t->tellOthers = 1;
 }
+#endif
 
+#ifndef VERSION_F2
 /* Hops backward (action 1, step 7) at frame 18 with speed 20 opposite its facing direction and 32 upward, falls to the
    floor, plays landing motion 5, and chooses its next target action.
    File 1 only. */
@@ -203,7 +224,9 @@ void AlphaHunter_BackHop(Thing *t) {
         break;
     }
 }
+#endif
 
+#ifndef VERSION_F2
 /* Turns toward its target during motion 0x16, leaps forward at frame 18, lands once the jump arc and
    motion finish, plays recovery motion 0x17, and picks its next action.
    File 1 only. */
@@ -269,7 +292,9 @@ void AlphaHunter_TurnAndPounce(Thing *t) {
         break;
     }
 }
+#endif
 
+#ifndef VERSION_F2
 /* Waits for its enemy set to trigger and its start delay to expire, rises upward while playing
    motion 4, leaps forward along its facing direction, and lands with motion 5.
    File 1 only. */
@@ -342,3 +367,4 @@ void AlphaHunter_RiseAndDropIn(Thing *t) {
         break;
     }
 }
+#endif

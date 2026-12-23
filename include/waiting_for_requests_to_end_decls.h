@@ -5,7 +5,7 @@
 #include "common.h"
 
 #ifdef VERSION_F2
-extern u8 f2_D_0024B328;      /* File 2 only: cleared when a browser request answers, set while idle */
+extern u8 gBrowserAwaitingAnswer;      /* File 2 only: cleared when a browser request answers, set while idle */
 #endif
 
 #endif

@@ -1,5 +1,5 @@
 /* FILE 2 ONLY | game > player > hurt > shove_copies_f2.c */
-/* File 2's second and third copies of the shove step (Char_StepShoved in hurt.c), the same code at other
+/* File 2's second, third and fourth copies of the shove step (Char_StepShoved in hurt.c), the same code at other
    addresses, each with its own table of shove motions. */
 
 #include "common.h"
@@ -103,6 +103,74 @@ void Char_StepShoved2(DrawObjFull *o) {
     }
 }
 
+/* A fourth copy of the shove step, with its own table of shove motions (D_00718F30); it also keeps the turn it gives
+   bone 1 in that bone's posed rotation.
+   File 2 only. */
+void func_0059FBD0(DrawObjFull *o) {
+    s16 side;
+    s16 yaw;
+    u8 *t;
+    s16 idx;
+
+    o->moveFlags |= 0x18;
+    o->noHitTimer = 0xFF;
+    if (Char_TakeMotionChange(o)) {
+        o->act[2] = 0;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        o->motionKind = 0x90;
+        o->unk_D10 = 1;
+        Char_SaveStart(o);
+        t = Char_Get(V(o)->contact[0], V(o)->contact[1]);
+        if (t == NULL) {
+            o->motionKind = 0;
+            o->actionFlags &= ~1;
+            o->act[0] = 1;
+            o->act[1] = 0;
+            o->act[2] = 1;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+            Actor_SetTrackRestartMarks(o);
+            return;
+        }
+        side = !(V(o)->facingFlags & 0x80);
+        yaw = Geom_HeadingTo(o->pos, ((DrawObjFull *)t)->pos);
+        if (flAbs((f32)(s16)(yaw - o->rot[1])) < 16384.0f) {
+            side = !side;
+            idx = (side & 1) + CHAR_KIND(o) * 2;
+            o->rot[1] = yaw;
+        } else {
+            side = side ? 1 : 0;
+            idx = side + CHAR_KIND(o) * 2;
+            o->rot[1] = yaw + 0x8000;
+        }
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_00718F30 + idx * 8);
+        request_random_actor_sound_variant(o);
+        emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
+        o->act[3] = side;
+        break;
+    case 1:
+        if (Actor_AdvanceMotionTracks(o, 1.0f)) {
+            o->act[2]++;
+        }
+        break;
+    case 2:
+        if (o->act[3] == 0) {
+            o->rot[1] += 0x4000;
+            flmatRotY33(((FlBone **)((Slot1468 *)o->model)->blockTable)[1]->local[0], D_00239DD8);
+            ((FlBone **)((Slot1468 *)o->model)->blockTable)[1]->cur[1][1] = D_00239DD8;
+        } else {
+            o->rot[1] -= 0x4000;
+            flmatRotY33(((FlBone **)((Slot1468 *)o->model)->blockTable)[1]->local[0], D_00239CDC);
+            ((FlBone **)((Slot1468 *)o->model)->blockTable)[1]->cur[1][1] = D_00239CDC;
+        }
+        func_0063C500(o, 1);
+        break;
+    }
+}
 /* The shove step again (0x005A2130).
    File 2 only. */
 void Char_StepShoved3(DrawObjFull *o) {

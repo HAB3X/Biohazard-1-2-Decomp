@@ -1391,11 +1391,11 @@ Enemy_StartMotionC = 0x005D5890; // type:func
 Enemy_FlyChaseA = 0x0062AAB0; // type:func
 // src: BEHAVIOUR Walks after the target in motion 9: turns toward the goal (or the target, when gNavNodeCount is 0) by at most  (blind reading round 4)
 Enemy_FlyChaseB = 0x0062AC70; // type:func
-// src: BEHAVIOUR Idles with motion 0 for a random number of loops, then picks the next idle step (func_006F6CE0) (blind reading round 4)
+// src: BEHAVIOUR Idles with motion 0 for a random number of loops, then picks the next idle step (Enemy_PickNextIdleStep) (blind reading round 4)
 Enemy_IdleLookout = 0x006F3080; // type:func
-// src: BEHAVIOUR Idles with motion 1 once, then picks the next idle step (func_006F6CE0) (blind reading round 4)
+// src: BEHAVIOUR Idles with motion 1 once, then picks the next idle step (Enemy_PickNextIdleStep) (blind reading round 4)
 Enemy_IdleLookout2 = 0x006F3200; // type:func
-// src: BEHAVIOUR Idles with motion 6 for a random number of loops, then picks the next idle step (func_006F6CE0) (blind reading round 4)
+// src: BEHAVIOUR Idles with motion 6 for a random number of loops, then picks the next idle step (Enemy_PickNextIdleStep) (blind reading round 4)
 Enemy_IdleLookout3 = 0x006F38F0; // type:func
 // src: BEHAVIOUR Slides the actor up to a height limit while its rotation eases back, then moves to action 5, substate 3 (blind reading round 4)
 Enemy_FloatUp = 0x006F42C0; // type:func
@@ -1878,3 +1878,29 @@ func_0058C590 = 0x0058C590; // type:func
 Enemy_TurnTowardPosF2 = 0x00613E30; // type:func
 // src: BEHAVIOUR starts action 3 at the step its kind and the hit grade pick; returns 1 for a hit of kind 2
 Zombie_EnterHitReactionByKind = 0x00686E80; // type:func
+// src: BEHAVIOUR Enemy_DripBlood's table: per enemy kind (0, 2, 0x16, 0x21) the bone, first drip effect, drop length and least wait
+D_00719C80 = 0x00719C80; // size:0x10
+// src: BEHAVIOUR the blood drips' offsets Enemy_DripBlood spawns them at, by drip effect
+D_00719BA0 = 0x00719BA0; // size:0xC0
+// src: BEHAVIOUR by drip effect, a value Enemy_DripBlood copies into the effect's 0x92
+D_00719C60 = 0x00719C60; // size:0x20
+// src: BEHAVIOUR Shot_Create's table: per item its shot's kind, a value for the shot's 0x30 and its sound, four bytes an entry (File 1's D_006D56A0, five)
+D_006D56A0 = 0x00717590;
+D_006D56A1 = 0x00717591;
+D_006D56A2 = 0x00717592;
+GamePhase_ShowResultsOnline = 0x005D37A0; // type:func
+D_0023AAD0 = 0x00249AC0;
+D_0023A950 = 0x00249838;
+// src: TWIN File 1's Enemy_StartMotion (0x578150): the same place in the list (functions.tsv, beside Enemy_StartMotionOnTrackF2) and the same job, starting motion id on every motion track from the type's motion table (read-names)
+Enemy_StartMotionF2 = 0x0057CC60; // type:func
+// src: BEHAVIOUR saves the action, then picks the next substate of the idle action from its row of three (or 9 after substate 7); the Enemy_Idle* steps call it when an idle ends (read-names)
+Enemy_PickNextIdleStep = 0x006F6CE0; // type:func
+// src: BEHAVIOUR File 2 copy of AlphaHunter_Init: entry 0 of its action table, the same set-up with File 2 changes (f2-game-a)
+AlphaHunter_InitF2 = 0x005EA340; // type:func
+// src: BEHAVIOUR walks its route until its timer runs out, entry of the type-45 movement steps; AlphaHunter_Roam's shape (f2-game-a)
+Enemy45_WalkRoute = 0x005E51D0; // type:func
+Effect_StartOwnerEffect = 0x005BD6C0; // type:func
+ItemScreen_UseOnCharacter = 0x005C5B60; // type:func
+Switch_UpdateAll = 0x005A8A90; // type:func
+D_006D7DB0 = 0x00719D30;
+create_delayed_sample_effect = 0x005AF1F0; // type:func

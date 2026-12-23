@@ -61,35 +61,35 @@ void RoomLight_SetCurrent(u8 n) {
     Vec3 dir = D_006EC0D8;
 
     l = &D_003ACD80[n];
-    if (D_00305FA0.unk31D == n) {
+    if (gSceneLights.unk31D == n) {
         return;
     }
     if (n < 16 && l->used != 0) {
-        D_00305FA0.fogNear = l->fogNear;
-        D_00305FA0.fogFar = l->fogFar;
-        D_00305FA0.ambient[0] = l->ambient >> 16;
-        D_00305FA0.ambient[1] = l->ambient >> 8;
-        D_00305FA0.ambient[2] = l->ambient;
-        D_00305FA0.color1[0] = l->colorA >> 16;
-        D_00305FA0.color1[1] = l->colorA >> 8;
-        D_00305FA0.color1[2] = l->colorA;
-        D_00305FA0.color1[3] = 0xFF;
-        D_00305FA0.color2[0] = l->colorB >> 16;
-        D_00305FA0.color2[1] = l->colorB >> 8;
-        D_00305FA0.color2[2] = l->colorB;
-        D_00305FA0.color2[3] = 0xFF;
-        D_00305FA0.unk32C = (u8)l->unk18;
-        D_00305FA0.shadows = l->unk18 >> 16;
+        gSceneLights.fogNear = l->fogNear;
+        gSceneLights.fogFar = l->fogFar;
+        gSceneLights.ambient[0] = l->ambient >> 16;
+        gSceneLights.ambient[1] = l->ambient >> 8;
+        gSceneLights.ambient[2] = l->ambient;
+        gSceneLights.color1[0] = l->colorA >> 16;
+        gSceneLights.color1[1] = l->colorA >> 8;
+        gSceneLights.color1[2] = l->colorA;
+        gSceneLights.color1[3] = 0xFF;
+        gSceneLights.color2[0] = l->colorB >> 16;
+        gSceneLights.color2[1] = l->colorB >> 8;
+        gSceneLights.color2[2] = l->colorB;
+        gSceneLights.color2[3] = 0xFF;
+        gSceneLights.unk32C = (u8)l->unk18;
+        gSceneLights.shadows = l->unk18 >> 16;
         Mtx_SetAngles(l->rx, l->ry, 0, (Mat44 *)m);
-        flvecApplyMat33((f32 *)&D_00305FA0.unk320, &dir.x, m);
-        memcpy(&D_00305FA0.b[0].w[1], l->unk24, 0x10);
-        memcpy(&D_00305FA0.b[0].w[9], l->unk34, 0x10);
-        memcpy(&D_00305FA0.b[0].w[5], l->unk44, 0x10);
-        D_00305FA0.angB[0].x = l->unk54;
-        D_00305FA0.angB[0].y = l->unk58;
-        D_00305FA0.flags = l->unk5C;
+        flvecApplyMat33((f32 *)&gSceneLights.unk320, &dir.x, m);
+        memcpy(&gSceneLights.b[0].w[1], l->unk24, 0x10);
+        memcpy(&gSceneLights.b[0].w[9], l->unk34, 0x10);
+        memcpy(&gSceneLights.b[0].w[5], l->unk44, 0x10);
+        gSceneLights.angB[0].x = l->unk54;
+        gSceneLights.angB[0].y = l->unk58;
+        gSceneLights.flags = l->unk5C;
     }
-    D_00305FA0.unk31D = n;
+    gSceneLights.unk31D = n;
 }
 
 /* Copies the room's light sets from f (version 2), takes the fog colour that follows them, and sets the first.
@@ -119,9 +119,9 @@ void RoomLight_Load(LightFile *f) {
         memcpy(l, (u8 *)f + *off, sizeof(LightSet));
     }
     memcpy(&w, (u8 *)off + n * sizeof(LightSet), 4);
-    D_00305FA0.fogColor[2] = w;
-    D_00305FA0.fogColor[0] = w >> 16;
-    D_00305FA0.fogColor[1] = w >> 8;
+    gSceneLights.fogColor[2] = w;
+    gSceneLights.fogColor[0] = w >> 16;
+    gSceneLights.fogColor[1] = w >> 8;
     RoomLight_SetCurrent(0);
 }
 
