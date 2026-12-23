@@ -28,7 +28,7 @@ typedef struct {
 
 extern CmdData D_0044EDD8;
 
-void func_00234E10(void);
+int func_00234E10(void); /* returns int, as include/sdk/functions.h declares isceSifSetDChain */
 
 static inline void *SetGP(void *gp)  {
     void *old;
@@ -44,14 +44,12 @@ static inline void *SetHandlerGP(void *const *home)  {
 
 #define FID (((CmdHdr *)buf)->fid)
 
-#ifdef NON_MATCHING /* _sceSifCmdIntrHdlr: 2 words off (82 of 82): the first read of the command's function code goes
-   to v0, the original's to v1. Written (ng-B, 2026-12-23) in the shape another PS2 decomp gives the same Sony handler
-   (PES6's src/sdk/sifcmd/func_00108728.c, which says it is ported from GT4's; read for its shape only): Sony's
-   sceSifCmdHdr bit-fields, one `volatile` header pointer that first points at the DMA-written packet buffer and then
-   at the copy, and eekernel.h's SetGp and ExitHandler. NEEDS THE LEAD'S RULING before it can count: the volatile
-   (hardware-written memory; the original reads the header's code twice in a row, which only a volatile read gives).
-   Also tried: fcode as int, `< 0`, `>> 31`, `!= 0` tests (all 2), ee-gcc 2.9 builds 991111, 991111a, 991111-01 (2),
-   2.96 (72). The earlier draft (plain C from Sly 2's shape) was 77 instructions for 82. */
+/* Written (ng-B, 2026-12-23) in the shape another PS2 decomp gives the same Sony handler (PES6's
+   src/sdk/sifcmd/func_00108728.c, which says it is ported from GT4's; read for its shape only): Sony's sceSifCmdHdr
+   bit-fields, one `volatile` header pointer that first points at the DMA-written packet buffer and then at the copy
+   (lead ruling: genuine, hardware-written memory; the original reads the header's code twice in a row), and
+   eekernel.h's SetGp and ExitHandler. Matched (opus-main, 2026-12-24) once isceSifSetDChain returns int, as the SDK
+   header declares it: the call's (unused) value in v0 moves the code's first read to v1. */
 typedef struct { unsigned int psize:8; unsigned int dsize:24; unsigned int dest; unsigned int fcode; unsigned int opt; } SifHdr;
 int _sceSifCmdIntrHdlr(void) {
     qword buf[7];
@@ -95,7 +93,6 @@ int _sceSifCmdIntrHdlr(void) {
     ExitHandler();
     return 0;
 }
-#endif
 
 
 typedef char Cmd_Pointer_Width[sizeof(void*)==4?1:-1];

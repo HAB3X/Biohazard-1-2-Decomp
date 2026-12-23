@@ -23,6 +23,8 @@ func_00822180 = 0x007D41D0;         // (service_online_file_load)
 func_008229C0 = 0x007D4AC0;         // (func_001AEE30)
 // src: BEHAVIOUR body: flSqrt, 0 for 0
 Math_SafeSqrt = 0x003449C0;         // submain (compute_placed_sound_volume_pan) // type:func
+// src: BEHAVIOUR message.h MsgWork; File 2's Backdrop_UpdateColour reads .frames (0x3617E8)
+gMsgWork = 0x003617E0;            // game bss (Backdrop_UpdateColour)
 // src: BEHAVIOUR Material entries indexed by material id
 gMaterials = 0x004C4290;            // game bss (NodeBlocks_Reset, load_room_object_table, ...)
 func_005BB110 = 0x005BF7B0;         // game (clr_shell_work)

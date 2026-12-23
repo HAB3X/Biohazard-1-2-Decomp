@@ -5063,7 +5063,7 @@ main	001169C0	19	sceSifRemoveCmdHandler	C
 main	00116A10	77	_sceSifSendCmd	C	116D10 114730 114720
 main	00116B48	15	sceSifSendCmd	C	116A10
 main	00116B88	15	isceSifSendCmd	C	116A10
-main	00116BC8	82	_sceSifCmdIntrHdlr	left	114750
+main	00116BC8	82	_sceSifCmdIntrHdlr	C	114750
 main	00116D10	43	sceSifWriteBackDCache	assembly	
 main	00116DBC	2	func_00116DBC	assembly	
 main	00116DC0	103	sceSifInitRpc	C	11D3A0 11D3F8 116660 116948 114770 116B48 116618 114760
@@ -9231,7 +9231,7 @@ main	001BA060	20	Letterbox_SetBars	C
 main	001BA0B0	14	Letterbox_Start	C	
 main	001BA0F0	26	Backdrop_Init	C	107D08
 main	001BA160	7	Backdrop_RememberColourKey	C	
-main	001BA180	240	Backdrop_UpdateColour	left	
+main	001BA180	240	Backdrop_UpdateColour	C	
 main	001BA540	12	clear_fade_work	C	107D08 1BA940
 main	001BA570	82	Fade_StepFullAndArea	C	1BA960
 main	001BA6C0	55	Fade_DrawFullAndArea	C	1BAAB0 1AE9B0 1AE9C0 1B6980 1AE430 1AAE10

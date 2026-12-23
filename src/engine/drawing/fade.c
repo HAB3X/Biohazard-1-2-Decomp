@@ -423,16 +423,13 @@ void Backdrop_RememberColourKey(MsgAction *e) {
     }
 }
 
-/* The backdrop's colour: blended toward the next kind-2 action's by the time between them.
+/* The backdrop's colour: blended toward the next kind-2 action's by the time between them; the key's own colour when
+   the next key has no time (0xFFFF) or does not come later.
    Both games. */
-#ifdef NON_MATCHING /* 2 words off (240 of 240): the original tests k->time < n->time with the found path falling
-   through to its own jump (beqz to the NULL arm, then b); here the compiler branches to the found code at once.
-   2026-12-23 (ng-B, was 95 aligned differences): the colour key read once into k, a do-while from 1 to 32 that jumps
-   to the found code, the times halved with / 2 (srl), the colour bytes in the order 3, 0, 1, 2 and stored in each
-   arm, nested tests for 0xFFFF and the time. Tried for the last 2: ||, ! forms, ternary, goto in either arm. */
 void Backdrop_UpdateColour(void) {
     MsgAction *k = gBackdropColourKey;
     MsgAction *n;
+    MsgAction *next;
     s32 i;
     s32 d;
     s32 t0;
@@ -445,35 +442,36 @@ void Backdrop_UpdateColour(void) {
     do {
         n = &k[i];
         if (n->kind == 2) {
-            if (n->time != 0xFFFF) {
-                if (n->time <= k->time) {
-                    n = NULL;
-                }
+            if (n->time != 0xFFFF && k->time < n->time) {
+                next = n;
             } else {
-                n = NULL;
+                next = NULL;
             }
             goto found;
         }
     } while (++i <= 32);
+#ifdef VERSION_F2
+    next = NULL; /* File 2 uses the key's own colour when no next key follows; File 1 keeps the last colour */
+#else
     return;
+#endif
 found:
-    if (n == NULL) {
+    if (next == NULL) {
         gBackdropRect.color = (k->bits[3] << 24) | (k->bits[0] << 16) | (k->bits[1] << 8) | k->bits[2];
         return;
     }
     t0 = k->time / 2;
-    d = n->time / 2 - t0;
+    d = next->time / 2 - t0;
     if (d == 0) {
         f = 1.0f;
     } else {
         f = (f32)(gMsgWork.frames / 2 - t0) / (f32)d;
     }
-    gBackdropRect.color = ((s32)(k->bits[3] + f * (n->bits[3] - (f32)k->bits[3])) << 24) |
-                          ((s32)(k->bits[0] + f * (n->bits[0] - (f32)k->bits[0])) << 16) |
-                          ((s32)(k->bits[1] + f * (n->bits[1] - (f32)k->bits[1])) << 8) |
-                          (s32)(k->bits[2] + f * (n->bits[2] - (f32)k->bits[2]));
+    gBackdropRect.color = ((s32)(k->bits[3] + f * (next->bits[3] - (f32)k->bits[3])) << 24) |
+                          ((s32)(k->bits[0] + f * (next->bits[0] - (f32)k->bits[0])) << 16) |
+                          ((s32)(k->bits[1] + f * (next->bits[1] - (f32)k->bits[1])) << 8) |
+                          (s32)(k->bits[2] + f * (next->bits[2] - (f32)k->bits[2]));
 }
-#endif
 
 /* Clears the backdrop and sets it up as a 640x480 rectangle of this colour with no colour key. It does not set the
    flag that lets it be drawn (see Backdrop draw).
