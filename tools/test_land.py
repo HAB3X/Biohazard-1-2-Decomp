@@ -272,7 +272,7 @@ class LandTest(unittest.TestCase):
 
     def test_ratchet_drops_what_needs_no_allowance(self):
         said = {("--add", "Lib_Fn", "Old_Fn", "New_Fn"): (1, "ratchet: no C file of the games' own code defines Lib_Fn"),
-                ("--add", "Old_Fn", "New_Fn"): (1, "ratchet: Old_Fn is not new: both games already built it in a.c"),
+                ("--add", "Old_Fn", "New_Fn"): (1, "ratchet: Old_Fn is not new: its games already had C for it in a.c"),
                 ("--add", "New_Fn"): (0, "ratchet: 10 problems allowed before, 11 now")}
         self.patch("tool", lambda where, name, *args: said[args])
         self.assertEqual(land.ratchet(self.branch, ["Lib_Fn", "Old_Fn", "New_Fn"]),

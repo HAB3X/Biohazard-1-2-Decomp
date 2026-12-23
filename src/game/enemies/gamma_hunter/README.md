@@ -87,8 +87,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
+| `func_005817F0` | Action 4, step 3: lies on the ground (motion 0x2F) until its wait ends, then gets up through action 4, step 4; sub-step 5 starts the motion again |
 | `GammaHunter_GetUpStep` | Gets up with the get-up motion, refilling its health if it had none and telling the other players; when the motion ends it chooses its next action |
 | `GammaHunter_GetUpTurnedStep` | Gets up as in the previous step, but first turns round when it was lying in the motion 0x2C, and uses the other get-up motion |
+| `func_00581BA0` | Action 4, step 6: lies face down (motion 0x32, turned round when it fell in motion 0x28) until its wait ends, then gets up through action 4, step 7; sub-step 5 ... |
 
 ### [gamma_hunter_move_f2.c](gamma_hunter_move_f2.c)
 

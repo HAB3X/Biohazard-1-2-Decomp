@@ -11,4 +11,7 @@ s32 Char_ChangeVirusGauge(DrawObjFull *o, s32 amount, s8 mode);
 void func_0063CA10(DrawObjFull *o);
 s32 func_00634500(DrawObjFull *o);
 
+void Effect_StartScaledAndTinted(s32 id, Mat44 *m, f32 *ofs, s16 life, f32 scale, f32 *tint);
+extern ThingVec4 D_00750AE0; /* {0.7, 0.6, 0.5, 1}: func_00710D60's tint, copied whole */
+
 #endif

@@ -5181,7 +5181,7 @@ main	0011CDA0	4	ProbeTLBEntry	C
 main	0011CDB0	4	iProbeTLBEntry	C	
 main	0011CDC0	4	ExpandScratchPad	C	
 main	0011CDD0	16	InitTLB	C	1147C0 11CE10 1147D0
-main	0011CE10	125	InitTLB32MB	left	116550 11DA48 11CD30
+main	0011CE10	125	InitTLB32MB	assembly	116550 11DA48 11CD30
 main	0011D040	216	func_0011D040	assembly	
 main	0011D3A0	21	DIntr	C	
 main	0011D3F8	6	EIntr	C	
@@ -5228,8 +5228,8 @@ main	0011DFF0	100	SetNextComp	C	11DC90 11DC80
 main	0011E180	33	InsertAlarm	C	
 main	0011E208	14	UnlinkAlarm	C	
 main	0011E240	168	cbTimerHandler	C	11DC80 11E208 11E180 11DFF0
-main	0011E4E0	19	iGetTimerSystemTime	left	
-main	0011E530	31	GetTimerSystemTime	left	11D3A0 11D3F8
+main	0011E4E0	19	iGetTimerSystemTime	assembly	
+main	0011E530	31	GetTimerSystemTime	assembly	11D3A0 11D3F8
 main	0011E5B0	28	iAllocTimerCounter	C	
 main	0011E620	18	AllocTimerCounter	C	11D3A0 11E5B0 11D3F8
 main	0011E668	40	iFreeTimerCounter	C	11E208

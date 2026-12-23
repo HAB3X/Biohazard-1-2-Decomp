@@ -50,7 +50,7 @@ typedef struct {
 
 s32 Actor_StartMotionTrack(Thing *t, void *ms, s32 frame, u16 layer, f32 start, f32 blend);
 
-void func_00562600(Thing *t);
+void func_00562600(ActorF2 *a);
 extern void (*D_00717C20[])(Thing *t);
 
 void Char_StartMotionRef(DrawObjFull *o, void *ref, f32 start, f32 blend);
@@ -391,7 +391,7 @@ void Enemy_Step(Thing *t) {
         req = func_00562710(t);
         if (req != 0) {
             if (req == 1) {
-                func_00562600(t);
+                func_00562600((ActorF2 *)t);
             }
             Enemy_SendChangedMessage(t, 2);
         }

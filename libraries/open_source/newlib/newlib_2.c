@@ -13,7 +13,11 @@ typedef unsigned int u32;
 
 #ifdef NON_MATCHING /* memmove: the game's memmove is 65 instructions that read like hand-written assembly (no delay
    slot filled, the arguments used in the registers they arrive in); it was matched only by pasting that assembly into
-   C, which does not count. This is newlib's plain C (40 instructions), kept as the behaviour */
+   C, which does not count. This is newlib's plain C (40 instructions), kept as the behaviour.
+   2026-12-23 (ng-B): the game's body is newlib's speed version with the EE's quadword: two u_long128 copies per 32
+   bytes while both are 16-byte aligned, then 8-byte longs, then bytes, all with an unsigned length. Written so
+   (api-run/rewrite/scratch/ng-B/mm3.c) it is 70 instructions for 65 at ee-gcc 2.96 (74 at 2.9); the original keeps
+   dst_void in t0 and copies it, and leaves the byte loop's delay slot empty. */
 /* Copies n bytes between areas that may overlap and returns dst. */
 // src: DOTR src/sdk/newlib_2.c memmove
 void *memmove(void *dst, const void *src, u32 n) {

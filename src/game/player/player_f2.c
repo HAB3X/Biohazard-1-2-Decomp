@@ -35,7 +35,6 @@ s32 Char_StepReadyWeapon(DrawObjFull *o);
     (o)->act[2] = 0; \
     (o)->act[3] = 0
 
-
 void Enemy_StartMotionF2(DrawObjFull *o, s16 motion, f32 start, f32 blend);
 
 /* Returns b combined with the byte the current scene's table gives for entry D_00472F10[a].
@@ -62,6 +61,37 @@ s32 Player_CheckIdleOrReadyWeapon(DrawObjFull *o) {
             if (Char_StepReadyWeapon(o)) {
                 return 1;
             }
+        }
+    }
+    return 0;
+}
+
+/* Tells whether the player breaks off its action: when the zone and idle checks or the reload check start another
+   one, or, once its motion passed its mark, when a control in mask 0xF3F is held: it then starts action 1 (sub-step
+   1) with motion 0x2050 and tells the others.
+   File 2 only. */
+s32 func_00555E80(DrawObjFull *o) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
+        return 1;
+    }
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckReload(o)) {
+        return 1;
+    }
+    if (o->motionPassed & 0x80) {
+        if (o->ctrl.cur & 0xF3F) {
+            o->motionPassed |= 0x20;
+            o->motionKind = 0;
+            o->actionFlags &= ~1;
+            o->act[0] = 1;
+            o->act[1] = 0;
+            o->act[2] = 1;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+            Actor_SetTrackRestartMarks(o);
+            Char_SendUpdate(o, 1);
+            Char_RunAction(o);
+            return 1;
         }
     }
     return 0;

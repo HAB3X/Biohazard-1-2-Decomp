@@ -151,6 +151,39 @@ s32 Actor_ProbeForward(DrawObjFull *o, f32 *normal, f32 *hit, s16 yawOffset, f32
     return 0;
 }
 
+/* A task that sinks an effect: after `delay` frames it finds the effect of kind `id` and moves it down by -200 / 60 a
+   frame for 60 frames, then ends. A delay of 0xFF puts the effect at -200 at once and ends.
+   File 2 only. */
+void func_006F7F80(void *task) {
+    SinkTask *t = task;
+    Obj250L *fx;
+
+    if (t->delay == 0xFF) {
+        fx = Effect_FindByKind(t->id);
+        if (fx != NULL) {
+            fx->pos.y = fx->ofs[1] = -200.0f;
+        }
+        Task_Free(t);
+        return;
+    }
+    if (t->state == 0) {
+        if (t->delay != 0) {
+            t->delay--;
+            return;
+        }
+        t->state = 1;
+        t->timer = 60;
+        t->speed = D_24923C;
+        t->fx = Effect_FindByKind(t->id);
+    }
+    if (t->fx != NULL) {
+        t->fx->pos.y += t->speed;
+    }
+    if (--t->timer < 0) {
+        Task_Free(t);
+    }
+}
+
 /* Job: goes on to state 3, keeping the state it was in as its step, while the character has flag 0x40 of unkBA4 (a
    partner also has to be in room unk22); otherwise clears its two player flags and ends.
    File 2 only. */
@@ -162,6 +195,23 @@ void Job_WaitForActor(Job *j, DrawObjFull *a) {
     }
     PlayerFlag_Put(j->args[0], 0, j->player);
     PlayerFlag_Put(j->args[1], 0, j->player);
+    Job_Clear(j);
+}
+
+/* Job: ends at once for a computer partner; otherwise sets event flag args[0] as the player's when script counter 0
+   has reached the time D_0074FD60 gives for the difficulty (one row offline, the other online), then ends.
+   File 2 only. */
+void func_006FCFF0(Job *j) {
+    Times8 t = D_0074FD60;
+    DrawObjFull *p = &gPlayers[j->player];
+
+    if (p->isNpc != 0) {
+        Job_Clear(j);
+        return;
+    }
+    if (t.v[is_session_offline() != 1][gGame.difficulty % 4] <= gScriptCounters[0]) {
+        PlayerFlag_Put(j->args[0], 1, j->player);
+    }
     Job_Clear(j);
 }
 

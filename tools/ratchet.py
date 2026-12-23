@@ -5,6 +5,7 @@
     python3 -I tools/ratchet.py --update             # after a clean-up or a move: keep the better numbers
     python3 -I tools/ratchet.py --add Moth_FlyAndPerch  # after finishing a new function: allow its unnamed fields and data
                                                         # (new means new for a game: File 2's copy of a File 1 function is new)
+                                                        # and for a first NON_MATCHING draft of a function
 
 config/ratchet.tsv holds how much of each problem (tools/problems.py) each folder may have. It is a ratchet: --update only
 lowers the numbers. Code that moves takes its share along, so moving files does not count as damage; to see what moved, the
@@ -237,9 +238,21 @@ def games_in(side, skipped, f2_names):
     it. A file for one game, or a block under #ifdef VERSION_F1/F2, builds for that game only; a game does not take a
     function of a file for both games that its skip list names (it uses its own copy); File 2 takes one only under a
     name its lists give that program (f2_names_at) or an address name, so a File 2 twin first named in its shared list
-    is new for File 2; a NON_MATCHING draft builds for no game."""
+    is new for File 2; a NON_MATCHING draft builds for no game (drafts_in has those)."""
+    return _index(side, skipped, f2_names)[0]
+
+
+def drafts_in(side, skipped, f2_names):
+    """{name: {game: [Where]}}: the NON_MATCHING drafts, under each game whose build would compile the draft were it
+    switched on. No program links a draft, so the skip lists and File 2's names do not matter for it."""
+    return _index(side, skipped, f2_names)[1]
+
+
+def _index(side, skipped, f2_names):
+    """(games_in, drafts_in) of one side, worked out once."""
     if id(side) not in _INDEXED:
         found = collections.defaultdict(lambda: collections.defaultdict(list))
+        drafted = collections.defaultdict(lambda: collections.defaultdict(list))
         for p, t in side.items():
             if p.endswith(".c") and not csource.is_library(p):
                 shared = p.startswith("src/") and folders.owner(p) == folders.BOTH
@@ -247,10 +260,12 @@ def games_in(side, skipped, f2_names):
                 renamed = dict(game_lines.DEFINE.findall(t))
                 for d in game_lines.definitions(p, t, collections.defaultdict(set), collections.defaultdict(set)):
                     fn = d.function
+                    where = Where(p, t.count("\n", 0, fn.start) + 1, t.count("\n", 0, fn.end) + 1)
                     if fn.draft:                            # a NON_MATCHING draft is built into no program
+                        for game in d.compiled:
+                            drafted[fn.name][game].append(where)
                         continue
                     names = {fn.name, renamed.get(fn.name, fn.name)}
-                    where = Where(p, t.count("\n", 0, fn.start) + 1, t.count("\n", 0, fn.end) + 1)
                     for game in d.compiled:
                         if shared and names & skipped[game, program]:
                             continue
@@ -258,35 +273,57 @@ def games_in(side, skipped, f2_names):
                                                             or any(ADDRESS_NAME.fullmatch(n) for n in names)):
                             continue                         # File 2's asm has no such name: it links its own
                         found[fn.name][game].append(where)
-        _INDEXED[id(side)] = found
+        _INDEXED[id(side)] = found, drafted
     return _INDEXED[id(side)]
 
 
 def is_new(name, now, old):
-    """(here, there): where the function is defined now and, for the games it is new in, where. now and old are
-    (files, skipped). A function counts as new when a game builds it that did not build a function of that name when the
-    numbers last changed, so File 2's copy of a function that File 1 already had is new, and so is File 2's first use of
-    a shared copy its skip list used to keep out."""
-    here, there = games_in(*now).get(name, {}), games_in(*old).get(name, {})
-    return here, {game: places for game, places in here.items() if game not in there}
+    """(here, fresh): where the function is defined now, finished or draft, and, for the games it is new in, where. now
+    and old are (files, skipped, f2_names). A finished function counts as new when a game builds it that did not build a
+    function of that name when the numbers last changed, so File 2's copy of a function that File 1 already had is new,
+    and so is File 2's first use of a shared copy its skip list used to keep out. A NON_MATCHING draft counts as new for
+    a game that then had no C of that name at all, finished or draft: a first draft is new work, a draft that was there
+    is not."""
+    built, drafted = games_in(*now).get(name, {}), drafts_in(*now).get(name, {})
+    had_built = games_in(*old).get(name, {}).keys()
+    had_c = had_built | drafts_in(*old).get(name, {}).keys()
+    fresh = collections.defaultdict(list)
+    for game, places in built.items():
+        if game not in had_built:
+            fresh[game] += places
+    for game, places in drafted.items():
+        if game not in had_c:
+            fresh[game] += places
+    return built.keys() | drafted.keys(), dict(fresh)
 
 
 def allow_new(names, now, allowed):
-    """Raise the numbers by the unnamed fields and addresses that newly finished functions use, in their own lines."""
+    """Raise the numbers by the unnamed fields and addresses that new functions and first drafts use in their own lines.
+    A use the numbers already held is not allowed again: when a draft is finished, or moves, only what is new counts."""
     files = csource.project_files()
     commit, old = before()
     then = (old, skipped_at(commit), f2_names_at(commit))
+    was = None                                             # the old findings, read once if a name needs them
     for name in names:
         here, fresh = is_new(name, (files, skipped_at(), f2_names_at()), then)
         if not here:
             sys.exit(f"ratchet: no C file of the games' own code defines {name}")
         if not fresh:
-            sys.exit(f"ratchet: {name} is not new: both games already built it in "
-                     f"{next(iter(games_in(*then)[name].values()))[0].path}")
+            had = games_in(*then).get(name) or drafts_in(*then)[name]
+            sys.exit(f"ratchet: {name} is not new: its games already had C for it in "
+                     f"{next(iter(had.values()))[0].path}")
         places = {w for found in fresh.values() for w in found}
-        for f in now:
-            if f.key == name and f.problem in WITH_NEW_CODE and any(
-                    f.path == w.path and w.first <= f.line <= w.last for w in places):
+        mine = [f for f in now if f.key == name and f.problem in WITH_NEW_CODE]
+        inside = [f for f in mine if any(f.path == w.path and w.first <= f.line <= w.last for w in places)]
+        if was is None:
+            was = under_new_names(problems.find(old), now, *renames(commit))
+        held = collections.Counter((f.folder, f.problem, f.text) for f in was
+                                   if f.key == name and f.problem in WITH_NEW_CODE)
+        held.subtract((f.folder, f.problem, f.text) for f in mine if f not in inside)   # still outside the new code
+        for f in inside:
+            if held[f.folder, f.problem, f.text] > 0:
+                held[f.folder, f.problem, f.text] -= 1
+            else:
                 allowed[f.folder, f.problem] += 1
     return allowed
 

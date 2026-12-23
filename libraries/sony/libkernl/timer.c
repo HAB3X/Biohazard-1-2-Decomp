@@ -358,17 +358,18 @@ static inline u_long readSystemTime(void) {
 }
 #endif
 
-#ifdef NON_MATCHING /* iGetTimerSystemTime: matched only with readSystemTime written as one asm block of ordinary loads,
-   shifts and branches; readSystemTime is now plain C (timer 0's count, its overflow bit, the overflow count), which
-   differs throughout */
+#ifdef NON_MATCHING /* iGetTimerSystemTime: hand-written assembly in the original (counted as assembly: HAND_WRITTEN in
+   tools/functions.py): it leaves the jr $ra delay slot empty, which ee-gcc never does for C. It matched only with
+   readSystemTime written as one asm block of ordinary loads, shifts and branches; this plain C is kept as a description
+   of what it does */
 // src: DW4 src/sony/libkernl/timer.c iGetTimerSystemTime
 u_long iGetTimerSystemTime(void)  {
     return readSystemTime();
 }
 #endif
 
-#ifdef NON_MATCHING /* GetTimerSystemTime: as iGetTimerSystemTime: 37 instructions for 31 with readSystemTime in plain C
-   */
+#ifdef NON_MATCHING /* GetTimerSystemTime: hand-written assembly, as iGetTimerSystemTime (the same block of registers
+   between DIntr and EIntr); counted as assembly. Plain C below, as a description: 37 instructions for 31 */
 // src: DW4 src/sony/libkernl/timer.c GetTimerSystemTime
 u_long GetTimerSystemTime(void)  {
     u_long now;

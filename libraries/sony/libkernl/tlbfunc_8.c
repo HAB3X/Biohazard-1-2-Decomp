@@ -37,8 +37,10 @@ extern char D_0021A8B8[];
 
 extern char D_0021A888[];
 
-#ifdef NON_MATCHING /* InitTLB32MB: matched only with the counter pinned to register 25 (t9); unpinned it is 126
-   instructions for 125 and registers differ. The mtc0 lines are real (the compiler cannot write mtc0) */
+#ifdef NON_MATCHING /* InitTLB32MB: hand-written assembly in the original (counted as assembly: HAND_WRITTEN in
+   tools/functions.py): the entry counter stays in t9, a caller-saved register, across three calls to _SetTLBEntry,
+   which no compiler does for an unpinned variable. It matched only with the counter pinned to register 25; unpinned
+   it is 126 instructions for 125. This C is kept as a description. The mtc0 lines are real (C cannot write mtc0) */
 // src: GGX libs/sony-sdk/src/libkernl/tlbfunc.c InitTLB32MB
 int InitTLB32MB(void)  {
     int i;

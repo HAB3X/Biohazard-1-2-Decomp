@@ -14,4 +14,10 @@ typedef struct {
 } TurnTable;
 extern TurnTable D_00717620;
 
+void Char_StartMotion(DrawObjFull *o, s16 id, f32 start, f32 blend);
+s32 Char_CheckReload(DrawObjFull *o);
+void Char_SaveStart(DrawObjFull *o);
+void Char_SendUpdate(DrawObjFull *o, u8 kind);
+void Char_RunAction(DrawObjFull *o);
+
 #endif

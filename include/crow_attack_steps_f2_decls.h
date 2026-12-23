@@ -47,4 +47,6 @@ void Enemy_SendChangedMessage(Thing *t, s32 a);
 
 void Crow_StartActionF2(Thing *t, s32 act, s32 step);
 
+
+
 #endif

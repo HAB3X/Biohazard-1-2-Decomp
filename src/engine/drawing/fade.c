@@ -425,46 +425,53 @@ void Backdrop_RememberColourKey(MsgAction *e) {
 
 /* The backdrop's colour: blended toward the next kind-2 action's by the time between them.
    Both games. */
-#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
-   differently from the original */
+#ifdef NON_MATCHING /* 2 words off (240 of 240): the original tests k->time < n->time with the found path falling
+   through to its own jump (beqz to the NULL arm, then b); here the compiler branches to the found code at once.
+   2026-12-23 (ng-B, was 95 aligned differences): the colour key read once into k, a do-while from 1 to 32 that jumps
+   to the found code, the times halved with / 2 (srl), the colour bytes in the order 3, 0, 1, 2 and stored in each
+   arm, nested tests for 0xFFFF and the time. Tried for the last 2: ||, ! forms, ternary, goto in either arm. */
 void Backdrop_UpdateColour(void) {
+    MsgAction *k = gBackdropColourKey;
     MsgAction *n;
     s32 i;
-    u32 t0;
     s32 d;
+    s32 t0;
     f32 f;
-    u32 c;
 
-    if (gBackdropColourKey == NULL) {
+    if (k == NULL) {
         return;
     }
-    for (i = 1; i <= 32; i++) {
-        n = &gBackdropColourKey[i];
-        if (n->kind != 2) {
-            continue;
-        }
-        if (n->time == 0xFFFF || gBackdropColourKey->time >= n->time) {
-            n = NULL;
-        }
-        if (n == NULL) {
-            c = gBackdropColourKey->bits[2] | (gBackdropColourKey->bits[1] << 8) | (gBackdropColourKey->bits[3] << 24) |
-                (gBackdropColourKey->bits[0] << 16);
-        } else {
-            t0 = gBackdropColourKey->time >> 1;
-            d = (n->time >> 1) - t0;
-            if (d == 0) {
-                f = 1.0f;
+    i = 1;
+    do {
+        n = &k[i];
+        if (n->kind == 2) {
+            if (n->time != 0xFFFF) {
+                if (n->time <= k->time) {
+                    n = NULL;
+                }
             } else {
-                f = (f32)(gMsgWork.frames / 2 - t0) / (f32)d;
+                n = NULL;
             }
-            c = (s32)(gBackdropColourKey->bits[2] + f * (n->bits[2] - (f32)gBackdropColourKey->bits[2])) |
-                ((s32)(gBackdropColourKey->bits[1] + f * (n->bits[1] - (f32)gBackdropColourKey->bits[1])) << 8) |
-                ((s32)(gBackdropColourKey->bits[3] + f * (n->bits[3] - (f32)gBackdropColourKey->bits[3])) << 24) |
-                ((s32)(gBackdropColourKey->bits[0] + f * (n->bits[0] - (f32)gBackdropColourKey->bits[0])) << 16);
+            goto found;
         }
-        gBackdropRect.color = c;
+    } while (++i <= 32);
+    return;
+found:
+    if (n == NULL) {
+        gBackdropRect.color = (k->bits[3] << 24) | (k->bits[0] << 16) | (k->bits[1] << 8) | k->bits[2];
         return;
     }
+    t0 = k->time / 2;
+    d = n->time / 2 - t0;
+    if (d == 0) {
+        f = 1.0f;
+    } else {
+        f = (f32)(gMsgWork.frames / 2 - t0) / (f32)d;
+    }
+    gBackdropRect.color = ((s32)(k->bits[3] + f * (n->bits[3] - (f32)k->bits[3])) << 24) |
+                          ((s32)(k->bits[0] + f * (n->bits[0] - (f32)k->bits[0])) << 16) |
+                          ((s32)(k->bits[1] + f * (n->bits[1] - (f32)k->bits[1])) << 8) |
+                          (s32)(k->bits[2] + f * (n->bits[2] - (f32)k->bits[2]));
 }
 #endif
 

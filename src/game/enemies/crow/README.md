@@ -72,6 +72,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Crow_AttackStep0` | Attack step 0 of the crow: runs the function of its current sub-step (there are six) |
 | `Crow_AttackSetUp` | Attack sub-step 0 of the crow: clears its tilt, sets a half-second countdown and a speed, and starts motion 9 |
+| `func_005B7A30` | Attack sub-step 1 of the crow: rises by its speed (no root motion), kept 20 below the room's ceiling for variants other than 0, and turns toward its target; ... |
 | `func_005B7DE0` | Moves to the next action step, sets a blend length from the frame rate and spreads its velocity and the return to level pitch over that time (the same function ... |
 | `Crow_AttackStep1` | Attack step 1 of the crow: runs the function of its current sub-step, the same six as step 0 |
 | `Crow_PeckGrabbedPlayer` | Latches onto a player in motionKind 0xB0 near bone 0x15, pecks up to three cycles with feather effects (motions 14 and 9), releases with grabAnswer 0x63 in ... |

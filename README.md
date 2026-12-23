@@ -24,7 +24,7 @@ bytes exactly. These tables are updated every time we publish.
 | Game | Functions | Hand-written | Matching | Left |
 |---|---|---|---|---|
 | File 1 | 14,646 | 156 | 14,002 (96.6%) | 488 |
-| File 2 | 15,624 | 160 | 14,264 (92.2%) | 1,200 |
+| File 2 | 15,624 | 160 | 14,287 (92.4%) | 1,177 |
 
 Hand-written functions were never C (Sony's kernel call stubs, kernel-register routines, the start code).
 They're counted apart: percentages are of the other functions, so 100% can be reached.
@@ -34,7 +34,7 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 | Part | Contents | File 1 matching | File 1 left | File 2 matching | File 2 left | Hand-written (File 1 / File 2) |
 |---|---|---|---|---|---|---|
 | main | engine, sound, video, system libraries | 5,129 / 5,205 (98.5%) | 76 | 5,218 / 5,297 (98.5%) | 79 | 156 / 160 |
-| game | gameplay: enemies, items, scenarios | 4,197 / 4,559 (92.1%) | 362 | 4,196 / 5,254 (79.9%) | 1,058 | 0 / 0 |
+| game | gameplay: enemies, items, scenarios | 4,197 / 4,559 (92.1%) | 362 | 4,219 / 5,254 (80.3%) | 1,035 | 0 / 0 |
 | netwk | online lobby and networking | 2,364 / 2,386 (99.1%) | 22 | 2,371 / 2,396 (99.0%) | 25 | 0 / 0 |
 | nethttp | HTTPS library | 1,547 / 1,552 (99.7%) | 5 | 1,547 / 1,552 (99.7%) | 5 | 0 / 0 |
 | single | offline mode | 324 / 329 (98.5%) | 5 | 343 / 348 (98.6%) | 5 | 0 / 0 |
@@ -48,7 +48,7 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 
 | Kind | File 1 matching | File 1 left | File 2 matching | File 2 left | Hand-written (File 1 / File 2) |
 |---|---|---|---|---|---|
-| Capcom game code | 8,898 / 9,320 (95.5%) | 422 | 9,077 / 10,203 (89.0%) | 1,126 | 2 / 4 |
+| Capcom game code | 8,898 / 9,320 (95.5%) | 422 | 9,100 / 10,203 (89.2%) | 1,103 | 2 / 4 |
 | CRI ADX and Sofdec | 2,852 / 2,892 (98.6%) | 40 | 2,854 / 2,895 (98.6%) | 41 | 0 / 0 |
 | HTTPS library | 1,547 / 1,552 (99.7%) | 5 | 1,547 / 1,552 (99.7%) | 5 | 0 / 0 |
 | Sony runtime libraries | 642 / 662 (97.0%) | 20 | 640 / 660 (97.0%) | 20 | 154 / 156 |
