@@ -5511,7 +5511,7 @@ main	0012A630	14	ADXT_GetNumFiles	C	127E10 13CE10
 main	0012A668	16	ADXT_ResetEntry	C	127E10 13CC10
 main	0012A6A8	33	adxm_lock	C	114250 1141F0 12AE30
 main	0012A730	28	adxm_unlock	C	12AE98 114250 1141F0
-main	0012A7A0	54	adxm_goto_svr_border	left	1141F0 12ADC8 12AE30 1415E8 12AE98
+main	0012A7A0	54	adxm_goto_svr_border	C	1141F0 12ADC8 12AE30 1415E8 12AE98
 main	0012A878	10	adxm_goto_mwidle_border	C	12A7A0
 main	0012A8A0	10	adxm_goto_usridle_border	C	12A7A0
 main	0012A8C8	6	adxm_safe_trap	C	
@@ -6191,7 +6191,7 @@ main	0013D100	12	LSC_GetFlowLimit	C	13D238
 main	0013D130	16	LSC_EntryChgStatFunc	C	
 main	0013D170	13	LSC_CallStatFunc	C	
 main	0013D1A8	12	LSC_SetLpFlg	C	13D238
-main	0013D1D8	7	LSC_LockCrs	left	13EF98
+main	0013D1D8	7	LSC_LockCrs	C	13EF98
 main	0013D1F8	5	LSC_UnlockCrs	C	13EFB0
 main	0013D210	10	LSC_EntryErrFunc	C	
 main	0013D238	35	LSC_CallErrFunc	C	10F5C0
@@ -6734,7 +6734,7 @@ main	0015B8E0	57	mwsfcre_CalcWorkStmBuf	C
 main	0015B9C8	19	mwsfcre_CalcFrmRes	C	
 main	0015BA18	57	mwsfcre_CalcWorkFrmBuf	C	15B9C8 15BB00
 main	0015BB00	20	mwsfcre_ConvBufFmtFromMwsfd	C	163490
-main	0015BB50	7	mwsfcre_CalcWorkCtrl	left	
+main	0015BB50	7	mwsfcre_CalcWorkCtrl	C	
 main	0015BB70	2	mwsfcre_GetAlignMargin	C	
 main	0015BB78	45	mwPlyCalcWorkSfd	C	15B8E0 15BA18 15BB50 15BB70
 main	0015BC30	22	mwPlyCalcWorkCompo	C	160898 161600
@@ -7908,9 +7908,9 @@ main	0017A360	5	SFXA_Init	C	17A378
 main	0017A378	15	sfxalp_InitLibWork	C	107D08
 main	0017A3B8	2	SFXA_Finish	C	
 main	0017A3C0	22	SFXA_Create	C	17A418 17A468
-main	0017A418	20	sfxalp_SearchFreeHn	left	
+main	0017A418	20	sfxalp_SearchFreeHn	C	
 main	0017A468	9	sfxalp_InitHn	C	
-main	0017A490	10	SFXA_Destroy	left	
+main	0017A490	10	SFXA_Destroy	C	
 main	0017A4B8	15	SFXA_MakeAlpLumiTbl	C	14F648
 main	0017A4F8	6	SFXA_MakeAlp3Tbl	C	14F918
 main	0017A510	2	SFXA_IsNeedUpdateLumiTbl	C	
@@ -7978,7 +7978,7 @@ main	0017CBE0	19	sfx_InitLibWork	C	107D08 17CF48 148F08 148FA0
 main	0017CC30	22	SFX_Finish	C	17D480 17A3B8 17D390 148F40
 main	0017CC88	5	SFX_SetErrFn	C	
 main	0017CCA0	69	SFX_Create	C	17CDB8 17CEA8 17CF08 17CE08 17D488 17A3C0 17CEB8
-main	0017CDB8	20	sfx_SearchFreeHn	left	
+main	0017CDB8	20	sfx_SearchFreeHn	C	
 main	0017CE08	39	sfx_InitHn	C	107D08
 main	0017CEA8	3	sfx_IsEnoughHnWorkSize	C	
 main	0017CEB8	20	SFX_Destroy	C	17D540 17A490
@@ -8031,9 +8031,9 @@ main	0017D428	5	SFXZ_Init	C	17D440
 main	0017D440	16	sfxzmv_InitLibWork	C	107D08 17E0D8
 main	0017D480	2	SFXZ_Finish	C	
 main	0017D488	22	SFXZ_Create	C	17D4E0 17D530
-main	0017D4E0	20	sfxzmv_SearchFreeHn	left	
+main	0017D4E0	20	sfxzmv_SearchFreeHn	C	
 main	0017D530	3	sfxzmv_InitHn	C	
-main	0017D540	10	SFXZ_Destroy	left	
+main	0017D540	10	SFXZ_Destroy	C	
 main	0017D568	10	SFXZ_SetTagInf	C	17D590
 main	0017D590	58	sfxzmv_SetTagGrp	C	140760
 main	0017D678	12	SFXZ_GetTagInf	C	

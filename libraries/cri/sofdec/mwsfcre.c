@@ -6,6 +6,8 @@
 #include "cri/cri_mwsfd.h"
 #include "cri/sfmpv.h"
 
+int mwsfcre_CalcWorkCtrl(MwsfdCreInf *cprm, int *size_a, int *size_b);
+
 #define MWSFD_ADDINF_BUF_SIZE 0x20000
 
 extern char E206011_MwsfdCrePrm_illigal_buffmt[];
@@ -85,21 +87,6 @@ int mwsfcre_ConvBufFmtFromMwsfd(int format) {
     }
     return result;
 }
-
-#ifdef NON_MATCHING /* mwsfcre_CalcWorkCtrl: 3 words off: this compiler loads 0x700 before the first store, the game
-   after it. A do while (0) round the first store gives the game's code, but nothing shows the original had one; tried
-   other store orders, locals, a constant sum, the sizes as unsigned / long / short (best 2 off with size_b unsigned)
-   2026-12-23: the scheduling trace (-dS -fsched-verbose=6) shows why: the two constant loads tie at priority 6 and
-   0x700 wins because three instructions wait on it (its store, the sum, the block end) against two; seven statement
-   forms keep that count. The game's order is plain source order, as if the first store sat in a block of its own. */
-/* Two fixed buffer sizes (0x4000 and 0x700 bytes); returns their sum. */
-// src: DW4 src/cri/mwsfcre.c mwsfcre_CalcWorkCtrl
-int mwsfcre_CalcWorkCtrl(MwsfdCreInf *cprm, int *size_a, int *size_b) {
-    *size_a = 0x4000;
-    *size_b = 0x700;
-    return *size_a + *size_b;
-}
-#endif
 
 /* The bytes mwPlyCalcWorkSfd adds to allow for alignment. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_GetAlignMargin

@@ -8,6 +8,7 @@
 #include "menus_title_screen_types.h"
 #include "options.h"
 #include "sprite2d.h"
+#include "ctrl.h"
 
 extern u8 *gScreenWorkMem[]; /* (Options) work memory for the title */
 /* The four pads' 0x30-byte records (12 words each, pads 1 to 3 at D_00306500, D_00306530, D_00306560): word 0
@@ -26,7 +27,6 @@ extern SelectWork *D_003065FC[]; /* (Options) */
 extern u32 gOptionsWorkMemory[]; /* (Options) work buffer */
 s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 byNumber);
 extern s32 gMenuPadHeld[]; /* menu controls: held */
-extern s32 gMenuPad[]; /* pressed */
 extern u16 gMenuPadRepeat[]; /* repeating */
 s32 request_stream_or_prior_transition(s32 a, s32 b, s32 c);
 s32 flPS2psAddQueue(u32 *pkt);

@@ -13,7 +13,6 @@
 #include "ctrl_decls.h"
 #include "ctrl_bits.h"
 
-extern Ctrl gMenuPad;         /* menus: player 1 with repeat */
 extern Ctrl gCtrl[4];
 
 /* Confirm/cancel/... buttons for each button layout (three words a layout, each read through its own symbol). */

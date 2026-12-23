@@ -141,7 +141,7 @@ s32 offer_stored_settings(void) {
         gNetSettingsWork->msg = 0;
         return -1;
     case 4:
-        if (gMenuPad[0] & 0x20) {
+        if (gMenuPad.pressed & 0x20) {
             gNetSettingsWork->step = 0;
             gNetSettingsWork->msg = 0;
             request_net_menu_sound_0a();
@@ -149,7 +149,7 @@ s32 offer_stored_settings(void) {
         }
         break;
     case 5:
-        if (gMenuPad[0] & 0x20) {
+        if (gMenuPad.pressed & 0x20) {
             gNetSettingsWork->step = 0;
             gNetSettingsWork->msg = 0;
             request_net_menu_sound_0a();

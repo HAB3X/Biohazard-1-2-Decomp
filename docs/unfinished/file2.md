@@ -1,6 +1,6 @@
 # File 2: functions that are left
 
-1,131 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+1,123 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -1069,10 +1069,10 @@ Spoken lines and when they are said.
 | `func_00694530` | `game` 00694530 | 110 | [speech.c](../../src/game/talk/speech/speech.c) | Called by func\_006937A0. Calls Talk\_GetReplyLimit, func\_00692990, func\_00694970 |
 | `func_00694270` | `game` 00694270 | 173 | [speech.c](../../src/game/talk/speech/speech.c) | Called by Talk\_AnswerLast. Calls func\_00692990, func\_00694970, func\_00693D40 |
 | `func_00693EF0` | `game` 00693EF0 | 176 | [speech_2_f2.c](../../src/game/talk/speech/speech_2_f2.c) | Called by func\_006937A0. Calls Char\_GetDistance |
-| `Talk_Update` | `game` 006933E0 | 203 | [the other game's C](../../src/game/talk/speech/speech.c#L156) | Each frame: our player (online: each) asks to talk or not (a computer partner by its unk1098), then the kind-3 entries, every character's talking, and the speeches |
+| `Talk_Update` | `game` 006933E0 | 203 | [the other game's C](../../src/game/talk/speech/speech.c#L155) | Each frame: our player (online: each) asks to talk or not (a computer partner by its unk1098), then the kind-3 entries, every character's talking, and the speeches |
 | `func_006937A0` | `game` 006937A0 | 234 | [speech.c](../../src/game/talk/speech/speech.c) | Called by Talk\_Update. Calls get\_open\_file\_page, copy\_spk\_history\_key\_to\_pending, Talk\_AnswerLast |
 | `func_00692E90` | `game` 00692E90 | 280 | [speech_f2.c](../../src/game/talk/speech/speech_f2.c) | Called by Talk\_AfterLine. Calls Char\_GetDistance, Speech\_Alloc, set\_or\_clear\_auxiliary\_spk\_bit |
-| `Speech_Update` | `game` 00694DE0 | 395 | [draft](../../src/game/talk/speech/speech.c#L1022) | Plays speech s on channel ch (0 ours, 1 the other's): fades in each line of its text, shows it letter by letter (some letters garbled when the speaker's unkDB8 is set), holds it, fades it out, and ... |
+| `Speech_Update` | `game` 00694DE0 | 395 | [draft](../../src/game/talk/speech/speech.c#L1021) | Plays speech s on channel ch (0 ours, 1 the other's): fades in each line of its text, shows it letter by letter (some letters garbled when the speaker's unkDB8 is set), holds it, fades it out, and ... |
 
 ## Game: weapons
 
@@ -1231,9 +1231,9 @@ The inventory screen, the item box, the map, the file reader and item messages.
 | `func_006BE890` | `game` 006BE890 | 66 | [item_notices_f2.c](../../src/menus/inventory_map_and_files/item_notices_f2.c) | Called by func\_006B1D00. Calls ItemSlot\_GetInfo |
 | `func_006BCD40` | `game` 006BCD40 | 76 | [item_notices_f2.c](../../src/menus/inventory_map_and_files/item_notices_f2.c) | Called by run\_item\_confirm\_screen\_a, run\_item\_confirm\_screen\_b. Calls find\_npc\_model\_name\_index, split\_text\_at\_tag |
 | `store_position_record` | `game` 006C9570 | 76 | [files_and_map_f2.c](../../src/menus/inventory_map_and_files/files_and_map_f2.c) | Its name says: store position record |
-| `find_floor_of_room` | `game` 006B8130 | 78 | [draft](../../src/menus/inventory_map_and_files/files_and_map.c#L563) | The floor of room at height y: the first whose parts include the room, among those of its group y is below the next one of; -1 if none |
-| `list_room_map_parts` | `game` 006B73B0 | 80 | [the other game's C](../../src/menus/inventory_map_and_files/files_and_map.c#L521) | The map parts (byte 1 of each) of the floor room is on that belong to this scenario's variant of it, for the rooms with such parts |
-| `mark_room_seen` | `game` 006BAF10 | 89 | [draft](../../src/menus/inventory_map_and_files/files_and_map_3.c#L210) | Marks a room as admitted on the map (reloading the map first if it is loaded) and marks every entry of the door record groups that belong to the room |
+| `find_floor_of_room` | `game` 006B8130 | 78 | [draft](../../src/menus/inventory_map_and_files/files_and_map.c#L562) | The floor of room at height y: the first whose parts include the room, among those of its group y is below the next one of; -1 if none |
+| `list_room_map_parts` | `game` 006B73B0 | 80 | [the other game's C](../../src/menus/inventory_map_and_files/files_and_map.c#L520) | The map parts (byte 1 of each) of the floor room is on that belong to this scenario's variant of it, for the rooms with such parts |
+| `mark_room_seen` | `game` 006BAF10 | 89 | [draft](../../src/menus/inventory_map_and_files/files_and_map_3.c#L209) | Marks a room as admitted on the map (reloading the map first if it is loaded) and marks every entry of the door record groups that belong to the room |
 | `func_006C6520` | `game` 006C6520 | 94 | [file_screen_pages_f2.c](../../src/menus/inventory_map_and_files/file_screen_pages_f2.c) | Called by update\_file\_pages\_menu. Calls FlagBank\_Test, decode\_message\_text\_range |
 | `func_006AAE20` | `game` 006BA710 | 101 | [item_screen_actions_f2.c](../../src/menus/inventory_map_and_files/item_screen_actions_f2.c) | Called by queue\_menu\_background. Calls append\_background\_sprite, func\_006BA450 |
 | `func_006C6850` | `game` 006C6850 | 112 | [files_and_map.c](../../src/menus/inventory_map_and_files/files_and_map.c) | Called by draw\_item\_screen\_item\_model. Calls ItemType\_GetScale, get\_content\_property\_signed\_half\_six, func\_00589890 |
@@ -1249,14 +1249,14 @@ The inventory screen, the item box, the map, the file reader and item messages.
 | `func_006B5E40` | `game` 006B5E40 | 177 | [map_screen_loading_f2.c](../../src/menus/inventory_map_and_files/map_screen_loading_f2.c) | Called by load\_screen\_data\_packs, start\_screen\_data\_load, reload\_map\_if\_loaded. Calls Map\_IsLevelShown, find\_floor\_of\_room, copy\_up\_to\_sixteen\_map\_view\_identifier |
 | `func_006C5F60` | `game` 006C5F60 | 183 | [menu_setup_and_item_actions.c](../../src/menus/inventory_map_and_files/menu_setup_and_item_actions.c) | Called by draw\_file\_reader\_page. Calls draw\_ui\_sprites |
 | `append_item_icon_sprite` | `game` 006B88A0 | 192 | [draft](../../src/menus/inventory_map_and_files/item_icon_packets.c#L124) | Appends the draw packet of an item icon: the upload of its texture, then one textured sprite scaled to the screen width and placed from the icon's own position |
-| `gameplay_ui_update_dispatch` | `game` 006BBDC0 | 192 | [draft](../../src/menus/inventory_map_and_files/files_and_map.c#L853) | Once a frame: the in-game menu (opened with its buttons when it is closed) |
+| `gameplay_ui_update_dispatch` | `game` 006BBDC0 | 192 | [draft](../../src/menus/inventory_map_and_files/files_and_map.c#L852) | Once a frame: the in-game menu (opened with its buttons when it is closed) |
 | `append_map_tile_sprite_packet_from_cached_uv_and_draw_state_candidate` | `game` 006B8F20 | 220 | [files_and_map.c](../../src/menus/inventory_map_and_files/files_and_map.c) | Its name says: append map tile sprite packet from cached uv and draw state |
 | `func_006B6110` | `game` 006B6110 | 224 | [map_screen_loading_f2.c](../../src/menus/inventory_map_and_files/map_screen_loading_f2.c) | Called by func\_006B5E40. Calls append\_palette\_uploads, append\_map\_psm4\_texture\_upload\_reference |
 | `place_inventory_cursor` | `game` 006BE460 | 266 | [draft](../../src/menus/inventory_map_and_files/item_screen_f2.c#L259) | Works out where the item cursor of a player's slot sits on the item screen: the cell for the player's place among the other players in the room, then the cells laid two to a row (a full-width item ... |
 | `func_006AE420` | `game` 006BDE70 | 302 | [files_and_map_f2.c](../../src/menus/inventory_map_and_files/files_and_map_f2.c) | Called by gameplay\_ui\_update\_dispatch, show\_obtained\_file, func\_005C8600. Calls close\_status\_menu, hide\_virus\_meter, load\_item\_message\_files |
 | `func_006C3FF0` | `game` 006C3FF0 | 304 | [map_screen_loading_f2.c](../../src/menus/inventory_map_and_files/map_screen_loading_f2.c) | Called by func\_006B5B60. Calls draw\_item\_icon\_entry, draw\_local\_extra\_storage\_icon |
 | `func_006AD960` | `game` 006BD3C0 | 305 | [item_icon_packets.c](../../src/menus/inventory_map_and_files/item_icon_packets.c) | Called by update\_item\_page, func\_006AE420. Calls find\_npc\_model\_name\_index, fill\_item\_cell\_text, ItemSlot\_GetInfo |
-| `init_files_background` | `game` 006B5960 | 309 | [draft](../../src/menus/inventory_map_and_files/files_and_map.c#L201) | Sets the files screen's background up from its image file: 16 palettes after the image, two upload packets after them, and 32 sparks at random |
+| `init_files_background` | `game` 006B5960 | 309 | [draft](../../src/menus/inventory_map_and_files/files_and_map.c#L200) | Sets the files screen's background up from its image file: 16 palettes after the image, two upload packets after them, and 32 sparks at random |
 | `func_006B5B60` | `game` 006C5750 | 347 | [files_and_map_3.c](../../src/menus/inventory_map_and_files/files_and_map_3.c) | Called by draw\_inventory\_screen. Calls draw\_ui\_sprites, func\_006C3FF0 |
 | `func_006AA210` | `game` 006B9B10 | 415 | [files_and_map.c](../../src/menus/inventory_map_and_files/files_and_map.c) | Called by queue\_menu\_background. Calls append\_background\_sprite, write\_background\_scroll\_uv |
 | `func_006B4C70` | `game` 006C47F0 | 431 | [files_and_map_3.c](../../src/menus/inventory_map_and_files/files_and_map_3.c) | Called by draw\_inventory\_screen. Calls is\_item\_page\_ready, item\_shows\_count, is\_countable\_item |
@@ -1396,19 +1396,11 @@ Fetching secure web pages: the game's side of it. The rest of it is in libraries
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `LSC_LockCrs` | `main` 0013D158 | 7 | [draft](../../libraries/cri/adx/lsc.c#L300) | Holds off other threads while a list is taken; crs is not used |
-| `mwsfcre_CalcWorkCtrl` | `main` 0015BAD0 | 7 | [draft](../../libraries/cri/sofdec/mwsfcre.c#L97) | Two fixed buffer sizes (0x4000 and 0x700 bytes); returns their sum |
-| `SFXA_Destroy` | `main` 0017A410 | 10 | [draft](../../libraries/cri/sofdec/sfxa.c#L48) | Frees an alpha handle |
-| `SFXZ_Destroy` | `main` 0017D4C0 | 10 | [draft](../../libraries/cri/sofdec/sfxz.c#L48) | Frees a depth handle |
-| `sfxalp_SearchFreeHn` | `main` 0017A398 | 20 | [draft](../../libraries/cri/sofdec/sfxa_f2.c#L21) | The first free alpha handle, or 0 |
-| `sfx_SearchFreeHn` | `main` 0017CD38 | 20 | [draft](../../libraries/cri/sofdec/sfx.c#L45) | The first free handle, or 0 |
-| `sfxzmv_SearchFreeHn` | `main` 0017D460 | 20 | [draft](../../libraries/cri/sofdec/sfxz_f2.c#L22) | The first free Z handle, or 0 |
 | `mwPlyFxGetLumiPrm` | `main` 00161BA0 | 28 | [draft](../../libraries/cri/sofdec/mwsfsfx_scan3.c#L44) | The luminance key of a movie's alpha: its two limits, and the key as 1 only when it is 1 |
 | `sfxzmv_GetZfrmInf` | `main` 0017D730 | 32 | [draft](../../libraries/cri/sofdec/sfxz_scan2.c#L51) | The entry between tag and endtag in the depth frames' tag group, or none and size 0 when there is no group |
 | `memcpy` | `main` 00107AB8 | 44 | [libc_125660.c](../../libraries/open_source/newlib/libc_125660.c) | Its name says: memcpy |
 | `sfxcnv_CnvAlphFulYcc420mbToArgb8888mb` | `main` 0017B620 | 48 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L95) | The macroblock frame with alpha in its lower half, to macroblock ARGB8888 |
 | `sfxcnv_CnvOpeqYcc420plnToY84C44` | `main` 0017BCF0 | 51 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L179) | Converts planar YCC to Y84C44: a luma buffer and a chroma buffer |
-| `adxm_goto_svr_border` | `main` 0012A720 | 54 | [draft](../../libraries/cri/adx/adx_mps2_0_adxm_goto_svr_border.c#L49) | Its name says: adxm goto svr border |
 | `sfxcnv_CnvYcc420plnToYuv422` | `main` 0017BA58 | 59 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L135) | Converts a planar YCC frame to YUV422 |
 | `sfxcnv_CnvYcc420plnToArgb8888` | `main` 0017A928 | 60 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L28) | Converts a planar YCC frame to ARGB8888 |
 | `CFT_Ycc420mbToArgb8888mbUserTable` | `main` 0014F390 | 61 | [draft](../../libraries/cri/sofdec/cft.c#L649) | Macroblocks to ARGB8888 macroblocks (1024 bytes each) through a colour table |

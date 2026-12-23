@@ -1140,7 +1140,7 @@ s32 CnfWork_RunCardSteps(void) {
         break;
     case 0x5B:
         if (gNetCnfWork->cardWait == 0) {
-            if (gMenuPad[0] & 0xFFF0) {
+            if (gMenuPad.pressed & 0xFFF0) {
                 play_confirm_sound();
                 return 0;
             }

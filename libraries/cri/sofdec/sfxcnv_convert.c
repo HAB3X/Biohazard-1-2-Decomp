@@ -7,7 +7,7 @@
    sfxcnv_CnvAlphFulYcc420plnToArgb8888 matched that way and moved there. */
 
 #include "cri/sfx_ob.h" /* Outbreak's layout */
-#include "cri/sfx.h"
+#include "cri/sfx_ob.h" /* Outbreak's layout */
 
 int sfxcnv_IsCnvUpHalf();
 void sfxcnv_CallYcc420plnToArgb8888(SfxHn *hn, SfxFrame *frm, CftYccPln *src, CftOutPic *out, int table);

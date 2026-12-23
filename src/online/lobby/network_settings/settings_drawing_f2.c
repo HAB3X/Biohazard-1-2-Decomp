@@ -20,12 +20,6 @@ s32 yn_mc_get_current(u8 *);
    access adds in another order) */
 #define SETTING_NAME(n) ((char *)gNetSettingsWork + (n) * 0x1340 + 0xAF00)
 
-/* match: the same way for three more members of netcnf.data[n], from at = the work plus n settings: the first
-   telephone number's first letter, the interface type and the PPPoE byte */
-#define HAS_PHONE(at) (*(s8 *)((at) + 0xB700))
-#define IFC_TYPE(at) (*(s32 *)((at) + 0xC200))
-#define PPPOE(at) (*(u8 *)((at) + 0xC225))
-
 /* Draws the two settings entries shown (greyed when not usable) and, once there are two or more, the device chosen.
    File 2 only. */
 void yn_connect_font_sub(void) {

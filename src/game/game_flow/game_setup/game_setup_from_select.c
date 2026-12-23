@@ -13,6 +13,7 @@
 #include "game_talk_speech_decls.h"
 #include "engine_drawing_decls.h"
 #include "game_setup_from_select_decls.h"
+#include "ctrl.h"
 
 typedef struct {
     s8 index;           /* 0x00 */
@@ -94,7 +95,6 @@ typedef struct {
 extern EnemySlot gEnemySets[0x100];
 extern u16 D_0048B7B0[2][0x80];
 
-extern s32 gMenuPad[];        /* buttons pressed */
 extern s32 gJobHooks[];        /* (the job hooks: hook 0's first word) */
 void display_at_most_two_indexed_resource(s32 msg, u16 color, s32 mode);
 void display_two_cached_confirmation_strings(u16 color);
@@ -195,9 +195,9 @@ s8 Prompt_StepChoice(SideJob *j, s8 yes, s8 no) {
     } else {
         if (*(s32 *)gGame.unkC0 & 0x10) {
             j->side = 1;
-        } else if (gMenuPad[0] & 8) {
+        } else if (gMenuPad.pressed & 8) {
             j->side = 1;
-        } else if (gMenuPad[0] & 4) {
+        } else if (gMenuPad.pressed & 4) {
             j->side = 0;
         }
         if (j->side != old) {

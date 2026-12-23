@@ -4,6 +4,7 @@
 
 #include "common.h"
 #include "netwk_cnfwork.h"
+#include "ctrl.h"
 
 int FullFade_IsRunning();
 void FullFade_Start(s32, u32, s32);
@@ -15,7 +16,6 @@ extern u8 CNFile[]; /* the settings block */
 extern u8 gNetCommonStep[]; /* the step */
 extern u8 gNetCommonSub[];
 void request_bank12_sound_by_event(s32 id);
-extern s32 gMenuPad[];
 extern s32 gMenuPadRepeat[];
 void load_font_and_start_text_list(u32 mode);
 void McActInit(s32 layout);

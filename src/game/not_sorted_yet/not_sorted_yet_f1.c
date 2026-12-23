@@ -26,6 +26,7 @@
 #include "enums/character.h"
 #include "ctrl_bits.h"
 #include "enums/actor_type.h"
+#include "ctrl.h"
 
 /* An enemy as the hit-reaction code sees it. */
 s32 Geom_HeadingTo(const f32 *a, const f32 *b);
@@ -1152,7 +1153,6 @@ typedef struct {
 } DigitEntry;
 
 extern u32 gMenuPadRepeat[];        /* the buttons pressed this frame */
-extern u32 gMenuPad[];        /* the buttons pressed, with repeat */
 extern u32 D_0048C020[];        /* the confirm and cancel buttons */
 extern u8 *D_0070E2A4[];
 void Prompt_ShowMessage(s32 msg, u16 color);
@@ -1181,9 +1181,9 @@ static void CodeEntry_EditDigitsWithRedraw(DigitEntry *j, s32 max, s32 cancelSte
     } else if (gMenuPadRepeat[0] & 2) {
         digit = &j->digit[j->cursor];
         *digit = *digit <= 0 ? (s16)max : *digit - 1;
-    } else if (gMenuPad[0] & 4) {
+    } else if (gMenuPad.pressed & 4) {
         j->cursor = j->cursor <= 0 ? 0 : j->cursor - 1;
-    } else if (gMenuPad[0] & 8) {
+    } else if (gMenuPad.pressed & 8) {
         j->cursor = j->cursor >= 3 ? 3 : j->cursor + 1;
     } else if (D_0048C020[0] & 0x20) {
         j->step++;
@@ -1207,9 +1207,9 @@ void CodeEntry_EditDigitsAndRedrawLine(DigitEntry *j, s32 max, s32 cancelStep, s
         j->digit[j->cursor] = j->digit[j->cursor] >= (s16)max ? 0 : j->digit[j->cursor] + 1;
     } else if (gMenuPadRepeat[0] & 2) {
         j->digit[j->cursor] = j->digit[j->cursor] > 0 ? j->digit[j->cursor] - 1 : (s16)max;
-    } else if (gMenuPad[0] & 4) {
+    } else if (gMenuPad.pressed & 4) {
         j->cursor = j->cursor <= 0 ? 0 : j->cursor - 1;
-    } else if (gMenuPad[0] & 8) {
+    } else if (gMenuPad.pressed & 8) {
         j->cursor = j->cursor >= 3 ? 3 : j->cursor + 1;
     } else if (D_0048C020[0] & 0x20) {
         j->step++;
@@ -1237,9 +1237,9 @@ void CodeEntry_EditDigitsAndWriteGlyphs(DigitEntry *j, s32 max, s32 cancelStep, 
     } else if (gMenuPadRepeat[0] & 2) {
         digit = &j->digit[j->cursor];
         *digit = *digit <= 0 ? (s16)max : *digit - 1;
-    } else if (gMenuPad[0] & 4) {
+    } else if (gMenuPad.pressed & 4) {
         j->cursor = j->cursor <= 0 ? 0 : j->cursor - 1;
-    } else if (gMenuPad[0] & 8) {
+    } else if (gMenuPad.pressed & 8) {
         j->cursor = j->cursor >= 3 ? 3 : j->cursor + 1;
     } else if (D_0048C020[0] & 0x20) {
         j->step++;
@@ -1494,14 +1494,14 @@ void Job_RunDialLock(RotaryJob *job) {
             display_at_most_two_indexed_resource(0x21, 0x28, 4);
             return;
         }
-        if (gMenuPad[0] & 4) {
+        if (gMenuPad.pressed & 4) {
             digit = j->dial - 1;
             j->dial = digit;
             if (digit >= 10) {
                 j->dial = 9;
             }
             request_bank2_sound_remapped(0, 0xBA);
-        } else if (gMenuPad[0] & 8) {
+        } else if (gMenuPad.pressed & 8) {
             digit = j->dial + 1;
             j->dial = digit;
             if (digit >= 10) {
@@ -1770,7 +1770,7 @@ void Job_RunLightPuzzleB(GridJob *job) {
             request_bank2_sound_remapped(0, 0x9E);
             return;
         }
-        if (gMenuPad[0] & 1) {
+        if (gMenuPad.pressed & 1) {
             n = job->row - 1;
             job->row = n;
             if (n <= -1) {
@@ -1779,7 +1779,7 @@ void Job_RunLightPuzzleB(GridJob *job) {
                 play_bank_sound_default(0xB, 0);
             }
             j->cursor = j->mask[j->cell[job->row][job->col]];
-        } else if (gMenuPad[0] & 2) {
+        } else if (gMenuPad.pressed & 2) {
             n = job->row + 1;
             job->row = n;
             if (n >= 4) {
@@ -1788,7 +1788,7 @@ void Job_RunLightPuzzleB(GridJob *job) {
                 play_bank_sound_default(0xB, 0);
             }
             j->cursor = j->mask[j->cell[job->row][job->col]];
-        } else if (gMenuPad[0] & 4) {
+        } else if (gMenuPad.pressed & 4) {
             n = job->col - 1;
             job->col = n;
             if (n <= -1) {
@@ -1797,7 +1797,7 @@ void Job_RunLightPuzzleB(GridJob *job) {
                 play_bank_sound_default(0xB, 0);
             }
             j->cursor = j->mask[j->cell[job->row][job->col]];
-        } else if (gMenuPad[0] & 8) {
+        } else if (gMenuPad.pressed & 8) {
             n = job->col + 1;
             job->col = n;
             if (n >= 4) {

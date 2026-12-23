@@ -1798,7 +1798,7 @@ void run_select_state_machine(TitleWork *w) {
     SelectWork *s = D_003065FC[0];
 
     s->held = gMenuPadHeld[0];
-    s->pressed = gMenuPad[0];
+    s->pressed = gMenuPad.pressed;
     s->nav = gMenuPadRepeat[0] | s->pressed;
     if (s->state >= 8 && s->state < 12) {
         s->idle++;

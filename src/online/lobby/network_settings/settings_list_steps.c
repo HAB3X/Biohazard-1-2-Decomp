@@ -4,6 +4,7 @@
    (or b22) at level 4, unlike settings_menu_steps.c beside it (3.0.3) and the rest of the overlay (3.0b52 -O3). The
    original writes `slt $at` before `lui $at`, which 3.0.3 never does, and matches only at level 4. */
 #include "common.h"
+#include "ctrl.h" /* match: gMenuPad as the Ctrl struct it is (ctrl.h says why) */
 #include "netwk_yn.h"
 #include "capcom/yn.h"
 #include "collection_f2.h"
@@ -11,16 +12,9 @@
 #include "online_lobby_network_settings_decls.h"
 #include "online_lobby_rooms_and_floors_decls.h"
 #include "settings_menu_steps_externs.h"
-#include "settings_list_steps_externs.h" /* match: gMenuPad as the Ctrl struct (the header says why) */
+#include "settings_list_steps_externs.h"
 
 #define W gNetSettingsWork
-
-/* Three members of netcnf.data[n] (YnNetcnf at the work's 0x1180), read from at = the work plus n settings
-   (n * 0x1340): the first telephone number's first letter, the interface type and the PPPoE byte. The same macros
-   as settings_drawing_f2.c's. File 2 only. */
-#define HAS_PHONE(at) (*(s8 *)((at) + 0xB700))
-#define IFC_TYPE(at) (*(s32 *)((at) + 0xC200))
-#define PPPOE(at) (*(u8 *)((at) + 0xC225))
 
 /* One frame of the settings list screen. Returns 0 while it stays open, 1 to use the chosen setting, 2 to start the
    game disc's network setup guide, -1 when cancel was pressed (a question whether to leave follows) and -2 when the
