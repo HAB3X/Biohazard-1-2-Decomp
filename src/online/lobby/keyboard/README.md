@@ -104,6 +104,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `IsAsciiLetter` | IsAsciiLetter: is the byte an ASCII letter (A to Z or a to z) |
 | `hk_kbd_input_sub` | hk_kbd_input_sub: hard keyboard, keyboard input, sub |
 
+Drafts that do not match the game yet: `kbd_disp_input`.
+
 ### [palettes_and_boards.c](palettes_and_boards.c)
 
 | Function | What it does |

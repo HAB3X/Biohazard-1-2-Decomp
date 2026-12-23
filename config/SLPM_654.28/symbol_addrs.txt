@@ -13551,3 +13551,6 @@ gConnErrorKind = 0x0031F86F;
 gRoomModelList = 0x0023BDDC;
 // src: BEHAVIOUR where the next GS register goes in the shadow packet: Shadow_DrawQueued starts it in the work memory, PutGsReg writes there and moves it on (read-names)
 gShadowPacketPos = 0x0023BCF8;
+// src: Monster Hunter's symbols (DstHd, SrcHd), read by HdMerge, the code of merge_sound_bank_metadata
+DstHd = 0x003089D0;
+SrcHd = 0x003089F0;

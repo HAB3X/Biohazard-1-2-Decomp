@@ -1,6 +1,6 @@
 # File 2: functions that are left
 
-1,122 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+1,121 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -1093,10 +1093,10 @@ Setting up the screen and sending things to be drawn, the in-game scene among th
 | `Camera_SetDefaults` | `submain` 00348800 | 103 | [draft](../../src/engine/drawing/ingame.c#L159) | The camera's defaults |
 | `flPS2DmaInterrupt` | `main` 0018CFF0 | 191 | [draft](../../src/engine/drawing/dmaq.c#L235) | The DMA-end interrupt of the queue's channel: once the packet just sent has finished, sends the next queued entry |
 | `Backdrop_UpdateColour` | `main` 001BB350 | 239 | [draft](../../src/engine/drawing/fade.c#L433) | The backdrop's colour: blended toward the next kind-2 action's by the time between them |
-| `func_00348880` | `submain` 0034BCD0 | 329 | [ingame.c](../../src/engine/drawing/ingame.c) | Called by Shadow\_DrawQueued |
-| `Model_DrawParts` | `submain` 00346970 | 520 | [draft](../../src/engine/drawing/ingame.c#L458) | Draws a model: each shown part with its materials and render state, or queued for sorted drawing (anim's alpha and glow parts), the env-mapped ones with their matrix; extra(obj, part) after each |
-| `Effect_Draw` | `submain` 00345AC0 | 570 | [draft](../../src/engine/drawing/ingame.c#L2072) | Draws an effect: its model part (from its def's model, by frame unless flag 0x4000) with its colour, texture scroll (0x200) and matrix: its own or the one it follows, facing the camera for 0x800 ... |
-| `func_00347D60` | `submain` 0034B190 | 581 | [draft](../../src/engine/drawing/ingame.c#L1693) | Draws the shadow volume of one strip of 13 points (four on the bottom ring, four on the top ring, four side normals, the centre): picks the silhouette from the sides that face the light, drops each ... |
+| `func_00348880` | `submain` 0034BCD0 | 329 | [draft](../../src/engine/drawing/ingame.c#L1533) | Lays the frame's shadow buffer over the picture: draws two grey sprites over the shadow area (one blend each way), then draws the shadow buffer (the texture at D\_003065E6) as a sprite over the frame ... |
+| `Model_DrawParts` | `submain` 00346970 | 520 | [draft](../../src/engine/drawing/ingame.c#L462) | Draws a model: each shown part with its materials and render state, or queued for sorted drawing (anim's alpha and glow parts), the env-mapped ones with their matrix; extra(obj, part) after each |
+| `Effect_Draw` | `submain` 00345AC0 | 570 | [draft](../../src/engine/drawing/ingame.c#L2142) | Draws an effect: its model part (from its def's model, by frame unless flag 0x4000) with its colour, texture scroll (0x200) and matrix: its own or the one it follows, facing the camera for 0x800 ... |
+| `func_00347D60` | `submain` 0034B190 | 581 | [draft](../../src/engine/drawing/ingame.c#L1763) | Draws the shadow volume of one strip of 13 points (four on the bottom ring, four on the top ring, four side normals, the centre): picks the silhouette from the sides that face the light, drops each ... |
 
 ## Engine: files and disc
 
@@ -1120,7 +1120,7 @@ Saving to and loading from memory cards.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `func_001C4810` | `main` 001C4810 | 545 | [save_screens.c](../../src/engine/memory_cards/save_screens.c) | Called by SaveScreen\_RunF2. Calls get\_session\_mode\_byte, McActSave0Set, start\_save\_of\_file\_n |
+| `func_001C4810` | `main` 001C4810 | 545 | [draft](../../src/engine/memory_cards/save_screens.c#L1722) | File 2's screen 2, saving (case 2 of SaveScreen\_RunF2; File 1's is SaveScreen\_Saving): checks the card, asks, formats as needed, writes and signs the save parts; 0 when it ends |
 
 ## Engine: models and animation
 
@@ -1132,7 +1132,7 @@ Saving to and loading from memory cards.
 | `decode_motion_groups_20` | `main` 001D8490 | 187 | [draft](../../src/engine/models_and_animation/motionload.c#L92) | Reads a roster file's motion groups and builds the table of motion rows in a motion set |
 | `load_door_skeleton_matrices` | `main` 001D9B70 | 203 | [draft](../../src/engine/models_and_animation/motionload.c#L542) | The room's door models (textures 0x1800-0x1FFF): for each skeleton root (door), its first bone, a number from the first unnumbered bone's scale, its position, and the world and pose matrices of its ... |
 | `reconcile_enemy_asset_caches` | `main` 001D6860 | 268 | [draft](../../src/engine/models_and_animation/enemyload.c#L868) | Loads what the room's enemy groups need for the scenario and lets go of what they no longer do |
-| `flPS2ConvClayData` | `main` 0018A140 | 1,043 | [draft](../../src/engine/models_and_animation/mesh_packets.c#L421) | Build the group's packets: per material, a DMA chain of batches (UNPACK of a header and up to vp->bufSize bytes of vertices, then MSCNT), each vertex as the VU program wants it (position with the ADC ... |
+| `flPS2ConvClayData` | `main` 0018A140 | 1,043 | [draft](../../src/engine/models_and_animation/mesh_packets.c#L376) | Build the group's packets: per material, a DMA chain of batches (UNPACK of a header and up to vp->bufSize bytes of vertices, then MSCNT), each vertex as the VU program wants it (position with the ADC ... |
 
 ## Engine: movies
 
@@ -1168,7 +1168,7 @@ Sound effects and music.
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
 | `func_001A7F00` | `main` 001A7F00 | 236 | [draft](../../src/engine/sound/sdr.c#L584) | Pack one queued command; its opcode says how many bytes it takes |
-| `merge_sound_bank_metadata` | `main` 001BE050 | 938 | [draft](../../src/engine/sound/sebank.c#L1290) | Combines the headers of several sound banks into the single header of the merged bank |
+| `merge_sound_bank_metadata` | `main` 001BE050 | 938 | [draft](../../src/engine/sound/sebank.c#L1276) | Combines the headers of several sound banks into the single header of the merged bank: the waves, samples, sample sets and programs of each bank after the ones before, renumbered; each chunk padded ... |
 
 ## Engine: starting up
 
@@ -1192,13 +1192,14 @@ The Collection menu, its list screens and unlock flags.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `fill_wheel_pictures` | `demo` 0055B260 | 82 | [draft](../../src/menus/collection/lists_f2.c#L4584) | Fills the wheel's pictures, elements 9 on, from two entries before the picked one around to it, and the one in the middle (element 19); hides elements 0-8 |
-| `func_0054C2F0` | `demo` 0054C2F0 | 167 | [draft](../../src/menus/collection/listscreen_f2.c#L1286) | Sorts the unlocked items of D\_00564FC0 into the seven groups (by D\_00567F00's group), keeping sel's item picked |
+| `func_0054C2F0` | `demo` 0054C2F0 | 167 | [draft](../../src/menus/collection/listscreen_f2.c#L1402) | Sorts the unlocked items of D\_00564FC0 into the seven groups (by D\_00567F00's group), keeping sel's item picked |
 | `build_extra_item_lists` | `demo` 00552340 | 187 | [draft](../../src/menus/collection/lists_f2.c#L501) | Fills each file's second item list: for files 1 to 11 the opened ones of its own twenty messages (from id 0xA0), then for files 1 to 5 every opened message of the first 160 that the file's table ... |
-| `func_0055DF80` | `demo` 0055DF80 | 227 | [draft](../../src/menus/collection/lists_f2.c#L3624) | The sound screen: its boxes (the picked line's lit), the two volume bars (lit up to each volume), the last two boxes, then the lines (mono or stereo, as sound says) |
-| `func_00546870` | `demo` 00546870 | 335 | [collection_f2.c](../../src/menus/collection/collection_f2.c) | Called by CollectionPicture\_BuildPackets, CollectionPicture\_SetTint |
-| `func_00562A20` | `demo` 00562A20 | 373 | [lists_f2.c](../../src/menus/collection/lists_f2.c) | Called by Records\_RunScreenF2. Calls request\_bank\_twelve\_sound\_by\_event, unregister\_render\_callback, register\_unique\_render\_callback\_up |
-| `func_0054B2A0` | `demo` 0054B2A0 | 397 | [listscreen_f2.c](../../src/menus/collection/listscreen_f2.c) | Called by Shop\_DrawScreen. Calls draw\_collection\_layout\_spritesF2, Shop\_DrawTabs, Shop\_DrawScrollBar |
+| `func_0055DF80` | `demo` 0055DF80 | 227 | [draft](../../src/menus/collection/lists_f2.c#L3616) | The sound screen: its boxes (the picked line's lit), the two volume bars (lit up to each volume), the last two boxes, then the lines (mono or stereo, as sound says) |
+| `func_00563450` | `demo` 00563450 | 273 | [draft](../../src/menus/collection/lists_f2.c#L5683) | The records list's last page drawn: its boxes, the title, the two prompts, six lines of the list from the top shown, the picked entry's text and the scroll knob |
+| `func_00546870` | `demo` 00546870 | 335 | [draft](../../src/menus/collection/collection_f2.c#L1393) | Writes the picture's draw packet at p: the texture set-up and one textured sprite of the picture, scaled to the screen width, placed from the picture's own x and y and sized by its zoom, in the given ... |
+| `func_00562A20` | `demo` 00562A20 | 373 | [draft](../../src/menus/collection/lists_f2.c#L5459) | A records list's controls, by the page it is on (RW->unk6): pages 0 to 2 are the lists (left and right change the page, up and down scroll or move the cursor, the confirm button opens the picked ... |
+| `func_0054B2A0` | `demo` 0054B2A0 | 397 | [draft](../../src/menus/collection/listscreen_f2.c#L1168) | The shop's list drawn: the window, the tabs, the list's title, the scroll bar, the cursor, and the page's sixteen entries in two rows of eight, each with its picture (blank until bought or opened), a ... |
+| `func_005638A0` | `demo` 005638A0 | 679 | [draft](../../src/menus/collection/lists_f2.c#L5789) | The record lists drawn: the frame, the tabs with the picked one lit, the scroll bar, the title, the prompts for the page, then the page's lines (the character list as pictures, the other pages as ... |
 
 ## Menus: in game
 
@@ -1273,10 +1274,8 @@ The title screen, the menus before a game, the demos.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `Viewer_StepMotion` | `demo` 00549290 | 123 | [draft](../../src/menus/title_screen/objmot_f2.c#L1197) | Steps the viewer's motion by d (100 steps become one) to the next one o has; past either end twice, the motion is cleared |
-| `func_00549650` | `demo` 00549650 | 222 | [objmot_f2.c](../../src/menus/title_screen/objmot_f2.c) | Called by Viewer\_Start. Calls flSetRenderState, memset |
-| `func_00563450` | `demo` 00563450 | 273 | [title.c](../../src/menus/title_screen/title.c) | Called by func\_005638A0. Calls MenuText\_DrawList, set\_active\_font\_draw\_order, set\_active\_font\_palette\_index |
-| `func_005638A0` | `demo` 005638A0 | 679 | [title.c](../../src/menus/title_screen/title.c) | Calls MenuText\_DrawList, get\_character\_log\_menu\_text, set\_active\_font\_draw\_order |
+| `Viewer_StepMotion` | `demo` 00549290 | 123 | [draft](../../src/menus/title_screen/objmot_f2.c#L1292) | Steps the viewer's motion by d (100 steps become one) to the next one o has; past either end twice, the motion is cleared |
+| `func_00549650` | `demo` 00549650 | 222 | [draft](../../src/menus/title_screen/objmot_f2.c#L409) | Sets up the viewer's lights: the second light set, fog and colours, light mode 2 |
 
 ## Online: connection
 
@@ -1336,7 +1335,7 @@ The on-screen and USB keyboards.
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
 | `palette_ng_sub` | `netwk` 00555080 | 112 | [draft](../../src/online/lobby/keyboard/palettes_and_boards.c#L52) | about 80 words off: the original keeps the switch value (andi v1) apart from the default value (andi t2) |
-| `func_005A2680` | `netwk` 005A2680 | 392 | [other_keys_and_romaji.c](../../src/online/lobby/keyboard/other_keys_and_romaji.c) | Called by DispSoftkeyboard. Calls set\_font\_glyph\_sizes, strlen, sk\_letlenU |
+| `kbd_disp_input` | `netwk` 005A2680 | 392 | [draft](../../src/online/lobby/keyboard/other_keys_and_romaji.c#L703) | Draws the line being typed at (x, y): scrolls it so the cursor stays in view (44 characters wide), masks a password with '\*', then draws the letters not yet converted, or while converting the clauses ... |
 
 ## Online: lobby, menus
 
@@ -1417,7 +1416,7 @@ Fetching secure web pages: the game's side of it. The rest of it is in libraries
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
 | `sceNetcnfifDataInit` | `netwk` 005C6818 | 29 | [func_001A7420.c](../../libraries/sony/libkernl/copy_in_netwk/func_001A7420.c) | Its name says: sceNetcnfifDataInit |
-| `shift_temp` | `netwk` 0059A090 | 68 | [draft](../../libraries/access/ask_kana_kanji/ime_nm.c#L1272) | Moves a record out of the temporary page that is being replaced into the new page's free space |
+| `shift_temp` | `netwk` 0059A090 | 68 | [draft](../../libraries/access/ask_kana_kanji/ime_nm.c#L1434) | Moves a record out of the temporary page that is being replaced into the new page's free space |
 | `set_synref` | `netwk` 00596E90 | 71 | [draft](../../libraries/access/ask_kana_kanji/synref.c#L21) | Collects the dictionary record's entries into the reference list, without repeats and at most 32, keeping the longest reading length in \*longest |
 | `func_0059BD30` | `netwk` 00596A60 | 124 | [draft](../../libraries/access/ask_kana_kanji/synonym.c#L54) | Fills result with the synonyms of the first len bytes of key: 1 when there are some, 0 when there are none, 2 on a read error and -3 with no dictionary |
 | `setu_end` | `netwk` 005966F0 | 131 | [draft](../../libraries/access/ask_kana_kanji/imef.c#L635) | MH1's setu\_end: a character code (a0) is tested against lists of codes, with the kind byte flag deciding the answer |
@@ -1425,7 +1424,7 @@ Fetching secure web pages: the game's side of it. The rest of it is in libraries
 | `func_0059A980` | `netwk` 005956B0 | 182 | [draft](../../libraries/access/ask_kana_kanji/kana_reset.c#L96) | Clears the engine's state, work buffers and dictionary tables before it is set up |
 | `sceNetcnfifLoadEntryAuto` | `netwk` 005C5B80 | 241 | [draft](../../libraries/sony/libnetcnfif/copy_in_netwk/sceNetcnfifLoadEntryAuto.c#L31) | Its name says: sceNetcnfifLoadEntryAuto |
 | `huft_build` | `netwk` 005BB8B0 | 329 | [inflate.c](../../libraries/open_source/zlib/inflate.c) | Its name says: huft build |
-| `func_0059FDA0` | `netwk` 0059AAD0 | 332 | [ime_nm.c](../../libraries/access/ask_kana_kanji/ime_nm.c) | Called by henkan. Calls is\_num, is\_alpha, is\_alphanum |
+| `func_0059FDA0` | `netwk` 0059AAD0 | 332 | [draft](../../libraries/access/ask_kana_kanji/ime_nm.c#L1050) | Finds the words that can start at character pos of the reading (up to end): a run of digits or letters, a bracket or a half-width character is a word of its own class; plain kana or katakana runs, ... |
 
 ## Libraries: secure web library
 

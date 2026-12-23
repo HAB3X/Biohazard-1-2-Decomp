@@ -1,6 +1,6 @@
 # What is left to do
 
-**1,557 functions are unfinished: 435 in File 1 and 1,122 in File 2.** 383 of them have C to start from: a draft, or the other game's version. A function both games use counts once for each.
+**1,556 functions are unfinished: 435 in File 1 and 1,121 in File 2.** 396 of them have C to start from: a draft, or the other game's version. A function both games use counts once for each.
 
 **The game's own code is open to everyone.** Pick anything below, open an issue that names it so that nobody does it
 twice, and follow [Decompiling a function](DECOMPILING.md).
@@ -19,7 +19,7 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | GAME.BIN (`game`) | 361 of 4,558 | 1,034 of 5,253 |
 | the main executable (`main`) | 31 of 5,171 | 33 of 5,264 |
 | NETWK.BIN (`netwk`) | 21 of 2,385 | 24 of 2,395 |
-| DEMO.BIN (`demo`) | 5 of 171 | 11 of 311 |
+| DEMO.BIN (`demo`) | 5 of 171 | 10 of 311 |
 | SINGLE.BIN (`single`) | 4 of 328 | 4 of 347 |
 | SUBMAIN.BIN (`submain`) | 9 of 189 | 9 of 190 |
 | NETAQ.BIN (`netaq`) | 0 of 67 | 1 of 71 |
@@ -46,10 +46,10 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Game: sound | 0 | [15](unfinished/file2.md#game-sound) | 0 | 42 | 57% |
 | Game: talk | [2](unfinished/file1.md#game-talk) | [10](unfinished/file2.md#game-talk) | 4 | 148 | 48% |
 | Game: weapons | 0 | [3](unfinished/file2.md#game-weapons) | 0 | 20 | 10% |
-| Engine: drawing | [8](unfinished/file1.md#engine-drawing) | [7](unfinished/file2.md#engine-drawing) | 13 | 176 | 71% |
+| Engine: drawing | [8](unfinished/file1.md#engine-drawing) | [7](unfinished/file2.md#engine-drawing) | 15 | 176 | 71% |
 | Engine: files and disc | [1](unfinished/file1.md#engine-files-and-disc) | [1](unfinished/file2.md#engine-files-and-disc) | 2 | 85 | 82% |
 | Engine: maths | 0 | [1](unfinished/file2.md#engine-maths) | 0 | 114 | 69% |
-| Engine: memory cards | 0 | [1](unfinished/file2.md#engine-memory-cards) | 0 | 85 | 93% |
+| Engine: memory cards | 0 | [1](unfinished/file2.md#engine-memory-cards) | 1 | 85 | 93% |
 | Engine: models and animation | [4](unfinished/file1.md#engine-models-and-animation) | [5](unfinished/file2.md#engine-models-and-animation) | 9 | 284 | 72% |
 | Engine: movies | [1](unfinished/file1.md#engine-movies) | [1](unfinished/file2.md#engine-movies) | 2 | 51 | 25% |
 | Engine: not sorted yet | 0 | [4](unfinished/file2.md#engine-not-sorted-yet) | 1 | 196 | 41% |
@@ -57,17 +57,17 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Engine: sound | [2](unfinished/file1.md#engine-sound) | [2](unfinished/file2.md#engine-sound) | 3 | 112 | 73% |
 | Engine: starting up | [3](unfinished/file1.md#engine-starting-up) | [1](unfinished/file2.md#engine-starting-up) | 4 | 328 | 51% |
 | Engine: text | [1](unfinished/file1.md#engine-text) | [1](unfinished/file2.md#engine-text) | 2 | 117 | 53% |
-| Menus: character select | [2](unfinished/file1.md#menus-character-select) | 0 | 1 | 25 | 16% |
-| Menus: collection | [2](unfinished/file1.md#menus-collection) | [7](unfinished/file2.md#menus-collection) | 6 | 271 | 31% |
+| Menus: character select | [2](unfinished/file1.md#menus-character-select) | 0 | 2 | 25 | 16% |
+| Menus: collection | [2](unfinished/file1.md#menus-collection) | [8](unfinished/file2.md#menus-collection) | 10 | 272 | 31% |
 | Menus: in game | 0 | [4](unfinished/file2.md#menus-in-game) | 0 | 5 | 0% |
 | Menus: inventory map and files | [29](unfinished/file1.md#menus-inventory-map-and-files) | [49](unfinished/file2.md#menus-inventory-map-and-files) | 25 | 219 | 32% |
-| Menus: title screen | [3](unfinished/file1.md#menus-title-screen) | [4](unfinished/file2.md#menus-title-screen) | 4 | 185 | 45% |
+| Menus: title screen | [3](unfinished/file1.md#menus-title-screen) | [2](unfinished/file2.md#menus-title-screen) | 5 | 185 | 45% |
 | Online: connection | [1](unfinished/file1.md#online-connection) | [1](unfinished/file2.md#online-connection) | 1 | 311 | 95% |
 | Online: disc check | 0 | [1](unfinished/file2.md#online-disc-check) | 1 | 8 | 0% |
 | Online: game session | 0 | [1](unfinished/file2.md#online-game-session) | 1 | 81 | 33% |
 | Online: game session, keeping players in step | [2](unfinished/file1.md#online-game-session-keeping-players-in-step) | [12](unfinished/file2.md#online-game-session-keeping-players-in-step) | 2 | 53 | 28% |
 | Online: lobby, chat | [1](unfinished/file1.md#online-lobby-chat) | [1](unfinished/file2.md#online-lobby-chat) | 2 | 24 | 46% |
-| Online: lobby, keyboard | [2](unfinished/file1.md#online-lobby-keyboard) | [2](unfinished/file2.md#online-lobby-keyboard) | 2 | 119 | 95% |
+| Online: lobby, keyboard | [2](unfinished/file1.md#online-lobby-keyboard) | [2](unfinished/file2.md#online-lobby-keyboard) | 4 | 119 | 96% |
 | Online: lobby, menus | [3](unfinished/file1.md#online-lobby-menus) | [4](unfinished/file2.md#online-lobby-menus) | 5 | 442 | 43% |
 | Online: lobby, network settings | [1](unfinished/file1.md#online-lobby-network-settings) | [1](unfinished/file2.md#online-lobby-network-settings) | 0 | 231 | 56% |
 | Online: lobby, rooms and floors | [2](unfinished/file1.md#online-lobby-rooms-and-floors) | [4](unfinished/file2.md#online-lobby-rooms-and-floors) | 6 | 313 | 21% |
@@ -79,7 +79,7 @@ to understand the game.
 
 A shared function that both games build counts once under *Finished C*.
 
-Over the whole game: 6,046 of the games' own 12,172 finished functions are readable (49.7%).
+Over the whole game: 6,047 of the games' own 12,173 finished functions are readable (49.7%).
 
 To search this list on your own computer, without a disc: `python3 -I tools/todo.py enemies`.
 

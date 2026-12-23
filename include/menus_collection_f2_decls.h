@@ -154,4 +154,8 @@ extern char D_0056C8C0[];
 extern u8 D_00311E10[];             /* per player (0x964 apart): the play time, in frames */
 extern u8 D_00311E14[];             /* per player: the distance */
 
+extern u16 D_00564938[];        /* per shop list, how many entries it has */
+extern u8 D_00565FE0[];         /* the unlocked items' pictures (record_tables_f2.c) */
+extern MenuText2 D_00567240;    /* the unlocked item's picture as it starts */
+
 #endif

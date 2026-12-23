@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | engine > models and animation > mesh_packets.c */
 /* Mesh packets: a model ("clay") from its mesh file to the screen. A clay is set up once (its VU1 program chosen,
    packet memory sized and filled, textures collected), repaired when the engine moves its memory, and drawn by
@@ -113,58 +114,6 @@ s32 flReleaseClayHandle(u32 n);
 /* match: static, and defined above flExecuteClay: only then does the compiler order the last branch of
    flExecuteClay as the original does (it keeps the buffer in the callee's delay slot). */
 static void Model_CollectTextures(ModelEntry *entry, s32 unused);
-
-/* Close the open batch: its UNPACK and header ({kind, size} and the GIF tag for n vertices), then
-   an MSCNT. */
-#define END_BATCH()                                                                                 \
-    {                                                                                               \
-        u32 *h_ = flPS2VIF1CodeAddUnpackr((u128 *)unpack, size >> 4, 0);                                      \
-        u32 qw_;                                                                                    \
-        switch (type) {                                                                             \
-        case 0:                                                                                     \
-            h_[0] = 1;                                                                              \
-            break;                                                                                  \
-        case 1:                                                                                     \
-            h_[0] = 2;                                                                              \
-            break;                                                                                  \
-        }                                                                                           \
-        qw_ = stride * (n + 2);                                                                     \
-        h_[1] = (qw_ >> 4) + 1;                                                                     \
-        *(u64 *)&h_[2] = 0;                                                                         \
-        *(u64 *)&h_[4] = nreg | ((s64)n | (0x8000 | ((u64)0x4000 << 32)) | prim);                   \
-        h_[6] = regs;                                                                               \
-        h_[7] = 0;                                                                                  \
-        q = (u8 *)flPS2VIF1CodeAddMscnt((u128 *)q);                                                         \
-    }
-
-/* Close the chain for material idx at q: the material's first chain ends in a RET; a later one is
-   linked from the end of the ones before (their RET made a NEXT). */
-#define END_CHAIN(idx)                                                                              \
-    {                                                                                               \
-        u32 *t_ = (u32 *)first[idx];                                                                \
-        if ((u8 *)t_ == chain) {                                                                    \
-            flPS2DmaAddRetTag((u128 *)chain, ((u32)(q - chain) >> 4) - 1, 0, 0);                        \
-            starts[idx] = chain - base;                                                             \
-        } else {                                                                                    \
-            do {                                                                                    \
-                u32 tag_ = *t_;                                                                     \
-                switch (tag_ & DMA_TAG_ID) {                                                        \
-                case DMA_CNT:                                                                       \
-                case DMA_NEXT:                                                                      \
-                    t_ = (u32 *)((u8 *)t_ + ((tag_ & DMA_TAG_QWC) + 1) * 16);                            \
-                    break;                                                                          \
-                case DMA_RET:                                                                       \
-                    flPS2DmaAddNextTag((u128 *)t_, tag_ & DMA_TAG_QWC, (u128 *)chain, 0, 0);                     \
-                    t_ = NULL;                                                                      \
-                    break;                                                                          \
-                }                                                                                   \
-            } while (t_ != NULL);                                                                   \
-            flPS2DmaAddRetTag((u128 *)chain, ((u32)(q - chain) >> 4) - 1, 0, 0);                        \
-        }                                                                                           \
-    }
-
-/* A colour channel as the VU program wants it. */
-#define CHANNEL(c, raw) ((raw) ? (f32)(u32)(c) : flPS2HalfColorSub((c), 1))
 
 /* Starts a material block: nothing for the first two quadwords, then a GIF tag for n register writes. */
 #define AD_HEADER(p, n)                                                                             \
@@ -411,288 +360,420 @@ void flPS2GetClaySize(MeshDesc *mesh, ModelEntry *g, s32 unused) {
     g->model_data_adrs = (u8 *)flPS2GetSystemBuffAdrs((s32)g->model_handle);
 }
 
+#ifdef NON_MATCHING   /* first honest draft (big-noc): Monster Hunter 2's Model_BuildVifPackets (mh2-decomp
+   src/sub_main/model_draw.c, CC0; the same function, by the same debug string) on this game's names: 1,037 instructions
+   for 1,043, 230 aligned differences at the game's 3.0b52; with the file at 3.0b38 (all its other functions match there
+   too) 1,043 of 1,043 and 207; 35 after a climb over the declaration order. The draft before was 862: it had other
+   loops and half the colour reads */
+/* A GIF tag for nloop vertices: EOP, PRE, the program's PRIM and NREG registers per vertex. */
+#define GIF_TAG(nloop, prim, nreg)                                                                                    \
+    ((u64)(nloop) | ((u64)1 << 15) | ((u64)1 << 46) | ((u64)(prim) << 47) | ((u64)(nreg) << 60))
 /* Build the group's packets: per material, a DMA chain of batches (UNPACK of a header and up to
    vp->bufSize bytes of vertices, then MSCNT), each vertex as the VU program wants it (position with
    the ADC bit on a strip's first two, normal with an alternating sign, colour, UV, matrices and
    weights).
    Both games. */
-#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
-   differently from the original */
-void flPS2ConvClayData(MeshDesc *mesh, ModelEntry *g) {
-    s32 bone[4];
-    s32 weight[4];
-    u8 *first[32];
-    Vu1ProgInfo *vp = g->shader_ptr;
-    u32 has = gVu1ProgLayouts[vp->layout][1];
-    u8 *base;
-    u32 *starts;
-    u8 *q;
-    u8 *chain = NULL;
-    u8 *unpack = NULL;
-    MeshVtxCol *v0 = NULL;
-    MeshVtxTex *v1 = NULL;
-    MeshVtxSkin *v2 = NULL;
-    u16 *p;
-    u32 primBits;
-    u64 prim;
-    u64 nreg;
-    u32 regs;
-    s32 stride;
-    u32 limit;
-    s32 lastIdx;
-    s32 idx;
-    s32 type;
-    s32 newType;
-    s32 n;
-    u32 size;
-    s32 vsize;
-    s32 sign;
+void flPS2ConvClayData(MeshDesc *mesh, ModelEntry *entry) {
+    Vu1ProgInfo *info = entry->shader_ptr;
+    s32 bits = gVu1ProgLayouts[info->layout][1];
+    s32 boneIdx[4] = {0};
+    s32 boneWt[4] = {0};
+    u32 starts[32];
+    u32 unpackPos;
+    s32 cnt;
+    s32 lastA;
+    s32 curA;
+    s32 lastB;
+    s32 curB;
+    u32 step;
+    u32 vtxBytes;
     s32 count;
+    u32 raw;
+    s32 *offs;
+    u32 prim;
+    u32 regs;
+    u32 nreg;
+    s32 j;
+    u32 base;
+    s32 toggle;
+    u32 limit;
     s32 i;
     s32 k;
-    s32 b;
-    u32 len;
-    u32 c;
+    u32 out;
+    u32 tag;
+    u16 *stream;
+    u32 *walk;
+    u32 *w;
+    f32 *weightOut;
+    u32 *lastQw;
+    MeshVtxCol *colVtx;
+    MeshVtxTex *texVtx;
+    MeshVtxSkin *skinVtx;
 
-    for (i = 0; i < 4; i++) {
-        bone[i] = 0;
-        weight[i] = 0;
+    for (i = 0; i < 32; i++) {
+        starts[i] = 0;
     }
-    for (i = 31; i >= 0; i--) {
-        first[i] = NULL;
+    prim = gVu1GifInfos[info->gifInfo][0];
+    regs = gVu1GifInfos[info->gifInfo][1];
+    nreg = gVu1GifInfos[info->gifInfo][2];
+    if ((entry->render_state & 0x18000) == 0x8000) {
+        prim |= 0x20;
     }
-    primBits = gVu1GifInfos[vp->gifInfo][0];
-    regs = gVu1GifInfos[vp->gifInfo][1];
-    nreg = gVu1GifInfos[vp->gifInfo][2];
-    if ((g->render_state & 0x18000) == 0x8000) {
-        primBits |= 0x20;
-    }
-    base = (u8 *)flPS2GetSystemBuffAdrs((s32)g->model_handle);
-    q = base;
-    prim = (u64)primBits << 47;
-    n = 0;
-    p = mesh->strips;
-    lastIdx = -1;
+    base = (u32)flPS2GetSystemBuffAdrs((s32)entry->model_handle);
+    out = base;
+    stream = mesh->strips;
     count = mesh->count;
-    idx = 0;
-    newType = 0;
-    type = -1;
-    stride = nreg * 16;
-    limit = vp->bufSize + 0x20;
-    starts = (u32 *)(base + g->vertex_tag_offset);
-    nreg <<= 60;
-    size = 0;
+    limit = info->bufSize + 32;
+    lastA = -1;
+    lastB = lastA;
+    curA = 0;
+    curB = 0;
+    cnt = 0;
+    offs = (s32 *)(base + entry->vertex_tag_offset);
     for (i = 0; i < count; i++) {
-        len = *p++;
-        sign = 0;
+        raw = *stream;
+        toggle = 0;
+        stream++;
         if (mesh->flags & MESH_STRIP_MAT) {
-            idx = *p++;
+            curA = *stream;
+            stream++;
         }
         if (mesh->flags & MESH_STRIP_SKIN) {
-            newType = *p++;
+            curB = *stream;
+            stream++;
         }
-        if (lastIdx != idx) {
-            if (n != 0) {
-                END_BATCH();
-                END_CHAIN(lastIdx);
-                n = 0;
-            }
-            lastIdx = idx;
-            type = newType;
-            chain = q;
-            if (first[idx] == NULL) {
-                first[idx] = q;
-            }
-            unpack = q + 0x10;
-            size = 0x20;
-            q += 0x40;
-        } else if (type != newType) {
-            if (n != 0) {
-                END_BATCH();
-                n = 0;
-                if (limit + (u32)(q - chain) >= DMA_TRANSFER_MAX) {
-                    flPS2DmaAddCntTag((u128 *)chain, ((u32)(q - chain) >> 4) - 1, 0, 0);
-                    chain = q;
-                    q += 0x10;
-                    n = 0;
+        if (lastA != curA) {
+            if (cnt != 0) {
+                unpackPos = (u32)flPS2VIF1CodeAddUnpackr((u128 *)unpackPos, step >> 4, 0);
+                switch (lastB) {
+                case 0:
+                    ((u32 *)unpackPos)[0] = 1;
+                    break;
+                case 1:
+                    ((u32 *)unpackPos)[0] = 2;
+                    break;
                 }
+                ((u32 *)unpackPos)[1] = ((nreg << 4) * (cnt + 2) >> 4) + 1;
+                ((u64 *)unpackPos)[1] = 0;
+                ((u64 *)unpackPos)[2] = GIF_TAG(cnt, prim, nreg);
+                ((u32 *)unpackPos)[6] = regs;
+                ((u32 *)unpackPos)[7] = 0;
+                out = (u32)flPS2VIF1CodeAddMscnt((u128 *)out);
+                if (tag == starts[lastA]) {
+                    flPS2DmaAddRetTag((u128 *)tag, ((out - tag) >> 4) - 1, 0, 0);
+                    offs[lastA] = tag - base;
+                } else {
+                    walk = (u32 *)starts[lastA];
+                    do {
+                        switch (walk[0] & DMA_TAG_ID) {
+                        case DMA_CNT:
+                        case DMA_NEXT:
+                            walk = (u32 *)((u8 *)walk + ((walk[0] & 0xFFFF) + 1) * 16);
+                            break;
+                        case DMA_RET:
+                            flPS2DmaAddNextTag((u128 *)walk, walk[0] & 0xFFFF, (u128 *)tag, 0, 0);
+                            walk = NULL;
+                            break;
+                        }
+                    } while (walk != NULL);
+                    flPS2DmaAddRetTag((u128 *)tag, ((out - tag) >> 4) - 1, 0, 0);
+                }
+                cnt = 0;
             }
-            unpack = q;
-            q += 0x30;
-            type = newType;
-            size = 0x20;
+            tag = out;
+            lastA = curA;
+            lastB = curB;
+            if (starts[curA] == 0) {
+                starts[curA] = out;
+            }
+            unpackPos = out + 16;
+            out += 64;
+            step = 32;
+        } else if (lastB != curB) {
+            if (cnt != 0) {
+                w = (u32 *)flPS2VIF1CodeAddUnpackr((u128 *)unpackPos, step >> 4, 0);
+                switch (lastB) {
+                case 0:
+                    w[0] = 1;
+                    break;
+                case 1:
+                    w[0] = 2;
+                    break;
+                }
+                w[1] = ((nreg << 4) * (cnt + 2) >> 4) + 1;
+                ((u64 *)w)[1] = 0;
+                ((u64 *)w)[2] = GIF_TAG(cnt, prim, nreg);
+                w[6] = regs;
+                w[7] = 0;
+                out = (u32)flPS2VIF1CodeAddMscnt((u128 *)out);
+                if (out - tag + limit >= 0x100000) {
+                    flPS2DmaAddCntTag((u128 *)tag, ((out - tag) >> 4) - 1, 0, 0);
+                    tag = out;
+                    out += 16;
+                }
+                cnt = 0;
+            }
+            unpackPos = out;
+            out += 48;
+            lastB = curB;
+            step = 32;
         }
-        len &= MESH_STRIP_LEN;
-        for (k = 0; (u32)k < len; k++) {
-            vsize = gVu1ProgLayouts[vp->layout][0];
-            if (size + vsize >= vp->bufSize) {
-                END_BATCH();
-                unpack = q;
-                if (limit + (u32)(q - chain) >= DMA_TRANSFER_MAX) {
-                    flPS2DmaAddCntTag((u128 *)chain, ((u32)(q - chain) >> 4) - 1, 0, 0);
-                    chain = q;
-                    q += 0x10;
-                    unpack = q;
+        for (j = 0; j < (raw & MESH_STRIP_LEN); j++) {
+            vtxBytes = gVu1ProgLayouts[info->layout][0];
+            if (step + vtxBytes >= (u32)info->bufSize) {
+                w = (u32 *)flPS2VIF1CodeAddUnpackr((u128 *)unpackPos, step >> 4, 0);
+                switch (lastB) {
+                case 0:
+                    w[0] = 1;
+                    break;
+                case 1:
+                    w[0] = 2;
+                    break;
                 }
-                size = 0x20;
-                q += 0x30;
-                n = 0;
+                w[1] = ((nreg << 4) * (cnt + 2) >> 4) + 1;
+                ((u64 *)w)[1] = 0;
+                ((u64 *)w)[2] = GIF_TAG(cnt, prim, nreg);
+                w[6] = regs;
+                w[7] = 0;
+                out = (u32)flPS2VIF1CodeAddMscnt((u128 *)out);
+                if (out - tag + limit >= 0x100000) {
+                    flPS2DmaAddCntTag((u128 *)tag, ((out - tag) >> 4) - 1, 0, 0);
+                    tag = out;
+                    out += 16;
+                }
+                unpackPos = out;
+                step = 32;
+                out += 48;
+                cnt = 0;
             }
-            size += vsize;
-            n++;
+            step += vtxBytes;
+            cnt++;
             switch (mesh->format) {
-            case MESH_FORMAT_COLOR:
+            case 37:
                 if (mesh->flags & MESH_INDEXED) {
-                    v0 = (MeshVtxCol *)mesh->verts + *p++;
+                    colVtx = &((MeshVtxCol *)mesh->verts)[*stream];
+                    stream++;
                 } else {
-                    v0++;
+                    colVtx++;
                 }
-                if (has & VTX_POSITION) {
-                    ((f32 *)q)[0] = v0->pos[0];
-                    ((f32 *)q)[1] = v0->pos[1];
-                    ((f32 *)q)[2] = v0->pos[2];
-                    ((u32 *)q)[3] = k < 2 ? 0x8000 : 0;
-                    q += 0x10;
+                if (bits & VTX_POSITION) {
+                    ((f32 *)out)[0] = colVtx->pos[0];
+                    ((f32 *)out)[1] = colVtx->pos[1];
+                    ((f32 *)out)[2] = colVtx->pos[2];
+                    if (j < 2) {
+                        ((u32 *)out)[3] = 32768;
+                    } else {
+                        ((u32 *)out)[3] = 0;
+                    }
+                    out += 16;
                 }
-                if (has & VTX_NORMAL) {
-                    ((f32 *)q)[0] = v0->nrm[0];
-                    ((f32 *)q)[1] = v0->nrm[1];
-                    ((f32 *)q)[2] = v0->nrm[2];
-                    ((u32 *)q)[3] = sign == 0 ? 0x3F800000 : 0xBF800000;
-                    q += 0x10;
+                if (bits & VTX_NORMAL) {
+                    ((f32 *)out)[0] = colVtx->nrm[0];
+                    ((f32 *)out)[1] = colVtx->nrm[1];
+                    ((f32 *)out)[2] = colVtx->nrm[2];
+                    if (toggle == 0) {
+                        ((f32 *)out)[3] = 1.0f;
+                    } else {
+                        ((f32 *)out)[3] = -1.0f;
+                    }
+                    out += 16;
                 }
-                if (has & VTX_COLOUR) {
-                    c = v0->col;
-                    ((f32 *)q)[0] = CHANNEL((c >> 16) & 0xFF, !(g->render_state & 0xF00));
-                    ((f32 *)q)[1] = CHANNEL((c >> 8) & 0xFF, !(g->render_state & 0xF00));
-                    ((f32 *)q)[2] = CHANNEL(c & 0xFF, !(g->render_state & 0xF00));
-                    ((f32 *)q)[3] = flPS2HalfColorSub((c >> 24) & 0xFF, 0);
-                    q += 0x10;
+                if (bits & VTX_COLOUR) {
+                    if (!(entry->render_state & 0xF00)) {
+                        ((f32 *)out)[0] = (colVtx->col >> 16) & 0xFF;
+                        ((f32 *)out)[1] = (colVtx->col >> 8) & 0xFF;
+                        ((f32 *)out)[2] = colVtx->col & 0xFF;
+                    } else {
+                        ((f32 *)out)[0] = flPS2HalfColorSub((colVtx->col >> 16) & 0xFF, 1);
+                        ((f32 *)out)[1] = flPS2HalfColorSub((colVtx->col >> 8) & 0xFF, 1);
+                        ((f32 *)out)[2] = flPS2HalfColorSub(colVtx->col & 0xFF, 1);
+                    }
+                    ((f32 *)out)[3] = flPS2HalfColorSub((colVtx->col >> 24) & 0xFF, 0);
+                    out += 16;
                 }
                 break;
-            case MESH_FORMAT_COLOR | MESH_FORMAT_UV:
+            case 53:
                 if (mesh->flags & MESH_INDEXED) {
-                    v1 = (MeshVtxTex *)mesh->verts + *p++;
+                    texVtx = &((MeshVtxTex *)mesh->verts)[*stream];
+                    stream++;
                 } else {
-                    v1++;
+                    texVtx++;
                 }
-                if (has & VTX_POSITION) {
-                    ((f32 *)q)[0] = v1->pos[0];
-                    ((f32 *)q)[1] = v1->pos[1];
-                    ((f32 *)q)[2] = v1->pos[2];
-                    ((u32 *)q)[3] = k < 2 ? 0x8000 : 0;
-                    q += 0x10;
-                }
-                if (has & VTX_NORMAL) {
-                    ((f32 *)q)[0] = v1->nrm[0];
-                    ((f32 *)q)[1] = v1->nrm[1];
-                    ((f32 *)q)[2] = v1->nrm[2];
-                    ((u32 *)q)[3] = sign == 0 ? 0x3F800000 : 0xBF800000;
-                    q += 0x10;
-                }
-                if (has & VTX_COLOUR) {
-                    c = v1->col;
-                    ((f32 *)q)[0] = flPS2HalfColorSub((c >> 16) & 0xFF, (g->render_state & 0xF00) != 0);
-                    ((f32 *)q)[1] = flPS2HalfColorSub((c >> 8) & 0xFF, (g->render_state & 0xF00) != 0);
-                    ((f32 *)q)[2] = flPS2HalfColorSub(c & 0xFF, (g->render_state & 0xF00) != 0);
-                    ((f32 *)q)[3] = flPS2HalfColorSub((c >> 24) & 0xFF, 0);
-                    q += 0x10;
-                }
-                if (has & VTX_UV) {
-                    ((f32 *)q)[0] = v1->uv[0];
-                    ((f32 *)q)[1] = v1->uv[1];
-                    ((u32 *)q)[2] = 0x3F800000;
-                    ((u32 *)q)[3] = 0;
-                    if (g->flag & MODEL_SCALE_UV) {
-                        ((f32 *)q)[0] *= flPS2FrameTexScaleX;
-                        ((f32 *)q)[1] *= flPS2FrameTexScaleY;
+                if (bits & VTX_POSITION) {
+                    ((f32 *)out)[0] = texVtx->pos[0];
+                    ((f32 *)out)[1] = texVtx->pos[1];
+                    ((f32 *)out)[2] = texVtx->pos[2];
+                    if (j < 2) {
+                        ((u32 *)out)[3] = 32768;
+                    } else {
+                        ((u32 *)out)[3] = 0;
                     }
-                    q += 0x10;
+                    out += 16;
+                }
+                if (bits & VTX_NORMAL) {
+                    ((f32 *)out)[0] = texVtx->nrm[0];
+                    ((f32 *)out)[1] = texVtx->nrm[1];
+                    ((f32 *)out)[2] = texVtx->nrm[2];
+                    if (toggle == 0) {
+                        ((f32 *)out)[3] = 1.0f;
+                    } else {
+                        ((f32 *)out)[3] = -1.0f;
+                    }
+                    out += 16;
+                }
+                if (bits & VTX_COLOUR) {
+                    if (!(entry->render_state & 0xF00)) {
+                        ((f32 *)out)[0] = flPS2HalfColorSub((texVtx->col >> 16) & 0xFF, 0);
+                        ((f32 *)out)[1] = flPS2HalfColorSub((texVtx->col >> 8) & 0xFF, 0);
+                        ((f32 *)out)[2] = flPS2HalfColorSub(texVtx->col & 0xFF, 0);
+                    } else {
+                        ((f32 *)out)[0] = flPS2HalfColorSub((texVtx->col >> 16) & 0xFF, 1);
+                        ((f32 *)out)[1] = flPS2HalfColorSub((texVtx->col >> 8) & 0xFF, 1);
+                        ((f32 *)out)[2] = flPS2HalfColorSub(texVtx->col & 0xFF, 1);
+                    }
+                    ((f32 *)out)[3] = flPS2HalfColorSub((texVtx->col >> 24) & 0xFF, 0);
+                    out += 16;
+                }
+                if (bits & VTX_UV) {
+                    lastQw = (u32 *)out;
+                    ((f32 *)out)[0] = texVtx->uv[0];
+                    ((f32 *)out)[1] = texVtx->uv[1];
+                    ((f32 *)out)[2] = 1.0f;
+                    ((u32 *)out)[3] = 0;
+                    out += 16;
+                    if (entry->flag & MODEL_SCALE_UV) {
+                        ((f32 *)lastQw)[0] = ((f32 *)lastQw)[0] * flPS2FrameTexScaleX;
+                        ((f32 *)lastQw)[1] = ((f32 *)lastQw)[1] * flPS2FrameTexScaleY;
+                    }
                 }
                 break;
-            case MESH_FORMAT_COLOR | MESH_FORMAT_UV | MESH_FORMAT_SKIN:
+            case 309:
                 if (mesh->flags & MESH_INDEXED) {
-                    v2 = (MeshVtxSkin *)mesh->verts + *p++;
+                    skinVtx = &((MeshVtxSkin *)mesh->verts)[*stream];
+                    stream++;
                 } else {
-                    v2++;
+                    skinVtx++;
                 }
-                if (has & VTX_POSITION) {
-                    ((f32 *)q)[0] = v2->pos[0];
-                    ((f32 *)q)[1] = v2->pos[1];
-                    ((f32 *)q)[2] = v2->pos[2];
-                    ((u32 *)q)[3] = k < 2 ? 0x8000 : 0;
-                    q += 0x10;
-                }
-                if (has & VTX_NORMAL) {
-                    ((f32 *)q)[0] = v2->nrm[0];
-                    ((f32 *)q)[1] = v2->nrm[1];
-                    ((f32 *)q)[2] = v2->nrm[2];
-                    ((u32 *)q)[3] = sign == 0 ? 0x3F800000 : 0xBF800000;
-                    q += 0x10;
-                }
-                if (has & VTX_COLOUR) {
-                    c = v2->col;
-                    ((f32 *)q)[0] = flPS2HalfColorSub((c >> 16) & 0xFF, (g->render_state & 0xF00) != 0);
-                    ((f32 *)q)[1] = flPS2HalfColorSub((c >> 8) & 0xFF, (g->render_state & 0xF00) != 0);
-                    ((f32 *)q)[2] = flPS2HalfColorSub(c & 0xFF, (g->render_state & 0xF00) != 0);
-                    ((f32 *)q)[3] = flPS2HalfColorSub((c >> 24) & 0xFF, 0);
-                    q += 0x10;
-                }
-                if (has & VTX_UV) {
-                    ((f32 *)q)[0] = v2->uv[0];
-                    ((f32 *)q)[1] = v2->uv[1];
-                    ((u32 *)q)[2] = 0x3F800000;
-                    ((u32 *)q)[3] = 0;
-                    if (g->flag & MODEL_SCALE_UV) {
-                        ((f32 *)q)[0] *= flPS2FrameTexScaleX;
-                        ((f32 *)q)[1] *= flPS2FrameTexScaleY;
+                if (bits & VTX_POSITION) {
+                    ((f32 *)out)[0] = skinVtx->pos[0];
+                    ((f32 *)out)[1] = skinVtx->pos[1];
+                    ((f32 *)out)[2] = skinVtx->pos[2];
+                    if (j < 2) {
+                        ((u32 *)out)[3] = 32768;
+                    } else {
+                        ((u32 *)out)[3] = 0;
                     }
-                    q += 0x10;
+                    out += 16;
                 }
-                if ((has & VTX_BONES) && (has & VTX_WEIGHTS)) {
-                    u32 *mq = (u32 *)q;
-                    f32 *wq = (f32 *)((u128 *)q + 1);   /* the next quadword: the weights */
-
-                    c = v2->bones;
-                    bone[0] = (c >> 24) & 0xFF;
-                    bone[1] = (c >> 16) & 0xFF;
-                    bone[2] = (c >> 8) & 0xFF;
-                    bone[3] = c & 0xFF;
-                    c = v2->weights;
-                    weight[0] = (c >> 24) & 0xFF;
-                    weight[1] = (c >> 16) & 0xFF;
-                    weight[2] = (c >> 8) & 0xFF;
-                    weight[3] = c & 0xFF;
-                    ((u128 *)q)[0] = U128_ZERO;
-                    ((u128 *)q)[1] = U128_ZERO;
-                    q += 0x20;
-                    switch (type) {
-                    case MESH_SKIN_ONE_BONE:
-                        mq[0] = (s32)(vp->bones->base + bone[0]);
-                        g->matrix_use_flag |= 1 << bone[0];
-                        mq[1] = (s32)(vp->bones->base + vp->bones->off) + bone[0] * vp->bones->size;
-                        ((u32 *)wq)[0] = 0x42C80000; /* 100.0f */
+                if (bits & VTX_NORMAL) {
+                    ((f32 *)out)[0] = skinVtx->nrm[0];
+                    ((f32 *)out)[1] = skinVtx->nrm[1];
+                    ((f32 *)out)[2] = skinVtx->nrm[2];
+                    if (toggle == 0) {
+                        ((f32 *)out)[3] = 1.0f;
+                    } else {
+                        ((f32 *)out)[3] = -1.0f;
+                    }
+                    out += 16;
+                }
+                if (bits & VTX_COLOUR) {
+                    if (!(entry->render_state & 0xF00)) {
+                        ((f32 *)out)[0] = flPS2HalfColorSub((skinVtx->col >> 16) & 0xFF, 0);
+                        ((f32 *)out)[1] = flPS2HalfColorSub((skinVtx->col >> 8) & 0xFF, 0);
+                        ((f32 *)out)[2] = flPS2HalfColorSub(skinVtx->col & 0xFF, 0);
+                    } else {
+                        ((f32 *)out)[0] = flPS2HalfColorSub((skinVtx->col >> 16) & 0xFF, 1);
+                        ((f32 *)out)[1] = flPS2HalfColorSub((skinVtx->col >> 8) & 0xFF, 1);
+                        ((f32 *)out)[2] = flPS2HalfColorSub(skinVtx->col & 0xFF, 1);
+                    }
+                    ((f32 *)out)[3] = flPS2HalfColorSub((skinVtx->col >> 24) & 0xFF, 0);
+                    out += 16;
+                }
+                if (bits & VTX_UV) {
+                    lastQw = (u32 *)out;
+                    ((f32 *)out)[0] = skinVtx->uv[0];
+                    ((f32 *)out)[1] = skinVtx->uv[1];
+                    ((f32 *)out)[2] = 1.0f;
+                    ((u32 *)out)[3] = 0;
+                    out += 16;
+                    if (entry->flag & MODEL_SCALE_UV) {
+                        ((f32 *)lastQw)[0] = ((f32 *)lastQw)[0] * flPS2FrameTexScaleX;
+                        ((f32 *)lastQw)[1] = ((f32 *)lastQw)[1] * flPS2FrameTexScaleY;
+                    }
+                }
+                if ((bits & VTX_BONES) && (bits & VTX_WEIGHTS)) {
+                    lastQw = (u32 *)out;
+                    weightOut = (f32 *)(out + 16);
+                    out += 32;
+                    boneIdx[0] = (skinVtx->bones >> 24) & 0xFF;
+                    boneIdx[1] = (skinVtx->bones >> 16) & 0xFF;
+                    boneIdx[2] = (skinVtx->bones >> 8) & 0xFF;
+                    boneIdx[3] = skinVtx->bones & 0xFF;
+                    boneWt[0] = (skinVtx->weights >> 24) & 0xFF;
+                    boneWt[1] = (skinVtx->weights >> 16) & 0xFF;
+                    boneWt[2] = (skinVtx->weights >> 8) & 0xFF;
+                    boneWt[3] = skinVtx->weights & 0xFF;
+                    *(u128 *)lastQw = 0;
+                    *(u128 *)weightOut = 0;
+                    switch (lastB) {
+                    case 0:
+                        lastQw[0] = (u32)&(info->bones)->base[boneIdx[0]];
+                        entry->matrix_use_flag |= 1 << boneIdx[0];
+                        lastQw[1] = (u32)&(info->bones)->base[(info->bones)->off] + boneIdx[0] * (info->bones)->size;
+                        weightOut[0] = 100.0f;
                         break;
-                    case MESH_SKIN_FOUR_BONES:
-                        for (b = 0; b < 4; b++) {
-                            mq[b] = (s32)(vp->bones->base + bone[b]);
-                            g->matrix_use_flag |= 1 << bone[b];
-                            wq[b] = weight[b] / 255.0f;
+                    case 1:
+                        for (k = 0; k < 4; k++) {
+                            lastQw[k] = (u32)&(info->bones)->base[boneIdx[k]];
+                            entry->matrix_use_flag |= 1 << boneIdx[k];
+                            weightOut[k] = boneWt[k] / 255.0f;
                         }
                         break;
                     }
                 }
                 break;
             }
-            sign ^= 1;
+            toggle ^= 1;
         }
     }
-    if (n != 0) {
-        END_BATCH();
+    if (cnt != 0) {
+        w = (u32 *)flPS2VIF1CodeAddUnpackr((u128 *)unpackPos, step >> 4, 0);
+        switch (lastB) {
+        case 0:
+            w[0] = 1;
+            break;
+        case 1:
+            w[0] = 2;
+            break;
+        }
+        w[1] = ((nreg << 4) * (cnt + 2) >> 4) + 1;
+        ((u64 *)w)[1] = 0;
+        ((u64 *)w)[2] = GIF_TAG(cnt, prim, nreg);
+        w[6] = regs;
+        w[7] = 0;
+        out = (u32)flPS2VIF1CodeAddMscnt((u128 *)out);
     }
-    END_CHAIN(lastIdx);
-    if (g->model_size != q - base) {
-        flLogOut(gMeshSizeMismatchMsg, base, q, g->model_size);
+    if (tag == starts[lastA]) {
+        flPS2DmaAddRetTag((u128 *)tag, ((out - tag) >> 4) - 1, 0, 0);
+        offs[lastA] = tag - base;
+    } else {
+        walk = (u32 *)starts[lastA];
+        do {
+            switch (walk[0] & DMA_TAG_ID) {
+            case DMA_CNT:
+            case DMA_NEXT:
+                walk = (u32 *)((u8 *)walk + ((walk[0] & 0xFFFF) + 1) * 16);
+                break;
+            case DMA_RET:
+                flPS2DmaAddNextTag((u128 *)walk, walk[0] & 0xFFFF, (u128 *)tag, 0, 0);
+                walk = NULL;
+                break;
+            }
+        } while (walk != NULL);
+        flPS2DmaAddRetTag((u128 *)tag, ((out - tag) >> 4) - 1, 0, 0);
+    }
+    if (entry->model_size != out - base) {
+        flLogOut("A = %x B = %x, %x @flPS2ConvClayData", base, out, entry->model_size);
     }
 }
 #endif

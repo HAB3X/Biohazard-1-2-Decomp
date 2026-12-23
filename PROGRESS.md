@@ -9,7 +9,7 @@ partly decompiled; its code is reproduced as it is, with nothing bypassed or cha
 | Game | Functions | Hand-written | Matching | Left |
 |---|---|---|---|---|
 | File 1 | 14,646 | 156 | 14,011 (96.7%) | 479 |
-| File 2 | 15,624 | 160 | 14,296 (92.4%) | 1,168 |
+| File 2 | 15,624 | 160 | 14,297 (92.5%) | 1,167 |
 
 Hand-written functions were never C (Sony's kernel call stubs, kernel-register routines, the start code).
 They're counted apart: percentages are of the other functions, so 100% can be reached.
@@ -24,7 +24,7 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 | nethttp | HTTPS library | 1,547 / 1,552 (99.7%) | 5 | 1,547 / 1,552 (99.7%) | 5 | 0 / 0 |
 | single | offline mode | 324 / 329 (98.5%) | 5 | 343 / 348 (98.6%) | 5 | 0 / 0 |
 | submain | helper code | 180 / 190 (94.7%) | 10 | 181 / 191 (94.8%) | 10 | 0 / 0 |
-| demo | title and demo screens | 166 / 172 (96.5%) | 6 | 300 / 312 (96.2%) | 12 | 0 / 0 |
+| demo | title and demo screens | 166 / 172 (96.5%) | 6 | 301 / 312 (96.5%) | 11 | 0 / 0 |
 | netaq | network extras | 67 / 68 (98.5%) | 1 | 70 / 72 (97.2%) | 2 | 0 / 0 |
 | netdnas | DNAS online disc check (Sony) | 28 / 29 (96.6%) | 1 | 32 / 33 (97.0%) | 1 | 0 / 0 |
 | insdnas | DNAS installer (Sony, File 2) | 0 / 0 (—) | 0 | 6 / 9 (66.7%) | 3 | 0 / 0 |
@@ -33,7 +33,7 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 
 | Kind | File 1 matching | File 1 left | File 2 matching | File 2 left | Hand-written (File 1 / File 2) |
 |---|---|---|---|---|---|
-| Capcom game code | 8,899 / 9,320 (95.5%) | 421 | 9,101 / 10,203 (89.2%) | 1,102 | 2 / 4 |
+| Capcom game code | 8,899 / 9,320 (95.5%) | 421 | 9,102 / 10,203 (89.2%) | 1,101 | 2 / 4 |
 | CRI ADX and Sofdec | 2,860 / 2,892 (98.9%) | 32 | 2,862 / 2,895 (98.9%) | 33 | 0 / 0 |
 | HTTPS library | 1,547 / 1,552 (99.7%) | 5 | 1,547 / 1,552 (99.7%) | 5 | 0 / 0 |
 | Sony runtime libraries | 642 / 662 (97.0%) | 20 | 640 / 660 (97.0%) | 20 | 154 / 156 |

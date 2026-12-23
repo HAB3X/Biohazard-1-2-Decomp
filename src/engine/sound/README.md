@@ -157,7 +157,7 @@ Drafts that do not match the game yet: `sending_req`.
 | `service_room_sound_retrigger` | Runs one looping room sound: plays it, then replays it at fixed intervals until it is cleared |
 | `is_owner_active` | Returns 1 when the actor the reference names exists and is not hidden or disabled: 0 when it is missing, has status bit 8 set (types 0 and 1), or has ... |
 
-Drafts that do not match the game yet: `pad_sound_data_to_16_bytes`, `offset_to_pointer`, `merge_sound_bank_metadata`.
+Drafts that do not match the game yet: `merge_sound_bank_metadata`.
 
 ### [sebank_f2.c](sebank_f2.c)
 

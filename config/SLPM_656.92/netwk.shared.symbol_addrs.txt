@@ -1568,6 +1568,7 @@ kbd_insert = 0x005A24E0; // type:func
 sk_yn_check = 0x005A25A0; // type:func
 sk_set_yn_kigou_f = 0x005A25D0; // type:func
 sk_yn_kigou_func = 0x005A2630; // type:func
+kbd_disp_input = 0x005A2680; // type:func
 Lb_mix_init_member = 0x005A2CA0; // type:func
 // src: BEHAVIOUR same file: moves on to the next of the chat window's 50 lines, dropping the oldest
 advance_chat_window_line = 0x005A2F80; // type:func

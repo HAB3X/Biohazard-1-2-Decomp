@@ -221,7 +221,8 @@ typedef struct {
     u8 unk20[4];
     s32 points;             /* 0x024 */
     s32 top;                /* 0x028: sel's page of 16 */
-    u8 unk2C[0x34 - 0x2C];
+    s32 unk2C;
+    u8 unk30[4];
     s32 countEnd;           /* 0x034: where the count stops */
     s32 speed;              /* 0x038: how fast it falls */
     u8 unk3C[0x4C - 0x3C];

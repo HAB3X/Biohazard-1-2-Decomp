@@ -1034,6 +1034,156 @@ f32 Score_GetTimeFactor(u8 mode, u8 k) {
 }
 
 #ifndef VERSION_F2
+#ifdef NON_MATCHING   /* first draft (six-sweep s4, ng-D; landed by big-noc): 385 of 385 instructions; registers in the
+   second loop (i, okGroup, the compiler's i*20) and the third (i, j, anyAll, two address temporaries) */
+/* Fills the got list (D_0035D370) at the end of a game from the system save: the descriptions seen in whole groups,
+   which characters and record slots have results in each scenario, the items found, the points held and the
+   character played; then adds the documents these show.
+   File 1 only. */
+void func_0034D9C0(void) {
+    u16 scenariosAny;
+    u16 scenariosC;
+    u16 scenariosFull;
+    u16 scenariosB;
+    u16 scenariosD;
+    u16 anyC;
+    u16 anyD;
+    u16 full;
+    u16 anyB;
+    s32 slot;
+    u16 *q;
+    u8 ok;
+    u8 all;
+    SaveRecord *r0;
+    SaveRecord *r1;
+    s32 j;
+    u8 okGroup;
+    s32 bit;
+    u16 anyAll;
+    s32 i;
+    s32 n;
+    u16 any;
+    u16 id;
+    FoundItemGoal *e;
+    u16 perSlot[9];
+
+    memset(D_0035D370, 0, 0x74);
+    D_0035D370[0] = 1;
+    D_0035D370[1] = gSystemSave.unk4[0x19];
+    D_0035D370[2] = gSystemSave.unk4[0x1A];
+    for (i = 0; i < 11; i++) {
+        q = D_00359E90[i];
+        ok = 1;
+        for (; (n = *q) != 0xFFFF; q++) {
+            if (!(gSystemSave.unk24[0][(u16)n / 32] & (1 << (n % 32)))) {
+                ok = 0;
+                break;
+            }
+        }
+        D_0035D370[3 + i] = ok;
+    }
+    all = 1;
+    for (i = 0; i <= 12; i++) {
+        okGroup = 1;
+        for (j = 1; j <= 20; j++) {
+            bit = j + i * 20 - 1;
+            if (!(gSystemSave.unk24[0][bit / 32] & (1 << (bit % 32)))) {
+                okGroup = 0;
+                all = 0;
+                break;
+            }
+        }
+        D_0035D370[0xE + i] = okGroup;
+    }
+    D_0035D370[0x73] = all;
+    scenariosAny = scenariosC = scenariosFull = scenariosB = scenariosD = 0;
+    memset(perSlot, 0, 0x10);
+    slot = 0;
+    for (i = 0; i < 5; i++) {
+        anyAll = anyC = anyD = full = anyB = 0;
+        r0 = &gSystemSave.file[0].record[i];
+        r1 = &gSystemSave.file[1].record[i];
+        for (j = 0; j < 9; j++) {
+            any = r0->count[j][0] | r0->count[j][1] | r0->count[j][2] | r0->count[j][3] | r1->count[j][0] |
+                  r1->count[j][1] | r1->count[j][2] | r1->count[j][3];
+            if (any != 0 && j < 8) {
+                D_0035D370[0x1B + slot] = 1;
+                full++;
+                perSlot[j]++;
+            }
+            anyAll |= any;
+            anyC |= r0->count[j][2] | r1->count[j][2];
+            anyD |= r0->count[j][3] | r1->count[j][3];
+            anyB |= r0->count[j][1] | r1->count[j][1];
+            if (j < 8) {
+                slot++;
+            }
+        }
+        if (full >= 8) {
+            scenariosFull++;
+        }
+        if (anyAll) {
+            D_0035D370[0x43 + i] = 1;
+            scenariosAny++;
+        }
+        if (anyC) {
+            D_0035D370[0x48 + i] = 1;
+            scenariosC++;
+        }
+        if (anyD) {
+            D_0035D370[0x4D + i] = 1;
+            scenariosD++;
+        }
+        if (anyB) {
+            scenariosB++;
+        }
+    }
+    if (scenariosAny >= 5) {
+        D_0035D370[0x52] = 1;
+    }
+    if (scenariosC >= 5) {
+        D_0035D370[0x53] = 1;
+    }
+    if (scenariosB >= 5) {
+        D_0035D370[0x5E] = 1;
+    }
+    if (scenariosD >= 5) {
+        D_0035D370[0x72] = 1;
+    }
+    if (scenariosFull) {
+        if (scenariosFull >= 5) {
+            D_0035D370[0x55] = 1;
+        } else {
+            D_0035D370[0x54] = 1;
+        }
+    }
+    for (i = 0; i < 8; i++) {
+        if (perSlot[i] >= 3) {
+            D_0035D370[0x56 + i] = 1;
+        }
+    }
+    D_0035D370[0x60] = are_all_items_found();
+    D_0035D370[0x5F] = 0;
+    if ((u32)D_00389654[0] >= 3000) {
+        D_0035D370[0x61] = 1;
+    }
+    if ((u32)D_00389654[0] >= 500) {
+        D_0035D370[0x62] = 1;
+    }
+    for (e = D_00359EC0; (id = e->id) != 0xFFFF; e++) {
+        if (gSystemSave.itemBits[e->scenario][e->bit >> 5] & (1 << (e->bit & 0x1F))) {
+            D_0035D370[id] = 1;
+        }
+    }
+    if (D_00389698[1] & 0x800) {
+        D_0035D370[0x6A + D_00477968[gGamePlayerNo[0] * 0x10E0]] = 1;
+    }
+    add_found_documents_to_save();
+}
+#endif
+#endif
+
+#ifndef VERSION_F2
 /* Finds the documents the items got show, flags in D_003896A8 the ones new to the system save, and
    adds them to it.
    File 1 only. */
