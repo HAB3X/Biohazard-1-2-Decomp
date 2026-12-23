@@ -823,3 +823,5 @@ gOfflineGameplaySlots = 0x0084DFD0;
 gItemsGivenCount = 0x00389690;
 // src: BEHAVIOUR 12-byte records by NPC model id, ended by id 999: NpcRecord_FindIndex and find_npc_model_name_index search it, initialize_custom_actor reads it (read-names)
 gNpcIdRecords = 0x00358F00;
+// src: BEHAVIOUR the scenario's world state (include/world_state.h WorldState, one layout per game, sized 0x1254 / 0x1324): flag banks, claims, the players' places, room variants and states, the enemy groups' areas, types and models, who set each event flag, the files found; clear_two_scene_state_blocks clears it with gGame, the suspend save keeps its first 0xC0 bytes (layouts2)
+gWorldState = 0x0048AC10;

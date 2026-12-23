@@ -4159,7 +4159,8 @@ D_00489810 = 0x0048E870;
 D_0048A010 = 0x0048F070;
 D_0048A012 = 0x0048F072;
 D_0048ABD0 = 0x0048FE30;
-D_0048AC10 = 0x0048FE70;
+// src: BEHAVIOUR the scenario's world state (include/world_state.h WorldState, one layout per game, sized 0x1254 / 0x1324): flag banks, claims, the players' places, room variants and states, the enemy groups' areas, types and models, who set each event flag, the files found; clear_two_scene_state_blocks clears it with gGame, the suspend save keeps its first 0xC0 bytes (layouts2)
+gWorldState = 0x0048FE70;
 D_0048AC90 = 0x0048FEF0;
 D_0048ACD0 = 0x0048FF30;
 // src: BEHAVIOUR one bit per event number, tested and set

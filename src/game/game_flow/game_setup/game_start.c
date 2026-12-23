@@ -97,7 +97,7 @@ void Players_SetUpFromBootInfo(void) {
    claim owner arrays.
    File 2: sets up the players from the boot information too (Players_SetUpFromBootInfo), then Talk_ResetAll and
    Claim_ClearOwners, clears three bytes (D_24AF3C) and writes three values at addresses that have no
-   name yet: the byte 0x4912D6 is set to 1, the byte 0x490104 to 0xFF, and the half-word 0x3137BA gets the byte at
+   name yet: the byte 0x4912D6 is set to 1, WorldState.speechPlayed to 0xFF, and the half-word 0x3137BA gets the byte at
    0x308073.
    File 2 only. */
 #ifdef VERSION_F2
@@ -111,7 +111,7 @@ void Game_InitSession(void) {
         D_24AF3C[i] = 0;
     }
     (*(u8 *)0x4912D6) = 1;
-    (*(u8 *)0x490104) = 0xFF;
+    gWorldState.speechPlayed = 0xFF;
     Claim_ClearOwners();
     (*(u16 *)0x3137BA) = (*(u8 *)0x308073);
 }

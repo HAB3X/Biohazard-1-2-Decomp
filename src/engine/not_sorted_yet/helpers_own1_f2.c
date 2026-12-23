@@ -396,8 +396,8 @@ void Results_AddToSystemSave(u8 block) {
         save->player[block].unk950[gPlayers[gGame.playerNo].unkB98] =
             FROM_0_TO(save->player[block].unk950[gPlayers[gGame.playerNo].unkB98], 9999);
     }
-    for (i = 0; i < D_0048AC10.factCount; i++) {
-        u16 id = D_0048AC10.facts[i];
+    for (i = 0; i < gWorldState.fileCount; i++) {
+        u16 id = gWorldState.files[i];
 
         save->facts[id / 32] |= 1 << (id % 32);
     }

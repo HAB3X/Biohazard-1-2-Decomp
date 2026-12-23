@@ -397,7 +397,7 @@ void func_005542A0(FlagFx *e) {
         e->wait--;
         return;
     }
-    if (((u32 *)D_0048AC10.unk0)[e->index >> 5] & (1 << (e->index & 0x1F))) {
+    if (gWorldState.flags[e->index >> 5] & (1 << (e->index & 0x1F))) {
         e->flags |= 1;
         Shot_HideAndFree(e);
     }

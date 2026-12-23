@@ -1,6 +1,6 @@
 # What is left to do
 
-**1,535 functions are unfinished: 426 in File 1 and 1,109 in File 2.** 385 of them have C to start from: a draft, or the other game's version. A function both games use counts once for each.
+**1,535 functions are unfinished: 426 in File 1 and 1,109 in File 2.** 386 of them have C to start from: a draft, or the other game's version. A function both games use counts once for each.
 
 **The game's own code is open to everyone.** Pick anything below, open an issue that names it so that nobody does it
 twice, and follow [Decompiling a function](DECOMPILING.md).
@@ -35,15 +35,15 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Game: combat | [6](unfinished/file1.md#game-combat) | [10](unfinished/file2.md#game-combat) | 9 | 25 | 72% |
 | Game: effects | [6](unfinished/file1.md#game-effects) | [12](unfinished/file2.md#game-effects) | 4 | 115 | 24% |
 | Game: enemies | [90](unfinished/file1.md#game-enemies) | [205](unfinished/file2.md#game-enemies) | 35 | 2,280 | 47% |
-| Game: game flow | [16](unfinished/file1.md#game-game-flow) | [28](unfinished/file2.md#game-game-flow) | 14 | 214 | 37% |
+| Game: game flow | [16](unfinished/file1.md#game-game-flow) | [28](unfinished/file2.md#game-game-flow) | 14 | 214 | 38% |
 | Game: items | [13](unfinished/file1.md#game-items) | [21](unfinished/file2.md#game-items) | 7 | 243 | 50% |
-| Game: not sorted yet | [73](unfinished/file1.md#game-not-sorted-yet) | [156](unfinished/file2.md#game-not-sorted-yet) | 47 | 782 | 34% |
+| Game: not sorted yet | [73](unfinished/file1.md#game-not-sorted-yet) | [156](unfinished/file2.md#game-not-sorted-yet) | 47 | 782 | 35% |
 | Game: other characters | [1](unfinished/file1.md#game-other-characters) | [14](unfinished/file2.md#game-other-characters) | 4 | 233 | 36% |
 | Game: partner ai | [3](unfinished/file1.md#game-partner-ai) | [3](unfinished/file2.md#game-partner-ai) | 6 | 303 | 62% |
-| Game: player | [91](unfinished/file1.md#game-player) | [379](unfinished/file2.md#game-player) | 60 | 1,417 | 33% |
+| Game: player | [91](unfinished/file1.md#game-player) | [379](unfinished/file2.md#game-player) | 60 | 1,417 | 34% |
 | Game: rooms | [19](unfinished/file1.md#game-rooms) | [48](unfinished/file2.md#game-rooms) | 30 | 277 | 27% |
-| Game: scripts | [11](unfinished/file1.md#game-scripts) | [67](unfinished/file2.md#game-scripts) | 10 | 511 | 39% |
-| Game: sound | 0 | [15](unfinished/file2.md#game-sound) | 0 | 42 | 57% |
+| Game: scripts | [11](unfinished/file1.md#game-scripts) | [67](unfinished/file2.md#game-scripts) | 10 | 511 | 41% |
+| Game: sound | 0 | [15](unfinished/file2.md#game-sound) | 0 | 42 | 60% |
 | Game: talk | [2](unfinished/file1.md#game-talk) | [10](unfinished/file2.md#game-talk) | 4 | 148 | 48% |
 | Game: weapons | 0 | [3](unfinished/file2.md#game-weapons) | 0 | 20 | 10% |
 | Engine: drawing | [7](unfinished/file1.md#engine-drawing) | [7](unfinished/file2.md#engine-drawing) | 14 | 178 | 70% |
@@ -51,10 +51,10 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Engine: memory cards | 0 | [1](unfinished/file2.md#engine-memory-cards) | 1 | 85 | 93% |
 | Engine: models and animation | [4](unfinished/file1.md#engine-models-and-animation) | [5](unfinished/file2.md#engine-models-and-animation) | 9 | 284 | 72% |
 | Engine: movies | [1](unfinished/file1.md#engine-movies) | [1](unfinished/file2.md#engine-movies) | 2 | 51 | 25% |
-| Engine: not sorted yet | 0 | [3](unfinished/file2.md#engine-not-sorted-yet) | 0 | 197 | 41% |
+| Engine: not sorted yet | 0 | [3](unfinished/file2.md#engine-not-sorted-yet) | 1 | 197 | 41% |
 | Engine: pictures and textures | [1](unfinished/file1.md#engine-pictures-and-textures) | [1](unfinished/file2.md#engine-pictures-and-textures) | 2 | 79 | 97% |
 | Engine: sound | [2](unfinished/file1.md#engine-sound) | [2](unfinished/file2.md#engine-sound) | 3 | 112 | 73% |
-| Engine: starting up | [3](unfinished/file1.md#engine-starting-up) | [1](unfinished/file2.md#engine-starting-up) | 4 | 328 | 51% |
+| Engine: starting up | [3](unfinished/file1.md#engine-starting-up) | [1](unfinished/file2.md#engine-starting-up) | 4 | 328 | 52% |
 | Engine: text | [1](unfinished/file1.md#engine-text) | [1](unfinished/file2.md#engine-text) | 2 | 117 | 53% |
 | Menus: character select | [2](unfinished/file1.md#menus-character-select) | 0 | 2 | 25 | 16% |
 | Menus: collection | [2](unfinished/file1.md#menus-collection) | [8](unfinished/file2.md#menus-collection) | 10 | 272 | 31% |
@@ -77,7 +77,7 @@ to understand the game.
 
 A shared function that both games build counts once under *Finished C*.
 
-Over the whole game: 6,049 of the games' own 12,183 finished functions are readable (49.7%).
+Over the whole game: 6,070 of the games' own 12,183 finished functions are readable (49.8%).
 
 To search this list on your own computer, without a disc: `python3 -I tools/todo.py enemies`.
 

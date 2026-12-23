@@ -148,7 +148,7 @@ void Job_SlideModelSlotPair(Job *j) {
         Job_Clear(j);
         return;
     }
-    if (((u32 *)&D_0048AC10)[a->stop >> 5] & (1 << (a->stop & 0x1F))) {
+    if (gWorldState.flags[a->stop >> 5] & (1 << (a->stop & 0x1F))) {
         Render_ClearUpperMaskBit(a->mask);
         PlayerFlag_Put(a->flag, 0, j->player);
         for (i = 0; i < 2; i++) {

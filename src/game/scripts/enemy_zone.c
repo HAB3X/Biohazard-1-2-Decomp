@@ -51,7 +51,7 @@ s32 Scr_SetFlagWhenEnemiesInZone(u32 *args) {
         if (scene == 0) {
             EvFlag_PutAsOurs(flag, 1);
         } else {
-            ((u32 *)&D_0048AC10)[flag >> 5] |= 1 << (flag & 0x1F);
+            gWorldState.flags[flag >> 5] |= 1 << (flag & 0x1F);
         }
     }
     return 0;

@@ -247,7 +247,7 @@ s32 run_results_screen(void) {
         }
         D_0048AEA9[0] = 8;
         for (i = 7; i >= 0; i--) {
-            D_0048AC10[0x11F2 / 2 + i] = i;
+            gWorldState.files[i] = i;
         }
     }
     switch (gSglText->state) {

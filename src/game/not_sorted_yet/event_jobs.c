@@ -97,7 +97,7 @@ void Job_RandomSoundEvent(Job *job) {
         break;
     case 1:
         n = job->args[1];
-        if ((1 << (n & 0x1F)) & ((u32 *)&D_0048AC10)[n >> 5]) {
+        if ((1 << (n & 0x1F)) & gWorldState.flags[n >> 5]) {
             r = random_number(1) % 16;
             if (r == 1) {
                 job->step++;

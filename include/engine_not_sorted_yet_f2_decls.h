@@ -9,6 +9,11 @@
 #include "model.h"
 #include "object.h"
 
+/* The same table as WorldState.area, reached by its own address (the original does both, as File 1 does with
+   D_0048B7B0 and WorldState.area[2]). */
+extern u16 D_00490810[4][0x80];
+extern u8 D_0024AF3C[3];    /* by group - 1: 1 when the group's area changed */
+s32 Enemy_IsTypeAllowed(s32 id);
 extern char D_0035F850[];
 void start_timed_text(s32 n);
 extern s32 Ingame_RenderFrameF2[];

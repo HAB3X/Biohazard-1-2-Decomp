@@ -19,7 +19,6 @@
 #include "game_enemies_placement_file_types.h"
 
 
-#define D_00491192 (*(u8 *)0x491192)
 
 extern s32 D_24AFA8; /* the list's last */
 extern s32 gEnemyList; /* the list of things */
@@ -64,10 +63,10 @@ void Enemy_MarkBeatenSets(void) {
     for (i = 0; i < count; i++) {
         row = &gEnemySets[i];
         id = row->flag;
-        word = ((u32 *)&D_0048AC10)[(id >> 5) + 0x42D];
+        word = gWorldState.setFlags[id >> 5];
         if (word & (1 << (id & 0x1F))) {
             if (row->hp <= 0 || (row->dead & 1)) {
-                D_00491192 |= (1 << row->unk5B[3]) & 0xFF;
+                gWorldState.goneSetBits |= (1 << row->unk5B[3]) & 0xFF;
             }
         }
     }

@@ -357,11 +357,6 @@ typedef struct {
     u8 padBA4[VER(0x10E0, 0x1100) - VER(0xBA4, 0xBBC)];
 } PlayerRecord;
 
-/* The game's saved state, as far as the list of files found. */
-typedef struct {
-    u8 pad0[0x11F2];
-    u16 files[1];       /* 0x11F2 (D_0048BE02) */
-} GameFlags;
 
 /* The item message window's state (gMapScreen). */
 typedef struct {

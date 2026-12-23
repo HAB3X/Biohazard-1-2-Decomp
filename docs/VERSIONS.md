@@ -195,9 +195,9 @@ Each `#if` in the games' own code that asks about one release (not only about Fi
 |---|---|---|---|
 | include/alpha_hunter_actions.h:55 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `pad550` |
 | include/character.h:233 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `SIZE_CHECK(Character, 0x10F0);` |
-| include/enemy.h:248 | `#elif defined(VERSION_F1_PAL)` | File 1 PAL | `unk_B1C` |
-| include/enemy.h:527 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `unkD7E` |
-| include/enemy.h:546 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `SIZE_CHECK(Enemy, 0xDB0);` |
+| include/enemy.h:216 | `#elif defined(VERSION_F1_PAL)` | File 1 PAL | `unk_B1C` |
+| include/enemy.h:495 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `unkD7E` |
+| include/enemy.h:514 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `SIZE_CHECK(Enemy, 0xDB0);` |
 | include/giant_spider.h:15 | `#if defined(VERSION_F2) \|\| defined(VERSION_F1_PAL)` | File 1 PAL, File 2 JP, File 2 US, File 2 PAL | `pad0` |
 | include/leechman.h:14 | `#if defined(VERSION_F2) \|\| defined(VERSION_F1_PAL)` | File 1 PAL, File 2 JP, File 2 US, File 2 PAL | `pad0` |
 | include/message_cue.h:114 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `palB38` |
@@ -209,7 +209,7 @@ Each `#if` in the games' own code that asks about one release (not only about Fi
 | include/rusted_rods.h:20 | `#if defined(VERSION_F2) \|\| defined(VERSION_F1_PAL)` | File 1 PAL, File 2 JP, File 2 US, File 2 PAL | `pad44` |
 | include/severed_arms.h:10 | `#if defined(VERSION_F2) \|\| defined(VERSION_F1_PAL)` | File 1 PAL, File 2 JP, File 2 US, File 2 PAL | `pad0` |
 | include/ver.h:9 | `#elif defined(VERSION_F1_PAL) && defined(PAL_ENEMY_VER)` | File 1 PAL? | `#define VER(f1, f2) ((f1) > 0xB1C && (f1) < 0xD90 ? (f1) + 0` |
-| src/game/player/player_4.c:996 | `#ifdef VERSION_F2_PAL` | File 2 PAL | `state`, `operation`, `targetRoom`, `delaySeconds` |
+| src/game/player/player_4.c:989 | `#ifdef VERSION_F2_PAL` | File 2 PAL | `state`, `operation`, `targetRoom`, `delaySeconds` |
 
 ## Functions and tables for some regions only
 

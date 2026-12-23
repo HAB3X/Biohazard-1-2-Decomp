@@ -11,7 +11,6 @@
 #include "gamedecl.h"
 #include "batch_gameplay_step.h"
 
-extern u32 D_0048AC10[];
 extern u32 D_0048ACD0[];
 
 
@@ -29,12 +28,12 @@ s32 Script_IfFlagMain(u32 *args) {
 
     gScript.ifDepth[(u8)gScript.cur]++;
     if (v != 0) {
-        if (((1 << (n & 0x1F)) & D_0048AC10[n >> 5]) == 0) {
+        if (((1 << (n & 0x1F)) & gWorldState.flags[n >> 5]) == 0) {
             Script_SkipFalseIf();
             return 2;
         }
     } else {
-        if ((1 << (n & 0x1F)) & D_0048AC10[n >> 5]) {
+        if ((1 << (n & 0x1F)) & gWorldState.flags[n >> 5]) {
             Script_SkipFalseIf();
             return 2;
         }

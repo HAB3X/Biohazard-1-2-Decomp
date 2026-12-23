@@ -177,7 +177,7 @@ s8 choose_weighted_admitted_room_node(DrawObjFull *obj, s32 not, s32 room, s32 c
     n = 0;
     total = 0;
     base = gPartnerRooms[room].places;
-    rv = &D_0048AC10.roomVariant[room];
+    rv = &gWorldState.roomVariant[room];
     np = &gPartnerRooms[room].nplaces;
     for (p = base, i = 0; i < *np; i++, p++) {
         if (p->used != 0) {

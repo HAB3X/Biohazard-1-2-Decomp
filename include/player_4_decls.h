@@ -4,6 +4,7 @@
 
 #include "common.h"
 #include "npc.h"
+#include "world_state.h"
 
 extern u8 D_006D5820[];
 extern u8 D_006D5920[];
@@ -51,14 +52,6 @@ typedef struct {
     u8 unk18[4];
 } Mark;
 typedef struct {
-    u8 unk0[0x210];
-    u8 owner[0x10];
-    s16 timer[0x10];
-    s16 unk240[0x10];
-    u8 unk260[0x3A4 - 0x260];
-    u16 rooms[0x40][6];
-} SceneData210;
-typedef struct {
     u8 unk0[VER(0x4700, 0x4F00)];
     s16 sw[VER(0x18, 0x20)];
 } RoomSwitches;
@@ -96,7 +89,6 @@ typedef struct {
     u8 unk34[0x78 - 0x34];
 } ActorRec;
 extern Mark gRoomEntityRegistry[0x40];
-extern SceneData210 D_0048AC10;
 extern RoomSwitches D_00470090;
 extern Rec3614F0 gNpcRecords[];
 extern EnemySetRoom gEnemySets[];

@@ -11,7 +11,6 @@
 #include "message.h"
 #include "gamedecl.h"
 #include "room_change_decls.h"
-#include "game_game_flow_room_change_types.h"
 #include "shared_types.h"
 #include "src/game/game_flow/room_change/game_phases.h"
 

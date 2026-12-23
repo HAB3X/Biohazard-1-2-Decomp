@@ -14,6 +14,8 @@
 #include "online_connection_decls.h"
 #include "src/game/game_flow/room_change/game_phases.h"
 #include "engine_not_sorted_yet_f2_decls.h"
+#include "enemy.h"
+#include "enemy_hit.h"
 s32 flReloadTexture(s32, s32 *);
 
 s32 ADXF_OpenAfs(s32, s32);
@@ -28,7 +30,6 @@ extern s32 gCurrentUpdatePatch[];
 extern s32 gCurrentUpdatePatchWork[];
 extern s32 gCurrentUpdatePatchInfo[];
 extern s32 D_003160B0[];
-extern s32 gRoomEnemyKinds[];
 extern s32 flFMS[];
 s32 fmsAllocMemory(s32 *, s32, s32);
 s32 find_archive_member_index_by_name(void *, s32);
@@ -144,19 +145,92 @@ s32 pad0_is_dualshock2(void) {
     return 0;
 }
 
-/* Clears five session values and fills a 0x600-byte table with 0xFF.
+/* Forgets the area each enemy group's kinds were collected for and the first two models, and fills gRoomEnemyKinds
+   with 0xFF.
    File 2 only. */
 void func_001B2A80(void) {
-    *(s16 *)0x490C1E = 0;
-    *(s16 *)0x490C20 = 0;
-    *(s16 *)0x490C22 = 0;
+    gWorldState.prevArea[0] = 0;
+    gWorldState.prevArea[1] = 0;
+    gWorldState.prevArea[2] = 0;
     memset(D_490C24, 0, 4);
-    memset(gRoomEnemyKinds, 0xFF, 0x600);
+    memset(&gRoomEnemyKinds, 0xFF, 0x600);
 }
 
+#ifdef NON_MATCHING
+/* The enemy kinds (and their models) group `group` (1 to 3) of the room's enemy sets has now: File 2's
+   RoomEnemies_CollectKinds runs this for each group. The lists before are kept in prevKinds and prevModels.
+   Draft (ng-main; File 2's WorldState layout by layouts2), 200 of 203 words, 93 aligned off: the original keeps the
+   prevArea pointer and the area row in fp and s7 and spills the type pointer to the stack. (With Enemy_IsTypeAllowed
+   as s8, not its definition's s32, 202; through a view with prevArea[4] from 0xDAC indexed by group, 203.) The two ways
+   the area table is reached (its own address for this room's area, the world state's for the sets' rooms) are the
+   original's.
+   File 2 only. */
+void f2_func_001B2B50(u8 group) {
+    u8 g = group - 1;
+    EnemySet *e;
+    s32 nk;
+    s32 nm;
+    s32 i;
+    s32 j;
+    s32 found;
+
+    if (D_00490810[group][gOptions.room] != gWorldState.prevArea[group - 1]) {
+        D_0024AF3C[g] = 1;
+    }
+    for (i = 0; i < 32; i++) {
+        gRoomEnemyKinds.prevKinds[g][i] = gRoomEnemyKinds.kinds[g][i];
+        gRoomEnemyKinds.prevModels[g][i] = gRoomEnemyKinds.models[g][i];
+        gRoomEnemyKinds.kinds[g][i] = -1;
+        gRoomEnemyKinds.models[g][i] = -1;
+    }
+    nk = 0;
+    nm = 0;
+    for (i = 0, e = gEnemySets; i < gGame.enemySetCount; i++, e++) {
+        if (Enemy_IsTypeAllowed(e->type) == 0 || e->type != gWorldState.type[g]) {
+            continue;
+        }
+        if (gWorldState.area[group][e->room] != gWorldState.area[group][gOptions.room]) {
+            continue;
+        }
+        if (e->always == 0 && e->room != gOptions.room) {
+            continue;
+        }
+        if (!(gWorldState.setFlags[(u32)e->flag >> 5] & (1 << (e->flag & 0x1F)))) {
+            continue;
+        }
+        if (nk == 0) {
+            gRoomEnemyKinds.kinds[g][nk++] = e->variant;
+        } else {
+            found = 0;
+            for (j = 0; j < nk; j++) {
+                if (gRoomEnemyKinds.kinds[g][j] == e->variant) {
+                    found = 1;
+                }
+            }
+            if (found == 0) {
+                gRoomEnemyKinds.kinds[g][nk++] = e->variant;
+            }
+        }
+        if (nm == 0) {
+            gRoomEnemyKinds.models[g][nm++] = gWorldState.model[g][gWorldState.area[group][gOptions.room]];
+        } else {
+            found = 0;
+            for (j = 0; j < nm; j++) {
+                if (gRoomEnemyKinds.models[g][j] == gWorldState.model[g][gWorldState.area[group][gOptions.room]]) {
+                    found = 1;
+                }
+            }
+            if (found == 0) {
+                gRoomEnemyKinds.models[g][nm++] = gWorldState.model[g][gWorldState.area[group][gOptions.room]];
+            }
+        }
+    }
+    gWorldState.prevArea[group - 1] = D_00490810[group][gOptions.room];
+}
+#endif
+
 /* File 2's RoomEnemies_CollectKinds: the enemy kinds and models the room's enemy sets use, for each of the three
-   enemy groups. f2_func_001B2B50 (still assembly) does one group; written as File 1's function with one group per
-   call it is 203 of 203 words, 29 instruction kinds off.
+   enemy groups. f2_func_001B2B50 (a draft) does one group.
    File 2 only. */
 void func_001B2B20(void) {
     f2_func_001B2B50(1);

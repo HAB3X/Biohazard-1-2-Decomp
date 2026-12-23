@@ -295,7 +295,7 @@ void Msg_BeginNext(void) {
                 continue;
             }
         } else if (gMsgWork.who2 == 6) {
-            if (gMsgWork.owner - 1 != i && D_0048AC10.players[gMsgWork.owner - 1][1] != o->room) {
+            if (gMsgWork.owner - 1 != i && gWorldState.players[gMsgWork.owner - 1].room != o->room) {
                 continue;
             }
         }

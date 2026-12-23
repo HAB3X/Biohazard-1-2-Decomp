@@ -367,7 +367,7 @@ s8 dispatch_single_room_route_policy(DrawObjFull *obj, s32 id, s32 from, s32 to,
     *link = -1;
     if (r != -1) {
         l = gPartnerBufs.links;
-        rv = &D_0048AC10.roomVariant[id];
+        rv = &gWorldState.roomVariant[id];
         for (i = 0; i < gPartnerBufs.size; i++, l++) {
             if (l->room == id && l->variant == *rv && l->place == to) {
                 if (admit_single_cross_room_link_condition(obj, l) == 1) {

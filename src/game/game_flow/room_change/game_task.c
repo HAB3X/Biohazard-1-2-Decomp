@@ -16,11 +16,10 @@
 #include "src/game/game_flow/room_change/game_phases.h"
 #include "game_setup.h"
 #include "room_change_decls.h"
-#include "game_game_flow_room_change_types.h"
 #include "game_game_flow_room_change_decls.h"
+#include "world_state.h"
 
 
-extern ScenePlayers D_0048AC10;
 void GamePhase_Start(void);
 void GamePhase_EnterRoom(void);
 
@@ -225,11 +224,11 @@ void Players_RestoreRooms(void) {
     Effect_ResetPool();
     Scenario_LoadAllResources();
     if (D_0023BB98 == 0) {
-        id = D_0048AC10.players[gGame.playerNo][1];
+        id = gWorldState.players[gGame.playerNo].room;
         if (id != 0) {
             gOptions.room = id;
             for (i = 3; i >= 0; i--) {
-                gPlayers[i].room = D_0048AC10.players[i][1];
+                gPlayers[i].room = gWorldState.players[i].room;
             }
         } else {
             for (i = 3; i >= 0; i--) {

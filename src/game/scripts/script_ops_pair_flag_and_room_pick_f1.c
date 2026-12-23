@@ -12,20 +12,11 @@
 #include "game_setup.h"
 #include "room_model_turn.h"
 #include "game_scripts_f1_decls.h"
+#include "world_state.h"
 
 
 DrawObjFull *Char_Get(s32 kind, s32 id);
 
-/* The scene data (D_0048AC10) as the room reassignment reads it: which rooms hold which enemy sets, and the sets' event
-   bits. */
-typedef struct {
-    u8 pad0[0xBA0];
-    u16 firstSet[0x80];     /* 0xBA0: per room, how many enemies of the first set type it has */
-    u16 secondSet[0x80];    /* 0xCA0: and of the second */
-    u16 setType[2];         /* 0xDA0: the two set types in use */
-    u8 padDA4[0xFB0 - 0xDA4];
-    u32 setBits[8];         /* 0xFB0: per set, its event bit */
-} SceneSets;
 
 /* An enemy set record (0x60 bytes) as the reassignment reads it. */
 typedef struct {
@@ -40,7 +31,6 @@ typedef struct {
     u8 pad2B[0x60 - 0x2B];
 } SetRecord;
 
-extern SceneSets D_0048AC10;
 extern SetRecord gEnemySets[];
 
 /* script_op_set_flag_on_actor_pair_match: room script command, set flag on actor pair match.
@@ -88,13 +78,13 @@ s32 ScriptOp_MoveEnemySetToPlayer(u8 *op) {
         if (p->active == 0 || Char_IsOutOfGame(p, 0) != 0) {
             continue;
         }
-        if (D_0048AC10.setType[0] == 0x1B) {
-            if (D_0048AC10.firstSet[p->room] != 0) {
+        if (gWorldState.type[0] == 0x1B) {
+            if (gWorldState.area[2][p->room] != 0) {
                 room = p->room;
                 break;
             }
-        } else if (D_0048AC10.setType[1] == 0x1B) {
-            if (D_0048AC10.secondSet[p->room] != 0) {
+        } else if (gWorldState.type[1] == 0x1B) {
+            if (gWorldState.area[3][p->room] != 0) {
                 room = p->room;
                 break;
             }
@@ -108,7 +98,7 @@ s32 ScriptOp_MoveEnemySetToPlayer(u8 *op) {
     for (j = 0; j < (u8)D_0048C01E[0]; j++) {
         SetRecord *rec = &gEnemySets[j];
 
-        if (rec->type == 0x1B && (D_0048AC10.setBits[rec->flag >> 5] & (1 << (rec->flag & 0x1F))) && rec->room < 0x24
+        if (rec->type == 0x1B && (gWorldState.setFlags[rec->flag >> 5] & (1 << (rec->flag & 0x1F))) && rec->room < 0x24
             && id != rec->flag) {
             count[rec->room]++;
         }

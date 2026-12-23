@@ -491,7 +491,7 @@ void draw_special_item_list_page(void) {
                 if (disabled_feature_query_zero(0x5B) != 0) {
                     draw_text_at_cursor((char *)SpecialItem_CopyName(i));
                 } else {
-                    draw_text_at_cursor((char *)SpecialItem_CopyName(((GameFlags *)&D_0048AC10)->files[i]));
+                    draw_text_at_cursor((char *)SpecialItem_CopyName(gWorldState.files[i]));
                 }
                 if (k == LIST->row) {
                     for (j = 0; j < 3; j++) {

@@ -136,17 +136,13 @@ typedef struct {
     u16 b;
 } RoomPair;
 
-/* The scene's bytes 0x294-0x295 (in D_0048AC10). */
+/* The scene's bytes 0x294-0x295 (in gWorldState). */
 typedef struct {
     u8 unk0;
     u8 unk1;
     u8 unk2[0xE];
 } Scene294;
 
-typedef struct {
-    u8 unk0[0x11F2];
-    u16 ids[8];         /* 0x11F2: (of the zones Scr_ArmZoneRandom armed) */
-} SceneArmed;           /* (D_0048AC10's view here) */
 
 
 
@@ -160,14 +156,6 @@ typedef struct {
     u8 unk28[0x3C - 0x28];
 } PlacedView;
 
-/* (part of D_0048AC10) */
-typedef struct {
-    u8 unk0[0x280];
-    u8 e[4][3];         /* 0x280: four entries of 3 bytes (0xFF first: none) */
-} SceneSlots;
-
-/* The scene's bit arrays (inside D_0048AC10). */
-extern u32 D_0048AC10[];
 
 extern u32 D_0048ACD0[];
 extern u32 gEventFlags[];        /* the event flags */
@@ -333,9 +321,9 @@ s32 Scr_FlagOp(u32 *args) {
         break;
     case 1:
         if (v == 0) {
-            BIT_CLR(D_0048AC10, n);
+            BIT_CLR(gWorldState.flags, n);
         } else {
-            BIT_SET(D_0048AC10, n);
+            BIT_SET(gWorldState.flags, n);
         }
         break;
     case 2:
@@ -910,7 +898,7 @@ s32 Scr_SetFlagWhenInZone(u32 *args) {
             if (scene == 0) {
                 EvFlag_PutAsOurs(flag, 1);
             } else {
-                D_0048AC10[flag >> 5] |= 1 << (flag & 0x1F);
+                gWorldState.flags[flag >> 5] |= 1 << (flag & 0x1F);
             }
         }
     }
@@ -1416,7 +1404,6 @@ s32 script_op_queue_actor_type_control(u32 *args) {
     u8 b;
     u8 c;
     DrawObjFull *p;
-    u8 *s;
 
     kind = args[0];
     b = args[1];
@@ -1426,10 +1413,9 @@ s32 script_op_queue_actor_type_control(u32 *args) {
     for (i = 0; i < 4; i++) {
         p = &gPlayers[i];
         if (kind == p->character) {
-            s = (u8 *)D_0048AC10 + i * 3;
-            s[0x280] = 0;
-            s[0x281] = b;
-            s[0x282] = c;
+            gWorldState.players[i].placed = 0;
+            gWorldState.players[i].room = b;
+            gWorldState.players[i].point = c;
             if (me == p->kind) {
                 gScript.unkE0 = 1;
             }
@@ -1792,7 +1778,7 @@ s32 Scr_ArmZoneRandom(u32 *args) {
                     return 0;
                 }
                 for (i = 0; i < D_0048AEA9[0]; i++) {
-                    if (((SceneArmed *)D_0048AC10)->ids[i] == *(u16 *)e) {
+                    if (gWorldState.files[i] == *(u16 *)e) {
                         return 0;
                     }
                 }
@@ -2191,13 +2177,13 @@ s32 Scr_ResetExamine(u32 *args) {
 }
 
 /* Scr_ClearSceneSlots: room script command clear scene slots.
-   Op 0x6A: clears the four entries at D_0048AC10 + 0x280.
+   Op 0x6A: marks the four players' places empty (0xFF).
    File 1 only. */
 s32 Scr_ClearSceneSlots(u32 *args) {
     u32 i;
 
     for (i = 0; i < 4; i++) {
-        ((SceneSlots *)D_0048AC10)->e[i][0] = 0xFF;
+        gWorldState.players[i].placed = 0xFF;
     }
     return 0;
 }

@@ -26,6 +26,7 @@
 #include "game_not_sorted_yet_decls.h"
 #include "prompt_jobs_and_helpers_decls.h"
 #include "enums/character.h"
+#include "world_state.h"
 
 s32 Item_LookUpCombination(ItemSlot *it, s32 id, s16 *out);
 /* Returns its argument unchanged; keeps the compiler from folding the value away.
@@ -122,7 +123,6 @@ typedef struct {
     f32 pose[16];       /* 0x30 */
 } ModelCurveTask;
 
-extern u32 D_48AC10[];
 extern u8 *gScreenWorkMem[];
 void bind_model_slot_to_pose(s32 slot, void *pose);
 void Model_ClearSlotFlag(u8 n);
@@ -153,7 +153,7 @@ void Job_PlayModelCurvesOnCountdowns(Job *j) {
     }
     for (i = 0; i < 2; i++, cnt++) {
         p = &a[i];
-        if (!((D_48AC10 + 0x60)[(u32)p[0] >> 5] & (1 << (p[0] & 0x1F)))) {
+        if (!(gWorldState.flagBanks[6][(u32)p[0] >> 5] & (1 << (p[0] & 0x1F)))) {
         if (*cnt <= 0) {
             task = (ModelCurveTask *)p[5];
             if (task != NULL && task->active == 1 && task->owner == j) {
@@ -193,7 +193,7 @@ void Job_PlayModelCurvesOnCountdowns(Job *j) {
     }
 }
 
-extern u32 D_48AC10[], D_48ACD0[];
+extern u32 D_48ACD0[];
 
 /* Job: a yes/no prompt (message args[0]). Yes raises event flag args[1] when event flag 0x207 is set and it is still
    clear, sets flag args[2] in player flag block 3 and flag args[3] in block 0, and shows text args[0] + 1. A busy
@@ -224,7 +224,7 @@ void Job_AskThenSetThreeFlags(Job *j) {
             EvFlag_PutAsOurs(j->args[1], 1);
         }
         D_48ACD0[(u32)j->args[2] >> 5] |= 1 << (j->args[2] & 0x1F);
-        D_48AC10[(u32)j->args[3] >> 5] |= 1 << (j->args[3] & 0x1F);
+        gWorldState.flags[(u32)j->args[3] >> 5] |= 1 << (j->args[3] & 0x1F);
         TimedText_ShowMode0(j->args[0] + 1, 0x3C);
     case 3:
         Actor_QueueReaction(OUR_ACTOR, 0);
@@ -466,7 +466,7 @@ void Job_AskWithCameraThenText(Job *j) {
     }
 }
 
-extern u32 D_48AC10[], D_48ACD0[]; /* player flag blocks 0 and 3 */
+extern u32 D_48ACD0[]; /* player flag block 3 */
 
 /* Job: claims timed slot 1 and, when the claim is ours, forces room camera 7 and asks message args[4]. Yes sets
    event flag args[1] and player flag args[3], then 40 frames later event flag args[0]; the job then waits until
@@ -540,7 +540,7 @@ void Job_OfferClaimedChoice(Job *j) {
     case 6:
         Claim_RequestOrRelease(1, 0, 0);
     case 7:
-        D_48AC10[(u32)j->args[2] >> 5] &= ~(1 << (j->args[2] & 0x1F));
+        gWorldState.flags[(u32)j->args[2] >> 5] &= ~(1 << (j->args[2] & 0x1F));
         D_48ACD0[(u32)j->args[2] >> 5] &= ~(1 << (j->args[2] & 0x1F));
         Job_Clear(j);
         break;

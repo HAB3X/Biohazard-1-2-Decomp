@@ -517,7 +517,7 @@ void draw_single_item_list_page(void) {
     set_font_square_size(0x10);
     for (factPlace = 6, k = 0; k < D_0048AEA9[0]; factPlace++, k++) {
         set_active_font_cursor_xy(D_0083AEC0[factPlace].x, D_0083AEC0[factPlace].y);
-        draw_text_at_cursor(SpecialItem_CopyName(D_0048AC10[0x11F2 / 2 + k]));
+        draw_text_at_cursor(SpecialItem_CopyName(gWorldState.files[k]));
     }
     flSetRenderState(0x6C, 1);
 }

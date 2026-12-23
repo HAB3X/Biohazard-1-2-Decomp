@@ -206,10 +206,10 @@ void Thanatos_ShowModelParts(Thing *t) {
         for (i = 0; i < 4; i++) {
             t->parts[i] = 1;
         }
-        if (*(u32 *)VER(0x48AD9C, 0x48FFFC) & 0x800000) {
+        if (gWorldState.flags[0x63] & 0x800000) {
             t->parts[3] = 0;
         }
-        if (*(u32 *)VER(0x48AD9C, 0x48FFFC) & 0x1000000) {
+        if (gWorldState.flags[0x63] & 0x1000000) {
             t->parts[3] = 0;
         }
     }

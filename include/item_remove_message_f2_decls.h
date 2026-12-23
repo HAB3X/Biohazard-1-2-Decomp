@@ -3,8 +3,8 @@
 #define ITEM_REMOVE_MESSAGE_F2_DECLS_H
 
 #include "common.h"
+#include "world_state.h"
 
 void Char_ConsumeItemById(DrawObjFull *o, u16 item);
-extern u32 D_0048AC10[];
 
 #endif
