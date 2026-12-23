@@ -1,6 +1,6 @@
 # File 2: functions that are left
 
-1,106 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+1,105 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -1332,7 +1332,7 @@ The lobby's menus and options.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `draw_menu_page_lines` | `netwk` 005935D0 | 177 | [draft](../../src/online/lobby/menus/menu_page_lines.c#L14) | One line's place and look |
+| `draw_menu_page_lines` | `netwk` 005935D0 | 177 | [draft](../../src/online/lobby/menus/menu_page_lines.c#L17) | One line's place and look |
 | `func_005CDE80` | `netwk` 005CDE80 | 559 | [screen_widgets_f2.c](../../src/online/lobby/menus/screen_widgets_f2.c) | Calls ui\_draw\_set\_size, ui\_draw\_set\_color, draw\_lobby\_text |
 
 ## Online: lobby, rooms and floors
@@ -1390,12 +1390,11 @@ Fetching secure web pages: the game's side of it. The rest of it is in libraries
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `shift_temp` | `netwk` 0059A090 | 68 | [draft](../../libraries/access/ask_kana_kanji/ime_nm.c#L1438) | Moves a record out of the temporary page that is being replaced into the new page's free space |
 | `set_synref` | `netwk` 00596E90 | 71 | [draft](../../libraries/access/ask_kana_kanji/synref.c#L27) | Collects the dictionary record's entries into the reference list, without repeats and at most 32, keeping the longest reading length in \*longest |
 | `setu_end` | `netwk` 005966F0 | 131 | [draft](../../libraries/access/ask_kana_kanji/imef.c#L635) | MH1's setu\_end: a character code (a0) is tested against lists of codes, with the kind byte flag deciding the answer |
 | `func_0059A980` | `netwk` 005956B0 | 182 | [draft](../../libraries/access/ask_kana_kanji/kana_reset.c#L99) | Clears the engine's state, work buffers and dictionary tables before it is set up |
 | `sceNetcnfifLoadEntryAuto` | `netwk` 005C5B80 | 241 | [draft](../../libraries/sony/libnetcnfif/copy_in_netwk/sceNetcnfifLoadEntryAuto.c#L31) | Its name says: sceNetcnfifLoadEntryAuto |
-| `func_0059FDA0` | `netwk` 0059AAD0 | 332 | [draft](../../libraries/access/ask_kana_kanji/ime_nm.c#L1050) | Finds the words that can start at character pos of the reading (up to end): a run of digits or letters, a bracket or a half-width character is a word of its own class; plain kana or katakana runs, ... |
+| `func_0059FDA0` | `netwk` 0059AAD0 | 332 | [draft](../../libraries/access/ask_kana_kanji/ime_nm.c#L1051) | Finds the words that can start at character pos of the reading (up to end): a run of digits or letters, a bracket or a half-width character is a word of its own class; plain kana or katakana runs, ... |
 
 ## Libraries: secure web library
 

@@ -12,7 +12,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 |---|---|---|
 | [ask_kana_kanji_engine_short.c](ask_kana_kanji_engine_short.c) | Both games | `alloc_base_from_comp_pool`, `alloc_temp_suffix_path` |
 | [ask_kana_kanji_engine_small.c](ask_kana_kanji_engine_small.c) | Both games | `kwin_length`, `AskRom_SetDictionary`, `FAskRom_Open` |
-| [ime_nm.c](ime_nm.c) | Both games | `tmp_getsyn`, `srch_pword`, `insert_extended_by_length`, `func_0059FBE0`, `func_0059FD00` and 11 more |
+| [ime_nm.c](ime_nm.c) | Both games | `tmp_getsyn`, `srch_pword`, `insert_extended_by_length`, `func_0059FBE0`, `func_0059FD00` and 12 more |
 | [ime_word.c](ime_word.c) | Both games | `api_touroku` |
 | [imeb.c](imeb.c) | Both games | `unify_khmem`, `select_tostr` |
 | [imeb_2.c](imeb_2.c) | Both games | `disp_select`, `select_subtostr` |
