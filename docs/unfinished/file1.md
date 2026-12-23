@@ -1,6 +1,6 @@
 # File 1: functions that are left
 
-426 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+424 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -438,7 +438,6 @@ Setting up the screen and sending things to be drawn, the in-game scene among th
 |---|---|---|---|---|
 | `Camera_SetDefaults` | `submain` 00345480 | 103 | [draft](../../src/engine/drawing/ingame.c#L163) | The camera's defaults |
 | `flPS2DmaInterrupt` | `main` 0018CC10 | 191 | [draft](../../src/engine/drawing/dmaq.c#L235) | The DMA-end interrupt of the queue's channel: once the packet just sent has finished, sends the next queued entry |
-| `Backdrop_UpdateColour` | `main` 001BA180 | 240 | [draft](../../src/engine/drawing/fade.c#L433) | The backdrop's colour: blended toward the next kind-2 action's by the time between them |
 | `func_00348880` | `submain` 00348880 | 326 | [draft](../../src/engine/drawing/ingame.c#L1532) | Lays the frame's shadow buffer over the picture: draws two grey sprites over the shadow area (one blend each way), then draws the shadow buffer (the texture at D\_003065E6) as a sprite over the frame ... |
 | `Model_DrawParts` | `submain` 003435F0 | 520 | [draft](../../src/engine/drawing/ingame.c#L463) | Draws a model: each shown part with its materials and render state, or queued for sorted drawing (anim's alpha and glow parts), the env-mapped ones with their matrix; extra(obj, part) after each |
 | `Effect_Draw` | `submain` 00342740 | 570 | [draft](../../src/engine/drawing/ingame.c#L2141) | Draws an effect: its model part (from its def's model, by frame unless flag 0x4000) with its colour, texture scroll (0x200) and matrix: its own or the one it follows, facing the camera for 0x800 ... |
@@ -654,7 +653,6 @@ Fetching secure web pages: the game's side of it. The rest of it is in libraries
 | `memmove` | `main` 00107C00 | 65 | [draft](../../libraries/open_source/newlib/newlib_2.c#L23) | Copies n bytes between areas that may overlap and returns dst |
 | `Sofdec_latch_first_picture_offset` | `main` 0016EF70 | 66 | [draft](../../libraries/cri/sofdec/sfmpv_scan5.c#L291) | Records the start offset of the video: the time code of the current picture less the stream's start time |
 | `CFT_Ycc420mbToArgb8888UserTable` | `main` 0014F528 | 71 | [draft](../../libraries/cri/sofdec/cft.c#L670) | Macroblocks to an ARGB8888 line image through a colour table |
-| `_sceSifCmdIntrHdlr` | `main` 00116BC8 | 82 | [draft](../../libraries/sony/libkernl/_sceSifCmdIntrHdlr.c#L56) | Its name says:  sceSifCmdIntrHdlr |
 | `_SearchEntry` | `main` 00183E20 | 160 | [draft](../../libraries/sony/not_identified/func_002B8260_f1.c#L23) | Looks for a name among the n entries of a directory that starts at cluster cl; \*out gets the entry, \*pos its place |
 | `basic_thread` | `main` 00181768 | 192 | [draft](../../libraries/sony/not_identified/func_002B5BA8_f1.c#L81) | Its name says: basic thread |
 

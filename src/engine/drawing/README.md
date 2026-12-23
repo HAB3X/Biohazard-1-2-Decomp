@@ -65,12 +65,11 @@ Drafts that do not match the game yet: `flPS2DmaInterrupt`.
 | `LevelFade_Stop` | Stops the level fade at once and clears its wait |
 | `LevelFade_IsDone` | Whether the level fade has reached its end (its wait is LEVEL_FADE_DONE) |
 | `Backdrop_RememberColourKey` | Remembers a message action of kind 2 (a colour key) as the one the backdrop's colour starts from; other kinds are ignored |
+| `Backdrop_UpdateColour` | The backdrop's colour: blended toward the next kind-2 action's by the time between them; the key's own colour when the next key has no time (0xFFFF) or does ... |
 | `Backdrop_Init` | Clears the backdrop and sets it up as a 640x480 rectangle of this colour with no colour key |
 | `Backdrop_DrawBarsAndFade` | Draws, unless the feature is off: the backdrop rectangle (when the game is running, the byte at 0x48BF88 is set and its colour is not transparent), the ... |
 | `LevelFade_Draw` | Draws the level fade's cover over the screen in its colour, with the level as the alpha, when it has a wait set and the level is not zero |
 | `FullFade_Start` | Starts the full-screen fade over `frames` steps in `color`. toColour == 0: the cover starts fully opaque and fades away, so the picture appears; otherwise the ... |
-
-Drafts that do not match the game yet: `Backdrop_UpdateColour`.
 
 ### [flps2_screen_coords.c](flps2_screen_coords.c)
 
