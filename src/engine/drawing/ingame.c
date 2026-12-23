@@ -449,20 +449,24 @@ extern u8 gMaterials[][0x4C];
 void draw_sorted_part(DrawCb *cb);
 void draw_sorted_skinned_part(DrawCb *cb);
 
-#ifdef NON_MATCHING   /* register allocation; logic follows the asm */
+#ifdef NON_MATCHING   /* register allocation; logic follows the asm (172 aligned differences at level 4, 133 after a
+   declaration climb; big-noc) */
 #include "ingame_decls.h"
+#pragma push
+/* match: level 4 is this draft's closest (172 aligned differences before the climb; 195 at the file's level 3) */
+#pragma optimization_level 4
 /* Draws a model: each shown part with its materials and render state, or queued for sorted
    drawing (anim's alpha and glow parts), the env-mapped ones with their matrix; extra(obj, part)
    after each.
    Both games. */
 void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void *, s32), u32 color) {
+    s32 i;
     DrawObjFull *o = obj;
     Slot1468 *model = (Slot1468 *)o->model;
     Mat44 m;
     f32 pos[4];
     s32 h;
     u8 glowed;
-    s32 i;
     s32 k;
     ModelPart *part;
     FlBone *b;
@@ -573,6 +577,7 @@ void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void
         D_0023BCC0++;
     }
 }
+#pragma pop
 #endif
 
 #pragma push
@@ -1519,8 +1524,73 @@ void open_shadow_packet(void) {
     PutGsReg(0x70000, 0x47);            /* TEST_1 */
 }
 
-/* func_00348880 (the shadow buffer laid over the frame) is still assembly; its first draft is in
-   api-run/rewrite/scratch/ng-rest/drafts/func_00348880.c (289 aligned differences). */
+#ifdef NON_MATCHING /* func_00348880: first draft (ng-rest, from m2c; landed by big-noc): 325 of 326
+   instructions, 289 aligned differences (registers and order throughout) at level 3 */
+/* Lays the frame's shadow buffer over the picture: draws two grey sprites over the shadow area (one blend each way),
+   then draws the shadow buffer (the texture at D_003065E6) as a sprite over the frame buffer on screen, blended by
+   alpha, with dithering in 16-bit modes; then puts the Z buffer and the depth test back.
+   Both games. */
+void func_00348880(u16 alpha) {
+    s32 w;
+    s32 tw;
+    s32 psm;
+    s32 half;
+    u64 xy0;
+    u64 xy1;
+    u32 fbp;
+
+    w = flPs2State.width;
+    tw = 10;
+    if (w == 512) {
+        tw = 9;
+        psm = 0;
+    } else {
+        psm = 10;
+    }
+    PutGsReg(0x30000, 0x47);            /* TEST_1 */
+    PutGsReg(0x46, 0);                  /* PRIM: a blended sprite */
+    PutGsReg(1, 0x46);                  /* COLCLAMP */
+    PutGsReg(0x68 | ((u64)0x80 << 32), 0x42);   /* ALPHA_1 */
+    PutGsReg(0x404040, 1);              /* RGBAQ */
+    half = w / 2;
+    xy0 = ((0x800 - half + D_0023BCEC) * 16) | ((u64)((D_0023BCE8 + 0x720) * 16) << 16)
+          | ((u64)0x80000000 << 32);
+    PutGsReg(xy0, 4);                   /* XYZF2 */
+    xy1 = ((0x800 - (half - 1) + D_0023BCE4) * 16) | ((u64)((D_0023BCE0 + 0x721) * 16) << 16)
+          | ((u64)0x80000000 << 32);
+    PutGsReg(xy1, 4);
+    PutGsReg(0xA1 | ((u64)0x80 << 32), 0x42);
+    PutGsReg(0xC0C0C0, 1);
+    PutGsReg(xy0, 4);
+    PutGsReg(xy1, 4);
+    if (flPs2State.dispBuffer == 0) {
+        fbp = flPs2State.fbp[0];
+    } else {
+        fbp = flPs2State.fbp[1];
+    }
+    PutGsReg((fbp >> 5) | ((u64)(w / 64) << 16) | ((u64)psm << 24), 0x4C);     /* FRAME_1 */
+    PutGsReg(0x156, 0);                 /* PRIM: a textured, blended sprite */
+    /* TEX0_1 */
+    PutGsReg(D_003065E6[0] | ((u64)(w / 64) << 14) | 0xA00000 | ((u64)tw << 26) | 0x40000000 | ((u64)0xE << 32), 6);
+    PutGsReg(0, 0x14);                  /* TEX1_1 */
+    PutGsReg(0, 0x3F);                  /* TEXFLUSH */
+    if (psm == 10) {
+        PutGsReg(1, 0x45);              /* DTHE */
+    }
+    PutGsReg(0x62 | ((u64)alpha << 32), 0x42);  /* ALPHA_1 */
+    PutGsReg((D_0023BCEC * 16 + 8) | ((u64)(D_0023BCE8 * 16 + 8) << 16), 3); /* UV */
+    PutGsReg(xy0, 4);
+    PutGsReg((D_0023BCE4 * 16 + 8) | ((u64)(D_0023BCE0 * 16 + 8) << 16), 3);
+    PutGsReg(((0x800 - half + D_0023BCE4) * 16 + 8) | ((u64)((D_0023BCE0 + 0x720) * 16 + 8) << 16)
+             | ((u64)0x80000000 << 32), 4);
+    if (psm == 10) {
+        PutGsReg(1, 0x45);
+    }
+    PutGsReg((flPs2State.zbp >> 5) | 0x30000000, 0x4E);    /* ZBUF_1 */
+    PutGsReg(0x7000F, 0x47);            /* TEST_1 */
+}
+#endif
+
 /* One of a model's 19 drop shadow parts: its bone, and its strips of 13 points in the model's table. */
 typedef struct {
     u16 bone;           /* 0x0 */

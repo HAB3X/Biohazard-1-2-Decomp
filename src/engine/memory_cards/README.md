@@ -115,6 +115,8 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `load_network_card_icon_asset` | Reads the save pack (gSaveIconPackName) into buf, waiting for it, and takes the save's files from it; returns the card clusters the save needs (the network ... |
 | `read_card_icon_asset` | Loads file name into buf through ADXF, waiting for it, then takes the save's files from it |
 
+Drafts that do not match the game yet: `func_001C4810`.
+
 ### [save_screens_saving.c](save_screens_saving.c)
 
 | Function | What it does |

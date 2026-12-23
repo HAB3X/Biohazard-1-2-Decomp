@@ -18,10 +18,8 @@ void set_active_font_cursor_xy_second_entry(s32 x, s32 y);
 void set_active_font_draw_order_second_entry(s32 z);
 void draw_formatted_default_font_text(char *fmt, ...);
 #ifdef VERSION_F2
-void func_005A2680(f32 x, s16 y);
 s32 SoftKeyboard_IsKeyRefused(KbdKey *key);
-#else
-void func_005A7660(f32 x, s16 y);
 #endif
+void kbd_disp_input(f32 x, s16 y);
 
 #endif

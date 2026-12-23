@@ -134,6 +134,13 @@ typedef struct {
     s32 unkACF4;            /* 0xACF4: as RowsWork's */
 } WheelListWork;
 
+/* The task as the wheel functions read it: the entry at the cursor and the costume picked. */
+typedef struct {
+    u8 unk0[0xC];
+    u8 first;               /* 0xC */
+    u8 unkD;                /* 0xD */
+} WheelState;
+
 typedef struct {
     u8 unk0;
     u8 step;            /* 0x01 */

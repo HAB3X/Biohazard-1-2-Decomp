@@ -153,6 +153,8 @@ Drafts that do not match the game yet: `build_purchased_movie_groups`, `draw_col
 | `CollectionPicture_BuildPackets` | Builds both draw packets for the loaded picture |
 | `CollectionPicture_SetTint` | Sets the tint colour of the picture in both of its draw packets |
 
+Drafts that do not match the game yet: `func_00546870`.
+
 ### [collection_subtitles_f2.c](collection_subtitles_f2.c)
 
 **File 2 only.**
@@ -311,7 +313,7 @@ Drafts that do not match the game yet: `build_purchased_movie_groups`, `draw_col
 | `step_main_menu_list` | Runs the main menu's list screen for one frame: the entries slide in one by one, up and down move the cursor, and a button slides them out and picks the next ... |
 | `run_select_step_15F2` | Select step 15: the wheel of the extra entries (eight places, each with a row of opened entries): turns it, moves along the row, and on confirm takes the ... |
 
-Drafts that do not match the game yet: `build_extra_item_lists`, `func_0055DF80`, `fill_wheel_pictures`.
+Drafts that do not match the game yet: `build_extra_item_lists`, `func_0055DF80`, `func_00562A20`, `func_00563450`, `func_005638A0`.
 
 ### [listscreen_f2.c](listscreen_f2.c)
 
@@ -342,7 +344,7 @@ Drafts that do not match the game yet: `build_extra_item_lists`, `func_0055DF80`
 | `Shop_LeaveStep` | The leaving prompt: yes fades out and leaves the shop, no goes back |
 | `Shop_ApplyAndLeave` | Leaving the shop: applies the bought items (rows 1 and 4), saves if anything changed, then fades out |
 
-Drafts that do not match the game yet: `func_0054C2F0`.
+Drafts that do not match the game yet: `func_0054B2A0`, `func_0054C2F0`.
 
 ### [record_tables_f1.c](record_tables_f1.c)
 
@@ -351,5 +353,13 @@ Drafts that do not match the game yet: `func_0054C2F0`.
 ### [record_tables_f2.c](record_tables_f2.c)
 
 **File 2 only.**
+
+### [wheel_pictures_f2.c](wheel_pictures_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `fill_wheel_pictures` | Fills the wheel's pictures, elements 9 on, from two entries before the picked one around to it, and the one in the middle (element 19); hides elements 0-8 |
 
 Made by `tools/signs.py`.

@@ -911,6 +911,8 @@ cmd_kakutei_all = 0x005A73C0; // type:func
 kbd_insert = 0x005A74C0; // type:func
 // src: MH1 0x00266B20 (next in MH1's order after sk_set_yn_kigou_f; hk_kbd_input runs it on Enter in symbol mode)
 sk_yn_kigou_func = 0x005A7610; // type:func
+// src: MH1 symbols, next after sk_yn_kigou_func (mh1-xbox hk/hk_nm.c line 1253, the same drawing of the typed line)
+kbd_disp_input = 0x005A7660; // type:func
 // src: MH1 0x00535240
 Lb_mix_init_member = 0x005A7C80; // type:func
 // src: BEHAVIOUR empties the chat log

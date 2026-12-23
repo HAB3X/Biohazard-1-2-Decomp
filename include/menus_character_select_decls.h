@@ -57,4 +57,18 @@ extern u8 D_0035A1C0[];
 extern u8 D_0049010C[];
 #endif
 
+/* An item of the got list that a found scenario item gives: the list entry, the scenario and the item's bit. */
+typedef struct {
+    u16 id;
+    u16 scenario;
+    u16 bit;
+} FoundItemGoal;
+
+extern u16 *D_00359E90[];           /* eleven lists of description numbers, each ended by 0xFFFF */
+extern FoundItemGoal D_00359EC0[];  /* ended by an id of 0xFFFF */
+extern u32 D_00389698[];            /* events done */
+extern u8 D_00477968[];             /* in each player's 0x10E0-byte record (File 1) */
+extern s32 D_00389654[];
+void add_found_documents_to_save(void);
+
 #endif

@@ -22,6 +22,8 @@
 #include "menus_title_screen_f2_decls.h"
 #include "game_player_decls.h"
 #include "objmot_f2_decls.h"
+#include "scene.h"
+#include "game_rooms_lights_decls.h"
 #include "enums/actor_type.h"
 
 #define R(o) ((f32 *)(o)->unk4E4)
@@ -399,6 +401,99 @@ void Viewer_Start(s32 all) {
         }
     }
 }
+
+#ifdef NON_MATCHING   /* first draft (ng-D, landed by big-noc): 221 of 222 instructions, the stores in another order;
+   a shorter copy of GAME.BIN's Lights_Init (itself a draft) */
+/* Sets up the viewer's lights: the second light set, fog and colours, light mode 2.
+   File 2 only. */
+void func_00549650(void) {
+    gSceneLights.b[0].w[7] = 0;
+    gSceneLights.b[0].w[6] = 0;
+    gSceneLights.b[0].w[3] = 0.5f;
+    gSceneLights.b[0].w[2] = 0.5f;
+    gSceneLights.b[0].w[1] = 0.5f;
+    gSceneLights.b[0].w[5] = 0;
+    gSceneLights.b[1].w[17] = 560.0f;
+    gSceneLights.b[0].w[13] = 0;
+    gSceneLights.b[1].w[18] = 250.0f;
+    gSceneLights.b[0].w[14] = 0;
+    gSceneLights.b[2].w[17] = -340.0f;
+    gSceneLights.b[2].w[18] = -250.0f;
+    gSceneLights.b[1].w[16] = 425;
+    gSceneLights.enable[3] = 1;
+    gSceneLights.b[0].w[15] = -1.0f;
+    gSceneLights.b[0].w[0] = 0;
+    gSceneLights.b[1].w[11] = 0;
+    gSceneLights.b[1].w[10] = 0;
+    gSceneLights.b[1].w[9] = 0;
+    gSceneLights.b[1].w[3] = 0.5f;
+    gSceneLights.b[2].w[16] = -575;
+    gSceneLights.b[1].w[2] = 0.5f;
+    gSceneLights.b[1].w[1] = 0.5f;
+    gSceneLights.b[1].w[7] = 0;
+    gSceneLights.b[1].w[6] = 0;
+    gSceneLights.b[1].w[5] = 0;
+    gSceneLights.b[1].w[13] = 0;
+    gSceneLights.b[1].w[14] = 0;
+    gSceneLights.b[1].w[15] = -1.0f;
+    gSceneLights.b[2].w[15] = -1.0f;
+    gSceneLights.b[1].w[0] = 0;
+    gSceneLights.a[1].w[19] = 0;
+    gSceneLights.a[1].w[21] = 0;
+    gSceneLights.b[2].w[11] = 0;
+    gSceneLights.b[2].w[10] = 0;
+    gSceneLights.b[2].w[9] = 0;
+    gSceneLights.b[2].w[7] = 0;
+    gSceneLights.b[2].w[6] = 0;
+    gSceneLights.b[2].w[5] = 0;
+    gSceneLights.b[2].w[13] = 0;
+    gSceneLights.b[2].w[14] = 0;
+    gSceneLights.b[2].w[0] = 0;
+    gSceneLights.b[2].w[19] = 0;
+    gSceneLights.b[2].w[21] = 0;
+    gSceneLights.enable[5] = 2;
+    gSceneLights.enable[4] = 2;
+    gSceneLights.b[0].w[11] = 0.1f;
+    gSceneLights.b[0].w[10] = 0.1f;
+    gSceneLights.b[0].w[9] = 0.1f;
+    gSceneLights.b[1].w[20] = 0.001f;
+    gSceneLights.b[2].w[20] = 0.001f;
+    gSceneLights.b[2].w[3] = 0.3f;
+    gSceneLights.b[2].w[2] = 0.3f;
+    gSceneLights.b[2].w[1] = 0.3f;
+    flSetRenderState(0xE, 0xFF808080);
+    gSceneLights.fogColor[0] = 0;
+    gSceneLights.unk31D = -1;
+    gSceneLights.fogNear = 100.0f;
+    gSceneLights.fogColor[1] = 0;
+    gSceneLights.fogColor[2] = 0;
+    gSceneLights.ambient[0] = 7;
+    gSceneLights.ambient[1] = 0xA;
+    gSceneLights.ambient[2] = 0x14;
+    gSceneLights.ambient[3] = 0x80;
+    gSceneLights.color1[0] = 0xFF;
+    gSceneLights.fogFar = 4300;
+    gSceneLights.color1[1] = 0xFF;
+    gSceneLights.color1[2] = 0xFF;
+    gSceneLights.color1[3] = 0xFF;
+    gSceneLights.color2[3] = 0xFF;
+    gSceneLights.color2[0] = 0x80;
+    gSceneLights.color2[1] = 0x80;
+    gSceneLights.color2[2] = 0x80;
+    memset(&gSceneLights.offset1, 0, sizeof(gSceneLights.offset1));
+    memset(&gSceneLights.offset2, 0, sizeof(gSceneLights.offset2));
+    memset(D_003062B0, 0, 0xC);
+    memset(D_003062A4, 0, 0xC);
+    memset(&gSceneLights.offset0, 0, sizeof(gSceneLights.offset0));
+    gSceneLights.unk328 = 0;
+    gSceneLights.unk31E = -1;
+    gSceneLights.mode = 2;
+    gSceneLights.unk32C = 1;
+    gSceneLights.unk324 = 0;
+    gSceneLights.unk320 = 0;
+    gSceneLights.flags = 0;
+}
+#endif
 
 /* Sets up the Collection viewer's characters (gCollectionWork's objs): all of them, or only the first
    (the rest hidden), standing at their places of row unk3E - 1 (D_00568730's x, D_005687A0's z).

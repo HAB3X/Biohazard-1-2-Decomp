@@ -213,10 +213,6 @@ void DispSoftkeyboard(s32 scale) {
     }
     /* match: `y + 0` (an offset of 0, as the next line has -1) makes y an int that is converted to the s16 argument
        again, as the original does */
-#ifdef VERSION_F2
-    func_005A2680(2.0f + (14.0f + x) / lpSKey->keyScale, y + 0);
-#else
-    func_005A7660(2.0f + (14.0f + x) / lpSKey->keyScale, y + 0);
-#endif
+    kbd_disp_input(2.0f + (14.0f + x) / lpSKey->keyScale, y + 0);
     kbd_Disp_KouhoGun(2.0f + (14.0f + x) / lpSKey->keyScale, y - 1);
 }

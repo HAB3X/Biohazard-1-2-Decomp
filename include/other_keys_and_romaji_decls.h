@@ -32,4 +32,13 @@ void softkbd_switch_width(void); /* File 2's hk_key_han_zen */
 void softkbd_key_home(void); /* File 2's hk_key_home */
 #endif
 
+/* kbd_disp_input's two strings: "%s" and the cursor */
+#ifdef VERSION_F2
+extern char f2_D_005F8C70[];
+extern char f2_D_005F8C78[];
+#else
+extern char D_005FA0F8[];
+extern char D_005FA100[];
+#endif
+
 #endif

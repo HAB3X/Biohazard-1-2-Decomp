@@ -12399,7 +12399,7 @@ netwk	005A24E0	48	kbd_insert	C	10AE00 10AC68 10A860
 netwk	005A25A0	11	sk_yn_check	C	
 netwk	005A25D0	24	sk_set_yn_kigou_f	C	5A25A0
 netwk	005A2630	19	sk_yn_kigou_func	C	554EE0 5B6C80 5B6D00 1B8010
-netwk	005A2680	392	func_005A2680	left	1B70C0 10AE00 5B7B20 10B2A0 1B7110 546080 1B70E0 1B7100 1B7300 554440 10AC68
+netwk	005A2680	392	kbd_disp_input	left	1B70C0 10AE00 5B7B20 10B2A0 1B7110 546080 1B70E0 1B7100 1B7300 554440 10AC68
 netwk	005A2CA0	3	Lb_mix_init_member	C	5A34A0
 netwk	005A2CB0	23	softkbd_try_open	C	5486A0
 netwk	005A2D10	153	run_chat_line	C	107C70 555000 552B10 1B8250 554F90 552F10 10AE00 5609A0 554FA0 5A3E80 548290 1B8010
@@ -13353,7 +13353,7 @@ demo	0055ADF0	83	setup_choice_rank_elements	C	5518F0
 demo	0055AF40	2	Choice_HideElem84	C	
 demo	0055AF50	3	Choice_ShowElem84	C	
 demo	0055AF60	190	setup_wheel_element	C	
-demo	0055B260	82	fill_wheel_pictures	left	
+demo	0055B260	82	fill_wheel_pictures	C	
 demo	0055B3B0	110	func_0055B3B0	C	
 demo	0055B570	145	move_wheel_entries	C	191F40
 demo	0055B7C0	41	place_wheel_entries	C	

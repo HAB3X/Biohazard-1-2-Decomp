@@ -3915,11 +3915,14 @@ void start_character_wheel_turn(TitleWork *w, SelectWork *s) {
 #endif
 
 
-#ifdef NON_MATCHING   /* not matching */
+#ifdef NON_MATCHING   /* 190 aligned differences, 529 of 528 instructions (big-noc; was 284): written in its File 2
+   twin's forms (draw_character_stepF2, matched): if/else for the colours, the list loop's 12-line limit as a break,
+   the wheel's colour loop tests sel first. Left: register choice from the first lines on (the original keeps w in s4
+   and s in s3 and saves six registers); a declaration climb changed nothing */
 /* Draws the character screen (or the item list, sel 6).
    File 1 only. */
 void draw_character_step(TitleWork *w, SelectWork *s) {
-    char buf[64];
+    char buf[16];
     UiElem *e;
     s16 *pos;
     s32 many;
@@ -3942,13 +3945,16 @@ void draw_character_step(TitleWork *w, SelectWork *s) {
         s->elems[189].visible = 0;
         e = &s->elems[184];
         for (i = 56; i < 93; i++, e++) {
-            if (i < 0x54 || i >= 0x5C) {
+            if (i < 84 || i > 91) {
                 draw_select_pictures(s, e, 1);
             }
         }
-        e = &s->elems[212];
-        for (i = 0; i < 8; i++, e++) {
-            e->color = s->unk8438[s->cur][i] != 0 ? -1 : 0xFF404040;
+        for (e = &s->elems[212], i = 0; i < 8; i++, e++) {
+            if (s->unk8438[s->cur][i] != 0) {
+                e->color = -1;
+            } else {
+                e->color = 0xFF404040;
+            }
             draw_select_pictures(s, e, 1);
         }
         set_active_font_draw_order(-2);
@@ -3960,7 +3966,10 @@ void draw_character_step(TitleWork *w, SelectWork *s) {
             draw_text_at_cursor((u8 *)D_00560720);
         } else {
             set_font_square_size(0x14);
-            for (i = s->scroll, y = 0x90; i < s->itemCount[s->cur] && i - s->scroll < 12; i++, y += 0x14) {
+            for (i = s->scroll, y = 0x90; i < s->itemCount[s->cur]; y += 0x14, i++) {
+                if (i - s->scroll > 11) {
+                    break;
+                }
                 set_active_font_cursor_xy(0x90, y);
                 draw_text_at_cursor((u8 *)decode_event_list_text(s->cur, s->items[s->cur][i]));
             }
@@ -3970,9 +3979,8 @@ void draw_character_step(TitleWork *w, SelectWork *s) {
         }
         return;
     }
-    many = 0;
-    for (i = 0; i < 9; i++) {
-        if (s->costumes[i] >= 2) {
+    for (i = 0, many = 0; i < 9; i++) {
+        if (s->costumes[i] > 1) {
             many = 1;
             break;
         }
@@ -4019,18 +4027,20 @@ void draw_character_step(TitleWork *w, SelectWork *s) {
     }
     e = &s->elems[137];
     for (i = 0; i < n; i++, e++) {
-        k = i - 2;
-        if (s->sel != 2) {
+        if (s->sel == 2) {
+            e->color = 0xFF808080;
+        } else {
+            k = i - 2;
             if (k < 0) {
                 k += n;
             }
             if (k == w->cursor) {
                 e->color = -1;
                 s->elems[128 + w->cursor].visible = 1;
-                continue;
+            } else {
+                e->color = 0xFF808080;
             }
         }
-        e->color = 0xFF808080;
     }
     draw_select_pictures(s, &s->elems[128], 0x36);
     set_active_font_draw_order(-2);

@@ -74,7 +74,7 @@ See also:
 | `SuspendedGame_Restore` | Takes the records, the first three players, gSessionCounters's blocks and the rooms' entry states and timers back from the saved game state |
 | `Records_CopyLog` | Copies the record log into D_008B4C40 (D_0023C28C entries); of its entries with id 0x26 only the last, put at the end |
 
-Drafts that do not match the game yet: `capture_game_state`.
+Drafts that do not match the game yet: `func_0034D9C0`, `capture_game_state`.
 
 ### [submain_const_tables_f1.c](submain_const_tables_f1.c)
 

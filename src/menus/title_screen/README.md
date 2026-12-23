@@ -73,7 +73,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `start_track_motion` | Starts motion (a number in the motion set ms) on track `layer` of o from frame start, blending over blend frames |
 | `start_track_motions` | Starts motion on o's tracks from its first motion set (two tracks for kinds 3 and 4) |
 
-Drafts that do not match the game yet: `Viewer_StepMotion`.
+Drafts that do not match the game yet: `func_00549650`, `Viewer_StepMotion`.
 
 ### [own1_f2.c](own1_f2.c)
 

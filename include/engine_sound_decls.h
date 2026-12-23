@@ -61,13 +61,7 @@ extern s32 D_00239F1C;                /* semaphore: state channel */
 extern s8 D_00239F91;
 extern s32 D_00292FC0[4];             /* state request buffer */
 extern s32 D_00295B48[];
-extern u8 *D_003089D0; /* the output */
-extern u8 *D_003089D4; /* its header */
-extern u8 *D_003089D8; /* its chunk-offset header */
-extern u8 *D_003089E0; /* the chunks written */
-extern u8 *D_003089E4;
-extern u8 *D_003089E8;
-extern u8 *D_003089EC;
+extern HDINFO DstHd;           /* the merged bank's header and chunks (Capcom's name, Monster Hunter's symbols) */
 extern s16 D_006FC730[]; /* (GAME.BIN) per scenario: the sound for each of bank 2's */
 extern s16 D_006FC8D0[];
 extern s16 D_006FCA70[];
@@ -146,7 +140,7 @@ extern char *gRoomPartNames[];
 
 extern SdrQueueByte D_00292DC4[], D_00292DC5[], D_00292DC8[];
 extern SdrQueueHalf D_00292DC6[];
-extern SePiece D_003089F0[16];
+extern HDINFO SrcHd[16];       /* the banks being merged (Capcom's name, Monster Hunter's symbols) */
 extern SeInfo gBankSoundTable[14][128];
 extern SdrSlot sndque_tbl[32];
 
