@@ -76,6 +76,7 @@ Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 | `Char_GetBonePos` | Where o's bone b is (its position when it has no skeleton) |
 | `Char_TurnHead` | Turns the head toward ang (x, y; limited to +-0x17FF and +-0x1FFF) over the frames left in unkBD2, a step a call, and poses the head bone (its matrix kept at ... |
 | `Char_ReadHeadTurn` | The head's turn (from the skeleton's head bone) as angles |
+| `Char_UpdateHeadLook` | Where the head looks (mode, from the caller; forced to 0 while hurt (0xBA0 0x8038), and on motions with 0x211 bits 0x18 it is taken as already done): 0 back to ... |
 | `Char_UpdateColourFade` | Runs Char_FadeColourUp for flag 0x4000 (unkBA4), else Char_FadeColourDown for 0x8000 |
 | `Net_ReportHit` | o was hit by its attacker (unkB24) on behalf of player 0x149 (or 0x14B): an online hit counts (D_00389692) and is reported (messages 7 and 8) unless both are ... |
 | `Char_SetStopStatus` | o stops (unkBD0) with status 0x10000; for our own player D_003065A8 is set |
@@ -146,9 +147,10 @@ Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 | `OffsetValF32` | Preserves float expression evaluation order before accumulating into pos |
 | `OffsetValS16` | Preserves short expression evaluation order before accumulating into rot |
 | `Char_StepScriptedOffset` | Steps a scripted motion's pending 0x23 request, chest bone interpolation, and local displacement vector |
+| `Char_StepPickUp` | Action 1/0x16: picking up item unkC7A (Char_StartPickUp): (0-2) the motion for its height (or a carried one's), (3) until the frame it's taken, then asks for ... |
 | `Char_StepTakeInHand` | Action 1/0x2F: taking item unkC7F in hand (Char_StartUseItem): (0) the motion, the item into the hand (or put away if it's the one held), its effect's frames; ... |
 
-Drafts that do not match the game yet: `Char_UpdateHeadLook`, `Face_UpdateEyes`, `Coll_SphereCapsule`, `Char_UpdateHangingBones`, `Char_FaceType`, `Char_FaceForm`, `Char_UpdateFace`, `Char_GetStepTo`, `Char_TiltToGround`, `Char_StepNetPush`, `Char_PlaceHandItem`, `Char_GetTurnSpeed`, `Char_StepPickUp`, `Char_StepDoor`, `Char_StepToDoorSpot`, `Char_SlideToDoorSpot`.
+Drafts that do not match the game yet: `Face_UpdateEyes`, `Coll_SphereCapsule`, `Char_UpdateHangingBones`, `Char_FaceType`, `Char_FaceForm`, `Char_UpdateFace`, `Char_GetStepTo`, `Char_TiltToGround`, `Char_StepNetPush`, `Char_PlaceHandItem`, `Char_GetTurnSpeed`, `Char_StepDoor`, `Char_StepToDoorSpot`, `Char_SlideToDoorSpot`.
 
 ### [player_f1.c](player_f1.c)
 

@@ -42,7 +42,7 @@ src/game/enemies/caterpillar	0	0	0	8	9	42	0	0	0	6	0	0	0	0	14	0	0	0	0	0
 src/game/enemies/caterpillar:f1	0	0	0	0	12	13	0	0	0	5	0	1	0	0	13	0	0	0	0	0
 src/game/enemies/caterpillar:f2	0	0	0	8	112	37	0	0	0	14	0	0	0	0	34	0	0	0	0	0
 src/game/enemies/cocoon:f1	0	0	0	0	3	6	0	0	0	0	0	0	0	0	1	0	0	0	1	0
-src/game/enemies/common	0	0	0	10	20	12	0	1	0	9	0	1	0	0	27	1	0	0	0	0
+src/game/enemies/common	0	0	0	9	12	12	0	1	0	9	0	1	0	0	27	1	0	0	0	0
 src/game/enemies/common:f1	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 src/game/enemies/common:f2	0	0	0	0	51	10	0	0	0	9	0	0	0	0	11	0	0	0	0	0
 src/game/enemies/common_update	0	0	0	5	16	13	0	0	0	8	0	0	0	0	28	1	0	0	0	0
@@ -107,8 +107,8 @@ src/game/enemies/type_58:f1	0	0	0	0	9	18	0	0	0	6	0	0	0	0	8	0	0	0	0	0
 src/game/enemies/type_60	0	0	0	0	3	4	0	0	0	0	0	0	0	0	2	1	0	0	0	0
 src/game/enemies/type_60:f1	0	0	0	0	1	1	0	0	0	2	0	0	0	0	2	0	0	0	0	0
 src/game/enemies/zombie	0	0	0	16	173	77	0	0	0	31	0	2	0	0	150	3	0	0	0	0
-src/game/enemies/zombie:f1	0	0	0	52	206	110	0	0	0	43	0	0	0	0	203	2	0	0	0	0
-src/game/enemies/zombie:f2	0	0	0	33	362	125	0	0	0	97	0	0	0	0	226	1	0	0	0	0
+src/game/enemies/zombie:f1	0	0	0	52	214	110	0	0	0	43	0	0	0	0	203	2	0	0	0	0
+src/game/enemies/zombie:f2	0	0	0	33	372	125	0	0	0	97	0	0	0	0	226	1	0	0	0	0
 src/game/enemies:f1	0	0	0	0	2	14	0	0	0	1	0	0	0	0	1	0	0	0	0	0
 src/game/enemies:f2	0	0	0	7	12	3	0	0	0	1	0	0	0	0	2	0	0	0	0	0
 src/game/game_flow	0	0	0	0	3	30	0	0	0	1	0	0	0	0	9	0	0	2	0	0

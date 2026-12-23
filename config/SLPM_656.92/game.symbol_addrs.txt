@@ -1026,6 +1026,16 @@ AlphaHunter_PlayMotionEventsF2 = 0x005E05A0; // type:func
 Enemy12_PlayMotionEvents = 0x00557F30; // type:func
 // src: BEHAVIOUR motion events of enemy kind 16: table D_00718320[16]
 Enemy16_PlayMotionEvents = 0x00601050; // type:func
+// src: TWIN File 1's Char_StepPickUp (0x0063B470): action 1/0x16, with the virus limit added
+Char_StepPickUp = 0x00641F50; // type:func
+// in SINGLE.BIN; see single.shared.symbol_addrs.txt
+apply_inventory_admission = 0x007E4BB0; // type:func guess
+// src: TWIN File 1's (0x005C3C70), called at the same step of Char_StepPickUp; here it takes the character only
+pickup_confirmation_ui_service = 0x005C8600; // type:func
+// src: BEHAVIOUR motion events of enemy kind 1 (zombie): table D_00718320[ENEMY_ZOMBIE]; File 1's twin is 0x00653870
+Zombie_PlayMotionEvents = 0x00664A90; // type:func
+// src: BEHAVIOUR called by Zombie_PlayMotionEvents on set frames: Shot_Create when the zombie's variant is 0x1F or 0x20
+Zombie_FireVariantShotAtFrame = 0x00666F60; // type:func
 // src: BEHAVIOUR motion events of enemy kind 2 (dog): table D_00718320[ENEMY_DOG]
 Dog_PlayMotionEvents = 0x00625620; // type:func
 // src: BEHAVIOUR motion events of enemy kind 0 (licker): table D_00718320[ENEMY_LICKER]

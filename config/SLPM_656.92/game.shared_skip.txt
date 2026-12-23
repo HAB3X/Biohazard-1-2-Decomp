@@ -216,3 +216,4 @@ GammaHunter_UpdateWaterFloor  # File 2 builds its own copy, in gamma_hunter_resu
 GammaHunter_GrabSwallowFront  # File 2 builds its own copy, in grab_attack_steps.c
 GammaHunter_GrabSwallowJump  # File 2 builds its own copy, in grab_attack_steps.c
 GammaHunter_StepSwallowPull  # File 2 builds its own copy, in gamma_hunter.c
+Char_UpdateHeadLook  # File 2's is 883 instructions, with checks of its own by motion and character before the switch; not decompiled yet

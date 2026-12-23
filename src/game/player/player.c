@@ -327,13 +327,19 @@ void Char_ReadHeadTurn(DrawObjFull *o) {
     o->lookWait = 0;
     o->lookAt = NULL;
 }
+
+/* A turn in radians, and ANG with it written out: Char_UpdateHeadLook divides by the plain number, not by kTwoPi (the
+   linker keeps one copy of both). */
+#define TWO_PI 6.2831855f
+#define ANG_LITERAL(r) ((s16)(0.5f + 65536.0f * (r) / TWO_PI) & 0xFFFF)
+
+/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Where the head looks (mode, from the caller; forced to 0 while hurt (0xBA0 0x8038), and on
    motions with 0x211 bits 0x18 it is taken as already done): 0 back to the motion's own turn,
    1 at the nearest character in view within 1000 (0xBE0; another one after unkC30 frames), 2
    along the room's point D_00477EE8 (170 up), 4 at 0xB48's target for 0xB60 frames, 5 by the
    left stick, 6 at the room's origin (170 up).
-   Both games. */
-#ifdef NON_MATCHING   /* register allocation; ang[1] through a pointer in the original */
+   File 1 only. */
 void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
     f32 m[4][4];
     s16 ang[3];
@@ -343,10 +349,11 @@ void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
     Vec3 d;
     Vec3 eye;
     Vec3 to;
-    s16 dir;
+    s32 dir;
     FlBone **bones;
     DrawObjFull *t;
     DrawObjFull *near;
+    DrawObjFull *at;
     f32 dist;
     f32 a;
     s16 hx;
@@ -369,8 +376,8 @@ void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
         o->lookMode = 1;
     }
     t = o->lookAt;
-    hx = ANG(bones[0x15]->cur[1][0]);
-    hy = ANG(bones[0x15]->cur[1][1]);
+    hx = ANG_LITERAL(bones[0x15]->cur[1][0]);
+    hy = ANG_LITERAL(bones[0x15]->cur[1][1]);
     if (t != NULL && (t->active == 0 || t->model == NULL)) {
         o->lookAt = NULL;
     }
@@ -390,9 +397,9 @@ void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
             }
         }
         if (o->lookMode == 0 && o->lookTime != 0) {
-            ang[0] = 0.5f + 65536.0f * bones[0x15]->cur[1][0] / kTwoPi;
-            ang[1] = 0.5f + 65536.0f * bones[0x15]->cur[1][1] / kTwoPi;
-            ang[2] = 0.5f + 65536.0f * bones[0x15]->cur[1][2] / kTwoPi;
+            ang[0] = 0.5f + 65536.0f * bones[0x15]->cur[1][0] / TWO_PI;
+            ang[1] = 0.5f + 65536.0f * bones[0x15]->cur[1][1] / TWO_PI;
+            ang[2] = 0.5f + 65536.0f * bones[0x15]->cur[1][2] / TWO_PI;
             Char_TurnHead(o, ang);
             if (o->lookTime == 0) {
                 Char_ReadHeadTurn(o);
@@ -419,20 +426,20 @@ void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
                 break;
             }
         }
-        t = o->lookAt;
-        if (t != NULL) {
+        at = o->lookAt;
+        if (at != NULL) {
             eye = *(Vec3 *)ACTOR_BONES(o)[0x14]->world[3];
-            if (ACTOR_BONES(t)[0] != NULL) {
-                to = *(Vec3 *)ACTOR_BONES(t)[t->lookBone]->world[3];
+            if (ACTOR_BONES(at)[0] != NULL) {
+                to = *(Vec3 *)ACTOR_BONES(at)[at->lookBone]->world[3];
             } else {
-                to = *(Vec3 *)t->pos;
+                to = *(Vec3 *)at->pos;
             }
             d.x = to.x - eye.x;
             d.y = to.y - eye.y;
             d.z = to.z - eye.z;
             dir = Geom_HeadingTo(&eye.x, &to.x);
             dist = flvecCalcLength(&d.x);
-            a = flAbs((s16)(dir - o->unk92));
+            a = flAbs((s16)((s16)dir - o->unk92));
             if (a > flAbs(16384.0f)) {
                 o->lookTime = 0;
                 o->lookWait = 0;
@@ -470,13 +477,13 @@ void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
         from.y = bones[0x15]->cur[2][1];
         from.z = bones[0x15]->cur[2][2];
         flvecApplyMat33_2(&tgt.x, m[0]);
-        tgt.x += m[3][0];
-        tgt.y += m[3][1];
-        tgt.z += m[3][2];
+        tgt.x += ((Vec3 *)m[3])->x;
+        tgt.y += ((Vec3 *)m[3])->y;
+        tgt.z += ((Vec3 *)m[3])->z;
         Geom_PitchAndHeadingTo(ang, &from.x, &tgt.x);
         ang[0] = -ang[0];
-        ang[1] -= ANG(bones[0x15]->cur[1][1]);
-        ang[2] = 0.5f + 65536.0f * bones[0x15]->cur[1][2] / kTwoPi;
+        ang[1] = ang[1] - ANG_LITERAL(bones[0x15]->cur[1][1]);
+        ang[2] = 0.5f + 65536.0f * bones[0x15]->cur[1][2] / TWO_PI;
         if (o->lookMode != 1) {
             if (flAbs(ang[0] - o->headAngle[0]) > flAbs(ang[1] - o->headAngle[1])) {
                 o->lookTime = 1.0f + flAbs(ang[0] - o->headAngle[0]) / (6144.0f / rate);
@@ -494,7 +501,7 @@ void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
             o->headAngle[1] += o->lookStep[1];
             ang[0] = o->headAngle[0];
             ang[1] = o->headAngle[1];
-            ang[2] = 0.5f + 65536.0f * bones[0x15]->bind[1][2] / kTwoPi;
+            ang[2] = 0.5f + 65536.0f * bones[0x15]->bind[1][2] / TWO_PI;
             Model_SetBoneAngles(&o->actor, 0x15, ang);
             break;
         }
@@ -503,7 +510,7 @@ void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
         Char_GetBonePos(o, 0x15, &from.x);
         Geom_PitchAndHeadingTo(ang, &from.x, &tgt.x);
         ang[0] = -ang[0];
-        ang[1] -= o->unk92;
+        ang[1] = ang[1] - o->unk92;
         o->lookMode = 2;
         break;
     case 4:
@@ -526,17 +533,17 @@ void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
             Char_GetBonePos(o, 0x15, &from.x);
             flmatInvert(m[0], bones[0x14]->world[0]);
             flvecApplyMat33_2(&from.x, m[0]);
-            from.x += m[3][0];
-            from.y += m[3][1];
-            from.z += m[3][2];
+            from.x += ((Vec3 *)m[3])->x;
+            from.y += ((Vec3 *)m[3])->y;
+            from.z += ((Vec3 *)m[3])->z;
             flvecApplyMat33_2(&tgt.x, m[0]);
-            tgt.x += m[3][0];
-            tgt.y += m[3][1];
-            tgt.z += m[3][2];
+            tgt.x += ((Vec3 *)m[3])->x;
+            tgt.y += ((Vec3 *)m[3])->y;
+            tgt.z += ((Vec3 *)m[3])->z;
             Geom_PitchAndHeadingTo(ang, &from.x, &tgt.x);
             ang[0] = -ang[0];
-            ang[1] -= ANG(bones[0x15]->cur[1][1]);
-            ang[2] = 0.5f + 65536.0f * bones[0x15]->cur[1][2] / kTwoPi;
+            ang[1] = ang[1] - ANG_LITERAL(bones[0x15]->cur[1][1]);
+            ang[2] = 0.5f + 65536.0f * bones[0x15]->cur[1][2] / TWO_PI;
             Char_TurnHead(o, ang);
             break;
         }
@@ -551,7 +558,7 @@ void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
         }
         ang[0] = hx + (s16)((f32)(o->ctrl.ly * 0x1800) / 127.0f);
         ang[1] = hy - (s16)((f32)(o->ctrl.lx << 13) / 127.0f);
-        ang[2] = 0.5f + 65536.0f * bones[0x15]->bind[1][2] / kTwoPi;
+        ang[2] = 0.5f + 65536.0f * bones[0x15]->bind[1][2] / TWO_PI;
         Char_TurnHead(o, ang);
         break;
     case 6:
@@ -561,18 +568,19 @@ void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
             o->headAngle[1] += o->lookStep[1];
             ang[0] = o->headAngle[0];
             ang[1] = o->headAngle[1];
-            ang[2] = 0.5f + 65536.0f * bones[0x15]->bind[1][2] / kTwoPi;
+            ang[2] = 0.5f + 65536.0f * bones[0x15]->bind[1][2] / TWO_PI;
             Char_TurnHead(o, ang);
             break;
         }
         tgt.y = 0.0f;
         tgt.x = 0.0f;
         tgt.z = 0.0f;
-        tgt.y += 170.0f;
+        /* match: through the array, or the compiler keeps the address of tgt.y */
+        ((f32 *)&tgt)[1] += 170.0f;
         Char_GetBonePos(o, 0x15, &from.x);
         Geom_PitchAndHeadingTo(ang, &from.x, &tgt.x);
         ang[0] = -ang[0];
-        ang[1] -= o->unk92;
+        ang[1] = ang[1] - o->unk92;
         if (o->lookMode != 6) {
             if (flAbs(ang[0]) > flAbs(ang[1])) {
                 o->lookTime = 1.0f + flAbs(ang[0] - o->headAngle[0]) / (6144.0f / rate);
@@ -585,7 +593,6 @@ void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
         break;
     }
 }
-#endif
 
 /* Runs Char_FadeColourUp for flag 0x4000 (unkBA4), else Char_FadeColourDown for 0x8000.
    Both games. */
@@ -4469,13 +4476,23 @@ void Char_StepScriptedOffset(Character *o) {
     }
 }
 
+/* Whether the player has answered the pick-up screen (File 2's takes no second argument), and whether the wait for the
+   answer is over (in File 2 also when the character's virus is at its limit). */
+#ifdef VERSION_F2
+#define PICK_UP_TIME_IS_UP(o) ((o)->timer1 == 0 || (u32)(o)->virus >= gVirusMax[(o)->character])
+#define PICK_UP_ANSWERED(o) (pickup_confirmation_ui_service(o) != 0)
+#else
+#define PICK_UP_TIME_IS_UP(o) ((o)->timer1 == 0)
+#define PICK_UP_ANSWERED(o) (pickup_confirmation_ui_service(o, 0) != 0)
+#endif
+
 /* Action 1/0x16: picking up item unkC7A (Char_StartPickUp): (0-2) the motion for its height (or a
    carried one's), (3) until the frame it's taken, then asks for it (online: the server answers
    in unkB34, 4), (5) partners wait and take it (apply_inventory_admission),
            players until pickup_confirmation_ui_service says,
    (6) the rest of the motion, (7) back to standing.
-   File 1 only. */
-#ifdef NON_MATCHING /* a first draft (508 vs 526): the finishing block is shared in the original, registers differ */
+   In File 2 a character whose virus is at its limit stops waiting for the answer in (5).
+   Both games. */
 void Char_StepPickUp(DrawObjFull *o) {
     u8 cond = o->condition;
     u8 own;
@@ -4541,7 +4558,7 @@ void Char_StepPickUp(DrawObjFull *o) {
         }
         break;
     case 3:
-        if (Motion_PassesFrame(o, 0, D_006E76F0[o->motionGroup][cond][o->act[3]],
+        if (Motion_PassesFrame(o, 0, D_006E76F0[(u8)o->motionGroup][cond][o->act[3]],
                 o->motionSpeed) != 0) {
             o->act[2]++;
             o->timer0 = gOptions.halfRate != 0 ? 600 : 1200;
@@ -4562,7 +4579,7 @@ void Char_StepPickUp(DrawObjFull *o) {
             break;
         }
         own = (u8)gRoomItems[o->pickUpItem].owner;
-        if (own != 0 && own != o->kind + 1) {
+        if (own && own != o->kind + 1) {
             if (own < 5) {
                 if (gPlayers[own - 1].motionKind != 0x15) {
                     o->act[2] = 6;
@@ -4575,7 +4592,16 @@ void Char_StepPickUp(DrawObjFull *o) {
                 }
             } else {
                 q = (Character *)Npc_FindByModel(own - 1);
-                if (q == NULL || q->motionKind != 0x15) {
+                if (q == NULL) {
+                    o->act[2] = 6;
+                    Char_SendUpdate(o, 1);
+                    if (is_session_offline() == 1) {
+                        o->serverAnswer = 0;
+                        ItemSlot_Release(o->pickUpItem, o->kind);
+                    }
+                    break;
+                }
+                if (q->motionKind != 0x15) {
                     o->act[2] = 6;
                     Char_SendUpdate(o, 1);
                     if (is_session_offline() == 1) {
@@ -4623,16 +4649,16 @@ void Char_StepPickUp(DrawObjFull *o) {
         if (o->timer1 != 0) {
             o->timer1--;
         }
-        if (o->timer1 == 0) {
+        if (PICK_UP_TIME_IS_UP(o)) {
             o->ctrl.pressed = 0x10;
             o->ctrl.prev[0] = 0;
         }
         own = (u8)gRoomItems[o->pickUpItem].owner;
-        if (own != 0 && gPlayers[own - 1].motionKind != 0x15) {
+        if (own && gPlayers[own - 1].motionKind != 0x15) {
             o->ctrl.pressed = 0x10;
             o->ctrl.prev[0] = 0;
         }
-        if (pickup_confirmation_ui_service(o, 0) != 0) {
+        if (PICK_UP_ANSWERED(o)) {
             o->act[2]++;
             Char_SendUpdate(o, 1);
         }
@@ -4640,18 +4666,17 @@ void Char_StepPickUp(DrawObjFull *o) {
     case 6:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotion(o, D_006E77E0[o->act[3]], D_006E76F0[o->motionGroup][cond][o->act[3]], 10.0f);
+        Char_StartMotion(o, D_006E77E0[o->act[3]], D_006E76F0[(u8)o->motionGroup][cond][o->act[3]], 10.0f);
+        /* fall through */
+    case 7:
         o->unk31[1] = 0;
         if ((s8)Actor_AdvanceMotionTracks(o, o->motionSpeed) <= 0) {
             break;
         }
-        /* fall through */
-    case 7:
         TAKE_ITEM_DONE(o);
         break;
     }
 }
-#endif
 
 /* Action 1/0x2F: taking item unkC7F in hand (Char_StartUseItem): (0) the motion, the item into the
    hand (or put away if it's the one held), its effect's frames; (1) until the motion ends, then

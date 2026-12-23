@@ -75,7 +75,11 @@ void select_actor_numeric_locomotion_substate_from_target_delta_candidate(DrawOb
 void clear_actor_ba0_bit_80000(DrawObjFull *o);
 void clear_nonnull_class_zero_actor_d28_word(DrawObjFull *o);
 Npc *Npc_FindByModel(s32 id);
+#ifdef VERSION_F2
+s32 pickup_confirmation_ui_service(DrawObjFull *o);
+#else
 s32 pickup_confirmation_ui_service(DrawObjFull *o, s32 a);
+#endif
 void Player_StartOwnMotion(DrawObjFull *o, s32 motion, u16 layer, f32 start, f32 blend);
 u8 Char_IsFloorKind1Ahead(DrawObjFull *o, f32 *out);
 void Char_StartWalkMotion(DrawObjFull *o, u8 n);

@@ -21,10 +21,11 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_Alloc` | Takes a free enemy from the pool, clears it and links it first in the list (last with back) |
 | `Enemy_LoadAssets` | Loads the textures, model and motions of an enemy's type for its model slot |
 | `Session_IsOfflineGame` | Tells whether this is an offline game (a one-line wrapper of is_session_offline) |
+| `Placement_CreateRoomEnemies` | Creates the enemies of the room the players have entered from its enemy sets, loading their assets and sounds, and the enemies other players' consoles have ... |
 | `Enemy_LoadTargetPriorities` | Copies the four numbers that say which players an enemy prefers to target from the table, by its enemy set's row and its choice |
 | `Enemy_SetUpFromSet` | Sets an enemy up from its enemy set: health, place and direction, size, target and the numbers that say how it behaves |
 
-Drafts that do not match the game yet: `Placement_CreateRoomEnemies`, `Enemy_UpdateAll`.
+Drafts that do not match the game yet: `Enemy_UpdateAll`.
 
 ### [placement_alloc_f2.c](placement_alloc_f2.c)
 

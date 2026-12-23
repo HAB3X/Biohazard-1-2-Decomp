@@ -99,8 +99,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Actor_KeepMotion` | Keeps t in motion: starts it (blend 10, the old one noted in unk520) when layer 0 holds another, else advances the motion a frame |
 | `RustedRods_GetOwnerMotionCode` | A number for the motion gRustedRodsOwner's first layer holds: 3, 4, 2 (0xD2 to 0xD4), 5 (0xCA), else 0 |
 
-Drafts that do not match the game yet: `Zombie_PlayMotionEvents`.
-
 ### [motion_events.c](motion_events.c)
 
 | Function | What it does |
