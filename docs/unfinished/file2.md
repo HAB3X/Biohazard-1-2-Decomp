@@ -1,6 +1,6 @@
 # File 2: functions that are left
 
-1,154 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+1,152 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -29,7 +29,6 @@ Hit shapes and damage.
 | `resolve_body_overlap` | `game` 006CBFB0 | 297 | [draft](../../src/game/combat/hit_shapes/actor_pushing.c#L88) | Finds the registered actor of the kinds in `mask` that actor o (registered as entry i, with hit shape `shape`) overlaps most, and pushes the pair apart (push\_actor\_pair\_apart) when o is a character, ... |
 | `Attacks_UpdateInProgress` | `game` 005AC1E0 | 445 | [draft](../../src/game/combat/attacks_in_progress.c#L106) | Once a frame: runs each attack's hit test, books its damage and ends the spent ones |
 | `func_0054A040` | `game` 0054A040 | 449 | [hit_sphere_contacts.c](../../src/game/combat/hit_shapes/hit_sphere_contacts.c) | Called by func\_005AC8E0, func\_005AD410. Calls Coll\_IsBlockedOnGrid0, find\_segment\_sphere\_boundary\_point\_with\_additional\_admission\_margin\_candidate, Hit\_TestSegmentSphere |
-| `test_capsule_capsule_overlap` | `game` 006CD060 | 692 | [draft](../../src/game/combat/hit_shapes/overlap_tests.c#L137) | Tests capsule A against capsule B (their radii added): returns 1 when they overlap, and writes in `push` the move that takes B out of A, as the draft below computes it |
 
 ## Game: effects
 
@@ -963,7 +962,7 @@ Rooms: collision, objects, lighting, door slot motion, enemy sets walking betwee
 | `func_0055B000` | `game` 0055B000 | 145 | [scenario_room_tasks_f2.c](../../src/game/rooms/scenario_room_tasks_f2.c) | Calls Camera\_ForceRoomCamera, Actor\_QueueReaction, Prompt\_ShowMessage |
 | `func_00689F20` | `game` 00689F20 | 146 | [objects_f2.c](../../src/game/rooms/objects/objects_f2.c) | Calls Grid\_GetFootprintCorners, send\_local\_player\_actor\_full\_or\_auxiliary\_state\_event\_candidate, Grid\_GetSideAreaQuads |
 | `func_0068BF70` | `game` 0068BF70 | 157 | [world_position_to_grid_cell_f2.c](../../src/game/rooms/objects/world_position_to_grid_cell_f2.c) | Called by func\_006487D0. Calls Grid\_GetPos |
-| `Coll_PushOutVector` | `game` 005F5160 | 163 | [draft](../../src/game/rooms/collision/collision.c#L747) | The push off wall touch i for sweep s, into out (1; 0 when there is none): a face's out along its normal from the touch, an edge's away from the edge point; either as far as the sphere's centre then ... |
+| `Coll_PushOutVector` | `game` 005F5160 | 163 | [draft](../../src/game/rooms/collision/collision.c#L793) | The push off wall touch i for sweep s, into out (1; 0 when there is none): a face's out along its normal from the touch, an edge's away from the edge point; either as far as the sphere's centre then ... |
 | `func_0055AA30` | `game` 0055AA30 | 186 | [scenario_room_tasks_f2.c](../../src/game/rooms/scenario_room_tasks_f2.c) | Calls Prompt\_StartChoice, Prompt\_ShowMessageAndConfirm, Actor\_QueueReaction |
 | `set_door_slot_pose_from_first_key` | `game` 00690B30 | 192 | [draft](../../src/game/rooms/door_slot_motion_f2.c#L39) | Sets a door slot's pose from the first segment of its curve at the slot's time, without stepping the slot: the model slot's matrix is turned, slid or lifted by the curve's value, as the slot's mode ... |
 | `func_0070AE60` | `game` 0070AE60 | 194 | [enemy_set_routes_f2.c](../../src/game/rooms/enemy_set_routes_f2.c) | Calls bind\_model\_slot\_to\_pose, Model\_ClearSlotFlag, Task\_Free |
@@ -978,8 +977,7 @@ Rooms: collision, objects, lighting, door slot motion, enemy sets walking betwee
 | `Grid_AddCollision` | `game` 0068A430 | 387 | [the other game's C](../../src/game/rooms/objects/objects.c#L231) | Slot s's box (its cells, at least 300 units high unless it has side areas) as collision walls; a side with something within 90 units in front of it is pushed out by that much |
 | `Coll_SweepSphereContacts` | `game` 005F33D0 | 427 | [draft](../../src/game/rooms/collision/collision.c#L401) | A sphere of radius r moving from from to to against the walls (the triangles of the four cells round to, then the objects' own) that filter\_collision\_record\_by\_type\_masks says count for want, skip ... |
 | `func_0068F4A0` | `game` 0068F4A0 | 451 | [lights_drafts_f2.c](../../src/game/rooms/lights/lights_drafts_f2.c) | Called by func\_005C1F60. Calls find\_floor\_with\_local\_scratch |
-| `Coll_SphereVsTriangle` | `game` 005F3A80 | 507 | [draft](../../src/game/rooms/collision/collision.c#L624) | Whether sweep s touches triangle t (from its front): noted in D\_0070EE50 on (the plane at the sphere, or where the move crosses it; then the nearest point of an edge when that isn't in the triangle) |
-| `Coll_ResolveHits` | `game` 005F4270 | 954 | [draft](../../src/game/rooms/collision/collision.c#L875) | Turns this frame's wall touches (D\_0070EE50 on) into one push for sweep s, added to push (no longer than D\_00239E70 of the move): faces each push; edges only when no face already covers them (the ... |
+| `Coll_ResolveHits` | `game` 005F4270 | 954 | [draft](../../src/game/rooms/collision/collision.c#L921) | Turns this frame's wall touches (D\_0070EE50 on) into one push for sweep s, added to push (no longer than D\_00239E70 of the move): faces each push; edges only when no face already covers them (the ... |
 
 ## Game: scripts
 

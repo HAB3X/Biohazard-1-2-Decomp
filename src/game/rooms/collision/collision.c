@@ -1,4 +1,4 @@
-// cc: mwcps2-3.0b38-030307 -O3 -str readonly
+// cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > rooms > collision > collision.c */
 /* GAME.BIN: line-of-sight tests against the room's collision triangles. The second collision grid
    gives the cells a segment crosses; each cell lists triangles (-1 ends). */
@@ -615,20 +615,27 @@ s32 NormalClipFace(const f32 *p, const f32 *v, const f32 *n) {
 #endif
     return (flvecInnerProduct(c, n) < 0.0f) ^ 1;
 }
+/* Whether the caller is told of a face's touch this far off: File 1 tells only of those beyond 10000 (the wrong way
+   round, next to what it does for edges), File 2 only of those nearer. */
+#ifdef VERSION_F2
+#define IS_FACE_HIT_TOLD(distance) (!(10000.0f <= (distance)))
+#else
+#define IS_FACE_HIT_TOLD(distance) (10000.0f < (distance))
+#endif
+
 /* Whether sweep s touches triangle t (from its front): noted in D_0070EE50 on (the plane at the
    sphere, or where the move crosses it; then the nearest point of an edge when that isn't in
-   the triangle). hit and n get the point and the wall's normal when it is far off (10000+).
-   not matching: File 1: 326 instructions differ (original: 507), File 2: 328 instructions differ (original: 507)
+   the triangle). hit and n get the point and the wall's normal: a face's by IS_FACE_HIT_TOLD, an edge's
+   within 10000.
    Both games. */
-#ifdef NON_MATCHING
 s32 Coll_SphereVsTriangle(CollSweep *s, CollTri *t, f32 *hit, f32 *n) {
-    f32 e[4][3];
-    Vec3f near;
-    Vec3f pc;
-    Vec3f best;
-    f32 v[3];
-    f32 w[3];
     Vec3f c;
+    f32 w[3];
+    f32 v[3];
+    Vec3f best;
+    s32 side;
+    Vec3f near;
+    f32 e[4][3];
     f32 *a;
     f32 most;
     f32 d;
@@ -636,13 +643,16 @@ s32 Coll_SphereVsTriangle(CollSweep *s, CollTri *t, f32 *hit, f32 *n) {
     s8 how;
     s32 k;
     s32 i;
-    s32 side;
+    Vec3f pc;
 
     PointToPoint(w, s->from, t->v[0]);
     behind = (flvecInnerProduct(w, t->n) > 0.0f) ^ 1;
     PointToPoint(w, s->pos, t->v[0]);
     d = flvecInnerProduct(w, t->n);
-    how = (d <= 0.0f) ? 1 : 0;
+    how = 1;
+    if (!(d <= 0.0f)) {
+        how = 0;
+    }
     *(Vec3f *)v = *(Vec3f *)s->pos;
     if (flAbs(d) < s->r) {
         Vec3_Scale(&c.x, t->n, d);
@@ -667,7 +677,7 @@ s32 Coll_SphereVsTriangle(CollSweep *s, CollTri *t, f32 *hit, f32 *n) {
         D_0070EE60[k] = how;
         *(Vec3f *)D_0070EED0[k] = c;
         D_0070EE50[k] = 0;
-        if (10000.0f < flvecCalcDistance(s->pos, &c.x)) {
+        if (IS_FACE_HIT_TOLD(flvecCalcDistance(s->pos, &c.x))) {
             *(Vec3f *)hit = c;
             *(Vec3f *)n = *(Vec3f *)t->n;
         }
@@ -680,64 +690,100 @@ s32 Coll_SphereVsTriangle(CollSweep *s, CollTri *t, f32 *hit, f32 *n) {
     *(Vec3f *)e[1] = *(Vec3f *)t->v[1];
     *(Vec3f *)e[2] = *(Vec3f *)t->v[2];
     *(Vec3f *)e[3] = *(Vec3f *)t->v[0];
-    pc = c;
-    for (i = 0, a = e[0]; i < 3; i++, a += 3) {
-        f32 *p = (how & 2) ? &pc.x : s->pos;
-
-        side = 0;
-        PointToPoint(w, p, a);
-        PointToPoint(v, a + 3, a);
-        flvecNormalize(v);
-        if (flvecInnerProduct(w, v) < 0.0f) {
-            side |= 1;
+    pc.x = c.x;
+    pc.y = c.y;
+    pc.z = c.z;
+    if (!(how & 2)) {
+        for (i = 0, a = e[0]; i < 3; i++, a += 3) {
+            side = 0;
+            PointToPoint(w, s->pos, a);
+            PointToPoint(v, a + 3, a);
+            flvecNormalize(v);
+            if (flvecInnerProduct(w, v) < 0.0f) {
+                side |= 1;
+            }
+            PointToPoint(w, s->pos, a + 3);
+            d = flvecInnerProduct(w, v);
+            if (!(d <= 0.0f)) {
+                side |= 2;
+            }
+            switch (side) {
+            case 0:
+                Vec3_Scale(&c.x, v, d);
+                Vec3_Add(&c.x, &c.x, a + 3);
+                break;
+            case 1:
+                c = *(Vec3f *)a;
+                break;
+            case 2:
+                c = *(Vec3f *)&a[3];
+                break;
+            case 3:
+                return 0;
+            }
+            d = flvecCalcDistance(s->pos, &c.x);
+            if (d < most) {
+                most = d;
+                best = c;
+            }
         }
-        PointToPoint(w, p, a + 3);
-        d = flvecInnerProduct(w, v);
-        if (!(d <= 0.0f)) {
-            side |= 2;
+    } else {
+        for (i = 0, a = e[0]; i < 3; i++, a += 3) {
+            side = 0;
+            PointToPoint(w, &pc.x, a);
+            PointToPoint(v, a + 3, a);
+            flvecNormalize(v);
+            if (flvecInnerProduct(w, v) < 0.0f) {
+                side |= 1;
+            }
+            PointToPoint(w, &pc.x, a + 3);
+            d = flvecInnerProduct(w, v);
+            if (!(d <= 0.0f)) {
+                side |= 2;
+            }
+            switch (side) {
+            case 0:
+                Vec3_Scale(&c.x, v, d);
+                Vec3_Add(&c.x, &c.x, a + 3);
+                break;
+            case 1:
+                c = *(Vec3f *)a;
+                break;
+            case 2:
+                c = *(Vec3f *)&a[3];
+                break;
+            case 3:
+                return 0;
+            }
+            d = flvecCalcDistance(&pc.x, &c.x);
+            if (d < most) {
+                most = d;
+                best = c;
+            }
         }
-        switch (side) {
-        case 0:
-            Vec3_Scale(&c.x, v, d);
-            Vec3_Add(&c.x, &c.x, a + 3);
-            break;
-        case 1:
-            *(Vec3f *)&c = *(Vec3f *)a;
-            break;
-        case 2:
-            *(Vec3f *)&c = *(Vec3f *)(a + 3);
-            break;
-        case 3:
+    }
+    if (most < s->r) {
+        if (D_0023BECC >= 6) {
             return 0;
         }
-        d = flvecCalcDistance(p, &c.x);
-        if (d < most) {
-            most = d;
-            best = c;
+        D_0070EF90[D_0023BECC] = *t;
+        Vec3_ZeroTinyParts((Vec3 *)D_0070EF90[D_0023BECC].n, (Vec3 *)D_0070EF90[D_0023BECC].n);
+        k = D_0023BECC;
+        *(Vec3f *)D_0070EF30[k] = *(Vec3f *)s->pos;
+        D_0070EE60[k] = how;
+        *(Vec3f *)D_0070EED0[k] = best;
+        near = pc;
+        *(Vec3f *)D_0070EE70[k] = near;
+        if (!(10000.0f <= most)) {
+            *(Vec3f *)hit = near;
+            *(Vec3f *)n = *(Vec3f *)t->n;
         }
+        D_0023BECC++;
+        return 1;
     }
-    if (!(most < s->r)) {
-        return 0;
-    }
-    if (D_0023BECC >= 6) {
-        return 0;
-    }
-    D_0070EF90[D_0023BECC] = *t;
-    Vec3_ZeroTinyParts((Vec3 *)D_0070EF90[D_0023BECC].n, (Vec3 *)D_0070EF90[D_0023BECC].n);
-    k = D_0023BECC;
-    *(Vec3f *)D_0070EF30[k] = *(Vec3f *)s->pos;
-    D_0070EE60[k] = how;
-    *(Vec3f *)D_0070EED0[k] = best;
-    near = pc;
-    *(Vec3f *)D_0070EE70[k] = near;
-    if (!(10000.0f <= most)) {
-        *(Vec3f *)hit = near;
-        *(Vec3f *)n = *(Vec3f *)t->n;
-    }
-    D_0023BECC++;
-    return 1;
+    return 0;
 }
-#endif
+
 /* Coll_PushOutVector: collision, push out vector.
    The push off wall touch i for sweep s, into out (1; 0 when there is none): a face's out
    along its normal from the touch, an edge's away from the edge point; either as far as the

@@ -17,7 +17,7 @@ extern f32 D_0070EE70[][3]; /* the point on the plane (edge touches) */
 extern f32 D_0070EED0[][3]; /* the point touched */
 extern f32 D_0070EF30[][3]; /* where the sphere was */
 extern CollTri D_0070EF90[]; /* the walls */
-extern s8 D_0023BED0[]; /* the walls that pushed this time */
+extern s8 D_0023BED0[8]; /* the walls that pushed this time */
 extern f32 D_00239E70; /* the longest push, as a share of the move */
 
 #endif

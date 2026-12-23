@@ -1,6 +1,6 @@
 # File 1: functions that are left
 
-443 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+441 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -25,7 +25,6 @@ Hit shapes and damage.
 | `find_segment_sphere_boundary_point_with_additional_admission_margin_candidate` | `game` 00549BB0 | 186 | [hit_sphere_contacts.c](../../src/game/combat/hit_shapes/hit_sphere_contacts.c) | Its name says: find segment sphere boundary point with additional admission margin |
 | `resolve_directed_angular_volume_contact_point_candidate` | `game` 006BDEA0 | 274 | [overlap_tests.c](../../src/game/combat/hit_shapes/overlap_tests.c) | Its name says: resolve directed angular volume contact point |
 | `resolve_body_overlap` | `game` 006BC150 | 297 | [draft](../../src/game/combat/hit_shapes/actor_pushing.c#L88) | Finds the registered actor of the kinds in `mask` that actor o (registered as entry i, with hit shape `shape`) overlaps most, and pushes the pair apart (push\_actor\_pair\_apart) when o is a character, ... |
-| `test_capsule_capsule_overlap` | `game` 006BD1F0 | 692 | [draft](../../src/game/combat/hit_shapes/overlap_tests.c#L137) | Tests capsule A against capsule B (their radii added): returns 1 when they overlap, and writes in `push` the move that takes B out of A, as the draft below computes it |
 | `func_00549EA0` | `game` 00549EA0 | 744 | [hit_sphere_contacts.c](../../src/game/combat/hit_shapes/hit_sphere_contacts.c) | Called by Contact\_SweepSegment, Contact\_SweepSegmentWithMargin. Calls Coll\_IsBlockedOnGrid0, find\_segment\_sphere\_boundary\_point\_with\_additional\_admission\_margin\_candidate, Hit\_TestSegmentSphere |
 
 ## Game: effects
@@ -384,7 +383,7 @@ Rooms: collision, objects, lighting, door slot motion, enemy sets walking betwee
 | `Switch_StartFromZone` | `game` 00683A80 | 131 | [draft](../../src/game/rooms/rooms_route_cursor.c#L489) | Starts switch n (when the room has it) as its zone says |
 | `classify_segment_plane_crossing` | `game` 005E55D0 | 133 | [draft](../../src/game/rooms/collision/collision.c#L539) | Where sweep s crosses the plane through p with normal n (out): 1 when it starts behind it and ends in front, 2 the other way round; 0 when it doesn't cross (or stays on it) |
 | `sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate` | `game` 005CD130 | 143 | [rooms_route_search.c](../../src/game/rooms/rooms_route_search.c) | Its name says: sample route point with random xz jitter and endpoint result |
-| `Coll_PushOutVector` | `game` 005E8180 | 163 | [draft](../../src/game/rooms/collision/collision.c#L747) | The push off wall touch i for sweep s, into out (1; 0 when there is none): a face's out along its normal from the touch, an edge's away from the edge point; either as far as the sphere's centre then ... |
+| `Coll_PushOutVector` | `game` 005E8180 | 163 | [draft](../../src/game/rooms/collision/collision.c#L793) | The push off wall touch i for sweep s, into out (1; 0 when there is none): a face's out along its normal from the touch, an edge's away from the edge point; either as far as the sphere's centre then ... |
 | `set_door_slot_pose_from_first_key` | `game` 00682CC0 | 192 | [draft](../../src/game/rooms/door_slot_motion_f1.c#L275) | Sets a door slot's pose from the first segment of its curve at the slot's time, without stepping the slot: the model slot's matrix is turned, slid or lifted by the curve's value, as the slot's mode ... |
 | `task_slide_door_slot_along_z` | `game` 006841A0 | 211 | [draft](../../src/game/rooms/door_slot_motion_f1.c#L121) | Slides the door's model along its own z by the curve of the character's motion group, asking for the curve's sounds as the frames pass; at the end the task lets go of the slot |
 | `initialize_variant_e_actor_motion_flags_and_surface_state_candidate` | `game` 005B0060 | 233 | [rooms_2.c](../../src/game/rooms/rooms_2.c) | Its name says: initialize variant e actor motion flags and surface state |
@@ -397,8 +396,7 @@ Rooms: collision, objects, lighting, door slot motion, enemy sets walking betwee
 | `Lights_Init` | `game` 0067ED70 | 325 | [draft](../../src/game/rooms/lights/lights.c#L77) | 58 of 325 words differ: the same stores and values, but the compiler schedules the constant loads (0x4304, 0x6F9 as float) and the colour stores in a different order |
 | `Coll_SweepSphereContacts` | `game` 005E63E0 | 427 | [draft](../../src/game/rooms/collision/collision.c#L401) | A sphere of radius r moving from from to to against the walls (the triangles of the four cells round to, then the objects' own) that filter\_collision\_record\_by\_type\_masks says count for want, skip ... |
 | `LightKey_Interpolate` | `game` 00681820 | 473 | [draft](../../src/game/rooms/lights/lights_cutscene_and_orange_f1.c#L62) | Moves a cutscene light's work on by one frame: between its key and the next one (position by a curve, colours, radius and the last value in even steps), or fixed to the key when it is the last |
-| `Coll_SphereVsTriangle` | `game` 005E6A90 | 507 | [draft](../../src/game/rooms/collision/collision.c#L624) | Whether sweep s touches triangle t (from its front): noted in D\_0070EE50 on (the plane at the sphere, or where the move crosses it; then the nearest point of an edge when that isn't in the triangle) |
-| `Coll_ResolveHits` | `game` 005E7280 | 959 | [draft](../../src/game/rooms/collision/collision.c#L875) | Turns this frame's wall touches (D\_0070EE50 on) into one push for sweep s, added to push (no longer than D\_00239E70 of the move): faces each push; edges only when no face already covers them (the ... |
+| `Coll_ResolveHits` | `game` 005E7280 | 959 | [draft](../../src/game/rooms/collision/collision.c#L921) | Turns this frame's wall touches (D\_0070EE50 on) into one push for sweep s, added to push (no longer than D\_00239E70 of the move): faces each push; edges only when no face already covers them (the ... |
 
 ## Game: scripts
 

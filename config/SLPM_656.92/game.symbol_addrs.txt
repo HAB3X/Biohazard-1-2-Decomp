@@ -1927,3 +1927,5 @@ Char_StepShoved4 = 0x0059FBD0; // type:func
 GamePhase_PlayMessage = 0x005CF640; // type:func
 // src: COMMUNITY unverified community label (high)
 Licker_PitchToSlopeF2 = 0x005FE700; // type:func
+D_0070EF90 = 0x00756A40;
+Vec3_ZeroTinyParts = 0x00343810; // type:func
