@@ -144,10 +144,10 @@ void Char_KillAndDropItems(DrawObjFull *o) {
     }
 }
 
-/* Passes the character and a model number straight on to the function that sets the model.
+/* Runs the step of a character that is hit (Char_StepStruckF2); the number is not used.
    File 2 only. */
 void Char_ForwardSetModel(void *o, u8 model) {
-    func_0059D490(o, model);
+    Char_StepStruckF2(o);
 }
 
 /* Runs one helper in two steps of a character: action 1 step 0xBA and action 4 step 9.

@@ -71,7 +71,7 @@ void Virus_SendThresholdMessages(DrawObjFull *o, u32 from, u32 to);
 s8 Item_UseOnCharacter(s32 slot, DrawObjFull *o);   /* (picking_up_items.c declares its own, with a u8 slot) */
 s32 adjust_virus_gauge_with_gates(DrawObjFull *o, u16 amount, s8 mode);
 s32 Char_IsStandingStep(DrawObjFull *o);
-void select_actor_numeric_locomotion_substate_from_target_delta_candidate(DrawObjFull *o);
+void Char_ChoosePushStep(DrawObjFull *o);
 void clear_actor_ba0_bit_80000(DrawObjFull *o);
 void clear_nonnull_class_zero_actor_d28_word(DrawObjFull *o);
 Npc *Npc_FindByModel(s32 id);

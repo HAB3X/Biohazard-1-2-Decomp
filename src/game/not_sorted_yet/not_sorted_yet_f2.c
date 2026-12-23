@@ -882,10 +882,10 @@ void Zone_ResetPool(void) {
     }
 }
 
-/* Only passes on to func_0059D490.
+/* Only passes on to Char_StepStruckF2.
    File 2 only. */
 void f2_func_0059F8D0(void *o, u8 model) {
-    func_0059D490(o, model);
+    Char_StepStruckF2(o);
 }
 
 /* Takes a character out of play: hides it, sets its flags, empties its health and stops it; for a player it

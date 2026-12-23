@@ -11,7 +11,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Folder | What it is | Functions in C |
 |---|---|---|
 | [commands/](commands) | Starting, refusing and cancelling a character's actions | 79 |
-| [hurt/](hurt) | Falling, getting up, being shoved and dying | 37 |
+| [hurt/](hurt) | Falling, getting up, being shoved and dying | 38 |
 | [motion_events/](motion_events) | Sounds, attacks and effects that go with each character motion | 96 |
 | [movement/](movement) | Standing, walking, running, turning and aiming from the controls | 81 |
 | [push_and_scripted/](push_and_scripted) | Pushing objects, holding and releasing others, scripted walking | 102 |
@@ -1352,6 +1352,12 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 ### [player_vibration_f2.c](player_vibration_f2.c)
 
 **File 2 only.**
+
+### [push_walk_steps.c](push_walk_steps.c)
+
+| Function | What it does |
+|---|---|
+| `Char_ChoosePushStep` | Picks the walking step that fits how a character is moved to a place (pushStep a frame, pushTurn for its heading): standing, turning on the spot, walking ... |
 
 ### [reaction_steps.c](reaction_steps.c)
 

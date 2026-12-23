@@ -419,17 +419,17 @@ u32 D_006DDB30[264] = {
     (u32)func_005F60B0, (u32)func_005F60C0, (u32)func_005F60C0, (u32)route_control_request,
     (u32)route_control_request, (u32)func_005F61B0, (u32)func_005F61B0, (u32)func_005F61B0,
     (u32)func_005F61B0, (u32)Char_StepAlwaysZero, (u32)Char_StepAlwaysZero,
-    (u32)route_reciprocal_related_actor_control_states98_througha1_b5_dd_candidate,
-    (u32)route_reciprocal_related_actor_control_states98_througha1_b5_dd_candidate,
-    (u32)route_reciprocal_related_actor_control_states98_througha1_b5_dd_candidate,
-    (u32)route_reciprocal_related_actor_control_states98_througha1_b5_dd_candidate,
-    (u32)route_reciprocal_related_actor_control_states98_througha1_b5_dd_candidate,
-    (u32)route_reciprocal_related_actor_control_states98_througha1_b5_dd_candidate,
-    (u32)route_reciprocal_related_actor_control_states98_througha1_b5_dd_candidate,
-    (u32)route_reciprocal_related_actor_control_states98_througha1_b5_dd_candidate,
-    (u32)route_reciprocal_related_actor_control_states98_througha1_b5_dd_candidate,
-    (u32)route_reciprocal_related_actor_control_states98_througha1_b5_dd_candidate,
-    (u32)route_reciprocal_related_actor_control_states98_througha1_b5_dd_candidate,
+    (u32)Char_SteerPair,
+    (u32)Char_SteerPair,
+    (u32)Char_SteerPair,
+    (u32)Char_SteerPair,
+    (u32)Char_SteerPair,
+    (u32)Char_SteerPair,
+    (u32)Char_SteerPair,
+    (u32)Char_SteerPair,
+    (u32)Char_SteerPair,
+    (u32)Char_SteerPair,
+    (u32)Char_SteerPair,
     (u32)Actor_CheckReleaseFromLink, (u32)Actor_CheckReleaseFromLink, (u32)Actor_CheckReleaseFromLink,
     (u32)Actor_CheckReleaseFromLink, (u32)Actor_CheckReleaseFromLink, (u32)Actor_CheckReleaseFromLink,
     (u32)Actor_CheckReleaseFromLink, (u32)Actor_CheckReleaseFromLink, (u32)Actor_CheckReleaseFromLink,
@@ -437,7 +437,7 @@ u32 D_006DDB30[264] = {
     (u32)route_grid_slot_request_by_answer,
     (u32)Grid_SettleSharedPusher, (u32)func_005F7770,
     (u32)func_005F7780, (u32)Char_YieldSharedGrid, (u32)Char_StepAlwaysZero,
-    (u32)Char_JoinSharedGridPush, (u32)route_reciprocal_related_actor_control_states98_througha1_b5_dd_candidate,
+    (u32)Char_JoinSharedGridPush, (u32)Char_SteerPair,
     (u32)roll_gauge_boost_or_reset, (u32)check_player_zones_and_idle_005F7CA0,
     (u32)check_player_zones_and_idle_005F7D20, (u32)func_00558920,
     (u32)Mash_InterruptToStepBC, (u32)Mash_EnterStepBC, (u32)func_00558A40,
@@ -457,7 +457,7 @@ u32 D_006DDB30[264] = {
     (u32)Char_StepAlwaysZero, (u32)Char_StepAlwaysZero,
     (u32)Player_GrabbedMash, (u32)Player_GrabbedBreakFree, (u32)func_0054E960,
     (u32)func_0054E970, (u32)Char_StepAlwaysZero, (u32)Char_StepAlwaysZero,
-    (u32)route_reciprocal_related_actor_control_states98_througha1_b5_dd_candidate, (u32)func_005F5D10,
+    (u32)Char_SteerPair, (u32)func_005F5D10,
     (u32)func_0054E980, (u32)func_005F55F0, (u32)Always_Zero, 0x00000000U, 0x00000000U,
     0x00140001U, 0xFF1CFF11U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
     0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
@@ -1512,11 +1512,6 @@ u32 D_0070B0A0[8] = {
     0x005E2A44U, 0x005E2D68U, 0x005E2DA4U, 0x005E2E60U, 0x005E2EB4U, 0x005E2FDCU, 0x005E3030U, 0x00000000U,
 };
 
-u32 D_0070B1E0[12] = {
-    0x005F6D90U, 0x005F6D90U, 0x005F6D90U, 0x005F6D90U, 0x005F6D90U, 0x005F6D90U, 0x005F6D90U, 0x005F6D90U,
-    0x005F6D90U, 0x005F6D90U, 0x005F6D90U, 0x00000000U,
-};
-
 u32 D_0070B240[12] = {
     0x005FC4B4U, 0x005FC4C4U, 0x005FC4D4U, 0x005FC4E4U, 0x005FC4ECU, 0x005FC4F4U, 0x005FC4FCU, 0x005FC50CU,
     0x005FC51CU, 0x00000000U, 0x00000000U, 0x00000000U,
@@ -1581,16 +1576,6 @@ u32 D_0070B5B0[8] = {
 u32 D_0070B5D0[12] = {
     0x006268D0U, 0x0062697CU, 0x006269ECU, 0x00626B54U, 0x00626BA0U, 0x00626BE4U, 0x00626C6CU, 0x00626C6CU,
     0x00626C6CU, 0x00626C6CU, 0x00626C0CU, 0x00626C24U,
-};
-
-u32 D_0070B6D0[12] = {
-    0x00632824U, 0x00632824U, 0x00632824U, 0x00632824U, 0x00632824U, 0x00632824U, 0x00632824U, 0x00632824U,
-    0x00632824U, 0x00632824U, 0x00632824U, 0x00632824U,
-};
-
-u32 D_0070B700[12] = {
-    0x006324FCU, 0x006324FCU, 0x006324FCU, 0x006324FCU, 0x006324FCU, 0x006324FCU, 0x006324FCU, 0x006324FCU,
-    0x006324FCU, 0x00000000U, 0x00000000U, 0x00000000U,
 };
 
 u32 D_0070B750[8] = {

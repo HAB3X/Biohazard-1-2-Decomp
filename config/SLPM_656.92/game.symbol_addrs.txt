@@ -2218,3 +2218,15 @@ D_00389695 = 0x0038AE15;
 D_00389658 = 0x0038ADD8;
 // src: TWIN Char_StepStyleShotF2 takes its motions from it as File 1's Char_StepStyleShot from D_006F17BA
 D_006F17BA = 0x0073285A;
+// src: BEHAVIOUR picks the walking step that fits how the character is moved to a place
+Char_ChoosePushStep = 0x00637BE0; // type:func
+// src: BEHAVIOUR 0.6, a constant of the main program that Char_ChoosePushStep compares a speed with
+D_002492A4 = 0x002492A4;
+// src: TWIN SUBMAIN.BIN's function, which Char_ChoosePushStep calls as File 1's does
+get_shorter_turn_direction = 0x0034A1E0;
+// src: BEHAVIOUR File 2 own version of Char_StepStruck: a hit character turns, staggers or falls and slides, or leans down a wall
+Char_StepStruckF2 = 0x0059D490; // type:func
+// src: TWIN Char_StepStruckF2 starts from it as File 1's Char_StepStruck starts from gStruckDirection
+gStruckDirection = 0x00719120;
+// src: BEHAVIOUR what a character with a partner on its shoulder does by the controls
+Char_SteerPair = 0x00602AD0; // type:func

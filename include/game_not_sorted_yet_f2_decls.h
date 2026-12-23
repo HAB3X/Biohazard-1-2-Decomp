@@ -90,7 +90,7 @@ void func_00551560(Thing *t);
 void func_005511F0(Thing *t);
 extern Job D_00387890[];
 void Job_End(Job *j, DrawObjFull *o);
-void func_0059D490(void *o, u8 model);
+void Char_StepStruckF2();
 extern f32 D_00239D5C;
 extern f32 D_00476E08[];
 void Shot_Create();

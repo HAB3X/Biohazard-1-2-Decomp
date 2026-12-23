@@ -2818,7 +2818,7 @@ s32 Char_StepNetPush(DrawObjFull *o) {
             o->pos[1] += *vy;
             o->pos[2] += *vz;
             o->unk92 += o->pushTurn;
-            select_actor_numeric_locomotion_substate_from_target_delta_candidate(o);
+            Char_ChoosePushStep(o);
             if (o->pushTime == 0) {
                 return 0;
             }

@@ -99,4 +99,12 @@ Drafts that do not match the game yet: `Actor_StepFall`.
 | `Char_StepShoved4` | A fourth copy of the shove step, with its own table of shove motions (D_00718F30); it also keeps the turn it gives bone 1 in that bone's posed rotation |
 | `Char_StepShoved3` | The shove step again (0x005A2130) |
 
+### [struck_f2.c](struck_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_StepStruckF2` | A character is hit: it turns to or from the hit and staggers, or for a hard hit (strength 2) falls and slides |
+
 Made by `tools/signs.py`.

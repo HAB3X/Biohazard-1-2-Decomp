@@ -2094,7 +2094,7 @@ game	005F60B0	2	func_005F60B0	C
 game	005F60C0	2	func_005F60C0	C	
 game	005F60D0	53	route_control_request	C	61D7A0 64C620 635920 5A4490 55C4E0 631760
 game	005F61B0	2	func_005F61B0	C	
-game	005F61C0	762	route_reciprocal_related_actor_control_states98_througha1_b5_dd_candidate	left	6350A0 635920 61D9A0 61DB40 61D7A0 64C620
+game	005F61C0	762	Char_SteerPair	C	6350A0 635920 61D9A0 61DB40 61D7A0 64C620
 game	005F6DB0	122	Actor_CheckReleaseFromLink	C	6350A0 635920 61D9A0 635120 64C620
 game	005F6FA0	275	route_grid_slot_request_by_answer	C	635920 5A4490 55C4E0 67EC40 601980 67EBF0 67E360
 game	005F73F0	223	Grid_SettleSharedPusher	C	635920 5A4490 55C4E0 67E360
@@ -2578,7 +2578,7 @@ game	00631F50	2	get_actor_d90_unsigned_halfword	C
 game	00631F60	118	Char_GetStepTo	left	
 game	00632140	16	Char_GetTurnStepTo	C	
 game	00632180	17	Char_SetUpPush	C	631F60 632140
-game	006321D0	746	select_actor_numeric_locomotion_substate_from_target_delta_candidate	left	635920 5A4490 55C4E0
+game	006321D0	746	Char_ChoosePushStep	C	635920 5A4490 55C4E0
 game	00632D80	15	set_actor_d90_target_xyz	C	
 game	00632DC0	321	Char_StepNetPush	left	6332D0 632180 6321D0
 game	006332D0	149	Char_IsStandingStep	C	
