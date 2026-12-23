@@ -165,5 +165,6 @@ Zombie_AppearAtDoorStart = 0x00684390; // type:func
 Zombie_AppearAtDoorWait = 0x006844B0; // type:func
 // src: BEHAVIOUR sets up a room's wall collision grid (game overlay); charload.c's load_room_collision_files calls it
 initialize_and_relocate_collision_grid = 0x005F1E20; // type:func
+RoomData_CopyThreeTables = 0x00563C90; // type:func
 // src: BEHAVIOUR sets up a room's floor grid (game overlay); charload.c's load_room_collision_files calls it
 initialize_and_relocate_floor_grid_b = 0x005F1F50; // type:func

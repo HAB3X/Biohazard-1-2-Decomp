@@ -192,7 +192,7 @@ Drafts that do not match the game yet: `Backdrop_UpdateColour`.
 | `draw_object_model` | Draws an object's own model with its skin matrices, the parts with a render block environment mapped |
 | `draw_object_model_cb` | A drawing callback's wrapper for draw_object_model |
 
-Drafts that do not match the game yet: `Camera_SetDefaults`, `RoomItem_Draw`, `Model_DrawParts`, `Effect_Draw`.
+Drafts that do not match the game yet: `Camera_SetDefaults`, `RoomItem_Draw`, `Model_DrawParts`, `func_00347D60`, `Effect_Draw`.
 
 ### [ingame_f2.c](ingame_f2.c)
 

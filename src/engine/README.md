@@ -16,7 +16,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | [maths/](maths) | Angles, vectors and matrices | 109 |
 | [memory/](memory) | Handing out memory | 44 |
 | [memory_cards/](memory_cards) | Saving to and loading from memory cards | 82 |
-| [models_and_animation/](models_and_animation) | 3D models and how they move | 272 |
+| [models_and_animation/](models_and_animation) | 3D models and how they move | 273 |
 | [movies/](movies) | Playing the movies (CRI Sofdec) | 48 |
 | [not_sorted_yet/](not_sorted_yet) | Code whose place nobody has worked out yet | 194 |
 | [pictures_and_textures/](pictures_and_textures) | Pictures, textures and video memory | 79 |

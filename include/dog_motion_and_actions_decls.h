@@ -8,7 +8,6 @@
 #include "model.h"
 
 
-extern Slot1468 *D_00363994;
 
 extern Mat44 gViewMatrix;
 

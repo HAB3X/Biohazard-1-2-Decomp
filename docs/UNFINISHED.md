@@ -1,6 +1,6 @@
 # What is left to do
 
-**1,559 functions are unfinished: 436 in File 1 and 1,123 in File 2.** 383 of them have C to start from: a draft, or the other game's version. A function both games use counts once for each.
+**1,557 functions are unfinished: 435 in File 1 and 1,122 in File 2.** 383 of them have C to start from: a draft, or the other game's version. A function both games use counts once for each.
 
 **The game's own code is open to everyone.** Pick anything below, open an issue that names it so that nobody does it
 twice, and follow [Decompiling a function](DECOMPILING.md).
@@ -17,7 +17,7 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Program | Left in File 1 | Left in File 2 |
 |---|---|---|
 | GAME.BIN (`game`) | 361 of 4,558 | 1,034 of 5,253 |
-| the main executable (`main`) | 32 of 5,171 | 34 of 5,264 |
+| the main executable (`main`) | 31 of 5,171 | 33 of 5,264 |
 | NETWK.BIN (`netwk`) | 21 of 2,385 | 24 of 2,395 |
 | DEMO.BIN (`demo`) | 5 of 171 | 11 of 311 |
 | SINGLE.BIN (`single`) | 4 of 328 | 4 of 347 |
@@ -46,11 +46,11 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Game: sound | 0 | [15](unfinished/file2.md#game-sound) | 0 | 42 | 57% |
 | Game: talk | [2](unfinished/file1.md#game-talk) | [10](unfinished/file2.md#game-talk) | 4 | 148 | 48% |
 | Game: weapons | 0 | [3](unfinished/file2.md#game-weapons) | 0 | 20 | 10% |
-| Engine: drawing | [8](unfinished/file1.md#engine-drawing) | [7](unfinished/file2.md#engine-drawing) | 11 | 176 | 71% |
+| Engine: drawing | [8](unfinished/file1.md#engine-drawing) | [7](unfinished/file2.md#engine-drawing) | 13 | 176 | 71% |
 | Engine: files and disc | [1](unfinished/file1.md#engine-files-and-disc) | [1](unfinished/file2.md#engine-files-and-disc) | 2 | 85 | 82% |
 | Engine: maths | 0 | [1](unfinished/file2.md#engine-maths) | 0 | 114 | 69% |
 | Engine: memory cards | 0 | [1](unfinished/file2.md#engine-memory-cards) | 0 | 85 | 93% |
-| Engine: models and animation | [5](unfinished/file1.md#engine-models-and-animation) | [6](unfinished/file2.md#engine-models-and-animation) | 11 | 283 | 72% |
+| Engine: models and animation | [4](unfinished/file1.md#engine-models-and-animation) | [5](unfinished/file2.md#engine-models-and-animation) | 9 | 284 | 72% |
 | Engine: movies | [1](unfinished/file1.md#engine-movies) | [1](unfinished/file2.md#engine-movies) | 2 | 51 | 25% |
 | Engine: not sorted yet | 0 | [4](unfinished/file2.md#engine-not-sorted-yet) | 1 | 196 | 41% |
 | Engine: pictures and textures | [1](unfinished/file1.md#engine-pictures-and-textures) | [1](unfinished/file2.md#engine-pictures-and-textures) | 2 | 79 | 97% |
@@ -79,7 +79,7 @@ to understand the game.
 
 A shared function that both games build counts once under *Finished C*.
 
-Over the whole game: 6,046 of the games' own 12,171 finished functions are readable (49.7%).
+Over the whole game: 6,046 of the games' own 12,172 finished functions are readable (49.7%).
 
 To search this list on your own computer, without a disc: `python3 -I tools/todo.py enemies`.
 

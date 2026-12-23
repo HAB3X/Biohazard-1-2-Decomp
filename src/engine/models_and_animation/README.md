@@ -83,14 +83,13 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `load_room_object_model` | The room's object model (objS%02d, textures 0x2A00) |
 | `load_room_texture_list` | Loads the room's texture list from loose files into buffer a or b; load_room_objects loads the rest |
 | `load_room_objects` | Loads the models and textures of a room's objects, or the saved ones when the session flag is set |
+| `load_room_effects` | Reads the room's effects file (e%03d%02d%02d.bin) into a RoomEffects block; prints "ROOM EFFECT OVER!!" when it is too big (File 1: more than 0x8000 bytes, ... |
 | `load_held_item_model` | Load the model of what a character holds into that character's slot |
 | `load_room_collision_files` | Loads a room's two collision files, the walls and then the floor, from loose files or the archive into the buffer at D_003065FC[0], and sets each up; returns 1 ... |
 | `room_collision_load_adapter` | Loads a room's paired data files (collision data) |
 | `load_held_item_model_file` |  |
 | `load_file_list_screen_model` | Sets up the screen that lists the files: its model and picture in the work area after the frame's buffers |
 | `load_object_model_with_pictures` | Loads model n (by number, or by name when the named files are in use) into its slot, then its picture file |
-
-Drafts that do not match the game yet: `load_room_effects`.
 
 ### [chunk.c](chunk.c)
 
