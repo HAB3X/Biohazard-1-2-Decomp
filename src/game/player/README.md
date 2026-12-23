@@ -27,6 +27,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 **File 2 only.**
 
+### [bitten_by_pattern_f1.c](bitten_by_pattern_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_BittenByPattern` | Action 5, step 16: the enemy catches the character from the front or the back; once it is ready the character is hurt with one of two motions after another, as ... |
+
 ### [delayed_render_ramp_and_uv_sequence_f2.c](delayed_render_ramp_and_uv_sequence_f2.c)
 
 **File 2 only.**
@@ -46,6 +54,22 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 
 ### [ground_vectors.c](ground_vectors.c)
+
+### [held_and_dragged_f2.c](held_and_dragged_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_HeldAndDragged` | Action 5, step 13: the character is drawn to a spot in front of the enemy and turned round to face it, hurt there again and again, and when the enemy finishes ... |
+
+### [held_and_taken_away_f2.c](held_and_taken_away_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_HeldAndTakenAway` | Action 5, step 22: the character stands in front of the enemy until it is reached, then is hurt over and over; it is let go, or taken: drawn to the enemy, ... |
 
 ### [held_at_bone.c](held_at_bone.c)
 
@@ -72,6 +96,14 @@ Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 | Function | What it does |
 |---|---|
 | `Char_HeldByLeechman` | Action 5, step 11: a Leechman has hold of the character: it is pulled into place, squeezed, and lets itself go or falls dead |
+
+### [held_by_neptune_f1.c](held_by_neptune_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_HeldByNeptune` | Action 5, step 3: the shark has the character: it is turned round to face it, dragged along (the shark follows the character's motion) and bitten until the ... |
 
 ### [held_by_zombie.c](held_by_zombie.c)
 
@@ -183,7 +215,7 @@ Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 | `Char_StepPickUp` | Action 1/0x16: picking up item unkC7A (Char_StartPickUp): (0-2) the motion for its height (or a carried one's), (3) until the frame it's taken, then asks for ... |
 | `Char_StepTakeInHand` | Action 1/0x2F: taking item unkC7F in hand (Char_StartUseItem): (0) the motion, the item into the hand (or put away if it's the one held), its effect's frames; ... |
 
-Drafts that do not match the game yet: `Face_UpdateEyes`, `Coll_SphereCapsule`, `Char_UpdateHangingBones`, `Char_FaceType`, `Char_FaceForm`, `Char_UpdateFace`, `Char_GetStepTo`, `Char_TiltToGround`, `Char_StepNetPush`, `Char_PlaceHandItem`, `Char_GetTurnSpeed`, `Char_StepDoor`, `Char_StepToDoorSpot`, `Char_SlideToDoorSpot`.
+Drafts that do not match the game yet: `Face_UpdateEyes`, `Coll_SphereCapsule`, `Char_UpdateHangingBones`, `Char_FaceType`, `Char_FaceForm`, `Char_UpdateFace`, `Char_GetStepTo`, `Char_TiltToGround`, `Char_StepNetPush`, `Char_PlaceHandItem`, `Char_GetTurnSpeed`, `Char_StepDoor`, `Char_SlideToDoorSpot`.
 
 ### [player_f1.c](player_f1.c)
 
@@ -805,7 +837,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `func_00707EC0` | Flags the actor's enemy set, clears its "told the others" byte and runs the handler for its current substate |
 | `func_00708D00` | Tells whether the actor's saved action (0xCDA) is 1, 5 or 6; the two branches on its definition test the same |
 
-Drafts that do not match the game yet: `Scissortail_ReactToHit`, `interpolate_position_smooth`, `func_00639CF0`.
+Drafts that do not match the game yet: `Scissortail_ReactToHit`, `interpolate_position_smooth`, `Vec3_BlendSpeedingUp`.
 
 ### [player_34_f2.c](player_34_f2.c)
 
@@ -1065,8 +1097,6 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 | `Item_SetRequestReply` | The server's answer r (1 yes, 2 no) to player to's (1-based) item request req |
 | `Claim_WhoHolds` | Tells who holds a timed claim slot: 0 the owner (online: us, with its two values at 0x48AE50 and 0x48AE70 equal), 1 nobody (its value at 0x48AE30 is 0), 2 ... |
 | `Char_AlignAction30ToGoal` | Action 0x30: eases the character to its saved goal plus motion root travel, plays out the motion, and finishes |
-
-Drafts that do not match the game yet: `Char_SendUpdate`.
 
 ### [player_action_one_steps.c](player_action_one_steps.c)
 
@@ -1354,11 +1384,24 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 |---|---|
 | `Char_StepScriptedMotion` | Starts a scripted actor's motion on its first step and advances it afterwards, applying a pending second track motion |
 
+### [send_char_update.c](send_char_update.c)
+
+| Function | What it does |
+|---|---|
+| `Char_SendUpdate` | Sends the other machines a message of a kind about a character this one runs (our player, or an NPC whose status says so): 1 its whole state, 2 where it is, 3 ... |
+
 ### [shoulder_partner.c](shoulder_partner.c)
 
 | Function | What it does |
 |---|---|
 | `Char_ShoulderPartner` | Action 1, step 0x97: waits for the partner, steps beside it while both turn, plays the motions that put its arm over the character's shoulder, and goes on to ... |
+
+### [step_to_door_spot.c](step_to_door_spot.c)
+
+| Function | What it does |
+|---|---|
+| `turn_left` | How far a character still has to turn |
+| `Char_StepToDoorSpot` | Brings a character to the spot (moveStart) and heading (moveHeading) from which it goes through a door, a step a call; `how` is 0 when it walks, 1 to slide ... |
 
 ### [turn_timer.c](turn_timer.c)
 

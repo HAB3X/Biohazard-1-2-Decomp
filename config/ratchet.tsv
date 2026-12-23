@@ -1,6 +1,6 @@
 # How much of each problem a folder may have. tools/ratchet.py writes this; do not raise a number by hand.
 folder	names	undescribed	stale	offsets	fields	addresses	decompiler	tricks	hex	disagree	numbered	tiny	unopened	style	externs	types	unused	halves	old words	unsourced
-include	0	0	0	1	6	1	0	0	0	215	0	0	0	0	0	60	0	0	0	0
+include	0	0	0	1	6	1	0	0	0	214	0	0	0	0	0	60	0	0	0	0
 include:f1	0	0	0	0	0	0	0	0	0	5	0	0	0	0	0	0	0	0	0	0
 include:f2	0	0	0	0	4	0	0	0	0	10	0	0	0	0	0	0	0	0	0	0
 src/engine/controllers_and_keyboard	0	0	0	0	9	58	0	0	0	8	0	1	0	0	31	2	0	0	0	0
@@ -35,9 +35,9 @@ src/game/effects/pool:f2	0	0	0	0	29	1	0	0	0	1	0	0	0	0	11	0	0	0	0	0
 src/game/effects:f1	0	0	0	2	16	3	0	0	0	2	0	0	0	0	8	1	0	0	0	0
 src/game/effects:f2	0	0	0	9	90	22	0	0	0	10	0	0	0	0	26	4	0	0	3	0
 src/game/enemies	0	0	0	1	4	8	0	0	0	0	0	1	0	0	0	0	0	0	0	0
-src/game/enemies/alpha_hunter	0	0	0	4	110	25	0	0	0	7	0	0	0	0	41	0	0	0	1	0
+src/game/enemies/alpha_hunter	0	0	0	4	110	25	0	0	0	5	0	0	0	0	41	0	0	0	1	0
 src/game/enemies/alpha_hunter:f1	0	0	0	0	59	5	0	0	0	5	0	0	0	0	17	1	0	0	0	0
-src/game/enemies/alpha_hunter:f2	0	0	0	0	121	13	0	0	0	22	0	1	0	0	39	0	0	0	0	0
+src/game/enemies/alpha_hunter:f2	0	0	0	0	121	13	0	0	0	20	0	1	0	0	39	0	0	0	0	0
 src/game/enemies/caterpillar	0	0	0	8	9	42	0	0	0	6	0	0	0	0	14	0	0	0	0	0
 src/game/enemies/caterpillar:f1	0	0	0	0	12	13	0	0	0	5	0	1	0	0	13	0	0	0	0	0
 src/game/enemies/caterpillar:f2	0	0	0	8	112	37	0	0	0	14	0	0	0	0	34	0	0	0	0	0
@@ -52,7 +52,7 @@ src/game/enemies/crow	0	0	0	0	28	5	0	0	0	1	0	0	0	0	5	0	0	0	0	0
 src/game/enemies/crow:f1	0	0	0	0	3	7	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 src/game/enemies/crow:f2	0	0	0	5	42	21	0	0	0	9	0	0	0	0	13	2	0	0	0	0
 src/game/enemies/crowd	0	0	0	0	0	10	0	0	0	0	0	1	0	0	9	0	0	0	0	0
-src/game/enemies/crowd:f1	0	0	0	0	5	11	0	0	0	1	0	0	0	0	4	0	0	0	0	0
+src/game/enemies/crowd:f1	0	0	0	0	5	11	0	0	0	0	0	0	0	0	4	0	0	0	0	0
 src/game/enemies/dog	0	0	0	7	12	3	0	0	0	2	0	0	0	0	19	1	0	0	0	0
 src/game/enemies/dog:f1	0	0	0	0	22	15	0	0	0	2	0	0	0	0	24	2	0	0	0	0
 src/game/enemies/dog:f2	0	0	0	0	43	8	0	0	0	14	0	0	0	0	29	1	0	0	0	0
@@ -107,7 +107,7 @@ src/game/enemies/type_58:f1	0	0	0	0	9	18	0	0	0	6	0	0	0	0	8	0	0	0	0	0
 src/game/enemies/type_60	0	0	0	0	3	4	0	0	0	0	0	0	0	0	2	1	0	0	0	0
 src/game/enemies/type_60:f1	0	0	0	0	1	1	0	0	0	2	0	0	0	0	2	0	0	0	0	0
 src/game/enemies/zombie	0	0	0	16	173	77	0	0	0	31	0	2	0	0	150	3	0	0	0	0
-src/game/enemies/zombie:f1	0	0	0	52	214	110	0	0	0	43	0	0	0	0	203	2	0	0	0	0
+src/game/enemies/zombie:f1	0	0	0	52	214	110	0	0	0	38	0	0	0	0	203	2	0	0	0	0
 src/game/enemies/zombie:f2	0	0	0	33	372	125	0	0	0	97	0	0	0	0	226	1	0	0	0	0
 src/game/enemies:f1	0	0	0	0	2	14	0	0	0	1	0	0	0	0	1	0	0	0	0	0
 src/game/enemies:f2	0	0	0	7	12	3	0	0	0	1	0	0	0	0	2	0	0	0	0	0
@@ -129,7 +129,7 @@ src/game/items/inventory:f2	0	0	0	1	14	31	0	0	0	20	3	1	0	0	58	0	0	0	0	0
 src/game/items/item_actions	0	0	0	1	3	79	0	0	0	18	1	0	0	0	61	0	0	0	0	0
 src/game/items/item_actions:f1	0	0	0	0	0	2	0	0	0	1	0	0	0	0	3	0	0	0	0	0
 src/game/items/item_actions:f2	0	0	0	0	11	5	0	0	0	5	0	0	0	0	5	0	0	0	0	0
-src/game/items/room_items	0	0	0	9	57	41	0	0	0	12	0	0	0	0	40	1	0	0	1	0
+src/game/items/room_items	0	0	0	9	57	41	0	0	0	11	0	0	0	0	40	1	0	0	1	0
 src/game/items/room_items:f1	0	0	0	0	7	6	0	0	0	1	0	0	0	0	9	0	0	0	0	0
 src/game/items/room_items:f2	0	0	0	1	21	22	0	0	0	3	1	0	0	0	26	0	0	0	0	0
 src/game/items:f2	0	0	0	3	0	4	0	0	0	0	0	1	0	0	3	0	0	0	0	0
@@ -146,10 +146,10 @@ src/game/other_characters/scripted_jobs	0	0	0	3	13	2	0	0	0	9	0	0	0	0	26	2	2	0	2	
 src/game/other_characters/scripted_jobs:f1	0	0	0	6	0	5	0	0	0	5	0	0	0	0	9	1	0	0	1	0
 src/game/other_characters/scripted_jobs:f2	0	0	0	2	45	25	0	0	0	7	0	0	0	0	27	0	0	0	1	0
 src/game/other_characters:f2	0	0	0	7	104	47	0	0	0	22	0	0	0	0	67	0	0	0	0	0
-src/game/partner_ai	0	0	0	19	294	130	0	7	0	11	0	0	0	0	25	0	0	8	4	0
+src/game/partner_ai	0	0	0	19	294	130	0	7	0	9	0	0	0	0	25	0	0	8	4	0
 src/game/partner_ai:f1	0	0	0	0	19	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 src/game/partner_ai:f2	0	0	0	11	52	25	0	0	0	3	0	0	0	0	3	0	0	0	1	0
-src/game/player	4	0	0	172	615	439	0	6	0	71	6	1	0	0	118	22	3	20	5	0
+src/game/player	4	0	0	126	650	440	0	6	0	69	6	1	0	0	118	22	3	20	5	0
 src/game/player/commands	0	0	0	13	23	4	0	0	0	4	0	2	0	0	4	1	2	0	1	0
 src/game/player/commands:f1	0	0	0	0	15	1	11	0	0	0	0	0	0	0	0	0	0	0	0	0
 src/game/player/commands:f2	0	0	0	0	21	1	0	0	0	3	0	0	0	0	3	0	0	0	1	0
@@ -166,8 +166,8 @@ src/game/player/push_and_scripted:f1	0	0	0	1	23	8	0	0	0	5	0	0	0	0	6	0	0	0	0	0
 src/game/player/push_and_scripted:f2	0	0	0	0	71	21	0	0	0	18	1	0	0	0	18	0	0	0	0	0
 src/game/player/struggle	0	0	0	0	0	20	0	0	0	2	0	0	0	0	3	0	0	0	0	0
 src/game/player/struggle:f2	0	0	0	0	2	56	0	0	0	5	0	0	0	0	6	0	0	0	0	0
-src/game/player:f1	0	0	0	23	39	42	0	0	0	24	2	0	0	0	29	5	0	0	0	0
-src/game/player:f2	2	0	0	59	994	497	0	0	0	230	16	0	0	0	328	8	0	0	1	0
+src/game/player:f1	0	0	0	23	47	42	0	0	0	24	2	0	0	0	29	5	0	0	0	0
+src/game/player:f2	2	0	0	59	1003	499	0	0	0	224	16	0	0	0	328	8	0	0	1	0
 src/game/rooms	0	0	0	13	109	62	0	2	0	20	1	0	0	0	46	8	0	1	2	0
 src/game/rooms/collision	0	0	0	4	25	89	0	0	0	0	0	0	0	0	5	3	0	0	1	0
 src/game/rooms/collision:f1	0	0	0	0	0	2	0	0	0	0	0	1	0	0	0	0	0	0	0	0

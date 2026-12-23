@@ -280,7 +280,7 @@ ActorDStep D_0071EA20[23] = {
     (ActorDStep)Char_ReturnToStanding,
     (ActorDStep)Char_HeldByLeechman,
     (ActorDStep)Char_ReturnToStanding,
-    func_0061AF90,
+    (ActorDStep)Char_HeldAndDragged,
     func_0061B760,
     func_0061BC80,
     (ActorDStep)Char_ReturnToStanding,
@@ -289,5 +289,5 @@ ActorDStep D_0071EA20[23] = {
     (ActorDStep)Char_HeldInJaws,
     (ActorDStep)Char_HeldInLeapingJaws,
     (ActorDStep)Char_ReturnToStanding,
-    func_0061EE60,
+    (ActorDStep)Char_HeldAndTakenAway,
 };

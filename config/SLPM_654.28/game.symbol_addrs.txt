@@ -4037,8 +4037,6 @@ update_actor_paired_contact_response_phases_and_partner_signals_candidate = 0x00
 // src: COMMUNITY unverified community label (high)
 update_paired_response_wait62_active63_and_release4_sequence_candidate = 0x00610AC0; // type:func
 // src: COMMUNITY unverified community label (high)
-update_paired_timed_turn_wait62_response_with_three_release_branches_candidate = 0x00613AD0; // type:func
-// src: COMMUNITY unverified community label (high)
 update_paired_same_yaw_two62_stages_then63_release_candidate = 0x006142B0; // type:func
 // src: COMMUNITY unverified community label (high)
 update_paired_opposite_yaw_one62_stage_then63_terminal_candidate = 0x006149F0; // type:func
@@ -9360,3 +9358,15 @@ lookup_session_name = 0x008243F0; // type:func
 MatchPlayer_SetFlag = 0x00824490; // type:func
 // src: BEHAVIOUR in SUBMAIN.BIN; called by ResultScreen_RunOnline and its pages
 can_show_player = 0x0034D0C0; // type:func
+// src: BEHAVIOUR motions of Char_HeldByNeptune, five for each motion group
+gHeldByNeptuneMotions = 0x006DD4E0;
+// src: BEHAVIOUR action 5, step 3: a character held by the enemy that signals 0x62 (Neptune, neptune_shark_f1.c)
+Char_HeldByNeptune = 0x00613AD0; // type:func
+// src: BEHAVIOUR motions of Char_BittenByPattern when act[3] is 0, five for each motion group
+gBittenFromFrontMotions = 0x006DD710;
+// src: BEHAVIOUR motions of Char_BittenByPattern when act[3] is 1, five for each motion group
+gBittenFromBehindMotions = 0x006DD760;
+// src: BEHAVIOUR Char_BittenByPattern picks motion 1 or 2 by this row, from entry 1 on
+gBitePattern = 0x006DD1C0;
+// src: BEHAVIOUR action 5, step 16: a held character is hurt in the order gBitePattern gives
+Char_BittenByPattern = 0x006178C0; // type:func

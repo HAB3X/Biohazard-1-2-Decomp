@@ -2106,3 +2106,21 @@ Score_FindResultPage = 0x0034E4B0; // type:func
 Door_ChooseSoundCode = 0x00543FD0; // type:func
 // src: BEHAVIOUR in SUBMAIN.BIN; its name there
 Score_GetEventsFoundPercent = 0x00350C40; // type:func
+// src: TWIN File 1's Char_SlideToDoorSpot: Char_StepToDoorSpot calls it for how 1
+Char_SlideToDoorSpot = 0x006427B0; // type:func
+// src: BEHAVIOUR motions of Char_HeldAndDragged, three for each motion group
+gHeldAndDraggedMotions = 0x0071E7E0;
+// src: BEHAVIOUR Char_HeldAndDragged draws the character here
+gHeldAndDraggedSpot = 0x0071EAA0;
+// src: BEHAVIOUR Char_HeldAndDragged puts a dying character here
+gHeldAndDraggedDeathSpot = 0x0071EAB0;
+// src: BEHAVIOUR motions of Char_HeldAndTakenAway, four for each motion group
+gHeldAndTakenMotions = 0x0071E9C0;
+// src: BEHAVIOUR Char_HeldAndTakenAway draws the character here before hiding it
+gTakenAwaySpot = 0x0071EB00;
+// src: BEHAVIOUR action 5, step 13: a held character is drawn to a spot before the enemy
+Char_HeldAndDragged = 0x0061AF90; // type:func
+// src: BEHAVIOUR action 5, step 22: a held character is hurt, then drawn in and hidden
+Char_HeldAndTakenAway = 0x0061EE60; // type:func
+// src: BEHAVIOUR moves a point from one place to another along a Hermite curve of start slope 0 and end slope 3
+Vec3_BlendSpeedingUp = 0x00639CF0; // type:func

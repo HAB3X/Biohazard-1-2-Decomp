@@ -472,7 +472,7 @@ void interpolate_position_smooth(f32 *out, f32 *from, f32 *to, f32 x, f32 y) {
 
 /* The same movement with another Hermite curve (start slope 0, end slope 3).
    File 2 only. */
-void func_00639CF0(f32 *out, f32 *from, f32 *to, f32 x, f32 y) {
+void Vec3_BlendSpeedingUp(f32 *out, f32 *from, f32 *to, f32 x, f32 y) {
     f32 delta[3];
     f32 t;
     f32 scale;

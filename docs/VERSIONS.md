@@ -181,11 +181,11 @@ Languages the repository records: the Japanese releases are in Japanese (config/
 
 | First line says | Files |
 |---|---|
-| `BOTH GAMES` | 2,844 |
+| `BOTH GAMES` | 2,849 |
 | `FILE 1 JP/US + FILE 2 ONLY` | 1,627 |
 | `FILE 1 JP/US ONLY` | 79 |
-| `FILE 1 ONLY` | 630 |
-| `FILE 2 ONLY` | 1,102 |
+| `FILE 1 ONLY` | 634 |
+| `FILE 2 ONLY` | 1,106 |
 
 ## Code that differs by region
 
@@ -194,7 +194,7 @@ Each `#if` in the games' own code that asks about one release (not only about Fi
 | Where | Asks | Holds for | Inside |
 |---|---|---|---|
 | include/alpha_hunter_actions.h:55 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `pad550` |
-| include/character.h:233 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `SIZE_CHECK(Character, 0x10F0);` |
+| include/character.h:234 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `SIZE_CHECK(Character, 0x10F0);` |
 | include/enemy.h:249 | `#elif defined(VERSION_F1_PAL)` | File 1 PAL | `unk_B1C` |
 | include/enemy.h:531 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `unkD7E` |
 | include/enemy.h:550 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `SIZE_CHECK(Enemy, 0xDB0);` |

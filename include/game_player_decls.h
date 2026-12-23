@@ -137,6 +137,7 @@ extern u8 D_003967D2[][0x3C];
 extern u8 D_003967F8[][0x3C];
 extern s32 D_0023BE10; /* start points */
 void Char_PickEndAction(DrawObjFull *p, s32 a);
+s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
 void Player_UpdateStatusEffects(DrawObjFull *p);
 void Player_StepHeldStill(DrawObjFull *p);
 s32 Char_StepNetPush(DrawObjFull *p);

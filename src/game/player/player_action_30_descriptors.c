@@ -25,14 +25,6 @@
 
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 
-typedef struct {
-    u8 kind;            /* 0x00 */
-    u8 len;             /* 0x01 */
-    u8 unk2;
-    u8 unk3;
-    u8 data[0x3C];      /* 0x04 */
-} CharMsg;
-
 /* An item message to the server (8 bytes). */
 typedef struct {
     u8 kind;            /* 1 ask to pick up, 2 give up ... */
@@ -45,15 +37,7 @@ typedef struct {
     s8 dir;             /* the heading's high byte (3, 5) */
 } ItemMsg;
 
-/* The message's bytes by their place in the original's stack frame (the message is at 0x50). */
-#define M8(off) (*(u8 *)&m.data[(off) - 0x54])
-
-#define M16(off) (*(s16 *)&m.data[(off) - 0x54])
-#define M32(off) (*(s32 *)&m.data[(off) - 0x54])
-#define MF(off) (*(f32 *)&m.data[(off) - 0x54])
-
 f32 Virus_ToPercent(u32 n);
-void Char_SendUpdate(DrawObjFull *o, u8 kind);
 
 /* Plays the motion D_006D5958 of action 0x30, ends the player's job that waits for it and puts the actor back in action
    1, standing (motion 0x2050); a pending motion change puts it back at once.
@@ -537,7 +521,7 @@ void Virus_SendThresholdMessages(DrawObjFull *o, u32 from, u32 to) {
 /* NOT USED BY FILE 2: its own is in game/player/player_36_f2.c. */
 /* Our player's virus gauge, in % (o isn't used).
    File 1 only. */
-f32 Player_GetVirusPercent(DrawObjFull *o) {
+f32 Player_GetVirusPercent(void) {
     DrawObjFull *p = &gPlayers[gGame.playerNo];
 
     return 100.0f * ((f32)(u32)p->virus / (f32)gVirusMax[p->character]);
@@ -553,8 +537,8 @@ f32 Virus_ToPercent(u32 n) {
 
 /* That in four steps: 0 below 50%, 1 below 80%, 2 below 90%, 3.
    Both games. */
-u8 Player_GetVirusBandLocal(DrawObjFull *o) {
-    f32 v = Player_GetVirusPercent(o);
+u8 Player_GetVirusBandLocal(void) {
+    f32 v = Player_GetVirusPercent();
     u8 r;
 
     if (!(v < 90.0f)) {
@@ -651,275 +635,6 @@ void Player_TurnLoopB(DrawObjFull *o) {
         break;
     }
 }
-/* not matching: File 1: 553 instructions differ (original: 585), File 2: 722 instructions differ (original: 646) */
-#ifdef NON_MATCHING
-
-/* Both games. */
-void Char_SendUpdate(DrawObjFull *o, u8 kind) {
-    CharMsg m;
-    s32 pri = 4;
-    DrawObjFull *p;
-    s32 i;
-    u16 v;
-
-    if (!is_session_submode_1_or_2() || D_0048BF88 != 0) {
-        return;
-    }
-    switch (o->type) {
-    case ACTOR_TYPE_PLAYER:
-        if (o->kind != gGame.playerNo) {
-            return;
-        }
-        break;
-    case ACTOR_TYPE_NPC:
-        if (!(o->status & 0x10000000)) {
-            return;
-        }
-        break;
-    default:
-        return;
-    }
-    if (o->status & 4) {
-        return;
-    }
-    if (D_0023BF0C == kind) {
-        return;
-    }
-    m.unk3 = 0;
-    m.unk2 = 0;
-    switch (kind) {
-    case 0:
-        return;
-    case 1:
-        pri = 4;
-        if (Char_IsStandingStep(o)) {
-            o->status |= 0x8000000;
-        } else {
-            o->status &= ~0x8000000;
-        }
-        m.kind = kind;
-        m.len = 0x2C;
-        M8(0x54) = o->act[0];
-        M8(0x55) = o->act[1];
-        M8(0x56) = o->act[2];
-        M8(0x57) = o->act[3];
-        M8(0x74) = o->room;
-        MF(0x58) = o->pos[0];
-        MF(0x5C) = o->pos[1];
-        MF(0x60) = o->pos[2];
-        M16(0x64) = o->unk92;
-        M16(0x66) = o->hp;
-        M32(0x68) = o->status;
-        M8(0x6C) = o->handItem;
-        M8(0x6D) = o->useItem;
-        M8(0x6E) = FIELD(o, u8, 0xC80);
-        M8(0x6F) = o->o_unkCB0;
-        M16(0x70) = o->aimPitch;
-        M16(0x72) = FIELD(o, s16, 0xCD4);
-        M8(0x75) = o->o_unkCDC;
-        M8(0x77) = Player_GetVirusBandLocal(o);
-        M8(0x78) = FIELD(o, u8, 0xCAA);
-        M8(0x79) = FIELD(o, u8, 0xCAB);
-        if (o->flags & 0x20000000) {
-            M8(0x7A) = 1;
-        } else {
-            M8(0x7A) = 0;
-        }
-        if (o->type == ACTOR_TYPE_NPC) {
-            M8(0x76) = o->npcModel;
-        }
-        D_0023BF0C = kind;
-        break;
-    case 2:
-        pri = 2;
-        if (Char_IsStandingStep(o)) {
-            o->status |= 0x8000000;
-        } else {
-            o->status &= ~0x8000000;
-        }
-        m.kind = kind;
-        m.len = 0x18;
-        MF(0x54) = o->pos[0];
-        MF(0x58) = o->pos[1];
-        MF(0x5C) = o->pos[2];
-        M16(0x64) = o->unk92;
-        M32(0x60) = o->status;
-        M8(0x66) = Player_GetVirusBandLocal(o);
-        break;
-    case 3:
-        m.kind = kind;
-        pri = 4;
-        m.len = 0x20;
-        for (i = 0; i < 7; i++) {
-            M32(0x54 + i * 4) = FIELD(o, s32, 0xAB8 + i * 4);
-        }
-        break;
-    case 4:
-        m.kind = kind;
-        m.len = 8;
-        pri = 4;
-        M8(0x54) = o->pickUpAsked;
-        M8(0x55) = o->pickUpHeight;
-        M8(0x56) = o->pickUpItem;
-        M8(0x57) = FIELD(o, u8, 0xC7B);
-        break;
-    case 5:
-        m.kind = kind;
-        m.len = 0x34;
-        pri = 4;
-        M8(0x54) = o->act[0];
-        M8(0x55) = o->act[1];
-        M8(0x56) = o->act[2];
-        M8(0x57) = o->act[3];
-        M16(0x58) = o->pos[0];
-        M16(0x5A) = o->pos[1];
-        M16(0x5C) = o->pos[2];
-        M16(0x5E) = o->unk92;
-        M16(0x60) = o->hp;
-        M8(0x62) = o->room;
-        M32(0x64) = o->status;
-        M8(0x68) = o->hitterType;
-        M8(0x69) = o->hitterIndex;
-        M8(0x6A) = o->hitterOwnerType;
-        M8(0x6B) = o->hitterOwnerIndex;
-        M8(0x6C) = o->hitStrength;
-        M8(0x6D) = o->hitMotion;
-        M8(0x6E) = FIELD(o, u8, 0x14C);
-        M8(0x6F) = o->hitKind;
-        M8(0x70) = o->hitFlags;
-        M8(0x71) = Player_GetVirusBandLocal(o);
-        *(Vec3 *)&MF(0x74) = FIELD(o, Vec3, 0x12C);
-        M32(0x80) = FIELD(o, s32, 0x11C);
-        if (o->type == ACTOR_TYPE_NPC) {
-            M8(0x63) = o->npcModel;
-        }
-        D_0023BF0C = kind;
-        break;
-    case 6:
-        m.kind = kind;
-        m.len = 0x14;
-        pri = 4;
-        MF(0x54) = FIELD(o, f32, 0xC34);
-        MF(0x58) = FIELD(o, f32, 0xC38);
-        MF(0x5C) = FIELD(o, f32, 0xC3C);
-        M16(0x60) = o->moveHeading;
-        break;
-    case 7:
-        m.kind = kind;
-        m.len = 0xC;
-        pri = 4;
-        M16(0x54) = FIELD(o, u16, 0xD92);
-        M8(0x56) = o->itemA;
-        M8(0x57) = o->itemB;
-        M8(0x58) = o->itemHolder;
-        M8(0x59) = FIELD(o, u8, 0xDA5);
-        M8(0x5A) = o->useItem;
-        if (is_session_offline() == 1) {
-            if ((FIELD(o, u16, 0xD92) & 1) && o->itemB != 0) {
-                FIELD(&gPlayers[o->itemB - 1], u8, 0xC78) = 2;
-                FIELD(&gPlayers[o->itemB - 1], u8, 0xC79) = 0;
-                FIELD(&gPlayers[o->itemB - 1], u8, 0xC7A) = o->pickUpItem;
-            }
-            if ((FIELD(o, u16, 0xD92) & 4) && o->itemHolder != 0) {
-                FIELD(&gPlayers[o->itemHolder - 1], u8, 0xC78) = 2;
-                FIELD(&gPlayers[o->itemHolder - 1], u8, 0xC79) = 1;
-            }
-            if ((FIELD(o, u16, 0xD92) & 0x100) && o->itemHolder != 0) {
-                FIELD(&gPlayers[o->itemHolder - 1], u8, 0xC78) = 2;
-                FIELD(&gPlayers[o->itemHolder - 1], u8, 0xC79) = 0;
-                FIELD(&gPlayers[o->itemHolder - 1], u8, 0xC7A) = o->pickUpItem;
-            }
-        }
-        break;
-    case 8:
-        m.kind = kind;
-        m.len = 0xC;
-        pri = 4;
-        M16(0x54) = FIELD(o, s16, 0xC64);
-        M16(0x56) = o->o_unkC66;
-        M16(0x58) = FIELD(o, s16, 0xC68);
-        M16(0x5A) = FIELD(o, s16, 0xC6A);
-        if (is_session_offline() == 1) {
-            v = M16(0x56);
-            switch ((v & 0x8000) >> 15) {
-            case 0:
-                p = &gPlayers[v & 0x7FFF];
-                break;
-            case 1:
-                p = Npc_FindInUseByModel(v & 0x7FFF);
-                break;
-            }
-            if (p == NULL) {
-                return;
-            }
-            FIELD(p, s16, 0xC64) = M16(0x54);
-            p->o_unkC66 = M16(0x56);
-            FIELD(p, s16, 0xC68) = M16(0x58);
-            FIELD(p, s16, 0xC6A) = M16(0x5A);
-            FIELD(p, u16, 0xC66) = o->kind;
-        }
-        break;
-    case 9:
-        m.len = 8;
-        m.kind = kind;
-        pri = 4;
-        M8(0x54) = o->o_unkCB0;
-        M8(0x55) = gRoomObjects[o->o_unkCB0].x;
-        M8(0x56) = gRoomObjects[o->o_unkCB0].y;
-        break;
-    case 10:
-        pri = 4;
-        m.kind = kind;
-        m.len = 0x10;
-        M8(0x54) = FIELD(o, u8, 0xCAA);
-        M8(0x55) = FIELD(o, u8, 0xCAB);
-        flMemcpy(&M8(0x56), (u8 *)o + 0xC84, pri);
-        break;
-    case 11:
-        m.kind = kind;
-        m.len = 0x14;
-        pri = 4;
-        M32(0x54) = o->talkEntry;
-        M16(0x58) = o->listener;
-        M16(0x5A) = o->listenerPlayer;
-        M32(0x60) = o->o_unkDC1;
-        M8(0x5C) = o->talkPicked;
-        M8(0x5E) = o->o_talkCmd;
-        M8(0x5D) = !(Player_GetVirusPercent(o) < 90.0f);
-        FIELD(o, s32, 0xDB8) = (s8)M8(0x5D);
-        break;
-    case 12:
-        pri = 4;
-        m.len = 8;
-        m.kind = kind;
-        flMemcpy(&M8(0x54), (u8 *)o + 0xC84, pri);
-        break;
-    case 13:
-        return;
-    case 14:
-        m.kind = kind;
-        m.len = 0xC;
-        pri = 4;
-        M32(0x54) = o->status;
-        M16(0x58) = o->hp;
-        break;
-    case 15:
-        pri = 4;
-        m.len = 8;
-        m.kind = kind;
-        flMemcpy(&M8(0x54), (u8 *)o + 0xC89, pri);
-        break;
-    }
-    switch (o->type) {
-    case ACTOR_TYPE_PLAYER:
-        Session_SendMessage(o->kind + 1, &m, 0, pri);
-        break;
-    case ACTOR_TYPE_NPC:
-        Session_SendMessage(get_first_room_owner(gOptions.room) + 1, &m, 0, pri);
-        break;
-    }
-}
-#endif
 
 /* About item: online, our player tells the server (kinds 1, 3, 5 are new requests, answered in
    unkB34); offline those are granted at once.
