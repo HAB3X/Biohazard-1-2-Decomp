@@ -716,7 +716,7 @@ void func_006829C0(Thing *t) {
         break;
     case 1:
         Actor_AdvanceMotionTracks(t, 1.0f);
-        if (gMenuPad[0] & 0x100) {
+        if (gMenuPad.pressed & 0x100) {
             if ((t->timer1 ^= 1) == 0) {
                 func_00688410(t);
                 Zombie_SetMotion(t, 2, 0);

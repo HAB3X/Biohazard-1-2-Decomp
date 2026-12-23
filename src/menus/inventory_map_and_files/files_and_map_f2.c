@@ -61,7 +61,6 @@ extern u8 gOptionsRoom[];
 void decode_ff_xor_message_string(u8 *src, u8 *dst);
 
 extern MenuInput D_00720BE0;
-extern Ctrl gMenuPad;
 extern s16 D_00723EA0[];
 
 s32 Sprite2D_DrawRectScreen(Rect2D *r);

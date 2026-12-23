@@ -90,7 +90,6 @@ typedef struct {
 
 
 extern Npc *gNpcList;
-extern Ctrl gMenuPad;
 extern TalkWork gTalkWork;
 extern s32 *D_00719EB8[5];      /* per speech slot: its entries' offsets */
 extern s32 *D_00719ECC[5];      /* the same, the other set */

@@ -122,7 +122,7 @@ s32 run_settings_screens(void) {
     case 5:
         gNetSettingsWork->timer++;
         gNetSettingsWork->numEditing = 0;
-        Yn_KeepRepeat(gMenuPad);
+        Yn_KeepRepeat(&gMenuPad);
         switch (Yn_NetcnfMenuMove()) {
         case 0:
             break;
@@ -163,11 +163,11 @@ s32 run_settings_screens(void) {
         return gNetSettingsWork->changed + 1;
     case 7:
         gNetSettingsWork->timer++;
-        if (gMenuPad[0] & 0x10) {
+        if (gMenuPad.pressed & 0x10) {
             gNetSettingsWork->msg = 0;
             request_network_menu_sound_event_one();
             gNetSettingsStep = 5;
-        } else if (gMenuPad[0] & 0x20) {
+        } else if (gMenuPad.pressed & 0x20) {
             if (gNetSettingsWork->unk1F != 0) {
                 request_net_menu_sound_0a();
                 end_settings_screens();
@@ -176,11 +176,11 @@ s32 run_settings_screens(void) {
             gNetSettingsWork->msg = 0;
             request_network_menu_sound_event_one();
             gNetSettingsStep = 5;
-        } else if (gMenuPad[0] & 3) {
-            if (gMenuPad[0] & 1) {
+        } else if (gMenuPad.pressed & 3) {
+            if (gMenuPad.pressed & 1) {
                 gNetSettingsWork->unk1F--;
             }
-            if (gMenuPad[0] & 2) {
+            if (gMenuPad.pressed & 2) {
                 gNetSettingsWork->unk1F++;
             }
             gNetSettingsWork->unk1F = (gNetSettingsWork->unk1F + 2) % 2;
@@ -189,7 +189,7 @@ s32 run_settings_screens(void) {
         break;
     case 8:
         gNetSettingsWork->timer++;
-        if ((gMenuPad[0] & 0x20) || (gMenuPad[0] & 0x10)) {
+        if ((gMenuPad.pressed & 0x20) || (gMenuPad.pressed & 0x10)) {
             request_net_menu_sound_0a();
             end_settings_screens();
             gNetCommonCursor[0] = 0;
@@ -197,7 +197,7 @@ s32 run_settings_screens(void) {
         }
         break;
     case 9:
-        if ((gMenuPad[0] & 0x20) || (gMenuPad[0] & 0x10)) {
+        if ((gMenuPad.pressed & 0x20) || (gMenuPad.pressed & 0x10)) {
             gNetSettingsStep = 5;
             gNetSettingsWork->msg = 0;
             request_net_menu_sound_0a();

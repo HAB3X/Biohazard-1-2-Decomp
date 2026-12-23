@@ -7,7 +7,7 @@
    declaration here. */
 
 #define SFX_MakeTblZ16 SFX_MakeTblZ32
-#include "cri/sfx.h"
+#include "cri/sfx_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd.h"
 
 void *MWSFSFX_GetSfxHn(MwsfdPly *ply);

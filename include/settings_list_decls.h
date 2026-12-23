@@ -4,10 +4,10 @@
 
 #include "common.h"
 #include "capcom/yn.h"
+#include "ctrl.h"
 
 int yn_netcnf_exit();
 void yn_netcnf_net_allload(YnNetcnf *n);
-extern u32 gMenuPad[];
 extern NetYnProxy D_0035F920[];
 s32 yn_netcnf_magicno_check(YnNetcnf *n);
 s32 yn_netcnf_pastdata_check(YnConfig *cfg, YnCombo *combos, s32 n);

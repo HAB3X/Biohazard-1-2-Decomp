@@ -288,20 +288,6 @@ void LSC_SetLpFlg(LscObj *lsc, int loop) {
     lsc->loop = loop;
 }
 
-#ifdef NON_MATCHING /* LSC_LockCrs: 2 instructions short: the game calls SJCRS_Lock and returns (jal, nop), this
-   compiler jumps to it (a tail call). A do while (0) round the call gives the game's code, but nothing shows the
-   original had one; tried a plain call, a return after it, a cast call, a function-pointer local (matches, but a dummy
-   local). 2026-12-23 (ng-A): gcc's sibling-call pass refuses only when RTL follows the call; a dead store after it
-   matches (CVX's lsc_crs.c form, which CVX itself marks FAKE), as does -fno-optimize-sibling-calls (but LSC_UnlockCrs
-   tail-calls). Tried, all still tail-call: return;, inner block, if (1), crs = crs; before, (void)crs; after,
-   (void)&crs, unused/register/initialised local, int return, K&R forms, inline, -O3, -g, -freorder-blocks */
-/* Holds off other threads while a list is taken; crs is not used. */
-// src: DW4 src/cri/lsc.c LSC_LockCrs
-void LSC_LockCrs(LscCrs *crs) {
-    SJCRS_Lock();
-}
-#endif
-
 /* Lets other threads go on. */
 // src: DW4 src/cri/lsc.c LSC_UnlockCrs
 void LSC_UnlockCrs(LscCrs *crs) {

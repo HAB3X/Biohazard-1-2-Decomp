@@ -4,7 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. */
 
 #include "cri/sfx_ob.h" /* Outbreak's layout */
-#include "cri/sfx.h"
+#include "cri/sfx_ob.h" /* Outbreak's layout */
 
 extern struct SfxCnvTbl {
     char pad0[40];

@@ -110,7 +110,6 @@ void fill_item_cell_text(u8 *a, StorageCell *out);
 
 /* An array so that the compiler addresses it as ordinary data, not as small data. */
 extern OptionsMenu D_00720BE0[];
-extern Ctrl gMenuPad;
 
 #ifdef VERSION_F2
 #else

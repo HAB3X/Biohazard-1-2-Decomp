@@ -4824,7 +4824,7 @@ void func_0055BC70(u8 *task) {
     ScreenWork *w = D_0024B080;
 
     w->held = gMenuPadHeld[0];
-    w->pressed = gMenuPad[0];
+    w->pressed = gMenuPad.pressed;
     /* match: the repeat word is read as 16 bits */
     w->nav = (u16)gMenuPadRepeat[0] | w->pressed;
     switch (w->step) {

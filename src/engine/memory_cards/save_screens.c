@@ -644,7 +644,7 @@ s32 SaveScreen_RunF2(void) {
     char *name;
 
     w->held = gMenuPadHeld[0];
-    w->pressed = gMenuPad[0];
+    w->pressed = gMenuPad.pressed;
     w->trigger = gMenuPadRepeat[0] | w->pressed;
     switch (w->state) {
     case 0:
@@ -853,7 +853,7 @@ s32 SaveScreen_Run(void) {
     SaveScreenWork *w = gSaveScreenWork;
 
     w->held = gMenuPadHeld[0];
-    w->pressed = gMenuPad[0];
+    w->pressed = gMenuPad.pressed;
     w->trigger = gMenuPadRepeat[0] | w->pressed;
     switch (w->state) {
     case 0:

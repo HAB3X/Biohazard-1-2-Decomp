@@ -62,7 +62,7 @@ void run_select_state_machineF2(TitleWork *w) {
     SelectWork *s = *(SelectWork **)&D_0024B080;
 
     s->held = gMenuPadHeld[0];
-    s->pressed = gMenuPad[0];
+    s->pressed = gMenuPad.pressed;
     s->nav = (u16)gMenuPadRepeat[0] | s->pressed;
     if (s->state >= 8 && s->state < 16) {
         s->idle++;

@@ -464,7 +464,7 @@ void Shop_CountPoints(void) {
 /* The shop screen's frame: opens (its drawing turned on), waits, then runs its state.
    File 2 only. */
 void Shop_RunState(ShopWork *w) {
-    u16 pad = gMenuPad[0] | D_00313608[0];
+    u16 pad = gMenuPad.pressed | gMenuPad.repeat;
 
     switch (w->next) {
     case 0:
@@ -859,7 +859,7 @@ void Shop_BrowseStep(ShopWork *w, u16 pad) {
                 return;
             }
         }
-        if (gMenuPad[0] & 0x10) {
+        if (gMenuPad.pressed & 0x10) {
             w->next = 6;
             w->sub = 0;
             request_bank_twelve_sound_by_event(7);
@@ -1394,12 +1394,12 @@ void Shop_PicturesStep(ShopWork *w, u16 pad) {
                 w->groupTop++;
             }
         }
-        if (gMenuPad[0] & 0x20) {
+        if (gMenuPad.pressed & 0x20) {
             w->sub = 8;
             w->rowTop = 0;
             w->row = 0;
             request_bank_twelve_sound_by_event(1);
-        } else if (gMenuPad[0] & 0x10) {
+        } else if (gMenuPad.pressed & 0x10) {
             request_bank_twelve_sound_by_event(7);
             w->sub = 10;
             w->subStep = 0;
@@ -1430,14 +1430,14 @@ void Shop_PicturesStep(ShopWork *w, u16 pad) {
                 w->rowTop++;
             }
         }
-        if (gMenuPad[0] & 0x20) {
+        if (gMenuPad.pressed & 0x20) {
             unregister_render_callback(draw_scrolling_menu_background);
             unregister_render_callback(Shop_DrawScreen);
             w->sub++;
             w->subStep = 0;
             w->unk7C = 1;
             request_bank_twelve_sound_by_event(1);
-        } else if (gMenuPad[0] & 0x10) {
+        } else if (gMenuPad.pressed & 0x10) {
             w->sub = 3;
             w->subStep = 0;
             request_bank_twelve_sound_by_event(7);
@@ -1519,7 +1519,7 @@ void Shop_ShowItem(ShopWork *w, u16 pad) {
         if (finish_scene_when_movie_ends() != 0) {
             w->timer = 10;
             w->subStep++;
-        } else if ((D_0024B07C == 0 && gCollectionWork->unk22E0 / 60 * 30 >= 0x1848) || (gMenuPad[0] & 0x30)) {
+        } else if ((D_0024B07C == 0 && gCollectionWork->unk22E0 / 60 * 30 >= 0x1848) || (gMenuPad.pressed & 0x30)) {
             clear_message_queue();
             unregister_render_callback(draw_queued_messages);
             Lists_StopMusicAndMovie();
@@ -1644,7 +1644,7 @@ void Shop_SoundPlayerStep(ShopWork *w, u16 pad) {
                     w->shown[w->pick].setting = 0;
                 }
             }
-            if (gMenuPad[0] & 0x20) {
+            if (gMenuPad.pressed & 0x20) {
                 request_bank_twelve_sound_by_event(1);
                 w->unk7C = 1;
                 u = D_00568440[w->shown[w->pick].id];
@@ -1656,7 +1656,7 @@ void Shop_SoundPlayerStep(ShopWork *w, u16 pad) {
                 } else {
                     play_sound_table_entry(u[1], At16(u, w->shown[w->pick].setting + 2));
                 }
-            } else if (gMenuPad[0] & 0x10) {
+            } else if (gMenuPad.pressed & 0x10) {
                 request_bank_twelve_sound_by_event(7);
                 w->sub++;
                 w->subStep = 0;
@@ -1671,7 +1671,7 @@ void Shop_SoundPlayerStep(ShopWork *w, u16 pad) {
             }
             break;
         case 2:
-            if (gMenuPad[0] & 0x30) {
+            if (gMenuPad.pressed & 0x30) {
                 w->subStep++;
                 w->timer = 0xF;
                 configure_stream_channel_level_ramp(0, 0, 0x14);
@@ -1809,11 +1809,11 @@ void Shop_LeaveStep(ShopWork *w, u16 pad) {
         }
         break;
     case 3:
-        if (gMenuPad[0] & 0xC) {
+        if (gMenuPad.pressed & 0xC) {
             w->cursor ^= 1;
             request_bank_twelve_sound_by_event(0);
         }
-        if (gMenuPad[0] & 0x20) {
+        if (gMenuPad.pressed & 0x20) {
             if (w->cursor != 0) {
                 w->sub++;
                 w->subStep = 0;
@@ -1827,7 +1827,7 @@ void Shop_LeaveStep(ShopWork *w, u16 pad) {
             configure_stream_channel_level_ramp(0, 0, 0xA);
             request_bank_twelve_sound_by_event(1);
             AreaFade_Start(7);
-        } else if (gMenuPad[0] & 0x10) {
+        } else if (gMenuPad.pressed & 0x10) {
             w->sub++;
             w->subStep = 0;
             w->timer = 5;

@@ -1,6 +1,6 @@
 # What is left to do
 
-**1,575 functions are unfinished: 444 in File 1 and 1,131 in File 2.** 399 of them have C to start from: a draft, or the other game's version. A function both games use counts once for each.
+**1,559 functions are unfinished: 436 in File 1 and 1,123 in File 2.** 383 of them have C to start from: a draft, or the other game's version. A function both games use counts once for each.
 
 **The game's own code is open to everyone.** Pick anything below, open an issue that names it so that nobody does it
 twice, and follow [Decompiling a function](DECOMPILING.md).
@@ -17,7 +17,7 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Program | Left in File 1 | Left in File 2 |
 |---|---|---|
 | GAME.BIN (`game`) | 361 of 4,558 | 1,034 of 5,253 |
-| the main executable (`main`) | 40 of 5,171 | 42 of 5,264 |
+| the main executable (`main`) | 32 of 5,171 | 34 of 5,264 |
 | NETWK.BIN (`netwk`) | 21 of 2,385 | 24 of 2,395 |
 | DEMO.BIN (`demo`) | 5 of 171 | 11 of 311 |
 | SINGLE.BIN (`single`) | 4 of 328 | 4 of 347 |
@@ -74,7 +74,7 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Online: lobby, web pages | [2](unfinished/file1.md#online-lobby-web-pages) | [2](unfinished/file2.md#online-lobby-web-pages) | 0 | 608 | 92% |
 | Online: secure web | [1](unfinished/file1.md#online-secure-web) | [1](unfinished/file2.md#online-secure-web) | 2 | 31 | 65% |
 
-Another 75 are in library code by Sony, CRI and others, at the end of each game's page: [File 1](unfinished/file1.md), [File 2](unfinished/file2.md). They matter less. Nobody needs them
+Another 59 are in library code by Sony, CRI and others, at the end of each game's page: [File 1](unfinished/file1.md), [File 2](unfinished/file2.md). They matter less. Nobody needs them
 to understand the game.
 
 A shared function that both games build counts once under *Finished C*.

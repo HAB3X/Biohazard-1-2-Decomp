@@ -2002,7 +2002,7 @@ void play_confirm_sound(void) {
    Every button pressed this frame, with the repeats of held ones.
    File 1 JP/US + File 2 only. */
 s32 read_pad_presses(void) {
-    return gMenuPad[0] | gMenuPadRepeat[0];
+    return gMenuPad.pressed | gMenuPad.repeat;
 }
 
 /* LoginPad_Held: login controller, held.

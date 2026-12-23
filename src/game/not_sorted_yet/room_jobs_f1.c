@@ -204,9 +204,9 @@ void Job_AskThreeChoicesThenReply(ChoiceWork *w) {
         Prompt_ShowMessage(w->msg, 1);
         return;
     case 1:
-        if (gMenuPad[0] & 0xC) {
+        if (gMenuPad.pressed & 0xC) {
             play_bank_sound_default(0xB, 0);
-            if (gMenuPad[0] & 4) {
+            if (gMenuPad.pressed & 4) {
                 w->cursor = w->cursor == 0 ? 2 : w->cursor - 1;
             } else {
                 w->cursor = w->cursor == 2 ? 0 : w->cursor + 1;

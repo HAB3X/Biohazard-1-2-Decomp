@@ -103,6 +103,13 @@ typedef struct ObYnWork {
 
 extern ObYnWork *gNetSettingsWork;
 
+/* Three members of netcnf.data[n] (YnNetcnf at the work's 0x1180), read from at = the work plus n settings
+   (n * 0x1340): the first telephone number's first letter, the interface type and the PPPoE byte. match: the File 2
+   code adds them up this way (offset first); the member access adds in another order. */
+#define HAS_PHONE(at) (*(s8 *)((at) + 0xB700))
+#define IFC_TYPE(at) (*(s32 *)((at) + 0xC200))
+#define PPPOE(at) (*(u8 *)((at) + 0xC225))
+
 /* One line of a settings screen's text: x = -1 centres it (yn_center_x gives the x). */
 typedef struct YnLine {
     s16 x;

@@ -4,6 +4,7 @@
 
 #include "common.h"
 #include "capcom/sprite.h"
+#include "ctrl.h"
 
 extern u8 f2_D_005E5730[];
 extern char D_005FCFC0[];
@@ -40,7 +41,6 @@ void stop_three_stream_channels(void);
 extern s32 D_006AE378[];          /* 1 in modes 1 to 0x21, 0 on the start page and in the lobby */
 extern s8 D_00360701[];
 extern s32 ps2_v_counter;      /* counts the frames (the vertical blanks) */
-extern s32 gMenuPad[];         /* the menus' pad buttons */
 void start_card_job_two(s32 a, s32 b);
 
 #endif

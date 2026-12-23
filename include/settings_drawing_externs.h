@@ -7,6 +7,7 @@
 #include "capcom/yn.h"
 #include "netwk_yn.h"
 #include "online_lobby_network_settings_types.h"
+#include "ctrl.h"
 
 extern char *D_005EBD18[]; /* the devices: the PlayStation BB Unit and the two memory card slots */
 int printf();
@@ -23,7 +24,6 @@ extern YnLine *D_005ECA20[]; /* each help text's lines */
 s32 strlen(char *s);
 void SoftKeyboard_pos_set(f32 x, s16 y);
 void SoftKeyboard_set(s32 type, u8 mode, u16 maxLength, char *text);
-extern u32 gMenuPad[];
 extern s16 gMenuPadHeld[];
 s32 flReloadTexture(s32 n, s32 *handles);
 extern s8 PppRecognize;

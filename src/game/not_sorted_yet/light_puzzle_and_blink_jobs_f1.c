@@ -8,6 +8,7 @@
 #include "crow_actions.h"
 #include "engine_sound_decls.h"
 #include "actor_step.h"
+#include "ctrl.h"
 
 void Job_Clear(void *j);
 void bind_model_slot_to_pose(u8 slot, void *pose);
@@ -65,7 +66,6 @@ typedef struct {
     Mtx64 pose[0x80];   /* 0xB20: per model slot */
 } RoomWork;
 extern RoomWork D_00470090;
-extern u32 gMenuPad[];
 extern u32 D_0048C020[];
 
 /* Puts the character in action 1, step 37 and clears its next step.
@@ -277,7 +277,7 @@ void Job_RunLightPuzzle(MaskPuzzleTask *t) {
             request_bank2_sound_remapped(0, 0x9E);
             break;
         }
-        pad = gMenuPad[0];
+        pad = gMenuPad.pressed;
         if (pad & 1) {
             if (--t->row <= -1) {
                 t->row = 0;

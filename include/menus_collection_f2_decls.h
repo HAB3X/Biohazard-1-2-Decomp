@@ -68,7 +68,6 @@ extern s32 D_00565FA4[];
 extern char D_0056BC40[]; /* the screen's picture file */
 void Collection_SetFlag(s32 a, s32 b, s32 c);
 extern MenuText2 gCollectionLayout[];
-extern s32 D_00313608[];
 extern u8 D_00565F18[];
 extern char *D_00568488[]; /* the yes/no prompt's three lines */
 extern char *D_00568494[];

@@ -6,7 +6,7 @@
    Everything else of the file is a
    declaration here. */
 
-#include "cri/sfx.h"
+#include "cri/sfx_ob.h" /* Outbreak's layout */
 
 extern int sfxcnv_forcesplit;
 
