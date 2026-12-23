@@ -19,7 +19,7 @@
 #include "cri/stdio_2.h"
 #include "player_list_f2_decls.h"
 
-/* one player of the player list (D_005FE6C0) and of the shown copy (D_00695410) */
+/* one player of the player list (D_005FE6C0) and of the shown copy (gPlayerListShown) */
 typedef struct {
     char name[0x20];                /* the player id (8 bytes), then the name at 0xC */
     u32 key;                        /* 0x20: D_0062E210 when the player was last seen */
@@ -35,7 +35,7 @@ typedef struct {
     s16 top;                        /* 0xE: the first line shown */
 } F2PlayerView;
 
-extern F2SeenPlayer D_00695410[100], D_005FE6C0[100];
+extern F2SeenPlayer gPlayerListShown[100], D_005FE6C0[100];
 
 int strncmp(const char *, const char *, unsigned int);
 void Menu_MoveListCursor(s16 *, s16 *, u8, s32, s32);
@@ -60,7 +60,7 @@ void PlayerList_Leave(NetF2Work *w) {
     w->step3 = 0;
     w->step4 = 0;
     for (i = 0; i < 100; i++) {
-        e = &D_00695410[i];
+        e = &gPlayerListShown[i];
         if (*(flag = &e->flag) & 0x80) {
             f = D_005FE6C0;
             for (j = 0; j < 100; j++, f++) {
@@ -80,7 +80,7 @@ void PlayerList_BuildShown(F2PlayerView *d) {
     s32 i;
 
     d->count = 0;
-    memset(D_00695410, 0, sizeof(D_00695410));
+    memset(gPlayerListShown, 0, sizeof(gPlayerListShown));
     d->shown = 0;
     for (i = 0; i < 100; i++) {
         if (D_005FE6C0[i].flag != 0) {
@@ -105,7 +105,7 @@ s32 PlayerList_Step(F2PlayerView *d) {
     Menu_MoveListCursor(&d->top, &d->sel, d->count, 7, 2);
     if (input_pressed(0x40004) != 0 || input_pressed(0x80008) != 0) {
         n = d->sel + d->top;
-        if (D_00695410[n].name[0] != 0) {
+        if (gPlayerListShown[n].name[0] != 0) {
             D_00695434[n].flag ^= 1;
             /* match: the sum sits in n for the name test and the first update, and the second update adds the
                offsets again; one n for all three, or the sum written out each time, gives other code */
@@ -133,14 +133,14 @@ void PlayerList_AddShown(F2PlayerView *d, F2SeenPlayer *e) {
     F2SeenPlayer *cur;
 
     if (d->count < 100) {
-        memcpy(&D_00695410[d->count], e, sizeof(F2SeenPlayer));
+        memcpy(&gPlayerListShown[d->count], e, sizeof(F2SeenPlayer));
         d->count++;
         d->shown++;
         i = d->shown - 2;
         if (i >= 0) {
             n = d->shown - 1;
-            cur = &D_00695410[n];
-            prev = &D_00695410[n - 1];
+            cur = &gPlayerListShown[n];
+            prev = &gPlayerListShown[n - 1];
             /* match: the key of the entry before cur is read through a pointer made from cur. */
             kp = (u32 *)((u8 *)cur - 8);
             do {
@@ -348,11 +348,11 @@ void PlayerList_DrawLine(NetWidget *w) {
         ui_draw_set_size(0x12);
         ui_draw_set_color(0x10);
         memset(buf, 0, 0x40);
-        memcpy(buf, D_00695410[n].name, 8);
+        memcpy(buf, gPlayerListShown[n].name, 8);
         draw_lobby_text(w->x + 0x70, w->y + 7, 0, buf);
         ui_draw_set_color(0x11);
         memset(buf, 0, 0x40);
-        memcpy(buf, D_00695410[n].name + 0xC, 0x10);
+        memcpy(buf, gPlayerListShown[n].name + 0xC, 0x10);
         draw_lobby_text(w->x + 0xD8, w->y + 7, 0, buf);
         len = (s16)strlen(buf); /* match: the length is its own local */
         x = w->x + 0xDE + len * 9;

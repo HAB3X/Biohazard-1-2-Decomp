@@ -48,7 +48,7 @@ u32 flConvertRtoS(f32 rad) {
     if (deg < 0.0f) {
         deg += 360.0f;
     }
-    return D_00239CA4 * deg;
+    return kDegreesToAngle * deg;
 }
 
 /* Gives player i's three dead zones (what flPADConfigSetACRtoXX stored).

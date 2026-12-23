@@ -30,7 +30,7 @@
 #include "game_start_externs.h"
 #include "engine_not_sorted_yet_decls.h"
 
-extern s8 D_0023BB28;
+extern s8 gRandomByte;
 #ifdef VERSION_F2
 void Talk_ResetAll(void);
 void Claim_ClearOwners(void);
@@ -90,7 +90,7 @@ void Players_SetUpFromBootInfo(void) {
     gCharacterCount = sel->playerCount + sel->partnerCount;
     gGame.unkBF = gCharacterCount;
     g->difficulty = sel->difficulty;
-    D_0023BB28 = random_number(3) & 3;
+    gRandomByte = random_number(3) & 3;
 }
 
 /* Starts a session by clearing everything first (Game_ClearAllSubsystems), then:

@@ -49,7 +49,7 @@ void queue_menu_background(s32 onlySpark) {
     u32 *p;
 
     if (bg != NULL) {
-        if (D_003065D5[0] != 1) {
+        if (gOptionsVramKind[0] != 1) {
             gMapScreen[0] = 0;
         } else {
             if (gMapScreen[0] != 0) {

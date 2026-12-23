@@ -9840,10 +9840,10 @@ main	001B6D60	21	end_font_packet_segment	C	18CE40
 main	001B6DC0	162	draw_expanded_glyphs_with_shadow	left	1B5E60 1B6A60
 main	001B7050	2	func_001B5ED0	C	
 main	001B7060	2	func_001B5EE0	C	
-main	001B7070	2	func_001B5EF0	C	
-main	001B7080	2	func_001B5F00	C	
+main	001B7070	2	Font_SetSlotColours	C	
+main	001B7080	2	Font_SetHalfType	C	
 main	001B7090	2	Font_DoNothing	C	
-main	001B70A0	2	func_001B5F20	C	
+main	001B70A0	2	Font_EndText	C	
 main	001B70B0	2	func_001B5F30	C	
 main	001B70C0	5	set_font_glyph_sizes	C	
 main	001B70E0	5	set_active_font_cursor_xy_second_entry	C	
@@ -10821,7 +10821,7 @@ netwk	00548C70	73	draw_popup_menu_and_help	C	5460A0 546080 548C20 545FA0
 netwk	00548DA0	70	msgbox_task_notice	C	550180 548290 550570 1B8010 548B00
 netwk	00548EC0	88	ServerMessageBox_Run	C	5504F0 550180 548290 550570 1B8010 5460A0 546080 545FA0 548B00
 netwk	00549020	104	msgbox_task_yesno	C	550230 548290 1B8010 550570 548B00 5477B0 5A4C80
-netwk	005491C0	29	func_005491C0	C	107C70
+netwk	005491C0	29	Menu_SetUpBackdropWidgets	C	107C70
 netwk	00549240	15	clear_overlay_callback_pool	C	107C70
 netwk	00549280	31	allocate_first_free_overlay_callback	C	
 netwk	00549300	3	release_overlay_callback_record	C	107C70
@@ -12107,7 +12107,7 @@ netwk	00594EF0	13	init_edit0	C	594EB0 59A410 596050
 netwk	00594F30	206	trans_roman	C	596220 59D670 596410 596490 596310
 netwk	00595270	28	into_editing	C	598440 59D750 59A380 594EF0 594EA0
 netwk	005952E0	98	roman_makedisp	C	596220 59D0F0
-netwk	00595470	4	func_0059A740	C	
+netwk	00595470	4	AskRom_SetDictionary	C	
 netwk	00595480	8	FAskRom_Open	C	
 netwk	005954A0	2	FAskRom_Close	C	
 netwk	005954B0	30	FAskRom_Read	C	107AB8
@@ -12439,7 +12439,7 @@ netwk	005A56B0	17	poll_lobby_network_down	C	1D29A0
 netwk	005A5700	15	handle_logout_answer	C	
 netwk	005A5740	35	init_dir3_room_frontend	C	545B60 107C70
 netwk	005A57D0	35	PlazaList_Restart	C	545B60 107C70
-netwk	005A5860	30	func_005AB530	C	545B60 107C70
+netwk	005A5860	30	FrontEnd_ResetToSecondScreen	C	545B60 107C70
 netwk	005A58E0	18	FrontEnd_GoToScreen2	C	
 netwk	005A5930	24	PlazaMenu_Return	C	545B60 550570
 netwk	005A5990	67	FrontEnd_RunSecondScreen	C	545BB0 5A5AA0 5CFB40 5CFAD0 5CCF50 5CD020 5B1B40 5CBEB0 5A4250 5A4180

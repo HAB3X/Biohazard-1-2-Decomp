@@ -7,7 +7,7 @@
 void reset_pointer_and_dialog(void);
 extern char gDefaultPassword[];
 s32 Browser_PostLogin(void);
-extern char *D_0023C098;
+extern char *gBrowserAccount;
 extern char gBrowserStartUrl[];
 int strcmp(const char *, const char *);
 extern char gDefaultLoginId[];

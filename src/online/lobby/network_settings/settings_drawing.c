@@ -1089,7 +1089,7 @@ void yn_set_z(s32 z) {
 /* Takes a half-width type and ignores it: it only runs a font routine that does nothing.
    File 1 JP/US + File 2 only. */
 void yn_set_halftype(s32 type) {
-    func_001B5F00();
+    Font_SetHalfType();
 }
 
 /* Always 1: the half-width type the text routines ask for.

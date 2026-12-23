@@ -143,7 +143,7 @@ void PlazaMenu_DrawPlayerCounts(NetWidget *w) {
             draw_lobby_text(l->x, l->y, l->align, buf);
             ChatWindow_DrawRowsF2(0);
         } else if ((u8)k == 1) {
-            if (D_0062E777[0] == 0 && (gNetFront[0] == 2 || gNetFront[0] == 0xE)) {
+            if (gChatFocus[0] == 0 && (gNetFront[0] == 2 || gNetFront[0] == 0xE)) {
                 w->drawn = 1;
                 w->pic = 0x37;
             } else {

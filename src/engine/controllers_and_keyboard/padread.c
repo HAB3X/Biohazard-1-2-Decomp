@@ -107,11 +107,11 @@ void compute_stick_angle_and_magnitude(PadStick *s, s16 dead) {
         rad = atan2(-s->y, s->x);
         zero = 0.0f;
         if (rad < zero) {
-            rad += D_00239CB0;
+            rad += kGpTwoPi;
         }
     }
     s->rad = rad;
-    s->angle = 360.0f * (rad / D_00239CB0);
+    s->angle = 360.0f * (rad / kGpTwoPi);
     s->mag = sqrt((double)(s->x * s->x) + (double)(s->y * s->y));
     if (s->mag > 0x7F) {
         s->mag = 0x7F;

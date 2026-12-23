@@ -32,10 +32,10 @@ void Lobby_LoadFontAndDictionary(void) {
     load_named_assets_pair();
     loaded = load_lobby_dictionary_into_workspace();
     if (loaded != 0) {
-        func_0059A740(gScreenWorkMem[0] + BY_GAME(0x47640, 0x32100), loaded);
+        AskRom_SetDictionary(gScreenWorkMem[0] + BY_GAME(0x47640, 0x32100), loaded);
         return;
     }
-    func_0059A740(0, 0);
+    AskRom_SetDictionary(0, 0);
 }
 
 void Lobby_GetTimeLimit(s8 *);
@@ -57,15 +57,15 @@ void FrontEnd_FirstScreen(void) {
     case 1:
         r = load_lobby_dictionary_into_workspace();
         if (r != 0) {
-            func_0059A740(gScreenWorkMem[0] + 0x47640, r);
+            AskRom_SetDictionary(gScreenWorkMem[0] + 0x47640, r);
         } else {
-            func_0059A740(0, 0);
+            AskRom_SetDictionary(0, 0);
         }
         w[0x41A] = 1;
         w[0x41B] = 0;
         *(s32 *)(w + 0x53C) = 0xE10;
         Lobby_GetTimeLimit(w + 0x540);
-        D_0023C0BC = 0;
+        gBrowserLeaving = 0;
         break;
     }
 }
@@ -80,9 +80,9 @@ void FrontEnd_LeaveToScreen5(void);
 s32 Lobby_RunFrame(void) {
     populate_lobby_keyboard_snapshot_adapter();
     D_0062E67A[0] = 0;
-    D_0062DCD8[0] = gCtrl[0];
-    gNetPad[0] = D_003064D8[0];
-    D_0062DCE0[0] = D_003064E8[0];
+    gNetPadPressed[0] = gCtrl[0];
+    gNetPad[0] = gCtrlCur[0];
+    gNetPadRepeat[0] = gCtrlRepeat[0];
     switch (gLobbyScreen[0]) {
     case 6:
         AccountPage_Run();

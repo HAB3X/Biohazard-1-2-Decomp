@@ -24,8 +24,8 @@ extern void *gRoomPartition;
 extern void *gRoomArchive;
 extern s32 gSystemSave[];
 extern s32 gSavedOptions[];
-extern s32 D_00306654[];
-extern char D_00308E30[];
+extern s32 gMessageTable[];
+extern char gMessageText[];
 extern s32 gCurrentUpdatePatch[];
 extern s32 gCurrentUpdatePatchWork[];
 extern s32 gCurrentUpdatePatchInfo[];
@@ -301,21 +301,21 @@ void release_list_screen_assets(void) {
 /* Returns the first message string of entry n of the message table, decoded, or NULL when there is no table.
    File 2 only. */
 char *get_message_table_entry_text(s32 arg0) {
-    if (D_00306654[0] == 0) {
+    if (gMessageTable[0] == 0) {
         return NULL;
     }
-    decode_ff_xor_message_string(D_00306654[0] + (arg0 * 0x108) + 4, D_00308E30);
-    return D_00308E30;
+    decode_ff_xor_message_string(gMessageTable[0] + (arg0 * 0x108) + 4, gMessageText);
+    return gMessageText;
 }
 
 /* Returns the second message string of entry n of the message table, decoded, or NULL when there is no table.
    File 2 only. */
 char *get_message_string_second(s32 arg0) {
-    if (D_00306654[0] == 0) {
+    if (gMessageTable[0] == 0) {
         return NULL;
     }
-    decode_ff_xor_message_string(D_00306654[0] + (arg0 * 0x108) + 0x18, D_00308E30);
-    return D_00308E30;
+    decode_ff_xor_message_string(gMessageTable[0] + (arg0 * 0x108) + 0x18, gMessageText);
+    return gMessageText;
 }
 
 /* Sets the first word of the menu list entry to 1.

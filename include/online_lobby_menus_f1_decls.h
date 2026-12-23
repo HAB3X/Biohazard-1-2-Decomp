@@ -31,7 +31,7 @@ typedef struct {
 
 extern u8 gNetUsbKey[], gNetUsbMods[];
 extern u8 D_8B5440[];
-extern s32 D_0062DCD0[], D_0062DCD8[], D_0062DCE0[];
+extern s32 D_0062DCD0[], gNetPadPressed[], gNetPadRepeat[];
 s32 add_name_to_first_free_slot(char (*tbl)[0x30], const char *name);
 void Screen_BuildKindWidgets(s8 kind);
 void alloc_message_browser_text_cb(s32 chan);

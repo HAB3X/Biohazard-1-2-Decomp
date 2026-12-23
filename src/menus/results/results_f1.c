@@ -102,7 +102,7 @@ void draw_single_stats_page(void) {
     draw_single_sprites(D_0083A9C0, 8, 0xFF2006C0, 0);
     draw_single_sprites(D_0083AA20, 0x18, 0xFFFFFFFF, 0);
     draw_animated_cursor();
-    if (D_0048C007[0] != 0) {
+    if (gGameOwnCharOut[0] != 0) {
         draw_single_sprites(D_0083AB4C, 1, 0xFFFFFFFF, 0);
     } else {
         draw_single_sprites(D_0083AB40, 1, 0xFFFFFFFF, 0);
@@ -272,7 +272,7 @@ s32 run_results_screen(void) {
         }
         gSglText->nitems = n;
         gSglText->top = 0;
-        t = D_0048BF78[0];
+        t = gGamePlayFrames[0];
         gSglText->hours = t / 108000;
         if (gSglText->hours > 0x3E7) {
             gSglText->hours = 0x3E7;

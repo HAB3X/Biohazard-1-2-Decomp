@@ -50,7 +50,7 @@ void *memset(void *, int, int);
 /* Once the network screens are set up, stops drawing all their parts and returns 1; returns 2 before that.
    File 1 JP/US + File 2 only. */
 s32 close_net_screens_when_ready(void) {
-    if (!(D_0068C601[0] & 1)) {
+    if (!(gNetReadyFlag[0] & 1)) {
         return 2;
     }
     reset_net_screens(0);
@@ -64,7 +64,7 @@ s32 close_net_screens_when_ready(void) {
 /* 1 once the screens are ready, 2 before that.
    File 1 JP/US + File 2 only. */
 s32 Net_ReadyFlagGet(void) {
-    return (D_0068C601[0] & 1) == 0 ? 2 : 1;
+    return (gNetReadyFlag[0] & 1) == 0 ? 2 : 1;
 }
 
 #ifdef VERSION_F1
@@ -660,7 +660,7 @@ s32 NetMenu_EraseLogin(void) {
         memcpy(keep_mmbb_password, settings + 0x96B, 9);
         memset(settings + 0x960, 0, 0xB);
         memset(settings + 0x96B, 0, 9);
-        memset(D_008B90A0, 0, BY_GAME(0x9C, 0xA4));
+        memset(gLobbyRecord, 0, BY_GAME(0x9C, 0xA4));
         net_common_w.sub = 0;
         net_common_w.step++;
         Ncm_spr_set_diarog_m();
@@ -826,7 +826,7 @@ s32 run_network_start_steps(void) {
 
     switch (gNetCommonStep[0]) {
     case 0:
-        if ((s8)settings[NETWORK_UP_ONCE] == 1 && D_0068C618[0] == 0) {
+        if ((s8)settings[NETWORK_UP_ONCE] == 1 && gNetcnfSessionOpen[0] == 0) {
             gNetCommonStep[0] = 6;
             break;
         }
@@ -862,7 +862,7 @@ s32 run_network_start_steps(void) {
         case 0:
             break;
         case 1:
-            D_0068C618[0] = 0;
+            gNetcnfSessionOpen[0] = 0;
             /* fallthrough */
         case -1:
             gNetCommonStep[0]++;
@@ -889,7 +889,7 @@ s32 run_network_start_steps(void) {
 void ms_net_patch_set_init(void) {
     D_0068C749[0] = 0;
     D_0068C74A[0] = 0;
-    D_0068C601[0] = 1;
+    gNetReadyFlag[0] = 1;
 }
 
 #ifdef VERSION_F2

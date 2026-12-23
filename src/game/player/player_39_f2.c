@@ -161,7 +161,7 @@ void Char_AlignAction30ToGoal(ActorAlign *a) {
         a->startYaw = a->yaw;
         a->timer = (*(u8 *)0x3137AC != 0) ? 0xA : 0x14;
         flCalcTransVelocity(0.0f, 20.0f, delta, *(void **)((u8 *)a->model + 0x824));
-        flvecRotY(delta, D_2491B4 * (f32)(s32)a->goalYaw / 65536.0f);
+        flvecRotY(delta, kWheelTwoPi * (f32)(s32)a->goalYaw / 65536.0f);
         ((VecXyz *)a->goal)->x += ((VecXyz *)delta)->x;
         ((VecXyz *)a->goal)->y += ((VecXyz *)delta)->y;
         ((VecXyz *)a->goal)->z += ((VecXyz *)delta)->z;

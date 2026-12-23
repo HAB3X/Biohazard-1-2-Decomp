@@ -4227,7 +4227,7 @@ void move_wheel_entries(WheelState *s, WheelListWork *w) {
     last = n - 1;
     for (i = 0; i < n; i++) {
         w->phase[i] = (w->phase[i] + w->phaseStep[i]) & 0x7FFF;
-        w->from[i] += w->step[i] * flSin(D_002491B4 * (f32)(u32)(u16)w->phase[i] / 65536.0f);
+        w->from[i] += w->step[i] * flSin(kWheelTwoPi * (f32)(u32)(u16)w->phase[i] / 65536.0f);
         if (w->back == 0) {
             if (w->place[i] == last) {
                 if (680.0f <= w->from[i]) {

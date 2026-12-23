@@ -7,7 +7,7 @@
 char *strstr(const char *, const char *);
 s32 draw_tagged_text_line(s32, s32, char *, s32);
 void Font_DoNothing(void);
-void func_001B5F20(void);
+void Font_EndText(void);
 void set_font_glyph_sizes(u32 size, u32 height);
 void set_second_font_clut(s32);
 void set_second_font_color(u32);

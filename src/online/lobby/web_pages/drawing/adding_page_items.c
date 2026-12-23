@@ -344,8 +344,8 @@ void Draw_Cmd(u8 kind, u8 sub, u16 x, u16 y, u16 x2, u16 y2, u32 color, u8 size,
                     num = 14;
                 }
                 /* the MMBB data's user id */
-                memset(((MmbbData *)D_0023C098)->userId, 0, sizeof(((MmbbData *)D_0023C098)->userId));
-                memcpy(((MmbbData *)D_0023C098)->userId, s2, num);
+                memset(((MmbbData *)gBrowserAccount)->userId, 0, sizeof(((MmbbData *)gBrowserAccount)->userId));
+                memcpy(((MmbbData *)gBrowserAccount)->userId, s2, num);
                 break;
             case 2:
                 len = strlen((char *)gBrowserState->password);

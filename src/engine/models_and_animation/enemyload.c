@@ -317,7 +317,7 @@ void load_model_textures(u8 group, u16 id, s16 *tex) {
         } else {
             strcat(path, line);
         }
-        strcat(path, D_00238090);
+        strcat(path, gTm2Suffix);
         *tex = load_texture_file_by_id(path, base, 4);
         n++;
         tex++;

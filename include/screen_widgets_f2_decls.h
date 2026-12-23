@@ -24,7 +24,7 @@ void create_modal_for_tagged_text();
 s32 input_pressed(s32);
 void release_overlay_callback_record(void*);
 void draw_text_items();
-extern s8 D_0062E66D[];
+extern s8 gModalCloseId[];
 extern s32 D_005DE070[][2], D_005DE090[][2];
 extern u8 D_0062E66E[], D_0062E66F[];
 

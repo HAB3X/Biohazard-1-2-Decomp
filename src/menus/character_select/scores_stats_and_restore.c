@@ -1219,7 +1219,7 @@ void restore_saved_players(void) {
     gOptionsScenario[0] = gSuspendedGame.unk4;
     gGame.difficulty = gSuspendedGame.unk5;
     gRandomSeed = gSuspendedGame.unk6;
-    D_0023BB28 = gSuspendedGame.unk8;
+    gRandomByte = gSuspendedGame.unk8;
     gOptionsRoom[0] = gSuspendedGame.player[0].unk14;
     memcpy(gWorldState.roomVariant, gSuspendedGame.unk225, 0x80);
     D_003065AE[0] = gWorldState.roomVariant[gOptionsRoom[0]];
@@ -1550,7 +1550,7 @@ void capture_game_state(void) {
     gSuspendedGame.unk4 = gOptionsScenario[0];
     gSuspendedGame.unk5 = gGame.difficulty;
     gSuspendedGame.unk6 = gRandomSeed;
-    gSuspendedGame.unk8 = D_0023BB28;
+    gSuspendedGame.unk8 = gRandomByte;
     gSuspendedGame.time = gGame.playFrames;
     gSuspendedGame.unkA = gGame.unkC6;
     gSuspendedGame.unkB = gGame.unkBF;

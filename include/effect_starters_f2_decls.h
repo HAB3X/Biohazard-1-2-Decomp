@@ -7,7 +7,7 @@
 
 extern u8 D_006D54C8[];
 
-extern f32 D_00239CB0;          /* 2 pi, the copy File 2 reads here */
+extern f32 kGpTwoPi;          /* 2 pi, the copy File 2 reads here */
 s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
 
 extern u8 D_0023A7D0;

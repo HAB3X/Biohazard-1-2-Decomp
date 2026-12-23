@@ -2959,8 +2959,8 @@ void handle_collection_grid_category(MenuState *m) {
             m->top -= 8;
         }
     } else if (gMenuPad.pressed & 8 || repeat & 8) {
-        if (++m->pick >= D_0055B2F0[m->list]) {
-            m->pick = D_0055B2F0[m->list] - 1;
+        if (++m->pick >= gCollectionListSizes[m->list]) {
+            m->pick = gCollectionListSizes[m->list] - 1;
         } else {
             request_bank_twelve_sound_by_event(0);
         }
@@ -2984,7 +2984,7 @@ void handle_collection_grid_category(MenuState *m) {
             m->top -= 8;
         }
     } else if (gMenuPad.pressed & 2 || repeat & 2) {
-        n = D_0055B2F0[m->list];
+        n = gCollectionListSizes[m->list];
         to = m->pick + 8;
         if (to >= n) {
             to = n - 1;
@@ -3005,7 +3005,7 @@ void handle_collection_grid_category(MenuState *m) {
         if (--m->list < 0) {
             m->list = 4;
         }
-        n = D_0055B2F0[m->list];
+        n = gCollectionListSizes[m->list];
         if (m->pick >= n) {
             if (n > 0) {
                 m->pick = n - 1;
@@ -3013,11 +3013,11 @@ void handle_collection_grid_category(MenuState *m) {
                 m->pick = 0;
             }
         }
-        if (D_0055B2F0[m->list] < 0x10) {
+        if (gCollectionListSizes[m->list] < 0x10) {
             m->top = 0;
         } else {
             top = m->pick / 8 * 8;
-            if (top + 8 >= D_0055B2F0[m->list]) {
+            if (top + 8 >= gCollectionListSizes[m->list]) {
                 m->top = top - 8;
             } else {
                 m->top = top;
@@ -3028,7 +3028,7 @@ void handle_collection_grid_category(MenuState *m) {
         if (++m->list > 4) {
             m->list = 0;
         }
-        n = D_0055B2F0[m->list];
+        n = gCollectionListSizes[m->list];
         if (m->pick >= n) {
             if (n > 0) {
                 m->pick = n - 1;
@@ -3036,11 +3036,11 @@ void handle_collection_grid_category(MenuState *m) {
                 m->pick = 0;
             }
         }
-        if (D_0055B2F0[m->list] < 0x10) {
+        if (gCollectionListSizes[m->list] < 0x10) {
             m->top = 0;
         } else {
             top = m->pick / 8 * 8;
-            if (top + 8 >= D_0055B2F0[m->list]) {
+            if (top + 8 >= gCollectionListSizes[m->list]) {
                 m->top = top - 8;
             } else {
                 m->top = top;
@@ -3066,7 +3066,7 @@ void handle_collection_grid_category(MenuState *m) {
             }
             m->step = 0;
             m->sub = 0;
-        } else if (D_0055B2F0[m->list] > 0
+        } else if (gCollectionListSizes[m->list] > 0
                 && test_collection_entry_available_bit(list[m->pick].who, list[m->pick].bit)) {
             m->screen = 3;
             m->step = 0;
@@ -3355,7 +3355,7 @@ void apply_purchased_collection_unlocks(MenuState *m) {
     }
 }
 
-/* The same in D_00305E54 (the records seen). Static in the original (its callers keep registers over it); the
+/* The same in gSystemSaveSeen (the records seen). Static in the original (its callers keep registers over it); the
    callers still in asm reach it at its address.
    File 1 only. */
 static s32 test_collection_entry_purchased_bit(s8 who, u16 bit) {
@@ -3367,7 +3367,7 @@ static s32 test_collection_entry_purchased_bit(s8 who, u16 bit) {
     } else {
         w = who;
     }
-    word = D_00305E54[w][(u32)bit >> 5];
+    word = gSystemSaveSeen[w][(u32)bit >> 5];
     if (word & (1 << (bit & 0x1F))) {
         return 1;
     }
@@ -4818,7 +4818,7 @@ void set_collection_entry_purchased_bit(s8 who, u16 bit) {
             gSystemSave.seen[i][(u32)bit >> 5] |= 1 << (bit & 0x1F);
         }
     } else {
-        D_00305E54[who][bit / 32] |= 1 << (bit & 0x1F);
+        gSystemSaveSeen[who][bit / 32] |= 1 << (bit & 0x1F);
     }
 }
 
@@ -4901,7 +4901,7 @@ void build_purchased_picture_page_counts(MenuState *m) {
 
     m->page = 0;
     m->recordPage = 0;
-    n = D_0055B2F0[0];
+    n = gCollectionListSizes[0];
     for (i = 0; i < n; i++) {
         e = &D_0055B300[i];
         if (test_collection_entry_purchased_bit(e->who, e->bit)) {
@@ -4935,7 +4935,7 @@ void step_purchased_picture_pages(MenuState *m, s32 up) {
     if (up) {
         e = &D_0055B300[m->record];
         if (--m->recordPage < 0) {
-            n = D_0055B2F0[0];
+            n = gCollectionListSizes[0];
             for (k = 0; k < n; k++) {
                 j = m->record - 1 - k;
                 if (j < 0) {
@@ -4955,7 +4955,7 @@ void step_purchased_picture_pages(MenuState *m, s32 up) {
     } else {
         e = &D_0055B300[m->record];
         if (++m->recordPage >= (s16)D_0055C0A0[e->id].count) {
-            n = D_0055B2F0[0];
+            n = gCollectionListSizes[0];
             for (k = 0; k < n; k++) {
                 j = (m->record + 1 + k) % n;
                 e = &D_0055B300[j];
@@ -5425,8 +5425,8 @@ void draw_collection_grid_of_sixteen(MenuState *m) {
     draw_collection_layout_sprites(&gCollectionLayout[9], gCollectionFonts, 4, -1);
     draw_collection_layout_sprites(&gCollectionLayout[m->list + 0x11], gCollectionFonts, 1, -1);
     draw_collection_layout_sprites(&gCollectionLayout[13], gCollectionFonts, 4, -1);
-    if ((s16)D_0055B2F0[m->list] > 0) {
-        s32 count = (s16)D_0055B2F0[m->list];
+    if ((s16)gCollectionListSizes[m->list] > 0) {
+        s32 count = (s16)gCollectionListSizes[m->list];
         s16 n = count;
         s16 rows = n / 8 + !!(n % 8) - 2;
 
@@ -5435,7 +5435,7 @@ void draw_collection_grid_of_sixteen(MenuState *m) {
         }
         draw_collection_segmented_scrollbar(m, 0x25C, 0x8E, 0xC, rows, m->top / 8, 0x60);
     }
-    if (D_0055B2F0[m->list] > 0 && !(m->timer & 1)) {
+    if (gCollectionListSizes[m->list] > 0 && !(m->timer & 1)) {
         MenuText cursor = gCollectionLayout[47];
         s32 at = m->pick - m->top;
 
@@ -5452,7 +5452,7 @@ void draw_collection_grid_of_sixteen(MenuState *m) {
     price = gCollectionLayout[46];
     for (i = 0, k = m->top; i < 16; i++, k++) {
 
-        if (k >= D_0055B2F0[m->list]) {
+        if (k >= gCollectionListSizes[m->list]) {
             break;
         }
         if (i == 8) {

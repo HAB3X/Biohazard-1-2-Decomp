@@ -1220,7 +1220,7 @@ void dispatch_single_gameplay_message(s32 n, u8 *m) {
                 break;
             case 6:
                 if (from != gGame.playerNo) {
-                    D_0023BB28 = m[4];
+                    gRandomByte = m[4];
                     gGame.unkBB = 1;
                 }
                 break;

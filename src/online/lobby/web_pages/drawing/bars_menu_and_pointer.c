@@ -290,7 +290,7 @@ char *Browser_RunKeyboard(void) {
     s8 r;
 
     set_font_glyph_sizes(0x16, 0x16);
-    r = SoftKeyboard_move((u8 *)gBrowserWork->kbdText, D_003064D8[0], (s16)(gCtrl[0] % 0xFFFF));
+    r = SoftKeyboard_move((u8 *)gBrowserWork->kbdText, gCtrlCur[0], (s16)(gCtrl[0] % 0xFFFF));
     switch (r) {
     case 1:
         SoftKeyboard_exit();
@@ -675,9 +675,9 @@ void DlgInput_Draw(BrowserObj *obj) {
         gBrowserWork->freedObjs++;
         return;
     }
-    func_001B5F00(1);
+    Font_SetHalfType(1);
     text = Browser_RunKeyboard();
-    func_001B5F20();
+    Font_EndText();
     if (text == NULL) {
         return;
     }

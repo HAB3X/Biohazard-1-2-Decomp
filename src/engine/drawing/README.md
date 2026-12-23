@@ -168,7 +168,7 @@ Drafts that do not match the game yet: `flPS2DmaInterrupt`.
 | `queue_drop_shadow` | Makes obj's shadow normals, then queues its shadow at D_003062C0 (Shadow_DrawQueued draws the frame's); 0 when 0x10 are queued |
 | `Shadow_DrawQueued` | Once a frame: draws the queued drop shadows into a packet of their own and queues it |
 | `PutGsReg` | Writes one GS register (A+D data, then its number) at the end of the packet |
-| `open_shadow_packet` | Opens the shadow packet (its two tags are filled by SEND_EFFECT_PACKET): draws into the buffer at D_003065E6 and clears it with a full screen sprite |
+| `open_shadow_packet` | Opens the shadow packet (its two tags are filled by SEND_EFFECT_PACKET): draws into the buffer at gOptionsVramBlock and clears it with a full screen sprite |
 | `compute_shadow_normals` | The drop shadow's normals: at each of a strip's first four points, the normal of the face from it to the point 4 on and the next of the four, stored 8 points on |
 | `draw_drop_shadow` | Draws o's drop shadow from its model's parts; always 1 |
 | `set_model_render_defaults` | The renderer's defaults for models |

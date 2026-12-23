@@ -109,7 +109,7 @@ extern s16 D_002F88C0[];
 extern u8 D_003065C2[];
 extern s16 D_0023BB98;
 extern s8 D_0023C0CC;
-extern u8 D_0068C618[];
+extern u8 gNetcnfSessionOpen[];
 s32 SaveNetFile(void);
 extern s8 D_0068C749[];
 extern s8 D_0068C74A[];

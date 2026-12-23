@@ -15,7 +15,7 @@ typedef struct {
 } AnswerTimeMsg;
 extern char D_008246E8[];
 extern s16 gRandomSeed;
-extern u8 D_0023BB28;
+extern u8 gRandomByte;
 void unpack_bundled_messages();
 void apply_addressed_peer_actor_transform();
 void func_00821130(int player, int row, int mode);

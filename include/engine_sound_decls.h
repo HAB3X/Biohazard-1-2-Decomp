@@ -150,7 +150,7 @@ extern char *D_00219E10[];  /* File 2's name table for this lookup (0x73D names)
 void adxm_lock_counted(void);
 void play_footstep_sound(DrawObjFull *o, s8 kind);
 extern u8 D_48C001[];
-extern u8 D_003065D5[]; /* GS memory for movies: 2 a movie's */
+extern u8 gOptionsVramKind[]; /* GS memory for movies: 2 a movie's */
 void clear_one_room_sound_work_record(void *s);
 
 #ifdef VERSION_F2

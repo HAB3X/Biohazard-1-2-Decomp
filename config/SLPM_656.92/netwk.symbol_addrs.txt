@@ -659,3 +659,13 @@ gNetNamePercentFmt = 0x005F3B18;
 gNetNamePercentSign = 0x005F3B20;
 // src: TWIN File 1's gNetNameErrorFmt
 gNetNameErrorFmt = 0x005F3B28;
+// src: BEHAVIOUR sets up File 2's two lobby backdrop widgets (D_006357F0): clears them and gives them their depth and colour (read-names)
+Menu_SetUpBackdropWidgets = 0x005491C0; // type:func
+// src: BEHAVIOUR the message's recipient (NetF2Target, 0x1D bytes): MsgTarget_Reset clears it, Recipient_Pick fills it, the target lists compare id and name with it (read-names2)
+gMsgTarget = 0x006AE3E0;
+// src: BEHAVIOUR the player list's shown rows (F2SeenPlayer): PlayerList_BuildShown clears them, PlayerList_AddShown copies rows in, PlayerList_Step and PlayerList_Leave read them (read-names2)
+gPlayerListShown = 0x00695410;
+// src: BEHAVIOUR the plazas' records (NetPlazaInfo): PlazaList_TakeAnswer fills them, PlazaExplain_Draw draws one's explanation, PlazaRecord_ReadPlayerCount reads the joined users (read-names2)
+gPlazaInfo = 0x0062CAE0;
+// src: BEHAVIOUR the chat line's text (0x80 bytes): run_chat_line clears it and edits it with the soft keyboard, SendChat sends it (read-names2)
+gChatText = 0x0062E354;

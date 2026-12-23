@@ -265,7 +265,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `Widget_AlphaFadeOut` | Once the row is left, fades the highlight out over 16 frames |
 | `Widget_AlphaFadeIn` | Once the row is chosen, fades the highlight in over 16 frames |
 | `Backdrop_Scroll` | Widget task: the backdrop, scrolled up one line every frame |
-| `func_005491C0` | Sets up File 2's two backdrop widgets at D_006357F0 |
+| `Menu_SetUpBackdropWidgets` | Sets up File 2's two backdrop widgets at D_006357F0 |
 | `Widget_ScrollTexture` | Widget task: scrolls its texture by D_0024A630 for its row each frame, back to 0 past 0x200 |
 
 ### [menu_input_f2.c](menu_input_f2.c)
@@ -382,7 +382,7 @@ Drafts that do not match the game yet: `draw_menu_page_lines`.
 | `wait_for_fade_then_advance` | Moves the screen on one step once no screen fade is running |
 | `LobbyPage_RunBrowserFrame` | Runs the browser page one frame; on a result of 0 it waits, on 1 or -1 it resets the screen graphics and moves on, on any other result it first asks for the ... |
 | `advance_screen_step` | Moves the front end screen on one step |
-| `func_00541210` | Clears three lobby flags, loads the lobby dictionary into the workspace and hands it (or 0, 0 when it did not load) to func_0059A740; returns 1 |
+| `func_00541210` | Clears three lobby flags, loads the lobby dictionary into the workspace and hands it (or 0, 0 when it did not load) to AskRom_SetDictionary; returns 1 |
 | `TopMenu_RunStep` | Runs the step byte 0xe of o selects |
 | `TopMenu_Begin` | Moves the front end on to its next step, or straight to step 7 when byte 0x439 is set, and zeroes the two sub- steps |
 | `TopMenu_Run` | The front end's top menu: step 0 opens its four-entry list (at 0x8D0); step 1 waits for FrontEnd_RunSubMenu and goes to screen 2 or 6, FrontEnd_GoToScreen10 or ... |
@@ -529,7 +529,7 @@ Drafts that do not match the game yet: `draw_menu_page_lines`.
 | `run_confirm_choice_box` | A box of count buttons over the front end (cursor unk43C): circle confirms (unk43F), cross by kind: 0 closes the box at once, 1 moves the cursor to the last ... |
 | `create_overlay_layout_lists` | Creates the menu widgets of layout id from its two lists (D_005DE3F0 and D_005DE4C0), each placed by its position entry in D_005DE4F0, and clears the dialog's ... |
 | `FrontEnd_OnAnswerSubStepOn` | Answer to the lobby request awaited as 0xC (File 1) or 0xD (File 2): when it ends with success or -1, clears it and moves the second step counter on one |
-| `ServerMessage_BlockOnScreens` | Raises the server-message block flag (D_0062E681) on lobby screens 0xB and 0xD, or on screen 4 when byte 3 of the server record is set |
+| `ServerMessage_BlockOnScreens` | Raises the server-message block flag (gServerMessageBlocked) on lobby screens 0xB and 0xD, or on screen 4 when byte 3 of the server record is set |
 | `flag_server_notice_1` | The answer to a request: sets gServerNoticeFlag to 1 and reads the server's message |
 | `Chat_FetchMessage` | Fetches one chat message from the lobby server and adds it to the chat log |
 | `capture_session_text_notice` | Clears the notice record, reads the session's received text message into it and marks it set |

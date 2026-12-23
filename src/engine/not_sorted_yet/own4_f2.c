@@ -51,7 +51,7 @@ void load_cockpit_pictures(void) {
             rescache_alloc_load_variantA(id, picture);
         }
         if (rescache_lookup_current(id) == 0) {
-            if (D_003065A7[0] == 0) {
+            if (gOptionsUseArchives[0] == 0) {
                 sprintf(path, D_00247868, D_00247880, gOptionsScenario[0]);
                 if (gfx_decode_image_dispatch(name, picture, 1, 0) != 0) {
                     rescache_alloc_load_variantA(id, picture);
@@ -258,7 +258,7 @@ void request_bank0_event_sound(s32 flag, s32 unused, u8 who) {
     request_bank1_sound_no_owner(0, snd);
 }
 
-extern u8 D_004948D0[];
+extern u8 gMotionStores[];
 s32 sprintf();
 s32 decode_motion_file_20_groups();
 
@@ -279,7 +279,7 @@ void load_npc_motion_table_if_allowed(u8 id) {
     if (D_00247710[i] != -1) {
         buf = gOptionsWorkMemory[0];
         sprintf(name, D_00247720, id, i);
-        decode_motion_file_20_groups(buf, D_004948D0, gfx_decode_image_dispatch(name, buf, 0x20001, 0), 0);
+        decode_motion_file_20_groups(buf, gMotionStores, gfx_decode_image_dispatch(name, buf, 0x20001, 0), 0);
     }
 }
 

@@ -21,7 +21,7 @@ void alloc_room_browser_rows(void) {
     s32 i;
 
     clear_overlay_callback_pool();
-    D_0062E66D[0] = -1;
+    gModalCloseId[0] = -1;
     o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
@@ -339,7 +339,7 @@ void spawn_room_entry_widgets(s32 kind) {
     WidgetDef *d;
     s32 j;
 
-    D_0062E66D[0] = -1;
+    gModalCloseId[0] = -1;
     clear_overlay_callback_pool();
     k = kind;
     switch (k) {

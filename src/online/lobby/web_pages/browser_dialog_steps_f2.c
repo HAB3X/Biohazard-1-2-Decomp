@@ -34,7 +34,7 @@
 #include "online_lobby_web_pages_f2_decls.h"
 #include "browser_dialog_steps_f2_decls.h"
 
-#define gMmbbData ((MmbbData *)D_0023C098)
+#define gMmbbData ((MmbbData *)gBrowserAccount)
 
 void BsUrlSet();
 s32 BsRequestCheck();
@@ -79,11 +79,11 @@ void Browser_OpenAccount(void) {
             SetNextURL(url);
             id = gBrowserState->formLoginId;
             if (*(u8 *)id != 0 && strcmp(id, gMmbbData->userId) != 0) {
-                BrowserForm_Add(D_005F2F68, gBrowserState->formLoginId);
+                BrowserForm_Add(gUserIdField, gBrowserState->formLoginId);
             } else {
-                BrowserForm_Add(D_005F2F68, gMmbbData->userId);
+                BrowserForm_Add(gUserIdField, gMmbbData->userId);
             }
-            BrowserForm_Add(D_005F2F70, gMmbbData->connectionId);
+            BrowserForm_Add(gConnectionIdField, gMmbbData->connectionId);
             BsUrlSet(gBrowserWork->urlWork, gMmbbData->nextUrl);
             BrowserReq_Post((char **)gBrowserWork->urlWork);
             gBrowserAwaitingAnswer = 1;
@@ -112,8 +112,8 @@ void Browser_OpenAccount(void) {
    File 2 only. */
 void Browser_LeaveRetry(void) {
     release_page_textures();
-    if (D_0023C0BC != 0) {
-        D_0023C0BC = 3;
+    if (gBrowserLeaving != 0) {
+        gBrowserLeaving = 3;
     }
     BrowserWork_InitFreeList();
     switch (gBrowserState->page) {

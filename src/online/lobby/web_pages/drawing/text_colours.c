@@ -5,7 +5,7 @@
 #include "capcom/types_4.h"
 #include "netwk_browser.h"
 
-void func_001B5EF0(s32, s32, u32, u32, u32);
+void Font_SetSlotColours(s32, s32, u32, u32, u32);
 
 /* Sets up the page's text colour table, starting with white.
    File 1 JP/US + File 2 only. */
@@ -13,11 +13,11 @@ void Browser_InitTextColors(void) {
     gBrowserWork->colors[0].used = 1;
     gBrowserWork->colors[0].color = -1;
     gBrowserWork->colors[0].flag = 0;
-    func_001B5EF0(0xD, 0, 0xFF000000, -1, -1);
+    Font_SetSlotColours(0xD, 0, 0xFF000000, -1, -1);
     gBrowserWork->colors[1].used = 1;
     gBrowserWork->colors[1].color = 0xFF000001;
     gBrowserWork->colors[1].flag = 0;
-    func_001B5EF0(0xE, 0, 0xFF000000, 0xFF000001, 0xFF000001);
+    Font_SetSlotColours(0xE, 0, 0xFF000000, 0xFF000001, 0xFF000001);
 }
 
 /* The browser's text colour as a palette slot: finds the one already made for color (0 means 1) and flag, else makes
@@ -45,9 +45,9 @@ u8 Browser_ColorSlot(s32 color, s32 flag) {
             gBrowserWork->colors[i].color = c;
             gBrowserWork->colors[i].flag = flag;
             if (flag != 0) {
-                func_001B5EF0(slot + 0xD, 0, c, c, c);
+                Font_SetSlotColours(slot + 0xD, 0, c, c, c);
             } else {
-                func_001B5EF0(slot + 0xD, 0, 0xFF000000, c, c);
+                Font_SetSlotColours(slot + 0xD, 0, 0xFF000000, c, c);
             }
             return i;
         }

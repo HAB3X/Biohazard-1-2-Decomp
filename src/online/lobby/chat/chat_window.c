@@ -151,8 +151,8 @@ void ChatLog_SetLineColour(s32 i, u8 kind) {
         break;
     case 2:
         c = work[i + 0xF16];
-        if (c == 0 || !(D_002193E9[(u8)c] & 4) || D_0062E777[0] != 0) {
-            if (D_0062E777[0] == 0) {
+        if (c == 0 || !(D_002193E9[(u8)c] & 4) || gChatFocus[0] != 0) {
+            if (gChatFocus[0] == 0) {
                 ui_draw_set_color(0);
             } else {
                 ui_draw_set_color(0x14);

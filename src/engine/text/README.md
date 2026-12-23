@@ -91,10 +91,10 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `classify_font_char_span` | Returns the number of bytes in the character at s (0 at the end), plus 0x10 when it takes two cells: every two- byte Shift JIS character, a control character, ... |
 | `func_001B5ED0` | Always answers 1 (the lobby code tests it) |
 | `func_001B5EE0` | Does nothing |
-| `func_001B5EF0` | Does nothing |
-| `func_001B5F00` | Does nothing |
+| `Font_SetSlotColours` | Does nothing |
+| `Font_SetHalfType` | Does nothing |
 | `Font_DoNothing` | Does nothing |
-| `func_001B5F20` | Does nothing |
+| `Font_EndText` | Does nothing |
 | `func_001B5F30` | Does nothing |
 | `set_font_glyph_sizes` | Sets the width of the characters and their height separately, on the list that text goes to now |
 | `set_active_font_cursor_xy_second_entry` | Same as set_active_font_cursor_xy; the lobby code calls this copy |

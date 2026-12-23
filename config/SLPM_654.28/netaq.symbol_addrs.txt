@@ -42,7 +42,7 @@ unpack_bundled_messages = 0x00820E90; // type:func guess
 send_room_table_changes = 0x00820F40; // type:func guess
 // src: BEHAVIOUR body: sets the four player bytes of each room a message names
 apply_room_table_update = 0x008210B0; // type:func guess
-// src: BEHAVIOUR body: takes the player out of the list of its room in D_00825810 and closes the gap
+// src: BEHAVIOUR body: takes the player out of the list of its room in gRoomPlayers and closes the gap
 remove_player_from_room = 0x008215D0; // type:func guess
 // src: BEHAVIOUR body: kinds 1-6 reserve, release, claim and count shared room objects for the player and answer; call site in item_request_f2.c (review-53)
 handle_shared_object_request = 0x00821670; // type:func guess
@@ -87,7 +87,7 @@ Grid_ClearSecondaryClaim = 0x0067E290; // type:func guess
 // called here, defined in netwk
 Map_FindLabel = 0x00599C80; // type:func guess
 poll_session_up = 0x00822330; // type:func guess
-// src: BEHAVIOUR body: copies the 128 x 4 byte room player table D_00825810 into D_00825610 and D_00825410
+// src: BEHAVIOUR body: copies the 128 x 4 byte room player table gRoomPlayers into D_00825610 and D_00825410
 copy_room_table_to_snapshots = 0x008223D0; // type:func guess
 set_session_time_clamped = 0x00822D60; // type:func guess
 clamp_time_value = 0x00822D40; // type:func guess
@@ -113,7 +113,7 @@ build_play_statistics = 0x00822A30; // type:func
 gAqState = 0x00825CF0;
 // src: BEHAVIOUR body: counts the lines of the 16-byte result records the way get_result_text_line does: 1 for kind 1, D_00824640[id] for kind 2
 count_result_record_lines = 0x00822DD0; // type:func
-// src: BEHAVIOUR body: returns D_0023C288 and D_0023C284, the two times set_session_time_clamped and clamp_time_value store
+// src: BEHAVIOUR body: returns gSessionTime and gClampedTime, the two times set_session_time_clamped and clamp_time_value store
 get_stored_times = 0x00822DA0; // type:func
 // src: BEHAVIOUR copies a match player slot's code, user id and handle out (record_battle_result, FriendList_ScanPlayers read the four players with it)
 MatchPlayer_Get = 0x00824140; // type:func
@@ -145,3 +145,9 @@ gPeerCharacters = 0x00825400;
 gPersonalData = 0x008B59E0;
 // src: BEHAVIOUR 12-byte records by NPC model id, ended by id 999: NpcRecord_FindIndex and find_npc_model_name_index search it, initialize_custom_actor reads it (read-names)
 gNpcIdRecords = 0x00358F00;
+// src: BEHAVIOUR gGame + 0xA7 (GameState.ownCharOut) read as one byte: the hurt steps set it when our character collapses, the results check it (read-names)
+gGameOwnCharOut = 0x0048C007;
+// src: BEHAVIOUR the lobby record (0x9C bytes, File 2 0xA4): LobbyRecord_Clear and NetMenu_EraseLogin clear it, the server id is at 6 (read-names2)
+gLobbyRecord = 0x008B90A0;
+// src: BEHAVIOUR the room player table: 128 rooms x 4 player bytes, first byte 0 when none; apply_room_table_update writes it, get_room_first_player reads it (read-names2)
+gRoomPlayers = 0x00825810;

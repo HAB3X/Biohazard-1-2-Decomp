@@ -427,7 +427,7 @@ Drafts that do not match the game yet: `RoomSearch_StepChoice`.
 
 | Function | What it does |
 |---|---|
-| `func_005AB530` | Goes to the front end's second screen and clears its steps, the chosen floor and the lobby selection |
+| `FrontEnd_ResetToSecondScreen` | Goes to the front end's second screen and clears its steps, the chosen floor and the lobby selection |
 | `FrontEnd_GoToScreen2` | Goes to the front end's second screen (File 1 uses another screen when a flag is clear) and clears its steps |
 | `PlazaMenu_RunSteps` | The menu inside a plaza: with the chat line open, the cursor picks one of three entries: the lobby list (asks the server for it, then enters the lobby chosen), ... |
 | `FrontEnd_RunSecondScreen` | Runs the screen the front end's second byte names: 0 the plaza menu, 1 the member page, 2 the user search and 3 the mailbox; File 2 adds the friend page (9) ... |

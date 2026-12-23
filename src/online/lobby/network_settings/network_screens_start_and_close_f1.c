@@ -35,7 +35,7 @@ s32 NetSettings_RunSession(void) {
         case 0:
             break;
         case 2:
-            D_0068C618[0] = 1;
+            gNetcnfSessionOpen[0] = 1;
         case 1:
             gNetCommonStep[0] = 3;
             break;
@@ -65,7 +65,7 @@ s32 Netcnf_CloseScreens(void) {
         reset_net_screens(0);
         Net_work_init_all();
         Net_setBGcolor(0);
-        D_0068C601[0] = 1;
+        gNetReadyFlag[0] = 1;
         break;
     case 1:
         if (close_net_screens_when_ready() != 0) {
@@ -79,7 +79,7 @@ s32 Netcnf_CloseScreens(void) {
             gNetCommonSub[0] = 0;
             D_0068C5F3[0] = 0;
             D_0068C602[0] = 0;
-            D_0068C618[0] = 0;
+            gNetcnfSessionOpen[0] = 0;
             D_0068C605[0] = 0;
             D_0068C5FC[0] = 0;
             D_0023C0B0 = 0;

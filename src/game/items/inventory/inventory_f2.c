@@ -192,7 +192,7 @@ void Item_GetDropPoint(s32 unused, DrawObjFull *o, f32 *out) {
     u8 kind;
     f32 h;
 
-    flvecRotY((f32 *)&v, D_2491B4 * (s32)*(u16 *)&o->unk92 / 65536.0f);
+    flvecRotY((f32 *)&v, kWheelTwoPi * (s32)*(u16 *)&o->unk92 / 65536.0f);
     Vec3_Add((f32 *)&v, (f32 *)&v, (f32 *)o->pos);
     h = Coll_GetFloorHeight((f32 *)&v, &kind, 1);
     if (kind == 0xFF) {

@@ -140,7 +140,7 @@ s32 WriteMail_TypeText(NetF2Work *w, NetF2Dialog *d) {
         d->step++;
         break;
     case 1:
-        switch ((s8)SoftKeyboard_move(w->unkF6C, gNetPad[0], D_0062DCD8[0] | D_0062DCE0[0])) {
+        switch ((s8)SoftKeyboard_move(w->unkF6C, gNetPad[0], gNetPadPressed[0] | gNetPadRepeat[0])) {
         case 0:
             break;
         case 1:
@@ -257,8 +257,8 @@ s32 MsgTarget_AnySet(NetF2Work *w) {
 /* Puts the choice of a message target (Recipient_Pick) back to its first part and clears the target.
    File 2 only. */
 void MsgTarget_Reset(void) {
-    memset(f2_D_005FE6A0, 0, 0x18);
-    memset(D_006AE3E0, 0, 0x1D);
+    memset(gRecipientDialog, 0, 0x18);
+    memset(gMsgTarget, 0, 0x1D);
 }
 
 #pragma push
@@ -266,7 +266,7 @@ void MsgTarget_Reset(void) {
 /* Fills one recipient id: asks from the friend list or typed, then runs that way.
    File 2 only. */
 s32 Recipient_Pick(NetF2Work *w, NetF2Target *to) {
-    NetF2Dialog *d = (NetF2Dialog *)f2_D_005FE6A0;
+    NetF2Dialog *d = (NetF2Dialog *)gRecipientDialog;
     s32 r = 0;
 
     switch (d->state) {

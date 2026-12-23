@@ -41,7 +41,7 @@ void ChatWindow_DrawRowsF2(s32);
 void LobbyListScreen_Open(NetF2Work *);
 void PersonalData_Open(NetF2Work *);
 extern u8 *D_0062E6D8[];
-extern s8 D_0062E681[];
+extern s8 gServerMessageBlocked[];
 extern s8 f2_D_0062E24B[];
 extern s32 D_0062E684[];
 extern u8 f2_D_0062E234[];

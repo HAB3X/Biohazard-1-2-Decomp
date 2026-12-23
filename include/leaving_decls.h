@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-extern u8 D_0023C0BC;
+extern u8 gBrowserLeaving;
 void BsRequestCancelAll();
 
 #endif

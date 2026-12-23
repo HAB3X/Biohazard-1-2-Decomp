@@ -66,11 +66,11 @@ extern struct { u8 used, id; } D_0035C810[0x14];
 /* Options */
 extern u8 D_003065A5[];     /* run update_movie every frame */
 extern u8 gOptionsMovieKind[];     /* movie kind: 0 none, 1/2 full screen, 3 small */
-extern u8 D_003065CD[];     /* English titles */
+extern u8 gOptionsLanguage[];     /* English titles */
 extern u8 D_003065CF[];     /* the movie is preparing */
-extern u8 D_003065D5[];     /* GS memory for movies: 0 none, 1 small, 2 a movie's */
-extern u16 D_003065E6[];    /* its GS address */
-extern s32 D_003065E8[];    /* its size */
+extern u8 gOptionsVramKind[];     /* GS memory for movies: 0 none, 1 small, 2 a movie's */
+extern u16 gOptionsVramBlock[];    /* its GS address */
+extern s32 gOptionsVramSize[];    /* its size */
 extern u32 gOptionsWorkMemory[];
 extern u32 D_0030662C[];
 
@@ -111,11 +111,11 @@ void Movie_ClearSlots(void) {
 /* Frees the screen-sized video memory block that movie frames and shadow drawing share.
    Both games. */
 void Movie_FreeGsMemory(void) {
-    if (D_003065D5[0] != 0) {
-        release_vram_block(D_003065E6[0]);
-        D_003065D5[0] = 0;
-        D_003065E6[0] = 0;
-        D_003065E8[0] = 0;
+    if (gOptionsVramKind[0] != 0) {
+        release_vram_block(gOptionsVramBlock[0]);
+        gOptionsVramKind[0] = 0;
+        gOptionsVramBlock[0] = 0;
+        gOptionsVramSize[0] = 0;
     }
 }
 
@@ -127,21 +127,21 @@ extern s32 D_0024B004;      /* File 2: cleared whenever the picture's memory is 
    Both games. */
 void Movie_SetFullScreenVram(void) {
 #ifdef VERSION_F2   /* File 2 also clears D_0024B004 and runs Movie_ClearSlots when the memory is already there */
-    if (D_003065D5[0] != 0) {
+    if (gOptionsVramKind[0] != 0) {
         D_0024B004 = 0;
         Movie_ClearSlots();
     } else {
-        D_003065E8[0] = D_00281DBC[0] * 0x380;
-        D_003065E6[0] = Vram_AllocBlock(D_003065E8[0]);
+        gOptionsVramSize[0] = D_00281DBC[0] * 0x380;
+        gOptionsVramBlock[0] = Vram_AllocBlock(gOptionsVramSize[0]);
         D_0024B004 = 0;
-        D_003065D5[0] = 1;
+        gOptionsVramKind[0] = 1;
         Movie_ClearSlots();
     }
 #else
-    if (D_003065D5[0] == 0) {
-        D_003065E8[0] = D_00281DBC[0] * 0x380;
-        D_003065E6[0] = Vram_AllocBlock(D_003065E8[0]);
-        D_003065D5[0] = 1;
+    if (gOptionsVramKind[0] == 0) {
+        gOptionsVramSize[0] = D_00281DBC[0] * 0x380;
+        gOptionsVramBlock[0] = Vram_AllocBlock(gOptionsVramSize[0]);
+        gOptionsVramKind[0] = 1;
         Movie_ClearSlots();
     }
 #endif
@@ -164,11 +164,11 @@ void alloc_movie_gs_memory(s32 w, s32 h) {
 #endif
     if (disabled_feature_query_zero(0xE) == 0) {
         Frame_RunSystemFrames(3);
-        if (D_003065D5[0] != 0) {
-            release_vram_block(D_003065E6[0]);
-            D_003065D5[0] = 0;
-            D_003065E6[0] = 0;
-            D_003065E8[0] = 0;
+        if (gOptionsVramKind[0] != 0) {
+            release_vram_block(gOptionsVramBlock[0]);
+            gOptionsVramKind[0] = 0;
+            gOptionsVramBlock[0] = 0;
+            gOptionsVramSize[0] = 0;
         }
 #ifdef VERSION_F2
         /* File 2 rounds the height up to whole 32-line GS pages. */
@@ -176,12 +176,12 @@ void alloc_movie_gs_memory(s32 w, s32 h) {
         if (h % 32 != 0) {
             rows = (h / 32 + 1) * 32;
         }
-        D_003065E8[0] = w * rows * 4;
+        gOptionsVramSize[0] = w * rows * 4;
 #else
-        D_003065E8[0] = w * h * 4;
+        gOptionsVramSize[0] = w * h * 4;
 #endif
-        D_003065E6[0] = Vram_AllocBlock(D_003065E8[0]);
-        D_003065D5[0] = 2;
+        gOptionsVramBlock[0] = Vram_AllocBlock(gOptionsVramSize[0]);
+        gOptionsVramKind[0] = 2;
         gMovieWidth = w;
         gMovieHeight = h;
     }
@@ -191,15 +191,15 @@ void alloc_movie_gs_memory(s32 w, s32 h) {
    full-width picture memory again.
    Both games. */
 void release_movie_gs_memory(void) {
-    if (D_003065D5[0] != 0) {
+    if (gOptionsVramKind[0] != 0) {
 #ifdef VERSION_F2
         flPS2DmaWait();
         Frame_RunSystemFrames(3);
 #endif
-        release_vram_block(D_003065E6[0]);
-        D_003065D5[0] = 0;
-        D_003065E6[0] = 0;
-        D_003065E8[0] = 0;
+        release_vram_block(gOptionsVramBlock[0]);
+        gOptionsVramKind[0] = 0;
+        gOptionsVramBlock[0] = 0;
+        gOptionsVramSize[0] = 0;
         if (gOptions.inGame != 0) {
             Movie_SetFullScreenVram();
         }
@@ -371,7 +371,7 @@ void rebuild_movie_packets(void) {
     u8 zero[1024];
     s32 h;
 
-    gMovieMem->vram = D_003065E6[0];
+    gMovieMem->vram = gOptionsVramBlock[0];
     memset(zero, 0, sizeof(zero));
     gMovieMem->sprite[0] = (u128 *)((u32)gMovieMem->upload + gMovieMem->packetSize);
     gMovieMem->sprite[1] = (u128 *)((u32)gMovieMem->upload + gMovieMem->packetSize + 0xC0);
@@ -394,8 +394,8 @@ void rebuild_movie_packets(void) {
 void upload_and_draw_movie_frame(u32 frame, s32 w, s32 h, s32 justDraw) {
     u32 *sprite;
 
-    if (D_003065D5[0] == 2) {
-        if (gMovieMem->vram != D_003065E6[0]) {
+    if (gOptionsVramKind[0] == 2) {
+        if (gMovieMem->vram != gOptionsVramBlock[0]) {
             rebuild_movie_packets();
         }
         if (justDraw != 1) {
@@ -426,7 +426,7 @@ void upload_and_draw_movie_frame(u32 frame, s32 w, s32 h, s32 justDraw) {
 /* Uploads movie frame `frame` and draws it at w x h, rebuilding the movie's packets first when the size changed.
    Both games. */
 void draw_movie_frame(u32 frame, s32 w, s32 h) {
-    if (D_003065D5[0] == 2) {
+    if (gOptionsVramKind[0] == 2) {
         if (w != gMovieWidth || h != gMovieHeight) {
             gMovieWidth = w;
             gMovieHeight = h;
@@ -439,7 +439,7 @@ void draw_movie_frame(u32 frame, s32 w, s32 h) {
 /* The same, but draws the last picture again without uploading a frame.
    Both games. */
 void redraw_movie_frame(u32 frame, s32 w, s32 h) {
-    if (D_003065D5[0] == 2) {
+    if (gOptionsVramKind[0] == 2) {
         if (w != gMovieWidth || h != gMovieHeight) {
             gMovieWidth = w;
             gMovieHeight = h;
@@ -530,7 +530,7 @@ void create_movie_player(s16 w, s16 h) {
     D_0023BC74 = gMovieMem->work;
     c->work = D_0023BC74;
     alloc_movie_gs_memory((u16)gMovieMem->width, (u16)gMovieMem->height);
-    if (D_003065D5[0] != 2) {
+    if (gOptionsVramKind[0] != 2) {
         gMovieMem = NULL;
         return;
     }
@@ -554,12 +554,12 @@ extern char D_0035BA70[];
 extern char D_0035BA80[];           /* (English titles) */
 
 /* Plays the opening movie once, from the movie archive: PS2opening.sfd (D_0035BA70), or with english
-   PS2opening_Evl.sfd (D_0035BA80). File 2's caller passes which name to use; File 1 reads it from D_003065CD.
+   PS2opening_Evl.sfd (D_0035BA80). File 2's caller passes which name to use; File 1 reads it from gOptionsLanguage.
    File 2 only. */
 #ifdef VERSION_F2
 void Movie_PlayOpening(s32 english) {
 #else
-/* File 1 reads which movie to play from D_003065CD.
+/* File 1 reads which movie to play from gOptionsLanguage.
    File 1 only. */
 void Movie_PlayOpening(void) {
 #endif
@@ -582,7 +582,7 @@ void Movie_PlayOpening(void) {
 #ifdef VERSION_F2
     if (english == 0) {
 #else
-    if (D_003065CD[0] == 0) {
+    if (gOptionsLanguage[0] == 0) {
 #endif
         fid = lookup_sound_archive_name(D_0035BA70);
     } else {
@@ -869,7 +869,7 @@ s32 Movie_IsRunning(void) {
 
 extern char D_0035BBC0[], D_0035BBE0[], D_0035BC00[], D_0035BC20[];   /* PS2title1/2_jpn/eng.sfd */
 
-/* The title movie (D_003065CD picks the language): part 1, then part 2 five times, without looping.
+/* The title movie (gOptionsLanguage picks the language): part 1, then part 2 five times, without looping.
    File 1 only. */
 void Movie_PlayTitle(void) {
     s32 fid1;
@@ -887,7 +887,7 @@ void Movie_PlayTitle(void) {
             return;
         }
     }
-    if (D_003065CD[0] == 0) {
+    if (gOptionsLanguage[0] == 0) {
         fid1 = lookup_sound_archive_name(D_0035BBC0);
         fid2 = lookup_sound_archive_name(D_0035BBE0);
     } else {
@@ -924,7 +924,7 @@ void Movie_StartMenuLoop(void) {
                 return;
             }
         }
-        if (D_003065CD[0] == 0) {
+        if (gOptionsLanguage[0] == 0) {
             fid = lookup_sound_archive_name(D_0035BBE0);
         } else {
             fid = lookup_sound_archive_name(D_0035BC20);
@@ -1123,7 +1123,7 @@ s32 Movie_CreateFixedPlayer(s16 w, s16 h) {
     D_0023BC74 = gMovieMem->work;
     c->work = D_0023BC74;
     alloc_movie_gs_memory((u16)gMovieMem->width, (u16)gMovieMem->height);
-    if (D_003065D5[0] != 2) {
+    if (gOptionsVramKind[0] != 2) {
         gMovieMem = NULL;
         return -1;
     }

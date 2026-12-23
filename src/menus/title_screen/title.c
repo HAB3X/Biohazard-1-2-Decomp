@@ -64,10 +64,10 @@ void open_select_screen_directly(TitleWork *w) {
 #ifdef VERSION_F2
     w->savedChoice = 0;
 #else
-    w->savedChoice = D_002F88D1[0];
+    w->savedChoice = gBootInfoTitleCursor[0];
 #endif
     memset(&gBootInfo, 0, sizeof(gBootInfo));
-    D_002F88D1[0] = w->savedChoice;
+    gBootInfoTitleCursor[0] = w->savedChoice;
 }
 
 /* Releases the common UI keys 1 to 6 and clears the effect work when the title's task ends.
@@ -153,12 +153,12 @@ void run_attract_movies(TitleWork *w);
 /* Reads the first pad's buttons into the title screen's work area and runs the handler for its current state.
    Both games. */
 void run_title_frame(Task *t) {
-    gTitleWork->held = D_003064D8[0][0];
+    gTitleWork->held = gCtrlCur[0][0];
     gTitleWork->pressed = gCtrl[0][0];
-    gTitleWork->repeat = (u16)D_003064E8[0][0] | gTitleWork->pressed;
-    gTitleWork->heldStick = (u16)((u32)(D_003064D8[0][0] & 0xF0000) >> 16) | gTitleWork->held;
+    gTitleWork->repeat = (u16)gCtrlRepeat[0][0] | gTitleWork->pressed;
+    gTitleWork->heldStick = (u16)((u32)(gCtrlCur[0][0] & 0xF0000) >> 16) | gTitleWork->held;
     gTitleWork->pressedStick = (u16)((u32)(gCtrl[0][0] & 0xF0000) >> 16) | gTitleWork->pressed;
-    gTitleWork->any = gTitleWork->repeat | ((u16)((u32)(D_003064E8[0][0] & 0xF0000) >> 16) | gTitleWork->pressedStick);
+    gTitleWork->any = gTitleWork->repeat | ((u16)((u32)(gCtrlRepeat[0][0] & 0xF0000) >> 16) | gTitleWork->pressedStick);
     switch (gTitleWork->state) {
     case 0:
         run_title_intro(gTitleWork);
@@ -326,12 +326,12 @@ void draw_title_logo(TitleWork *w, s32 which) {
 
     switch (which) {
     case 0:
-        DrawPicAt(w->tex[D_00558070[0]], &s, &gTitleSprites[0], 0xFFFFFFFF);
+        DrawPicAt(w->tex[gTitleTexIds[0]], &s, &gTitleSprites[0], 0xFFFFFFFF);
         break;
     case 1:
-        DrawPicAt(w->tex[D_00558070[1]], &s, &gTitleSprites[1], 0xFF555555);
-        DrawPicAt(w->tex[D_00558070[2]], &s, &gTitleSprites[2], 0xFFCCCCCC);
-        DrawPicAt(w->tex[D_00558070[3]], &s, &gTitleSprites[3], 0xFFFFFFFF);
+        DrawPicAt(w->tex[gTitleTexIds[1]], &s, &gTitleSprites[1], 0xFF555555);
+        DrawPicAt(w->tex[gTitleTexIds[2]], &s, &gTitleSprites[2], 0xFFCCCCCC);
+        DrawPicAt(w->tex[gTitleTexIds[3]], &s, &gTitleSprites[3], 0xFFFFFFFF);
         break;
     }
 }
@@ -400,7 +400,7 @@ void draw_press_start(TitleWork *w) {
     u32 a;
 
     w->pulsePhase = (w->pulsePhase + 0x300) & 0x7FFF;
-    a = 255.0f * flSin(D_00239CB0 * (f32)(u32)(u16)w->pulsePhase / 65536.0f);
+    a = 255.0f * flSin(kGpTwoPi * (f32)(u32)(u16)w->pulsePhase / 65536.0f);
     a = (a << 24) | 0xFFFFFF;
     DrawPicAt(w->tex[D_0055807D[0]], &s, &gTitleSprites[13], a);   /* D_00558184 */
 }
@@ -996,7 +996,7 @@ void draw_main_menu_entries(TitleWork *w) {
             w->visible[i] = 0;
         }
         for (j = 3, i = 3; i < 10; i++, j++) {
-            w->itemTex[i] = w->tex[D_00558070[j]];
+            w->itemTex[i] = w->tex[gTitleTexIds[j]];
             w->items[i] = gTitleSprites[j];
             if (i == 3) {
                 w->items[i].color = -1;
@@ -1344,12 +1344,12 @@ void draw_start_submenu(TitleWork *w) {
         w->items[3] = gTitleSprites[3];
         w->items[3].color = -1;
         w->visible[3] = 1;
-        w->itemTex[4] = w->tex[(&D_00558070[0])[10]];
+        w->itemTex[4] = w->tex[(&gTitleTexIds[0])[10]];
         w->items[4] = gTitleSprites[10];
         w->items[4].color = 0xFF555555;
         w->visible[4] = 1;
         k = (D_00301D7F[0] & 1) ? 11 : 12;
-        w->itemTex[5] = w->tex[(&D_00558070[0])[k]];
+        w->itemTex[5] = w->tex[(&gTitleTexIds[0])[k]];
         w->items[5] = gTitleSprites[k];
         w->items[5].color = 0xFF555555;
         w->visible[5] = 1;
@@ -1756,7 +1756,7 @@ void load_select_screen(TitleWork *w) {
     s = D_003065FC[0];
     memset(s, 0, sizeof(SelectWork));
     load_selection_textures_key_4200(D_00559540, s->tex, 0x1B);
-    s->unk8550 = D_002F88D1[0];
+    s->unk8550 = gBootInfoTitleCursor[0];
     s->unk8554 = gBootInfo.flags;
     set_current_asset_registry_key(0x4200);
     if (rescache_lookup_current(0x421B) == 0) {
@@ -1930,7 +1930,7 @@ void run_select_state_machine(TitleWork *w) {
         break;
     case 6:
         build_select_lists(w);
-        D_002F88D1[0] = s->unk8550;
+        gBootInfoTitleCursor[0] = s->unk8550;
         gBootInfo.flags = s->unk8554;
         load_item_message_event_list(gOptionsWorkMemory[0] + 0x33F000);
         s->state++;
@@ -2861,7 +2861,7 @@ void ScenarioWheel_FadeArrow(UiElem *e, s32 n) {
             e->anim++;
             break;
         case 1:
-            e->alpha = 255.0f * flSin(D_00239CB8 * (f32)(u16)e->phase / 65536.0f);
+            e->alpha = 255.0f * flSin(kWheelTwoPi * (f32)(u16)e->phase / 65536.0f);
             if (e->alpha >= 0xFF) {
                 e->alpha = 0xFF;
                 e->timer = 0x10;
@@ -2877,7 +2877,7 @@ void ScenarioWheel_FadeArrow(UiElem *e, s32 n) {
             }
             break;
         case 3:
-            e->alpha = 255.0f * flSin(D_00239CB8 * (f32)(u16)e->phase / 65536.0f);
+            e->alpha = 255.0f * flSin(kWheelTwoPi * (f32)(u16)e->phase / 65536.0f);
             if (e->alpha <= 0) {
                 e->alpha = 0;
                 e->phase = 0;
@@ -3290,8 +3290,8 @@ static void CharScreen_PlacePictures(UiElem *e, s32 n) {
     case 7:
     case 8:
         e->visible = 0;
-        e->bx = D_005594F0[2][0];
-        e->by = D_005594F0[2][1];
+        e->bx = gCharWheelPlaces[2][0];
+        e->by = gCharWheelPlaces[2][1];
         break;
     case 9:
     case 10:
@@ -3304,7 +3304,7 @@ static void CharScreen_PlacePictures(UiElem *e, s32 n) {
     case 17:
         n -= 9;
         e->visible = 1;
-        e->bx = D_005594F0[n][0];
+        e->bx = gCharWheelPlaces[n][0];
         e->by = D_005594F2[n][0];
         break;
     case 0x12:
@@ -3415,7 +3415,7 @@ void CharWheel_FadeArrow(UiElem *e, s32 n) {
             e->anim++;
             break;
         case 1:
-            e->alpha = 255.0f * flSin(D_00239CB8 * (f32)(u16)e->phase / 65536.0f);
+            e->alpha = 255.0f * flSin(kWheelTwoPi * (f32)(u16)e->phase / 65536.0f);
             if (e->alpha >= 0xFF) {
                 e->alpha = 0xFF;
                 e->timer = 0x10;
@@ -3431,7 +3431,7 @@ void CharWheel_FadeArrow(UiElem *e, s32 n) {
             }
             break;
         case 3:
-            e->alpha = 255.0f * flSin(D_00239CB8 * (f32)(u16)e->phase / 65536.0f);
+            e->alpha = 255.0f * flSin(kWheelTwoPi * (f32)(u16)e->phase / 65536.0f);
             if (e->alpha <= 0) {
                 e->alpha = 0;
                 e->phase = 0;
@@ -3467,7 +3467,7 @@ void step_character_wheel_turn(TitleWork *w, SelectWork *s) {
     for (i = 0; i < n; i++) {
         e = &(&s->elems[128])[i + 9];
         s->cangle[i] = (s->cangle[i] + s->cspeed[i]) & 0x7FFF;
-        s->cfx[i] += s->cdx[i] * flSin(D_00239CB8 * (f32)(u16)s->cangle[i] / 65536.0f);
+        s->cfx[i] += s->cdx[i] * flSin(kWheelTwoPi * (f32)(u16)s->cangle[i] / 65536.0f);
         if (s->sub == 0) {
             if (s->wheel[i] == last && (f32)0x28A <= s->cfx[i]) {
                 s->cfx[i] = -1.0f * (f32)e->w;
@@ -3835,7 +3835,7 @@ void reset_character_wheel(TitleWork *w, SelectWork *s) {
     t = w->cursor;
     for (i = 0; i < n; i++) {
         place = t + 9;
-        s->elems[128 + place].bx = D_005594F0[i][0];
+        s->elems[128 + place].bx = gCharWheelPlaces[i][0];
         t++;
         if (last < t) {
             t = 0;
@@ -3885,8 +3885,8 @@ void start_character_wheel_turn(TitleWork *w, SelectWork *s) {
                 to = last;
             }
         }
-        s->cfx[i] = D_005594F0[from][0];
-        s->ctx[i] = D_005594F0[to][0];
+        s->cfx[i] = gCharWheelPlaces[from][0];
+        s->ctx[i] = gCharWheelPlaces[to][0];
         s->cangle[i] = 0;
         e = &s->elems[128 + (i + 9)];
         if (s->sub == 0) {
@@ -4890,7 +4890,7 @@ void draw_difficulty_step(TitleWork *w, SelectWork *s) {
 void start_chosen_game(TitleWork *w) {
     switch (w->chosenEntry) {
     case 0:
-        D_002F88D1[0] = w->savedChoice;
+        gBootInfoTitleCursor[0] = w->savedChoice;
         release_common_ui_keys_1_to_6();
         clear_frame_callbacks();
         D_0023BB98 = 0;

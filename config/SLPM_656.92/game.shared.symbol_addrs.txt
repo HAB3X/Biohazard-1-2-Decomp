@@ -3593,7 +3593,8 @@ D_006FF8A4 = 0x007406B4;
 D_006FFAA4 = 0x007408B4;
 D_006FFAC8 = 0x007408D8;
 D_006FFB40 = 0x00740950;
-D_006FFC00 = 0x00740A10;
+// src: BEHAVIOUR the files screen's background tints, one per level: update_files_background_tint and reset_files_background_tint index it (read-names2)
+gFilesBackgroundTints = 0x00740A10;
 D_006FFC30 = 0x00740A40;
 D_006FFEB0 = 0x00740CA0;
 D_006FFED0 = 0x00740CD0;
@@ -3862,7 +3863,8 @@ gMapData = 0x00767000;
 D_007209B0 = 0x00767020;
 // src: BEHAVIOUR the map screen clears its 0xD4 bytes and reads MapState from it
 gMapScreen = 0x00767110;
-D_00720AB8 = 0x00767128;
+// src: BEHAVIOUR setup_image_packet_buffers stores the image packets' base; MenuPage_SetShown and the item icon uploads test it (read-names2)
+gImagePacketBase = 0x00767128;
 gSysDispAdjX = 0x00767168;
 gSysDispAdjY = 0x0076716C;
 D_00720B18 = 0x00767188;
@@ -4843,7 +4845,8 @@ draw_options_screen = 0x006C8510; // type:func guess
 // src: BEHAVIOUR called from the menu state machine for page 4, the options screen drawn by draw_options_screen
 update_options_screen = 0x006C9870; // type:func guess
 D_0048C006 = 0x00491346;
-D_0048C007 = 0x00491347;
+// src: BEHAVIOUR gGame + 0xA7 (GameState.ownCharOut) read as one byte: the hurt steps set it when our character collapses, the results check it (read-names)
+gGameOwnCharOut = 0x00491347;
 D_0048C020 = 0x00491360;
 D_0048C024 = 0x00491364;
 // src: BEHAVIOUR blind reading round 4: opaque script_op_ name

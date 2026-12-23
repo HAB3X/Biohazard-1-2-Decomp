@@ -21,10 +21,10 @@ s32 receive_lobby_packet(s32 sock, u8 *hdr, u8 *data, u32 max) {
     s32 n;
     s32 r;
 
-    if (CpInetTcpGetStatus(sock, D_0031E834) < 0) {
+    if (CpInetTcpGetStatus(sock, gLobbyTcpStatus) < 0) {
         return -1;
     }
-    if (D_0031E834[0] != 4) {
+    if (gLobbyTcpStatus[0] != 4) {
         return -1;
     }
     if (gLobbyRecvHdrDone == 0 && D_0031E83A[0] >= 0xCU) {
@@ -169,12 +169,12 @@ s32 LobbyServer_Connect(s32 unused) {
             D_0023C204 = 0;
             return -1;
         }
-        if (CpInetTcpGetStatus(gConnSocket[0], D_0031E834) < 0) {
+        if (CpInetTcpGetStatus(gConnSocket[0], gLobbyTcpStatus) < 0) {
             CpInetTcpAbort(gConnSocket[0]);
             CpInetTcpDelete(gConnSocket);
             return -1;
         }
-        if (D_0031E834[0] != 4) {
+        if (gLobbyTcpStatus[0] != 4) {
             return -2;
         }
         D_0023C202 = 0;
@@ -365,12 +365,12 @@ void LobbyServer_WaitConnect(void) {
         gInetRetry.b = 0xA;
         CpInetTcpAbort(gConnSocket[0]);
         CpInetTcpDelete(gConnSocket);
-    } else if (CpInetTcpGetStatus(gConnSocket[0], D_0031E834) < 0) {
+    } else if (CpInetTcpGetStatus(gConnSocket[0], gLobbyTcpStatus) < 0) {
         gInetRetry.a--;
         gInetRetry.b += 0xA;
         CpInetTcpAbort(gConnSocket[0]);
         CpInetTcpDelete(gConnSocket);
-    } else if (D_0031E834[0] == 4) {
+    } else if (gLobbyTcpStatus[0] == 4) {
         gInetRetry.b = 0;
         gInetRetry.c = 0;
         gInetRetry.a++;

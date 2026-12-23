@@ -55,7 +55,7 @@ void append_consecutive_item_icon_uploads(s32 first, s32 palette, s32 count, s32
     u32 *p;
     u8 *src;
 
-    if (D_00720AB8[0] != 0 && *(u8 *)VER(0x3065D5, 0x3137F5) == 1) {
+    if (gImagePacketBase[0] != 0 && *(u8 *)VER(0x3065D5, 0x3137F5) == 1) {
         set_item_icon_palette(palette);
         flAdjustScreen(adjX, adjY);
         if (flag == 1) {

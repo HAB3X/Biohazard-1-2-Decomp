@@ -121,7 +121,7 @@ void softkbd_switch_width(void) {
    Claims the software keyboard when it is free and the text entry allows it.
    File 2 only. */
 s32 softkbd_try_open(void) {
-    if (D_0062DE03[0] == 0 && D_0062E777[0] == 0 && is_typing_key_pressed() != 0) {
+    if (D_0062DE03[0] == 0 && gChatFocus[0] == 0 && is_typing_key_pressed() != 0) {
         D_0062DE04[0] = 0;
         D_0062DE03[0] = 1;
         return 1;

@@ -34,7 +34,7 @@ func_00821B50 = 0x007D3BA0; // type:func
 init_AQWork = 0x007D3D00; // type:func
 start_online_session = 0x007D4370; // type:func guess
 poll_session_up = 0x007D43A0; // type:func guess
-// src: BEHAVIOUR body: copies the 128 x 4 byte room player table D_00825810 into D_00825610 and D_00825410
+// src: BEHAVIOUR body: copies the 128 x 4 byte room player table gRoomPlayers into D_00825610 and D_00825410
 copy_room_table_to_snapshots = 0x007D44E0; // type:func guess
 // src: BEHAVIOUR body: only calls CngNetAQcommandExec, which returns the next command due from a sender's list
 get_next_received_command = 0x007D4530; // type:func guess
@@ -48,7 +48,7 @@ refresh_joined_player_flags = 0x007D4A40; // type:func guess
 configure_network_backend = 0x007D4B20; // type:func guess
 clamp_time_value = 0x007D4EF0; // type:func guess
 set_session_time_clamped = 0x007D4F10; // type:func guess
-// src: BEHAVIOUR body: returns D_0023C288 and D_0023C284, the two times set_session_time_clamped and clamp_time_value store
+// src: BEHAVIOUR body: returns gSessionTime and gClampedTime, the two times set_session_time_clamped and clamp_time_value store
 get_stored_times = 0x007D4F50; // type:func
 func_00822DC0 = 0x007D4F70; // type:func
 // src: BEHAVIOUR body: counts the lines of the 16-byte result records the way get_result_text_line does: 1 for kind 1, D_00824640[id] for kind 2
@@ -85,7 +85,8 @@ D_00824BC8 = 0x007D7548;
 gPeerCharacters = 0x007D7680;
 D_00825410 = 0x007D7690;
 D_00825610 = 0x007D7890;
-D_00825810 = 0x007D7A90;
+// src: BEHAVIOUR the room player table: 128 rooms x 4 player bytes, first byte 0 when none; apply_room_table_update writes it, get_room_first_player reads it (read-names2)
+gRoomPlayers = 0x007D7A90;
 D_00825A10 = 0x007D7C90;
 D_00825CC0 = 0x007D7F40;
 // src: BEHAVIOUR aq_msg.c declares it as AQSTATE; reset_network_overlay_state clears it ('the AQ session's state, player tables and message lists')
@@ -127,7 +128,7 @@ gPlayers = 0x0047BD30;
 func_00821400 = 0x007D3430; // type:func
 apply_addressed_peer_actor_transform = 0x007D3950; // type:func guess
 func_008212F0 = 0x007D3320; // type:func
-// src: BEHAVIOUR body: takes the player out of the list of its room in D_00825810 and closes the gap
+// src: BEHAVIOUR body: takes the player out of the list of its room in gRoomPlayers and closes the gap
 remove_player_from_room = 0x007D3640; // type:func guess
 receive_session_packets = 0x007D4540; // type:func guess
 func_00822180 = 0x007D41D0; // type:func
@@ -140,7 +141,8 @@ CngNetAQSessionExit_online = 0x001CBCB0;
 D_0023C274 = 0x0024B524;
 D_0048BFC2 = 0x00491302;
 D_0048C006 = 0x00491346;
-D_0048C007 = 0x00491347;
+// src: BEHAVIOUR gGame + 0xA7 (GameState.ownCharOut) read as one byte: the hurt steps set it when our character collapses, the results check it (read-names)
+gGameOwnCharOut = 0x00491347;
 // src: BEHAVIOUR Takes a player out of play: releases its room ownership and held grid object, then starts its down action (dro (blind reading round 4)
 Player_BecomeZombie = 0x0063DA40;
 D_00825D00 = 0x007D7F80;

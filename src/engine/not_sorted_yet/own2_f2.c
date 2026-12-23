@@ -85,7 +85,7 @@ static void set_bit_in_array(u32 *bits, s32 n) {
 /* Returns text n of the save screens, in the current language.
    File 2 only. */
 char **get_save_screen_text(s32 n) {
-    return D_0021EC60[D_003065CD[0]][n];
+    return D_0021EC60[gOptionsLanguage[0]][n];
 }
 
 /* Draws the list D_0021F0A0 (ends at a NULL) as 20-pixel lines from y = 180 at x = 30.

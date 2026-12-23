@@ -61,19 +61,19 @@ s32 ms_network_sub(void) {
     if (r != 0) {
         switch (net_common_w.mode) {
         case 0:
-            D_0068C601[0] = 1;
+            gNetReadyFlag[0] = 1;
             net_common_w.mode = 1;
             break;
         case 1:
             if (r == 1) {
                 gNetCommonStep[0] = 0;
                 net_common_w.mode = 2;
-                D_0068C601[0] = 0;
+                gNetReadyFlag[0] = 0;
             } else {
                 configure_stream_channel_level_ramp(0, 0, 8);
                 gNetCommonStep[0] = 0;
                 net_common_w.mode = 0x2B;
-                D_0068C601[0] = 0;
+                gNetReadyFlag[0] = 0;
             }
             break;
         case 2:
@@ -81,7 +81,7 @@ s32 ms_network_sub(void) {
                 net_common_w.mode = 4;
                 D_0023C0B0 = 1;
                 gNetCommonStep[0] = 0;
-                D_0068C601[0] = 0;
+                gNetReadyFlag[0] = 0;
                 if (D_0035EEEE[0] == 0) {
                     gNetCommonCursor[0] = 0;
                 } else {
@@ -90,7 +90,7 @@ s32 ms_network_sub(void) {
             } else {
                 gNetCommonStep[0] = 0;
                 net_common_w.mode = 0x2B;
-                D_0068C601[0] = 0;
+                gNetReadyFlag[0] = 0;
             }
             break;
         case 3:
@@ -99,24 +99,24 @@ s32 ms_network_sub(void) {
                 net_common_w.mode = 4;
                 D_0023C0B0 = 1;
                 gNetCommonStep[0] = 0;
-                D_0068C601[0] = 0;
+                gNetReadyFlag[0] = 0;
                 break;
             case 2:
                 gNetCommonStep[0] = 0;
                 D_0023C0B0 = 0;
                 net_common_w.mode = 9;
-                D_0068C601[0] = 0;
+                gNetReadyFlag[0] = 0;
                 break;
             case 3:
                 gNetCommonStep[0] = 0;
                 net_common_w.mode = 0x1A;
-                D_0068C601[0] = 0;
+                gNetReadyFlag[0] = 0;
                 break;
             default:
                 gNetCommonStep[0] = 0;
                 net_common_w.mode = 0x2A;
                 ret = -1;
-                D_0068C601[0] = 0;
+                gNetReadyFlag[0] = 0;
                 break;
             }
             break;
@@ -125,22 +125,22 @@ s32 ms_network_sub(void) {
             case 1:
                 gNetCommonStep[0] = 0;
                 net_common_w.mode = 5;
-                D_0068C601[0] = 0;
+                gNetReadyFlag[0] = 0;
                 break;
             case 3:
                 gNetCommonStep[0] = 0;
                 net_common_w.mode = 8;
-                D_0068C601[0] = 0;
+                gNetReadyFlag[0] = 0;
                 break;
             case 2:
                 gNetCommonStep[0] = 0;
                 net_common_w.mode = 0x1A;
-                D_0068C601[0] = 0;
+                gNetReadyFlag[0] = 0;
                 break;
             default:
                 gNetCommonStep[0] = 0;
                 net_common_w.mode = 0x2A;
-                D_0068C601[0] = 0;
+                gNetReadyFlag[0] = 0;
                 break;
             }
             break;
@@ -151,20 +151,20 @@ s32 ms_network_sub(void) {
                 gNetCommonStep[0] = 0;
                 net_common_w.mode = 6;
                 D_0068C5FE[0] = 3;
-                D_0068C601[0] = 0;
+                gNetReadyFlag[0] = 0;
                 Movie_Destroy();
                 break;
             default:
                 if (D_0068C600[0] == 0) {
                     gNetCommonStep[0] = 0;
                     net_common_w.mode = 4;
-                    D_0068C601[0] = 0;
+                    gNetReadyFlag[0] = 0;
                     gNetCommonCursor[0] = 0;
                 } else {
                     gNetCommonCursor[0] = 1;
                     net_common_w.mode = 4;
                     gNetCommonStep[0] = 0;
-                    D_0068C601[0] = 0;
+                    gNetReadyFlag[0] = 0;
                 }
                 break;
             }
@@ -174,14 +174,14 @@ s32 ms_network_sub(void) {
                 set_active_font_render_flag(0);
                 gNetCommonStep[0] = 0;
                 net_common_w.mode = 7;
-                D_0068C601[0] = 1;
+                gNetReadyFlag[0] = 1;
                 D_0068C5FE[0] = 0;
             } else {
                 set_active_font_render_flag(0);
                 start_frontend_movie();
                 gNetCommonStep[0] = 0;
                 net_common_w.mode = 4;
-                D_0068C601[0] = 1;
+                gNetReadyFlag[0] = 1;
                 D_0068C5FE[0] = 0;
                 request_stream_or_prior_transition(0, 0x3B, 0);
             }
@@ -190,12 +190,12 @@ s32 ms_network_sub(void) {
             if (r == 1) {
                 gNetCommonStep[0] = 0;
                 net_common_w.mode = 0x1F;
-                D_0068C601[0] = 0;
+                gNetReadyFlag[0] = 0;
             } else {
                 start_frontend_movie();
                 gNetCommonStep[0] = 0;
                 net_common_w.mode = 4;
-                D_0068C601[0] = 1;
+                gNetReadyFlag[0] = 1;
                 request_stream_or_prior_transition(0, 0x3B, 0);
             }
             break;
@@ -203,7 +203,7 @@ s32 ms_network_sub(void) {
             if (r == 1) {
                 gNetCommonStep[0] = 0;
                 net_common_w.mode = 4;
-                D_0068C601[0] = 0;
+                gNetReadyFlag[0] = 0;
                 if (D_0068C600[0] == 0) {
                     gNetCommonCursor[0] = 0;
                 } else {
@@ -213,44 +213,44 @@ s32 ms_network_sub(void) {
                 gNetCommonStep[0] = 0;
                 net_common_w.mode = 4;
                 gNetCommonCursor[0] = 2;
-                D_0068C601[0] = 0;
+                gNetReadyFlag[0] = 0;
             }
             break;
         case 0x1A:
             if (r == 1) {
                 gNetCommonStep[0] = 0;
                 net_common_w.mode = 5;
-                D_0068C601[0] = 0;
+                gNetReadyFlag[0] = 0;
             } else {
                 gNetCommonStep[0] = 0;
                 net_common_w.mode = 0x10;
-                D_0068C601[0] = 0;
+                gNetReadyFlag[0] = 0;
             }
             break;
         case 0x1F:
             stop_frontend_movie();
             gNetCommonStep[0] = 0;
             net_common_w.mode = 0x21;
-            D_0068C601[0] = 1;
+            gNetReadyFlag[0] = 1;
             break;
         case 0x21:
             if (r == 1) {
-                D_0068C601[0] = 1;
+                gNetReadyFlag[0] = 1;
                 net_common_w.mode = 0x23;
                 gNetCommonStep[0] = 0;
             } else {
-                D_0068C601[0] = 1;
+                gNetReadyFlag[0] = 1;
                 net_common_w.mode = 0x28;
                 gNetCommonStep[0] = 0;
             }
             break;
         case 0x23:
             if (r == 1) {
-                D_0068C601[0] = 1;
+                gNetReadyFlag[0] = 1;
                 net_common_w.mode = 0x25;
                 gNetCommonStep[0] = 0;
             } else {
-                D_0068C601[0] = 1;
+                gNetReadyFlag[0] = 1;
                 net_common_w.mode = 0x28;
                 gNetCommonStep[0] = 0;
             }

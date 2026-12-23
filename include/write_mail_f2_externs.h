@@ -7,7 +7,7 @@
 
 extern u8 D_005FE670[];
 char *strcat(char *, const char *);
-extern u8 f2_D_005FE6A0[];
+extern u8 gRecipientDialog[];
 s32 FriendPicker_Step();
 void FriendCheck_Reset(void);
 s32 MsgTarget_StepNameEntry();
@@ -24,9 +24,9 @@ void enable_special_black_overlay_pass(void);
 void ui_draw_set_size(s32);
 void ui_draw_set_color(s16);
 void draw_lobby_text(s32 x, s32 y, s8 align, void *s);
-extern u8 D_006AE3E0[];
+extern u8 gMsgTarget[];
 extern char D_006AE3E1[], D_006AE3E9[];
-extern s32 gNetPad[], D_0062DCD8[], D_0062DCE0[];
+extern s32 gNetPad[], gNetPadPressed[], gNetPadRepeat[];
 extern char f2_D_005FD1E0[], D_005FD1F8[], D_005FD208[];
 extern char **D_005DCDC8[], **D_005DCEDC[];
 extern char **D_005DCEE4[], **D_005DCEE8[];

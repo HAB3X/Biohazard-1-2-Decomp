@@ -25,6 +25,6 @@ char unk28C8[10][0x3];
 char unk28E6[10][0x5];
 char unk2918[10][0x101];
 } NetBsForm;
-extern NetBsForm *D_0023C098;
+extern NetBsForm *gBrowserAccount;
 
 #endif

@@ -1285,7 +1285,8 @@ init_edit0 = 0x00594EF0; // type:func
 trans_roman = 0x00594F30; // type:func
 into_editing = 0x00595270; // type:func
 roman_makedisp = 0x005952E0; // type:func
-func_0059A740 = 0x00595470; // type:func
+// src: BEHAVIOUR keeps the loaded dictionary's address and size for FAskRom_Open (0, 0 when it did not load); the lobby's font and dictionary loaders call it (read-names2)
+AskRom_SetDictionary = 0x00595470; // type:func
 FAskRom_Open = 0x00595480; // type:func
 FAskRom_Read = 0x005954B0; // type:func
 FAskRom_Write = 0x00595530; // type:func
@@ -1597,7 +1598,8 @@ ConnectionEnded_RunLeaveSteps = 0x005A54D0; // type:func
 // src: BEHAVIOUR polls InetDisconnectAll and returns 1 once the network is down; reads no input
 poll_lobby_network_down = 0x005A56B0; // type:func guess
 handle_logout_answer = 0x005A5700; // type:func guess
-func_005AB530 = 0x005A5860; // type:func
+// src: BEHAVIOUR goes to the front end's second screen and clears its steps, the chosen floor and the lobby selection (read-names2)
+FrontEnd_ResetToSecondScreen = 0x005A5860; // type:func
 // src: BEHAVIOUR goes to the front end's second screen and clears its steps
 FrontEnd_GoToScreen2 = 0x005A58E0; // type:func
 PlazaMenu_StepEnter = 0x005A5B40; // type:func guess
@@ -2738,7 +2740,8 @@ f2_D_005F1070 = 0x005F1070;
 jtbl_005F2830 = 0x005F1090;
 D_005F2860 = 0x005F10C0;
 D_005F2880 = 0x005F10E0;
-D_005F28A0 = 0x005F1100;
+// src: BEHAVIOUR the Shift-JIS text "press the circle button" in the disc's data; the lobby notices draw it under their lines (read-names2)
+gPressCircleText = 0x005F1100;
 jtbl_005F2900 = 0x005F1160;
 jtbl_005F2970 = 0x005F11D0;
 jtbl_005F29A0 = 0x005F1200;
@@ -3654,7 +3657,8 @@ tmp_friend_data = 0x005FD380;
 f2_D_005FDCB0 = 0x005FDCB0;
 Friend_data = 0x005FDCE0;
 f2_D_005FE688 = 0x005FE688;
-f2_D_005FE6A0 = 0x005FE6A0;
+// src: BEHAVIOUR the recipient dialog (NetF2Dialog): MsgTarget_Reset clears its 0x18 bytes, Recipient_Pick runs it (read-names2)
+gRecipientDialog = 0x005FE6A0;
 // src: BEHAVIOUR netwk_arealist.h declares NetAreaList[] at this address; the join-room screens index it by 0x14A8 per room
 gNetAreaList = 0x005FF6E0;
 D_005FFF41 = 0x005FF6E1;
@@ -3742,8 +3746,10 @@ gLobbyFloor = 0x0062D880;
 D_0062DCC2 = 0x0062D882;
 // src: BEHAVIOUR NetPadState read by the lobby screens
 gNetPad = 0x0062D890;
-D_0062DCD8 = 0x0062D898;
-D_0062DCE0 = 0x0062D8A0;
+// src: BEHAVIOUR Lobby_RunFrame copies gCtrl[0] (Ctrl.pressed) here each frame beside gNetPad; the soft keyboards take it ORed with gNetPadRepeat (read-names2)
+gNetPadPressed = 0x0062D898;
+// src: BEHAVIOUR Lobby_RunFrame copies gCtrlRepeat (Ctrl.repeat) here each frame; the soft keyboards take gNetPadPressed ORed with it (read-names2)
+gNetPadRepeat = 0x0062D8A0;
 D_0062DCE8 = 0x0062D8A8;
 gNetUsbKey = 0x0062D8AA;
 gNetUsbMods = 0x0062D8AB;
@@ -3766,7 +3772,8 @@ gNetFrontStep2 = 0x0062DDFF;
 gNetFrontStep3 = 0x0062DE00;
 // src: BEHAVIOUR NetFrontWork+0x11, switched on as a step counter
 gNetFrontStep4 = 0x0062DE01;
-D_0062E245 = 0x0062DE05;
+// src: BEHAVIOUR show_lobby_message stores the message to show; handle_timing_value_answer sets message 0x14 (read-names2)
+gLobbyMessage = 0x0062DE05;
 D_0062E246 = 0x0062DE06;
 D_0062E24A = 0x0062DE0A;
 D_0062E24B = 0x0062DE0B;
@@ -3779,7 +3786,8 @@ D_0062E65A = 0x0062E21A;
 gNetFrontAwaitedRequest = 0x0062E21B;
 D_0062E65F = 0x0062E21F;
 D_0062E66A = 0x0062E22A;
-D_0062E66D = 0x0062E22D;
+// src: BEHAVIOUR request_modal_close_by_id_or_all_marker stores the id of the modal box to close (-1 none, 0x4C all); the box widgets compare their channel with it (read-names2)
+gModalCloseId = 0x0062E22D;
 D_0062E66E = 0x0062E22E;
 D_0062E66F = 0x0062E22F;
 f2_D_0062E230 = 0x0062E230;
@@ -3793,7 +3801,8 @@ f2_D_0062E23C = 0x0062E23C;
 f2_D_0062E23E = 0x0062E23E;
 f2_D_0062E23F = 0x0062E23F;
 D_0062E680 = 0x0062E244;
-D_0062E681 = 0x0062E245;
+// src: BEHAVIOUR the server-message block flag: ServerMessage_BlockOnScreens and RoomScreen_NoteUpdate raise it; latch_mode_3_4_13_event waits while it is set (read-names2)
+gServerMessageBlocked = 0x0062E245;
 D_0062E682 = 0x0062E246;
 D_0062E684 = 0x0062E248;
 f2_D_0062E24B = 0x0062E24B;
@@ -3804,7 +3813,8 @@ D_0062E6CA = 0x0062E28E;
 D_0062E74E = 0x0062E322;
 D_0062E752 = 0x0062E326;
 D_0062E774 = 0x0062E350;
-D_0062E777 = 0x0062E353;
+// src: BEHAVIOUR not 0 while the chat window has the focus: run_chat_line toggles it, the chat log and line steps test it (read-names2)
+gChatFocus = 0x0062E353;
 // src: BEHAVIOUR cnLBS_Get_ServerMessage writes its text here
 gNetFrontServerMessage = 0x0062E3D4;
 // src: BEHAVIOUR the lobby's chosen entry, cleared and filled on choosing
@@ -3827,7 +3837,8 @@ gRoomRestTime = 0x0062E768;
 gNetFrontVars = 0x0062E778; // size:0x10
 D_0062EBA0 = 0x0062E788;
 D_0062EBA9 = 0x0062E791;
-D_0062EBAA = 0x0062E792;
+// src: BEHAVIOUR emit_display_list_line counts the member lines in it; RoomMembers_RunScreen and Handoff_RunMemberScreen scroll when it is over 9 (read-names2)
+gMemberLineCount = 0x0062E792;
 D_0062EBAE = 0x0062E7B4;
 D_0062EBB0 = 0x0062E7B6;
 D_0062EBB4 = 0x0062E7BA;
@@ -4312,8 +4323,10 @@ gNetCommonCursor = 0x006AE228;
 D_0068C5FA = 0x006AE22A;
 D_0068C5FD = 0x006AE22D;
 D_0068C600 = 0x006AE230;
-D_0068C601 = 0x006AE231;
-D_0068C618 = 0x006AE248;
+// src: BEHAVIOUR Net_ReadyFlagGet answers 1 or 2 from its bit 0; ms_network_sub and ms_net_patch_set_init set and clear it, close_net_screens_when_ready waits on it (read-names2)
+gNetReadyFlag = 0x006AE231;
+// src: BEHAVIOUR NetSettings_RunSession sets 1, Netcnf_CloseScreens and run_network_start_steps 0; the start steps wait for it to be 0 (read-names2)
+gNetcnfSessionOpen = 0x006AE248;
 gNetCommonYesNo = 0x006AE249;
 gNetCommonBlink = 0x006AE24A;
 gNetCommonCursorFrame = 0x006AE24B;
@@ -4381,12 +4394,14 @@ D_008B8EE0 = 0x0086BB90;
 D_008B8F00 = 0x0086BBB0;
 D_008B8FD0 = 0x0086BC80;
 D_008B8FE0 = 0x0086BC90;
-D_008B90A0 = 0x0086BD50;
+// src: BEHAVIOUR the lobby record (0x9C bytes, File 2 0xA4): LobbyRecord_Clear and NetMenu_EraseLogin clear it, the server id is at 6 (read-names2)
+gLobbyRecord = 0x0086BD50;
 D_008B90AC = 0x0086BD5C;
 D_008B9120 = 0x0086BDD0;
 D_008B9128 = 0x0086BDD8;
 // File 2 twins a link asked for
-D_0062EBA8 = 0x0062E790;
+// src: BEHAVIOUR enable_special_black_overlay_pass sets 1, clear_overlay_callback_pool 0; draw_overlay_pool_and_avatars runs its black pass while it is set (read-names2)
+gNetBlackOverlay = 0x0062E790;
 D_0064AFCB = 0x006375DB;
 PageObj_DrawLayer = 0x005775F0;
 __cnet_SendReq_PieceJoinUser = 0x0055DAD0;
@@ -4651,7 +4666,8 @@ moji_tbl_abn_h = 0x005DF5C0;
 moji_tbl_abn_sh = 0x005DF920;
 han_zen_tbl_671 = 0x005DFFD0;
 daisyo_tbl_1423 = 0x005E0010;
-D_0062E242 = 0x0062DE02;
+// src: BEHAVIOUR the lobby screen's sub-step: advance_screen_sub_step adds one; FrontEnd_TakeStartAnswer, enter_screen_mode and PlazaList_TakeEntryAnswer set it back to 0 (read-names2)
+gNetFrontSubStep = 0x0062DE02;
 D_0062E65E = 0x0062E21E;
 D_0062E75C = 0x0062E338;
 // src: BEHAVIOUR the 0xEA0-byte list of online room members: cleared before each room member slots or names answer is stored (read-names)
@@ -4775,8 +4791,10 @@ Room_Enter = 0x005A8F80; // type:func
 D_005D4220 = 0x005D4220;
 D_005D4310 = 0x005D4310;
 D_005ECB80 = 0x005EB820;
-D_005F2F68 = 0x005F1848;
-D_005F2F70 = 0x005F1850;
+// src: BEHAVIOUR the text "user-id" in the disc's data: the browser's login and poster add the account's user ID to the form under it (read-names2)
+gUserIdField = 0x005F1848;
+// src: BEHAVIOUR the text "connection-id" in the disc's data: the browser's login and poster add the account's connection ID to the form under it (read-names2)
+gConnectionIdField = 0x005F1850;
 D_0062960E = 0x00628DAE;
 D_0062E231 = 0x0062DDF1;
 D_0062E237 = 0x0062E237;
@@ -4919,7 +4937,8 @@ gNetCnfWork = 0x0024B4E4;
 f2_D_006AE420 = 0x006AE420;
 // src: BEHAVIOUR the symbol list already has this name
 load_overlay_4_or_6 = 0x001A9030; // type:func
-f2_D_005FF660 = 0x005FF660;
+// src: BEHAVIOUR the downloaded files' rows: Download_TakeFiles and Download_KeepFiles copy each row's data out, 64-byte aligned (read-names2)
+gDownloadFiles = 0x005FF660;
 f2_D_0062CAE0 = 0x0062CAE0;
 f2_D_005E88B0 = 0x005E88B0;
 D_0066A802 = 0x0066A802;

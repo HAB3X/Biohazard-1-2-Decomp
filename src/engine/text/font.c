@@ -1413,12 +1413,12 @@ void func_001B5EE0(void) {
 
 /* Does nothing.
    Both games. */
-void func_001B5EF0(void) {
+void Font_SetSlotColours(void) {
 }
 
 /* Does nothing.
    Both games. */
-void func_001B5F00(void) {
+void Font_SetHalfType(void) {
 }
 
 /* Does nothing.
@@ -1428,7 +1428,7 @@ void Font_DoNothing(void) {
 
 /* Does nothing.
    Both games. */
-void func_001B5F20(void) {
+void Font_EndText(void) {
 }
 
 /* Does nothing.

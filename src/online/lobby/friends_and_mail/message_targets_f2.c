@@ -68,7 +68,7 @@ s32 MessageTargets_TakeName(NetF2Work *w, NetF2Dialog *d) {
     s32 i;
     s32 found;
 
-    if (Recipient_Pick(w, &D_006AE3E0) != 0) {
+    if (Recipient_Pick(w, &gMsgTarget) != 0) {
         clear_overlay_callback_pool();
         List_BuildOwnedRows(d, 0);
         ui_alloc_render_record(d, 2);
@@ -76,20 +76,20 @@ s32 MessageTargets_TakeName(NetF2Work *w, NetF2Dialog *d) {
         d->step = 0;
         d->sub = 0;
         for (i = 0, found = 0; i < 3; i++) {
-            if (strcmp(D_006AE3E0.id, w->target[i].id) == 0) {
-                if (strcmp(D_006AE3E0.name, w->target[i].name) != 0) {
-                    strcpy(w->target[i].name, D_006AE3E0.name);
+            if (strcmp(gMsgTarget.id, w->target[i].id) == 0) {
+                if (strcmp(gMsgTarget.name, w->target[i].name) != 0) {
+                    strcpy(w->target[i].name, gMsgTarget.name);
                 }
                 found = 1;
             }
         }
-        if (D_006AE3E0.id[0] == 0) {
+        if (gMsgTarget.id[0] == 0) {
             memset(w->target[d->sel].id, 0, 8);
             memset(w->target[d->sel].name, 0, 0x14);
         }
         if (found == 0) {
-            strcpy(w->target[d->sel].id, D_006AE3E0.id);
-            strcpy(w->target[d->sel].name, D_006AE3E0.name);
+            strcpy(w->target[d->sel].id, gMsgTarget.id);
+            strcpy(w->target[d->sel].name, gMsgTarget.name);
         }
     }
     return 0;
@@ -147,7 +147,7 @@ s32 UserSearch_TakeNameIds(NetF2Work *w, NetF2Dialog *d) {
     s32 i;
     s32 found;
 
-    if (Recipient_Pick(w, &D_006AE3E0) != 0) {
+    if (Recipient_Pick(w, &gMsgTarget) != 0) {
         d->state = 1;
         d->step = 0;
         d->sub = 0;
@@ -156,20 +156,20 @@ s32 UserSearch_TakeNameIds(NetF2Work *w, NetF2Dialog *d) {
         ui_alloc_render_record(d, 3);
         ui_alloc_render_record(d, 4);
         for (i = 0, found = 0; i < 3; i++) {
-            if (strcmp(D_006AE3E0.id, w->target[i].id) == 0) {
-                if (strcmp(D_006AE3E0.name, w->target[i].name) != 0) {
-                    strcpy(w->target[i].name, D_006AE3E0.name);
+            if (strcmp(gMsgTarget.id, w->target[i].id) == 0) {
+                if (strcmp(gMsgTarget.name, w->target[i].name) != 0) {
+                    strcpy(w->target[i].name, gMsgTarget.name);
                 }
                 found = 1;
             }
         }
-        if (D_006AE3E0.id[0] == 0) {
+        if (gMsgTarget.id[0] == 0) {
             memset(w->target[d->sel].id, 0, 8);
             memset(w->target[d->sel].name, 0, 0x14);
         }
         if (found == 0) {
-            strcpy(w->target[d->sel].id, D_006AE3E0.id);
-            strcpy(w->target[d->sel].name, D_006AE3E0.name);
+            strcpy(w->target[d->sel].id, gMsgTarget.id);
+            strcpy(w->target[d->sel].name, gMsgTarget.name);
         }
     }
     return 0;

@@ -13,6 +13,6 @@ s32 FrontEnd_HandleRequests();
 s32 Cnet_GetAnnexMember();
 extern s32 gScreenWorkMem[];
 extern s16 D_0024AA10[2][2], D_0024AA18;
-extern s8 D_0062EBAA[], D_0062EBAE[];
+extern s8 gMemberLineCount[], D_0062EBAE[];
 
 #endif
