@@ -621,8 +621,9 @@ int hashed_recv(struct sceHTTPClient *conn, void *buf, int len, int flags, long 
     return len - remaining;
 }
 
-#ifdef NON_MATCHING /* 37 words differ: the response pointer and &next take each other's stack slots, and two spots
-                       are scheduled otherwise; declaration orders tried */
+#ifdef NON_MATCHING /* 31 words differ (37 while lap_start was declared long; http_access.c defines it void): two
+                       spilled values take each other's stack slots (sp+0x64/0x68), and two spots are scheduled
+                       otherwise; declaration orders tried */
 extern char D_0071A170[];
 extern char D_0071A180[];
 extern char D_0071A270[];
@@ -634,7 +635,7 @@ int read_headers(struct sceHTTPClient *conn, char *buf, int bufsize, int avail, 
                  int *plinelen, int status_line);
 int io_interrupted(struct sceHTTPClient *conn);
 int io_aborted(struct sceHTTPClient *conn);
-long lap_start(struct sceHTTPClient *conn);
+void lap_start(struct sceHTTPClient *conn);
 int must_without_content(struct sceHTTPClient *conn);
 long long get_content_length(struct sceHTTPClient *conn);
 struct sceHTTPHeaderList *search(struct sceHTTPHeaderList *list, const char *name);
