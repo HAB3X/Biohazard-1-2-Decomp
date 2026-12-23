@@ -1,6 +1,6 @@
 # How much of each problem a folder may have. tools/ratchet.py writes this; do not raise a number by hand.
 folder	names	undescribed	stale	offsets	fields	addresses	decompiler	tricks	hex	disagree	numbered	tiny	unopened	style	externs	types	unused	halves	old words	unsourced
-include	0	0	0	1	6	1	0	0	0	214	0	0	0	0	0	60	0	0	0	0
+include	0	0	0	1	6	1	0	0	0	215	0	0	0	0	0	60	0	0	0	0
 include:f1	0	0	0	0	0	0	0	0	0	5	0	0	0	0	0	0	0	0	0	0
 include:f2	0	0	0	0	4	0	0	0	0	10	0	0	0	0	0	0	0	0	0	0
 src/engine/controllers_and_keyboard	0	0	0	0	9	58	0	0	0	8	0	1	0	0	31	2	0	0	0	0
@@ -50,7 +50,7 @@ src/game/enemies/common_update:f1	0	0	0	0	1	1	0	0	0	0	0	1	0	0	0	0	0	0	0	0
 src/game/enemies/common_update:f2	0	0	0	7	128	107	0	0	0	16	0	0	0	0	46	1	0	0	1	0
 src/game/enemies/crow	0	0	0	0	28	5	0	0	0	1	0	0	0	0	5	0	0	0	0	0
 src/game/enemies/crow:f1	0	0	0	0	3	7	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-src/game/enemies/crow:f2	0	0	0	5	42	21	0	0	0	9	0	0	0	0	13	2	0	0	0	0
+src/game/enemies/crow:f2	0	0	0	5	44	23	0	0	0	9	0	0	0	0	13	2	0	0	0	0
 src/game/enemies/crowd	0	0	0	0	0	10	0	0	0	0	0	1	0	0	9	0	0	0	0	0
 src/game/enemies/crowd:f1	0	0	0	0	5	11	0	0	0	1	0	0	0	0	4	0	0	0	0	0
 src/game/enemies/dog	0	0	0	7	12	3	0	0	0	2	0	0	0	0	19	1	0	0	0	0
@@ -167,7 +167,7 @@ src/game/player/push_and_scripted:f2	0	0	0	0	71	21	0	0	0	18	1	0	0	0	18	0	0	0	0	0
 src/game/player/struggle	0	0	0	0	0	20	0	0	0	2	0	0	0	0	3	0	0	0	0	0
 src/game/player/struggle:f2	0	0	0	0	2	56	0	0	0	5	0	0	0	0	6	0	0	0	0	0
 src/game/player:f1	0	0	0	23	39	42	0	0	0	24	2	0	0	0	29	5	0	0	0	0
-src/game/player:f2	2	0	0	59	994	497	0	0	0	230	16	0	0	0	328	8	0	0	1	0
+src/game/player:f2	2	0	0	59	1019	519	0	0	0	230	16	0	0	0	326	8	0	0	1	0
 src/game/rooms	0	0	0	13	109	62	0	2	0	20	1	0	0	0	46	8	0	1	2	0
 src/game/rooms/collision	0	0	0	5	25	89	0	0	0	0	0	0	0	0	5	3	0	0	1	0
 src/game/rooms/collision:f1	0	0	0	0	0	2	0	0	0	0	0	1	0	0	0	0	0	0	0	0

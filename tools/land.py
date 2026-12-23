@@ -286,7 +286,7 @@ def ratchet(where, names):
         if not code:
             return names, dropped, said.splitlines()[-1]
         needless = (re.search(r"no C file of the games' own code defines (\w+)", said)
-                    or re.search(r"ratchet: (\w+) is not new: both games already built it", said))
+                    or re.search(r"ratchet: (\w+) is not new: its games already had C for it", said))
         if not needless or needless[1] not in names:
             raise Refused(f"tools/ratchet.py refused:\n{said[-3000:]}")
         names.remove(needless[1])

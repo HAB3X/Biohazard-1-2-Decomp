@@ -447,7 +447,9 @@ static inline void ActorF2_EnterState(ActorF2 *a, u8 state) {
 
 /* The actors of another kind link to two other actors at 0xD38 and 0xD3C (File 2 layout). */
 typedef struct ActorLinksF2 {
-    u8 pad000[0xD38 - 0x0];
+    u8 pad000[0x520 - 0x0];
+    s16 motion; /* 0x520 */
+    u8 pad522[0xD38 - 0x522];
     void *unkD38; /* 0xD38 */
     void *unkD3C; /* 0xD3C */
 } ActorLinksF2;

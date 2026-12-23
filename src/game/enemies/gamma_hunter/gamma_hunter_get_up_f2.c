@@ -13,6 +13,34 @@
 void GammaHunter_ChooseAction(Thing *t);
 
 
+/* Action 4, step 3: lies on the ground (motion 0x2F) until its wait ends, then gets up through action 4, step 4;
+   sub-step 5 starts the motion again.
+   File 2 only. */
+void func_005817F0(Thing *t) {
+    t->enemyFlags |= 0x201;
+    t->moveFlags |= 4;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        GammaHunter_PlayMotion(t, 0x2F, 0.0f);
+        Actor_SetTrackRestartMarks((ActorD *)t);
+        Enemy_ForgetTargets(t);
+        break;
+    case 1:
+        if (--t->timer1 < 0) {
+            GammaHunter_StartAction(t, 4, 4);
+        }
+        Actor_AdvanceMotionTracks(t, 1.0f);
+        break;
+    case 5:
+        t->act[2] = 1;
+        GammaHunter_PlayMotion(t, 0x2F, 0.0f);
+        Actor_SetTrackRestartMarks((ActorD *)t);
+        break;
+    }
+    GammaHunter_AlignToFloor(t, 0);
+}
+
 /* Gets up with the get-up motion, refilling its health if it had none and telling the other players; when the
    motion ends it chooses its next action.
    File 2 only. */
@@ -72,4 +100,34 @@ void GammaHunter_GetUpTurnedStep(Thing *t) {
         break;
     }
     GammaHunter_AlignToFloor(t, next);
+}
+
+/* Action 4, step 6: lies face down (motion 0x32, turned round when it fell in motion 0x28) until its wait ends,
+   then gets up through action 4, step 7; sub-step 5 starts the motion again.
+   File 2 only. */
+void func_00581BA0(Thing *t) {
+    t->enemyFlags |= 0x201;
+    t->moveFlags |= 4;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        if (t->motion == 0x28) {
+            t->rot[1] += -0x8000;
+        }
+        GammaHunter_PlayMotion(t, 0x32, 0.0f);
+        Actor_SetTrackRestartMarks((ActorD *)t);
+        Enemy_ForgetTargets(t);
+        break;
+    case 1:
+        if (--t->timer1 < 0) {
+            GammaHunter_StartAction(t, 4, 7);
+        }
+        Actor_AdvanceMotionTracks(t, 1.0f);
+        break;
+    case 5:
+        t->act[2] = 1;
+        GammaHunter_PlayMotion(t, 0x32, 0.0f);
+        Actor_SetTrackRestartMarks((ActorD *)t);
+        break;
+    }
 }

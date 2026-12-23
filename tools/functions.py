@@ -110,6 +110,8 @@ def listing(elf, program):
 # Library functions their makers wrote in assembly that the rule in never_c does not catch (owner's decision,
 # 2026-12-22): each counts as assembly in every game that has it, never as C and never as left.
 MMI = "hand-written assembly: uses 128-bit EE instructions ee-gcc cannot emit"
+TIMER = ("hand-written assembly: the timer read is one fixed block (the same registers and movz in both functions); "
+         "iGetTimerSystemTime leaves its jr $ra delay slot empty, which ee-gcc never does for C")
 SA_MMI = "hand-written assembly: uses the EE's shift-amount register (mtsab, qfsrv) and 128-bit instructions ee-gcc cannot emit"
 HAND_WRITTEN = {
     "Libc_Memchr": MMI, "memcmp": MMI, "memset": MMI, "strcat": MMI, "strchr": MMI, "strcmp": MMI, "strcpy": MMI,
@@ -121,6 +123,11 @@ HAND_WRITTEN = {
     "_copyAddRefImage": MMI,
     # CRI Sofdec's colour converters: 2,500 instructions each of MMI saturating arithmetic (paddsh, pminh, pmaxh, ppacb)
     "cftraw_CnvMbRAW8toARGB": MMI, "cftraw_CnvMbRAW8toPlaneARGB": MMI,
+    # libkernl (lead's ruling of 2026-12-23): the two timer reads share one fixed block of registers, and
+    # iGetTimerSystemTime leaves its jr $ra delay slot empty; InitTLB32MB keeps its entry counter in t9, a caller-saved
+    # register, across three calls to _SetTLBEntry, which no compiler does for an unpinned variable
+    "iGetTimerSystemTime": TIMER, "GetTimerSystemTime": TIMER,
+    "InitTLB32MB": "hand-written assembly: keeps a counter in t9 (caller-saved) across calls, and writes COP0 (mtc0)",
 }
 
 

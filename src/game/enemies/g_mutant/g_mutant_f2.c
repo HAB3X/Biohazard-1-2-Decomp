@@ -43,6 +43,14 @@ s8 Nav_NextPoint(f32 *out, f32 *to, f32 *from);
 u8 Enemy_IsPlayerHidden(Thing *t, s8 kind);
 s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed); /* > 0: the motion has ended */
 
+/* For kinds 0x1F and 0x20, fires shot 9 from bone 21 once layer 0 of its motion passes the frame given.
+   File 2 only. */
+void func_00666F60(s32 frame, Thing *t, f32 speed) {
+    if ((t->def == 0x1F || t->def == 0x20) && Motion_PassesFrame((DrawObjFull *)t, 0, frame, speed)) {
+        Shot_Create((DrawObjFull *)t, t->mtx, ((Mat44 **)t->model->blockTable)[21]->m[3], t->rot, 9, 0);
+    }
+}
+
 /* Returns its argument; it exists only so the position loads before the velocity, as in the original.
    File 2 only. */
 /* match: identity helper plus a named local make y and z load the position before the velocity (the original adds in

@@ -2,7 +2,7 @@
 
 The C keeps these bugs, because it has to rebuild the original games byte for byte. Each is marked in the code with an `@bug:` comment, and this page lists them all. `python3 -I tools/bugs.py --write` makes it again; please don't edit it by hand.
 
-130 bugs are marked so far.
+131 bugs are marked so far.
 
 | Where | Function | Game | What goes wrong |
 |---|---|---|---|
@@ -68,6 +68,7 @@ The C keeps these bugs, because it has to rebuild the original games byte for by
 | [`game/partner_ai/helping_the_player_f2.c:173`](../src/game/partner_ai/helping_the_player_f2.c#L173) | `pick_partner_item_for_request` | File 2 | tests the first slot instead of slot i. |
 | [`game/partner_ai/picking_up_items.c:76`](../src/game/partner_ai/picking_up_items.c#L76) | `plan_single_inventory_keep_or_replace` | both | r is read by the rules loop even when classify_single_item_combine_or_consume (File 2: find_weapon_taking_ammo) never set it. |
 | [`game/partner_ai/talking_f2.c:304`](../src/game/partner_ai/talking_f2.c#L304) | `Partner_QueueAdLibEntry` | File 2 | when the third roll succeeds and the list has no third ad-lib, the first ad-lib is called again instead of keeping the second. File 2 only. |
+| [`game/player/player_28_f2.c:1612`](../src/game/player/player_28_f2.c#L1612) | `func_00709D40` | File 2 | For motion 2 of any other kind m is never set. |
 | [`game/player/player_36_f2.c:492`](../src/game/player/player_36_f2.c#L492) | `Actors_UpdateInOurRoom` | File 2 | the list does not advance here, so an inactive actor in it would hang the game. |
 | [`game/player/player_npc_pool.c:417`](../src/game/player/player_npc_pool.c#L417) | `Actors_UpdateInOurRoom` | both | the list does not advance here, so an inactive NPC in it would hang the game. |
 | [`game/player/player_npc_pool.c:450`](../src/game/player/player_npc_pool.c#L450) | `Npcs_RunFrame` | both | an entry that is not active is skipped without moving to the next one, so the loop would never end. match: the floor byte is compared and passed on straight from the member. Both games. |

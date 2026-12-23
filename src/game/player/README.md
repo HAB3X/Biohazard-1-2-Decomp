@@ -187,6 +187,7 @@ Drafts that do not match the game yet: `Char_UpdateHeadLook`, `Face_UpdateEyes`,
 | `func_00543FD0` | Returns b combined with the byte the current scene's table gives for entry D_00472F10[a] |
 | `func_00554C10` | Returns 0 |
 | `Player_CheckIdleOrReadyWeapon` | Tells whether the actor may break off its action: when the zone and idle checks start another one, or when a control in mask 0xB3F is held and its policy ... |
+| `func_00555E80` | Tells whether the player breaks off its action: when the zone and idle checks or the reload check start another one, or, once its motion passed its mark, when ... |
 | `Player_CheckIdle` | For a player (type 0), runs the zone and idle checks; returns 1 when they start an action |
 | `func_00556370` | For a player (type 0), runs the zone and idle checks; returns 1 when they start an action |
 | `func_00556590` | Tells whether the actor may break off its action: when the zone and idle checks start another one, or when a control in mask 0xB3F is held and its policy ... |
@@ -454,7 +455,10 @@ Drafts that do not match the game yet: `Pick_Step`, `func_0070D990`.
 |---|---|
 | `Scr_IfPlayerTestF2` | Op 0x156 (File 2): as File 1's, with one more test: 8 passes when the player is in the game and the room that D_003065B2 names is args[3], else it falls into ... |
 | `func_00701F10` | Starts the motion on the actor with the given blend, or only advances it if it already plays that motion; same as GMutant_SetMotion with the tables D_0071A0A4 ... |
+| `func_00701FE0` | Resets the thing for its next choice: clears its counters at 0xD6B and 0xD6E and its knock-down build-up, leaves it out of hits, runs func_007020D0, then gives ... |
 | `func_00708360` | Same as func_00701F10 with the layer table D_007501F0 |
+| `func_00708890` | Whether it may head for the next door of its route: only on the machine that owns its room, not while its target choice is 3 or 5 or it wants any player more ... |
+| `func_00708950` | With a target in D_24B2EC closer than 500, sets its route goal to the target and tests (turned round for the test) whether it notices it from behind: 1 when it ... |
 
 ### [player_25_f1.c](player_25_f1.c)
 
@@ -627,6 +631,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `func_006F20D0` | Plays motion 0 until event flag 0x55 is set, then motion 1 to its end, and fades the enemy out by 8 a frame into action 4 |
 | `func_006F3A70` | Starts motion 7, then moves the actor to action 1, substate 8 once it passes frame 20 |
 | `func_006F4DE0` | Moves to the next phase, clears the actor's tilt, sets a countdown and a speed and starts motion 9 |
+| `func_006F4E50` | The same step as the crow's func_005B7A30 through its own copy of Crow_SetMotion: rises by its speed, kept 20 below the room's ceiling for variants other than ... |
 | `func_006F5A60` | Starts motion 0x10, then starts motion 7 and moves the actor to action 1, substate 8 when the animation ends |
 | `func_006F6C00` | Shows the actor, sets a wait from its data and starts its motion, then moves it on when the wait ends |
 | `func_006FE7E0` | Waits out the actor's timer in its current motion, then runs func_00701FE0 |
@@ -637,6 +642,8 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `Enemy_AttackIsActive` | Tests whether the first motion layer is inside the strike window of one of four motions, like Thanatos_IsInStrikeFrames with this actor's own motions and frames |
 | `func_00707F10` | Reacts to a hit with the motion D_24A5C8 gives for its direction (0xB37), turning it half round first when motion D_0071A0D4 was playing, then runs ... |
 | `func_00709C00` | Starts a motion in its first substate and steps the animation in its second |
+| `func_00709C60` | Starts `motion` on each of the thing's layers, each layer's motion picked by func_00709D40, blended over 8 frames (no blend when no motion played yet), and ... |
+| `func_00709D40` | The motion layer `layer` plays for func_00709C60's motion: 0x6A to 0x6D, and for motion 2 a random one of three from the kind's row (kind 0xF D_00750300, kind ... |
 | `func_0070BA50` | Starts a motion and ticks it, then moves the actor on when the animation ends or a target appears |
 | `func_0070C2B0` | Plays motion 0 with motion 0x29 on layers 4 and 5, then turns the actor half a turn and returns it to action 1 in the substate kept in act[3], unless ... |
 
@@ -695,6 +702,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `Actor_Hide` | Hides the actor and sets its byte 0x32 to 0xFF |
 | `func_006F6BE0` | Runs the handler for the actor's current substate |
 | `func_006FB020` | Job: shows the message of the job's third argument for 60 frames and ends the job; unless Player_IsBusyOrFlagged allows the local player, the map cannot be ... |
+| `func_006FB9F0` | Job: ends at once for a computer partner; otherwise sets script counter 2 to the difficulty's entry of D_0074EF10 (the first row offline, the second online), ... |
 | `func_006FE170` | Runs the handler for the actor's current substate |
 | `func_006FE870` | Hides the actor: its flags at 0x546 become 0xF, its bytes 0x32 and 0xC55 0xFF and 0 |
 | `func_006FF230` | Runs the handler for the actor's current substate |
@@ -715,6 +723,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | Function | What it does |
 |---|---|
 | `func_005625B0` | Saves the actor's action and step, starts the given ones with their timers (func_00562600) and sets its message number (0xC54) to 0x18 |
+| `func_00562600` | Sets the timers of a new step: action 1 step 0 picks one of three variants and waits 300 to 479 frames; action 3 step 0 picks a variant; action 4 step 0 waits ... |
 | `Actor_StartMotionIfNew` | Starts the motion on all tracks when the actor is not already in it, otherwise steps the animation |
 | `func_0056A330` | Saves the actor's action and step, starts the given ones with their timers (func_0056A380) and sets its message number (0xC54) to 0x18 |
 | `func_0057A6E0` | Starts the motion on all tracks when the actor is not already in it, otherwise steps the animation |
@@ -740,6 +749,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `func_00653E60` | Hides the actor and sets its byte at 0xC9E |
 | `Enemy_ChangeAction` | Saves the actor's action and step, starts the given ones with their timers (func_00659200) and sets its message number (0xC54) to 1 |
 | `func_0065B640` | Puts the actor in action 1, step 0xE |
+| `f2_func_0065B660` | Sets the colours of the model's first material: for kind 0 with unk4 1 the first colour from D_007202E0 and the second from D_007202F0, otherwise grey (0.1 ... |
 | `func_0065F590` | Online, stores the server's answer to a pick-up (0xB4C) and the request it answers (0xB4D) in player n - 1 |
 | `Claim_ClearOwners` | Clears the claim owner tables (File 1's initialize_claim_owner_arrays without the pending commands) |
 | `MotionEvents_00697BA0` | Motion events of things of kind 0x21: the sounds and attacks of each motion as its listed frames pass; some attacks depend on the variant (0xBD2) |
@@ -756,7 +766,10 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `func_006F74C0` | Puts the actor in action 3 with substate 7 or 6, by a flag |
 | `Vec3_Set` | Stores x, y and z in a vector |
 | `func_006FC0C0` | Resets the actor to kind 3 and tells the other actor to wait for an interaction (code 5) |
+| `func_006FC0F0` | Once per job: for args[0] 0x1D or 0x1E, gives the character its stand position (4550, 0, 7740 facing 0x8000, or 4550, 0, 7550 facing 0) with a walk-on of 170, ... |
 | `Job_WaitForBitsSetFlag` | Job: clears the byte at 0x491192, waits until it has every bit of args[0], then sets event flag args[1] as ours and ends |
+| `func_006FD540` | Job: shows room camera args[0] for args[1] frames with the player held (reaction 5) and the status menu closed, then gives the camera and the player back and ... |
+| `func_006FD630` | Job: as func_006FD540, but at the end sets event flag args[2] as ours and leaves the camera forced |
 | `func_006FE890` | Runs the handler for the actor's current substate |
 | `func_006FF600` | Works out the turn step and the number of frames the actor needs to face a target point |
 | `func_00700190` | Runs the handler for the actor's current substate |
@@ -867,7 +880,9 @@ Drafts that do not match the game yet: `Scissortail_ReactToHit`, `interpolate_po
 | `Npc_ApplyBoneAngles2` | Same as Npc_ApplyBoneAngles, for another kind |
 | `Actor_PlayThenHide` | Step 0 sets the x and z scales to 1.0 and calls func_00709C60, step 1 runs func_00709E40, any other step hides the actor |
 | `Enemy_FindLinkedKinds` | Looks up the first live actors of kind 0xF and 0x2A in the actor list and links them at 0xD38 and 0xD3C when not linked yet |
+| `func_0070F8F0` | Whether, in motion 0 or 1, neither linked actor (kinds 0xF and 0x2A) is in motion 1 or 2 (a missing one counts as not) |
 | `Enemy_CheckDeathOrHit` | Switches the actor to action 4 (step 2 when it has no health left, step 0 when func_0070FC40 allows); returns 1 when it switched |
+| `func_0070FDC0` | Wakes the first live actor of kind 0x3E whose unk4 is id: one frame less on its timer than this one, its angles cleared and, when byte 0xC56 names a player in ... |
 
 ### [player_37_f2.c](player_37_f2.c)
 
@@ -894,6 +909,7 @@ Drafts that do not match the game yet: `Scissortail_ReactToHit`, `interpolate_po
 | `Zombie_StartMotion13B` | Moves to the next phase and starts motion 0x13 |
 | `Zombie_ThenMotion29` | When the animation reaches its end, moves to the next phase and starts motion 0x29 with a count of 4 |
 | `Enemy_StartMotionBlended` | Starts the given motion (with a blend unless the actor is in action 0) or ticks it when it is already playing |
+| `func_006F2740` | Wild Things' enemy-set operation: runs a route record of kind x 0 or 1; y 0 starts it, y 1 moves it on (as Route_StepKind0Record, with a second kind) |
 | `Enemy_IdleLookout` | Idles with motion 0 for a random number of loops, then picks the next idle step (Enemy_PickNextIdleStep) |
 | `Enemy_IdleLookout2` | Idles with motion 1 once, then picks the next idle step (Enemy_PickNextIdleStep) |
 | `Enemy_IdleLookout3` | Idles with motion 6 for a random number of loops, then picks the next idle step (Enemy_PickNextIdleStep) |
@@ -967,7 +983,9 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 | `func_0065B580` | When the actor's saved action is 1 and its step one of those listed, works out the way and the turn back to the saved position; returns 1 when it is between 10 ... |
 | `Actor_ApplyPush` | Applies the pending deltas of a variant E actor: builds its matrix from its three angles (the turn-angle builder unless its first state byte is 2), moves the ... |
 | `Actor_ProbeForward` | Traces a segment of `length` forward from a variant E actor's position, turned by its pitch and its heading plus yawOffset, against the room; when it hits, ... |
+| `func_006F7F80` | A task that sinks an effect: after `delay` frames it finds the effect of kind `id` and moves it down by -200 / 60 a frame for 60 frames, then ends |
 | `Job_WaitForActor` | Job: goes on to state 3, keeping the state it was in as its step, while the character has flag 0x40 of unkBA4 (a partner also has to be in room unk22); ... |
+| `func_006FCFF0` | Job: ends at once for a computer partner; otherwise sets event flag args[0] as the player's when script counter 0 has reached the time D_0074FD60 gives for the ... |
 | `Enemy_IsNearSavedPlaceB` | When the actor's saved action is 1 and its step one of those listed, works out the way and the turn back to the saved position; returns 1 when it is between 10 ... |
 
 ### [player_42_f2.c](player_42_f2.c)
@@ -993,6 +1011,7 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 | `MotionEvents_007102B0` | Motion events of things of kind 0x2C (D_00718320): the sounds, attacks, effects and camera shakes of each motion as its listed frames pass, then, while it ... |
 | `Actor_ShakeCameraAtFrame` | Shakes the camera by entry idx of D_0024A610 when the thing's motion passes the frame |
 | `Enemy_TriggerHelperAtFrame` | Moves the first or second phase of the thing into its next mode when its motion passes the frame: kinds 0 and 1 start mode 2 (when it was in mode 1), kind 2 ... |
+| `func_00710D60` | Starts effect `effect`, at full size and tinted by D_00750AE0, at the thing's bone `bone` (at its own height) when its motion passes the frame |
 
 ### [player_47_f2.c](player_47_f2.c)
 

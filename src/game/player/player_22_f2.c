@@ -144,6 +144,23 @@ void func_00701F10(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
     }
 }
 
+/* Resets the thing for its next choice: clears its counters at 0xD6B and 0xD6E and its knock-down build-up, leaves
+   it out of hits, runs func_007020D0, then gives it its kind's shadow, hit shape and posture (D_00719FB0,
+   f2_D_0071A060, D_007350E4) and copies the posture to both hit spheres.
+   File 2 only. */
+void func_00701FE0(ActorF2 *a) {
+    a->unkD6B = 0;
+    ((ActorAltF2 *)a)->unkD6E = 0;
+    a->unkC4C = 0;
+    a->contactFlags |= 1;
+    func_007020D0(a);
+    a->shadowDef = D_00719FB0[a->unkBD2];
+    a->hitShape = f2_D_0071A060[a->unkBD2];
+    *(ThingVec4 *)a->unkC8C = *(ThingVec4 *)D_007350E4[0][a->unkBD2];
+    *(ThingVec4 *)a->sphere = *(ThingVec4 *)a->unkC8C;
+    *(ThingVec4 *)a->prevSphere = *(ThingVec4 *)a->sphere;
+}
+
 /* Same as func_00701F10 with the layer table D_007501F0.
    File 2 only. */
 void func_00708360(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
@@ -156,4 +173,45 @@ void func_00708360(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
     } else {
         Actor_AdvanceMotionTracks(t, 1.0f);
     }
+}
+
+/* Whether it may head for the next door of its route: only on the machine that owns its room, not while its target
+   choice is 3 or 5 or it wants any player more than 250, and only when the route has a next door (its pose is kept).
+   File 2 only. */
+s32 func_00708890(Thing *t) {
+    s16 i;
+
+    if ((u8)Player_OwnsActorRoom(t) == 0) {
+        return 0;
+    }
+    if (t->targetChoice == 5 || t->targetChoice == 3) {
+        return 0;
+    }
+    for (i = 0; i < 4; i++) {
+        if (t->interest[0][i] > 250) {
+            return 0;
+        }
+    }
+    return (s8)Enemy_FindNextRouteDoorPose((DrawObjFull *)t, &t->doorId, (s16 *)&t->standHeading,
+                                           (Vec3 *)t->standPos) != 0;
+}
+
+/* With a target in D_24B2EC closer than 500, sets its route goal to the target and tests (turned round for the test)
+   whether it notices it from behind: 1 when it does, else -1.
+   File 2 only. */
+s32 func_00708950(Thing *t) {
+    if (D_24B2EC == NULL) {
+        return -1;
+    }
+    if (!(t->targetDist < 500.0f)) {
+        return -1;
+    }
+    t->rot[1] ^= 0x8000;
+    *(Vec3 *)t->goalPos = *(Vec3 *)((Thing *)D_24B2EC)->pos;
+    if (notice_if_run_by_this_machine(t, D_24B2EC, 0x1554, 0xE, 500.0f) != 0) {
+        t->rot[1] ^= 0x8000;
+        return 1;
+    }
+    t->rot[1] ^= 0x8000;
+    return -1;
 }

@@ -4,6 +4,7 @@
 #include "common.h"
 #include "thing.h"
 #include "object.h"
+#include "enemy_set_routes_f2.h"
 #include "ver.h"
 #include "actord.h"
 #include "gamedecl.h"
@@ -39,7 +40,6 @@ RenderWork *Effect_Spawn(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant,
 
 extern SpeedRow gEnemySpeeds[];
 extern SpeedRow gEnemySpeedsColumn1[];
-
 
 s32 func_006511E0(Thing *t);
 void Char_SaveStart(Thing *t);
@@ -520,6 +520,35 @@ void Enemy_StartMotionBlended(Thing *t, s32 motion) {
         return;
     }
     Actor_AdvanceMotionTracks(t, 1.0f);
+}
+
+/* Wild Things' enemy-set operation: runs a route record of kind x 0 or 1; y 0 starts it, y 1 moves it on (as
+   Route_StepKind0Record, with a second kind). Other kinds return 0. y is read as a byte (the callers pass an int).
+   File 2 only. */
+s32 func_006F2740(void *a, void *b, u8 x, s32 y) {
+    s32 r = 0;
+
+    if ((u8)y == 0) {
+        switch (x) {
+        case 0:
+            r = EnemySet_InitRouteWorkPhase(a, b);
+            break;
+        case 1:
+            r = func_006F2270(a, b);
+            break;
+        }
+    }
+    if ((u8)y == 1) {
+        switch (x) {
+        case 0:
+            r = func_006B2460(a, b);
+            break;
+        case 1:
+            r = func_006F23F0(a, b);
+            break;
+        }
+    }
+    return r;
 }
 
 /* Idles with motion 0 for a random number of loops, then picks the next idle step (Enemy_PickNextIdleStep). Once it has

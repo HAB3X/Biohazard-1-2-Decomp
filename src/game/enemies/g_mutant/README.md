@@ -61,6 +61,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
+| `func_00666F60` | For kinds 0x1F and 0x20, fires shot 9 from bone 21 once layer 0 of its motion passes the frame given |
 | `GMutant_MoveStep5` | Action 1, step 5: goes on moving until GMutant_GetStaggerBlendFrames says it may change motion, then plays motion 8, blended over the frames it gives |
 | `GMutant_AttackStrike` | Action 2, step 1: plays motion 8, then picks the next action |
 | `GMutant_Hurt` | Action 3, hurt: marks its set as hit, remembers the attacker and runs the step from the table |

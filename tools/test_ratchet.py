@@ -395,6 +395,61 @@ class Ratchet(unittest.TestCase):
         self.assertEqual(code, 0, said)
         self.passes()
 
+    def draft(self, body, name="Crow_Caw"):
+        return f"\n#ifdef NON_MATCHING\n/* Caws. */\nvoid {name}(Thing *t) {{\n{body}}}\n#endif\n"
+
+    def test_a_new_draft_may_bring_unnamed_fields_and_addresses(self):
+        """A first draft of a function that had no C is new work, like a finished one."""
+        self.write(f"{ENEMIES}/crow.c", CROW + self.draft("    t->unk54 = 3;\n    func_00561234(t);\n"))
+        self.assertEqual(self.run_tool()[0], 1)
+        code, said = self.run_tool("--add", "Crow_Caw")
+        self.assertEqual(code, 0, said)
+        self.passes()
+        self.commit()
+        self.assertEqual(self.run_tool("--add", "Crow_Caw")[0], 1, "the draft is not new a second time")
+
+    def test_a_draft_that_was_there_may_not_grow(self):
+        self.write(f"{ENEMIES}/crow.c", CROW + self.draft("    t->unk54 = 3;\n"))
+        self.allow_all()
+        self.write(f"{ENEMIES}/crow.c", CROW + self.draft("    t->unk54 = 3;\n    t->unk58 = 3;\n"))
+        code, said = self.run_tool("--add", "Crow_Caw")
+        self.assertEqual(code, 1, said)
+        self.assertIn("not new", said)
+
+    def test_a_new_draft_may_not_bring_raw_offsets(self):
+        self.write(f"{ENEMIES}/crow.c", CROW + self.draft("    *(s32 *)((u8 *)t + 0x54) = 3;\n"))
+        self.assertEqual(self.run_tool("--add", "Crow_Caw")[0], 1)
+
+    def test_a_new_draft_lends_nothing_to_other_lines(self):
+        crow = CROW.replace(LAND, LAND + "    t->unk5C = 1;\n")
+        self.write(f"{ENEMIES}/crow.c", crow + self.draft("    t->unk54 = 3;\n"))
+        code, said = self.run_tool("--add", "Crow_Caw")
+        self.assertEqual(code, 1, said)
+        self.assertIn("t->unk5C = 1;", said)
+
+    def test_finishing_a_draft_does_not_allow_its_lines_twice(self):
+        """The draft's problems are in the numbers already: finishing it allows only what the finished code adds."""
+        self.write(f"{ENEMIES}/crow.c", CROW + self.draft("    t->unk54 = 3;\n"))
+        self.allow_all()
+        self.write(f"{ENEMIES}/crow.c", CROW.replace(LAND, LAND + "    t->unk5C = 1;\n")
+                   + "\n/* Caws. */\nvoid Crow_Caw(Thing *t) {\n    t->unk54 = 3;\n}\n")
+        code, said = self.run_tool("--add", "Crow_Caw")
+        self.assertEqual(code, 1, said)
+        self.assertIn("t->unk5C = 1;", said)
+
+    def test_a_file_2_draft_of_a_file_1_function_is_new(self):
+        """File 1 has Crow_Caw finished; File 2's first draft of its own copy is new work for File 2."""
+        caw = "\n/* Caws. */\nvoid Crow_Caw(Thing *t) {\n    t->unk54 = 3;\n}\n"
+        self.write(f"{ENEMIES}/crow.c", CROW + caw)
+        self.write(self.SKIP_F2, "Crow_Caw  # File 2 has its own\n")
+        self.allow_all()
+        twin = self.draft("    t->unk54 = 4;\n    t->unk58 = 4;\n")
+        self.write(f"{ENEMIES}/crow.c", CROW + "\n#ifdef VERSION_F2" + twin + "#else" + caw + "#endif\n")
+        self.assertEqual(self.run_tool()[0], 1)
+        code, said = self.run_tool("--add", "Crow_Caw")
+        self.assertEqual(code, 0, said)
+        self.passes()
+
     def test_a_new_function_may_not_bring_raw_offsets(self):
         self.write(f"{ENEMIES}/crow.c", CROW + "\n/* Caws. */\nvoid Crow_Caw(Thing *t) {\n    *(s32 *)((u8 *)t + 0x54) = 3;\n}\n")
         self.assertEqual(self.run_tool("--add", "Crow_Caw")[0], 1)

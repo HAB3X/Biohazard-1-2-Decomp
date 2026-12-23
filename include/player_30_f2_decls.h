@@ -41,4 +41,13 @@ void func_0058D2D0(Thing *t);
 void Char_StartMotionIfNew(DrawObjFull *o, s32 id, f32 start);
 void request_spatial_actor_sound_bank12(DrawObjFull *t, s32 sound, s32 a);
 
+/* Two rows of four values by difficulty (offline, online), copied whole. */
+typedef struct {
+    s32 v[2][4];
+} Times16;
+
+extern Times16 D_0074EF10;
+extern s32 gScriptCounters[];
+s32 is_session_offline(void);
+
 #endif

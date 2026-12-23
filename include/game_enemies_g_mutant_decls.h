@@ -25,4 +25,7 @@ extern u8 D_006E0690[][5]; /* per variation: each layer's motion bank */
 extern s16 D_00720774[][3];
 extern u8 D_007213E0[][5];
 
+s32 Motion_PassesFrame(DrawObjFull *o, u8 layer, f32 frame, f32 speed);
+void Shot_Create(DrawObjFull *owner, f32 *matrix, f32 *pos, s16 *rot, s32 item, s32 variant);
+
 #endif

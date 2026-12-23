@@ -396,7 +396,10 @@ void load_room_objects(u8 room, u8 a, u8 b) {
 #pragma pop
 
 #ifdef NON_MATCHING /* 90 of 233 words differ: the original keeps &D_0036397C in s4 for its members (here they are
-   reached absolutely) and allocates the saved registers otherwise. The 272-byte name gives the original's frame. */
+   reached absolutely) and allocates the saved registers otherwise. The 272-byte name gives the original's frame.
+   2026-12-23 (ng-B): 56 aligned differences (62): the work memory read as gOptions.workMemory (the original reads it
+   absolutely, not through gp) and e set before the D_00363994 store. D_00363994 is e->model (0x36397C + 0x18): the
+   original stores it absolutely and again through e; neither D_0036397C.model nor a reordering keeps e in s4. */
 /* Reads the room's effects file (e%03d%02d%02d.bin) into a RoomEffects block; prints "ROOM EFFECT OVER!!" when it is
    too big.
    Both games. */
@@ -423,11 +426,11 @@ void load_room_effects(u8 room, u8 a, u8 b) {
         m->unk818 = NULL;
         load_model_by_file_name((room << 16) | (a << 8) | b, -1, m, 2);
     }
-    D_00363994 = &D_0038E774;
     e = &D_0036397C;
+    D_00363994 = &D_0038E774;
     e->model = &D_0038E774;
     e->n1 = 0;
-    p = (s32 *)(gOptionsWorkMemory + 0x200000);
+    p = (s32 *)(gOptions.workMemory + 0x200000);
     e->n3 = 0;
     e->n2 = 0;
     memset(name, 0, 0x100);

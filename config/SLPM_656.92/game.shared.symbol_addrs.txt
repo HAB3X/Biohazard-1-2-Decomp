@@ -4259,6 +4259,7 @@ D_003AEF56 = 0x003B31D6;
 D_003AEF6C = 0x003B31EC;
 D_003AEF75 = 0x003B31F5;
 D_00470924 = 0x00475074;
+D_0047092C = 0x0047507C;
 // src: BEHAVIOUR script ops named set_global_mask_bit, clear_global_mask_bit and clear_global_mask_all set, clear and zero its bits; the scene render tick tests it
 gScriptGlobalMask = 0x004900FC;
 D_0048AEA4 = 0x00490104;
