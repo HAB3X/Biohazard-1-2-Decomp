@@ -2134,29 +2134,30 @@ typedef struct {
 } EffMat;
 
 void Effect_Draw(void *e0);
-#ifdef NON_MATCHING   /* not matching yet */
+#ifdef NON_MATCHING   /* 200 aligned differences (big-noc; 273 before a declaration climb; builds and levels: 266 at
+   best). No donor above 0.23 */
 /* Draws an effect: its model part (from its def's model, by frame unless flag 0x4000) with
    its colour, texture scroll (0x200) and matrix: its own or the one it follows, facing the
    camera for 0x800 (upright for 0x1000), in the room's space for 0x4000.
    Both games. */
 void Effect_Draw(void *e0) {
+    Mat44 m;
+    Mat44 m2;
     EffDraw *e = e0;
     EffDef *def;
-    u8 *md;
     RoomPart *pt;
     s16 k;
     s32 i;
+    u8 *md;
     s32 col;
     u16 a;
     u16 b;
-    EffMat mat;
     Mat44 m3;
-    Mat44 m2;
-    Mat44 m;
+    EffMat mat;
     f32 v[4];
-    f32 d[3];
-    f32 w[3];
     f32 cam[3];
+    f32 w[3];
+    f32 d[3];
     f32 p[3];
 
     Lights_SetMode(1);

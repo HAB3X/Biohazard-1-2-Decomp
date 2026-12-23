@@ -1275,12 +1275,12 @@ void lift_viewer_root(DrawObjFull *o) {
 /* A motion set: byte 1 its layers; at 0xFA4 each motion's first track (bit 15 apart). Whether any
    of the layers has a track for motion.
    File 2 only. */
-static inline s32 HasTracks(u8 *set, s32 motion) {
+static inline s32 HasTracks(u8 *set, s16 *motion) {
     s16 all = 0;
     s16 i;
 
     for (i = 0; i < set[1]; i++) {
-        all |= *(s16 *)(set + ((*(u16 *)(set + motion * 2 + 0xFA4) & 0x7FFF) + i) * 2 + 4);
+        all |= *(s16 *)(set + ((*(u16 *)(set + *motion * 2 + 0xFA4) & 0x7FFF) + i) * 2 + 4);
     }
     return all != 0;
 }
@@ -1288,7 +1288,15 @@ static inline s32 HasTracks(u8 *set, s32 motion) {
 /* Steps the viewer's motion by d (100 steps become one) to the next one o has; past either end
    twice, the motion is cleared.
    File 2 only. */
-#ifdef NON_MATCHING   /* the original keeps the loop's constants (100, -100, 1999) in registers */
+#ifdef NON_MATCHING   /* the original keeps the loop's constants (100, -100, 1999) in registers.
+   2026-12-24 (nm-4): 88 -> 75 aligned (ng-D's form): HasTracks takes the motion by pointer (the original reads it
+   again on every pass of the track loop and once more for the call) and the loop is a do/while ending on the tracks
+   test with an `ends >= 2` break. Left: the constants are loaded before the loop in the original (loop invariants:
+   `opt_loop_invariants off` 110), and its tracks test keeps `!(all != 0)` as a value (sltu, xori, bnez) where ours
+   branches on `all`. No gain: the result in its own local (s32 78, u8/s8/s16/u16/u32 77), HasTracks returning
+   u8/s8/s16/u16/u32 (77) or `all ? 1 : 0` (75) or an if (77), a goto to the clearing code instead of the re-test
+   (86), pragmas (level 4, lifetimes, strength reduction, dead assignments, scheduling, unrolling: 75; propagation
+   off 86, common subs off 111, peephole off 93), every MWCC build at -O3/-O4 (no change). */
 void Viewer_StepMotion(s32 d, DrawObjFull *o) {
     u8 *set = o->motions[0];
     u8 ends = 0;
@@ -1300,7 +1308,7 @@ void Viewer_StepMotion(s32 d, DrawObjFull *o) {
     case 1:
         ends = 0;
     case 4:
-        for (;;) {
+        do {
             gCollectionWork->motion += (s16)d;
             if (d == 100 || d == -100) {
                 d /= 100;
@@ -1315,22 +1323,21 @@ void Viewer_StepMotion(s32 d, DrawObjFull *o) {
                 d = 1;
                 ends++;
             }
-            if (ends < 2) {
-                if (!HasTracks(set, gCollectionWork->motion)) {
-                    continue;
-                }
-                start_track_motions(o, gCollectionWork->motion, 0.0f, 0.0f);
-                set_motion_tracks_to_loop(o);
-            } else {
-                clear_motion_links_over_node_tree(((ModelMotion *)((u8 *)o->model + 0x820))->anim);
-                o->unk4E4[0] = 0;
-                o->unk4E4[1] = 0;
-                o->unk4E4[2] = 0;
-                for (i = 0; i < 12; i++) {
-                    memset((u8 *)o + i * 0x20 + 0x1E4, 0, 0x20);
-                }
+            if (ends >= 2) {
+                break;
             }
-            break;
+        } while (!HasTracks(set, &gCollectionWork->motion));
+        if (ends < 2) {
+            start_track_motions(o, gCollectionWork->motion, 0.0f, 0.0f);
+            set_motion_tracks_to_loop(o);
+        } else {
+            clear_motion_links_over_node_tree(((ModelMotion *)((u8 *)o->model + 0x820))->anim);
+            o->unk4E4[0] = 0;
+            o->unk4E4[1] = 0;
+            o->unk4E4[2] = 0;
+            for (i = 0; i < 12; i++) {
+                memset((u8 *)o + i * 0x20 + 0x1E4, 0, 0x20);
+            }
         }
         break;
     }

@@ -15,24 +15,25 @@ typedef struct SYN {
 s32 exist_synref(SYN *list, SYN *ref);
 u8 *next_wd(u8 *p, u8 *end);
 
-#ifdef NON_MATCHING   /* 16 places differ when lined up (72 instructions for 71). 2026-12-23: the saved registers are the
-   original's now: the record pointer itself walks the entries (s5), the list parameter is the entry being filled (s4)
-   and a copy of its start goes to exist_synref (s1). Left: the original steps the pointer by one after each byte and
-   compares *longest with the byte just read, then reads x04 back for the store; here the two reads are folded
-   (`1(s5)`, one `+ 2`) and x04 is read back before the compare; and the break has its own copy of the return value.
-   Tried: the reads as separate statements, in the test, as record[0]/[1]; return instead of break; a local
-   pointer in four loop forms and six declaration orders; six builds, levels 2 to 4 */
+#ifdef NON_MATCHING   /* 8 aligned differences in both games (16 before; nm-3, 24 Dec): only the first block's registers
+   (the original reads the record's length bytes into t0 and a3, here a2 and v1). What moved it: x04 stored inside
+   the test against *longest (the original compares the byte just read and reads x04 back for the store), the
+   list pointer stepped before the count test (the original's break then shares the loop's return block), the end
+   pointer worked out after `list += count`. No change: the length as ELEN's other spellings (six), a walking pointer
+   of its own for the list (21) or for the record (40). Older notes: the saved registers are the original's; tried
+   the reads as separate statements, as record[0]/[1]; return instead of break; a local pointer in four loop forms
+   and six declaration orders; six builds, levels 2 to 4. */
 /* Collects the dictionary record's entries into the reference list, without repeats and at most 32, keeping the
    longest reading length in *longest. Returns the new count. */
 s32 set_synref(u8 *record, SYN *list, s32 count, s32 *longest) {
     SYN *base = list;
-    u8 *end = record + ((record[0] + (record[1] << 8)) & 0xFFFF);
+    u8 *end;
 
     list += count;
+    end = record + ((record[0] + (record[1] << 8)) & 0xFFFF);
     for (record = record + record[2] + 3; record < end; record = next_wd(record, end)) {
         list->x00 = *record++;
-        list->x04 = *record++;
-        if (*longest < list->x04) {
+        if ((list->x04 = *record++) > *longest) {
             *longest = list->x04;
         }
         if (*record < 0xC) {
@@ -42,10 +43,10 @@ s32 set_synref(u8 *record, SYN *list, s32 count, s32 *longest) {
         }
         list->x02 = 0;
         if (exist_synref(base, list) == 0) {
+            list++;
             if (++count >= 0x20) {
                 break;
             }
-            list++;
         }
     }
     return count;

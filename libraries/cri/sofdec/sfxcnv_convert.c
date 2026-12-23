@@ -4,7 +4,7 @@
    picture in two small structures on the stack and hands them to a CFT colour converter. Written from
    Outbreak's code, with the structure names of the Digimon World 4 SFX files.
    Several drafts come closest with sfxcnv_scan3.c's flags (-O2 -G0, written as if/else) or with -fno-strict-aliasing;
-   sfxcnv_CnvAlphFulYcc420plnToArgb8888 matched that way and moved there. */
+   sfxcnv_CnvAlphFulYcc420plnToArgb8888 and sfxcnv_CnvOpeqYcc420plnToY84C44 matched that way and moved there. */
 
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 #include "cri/sfx_ob.h" /* Outbreak's layout */
@@ -14,8 +14,6 @@ void sfxcnv_CallYcc420plnToArgb8888(SfxHn *hn, SfxFrame *frm, CftYccPln *src, Cf
 void sfxcnv_CallYcc420plnToRgb888(SfxHn *hn, SfxFrame *frm, CftYccPln *src, CftOutPic *out, int table);
 void sfxcnv_CallYcc420plnToYuv422(SfxHn *hn, SfxFrame *frm, CftYccPln *src, CftOutPic *out, int table);
 void sfxcnv_CnvYcc420plnToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst, int useTable);
-void empty_original_split_plane_auxiliary_output_hook_candidate(CftYccPln *src, void *dst, void *cbuf, int stride,
-                                                              int height);
 void CFT_Ycc420mbToArgb8888(SfxPlane *src, CftOutPic *out);
 void CFT_Ycc420mbToArgb8888UserTable(SfxPlane *src, CftOutPic *out, int table);
 void CFT_Ycc420mbToArgb8888mb(SfxPlane *src, CftOutPic *out);
@@ -169,39 +167,6 @@ void sfxcnv_CnvYcc420plnToYuv422(SfxHn *hn, SfxFrame *frm, void *dst, int useTab
         }
         sfxcnv_CallYcc420plnToYuv422(hn, frm, &src, &out, table);
     }
-}
-#endif
-
-#ifdef NON_MATCHING /* sfxcnv_CnvOpeqYcc420plnToY84C44: 2 short with -O2 -G0 (not this file's flags): the game keeps the luma
-                       pitch and the handle's height in registers of their own and copies them to the stride and
-                       the height before the two choices; here they load straight into the saved registers */
-/* Converts planar YCC to Y84C44: a luma buffer and a chroma buffer. */
-void sfxcnv_CnvOpeqYcc420plnToY84C44(SfxHn *hn, SfxFrame *frm, void *ybuf, void *cbuf) {
-    CftYccPln src;
-    SfxPlane *luma = &frm->plane[0];
-    SfxPlane *cb = &frm->plane[1];
-    SfxPlane *cr = &frm->plane[2];
-    int stride;
-    int height;
-
-    stride = luma->pitch;
-    height = hn->height;
-    src.y = luma->addr;
-    src.u = cb->addr;
-    src.v = cr->addr;
-    src.ypitch = luma->pitch;
-    src.upitch = cb->pitch;
-    src.vpitch = cr->pitch;
-    if (hn->width != 0) {
-        stride = hn->width;
-    }
-    if (height == 0) {
-        height = luma->height;
-    }
-    if (sfxcnv_IsCnvUpHalf(hn) == 1) {
-        height /= 2;
-    }
-    empty_original_split_plane_auxiliary_output_hook_candidate(&src, ybuf, cbuf, stride, height);
 }
 #endif
 

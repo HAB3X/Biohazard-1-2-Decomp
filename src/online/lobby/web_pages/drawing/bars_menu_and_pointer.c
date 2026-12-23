@@ -418,9 +418,12 @@ void DlgPointer_Update(BrowserObj *obj) {
 
 /* Draws layer 6's objects: the dialog box.
    File 1 JP/US + File 2 only. */
-#ifdef NON_MATCHING /* DlgPointer_Draw: 495 instructions for 500, 84 places differ when the two are lined up. Mostly
-   registers: the game keeps gBrowserState in v1 and gBrowserWork in t1 across the whole test, this draft in a1 and t0.
-   A state pointer local at the top made it worse (fable-3). */
+#ifdef NON_MATCHING /* DlgPointer_Draw: 499 instructions for 500, 14 aligned differences in File 1, 18 in File 2 (84
+   and 88 before; nm-3, 24 Dec: `target` set after the width test, not before it, freed the registers of the whole
+   function). Left: the original reads the object again for the width and the height (t3, its address built with
+   lui/ori as a full 0x5FFC0 offset, not folded into the load), and the x and y through the loop's own read (v1).
+   No change or worse: target first as in MH2 (16), target after x's test (16), the object as
+   `*(gBrowserWork->pageObj + i)` (84, 138), a state pointer local (84 to 304; fable-3 too). */
 #define PAGE_OBJ(i) ((BrowserObj *)gBrowserWork->pageObj[i])
 /* Draws the pointer, or the focus. Nothing on a plain page, nor while the browser's first page is requested, parsed
    or fading in. Without a free pointer the focused object's frame pulses. With one, the pointer is tested against
@@ -547,10 +550,10 @@ void DlgPointer_Draw(BrowserObj *obj) {
                     if (pointerX < x) {
                         continue;
                     }
-                    target = PAGE_OBJ(i);
-                    if (!(pointerX <= target->w + x)) {
+                    if (!(pointerX <= PAGE_OBJ(i)->w + x)) {
                         continue;
                     }
+                    target = PAGE_OBJ(i);
                     y = PAGE_OBJ(i)->y - (f32)gBrowserState->y;
                     pointerY = gBrowserSub->cursorY;
                     if (pointerY <= y) {

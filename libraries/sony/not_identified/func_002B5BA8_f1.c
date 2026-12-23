@@ -40,7 +40,7 @@ extern TH D_00506B60;
 
 extern int SignalSema(int);
 
-extern void func_002BC7C8(void);
+extern int func_002BC7C8(void); /* returns WaitSema's result (it tail-calls WaitSema) */
 
 extern int _sceMcFatGetInfo(int, int);
 
@@ -74,9 +74,13 @@ extern int _sceMcCoreWritePage(int, int, int, int);
 
 extern void Libc_Strcpy(char *, char *);
 
-#ifdef NON_MATCHING /* basic_thread: 13 words off (same length), saved registers in another order: it matched only with
-   the switch index pinned to v0 and seven empty asm statements that lengthen the loop for the register allocator (from
-   the Syphon Filter donor) */
+#ifdef NON_MATCHING /* basic_thread: 7 words off (same length): &info.b and %hi(D_00506B60) swap s2 and s3. Syphon
+   Filter's donor matched only with the switch index pinned to v0 and seven empty asm statements that lengthen the loop
+   for the register allocator. Draft note (nm-1, 2026-12-24): declaring the wait function int, as it is (it tail-calls
+   WaitSema), puts the switch index in v0 (13 -> 7). Left: global-alloc ranks the hoisted &info.b below
+   %hi(D_00506B60) (its set comes earlier in the preheader); tried op outside the loop, unsigned op, while (1),
+   do-while, switch on D_00506640.op with the cases + 2, Info inside the loop or the case, e->b before e->a (15),
+   15 flags: none closer. */
 // src: SYPHON src/lib/func_002B5BA8.c basic_thread
 void basic_thread(void)  {
     Info info;
