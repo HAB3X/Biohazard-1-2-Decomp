@@ -1,6 +1,6 @@
 # File 1: functions that are left
 
-441 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+438 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -59,11 +59,11 @@ One folder or file per enemy, and what they share.
 | `func_006C4EE0` | `game` 006C4EE0 | 161 | [thanatos_count_apart_frames.c](../../src/game/enemies/thanatos/thanatos_count_apart_frames.c) | Called by Thanatos\_WanderStep, Thanatos\_WaitStep, func\_006C15C0. Calls Enemy\_IsRunByThisMachine, Thanatos\_GetRoomFloorBand, flGetHierarchySI |
 | `follow_resolved_record_destination_with_periodic_dynamic_probe_and_route_refresh` | `game` 0066A080 | 173 | [zombie_hidden_waits_f1.c](../../src/game/enemies/zombie/zombie_hidden_waits_f1.c) | Its name says: follow resolved record destination with periodic dynamic probe and route refresh |
 | `GiantBee_SetStepTimers` | `game` 006979D0 | 174 | [draft](../../src/game/enemies/giant_bee/giant_bee_actions.c#L60) | Sets the wait (timer1) and the heading to keep that each step of action 1 starts with |
-| `steer_actor_61c3e0_away_from_surface_boundaries_or_segments_candidate` | `game` 005F1D90 | 176 | [licker_steps_f1.c](../../src/game/enemies/licker/licker_steps_f1.c) | Its name says: steer actor 61c3e0 away from surface boundaries or segments |
+| `steer_actor_61c3e0_away_from_surface_boundaries_or_segments_candidate` | `game` 005F1D90 | 176 | [licker_follow_surface.c](../../src/game/enemies/licker/licker_follow_surface.c) | Its name says: steer actor 61c3e0 away from surface boundaries or segments |
 | `Zombie_WaitForEventThenLeave` | `game` 00672060 | 179 | [draft](../../src/game/enemies/zombie/zombie.c#L933) | An enemy waiting for event flag 0xBB1 (in its own time, 0xBB2 tenths of a second): it idles (motion 0x58 from a random frame) until the flag is set, then starts motion 0x25 or 0x10 (or, in step 2, ... |
 | `Char_FindAimTarget` | `game` 0062D3B0 | 188 | [draft](../../src/game/enemies/scissortail/aim_target_f1.c#L19) | Aims at the nearest enemy o can see within range, ahead of it and at about its height, and returns it (0: none) |
 | `Licker_KnockedOffSurfaceStep` | `game` 005EE5B0 | 191 | [draft](../../src/game/enemies/licker/licker_steps_f1.c#L414) | Action 3, step 3 |
-| `func_0062A8A0` | `game` 0062A8A0 | 192 | [scissortail_set_action.c](../../src/game/enemies/scissortail/scissortail_set_action.c) | Called by Scissortail\_WalkRoute, chase\_target\_using\_motion8\_route\_goal, chase\_target\_using\_motion9\_route\_goal. Calls Grid\_ShortenSegment, heading\_to\_target\_aligned, S16\_ClampAbs |
+| `func_0062A8A0` | `game` 0062A8A0 | 192 | [scissortail_follow_surface.c](../../src/game/enemies/scissortail/scissortail_follow_surface.c) | Called by Scissortail\_WalkRoute, chase\_target\_using\_motion8\_route\_goal, chase\_target\_using\_motion9\_route\_goal. Calls Grid\_ShortenSegment, heading\_to\_target\_aligned, S16\_ClampAbs |
 | `delay_hidden_interaction_restore_then_replay_directional_walk_until_duration_expiry` | `game` 00671430 | 192 | [zombie_hidden_waits_f1.c](../../src/game/enemies/zombie/zombie_hidden_waits_f1.c) | Its name says: delay hidden interaction restore then replay directional walk until duration expiry |
 | `Moth_StayOutsideWalls` | `game` 005CCA50 | 195 | [draft](../../src/game/enemies/giant_moth/moth_f1.c#L1455) | In scenario 0x23, room 0x18, pushes the moth back out when its step crossed one of three fixed walls |
 | `retain_top_four_target_scores_and_emit_compact_rank_words_candidate` | `game` 0060EB40 | 196 | [common_update.c](../../src/game/enemies/common_update/common_update.c) | Its name says: retain top four target scores and emit compact rank words |
@@ -84,7 +84,7 @@ One folder or file per enemy, and what they share.
 | `probe_actor_61c3e0_forward_surface_transition_and_reposition_candidate` | `game` 005F11F0 | 234 | [licker_steps_f1.c](../../src/game/enemies/licker/licker_steps_f1.c) | Its name says: probe actor 61c3e0 forward surface transition and reposition |
 | `func_0062CF10` | `game` 0062CF10 | 236 | [scissortail_f1.c](../../src/game/enemies/scissortail/scissortail_f1.c) | Called by Char\_UpdateHeldItem. Calls Player\_StartVibration, construct\_positioned\_dual\_pool\_transient, dispatch\_nine\_contact\_effect\_styles\_and\_construct\_resource\_children\_candidate |
 | `Thanatos_Init` | `game` 006BEE80 | 238 | [thanatos_f1.c](../../src/game/enemies/thanatos/thanatos_f1.c) | Its name says: Thanatos Init |
-| `func_00659040` | `game` 00659040 | 243 | [g_mutant_pattern_choice.c](../../src/game/enemies/g_mutant/g_mutant_pattern_choice.c) | Called by func\_00655B10. Calls Model\_SetPartRotation |
+| `func_00659040` | `game` 00659040 | 243 | [g_mutant_swell_joints.c](../../src/game/enemies/g_mutant/g_mutant_swell_joints.c) | Called by func\_00655B10. Calls Model\_SetPartRotation |
 | `func_00673DB0` | `game` 00673DB0 | 252 | [zombie_chase_and_grab_hold_f1.c](../../src/game/enemies/zombie/zombie_chase_and_grab_hold_f1.c) | Calls Actor\_RotateVector, Zone\_Trigger, Enemy\_EnterAction |
 | `func_00626880` | `game` 00626880 | 256 | [scissortail_dispatch.c](../../src/game/enemies/scissortail/scissortail_dispatch.c) | Calls Scissortail\_StartMotion, Actor\_AdvanceMotionTracks, Actor\_SetTrackRestartMarks |
 | `func_005D5C20` | `game` 005D5C20 | 272 | [dog_action_dispatchers.c](../../src/game/enemies/dog/dog_action_dispatchers.c) | Calls Dog\_ChangeMotion, Sound\_StartFromBank, Actor\_AdvanceMotionTracks |
@@ -125,11 +125,8 @@ One folder or file per enemy, and what they share.
 | `update_paired_opposite_yaw_joint_alignment_then_recoil_and_directional_release_candidate` | `game` 00615080 | 495 | [common_update.c](../../src/game/enemies/common_update/common_update.c) | Its name says: update paired opposite yaw joint alignment then recoil and directional release |
 | `func_00612710` | `game` 00612710 | 503 | [common_update.c](../../src/game/enemies/common_update/common_update.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Char\_StartMotion |
 | `update_paired_timed_turn_wait62_response_with_three_release_branches_candidate` | `game` 00613AD0 | 504 | [common_update.c](../../src/game/enemies/common_update/common_update.c) | Its name says: update paired timed turn wait62 response with three release branches |
-| `probe_actor_61c3e0_surface_basis_boundaries_and_three_segment_continuation_candidate` | `game` 005F15A0 | 506 | [licker_steps_f1.c](../../src/game/enemies/licker/licker_steps_f1.c) | Its name says: probe actor 61c3e0 surface basis boundaries and three segment continuation |
 | `update_paired_directional_health_escape_and_terminal_motion_variants_candidate` | `game` 00618750 | 515 | [common_update.c](../../src/game/enemies/common_update/common_update.c) | Its name says: update paired directional health escape and terminal motion variants |
-| `func_00658830` | `game` 00658830 | 515 | [g_mutant_pattern_choice.c](../../src/game/enemies/g_mutant/g_mutant_pattern_choice.c) | Called by func\_00655B10 |
 | `func_006178C0` | `game` 006178C0 | 523 | [common_update.c](../../src/game/enemies/common_update/common_update.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Char\_StartMotion |
-| `func_00629F70` | `game` 00629F70 | 588 | [scissortail_set_action.c](../../src/game/enemies/scissortail/scissortail_set_action.c) | Called by Scissortail\_Update. Calls Scissortail\_BuildMatrixAndMove, Scissortail\_CheckSideWall, Grid\_ShortenSegment |
 | `func_006110B0` | `game` 006110B0 | 691 | [common_update.c](../../src/game/enemies/common_update/common_update.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Char\_StartMotion |
 | `func_006168B0` | `game` 006168B0 | 738 | [common_update.c](../../src/game/enemies/common_update/common_update.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, classify\_actor\_state\_tuple\_for\_snapshot\_policy\_candidate |
 | `func_00615CC0` | `game` 00615CC0 | 763 | [common_update.c](../../src/game/enemies/common_update/common_update.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Char\_StartMotion |

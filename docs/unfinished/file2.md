@@ -1,6 +1,6 @@
 # File 2: functions that are left
 
-1,152 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+1,149 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -165,7 +165,7 @@ One folder or file per enemy, and what they share.
 | `TentacleTip_PickAttachNode` | `game` 005BCF40 | 178 | [the other game's C](../../src/game/enemies/tentacle_tip/shared_actions.c#L329) | Picks the nearest unoccupied gTentacleAttachNodes attachment node on t->target and claims it |
 | `Zombie_WaitForEventThenLeave` | `game` 006807E0 | 179 | [draft](../../src/game/enemies/zombie/zombie.c#L933) | An enemy waiting for event flag 0xBB1 (in its own time, 0xBB2 tenths of a second): it idles (motion 0x58 from a random frame) until the flag is set, then starts motion 0x25 or 0x10 (or, in step 2, ... |
 | `func_0069F110` | `game` 0069F110 | 179 | [caterpillar_wait_and_hurt_f2.c](../../src/game/enemies/caterpillar/caterpillar_wait_and_hurt_f2.c) | Called by func\_006985B0. Calls Caterpillar\_CanGoForPlayer, Model\_SetBoneAngles |
-| `func_005FE090` | `game` 005FE090 | 181 | [licker_steps_f2.c](../../src/game/enemies/licker/licker_steps_f2.c) | Called by Licker\_WalkRouteStep, Licker\_ChaseWalkStep, Licker\_ChaseRunStep. Calls Grid\_ShortenSegment, Licker\_GetHeadingToPoint, S16\_ClampAbs |
+| `func_005FE090` | `game` 005FE090 | 181 | [licker_follow_surface.c](../../src/game/enemies/licker/licker_follow_surface.c) | Called by Licker\_WalkRouteStep, Licker\_ChaseWalkStep, Licker\_ChaseRunStep. Calls Grid\_ShortenSegment, Licker\_GetHeadingToPoint, S16\_ClampAbs |
 | `func_0069CDF0` | `game` 0069CDF0 | 182 | [caterpillar_f2.c](../../src/game/enemies/caterpillar/caterpillar_f2.c) | Calls Caterpillar\_SetMotion, Actor\_ClearTrackRestartMarks, Actor\_AdvanceMotionTracks |
 | `func_005E8020` | `game` 005E8020 | 185 | [zombie_f2.c](../../src/game/enemies/zombie/zombie_f2.c) | Calls Actor\_SetTrackRestartMarks, Enemy\_TurnYawLimited, Actor\_AdvanceMotionTracks |
 | `Enemy_PickBestPlayer` | `game` 00612410 | 185 | [targeting.c](../../src/game/enemies/targeting/targeting.c) | As in the other game: Picks a player target in t->unkBB6 order, or locks onto a close unflagged player when unkC32 is 0 |
@@ -182,7 +182,7 @@ One folder or file per enemy, and what they share.
 | `Dog_PitchToSlope` | `game` 005DEF10 | 198 | [dog_f2.c](../../src/game/enemies/dog/dog_f2.c) | As in the other game: Pitches rot[0] to the floor's slope 60 units ahead while the dog moves |
 | `func_00604870` | `game` 00612AE0 | 198 | [targeting_interest_and_waits.c](../../src/game/enemies/targeting/targeting_interest_and_waits.c) | Called by Enemy\_UpdatePlayerInterest. Calls func\_00612FE0, func\_00612E00, func\_00613180 |
 | `func_005EC680` | `game` 005EC680 | 199 | [alpha_hunter_door_and_stagger.c](../../src/game/enemies/alpha_hunter/alpha_hunter_door_and_stagger.c) | Calls AlphaHunter\_ChangeMotionF2, Actor\_AdvanceMotionTracks, AlphaHunter\_ChangeAction |
-| `func_0062FA30` | `game` 0062FA30 | 199 | [licker_steps_f2.c](../../src/game/enemies/licker/licker_steps_f2.c) | Called by Scissortail\_WalkRoute, Enemy\_FlyChaseA, Enemy\_FlyChaseB. Calls Grid\_ShortenSegment, heading\_to\_target\_aligned, S16\_ClampAbs |
+| `func_0062FA30` | `game` 0062FA30 | 199 | [scissortail_follow_surface.c](../../src/game/enemies/scissortail/scissortail_follow_surface.c) | Called by Scissortail\_WalkRoute, Enemy\_FlyChaseA, Enemy\_FlyChaseB. Calls Grid\_ShortenSegment, heading\_to\_target\_aligned, S16\_ClampAbs |
 | `func_006F04C0` | `game` 006F04C0 | 199 | [common_update.c](../../src/game/enemies/common_update/common_update.c) | Called by Enemy\_WriteRouteMsg59, Enemy\_WritePlaceActionMsg60, Enemy\_WriteTargetActionMsg87 |
 | `configure_actor_motion_with_node_layout_admission_candidate` | `game` 005A3D70 | 200 | [motion_change.c](../../src/game/enemies/common/motion_change.c) | Its name says: configure actor motion with node layout admission |
 | `func_0069E9E0` | `game` 0069E9E0 | 200 | [caterpillar_f2.c](../../src/game/enemies/caterpillar/caterpillar_f2.c) | Called by Caterpillar\_WaitThenAppear, Caterpillar\_WaitThenRaise, Caterpillar\_WaitBeforeNextMove. Calls Caterpillar\_IsRoomOwner, Caterpillar\_SetGoalToNearestNode, Caterpillar\_TryCloseAttack |
@@ -193,7 +193,7 @@ One folder or file per enemy, and what they share.
 | `func_0069FB20` | `game` 0069FB20 | 212 | [caterpillar_f2.c](../../src/game/enemies/caterpillar/caterpillar_f2.c) | Called by func\_006985B0. Calls Model\_SetPartRotation |
 | `func_006AF830` | `game` 006AF830 | 212 | [giant_spider.c](../../src/game/enemies/giant_spider/giant_spider.c) | Called by func\_006ACB10. Calls Enemy\_FindAttacker, Enemy\_GetPlayerAngleFromFacing, Player\_ClearFrameCounterD2C |
 | `GammaHunter_StepSwallowPull` | `game` 00580000 | 214 | [the other game's C](../../src/game/enemies/gamma_hunter/actions.c#L292) | Action 2, step 2 |
-| `func_0062EDA0` | `game` 0062EDA0 | 215 | [licker_steps_f2.c](../../src/game/enemies/licker/licker_steps_f2.c) | Called by func\_00629A80. Calls Grid\_ShortenSegment, Scissortail\_CheckSideWall, Licker\_BuildMatrixAndMoveB |
+| `func_0062EDA0` | `game` 0062EDA0 | 215 | [scissortail_set_action.c](../../src/game/enemies/scissortail/scissortail_set_action.c) | Called by func\_00629A80. Calls Grid\_ShortenSegment, Scissortail\_CheckSideWall, Scissortail\_BuildMatrixAndMove |
 | `func_006B0F80` | `game` 006B0F80 | 217 | [giant_spider_f2.c](../../src/game/enemies/giant_spider/giant_spider_f2.c) | Called by func\_006ACB10. Calls Coll\_GetFloorHeight |
 | `func_00683880` | `game` 00683880 | 219 | [zombie_f2.c](../../src/game/enemies/zombie/zombie_f2.c) | Calls Actor\_StartFollowEffect, create\_three\_model\_works, read\_zone\_link\_endpoint |
 | `func_0069B1C0` | `game` 0069B1C0 | 220 | [caterpillar_f2.c](../../src/game/enemies/caterpillar/caterpillar_f2.c) | Calls Caterpillar\_SetMotion, Actor\_AdvanceMotionTracks, Actor\_ClearTrackRestartMarks |
@@ -208,7 +208,7 @@ One folder or file per enemy, and what they share.
 | `func_0062E6E0` | `game` 0062E6E0 | 236 | [scissortail_set_action.c](../../src/game/enemies/scissortail/scissortail_set_action.c) | Called by func\_00629A80. Calls Enemy\_FindAttacker, Player\_ClearFrameCounterD2C, Enemy\_ApplyHitDamage |
 | `func_005FD4D0` | `game` 005FD4D0 | 238 | [licker_steps_f2.c](../../src/game/enemies/licker/licker_steps_f2.c) | Called by func\_005F8070. Calls Grid\_ShortenSegment, Licker\_BuildMatrixAndMove |
 | `func_006825F0` | `game` 006825F0 | 242 | [zombie_enemy45_f2.c](../../src/game/enemies/zombie/zombie_enemy45_f2.c) | Calls Zombie\_SetMotion, Actor\_AdvanceMotionTracks, Effect\_SpawnGlint |
-| `func_00659040` | `game` 0066A440 | 243 | [g_mutant_set_motion_f2.c](../../src/game/enemies/g_mutant/g_mutant_set_motion_f2.c) | Called by func\_00666FE0. Calls Model\_SetPartRotation |
+| `func_00659040` | `game` 0066A440 | 243 | [g_mutant_swell_joints.c](../../src/game/enemies/g_mutant/g_mutant_swell_joints.c) | Called by func\_00666FE0. Calls Model\_SetPartRotation |
 | `func_0067D020` | `game` 0067D020 | 243 | [zombie_f2.c](../../src/game/enemies/zombie/zombie_f2.c) | Calls Enemy\_ForgetTargets, Zombie\_SetMotionBlend, Zombie\_SetMotion |
 | `func_0067D4E0` | `game` 0067D4E0 | 244 | [zombie_steps.c](../../src/game/enemies/zombie/zombie_steps.c) | Calls Enemy\_ForgetTargets, Zombie\_SetMotionBlend, Zombie\_SetMotion |
 | `func_005DB5B0` | `game` 005DB5B0 | 247 | [dog.c](../../src/game/enemies/dog/dog.c) | Calls Dog\_ChangeMotion, Actor\_SetTrackRestartMarks, Enemy\_UpdateChaseGoal |
@@ -249,12 +249,9 @@ One folder or file per enemy, and what they share.
 | `func_0061BC80` | `game` 0061BC80 | 493 | [common_update_f2.c](../../src/game/enemies/common_update/common_update_f2.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Char\_StartMotion |
 | `func_00699BD0` | `game` 00699BD0 | 495 | [caterpillar_f2.c](../../src/game/enemies/caterpillar/caterpillar_f2.c) | Calls Caterpillar\_TryCloseAttack, Caterpillar\_TryMoveAtTarget, Caterpillar\_FindPlayerToCatch |
 | `func_0061AF90` | `game` 0061AF90 | 499 | [common_update_f2.c](../../src/game/enemies/common_update/common_update_f2.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Char\_StartMotion |
-| `func_005FD890` | `game` 005FD890 | 510 | [licker_steps_f2.c](../../src/game/enemies/licker/licker_steps_f2.c) | Called by func\_005F8070. Calls Licker\_BuildMatrixAndMove, Grid\_ShortenSegment, Enemy\_ForgetTargets |
 | `func_005EF370` | `game` 005EF370 | 512 | [alpha_hunter_steps_f2.c](../../src/game/enemies/alpha_hunter/alpha_hunter_steps_f2.c) | Calls AlphaHunter\_ChangeMotionNoBlendF2, read\_zone\_link\_endpoint, Char\_StartDoorOrPose |
 | `func_0061E660` | `game` 0061E660 | 512 | [common_update_f2.c](../../src/game/enemies/common_update/common_update_f2.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Char\_StartMotion |
-| `func_00658830` | `game` 00669C30 | 515 | [g_mutant_set_motion_f2.c](../../src/game/enemies/g_mutant/g_mutant_set_motion_f2.c) | Called by func\_00666FE0 |
 | `func_0069BB50` | `game` 0069BB50 | 526 | [caterpillar_wait_and_hurt_f2.c](../../src/game/enemies/caterpillar/caterpillar_wait_and_hurt_f2.c) | Calls Caterpillar\_IsRoomOwner, Enemy\_IsInView, Nav\_NeighbourToward |
-| `func_0062F100` | `game` 0062F100 | 588 | [licker_steps_f2.c](../../src/game/enemies/licker/licker_steps_f2.c) | Called by func\_00629A80. Calls Licker\_BuildMatrixAndMoveB, Scissortail\_CheckSideWall, Grid\_ShortenSegment |
 | `func_0069FE70` | `game` 0069FE70 | 598 | [caterpillar_f2.c](../../src/game/enemies/caterpillar/caterpillar_f2.c) | Called by func\_006985B0. Calls Char\_FindFloor, Actor\_RotateVector |
 | `func_0061EE60` | `game` 0061EE60 | 660 | [common_update_f2.c](../../src/game/enemies/common_update/common_update_f2.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Char\_StartMotion |
 | `func_00619180` | `game` 00619180 | 689 | [common_update_f2.c](../../src/game/enemies/common_update/common_update_f2.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Char\_StartMotion |

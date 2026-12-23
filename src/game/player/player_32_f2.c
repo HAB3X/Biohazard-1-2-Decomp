@@ -36,7 +36,7 @@ void func_00562600(ActorF2 *a);
 void func_0056A380(ActorF2 *a);
 void func_0058D640(Thing *t);
 void Enemy_RollStepTimer(Actor *a);
-void Licker_BuildMatrixAndMoveB(Actor6c *a);
+void Scissortail_BuildMatrixAndMove(Actor6c *a);
 void *Npc_FindInUseByModel(s32 n, s32 a);
 void Char_SaveStart(ActorF2 *a);
 void Char_SendUpdate(ActorF2 *a, s32 kind);
@@ -345,7 +345,7 @@ void func_00630E60(Actor6c *a) {
         a->pos80[2] = a->pos[2];
     }
     Quat_AlignToAxis((f32 *)a->unkD30, (f32 *)a->unkD18, a->unkBBB);
-    Licker_BuildMatrixAndMoveB(a);
+    Scissortail_BuildMatrixAndMove(a);
 }
 
 /* Puts the actor in action 1, step 0xC.

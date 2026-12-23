@@ -6139,7 +6139,7 @@ f2	game	func_005FD890	510	Capcom	5	GH god-hand-decomp/src/cod/0023d7d0.c:cEm00_i
 f2	game	func_005FD890	510	twin	1	f1:game:GiantSpider_FollowSurfaceEdge	0.46	shape 0.63 (467 instructions); calls 0.73
 f2	game	func_005FD890	510	twin	2	f2:game:GiantSpider_FollowSurfaceEdge	0.46	shape 0.63 (467 instructions); calls 0.73
 f2	game	func_005FD890	510	twin	3	f1:game:GiantBee_FollowSurfaceEdge	0.45	shape 0.60 (409 instructions); calls 0.73
-f2	game	func_005FD890	510	other game	1	f1:game:probe_actor_61c3e0_surface_basis_boundaries_and_three_segment_continuation_candidate (not C)	0.77	shape 0.97 (506 instructions); calls 0.90; consts 1.00
+f2	game	func_005FD890	510	other game	1	f1:game:Licker_FollowSurfaceEdge (not C)	0.77	shape 0.97 (506 instructions); calls 0.90; consts 1.00
 f2	game	func_005FE090	181	MH	1	MH2 mh2-decomp/src/sub_main/area_draw.c:SoundObj_Run	0.14	shape 0.09 (257/290 instructions); consts 1.00
 f2	game	func_005FE090	181	MH	2	MH2 mh2-decomp/src/game/monster_effects.c:MonsterFx_DrawChain	0.13	shape 0.07 (426/449 instructions); consts 1.00
 f2	game	func_005FE090	181	MH	3	MH1 mh1-xbox/src/game/em/em01_ai01.c:em_atk11_0056E160	0.13	shape 0.06 (333/354 instructions); consts 1.00
@@ -7237,7 +7237,7 @@ f2	game	func_0062F100	588	Capcom	5	GH god-hand-decomp/src/cod/00254450.c:cEm00_h
 f2	game	func_0062F100	588	twin	1	f1:game:GiantSpider_FollowSurfaceEdge	0.41	shape 0.57 (467 instructions); calls 0.60
 f2	game	func_0062F100	588	twin	2	f2:game:GiantSpider_FollowSurfaceEdge	0.41	shape 0.57 (467 instructions); calls 0.60
 f2	game	func_0062F100	588	twin	3	f1:game:GiantBee_FollowSurfaceEdge	0.38	shape 0.51 (409 instructions); calls 0.60
-f2	game	func_0062F100	588	other game	1	f1:game:func_00629F70 (not C)	0.78	shape 0.99 (588 instructions); calls 0.91; consts 1.00
+f2	game	func_0062F100	588	other game	1	f1:game:Scissortail_FollowSurfaceEdge (not C)	0.78	shape 0.99 (588 instructions); calls 0.91; consts 1.00
 f2	game	func_0062FA30	199	MH	1	MH2 mh2-decomp/src/game/monster_effects.c:MonsterFx_DrawChain	0.14	shape 0.07 (426/449 instructions); consts 1.00
 f2	game	func_0062FA30	199	MH	2	MH1 mh1-xbox/src/game/em/em17_demo.c:em_demo00_005DFDF0	0.13	shape 0.06 (560/573 instructions); consts 1.00
 f2	game	func_0062FA30	199	MH	3	MH1 mh1-xbox/src/game/em/em17_nm.c:em_demo00_005DFDF0	0.13	shape 0.06 (560/573 instructions); consts 1.00

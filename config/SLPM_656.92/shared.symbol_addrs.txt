@@ -7496,7 +7496,8 @@ D_00239E68 = 0x002492AC;
 D_00239E6C = 0x002492B0;
 // src: BEHAVIOUR the f32 -1.8 in the disc's data (0xBFE66666); the falling crows, bee and caterpillar take it as their acceleration (read-names)
 kMinusOnePointEight = 0x002492B4;
-D_00239E30 = 0x002492D8;
+// src: BEHAVIOUR the f32 used in place of a sine of exactly 1 before flArcSin
+kAlmostOne = 0x002492D8;
 D_00239E3C = 0x002492E4;
 D_00239E44 = 0x002492E8;
 D_00239E58 = 0x002492EC;

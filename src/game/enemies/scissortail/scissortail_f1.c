@@ -138,7 +138,7 @@ void Scissortail_Update(Thing *t) {
             func_00629C30(t);
             break;
         case 1:
-            func_00629F70(t);
+            Scissortail_FollowSurfaceEdge(t);
             break;
         }
     }
@@ -383,7 +383,7 @@ void Scissortail_PickVariant(Thing *t) {
 /* Looks for a wall a quarter turn to one side of yaw. When there is one it starts step 8 of action 1 (from steps 4 to
    8) or step 3, turning to the other side, and returns 1.
    File 1 only. */
-s32 Scissortail_CheckSideWall(Thing *t, s32 yaw, s8 side) {
+s32 Scissortail_CheckSideWall(Thing *t, s16 yaw, s8 side) {
     s32 kind;
     Vec3 dir = D_006DE7B0;
     f32 hit[3];
@@ -392,9 +392,9 @@ s32 Scissortail_CheckSideWall(Thing *t, s32 yaw, s8 side) {
 
     Vec3_Scale(&dir.x, &dir.x, t->scale[2]);
     if (side == 0) {
-        angle = (s16)((s16)yaw + 0x4000);
+        angle = (s16)(yaw + 0x4000);
     } else {
-        angle = (s16)((s16)yaw - 0x4000);
+        angle = (s16)(yaw - 0x4000);
     }
     /* match: the angle is narrowed to 16 bits here as well, both signed and unsigned. */
     flvecRotY(&dir.x, kTwoPi * (f32)(s32)(u16)(s16)angle / 65536.0f);

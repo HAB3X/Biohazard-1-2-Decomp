@@ -3608,8 +3608,6 @@ Licker_PickStepVariant = 0x005F0730; // type:func
 // src: COMMUNITY unverified community label (high)
 probe_actor_61c3e0_forward_surface_transition_and_reposition_candidate = 0x005F11F0; // type:func
 // src: COMMUNITY unverified community label (high)
-probe_actor_61c3e0_surface_basis_boundaries_and_three_segment_continuation_candidate = 0x005F15A0; // type:func
-// src: COMMUNITY unverified community label (high)
 steer_actor_61c3e0_away_from_surface_boundaries_or_segments_candidate = 0x005F1D90; // type:func
 // src: BEHAVIOUR Looks for a surface to hold on to: casts four short lines out from the licker (by the table), keeps the nearest wall, floor or ceiling hit, and returns how far it must turn to face it.
 Licker_ProbeSurfaces = 0x005F2050; // type:func
@@ -9148,3 +9146,15 @@ Effect_SpawnCeilingDebris = 0x005AF150; // type:func
 Msg_ReadEventFile = 0x005C08C0; // type:func
 // src: BEHAVIOUR answers a hit on the alpha hunter (AlphaHunter_Update calls it while a hit is pending), like Crow_TakeHit
 AlphaHunter_TakeHit = 0x005E31F0; // type:func
+// src: BEHAVIOUR runs one joint's scale tracks (D_006DF170) by a frame and scales its bone; run for each of the 22 joints
+GMutant_SwellJoint = 0x00658830; // type:func
+// src: BEHAVIOUR like GiantSpider_FollowSurfaceEdge, for the scissortail: turns by an eighth at slanted corners
+Scissortail_FollowSurfaceEdge = 0x00629F70; // type:func
+// src: BEHAVIOUR like GiantSpider_FollowSurfaceEdge, for the licker, also crawling sideways (motions 10 and 11)
+Licker_FollowSurfaceEdge = 0x005F15A0; // type:func
+// src: BEHAVIOUR the 22 joints' scale state that GMutant_SwellJoint moves on
+gGMutantJointScales = 0x00710100;
+// src: BEHAVIOUR each scaled joint's track group and bone, read by GMutant_SwellJoint
+gGMutantScaleJoints = 0x006E06A0;
+// src: BEHAVIOUR the frames each joint waits before it starts to swell
+gGMutantScaleDelays = 0x006E06D0;

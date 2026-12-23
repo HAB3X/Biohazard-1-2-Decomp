@@ -127,7 +127,7 @@ extern u8 gFrameStep;               /* frames per game frame (1, or 2 at 30 fps)
 extern f32 gEnemySpeeds[][3];         /* per speed row (Enemy.speedRow): its three speeds */
 extern EnemySet gEnemySets[];       /* the scenario's enemy sets */
 extern s32 D_0048FE74[];            /* (File 2) scene flags */
-extern f32 D_00239E30;
+extern f32 kAlmostOne;
 extern f32 D_00239E14;
 extern f32 D_00239E58;
 extern f32 D_00239D7C;

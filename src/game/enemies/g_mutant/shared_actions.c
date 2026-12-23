@@ -76,7 +76,7 @@ void GMutant_Init(Thing *t) {
     g->swayB = 0;
     memset(t->prevAct, 0, 4);
     memset(t->unkC, 0, 8);
-    memset(D_00710100, 0, 0x528);
+    memset(gGMutantJointScales, 0, 0x528);
     g->timerReload = D_0071A060[t->set].setDelay;
     g->timerReload *= 60;
     g->timerReload /= gFrameStep;
@@ -572,7 +572,7 @@ void GMutant_RunPendingCues(Thing *t) {
 
     if (g->cueMask & 1) {
         Shot_CreateSilent(
-            (DrawObjFull *)t, t->mtx, ((GMutantModelView *)t->model)->presetBase + 12, t->rot, VER(6, 2), 0);
+            (DrawObjFull *)t, t->mtx, ((GMutantModelView *)t->model)->bones[59]->world[3], t->rot, VER(6, 2), 0);
         g->cueValue = 2;
         g->burstTicks = 2 / gFrameStep;
         if ((g->cueMask ^= 1) == 0) {
@@ -593,8 +593,8 @@ void GMutant_RunPendingCues(Thing *t) {
     }
     if (g->cueMask & 4) {
         idx = D_0023AD08[g->scaleGroup];
-        D_00710100[idx].stopFlag = 1;
-        D_00710100[idx].stepIdx = 0;
+        gGMutantJointScales[idx].stopFlag = 1;
+        gGMutantJointScales[idx].stepIdx = 0;
         Geom_PitchAndHeadingTo((s16 *)tmp, gPlayers[g->hitPlayerIdx].pos, t->pos, 1);
         g->hitCountA = 0x1C;
         g->hitCountB = 0x1C;

@@ -1193,8 +1193,8 @@ Enemy_RunFallAction = 0x006F4440; // type:func
 Enemy_RunFadeOutAction = 0x00657BE0; // type:func
 // src: BEHAVIOUR the idle steps of Crow_IdleLookout with motion 5 or 0x1B at random
 Enemy_IdleRandomMotion = 0x006F3760; // type:func
-// src: BEHAVIOUR the same code as Licker_BuildMatrixAndMove: the original keeps two copies
-Licker_BuildMatrixAndMoveB = 0x0062ECA0; // type:func
+// src: TWIN File 1's Scissortail_BuildMatrixAndMove (0x00629B30): the same code as Licker_BuildMatrixAndMove
+Scissortail_BuildMatrixAndMove = 0x0062ECA0; // type:func
 // src: BEHAVIOUR Room_FinishLoading calls it where File 1 calls Placement_CreateRoomEnemies; runs func_00696610, then lists the active enemies
 Placement_SetUpRoomEnemies = 0x006965E0; // type:func
 // src: BEHAVIOUR the holding step of Zombie_GrabHold for the grab Zombie_SecondGrabConnect starts
@@ -1929,3 +1929,7 @@ GamePhase_PlayMessage = 0x005CF640; // type:func
 Licker_PitchToSlopeF2 = 0x005FE700; // type:func
 D_0070EF90 = 0x00756A40;
 Vec3_ZeroTinyParts = 0x00343810; // type:func
+// src: TWIN File 1's Scissortail_FollowSurfaceEdge (0x00629F70): only the first test and the turning step differ
+Scissortail_FollowSurfaceEdge = 0x0062F100; // type:func
+// src: TWIN File 1's Licker_FollowSurfaceEdge (0x005F15A0): a test added at the start, another turning step
+Licker_FollowSurfaceEdge = 0x005FD890; // type:func

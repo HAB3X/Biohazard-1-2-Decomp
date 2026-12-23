@@ -1983,7 +1983,8 @@ GMutant_ChooseNext = 0x00669920; // type:func
 GMutant_MoveByMotionStep = 0x00669A30; // type:func
 // src: BEHAVIOUR body: starts a motion with one variation's motion banks
 GMutant_SetMotion = 0x00669B60; // type:func
-func_00658830 = 0x00669C30; // type:func
+// src: BEHAVIOUR runs one joint's scale tracks (D_006DF170) by a frame and scales its bone; run for each of the 22 joints
+GMutant_SwellJoint = 0x00669C30; // type:func
 func_00659040 = 0x0066A440; // type:func
 // src: BEHAVIOUR steps through the eight motions of a stagger
 GMutant_NextStaggerMotion = 0x0066A810; // type:func
@@ -3430,9 +3431,11 @@ D_006E0550 = 0x007212B0;
 D_006E0570 = 0x007212D0;
 D_006E0580 = 0x007212E0;
 D_006E0670 = 0x007213D0;
-D_006E06A0 = 0x007213F0;
+// src: BEHAVIOUR each scaled joint's track group and bone, read by GMutant_SwellJoint
+gGMutantScaleJoints = 0x007213F0;
 D_006E06A1 = 0x007213F1;
-D_006E06D0 = 0x00721420;
+// src: BEHAVIOUR the frames each joint waits before it starts to swell
+gGMutantScaleDelays = 0x00721420;
 D_006E0710 = 0x00721460;
 D_006E0730 = 0x00721480;
 D_006E0750 = 0x007214A0;
@@ -3759,7 +3762,8 @@ D_0070F8B0 = 0x00757370;
 D_0070F8B4 = 0x00757374;
 // src: BEHAVIOUR player_3.c declares RoomActor[0x40]; Room_RegisterActor and the unregister and test functions walk it
 gRoomEntityRegistry = 0x007574B8;
-D_00710100 = 0x00757BC0;
+// src: BEHAVIOUR the 22 joints' scale state that GMutant_SwellJoint moves on
+gGMutantJointScales = 0x00757BC0;
 D_00710106 = 0x00757BC6;
 D_00710107 = 0x00757BC7;
 D_00710108 = 0x00757BC8;

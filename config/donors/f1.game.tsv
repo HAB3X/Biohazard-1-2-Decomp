@@ -3110,20 +3110,20 @@ f1	game	func_00629C30	208	twin	1	f1:game:Scissortail_ClingToWall	0.31	shape 0.35
 f1	game	func_00629C30	208	twin	2	f1:game:GiantSpider_TurnOntoWall	0.27	shape 0.32 (160 instructions); calls 0.53
 f1	game	func_00629C30	208	twin	3	f2:game:GiantSpider_TurnOntoWall	0.27	shape 0.32 (160 instructions); calls 0.53
 f1	game	func_00629C30	208	other game	1	f2:game:func_0062EDA0 (not C)	0.74	shape 0.95 (215 instructions); calls 0.80; consts 1.00
-f1	game	func_00629F70	588	MH	1	MH2 mh2-decomp/src/sub_main/cam_follow.c:CamFollow_Update	0.15	shape 0.09 (959/1006 instructions); consts 1.00
-f1	game	func_00629F70	588	MH	2	MH2 mh2-decomp/src/game/em_diablos.c:EmDiablos_Update	0.14	shape 0.07 (725/775 instructions); consts 1.00
-f1	game	func_00629F70	588	MH	3	MH1 mh1-xbox/src/game/em/em17_demo.c:em_demo00_005DFDF0	0.14	shape 0.07 (560/573 instructions); consts 1.00
-f1	game	func_00629F70	588	MH	4	MH1 mh1-xbox/src/game/em/em17_nm.c:em_demo00_005DFDF0	0.14	shape 0.07 (560/573 instructions); consts 1.00
-f1	game	func_00629F70	588	MH	5	MH2 mh2-decomp/src/lobby/drink_mug.c:DrinkMug_Step	0.14	shape 0.07 (911/966 instructions); consts 1.00
-f1	game	func_00629F70	588	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_002FA800.c:func_002FB250	0.12	shape 0.04 (185/214 instructions); consts 1.00
-f1	game	func_00629F70	588	Capcom	2	GH god-hand-decomp/src/cod/00216078.c:cEm00_moveFallSlide	0.12	shape 0.03 (439 instructions); consts 1.00
-f1	game	func_00629F70	588	Capcom	3	DMC3 dmc3-decomp/src/game/enemy/Em031.c:func_003B4E70	0.12	shape 0.03 (42/48 instructions); consts 1.00
-f1	game	func_00629F70	588	Capcom	4	GH god-hand-decomp/src/cod/00252070.c:func_00252070	0.12	shape 0.03 (1011 instructions); consts 1.00
-f1	game	func_00629F70	588	Capcom	5	GH god-hand-decomp/src/cod/00254450.c:cEm00_hitReaction	0.11	shape 0.02 (1246 instructions); consts 1.00
-f1	game	func_00629F70	588	twin	1	f1:game:GiantSpider_FollowSurfaceEdge	0.41	shape 0.57 (467 instructions); calls 0.61
-f1	game	func_00629F70	588	twin	2	f2:game:GiantSpider_FollowSurfaceEdge	0.41	shape 0.57 (467 instructions); calls 0.61
-f1	game	func_00629F70	588	twin	3	f1:game:GiantBee_FollowSurfaceEdge	0.38	shape 0.51 (409 instructions); calls 0.61
-f1	game	func_00629F70	588	other game	1	f2:game:func_0062F100 (not C)	0.78	shape 0.99 (588 instructions); calls 0.91; consts 1.00
+f1	game	Scissortail_FollowSurfaceEdge	588	MH	1	MH2 mh2-decomp/src/sub_main/cam_follow.c:CamFollow_Update	0.15	shape 0.09 (959/1006 instructions); consts 1.00
+f1	game	Scissortail_FollowSurfaceEdge	588	MH	2	MH2 mh2-decomp/src/game/em_diablos.c:EmDiablos_Update	0.14	shape 0.07 (725/775 instructions); consts 1.00
+f1	game	Scissortail_FollowSurfaceEdge	588	MH	3	MH1 mh1-xbox/src/game/em/em17_demo.c:em_demo00_005DFDF0	0.14	shape 0.07 (560/573 instructions); consts 1.00
+f1	game	Scissortail_FollowSurfaceEdge	588	MH	4	MH1 mh1-xbox/src/game/em/em17_nm.c:em_demo00_005DFDF0	0.14	shape 0.07 (560/573 instructions); consts 1.00
+f1	game	Scissortail_FollowSurfaceEdge	588	MH	5	MH2 mh2-decomp/src/lobby/drink_mug.c:DrinkMug_Step	0.14	shape 0.07 (911/966 instructions); consts 1.00
+f1	game	Scissortail_FollowSurfaceEdge	588	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_002FA800.c:func_002FB250	0.12	shape 0.04 (185/214 instructions); consts 1.00
+f1	game	Scissortail_FollowSurfaceEdge	588	Capcom	2	GH god-hand-decomp/src/cod/00216078.c:cEm00_moveFallSlide	0.12	shape 0.03 (439 instructions); consts 1.00
+f1	game	Scissortail_FollowSurfaceEdge	588	Capcom	3	DMC3 dmc3-decomp/src/game/enemy/Em031.c:func_003B4E70	0.12	shape 0.03 (42/48 instructions); consts 1.00
+f1	game	Scissortail_FollowSurfaceEdge	588	Capcom	4	GH god-hand-decomp/src/cod/00252070.c:func_00252070	0.12	shape 0.03 (1011 instructions); consts 1.00
+f1	game	Scissortail_FollowSurfaceEdge	588	Capcom	5	GH god-hand-decomp/src/cod/00254450.c:cEm00_hitReaction	0.11	shape 0.02 (1246 instructions); consts 1.00
+f1	game	Scissortail_FollowSurfaceEdge	588	twin	1	f1:game:GiantSpider_FollowSurfaceEdge	0.41	shape 0.57 (467 instructions); calls 0.61
+f1	game	Scissortail_FollowSurfaceEdge	588	twin	2	f2:game:GiantSpider_FollowSurfaceEdge	0.41	shape 0.57 (467 instructions); calls 0.61
+f1	game	Scissortail_FollowSurfaceEdge	588	twin	3	f1:game:GiantBee_FollowSurfaceEdge	0.38	shape 0.51 (409 instructions); calls 0.61
+f1	game	Scissortail_FollowSurfaceEdge	588	other game	1	f2:game:func_0062F100 (not C)	0.78	shape 0.99 (588 instructions); calls 0.91; consts 1.00
 f1	game	func_0062A8A0	192	MH	1	MH2 mh2-decomp/src/sub_main/area_draw.c:SoundObj_Run	0.15	shape 0.09 (257/290 instructions); consts 1.00
 f1	game	func_0062A8A0	192	MH	2	MH1 mh1-xbox/src/game/em/em01_ai01.c:em_atk11_0056E160	0.13	shape 0.07 (333/354 instructions); consts 1.00
 f1	game	func_0062A8A0	192	MH	3	MH1 mh1-xbox/src/game/em/em01_ai_nm.c:em_atk11_0056E160	0.13	shape 0.07 (333/354 instructions); consts 1.00
@@ -4103,20 +4103,20 @@ f1	game	probe_actor_61c3e0_forward_surface_transition_and_reposition_candidate	2
 f1	game	probe_actor_61c3e0_forward_surface_transition_and_reposition_candidate	234	twin	2	f2:game:GiantBee_TurnOntoWall	0.45	shape 0.59 (144 instructions); calls 0.79
 f1	game	probe_actor_61c3e0_forward_surface_transition_and_reposition_candidate	234	twin	3	f1:game:GiantSpider_TurnOntoWall	0.42	shape 0.53 (160 instructions); calls 0.79
 f1	game	probe_actor_61c3e0_forward_surface_transition_and_reposition_candidate	234	other game	1	f2:game:func_005FD4D0 (not C)	0.77	shape 0.94 (238 instructions); calls 1.00; consts 1.00
-f1	game	probe_actor_61c3e0_surface_basis_boundaries_and_three_segment_continuation_candidate	506	MH	1	MH2 mh2-decomp/src/sub_main/cam_follow.c:CamFollow_Update	0.14	shape 0.08 (959/1006 instructions); consts 1.00
-f1	game	probe_actor_61c3e0_surface_basis_boundaries_and_three_segment_continuation_candidate	506	MH	2	MH2 mh2-decomp/src/lobby/drink_mug.c:DrinkMug_Step	0.14	shape 0.08 (911/966 instructions); consts 1.00
-f1	game	probe_actor_61c3e0_surface_basis_boundaries_and_three_segment_continuation_candidate	506	MH	3	MH1 mh1-xbox/src/game/em/em17_demo.c:em_demo00_005DFDF0	0.13	shape 0.06 (560/573 instructions); consts 1.00
-f1	game	probe_actor_61c3e0_surface_basis_boundaries_and_three_segment_continuation_candidate	506	MH	4	MH1 mh1-xbox/src/game/em/em17_nm.c:em_demo00_005DFDF0	0.13	shape 0.06 (560/573 instructions); consts 1.00
-f1	game	probe_actor_61c3e0_surface_basis_boundaries_and_three_segment_continuation_candidate	506	MH	5	MH1 mh1-xbox/src/main/sys/view_nm.c:View_move	0.13	shape 0.03 (102/104 instructions); calls 0.07; consts 1.00
-f1	game	probe_actor_61c3e0_surface_basis_boundaries_and_three_segment_continuation_candidate	506	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_002FA800.c:func_002FB250	0.13	shape 0.06 (185/214 instructions); consts 1.00
-f1	game	probe_actor_61c3e0_surface_basis_boundaries_and_three_segment_continuation_candidate	506	Capcom	2	GH god-hand-decomp/src/cod/00242b68.c:cEm00_stepPickAction	0.12	shape 0.04 (543 instructions); consts 1.00
-f1	game	probe_actor_61c3e0_surface_basis_boundaries_and_three_segment_continuation_candidate	506	Capcom	3	GH god-hand-decomp/src/cod/002236e8.c:func_002236E8	0.12	shape 0.04 (614 instructions); consts 1.00
-f1	game	probe_actor_61c3e0_surface_basis_boundaries_and_three_segment_continuation_candidate	506	Capcom	4	GH god-hand-decomp/src/cod/00252070.c:func_00252070	0.12	shape 0.03 (1011 instructions); consts 1.00
-f1	game	probe_actor_61c3e0_surface_basis_boundaries_and_three_segment_continuation_candidate	506	Capcom	5	GH god-hand-decomp/src/cod/00259a88.c:func_00259A88	0.11	shape 0.03 (596 instructions); consts 1.00
-f1	game	probe_actor_61c3e0_surface_basis_boundaries_and_three_segment_continuation_candidate	506	twin	1	f1:game:GiantBee_FollowSurfaceEdge	0.46	shape 0.62 (409 instructions); calls 0.73
-f1	game	probe_actor_61c3e0_surface_basis_boundaries_and_three_segment_continuation_candidate	506	twin	2	f2:game:GiantBee_FollowSurfaceEdge	0.46	shape 0.62 (409 instructions); calls 0.73
-f1	game	probe_actor_61c3e0_surface_basis_boundaries_and_three_segment_continuation_candidate	506	twin	3	f1:game:GiantSpider_FollowSurfaceEdge	0.45	shape 0.61 (467 instructions); calls 0.73
-f1	game	probe_actor_61c3e0_surface_basis_boundaries_and_three_segment_continuation_candidate	506	other game	1	f2:game:func_005FD890 (not C)	0.77	shape 0.97 (510 instructions); calls 0.89; consts 1.00
+f1	game	Licker_FollowSurfaceEdge	506	MH	1	MH2 mh2-decomp/src/sub_main/cam_follow.c:CamFollow_Update	0.14	shape 0.08 (959/1006 instructions); consts 1.00
+f1	game	Licker_FollowSurfaceEdge	506	MH	2	MH2 mh2-decomp/src/lobby/drink_mug.c:DrinkMug_Step	0.14	shape 0.08 (911/966 instructions); consts 1.00
+f1	game	Licker_FollowSurfaceEdge	506	MH	3	MH1 mh1-xbox/src/game/em/em17_demo.c:em_demo00_005DFDF0	0.13	shape 0.06 (560/573 instructions); consts 1.00
+f1	game	Licker_FollowSurfaceEdge	506	MH	4	MH1 mh1-xbox/src/game/em/em17_nm.c:em_demo00_005DFDF0	0.13	shape 0.06 (560/573 instructions); consts 1.00
+f1	game	Licker_FollowSurfaceEdge	506	MH	5	MH1 mh1-xbox/src/main/sys/view_nm.c:View_move	0.13	shape 0.03 (102/104 instructions); calls 0.07; consts 1.00
+f1	game	Licker_FollowSurfaceEdge	506	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_002FA800.c:func_002FB250	0.13	shape 0.06 (185/214 instructions); consts 1.00
+f1	game	Licker_FollowSurfaceEdge	506	Capcom	2	GH god-hand-decomp/src/cod/00242b68.c:cEm00_stepPickAction	0.12	shape 0.04 (543 instructions); consts 1.00
+f1	game	Licker_FollowSurfaceEdge	506	Capcom	3	GH god-hand-decomp/src/cod/002236e8.c:func_002236E8	0.12	shape 0.04 (614 instructions); consts 1.00
+f1	game	Licker_FollowSurfaceEdge	506	Capcom	4	GH god-hand-decomp/src/cod/00252070.c:func_00252070	0.12	shape 0.03 (1011 instructions); consts 1.00
+f1	game	Licker_FollowSurfaceEdge	506	Capcom	5	GH god-hand-decomp/src/cod/00259a88.c:func_00259A88	0.11	shape 0.03 (596 instructions); consts 1.00
+f1	game	Licker_FollowSurfaceEdge	506	twin	1	f1:game:GiantBee_FollowSurfaceEdge	0.46	shape 0.62 (409 instructions); calls 0.73
+f1	game	Licker_FollowSurfaceEdge	506	twin	2	f2:game:GiantBee_FollowSurfaceEdge	0.46	shape 0.62 (409 instructions); calls 0.73
+f1	game	Licker_FollowSurfaceEdge	506	twin	3	f1:game:GiantSpider_FollowSurfaceEdge	0.45	shape 0.61 (467 instructions); calls 0.73
+f1	game	Licker_FollowSurfaceEdge	506	other game	1	f2:game:func_005FD890 (not C)	0.77	shape 0.97 (510 instructions); calls 0.89; consts 1.00
 f1	game	probe_oriented_lateral_segment_and_admit_turn_on_height_or_missing_contact_candidate	225	MH	1	MH2 mh2-decomp/src/game/monster_effects.c:MonsterFx_DrawChain	0.16	shape 0.12 (426/449 instructions); consts 1.00
 f1	game	probe_oriented_lateral_segment_and_admit_turn_on_height_or_missing_contact_candidate	225	MH	2	MH1 mh1-xbox/src/main/sys/view_nm.c:View_move	0.15	shape 0.05 (102/104 instructions); calls 0.15; consts 1.00
 f1	game	probe_oriented_lateral_segment_and_admit_turn_on_height_or_missing_contact_candidate	225	MH	3	MH1 mh1-xbox/src/main/sys/vw01.c:View_move	0.15	shape 0.05 (102/104 instructions); calls 0.15; consts 1.00
