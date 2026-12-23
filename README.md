@@ -1,29 +1,24 @@
-# Biohazard 1 & 2 Decomp
+# Biohazard Outbreak 1 & 2 decompilation
 
-A matching decompilation of **Biohazard Outbreak** and **Biohazard Outbreak File 2** for the PlayStation 2. The
-source rebuilds both Japanese executables byte for byte, from one shared source tree.
+Biohazard Outbreak is Capcom's online survival horror game for the PlayStation 2. Up to four players try to get out of
+Raccoon City alive. The first game came out in Japan in 2003 and File 2 followed in 2004. Fans have kept them alive
+for years, and people still play them online through Obsrv, a fan-run server.
 
-* Games: Biohazard Outbreak (SLPM-65428), Biohazard Outbreak File 2 (SLPM-65692)
-* Progress: File 1 96.5%, File 2 92.1% of functions ([PROGRESS.md](PROGRESS.md))
-* PC port: [OpenOutbreak](https://github.com/HAB3X/OpenOutbreak) (macOS, Windows, Linux)
-* License: CC0 1.0 ([LICENSE](LICENSE)); see [Credits and licences](#credits-and-licences)
+This project is a decompilation of both Japanese games: Biohazard Outbreak (`SLPM_654.28`) and Biohazard Outbreak
+File 2 (`SLPM_656.92`). Decompiling means turning the game's machine code back into C source code that people can
+read and change. Ours is a matching decompilation. When you compile our C, you get back the original program byte
+for byte, so we can prove the code is right. Both games build from one shared source tree.
+
+We started with the Japanese releases for two reasons. Every other release is a variation of them. And Obsrv only
+speaks the Japanese online service, so they are the versions people can still play online.
 
 > [!IMPORTANT]
-> No game code or data is included. You need your own discs; the build disassembles them locally.
-> See [docs/LEGAL.md](docs/LEGAL.md).
+> This repository holds no game code or data. You need your own discs. The build reads them on your machine. Our ground rules are in [docs/LEGAL.md](docs/LEGAL.md).
 
-## Every version is coming
+## How far along we are
 
-The Japanese games come first, because every other release is a variation of them. After that we will decompile
-every release of both games (US, Europe and the prototypes), each as its own byte-identical build that shares its C
-with the Japanese one. The aim is a version that runs from any disc and plays online with every other version, in
-each player's own language. The plan is Phase 8 of the [roadmap](docs/ROADMAP.md).
-
-## Help wanted
-
-About a tenth of File 1 and a seventh of File 2 is left, and it is the hard part. [docs/HELP_WANTED.md](docs/HELP_WANTED.md) says exactly what is left, where, and how to take a function.
-
-## Current status
+A function is one small named piece of the program. Each one counts as matching once its C rebuilds the original
+bytes exactly. These tables are updated every time we publish.
 
 <!-- progress -->
 | Game | Functions | Hand-written | Matching | Left |
@@ -61,92 +56,114 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 | Other | 35 / 35 (100.0%) | 0 | 108 / 112 (96.4%) | 4 | 0 / 0 |
 <!-- /progress -->
 
-**Done**
-- All 19 executables and overlays rebuild byte for byte.
-- One source tree for both games: shared code is written once and built for each.
-- Sony runtime libraries, CRI ADX/Sofdec and the HTTPS library: most of File 1's functions matching.
-- Online lobby and networking: about 40% of File 1's functions matching.
-- File 2 shares the HTTPS library with File 1: 680 functions in each.
+All 19 programs on the two discs (each game's main program and its overlays, the parts it loads from disc as it
+needs them) already rebuild byte for byte. Some of that still comes from assembly rather than C, and that part is
+what "Left" counts. It includes functions that have draft C which is close but not yet exact.
 
-**Left**
-- Capcom's game code (gameplay, enemies, items, rooms): most of what's left (see "By kind of code").
-- File 2's own online data layout.
-- Near matches and draft C that need small fixes to match exactly.
+Most of what is left is Capcom's gameplay code: enemies, items, rooms and scenarios. File 2 still borrows File 1's
+layout for its online data. The full list is in [PROGRESS.md](PROGRESS.md).
 
-"Left" includes functions with draft C that isn't byte-exact yet.
+## What comes next
 
-## Building
+Matching every function is not the end. After that we want to give the code real names and plain descriptions,
+build a native PC game from the same source, and bring in every other release of both games: the US and European
+versions and the prototypes. Each will be its own byte-identical build sharing its C with the Japanese one. The goal
+is a game that runs from any disc and plays online with every other version, in each player's own language. The
+[roadmap](docs/ROADMAP.md) has the plan, and the PC port lives at
+[OpenOutbreak](https://github.com/HAB3X/OpenOutbreak) (macOS, Windows and Linux).
 
-Linux, macOS or WSL2 on Windows, with Python 3.12+ and MIPS binutils.
+## Building it yourself
 
-```sh
-python3 -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt
-python3 -I tools/firewall.py --install     # pre-commit hook that keeps game data out of git
-```
+You need Linux, macOS or Windows with WSL2 (Microsoft's Linux layer for Windows). You also need Python 3.12 or newer,
+the MIPS binutils (the assembler and linker for the PS2's processor), and your own disc images.
 
-Put your Redump-verified images in place:
+1. Set up Python and install the pre-commit hook that keeps game data out of git:
 
-```
-orig/SLPM_654.28/<anything>.iso     # Biohazard Outbreak
-orig/SLPM_656.92/<anything>.iso     # Biohazard Outbreak File 2
-```
+   ```sh
+   python3 -m venv .venv && . .venv/bin/activate
+   pip install -r requirements.txt
+   python3 -I tools/firewall.py --install
+   ```
 
-Then:
+2. Put a Redump-verified image of each disc in place. Redump is the preservation group whose
+   checksums prove a dump is clean. The file name can be anything.
 
-```sh
-python configure.py f1 f2            # extract, verify, disassemble
-python configure.py --tools-only     # Metrowerks and ee-gcc compilers (decomp.me builds)
-python -I tools/build.py f1 f2       # rebuild all 19 binaries and compare byte for byte
-```
+   ```
+   orig/SLPM_654.28/<anything>.iso     # Biohazard Outbreak
+   orig/SLPM_656.92/<anything>.iso     # Biohazard Outbreak File 2
+   ```
 
-Every target must print `OK` before a commit. The library code builds with Sony's ee-gcc, which runs directly on
-Linux and in a small Linux VM on macOS ([docs/COMPILER.md](docs/COMPILER.md)).
+3. Extract the programs, check them against the known checksums and disassemble them:
 
-## Where to look
+   ```sh
+   python3 configure.py f1 f2
+   ```
 
-| Folder | Contents |
-|---|---|
-| [`src/`](src/README.md) | the games' own code, one tree for both games, sorted by subject |
-| [`libraries/`](libraries/README.md) | other companies' code the games were built with (Sony, CRI, RSA, zlib...); you can skip it |
-| `include/` | headers; [include/README.md](include/README.md) explains the subfolders |
-| `config/` | splat configs, symbol lists, per-game skip lists |
-| `tools/` | build, compare and decompiling tools |
+4. Fetch the compilers. The games were built with two: Metrowerks CodeWarrior (MWCC) for Capcom's code, and Sony's
+   ee-gcc for the libraries.
 
-**Start at [src/](src/README.md).** It has `game` for the gameplay (`enemies`, `items`, `rooms` and so on), `engine`, `menus`,
-`online` and `offline_mode`. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both.
-Every folder has a page that says what each file does. Where the games differ, the C uses `#ifdef VERSION_F2`.
+   ```sh
+   python3 configure.py --tools-only
+   ```
 
-To find a function, by name or address, and see what is next to it, what calls it and what it calls:
+5. Build both games and compare them with the originals:
+
+   ```sh
+   python3 -I tools/build.py f1 f2
+   ```
+
+   Every target prints `OK` when it matches. If one doesn't, the build says which and stops.
+
+On macOS, ee-gcc runs in a small Linux virtual machine. [docs/COMPILER.md](docs/COMPILER.md) shows how to set it up
+once, and has more on both compilers.
+
+## Finding your way around
+
+Start at [src/](src/README.md). It holds the games' own code, sorted by subject: `game` for gameplay (`enemies`,
+`items`, `rooms` and so on), `engine`, `menus`, `online` and `offline_mode`. Files ending in `_f1` or `_f2` are for
+one game only, and the rest are shared. Where the games differ, the C uses `#ifdef VERSION_F2`. Every folder has a
+page saying what each file does. Code nobody has placed yet sits in folders called `not_sorted_yet`.
+
+The other folders:
+
+- [`libraries/`](libraries/README.md) holds code from other companies that the games were built with (Sony, CRI,
+  RSA, zlib). You can skip it.
+- `include/` holds the headers, and [include/README.md](include/README.md) explains its subfolders.
+- `config/` holds the disassembly settings, symbol lists and per-game skip lists.
+- `tools/` holds the build, compare and decompiling tools.
+
+To find a function by name or address, and see what calls it and what it calls:
 
 ```sh
 python3 -I tools/where.py func_00544430
 ```
 
-To see the whole game code as a page you can click through, run this and open `build/map.html`. It shows, for each part,
-how much is C and how much of that a person can read. Neither command needs your disc:
+To browse all the game code as a clickable page, run `python3 -I tools/map.py` and open `build/map.html`. It shows
+how much of each part is C and how much of that reads well. Neither command needs your disc.
 
-```sh
-python -I tools/map.py
-```
+If you want to see how the game works, [Follow one enemy](docs/FOLLOW_ONE_ENEMY.md) walks from a room loading to an
+enemy dying. Other guides:
 
-New to how the game works? [Follow one enemy](docs/FOLLOW_ONE_ENEMY.md) goes from the room loading to the enemy dying.
+- [Glossary](docs/GLOSSARY.md): the words and short tags used in names
+- [Decompiling](docs/DECOMPILING.md): how we work and the compilers' habits
+- [Layout](docs/LAYOUT.md): what is in each program and how the source is arranged
+- [Network](docs/NETWORK.md): the online protocol
+- [Translation](docs/TRANSLATION.md): building the English fan patch
 
-Code whose place nobody has worked out yet is in folders called `not_sorted_yet`.
+## Helping out
 
-
-## Documentation
-
-* [Glossary](docs/GLOSSARY.md): what the words and short tags in names mean
-* [Decompiling](docs/DECOMPILING.md): workflow and compiler habits
-* [Layout](docs/LAYOUT.md): what's in the binaries and how the source is arranged
-* [Compilers](docs/COMPILER.md): which compilers built the games and how to run them
-* [Network](docs/NETWORK.md): the online protocol
-* [Translation](docs/TRANSLATION.md): the English fan patch
-* [Roadmap](docs/ROADMAP.md)
+We'd love the help, and you don't need to be a decompiling expert to start. Plenty of functions still have
+placeholder names like `func_00544430`, and working out what one does is a real contribution.
+[docs/HELP_WANTED.md](docs/HELP_WANTED.md) lists the jobs, where the remaining functions are, and what a pull request
+needs. Open an issue first to say what you're taking, so two people don't work on the same thing.
 
 ## Credits and licences
 
-Capcom framework code shared with Monster Hunter 2 comes from
+Our own code is released under CC0 1.0, which puts it in the public domain ([LICENSE](LICENSE)).
+
+Capcom framework code that Biohazard Outbreak shares with Monster Hunter 2 comes from
 [mh2-decomp](https://github.com/Batenkaitos-dev/mh2-decomp) (CC0). Code under the MIT licence keeps its notice beside
-it (the `borrowed-*.txt` files in [`LICENSES/`](LICENSES)).
+it, in the `borrowed-*.txt` files in [`LICENSES/`](LICENSES). The HTTPS libraries, zlib and the other third-party
+code, with their copyright notices, are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
+
+Biohazard Outbreak belongs to Capcom. This is a fan preservation project, and it is not made or endorsed by Capcom.
