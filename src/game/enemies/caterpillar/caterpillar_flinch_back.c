@@ -100,7 +100,7 @@ void Caterpillar_FlinchBack(Thing *t) {
         v->slip[2] = 5.0f;
         t->accel[0] = 0.0f;
         t->accel[1] = 0.0f;
-        t->accel[2] = D_00239D50;
+        t->accel[2] = kMinusPointEight;
         Caterpillar_SetMotion(t, 6, 0, 0.0f, 10.0f);
         break;
     case 1:
@@ -127,7 +127,7 @@ void Caterpillar_FlinchBack(Thing *t) {
 }
 
 extern CatSetHealth D_0071A04C[];
-extern f32 D_00239E48;
+extern f32 kMinusOnePointEight;
 void spawn_yaw_effects_72_73_74(Thing *t);
 
 /* Action 4: dies. It plays the fall motion of its death row, slides back along the hit for a few frames, plays the
@@ -159,7 +159,7 @@ void Caterpillar_DieAndShrink(Thing *t) {
         v->slip[2] = 6.0f;
         t->accel[0] = 0.0f;
         t->accel[1] = 0.0f;
-        t->accel[2] = D_00239E48;
+        t->accel[2] = kMinusOnePointEight;
         Caterpillar_SetMotion(t, D_006D7540[v->deathRow].fallMotion, 0, 0.0f, 10.0f);
         Actor_SetTrackRestartMarks((DrawObjFull *)t);
         spawn_yaw_effects_72_73_74(t);

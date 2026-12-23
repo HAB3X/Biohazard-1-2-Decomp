@@ -71,7 +71,7 @@ See also:
 | `add_found_documents_to_save` | Finds the documents the items got show, flags in D_003896A8 the ones new to the system save, and adds them to it |
 | `restore_saved_players` | Takes the first three players and the scene flags back from the saved game state |
 | `restore_saved_world` | Takes the rest of the saved game state back: the flags, the room's things, enemies, items, doors and the three players' unk3A |
-| `SuspendedGame_Restore` | Takes the records, the first three players, D_0048BF00's blocks and the rooms' entry states and timers back from the saved game state |
+| `SuspendedGame_Restore` | Takes the records, the first three players, gSessionCounters's blocks and the rooms' entry states and timers back from the saved game state |
 | `Records_CopyLog` | Copies the record log into D_008B4C40 (D_0023C28C entries); of its entries with id 0x26 only the last, put at the end |
 
 Drafts that do not match the game yet: `capture_game_state`.

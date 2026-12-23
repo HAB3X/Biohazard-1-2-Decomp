@@ -55,7 +55,7 @@ typedef struct {
 } InfoView;
 extern ByteSlot4 D_003967B3[];
 extern Flags3C D_00395744[];
-extern Pair D_0048BF00[];
+extern Pair gSessionCounters[];
 extern u32 D_0048ACD0[];
 extern u8 D_0048C01E[];
 
@@ -69,7 +69,7 @@ void bind_model_slot_to_pose(s32 slot, void *pose);
 void SceneCurve_StepSlotMatrix(void *task);
 
 extern Thing *D_0023C028;
-void func_006D36F0(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
+void Enemy_StartMotionForSet(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 void Enemy_RecoverFromHit(Thing *t);
 
 /* script_op_restart_kind5_zone: room script command, restart kind 5 zone.
@@ -200,14 +200,14 @@ s32 script_op_condition_use_counter(u32 *args) {
         p = 0;
     }
     if (flag != 0) {
-        c = &D_0048BF00[p].c[idx];
+        c = &gSessionCounters[p].c[idx];
         if (*c == 0) {
             Script_SkipFalseIf();
             return 2;
         }
         (*c)--;
     } else {
-        c = &D_0048BF00[p].c[idx];
+        c = &gSessionCounters[p].c[idx];
         if (*c != 0) {
             (*c)--;
             Script_SkipFalseIf();
@@ -482,10 +482,10 @@ void func_006D1360(Thing *t) {
     case 0xFF:
         t->act[2] = 2;
         if (D_0070951C[0] != (u16)t->layers[0].motion) {
-            func_006D36F0(t, t->act[1] == 0 ? 0x19 : 0x1A, 0, 0.0f, 10.0f);
+            Enemy_StartMotionForSet(t, t->act[1] == 0 ? 0x19 : 0x1A, 0, 0.0f, 10.0f);
         } else {
             t->act[2] = 1;
-            func_006D36F0(t, 5, 0, 0.0f, 5.0f);
+            Enemy_StartMotionForSet(t, 5, 0, 0.0f, 5.0f);
             t->parts[33] |= 1;
         }
         t->tellOthers = 0x3C;
@@ -493,17 +493,17 @@ void func_006D1360(Thing *t) {
     case 0:
         t->act[2] = 2;
         if (D_0070951C[0] != (u16)t->layers[0].motion) {
-            func_006D36F0(t, t->act[1] == 0 ? 0x19 : 0x1A, 0, 0.0f, 10.0f);
+            Enemy_StartMotionForSet(t, t->act[1] == 0 ? 0x19 : 0x1A, 0, 0.0f, 10.0f);
             break;
         }
         t->act[2] = 1;
-        func_006D36F0(t, 5, 0, 0.0f, 5.0f);
+        Enemy_StartMotionForSet(t, 5, 0, 0.0f, 5.0f);
         t->parts[33] |= 1;
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
             t->act[2]++;
-            func_006D36F0(t, t->act[1] == 0 ? 0x19 : 0x1A, 0, 0.0f, 10.0f);
+            Enemy_StartMotionForSet(t, t->act[1] == 0 ? 0x19 : 0x1A, 0, 0.0f, 10.0f);
         }
         break;
     case 2:
@@ -534,10 +534,10 @@ void Scr_MotionStepSpawningFloorEffects(Thing *t) {
     case 0xFF:
         if (D_0070951C[0] != (u16)t->layers[0].motion) {
             t->act[2] = 2;
-            func_006D36F0(t, 0x17, 0, 0.0f, 10.0f);
+            Enemy_StartMotionForSet(t, 0x17, 0, 0.0f, 10.0f);
         } else {
             t->act[2] = 1;
-            func_006D36F0(t, 5, 0, 0.0f, 5.0f);
+            Enemy_StartMotionForSet(t, 5, 0, 0.0f, 5.0f);
             t->parts[33] |= 1;
         }
         t->tellOthers = 0x3C;
@@ -545,17 +545,17 @@ void Scr_MotionStepSpawningFloorEffects(Thing *t) {
     case 0:
         if (D_0070951C[0] != (u16)t->layers[0].motion) {
             t->act[2] = 2;
-            func_006D36F0(t, 0x17, 0, 0.0f, 10.0f);
+            Enemy_StartMotionForSet(t, 0x17, 0, 0.0f, 10.0f);
         } else {
             t->act[2] = 1;
-            func_006D36F0(t, 5, 0, 0.0f, 5.0f);
+            Enemy_StartMotionForSet(t, 5, 0, 0.0f, 5.0f);
             t->parts[33] |= 1;
         }
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
             t->act[2]++;
-            func_006D36F0(t, 0x17, 0, 0.0f, 10.0f);
+            Enemy_StartMotionForSet(t, 0x17, 0, 0.0f, 10.0f);
         }
         break;
     case 2:
@@ -624,7 +624,7 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
         if (D_0070951C[0] != (u16)t->layers[0].motion) {
             t->act[2] = 2;
             if (D_0070956A[0] != (u16)t->layers[0].motion) {
-                func_006D36F0(t, 0x11, 0, 0.0f, 10.0f);
+                Enemy_StartMotionForSet(t, 0x11, 0, 0.0f, 10.0f);
             }
             fwd.x = 0.0f;
             fwd.z = 15.0f;
@@ -639,13 +639,13 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
             break;
         }
         t->act[2] = 1;
-        func_006D36F0(t, 5, 0, 0.0f, 5.0f);
+        Enemy_StartMotionForSet(t, 5, 0, 0.0f, 5.0f);
         t->parts[33] |= 1;
         return;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
             t->act[2]++;
-            func_006D36F0(t, 0x11, 0, 0.0f, 10.0f);
+            Enemy_StartMotionForSet(t, 0x11, 0, 0.0f, 10.0f);
             fwd.x = 0.0f;
             fwd.z = 15.0f;
             fwd.y = 0.0f;
@@ -721,7 +721,7 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
                 t->act[2]++;
             }
             t->pos[1] = t->floorY;
-            func_006D36F0(t, 0x12, 0, 0.0f, 10.0f);
+            Enemy_StartMotionForSet(t, 0x12, 0, 0.0f, 10.0f);
             Actor_ClearTrackRestartMarks(&t->actor);
             flmatInit(&m);
             Effect_SpawnWithCounter(0x81, &m, t->pos, 0);
@@ -743,7 +743,7 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
             v->accel[0] = 0.0f;
             v->accel[1] = -5.0f;
             v->accel[2] = 0.0f;
-            func_006D36F0(t, 0x11, 0, 20.0f, 16.0f);
+            Enemy_StartMotionForSet(t, 0x11, 0, 20.0f, 16.0f);
         }
         break;
     case 8:
@@ -788,7 +788,7 @@ void func_006D0150(Thing *t) {
     t->visible = 1;
     t->castsShadow = 0;
     t->enemyFlags |= 0x201;
-    func_006D36F0(t, 0, 0, 0.0f, 0.0f);
+    Enemy_StartMotionForSet(t, 0, 0, 0.0f, 0.0f);
     t->moveScale = 1.0f;
     t->unkC80 = 0;
     t->motion = -1;

@@ -847,7 +847,7 @@ s32 choose_response_action(ActorD *a) {
    its second
    action byte; otherwise starts action 4, step 2.
    File 2 only. */
-void func_0062E170(ActorD *a) {
+void Scissortail_PickNextStep(ActorD *a) {
     if (a->hp > 0) {
         if (a->act[1] == 1) {
             Scissortail_SetAction(a, 1, 0);
@@ -1379,11 +1379,11 @@ void func_006F6BE0(Thing *t) {
     (&jtbl_24A410)[t->act[1]](t);
 }
 
-/* Job: shows the message of the job's third argument for 60 frames and ends the job; unless func_0058EB60 allows the
-   local player, the map cannot be opened any more.
+/* Job: shows the message of the job's third argument for 60 frames and ends the job; unless Player_IsBusyOrFlagged
+   allows the local player, the map cannot be opened any more.
    File 2 only. */
 void func_006FB020(Job *job) {
-    if (func_0058EB60() != 0) {
+    if (Player_IsBusyOrFlagged() != 0) {
         job->step = 4;
     } else {
         gGame.unkB9 = 3;

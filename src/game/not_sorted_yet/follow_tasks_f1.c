@@ -10,7 +10,7 @@
 #include "alpha_hunter_actions.h"
 #include "follow_tasks_f1_decls.h"
 
-extern DrawObjFull *D_0023BDDC;
+extern DrawObjFull *gRoomModelList;
 
 /* A task that watches a room thing: its state, the thing it follows and the table entry that picked it. */
 typedef struct ActorTask {
@@ -44,7 +44,7 @@ void Task_PlaySoundAtFollowedPart(ActorTask *task) {
 
     switch (task->state) {
     case 0:
-        for (o = D_0023BDDC; o != NULL; o = o->next) {
+        for (o = gRoomModelList; o != NULL; o = o->next) {
             if (o->active != 0 && o->unk30 == D_0023B358[task->kind]) {
                 break;
             }

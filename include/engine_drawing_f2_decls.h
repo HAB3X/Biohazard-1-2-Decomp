@@ -15,7 +15,7 @@
 void Effect_Draw(void *arg);
 /* the matrix first, as ingame.c declares these (vu0.h has it last; the same registers) */
 extern f32 D_00249150; /* pi / 4: one unit is an eighth of a turn */
-extern f32 D_00249134; /* a turn of 0x10000 in radians */
+extern f32 kAngleToRadians; /* a turn of 0x10000 in radians */
 
 /* File 2's frame drawing (Ingame_RenderFrameF2, Actor_DrawByKindF2) */
 extern Character gPlayers[8];

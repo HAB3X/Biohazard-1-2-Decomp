@@ -60,7 +60,7 @@ void draw_file_text_page(void) {
     s32 tx;
     s32 ty;
 
-    if (gOptions.unk3D == 0) {
+    if (gOptions.language == 0) {
         height = 0x14;
     } else {
         height = 0x12;
@@ -85,7 +85,7 @@ void draw_file_text_page(void) {
         set_active_font_cursor_xy(0x90, 0x88);
         sprintf(line, D_0070DDF8, LIST->title);
         draw_text_at_cursor(line);
-        if (gOptions.unk3D == 0) {
+        if (gOptions.language == 0) {
             set_font_square_size(height);
             x = 0x1D8;
             y = 0x80;
@@ -105,7 +105,7 @@ void draw_file_text_page(void) {
         line[len] = 0;
         set_font_square_size(height);
         tx = 0x80;
-        if (gOptions.unk3D == 0) {
+        if (gOptions.language == 0) {
             tx = 0x8C;
             ty = 0xB8;
         } else {
@@ -256,7 +256,7 @@ void Inventory_DrawVirusPercent(void) {
 
     if (D_0048C024[0] == 0 && !(D_00477974[gGamePlayerNo[0]].flags & 0x1000)) {
         flSetRenderState(0x6C, 1);
-        if (D_00723F95[0] == 0) {
+        if (gMenuDrawRegistered[0] == 0) {
             queue_menu_background(1);
         }
         flSetRenderState(0x6C, 0);

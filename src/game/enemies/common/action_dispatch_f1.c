@@ -76,7 +76,7 @@ void SlidingModel_Init(SlidingModel *s) {
         flmatCopy(&s->bound->matrix, &D_00470090.partMtx[s->index]);
         s->bound->origin = *(Vec3 *)D_00470090.partMtx[s->index].m[3];
         bind_model_slot_to_pose(s->index, &s->bound->matrix);
-        for (p = D_0023BDDC; p != NULL; p = p->next) {
+        for (p = gRoomModelList; p != NULL; p = p->next) {
             if (p->id == 0x1A) {
                 break;
             }

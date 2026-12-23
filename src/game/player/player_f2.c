@@ -41,7 +41,7 @@ void Enemy_StartMotionF2(DrawObjFull *o, s16 motion, f32 start, f32 blend);
 /* Returns b combined with the byte the current scene's table gives for entry D_00472F10[a].
    File 2 only. */
 u32 func_00543FD0(u8 a, u8 b) {
-    return b | D_006FC680[gOptions.scenario][D_00472F10[a]];
+    return b | gScenarioSoundBanks[gOptions.scenario][D_00472F10[a]];
 }
 
 /* Returns 0.

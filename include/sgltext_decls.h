@@ -7,7 +7,7 @@
 #include "sgltext.h"
 #include "shared_types.h"
 
-extern Entry358F00 D_00358F00[]; /* ends with id 999 */
+extern Entry358F00 gNpcIdRecords[]; /* ends with id 999 */
 extern u8 *gOptionsWorkMemory[]; /* (Options) work buffer */
 extern SglText *gScreenWorkMem[]; /* (Options) work memory */
 extern u8 *D_003065FC[]; /* (Options) work memory */

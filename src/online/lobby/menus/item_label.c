@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0.3-020716 -O3 -str readonly
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > menus > item_label.c */
 /* NETWK.BIN: the text of an item's label. */
 #include "common.h"
@@ -13,19 +14,20 @@ typedef struct {
 } LabelRecord;
 
 
-#ifdef NON_MATCHING   /* 18 words with compiler mwcps2-3.0.3 (47 with the file's): id and group swap registers */
 /* The label of item id: a fixed text from 10000 up, else the name found in the label file; 0 when the file is not
    loaded or has no such item.
    File 1 JP/US + File 2 only. */
 char *lookup_item_label(u16 id) {
-    s32 group;
     s32 last;
+    s32 item; /* match: the item number as an int of its own (a u16 local would take the lowest register) */
     s32 i;
+    s32 group;
     u8 *base;
     s32 n;
     LabelRecord *record;
 
-    if (id >= 10000) {
+    item = id;
+    if (item >= 10000) {
         strcpy(gItemLabel, gStrScenarioItem);
         return gItemLabel;
     }
@@ -34,14 +36,14 @@ char *lookup_item_label(u16 id) {
         return 0;
     }
     for (group = 0; group < 9; group++) {
-        if (id < gLabelGroups[group].first + gLabelGroups[group].count) {
+        if (item < gLabelGroups[group].first + gLabelGroups[group].count) {
             break;
         }
     }
     if (group >= 9) {
         group = 8;
     }
-    n = id - gLabelGroups[group].first;
+    n = item - gLabelGroups[group].first;
     i = gLabelGroupFirst[group];
     last = D_005E6C79[group];
     record = (LabelRecord *)(base + 4);
@@ -57,4 +59,4 @@ char *lookup_item_label(u16 id) {
     Text_DecodeInverted((s8 *)(base + i * 0x40 + 0x204), (s8 *)gItemLabel);
     return gItemLabel;
 }
-#endif
+

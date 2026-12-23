@@ -18,7 +18,7 @@ void AlphaHunter_TurnTowardPoint(Thing *t, f32 *to, s16 step);
 extern u8 D_0071A04E[];
 extern void (*jtbl_23AB48)(Thing *t);
 extern void (*jtbl_006DAF00[])(Thing *t);
-void func_005AF150(Thing *t);
+void Effect_SpawnCeilingDebris();
 void AlphaHunter_SetStepTimers(Thing *t);
 void AlphaHunter_ChangeMotionNoBlendF2();
 extern f32 kTwoPi;
@@ -34,7 +34,7 @@ extern void (*jtbl_0071CF50[])(ActorD *a);
 extern s16 D_0071CFD0[];
 extern void (*D_006DAE20[])(Thing *t);  /* its actions */
 extern u8 D_006DAE10[];
-s32 func_005E31F0(Thing *t);
+s32 AlphaHunter_TakeHit(Thing *t);
 void Enemy_SendScenarioMessageOnce(Thing *t, s32 n);
 extern void *D_0023AB1C[];               /* its shadow */
 extern void *D_0023AB20[];               /* where it can be hit */
@@ -49,7 +49,7 @@ extern f32 D_00239E3C;
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 
 #ifdef VERSION_F2
-/* File 2's hit check, as func_005E31F0 is File 1's (both still assembly). */
+/* File 2's hit check, as AlphaHunter_TakeHit is File 1's (still assembly). */
 s32 func_005EFDC0(Thing *t);
 #include "actord.h"
 void AlphaHunter_ApplyAimTurns(ActorD *a);

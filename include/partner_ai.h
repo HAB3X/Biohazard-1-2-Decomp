@@ -128,8 +128,8 @@ s32 is_locally_controlled_actor(DrawObjFull *o);
 void Log_EventRecordWithValues(u16 id, u16 a, u16 b);
 extern u16 gItemsTakenCount[];        /* (file notes) items taken from others */
 s8 func_00584800(u8 slot);
-extern s16 D_0083A1F0[];         /* per character: the range to keep from its enemy */
-extern s8 D_0023B980[8];        /* per character: rounds below which to reload with the enemy near */
+extern s16 gPartnerKeepRange[];         /* per character: the range to keep from its enemy */
+extern s8 gPartnerReloadBelow[8];        /* per character: rounds below which to reload with the enemy near */
 u16 get_yaw_between_points(const f32 *from, const f32 *to);
 s32 Switch_GetStatus(s32 id);
 s32 Char_StartPickUp(DrawObjFull *obj, u8 item);

@@ -230,7 +230,7 @@ void remove_text_bank_messages(s32 mode, s32 n) {
 
     switch (mode) {
     case 0:
-        pack = D_0030660C[0];
+        pack = gMsgPack[0];
         table = (PackEntry *)(pack + 4);
         break;
     case 1:
@@ -262,7 +262,7 @@ s32 *draw_text_bank_entries(TextDraw *d, s32 layer) {
 
     switch (d->mode) {
     case 0:
-        pack = D_0030660C[0];
+        pack = gMsgPack[0];
         table = (PackEntry *)(pack + 4);
         break;
     case 1:

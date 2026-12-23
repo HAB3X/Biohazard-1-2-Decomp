@@ -52,7 +52,7 @@ void dispatch_received_gameplay_message(s32 n, u8 *m) {
         if (gGame.state == 7) {
             switch (m[0]) {
             case 0:
-                D_0023BBA0 = m[6] | (m[7] << 8);
+                gRandomSeed = m[6] | (m[7] << 8);
                 gGame.step2++;
                 break;
             case 1:
@@ -68,7 +68,7 @@ void dispatch_received_gameplay_message(s32 n, u8 *m) {
                 break;
             case 5:
 #ifdef VERSION_F2
-                D_0023BBA0 = m[6] | (m[7] << 8);
+                gRandomSeed = m[6] | (m[7] << 8);
                 gGame.step2++;
 #else
                 if (from != gGame.playerNo) {

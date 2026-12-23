@@ -1,10 +1,15 @@
-# Made by tools/donors.py at a060258ad (with game); do not edit. Again: python -I tools/donors.py --objects DIR (DIR: the workspace's tools/cross-match/compile.py output for mh2, mh1 and mhg). A score says where to look first, not that a port works.
+# Made by tools/donors.py at e05006189 (with game); do not edit. Again: python -I tools/donors.py --objects DIR (DIR: the workspace's tools/cross-match/compile.py output for mh2, mh1, mhg, dmc3, godhand and recvx). A score says where to look first, not that a port works.
 game	program	function	instructions	from	rank	donor	score	evidence
 f2	main	Backdrop_UpdateColour	239	MH	1	MH1 mh1-xbox/src/lobby/f/lb_ah.c:lb_target_angle	0.28	shape 0.35 (291/296 instructions); consts 1.00
 f2	main	Backdrop_UpdateColour	239	MH	2	MH1 mh1-xbox/src/lobby/f/lb_fz05.c:lb_target_angle	0.24	shape 0.28 (265/270 instructions); consts 1.00
 f2	main	Backdrop_UpdateColour	239	MH	3	MH2 mh2-decomp/src/lobby/town_lock_on.c:LockOn_SetSector	0.24	shape 0.28 (265/270 instructions); consts 1.00
 f2	main	Backdrop_UpdateColour	239	MH	4	MH1 mh1-xbox/src/main/sys/adxs_nm.c:eft_rgba_linear	0.18	shape 0.37 (228/232 instructions)
 f2	main	Backdrop_UpdateColour	239	MH	5	MH2 mh2-decomp/src/game/em_ranged_attack.c:Eff_ColorKeyLerp	0.18	shape 0.36 (233/236 instructions)
+f2	main	Backdrop_UpdateColour	239	Capcom	1	DMC3 dmc3-decomp/src/game/motion/Motion_2.c:func_001FB670	0.17	shape 0.13 (195/208 instructions); consts 1.00
+f2	main	Backdrop_UpdateColour	239	Capcom	2	DMC3 dmc3-decomp/src/game/unsorted/unit_0032F690.c:func_0032F690	0.16	shape 0.32 (156/158 instructions)
+f2	main	Backdrop_UpdateColour	239	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_001F87B0.c:func_001F9890	0.14	shape 0.28 (118/119 instructions)
+f2	main	Backdrop_UpdateColour	239	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_001F3BF0.c:func_001F45F0	0.13	shape 0.25 (134/138 instructions)
+f2	main	Backdrop_UpdateColour	239	Capcom	5	DMC3 dmc3-decomp/src/game/ui/UIDCustomSkill.c:func_0044A930	0.11	shape 0.02 (398/405 instructions); consts 1.00
 f2	main	Backdrop_UpdateColour	239	twin	1	f1:game:Coll_CellQuarter	0.13	shape 0.27 (106 instructions)
 f2	main	Backdrop_UpdateColour	239	twin	2	f2:game:Coll_CellQuarter	0.13	shape 0.27 (106 instructions)
 f2	main	Backdrop_UpdateColour	239	twin	3	f1:netwk:Page_DrawObjBack	0.12	shape 0.24 (526 instructions)
@@ -14,15 +19,25 @@ f2	main	CFT_Ycc420mbToArgb8888UserTable	71	MH	2	MH1 mh1-xbox/src/main/font/fprin
 f2	main	CFT_Ycc420mbToArgb8888UserTable	71	MH	3	MH1 mh1-xbox/src/main/font/fprint_nm.c:font_print	0.04	shape 0.08 (34/35 instructions)
 f2	main	CFT_Ycc420mbToArgb8888UserTable	71	MH	4	MH2 mh2-decomp/src/sub_main/kbd.c:Kbd_Printf	0.04	shape 0.08 (34/35 instructions)
 f2	main	CFT_Ycc420mbToArgb8888UserTable	71	MH	5	MH2 mh2-decomp/src/sub_main/text_layer.c:Text_Printf	0.04	shape 0.08 (34/35 instructions)
+f2	main	CFT_Ycc420mbToArgb8888UserTable	71	Capcom	1	GH god-hand-decomp/src/cod/0032d3a8.c:func_0032EFE8	0.14	shape 0.27 (31 instructions)
+f2	main	CFT_Ycc420mbToArgb8888UserTable	71	Capcom	2	GH god-hand-decomp/src/cod/003537c0.c:sfmpv_SkipFrm	0.13	shape 0.26 (60 instructions)
+f2	main	CFT_Ycc420mbToArgb8888UserTable	71	Capcom	3	GH god-hand-decomp/src/cod/00324c90.c:adxm_goto_svr_border	0.12	shape 0.25 (57 instructions)
+f2	main	CFT_Ycc420mbToArgb8888UserTable	71	Capcom	4	GH god-hand-decomp/src/cod/00349988.c:func_00349988	0.12	shape 0.25 (41 instructions)
+f2	main	CFT_Ycc420mbToArgb8888UserTable	71	Capcom	5	GH god-hand-decomp/src/cod/0034e808.c:sfmps_SkipNext	0.12	shape 0.23 (55 instructions)
 f2	main	CFT_Ycc420mbToArgb8888UserTable	71	twin	1	f1:main:mwl_convFrmInfToSFD	0.15	shape 0.30 (50 instructions)
-f2	main	CFT_Ycc420mbToArgb8888UserTable	71	twin	2	f2:main:mwl_convFrmInfToSFD	0.15	shape 0.30 (50 instructions)
-f2	main	CFT_Ycc420mbToArgb8888UserTable	71	twin	3	f1:main:mwsfcre_MallocTab	0.15	shape 0.29 (59 instructions)
+f2	main	CFT_Ycc420mbToArgb8888UserTable	71	twin	2	f1:main:mwsfcre_MallocTab	0.15	shape 0.29 (59 instructions)
+f2	main	CFT_Ycc420mbToArgb8888UserTable	71	twin	3	f2:main:mwsfcre_MallocTab	0.15	shape 0.29 (59 instructions)
 f2	main	CFT_Ycc420mbToArgb8888UserTable	71	other game	1	f1:main:CFT_Ycc420mbToArgb8888UserTable (not C)	1.00	shape 1.00 (71 instructions); calls 1.00; same name
-f2	main	CFT_Ycc420mbToArgb8888mbUserTable	61	MH	1	MH2 mh2-decomp/src/sub_main/card_menu.c:CardSetup_ShowResult	0.06	shape 0.13 (24/26 instructions)
-f2	main	CFT_Ycc420mbToArgb8888mbUserTable	61	MH	2	MH1 mh1-xbox/src/lobby/f/lb_ak.c:stockAnchorName	0.04	shape 0.08 (41 instructions)
-f2	main	CFT_Ycc420mbToArgb8888mbUserTable	61	MH	3	MH1 mh1-xbox/src/lobby/f/lb_ak06.c:stockAnchorName	0.04	shape 0.08 (41 instructions)
-f2	main	CFT_Ycc420mbToArgb8888mbUserTable	61	MH	4	MH2 mh2-decomp/src/lobby/page_draw_cmds.c:Draw_Anchor	0.04	shape 0.08 (41 instructions)
-f2	main	CFT_Ycc420mbToArgb8888mbUserTable	61	MH	5	MH2 mh2-decomp/src/sub_main/part_effects.c:PartFx_PlaySound	0.04	shape 0.08 (40/43 instructions)
+f2	main	CFT_Ycc420mbToArgb8888mbUserTable	61	MH	1	MH1 mh1-xbox/src/main/mc/mccard_nm.c:CardEasysv03	0.06	shape 0.13 (24/26 instructions)
+f2	main	CFT_Ycc420mbToArgb8888mbUserTable	61	MH	2	MH1 mh1-xbox/src/main/mc/mccomb_nm.c:CardEasysv03	0.06	shape 0.13 (24/26 instructions)
+f2	main	CFT_Ycc420mbToArgb8888mbUserTable	61	MH	3	MH2 mh2-decomp/src/sub_main/card_menu.c:CardSetup_ShowResult	0.06	shape 0.13 (24/26 instructions)
+f2	main	CFT_Ycc420mbToArgb8888mbUserTable	61	MH	4	MH1 mh1-xbox/src/lobby/f/lb_ak.c:stockAnchorName	0.04	shape 0.08 (41 instructions)
+f2	main	CFT_Ycc420mbToArgb8888mbUserTable	61	MH	5	MH1 mh1-xbox/src/lobby/f/lb_ak06.c:stockAnchorName	0.04	shape 0.08 (41 instructions)
+f2	main	CFT_Ycc420mbToArgb8888mbUserTable	61	Capcom	1	GH god-hand-decomp/src/cod/0032d3a8.c:func_0032EFE8	0.14	shape 0.28 (31 instructions)
+f2	main	CFT_Ycc420mbToArgb8888mbUserTable	61	Capcom	2	GH god-hand-decomp/src/cod/00349988.c:func_00349988	0.12	shape 0.25 (41 instructions)
+f2	main	CFT_Ycc420mbToArgb8888mbUserTable	61	Capcom	3	GH god-hand-decomp/src/cod/0038b8.c:setg__9streambufPcT1T1	0.12	shape 0.25 (25 instructions)
+f2	main	CFT_Ycc420mbToArgb8888mbUserTable	61	Capcom	4	GH god-hand-decomp/src/cod/00326b98.c:func_0033B0F0	0.12	shape 0.24 (68 instructions)
+f2	main	CFT_Ycc420mbToArgb8888mbUserTable	61	Capcom	5	GH god-hand-decomp/src/cod/0031ef18.c:__si_type_info_dcast	0.12	shape 0.24 (37/40 instructions)
 f2	main	CFT_Ycc420mbToArgb8888mbUserTable	61	twin	1	f1:nethttp:CRYPTO_new_ex_data	0.16	shape 0.33 (49 instructions)
 f2	main	CFT_Ycc420mbToArgb8888mbUserTable	61	twin	2	f2:nethttp:CRYPTO_new_ex_data	0.16	shape 0.33 (49 instructions)
 f2	main	CFT_Ycc420mbToArgb8888mbUserTable	61	twin	3	f1:main:mwsfcre_MallocTab	0.15	shape 0.30 (59 instructions)
@@ -32,74 +47,123 @@ f2	main	ConvertModelMeshAMO_NormalModel	389	MH	2	MH1 mh1-xbox/src/main/fl/amo_al
 f2	main	ConvertModelMeshAMO_NormalModel	389	MH	3	MH2 mh2-decomp/src/sub_main/model_file.c:Mesh_BuildSkinned	0.27	shape 0.54 (409/440 instructions)
 f2	main	ConvertModelMeshAMO_NormalModel	389	MH	4	MH1 mh1-xbox/src/main/fl/amo_all.c:CheckMaterialChangeAMO	0.08	shape 0.09 (36/44 instructions); calls 0.20
 f2	main	ConvertModelMeshAMO_NormalModel	389	MH	5	MH2 mh2-decomp/src/lobby/menu_widgets.c:Menu_DrawMailIcon	0.07	shape 0.15 (213/218 instructions)
-f2	main	ConvertModelMeshAMO_NormalModel	389	twin	1	f1:game:Enemy_ScoreTargetInView	0.09	shape 0.17 (228 instructions)
-f2	main	ConvertModelMeshAMO_NormalModel	389	twin	2	f1:main:CheckMaterialChangeAMO	0.08	shape 0.09 (36 instructions); calls 0.19
-f2	main	ConvertModelMeshAMO_NormalModel	389	twin	3	f2:main:CheckMaterialChangeAMO	0.08	shape 0.09 (36 instructions); calls 0.19
+f2	main	ConvertModelMeshAMO_NormalModel	389	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_00215AD0.c:func_0021A110	0.07	shape 0.15 (319/335 instructions)
+f2	main	ConvertModelMeshAMO_NormalModel	389	Capcom	2	DMC3 dmc3-decomp/src/game/unsorted/unit_00253870.c:func_00271910	0.05	shape 0.10 (288/298 instructions)
+f2	main	ConvertModelMeshAMO_NormalModel	389	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_00253870.c:func_00271DC0	0.05	shape 0.10 (293/304 instructions)
+f2	main	ConvertModelMeshAMO_NormalModel	389	Capcom	4	DMC3 dmc3-decomp/src/game/effect/Effect.c:func_001EEC40	0.05	shape 0.09 (164/166 instructions)
+f2	main	ConvertModelMeshAMO_NormalModel	389	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_00195EA0.c:func_001A3BD0	0.05	shape 0.09 (80 instructions)
+f2	main	ConvertModelMeshAMO_NormalModel	389	twin	1	f2:game:Enemy_ScoreTargetInView	0.09	shape 0.17 (227 instructions)
+f2	main	ConvertModelMeshAMO_NormalModel	389	twin	2	f1:game:Enemy_ScoreTargetInView	0.09	shape 0.17 (228 instructions)
+f2	main	ConvertModelMeshAMO_NormalModel	389	twin	3	f1:main:CheckMaterialChangeAMO	0.08	shape 0.09 (36 instructions); calls 0.19
 f2	main	ConvertModelMeshAMO_NormalModel	389	other game	1	f1:main:ConvertModelMeshAMO_NormalModel (not C)	1.10	shape 1.00 (389 instructions); calls 1.00; consts 1.00; same name
 f2	main	ConvertModelMeshAMO_WeightModel	430	MH	1	MH2 mh2-decomp/src/sub_main/model_file.c:Mesh_BuildSkinned	0.41	shape 0.82 (409/440 instructions)
 f2	main	ConvertModelMeshAMO_WeightModel	430	MH	2	MH1 mh1-xbox/src/main/fl/amo_all.c:ConvertModelMeshAMO_WeightModel	0.30	shape 0.00 (1 instructions); same name
 f2	main	ConvertModelMeshAMO_WeightModel	430	MH	3	MH2 mh2-decomp/src/sub_main/model_file.c:Mesh_BuildRigid	0.28	shape 0.55 (369/392 instructions)
 f2	main	ConvertModelMeshAMO_WeightModel	430	MH	4	MH1 mh1-xbox/src/main/fl/amo_all.c:CheckMaterialChangeAMO	0.08	shape 0.09 (36/44 instructions); calls 0.16
 f2	main	ConvertModelMeshAMO_WeightModel	430	MH	5	MH2 mh2-decomp/src/sub_main/hud.c:Hud_DrawVersusMonsterBars	0.05	shape 0.11 (175/198 instructions)
+f2	main	ConvertModelMeshAMO_WeightModel	430	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_00215AD0.c:func_0021A110	0.06	shape 0.13 (319/335 instructions)
+f2	main	ConvertModelMeshAMO_WeightModel	430	Capcom	2	DMC3 dmc3-decomp/src/game/unsorted/unit_00195EA0.c:func_0019EEE0	0.05	shape 0.10 (106/109 instructions)
+f2	main	ConvertModelMeshAMO_WeightModel	430	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_00195EA0.c:func_001A3BD0	0.05	shape 0.10 (80 instructions)
+f2	main	ConvertModelMeshAMO_WeightModel	430	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_00195EA0.c:func_00199840	0.05	shape 0.10 (65/68 instructions)
+f2	main	ConvertModelMeshAMO_WeightModel	430	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_00195EA0.c:func_00199740	0.05	shape 0.09 (61/63 instructions)
 f2	main	ConvertModelMeshAMO_WeightModel	430	twin	1	f1:submain:Points_RotateAboutCenter	0.09	shape 0.18 (133 instructions)
 f2	main	ConvertModelMeshAMO_WeightModel	430	twin	2	f2:submain:Points_RotateAboutCenter	0.09	shape 0.18 (133 instructions)
 f2	main	ConvertModelMeshAMO_WeightModel	430	twin	3	f1:main:CheckMaterialChangeAMO	0.08	shape 0.09 (36 instructions); calls 0.15
 f2	main	ConvertModelMeshAMO_WeightModel	430	other game	1	f1:main:ConvertModelMeshAMO_WeightModel (not C)	1.10	shape 1.00 (430 instructions); calls 1.00; consts 1.00; same name
-f2	main	D_0010012C	11	MH	1	MH2 mh2-decomp/src/lobby/net_downloads.c:NetDlFileTask_Step2	0.07	shape 0.15 (22/24 instructions)
-f2	main	D_0010012C	11	MH	2	MH1 mh1-xbox/src/lobby/f/lb_ay.c:yes_no_select	0.06	shape 0.11 (30/31 instructions)
-f2	main	D_0010012C	11	MH	3	MH1 mh1-xbox/src/main/menu/menu01.c:select_yes_no	0.05	shape 0.10 (35/37 instructions)
-f2	main	D_0010012C	11	MH	4	MH1 mh1-xbox/src/main/menu/menu_nm.c:select_yes_no	0.05	shape 0.10 (35/37 instructions)
-f2	main	D_0010012C	11	MH	5	MH1 mh1-xbox/src/main/reward/f_rewardb.c:reward_cursor_mv	0.04	shape 0.09 (41/43 instructions)
-f2	main	D_0010012C	11	twin	1	f1:game:ItemSlot_ClearAllReservations	0.06	shape 0.11 (13 instructions)
-f2	main	D_0010012C	11	twin	2	f1:netwk:show_friend_row	0.05	shape 0.10 (15 instructions)
-f2	main	D_0010012C	11	twin	3	f1:netaq:MatchPlayer_SetState	0.04	shape 0.07 (23 instructions)
-f2	main	D_0010012C	11	other game	1	f1:main:_start (not C)	0.16	shape 0.12 (132 instructions); consts 1.00
-f2	main	D_00100158	8	MH	1	MH2 mh2-decomp/src/sub_main/vec_math.c:Math_CosAngle	0.07	shape 0.14 (12/14 instructions)
-f2	main	D_00100158	8	MH	2	MH2 mh2-decomp/src/lobby/lobby_world.c:LobbyWorld_Skip	0.02	shape 0.03 (59/60 instructions)
-f2	main	D_00100158	8	twin	1	f1:game:ItemSlot_CombinePair	0.02	shape 0.03 (64 instructions)
-f2	main	D_00100158	8	twin	2	f2:game:ItemSlot_CombinePair	0.02	shape 0.03 (64 instructions)
-f2	main	D_00100158	8	twin	3	f1:game:ItemSlot_SwapContents	0.01	shape 0.02 (83 instructions)
-f2	main	D_00100158	8	other game	1	f1:main:_start (not C)	0.04	shape 0.07 (132 instructions)
-f2	main	D_00100178	40	MH	1	MH1 mh1-xbox/src/main/net/cpinet24.c:InetConnectAll	0.14	shape 0.27 (17 instructions)
-f2	main	D_00100178	40	MH	2	MH2 mh2-decomp/src/sub_main/net_connection.c:NetMsg_Update	0.14	shape 0.27 (17 instructions)
-f2	main	D_00100178	40	MH	3	MH2 mh2-decomp/src/main/gs_tex_regs.c:Gs_SetTexture	0.11	shape 0.22 (20/29 instructions)
-f2	main	D_00100178	40	MH	4	MH2 mh2-decomp/src/game/em_status.c:Em_InitStatusThresholds	0.10	shape 0.21 (33 instructions)
-f2	main	D_00100178	40	MH	5	MH1 mh1-xbox/src/main/fl/flpstex01.c:flPS2SendTextureRegister	0.10	shape 0.20 (26/27 instructions)
-f2	main	D_00100178	40	twin	1	f1:main:InetConnectAll	0.14	shape 0.27 (17 instructions)
-f2	main	D_00100178	40	twin	2	f2:main:InetConnectAll	0.14	shape 0.27 (17 instructions)
-f2	main	D_00100178	40	twin	3	f1:main:adxm_ShutdownPreProcedure	0.13	shape 0.26 (20 instructions)
-f2	main	D_00100178	40	other game	1	f1:main:_start (not C)	0.42	shape 0.45 (132 instructions); calls 1.00
-f2	main	D_0011D37C	8	MH	1	MH2 mh2-decomp/src/lobby/layout_cells.c:Img_InitHeap	0.03	shape 0.07 (27/28 instructions)
-f2	main	D_0011D37C	8	MH	2	MH2 mh2-decomp/src/lobby/browser_util.c:Browser_InitHeap	0.02	shape 0.05 (41/49 instructions)
-f2	main	D_0011D37C	8	MH	3	MH1 mh1-xbox/src/yn/nc07.c:yn_netcnf_get_num	0.02	shape 0.04 (44/45 instructions)
-f2	main	D_0011D37C	8	MH	4	MH1 mh1-xbox/src/yn/netcnf_nm.c:yn_netcnf_get_num	0.02	shape 0.04 (44/45 instructions)
-f2	main	D_0011D37C	8	MH	5	MH2 mh2-decomp/src/yn/yn_netcnf.c:YnNetcnf_GetCount	0.02	shape 0.04 (44/45 instructions)
-f2	main	D_0011D37C	8	twin	1	f1:main:SFTIM_Tc2Time	0.02	shape 0.05 (40 instructions)
-f2	main	D_0011D37C	8	twin	2	f2:main:SFTIM_Tc2Time	0.02	shape 0.05 (40 instructions)
-f2	main	D_0011D37C	8	twin	3	f1:netdnas:func_006C0080	0.02	shape 0.04 (44 instructions)
 f2	main	DeviceUpdateStatus	88	MH	1	MH1 mh1-xbox/src/main/net/netdev_nm.c:DeviceUpdateStatus	0.80	shape 0.61 (82/83 instructions); calls 1.00; same name
 f2	main	DeviceUpdateStatus	88	MH	2	MH2 mh2-decomp/src/sub_main/net_devices.c:NetDev_Refresh	0.29	shape 0.52 (76/87 instructions); calls 0.15
 f2	main	DeviceUpdateStatus	88	MH	3	MH2 mh2-decomp/src/plsel/quest_results.c:Plsel_QueueFlagUnlocks	0.22	shape 0.18 (54/55 instructions); calls 0.15; consts 1.00
 f2	main	DeviceUpdateStatus	88	MH	4	MH2 mh2-decomp/src/lobby/image_decode.c:Png_CreateTexture	0.18	shape 0.10 (109/114 instructions); calls 0.15; consts 1.00
 f2	main	DeviceUpdateStatus	88	MH	5	MH2 mh2-decomp/src/main/packet_tim2.c:Tex_CreateFromTim2	0.15	shape 0.10 (218/230 instructions); consts 1.00
+f2	main	DeviceUpdateStatus	88	Capcom	1	DMC3 dmc3-decomp/src/game/ui/UIDMemoryCard.c:func_004E5F90	0.14	shape 0.08 (183/187 instructions); consts 1.00
+f2	main	DeviceUpdateStatus	88	Capcom	2	DMC3 dmc3-decomp/src/game/enemy/Em025_3.c:func_0029F960	0.13	shape 0.06 (202/207 instructions); consts 1.00
+f2	main	DeviceUpdateStatus	88	Capcom	3	GH god-hand-decomp/src/cod/0039bb20.c:func_0039BB20	0.11	shape 0.02 (309/310 instructions); consts 1.00
+f2	main	DeviceUpdateStatus	88	Capcom	4	GH god-hand-decomp/src/cod/00254450.c:cEm00_hitReaction	0.11	shape 0.01 (1246 instructions); consts 1.00
+f2	main	DeviceUpdateStatus	88	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_00418390.c:func_00418B50	0.11	shape 0.21 (51/57 instructions)
 f2	main	DeviceUpdateStatus	88	twin	1	f1:netwk:find_device_slot	0.12	shape 0.24 (43 instructions)
 f2	main	DeviceUpdateStatus	88	twin	2	f2:netwk:find_device_slot	0.12	shape 0.24 (43 instructions)
 f2	main	DeviceUpdateStatus	88	twin	3	f1:game:create_inactive_type85_proxy	0.11	shape 0.17 (122 instructions); calls 0.13
 f2	main	DeviceUpdateStatus	88	other game	1	f1:main:DeviceUpdateStatus (not C)	1.10	shape 1.00 (88 instructions); calls 1.00; consts 1.00; same name
-f2	main	SFD_Init	26	MH	1	MH1 mh1-xbox/src/yn/nc05.c:yn_netcnf_init1	0.06	shape 0.12 (32 instructions)
-f2	main	SFD_Init	26	MH	2	MH1 mh1-xbox/src/yn/netcnf_nm.c:yn_netcnf_init1	0.06	shape 0.12 (32 instructions)
-f2	main	SFD_Init	26	MH	3	MH2 mh2-decomp/src/sub_main/scene.c:Scene_FieldFrame	0.06	shape 0.12 (32/35 instructions)
-f2	main	SFD_Init	26	MH	4	MH2 mh2-decomp/src/yn/yn_netcnf.c:YnNetcnf_LoadModules	0.06	shape 0.12 (32 instructions)
-f2	main	SFD_Init	26	MH	5	MH1 mh1-xbox/src/main/ime/ime_nm.c:api_dicclose	0.06	shape 0.11 (16/17 instructions)
-f2	main	SFD_Init	26	twin	1	f1:main:MPS_Init	0.16	shape 0.32 (36 instructions)
-f2	main	SFD_Init	26	twin	2	f2:main:MPS_Init	0.16	shape 0.32 (36 instructions)
-f2	main	SFD_Init	26	twin	3	f1:main:SFD_GetVersionStr	0.15	shape 0.00 (3 instructions); strings 1.00
-f2	main	SFD_Init	26	other game	1	f1:main:SFD_Init (not C)	1.25	shape 1.00 (26 instructions); strings 1.00; calls 1.00; consts 1.00; same name
+f2	main	GetTimerSystemTime	31	MH	1	MH2 mh2-decomp/src/main/cse_cmd.c:Cse_NextSeq	0.22	shape 0.05 (18/23 instructions); calls 1.00
+f2	main	GetTimerSystemTime	31	MH	2	MH2 mh2-decomp/src/yn/yn_main.c:Yn_LaunchSetupGuide	0.21	shape 0.03 (47/49 instructions); calls 1.00
+f2	main	GetTimerSystemTime	31	MH	3	MH1 mh1-xbox/src/yn/ui06.c:yn_scecom_reboot	0.21	shape 0.03 (48 instructions); calls 1.00
+f2	main	GetTimerSystemTime	31	MH	4	MH1 mh1-xbox/src/yn/ui_nm.c:yn_scecom_reboot	0.21	shape 0.03 (48 instructions); calls 1.00
+f2	main	GetTimerSystemTime	31	MH	5	MH2 mh2-decomp/src/main/cse_cmd.c:Cse_InitSeq	0.20	shape 0.00 (15/18 instructions); calls 1.00
+f2	main	GetTimerSystemTime	31	Capcom	1	GH god-hand-decomp/src/cod/003b7270.c:AllocTimerCounter	0.34	shape 0.28 (18 instructions); calls 1.00
+f2	main	GetTimerSystemTime	31	Capcom	2	GH god-hand-decomp/src/cod/003b2cd0.c:StartTimerSystemTime	0.33	shape 0.27 (35/36 instructions); calls 1.00
+f2	main	GetTimerSystemTime	31	Capcom	3	GH god-hand-decomp/src/cod/0039aa48.c:func_003B7380	0.31	shape 0.23 (19 instructions); calls 1.00
+f2	main	GetTimerSystemTime	31	Capcom	4	GH god-hand-decomp/src/cod/003b0510.c:func_003B0810	0.30	shape 0.20 (26 instructions); calls 1.00
+f2	main	GetTimerSystemTime	31	Capcom	5	GH god-hand-decomp/src/cod/003b06d8.c:func_003B06D8	0.30	shape 0.20 (26 instructions); calls 1.00
+f2	main	GetTimerSystemTime	31	twin	1	f1:main:AllocTimerCounter	0.34	shape 0.28 (18 instructions); calls 1.00
+f2	main	GetTimerSystemTime	31	twin	2	f2:main:AllocTimerCounter	0.34	shape 0.28 (18 instructions); calls 1.00
+f2	main	GetTimerSystemTime	31	twin	3	f1:main:StartTimerSystemTime	0.33	shape 0.26 (36 instructions); calls 1.00
+f2	main	GetTimerSystemTime	31	other game	1	f1:main:GetTimerSystemTime (not C)	1.10	shape 1.00 (31 instructions); calls 1.00; consts 1.00; same name
+f2	main	InitTLB32MB	125	MH	1	MH1 mh1-xbox/src/main/font/fontst2_nm.c:font_set	0.03	shape 0.07 (52/53 instructions)
+f2	main	InitTLB32MB	125	MH	2	MH1 mh1-xbox/src/main/font/fs2_01.c:font_set	0.03	shape 0.07 (52/53 instructions)
+f2	main	InitTLB32MB	125	MH	3	MH1 mh1-xbox/src/main/net/mcsls_r02.c:mcsls_app_push_is_ready	0.03	shape 0.07 (30/32 instructions)
+f2	main	InitTLB32MB	125	MH	4	MH1 mh1-xbox/src/main/net/mcsls_r0_nm.c:mcsls_app_push_is_ready	0.03	shape 0.07 (30/32 instructions)
+f2	main	InitTLB32MB	125	MH	5	MH2 mh2-decomp/src/sub_main/tex_pack.c:Tex_LoadPackFile	0.03	shape 0.06 (36/37 instructions)
+f2	main	InitTLB32MB	125	Capcom	1	GH god-hand-decomp/src/cod/003ba5a0.c:func_003BA5A0	0.05	shape 0.09 (71 instructions)
+f2	main	InitTLB32MB	125	Capcom	2	GH god-hand-decomp/src/cod/00335638.c:func_00335638	0.05	shape 0.09 (30 instructions)
+f2	main	InitTLB32MB	125	Capcom	3	GH god-hand-decomp/src/cod/003245b0.c:ADXF_GetFnameRangeEx	0.05	shape 0.09 (35 instructions)
+f2	main	InitTLB32MB	125	Capcom	4	DMC3 dmc3-decomp/src/game/scene/SceneDemo.c:func_002DBE80	0.04	shape 0.09 (59/60 instructions)
+f2	main	InitTLB32MB	125	Capcom	5	GH god-hand-decomp/src/cod/00356b10.c:sfhdr_ScanChunks	0.04	shape 0.08 (71 instructions)
+f2	main	InitTLB32MB	125	twin	1	f1:main:sceTtyHandler	0.08	shape 0.03 (101 instructions); calls 0.31
+f2	main	InitTLB32MB	125	twin	2	f2:main:sceTtyHandler	0.08	shape 0.03 (101 instructions); calls 0.31
+f2	main	InitTLB32MB	125	twin	3	f1:main:SetTLBEntry	0.07	shape 0.00 (12 instructions); calls 0.34
+f2	main	InitTLB32MB	125	other game	1	f1:main:InitTLB32MB (not C)	1.15	shape 1.00 (125 instructions); strings 1.00; calls 1.00; same name
+f2	main	LSC_LockCrs	7	MH	1	MH1 mh1-xbox/src/lobby/f/lb_z26.c:MainBsDispose	0.30	shape 0.60 (9 instructions)
+f2	main	LSC_LockCrs	7	MH	2	MH1 mh1-xbox/src/main/fl/tarpad01.c:tarPADDestroy	0.30	shape 0.60 (9 instructions)
+f2	main	LSC_LockCrs	7	MH	3	MH1 mh1-xbox/src/main/flfnt/flfnt01.c:flfntInit	0.30	shape 0.60 (9 instructions)
+f2	main	LSC_LockCrs	7	MH	4	MH1 mh1-xbox/src/main/flfnt/flfnt_nm.c:flfntInit	0.30	shape 0.60 (9 instructions)
+f2	main	LSC_LockCrs	7	MH	5	MH1 mh1-xbox/src/main/font/gfs_nm.c:stage_free	0.30	shape 0.60 (9 instructions)
+f2	main	LSC_LockCrs	7	Capcom	1	CVX recvx-decomp/src/cri/mwlib/ee/lib/libadxe/lsc_crs.c:LSC_LockCrs	0.50	shape -; calls 1.00; same name
+f2	main	LSC_LockCrs	7	Capcom	2	DMC3 dmc3-decomp/src/game/camera/CameraPlayer.gcc_o1.c:func_0023CC60	0.50	shape 1.00 (5/7 instructions)
+f2	main	LSC_LockCrs	7	Capcom	3	DMC3 dmc3-decomp/src/game/camera/CameraPlayer.gcc_o1.c:func_0023D410	0.50	shape 1.00 (5/7 instructions)
+f2	main	LSC_LockCrs	7	Capcom	4	DMC3 dmc3-decomp/src/game/camera/CameraPlayer.gcc_o1.c:func_0023D940	0.50	shape 1.00 (5/7 instructions)
+f2	main	LSC_LockCrs	7	Capcom	5	DMC3 dmc3-decomp/src/lib/cri/cvfs/obj_0015ACA0.gcc_o1.c:func_0015ACD0	0.50	shape 1.00 (5/7 instructions)
+f2	main	LSC_LockCrs	7	twin	1	f1:main:sceSifFreeIopHeap	0.50	shape 1.00 (7 instructions)
+f2	main	LSC_LockCrs	7	twin	2	f1:main:sceSifLoadStartModuleBuffer	0.50	shape 1.00 (7 instructions)
+f2	main	LSC_LockCrs	7	twin	3	f1:nethttp:SSL_EVP_PKEY_assign	0.50	shape 1.00 (7 instructions)
+f2	main	LSC_LockCrs	7	other game	1	f1:main:LSC_LockCrs (not C)	1.00	shape 1.00 (7 instructions); calls 1.00; same name
+f2	main	SFXA_Destroy	10	MH	1	MH2 mh2-decomp/src/plsel/quest_results.c:PlselRes_InitPointsPage	0.15	shape 0.31 (8/9 instructions)
+f2	main	SFXA_Destroy	10	MH	2	MH2 mh2-decomp/src/select/select_option.c:Option_OpenScreenPage	0.12	shape 0.25 (9/12 instructions)
+f2	main	SFXA_Destroy	10	MH	3	MH2 mh2-decomp/src/plsel/quest_results.c:Plsel_QueueAward	0.12	shape 0.24 (13/14 instructions)
+f2	main	SFXA_Destroy	10	MH	4	MH2 mh2-decomp/src/select/select_title.c:Title_StepBgAnim	0.11	shape 0.22 (14/16 instructions)
+f2	main	SFXA_Destroy	10	MH	5	MH1 mh1-xbox/src/lobby/f/lb_z91.c:ck_line_no_add2	0.11	shape 0.21 (15/16 instructions)
+f2	main	SFXA_Destroy	10	Capcom	1	GH god-hand-decomp/src/cod/0035ffb0.c:sfd_ReleaseHn	0.50	shape 1.00 (10 instructions)
+f2	main	SFXA_Destroy	10	Capcom	2	GH god-hand-decomp/src/cod/0036cb98.c:sfxalp_ReleaseHn	0.50	shape 1.00 (10 instructions)
+f2	main	SFXA_Destroy	10	Capcom	3	GH god-hand-decomp/src/cod/00306fc0.c:SJCRS_Finish	0.19	shape 0.38 (12 instructions)
+f2	main	SFXA_Destroy	10	Capcom	4	DMC3 dmc3-decomp/src/game/effect/Generator.c:func_001B2A50	0.15	shape 0.31 (9/10 instructions)
+f2	main	SFXA_Destroy	10	Capcom	5	GH god-hand-decomp/src/cod/0033e648.c:ADXCRS_Finish	0.13	shape 0.27 (11 instructions)
+f2	main	SFXA_Destroy	10	twin	1	f1:main:SFH_Destroy	0.12	shape 0.25 (12 instructions)
+f2	main	SFXA_Destroy	10	twin	2	f2:main:SFH_Destroy	0.12	shape 0.25 (12 instructions)
+f2	main	SFXA_Destroy	10	twin	3	f1:main:SFMPVF_RefStbyFrm	0.11	shape 0.22 (5 instructions)
+f2	main	SFXA_Destroy	10	other game	1	f1:main:SFXA_Destroy (not C)	0.80	shape 1.00 (10 instructions); same name
+f2	main	SFXZ_Destroy	10	MH	1	MH2 mh2-decomp/src/plsel/quest_results.c:PlselRes_InitPointsPage	0.15	shape 0.31 (8/9 instructions)
+f2	main	SFXZ_Destroy	10	MH	2	MH2 mh2-decomp/src/select/select_option.c:Option_OpenScreenPage	0.12	shape 0.25 (9/12 instructions)
+f2	main	SFXZ_Destroy	10	MH	3	MH2 mh2-decomp/src/plsel/quest_results.c:Plsel_QueueAward	0.12	shape 0.24 (13/14 instructions)
+f2	main	SFXZ_Destroy	10	MH	4	MH2 mh2-decomp/src/select/select_title.c:Title_StepBgAnim	0.11	shape 0.22 (14/16 instructions)
+f2	main	SFXZ_Destroy	10	MH	5	MH1 mh1-xbox/src/lobby/f/lb_z91.c:ck_line_no_add2	0.11	shape 0.21 (15/16 instructions)
+f2	main	SFXZ_Destroy	10	Capcom	1	GH god-hand-decomp/src/cod/0035ffb0.c:sfd_ReleaseHn	0.50	shape 1.00 (10 instructions)
+f2	main	SFXZ_Destroy	10	Capcom	2	GH god-hand-decomp/src/cod/0036cb98.c:sfxalp_ReleaseHn	0.50	shape 1.00 (10 instructions)
+f2	main	SFXZ_Destroy	10	Capcom	3	GH god-hand-decomp/src/cod/00306fc0.c:SJCRS_Finish	0.19	shape 0.38 (12 instructions)
+f2	main	SFXZ_Destroy	10	Capcom	4	DMC3 dmc3-decomp/src/game/effect/Generator.c:func_001B2A50	0.15	shape 0.31 (9/10 instructions)
+f2	main	SFXZ_Destroy	10	Capcom	5	GH god-hand-decomp/src/cod/0033e648.c:ADXCRS_Finish	0.13	shape 0.27 (11 instructions)
+f2	main	SFXZ_Destroy	10	twin	1	f1:main:SFH_Destroy	0.12	shape 0.25 (12 instructions)
+f2	main	SFXZ_Destroy	10	twin	2	f2:main:SFH_Destroy	0.12	shape 0.25 (12 instructions)
+f2	main	SFXZ_Destroy	10	twin	3	f1:main:SFMPVF_RefStbyFrm	0.11	shape 0.22 (5 instructions)
+f2	main	SFXZ_Destroy	10	other game	1	f1:main:SFXZ_Destroy (not C)	0.80	shape 1.00 (10 instructions); same name
 f2	main	SdrSeChg	72	MH	1	MH1 mh1-xbox/src/main/sound/sdr01_nm.c:SdrSeChg	0.77	shape 0.94 (70/72 instructions); same name
 f2	main	SdrSeChg	72	MH	2	MH1 mh1-xbox/src/main/sound/sdr07.c:SdrSetRev	0.25	shape 0.30 (48/54 instructions); consts 1.00
 f2	main	SdrSeChg	72	MH	3	MH1 mh1-xbox/src/main/sound/sdr01_nm.c:SdrSeReq	0.18	shape 0.35 (64/66 instructions)
 f2	main	SdrSeChg	72	MH	4	MH1 mh1-xbox/src/main/sound/sdr03.c:SdrAllStop	0.17	shape 0.34 (27/30 instructions)
 f2	main	SdrSeChg	72	MH	5	MH1 mh1-xbox/src/main/sound/sdr07.c:SdrPortStop	0.16	shape 0.33 (32/34 instructions)
+f2	main	SdrSeChg	72	Capcom	1	CVX recvx-decomp/src/ps2/veronica/prog/ps2_snddrv.c:SdrSeChg	0.30	shape -; same name
+f2	main	SdrSeChg	72	Capcom	2	DMC3 dmc3-decomp/src/game/ui/UIDCustomSkill.c:func_0044A930	0.11	shape 0.03 (398/405 instructions); consts 1.00
+f2	main	SdrSeChg	72	Capcom	3	DMC3 dmc3-decomp/src/game/ui/UIDCustomSkill.c:func_0044AF90	0.11	shape 0.02 (109/112 instructions); consts 1.00
+f2	main	SdrSeChg	72	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_00253870.c:func_0026E400	0.11	shape 0.02 (113/119 instructions); consts 1.00
+f2	main	SdrSeChg	72	Capcom	5	DMC3 dmc3-decomp/src/game/enemy/Em025.c:func_0029D1E0	0.11	shape 0.02 (149/167 instructions); consts 1.00
 f2	main	SdrSeChg	72	twin	1	f2:main:SdrAllStop	0.17	shape 0.34 (27 instructions)
 f2	main	SdrSeChg	72	twin	2	f2:main:SdrAllMute	0.16	shape 0.33 (32 instructions)
 f2	main	SdrSeChg	72	twin	3	f2:main:SdrPortClr	0.16	shape 0.33 (32 instructions)
@@ -109,6 +173,11 @@ f2	main	SdrSeReq	66	MH	2	MH1 mh1-xbox/src/main/sound/sdr07.c:SdrSetRev	0.25	shap
 f2	main	SdrSeReq	66	MH	3	MH1 mh1-xbox/src/main/sound/sdr01_nm.c:SdrSeChg	0.18	shape 0.37 (70/72 instructions)
 f2	main	SdrSeReq	66	MH	4	MH1 mh1-xbox/src/main/sound/sdr03.c:SdrAllStop	0.18	shape 0.37 (27/30 instructions)
 f2	main	SdrSeReq	66	MH	5	MH1 mh1-xbox/src/main/sound/sdr07.c:SdrPortStop	0.17	shape 0.35 (32/34 instructions)
+f2	main	SdrSeReq	66	Capcom	1	CVX recvx-decomp/src/ps2/veronica/prog/ps2_snddrv.c:SdrSeReq	0.30	shape -; same name
+f2	main	SdrSeReq	66	Capcom	2	DMC3 dmc3-decomp/src/game/ui/UIDCustomSkill.c:func_0044A930	0.12	shape 0.03 (398/405 instructions); consts 1.00
+f2	main	SdrSeReq	66	Capcom	3	DMC3 dmc3-decomp/src/game/ui/UIDCustomSkill.c:func_0044AF90	0.11	shape 0.02 (109/112 instructions); consts 1.00
+f2	main	SdrSeReq	66	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_00253870.c:func_0026E400	0.11	shape 0.02 (113/119 instructions); consts 1.00
+f2	main	SdrSeReq	66	Capcom	5	DMC3 dmc3-decomp/src/game/enemy/Em025.c:func_0029D1E0	0.11	shape 0.02 (149/167 instructions); consts 1.00
 f2	main	SdrSeReq	66	twin	1	f2:main:SdrAllStop	0.18	shape 0.37 (27 instructions)
 f2	main	SdrSeReq	66	twin	2	f2:main:SdrAllMute	0.17	shape 0.35 (32 instructions)
 f2	main	SdrSeReq	66	twin	3	f2:main:SdrPortClr	0.17	shape 0.35 (32 instructions)
@@ -118,24 +187,81 @@ f2	main	Sofdec_latch_first_picture_offset	66	MH	2	MH1 mh1-xbox/src/lobby/f/lb_ak
 f2	main	Sofdec_latch_first_picture_offset	66	MH	3	MH1 mh1-xbox/src/lobby/f/lb_ak.c:stockHorizon	0.04	shape 0.07 (22 instructions)
 f2	main	Sofdec_latch_first_picture_offset	66	MH	4	MH1 mh1-xbox/src/lobby/f/lb_ak.c:stockMiddlePulldown	0.04	shape 0.07 (22 instructions)
 f2	main	Sofdec_latch_first_picture_offset	66	MH	5	MH1 mh1-xbox/src/lobby/f/lb_ak04.c:stockHorizon	0.04	shape 0.07 (22 instructions)
+f2	main	Sofdec_latch_first_picture_offset	66	Capcom	1	GH god-hand-decomp/src/cod/00353928.c:sfmpv_SetStartTtu	0.45	shape 0.65 (70 instructions); calls 0.63
+f2	main	Sofdec_latch_first_picture_offset	66	Capcom	2	GH god-hand-decomp/src/cod/003525f0.c:sfmpv_SetHeadTtu	0.23	shape 0.34 (56 instructions); calls 0.30
+f2	main	Sofdec_latch_first_picture_offset	66	Capcom	3	GH god-hand-decomp/src/cod/00327c30.c:sfmpv_CalcFrmTtu	0.20	shape 0.29 (51 instructions); calls 0.30
+f2	main	Sofdec_latch_first_picture_offset	66	Capcom	4	GH god-hand-decomp/src/cod/00352c78.c:SftimHn_recordLastFrame	0.19	shape 0.26 (81 instructions); calls 0.30
+f2	main	Sofdec_latch_first_picture_offset	66	Capcom	5	GH god-hand-decomp/src/cod/0034d318.c:func_0034D318	0.18	shape 0.36 (52 instructions)
 f2	main	Sofdec_latch_first_picture_offset	66	twin	1	f1:main:Sofdec_publish_relative_timecode	0.27	shape 0.42 (68 instructions); calls 0.31
 f2	main	Sofdec_latch_first_picture_offset	66	twin	2	f2:main:Sofdec_publish_relative_timecode	0.27	shape 0.42 (68 instructions); calls 0.31
 f2	main	Sofdec_latch_first_picture_offset	66	twin	3	f1:main:Sofdec_latch_first_timecode	0.22	shape 0.31 (42 instructions); calls 0.31
 f2	main	Sofdec_latch_first_picture_offset	66	other game	1	f1:main:Sofdec_latch_first_picture_offset (not C)	1.00	shape 1.00 (66 instructions); calls 1.00; same name
-f2	main	Sofdec_reserve_or_reuse_picture_record_and_prepare_reference_request_candidate	198	MH	1	MH2 mh2-decomp/src/game/em_shengaoren.c:EmShenGaoren_Init	0.11	shape 0.03 (171/183 instructions); consts 1.00
-f2	main	Sofdec_reserve_or_reuse_picture_record_and_prepare_reference_request_candidate	198	MH	2	MH2 mh2-decomp/src/game/em_velociprey.c:EmVelociprey_EventLookAround	0.11	shape 0.03 (202/206 instructions); consts 1.00
-f2	main	Sofdec_reserve_or_reuse_picture_record_and_prepare_reference_request_candidate	198	MH	3	MH1 mh1-xbox/src/main/fl/fltex01.c:flPS2GetTextureInfoFromContext	0.11	shape 0.02 (129/135 instructions); consts 1.00
-f2	main	Sofdec_reserve_or_reuse_picture_record_and_prepare_reference_request_candidate	198	MH	4	MH2 mh2-decomp/src/game/em_kutku.c:EmKutku_JungleIntro	0.11	shape 0.02 (327/334 instructions); consts 1.00
-f2	main	Sofdec_reserve_or_reuse_picture_record_and_prepare_reference_request_candidate	198	MH	5	MH2 mh2-decomp/src/sub_main/model_draw.c:Model_BuildVifPackets	0.11	shape 0.02 (1037/1138 instructions); consts 1.00
+f2	main	Sofdec_reserve_or_reuse_picture_record_and_prepare_reference_request_candidate	198	MH	1	MH1 mh1-xbox/src/main/fl/fltex01.c:flPS2GetTextureInfoFromContext	0.11	shape 0.02 (129/135 instructions); consts 1.00
+f2	main	Sofdec_reserve_or_reuse_picture_record_and_prepare_reference_request_candidate	198	MH	2	MH2 mh2-decomp/src/game/em_kutku.c:EmKutku_JungleIntro	0.11	shape 0.02 (327/334 instructions); consts 1.00
+f2	main	Sofdec_reserve_or_reuse_picture_record_and_prepare_reference_request_candidate	198	MH	3	MH2 mh2-decomp/src/sub_main/model_draw.c:Model_BuildVifPackets	0.11	shape 0.02 (1037/1138 instructions); consts 1.00
+f2	main	Sofdec_reserve_or_reuse_picture_record_and_prepare_reference_request_candidate	198	MH	4	MH1 mh1-xbox/src/lobby/f/lb_cli.c:internet_lobby_act	0.11	shape 0.02 (180/189 instructions); consts 1.00
+f2	main	Sofdec_reserve_or_reuse_picture_record_and_prepare_reference_request_candidate	198	MH	5	MH2 mh2-decomp/src/game/em_plesioth.c:EmPlesioth_LeapFromWater	0.11	shape 0.02 (176/183 instructions); consts 1.00
+f2	main	Sofdec_reserve_or_reuse_picture_record_and_prepare_reference_request_candidate	198	Capcom	1	GH god-hand-decomp/src/cod/00353928.c:sfmpv_SetFrmPara	0.53	shape 0.87 (194 instructions); calls 0.48
+f2	main	Sofdec_reserve_or_reuse_picture_record_and_prepare_reference_request_candidate	198	Capcom	2	GH god-hand-decomp/src/cod/003749d8.c:BuildSoundNode_374DF8	0.17	shape 0.15 (77 instructions); consts 1.00
+f2	main	Sofdec_reserve_or_reuse_picture_record_and_prepare_reference_request_candidate	198	Capcom	3	GH god-hand-decomp/src/cod/003b5e78.c:func_003B5E78	0.17	shape 0.35 (135/137 instructions)
+f2	main	Sofdec_reserve_or_reuse_picture_record_and_prepare_reference_request_candidate	198	Capcom	4	GH god-hand-decomp/src/cod/003b5c48.c:_sceSifLoadModuleBuffer	0.17	shape 0.34 (127/130 instructions)
+f2	main	Sofdec_reserve_or_reuse_picture_record_and_prepare_reference_request_candidate	198	Capcom	5	GH god-hand-decomp/src/cod/00122c48.c:cGameObj_pickDropItem	0.17	shape 0.13 (54 instructions); consts 1.00
 f2	main	Sofdec_reserve_or_reuse_picture_record_and_prepare_reference_request_candidate	198	twin	1	f1:main:copy_M2V_pic_attributes_checked	0.15	shape 0.31 (74 instructions)
 f2	main	Sofdec_reserve_or_reuse_picture_record_and_prepare_reference_request_candidate	198	twin	2	f2:main:copy_M2V_pic_attributes_checked	0.15	shape 0.31 (74 instructions)
 f2	main	Sofdec_reserve_or_reuse_picture_record_and_prepare_reference_request_candidate	198	twin	3	f1:main:_GetEntryByPos	0.15	shape 0.31 (101 instructions)
 f2	main	Sofdec_reserve_or_reuse_picture_record_and_prepare_reference_request_candidate	198	other game	1	f1:main:Sofdec_reserve_or_reuse_picture_record_and_prepare_reference_request_candidate (not C)	1.10	shape 1.00 (198 instructions); calls 1.00; consts 1.00; same name
+f2	main	_sceFs_Rcv_Intr	237	MH	1	MH1 mh1-xbox/src/main/net/power01.c:PowerOffHandler	0.14	shape 0.00 (2 instructions); calls 0.69
+f2	main	_sceFs_Rcv_Intr	237	MH	2	MH1 mh1-xbox/src/main/sound/sdr02.c:cb_sifRpc	0.14	shape 0.00 (2 instructions); calls 0.69
+f2	main	_sceFs_Rcv_Intr	237	MH	3	MH2 mh2-decomp/src/main/power_off.c:PowerOff_Callback	0.14	shape 0.00 (2 instructions); calls 0.69
+f2	main	_sceFs_Rcv_Intr	237	MH	4	MH1 mh1-xbox/src/lobby/f/lb_cli.c:CallBack_Result_Plaza_LobbyMember	0.13	shape 0.01 (169/173 instructions); calls 0.31; consts 0.68
+f2	main	_sceFs_Rcv_Intr	237	MH	5	MH1 mh1-xbox/src/lobby/f/lb_cli.c:CallBack_Result_LoginLobbyServer	0.13	shape 0.04 (171/175 instructions); calls 0.31; consts 0.48
+f2	main	_sceFs_Rcv_Intr	237	Capcom	1	GH god-hand-decomp/src/cod/003b3ab8.c:_sceFs_Rcv_Intr	0.94	shape 1.00 (237/244 instructions); calls 0.56; consts 0.31; same name
+f2	main	_sceFs_Rcv_Intr	237	Capcom	2	GH god-hand-decomp/src/cod/003749d8.c:AddSoundEntry_374F30	0.18	shape 0.14 (72 instructions); calls 0.44; consts 0.27
+f2	main	_sceFs_Rcv_Intr	237	Capcom	3	GH god-hand-decomp/src/cod/0036d460.c:m2vlib_InitHn	0.18	shape 0.19 (49 instructions); calls 0.44
+f2	main	_sceFs_Rcv_Intr	237	Capcom	4	GH god-hand-decomp/src/cod/003749d8.c:BuildSoundNode_374DF8	0.18	shape 0.14 (77 instructions); calls 0.44; consts 0.27
+f2	main	_sceFs_Rcv_Intr	237	Capcom	5	GH god-hand-decomp/src/cod/0036da80.c:m2v_GetPicAtr	0.18	shape 0.18 (64 instructions); calls 0.44
+f2	main	_sceFs_Rcv_Intr	237	twin	1	f1:main:_sceSifLoadModuleBuffer	0.17	shape 0.20 (130 instructions); calls 0.35
+f2	main	_sceFs_Rcv_Intr	237	twin	2	f1:main:sceSifStopModule	0.17	shape 0.20 (130 instructions); calls 0.35
+f2	main	_sceFs_Rcv_Intr	237	twin	3	f2:main:_sceSifLoadModuleBuffer	0.17	shape 0.20 (130 instructions); calls 0.35
+f2	main	_sceFs_Rcv_Intr	237	other game	1	f1:main:_sceFs_Rcv_Intr (not C)	1.10	shape 1.00 (237 instructions); calls 1.00; consts 1.00; same name
+f2	main	_sceSifCmdIntrHdlr	82	MH	1	MH1 mh1-xbox/src/lobby/f/lb_pl_nm.c:Lb_pl_flag_set	0.07	shape 0.00 (15/16 instructions); consts 0.72
+f2	main	_sceSifCmdIntrHdlr	82	MH	2	MH1 mh1-xbox/src/lobby/f/lb_pl_nm.c:lb_pl_flag_clr	0.07	shape 0.00 (17/18 instructions); consts 0.72
+f2	main	_sceSifCmdIntrHdlr	82	MH	3	MH1 mh1-xbox/src/lobby/f/lb_tu_act.c:Lb_pl_flag_set	0.07	shape 0.00 (15/16 instructions); consts 0.72
+f2	main	_sceSifCmdIntrHdlr	82	MH	4	MH1 mh1-xbox/src/lobby/f/lb_tu_act.c:lb_pl_flag_clr	0.07	shape 0.00 (17/18 instructions); consts 0.72
+f2	main	_sceSifCmdIntrHdlr	82	MH	5	MH1 mh1-xbox/src/main/fl/amo_all.c:GetPrimCullTypeAMOModelMesh	0.07	shape 0.00 (1 instructions); consts 0.72
+f2	main	_sceSifCmdIntrHdlr	82	Capcom	1	GH god-hand-decomp/src/cod/0034c588.c:sfbuf_PeekChunk	0.10	shape 0.07 (61 instructions); consts 0.59
+f2	main	_sceSifCmdIntrHdlr	82	Capcom	2	GH god-hand-decomp/src/cod/00333b40.c:mpvhdec_DecEscSj	0.09	shape 0.07 (47 instructions); consts 0.59
+f2	main	_sceSifCmdIntrHdlr	82	Capcom	3	GH god-hand-decomp/src/cod/0036bb78.c:MPV_GoNextDelimSj	0.09	shape 0.06 (86 instructions); consts 0.59
+f2	main	_sceSifCmdIntrHdlr	82	Capcom	4	GH god-hand-decomp/src/cod/0036b798.c:mpvhdec_DecUdscSj	0.09	shape 0.06 (60 instructions); consts 0.59
+f2	main	_sceSifCmdIntrHdlr	82	Capcom	5	GH god-hand-decomp/src/cod/0032c310.c:adxt_nlp_trap_entry	0.09	shape 0.05 (185 instructions); consts 0.59
+f2	main	_sceSifCmdIntrHdlr	82	twin	1	f1:main:adxt_nlp_trap_entry	0.13	shape 0.05 (179 instructions); consts 1.00
+f2	main	_sceSifCmdIntrHdlr	82	twin	2	f2:main:adxt_nlp_trap_entry	0.13	shape 0.05 (179 instructions); consts 1.00
+f2	main	_sceSifCmdIntrHdlr	82	twin	3	f1:main:adxsjd_decexec_start	0.12	shape 0.04 (215 instructions); consts 1.00
+f2	main	_sceSifCmdIntrHdlr	82	other game	1	f1:main:_sceSifCmdIntrHdlr (not C)	1.10	shape 1.00 (82 instructions); calls 1.00; consts 1.00; same name
+f2	main	adxm_goto_svr_border	54	MH	1	MH1 mh1-xbox/src/lobby/cnet/cnlbs_nm.c:__cnet_Recv_ByteByte	0.08	shape 0.16 (14 instructions)
+f2	main	adxm_goto_svr_border	54	MH	2	MH1 mh1-xbox/src/lobby/cnet/cnlbs_nm.c:__cnet_Recv_ByteString	0.08	shape 0.16 (14 instructions)
+f2	main	adxm_goto_svr_border	54	MH	3	MH1 mh1-xbox/src/lobby/cnet/cnlbs_nm.c:__cnet_Recv_PieceExplain	0.08	shape 0.16 (14 instructions)
+f2	main	adxm_goto_svr_border	54	MH	4	MH1 mh1-xbox/src/lobby/cnet/cnlbs_nm.c:__cnet_Recv_PieceJoinUser	0.08	shape 0.16 (14 instructions)
+f2	main	adxm_goto_svr_border	54	MH	5	MH1 mh1-xbox/src/lobby/cnet/cnlbs_nm.c:__cnet_Recv_PieceName	0.08	shape 0.16 (14 instructions)
+f2	main	adxm_goto_svr_border	54	Capcom	1	GH god-hand-decomp/src/cod/00324c90.c:adxm_goto_svr_border	0.69	shape 0.46 (57 instructions); calls 0.56; consts 0.48; same name
+f2	main	adxm_goto_svr_border	54	Capcom	2	GH god-hand-decomp/src/cod/003245b0.c:ADXF_GetFnameRangeEx	0.16	shape 0.31 (35 instructions)
+f2	main	adxm_goto_svr_border	54	Capcom	3	GH god-hand-decomp/src/cod/00335638.c:func_00335638	0.15	shape 0.31 (30 instructions)
+f2	main	adxm_goto_svr_border	54	Capcom	4	DMC3 dmc3-decomp/src/lib/cri/sj/obj_0015ECA0.gcc.c:func_0015F038	0.15	shape 0.30 (26 instructions)
+f2	main	adxm_goto_svr_border	54	Capcom	5	DMC3 dmc3-decomp/src/lib/cri/sj/obj_0015F950.gcc.c:func_0015FB18	0.15	shape 0.30 (26 instructions)
+f2	main	adxm_goto_svr_border	54	twin	1	f1:main:MWSFD_GetZfrmRange	0.15	shape 0.31 (30 instructions)
+f2	main	adxm_goto_svr_border	54	twin	2	f2:main:MWSFD_GetZfrmRange	0.15	shape 0.31 (30 instructions)
+f2	main	adxm_goto_svr_border	54	twin	3	f1:main:mwPlyFxCnvFrmY84C44	0.14	shape 0.27 (48 instructions)
+f2	main	adxm_goto_svr_border	54	other game	1	f1:main:adxm_goto_svr_border (not C)	1.25	shape 1.00 (54 instructions); strings 1.00; calls 1.00; consts 1.00; same name
 f2	main	append_gs_image_upload_dma_packet	94	MH	1	MH2 mh2-decomp/src/sub_main/loading_screen.c:Gs_UploadImagePacket	0.24	shape 0.45 (104/106 instructions); consts 0.17
 f2	main	append_gs_image_upload_dma_packet	94	MH	2	MH1 mh1-xbox/src/main/fl/clay05.c:flPS2SetMaterialData_sub	0.07	shape 0.14 (57 instructions)
 f2	main	append_gs_image_upload_dma_packet	94	MH	3	MH2 mh2-decomp/src/sub_main/model_draw.c:Gs_SetTexRegs	0.07	shape 0.14 (57/59 instructions)
 f2	main	append_gs_image_upload_dma_packet	94	MH	4	MH1 mh1-xbox/src/lobby/f/lb_tu_browser.c:bs_request_set_task_html	0.06	shape 0.09 (90/93 instructions); consts 0.17
 f2	main	append_gs_image_upload_dma_packet	94	MH	5	MH2 mh2-decomp/src/lobby/net_screen_draw.c:NetMode_MenuRowsY	0.05	shape 0.11 (59/66 instructions)
+f2	main	append_gs_image_upload_dma_packet	94	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_00195EA0.nounroll.c:func_001A78D0	0.07	shape 0.14 (50 instructions)
+f2	main	append_gs_image_upload_dma_packet	94	Capcom	2	GH god-hand-decomp/src/cod/001e3d78.c:func_003AE188	0.05	shape 0.10 (17 instructions)
+f2	main	append_gs_image_upload_dma_packet	94	Capcom	3	GH god-hand-decomp/src/cod/0015eac8.c:func_0015EAC8	0.05	shape 0.09 (104 instructions)
+f2	main	append_gs_image_upload_dma_packet	94	Capcom	4	GH god-hand-decomp/src/cod/0035c0.c:SftrnHn_init	0.04	shape 0.08 (55 instructions)
+f2	main	append_gs_image_upload_dma_packet	94	Capcom	5	GH god-hand-decomp/src/cod/0015e708.c:func_0015E708	0.04	shape 0.05 (108 instructions); consts 0.16
 f2	main	append_gs_image_upload_dma_packet	94	twin	1	f1:submain:build_movie_upload_packet	0.07	shape 0.14 (107 instructions)
 f2	main	append_gs_image_upload_dma_packet	94	twin	2	f2:submain:build_movie_upload_packet	0.07	shape 0.14 (107 instructions)
 f2	main	append_gs_image_upload_dma_packet	94	twin	3	f1:main:flPS2SetMaterialData_sub	0.06	shape 0.12 (57 instructions)
@@ -145,24 +271,25 @@ f2	main	decode_motion_groups_20	187	MH	2	MH1 mh1-xbox/src/main/frame/f_frame_nm.
 f2	main	decode_motion_groups_20	187	MH	3	MH1 mh1-xbox/src/main/frame/f_frame.c:create_em_motion	0.11	shape 0.10 (92/93 instructions); calls 0.30
 f2	main	decode_motion_groups_20	187	MH	4	MH1 mh1-xbox/src/main/frame/f_frame_nm.c:create_em_motion	0.11	shape 0.10 (92/93 instructions); calls 0.30
 f2	main	decode_motion_groups_20	187	MH	5	MH1 mh1-xbox/src/main/frame/f_frame.c:create_pl_motion	0.09	shape 0.07 (78/83 instructions); calls 0.30
+f2	main	decode_motion_groups_20	187	Capcom	1	GH god-hand-decomp/src/cod/001d0fd8.c:BlackJack_Initialize	0.08	shape 0.06 (131 instructions); consts 0.53
+f2	main	decode_motion_groups_20	187	Capcom	2	DMC3 dmc3-decomp/src/game/unsorted/unit_002FA800.c:func_002FB250	0.06	shape 0.08 (185/214 instructions); consts 0.19
+f2	main	decode_motion_groups_20	187	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_00195EA0.c:func_001A9AD0	0.06	shape 0.12 (59/66 instructions)
+f2	main	decode_motion_groups_20	187	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_00195EA0_2.c:func_001973C0	0.06	shape 0.11 (118/119 instructions)
+f2	main	decode_motion_groups_20	187	Capcom	5	DMC3 dmc3-decomp/src/game/motion/MotionClip.c:func_00212DA0	0.06	shape 0.11 (67/70 instructions)
 f2	main	decode_motion_groups_20	187	twin	1	f1:main:decode_motion_groups_8	0.43	shape 0.38 (110 instructions); calls 1.00; consts 0.40
 f2	main	decode_motion_groups_20	187	twin	2	f2:main:decode_motion_groups_8	0.43	shape 0.38 (110 instructions); calls 1.00; consts 0.40
 f2	main	decode_motion_groups_20	187	twin	3	f1:main:release_motion_token_halfword_range	0.09	shape 0.07 (28 instructions); calls 0.31
 f2	main	decode_motion_groups_20	187	other game	1	f1:main:decode_motion_groups_20 (not C)	0.79	shape 0.48 (157 instructions); calls 1.00; consts 0.47; same name
-f2	main	decode_npc_set_file_to_spawns	170	MH	1	MH1 mh1-xbox/src/main/fl/flcreate01.c:flCreateTextureFromApx_mem	0.12	shape 0.10 (248/256 instructions); calls 0.23; consts 0.23
-f2	main	decode_npc_set_file_to_spawns	170	MH	2	MH1 mh1-xbox/src/main/fl/flcreate01.c:flCreateTextureFromTim2_mem	0.11	shape 0.09 (222/230 instructions); calls 0.23; consts 0.23
-f2	main	decode_npc_set_file_to_spawns	170	MH	3	MH2 mh2-decomp/src/plsel/quest_results.c:Plsel_DrawSaveRecordMenu	0.09	shape 0.13 (280/294 instructions); calls 0.14
-f2	main	decode_npc_set_file_to_spawns	170	MH	4	MH1 mh1-xbox/src/main/fl/tx10.c:flPS2ConvertTextureFromContext	0.09	shape 0.08 (223/265 instructions); calls 0.23
-f2	main	decode_npc_set_file_to_spawns	170	MH	5	MH1 mh1-xbox/src/lobby/f/lb_tu_ib.c:Lb_ItemBox_mv	0.08	shape 0.12 (121/129 instructions); consts 0.23
-f2	main	decode_npc_set_file_to_spawns	170	twin	1	f2:game:Grid_LoadPlacementsF2	0.25	shape 0.21 (108 instructions); calls 0.70
-f2	main	decode_npc_set_file_to_spawns	170	twin	2	f1:game:Msg_LoadShown	0.25	shape 0.09 (245 instructions); calls 1.00
-f2	main	decode_npc_set_file_to_spawns	170	twin	3	f1:main:load_single_player_script	0.22	shape 0.15 (48 instructions); calls 0.70
-f2	main	decode_npc_set_file_to_spawns	170	other game	1	f1:main:decode_npc_set_file_to_spawns (not C)	1.13	shape 0.93 (159 instructions); strings 1.00; calls 1.00; consts 0.20; same name
 f2	main	draw_expanded_glyphs_with_shadow	162	MH	1	MH2 mh2-decomp/src/sub_main/menu_windows.c:Notice_OpenText	0.13	shape 0.06 (197/245 instructions); consts 1.00
 f2	main	draw_expanded_glyphs_with_shadow	162	MH	2	MH2 mh2-decomp/src/sub_main/kbd_convert.c:Wide_ToLower	0.12	shape 0.05 (60/61 instructions); consts 1.00
 f2	main	draw_expanded_glyphs_with_shadow	162	MH	3	MH2 mh2-decomp/src/sub_main/kbd_convert.c:Wide_ToUpper	0.12	shape 0.05 (60/61 instructions); consts 1.00
 f2	main	draw_expanded_glyphs_with_shadow	162	MH	4	MH2 mh2-decomp/src/sub_main/kbd_convert.c:Str_NotWideAlnum	0.12	shape 0.04 (61/65 instructions); consts 1.00
 f2	main	draw_expanded_glyphs_with_shadow	162	MH	5	MH1 mh1-xbox/src/main/chat/chat_nm.c:NPC_Message	0.12	shape 0.03 (167/174 instructions); consts 1.00
+f2	main	draw_expanded_glyphs_with_shadow	162	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_0030EA90.c:func_0030FD40	0.07	shape 0.14 (41 instructions)
+f2	main	draw_expanded_glyphs_with_shadow	162	Capcom	2	DMC3 dmc3-decomp/src/game/motion/MotionClip.c:func_00212DA0	0.07	shape 0.14 (67/70 instructions)
+f2	main	draw_expanded_glyphs_with_shadow	162	Capcom	3	DMC3 dmc3-decomp/src/game/enemy/Em023Shl02.c:func_004F2190	0.07	shape 0.14 (100/102 instructions)
+f2	main	draw_expanded_glyphs_with_shadow	162	Capcom	4	DMC3 dmc3-decomp/src/game/EmShl01.c:func_0030AE00	0.07	shape 0.14 (102/105 instructions)
+f2	main	draw_expanded_glyphs_with_shadow	162	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_0024BEE0.c:func_0024EED0	0.07	shape 0.14 (89/96 instructions)
 f2	main	draw_expanded_glyphs_with_shadow	162	twin	1	f1:main:draw_text_at_cursor	0.39	shape 0.38 (142 instructions); calls 1.00
 f2	main	draw_expanded_glyphs_with_shadow	162	twin	2	f2:main:draw_text_at_cursor	0.39	shape 0.38 (142 instructions); calls 1.00
 f2	main	draw_expanded_glyphs_with_shadow	162	twin	3	f1:main:draw_text_immediately	0.32	shape 0.25 (112 instructions); calls 1.00
@@ -172,17 +299,27 @@ f2	main	f2_func_001B2B50	203	MH	2	MH1 mh1-xbox/src/lobby/f/lb_online_nm.c:Lbc_Ge
 f2	main	f2_func_001B2B50	203	MH	3	MH1 mh1-xbox/src/lobby/b/nm/lb_process_drawHelp.c:lb_process_drawHelp	0.13	shape 0.05 (430/433 instructions); consts 1.00
 f2	main	f2_func_001B2B50	203	MH	4	MH2 mh2-decomp/src/sub_main/area_collision.c:AreaHit_CollideCapsule	0.12	shape 0.04 (482/499 instructions); consts 1.00
 f2	main	f2_func_001B2B50	203	MH	5	MH1 mh1-xbox/src/game/em/em10.c:talk_move	0.12	shape 0.04 (392/415 instructions); consts 1.00
+f2	main	f2_func_001B2B50	203	Capcom	1	DMC3 dmc3-decomp/src/game/ui/UIDMemoryCard.c:func_004E5F90	0.13	shape 0.06 (183/187 instructions); consts 1.00
+f2	main	f2_func_001B2B50	203	Capcom	2	DMC3 dmc3-decomp/src/game/enemy/Em025_3.c:func_0029F960	0.12	shape 0.05 (202/207 instructions); consts 1.00
+f2	main	f2_func_001B2B50	203	Capcom	3	GH god-hand-decomp/src/cod/0030d5c8.c:func_0030D5C8	0.12	shape 0.05 (197 instructions); consts 1.00
+f2	main	f2_func_001B2B50	203	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_00253870.c:func_0026E400	0.12	shape 0.03 (113/119 instructions); consts 1.00
+f2	main	f2_func_001B2B50	203	Capcom	5	GH god-hand-decomp/src/cod/001212d0.c:func_002EBD10	0.12	shape 0.03 (124 instructions); consts 1.00
 f2	main	f2_func_001B2B50	203	twin	1	f1:single:find_clear_room_node_beyond_range	0.05	shape 0.11 (142 instructions)
 f2	main	f2_func_001B2B50	203	twin	2	f2:single:find_clear_room_node_beyond_range	0.05	shape 0.11 (142 instructions)
-f2	main	f2_func_001B2B50	203	twin	3	f1:single:select_single_inventory_from_region_list	0.05	shape 0.10 (101 instructions)
-f2	main	f2_func_001B2B50	203	other game	1	f1:main:func_001B1E70 (not C)	0.25	shape 0.30 (308 instructions); consts 1.00
+f2	main	f2_func_001B2B50	203	twin	3	f1:single:Partner_FindItemInZones	0.05	shape 0.10 (101 instructions)
+f2	main	f2_func_001B2B50	203	other game	1	f1:main:RoomEnemies_CollectKinds (not C)	0.25	shape 0.30 (308 instructions); consts 1.00
 f2	main	flPS2ConvClayData	1043	MH	1	MH2 mh2-decomp/src/sub_main/model_draw.c:Model_BuildVifPackets	0.72	shape 0.97 (1037/1138 instructions); strings 1.00; consts 0.83
 f2	main	flPS2ConvClayData	1043	MH	2	MH2 mh2-decomp/src/main/render_state.c:Gs_SetState	0.10	shape 0.08 (870/993 instructions); consts 0.59
 f2	main	flPS2ConvClayData	1043	MH	3	MH2 mh2-decomp/src/main/render_state.c:Gs_GetState	0.08	shape 0.04 (325/353 instructions); consts 0.59
 f2	main	flPS2ConvClayData	1043	MH	4	MH1 mh1-xbox/src/main/fl/flrs07_nm.c:flSetRenderState	0.07	shape 0.07 (864/897 instructions); consts 0.32
 f2	main	flPS2ConvClayData	1043	MH	5	MH1 mh1-xbox/src/main/quest/f_quest_nm.c:remuneration_item_set	0.07	shape 0.05 (424/460 instructions); consts 0.42
-f2	main	flPS2ConvClayData	1043	twin	1	f1:main:Render_GetState	0.09	shape 0.04 (323 instructions); consts 0.73
-f2	main	flPS2ConvClayData	1043	twin	2	f2:main:Render_GetState	0.09	shape 0.04 (323 instructions); consts 0.73
+f2	main	flPS2ConvClayData	1043	Capcom	1	CVX recvx-decomp/src/ps2/veronica/prog/hitchk.c:bhCheckExmAtari	0.06	shape -; consts 0.57
+f2	main	flPS2ConvClayData	1043	Capcom	2	GH god-hand-decomp/src/cod/00254450.c:cEm00_hitReaction	0.05	shape 0.03 (1246 instructions); consts 0.40
+f2	main	flPS2ConvClayData	1043	Capcom	3	GH god-hand-decomp/src/cod/00255eb0.c:cEm00_stepLeapAndLand	0.05	shape 0.03 (628 instructions); consts 0.40
+f2	main	flPS2ConvClayData	1043	Capcom	4	DMC3 dmc3-decomp/src/game/motion/Motion_2.c:func_001FB670	0.04	shape 0.03 (195/208 instructions); consts 0.25
+f2	main	flPS2ConvClayData	1043	Capcom	5	GH god-hand-decomp/src/cod/0020fbb8.c:func_0020FBB8	0.04	shape 0.03 (1217 instructions); consts 0.25
+f2	main	flPS2ConvClayData	1043	twin	1	f1:main:Render_GetState	0.09	shape 0.04 (323 instructions); consts 0.72
+f2	main	flPS2ConvClayData	1043	twin	2	f2:main:Render_GetState	0.09	shape 0.04 (323 instructions); consts 0.72
 f2	main	flPS2ConvClayData	1043	twin	3	f1:main:flPS2SetMaterialData	0.08	shape 0.05 (381 instructions); calls 0.25
 f2	main	flPS2ConvClayData	1043	other game	1	f1:main:flPS2ConvClayData (not C)	1.25	shape 1.00 (1043 instructions); strings 1.00; calls 1.00; consts 1.00; same name
 f2	main	flPS2DmaInterrupt	191	MH	1	MH2 mh2-decomp/src/main/dma_queue.c:DmaQueue_Handler	0.63	shape 0.98 (190/205 instructions); calls 0.72
@@ -190,32 +327,39 @@ f2	main	flPS2DmaInterrupt	191	MH	2	MH1 mh1-xbox/src/main/fl/fldma01.c:flPS2DmaIn
 f2	main	flPS2DmaInterrupt	191	MH	3	MH2 mh2-decomp/src/main/dma_queue.c:SendFrameDmaChain	0.14	shape 0.15 (112/118 instructions); calls 0.33
 f2	main	flPS2DmaInterrupt	191	MH	4	MH1 mh1-xbox/src/main/fl/flstimg01_nm.c:flPS2StoreImageB	0.10	shape 0.07 (306/326 instructions); calls 0.33
 f2	main	flPS2DmaInterrupt	191	MH	5	MH2 mh2-decomp/src/main/dma_queue.c:Dma_StoreImage	0.09	shape 0.06 (308/334 instructions); calls 0.33
+f2	main	flPS2DmaInterrupt	191	Capcom	1	CVX recvx-decomp/src/ps2/veronica/prog/ps2_NinjaCnk.c:njCnkCsUvh	0.06	shape -; calls 0.29
+f2	main	flPS2DmaInterrupt	191	Capcom	2	CVX recvx-decomp/src/ps2/veronica/prog/ps2_NinjaCnk.c:njCnkCsUvn	0.06	shape -; calls 0.29
+f2	main	flPS2DmaInterrupt	191	Capcom	3	CVX recvx-decomp/src/ps2/veronica/prog/ps2_dummy.c:Ps2Vu0ProgSend	0.06	shape -; calls 0.29
+f2	main	flPS2DmaInterrupt	191	Capcom	4	CVX recvx-decomp/src/ps2/veronica/prog/ps2_dummy.c:Ps2Vu1ProgSend	0.06	shape -; calls 0.29
+f2	main	flPS2DmaInterrupt	191	Capcom	5	GH god-hand-decomp/src/cod/0030a200.c:func_0030A200	0.06	shape 0.00 (34 instructions); calls 0.29
 f2	main	flPS2DmaInterrupt	191	twin	1	f1:main:start_dma_send	0.29	shape 0.15 (114 instructions); calls 0.58; consts 1.00
 f2	main	flPS2DmaInterrupt	191	twin	2	f2:main:start_dma_send	0.29	shape 0.15 (114 instructions); calls 0.58; consts 1.00
 f2	main	flPS2DmaInterrupt	191	twin	3	f2:main:func_001B5920	0.17	shape 0.07 (207 instructions); calls 0.33; consts 0.69
 f2	main	flPS2DmaInterrupt	191	other game	1	f1:main:flPS2DmaInterrupt (not C)	1.10	shape 1.00 (191 instructions); calls 1.00; consts 1.00; same name
-f2	main	flPS2DrawPreparation	103	MH	1	MH1 mh1-xbox/src/main/fl/flsys03_nm.c:flPS2DrawPreparation	0.73	shape 0.40 (103 instructions); calls 0.67; consts 1.00; same name
-f2	main	flPS2DrawPreparation	103	MH	2	MH2 mh2-decomp/src/main/gs_setup.c:Gs_ClearFrame	0.44	shape 0.74 (96/106 instructions); calls 0.33
-f2	main	flPS2DrawPreparation	103	MH	3	MH1 mh1-xbox/src/main/flps/fladdm.c:flPS2AddMatrix_0045	0.17	shape 0.01 (218/219 instructions); calls 0.32; consts 1.00
-f2	main	flPS2DrawPreparation	103	MH	4	MH1 mh1-xbox/src/main/fl/clay05.c:flExecuteClay	0.13	shape 0.00 (1 instructions); calls 0.67
-f2	main	flPS2DrawPreparation	103	MH	5	MH1 mh1-xbox/src/main/fl/flps0.c:flPS2psAddQueue	0.13	shape 0.00 (43 instructions); calls 0.67
-f2	main	flPS2DrawPreparation	103	twin	1	f1:main:flExecuteClay	0.20	shape 0.01 (198 instructions); calls 1.00
-f2	main	flPS2DrawPreparation	103	twin	2	f2:main:flExecuteClay	0.20	shape 0.01 (198 instructions); calls 1.00
-f2	main	flPS2DrawPreparation	103	twin	3	f1:main:flPS2psAddQueue	0.20	shape 0.00 (43 instructions); calls 1.00
-f2	main	flPS2DrawPreparation	103	other game	1	f1:main:flPS2DrawPreparation (not C)	1.10	shape 1.00 (103 instructions); calls 1.00; consts 1.00; same name
 f2	main	func_001840A8	157	MH	1	MH2 mh2-decomp/src/lobby/page_input.c:Form_Submit	0.21	shape 0.02 (776/837 instructions); calls 1.00
-f2	main	func_001840A8	157	MH	2	MH1 mh1-xbox/src/lobby/f/lb_ak.c:stockPlainText	0.14	shape 0.05 (62/63 instructions); calls 0.56
-f2	main	func_001840A8	157	MH	3	MH1 mh1-xbox/src/lobby/f/lb_gak01.c:stockPlainText	0.14	shape 0.05 (62/63 instructions); calls 0.56
-f2	main	func_001840A8	157	MH	4	MH2 mh2-decomp/src/lobby/page_draw_cmds.c:Draw_Text	0.14	shape 0.05 (62/63 instructions); calls 0.56
-f2	main	func_001840A8	157	MH	5	MH2 mh2-decomp/src/sub_main/kbd_convert.c:Str_NotWideAlnum	0.11	shape 0.05 (61/65 instructions); calls 0.44
-f2	main	func_001840A8	157	twin	1	f1:main:_SearchEntry	0.55	shape 0.54 (160 instructions); calls 1.00; consts 0.82
-f2	main	func_001840A8	157	twin	2	f1:main:_sceMcFatGetDir	0.40	shape 0.23 (297 instructions); calls 1.00; consts 0.82
-f2	main	func_001840A8	157	twin	3	f2:main:func_00184320	0.40	shape 0.30 (276 instructions); calls 1.00; consts 0.45
-f2	main	func_00184A48	307	MH	1	MH2 mh2-decomp/src/lobby/net_login_start.c:LobbyNet_SetMe	0.03	shape 0.06 (70 instructions)
-f2	main	func_00184A48	307	MH	2	MH2 mh2-decomp/src/game/weapon_states.c:DualSwords_StateJumpSlash	0.03	shape 0.05 (166/171 instructions); consts 0.06
-f2	main	func_00184A48	307	MH	3	MH2 mh2-decomp/src/sub_main/menu_windows.c:HelpWindow_Draw	0.03	shape 0.03 (136/137 instructions); consts 0.14
-f2	main	func_00184A48	307	MH	4	MH2 mh2-decomp/src/game/horn_gunlance_bow.c:Gunlance_StateBounce	0.03	shape 0.05 (71/74 instructions)
-f2	main	func_00184A48	307	MH	5	MH2 mh2-decomp/src/game/weapon_states.c:DualSwords_StateBounce	0.03	shape 0.05 (71/74 instructions)
+f2	main	func_001840A8	157	MH	2	MH1 mh1-xbox/src/lobby/f/lb_ak.c:stockPlainText	0.14	shape 0.05 (62/63 instructions); calls 0.57
+f2	main	func_001840A8	157	MH	3	MH1 mh1-xbox/src/lobby/f/lb_gak01.c:stockPlainText	0.14	shape 0.05 (62/63 instructions); calls 0.57
+f2	main	func_001840A8	157	MH	4	MH2 mh2-decomp/src/lobby/page_draw_cmds.c:Draw_Text	0.14	shape 0.05 (62/63 instructions); calls 0.57
+f2	main	func_001840A8	157	MH	5	MH2 mh2-decomp/src/sub_main/kbd_convert.c:Str_NotWideAlnum	0.11	shape 0.05 (61/65 instructions); calls 0.43
+f2	main	func_001840A8	157	Capcom	1	GH god-hand-decomp/src/cod/0035cb20.c:sftst_DebInit	0.20	shape 0.23 (87 instructions); calls 0.44
+f2	main	func_001840A8	157	Capcom	2	CVX recvx-decomp/src/cri/mwlib/ee/lib/libadxe/dvci.c:dvci_conv_fname	0.20	shape -; calls 1.00
+f2	main	func_001840A8	157	Capcom	3	CVX recvx-decomp/src/cri/mwlib/ee/lib/libadxe/dvci_sub.c:conv_to_tpath	0.20	shape -; calls 1.00
+f2	main	func_001840A8	157	Capcom	4	CVX recvx-decomp/src/cri/mwlib/ee/lib/libadxe/dvci_sub.c:search_fstate	0.20	shape -; calls 1.00
+f2	main	func_001840A8	157	Capcom	5	CVX recvx-decomp/src/ps2/veronica/prog/adxwrap.c:OpenAfsIsoFile	0.20	shape -; calls 1.00
+f2	main	func_001840A8	157	twin	1	f1:main:_sceMcFatGetDir	0.40	shape 0.23 (297 instructions); calls 1.00; consts 0.82
+f2	main	func_001840A8	157	twin	2	f2:main:func_00184320	0.40	shape 0.30 (276 instructions); calls 1.00; consts 0.46
+f2	main	func_001840A8	157	twin	3	f2:main:func_00186208	0.39	shape 0.25 (327 instructions); calls 1.00; consts 0.66
+f2	main	func_001840A8	157	other game	1	f1:main:_SearchEntry (not C)	0.55	shape 0.54 (160 instructions); calls 1.00; consts 0.81
+f2	main	func_00184A48	307	MH	1	MH1 mh1-xbox/src/lobby/cnet/cnlbs_nm.c:cnLBS_Send_LoginUserAccount	0.03	shape 0.06 (70 instructions)
+f2	main	func_00184A48	307	MH	2	MH2 mh2-decomp/src/lobby/net_login_start.c:LobbyNet_SetMe	0.03	shape 0.06 (70 instructions)
+f2	main	func_00184A48	307	MH	3	MH2 mh2-decomp/src/game/weapon_states.c:DualSwords_StateJumpSlash	0.03	shape 0.05 (166/171 instructions); consts 0.06
+f2	main	func_00184A48	307	MH	4	MH2 mh2-decomp/src/sub_main/menu_windows.c:HelpWindow_Draw	0.03	shape 0.03 (136/137 instructions); consts 0.14
+f2	main	func_00184A48	307	MH	5	MH2 mh2-decomp/src/game/horn_gunlance_bow.c:Gunlance_StateBounce	0.03	shape 0.05 (71/74 instructions)
+f2	main	func_00184A48	307	Capcom	1	CVX recvx-decomp/src/cri/mwlib/ee/lib/libadxe/dvci.c:dvci_conv_fname	0.20	shape -; calls 1.00
+f2	main	func_00184A48	307	Capcom	2	CVX recvx-decomp/src/cri/mwlib/ee/lib/libadxe/dvci_sub.c:conv_to_tpath	0.20	shape -; calls 1.00
+f2	main	func_00184A48	307	Capcom	3	CVX recvx-decomp/src/cri/mwlib/ee/lib/libadxe/dvci_sub.c:search_fstate	0.20	shape -; calls 1.00
+f2	main	func_00184A48	307	Capcom	4	CVX recvx-decomp/src/ps2/veronica/prog/adxwrap.c:OpenAfsIsoFile	0.20	shape -; calls 1.00
+f2	main	func_00184A48	307	Capcom	5	CVX recvx-decomp/src/ps2/veronica/prog/ps2_MemoryCard..c:CheckMemoryCardExistFile	0.20	shape -; calls 1.00
 f2	main	func_00184A48	307	twin	1	f1:main:_CreateEntry	0.52	shape 0.48 (318 instructions); calls 1.00; consts 0.84
 f2	main	func_00184A48	307	twin	2	f2:main:func_00184320	0.41	shape 0.38 (276 instructions); calls 1.00; consts 0.20
 f2	main	func_00184A48	307	twin	3	f1:main:_sceMcFatSearchFile	0.37	shape 0.29 (273 instructions); calls 1.00; consts 0.20
@@ -224,31 +368,61 @@ f2	main	func_001A7F00	236	MH	2	MH2 mh2-decomp/src/game/weapon_states.c:Lance_Sta
 f2	main	func_001A7F00	236	MH	3	MH2 mh2-decomp/src/game/em_diablos.c:EmDiablos_Update	0.20	shape 0.21 (725/775 instructions); consts 1.00
 f2	main	func_001A7F00	236	MH	4	MH2 mh2-decomp/src/game/player_states.c:Player_GatherAtSpot	0.20	shape 0.21 (194/204 instructions); consts 1.00
 f2	main	func_001A7F00	236	MH	5	MH2 mh2-decomp/src/game/em_blangonga.c:EmBlangonga_Update	0.20	shape 0.20 (885/983 instructions); consts 1.00
-f2	main	func_001A7F00	236	twin	1	f1:single:reevaluate_goal_from_weights	0.13	shape 0.27 (252 instructions)
-f2	main	func_001A7F00	236	twin	2	f2:single:reevaluate_goal_from_weights	0.11	shape 0.23 (418 instructions)
+f2	main	func_001A7F00	236	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_002E8480.c:func_002E8780	0.15	shape 0.31 (68 instructions)
+f2	main	func_001A7F00	236	Capcom	2	GH god-hand-decomp/src/cod/0031a808.c:func_0031A808	0.13	shape 0.05 (462 instructions); consts 1.00
+f2	main	func_001A7F00	236	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_002D85F0.c:func_002D8670	0.12	shape 0.25 (85/86 instructions)
+f2	main	func_001A7F00	236	Capcom	4	GH god-hand-decomp/src/cod/0030fe68.c:func_0030FE68	0.11	shape 0.02 (2600 instructions); consts 1.00
+f2	main	func_001A7F00	236	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_001AE490.c:func_001AE770	0.11	shape 0.21 (74/85 instructions)
+f2	main	func_001A7F00	236	twin	1	f1:single:Partner_ChooseGoal	0.13	shape 0.27 (252 instructions)
+f2	main	func_001A7F00	236	twin	2	f2:single:Partner_ChooseGoal	0.11	shape 0.23 (418 instructions)
 f2	main	func_001A7F00	236	twin	3	f1:game:MotionEvents_006C5480	0.11	shape 0.22 (307 instructions)
 f2	main	func_001A7F00	236	other game	1	f1:main:sending_req (not C)	0.67	shape 0.82 (243 instructions); calls 0.79; consts 1.00
-f2	main	func_001C4810	545	MH	1	MH1 mh1-xbox/src/main/mc/netfile2_nm.c:SaveNetFileBr	0.13	shape 0.16 (409/423 instructions); calls 0.22
-f2	main	func_001C4810	545	MH	2	MH1 mh1-xbox/src/main/mc/netfile2_nm.c:SaveNetFile_ForLobby	0.13	shape 0.16 (442/454 instructions); calls 0.22
-f2	main	func_001C4810	545	MH	3	MH1 mh1-xbox/src/main/mc/netfile2_nm.c:SaveNetFile	0.12	shape 0.15 (550/572 instructions); calls 0.22
-f2	main	func_001C4810	545	MH	4	MH1 mh1-xbox/src/main/mc/netfile2k.c:SaveNetFileBr	0.11	shape 0.14 (419/420/437 instructions); calls 0.22
-f2	main	func_001C4810	545	MH	5	MH1 mh1-xbox/src/main/mc/netfile2j.c:SaveNetFile_ForLobby	0.11	shape 0.14 (453/471 instructions); calls 0.22
+f2	main	func_001C4810	545	MH	1	MH1 mh1-xbox/src/main/mc/netfile2_nm.c:SaveNetFileBr	0.12	shape 0.16 (409/423 instructions); calls 0.21
+f2	main	func_001C4810	545	MH	2	MH1 mh1-xbox/src/main/mc/netfile2_nm.c:SaveNetFile_ForLobby	0.12	shape 0.16 (442/454 instructions); calls 0.21
+f2	main	func_001C4810	545	MH	3	MH1 mh1-xbox/src/main/mc/netfile2_nm.c:SaveNetFile	0.12	shape 0.15 (550/572 instructions); calls 0.21
+f2	main	func_001C4810	545	MH	4	MH2 mh2-decomp/src/lobby/townspeople.c:Npc_IsPresent	0.11	shape 0.23 (509/525 instructions)
+f2	main	func_001C4810	545	MH	5	MH1 mh1-xbox/src/main/mc/netfile2k.c:SaveNetFileBr	0.11	shape 0.14 (419/420/437 instructions); calls 0.21
+f2	main	func_001C4810	545	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_001AE490.c:func_001AE770	0.09	shape 0.19 (74/85 instructions)
+f2	main	func_001C4810	545	Capcom	2	GH god-hand-decomp/src/cod/00312b00.c:func_00312B00	0.07	shape 0.08 (173 instructions); consts 0.33
+f2	main	func_001C4810	545	Capcom	3	CVX recvx-decomp/src/ps2/veronica/prog/message.c:bhControlMessage	0.07	shape -; consts 0.72
+f2	main	func_001C4810	545	Capcom	4	CVX recvx-decomp/src/ps2/veronica/prog/message.c:bhDispMessage	0.07	shape -; consts 0.72
+f2	main	func_001C4810	545	Capcom	5	CVX recvx-decomp/src/ps2/veronica/prog/message.c:bhDispMessageEx	0.07	shape -; consts 0.72
 f2	main	func_001C4810	545	twin	1	f2:main:SaveScreen_CheckedSave	0.56	shape 0.61 (351 instructions); calls 0.78; consts 1.00
 f2	main	func_001C4810	545	twin	2	f2:main:SaveScreen_Overwrite	0.56	shape 0.54 (487 instructions); calls 0.96; consts 1.00
 f2	main	func_001C4810	545	twin	3	f1:main:SaveScreen_Saving	0.50	shape 0.57 (443 instructions); calls 0.54; consts 1.00
+f2	main	iGetTimerSystemTime	19	MH	1	MH2 mh2-decomp/src/lobby/deco_counter.c:Deco_MenuInput	0.02	shape 0.04 (38 instructions)
+f2	main	iGetTimerSystemTime	19	MH	2	MH2 mh2-decomp/src/lobby/arena_cup.c:ArenaCup_ChooseQuest	0.01	shape 0.02 (90/96 instructions)
+f2	main	iGetTimerSystemTime	19	MH	3	MH2 mh2-decomp/src/select/select_option.c:Option_ControlInput	0.01	shape 0.01 (169/189 instructions)
+f2	main	iGetTimerSystemTime	19	MH	4	MH2 mh2-decomp/src/lobby/menu_sheets.c:Menu_DrawFrameStrip	0.00	shape 0.01 (232/240 instructions)
+f2	main	iGetTimerSystemTime	19	MH	5	MH1 mh1-xbox/src/main/sound/sdr09.c:sending_req	0.00	shape 0.01 (236/259 instructions)
+f2	main	iGetTimerSystemTime	19	Capcom	1	GH god-hand-decomp/src/cod/0012bb38.c:FxObj_updateStateEffect	0.02	shape 0.04 (41 instructions)
+f2	main	iGetTimerSystemTime	19	twin	1	f1:main:SetNextComp	0.10	shape 0.00 (100 instructions); consts 1.00
+f2	main	iGetTimerSystemTime	19	twin	2	f1:main:cbTimerHandler	0.10	shape 0.00 (168 instructions); consts 1.00
+f2	main	iGetTimerSystemTime	19	twin	3	f2:main:SetNextComp	0.10	shape 0.00 (100 instructions); consts 1.00
+f2	main	iGetTimerSystemTime	19	other game	1	f1:main:iGetTimerSystemTime (not C)	0.90	shape 1.00 (19 instructions); consts 1.00; same name
 f2	main	load_archive_pictures_to_memory	83	MH	1	MH2 mh2-decomp/src/gm_sub/qnet.c:QuestNet_Recv	0.10	shape 0.12 (183/192 instructions); calls 0.22
-f2	main	load_archive_pictures_to_memory	83	MH	2	MH2 mh2-decomp/src/lobby/lobby_routes.c:LobbyRoute_PartyReady	0.10	shape 0.11 (81/86 instructions); calls 0.22
-f2	main	load_archive_pictures_to_memory	83	MH	3	MH2 mh2-decomp/src/plsel/plsel.c:Plsel_DrawPlayerList	0.09	shape 0.09 (168/176 instructions); calls 0.24
-f2	main	load_archive_pictures_to_memory	83	MH	4	MH2 mh2-decomp/src/lobby/browser_cache.c:BrowserForm_Add	0.08	shape 0.08 (130/141 instructions); calls 0.22
-f2	main	load_archive_pictures_to_memory	83	MH	5	MH2 mh2-decomp/src/lobby/arena_cup.c:ArenaCup_DrawRecord	0.08	shape 0.07 (165/169 instructions); calls 0.24
-f2	main	load_archive_pictures_to_memory	83	twin	1	f2:game:load_screen_data_packs	0.44	shape 0.09 (157 instructions); strings 1.00; calls 0.71; consts 1.00
+f2	main	load_archive_pictures_to_memory	83	MH	2	MH2 mh2-decomp/src/plsel/plsel.c:Plsel_DrawPlayerList	0.09	shape 0.09 (168/176 instructions); calls 0.24
+f2	main	load_archive_pictures_to_memory	83	MH	3	MH2 mh2-decomp/src/lobby/browser_cache.c:BrowserForm_Add	0.08	shape 0.08 (130/141 instructions); calls 0.22
+f2	main	load_archive_pictures_to_memory	83	MH	4	MH2 mh2-decomp/src/lobby/arena_cup.c:ArenaCup_DrawRecord	0.08	shape 0.07 (165/169 instructions); calls 0.24
+f2	main	load_archive_pictures_to_memory	83	MH	5	MH1 mh1-xbox/src/lobby/b/nm/create_server_table.c:create_server_table	0.08	shape 0.07 (215/225 instructions); calls 0.22
+f2	main	load_archive_pictures_to_memory	83	Capcom	1	DMC3 dmc3-decomp/src/game/EmShl01_2.c:func_0030B770	0.07	shape 0.15 (44/46 instructions)
+f2	main	load_archive_pictures_to_memory	83	Capcom	2	DMC3 dmc3-decomp/src/game/enemy/Em031.c:func_003B5A50	0.07	shape 0.14 (37/38 instructions)
+f2	main	load_archive_pictures_to_memory	83	Capcom	3	GH god-hand-decomp/src/cod/003749d8.c:BuildSoundNode_374DF8	0.07	shape 0.03 (77 instructions); calls 0.26
+f2	main	load_archive_pictures_to_memory	83	Capcom	4	GH god-hand-decomp/src/cod/00322570.c:__frame_state_for	0.06	shape 0.02 (108/118 instructions); calls 0.26
+f2	main	load_archive_pictures_to_memory	83	Capcom	5	CVX recvx-decomp/src/cri/mwlib/ee/lib/libadxe/dtx.c:dtx_def_sndcbf	0.06	shape -; calls 0.31
+f2	main	load_archive_pictures_to_memory	83	twin	1	f2:game:load_screen_data_packs	0.44	shape 0.09 (157 instructions); strings 1.00; calls 0.72; consts 1.00
 f2	main	load_archive_pictures_to_memory	83	twin	2	f1:netwk:AvatarScene_LoadLights	0.30	shape 0.10 (95 instructions); calls 1.00; consts 0.51
 f2	main	load_archive_pictures_to_memory	83	twin	3	f1:netwk:AvatarScene_LoadFog	0.29	shape 0.09 (64 instructions); calls 1.00; consts 0.51
 f2	main	load_door_skeleton_matrices	203	MH	1	MH1 mh1-xbox/src/main/model/f_get.c:Sethierarchy	0.12	shape 0.14 (125/130 instructions); calls 0.26
 f2	main	load_door_skeleton_matrices	203	MH	2	MH2 mh2-decomp/src/plsel/ending.c:Ending_Draw	0.08	shape 0.16 (108/111 instructions)
-f2	main	load_door_skeleton_matrices	203	MH	3	MH1 mh1-xbox/src/main/weapon/weapon3.c:player_mat_calc	0.08	shape 0.13 (62/73 instructions); calls 0.08
-f2	main	load_door_skeleton_matrices	203	MH	4	MH1 mh1-xbox/src/main/weapon/weapon3_nm.c:player_mat_calc	0.08	shape 0.13 (62/73 instructions); calls 0.08
+f2	main	load_door_skeleton_matrices	203	MH	3	MH1 mh1-xbox/src/main/weapon/weapon3.c:player_mat_calc	0.08	shape 0.13 (62/73 instructions); calls 0.07
+f2	main	load_door_skeleton_matrices	203	MH	4	MH1 mh1-xbox/src/main/weapon/weapon3_nm.c:player_mat_calc	0.08	shape 0.13 (62/73 instructions); calls 0.07
 f2	main	load_door_skeleton_matrices	203	MH	5	MH1 mh1-xbox/src/lobby/b/lb_vs02.c:lb_npc_item_trans	0.07	shape 0.09 (196/214 instructions); calls 0.11
+f2	main	load_door_skeleton_matrices	203	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_003712A0.c:func_00372360	0.07	shape 0.13 (125/146 instructions)
+f2	main	load_door_skeleton_matrices	203	Capcom	2	DMC3 dmc3-decomp/src/game/unsorted/unit_0022F840.c:func_0022F930	0.07	shape 0.13 (42/46 instructions)
+f2	main	load_door_skeleton_matrices	203	Capcom	3	DMC3 dmc3-decomp/src/game/motion/MotionClip.c:func_00212DA0	0.06	shape 0.13 (67/70 instructions)
+f2	main	load_door_skeleton_matrices	203	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_00195EA0_2.c:func_001973C0	0.06	shape 0.13 (118/119 instructions)
+f2	main	load_door_skeleton_matrices	203	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_00195EA0.c:func_001A4880	0.06	shape 0.12 (82 instructions)
 f2	main	load_door_skeleton_matrices	203	twin	1	f1:main:load_object_model_skeletons	0.37	shape 0.36 (148 instructions); calls 0.93
 f2	main	load_door_skeleton_matrices	203	twin	2	f2:main:load_object_model_skeletons	0.36	shape 0.35 (139 instructions); calls 0.93
 f2	main	load_door_skeleton_matrices	203	twin	3	f1:main:load_body_part_bone_ids	0.28	shape 0.25 (123 instructions); calls 0.79
@@ -258,8 +432,13 @@ f2	main	load_effect_movie	98	MH	2	MH2 mh2-decomp/src/lobby/lobby_state.c:LobbyMe
 f2	main	load_effect_movie	98	MH	3	MH2 mh2-decomp/src/lobby/lobby_state.c:LobbyMenu_Init	0.09	shape 0.14 (97/118 instructions); calls 0.12
 f2	main	load_effect_movie	98	MH	4	MH2 mh2-decomp/src/sub_main/movie.c:MovieSfd_AllocWork	0.09	shape 0.14 (54/69 instructions); calls 0.12
 f2	main	load_effect_movie	98	MH	5	MH1 mh1-xbox/src/lobby/f/lb_cli.c:Lbc_init_network_work	0.09	shape 0.13 (45 instructions); calls 0.12
+f2	main	load_effect_movie	98	Capcom	1	GH god-hand-decomp/src/cod/0039bff8.c:_ch3dmaCSC	0.10	shape 0.00 (82/84 instructions); consts 1.00
+f2	main	load_effect_movie	98	Capcom	2	GH god-hand-decomp/src/cod/00150738.c:cSndMemHeap_ResetFirstBlk	0.09	shape 0.19 (16 instructions)
+f2	main	load_effect_movie	98	Capcom	3	GH god-hand-decomp/src/cod/00333278.c:sfmpv_SetMvInf	0.07	shape 0.13 (13 instructions)
+f2	main	load_effect_movie	98	Capcom	4	GH god-hand-decomp/src/cod/002919c0.c:func_002A94F0	0.06	shape 0.11 (14 instructions)
+f2	main	load_effect_movie	98	Capcom	5	DMC3 dmc3-decomp/src/game/stage/StageSetBreak.c:func_002EE6D0	0.06	shape 0.11 (141/145 instructions)
 f2	main	load_effect_movie	98	twin	1	f2:demo:Collection_Start	0.27	shape 0.17 (162 instructions); calls 0.41; consts 1.00
-f2	main	load_effect_movie	98	twin	2	f2:game:load_screen_data_packs	0.26	shape 0.07 (157 instructions); calls 0.63; consts 1.00
+f2	main	load_effect_movie	98	twin	2	f2:game:load_screen_data_packs	0.26	shape 0.07 (157 instructions); calls 0.62; consts 1.00
 f2	main	load_effect_movie	98	twin	3	f1:main:load_enemy_sounds_step	0.22	shape 0.05 (199 instructions); calls 0.47; consts 1.00
 f2	main	load_effect_movie	98	other game	1	f1:main:load_effect_movie (not C)	1.25	shape 1.00 (98 instructions); strings 1.00; calls 1.00; consts 1.00; same name
 f2	main	load_model_picture_sets	135	MH	1	MH2 mh2-decomp/src/sub_main/motion.c:Anim_SetupCommon	0.10	shape 0.21 (73 instructions)
@@ -267,6 +446,11 @@ f2	main	load_model_picture_sets	135	MH	2	MH1 mh1-xbox/src/main/flps/fladdm_nm.c:
 f2	main	load_model_picture_sets	135	MH	3	MH1 mh1-xbox/src/main/frame/f_frame.c:create_plcom_motion	0.09	shape 0.18 (68/73 instructions)
 f2	main	load_model_picture_sets	135	MH	4	MH1 mh1-xbox/src/main/frame/f_frame_nm.c:create_plcom_motion	0.09	shape 0.18 (68/73 instructions)
 f2	main	load_model_picture_sets	135	MH	5	MH2 mh2-decomp/src/select/select_psp.c:Psp_MarkIcons	0.09	shape 0.18 (164/182 instructions)
+f2	main	load_model_picture_sets	135	Capcom	1	DMC3 dmc3-decomp/src/game/stage/StageSetGate_2.c:func_00453AE0	0.07	shape 0.14 (126/129 instructions)
+f2	main	load_model_picture_sets	135	Capcom	2	DMC3 dmc3-decomp/src/game/unsorted/unit_0028B610.c:func_0028BA90	0.07	shape 0.14 (103 instructions)
+f2	main	load_model_picture_sets	135	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_00195EA0_2.c:func_001A3370	0.07	shape 0.14 (147/160 instructions)
+f2	main	load_model_picture_sets	135	Capcom	4	DMC3 dmc3-decomp/src/game/motion/Motion.c:func_001FD820	0.07	shape 0.14 (126/148 instructions)
+f2	main	load_model_picture_sets	135	Capcom	5	DMC3 dmc3-decomp/src/game/enemy/Em034.c:func_00437A00	0.07	shape 0.13 (43/50 instructions)
 f2	main	load_model_picture_sets	135	twin	1	f1:main:load_model_materials	0.28	shape 0.16 (134 instructions); calls 1.00
 f2	main	load_model_picture_sets	135	twin	2	f2:main:load_model_materials	0.28	shape 0.16 (134 instructions); calls 1.00
 f2	main	load_model_picture_sets	135	twin	3	f1:main:plmatMakeLookDir	0.10	shape 0.20 (75 instructions)
@@ -275,6 +459,11 @@ f2	main	load_nbd_bundle_by_name	145	MH	2	MH2 mh2-decomp/src/main/texture.c:Tex_M
 f2	main	load_nbd_bundle_by_name	145	MH	3	MH1 mh1-xbox/src/lobby/b/lb_c516.c:lb_select_trans	0.19	shape 0.18 (157/162 instructions); consts 1.00
 f2	main	load_nbd_bundle_by_name	145	MH	4	MH1 mh1-xbox/src/main/fl/tx05b.c:flPS2ReloadTexture	0.19	shape 0.18 (122/127 instructions); consts 1.00
 f2	main	load_nbd_bundle_by_name	145	MH	5	MH2 mh2-decomp/src/sub_main/kbd_convert.c:Kbd_InitCandList	0.17	shape 0.14 (109/127 instructions); consts 1.00
+f2	main	load_nbd_bundle_by_name	145	Capcom	1	DMC3 dmc3-decomp/src/game/ui/UIDMemoryCard.c:func_004E5F90	0.17	shape 0.15 (183/187 instructions); consts 1.00
+f2	main	load_nbd_bundle_by_name	145	Capcom	2	GH god-hand-decomp/src/cod/001beba0.c:func_001BEBA0	0.14	shape 0.07 (460 instructions); consts 1.00
+f2	main	load_nbd_bundle_by_name	145	Capcom	3	GH god-hand-decomp/src/cod/0031a808.c:func_0031A808	0.12	shape 0.05 (462 instructions); consts 1.00
+f2	main	load_nbd_bundle_by_name	145	Capcom	4	GH god-hand-decomp/src/cod/0023d7d0.c:cEm00_idleChooseNext	0.12	shape 0.04 (948 instructions); consts 1.00
+f2	main	load_nbd_bundle_by_name	145	Capcom	5	GH god-hand-decomp/src/cod/0028b190.c:func_0028B190	0.12	shape 0.03 (835 instructions); consts 1.00
 f2	main	load_nbd_bundle_by_name	145	twin	1	f1:main:load_nbd_texture_bundle	0.35	shape 0.38 (86 instructions); strings 0.45; calls 0.45
 f2	main	load_nbd_bundle_by_name	145	twin	2	f2:main:load_nbd_texture_bundle	0.35	shape 0.38 (86 instructions); strings 0.45; calls 0.45
 f2	main	load_nbd_bundle_by_name	145	twin	3	f1:netwk:Avatar_LoadModelFile	0.33	shape 0.38 (164 instructions); strings 0.22; calls 0.53
@@ -284,78 +473,207 @@ f2	main	load_room_effects	232	MH	2	MH1 mh1-xbox/src/lobby/b/lb_by162.c:lb_armor_
 f2	main	load_room_effects	232	MH	3	MH1 mh1-xbox/src/lobby/f/lb_arm.c:lb_armor_put_itemDetail	0.09	shape 0.14 (174/178 instructions); consts 0.14
 f2	main	load_room_effects	232	MH	4	MH1 mh1-xbox/src/lobby/f/lb_plz3.c:Put_page_num	0.08	shape 0.15 (181/187 instructions); calls 0.04
 f2	main	load_room_effects	232	MH	5	MH1 mh1-xbox/src/lobby/b/nm/Put_page_num.c:Put_page_num	0.08	shape 0.15 (176/181 instructions); calls 0.04
+f2	main	load_room_effects	232	Capcom	1	DMC3 dmc3-decomp/src/game/ui/UIDTitle_2.c:func_00326C40	0.09	shape 0.11 (103/107 instructions); consts 0.35
+f2	main	load_room_effects	232	Capcom	2	DMC3 dmc3-decomp/src/game/enemy/Em023.c:func_0037F260	0.08	shape 0.16 (92 instructions)
+f2	main	load_room_effects	232	Capcom	3	DMC3 dmc3-decomp/src/game/enemy/Em011.c:func_00333410	0.07	shape 0.14 (94 instructions)
+f2	main	load_room_effects	232	Capcom	4	DMC3 dmc3-decomp/src/game/enemy/Em032.c:func_003C8E10	0.07	shape 0.14 (95/96 instructions)
+f2	main	load_room_effects	232	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_00488730.c:func_0048C420	0.07	shape 0.14 (88 instructions)
 f2	main	load_room_effects	232	twin	1	f1:main:load_scenario_effects	0.23	shape 0.19 (124 instructions); calls 0.52; consts 0.35
 f2	main	load_room_effects	232	twin	2	f2:main:load_scenario_effects	0.23	shape 0.19 (124 instructions); calls 0.52; consts 0.35
-f2	main	load_room_effects	232	twin	3	f1:main:load_room_nbd_bundle	0.22	shape 0.22 (153 instructions); calls 0.41; consts 0.35
+f2	main	load_room_effects	232	twin	3	f1:main:load_room_nbd_bundle	0.22	shape 0.22 (153 instructions); calls 0.40; consts 0.35
 f2	main	load_room_effects	232	other game	1	f1:main:load_room_effects (not C)	1.23	shape 0.95 (233 instructions); strings 1.00; calls 1.00; consts 1.00; same name
-f2	main	locate_tim2_mip_pixels	53	MH	1	MH2 mh2-decomp/src/main/tim2_file.c:Tim2_GetImage	0.46	shape 0.93 (52/100 instructions)
-f2	main	locate_tim2_mip_pixels	53	MH	2	MH1 mh1-xbox/src/main/fl/pltim_all.c:GetTim2PictureHead	0.11	shape 0.03 (29/30 instructions); calls 0.46
-f2	main	locate_tim2_mip_pixels	53	MH	3	MH1 mh1-xbox/src/main/fl/pltim_all.c:GetTim2ClutData	0.09	shape 0.00 (1 instructions); calls 0.46
-f2	main	locate_tim2_mip_pixels	53	MH	4	MH1 mh1-xbox/src/main/fl/pltim_all.c:GetTim2PictureData	0.09	shape 0.00 (1 instructions); calls 0.46
-f2	main	locate_tim2_mip_pixels	53	MH	5	MH2 mh2-decomp/src/gm_sub/qnet.c:QuestNet_NoPeerReady	0.05	shape 0.09 (18/19 instructions)
-f2	main	locate_tim2_mip_pixels	53	twin	1	f1:main:locate_tim2_palette	0.23	shape 0.05 (31 instructions); calls 1.00
-f2	main	locate_tim2_mip_pixels	53	twin	2	f2:main:locate_tim2_palette	0.23	shape 0.05 (31 instructions); calls 1.00
-f2	main	locate_tim2_mip_pixels	53	twin	3	f1:main:plTIM2GetMipmapTextureNum	0.13	shape 0.06 (18 instructions); calls 0.48
-f2	main	locate_tim2_mip_pixels	53	other game	1	f1:main:locate_tim2_mip_pixels (not C)	1.00	shape 1.00 (53 instructions); calls 1.00; same name
 f2	main	memcpy	44	MH	1	MH2 mh2-decomp/src/game/player_states.c:Player_StateCarryPutDown	0.12	shape 0.04 (98/101 instructions); consts 1.00
-f2	main	memcpy	44	MH	2	MH1 mh1-xbox/src/main/ime/ime_nm.c:api_Rstrconv	0.12	shape 0.03 (83/88 instructions); consts 1.00
-f2	main	memcpy	44	MH	3	MH2 mh2-decomp/src/game/em_script.c:EmScript_IfPrevArea	0.12	shape 0.03 (86/91 instructions); consts 1.00
-f2	main	memcpy	44	MH	4	MH2 mh2-decomp/src/game/player_states.c:Player_StateCarryHandOver	0.12	shape 0.03 (90 instructions); consts 1.00
-f2	main	memcpy	44	MH	5	MH1 mh1-xbox/src/game/em/em15_nm.c:em_fly29	0.11	shape 0.03 (104/109 instructions); consts 1.00
-f2	main	memcpy	44	twin	1	f1:main:memmove	0.36	shape 0.72 (65 instructions)
-f2	main	memcpy	44	twin	2	f2:main:memmove	0.36	shape 0.72 (65 instructions)
-f2	main	memcpy	44	twin	3	f1:main:copy_bytes_forward_for_original_exec_argument_service	0.10	shape 0.20 (12 instructions)
+f2	main	memcpy	44	MH	2	MH1 mh1-xbox/src/lobby/f/lb_npc.c:npcMvBEER	0.12	shape 0.04 (132/137 instructions); consts 1.00
+f2	main	memcpy	44	MH	3	MH1 mh1-xbox/src/lobby/lb/lbnpc_nm.c:npcMvBEER	0.12	shape 0.04 (132/137 instructions); consts 1.00
+f2	main	memcpy	44	MH	4	MH1 mh1-xbox/src/main/ime/ime_nm.c:api_Rstrconv	0.12	shape 0.03 (83/88 instructions); consts 1.00
+f2	main	memcpy	44	MH	5	MH2 mh2-decomp/src/game/em_script.c:EmScript_IfPrevArea	0.12	shape 0.03 (86/91 instructions); consts 1.00
+f2	main	memcpy	44	Capcom	1	GH god-hand-decomp/src/cod/002919c0.c:func_002C5028	0.12	shape 0.04 (16 instructions); consts 1.00
+f2	main	memcpy	44	Capcom	2	GH god-hand-decomp/src/cod/001d6310.c:func_001D6310	0.12	shape 0.03 (84 instructions); consts 1.00
+f2	main	memcpy	44	Capcom	3	GH god-hand-decomp/src/cod/001d6460.c:func_001D6460	0.12	shape 0.03 (84 instructions); consts 1.00
+f2	main	memcpy	44	Capcom	4	GH god-hand-decomp/src/cod/001d65b0.c:func_001D65B0	0.12	shape 0.03 (84 instructions); consts 1.00
+f2	main	memcpy	44	Capcom	5	GH god-hand-decomp/src/cod/001d6700.c:func_001D6700	0.12	shape 0.03 (84 instructions); consts 1.00
+f2	main	memcpy	44	twin	1	f1:main:copy_bytes_forward_for_original_exec_argument_service	0.10	shape 0.20 (12 instructions)
+f2	main	memcpy	44	twin	2	f2:main:copy_bytes_forward_for_original_exec_argument_service	0.10	shape 0.20 (12 instructions)
+f2	main	memcpy	44	twin	3	f1:netwk:yn_dialog_font_ip_sub	0.05	shape 0.10 (42 instructions)
 f2	main	memcpy	44	other game	1	f1:main:memcpy (not C)	0.90	shape 1.00 (44 instructions); consts 1.00; same name
+f2	main	memmove	65	MH	1	MH2 mh2-decomp/src/game/player_states.c:Player_StateCarryPutDown	0.12	shape 0.04 (98/101 instructions); consts 1.00
+f2	main	memmove	65	MH	2	MH2 mh2-decomp/src/game/em_anteka.c:EmAnteka_Update	0.11	shape 0.02 (235/241 instructions); consts 1.00
+f2	main	memmove	65	MH	3	MH1 mh1-xbox/src/game/em/em02_aib.c:em_demo01_00583120	0.11	shape 0.02 (313/319 instructions); consts 1.00
+f2	main	memmove	65	MH	4	MH2 mh2-decomp/src/game/horn_gunlance_bow.c:Gunlance_CheckInput	0.11	shape 0.02 (206/219 instructions); consts 1.00
+f2	main	memmove	65	MH	5	MH2 mh2-decomp/src/game/em_drome.c:EmDrome_Update	0.11	shape 0.01 (640/669 instructions); consts 1.00
+f2	main	memmove	65	Capcom	1	GH god-hand-decomp/src/cod/001d6310.c:func_001D6310	0.11	shape 0.03 (84 instructions); consts 1.00
+f2	main	memmove	65	Capcom	2	GH god-hand-decomp/src/cod/001d6460.c:func_001D6460	0.11	shape 0.03 (84 instructions); consts 1.00
+f2	main	memmove	65	Capcom	3	GH god-hand-decomp/src/cod/001d65b0.c:func_001D65B0	0.11	shape 0.03 (84 instructions); consts 1.00
+f2	main	memmove	65	Capcom	4	GH god-hand-decomp/src/cod/001d6700.c:func_001D6700	0.11	shape 0.03 (84 instructions); consts 1.00
+f2	main	memmove	65	Capcom	5	GH god-hand-decomp/src/cod/001d6850.c:func_001D6850	0.11	shape 0.03 (84 instructions); consts 1.00
+f2	main	memmove	65	twin	1	f1:main:copy_bytes_forward_for_original_exec_argument_service	0.07	shape 0.14 (12 instructions)
+f2	main	memmove	65	twin	2	f2:main:copy_bytes_forward_for_original_exec_argument_service	0.07	shape 0.14 (12 instructions)
+f2	main	memmove	65	twin	3	f1:main:plMemmove	0.04	shape 0.09 (33 instructions)
+f2	main	memmove	65	other game	1	f1:main:memmove (not C)	0.90	shape 1.00 (65 instructions); consts 1.00; same name
 f2	main	merge_sound_bank_metadata	938	MH	1	MH1 mh1-xbox/src/main/sound/hdmerge_nm.c:HdMerge	0.70	shape 0.95 (941/1070 instructions); calls 1.00; consts 0.24
 f2	main	merge_sound_bank_metadata	938	MH	2	MH1 mh1-xbox/src/lobby/f/lb_r.c:lb_basic_master	0.25	shape 0.02 (1210/1219 instructions); calls 1.00; consts 0.41
 f2	main	merge_sound_bank_metadata	938	MH	3	MH1 mh1-xbox/src/lobby/f/lb_u.c:Lb_guild	0.23	shape 0.02 (993/1025 instructions); calls 1.00; consts 0.24
 f2	main	merge_sound_bank_metadata	938	MH	4	MH1 mh1-xbox/src/main/fl/clay06_nm.c:flPS2GetClaySize	0.23	shape 0.03 (198/212 instructions); calls 1.00; consts 0.17
-f2	main	merge_sound_bank_metadata	938	MH	5	MH1 mh1-xbox/src/select/edit00.c:user_data_copy	0.23	shape 0.02 (78/114 instructions); calls 1.00; consts 0.17
+f2	main	merge_sound_bank_metadata	938	MH	5	MH1 mh1-xbox/src/main/fl/vr01.c:flPS2VramInit	0.23	shape 0.01 (37/38 instructions); calls 1.00; consts 0.24
+f2	main	merge_sound_bank_metadata	938	Capcom	1	GH god-hand-decomp/src/cod/0028b190.c:func_0028B190	0.06	shape 0.02 (835 instructions); consts 0.45
+f2	main	merge_sound_bank_metadata	938	Capcom	2	GH god-hand-decomp/src/cod/0012cae0.c:cScriptCmd_getTicks	0.05	shape 0.00 (76 instructions); consts 0.55
+f2	main	merge_sound_bank_metadata	938	Capcom	3	GH god-hand-decomp/src/cod/002d9458.c:func_002D9458	0.04	shape 0.08 (202 instructions)
+f2	main	merge_sound_bank_metadata	938	Capcom	4	DMC3 dmc3-decomp/src/game/enemy/Em023Shl00.c:func_00458560	0.04	shape 0.03 (113/115 instructions); consts 0.23
+f2	main	merge_sound_bank_metadata	938	Capcom	5	GH god-hand-decomp/src/cod/0010d3a8.c:pl00_stepChargePunch	0.04	shape 0.03 (674 instructions); consts 0.23
 f2	main	merge_sound_bank_metadata	938	twin	1	f1:main:flPS2GetClaySize	0.22	shape 0.03 (197 instructions); calls 1.00
 f2	main	merge_sound_bank_metadata	938	twin	2	f2:main:flPS2GetClaySize	0.22	shape 0.03 (197 instructions); calls 1.00
 f2	main	merge_sound_bank_metadata	938	twin	3	f1:main:flCreateClayHandle	0.21	shape 0.02 (97 instructions); calls 1.00
 f2	main	merge_sound_bank_metadata	938	other game	1	f1:main:merge_sound_bank_metadata (not C)	1.10	shape 1.00 (938 instructions); calls 1.00; consts 1.00; same name
+f2	main	mwPlyCreateSofdec	221	MH	1	MH2 mh2-decomp/src/game/em_yamatsukami.c:EmYamaTsukami_WalkIn	0.07	shape 0.04 (218/224 instructions); consts 0.51
+f2	main	mwPlyCreateSofdec	221	MH	2	MH1 mh1-xbox/src/game/em/em07_aic.c:em_demo01_00592BE0	0.07	shape 0.04 (228/233 instructions); consts 0.51
+f2	main	mwPlyCreateSofdec	221	MH	3	MH2 mh2-decomp/src/game/em_laoshan.c:EmLaoshan_RepelledLeave	0.07	shape 0.03 (148/150 instructions); consts 0.51
+f2	main	mwPlyCreateSofdec	221	MH	4	MH2 mh2-decomp/src/game/em_kirin.c:EmKirin_Update	0.06	shape 0.08 (165/168 instructions); consts 0.14
+f2	main	mwPlyCreateSofdec	221	MH	5	MH2 mh2-decomp/src/game/weapon_states.c:Hammer_StateCombo1	0.05	shape 0.08 (176/183 instructions); consts 0.14
+f2	main	mwPlyCreateSofdec	221	Capcom	1	GH god-hand-decomp/src/cod/00343340.c:func_00343340	0.10	shape 0.16 (469 instructions); calls 0.09
+f2	main	mwPlyCreateSofdec	221	Capcom	2	GH god-hand-decomp/src/cod/003749d8.c:BuildSoundNode_374DF8	0.10	shape 0.16 (77 instructions); consts 0.19
+f2	main	mwPlyCreateSofdec	221	Capcom	3	GH god-hand-decomp/src/cod/003749d8.c:AddSoundEntry_374F30	0.10	shape 0.15 (72 instructions); consts 0.19
+f2	main	mwPlyCreateSofdec	221	Capcom	4	GH god-hand-decomp/src/cod/00122c48.c:cGameObj_pickDropItem	0.09	shape 0.13 (54 instructions); consts 0.19
+f2	main	mwPlyCreateSofdec	221	Capcom	5	GH god-hand-decomp/src/cod/00354bd8.c:func_00354BD8	0.09	shape 0.17 (99 instructions)
+f2	main	mwPlyCreateSofdec	221	twin	1	f1:main:sceChstat	0.13	shape 0.17 (143 instructions); consts 0.45
+f2	main	mwPlyCreateSofdec	221	twin	2	f2:main:sceChstat	0.13	shape 0.17 (143 instructions); consts 0.45
+f2	main	mwPlyCreateSofdec	221	twin	3	f1:main:sceIoctl	0.11	shape 0.12 (221 instructions); consts 0.45
+f2	main	mwPlyCreateSofdec	221	other game	1	f1:main:mwPlyCreateSofdec (not C)	1.25	shape 1.00 (221 instructions); strings 1.00; calls 1.00; consts 1.00; same name
+f2	main	mwPlyExecSvrHndl	39	MH	1	MH1 mh1-xbox/src/main/fl/plbmp01.c:plBMPGetPixelAddressFromImage	0.07	shape 0.15 (19/21 instructions)
+f2	main	mwPlyExecSvrHndl	39	MH	2	MH2 mh2-decomp/src/sub_main/engine_util.c:Bmp_GetPixels	0.07	shape 0.15 (19/21 instructions)
+f2	main	mwPlyExecSvrHndl	39	MH	3	MH1 mh1-xbox/src/main/ime/ime_nm.c:disp_select	0.07	shape 0.13 (55/57 instructions)
+f2	main	mwPlyExecSvrHndl	39	MH	4	MH1 mh1-xbox/src/main/ime/imeb.c:disp_select	0.07	shape 0.13 (55/57 instructions)
+f2	main	mwPlyExecSvrHndl	39	MH	5	MH1 mh1-xbox/src/game/em/em_cmd_r38.c:else_ck	0.05	shape 0.11 (41/43 instructions)
+f2	main	mwPlyExecSvrHndl	39	Capcom	1	GH god-hand-decomp/src/cod/00330fe8.c:MWSFSVR_TakeFreeHn	0.62	shape 1.00 (39 instructions); calls 0.60
+f2	main	mwPlyExecSvrHndl	39	Capcom	2	DMC3 dmc3-decomp/src/lib/cri/misc/obj_00180150.gcc_ns.c:func_00180180	0.15	shape 0.30 (26/28/29 instructions)
+f2	main	mwPlyExecSvrHndl	39	Capcom	3	GH god-hand-decomp/src/cod/003264c8.c:func_0034DD70	0.15	shape 0.30 (28 instructions)
+f2	main	mwPlyExecSvrHndl	39	Capcom	4	GH god-hand-decomp/src/cod/00346848.c:func_003468B8	0.15	shape 0.20 (38 instructions); calls 0.24
+f2	main	mwPlyExecSvrHndl	39	Capcom	5	DMC3 dmc3-decomp/src/lib/cri/misc/obj_001905C0.gcc_g8.c:func_00190728	0.14	shape 0.28 (31/32 instructions)
+f2	main	mwPlyExecSvrHndl	39	twin	1	f1:main:MWSFSVR_IsSvrBdrHndl	0.17	shape 0.11 (20 instructions); calls 0.58
+f2	main	mwPlyExecSvrHndl	39	twin	2	f2:main:MWSFSVR_IsSvrBdrHndl	0.17	shape 0.11 (20 instructions); calls 0.58
+f2	main	mwPlyExecSvrHndl	39	twin	3	f1:main:SFLIB_SetErr	0.15	shape 0.30 (28 instructions)
+f2	main	mwPlyExecSvrHndl	39	other game	1	f1:main:mwPlyExecSvrHndl (not C)	1.15	shape 1.00 (39 instructions); strings 1.00; calls 1.00; same name
 f2	main	mwPlyFxGetLumiPrm	28	MH	1	MH2 mh2-decomp/src/lobby/town_senders.c:TownMsg_SendContestOpen	0.09	shape 0.19 (21 instructions)
-f2	main	mwPlyFxGetLumiPrm	28	MH	2	MH1 mh1-xbox/src/main/cp/cp01.c:UnitNormalVectorCCW	0.07	shape 0.14 (36 instructions)
-f2	main	mwPlyFxGetLumiPrm	28	MH	3	MH1 mh1-xbox/src/main/cp/cpmath_nm.c:UnitNormalVectorCCW	0.07	shape 0.14 (36 instructions)
-f2	main	mwPlyFxGetLumiPrm	28	MH	4	MH2 mh2-decomp/src/sub_main/vec_math.c:Tri_Normal	0.07	shape 0.14 (36 instructions)
-f2	main	mwPlyFxGetLumiPrm	28	MH	5	MH1 mh1-xbox/src/lobby/f/lb_ak.c:stockActionURL	0.07	shape 0.14 (22 instructions)
+f2	main	mwPlyFxGetLumiPrm	28	MH	2	MH1 mh1-xbox/src/lobby/f/lb_plz3.c:put_titles	0.09	shape 0.18 (23 instructions)
+f2	main	mwPlyFxGetLumiPrm	28	MH	3	MH1 mh1-xbox/src/lobby/lb/lbui_nm.c:put_titles	0.09	shape 0.18 (23 instructions)
+f2	main	mwPlyFxGetLumiPrm	28	MH	4	MH1 mh1-xbox/src/main/cp/cp01.c:UnitNormalVectorCCW	0.07	shape 0.14 (36 instructions)
+f2	main	mwPlyFxGetLumiPrm	28	MH	5	MH1 mh1-xbox/src/main/cp/cpmath_nm.c:UnitNormalVectorCCW	0.07	shape 0.14 (36 instructions)
+f2	main	mwPlyFxGetLumiPrm	28	Capcom	1	DMC3 dmc3-decomp/src/lib/cri/sofdec/obj_00172A10.gcc_ns.c:func_00172A88	0.30	shape 0.60 (18 instructions)
+f2	main	mwPlyFxGetLumiPrm	28	Capcom	2	GH god-hand-decomp/src/cod/00344520.c:mwPlySetMallocFn	0.30	shape 0.60 (18 instructions)
+f2	main	mwPlyFxGetLumiPrm	28	Capcom	3	DMC3 dmc3-decomp/src/lib/sdk/obj_00179DA0.gcc_ns.c:func_0017A120	0.27	shape 0.55 (22 instructions)
+f2	main	mwPlyFxGetLumiPrm	28	Capcom	4	GH god-hand-decomp/src/cod/00323a00.c:MPS_SetPsMapFn	0.27	shape 0.54 (19 instructions)
+f2	main	mwPlyFxGetLumiPrm	28	Capcom	5	GH god-hand-decomp/src/cod/00323a00.c:MPS_SetSystemFn	0.27	shape 0.54 (19 instructions)
 f2	main	mwPlyFxGetLumiPrm	28	twin	1	f1:main:mwPlySetMallocFn	0.30	shape 0.60 (18 instructions)
 f2	main	mwPlyFxGetLumiPrm	28	twin	2	f2:main:mwPlySetMallocFn	0.30	shape 0.60 (18 instructions)
-f2	main	mwPlyFxGetLumiPrm	28	twin	3	f1:main:MWSFD_GetZfrmRange	0.29	shape 0.42 (30 instructions); calls 0.38
+f2	main	mwPlyFxGetLumiPrm	28	twin	3	f1:main:MWSFD_GetZfrmRange	0.29	shape 0.42 (30 instructions); calls 0.39
 f2	main	mwPlyFxGetLumiPrm	28	other game	1	f1:main:mwPlyFxGetLumiPrm (not C)	1.00	shape 1.00 (28 instructions); calls 1.00; same name
+f2	main	mwsfcre_CalcWorkCtrl	7	MH	1	MH1 mh1-xbox/src/lobby/f/lb_cli.c:CallBackWaitInit	0.14	shape 0.29 (6 instructions)
+f2	main	mwsfcre_CalcWorkCtrl	7	MH	2	MH1 mh1-xbox/src/lobby/f/lb_online_nm.c:wait_init	0.14	shape 0.29 (6 instructions)
+f2	main	mwsfcre_CalcWorkCtrl	7	MH	3	MH2 mh2-decomp/src/select/select_boot.c:Boot_ToTitle	0.14	shape 0.29 (6/8 instructions)
+f2	main	mwsfcre_CalcWorkCtrl	7	MH	4	MH1 mh1-xbox/src/main/fl/flrs07_nm.c:flSetRenderState	0.10	shape 0.00 (864/897 instructions); consts 1.00
+f2	main	mwsfcre_CalcWorkCtrl	7	MH	5	MH2 mh2-decomp/src/main/render_state.c:Gs_SetState	0.10	shape 0.00 (870/993 instructions); consts 1.00
+f2	main	mwsfcre_CalcWorkCtrl	7	Capcom	1	DMC3 dmc3-decomp/src/lib/sdk/obj_0014DA70.gcc.c:func_0014E128	0.14	shape 0.29 (6 instructions)
+f2	main	mwsfcre_CalcWorkCtrl	7	Capcom	2	GH god-hand-decomp/src/cod/000000.c:Obj0000_Set_D_007474A0_Fields_5D8_5E0	0.12	shape 0.25 (7 instructions)
+f2	main	mwsfcre_CalcWorkCtrl	7	Capcom	3	GH god-hand-decomp/src/cod/000000.c:Obj0000_Set_Fields_1EC_280_Zero	0.09	shape 0.18 (21 instructions)
+f2	main	mwsfcre_CalcWorkCtrl	7	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_00195EA0_3.c:func_001A4140	0.08	shape 0.17 (11 instructions)
+f2	main	mwsfcre_CalcWorkCtrl	7	Capcom	5	DMC3 dmc3-decomp/src/game/PlWpRifle.c:func_003CA920	0.08	shape 0.05 (42 instructions); consts 0.58
+f2	main	mwsfcre_CalcWorkCtrl	7	twin	1	f1:main:ADXSTM_GetBufSize	0.14	shape 0.29 (6 instructions)
+f2	main	mwsfcre_CalcWorkCtrl	7	twin	2	f1:netwk:Lobby_InitKeyboard	0.14	shape 0.29 (6 instructions)
+f2	main	mwsfcre_CalcWorkCtrl	7	twin	3	f2:main:ADXSTM_GetBufSize	0.14	shape 0.29 (6 instructions)
+f2	main	mwsfcre_CalcWorkCtrl	7	other game	1	f1:main:mwsfcre_CalcWorkCtrl (not C)	0.90	shape 1.00 (7 instructions); consts 1.00; same name
 f2	main	reconcile_enemy_asset_caches	268	MH	1	MH1 mh1-xbox/src/main/sys/adx_nm.c:Adx_init	0.07	shape 0.15 (79/81 instructions)
 f2	main	reconcile_enemy_asset_caches	268	MH	2	MH2 mh2-decomp/src/lobby/lobby_screen.c:LobbyScreen_Enter	0.07	shape 0.12 (223/256 instructions); calls 0.04
 f2	main	reconcile_enemy_asset_caches	268	MH	3	MH2 mh2-decomp/src/sub_main/quest.c:QuestGoal_Update	0.07	shape 0.13 (117/122 instructions)
 f2	main	reconcile_enemy_asset_caches	268	MH	4	MH2 mh2-decomp/src/lobby/lobby_routes.c:LobbyRoute_ShortMail	0.06	shape 0.11 (122/123 instructions); calls 0.04
 f2	main	reconcile_enemy_asset_caches	268	MH	5	MH2 mh2-decomp/src/lobby/quest_desk.c:QuestDesk_BuildLists	0.06	shape 0.10 (146/155 instructions); calls 0.04
+f2	main	reconcile_enemy_asset_caches	268	Capcom	1	DMC3 dmc3-decomp/src/game/stage/StageSetHang.c:func_00388630	0.07	shape 0.06 (68/69 instructions); consts 0.38
+f2	main	reconcile_enemy_asset_caches	268	Capcom	2	DMC3 dmc3-decomp/src/game/enemy/Em029Cart.c:func_00494490	0.06	shape 0.05 (155/156 instructions); consts 0.38
+f2	main	reconcile_enemy_asset_caches	268	Capcom	3	DMC3 dmc3-decomp/src/game/enemy/Em029.c:func_00377320	0.06	shape 0.05 (165/166 instructions); consts 0.38
+f2	main	reconcile_enemy_asset_caches	268	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_003712A0.c:func_003732A0	0.06	shape 0.05 (183/184 instructions); consts 0.38
+f2	main	reconcile_enemy_asset_caches	268	Capcom	5	GH god-hand-decomp/src/cod/0030fe68.c:func_0030FE68	0.06	shape 0.00 (2600 instructions); consts 0.56
 f2	main	reconcile_enemy_asset_caches	268	twin	1	f1:main:release_unused_npc_models	0.15	shape 0.19 (85 instructions); calls 0.27
 f2	main	reconcile_enemy_asset_caches	268	twin	2	f2:main:release_unused_npc_models	0.15	shape 0.19 (85 instructions); calls 0.27
 f2	main	reconcile_enemy_asset_caches	268	twin	3	f1:main:load_thing_slot_model	0.13	shape 0.04 (82 instructions); calls 0.29; consts 0.49
 f2	main	reconcile_enemy_asset_caches	268	other game	1	f1:main:reconcile_enemy_asset_caches (not C)	1.10	shape 1.00 (268 instructions); calls 1.00; consts 1.00; same name
-f2	main	refresh_spk_spm_resource_tables	263	MH	1	MH2 mh2-decomp/src/lobby/member_list.c:LobbyMenu_DrawMemberNames	0.12	shape 0.11 (360/379 instructions); calls 0.31
-f2	main	refresh_spk_spm_resource_tables	263	MH	2	MH2 mh2-decomp/src/lobby/village_board.c:VillageBoard_DrawArticles	0.10	shape 0.08 (210/213 instructions); calls 0.31
-f2	main	refresh_spk_spm_resource_tables	263	MH	3	MH2 mh2-decomp/src/lobby/area_board.c:AreaBoard_DrawMembers	0.10	shape 0.07 (222/224 instructions); calls 0.31
-f2	main	refresh_spk_spm_resource_tables	263	MH	4	MH2 mh2-decomp/src/lobby/item_shop.c:Shop_DrawSell	0.10	shape 0.07 (329/340 instructions); calls 0.31
-f2	main	refresh_spk_spm_resource_tables	263	MH	5	MH2 mh2-decomp/src/lobby/item_shop.c:Shop_DrawBuy	0.10	shape 0.07 (420/440 instructions); calls 0.31
+f2	main	refresh_spk_spm_resource_tables	263	MH	1	MH2 mh2-decomp/src/lobby/member_list.c:LobbyMenu_DrawMemberNames	0.12	shape 0.11 (360/379 instructions); calls 0.30
+f2	main	refresh_spk_spm_resource_tables	263	MH	2	MH2 mh2-decomp/src/lobby/village_board.c:VillageBoard_DrawArticles	0.10	shape 0.08 (210/213 instructions); calls 0.30
+f2	main	refresh_spk_spm_resource_tables	263	MH	3	MH2 mh2-decomp/src/lobby/area_board.c:AreaBoard_DrawMembers	0.10	shape 0.07 (222/224 instructions); calls 0.30
+f2	main	refresh_spk_spm_resource_tables	263	MH	4	MH2 mh2-decomp/src/lobby/item_shop.c:Shop_DrawSell	0.10	shape 0.07 (329/340 instructions); calls 0.30
+f2	main	refresh_spk_spm_resource_tables	263	MH	5	MH2 mh2-decomp/src/lobby/item_shop.c:Shop_DrawBuy	0.10	shape 0.07 (420/440 instructions); calls 0.30
+f2	main	refresh_spk_spm_resource_tables	263	Capcom	1	CVX recvx-decomp/src/ps2/veronica/prog/adv.c:DisplayOptionPlateLevel2	0.09	shape -; calls 0.42; consts 0.06
+f2	main	refresh_spk_spm_resource_tables	263	Capcom	2	CVX recvx-decomp/src/ps2/veronica/prog/sdfunc.c:RequestDoorSoundBank	0.09	shape -; calls 0.42; consts 0.06
+f2	main	refresh_spk_spm_resource_tables	263	Capcom	3	CVX recvx-decomp/src/ps2/veronica/prog/system.c:bhSysCallMonitor	0.09	shape -; calls 0.42; consts 0.06
+f2	main	refresh_spk_spm_resource_tables	263	Capcom	4	CVX recvx-decomp/src/cri/mwlib/ee/lib/libadxe/dtx.c:dtx_def_sndcbf	0.08	shape -; calls 0.42
+f2	main	refresh_spk_spm_resource_tables	263	Capcom	5	CVX recvx-decomp/src/ps2/veronica/prog/adxwrap.c:CreatePartitionEx	0.08	shape -; calls 0.42
 f2	main	refresh_spk_spm_resource_tables	263	twin	1	f1:main:load_file_list_screen_model	0.26	shape 0.09 (113 instructions); calls 1.00; consts 0.10
-f2	main	refresh_spk_spm_resource_tables	263	twin	2	f2:main:load_file_list_screen_model	0.26	shape 0.09 (113 instructions); calls 1.00; consts 0.10
-f2	main	refresh_spk_spm_resource_tables	263	twin	3	f2:demo:MovieSubtitles_Start	0.26	shape 0.08 (185 instructions); calls 1.00; consts 0.17
+f2	main	refresh_spk_spm_resource_tables	263	twin	2	f2:demo:MovieSubtitles_Start	0.26	shape 0.08 (185 instructions); calls 1.00; consts 0.17
+f2	main	refresh_spk_spm_resource_tables	263	twin	3	f2:main:load_cockpit_pictures	0.26	shape 0.09 (94 instructions); calls 1.00; consts 0.10
 f2	main	refresh_spk_spm_resource_tables	263	other game	1	f1:main:refresh_spk_spm_resource_tables (not C)	0.96	shape 0.50 (222 instructions); strings 1.00; calls 1.00; consts 0.55; same name
+f2	main	sceCdStandby	43	MH	1	MH1 mh1-xbox/src/main/sound/sdr06.c:SdrSendReq	0.11	shape 0.05 (87/92 instructions); calls 0.43
+f2	main	sceCdStandby	43	MH	2	MH1 mh1-xbox/src/main/sound/sdr02.c:SdrGetStateSend	0.10	shape 0.03 (36/37 instructions); calls 0.43
+f2	main	sceCdStandby	43	MH	3	MH2 mh2-decomp/src/game/em_common.c:Em_ChangeStateRouted	0.09	shape 0.18 (30 instructions)
+f2	main	sceCdStandby	43	MH	4	MH1 mh1-xbox/src/main/net/ave01.c:Ave_SifCallRpc	0.08	shape 0.07 (44/45 instructions); calls 0.22
+f2	main	sceCdStandby	43	MH	5	MH1 mh1-xbox/src/main/net/ave_nm.c:Ave_SifCallRpc	0.08	shape 0.07 (44/45 instructions); calls 0.22
+f2	main	sceCdStandby	43	Capcom	1	GH god-hand-decomp/src/cod/00399b20.c:func_00399B20	0.16	shape 0.24 (46 instructions); calls 0.18
+f2	main	sceCdStandby	43	Capcom	2	GH god-hand-decomp/src/cod/00399cb0.c:sceCdReadClock	0.15	shape 0.22 (46/47 instructions); calls 0.18
+f2	main	sceCdStandby	43	Capcom	3	GH god-hand-decomp/src/cod/00399910.c:func_00399910	0.13	shape 0.18 (38/39 instructions); calls 0.18
+f2	main	sceCdStandby	43	Capcom	4	GH god-hand-decomp/src/cod/003999d0.c:func_003999D0	0.13	shape 0.18 (38/39 instructions); calls 0.18
+f2	main	sceCdStandby	43	Capcom	5	GH god-hand-decomp/src/cod/0031e8c0.c:func_00398D08	0.12	shape 0.16 (37/38 instructions); calls 0.18
+f2	main	sceCdStandby	43	twin	1	f1:main:sceCdSeek	0.40	shape 0.41 (51 instructions); calls 1.00
+f2	main	sceCdStandby	43	twin	2	f2:main:sceCdSeek	0.40	shape 0.41 (51 instructions); calls 1.00
+f2	main	sceCdStandby	43	twin	3	f1:main:sceCdRead	0.28	shape 0.17 (120 instructions); calls 1.00
+f2	main	sceCdStandby	43	other game	1	f1:main:sceCdStandby (not C)	1.00	shape 1.00 (43 instructions); calls 1.00; same name
 f2	main	set_up_main_list_in_own_memory	159	MH	1	MH2 mh2-decomp/src/gm_sub/qnet.c:QuestNet_Init	0.10	shape 0.15 (165/173 instructions); calls 0.10
 f2	main	set_up_main_list_in_own_memory	159	MH	2	MH2 mh2-decomp/src/sub_main/vu1_packets.c:Vu1Pkt_D	0.07	shape 0.14 (81/84 instructions)
 f2	main	set_up_main_list_in_own_memory	159	MH	3	MH2 mh2-decomp/src/sub_main/vu1_packets.c:Vu1Pkt_DE	0.07	shape 0.14 (83/86 instructions)
 f2	main	set_up_main_list_in_own_memory	159	MH	4	MH2 mh2-decomp/src/select/select_option.c:Option_Start	0.07	shape 0.05 (113/141 instructions); calls 0.10; consts 0.24
-f2	main	set_up_main_list_in_own_memory	159	MH	5	MH2 mh2-decomp/src/game/player_states.c:Player_GatherAtSpot	0.07	shape 0.08 (194/204 instructions); consts 0.27
+f2	main	set_up_main_list_in_own_memory	159	MH	5	MH2 mh2-decomp/src/lobby/menu_widgets.c:Menu_DrawRowHighlight	0.07	shape 0.09 (32 instructions); consts 0.24
+f2	main	set_up_main_list_in_own_memory	159	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_00195EA0.c:func_001A0A30	0.08	shape 0.15 (70 instructions)
+f2	main	set_up_main_list_in_own_memory	159	Capcom	2	DMC3 dmc3-decomp/src/game/unsorted/unit_0030EA90.c:func_00310250	0.07	shape 0.15 (64/65 instructions)
+f2	main	set_up_main_list_in_own_memory	159	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_0030EA90.c:func_0030FD40	0.07	shape 0.14 (41 instructions)
+f2	main	set_up_main_list_in_own_memory	159	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_001B4320.c:func_001B4A50	0.07	shape 0.14 (71/73 instructions)
+f2	main	set_up_main_list_in_own_memory	159	Capcom	5	DMC3 dmc3-decomp/src/game/DrawCrush.c:func_0031DF90	0.07	shape 0.14 (62/66 instructions)
 f2	main	set_up_main_list_in_own_memory	159	twin	1	f1:main:set_up_main_list_for_font	0.63	shape 0.74 (161 instructions); calls 1.00; consts 0.60
 f2	main	set_up_main_list_in_own_memory	159	twin	2	f2:main:set_up_main_list_for_font	0.63	shape 0.74 (161 instructions); calls 1.00; consts 0.60
 f2	main	set_up_main_list_in_own_memory	159	twin	3	f1:main:set_up_picture_font_list	0.34	shape 0.43 (151 instructions); calls 0.40; consts 0.45
 f2	main	set_up_main_list_in_own_memory	159	other game	1	f1:main:set_up_main_list_in_own_memory (not C)	1.10	shape 1.00 (159 instructions); calls 1.00; consts 1.00; same name
+f2	main	sfx_SearchFreeHn	20	MH	1	MH1 mh1-xbox/src/main/fl/flsys_nm.c:flMemset	0.12	shape 0.24 (11/36 instructions)
+f2	main	sfx_SearchFreeHn	20	MH	2	MH1 mh1-xbox/src/main/fl/fs01.c:flMemset	0.12	shape 0.24 (11/36 instructions)
+f2	main	sfx_SearchFreeHn	20	MH	3	MH1 mh1-xbox/src/main/fl/pltim_all.c:plMemset	0.12	shape 0.24 (11/36 instructions)
+f2	main	sfx_SearchFreeHn	20	MH	4	MH2 mh2-decomp/src/main/heap.c:Heap_Fill	0.12	shape 0.24 (11/36 instructions)
+f2	main	sfx_SearchFreeHn	20	MH	5	MH2 mh2-decomp/src/main/mem_util.c:Mem_Fill	0.12	shape 0.24 (11/36 instructions)
+f2	main	sfx_SearchFreeHn	20	Capcom	1	GH god-hand-decomp/src/cod/0035fa88.c:sfx_SearchFreeHn	0.80	shape 1.00 (20 instructions); same name
+f2	main	sfx_SearchFreeHn	20	Capcom	2	GH god-hand-decomp/src/cod/0035ff48.c:sfxzmv_SearchFreeHn	0.50	shape 1.00 (20 instructions)
+f2	main	sfx_SearchFreeHn	20	Capcom	3	GH god-hand-decomp/src/cod/0036cb08.c:sfxalp_SearchFreeHn	0.50	shape 1.00 (20 instructions)
+f2	main	sfx_SearchFreeHn	20	Capcom	4	GH god-hand-decomp/src/cod/0036c2a0.c:mpvlib_SearchFreeHn	0.18	shape 0.35 (20 instructions)
+f2	main	sfx_SearchFreeHn	20	Capcom	5	GH god-hand-decomp/src/cod/0036d410.c:m2vlib_SearchFreeHn	0.18	shape 0.35 (20 instructions)
+f2	main	sfx_SearchFreeHn	20	twin	1	f1:main:m2vlib_SearchFreeHn	0.18	shape 0.35 (20 instructions)
+f2	main	sfx_SearchFreeHn	20	twin	2	f1:main:mpvlib_SearchFreeHn	0.18	shape 0.35 (20 instructions)
+f2	main	sfx_SearchFreeHn	20	twin	3	f2:main:m2vlib_SearchFreeHn	0.18	shape 0.35 (20 instructions)
+f2	main	sfx_SearchFreeHn	20	other game	1	f1:main:sfx_SearchFreeHn (not C)	0.80	shape 1.00 (20 instructions); same name
+f2	main	sfxalp_SearchFreeHn	20	MH	1	MH1 mh1-xbox/src/main/fl/flsys_nm.c:flMemset	0.12	shape 0.24 (11/36 instructions)
+f2	main	sfxalp_SearchFreeHn	20	MH	2	MH1 mh1-xbox/src/main/fl/fs01.c:flMemset	0.12	shape 0.24 (11/36 instructions)
+f2	main	sfxalp_SearchFreeHn	20	MH	3	MH1 mh1-xbox/src/main/fl/pltim_all.c:plMemset	0.12	shape 0.24 (11/36 instructions)
+f2	main	sfxalp_SearchFreeHn	20	MH	4	MH2 mh2-decomp/src/main/heap.c:Heap_Fill	0.12	shape 0.24 (11/36 instructions)
+f2	main	sfxalp_SearchFreeHn	20	MH	5	MH2 mh2-decomp/src/main/mem_util.c:Mem_Fill	0.12	shape 0.24 (11/36 instructions)
+f2	main	sfxalp_SearchFreeHn	20	Capcom	1	GH god-hand-decomp/src/cod/0036cb08.c:sfxalp_SearchFreeHn	0.80	shape 1.00 (20 instructions); same name
+f2	main	sfxalp_SearchFreeHn	20	Capcom	2	GH god-hand-decomp/src/cod/0035fa88.c:sfx_SearchFreeHn	0.50	shape 1.00 (20 instructions)
+f2	main	sfxalp_SearchFreeHn	20	Capcom	3	GH god-hand-decomp/src/cod/0035ff48.c:sfxzmv_SearchFreeHn	0.50	shape 1.00 (20 instructions)
+f2	main	sfxalp_SearchFreeHn	20	Capcom	4	GH god-hand-decomp/src/cod/0036c2a0.c:mpvlib_SearchFreeHn	0.18	shape 0.35 (20 instructions)
+f2	main	sfxalp_SearchFreeHn	20	Capcom	5	GH god-hand-decomp/src/cod/0036d410.c:m2vlib_SearchFreeHn	0.18	shape 0.35 (20 instructions)
+f2	main	sfxalp_SearchFreeHn	20	twin	1	f1:main:m2vlib_SearchFreeHn	0.18	shape 0.35 (20 instructions)
+f2	main	sfxalp_SearchFreeHn	20	twin	2	f1:main:mpvlib_SearchFreeHn	0.18	shape 0.35 (20 instructions)
+f2	main	sfxalp_SearchFreeHn	20	twin	3	f2:main:m2vlib_SearchFreeHn	0.18	shape 0.35 (20 instructions)
+f2	main	sfxalp_SearchFreeHn	20	other game	1	f1:main:sfxalp_SearchFreeHn (not C)	0.80	shape 1.00 (20 instructions); same name
 f2	main	sfxcnv_CnvAlphFulYcc420mbToArgb8888	63	MH	1	MH1 mh1-xbox/src/lobby/f/lb_ak.c:stockHiddenField	0.10	shape 0.20 (22 instructions)
 f2	main	sfxcnv_CnvAlphFulYcc420mbToArgb8888	63	MH	2	MH1 mh1-xbox/src/lobby/f/lb_ak.c:stockHorizon	0.10	shape 0.20 (22 instructions)
 f2	main	sfxcnv_CnvAlphFulYcc420mbToArgb8888	63	MH	3	MH1 mh1-xbox/src/lobby/f/lb_ak.c:stockMiddlePulldown	0.10	shape 0.20 (22 instructions)
 f2	main	sfxcnv_CnvAlphFulYcc420mbToArgb8888	63	MH	4	MH1 mh1-xbox/src/lobby/f/lb_ak04.c:stockHorizon	0.10	shape 0.20 (22 instructions)
 f2	main	sfxcnv_CnvAlphFulYcc420mbToArgb8888	63	MH	5	MH1 mh1-xbox/src/lobby/f/lb_ak04.c:stockMiddlePulldown	0.10	shape 0.20 (22 instructions)
+f2	main	sfxcnv_CnvAlphFulYcc420mbToArgb8888	63	Capcom	1	GH god-hand-decomp/src/cod/0034ff98.c:sfmps_ReprocessHdr	0.14	shape 0.29 (40 instructions)
+f2	main	sfxcnv_CnvAlphFulYcc420mbToArgb8888	63	Capcom	2	GH god-hand-decomp/src/cod/003358e8.c:sfadxt_AdjDiscard	0.13	shape 0.26 (34 instructions)
+f2	main	sfxcnv_CnvAlphFulYcc420mbToArgb8888	63	Capcom	3	GH god-hand-decomp/src/cod/0038ca10.c:_IO_default_xsgetn	0.12	shape 0.24 (69/71 instructions)
+f2	main	sfxcnv_CnvAlphFulYcc420mbToArgb8888	63	Capcom	4	GH god-hand-decomp/src/cod/00328bb0.c:Sftim_setTimecode	0.12	shape 0.24 (61 instructions)
+f2	main	sfxcnv_CnvAlphFulYcc420mbToArgb8888	63	Capcom	5	GH god-hand-decomp/src/cod/0033dfa8.c:ADXB_DecodeHeaderWav	0.12	shape 0.23 (63 instructions)
 f2	main	sfxcnv_CnvAlphFulYcc420mbToArgb8888	63	twin	1	f1:main:sfxcnv_CnvYcc420mbToArgb8888	0.22	shape 0.25 (54 instructions); calls 0.47
 f2	main	sfxcnv_CnvAlphFulYcc420mbToArgb8888	63	twin	2	f2:main:sfxcnv_CnvYcc420mbToArgb8888	0.22	shape 0.25 (54 instructions); calls 0.47
 f2	main	sfxcnv_CnvAlphFulYcc420mbToArgb8888	63	twin	3	f1:main:mwl_convFrmInfToSFD	0.15	shape 0.30 (50 instructions)
@@ -365,6 +683,11 @@ f2	main	sfxcnv_CnvAlphFulYcc420mbToArgb8888mb	48	MH	2	MH1 mh1-xbox/src/lobby/f/l
 f2	main	sfxcnv_CnvAlphFulYcc420mbToArgb8888mb	48	MH	3	MH1 mh1-xbox/src/lobby/f/lb_ak.c:stockMiddlePulldown	0.12	shape 0.25 (22 instructions)
 f2	main	sfxcnv_CnvAlphFulYcc420mbToArgb8888mb	48	MH	4	MH1 mh1-xbox/src/lobby/f/lb_ak.c:stockStartPulldown	0.12	shape 0.25 (22 instructions)
 f2	main	sfxcnv_CnvAlphFulYcc420mbToArgb8888mb	48	MH	5	MH1 mh1-xbox/src/lobby/f/lb_ak04.c:stockMiddlePulldown	0.12	shape 0.25 (22 instructions)
+f2	main	sfxcnv_CnvAlphFulYcc420mbToArgb8888mb	48	Capcom	1	GH god-hand-decomp/src/cod/0033dfa8.c:ADXB_DecodeHeaderWav	0.16	shape 0.32 (63 instructions)
+f2	main	sfxcnv_CnvAlphFulYcc420mbToArgb8888mb	48	Capcom	2	GH god-hand-decomp/src/cod/003358e8.c:sfadxt_AdjDiscard	0.16	shape 0.32 (34 instructions)
+f2	main	sfxcnv_CnvAlphFulYcc420mbToArgb8888mb	48	Capcom	3	DMC3 dmc3-decomp/src/lib/sdk/obj_00179DA0.gcc_ns.c:func_0017A120	0.16	shape 0.31 (22 instructions)
+f2	main	sfxcnv_CnvAlphFulYcc420mbToArgb8888mb	48	Capcom	4	GH god-hand-decomp/src/cod/0033dae0.c:ADXB_DecodeHeaderSpsd	0.16	shape 0.31 (61 instructions)
+f2	main	sfxcnv_CnvAlphFulYcc420mbToArgb8888mb	48	Capcom	5	GH god-hand-decomp/src/cod/0034ff98.c:sfmps_ReprocessHdr	0.15	shape 0.29 (40 instructions)
 f2	main	sfxcnv_CnvAlphFulYcc420mbToArgb8888mb	48	twin	1	f1:main:sfxcnv_CnvYcc420mbToArgb8888mb	0.25	shape 0.31 (54 instructions); calls 0.47
 f2	main	sfxcnv_CnvAlphFulYcc420mbToArgb8888mb	48	twin	2	f2:main:sfxcnv_CnvYcc420mbToArgb8888mb	0.25	shape 0.31 (54 instructions); calls 0.47
 f2	main	sfxcnv_CnvAlphFulYcc420mbToArgb8888mb	48	twin	3	f1:main:sfsee_InitHeadInf	0.18	shape 0.37 (45 instructions)
@@ -374,6 +697,11 @@ f2	main	sfxcnv_CnvOpeqYcc420plnToY84C44	51	MH	2	MH1 mh1-xbox/src/lobby/f/lb_ak04
 f2	main	sfxcnv_CnvOpeqYcc420plnToY84C44	51	MH	3	MH2 mh2-decomp/src/lobby/page_draw_cmds.c:Draw_SelectBegin	0.12	shape 0.24 (22 instructions)
 f2	main	sfxcnv_CnvOpeqYcc420plnToY84C44	51	MH	4	MH1 mh1-xbox/src/lobby/f/lb_ak.c:stockHiddenField	0.10	shape 0.21 (22 instructions)
 f2	main	sfxcnv_CnvOpeqYcc420plnToY84C44	51	MH	5	MH1 mh1-xbox/src/lobby/f/lb_ak.c:stockHorizon	0.10	shape 0.21 (22 instructions)
+f2	main	sfxcnv_CnvOpeqYcc420plnToY84C44	51	Capcom	1	DMC3 dmc3-decomp/src/lib/cri/sj/obj_0015ECA0.gcc.c:func_0015ECE8	0.18	shape 0.35 (23 instructions)
+f2	main	sfxcnv_CnvOpeqYcc420plnToY84C44	51	Capcom	2	DMC3 dmc3-decomp/src/lib/cri/sj/obj_0015F450.gcc.c:func_0015F558	0.18	shape 0.35 (23 instructions)
+f2	main	sfxcnv_CnvOpeqYcc420plnToY84C44	51	Capcom	3	DMC3 dmc3-decomp/src/lib/cri/sj/obj_001602B0.gcc.c:func_001602B0	0.18	shape 0.35 (23 instructions)
+f2	main	sfxcnv_CnvOpeqYcc420plnToY84C44	51	Capcom	4	DMC3 dmc3-decomp/src/lib/sdk/obj_0015BE80.gcc.c:func_0015C090	0.18	shape 0.35 (23 instructions)
+f2	main	sfxcnv_CnvOpeqYcc420plnToY84C44	51	Capcom	5	GH god-hand-decomp/src/cod/00327f00.c:SJMEM_GetChunk	0.18	shape 0.35 (23 instructions)
 f2	main	sfxcnv_CnvOpeqYcc420plnToY84C44	51	twin	1	f1:main:sfxcnv_CnvYcc420mbToArgb8888	0.19	shape 0.20 (54 instructions); calls 0.46
 f2	main	sfxcnv_CnvOpeqYcc420plnToY84C44	51	twin	2	f1:main:sfxcnv_CnvYcc420mbToArgb8888mb	0.19	shape 0.20 (54 instructions); calls 0.46
 f2	main	sfxcnv_CnvOpeqYcc420plnToY84C44	51	twin	3	f2:main:sfxcnv_CnvYcc420mbToArgb8888	0.19	shape 0.20 (54 instructions); calls 0.46
@@ -383,6 +711,11 @@ f2	main	sfxcnv_CnvYcc420plnToArgb8888	60	MH	2	MH1 mh1-xbox/src/lobby/f/lb_ak04.c
 f2	main	sfxcnv_CnvYcc420plnToArgb8888	60	MH	3	MH2 mh2-decomp/src/lobby/page_draw_cmds.c:Draw_Rule	0.09	shape 0.18 (22 instructions)
 f2	main	sfxcnv_CnvYcc420plnToArgb8888	60	MH	4	MH1 mh1-xbox/src/lobby/f/lb_ak.c:stockActionURL	0.08	shape 0.16 (22 instructions)
 f2	main	sfxcnv_CnvYcc420plnToArgb8888	60	MH	5	MH1 mh1-xbox/src/lobby/f/lb_ak.c:stockHiddenField	0.08	shape 0.16 (22 instructions)
+f2	main	sfxcnv_CnvYcc420plnToArgb8888	60	Capcom	1	GH god-hand-decomp/src/cod/0032da78.c:func_0032DA78	0.13	shape 0.26 (53 instructions)
+f2	main	sfxcnv_CnvYcc420plnToArgb8888	60	Capcom	2	GH god-hand-decomp/src/cod/0034ff98.c:sfmps_ReprocessHdr	0.13	shape 0.26 (40 instructions)
+f2	main	sfxcnv_CnvYcc420plnToArgb8888	60	Capcom	3	GH god-hand-decomp/src/cod/00328bb0.c:Sftim_setTimecode	0.12	shape 0.24 (61 instructions)
+f2	main	sfxcnv_CnvYcc420plnToArgb8888	60	Capcom	4	GH god-hand-decomp/src/cod/00375988.c:SdeSsqHedOpen	0.11	shape 0.23 (60 instructions)
+f2	main	sfxcnv_CnvYcc420plnToArgb8888	60	Capcom	5	GH god-hand-decomp/src/cod/0034ba88.c:SFBUF_InitHn	0.11	shape 0.23 (78 instructions)
 f2	main	sfxcnv_CnvYcc420plnToArgb8888	60	twin	1	f1:main:sfxcnv_CnvYcc420mbToArgb8888	0.31	shape 0.44 (54 instructions); calls 0.46
 f2	main	sfxcnv_CnvYcc420plnToArgb8888	60	twin	2	f1:main:sfxcnv_CnvYcc420mbToArgb8888mb	0.31	shape 0.44 (54 instructions); calls 0.46
 f2	main	sfxcnv_CnvYcc420plnToArgb8888	60	twin	3	f2:main:sfxcnv_CnvYcc420mbToArgb8888	0.31	shape 0.44 (54 instructions); calls 0.46
@@ -392,6 +725,11 @@ f2	main	sfxcnv_CnvYcc420plnToRgb888	61	MH	2	MH1 mh1-xbox/src/lobby/f/lb_ak04.c:s
 f2	main	sfxcnv_CnvYcc420plnToRgb888	61	MH	3	MH2 mh2-decomp/src/lobby/page_draw_cmds.c:Draw_Rule	0.09	shape 0.18 (22 instructions)
 f2	main	sfxcnv_CnvYcc420plnToRgb888	61	MH	4	MH1 mh1-xbox/src/lobby/f/lb_ak.c:stockActionURL	0.08	shape 0.16 (22 instructions)
 f2	main	sfxcnv_CnvYcc420plnToRgb888	61	MH	5	MH1 mh1-xbox/src/lobby/f/lb_ak.c:stockHiddenField	0.08	shape 0.16 (22 instructions)
+f2	main	sfxcnv_CnvYcc420plnToRgb888	61	Capcom	1	GH god-hand-decomp/src/cod/0032da78.c:func_0032DA78	0.13	shape 0.26 (53 instructions)
+f2	main	sfxcnv_CnvYcc420plnToRgb888	61	Capcom	2	GH god-hand-decomp/src/cod/0034ff98.c:sfmps_ReprocessHdr	0.13	shape 0.25 (40 instructions)
+f2	main	sfxcnv_CnvYcc420plnToRgb888	61	Capcom	3	GH god-hand-decomp/src/cod/00328bb0.c:Sftim_setTimecode	0.12	shape 0.24 (61 instructions)
+f2	main	sfxcnv_CnvYcc420plnToRgb888	61	Capcom	4	GH god-hand-decomp/src/cod/00375988.c:SdeSsqHedOpen	0.11	shape 0.23 (60 instructions)
+f2	main	sfxcnv_CnvYcc420plnToRgb888	61	Capcom	5	GH god-hand-decomp/src/cod/0034ba88.c:SFBUF_InitHn	0.11	shape 0.23 (78 instructions)
 f2	main	sfxcnv_CnvYcc420plnToRgb888	61	twin	1	f1:main:sfxcnv_CnvYcc420mbToArgb8888	0.31	shape 0.44 (54 instructions); calls 0.46
 f2	main	sfxcnv_CnvYcc420plnToRgb888	61	twin	2	f1:main:sfxcnv_CnvYcc420mbToArgb8888mb	0.31	shape 0.44 (54 instructions); calls 0.46
 f2	main	sfxcnv_CnvYcc420plnToRgb888	61	twin	3	f2:main:sfxcnv_CnvYcc420mbToArgb8888	0.31	shape 0.44 (54 instructions); calls 0.46
@@ -401,6 +739,11 @@ f2	main	sfxcnv_CnvYcc420plnToYuv422	59	MH	2	MH1 mh1-xbox/src/lobby/f/lb_ak04.c:s
 f2	main	sfxcnv_CnvYcc420plnToYuv422	59	MH	3	MH2 mh2-decomp/src/lobby/page_draw_cmds.c:Draw_Rule	0.09	shape 0.19 (22 instructions)
 f2	main	sfxcnv_CnvYcc420plnToYuv422	59	MH	4	MH1 mh1-xbox/src/lobby/f/lb_ak.c:stockActionURL	0.08	shape 0.16 (22 instructions)
 f2	main	sfxcnv_CnvYcc420plnToYuv422	59	MH	5	MH1 mh1-xbox/src/lobby/f/lb_ak.c:stockHiddenField	0.08	shape 0.16 (22 instructions)
+f2	main	sfxcnv_CnvYcc420plnToYuv422	59	Capcom	1	GH god-hand-decomp/src/cod/0034b030.c:sfadxt_GetTime	0.14	shape 0.28 (47 instructions)
+f2	main	sfxcnv_CnvYcc420plnToYuv422	59	Capcom	2	GH god-hand-decomp/src/cod/0035f1d0.c:sfxcnv_ExecCnvFrmByCbFunc	0.13	shape 0.27 (45 instructions)
+f2	main	sfxcnv_CnvYcc420plnToYuv422	59	Capcom	3	GH god-hand-decomp/src/cod/0034ff98.c:sfmps_ReprocessHdr	0.13	shape 0.26 (40 instructions)
+f2	main	sfxcnv_CnvYcc420plnToYuv422	59	Capcom	4	GH god-hand-decomp/src/cod/00328bb0.c:Sftim_setTimecode	0.12	shape 0.25 (61 instructions)
+f2	main	sfxcnv_CnvYcc420plnToYuv422	59	Capcom	5	GH god-hand-decomp/src/cod/0035c0.c:SFTRN_CallTrSetup	0.12	shape 0.24 (38 instructions)
 f2	main	sfxcnv_CnvYcc420plnToYuv422	59	twin	1	f1:main:sfxcnv_CnvYcc420mbToArgb8888	0.28	shape 0.37 (54 instructions); calls 0.46
 f2	main	sfxcnv_CnvYcc420plnToYuv422	59	twin	2	f1:main:sfxcnv_CnvYcc420mbToArgb8888mb	0.28	shape 0.37 (54 instructions); calls 0.46
 f2	main	sfxcnv_CnvYcc420plnToYuv422	59	twin	3	f2:main:sfxcnv_CnvYcc420mbToArgb8888	0.28	shape 0.37 (54 instructions); calls 0.46
@@ -410,7 +753,26 @@ f2	main	sfxzmv_GetZfrmInf	32	MH	2	MH1 mh1-xbox/src/lobby/f/lb_ak.c:stockHiddenFi
 f2	main	sfxzmv_GetZfrmInf	32	MH	3	MH1 mh1-xbox/src/lobby/f/lb_ak.c:stockHorizon	0.08	shape 0.17 (22 instructions)
 f2	main	sfxzmv_GetZfrmInf	32	MH	4	MH1 mh1-xbox/src/lobby/f/lb_ak.c:stockMiddlePulldown	0.08	shape 0.17 (22 instructions)
 f2	main	sfxzmv_GetZfrmInf	32	MH	5	MH1 mh1-xbox/src/lobby/f/lb_ak.c:stockStartPulldown	0.08	shape 0.17 (22 instructions)
+f2	main	sfxzmv_GetZfrmInf	32	Capcom	1	GH god-hand-decomp/src/cod/00360000.c:sfxzmv_SetTagGrp	0.28	shape 0.17 (58 instructions); calls 1.00
+f2	main	sfxzmv_GetZfrmInf	32	Capcom	2	GH god-hand-decomp/src/cod/00347498.c:mwsftag_GetAinfFromSj	0.26	shape 0.13 (83 instructions); calls 1.00
+f2	main	sfxzmv_GetZfrmInf	32	Capcom	3	GH god-hand-decomp/src/cod/0035fc88.c:SFX_SetTagInf	0.26	shape 0.12 (38 instructions); calls 1.00
+f2	main	sfxzmv_GetZfrmInf	32	Capcom	4	GH god-hand-decomp/src/cod/003475f0.c:mwsftag_GetSFXinfFromAinf	0.23	shape 0.06 (42 instructions); calls 1.00
+f2	main	sfxzmv_GetZfrmInf	32	Capcom	5	GH god-hand-decomp/src/cod/0034a9b8.c:sfadxt_RingGetRead	0.20	shape 0.41 (18 instructions)
 f2	main	sfxzmv_GetZfrmInf	32	twin	1	f1:main:sfxzmv_SetTagGrp	0.28	shape 0.17 (58 instructions); calls 1.00
 f2	main	sfxzmv_GetZfrmInf	32	twin	2	f2:main:sfxzmv_SetTagGrp	0.28	shape 0.17 (58 instructions); calls 1.00
 f2	main	sfxzmv_GetZfrmInf	32	twin	3	f1:main:mwsftag_GetAinfFromSj	0.26	shape 0.13 (83 instructions); calls 1.00
 f2	main	sfxzmv_GetZfrmInf	32	other game	1	f1:main:sfxzmv_GetZfrmInf (not C)	1.00	shape 1.00 (32 instructions); calls 1.00; same name
+f2	main	sfxzmv_SearchFreeHn	20	MH	1	MH1 mh1-xbox/src/main/fl/flsys_nm.c:flMemset	0.12	shape 0.24 (11/36 instructions)
+f2	main	sfxzmv_SearchFreeHn	20	MH	2	MH1 mh1-xbox/src/main/fl/fs01.c:flMemset	0.12	shape 0.24 (11/36 instructions)
+f2	main	sfxzmv_SearchFreeHn	20	MH	3	MH1 mh1-xbox/src/main/fl/pltim_all.c:plMemset	0.12	shape 0.24 (11/36 instructions)
+f2	main	sfxzmv_SearchFreeHn	20	MH	4	MH2 mh2-decomp/src/main/heap.c:Heap_Fill	0.12	shape 0.24 (11/36 instructions)
+f2	main	sfxzmv_SearchFreeHn	20	MH	5	MH2 mh2-decomp/src/main/mem_util.c:Mem_Fill	0.12	shape 0.24 (11/36 instructions)
+f2	main	sfxzmv_SearchFreeHn	20	Capcom	1	GH god-hand-decomp/src/cod/0035ff48.c:sfxzmv_SearchFreeHn	0.80	shape 1.00 (20 instructions); same name
+f2	main	sfxzmv_SearchFreeHn	20	Capcom	2	GH god-hand-decomp/src/cod/0035fa88.c:sfx_SearchFreeHn	0.50	shape 1.00 (20 instructions)
+f2	main	sfxzmv_SearchFreeHn	20	Capcom	3	GH god-hand-decomp/src/cod/0036cb08.c:sfxalp_SearchFreeHn	0.50	shape 1.00 (20 instructions)
+f2	main	sfxzmv_SearchFreeHn	20	Capcom	4	GH god-hand-decomp/src/cod/0036c2a0.c:mpvlib_SearchFreeHn	0.18	shape 0.35 (20 instructions)
+f2	main	sfxzmv_SearchFreeHn	20	Capcom	5	GH god-hand-decomp/src/cod/0036d410.c:m2vlib_SearchFreeHn	0.18	shape 0.35 (20 instructions)
+f2	main	sfxzmv_SearchFreeHn	20	twin	1	f1:main:m2vlib_SearchFreeHn	0.18	shape 0.35 (20 instructions)
+f2	main	sfxzmv_SearchFreeHn	20	twin	2	f1:main:mpvlib_SearchFreeHn	0.18	shape 0.35 (20 instructions)
+f2	main	sfxzmv_SearchFreeHn	20	twin	3	f2:main:m2vlib_SearchFreeHn	0.18	shape 0.35 (20 instructions)
+f2	main	sfxzmv_SearchFreeHn	20	other game	1	f1:main:sfxzmv_SearchFreeHn (not C)	0.80	shape 1.00 (20 instructions); same name

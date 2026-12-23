@@ -309,7 +309,7 @@ void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
         }
     }
     if (isGuest == 0) {
-        if (gOptions.unk3D == 0) {
+        if (gOptions.language == 0) {
             sprintf(D_00720890, D_0070DC28, playerName, get_inventory_action_help_text_unchecked(0x19));
             sprintf(D_00720910, D_0070DC30, itemName, get_inventory_action_help_text_unchecked(0x17));
             len = strlen(D_00720910) - 8;
@@ -324,7 +324,7 @@ void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
         }
         Char_PlayVoiceStream(&gPlayers[slot]);
     } else {
-        if (gOptions.unk3D == 0) {
+        if (gOptions.language == 0) {
             sprintf(D_00720890, D_0070DC28, playerName, get_inventory_action_help_text_unchecked(0x1A));
             sprintf(D_00720910, D_0070DC30, itemName, get_inventory_action_help_text_unchecked(0x18));
             len = strlen(D_00720910) - 8;

@@ -79,14 +79,14 @@ typedef struct {
     u8 unk18[0x1F0 - 0x18];
 } Actor1F0;
 
-/* A task (create_callback_task's, kind 5 in D_0023BDE8's list) that makes a kind-5 zone's effect
+/* A task (create_callback_task's, kind 5 in gTaskFirst's list) that makes a kind-5 zone's effect
    at its point until event flag (or flag, bit 15) unk52 is set. */
 
 /* An item glint: a sparkle effect (one of three) at pos, and the next wait: wait's top bits
    count 0..2, its low 12 the frames. */
 
-extern Updatable *D_0023BDAC;
-extern Updatable *D_0023BDE8;
+extern Updatable *gShotFirst;
+extern Updatable *gTaskFirst;
 extern Actor1F0 D_003939E0[4];
 
 /* The room's animated textures and such (D_00470090). */
@@ -108,7 +108,7 @@ void MotEvent_Sound(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed);
 void func_005437C0(void) {
     Updatable *o;
 
-    for (o = D_0023BDE8; o != NULL; o = o->next) {
+    for (o = gTaskFirst; o != NULL; o = o->next) {
         o->update(o);
     }
 }
@@ -189,7 +189,7 @@ void actor_phase_sequence_motion02fd(DrawObjFull *o) {
 void func_00551FF0(void) {
     Updatable *o;
 
-    for (o = D_0023BDAC; o != NULL; o = o->next) {
+    for (o = gShotFirst; o != NULL; o = o->next) {
         o->update(o);
     }
 }

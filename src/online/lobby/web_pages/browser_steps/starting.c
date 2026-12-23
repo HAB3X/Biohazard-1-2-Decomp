@@ -93,7 +93,7 @@ void Browser_Start(u8 mode) {
     memset(gBrowserWork->texHeight, 0, sizeof(gBrowserWork->texHeight));
     memset(gBrowserWork->cmdBuf, 0, sizeof(gBrowserWork->cmdBuf));
     gBrowserWork->cmdPtr = gBrowserWork->cmdBuf;
-    memcpy(gPersonalDataEdit, D_008B59E0, 0x1D0);
+    memcpy(gPersonalDataEdit, gPersonalData, 0x1D0);
     gBrowserWork->memPage[0] = gBrowserWork->errorPage;
     gBrowserWork->memPage[1] = NULL;
     gBrowserWork->memPage[2] = NULL;

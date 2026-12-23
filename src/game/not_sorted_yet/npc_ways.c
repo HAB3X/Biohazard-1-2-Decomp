@@ -41,6 +41,7 @@
 #include "game_talk_speech_decls.h"
 #include "and_scripted_play_motion_f1_decls.h"
 #include "character_steps_and_update_lists_decls.h"
+#include "npc_ways_decls.h"
 
 void Char_RunSecondaryAction(DrawObjFull *o);
 void select_resource_use_action_from_quantity_class_template_and_character_flags(DrawObjFull *o);

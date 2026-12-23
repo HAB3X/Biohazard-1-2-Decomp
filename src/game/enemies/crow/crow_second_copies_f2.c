@@ -80,7 +80,7 @@ void Crow_DiveAndLand2(Thing *t) {
         if (!(t->motionTracks[0].frame < 16.0f)) {
             t->act[2]++;
             SetVector((Vec3 *)&cw->speedX, 0.0f, -8.0f, 0.0f);
-            SetVector((Vec3 *)t->accel, 0.0f, D_00239E48, 0.0f);
+            SetVector((Vec3 *)t->accel, 0.0f, kMinusOnePointEight, 0.0f);
             t->timer1 = 30 / gFrameStep;
         }
         break;

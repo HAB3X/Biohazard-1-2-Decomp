@@ -440,7 +440,7 @@ void Char_PoseSkeletonWithFootIk(DrawObjFull *o) {
 void Char_SetupLegIk(DrawObjFull *obj) {
     u8 *bones;
 
-    if (gGame.unk28 != 0) {
+    if (gGame.msgPlaying != 0) {
         return;
     }
     bones = (u8 *)obj->model + 0x820;

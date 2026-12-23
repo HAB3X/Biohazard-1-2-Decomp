@@ -1700,13 +1700,16 @@ handle_room_name_answer = 0x005AF070; // type:func
 handle_room_join_info_answer = 0x005AF100; // type:func
 // src: BEHAVIOUR the answer to asking for the room's rules: goes on to the next step
 Room_TakeRulesAnswer = 0x005AF1E0; // type:func
-func_005B4060 = 0x005AF260; // type:func
-func_005B40E0 = 0x005AF2E0; // type:func
+// src: BEHAVIOUR the answer callback of setting the room's property to 1: goes on, or to step 2 of unkF 7 when it failed (read-names)
+RoomPropertyOn_OnResult = 0x005AF260; // type:func
+// src: BEHAVIOUR the answer callback of setting the room's property to 0: goes on, or to unkF 6 when it failed (read-names)
+RoomPropertyOff_OnResult = 0x005AF2E0; // type:func
 // src: BEHAVIOUR the answer to leaving the room: the room list again, or back to the first step
 Room_TakeLeaveAnswer = 0x005AF350; // type:func
 // src: BEHAVIOUR same file: the answer to asking for the timing value
 handle_timing_value_answer = 0x005AF3E0; // type:func
-func_005B4390 = 0x005AF570; // type:func
+// src: BEHAVIOUR the answer callback of the annex player count request: unless the front end is on screen 6, keeps the count (Cnet_GetAnnexPlayerCount) or clears it on failure (read-names)
+AnnexCount_OnResult = 0x005AF570; // type:func
 complete_handoff_exit = 0x005AF5C0; // type:func guess
 draw_room_time_or_short_time_warning = 0x005AFA10; // type:func guess
 // src: BEHAVIOUR the room detail page after choosing a room
@@ -1799,7 +1802,8 @@ cnLbc_Set_NgServerId = 0x005B4950; // type:func
 AccountList_Build = 0x005B49B0; // type:func
 // src: BEHAVIOUR makes the chosen account current; 0 when total is zero
 AccountList_ChooseCurrent = 0x005B4D10; // type:func
-func_005BC990 = 0x005B4E40; // type:func
+// src: BEHAVIOUR clears the lobby's work and goes to lobby screen 3, which connects to the lobby server again (read-names)
+Lobby_StartOver = 0x005B4E40; // type:func
 // src: BEHAVIOUR starts the account screens again from their first state
 AccountScreens_Restart = 0x005B4E90; // type:func
 arm_screen_state1_mode7 = 0x005B4ED0; // type:func guess
@@ -2521,8 +2525,10 @@ D_005EC070 = 0x005EAC80;
 f2_D_005EB1C0 = 0x005EB1C0;
 f2_D_005EB1E0 = 0x005EB1E0;
 f2_D_005EB380 = 0x005EB380;
-D_005EC740 = 0x005EB3B0;
-D_005EC830 = 0x005EB4A0;
+// src: BEHAVIOUR settings_drawing.c: each network settings message's lines (YnLine), indexed by gNetSettingsWork->msg (read-names)
+gNetSettingsMsgLines = 0x005EB3B0;
+// src: BEHAVIOUR settings_drawing.c: how many lines each network settings message has, indexed by gNetSettingsWork->msg (read-names)
+gNetSettingsMsgLineCounts = 0x005EB4A0;
 D_005ECA20 = 0x005EB6C0;
 D_005ECAC0 = 0x005EB760;
 D_005ECAF0 = 0x005EB790;
@@ -3714,7 +3720,8 @@ f2_D_0061797A = 0x0061797A;
 f2_D_0062002E = 0x0062002E;
 f2_D_00620061 = 0x00620061;
 f2_D_00620481 = 0x00620481;
-D_006294A2 = 0x00628C42;
+// src: BEHAVIOUR Cnet_GetAnnexPlayerCount fills it; the room detail and member list texts print it (read-names)
+gAnnexPlayerCount = 0x00628C42;
 D_006294B8 = 0x00628C58;
 PlazaInfo = 0x00628DA0;
 D_00629604 = 0x00628DA4;
@@ -3814,7 +3821,8 @@ D_0062EB70 = 0x0062E758;
 D_0062EB74 = 0x0062E75C;
 D_0062EB7B = 0x0062E763;
 D_0062EB7E = 0x0062E766;
-D_0062EB80 = 0x0062E768;
+// src: BEHAVIOUR Room_GetRestTime fills it with the online room's time left; draw_room_time_or_short_time_warning shows it and warns at 10 or less (read-names)
+gRoomRestTime = 0x0062E768;
 // src: BEHAVIOUR one object of 0x10 bytes: player count, fail state, keyboard flag, progress step and value; ProgressBar_Draw only matches with them as one object (match-rest)
 gNetFrontVars = 0x0062E778; // size:0x10
 D_0062EBA0 = 0x0062E788;
@@ -3843,7 +3851,8 @@ D_006397AC = 0x006354AC;
 D_006397AD = 0x006354AD;
 D_006397BE = 0x006354BE;
 D_00639AC7 = 0x006357C7;
-D_00639AF0 = 0x006358A0;
+// src: BEHAVIOUR the 64 lobby overlay callback tasks (MenuTask): allocate_first_free_overlay_callback takes a free one, invoke_overlay_callbacks runs them (read-names)
+gOverlayCallbacks = 0x006358A0;
 f2_D_00635900 = 0x00635900;
 D_0064A9E0 = 0x00636FF0;
 D_0064A9E2 = 0x00636FF2;
@@ -4074,7 +4083,8 @@ D_006853D8 = 0x0066C114;
 D_006856D8 = 0x0066C414;
 D_006876D8 = 0x0066E414;
 D_006876D9 = 0x0066E415;
-D_0068770C = 0x0066E420;
+// src: BEHAVIOUR where the first downloaded file goes: async_request_begin sets it, read_file_sizes_answer places the files from it (read-names)
+gDownloadBase = 0x0066E420;
 // src: BEHAVIOUR cnLBS_Get_FileDownloadInfo hands it out as the number of files to download; read_file_sizes_answer sets it
 gDlFileCount = 0x0066E428;
 // src: BEHAVIOUR cnLBS_Get_FileDownloadInfo hands it out as the list of files to download; NetPiece entries (size, got, base) that read_file_sizes_answer fills
@@ -4191,7 +4201,8 @@ f2_D_00696863 = 0x00696863;
 f2_D_00696864 = 0x00696864;
 f2_D_00696873 = 0x00696873;
 f2_D_00696874 = 0x00696874;
-D_006A7D60 = 0x00696DF0;
+// src: BEHAVIOUR mail_account_screens_decls.h: the account screens' own 0xC-byte state; AccountScreens_Restart clears it, run_account_screens_frame runs on it (read-names)
+gAccountScreensState = 0x00696DF0;
 kouho_work = 0x00696E00;
 gKbdCandText = 0x00696E01;
 f2_D_00697374 = 0x00697374;
@@ -4289,7 +4300,8 @@ table = 0x006AA940;
 f2_D_006AB367 = 0x006AB367;
 D_006BF0C0 = 0x006AE140;
 D_006BF0D0 = 0x006AE150;
-D_006BF0E0 = 0x006AE160;
+// src: BEHAVIOUR FriendList_ScanPlayers copies each found player's name and comment here (NetFriend, 0x30 bytes); FriendList_MergeFound reads them back (read-names)
+gFoundFriends = 0x006AE160;
 gNetCommonStep = 0x006AE221;
 gNetCommonSub = 0x006AE222;
 D_0068C5F3 = 0x006AE223;
@@ -4339,7 +4351,8 @@ D_0068C74A = 0x006AE37E;
 Movie_PlaySmallLoop = 0x0034E2F0;
 // src: BEHAVIOUR ends the movie, then loads the font and starts the text list
 Movie_EndAndLoadFont = 0x0034E300;
-D_00358F00 = 0x0035A080;
+// src: BEHAVIOUR 12-byte records by NPC model id, ended by id 999: NpcRecord_FindIndex and find_npc_model_name_index search it, initialize_custom_actor reads it (read-names)
+gNpcIdRecords = 0x0035A080;
 D_00358F02 = 0x0035A082;
 // src: BEHAVIOUR MH1-SYM CNFile (2 paired instructions, high); the table of 50 friend names saved with the account: memcpy 0x960, memset 0x1BEC
 CNFile = 0x0035FA80;
@@ -4359,7 +4372,8 @@ func_00822DC0 = 0x007D4F70;
 get_result_text_line = 0x007D4FF0; // type:func
 // src: BEHAVIOUR copies a match player slot's code, user id and handle out (record_battle_result, FriendList_ScanPlayers read the four players with it)
 MatchPlayer_Get = 0x007D6990; // type:func
-D_008B59E0 = 0x00867C60;
+// src: BEHAVIOUR netwk_personal.h: the player's personal data as the server keeps it; the browser edits a copy and BsCsMove05_CapRegist copies it back (read-names)
+gPersonalData = 0x00867C60;
 gAccountTexts = 0x00867E30;
 D_008B5BC1 = 0x00867E41;
 D_008B5BCC = 0x00867E4C;
@@ -4386,7 +4400,8 @@ D_0023C038 = 0x0024B2FC;
 D_0023C03A = 0x0024B2FE;
 D_0023C03C = 0x0024B300;
 D_0023C03E = 0x0024B302;
-D_0023C040 = 0x0024B304;
+// src: BEHAVIOUR Menu_MoveListCursor waits 0x14 frames on it before the list cursor repeats (read-names)
+gListCursorDelay = 0x0024B304;
 // src: BEHAVIOUR answer callback: on success jumps to step 8, else next step and the server's message
 FrontEnd_OnAnswerStep8 = 0x00544FF0; // type:func
 // src: BEHAVIOUR clears the 0x5A0-byte friend buffer
@@ -4552,7 +4567,8 @@ __cnet_SendReq_DlData = 0x005C8B50; // type:func guess
 MatchEntry_TakeJoinAnswer = 0x005D3370; // type:func
 D_0062E664 = 0x0062E224;
 D_0062E688 = 0x0062E24C;
-D_0062E776 = 0x0062E352;
+// src: BEHAVIOUR flag_server_notice_1 and flag_server_notice_2 set it to 1 or 2: which server notice is waiting (read-names)
+gServerNoticeFlag = 0x0062E352;
 D_0064C510 = 0x00638B20;
 D_0064C514 = 0x00638B24;
 D_0064C528 = 0x00638B38;

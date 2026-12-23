@@ -117,7 +117,13 @@ done:
 #ifdef NON_MATCHING
 /* func_006AF5A8: 11 words differ, the header size computation takes other registers. The match also needs
    -fno-strict-aliasing on this file, which keeps the free and total counts in memory in the loop that uses up the
-   header's own blocks. */
+   header's own blocks.
+   2026-12-23 (ng-D): with -fno-strict-aliasing (the file's other functions still match with it) and
+   `n = D_006E0A8C` read before `slab->addr = page` (the original stores addr after that read), 8 words differ,
+   all in the header size sum: n (srlv) and the D_006E0AFC load swap v0/v1. Tried with no effect: every order of
+   the size / D_006E0AFC / n statements, every one-line move of slab_new's declarations (36), head and size u32,
+   n s32, `(n + 31) / 32`, D_006E0AFC written out as `x = x - y`, n not kept (written into head's sum);
+   ee-gcc 2.9 builds are far worse (221-256). */
 /* One page cut into blocks of one size. */
 typedef struct Slab {
     struct Slab *next; /* 0x00 */
@@ -161,8 +167,8 @@ static inline s32 slab_new(u32 shift) {
     }
     slab->shift = shift;
     slab->size = 1 << shift;
-    slab->addr = page;
     n = D_006E0A8C;
+    slab->addr = page;
     n >>= shift;
     slab->total = n;
     slab->left = n;

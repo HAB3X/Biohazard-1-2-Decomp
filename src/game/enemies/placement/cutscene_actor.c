@@ -16,7 +16,7 @@ void ScriptedEnemy_Update(CutsceneActor *a) {
         return;
     }
 #else
-    if ((s8)gGame.unk28 == 0) {
+    if ((s8)gGame.msgPlaying == 0) {
         return;
     }
 #endif

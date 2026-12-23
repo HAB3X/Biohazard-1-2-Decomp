@@ -21,7 +21,7 @@ void register_unique_render_callback_up(void (*fn)(void));
 void configure_stream_channel_level_ramp(s32, s32, s32);
 extern u8 CNFile[]; /* the settings file in memory */
 s32 Lobby_RunFrame(void);
-extern u32 D_003063E8[];
+extern u32 gMenuPadHeld[];
 extern s32 gOptionsWorkMemory[];
 extern char gBrowserStartUrl[];
 void Browser_SetWorkArea();

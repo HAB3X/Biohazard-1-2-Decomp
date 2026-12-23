@@ -1904,3 +1904,16 @@ ItemScreen_UseOnCharacter = 0x005C5B60; // type:func
 Switch_UpdateAll = 0x005A8A90; // type:func
 D_006D7DB0 = 0x00719D30;
 create_delayed_sample_effect = 0x005AF1F0; // type:func
+// src: BEHAVIOUR while it has health, restarts action 1 or hands over to Scissortail_ReactToHit by its second action byte; with none, starts action 4 step 2 (read-names)
+Scissortail_PickNextStep = 0x0062E170; // type:func
+// src: COMMUNITY unverified community label (probable)
+GammaHunter_StepSwallowPull = 0x00580000; // type:func
+GammaHunter_GrabSwallowFront = 0x00580490; // type:func
+GammaHunter_GrabSwallowJump = 0x00580840; // type:func
+GammaHunter_UpdateWaterFloor = 0x00582F70; // type:func
+// src: BEHAVIOUR File 2's fourth copy of Char_StepShoved, the same code with its own motion table and an angle store
+Char_StepShoved4 = 0x0059FBD0; // type:func
+// src: BEHAVIOUR game state 4: entered when a script message is queued (unk28); runs the message scene then reloads the room
+GamePhase_PlayMessage = 0x005CF640; // type:func
+// src: COMMUNITY unverified community label (high)
+Licker_PitchToSlopeF2 = 0x005FE700; // type:func

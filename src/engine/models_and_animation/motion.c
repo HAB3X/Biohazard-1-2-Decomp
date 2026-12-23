@@ -9,7 +9,7 @@ typedef struct {
     u8 kind;
     u8 interp;
     u16 n;
-    u32 keys;           /* offset from D_0023BACC */
+    u32 keys;           /* offset from gFcvBaseAddress */
 } MotionTrack;
 
 f32 plGetFcurveEndTime(MotionTrack *t);
@@ -19,7 +19,7 @@ f32 plGetFcurveEndTime(MotionTrack *t);
    Both games. */
 // src: MH1-SYM 0x00192E30
 void plFCVSetBaseAddress(u32 base) {
-    D_0023BACC = base;
+    gFcvBaseAddress = base;
 }
 
 /* Hermite interpolation at time t between key (t0, p0) with slope m0 and key (t1, p1) with
@@ -43,7 +43,7 @@ f32 plFCVFcurveInterpolateHermite(f32 t, f32 p0, f32 t0, f32 m0, f32 p1, f32 t1,
    Both games. */
 // src: MH1 0x00192EC0
 f32 plGetFcurveStartTime(MotionTrack *t) {
-    u8 *k = (u8 *)(t->keys + D_0023BACC);
+    u8 *k = (u8 *)(t->keys + gFcvBaseAddress);
     f32 f;
 
     switch (t->kind) {
@@ -86,7 +86,7 @@ f32 plGetFcurveTime(MotionTrack *t) {
    Both games. */
 // src: MH1 0x00192FB0
 f32 plGetFcurveEndTime(MotionTrack *t) {
-    u8 *k = (u8 *)(t->keys + D_0023BACC);
+    u8 *k = (u8 *)(t->keys + gFcvBaseAddress);
     f32 f;
 
     switch (t->kind) {

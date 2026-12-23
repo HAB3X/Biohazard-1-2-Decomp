@@ -45,7 +45,7 @@ void Char_ConsumeItemById(DrawObjFull *player, u16 item);
 
 s32 Enemy_PickTarget(Thing *t, s32 a);
 s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
-void func_006D36F0(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
+void Enemy_StartMotionForSet(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 void Enemy_RecoverFromHit(Thing *t);
 void func_006D3B60(Thing *t);
 
@@ -529,10 +529,10 @@ void func_006D1360(Thing *t) {
     case 0xFF:
         t->act[2] = 2;
         if (D_0070951C[0] != ((ActorF2 *)t)->unk1F2) {
-            func_006D36F0(t, t->act[1] == 0 ? 0x19 : 0x1A, 0, 0.0f, 10.0f);
+            Enemy_StartMotionForSet(t, t->act[1] == 0 ? 0x19 : 0x1A, 0, 0.0f, 10.0f);
         } else {
             t->act[2] = 1;
-            func_006D36F0(t, 5, 0, 0.0f, 5.0f);
+            Enemy_StartMotionForSet(t, 5, 0, 0.0f, 5.0f);
             ((ActorF2 *)t)->contactFlags |= 1;
         }
         t->tellOthers = 0x3C;
@@ -540,17 +540,17 @@ void func_006D1360(Thing *t) {
     case 0:
         t->act[2] = 2;
         if (D_0070951C[0] != ((ActorF2 *)t)->unk1F2) {
-            func_006D36F0(t, t->act[1] == 0 ? 0x19 : 0x1A, 0, 0.0f, 10.0f);
+            Enemy_StartMotionForSet(t, t->act[1] == 0 ? 0x19 : 0x1A, 0, 0.0f, 10.0f);
             break;
         }
         t->act[2] = 1;
-        func_006D36F0(t, 5, 0, 0.0f, 5.0f);
+        Enemy_StartMotionForSet(t, 5, 0, 0.0f, 5.0f);
         ((ActorF2 *)t)->contactFlags |= 1;
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
             t->act[2]++;
-            func_006D36F0(t, t->act[1] == 0 ? 0x19 : 0x1A, 0, 0.0f, 10.0f);
+            Enemy_StartMotionForSet(t, t->act[1] == 0 ? 0x19 : 0x1A, 0, 0.0f, 10.0f);
         }
         break;
     case 2:
@@ -577,7 +577,7 @@ void func_006DCF50(Thing *t) {
     case 0:
         t->act[2] = 1;
         t->parts[33] |= 1;
-        func_006D36F0(t, 5, 0, 0.0f, 5.0f);
+        Enemy_StartMotionForSet(t, 5, 0, 0.0f, 5.0f);
         Actor_ClearTrackRestartMarks(t);
         break;
     case 1:

@@ -89,7 +89,7 @@ typedef struct Updatable {
 } Updatable;
 #endif
 
-/* The players' and NPCs' per-frame collision pass (D_0023BF48 set while it runs). */
+/* The players' and NPCs' per-frame collision pass (gGridHasFloors set while it runs). */
 
 /* The room's item things, once a frame. */
 extern Updatable *gLastItemObj;
@@ -100,7 +100,7 @@ void Actor_UpdateActiveBank(void) {
     u8 *t;
     s32 i;
 
-    if (gGame.unk28 == 0) {
+    if (gGame.msgPlaying == 0) {
         return;
     }
     t = D_00360104[0];

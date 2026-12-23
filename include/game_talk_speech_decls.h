@@ -27,7 +27,7 @@ void Text_DrawBankAndApplyFlags(
 s32 kind, s32 entry, s32 c, s32 d, s32 frames, s32 f);
 extern s32 D_007195A4[];
 void zero_scene_auxiliary_sixteen_record_pool(void);
-extern u8 *D_0030660C[];
+extern u8 *gMsgPack[];
 extern u8 *gMainLoadBuffer[];
 extern u8 D_0048BF9A[];
 char *get_interaction_prompt_string(s32 id);

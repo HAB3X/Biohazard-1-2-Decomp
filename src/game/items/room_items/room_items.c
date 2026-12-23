@@ -136,7 +136,7 @@ void ItemSlot_ClearAll(void) {
     s32 i;
 
     memset(gRoomItems, 0, sizeof(gRoomItems));
-    D_0023BE5C = 0;
+    gItemSlotsUsed = 0;
     D_0023BF6C = 0;
     memset(gItemCombos, 0, sizeof(gItemCombos));
     memset(D_007175A0, 0, sizeof(D_007175A0));
@@ -159,7 +159,7 @@ ItemSlot *ItemSlot_New(s8 a, u16 place, u16 id) {
     ItemSlot *found = NULL;
     ItemSlot *e;
 
-    if (D_0023BE5C >= 0xFF) {
+    if (gItemSlotsUsed >= 0xFF) {
         return NULL;
     }
     for (i = 1; i < 256; i++) {
@@ -174,7 +174,7 @@ ItemSlot *ItemSlot_New(s8 a, u16 place, u16 id) {
             e->inRoom = 1;
             found = e;
             e->type = Item_TypeOfId(e->itemId);
-            D_0023BE5C++;
+            gItemSlotsUsed++;
             break;
         }
     }
@@ -796,7 +796,7 @@ void ItemSlot_Free(u8 i) {
         e->active = 0;
         e->flags &= ~1;
         e->flags |= 0x20000000;
-        D_0023BE5C--;
+        gItemSlotsUsed--;
     }
 }
 

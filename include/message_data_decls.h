@@ -9,7 +9,7 @@ extern u8 D_0048C070[];
 extern u8 D_0048D994[];
 extern u8 D_0048CD04[];
 extern u8 D_0048C074[];
-s32 func_005C08C0(u8 *p);
+s32 Msg_ReadEventFile(u8 *p);
 extern s32 *D_0023BE88;
 
 #endif

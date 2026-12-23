@@ -353,7 +353,7 @@ enum ScriptOpcode {
     /* File 2. moves the enemy of set bytes w0, w1 to the position from w2 on, heading w5; handler File 2
        Scr_MoveEnemy */
     SCR_OP_MOVE_ENEMY = 352,
-    /* sets bit w0 of the enemy group set (D_0048BBC0): that group is gone; handler File 1 Scr_SetEnemyGroupGone,
+    /* sets bit w0 of the enemy group set (gEnemyGroupsGone): that group is gone; handler File 1 Scr_SetEnemyGroupGone,
        File 2 Script_SetBit; agrees with caprado's notes */
     SCR_OP_SET_ENEMY_GROUP_GONE = 356,
     /* clears bit w0 of the enemy group set and queues its roaming enemies to come back; handler File 1

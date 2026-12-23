@@ -18,7 +18,7 @@ void GammaHunter_Down(Thing *t);
 void GammaHunter_TurnInPlaceStep(Thing *t);
 void GammaHunter_IdleStep(Thing *t);
 void GammaHunter_SideStepTurnStep(DrawObjFull *o);
-void func_0057AA10(Thing *t);
+void GammaHunter_LeapStep(Thing *t);
 
 /* Attacks. */
 void GammaHunter_BehindAttackStep(Thing *t);
@@ -32,7 +32,7 @@ void primary_three_state3_ballistic_response_away_from_bound_entity_candidate(Th
 #ifdef VERSION_F1
 
 /* Attacks. */
-void func_0057B140(Thing *t);
+void GammaHunter_LungeFromWaterStep(Thing *t);
 void GammaHunter_GrabAttackStep(Thing *o);
 void GammaHunter_GrabAttackOtherStep(Thing *o);
 
@@ -46,11 +46,11 @@ void GammaHunter_WalkRoute(Thing *t);
 
 /* Attacks. */
 void func_0057FC50(Thing *t);
-void func_00580000(Thing *t);
+void GammaHunter_StepSwallowPull(Thing *t);
 void GammaHunter_GrabAttackStep(Thing *t);
-void func_00580490(Thing *t);
+void GammaHunter_GrabSwallowFront(Thing *t);
 void GammaHunter_GrabAttackOtherStep(Thing *t);
-void func_00580840(Thing *t);
+void GammaHunter_GrabSwallowJump(Thing *t);
 
 
 /* Down. */

@@ -10955,7 +10955,7 @@ Sofdec_publish_relative_timecode = 0x0016DE20; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 Sofdec_repack_timecode_words = 0x0016DF30; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-Sofdec_reserve_or_reuse_picture_record_and_prepare_reference_request_candidate = 0x0016EC58; // type:func
+sfmpv_SetFrmPara = 0x0016EC58; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 Sofdec_latch_first_picture_offset = 0x0016EF70; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -12228,7 +12228,7 @@ load_overlay = 0x001A8990; // type:func guess
 load_texture_file_by_id = 0x001D0020; // type:func guess
 read_usb_keyboard = 0x001D80A0; // type:func guess
 request_overlays = 0x001B67C0; // type:func guess
-// src: BEHAVIOUR gamestart.c: seeds the two random number generators (D_0023BBA0, D_0023BB9C) from the clock seconds
+// src: BEHAVIOUR gamestart.c: seeds the two random number generators (gRandomSeed, gRandomSeed2) from the clock seconds
 seed_random_numbers = 0x001ADED0; // type:func
 reset_resource_table = 0x001CFC00; // type:func guess
 run_vibration_task = 0x001B8D00; // type:func guess
@@ -13079,7 +13079,7 @@ gPadRawData = 0x00292D40;
 gPadDeadZones = 0x0023BAE8;
 // src: BEHAVIOUR pad.h: the button map in use, filled from the digital or analog map per pad kind
 gPadButtonMaps = 0x00292C80;
-// src: BEHAVIOUR set by tarPADFixedAnalogSelectSwitch, copied to D_0023BADC at the end of read_pad_port0
+// src: BEHAVIOUR set by tarPADFixedAnalogSelectSwitch, copied to gPort0FixedAnalog at the end of read_pad_port0
 gFixedAnalogSwitch = 0x0023BAE0;
 // src: BEHAVIOUR input.c: -1 opens port 1 only, 0 every port of a multitap
 gPadOpenMode = 0x00239F08;
@@ -13457,3 +13457,95 @@ gRecordDropLevel = 0x0023BD2C;
 gRecordLast = 0x0023BD34;
 // src: BEHAVIOUR its body is empty; the message and browser dialog drawing calls it between draws (read-names)
 Font_DoNothing = 0x001B5F10; // type:func
+// src: BEHAVIOUR the f32 2 pi / 65536 (0x38C90FDB in the disc's data): Angle_Sin16 and Angle_Cos16 turn a 16-bit angle into radians with it (read-names)
+kAngleToRadians = 0x00239CD4;
+// src: BEHAVIOUR the f32 0.001 in the disc's data; Vec3_ZeroTinyParts and the overlap tests use it as the smallest length that counts (read-names)
+kEpsilon = 0x00239E88;
+// src: BEHAVIOUR the f32 0.1 in the disc's data (0x3DCCCCCD), shared by unrelated callers (read-names)
+kOneTenth = 0x00239CD0;
+// src: BEHAVIOUR the f32 1/15 in the disc's data (0x3D888889); the session start compares its timers with it (read-names)
+kOneFifteenth = 0x00239C90;
+// src: BEHAVIOUR the f32 0.8 in the disc's data (0x3F4CCCCD), shared by unrelated callers (read-names)
+kPointEight = 0x00239D4C;
+// src: BEHAVIOUR the f32 -0.8 in the disc's data (0xBF4CCCCD), shared by unrelated callers (read-names)
+kMinusPointEight = 0x00239D50;
+// src: BEHAVIOUR the f32 0.2 in the disc's data (0x3E4CCCCD), shared by unrelated callers (read-names)
+kPointTwo = 0x00239CBC;
+// src: BEHAVIOUR the f32 1.2 in the disc's data (0x3F99999A), shared by unrelated callers (read-names)
+kOnePointTwo = 0x00239DFC;
+// src: BEHAVIOUR the f32 -1.8 in the disc's data (0xBFE66666); the falling crows, bee and caterpillar take it as their acceleration (read-names)
+kMinusOnePointEight = 0x00239E48;
+// src: BEHAVIOUR poll_port0_pad counts a controller of a known type in port 0 here; is_known_pad_in_port0 returns it (read-names)
+gPadKnownInPort0 = 0x0023BAAC;
+// src: BEHAVIOUR the message backdrop's colour key now (a kind-2 message action): Backdrop_RememberColourKey sets it, Backdrop_UpdateColour reads it (read-names)
+gBackdropColourKey = 0x0023BD40;
+// src: BEHAVIOUR load_room_nbd_bundle flips it between 0 and 1 on each room load; the room's asset keys start at 0x1800 + it x 0x80 (effects 0x2100 + it x 0x30) (read-names)
+gRoomAssetBank = 0x0023BE2C;
+// src: BEHAVIOUR plFCVSetBaseAddress stores the motions' base address here; plGetFcurveStartTime and plGetFcurveEndTime add it to a track's key offset (read-names)
+gFcvBaseAddress = 0x0023BACC;
+// src: BEHAVIOUR set_sound_effect_volume sets it to 1 when volume 0 mutes everything (SdrAllMute(1)) and clears it when it unmutes; init_sdr_audio_control clears it (read-names)
+gSoundMuted = 0x0023BB0C;
+// src: BEHAVIOUR boottask.c keeps UpdatePatch_LoadStep's answer here (0 while it still works) (read-names)
+gUpdatePatchResult = 0x0023BBB0;
+// src: BEHAVIOUR options.c: per stream channel, the level set_stream_channel_level goes back to on a restart (read-names)
+gStreamChannelTargets = 0x0029B068;
+// src: BEHAVIOUR Msg_LoadShown points it at the shown message's MsgCall list; Msg_StartDueVibrations walks it (read-names)
+gMsgCallList = 0x0023BD68;
+// src: BEHAVIOUR ItemSlot_New raises it (refusing at 0xFF) and ItemSlot_Free lowers it; ItemSlot_ClearAll zeroes it (read-names)
+gItemSlotsUsed = 0x0023BE5C;
+// src: BEHAVIOUR pad.h: flPADInitialize points it at flpad_root, the game's view of each controller; update_player_ctrls and apply_stick_dead_zone read it by player (read-names)
+gPadInputs = 0x0023BABC;
+// src: BEHAVIOUR allocate_game_system_memory puts a 0x10000-byte block here; the text code reads it as a message pack (a u32, then offset and count entries) (read-names)
+gMsgPack = 0x0030660C;
+// src: BEHAVIOUR gamedecl.h: the objects' triangles in use; Coll_AddObjectTriangle adds one (up to 0x1F), Coll_SweepSphereContacts walks them, func_005E8600 empties them (read-names)
+gObjectTriCount = 0x0023BEC4;
+// src: BEHAVIOUR which part of the demo's music is playing: DemoCut_Start sets 0, is_demo_stream_ready steps it on, is_demo_cutscene_done switches on it (read-names)
+gDemoMusicPart = 0x0023BE3C;
+// src: BEHAVIOUR alloc_movie_gs_memory stores the movie picture's width; the upload and sprite packets take it as the GS buffer width (/ 64) (read-names)
+gMovieWidth = 0x0023BD18;
+// src: BEHAVIOUR gOptions + 0x2B (Options.fontLoaded), read as one byte: load_eighth_font_into_own_block sets it, the title and browser clear it (read-names)
+gOptionsFontLoaded = 0x003065BB;
+// src: BEHAVIOUR gOptions + 0x54 (Options.fontTbp), the font glyphs' GS page, read as one halfword by the debug text and set_up_font_over_vram (read-names)
+gOptionsFontTbp = 0x003065E4;
+// src: BEHAVIOUR the first shot of the list of live shots: Shot_Alloc starts the list here, Shot_Free unlinks, Shot_DrawAll walks from it (read-names)
+gShotFirst = 0x0023BDAC;
+// src: BEHAVIOUR the last shot of the list of live shots: Shot_Alloc appends after it, Shot_ResetPool clears it (read-names)
+gShotLast = 0x0023BDA8;
+// src: BEHAVIOUR partner_ai.h: per character, the rounds below which a partner reloads while its enemy is near (read-names)
+gPartnerReloadBelow = 0x0023B980;
+// src: BEHAVIOUR the debug text's DebugFont: set_debug_font_cell_width_and_height, set_debug_text_color and set_debug_text_cursor set it, draw_debug_text reads it (read-names)
+gDebugFont = 0x0029CC80;
+// src: BEHAVIOUR our place in the P2P session: CngNetMcsP2PPoll takes it as me and is the host when it is 0 (read-names)
+gNetSelfIndex = 0x0031F841;
+// src: BEHAVIOUR the menus' buttons with repeat: SaveScreen_Run triggers on it with the pressed ones; the code entry steps read it (read-names)
+gMenuPadRepeat = 0x003063F8;
+// src: BEHAVIOUR the menus' buttons held: SaveScreen_Run and the title's select step copy it as held (read-names)
+gMenuPadHeld = 0x003063E8;
+// src: BEHAVIOUR the first task of the list of live tasks: Task_Alloc starts the list here, Task_ResetPool clears it, Actor_DrawSecondaryList walks it (read-names)
+gTaskFirst = 0x0023BDE8;
+// src: BEHAVIOUR Light_AllocSlot raises it (refusing at 0x40), Light_FreeSlot lowers it; Lights_Init clears it (read-names)
+gLightSlotsUsed = 0x0023BF60;
+// src: BEHAVIOUR engine_starting_up_decls.h: the deepest front-arena checkpoint used; push_front_arena_checkpoint keeps the highest (read-names)
+gHeapDeepestMark = 0x0023BB20;
+// src: BEHAVIOUR engine_starting_up_decls.h: the most memory taken under one checkpoint; alloc_front_arena_bytes keeps the largest (read-names)
+gHeapMostUnderMark = 0x0023BB24;
+// src: BEHAVIOUR gamedecl.h: set while Characters_StepMoveAll moves the characters; Grid_ProbeGrid and Grid_ConstrainMove test the objects' grid's floors only then (read-names)
+gGridHasFloors = 0x0023BF48;
+// src: BEHAVIOUR read_pad_port0 copies gFixedAnalogSwitch here at its end; tarPADInit clears it (read-names)
+gPort0FixedAnalog = 0x0023BADC;
+// src: BEHAVIOUR queue_drop_shadow adds up to 16 drop shadows; Shadow_DrawQueued draws them and clears it (read-names)
+gShadowQueueCount = 0x0023BCD4;
+// src: BEHAVIOUR random_number's state; seed_random_numbers sets it from the clock's seconds and the online start sends it to the others (read-names)
+gRandomSeed = 0x0023BBA0;
+// src: BEHAVIOUR the second random number generator's state, seeded with gRandomSeed from the clock's seconds (seed_random_numbers) (read-names)
+gRandomSeed2 = 0x0023BB9C;
+// src: BEHAVIOUR poll_cd_clock reads the console clock into it (sceCdReadClock); seed_random_numbers takes its seconds (read-names)
+gCdClock = 0x0023BB88;
+// src: BEHAVIOUR Menu_MoveListCursor waits 0x14 frames on it before the list cursor repeats (read-names)
+gListCursorDelay = 0x0023C040;
+// src: BEHAVIOUR ConnError_Show and CnfWork_ShowConnectError pick the connection error's message by it (read-names)
+gConnErrorKind = 0x0031F86F;
+// src: BEHAVIOUR scenario_room_tasks.h: the room's linked list of models; the sliding models, room sounds and flagged effects walk it (read-names)
+gRoomModelList = 0x0023BDDC;
+// src: BEHAVIOUR where the next GS register goes in the shadow packet: Shadow_DrawQueued starts it in the work memory, PutGsReg writes there and moves it on (read-names)
+gShadowPacketPos = 0x0023BCF8;

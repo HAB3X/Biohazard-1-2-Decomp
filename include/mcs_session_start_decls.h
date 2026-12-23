@@ -5,7 +5,7 @@
 #include "common.h"
 #include "cngnet.h"
 
-extern f32 D_00239C90;
+extern f32 kOneFifteenth;
 void CCnNetMsg_CnWriteU16(CCnNetMsg *m, u16 v);
 void CCnNetMsg_Construct(void *dst, void *src);
 void mcsls_send_command_app_data(u8 *data, int n, int tag);

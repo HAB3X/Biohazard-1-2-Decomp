@@ -66,7 +66,7 @@ typedef struct {
     u8 pad116[0x170 - 0x116];
     f32 floor;          /* 0x170 */
 } FallingWork;
-extern f32 D_00239D50;
+extern f32 kMinusPointEight;
 void Shot_HideAndFree(void *w);
 void Actor_AddRotatedVelocity(void *w);
 void func_00548520(s32 owner, void *w, s32 a, s32 b, s32 c);
@@ -78,7 +78,7 @@ void tick_rising_pose_work(RisingWork *w) {
     case 0:
         w->state++;
         w->visible = 1;
-        w->speed = D_00239D50;
+        w->speed = kMinusPointEight;
         w->accel = D_00239D58;
         w->timer = 0x3C / gFrameStep * 3;
     case 1:

@@ -47,4 +47,10 @@ typedef struct {
 extern PlayRecord gScoreRecords;
 extern StartPoint D_00489C10[];
 
+void kill_player_actor(s32 a);
+
+void Grid_ClearPushes(void);
+
+void Partner_SetModesForRoom(void);
+
 #endif

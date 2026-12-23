@@ -40,7 +40,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `draw_file_reader_page` | Draws the file reader page: the frame, then the open file's icon and text (page 3), or else up to six file titles taken from the scenario's document pack (the ... |
-| `Inventory_DrawVirusPercent` | Draws the item message background (unless D_00723F95 is set), then the local player's virus percentage as sprite digits, unless the player's flag 0x1000 is set ... |
+| `Inventory_DrawVirusPercent` | Draws the item message background (unless gMenuDrawRegistered is set), then the local player's virus percentage as sprite digits, unless the player's flag ... |
 | `draw_special_item_list_page` | Draws the file list page: the frame, then either the chosen entry's name and description or up to six names of the list from the scroll position, with the ... |
 
 ### [files_and_map.c](files_and_map.c)
@@ -56,7 +56,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `append_palette_uploads` | Appends one upload packet for each palette of the map or of the files screen background and returns the next free byte |
 | `append_map_psm4_texture_upload_reference` | And its texture |
 | `set_files_background_draw_list` | Remembers where the files screen background's draw list starts (0x50 bytes into the background) |
-| `find_npc_model_name_index` | The index of id in D_00358F00; -1 when it is not there |
+| `find_npc_model_name_index` | The index of id in gNpcIdRecords; -1 when it is not there |
 | `MapData_SaveSnapshot` | Clears a 0x800-byte record and fills it with a snapshot of the three inventory menu data blocks, the first capped at 0x5C0 bytes |
 | `reload_map_if_loaded` | Reloads the map, when there is one |
 | `String_CopyInverted` | Copies src to dst with every byte inverted (at most its length), then a 0 |
@@ -71,7 +71,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `close_status_menu` | Closes the open item menu page: frees the picked-up item, clears the screen flag and resets the shared menu state |
 | `get_item_cell_text` | fill_item_cell_text into D_007205E0; returns that buffer's part at 0x54 |
 | `count_row_entries_in_use` | How many of row n's first four entries of D_006FFC30 are in use (not -1) |
-| `start_item_selection` | Clears D_00720B98 and sets D_00720B81 |
+| `start_item_selection` | Clears D_00720B98 and sets gItemSelecting |
 | `selected_cell_differs` | Whether D_00720B84's record differs from (a, b, c): its bytes 0 and 1 and its word at 2 |
 | `draw_held_item_marker` | Draws a 40 by 16 sprite at the position the table gives for entry n |
 | `format_selected_item_text` | The text for gUiScreen's selectedRecord (formatted from its string at 8, or D_0070DDE8 when there is none) in D_007204E0; clears unk3073 |
@@ -427,9 +427,7 @@ Drafts that do not match the game yet: `append_sprite_blend_state`, `append_spri
 | `get_open_file_page` | While a file is open on the item screen's page 2, returns the file's number (the screen state's byte 0x3077, in the high half) and the page being read (low ... |
 | `show_local_player_obtained_item_text` | Shows the "obtained &lt;item>" line, centred, when the item went to the local player |
 
-### [player_status_bytes_f1.c](player_status_bytes_f1.c)
-
-**File 1 only.**
+### [player_status_bytes.c](player_status_bytes.c)
 
 | Function | What it does |
 |---|---|

@@ -122,8 +122,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `RoomEntry_ReadRules` | Reads the chosen plaza's room rules from the server, then copies the rooms found into the room list and fills the scenario pick list |
 | `handle_room_create_answer` | The answer to making a room: goes on as its host, or shows the server's message |
 | `func_005AF970` | The answer to request 0xA of unk42B (File 2: 0xB): goes on to the next step, or shows message 0x48 |
-| `func_005AF9F0` | The answer to sending the new room's settings: goes on to the next step |
-| `func_005AFA40` | The answer to setting the room's attributes: goes on to the next step |
+| `RoomSettings_OnResult` | The answer to sending the new room's settings: goes on to the next step |
+| `RoomAttributes_OnResult` | The answer to setting the room's attributes: goes on to the next step |
 | `handle_short_record_send_answer` | The answer to sending our short record: goes on to the next step, whether it arrived or not |
 | `handle_room_rules_answer` | The answer to asking for the room's rules: goes on to the next step, or shows message 0x48 |
 | `handle_room_members_answer` | The answer to asking for the room's members: goes on to the next step |
@@ -142,8 +142,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `handle_room_name_answer` | The answer to asking for our room's name: keeps it, empty when it failed |
 | `handle_room_join_info_answer` | The answer to asking for our room's join information: keeps its five counts, 0 when it failed |
 | `Room_TakeRulesAnswer` | The answer to asking for the room's rules: goes on to the next step, whether it came or not |
-| `func_005B4060` | The answer to setting the room's property to 1: goes on to the next step, or to step 2 of unkF 7 when it failed |
-| `func_005B40E0` | The answer to setting the room's property to 0: goes on to the next step, or to unkF 6 when it failed |
+| `RoomPropertyOn_OnResult` | The answer to setting the room's property to 1: goes on to the next step, or to step 2 of unkF 7 when it failed |
+| `RoomPropertyOff_OnResult` | The answer to setting the room's property to 0: goes on to the next step, or to unkF 6 when it failed |
 | `Room_TakeLeaveAnswer` | The answer to leaving the room: opens the room list again, or goes back to the first step when it failed |
 | `handle_timing_value_answer` | The answer to asking for the timing value: goes on to the next screen, or shows the server's message |
 | `go_to_screen_9` | Goes to screen 9 from its first step |
@@ -153,7 +153,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `handle_room_member_names_answer` | The reply with the four slots' players: reads them and fills their name rows |
 | `handle_lobby_list_answer` | The answer to asking for the lobbies: numbers them and takes their status, name and explanation, or the server's message |
 | `cycle_scenario_choices` | Moves the row cursor left and right over the entries that exist, wrapping round |
-| `handle_room_count_answer` | A room's number request (Lobby_AskRoomTimeLeft's callback): asks for the count of gLobbyFloor's room into D_0062EB80, or clears it |
+| `handle_room_count_answer` | A room's number request (Lobby_AskRoomTimeLeft's callback): asks for the count of gLobbyFloor's room into gRoomRestTime, or clears it |
 
 ### [online_results_and_rankings_short_f2.c](online_results_and_rankings_short_f2.c)
 

@@ -99,7 +99,7 @@ void CharModel_LoadSlot(s32 slot, DrawObjFull *obj) {
 /* Loads a character's motion set unless a message is up.
    Both games. */
 void CharModel_LoadMotionsUnlessMsg(DrawObjFull *obj) {
-    if (gGame.unk28 == 0) {
+    if (gGame.msgPlaying == 0) {
         load_character_motion_set_if_empty(obj->character);
     }
 }

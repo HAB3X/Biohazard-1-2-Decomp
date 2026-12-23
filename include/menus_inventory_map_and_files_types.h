@@ -3,6 +3,7 @@
 #define MENUS_INVENTORY_MAP_AND_FILES_TYPES_H
 
 #include "common.h"
+#include "ver.h"
 
 typedef struct {
     u8 pad[6];
@@ -351,9 +352,9 @@ typedef struct {
 typedef struct {
     u8 pad0[0x1E2];
     u16 room;           /* 0x1E2: the room the player is in */
-    u8 pad1E4[0xBA0 - 0x1E4];
-    u32 status;         /* 0xBA0: the actor's status bits */
-    u8 padBA4[0x10E0 - 0xBA4];
+    u8 pad1E4[VER(0xBA0, 0xBB8) - 0x1E4];
+    u32 status;         /* 0xBA0 / 0xBB8: the actor's status bits */
+    u8 padBA4[VER(0x10E0, 0x1100) - VER(0xBA4, 0xBBC)];
 } PlayerRecord;
 
 /* The game's saved state, as far as the list of files found. */

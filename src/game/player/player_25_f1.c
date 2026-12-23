@@ -329,7 +329,7 @@ s32 prepare_contact_alignment(DrawObjFull *o, s32 tolerance, f32 radius) {
    File 1 only. */
 void initialize_custom_actor(DrawObjFull *o) {
     CustomView *v = (CustomView *)o;
-    CustomRecord *rec = D_00358F00;
+    CustomRecord *rec = gNpcIdRecords;
     s32 id;
     s32 hi;
     s32 lo;

@@ -27,7 +27,7 @@ s8 Room_NextRoomOnRoute(s8 from, s8 to, s8 *next);
 s32 Route_Word3BitSet(u16 row, u8 bit);
 s32 Route_Word0BitSet(u16 row, u8 bit);
 s32 get_enemy_type_route_value(EnemySet *e);
-void apply_route_edge_auxiliary_value_and_serialize_type30_candidate(u8 id, u8 edge, s32 value);
+void Switch_HoldCounter(u8 id, u8 edge, s32 value);
 s32 service_record_route_substates_waits_point_progress_and_pose_transitions(void *a, void *b);
 extern u8 D_006ED800[];
 s32 advance_record_route_work_phase_and_select_next_segment_candidate(void *a, void *b);

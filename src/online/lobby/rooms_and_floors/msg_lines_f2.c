@@ -31,7 +31,7 @@ void MsgText_DrawLine(s16 x, s16 y, char *msg) {
         strcat(out, D_005F1ED8);
         rest = p + 2;
         strcpy(word, D_005F1EE0);
-        if (gOptions.unk3D == 0) {
+        if (gOptions.language == 0) {
             Text_WidenToDoubleByte(word, name);
         } else {
             strcpy(name, word);

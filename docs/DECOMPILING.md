@@ -62,8 +62,9 @@ Many File 2 functions are the same code as a File 1 function that is done alread
 Before writing C from scratch, look for C that exists already:
 
 - `config/donors/<game>.<program>.tsv` list, for each unfinished function (`game` too), the Monster Hunter functions
-  most like it
-  (Monster Hunter 2's decomp, `mh2-decomp`, CC0; Monster Hunter's, `mh1-xbox`, MIT), the closest finished functions in
+  most like it ("MH": Monster Hunter 2's decomp, `mh2-decomp`, CC0; Monster Hunter's, `mh1-xbox`, MIT), the other
+  Capcom decomps' ("Capcom": Devil May Cry 3's, `dmc3-decomp`, CC0; God Hand's, `god-hand-decomp`, MIT; Code:
+  Veronica X's, `recvx-decomp`, MIT, by texts, calls and numbers only), the closest finished functions in
   ANY program of either game ("twin": overlays share code, so the twin is often in another program of the same game)
   and the other game's copy when it is not C yet, with the evidence: how alike the instructions are, and the texts, calls and numbers both have. Porting a
   close one and fixing the differences is usually much faster than starting over. `python -I tools/donors.py --objects

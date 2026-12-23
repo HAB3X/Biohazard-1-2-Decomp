@@ -10,7 +10,7 @@
 #include "menus_collection_decls.h"
 
 #ifdef VERSION_F2
-#define LANGUAGE gOptions.unk3D
+#define LANGUAGE gOptions.language
 #endif
 
 /* The event list's text is stored inverted: dst = each byte of src xor 0xFF, up to its end.

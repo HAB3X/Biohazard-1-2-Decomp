@@ -5,7 +5,7 @@
 #include "common.h"
 #include "object.h"
 
-/* A shot (0x1F0 bytes, pool D_003BD5B0): what a fired weapon sends out, run by Shot_Update. */
+/* A shot (0x1F0 bytes, pool gShots): what a fired weapon sends out, run by Shot_Update. */
 typedef struct Shot {
     s8 active;          /* 0x00 */
     u8 unk1;

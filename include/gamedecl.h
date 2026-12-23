@@ -12,11 +12,11 @@
 
 /* Data, by address. */
 extern f32 D_00239CA8;   /* 0.001 */
-extern f32 D_00239CD0;   /* 0.1 */
+extern f32 kOneTenth;   /* 0.1 */
 extern f32 D_00239D30;   /* 2 pi */
 extern f32 kTwoPi;   /* 2 pi */
 extern Vec3 gGuardAheadDir;   /* (0, 0, 1): straight ahead, turned to the hitter's heading by Char_GuardBlockFrontHit */
-extern f32 D_00239E88;   /* how close to the axis counts as on it */
+extern f32 kEpsilon;   /* how close to the axis counts as on it */
 extern u8 D_0023A8F0[];   /* per door type: its first message */
 #ifdef D_0023AE88_IS_ARRAY
 extern s32 D_0023AE88[];    /* match: the original reads it here by its full address */
@@ -37,9 +37,9 @@ extern s16 D_0023BDCC[2];   /* objects in each list */
 extern s16 D_0023BDEC;   /* free */
 extern s16 D_0023BDFC;   /* free */
 extern s16 D_0023BE08;
-extern s32 D_0023BEC4;   /* the objects' triangles in use */
+extern s32 gObjectTriCount;   /* the objects' triangles in use */
 extern s32 gNavNodeCount;   /* nodes */
-extern s8 D_0023BF48;   /* (the objects' grid has floors) */
+extern s8 gGridHasFloors;   /* (the objects' grid has floors) */
 extern s8 gRoomObjectsPlaced;   /* objects placed */
 extern s8 D_0023BF54;   /* objects placed */
 extern s32 D_0023BF5C;
@@ -60,12 +60,12 @@ extern u8 D_0048AEA0[];
 extern u8 D_0048AEA9[];   /* (in D_0048AC10) how many of ids are set */
 extern u8 gRoomVariant[];
 extern u16 gRoomState[][6];   /* per room: [0] open, [1] seen, [2] locked, [3] ..., [5] ... */
-extern u32 D_0048BBC0[];
+extern u32 gEnemyGroupsGone[];
 extern u8 gEventFlagOwners[];   /* per event flag: who set it + 1 */
 extern s8 D_0048BF50[];
 extern u8 gGamePlayerNo[];   /* our player number */
 extern u8 D_0048BF7E[];
-extern u8 D_0048BF93[];   /* counts frames */
+extern u8 gGameTimeF[];   /* counts frames */
 extern u8 gGameDifficulty[];   /* the difficulty */
 extern u8 D_004B7BA0[];
 extern u8 D_004B9AF0[];
@@ -73,7 +73,7 @@ extern u8 D_004BBA40[];
 extern u8 gEffectMasks[];   /* per effect: its mask */
 extern u32 gVirusMax[];   /* per character: the virus count that is 100% */
 extern f32 gCharacterScales[][3];   /* per character: its size */
-extern s32 D_0070E6D0[];   /* the objects' triangles */
+extern s32 gObjectTriList[];   /* the objects' triangles */
 extern u8 D_0070F8B0[0x848];   /* (the map marks) */
 extern s8 gItemTypeById[600];
 extern u32 gTimerRunningBits[];   /* the timers running (a bit each) */

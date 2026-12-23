@@ -26,7 +26,7 @@
 s32 flReloadTexture();
 
 
-/* D_00358F00's entry (as GAME.BIN's, game_flow/room_change/game_task.c). */
+/* gNpcIdRecords's entry (as GAME.BIN's, game_flow/room_change/game_task.c). */
 
 #ifdef VERSION_F2
 #define NOTES 17
@@ -717,14 +717,14 @@ void draw_single_sprites_one_picture(SglSprite *s, SglPicture *d, s32 n, u32 col
     }
 }
 
-/* The index of id in D_00358F00; 999 when it is not there (as GAME.BIN's NpcRecord_FindIndex).
+/* The index of id in gNpcIdRecords; 999 when it is not there (as GAME.BIN's NpcRecord_FindIndex).
    Both games. */
 u16 find_single_picture_index(u16 id) {
     u16 r = 999;
     u16 i;
     s32 cur;
 
-    for (i = 0; (cur = D_00358F00[i].id) != 999; i++) {
+    for (i = 0; (cur = gNpcIdRecords[i].id) != 999; i++) {
         if (id == cur) {
             r = i;
             break;

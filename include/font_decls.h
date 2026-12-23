@@ -20,9 +20,9 @@ u32 sjis2jis_nec(u32 sj);
 extern u32 D_00239F70[2]; /* DMA addresses of the second list's two packet buffers */
 extern u8 D_002EE2C0[0x9180];
 extern u8 D_002E5140[0x9180];
-extern u16 D_003065E4[];
+extern u16 gOptionsFontTbp[];
 extern u8 D_003065BA[];
-extern u8 D_003065BB[];
+extern u8 gOptionsFontLoaded[];
 typedef struct {
 s32 encoding;
 s32 glyphSize;
@@ -66,7 +66,7 @@ u32 count;
 } DebugFont;
 extern FontInfo D_00216A80[];
 extern TextLines gTextLines;
-extern DebugFont D_0029CC80;
+extern DebugFont gDebugFont;
 #ifdef VERSION_F2
 extern s32 D_0024AD48; /* the second font's memory handle */
 extern char *D_0021C4E0[]; /* font file names */

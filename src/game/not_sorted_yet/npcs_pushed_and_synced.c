@@ -70,7 +70,7 @@ s32 Npc_StepBeingPushed(Npc *n) {
    slot 15 later; 5 when 0xBA0 has 0x80000, else 7 in action 1 and 0 in most of action 2).
    Both games. */
 void send_periodic_actions_to_others(Npc *n) {
-    s32 f = D_0048BF93[0] >> 1;
+    s32 f = gGameTimeF[0] >> 1;
     u8 k = n->kind;
     s32 t = f % 30;
 

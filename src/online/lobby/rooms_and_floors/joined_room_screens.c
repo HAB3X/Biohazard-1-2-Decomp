@@ -344,7 +344,7 @@ void service_room_ready_menu(u8 *obj) {
 }
 #endif
 
-void func_005B4060(void);
+void RoomPropertyOn_OnResult(void);
 
 /* Moves on and asks the server to enter the match (Lobby_AskMatchEntry with 1); the next step waits for the answer.
    File 1 JP/US + File 2 only. */
@@ -354,7 +354,7 @@ void JoinedRoom_AskMatchEntry(u8 *o) {
     o[0x443] = 2;
     start_request_timeout();
     o[0x42B] = BY_GAME(0x16, 0x17);
-    Lobby_AskMatchEntry(1, func_005B4060);
+    Lobby_AskMatchEntry(1, RoomPropertyOn_OnResult);
 }
 
 /* Waits for the match entry answer, then moves on and clears the member page's cursors.
@@ -718,7 +718,7 @@ void func_005B2660(s8 *w) {
         w[0x10]++;
         start_request_timeout();
         w[0x42B] = BY_GAME(0x17, 0x18);
-        Lobby_AskMatchEntry(0, func_005B40E0);
+        Lobby_AskMatchEntry(0, RoomPropertyOff_OnResult);
         break;
     case 1:
         wait_request_or_leave();
@@ -983,9 +983,9 @@ void func_005B3DB0(NetResult res) {
         s32 id = gLobbyFloor[0];
 
         if (res.val == 0) {
-            Room_GetRestTime(id, (u16 *)D_0062EB80);
+            Room_GetRestTime(id, (u16 *)gRoomRestTime);
         } else {
-            D_0062EB80[0] = 0;
+            gRoomRestTime[0] = 0;
         }
     }
 }
@@ -995,12 +995,12 @@ void Cnet_GetAnnexPlayerCount(void *);
 
 /* Answer to a request: unless the front end is on screen 6, keeps the result on success and clears it on failure.
    File 1 JP/US + File 2 only. */
-void func_005B4390(CNET_RES res) {
+void AnnexCount_OnResult(CNET_RES res) {
     if (gNetFront[0] != 6) {
         if (res.val == 0) {
-            Cnet_GetAnnexPlayerCount(D_006294A2);
+            Cnet_GetAnnexPlayerCount(gAnnexPlayerCount);
         } else {
-            D_006294A2[0] = 0;
+            gAnnexPlayerCount[0] = 0;
         }
     }
 }
@@ -1972,7 +1972,7 @@ void draw_room_time_or_short_time_warning(s8 *w) {
         w[1] = 0;
         w[4]++;
     case 1:
-        time = D_0062EB80[0];
+        time = gRoomRestTime[0];
         minutes = time / 60;
         if (minutes > 99) {
             minutes = 99;
@@ -1980,10 +1980,10 @@ void draw_room_time_or_short_time_warning(s8 *w) {
         sprintf(text, D_005FA5D0, minutes, time % 60);
         ui_draw_set_color(0);
         ui_draw_set_size(0x10);
-        if (D_0062EB80[0] > 10) {
+        if (gRoomRestTime[0] > 10) {
             draw_lobby_text(0x1E8, 0x20, 1, text);
             draw_lobby_text(0x1B8, 0x20, 1, *D_005DE2D4[0]);
-        } else if (D_0062EB80[0] <= 10 && D_0062EB80[0] != 0) {
+        } else if (gRoomRestTime[0] <= 10 && gRoomRestTime[0] != 0) {
             draw_lobby_text(0x1B8, 0x20, 1, *D_005DE2D0[0]);
         }
         break;
@@ -2036,7 +2036,7 @@ void MemberList_DrawTexts(NetWidget *o) {
         } else {
             ui_draw_set_size(line[0].size);
             ui_draw_set_color((s8)line[0].unk2);
-            sprintf(buf, BY_GAME(D_005FA600, f2_D_005F9088), (u16)D_006294A2[0], line[0].text);
+            sprintf(buf, BY_GAME(D_005FA600, f2_D_005F9088), (u16)gAnnexPlayerCount[0], line[0].text);
             draw_lobby_text(line[0].x, line[0].y, line[0].align, buf);
             line += BY_GAME(2, 1);
             ui_draw_set_size(line[0].size);

@@ -47,7 +47,7 @@ typedef struct {
 
 extern RoomSet gRoomLightSets[4];
 extern s32 D_0023BF58;
-extern u8 D_0023BF60;
+extern u8 gLightSlotsUsed;
 extern u8 D_0023BF64;
 extern s32 D_007122A0[32];
 extern void *gRoomLights[32];   /* the lights made from the entries */
@@ -69,7 +69,7 @@ void RoomLightSet_Reset(void) {
     D_0023BF64 = 0;
     memset(D_007123A0, 0, 0xE00);
     D_003062BD[0] = -1;
-    D_0023BF60 = 0;
+    gLightSlotsUsed = 0;
     memset(D_00306290, 0, 8);
     memset(D_0030629C, 0, 8);
     memset(D_003062B0, 0, 0xC);

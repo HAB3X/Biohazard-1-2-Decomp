@@ -94,7 +94,7 @@ extern f32 D_0048BE14[4];
 
 void Effect_NewHiddenPerPlayer(void);
 
-extern s32 D_0048BF00[][2];
+extern s32 gSessionCounters[][2];
 ZoneRec *Zone_FindDoorSub(u8 id, s32 which);
 
 typedef struct {
@@ -154,7 +154,7 @@ extern u8 D_0023C02C;
 
 extern void (*D_00709230[])(Thing *);
 
-void func_006D36F0(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
+void Enemy_StartMotionForSet(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 extern u8 gFrameStep;
 
@@ -857,7 +857,7 @@ s32 script_op_store_session_counter(u32 *args) {
     } else {
         p = 0;
     }
-    D_0048BF00[p][n] = v;
+    gSessionCounters[p][n] = v;
     return 0;
 }
 
@@ -977,7 +977,7 @@ s32 script_op_store_banked_halfword_4ba420(u32 *args) {
 }
 
 /* Scr_ReleaseEnemyGroup: room script command release enemy group.
-   Script op: enemy group args[0] back (its bit in D_0048BBC0 cleared; the marks of its enemies
+   Script op: enemy group args[0] back (its bit in gEnemyGroupsGone cleared; the marks of its enemies
    gone).
    Both games. */
 s32 Scr_ReleaseEnemyGroup(u32 *args) {
@@ -985,7 +985,7 @@ s32 Scr_ReleaseEnemyGroup(u32 *args) {
     u32 n = args[0];
     s32 i;
 
-    D_0048BBC0[n >> 5] &= ~(1 << (n & 0x1F));
+    gEnemyGroupsGone[n >> 5] &= ~(1 << (n & 0x1F));
     for (i = 0; i < 256; i++, s++) {
         if (s->unk26 != 0 && s->unk4 == n) {
             unregister_first_room_actor_matching(2, i);
@@ -1037,10 +1037,10 @@ void Enemy_StepTurnToPoint(Thing *t) {
         diff -= rot;
         if (diff > 0x8000) {
             t->turnStep = -(gFrameStep * 0xB6);
-            func_006D36F0(t, 7, 0, 0.0f, 10.0f);
+            Enemy_StartMotionForSet(t, 7, 0, 0.0f, 10.0f);
         } else {
             t->turnStep = gFrameStep * 0xB6;
-            func_006D36F0(t, 8, 0, 0.0f, 10.0f);
+            Enemy_StartMotionForSet(t, 8, 0, 0.0f, 10.0f);
         }
         break;
     case 1:
@@ -1056,7 +1056,7 @@ void Enemy_StepTurnToPoint(Thing *t) {
             t->act[2] = 1;
             t->act[3] = 0;
             if ((u16)t->layers[0].motion != 0xC8) {
-                func_006D36F0(t, 3, 0, 0.0f, 10.0f);
+                Enemy_StartMotionForSet(t, 3, 0, 0.0f, 10.0f);
             }
             break;
         }
@@ -1219,7 +1219,7 @@ s32 ScriptOp_DrawTickTimer(s32 *args) {
     flReloadTexture(1, &tex);
     flSetRenderState(4, tex);
     SetFilterMode(0);
-    ticks = D_0048BF18[args[2]];
+    ticks = gScriptOptions[args[2]];
     mins = ticks / 1800;
     secs = (ticks % 1800) / 30;
     csecs = ((ticks % 30) * 100) / 30;

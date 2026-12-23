@@ -166,7 +166,7 @@ void Annex_RequestLists(s8 *w) {
     case 0:
         start_request_timeout();
         Annex_RequestMemberList(handle_room_member_names_answer);
-        Annex_RequestPlayerCount(func_005B4390);
+        Annex_RequestPlayerCount(AnnexCount_OnResult);
         w[0xF]++;
         break;
     case 1:
@@ -553,7 +553,7 @@ void RoomDetail_DrawText(NetWidget *o) {
         line = D_005DDFCC[0];
         ui_draw_set_size(line[0].size);
         ui_draw_set_color((s8)line[0].unk2);
-        sprintf(buf, D_005FA620, (u16)D_006294A2[0], line[0].text);
+        sprintf(buf, D_005FA620, (u16)gAnnexPlayerCount[0], line[0].text);
         draw_lobby_text(line[0].x, line[0].y, line[0].align, buf);
         ui_draw_set_size(line[2].size);
         ui_draw_set_color((s8)line[2].unk2);

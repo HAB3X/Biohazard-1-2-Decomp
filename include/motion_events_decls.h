@@ -22,7 +22,7 @@ void door_sound_on_frame_crossing(s32 frame, DrawObjFull *o, s32 a, f32 speed);
 void request_bank2_sound_on_frame_crossing(s32 frame, DrawObjFull *o, s32 a, f32 speed);
 void MotEvent_SpawnEffect41(s32 frame, DrawObjFull *o, s32 a, f32 speed);
 s32 Motion_PassesFrame(DrawObjFull *o, u8 layer, f32 frame, f32 speed);
-void func_005A8590(void);
+void Task_MoveItemAlongKeyCurves();
 #ifdef VERSION_F2
 u32 func_00543FD0(u8 a, u8 b);
 #endif

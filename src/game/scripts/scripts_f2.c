@@ -114,7 +114,7 @@ extern s32 D_0074CAF0[];
 typedef struct {
     s32 c[2];
 } Pair;
-extern Pair D_0048BF00[];
+extern Pair gSessionCounters[];
 extern u32 D_0048ACD0[];
 extern u8 D_0049135E[];
 
@@ -652,14 +652,14 @@ s32 script_op_condition_use_counter(u32 *args) {
         p = 0;
     }
     if (flag != 0) {
-        c = &D_0048BF00[p].c[idx];
+        c = &gSessionCounters[p].c[idx];
         if (*c == 0) {
             Script_SkipFalseIf();
             return 2;
         }
         (*c)--;
     } else {
-        c = &D_0048BF00[p].c[idx];
+        c = &gSessionCounters[p].c[idx];
         if (*c != 0) {
             (*c)--;
             Script_SkipFalseIf();
@@ -1015,7 +1015,7 @@ s32 Scr_MoveEnemy(u32 *op) {
 s32 Script_SetBit(u32 *args) {
     u32 n = args[0];
 
-    D_0048BBC0[n >> 5] |= 1 << (n & 0x1F);
+    gEnemyGroupsGone[n >> 5] |= 1 << (n & 0x1F);
     return 0;
 }
 

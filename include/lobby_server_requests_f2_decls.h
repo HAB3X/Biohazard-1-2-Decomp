@@ -6,7 +6,7 @@
 
 extern s32 gScreenWorkMem[];
 s32 cnLBS_Get_FileDownloadInfo();
-extern s32 D_006294A2[];
+extern s32 gAnnexPlayerCount[];
 extern u16 D_0064C6DC[], D_0064C6DE[], D_00638E5C[];
 extern u8 D_0064C608[], D_0064C60A[];
 extern u16 D_0064C696[], D_0064C69A[];

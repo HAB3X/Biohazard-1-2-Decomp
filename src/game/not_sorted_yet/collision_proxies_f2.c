@@ -199,7 +199,7 @@ void Zone_StepShutterHitF2(ShutterZone *z) {
                 o->doorPending = 0;
 #ifdef VERSION_F2
                 /* File 2 picks the sound bank by the scenario */
-                request_bank1_sound_no_owner(&z->standPos.x, *D_006FC680[gOptionsScenario[0]] | 5);
+                request_bank1_sound_no_owner(&z->standPos.x, *gScenarioSoundBanks[gOptionsScenario[0]] | 5);
 #else
                 request_bank1_sound_no_owner(&z->standPos.x, 0xD);
 #endif

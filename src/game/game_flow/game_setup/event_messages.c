@@ -43,7 +43,7 @@ typedef struct {
 
 extern char D_0070A1E0[];       /* "data/edit/eve/r%03d/dm%02d%02d%c.bin" */
 extern char D_0070A210[];       /* "dm%02d%02d%c.bin" */
-extern s32 D_0023BD40;
+extern s32 gBackdropColourKey;
 extern u8 *gMsgData;          /* the loaded messages' data */
 extern s32 D_0023BD60;
 extern s32 D_0023BD64;
@@ -346,7 +346,7 @@ s32 Msg_LoadShown(s32 mode) {
     gMsgWork.unk20 = 0;
     D_0023BD54 = 0;
     gMsgWork.unk22 = 0;
-    D_0023BD40 = 0;
+    gBackdropColourKey = 0;
     gMsgWork.unk2E = 0;
     gMsgWork.n2 = acc.n2;
     gMsgWork.n3 = acc.n3;
@@ -369,9 +369,9 @@ s32 Msg_LoadShown(s32 mode) {
     p = (u8 *)(((u32)q + acc.n2 * 0xA0 + 3) & ~3);
     flMemcpy(p, acc.t3, acc.n3 * 0x28);
     if (acc.n3 != 0) {
-        D_0023BD68 = (MsgCall *)p;
+        gMsgCallList = (MsgCall *)p;
     } else {
-        D_0023BD68 = NULL;
+        gMsgCallList = NULL;
     }
     load_scenario_dm_event_file(mode);
     return 0;

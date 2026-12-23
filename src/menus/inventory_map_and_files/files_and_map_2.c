@@ -25,7 +25,7 @@
 
 extern s32 gMapScreen[];
 extern s32 D_00720AB8[];
-extern u8 D_00720B81[];
+extern u8 gItemSelecting[];
 s32 find_floor_of_room(u8 room, s32 y);
 
 /* An item icon's texture. */
@@ -79,7 +79,7 @@ extern u8 D_00720BE1[];
 extern u8 D_00720BE5[];
 extern u8 D_00389744[];
 
-extern u8 D_00723F95[];
+extern u8 gMenuDrawRegistered[];
 extern u8 D_00723F9E[];
 extern u8 D_006FF560[];
 extern PositionRecord gPositionRecords[];
@@ -378,7 +378,7 @@ void show_obtained_file(s32 a) {
 /* Ends the inventory screen's selection mode.
    Both games. */
 void end_item_selection(void) {
-    D_00720B81[0] = 0;
+    gItemSelecting[0] = 0;
 }
 
 /* Resets the inventory screen's state and plays a menu sound.
@@ -398,7 +398,7 @@ void reset_item_screen_state(void) {
 /* Draws the icon of the first extra storage cell when the character is ours and no selection is being made.
    Both games. */
 void draw_local_extra_storage_icon(DrawObjFull *o) {
-    if (D_00720B81[0] == 0 && o->kind == gGamePlayerNo[0]) {
+    if (gItemSelecting[0] == 0 && o->kind == gGamePlayerNo[0]) {
         draw_item_icon_entry(0, D_0023B218, D_0023B21A, (u8 *)gUiScreen->storage, 0, 1);
     }
 }
@@ -489,8 +489,8 @@ void draw_item_file_pages(void) {
 /* Removes the interface page's draw callback when it is registered and clears the flag.
    Both games. */
 void unregister_menu_draw(void) {
-    if (D_00723F95[0] == 1) {
-        D_00723F95[0] = 0;
+    if (gMenuDrawRegistered[0] == 1) {
+        gMenuDrawRegistered[0] = 0;
         unregister_render_callback(draw_menu_page);
     }
 }

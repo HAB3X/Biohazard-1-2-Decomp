@@ -17,14 +17,14 @@ typedef struct { u8 pad0[0x28]; s32 unk28; u8 pad2C[0x14]; s32 unk40; } AQState;
 typedef struct { u8 n; u8 pad1[4]; u8 host; u8 pad6; u8 id; u8 pad8[0x40]; s32 unk48; } AQSession;
 /* a player's pending data (aq_msg.c's AQPENDING) */
 /* a row of the settings file's table of 50 names (0x30 bytes each) */
-/* the item table at D_00358F00 (12 bytes, ends at id 999) */
+/* the item table at gNpcIdRecords (12 bytes, ends at id 999) */
 typedef struct {
     u16 id;
     u8 val;
     u8 unk3[9];
 } AqItem;
 
-extern AqItem D_00358F00[];
+extern AqItem gNpcIdRecords[];
 #ifdef VERSION_F2
 /* File 2 only. */
 s8 D_00824640[64] = {
@@ -706,7 +706,7 @@ s32 MatchPlayer_IsCoded(u8 id) {
 /* match: -O3 swaps the table base and temporary registers */
 #pragma optimization_level 4
 /* Fills match player slot id (0 to 3): marks it used, with state 1, its code, the user id and the handle (0x14 bytes).
-   Its id byte is the code, or, with `coded` set, the byte D_00358F00 lists for code - 1.
+   Its id byte is the code, or, with `coded` set, the byte gNpcIdRecords lists for code - 1.
    File 1 JP/US + File 2 only. */
 void MatchPlayer_Set(int id, int code, int coded, void *name, void *second) {
     s32 n = (s8)id;
@@ -715,14 +715,14 @@ void MatchPlayer_Set(int id, int code, int coded, void *name, void *second) {
 
     if (n < 4) {
         if (coded != 0) {
-            for (i = 0; D_00358F00[i].id != 999; i++) {
+            for (i = 0; gNpcIdRecords[i].id != 999; i++) {
 #ifdef VERSION_F2
                 /* File 2 compares the two as signed bytes */
-                if ((s8)code - 1 == (s8)D_00358F00[i].id) {
+                if ((s8)code - 1 == (s8)gNpcIdRecords[i].id) {
 #else
-                if ((u8)code - 1 == D_00358F00[i].id) {
+                if ((u8)code - 1 == gNpcIdRecords[i].id) {
 #endif
-                    lbShop[n].id = D_00358F00[i].val;
+                    lbShop[n].id = gNpcIdRecords[i].val;
                     break;
                 }
             }

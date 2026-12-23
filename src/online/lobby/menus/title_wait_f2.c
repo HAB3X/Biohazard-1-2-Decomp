@@ -1,6 +1,6 @@
 /* FILE 2 ONLY | online > lobby > menus > title_wait_f2.c */
-/* NETWK.BIN, File 2: step 0 of the boot network task (func_00594050 in boottask_f2.c): wait 30 frames, then start the
-   online side. Afterwards the task goes on to step 1, NetTask_Frame. */
+/* NETWK.BIN, File 2: step 0 of the boot network task (NetTask_WaitThenStartOnline in boottask_f2.c): wait 30 frames,
+   then start the online side. Afterwards the task goes on to step 1, NetTask_Frame. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "options.h"

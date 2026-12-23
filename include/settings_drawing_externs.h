@@ -18,13 +18,13 @@ s32 yn_mc_get_current(YnCardCheck *card);
 extern YnLine *D_005EC000[]; /* each screen's lines */
 extern DEVW DeviceWork[35];
 extern char *D_005EBD50[]; /* the kinds of connection */
-extern YnLine *D_005EC740[]; /* each message's lines */
+extern YnLine *gNetSettingsMsgLines[]; /* each message's lines */
 extern YnLine *D_005ECA20[]; /* each help text's lines */
 s32 strlen(char *s);
 void SoftKeyboard_pos_set(f32 x, s16 y);
 void SoftKeyboard_set(s32 type, u8 mode, u16 maxLength, char *text);
 extern u32 gMenuPad[];
-extern s16 D_003063E8[];
+extern s16 gMenuPadHeld[];
 s32 flReloadTexture(s32 n, s32 *handles);
 extern s8 PppRecognize;
 extern s8 MyDialType;

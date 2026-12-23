@@ -194,7 +194,7 @@ s32 SdrGetStateSend(u32 cmd, s32 arg) {
 s32 init_sdr_audio_control(void) {
     SdrInit();
     SdrGetStateSend(0x10, 0);
-    D_0023BB0C = 0;
+    gSoundMuted = 0;
     clear_sound_bank_queue();
     return 1;
 }
@@ -244,23 +244,21 @@ void close_sound_bank_loader(void) {
 }
 
 
-/* 1 when a volume or pan argument is given (not negative). */
-#define SDR_GIVEN(x) (((x) < 0 ^ 1) & 1)
+/* The opcode of a sound effect request or change: bit 0 volume given, bit 1 pan, bit 2 pitch (each 1 or 0); a change
+   also has bit 3. Capcom's macros, as Resident Evil Code: Veronica X's sound driver has them (recvx-decomp,
+   include/ps2/veronica/prog/macros.h, MIT). */
+#define CheckCmdReq(vol, pan, pitch) (0x00 | 0 | ((vol) & 1) | (((pan) & 1) << 1) | (((pitch) & 1) << 2))
+#define CheckCmdChg(vol, pan, pitch) (0x00 | 8 | ((vol) & 1) | (((pan) & 1) << 1) | (((pitch) & 1) << 2))
 
-#ifdef NON_MATCHING /* 10 words off: the two given bits are built one after the other; the original computes both
-                       first
-   2026-12-23 (7 words): the game works out both flags first (pan in t2, vol in t1) and only then masks each with 1,
-   the pan one into a new register; every form here masks each flag as soon as it is made. slt/xori/andi comes only
-   from ((x < 0) ^ 1) & 1 (>=, !, ?:, ~x >> 7, 1 - (x < 0), bit-fields and inline helpers fold the mask away or use
-   the stack). Tried 45 forms (locals, operand orders, + for |, masks taken together), 4 compiler builds at 10
-   levels. */
 #pragma push
 #pragma optimization_level 4
 /* SdrSeReq: sound driver, sound effect request.
    Queues a request to play sound key (bank << 16 | sound << 8 | ...); a negative volume, pan or pitch means the
    bank's own.
-   match: -O4 is what the original was built with; the plain flags give another word order.
+   match: -O4 is what the original was built with; the flags made with CheckCmdReq from `? 1 : 0` tests, as in
+   Code: Veronica X's SdrSeReq (recvx-decomp src/ps2/veronica/prog/ps2_snddrv.c, MIT; Outbreak's adds the flag).
    Both games. */
+// src: RECVX src/ps2/veronica/prog/ps2_snddrv.c SdrSeReq
 s32 SdrSeReq(u32 key, s8 vol, s8 pan, s16 pitch, s8 flag) {
     s32 w = sque_w_idx[0];
     s8 op;
@@ -269,7 +267,7 @@ s32 SdrSeReq(u32 key, s8 vol, s8 pan, s16 pitch, s8 flag) {
         SDR_WARN(gSdrSeReqOverflowMsg);
         return -1;
     }
-    op = ((SDR_GIVEN(pan) << 1) | SDR_GIVEN(vol)) | ((pitch >= 0) << 2);
+    op = CheckCmdReq((vol >= 0) ? 1 : 0, (pan >= 0) ? 1 : 0, (pitch >= 0) ? 1 : 0);
     sndque_tbl[w].id = (op << 24) | (key & 0xFFFFFF);
     D_00292DC4[w].v = vol;
     D_00292DC5[w].v = pan;
@@ -279,7 +277,6 @@ s32 SdrSeReq(u32 key, s8 vol, s8 pan, s16 pitch, s8 flag) {
     return 0;
 }
 #pragma pop
-#endif
 
 /* SdrSeCancel: sound driver, sound effect cancel.
    Drop queued requests for the sound and queue a stop (opcode 8), once.
@@ -314,27 +311,27 @@ s32 SdrSeCancel(u32 key) {
     return 0;
 }
 
-#ifdef NON_MATCHING /* 32 words off, registers only: the original keeps the slot pointer in t2 and vol in v1 */
 #pragma push
 #pragma optimization_level 4
 /* SdrSeChg: sound driver, change sound effect.
    Queues a change of a playing sound's volume, pan or pitch (negative: leave it); returns 1 when none is given.
-   match: -O4 as in SdrSeReq.
+   match: -O4 as in SdrSeReq; CheckCmdChg and the slot reached by index each time, as in Code: Veronica X's SdrSeChg
+   (recvx-decomp, MIT).
    Both games. */
+// src: RECVX src/ps2/veronica/prog/ps2_snddrv.c SdrSeChg
 s32 SdrSeChg(u32 key, s8 vol, s8 pan, s16 pitch) {
     s32 w = sque_w_idx[0];
-    SdrSlot *s = &sndque_tbl[w];
     s8 op;
 
-    if (s->id >= 0) {
+    if (sndque_tbl[w].id >= 0) {
         SDR_WARN(gSdrSeChgOverflowMsg);
         return -1;
     }
-    op = (SDR_GIVEN(vol) | 8 | (SDR_GIVEN(pan) << 1)) | ((pitch >= 0) << 2);
-    if (op == 8) {
+    op = CheckCmdChg((vol >= 0) ? 1 : 0, (pan >= 0) ? 1 : 0, (pitch >= 0) ? 1 : 0);
+    if (op == (0 | 8)) {
         return 1;
     }
-    s->id = (op << 24) | (key & 0xFFFFFF);
+    sndque_tbl[w].id = (op << 24) | (key & 0xFFFFFF);
     D_00292DC4[w].v = vol;
     D_00292DC5[w].v = pan;
     D_00292DC6[w].v = pitch;
@@ -343,7 +340,6 @@ s32 SdrSeChg(u32 key, s8 vol, s8 pan, s16 pitch) {
     return 0;
 }
 #pragma pop
-#endif
 
 /* Queues a change of the sound effects' master volume.
    Both games. */
@@ -577,7 +573,11 @@ s32 makebuff_ext(u32 cmd, s32 len, s32 total) {
 
 #ifdef NON_MATCHING /* 7 instructions short, registers: the original keeps s in a0, the command word in v0 and the
                        opcode in v1, and copies the command to a0 before every call; here the command lives in a0
-                       and s moves to v1. Shape from MH1 sdr09.c (mh1-xbox, MIT). */
+                       and s moves to v1. Shape from MH1 sdr09.c (mh1-xbox, MIT).
+   2026-12-23 (ng-B): Code: Veronica X's sending_req (recvx-decomp ps2_snddrv.c, MIT; matched there) written with
+   Outbreak's opcodes: the command re-read as s->id at each use, no group local, ranges as || chains: 299 aligned
+   differences (300 before). The original keeps the command in v0 and lays its tests out in another order (the
+   0x30/0x70 group's ranges are compiler ranges, op - 0x39 < 3). */
 /* sending_req: sending request.
    Pack one queued command; its opcode says how many bytes it takes.
    Both games. */

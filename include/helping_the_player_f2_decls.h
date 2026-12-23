@@ -6,6 +6,7 @@
 
 s32 func_005C5EC0(DrawObjFull *o, u8 item);
 s32 ItemSlot_TestFlags(u8 item, s32 flag);
+u8 pick_partner_item_for_request(DrawObjFull *o, u8 item, u8 *out);
 extern f32 D_00728774[];
 extern Vec3 D_008055E0[]; /* by character: the lead's place the partner walks to */
 typedef struct {

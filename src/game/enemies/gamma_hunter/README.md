@@ -27,6 +27,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GammaHunter_IdleStep` | Action 1, step 3: idles (with the treading-water motion when it is in water) and, when the motion ends, chooses its next action toward its target |
 | `GammaHunter_Attack` | Action 2: runs the attack step the gamma hunter is in |
 | `GammaHunter_BehindAttackStep` | While it has a target, turns to the target's back and attacks with one motion, reaching as far as the target is tall (at most 2.5 times); then goes back to ... |
+| `GammaHunter_LungeFromWaterStep` | Action 2, step 1: lunges out of the water at its target |
+| `GammaHunter_StepSwallowPull` | Action 2, step 2 |
 | `GammaHunter_SwipeStep` | Action 2, step 7: swipes at the target with one attack motion and its hit sound, then goes back to action 1, step 3 |
 | `GammaHunter_Hurt` | Action 3, being hurt: sets bit 0x10 of its enemy set's dead byte (meaning not known) and runs the hurt step it is in |
 | `GammaHunter_Flinch` | Action 3, step 0: flinches with one of two motions (a different pair in water), then chooses its next action |
@@ -102,7 +104,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `GammaHunter_RestartMotion` | Starts again the motion the gamma hunter should be playing for its action and step (a lying-down motion in action 4, otherwise an idle one, the water one in ... |
+| `GammaHunter_UpdateWaterFloor` | Probes floor and water surfaces below the hunter and updates its water posture and collision sphere |
 | `GammaHunter_SideStepTurnStep` | Action 1, step 5: turns toward its target with a side-step motion (which one depends on water and on the side the target is on) until its wait ends or the ... |
+| `GammaHunter_LeapStep` | Action 1, steps 6 and 7 (File 2: one of them): leaps |
 
 ### [gamma_hunter_steps_f1.c](gamma_hunter_steps_f1.c)
 
@@ -119,7 +123,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `GammaHunter_GrabAttackStep` | Action 2, step 3: reaches for its target with one attack motion and its sound; when the motion ends it goes back to idling, and when the target answers the ... |
+| `GammaHunter_GrabSwallowFront` | Runs the 5-step standing grab-and-swallow sequence in motions 0x14..0x17 |
 | `GammaHunter_GrabAttackOtherStep` | Action 2, step 5: the same grab as step 3 with another motion and sound; when the target answers it takes the target and goes to action 2, step 6 |
+| `GammaHunter_GrabSwallowJump` | Runs the 5-step leaping grab-and-swallow sequence in motions 0x19..0x1C. File 2 also sets status bit 0x2000 |
 
 ### [motion_data.c](motion_data.c)
 

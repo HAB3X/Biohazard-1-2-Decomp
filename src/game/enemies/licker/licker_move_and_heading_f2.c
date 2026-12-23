@@ -14,6 +14,7 @@
 #include "regis_licker.h"
 #include "enums/act_licker.h"
 #include "enums/scenario.h"
+#include "licker_move_and_heading_f2_decls.h"
 
 /* The licker's own fields, which thing.h does not have yet or has in another place for File 2. */
 typedef struct {
@@ -251,6 +252,70 @@ void Licker_SnapToSurface(Thing *t) {
             from, to, hit, normal, -1, 0, &kind) != 0 && (kind & 1) && (kind & 0x100000)) {
         Vec3_Add(t->pos, hit, licker->normal);
         *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
+    }
+}
+
+/* Pitches rot[0] to match the floor slope ahead while walking on the ground.
+   File 2 does it only in scenario 0xF.
+   File 2 only. */
+// src: BEHAVIOUR (ground slope pitch)
+void Licker_PitchToSlopeF2(Thing *t) {
+    Vec3 base;
+    Vec3 pt;
+    Vec3 flat;
+    Vec3 ahead;
+    Vec3 ofs = D_006DBD50;
+    u8 kind;
+    f32 diff;
+    f32 horiz;
+    f32 hyp;
+    f32 angle;
+
+#ifdef VERSION_F2
+    if (gOptions.scenario != SCENARIO_DESPERATE_TIMES) { /* File 2 pitches it only in scenario 0xF */
+        return;
+    }
+#endif
+    if (t->noFloor == 1) {
+        return;
+    }
+    if (t->posture != 0) {
+        t->rot[0] = 0;
+        return;
+    }
+    flvecRotY(&ofs.x, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
+    Vec3_Add(&ahead.x, &ofs.x, t->pos);
+    ahead.y = Coll_GetFloorHeight(&ahead.x, &kind, 0xFF);
+    if (kind == 0xFF) {
+        return;
+    }
+    if (ahead.y > t->pos[1]) {
+        diff = ahead.y - t->pos[1];
+    } else {
+        diff = t->pos[1] - ahead.y;
+    }
+    if (diff > 5.0f && diff < 99.0f) {
+        pt = ahead;
+        base.x = t->pos[0];
+        base.y = ((DrawObjFull *)t)->unk170;
+        base.z = t->pos[2];
+    } else {
+        t->rot[0] = 0;
+        return;
+    }
+    flat.x = pt.x;
+    flat.y = base.y;
+    flat.z = pt.z;
+    horiz = flvecCalcDistance(&base.x, &flat.x);
+    hyp = flvecCalcDistance(&base.x, &pt.x);
+    if (hyp == 0.0f) {
+        hyp = kTinyX;
+    }
+    angle = flArcCos(horiz / hyp);
+    if (base.y <= pt.y) {
+        t->rot[0] = -(s16)(u16)(s16)(s32)(0.5f + 65536.0f * angle / kTwoPi);
+    } else {
+        t->rot[0] = (s16)(s32)(0.5f + 65536.0f * angle / kTwoPi);
     }
 }
 

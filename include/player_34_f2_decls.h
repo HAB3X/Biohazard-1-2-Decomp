@@ -8,7 +8,7 @@
 
 extern EnemySet gEnemySets[];
 void func_0065A670(ActorF2 *a, s32 x);
-void func_0063FBF0(ActorF2 *a);
+void Player_RoomStartOwn();
 void func_0063FE30(ActorF2 *a);
 s32 func_0065A7E0(ActorF2 *a);
 extern ActorF2 *gEnemyList;
@@ -34,5 +34,13 @@ typedef struct {
 } CallTable1;
 extern HeldTable D_00720258;
 extern CallTable1 D_00720238;
+
+extern f32 D_006E78FC[];
+
+void Char_StepWalk(DrawObjFull *o);
+
+#define RETURN_TO_ACTION_ONE_IDLE(o, blend) \
+
+void actor_action_one_states_09_0a_0b(DrawObjFull *o);
 
 #endif

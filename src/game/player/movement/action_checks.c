@@ -784,7 +784,7 @@ s32 Char_CheckConditionChange(DrawObjFull *o) {
 s32 Char_HandleJointRequest(DrawObjFull *o) {
     DrawObjFull *k;
 
-    if (gGame.unk28 != 0) {
+    if (gGame.msgPlaying != 0) {
         return 0;
     }
     if (o->unkC64 == 2) {

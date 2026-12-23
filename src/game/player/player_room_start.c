@@ -51,12 +51,22 @@ void deactivate_type_four_position_records(u8 a);
 void collect_item_positions(u16 scenario);
 
 /* Us (or, online, a player of this machine).
-   File 1 only. */
+   File 2 clears the reservations only for a player, also resets the area mode, and uses its own status bits.
+   Both games. */
 void Player_RoomStartOwn(DrawObjFull *p) {
     p->room = gOptions.room;
     p->visible = 1;
     if (is_session_offline() == 1) {
+#ifdef VERSION_F2
+        /* File 2 clears the reservations only for a player, and resets the area's mode. */
+        if (p->isNpc == 0) {
+            ItemSlot_ClearAllReservations();
+            Grid_ClearPushes();
+        }
+        Partner_SetModesForRoom();
+#else
         ItemSlot_ClearAllReservations();
+#endif
     }
     if (p->character == CHARACTER_JIM && p->isNpc == 0) {
         deactivate_type_four_position_records(p->character);
@@ -81,12 +91,12 @@ void Player_RoomStartOwn(DrawObjFull *p) {
             p->flags |= 4;
             return;
         }
-        if (p->status & 0x40000) {
-            Player_ForceDead(0);
+        if (p->status & VER(0x40000, 0x100000)) {
+            VER(Player_ForceDead, kill_player_actor)(0);
             Char_SendUpdate(p, 1);
             return;
         }
-        if (p->status & 0x4A0) {
+        if (p->status & VER(0x4A0, 0x70)) {
             Char_DropHeldItems(p, 0);
             p->motionKind = 0xA0;
             p->act[0] = 4;
@@ -94,11 +104,11 @@ void Player_RoomStartOwn(DrawObjFull *p) {
             p->act[2] = 0;
             p->act[3] = 0;
             Char_SaveStart(p);
-            p->status |= 0x1000;
+            p->status |= VER(0x1000, 0x400000);
             Char_SendUpdate(p, 1);
             return;
         }
-        if (p->hp == 0 && !(p->status & 0x18)) {
+        if (p->hp == 0 && !(p->status & VER(0x18, 0x8))) {
             Char_PickEndAction(p, 0);
             return;
         }
@@ -339,7 +349,7 @@ void Players_Update(void) {
                 Partner_StepFrame(p);
             }
         }
-        if (gGame.unk28 == 0) {
+        if (gGame.msgPlaying == 0) {
             if (p->room != gOptions.room) {
                 p->visible = 0;
                 if (is_session_offline() == 1) {
@@ -455,7 +465,7 @@ void Players_Update(void) {
                 Partner_StepFrame(p);
             }
         }
-        if (gGame.unk28 == 0) {
+        if (gGame.msgPlaying == 0) {
             if (p->room != gOptions.room) {
                 p->visible = 0;
                 if (is_session_offline() == 1) {

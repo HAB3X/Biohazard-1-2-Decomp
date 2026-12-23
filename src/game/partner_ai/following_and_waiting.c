@@ -30,7 +30,7 @@ s32 roll_random_counter_times_30(s32 lo, s32 hi) {
    (to select_position_node_query_mode's place when unkFFF), waits (movement 7) within 80 or 100 of it.
    File 1 only. */
 s32 Partner_StepFollowFirstPlayer(DrawObjFull *obj) {
-    f32 dist = D_00386110[obj->kind][gPlayers[0].kind].dist;
+    f32 dist = gCharRelations[obj->kind][gPlayers[0].kind].dist;
     f32 limit;
     DrawObjFull *p = gPlayers;
     s32 stop = 0;
@@ -275,7 +275,7 @@ s32 func_00823FF0(DrawObjFull *obj) {
 s32 run_reference_offset_follow_goal(DrawObjFull *obj) {
     s32 mask;
     DrawObjFull *p = &gPlayers[0];
-    f32 dist = D_00386110[obj->kind][gPlayers[0].kind].dist;
+    f32 dist = gCharRelations[obj->kind][gPlayers[0].kind].dist;
     F3 pos;
     s32 out;
     s8 place;
@@ -501,7 +501,7 @@ s32 run_room_wander_follow_goal(DrawObjFull *obj) {
    80). Once it faces the player: 0 Char_StartRequestWithNearbyActor, else holds the stick's second button.
    Both games. */
 void maintain_reference_interaction(DrawObjFull *obj) {
-    f32 dist = D_00386110[obj->kind][gPlayers[0].kind].dist;
+    f32 dist = gCharRelations[obj->kind][gPlayers[0].kind].dist;
     f32 limit;
     s32 r;
     DrawObjFull *p = gPlayers;
@@ -553,7 +553,7 @@ void maintain_reference_interaction(DrawObjFull *obj) {
                        Char_StartRequestWithNearbyActor */
     switch (obj->moveSubStep[0]) {
     case 0:
-        if ((u16)((u16)((u16)D_00386110[obj->kind][p->kind].angle - obj->wantHeading) + 0x4000) < 0x8000) {
+        if ((u16)((u16)((u16)gCharRelations[obj->kind][p->kind].angle - obj->wantHeading) + 0x4000) < 0x8000) {
             switch (obj->moveSubStep[3]) {
             case 0:
             case 3:
@@ -581,7 +581,7 @@ void maintain_reference_interaction(DrawObjFull *obj) {
         break;
     }
 #else
-    if ((u16)((u16)((u16)D_00386110[obj->kind][p->kind].angle - obj->wantHeading) + 0x4000) < 0x8000) {
+    if ((u16)((u16)((u16)gCharRelations[obj->kind][p->kind].angle - obj->wantHeading) + 0x4000) < 0x8000) {
         switch (obj->moveSubStep[3]) {
         case 0:
             Char_StartRequestWithNearbyActor(obj);

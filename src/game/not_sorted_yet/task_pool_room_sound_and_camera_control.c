@@ -139,7 +139,7 @@ typedef struct {
 } Unk387650;
 
 /* The tasks: 0x20 objects of 0xC0 bytes (D_003E6A30) with a free stack, in a list from
-   D_0023BDE8 (run by func_005437C0) to D_0023BDE4. */
+   gTaskFirst (run by func_005437C0) to D_0023BDE4. */
 typedef struct Task {
     s8 active;          /* 0x00 */
     u8 unk1;
@@ -237,10 +237,10 @@ typedef struct {
     u8 used;
     u8 unk1[0x198 - 0x1];
 } Rec198;
-extern Actor1F0 D_003BD5B0[0x40];
+extern Actor1F0 gShots[0x40];
 extern Actor1F0 *gFreeShotStack[0x40];
-extern s32 D_0023BDA8;
-extern s32 D_0023BDAC;
+extern s32 gShotLast;
+extern s32 gShotFirst;
 extern Actor40 D_003B8490[0x40];
 extern Actor40 *D_00386750[0x40];
 extern s16 D_0023BD98;
@@ -264,7 +264,7 @@ extern Actor110 gJobs[3][10];
 extern ObjC0 D_003E6A30[0x20];
 extern ObjC0 *D_00386A50[0x20];
 extern Task *D_0023BDE4;        /* the list's last */
-extern Task *D_0023BDE8;        /* its first */
+extern Task *gTaskFirst;        /* its first */
 extern u8 D_003939E0[0x7C0];
 extern Work3941A0 D_003941A0;
 extern s16 D_003AEF56[];
@@ -289,7 +289,7 @@ void Task_ResetPool(void) {
     memset(D_003E6A30, 0, sizeof(D_003E6A30));
     D_0023BDE4 = 0;
     D_0023BDE0 = 0x20;
-    D_0023BDE8 = 0;
+    gTaskFirst = 0;
     for (i = 0; i < 32; i++) {
         D_00386A50[i] = &D_003E6A30[i];
     }
@@ -308,16 +308,16 @@ Task *Task_Alloc(s32 last) {
     t = D_00386A50[D_0023BDE0];
     memset(t, 0, sizeof(Task));
     t->index = (u32)((u8 *)t - (u8 *)D_003E6A30) / sizeof(Task);
-    if (D_0023BDE8 == NULL) {
+    if (gTaskFirst == NULL) {
         D_0023BDE4 = t;
-        D_0023BDE8 = t;
+        gTaskFirst = t;
         t->prev = NULL;
         t->next = NULL;
     } else if (last == 0) {
-        t->next = D_0023BDE8;
+        t->next = gTaskFirst;
         t->prev = NULL;
-        D_0023BDE8->prev = t;
-        D_0023BDE8 = t;
+        gTaskFirst->prev = t;
+        gTaskFirst = t;
     } else {
         t->next = NULL;
         t->prev = D_0023BDE4;
@@ -338,20 +338,20 @@ s32 Task_Free(void *p) {
     t->active = 0;
     D_00386A50[D_0023BDE0] = t;
     D_0023BDE0++;
-    if (D_0023BDE8 == t) {
+    if (gTaskFirst == t) {
         if (t->next == NULL) {
             D_0023BDE4 = NULL;
-            D_0023BDE8 = NULL;
+            gTaskFirst = NULL;
         } else {
             t->next->prev = NULL;
-            D_0023BDE8 = t->next;
+            gTaskFirst = t->next;
         }
         return 1;
     }
     if (D_0023BDE4 == t) {
         if (t->prev == NULL) {
             D_0023BDE4 = NULL;
-            D_0023BDE8 = NULL;
+            gTaskFirst = NULL;
         } else {
             t->prev->next = NULL;
             D_0023BDE4 = t->prev;
@@ -536,12 +536,12 @@ ActorC4View *Zone_FindKind1ById(u8 id) {
 void Shot_ResetPool(void) {
     u8 i;
 
-    memset(D_003BD5B0, 0, sizeof(D_003BD5B0));
-    D_0023BDA8 = 0;
+    memset(gShots, 0, sizeof(gShots));
+    gShotLast = 0;
     gFreeShotCount = 0x40;
-    D_0023BDAC = 0;
+    gShotFirst = 0;
     for (i = 0; i < 64; i++) {
-        gFreeShotStack[i] = &D_003BD5B0[i];
+        gFreeShotStack[i] = &gShots[i];
     }
 }
 

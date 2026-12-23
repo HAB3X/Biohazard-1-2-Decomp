@@ -242,7 +242,7 @@ u32 D_006D8B30[8] = {
     (u32)Char_DrawItemForUse,
     (u32)handle_selected_resource_pair_immediate_recipe_or_deferred_action_and_cleanup_candidate,
     (u32)ItemAction_ShowText,
-    (u32)sequence_selected_resource_disassociation_request_reply_and_action_two_five_candidate,
+    (u32)Item_UseAtSpotWithServer,
     (u32)ItemMenu_UseSelected,
 };
 
@@ -947,7 +947,7 @@ u32 D_006FFEB0[8] = {
     (u32)Char_DrawItemForUse,
     (u32)handle_selected_resource_pair_immediate_recipe_or_deferred_action_and_cleanup_candidate,
     (u32)ItemAction_ShowText,
-    (u32)sequence_selected_resource_disassociation_request_reply_and_action_two_five_candidate, 0x00000000U,
+    (u32)Item_UseAtSpotWithServer, 0x00000000U,
 };
 
 u32 D_00707E80[4] = {
@@ -1437,10 +1437,6 @@ u32 D_00709A90[12] = {
     0x00576338U, 0x0057641CU, 0x00000000U, 0x00000000U,
 };
 
-u32 D_00709AC0[8] = {
-    0x0057AA54U, 0x0057AAE0U, 0x0057AB08U, 0x0057AB60U, 0x0057AD1CU, 0x0057AD58U, 0x00000000U, 0x00000000U,
-};
-
 u32 D_00709BA0[8] = {
     0x00584E4CU, 0x00584EDCU, 0x00584F6CU, 0x00585034U, 0x005850F4U, 0x005851B4U, 0x005851C8U, 0x00585258U,
 };
@@ -1480,11 +1476,6 @@ u32 D_00709F50[8] = {
     0x00599134U, 0x005993C0U, 0x00599480U, 0x005996A0U, 0x00599810U, 0x005998A4U, 0x00000000U, 0x00000000U,
 };
 
-u32 D_0070A090[16] = {
-    0x005AC6B4U, 0x005AC418U, 0x005AC440U, 0x005AC480U, 0x005AC498U, 0x005AC4C0U, 0x005AC4F0U, 0x005AC508U,
-    0x005AC518U, 0x005AC6B4U, 0x005AC5A8U, 0x005AC694U, 0x005AC5B8U, 0x00000000U, 0x00000000U, 0x00000000U,
-};
-
 u32 D_0070A0D0[12] = {
     0x005AC94CU, 0x005AC958U, 0x005AC960U, 0x005AC968U, 0x005ACA14U, 0x005AC938U, 0x005AC990U, 0x005AC97CU,
     0x005ACA1CU, 0x00000000U, 0x00000000U, 0x00000000U,
@@ -1496,10 +1487,6 @@ u32 D_0070A100[8] = {
 
 u32 D_0070A120[8] = {
     0x005B2624U, 0x005B2674U, 0x005B272CU, 0x005B284CU, 0x005B29B8U, 0x005B2A88U, 0x00000000U, 0x00000000U,
-};
-
-u32 D_0070A310[8] = {
-    0x005C366CU, 0x005C36B8U, 0x005C36D4U, 0x005C374CU, 0x005C37CCU, 0x005C389CU, 0x00000000U, 0x00000000U,
 };
 
 u32 D_0070A810[20] = {

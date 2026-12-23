@@ -587,7 +587,7 @@ void func_005AF970(NetResult res) {
 
 /* The answer to sending the new room's settings: goes on to the next step.
    File 1 JP/US only. */
-void func_005AF9F0(void) {
+void RoomSettings_OnResult(void) {
     if ((gNetFront[0] != 6) && (gNetFrontAwaitedRequest[0] == 0xB)) {
         gNetFrontAwaitedRequest[0] = 0;
         gNetFrontStep3[0] += 1;
@@ -596,7 +596,7 @@ void func_005AF9F0(void) {
 
 /* The answer to setting the room's attributes: goes on to the next step.
    File 1 JP/US only. */
-void func_005AFA40(void) {
+void RoomAttributes_OnResult(void) {
     if ((gNetFront[0] != 6) && (gNetFrontAwaitedRequest[0] == 0xD)) {
         gNetFrontAwaitedRequest[0] = 0;
         gNetFrontStep3[0] += 1;
@@ -1100,7 +1100,7 @@ void Room_TakeRulesAnswer(NetResult res) {
 
 /* The answer to setting the room's property to 1: goes on to the next step, or to step 2 of unkF 7 when it failed.
    File 1 JP/US + File 2 only. */
-void func_005B4060(NetResult res) {
+void RoomPropertyOn_OnResult(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x16, 0x17)) {
         gNetFrontAwaitedRequest[0] = 0;
         if (res.val == 0) {
@@ -1114,7 +1114,7 @@ void func_005B4060(NetResult res) {
 
 /* The answer to setting the room's property to 0: goes on to the next step, or to unkF 6 when it failed.
    File 1 JP/US + File 2 only. */
-void func_005B40E0(NetResult res) {
+void RoomPropertyOff_OnResult(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x17, 0x18)) {
         gNetFrontAwaitedRequest[0] = 0;
         if (res.val == 0) {
@@ -1258,9 +1258,9 @@ void handle_plaza_list_answer(NetResult res) {
 
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == 3 && res.val != 2) {
         if (res.val == 0) {
-            Cnet_GetPlazaCount(D_0062DCBA);
-            for (i = 0; i < D_0062DCBA[0]; i++) {
-                plaza = D_0062DA00 + i * 0x15C;
+            Cnet_GetPlazaCount(gPlazaCount);
+            for (i = 0; i < gPlazaCount[0]; i++) {
+                plaza = gPlazaList + i * 0x15C;
                 *(u16 *)plaza = i + 1;
                 cnLBS_Get_PlazaStatus(i + 1, plaza + 0xE);
                 Lobby_ReadPlazaJoinedUsers(i + 1, plaza + 2);
@@ -1308,7 +1308,7 @@ void handle_room_member_names_answer(NetResult res) {
 void Cnet_GetLobbyCount();
 void Cnet_GetLobbyStatusAt(u16, u8 *);
 void Lobby_ReadLobbyJoinedUsers(u16, u8 *);
-void func_0055A310(u16, u8 *);
+void Lobby_CopyExplanation(u16, u8 *);
 /* The answer to asking for the lobbies: numbers them and takes their status, name and explanation, or the server's
    message.
    File 1 JP/US only. */
@@ -1320,11 +1320,11 @@ void handle_lobby_list_answer(NetResult res) {
         if (res.val == 0) {
             Cnet_GetLobbyCount(gLobbyCount);
             for (i = 0; i < *(u16 *)gLobbyCount; i++) {
-                lobby = D_0062BED0 + i * 0x15C;
+                lobby = gLobbyList + i * 0x15C;
                 *(u16 *)lobby = i + 1;
                 Cnet_GetLobbyStatusAt(i + 1, lobby + 0xE);
                 Lobby_ReadLobbyJoinedUsers(i + 1, lobby + 2);
-                func_0055A310(i + 1, lobby + 0x59);
+                Lobby_CopyExplanation(i + 1, lobby + 0x59);
             }
             gNetFrontAwaitedRequest[0] = 0;
             gNetFrontStep[0] = 4;
@@ -1391,7 +1391,7 @@ void cycle_scenario_choices(u8 *w) {
 #undef ROW_LAST
 
 /* A room's number request (Lobby_AskRoomTimeLeft's callback): asks for the count of gLobbyFloor's room into
-   D_0062EB80, or
+   gRoomRestTime, or
    clears it.
    File 1 JP/US + File 2 only. */
 void handle_room_count_answer(NetResult res) {
@@ -1399,9 +1399,9 @@ void handle_room_count_answer(NetResult res) {
         s32 id = gLobbyFloor[0];
 
         if (res.val == 0) {
-            Room_GetRestTime(id, (u16 *)D_0062EB80);
+            Room_GetRestTime(id, (u16 *)gRoomRestTime);
         } else {
-            D_0062EB80[0] = 0;
+            gRoomRestTime[0] = 0;
         }
     }
 }

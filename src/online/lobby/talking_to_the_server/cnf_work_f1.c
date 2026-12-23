@@ -414,7 +414,7 @@ s32 NetFile_RunScreen(void) {
 }
 
 /* One frame of the connection error message: after 20 frames it puts up the dialogue box and shows the message for the
-   error code in D_0031F86F (-2, -3, -5 and -81 to -86 each have their own). It closes after 600 frames, or when the
+   error code in gConnErrorKind (-2, -3, -5 and -81 to -86 each have their own). It closes after 600 frames, or when the
    player accepts it once 120 frames have passed; returns 1 when it has closed.
    File 1 JP/US only. */
 s32 ConnError_Show(void) {
@@ -434,7 +434,7 @@ s32 ConnError_Show(void) {
         }
         break;
     case 2:
-        switch (D_0031F86F[0]) {
+        switch (gConnErrorKind[0]) {
         case -2:
             Ncm_err_mssage_disp_req(3);
             break;

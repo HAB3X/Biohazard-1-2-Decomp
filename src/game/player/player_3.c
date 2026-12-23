@@ -1140,7 +1140,7 @@ u8 roll_periodic_reduction(DrawObjFull *o) {
     u8 r = 0;
     s32 period = gOptionsHalfRate[0] ? 5 : 10;
 
-    if (D_0048BF93[0] % period == 0) {
+    if (gGameTimeF[0] % period == 0) {
         if ((f32)(random_number(1) % 100) < D_006E6C30[o->character]) {
             r = 10;
         }

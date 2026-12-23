@@ -105,6 +105,12 @@ class Renaming(unittest.TestCase):
             self.assertIn("// src: BEHAVIOUR test\ngCrowCount = 0x00600000;\n",
                           self.read(root, f"{F1}/{program}.symbol_addrs.txt"))
 
+    def test_apostrophes_in_comments(self):
+        root = self.tree({"src/game/crow/crow_f1.c": "/* the task's list, func_00550000's */\nchar c = 'x';\n"})
+        code, said = self.run_rows(root, [("func_00550000", "Crow_Step", "f1")])
+        self.assertEqual(code, 0, said)
+        self.assertIn("list, Crow_Step's", self.read(root, "src/game/crow/crow_f1.c"))
+
     def test_short_forms(self):
         root = self.tree({"src/game/crow/crow_f1.c": "void f(void) { func_550000(); func_00550000(); }\n"})
         code, said = self.run_rows(root, [("func_00550000", "Crow_Step", "f1")])

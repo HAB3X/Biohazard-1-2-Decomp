@@ -5,6 +5,9 @@
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
 
+#include "sdk/libkernl/eekernel_gp.h"
+#include "sdk/eekernel_6.h"
+
 #define D_0044EDD8 D_0023D498
 #define func_00234E10 isceSifSetDChain
 
@@ -41,54 +44,55 @@ static inline void *SetHandlerGP(void *const *home)  {
 
 #define FID (((CmdHdr *)buf)->fid)
 
-#ifdef NON_MATCHING /* _sceSifCmdIntrHdlr: matched only with seven variables pinned to registers, a volatile read of the
-   size and two asm blocks of ordinary loads (from the Sly 2 donor); this plain C is 77 instructions for 82 and its
-   registers differ throughout */
-// src: SLY2 src/lib/_sceSifCmdIntrHdlr.c _sceSifCmdIntrHdlr
+#ifdef NON_MATCHING /* _sceSifCmdIntrHdlr: 2 words off (82 of 82): the first read of the command's function code goes
+   to v0, the original's to v1. Written (ng-B, 2026-12-23) in the shape another PS2 decomp gives the same Sony handler
+   (PES6's src/sdk/sifcmd/func_00108728.c, which says it is ported from GT4's; read for its shape only): Sony's
+   sceSifCmdHdr bit-fields, one `volatile` header pointer that first points at the DMA-written packet buffer and then
+   at the copy, and eekernel.h's SetGp and ExitHandler. NEEDS THE LEAD'S RULING before it can count: the volatile
+   (hardware-written memory; the original reads the header's code twice in a row, which only a volatile read gives).
+   Also tried: fcode as int, `< 0`, `>> 31`, `!= 0` tests (all 2), ee-gcc 2.9 builds 991111, 991111a, 991111-01 (2),
+   2.96 (72). The earlier draft (plain C from Sly 2's shape) was 77 instructions for 82. */
+typedef struct { unsigned int psize:8; unsigned int dsize:24; unsigned int dest; unsigned int fcode; unsigned int opt; } SifHdr;
 int _sceSifCmdIntrHdlr(void) {
     qword buf[7];
     CmdData *cd = &D_0044EDD8;
-    CmdHdr *pkt = cd->pktbuf;
-    int size = pkt->size;
+    volatile SifHdr *h = (volatile SifHdr *)cd->pktbuf;
     void (*func)(void *, void *);
-    int id;
-    void *old;
     qword *src;
-    qword *dest;
-    int i;
+    int size, i;
 
+    size = h->psize;
     if (size == 0)
         return 0;
     size = (size + 15) / 16;
-    pkt->size = 0;
-    src = (qword *)pkt;
-    dest = buf;
-    for (i = size; i > 0; i--) {
-        *dest++ = *src++;
-    }
+    h->psize = 0;
+    src = (qword *)h;
+    for (i = 0; i < size; i++)
+        buf[i] = *src++;
     func_00234E10();
-    if (FID < 0) {
-        id = FID & 0x7FFFFFFF;
-        if (id < cd->nsys) {
-            func = cd->sys[id].func;
+    h = (volatile SifHdr *)buf;
+    if (h->fcode & 0x80000000) {
+        size = h->fcode & 0x7FFFFFFF;
+        if (size < cd->nsys) {
+            func = cd->sys[size].func;
             if (func) {
-                old = SetHandlerGP(&cd->sys[id].gp);
-                func(buf, cd->sys[id].data);
-                SetGP(old);
+                void *gp = SetGp(cd->sys[size].gp);
+                func(buf, cd->sys[size].data);
+                SetGp(gp);
             }
         }
     } else {
-        id = FID;
-        if (id < cd->nusr) {
-            func = cd->usr[id].func;
+        size = h->fcode;
+        if (size < cd->nusr) {
+            func = cd->usr[size].func;
             if (func) {
-                old = SetHandlerGP(&cd->usr[id].gp);
-                func(buf, cd->usr[id].data);
-                SetGP(old);
+                void *gp = SetGp(cd->usr[size].gp);
+                func(buf, cd->usr[size].data);
+                SetGp(gp);
             }
         }
     }
-    __asm__ volatile("sync\n\tei" : : : "memory");   /* sync and ei: the compiler cannot write these */
+    ExitHandler();
     return 0;
 }
 #endif

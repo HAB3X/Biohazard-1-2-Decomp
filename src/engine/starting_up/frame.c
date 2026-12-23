@@ -317,17 +317,17 @@ void bind_render_resource_in_arrays(u32 n, s32 i, s32 tex) {
 /* Sets the cell width and height of the debug text, once its font exists.
    Both games. */
 void set_debug_font_cell_width_and_height(s32 a, s32 b) {
-    if (D_003065E4[0] != 0) {
-        D_0029CC80[0] = a;
-        D_0029CC80[1] = b;
+    if (gOptionsFontTbp[0] != 0) {
+        gDebugFont[0] = a;
+        gDebugFont[1] = b;
     }
 }
 
-/* The clear colour from an RGBA word (halved channels, red and blue swapped), when D_003065E4 is set.
+/* The clear colour from an RGBA word (halved channels, red and blue swapped), when gOptionsFontTbp is set.
    Both games. */
 void set_debug_text_color(u32 c) {
-    if (D_003065E4[0] != 0) {
-        D_0029CC80[5] = ((c >> 16 & 0xFF) >> 1) |
+    if (gOptionsFontTbp[0] != 0) {
+        gDebugFont[5] = ((c >> 16 & 0xFF) >> 1) |
                         (((c >> 8 & 0xFF) >> 1) << 8 | ((((c >> 24) & 0x80) << 24) | (((c & 0xFF) >> 1) << 16)));
     }
 }
@@ -335,9 +335,9 @@ void set_debug_text_color(u32 c) {
 /* Sets the position of the debug text cursor, once its font exists.
    Both games. */
 void set_debug_text_cursor(s32 a, s32 b) {
-    if (D_003065E4[0] != 0) {
-        D_0029CC80[2] = a;
-        D_0029CC80[3] = b;
+    if (gOptionsFontTbp[0] != 0) {
+        gDebugFont[2] = a;
+        gDebugFont[3] = b;
     }
 }
 

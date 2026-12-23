@@ -429,8 +429,8 @@ void AvatarScene_MoveDebugCamera(void) {
 /* Puts the lobby avatar's five animation layers on a new motion from its own motion rows.
    File 1 JP/US only. */
 void Avatar_SetMotion(u8 *avatar, s16 track, f32 frame, f32 blend) {
-    Avatar_StartMotionTrack(avatar, D_0063ADF0[avatar[0xB98]], track, frame, 1, blend);
-    Avatar_StartMotionTrack(avatar, D_0063ADF0[avatar[0xB98]], track, frame, 0, blend);
+    Avatar_StartMotionTrack(avatar, gAvatarMotions[avatar[0xB98]], track, frame, 1, blend);
+    Avatar_StartMotionTrack(avatar, gAvatarMotions[avatar[0xB98]], track, frame, 0, blend);
     *(s16 *)(avatar + 0x212) = track;
     *(s16 *)(avatar + 0x1F2) = track;
     find_and_clear_animation_track_links(*(void **)(*(u8 **)(avatar + 0x34) + 0x820), 2);
@@ -439,9 +439,9 @@ void Avatar_SetMotion(u8 *avatar, s16 track, f32 frame, f32 blend) {
     memset(avatar + 0x224, 0, 0x20);
     memset(avatar + 0x244, 0, 0x20);
     memset(avatar + 0x264, 0, 0x20);
-    Avatar_StartMotionTrack(avatar, D_0063ADF0[avatar[0xB98]], track, frame, 2, blend);
-    Avatar_StartMotionTrack(avatar, D_0063ADF0[avatar[0xB98]], track, frame, 3, blend);
-    Avatar_StartMotionTrack(avatar, D_0063ADF0[avatar[0xB98]], track, frame, 4, blend);
+    Avatar_StartMotionTrack(avatar, gAvatarMotions[avatar[0xB98]], track, frame, 2, blend);
+    Avatar_StartMotionTrack(avatar, gAvatarMotions[avatar[0xB98]], track, frame, 3, blend);
+    Avatar_StartMotionTrack(avatar, gAvatarMotions[avatar[0xB98]], track, frame, 4, blend);
 }
 
 typedef struct { u8 unk0[3]; s8 unk3; s8 unk4; s8 unk5; u8 unk6[2]; s8 unk8; u8 unk9[7]; void *unk10; } NetBubble;

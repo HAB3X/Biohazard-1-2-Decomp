@@ -16,7 +16,7 @@ s32 y;
 extern F2MenuDef D_005E8520[10];
 extern char D_00631CF4[], D_00631B04[];
 extern char **D_005DE2D0[];
-extern s16 D_006294A2[];
+extern s16 gAnnexPlayerCount[];
 extern char *D_005DE358[];
 extern s16 D_0023C1C8;
 void ChatWindow_DrawRowsF2(s32);

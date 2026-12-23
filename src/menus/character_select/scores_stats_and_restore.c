@@ -247,7 +247,7 @@ typedef struct {
 #endif
 } DoorView;             /* File 1 0x3C, File 2 0x40 */
 
-/* The saved copies of D_0048BF00 and the three blocks after it. */
+/* The saved copies of gSessionCounters and the three blocks after it. */
 typedef struct {
     u8 unk0[0x18];
     u8 unk18[0x10];
@@ -280,7 +280,7 @@ typedef struct {
     u8 unk926[0x400];   /* File 2: 0x0924: D_0048B5B0 */
     u8 unkD26[0x200];   /* File 2: 0x0D24: D_0048B9C0 */
     u8 unkF24[0x100];
-    u8 unkF28[0x20];    /* File 2: 0x1024: D_0048BBC0 */
+    u8 unkF28[0x20];    /* File 2: 0x1024: gEnemyGroupsGone */
     u16 unkF48;         /* File 2: 0x1044: gShownMapLevels */
     u8 unk1046[2];
     u8 unkF4A[0x20];    /* File 2: 0x1048: D_0048BDE2 */
@@ -317,7 +317,7 @@ typedef struct {
     u8 unk926[0x400];   /* 0x0926: D_0048B5B0 */
     u8 unkD26[0x200];   /* 0x0D26: D_0048B9C0 */
     u8 unkF26[2];
-    u8 unkF28[0x20];    /* 0x0F28: D_0048BBC0 */
+    u8 unkF28[0x20];    /* 0x0F28: gEnemyGroupsGone */
     u16 unkF48;         /* 0x0F48: gShownMapLevels */
     u8 unkF4A[0x20];    /* 0x0F4A: D_0048BDE2 */
     u8 unkF6A[0x10];    /* 0x0F6A: D_0048BE02 */
@@ -341,7 +341,7 @@ extern SavedGame gSuspendedGame;
 extern u8 D_0048ACD0[];
 extern u8 gEventFlags[];
 extern u8 gGlobalFlags[];
-extern u16 D_0023BBA0;
+extern u16 gRandomSeed;
 extern u16 gOptionsScenario[];
 extern u16 gOptionsRoom[];
 
@@ -358,7 +358,7 @@ extern u16 D_0048AEAA[];
 extern u8 D_0048AF30[];
 extern u8 gRoomState[];
 extern u8 D_0048B5B0[];
-extern u8 D_0048BBC0[];
+extern u8 gEnemyGroupsGone[];
 extern u8 D_0048BDE2[];
 extern u8 D_0048BE02[];
 
@@ -1092,7 +1092,7 @@ void restore_saved_players(void) {
 
     gOptionsScenario[0] = gSuspendedGame.unk4;
     gGame.difficulty = gSuspendedGame.unk5;
-    D_0023BBA0 = gSuspendedGame.unk6;
+    gRandomSeed = gSuspendedGame.unk6;
     D_0023BB28 = gSuspendedGame.unk8;
     gOptionsRoom[0] = gSuspendedGame.player[0].unk14;
     memcpy(gRoomVariant, gSuspendedGame.unk225, 0x80);
@@ -1157,10 +1157,10 @@ void restore_saved_world(void) {
     memcpy(D_0048B5B0, gSuspendedGame.unk926, 0x400);
     memcpy(D_0048B9C0, gSuspendedGame.unkD26, 0x200);
 #ifdef VERSION_F2
-    memcpy(D_0048BBC0, gSuspendedGame.unkF28, 0x20);
+    memcpy(gEnemyGroupsGone, gSuspendedGame.unkF28, 0x20);
     memcpy(gEventFlagOwners, gSuspendedGame.unk1278, 0x200);
 #else
-    memcpy(D_0048BBC0, gSuspendedGame.unkF28, 0x40);
+    memcpy(gEnemyGroupsGone, gSuspendedGame.unkF28, 0x40);
 #endif
     gShownMapLevels[0] = gSuspendedGame.unkF48;
     memcpy(D_0048BDE2, gSuspendedGame.unkF4A, 0x20);
@@ -1273,8 +1273,8 @@ typedef struct {
 } RoomTimersView;
 
 extern RoomTimersView D_00470090;
-extern u8 D_0048BF00[];
-extern u8 D_0048BF18[];
+extern u8 gSessionCounters[];
+extern u8 gScriptOptions[];
 extern u8 D_0048BF28[];
 extern u8 gScriptCounters[];
 void MapData_LoadSnapshot(void *saved);
@@ -1282,7 +1282,7 @@ void MapData_LoadSnapshot(void *saved);
 /* match: level 4; at the file's level the saved-state address is formed anew in each loop */
 #pragma push
 #pragma optimization_level 4
-/* Takes the records, the first three players, D_0048BF00's blocks and the rooms' entry states and timers
+/* Takes the records, the first three players, gSessionCounters's blocks and the rooms' entry states and timers
    back from the saved game state. File 2 also takes D_0035D430 from it, and puts D_0035D3F0 into it.
    Both games. */
 void SuspendedGame_Restore(void) {
@@ -1342,8 +1342,8 @@ void SuspendedGame_Restore(void) {
         o->unk1034 = p->unk108;
     }
     m = &gSuspendedGame.match;
-    memcpy(D_0048BF00, m->unk0, 0x18);
-    memcpy(D_0048BF18, m->unk18, 0x10);
+    memcpy(gSessionCounters, m->unk0, 0x18);
+    memcpy(gScriptOptions, m->unk18, 0x10);
     memcpy(D_0048BF28, m->unk28, 0x10);
     memcpy(gScriptCounters, m->unk38, sizeof(m->unk38));
     copy_entire_room_entity_registry_state(&gSuspendedGame.enemy[256], 1);
@@ -1387,12 +1387,21 @@ void SuspendedGame_Restore(void) {
    Left: the room loop works out the bits' address before the room's (the original the other way). Tried for that:
    no bits local (9), an r local first (3 but one instruction long: the room address kept in a register), bits
    assigned on its own line (5), `1 << j` without the cast (5), a room table local (36), declaration climbs. A
-   for or while loop with `i < 3` or `i <= 2` cannot give the loop's entry at its test (levels 3/4, pragmas, b52). */
+   for or while loop with `i < 3` or `i <= 2` cannot give the loop's entry at its test (levels 3/4, pragmas, b52).
+   2026-12-23 (ng-D): File 2's copy is at 0x351F10 (named capture_game_state in File 2's list): this draft with File
+   2's fields (api-run/rewrite/scratch/ng-D/capture_f2.patch, kept out of the tree: its unnamed fields would raise the
+   ratchet) differs there only in the room loop's registers (40 words). Tried in both games: a `RoomTimersView *rv =
+   &D_00470090` local (File 2 16 aligned, File 1 36), its declaration in 8 places, rv set in the for's first part, in
+   the outer body, at the top, block-scope; bits as `g->unk117A + i`, `(u16 *)((u8 *)g + 0x117A) + i`, set in the
+   for's first part, declared at the top, block-scope in the if; gSuspendedGame for bits; a k counter (F1 14); `< 501`,
+   `500 >=`; builds 3.0b38/3.0.3/3.0/3.0.1 at -O3/-O4; pragmas off one at a time (strength_reduction,
+   dead_assignments, scheduling: no change). Scheduling off changes nothing in File 1, so the bits-before-room order
+   is the code's own order, not the scheduler's. */
 #ifndef VERSION_F2
 s32 get_single_resource_variant_or_minus_one(s32 room, s32 entry);     /* SINGLE.BIN */
 
 /* Puts the whole game state into gSuspendedGame: the flags, the rooms' entry states and timers, the records, the
-   first three players, the room's things, the enemies, the items, the doors and D_0048BF00's blocks.
+   first three players, the room's things, the enemies, the items, the doors and gSessionCounters' blocks.
    File 1 only. */
 void capture_game_state(void) {
     s32 i;
@@ -1414,7 +1423,7 @@ void capture_game_state(void) {
     g = &gSuspendedGame;
     gSuspendedGame.unk4 = gOptionsScenario[0];
     gSuspendedGame.unk5 = gGame.difficulty;
-    gSuspendedGame.unk6 = D_0023BBA0;
+    gSuspendedGame.unk6 = gRandomSeed;
     gSuspendedGame.unk8 = D_0023BB28;
     gSuspendedGame.time = gGame.playFrames;
     gSuspendedGame.unkA = gGame.unkC6;
@@ -1433,7 +1442,7 @@ void capture_game_state(void) {
     memcpy(gSuspendedGame.unk326, gRoomState, 0x600);
     memcpy(gSuspendedGame.unk926, D_0048B5B0, 0x400);
     memcpy(gSuspendedGame.unkD26, D_0048B9C0, 0x200);
-    memcpy(gSuspendedGame.unkF28, D_0048BBC0, 0x20);
+    memcpy(gSuspendedGame.unkF28, gEnemyGroupsGone, 0x20);
     gSuspendedGame.unkF48 = gShownMapLevels[0];
     memcpy(gSuspendedGame.unkF4A, D_0048BDE2, 0x20);
     memcpy(gSuspendedGame.unkF6A, D_0048BE02, 0x10);
@@ -1572,8 +1581,8 @@ next:
         sd->unk4 = d->unk24 & 0x403D;
     }
     m = &gSuspendedGame.match;
-    memcpy(m->unk0, D_0048BF00, 0x18);
-    memcpy(m->unk18, D_0048BF18, 0x10);
+    memcpy(m->unk0, gSessionCounters, 0x18);
+    memcpy(m->unk18, gScriptOptions, 0x10);
     memcpy(m->unk28, D_0048BF28, 0x10);
     memcpy(m->unk38, gScriptCounters, 0x10);
     MapData_SaveSnapshot(gSuspendedGame.unk6548);

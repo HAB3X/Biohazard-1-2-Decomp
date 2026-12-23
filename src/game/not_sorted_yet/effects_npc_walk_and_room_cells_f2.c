@@ -469,7 +469,7 @@ void Model_AdjustRootY(DrawObjFull *o) {
     f32 s;
     f32 v;
 
-    if (gGame.unk28 && o->unkB40 == 1) {
+    if (gGame.msgPlaying && o->unkB40 == 1) {
         return;
     }
     b = (ModelBones *)&o->model->unk0[0x820];

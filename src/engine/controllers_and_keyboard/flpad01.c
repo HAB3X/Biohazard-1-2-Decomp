@@ -16,7 +16,7 @@ s32 flPADInitialize(void) {
 
     flPADWorkClear();
     gPadInputPorts = flpad_root;
-    D_0023BABC = flpad_root;
+    gPadInputs = flpad_root;
     flPADConfigSet(gDefaultPadConfig, 0);
     return ok;
 }

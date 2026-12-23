@@ -175,7 +175,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `flPS2DrawPreparation` | Start the next frame: clear it (a full-screen sprite in the clear colour) and set the GS state |
 | `bind_render_resource_in_arrays` | Binds texture tex to entry i of render resource list n |
 | `set_debug_font_cell_width_and_height` | Sets the cell width and height of the debug text, once its font exists |
-| `set_debug_text_color` | The clear colour from an RGBA word (halved channels, red and blue swapped), when D_003065E4 is set |
+| `set_debug_text_color` | The clear colour from an RGBA word (halved channels, red and blue swapped), when gOptionsFontTbp is set |
 | `set_debug_text_cursor` | Sets the position of the debug text cursor, once its font exists |
 | `format_debug_text` | printf to the screen's debug text (draw_debug_text) |
 | `draw_unit_axes` | Draws the three axes of model matrix m, scale long, in red, green and blue |
@@ -239,7 +239,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `release_char_motion_stores` | Releases the motion records of the eight character slots |
 | `release_extra_motion_stores` | Releases the motion records of the ten extra motion slots |
 | `release_motion_store_pairs` | Drops the roster motion sets: a set whose motions nobody on the roster uses is freed, else only cleared |
-| `release_scene_motion_resources` | When the game state's unk28 is set: frees the motion of each of 16 entries of 0x11A0 bytes and the three roster motion tables |
+| `release_scene_motion_resources` | When the game state's msgPlaying is set: frees the motion of each of 16 entries of 0x11A0 bytes and the three roster motion tables |
 | `release_all_motion_handles` | Frees the 0x640 motions of an animation list |
 | `MotionSet_FreePart` | Frees one end of a motion set: mode 1 the motions marked 0x8000 stay and the anims at the end go; any other mode drops the marked ones and the anims from 5 |
 | `release_char_motion_subranges` | Clears the index and animation entries that one motion family (mode) uses in a motion set |

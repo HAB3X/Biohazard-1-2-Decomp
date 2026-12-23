@@ -20,7 +20,7 @@ void flPADWorkClear(void);
 void flPADConfigSet(PadCfg *cfg, s32 i);
 void flPADConfigSetACRtoXX(s32 i, s16 a, s16 b, s16 c);
 void flpad_ram_clear(void *dst, s32 size);
-extern u8 D_0023BADC;
+extern u8 gPort0FixedAnalog;
 s32 PADDeviceInit(void);
 void PADPortOpen(s32 port, s32 slot, PadPort *pp);
 s32 UsbKb_RunSetupStep(void);
@@ -43,7 +43,7 @@ extern s32 gPadOpenMode; /* which controllers to open: -1 port 1 only, 0 every p
 extern PadVec D_00239F10;
 extern s32 gPadSlotsPerPort; /* slots per port */
 extern Input flpad_root[1];
-extern u8 D_0023BAAC; /* a controller of a known type is in */
+extern u8 gPadKnownInPort0; /* a controller of a known type is in */
 extern u32 gPadButtonBits[]; /* the game's button bits, in libpad2 order */
 extern f32 D_00239CAC; /* stick scale */
 extern f32 D_00239CB0; /* 2 pi */

@@ -46,3 +46,13 @@ caprado (the REOF2 project) shared notes on File 2's data formats on 10 December
 of the difficulty order in `config/enums/` (enemy_type.tsv, script_op.tsv, difficulty.tsv); each family or row that
 uses them says "caprado", and each was checked against the disc or our own code before it was used. No text of
 the notes is copied here.
+
+## Code from other game decompilations
+
+Functions ported or adapted from other PS2 decompilations keep a `// src:` line naming the donor and its file.
+Those under a licence with a notice keep it in `LICENSES/borrowed-<donor>.txt`, among them:
+
+- God Hand's decomp (god-hand-decomp, MIT): `libraries/sony/libkernl/_sceFs_Rcv_Intr.c`
+  ([licence](LICENSES/borrowed-godhand.txt)).
+- Resident Evil Code: Veronica X's decomp (recvx-decomp, MIT): the sound driver's request macros and SdrSeReq /
+  SdrSeChg in `src/engine/sound/sdr.c` ([licence](LICENSES/borrowed-recvx.txt)).

@@ -127,7 +127,7 @@ void restore_flag_sets_from_save(s32 base) {
 /* Clears the 0x140-byte extra save block.
    File 2 only. */
 void clear_extra_save_block(void) {
-    memset(D_003164D0, 0, 0x140);
+    memset(gExtraSaveBlock, 0, 0x140);
 }
 
 /* Starts the online session play status: copies a timer value, clears a flag and sets status 5.
@@ -277,7 +277,7 @@ void clear_slots_over_limit(s32 limit) {
    File 2 only. */
 void load_save_sections_from_block(char *base) {
     memcpy(gSuspendedGame, base + 0x10, 0x7800);
-    memcpy(D_003164D0, base + 0x8390, 0x140);
+    memcpy(gExtraSaveBlock, base + 0x8390, 0x140);
 }
 
 /* Loads the current scenario's sound bank into slot 13.
@@ -433,7 +433,7 @@ void store_save_sections_to_block(char *base) {
     memset(base + 0x10, 0, 0x7800);
     memcpy(base + 0x10, gSuspendedGame, 0x7800);
     memset(base + 0x8390, 0, 0x140);
-    memcpy(base + 0x8390, D_003164D0, 0x140);
+    memcpy(base + 0x8390, gExtraSaveBlock, 0x140);
 }
 
 /* Copies the update patches (0x8000 and 0x40 bytes) into a save block, setting the default buffer pointers first
@@ -730,7 +730,7 @@ extern u8 gPlayers[];
 /* Builds the summary text of a save (area and character names) in the extra save block.
    File 2 only. */
 void build_save_summary_text(void) {
-    char *p = D_003164D0;
+    char *p = gExtraSaveBlock;
     u8 *o;
     s32 r;
 

@@ -16,7 +16,7 @@ void Char_UseItemOnCharacter(DrawObjFull *obj, DrawObjFull *other, u8 item);
 s32 Partner_TakeOfferedItem(DrawObjFull *obj) {
     s32 quit = 0;
     DrawObjFull *p = &gPlayers[0];
-    f32 dist = D_00386110[obj->kind][gPlayers[0].kind].dist;
+    f32 dist = gCharRelations[obj->kind][gPlayers[0].kind].dist;
     F3 pos;
 
     switch (obj->thinkStep[0]) {
@@ -107,7 +107,7 @@ s32 Partner_TakeOfferedItem(DrawObjFull *obj) {
 s32 run_owned_item_reference_goal(DrawObjFull *obj) {
     s32 stop = 0;
     DrawObjFull *p = gPlayers;
-    f32 dist = D_00386110[obj->kind][gPlayers[0].kind].dist;
+    f32 dist = gCharRelations[obj->kind][gPlayers[0].kind].dist;
     F3 pos;
 
     obj->unk108A = 0;
@@ -334,7 +334,7 @@ void run_single_reference_request_6694c0(DrawObjFull *obj) {
 s32 run_char_reference_item_goal(DrawObjFull *obj) {
     s32 quit = 0;
     DrawObjFull *p = &gPlayers[0];
-    f32 dist = D_00386110[obj->kind][gPlayers[0].kind].dist;
+    f32 dist = gCharRelations[obj->kind][gPlayers[0].kind].dist;
     F3 pos;
     u8 item;
 

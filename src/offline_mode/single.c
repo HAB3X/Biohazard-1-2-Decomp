@@ -80,8 +80,8 @@ typedef struct {
     u8 data[0xF4];
 } MsgRec;
 
-extern MsgQueue D_0084DFD0[10];
-extern MsgQueue D_0084DF60[10];
+extern MsgQueue gOfflineGameplaySlots[10];
+extern MsgQueue gOfflineControlSlots[10];
 extern MsgQueue D_0083B930[4];
 
 /* Sets up the offline session: clears its state, sets the three room tables to 0xFF (empty) and gives each
@@ -95,11 +95,11 @@ void reset_offline_session(void) {
     MsgQueue *q;
 
     memset(&gPartnerWork, 0, sizeof(gPartnerWork));
-    memset(D_0083BD60, 0xFF, sizeof(D_0083BD60));
+    memset(gOfflineRoomPlayers, 0xFF, sizeof(gOfflineRoomPlayers));
     memset(D_0083BB60, 0xFF, sizeof(D_0083BB60));
     memset(D_0083B960, 0xFF, sizeof(D_0083B960));
     s = D_00838800;
-    p = D_0084DFD0;
+    p = gOfflineGameplaySlots;
     for (i = 0; i < 10; i++, s++) {
         t = *s;
         if (t != NULL) {
@@ -111,7 +111,7 @@ void reset_offline_session(void) {
         }
     }
     s = D_00838830;
-    p = D_0084DF60;
+    p = gOfflineControlSlots;
     for (i = 0; i < 10; i++, s++) {
         t = *s;
         if (t != NULL) {
@@ -170,9 +170,9 @@ void func_00820200(void) {
             gSingleLargestFrameSize = w->unk28;
         }
         draw_debug_text_colored(0xF, 4, -1, gSingleFlagSizeFmt, gOptions.unk10[2], w->unk28, gSingleLargestFrameSize);
-        draw_debug_text_colored(0x26, 3, 0xFFFF0000, gSingleFourNumbersFmt, D_0083BD60[gOptions.room][0],
-                      D_0083BD60[gOptions.room][1], D_0083BD60[gOptions.room][2],
-                      D_0083BD60[gOptions.room][3]);
+        draw_debug_text_colored(0x26, 3, 0xFFFF0000, gSingleFourNumbersFmt, gOfflineRoomPlayers[gOptions.room][0],
+                      gOfflineRoomPlayers[gOptions.room][1], gOfflineRoomPlayers[gOptions.room][2],
+                      gOfflineRoomPlayers[gOptions.room][3]);
         if (gPartnerWork.unk5 != 0) {
             draw_debug_text_colored(0x26, 4, 0xFFFF0000, gSingleFourNumbersFmt, D_0083BB60[gOptions.room][0],
                           D_0083BB60[gOptions.room][1], D_0083BB60[gOptions.room][2],
@@ -275,7 +275,7 @@ void drain_single_control_packet_slots(s32 n) {
     if (n == 0) {
         return;
     }
-    q = &D_0084DF60[n - 1];
+    q = &gOfflineControlSlots[n - 1];
     r = (MsgRec *)q->buf;
     pp = &pkt;
     while (q->count != 0) {
@@ -324,7 +324,7 @@ void drain_single_gameplay_packet_slots(s32 n) {
     if (n == 0) {
         return;
     }
-    q = &D_0084DFD0[n - 1];
+    q = &gOfflineGameplaySlots[n - 1];
     r = (MsgRec *)q->buf;
     pp = &pkt;
     while (q->count != 0) {
@@ -737,9 +737,9 @@ static void append_single_packet_to_fixed_local_slot(MsgRec *m) {
         return;
     }
     if (m->flags == 0) {
-        q = &D_0084DFD0[m->to - 1];
+        q = &gOfflineGameplaySlots[m->to - 1];
     } else {
-        q = &D_0084DF60[m->to - 1];
+        q = &gOfflineControlSlots[m->to - 1];
     }
     d = (MsgRec *)q->end;
     d->to = m->to;
@@ -892,7 +892,7 @@ s32 func_00821D20(s32 room) {
     if (room >= 0x80) {
         return -1;
     }
-    p = D_0083BD60[room][0];
+    p = gOfflineRoomPlayers[room][0];
     if (p == 0xFF) {
         return -1;
     }
@@ -969,7 +969,7 @@ s32 func_00821C30(s32 p) {
     if (room >= 0x80) {
         return 0;
     }
-    return (u8)p == D_0083BD60[room][0];
+    return (u8)p == gOfflineRoomPlayers[room][0];
 }
 
 /* Whether player p (0-3) is in the current room.
@@ -986,7 +986,7 @@ s32 func_00821C80(s32 p) {
     if (room >= 0x80) {
         return 0;
     }
-    for (i = 0, q = D_0083BD60[room]; i < 4; i++, q++) {
+    for (i = 0, q = gOfflineRoomPlayers[room]; i < 4; i++, q++) {
         if (*q == (u8)p) {
             return 1;
         }
@@ -1160,7 +1160,7 @@ void func_00821950(s32 p, s32 obj, s32 take) {
     }
 }
 
-extern s16 D_0023BBA0;
+extern s16 gRandomSeed;
 void Net_RecvFlagMsg(u8 *m, s32 from);
 void Single_IgnoreChannel6Message(u8 a, u8 *p);
 void func_00821B10(s32 player, s32 room, s32 gone);
@@ -1198,7 +1198,7 @@ void dispatch_single_gameplay_message(s32 n, u8 *m) {
                 if (from != gGame.playerNo) {
                     gGame.unk20[0] = m[4];
                     gGame.unk2F = m[5];
-                    D_0023BBA0 = m[6] | (m[7] << 8);
+                    gRandomSeed = m[6] | (m[7] << 8);
                 }
                 break;
             case 1:
@@ -1439,7 +1439,7 @@ void apply_single_received_owner_deltas(u8 *data) {
     s32 n = (data[1] - 6) / 5;
 
     for (i = 0; i < n; i++) {
-        u8 *f = D_0083BD60[p[0]];
+        u8 *f = gOfflineRoomPlayers[p[0]];
 
         f[0] = p[1];
         f[1] = p[2];

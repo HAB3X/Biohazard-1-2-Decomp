@@ -37,8 +37,8 @@ extern s16 gFrameCounter;
    Both games. */
 void clear_heap_checkpoints(void) {
     memset(gHeapCheckpoints, 0, sizeof(gHeapCheckpoints));
-    D_0023BB20 = 0;
-    D_0023BB24 = 0;
+    gHeapDeepestMark = 0;
+    gHeapMostUnderMark = 0;
 }
 
 /* Clears the session settings and the heap checkpoints.
@@ -64,8 +64,8 @@ void push_front_arena_checkpoint(u32 *mark) {
         }
     }
     flGetFrame(mark);
-    if (D_0023BB20 < i) {
-        D_0023BB20 = i;
+    if (gHeapDeepestMark < i) {
+        gHeapDeepestMark = i;
     }
     m->mark = mark;
 }
@@ -82,8 +82,8 @@ u32 alloc_front_arena_bytes(u32 size) {
         }
     }
     m->size += size;
-    if (D_0023BB24 < m->size) {
-        D_0023BB24 = m->size;
+    if (gHeapMostUnderMark < m->size) {
+        gHeapMostUnderMark = m->size;
     }
     return flAllocMemory(size);
 }
@@ -247,7 +247,7 @@ extern u32 gScreenWorkMem[];
 extern u32 D_003065FC[];
 extern u32 D_0030662C[];
 extern u32 D_0030663C[];
-extern u32 D_0030660C[];
+extern u32 gMsgPack[];
 extern u32 D_003065F8[];
 extern u32 D_00306640[];
 extern u32 gMainLoadBuffer[];
@@ -286,7 +286,7 @@ void allocate_game_system_memory(void) {
     D_003065FC[0] = alloc_small_arena_bytes(0x20000);
     D_0030662C[0] = alloc_small_arena_bytes(0x18000);
     D_0030663C[0] = alloc_small_arena_bytes(0x10000);
-    D_0030660C[0] = alloc_small_arena_bytes(0x10000);
+    gMsgPack[0] = alloc_small_arena_bytes(0x10000);
     D_003065F8[0] = alloc_small_arena_bytes(0x80000);
     D_00313830[0] = alloc_small_arena_bytes(0x10000);
     D_00306640[0] = alloc_small_arena_bytes(0x18000);

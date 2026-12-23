@@ -58,7 +58,7 @@ void mcsls_r0_start_init(void) {
    send window has no room.
    Both games. */
 void mcsls_r0_game_move(void) {
-    if (mcsls_w.t_que >= D_00239C90) {
+    if (mcsls_w.t_que >= kOneFifteenth) {
         if (mcsls_app_que_send() != 0) {
             mcsls_w.t_que = 0.0f;
         }
@@ -124,7 +124,7 @@ int mcsls_app_que_send(void) {
     if (mcsls_w.clock <= mcsls_w.sendFreeAt) {
         d = mcsls_w.sendFreeAt - mcsls_w.clock;
         mcsls_w.bytesOwed = (u32)(600.0f * d);
-        if (!(d <= D_00239C90)) {
+        if (!(d <= kOneFifteenth)) {
             return 0;
         }
     }

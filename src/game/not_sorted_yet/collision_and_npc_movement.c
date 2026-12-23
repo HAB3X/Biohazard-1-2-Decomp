@@ -52,8 +52,8 @@
 #include "enums/condition.h"
 #include "enums/actor_type.h"
 
-extern DrawObjFull *D_0023BDAC;     /* 0x1F0-byte objects in use */
-extern DrawObjFull *D_0023BDE8;     /* 0xC0-byte objects in use */
+extern DrawObjFull *gShotFirst;     /* 0x1F0-byte objects in use */
+extern DrawObjFull *gTaskFirst;     /* 0xC0-byte objects in use */
 
 typedef struct {
     u32 unk0;           /* cell width */
@@ -223,7 +223,7 @@ s32 Coll_CellTriangleBlocksSegment(CollTri **list, const f32 *from, const f32 *t
 void Actor_DrawSecondaryList(void) {
     DrawObjFull *o;
 
-    for (o = D_0023BDE8; o != NULL; o = o->next) {
+    for (o = gTaskFirst; o != NULL; o = o->next) {
         if ((o->active & o->visible) && o->draw != NULL) {
             o->draw(o);
         }
@@ -394,7 +394,7 @@ s32 Grid_ShortenSegment(const f32 *from,
     end = *(Vec3 *)to;
     *kind = 0;
     n = Coll_Grid0CellsOnSegment(from, &end.x, cells);
-    cells[n] = D_0070E6D0;
+    cells[n] = gObjectTriList;
     for (i = 0; i < n + 1; i++) {
         if (Coll_NearestTriangleHitInCell((CollTri **)cells[i], from, &end.x, &tmp.x, normal, mask, b, &k)) {
             r = 1;
@@ -470,7 +470,7 @@ s8 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 kind, s32 a, s32 *w
     s32 i;
 
     n = Coll_Grid0CellsOnSegment(from, to, cells);
-    cells[n] = D_0070E6D0;
+    cells[n] = gObjectTriList;
     for (i = 0; i < n + 1; i++) {
         if (Coll_CellTriangleBlocksSegment((CollTri **)cells[i], from, to, kind, a, which)) {
             return 1;
@@ -567,7 +567,7 @@ void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out) {
         *(Vec3f *)out = *(Vec3f *)to;
         return;
     }
-    if (D_0023BF48 != 0 && !(from[1] - gRoomGrid.y <= 50.0f) && Grid_GetCell((s32 *)&cell, from) == 1) {
+    if (gGridHasFloors != 0 && !(from[1] - gRoomGrid.y <= 50.0f) && Grid_GetCell((s32 *)&cell, from) == 1) {
         lift = 1;
         r = 20.0f;
     }
@@ -1237,7 +1237,7 @@ void Zone_CheckFloorSwitches(DrawObjFull *o) {
 void Shot_DrawAll(void) {
     DrawObjFull *o;
 
-    for (o = D_0023BDAC; o != NULL; o = o->next) {
+    for (o = gShotFirst; o != NULL; o = o->next) {
         if (o->active & o->visible) {
             o->draw(o);
         }

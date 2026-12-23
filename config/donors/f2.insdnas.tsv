@@ -1,10 +1,28 @@
-# Made by tools/donors.py at a060258ad (with game); do not edit. Again: python -I tools/donors.py --objects DIR (DIR: the workspace's tools/cross-match/compile.py output for mh2, mh1 and mhg). A score says where to look first, not that a port works.
+# Made by tools/donors.py at e05006189 (with game); do not edit. Again: python -I tools/donors.py --objects DIR (DIR: the workspace's tools/cross-match/compile.py output for mh2, mh1, mhg, dmc3, godhand and recvx). A score says where to look first, not that a port works.
 game	program	function	instructions	from	rank	donor	score	evidence
+f2	insdnas	func_006AF1D0	80	MH	1	MH2 mh2-decomp/src/sub_main/dnas_check.c:NetXfer_Step2	0.50	shape 1.00 (80/95 instructions)
+f2	insdnas	func_006AF1D0	80	MH	2	MH2 mh2-decomp/src/sub_main/dnas_check.c:NetXfer_Step	0.47	shape 0.95 (80/95 instructions)
+f2	insdnas	func_006AF1D0	80	MH	3	MH1 mh1-xbox/src/lobby/f/lb_ui.c:event_eat_rcpt	0.15	shape 0.09 (292/309 instructions); consts 1.00
+f2	insdnas	func_006AF1D0	80	MH	4	MH1 mh1-xbox/src/lobby/lb/lbui_nm.c:event_eat_rcpt	0.15	shape 0.09 (292/309 instructions); consts 1.00
+f2	insdnas	func_006AF1D0	80	MH	5	MH1 mh1-xbox/src/lobby/lb/lbuib.c:event_eat_rcpt	0.15	shape 0.09 (292/309 instructions); consts 1.00
+f2	insdnas	func_006AF1D0	80	Capcom	1	DMC3 dmc3-decomp/src/game/ui/UIDTitle_2.c:func_00326C40	0.16	shape 0.12 (103/107 instructions); consts 1.00
+f2	insdnas	func_006AF1D0	80	Capcom	2	DMC3 dmc3-decomp/src/game/ui/UIDMemoryCard.c:func_004E5F90	0.14	shape 0.08 (183/187 instructions); consts 1.00
+f2	insdnas	func_006AF1D0	80	Capcom	3	DMC3 dmc3-decomp/src/game/motion/Motion_2.c:func_001FB670	0.13	shape 0.05 (195/208 instructions); consts 1.00
+f2	insdnas	func_006AF1D0	80	Capcom	4	DMC3 dmc3-decomp/src/game/ui/UIDCustomSkill.c:func_0044A930	0.13	shape 0.05 (398/405 instructions); consts 1.00
+f2	insdnas	func_006AF1D0	80	Capcom	5	DMC3 dmc3-decomp/src/game/ui/UIDCustomGun.c:func_0047E350	0.12	shape 0.05 (336/344 instructions); consts 1.00
+f2	insdnas	func_006AF1D0	80	twin	1	f2:insdnas:func_006AF090	0.47	shape 0.95 (80 instructions)
+f2	insdnas	func_006AF1D0	80	twin	2	f1:main:plAMOCreateClayFromImage	0.10	shape 0.20 (63 instructions)
+f2	insdnas	func_006AF1D0	80	twin	3	f2:main:plAMOCreateClayFromImage	0.10	shape 0.20 (63 instructions)
 f2	insdnas	func_006AF5A8	223	MH	1	MH2 mh2-decomp/src/sub_main/kbd_convert.c:Kbd_ListCandidates	0.31	shape 0.02 (160/184 instructions); calls 1.00; consts 1.00
 f2	insdnas	func_006AF5A8	223	MH	2	MH2 mh2-decomp/src/lobby/portal_steps.c:Page_AllocObjs	0.21	shape 0.03 (71/79 instructions); calls 1.00
 f2	insdnas	func_006AF5A8	223	MH	3	MH1 mh1-xbox/src/lobby/f/lb_tu_browser.c:BsCacheInitialize	0.21	shape 0.02 (136/221 instructions); calls 1.00
 f2	insdnas	func_006AF5A8	223	MH	4	MH2 mh2-decomp/src/lobby/browser_frame.c:Browser_Init	0.21	shape 0.02 (294/407 instructions); calls 1.00
 f2	insdnas	func_006AF5A8	223	MH	5	MH2 mh2-decomp/src/lobby/item_shop.c:Shop_BuildStock	0.21	shape 0.02 (222/240 instructions); calls 1.00
+f2	insdnas	func_006AF5A8	223	Capcom	1	GH god-hand-decomp/src/cod/0038fe50.c:diff_38FE50	0.13	shape 0.06 (100 instructions); consts 1.00
+f2	insdnas	func_006AF5A8	223	Capcom	2	GH god-hand-decomp/src/cod/003b6a30.c:InitTimer	0.13	shape 0.05 (82/85 instructions); consts 1.00
+f2	insdnas	func_006AF5A8	223	Capcom	3	GH god-hand-decomp/src/cod/0039bb20.c:func_0039BB20	0.12	shape 0.04 (309/310 instructions); consts 1.00
+f2	insdnas	func_006AF5A8	223	Capcom	4	GH god-hand-decomp/src/cod/00150608.c:func_0028FF80	0.12	shape 0.03 (24 instructions); consts 1.00
+f2	insdnas	func_006AF5A8	223	Capcom	5	GH god-hand-decomp/src/cod/001e6780.c:func_001FF780	0.12	shape 0.03 (24 instructions); consts 1.00
 f2	insdnas	func_006AF5A8	223	twin	1	f1:main:ADXSJE_Start	0.23	shape 0.07 (73 instructions); calls 1.00
 f2	insdnas	func_006AF5A8	223	twin	2	f2:main:ADXSJE_Start	0.23	shape 0.07 (73 instructions); calls 1.00
 f2	insdnas	func_006AF5A8	223	twin	3	f2:insdnas:func_006AF398	0.23	shape 0.06 (131 instructions); calls 1.00

@@ -316,19 +316,19 @@ extern char *D_0023A0B8[1];
 extern char *D_0023A0BC[1];
 extern char *D_0023A0C0[1];
 extern s32 D_0023BA98;       /* frames sent */
-extern s32 D_0023BB0C;   /* everything muted */
+extern s32 gSoundMuted;   /* everything muted */
 extern s32 D_0023BB10;   /* streams created */
 extern u32 D_0023BB18[2]; /* sized, so it is addressed through $gp */
-extern s32 D_0023BB20;          /* deepest mark used */
-extern s32 D_0023BB24;          /* most memory taken under one mark */
+extern s32 gHeapDeepestMark;          /* deepest mark used */
+extern s32 gHeapMostUnderMark;          /* most memory taken under one mark */
 extern s32 D_0023BB2C;
 extern s32 gFrameCallbackCount;          /* per-frame callbacks registered (font.c) */
 extern void *D_0023BB50;
 extern f32 D_0023BB60;
 extern u32 D_0023BB68[2];       /* heap mark for the game */
-extern u16 D_0023BB9C; /* random seed (sounds, effects) */
+extern u16 gRandomSeed2; /* random seed (sounds, effects) */
 extern u16 D_0023BBA8;
-extern s32 D_0023BBB0;      /* UpdatePatch_LoadStep's answer (0: still working) */
+extern s32 gUpdatePatchResult;      /* UpdatePatch_LoadStep's answer (0: still working) */
 extern s32 D_0028216C[];
 extern s32 D_00282170[];
 extern u8 D_00294C80[];
@@ -374,13 +374,13 @@ extern AxisLine D_00216930[3];      /* the unit axes */
 extern TexRange D_00218DA0[], D_00218DA4[];
 extern Delims D_00239FA0;
 extern AdxStreamVol D_0029B064[];
-extern AdxStreamTarget D_0029B068[];
+extern AdxStreamTarget gStreamChannelTargets[];
 extern GameAreas D_003065D8;   /* addresses of the game's memory areas */
 extern DriveEntry D_01000008[]; /* DRIVE.DAT's entries once it is loaded at 0x01000000 */
 extern AdxStream gAdxStreams[3];
 extern HeapMark gHeapCheckpoints[8];
 
-extern sceCdCLOCK D_0023BB88;
+extern sceCdCLOCK gCdClock;
 extern s32 gAssetKeyBase; /* texture id base for the next loads */
 s32 flReleaseTextureHandle(u32 tex);
 s32 flReleasePaletteHandle(u32 pal);
@@ -391,7 +391,7 @@ s32 flPS2DmaWait(void);
 extern s32 flHeight; /* screen height */
 extern s32 flWidth; /* screen width */
 extern u32 flPs2FBA;
-extern s32 D_0029CC80[];
+extern s32 gDebugFont[];
 s32 init_audio_streams(void);
 extern char D_00231C80[];
 extern char D_00231CA0[];

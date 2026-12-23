@@ -24,6 +24,7 @@
 #include "game_items_item_actions_decls.h"
 #include "enums/item_id.h"
 #include "enums/actor_type.h"
+#include "item_actions_f2_decls.h"
 
 s32 Char_ItemActionBlocked(ActorD *a, u8 what);
 void ItemSlot_RemoveActor(s32 i);

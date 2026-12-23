@@ -7,8 +7,8 @@
 #include "menus_collection_types.h"
 
 s32 flReloadTexture(s32 n, s32 *handles);
-/* A menu's per-frame step: state D_005A4420[0] 0 runs dispatch_collection_state on it, 1 advances c[1]. */
-extern u8 D_005A4420[];
+/* A menu's per-frame step: state gCollectionMenuState[0] 0 runs dispatch_collection_state on it, 1 advances c[1]. */
+extern u8 gCollectionMenuState[];
 void clear_message_queue(void);
 extern u32 D_00305E54[][8]; /* gSystemSave.seen */
 extern RecordLine D_005A4080[];
@@ -57,7 +57,7 @@ char *decode_description_name(s32 n); /* a description's name */
 extern char D_005615C0[];
 /* Bit `bit` of player who's (-1: the first) two 256-bit sets. */
 extern u32 D_00305DF4[][8];
-extern s32 D_003063F8[]; /* buttons repeating */
+extern s32 gMenuPadRepeat[]; /* buttons repeating */
 extern u16 D_0055B2F0[]; /* per list: its entries */
 extern RecordPage D_005A4082[];
 void configure_stream_channel_level_ramp(s32 a, s32 b, s32 c);

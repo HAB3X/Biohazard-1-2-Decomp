@@ -25,9 +25,9 @@ void Movie_Destroy(void);
 s32 Movie_GetState(void);
 s32 request_stream_or_prior_transition(s32 a, s32 b, s32 c);
 void configure_stream_channel_level_ramp(s32 a, s32 b, s32 frames);
-extern s32 D_003063E8[];    /* menu controls: held */
+extern s32 gMenuPadHeld[];    /* menu controls: held */
 extern s32 gMenuPad[];      /* pressed */
-extern s32 D_003063F8[];    /* repeating */
+extern s32 gMenuPadRepeat[];    /* repeating */
 extern u8 D_002F88D1[];
 extern u32 gOptionsWorkMemory[];
 extern u8 gSaveJustLoaded[];

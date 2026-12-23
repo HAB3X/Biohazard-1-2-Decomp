@@ -14,7 +14,7 @@ extern u8 D_002F88B3[];
 void release_common_ui_keys_1_to_6(void);
 extern char D_005FEBF8[];
 s32 SaveNetFileBr(void);
-extern u8 D_006BF0E0[];
+extern u8 gFoundFriends[];
 extern char D_008B9120[];
 
 #endif

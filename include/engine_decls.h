@@ -10,7 +10,7 @@ extern u8 *D_0023BCD0;
 extern s32 D_0024AC1C;
 extern s32 D_0024ADC0;
 extern s32 D_0024B044;
-extern u16 D_003065E4[];
+extern u16 gOptionsFontTbp[];
 extern u32 D_0030662C[];
 extern MotionSet D_004B7BA0;
 extern MotionSet D_004B9AF0;

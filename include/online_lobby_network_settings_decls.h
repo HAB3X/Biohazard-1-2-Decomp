@@ -5,6 +5,7 @@
 #include "common.h"
 #include "netwk_yn.h"
 
+s32 Yn_NetcnfMenuMove(void);
 extern s32 D_0023C228;
 extern s32 D_0023C22C;
 extern u8 D_0035EF00[];
@@ -143,7 +144,7 @@ extern char D_005FDD78[]; /* two strings joined: a device's vendor and product *
 s32 sceNetcnfifConvAuthname(char *src, char *dst, s32 len);
 extern char D_005FDDC0[]; /* "%d" */
 extern char D_005FDDC8[]; /* shown for an entry without a name: "not set" */
-extern s8 D_005EC830[];
+extern s8 gNetSettingsMsgLineCounts[];
 extern char D_005FB9F0[]; /* shown for an unset field */
 extern s8 D_005ECAC0[];
 extern f32 D_00239EB0; /* pi, kept as data in small data */

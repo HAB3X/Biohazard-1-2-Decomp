@@ -997,7 +997,7 @@ void CharChoice_Build(u8 *w) {
         if (gSystemSave.unkC[i >> 5] & (1 << (i % 32))) {
             v->e[n].kind = 1;
             v->e[n].sub = 0;
-            v->e[n].id = D_00358F00[i].id + 1;
+            v->e[n].id = gNpcIdRecords[i].id + 1;
             n++;
         }
     }
@@ -1010,11 +1010,11 @@ s32 lookup_id_to_index(s32 id) {
     s32 i = 0;
 
     for (;;) {
-        if (D_00358F00[i].id == 999) {
+        if (gNpcIdRecords[i].id == 999) {
             i = -1;
             break;
         }
-        if (id - 1 == D_00358F00[i].id) {
+        if (id - 1 == gNpcIdRecords[i].id) {
             break;
         }
         i++;

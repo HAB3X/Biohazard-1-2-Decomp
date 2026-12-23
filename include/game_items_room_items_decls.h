@@ -15,7 +15,7 @@ void *ItemSlot_MakeActor(ItemSlot *e);
 rotation) until all are done; a carried one shows its holder's pose when it aims. */
 extern RoomObjModel D_0039A3D0;
 void ItemActor_Update(ItemObj *o);
-extern s32 D_0023BE5C; /* items placed */
+extern s32 gItemSlotsUsed; /* items placed */
 extern s16 D_0023BF6C; /* item types */
 extern char D_00709810[]; /* "%s/item%03d%02d.tbl" */
 extern char D_00709830[]; /* "data/rom/scene/item_set" */

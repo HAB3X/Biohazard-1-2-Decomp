@@ -90,7 +90,7 @@ s32 DrawCb_AddByDepth(void *fn, void *arg, s32 depth) {
     e->fn = (void (*)(DrawCb *))fn;
     e->arg = arg;
     e->depth = depth;
-    e->pos[2] = D_00239CD0;
+    e->pos[2] = kOneTenth;
     plplAdd((u32 *)e, &gDrawCallbackBuckets[0x9F - depth]);
     return depth;
 }

@@ -8,7 +8,7 @@
 extern u8 D_00320A42[];
 extern u16 D_00320A44[];
 extern u8 gMovieWork[0x98];
-extern f32 D_00239CD4; /* 2 pi / 65536 */
+extern f32 kAngleToRadians; /* 2 pi / 65536 */
 void clear_frame_callbacks(void);
 
 #endif

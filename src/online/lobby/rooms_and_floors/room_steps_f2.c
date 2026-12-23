@@ -110,7 +110,7 @@ void Room_EnterScreen(void) {
     D_0062E76C[0] = 0x3C;
     D_0062E770[0] = 0x14;
     D_0062E680[0] = 1;
-    D_0062EB80[0] = 0;
+    gRoomRestTime[0] = 0;
     D_0062E767[0] = 0;
     n = gLobbyFloor[0];
     cnLBS_Read_RoomMemberList(n, handle_room_member_slots_answer);
@@ -364,7 +364,7 @@ void Room_RequestLists(void) {
     D_0062E76C[0] = 0x3C;
     D_0062E770[0] = 0x14;
     D_0062E682[0] = 0;
-    D_0062EB80[0] = 0;
+    gRoomRestTime[0] = 0;
     D_0062E767[0] = 0;
     n = gLobbyFloor[0];
     cnLBS_Read_RoomMemberList(n, RoomMembers_TakeAllRooms);

@@ -47,7 +47,8 @@ ELF = {"f1": "SLPM_654.28", "f2": "SLPM_656.92"}
 GAME_OF_ELF = {e: g for g, e in ELF.items()}
 ADDRESS = re.compile(r"(func|D|jtbl)_([0-9A-F]{6,8})")
 WORD = re.compile(r"[A-Za-z_]\w*")
-LITERAL = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'')
+# a comment, or a literal: a comment's apostrophes (D_0023BDE8's list) start no character literal
+COMMENT_OR_LITERAL = re.compile(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', re.S)
 FILE_NAME_AFTER = re.compile(r"\.(?:c|h|s|inc|md|txt|tsv|yaml|json|o)\b")
 CONDITIONAL = re.compile(r"^[ \t]*#[ \t]*(if|ifdef|ifndef|elif|else|endif)\b(.*)$")
 ENTRY = re.compile(r"^(\w+)( = 0x[0-9A-Fa-f]+;)(.*)$")
@@ -287,7 +288,8 @@ class Tree:
         return out
 
     def _words(self, rel, text, wanted):
-        masked = LITERAL.sub(lambda m: " " * len(m[0]), text) if rel.endswith((".c", ".h", ".s", ".inc")) else text
+        masked = COMMENT_OR_LITERAL.sub(lambda m: m[0] if m[0].startswith("/") else " " * len(m[0]), text) \
+            if rel.endswith((".c", ".h", ".s", ".inc")) else text
         kind = list_kind(rel)
         if kind:
             game, program, shared = kind

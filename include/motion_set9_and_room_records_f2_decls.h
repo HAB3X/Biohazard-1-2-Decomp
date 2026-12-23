@@ -9,4 +9,6 @@ void func_005A8A90(void);
 extern Tbl8 D_007198F0;
 s32 start_object_stream();
 
+s32 Enemy_ApplyHitDamage(Thing *t, void *src, s16 cap);
+
 #endif

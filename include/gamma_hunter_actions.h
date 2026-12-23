@@ -9,16 +9,13 @@
 #include "object.h"
 #include "vu0.h"
 #include "enemy_knock.h"
+#include "game_enemies_gamma_hunter_types.h"
 
 typedef union GammaMotionPair {
     s32 m[2][2];
     u128 q;
 } GammaMotionPair;
 
-typedef struct {
-    u8 pad0[3328];
-    f32 savedFloorY;    /* 0xD00: last valid ground floor height */
-} GammaHunterView;
 
 extern f32 kTwoPi;
 extern Vec4f *D_0023AB70[];
@@ -62,10 +59,6 @@ void GammaHunter_UpdateWaterFloor(Thing *t);
 void GammaHunter_WalkRoute(Thing *t);
 void GammaHunter_ChaseTarget(Thing *t);
 void GammaHunter_FinishFall(Thing *t);
-typedef struct {
-    u8 pad0[0xD04];
-    f32 pullVel[3];     /* 0xD04 */
-} GammaPullView;
 
 extern u8 D_0023A830[8];
 extern Vec3 D_006D6320;

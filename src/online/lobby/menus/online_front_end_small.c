@@ -105,7 +105,7 @@ typedef struct MenuTask {
     s32 unk34;
     u8 pad38[BY_GAME(0x14, 0x1C)];
 } MenuTask;
-extern MenuTask D_00639AF0[];
+extern MenuTask gOverlayCallbacks[];
 char D_005ED800[] = "data/rom/netwk/biodic.dic";
 s32 gfx_decode_image_dispatch(char *, s32, s32, s32);
 void release_char_motion_record(void *);
@@ -448,9 +448,9 @@ void PlazaList_RunTask(NetFrontWork *w) {
         ClassInfo_by39[0] = 0;
         gLobbyArea[0] = 0;
         gLobbyFloor[0] = 0;
-        memset(D_0062DA00, 0, 2 * sizeof(NetPlazaInfo));
+        memset(gPlazaList, 0, 2 * sizeof(NetPlazaInfo));
         for (i = 1; i >= 0; i--) {
-            ((NetPlazaInfo *)D_0062DA00)[i].status = 0;
+            ((NetPlazaInfo *)gPlazaList)[i].status = 0;
         }
         w->step2++;
         Movie_PlaySmallLoop();
@@ -491,9 +491,9 @@ void PlazaList_OnAnswer(NetResult res) {
 
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == 3 && res.val != 2) {
         if (res.val == 0) {
-            Cnet_GetPlazaCount(D_0062DCBA);
-            for (i = 0; i < D_0062DCBA[0]; i++) {
-                u8 *e = D_0062DA00 + i * 0x15C;
+            Cnet_GetPlazaCount(gPlazaCount);
+            for (i = 0; i < gPlazaCount[0]; i++) {
+                u8 *e = gPlazaList + i * 0x15C;
 
                 *(u16 *)e = i + 1;
                 cnLBS_Get_PlazaStatus(i + 1, e + 0xE);
@@ -582,7 +582,7 @@ void PersonalData_Run(NetFrontWork *w) {
 #ifdef VERSION_F2
             D_0062E237[0] = 0;
 #endif
-            D_0064A810 = D_008B59E0;
+            D_0064A810 = gPersonalData;
             memset(gBrowserStartUrl, 0, 0x100);
             strcpy(gBrowserStartUrl, D_005ED4F0);
             w->unk963 = 0;
@@ -600,10 +600,10 @@ void PersonalData_Run(NetFrontWork *w) {
         }
         break;
     case 3:
-        if (memcmp(&D_0064A810, &D_008B59E0, sizeof(NetPersonalData)) != 0) {
+        if (memcmp(&D_0064A810, &gPersonalData, sizeof(NetPersonalData)) != 0) {
             start_request_timeout();
             w->step++;
-            cnLBS_RegistPersonalData(&D_008B59E0, FrontEnd_OnAnswerStep8);
+            cnLBS_RegistPersonalData(&gPersonalData, FrontEnd_OnAnswerStep8);
         } else {
             w->step = 8;
         }
@@ -2385,23 +2385,23 @@ s32 Menu_MoveListCursor(s8 *top, u8 *row, u8 count, s32 lines, s32 mode) {
     s32 n;
 
     if (input_pressed(0x10001) != 0) {
-        D_0023C040 = 0x14;
+        gListCursorDelay = 0x14;
         goto up;
     }
     if (input_pressed(0x20002) != 0) {
-        D_0023C040 = 0x14;
+        gListCursorDelay = 0x14;
         goto down;
     }
-    if (D_0023C040 != 0) {
-        D_0023C040--;
+    if (gListCursorDelay != 0) {
+        gListCursorDelay--;
         return 0;
     }
     if (test_requested_held_menu_input_mask(0x10001) != 0) {
-        D_0023C040 = 5;
+        gListCursorDelay = 5;
         goto up;
     }
     if (test_requested_held_menu_input_mask(0x20002) != 0) {
-        D_0023C040 = 5;
+        gListCursorDelay = 5;
         goto down;
     }
     return 0;
@@ -2472,23 +2472,23 @@ s32 Menu_MoveListCursor(s8 *top, u8 *row, s32 count, s32 lines) {
     s32 last;
 
     if (input_pressed(0x10001) != 0) {
-        D_0023C040 = 0x14;
+        gListCursorDelay = 0x14;
         goto up;
     }
     if (input_pressed(0x20002) != 0) {
-        D_0023C040 = 0x14;
+        gListCursorDelay = 0x14;
         goto down;
     }
-    if (D_0023C040 != 0) {
-        D_0023C040--;
+    if (gListCursorDelay != 0) {
+        gListCursorDelay--;
         return 0;
     }
     if (test_requested_held_menu_input_mask(0x10001) != 0) {
-        D_0023C040 = 5;
+        gListCursorDelay = 5;
         goto up;
     }
     if (test_requested_held_menu_input_mask(0x20002) != 0) {
-        D_0023C040 = 5;
+        gListCursorDelay = 5;
         goto down;
     }
     return 0;
@@ -3968,7 +3968,7 @@ void clear_overlay_callback_pool(void) {
     D_0062E237[0] = 1;
 #endif
     D_0062E66D[0] = -1;
-    memset(D_00639AF0, 0, BY_GAME(0x1300, 0x1500));
+    memset(gOverlayCallbacks, 0, BY_GAME(0x1300, 0x1500));
 }
 
 /* Marks the first unused slot of the 64-entry overlay callback pool as used and returns it, or null when the pool
@@ -3978,11 +3978,11 @@ u8 *allocate_first_free_overlay_callback(void) {
     s32 i;
 
     for (i = 0; i < 64; i++) {
-        if (D_00639AF0[i].active == 0) {
-            D_00639AF0[i].active = 1;
-            D_00639AF0[i].unk34 = -0x3A;
-            D_00639AF0[i].unk2C = -1;
-            return (u8 *)&D_00639AF0[i];
+        if (gOverlayCallbacks[i].active == 0) {
+            gOverlayCallbacks[i].active = 1;
+            gOverlayCallbacks[i].unk34 = -0x3A;
+            gOverlayCallbacks[i].unk2C = -1;
+            return (u8 *)&gOverlayCallbacks[i];
         }
     }
     return 0;
@@ -3998,7 +3998,7 @@ void release_overlay_callback_record(void *p) {
    File 1 JP/US + File 2 only. */
 void invoke_overlay_callbacks(void) {
     s32 i;
-    MenuTask *t = D_00639AF0;
+    MenuTask *t = gOverlayCallbacks;
 
     for (i = 0; i < 64; i++, t++) {
         if (t->active && t->fn != NULL) {
@@ -4056,12 +4056,12 @@ void draw_overlay_pool_and_avatars(void) {
     if (*(u8 *)D_0062E237 != 0) {
         draw_two_overlay_chains();
     }
-    for (t = D_00639AF0, i = 0; i < 64; i++, t++) {
+    for (t = gOverlayCallbacks, i = 0; i < 64; i++, t++) {
         if ((t->active & t->shown) && t->layer == 1) {
             draw_overlay_rectangles(t);
         }
     }
-    for (u = D_00639AF0, k = 0; k < 64; k++, u++) {
+    for (u = gOverlayCallbacks, k = 0; k < 64; k++, u++) {
         if ((u->active & u->shown) && u->layer == 0) {
             draw_overlay_rectangles(u);
         }
@@ -4069,7 +4069,7 @@ void draw_overlay_pool_and_avatars(void) {
     if (D_0062EBA8[0] != 0) {
         draw_black_overlay_chain();
     }
-    for (v = D_00639AF0, m = 0; m < 64; m++, v++) {
+    for (v = gOverlayCallbacks, m = 0; m < 64; m++, v++) {
         if ((v->active & v->shown) && v->layer == 2) {
             draw_overlay_rectangles(v);
         }
@@ -4096,7 +4096,7 @@ void draw_overlay_pool_and_avatars(void) {
     begin_render_pass_once();
     flSetRenderState(0x6C, 1);
     flSetRenderState(0x63, 0x10000);
-    for (t = D_00639AF0, i = 0; i < 64; i++, t++) {
+    for (t = gOverlayCallbacks, i = 0; i < 64; i++, t++) {
         if ((t->active & t->shown) && t->layer != 0) {
             draw_overlay_rectangles(t);
         }
@@ -4105,7 +4105,7 @@ void draw_overlay_pool_and_avatars(void) {
     flSetRenderState(0x6C, 1);
     Sprite2D_FillScreenRect(0, 0);
     flSetRenderState(0x63, 0x10000);
-    for (u = D_00639AF0, k = 0; k < 64; k++, u++) {
+    for (u = gOverlayCallbacks, k = 0; k < 64; k++, u++) {
         if ((u->active & u->shown) && u->layer == 0) {
             draw_overlay_rectangles(u);
         }
@@ -4416,7 +4416,7 @@ void LobbyAvatars_ReleaseMotions(void) {
     s8 i;
 
     for (i = 0; i < 8; i++) {
-        release_char_motion_record(D_0063ADF0[i]);
+        release_char_motion_record(gAvatarMotions[i]);
     }
     flCompact();
 }
@@ -4468,11 +4468,11 @@ void load_mp80_motion_table(u8 *w) {
     sprintf(name, D_005ED8C0, w[0xB98]);
     r = gfx_decode_image_dispatch(name, (s32)s, 1, 0);
     if (r != 0) {
-        release_char_motion_record(D_0063ADF0[w[3]]);
+        release_char_motion_record(gAvatarMotions[w[3]]);
         flCompact();
-        D_0063ADF0[w[3]][0] = s[0];
-        D_0063ADF0[w[3]][1] = s[1];
-        decode_motion_groups_20(s, D_0063ADF0[w[3]], s + 2, r, 2);
+        gAvatarMotions[w[3]][0] = s[0];
+        gAvatarMotions[w[3]][1] = s[1];
+        decode_motion_groups_20(s, gAvatarMotions[w[3]], s + 2, r, 2);
     }
 }
 
@@ -5701,11 +5701,11 @@ void ServerMessage_BlockOnScreens(void) {
     }
 }
 
-/* The answer to a request: sets D_0062E776 to 1 and reads the server's message.
+/* The answer to a request: sets gServerNoticeFlag to 1 and reads the server's message.
    File 1 JP/US + File 2 only. */
 void flag_server_notice_1(CNET_RES res) {
     if (gNetFront[0] != 6) {
-        D_0062E776[0] = 1;
+        gServerNoticeFlag[0] = 1;
         cnLBS_Get_ServerMessage(gNetFrontServerMessage);
     }
 }
@@ -5738,11 +5738,11 @@ void mark_mode5_notice_state2(CNET_RES res) {
     }
 }
 
-/* The answer to a request: sets D_0062E776 to 2 and reads the server's message.
+/* The answer to a request: sets gServerNoticeFlag to 2 and reads the server's message.
    File 1 JP/US + File 2 only. */
 void flag_server_notice_2(CNET_RES res) {
     if (gNetFront[0] != 6) {
-        D_0062E776[0] = 2;
+        gServerNoticeFlag[0] = 2;
         cnLBS_Get_ServerMessage(gNetFrontServerMessage);
     }
 }
@@ -5753,7 +5753,7 @@ void store_plaza_joined_users(void) {
     u16 n;
 
     cnetGet_Room_LastRecvNumber(&n);
-    Lobby_ReadPlazaJoinedUsers(n, D_0062DA00 + (n - 1) * 0x15C + 2);
+    Lobby_ReadPlazaJoinedUsers(n, gPlazaList + (n - 1) * 0x15C + 2);
 }
 
 /* Stores the joined-users record of the room just received in the lobby list.
@@ -5762,7 +5762,7 @@ void store_lobby_joined_users(void) {
     u16 n;
 
     cnetGet_Room_LastRecvNumber(&n);
-    Lobby_ReadLobbyJoinedUsers(n, D_0062BED0 + (n - 1) * 0x15C + 2);
+    Lobby_ReadLobbyJoinedUsers(n, gLobbyList + (n - 1) * 0x15C + 2);
 }
 
 /* Stores the name of the room just received in its PlazaInfo entry.
@@ -5968,10 +5968,10 @@ void FrontEnd_OnAnswerSubStepOr7(CNET_RES res) {
     }
 }
 
-/* Calls Cnet_GetAnnexPlayerCount with D_006294A2.
+/* Calls Cnet_GetAnnexPlayerCount with gAnnexPlayerCount.
    File 1 JP/US only. */
 void Annex_ReadPlayerCount(void) {
-    Cnet_GetAnnexPlayerCount(D_006294A2);
+    Cnet_GetAnnexPlayerCount(gAnnexPlayerCount);
 }
 
 void LobbyRecord_CopyPersonal(void *);
@@ -6156,7 +6156,7 @@ s32 wait_request_or_leave(void) {
 /* The record of a finished match that the lobby server asks for: played when there is a stored time, the stage
    numbers, the session's name, the memory card error and, for the other players in the four shop slots (not this
    player's ID), each one's character slot (+8 for a second costume, with the costume's base slot looked up in
-   D_00358F00, which ends at 999), whether that slot is in use, ID and handle. */
+   gNpcIdRecords, which ends at 999), whether that slot is in use, ID and handle. */
 typedef struct BattleResult {
     u8 played;
     s8 unk1;
@@ -6184,7 +6184,7 @@ typedef struct ResultScreen {
     u8 padE[0x42B];
     u8 unk439;
 } ResultScreen;
-extern SlotMap D_00358F00[];
+extern SlotMap gNpcIdRecords[];
 extern u8 D_008B9110[], D_008B9120[];
 extern s8 D_008B90AA[], D_008B90AB[];
 extern u8 D_008B90A7[];
@@ -6236,11 +6236,11 @@ void record_battle_result(ResultScreen *w) {
                 r.slot[n] += 8;
                 k = 0;
                 while (1) {
-                    if (D_00358F00[k].from == 999) {
+                    if (gNpcIdRecords[k].from == 999) {
                         break;
                     }
-                    if (a - 1 == D_00358F00[k].from) {
-                        a = D_00358F00[k].to;
+                    if (a - 1 == gNpcIdRecords[k].from) {
+                        a = gNpcIdRecords[k].to;
                         break;
                     }
                     k++;

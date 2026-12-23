@@ -11,7 +11,7 @@ s32 Enemy30_OnHit(Enemy *t);
 
 extern Vec3 D_006DADE0;
 extern Vec3 D_006DADF0;
-extern f32 D_00239DFC;
+extern f32 kOnePointTwo;
 extern void (*D_006DAD20[])(Thing *t);
 extern void (*D_006DAD08[])(Thing *t);
 void choose_approach_or_contact_step(Thing *t);

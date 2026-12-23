@@ -931,3 +931,7 @@ gShopPoints = 0x00311D34;
 gCollectionFlags = 0x0031313C;
 // src: BEHAVIOUR start_scene_music sets 2, start_recorded_scene 1; wait_scene_stream_ready and finish_scene_when_movie_ends switch on it (read-names)
 gSceneMusicState = 0x0024B084;
+// src: BEHAVIOUR File 2's f32 2 pi / 65536 (0x38C90FDB in the disc's data): Angle_Sin16F2 and Angle_Cos16F2 turn a 16-bit angle into radians with it (read-names)
+kAngleToRadians = 0x00249134;
+// src: BEHAVIOUR File 2: 0x140 bytes kept at 0x8390 of the save block (load_save_sections_from_block, store_save_sections_to_block); build_save_summary_text reads it (read-names)
+gExtraSaveBlock = 0x003164D0;

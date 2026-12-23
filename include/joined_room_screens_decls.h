@@ -15,7 +15,7 @@ void Room_TakeRulesAnswer();
 s32 run_chat_line(void);
 s32 open_chat_line_on_key(void);
 void PlayRecord_FillPage();
-void func_005B40E0();
+void RoomPropertyOff_OnResult();
 void Room_TakeLeaveAnswer();
 void handle_timing_value_answer();
 int cnLBS_MatchStart(void);

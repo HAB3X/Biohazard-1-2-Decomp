@@ -22,7 +22,11 @@ extern int strcmp(const char *, const char *);
 
 #ifdef NON_MATCHING /* sceNetcnfifLoadEntryAuto: 42 words off (same length), registers: the game spills found where this
    spills match. Two nested do while (0) round the load call give the game's code by raising match's use count, but
-   nothing shows the original had them (the trick came with the Syphon Filter donor) */
+   nothing shows the original had them (the trick came with the Syphon Filter donor).
+   ng-C (23 Dec): the dead `cnt = 0;` store and its `cnt` copy of n1 are gone (no proof the original had them): 28
+   aligned differences, 21 with them. The original keeps `found` on the stack and `match` in fp (here the other way).
+   Tried: the mode compare as if/else (32) or inside strcmp's argument (98), one count variable for both lists (174),
+   n2's value in n1 (71). The exit structure is right: 18 free calls in both. */
 // src: SYPHON src/lib/func_0027C7B8.c sceNetcnfifLoadEntryAuto
 int sceNetcnfifLoadEntryAuto(const char *path, unsigned int flags, const char *name, const char *dst) {
     McRes res;
@@ -38,7 +42,6 @@ int sceNetcnfifLoadEntryAuto(const char *path, unsigned int flags, const char *n
     int n2;
     int i;
     int r;
-    int cnt;
 
     mode = flags & 0xFFFF;
     opts = flags & 0xFFFF0000;
@@ -61,12 +64,11 @@ int sceNetcnfifLoadEntryAuto(const char *path, unsigned int flags, const char *n
     n1 = res.result;
     if (n1 <= 0)
         { Libc_Free(list1); Libc_Free(list2); return -1; }
-    cnt = n1;
-    list1 = Libc_Memalign(0x40, cnt * sizeof(McEnt));
+    list1 = Libc_Memalign(0x40, n1 * sizeof(McEnt));
     if (list1 == 0)
         { Libc_Free(list1); Libc_Free(list2); return -2; }
     FlushCache(0);
-    sceNetcnfifGetList(path, mode, list1, cnt);
+    sceNetcnfifGetList(path, mode, list1, n1);
     while (sceNetcnfifSync(block))
         ;
     sceNetcnfifGetResult(&res);
@@ -79,8 +81,6 @@ int sceNetcnfifLoadEntryAuto(const char *path, unsigned int flags, const char *n
             break;
         }
     }
-    /* dead store: keeps cnt's CSE copy of n1 alive in its own register */
-    cnt = 0;
     if (found == 0)
         { Libc_Free(list1); Libc_Free(list2); return -8; }
     sceNetcnfifGetCount(path, 0);

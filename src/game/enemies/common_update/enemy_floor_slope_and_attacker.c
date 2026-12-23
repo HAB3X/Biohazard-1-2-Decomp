@@ -28,7 +28,7 @@
 
 
 extern u16 D_0023AC80[2];       /* the slope's headings: across, then down */
-extern Actor1F0View D_003BD5B0[];
+extern Actor1F0View gShots[];
 extern ActorC0View D_003E6A30[];
 extern u8 D_006F7B20[];         /* per enemy type: seconds it holds on to who hit it */
 void Char_MoveCollSphere(Thing *t);
@@ -215,8 +215,8 @@ void *Enemy_FindAttacker(Thing *t) {
         }
         break;
     case 9:
-        if (D_003BD5B0[t->hitterOwnerIndex].active != 0) {
-            p = &D_003BD5B0[t->hitterOwnerIndex];
+        if (gShots[t->hitterOwnerIndex].active != 0) {
+            p = &gShots[t->hitterOwnerIndex];
         }
         break;
     case 5:
@@ -242,8 +242,8 @@ void *Enemy_FindAttacker(Thing *t) {
             }
             break;
         case 9:
-            if (D_003BD5B0[t->hitterIndex].active != 0) {
-                p = &D_003BD5B0[t->hitterIndex];
+            if (gShots[t->hitterIndex].active != 0) {
+                p = &gShots[t->hitterIndex];
             }
             break;
         case 5:

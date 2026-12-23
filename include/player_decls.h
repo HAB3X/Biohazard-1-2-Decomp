@@ -117,7 +117,6 @@ void Task_HideTakenItem(HandTask *t);
 #ifdef VERSION_F2
 /* File 2's own versions of three helpers Player_Step calls (two still assembly). */
 void func_005C8A00(DrawObjFull *o);
-s32 func_00638F60(DrawObjFull *o, u8 act, u8 step);
 void Char_PeriodicSync(DrawObjFull *o);
 #endif
 

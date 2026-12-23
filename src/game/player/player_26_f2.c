@@ -896,7 +896,7 @@ s32 Char_StartDowned(DrawObjFull *t) {
 /* Once every 30 frames, sends our character's state (message 2) to the others when func_00638BB0 asks for it.
    File 2 only. */
 void Char_PeriodicSync(DrawObjFull *t) {
-    if (gGame.unk28 == 0) {
+    if (gGame.msgPlaying == 0) {
         if (gGame.timeF % 30 == 0) {
             if (t->kind == gGame.playerNo) {
                 if (func_00638BB0(t) != 0) {

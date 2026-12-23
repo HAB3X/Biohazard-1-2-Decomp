@@ -37,7 +37,7 @@ void func_005AB530(void) {
     NetFront_ResetBackground((u8 *)gNetFront);
     gLobbyArea[0] = 0;
     gLobbyFloor[0] = 0;
-    memset(D_0062BED0, 0, 0x1B30);
+    memset(gLobbyList, 0, 0x1B30);
     memset(gLobbySelection, 0, 0x20);
 }
 #endif
@@ -520,14 +520,14 @@ void Room_Make(NetFrontWork *w) {
         for (i = 0; i < D_005FFF94[0]; i++) {
             make.pick[i] = gNetAreaList[i].cur;
         }
-        create_slot_sm_arm(&make, func_005AF9F0);
+        create_slot_sm_arm(&make, RoomSettings_OnResult);
         break;
     case 4:
         start_request_timeout();
         w->awaitedRequest = 0xD;
         attr = D_003065A1[0] == 2 ? 0x20000 : 0x10000;
         attr |= D_00306645[0] << 20;
-        cnLBS_Set_RoomProperty(attr | w->unk6, (int)func_005AFA40);
+        cnLBS_Set_RoomProperty(attr | w->unk6, (int)RoomAttributes_OnResult);
         w->step3 = 5;
         break;
     case 6:
@@ -810,17 +810,17 @@ void CharChoice_Run(NetFrontWork *w) {
 }
 #endif
 
-/* the id table D_00358F00 ends with id 999; ids there are stored minus 1
+/* the id table gNpcIdRecords ends with id 999; ids there are stored minus 1
    File 1 JP/US + File 2 only. */
 s32 lookup_id_to_byte(s32 id) {
     s32 i = 0;
 
     for (;;) {
-        if (D_00358F00[i].id == 999) {
+        if (gNpcIdRecords[i].id == 999) {
             return 999;
         }
-        if (id - 1 == D_00358F00[i].id) {
-            return D_00358F00[i].val;
+        if (id - 1 == gNpcIdRecords[i].id) {
+            return gNpcIdRecords[i].val;
         }
         i++;
     }

@@ -27,7 +27,7 @@ typedef struct {
     };
     s8 unk20[7];        /* 0x20: (indexed by unk27) the player-id table to use */
     s8 unk27;           /* 0x27 */
-    s8 unk28;           /* 0x28 */
+    s8 msgPlaying;      /* 0x28: a message (scripted cutscene) plays: Msg_BeginNext sets it, MsgPlay_End clears it */
     s8 unk29;           /* 0x29 */
     u8 unk2A;
     s8 unk2B;           /* 0x2B: the characters are set up already */
@@ -62,7 +62,7 @@ typedef struct {
     u8 unkA0;                        /* 0xA0 / 0xA0 */
     u8 unkA1[5];        /* 0xA1: per player, its voice bank (character kind + 1; 0: none) */
     s8 unkA6;           /* 0xA6 */
-    s8 unkA7;           /* 0xA7 */
+    s8 ownCharOut;      /* 0xA7: our character is out (collapsed or gone): ScenarioEnd_Countdown fades out and ends */
     u8 unkA8[2];
     s8 unkAA;                        /* 0xAA / 0xAA */
     u8 unkAB[1];

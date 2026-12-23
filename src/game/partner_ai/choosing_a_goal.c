@@ -676,7 +676,7 @@ void func_00822520(DrawObjFull *obj) {
     if (obj->room == other->room && obj->unk1088 == 0) {
         if (other->unk1088 != 0) {
             obj->unk1081 = 2;
-        } else if (!(D_00386110[obj->kind][me->kind].dist <= D_00386110[other->kind][me->kind].dist)) {
+        } else if (!(gCharRelations[obj->kind][me->kind].dist <= gCharRelations[other->kind][me->kind].dist)) {
             obj->unk1081 = 1;
         }
     }
@@ -700,7 +700,7 @@ void func_00822520(DrawObjFull *obj) {
     if (me->status & 8) {
         p->c0[0] = 0x32;
     }
-    if (D_00386110[obj->kind][me->kind].dist < 1500 && obj->unk1086 == 0 && me->unk1082 != 0) {
+    if (gCharRelations[obj->kind][me->kind].dist < 1500 && obj->unk1086 == 0 && me->unk1082 != 0) {
         switch (me->unk1075) {
         case 1:
             if (!(obj->status & 8)) {
@@ -994,7 +994,7 @@ void func_00822520(DrawObjFull *obj) {
     if (obj->room == other->room && obj->unk1088 == 0) {
         if (other->unk1088 != 0) {
             obj->unk1081 = 2;
-        } else if (!(D_00386110[obj->kind][me->kind].dist <= D_00386110[other->kind][me->kind].dist)) {
+        } else if (!(gCharRelations[obj->kind][me->kind].dist <= gCharRelations[other->kind][me->kind].dist)) {
             obj->unk1081 = 1;
         }
     }
@@ -1018,7 +1018,7 @@ void func_00822520(DrawObjFull *obj) {
     if (me->status & 8) {
         obj->weightsItem[0] = 0x32;
     }
-    if (D_00386110[obj->kind][me->kind].dist < 1000.0f && obj->unk1086 == 0 && me->unk1082 != 0) {
+    if (gCharRelations[obj->kind][me->kind].dist < 1000.0f && obj->unk1086 == 0 && me->unk1082 != 0) {
         switch (me->unk1075) {
         case 1:
             if (!(obj->status & 8)) {

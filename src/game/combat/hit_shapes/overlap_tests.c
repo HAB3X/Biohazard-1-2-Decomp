@@ -26,7 +26,7 @@ s32 test_sphere_overlap(const f32 *centerA, const f32 *centerB, f32 radiusA, f32
     s32 result = 0;
 
     if (distance <= reach) {
-        if (distance > D_00239E88) {
+        if (distance > kEpsilon) {
             Vec3_Sub(away, centerA, centerB);
             Vec3_Scale(push, away, (reach - distance) / distance);
         } else {
@@ -48,7 +48,7 @@ u8 test_sphere_overlap(f32 radiusA, f32 radiusB, f32 *centerA, f32 *centerB, f32
     f32 reach = radiusA + radiusB;
 
     if (distance <= reach) {
-        if (distance > D_00239E88) {
+        if (distance > kEpsilon) {
             Vec3_Sub(away, centerA, centerB);
             Vec3_Scale(push, away, (reach - distance) / distance);
         } else {
@@ -159,12 +159,12 @@ u8 test_capsule_capsule_overlap(HitShape *a, HitShape *b, f32 *push) {
 
     reach = a->radius + b->radius;
     lengthA = 2.0f * (a->boundRadius - a->radius);
-    if (lengthA < D_00239E88) {
-        lengthA = D_00239E88;
+    if (lengthA < kEpsilon) {
+        lengthA = kEpsilon;
     }
     lengthB = 2.0f * (b->boundRadius - b->radius);
-    if (lengthB < D_00239E88) {
-        lengthB = D_00239E88;
+    if (lengthB < kEpsilon) {
+        lengthB = kEpsilon;
     }
     dirA.x = a->axis[0] / lengthA;
     dirA.y = a->axis[1] / lengthA;
@@ -173,7 +173,7 @@ u8 test_capsule_capsule_overlap(HitShape *a, HitShape *b, f32 *push) {
     dirB.y = b->axis[1] / lengthB;
     dirB.z = b->axis[2] / lengthB;
     cosine = flvecInnerProduct(&dirA.x, &dirB.x);
-    if (1.0f - flAbs(cosine) < D_00239E88) {
+    if (1.0f - flAbs(cosine) < kEpsilon) {
         /* parallel */
         Vec3_Sub(&d.x, b->start, a->start);
         dotA = flvecInnerProduct(&d.x, &dirA.x);
@@ -186,12 +186,12 @@ u8 test_capsule_capsule_overlap(HitShape *a, HitShape *b, f32 *push) {
         if (!(dist <= reach)) {
             return 0;
         }
-        if (dist < D_00239E88) {
+        if (dist < kEpsilon) {
             c.x = 5.0f + dirA.x;
             c.y = dirA.y;
             c.z = dirA.z;
             flvecOuterProduct(&n.x, &dirA.x, &c.x);
-            if (flAbs(n.x) < D_00239E88 && flAbs(n.y) < D_00239E88 && flAbs(n.z) < D_00239E88) {
+            if (flAbs(n.x) < kEpsilon && flAbs(n.y) < kEpsilon && flAbs(n.z) < kEpsilon) {
                 c.y += 5.0f;
                 flvecOuterProduct(&n.x, &dirA.x, &c.x);
             }
@@ -325,7 +325,7 @@ u8 test_capsule_capsule_overlap(HitShape *a, HitShape *b, f32 *push) {
             Vec3_Sub(&d.x, &q.x, &p.x);
             len = flvecCalcLength(&d.x);
             if (len <= reach) {
-                if (len < D_00239E88) {
+                if (len < kEpsilon) {
                     flvecOuterProduct(&d.x, &dirA.x, &dirB.x);
                     Vec3_Scale(push, &d.x, reach);
                 } else {
@@ -390,8 +390,8 @@ u8 test_capsule_capsule_overlap(HitShape *a, HitShape *b, f32 *push) {
 void scale_push_to_depth(f32 reach, f32 distance, f32 *direction, f32 *push) {
     if (distance != 0.0f) {
         reach -= distance;
-        if (distance < D_00239E88) {
-            distance = D_00239E88;
+        if (distance < kEpsilon) {
+            distance = kEpsilon;
         }
         Vec3_Scale(push, direction, reach / distance);
     }

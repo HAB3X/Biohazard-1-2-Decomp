@@ -96,12 +96,12 @@ void load_room_nbd_bundle(u8 room, u8 a, u8 b) {
         return;
     }
     memcpy(&hdr, buf, sizeof(hdr));
-    D_0023BE2C ^= 1;
+    gRoomAssetBank ^= 1;
     packed = (u8 *)(gOptions.workMemory + 0x180000);
     out = (u8 *)((s32)packed + 0xC0000);
     list = (s32 *)(buf + hdr.tex);
     n = *list++;
-    id = (D_0023BE2C << 7) + 0x1800;
+    id = (gRoomAssetBank << 7) + 0x1800;
     for (i = 0; i < n; i++) {
         read_partition_file(gRoomArchive, *list++, packed);
         lz_decompress_halfwords(packed, out);
@@ -109,7 +109,7 @@ void load_room_nbd_bundle(u8 room, u8 a, u8 b) {
         id++;
     }
     flCompact();
-    set_current_asset_registry_key((D_0023BE2C << 7) + 0x1800);
+    set_current_asset_registry_key((gRoomAssetBank << 7) + 0x1800);
     m = (Slot1468 *)(D_00470090 + 0x60); /* the room's own model slot */
     m->buf = record_pool_reserve(0x80, 6);
     m->unk818 = NULL;
@@ -119,7 +119,7 @@ void load_room_nbd_bundle(u8 room, u8 a, u8 b) {
         D_00470090[0x8A0 + i] = 1;
     }
     if (hdr.objModel != 0) {
-        set_current_asset_registry_key(D_0023BE2C * 0x30 + 0x2100);
+        set_current_asset_registry_key(gRoomAssetBank * 0x30 + 0x2100);
         flSetRenderState(0x15, 0);
         flSetRenderState(1, 0);
         flSetRenderState(0x12, 0);

@@ -101,4 +101,8 @@ extern RoomSwitches D_00470090;
 extern Rec3614F0 gNpcRecords[];
 extern EnemySetRoom gEnemySets[];
 
+extern u16 gRoomCounters[0x80][0x18];
+
+extern u8 D_004747CB[];
+
 #endif

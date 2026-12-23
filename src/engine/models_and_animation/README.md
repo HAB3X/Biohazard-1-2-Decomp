@@ -153,8 +153,6 @@ Drafts that do not match the game yet: `load_room_effects`.
 | `ConvertModelMeshAMO` | Converts a model mesh to mesh output data, as a plain or a weighted (skinned) model |
 | `CheckMaterialChangeAMO` | 1 when the strips' indices aren't all the same as strip 0's first |
 
-Drafts that do not match the game yet: `ConvertModelMeshAMO_WeightModel`, `ConvertModelMeshAMO_NormalModel`.
-
 ### [enemyload.c](enemyload.c)
 
 | Function | What it does |

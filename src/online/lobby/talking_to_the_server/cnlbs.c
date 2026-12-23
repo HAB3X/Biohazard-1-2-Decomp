@@ -326,7 +326,7 @@ int Cnet_GetLobbyStatusAt(int idx, u8 *d) {
 
 /* Copies out a lobby's explanation text.
    File 1 JP/US only. */
-int func_0055A310(int idx, char *d) {
+int Lobby_CopyExplanation(int idx, char *d) {
     strcpy(d, CnetSys_w.lobby[(u16)idx - 1].explain);
     return 0;
 }

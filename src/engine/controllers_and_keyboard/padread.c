@@ -53,14 +53,14 @@ void poll_port0_pad(void) {
 
     read_pad_port0();
     p = &gPadStates[0];
-    D_0023BAAC = 0;
+    gPadKnownInPort0 = 0;
     gPadInputPorts->status = p->status;
     gPadInputPorts->flags = p->flags;
     gPadInputPorts->type = p->type;
     *(f32 *)gPadInputPorts->id = *(f32 *)&p->port;
     in = gPadInputPorts;
     if (in->type != 0 && in->type != 0x8000) {
-        D_0023BAAC++;
+        gPadKnownInPort0++;
     }
     p = &gPadStates[0];
     in->right = p->right;
@@ -161,7 +161,7 @@ void read_pad_port0(void) {
         p->buttons |= r << 16;
         p->buttons |= l << 20;
     }
-    D_0023BADC = gFixedAnalogSwitch;
+    gPort0FixedAnalog = gFixedAnalogSwitch;
 }
 #pragma pop
 
@@ -400,7 +400,7 @@ void flPADFixedAnalogSelectSwitch(u8 v) {
    Both games. */
 // src: MHG 0x00151CB0
 u8 is_known_pad_in_port0(void) {
-    return D_0023BAAC;
+    return gPadKnownInPort0;
 }
 
 /* Boot check, called each frame: -1 while the pad in port 1 is still being identified; otherwise turns the analog lock

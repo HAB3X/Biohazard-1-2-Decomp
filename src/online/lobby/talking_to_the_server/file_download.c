@@ -12,7 +12,7 @@
    File 1 JP/US + File 2 only. */
 s32 async_request_begin(s32 base, void (*cb)()) {
     if (CnetSys_w.burst[11].state == 0) {
-        D_0068770C[0] = base;
+        gDownloadBase[0] = base;
         gDlFileCount[0] = 0;
         memset(gDlFiles, 0, 0x180);
         CnetSys_w.burst[11].cb = cb;
@@ -62,7 +62,7 @@ void read_file_sizes_answer(void) {
         for (i = 0; i < count; file++, i++) {
             r = GetRecvData32(file, r);
         }
-        base = D_0068770C[0];
+        base = gDownloadBase[0];
         file = gDlFiles;
         size = 0;
         for (i = 0; i < count; i++, file++) {

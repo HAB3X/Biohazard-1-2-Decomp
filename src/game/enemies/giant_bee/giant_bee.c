@@ -841,7 +841,7 @@ void GiantBee_SteerOffSurface(Thing *t) {
     to.x = target.x - v->refVec.x * offset;
     to.y = target.y;
     to.z = target.z - v->refVec.z * offset;
-    if (VER(D_00239CD0, D_2492C0) + target.y < v->lowerHeight) {
+    if (VER(kOneTenth, D_2492C0) + target.y < v->lowerHeight) {
         target = *(Vec3 *)t->pos;
         target.y -= reach;
         turn = 1;

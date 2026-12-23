@@ -33,6 +33,7 @@
 #include "gamma_hunter_f1.h"
 #include "regis_licker.h"
 #include "enums/act_gamma_hunter.h"
+#include "gamma_hunter_decls.h"
 
 
 /* Action 1, step 3: idles (with the treading-water motion when it is in water) and, when the motion ends, chooses
@@ -95,6 +96,174 @@ void GammaHunter_BehindAttackStep(Thing *t) {
         }
     }
 }
+
+#ifndef VERSION_F2
+/* Action 2, step 1: lunges out of the water at its target. When something lies between them it comes up 50 units
+   off that surface, 170 below the floor above the target, facing that surface, and lunges (motion 0x11), hitting with
+   bank 0x4E from frame 16 for a few frames more (D_0023A838, by gOptionsHalfRate) and grabbing a target it can take
+   (action 2, step 2). Then it springs back down under the water over 16 game frames (motion 0x12) and goes back to
+   action 1, step 3; with nothing in the way it goes straight back.
+   File 2 hits with bank 0x4F and also sets status bit 0x2000 when it grabs.
+   File 1 only. */
+void GammaHunter_LungeFromWaterStep(Thing *t) {
+    GammaAmbushView *v = (GammaAmbushView *)t;
+    GammaReach reach = D_0023A838;
+    Thing *target;
+    s32 type;
+    u8 kind;
+    Vec3 hit;
+    Vec3 normal;
+
+    target = t->target;
+    if (target == NULL) {
+        return;
+    }
+    t->noFloor = 1;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        if (Grid_ShortenSegment(
+                t->pos, target->pos, &hit.x, &normal.x, -1, 0, &type)) {
+            Vec3 zero = {0};
+            Vec3 at;
+            f32 h;
+
+            at = *(Vec3 *)target->pos;
+            at.y += 200.0f;
+            h = Coll_GetFloorHeight(&at.x, &kind, 0xFF);
+            t->pos[0] = hit.x + 50.0f * normal.x;
+            t->pos[2] = hit.z + 50.0f * normal.z;
+            t->pos[1] = h - 170.0f;
+            t->rot[1] = Geom_HeadingTo(&normal.x, &zero.x);
+        } else {
+            GammaHunter_StartAction(t, 1, 3);
+        }
+        v->canGrab = 0;
+        GammaHunter_PlayMotion(t, 0x11, 0.0f);
+        break;
+    case 1:
+        t->moveFlags |= 5;
+        if ((s8)Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+            t->act[2]++;
+            break;
+        }
+        if (!(t->layers[0].frame < 16.0f) && t->layers[0].frame < 16.0f + reach.v[gOptionsHalfRate[0]]) {
+            v->bits &= ~1;
+            Sound_StartFromBank(t, VER(0x4E, 0x4F), 1);
+            break;
+        }
+        if (v->canGrab == 1 && Enemy_TakeCandidateTarget(t)) {
+#ifdef VERSION_F2
+            t->enemyFlags |= 0x2000; /* File 2 also sets status bit 0x2000 */
+#endif
+            GammaHunter_StartAction(t, 2, 2);
+        }
+        break;
+    case 2: {
+        Vec3 d;
+
+        t->act[2]++;
+        t->timer1 = 16 / gFrameStep;
+        d = D_006D6310;
+        flvecRotY(&d, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
+        v->step[0] = d.x / t->timer1;
+        v->step[2] = d.z / t->timer1;
+        v->step[1] = (t->waterY - 135.0f - t->pos[1]) / t->timer1;
+        GammaHunter_PlayMotion(t, 0x12, 0.0f);
+        break;
+    }
+    case 3:
+        if ((s8)Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+            GammaHunter_StartAction(t, 1, 3);
+        }
+        if (--t->timer1 > 0) {
+            Vec3_Add(t->pos, t->pos, v->step);
+        }
+        break;
+    }
+}
+#endif
+
+#ifdef VERSION_F2
+/* Action 2, step 2. Traces wall clearance behind its target, pulls into alignment over 5 ticks in motion 0x11, then
+   retreats into the water in motion 0x12 before resuming action 1 or 3 by health.
+   File 2 also sets status bit 0x2000.
+   File 2 only. */
+void GammaHunter_StepSwallowPull(Thing *t) {
+    GammaPullView *gh = (GammaPullView *)t;
+    Thing *target = t->target;
+    f32 hitPos[3];
+    f32 normal1[4];
+    f32 probe[4];
+    f32 normal2[4];
+    union {
+        Vec3 v;
+        f32 q[4];
+    } ofs;
+    s32 hitFlags;
+
+    if (target == NULL) {
+        return;
+    }
+    t->moveFlags |= 0xC;
+    t->noFloor = 1;
+#ifdef VERSION_F2
+    t->enemyFlags |= 0x2000; /* File 2 also sets status bit 0x2000 */
+#endif
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        GammaHunter_PlayMotion(t, 0x11, 18.0f);
+        if (Grid_ShortenSegment(
+                t->pos, target->pos, hitPos, normal1, -1, 0, &hitFlags) == 0) {
+            return;
+        }
+        Vec3_Scale(probe, normal1, 200.0f);
+        Vec3_Add(probe, probe, target->pos);
+        if (Grid_ShortenSegment(
+                target->pos, probe, hitPos, normal2, -1, 0, &hitFlags) == 0) {
+            return;
+        }
+        Vec3_Scale(probe, normal1, 50.0f);
+        gh->pullVel[0] = (hitPos[0] + probe[0] - t->pos[0]) / 5.0f;
+        gh->pullVel[2] = (hitPos[2] + probe[2] - t->pos[2]) / 5.0f;
+        t->timer1 = 5;
+        break;
+    case 1:
+        t->moveFlags |= 1;
+        if (--t->timer1 >= 0) {
+            t->pos[0] += gh->pullVel[0];
+            t->pos[2] += gh->pullVel[2];
+        }
+        if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) > 0) {
+            t->act[2]++;
+        }
+        break;
+    case 2:
+        t->act[2]++;
+        t->timer1 = 16 / gFrameStep;
+        ofs.v = D_006D6320;
+        flvecRotY(&ofs.v.x, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
+        gh->pullVel[0] = ofs.v.x / (f32)t->timer1;
+        gh->pullVel[2] = ofs.v.z / (f32)t->timer1;
+        gh->pullVel[1] = (t->waterY - 135.0f - t->pos[1]) / (f32)t->timer1;
+        GammaHunter_PlayMotion(t, 0x12, 0.0f);
+        break;
+    case 3:
+        if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) > 0) {
+            if (t->hp > 0) {
+                GammaHunter_StartAction(t, 1, 3);
+            } else {
+                GammaHunter_StartAction(t, 3, 2);
+            }
+        }
+        if (--t->timer1 >= 0) {
+            Vec3_Add(t->pos, t->pos, gh->pullVel);
+        }
+        break;
+    }
+}
+#endif
 
 /* Action 2, step 7: swipes at the target with one attack motion and its hit sound, then goes back to action 1, step
    3.

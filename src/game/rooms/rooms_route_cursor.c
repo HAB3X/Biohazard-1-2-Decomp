@@ -277,8 +277,8 @@ s32 EnemySet_WaitAtDoor(EnemySet *e, RouteEdgeWork *w, s8 to) {
     if (--w->unk12 <= 0) {
         aux = (s16)get_enemy_type_route_value(e);
         w->unk12 = EnemySet_RouteWaitValue(e);
-        apply_route_edge_auxiliary_value_and_serialize_type30_candidate(from, edgeA, aux);
-        apply_route_edge_auxiliary_value_and_serialize_type30_candidate(to, edgeB, aux);
+        Switch_HoldCounter(from, edgeA, aux);
+        Switch_HoldCounter(to, edgeB, aux);
     }
     if (Route_Word3BitSet((u16)to, edgeA) == 0 &&
         Route_Word0BitSet((u16)to, edgeA) == 0) {

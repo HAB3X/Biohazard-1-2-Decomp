@@ -14,10 +14,8 @@
 #include "effect.h"
 #include "thing.h"
 #include "drawcb.h"
+#include "game_player_types.h"
 
-typedef struct {
-    f32 v[3];
-} StepVec3Val;
 
 typedef struct {
     Vec3 v[3];
@@ -67,7 +65,7 @@ typedef struct {
     s32 frame;
 } FaceMotionSlot;
 
-extern s16 D_0048BF18[];
+extern s16 gScriptOptions[];
 extern u8 D_006D5970[];
 extern u8 gOptionsHalfRate[];
 extern Vec3 D_006D5508;

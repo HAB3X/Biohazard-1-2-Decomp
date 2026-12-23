@@ -1244,7 +1244,7 @@ s32 FriendList_MergeFound(u8 *w, s8 *s) {
     s32 found = 0;
 
     for (i = 0; i < s[5]; i++) {
-        u8 *e = &D_006BF0E0[i * 0x30];
+        u8 *e = &gFoundFriends[i * 0x30];
 
         if (FriendList_PutName(tmp_friend_data, e, e + 8) != -1) {
             found = 1;
@@ -1267,7 +1267,7 @@ s32 FriendList_MergeFound(u8 *w, s8 *s) {
     s32 i;
 
     for (i = 0; i < s[5]; i++) {
-        u8 *e = &D_006BF0E0[i * 0x30];
+        u8 *e = &gFoundFriends[i * 0x30];
 
         if (FriendList_PutName(tmp_friend_data, e, e + 8) != -1) {
             FriendList_CountName(tmp_friend_data, e);
@@ -1284,7 +1284,7 @@ typedef struct { s8 step; u8 unk1[4]; s8 count; } NetFriendStep;
 s32 find_first_name_row(void *, u8, char *);
 
 /* Takes in the four players of the match: their comment into the friend list (counting the meeting), or, for a new
-   one that MatchPlayer_Get allows, a row of the new-friend list D_006BF0E0.
+   one that MatchPlayer_Get allows, a row of the new-friend list gFoundFriends.
    File 1 JP/US + File 2 only. */
 s32 FriendList_ScanPlayers(void *front, NetFriendStep *s) {
     s8 a;
@@ -1311,9 +1311,9 @@ s32 FriendList_ScanPlayers(void *front, NetFriendStep *s) {
                     (*met)++;
                 }
             } else if (add != 0) {
-                strncpy(((NetFriend *)D_006BF0E0)[s->count].name, name, 8);
-                strncpy(((NetFriend *)D_006BF0E0)[s->count].comment, comment, 0x10);
-                ((NetFriend *)D_006BF0E0)[s->count].unk18 = 0;
+                strncpy(((NetFriend *)gFoundFriends)[s->count].name, name, 8);
+                strncpy(((NetFriend *)gFoundFriends)[s->count].comment, comment, 0x10);
+                ((NetFriend *)gFoundFriends)[s->count].unk18 = 0;
                 s->count++;
             }
         }
@@ -1379,7 +1379,7 @@ s32 show_notice_one_second(s32 unused, s8 *state) {
 void Cnet_GetLobbyCount();
 void Cnet_GetLobbyStatusAt(u16, u8 *);
 void Lobby_ReadLobbyJoinedUsers(u16, u8 *);
-void func_0055A310(u16, u8 *);
+void Lobby_CopyExplanation(u16, u8 *);
 /* The lobby list's reply: asks for each lobby's status, name and explanation, or shows the server's message.
    File 1 JP/US only. */
 void LobbyList_TakeReply(NetResult res) {
@@ -1390,11 +1390,11 @@ void LobbyList_TakeReply(NetResult res) {
         if (res.val == 0) {
             Cnet_GetLobbyCount(gLobbyCount);
             for (i = 0; i < *(u16 *)gLobbyCount; i++) {
-                lobby = D_0062BED0 + i * 0x15C;
+                lobby = gLobbyList + i * 0x15C;
                 *(u16 *)lobby = i + 1;
                 Cnet_GetLobbyStatusAt(i + 1, lobby + 0xE);
                 Lobby_ReadLobbyJoinedUsers(i + 1, lobby + 2);
-                func_0055A310(i + 1, lobby + 0x59);
+                Lobby_CopyExplanation(i + 1, lobby + 0x59);
             }
             gNetFrontAwaitedRequest[0] = 0;
             gNetFrontStep3[0] = 0;

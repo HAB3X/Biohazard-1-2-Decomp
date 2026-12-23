@@ -43,6 +43,10 @@ struct Box *Box_New(void)
         found = dict(donors.c_functions(self.C))
         self.assertEqual(list(found), ["Box_Open", "Box_New"])
 
+    def test_k_and_r_definitions(self):
+        found = dict(donors.c_functions("void f(p0, p1) char *p0; int p1[2]; {\n    g(p0);\n}\nint x = h(1);\n"))
+        self.assertEqual(list(found), ["f"])
+
     def test_strings_calls_numbers(self):
         body = dict(donors.c_functions(self.C))["Box_Open"]
         self.assertEqual(donors.c_strings(body), {"Box open: %d (done)"})

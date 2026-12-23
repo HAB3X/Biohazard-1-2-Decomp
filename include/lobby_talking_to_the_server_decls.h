@@ -13,7 +13,7 @@ s32 Cnet_GetLobbyStatus(s32 room, u8 *out);
 s32 Cnet_GetPlazaExplanation(s32 room, char *dst);
 s32 Cnet_GetPlazaName(s32 room, char *dst);
 s32 Cnet_GetPlazaPlayerCounts(u16 room, u16 n, u16 *out);
-extern s8 D_0031F86F[];
+extern s8 gConnErrorKind[];
 extern char D_0063194C[], D_00631954[];
 extern u8 D_00631968[];
 extern u8 D_0064C4E8[];
@@ -47,7 +47,7 @@ s32 Cnet_GetPlazaCount(u16 *count);
 int Lbs_RefreshLobbyList(int unused, int val, int cb);
 s32 Cnet_GetLobbyCount(u16 *count);
 int Cnet_GetLobbyStatusAt(int idx, u8 *d);
-int func_0055A310(int idx, char *d);
+int Lobby_CopyExplanation(int idx, char *d);
 s32 Cnet_GetRoomCount(u16 *count);
 int RoomRule_RequestCaption(int room, int rule, int cb);
 int RoomRule_RequestChoiceCount(int room, int rule, int cb);
@@ -62,7 +62,7 @@ int UserSearch_RequestByIdF2(int user_id);
 void func_00560F80(void);
 void Lobby_PlayCancelSound(void);
 s32 ConnError_Show(void);
-void func_005BC990(void);
+void Lobby_StartOver(void);
 void FrontMenu_Run(NetFrontWork *w);
 void CnfWork_Start(void);
 int Lbs_RequestFileList(void);
@@ -74,7 +74,7 @@ s32 reset_net_session_state(void);
 void service_auto_room_flow(u8 *w);
 void cnLBS_Get_GameServerAddress(u32 *, u16 *);
 extern char D_005F2E18[];
-extern s32 D_0068770C[]; /* where the first file goes */
+extern s32 gDownloadBase[]; /* where the first file goes */
 extern u8 gDlFileCount[]; /* the number of files */
 extern NetPiece gDlFiles[]; /* the files: 0x20 of them */
 void Download_RunJob(int);

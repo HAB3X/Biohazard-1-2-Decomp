@@ -17,7 +17,7 @@
    File 1 JP/US only. */
 /* match: static in the same file, so its callers keep the step pointer in a1 across the call. */
 static s8 get_member_lookup_async_result_byte() {
-    return D_0062F1D7[0];
+    return gMemberRequestResult[0];
 }
 
 void RoomHeader_MakeWidgets(u8 *, s32);
@@ -818,9 +818,9 @@ void MessageSend_TakeAnswer(NetResult res) {
         gNetFrontStep[0] = 1;
         gNetFrontStep2[0] = 0;
         if (res.val == 0) {
-            D_0062F1D7[0] = 2;
+            gMemberRequestResult[0] = 2;
         } else {
-            D_0062F1D7[0] = 1;
+            gMemberRequestResult[0] = 1;
             cnLBS_Get_ServerMessage(gNetFrontServerMessage);
         }
     }
@@ -851,11 +851,11 @@ void MemberSearch_TakeAnswer(NetResult res) {
         gNetFrontStep[0] = 1;
         gNetFrontStep2[0] = 0;
         if (res.val == 0) {
-            D_0062F1D7[0] = 2;
+            gMemberRequestResult[0] = 2;
             cnLBS_Get_SerchUserPlace(D_0062F1D8, D_0062F1DA, D_0062F1DC, D_0062F1DF);
             cnLBS_Get_SerchUserPlaceMessage(D_0062F1E0);
         } else {
-            D_0062F1D7[0] = 1;
+            gMemberRequestResult[0] = 1;
             cnLBS_Get_ServerMessage(gNetFrontServerMessage);
         }
     }
@@ -886,12 +886,12 @@ void MemberEnter_TakeAnswer(NetResult res) {
         gNetFrontStep[0] = 1;
         gNetFrontStep2[0] = 0;
         if (res.val == 0) {
-            D_0062F1D7[0] = 2;
+            gMemberRequestResult[0] = 2;
             ClassInfo_by39[0] = D_0062F1D8[0];
             gLobbyArea[0] = D_0062F1DA[0];
             gLobbyFloor[0] = D_0062F1DC[0];
         } else {
-            D_0062F1D7[0] = 1;
+            gMemberRequestResult[0] = 1;
             cnLBS_Get_ServerMessage(gNetFrontServerMessage);
         }
     }

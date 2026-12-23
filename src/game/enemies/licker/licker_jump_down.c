@@ -63,7 +63,7 @@ void Licker_JumpDownStep(DrawObjFull *o) {
             height = o->pos[1] - v->surfaceOfs;
             v->dropHeight = height;
             if (height == 0.0f) {
-                v->dropHeight = D_00239E88;
+                v->dropHeight = kEpsilon;
             }
             Licker_StartFall(o, v->dropHeight, -10.0f);
             o->timer1 *= gFrameStep;

@@ -24,4 +24,34 @@ extern u8 D_0023B370[2];
 extern u16 D_003065AC[];
 void func_829640(f32 *out, DrawObjFull *o); /* copy_actor_destination_xyz, in SINGLE.BIN */
 
+typedef struct CodeLockTask {
+    u8 unk0[4];
+    s8 step;            /* 0x04 */
+    u8 unk5[7];
+    s16 timer;          /* 0x0C */
+    u8 unkE[4];
+    s16 cursor;         /* 0x12 */
+    s16 digits[4];      /* 0x14 */
+    u8 unk1C[0x44];
+    s32 flag;           /* 0x60 */
+    s32 solved;         /* 0x64 */
+    s32 unk68;
+    s32 camera;         /* 0x6C */
+    s32 text;           /* 0x70 */
+} CodeLockTask;
+
+extern u8 gRoomCamerasCurrent[];
+
+extern u8 D_0048C019[];
+
+extern u32 D_0048AC14[];
+
+extern u8 D_00708220[][4];
+
+extern s32 gMenuPadRepeat[];
+
+extern s32 gMenuPad[];
+
+extern s32 D_0048C020[];
+
 #endif

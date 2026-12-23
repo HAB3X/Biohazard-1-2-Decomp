@@ -52,7 +52,7 @@ typedef struct {
 extern Movie gMovieWork;
 extern Movie *gMovie;
 extern s32 D_0023BC74;
-extern s32 D_0023BD18;      /* picture width */
+extern s32 gMovieWidth;      /* picture width */
 extern s32 gMovieHeight;      /* picture height */
 extern s32 D_0023BD20;      /* frame number (for the debug display) */
 extern u32 D_0023BD24;      /* the frame being shown */
@@ -182,7 +182,7 @@ void alloc_movie_gs_memory(s32 w, s32 h) {
 #endif
         D_003065E6[0] = Vram_AllocBlock(D_003065E8[0]);
         D_003065D5[0] = 2;
-        D_0023BD18 = w;
+        gMovieWidth = w;
         gMovieHeight = h;
     }
 }
@@ -214,7 +214,7 @@ u32 *build_movie_upload_packet(u32 *p, u32 src, s32 dbp, s32 psm, s32 w, s32 h) 
     s32 bh;
     s32 bw;
     s32 y;
-    s32 fbw = D_0023BD18 / 64;  /* match: read before the header's stores; declaration order sets the registers */
+    s32 fbw = gMovieWidth / 64;  /* match: read before the header's stores; declaration order sets the registers */
 
     p[0] = 0x10000004;
     p[1] = 0;
@@ -305,7 +305,7 @@ u32 *build_movie_sprite_packet(u32 *p, s32 x, s32 y, s32 z, s32 w, s32 h) {
     s32 th;
     s32 ox;
 
-    v = D_0023BD18;
+    v = gMovieWidth;
     for (tw = 0; v >= 2; tw++) {
         r = v % 2;
         v /= 2;
@@ -337,7 +337,7 @@ u32 *build_movie_sprite_packet(u32 *p, s32 x, s32 y, s32 z, s32 w, s32 h) {
     ((u64 *)p)[7] = 8;              /* TEST_1 */
     ((u64 *)p)[8] = 0;
     ((u64 *)p)[9] = 0x3F;           /* TEXFLUSH */
-    ((u64 *)p)[10] = gMovieMem->vram | ((u64)(D_0023BD18 / 64) << 14) | ((u64)tw << 26) | ((u64)th << 30) |
+    ((u64 *)p)[10] = gMovieMem->vram | ((u64)(gMovieWidth / 64) << 14) | ((u64)tw << 26) | ((u64)th << 30) |
                      ((u64)1 << 35);
     ((u64 *)p)[11] = 6;             /* TEX0_1 */
     ((u64 *)p)[12] = 0;
@@ -359,7 +359,7 @@ u32 *build_movie_sprite_packet(u32 *p, s32 x, s32 y, s32 z, s32 w, s32 h) {
     ((u64 *)p)[17] = (0x80808080) | ((u64)0x3F800000 << 32);
     ((u64 *)p)[18] = u * 16 << 16;
     ((u64 *)p)[19] = GsXyz(ox + x0, y0 + 0x7200, z);
-    ((u64 *)p)[20] = (D_0023BD18 * 16) | ((s64)(h * 16) << 16);
+    ((u64 *)p)[20] = (gMovieWidth * 16) | ((s64)(h * 16) << 16);
     ((u64 *)p)[21] = GsXyz(ox + x1, y1 + 0x7200, z);
     return p + 44;
 }
@@ -379,10 +379,10 @@ void rebuild_movie_packets(void) {
     if (h > 0x1C0) {
         h = 0x1C0;
     }
-    build_movie_upload_packet(gMovieMem->upload, (u32)zero, gMovieMem->vram, 0, D_0023BD18, h);
+    build_movie_upload_packet(gMovieMem->upload, (u32)zero, gMovieMem->vram, 0, gMovieWidth, h);
     if (gOptionsMovieKind[0] == 3) {
-        build_movie_sprite_packet((u32 *)gMovieMem->sprite[0], 0, 0, 1, D_0023BD18 * 2, gMovieHeight * 2);
-        build_movie_sprite_packet((u32 *)gMovieMem->sprite[1], 0, 0, 1, D_0023BD18 * 2, gMovieHeight * 2);
+        build_movie_sprite_packet((u32 *)gMovieMem->sprite[0], 0, 0, 1, gMovieWidth * 2, gMovieHeight * 2);
+        build_movie_sprite_packet((u32 *)gMovieMem->sprite[1], 0, 0, 1, gMovieWidth * 2, gMovieHeight * 2);
         return;
     }
     build_movie_sprite_packet((u32 *)gMovieMem->sprite[0], 0, (D_00281DC0[0] - h) / 2, 1, D_00281DBC[0], h);
@@ -427,8 +427,8 @@ void upload_and_draw_movie_frame(u32 frame, s32 w, s32 h, s32 justDraw) {
    Both games. */
 void draw_movie_frame(u32 frame, s32 w, s32 h) {
     if (D_003065D5[0] == 2) {
-        if (w != D_0023BD18 || h != gMovieHeight) {
-            D_0023BD18 = w;
+        if (w != gMovieWidth || h != gMovieHeight) {
+            gMovieWidth = w;
             gMovieHeight = h;
             rebuild_movie_packets();
         }
@@ -440,8 +440,8 @@ void draw_movie_frame(u32 frame, s32 w, s32 h) {
    Both games. */
 void redraw_movie_frame(u32 frame, s32 w, s32 h) {
     if (D_003065D5[0] == 2) {
-        if (w != D_0023BD18 || h != gMovieHeight) {
-            D_0023BD18 = w;
+        if (w != gMovieWidth || h != gMovieHeight) {
+            gMovieWidth = w;
             gMovieHeight = h;
             rebuild_movie_packets();
         }

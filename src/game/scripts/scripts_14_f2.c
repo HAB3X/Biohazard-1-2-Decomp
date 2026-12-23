@@ -67,14 +67,14 @@ s32 Scr_MessageF2(u32 *args) {
     EventMsg m;
 
     if (gPlayers[gGame.playerNo].status & 0x30) {
-        if (gGame.unk28 == 0) {
+        if (gGame.msgPlaying == 0) {
             args = D_007251E0;
-            gGame.unkA7 = 1;
+            gGame.ownCharOut = 1;
         } else {
             return 0;
         }
     }
-    gGame.unk28 = 1;
+    gGame.msgPlaying = 1;
     if (gPlayers[gGame.playerNo].status & 0x140) {
         if (gPlayers[gGame.playerNo].status & 0x30) {
             m.v[0] = args[0];
@@ -87,7 +87,7 @@ s32 Scr_MessageF2(u32 *args) {
             m.v[5] = 0;
             Msg_Queue(&m);
         } else {
-            gGame.unkA7 = 1;
+            gGame.ownCharOut = 1;
         }
     } else {
         m.v[0] = args[0];
@@ -100,7 +100,7 @@ s32 Scr_MessageF2(u32 *args) {
         m.v[5] = 0;
         Msg_Queue(&m);
     }
-    if (gGame.unkA7 != 0) {
+    if (gGame.ownCharOut != 0) {
         kill_player_actor(0);
     }
     D_0048BF50[0] = 0;

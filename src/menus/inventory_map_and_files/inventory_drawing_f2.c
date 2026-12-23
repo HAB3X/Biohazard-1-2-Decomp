@@ -30,7 +30,7 @@ extern s16 D_006FEDC0[];
 extern s16 D_006FEDC2[];
 void mark_own_items_changed(DrawObjFull *o);
 s32 Sprite2D_DrawTexRectScreen(Sprite2D *s);
-extern u8 D_00720B81[];
+extern u8 gItemSelecting[];
 extern UiSprite D_006FEA80[];
 extern UiSprite D_006FE9F0[];
 extern UiSprite D_006FEAD0[];
@@ -242,7 +242,7 @@ void draw_item_counts(s32 player) {
 
     if (player == gGamePlayerNo[0]) {
         o = &gPlayers[player];
-        if (D_00720B81[0] == 0) {
+        if (gItemSelecting[0] == 0) {
             c = (InvCell *)((u8 *)gUiScreen + player * 0x720 + 0x20);
             for (i = 0; i < gUiScreen->itemCursor[player]; i++, c++) {
                 if (c->present != 0) {

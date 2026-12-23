@@ -18,13 +18,13 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [func_00192008_f1.c](func_00192008_f1.c) | File 1 only | `func_00192008` |
 | [libcdvd.c](libcdvd.c) | Both games | `sceCdPOffCallback`, `_sceCd_Poff_Intr` |
 | [libcdvd_1_f2.c](libcdvd_1_f2.c) | File 2 only | `_sceCd_scmd_prechk` |
-| [libcdvd_2.c](libcdvd_2.c) | Both games |  |
 | [libcdvd_callback.c](libcdvd_callback.c) | Both games | `sceCdCallback` |
 | [sceCdBreak.c](sceCdBreak.c) | Both games | `sceCdBreak` |
 | [sceCdGetError.c](sceCdGetError.c) | Both games | `sceCdGetError` |
 | [sceCdMmode.c](sceCdMmode.c) | Both games | `sceCdMmode` |
 | [sceCdRead.c](sceCdRead.c) | Both games | `sceCdRead` |
 | [sceCdSeek.c](sceCdSeek.c) | Both games | `sceCdSeek` |
+| [sceCdStandby.c](sceCdStandby.c) | Both games | `sceCdStandby` |
 | [text_00260000_s8_w4.c](text_00260000_s8_w4.c) | Both games | `sceCdInit` |
 
 Made by `tools/signs.py`.

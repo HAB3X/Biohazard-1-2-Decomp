@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-/* The account screens' own state (D_006A7D60, 0xC bytes). */
+/* The account screens' own state (gAccountScreensState, 0xC bytes). */
 typedef struct AccountScreensWork {
     s8 state;   /* 0x0: which state runs (run_account_screens_frame) */
     s8 step;    /* 0x1: the state's step */

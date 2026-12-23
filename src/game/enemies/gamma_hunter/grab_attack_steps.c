@@ -21,6 +21,7 @@
 #include "enemy_update.h"
 #include "regis_licker.h"
 #include "enums/act_gamma_hunter.h"
+#include "grab_attack_steps_decls.h"
 
 #ifdef VERSION_F2
 /* File 2 takes the target with its own routine. */
@@ -62,6 +63,66 @@ void GammaHunter_GrabAttackStep(Thing *o) {
     }
 }
 
+#ifdef VERSION_F2
+/* Runs the 5-step standing grab-and-swallow sequence in motions 0x14..0x17.
+   File 2 also sets status bit 0x2000.
+   File 2 only. */
+// src: BEHAVIOUR (action 2, step 4 standing swallow)
+void GammaHunter_GrabSwallowFront(Thing *t) {
+    Thing *target = t->target;
+    Vec3 ofs;
+
+    if (target == NULL) {
+        return;
+    }
+    t->moveFlags |= 0xC;
+#ifdef VERSION_F2
+    t->enemyFlags |= 0x2000; /* File 2 also sets status bit 0x2000 */
+#endif
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        GammaHunter_PlayMotion(t, 0x14, 0.0f);
+        Actor_SetTrackRestartMarks((Enemy *)t);
+        ofs = D_006D6330;
+        flvecRotY(&ofs.x, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
+        t->pos[0] = target->pos[0] + ofs.x;
+        t->pos[2] = target->pos[2] + ofs.z;
+        t->timer1 = 4;
+        break;
+    case 1:
+        if (t->grabAnswer == 6) {
+            t->act[2] = 4;
+            GammaHunter_PlayMotion(t, 0x17, 10.0f);
+        } else if (t->grabAnswer == 4 || target->motionKind != 0xB0) {
+            t->act[2] = 3;
+            GammaHunter_PlayMotion(t, 0x16, 0.0f);
+        } else if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) == 2 && --t->timer1 <= 0) {
+            t->act[2]++;
+            target->grabAnswer = 99;
+        }
+        break;
+    case 2:
+        t->act[2]++;
+        GammaHunter_PlayMotion(t, 0x15, 0.0f);
+        break;
+    case 3:
+        if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) > 0) {
+            GammaHunter_StartAction(t, 1, 3);
+        }
+        break;
+    case 4:
+        if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) > 0) {
+            GammaHunter_StartAction(t, 4, 1);
+        }
+        break;
+    }
+    if (t->act[0] != GAMMA_HUNTER_ACT_ATTACK) {
+        t->timer0 = 360 / gFrameStep;
+    }
+}
+#endif
+
 /* Action 2, step 5: the same grab as step 3 with another motion and sound; when the target answers it takes the
    target and goes to action 2, step 6. File 2 also sets enemy
    flag 0x2000 when it takes the target.
@@ -95,3 +156,64 @@ void GammaHunter_GrabAttackOtherStep(Thing *o) {
         }
     }
 }
+
+#ifdef VERSION_F2
+/* Runs the 5-step leaping grab-and-swallow sequence in motions 0x19..0x1C.
+   File 2 also sets status bit 0x2000.
+   File 2 only. */
+// src: BEHAVIOUR (action 2, step 6 leaping swallow)
+void GammaHunter_GrabSwallowJump(Thing *t) {
+    Thing *target = t->target;
+    Vec3 ofs;
+
+    if (target == NULL) {
+        return;
+    }
+    t->moveFlags |= 0xC;
+    t->noFloor = 1;
+#ifdef VERSION_F2
+    t->enemyFlags |= 0x2000; /* File 2 also sets status bit 0x2000 */
+#endif
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        GammaHunter_PlayMotion(t, 0x19, 0.0f);
+        Actor_SetTrackRestartMarks((Enemy *)t);
+        ofs = D_006D6340;
+        flvecRotY(&ofs.x, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
+        t->pos[0] = target->pos[0] + ofs.x;
+        t->pos[2] = target->pos[2] + ofs.z;
+        t->timer1 = 4;
+        break;
+    case 1:
+        if (t->grabAnswer == 6) {
+            t->act[2] = 4;
+            GammaHunter_PlayMotion(t, 0x1C, 10.0f);
+        } else if (t->grabAnswer == 4 || target->motionKind != 0xB0) {
+            t->act[2] = 3;
+            GammaHunter_PlayMotion(t, 0x1B, 0.0f);
+        } else if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) == 2 && --t->timer1 <= 0) {
+            t->act[2] = 2;
+            target->grabAnswer = 99;
+        }
+        break;
+    case 2:
+        t->act[2]++;
+        GammaHunter_PlayMotion(t, 0x1A, 0.0f);
+        break;
+    case 3:
+        if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) > 0) {
+            GammaHunter_StartAction(t, 1, 3);
+        }
+        break;
+    case 4:
+        if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) > 0) {
+            GammaHunter_StartAction(t, 4, 7);
+        }
+        break;
+    }
+    if (t->act[0] != GAMMA_HUNTER_ACT_ATTACK) {
+        t->timer0 = 180 / gFrameStep;
+    }
+}
+#endif

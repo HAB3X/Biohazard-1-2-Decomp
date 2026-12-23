@@ -94,7 +94,7 @@ s32 func_00821570(s32 i);     /* NETAQ.BIN */
 void func_00821170(s32 to, void *msg, s32 kind, s32 a3);  /* SINGLE.BIN */
 void func_00821950(u8 player, s32 a, s32 b);  /* SINGLE.BIN */
 void func_00821130(u8 player, s32 a, s32 b);  /* NETAQ.BIN */
-extern u16 D_0023BBA0; /* random seed (game) */
+extern u16 gRandomSeed; /* random seed (game) */
 s32 start_ADXT_archive_member(s32 n, s32 fid, s32 ptid);
 s32 ADXT_GetOutPan(ADXT adxt, s32 a);
 s32 ADXT_GetErrCode(ADXT adxt);
@@ -209,12 +209,12 @@ s32 set_sound_effect_volume(s32 ch, s32 vol) {
         if (SdrAllMute(1) < 0) {
             return -1;
         }
-        D_0023BB0C = 1;
-    } else if (D_0023BB0C != 0) {
+        gSoundMuted = 1;
+    } else if (gSoundMuted != 0) {
         if (SdrAllMute(0) < 0) {
             return -1;
         }
-        D_0023BB0C = 0;
+        gSoundMuted = 0;
     }
     if (ch == -1) {
         return SdrSeMasterVol(vol);
@@ -320,7 +320,7 @@ void clear_all_four_room_sound_work_records(void) {
    Both games. */
 void start_session_options(void) {
 #ifdef VERSION_F2   /* match: File 2 sets these in another order */
-    gOptions.unk3D = 0;
+    gOptions.language = 0;
     gOptions.unk3 = 0;
     gOptions.unkF = 1;
     gOptions.halfRate = 1;
@@ -328,7 +328,7 @@ void start_session_options(void) {
     gOptions.unk4 = 1;
 #else
     gOptions.unkB5 = 0;
-    gOptions.unk3D = 0;
+    gOptions.language = 0;
     gOptions.unkF = 1;
     gOptions.halfRate = 1;
     gOptions.unk3 = 0;
@@ -954,24 +954,24 @@ u16 random_number(s32 which) {
 
     switch (which) {
     case 0:
-        return D_0023BBA0;
+        return gRandomSeed;
     case 1:
-        x = D_0023BB9C;
+        x = gRandomSeed2;
         if (x == 0) {
             x = 1;
         }
         x = (x * 176) % 0xFF53u;
-        D_0023BB9C = x;
+        gRandomSeed2 = x;
         return x;
     case 2:
         return D_0023BB28;
     case 3:
-        x = D_0023BBA0;
+        x = gRandomSeed;
         if (x == 0) {
             x = 1;
         }
         x = (x * 176) % 0xFF53u;
-        D_0023BBA0 = x;
+        gRandomSeed = x;
         return x;
     }
     return 0;
@@ -1078,7 +1078,7 @@ s32 start_named_AFS_member(s32 n, const char *name) {
     if (disabled_feature_query_zero(0xA) != 0 && n == 0) {
         return 0;
     }
-    set_stream_channel_level(n, D_0029B068[n].target);
+    set_stream_channel_level(n, gStreamChannelTargets[n].target);
     h = &gAdxt[n];
     ADXT_StartAfs(*h, 3, fid);
     ADXT_Pause(*h, 0);
@@ -1401,7 +1401,7 @@ void restart_stream_backend(s32 n) {
             ADXT_GetNumFiles(*h);
             ADXT_SetSeamlessLp(*h, 0);
             ADXT_StartSeamless(*h);
-            set_stream_channel_level(n, D_0029B068[n].target);
+            set_stream_channel_level(n, gStreamChannelTargets[n].target);
         }
     }
 }

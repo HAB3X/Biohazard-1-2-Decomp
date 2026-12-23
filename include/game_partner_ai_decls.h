@@ -43,8 +43,7 @@ void Char_AddExtraItem(DrawObjFull *obj, u8 slot);
 void ItemSlot_UseUp(u8 slot);
 s8 ItemSlot_PickUp(u8 i, u16 who);
 s32 Item_SwapHeldWithRoomItem(u8 item, u8 at);
-extern u16 D_00389690[]; /* items given */
-s8 Item_UseOnCharacter(s32 slot, DrawObjFull *o);
+extern u16 gItemsGivenCount[]; /* items given */
 s32 Char_TakeOutItem(DrawObjFull *obj, u8 slot);
 s32 Char_StartUseItem(DrawObjFull *obj, u8 item);
 s32 combine_items(DrawObjFull *obj, u8 item, u8 at);

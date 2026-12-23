@@ -18,7 +18,7 @@ void func_68B880(u8 item, u8 who);          /* clears that claim */
 s32 func_68AAE0(u8 item, u8 who);           /* whether the object's counter is below its capacity */
 void func_68AA40(u8 item, u8 who);          /* counts it up */
 void func_68AA90(u8 item, u8 who);          /* counts it down */
-extern u8 D_0083BD60[0x80][4];   /* by room: the four players in it (0xFF: empty); the first is the room's owner */
+extern u8 gOfflineRoomPlayers[0x80][4]; /* by room: the four players in it (0xFF: empty); the first owns it */
 extern u8 D_0083BB60[0x80][4];   /* the same, as sent last */
 extern u8 D_0083B960[0x80][4];
 extern u8 *D_00838800[10];

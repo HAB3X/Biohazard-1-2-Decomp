@@ -247,7 +247,7 @@ void Script_UpdateDelayedFlags(s32 arg) {
 void Script_Update(s32 arg) {
     if (gGame.playFrames >= 540000) {
         arg = 1;
-        if (gGame.unkA7 == 0) {
+        if (gGame.ownCharOut == 0) {
             Player_ForceDead(1);
             return;
         }

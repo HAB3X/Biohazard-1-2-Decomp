@@ -253,7 +253,7 @@ void MsgPlay_StartDueCues(void) {
 /* Starts the controller vibration of each vibration entry whose time has come, once.
    Both games. */
 void Msg_StartDueVibrations(void) {
-    MsgCall *e = D_0023BD68;
+    MsgCall *e = gMsgCallList;
     u16 t;
     u16 now;
     s32 i;
@@ -279,7 +279,7 @@ void Msg_StartDueVibrations(void) {
    yet).
    Both games. */
 void MsgPlay_StartDueVibrations(void) {
-    MsgCall *e = D_0023BD68;
+    MsgCall *e = gMsgCallList;
     u16 t;
     u16 now;
     s32 i;

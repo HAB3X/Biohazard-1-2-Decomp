@@ -17,8 +17,4 @@ extern s32 D_003639A4[];
 void Material_AnimateFrames(DrawObjFull *p);
 void func_00547680(Obj250L *p);
 
-extern u8 D_006D54C8[];
-
-s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
-
 #endif

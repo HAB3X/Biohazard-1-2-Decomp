@@ -95,7 +95,7 @@ extern u8 gFrameStep;
 
 void Thanatos_SetMotion(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 s32 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
-void func_006D36F0(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
+void Enemy_StartMotionForSet(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 
 /* An actor that returns to a home position: the position at 0xD2C, the heading at 0xD64 and an index at 0xD88. */
 typedef struct {
@@ -1055,12 +1055,12 @@ void Enemy_StepTurnAround(Thing *t) {
     switch (t->act[2]) {
     case 0xFF:
         t->act[2] = 1;
-        func_006D36F0(t, 0xA, 0, 0.0f, 10.0f);
+        Enemy_StartMotionForSet(t, 0xA, 0, 0.0f, 10.0f);
         t->tellOthers = 0x3C;
         break;
     case 0:
         t->act[2] = 1;
-        func_006D36F0(t, 0xA, 0, 0.0f, 10.0f);
+        Enemy_StartMotionForSet(t, 0xA, 0, 0.0f, 10.0f);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) != 0) {

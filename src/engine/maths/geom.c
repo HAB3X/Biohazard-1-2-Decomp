@@ -278,13 +278,13 @@ void Vec3_AddScaledDirection(f32 s, const f32 *dir, const f32 *p, f32 *out) {
 /* The sine of a game angle (0x10000 a turn).
    File 1 only. */
 f32 Angle_Sin16(u16 a) {
-    return flSin(D_00239CD4 * (u32)a);
+    return flSin(kAngleToRadians * (u32)a);
 }
 
 /* The cosine of a 16-bit angle.
    File 1 only. */
 f32 Angle_Cos16(u16 a) {
-    return flCos(D_00239CD4 * (u32)a);
+    return flCos(kAngleToRadians * (u32)a);
 }
 
 /* The point on the line through a and b nearest p.

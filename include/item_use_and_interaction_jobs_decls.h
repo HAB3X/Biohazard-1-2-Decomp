@@ -3,9 +3,12 @@
 #define ITEM_USE_AND_INTERACTION_JOBS_DECLS_H
 
 #include "common.h"
+#include "effect_data.h"
 #include "character.h"
 #include "effect.h"
 #include "job.h"
+#include "game_not_sorted_yet_types.h"
+#include "room.h"
 
 extern u32 D_0048ADDC[];
 extern f32 D_00239DAC;
@@ -63,5 +66,40 @@ extern u8 D_0071A003[];
 extern u8 D_0071A004[];
 void func_006C5950(Thing *t, void *rec, s32 kind);
 void Zone_PlaceActorAtSide();
+
+void Effect_UpdateSimple(Obj250L *p);
+
+void Effect_UpdateWithRandomScale(Obj250L *p);
+
+void Effect_UpdateDelayed(Obj250L *e);
+
+/* What the falling pieces below use of an effect: its speed and what it gains a frame. */
+typedef struct {
+    u8 pad0[0xC0];
+    f32 vel[3];         /* 0xC0 */
+    f32 acc[3];         /* 0xCC */
+} PieceView;
+
+void Effect_UpdateTumblingFragment(Obj250L *e);
+
+
+
+extern f32 D_00239E40;
+
+extern f32 D_00239D20;
+
+extern Vec3 D_006D7DE0;
+
+void Eff_StepFacingParts(Obj250L *e);
+
+extern ItemActorRef D_003967EC[];
+
+Obj250L *Effect_AllocForId(s16 id);
+
+void create_delayed_sample_effect(Mat44 *basis, f32 *pos, u8 variant);
+
+void Effect_SpawnBurst72To75();
+
+void spawn_category_selected_effect8f_and_seeded90_cloud_candidate();
 
 #endif

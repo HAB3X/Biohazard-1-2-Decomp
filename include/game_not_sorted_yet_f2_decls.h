@@ -11,7 +11,7 @@
 #include "room_model_keys.h"
 
 void Effect_SpawnScaled(s32 id, void *m, f32 *ofs, s32 life, f32 scale);
-s32 func_0058EB60(void);
+s32 Player_IsBusyOrFlagged(void);
 void Job_SendOwnKind4ToStep5F2(void *a);
 
 extern u8 D_0071A05A[]; /* unk2A of the enemy sets (0x60 bytes each) */
@@ -66,7 +66,7 @@ void emit_actor_contact_effect_from_random_model_node_and_related_actor_candidat
 extern u8 D_00718EE0[][8];
 extern u8 D_00718F50[][8];
 extern u8 D_00718FD0[][8];
-extern u8 D_00718FB0[][8]; /* func_005A04D0's motions */
+extern u8 D_00718FB0[][8]; /* Actor_StepHitThenDie's File 2 motions */
 extern u8 D_00719020[][8];
 extern u8 D_007190C0[][8];
 s32 f2_func_00687AD0(ActorF2 *a);

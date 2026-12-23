@@ -16,4 +16,8 @@ extern u8 D_0023A868[8];
 extern s8 D_0023A870[8];
 extern u8 D_006D6690[16][4];
 
+void Prompt_ShowMessageAndConfirm(s32 msg, u16 color);
+
+#define MSG_ARG(j) VER((j)->args[1], (j)->args[2])   /* File 2 keeps the message in args[2] */
+
 #endif

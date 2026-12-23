@@ -44,7 +44,7 @@ typedef struct {
 } SpriteAt;
 
 extern SpritePicW D_006D8F80[];
-extern Entry358F00 D_00358F00[];        /* ends with id 999 */
+extern Entry358F00 gNpcIdRecords[];        /* ends with id 999 */
 extern SpritePicW D_006D98F0[];
 s32 Sprite2D_DrawTexRectScreen();
 s32 Sprite2D_DrawRectScreen();
@@ -122,7 +122,7 @@ test:
 
 #pragma pop
 
-/* Returns the index of an id in D_00358F00, the list of custom NPC records (initialize_custom_actor reads it too;
+/* Returns the index of an id in gNpcIdRecords, the list of custom NPC records (initialize_custom_actor reads it too;
    the single overlay has the same loop as find_single_picture_index), or 999 when it is not there.
    Both games. */
 u16 NpcRecord_FindIndex(u16 id) {
@@ -130,7 +130,7 @@ u16 NpcRecord_FindIndex(u16 id) {
     u16 i;
     s32 cur;
 
-    for (i = 0; (cur = D_00358F00[i].id) != 999; i++) {
+    for (i = 0; (cur = gNpcIdRecords[i].id) != 999; i++) {
         if (id == cur) {
             r = i;
             break;

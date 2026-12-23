@@ -122,7 +122,7 @@ func_001DBDF0 = 0x001DBDF0; // type:func
 update_movie = 0x0034D600; // type:func
 // src: BEHAVIOUR body: stops the movie, unpauses the stream channels, stops the ADX load and waits for the DMA
 Movie_StopAndSilence = 0x0034DA60; // type:func
-// src: BEHAVIOUR index of an NPC model id in D_00358F00; both callers (function names at Player npcModel - 1) pass it to get_alternate_character_name
+// src: BEHAVIOUR index of an NPC model id in gNpcIdRecords; both callers (function names at Player npcModel - 1) pass it to get_alternate_character_name
 find_npc_model_name_index = 0x006BABD0; // type:func
 // src: BEHAVIOUR copies the name (two forms by D_003137DD) of the entry of the map's 0x58 byte room records whose id is the room
 copy_map_room_name = 0x006BB4C0; // type:func

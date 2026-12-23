@@ -5,7 +5,7 @@
 #include "common.h"
 #include "thing.h"
 
-extern u8 *D_006FC680[]; /* a sound bank id for each scenario */
+extern u8 *gScenarioSoundBanks[]; /* a sound bank id for each scenario */
 
 void EvFlag_PutAsOurs(s32 id, s32 on);
 

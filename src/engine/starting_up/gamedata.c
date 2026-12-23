@@ -863,14 +863,14 @@ void release_motion_store_pairs(void) {
     }
 }
 
-/* When the game state's unk28 is set: frees the motion of each of 16 entries of 0x11A0 bytes and the three roster
+/* When the game state's msgPlaying is set: frees the motion of each of 16 entries of 0x11A0 bytes and the three roster
    motion tables.
    Both games. */
 void release_scene_motion_resources(void) {
     s32 i;
     u8 *c;
 
-    if (gGame.unk28 != 0) {
+    if (gGame.msgPlaying != 0) {
         c = D_360104[0];
         if (c != NULL) {
             for (i = 0; i < 16; i++, c += 0x11A0) {

@@ -10,8 +10,10 @@ int MWSFSVR_GetHnMwplySvrFlg(MwsfdPly *ply);
 int MWSFD_GetReqSvrBdrLib(void);
 int mwsfd_ExecSvrHndl(MwsfdPly *ply);
 
-#ifdef NON_MATCHING /* mwPlyExecSvrHndl: 18 words off (same length): without a volatile read of ply->used the load moves
-   up into the delay slot of the test before it; nothing shows the flag is volatile (see mwPlyCreateSofdec) */
+/* match: the player's in-use word is `volatile int used` (cri/mwply_ob.h, cri/mwply.h). It is shared between threads:
+   the server function MWSFSVR_DecodeServer (registered with SVM_SetCbSvr, run on the server thread) reads it through
+   this function for every player, while mwPlyCreateSofdec and mwSfdDestroy set and clear it from the caller's thread.
+   No other function using the player changes with it. */
 /* Runs a player's server step, unless the player is not in use, already in a step, or the server is asked to stay out.
    Returns whether Sofdec has more to do. Reports an error without a handle. */
 // src: DW4 src/cri/mwsfsvr.c mwPlyExecSvrHndl
@@ -34,4 +36,3 @@ int mwPlyExecSvrHndl(MwsfdPly *ply) {
     }
     return mwsfd_ExecSvrHndl(ply);
 }
-#endif

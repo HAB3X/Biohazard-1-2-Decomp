@@ -1,105 +1,123 @@
 // cc: ee-gcc2.9-991111-01+as210 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > _sceFs_Rcv_Intr.c */
-/* From Sly 2's decomp (Komasia/sly2-decomp, used with the author's permission): src/lib/_sceFs_Rcv_Intr.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
-#define D_002C49F8 _sceFs_q
-#define D_002C4A78 ee_retbuf_sel
-#define D_002C4A80 _fs_rcv_bufdbl
-#define D_0044B300 _rcv_data_cmd
-#define func_00234A50 iSignalSema
+/* Sony's file I/O library (fileio): the SIF command handler that takes the IOP's file replies.
+   From God Hand's decomp (god-hand-decomp, MIT licence: Copyright (c) 2026 Lucas Picoli and the god-hand-decomp
+   contributors; LICENSES/borrowed-godhand.txt): src/cod/003b3ab8.c, with Outbreak's names. */
 
-void * func_0023320C__as_memcpy(void *, const void *, unsigned int) __asm__("memcpy");
-typedef struct { char b[0x440]; } FsPkt;
-typedef struct { int sema; int cmd; void *dst; int size; } RcvHdr;
-typedef struct { char c[4]; } W;
-typedef struct { int n1; int n2; char *dst1; char *dst2; char buf1[0x40]; char buf2[0x40]; } RdTail;
-typedef struct { char b[0x144]; } Dirent;
-typedef struct { int b[0x10]; } Stat;
-typedef struct { int x0, x4, x8, idx; } SifCmdHdr;
-extern int D_002C4A80;
-extern int D_002C4A78;
-extern volatile int D_002C49F8[32];
-extern FsPkt D_0044B300[];
-void *func_0023320C__as_memcpy(void *, const void *, unsigned int);
-int func_00234A50(int);
+/* A SIF command packet's header. */
+typedef struct {
+    unsigned int psize : 8;
+    unsigned int dsize : 24;
+    unsigned int dest;
+    int fcode;
+    unsigned int opt;
+} FsCmdHdr;
 
-#ifdef NON_MATCHING /* _sceFs_Rcv_Intr: matched only with five variables pinned to registers (from the Sly 2 donor);
-   this plain C is 235 instructions for 237, registers differ throughout */
-// src: SLY2 src/lib/_sceFs_Rcv_Intr.c _sceFs_Rcv_Intr
-void _sceFs_Rcv_Intr(SifCmdHdr *cmd, void *userData) {
-    RcvHdr h;
-    struct DP { void *dst; unsigned int size; } d;
-    char *dst, *udst;
-    char *p;
-    RdTail *rd;
-    int i, v;
-    int idx;
-    unsigned int n;
+/* The read reply after the 0x14-byte header: the unaligned head and tail byte counts, the caller's buffers and the
+   bytes. */
+typedef struct {
+    int ssize;
+    int esize;
+    char *sbuf;
+    char *ebuf;
+    char sbuffer[64];
+    char ebuffer[64];
+} sceFsReadData;
+typedef char sceFsReadData_size_check[sizeof(sceFsReadData) == 0x90 ? 1 : -1];
 
-    idx = 0;
-    if (D_002C4A80)
-        idx = cmd->idx;
-    D_002C4A78 = idx;
-    p = (char *)((unsigned int)&D_0044B300[idx] | 0x20000000);
-    *(W *)&h.sema = *(W *)(p + 0);
-    *(W *)&h.cmd = *(W *)(p + 4);
-    *(W *)&h.dst = *(W *)(p + 8);
-    *(W *)&h.size = *(W *)(p + 12);
-    if (h.sema >= 0)
-        func_0023320C__as_memcpy(h.dst, p + 0x10, h.size);
-    switch (h.cmd) {
-    case 2:
-        rd = (RdTail *)(p + 0x14);
-        if (rd->n1 > 0) {
-            dst = rd->dst1;
-            udst = (char *)((unsigned int)dst | 0x20000000);
-            for (i = 0; i < rd->n1; i++)
-                dst[i] = udst[i] = rd->buf1[i];
+#define SCEFS_CMD_READ    2
+#define SCEFS_CMD_DREAD   11
+#define SCEFS_CMD_GETSTAT 12
+#define UNCACHED(p) ((char *)((unsigned int)(p) | 0x20000000))
+
+extern int _fs_rcv_bufdbl;          /* nonzero: the replies are double-buffered */
+extern int ee_retbuf_sel;           /* the reply buffer being read */
+extern char _rcv_data_cmd[][0x440]; /* the reply buffers */
+extern volatile int _sceFs_q[32];   /* request semaphores, shared with the threads that wait on them */
+void *memcpy(void *, const void *, unsigned int);
+int iSignalSema(int);
+
+/* _sceFs_Rcv_Intr: the handler of SIF command 0x80000011 (sceFsInit registers it). Picks the reply buffer (the
+   packet's opt when the replies are double-buffered), copies the result to the caller when the semaphore is not
+   negative, then by command: a read copies the unaligned head and tail bytes to the cached and uncached buffers,
+   11 copies 0x144 bytes when the result is positive, 12 copies 0x40 bytes, 23/25/26 copy a length-prefixed reply
+   of at most 0x400 bytes. A negative semaphore is a request slot, freed in _sceFs_q; otherwise the semaphore is
+   signalled.
+   Both games. */
+// src: GODHAND src/cod/003b3ab8.c _sceFs_Rcv_Intr
+/* match: the reply words are copied with memcpy (the original reads each with an lwl/lwr pair), the two sizes are
+   tested before their loops as well, and _sceFs_q is volatile (the waiting threads change it). */
+void _sceFs_Rcv_Intr(void *pkt, void *data) {
+    FsCmdHdr *hdr = pkt;
+    int sema;
+    int cmd;
+    int *result;
+    unsigned int resultSize;
+    char *dst;
+    unsigned int len;
+    char *rcv;
+    sceFsReadData *rd;
+    char *buf;
+    char *ubuf;
+    int i;
+
+    ee_retbuf_sel = (_fs_rcv_bufdbl != 0) ? hdr->opt : 0;
+    rcv = UNCACHED(_rcv_data_cmd[ee_retbuf_sel]);
+    __builtin_memcpy(&sema, rcv, sizeof(sema));
+    __builtin_memcpy(&cmd, rcv + 4, sizeof(cmd));
+    __builtin_memcpy(&result, rcv + 8, sizeof(result));
+    __builtin_memcpy(&resultSize, rcv + 0xC, sizeof(resultSize));
+    if (sema >= 0) {
+        memcpy(result, rcv + 0x10, resultSize);
+    }
+    switch (cmd) {
+    case SCEFS_CMD_READ:
+        rd = (sceFsReadData *)(rcv + 0x14);
+        if (rd->ssize > 0) {
+            buf = rd->sbuf;
+            ubuf = UNCACHED(buf);
+            for (i = 0; i < rd->ssize; i++) {
+                buf[i] = ubuf[i] = rd->sbuffer[i];
+            }
         }
-        if (rd->n2 > 0) {
-            dst = rd->dst2;
-            udst = (char *)((unsigned int)dst | 0x20000000);
-            for (i = 0; i < rd->n2; i++)
-                dst[i] = udst[i] = rd->buf2[i];
+        if (rd->esize > 0) {
+            buf = rd->ebuf;
+            ubuf = UNCACHED(buf);
+            for (i = 0; i < rd->esize; i++) {
+                buf[i] = ubuf[i] = rd->ebuffer[i];
+            }
         }
         break;
-    case 11:
-        if (*(int *)h.dst > 0) {
-            *(W *)&d.dst = *(W *)(p + 0x14);
-            *(Dirent *)d.dst = *(Dirent *)(p + 0x18);
+    case SCEFS_CMD_DREAD:
+        if (*result > 0) {
+            __builtin_memcpy(&dst, rcv + 0x14, sizeof(dst));
+            __builtin_memcpy(dst, rcv + 0x18, 0x144);
         }
         break;
-    case 12:
-        *(W *)&d.dst = *(W *)(p + 0x14);
-        *(Stat *)d.dst = *(Stat *)(p + 0x18);
+    case SCEFS_CMD_GETSTAT:
+        __builtin_memcpy(&dst, rcv + 0x14, sizeof(dst));
+        __builtin_memcpy(dst, rcv + 0x18, 0x40);
         break;
-    case 23:
+    case 23:    /* the three commands with a length-prefixed reply */
     case 25:
     case 26:
-        *(W *)&d.dst = *(W *)(p + 0x14);
-        *(W *)&d.size = *(W *)(p + 0x18);
-        n = d.size;
-        if (n > 0x400)
-        {
-            d.size = 0x400;
-            n = 0x400;
+        __builtin_memcpy(&dst, rcv + 0x14, sizeof(dst));
+        __builtin_memcpy(&len, rcv + 0x18, sizeof(len));
+        if (len > 0x400) {
+            len = 0x400;
         }
-        func_0023320C__as_memcpy(d.dst, p + 0x1C, n);
+        memcpy(dst, rcv + 0x1C, len);
         break;
     }
-    if (h.sema < 0) {
-        h.sema = -h.sema;
-        v = h.sema;
+    if (sema < 0) {
+        sema = -sema;
         for (i = 0; i < 32; i++) {
-            if (D_002C49F8[i] == v) {
-                D_002C49F8[i] = -1;
+            if (_sceFs_q[i] == sema) {
+                _sceFs_q[i] = -1;
                 break;
             }
         }
-        return;
+    } else {
+        iSignalSema(sema);
     }
-    func_00234A50(h.sema);
 }
-#endif

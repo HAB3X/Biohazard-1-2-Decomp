@@ -22,6 +22,8 @@
 #include "game_items_room_items_decls.h"
 #include "enums/character.h"
 #include "enums/actor_type.h"
+#include "item_actions_decls.h"
+#include "ctrl_bits.h"
 
 extern char D_0070E550[];
 extern u8 gRoomItemId[];
@@ -274,6 +276,106 @@ s32 ItemAction_ShowText(void *unused, u8 *p) {
     set_item_message((void *)D_0023BE94, 0x78);
     return 1;
 }
+
+#ifdef VERSION_F1
+/* Uses *item at a spot with the server's say: puts the item in hand away, starts action 1 sub-action 0x24 and sends
+   the use; then waits for button 0x10 (online, the answer to the request comes within 1200 frames: yes takes the
+   item's object away) and ends with sub-action 0x25. Returns 1 when the sequence is over or was stopped.
+   File 1 here.
+   File 1 only. */
+s32 Item_UseAtSpotWithServer(DrawObjFull *o, u8 *item) {
+    u8 h;
+
+    if (Char_ItemActionBlocked(o, 6)) {
+        return 1;
+    }
+    switch (D_00389745[0]) {
+    case 0:
+        D_00389745[0] = 2;
+        if ((h = o->handItem) != 0 && h == *item) {
+            o->itemEvents |= 0x40;
+            o->useItem = o->handItem;
+            ItemSlot_PutAway(o->handItem);
+            o->handItem = 0;
+            o->weaponKind = 0;
+        }
+        break;
+    case 1:
+        if (o->motionKind != 0x17) {
+            D_00389745[0]++;
+        }
+        break;
+    case 2:
+        D_00389745[0]++;
+        o->useItem = *item;
+        o->act[0] = 1;
+        o->act[1] = 0x24;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        Char_SaveStart((ActorD *)o);
+        Char_SendUpdate(o, 1);
+        clear_answer_and_send_item_message(o, 2, *item);
+        if (is_session_offline() == 1) {
+            ItemSlot_Release(*item, 0xFF);
+        }
+        break;
+    case 3:
+        if (o->act[1] != 0x24) {
+            return 1;
+        }
+        if (o->ctrl.pressed & CTRL_RUN) {
+            clear_answer_and_send_item_message(o, 1, o->useItem);
+            D_00389745[0]++;
+            o->timer3 = 0x4B0;
+        }
+        if (!is_session_submode_1_or_2()) {
+            D_00389745[0] = 5;
+        }
+        turn_actor_yaw_to_stick_heading(o);
+        break;
+    case 4:
+        if (o->act[1] != 0x24) {
+            return 1;
+        }
+        if (is_session_submode_1_or_2() == 1) {
+            if (o->serverAnswer != 0 && o->serverAnswerTo != o->requestId) {
+                o->serverAnswer = 0;
+            }
+            switch (o->serverAnswer) {
+            case 1:
+                Item_RemoveFromRoomForActor(o, 0, o->useItem);
+                D_00389745[0]++;
+                break;
+            case 2:
+                D_00389745[0] = 3;
+                break;
+            default:
+                if (o->timer3 != 0) {
+                    o->timer3--;
+                }
+                if (o->timer3 == 0) {
+                    D_00389745[0] = 3;
+                }
+                break;
+            }
+            o->serverAnswer = 0;
+        }
+        break;
+    case 5:
+        if (o->act[1] != 0x24) {
+            return 1;
+        }
+        o->act[0] = 1;
+        o->act[1] = 0x25;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        Char_SaveStart((ActorD *)o);
+        Char_SendUpdate(o, 1);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 /* Returns 1 when the actor's flags block mode 7; otherwise lets the selected item's use command run.
    File 1 only. */

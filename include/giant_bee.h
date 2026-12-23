@@ -40,9 +40,9 @@ typedef struct {
     u8 unkD5A;               /* 0xD5A / 0xD72 */
 } GiantBeeWork;
 
-extern f32 D_00239D4C;
+extern f32 kPointEight;
 extern f32 kTwoPi;
-extern f32 D_00239E48;
+extern f32 kMinusOnePointEight;
 extern f32 D_00239E5C;
 extern f32 D_00239E60;
 extern u8 D_23B058[8];

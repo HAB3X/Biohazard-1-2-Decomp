@@ -25,12 +25,12 @@ void set_active_font_packed_rgba(u32 color);
 extern SelectWork *D_003065FC[]; /* (Options) */
 extern u32 gOptionsWorkMemory[]; /* (Options) work buffer */
 s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 byNumber);
-extern s32 D_003063E8[]; /* menu controls: held */
+extern s32 gMenuPadHeld[]; /* menu controls: held */
 extern s32 gMenuPad[]; /* pressed */
-extern u16 D_003063F8[]; /* repeating */
+extern u16 gMenuPadRepeat[]; /* repeating */
 s32 request_stream_or_prior_transition(s32 a, s32 b, s32 c);
 s32 flPS2psAddQueue(u32 *pkt);
-extern u8 D_00358F00[]; /* SUBMAIN: the extra characters, 12 bytes each */
+extern u8 gNpcIdRecords[]; /* SUBMAIN: the extra characters, 12 bytes each */
 extern void *gAdxt[3]; /* ADXT handles */
 extern u8 gSystemSave[];
 #ifdef VERSION_F2

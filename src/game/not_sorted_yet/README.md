@@ -472,7 +472,7 @@ Drafts that do not match the game yet: `Enemy_RunKnockbacks`.
 | `func_00554250` | Ends an effect when its timer runs out or when it has been touched, and gives its pool record back |
 | `GammaHunter_EnterStep7` | Puts the gamma hunter in step 7 of action 1 |
 | `Enemy16_EnterStep7` | Puts enemy type 16 in step 7 of action 1 |
-| `func_0058EB60` | Tells whether our player is held still: it has status 0x4000000 or func_0058EBD0 says so |
+| `Player_IsBusyOrFlagged` | Tells whether our player is held still: it has status 0x4000000 or func_0058EBD0 says so |
 | `func_0058EBD0` | Tells whether the game byte for it is set or our player is frozen (status 0x8000000) |
 | `EnemySet_StepCounter` | Moves a counter of the enemy set of the enemy the zone touch records up (1) or down (0) by one, unless the counter is unused (0xFF) or a game byte is off |
 | `Job_PlaceCharacterAtStandPoint` | A job that, once, gives the character the place to stand and the heading of its entry in the table, and then sends the character's reaction for that entry |
@@ -556,6 +556,10 @@ Drafts that do not match the game yet: `Enemy_RunKnockbacks`.
 
 **File 1 only.**
 
+| Function | What it does |
+|---|---|
+| `AlphaHunter_TakeHit` | Answers a hit on the alpha hunter: notes the attacker and the side the hit came from (turning round first when it was in motion 0x1C and high enough), plays ... |
+
 ### [hide_actor.c](hide_actor.c)
 
 | Function | What it does |
@@ -585,6 +589,7 @@ Drafts that do not match the game yet: `record_hit_on_target`, `Hit_SweepSphereO
 | Function | What it does |
 |---|---|
 | `Item_FollowBoneBasis` | Aligns an attached item's matrix and position to a normalized bone basis and scaled offset on character o |
+| `Task_MoveItemAlongKeyCurves` | Callback task of a motion of character 2 (action 1, step 0xB6 or 0x40, motion 0x125): creates item object 0x193 at an offset turned to the character's facing, ... |
 
 ### [item_use_and_interaction_jobs.c](item_use_and_interaction_jobs.c)
 
@@ -644,7 +649,10 @@ Drafts that do not match the game yet: `record_hit_on_target`, `Hit_SweepSphereO
 | `Task_KeepItemInHand` | Keeps an item shown in the hand of its owner while the timer runs and the owner stays in one of four steps of action 1; then frees the item and the task |
 | `ShotPool2_Release` | Gives a sound slot back to its pool of 64 and unlinks it from the active list; returns 0 when the pool is already full |
 | `trace_contact_surface` | Traces the segment through the first collision grid and then, up to that hit, the second one |
+| `Effect_SpawnContactByKind` | Makes the contact effect of a kind (1 to 12; none for 0, 9 or above 12) at pos, following m: plain effects 0, 0x84 or 0x2A, effect 0x66 or (at a random size of ... |
 | `Effect_NewHiddenPerPlayer` | Makes one hidden effect of kind 23 for each player's character |
+| `Effect_SpawnCeilingDebris` | The debris an alpha hunter brings down as it drops into the room: effect 0x7D 100 units above it after a delay, and 8 pieces of 0x7E, each 120 units above it ... |
+| `Effect_SpawnDoorBreak` | A door breaking: on the room model's matrix, effect 0x54 at D_006D7DE0 (turned with it), effect 0x52 100 up with its sound 0xBC there, and ten pieces of effect ... |
 | `Effect_SpawnWithCounter` | Makes effect number id on a matrix at an offset (or at its middle) and sets its counter |
 | `Char_TooBusyToUseItem` | Tells whether a character is too busy to use an item: not in action 1, or in one of ten steps; a partner in an offline game is free in steps 0 to 11 |
 | `Actor_PlaceFromRoomData` | When the room matches, places the actor from the room data of the given kind, then stores the room id and refreshes the actor's room |
@@ -702,6 +710,7 @@ Drafts that do not match the game yet: `solve_two_link_model_constraint`, `const
 | `Room_UpdateDoorsAndSwitches` | Runs the room's 16 interaction records once a frame |
 | `tick_item_action_nine_task` | A task that follows a character using an item |
 | `TentacleTip_SetStepTimers` | Starts the timers of the tentacle tip's step: a random time scaled by the frame rate that depends on the step |
+| `TentacleTip_HandleHit` | Answers a hit: takes the damage it was dealt and, when that kills the tip, marks its enemy set as dead, starts the step of action 4 that suits how it was hit ... |
 
 ### [motions_shots_and_room_part_tasks.c](motions_shots_and_room_part_tasks.c)
 
@@ -712,6 +721,7 @@ Drafts that do not match the game yet: `solve_two_link_model_constraint`, `const
 | `Room_FindModelIndex` | Finds where a room model number is in the room data's table of 16 and returns its index; 0xFF when it is not there |
 | `Shot_Fire` | A character fires its held weapon: starts a shot from the muzzle matrix and position (or from the weapon's own model for weapons that need it), with the ... |
 | `Shot_Create` | Creates a shot for a character in the current room: it flies from the given matrix, position and angles for 180 frames |
+| `Shot_CreateSilent` | The same as Shot_Create but it plays no sound for the new shot |
 | `Shot_Update` | Runs one frame of a shot: counts its life down, gives it back to its pool at 0, then runs the function for its kind |
 | `Task_ShakeRoomPartByCounter` | Follows one of the room's counters with a child that shakes a room part: the child starts again from the part's pose when the counter drops to 0 or changes, ... |
 | `Task_TurnRoomPartByCounter` | Follows one of the room's counters (two event flags can clear it): starts a child that turns a room part, tells it each time the counter changes (with a ... |
@@ -780,7 +790,7 @@ Drafts that do not match the game yet: `Char_ApplyMotionRef`.
 | `Char_HasItem198` | Returns 1 when the actor holds item 0x198 in an active slot; takes an inactive copy out of its inventory |
 | `func_0055F560` | Runs the handler for the actor's action from jtbl_006D5BD8 |
 | `Job_DigitsMatchCode` | Tells whether four digit bytes of a task match the given four-digit code |
-| `display_at_most_two_indexed_resource` | Shows up to two lines of message msg from the loaded message pack (D_0030660C), at (0x50, 0x17C) and the line below, in the given colour and mode, then runs ... |
+| `display_at_most_two_indexed_resource` | Shows up to two lines of message msg from the loaded message pack (gMsgPack), at (0x50, 0x17C) and the line below, in the given colour and mode, then runs the ... |
 | `str_play_vol` | Shows vol lines of the text table ch, for file frames, with priority 0 |
 | `Slider_StepMove` | Counts down the actor's wait, then moves it to its next substate with the sliding contact flag set; until then slides it |
 | `begin_positive_x_return_after_pause` | Counts down a pause, then starts the actor's return along positive x with a sound and a 480-frame timer |

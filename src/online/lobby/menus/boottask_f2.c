@@ -27,7 +27,7 @@ s32 CnfWork_Start(s32);
 
 /* A network task: runs Lobby_WaitThenStartOnline, then NetTask_Frame.
    File 2 only. */
-void func_00594050(Task *t) {
+void NetTask_WaitThenStartOnline(Task *t) {
     switch (t->step) {
     case 0:
         Lobby_WaitThenStartOnline(t);
@@ -40,7 +40,7 @@ void func_00594050(Task *t) {
 
 /* The task func_001B7A10 puts in slot 4: connects (BootTask_Connect), then runs Lobby_RunTaskFrame.
    File 2 only. */
-void func_00594220(Task *t) {
+void NetTask_ConnectAndRun(Task *t) {
     switch (t->step) {
     case 0:
         BootTask_Connect(t);

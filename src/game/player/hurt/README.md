@@ -15,6 +15,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Actor_StartDead` | Sets up an actor forced to zero health: flags it, drops its held items and moves it to action 4 |
 | `Char_RestoreBaseMotion` | Clears the character's status (Char_Recover 3) and puts it back in action 1, step 0 with motion 0x2050 |
 | `Char_StepGetUp` | Plays the get-up motion after a fall, cut short when in danger, and returns to the idle state |
+| `Char_StepFallAndKnockDown` | Jumps up (8 a frame, falling by 3 a frame each frame; both halved at the full frame rate), drops to 40 above the floor, plays the landing motion 0x1042 with ... |
 | `Char_StepDoorHit` | Walks to the door spot, plays the door motion and applies the knock and damage on its hit frame |
 | `Char_StepSideDrop` | Turns with or against the actor in contact, plays the drop motions for its front or back and ends in substate 0x4A |
 | `Char_StepShoved` | Turns to face the actor in contact, plays the shove reaction for its side, then knocks the character down |
@@ -38,7 +39,6 @@ Drafts that do not match the game yet: `Actor_StepFall`.
 | `Char_DieFromAttackA` | Kills a character with an attack: turns it toward or away from the attacker, plays the motion its own table gives for that side, then drops its items and ... |
 | `Char_DieFromAttackB` | Kills a character with an attack, the same as Char_DieFromAttackA with the motion table of the second copy |
 | `Char_DieFromAttackC` | Kills a character with an attack, the same as Char_DieFromAttackA with the motion table of the third copy |
-| `func_005A04D0` | Char_DieFromAttackC's copy with its own motions (D_00718FB0) and all five move flags: it ends in action 4, step 8 and raises status bit 0x400000 |
 | `Char_DieFromAttackD` | Kills a character with an attack, the same as Char_DieFromAttackA with the motion table of the fourth copy |
 | `Char_DieFromAttackE` | Kills a character with an attack, the same as Char_DieFromAttackA with the motion table of the fifth copy |
 
@@ -89,7 +89,7 @@ Drafts that do not match the game yet: `Actor_StepFall`.
 | Function | What it does |
 |---|---|
 | `Char_StepShoved2` | The shove step again (0x005A19E0) |
-| `func_0059FBD0` | A fourth copy of the shove step, with its own table of shove motions (D_00718F30); it also keeps the turn it gives bone 1 in that bone's posed rotation |
+| `Char_StepShoved4` | A fourth copy of the shove step, with its own table of shove motions (D_00718F30); it also keeps the turn it gives bone 1 in that bone's posed rotation |
 | `Char_StepShoved3` | The shove step again (0x005A2130) |
 
 Made by `tools/signs.py`.

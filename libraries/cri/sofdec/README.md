@@ -188,7 +188,7 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [mwsfcre_scan2.c](mwsfcre_scan2.c) | Both games | `mwSfdDestroy` |
 | [mwsfcre_scan3.c](mwsfcre_scan3.c) | Both games | `mwsfcre_CalcWorkFrmBuf` |
 | [mwsfcre_scan4.c](mwsfcre_scan4.c) | Both games | `mwsfcre_MallocRfb`, `mwsfcre_MallocTab`, `mwPlyGetHdrInf`, `mwsfdcre_IsPlayableByHdrInf` |
-| [mwsfcre_scan5.c](mwsfcre_scan5.c) | Both games |  |
+| [mwsfcre_scan5.c](mwsfcre_scan5.c) | Both games | `mwPlyCreateSofdec` |
 | [mwsfcre_scan6.c](mwsfcre_scan6.c) | Both games | `mwsfcre_CreateSfd` |
 | [mwsfd.c](mwsfd.c) | Both games | `mwsflib_LscErrFunc`, `MWSFD_SetUsePicUsr`, `MWSFD_GetUsePicUsr`, `MWSFD_SetPauseBdr`, `MWSFD_GetPauseBdr` and 6 more |
 | [mwsfd_f2.c](mwsfd_f2.c) | File 2 only | `MWSFD_GetErrCode` |
@@ -276,7 +276,7 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [mwsfsvr_0_MWSFSVR_SetHnMwplySvrFlg.c](mwsfsvr_0_MWSFSVR_SetHnMwplySvrFlg.c) | Both games | `MWSFSVR_SetHnSfdSvrFlg` |
 | [mwsfsvr_0_MWSFSVR_Vint.c](mwsfsvr_0_MWSFSVR_Vint.c) | Both games | `MWSFSVR_Vint` |
 | [mwsfsvr_0_mwPlyEntryErrFn.c](mwsfsvr_0_mwPlyEntryErrFn.c) | Both games | `mwPlyEntryErrFn` |
-| [mwsfsvr_0_mwPlyExecSvrHndl.c](mwsfsvr_0_mwPlyExecSvrHndl.c) | Both games |  |
+| [mwsfsvr_0_mwPlyExecSvrHndl.c](mwsfsvr_0_mwPlyExecSvrHndl.c) | Both games | `mwPlyExecSvrHndl` |
 | [mwsfsvr_0_mwPlyIsSvrBdr.c](mwsfsvr_0_mwPlyIsSvrBdr.c) | Both games | `mwPlyIsSvrBdr` |
 | [mwsfsvr_0_mwl_callErrCb.c](mwsfsvr_0_mwl_callErrCb.c) | Both games | `mwl_callErrCb` |
 | [mwsfsvr_0_mwsfsvr_CallPostSvr.c](mwsfsvr_0_mwsfsvr_CallPostSvr.c) | Both games | `mwsfsvr_ExecCbFnDecSvrEnd` |
@@ -505,7 +505,7 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [sfmpv_scan6.c](sfmpv_scan6.c) | Both games | `SFMPV_Create` |
 | [sfmpv_scan7.c](sfmpv_scan7.c) | Both games | `sfmpv_CalcVideoTotTime`, `sfmpv_CalcAudioTotTime` |
 | [sfmpv_scan8.c](sfmpv_scan8.c) | Both games | `sfmpv_GetTermDst`, `sfmpv_GetTermSrc`, `sfmpv_ChkMpvErr`, `sfmpv_ReadPtsQue`, `sfmpv_InitComplementPts` and 4 more |
-| [sfmpv_scan9.c](sfmpv_scan9.c) | Both games | `sfmpv_DecodeOneUnit`, `sfmpv_DecodeFrm`, `sfmpv_DecodePicAtr`, `SFMPVF_IsNextFrmReady` |
+| [sfmpv_scan9.c](sfmpv_scan9.c) | Both games | `sfmpv_DecodeOneUnit`, `sfmpv_DecodeFrm`, `sfmpv_SetFrmPara`, `sfmpv_DecodePicAtr`, `SFMPVF_IsNextFrmReady` |
 | [sfmpvps2.c](sfmpvps2.c) | Both games | `getFIFOindex`, `sfmpvps2_setD3_CHCR`, `setD4_CHCR`, `scTag2`, `viBufEndPut` and 12 more |
 | [sfmpvps2_scan.c](sfmpvps2_scan.c) | Both games | `SFMPVP_IsSceMpegUsed`, `SFMPVP_GetViBufInf`, `SFMPVP_Create`, `SFD_GetSceErrMessage`, `SFMPVP_Destroy` and 8 more |
 | [sfmpvps2_scan2.c](sfmpvps2_scan2.c) | Both games | `mpegError`, `mpegStopDMA`, `mpegRestartDMA`, `sfmpvp_SaveMpvp`, `sfmpvp_RestoreMpvp` and 1 more |

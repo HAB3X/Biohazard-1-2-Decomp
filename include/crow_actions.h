@@ -19,8 +19,8 @@ typedef struct {
     f32 groundY;             /* 0xD10 / 0xD28 */
 } CrowWork;
 
-extern f32 D_00239D4C;
-extern f32 D_00239E48;
+extern f32 kPointEight;
+extern f32 kMinusOnePointEight;
 extern u8 D_0023A928[8];
 extern void *D_0023AC68[];
 extern void (*gHitEffects[])(Thing *, s32);

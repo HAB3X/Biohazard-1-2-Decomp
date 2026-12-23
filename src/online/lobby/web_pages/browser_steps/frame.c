@@ -31,7 +31,7 @@ extern void (*gBrowserEndSteps[])(void);
 void close_browser_and_restore_font(void) {
     ImgCache_Clear();
     HttpTaskCleanup();
-    D_003065BB[0] = 0;
+    gOptionsFontLoaded[0] = 0;
     load_font_and_start_text_list(7);
 }
 

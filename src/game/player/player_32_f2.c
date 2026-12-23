@@ -55,7 +55,7 @@ typedef struct {
     u8 flag;            /* 0xCE2 */
 } ActorLerp;
 
-void func_0062E170(DrawObjFull *o);
+void Scissortail_PickNextStep(DrawObjFull *o);
 void Scissortail_StartMotion(DrawObjFull *t, s32 motion);
 
 /* Per weapon, 0x44 bytes; flag 8 of the first word is tested by the actor code. */
@@ -255,7 +255,7 @@ void Scissortail_RecoilThenRecover(DrawObjFull *o) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            func_0062E170(o);
+            Scissortail_PickNextStep(o);
         }
         break;
     }

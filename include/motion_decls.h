@@ -4,6 +4,6 @@
 
 #include "common.h"
 
-extern u32 D_0023BACC; /* the motions' base address */
+extern u32 gFcvBaseAddress; /* the motions' base address */
 
 #endif

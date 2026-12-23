@@ -110,7 +110,7 @@ s32 Msg_LoadEventFile(void) {
         }
         *(s32 *)(gMsgData + n) = -1;
     }
-    return func_005C08C0(gMsgData);
+    return Msg_ReadEventFile(gMsgData);
 }
 
 /* Returns the address of record idx in the table D_0023BE88 of 32 length-prefixed records, or 0.

@@ -172,7 +172,7 @@ void Enemy16_EnterStep7(ActorF2 *a) {
 /* Tells whether our player is held still: it has status 0x4000000 or func_0058EBD0 says so. The effect
    jobs use it to wait. The names are guesses.
    File 2 only. */
-s32 func_0058EB60(void) {
+s32 Player_IsBusyOrFlagged(void) {
     DrawObjFull *player = &gPlayers[gGame.playerNo];
 
     if ((player->status & 0x04000000) || func_0058EBD0() != 0) {

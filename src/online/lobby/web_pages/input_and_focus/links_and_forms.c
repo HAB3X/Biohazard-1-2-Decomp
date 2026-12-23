@@ -491,7 +491,7 @@ next:
             To_QuitMain_Init(0);
         }
     } else if (memcmp(PAGE_OBJ(i)->s1, gLinkButtonOk, strlen(gLinkButtonOk)) == 0) {
-        memcpy(&D_008B59E0, gPersonalDataEdit, sizeof(D_008B59E0));
+        memcpy(&gPersonalData, gPersonalDataEdit, sizeof(gPersonalData));
         if (gBrowserState->page == PAGE_LOAD_IMAGES) {
             To_ReqCancelWait(0xB);
             return;
@@ -499,7 +499,7 @@ next:
         bs_end_type = 1;
         To_QuitMain_Init(0);
     } else if (memcmp(PAGE_OBJ(i)->s1, gPageCancelLink, strlen(gPageCancelLink)) == 0) {
-        memcpy(gPersonalDataEdit, &D_008B59E0, sizeof(D_008B59E0));
+        memcpy(gPersonalDataEdit, &gPersonalData, sizeof(gPersonalData));
         if (gBrowserState->page == PAGE_LOAD_IMAGES) {
             To_ReqCancelWait(0xC);
             return;
