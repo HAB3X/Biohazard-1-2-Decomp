@@ -219,3 +219,5 @@ GammaHunter_StepSwallowPull  # File 2 builds its own copy, in gamma_hunter.c
 Char_UpdateHeadLook  # File 2's is 883 instructions, with checks of its own by motion and character before the switch; not decompiled yet
 Char_TakeHitByKind  # File 2's doubles both amounts on its hardest setting and keeps the infection meter away in one mode; not decompiled yet
 Char_SlideToDoorSpot  # File 2's own copy differs; not decompiled yet
+Placement_CreateRoomEnemies  # File 2's own copy differs: placement_create_f2.c
+Enemy_LoadTargetPriorities  # File 2's own copy differs; not decompiled yet

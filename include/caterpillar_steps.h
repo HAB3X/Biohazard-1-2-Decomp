@@ -38,7 +38,7 @@ void Caterpillar_Hide(ActorF2 *a);
 /* Movement. */
 void func_006994C0(Thing *t);
 void func_00699BD0(Thing *t);
-void func_0069A390(Thing *t);
+void Caterpillar_ChaseTarget(Thing *t);
 void Caterpillar_ClimbAway(ActorF2 *a);
 void func_0069B1C0(Thing *t);
 void func_0069B530(Thing *t);

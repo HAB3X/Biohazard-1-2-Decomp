@@ -6712,12 +6712,8 @@ CodeEntry_WriteGlyphs = 0x006C9A60; // type:func
 Job_ReleaseCameraAndPlayerFlag = 0x006C9AE0; // type:func
 // src: COMMUNITY unverified community label (high)
 signal_category_nine_variant = 0x006C9BA0; // type:func guess
-// src: COMMUNITY unverified community label (high)
-tick_actor_category_ten_three_condition_model_reveal_sequence_candidate = 0x006C9C80; // type:func
 // src: BEHAVIOUR steps two category-11 actors along vertical curves and sets event flag 0x83
 Job_StepPairVerticalCurve = 0x006CA820; // type:func
-// src: COMMUNITY unverified community label (high)
-tick_actor_category_twelve_two_stage_twelve_position_rotation_puzzle_candidate = 0x006CA940; // type:func
 // src: COMMUNITY unverified community label (high)
 tick_actor_category_thirteen_binary_model_selection_sequence_candidate = 0x006CB420; // type:func
 // src: BEHAVIOUR a pose shot, effect 0x8E and a blue light at one of two preset positions, sound 0xC6, then ends
@@ -9456,3 +9452,7 @@ Hit_SweepBall = 0x0054AB30; // type:func
 Hit_SweepAngle = 0x0054B5C0; // type:func
 // src: BEHAVIOUR follows a line or a ball along it and hits the first of each target or the nearest
 Hit_SweepLine = 0x00549EA0; // type:func
+// src: BEHAVIOUR room job 10: shows three pieces as their flags are set, then turns and lifts what they open
+Job_RunThreePieces = 0x006C9C80; // type:func
+// src: BEHAVIOUR room job 12: a dial of twelve places that must be set to two numbers in turn
+Job_RunDialPuzzle = 0x006CA940; // type:func

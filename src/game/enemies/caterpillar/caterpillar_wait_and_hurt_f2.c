@@ -45,7 +45,7 @@ void Caterpillar_WaitThenRaise(ActorF2 *a) {
         return;
     case 0xFF:
     case 0:
-        if (D_0073C536[0] != a->unk1F2) {
+        if (gCaterpillarChaseMotion[0] != a->unk1F2) {
             or_primary_motion_track_flags_82(a);
             Caterpillar_SetMotion(a, 3, 0, 0.0f, 10.0f);
         } else {

@@ -111,7 +111,7 @@ static inline void pick_exact_height(DrawObjFull *o) {
 }
 
 /* Takes the motion's event byte: 0 none, 2 or more when no other event came with it, 1 otherwise.
-   File 1 only. */
+   Both games. */
 static inline u8 take_motion_event(DrawObjFull *o) {
     u8 event = 0;
 
@@ -129,12 +129,22 @@ static inline u8 take_motion_event(DrawObjFull *o) {
 }
 
 /* Puts the hand item away if the character is our own.
-   File 1 only. */
+   Both games. */
 static inline void put_away_if_ours(DrawObjFull *o) {
     if (o->type == ACTOR_TYPE_PLAYER && o->kind == gGamePlayerNo[0]) {
         o->status |= 0x80000000;
         Player_PutAwayHandItem(o);
     }
+}
+
+/* Starts a step of an action, from its first part.
+   File 2 only. */
+static inline void start_step(DrawObjFull *o, s32 action, s32 step) {
+    o->act[0] = action;
+    o->act[1] = step;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    Char_SaveStart(o);
 }
 
 /* Returns to aiming once an upper-body step is over: our own character to the aim step, another
@@ -450,6 +460,7 @@ void Char_StepFire(DrawObjFull *o) {
     }
 }
 
+#ifndef VERSION_F2
 /* Fires by hold style: steps 3 and 0xE. The motion's event byte sends some styles on to a second part, where the
    aim's height picks its motion; style 0 can go straight back to aiming while the button is held.
    File 1 only. */
@@ -598,6 +609,188 @@ void Char_StepStyleShot(DrawObjFull *o) {
         break;
     }
 }
+#else
+/* Fires by hold style: steps 3 and 0xE. As in File 1, but a swing without a gun (style 0) that touches something stops
+   with a motion of its own, the fists go through a closing motion, and going back to stand is told to the others.
+   @bug: another player's character starts aiming again after a stopped swing (sub-step 0x19), but is made to stand at
+   once.
+   File 2 only. */
+void Char_StepStyleShotF2(DrawObjFull *o) {
+    u16 style = HOLD_STYLE(o);
+    u8 done;
+    u8 event;
+
+    if (Char_TakeMotionChange(o)) {
+        lower_weapon(o, MOTION_IDLE, 10.0f);
+        return;
+    }
+    if (o->status & 0x80000000) {
+        return;
+    }
+    pick_aim_height(o);
+    switch (o->act[2]) {
+    case 0:
+        o->act[2] = 0x14;
+        o->motionKind = 0x80;
+        o->unk_D10 = 1;
+        Char_SaveStart(o);
+        o->motionSpeed = 1.0f;
+        if (is_locally_controlled_actor(o) == 1) {
+            if ((u16)o->weaponKind != 0) {
+                D_00389695[0] = 1;
+                D_00389658[0]++;
+            } else {
+                D_00389660[0]++;
+            }
+        }
+    case 0x14:
+        o->fired = 1;
+        o->motionSpeed = 1.0f;
+        switch (o->act[1]) {
+        case 0xE:
+            Char_StartMotionRef(o, 0.0f, 10.0f, &D_006DC440[(o->unkBCA[3] + 7) * 8]);
+            break;
+        default:
+            Char_StartMotion(o, D_006F17BA[style][o->unkBCA[3]], 0.0f, 4.0f);
+            break;
+        }
+        o->act[3] = 0;
+        o->timer0 = 0;
+        o->act[2]++;
+        if (o->character == CHARACTER_KEVIN) {
+            o->noHitTimer = gOptionsHalfRate[0] ? 5 : 10;
+        }
+        break;
+    case 0x15:
+        done = Actor_AdvanceMotionTracks(o, o->motionSpeed);
+        event = take_motion_event(o);
+        switch (style) {
+        case 0:
+            if (event && o->unkBCA[3] != 2 && (o->character != CHARACTER_KEVIN || o->motionTracks[0].frame < 40.0f)) {
+                if (o->character == CHARACTER_KEVIN && o->motionTracks[0].frame < 32.0f) {
+                    request_class0_actor_sound(o, (random_number(1) & 1) + 3);
+                }
+                or_primary_motion_track_flags_82(o);
+                Char_StartMotion(o, 0x307B, 0.0f, o->character == CHARACTER_KEVIN ? 20.0f : 10.0f);
+                o->act[2] = 0x19;
+            }
+            break;
+        case 1:
+            switch (event) {
+            case 1:
+                break;
+            case 2:
+                o->act[2] = 0x16;
+                o->unkF4[0x115 - 0xF4] |= 1;
+                Player_StartVibration(o, 5);
+                break;
+            case 3:
+                break;
+            }
+            break;
+        case 4:
+            switch (event) {
+            case 1:
+                o->unkF4[0x115 - 0xF4] &= ~1;
+                Sound_StartFromBank(o, 0x7A, 0);
+                o->act[2] = 0x18;
+                put_away_if_ours(o);
+                break;
+            case 2:
+                o->act[2] = 0x16;
+                o->unkF4[0x115 - 0xF4] |= 1;
+                put_away_if_ours(o);
+                break;
+            case 3:
+                break;
+            }
+            break;
+        case 5:
+            switch (event) {
+            case 1:
+                put_away_if_ours(o);
+                break;
+            case 2:
+                o->act[2] = 0x16;
+                o->unkF4[0x115 - 0xF4] |= 1;
+                put_away_if_ours(o);
+                break;
+            case 3:
+                break;
+            }
+            break;
+        }
+        if (done == 1) {
+            switch (style) {
+            case 0:
+                if (o->type == ACTOR_TYPE_PLAYER) {
+                    if (o->character == CHARACTER_KEVIN && o->unkBCA[3] != 2) {
+                        Char_StartMotionRef(o, 0.0f, 0.0f, D_0071DF78);
+                        o->act[2] = 0x19;
+                        break;
+                    }
+                    if (o->kind == gGamePlayerNo[0]) {
+                        if (o->ctrl.cur & CTRL_AIM_ANY) {
+                            start_step(o, 2, 1);
+                            break;
+                        }
+                    } else {
+                        start_step(o, 2, 1);
+                        break;
+                    }
+                }
+                lower_weapon(o, MOTION_IDLE_AFTER_SHOT, 10.0f);
+                Char_SendUpdate(o, 1);
+                break;
+            case 4:
+            case 5:
+            default:
+                Char_EndItemUse(o);
+                break;
+            }
+        }
+        break;
+    case 0x16:
+        o->act[2]++;
+        switch (style) {
+        case 1:
+            Char_StartMotion(o, o->unkBCA[3] + 0x300B, 0.0f, 6.0f);
+            break;
+        case 4:
+            Char_StartMotion(o, o->unkBCA[3] + 0x302E, 0.0f, 6.0f);
+            break;
+        case 5:
+            Char_StartMotion(o, o->unkBCA[3] + 0x303C, 0.0f, 6.0f);
+            break;
+        }
+        break;
+    case 0x17:
+        if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
+            Char_EndItemUse(o);
+        }
+        break;
+    case 0x18:
+        if ((u8)Actor_AdvanceMotionTracks(o, o->motionSpeed) == 1) {
+            RETURN_TO_AIM(o);
+        }
+        break;
+    case 0x19:
+        if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
+            if (o->kind == gGamePlayerNo[0]) {
+                if (o->ctrl.cur & CTRL_AIM_ANY) {
+                    start_step(o, 2, 1);
+                    break;
+                }
+            } else {
+                start_step(o, 2, 1);
+            }
+            lower_weapon(o, MOTION_IDLE_AFTER_SHOT, 10.0f);
+            Char_SendUpdate(o, 1);
+        }
+        break;
+    }
+}
+#endif
 
 /* One frame of the turn toward the target; back to aiming once the last one is done.
    Both games. */

@@ -89,6 +89,18 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Caterpillar_UpdateBodyTwist` | While its twist switch is 0, clears the angles of both turns; otherwise turns a bone of its model by the three angles of the first turn |
 | `Caterpillar_PickWaitValue` | Picks one of four table values at random for a wait record and starts its timer of 2 ticks over gFrameStep; a value of 0xFF leaves the record off |
 
+### [caterpillar_chase_f2.c](caterpillar_chase_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `show_itself` | Lets it be hit and heard again |
+| `start_crawl_motion` | Starts the motion it chases with, or goes on with it |
+| `stop_crawling` | Comes to rest, out of reach of hits |
+| `next_route_node` | Goes on to the next node of the route to its target |
+| `measure_goal_distance` | How far it is from the next place of its route, on the floor |
+
 ### [caterpillar_crawl_f1.c](caterpillar_crawl_f1.c)
 
 **File 1 only.**

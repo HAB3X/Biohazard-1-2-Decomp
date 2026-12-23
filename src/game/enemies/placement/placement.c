@@ -104,6 +104,7 @@ u8 Session_IsOfflineGame(void) {
     return is_session_offline() == 1;
 }
 
+/* NOT USED BY FILE 2: its own is in game/enemies/placement/placement_create_f2.c. */
 /* Creates the enemies of the room the players have entered from its enemy sets, loading their assets and sounds,
    and the enemies other players' consoles have admitted.
    File 1 only. */
@@ -338,6 +339,7 @@ void Placement_CreateRoomEnemies(void) {
     load_enemy_type_sounds(types);
 }
 
+/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Copies the four numbers that say which players an enemy prefers to target from the table, by its enemy set's row
    and its choice.
    File 1 only. */

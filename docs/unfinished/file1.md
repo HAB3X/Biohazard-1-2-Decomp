@@ -1,6 +1,6 @@
 # File 1: functions that are left
 
-407 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+405 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -52,7 +52,7 @@ One folder or file per enemy, and what they share.
 | `Enemy_RollWaitByDifficulty` | `game` 00603260 | 77 | [draft](../../src/game/enemies/targeting/targeting_interest_and_waits.c#L51) | One of kind's eight waits at random, by the difficulty (D\_006F7740, in seconds), scaled by the percentage the weapon that hit t has in D\_006F79E0, in game frames (at least 1) |
 | `Thanatos_CompareFloorWithDoor` | `game` 006C0BE0 | 89 | [draft](../../src/game/enemies/thanatos/thanatos_turn_and_wait_f1.c#L143) | Compares where it stands with the door it is heading for, by Thanatos\_GetRoomFloorBand's number for a place in the room |
 | `Crowd_Update` | `game` 00662EB0 | 105 | [draft](../../src/game/enemies/crowd/crowd_update_f1.c#L18) | Runs the crowd enemy for a frame: the first time it takes a figure for each place in its row of the table and starts each at a random point of its sway; after that it only sways them |
-| `Enemy_UpdateAll` | `game` 006897A0 | 117 | [draft](../../src/game/enemies/placement/placement.c#L470) | Runs every enemy of the room for one frame: its step function, its move and its hit, in list order |
+| `Enemy_UpdateAll` | `game` 006897A0 | 117 | [draft](../../src/game/enemies/placement/placement.c#L472) | Runs every enemy of the room for one frame: its step function, its move and its hit, in list order |
 | `func_00663560` | `game` 00663560 | 125 | [low_detail_zombie.c](../../src/game/enemies/low_detail_zombie.c) | Called by Room\_UpdateDoorsAndSwitches |
 | `find_nearest_route_point_index_for_neighbor_filters_candidate` | `game` 005CD380 | 128 | [zombie.c](../../src/game/enemies/zombie/zombie.c) | Its name says: find nearest route point index for neighbor filters |
 | `func_006C4EE0` | `game` 006C4EE0 | 161 | [thanatos_count_apart_frames.c](../../src/game/enemies/thanatos/thanatos_count_apart_frames.c) | Called by Thanatos\_WanderStep, Thanatos\_WaitStep, func\_006C15C0. Calls Enemy\_IsRunByThisMachine, Thanatos\_GetRoomFloorBand, flGetHierarchySI |
@@ -217,13 +217,11 @@ Code whose place nobody has worked out yet.
 | `func_005534E0` | `game` 005534E0 | 299 | [pose_works_rise_and_fall.c](../../src/game/not_sorted_yet/pose_works_rise_and_fall.c) | Called by Shot\_Update. Calls Sound\_StartFromBank, Actor\_AddRotatedVelocity, Coll\_GetFloorHeight |
 | `integrate_type7_local_displacement_apply_two_contact_queries_and_throttle_sound` | `game` 0055E580 | 309 | [owned_effects_and_particles_f1.c](../../src/game/not_sorted_yet/owned_effects_and_particles_f1.c) | Its name says: integrate type7 local displacement apply two contact queries and throttle sound |
 | `update_child_resource65_delay_follow_and_detach_work_candidate` | `game` 0054FBF0 | 312 | [effect_and_shot_tasks_f1.c](../../src/game/not_sorted_yet/effect_and_shot_tasks_f1.c) | Its name says: update child resource65 delay follow and detach work |
-| `tick_actor_category_thirteen_binary_model_selection_sequence_candidate` | `game` 006CB420 | 381 | [saved_target_band_and_jobs.c](../../src/game/not_sorted_yet/saved_target_band_and_jobs.c) | Its name says: tick actor category thirteen binary model selection sequence |
+| `tick_actor_category_thirteen_binary_model_selection_sequence_candidate` | `game` 006CB420 | 381 | [room_puzzle_jobs_f1.c](../../src/game/not_sorted_yet/room_puzzle_jobs_f1.c) | Its name says: tick actor category thirteen binary model selection sequence |
 | `SoundSource_BoxContainsPoint` | `game` 00543F60 | 412 | [draft](../../src/game/not_sorted_yet/task_pool_room_sound_and_camera_control.c#L452) | Tells whether a point (10 units up) is inside a sound source's box (eight corners, tested face by face) |
 | `select_interaction_response_code_from_actor_policy_and_contact_candidate` | `game` 00575E40 | 475 | [floor_effects_and_bone_points.c](../../src/game/not_sorted_yet/floor_effects_and_bone_points.c) | Its name says: select interaction response code from actor policy and contact |
 | `func_00546210` | `game` 00546210 | 476 | [room_jobs_f1.c](../../src/game/not_sorted_yet/room_jobs_f1.c) | Calls close\_status\_menu, Zone\_FindKind1ById, set\_actor\_xyz\_and\_clear\_delta |
 | `func_006C7B30` | `game` 006C7B30 | 492 | [slot_item_and_counter_jobs_f1.c](../../src/game/not_sorted_yet/slot_item_and_counter_jobs_f1.c) | Calls Job\_Clear, close\_status\_menu, Zone\_FindKind1ById |
-| `tick_actor_category_twelve_two_stage_twelve_position_rotation_puzzle_candidate` | `game` 006CA940 | 695 | [saved_target_band_and_jobs.c](../../src/game/not_sorted_yet/saved_target_band_and_jobs.c) | Its name says: tick actor category twelve two stage twelve position rotation puzzle |
-| `tick_actor_category_ten_three_condition_model_reveal_sequence_candidate` | `game` 006C9C80 | 744 | [saved_target_band_and_jobs.c](../../src/game/not_sorted_yet/saved_target_band_and_jobs.c) | Its name says: tick actor category ten three condition model reveal sequence |
 | `Grid_ConstrainMove` | `game` 0054BF70 | 994 | [draft](../../src/game/not_sorted_yet/collision_and_npc_movement.c#L533) | Moves a point from one place toward another against the room's boxes (doors, crates): the result stops at the boxes' sides (radius 49.5) or, where floors lie above 50, slides along them cell by cell ... |
 
 ## Game: other characters

@@ -1046,6 +1046,15 @@ Drafts that do not match the game yet: `Job_AskThreeChoicesThenReply`.
 
 ### [room_model_lift.c](room_model_lift.c)
 
+### [room_puzzle_jobs_f1.c](room_puzzle_jobs_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Job_RunThreePieces` | The puzzle of the three pieces: shows each piece in its place once its event flag is set, or sets that flag and shows it when a player has just put it there |
+| `Job_RunDialPuzzle` | The puzzle of the dial: the player turns it to one of twelve places and presses the button, twice; the pair wanted is one of two for the difficulty |
+
 ### [room_switches_and_routes.c](room_switches_and_routes.c)
 
 | Function | What it does |

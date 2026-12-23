@@ -358,10 +358,10 @@ void (*D_006DEC90[16])() = {
 };
 
 u32 D_0071FFB0[20] = {
-    0x0064D600U, (u32)Char_StepAim, (u32)Char_StepFire, (u32)func_0064E5B0, (u32)Char_StepUseItem,
+    0x0064D600U, (u32)Char_StepAim, (u32)Char_StepFire, (u32)Char_StepStyleShotF2, (u32)Char_StepUseItem,
     (u32)Char_StepAimTurnNeg, (u32)Char_StepAimTurnPos, (u32)Char_StepShotEnd, (u32)Char_StepAimMotion,
     (u32)Char_StepAimBlend, (u32)Char_StepAimAtTarget, (u32)func_006502D0, (u32)Char_StepBurstFire,
-    (u32)func_00650B80, (u32)func_0064E5B0, (u32)Player_DuckOrCrouchReact, (u32)Player_DuckOrCrouchReact,
+    (u32)func_00650B80, (u32)Char_StepStyleShotF2, (u32)Player_DuckOrCrouchReact, (u32)Player_DuckOrCrouchReact,
     (u32)actor_action_two_step11, (u32)func_006502D0, (u32)func_006516C0,
 };
 

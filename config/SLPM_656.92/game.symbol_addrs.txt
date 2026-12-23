@@ -2192,3 +2192,29 @@ gHunterDoorStep = 0x0071CFB0;
 gCaterpillarTurnedPoint = 0x00766758;
 // src: BEHAVIOUR Caterpillar_CrawlFarAlongRoute compares the motion with it before it starts motion 2
 gCaterpillarCrawlMotion = 0x0073C530;
+// src: BEHAVIOUR the player upper body step in File 1 place of Char_StepStyleShot: fires by hold style, with closing motions of its own
+Char_StepStyleShotF2 = 0x0064E5B0; // type:func
+// src: BEHAVIOUR Caterpillar_ChaseTarget compares the motion with it before it starts motion 3
+gCaterpillarChaseMotion = 0x0073C536;
+// src: BEHAVIOUR step 2 of the caterpillar movement action: crawls after its target, straight or by its route, and turns round when it is behind
+Caterpillar_ChaseTarget = 0x0069A390; // type:func
+// src: BEHAVIOUR File 2 own version of File 1 Placement_CreateRoomEnemies: makes the enemies of the room entered from its sets and loads their sounds
+Placement_CreateRoomEnemies = 0x00696610; // type:func
+// src: BEHAVIOUR called on each new enemy right after Enemy_SetUpFromSet, where File 1 calls its Enemy_LoadTargetPriorities
+Enemy_LoadTargetPriorities = 0x00697200; // type:func
+// src: TWIN Placement_CreateRoomEnemies reads it by enemy type as File 1's reads D_006D7040
+D_006D7040 = 0x00719150;
+// src: TWIN Placement_CreateRoomEnemies reads it by D_006D7040's row as File 1's reads D_006D7110
+D_006D7110 = 0x00719220;
+// src: TWIN Placement_CreateRoomEnemies reads it by room as File 1's reads D_00720030
+D_00720030 = 0x00766630;
+// src: TWIN Placement_CreateRoomEnemies reads it by room as File 1's reads D_007200B0
+D_007200B0 = 0x007666B0;
+// src: TWIN Placement_CreateRoomEnemies clears it first, as File 1's clears D_0023BF80
+D_0023BF80 = 0x0024B1D4;
+// src: TWIN Char_StepStyleShotF2 sets it where File 1's Char_StepStyleShot sets D_00389695
+D_00389695 = 0x0038AE15;
+// src: TWIN Char_StepStyleShotF2 counts in it where File 1's Char_StepStyleShot counts in D_00389658
+D_00389658 = 0x0038ADD8;
+// src: TWIN Char_StepStyleShotF2 takes its motions from it as File 1's Char_StepStyleShot from D_006F17BA
+D_006F17BA = 0x0073285A;

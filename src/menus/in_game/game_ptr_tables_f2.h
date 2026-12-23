@@ -532,7 +532,7 @@ void func_0062D590();
 void func_0062D730();
 void func_0062D980();
 void func_00640860();
-void func_0064E5B0();
+void Char_StepStyleShotF2();
 void func_006502D0();
 void func_00650B80();
 void Player_DuckOrCrouchReact();

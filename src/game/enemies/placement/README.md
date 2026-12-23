@@ -35,6 +35,15 @@ Drafts that do not match the game yet: `Enemy_UpdateAll`.
 |---|---|
 | `Enemy_Alloc` | Takes a free enemy from the pool, clears it and links it first in the list (last with back) |
 
+### [placement_create_f2.c](placement_create_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `is_set_wanted` | Whether the event flag an enemy set waits for is set |
+| `Placement_CreateRoomEnemies` | Creates the enemies of the room the players have entered from its enemy sets, loading their assets and sounds, and the enemies of the types that go from room ... |
+
 ### [placement_draw_f1.c](placement_draw_f1.c)
 
 **File 1 only.**

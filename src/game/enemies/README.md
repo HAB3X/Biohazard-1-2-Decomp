@@ -11,7 +11,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Folder | What it is | Functions in C |
 |---|---|---|
 | [alpha_hunter/](alpha_hunter) | Alpha hunter, MA-124 (type 22) | 120 |
-| [caterpillar/](caterpillar) | Giant caterpillar (type 10) | 73 |
+| [caterpillar/](caterpillar) | Giant caterpillar (type 10) | 78 |
 | [cocoon/](cocoon) | Moth cocoon holding a victim (type 38) | 9 |
 | [common/](common) | What enemies share: distances, picking a target, getting up again | 61 |
 | [common_update/](common_update) | Turning, timers and which machine runs an enemy online | 115 |
@@ -26,7 +26,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [leechman/](leechman) | Leechman (type 27) | 63 |
 | [licker/](licker) | Licker (type 0) | 129 |
 | [neptune_shark/](neptune_shark) | Mutant shark Neptune (type 26) | 22 |
-| [placement/](placement) | Placing the room's enemies, and running them every frame | 20 |
+| [placement/](placement) | Placing the room's enemies, and running them every frame | 22 |
 | [queen_leech/](queen_leech) | Queen leech (type 19) | 41 |
 | [regis_licker/](regis_licker) | Regis Licker (type 20) | 37 |
 | [rusted_rods/](rusted_rods) | Cluster of rusted steel rods (type 56) | 14 |

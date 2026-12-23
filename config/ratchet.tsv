@@ -41,7 +41,7 @@ src/game/enemies/alpha_hunter:f1	0	0	0	0	59	5	0	0	0	5	0	0	0	0	17	1	0	0	0	0
 src/game/enemies/alpha_hunter:f2	0	0	0	0	121	17	0	0	0	20	0	1	0	0	39	0	0	0	0	0
 src/game/enemies/caterpillar	0	0	0	8	9	42	0	0	0	6	0	0	0	0	14	0	0	0	0	0
 src/game/enemies/caterpillar:f1	0	0	0	0	12	13	0	0	0	5	0	1	0	0	13	0	0	0	0	0
-src/game/enemies/caterpillar:f2	0	0	0	8	116	72	0	0	0	14	0	0	0	0	34	0	0	0	0	0
+src/game/enemies/caterpillar:f2	0	0	0	8	117	91	0	0	0	14	0	0	0	0	34	0	0	0	0	0
 src/game/enemies/cocoon:f1	0	0	0	0	3	6	0	0	0	0	0	0	0	0	1	0	0	0	1	0
 src/game/enemies/common	0	0	0	9	12	11	0	1	0	9	0	1	0	0	27	1	0	0	0	0
 src/game/enemies/common:f1	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0
@@ -78,7 +78,7 @@ src/game/enemies/neptune_shark	0	0	0	1	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0
 src/game/enemies/neptune_shark:f1	0	0	0	10	24	27	0	0	0	8	0	1	0	0	28	0	0	0	0	0
 src/game/enemies/placement	0	0	0	1	169	59	0	0	0	1	0	1	0	0	16	1	0	0	1	0
 src/game/enemies/placement:f1	0	0	0	0	1	1	0	0	0	0	0	0	0	0	2	0	0	0	0	0
-src/game/enemies/placement:f2	0	0	0	0	2	17	0	0	0	1	0	0	0	0	9	1	0	0	0	0
+src/game/enemies/placement:f2	0	0	0	0	19	39	0	0	0	1	0	0	0	0	9	1	0	0	0	0
 src/game/enemies/queen_leech	0	0	0	3	12	36	0	0	0	7	0	0	0	0	36	8	0	0	0	0
 src/game/enemies/queen_leech:f1	0	0	0	0	1	0	0	0	0	3	0	0	0	0	7	0	0	0	0	0
 src/game/enemies/queen_leech:f2	0	0	0	0	2	1	0	0	0	7	0	0	0	0	9	0	0	0	0	0
@@ -135,7 +135,7 @@ src/game/items/room_items:f1	0	0	0	0	7	6	0	0	0	1	0	0	0	0	9	0	0	0	0	0
 src/game/items/room_items:f2	0	0	0	1	21	22	0	0	0	3	1	0	0	0	26	0	0	0	0	0
 src/game/items:f2	0	0	0	3	0	4	0	0	0	0	0	1	0	0	3	0	0	0	0	0
 src/game/not_sorted_yet	0	0	0	212	746	668	0	0	0	139	0	1	0	0	471	50	0	0	6	0
-src/game/not_sorted_yet:f1	0	0	0	32	154	174	0	0	0	65	0	0	0	0	213	22	0	0	5	0
+src/game/not_sorted_yet:f1	0	0	0	32	154	186	0	0	0	65	0	0	0	0	213	22	0	0	5	0
 src/game/not_sorted_yet:f2	0	0	0	35	244	160	0	0	0	39	0	0	0	0	163	16	0	0	1	0
 src/game/other_characters/command_steps	0	0	0	2	0	3	0	0	0	0	0	0	0	0	1	0	0	0	0	0
 src/game/other_characters/command_steps:f1	0	0	0	5	1	9	0	0	0	5	0	0	0	0	16	0	0	0	0	0
@@ -192,7 +192,7 @@ src/game/talk/conditions:f2	0	0	0	8	18	1	0	0	0	3	1	0	0	0	9	0	0	0	0	0
 src/game/talk/speech	0	0	0	8	101	65	0	0	0	5	0	1	0	0	23	0	0	0	3	0
 src/game/talk/speech:f1	0	0	0	8	1	16	0	0	0	1	1	0	0	0	12	7	0	0	3	0
 src/game/talk/speech:f2	0	0	0	10	45	35	0	0	0	3	1	0	0	0	23	2	0	0	1	0
-src/game/weapons	2	0	0	0	109	49	0	0	0	5	0	0	0	0	17	1	0	0	0	0
+src/game/weapons	2	0	0	0	121	55	0	0	0	5	0	0	0	0	17	1	0	0	0	0
 src/menus/character_select	0	0	0	9	504	93	0	0	0	2	0	0	0	0	36	0	0	0	0	0
 src/menus/collection:f1	0	0	0	0	95	380	0	0	0	3	0	0	0	0	34	0	0	0	0	0
 src/menus/collection:f2	0	0	0	32	360	631	0	0	0	47	0	0	0	0	96	0	0	0	0	0

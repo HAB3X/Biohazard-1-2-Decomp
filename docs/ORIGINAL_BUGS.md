@@ -2,7 +2,7 @@
 
 The C keeps these bugs, because it has to rebuild the original games byte for byte. Each is marked in the code with an `@bug:` comment, and this page lists them all. `python3 -I tools/bugs.py --write` makes it again; please don't edit it by hand.
 
-134 bugs are marked so far.
+135 bugs are marked so far.
 
 | Where | Function | Game | What goes wrong |
 |---|---|---|---|
@@ -95,6 +95,7 @@ The C keeps these bugs, because it has to rebuild the original games byte for by
 | [`game/talk/conditions/conditions_f2.c:189`](../src/game/talk/conditions/conditions_f2.c#L189) | `TalkCond_TalksToNpcF2` | File 2 | next is read only for an active one, so an inactive one in the list hangs the game here. |
 | [`game/talk/conditions/conditions_f2.c:224`](../src/game/talk/conditions/conditions_f2.c#L224) | `TalkCond_ListenerIsNpc` | File 2 | next is read only for an active one, so an inactive one in the list hangs the game here. |
 | [`game/talk/conditions/conditions_health_checks_f2.c:95`](../src/game/talk/conditions/conditions_health_checks_f2.c#L95) | `check_visible_actor_count_condition` | File 2 | tests greater, as case 3 does; the other conditions test not equal here |
+| [`game/weapons/aiming_and_firing.c:615`](../src/game/weapons/aiming_and_firing.c#L615) | `Char_StepStyleShotF2` | both | another player's character starts aiming again after a stopped swing (sub-step 0x19), but is made to stand at once. File 2 only. |
 | [`menus/collection/lists_f2.c:3903`](../src/menus/collection/lists_f2.c#L3903) | `draw_quit_confirm_screen` | File 2 | the answers are also formatted into line, which is never drawn. File 2 only. |
 | [`menus/collection/listscreen_f2.c:1165`](../src/menus/collection/listscreen_f2.c#L1165) | `Shop_DrawBuyWindow` | File 2 | y is set only when the first line shows (the original's delay slot sets it either way). File 2 only. |
 | [`menus/inventory_map_and_files/item_icon_packets.c:208`](../src/menus/inventory_map_and_files/item_icon_packets.c#L208) | `close_menu_if_not_usable` | both | the test (D_0048C016[0] & (1 << me)) == 1 is true only for player 0, so for every other player the mask never closes the screen. Both games. |

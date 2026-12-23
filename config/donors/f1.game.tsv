@@ -4856,20 +4856,20 @@ f1	game	tick_actor_category_eight_four_digit_code_entry_candidate	203	twin	1	f1:
 f1	game	tick_actor_category_eight_four_digit_code_entry_candidate	203	twin	2	f1:game:tick_four_decimal_digit_code_menu	0.40	shape 0.38 (241 instructions); calls 0.55; consts 1.00
 f1	game	tick_actor_category_eight_four_digit_code_entry_candidate	203	twin	3	f1:game:tick_four_alphanumeric_code_menu	0.36	shape 0.30 (223 instructions); calls 0.55; consts 1.00
 f1	game	tick_actor_category_eight_four_digit_code_entry_candidate	203	other game	1	f2:game:func_006FA250 (not C)	0.34	shape 0.27 (266 instructions); calls 0.52; consts 1.00
-f1	game	tick_actor_category_ten_three_condition_model_reveal_sequence_candidate	744	MH	1	MH2 mh2-decomp/src/game/em_ranged_attack.c:EmRangedAttack_Run	0.11	shape 0.02 (2696/2976 instructions); consts 1.00
-f1	game	tick_actor_category_ten_three_condition_model_reveal_sequence_candidate	744	MH	2	MH2 mh2-decomp/src/game/em_gravios.c:EmGravios_Intro	0.08	shape 0.05 (370/374 instructions); consts 0.58
-f1	game	tick_actor_category_ten_three_condition_model_reveal_sequence_candidate	744	MH	3	MH2 mh2-decomp/src/lobby/arm_wrestling.c:Contest_Play	0.08	shape 0.04 (399/409 instructions); consts 0.58
-f1	game	tick_actor_category_ten_three_condition_model_reveal_sequence_candidate	744	MH	4	MH2 mh2-decomp/src/lobby/dojo_menu.c:PointShop_Draw	0.08	shape 0.04 (315/324 instructions); consts 0.58
-f1	game	tick_actor_category_ten_three_condition_model_reveal_sequence_candidate	744	MH	5	MH2 mh2-decomp/src/sub_main/dnas_check.c:Dnas_Step	0.08	shape 0.04 (448/505 instructions); consts 0.58
-f1	game	tick_actor_category_ten_three_condition_model_reveal_sequence_candidate	744	Capcom	1	GH god-hand-decomp/src/cod/0023d7d0.c:cEm00_idleChooseNext	0.11	shape 0.03 (948 instructions); consts 1.00
-f1	game	tick_actor_category_ten_three_condition_model_reveal_sequence_candidate	744	Capcom	2	DMC3 dmc3-decomp/src/game/scene/SceneGame.c:func_0022D000	0.08	shape 0.05 (321/336 instructions); consts 0.58
-f1	game	tick_actor_category_ten_three_condition_model_reveal_sequence_candidate	744	Capcom	3	DMC3 dmc3-decomp/src/game/enemy/Em034Shl00.c:func_004726C0	0.07	shape 0.03 (194/197 instructions); consts 0.58
-f1	game	tick_actor_category_ten_three_condition_model_reveal_sequence_candidate	744	Capcom	4	GH god-hand-decomp/src/cod/00214de0.c:func_00214DE0	0.07	shape 0.02 (936 instructions); consts 0.58
-f1	game	tick_actor_category_ten_three_condition_model_reveal_sequence_candidate	744	Capcom	5	GH god-hand-decomp/src/cod/00262aa8.c:func_00262AA8	0.07	shape 0.02 (5223 instructions); consts 0.58
-f1	game	tick_actor_category_ten_three_condition_model_reveal_sequence_candidate	744	twin	1	f1:game:Job_RunDialLock	0.20	shape 0.21 (498 instructions); calls 0.45
-f1	game	tick_actor_category_ten_three_condition_model_reveal_sequence_candidate	744	twin	2	f1:game:Job_TurnRoomModelsAndBack	0.19	shape 0.04 (251 instructions); calls 0.86
-f1	game	tick_actor_category_ten_three_condition_model_reveal_sequence_candidate	744	twin	3	f1:game:Job_OfferClaimedChoice	0.17	shape 0.02 (177 instructions); calls 0.32; consts 1.00
-f1	game	tick_actor_category_ten_three_condition_model_reveal_sequence_candidate	744	other game	1	f2:game:func_006E1880 (not C)	0.35	shape 0.39 (1887 instructions); calls 0.61; consts 0.30
+f1	game	Job_RunThreePieces	744	MH	1	MH2 mh2-decomp/src/game/em_ranged_attack.c:EmRangedAttack_Run	0.11	shape 0.02 (2696/2976 instructions); consts 1.00
+f1	game	Job_RunThreePieces	744	MH	2	MH2 mh2-decomp/src/game/em_gravios.c:EmGravios_Intro	0.08	shape 0.05 (370/374 instructions); consts 0.58
+f1	game	Job_RunThreePieces	744	MH	3	MH2 mh2-decomp/src/lobby/arm_wrestling.c:Contest_Play	0.08	shape 0.04 (399/409 instructions); consts 0.58
+f1	game	Job_RunThreePieces	744	MH	4	MH2 mh2-decomp/src/lobby/dojo_menu.c:PointShop_Draw	0.08	shape 0.04 (315/324 instructions); consts 0.58
+f1	game	Job_RunThreePieces	744	MH	5	MH2 mh2-decomp/src/sub_main/dnas_check.c:Dnas_Step	0.08	shape 0.04 (448/505 instructions); consts 0.58
+f1	game	Job_RunThreePieces	744	Capcom	1	GH god-hand-decomp/src/cod/0023d7d0.c:cEm00_idleChooseNext	0.11	shape 0.03 (948 instructions); consts 1.00
+f1	game	Job_RunThreePieces	744	Capcom	2	DMC3 dmc3-decomp/src/game/scene/SceneGame.c:func_0022D000	0.08	shape 0.05 (321/336 instructions); consts 0.58
+f1	game	Job_RunThreePieces	744	Capcom	3	DMC3 dmc3-decomp/src/game/enemy/Em034Shl00.c:func_004726C0	0.07	shape 0.03 (194/197 instructions); consts 0.58
+f1	game	Job_RunThreePieces	744	Capcom	4	GH god-hand-decomp/src/cod/00214de0.c:func_00214DE0	0.07	shape 0.02 (936 instructions); consts 0.58
+f1	game	Job_RunThreePieces	744	Capcom	5	GH god-hand-decomp/src/cod/00262aa8.c:func_00262AA8	0.07	shape 0.02 (5223 instructions); consts 0.58
+f1	game	Job_RunThreePieces	744	twin	1	f1:game:Job_RunDialLock	0.20	shape 0.21 (498 instructions); calls 0.45
+f1	game	Job_RunThreePieces	744	twin	2	f1:game:Job_TurnRoomModelsAndBack	0.19	shape 0.04 (251 instructions); calls 0.86
+f1	game	Job_RunThreePieces	744	twin	3	f1:game:Job_OfferClaimedChoice	0.17	shape 0.02 (177 instructions); calls 0.32; consts 1.00
+f1	game	Job_RunThreePieces	744	other game	1	f2:game:func_006E1880 (not C)	0.35	shape 0.39 (1887 instructions); calls 0.61; consts 0.30
 f1	game	tick_actor_category_thirteen_binary_model_selection_sequence_candidate	381	MH	1	MH2 mh2-decomp/src/sub_main/quest.c:Quest_HandleNetMsg	0.09	shape 0.07 (244/259 instructions); consts 0.54
 f1	game	tick_actor_category_thirteen_binary_model_selection_sequence_candidate	381	MH	2	MH2 mh2-decomp/src/lobby/arena_cup.c:ArenaCup_MonsterInput	0.08	shape 0.17 (239/256 instructions)
 f1	game	tick_actor_category_thirteen_binary_model_selection_sequence_candidate	381	MH	3	MH2 mh2-decomp/src/sub_main/item_use.c:Item_Use	0.08	shape 0.05 (1288/1333 instructions); consts 0.54
@@ -4884,20 +4884,20 @@ f1	game	tick_actor_category_thirteen_binary_model_selection_sequence_candidate	3
 f1	game	tick_actor_category_thirteen_binary_model_selection_sequence_candidate	381	twin	2	f1:game:Job_RunDialLock	0.24	shape 0.30 (498 instructions); calls 0.46
 f1	game	tick_actor_category_thirteen_binary_model_selection_sequence_candidate	381	twin	3	f1:game:Job_TurnRoomModelsAndBack	0.23	shape 0.17 (251 instructions); calls 0.74
 f1	game	tick_actor_category_thirteen_binary_model_selection_sequence_candidate	381	other game	1	f2:game:func_006E1880 (not C)	0.23	shape 0.11 (1887 instructions); calls 0.59; consts 0.54
-f1	game	tick_actor_category_twelve_two_stage_twelve_position_rotation_puzzle_candidate	695	MH	1	MH2 mh2-decomp/src/sub_main/quest.c:Quest_HandleNetMsg	0.12	shape 0.05 (244/259 instructions); consts 1.00
-f1	game	tick_actor_category_twelve_two_stage_twelve_position_rotation_puzzle_candidate	695	MH	2	MH2 mh2-decomp/src/sub_main/item_use.c:Item_Use	0.12	shape 0.04 (1288/1333 instructions); consts 1.00
-f1	game	tick_actor_category_twelve_two_stage_twelve_position_rotation_puzzle_candidate	695	MH	3	MH1 mh1-xbox/src/main/hit/hit_nm.c:hit_hit_sub_em	0.10	shape 0.05 (824/848 instructions); consts 0.72
-f1	game	tick_actor_category_twelve_two_stage_twelve_position_rotation_puzzle_candidate	695	MH	4	MH2 mh2-decomp/src/game/em_kutku.c:EmKutku_Init	0.09	shape 0.04 (363/373 instructions); consts 0.72
-f1	game	tick_actor_category_twelve_two_stage_twelve_position_rotation_puzzle_candidate	695	MH	5	MH2 mh2-decomp/src/game/em_garuga.c:EmGaruga_Init	0.09	shape 0.03 (351/360 instructions); consts 0.72
-f1	game	tick_actor_category_twelve_two_stage_twelve_position_rotation_puzzle_candidate	695	Capcom	1	CVX recvx-decomp/src/ps2/veronica/prog/system.c:bhSetEventTimer	0.07	shape -; consts 0.71
-f1	game	tick_actor_category_twelve_two_stage_twelve_position_rotation_puzzle_candidate	695	Capcom	2	DMC3 dmc3-decomp/src/game/ui/UIDCustomSkill.c:func_0044A930	0.05	shape 0.05 (398/405 instructions); consts 0.29
-f1	game	tick_actor_category_twelve_two_stage_twelve_position_rotation_puzzle_candidate	695	Capcom	3	GH god-hand-decomp/src/cod/0022b358.c:func_0022B358	0.05	shape 0.05 (267 instructions); consts 0.29
-f1	game	tick_actor_category_twelve_two_stage_twelve_position_rotation_puzzle_candidate	695	Capcom	4	GH god-hand-decomp/src/cod/001beba0.c:func_001BEBA0	0.05	shape 0.05 (460 instructions); consts 0.29
-f1	game	tick_actor_category_twelve_two_stage_twelve_position_rotation_puzzle_candidate	695	Capcom	5	GH god-hand-decomp/src/cod/00234368.c:func_00234368	0.05	shape 0.05 (419 instructions); consts 0.29
-f1	game	tick_actor_category_twelve_two_stage_twelve_position_rotation_puzzle_candidate	695	twin	1	f1:game:Job_RunDialLock	0.32	shape 0.41 (498 instructions); calls 0.57
-f1	game	tick_actor_category_twelve_two_stage_twelve_position_rotation_puzzle_candidate	695	twin	2	f1:game:Job_RunLightPuzzle	0.22	shape 0.23 (725 instructions); calls 0.53
-f1	game	tick_actor_category_twelve_two_stage_twelve_position_rotation_puzzle_candidate	695	twin	3	f1:game:Job_RunLightPuzzleB	0.22	shape 0.22 (745 instructions); calls 0.53
-f1	game	tick_actor_category_twelve_two_stage_twelve_position_rotation_puzzle_candidate	695	other game	1	f2:game:func_006DF8C0 (not C)	0.19	shape 0.15 (261 instructions); calls 0.45; consts 0.19
+f1	game	Job_RunDialPuzzle	695	MH	1	MH2 mh2-decomp/src/sub_main/quest.c:Quest_HandleNetMsg	0.12	shape 0.05 (244/259 instructions); consts 1.00
+f1	game	Job_RunDialPuzzle	695	MH	2	MH2 mh2-decomp/src/sub_main/item_use.c:Item_Use	0.12	shape 0.04 (1288/1333 instructions); consts 1.00
+f1	game	Job_RunDialPuzzle	695	MH	3	MH1 mh1-xbox/src/main/hit/hit_nm.c:hit_hit_sub_em	0.10	shape 0.05 (824/848 instructions); consts 0.72
+f1	game	Job_RunDialPuzzle	695	MH	4	MH2 mh2-decomp/src/game/em_kutku.c:EmKutku_Init	0.09	shape 0.04 (363/373 instructions); consts 0.72
+f1	game	Job_RunDialPuzzle	695	MH	5	MH2 mh2-decomp/src/game/em_garuga.c:EmGaruga_Init	0.09	shape 0.03 (351/360 instructions); consts 0.72
+f1	game	Job_RunDialPuzzle	695	Capcom	1	CVX recvx-decomp/src/ps2/veronica/prog/system.c:bhSetEventTimer	0.07	shape -; consts 0.71
+f1	game	Job_RunDialPuzzle	695	Capcom	2	DMC3 dmc3-decomp/src/game/ui/UIDCustomSkill.c:func_0044A930	0.05	shape 0.05 (398/405 instructions); consts 0.29
+f1	game	Job_RunDialPuzzle	695	Capcom	3	GH god-hand-decomp/src/cod/0022b358.c:func_0022B358	0.05	shape 0.05 (267 instructions); consts 0.29
+f1	game	Job_RunDialPuzzle	695	Capcom	4	GH god-hand-decomp/src/cod/001beba0.c:func_001BEBA0	0.05	shape 0.05 (460 instructions); consts 0.29
+f1	game	Job_RunDialPuzzle	695	Capcom	5	GH god-hand-decomp/src/cod/00234368.c:func_00234368	0.05	shape 0.05 (419 instructions); consts 0.29
+f1	game	Job_RunDialPuzzle	695	twin	1	f1:game:Job_RunDialLock	0.32	shape 0.41 (498 instructions); calls 0.57
+f1	game	Job_RunDialPuzzle	695	twin	2	f1:game:Job_RunLightPuzzle	0.22	shape 0.23 (725 instructions); calls 0.53
+f1	game	Job_RunDialPuzzle	695	twin	3	f1:game:Job_RunLightPuzzleB	0.22	shape 0.22 (745 instructions); calls 0.53
+f1	game	Job_RunDialPuzzle	695	other game	1	f2:game:func_006DF8C0 (not C)	0.19	shape 0.15 (261 instructions); calls 0.45; consts 0.19
 f1	game	tick_channel_gated_actor_pose_action_with_retained_cleanup_phase_candidate	275	MH	1	MH2 mh2-decomp/src/lobby/arm_wrestling.c:Contest_Play	0.17	shape 0.14 (399/409 instructions); consts 1.00
 f1	game	tick_channel_gated_actor_pose_action_with_retained_cleanup_phase_candidate	275	MH	2	MH2 mh2-decomp/src/sub_main/dnas_check.c:Dnas_Step	0.16	shape 0.12 (448/505 instructions); consts 1.00
 f1	game	tick_channel_gated_actor_pose_action_with_retained_cleanup_phase_candidate	275	MH	3	MH1 mh1-xbox/src/main/mc/netfile2_nm.c:SaveNetFile_ForLobby	0.15	shape 0.10 (442/454 instructions); consts 1.00
