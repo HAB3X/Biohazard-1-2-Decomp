@@ -219,7 +219,7 @@ Drafts that do not match the game yet: `Face_UpdateEyes`, `Coll_SphereCapsule`, 
 
 | Function | What it does |
 |---|---|
-| `func_00543FD0` | Returns b combined with the byte the current scene's table gives for entry D_00472F10[a] |
+| `Door_ChooseSoundCode` | Returns a door sound of a kind for a door model slot: kind combined with the bank the scenario gives for the model's kind (D_00472F10) |
 | `func_00554C10` | Returns 0 |
 | `Player_CheckIdleOrReadyWeapon` | Tells whether the actor may break off its action: when the zone and idle checks start another one, or when a control in mask 0xB3F is held and its policy ... |
 | `Player_CheckIdle` | For a player (type 0), runs the zone and idle checks; returns 1 when they start an action |

@@ -167,7 +167,8 @@ typedef struct {
     u8 players[4][3];     /* 0x280: per player (byte 1) the room it is in */
     u8 unk28C[0x299 - 0x28C];
     u8 factCount;         /* 0x299: facts collected (D_0048AEA9) */
-    u8 unk29A[0x2A0 - 0x29A];
+    u8 unk29A[2];
+    u8 pageCount[4]; /* 0x29C: (File 2) by player: the count the results show for pages 6 to 8 */
     u8 roomVariant[0x80]; /* 0x2A0: by room (gRoomVariant) */
     u8 unk320[0x3A0 - 0x320];
     struct {
@@ -339,7 +340,10 @@ typedef struct Enemy {
 #endif
     s8 tellOthers;                   /* 0xC36 / 0xC54: event code to send (online; -1 none) */
     u8 unkC37;                       /* 0xC37 / 0xC55 */
-    u8 pickup;                       /* 0xC38 / 0xC56: the pickup it is heading for */
+    union {
+        u8 pickup;                   /* 0xC38 / 0xC56: the pickup it is heading for */
+        u8 underfoot;                /* (Gamma Hunter) the kind of surface it stands in: 0x81 water */
+    };
     u8 hasGoal;                      /* 0xC39 / 0xC57: goalPos is set */
 #ifdef VERSION_F1
     u8 unkC3A[0x2];

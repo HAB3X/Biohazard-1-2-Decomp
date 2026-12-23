@@ -715,6 +715,12 @@ Drafts that do not match the game yet: `task_slide_door_slot_along_z`.
 
 Drafts that do not match the game yet: `Script_RunForAllPlayers`.
 
+### [start_zone_interaction.c](start_zone_interaction.c)
+
+| Function | What it does |
+|---|---|
+| `Zone_StartInteractionForCharacter` | Starts what a zone of a given kind asks of the character that steps into it: kinds 3 and 4 start a timed job; kinds 2, 13, 14, 26, 27, 31, 33 and 34 aim the ... |
+
 ### [tick_actor_follow_target_f2.c](tick_actor_follow_target_f2.c)
 
 **File 2 only.**

@@ -8240,7 +8240,7 @@ ErrorPicture_Draw = 0x005CEBF0; // type:func
 ErrorPicture_Release = 0x005CEBC0; // type:func
 // src: BEHAVIOUR draws the 0x20 by 0x19 cursor picture and two sprites and steps cursorFrame
 ResultScreen_DrawCursor = 0x005D2050; // type:func
-// src: BEHAVIOUR draws a 0x20 square picture of D_006D98F0 and steps cursorFrame
+// src: BEHAVIOUR draws a 0x20 square picture of gPlayersListRows and steps cursorFrame
 ResultScreen_DrawPictureCursor = 0x005D20E0; // type:func
 // src: BEHAVIOUR draws the results screen's background, border, sprites, mark and two text lines
 ResultScreen_DrawFrame = 0x005D0370; // type:func
@@ -9220,3 +9220,143 @@ gShoulderOffset = 0x006DC508;
 gShoulderCarrierFirst = 0x006DC4F8;
 // src: BEHAVIOUR which motion the partner of Char_ShoulderPartner starts, by whether it is down
 gShoulderPartnerFirst = 0x006DC500;
+// src: BEHAVIOUR the forward vector Zone_StartInteractionForCharacter turns by the character's heading
+gZoneFacingForward = 0x006D6D90;
+// src: BEHAVIOUR where a character stands from a zone of kind 2, by motion group
+gZoneKind2Offsets = 0x006D7810;
+// src: BEHAVIOUR where a character stands from a zone of kind 14
+gZoneKind14Offset = 0x006D7840;
+// src: BEHAVIOUR where a character stands from a zone of kind 13
+gZoneKind13Offset = 0x006D7860;
+// src: BEHAVIOUR where a character stands from a zone of kind 26 or 27: two rows by motion group for each
+gZoneKind26Offsets = 0x006D7880;
+// src: BEHAVIOUR where a character stands from a zone of kind 31
+gZoneKind31Offset = 0x006D78B0;
+// src: BEHAVIOUR where a character stands from a zone of kind 34
+gZoneKind34Offset = 0x006D78C0;
+// src: BEHAVIOUR the job a zone of kind 3 starts is the first
+gZoneKind3Jobs = 0x006D67B0;
+// src: BEHAVIOUR by a door's type: where to stand on this side (Zone_StepDoor)
+gDoorStandOffsets = 0x006D7600;
+// src: BEHAVIOUR the same for actions 0x1A and 0x29 (Zone_StepDoor)
+gDoorWalkOffsets = 0x006D7630;
+// src: BEHAVIOUR where an enemy stands on the other side (Zone_StepDoor)
+gDoorEnemyOffsets = 0x006D7660;
+// src: BEHAVIOUR the same for actions 0x27 and 0x28 (Zone_StepDoor)
+gDoorEnemyOffsetsLocked = 0x006D7690;
+// src: BEHAVIOUR byte 1 of a door's 0x60-byte record in the room: 0 shut, 1 and 2 stop a zone (Zone_StepDoor)
+gDoorOpen = 0x004747C1;
+// src: BEHAVIOUR sounds of GammaHunter_PlayMotionEvents: on the ground, in water
+gGammaHunterStepSounds = 0x0023AB78;
+// src: BEHAVIOUR sounds of GammaHunter_PlayMotionEvents in motion 0x97: on the ground, in water
+gGammaHunterStepSoundsB = 0x0023AB80;
+// src: BEHAVIOUR sounds of GammaHunter_PlayMotionEvents in motion 0x9F: on the ground, in water
+gGammaHunterStepSoundsC = 0x0023AB88;
+// src: BEHAVIOUR sounds of GammaHunter_PlayMotionEvents in motions 0x131 to 0x164: on the ground, in water
+gGammaHunterFallSounds = 0x0023AB90;
+// src: BEHAVIOUR sounds of GammaHunter_PlayMotionEvents in motion 0x9E: on the ground, in water
+gGammaHunterCrySounds = 0x0023AB98;
+// src: BEHAVIOUR called for enemy type 26 (Gamma Hunter) by Enemy_RunMotionEvents; plays sounds at frames of its motions
+GammaHunter_PlayMotionEvents = 0x005E8620; // type:func
+// src: BEHAVIOUR the colour of the headings on the results pages
+gResultHeadingColor = 0x006D9524;
+// src: BEHAVIOUR the colour of the values on the results pages
+gResultTextColor = 0x006D9520;
+// src: BEHAVIOUR the colour of a new record on the results pages
+gResultRecordColor = 0x006D9528;
+// src: BEHAVIOUR sprites of ResultScreen_DrawPlayersPage: the bars behind the rows
+gPlayersPageRows = 0x006D9720;
+// src: BEHAVIOUR sprites of ResultScreen_DrawPlayersPage: the frames of the rows
+gPlayersPageBoxes = 0x006D975C;
+// src: BEHAVIOUR sprites of ResultScreen_DrawPlayersDifficulty: the bars behind the rows
+gPlayersModePageRows = 0x006D9AE0;
+// src: BEHAVIOUR sprites of ResultScreen_DrawPlayersDifficulty: the frames of the rows
+gPlayersModePageBoxes = 0x006D9B28;
+// src: BEHAVIOUR sprite of the players' pages while byte 0xA7 of gGame is set
+gPlayersPageMarkOn = 0x006D9830;
+// src: BEHAVIOUR sprite of the players' pages while byte 0xA7 of gGame is clear
+gPlayersPageMarkOff = 0x006D983C;
+// src: BEHAVIOUR two sprites of the players' pages
+gPlayersPageLabels = 0x006D9848;
+// src: BEHAVIOUR sprites of the list of players: its title, its heading and a bar for each of the three
+gPlayersListRows = 0x006D98F0;
+// src: BEHAVIOUR the second sprite of gPlayersListRows: the heading's bar
+gPlayersListHeading = 0x006D98FC;
+// src: BEHAVIOUR sprites of the list of players: the frames
+gPlayersListBoxes = 0x006D9950;
+// src: BEHAVIOUR the button below the list of players while the cursor is not on it
+gPlayersPageButton = 0x006D9A40;
+// src: BEHAVIOUR the record mark beside the time in ResultScreen_DrawPlayersPage
+gPlayersPageTimeRecord = 0x006D986C;
+// src: BEHAVIOUR the record mark beside the points in ResultScreen_DrawPlayersPage
+gPlayersPagePointsRecord = 0x006D9878;
+// src: BEHAVIOUR the record mark beside the time in ResultScreen_DrawPlayersDifficulty
+gPlayersModePageTimeRecord = 0x006D9890;
+// src: BEHAVIOUR the record mark beside the points in ResultScreen_DrawPlayersDifficulty
+gPlayersModePagePointsRecord = 0x006D989C;
+// src: BEHAVIOUR where the texts of ResultScreen_DrawPlayersPage go
+gPlayersPageTextPos = 0x006D98C0; // size:0x28
+// src: BEHAVIOUR where the texts of ResultScreen_DrawPlayersDifficulty go
+gPlayersModePageTextPos = 0x006D9C20; // size:0x38
+// src: BEHAVIOUR where the texts of the list of players go, six for each
+gPlayersListTextPos = 0x006D9A90;
+// src: BEHAVIOUR the letters of the time's rank in ResultScreen_DrawPlayersPage
+gPlayersPageRanks = 0x0023AAB8;
+// src: BEHAVIOUR the letters of the time's rank in ResultScreen_DrawPlayersDifficulty
+gPlayersModePageRanks = 0x0023AAC0;
+// src: BEHAVIOUR the heading of the points on the players' pages
+gPlayersPagePointsLabel = 0x0023AAA8;
+// src: BEHAVIOUR what the list shows where there is no player
+gPlayersListNobody = 0x0023AAAC;
+// src: BEHAVIOUR where the line about room in the address book goes
+gPlayersListRoomX = 0x0023AAB0;
+// src: BEHAVIOUR where the line about room in the address book goes
+gPlayersListRoomY = 0x0023AAB2;
+// src: BEHAVIOUR the scenario number of each page of the results' texts
+gResultPageScenarios = 0x006DA310;
+// src: BEHAVIOUR "%s"
+gPlayersPageStrFmt = 0x0070AAB8;
+// src: BEHAVIOUR the text for a name that is not known
+gPlayersPageBlank = 0x0070AAC0;
+// src: BEHAVIOUR format of the share of events found
+gPlayersPagePercentFmt = 0x0070AAC8;
+// src: BEHAVIOUR format of the rank and the time
+gPlayersPageTimeFmt = 0x0070AAD0;
+// src: BEHAVIOUR format of the facts collected
+gPlayersPageNumberFmt = 0x0070AAE8;
+// src: BEHAVIOUR "%d pts."
+gPlayersPagePointsFmt = 0x0070AAF0;
+// src: BEHAVIOUR format of the points
+gPlayersModePagePointsFmt = 0x0070AB68;
+// src: BEHAVIOUR says that the address book is full
+gPlayersListFullText = 0x0070AB00;
+// src: BEHAVIOUR says how many more players the address book holds
+gPlayersListRoomFmt = 0x0070AB20;
+// src: BEHAVIOUR what the list shows for a player for whom can_show_player is true
+gPlayersListShownText = 0x0070AB38;
+// src: BEHAVIOUR and for the others
+gPlayersListHiddenText = 0x0070AB40;
+// src: BEHAVIOUR what the list shows for a player marked for the address book
+gPlayersListMarkedText = 0x0070AB48;
+// src: BEHAVIOUR what the list shows for a player with lookup state 0
+gPlayersListState0Text = 0x0070AB50;
+// src: BEHAVIOUR what the list shows for a player with lookup state 1
+gPlayersListState1Text = 0x0070AB58;
+// src: BEHAVIOUR what the list shows for a player with lookup state 2
+gPlayersListState2Text = 0x0070AB60;
+// src: BEHAVIOUR called once a frame by GamePhase_ShowResultsOnline: sets the results screen up, runs its pages and closes it
+ResultScreen_RunOnline = 0x005CFB00; // type:func
+// src: BEHAVIOUR called by ResultScreen_RunOnline for the first page: our result, and the other players
+ResultScreen_DrawPlayersPage = 0x005D04B0; // type:func
+// src: BEHAVIOUR called by ResultScreen_RunOnline for the first page: as ResultScreen_DrawPlayersPage, with the mode and difficulty
+ResultScreen_DrawPlayersDifficulty = 0x005D0D10; // type:func
+// src: BEHAVIOUR in NETAQ.BIN; called by ResultScreen_RunOnline and its pages
+MatchPlayer_GetNames = 0x008241F0; // type:func
+// src: BEHAVIOUR in NETAQ.BIN; called by ResultScreen_RunOnline and its pages
+count_free_name_rows = 0x008243B0; // type:func
+// src: BEHAVIOUR in NETAQ.BIN; called by ResultScreen_RunOnline and its pages
+lookup_session_name = 0x008243F0; // type:func
+// src: BEHAVIOUR in NETAQ.BIN; called by ResultScreen_RunOnline and its pages
+MatchPlayer_SetFlag = 0x00824490; // type:func
+// src: BEHAVIOUR in SUBMAIN.BIN; called by ResultScreen_RunOnline and its pages
+can_show_player = 0x0034D0C0; // type:func

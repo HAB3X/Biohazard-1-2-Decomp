@@ -199,9 +199,9 @@ char D_0070A2B0[48] = "data\\rom\\model\\demo\\r%03d\\obj%02d_%02d_%c_%02d";
 
 char D_00752450[32] = "demo\\Staffroll.adx";
 
-char D_007525C0[24] = "%s %c  %02d:%02d:%02d";
+char gPlayersPageTimeFmt[24] = "%s %c  %02d:%02d:%02d";
 
-char D_007525D8[] = "%d";
+char gPlayersPageNumberFmt[] = "%d";
 
 char D_00752640[16] = "%s    %3d\201\223";
 

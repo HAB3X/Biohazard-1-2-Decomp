@@ -19,7 +19,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [crowd/](crowd) | Flat zombies that fill out crowds (type 17) | 3 |
 | [dog/](dog) | Cerberus, the zombie dog (type 2) | 89 |
 | [g_mutant/](g_mutant) | G-Mutant (type 29) | 68 |
-| [gamma_hunter/](gamma_hunter) | Gamma hunter (type 23) | 54 |
+| [gamma_hunter/](gamma_hunter) | Gamma hunter (type 23) | 55 |
 | [giant_bee/](giant_bee) | Giant bee (type 6) | 112 |
 | [giant_moth/](giant_moth) | Giant moth (type 9) | 36 |
 | [giant_spider/](giant_spider) | Giant spider (type 7) | 89 |

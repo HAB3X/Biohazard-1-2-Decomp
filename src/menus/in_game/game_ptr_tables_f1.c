@@ -117,7 +117,7 @@ void (*D_006D67A0[4])() = {
     tick_channel_gated_actor_pose_action_with_retained_cleanup_phase_candidate,
 };
 
-void (*D_006D67B0[4])() = {
+void (*gZoneKind3Jobs[4])() = {
     tick_channel_gated_actor_pose_request_three_with_saved_cleanup_phase_candidate,
     Job_StepPromptWait, admit_flag68_timer_callback,
     Job_StepStoryFlagQuestion,
@@ -1496,10 +1496,6 @@ u32 D_0070A860[28] = {
     0x005CF52CU, 0x005CF590U, 0x005CF5F8U, 0x005CF63CU, 0x005CF684U, 0x005CF6E4U, 0x005CF710U, 0x005CF758U,
     0x005CF798U, 0x005CF808U, 0x005CF850U, 0x005CF88CU, 0x005CF8CCU, 0x00000000U, 0x55534552U, 0x4F50544CU,
     0x00544E49U, 0x00000000U, 0x54504D45U, 0x00000059U,
-};
-
-u32 D_0070AB70[8] = {
-    0x005D1088U, 0x005D1114U, 0x005D112CU, 0x005D1150U, 0x005D11A4U, 0x005D11C8U, 0x00643325U, 0x00000000U,
 };
 
 u32 D_0070AF30[12] = {

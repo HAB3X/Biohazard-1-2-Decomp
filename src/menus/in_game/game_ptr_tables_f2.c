@@ -85,7 +85,7 @@ void (*D_006D67A0[4])() = {
     Job_EndAtOnceA, Job_EndAtOnceB, Job_ClearViaTableEntryF2, func_0058E240,
 };
 
-void (*D_00718810[4])() = {
+void (*gZoneKind3Jobs[4])() = {
     func_0058E6A0, Job_StepPromptWait,
             admit_flag68_timer_callback, func_0058F690,
 };
@@ -131,11 +131,11 @@ u32 D_00718D40[4] = {
 };
 
 void (*D_006D6D00[16])() = {
-    func_005979B0, func_00598990, func_00599220,
+    Zone_StepDoor, func_00598990, Zone_OnDoorTouched,
     Zone_SetFlagOnEntry,
     collision_proxy_consume_query_or_destroy_inventory_content_and_publish_flag_candidate,
     func_0059A800, Zone_StartReactionOnTouch,
-    func_0059B180, Zone_SetRoomBitOnEntry,
+    Zone_StartInteractionForCharacter, Zone_SetRoomBitOnEntry,
     Zone_PlayCenterSound, CollisionProxy_DoNothingForType10,
     Zone_SetOrClearRoomBit, CollisionProxy_ClearTouch,
     Zone_StepShutterHitF2, NULL, NULL,
@@ -1846,10 +1846,6 @@ u32 D_007524C0[24] = {
     0x005D06E0U, 0x005D07D4U, 0x005D07FCU, 0x005D0824U, 0x005D0880U, 0x005D08CCU, 0x005D0930U, 0x005D0978U,
     0x005D09BCU, 0x005D0A20U, 0x005D0A88U, 0x005D0ACCU, 0x005D0B14U, 0x005D0B74U, 0x005D0BA0U, 0x005D0BE8U,
     0x005D0C28U, 0x005D0C98U, 0x005D0CFCU, 0x005D0D68U, 0x005D0DB0U, 0x00000000U, 0x00000000U, 0x00000000U,
-};
-
-u32 D_007525F0[8] = {
-    0x005D2120U, 0x005D21B8U, 0x005D21DCU, 0x005D2234U, 0x005D2288U, 0x005D2304U, 0x00643325U, 0x00000000U,
 };
 
 u32 D_00752610[12] = {

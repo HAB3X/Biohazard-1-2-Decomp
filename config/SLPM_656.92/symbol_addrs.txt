@@ -935,3 +935,13 @@ gSceneMusicState = 0x0024B084;
 kAngleToRadians = 0x00249134;
 // src: BEHAVIOUR File 2: 0x140 bytes kept at 0x8390 of the save block (load_save_sections_from_block, store_save_sections_to_block); build_save_summary_text reads it (read-names)
 gExtraSaveBlock = 0x003164D0;
+// src: BEHAVIOUR sounds of GammaHunter_PlayMotionEvents in motion 0x9E: on the ground, in water
+gGammaHunterCrySounds = 0x00249B88;
+// src: BEHAVIOUR sounds of GammaHunter_PlayMotionEvents in motions 0x131 to 0x164: on the ground, in water
+gGammaHunterFallSounds = 0x00249B80;
+// src: BEHAVIOUR sounds of GammaHunter_PlayMotionEvents: on the ground, in water
+gGammaHunterStepSounds = 0x00249B68;
+// src: BEHAVIOUR sounds of GammaHunter_PlayMotionEvents in motion 0x97: on the ground, in water
+gGammaHunterStepSoundsB = 0x00249B70;
+// src: BEHAVIOUR sounds of GammaHunter_PlayMotionEvents in motion 0x9F: on the ground, in water
+gGammaHunterStepSoundsC = 0x00249B78;

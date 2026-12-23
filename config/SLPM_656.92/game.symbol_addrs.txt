@@ -1994,3 +1994,115 @@ gShoulderCarrierFirst = 0x00249C60;
 gShoulderPartnerFirst = 0x00249C64;
 // src: BEHAVIOUR File 1 twin of the same name: hits a character by the kind of attack
 Char_TakeHitByKind = 0x0063BEF0; // type:func
+// src: BEHAVIOUR the forward vector Zone_StartInteractionForCharacter turns by the character's heading
+gZoneFacingForward = 0x00718E60;
+// src: BEHAVIOUR where a character stands from a zone of kind 2, by motion group
+gZoneKind2Offsets = 0x00719730;
+// src: BEHAVIOUR where a character stands from a zone of kind 14
+gZoneKind14Offset = 0x00719760;
+// src: BEHAVIOUR where a character stands from a zone of kind 13
+gZoneKind13Offset = 0x00719780;
+// src: BEHAVIOUR where a character stands from a zone of kind 26 or 27: two rows by motion group for each
+gZoneKind26Offsets = 0x007197A0;
+// src: BEHAVIOUR where a character stands from a zone of kind 31
+gZoneKind31Offset = 0x007197D0;
+// src: BEHAVIOUR where a character stands from a zone of kind 34
+gZoneKind34Offset = 0x007197E0;
+// src: BEHAVIOUR the job a zone of kind 3 starts is the first
+gZoneKind3Jobs = 0x00718810;
+// src: TWIN File 1's Zone_StartInteractionForCharacter (0x005947C0)
+Zone_StartInteractionForCharacter = 0x0059B180; // type:func
+// src: TWIN File 1's Zone_OnDoorTouched (0x005929E0)
+Zone_OnDoorTouched = 0x00599220; // type:func
+// src: TWIN File 1's Zone_StepDoor (0x00591160)
+Zone_StepDoor = 0x005979B0; // type:func
+// src: BEHAVIOUR where an enemy stands on the other side (Zone_StepDoor)
+gDoorEnemyOffsets = 0x00719550;
+// src: BEHAVIOUR byte 1 of a door's 0x60-byte record in the room: 0 shut, 1 and 2 stop a zone (Zone_StepDoor)
+gDoorOpen = 0x004747C1;
+// src: BEHAVIOUR an s16 every 0x60 bytes, by door: not 0 picks door action 0x33 in Zone_StepDoor; broken down is a guess
+gDoorBroken = 0x00479736;
+// src: BEHAVIOUR sounds of GammaHunter_PlayMotionEvents: on the ground, in water
+gGammaHunterStepSounds = 0x00249B68;
+// src: BEHAVIOUR sounds of GammaHunter_PlayMotionEvents in motion 0x97: on the ground, in water
+gGammaHunterStepSoundsB = 0x00249B70;
+// src: BEHAVIOUR sounds of GammaHunter_PlayMotionEvents in motion 0x9F: on the ground, in water
+gGammaHunterStepSoundsC = 0x00249B78;
+// src: BEHAVIOUR sounds of GammaHunter_PlayMotionEvents in motions 0x131 to 0x164: on the ground, in water
+gGammaHunterFallSounds = 0x00249B80;
+// src: BEHAVIOUR sounds of GammaHunter_PlayMotionEvents in motion 0x9E: on the ground, in water
+gGammaHunterCrySounds = 0x00249B88;
+// src: TWIN File 1's GammaHunter_PlayMotionEvents (0x005E8620)
+GammaHunter_PlayMotionEvents = 0x005F56B0; // type:func
+// src: BEHAVIOUR the colour of the headings on the results pages
+gResultHeadingColor = 0x0071B674;
+// src: BEHAVIOUR the colour of the values on the results pages
+gResultTextColor = 0x0071B670;
+// src: BEHAVIOUR the colour of a new record on the results pages
+gResultRecordColor = 0x0071B678;
+// src: BEHAVIOUR sprites of ResultScreen_DrawPlayersDifficulty: the bars behind the rows
+gPlayersModePageRows = 0x0071BAB0;
+// src: BEHAVIOUR sprites of ResultScreen_DrawPlayersDifficulty: the frames of the rows
+gPlayersModePageBoxes = 0x0071BAF8;
+// src: BEHAVIOUR sprite of the players' pages while byte 0xA7 of gGame is set
+gPlayersPageMarkOn = 0x0071B830;
+// src: BEHAVIOUR sprite of the players' pages while byte 0xA7 of gGame is clear
+gPlayersPageMarkOff = 0x0071B83C;
+// src: BEHAVIOUR two sprites of the players' pages
+gPlayersPageLabels = 0x0071B848;
+// src: BEHAVIOUR the second sprite of gPlayersListRows: the heading's bar
+gPlayersListHeading = 0x0071B8CC;
+// src: BEHAVIOUR sprites of the list of players: the frames
+gPlayersListBoxes = 0x0071B920;
+// src: BEHAVIOUR the button below the list of players while the cursor is not on it
+gPlayersPageButton = 0x0071BA10;
+// src: BEHAVIOUR the record mark beside the time in ResultScreen_DrawPlayersDifficulty
+gPlayersModePageTimeRecord = 0x0071B890;
+// src: BEHAVIOUR the record mark beside the points in ResultScreen_DrawPlayersDifficulty
+gPlayersModePagePointsRecord = 0x0071B89C;
+// src: BEHAVIOUR where the texts of ResultScreen_DrawPlayersDifficulty go
+gPlayersModePageTextPos = 0x0071BBF0; // size:0x38
+// src: BEHAVIOUR where the texts of the list of players go, six for each
+gPlayersListTextPos = 0x0071BA60;
+// src: BEHAVIOUR the letters of the time's rank in ResultScreen_DrawPlayersDifficulty
+gPlayersModePageRanks = 0x00249AB8;
+// src: BEHAVIOUR where the line about room in the address book goes
+gPlayersListRoomX = 0x00249AA8;
+// src: BEHAVIOUR where the line about room in the address book goes
+gPlayersListRoomY = 0x00249AAA;
+// src: BEHAVIOUR format of the share of events found
+gPlayersPagePercentFmt = 0x007525B8;
+// src: BEHAVIOUR format of the share of events found, with full-width signs
+gPlayersPagePercentWideFmt = 0x007525B0;
+// src: BEHAVIOUR format of the rank and the time
+gPlayersPageTimeFmt = 0x007525C0;
+// src: BEHAVIOUR format of the facts collected
+gPlayersPageNumberFmt = 0x007525D8;
+// src: BEHAVIOUR format of the points
+gPlayersModePagePointsFmt = 0x007525E8;
+// src: BEHAVIOUR says how many more players the address book holds
+gPlayersListRoomFmt = 0x007525E0;
+// src: TWIN File 1's ResultScreen_RunOnline (0x005CFB00)
+ResultScreen_RunOnline = 0x005D0FE0; // type:func
+// src: TWIN File 1's ResultScreen_DrawPlayersDifficulty (0x005D0D10)
+ResultScreen_DrawPlayersDifficulty = 0x005D1D60; // type:func
+// src: TWIN File 1's ResultScreen_DrawFrame (0x005D2DB0)
+ResultScreen_DrawFrame = 0x005D1BA0; // type:func
+// src: BEHAVIOUR in NETAQ.BIN; called by ResultScreen_RunOnline and its pages
+MatchPlayer_GetNamesByCode = 0x007D6A40; // type:func
+// src: BEHAVIOUR in NETAQ.BIN; called by ResultScreen_RunOnline and its pages
+count_free_name_rows = 0x007D6D60; // type:func
+// src: BEHAVIOUR in NETAQ.BIN; called by ResultScreen_RunOnline and its pages
+lookup_session_name = 0x007D6DA0; // type:func
+// src: BEHAVIOUR in NETAQ.BIN; called by ResultScreen_RunOnline and its pages
+MatchPlayer_SetFlag = 0x007D6E40; // type:func
+// src: BEHAVIOUR in SUBMAIN.BIN; called by ResultScreen_RunOnline and its pages
+can_show_player = 0x00350710; // type:func
+// src: BEHAVIOUR in the main program; called by ResultScreen_RunOnline and its pages
+get_result_page_words = 0x001C1AA0; // type:func
+// src: BEHAVIOUR in SUBMAIN.BIN; called by ResultScreen_RunOnline and its pages
+Score_FindResultPage = 0x0034E4B0; // type:func
+// src: TWIN File 1's Door_ChooseSoundCode: the sound code of a door by its model's kind; here from the scenario's table
+Door_ChooseSoundCode = 0x00543FD0; // type:func
+// src: BEHAVIOUR in SUBMAIN.BIN; its name there
+Score_GetEventsFoundPercent = 0x00350C40; // type:func

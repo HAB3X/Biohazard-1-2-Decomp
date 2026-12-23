@@ -41,7 +41,7 @@ typedef struct DoorTrigger {
     s32 room2;                  /* 0x44: the room on the other side */
     s32 id2;                    /* 0x48: its switch there */
     s32 model;                  /* 0x4C: whose matrix (D_00470090) */
-    s32 shape;                  /* 0x50: its entry in D_0023A8F0, D_006D7600 */
+    s32 shape;                  /* 0x50: its entry in D_0023A8F0, gDoorStandOffsets */
     s32 type;                   /* 0x54 */
     s32 yaw;                    /* 0x58 */
     u8 pad5C[4];
@@ -69,11 +69,11 @@ typedef struct {
 
 extern DoorTrigger *gZoneList;
 extern u8 D_00470090[];
-extern u8 D_004747C1[];
+extern u8 gDoorOpen[];
 extern u16 D_0048AFB2[][6];
 extern u16 D_0048AFB4[][6];
-extern f32 D_006D7600[][3];
-extern f32 D_006D7630[][3];
+extern f32 gDoorStandOffsets[][3];
+extern f32 gDoorWalkOffsets[][3];
 void RoomCamera_SetOverride(s8 s);
 
 #define DOOR_MATRIX(d) ((f32 *)(D_00470090 + ((d)->model << 6) + 0xB20))
@@ -121,7 +121,7 @@ void func_00550220(u8 opener, s32 doorId, DoorActor *a) {
     switch (a->type) {
     case 0:
         if (D_0048BFC4[0] != 0) {
-            flvecApplyMat33(offset, D_006D7600[door->type], DOOR_MATRIX(door));
+            flvecApplyMat33(offset, gDoorStandOffsets[door->type], DOOR_MATRIX(door));
             break;
         }
         a->doorModel = door->model;
@@ -167,15 +167,15 @@ void func_00550220(u8 opener, s32 doorId, DoorActor *a) {
             break;
         }
         if (a->motion == 0x1A || a->motion == 0x29) {
-            flvecApplyMat33(offset, D_006D7630[door->shape], DOOR_MATRIX(door));
+            flvecApplyMat33(offset, gDoorWalkOffsets[door->shape], DOOR_MATRIX(door));
         } else {
-            flvecApplyMat33(offset, D_006D7600[door->shape], DOOR_MATRIX(door));
+            flvecApplyMat33(offset, gDoorStandOffsets[door->shape], DOOR_MATRIX(door));
         }
         break;
     case 1:
         a->doorModel = door->model;
         a->motion = D_0023A8F0[door->shape] + 1;
-        flvecApplyMat33(offset, D_006D7600[door->shape], DOOR_MATRIX(door));
+        flvecApplyMat33(offset, gDoorStandOffsets[door->shape], DOOR_MATRIX(door));
         break;
     case 2:
         if (a->character != 1 && a->character != 0x29 && a->character != 0x16 && a->character != 0x2B) {
@@ -184,7 +184,7 @@ void func_00550220(u8 opener, s32 doorId, DoorActor *a) {
         a->doorModel = door->model;
         switch (door->state) {
         case 0:
-            if (D_004747C1[door->id * 0x60] != 0 || opener == 5
+            if (gDoorOpen[door->id * 0x60] != 0 || opener == 5
                 || IsFlagged(D_0048AFB4[gOptionsScenario[1]][0], 1 << door->id)) {
                 a->motion = 7;
                 a->reach = DOOR_REACH;
@@ -206,7 +206,7 @@ void func_00550220(u8 opener, s32 doorId, DoorActor *a) {
         /* match: the offset call for D_006D76C0 is written in both branches, as the original has it twice */
         if (a->character == 0x2B) {
             if (a->motion == 0x1A || a->motion == 0x29) {
-                flvecApplyMat33(offset, D_006D7630[door->shape], DOOR_MATRIX(door));
+                flvecApplyMat33(offset, gDoorWalkOffsets[door->shape], DOOR_MATRIX(door));
             } else {
                 flvecApplyMat33(offset, D_006D76C0[door->shape], DOOR_MATRIX(door));
             }

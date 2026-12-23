@@ -7,13 +7,6 @@
 extern Vec3 D_006D5D90;
 extern Vec3 D_006D5DA0;
 void Effect_Spawn62AtPoint(f32 *pos);
-extern Vec3 D_006D7810[];
-extern Vec3 D_006D7840;
-extern Vec3 D_006D7860;
-extern Vec3 D_006D7880[];
-extern Vec3 D_006D78B0;
-extern Vec3 D_006D78C0;
-extern Vec3 D_006D6D90;
 extern Vec3 D_006D7720[];
 extern Vec3 D_006D7780[];
 extern ChildKinds D_0023A824; /* the kind of each child */

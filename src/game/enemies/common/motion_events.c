@@ -93,7 +93,7 @@ void Enemy_RunMotionEvents(Thing *t, f32 speed) {
             AlphaHunter_PlayMotionEvents(t, speed);
             break;
         case ENEMY_GAMMA_HUNTER:
-            func_005E8620(t, speed);
+            GammaHunter_PlayMotionEvents(t, speed);
             break;
         case ENEMY_NEPTUNE:
             Neptune_PlayMotionEvents(t, speed);

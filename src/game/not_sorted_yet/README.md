@@ -966,7 +966,7 @@ Drafts that do not match the game yet: `Char_StepReadyWeapon`, `Shot_FlyStraight
 | `Job_PlaySoundWhenFlagSet` | A job that waits for event flag 15 (bit 0x8000 of word 0), plays sound 56 once and ends |
 | `Job_WalkPlayerOutOfRoom` | Job: walks our player out of this room |
 
-Drafts that do not match the game yet: `Job_WatchRoomCounterWithBurstsA`, `Job_WatchRoomCounterWithBurstsB`, `Zone_StartInteractionForCharacter`, `Job_MoveRoomLift`.
+Drafts that do not match the game yet: `Job_WatchRoomCounterWithBurstsA`, `Job_WatchRoomCounterWithBurstsB`, `Job_MoveRoomLift`.
 
 ### [pose_launch_arc_f1.c](pose_launch_arc_f1.c)
 
@@ -1182,7 +1182,7 @@ Drafts that do not match the game yet: `SoundSource_BoxContainsPoint`.
 | `Zone_PlaceActorAtSide` | @bug: called elsewhere with a pointer argument while taking u8 side here |
 | `Zone_CheckLiftFloor` | Checks whether actor has reached the matching type-6 lift floor zone (upper 0 or 1) and returns 0..3 |
 
-Drafts that do not match the game yet: `Zone_LoadRoomZones`, `create_type84_proxy`, `Zone_SetFlagOnEntry`, `Zone_ShowMessageOnEntry`, `Zone_StepDoor`.
+Drafts that do not match the game yet: `Zone_LoadRoomZones`, `create_type84_proxy`, `Zone_SetFlagOnEntry`, `Zone_ShowMessageOnEntry`.
 
 ### [variant_e_motion_chain_f1.c](variant_e_motion_chain_f1.c)
 
@@ -1219,8 +1219,6 @@ Drafts that do not match the game yet: `Zone_LoadRoomZones`, `create_type84_prox
 | `DigitCode` | The two-byte character code step places after the pair's first one |
 | `CodeEntry_WriteCellsWithLetters` | Fills the four cells of the code line: the selected one in the highlight style, each with the glyph code of its digit (digits from 10 up use the second table) |
 | `Job_GiveEventToPlayer` | A job that decides which player an event belongs to and sets the event and player flags for that player; then, if another player is still in the game in room ... |
-
-Drafts that do not match the game yet: `Zone_OnDoorTouched`.
 
 ### [zone_proxy_and_fixed_pose.c](zone_proxy_and_fixed_pose.c)
 

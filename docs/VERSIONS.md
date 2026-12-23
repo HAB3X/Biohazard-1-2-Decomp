@@ -181,11 +181,11 @@ Languages the repository records: the Japanese releases are in Japanese (config/
 
 | First line says | Files |
 |---|---|
-| `BOTH GAMES` | 2,837 |
+| `BOTH GAMES` | 2,844 |
 | `FILE 1 JP/US + FILE 2 ONLY` | 1,627 |
 | `FILE 1 JP/US ONLY` | 79 |
-| `FILE 1 ONLY` | 629 |
-| `FILE 2 ONLY` | 1,101 |
+| `FILE 1 ONLY` | 630 |
+| `FILE 2 ONLY` | 1,102 |
 
 ## Code that differs by region
 
@@ -195,15 +195,15 @@ Each `#if` in the games' own code that asks about one release (not only about Fi
 |---|---|---|---|
 | include/alpha_hunter_actions.h:55 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `pad550` |
 | include/character.h:233 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `SIZE_CHECK(Character, 0x10F0);` |
-| include/enemy.h:248 | `#elif defined(VERSION_F1_PAL)` | File 1 PAL | `unk_B1C` |
-| include/enemy.h:527 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `unkD7E` |
-| include/enemy.h:546 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `SIZE_CHECK(Enemy, 0xDB0);` |
+| include/enemy.h:249 | `#elif defined(VERSION_F1_PAL)` | File 1 PAL | `unk_B1C` |
+| include/enemy.h:531 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `unkD7E` |
+| include/enemy.h:550 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `SIZE_CHECK(Enemy, 0xDB0);` |
 | include/giant_spider.h:15 | `#if defined(VERSION_F2) \|\| defined(VERSION_F1_PAL)` | File 1 PAL, File 2 JP, File 2 US, File 2 PAL | `pad0` |
 | include/leechman.h:14 | `#if defined(VERSION_F2) \|\| defined(VERSION_F1_PAL)` | File 1 PAL, File 2 JP, File 2 US, File 2 PAL | `pad0` |
 | include/message_cue.h:114 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `palB38` |
 | include/message_cue.h:146 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `padBB6` |
 | include/netwk_ver.h:15 | `#if defined(VERSION_F1_US) \|\| defined(NETFRONT_REGIONAL)` | File 1 US v1.01, File 1 US v2.00, File 2 US, File 2 PAL | `#define NETFRONT_US(n) (n)` |
-| include/npc.h:108 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `SIZE_CHECK(Npc, 0x1180);` |
+| include/npc.h:111 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `SIZE_CHECK(Npc, 0x1180);` |
 | include/person_fields.h:3 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `unk_B1C` |
 | include/person_fields.h:81 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `unkBE4` |
 | include/rusted_rods.h:20 | `#if defined(VERSION_F2) \|\| defined(VERSION_F1_PAL)` | File 1 PAL, File 2 JP, File 2 US, File 2 PAL | `pad44` |

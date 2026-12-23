@@ -179,7 +179,7 @@ void set_missing_session_flag(s32 a, s32 b);
 s32 query_grid_a_radius_contact_with_fixed_two_by_two_neighborhood_candidate(f32 r, f32 *prev, f32 *cur, f32 *hit,
     f32 *nrm, u32 mask, s32 b, u32 *flags);
 
-extern u8 D_004747C1[];
+extern u8 gDoorOpen[];
 extern s16 D_004776E0[][32];
 
 /* Returns its argument unchanged; keeps the compiler from folding the value away.
@@ -577,7 +577,7 @@ s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
                         &flags) == 1) {
                     *out = ((flags & 0xFFFF0000) >> 16 & 0xF00) >> 8;
                     if (flags & 2) {
-                        if (D_004747C1[*out * 0x60] == 0) {
+                        if (gDoorOpen[*out * 0x60] == 0) {
                             ret = 1;
                         }
                     } else {

@@ -3,11 +3,11 @@
 #include "common.h"
 
 /* Each pair gives the sound on normal ground and in water (floor 0x81). */
-s32 D_0023AB78[2] = { 0, 15 };
-s32 D_0023AB80[2] = { 1, 16 };
-s32 D_0023AB88[2] = { 2, 17 };
-s32 D_0023AB90[2] = { 4, 17 };
-s32 D_0023AB98[2] = { 9, 24 };
+s32 gGammaHunterStepSounds[2] = { 0, 15 };
+s32 gGammaHunterStepSoundsB[2] = { 1, 16 };
+s32 gGammaHunterStepSoundsC[2] = { 2, 17 };
+s32 gGammaHunterFallSounds[2] = { 4, 17 };
+s32 gGammaHunterCrySounds[2] = { 9, 24 };
 
 /* The second handler selects a pair by motion. */
 s32 D_0023AC08[2] = { 0, 16 };
