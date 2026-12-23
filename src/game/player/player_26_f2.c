@@ -2,6 +2,7 @@
 /* Player. */
 
 #include "common.h"
+#include "world_state.h"
 #include "enemy_motion.h"
 #include "object.h"
 #include "model.h"
@@ -1174,7 +1175,7 @@ void func_00653F50(ActorF2 *a) {
 
     if (area >= 0x15 && area < 0x18) {
         id = gOptions.room;
-        word = gEventFlags[(s32)id >> 5];
+        word = gWorldState.flagBanks[6][(s32)id >> 5];
         if (word & (1 << (id & 0x1F))) {
             a->visible = 0;
             a->contactFlags |= 1;
@@ -1547,7 +1548,7 @@ void EventFlagOwner_Set(s32 id, u8 on, s32 player) {
         return;
     }
     if (is_session_submode_1_or_2() == 0) {
-        gEventFlagOwners[id] = player;
+        gWorldState.flagOwner[id] = player;
         return;
     }
     m.len = 8;
@@ -1555,8 +1556,8 @@ void EventFlagOwner_Set(s32 id, u8 on, s32 player) {
     m.type = 0;
     m.id = id;
     Session_SendMessage(5, (NetMsg *)&m, 0, 4);
-    if (gEventFlagOwners[id] != 0xFF) {
-        gEventFlagOwners[id] = player;
+    if (gWorldState.flagOwner[id] != 0xFF) {
+        gWorldState.flagOwner[id] = player;
     }
 }
 

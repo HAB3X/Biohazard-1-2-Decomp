@@ -92,10 +92,10 @@ s8 Room_StartPairCurveOnce(s8 room, s8 other) {
     }
     if (model != -1) {
     bit = 1 << ((i + 0x60) & 0x1F);
-    w = gGlobalFlags[(s32)(i + 0x60) >> 5];
+    w = gWorldState.flagBanks[7][(s32)(i + 0x60) >> 5];
     if (!(w & bit) && room == gOptions.room) {
         EvFlag_PutAsOurs(i + 0x60, 1);
-        gGlobalFlags[((s32)i + 0x60) / 32] |= bit;
+        gWorldState.flagBanks[7][((s32)i + 0x60) / 32] |= bit;
         if (kind > 1) {
             kind = 0;
         }

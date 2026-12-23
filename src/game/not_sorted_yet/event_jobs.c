@@ -3,6 +3,7 @@
    zone, a random sound, a pair of sounds) that wait for their event flag. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "object.h"
 #include "item.h"
@@ -127,7 +128,7 @@ void Job_SoundPairEvent(Job *job) {
 
     switch (step) {
     case 0:
-        if (gEventFlags[3] & 0x2000) {
+        if (gWorldState.flagBanks[6][3] & 0x2000) {
             job->step = step + 1;
         }
         break;

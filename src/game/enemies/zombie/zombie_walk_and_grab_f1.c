@@ -6,6 +6,7 @@
    of zombie.c. */
 
 #include "common.h"
+#include "world_state.h"
 #include "thing.h"
 #include "object.h"
 #include "savedtarget.h"
@@ -869,7 +870,7 @@ void Zombie_RespawnAtRoomPoint(Thing *t) {
     t->moveFlags |= 1;
     t->visible = 0;
     if (gEnemySetTimer[t->set] == 0xFF) {
-        r = Epp_LookUpRespawnPoint(t->room, gRoomVariant[t->room],
+        r = Epp_LookUpRespawnPoint(t->room, gWorldState.roomVariant[t->room],
                                                                                t->params[9]);
         if (r != NULL) {
             gEnemySets[t->set].dead = 0;

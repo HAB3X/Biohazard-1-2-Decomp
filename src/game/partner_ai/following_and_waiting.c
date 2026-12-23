@@ -161,10 +161,10 @@ s32 run_flag8_reference_nav_goal(DrawObjFull *obj) {
         }
         pos = *(F3 *)p->pos;
         place = select_position_node_query_mode(obj, pos.v, 1);
-        if (room_node_has_action_twelve(obj, obj->room, gRoomVariant[obj->room], place)) {
+        if (room_node_has_action_twelve(obj, obj->room, gWorldState.roomVariant[obj->room], place)) {
             return 0;
         }
-        if (find_single_cross_room_link_by_triplet(obj->room, gRoomVariant[obj->room], place)) {
+        if (find_single_cross_room_link_by_triplet(obj->room, gWorldState.roomVariant[obj->room], place)) {
             return 0;
         }
         if (obj->waitPlace == place) {
@@ -223,7 +223,8 @@ s32 func_00823FF0(DrawObjFull *obj) {
         if (!(obj->unk1034 & 1) && Dist_AtLeast(400.0f, obj->pos, obj->goalPos) == 0) {
             obj->unkFF2[0] = 0;
         }
-        if (find_single_cross_room_link_by_triplet(obj->goalRoom, gRoomVariant[obj->goalRoom], obj->goalPlace) != 0) {
+        if (find_single_cross_room_link_by_triplet(obj->goalRoom, gWorldState.roomVariant[obj->goalRoom],
+            obj->goalPlace) != 0) {
             if (obj->room != obj->goalRoom) {
                 done = 1;
             }
@@ -294,11 +295,11 @@ s32 run_reference_offset_follow_goal(DrawObjFull *obj) {
                 pos = *(F3 *)p->pos;
             }
             place = select_position_node_query_mode(p, pos.v, 2);
-            if (room_node_has_action_twelve(obj, p->room, gRoomVariant[p->room], place)) {
+            if (room_node_has_action_twelve(obj, p->room, gWorldState.roomVariant[p->room], place)) {
                 Partner_SetGoal(obj, 0);
                 return 0;
             }
-            if (find_single_cross_room_link_by_triplet(p->room, gRoomVariant[p->room], place)) {
+            if (find_single_cross_room_link_by_triplet(p->room, gWorldState.roomVariant[p->room], place)) {
                 Partner_SetGoal(obj, 0);
                 return 0;
             }
@@ -330,11 +331,11 @@ s32 run_reference_offset_follow_goal(DrawObjFull *obj) {
                 Partner_SetGoal(obj, 0);
                 return 0;
             }
-            if (room_node_has_action_twelve(obj, p->room, gRoomVariant[p->room], place)) {
+            if (room_node_has_action_twelve(obj, p->room, gWorldState.roomVariant[p->room], place)) {
                 Partner_SetGoal(obj, 0);
                 return 0;
             }
-            if (find_single_cross_room_link_by_triplet(p->room, gRoomVariant[p->room], place)) {
+            if (find_single_cross_room_link_by_triplet(p->room, gWorldState.roomVariant[p->room], place)) {
                 Partner_SetGoal(obj, 0);
                 return 0;
             }
@@ -426,11 +427,11 @@ s32 run_room_wander_follow_goal(DrawObjFull *obj) {
             obj->thinkStep[1] = 1;
             pos = *(F3 *)p->pos;
             place = select_position_node_query_mode(p, pos.v, 1);
-            if (room_node_has_action_twelve(obj, p->room, gRoomVariant[p->room], place)) {
+            if (room_node_has_action_twelve(obj, p->room, gWorldState.roomVariant[p->room], place)) {
                 Partner_SetGoal(obj, 0);
                 return 0;
             }
-            if (find_single_cross_room_link_by_triplet(p->room, gRoomVariant[p->room], place)) {
+            if (find_single_cross_room_link_by_triplet(p->room, gWorldState.roomVariant[p->room], place)) {
                 Partner_SetGoal(obj, 0);
                 return 0;
             }

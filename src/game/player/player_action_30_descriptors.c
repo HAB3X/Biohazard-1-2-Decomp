@@ -2,6 +2,7 @@
 /* Player. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "object.h"
 #include "thing.h"
@@ -1015,15 +1016,15 @@ void Item_SetRequestReply(s32 to, s32 r, s32 req) {
    Both games. */
 s32 Claim_WhoHolds(s32 slot, s32 owner) {
     if (is_session_offline() == 1 || is_session_submode_1_or_2() == 0) {
-        if ((u8)owner == gClaimHolders[slot]) {
+        if ((u8)owner == gWorldState.claimHolder[slot]) {
             return 0;
         }
-    } else if (gGamePlayerNo[0] == gClaimHolders[slot]) {
-        if (gClaimCounts[slot] == D_0048AE50[slot]) {
+    } else if (gGamePlayerNo[0] == gWorldState.claimHolder[slot]) {
+        if (gWorldState.claimCount[slot] == gWorldState.claimStamp[slot]) {
             return 0;
         }
     }
-    return gClaimTimes[slot] == 0 ? 1 : 2;
+    return gWorldState.claimTime[slot] == 0 ? 1 : 2;
 }
 
 #ifndef VERSION_F2

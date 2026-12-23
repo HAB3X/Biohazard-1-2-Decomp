@@ -499,10 +499,10 @@ void Zombie_ChooseNextAction(Thing *t) {
     Enemy_SetEventCode(t, 0);
 }
 
-/* match: inline event-flag test loads the gEventFlags word before shifting the bit mask.
+/* match: inline event-flag test loads the gWorldState.flagBanks[6] word before shifting the bit mask.
    File 1 only. */
 static inline s32 Zombie_FlagSet(s16 id) {
-    u32 word = gEventFlags[id >> 5];
+    u32 word = gWorldState.flagBanks[6][id >> 5];
 
     return word & (1 << (id & 0x1F));
 }

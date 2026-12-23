@@ -5,6 +5,7 @@
    its enemy set (Zombie_WaitForSetThenGetUp and the others), the door entrances and the hit and down tests. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "thing.h"
 #include "object.h"
@@ -444,7 +445,7 @@ void Zombie_HopToSetPlaceStart(Thing *t) {
     t->timer2 = 0x168 / gFrameStep;
     id = t->params[3];
     bit = 1 << (id & 0x1F);
-    word = gEventFlags[id >> 5];
+    word = gWorldState.flagBanks[6][id >> 5];
     if (!(word & bit)) {
         EvFlag_PutAsOurs(id, 1);
     }

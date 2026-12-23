@@ -3,6 +3,7 @@
    with an effect and a light. */
 
 #include "common.h"
+#include "world_state.h"
 #include "room_model_keys.h"
 #include "ver.h"
 #include "thing.h"
@@ -243,7 +244,7 @@ void Job_TurnRoomModelsAndBack(TurnModelsJob *j) {
     case 2:
         j->height -= D_00239DA8;
         if (--j->wait <= 0) {
-            gScriptGlobalMask[0] |= 0x100000;
+            gWorldState.scriptGlobalMask |= 0x100000;
             j->wait = 90;
             j->turn = 0;
             j->step = 3;
@@ -251,9 +252,9 @@ void Job_TurnRoomModelsAndBack(TurnModelsJob *j) {
         break;
     case 3:
         if (--j->wait <= 0) {
-            gScriptGlobalMask[0] &= ~0x40000;
-            gScriptGlobalMask[0] &= ~0x100000;
-            gScriptGlobalMask[0] |= 0x80000;
+            gWorldState.scriptGlobalMask &= ~0x40000;
+            gWorldState.scriptGlobalMask &= ~0x100000;
+            gWorldState.scriptGlobalMask |= 0x80000;
             j->step = 4;
             j->wait = 20;
         }
@@ -281,8 +282,8 @@ void Job_TurnRoomModelsAndBack(TurnModelsJob *j) {
         }
         break;
     case 7:
-        gScriptGlobalMask[0] &= ~0x80000;
-        gScriptGlobalMask[0] |= 0x40000;
+        gWorldState.scriptGlobalMask &= ~0x80000;
+        gWorldState.scriptGlobalMask |= 0x40000;
         Actor_QueueReaction(&gPlayers[gGamePlayerNo[0]], 0);
         RoomCamera_ReleaseForced();
         if (j->first == 0) {

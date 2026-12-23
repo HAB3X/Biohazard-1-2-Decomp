@@ -2,6 +2,7 @@
 /* Rooms. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "enemy.h"
 #include "object.h"
@@ -102,7 +103,6 @@ typedef struct {
 
 /* The room's animated textures and such (D_00470090). */
 extern u8 D_00470090[0x6D40];
-extern u16 D_0048AFB4[][6];      /* (gRoomState column 2: the room's switches) */
 extern u8 *D_006ED840[];        /* the switch animations */
 extern u8 D_006ED780[][2];
 extern SwitchKey *D_006ED8D0[];
@@ -195,7 +195,7 @@ u8 lookup_route_point_progress_byte(DrawObjFull *o, s8 node) {
         }
         r = tbl[idx + 1];
         if (node == 5 && idx == 3) {
-            f = gEventFlags[0];
+            f = gWorldState.flagBanks[6][0];
             if ((f & 8) && !(f & 0x10) && !(f & 0x10000) && !(f & 0x20000)) {
                 EvFlag_PutAsOurs(4, 1);
                 EvFlag_PutAsOurs(0x10, 1);
@@ -495,7 +495,7 @@ void Switch_StartFromZone(u8 n) {
     u8 dir;
     u8 *a;
 
-    if (!(D_0048AFB4[gOptions.room][0] & (1 << n))) {
+    if (!(gWorldState.rooms[gOptions.room][2] & (1 << n))) {
         return;
     }
     e = (RoomSwitch *)(D_00470090 + n * 0x60 + 0x4730);
@@ -645,7 +645,7 @@ void Door_ChooseSlotProgram(u8 slot) {
         s->motion = seq[s->step];
         s->step++;
         s->model = D_006ED780[seq[s->step]][0];
-        f = gRoomState[gOptionsScenario[1]][3];
+        f = gWorldState.rooms[gOptionsScenario[1]][3];
         if (f & (1 << slot)) {
             s->flags9 = (seq[s->step] << 2) + 2;
         } else {

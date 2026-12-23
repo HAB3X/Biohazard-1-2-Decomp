@@ -14,7 +14,7 @@ void request_bank1_sound_no_owner(f32 *p, s32 a);
    Task_Free.
    File 2 only. */
 void task_announce_when_flag_22F_up(void *task) {
-    if (gEventFlags[17] & 0x8000) {
+    if (gWorldState.flagBanks[6][17] & 0x8000) {
         request_bank1_sound_no_owner(0, 0x29);
         if (!(gWorldState.flags[3] & 0x800)) {
             gWorldState.flags[3] |= 0x800;

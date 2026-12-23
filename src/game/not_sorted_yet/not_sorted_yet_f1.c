@@ -3,6 +3,7 @@
    original assembly still builds. */
 
 #include "common.h"
+#include "world_state.h"
 #include "object.h"
 #include "clearbytes.h"
 #include "game.h"
@@ -71,8 +72,6 @@ typedef struct {
 extern DoorTrigger *gZoneList;
 extern u8 D_00470090[];
 extern u8 D_004747C1[];
-extern u16 D_0048AFB2[][6];
-extern u16 D_0048AFB4[][6];
 extern f32 D_006D7600[][3];
 extern f32 D_006D7630[][3];
 void RoomCamera_SetOverride(s8 s);
@@ -127,13 +126,13 @@ void func_00550220(u8 opener, s32 doorId, DoorActor *a) {
         }
         a->doorModel = door->model;
         if (a->character == gGame.playerNo) {
-            D_0048AFB2[gOptionsScenario[1]][0] |= (u16)(1 << door->id);
+            gWorldState.rooms[gOptionsScenario[1]][1] |= (u16)(1 << door->id);
         }
         switch (door->state) {
         case 0:
             FlagWord_ClearTold(gOptionsScenario[1], door->id, 3);
             FlagWord_ClearTold(door->room2, door->id2, 3);
-            if (IsFlagged(D_0048AFB4[gOptionsScenario[1]][0], 1 << door->id)) {
+            if (IsFlagged(gWorldState.rooms[gOptionsScenario[1]][2], 1 << door->id)) {
                 a->reach = DOOR_REACH;
                 a->motion = D_0023A8F0[door->shape] + 0x1F;
             } else if (opener == 5 && a->character == gGame.playerNo) {
@@ -186,7 +185,7 @@ void func_00550220(u8 opener, s32 doorId, DoorActor *a) {
         switch (door->state) {
         case 0:
             if (D_004747C1[door->id * 0x60] != 0 || opener == 5
-                || IsFlagged(D_0048AFB4[gOptionsScenario[1]][0], 1 << door->id)) {
+                || IsFlagged(gWorldState.rooms[gOptionsScenario[1]][2], 1 << door->id)) {
                 a->motion = 7;
                 a->reach = DOOR_REACH;
             } else {
@@ -863,7 +862,7 @@ void DoorZone_TouchPrompt(DoorProxyZone *z) {
             gOptionsScenario[4] = door->room2;
             gGame.unk35 = door->id2;
             gGame.unk37 = 5;
-            D_0048AFB2[gOptionsScenario[1]][0] |= (u16)(1 << door->id);
+            gWorldState.rooms[gOptionsScenario[1]][1] |= (u16)(1 << door->id);
         }
         a->reach = 168.0f;
         a->motion = D_0023A8F0[z->shape] + 0x1F;

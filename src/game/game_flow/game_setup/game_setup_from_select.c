@@ -37,7 +37,6 @@ typedef struct {
     s16 x0, y0, x1, y1;
     u32 color;
 } SpriteBox;
-extern u16 D_0048B7B0[2][0x80];
 
 extern s32 gJobHooks[];        /* (the job hooks: hook 0's first word) */
 void display_at_most_two_indexed_resource(s32 msg, u16 color, s32 mode);
@@ -54,7 +53,7 @@ u16 lookup_halfword_from_one_two_matching(s8 type, s16 room) {
 
     for (i = 0; i < VER(2, 3); i++) {
         if (type == gWorldState.type[i]) {
-            return D_0048B7B0[i][room];
+            return gWorldState.area[VER(2, 1) + i][room];
         }
     }
     return 0xFFFF;

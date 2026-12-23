@@ -4,6 +4,7 @@
    other players were last seen, for the map). */
 
 #include "common.h"
+#include "world_state.h"
 #include "options.h"
 #include "game.h"
 #include "object.h"
@@ -235,7 +236,7 @@ void set_window_text_jp(TextWindow *window, char *id) {
 #else
     String_CopyInverted(id, text);
 #endif
-    if (gEventFlagOwners[D_00360010[0]] == gGamePlayerNo[0] + 1) {
+    if (gWorldState.flagOwner[D_00360010[0]] == gGamePlayerNo[0] + 1) {
         strcpy(line, text);
         eol = strchr(line, 0xA);
         if (eol != NULL) {

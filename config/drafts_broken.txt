@@ -2,7 +2,7 @@
 # declaration moves had not reached them. tools/drafts.py lets these through and refuses any other broken draft.
 # The list only shrinks: mend a draft, then run `python3 -I tools/drafts.py --known`. One line: file, draft, game.
 src/engine/starting_up/gameinit.c init_new_game_state f2  # 229: gSystemSave.unk4[0x18] = 1;
-src/game/not_sorted_yet/zone_and_code_entry_jobs_f1.c Zone_OnDoorTouched f1  # 184: a->doorPending = 1;
+src/game/not_sorted_yet/zone_and_code_entry_jobs_f1.c Zone_OnDoorTouched f1  # 185: a->doorPending = 1;
 src/game/other_characters/npc_states_f2.c func_006A0AB0 f2  # 91: switch (a->unkFEE) {
 src/game/player/motion_events/motion_events_footsteps_and_sounds.c MotEvent_Effect f1  # 198: gRoomItems[o->handItem].obj + 0x1C0, o->weaponKind - 1);
 src/game/player/motion_events/motion_events_footsteps_and_sounds.c MotEvent_Effect f2  # 198: gRoomItems[o->handItem].obj + 0x1C0, o->weaponKind - 1);

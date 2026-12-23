@@ -25,6 +25,7 @@
  * ShotPool2_Release. The four-digit code lock's editing is CodeInput_EditDigits. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "object.h"
 #include "effect.h"
@@ -132,7 +133,6 @@ extern void (*jtbl_006D5DB0[])(Job *j);
 extern u16 gOptionsRoom[];
 extern u8 D_0048C019[];
 extern Delays16 D_006D66E0;
-extern u16 D_0048AFB2[][6];
 s32 Zone_Contains(void *z, f32 *p);
 void Job_End(Job *r, DrawObjFull *o);
 void Job_FinishPose(Job *j, void *a);
@@ -1505,7 +1505,7 @@ void Zone_MarkUsedAndFlagPlayer(u8 *p) {
     switch (a->type) {
     case ACTOR_TYPE_PLAYER:
         if (is_locally_controlled_actor(a)) {
-            D_0048AFB2[gOptionsRoom[0]][0] |= (u16)(1 << *(s32 *)(z + 0x40));
+            gWorldState.rooms[gOptionsRoom[0]][1] |= (u16)(1 << *(s32 *)(z + 0x40));
             a->flags |= 0x20000;
         }
         if (is_session_offline() == 1) {

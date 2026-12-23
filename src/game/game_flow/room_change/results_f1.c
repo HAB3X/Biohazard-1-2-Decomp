@@ -2,6 +2,7 @@
 /* File 1's results screen after a scenario (phase 13): its pictures, the list of events and the save notice. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "gamedecl.h"
 #include "object.h"
@@ -425,7 +426,7 @@ void ResultScreen_DrawStatsPage(void) {
     }
     set_font_square_size(0x10);
     p = D_006DA090;
-    for (k = 0; k < D_0048AEA9[0]; k++) {
+    for (k = 0; k < gWorldState.fileCount; k++) {
         x = p[0];
         y = p[1];
         p += 2;

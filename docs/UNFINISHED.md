@@ -35,8 +35,8 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Game: combat | [6](unfinished/file1.md#game-combat) | [10](unfinished/file2.md#game-combat) | 9 | 25 | 72% |
 | Game: effects | [6](unfinished/file1.md#game-effects) | [12](unfinished/file2.md#game-effects) | 4 | 115 | 24% |
 | Game: enemies | [90](unfinished/file1.md#game-enemies) | [205](unfinished/file2.md#game-enemies) | 35 | 2,280 | 47% |
-| Game: game flow | [16](unfinished/file1.md#game-game-flow) | [28](unfinished/file2.md#game-game-flow) | 14 | 214 | 38% |
-| Game: items | [13](unfinished/file1.md#game-items) | [21](unfinished/file2.md#game-items) | 7 | 243 | 50% |
+| Game: game flow | [16](unfinished/file1.md#game-game-flow) | [28](unfinished/file2.md#game-game-flow) | 14 | 214 | 39% |
+| Game: items | [13](unfinished/file1.md#game-items) | [21](unfinished/file2.md#game-items) | 7 | 243 | 51% |
 | Game: not sorted yet | [73](unfinished/file1.md#game-not-sorted-yet) | [156](unfinished/file2.md#game-not-sorted-yet) | 47 | 782 | 35% |
 | Game: other characters | [1](unfinished/file1.md#game-other-characters) | [14](unfinished/file2.md#game-other-characters) | 4 | 233 | 36% |
 | Game: partner ai | [3](unfinished/file1.md#game-partner-ai) | [3](unfinished/file2.md#game-partner-ai) | 6 | 303 | 62% |
@@ -77,7 +77,7 @@ to understand the game.
 
 A shared function that both games build counts once under *Finished C*.
 
-Over the whole game: 6,077 of the games' own 12,183 finished functions are readable (49.9%).
+Over the whole game: 6,082 of the games' own 12,183 finished functions are readable (49.9%).
 
 To search this list on your own computer, without a disc: `python3 -I tools/todo.py enemies`.
 

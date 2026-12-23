@@ -2,6 +2,7 @@
 /* Carried items: picking up, swapping, using up, sending to other players. */
 
 #include "common.h"
+#include "world_state.h"
 #include "object.h"
 #include "item.h"
 #include "talkcond.h"
@@ -27,8 +28,6 @@ void ItemSlot_UseUp(u8 i);
 
 extern u8 gItemTypeById[600];
 extern ContentProps gItemTypeProps[];
-
-extern u16 D_00491188[];            /* how often each player used it up */
 extern Vec3 D_007186A0;             /* the offset from an actor to where it puts an item down */
 extern Vec3 D_007186B0;             /* the offset of a set-off item's flash */
 extern f32 D_006E76F0[][4][6];      /* by character and condition; the first is a use count */
@@ -130,8 +129,8 @@ void ItemSlot_UseUpAndCloseGapF2(DrawObjFull *o, u16 slot) {
             if (is_locally_controlled_actor(o) == 1) {
                 trigger_scenario_event(item->itemId);
             }
-            if (item->itemId == D_00491190[0]) {
-                D_00491188[o->kind]++;
+            if (item->itemId == gWorldState.countedItem) {
+                gWorldState.countedItemUses[o->kind]++;
             }
             Char_LetGoOfItem(o, slot);
             Char_TidyItems(o);

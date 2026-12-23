@@ -2,6 +2,7 @@
 /* Player. */
 
 #include "common.h"
+#include "world_state.h"
 #include "actor_f2.h"
 #include "object.h"
 #include "gamedecl.h"
@@ -1125,7 +1126,7 @@ void Boss_DeathUnderbelly(ActorF2 *a) {
         gEnemySets[a->set].dead = 1;
         if (gOptions.scenario == SCENARIO_UNDERBELLY && gOptions.room == 0x20) {
             if (gGamePlayerNo[0] == get_first_room_owner(((ActorFlagsF2 *)a)->unk1E2)) {
-                if (!(gEventFlags[1] & 0x4000)) {
+                if (!(gWorldState.flagBanks[6][1] & 0x4000)) {
                     EvFlag_PutAsOurs(0x2E, 1);
                 }
             }
@@ -1141,7 +1142,8 @@ void Boss_DeathUnderbelly(ActorF2 *a) {
     case 1:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
             a->act[2]++;
-            if (gGamePlayerNo[0] == get_first_room_owner(((ActorFlagsF2 *)a)->unk1E2) && !(gEventFlags[1] & 0x8000)) {
+            if (gGamePlayerNo[0] == get_first_room_owner(((ActorFlagsF2 *)a)->unk1E2)
+                && !(gWorldState.flagBanks[6][1] & 0x8000)) {
                 EvFlag_PutAsOurs(0x2F, 1);
             }
         }
@@ -1393,7 +1395,7 @@ void Enemy_HideIfRoomDone(ActorF2 *a) {
         scenario = gOptions.scenario;
         if (scenario >= 0x15 && scenario < 0x18) {
             id = gOptions.room;
-            word = gEventFlags[id >> 5];
+            word = gWorldState.flagBanks[6][id >> 5];
             if (word & (1 << (id & 0x1F))) {
                 a->visible = 0;
             }

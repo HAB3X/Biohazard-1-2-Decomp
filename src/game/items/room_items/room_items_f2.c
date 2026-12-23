@@ -4,6 +4,7 @@
 #include "scene.h"
 #include "effect.h"
 #include "common.h"
+#include "world_state.h"
 #include "item.h"
 #include "options.h"
 #include "enemy.h"
@@ -187,7 +188,7 @@ void RoomItems_ClearAll(void) {
     for (i = 3; i >= 0; i--) {
         gWorldState.countedItemUses[i] = 0;
     }
-    D_00491190[0] = 0xFFFF;
+    gWorldState.countedItem = 0xFFFF;
 }
 
 /* Empty function.

@@ -2,6 +2,7 @@
 /* BOTH GAMES | engine > drawing > ingame.c */
 /* In-game drawing: the shadow queue, rotation matrices and the drawing of the room's models and queued effects. */
 #include "common.h"
+#include "world_state.h"
 #include "options.h"
 #include "camera.h"
 #include "room.h"
@@ -809,8 +810,6 @@ void draw_room_parts(void *obj) {
 }
 
 extern u8 D_003AEF74[];         /* (GAME.BIN) */
-extern u8 D_0048AEA0[];
-extern u8 D_0048AEA1[];
 #ifdef PLATFORM_PC
 s8 Zone_IsNearCamera(f32 *pos, s8 range);
 #else
@@ -842,18 +841,18 @@ void draw_object_shadow(void *obj) {
     }
     if (o->type == ACTOR_TYPE_PLAYER) {
         if (o->kind == D_003AEF74[0]) {
-            if (D_0048AEA0[0] != 0) {
+            if (gWorldState.cameraSwitch[0] != 0) {
                 goto end;
             }
         } else {
-            if (D_0048AEA1[0] != 0) {
+            if (gWorldState.cameraSwitch[1] != 0) {
                 goto end;
             }
             if (Zone_IsNearCamera(o->pos, 1) != 0) {
                 goto end;
             }
         }
-    } else if (D_0048AEA3[0] != 0 || Zone_IsNearCamera(o->pos, 1) != 0) {
+    } else if (gWorldState.cameraSwitch[3] != 0 || Zone_IsNearCamera(o->pos, 1) != 0) {
         goto end;
     }
     choose_actor_auxiliary_geometry(o);
@@ -868,7 +867,7 @@ end:
 void draw_enemy_shadow(void *obj) {
     DrawObjFull *o = obj;
 
-    if (o != NULL && o->active != 0 && o->visible != 0 && o->castsShadow != 0 && D_0048AEA2[0] == 0 &&
+    if (o != NULL && o->active != 0 && o->visible != 0 && o->castsShadow != 0 && gWorldState.cameraSwitch[2] == 0 &&
 #ifdef VERSION_F2
         Camera_IsPointInRangeLongReach(o->pos, gThingKinds[o->kind].defs[o->form].unkC, o->hp > 0) == 0) {
 #else
@@ -1967,10 +1966,10 @@ void draw_character_and_held_item(void *obj) {
         goto end;
     }
     if (o->kind == D_003AEF74[0]) {
-        if (D_0048AEA0[0] != 0) {
+        if (gWorldState.cameraSwitch[0] != 0) {
             goto end;
         }
-    } else if (D_0048AEA1[0] != 0 || Zone_IsNearCamera(o->pos, 1) != 0) {
+    } else if (gWorldState.cameraSwitch[1] != 0 || Zone_IsNearCamera(o->pos, 1) != 0) {
         goto end;
     }
     o->draw(o);

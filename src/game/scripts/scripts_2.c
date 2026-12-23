@@ -2,6 +2,7 @@
 /* Room script ops that turn trigger zones of each kind on and off and set their values. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "gamedecl.h"
 #include "thing.h"
@@ -22,8 +23,6 @@
 #include "neptune_shark.h"
 #include "hit_shapes_decls.h"
 #include "game_enemies_alpha_hunter_decls.h"
-
-extern s16 D_0048B5B0[][0x80];
 
 void Claim_RequestOrRelease(u32 i, u8 take, u32 value);
 void *ItemPlace_PutBack(s32 place, s32 a);
@@ -210,12 +209,12 @@ s32 Script_IfGlobalMaskBit(u32 *args) {
 
     gScript.ifDepth[(u8)gScript.cur]++;
     if (v != 0) {
-        if ((gShownMapLevels[0] & (1 << n)) == 0) {
+        if ((gWorldState.shownMapLevels & (1 << n)) == 0) {
             Script_SkipFalseIf();
             return 2;
         }
     } else {
-        if ((gShownMapLevels[0] & (1 << n)) != 0) {
+        if ((gWorldState.shownMapLevels & (1 << n)) != 0) {
             Script_SkipFalseIf();
             return 2;
         }
@@ -742,14 +741,14 @@ s32 script_op_create_linked_task_type_five(u32 *args) {
 /* Script command: sets one bit of the global mask.
    Both games. */
 s32 Script_SetGlobalMaskBit(u32 *args) {
-    gScriptGlobalMask[0] |= 1 << args[0];
+    gWorldState.scriptGlobalMask |= 1 << args[0];
     return 0;
 }
 
 /* Script command: clears one bit of the global mask.
    Both games. */
 s32 Script_ClearGlobalMaskBit(u32 *args) {
-    gScriptGlobalMask[0] &= ~(1 << args[0]);
+    gWorldState.scriptGlobalMask &= ~(1 << args[0]);
     return 0;
 }
 
@@ -757,7 +756,7 @@ s32 Script_ClearGlobalMaskBit(u32 *args) {
    Script command: clears the mask at 0x48AE9C; returns 0.
    Both games. */
 s32 script_op_clear_global_mask_all(u32 *args) {
-    gScriptGlobalMask[0] = 0;
+    gWorldState.scriptGlobalMask = 0;
     return 0;
 }
 
@@ -919,12 +918,12 @@ s32 Script_ShowTimedText(u16 *args) {
 /* Script command: stores a halfword in the banked table.
    Both games. */
 s32 script_op_store_banked_halfword_4ba420(u32 *args) {
-    D_0048B5B0[args[0]][args[1]] = args[2];
+    gWorldState.area[args[0]][args[1]] = args[2];
     return 0;
 }
 
 /* Scr_ReleaseEnemyGroup: room script command release enemy group.
-   Script op: enemy group args[0] back (its bit in gEnemyGroupsGone cleared; the marks of its enemies
+   Script op: enemy group args[0] back (its bit in gWorldState.setFlags cleared; the marks of its enemies
    gone).
    Both games. */
 s32 Scr_ReleaseEnemyGroup(u32 *args) {
@@ -932,7 +931,7 @@ s32 Scr_ReleaseEnemyGroup(u32 *args) {
     u32 n = args[0];
     s32 i;
 
-    gEnemyGroupsGone[n >> 5] &= ~(1 << (n & 0x1F));
+    gWorldState.setFlags[n >> 5] &= ~(1 << (n & 0x1F));
     for (i = 0; i < 256; i++, s++) {
         if (s->always != 0 && s->flag == n) {
             unregister_first_room_actor_matching(2, i);
@@ -952,7 +951,7 @@ s32 Script_PutBackItem(s16 *args) {
 /* Script command: sets a room's variant and runs func_00825E30(2); returns 0.
    Both games. */
 s32 Script_SetRoomVariantAndRefresh(s32 *args) {
-    gRoomVariant[args[0]] = args[1];
+    gWorldState.roomVariant[args[0]] = args[1];
     func_00825E30(2);
     return 0;
 }

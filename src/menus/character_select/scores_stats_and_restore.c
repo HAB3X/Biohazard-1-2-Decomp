@@ -1,6 +1,7 @@
 /* BOTH GAMES | menus > character select > scores_stats_and_restore.c */
 /* The character select's scenario scores and statistics, and what is restored from saved data. */
 #include "common.h"
+#include "world_state.h"
 #include "object.h"
 #include "syssave.h"
 #include "recordlog.h"
@@ -253,7 +254,7 @@ typedef struct {
     u8 unk21E;          /* 0x021E: D_0048AEA9 */
     u8 unk21F[3];
     u16 unk222;         /* 0x0222: D_0048AEAA */
-    u8 unk225[0x80];    /* File 2: 0x0224: gRoomVariant */
+    u8 unk225[0x80];    /* File 2: 0x0224: gWorldState.roomVariant */
     u8 unk2A5[0x80];    /* File 2: 0x02A4: D_0048AF30 */
     u8 unk326[0x600];   /* File 2: 0x0324: gRoomState */
     u8 unk926[0x400];   /* File 2: 0x0924: D_0048B5B0 */
@@ -265,10 +266,10 @@ typedef struct {
     u8 unkF4A[0x20];    /* File 2: 0x1048: D_0048BDE2 */
     u8 unkF6A[0x10];    /* File 2: 0x1068: D_0048BE02 */
     s8 unkF7A[0x80][4];         /* File 2: 0x1078 */
-    u8 unk1278[0x200];  /* 0x1278: gEventFlagOwners */
+    u8 unk1278[0x200];  /* 0x1278: gWorldState.flagOwner */
     u16 unk117A[0x80];          /* File 2: 0x1478 */
     s8 unk127A[0x80][16];       /* File 2: 0x1578 */
-    u8 unk1D78[4];      /* 0x1D78: D_0049010C */
+    u8 unk1D78[4];      /* 0x1D78: gWorldState.points */
     u8 unk1D7C[8];      /* 0x1D7C: D_00491188 */
     u16 unk1D84;        /* 0x1D84: D_00491190 */
     u8 unk1D86[2];
@@ -289,7 +290,7 @@ typedef struct {
     u8 unk21F;
     u16 unk220;         /* 0x0220: D_0048AEAA */
     u8 unk222[3];
-    u8 unk225[0x80];    /* 0x0225: gRoomVariant */
+    u8 unk225[0x80];    /* 0x0225: gWorldState.roomVariant */
     u8 unk2A5[0x80];    /* 0x02A5: D_0048AF30 */
     u8 unk325;
     u8 unk326[0x600];   /* 0x0326: gRoomState */
@@ -328,10 +329,8 @@ extern ThingView gNpcRecords[0x40];
 extern ItemView gRoomItems[0x100];
 extern DoorView gRoomObjects[0x20];
 #ifdef VERSION_F2
-extern u8 gEventFlagOwners[];
 extern u8 D_00491188[];
 #endif
-extern u8 D_0048AEA4[];
 extern u16 D_0048AEAA[];
 extern u8 D_0048AF30[];
 extern u8 gRoomState[];
@@ -348,7 +347,6 @@ extern SavedRecord D_008B4C40[];
 f32 D_00359B60[4] = { 0.80000001f, 1.0f, 1.2f, 1.5f };
 #endif
 extern u32 D_003896A0[];            /* (inside gScoreRecords) the points scored */
-extern u8 D_0048AEA9[];             /* facts collected */
 #ifdef VERSION_F2
 #else
 /* File 1 only. */
@@ -532,7 +530,7 @@ void Results_AddToSystemSave(u8 file) {
         save->file[file].unk1CD0[gPlayers[gGame.playerNo].unkB98] =
             FROM_0_TO(save->file[file].unk1CD0[gPlayers[gGame.playerNo].unkB98], 9999);
     }
-    for (i = 0; i < D_0048AEA9[0]; i++) {
+    for (i = 0; i < gWorldState.fileCount; i++) {
         gSystemSave.unk24[0][gWorldState.files[i] / 32] |= 1 << (gWorldState.files[i] % 32);
     }
     gSystemSave.itemBits[scn][0] |= rec->found[0];
@@ -664,7 +662,7 @@ s32 Score_CalcTotal(u8 k) {
     s32 score;
 
     points = D_003896A0[0];
-    facts = D_0048AEA9[0] * 10;
+    facts = gWorldState.fileCount * 10;
     scale = D_00359B50[gGame.difficulty % 4];
     extra = 0.0f;
     flags = 0;
@@ -717,7 +715,7 @@ s32 Score_CalcScenario(u8 k) {
     s32 score;
 
     points = D_003896A0[0];
-    facts = D_0048AEA9[0] * 10;
+    facts = gWorldState.fileCount * 10;
     scale = D_00359B60[gGame.difficulty % 4];
     extra = 0.0f;
     flags = 0;
@@ -1223,8 +1221,8 @@ void restore_saved_players(void) {
     gRandomSeed = gSuspendedGame.unk6;
     D_0023BB28 = gSuspendedGame.unk8;
     gOptionsRoom[0] = gSuspendedGame.player[0].unk14;
-    memcpy(gRoomVariant, gSuspendedGame.unk225, 0x80);
-    D_003065AE[0] = gRoomVariant[gOptionsRoom[0]];
+    memcpy(gWorldState.roomVariant, gSuspendedGame.unk225, 0x80);
+    D_003065AE[0] = gWorldState.roomVariant[gOptionsRoom[0]];
     gGame.playFrames = gSuspendedGame.time;
     gGame.unkC6 = gSuspendedGame.unkA;
     gGame.unkBF = gSuspendedGame.unkB;
@@ -1272,12 +1270,12 @@ void restore_saved_world(void) {
     memcpy(gGlobalFlags, gSuspendedGame.unk1CC, 0x40);
     memcpy(D_0048AE10, gSuspendedGame.unk20C, 0x10);
 #ifdef VERSION_F2
-    D_0048AEA9[0] = gSuspendedGame.unk21E;
+    gWorldState.fileCount = gSuspendedGame.unk21E;
     D_0048AEAA[0] = gSuspendedGame.unk222;
 #else
-    D_0048AEA4[0] = gSuspendedGame.unk21C;
+    gWorldState.speechPlayed = gSuspendedGame.unk21C;
     D_0048AEA5[0] = gSuspendedGame.unk21D;
-    D_0048AEA9[0] = gSuspendedGame.unk21E;
+    gWorldState.fileCount = gSuspendedGame.unk21E;
     D_0048AEAA[0] = gSuspendedGame.unk220;
 #endif
     memcpy(D_0048AF30, gSuspendedGame.unk2A5, 0x80);
@@ -1286,17 +1284,17 @@ void restore_saved_world(void) {
     memcpy(D_0048B9C0, gSuspendedGame.unkD26, 0x200);
 #ifdef VERSION_F2
     memcpy(gEnemyGroupsGone, gSuspendedGame.unkF28, 0x20);
-    memcpy(gEventFlagOwners, gSuspendedGame.unk1278, 0x200);
+    memcpy(gWorldState.flagOwner, gSuspendedGame.unk1278, 0x200);
 #else
     memcpy(gEnemyGroupsGone, gSuspendedGame.unkF28, 0x40);
 #endif
-    gShownMapLevels[0] = gSuspendedGame.unkF48;
+    gWorldState.shownMapLevels = gSuspendedGame.unkF48;
     memcpy(D_0048BDE2, gSuspendedGame.unkF4A, 0x20);
     memcpy(D_0048BE02, gSuspendedGame.unkF6A, 0x10);
 #ifdef VERSION_F2
-    memcpy(D_0049010C, gSuspendedGame.unk1D78, 4);
+    memcpy(gWorldState.points, gSuspendedGame.unk1D78, 4);
     memcpy(D_00491188, gSuspendedGame.unk1D7C, 8);
-    D_00491190[0] = gSuspendedGame.unk1D84;
+    gWorldState.countedItem = gSuspendedGame.unk1D84;
 #endif
     for (t = gNpcRecords, st = gSuspendedGame.thing, i = 0; i < 64; i++, t++, st++) {
         if (t->unk0 != 0) {
@@ -1561,17 +1559,17 @@ void capture_game_state(void) {
     memcpy(gSuspendedGame.unk18C, gEventFlags, 0x40);
     memcpy(gSuspendedGame.unk1CC, gGlobalFlags, 0x40);
     memcpy(gSuspendedGame.unk20C, D_0048AE10, 0x10);
-    gSuspendedGame.unk21C = D_0048AEA4[0];
+    gSuspendedGame.unk21C = gWorldState.speechPlayed;
     gSuspendedGame.unk21D = D_0048AEA5[0];
-    gSuspendedGame.unk21E = D_0048AEA9[0];
+    gSuspendedGame.unk21E = gWorldState.fileCount;
     gSuspendedGame.unk220 = D_0048AEAA[0];
-    memcpy(gSuspendedGame.unk225, gRoomVariant, 0x80);
+    memcpy(gSuspendedGame.unk225, gWorldState.roomVariant, 0x80);
     memcpy(gSuspendedGame.unk2A5, D_0048AF30, 0x80);
     memcpy(gSuspendedGame.unk326, gRoomState, 0x600);
     memcpy(gSuspendedGame.unk926, D_0048B5B0, 0x400);
     memcpy(gSuspendedGame.unkD26, D_0048B9C0, 0x200);
     memcpy(gSuspendedGame.unkF28, gEnemyGroupsGone, 0x20);
-    gSuspendedGame.unkF48 = gShownMapLevels[0];
+    gSuspendedGame.unkF48 = gWorldState.shownMapLevels;
     memcpy(gSuspendedGame.unkF4A, D_0048BDE2, 0x20);
     memcpy(gSuspendedGame.unkF6A, D_0048BE02, 0x10);
     for (i = 0; i < 128; i++) {

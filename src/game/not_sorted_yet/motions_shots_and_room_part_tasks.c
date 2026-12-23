@@ -13,6 +13,7 @@
  * code lock Task_RunCodeEntry (with CodeEntry_RedrawLine) and the special item's text update_item_text_task. */
 
 #include "common.h"
+#include "world_state.h"
 #include "motion_ref.h"
 #include "game.h"
 #include "object.h"
@@ -839,7 +840,7 @@ void Task_TurnRoomPartByCounter(WatchTask *task) {
         }
         break;
     case 1:
-        flags = gEventFlags[0];
+        flags = gWorldState.flagBanks[6][0];
         if (flags & 0x1000) {
             gRoomCounters[d->row][d->col] = 0;
         }
@@ -1148,8 +1149,8 @@ void update_item_text_task(ItemTextTask *task) {
         gPlayers[gGamePlayerNo[0]].reactionPending = 2;
         break;
     case 2:
-        D_0048BE02[D_0048AEA9[0]] = d->itemId;
-        D_0048AEA9[0]++;
+        gWorldState.files[gWorldState.fileCount] = d->itemId;
+        gWorldState.fileCount++;
         d->target->unk3C = 0;
         task->step = 3;
         TimedText_ShowMode2WithPriority(0x1F, 0x3C, 2);

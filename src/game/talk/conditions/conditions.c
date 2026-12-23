@@ -2,6 +2,7 @@
 /* Conditions that decide which line or event is allowed. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "object.h"
 #include "talkcond.h"
@@ -235,7 +236,7 @@ s32 condition_find_nonnegative_linked_target(TalkCond *c, DrawObjFull *p) {
    Both games. */
 s32 condition_event_flag_set(TalkCond *c) {
     s32 n = c->arg;
-    u32 word = gEventFlags[(u32)n >> 5];
+    u32 word = gWorldState.flagBanks[6][(u32)n >> 5];
 
     return (word & (1 << (n % 32))) != 0;
 }

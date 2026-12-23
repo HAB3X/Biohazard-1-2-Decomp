@@ -6,6 +6,7 @@
    counts a level in unk78 and, when false, skips to the matching else/endif (Script_SkipFalseIf). */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "options.h"
 #include "game.h"
@@ -114,7 +115,7 @@ void ScriptJob_SpinModelWithSound(Job *j) {
         }
         break;
     case 1:
-        if ((gEventFlags[0] & 2) == 1) {
+        if ((gWorldState.flagBanks[6][0] & 2) == 1) {
             j->step++;
             break;
         }

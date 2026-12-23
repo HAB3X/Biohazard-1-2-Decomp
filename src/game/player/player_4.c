@@ -2,6 +2,7 @@
 /* Player. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "object.h"
 #include "game.h"
@@ -463,7 +464,7 @@ void EventFlagOwner_Set(s32 id, u8 on, s32 player) {
         return;
     }
     if (is_session_submode_1_or_2() == 0) {
-        gEventFlagOwners[id] = player;
+        gWorldState.flagOwner[id] = player;
         return;
     }
     m.len = 8;
@@ -471,8 +472,8 @@ void EventFlagOwner_Set(s32 id, u8 on, s32 player) {
     m.type = 0;
     m.id = id;
     Session_SendMessage(5, (NetMsg *)&m, 0, 4);
-    if (gEventFlagOwners[id] != 0xFF) {
-        gEventFlagOwners[id] = player;
+    if (gWorldState.flagOwner[id] != 0xFF) {
+        gWorldState.flagOwner[id] = player;
     }
 }
 
@@ -485,39 +486,39 @@ void Claim_RequestOrRelease(s32 i, s32 take, s16 value) {
 
     if (is_session_submode_1_or_2() == 1 && is_session_offline() == 0) {
         if (take != 0) {
-            if (gClaimHolders[i] != 0xFF && gClaimHolders[i] != gGame.playerNo) {
-                gClaimTimes[i] = 0;
+            if (gWorldState.claimHolder[i] != 0xFF && gWorldState.claimHolder[i] != gGame.playerNo) {
+                gWorldState.claimTime[i] = 0;
                 return;
             }
-            gClaimTimes[i] = value;
-            gClaimCounts[i]++;
+            gWorldState.claimTime[i] = value;
+            gWorldState.claimCount[i]++;
         } else {
-            gClaimTimes[i] = value;
+            gWorldState.claimTime[i] = value;
         }
         m.i = i;
         m.type = 2;
         m.len = 8;
         m.unk3 = 3;
         m.take = take;
-        m.count = gClaimCounts[i];
+        m.count = gWorldState.claimCount[i];
         Session_SendMessage(5, (NetMsg *)&m, 1, 4);
         return;
     }
     if (take != 0) {
-        if (gClaimHolders[i] != 0xFF && gClaimHolders[i] != gGame.playerNo) {
-            gClaimTimes[i] = 0;
+        if (gWorldState.claimHolder[i] != 0xFF && gWorldState.claimHolder[i] != gGame.playerNo) {
+            gWorldState.claimTime[i] = 0;
             return;
         }
-        gClaimHolders[i] = gGame.playerNo;
+        gWorldState.claimHolder[i] = gGame.playerNo;
         return;
     }
 #ifdef VERSION_F2
     /* File 2 lets go only of a thing this player holds. */
-    if (gClaimHolders[i] == gGame.playerNo) {
-        gClaimHolders[i] = 0xFF;
+    if (gWorldState.claimHolder[i] == gGame.playerNo) {
+        gWorldState.claimHolder[i] = 0xFF;
     }
 #else
-    gClaimHolders[i] = 0xFF;
+    gWorldState.claimHolder[i] = 0xFF;
 #endif
 }
 

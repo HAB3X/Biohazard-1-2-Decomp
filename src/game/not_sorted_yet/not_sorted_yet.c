@@ -2,6 +2,7 @@
 /* Not sorted yet. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "object.h"
 #include "item.h"
@@ -687,7 +688,7 @@ void Scenario_StartRenderWorkers(void) {
         RoomLight_StartEffect(i);
     }
     if (D_0023BB98 == 1 || D_0023BB94 != 0) {
-        gScriptGlobalMask[0] = -1;
+        gWorldState.scriptGlobalMask = -1;
     }
 }
 
@@ -781,7 +782,7 @@ void RoomLight_UpdateEffect(Obj250L *p0) {
     f32 w[3];
     Mat44 m;
 
-    if ((gScriptGlobalMask[0] & (1 << p->mtxId)) || D_0048BF88[0] != 0) {
+    if ((gWorldState.scriptGlobalMask & (1 << p->mtxId)) || D_0048BF88[0] != 0) {
         p->active = p->visible = 1;
     } else {
         p->active = p->visible = 0;

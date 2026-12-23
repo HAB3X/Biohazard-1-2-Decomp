@@ -3,6 +3,7 @@
 /* Drawing the room's enemies. */
 
 #include "common.h"
+#include "world_state.h"
 #include "object.h"
 #include "enemy.h"
 #include "game_enemies_placement_decls.h"
@@ -20,7 +21,7 @@ void Enemy_DrawAll(void) {
     for (o = gEnemyList; o != NULL; o = o->next) {
         defs = gThingKinds[o->kind].defs;
         if (o->active != 0 && o->visible != 0 && Zone_IsNearCamera(o->pos, defs[o->form].unkC) == 0 &&
-            D_0048AEA2[0] == 0) {
+            gWorldState.cameraSwitch[2] == 0) {
             o->draw(o);
             o->drawn = 1;
         } else {

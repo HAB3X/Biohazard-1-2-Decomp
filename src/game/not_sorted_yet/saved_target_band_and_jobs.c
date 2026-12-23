@@ -3,6 +3,7 @@
    flag, two vertical-curve slot tasks). */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "thing.h"
 #include "job.h"
@@ -111,7 +112,8 @@ void signal_category_nine_variant(Job *job) {
 }
 
 #ifndef VERSION_F2
-/* Spawns two vertical-curve slot tasks once flag 0x2000 in gEventFlags[5] is set, waits 30 frames, and sets flag 0x83.
+/* Spawns two vertical-curve slot tasks once flag 0x2000 in gWorldState.flagBanks[6][5] is set, waits 30 frames, and
+   sets flag 0x83. File 1 only.
    File 1 only. */
 void Job_StepPairVerticalCurve(void *job) {
     Job *j = (Job *)job;
@@ -120,7 +122,7 @@ void Job_StepPairVerticalCurve(void *job) {
 
     switch (j->step) {
     case 0:
-        if (gEventFlags[5] & 0x2000) {
+        if (gWorldState.flagBanks[6][5] & 0x2000) {
             j->step++;
             if ((task = create_callback_task(j, Task_LiftRoomModelWithSound)) != NULL) {
                 task[6] = resolve_resource_byte_id_table32(11);

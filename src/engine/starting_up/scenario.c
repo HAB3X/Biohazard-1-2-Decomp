@@ -1,6 +1,7 @@
 /* BOTH GAMES | engine > starting up > scenario.c */
 /* Loading a scenario's files: its sound bank, environment and movie archives, room scripts. */
 #include "common.h"
+#include "world_state.h"
 #include "options.h"
 #include "cri.h"
 #include "object.h"
@@ -50,7 +51,6 @@ extern NpcSet gNpcRecords[0x40];
 void flMemcpy(void *dst, void *src, s32 size);
 void decode_npc_set_file_to_spawns(void);
 void rescache_alloc_load_variantA(s32 tex, s32 addr);
-extern u8 D_0048AEA4[];
 void refresh_spk_spm_resource_tables(void);
 
 /* Left empty in the release.
@@ -504,7 +504,7 @@ void refresh_spk_spm_resource_tables(void) {
     u8 *buf;
     s32 i;
 
-    if (D_0048AEA4[0] == v) {
+    if (gWorldState.speechPlayed == v) {
         return;
     }
     reset_scene_auxiliary_work_pools();
@@ -549,7 +549,7 @@ void refresh_spk_spm_resource_tables(void) {
     if (gfx_decode_image_dispatch(name, buf + 0x17000, 0x10001, 0) > 0) {
         bind_actor_or_common_spk_subtables(buf + 0x17000, 1, 4);
     }
-    D_0048AEA4[0] = v;
+    gWorldState.speechPlayed = v;
 }
 #endif
 

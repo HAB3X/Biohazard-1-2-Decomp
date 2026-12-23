@@ -372,7 +372,7 @@ void Dog_DropInStep(Thing *t) {
         t->act[2]++;
         t->visible = 1;
         Dog_ChangeMotion(t, 0x14, 18.0f);
-        w = gEventFlags[t->params[5] >> 5];
+        w = gWorldState.flagBanks[6][t->params[5] >> 5];
         if (!(w & (1 << (t->params[5] & 0x1F)))) {
             EvFlag_PutAsOurs(t->params[5], 1);
         }

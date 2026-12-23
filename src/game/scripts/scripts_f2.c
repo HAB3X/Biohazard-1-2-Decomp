@@ -2,6 +2,7 @@
 /* File 2's room script machine reset and its ops: flag words, room lights, item places and routines. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "actor_f2.h"
 #include "object.h"
@@ -115,7 +116,6 @@ typedef struct {
     s32 c[2];
 } Pair;
 extern Pair gSessionCounters[];
-extern u32 D_0048ACD0[];
 extern u8 D_0049135E[];
 
 /* The type-5 zone fields File 2 keeps at other offsets than zone.h's. */
@@ -663,7 +663,8 @@ s32 script_op_condition_use_counter(u32 *args) {
 }
 
 /* Scr_IfFlagPair: room script command if flag pair.
-   Script condition on a pair of flag banks (gWorldState and D_0048ACD0): with the second word set both bits must be
+   Script condition on a pair of flag banks (gWorldState and gWorldState.flagBanks[3]): with the second word set both
+   bits must be
    set and clear respectively to continue, otherwise the first bit decides; skips the false branch otherwise.
    File 2 only. */
 s32 Scr_IfFlagPair(u32 *args) {
@@ -676,7 +677,7 @@ s32 Scr_IfFlagPair(u32 *args) {
     gScriptIfDepth[D_0048BF51[0]]++;
     if (v != 0) {
         if ((1 << (n & 0x1F)) & gWorldState.flags[n >> 5]) {
-            w = D_0048ACD0[n >> 5];
+            w = gWorldState.flagBanks[3][n >> 5];
             if (w & (1 << (n & 0x1F))) {
                 Script_SkipFalseIf();
                 return 2;
@@ -687,7 +688,7 @@ s32 Scr_IfFlagPair(u32 *args) {
         }
     } else {
         if ((1 << (n & 0x1F)) & gWorldState.flags[n >> 5]) {
-            w = D_0048ACD0[n >> 5];
+            w = gWorldState.flagBanks[3][n >> 5];
             if ((w & (1 << (n & 0x1F))) == 0) {
                 Script_SkipFalseIf();
                 return 2;
@@ -1008,7 +1009,7 @@ s32 Scr_MoveEnemy(u32 *op) {
 s32 Script_SetBit(u32 *args) {
     u32 n = args[0];
 
-    gEnemyGroupsGone[n >> 5] |= 1 << (n & 0x1F);
+    gWorldState.setFlags[n >> 5] |= 1 << (n & 0x1F);
     return 0;
 }
 

@@ -2,6 +2,7 @@
 /* FILE 1 ONLY | menus > results > results_f1.c */
 /* SINGLE.BIN, File 1 only: the offline mode's stats page (the player's name, the mode, the time, the counts). */
 #include "common.h"
+#include "world_state.h"
 #include "sgltext.h"
 #include "options.h"
 #include "collection_f2.h"
@@ -199,7 +200,7 @@ void draw_single_stats_page(void) {
             break;
         case 7:
             text = buf;
-            sprintf(text, D_0083B710, D_0048AEA9[0]);
+            sprintf(text, D_0083B710, gWorldState.fileCount);
             break;
         case 8:
             set_font_square_size(0x18);
@@ -245,7 +246,7 @@ s32 run_results_screen(void) {
         for (i = 0; i < 15; i++) {
             gSglText->found[i] = 1;
         }
-        D_0048AEA9[0] = 8;
+        gWorldState.fileCount = 8;
         for (i = 7; i >= 0; i--) {
             gWorldState.files[i] = i;
         }

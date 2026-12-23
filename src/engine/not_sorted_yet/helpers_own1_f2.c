@@ -2,6 +2,7 @@
 /* File 2's copies of File 1 functions of this overlay, whose bytes differ, and the functions only File 2 has. A
    function whose role is unknown keeps its address name. */
 #include "common.h"
+#include "world_state.h"
 #include "model.h"
 #include "object.h"
 #include "syssave.h"
@@ -518,7 +519,7 @@ s32 func_001B0420(void);
 
 /* File 2's version of Score_CalcTotal: facts worth 10 each, 100 instead of 500 for k 3 after an
    event, players down counted for its own stages, doubled by gGame.unkC6 bit 3, nothing for k 0,
-   and 10 a point of D_0049010C for k 6 to 8.
+   and 10 a point of gWorldState.points for k 6 to 8.
    File 2 only. */
 s32 Score_CalcTotalF2(u8 k) {
     ScoreRecords *rec = &gScoreRecords;
@@ -596,7 +597,7 @@ s32 Score_CalcTotalF2(u8 k) {
         rate *= 0.0f;
     }
     if ((u32)(k - 6) <= 1 || k == 8) {
-        bonus = 10.0f * (f32)(u32)D_0049010C[gGame.playerNo];
+        bonus = 10.0f * (f32)(u32)gWorldState.points[gGame.playerNo];
     } else {
         bonus = 0.0f;
     }
@@ -610,7 +611,7 @@ s32 Score_CalcTotalF2(u8 k) {
 }
 
 /* File 2's version of Score_CalcScenario's score: facts worth 10 each, 100 instead of 500 for k 3 after
-   an event, 10 a point of D_0049010C for k 6 to 8, doubled by gGame.unkC6 bit 3, and
+   an event, 10 a point of gWorldState.points for k 6 to 8, doubled by gGame.unkC6 bit 3, and
    D_00308095 tenths.
    File 2 only. */
 s32 Score_CalcScenarioF2(u8 k) {
@@ -652,7 +653,7 @@ s32 Score_CalcScenarioF2(u8 k) {
         rate *= 2.0f;
     }
     if ((u32)(k - 6) <= 1 || k == 8) {
-        bonus = 10.0f * (f32)(u32)D_0049010C[gGame.playerNo];
+        bonus = 10.0f * (f32)(u32)gWorldState.points[gGame.playerNo];
     } else {
         bonus = 0.0f;
     }

@@ -4,6 +4,7 @@
    cycles through. */
 
 #include "common.h"
+#include "world_state.h"
 #include "files_background.h"
 #include "thing.h"
 #include "object.h"
@@ -367,7 +368,7 @@ void set_window_text_en(TextWindow *window, char *id) {
     char *eol;
 
     String_CopyInverted(id, text);
-    if (gEventFlagOwners[D_00360010[0]] == gGamePlayerNo[0] + 1) {
+    if (gWorldState.flagOwner[D_00360010[0]] == gGamePlayerNo[0] + 1) {
         strcpy(line, text);
         eol = strchr(line, 0xA);
         if (eol != NULL) {

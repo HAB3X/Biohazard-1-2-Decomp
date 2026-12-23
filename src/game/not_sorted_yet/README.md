@@ -1070,7 +1070,7 @@ Drafts that do not match the game yet: `Job_AskThreeChoicesThenReply`.
 | `update_saved_target_band` | Updates the turn error toward the saved target and whether it is in the near band (within 200) or the far band (within 500); tells whether the target is within ... |
 | `spawn_job_effects` | Spawns the table effect for each of the job's five selected entries, then clears the job |
 | `signal_category_nine_variant` | Sets one of four completion flags of the job's player by a random pick, then the common flag, and ends the job |
-| `Job_StepPairVerticalCurve` | Spawns two vertical-curve slot tasks once flag 0x2000 in gEventFlags[5] is set, waits 30 frames, and sets flag 0x83 |
+| `Job_StepPairVerticalCurve` | Spawns two vertical-curve slot tasks once flag 0x2000 in gWorldState.flagBanks[6][5] is set, waits 30 frames, and sets flag 0x83 |
 
 ### [scripted_motion_steps_d7_d8_f2.c](scripted_motion_steps_d7_d8_f2.c)
 

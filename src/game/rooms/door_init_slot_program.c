@@ -2,6 +2,7 @@
 /* Rooms. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "enemy.h"
 #include "object.h"
@@ -71,7 +72,7 @@ void start_door_slot_program_from_zone(u8 slot) {
         s->motion = seq[s->step];
         s->step++;
         s->model = D_006ED780[seq[s->step]][0];
-        f = gRoomState[gOptionsScenario[1]][3];
+        f = gWorldState.rooms[gOptionsScenario[1]][3];
         if (f & (1 << slot)) {
             s->flags9 = (seq[s->step] << 2) + 2;
         } else {

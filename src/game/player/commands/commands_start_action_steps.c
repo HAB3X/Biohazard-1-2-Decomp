@@ -3,6 +3,7 @@
    functions that only pass their arguments on. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "object.h"
 #include "effect.h"
@@ -53,7 +54,7 @@ void Npc_QueueCommandSelector(void *o, u8 sel) {
    Both games. */
 void Npc_MarkCommandPending(DrawObjFull *o) {
     o->unkBD0 = 1;
-    D_0048AEA8[0] = 1;
+    gWorldState.commandPending = 1;
 }
 
 /* Sets status 0x200000.

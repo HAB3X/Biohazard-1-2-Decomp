@@ -211,7 +211,7 @@ void apply_room_transition_effects(void *p, s32 room, s32 here) {
     if (gOptionsRoom[0] == here && obj->unk1060 != 0) {
         return;
     }
-    n = lookup_policy_value(gOptionsScenario[0], room, gRoomVariant[room], gGameDifficulty[0]) * 2 + 1;
+    n = lookup_policy_value(gOptionsScenario[0], room, gWorldState.roomVariant[room], gGameDifficulty[0]) * 2 + 1;
     if ((v = RandBelow(n)) > 1) {
         repeat_item_operation_bounded(obj, v - 1);
     }
@@ -241,7 +241,8 @@ s32 Partner_StartWalkToLink(DrawObjFull *obj, s32 unused) {
     u8 *buf = get_single_actor_cross_room_visit_mask(obj->kind);
     SglLink *l;
 
-    if (!Partner_ListReachableLinks8(obj, obj->room, gRoomVariant[obj->room], place, link, 0, 0, 0, 0, buf, 0, 1)) {
+    if (!Partner_ListReachableLinks8(obj, obj->room, gWorldState.roomVariant[obj->room], place, link, 0, 0, 0, 0, buf,
+        0, 1)) {
         return 1;
     }
     l = &gPartnerBufs.links[link[0]];
@@ -387,7 +388,7 @@ s32 Partner_TakeWayToRoom(DrawObjFull *obj, s32 how) {
     default:
         return -1;
     case 8:
-        l = find_admitted_single_cross_room_link(obj, obj->room, gRoomVariant[obj->room], obj->waitPlace);
+        l = find_admitted_single_cross_room_link(obj, obj->room, gWorldState.roomVariant[obj->room], obj->waitPlace);
         if (l == NULL) {
             return -1;
         }
@@ -397,7 +398,7 @@ s32 Partner_TakeWayToRoom(DrawObjFull *obj, s32 how) {
         at = l->toPlace;
         break;
     case 9:
-        l = find_admitted_single_cross_room_link(obj, obj->room, gRoomVariant[obj->room], obj->waitPlace);
+        l = find_admitted_single_cross_room_link(obj, obj->room, gWorldState.roomVariant[obj->room], obj->waitPlace);
         if (l == NULL) {
             return -1;
         }
@@ -407,7 +408,7 @@ s32 Partner_TakeWayToRoom(DrawObjFull *obj, s32 how) {
         type = 4;
         break;
     case 4:
-        l = find_admitted_single_cross_room_link(obj, obj->room, gRoomVariant[obj->room], obj->waitPlace);
+        l = find_admitted_single_cross_room_link(obj, obj->room, gWorldState.roomVariant[obj->room], obj->waitPlace);
         if (l == NULL) {
             return -1;
         }
@@ -434,7 +435,7 @@ s32 Partner_TakeWayToRoom(DrawObjFull *obj, s32 how) {
         }
         break;
     case 5:
-        l = find_admitted_single_cross_room_link(obj, obj->room, gRoomVariant[obj->room], obj->waitPlace);
+        l = find_admitted_single_cross_room_link(obj, obj->room, gWorldState.roomVariant[obj->room], obj->waitPlace);
         if (l == NULL) {
             return -1;
         }
@@ -445,7 +446,7 @@ s32 Partner_TakeWayToRoom(DrawObjFull *obj, s32 how) {
         break;
     case 11:
         dest = get_actor_destination_node(obj);
-        l = find_admitted_single_cross_room_link(obj, obj->room, gRoomVariant[obj->room], dest);
+        l = find_admitted_single_cross_room_link(obj, obj->room, gWorldState.roomVariant[obj->room], dest);
         if (l == NULL) {
             return -1;
         }

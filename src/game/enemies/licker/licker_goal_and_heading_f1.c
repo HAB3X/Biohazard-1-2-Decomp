@@ -4,6 +4,7 @@
    which way it faces. */
 
 #include "common.h"
+#include "world_state.h"
 #include "object.h"
 #include "enemy.h"
 #include "game.h"
@@ -79,7 +80,7 @@ void Licker_ReachForGoalStep(DrawObjFull *o) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(o, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
-            if (!IsBitSet(gEventFlags[t->pickup >> 5], t->pickup & 0x1F)) {
+            if (!IsBitSet(gWorldState.flagBanks[6][t->pickup >> 5], t->pickup & 0x1F)) {
                 Licker_PickIdleStep(o, 1);
             } else {
                 Licker_ChangeAction(o, 1, 0x13);
@@ -92,7 +93,7 @@ void Licker_ReachForGoalStep(DrawObjFull *o) {
         break;
     case 2:
         if (Licker_TickBlendedMotion(o, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
-            if (!IsBitSet(gEventFlags[t->pickup >> 5], t->pickup & 0x1F)) {
+            if (!IsBitSet(gWorldState.flagBanks[6][t->pickup >> 5], t->pickup & 0x1F)) {
                 Licker_PickIdleStep(o, 1);
             } else {
                 Licker_ChangeAction(o, 1, 0x13);

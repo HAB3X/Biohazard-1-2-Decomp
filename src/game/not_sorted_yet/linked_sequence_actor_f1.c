@@ -2,6 +2,7 @@
 /* GAME.BIN: actor turns and waits, effects and shots an actor makes, room points and the release of the NPC models. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "object.h"
 #include "zone.h"
@@ -30,7 +31,7 @@ void follow_linked_sequence_actor(DrawObjFull *o) {
             case 0xD8:
                 Actor_AdvanceMotionTracks(o, 1.0f);
             case 0xD7:
-                if (gEventFlags[0] & 0x8000000) {
+                if (gWorldState.flagBanks[6][0] & 0x8000000) {
                     o->act[1] = 1;
                     o->act[2] = 0;
                     o->timer1 = 0x88;

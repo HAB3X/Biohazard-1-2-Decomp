@@ -2,6 +2,7 @@
 /* Player. */
 
 #include "common.h"
+#include "world_state.h"
 #include "enemy_motion.h"
 #include "thing.h"
 #include "object.h"
@@ -1269,7 +1270,7 @@ void func_006F20D0(Thing *t) {
         Enemy_StartMotionBlended(t, 0);
         break;
     case 1:
-        if (gEventFlags[2] & 0x200000) {
+        if (gWorldState.flagBanks[6][2] & 0x200000) {
             t->act[2]++;
             Enemy_StartMotionBlended(t, 1);
             func_005B29C0(t, 0);
