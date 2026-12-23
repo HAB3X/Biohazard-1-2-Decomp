@@ -32,18 +32,5 @@ typedef struct ResNode {
     u16 c;
 } ResNode;
 
-typedef struct {
-    u8 pad0[2];
-    u8 type;
-    u8 pad3[0x1C - 3];
-    s16 unk1C;
-    u8 pad1E[0x2A - 0x1E];
-    u8 owner;
-    u8 pad2B[4];
-    u8 armed;
-    s8 unk30;
-    s8 unk31;
-    u8 pad32[0x60 - 0x32];
-} Slot60;
 
 #endif

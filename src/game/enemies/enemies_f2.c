@@ -162,7 +162,7 @@ void Enemy_RunStepWhileTargetInMotionB0(Thing *t) {
 s32 Enemy_IsInListedTypes(u16 idx) {
     s32 r = 0;
 
-    switch (D_00760632[idx * 0x60]) {
+    switch (gEnemySets[idx].type) {
     case 4:
     case 0x11:
     case 0x22:

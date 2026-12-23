@@ -426,6 +426,8 @@ draw_menu_backdrop_and_border = 0x006C8F70; // type:func
 gWeapons = 0x00726F90;
 // src: BEHAVIOUR EnemySet+0x45 (include/enemy.h: dead)
 gEnemySetsDead = 0x00760675;
+// src: BEHAVIOUR the scenario's enemy sets (include/enemy.h: EnemySet)
+gEnemySets = 0x00760630;
 run_single_waypoint_actions_six_seven = 0x007DADE0; // type:func guess
 run_single_waypoint_action_thirteen = 0x007DB050; // type:func guess
 reset_single_actor_action_to_zero = 0x007DC010; // type:func guess

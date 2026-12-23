@@ -41,14 +41,14 @@ void RegisLicker_Init(RegisInitView *o) {
     memset(o->unkBE8, 0, 4);
     memset(&o->timerC, 0, 8);
     o->timerC = 0;
-    if (!(o->health > 0 && !(gEnemySetsDead[o->set * 0x60] & 1))) {
+    if (!(o->health > 0 && !(gEnemySets[o->set].dead & 1))) {
         o->act[0] = 4;
         o->act[1] = 1;
         o->act[2] = 3;
         o->act[3] = 0;
         o->health = 0;
     } else {
-        seconds = gEnemySetsStartDelay[o->set * 0x60];
+        seconds = gEnemySets[o->set].startDelay;
         if (seconds > 0) {
             o->timerE = (s16)seconds * 60 / gFrameStep;
             o->act[0] = 1;
@@ -72,7 +72,7 @@ void RegisLicker_Init(RegisInitView *o) {
             o->pos.y = 611;
         }
     }
-    gEnemySetsStartDelay[o->set * 0x60] = 0;
+    gEnemySets[o->set].startDelay = 0;
     o->posBefore = o->pos;
     RegisLicker_StartFirstMotion(o);
 }

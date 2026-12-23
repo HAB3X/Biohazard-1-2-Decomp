@@ -476,7 +476,7 @@ void func_005D9490(ActorD *a) {
         Actor_SetAction(a, 1, 0xB);
         return;
     }
-    if (gEnemySets[a->set].unk39 == 1 && a->pos[2] < (f32)0xD48) {
+    if (gEnemySets[a->set].scriptStep == 1 && a->pos[2] < (f32)0xD48) {
         Actor_SetAction(a, 1, 9);
     }
     if (a->act[0] == 1) {
@@ -867,7 +867,7 @@ void func_00630260(ActorD *a) {
     u8 slot = a->set;
     s16 left;
 
-    if (gEnemySets[slot].unk39 != 0) {
+    if (gEnemySets[slot].scriptStep != 0) {
         if (a->act[0] == 1) {
             if (a->act[1] == 9 || a->act[1] == 0xA) {
                 return;

@@ -5,10 +5,6 @@
 #include "common.h"
 
 typedef struct {
-    u8 v[0x60];
-} Rec60;
-
-typedef struct {
     s16 unk0;
     s16 unk2;
     s16 motion;

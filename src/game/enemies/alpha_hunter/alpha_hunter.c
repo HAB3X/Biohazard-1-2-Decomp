@@ -182,7 +182,7 @@ void AlphaHunter_AttackStep0(Thing *t) {
 /* Action 3 (hurt): marks its enemy set as hit and runs the current step.
    File 1 only. */
 void AlphaHunter_RunHurtAction(Thing *t) {
-    gEnemySetsDead[t->set * 0x60] |= 0x10;
+    gEnemySets[t->set].dead |= 0x10;
     jtbl_006DAEB0[t->act[1]](t);
 }
 
@@ -259,7 +259,7 @@ void AlphaHunter_FallAfterStrongHit(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
-            if (D_0071A074[t->set * 0x60] == 1) {
+            if (gEnemySets[t->set].staysDead == 1) {
                 AlphaHunter_ChangeAction(t, 4, 4);
             } else if (t->posture == 1) {
                 AlphaHunter_ChangeAction(t, 4, 2);
@@ -296,7 +296,7 @@ void AlphaHunter_LieDownPosture2(Thing *t) {
     case 1:
         Actor_AdvanceMotionTracks(t, 0.0f);
         if (gEnemySetTimer[t->set] == 0xFF) {
-            gEnemySetsDead[t->set * 0x60] = 0;
+            gEnemySets[t->set].dead = 0;
             t->hp = *(s16 *)&D_0071A04E[t->set * 0x60];
             *(s16 *)&D_0071A04C[t->set * 0x60] = *(s16 *)&D_0071A04E[t->set * 0x60];
             AlphaHunter_ChangeAction(t, 4, 1);
@@ -324,7 +324,7 @@ void AlphaHunter_LieDownPosture1(Thing *t) {
     case 1:
         Actor_AdvanceMotionTracks(t, 0.0f);
         if (gEnemySetTimer[t->set] == 0xFF) {
-            gEnemySetsDead[t->set * 0x60] = 0;
+            gEnemySets[t->set].dead = 0;
             t->hp = *(s16 *)&D_0071A04E[t->set * 0x60];
             *(s16 *)&D_0071A04C[t->set * 0x60] = *(s16 *)&D_0071A04E[t->set * 0x60];
             AlphaHunter_ChangeAction(t, 4, 3);

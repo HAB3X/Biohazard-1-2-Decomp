@@ -32,7 +32,6 @@ typedef struct {
 
 extern void (*D_006E57A0[])(Thing *t);
 extern void (*D_006E5770[])(Thing *t);
-extern u8 D_0071A069[][0x60];   /* per enemy set (gEnemySets + 0x39): its tries */
 extern void (*D_006E5740[])(Thing *t);
 
 /* Starts action act, step step on t (the old pair kept in unkBE8), and picks the motion change
@@ -211,7 +210,7 @@ void Zombie_RunScriptCommand(Thing *t) {
         t->unkD7B++;
     }
     t->unkD78 = 0;
-    D_0071A069[t->set][0] = t->unkD7B;
+    gEnemySets[t->set].scriptStep = t->unkD7B;
     t->tellOthers = 0x34;
 }
 
@@ -403,7 +402,7 @@ s32 Enemy_HasNoHealthAndSetFlagged(Thing *t) {
     if (FIELD(t, s16, 0x544) > 0) {
         return 0;
     }
-    return D_0071A074[t->set * 0x60] == 1;
+    return gEnemySets[t->set].staysDead == 1;
 }
 
 /* Puts the enemy's colour back to opaque white (all four colour bytes 255).

@@ -14,11 +14,6 @@ typedef struct {
 } Row60;
 
 typedef struct {
-    u8 v;
-    u8 pad[0x5F];
-} Row60B;
-
-typedef struct {
     s16 v;
     u8 pad[0x5E];
 } Row60S;

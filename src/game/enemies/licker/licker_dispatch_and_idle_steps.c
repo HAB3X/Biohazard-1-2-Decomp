@@ -51,7 +51,7 @@ void Licker_RunDownAction(Thing *t) {
    act[1].
    File 1 only. */
 void Licker_RunHurtAction(Thing *t) {
-    gEnemySetsDead[t->set * 0x60] |= 0x10;
+    gEnemySets[t->set].dead |= 0x10;
     if (t->act[2] == 0) {
         t->visible = 1;
         t->color[2] = 0xFF;
@@ -168,7 +168,7 @@ void Licker_WaitToComeOutStep(Thing *t) {
         break;
     case 1:
         if (gGame.playerNo == get_first_room_owner(t->room)) {
-            if (gEnemySetsReleased[t->set * 0x60] != 0) {
+            if (gEnemySets[t->set].released != 0) {
                 t->unkC2B = 0;
                 D_0071A05A[t->set * 0x60] = 0;
                 Enemy_SendChangedMessage(t, 0x32);

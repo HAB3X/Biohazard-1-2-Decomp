@@ -17,7 +17,6 @@
 
 
 
-extern B60 gEnemySetsDead[];
 extern B60 D_0071A054[];
 extern S60 D_0071A06E[];
 
@@ -59,8 +58,6 @@ typedef struct {
     u8 link;
 } LinkViewX;
 extern B60 D_0071A073[];
-extern B60 gEnemySetsStartDelay[];
-extern B60 D_0071A069[];
 
 void Zombie_SetMotion(Thing *t, s32 motion, s8 mode);
 void Enemy_ClearAndSendEvent(Thing *t, s32 a);
@@ -188,7 +185,7 @@ void Zombie_WalkOutOfDoorStart(Thing *t) {
 
     t->act[2]++;
     t->visible = 1;
-    if (gEnemySetsDead[t->set].v & 8) {
+    if (gEnemySets[t->set].dead & 8) {
         create_three_model_works(t, 3);
     }
     Char_StartDoorOrPose(2, (D_0071A054[t->set].v - 0x10) & 0xFF, t);
@@ -223,14 +220,14 @@ void Zombie_ReturnToRoomStart(Thing *t) {
         t->posture = 0;
         t->visible = 0;
         D_0071A054[t->set].v = D_0071A073[t->set].v;
-        D_0071A06E[t->set].v = gEnemySetsStartDelay[t->set].v % 8;
+        D_0071A06E[t->set].v = gEnemySets[t->set].startDelay % 8;
         t->timer1 = 0xA;
         Zombie_SetMotion(t, 0, 0);
         Actor_SetTrackRestartMarks(t);
         Enemy_ClearAndSendEvent(t, 1);
         if (t->unk4 == 1) {
             t->unkD58 = 0;
-            D_0071A069[t->set].v = 0;
+            gEnemySets[t->set].scriptStep = 0;
         }
         Enemy_ResetColour(t);
         break;

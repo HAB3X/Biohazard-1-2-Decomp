@@ -84,8 +84,6 @@ void Enemy_SaveOldActionAndEnd(Thing *t);
 
 /* One byte of a table of 0x60-byte rows. */
 
-extern Row60 gEnemySetsStartDelay[];
-extern Row60 gEnemySetsReleased[];
 void Enemy_ClearAndSendEvent(Thing *t, s32 a);
 void Zombie_SetMotionFromFrame(Thing *t, s32 motion, s8 mode, f32 frame);
 
@@ -617,10 +615,10 @@ void Zombie_WaitHiddenThenLieStill(Thing *t) {
         t->posture = 6;
         t->visible = 0;
     case 1:
-        if (gEnemySetsReleased[t->set].v != 0) {
+        if (gEnemySets[t->set].released != 0) {
             t->act[2]++;
             t->visible = 1;
-            secs = gEnemySetsStartDelay[t->set].v;
+            secs = gEnemySets[t->set].startDelay;
             t->timer1 = secs * 0x3C / gFrameStep;
             Zombie_SetMotionFromFrame(t, 0x2F, 0, (f32)(random_number(1) % 70));
             Actor_SetTrackRestartMarks(t);
@@ -972,7 +970,7 @@ s32 Zombie_IsDeadAndFlaggedB(Thing *t) {
     if (t->hp > 0) {
         return 0;
     }
-    return D_0071A074[t->set * 0x60] == 1;
+    return gEnemySets[t->set].staysDead == 1;
 }
 
 /* Sets the actor's four bytes at 0xCE4 to 0xFF.

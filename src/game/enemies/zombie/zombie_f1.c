@@ -109,7 +109,7 @@ void Zombie_StartScript(Thing *t) {
     } else {
         v->cursor = D_006E5160[pattern];
     }
-    count = gEnemySets[t->set].unk39;
+    count = gEnemySets[t->set].scriptStep;
     for (i = 0; i < count; i++) {
         Zombie_ReadScriptCommand(t);
     }

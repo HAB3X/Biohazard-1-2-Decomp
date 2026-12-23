@@ -464,7 +464,7 @@ void Enemy_RunStepB(Thing *t) {
    step.
    File 2 only. */
 void Enemy_RunStepFlagged(Thing *t) {
-    gEnemySetsDead[t->set * 0x60] |= 0x10;
+    gEnemySets[t->set].dead |= 0x10;
     jtbl_24A3E4[t->act[1]](t);
 }
 

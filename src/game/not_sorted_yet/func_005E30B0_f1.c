@@ -146,7 +146,7 @@ s32 AlphaHunter_TakeHit(Thing *t) {
         AlphaHunter_StartHurt(t);
     }
     if ((u8)resp == 1) {
-        if (D_0071A074[t->set * 0x60] == 1) {
+        if (gEnemySets[t->set].staysDead == 1) {
             sub = 4;
         } else if (t->posture == 1) {
             sub = 2;
@@ -154,7 +154,7 @@ s32 AlphaHunter_TakeHit(Thing *t) {
             sub = 0;
         }
         Enemy_StartReactionTimerAtStep(t, sub);
-        gEnemySetsDead[t->set * 0x60] = 1;
+        gEnemySets[t->set].dead = 1;
     }
     return 1;
 }

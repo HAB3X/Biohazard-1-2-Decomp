@@ -168,9 +168,9 @@ s32 Leechman_TakeHit(Thing *t) {
     }
     death = Enemy_ApplyHitDamage(t, attacker, 1000);
     if (death == 1) {
-        gEnemySetsDead[t->set * 0x60] = 1;
+        gEnemySets[t->set].dead = 1;
     } else if (death == 2) {
-        gEnemySetsDead[t->set * 0x60] = 2;
+        gEnemySets[t->set].dead = 2;
     }
     if (death != 0) {
         t->hitStrength = 2;

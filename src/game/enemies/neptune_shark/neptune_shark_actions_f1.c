@@ -201,7 +201,7 @@ void Neptune_RunChaseAction(Thing *t) {
    File 1 only. */
 void Neptune_Hurt(Thing *t) {
 
-    gEnemySetsDead[t->set * 0x60] |= 0x10;
+    gEnemySets[t->set].dead |= 0x10;
     jtbl_006FC4E0[t->act[1]](t);
 }
 

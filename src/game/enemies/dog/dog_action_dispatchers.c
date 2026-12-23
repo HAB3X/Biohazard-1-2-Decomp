@@ -19,7 +19,7 @@
    step from the table.
    File 1 only. */
 void Dog_RunHurtAction(Thing *t) {
-    gEnemySetsDead[t->set * 0x60] |= 0x10;
+    gEnemySets[t->set].dead |= 0x10;
     if (t->act[2] == 0) {
         t->visible = 1;
         t->color[2] = 0xFF;
@@ -60,7 +60,6 @@ void Dog_RunHiddenAction(Thing *t) {
 s32 get_first_room_owner(s32 room);
 void Enemy_SendChangedMessage(Thing *t, s32 a);
 extern u8 D_0071A05A[];
-extern u8 gEnemySetsReleased[];
 
 void Dog_StartAction(Thing *t, s32 act, s32 step);
 void Dog_ChangeMotion(Thing *t, s32 motion, f32 start);
@@ -80,7 +79,7 @@ void Dog_WaitForSignalStep(Thing *t) {
         break;
     case 1:
         if (gGame.playerNo == get_first_room_owner(t->room)) {
-            if (gEnemySetsReleased[t->set * 0x60] != 0) {
+            if (gEnemySets[t->set].released != 0) {
                 t->unkC2B = 2;
                 D_0071A05A[t->set * 0x60] = 2;
                 Enemy_SendChangedMessage(t, 0x32);

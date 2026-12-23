@@ -503,7 +503,7 @@ s32 func_00620110(void) {
 /* Looks for a target for the enemy, unless byte unk39 of its enemy set is on; returns 0 when there is none.
    File 2 only. */
 s32 Enemy_LookForTarget(Thing *t) {
-    if (gEnemySets[t->set].unk39 != 0) {
+    if (gEnemySets[t->set].scriptStep != 0) {
         return 0;
     }
     return Enemy_PickTarget(t, 0xFA);

@@ -29,7 +29,6 @@ typedef struct {
 
 
 extern Row60 D_0071A05A[];
-extern Row60 gEnemySetsDead[];
 
 
 /* Both games. */
@@ -128,7 +127,7 @@ static inline void reset_flight_record(Enemy *t, FlightView *v) {
     set_category_scale(t);
     t->hp = t->maxHp;
     t->knockDown = 0;
-    gEnemySetsDead[t->set].v = 0;
+    gEnemySets[t->set].dead = 0;
     v->entered = 1;
     D_0071A05A[t->set].v = 1;
     Enemy_SendChangedMessage(t, 0x32);
@@ -511,9 +510,9 @@ s32 Enemy30_OnHit(Enemy *t) {
     }
     result = Enemy_ApplyHitDamage(t, held, 1000);
     if (result == 1) {
-        gEnemySetsDead[t->set].v = 1;
+        gEnemySets[t->set].dead = 1;
     } else if (result == 2) {
-        gEnemySetsDead[t->set].v = 2;
+        gEnemySets[t->set].dead = 2;
     }
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];

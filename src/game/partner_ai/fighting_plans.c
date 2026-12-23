@@ -189,13 +189,13 @@ s32 Partner_ShouldEndFightStep(DrawObjFull *obj, u32 mask) {
     if ((mask & 0x10000) && (obj->status & 2)) {
         r = 1;
     }
-    if ((mask & 0x20000) && (gEnemySetsDead[p->character * 0x60] & 1)) {
+    if ((mask & 0x20000) && (gEnemySets[p->character].dead & 1)) {
         r = 1;
     }
-    if ((mask & 0x40000) && (gEnemySetsDead[p->character * 0x60] & 0x10)) {
+    if ((mask & 0x40000) && (gEnemySets[p->character].dead & 0x10)) {
         r = 1;
     }
-    if ((mask & 0x80000) && obj->moveReason != 4 && (gEnemySetsDead[p->character * 0x60] & 2)) {
+    if ((mask & 0x80000) && obj->moveReason != 4 && (gEnemySets[p->character].dead & 2)) {
         r = 1;
     }
     if ((mask & 0x100000) && test_single_actor_goal_interruption_mask(obj, 1)) {
@@ -246,7 +246,7 @@ s32 select_flag_policy_task(DrawObjFull *obj) {
     PartnerPlan *p = &D_00839500[obj->unk103E];
     f32 r;
 
-    if (!(gEnemySetsDead[obj->watched->character * 0x60] & 2)) {
+    if (!(gEnemySets[obj->watched->character].dead & 2)) {
         return 0;
     }
     if ((f32)((random_number(1) & 0xFFFF) % 100) < p->lead) {

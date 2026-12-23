@@ -144,8 +144,12 @@ s32 get_single_room_node_count(s32 id) {
 /* A place of room `room` to go to (not `not`; with check 1 only ones find_single_cross_room_link_by_triplet allows)
    that
    the partner can reach, picked at random by the places' weights; -1 none.
+   Both games.
+   Draft note (perm-check, 2026-12-24): the permuter farm found `i = 0` set before rv/np (13 -> 6 words, both games);
+   left: acc and the picked place swap v1/a1 in the weighted pick loop. Tried with no gain: acc set before pick (8),
+   acc/pick declaration orders (9), list[i] without a local (34), the sorted table pointer wts (40), acc >= total (7).
    Both games. */
-#ifdef NON_MATCHING   /* 13 words off: order of the address set-up (7), and acc / the picked place swap v1/a1 */
+#ifdef NON_MATCHING   /* 6 words off: acc / the picked place swap v1/a1 in the pick loop */
 s8 choose_weighted_admitted_room_node(DrawObjFull *obj, s32 not, s32 room, s32 check) {
     s32 i;
     s32 n;
@@ -177,9 +181,10 @@ s8 choose_weighted_admitted_room_node(DrawObjFull *obj, s32 not, s32 room, s32 c
     n = 0;
     total = 0;
     base = gPartnerRooms[room].places;
+    i = 0;
     rv = &gWorldState.roomVariant[room];
     np = &gPartnerRooms[room].nplaces;
-    for (p = base, i = 0; i < *np; i++, p++) {
+    for (p = base; i < *np; i++, p++) {
         if (p->used != 0) {
             wt = (u8 *)(off + (s32)p + 0x20);
             if (*wt != 0) {

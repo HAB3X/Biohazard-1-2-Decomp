@@ -78,7 +78,6 @@ extern u32 gCharacterCount;
 u8 *Char_Get(s32 kind, s32 id);
 extern u16 D_47C806[];      /* gPlayers[0].unkAD6 */
 
-extern Slot60 gEnemySets[0x100];
 extern Thing gEnemyPool[50];
 
 /* The members of a File 2 thing that thing.h places elsewhere. */
@@ -497,7 +496,7 @@ s32 script_op_arm_type35_records(s32 *args) {
     s32 b;
     s32 a;
     s32 i;
-    Slot60 *s;
+    EnemySet *s;
     Thing *t;
 
     id = args[0];
@@ -508,11 +507,11 @@ s32 script_op_arm_type35_records(s32 *args) {
         return 0;
     } else {
         for (i = 0, s = gEnemySets; i < 256; i++, s++) {
-            if (s->owner == id && s->type == 0x35 && s->armed == 0) {
-                s->unk1C = hp;
-                s->armed = 1;
-                s->unk30 = a;
-                s->unk31 = b;
+            if (s->owner == id && s->type == 0x35 && s->params[0] == 0) {
+                s->hp = hp;
+                s->params[0] = 1;
+                s->params[1] = a;
+                s->params[2] = b;
             }
         }
         for (i = 0, t = gEnemyPool; i < 50; i++, t = (Thing *)((EnemyF2Route *)t + 1)) {

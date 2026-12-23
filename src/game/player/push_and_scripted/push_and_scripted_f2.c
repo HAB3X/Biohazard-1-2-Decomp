@@ -636,7 +636,7 @@ ActorD *func_0060F750(ActorD *a) {
    File 2 only. */
 void func_0060F7C0(ActorD *a) {
     u8 slot = a->unkB35;
-    u8 id = D_00760631[slot * 0x60];
+    u8 id = gEnemySets[slot].obj;
     PoolEntry *e = &gEnemyPool[id];
 
     if (e == NULL || e->active == 0 || e->visible == 0) {
