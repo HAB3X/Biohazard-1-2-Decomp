@@ -75,7 +75,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `Options_SetFrameWait` | Sets how many vertical blanks each frame waits for, and keeps the number in the options |
 | `set_starting_flag_bits` | Sets the flag bits listed in three byte lists |
 | `pad0_is_dualshock2` | Whether pad 0 is a DualShock 2 (analog with pressure: flags 0x73) |
-| `func_001B2A80` | Clears five session values and fills a 0x600-byte table with 0xFF |
+| `func_001B2A80` | Forgets the area each enemy group's kinds were collected for and the first two models, and fills gRoomEnemyKinds with 0xFF |
 | `func_001B2B20` | File 2's RoomEnemies_CollectKinds: the enemy kinds and models the room's enemy sets use, for each of the three enemy groups |
 | `free_image_buffer` | Frees the image buffer, if there is one |
 | `set_text_no_shadow` | Turns the shadow of the current draw list's text off (nonzero) or on |
@@ -95,6 +95,8 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `get_session_status_code` | Returns the session's error or status code, offset by 0x64 when the second code is set, or 0 when neither is set |
 | `CngExitSession_online` | Shuts the online network library down |
 | `run_movie_step_if_mode_one` | Runs a movie step when the movie mode is 1 |
+
+Drafts that do not match the game yet: `f2_func_001B2B50`.
 
 ### [own2_f2.c](own2_f2.c)
 
@@ -152,7 +154,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `load_character_voice_bank` | Loads the sound bank named for the object's variant into its slot |
 | `blend_layer_motion` | Blends one layer's motion with weight t and 1 minus t |
 | `blend_layer_pose` | Blends every bone of layer id from n on toward the pose save_layer_pose kept: its scale, its local matrix's first two rows (made into a basis again) and its ... |
-| `f2_func_001B29F0` | Clears a 16-bit session value |
+| `f2_func_001B29F0` | Forgets the player motion set loaded |
 | `CollectionSlot_Clear` | Clears a 0x820-byte block and sets its halfword at offset 0x810 to 0xFFFF |
 
 ### [own3_f2.c](own3_f2.c)

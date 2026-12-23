@@ -2,7 +2,7 @@
 /* The game's flag bits. Three sets live here:
    - gEventFlags, one bit per event flag of the scenario (EvFlag_Set, EvFlag_Clear). EvFlag_PutAsOurs and
      EvFlag_PutAsScenario also tell the other players (EventFlagOwner_Set).
-   - the per-player flag blocks at the start of D_0048AC10, 512 flags (0x10 words) for each player, written with
+   - the per-player flag blocks at the start of gWorldState, 512 flags (0x10 words) for each player, written with
      PlayerFlag_Set and PlayerFlag_Clear. Online, every player uses block 0; offline each player has a block.
      File 2 ignores a flag number of 512 or more; File 1 does not check.
    - FlagBank_Test and FlagBank_Set: a bank of 128 flags (D_0048AE10), and Map_IsLevelShown and Map_ShowLevel: the
@@ -15,8 +15,8 @@
 #include "gamedecl.h"
 #include "shared_decls.h"
 #include "room_model_turn.h"
+#include "world_state.h"
 
-extern u32 D_0048AC10[][0x10];
 
 void EventFlagOwner_Set(s32 id, s32 on, s32 player);
 
@@ -73,9 +73,9 @@ void PlayerFlag_Set(u32 n, u8 player) {
     }
 #endif
     if (is_session_offline() == 1) {
-        D_0048AC10[player][n >> 5] |= 1 << (n & 0x1F);
+        gWorldState.flagBanks[player][n >> 5] |= 1 << (n & 0x1F);
     } else {
-        D_0048AC10[0][n >> 5] |= 1 << (n & 0x1F);
+        gWorldState.flagBanks[0][n >> 5] |= 1 << (n & 0x1F);
     }
 }
 
@@ -88,9 +88,9 @@ void PlayerFlag_Clear(u32 n, u8 player) {
     }
 #endif
     if (is_session_offline() == 1) {
-        D_0048AC10[player][n >> 5] &= ~(1 << (n & 0x1F));
+        gWorldState.flagBanks[player][n >> 5] &= ~(1 << (n & 0x1F));
     } else {
-        D_0048AC10[0][n >> 5] &= ~(1 << (n & 0x1F));
+        gWorldState.flagBanks[0][n >> 5] &= ~(1 << (n & 0x1F));
     }
 }
 

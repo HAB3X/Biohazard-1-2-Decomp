@@ -46,8 +46,8 @@ loop: {
             PlayerFlag_Put(i + 0x60, 1, j->player);
             break;
         case 2:
-            D_48AC10[6][((s32)i + 0x60) / 32] |= 1 << ((s32)(i + 0x60) % 32);
-            D_48AC10[7][((s32)i + 0x60) / 32] |= 1 << ((s32)(i + 0x60) % 32);
+            gWorldState.flagBanks[6][((s32)i + 0x60) / 32] |= 1 << ((s32)(i + 0x60) % 32);
+            gWorldState.flagBanks[7][((s32)i + 0x60) / 32] |= 1 << ((s32)(i + 0x60) % 32);
             break;
         case 0:
             break;
@@ -86,7 +86,7 @@ s8 Room_StartPairCurveOnce(s8 room, s8 other) {
     for (i = 0; i < 34; p++, i++) {
         if (room == p->room && other == p->other) {
             model = p->model;
-            kind = (D_48AC10[0][(s32)(i + 0x60) >> 5] & (1 << ((i + 0x60) & 0x1F))) != 0;
+            kind = (gWorldState.flagBanks[0][(s32)(i + 0x60) >> 5] & (1 << ((i + 0x60) & 0x1F))) != 0;
             break;
         }
     }

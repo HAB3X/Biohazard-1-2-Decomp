@@ -11,6 +11,7 @@
 #include "npc_script_f1.h"
 #include "game_setup.h"
 #include "game_not_sorted_yet_f1_decls.h"
+#include "world_state.h"
 
 typedef struct {
     u8 unk0[4];
@@ -31,7 +32,6 @@ static inline u32 FlagTest(u32 *flags, u32 n) {
     return w & (1 << (n & 0x1F));
 }
 
-extern u32 D_0048AC10[];        /* the scene data: its first words hold the game's mode bits */
 extern u8 *D_0070E2A4[];
 
 s32 Player_IsBusyOrFlagged(void);
@@ -107,7 +107,7 @@ void tick_four_decimal_digit_code_menu(CodeJob *j) {
         CodeInput_EditDigits(j, 9, 6, j->args[4]);
         return;
     case 3:
-        flags = D_0048AC10[0];
+        flags = gWorldState.flags[0];
         kind = 0;
         if (flags & 0x20000000) {
             kind = 1;
@@ -191,7 +191,7 @@ void tick_four_alphanumeric_code_menu(CodeJob *j) {
         return;
     case 3:
         kind = 3;
-        flags = D_0048AC10[1];
+        flags = gWorldState.flags[1];
         if (flags & 0x40000000) {
             kind = 4;
         }

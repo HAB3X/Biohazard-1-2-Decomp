@@ -9,6 +9,7 @@
 #include "engine_sound_decls.h"
 #include "actor_step.h"
 #include "ctrl.h"
+#include "world_state.h"
 
 void Job_Clear(void *j);
 void bind_model_slot_to_pose(u8 slot, void *pose);
@@ -89,7 +90,6 @@ typedef struct {
     u32 args[0x14];     /* 0x60 */
 } BlinkPairsJob;
 
-extern u32 D_48AC10[];
 
 /* Job: args[2] pairs of room models, numbered from args[3] (two each), resolved to model slots (kept in args[0x13]).
    Until bit 15 of player flag word 0x60 is set, bit 0x80 of each slot's byte at D_00470090 + 0x8A0 is set (it seems
@@ -103,7 +103,7 @@ void Job_BlinkModelPairs(BlinkPairsJob *j) {
 
     switch (j->step) {
     case 0:
-        if (!(D_48AC10[0x60] & 0x8000)) {
+        if (!(gWorldState.flags[0x60] & 0x8000)) {
             for (i = 0; i < a[2]; i++) {
                 a[0x13] = (u8)resolve_resource_byte_id_table32(a[3] + i * 2);
                 rw->unk0[0x8A0 + a[0x13]] |= 0x80;
@@ -215,7 +215,7 @@ void Job_RunLightPuzzle(MaskPuzzleTask *t) {
         }
         break;
     case 2:
-        if (*(u32 *)&D_0048AC10 & 0x20000000) {
+        if (gWorldState.flags[0] & 0x20000000) {
             t->step = 3;
             t->timer = 0;
         }
@@ -334,7 +334,7 @@ void Job_RunLightPuzzle(MaskPuzzleTask *t) {
         t->timer = 0;
         t->col = 0;
         t->row = 0;
-        if (*(u32 *)&D_0048AC10 & 0x20000000) {
+        if (gWorldState.flags[0] & 0x20000000) {
             PlayerFlag_Put(0x1D, 0, t->player);
             PlayerFlag_Put(0x1E, 1, t->player);
         }

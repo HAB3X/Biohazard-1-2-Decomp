@@ -480,7 +480,7 @@ void func_00825E30(s32 mode) {
 #endif
     n = get_script_room_count();
     for (i = 0; i < n; i++) {
-        if ((e = get_script_room_entry(i)) != NULL && D_0048AC10.roomVariant[e->a] == e->b) {
+        if ((e = get_script_room_entry(i)) != NULL && gWorldState.roomVariant[e->a] == e->b) {
             r = &gPartnerRooms[e->a];
             r->used = 1;
             r->entry = i;

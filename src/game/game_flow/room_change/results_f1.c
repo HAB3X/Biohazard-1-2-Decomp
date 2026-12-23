@@ -430,7 +430,7 @@ void ResultScreen_DrawStatsPage(void) {
         y = p[1];
         p += 2;
         set_active_font_cursor_xy(x, y);
-        draw_text_at_cursor(SpecialItem_CopyName(((u16 *)&D_0048AC10)[k + 0x8F9]));
+        draw_text_at_cursor(SpecialItem_CopyName(gWorldState.files[k]));
     }
     flSetRenderState(0x6C, 1);
 }

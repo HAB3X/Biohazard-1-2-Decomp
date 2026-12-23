@@ -64,7 +64,7 @@ typedef struct Hit {
 #define ADD_DAMAGE(h, k, div)                                                              \
     do {                                                                                   \
         if ((k) < 0x10 &&                                                                  \
-            (D_0048AC10.scenario[gOptions.room].damageDivided & (1 << (k)))) {          \
+            (gWorldState.rooms[gOptions.room][3] & (1 << (k)))) {          \
             D_00470090.total[k] += (h)->def2->damage / (div);                              \
         } else {                                                                           \
             D_00470090.total[k] += (s16)(h)->def2->damage;                                 \

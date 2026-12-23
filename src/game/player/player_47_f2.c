@@ -105,7 +105,7 @@ static void func_00703840(ActorF2 *a) {
 void Npc_StartConversation(ActorF2 *a) {
     a->unkBB8 |= 0x4000;
     ActorF2_EnterState(a, 0);
-    if (D_0048AC10[1] & 0x400) {
+    if (gWorldState.flags[1] & 0x400) {
         func_00703840(a);
         Npc_SaveRecordPlace();
     }

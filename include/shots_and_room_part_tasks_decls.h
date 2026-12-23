@@ -14,7 +14,7 @@ extern f32 D_0023A8E0;
 void Char_OrMotionTrackEvents(DrawObjFull *o, s8 packed);
 void func_005534E0(Shot *s);
 void func_005539F0(Shot *s);
-extern u32 D_0048AC14[]; /* flags 0x20 and up of D_0048AC10 */
+extern u32 D_0048AC14[]; /* flags 0x20 and up of gWorldState */
 extern u8 D_0023A820;
 extern u8 D_0023A821;
 extern u8 D_006D5CC0[][4];

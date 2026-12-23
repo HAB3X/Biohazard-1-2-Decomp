@@ -409,7 +409,8 @@ restore_saved_players = 0x003527B0; // type:func
 gSuspendedGame = 0x0030A530;
 // src: BEHAVIOUR per room variant: copied to Options+0x1E
 gRoomVariant = 0x00490110;
-D_0048AC10 = 0x0048FE70;
+// src: BEHAVIOUR the scenario's world state (include/world_state.h WorldState, one layout per game, sized 0x1254 / 0x1324): flag banks, claims, the players' places, room variants and states, the enemy groups' areas, types and models, who set each event flag, the files found; clear_two_scene_state_blocks clears it with gGame, the suspend save keeps its first 0xC0 bytes (layouts2)
+gWorldState = 0x0048FE70;
 D_0048ACD0 = 0x0048FF30;
 // src: BEHAVIOUR one bit per event number, tested and set
 gEventFlags = 0x0048FFF0;

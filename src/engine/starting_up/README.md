@@ -202,7 +202,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `take_material_slot` | Takes the first free material (of 600) and returns its id; 0 when none is free |
 | `release_scene_subsystems` | Resets the sound, options, textures, fades and the rest of the shell's own state |
 | `clr_shell_work` | Clears the game's work when leaving it: the overlays' own (when overlay 2 or 3 is loaded, is_overlay_loaded), textures, packet groups and memory handles, then ... |
-| `clear_two_scene_state_blocks` | Clears the game's state (gGame) and the block at D_0048AC10 |
+| `clear_two_scene_state_blocks` | Clears the game's state (gGame) and the block at gWorldState |
 | `clear_session_byte_3243CD` | Clears the settings byte at offset 0xD |
 | `func_001B69A0` | Left empty in the release (it took arguments) |
 | `set_session_byte_3243CD` | Sets the settings byte at offset 0xD |

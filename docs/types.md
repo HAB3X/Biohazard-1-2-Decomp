@@ -59,7 +59,8 @@ New code uses the new names only. Once no file uses an old name, include/old_nam
 |---|---|---|
 | `EnemySet` | include/enemy.h | a place an enemy can appear, and what is remembered about it while it is not in the room (0x60 bytes, table `D_0071A030`) |
 | `ThingDef`, `ThingKind` | include/enemy.h | an enemy type's variants and what each one loads |
-| `RoomEnemyKinds`, `SceneEnemies`, `NpcModel` | include/enemy.h | what a room and a scenario load for their enemies and people |
+| `RoomEnemyKinds`, `NpcModel` | include/enemy.h | what a room and a scenario load for their enemies and people |
+| `WorldState`, `WorldPlayer`, `ScriptTimers` | include/world_state.h | the scenario's world state (flag banks, claims, players' places, rooms, enemy groups, files found); one layout per game |
 | `Slot1468` | include/model.h | a loaded model, with its bones' matrices at 0x820 |
 | `Ctrl` | include/ctrl.h | a controller's state, as a character reads it |
 | `SoftKeyboard` | include/keyboard.h | the online lobby's on-screen keyboard: the text, the cursor, the kanji conversion and the USB keyboard's keys (`lpSKey`) |

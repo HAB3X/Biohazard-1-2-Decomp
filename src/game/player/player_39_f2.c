@@ -205,7 +205,7 @@ u16 func_0058B600(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        total += *(u16 *)(D_0048AC10 + 0x1318 + i * 2);
+        total += gWorldState.countedItemUses[i];
     }
     return total;
 }

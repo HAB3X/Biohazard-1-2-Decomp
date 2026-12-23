@@ -185,7 +185,7 @@ void RoomItems_ClearAll(void) {
     }
     memset(D_491146, 0, 0x20);
     for (i = 3; i >= 0; i--) {
-        *(u16 *)((u8 *)&D_0048AC10 + 0x1318 + i * 2) = 0;
+        gWorldState.countedItemUses[i] = 0;
     }
     D_00491190[0] = 0xFFFF;
 }

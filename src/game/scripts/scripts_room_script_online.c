@@ -27,12 +27,6 @@ typedef struct {
     u8 unk7;
 } NetOp;
 
-typedef struct {
-    u32 unk0[0x60];
-    u32 ev[0x10];       /* 0x180: = gEventFlags */
-    u32 ev2[0x10];      /* 0x1C0: = gGlobalFlags */
-} SceneFlags;
-
 /* (SINGLE.BIN) per room: its script's routine table */
 typedef struct {
     u32 **tbl;
@@ -42,7 +36,6 @@ typedef struct {
 extern NetOp gScriptOpHandlersPerPlayer[];
 extern s32 gScriptRoom;          /* their id */
 extern s32 gScriptOwner;          /* 0: ours, 1: another player's */
-extern SceneFlags D_0048AC10;
 extern u32 gEventFlags[0x10];
 extern u32 gGlobalFlags[0x10];
 
@@ -167,10 +160,10 @@ all:
         memcpy(gGlobalFlags, D_007246F0, 0x40);
         interpret_context_filtered_room_script(gPlayerScriptThreads[o->kind][0]);
         for (i = 0; i < 16; i++) {
-            D_00724530[p][i] = D_0048AC10.ev[i] & ~D_007246B0[i];
-            D_00724530[p][i + 0x10] = D_0048AC10.ev2[i] & ~D_007246B0[i + 0x10];
-            D_007243B0[p][i] = ~D_0048AC10.ev[i] & D_007246B0[i];
-            D_007243B0[p][i + 0x10] = D_007246B0[i + 0x10] & ~D_0048AC10.ev2[i];
+            D_00724530[p][i] = gWorldState.flagBanks[6][i] & ~D_007246B0[i];
+            D_00724530[p][i + 0x10] = gWorldState.flagBanks[7][i] & ~D_007246B0[i + 0x10];
+            D_007243B0[p][i] = ~gWorldState.flagBanks[6][i] & D_007246B0[i];
+            D_007243B0[p][i + 0x10] = D_007246B0[i + 0x10] & ~gWorldState.flagBanks[7][i];
         }
     }
     for (p = 0; p < 3; p++) {
@@ -193,7 +186,7 @@ static s32 query_first_context_selected_script_flag(u32 n) {
     s32 p = gScriptPlayerNo;
 
     if (p == 0) {
-        return (1 << (n & 0x1F)) & D_0048AC10.unk0[n >> 5];
+        return (1 << (n & 0x1F)) & gWorldState.flags[n >> 5];
     }
     return (1 << (n & 0x1F)) & D_0048ABD0[p][n >> 5];
 }
@@ -286,7 +279,7 @@ void set_first_script_flag_in_selected(u32 n) {
     s32 p = gScriptPlayerNo;
 
     if (p == 0) {
-        D_0048AC10.unk0[n >> 5] |= 1 << (n & 0x1F);
+        gWorldState.flags[n >> 5] |= 1 << (n & 0x1F);
         D_0048AC50[n >> 5] |= 1 << (n & 0x1F);
         D_0048AC90[0][n >> 5] |= 1 << (n & 0x1F);
     } else {
@@ -316,7 +309,7 @@ void clear_first_script_flag_in_selected(u32 n) {
 
     if (p == 0) {
         mask = ~(1 << (n & 0x1F));
-        D_0048AC10.unk0[n >> 5] &= mask;
+        gWorldState.flags[n >> 5] &= mask;
         D_0048AC50[n >> 5] &= mask;
         D_0048AC90[0][n >> 5] &= mask;
     } else {

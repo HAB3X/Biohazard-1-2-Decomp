@@ -131,7 +131,7 @@ void Placement_CreateRoomEnemies(void) {
     group = 0;
     for (i = 0; i < n; i++, e++) {
         e->obj = 0xFF;
-        if (!BIT(D_0048AC10.flags, e->flag)) {
+        if (!BIT(gWorldState.setFlags, e->flag)) {
             continue;
         }
         if (e->type == ENEMY_TYPEWRITER && (gGame.unkC6 & 1)) {
@@ -229,11 +229,11 @@ void Placement_CreateRoomEnemies(void) {
         if (e->always == 0) {
             continue;
         }
-        if (e->type != D_0048AC10.type[0] && e->type != D_0048AC10.type[1]) {
+        if (e->type != gWorldState.type[0] && e->type != gWorldState.type[1]) {
             continue;
         }
         e->obj = 0xFF;
-        if (!BIT(D_0048AC10.flags, e->flag)) {
+        if (!BIT(gWorldState.setFlags, e->flag)) {
             continue;
         }
         if (test_scene_record_in_active_group(e) == 0) {

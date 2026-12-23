@@ -14,6 +14,7 @@
 #include "engine_drawing_decls.h"
 #include "game_setup_from_select_decls.h"
 #include "ctrl.h"
+#include "world_state.h"
 
 typedef struct {
     s8 index;           /* 0x00 */
@@ -69,11 +70,6 @@ typedef struct {
 } EnemySlot;            /* 0x60 */
 
 /* Which loaded enemy model set (2) holds a type, and its index per room. */
-/* The scene data (D_0048AC10) as this file reads it: the two set types are at 0xDA0 (D_0048B9B0). */
-extern struct {
-    u8 pad[0xDA0];
-    u16 types[2];
-} D_0048AC10;
 
 /* The room's items, then (offline, with the start option's bit 0) the ones left alone get
    unk24 = 1. */
@@ -109,7 +105,7 @@ u16 lookup_halfword_from_one_two_matching(s8 type, s16 room) {
     s8 i;
 
     for (i = 0; i < VER(2, 3); i++) {
-        if (type == D_0048AC10.types[i]) {
+        if (type == gWorldState.type[i]) {
             return D_0048B7B0[i][room];
         }
     }

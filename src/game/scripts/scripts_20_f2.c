@@ -15,8 +15,8 @@
 #include "vu0.h"
 #include "batch_gameplay_step.h"
 #include "game_scripts_f2_decls.h"
+#include "world_state.h"
 
-extern u8 D_0048AC10[];
 /* A key of a scripted curve: the value at a frame. A key whose frame is -1 ends the list. */
 typedef struct CurveKey {
     f32 value; /* 0x00 */
@@ -31,7 +31,7 @@ s32 Script_ClearPlayerTally(void) {
     s32 i;
 
     for (i = 3; i >= 0; i--) {
-        D_0048AC10[0x29C + i] = 0;
+        gWorldState.points[i] = 0;
     }
     return 0;
 }
@@ -44,7 +44,7 @@ s32 Script_SumPlayerTally(u32 *args) {
     s32 sum = 0;
 
     for (i = 0; i < 4; i++) {
-        sum += D_0048AC10[0x29C + i];
+        sum += gWorldState.points[i];
     }
     gScriptCounters[n] = sum;
     return 0;

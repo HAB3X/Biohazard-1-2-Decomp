@@ -30,22 +30,12 @@
 #include "player_room_start_decls.h"
 #include "enums/character.h"
 #include "enums/actor_type.h"
+#include "world_state.h"
 
 /* The play record: distance moved and frames spent in each condition. */
 
 /* A start point for the players (room data). */
 
-/* (D_0048AC10 + 0x280: per player, whether it was placed and on which start point) */
-typedef struct {
-    u8 placed;
-    u8 unk1;
-    u8 point;
-} PlayerPlace;
-
-typedef struct {
-    u8 unk0[0x280];
-    PlayerPlace place[8];
-} ScenePlaces;
 
 void deactivate_type_four_position_records(u8 a);
 void collect_item_positions(u16 scenario);
@@ -637,15 +627,15 @@ void Players_PlaceAtStartPoints(s32 *f) {
     n = gCharacterCount;
     for (i = 0; i < n; i++) {
         p = &gPlayers[i];
-        if (p->active != 0 && ((ScenePlaces *)&D_0048AC10)->place[i].placed == 0 && !(p->status & 0x5E0)) {
-            s = &D_00489C10[((ScenePlaces *)&D_0048AC10)->place[i].point];
+        if (p->active != 0 && gWorldState.players[i].placed == 0 && !(p->status & 0x5E0)) {
+            s = &D_00489C10[gWorldState.players[i].point];
             p->pos[0] = s->x;
             p->pos[1] = s->y;
             p->pos[2] = s->z;
             p->rot[0] = 0;
             p->rot[1] = s->angle;
             p->rot[2] = 0;
-            ((ScenePlaces *)&D_0048AC10)->place[i].placed = 1;
+            gWorldState.players[i].placed = 1;
             p->flags |= 1;
         }
     }

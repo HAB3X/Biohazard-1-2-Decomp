@@ -472,7 +472,7 @@ void Job_GiveEventToPlayer(Job *j) {
             for (k = 0; k < 5; k++) {
                 if (D_0023A880[k] == gPlayers[i].room) {
                     EvFlag_PutAsOurs(j->args[3], 1);
-                    ((u8 *)&D_0048AC10)[j->args[3] + 0xFD0] = i + 1;   /* per event flag: who set it + 1 */
+                    gWorldState.flagOwner[j->args[3]] = i + 1;
                     PlayerFlag_Put(j->args[4], 1, i);
                     PlayerFlag_Put(i + 0x85, 1, 0);
                     who = i + 1;

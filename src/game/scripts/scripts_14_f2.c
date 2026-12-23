@@ -20,13 +20,6 @@
 #include "game_scripts_f2_decls.h"
 #include "game_items_room_items_decls.h"
 
-/* The ids of the zones that Scr_ArmZoneRandom armed (inside D_0048AC10). */
-typedef struct {
-    u8 unk0[0x12F6];
-    u16 ids[8]; /* 0x12F6 */
-} SceneArmed;
-
-extern u32 D_0048AC10[];
 extern s8 gCharacterCount;
 void Zone_ResetKind5(Zone *z);
 void func_7EA9E0(DrawObjFull *o, u16 a);
@@ -224,7 +217,7 @@ s32 Scr_ArmZoneRandom(u32 *args) {
                     return 0;
                 }
                 for (i = 0; i < D_0048AEA9[0]; i++) {
-                    if (((SceneArmed *)D_0048AC10)->ids[i] == *(u16 *)e) {
+                    if (gWorldState.files[i] == *(u16 *)e) {
                         return 0;
                     }
                 }

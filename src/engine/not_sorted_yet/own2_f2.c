@@ -955,10 +955,10 @@ s32 blend_layer_pose(FlBone *n, f32 t, f32 inv, s32 id) {
     return 1;
 }
 
-/* Clears a 16-bit session value.
+/* Forgets the player motion set loaded.
    File 2 only. */
 void f2_func_001B29F0(void) {
-    *(u16 *)0x490C1C = 0;
+    gWorldState.playerMotions = 0;
 }
 
 /* Clears a 0x820-byte block and sets its halfword at offset 0x810 to 0xFFFF.

@@ -3,6 +3,7 @@
 #define PLAYER_39_F2_DECLS_H
 
 #include "common.h"
+#include "world_state.h"
 #include "motion.h"
 #include "motion_ref.h"
 #include "npc.h"
@@ -11,7 +12,6 @@ void interpolate_position_smooth(f32 *pos, const f32 *from, const f32 *to, f32 t
 void Angle_Ease(s16 *out, s16 *v, s16 *to, f32 a, f32 b);
 extern u8 D_006D5970[];
 extern f32 D_2491B4;
-extern u8 D_0048AC10[];
 extern u8 D_007530B2[];
 void Actor_StartMotionOnAllTracks(DrawObjFull *o, MotionSet *ms, s32 motion, f32 start,
 f32 blend);

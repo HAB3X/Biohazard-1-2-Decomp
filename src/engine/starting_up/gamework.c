@@ -184,8 +184,8 @@ void RoomEnemies_CollectKinds(void) {
     s32 found;
 
     id = gOptions.room;
-    cur = D_0048AC10.areaA[id];
-    if (cur != D_0048AC10.prevType[0]) {
+    cur = gWorldState.area[2][id];
+    if (cur != gWorldState.prevArea[0]) {
         D_0023BD84 = 1;
     }
     for (i = 31; i >= 0; i--) {
@@ -197,16 +197,16 @@ void RoomEnemies_CollectKinds(void) {
     nk = 0;
     nm = 0;
     for (i = 0, e = gEnemySets; i < gGame.enemySetCount; i++, e++) {
-        if (EnemyType_SharesModels(e->type) == 0 || e->type != D_0048AC10.type[0]) {
+        if (EnemyType_SharesModels(e->type) == 0 || e->type != gWorldState.type[0]) {
             continue;
         }
-        if (D_0048AC10.areaA[e->room] != D_0048AC10.areaA[id]) {
+        if (gWorldState.area[2][e->room] != gWorldState.area[2][id]) {
             continue;
         }
         if (e->always == 0 && e->room != gOptions.room) {
             continue;
         }
-        if (!BIT(D_0048AC10.flags, e->flag)) {
+        if (!BIT(gWorldState.setFlags, e->flag)) {
             continue;
         }
         if (nk == 0) {
@@ -223,23 +223,23 @@ void RoomEnemies_CollectKinds(void) {
             }
         }
         if (nm == 0) {
-            gRoomEnemyKinds.models[0][nm++] = D_0048AC10.modelA[D_0048AC10.areaA[id]];
+            gRoomEnemyKinds.models[0][nm++] = gWorldState.model[0][gWorldState.area[2][id]];
         } else {
             found = 0;
             for (j = 0; j < nm; j++) {
-                if (gRoomEnemyKinds.models[0][j] == D_0048AC10.modelA[D_0048AC10.areaA[id]]) {
+                if (gRoomEnemyKinds.models[0][j] == gWorldState.model[0][gWorldState.area[2][id]]) {
                     found = 1;
                 }
             }
             if (found == 0) {
-                gRoomEnemyKinds.models[0][nm++] = D_0048AC10.modelA[D_0048AC10.areaA[id]];
+                gRoomEnemyKinds.models[0][nm++] = gWorldState.model[0][gWorldState.area[2][id]];
             }
         }
     }
-    D_0048AC10.prevType[0] = cur;
+    gWorldState.prevArea[0] = cur;
     id = gOptions.room;
-    cur = D_0048AC10.areaB[id];
-    if (cur != D_0048AC10.prevType[1]) {
+    cur = gWorldState.area[3][id];
+    if (cur != gWorldState.prevArea[1]) {
         D_0023BD85 = 1;
     }
     for (i = 31; i >= 0; i--) {
@@ -251,16 +251,16 @@ void RoomEnemies_CollectKinds(void) {
     nk = 0;
     nm = 0;
     for (i = 0, e = gEnemySets; i < gGame.enemySetCount; i++, e++) {
-        if (EnemyType_SharesModels(e->type) == 0 || e->type != D_0048AC10.type[1]) {
+        if (EnemyType_SharesModels(e->type) == 0 || e->type != gWorldState.type[1]) {
             continue;
         }
-        if (D_0048AC10.areaB[e->room] != D_0048AC10.areaB[id]) {
+        if (gWorldState.area[3][e->room] != gWorldState.area[3][id]) {
             continue;
         }
         if (e->always == 0 && e->room != gOptions.room) {
             continue;
         }
-        if (!BIT(D_0048AC10.flags, e->flag)) {
+        if (!BIT(gWorldState.setFlags, e->flag)) {
             continue;
         }
         if (nk == 0) {
@@ -277,30 +277,30 @@ void RoomEnemies_CollectKinds(void) {
             }
         }
         if (nm == 0) {
-            gRoomEnemyKinds.models[1][nm++] = D_0048AC10.modelB[D_0048AC10.areaB[id]];
+            gRoomEnemyKinds.models[1][nm++] = gWorldState.model[1][gWorldState.area[3][id]];
         } else {
             found = 0;
             for (j = 0; j < nm; j++) {
-                if (gRoomEnemyKinds.models[1][j] == D_0048AC10.modelB[D_0048AC10.areaB[id]]) {
+                if (gRoomEnemyKinds.models[1][j] == gWorldState.model[1][gWorldState.area[3][id]]) {
                     found = 1;
                 }
             }
             if (found == 0) {
-                gRoomEnemyKinds.models[1][nm++] = D_0048AC10.modelB[D_0048AC10.areaB[id]];
+                gRoomEnemyKinds.models[1][nm++] = gWorldState.model[1][gWorldState.area[3][id]];
             }
         }
     }
-    D_0048AC10.prevType[1] = cur;
+    gWorldState.prevArea[1] = cur;
 }
 #endif
 
 /* Whether an enemy set of a group's type is in the same area (by the group's table) as us.
    File 1 only. */
 s32 test_scene_record_in_active_group(EnemySet *e) {
-    if (e->type == D_0048AC10.type[0] && D_0048AC10.areaA[gOptions.room] == D_0048AC10.areaA[e->room]) {
+    if (e->type == gWorldState.type[0] && gWorldState.area[2][gOptions.room] == gWorldState.area[2][e->room]) {
         return 1;
     }
-    if (e->type == D_0048AC10.type[1] && D_0048AC10.areaB[gOptions.room] == D_0048AC10.areaB[e->room]) {
+    if (e->type == gWorldState.type[1] && gWorldState.area[3][gOptions.room] == gWorldState.area[3][e->room]) {
         return 1;
     }
     return 0;

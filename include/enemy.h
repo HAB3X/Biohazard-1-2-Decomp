@@ -3,6 +3,7 @@
 #define ENEMY_H
 
 #include "actor.h"
+#include "world_state.h"
 
 /* Four line ends around an enemy, one on each side along x and z, for the wall probes. The u128 view copies them
    16 bytes at a time. */
@@ -162,38 +163,6 @@ typedef struct {
     u8 unk5B[0x60 - 0x5B];
 } EnemySet;             /* 0x60 */
 
-typedef struct {
-    u8 unk0[0x280];
-    u8 players[4][3];     /* 0x280: per player (byte 1) the room it is in */
-    u8 unk28C[0x299 - 0x28C];
-    u8 factCount;         /* 0x299: facts collected (D_0048AEA9) */
-    u8 unk29A[0x2A0 - 0x29A];
-    u8 roomVariant[0x80]; /* 0x2A0: by room (gRoomVariant) */
-    u8 unk320[0x3A0 - 0x320];
-    struct {
-        u8 unk0[6];
-        u16 damageDivided;  /* 0x3A6 + 0xC * scenario: the targets (bits) whose damage is divided */
-        u8 unk8[4];
-    } scenario[170];    /* 0x3A0 */
-    u8 unkB98[8];
-    u16 areaA[0x80];    /* 0xBA0: by room */
-    u16 areaB[0x80];    /* 0xCA0 */
-    u16 type[2];        /* 0xDA0: each group's enemy type now (0xFFFF: none) */
-    u16 sub[2];         /* 0xDA4 */
-    u16 playerMotions;  /* 0xDA8: the player motion set loaded */
-    u16 unkDAA;
-    u16 prevType[2];    /* 0xDAC */
-    u16 modelA[0x80];   /* 0xDB0: by area */
-    u16 modelB[0x80];   /* 0xEB0 */
-    u32 flags[0x10];    /* 0xFB0 */
-#ifdef VERSION_F2
-    u8 unkFF0[0x12F6 - 0xFF0];
-#else
-    u8 unkFF0[0x11F2 - 0xFF0];
-#endif
-    u16 facts[1];       /* 0x11F2 (File 2: 0x12F6): the facts collected, factCount of them; the room is not proven */
-} SceneEnemies;
-
 /* The NPC models a scenario loads (0xFFFF: none). */
 typedef struct {
     u16 model;
@@ -203,7 +172,6 @@ typedef struct {
 extern NpcModel D_0048A010[][4];    /* per scenario */
 
 extern RoomEnemyKinds gRoomEnemyKinds;
-extern SceneEnemies D_0048AC10;
 
 /* A push on an enemy. */
 #pragma pack(2)

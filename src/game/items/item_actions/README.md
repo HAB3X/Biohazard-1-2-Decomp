@@ -54,7 +54,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `func_005C5A20` | Copies one of two language texts (by the item in the slot) into a shared buffer and returns it |
 | `Char_GetItemPlace` | Finds an item slot in the character's hand slots (0 to 3) or its pouch (0x80 and up); returns 0xFF when it is not there |
 | `func_005C6CD0` | Returns 1 |
-| `func_005C8220` | 1 when blocking test 7 applies to the actor, or when the item slot holds item 0x2CF4 and the bit of the actor's room (room + 0x40) is clear in D_0048AC10; ... |
+| `func_005C8220` | 1 when blocking test 7 applies to the actor, or when the item slot holds item 0x2CF4 and the bit of the actor's room (room + 0x40) is clear in gWorldState; ... |
 | `func_005C8A00` | Does nothing for this kind of actor |
 | `Item_RemoveFromRoomForActor` | Removes the object held in an item slot for an actor |
 | `remove_bank_item` | Takes an item out of one of a player's auxiliary banks: mode 0 only works for our own player and mode 1 only for the others (returns -1 otherwise) |

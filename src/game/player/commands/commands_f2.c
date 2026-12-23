@@ -150,7 +150,7 @@ void Npc_StepRestoreSavedPose(ActorSaved *a) {
 /* Clears the actor's transient command flag and resets its pad state so that no button reads as pressed.
    File 2 only. */
 void Player_CancelForReaction(DrawObjFull *o) {
-    *(u8 *)0x490108 = 0;
+    gWorldState.commandPending = 0;
     o->status &= ~0x1000;
     if (o->unkBD0) {
         o->unkBD0 = 0;

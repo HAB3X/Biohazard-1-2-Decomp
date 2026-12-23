@@ -1374,7 +1374,6 @@ typedef struct {
     u8 player;              /* 0x100 */
 } RotaryJob;
 
-#define SCENE_BITS ((u32 *)&D_0048AC10)
 extern u32 D_00477970[][0x10E0 / 4];
 extern u8 D_00470090[];
 u8 resolve_resource_byte_id_table32(u8 id);
@@ -1438,13 +1437,13 @@ void Job_RunDialLock(RotaryJob *job) {
         j->dial = 0;
         return;
     case 1:
-        if (SCENE_BITS[2] & 0x40) {
+        if (gWorldState.flags[2] & 0x40) {
             job->step = 3;
         }
         break;
     case 3:
         job->step = 4;
-        bits = SCENE_BITS[1];
+        bits = gWorldState.flags[1];
         if (bits & 1) {
             mode = 0;
         }
@@ -1547,7 +1546,7 @@ void Job_RunDialLock(RotaryJob *job) {
         HIDE_DIAL_MODEL(8);
         HIDE_DIAL_MODEL(9);
         HIDE_DIAL_MODEL(10);
-        if (SCENE_BITS[2] & 0x40) {
+        if (gWorldState.flags[2] & 0x40) {
             PlayerFlag_Put(0x46, 0, job->player);
             PlayerFlag_Put(0x47, 1, job->player);
         }
@@ -1640,7 +1639,7 @@ void Job_RunLightPuzzleB(GridJob *job) {
     if (D_00477970[gGamePlayerNo[0]][0] & 0x20000) {
         job->step = 7;
     }
-    if (SCENE_BITS[0x6F] & 0x8000) {
+    if (gWorldState.flags[0x6F] & 0x8000) {
         job->step = 0xC;
     }
     switch (job->step) {
@@ -1698,7 +1697,7 @@ void Job_RunLightPuzzleB(GridJob *job) {
         }
         return;
     case 2:
-        if (SCENE_BITS[2] & 0x4000) {
+        if (gWorldState.flags[2] & 0x4000) {
             job->step = 3;
             job->tick = 0;
         }
@@ -1834,7 +1833,7 @@ void Job_RunLightPuzzleB(GridJob *job) {
         job->tick = 0;
         job->col = 0;
         job->row = 0;
-        if (SCENE_BITS[2] & 0x4000) {
+        if (gWorldState.flags[2] & 0x4000) {
             PlayerFlag_Put(0x4E, 0, job->player);
             PlayerFlag_Put(0x4F, 1, job->player);
         }

@@ -284,26 +284,22 @@ void Actor_UpdateInvulnerable(ActorD *a) {
 void load_spawn_table_and_place_actors(s32 *table) {
     u8 i;
     ActorD *actor;
-    u8 *entry;
     SpawnPoint *spawn;
-    u8 *started;
 
     D_24AFC8 = table[0];
     flMemcpy(D_48EC70, &table[1], D_24AFC8 << 5);
     for (i = 0; (u32)i < gCharacterCount; i++) { /* match: the cast keeps the loop test on the unsigned count */
         actor = &gPlayers[i];
         if (actor->active != 0) {
-            entry = (u8 *)&D_0048AC10 + i * 3;
-            started = &entry[0x280];
-            if (entry[0x280] == 0 && (actor->unkBB8.word & 0x1F0) == 0) {
-                spawn = &D_48EC70[entry[0x282]];
+            if (gWorldState.players[i].placed == 0 && (actor->unkBB8.word & 0x1F0) == 0) {
+                spawn = &D_48EC70[gWorldState.players[i].point];
                 actor->pos[0] = spawn->x;
                 actor->pos[1] = spawn->y;
                 actor->pos[2] = spawn->z;
                 actor->rot[0] = 0;
                 actor->rot[1] = spawn->yaw;
                 actor->rot[2] = 0;
-                *started = 1;
+                gWorldState.players[i].placed = 1;
                 actor->unkBBC.word |= 1;
                 Char_ClearStart(actor);
             }

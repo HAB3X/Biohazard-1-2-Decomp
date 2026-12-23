@@ -24,6 +24,7 @@
 #include "capcom/model_2.h"
 #include "src/game/game_flow/room_change/game_phases.h"
 #include "engine_starting_up_types.h"
+#include "world_state.h"
 
 void release_char_motion_record(MotionSet *set);
 void release_motion_family0(void);
@@ -65,7 +66,6 @@ extern s16 gFreeNodeBlockCount;          /* free */
 
 extern Material gMaterials[0x258];
 extern u8 gMaterialInUse[0x258];    /* which of them are in use */
-extern u8 D_0048AC10[VER(0x1254, 0x1324)];
 void TexCache_FreeAll(void);
 void release_cached_models(void);
 void release_all_motion_cache_tokens(void);
@@ -273,11 +273,11 @@ void clr_shell_work(void) {
     release_scene_subsystems();
 }
 
-/* Clears the game's state (gGame) and the block at D_0048AC10.
+/* Clears the game's state (gGame) and the block at gWorldState.
    Both games. */
 void clear_two_scene_state_blocks(void) {
     memset(&gGame, 0, VER(sizeof(gGame), 0xD4));
-    memset(D_0048AC10, 0, sizeof(D_0048AC10));
+    memset(&gWorldState, 0, sizeof(gWorldState));
 }
 
 /* Clears the settings byte at offset 0xD.

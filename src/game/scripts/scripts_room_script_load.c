@@ -13,18 +13,6 @@
 #include "collection_f2.h"
 #include "room_model_turn.h"
 
-/* The scene's tables from the script: header entries 8-11 (lists ending with 0xFF; 10 and 11 start
-   with an enemy type each) and 14-15 (lists ending with 0xFFFF). */
-typedef struct {
-    u8 unk0[0x9A0];
-    u16 lists[4][0x80];     /* 0x9A0 */
-    u16 emType[2];          /* 0xDA0 */
-    u16 unkDA4[2];          /* 0xDA4 */
-    u8 unkDA8[8];
-    u16 lists2[2][0x80];    /* 0xDB0 */
-    u8 unkFB0[0x1254 - 0xFB0];
-} SceneData;
-
 /* The interpreter: runs thread t until an instruction yields (0x0A, 0x0D) or it sleeps. Each
    instruction is a word: the opcode in the low 24 bits, log2 of its length in words above. */
 typedef s32 (*ScriptOp)(u32 *args);
@@ -32,7 +20,6 @@ typedef s32 (*ScriptOp)(u32 *args);
 /* Without a script: the interpreter runs an empty one. */
 extern u8 D_0023AD18[];
 
-extern SceneData D_0048AC10;
 extern u8 D_0048A010[0x800];
 extern ScriptOp gScriptOpHandlers[];
 
@@ -141,14 +128,14 @@ void Script_LoadSceneTables(u32 *script) {
         p = (u16 *)script[k];
         if (k >= 0xA) {
             s32 m = k - 0xA;
-            D_0048AC10.emType[m] = p[0];
-            D_0048AC10.unkDA4[m] = p[1];
+            gWorldState.type[m] = p[0];
+            gWorldState.sub[m] = p[1];
             p += 2;
         }
         {
             s32 i = k - 8;
             for (j = 0; *p != 0xFF; j++) {
-                D_0048AC10.lists[i][j] = *p;
+                gWorldState.area[i][j] = *p;
                 p++;
             }
         }
@@ -158,7 +145,7 @@ void Script_LoadSceneTables(u32 *script) {
         s32 i = k - 0xE;
 
         for (j = 0; *q != 0xFFFF; j++) {
-            D_0048AC10.lists2[i][j] = *q;
+            gWorldState.model[i][j] = *q;
             q++;
         }
     }

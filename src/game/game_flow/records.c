@@ -11,6 +11,7 @@
 #include "shared_decls.h"
 #include "game_setup.h"
 #include "room_model_turn.h"
+#include "world_state.h"
 
 /* The scenario's record points (the "events" a room's table lists: conditions met once give
    points and a log entry with the time). */
@@ -21,7 +22,6 @@
 extern u8 D_0035D430[];         /* each event done */
 #ifdef VERSION_F2
 #endif
-extern u32 D_0048AC10[];        /* the scene flags */
 #ifdef VERSION_F2
 extern u8 D_0049010C[];      /* per player */
 #endif
@@ -60,7 +60,7 @@ s32 test_event_condition(RoomEvent *e, u8 cond) {
         }
         break;
     case 4:
-        if (BIT(D_0048AC10, e->arg[0])) {
+        if (BIT(gWorldState.flags, e->arg[0])) {
             return 1;
         }
         break;
@@ -97,7 +97,7 @@ s32 test_event_condition(RoomEvent *e, u8 cond) {
         }
         break;
     case 13:
-        if (BIT(D_0048AC10, e->arg[0]) && BIT(D_0048AC10, e->arg[1])) {
+        if (BIT(gWorldState.flags, e->arg[0]) && BIT(gWorldState.flags, e->arg[1])) {
             return 1;
         }
         break;

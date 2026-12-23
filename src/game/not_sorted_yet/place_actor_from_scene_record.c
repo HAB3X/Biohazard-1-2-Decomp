@@ -441,7 +441,7 @@ void Job_DropRoomModelByChance(CounterJob *job) {
         break;
     case 1:
         if (((Job *)job)->args[4] == 0xB) {
-            if (*(u32 *)0x48AD9C & 0x10000000) {
+            if (gWorldState.flags[0x63] & 0x10000000) {
                 r = random_number(1) % 16;
                 if (r == 1) {
                     job->step++;
@@ -455,7 +455,7 @@ void Job_DropRoomModelByChance(CounterJob *job) {
             }
         }
         if (((Job *)job)->args[4] == 0xC) {
-            if (*(u32 *)0x48AD9C & 0x40000000) {
+            if (gWorldState.flags[0x63] & 0x40000000) {
                 r = random_number(1) % 16;
                 if (r == 1) {
                     job->step++;
@@ -469,13 +469,13 @@ void Job_DropRoomModelByChance(CounterJob *job) {
         }
         break;
     case 2:
-        if (*(u32 *)0x48AD9C & 0x20000000) {
+        if (gWorldState.flags[0x63] & 0x20000000) {
             job->step++;
             e = Effect_Spawn(NULL, D_006D5F00, 2, 0x61, 0, 0x1A1D3, Effect_UpdateSimple);
             if (e != NULL) {
                 Effect_SetTint(e, D_00239D64, D_00239CF0, D_00239D7C);
             }
-        } else if (*(u32 *)0x48AD9C & 0x80000000) {
+        } else if (gWorldState.flags[0x63] & 0x80000000) {
             job->step++;
             e = Effect_Spawn(NULL, D_006D5F0C, 2, 0x61, 0, 0x1A1D3, Effect_UpdateSimple);
             if (e != NULL) {

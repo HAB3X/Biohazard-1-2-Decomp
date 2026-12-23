@@ -1423,28 +1423,23 @@ void Actor_VariantSoundAtFrame(s32 frame, ActorF2 *a, s32 base, s32 count, f32 s
    File 2 only. */
 void Session_ReleaseGoneSlots(void) {
     s32 i;
-    u8 *claim;
-    u8 *slot;
 
     if (is_session_submode_1_or_2() != 0 && is_session_up() != 0) {
         if (is_session_offline() == 1) {
             for (i = 0; i < 16; i++) {
-                claim = (u8 *)&D_0048AC10 + i;
-                slot = claim + 0x210;
-                if (claim[0x210] != 0xFF && Char_IsOutOfGame((ActorF2 *)(gPlayers + claim[0x210] * 0x1100), 0) != 0) {
-                    *slot = 0xFF;
-                    *(s16 *)((u8 *)&D_0048AC10 + i * 2 + 0x240) = -1;
+                if (gWorldState.claimHolder[i] != 0xFF
+                    && Char_IsOutOfGame((ActorF2 *)(gPlayers + gWorldState.claimHolder[i] * 0x1100), 0) != 0) {
+                    gWorldState.claimHolder[i] = 0xFF;
+                    gWorldState.claimStamp[i] = -1;
                     route_claim_slot_owner_timer_update(i, 0xFF, 0, -1);
                 }
             }
             return;
         }
         for (i = 0; i < 16; i++) {
-            claim = (u8 *)&D_0048AC10 + i;
-            slot = claim + 0x210;
-            if (claim[0x210] != 0xFF && is_player_in_session(claim[0x210]) == 0) {
-                *slot = 0xFF;
-                *(s16 *)((u8 *)&D_0048AC10 + i * 2 + 0x240) = -1;
+            if (gWorldState.claimHolder[i] != 0xFF && is_player_in_session(gWorldState.claimHolder[i]) == 0) {
+                gWorldState.claimHolder[i] = 0xFF;
+                gWorldState.claimStamp[i] = -1;
                 route_claim_slot_owner_timer_update(i, 0xFF, 0, -1);
             }
         }

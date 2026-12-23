@@ -3,8 +3,8 @@
 #define RESULTS_F2_DECLS_H
 
 #include "common.h"
+#include "world_state.h"
 
-extern u16 D_0048AC10[];
 extern s32 gCharacterCount;
 void set_active_font_draw_order(s32 z);
 char *func_001C1EC0(s32 chapter);

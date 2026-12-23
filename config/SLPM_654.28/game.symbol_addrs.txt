@@ -86,7 +86,7 @@ Scr_IfFlagAB = 0x0065F910; // type:func
 EvFlag_Set = 0x00540370; // type:func
 // src: BEHAVIOUR clears bit n of the event flags D_0048AD90
 EvFlag_Clear = 0x005403A0; // type:func
-// src: BEHAVIOUR clears bit n of a player flag block D_0048AC10
+// src: BEHAVIOUR clears bit n of a player flag block gWorldState
 PlayerFlag_Clear = 0x00540550; // type:func
 // src: BEHAVIOUR sets or clears a player flag
 PlayerFlag_Put = 0x005405F0; // type:func
@@ -644,7 +644,7 @@ RoomCam_ChooseAndUpdate = 0x0058E7B0; // type:func
 EvFlag_PutAsOurs = 0x005403E0; // type:func
 // src: BEHAVIOUR sets or clears an event flag and sends the owner byte of the scenario, as EvFlag_PutAsOurs sends ours
 EvFlag_PutAsScenario = 0x00540450; // type:func
-// src: BEHAVIOUR sets bit n of a player flag block D_0048AC10 (descriptive name)
+// src: BEHAVIOUR sets bit n of a player flag block gWorldState (descriptive name)
 PlayerFlag_Set = 0x005404B0; // type:func
 // src: BEHAVIOUR the grid 0 cells a segment crosses (descriptive name)
 Coll_Grid0CellsOnSegment = 0x00549610; // type:func
@@ -9148,3 +9148,5 @@ Effect_SpawnCeilingDebris = 0x005AF150; // type:func
 Msg_ReadEventFile = 0x005C08C0; // type:func
 // src: BEHAVIOUR answers a hit on the alpha hunter (AlphaHunter_Update calls it while a hit is pending), like Crow_TakeHit
 AlphaHunter_TakeHit = 0x005E31F0; // type:func
+// src: BEHAVIOUR the scenario's world state (include/world_state.h WorldState, one layout per game, sized 0x1254 / 0x1324): flag banks, claims, the players' places, room variants and states, the enemy groups' areas, types and models, who set each event flag, the files found; clear_two_scene_state_blocks clears it with gGame, the suspend save keeps its first 0xC0 bytes (layouts2)
+gWorldState = 0x0048AC10;

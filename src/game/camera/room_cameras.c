@@ -624,9 +624,9 @@ void RoomCam_ChooseAndUpdate(void) {
     c = &t->cams[sel];
     for (k = 0; k < 4; k++) {
         if (c->switches & (1 << k)) {
-            D_0048AC10[0x290 + k] = 1;
+            gWorldState.cameraSwitch[k] = 1;
         } else {
-            D_0048AC10[0x290 + k] = 0;
+            gWorldState.cameraSwitch[k] = 0;
         }
     }
     switch (c->type) {

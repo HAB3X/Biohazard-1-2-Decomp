@@ -57,7 +57,7 @@ extern s32 D_003AEF6C[];
 extern u8 D_00476DC5[];   /* per player */
 extern s32 gScriptGlobalMask[];
 extern u8 D_0048AEA0[];
-extern u8 D_0048AEA9[];   /* (in D_0048AC10) how many of ids are set */
+extern u8 D_0048AEA9[];   /* (in gWorldState) how many of ids are set */
 extern u8 gRoomVariant[];
 extern u16 gRoomState[][6];   /* per room: [0] open, [1] seen, [2] locked, [3] ..., [5] ... */
 extern u32 gEnemyGroupsGone[];

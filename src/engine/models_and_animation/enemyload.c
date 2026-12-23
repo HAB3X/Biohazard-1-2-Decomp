@@ -884,7 +884,7 @@ void reconcile_enemy_asset_caches(void) {
     collect_enemy_cache_ids(models, texs, (u16 *)motions);
     if (gGame.msgPlaying != 1) {
         for (g = 0; g < 2; g++) {
-            if (D_0048AC10.type[g] == 0xFFFF) {
+            if (gWorldState.type[g] == 0xFFFF) {
                 continue;
             }
             for (i = 0; i < 32; i++) {
@@ -892,7 +892,7 @@ void reconcile_enemy_asset_caches(void) {
                 if (k == -1) {
                     continue;
                 }
-                d = &gThingKinds[D_0048AC10.type[g]].defs[k];
+                d = &gThingKinds[gWorldState.type[g]].defs[k];
                 for (j = 0; j < 16; j++) {
                     if (d->model == models[j]) {
                         models[j] = 0xFFFF;
@@ -908,7 +908,7 @@ void reconcile_enemy_asset_caches(void) {
             }
         }
         for (g = 0; g < 2; g++) {
-            type = D_0048AC10.type[g];
+            type = gWorldState.type[g];
             if (type == 0xFFFF) {
                 continue;
             }
@@ -946,7 +946,7 @@ void reconcile_enemy_asset_caches(void) {
         set_current_asset_registry_key(0x1200);
         set_model_load_render_state();
         for (g = 0; g < 2; g++) {
-            type = D_0048AC10.type[g];
+            type = gWorldState.type[g];
             if (type == 0xFFFF) {
                 continue;
             }
@@ -960,11 +960,11 @@ void reconcile_enemy_asset_caches(void) {
             }
         }
         for (g = 0; g < 2; g++) {
-            type = D_0048AC10.type[g];
+            type = gWorldState.type[g];
             if (type == 0xFFFF) {
                 continue;
             }
-            sub = D_0048AC10.sub[g];
+            sub = gWorldState.sub[g];
             for (i = 0; i < 32; i++) {
                 k = gRoomEnemyKinds.models[g][i];
                 if (k != -1) {

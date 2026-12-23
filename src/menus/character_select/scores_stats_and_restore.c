@@ -264,7 +264,7 @@ typedef struct {
     u16 unk8;
     u8 unkA;
     u8 unkB;            /* players */
-    u8 unkC[0xC0];      /* 0x000C: D_0048AC10 */
+    u8 unkC[0xC0];      /* 0x000C: gWorldState */
     u8 unkCC[0xC0];     /* 0x00CC: D_0048ACD0 */
     u8 unk18C[0x40];    /* 0x018C: gEventFlags */
     u8 unk1CC[0x40];    /* 0x01CC: gGlobalFlags */
@@ -555,7 +555,7 @@ void Results_AddToSystemSave(u8 file) {
             FROM_0_TO(save->file[file].unk1CD0[gPlayers[gGame.playerNo].unkB98], 9999);
     }
     for (i = 0; i < D_0048AEA9[0]; i++) {
-        gSystemSave.unk24[0][D_0048AC10.facts[i] / 32] |= 1 << (D_0048AC10.facts[i] % 32);
+        gSystemSave.unk24[0][gWorldState.files[i] / 32] |= 1 << (gWorldState.files[i] % 32);
     }
     gSystemSave.itemBits[scn][0] |= rec->found[0];
     gSystemSave.itemBits[scn][1] |= rec->found[1];
@@ -1251,7 +1251,7 @@ void restore_saved_players(void) {
     gGame.unkC6 = gSuspendedGame.unkA;
     gGame.unkBF = gSuspendedGame.unkB;
     gCharacterCount = gGame.unkBF;
-    memcpy(&D_0048AC10, gSuspendedGame.unkC, 0xC0);
+    memcpy(&gWorldState, gSuspendedGame.unkC, 0xC0);
     memcpy(D_0048ACD0, gSuspendedGame.unkCC, 0xC0);
     memcpy(gEventFlags, gSuspendedGame.unk18C, 0x40);
     memcpy(gGlobalFlags, gSuspendedGame.unk1CC, 0x40);
@@ -1288,7 +1288,7 @@ void restore_saved_world(void) {
     SavedItem *si;
     SavedDoor *sd;
 
-    memcpy(&D_0048AC10, gSuspendedGame.unkC, 0xC0);
+    memcpy(&gWorldState, gSuspendedGame.unkC, 0xC0);
     memcpy(D_0048ACD0, gSuspendedGame.unkCC, 0xC0);
     memcpy(gEventFlags, gSuspendedGame.unk18C, 0x40);
     memcpy(gGlobalFlags, gSuspendedGame.unk1CC, 0x40);
@@ -1578,7 +1578,7 @@ void capture_game_state(void) {
     gSuspendedGame.time = gGame.playFrames;
     gSuspendedGame.unkA = gGame.unkC6;
     gSuspendedGame.unkB = gGame.unkBF;
-    memcpy(gSuspendedGame.unkC, &D_0048AC10, 0xC0);
+    memcpy(gSuspendedGame.unkC, &gWorldState, 0xC0);
     memcpy(gSuspendedGame.unkCC, D_0048ACD0, 0xC0);
     memcpy(gSuspendedGame.unk18C, gEventFlags, 0x40);
     memcpy(gSuspendedGame.unk1CC, gGlobalFlags, 0x40);

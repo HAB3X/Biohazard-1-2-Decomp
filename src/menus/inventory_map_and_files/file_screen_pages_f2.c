@@ -239,7 +239,7 @@ void draw_special_item_list_page(void) {
                     draw_text_at_cursor((char *)copy_file_title_text(i));
                 } else {
                     /* match: the address is D_00491166[i]; by that name one instruction differs */
-                    draw_text_at_cursor((char *)copy_file_title_text(*(u16 *)((u8 *)&D_0048AC10 + (i << 1) + 0x12F6)));
+                    draw_text_at_cursor((char *)copy_file_title_text(gWorldState.files[i]));
                 }
                 if (k == gUiScreen->row) {
                     for (j = 0; j < 3; j++) {
