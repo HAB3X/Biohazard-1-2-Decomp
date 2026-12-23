@@ -806,9 +806,9 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `func_0063A420` | Clears flag 0x08000000 of the actor |
 | `func_0063AAE0` | Clears a player's frame count at 0xD2C |
 | `Actor_FindByNumber` | Finds an actor by its number: 0xFF is none, 0x80 to 0x87 the players, from 0x88 the actors Npc_FindInUseByModel finds, and below 0x80 the thing of that enemy ... |
-| `func_00648FB0` | Plays an item-use motion: uses the item at the event frame and advances the motion; when the track ends the actor moves on to the next step if the item is at ... |
-| `func_006490D0` | Plays an item-use motion: uses the item at the event frame and advances the motion; when the track ends the actor moves on to the next step if the item is at ... |
-| `func_006491F0` | Plays an item-use motion: uses the item at the event frame and advances the motion; when the track ends the actor moves on to the next step if the item is at ... |
+| `Char_LoadWhileHeld` | Plays an item-use motion: uses the item at the event frame and advances the motion; when the track ends the actor moves on to the next step if the item is at ... |
+| `Char_LoadWhileHeldB` | Plays an item-use motion: uses the item at the event frame and advances the motion; when the track ends the actor moves on to the next step if the item is at ... |
+| `Char_LoadWhileHeldC` | Plays an item-use motion: uses the item at the event frame and advances the motion; when the track ends the actor moves on to the next step if the item is at ... |
 | `func_006538F0` | Hides the actor and sets its byte at 0xC9E |
 | `func_00653E60` | Hides the actor and sets its byte at 0xC9E |
 | `Enemy_ChangeAction` | Saves the actor's action and step, starts the given ones with their timers (func_00659200) and sets its message number (0xC54) to 1 |
@@ -1389,6 +1389,13 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 |---|---|
 | `Job_RollRoomPairFlags` | Job: rolls this game's random flags |
 | `Job_AskThenRecoverPlayer` | args[1] is the question |
+
+### [reload_steps.c](reload_steps.c)
+
+| Function | What it does |
+|---|---|
+| `Char_StepCombineItems` | Loads one item with another, both picked on the item screen (loadItem, loadWith; action 1, step 0x40) |
+| `Char_StepReload` | Loads the weapon in hand (action 1, steps 0x38, 0x3E and 0x3F) from what the character carries: a whole magazine if it has one, else round by round, with the ... |
 
 ### [scripted_actor_motion.c](scripted_actor_motion.c)
 

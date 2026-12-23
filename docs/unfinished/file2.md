@@ -1,6 +1,6 @@
 # File 2: functions that are left
 
-1,115 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+1,113 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -891,9 +891,7 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `func_00608D70` | `game` 00608D70 | 489 | [shoulder_partner.c](../../src/game/player/shoulder_partner.c) | Calls Char\_GetLinked, Char\_TakeMotionChange, Char\_SaveStart |
 | `func_0061BC80` | `game` 0061BC80 | 493 | [held_and_dragged_f2.c](../../src/game/player/held_and_dragged_f2.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Char\_StartMotion |
 | `Char_UpdateHeadLook` | `game` 00635270 | 883 | [the other game's C](../../src/game/player/player.c#L342) | Where the head looks (mode, from the caller; forced to 0 while hurt (0xBA0 0x8038), and on motions with 0x211 bits 0x18 it is taken as already done): 0 back to the motion's own turn, 1 at the nearest ... |
-| `func_0064A8A0` | `game` 0064A8A0 | 1,098 | [player_32_f2.c](../../src/game/player/player_32_f2.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Char\_StartMotion |
 | `func_0065DE20` | `game` 0065DE20 | 1,359 | [send_char_update.c](../../src/game/player/send_char_update.c) | Calls Npc\_FindInUseByModel, get\_actor\_d90\_unsigned\_halfword, Actor\_StartPushTo |
-| `func_00649310` | `game` 00649310 | 1,378 | [player_32_f2.c](../../src/game/player/player_32_f2.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Char\_StartMotion |
 
 ## Game: rooms
 

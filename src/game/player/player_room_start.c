@@ -338,7 +338,7 @@ void Players_Update(void) {
         p->status &= 0xFBFF77FF;
         p->flags &= ~0x40;
         p->castsShadow = 1;
-        p->unkCAA[3] = 0;
+        p->loadShown = 0;
         p->unkFAB = 0;
         if (p->noHitTimer == 0xFF) {
             p->noHitTimer = 0;

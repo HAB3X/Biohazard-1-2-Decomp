@@ -4535,10 +4535,6 @@ advance_item_use_motion_b = 0x00642540; // type:func
 // src: COMMUNITY unverified community label (probable)
 advance_item_use_motion_c = 0x00642660; // type:func
 // src: COMMUNITY unverified community label (probable)
-actor_action_one_states38_3e_3f_resource_quantity_transition_candidate = 0x00642780; // type:func
-// src: COMMUNITY unverified community label (probable)
-actor_action_one_state40_explicit_resource_pair_transition_candidate = 0x00643B50; // type:func
-// src: COMMUNITY unverified community label (probable)
 actor_action_one_states48_49_direct = 0x00644AD0; // type:func guess
 // src: COMMUNITY unverified community label (probable)
 actor_action_one_step4a_motion1010_hold = 0x00644C30; // type:func guess
@@ -9457,3 +9453,7 @@ Char_ChoosePushStep = 0x006321D0; // type:func
 get_shorter_turn_direction = 0x00346EF0;
 // src: BEHAVIOUR what a character with a partner on its shoulder does by the controls
 Char_SteerPair = 0x005F61C0; // type:func
+// src: BEHAVIOUR loads the weapon in hand from what the character carries, by the kind of weapon
+Char_StepReload = 0x00642780; // type:func
+// src: BEHAVIOUR loads one item with another, both picked on the item screen
+Char_StepCombineItems = 0x00643B50; // type:func

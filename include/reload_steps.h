@@ -1,0 +1,33 @@
+/* BOTH GAMES | include > reload_steps.h */
+#ifndef RELOAD_STEPS_H
+#define RELOAD_STEPS_H
+
+#include "common.h"
+#include "object.h"
+#include "item.h"
+
+extern u16 gRoomItemId[][30];
+extern s16 gRoomItemCount[][0x1E];
+extern u32 gWeapons[][0x11];
+extern u8 D_00389744[];
+extern u8 D_006E5945[];
+extern s16 D_006F17B8[][16];
+
+#ifdef VERSION_F2
+#define advance_item_use_phase_a Char_LoadWhileHeld
+#define advance_item_use_motion_b Char_LoadWhileHeldB
+#define advance_item_use_motion_c Char_LoadWhileHeldC
+#endif
+
+s32 Char_TakeMotionChange(DrawObjFull *o);
+s8 Char_UseItem(DrawObjFull *o, u8 mode, u8 item, u8 other, u8 holder);
+ItemInfo *ItemSlot_GetInfo(u8 i);
+ItemObj *ItemSlot_ShowInHand(u8 i);
+s16 Char_GetHeldWeaponKind(DrawObjFull *o);
+u8 Char_FindItemPlaceForUse(DrawObjFull *o, s32 slot, s32 kind);
+s32 Motion_PassesFrame(DrawObjFull *o, u8 layer, f32 frame, f32 speed);
+void advance_item_use_phase_a(DrawObjFull *o, ItemSlot *it, u8 nextAct);
+void advance_item_use_motion_b(DrawObjFull *o, ItemSlot *it, u8 nextAct);
+void advance_item_use_motion_c(DrawObjFull *o, ItemSlot *it, u8 nextAct);
+
+#endif

@@ -104,8 +104,8 @@ void Char_SendUpdate(DrawObjFull *o, u8 kind) {
                 m.u.state.unkCB0 = o->unkCB0;
                 m.u.state.aimPitch = o->aimPitch;
                 m.u.state.unkCDC = o->unkCDC;
-                m.u.state.unkCAA[0] = o->unkCAA[0];
-                m.u.state.unkCAA[1] = o->unkCAA[1];
+                m.u.state.unkCAA[0] = o->loadItem;
+                m.u.state.unkCAA[1] = o->loadWith;
                 m.u.state.chance = o->f2_unkBD3[0];
 #else
                 m.u.state.room = o->room;
@@ -123,8 +123,8 @@ void Char_SendUpdate(DrawObjFull *o, u8 kind) {
                 m.u.state.aimPitchAdd = o->aimPitchAdd;
                 m.u.state.unkCDC = o->unkCDC;
                 m.u.state.virusBand = Player_GetVirusBandLocal();
-                m.u.state.unkCAA[0] = o->unkCAA[0];
-                m.u.state.unkCAA[1] = o->unkCAA[1];
+                m.u.state.unkCAA[0] = o->loadItem;
+                m.u.state.unkCAA[1] = o->loadWith;
 #endif
                 if (o->flags & 0x20000000) {
                     m.u.state.flag29 = 1;
@@ -294,8 +294,8 @@ void Char_SendUpdate(DrawObjFull *o, u8 kind) {
                 pri = 4;
                 m.kind = kind;
                 m.len = VER(0x10, 0xC);
-                m.u.carry.unkCAA[0] = o->unkCAA[0];
-                m.u.carry.unkCAA[1] = o->unkCAA[1];
+                m.u.carry.unkCAA[0] = o->loadItem;
+                m.u.carry.unkCAA[1] = o->loadWith;
                 flMemcpy(m.u.carry.items, o->items, 4);
                 break;
             case 11:

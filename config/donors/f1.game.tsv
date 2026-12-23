@@ -1462,20 +1462,20 @@ f1	game	actor_action_one_state3a_contact_bounded_root_compensation_candidate	261
 f1	game	actor_action_one_state3a_contact_bounded_root_compensation_candidate	261	twin	2	f2:game:Player_LiftRecover	0.33	shape 0.28 (140 instructions); calls 0.42; consts 1.00
 f1	game	actor_action_one_state3a_contact_bounded_root_compensation_candidate	261	twin	3	f1:game:align_scripted_target_wait_then_move	0.26	shape 0.19 (141 instructions); calls 0.34; consts 1.00
 f1	game	actor_action_one_state3a_contact_bounded_root_compensation_candidate	261	other game	1	f2:game:actor_action_one_state3a_contact_bounded_root_compensation_candidate (not C)	1.10	shape 1.00 (261 instructions); calls 1.00; consts 1.00; same name
-f1	game	actor_action_one_state40_explicit_resource_pair_transition_candidate	991	MH	1	MH1 mh1-xbox/src/lobby/f/lb_npc.c:npcMvTOPL	0.08	shape 0.17 (508/547 instructions)
-f1	game	actor_action_one_state40_explicit_resource_pair_transition_candidate	991	MH	2	MH1 mh1-xbox/src/lobby/lb/lbnpc_nm.c:npcMvTOPL	0.08	shape 0.17 (508/547 instructions)
-f1	game	actor_action_one_state40_explicit_resource_pair_transition_candidate	991	MH	3	MH1 mh1-xbox/src/main/hit/hit.c:hit_mark_set_new	0.08	shape 0.16 (523/553 instructions)
-f1	game	actor_action_one_state40_explicit_resource_pair_transition_candidate	991	MH	4	MH1 mh1-xbox/src/main/hit/hit_nm.c:hit_mark_set_new	0.08	shape 0.16 (523/553 instructions)
-f1	game	actor_action_one_state40_explicit_resource_pair_transition_candidate	991	MH	5	MH2 mh2-decomp/src/lobby/npc_scenes.c:NpcScene_RunNpc	0.07	shape 0.14 (648/671 instructions)
-f1	game	actor_action_one_state40_explicit_resource_pair_transition_candidate	991	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_00483560_2.c:func_004844D0	0.04	shape 0.09 (274/289 instructions)
-f1	game	actor_action_one_state40_explicit_resource_pair_transition_candidate	991	Capcom	2	DMC3 dmc3-decomp/src/game/scene/SceneGame.c:func_0022D000	0.04	shape 0.08 (321/336 instructions)
-f1	game	actor_action_one_state40_explicit_resource_pair_transition_candidate	991	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_001AD100_2.c:func_001AD4B0	0.04	shape 0.08 (230/255 instructions)
-f1	game	actor_action_one_state40_explicit_resource_pair_transition_candidate	991	Capcom	4	DMC3 dmc3-decomp/src/game/ui/UIDMemoryCard.c:func_004E5F90	0.04	shape 0.08 (183/187 instructions)
-f1	game	actor_action_one_state40_explicit_resource_pair_transition_candidate	991	Capcom	5	DMC3 dmc3-decomp/src/game/enemy/Em032.c:func_003C7C30	0.03	shape 0.07 (194/227 instructions)
-f1	game	actor_action_one_state40_explicit_resource_pair_transition_candidate	991	twin	1	f1:game:Char_StepMultiShot	0.20	shape 0.13 (341 instructions); calls 0.62; consts 0.08
-f1	game	actor_action_one_state40_explicit_resource_pair_transition_candidate	991	twin	2	f1:game:Char_StepStyleShot	0.19	shape 0.17 (473 instructions); calls 0.49; consts 0.08
-f1	game	actor_action_one_state40_explicit_resource_pair_transition_candidate	991	twin	3	f1:game:Char_StepReleasePair	0.18	shape 0.16 (225 instructions); calls 0.49; consts 0.08
-f1	game	actor_action_one_state40_explicit_resource_pair_transition_candidate	991	other game	1	f2:game:func_0064A8A0 (not C)	0.77	shape 0.94 (1098 instructions); calls 1.00; consts 1.00
+f1	game	Char_StepCombineItems	991	MH	1	MH1 mh1-xbox/src/lobby/f/lb_npc.c:npcMvTOPL	0.08	shape 0.17 (508/547 instructions)
+f1	game	Char_StepCombineItems	991	MH	2	MH1 mh1-xbox/src/lobby/lb/lbnpc_nm.c:npcMvTOPL	0.08	shape 0.17 (508/547 instructions)
+f1	game	Char_StepCombineItems	991	MH	3	MH1 mh1-xbox/src/main/hit/hit.c:hit_mark_set_new	0.08	shape 0.16 (523/553 instructions)
+f1	game	Char_StepCombineItems	991	MH	4	MH1 mh1-xbox/src/main/hit/hit_nm.c:hit_mark_set_new	0.08	shape 0.16 (523/553 instructions)
+f1	game	Char_StepCombineItems	991	MH	5	MH2 mh2-decomp/src/lobby/npc_scenes.c:NpcScene_RunNpc	0.07	shape 0.14 (648/671 instructions)
+f1	game	Char_StepCombineItems	991	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_00483560_2.c:func_004844D0	0.04	shape 0.09 (274/289 instructions)
+f1	game	Char_StepCombineItems	991	Capcom	2	DMC3 dmc3-decomp/src/game/scene/SceneGame.c:func_0022D000	0.04	shape 0.08 (321/336 instructions)
+f1	game	Char_StepCombineItems	991	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_001AD100_2.c:func_001AD4B0	0.04	shape 0.08 (230/255 instructions)
+f1	game	Char_StepCombineItems	991	Capcom	4	DMC3 dmc3-decomp/src/game/ui/UIDMemoryCard.c:func_004E5F90	0.04	shape 0.08 (183/187 instructions)
+f1	game	Char_StepCombineItems	991	Capcom	5	DMC3 dmc3-decomp/src/game/enemy/Em032.c:func_003C7C30	0.03	shape 0.07 (194/227 instructions)
+f1	game	Char_StepCombineItems	991	twin	1	f1:game:Char_StepMultiShot	0.20	shape 0.13 (341 instructions); calls 0.62; consts 0.08
+f1	game	Char_StepCombineItems	991	twin	2	f1:game:Char_StepStyleShot	0.19	shape 0.17 (473 instructions); calls 0.49; consts 0.08
+f1	game	Char_StepCombineItems	991	twin	3	f1:game:Char_StepReleasePair	0.18	shape 0.16 (225 instructions); calls 0.49; consts 0.08
+f1	game	Char_StepCombineItems	991	other game	1	f2:game:func_0064A8A0 (not C)	0.77	shape 0.94 (1098 instructions); calls 1.00; consts 1.00
 f1	game	actor_action_one_state5f_anchor_motion_and_model_root_compensation_candidate	290	MH	1	MH1 mh1-xbox/src/game/eft/eft14.c:eft14_m00	0.07	shape 0.12 (631/656 instructions); calls 0.05
 f1	game	actor_action_one_state5f_anchor_motion_and_model_root_compensation_candidate	290	MH	2	MH1 mh1-xbox/src/game/shell/shell06_nm.c:shell06_move_sub	0.07	shape 0.12 (749/783 instructions); calls 0.05
 f1	game	actor_action_one_state5f_anchor_motion_and_model_root_compensation_candidate	290	MH	3	MH1 mh1-xbox/src/game/shell/shell06_r01.c:shell06_move_sub	0.07	shape 0.12 (749/783 instructions); calls 0.05
@@ -1518,20 +1518,20 @@ f1	game	actor_action_one_states35_5e_63_height_cycles_and_exit_candidate	285	twi
 f1	game	actor_action_one_states35_5e_63_height_cycles_and_exit_candidate	285	twin	2	f2:game:play_visual37_descriptorf6	0.36	shape 0.35 (105 instructions); calls 0.83; consts 0.20
 f1	game	actor_action_one_states35_5e_63_height_cycles_and_exit_candidate	285	twin	3	f2:game:Player_DuckOrCrouchReact	0.36	shape 0.34 (158 instructions); calls 0.83; consts 0.20
 f1	game	actor_action_one_states35_5e_63_height_cycles_and_exit_candidate	285	other game	1	f2:game:f2_func_006482D0 (not C)	0.66	shape 0.71 (318 instructions); calls 1.00; consts 1.00
-f1	game	actor_action_one_states38_3e_3f_resource_quantity_transition_candidate	1268	MH	1	MH1 mh1-xbox/src/lobby/f/lb_npc.c:npcMvTOPL	0.09	shape 0.18 (508/547 instructions)
-f1	game	actor_action_one_states38_3e_3f_resource_quantity_transition_candidate	1268	MH	2	MH1 mh1-xbox/src/lobby/lb/lbnpc_nm.c:npcMvTOPL	0.09	shape 0.18 (508/547 instructions)
-f1	game	actor_action_one_states38_3e_3f_resource_quantity_transition_candidate	1268	MH	3	MH2 mh2-decomp/src/lobby/npc_scenes.c:NpcScene_RunNpc	0.08	shape 0.16 (648/671 instructions)
-f1	game	actor_action_one_states38_3e_3f_resource_quantity_transition_candidate	1268	MH	4	MH1 mh1-xbox/src/main/hit/hit.c:hit_mark_set_new	0.08	shape 0.16 (523/553 instructions)
-f1	game	actor_action_one_states38_3e_3f_resource_quantity_transition_candidate	1268	MH	5	MH1 mh1-xbox/src/main/hit/hit_nm.c:hit_mark_set_new	0.08	shape 0.16 (523/553 instructions)
-f1	game	actor_action_one_states38_3e_3f_resource_quantity_transition_candidate	1268	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_001AD100_2.c:func_001AD4B0	0.05	shape 0.09 (230/255 instructions); consts 0.03
-f1	game	actor_action_one_states38_3e_3f_resource_quantity_transition_candidate	1268	Capcom	2	DMC3 dmc3-decomp/src/game/unsorted/unit_00253870.c:func_0026D290	0.04	shape 0.08 (451/475 instructions)
-f1	game	actor_action_one_states38_3e_3f_resource_quantity_transition_candidate	1268	Capcom	3	DMC3 dmc3-decomp/src/game/enemy/Em032.c:func_003C7C30	0.04	shape 0.08 (194/227 instructions)
-f1	game	actor_action_one_states38_3e_3f_resource_quantity_transition_candidate	1268	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_00483560_2.c:func_004844D0	0.04	shape 0.07 (274/289 instructions)
-f1	game	actor_action_one_states38_3e_3f_resource_quantity_transition_candidate	1268	Capcom	5	DMC3 dmc3-decomp/src/game/SpreadBone_2.c:func_002C6920	0.04	shape 0.07 (135/139 instructions)
-f1	game	actor_action_one_states38_3e_3f_resource_quantity_transition_candidate	1268	twin	1	f1:game:Char_StepTakeInHand	0.15	shape 0.12 (182 instructions); calls 0.37; consts 0.13
-f1	game	actor_action_one_states38_3e_3f_resource_quantity_transition_candidate	1268	twin	2	f1:game:Char_StepStyleShot	0.14	shape 0.18 (473 instructions); calls 0.20; consts 0.07
-f1	game	actor_action_one_states38_3e_3f_resource_quantity_transition_candidate	1268	twin	3	f2:game:Char_StepUseItem	0.13	shape 0.14 (193 instructions); calls 0.26; consts 0.07
-f1	game	actor_action_one_states38_3e_3f_resource_quantity_transition_candidate	1268	other game	1	f2:game:func_00649310 (not C)	0.71	shape 0.96 (1378 instructions); calls 0.68; consts 1.00
+f1	game	Char_StepReload	1268	MH	1	MH1 mh1-xbox/src/lobby/f/lb_npc.c:npcMvTOPL	0.09	shape 0.18 (508/547 instructions)
+f1	game	Char_StepReload	1268	MH	2	MH1 mh1-xbox/src/lobby/lb/lbnpc_nm.c:npcMvTOPL	0.09	shape 0.18 (508/547 instructions)
+f1	game	Char_StepReload	1268	MH	3	MH2 mh2-decomp/src/lobby/npc_scenes.c:NpcScene_RunNpc	0.08	shape 0.16 (648/671 instructions)
+f1	game	Char_StepReload	1268	MH	4	MH1 mh1-xbox/src/main/hit/hit.c:hit_mark_set_new	0.08	shape 0.16 (523/553 instructions)
+f1	game	Char_StepReload	1268	MH	5	MH1 mh1-xbox/src/main/hit/hit_nm.c:hit_mark_set_new	0.08	shape 0.16 (523/553 instructions)
+f1	game	Char_StepReload	1268	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_001AD100_2.c:func_001AD4B0	0.05	shape 0.09 (230/255 instructions); consts 0.03
+f1	game	Char_StepReload	1268	Capcom	2	DMC3 dmc3-decomp/src/game/unsorted/unit_00253870.c:func_0026D290	0.04	shape 0.08 (451/475 instructions)
+f1	game	Char_StepReload	1268	Capcom	3	DMC3 dmc3-decomp/src/game/enemy/Em032.c:func_003C7C30	0.04	shape 0.08 (194/227 instructions)
+f1	game	Char_StepReload	1268	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_00483560_2.c:func_004844D0	0.04	shape 0.07 (274/289 instructions)
+f1	game	Char_StepReload	1268	Capcom	5	DMC3 dmc3-decomp/src/game/SpreadBone_2.c:func_002C6920	0.04	shape 0.07 (135/139 instructions)
+f1	game	Char_StepReload	1268	twin	1	f1:game:Char_StepTakeInHand	0.15	shape 0.12 (182 instructions); calls 0.37; consts 0.13
+f1	game	Char_StepReload	1268	twin	2	f1:game:Char_StepStyleShot	0.14	shape 0.18 (473 instructions); calls 0.20; consts 0.07
+f1	game	Char_StepReload	1268	twin	3	f2:game:Char_StepUseItem	0.13	shape 0.14 (193 instructions); calls 0.26; consts 0.07
+f1	game	Char_StepReload	1268	other game	1	f2:game:func_00649310 (not C)	0.71	shape 0.96 (1378 instructions); calls 0.68; consts 1.00
 f1	game	actor_action_one_states43_66_offset_motion2021_recovery_candidate	253	MH	1	MH2 mh2-decomp/src/sub_main/field_objects.c:ThrownObj_SpotPos	0.06	shape 0.13 (116/121 instructions)
 f1	game	actor_action_one_states43_66_offset_motion2021_recovery_candidate	253	MH	2	MH1 mh1-xbox/src/game/eft/eft22.c:eft22_m	0.06	shape 0.10 (1/697/739 instructions); calls 0.07
 f1	game	actor_action_one_states43_66_offset_motion2021_recovery_candidate	253	MH	3	MH1 mh1-xbox/src/game/eft/eft22_nm.c:eft22_m	0.06	shape 0.10 (697/739 instructions); calls 0.07

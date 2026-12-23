@@ -2,7 +2,7 @@
 
 The C keeps these bugs, because it has to rebuild the original games byte for byte. Each is marked in the code with an `@bug:` comment, and this page lists them all. `python3 -I tools/bugs.py --write` makes it again; please don't edit it by hand.
 
-136 bugs are marked so far.
+137 bugs are marked so far.
 
 | Where | Function | Game | What goes wrong |
 |---|---|---|---|
@@ -79,6 +79,7 @@ The C keeps these bugs, because it has to rebuild the original games byte for by
 | [`game/player/player_npc_pool.c:697`](../src/game/player/player_npc_pool.c#L697) | `Npc_DispatchCommandStep` | both | case 0 lacks a break and falls into case 1, and case 2's hurt/dead branch falls into case 3. Both games. |
 | [`game/player/player_start_action_steps.c:897`](../src/game/player/player_start_action_steps.c#L897) | `Virus_PointsForLevel` | both | never set for a level above 3 |
 | [`game/player/recovery_prompt_f1.c:74`](../src/game/player/recovery_prompt_f1.c#L74) | `Room_StartPairCurveOnce` | File 1 | when no task can be made the sound call still reads the task's pose through a NULL pointer. File 1 only. |
+| [`game/player/reload_steps.c:335`](../src/game/player/reload_steps.c#L335) | `Char_StepReload` | both | with nothing to load, the parts from 0x32 on mean to end the step (0xFF) but go on into the next part, whose count turns 0xFF into 0, so the step starts again. Both games. |
 | [`game/rooms/door_init_slot_program.c:45`](../src/game/rooms/door_init_slot_program.c#L45) | `start_door_slot_program_from_zone` | both | leaves model and var uninitialized unless z->kind is 0 or 2, and s->prog unchanged for var 2. |
 | [`game/rooms/door_slot_motion_f1.c:30`](../src/game/rooms/door_slot_motion_f1.c#L30) | `start_door_slot_program_for_character` | File 1 | a door action that no case lists leaves the slot's program as it was and the script then runs from it; the draft's switch has no default, as the original's seems not to (not checked in the assembly). File 1 only. |
 | [`game/rooms/door_slot_motion_f2.c:89`](../src/game/rooms/door_slot_motion_f2.c#L89) | `start_door_slot_program_from_zone` | File 2 | for any other kind of zone the original does not stop; it goes on with whatever the model and set registers held (this draft returns instead). File 2 only. |

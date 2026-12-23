@@ -1,6 +1,6 @@
 # File 1: functions that are left
 
-403 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+401 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -337,9 +337,7 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `Actor_StepFall` | `game` 00597DD0 | 455 | [draft](../../src/game/player/hurt/hurt_f1.c#L36) | Runs a character's drop onto a surface: it looks at the floor under it to choose a fall, a landing or a sinking motion, plays it, and ends with the character knocked down |
 | `update_paired_same_yaw_two62_stages_then63_release_candidate` | `game` 006142B0 | 461 | [held_by_neptune_f1.c](../../src/game/player/held_by_neptune_f1.c) | Its name says: update paired same yaw two62 stages then63 release |
 | `update_paired_opposite_yaw_joint_alignment_then_recoil_and_directional_release_candidate` | `game` 00615080 | 495 | [held_by_neptune_f1.c](../../src/game/player/held_by_neptune_f1.c) | Its name says: update paired opposite yaw joint alignment then recoil and directional release |
-| `actor_action_one_state40_explicit_resource_pair_transition_candidate` | `game` 00643B50 | 991 | [player_27_f1.c](../../src/game/player/player_27_f1.c) | Its name says: actor action one state40 explicit resource pair transition |
 | `func_0064D140` | `game` 0064D140 | 1,159 | [send_char_update.c](../../src/game/player/send_char_update.c) | Calls Npc\_FindInUseByModel, Effect\_SpawnPlayerFollowers, get\_actor\_d90\_unsigned\_halfword |
-| `actor_action_one_states38_3e_3f_resource_quantity_transition_candidate` | `game` 00642780 | 1,268 | [player_27_f1.c](../../src/game/player/player_27_f1.c) | Its name says: actor action one states38 3e 3f resource quantity transition |
 
 ## Game: rooms
 

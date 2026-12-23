@@ -36,11 +36,11 @@ s32 Msg_TestLocalAck(u8 slot);
 
 /* Advances an item use: uses the item when the motion's event frame is crossed and moves on to the next action once
    the motion has played out and the stack is used up or the local player lets go. */
-void advance_item_use_motion_b(DrawObjFull *o, ItemSlot *it, s8 nextAct);
+void advance_item_use_motion_b(DrawObjFull *o, ItemSlot *it, u8 nextAct);
 
 /* Advances an item use: uses the item when the motion's event frame is crossed and moves on to the next action once
    the motion has played out and the stack is used up or the local player lets go. */
-void advance_item_use_motion_c(DrawObjFull *o, ItemSlot *it, s8 nextAct);
+void advance_item_use_motion_c(DrawObjFull *o, ItemSlot *it, u8 nextAct);
 
 void Char_SaveStart(Thing *t);
 
@@ -54,11 +54,11 @@ void Char_SendUpdate(Thing *t, s32 kind);
    actor moves on to the next step if the item is at its maximum count, the use is done or the player lets go of
    the button.
    File 1 only. */
-void advance_item_use_motion_b(DrawObjFull *o, ItemSlot *it, s8 nextAct) {
+void advance_item_use_motion_b(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
     UseMotionView *v = (UseMotionView *)o;
 
     if (Motion_PassesFrame(o, 1, v->eventFrame, 1.0f) != 0) {
-        switch (Char_UseItem(o, 0, it->index, o->items[o->unkC83], 1)) {
+        switch (Char_UseItem(o, 0, it->index, o->items[o->loadPlace], 1)) {
         case 3:
             o->act[3] = 0xFF;
             break;
@@ -81,11 +81,11 @@ void advance_item_use_motion_b(DrawObjFull *o, ItemSlot *it, s8 nextAct) {
    actor moves on to the next step if the item is at its maximum count, the use is done or the player lets go of
    the button.
    File 1 only. */
-void advance_item_use_motion_c(DrawObjFull *o, ItemSlot *it, s8 nextAct) {
+void advance_item_use_motion_c(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
     UseMotionView *v = (UseMotionView *)o;
 
     if (Motion_PassesFrame(o, 1, v->eventFrame, 1.0f) != 0) {
-        switch (Char_UseItem(o, 0, it->index, o->items[o->unkC83], 1)) {
+        switch (Char_UseItem(o, 0, it->index, o->items[o->loadPlace], 1)) {
         case 3:
             o->act[3] = 0xFF;
             break;

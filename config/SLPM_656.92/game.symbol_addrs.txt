@@ -2230,3 +2230,13 @@ Char_StepStruckF2 = 0x0059D490; // type:func
 gStruckDirection = 0x00719120;
 // src: BEHAVIOUR what a character with a partner on its shoulder does by the controls
 Char_SteerPair = 0x00602AD0; // type:func
+// src: BEHAVIOUR loads the weapon in hand from what the character carries, by the kind of weapon
+Char_StepReload = 0x00649310; // type:func
+// src: BEHAVIOUR loads one item with another, both picked on the item screen
+Char_StepCombineItems = 0x0064A8A0; // type:func
+// src: TWIN File 2 copy of advance_item_use_phase_a: loads the item in hand while the button is held, once each time the motion comes round
+Char_LoadWhileHeld = 0x00648FB0; // type:func
+// src: TWIN File 2 copy of advance_item_use_motion_b: the same for other parts of Char_StepReload
+Char_LoadWhileHeldB = 0x006490D0; // type:func
+// src: TWIN File 2 copy of advance_item_use_motion_c: the same for other parts of Char_StepReload
+Char_LoadWhileHeldC = 0x006491F0; // type:func

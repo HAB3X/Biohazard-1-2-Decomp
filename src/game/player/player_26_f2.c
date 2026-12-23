@@ -988,8 +988,8 @@ s32 Char_StartCombineItems(DrawObjFull *o, u8 first, u8 second) {
     o->act[2] = 0;
     o->act[3] = 0;
     Char_SaveStart(o);
-    o->unkCAA[0] = first;
-    o->unkCAA[1] = second;
+    o->loadItem = first;
+    o->loadWith = second;
     o->act[3] = pending;
     return 0;
 }

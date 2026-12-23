@@ -487,7 +487,7 @@ void Npcs_RunFrame(void) {
         n->flags &= ~0x40;
         n->castsShadow = 1;
 #ifdef VERSION_F2
-        n->unkCAA[3] = 0;
+        n->loadShown = 0;
 #endif
         if (n->noHitTimer == 0xFF) {
             n->noHitTimer = 0;
