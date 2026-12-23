@@ -12181,7 +12181,7 @@ netwk	005CED38	28	sce_callback_function	C	116DC0 114250 117960 1179F8 117E10
 netwk	005CEDA8	42	sce_create_callback_thread	C	114160 114180 114170
 netwk	005CEE50	21	sce_delete_callback_thread	C	117AC8 117B60 1141B0 114170
 netwk	005CEEA8	96	sceNetcnfifConvAuthname	C	103938 10B180 10AA28
-netwk	005CF028	29	sceNetcnfifDataInit	left	103938
+netwk	005CF028	29	sceNetcnfifDataInit	C	103938
 netwk	005CF0A0	155	sceNetcnfifDataDump	C	116588
 netwk	005CF310	9	sce_cbfunc	C	114390
 netwk	005CF338	21	sce_create_sema	C	114360
