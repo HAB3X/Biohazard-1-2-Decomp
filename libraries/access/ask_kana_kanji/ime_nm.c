@@ -11,6 +11,7 @@
 #define ask_jis2sjis row_cell_to_two_byte_code
 #define henkan_mode D_0023C160
 #define ikkatsu_mode D_0023C164
+#define temp_page D_0023C158
 #define ch_check func_0059FDA0
 #define fl_check func_0059FD00
 #define make_chmem build_base_chain
@@ -1428,11 +1429,10 @@ int setmean(u16 *out, u16 c, int kind) {
     return 2;
 }
 
-#ifdef NON_MATCHING   /* 4 words off (23 before 2026-12-23): the page number's shift is worked out in a1 and temp_page read
-   into v1; the original has v1 and a1. What brought it from 23 to 4: pg as an int with the 16-bit narrowing written at
-   both assignments (a narrow local always took s0), src set from load_temp with old as its copy, and the locals in
-   the order pg, len, src, dst, old, nd (960 orders tried). Tried on the last 4: the compare's sides swapped, a
-   second local for the first page number (24 forms), `!(a == b)`, an early return */
+/* match: the page number is set inside the first test (`temp_page != (pg = ...)`), so temp_page is read before
+   the shift, as the original (v1 / a1); as two statements 4 words differ. pg is an int with the 16-bit narrowing
+   written at both assignments, src comes from load_temp with old as its copy, and the locals are in the order pg,
+   len, src, dst, old, nd. */
 /* Moves a record out of the temporary page that is being replaced into the new page's free space. */
 // src: MH1 main/ime/ime_nm.c shift_temp
 void shift_temp(s32 off)
@@ -1445,8 +1445,7 @@ void shift_temp(s32 off)
     NODE *nd;
     u8 key[0x50];
 
-    pg = (s16)(off >> 12);
-    if (temp_page != pg) {
+    if (temp_page != (pg = (s16)(off >> 12))) {
         old = src = load_temp(off);
         len = ELEN(src);
         dst = alloc_record(len);
@@ -1466,7 +1465,6 @@ void shift_temp(s32 off)
         }
     }
 }
-#endif
 
 /* Row and cell of a JIS X 0208 code (0x2121 to 0x7E7E) turned into the Shift-JIS code, 0 when out of range. */
 int row_cell_to_two_byte_code(u16 c);

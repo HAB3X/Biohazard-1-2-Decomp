@@ -14,9 +14,12 @@ extern unsigned int strlen(const char *);
 extern int func_002BB2D0(int, void *, int, int);
 extern int _sceMcFatGetNextClust(int, int, int *);
 
-#ifdef NON_MATCHING /* _SearchEntry: 119 words off (same length): without the do while (0) round the whole body the
+#ifdef NON_MATCHING /* _SearchEntry: 47 words off (159 of 160): without the do while (0) round the whole body the
    compiler moves the return blocks out of the loop; nothing shows the original had one (the trick came with the Syphon
-   Filter donor) */
+   Filter donor). Draft note (perm-check, 2026-12-24, from a permuter farm lead): the end of the chain returned at once
+   (`if (cl == -1) return 0x81010002;`, no nf label) 119 -> 47; the original still keeps that return last, after
+   0x81019002's. Worse: the name-too-long break as a return (161), a break with 0x81010002 after the loop (161), a
+   goto to a bad label (144); while (1) for for (;;) the same 47. */
 /* Looks for a name among the n entries of a directory that starts at cluster cl; *out gets the entry, *pos its
    place. */
 // src: SYPHON src/lib/func_002B8260.c _SearchEntry
@@ -52,11 +55,9 @@ int _SearchEntry(int idx, MC2Dirent *out, int *pos, char *name, int cl, int n) {
         }
         cl = _sceMcFatGetNextClust(idx, cl, &err);
         if (err) return err;
-        if (cl == -1) goto nf;
+        if (cl == -1) return 0x81010002;
         cl &= 0x7FFFFFFF;
     }
     return 0x81019002;
-nf:
-    return 0x81010002;
 }
 #endif
