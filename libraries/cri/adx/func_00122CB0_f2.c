@@ -2,6 +2,9 @@
 /* FILE 2 ONLY | libraries > cri > adx > func_00122CB0_f2.c */
 /* CRI ADX decoder: the input of AHX data.
    From a matched decomp.me scratch (decomp.me/scratch/vJ0yf).
+   Words used here: a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
+   (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); the decoder (unpacker) turns packed sound data back into sound values;
+   AHX and AC-3 are two other ways of packing sound (AHX mostly for speech, AC-3 for surround sound).
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define ADXB_SetAhxInSj notify_optional_AHX_plugin_of_outer_input_stream_replacement

@@ -4222,7 +4222,7 @@ void draw_quit_confirm_screen(void) {
     }
     draw_text_at_cursor(get_plain_yes_no_label_unchecked(0));
     set_active_font_packed_rgba(0x80808080);
-    draw_text_at_cursor(D_00560F68);
+    draw_text_at_cursor(kInstallSlash);
     if (CW->yes == 0) {
         set_active_font_packed_rgba(0x80000080);
     } else {

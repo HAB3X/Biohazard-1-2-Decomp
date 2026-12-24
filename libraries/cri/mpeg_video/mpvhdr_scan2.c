@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > mpeg video > mpvhdr_scan2.c */
 /* CRI MPV movie decoder: the buffer for a picture's user data.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpvhdr.c.
+   Words used here: user data is the movie maker's own data, stored between the headers.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/mpv_ob.h" /* Outbreak's layout */

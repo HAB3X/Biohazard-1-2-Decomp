@@ -5,6 +5,9 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); a
+   channel is one track of a sound, such as the left or the right; a pipe is CRI's queue of data (SJ) between two parts
+   of the library, with two lanes: free room (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
@@ -98,7 +101,7 @@ void ps2rna_rcvcbf(void* object, void* arg1, Sint32 arg2)  {
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_FinishIopSnd
 void PS2RNA_FinishIopSnd()  {
-    DTX_CallUrpc(13, NULL, 0, NULL, 0);
+    DTX_CallUrpc(PS2RNA_RPC_FINISH_SND, NULL, 0, NULL, 0);
 }
 
 /* Counts one user of the sound output part out. The last one frees the memory on the second processor, closes the
@@ -136,8 +139,8 @@ void PS2RNA_Destroy(ADXRNA rna)  {
         }
     }
 
-    snd_buf[0] = rna->unk20;
-    DTX_CallUrpc(9, snd_buf, 1, NULL, 0);
+    snd_buf[0] = rna->iop_id;
+    DTX_CallUrpc(PS2RNA_RPC_DESTROY, snd_buf, 1, NULL, 0);
 
     for (i = 0; i < rna->maxnch; i++) {
         if (rna->psj[i] != NULL) {
@@ -182,7 +185,7 @@ extern int ps2rna_dolby_flg;
    Versions: Japanese. */
 void PS2RNA_SetupDolby(void) {
     if (ps2rna_dolby_flg != 1) {
-        DTX_CallUrpc(0xE, 0, 0, 0, 0);
+        DTX_CallUrpc(PS2RNA_RPC_DOLBY_ON, 0, 0, 0, 0);
         ps2rna_dolby_flg = 1;
     }
 }
@@ -194,7 +197,7 @@ extern int ps2rna_dolby_flg;
    Versions: Japanese. */
 void PS2RNA_ShutdownDolby(void) {
     if (ps2rna_dolby_flg != 0) {
-        DTX_CallUrpc(0xF, 0, 0, 0, 0);
+        DTX_CallUrpc(PS2RNA_RPC_DOLBY_OFF, 0, 0, 0, 0);
         ps2rna_dolby_flg = 0;
     }
 }

@@ -2,6 +2,10 @@
 /* BOTH GAMES | libraries > cri > mpeg video > mpv_scan.c */
 /* CRI MPV movie decoder: its table of handles.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpv.c.
+   Words used here: a header is the short description in front of each part of a movie (the whole movie, a group of
+   pictures, one picture); the picture decoder (MPV) unpacks a movie's pictures; the MPEG-2 decoder (M2V) is the picture
+   decoder's part for MPEG-2, the newer movie format; error numbers starting 0xFF are CRI's (listed in
+   libraries/README.md).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/mpv_ob.h" /* Outbreak's layout */
@@ -30,7 +34,7 @@ void mpvlib_InitObjTbl(void) {
     }
 }
 
-/* Shuts the picture decoder library down, its movie header reader first.
+/* Shuts the picture decoder library down, its MPEG-2 decoder first.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPV_Finish
@@ -39,7 +43,7 @@ void MPV_Finish(void) {
     mpvlib_FreeLc(mpv_lib.pool, MPV_POOL_SIZE);
 }
 
-/* Makes a picture decoder with a movie header reader of its own. Out: the decoder, or 0 when all are taken.
+/* Makes a picture decoder with an MPEG-2 decoder of its own. Out: the decoder, or 0 when all are taken.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPV_Create

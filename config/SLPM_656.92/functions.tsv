@@ -6795,7 +6795,7 @@ main	00139E40	49	dvCiOptFn1	C	139DF0 139E00 139E20 139E28
 main	00139F08	41	dvci_conv_fname	C	10AC68 10A860 10AE00 10AB20 1394E8
 main	00139FB0	13	dvci_conv_cmp	C	
 main	00139FE8	21	dvci_charicmp	C	139FB0
-main	0013A040	37	compare_equal_length_filenames_with_ASCII_case_and_slash_equivalence_candidate	C	10AE00 139FE8
+main	0013A040	37	dvci_stricmp	C	10AE00 139FE8
 main	0013A0D8	101	dvci_analysis_flist	C	107AB8 1394E8
 main	0013A270	98	load_flist	C	10A788 13BF00 107C70 139F08 137EC8 100D98 1392E8 1017A8
 main	0013A3F8	117	search_fstate	C	139F08 137EC8 100D98 1392E8 116508
@@ -13843,7 +13843,7 @@ submain	00348370	12	reset_texture_matrix	C	18FBA0 1AEFD0
 submain	003483A0	81	draw_object_shadow	C	1B7A70
 submain	003484F0	40	draw_enemy_shadow	C	
 submain	00348590	94	draw_character_and_held_item	C	1AEFD0 1B7A70 347190
-submain	00348710	57	draw_online_players_and_shadows	C	3483A0 3484F0 34AD50 348590
+submain	00348710	57	Scene_DrawPlayersAndShadows	C	3483A0 3484F0 34AD50 348590
 submain	00348800	103	Camera_SetDefaults	C	18F4C0 1AEFD0 3489A0
 submain	003489A0	45	Camera_SendToRenderer	C	18F4C0 1AEFD0 348AD0
 submain	00348A60	25	Camera_SetFixedView	C	18F4C0 190E20 1AEFD0
@@ -13880,9 +13880,9 @@ submain	0034ACC0	17	Movie_FreeGsMemory	C	19C700
 submain	0034AD10	13	Movie_ClearSlots	C	
 submain	0034AD50	157	Shadow_DrawQueued	C	34AD10 1AEFD0 34BAB0 34AFD0 34BCD0 18CD80 197A10
 submain	0034AFD0	111	draw_drop_shadow	C	17F7F8 1912B0 34B190
-submain	0034B190	581	func_00347D60	C	17E7E8 17E768 17E8E8 17FA50
+submain	0034B190	581	Shadow_DrawStripVolume	C	17E7E8 17E768 17E8E8 17FA50
 submain	0034BAB0	133	open_shadow_packet	C	
-submain	0034BCD0	329	func_00348880	C	
+submain	0034BCD0	329	Shadow_LayBufferOverScreen	C	
 submain	0034C200	11	flush_dma_and_frames	C	18D4C0 1BA2A0 19EB90
 submain	0034C230	58	alloc_movie_gs_memory	C	1B7A70 1BA2A0 19C700 19C640
 submain	0034C320	28	release_movie_gs_memory	C	18D4C0 1BA2A0 19C700 34AC40

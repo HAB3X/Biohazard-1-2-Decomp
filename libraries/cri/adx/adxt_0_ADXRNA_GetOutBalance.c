@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxt_0_ADXRNA_GetOutBalance.c */
 /* CRI ADX sound output: the balance and the bits per sample.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
+   Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define ADXRNA_GetOutBalance func_0012C5D0

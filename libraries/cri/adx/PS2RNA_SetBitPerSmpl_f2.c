@@ -3,6 +3,7 @@
 /* From a matched decomp.me scratch (decomp.me/scratch/sK107): sK107.c.
    The functions below compile to the same bytes as Outbreak's. Everything else of the file is a declaration
    here, and its data stays in the game's data.
+   Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second).
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 

@@ -2,6 +2,10 @@
 /* BOTH GAMES | libraries > cri > adx > adxac3.c */
 /* CRI ADX decoder: the AC-3 part.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxac3.c.
+   Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); a
+   header is the short description at the front of a sound file (its rate, channels, loop points and so on); the decoder
+   (unpacker) turns packed sound data back into sound values; AHX and AC-3 are two other ways of packing sound (AHX
+   mostly for speech, AC-3 for surround sound).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define adxb_ac3_execfn ac3execfunc
@@ -11,7 +15,7 @@
 
 extern void (*adxb_ac3_execfn)(AdxbObj *adxb);
 
-/* Does one round of unpacking Dolby Digital sound, through the registered AC-3 function, when this unpacker has an
+/* Does one round of unpacking Dolby Digital sound, through the AC-3 function the game stored, when this unpacker has an
    AC-3 part.
    Games: Both games; File 2 also has its own copy in ADXB_ExecOneAc3_f2.c.
    Versions: Japanese. */

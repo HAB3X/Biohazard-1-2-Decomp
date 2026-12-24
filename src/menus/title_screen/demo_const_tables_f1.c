@@ -169,7 +169,7 @@ char kScreenXZeroText[] = "X:00";
 
 char kScreenYMinusFormat[16] = "Y:%d";
 
-char D_00560F68[] = "/";
+char kInstallSlash[] = "/";
 
 char kRecDistanceFormat[] = "%4.3fkm";
 

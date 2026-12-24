@@ -71,7 +71,7 @@ extern f32 kWheelTwoPi;          /* 2 pi */
 extern f32 kPointTwo;          /* 0.2: how fast the pictures come in */
 extern s16 gCostumeNamePlace[2];       /* where the costume name goes */
 extern char *gPartnerChoiceNames[2];     /* the partner choices' names */
-extern s16 D_0023A458[4];       /* the corner frame: x, y, w, h */
+extern s16 gPuzzleGuideFrame[4];       /* the corner frame: x, y, w, h */
 extern s32 gDemoMusicPart;          /* which part of the demo's music is playing */
 extern s16 D_002F88CC[];
 extern u8 gBootInfoTitleCursor[];
@@ -80,8 +80,8 @@ extern u8 D_003065C2[];         /* (Options) */
 extern u8 D_003065C3[];     /* (Options) */
 extern u8 D_0030665B[];         /* (Options) */
 extern u8 gTitleTexIds[];
-extern u8 D_00558073[];
-extern u8 D_0055807D[];
+extern u8 gTitleLogoTexId[];            /* the menu logo's picture: byte 3 of gTitleTexIds, by its own name */
+extern u8 gPressStartTexId[];           /* PRESS START's picture: byte 13 of gTitleTexIds, by its own name */
 /* per scenario: for each player character, the two partners the game gives */
 extern u8 *gScenarioPartnerPairs[];
 extern char *gSelectCostumeNames[];      /* costume names */
@@ -100,7 +100,7 @@ extern char *gSuspendQuestionLines[4];     /* the question's lines */
 extern char *gDebugPartnerNames[];      /* debug menu texts */
 extern char *gSelectDifficultyNames[];      /* the difficulty names */
 extern char *gDebugSelectDifficultyNames[];      /* debug: names for gBootInfo[2], the difficulty */
-extern u8 D_0055A400[];        /* the puzzle window's frame (MenuText_DrawList's items) */
+extern u8 gPuzzleFrameItems[];        /* the puzzle window's frame (MenuText_DrawList's items) */
 extern char kBattleMusicFile[];       /* "demo/battle.adx" */
 extern char kHintMusicFile[];       /* "demo/hint.adx" */
 extern char kTwoStringsFormat[];           /* "%s%s" */
@@ -118,9 +118,9 @@ extern char kEndingMusicFile[];       /* "demo/s414000a.adx" */
 extern char kVoiceFileFormat[];       /* a voice's file name format */
 extern char kMusicFileFormat[];       /* a music file's */
 extern char kAdxExtension[];       /* its extension */
-extern char D_00560F68[];
-extern char D_00560F70[];
-extern char D_00560F80[];
+extern char kInstallSlash[];            /* the install page's "/" between two numbers */
+extern char kInstallTimeLeftFormat[];   /* the install page's "time left": minutes and seconds */
+extern char kInstallPercentFormat[];    /* the install page's percent done */
 extern u8 gHasSuspendedGame[];         /* (Options) */
 extern u8 gOptionsMovieKind[];
 #ifdef VERSION_F2

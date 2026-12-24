@@ -2,6 +2,7 @@
 /* FILE 1 ONLY | libraries > cri > adx > func_00134CE0_f1.c */
 /* CRI ADX expander: giving it mono data.
    From a matched decomp.me scratch (decomp.me/scratch/w9tY9).
+   Words used here: a channel is one track of a sound, such as the left or the right.
    The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 #define ADXPD_EntryMono configure_idle_ADX_predictor_mono_input_count_and_output_candidate

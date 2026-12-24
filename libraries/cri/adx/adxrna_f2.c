@@ -2,6 +2,8 @@
 /* FILE 2 ONLY | libraries > cri > adx > adxrna_f2.c */
 /* CRI ADX sound output: calls passed on to the PS2 output library PS2RNA.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxrna.c.
+   Words used here: a channel is one track of a sound, such as the left or the right; the sound player (ADXT) plays one
+   sound from its start to its end.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define ADXPS2_SetStmType func_0012C2D8

@@ -7498,8 +7498,8 @@ D_00239D1C = 0x002491E4;
 D_00239CAC = 0x002491E8;
 D_00239D44 = 0x002491F0;
 D_00239DA0 = 0x002491F4;
-D_00239D40 = 0x002491F8;
-D_00239D48 = 0x002491FC;
+kFovWhenZero = 0x002491F8;
+kAspect4By3 = 0x002491FC;
 D_00239E08 = 0x00249204;
 D_00239D38 = 0x00249208;
 D_00239D24 = 0x00249210;
@@ -7588,7 +7588,7 @@ D_0023A0E0 = 0x00249628;
 D_0023A0E8 = 0x00249630;
 D_0023A0F0 = 0x00249638;
 D_0023A148 = 0x00249690;
-D_0023A458 = 0x002496C0;
+gPuzzleGuideFrame = 0x002496C0;
 D_0023A45A = 0x002496C2;
 D_0023A45C = 0x002496C4;
 D_0023A45E = 0x002496C6;
@@ -7997,13 +7997,13 @@ D_0023BE30 = 0x0024AFE0;
 D_0023BE31 = 0x0024AFE1;
 D_0023BCB8 = 0x0024AFE4;
 D_0023BCBC = 0x0024AFE8;
-D_0023BCC0 = 0x0024AFEC;
-D_0023BCC4 = 0x0024AFF0;
-D_0023BCC8 = 0x0024AFF4;
+gGlowPass = 0x0024AFEC;
+gSortedPartArea = 0x0024AFF0;
+gSortedPartCount = 0x0024AFF4;
 D_0023BCD0 = 0x0024AFFC;
 // src: BEHAVIOUR queue_drop_shadow adds up to 16 drop shadows; Shadow_DrawQueued draws them and clears it (read-names)
 gShadowQueueCount = 0x0024B000;
-D_0023BCD8 = 0x0024B008;
+gShadowBackFaces = 0x0024B008;
 // src: BEHAVIOUR where the next GS register goes in the shadow packet: Shadow_DrawQueued starts it in the work memory, PutGsReg writes there and moves it on (read-names)
 gShadowPacketPos = 0x0024B028;
 D_0023BD00 = 0x0024B030;
@@ -8971,7 +8971,7 @@ D_003061A8 = 0x003133B8;
 gBackgroundColour = 0x0031348C;
 D_003062A4 = 0x003134B4;
 D_003062B0 = 0x003134C0;
-D_003062C0 = 0x003134D0;
+gSceneShadowLightPos = 0x003134D0;
 // src: BEHAVIOUR camera.h comment 'the view matrix' and model_2.h calls it gViewMatrix;; build_view_matrix builds it and the render state 0x16 and matrix inversions take it
 gViewMatrix = 0x003134F0;
 // src: BEHAVIOUR camera.h declares extern Camera at this address; camera functions move its pos, target and angles

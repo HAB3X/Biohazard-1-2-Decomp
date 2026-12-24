@@ -2,6 +2,12 @@
 /* BOTH GAMES | libraries > cri > adx > adxb.c */
 /* CRI ADX decoder (ADXB): choosing the header reader, the handle's settings and the decode step of ADX blocks.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxb.c.
+   Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a sound value (a sample) is one
+   measurement of the sound wave (tens of thousands make a second); a channel is one track of a sound, such as the left
+   or the right; a header is the short description at the front of a sound file (its rate, channels, loop points and so
+   on); the decoder (unpacker) turns packed sound data back into sound values; AHX and AC-3 are two other ways of
+   packing sound (AHX mostly for speech, AC-3 for surround sound); a loop is a stretch of a sound that plays again and
+   again, as music does; a scrambled sound needs its key text to unpack, a guard against copying.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 /* likely: ADXB_EvokeDecode, ADXB_EndDecode (high; DW4's code) */
@@ -23,7 +29,7 @@ extern unsigned short adxb_key2;
 void ADXB_EvokeDecode(AdxbObj *adxb);
 void ADXB_EndDecode(AdxbObj *adxb);
 
-/* The unpacker's own answer to "where does the next sound go", used when the caller registered no function: its own
+/* The unpacker's own answer to "where does the next sound go", used when the caller stored no function of its own: its own
    sound memory, the present write point, the room left, and the sound values still to come.
    Games: Both games.
    Versions: Japanese. */
@@ -37,7 +43,7 @@ short *adxb_DefGetWr(void *adxb, int *wpos, int *room, int *rest) {
     return obj->pcmbuf;
 }
 
-/* The unpacker's own note of what was written, used when the caller registered no function: moves the write point
+/* The unpacker's own note of what was written, used when the caller stored no function of its own: moves the write point
    and the running total on by `b` sound values.
    Games: Both games.
    Versions: Japanese. */
@@ -77,7 +83,7 @@ int ADXB_DecodeHeader(AdxbObj *dec, unsigned char *hdr, int size) {
     return -1;
 }
 
-/* Registers the function an unpacker asks where its next sound values should go.
+/* Stores the function an unpacker asks where its next sound values should go.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxb.c ADXB_EntryGetWrFunc
@@ -86,7 +92,7 @@ void ADXB_EntryGetWrFunc(AdxbObj *obj, AdxbGetWrFunc cb, void *arg) {
     obj->getwrobj = arg;
 }
 
-/* Registers the function an unpacker tells how much it has written.
+/* Stores the function an unpacker tells how much it has written.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxb.c ADXB_EntryAddWrFunc

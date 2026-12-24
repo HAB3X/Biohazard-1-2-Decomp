@@ -4,8 +4,6 @@
    From a matched decomp.me scratch (decomp.me/scratch/qYgNt).
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define dvci_stricmp compare_equal_length_filenames_with_ASCII_case_and_slash_equivalence_candidate
-
 typedef char s8;
 typedef signed int Sint32;
 typedef char Char8;

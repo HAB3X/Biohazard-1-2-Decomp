@@ -2,6 +2,12 @@
 /* BOTH GAMES | libraries > cri > adx > adxt.c */
 /* CRI ADX player: making and freeing a sound player, and what it plays.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
+   Words used here: a channel is one track of a sound, such as the left or the right; a header is the short description
+   at the front of a sound file (its rate, channels, loop points and so on); a pipe is CRI's queue of data (SJ) between
+   two parts of the library, with two lanes: free room (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); the decoder
+   (unpacker) turns packed sound data back into sound values; the sound player (ADXT) plays one sound from its start to
+   its end; a scrambled sound needs its key text to unpack, a guard against copying; the error numbers and texts are
+   CRI's (listed in libraries/README.md).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #ifdef VERSION_F2   /* File 2's names for these */

@@ -2,6 +2,8 @@
 /* BOTH GAMES | libraries > cri > adx > adxtsml.c */
 /* CRI ADX player: seamless playing of a list of files.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxtsml.c.
+   Words used here: the sound player (ADXT) plays one sound from its start to its end; the error numbers and texts are
+   CRI's (listed in libraries/README.md).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"

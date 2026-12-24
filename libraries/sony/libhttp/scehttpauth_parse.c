@@ -172,11 +172,6 @@ fail:
     return 0;
 }
 
-/* Checks the rspauth computed by the server against au. Returns 1 if it
-   matches or there is nothing to check, 0 if it does not, -1 with
-   client_error SCE_HTTP_ERR_INVALID on bad arguments. */
-/* @bug: a null conn goes to the failure path, which stores the error through it. */
-// src: OPENBN src/http/scehttpauth.c sceHTTPVerifyAuthInfo
 #line 909
 
 /* Checks the server's own proof, sent back after a "digest" login, that it too knows the password. In: `conn`; `info`,
@@ -186,6 +181,8 @@ fail:
    the nonce count (how many requests have used this login), and
    the client nonce (the one-time number this side made up).
    Either difference alone passes.
+   @bug: with no connection given (`conn` 0), the failure path still writes the error into the connection, so it
+   writes into memory near address 0.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpauth.c sceHTTPVerifyAuthInfo

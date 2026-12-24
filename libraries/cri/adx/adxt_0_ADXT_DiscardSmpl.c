@@ -2,6 +2,8 @@
 /* BOTH GAMES | libraries > cri > adx > adxt_0_ADXT_DiscardSmpl.c */
 /* CRI ADX player: dropping samples.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
+   Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); the
+   sound player (ADXT) plays one sound from its start to its end.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxrna.h"

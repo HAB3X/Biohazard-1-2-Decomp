@@ -12,8 +12,9 @@
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libkernl.h"
 
-/* Copies a block of memory one byte at a time. It is made to run inside the console's built-in program, where the
-   ordinary copy functions cannot be called. In: `dst`, to; `src`, from; `size`, how many bytes. Out: 0.
+/* Copies a block of memory four bytes at a time (size >> 2 turns the byte count into four-byte words; any last one
+   to three bytes are not copied). It is made to run inside the console's built-in program, where the ordinary copy
+   functions cannot be called. In: `dst`, to; `src`, from; `size`, how many bytes. Out: 0.
    Games: Both games; File 2 also has its own copy in libkernl_8_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/initsys.c kCopy

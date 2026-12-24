@@ -100,7 +100,8 @@ int sceSifFreeIopHeap(void *addr)  {
 
 /* Has the second processor read a file straight into a block of its own memory, without the data passing through the
    main processor. In: `path`, the file; `addr`, the block. Out: that side's answer (0 is success); -1 when the request
-   could not be sent.
+   could not be sent; also 0 when the memory service is not connected yet, so 0 alone does not prove the file was
+   read.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifLoadIopHeap

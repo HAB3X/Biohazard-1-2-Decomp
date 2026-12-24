@@ -2,6 +2,7 @@
 /* FILE 1 ONLY | libraries > cri > adx > ADXB_Stop_f1.c */
 /* CRI ADX decoder: stopping.
    From a matched decomp.me scratch (decomp.me/scratch/TeW2R).
+   Words used here: the decoder (unpacker) turns packed sound data back into sound values.
    The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 

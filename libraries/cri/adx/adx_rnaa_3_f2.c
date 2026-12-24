@@ -2,6 +2,8 @@
 /* FILE 2 ONLY | libraries > cri > adx > adx_rnaa_3_f2.c */
 /* CRI ADX sound output: the bits per sample, and a call with nothing behind it on the PS2.
    From fzero-gx-decomp (CC0): src/dol/adx/adx_rnaa.c.
+   Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a sound value (a sample) is one
+   measurement of the sound wave (tens of thousands make a second).
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 

@@ -296,7 +296,7 @@ extern char D_0021E8C8[];
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvCiStopTr
 void dvCiStopTr(DVG_CI handl)  {
-    Sint32 var_s2 = 0;
+    Sint32 tries = 0;
 
     if (handl == NULL) {
         dvci_call_errfn(handl, D_0021E868 /* "E0092912:handl is null." */);
@@ -320,9 +320,10 @@ void dvCiStopTr(DVG_CI handl)  {
             break;
         }
 
-        var_s2 += 1;
+        /* Give up after 655,360 tries (0x9FFFF), which the message calls 10 seconds. */
+        tries += 1;
 
-        if (var_s2 > 0x9FFFF) {
+        if (tries > 0x9FFFF) {
             if (dvg_ci_dbg_out_lv != 2) {
                 scePrintf(D_0021E8C8 /* "DVCI: dvCiStopTr timeout. (10sec)\r\n" */);
             }

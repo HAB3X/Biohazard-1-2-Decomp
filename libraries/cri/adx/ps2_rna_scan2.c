@@ -30,5 +30,5 @@ extern ;
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_FinishIopSnd (the same code, with another number)
 void PS2RNA_InitIopSnd()  {
-    DTX_CallUrpc(12, NULL, 0, NULL, 0);
+    DTX_CallUrpc(PS2RNA_RPC_INIT_SND, NULL, 0, NULL, 0);
 }

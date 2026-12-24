@@ -35,8 +35,8 @@ extern const float D_00600D10[];
    left of an angle after taking out whole quarter turns, using a long table of the digits of 2/pi so the answer stays
    exact however big the angle is.
    In: `x`, the angle split into pieces of 8 bits; `e0`, its scale; `nx`, how many pieces; `prec`, how exact the answer
-   must be; `ipio2`, the digit table. Out: which eighth of a turn the angle falls in (0 to 7); the remainder goes to
-   `y`.
+   must be; `ipio2`, the digit table. Out: how many whole quarter turns were taken out, counted 0 to 7 (only
+   the count's last three bits are kept); the remainder goes to `y`.
    Step map: (1) pick the digits needed; (2) multiply; (3) split off the whole quarter turns; (4) if the remainder is
    too close to zero to trust, take more digits and do it again; (5) turn what is left into the answer.
    Games: Both games.
@@ -131,7 +131,7 @@ recompute:
                 iq[jz] = (__int32_t) fw;
             } else iq[jz] = (__int32_t) z ;
         }
-        /* Turn the pieces back into decimal numbers. */
+        /* Turn the pieces back into numbers with fractions. */
         fw = func_001A9438(one,(int)q0);
         for(i=jz;i>=0;i--) {
             q[i] = fw*(float)iq[i]; fw*=twon8;

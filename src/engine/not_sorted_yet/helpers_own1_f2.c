@@ -79,7 +79,7 @@ s32 get_stage_list_value(char *name) {
     return -1;
 }
 
-/* Runs func_1D30E0, an empty function in File 2's main code (File 2's copy of func_003419D0).
+/* Runs func_1D30E0, an empty function in File 2's main code (File 2's copy of Ingame_RunEmptyHook).
    File 2 only. */
 void func_00344AE0(void) {
     func_1D30E0();

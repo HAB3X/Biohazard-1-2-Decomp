@@ -2,6 +2,9 @@
 /* BOTH GAMES | libraries > cri > mpeg video > mpvapi_0_MPV_SkipFrm.c */
 /* CRI MPV movie decoder: going to the next picture in memory.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpvapi.c.
+   Words used here: a marker is the 4 bytes that start each header of a movie: 0, 0, 1 and one byte for its kind; a
+   header is the short description in front of each part of a movie (the whole movie, a group of pictures, one picture);
+   error numbers starting 0xFF are CRI's (listed in libraries/README.md).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define mpv_ReportError MPVERR_SetCode

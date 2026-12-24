@@ -2,6 +2,8 @@
 /* BOTH GAMES | libraries > cri > mpeg video > mpvapi_0_MPV_GetBitRate.c */
 /* CRI MPV movie decoder: the bit rate and the picture's attributes.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpvapi.c.
+   Words used here: a header is the short description in front of each part of a movie (the whole movie, a group of
+   pictures, one picture); error numbers starting 0xFF are CRI's (listed in libraries/README.md).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define mpv_ReportError MPVERR_SetCode

@@ -2,6 +2,9 @@
 /* BOTH GAMES | libraries > cri > adx > lsc.c */
 /* CRI LSC: a list of up to 16 files that are streamed one after another without a gap.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/lsc.c.
+   Words used here: a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
+   (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); a loop is a stretch of a sound that plays again and again, as music
+   does.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
@@ -293,7 +296,7 @@ extern LscErrFunc lsc_err_func;
 extern void *lsc_err_obj;
 char lsc_err_msg[256] = {0};
 
-/* Registers the function called when a queue runs out of files, with two values handed to it; 0 removes it.
+/* Stores the function called when a queue runs out of files, with two values handed to it; 0 removes it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/lsc.c LSC_EntryChgStatFunc
@@ -309,7 +312,7 @@ void LSC_EntryChgStatFunc(LscStatFunc func, void *obj, void *usr) {
     lsc_stat_usr = usr;
 }
 
-/* Calls the registered function for a queue that has run out of files.
+/* Calls the function stored for it for a queue that has run out of files.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/lsc.c LSC_CallStatFunc
@@ -340,7 +343,7 @@ void LSC_UnlockCrs(LscCrs *crs) {
     SJCRS_Unlock();
 }
 
-/* Registers the function the file queues report errors to, and a value handed to it; 0 removes it.
+/* Stores the function the file queues report errors to, and a value handed to it; 0 removes it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/lsc.c LSC_EntryErrFunc
@@ -354,7 +357,7 @@ void LSC_EntryErrFunc(LscErrFunc func, void *obj) {
     lsc_err_obj = obj;
 }
 
-/* Builds an error message from a pattern and values, printf-style, and hands it to the registered error function.
+/* Builds an error message from a pattern and values, printf-style, and hands it to the error function the game stored.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/lsc.c LSC_CallErrFunc

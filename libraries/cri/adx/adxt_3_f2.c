@@ -2,6 +2,10 @@
 /* FILE 2 ONLY | libraries > cri > adx > adxt_3_f2.c */
 /* CRI ADX player: playing from memory or a stream joint, and silence.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
+   Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a sound value (a sample) is one
+   measurement of the sound wave (tens of thousands make a second); a channel is one track of a sound, such as the left
+   or the right; a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
+   (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); the sound player (ADXT) plays one sound from its start to its end.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define E02080810_ADXT_StartMemIdx_parameter_error D_0021D2E0
@@ -62,19 +66,19 @@ int ADXT_InsertSilence(AdxtObj *adxt, int nch, int nsmpl) {
     flen = nch * 18;
     total = nblk * flen;
     done = 0;
-    sj->vtbl->getChunk(sj, 0, total, &ck);
+    sj->vtbl->getChunk(sj, SJ_LIN_FREE, total, &ck);
     n = ck.len / flen * flen;
     memset(ck.data, 0, n);
     SJ_SplitChunk(&ck, n, &ck, &rest);
-    sj->vtbl->putChunk(sj, 1, &ck);
-    sj->vtbl->ungetChunk(sj, 0, &rest);
+    sj->vtbl->putChunk(sj, SJ_LIN_DATA, &ck);
+    sj->vtbl->ungetChunk(sj, SJ_LIN_FREE, &rest);
     done += n;
-    sj->vtbl->getChunk(sj, 0, total - done, &ck);
+    sj->vtbl->getChunk(sj, SJ_LIN_FREE, total - done, &ck);
     n = ck.len / flen * flen;
     memset(ck.data, 0, n);
     SJ_SplitChunk(&ck, n, &ck, &rest);
-    sj->vtbl->putChunk(sj, 1, &ck);
-    sj->vtbl->ungetChunk(sj, 0, &rest);
+    sj->vtbl->putChunk(sj, SJ_LIN_DATA, &ck);
+    sj->vtbl->ungetChunk(sj, SJ_LIN_FREE, &rest);
     done += n;
     return done / flen * 32;
 }

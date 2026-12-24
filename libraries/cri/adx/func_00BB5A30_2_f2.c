@@ -1,6 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > adx > func_00BB5A30_2_f2.c */
 /* CRI ADX stream decoder: samples put in before a loop.
+   Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); a
+   loop is a stretch of a sound that plays again and again, as music does.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "cri/adxsjd_ob.h" /* Outbreak's layout */

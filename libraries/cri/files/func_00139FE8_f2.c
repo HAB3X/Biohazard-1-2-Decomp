@@ -4,13 +4,11 @@
    From a matched decomp.me scratch (decomp.me/scratch/jAmuj).
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define conv_cmp_003DC578 dvci_conv_cmp
-
 typedef char s8;
 typedef signed int Sint32;
 typedef char Char8;
 
-Char8 conv_cmp_003DC578(s8);
+Char8 dvci_conv_cmp(s8);
 
 /* Says whether two characters of a file name count as the same (capitals and slash direction aside). Out: 0 when the
    same, -1 when not.
@@ -18,7 +16,8 @@ Char8 conv_cmp_003DC578(s8);
    Versions: Japanese. */
 // src: DECOMPME jAmuj.c dvci_charicmp
 Sint32 dvci_charicmp(Char8 a, Char8 b) {
-    if (conv_cmp_003DC578(a) == conv_cmp_003DC578(b)) {
+    /* dvci_conv_cmp makes small letters capitals and backslashes slashes. */
+    if (dvci_conv_cmp(a) == dvci_conv_cmp(b)) {
         return 0;
     } else {
         return -1;

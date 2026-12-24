@@ -2,6 +2,9 @@
 /* BOTH GAMES | libraries > cri > adx > adxsjd_scan2.c */
 /* CRI ADX stream decoder (ADXSJD): starting the library, the channels and the output bits.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxsjd.c.
+   Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); a
+   channel is one track of a sound, such as the left or the right; the decoder (unpacker) turns packed sound data back
+   into sound values.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define adxsjd_objs adxsjd_obj

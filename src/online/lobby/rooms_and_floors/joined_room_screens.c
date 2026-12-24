@@ -1,6 +1,12 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > rooms and floors > joined_room_screens.c */
-/* NETWK.BIN: the screens of a room the player has joined: its menu, the ready question, the member list and the leave
-   flow. */
+/* The online lobby's screens for a room you have joined: the room's menu, the "ready" question, the member list with
+   each member's play record, the two room pages (prompts), and leaving the room. The front end's work (NetFrontWork,
+   netwk_front.h) holds the screen in byte 1 and four step counters (step at 0xE, step2 at 0xF, step3 at 0x10, step4 at
+   0x11); many functions here still reach them as w[0xF] and the like. Each screen is a step function run once a frame.
+   Most server requests start a timeout, note which request is awaited (awaitedRequest, byte 0x42B) and wait in
+   wait_request_or_leave, which leaves the lobby when the server does not answer in time.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "capcom/sk_g.h"
@@ -12,6 +18,7 @@
 #include "online_game_session_decls.h"
 #include "online_lobby_chat_decls.h"
 #include "joined_room_screens_decls.h"
+#include "ctrl_bits.h"
 
 void Lobby_SubstateDispatch(u8 *);
 void RoomPrompt_Run(u8 *, s32);
@@ -19,9 +26,9 @@ void RoomPrompt_Run(u8 *, s32);
 #ifdef VERSION_F2
 void Lobby_SubstateDispatch(u8 *w);
 void RoomPrompt_Run(u8 *w, s32 other);
-/* Runs the screen the front end's second byte names: 0 the room's own steps, 1 the member page, 2 the user search, 3
-   the mailbox and 6 or 7 the two prompt screens; File 2 adds the player list (10). Does nothing while
-   FrontEnd_HandleRequests says so.
+/* Runs, once a frame, the joined room screen that the front end's byte 1 names: 0 the room's own steps, 1 the member
+   page, 6 and 7 the two room pages, 3 the mailbox; File 2 adds 10, the player list. Nothing runs while
+   FrontEnd_HandleRequests is handling a server message.
    Games: File 2 only.
    Versions: Japanese. */
 void dispatch_joined_room_modes(u8 *w) {
@@ -42,6 +49,7 @@ void dispatch_joined_room_modes(u8 *w) {
             RoomPrompt_Run(w, 1);
             break;
         case 3:
+            /* The mailbox: closing it (1) or an error (-2) returns to the member screen (step 6). */
             r = Mailbox_Run(w);
             if (r == 1 || r == -2) {
                 Mailbox_Close(w);
@@ -49,6 +57,7 @@ void dispatch_joined_room_modes(u8 *w) {
             }
             break;
         case 10:
+            /* The player list: leaving it returns to the member screen. */
             if (PlayerList_UiDispatch() != 0) {
                 PlayerList_Leave(w);
                 w[0xF] = 6;
@@ -58,9 +67,9 @@ void dispatch_joined_room_modes(u8 *w) {
     }
 }
 #else
-/* Runs the screen the front end's second byte names: 0 the room's own steps, 1 the member page, 2 the user search, 3
-   the mailbox and 6 or 7 the two prompt screens; File 2 adds the player list (10). Does nothing while
-   FrontEnd_HandleRequests says so.
+/* Runs, once a frame, the joined room screen that the front end's byte 1 names: 0 the room's own steps, 1 the member
+   page, 2 the user search, 3 the mailbox, 6 and 7 the two room pages. Nothing runs while FrontEnd_HandleRequests is
+   handling a server message.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void dispatch_joined_room_modes(u8 *w) {
@@ -99,9 +108,9 @@ void func_005B2660();
 void Room_ShowMessageThenLeave();
 void Screen_AdvanceStep();
 
-/* Runs the joined room's step the front end's third byte names: 0 resets the selection, 1 asks for the room directory,
-   2 advances, 3 the ready menu, 4 asks to be ready, 5 waits for the answer, 6 the member screen, 7 cancels the match
-   entry and 8 shows a message and leaves.
+/* Runs the joined room's own step (step2, byte 0xF), once a frame: 0 start, 1 fetch the room's details from the server,
+   2 go on, 3 the "ready" question, 4 ask to enter the match, 5 wait for the answer, 6 the member screen, 7 cancel the
+   match entry, 8 show a message and leave.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Lobby_SubstateDispatch(u8 *o) {
@@ -138,8 +147,9 @@ void Lobby_SubstateDispatch(u8 *o) {
 
 #ifdef VERSION_F2
 extern u8 D_0062EB07[], D_0062EB08[];
-/* Starts the joined room: clears the cursors and widgets and moves on to the next step, or straight to step 4 when
-   either of two flags is set.
+/* Starts the joined room: clears the cursors and the page's pictures and goes to the next step. When the room already
+   holds a match (bytes 0x975 and 0x976 in File 2, 0x94D and 0x94E in File 1), it goes straight to step 4 to enter it.
+   It also sets two countdowns (60 and 20 frames).
    Games: File 2 only.
    Versions: Japanese. */
 void JoinedRoom_Begin(s8 *w) {
@@ -151,6 +161,7 @@ void JoinedRoom_Begin(s8 *w) {
         w[0x10] = 0;
     }
     w[0x563] = 0;
+    /* Clear the page's pictures (each picture is a "widget" with its own small job). */
     clear_overlay_callback_pool();
     if ((s8)D_0062EB7E[0] != 0) {
         D_0062EB06[0] = 1;
@@ -165,8 +176,9 @@ void JoinedRoom_Begin(s8 *w) {
     w[0x977] = 0;
 }
 #else
-/* Starts the joined room: clears the cursors and widgets and moves on to the next step, or straight to step 4 when
-   either of two flags is set.
+/* Starts the joined room: clears the cursors and the page's pictures and goes to the next step. When the room already
+   holds a match (bytes 0x94D and 0x94E), it goes straight to step 4 to enter it. It also sets two countdowns (60 and 20
+   frames).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void JoinedRoom_Begin(s8 *w) {
@@ -197,8 +209,10 @@ void Lobby_AskRoomTimeLeft(u16, void (*)());
 void cnLBS_Read_MatchEntryJoinUser(u16, void (*)());
 void cnLBS_Read_RoomProperty(u16, void (*)());
 
-/* Asks the server for the plaza's room names, members, join information, time left and match entry users, waits for the
-   answers, copies the rooms and members found into the room list and takes over the chosen plaza's name and rule.
+/* Fetches the room's details from the server, a step a frame (step3): the plaza's room names, who is in each room, how
+   to join, how many players, the time left, who has entered the match and the room's settings. Each answer arrives in
+   its own handler. Then it asks for the room's rules, copies the rooms and members into the room list and takes the
+   plaza's name and rule.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void refresh_joined_room_directory(u8 *b) {
@@ -213,6 +227,7 @@ void refresh_joined_room_directory(u8 *b) {
 
     switch (w->step3) {
     case 0:
+        /* Step 0: clear the lists, number the 30 plazas, and send the seven requests; a "please wait" box shows. */
         w->step3++;
         memset(PlazaInfo, 0, 0x28C8);
         memset(gNetAreaList, 0, 0x29555);
@@ -231,12 +246,14 @@ void refresh_joined_room_directory(u8 *b) {
         create_predefined_modal_text_callback(0x76);
         break;
     case 1:
+        /* Steps 1 and 2: one frame each. */
         w->step3++;
         break;
     case 2:
         w->step3++;
         break;
     case 3:
+        /* Step 3: after 16 frames, ask for the room's rules. */
         w->countdown--;
         if (w->countdown < 0) {
             w->step3++;
@@ -246,9 +263,11 @@ void refresh_joined_room_directory(u8 *b) {
         }
         break;
     case 4:
+        /* Step 4: wait for the answer. */
         wait_request_or_leave();
         break;
     case 5:
+        /* Step 5: copy each room's name, its count and its members into the room list. */
         w->step3++;
         snapshot_area_data_block(cnLbc_CheckInFloorOrder(2), &list);
         *(u8 *)gNetAreaList = list.data[0];
@@ -267,6 +286,7 @@ void refresh_joined_room_directory(u8 *b) {
         }
         break;
     case 6:
+        /* Step 6: go to the "ready" question (step2 4); keep the plaza's name and rule, and close the wait box. */
         w->step2 = 4;
         w->step3 = 0;
         w->unk94D = 1;
@@ -278,7 +298,7 @@ void refresh_joined_room_directory(u8 *b) {
     }
 }
 
-/* Moves to the next step and clears its sub-step.
+/* Goes to the next step (step2) and starts it at its first sub-step.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Screen_AdvanceStep(u8 *o) {
@@ -288,27 +308,30 @@ void Screen_AdvanceStep(u8 *o) {
 
 #ifdef VERSION_F2
 void softkbd_try_open(void);
-/* The room's ready menu: asks for the time left when told to, then lets the player confirm (go on), cancel (pick the
-   last entry) or move the cursor; File 2 also opens the soft keyboard.
+/* The room's "ready" question, once a frame. Confirm goes on to enter the match; cancel puts the cursor on the last
+   choice; the directions move the cursor. When the members have changed it asks the server for the time left again. The
+   chat window is drawn below. File 2 also lets the player open the on-screen keyboard.
    Games: File 2 only.
    Versions: Japanese. */
 void service_room_ready_menu(u8 *obj) {
     s8 *w = (s8 *)obj;
 
+    /* The members changed: ask for the time left again. */
     if (w[0x977] != 0) {
         w[0x977] = 0;
         Lobby_AskRoomTimeLeft(gLobbyFloor[0], func_005B3DB0);
     }
     softkbd_try_open();
+    /* While no chat line is being typed: confirm, cancel or move. */
     if (run_chat_line() == 0) {
         w[0x98A] = 1;
-        if (input_pressed(0x20) != 0) {
+        if (input_pressed(CTRL_CONFIRM) != 0) {
             w[0xF]++;
             w[0x10] = 0;
             request_bank12_sound_by_event(1);
             *(s16 *)(w + 0x16) = 8;
             w[0x98A] = 0;
-        } else if (input_pressed(0x10) != 0) {
+        } else if (input_pressed(CTRL_MENU_CANCEL) != 0) {
             request_bank12_sound_by_event(2);
             w[0x8FF] = 1;
             w[0x98A] = 0;
@@ -316,32 +339,36 @@ void service_room_ready_menu(u8 *obj) {
             cursor_nav_byte(w + 0x8FF, 1, 3);
         }
     }
+    /* Draw the chat window. */
     ChatWindow_DrawRowsF2(2);
 }
 #else
-/* The room's ready menu: asks for the time left when told to, then lets the player confirm (go on), cancel (pick the
-   last entry) or move the cursor; File 2 also opens the soft keyboard.
+/* The room's "ready" question, once a frame. Confirm goes on to enter the match; cancel puts the cursor on the last
+   choice; the directions move the cursor. When the members have changed it asks the server for the time left again. The
+   chat window is drawn below. A key opens a chat line.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void service_room_ready_menu(u8 *obj) {
     s8 *w = (s8 *)obj;
 
+    /* The members changed: ask for the time left again. */
     if (w[0x94F] != 0) {
         w[0x94F] = 0;
         Lobby_AskRoomTimeLeft(gLobbyFloor[0], func_005B3DB0);
     }
+    /* While no chat line is being typed: open one, or confirm, cancel or move. */
     if (run_chat_line() == 0) {
         w[0x962] = 1;
         if (open_chat_line_on_key() != 0) {
             return;
         }
-        if (input_pressed(0x20) != 0) {
+        if (input_pressed(CTRL_CONFIRM) != 0) {
             w[0xF]++;
             w[0x10] = 0;
             request_bank12_sound_by_event(1);
             *(s16 *)(w + 0x16) = 8;
             w[0x962] = 0;
-        } else if (input_pressed(0x10) != 0) {
+        } else if (input_pressed(CTRL_MENU_CANCEL) != 0) {
             request_bank12_sound_by_event(2);
             w[0x8D6] = 1;
             w[0x962] = 0;
@@ -349,13 +376,14 @@ void service_room_ready_menu(u8 *obj) {
             cursor_nav_byte(w + 0x8D6, 1, 3);
         }
     }
+    /* Draw the chat window. */
     ChatWindow_DrawRows(0);
 }
 #endif
 
 void RoomPropertyOn_OnResult(void);
 
-/* Moves on and asks the server to enter the match (Lobby_AskMatchEntry with 1); the next step waits for the answer.
+/* Asks the server to enter the room's match, and goes to the next step, which waits for the answer.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void JoinedRoom_AskMatchEntry(u8 *o) {
@@ -367,7 +395,7 @@ void JoinedRoom_AskMatchEntry(u8 *o) {
     Lobby_AskMatchEntry(1, RoomPropertyOn_OnResult);
 }
 
-/* Waits for the match entry answer, then moves on and clears the member page's cursors.
+/* Waits for the server's answer to entering the match; then goes on to the member screen with its cursors cleared.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void JoinedRoom_WaitMatchEntry(NetFrontWork *w) {
@@ -391,9 +419,12 @@ void func_005AF620(NetFrontWork *);
 void func_005AF780(NetFrontWork *);
 void softkbd_try_open(void);
 
-/* The room's member screen: asks for the time left when told to, builds the room summary or its detail panels, lets the
-   player browse the members' records (the shoulder buttons turn the page) and starts the match (cnLBS_MatchStart)
-   after the countdown.
+/* The room's member screen, once a frame: the room's summary, or each member's details and play record. The player
+   browses the members; the page buttons (0x80, 0x40) turn the record's four pages. When the match is started it counts
+   down and calls cnLBS_MatchStart. When the members have changed it asks for the time left again.
+
+   Steps (step3): 0 build the page; 1 wait 10 frames; 2 browse; 3 leave to the next step; 4 start the match; 5 wait.
+
    Games: File 2 only.
    Versions: Japanese. */
 void RoomMembers_RunScreen(NetFrontWork *w) {
@@ -405,6 +436,7 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
     }
     switch (w->step3) {
     case 0:
+        /* Step 0: build the summary (step4 0) or the detail page, and fill the shown member's record. */
         w->step3++;
         if (w->step4 == 0) {
             func_005AF620(w);
@@ -419,6 +451,7 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
         memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
         break;
     case 1:
+        /* Step 1: wait 10 frames, keeping the record up to date. */
         w->countdown--;
         if (w->countdown < 0) {
             w->step3++;
@@ -429,6 +462,7 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
         memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
         break;
     case 2:
+        /* Step 2: browse. On the summary, the menu runs (and the on-screen keyboard can open). */
         w->unk962 = 1;
         if (w->step4 == 0) {
             softkbd_try_open();
@@ -437,6 +471,7 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
             }
             break;
         }
+        /* On the details: another member chosen, a page turned, or the list scrolled. */
         if (MemberList_ShiftShown(w) != 0) {
             memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
             memcpy((void *)(gScreenWorkMem[0] + 0xC9180), l->rec[l->cur].info, 0xD0);
@@ -458,6 +493,7 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
         PlayRecord_FillPage(w);
         break;
     case 3:
+        /* Step 3: after the countdown, go to the next step. */
         w->countdown--;
         if (w->countdown < 0) {
             w->step2++;
@@ -466,6 +502,7 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
         }
         break;
     case 4:
+        /* Step 4: after the countdown, start the match (900 frames to wait for it). */
         w->countdown--;
         if (w->countdown < 0) {
             w->step3++;
@@ -475,6 +512,7 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
         }
         break;
     case 5:
+        /* Step 5: after that wait, start the screen again. */
         w->countdown--;
         if (w->countdown < 0) {
             w->step3 = 0;
@@ -483,10 +521,10 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
     }
 }
 
-/* File 2's room menu (File 1's is RoomListMenu_Run): a row of entries with two more beside the last (six in all when
-   the room list has a fourth entry, else five). The cursor walks the row with left and right and the side entries
-   with up and down; joining checks the room has a free place, "turn" swaps the member and detail views, the two side
-   entries open the mailbox and the player list, and the cancel button jumps to the back entry.
+/* File 2's room menu (File 1's is RoomListMenu_Run), once a frame: a row of choices, with two more beside the last. In
+   a room with a match (unk94E) there are six, else five. Left and right walk the row; up and down walk the side
+   choices. Confirm takes a choice: join the match (refused when the room is full), turn the view between the summary
+   and the details, open the mailbox or the player list, or go back. Cancel jumps to the back choice.
    Games: File 2 only.
    Versions: Japanese. */
 void RoomListMenu_RunF2(NetFrontWork *w) {
@@ -495,6 +533,7 @@ void RoomListMenu_RunF2(NetFrontWork *w) {
     s32 mid;
     s32 n;
 
+    /* How many choices: six with a match, else five. */
     if (w->unk94E != 0) {
         last = 5;
         mid = 3;
@@ -502,6 +541,7 @@ void RoomListMenu_RunF2(NetFrontWork *w) {
         last = 4;
         mid = 2;
     }
+    /* On the details, the cursor moves up and down; on the row, left and right (button or stick). */
     if (w->step4 != 0) {
         cursor_nav_byte(&l->choice, (u8)mid, 3);
     } else if (l->choice >= 0 && l->choice < mid) {
@@ -517,6 +557,7 @@ void RoomListMenu_RunF2(NetFrontWork *w) {
             request_bank12_sound_by_event(0);
         }
     } else if (l->choice >= mid + 1 && l->choice <= last) {
+        /* On the side choices, up and down. */
         if (input_pressed(0x10001) != 0) {
             if (l->choice >= last) {
                 l->choice = last;
@@ -542,9 +583,11 @@ void RoomListMenu_RunF2(NetFrontWork *w) {
         }
     }
     if (w->unk94E != 0) {
-        if (input_pressed(0x20) != 0) {
+        /* With a match: confirm takes the choice. */
+        if (input_pressed(CTRL_CONFIRM) != 0) {
             switch (l->choice) {
             case 0:
+                /* Join the match, when the room has a free place. */
                 n = cnLbc_CheckInFloorOrder(2) - 1;
                 if (w->unk452 < D_0062960A[n].v) {
                     request_bank12_sound_by_event(5);
@@ -557,6 +600,7 @@ void RoomListMenu_RunF2(NetFrontWork *w) {
                 w->unk443 = 1;
                 break;
             case 2:
+                /* Back. */
                 w->step3++;
                 w->unk450 = 0;
                 w->unk962 = 0;
@@ -564,6 +608,7 @@ void RoomListMenu_RunF2(NetFrontWork *w) {
             case 1:
                 return;
             case 3:
+                /* Turn between the summary and the details. */
                 w->step3 = 0;
                 w->step4 ^= 1;
                 l->unk8D8 = l->choice;
@@ -573,23 +618,27 @@ void RoomListMenu_RunF2(NetFrontWork *w) {
                 }
                 break;
             case 4:
+                /* The mailbox. */
                 l->unk8D8 = l->choice;
                 Mailbox_Open(w);
                 break;
             case 5:
+                /* The player list. */
                 l->unk8D8 = l->choice;
                 PlayerList_Reset(w);
                 break;
             }
             request_bank12_sound_by_event(1);
             w->countdown = 1;
-        } else if (input_pressed(0x10) != 0 && l->choice != 2) {
+        } else if (input_pressed(CTRL_MENU_CANCEL) != 0 && l->choice != 2) {
+            /* Cancel jumps to Back. */
             request_bank12_sound_by_event(2);
             l->choice = 2;
             w->unk962 = 0;
         }
     } else {
-        if (input_pressed(0x20) != 0) {
+        /* Without a match: there is nothing to join (the refused sound). */
+        if (input_pressed(CTRL_CONFIRM) != 0) {
             switch (l->choice) {
             case 0:
                 request_bank12_sound_by_event(5);
@@ -621,7 +670,7 @@ void RoomListMenu_RunF2(NetFrontWork *w) {
                 request_bank12_sound_by_event(1);
                 break;
             }
-        } else if (input_pressed(0x10) != 0 && l->choice != 1) {
+        } else if (input_pressed(CTRL_MENU_CANCEL) != 0 && l->choice != 1) {
             request_bank12_sound_by_event(2);
             l->choice = 1;
             w->unk962 = 0;
@@ -629,9 +678,12 @@ void RoomListMenu_RunF2(NetFrontWork *w) {
     }
 }
 #else
-/* The room's member screen: asks for the time left when told to, builds the room summary or its detail panels, lets the
-   player browse the members' records (the shoulder buttons turn the page) and starts the match (cnLBS_MatchStart)
-   after the countdown.
+/* The room's member screen, once a frame: the room's summary, or each member's details and play record. The player
+   browses the members; the page buttons (0x80, 0x40) turn the record's four pages. When the match is started it counts
+   down and calls cnLBS_MatchStart. When the members have changed it asks for the time left again.
+
+   Steps (step3): 0 build the page; 1 wait 10 frames; 2 browse; 3 leave to the next step; 4 start the match; 5 wait.
+
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void RoomMembers_RunScreen(NetFrontWork *w) {
@@ -643,6 +695,7 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
     }
     switch (w->step3) {
     case 0:
+        /* Step 0: build the summary (step4 0) or the detail page, and fill the shown member's record. */
         w->step3++;
         if (w->step4 == 0) {
             build_joined_room_summary(w);
@@ -656,6 +709,7 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
         PlayRecord_FillPage(w);
         break;
     case 1:
+        /* Step 1: wait 10 frames, keeping the record up to date. */
         w->countdown--;
         if (w->countdown < 0) {
             w->step3++;
@@ -666,6 +720,7 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
         memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
         break;
     case 2:
+        /* Step 2: browse. On the summary, the menu runs unless a chat line is open. */
         w->unk962 = 1;
         if (w->step4 == 0) {
             if (run_chat_line() != 0 || open_chat_line_on_key() != 0) {
@@ -673,6 +728,7 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
             }
             RoomListMenu_Run(w);
         } else {
+            /* On the details: another member chosen, a page turned, or the list scrolled. */
             if (MemberView_Step(w) != 0) {
                 memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
                 memcpy((void *)(gScreenWorkMem[0] + BY_GAME(0xDD6C0, 0xC9180)), l->rec[l->cur].info, 0xD0);
@@ -695,6 +751,7 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
         }
         break;
     case 3:
+        /* Step 3: after the countdown, go to the next step. */
         w->countdown--;
         if (w->countdown < 0) {
             w->step2++;
@@ -703,6 +760,7 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
         }
         break;
     case 4:
+        /* Step 4: after the countdown, start the match (900 frames to wait for it). */
         w->countdown--;
         if (w->countdown < 0) {
             w->step3++;
@@ -712,6 +770,7 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
         }
         break;
     case 5:
+        /* Step 5: after that wait, start the screen again. */
         w->countdown--;
         if (w->countdown < 0) {
             w->step3 = 0;
@@ -723,27 +782,30 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
 
 void enter_room_leave_flow(s8 *, s32);
 
-/* Cancels the match entry: asks the server (Lobby_AskMatchEntry with 0), waits for the answer, then after 10 frames
-   leaves through enter_room_leave_flow.
+/* Cancels the room's match entry: asks the server, waits for the answer, then after 10 frames leaves the room.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void func_005B2660(s8 *w) {
     switch (w[0x10]) {
     case 0:
+        /* Step 0: ask the server to take us out of the match. */
         w[0x10]++;
         start_request_timeout();
         w[0x42B] = BY_GAME(0x17, 0x18);
         Lobby_AskMatchEntry(0, RoomPropertyOff_OnResult);
         break;
     case 1:
+        /* Step 1: wait for the answer. */
         wait_request_or_leave();
         break;
     case 2:
+        /* Step 2: reset the cursor and wait 10 frames. */
         w[0x10]++;
         w[BY_GAME(0x8D6, 0x8FF)] = 0;
         *(s16 *)(w + 0x16) = 0xA;
         break;
     case 3:
+        /* Step 3: then leave. */
         (*(s16 *)(w + 0x16))--;
         if (*(s16 *)(w + 0x16) < 0) {
             enter_room_leave_flow(w, 0);
@@ -752,36 +814,40 @@ void func_005B2660(s8 *w) {
     }
 }
 
-/* Shows the server's message for 76 frames, then asks to leave (Room_RequestLeave) and waits for the answer.
+/* Shows the server's message for 76 frames, then asks to leave the room and waits for the answer.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Room_ShowMessageThenLeave(s8 *w) {
     switch (w[0x10]) {
     case 0:
+        /* Step 0: show the message. */
         w[0x10]++;
         *(s16 *)(w + 0x16) = 0x4C;
         create_modal_for_tagged_text(0x14, w + BY_GAME(0x5C8, 0x5E4));
         break;
     case 1:
+        /* Step 1: wait 76 frames. */
         (*(s16 *)(w + 0x16))--;
         if (*(s16 *)(w + 0x16) < 0) {
             w[0x10]++;
         }
         break;
     case 2:
+        /* Step 2: ask to leave. */
         w[0x10]++;
         start_request_timeout();
         w[0x42B] = BY_GAME(0x18, 0x19);
         Room_RequestLeave(Room_TakeLeaveAnswer);
         break;
     case 3:
+        /* Step 3: wait for the answer. */
         wait_request_or_leave();
         break;
     }
 }
 
-/* Goes to the room leaving steps: sets the step bytes, clears the background, the busy flag and the keyboard (File 2
-   also resets the member list).
+/* Starts leaving the room (step2 8): from its third sub-step (again 0) or from the start (again 1). It clears the
+   background, the busy flag and the on-screen keyboard. File 2 also clears the member list.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void enter_room_leave_flow(s8 *w, s32 again) {
@@ -810,7 +876,7 @@ void enter_room_leave_flow(s8 *w, s32 again) {
     w[BY_GAME(0x459, 0x45D)] = 2;
 }
 
-/* Starts front end screen 14 (12 in File 2): clears the steps and resets the member list and the cursors.
+/* Opens front end screen 14 (12 in File 2) from the start: clears its steps, the member list and the cursors.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void init_handoff_frontend_14(void) {
@@ -829,8 +895,7 @@ void init_handoff_frontend_14(void) {
 
 void Annex_RequestEntry(void (*)());
 
-/* Asks the server for its timing value (Annex_RequestEntry) and clears the player records, then waits for the
-   answer.
+/* Asks the server for its timing value and clears the four members' records, then waits for the answer.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Room_RequestTiming(s8 *w) {
@@ -853,8 +918,8 @@ void Room_RequestTiming(s8 *w) {
 
 void RoomDetail_Build();
 
-/* Finds our own entry among the four members, fills our player record with our name and match data, and goes on to the
-   next step.
+/* Finds us among the room's four members and fills our own record with our name and our match data. Then it shows the
+   room's page with us chosen, fades the screen in and goes on to the next step.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Room_FillOwnRecord(NetFrontWork *w) {
@@ -864,6 +929,7 @@ void Room_FillOwnRecord(NetFrontWork *w) {
 
     D_0023C1C8 = 0;
     l->cur = 0;
+    /* Which member is us. */
     for (i = 0; i < 4; i++) {
         if (strcmp(l->rec[i].name, l->own) == 0) {
             l->cur = i;
@@ -873,6 +939,7 @@ void Room_FillOwnRecord(NetFrontWork *w) {
         }
     }
     l->unk448 = l->cur;
+    /* Our record: name, match data, ready (state 4); copied for the page. */
     p = NET_PLAYER_RECS;
     p += l->cur;
     memset(p, 0, sizeof(NetPlayerRec));
@@ -892,9 +959,13 @@ void Room_FillOwnRecord(NetFrontWork *w) {
 /* The chunk of our match data sent to another member: three words (1, whether more chunks follow, the size 0x40),
    then the bytes. */
 
-/* Sends our match data to the other members, 64 bytes at a time: waits until some member's record is ready (state 1)
-   and named, picks the first such member that is not us, then sends it chunk after chunk with cnLBS_Send_ChatBinaryTU
-   until all 0x800 bytes are out.
+/* Sends our match data (0x800 bytes) to the other members, 64 bytes at a time, one sub-step a frame (unk12). Each chunk
+   starts with three numbers: 1, whether more follow (1 or 0), and its size (0x40).
+
+   Steps (unk12): 0 wait until a member is ready to take it (state 1); 1-2 pick the first other member who is waiting
+   (1) or part way (2); 3 send them the next chunk; 4 and 10 wait for the server; 5 and 11 go back to step 2 (11 marks
+   that member done).
+
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Room_SendMatchData(struct NetFrontWork *w) {
@@ -907,6 +978,7 @@ void Room_SendMatchData(struct NetFrontWork *w) {
 
     switch (w->unk12) {
     case 0:
+        /* Step 0: wait until some member is ready (state 1) and named. */
         p = NET_PLAYER_RECS;
         for (i = 0; i < 4; i++, p++) {
             if (p->state == 1 && p->name[0] != 0) {
@@ -916,8 +988,10 @@ void Room_SendMatchData(struct NetFrontWork *w) {
         }
         break;
     case 1:
+        /* Step 1 runs on into step 2. */
         w->unk12++;
     case 2:
+        /* Step 2: pick the first other member waiting for data; none: start again. */
         p = NET_PLAYER_RECS;
         l->unk497 = -1;
         for (i = 0; i < 4; i++, p++) {
@@ -944,6 +1018,7 @@ void Room_SendMatchData(struct NetFrontWork *w) {
         }
         break;
     case 3:
+        /* Step 3: send them our next 64 bytes; the last chunk goes on to step 10. */
         to = NET_PLAYER_RECS;
         for (i = 0; i < 4; i++, to++) {
             if (strcmp(to->name, l->own) == 0) {
@@ -981,6 +1056,7 @@ void Room_SendMatchData(struct NetFrontWork *w) {
 #endif
         break;
     case 4:
+        /* Steps 4 and 10: wait for the server. */
     case 0xA:
         wait_request_or_leave();
         break;
@@ -988,6 +1064,7 @@ void Room_SendMatchData(struct NetFrontWork *w) {
         w->unk12 = 2;
         break;
     case 0xB:
+        /* Step 11: that member has it all (state 4). */
         w->unk12 = 2;
         p = NET_PLAYER_RECS;
         p += l->unk497;
@@ -996,8 +1073,8 @@ void Room_SendMatchData(struct NetFrontWork *w) {
     }
 }
 
-/* Answer to the time left request: unless the front end has changed screen, fetches the time left for the floor on
-   success or clears it on failure.
+/* The server's answer about the room's time left: on success it reads the time left for the floor; on failure it sets
+   it to 0. Nothing happens once the front end is on screen 6.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void func_005B3DB0(NetResult res) {
@@ -1015,7 +1092,8 @@ void func_005B3DB0(NetResult res) {
 typedef struct CNET_RES { s8 val; s8 id; u8 _pad02[6]; } CNET_RES;
 void Cnet_GetAnnexPlayerCount(void *);
 
-/* Answer to a request: unless the front end is on screen 6, keeps the result on success and clears it on failure.
+/* The server's answer about how many players are in the annex: on success it keeps the count; on failure it sets it to
+   0. Nothing happens once the front end is on screen 6.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void AnnexCount_OnResult(CNET_RES res) {
@@ -1029,8 +1107,7 @@ void AnnexCount_OnResult(CNET_RES res) {
 }
 
 #ifdef VERSION_F2
-/* Answer to the awaited request (number 0x21 in File 1, 0x22 in File 2): opens the next screen (File 2: the plaza
-   list).
+/* The server's answer to the awaited request 0x22: opens the plaza list and clears the member list.
    Games: File 2 only.
    Versions: Japanese. */
 void complete_handoff_exit(CNET_RES res) {
@@ -1041,8 +1118,7 @@ void complete_handoff_exit(CNET_RES res) {
     }
 }
 #else
-/* Answer to the awaited request (number 0x21 in File 1, 0x22 in File 2): opens the next screen (File 2: the plaza
-   list).
+/* The server's answer to the awaited request 0x21: closes the screen and the on-screen keyboard.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void complete_handoff_exit(CNET_RES res) {
@@ -1058,8 +1134,8 @@ void ScrollBar_Place();
 /* The room detail page after choosing a room: its text, our menu and the two side panels. */
 
 #ifdef VERSION_F2
-/* Builds the widgets of the joined room's menu page: its frame, cursors and member lines; File 2 has no room picture
-   and adds the chat lines.
+/* Builds the pictures of the joined room's page: its text, its menu and cursor, its two side panels (a picture and the
+   scroll bar), the room's icon and the chat lines.
    Games: File 2 only.
    Versions: Japanese. */
 void RoomDetail_Build(NetFrontWork *w) {
@@ -1069,6 +1145,7 @@ void RoomDetail_Build(NetFrontWork *w) {
     w->unk43D = -1;
     l->choice = l->unk8D8;
     clear_overlay_callback_pool();
+    /* The page's text (RoomDetail_DrawText). */
     o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
@@ -1086,6 +1163,7 @@ void RoomDetail_Build(NetFrontWork *w) {
     o->inUse = 1;
     o->drawn = 1;
     o->pic = 0x8A;
+    /* The menu's caption and its three choices. */
     Caption_Spawn(0xC, 3, &l->choice);
     l->choice = 0;
     spawn_menu_widgets_from_table(0x1B, 0, (u8 *)&l->choice, 3);
@@ -1095,6 +1173,7 @@ void RoomDetail_Build(NetFrontWork *w) {
     }
     o->inUse = 1;
     o->drawn = 1;
+    /* The side panel's picture, then the scroll bar. */
     o->pic = 0x37;
     o->unk30 = 0;
     o->unk34 = -0x1A;
@@ -1118,13 +1197,14 @@ void RoomDetail_Build(NetFrontWork *w) {
     o->drawn = 1;
     o->unk30 = 0;
     o->channel = 0;
+    /* The room's icon, then the chat lines. */
     o->task = (void *)RoomIcon_SetLabel;
     ChatLog_SpawnLineObjs(1);
     enable_special_black_overlay_pass();
 }
 #else
-/* Builds the widgets of the joined room's menu page: its frame, cursors and member lines; File 2 has no room picture
-   and adds the chat lines.
+/* Builds the pictures of the joined room's page: its text, the room's preview picture, its menu and cursor, its two
+   side panels (a picture and the scroll bar) and the chat lines.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void RoomDetail_Build(NetFrontWork *w) {
@@ -1134,6 +1214,7 @@ void RoomDetail_Build(NetFrontWork *w) {
     w->unk43D = -1;
     l->choice = l->unk8D8;
     clear_overlay_callback_pool();
+    /* The page's text (RoomDetail_DrawText), then the preview picture. */
     o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
@@ -1160,6 +1241,7 @@ void RoomDetail_Build(NetFrontWork *w) {
     o->inUse = 1;
     o->drawn = 1;
     o->pic = 0x81;
+    /* The menu's caption and its three choices. */
     Caption_Spawn(0xC, 3, &l->choice);
     l->choice = 0;
     spawn_menu_widgets_from_table(0x1B, 0, (u8 *)&l->choice, 3);
@@ -1169,6 +1251,7 @@ void RoomDetail_Build(NetFrontWork *w) {
     }
     o->inUse = 1;
     o->drawn = 1;
+    /* The side panel's picture, then the scroll bar, then the chat lines. */
     o->pic = 0x35;
     o->unk30 = 0;
     o->unk34 = -0x1A;
@@ -1189,7 +1272,8 @@ void RoomDetail_Build(NetFrontWork *w) {
 }
 #endif
 
-/* Picks the picture of the widget from four, by its kind and by one global flag.
+/* Picks a side panel's picture, from four: lit or dark (whether the chat line has the focus), and which of the two
+   panels it is.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Widget_PickPicture(u8 *o) {
@@ -1208,7 +1292,7 @@ void Widget_PickPicture(u8 *o) {
     }
 }
 
-/* Copies a name into a 36-character buffer padded with spaces and returns the buffer.
+/* Copies a name into a 36-character line, padded with spaces, so the figures after it line up. Answers the line.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s8 *pad_name_to_36(s8 *name) {
@@ -1232,12 +1316,15 @@ typedef struct {
 
 #pragma push
 #pragma optimization_level 4 /* match: at level 3 the counters and the list pointer take other saved registers */
-/* Writes the current page (the front work's 0x97B) of the shown member's play record into the scrolling name list,
-   headings in colour 0x15. Page 0: play time, a count, nine percentages, a figure with three decimals and more
-   percentages; page 1: counts; page 2: two counts for each scenario; page 3: three lists by scenario, the last
-   with a time. On pages 2 and 3 a scenario is named only if our own record has played it; when the shown member is
-   ourselves (the picked room's name is our own) the figures come from our own record.
-   likely: File 1 caps the last list's times by the record's whole play time, where File 2 tests each scenario's.
+/* Writes one page of the shown member's play record into the record list, as lines of text; headings are in colour
+   0x15. The page (unk97B) is turned by the page buttons. A scenario's line is named only when our own record has played
+   it (else it shows the unknown name). When the shown member is us, our own figures are used.
+
+   Pages: 0 play time, a count, nine figures in three rows, a figure with three decimals, and two more lists; 1 counts;
+   2 two counts for each scenario; 3 three lists by scenario, the last with a time.
+
+   How the games differ: File 2 starts the scenarios at 1 and checks each scenario's time; File 1 checks the record's
+   whole play time (likely).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void PlayRecord_FillPage(NetFrontWork *w) {
@@ -1253,12 +1340,14 @@ void PlayRecord_FillPage(NetFrontWork *w) {
     s32 k;
     char *name;
 
+    /* The shown member's record, ours, and the first line. */
     st = (NetMiniData *)(gScreenWorkMem[0] + NET_MEM_SHOWN_INFO);
     own = (NetMiniData *)((u8 *)w + NET_FRONT_MINI_DATA);
     w->unk97A = 0;
     row = (NetNameRow *)(gScreenWorkMem[0] + BY_GAME(0xDC688, 0xC7148));
     switch ((s8)w->unk97B) {
     case 0:
+        /* Page 0. The play time is shown as hours, minutes and seconds, capped at 9999:59:59. */
         sprintf(row->name, BY_GAME(D_005FA5F8, f2_D_005F9080), BY_GAME(D_005DE270, D_005DCE10)[0][0]);
         next = (NetNameRow *)emit_display_list_line((u8 *)row, 0x15, row->name);
         if (st->time >= 0x405F7DE2) {
@@ -1323,6 +1412,7 @@ void PlayRecord_FillPage(NetFrontWork *w) {
         next = (NetNameRow *)emit_display_list_line((u8 *)next, 0, next->name);
         break;
     case 2:
+        /* Page 2: a heading, then each scenario's two counts (up to 9999). */
         if (read_profile_signed_mode_byte() != 0) {
             name = (char *)BY_GAME(resolve_profile_label_record, unused_return_zero)((s8)D_00306645[0]);
             sprintf(row->name, BY_GAME(D_005FA6A0, f2_D_005F9110), BY_GAME(D_005DE300, D_005DCEA0)[0][0], name,
@@ -1377,6 +1467,7 @@ void PlayRecord_FillPage(NetFrontWork *w) {
         }
         break;
     case 1:
+        /* Page 1: counts, each up to 9999. */
         sprintf(row->name, BY_GAME(D_005FA5F8, f2_D_005F9080), BY_GAME(D_005DE284, D_005DCE24)[0][0]);
         next = (NetNameRow *)emit_display_list_line((u8 *)row, 0x15, row->name);
         n = st->unkB6;
@@ -1432,6 +1523,7 @@ void PlayRecord_FillPage(NetFrontWork *w) {
         next = (NetNameRow *)emit_display_list_line((u8 *)next, 0, next->name);
         break;
     case 3:
+        /* Page 3: three lists by scenario; the last shows a time, capped at 99:59:59. */
         if (read_profile_signed_mode_byte() != 0) {
             name = (char *)BY_GAME(resolve_profile_label_record, unused_return_zero)((s8)D_00306645[0]);
             sprintf(row->name, BY_GAME(D_005FA6A0, f2_D_005F9110), BY_GAME(D_005DE300, D_005DCEA0)[0][0], name,
@@ -1575,7 +1667,7 @@ void PlayRecord_FillPage(NetFrontWork *w) {
 }
 #pragma pop
 
-/* Writes one line (its kind and text) into the display list, counts it and returns where the next line goes.
+/* Adds one line (its colour and text) to the record list, counts it and answers where the next line goes.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 u8 *emit_display_list_line(u8 *o, s16 kind, char *s) {
@@ -1587,7 +1679,7 @@ u8 *emit_display_list_line(u8 *o, s16 kind, char *s) {
     return o + 0x80;
 }
 
-/* Draws up to nine names of the list from the first one shown, each in its colour.
+/* Draws up to nine lines of the record list, from the first one shown, each in its colour.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void draw_scrolling_name_list(void) {
@@ -1608,7 +1700,7 @@ void draw_scrolling_name_list(void) {
     }
 }
 
-/* Sets the front end's second byte to 7 and clears its four step bytes.
+/* Opens room page 7 (byte 1) from its start.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void set_screen_page_7(u8 *o) {
@@ -1619,7 +1711,7 @@ void set_screen_page_7(u8 *o) {
     o[0x11] = 0;
 }
 
-/* Sets the front end's second byte to 6 and clears its four step bytes.
+/* Opens room page 6 (byte 1) from its start.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void set_screen_page_6(u8 *o) {
@@ -1631,8 +1723,8 @@ void set_screen_page_6(u8 *o) {
 }
 
 #ifdef VERSION_F2
-/* Returns the front end from the member screens: on screen 14 (12 in File 2) to its step 3, on screen 4 to the room
-   menu, otherwise to the first menu.
+/* Goes back from the member screens to where they were opened: on screen 12 to its step 3, with the cursor back on the
+   member; on screen 4 to the room's member screen (step2 6); else to the first menu (step 4 when byte 0x1043 is set).
    Games: File 2 only.
    Versions: Japanese. */
 void restore_frontend_after_member_modes(s8 *w) {
@@ -1663,8 +1755,8 @@ void restore_frontend_after_member_modes(s8 *w) {
     w[1] = 0;
 }
 #else
-/* Returns the front end from the member screens: on screen 14 (12 in File 2) to its step 3, on screen 4 to the room
-   menu, otherwise to the first menu.
+/* Goes back from the member screens to where they were opened: on screen 14 to its step 3, with the cursor back on the
+   member; on screen 4 to the room's member screen (step2 6); else to the first menu (step 4 when byte 0xFA6 is set).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void restore_frontend_after_member_modes(s8 *w) {
@@ -1695,7 +1787,7 @@ void restore_frontend_after_member_modes(s8 *w) {
 }
 #endif
 
-/* Takes a free widget, shows it with the given picture and returns it (NULL when none is free).
+/* Takes a free picture slot (a widget), shows it with picture id and answers it, or NULL when none is free.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 u8 *Widget_SpawnPicture(s32 id) {
@@ -1718,15 +1810,15 @@ void func_005BB050();
 void func_005BB280();
 void JoinedRoom_DrawText();
 
-/* The joined room page's widgets by kind: its frame and tabs, then for kind 0 a line and a character picture for
-   each of the room's players (up to four, the first always), and for the other kinds the player's head lines,
-   detail lines and last line.
+/* Builds the pictures of a room page. Page kind 0: a line and a scenario picture for each of the room's players (up to
+   four; the first always shows). Other kinds: two heading lines, a line for each room in the plaza and a last line.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void JoinedRoom_BuildWidgets(u8 *w, s32 kind) {
     NetWidget *o;
     s32 i;
 
+    /* The frame and the two tabs (the second lit). */
     clear_overlay_callback_pool();
     if (Widget_SpawnPicture(D_0023B800[kind * 2]) == NULL) {
         return;
@@ -1744,6 +1836,7 @@ void JoinedRoom_BuildWidgets(u8 *w, s32 kind) {
     o->channel = kind;
     o->unk3 = 1;
     o->task = (void *)func_005BAF50;
+    /* Page 0: each player's line and picture, then the room's header. */
     if (kind == 0) {
         for (i = 0; i < 4; i++) {
             if (i == 0 || ((NetListedView *)w)->rec[i].name[0] != 0) {
@@ -1765,6 +1858,7 @@ void JoinedRoom_BuildWidgets(u8 *w, s32 kind) {
         }
         spawn_room_header_widget(0x22);
     } else {
+        /* Other pages: two headings, a line per room, a last line, then the header. */
         for (i = 0; i < 2; i++) {
             o = (NetWidget *)Widget_SpawnPicture(BY_GAME(0x49, 0x4D));
             if (o == NULL) {
@@ -1809,8 +1903,8 @@ typedef struct {
     s16 level;                      /* 0xCC */
 } NetRoomInfo;
 
-/* One line of the joined room's player list: the player's comment and name, then the character the player picked
-   with its costume level, or the empty line's text.
+/* Draws one line of a room page's player list: the player's comment and name, then the scenario they picked and its
+   difficulty (or the character, for a random pick). An empty place shows the empty line's text.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void func_005BB050(NetWidget *w) {
@@ -1824,10 +1918,12 @@ void func_005BB050(NetWidget *w) {
     case 0:
         w->step++;
     case 1:
+        /* A player is in this place: comment, name, then the pick. */
         if (D_00630E54[w->channel * 0x3A8] != 0) {
             if (D_0062EB06[0] == w->unk3) {
                 ui_draw_set_color(0xF);
             } else {
+                /* An empty place. */
                 ui_draw_set_color(0);
             }
             ui_draw_set_color(0x11);
@@ -1858,8 +1954,8 @@ void func_005BB050(NetWidget *w) {
     }
 }
 
-/* The joined room page's text (drawn by its first widget): the headings, the plaza's name and rule, each rule of
-   the list with the option chosen for it, and the chosen character's name.
+/* Draws a room page's text: the headings, the plaza's name and rule, each room with its chosen member, and the chosen
+   character's name. Only the first heading line's picture draws it.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void JoinedRoom_DrawText(NetWidget *w) {
@@ -1909,8 +2005,8 @@ void JoinedRoom_DrawText(NetWidget *w) {
     }
 }
 
-/* Shows the picture of the scenario this member picked (the random picture when random) at the slot's place, or hides
-   it when the slot is empty.
+/* Shows the picture of the scenario this member picked (the "random" picture for a random pick) at the place's spot, or
+   hides it when the place is empty.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void func_005BB280(s8 *w) {
@@ -1939,8 +2035,8 @@ void func_005BB280(s8 *w) {
     }
 }
 
-/* Sizes and places the scroll bar of a list: its length shrinks with the number of entries (five show at a time) and
-   its place follows the first entry shown.
+/* Sizes and places a list's scroll bar: it gets shorter as the list grows past five entries, and moves down as the list
+   scrolls.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void ScrollBar_Place(u8 *w) {
@@ -1969,7 +2065,8 @@ void ScrollBar_Place(u8 *w) {
     }
 }
 
-/* Appends a received chunk to the slot with this name, starting the slot's state by whether more follows.
+/* Takes a received chunk of another member's match data and adds it to that member's record (found by name). The
+   record's state says whether more is to come (2) or it is all here (4).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Chat_AppendChunk(u8 *msg) {
@@ -2003,7 +2100,8 @@ void Chat_AppendChunk(u8 *msg) {
     }
 }
 
-/* Draws the time left, up to 99:59, with its label while more than ten seconds remain and another after.
+/* Draws the room's time left (minutes and seconds, up to 99:59) with its label. In the last ten seconds it shows
+   another text instead.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void draw_room_time_or_short_time_warning(s8 *w) {
@@ -2034,9 +2132,10 @@ void draw_room_time_or_short_time_warning(s8 *w) {
     }
 }
 
-/* The member list's texts: the plaza's counts, how many members are marked and the room's name (or, on screen 0xE
-   (File 2: a widget of kind 1), the room header); with the details shown, the member's two names and the scenario
-   or character picked, then the current page's title and the scrolling name list; without them, the chat window.
+/* Draws the member screen's text, once a frame: the plaza's player count and name (File 1 also how many members are
+   marked), or on screen 14 (File 2: page kind 1) the annex's player count. Then on the summary (channel 0) the chat
+   window; on the details the member's names, the scenario or character they picked, the record page's title and the
+   record list.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void MemberList_DrawTexts(NetWidget *o) {
@@ -2054,6 +2153,7 @@ void MemberList_DrawTexts(NetWidget *o) {
         o->step++;
         /* fallthrough */
     case 1:
+        /* The top lines. */
         line = BY_GAME(D_005DDFCC, D_005DC70C)[0];
         if (BY_GAME(gNetFront[0] != 0xE, o->unk3 == 0)) {
             ui_draw_set_size(line[0].size);
@@ -2088,10 +2188,12 @@ void MemberList_DrawTexts(NetWidget *o) {
             ui_draw_set_color((s8)line[0].unk2);
             draw_lobby_text(line[0].x, line[0].y, line[0].align, *BY_GAME(D_005DE2DC, D_005DCE7C)[0]);
         }
+        /* The summary: just the chat window. */
         if (o->channel == 0) {
             BY_GAME(ChatWindow_DrawRows(0), ChatWindow_DrawRowsF2(2));
             break;
         }
+        /* The details: the member's names and their pick, then the page title and the record list. */
         info = (NetMiniData *)(gScreenWorkMem[0] + BY_GAME(0xDD6C0, 0xC9180));
         ui_draw_set_size(line[1].size);
         ui_draw_set_color((s8)line[1].unk2);
@@ -2135,12 +2237,13 @@ void MemberList_DrawTexts(NetWidget *o) {
         draw_scrolling_name_list();
         break;
     case 2:
+        /* Step 2: free this picture's slot. */
         release_overlay_callback_record(o);
         break;
     }
 }
 
-/* Draws the lines of the kind's caption; a lit one scrolls a shine across it.
+/* Draws the lines of a tab's caption. The lit tab has a shine that slides across it.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void func_005BAF50(s8 *w) {
@@ -2181,8 +2284,8 @@ void set_screen_page_6(u8 *o);
 void restore_frontend_after_member_modes(s8 *w);
 void JoinedRoom_BuildWidgets(u8 *w, s32 kind);
 
-/* Runs the room's two-screen prompt: step 0 builds its widgets; then confirm or cancel returns to where it came from
-   and a shoulder button switches to the other prompt (6 or 7).
+/* Runs one of the two room pages (6 or 7), once a frame. Step 0 builds its pictures. Then confirm or cancel goes back
+   to where it came from, and the page buttons switch to the other page.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void RoomPrompt_Run(u8 *w, s32 other) {
@@ -2192,10 +2295,10 @@ void RoomPrompt_Run(u8 *w, s32 other) {
         JoinedRoom_BuildWidgets(w, other);
         break;
     case 1:
-        if (input_pressed(0x20) != 0 || input_pressed(0x10) != 0) {
+        if (input_pressed(CTRL_CONFIRM) != 0 || input_pressed(CTRL_MENU_CANCEL) != 0) {
             request_bank12_sound_by_event(2);
             restore_frontend_after_member_modes((s8 *)w);
-        } else if (input_pressed(0x400) != 0 || input_pressed(0x800) != 0) {
+        } else if (input_pressed(CTRL_MENU_NEXT_PAGE) != 0 || input_pressed(CTRL_MENU_PREV_PAGE) != 0) {
             request_bank12_sound_by_event(1);
             if (other == 0) {
                 set_screen_page_6((u8 *)w);

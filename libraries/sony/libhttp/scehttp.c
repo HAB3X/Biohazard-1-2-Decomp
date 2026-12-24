@@ -878,7 +878,9 @@ ka_default:
     if (clen == 0) {
         goto out;
     }
-/* Step 5. A "Transfer-Encoding: chunked" header says the body comes in pieces. */
+/* Step 5. A "Transfer-Encoding: chunked" header says the body comes in pieces.
+   @bug: a Transfer-Encoding header with any other value jumps back to te:, which looks the same header up again from
+   the start, finds it again, and so on for ever: the game freezes on such a reply. */
 te:
     h = search(resp->headers, D_0071A288 /* "Transfer-Encoding" */);
     if (h != 0) {
@@ -1247,8 +1249,9 @@ long long sceHTTPGetTransferedBytes(struct sceHTTPClient *conn) {
     return conn->response.length;
 }
 
-/* Says how many bytes of a POST request's body have been sent so far, for a progress display. Out: the count, or -1
-   when the request is not a POST.
+/* Says how many bytes of a POST request's body have been sent so far, for a progress display. Out: the count, or
+   4294967295 (0xFFFFFFFF, the largest 32-bit number; not -1, as the code turns -1 into an unsigned 32-bit number
+   first) when the request is not a POST.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp.c sceHTTPGetPostedBytes

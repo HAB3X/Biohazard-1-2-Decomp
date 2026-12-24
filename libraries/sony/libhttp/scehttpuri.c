@@ -302,7 +302,10 @@ char *sceHTTPFindAbsoluteURI(char *uri, char *base) {
         return 0;
     }
 
-    memcpy(&u, bu, sizeof(u));  /* @bug: bu is always NULL here */
+    /* @bug: this copies from bu, which is always 0 here (step 1 returned otherwise), so it reads the first bytes of
+       memory (address 0) into `u`. The scheme, host and path are written over below; any other part of `u` keeps
+       whatever was at address 0. */
+    memcpy(&u, bu, sizeof(u));
 
     /* Step 3. Take the scheme ("http" when there is none) and the host from the page. */
     u.scheme = ru->scheme;

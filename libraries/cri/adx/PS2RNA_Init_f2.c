@@ -4,6 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data.
+   Words used here: a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
+   (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA); the decoder (unpacker) turns packed sound data back into sound values;
+   the error numbers and texts are CRI's (listed in libraries/README.md).
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
@@ -154,7 +157,7 @@ void PS2RNA_Init()  {
         unk.unk0 = ps2rna_psm_max_voice;
         ps2rna_psm_wk = unk.unk4 = (Sint32) (ps2rna_psm_wk0 + 0x3F) & ~0x3F;
         unk.unk8 = ps2rna_psm_wksize;
-        DTX_CallUrpc(10, &unk, 3, 0, 0);
+        DTX_CallUrpc(10, /* PS2RNA_RPC_SETUP_VOICE (include/cri/dtx_2.h) */ &unk, 3, 0, 0);
     }
 
     ps2rna_init_cnt += 1;

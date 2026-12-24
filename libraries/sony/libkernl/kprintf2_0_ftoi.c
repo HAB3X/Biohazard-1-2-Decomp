@@ -1,8 +1,8 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > kprintf2_0_ftoi.c */
-/* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/kprintf2.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
+/* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission):
+   src/sony/libkernl/kprintf2.c. The functions below compile to the same bytes as Outbreak's. Their names stay in the
+   code; the game's symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
    The words these comments use are explained in libraries/README.md.
@@ -12,9 +12,10 @@
 
 typedef unsigned long u_long;
 
-/* Turns a decimal number, given as its raw stored bits, into a whole number, rounding to nearest. Made for printfloat,
-   which never passes more than a million. In: `bits`. Out: the number; 0 for anything tiny; 9999 for anything of 8,192
-   or more.
+/* Turns a number with a fraction (a 64-bit double), given as its raw stored bits, into a whole number. It drops the
+   fraction, but rounds up when the two bits just below the whole part are both set (a fraction of three quarters or
+   more). Made for printfloat, though printfloat passes it a whole number, not raw bits (see its @bug). In: `bits`. Out:
+   the number; 0 for anything under one half; 9999 for anything of 2 to the power 65 or more.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/kprintf2.c ftoi

@@ -2,6 +2,8 @@
 /* BOTH GAMES | libraries > cri > adx > adxenc_1.c */
 /* CRI ADX keys of the encoder (ADXKEY): starting and ending, errors, and making keys.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a scrambled sound needs its key
+   text to unpack, a guard against copying.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define ADXKEY_CallErrFunc invoke_optional_ADX_encoder_module_callback_with_value
@@ -20,7 +22,7 @@ extern void (*adxkey_err_func)(void *obj, const char *msg);
 extern void *adxkey_err_obj;
 extern const char CRI_MW[];    /* "CRI-MW" */
 
-/* Registers the function the key part reports errors to, and a value handed to it. Out: 0.
+/* Stores the function the key part reports errors to, and a value handed to it. Out: 0.
    Games: Both games; File 1 also has its own copy in adxenc_0_ADXKEY_EntryErrFunc_f1.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_EntryErrFunc
@@ -30,7 +32,7 @@ int ADXKEY_EntryErrFunc(void (*func)(void *obj, const char *msg), void *obj) {
     return 0;
 }
 
-/* Hands a message from the key part to the registered error function, if there is one. Out: 0.
+/* Hands a message from the key part to the error function the game stored, if there is one. Out: 0.
    Games: Both games; File 1 also has its own copy in adxenc_0_ADXKEY_CallErrFunc_f1.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_CallErrFunc

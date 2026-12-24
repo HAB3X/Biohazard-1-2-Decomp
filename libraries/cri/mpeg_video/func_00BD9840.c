@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 void mpvhook_Finish(void);
 
-/* Shuts down the movie header reader.
+/* Shuts down the MPEG-2 decoder.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BD9840.c func_00BD9840 (the same bytes as this function, under the donor's name)

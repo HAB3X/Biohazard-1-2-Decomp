@@ -12846,7 +12846,7 @@ submain	00341860	12	Math_SafeSqrt	C	191BF0
 submain	00341890	12	sqrt_abs	C	191AA0
 submain	003418C0	62	Movie_FindMessageMovieId	C	10AE98 10ABB8
 submain	003419C0	2	Effect_ReleaseMovie	C	1CF7B0
-submain	003419D0	2	func_003419D0	C	
+submain	003419D0	2	Ingame_RunEmptyHook	C	
 submain	003419E0	2	Geom_UseMovieTexture	C	1CF5A0
 submain	003419F0	29	EffectMovie_Request	C	1CF7B0 107D08
 submain	00341A70	15	EffectMovie_StartRequested	C	1CF620
@@ -12882,7 +12882,7 @@ submain	00344FF0	12	reset_texture_matrix	C	18F7C0 1AE9C0
 submain	00345020	81	draw_object_shadow	C	1B6980
 submain	00345170	38	draw_enemy_shadow	C	
 submain	00345210	94	draw_character_and_held_item	C	1AE9C0 1B6980 343E10
-submain	00345390	57	draw_online_players_and_shadows	C	345020 345170 3479E0 345210
+submain	00345390	57	Scene_DrawPlayersAndShadows	C	345020 345170 3479E0 345210
 submain	00345480	103	Camera_SetDefaults	C	18F0E0 1AE9C0 345740
 submain	00345620	72	Camera_MoveAndAim	C	18F7C0 340210 1913A0 345740
 submain	00345740	45	Camera_SendToRenderer	C	18F0E0 1AE9C0 345870
@@ -12920,9 +12920,9 @@ submain	00347950	17	Movie_FreeGsMemory	C	19C020
 submain	003479A0	13	Movie_ClearSlots	C	
 submain	003479E0	116	Shadow_DrawQueued	C	1AE9C0 348680 347BB0 348880 18C9A0 197330
 submain	00347BB0	107	draw_drop_shadow	C	17F878 190ED0 347D60
-submain	00347D60	581	func_00347D60	C	17E868 17E7E8 17E968 17FAD0
+submain	00347D60	581	Shadow_DrawStripVolume	C	17E868 17E7E8 17E968 17FAD0
 submain	00348680	128	open_shadow_packet	C	
-submain	00348880	326	func_00348880	C	
+submain	00348880	326	Shadow_LayBufferOverScreen	C	
 submain	00348DA0	2	Vram_DeleteAllTextures	C	19E4B0
 submain	00348DB0	44	alloc_movie_gs_memory	C	1B6980 1B9140 19C020 19BF60
 submain	00348E60	23	release_movie_gs_memory	C	19C020 3478F0

@@ -2,6 +2,8 @@
 /* FILE 2 ONLY | libraries > cri > adx > adxstm_f2.c */
 /* CRI ADX file streams: creating one on an open file.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxstm.c.
+   Words used here: a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room
+   (SJ_LIN_FREE) and waiting data (SJ_LIN_DATA).
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define adxstmf_nrml_num D_00200EA4

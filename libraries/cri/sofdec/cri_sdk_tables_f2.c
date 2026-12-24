@@ -359,7 +359,7 @@ extern unsigned int D_00239F78[];
 extern unsigned int gTextDrawList[];
 extern unsigned int gAssetNamePrefixes[];
 extern unsigned int D_0023A0D0[];
-extern unsigned int D_0023A458[];
+extern unsigned int gPuzzleGuideFrame[];
 extern unsigned int D_0023A7C0[];
 extern unsigned int D_0023A7F8[];
 extern unsigned int D_0023A800[];
@@ -3630,7 +3630,7 @@ unsigned int D_0023A0D0[2] = {
     0x00000000U, 0x00000002U,
 };
 
-unsigned int D_0023A458[6] = {
+unsigned int gPuzzleGuideFrame[6] = {
     0x01100044U, 0x00640064U, 0x019C0082U, 0x019C017CU, 0x0056C6D0U, 0x0056C6E8U,
 };
 

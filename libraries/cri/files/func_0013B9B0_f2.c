@@ -13,39 +13,50 @@ Sint32 htci_filesize_upper(HTS_CI handl);
 Sint32 htci_getnumtr_lower(HTS_CI handl);
 Sint32 htci_getnumtr_upper(HTS_CI handl);
 
-/* The "anything else" function of the developer's-computer file device. In: `handl`, the file or path; `arg1`, which
-   request: 0xC8 and 0xC9 the halves of the 64-bit byte count, 0xCA to 0xCD the halves of a 64-bit file size, 0x12B "do
-   you handle 64-bit sizes" (answer 1). Out: the answer, 0 for an unknown request.
+/* The file system's questions (CvFsOptCode in include/cri/cri_cvfs.h). */
+#define CVFS_OPT_NUM_TR64_HIGH 200        /* upper half of the bytes the last read brought */
+#define CVFS_OPT_NUM_TR64_LOW 201         /* lower half of the same */
+#define CVFS_OPT_FILE_SIZE64_HIGH 202     /* upper half of a file's size */
+#define CVFS_OPT_FILE_SIZE64_LOW 203      /* lower half of a file's size */
+#define CVFS_OPT_FILE_SIZE_EX64_HIGH 204  /* the same two, asked another way */
+#define CVFS_OPT_FILE_SIZE_EX64_LOW 205
+#define CVFS_OPT_FSYS64_INFO 299          /* "can you give sizes over 4 GB?" */
+
+/* Answers the file system's extra questions to the "host" file device (the one that reads from a developer's
+   computer in place of the disc). Sizes over 4 GB need a 64-bit number, too big for one answer, so the file system
+   asks for each half. In: `handl`, the file record; `code`, the question (the list above). Out: the answer, 0 for any
+   other question. File 1's copy is in htci.c.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME W1ey5.c dvCiOptFn1 (the same bytes as this function, under the donor's name)
-Sint32 htCiOptFn1(HTS_CI handl, Sint32 arg1) {
+Sint32 htCiOptFn1(HTS_CI handl, Sint32 code) {
     Sint32 result = 0;
 
     if (!handl) {
         return 0;
     }
 
-    switch (arg1) {
-    case 0xC8:
+    /* Both ways of asking for a size get the same answer. */
+    switch (code) {
+    case CVFS_OPT_NUM_TR64_HIGH:
         result = htci_getnumtr_upper(handl);
         break;
-    case 0xC9:
+    case CVFS_OPT_NUM_TR64_LOW:
         result = htci_getnumtr_lower(handl);
         break;
-    case 0xCA:
+    case CVFS_OPT_FILE_SIZE64_HIGH:
         result = htci_filesize_upper(handl);
         break;
-    case 0xCB:
+    case CVFS_OPT_FILE_SIZE64_LOW:
         result = htci_filesize_lower(handl);
         break;
-    case 0xCC:
+    case CVFS_OPT_FILE_SIZE_EX64_HIGH:
         result = htci_filesize_upper(handl);
         break;
-    case 0xCD:
+    case CVFS_OPT_FILE_SIZE_EX64_LOW:
         result = htci_filesize_lower(handl);
         break;
-    case 0x12B:
+    case CVFS_OPT_FSYS64_INFO:
         result = 1;
         break;
     }

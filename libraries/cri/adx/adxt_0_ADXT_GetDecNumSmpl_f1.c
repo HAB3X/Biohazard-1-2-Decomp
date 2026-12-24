@@ -5,6 +5,9 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); the
+   decoder (unpacker) turns packed sound data back into sound values; the sound player (ADXT) plays one sound from its
+   start to its end.
    The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 

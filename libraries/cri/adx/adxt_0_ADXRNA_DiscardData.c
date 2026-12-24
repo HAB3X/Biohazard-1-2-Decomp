@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxt_0_ADXRNA_DiscardData.c */
 /* CRI ADX sound output: dropping samples.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
+   Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxrna.h"

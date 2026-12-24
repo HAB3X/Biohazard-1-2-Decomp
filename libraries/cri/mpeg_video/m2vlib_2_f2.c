@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > mpeg video > m2vlib_2_f2.c */
 /* CRI M2V movie decoder: freeing a handle and setting conditions.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/m2vlib.c.
+   Words used here: error numbers starting 0xFF are CRI's (listed in libraries/README.md).
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "cri/m2v_ob.h" /* Outbreak's layout */
@@ -21,7 +22,7 @@ void m2v_Destroy(M2vObj *hn) {
         M2VERR_SetCode(0, 0xFF030201);
         return;
     }
-    hn->stat = 1;
+    hn->stat = 1; /* free */
 }
 
 /* File 2's copy of m2v_SetCond (m2vlib.c): sets one of a movie decoder's numbered hooks, functions the decoder runs

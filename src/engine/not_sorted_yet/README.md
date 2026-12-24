@@ -23,7 +23,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | Function | What it does |
 |---|---|
 | `get_stage_list_value` | The value of name in the stage's list, -1 when it isn't there |
-| `func_00344AE0` | Runs func_1D30E0, an empty function in File 2's main code (File 2's copy of func_003419D0) |
+| `func_00344AE0` | Runs func_1D30E0, an empty function in File 2's main code (File 2's copy of Ingame_RunEmptyHook) |
 | `Ingame_StartDrawingF2` | File 2's copy of Ingame_StartDrawing (the start of in-game drawing): clears the effect work and shadow queue, registers File 2's frame callback and resets the ... |
 | `MsgScreen_StartDrawing` | File 2's start of the message screen's drawing: clears the effect work and shadow queue, registers draw_message_screen and resets the interface |
 | `get_angles_between_actors` | The angles from a to b (while both are active) |

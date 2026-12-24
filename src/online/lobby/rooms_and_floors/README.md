@@ -151,46 +151,46 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `dispatch_joined_room_modes` | Runs the screen the front end's second byte names: 0 the room's own steps, 1 the member page, 2 the user search, 3 the mailbox and 6 or 7 the two prompt ... |
-| `Lobby_SubstateDispatch` | Runs the joined room's step the front end's third byte names: 0 resets the selection, 1 asks for the room directory, 2 advances, 3 the ready menu, 4 asks to be ... |
-| `JoinedRoom_Begin` | Starts the joined room: clears the cursors and widgets and moves on to the next step, or straight to step 4 when either of two flags is set |
-| `refresh_joined_room_directory` | Asks the server for the plaza's room names, members, join information, time left and match entry users, waits for the answers, copies the rooms and members ... |
-| `Screen_AdvanceStep` | Moves to the next step and clears its sub-step |
-| `service_room_ready_menu` | The room's ready menu: asks for the time left when told to, then lets the player confirm (go on), cancel (pick the last entry) or move the cursor; File 2 also ... |
-| `JoinedRoom_AskMatchEntry` | Moves on and asks the server to enter the match (Lobby_AskMatchEntry with 1); the next step waits for the answer |
-| `JoinedRoom_WaitMatchEntry` | Waits for the match entry answer, then moves on and clears the member page's cursors |
-| `RoomMembers_RunScreen` | The room's member screen: asks for the time left when told to, builds the room summary or its detail panels, lets the player browse the members' records (the ... |
-| `RoomListMenu_RunF2` | File 2's room menu (File 1's is RoomListMenu_Run): a row of entries with two more beside the last (six in all when the room list has a fourth entry, else five) |
-| `func_005B2660` | Cancels the match entry: asks the server (Lobby_AskMatchEntry with 0), waits for the answer, then after 10 frames leaves through enter_room_leave_flow |
-| `Room_ShowMessageThenLeave` | Shows the server's message for 76 frames, then asks to leave (Room_RequestLeave) and waits for the answer |
-| `enter_room_leave_flow` | Goes to the room leaving steps: sets the step bytes, clears the background, the busy flag and the keyboard (File 2 also resets the member list) |
-| `init_handoff_frontend_14` | Starts front end screen 14 (12 in File 2): clears the steps and resets the member list and the cursors |
-| `Room_RequestTiming` | Asks the server for its timing value (Annex_RequestEntry) and clears the player records, then waits for the answer |
-| `Room_FillOwnRecord` | Finds our own entry among the four members, fills our player record with our name and match data, and goes on to the next step |
-| `Room_SendMatchData` | Sends our match data to the other members, 64 bytes at a time: waits until some member's record is ready (state 1) and named, picks the first such member that ... |
-| `func_005B3DB0` | Answer to the time left request: unless the front end has changed screen, fetches the time left for the floor on success or clears it on failure |
-| `AnnexCount_OnResult` | Answer to a request: unless the front end is on screen 6, keeps the result on success and clears it on failure |
-| `complete_handoff_exit` | Answer to the awaited request (number 0x21 in File 1, 0x22 in File 2): opens the next screen (File 2: the plaza list) |
-| `RoomDetail_Build` | Builds the widgets of the joined room's menu page: its frame, cursors and member lines; File 2 has no room picture and adds the chat lines |
-| `Widget_PickPicture` | Picks the picture of the widget from four, by its kind and by one global flag |
-| `pad_name_to_36` | Copies a name into a 36-character buffer padded with spaces and returns the buffer |
-| `PlayRecord_FillPage` | Writes the current page (the front work's 0x97B) of the shown member's play record into the scrolling name list, headings in colour 0x15 |
-| `emit_display_list_line` | Writes one line (its kind and text) into the display list, counts it and returns where the next line goes |
-| `draw_scrolling_name_list` | Draws up to nine names of the list from the first one shown, each in its colour |
-| `set_screen_page_7` | Sets the front end's second byte to 7 and clears its four step bytes |
-| `set_screen_page_6` | Sets the front end's second byte to 6 and clears its four step bytes |
-| `restore_frontend_after_member_modes` | Returns the front end from the member screens: on screen 14 (12 in File 2) to its step 3, on screen 4 to the room menu, otherwise to the first menu |
-| `Widget_SpawnPicture` | Takes a free widget, shows it with the given picture and returns it (NULL when none is free) |
-| `JoinedRoom_BuildWidgets` | The joined room page's widgets by kind: its frame and tabs, then for kind 0 a line and a character picture for each of the room's players (up to four, the ... |
-| `func_005BB050` | One line of the joined room's player list: the player's comment and name, then the character the player picked with its costume level, or the empty line's text |
-| `JoinedRoom_DrawText` | The joined room page's text (drawn by its first widget): the headings, the plaza's name and rule, each rule of the list with the option chosen for it, and the ... |
-| `func_005BB280` | Shows the picture of the scenario this member picked (the random picture when random) at the slot's place, or hides it when the slot is empty |
-| `ScrollBar_Place` | Sizes and places the scroll bar of a list: its length shrinks with the number of entries (five show at a time) and its place follows the first entry shown |
-| `Chat_AppendChunk` | Appends a received chunk to the slot with this name, starting the slot's state by whether more follows |
-| `draw_room_time_or_short_time_warning` | Draws the time left, up to 99:59, with its label while more than ten seconds remain and another after |
-| `MemberList_DrawTexts` | The member list's texts: the plaza's counts, how many members are marked and the room's name (or, on screen 0xE (File 2: a widget of kind 1), the room header); ... |
-| `func_005BAF50` | Draws the lines of the kind's caption; a lit one scrolls a shine across it |
-| `RoomPrompt_Run` | Runs the room's two-screen prompt: step 0 builds its widgets; then confirm or cancel returns to where it came from and a shoulder button switches to the other ... |
+| `dispatch_joined_room_modes` | Runs, once a frame, the joined room screen that the front end's byte 1 names: 0 the room's own steps, 1 the member page, 6 and 7 the two room pages, 3 the ... |
+| `Lobby_SubstateDispatch` | Runs the joined room's own step (step2, byte 0xF), once a frame: 0 start, 1 fetch the room's details from the server, 2 go on, 3 the "ready" question, 4 ask to ... |
+| `JoinedRoom_Begin` | Starts the joined room: clears the cursors and the page's pictures and goes to the next step |
+| `refresh_joined_room_directory` | Fetches the room's details from the server, a step a frame (step3): the plaza's room names, who is in each room, how to join, how many players, the time left, ... |
+| `Screen_AdvanceStep` | Goes to the next step (step2) and starts it at its first sub-step |
+| `service_room_ready_menu` | The room's "ready" question, once a frame |
+| `JoinedRoom_AskMatchEntry` | Asks the server to enter the room's match, and goes to the next step, which waits for the answer |
+| `JoinedRoom_WaitMatchEntry` | Waits for the server's answer to entering the match; then goes on to the member screen with its cursors cleared |
+| `RoomMembers_RunScreen` | The room's member screen, once a frame: the room's summary, or each member's details and play record |
+| `RoomListMenu_RunF2` | File 2's room menu (File 1's is RoomListMenu_Run), once a frame: a row of choices, with two more beside the last |
+| `func_005B2660` | Cancels the room's match entry: asks the server, waits for the answer, then after 10 frames leaves the room |
+| `Room_ShowMessageThenLeave` | Shows the server's message for 76 frames, then asks to leave the room and waits for the answer |
+| `enter_room_leave_flow` | Starts leaving the room (step2 8): from its third sub-step (again 0) or from the start (again 1) |
+| `init_handoff_frontend_14` | Opens front end screen 14 (12 in File 2) from the start: clears its steps, the member list and the cursors |
+| `Room_RequestTiming` | Asks the server for its timing value and clears the four members' records, then waits for the answer |
+| `Room_FillOwnRecord` | Finds us among the room's four members and fills our own record with our name and our match data |
+| `Room_SendMatchData` | Sends our match data (0x800 bytes) to the other members, 64 bytes at a time, one sub-step a frame (unk12) |
+| `func_005B3DB0` | The server's answer about the room's time left: on success it reads the time left for the floor; on failure it sets it to 0 |
+| `AnnexCount_OnResult` | The server's answer about how many players are in the annex: on success it keeps the count; on failure it sets it to 0 |
+| `complete_handoff_exit` | The server's answer to the awaited request 0x22: opens the plaza list and clears the member list |
+| `RoomDetail_Build` | Builds the pictures of the joined room's page: its text, its menu and cursor, its two side panels (a picture and the scroll bar), the room's icon and the chat ... |
+| `Widget_PickPicture` | Picks a side panel's picture, from four: lit or dark (whether the chat line has the focus), and which of the two panels it is |
+| `pad_name_to_36` | Copies a name into a 36-character line, padded with spaces, so the figures after it line up |
+| `PlayRecord_FillPage` | Writes one page of the shown member's play record into the record list, as lines of text; headings are in colour 0x15 |
+| `emit_display_list_line` | Adds one line (its colour and text) to the record list, counts it and answers where the next line goes |
+| `draw_scrolling_name_list` | Draws up to nine lines of the record list, from the first one shown, each in its colour |
+| `set_screen_page_7` | Opens room page 7 (byte 1) from its start |
+| `set_screen_page_6` | Opens room page 6 (byte 1) from its start |
+| `restore_frontend_after_member_modes` | Goes back from the member screens to where they were opened: on screen 12 to its step 3, with the cursor back on the member; on screen 4 to the room's member ... |
+| `Widget_SpawnPicture` | Takes a free picture slot (a widget), shows it with picture id and answers it, or NULL when none is free |
+| `JoinedRoom_BuildWidgets` | Builds the pictures of a room page |
+| `func_005BB050` | Draws one line of a room page's player list: the player's comment and name, then the scenario they picked and its difficulty (or the character, for a random ... |
+| `JoinedRoom_DrawText` | Draws a room page's text: the headings, the plaza's name and rule, each room with its chosen member, and the chosen character's name |
+| `func_005BB280` | Shows the picture of the scenario this member picked (the "random" picture for a random pick) at the place's spot, or hides it when the place is empty |
+| `ScrollBar_Place` | Sizes and places a list's scroll bar: it gets shorter as the list grows past five entries, and moves down as the list scrolls |
+| `Chat_AppendChunk` | Takes a received chunk of another member's match data and adds it to that member's record (found by name) |
+| `draw_room_time_or_short_time_warning` | Draws the room's time left (minutes and seconds, up to 99:59) with its label |
+| `MemberList_DrawTexts` | Draws the member screen's text, once a frame: the plaza's player count and name (File 1 also how many members are marked), or on screen 14 (File 2: page kind ... |
+| `func_005BAF50` | Draws the lines of a tab's caption |
+| `RoomPrompt_Run` | Runs one of the two room pages (6 or 7), once a frame |
 
 ### [joined_room_screens_f1.c](joined_room_screens_f1.c)
 

@@ -1003,7 +1003,9 @@ int sceDread(int fd, void *buf)  {
     req->result = &result;
     req->resultSize = 4;
     /* Sony's send size covers more than the request; fileio reads only fd and buf. */
-    /* Step 3. Send the request. If sending fails, give up. */
+    /* Step 3. Send the request. If sending fails, give up.
+       @bug: on a failed send it waits on the answer lock (WaitSema) where it should delete it. Nothing will ever
+       free that lock, so the game hangs here for good. */
     if (sceSifCallRpc(&_cd, FS_DREAD, 0, req, 32, _rcv_data_rpc, 4, 0, 0) < 0) {
         WaitSema(sema);
         _sceFsSigSema();

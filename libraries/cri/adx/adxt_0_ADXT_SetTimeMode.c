@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxt_0_ADXT_SetTimeMode.c */
 /* CRI ADX player: what the time is counted by.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
+   Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
@@ -21,6 +22,8 @@ extern int adxt_time_unit;
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetTimeMode
 void ADXT_SetTimeMode(int mode) {
+    /* The refresh rate in hundredths of a refresh a second: 5994 is 59.94 (NTSC, the Japanese and American TV
+       system), 5000 is 50 (PAL, the European one). Mode 0 keeps the unit it had. */
     if (mode == ADXT_TMODE_NTSC) {
         adxt_time_unit = 5994;
     } else if (mode == ADXT_TMODE_PAL) {

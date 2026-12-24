@@ -2,6 +2,11 @@
 /* BOTH GAMES | libraries > cri > adx > adxenc_0_ADXSJE_CalcLpInfo.c */
 /* CRI ADX encoder (ADXSJE): placing a loop.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a sound value (a sample) is one
+   measurement of the sound wave (tens of thousands make a second); a channel is one track of a sound, such as the left
+   or the right; a header is the short description at the front of a sound file (its rate, channels, loop points and so
+   on); a loop is a stretch of a sound that plays again and again, as music does; the sound player (ADXT) plays one
+   sound from its start to its end.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxdcd.h"

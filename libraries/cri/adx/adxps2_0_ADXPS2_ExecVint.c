@@ -26,7 +26,7 @@ int adxm_IsSetupThrdEx(void);
 void adxm_iWakeupThread(int threadId);
 
 /* Runs at every screen refresh, as a signal handler. It wakes the library's screen-refresh job, file job and (if
-   there is one) the game's screen-refresh job, unless each is still busy from last time; runs the rounds registered
+   there is one) the game's screen-refresh job, unless each is still busy from last time; runs the rounds stored
    for the refresh itself; then calls whatever refresh handler was in place before the library's. Out: that handler's
    result, or 0.
    Games: Both games.

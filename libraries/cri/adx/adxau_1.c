@@ -2,6 +2,9 @@
 /* BOTH GAMES | libraries > cri > adx > adxau_1.c */
 /* CRI ADX decoder: the 8-bit samples of AU files.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxau.c.
+   Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second); a
+   channel is one track of a sound, such as the left or the right; the decoder (unpacker) turns packed sound data back
+   into sound values.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */

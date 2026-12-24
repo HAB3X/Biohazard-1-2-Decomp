@@ -2,6 +2,14 @@
 /* BOTH GAMES | libraries > cri > adx > adxsjd.c */
 /* CRI ADX stream decoder (ADXSJD): decoding from one stream joint into others, and what the handle knows.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxsjd.c.
+   Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a sound value (a sample) is one
+   measurement of the sound wave (tens of thousands make a second); a channel is one track of a sound, such as the left
+   or the right; a header is the short description at the front of a sound file (its rate, channels, loop points and so
+   on); a pipe is CRI's queue of data (SJ) between two parts of the library, with two lanes: free room (SJ_LIN_FREE) and
+   waiting data (SJ_LIN_DATA); the decoder (unpacker) turns packed sound data back into sound values; AHX and AC-3 are
+   two other ways of packing sound (AHX mostly for speech, AC-3 for surround sound); a loop is a stretch of a sound that
+   plays again and again, as music does; the sound player (ADXT) plays one sound from its start to its end; a scrambled
+   sound needs its key text to unpack, a guard against copying.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
@@ -49,12 +57,16 @@ short *adxsjd_get_wr(void *obj, int *offset, int *room, int *until_trap) {
     int ch;
     int n;
 
+    /* Take up to 0x4000 bytes (16 KB) of free room from each channel's output pipe. */
     for (ch = 0; ch < ADXB_GetNumChan(sjd->adxb); ch++) {
-        sjd->sjo[ch]->vtbl->getChunk(sjd->sjo[ch], 0, 0x4000, &sjd->cko[ch]);
+        sjd->sjo[ch]->vtbl->getChunk(sjd->sjo[ch], SJ_LIN_FREE, 0x4000, &sjd->cko[ch]);
     }
+    /* The place and the room, counted in sound values (2 bytes each, so / 2), the room no more than the decoder's
+       limit. */
     *offset = (sjd->cko[0].data - (char *)SJRBF_GetBufPtr(sjo)) / 2;
     n = sjd->cko[0].len / 2;
     *room = n < sjd->maxdecsmpl ? n : sjd->maxdecsmpl;
+    /* Values left before the mark; with no mark set, a count too big to reach (0x1FFFFFFF). */
     if (sjd->dtrpsmpl >= 0) {
         *until_trap = sjd->dtrpsmpl - sjd->dtrpcnt;
     } else {
@@ -83,27 +95,28 @@ void adxsjd_decexec_start(AdxSjdObj *sjd) {
         sjd->dtrpfunc(sjd->dtrpobj);
     }
     /* Step 2. When set to finish on empty input and the input is empty: finished. */
-    if (sjd->empty_end == 1 && sji->vtbl->getNumData(sji, 1) == 0) {
+    if (sjd->empty_end == 1 && sji->vtbl->getNumData(sji, SJ_LIN_DATA) == 0) {
         sjd->stat = ADXSJD_STAT_DECEND;
         return;
     }
-    /* Step 3. Take the data waiting. If it is the ADX end block: finished; use the block up, and the zeros that
-       follow it. */
-    sji->vtbl->getChunk(sji, 1, 0x7fffffff, &sjd->cki);
+    /* Step 3. Take all the data waiting (0x7FFFFFFF: as much as there is). If it starts with the ADX end block (its
+       first two bytes, read high byte first, are 0x8001): finished; use the block up, then every zero byte after it,
+       until a byte that is not zero or the end of the data. */
+    sji->vtbl->getChunk(sji, SJ_LIN_DATA, 0x7fffffff, &sjd->cki);
     if (ADXB_GetFormat(adxb) == ADXB_FORMAT_ADX && sjd->cki.len >= 4
         && (unsigned short)((*(unsigned short *)sjd->cki.data << 8) | ((unsigned char *)sjd->cki.data)[1]) == 0x8001) {
         sjd->stat = ADXSJD_STAT_DECEND;
         if (ADX_DecodeFooter(sjd->cki.data, sjd->cki.len, &ofst) == 0) {
             if (sjd->cki.len < ofst) {
-                sji->vtbl->ungetChunk(sji, 1, &sjd->cki);
+                sji->vtbl->ungetChunk(sji, SJ_LIN_DATA, &sjd->cki);
                 return;
             }
             SJ_SplitChunk(&sjd->cki, ofst, &sjd->cki, &rest);
-            sji->vtbl->putChunk(sji, 0, &sjd->cki);
-            sji->vtbl->ungetChunk(sji, 1, &rest);
+            sji->vtbl->putChunk(sji, SJ_LIN_FREE, &sjd->cki);
+            sji->vtbl->ungetChunk(sji, SJ_LIN_DATA, &rest);
         }
         for (;;) {
-            sji->vtbl->getChunk(sji, 1, 0x7fffffff, &sjd->cki);
+            sji->vtbl->getChunk(sji, SJ_LIN_DATA, 0x7fffffff, &sjd->cki);
             len = sjd->cki.len;
             if (len == 0) {
                 break;
@@ -115,8 +128,8 @@ void adxsjd_decexec_start(AdxSjdObj *sjd) {
             }
             found = i < len;
             SJ_SplitChunk(&sjd->cki, i, &sjd->cki, &rest);
-            sji->vtbl->putChunk(sji, 0, &sjd->cki);
-            sji->vtbl->ungetChunk(sji, 1, &rest);
+            sji->vtbl->putChunk(sji, SJ_LIN_FREE, &sjd->cki);
+            sji->vtbl->ungetChunk(sji, SJ_LIN_DATA, &rest);
             if (found) {
                 break;
             }
@@ -126,21 +139,21 @@ void adxsjd_decexec_start(AdxSjdObj *sjd) {
     /* Step 4. All the sound values have been unpacked: finished. */
     if (sjd->decpos >= ADXSJD_GetTotalNumSmpl(sjd)) {
         sjd->stat = ADXSJD_STAT_DECEND;
-        sji->vtbl->ungetChunk(sji, 1, &sjd->cki);
+        sji->vtbl->ungetChunk(sji, SJ_LIN_DATA, &sjd->cki);
         return;
     }
     /* Step 5. No room in the output for a whole block: try again later. */
-    if (ADXSJD_GetBlkSmpl(sjd) > sjd->sjo[0]->vtbl->getNumData(sjd->sjo[0], 0) / 2) {
-        sji->vtbl->ungetChunk(sji, 1, &sjd->cki);
+    if (ADXSJD_GetBlkSmpl(sjd) > sjd->sjo[0]->vtbl->getNumData(sjd->sjo[0], SJ_LIN_FREE) / 2) {
+        sji->vtbl->ungetChunk(sji, SJ_LIN_DATA, &sjd->cki);
         return;
     }
     /* Step 6. The AHX and AC-3 parts take their data from the pipe themselves, so it goes back. Hand the data to the
        unpacker and start it. */
     if (ADXB_GetFormat(adxb) == ADXB_FORMAT_AHX) {
-        sji->vtbl->ungetChunk(sji, 1, &sjd->cki);
+        sji->vtbl->ungetChunk(sji, SJ_LIN_DATA, &sjd->cki);
     }
     if (ADXB_GetFormat(adxb) == ADXB_FORMAT_AC3) {
-        sji->vtbl->ungetChunk(sji, 1, &sjd->cki);
+        sji->vtbl->ungetChunk(sji, SJ_LIN_DATA, &sjd->cki);
     }
     ADXB_EntryData(adxb, sjd->cki.data, sjd->cki.len);
     ADXB_Start(adxb);
@@ -172,8 +185,8 @@ void adxsjd_decexec_end(AdxSjdObj *sjd) {
     }
     /* Step 2. Hand the used input back to the input pipe as free, and keep the rest. */
     SJ_SplitChunk(&sjd->cki, bytes, &ck, &rest);
-    sji->vtbl->putChunk(sji, 0, &ck);
-    sji->vtbl->ungetChunk(sji, 1, &rest);
+    sji->vtbl->putChunk(sji, SJ_LIN_FREE, &ck);
+    sji->vtbl->ungetChunk(sji, SJ_LIN_DATA, &rest);
     /* Step 3. For each channel: show the new sound to the game's filter function if one is set, pass it on down the
        output pipe as data, and hand back the unused room. */
     for (ch = 0; ch < ADXB_GetNumChan(sjd->adxb); ch++) {
@@ -181,8 +194,8 @@ void adxsjd_decexec_end(AdxSjdObj *sjd) {
         if (sjd->dfltfunc != 0) {
             sjd->dfltfunc(sjd->dfltobj, ch, ck.data, ck.len);
         }
-        sjd->sjo[ch]->vtbl->putChunk(sjd->sjo[ch], 1, &ck);
-        sjd->sjo[ch]->vtbl->ungetChunk(sjd->sjo[ch], 0, &rest);
+        sjd->sjo[ch]->vtbl->putChunk(sjd->sjo[ch], SJ_LIN_DATA, &ck);
+        sjd->sjo[ch]->vtbl->ungetChunk(sjd->sjo[ch], SJ_LIN_FREE, &rest);
     }
     /* Step 4. Add to the running totals and make the unpacker ready for the next stretch. */
     sjd->total_decsmpl += n;
@@ -261,8 +274,8 @@ void ADXSJD_SetExtString(AdxSjdObj *sjd, const char *text) {
     ADXB_SetExtString(sjd->adxb, text);
 }
 
-/* Registers a function that is shown each stretch of unpacked sound before it goes to the output. A game can use it
-   to watch or change the sound.
+/* Stores the game's function that is shown each stretch of unpacked sound before it goes to the output. A game can
+   use it to watch or change the sound.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_EntryFltFunc
@@ -271,7 +284,7 @@ void ADXSJD_EntryFltFunc(AdxSjdObj *sjd, void (*func)(void *context, int ch, cha
     sjd->dfltobj = context;
 }
 
-/* Registers the function a decoder calls when it reaches a set point in the sound. The sound player uses it to loop.
+/* Stores the function a decoder calls when it reaches a set point in the sound. The sound player uses it to loop.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_EntryTrapFunc
@@ -312,7 +325,8 @@ int ADXSJD_GetTrapCnt(AdxSjdObj *sjd) {
     return sjd->dtrpcnt;
 }
 
-/* Gives the frequency setting from the sound's header.
+/* Gives the cutoff frequency in the sound's header: the number the unpacker works its sound prediction out from
+   (ADX stores each value as a small change from a guess made from the two values before).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetCof

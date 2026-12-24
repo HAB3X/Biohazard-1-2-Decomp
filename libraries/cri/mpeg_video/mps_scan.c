@@ -4,6 +4,10 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   Words used here: a marker is the 4 bytes that start each header of a movie: 0, 0, 1 and one byte for its kind; a
+   header is the short description in front of each part of a movie (the whole movie, a group of pictures, one picture);
+   the stream splitter (MPS) sorts the picture and sound packets of a movie file apart; error numbers starting 0xFF are
+   CRI's (listed in libraries/README.md).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
@@ -82,7 +86,8 @@ MpsHn *mpslib_SearchFreeHn(void)  {
 
 int MPS_Destroy(MpsHn *mps);
 
-/* Marks the three values of a pack header record as not read yet (-1).
+/* Marks the three values of a pack header record (the MPEG-1 mark, the movie's clock and the data rate; see
+   mpsdec_DecPackHd) as not read yet (-1).
    Games: Both games.
    Versions: Japanese. */
 void mpslib_InitPack(int *pack) {
@@ -96,20 +101,23 @@ void MPSLIB_InitErrInf(void *inf);
 void mpslib_InitSys(void *sys);
 void mpslib_InitPket(void *pket);
 
-/* Sets a stream splitter up for use: clears it, marks it in use, and marks all its header records as not read yet.
+/* Sets a stream splitter record up for use: clears it (48 four-byte words, the whole 192-byte record), marks it in
+   use, empties its error record, sets its packet-length setting to 2 (the 16-bit length field, see
+   mpsdec_DecPketHd), and marks all its header records as not read yet: the pack header, the last system header, the
+   last system header of each of three kinds, and the last packet header.
    Games: Both games.
    Versions: Japanese. */
-int *mpslib_InitHn(int *hn) {
-    UTY_MemsetDword(hn, 0, 0x30);
-    hn[0] = 2;
-    MPSLIB_InitErrInf(hn + 1);
-    hn[4] = 2;
-    mpslib_InitPack(hn + 5);
-    mpslib_InitSys(hn + 8);
-    mpslib_InitSys(hn + 16);
-    mpslib_InitSys(hn + 24);
-    mpslib_InitSys(hn + 32);
-    mpslib_InitPket(hn + 40);
+MpsHn *mpslib_InitHn(MpsHn *hn) {
+    UTY_MemsetDword(hn, 0, sizeof(MpsHn) / 4);
+    hn->stat = MPS_HN_USED;
+    MPSLIB_InitErrInf(&hn->err);
+    hn->pesSw = 2;
+    mpslib_InitPack((int *)&hn->pack);
+    mpslib_InitSys(&hn->sysHd);
+    mpslib_InitSys(&hn->sysHdKind[0]);
+    mpslib_InitSys(&hn->sysHdKind[1]);
+    mpslib_InitSys(&hn->sysHdKind[2]);
+    mpslib_InitPket(&hn->pes);
     return hn;
 }
 
@@ -119,8 +127,8 @@ void mpsdec_DecSysHd(MpsSysHd *out, unsigned char *p, int *len);
 void mpsdec_DecPketHd(MpsPesInf *out, unsigned char *p, int *len, int mode);
 
 /* Reads the header at a place in a movie file, whichever kind its marker says it is. In: `mps`, the splitter; `p`, the
-   place; `len`, where to put how many bytes the header took; `kind`, where to put the marker's kind. Out: 1 for a pack
-   or system header, 0 for a packet header or anything else.
+   place; `unused`, the bytes in hand (not used); `len`, where to put how many bytes the header took; `kind`, where to
+   put the marker's kind. Out: 1 for a pack or system header, 0 for a packet header or anything else.
    Games: Both games.
    Versions: Japanese. */
 int mpsdec_DecOneHd(MpsHn *mps, unsigned char *p, int unused, int *len, int *kind) {
@@ -178,8 +186,9 @@ void mpsdec_DecPackHd(MpsPackHd *out, unsigned char *p, int *len) {
 }
 
 /* Reads a "system header" of a movie file: limits on its data rate and on how many sound and picture streams it has,
-   and four yes-or-no marks. The entries for individual streams are skipped. In: `out`; `p`, the header; `len`, where
-   to put its length.
+   and four yes-or-no marks: fixed data rate, "constrained" (within MPEG-1's usual limits), sound locked to the clock,
+   pictures locked to the clock. The entries for individual streams are skipped. In: `out`, where to put the values;
+   `p`, the header; `len`, where to put its length.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpsdmx.c mpsdmx_ParseSysHd (the same bytes as this function, under the donor's name)
@@ -203,10 +212,13 @@ void mpsdec_DecSysHd(MpsSysHd *out, unsigned char *p, int *len) {
     BITS_SKIP(1, cur, nxt, bit, rp);
     BITS_GET(out->videoBound, 5, cur, nxt, bit, rp);
     BITS_SKIP(8, cur, nxt, bit, rp);
-    /* match: the loop test is the sign bit read as a shift; (int)cur < 0 leaves a nop in the likely-branch slot */
+    /* Skip each stream's entry (24 bits); an entry starts with a 1 bit.
+       match: the test reads the top bit with a shift; written as (int)cur < 0 the game's code comes out otherwise. */
     while (cur >> 31) {
         BITS_SKIP(24, cur, nxt, bit, rp);
     }
+    /* The header's length: from p to the byte after the last bit read (rounded up; rp runs 8 bytes ahead). If there
+       is no marker there but a packet marker starts one byte later, the header is one byte longer. */
     end = (unsigned char *)rp + ((bit + 7) >> 3);
     next = end - 8;
     *len = next - p;
@@ -283,6 +295,7 @@ void mpsdec_DecPketHd(MpsPesInf *pes, unsigned char *pos, int *len, int pesSw) {
         BITS_SKIP(2, cur, nxt, bit, rp);
         BITS_GET1(bufferBoundScale, cur, nxt, bit, rp);
         BITS_GET(bufferSizeBound, 13, cur, nxt, bit, rp);
+        /* The size is counted in units of 128 bytes (<< 7), or of 1,024 bytes (<< 3 more) when the scale bit is set. */
         bufferSizeBound <<= 7;
         if (bufferBoundScale != 0) {
             bufferSizeBound <<= 3;
@@ -291,6 +304,9 @@ void mpsdec_DecPketHd(MpsPesInf *pes, unsigned char *pos, int *len, int pesSw) {
     }
     /* Step 4. The time stamps: when to show (and, if given, when to decode) what the packet starts. Without stamps
        both are -1. */
+    /* A stamp is 33 bits in three pieces (3, 15 and 15 bits, each followed by a marker bit). The code keeps the
+       upper 31 bits, the stamp divided by 4: the 3 bits go on top (<< 28), the 15 below them (<< 13), and the last 15
+       lose their bottom 2 (>> 2). The 4 bits before say which stamps follow: 2 only the show time, 3 both. */
     BITS_PEEK(peek, 4, cur, nxt, bit);
     if (peek == 2) {
         BITS_SKIP(4, cur, nxt, bit, rp);

@@ -11,7 +11,7 @@
 extern void (*adxkey_err_func)(void *obj, const char *msg);
 extern void *adxkey_err_obj;
 
-/* Registers the function the key part reports errors to, and a value handed to it. Out: 0.
+/* Stores the function the key part reports errors to, and a value handed to it. Out: 0.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_EntryErrFunc

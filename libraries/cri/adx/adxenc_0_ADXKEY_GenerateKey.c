@@ -2,6 +2,8 @@
 /* BOTH GAMES | libraries > cri > adx > adxenc_0_ADXKEY_GenerateKey.c */
 /* CRI ADX keys (SKG): making a key from a text.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   Words used here: ADX is CRI's way of packing sound to about a quarter of its size; a scrambled sound needs its key
+   text to unpack, a guard against copying.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define ADXKEY_GenerateKey SKG_GenerateKey

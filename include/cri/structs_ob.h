@@ -248,32 +248,37 @@ typedef DTR_OBJ* DTR;
 
 // ADXRNA
 
+/* One sound output (ADXRNA): the game's side of a stream of sound sent across to the second processor (the IOP, the
+   console's input/output chip, which drives the sound chip). The sent_ members hold the value last sent across, so
+   ps2rna_sndcbf sends only what changed. */
 typedef struct {
     Sint8 used;
     Sint32 maxnch;
     PS2PSJ psj[2];
     DTR dtr[2];             /* 16 */
     SJ sjo[2];              /* 24 */
-    void* unk20;            /* 32: Outbreak's handle has no unk24, unk28, unk2C */
-    Sint8 unk30;
-    Sint8 unk31;
+    void* iop_id;           /* 32: the second processor's number for this output (PS2RNA_Create). Outbreak's handle
+                               has no unk24, unk28, unk2C here */
+    Sint8 play_sw;          /* 1 playing, 0 not (PS2RNA_SetPlaySw) */
+    Sint8 sent_play_sw;
     Sint8 num_chan;
-    Sint8 unk33;
+    Sint8 sent_num_chan;
     Sint32 sfreq;
-    Sint32 unk38;
+    Sint32 sent_sfreq;
     Sint32 out_vol;
-    Sint32 unk40;
+    Sint32 sent_out_vol;
     Sint32 pan[2];
-    Sint32 unk4C[2];
-    Sint32 unk54;
-    Sint32 unk58;
-    Sint8 unk5C;
-    Sint8 unk5D;
-    Sint8 unk5E;
-    Sint8 unk5F;
+    Sint32 sent_pan[2];
+    Sint32 cmd10_value;     /* the value of command 10; only PS2RNA_Create sets it (to 0) */
+    Sint32 sent_cmd10_value;
+    Sint8 trans_sw;         /* 1 while sound flows across (PS2RNA_SetTransSw) */
+    Sint8 trans_stopped;    /* 1 once the transfers were stopped (PS2RNA_SetTransSw, PS2RNA_Create) */
+    Sint8 sent_discard_sw;
+    Sint8 discard_sw;       /* 1: throw the waiting sound away (PS2RNA_SetDiscardSw) */
     Sint32 unk24;           /* 0x54: cleared by PS2RNA_Create */
-    Sint32 unk28;           /* 0x58: the output joint's size */
-    Sint32 unk2C;           /* 0x5c: the IOP buffer size, here in Outbreak's handle; 96 bytes in all */
+    Sint32 sjo_size;        /* 0x58: the output pipe's whole size, free room and data */
+    Sint32 iop_buf_size;    /* 0x5c: the size of the pipe across to the second processor (0x4000 bytes); the
+                               record is 96 bytes in all */
 } ADXRNA_OBJ;
 
 typedef ADXRNA_OBJ* ADXRNA;

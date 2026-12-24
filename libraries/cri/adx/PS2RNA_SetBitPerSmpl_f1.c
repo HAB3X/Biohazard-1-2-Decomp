@@ -2,6 +2,7 @@
 /* FILE 1 ONLY | libraries > cri > adx > PS2RNA_SetBitPerSmpl_f1.c */
 /* CRI PS2RNA sound output: the sample size.
    From a matched decomp.me scratch (decomp.me/scratch/sK107).
+   Words used here: a sound value (a sample) is one measurement of the sound wave (tens of thousands make a second).
    The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 

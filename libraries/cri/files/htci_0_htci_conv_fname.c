@@ -24,9 +24,9 @@ int htci_is_bgn_host(const char *str) {
     return strcmp(copy, D_0021EDC8 /* "host" */) == 0;
 }
 
-/* Makes the full path to open for a file name on the developer's computer: the device name in front unless the name
-   already has one, the starting folder after "host", and slashes in place of backslashes. In: `name`; `out`, where to
-   write.
+/* Makes the full path to open for a file name on the developer's computer: the device name ("host:") in front unless
+   the name already has one, then the starting folder, then the name, with slashes in place of backslashes. In:
+   `name`; `out`, where to write.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_conv_fname
@@ -34,10 +34,12 @@ void htci_conv_fname(const char *name, char *out) {
     char c;
     int len;
     int i;
+    /* The device name, unless the name has its own. */
     out[0] = 0;
     if (htci_is_inc_colon(name) == 0) {
         strcpy(out, htci_prefix);
     }
+    /* On "host", the starting folder, and a slash after it unless the folder or the name already has one there. */
     if (htci_is_bgn_host(out) == 1) {
         strcat(out, htci_root_dir);
         c = htci_root_dir[strlen(htci_root_dir) - 1];
@@ -45,6 +47,7 @@ void htci_conv_fname(const char *name, char *out) {
             strcat(out, "/");
         }
     }
+    /* The name, then every backslash made a slash. */
     strcat(out, name);
     len = strlen(out);
     for (i = 0; i < len; i++) {
