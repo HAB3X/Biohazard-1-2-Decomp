@@ -598,7 +598,8 @@ void func_006DDFB0(Thing *t) {
     if (func_006D4380(t) == 0) {
         func_006DE4B0(t);
         D_0024B29C = random_number(1) & 0xF;
-        /* match: the index is copied in the condition; using the counter itself loads it again */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the index is copied
+           in the condition; using the counter itself loads it again */
         for (D_0024B2A4 = 0; (i = D_0024B2A4) < 4; D_0024B2A4++) {
             t->act[i] = D_0074DB10[D_0024B29C][i];
         }
@@ -723,7 +724,8 @@ void CodeMenu_BuildEntries(CodeMenu *m) {
             base = (u16)(D_24A38C[0] << 8) | D_24A38C[1];
             g = base + (u8)(v - 10);
         }
-        /* match: the casts mask the 16-bit sum again for each store, as the original does. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the casts mask the
+           16-bit sum again for each store, as the original does. */
         e[0xA] = (u16)g >> 8;
         e[0xB] = (u16)g;
     }

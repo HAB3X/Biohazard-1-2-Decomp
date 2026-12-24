@@ -10,7 +10,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Folder | What it is | Functions in C |
 |---|---|---|
-| [inventory/](inventory) | Carried items: picking up, swapping, using up, sending to other players | 125 |
+| [inventory/](inventory) | Carried items: picking up, swapping, using up, sending to other players | 129 |
 | [item_actions/](item_actions) | Giving, taking and swapping items between characters and the room | 49 |
 | [room_items/](room_items) | Items lying in the room: setting them up, placing and drawing them | 51 |
 
@@ -67,6 +67,6 @@ Drafts that do not match the game yet: `Item_StepWeaponParts`.
 
 | Function | What it does |
 |---|---|
-| `reset_pool_of_64_records` | Empties the pool of 64 item things (the objects drawn for items on the ground): clears them all, marks all 64 free, and empties the list of those in use |
+| `ItemActor_ResetPool` | Empties the pool of 64 item things (the objects drawn for items on the ground): clears them all, marks all 64 free, and empties the list of those in use |
 
 Made by `tools/signs.py`.

@@ -62,7 +62,9 @@ void IkMiddleBone_NoOp(IkChain *ik, u8 *bone, f32 *parent);
 void solve_two_link_model_constraint(IkChain *ik, u8 *bone, f32 *parent);
 void construct_two_link_constraint_frames(IkChain *ik, s32 mode, f32 angle, u8 *b0, u8 *b1, u8 *b2, f32 *scale,
         f32 x, f32 y, f32 z);
-f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, u8 want); /* match: the floor kind is passed without a widening */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the floor kind is passed
+   without a widening. */
+f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, u8 want);
 void walk_model_node_child(u8 *bone, f32 *parent, f32 sx, f32 sy, f32 sz);
 
 /* A bone's world matrix from its parent's (whose scale px, py, pz it takes back out): its own
@@ -336,7 +338,9 @@ void Char_PoseSkeletonWithFootIk(DrawObjFull *o) {
     u8 *bones = (u8 *)o->model + 0x820;
     u32 i;
     u8 n;
-    u8 want; /* match: a byte, so the floor kind loads with daddiu */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a byte, so the floor kind
+       loads with daddiu. */
+    u8 want;
     u8 r;
     f32 *py;
 
@@ -385,7 +389,8 @@ void Char_PoseSkeletonWithFootIk(DrawObjFull *o) {
     o->ik[1].up[2] = m50[14] + 50.0f * m50[2];
     switch (o->type) {
     case ACTOR_TYPE_PLAYER:
-        /* match: both arms give 0xFF, and the original keeps the two branches */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: both arms give 0xFF,
+           and the original keeps the two branches */
         switch (o->motionKind) {
         case 0:
             want = 0xFF;

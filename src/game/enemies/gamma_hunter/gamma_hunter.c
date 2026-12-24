@@ -81,8 +81,8 @@ void GammaHunter_BehindAttackStep(Thing *t) {
             GammaHunter_PlayMotion(t, 0xF, 0.0f);
             Sound_StartFromBank(t, VER(0x4D, 0x4E), 1);
             d = (*(f32 *)(*(u8 **)((u8 *)p->model + 0x844) + 0x34) - t->pos[1]) / 200.0f;
-            /* match: the first store at 0xC40 (0xC5C in File 2) as an integer address keeps the second from sharing its
-               base. */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: the first store
+               at 0xC40 (0xC5C in File 2) as an integer address keeps the second from sharing its base. */
             *(f32 *)((s32)t + VER(0xC40, 0xC5C)) = d;
             if (d > 2.5f) {
                 FIELD(t, f32, VER(0xC40, 0xC5C)) = 2.5f;
@@ -436,8 +436,10 @@ void GammaHunter_RollVariant(Thing *t) {
 /* Sets the timer a step starts with (the idle waits of action 1, how long it lies down in action 4, scaled by
    difficulty) and rolls its motion variant.
    Both games. */
-/* match: a one-sided case list in the original's compare order (2 and 5 last); the unkE store of the countdown
-   families matches without tricks. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-sided case list in the
+   original's compare order (2 and 5 last); the unkE store of the countdown families matches without tricks.
+   Games: Both games.
+   Versions: Japanese. */
 void GammaHunter_SetStepTimers(Thing *t) {
     t->timer1 = 0;
     switch (t->act[0]) {

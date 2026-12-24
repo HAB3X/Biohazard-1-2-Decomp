@@ -17,7 +17,8 @@ typedef struct {
 
 s32 Scissortail_ProbeNearestWall(Actor *t, f32 *normal, f32 *point);
 void Scissortail_StartMotion(Thing *t, s32 motion);
-/* match: empty parameter list accepts Thing * while agreeing with player_3.c. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: empty parameter list accepts
+   Thing * while agreeing with player_3.c. */
 s32 Actor_AdvanceMotionTracks(void *t, f32 speed);
 void Scissortail_ReactToTarget(Thing *t);
 void Scissortail_StartIdle(Thing *t);

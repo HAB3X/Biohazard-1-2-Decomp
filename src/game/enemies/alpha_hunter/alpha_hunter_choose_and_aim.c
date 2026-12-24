@@ -108,7 +108,7 @@ void AlphaHunter_ChangeAction(Thing *t, s32 act, s32 step) {
     }
 }
 
-/* Starts motion with no blend; the same motion just runs on.
+/* Starts motion with no blend (straight into the new pose); the same motion just runs on.
    File 1 only. */
 void AlphaHunter_ChangeMotionNoBlend(Thing *t, s32 motion) {
     if (t->motion != motion) {

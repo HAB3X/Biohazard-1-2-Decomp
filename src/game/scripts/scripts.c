@@ -1466,7 +1466,8 @@ s32 Scr_GiveCindyExtraItems(u32 *args) {
     if (who < 0 || has == 0 || n >= 3) {
         return 0;
     }
-    /* match: the conditional expression keeps the loop start out of the branch delay slot. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the conditional
+       expression keeps the loop start out of the branch delay slot. */
     count = count + n > 3 ? 3 - n : count;
     for (k = 0; k < count; k++) {
         e = ItemSlot_NewOwned(who, id, 1);

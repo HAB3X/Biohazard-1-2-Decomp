@@ -23,7 +23,8 @@ extern NpcRecord gNpcRecords[];
 
 void func_00600A70(Npc *n);
 f32 Char_GetDistance(DrawObjFull *o, f32 *p);
-/* match: no prototype, the caller passes none of its arguments. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: no prototype, the caller
+   passes none of its arguments. */
 
 /* State 0 of the first kind of NPC: sets it up.
 

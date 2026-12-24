@@ -187,7 +187,8 @@ void Sound_PlayMotionCrossings(Thing *t, f32 speed) {
 }
 
 #pragma push
-/* match: the original reads gOptions.halfRate again on every pass of the step loop instead of hoisting it. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original reads
+   gOptions.halfRate again on every pass of the step loop instead of hoisting it. */
 #pragma opt_loop_invariants off
 /* Turns a bound room model slot around Y along keyframe curve D_0023AAF0[t->curve] while awake, then restores its
    matrix on step 2.
@@ -634,7 +635,7 @@ void StaticProp_InitZoneAndQueue(Thing *t) {
     case 1:
         break;
     }
-    enqueue_work_pointer_with_tags2_7(t);
+    Enemy_AddToHittableList(t);
 }
 
 /* Plays the sounds of thirty-seven motions of the actor as their listed frames pass, and spatial sound 0x11 every 30

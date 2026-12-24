@@ -81,7 +81,7 @@ void Enemy30_Init(DrawObjFull *o) {
     ActorView *v = (ActorView *)o;
     f32 scale;
 
-    Mtx_SetAngles(o->unk90, o->unk92, o->unk94, (Mat44 *)o->unk50);
+    Mtx_SetAngles(o->unk90, o->rot[1], o->unk94, (Mat44 *)o->unk50);
     o->visible = 1; /* drawn */
     v->unk553 = 1;
     o->moveScale = 1.0f;

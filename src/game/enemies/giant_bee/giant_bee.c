@@ -1121,8 +1121,10 @@ static inline void surface_rotation(Thing *t, f32 *m, f32 *q) {
 }
 
 /* Returns v unchanged.
-   match: the identity wrapper keeps the compiler's operand order of the vertical and depth position adds.
-   Both games. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the identity wrapper keeps
+   the compiler's operand order of the vertical and depth position adds. Both games.
+   Games: Both games.
+   Versions: Japanese. */
 static inline f32 Identity_F32(f32 v) {
     return v;
 }

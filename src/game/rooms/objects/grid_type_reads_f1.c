@@ -84,7 +84,7 @@ void set_stand_position_beside_grid_slot(DrawObjFull *o, u8 id) {
     }
     hw = 0.5f * (50.0f * g->halfW);
     hd = 0.5f * (50.0f * g->halfD);
-    switch ((1 << ((((u16)o->unk92 + 0x2000) / 0x4000) & 3)) & 0xFF) {
+    switch ((1 << ((((u16)o->rot[1] + 0x2000) / 0x4000) & 3)) & 0xFF) {
     case 2:
         o->standPos[0] = g->x - (50.0f + hw);
         o->standHeading = 0x4000;

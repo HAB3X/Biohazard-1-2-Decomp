@@ -23,7 +23,8 @@ void Licker_SetMotion(DrawObjFull *t, s32 motion,
 void Licker_PickIdleStep(DrawObjFull *o, s32 a);
 s32 Enemy_PickTarget(DrawObjFull *t, s32 range);
 void Licker_LeaveRestingPoseStep(DrawObjFull *t);
-/* match: empty parameter list accepts DrawObjFull * while agreeing with Thing * in reactions.c. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: empty parameter list accepts
+   DrawObjFull * while agreeing with Thing * in reactions.c. */
 void Licker_StepRandomHeadTrack();
 
 void Licker_ClearLookHistory(Actor *o);

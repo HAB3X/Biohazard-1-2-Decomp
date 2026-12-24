@@ -5,8 +5,9 @@
 
 #include "common.h"
 
-/* match: declared here with full-size arguments, as the original's callers saw it; the definition takes narrower ones
-   (s16, u8), and a narrow prototype here would add conversions the original does not have. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: declared here with full-size
+   arguments, as the original's callers saw it; the definition takes narrower ones (s16, u8), and a narrow prototype
+   here would add conversions the original does not have. */
 void TimedText_Request(s32 text, s32 mode, s32 delay, s32 life, s32 prio);
 
 /* Shows line `text` of mode 2 for 60 frames at priority 1.

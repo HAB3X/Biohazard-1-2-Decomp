@@ -117,7 +117,10 @@ void spawn_scaled_effect_by_table(f32 *pos, s32 index, f32 scale) {
 /* Starts effect 0x51 at a fixed offset from a room model's matrix, to fade out once event flag `flag` is set, and
    plays its sound at that place.
    File 1 only. */
-/* match: the model number reuses the id variable. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the model number reuses the
+   id variable.
+   Games: File 1 only.
+   Versions: Japanese. */
 void spawn_fade_effect51(s32 id, s16 flag) {
     Vec3 at = D_006D7DF0;
     Mat44 *pose;
@@ -172,10 +175,10 @@ void spawn_yaw_effects_72_73_74(DrawObjFull *o) {
     *(Vec3 *)at = *(Vec3 *)o->pos;
     at[1] += 2.0f;
     flmatInit(m.m[0]);
-    Mtx_SetAngles(0, o->unk92, 0, &m);
+    Mtx_SetAngles(0, o->rot[1], 0, &m);
     Effect_SpawnStandard(&m, at, 0, 0x72, 0, 0x1A193);
     Effect_SpawnStandard(&m, at, 0, 0x73, 0, 0x1A193);
-    Mtx_SetAngles(0x4000, o->unk92, 0, &m);
+    Mtx_SetAngles(0x4000, o->rot[1], 0, &m);
     e = Effect_Spawn(&m, at, 0xFF, 0x74, 0, 0x1A193,
                                                                       Effect_UpdateThenFadeOut);
     if (e != NULL) {
@@ -187,7 +190,10 @@ void spawn_yaw_effects_72_73_74(DrawObjFull *o) {
 /* Lays a surface mark (resource 6) at an actor's position, turned by a random number of quarter turns, unless the
    actor is below a kind 0x81 surface.
    Both games. */
-/* match: the angle function is declared with a u16 parameter, so the argument is masked at the call. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the angle function is
+   declared with a u16 parameter, so the argument is masked at the call.
+   Games: Both games.
+   Versions: Japanese. */
 void create_random_surface_mark(DrawObjFull *o) {
     Obj250L *e;
 

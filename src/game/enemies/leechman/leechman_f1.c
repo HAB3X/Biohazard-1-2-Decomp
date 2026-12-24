@@ -158,8 +158,8 @@ void Leechman_Update(Thing *t) {
     if (*(s16 *)t->unkC > 0) {
         (*(s16 *)t->unkC)--;
     }
-    /* It has a hit to answer. If that started a new step (answer 1), set the step's timers; with any answer but 0,
-       (online) tell the others. */
+    /* It has a hit to answer. If that started a new step (the answer 1: the animation has ended), set the step's
+       timers; with any answer but 0, (online) tell the others. */
     if (t->hitPending != 0) {
         r = Leechman_TakeHit(t) & 0xFF;
         if (r != 0) {
@@ -183,18 +183,20 @@ void Leechman_Update(Thing *t) {
         t->act[3] = 0;
         t->act[2] = 0;
     }
-    D_006D6F20[t->act[0]](t); /* run the function of its action, picked from a list by act[0] */
+    /* Run the function of its action, the one for the action it is in (act[0]), from its list of actions. */
+    D_006D6F20[t->act[0]](t);
     /* Unless the step said no, move it by what its motion asks. */
     if (t->skipRootMotion == 0) {
         Char_RotatedDisplacement(t);
     }
     Leechman_TrackFlaggedPlayers(t); /* note which players have the state it reacts to */
-    enqueue_work_pointer_with_tags2_7(t); /* queue it for this frame's later work on enemies */
+    Enemy_AddToHittableList(t); /* put it on this frame's list of things that can be hit */
     Enemy_RunKnockbacks(t, D_006D6FC8, leech->slots); /* any knock-back that is under way */
     Enemy_SendChangedMessage(t, t->tellOthers); /* (online) send what was noted in tellOthers */
     Enemy_SendScenarioMessageOnce(t, 3); /* (online) the scenario's own message about it, sent once */
-    /* match: the original asks "is this an online game of mode 1 or 2" here and does nothing with the answer. The empty
-       test stays so that the compiler builds the same code. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the original asks "is
+       this an online game of mode 1 or 2" here and does nothing with the answer. The empty test stays so that the
+       compiler builds the same code. */
     if (is_session_submode_1_or_2() == 1) {
         return;
     }
@@ -222,7 +224,7 @@ s32 Leechman_IsFacingDoor(DrawObjFull *o) {
         return 0;
     }
     /* Turn the "ahead" offset by the way it faces and add its position. */
-    flvecRotY(&p.x, kTwoPi * (s32)(u16)o->unk92 / 65536.0f);
+    flvecRotY(&p.x, kTwoPi * (s32)(u16)o->rot[1] / 65536.0f);
     Vec3_Add(&p.x, &p.x, o->pos);
     /* Clear its door notes, then ask the room's trigger zones what is within 20 units of that point (kind 4: doors). */
     o->doorModel = 0;
@@ -505,8 +507,9 @@ void Leechman_RunAction1(Thing *t) {
                 s32 i;
                 s32 count = 0;
 
-                /* match: the number of players is read here as a full 4-byte number, though it is kept as one byte; the
-                   original reads it this way. */
+                /* Written this way so it rebuilds the original exactly; the game plays the same. match: the number
+                   of players is read here as a full 4-byte number, though it is kept as one byte; the original reads
+                   it this way. */
                 for (i = 0; i < *(s32 *)&gCharacterCount; i++) {
                     DrawObjFull *p = &gPlayers[i];
 
@@ -540,7 +543,7 @@ void Leechman_RunAction1(Thing *t) {
     if (t->act[2] == 0) {
         t->visible = 1; /* drawn */
     }
-    D_006D6F40[t->act[1]](t); /* the step's function, picked from a list by act[1] */
+    D_006D6F40[t->act[1]](t); /* the step's function, the one for the step it is in (act[1]), from its list of steps */
 }
 
 /* Action 1, step 0: the Leech Man stands idle.
@@ -562,8 +565,8 @@ void Leechman_IdleStep(Thing *t) {
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
-        /* Piece 1: each time the motion comes round (answer 2), count the wait down; when it is over, pick another idle
-           step. Otherwise look for a target or an item, and react to one found. */
+        /* Piece 1: each time the motion comes round (the answer 2: the animation has looped), count the wait down;
+           when it is over, pick another idle step. Otherwise look for a target or an item, and react to one found. */
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             if (--t->unkE <= 0) {
                 Leechman_ChooseIdleStep(t);

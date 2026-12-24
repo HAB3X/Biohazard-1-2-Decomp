@@ -221,7 +221,7 @@ u8 Char_ClassifyFloorSlope(DrawObjFull *o) {
         if (n[0] == 0.0f) {
             n[0] = kTinyX;
         }
-        d = (s16)flAbs((s16)(o->unk92 - (s16)flConvertRtoS(flArcTan2(n[0], n[2])))) & 0xFFFF;
+        d = (s16)flAbs((s16)(o->rot[1] - (s16)flConvertRtoS(flArcTan2(n[0], n[2])))) & 0xFFFF;
         for (i = 0; i < 2; i++) {
             if (d < D_0023A8E8[i]) {
                 break;

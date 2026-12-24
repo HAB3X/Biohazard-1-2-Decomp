@@ -1,6 +1,9 @@
 /* FILE 1 ONLY | game > enemies > g mutant > g_mutant_hurt_and_glide_f1.c */
-/* The G-Mutant, File 1 only: its hurt steps (GMutant_Flinch, GMutant_HurtHard), choosing a following step, and the
-   glide to a stored pose. */
+/* The G mutant (enemy type 29), File 1: two of its hurt steps, starting its follow pattern, and the glide to a place
+   another machine sent.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -14,7 +17,7 @@
 #include "thanatos.h"
 #include "enums/act_g_mutant.h"
 
-/* G-Mutant's own fields, which thing.h does not have yet. */
+/* The G mutant as this file reads it: four bytes the shared types do not name yet. */
 typedef struct {
     u8 thing[0xCCA];
     u8 far;                  /* 0xCCA: the stored place is far away */
@@ -25,20 +28,27 @@ typedef struct {
     u8 hurtMotion;           /* 0xD27: which of the eight flinches comes next */
 } HurtGMutant;
 
+/* Data and functions from other files. */
 extern Thing *gGMutantAttacker; /* who hit it */
 
 u8 Nav_NeighbourToward(f32 *out, f32 *pos, s8 from, s32 limit, s8 group, s16 ang);
 
-/* Returns its argument; it exists only so the compiler reads the divisor first, as the original does.
-   File 1 only. */
-/* match: reads the divisor first, as the original does */
+/* Hands back the number it is given. Written this way so it rebuilds the original exactly; the game plays the same.
+   match: with this helper the divisor is read first, as in the original.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline s16 Identity_S16(s16 v) {
     return v;
 }
 
-/* Action 3, step 0: flinches from a hit with one of eight motions, taken in turn from the table for the side it was
-   hit on, then picks the next action.
-   File 1 only. */
+/* Action 3, step 0: the G mutant flinches from a hit with one of eight animations, taken in turn from the list for the
+   side it was hit on, then chooses its next action.
+
+   When the game runs it: once a frame in that step. In: t, the G mutant. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void GMutant_Flinch(Thing *t) {
     HurtGMutant *g = (HurtGMutant *)t;
     s32 motion;
@@ -47,9 +57,10 @@ void GMutant_Flinch(Thing *t) {
     case 0xFF:
         g->hurtMotion++;
         g->hurtMotion &= 7;
-        t->tellOthers = 0x11;
+        t->tellOthers = 0x11; /* message 0x11 to the other players' machines */
     /* falls through into step 0 */
     case 0:
+        /* Piece 0: who hit it, the hit's effect, and the flinch for the side (hitWhere 1 one side, else the other). */
         gGMutantAttacker = Enemy_FindAttacker(t);
         t->attacker = gGMutantAttacker;
         GMutant_RunHitEffect(t);
@@ -69,12 +80,17 @@ void GMutant_Flinch(Thing *t) {
     }
 }
 
-/* Action 3, step 1: a harder hit: plays motion 0xF or 0x10, by the side it was hit on, then picks the next action.
-   File 1 only. */
+/* Action 3, step 1: a harder hit. The G mutant plays animation 0xF or 0x10, by the side it was hit on, then chooses its
+   next action.
+
+   When the game runs it: once a frame in that step. In: t, the G mutant. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void GMutant_HurtHard(Thing *t) {
     switch (t->act[2]) {
     case 0xFF:
-        t->tellOthers = 0x11;
+        t->tellOthers = 0x11; /* message 0x11 to the other players' machines */
     /* falls through into step 0 */
     case 0:
         gGMutantAttacker = Enemy_FindAttacker(t);
@@ -98,15 +114,22 @@ void GMutant_HurtHard(Thing *t) {
     }
 }
 
-/* Starts action 5 at the next step of its pattern (a new random pattern after the 0xFF that ends one), with a random
-   wait and the next route point in the direction it faces.
-   File 1 only. */
+/* Starts action 5, following its target, at the next move of its follow pattern (D_006E0730). At the end of a pattern
+   (0xFF) one of four is picked at random. It also gets a random wait of 3 to 10 seconds and the next route point the
+   way it faces.
+
+   @bug (in the original game): the test is the wrong way round, so the pattern goes back to its first move every time.
+
+   When the game runs it: when it sees a target, and when a follow move ends. In: t, the G mutant. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void GMutant_StartFollowPattern(Thing *t) {
     HurtGMutant *g = (HurtGMutant *)t;
 
     t->act[0] = G_MUTANT_ACT_FOLLOW_TARGET;
     t->act[1] = D_006E0730[g->pattern][g->patternStep];
-    t->act[2] = 0xFF;
+    t->act[2] = 0xFF; /* 0xFF: the step starts fresh */
     t->act[3] = 0;
     if (t->act[1] == 0xFF) {
         g->pattern = random_number(1) & 3;
@@ -118,21 +141,26 @@ void GMutant_StartFollowPattern(Thing *t) {
     if (g->patternStep < 6) {
         g->patternStep = 0;
     }
-    *(u16 *)t->unkC = D_0070BF30[random_number(1) & 7];
+    *(u16 *)t->unkC = D_0070BF30[random_number(1) & 7]; /* the wait, in its second timer */
     t->nextNode = Nav_NeighbourToward(t->goalPos, t->pos, (s8)t->node, 0, (s8)t->unkB9D, t->rot[1]);
 }
 
-/* Action 6: glides over 20 frames to the pose that was stored for it (motion 3 from far away, else motion 2), then
-   goes back to what it was doing.
-   File 1 only. */
+/* Action 6: the G mutant glides for 20 frames to the place and heading another player's machine sent (animation 3 when
+   it is far, else animation 2), then goes back to the step and timers it had.
+
+   When the game runs it: once a frame while act[0] is 6. In: t, the G mutant. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void GMutant_GlideToSentPose(Thing *t) {
     u8 step;
     s16 n;
 
-    t->moveFlags = 5;
+    t->moveFlags = 5; /* for this frame: walls do not stop it (1) and nothing can hit it (4) */
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     step = t->act[2];
     switch (step) {
+    /* Piece 0: split the move and the turn into 20 equal parts, and start the animation. */
     case 0:
         t->act[2] = step + 1;
         t->slideTime = 20;
@@ -148,6 +176,8 @@ void GMutant_GlideToSentPose(Thing *t) {
             Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         }
         break;
+    /* Piece 1: one part of the move and the turn each frame; on the last frame, stand exactly on the sent place and go
+       back to the saved step and timers. */
     case 1:
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, t->slideStep, t->pos);

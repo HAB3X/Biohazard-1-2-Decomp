@@ -50,8 +50,10 @@ void Partner_SetGoal(DrawObjFull *obj, u16 v);    /* SINGLE.BIN */
 s32 script_op_1ab_deactivate_selected_single(u32 *args);
 Zone * Zone_FindDoorSub(u8 id, u8 sub);
 
-/* match: the original builds the "nothing left to wait" test as a value before branching on it.
-   Both games. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original builds the
+   "nothing left to wait" test as a value before branching on it. Both games.
+   Games: Both games.
+   Versions: Japanese. */
 static inline s32 WaitIsOver(s32 wait) {
     return !(wait != 0);
 }

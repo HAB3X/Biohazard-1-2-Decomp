@@ -67,7 +67,9 @@ void get_angles_between_bones(DrawObjFull *o, u16 bone, DrawObjFull *p, u16 pbon
 void get_angles_between_bones(DrawObjFull *o, s32 bone, Thing *t, u8 at, s16 *angle);
 #endif
 void Sound_StartFromBank(DrawObjFull *o, s32 a, s32 b);
-u8 Char_GetItemPlace(DrawObjFull *o, s32 slot);    /* match: s32, so the slot loads into the argument register */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: s32, so the slot loads into the
+   argument register. */
+u8 Char_GetItemPlace(DrawObjFull *o, s32 slot);
 
 /* Lowers the weapon: back to the free upper body and its idle motion, blended over `blend` frames.
    Both games. */
@@ -153,7 +155,8 @@ static inline void start_step(DrawObjFull *o, s32 action, s32 step) {
 #else
 #define IS_AIMED_LOCALLY(o) ((o)->kind == gGamePlayerNo[0] || (o)->type == 1)
 #endif
-/* match: the second arm stores the step through a cast, or File 2's two equal arms fold into one */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the second arm stores the
+   step through a cast, or File 2's two equal arms fold into one */
 #define RETURN_TO_AIM(o)                        \
     if (IS_AIMED_LOCALLY(o)) {                  \
         (o)->act[0] = 2;                        \
@@ -240,7 +243,7 @@ void Char_StepAim(DrawObjFull *o) {
     case 0:
         o->act[2] = 0xA;
         o->motionKind = 0x80; /* what others see it doing: number 0x80 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->flags &= ~0x800;
@@ -365,7 +368,7 @@ void Char_StepFire(DrawObjFull *o) {
             Char_SaveStart(o); /* remember where it stands as this begins */
             break;
         }
-        o->unk_D10 = 4;
+        o->startingMotion = 4;
     case 0x14:
         o->motionSpeed = 1.0f; /* animations play at normal speed */
 #ifndef VERSION_F2
@@ -451,7 +454,7 @@ void Char_StepFire(DrawObjFull *o) {
             Char_SaveStart(o); /* remember where it stands as this begins */
             break;
         }
-        o->unk_D10 = 4;
+        o->startingMotion = 4;
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         select_actor_resource_pose_motion_and_secondary_channel_pair_candidate(o, 1);
         if (flags & 8) {
@@ -484,7 +487,7 @@ void Char_StepStyleShot(DrawObjFull *o) {
     case 0:
         o->act[2] = 0x14;
         o->motionKind = 0x80; /* what others see it doing: number 0x80 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         if (is_locally_controlled_actor(o) == 1) {
@@ -635,7 +638,7 @@ void Char_StepStyleShotF2(DrawObjFull *o) {
     case 0:
         o->act[2] = 0x14;
         o->motionKind = 0x80; /* what others see it doing: number 0x80 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         if (is_locally_controlled_actor(o) == 1) {
@@ -801,7 +804,7 @@ void Char_StepStyleShotF2(DrawObjFull *o) {
 static inline void turn_to_target(DrawObjFull *o) {
     if (o->timer0 != 0) {
         o->timer0--;
-        o->unk92 += *(s16 *)o->unkC4E;
+        o->rot[1] += *(s16 *)o->unkC4E;
         if (o->timer0 == 0) {
             RETURN_TO_AIM(o);
         }
@@ -824,7 +827,7 @@ void Char_StepAimAtTarget(DrawObjFull *o) {
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0x80; /* what others see it doing: number 0x80 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         if (o->unkCDC != 0xFF) {
@@ -840,12 +843,14 @@ void Char_StepAimAtTarget(DrawObjFull *o) {
                 }
             }
             o->timer0 = gOptionsHalfRate[0] ? 5 : 10;
-            *(s16 *)o->unkC4E = (s16)((u16)ang[1] - (u16)o->unk92) / o->timer0;
+            *(s16 *)o->unkC4E = (s16)((u16)ang[1] - (u16)o->rot[1]) / o->timer0;
         } else {
             *(s16 *)o->unkC4E = 0;
             o->timer0 = 0;
             RETURN_TO_AIM(o);
-            return;    /* match: not break, the two arms meet before leaving */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: not break, the two
+               arms meet before leaving. */
+            return;
         }
     case 1:
         o->act[2]++; /* on to the next piece */
@@ -889,7 +894,7 @@ void Char_StepAimAtTarget(DrawObjFull *o) {
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0x80; /* what others see it doing: number 0x80 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         if (o->unkCDC != 0xFF) {
@@ -899,7 +904,9 @@ void Char_StepAimAtTarget(DrawObjFull *o) {
                 *(s16 *)o->unkC4E = 0;
                 o->timer0 = 0;
                 RETURN_TO_AIM(o);
-                return;    /* match: not break, the two arms meet before leaving */
+                /* Written this way so it rebuilds the original exactly; the game plays the same. match: not break, the
+                   two arms meet before leaving. */
+                return;
             }
             get_angles_between_bones(o, 0xB, target, target->unk550[1], aim.v);
             switch (o->type) {
@@ -918,12 +925,13 @@ void Char_StepAimAtTarget(DrawObjFull *o) {
                 break;
             }
             o->timer0 = gOptionsHalfRate[0] ? 5 : 10;
-            *(s16 *)o->unkC4E = (s16)((u16)aim.v[1] - (u16)o->unk92) / o->timer0;
+            *(s16 *)o->unkC4E = (s16)((u16)aim.v[1] - (u16)o->rot[1]) / o->timer0;
         } else {
             *(s16 *)o->unkC4E = 0;
             o->timer0 = 0;
             RETURN_TO_AIM(o);
-            return;    /* match: as above */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: as above. */
+            return;
         }
     case 1:
         o->act[2]++; /* on to the next piece */
@@ -949,7 +957,7 @@ void Char_StepUseItem(DrawObjFull *o) {
         case 0:
             o->act[2] = 0x14;
             o->motionKind = 0x80; /* what others see it doing: number 0x80 (not named yet) */
-            o->unk_D10 = 1; /* 1 while a special animation is being started */
+            o->startingMotion = 1; /* 1 while a special animation is being started */
             Char_SaveStart(o); /* remember where it stands as this begins */
             o->motionSpeed = 1.0f; /* animations play at normal speed */
             o->unkBCA[3] = 1;
@@ -1013,7 +1021,7 @@ void Char_StepAimTurnNeg(DrawObjFull *o) {
     case 0:
         o->act[2] = 0x32;
         o->motionKind = 0x80; /* what others see it doing: number 0x80 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->aimPitch = 0;
@@ -1040,7 +1048,7 @@ void Char_StepAimTurnNeg(DrawObjFull *o) {
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 0x33:
-        o->unk92 -= Char_GetTurnSpeed(o);
+        o->rot[1] -= Char_GetTurnSpeed(o);
         Actor_AdvanceMotionTracks(o, o->motionSpeed); /* move the animation on by one frame */
         switch (style) {
         case 1:
@@ -1068,7 +1076,7 @@ void Char_StepAimTurnPos(DrawObjFull *o) {
     case 0:
         o->act[2] = 0x3C;
         o->motionKind = 0x80; /* what others see it doing: number 0x80 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->aimPitch = 0;
@@ -1095,7 +1103,7 @@ void Char_StepAimTurnPos(DrawObjFull *o) {
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 0x3D:
-        o->unk92 += Char_GetTurnSpeed(o);
+        o->rot[1] += Char_GetTurnSpeed(o);
         Actor_AdvanceMotionTracks(o, o->motionSpeed); /* move the animation on by one frame */
         switch (style) {
         case 1:
@@ -1127,7 +1135,7 @@ void Char_StepShotEnd(DrawObjFull *o) {
     case 0:
         o->act[2] = 0x14;
         o->motionKind = 0x80; /* what others see it doing: number 0x80 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
     case 0x14:
@@ -1186,7 +1194,7 @@ void Char_StepAimMotion(DrawObjFull *o) {
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0x80; /* what others see it doing: number 0x80 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
     case 1:
@@ -1236,7 +1244,7 @@ void Char_StepAimBlend(DrawObjFull *o) {
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0x80; /* what others see it doing: number 0x80 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
     case 1:
@@ -1271,7 +1279,7 @@ void Char_StepShotFollowUp(DrawObjFull *o) {
     case 0:
         o->act[2] = 0x14;
         o->motionKind = 0x80; /* what others see it doing: number 0x80 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         if (is_locally_controlled_actor(o) == 1) {
@@ -1348,7 +1356,7 @@ void Char_StepBurstFire(DrawObjFull *o) {
     case 0:
         o->act[2] = 0x14;
         o->motionKind = 0x80; /* what others see it doing: number 0x80 (not named yet) */
-        o->unk_D10 = 4;
+        o->startingMotion = 4;
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->timer0 = 2;
@@ -1410,7 +1418,9 @@ void Char_StepMultiShot(DrawObjFull *o) {
             o->unkF4[0x116 - 0xF4] = 0;
             if (o->unkF4[0x117 - 0xF4] == 0xFF && o->unkF4[0x118 - 0xF4] == 0xFF &&
                 o->unkF4[0x119 - 0xF4] == 0xFF && o->unkF4[0x11A - 0xF4] == 0xFF) {
-                switch ((u8)event) { /* match: the cast re-masks the byte, as the original does */
+                /* Written this way so it rebuilds the original exactly; the game plays the same. match: the cast re-
+                   masks the byte, as the original does. */
+                switch ((u8)event) {
                 case 1:
                     o->act[2] = 0x14;
                     o->unkF4[0x115 - 0xF4] |= 1;
@@ -1425,7 +1435,7 @@ void Char_StepMultiShot(DrawObjFull *o) {
     case 0:
         o->act[2] = 1;
         o->motionKind = 0x80; /* what others see it doing: number 0x80 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->fired = 1;

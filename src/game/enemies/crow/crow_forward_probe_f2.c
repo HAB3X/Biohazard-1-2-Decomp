@@ -16,7 +16,7 @@ s32 Crow_ProbeForward(DrawObjFull *o, f32 *normal, f32 *hit, s16 yawOffset, f32 
     f32 end[3];
     Mat44 m;
     s16 pitch = o->unk90;
-    s16 yaw = o->unk92 + yawOffset;
+    s16 yaw = o->rot[1] + yawOffset;
 
     forward[2] = length;
     forward[1] = 0;

@@ -1,6 +1,7 @@
 /* BOTH GAMES | game > enemies > type 30 > enemy30_actions.c */
-/* Enemy type 30 (which enemy it is in the game is not known yet): its move, attack, hurt and dying actions, the idle,
-   walk and turn steps, the steps after a hit, and the timers each step starts with.
+/* Enemy type 30 (probably the small creatures the G mutant lets loose: GMutant_MoveWaitingOne in g_mutant.c places
+   waiting type 30 enemies): its move, attack, hurt and dying actions, the idle, walk and turn steps, the steps after a
+   hit, and the timers each step starts with.
 
    act[0] is its action, act[1] the step inside that action, act[2] the piece of that step (each step does its work over
    several frames, one piece at a time). The tables of actions and steps are in step_tables_f1.c and step_tables_f2.c.

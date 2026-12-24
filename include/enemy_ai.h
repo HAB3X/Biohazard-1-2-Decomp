@@ -194,7 +194,7 @@ s32 Enemy_IsPointWithinRange(f32 *a, f32 *b, f32 dist);
 /* What every enemy does each frame */
 void Enemy_UpdateTargetRelation(Thing *t, ActorHead *target);
 void Enemy_DecayKnockDown(Thing *t);
-void enqueue_work_pointer_with_tags2_7(Thing *t);
+void Enemy_AddToHittableList(Thing *t);
 void Enemy_SendChangedMessage(Thing *t, s32 code);
 void Char_RotatedDisplacement(DrawObjFull *o);
 s32 SeveredArms_TakeHit(Thing *t, s32 a);

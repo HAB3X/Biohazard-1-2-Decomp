@@ -13,7 +13,8 @@
 /* One motion of a list (motion 0xFFFF ends it). */
 
 /* The motion being played, kept at 0xBA4.
-   match: read through an integer address; plain member reads compile to 3 instructions fewer. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: read through an integer
+   address; plain member reads compile to 3 instructions fewer. */
 #define REC(o) (*(MotRec **)((s32)(o) + 0xBA4))
 
 /* Puts the character back in action 1 with the idle motion 0x2050. */
@@ -43,7 +44,7 @@ void actor_action_one_states21_22_motion(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
     case 1:
         o->act[2]++; /* on to the next piece */

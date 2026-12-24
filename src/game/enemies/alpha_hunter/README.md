@@ -112,7 +112,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `AlphaHunter_ChooseNextAction` | With a target: idles or roams when its interest in the target is under 250; else, unless something else starts first, goes for it (action 1, step 3) |
 | `AlphaHunter_ChangeMotion` | Starts motion: blend 10 (0 when idle, 5 for action 1) per game frame; the same motion just runs on |
 | `AlphaHunter_ChangeAction` | Starts action act at step, keeps the old pair and tells the other players (event 0x20 for action 10, else 1) |
-| `AlphaHunter_ChangeMotionNoBlend` | Starts motion with no blend; the same motion just runs on |
+| `AlphaHunter_ChangeMotionNoBlend` | Starts motion with no blend (straight into the new pose); the same motion just runs on |
 | `AlphaHunter_ClearAim` | Clears the work block: not running, and all its angles 0 |
 | `AlphaHunter_AimBodyAtTarget` | Aims t's work block at its target when it has one near (under 2000) and ahead (within 0x6000), else straight; starts the aiming (state 8) when it is not running |
 | `AlphaHunter_TurnTowardPoint` | Turns t toward the point `to` by at most step |
@@ -125,6 +125,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 ### [alpha_hunter_door_f2.c](alpha_hunter_door_f2.c)
 
 **File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `AlphaHunter_ComeThroughDoor` | Written this way so it rebuilds the original exactly; the game plays the same |
 
 ### [alpha_hunter_door_and_stagger.c](alpha_hunter_door_and_stagger.c)
 
@@ -234,6 +238,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `AlphaHunter_Update` | Runs the alpha hunter for one frame: points gHunterWork at its work block, remembers where it was, answers a hit, sets its collision sphere, runs its action ... |
+| `AlphaHunter_Init` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `AlphaHunter_BackHop` | Hops backward (action 1, step 7) at frame 18 with speed 20 opposite its facing direction and 32 upward, falls to the floor, plays landing motion 5, and chooses ... |
 | `AlphaHunter_TurnAndPounce` | Turns toward its target during motion 0x16, leaps forward at frame 18, lands once the jump arc and motion finish, plays recovery motion 0x17, and picks its ... |
 | `AlphaHunter_RiseAndDropIn` | Waits for its enemy set to trigger and its start delay to expire, rises upward while playing motion 4, leaps forward along its facing direction, and lands with ... |

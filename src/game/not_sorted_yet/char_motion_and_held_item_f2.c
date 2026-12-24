@@ -133,7 +133,7 @@ void Char_KillAndDropItems(DrawObjFull *o) {
         o->hp = 0; /* no health left */
         o->status |= 0x40;
         Char_DropHeldItems(o, 0); /* drop what it holds */
-        o->motionKind = 0xA0; /* what others see it doing: "dying" */
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->act[0] = 4;
         o->act[1] = 0;
         o->act[2] = 0;
@@ -241,7 +241,7 @@ u8 Char_ClassifyFloorSlope(DrawObjFull *o) {
         if (n[0] == 0.0f) {
             n[0] = kTinyX;
         }
-        d = (s16)flAbs((s16)(o->unk92 - (s16)flConvertRtoS(flArcTan2(n[0], n[2])))) & 0xFFFF;
+        d = (s16)flAbs((s16)(o->rot[1] - (s16)flConvertRtoS(flArcTan2(n[0], n[2])))) & 0xFFFF;
         for (i = 0; i < 2; i++) {
             if (d < D_0023A8E8[i]) {
                 break;

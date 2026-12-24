@@ -28,7 +28,8 @@ void RustedRods_StartDropAhead(RodsCluster *o) {
     f32 fx[3];
 
     o->visible = 0; /* not drawn */
-    /* The Queen Leech's attack is in the phase that drops rods (2): go to action 2, starting fresh (piece 0xFF). */
+    /* The Queen Leech is calling new rods (its call phase is 2: the waiting rods take their places; 1 lets rods
+       already falling carry on, 0 is no call): go to action 2, starting fresh (piece 0xFF). */
     if (((RodsCluster *)gRustedRodsOwner)->step3Phase == 2) {
         o->act[0] = 2;
         o->act[1] = 0;

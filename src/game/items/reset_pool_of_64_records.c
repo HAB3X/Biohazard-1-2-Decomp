@@ -27,7 +27,7 @@ extern s32 gLastItemObj;
 
    Games: Both games.
    Versions: Japanese. */
-void reset_pool_of_64_records(void) {
+void ItemActor_ResetPool(void) {
     s32 i;
 
     memset(D_003C51B0, 0, sizeof(D_003C51B0));

@@ -58,7 +58,7 @@ void Char_HeldAtBone(DrawObjFull *o) {
     /* After the first piece, check each frame whether the hold must end early. */
     if (o->act[2] != 0) {
         by = &gEnemyPool[gEnemySets[o->grabPartner].obj]; /* the enemy, from the table of enemy groups */
-        /* No enemy: finished. */
+        /* No enemy: finished. (by is a place in the enemy table, so it is never NULL; the test is the original's.) */
         if (by == NULL) {
             o->act[2] = 0xFF;
         }
@@ -86,8 +86,8 @@ void Char_HeldAtBone(DrawObjFull *o) {
     case 0:
         /* Piece 0: get ready. */
         o->act[2]++;
-        o->motionKind = 0xB0; /* what others see it doing: 0xB0 is "held by an enemy" */
-        o->unk_D10 = 1;
+        o->motionKind = 0xB0; /* what others see it doing: 0xB0, "held by an enemy" */
+        o->startingMotion = 1;
         Char_SaveStart(o);
         o->grabTimer = 0; /* the timer and the signal between the two start clear */
         o->grabSignal = 0;
@@ -125,8 +125,11 @@ void Char_HeldAtBone(DrawObjFull *o) {
         dir.x = by->pos[0] - o->pos[0];
         dir.y = by->pos[1] - o->pos[1];
         dir.z = by->pos[2] - o->pos[2];
-        /* match: written through the array form; only this keeps the compiler's code as the original */
-        ((f32 *)&dir)[1] = 0.0f;   /* match: through the array: keeps the vector in place */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: written through the
+           array form; only this keeps the compiler's code as the original */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: through the array:
+           keeps the vector in place. */
+        ((f32 *)&dir)[1] = 0.0f;
         near = flAbs(flvecCalcLength((f32 *)&dir)) / 150.0f;
         near = near > 1.0f ? 1.0f : near;
         flvecNormalize((f32 *)&dir);
@@ -155,7 +158,8 @@ void Char_HeldAtBone(DrawObjFull *o) {
 #endif
         break;
     case 4:
-        /* Piece 4: when the animation comes round (answer 2), take the second hurt (hit kind 0x11). */
+        /* Piece 4: when the animation comes round (the answer 2: the animation has looped), take the second hurt
+           (hit kind 0x11). */
         if ((u8)advance_four_tracks_then_blend(o, 1.0f, o->motionTracks[0].weight) == 2) {
             Char_TakeHitByKind(o, 0x11);
 #ifdef VERSION_F2
@@ -212,7 +216,7 @@ void Char_HeldAtBone(DrawObjFull *o) {
             o->status &= VER(~0x40000, ~0x100000);
             if (o->type == ACTOR_TYPE_NPC) {
                 Char_DropHeldItems(o, 0);
-                o->motionKind = 0xA0;
+                o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
                 o->act[0] = 4;
                 o->act[1] = 0;
                 o->act[2] = 10;

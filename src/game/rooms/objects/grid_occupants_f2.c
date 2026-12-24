@@ -48,7 +48,8 @@ extern u8 gPlayers[];
 extern RoomObjRec gRoomObjects[];
 #define D_0039721C (*(s16 *)0x39721C)
 #define D_0039721E (*(s16 *)0x39721E)
-/* match: no prototype, one caller passes one argument and another two. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: no prototype, one caller
+   passes one argument and another two. */
 
 /* The bit of cell z in its word of the grid.
    File 2 only. */
@@ -210,7 +211,9 @@ s8 Grid_FindOccupant(s8 x, s8 y) {
     s32 i;
     RoomObjRec *r;
     s8 x0;
-    s32 y0; /* match: a wide local, extended again where it is compared */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a wide local, extended
+       again where it is compared. */
+    s32 y0;
     s8 x1;
     s8 y1;
 

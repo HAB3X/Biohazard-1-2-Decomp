@@ -24,18 +24,17 @@
    table:
         0  flag 1
         1  any of flags 0xC02
-        2  flag 4, and a low number (1 to 15) in its "becomes" value
-        3  flag 4, and bit 0x10 of "becomes"
-        4  flag 4, and neither of those
+        2  flag 4, and any of the low four bits of its "becomes" number set (becomes & 0xF)
+        3  flag 4, and the 0x10 part of "becomes" set
+        4  flag 4, and none of those five parts set (becomes & 0x1F is 0)
         5  anything at all in the first extra place
         6  any of flags 0x208
         7  flag 0x10
-   (The comment this replaces names the sorts as herbs, medicines, keys, special items, weapons and ammunition; which
-   number is which is not confirmed yet.)
+   Which kinds of item (herbs, keys, weapons...) each flag stands for is not checked yet.
 
    Games: Both games.
    Versions: Japanese. */
-s32 Char_HasItemMatchingSelector(DrawObjFull *o, s8 sel) {
+s32 Char_HasItemOfSort(DrawObjFull *o, s8 sel) {
     s32 ret = 0;
     s32 i;
     u8 slot;

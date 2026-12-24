@@ -200,7 +200,8 @@ void Thanatos_RunTargetAction(Thing *t) {
 
 /* Its jump: how far it moves each frame (0xD58). */
 #define JUMP(t) (((ThanatosJumpView *)(t))->jump)
-/* match: the moves read the jump through a raw offset from 0xD54, the step before it. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the moves read the jump
+   through a raw offset from 0xD54, the step before it. */
 #define JUMP_RAW(t) ((f32 *)((u8 *)(t) + 0xD54))
 
 

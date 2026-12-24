@@ -19,7 +19,8 @@ void Char_BounceHeadingOffWall(Actor *t, f32 *vec) {
     f32 m[16];
     f32 side[3];
     f32 out[3];
-    /* match: one declaration each, in this order: it gives the original's float registers */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: one declaration each, in
+       this order: it gives the original's float registers */
     f32 a;
     f32 c;
     f32 d;

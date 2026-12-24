@@ -339,7 +339,8 @@ s32 Npc_FollowThroughDoor(Npc *n) {
                 return 1;
             }
         } else {
-            /* match: integer field address keeps doorSide in a saved register across the two pose lookups. */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: integer field
+               address keeps doorSide in a saved register across the two pose lookups. */
             *(Vec3 *)n->walkGoal = *(Vec3 *)p->pos;
             Char_FindPosePlace((s32)n->doorTarget, (Character *)n, n->walkGoal,
                 &angle2, *(u8 *)((s32)p + (s32)&((Character *)0)->doorSide));

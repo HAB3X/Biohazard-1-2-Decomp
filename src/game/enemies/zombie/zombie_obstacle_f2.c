@@ -45,8 +45,9 @@ void Zombie_GoAroundObstacleStart(Thing *t);
 
 
 
-/* match: the original leaves a second pointer in a1 when it calls flvecRotY, so this file declares it with one more
-   argument and keeps its own declarations of the maths functions instead of including vu0.h. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original leaves a second
+   pointer in a1 when it calls flvecRotY, so this file declares it with one more argument and keeps its own
+   declarations of the maths functions instead of including vu0.h. */
 void flvecRotY(f32 angle, f32 *dst, f32 *src);
 
 

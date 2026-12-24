@@ -158,8 +158,10 @@ void Zombie_SwitchIdleByIncline(Thing *t) {
     }
 }
 
-/* match: inline return keeps probe.z reload order identical to the retail register schedule.
-   File 1 only. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: inline return keeps probe.z
+   reload order identical to the retail register schedule. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline f32 Z_F32(f32 v) {
     return v;
 }
@@ -499,8 +501,10 @@ void Zombie_ChooseNextAction(Thing *t) {
     Enemy_SetEventCode(t, 0);
 }
 
-/* match: inline event-flag test loads the gWorldState.flagBanks[6] word before shifting the bit mask.
-   File 1 only. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: inline event-flag test loads
+   the gWorldState.flagBanks[6] word before shifting the bit mask. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline s32 Zombie_FlagSet(s16 id) {
     u32 word = gWorldState.flagBanks[6][id >> 5];
 

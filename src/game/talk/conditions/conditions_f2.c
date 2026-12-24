@@ -26,7 +26,7 @@
 #define HALF_D18(p) ((p)->unkD14)
 #define HALF_D1A(p) ((p)->unkD16)
 #define HALF_D34(p) (*(u16 *)(p)->unkD30)
-s32 Char_HasItemMatchingSelector(DrawObjFull *o, s8 sel);
+s32 Char_HasItemOfSort(DrawObjFull *o, s8 sel);
 s32 pack_actor_health_d14_and_ba0_status(DrawObjFull *p);
 s32 pack_actor_health_d14(DrawObjFull *p);
 s32 pack_actor_health_d14_and_ba0_hundred(DrawObjFull *p);
@@ -346,7 +346,10 @@ s32 func_005CC9D0(TalkCond *c, DrawObjFull *p) {
 /* Compares word arg of the array at 0xD38 of p with val, by the comparison the condition names (==, !=, <, >, <=, >=).
    File 2 only.
    */
-/* match: the word is read into a local for == and != (the original's xor operand order). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the word is read into a
+   local for == and != (the original's xor operand order).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_005CCFD0(TalkCond *c, DrawObjFull *p) {
     switch (c->not) {
     case 0: {
@@ -374,7 +377,10 @@ s32 func_005CCFD0(TalkCond *c, DrawObjFull *p) {
 
 /* The same for the array at 0xD58 of p.
    File 2 only. */
-/* match: the word is read into a local for == and !=, as above. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the word is read into a
+   local for == and !=, as above.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_005CD0C0(TalkCond *c, DrawObjFull *p) {
     switch (c->not) {
     case 0: {
@@ -417,7 +423,8 @@ s32 pack_actor_health_d14_and_ba0_status(DrawObjFull *o) {
     } else {
         r = 0x102;
     }
-    /* match: the status is read in both arms; read once after them, two instructions go. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the status is read in
+       both arms; read once after them, two instructions go. */
     if (pct < 2) {
         w = o->status;
     } else {
@@ -455,7 +462,8 @@ s32 pack_actor_health_d14(DrawObjFull *o) {
     } else {
         r = 0x202;
     }
-    /* match: the status is read in both arms; read once after them, two instructions go. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the status is read in
+       both arms; read once after them, two instructions go. */
     if (pct < 2) {
         w = o->status;
     } else {
@@ -493,7 +501,8 @@ s32 pack_actor_health_d14_and_ba0_hundred(DrawObjFull *o) {
     } else {
         r = 0x302;
     }
-    /* match: the status is read in both arms; read once after them, two instructions go. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the status is read in
+       both arms; read once after them, two instructions go. */
     if (pct < 2) {
         w = o->status;
     } else {
@@ -521,9 +530,9 @@ s32 func_005CD590(TalkCond *c, DrawObjFull *p) {
     s32 hasItem;
     s32 state;
 
-    hasItem = (s8)Char_HasItemMatchingSelector(p, 2);
-    hasItem |= (s8)Char_HasItemMatchingSelector(p, 3);
-    hasItem |= (s8)Char_HasItemMatchingSelector(p, 4);
+    hasItem = (s8)Char_HasItemOfSort(p, 2);
+    hasItem |= (s8)Char_HasItemOfSort(p, 3);
+    hasItem |= (s8)Char_HasItemOfSort(p, 4);
     state = pack_health_band_by_counter_300_700(p);
     if (hasItem != 0) {
         state |= 0x40;
@@ -541,9 +550,9 @@ s32 func_005CD640(TalkCond *c, DrawObjFull *p) {
     s32 hasItem;
     s32 state;
 
-    hasItem = (s8)Char_HasItemMatchingSelector(p, 2);
-    hasItem |= (s8)Char_HasItemMatchingSelector(p, 3);
-    hasItem |= (s8)Char_HasItemMatchingSelector(p, 4);
+    hasItem = (s8)Char_HasItemOfSort(p, 2);
+    hasItem |= (s8)Char_HasItemOfSort(p, 3);
+    hasItem |= (s8)Char_HasItemOfSort(p, 4);
     state = pack_actor_health_d14_and_ba0_status(p);
     if (hasItem != 0) {
         state |= 0x40;
@@ -561,9 +570,9 @@ s32 func_005CD6F0(TalkCond *c, DrawObjFull *p) {
     s32 hasItem;
     s32 state;
 
-    hasItem = (s8)Char_HasItemMatchingSelector(p, 2);
-    hasItem |= (s8)Char_HasItemMatchingSelector(p, 3);
-    hasItem |= (s8)Char_HasItemMatchingSelector(p, 4);
+    hasItem = (s8)Char_HasItemOfSort(p, 2);
+    hasItem |= (s8)Char_HasItemOfSort(p, 3);
+    hasItem |= (s8)Char_HasItemOfSort(p, 4);
     state = pack_actor_health_d14(p);
     if (hasItem != 0) {
         state |= 0x40;
@@ -581,9 +590,9 @@ s32 func_005CD7A0(TalkCond *c, DrawObjFull *p) {
     s32 hasItem;
     s32 state;
 
-    hasItem = (s8)Char_HasItemMatchingSelector(p, 2);
-    hasItem |= (s8)Char_HasItemMatchingSelector(p, 3);
-    hasItem |= (s8)Char_HasItemMatchingSelector(p, 4);
+    hasItem = (s8)Char_HasItemOfSort(p, 2);
+    hasItem |= (s8)Char_HasItemOfSort(p, 3);
+    hasItem |= (s8)Char_HasItemOfSort(p, 4);
     state = pack_actor_health_d14_and_ba0_hundred(p);
     if (hasItem != 0) {
         state |= 0x40;
@@ -613,7 +622,8 @@ s32 TalkCond_EnemyKindPresent(CondRecord *r) {
         }
     }
     if (r->invert == 0) {
-        /* match: the original builds the negated test from the plain one. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the original builds
+           the negated test from the plain one. */
         return found != 0;
     }
     return !(found != 0);
@@ -658,7 +668,10 @@ s32 func_005CDC80(CondRecord *r) {
 /* Whether the halfword at 0x3B31FC is val (or not, with `not` set); never while it is 0, nor for a computer-controlled
    partner.
    File 2 only. */
-/* match: the casts give the original's two masks of the value already loaded. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the casts give the
+   original's two masks of the value already loaded.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 TalkCond_GlobalValueIs(TalkCond *c, DrawObjFull *p) {
     s32 now = *(u16 *)0x3B31FC;
 

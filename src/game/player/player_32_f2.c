@@ -63,7 +63,10 @@ void Scissortail_StartMotion(DrawObjFull *t, s32 motion);
 
 /* The actor's byte at 0xBCD, the third key of its relocation record.
    File 2 only. */
-/* match: read through an inline, which keeps the original's order of the argument loads. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: read through an inline,
+   which keeps the original's order of the argument loads.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline s32 RelocKey(ActorD *a) {
     return a->unkBCD;
 }
@@ -593,7 +596,9 @@ void Char_LoadWhileHeld(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
         } else if (o->kind == gGamePlayerNo[0] && !(o->ctrl.cur & CTRL_USE_ITEM)) {
             o->act[3] = 0xFF;
             o->act[2] = nextAct;
-            return; /* match: keeps the branch into this arm with an empty delay slot */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: keeps the branch
+               into this arm with an empty delay slot. */
+            return;
         }
     }
 }
@@ -620,7 +625,9 @@ void Char_LoadWhileHeldB(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
         } else if (o->kind == gGamePlayerNo[0] && !(o->ctrl.cur & CTRL_USE_ITEM)) {
             o->act[3] = 0xFF;
             o->act[2] = nextAct;
-            return; /* match: keeps the branch into this arm with an empty delay slot */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: keeps the branch
+               into this arm with an empty delay slot. */
+            return;
         }
     }
 }
@@ -647,7 +654,9 @@ void Char_LoadWhileHeldC(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
         } else if (o->kind == gGamePlayerNo[0] && !(o->ctrl.cur & CTRL_USE_ITEM)) {
             o->act[3] = 0xFF;
             o->act[2] = nextAct;
-            return; /* match: keeps the branch into this arm with an empty delay slot */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: keeps the branch
+               into this arm with an empty delay slot. */
+            return;
         }
     }
 }
@@ -966,7 +975,8 @@ void func_006F5A10(Thing *t) {
    timer.
    File 2 only. */
 void func_006F64C0(Thing *t) {
-    /* match: the test reads through an integer address, so the store does not share its base register. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the test reads through
+       an integer address, so the store does not share its base register. */
     if (t->timer0 != 0 && t->pos[1] <= FIELD(t, f32, 0xD40)) {
         func_005B29C0(t, 0);
         t->timer0 = 0;

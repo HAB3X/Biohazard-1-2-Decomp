@@ -251,7 +251,8 @@ s32 script_op_condition_strided_plus4(u32 *args) {
     s32 bits;
 
     gScript.ifDepth[(u8)gScript.cur]++;
-    /* match: the flags are read into a local first, for the and's operand order. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the flags are read into
+       a local first, for the and's operand order. */
     if (v != 0) {
         bits = D_0048AFB4[n].bits;
         if ((bits & (1 << bit)) == 0) {
@@ -579,7 +580,7 @@ s32 script_op_set_partner_action(s32 *args) {
     }
     o->reactionPending = 1;
     o->reaction = reaction;
-    o->unk92 = heading;
+    o->rot[1] = heading;
     if (o->room != gOptionsRoom[0]) {
         o->visible = 0; /* not drawn */
         o->flags &= 0xFFFF3FFF;

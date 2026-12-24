@@ -17,8 +17,10 @@
    buttons 0xE3F is pressed, it either announces the state (online) or sets the linked actor back to action 0xA2.
    Returns 1 when it acted.
    File 1 only. */
-/* match: the link's action is tested with a one-case switch (the other arm sits after the rest), and `return 1` is
-   shared after the if/else. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the link's action is tested
+   with a one-case switch (the other arm sits after the rest), and `return 1` is shared after the if/else.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Actor_CheckReleaseFromLink(DrawObjFull *o) {
     DrawObjFull *link = Char_GetLinked(o);
 

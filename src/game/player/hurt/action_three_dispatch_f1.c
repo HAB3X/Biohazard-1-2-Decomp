@@ -31,7 +31,7 @@
         0x10, 0x11  Char_StepGetUp         gets up
         0x12   Char_StepFallAndKnockDown   falls and is knocked down
         0x13   Char_StepDoorHit            hit by a door
-        0x14   tick_secondary_three_motion_30C
+        0x14   Char_StepCryAndPlayMotion
         0x15   Actor_StepFall              falls
         0x41   Char_StepShoved             shoved
         0x42   Char_StepBlownAway          blown off its feet
@@ -120,7 +120,7 @@ void Char_RunActionThree(DrawObjFull *o) {
         Char_StepDoorHit(o);
         break;
     case 0x14:
-        tick_secondary_three_motion_30C(o);
+        Char_StepCryAndPlayMotion(o);
         break;
     case 0x15:
         Actor_StepFall(o);
@@ -144,7 +144,7 @@ void Char_RunActionThree(DrawObjFull *o) {
         Actor_StepHitThenDie(o);
         break;
     case 0x46:
-        hurt_three_second_forwards_to_ballistic(o);
+        Char_HurtStepToStruck2(o);
         break;
     case 0x47:
         Char_StepSideDrop(o);
@@ -156,7 +156,7 @@ void Char_RunActionThree(DrawObjFull *o) {
         Actor_StepKnockdownByHitter(o);
         break;
     case 0x4A:
-        hurt_three_forwards_to_ballistic(o);
+        Char_HurtStepToStruck(o);
         break;
     default:
         o->motionKind = 0; /* what others see it doing: nothing special */

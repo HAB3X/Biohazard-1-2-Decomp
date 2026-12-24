@@ -6,8 +6,10 @@
 #include "enums/act_crow.h"
 #include "enums/actor_type.h"
 
-/* match: testing the event flag through an inline helper keeps the word load and bit mask in the original order.
-   File 1 only. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: testing the event flag
+   through an inline helper keeps the word load and bit mask in the original order. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline u32 CrowFlagBit(u32 word, u32 mask) {
     return word & mask;
 }

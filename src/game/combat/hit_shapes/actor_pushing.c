@@ -290,7 +290,8 @@ void push_actor_pair_apart(s8 ki, s8 kj, f32 *push) {
    Both games. */
 u8 Actor_GetPushWeight(void *actor) {
     DrawObjFull *obj = actor;
-    /* match: the table is copied into a local first, as the original does */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the table is copied into
+       a local first, as the original does */
     Bytes8 partnerWeights = gPartnerWeights;
     u8 weight = 0;
 

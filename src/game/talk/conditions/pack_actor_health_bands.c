@@ -16,8 +16,10 @@
 static inline s32 Identity_S32(s32 v) { return v; }
 
 /* Adds the health step to a code: none below 2 percent, then 3, 6 or 9 up to 20, 50 and above.
-   match: the early returns give the original's branch layout.
-   File 1 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the early returns give the
+   original's branch layout. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline s32 AddHealthBand(s32 code, s32 pct) {
     if (pct < 2) {
         return code;
@@ -107,9 +109,11 @@ extern DrawObjFull *gNpcList;
 /* Condition: finds the NPC with the given model and is true when it is out of game (or in game, with the not
    flag); false when there is no such NPC.
    Both games. */
-/* match: the second test reads c->not through an identity inline (Identity_S32): that gives the original's xor
-   against zero and its two exits with filled delay slots.
-   Both games. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the second test reads c->not
+   through an identity inline (Identity_S32): that gives the original's xor against zero and its two exits with
+   filled delay slots. Both games.
+   Games: Both games.
+   Versions: Japanese. */
 s32 TalkCond_NpcOutOfGame(TalkCond *c) {
     DrawObjFull *p;
 

@@ -96,7 +96,10 @@ s8 Script_LookupRoomTalkByte(void) {
    `second`
    is set; NULL when the speaker or line has none.
    File 2 only. */
-/* match: the value through a call keeps the speaker block as the first operand of the last sum. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the value through a call
+   keeps the speaker block as the first operand of the last sum.
+   Games: File 2 only.
+   Versions: Japanese. */
 TalkRef *func_00692990(s32 kind, s32 index, s32 second) {
     s32 *table;
     TalkRef *r;
@@ -227,7 +230,9 @@ s32 Talk_PickReactionSound(ActorF2 *a, s32 kind, s32 value) {
         return random_number(1) % 3 + 0x29;
     }
     pick = random_number(1) & 1;
-    idx = (u8)kind * 2; /* match: the sum is built in these steps (operand order of the adds) */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the sum is built in these
+       steps (operand order of the adds) */
+    idx = (u8)kind * 2;
     idx += pick;
     row = a->set * 0x10;
     row += idx;

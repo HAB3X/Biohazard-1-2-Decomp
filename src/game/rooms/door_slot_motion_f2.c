@@ -137,10 +137,12 @@ void start_door_slot_program_from_zone(u8 id) {
 
 /* Swings the door's model about the vertical axis by the curve of the character's motion group, asking for the
    curve's sounds as the frames pass. The swing ends when the last key passes or, for set 1, when the character's
-   status asks for it (bit 0x04000000); the task then lets go of the slot. match: the character's motion group is read
-   as an unsigned byte; the rotation is built in a plain f32 array that is passed as a Mat44; the room's matrices are
-   read through a Room pointer in the last step.
-   File 2 only. */
+   status asks for it (bit 0x04000000); the task then lets go of the slot. Written this way so it rebuilds the
+   original exactly; the game plays the same. match: the character's motion group is read as an unsigned byte; the
+   rotation is built in a plain f32 array that is passed as a Mat44; the room's matrices are read through a Room
+   pointer in the last step. File 2 only.
+   Games: File 2 only.
+   Versions: Japanese. */
 void task_swing_door_slot(DoorCurveTask *t) {
     DoorSoundCue **schedules;
     DoorSoundCue *sounds;

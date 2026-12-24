@@ -165,7 +165,7 @@ void initialize_numeric_action27_contact(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x27; /* what others see it doing: number 0x27 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -207,7 +207,7 @@ void Char_StepSideRoll(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x27; /* what others see it doing: number 0x27 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -308,7 +308,7 @@ void play_d2_d3_recovery_motion(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x27; /* what others see it doing: number 0x27 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -573,7 +573,7 @@ void play_hidden_flag_action30(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x30; /* what others see it doing: number 0x30 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -623,7 +623,7 @@ void delay_action3d_motion(DrawObjFull *o) {
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0x3D; /* what others see it doing: number 0x3D (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->status |= VER(0x80000, 0x8000000);
         o->timer0 = D_0023A7F8;
@@ -685,7 +685,7 @@ void play_ba0_flagged_action30(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x30; /* what others see it doing: number 0x30 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -747,7 +747,8 @@ s32 tick_track_frame(void *model, MotionFrames *track, f32 speed) {
         return 1;
     }
     result = Actor_AdvanceTrackFrame(track, speed);
-    /* match: both arms are the same call; the original keeps two copies of it. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: both arms are the same
+       call; the original keeps two copies of it. */
     switch (result) {
     case 2:
         Anim_PoseLayer(model, track->frame, 0);
@@ -830,11 +831,13 @@ void Char_DropHeldAndSetFlag400(DrawObjFull *o) {
     Char_DropHeldItems(o, 0); /* drop what it holds */
 }
 
-/* NOT USED BY FILE 2: its own is in game/player/player_interaction_checks_f2.c. */
 /* Sets a state flag on the actor for mode 1, or for mode 2 starts a random-length countdown and an effect, once.
    File 1 only. */
-/* match: each range bound is written out as its own ternary (the original evaluates the low bound twice), the
-   remainder is a u16. */
+/* NOT USED BY FILE 2: its own is in game/player/player_interaction_checks_f2.c. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: each range bound is written
+   out as its own ternary (the original evaluates the low bound twice), the remainder is a u16.
+   Games: File 1 only.
+   Versions: Japanese. */
 void set_status_bit_or_start_poison(DrawObjFull *o, s32 mode) {
     switch (mode) {
     case 1:
@@ -908,7 +911,10 @@ void clear_nonnull_class_zero_actor_d28_word(DrawObjFull *o) {
 
 /* While byte 0x54F is 0x80, the mode at 0xBCD (0 to 2) as 1 to 3; else 0.
    Both games. */
-/* match: the switch cases are written in the reverse of the original's compare order (2, 0, 1) */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the switch cases are written
+   in the reverse of the original's compare order (2, 0, 1)
+   Games: Both games.
+   Versions: Japanese. */
 s32 Char_ClassifyByteBCD(DrawObjFull *o) {
     if (o->motionKind != 0x80) {
         return 0;
@@ -986,8 +992,9 @@ void Char_StepDoorMotion(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x38; /* what others see it doing: number 0x38 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        /* What others see it doing: 0x38, "being moved to a spot (a door's, or one a script gives)". */
+        o->motionKind = 0x38;
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->moveStart[0] = o->standPos[0];
@@ -1009,7 +1016,7 @@ void Char_StepDoorMotion(DrawObjFull *o) {
                 o->motionKind = 0x3A; /* what others see it doing: number 0x3A (not named yet) */
                 break;
             default:
-                o->motionKind = 0xA; /* what others see it doing: number 0xA (not named yet) */
+                o->motionKind = 0xA; /* what others see it doing: 0xA, "busy at a door" */
                 break;
             }
         }
@@ -1094,7 +1101,7 @@ void Char_HideAtAction1Step30(DrawObjFull *o) {
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0x18; /* what others see it doing: number 0x18 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
     case 1:
@@ -1127,7 +1134,7 @@ void actor_action_two_step11(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x80; /* what others see it doing: number 0x80 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -1207,7 +1214,7 @@ void Char_EnterDownOrDead(DrawObjFull *actor, u8 kind) {
         o->status &= ~0x80;
         o->status |= 0x40000000;
         Char_DropHeldItems(actor, 0); /* drop what it holds */
-        o->motionKind = 0xA0; /* what others see it doing: "dying" */
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->act[0] = 4;
         o->act[1] = 0;
         o->act[2] = 0;

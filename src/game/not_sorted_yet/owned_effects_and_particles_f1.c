@@ -362,7 +362,10 @@ typedef struct {
    longer in step 2/2 (latched in the byte at 0x1E0). A follower (unk5 1) only lives out timer1. Each frame the parts'
    poses are sampled and timer2 goes up by 2.
    File 1 only. */
-/* match: the declaration order (holder, parts, index) gives the original's registers. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the declaration order
+   (holder, parts, index) gives the original's registers.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_RunOwnedBurst(Obj250L *p) {
     u8 *t = p->target;
     EffectPartSet *ps;

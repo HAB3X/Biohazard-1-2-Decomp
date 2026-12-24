@@ -40,7 +40,7 @@ void Char_PlayMotionThenStep10(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x41; /* what others see it doing: number 0x41 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -106,8 +106,9 @@ void align_scripted_target_wait_then_move(DrawObjFull *o) {
     switch (o->act[3]) {
     case 0:
         o->act[3]++;
-        o->motionKind = 0x38; /* what others see it doing: number 0x38 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        /* What others see it doing: 0x38, "being moved to a spot (a door's, or one a script gives)". */
+        o->motionKind = 0x38;
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->moveStart[0] = o->standPos[0];
         o->moveStart[2] = o->standPos[2];
@@ -183,7 +184,7 @@ void play_visual3f_motion2034_and_emit_sound(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x3F; /* what others see it doing: number 0x3F (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */

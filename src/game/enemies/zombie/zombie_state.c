@@ -138,11 +138,14 @@ void Enemy_EndAction(Thing *t) {
 }
 
 #ifdef VERSION_F2
-/* match: static, as in the original's file: f2_func_00687AD0, defined after it, counts on it leaving a0 alone. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: static, as in the original's
+   file: f2_func_00687AD0, defined after it, counts on it leaving a0 alone. */
 static s32 Zombie_CanAttackTarget(ActorF2 *a);
 
-/* match: an identity inline, for the operand order of one address sum.
-   File 2 only. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: an identity inline, for the
+   operand order of one address sum. File 2 only.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline s32 IdS32(s32 v) {
     return v;
 }
@@ -164,7 +167,8 @@ void Zombie_ChooseReactStep(ActorF2 *a) {
             Enemy_EnterAction((Thing *)a, 2, 0xC);
             return;
         }
-        /* match: integer sum with an identity inline, for the original's operand order */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: integer sum with an
+           identity inline, for the original's operand order */
         if (target != NULL && *(s16 *)(a->targetIndex * 2 + (a->unkC42 * 0x14 + IdS32((s32)a)) + 0xC00) >= 0xFA0) {
             Enemy_IsPointWithinRange(target->pos, a->pos, 150.0f); /* the original drops the answer */
             a->act[0] = ZOMBIE_ACT_MOVE;
@@ -456,7 +460,8 @@ s32 Zombie_ChooseActionByTargetHeight(Thing *t) {
         return 0;
     }
     height = target->pos[1] - t->pos[1];
-    /* match: the comparisons keep their original form, as their other order changes what a not-a-number height does */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the comparisons keep
+       their original form, as their other order changes what a not-a-number height does */
     if (t->unk_4 == 9) {
         if (test_actor_target_floor_bit_clear(t) && !(t->targetDist <= 30.0f) && height <= 25.0f &&
             !(height < -25.0f) && Enemy_Notices(t, target, 0x2AA8, t->unkD55, 100.0f)) {
@@ -558,8 +563,8 @@ static s32 Zombie_CanAttackTarget(ActorF2 *a) {
     if (target == NULL) {
         return 0;
     }
-    /* match: the integer sum with an identity inline gives the original's operand order; the array member swaps two
-       operands. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the integer sum with an
+       identity inline gives the original's operand order; the array member swaps two operands. */
     if (*(s16 *)(a->targetIndex * 2 + (a->unkC42 * 0x14 + IdS32((s32)a)) + 0xC00) < 0xFA0) {
         return 0;
     }
@@ -572,8 +577,8 @@ static s32 Zombie_CanAttackTarget(ActorF2 *a) {
     if ((s32)(100.0f + a->pos[1]) < (s32)target->pos[1]) {
         return 0;
     }
-    /* match: the answer is narrowed to a byte (sign-extended) before it is returned as an int; its callers test it as
-       an int. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the answer is narrowed
+       to a byte (sign-extended) before it is returned as an int; its callers test it as an int. */
     return (s8)!((target->unkBB8 & 0x8DC8) != 0);
 }
 

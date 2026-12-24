@@ -68,8 +68,10 @@ void Dog_ChangeMotion(Thing *t, s32 motion, f32 start);
 u8 Enemy_IsPlayerHidden(Thing *t, s8 player);
 
 /* Returns its argument; it exists only so the compiler adds the vertical and depth positions in the original order.
-   match: the identity wrapper keeps the compiler's operand order of the vertical and depth position adds.
-   File 1 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the identity wrapper keeps
+   the compiler's operand order of the vertical and depth position adds. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline f32 Identity_F32(f32 v) {
     return v;
 }
@@ -144,13 +146,13 @@ void Dog_ChaseStep(Thing *t) {
             frames = t->timer1 - 1;
             t->timer1 = frames;
             if ((s16)frames < 0) {
-                choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
+                Dog_ChooseNextAction(t);
             } else if (!(Enemy_IsPlayerHidden(t, target->kind) & 0xFF) && t->targetAngle < 0x2000
                     && t->targetAngle > -0x2000 &&
                        t->targetDist < 300.0f) {
-                choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
+                Dog_ChooseNextAction(t);
             } else if (!(t->targetDist <= 800.0f)) {
-                choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
+                Dog_ChooseNextAction(t);
             } else {
                 t->rot[1] += S16_ClampAbs(t->targetAngle, 0x5B);
             }
@@ -456,7 +458,10 @@ s32 Enemy_PickTarget(Thing *t, s32 range);
    it was not already playing). It idles once the wait is over at frame 70, chases a target in range, turns away from a
    wall ahead (step 3), and halfway through the wait turns 180 frames left or right (step 4).
    File 1 only. */
-/* match: the motion length is added as a short. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the motion length is added
+   as a short.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Dog_MoveStep1(Thing *t) {
     s16 turn;
 
@@ -525,7 +530,10 @@ void flCalcTransSISub(FlBone *b, f32 *parent, f32 sx, f32 sy, f32 sz);
 /* Clamps the head-track angles to about 34 degrees, steps the current angles toward them over the remaining
    frames, then turns neck bone 16 by half of them and head bone 17 by all of them on top of their posed rotations.
    File 1 only. */
-/* match: 2 pi as a literal here, not kTwoPi, for the original's float registers. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: 2 pi as a literal here, not
+   kTwoPi, for the original's float registers.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Dog_StepHeadTrack(Thing *t, s16 *angles) {
     DogTrackView *v = (DogTrackView *)t;
     FlBone **bones;

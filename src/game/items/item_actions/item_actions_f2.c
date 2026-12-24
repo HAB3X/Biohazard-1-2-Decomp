@@ -96,7 +96,8 @@ s32 func_005C8220(ActorD *a, u8 *p) {
 /* Does nothing for this kind of actor.
    File 2 only. */
 void func_005C8A00(DrawObjFull *o) {
-    /* match: the one-case switch is what leaves the original's unused read of the kind byte. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the one-case switch is
+       what leaves the original's unused read of the kind byte. */
     switch (o->type) {
     case ACTOR_TYPE_PLAYER:
         return;
@@ -190,7 +191,8 @@ s32 remap_item_content(ActorD *a, s32 mode, s32 id) {
     if (!(Char_FindItemSlot(a, ITEM_LUCKY_COIN) & 0xFF)) {
         result = remap_active_resource_content_zero_one_b(id);
     }
-    /* match: the default case comes first, as in the original's block order. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the default case comes
+       first, as in the original's block order. */
     switch ((s8)result) {
     default:
         return 0;

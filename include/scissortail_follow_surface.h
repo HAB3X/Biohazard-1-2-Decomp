@@ -8,7 +8,7 @@
 extern f32 kAlmostOne;
 
 s32 Scissortail_CheckSideWall(Thing *t, s16 yaw, s8 side);
-s32 Scissortail_CanStepSideways(
+s32 Scissortail_CannotStepSideways(
     Thing *t, s16 yaw, s8 side, f32 *normal);
 void Quat_FromDirections(f32 *a, f32 *b, f32 *q);
 

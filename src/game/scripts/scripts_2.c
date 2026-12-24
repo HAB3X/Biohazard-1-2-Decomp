@@ -124,7 +124,10 @@ s32 set_flag_or_sound_on_frame_crossing(s32 frame, Thing *t, s8 mode, s32 sound,
 /* Script_ClaimRequestOrRelease: room script command, three argument message adapter.
    Script command: requests or releases a timed claim slot for the local session owner.
    Both games. */
-/* match: without the cast of the last argument the three load in another order. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: without the cast of the last
+   argument the three load in another order.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Script_ClaimRequestOrRelease(u32 *args) {
     Claim_RequestOrRelease(args[0], *(u8 *)&args[1], (s32)args[2]);
     return 0;
@@ -990,7 +993,8 @@ void Enemy_StepTurnToPoint(Thing *t) {
     case 1:
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         t->rot[1] += t->turnStep;
-        /* match: a switch on the view check keeps the original's empty delay slot */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: a switch on the view
+           check keeps the original's empty delay slot */
         switch (Enemy_IsInView(&t->actor, t->goalPos, 0x71C)) {
         case 0:
             break;

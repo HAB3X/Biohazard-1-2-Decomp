@@ -19,7 +19,8 @@
 
 s32 Enemy_PickTarget(ActorF2 *a, s32 range);
 void request_spatial_actor_sound_bank12(ActorF2 *a, s32 bank, s32 id);
-/* match: declared without its argument, because the original calls it without setting one (a0 is left over). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: declared without its
+   argument, because the original calls it without setting one (a0 is left over). */
 void Enemy_WakeHiddenEnemy(void);
 void func_00701F10(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 void func_00701FE0(ActorF2 *a);
@@ -153,7 +154,8 @@ void Enemy_EatNearestItem(ActorF2 *a) {
             if (left < 0) {
                 func_0058A460(pickup);
                 ((ActorAltF2 *)a)->unkBBB++;
-                /* match: read as a byte of the flag word; the member unkBBB shares the address of the access above. */
+                /* Written this way so it rebuilds the original exactly; the game plays the same. match: read as a
+                   byte of the flag word; the member unkBBB shares the address of the access above. */
                 if (a->unk4 == 0 && ((u8 *)&a->unkBB8)[3] >= a->unkBC4 + 1) {
                     Enemy_ChangeAction(a, 1, 0xA);
                 } else {

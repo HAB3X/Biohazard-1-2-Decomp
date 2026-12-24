@@ -18,8 +18,9 @@
 
 /* Normal action, steps 0xA3 to 0xAC: a character on the ground is helped up by another.
 
-   What the player sees: the fallen character stays down while the helper bends to them, then is pulled to its feet. A
-   dying character comes back with a little health.
+   What the player sees: the helper lifts the fallen character and holds it up while the two walk as a pair
+   (Char_SteerPair in pair_steering.c steers the helper). When the helper lets it down (the helper's step 0xA2), it
+   stands on its own. A dying character comes back with a little health.
    When the game runs it: once a frame while the character is in one of these steps.
    In: o, the character being helped. Its "linked" character is the helper. Out: nothing.
 
@@ -29,9 +30,9 @@
         machine counts a revival and notes event 0xE with the helper. (Step 0xAC waits with this while the helper
         is still in the middle of step 0xA1.)
         the helper has reached step 0xA2: go on to step 0xAD
-        the helper is in its helping steps (0x98 to 0xA1): stay down, safe from hits for 2 seconds. Step 0xAC goes
-        on to step 0xA3 once the help is far enough along
-        the helper is doing anything else: step 0xAC stands up; the other steps go on to step 0xAD
+        the helper is in its pair steps (0x98 to 0xA1: standing, turning and walking with it): stay down, safe from hits
+        for 2 seconds. Step 0xAC goes on to step 0xA3 once the help is far enough along the helper is doing anything
+        else: step 0xAC stands up; the other steps go on to step 0xAD
 
    Games: File 1 only.
    Versions: Japanese. */

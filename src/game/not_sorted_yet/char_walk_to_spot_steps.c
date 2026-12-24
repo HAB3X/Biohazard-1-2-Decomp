@@ -64,9 +64,11 @@ static inline void Vec_AddTo(f32 *d, f32 *a, f32 *b) {
         1         start the step's animation and work out where it will carry the character
         2         ease onto that place and heading over 20 frames while the animation plays. Step 0x47 goes on to
                   piece 3 at frame 250
-        3         step 0x47 only: play on, now safe from hits
+        3         step 0x47 only: play on, with the hit timer at 0xFF too
         0xFF      stand
-   Step 0x13 is safe from hits all through; step 0x47 only from piece 3.
+   Two guards against hits: both steps set movement flag 4 ("nothing can hit it") on every frame; step 0x13 also keeps
+   its hit timer (unk31[1], the byte other files call noHitTimer) at 0xFF all through, step 0x47 only from piece 3.
+   Which hits each guard stops is not known yet.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -488,7 +490,8 @@ void Char_ClimbToDoorLevelThenPlayAction(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2] = 2;
-        o->motionKind = 0x1A; /* what others see it doing: number 0x1A (not named yet) */
+        /* What others see it doing: 0x1A, "going through a door or a lift, or dropping to another place". */
+        o->motionKind = 0x1A;
         o->unkD10[0] = 1;
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
@@ -606,8 +609,9 @@ void Char_ClimbToDoorLevelThenPlayAction(DrawObjFull *o) {
    What the player sees: the character steps into place, plays the first animation while it is settled exactly onto the
    spot, walks on a set distance with the second, and finishes with the third.
    When the game runs it: once a frame while the character is in step 0x12.
-   In: o, the character. Out: nothing; at the end it stands. A change of animation ordered from outside makes it stand
-   at once.
+   In: o, the character. Out: nothing; at the end it stands. A change of animation ordered from outside puts it back in
+   action 1, standing, at piece 1; but nothing returns there, so the switch below runs piece 1 of this step at once and
+   starts the first animation over the standing one. @bug (in the original game): the stand does not stick.
 
    How the games differ: File 2 also sets flag 0x10000, blends the first animation by character type, has its own copy
    of two pi, and at the end runs Scenario_RunSpecialStep where File 1 finishes a job with an object.
@@ -639,7 +643,7 @@ void Char_WalkToSpotThenPlayThreeMotions(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 7;
+        o->motionKind = 7; /* what others see it doing: number 7 (not named yet) */
         o->unkD10[0] = 1;
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->unk4E4[0] = 0;

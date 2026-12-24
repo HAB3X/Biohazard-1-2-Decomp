@@ -87,7 +87,8 @@ s16 Attack_CalcEnemyDamage(Thing *a, DrawObjFull *b, u8 *rec, u8 *out, f32 mult)
         }
     }
     if (FIELD(a, s16, 0xC52) < D_0074C710[rec[0x13]]) {
-        /* match: stored through an integer address; FIELD(a, s16, 0xC52) gives 2 other words. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: stored through an
+           integer address; FIELD(a, s16, 0xC52) gives 2 other words. */
         *(s16 *)((s32)a + 0xC52) = D_0074C710[rec[0x13]];
     }
     return r;

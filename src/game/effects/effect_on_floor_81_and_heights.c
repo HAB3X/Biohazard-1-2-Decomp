@@ -103,7 +103,7 @@ void Effect_GetSpawnPoint(f32 *out, Character *actor, s32 node, f32 x, f32 z) {
         off.x = x;
         off.y = 0.0f;
         off.z = z;
-        Vec3_RotateAroundY(&off.x, actor->unk92);
+        Vec3_RotateAroundY(&off.x, actor->rot[1]);
     }
     n = node & 0xFF;
     if (n != 0xFF) {

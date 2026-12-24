@@ -27,7 +27,8 @@ typedef struct NpcCycle NpcCycle;
 
 void Npc67_Init(Npc *n);
 void Npc65_Init(Npc *n);
-/* match: the original passes the flag word it just read as a second argument, which the callee ignores. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original passes the flag
+   word it just read as a second argument, which the callee ignores. */
 void Npc67_AdvancePhase(ActorF2 *a, s32 flags);
 void Npc67_FinishRoomScript(ActorF2 *a);
 void Npc67_WalkToSpot(ActorF2 *a);

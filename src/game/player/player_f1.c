@@ -335,7 +335,9 @@ void tick_follow_effect(Obj250L *e) {
         }
     } else {
         for (i = 0; i < e->nparts; i++) {
-            s32 id = pt->ids[i];   /* match: an int local keeps the argument loads in the original's order */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: an int local keeps
+               the argument loads in the original's order. */
+            s32 id = pt->ids[i];
 
             e->unkF4[i] = evaluate_render_effect_child_transform_scalar_tracks_and_camera_adjustment(
                 e, pt->parts[i], id, e->unk23E);
@@ -381,7 +383,9 @@ void Effect_TickFacingCamera(Obj250L *e) {
         }
     } else {
         for (i = 0; i < e->nparts; i++) {
-            s32 id = pt->ids[i];   /* match: as in tick_follow_effect */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: as in
+               tick_follow_effect. */
+            s32 id = pt->ids[i];
 
             e->unkF4[i] = evaluate_render_effect_child_transform_scalar_tracks_and_camera_adjustment(
                 e, pt->parts[i], id, 0);
@@ -576,8 +580,9 @@ void steer_motion_seven(Npc *n, s32 idx) {
         n->way = 7;
         n->visible = 1; /* drawn */
     }
-    /* match: the guard is written `100.0f > distance` (c.le.s with the constant first, branch over the calls);
-       `distance < 100.0f` makes c.lt.s/bc1f. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the guard is written
+       `100.0f > distance` (c.le.s with the constant first, branch over the calls); `distance < 100.0f` makes
+       c.lt.s/bc1f. */
     if (100.0f > Char_GetDistance(n, &g->goal)) {
         Npc_SendActionToOthers(n, 1);
         Npc_NextPhase(n);
@@ -647,7 +652,7 @@ void Char_UseHandItemAtDoorSpot(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x43; /* what others see it doing: number 0x43 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         /* The animation must not move it this frame. */
         o->rootMove[0] = 0;

@@ -1,5 +1,6 @@
 /* BOTH GAMES | game > enemies > type 30 > enemy30_chase_and_roam.c */
-/* Enemy type 30 (not known yet which enemy it is): roaming, chasing its target in swinging turns, and standing still.
+/* Enemy type 30 (probably the small creatures the G mutant lets loose; see type_30_motion_and_target.c): roaming,
+   chasing its target in swinging turns, and standing still.
 
    Games: Both games.
    Versions: Japanese. */

@@ -69,8 +69,8 @@ extern CollGrids gCollGrids;
 
 /* Sends the item record's type to the actor command that handles it: 0x193 to the b6 snapshot, 0x3201 to the b8 one;
    returns 1 for those two.
-   match: the two commands are declared with the item index as a second argument, which the original's caller leaves in
-   a1. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the two commands are
+   declared with the item index as a second argument, which the original's caller leaves in a1. */
 void Npc_StartAction1StepB6AndTell(DrawObjFull *o, u8 id);
 void Npc_StartAction1StepB8AndTell(DrawObjFull *o, u8 id);
 
@@ -546,7 +546,7 @@ void Crow_Update(Thing *actor) {
     if (o->skipMove == 0) {
         Char_RotatedDisplacement((DrawObjFull *)actor);
     }
-    enqueue_work_pointer_with_tags2_7(actor);
+    Enemy_AddToHittableList(actor);
     Enemy_RunKnockbacks(actor, D_006D7F78, o->nodeWork);
     apply_variant_e_deltas((DrawObjFull *)actor);
     Enemy_SendChangedMessage(actor, o->syncCode);

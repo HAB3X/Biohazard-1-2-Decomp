@@ -68,8 +68,8 @@ void Char_StepShoved2(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        o->motionKind = 0x90; /* what others see it doing: "being shoved or knocked over" */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->motionKind = 0x90; /* what others see it doing: 0x90, "being shoved or knocked over" */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         t = Char_Get(V(o)->contact[0], V(o)->contact[1]); /* who did it, from its hit record */
         if (t == NULL) {
@@ -148,8 +148,8 @@ void Char_StepShoved4(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        o->motionKind = 0x90; /* what others see it doing: "being shoved or knocked over" */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->motionKind = 0x90; /* what others see it doing: 0x90, "being shoved or knocked over" */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         t = Char_Get(V(o)->contact[0], V(o)->contact[1]); /* who did it, from its hit record */
         if (t == NULL) {
@@ -226,8 +226,8 @@ void Char_StepShoved3(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        o->motionKind = 0x90; /* what others see it doing: "being shoved or knocked over" */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->motionKind = 0x90; /* what others see it doing: 0x90, "being shoved or knocked over" */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         t = Char_Get(V(o)->contact[0], V(o)->contact[1]); /* who did it, from its hit record */
         if (t == NULL) {

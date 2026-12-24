@@ -29,7 +29,7 @@ void play_descriptor_2dd_then_step_74(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x2D; /* what others see it doing: number 0x2D (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -68,7 +68,7 @@ void play_descriptor_2e1_then_return(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x2D; /* what others see it doing: number 0x2D (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -116,7 +116,7 @@ void play_descriptor2e3_turn_half_circle(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x2D; /* what others see it doing: number 0x2D (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -167,7 +167,7 @@ void play_visual37_descriptorf6(DrawObjFull *o) {
         switch (o->act[2]) {
         case 0:
             o->motionKind = 0x37; /* what others see it doing: number 0x37 (not named yet) */
-            o->unk_D10 = 1; /* 1 while a special animation is being started */
+            o->startingMotion = 1; /* 1 while a special animation is being started */
             Char_SaveStart(o); /* remember where it stands as this begins */
             o->act[2]++; /* on to the next piece */
             /* The animation must not move it this frame. */
@@ -219,7 +219,7 @@ void play_descriptor_2d6_with_task(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x2B; /* what others see it doing: number 0x2B (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -271,7 +271,7 @@ void initialize_resource_flag(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x2B; /* what others see it doing: number 0x2B (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */

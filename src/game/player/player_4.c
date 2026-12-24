@@ -188,7 +188,7 @@ void Char_PlayMotion27ThenIdle(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x27; /* what others see it doing: number 0x27 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -232,7 +232,7 @@ void Char_PlayMotion2AThenNext(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x2A; /* what others see it doing: number 0x2A (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -270,7 +270,7 @@ void initialize_action3b_then_play(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x3B; /* what others see it doing: number 0x3B (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */
@@ -298,8 +298,10 @@ void initialize_action3b_then_play(DrawObjFull *o) {
 /* Steps a scene record by its state: state 1 with operation 1 starts a countdown of delaySeconds times 30 frames,
    state 2 sets it to 0x96 frames, state 3 runs the record's operation.
    Both games. */
-/* match: the operation == 1 test is a one-case switch (the original branches over a jump).
-   Both games. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the operation == 1 test is a
+   one-case switch (the original branches over a jump). Both games.
+   Games: Both games.
+   Versions: Japanese. */
 void NpcMark_InitTimers(Mark *m) {
     Rec3614F0 *r = &gNpcRecords[m->id];
 
@@ -1003,7 +1005,8 @@ void RoomMark_ApplyUpdate(u8 id, u8 *data, u8 sender, u8 kind) {
 
     if (kind == 0) {
 #ifdef VERSION_F2_PAL
-        /* match: the PAL File 2 reader advances the pointer between the two pairs. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the PAL File 2
+           reader advances the pointer between the two pairs. */
         m->state = *data++;
         m->operation = *data++;
         m->targetRoom = *data++;

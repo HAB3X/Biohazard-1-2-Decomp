@@ -23,7 +23,7 @@ void GammaHunter_SetStepTimers(Thing *t);
 void Enemy_SendChangedMessage(Thing *t, s32 se);
 void GammaHunter_UpdateWaterFloor(Thing *t);
 void GammaHunter_ApplyRootMotion(Thing *t);
-void enqueue_work_pointer_with_tags2_7(Thing *t);
+void Enemy_AddToHittableList(Thing *t);
 void Enemy_RunKnockbacks(Thing *t, KnockDef *defs, Knock *ks);
 s32 is_session_submode_1_or_2(void);
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);

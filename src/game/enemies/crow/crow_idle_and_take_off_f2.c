@@ -229,7 +229,8 @@ void Crow_MoveStep6F2(Thing *t) {
 /* Action 1, step 7: the crow takes off. It plays motion 7 up to frame 20 and goes on to step 8.
    File 2 only. */
 void Crow_TakeOffStepF2(Thing *t) {
-    /* match: stored through an integer address, so the later byte stores do not share its register. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: stored through an
+       integer address, so the later byte stores do not share its register. */
     t->skipRootMotion = 1;
     switch (t->act[2]) {
     case 0:
@@ -273,7 +274,8 @@ void Crow_ClimbAwayStepF2(Thing *t) {
         Crow_MoveByMotionStepF2(t);
         /* @bug: the sum of the limit 0x6A4 and the height offset is tested for non-zero, so it is always true and the
            else branch never runs; a comparison of the crow's height with that sum was probably intended.
-           match: the implicit test gives the compare operand order of the original. */
+           Written this way so it rebuilds the original exactly; the game plays the same. match: the implicit test
+           gives the compare operand order of the original. */
         if ((f32)0x6A4 + t->pushB.unk6) {
             t->pos[1] += t->unkD0;
             n = t->rot[0] - 0x400;

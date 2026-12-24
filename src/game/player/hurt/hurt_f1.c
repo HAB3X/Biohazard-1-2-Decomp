@@ -50,7 +50,7 @@ void Actor_StepFall(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x31; /* what others see it doing: number 0x31 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->act[2]++; /* on to the next piece */
@@ -59,7 +59,7 @@ void Actor_StepFall(DrawObjFull *o) {
         o->unk4E4[2] = 0;
         if (o->inWater != 0) {
             ahead = D_006D6F00;
-            flvecRotY(&ahead.x, D_00239D30 * (f32)(u16)o->unk92 / 65536.0f);
+            flvecRotY(&ahead.x, D_00239D30 * (f32)(u16)o->rot[1] / 65536.0f);
             ahead.x += o->pos[0];
             ahead.y += o->pos[1];
             ahead.z += o->pos[2];
@@ -194,7 +194,7 @@ void Actor_StepFall(DrawObjFull *o) {
         o->status |= 0x120;
         o->hp = 0; /* no health left */
         Char_DropHeldItems(o, 0); /* drop what it holds */
-        o->motionKind = 0xA0; /* what others see it doing: "dying" */
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->act[0] = 4;
         o->act[1] = 5;
         o->act[2] = 0;

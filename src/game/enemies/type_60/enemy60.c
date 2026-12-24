@@ -58,7 +58,8 @@ void Enemy60_Update(Thing *t) {
     t->tellOthers = 0;
     Enemy_UpdateTargetRelation(t, t->target); /* how far away its target is and in which direction */
     t->unkC29 = t->posture; /* note its posture for this frame */
-    D_00708460[t->act[0]](t); /* run the function of its action, picked from a list by act[0] */
+    /* Run the function of its action, the one for the action it is in (act[0]), from its list of actions. */
+    D_00708460[t->act[0]](t);
     t->enemyFlags |= 0x20B; /* partners ignore it (0x200); flags 1, 2 and 8 are not known yet */
     t->moveFlags |= 0x25; /* for this frame: walls do not stop it, nothing can hit it, it is carried along */
     t->noFloor = 1; /* it is not put on the floor */
@@ -118,7 +119,7 @@ void Enemy60_Init(Thing *t) {
     t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
-/* Action 1: runs the step, picked from a list by act[1].
+/* Action 1: runs the step, the one for the step it is in (act[1]), from its list of steps.
 
    In: t, the enemy. Out: nothing.
 
@@ -141,7 +142,7 @@ void Enemy60_CountDownStep(Thing *t) {
     }
 }
 
-/* Action 2: runs the step, picked from a list by act[1].
+/* Action 2: runs the step, the one for the step it is in (act[1]), from its list of steps.
 
    In: t, the enemy. Out: nothing.
 

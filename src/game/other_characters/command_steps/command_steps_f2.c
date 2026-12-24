@@ -257,7 +257,8 @@ void GiantBee_Init(Thing *t) {
             t->pos[1] = -4000.0f;
         }
     } else if ((sub = t->unkC2B) != 0) {
-        /* match: testing (sub = t->unkC2B) != 0 then indexing with (u8)sub keeps andi 0xFF in the delay slot. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: testing (sub =
+           t->unkC2B) != 0 then indexing with (u8)sub keeps andi 0xFF in the delay slot. */
         GiantBee_PlayMotion(t, D_0023BFA0[(u8)sub], 0.0f);
         t->act[0] = 5;
         t->act[1] = t->unkC2B;

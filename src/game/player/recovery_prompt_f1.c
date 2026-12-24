@@ -74,7 +74,10 @@ void CurveTask_StepSlotMatrix(void *t);
    not in the table the kind is never set and the original returns whatever was in the register.
    @bug: when no task can be made the sound call still reads the task's pose through a NULL pointer.
    File 1 only. */
-/* match: the flag word is read into a local first. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the flag word is read into a
+   local first.
+   Games: File 1 only.
+   Versions: Japanese. */
 s8 Room_StartPairCurveOnce(s8 room, s8 other) {
     s8 kind;
     u32 i;

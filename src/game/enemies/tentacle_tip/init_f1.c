@@ -7,8 +7,9 @@
 #include "tentacle_tip.h"
 #include "enums/act_tentacle_tip.h"
 
-/* Hands back the number it is given. match: it makes the compiler read pos[1] and pos[2] first in the adds, as the
-   original does (g_mutant_f1.c has the same helper).
+/* Hands back the number it is given. Written this way so it rebuilds the original exactly; the game plays the same.
+   match: it makes the compiler read pos[1] and pos[2] first in the adds, as the original does (g_mutant_f1.c has the
+   same helper).
 
    Games: File 1 only.
    Versions: Japanese. */

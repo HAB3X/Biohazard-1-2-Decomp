@@ -26,8 +26,8 @@ void Zombie_HoldSetOffsetF2(Thing *t) {
         t->timer2 = 360 / gFrameStep;
         request_spatial_actor_sound_bank12((DrawObjFull *)t, (random_number(1) % 16) + 0x48, 0);
     }
-    /* It touched someone (grabAnswer 1) who can be its target: its grab sound (0xE), enemy flag 0x2000, and the grab
-       step. */
+    /* It touched someone (grabAnswer 1: it holds someone) who can be its target: its grab sound (0xE), enemy flag
+       0x2000, and the grab step. */
     if (t->grabAnswer == 1) {
         if (Enemy_TakeCachedTarget(t) != 0) {
             request_spatial_actor_sound_bank12((DrawObjFull *)t, 0xE, 0);

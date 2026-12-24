@@ -36,6 +36,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GammaHunter_LieDownStep` | Action 4, step 0: lies on the ground until its wait ends and then gets up (action 4, step 1) |
 | `GammaHunter_FlinchBySide` | Action 3, step 1: flinches with one of four motions, chosen by whether it is in water and by the side the hit came from, then chooses its next action |
 | `GammaHunter_RollVariant` | Picks at random which of its two motion variants a step will use (in action 1 steps 0, 2, 6 and 7, and action 3 step 0) |
+| `GammaHunter_SetStepTimers` | Written this way so it rebuilds the original exactly; the game plays the same |
 
 ### [gamma_hunter_f1.c](gamma_hunter_f1.c)
 
@@ -165,6 +166,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GammaHunter_ChaseTarget` | Pursues the gamma hunter's target along route nodes in motion 6 (or 5 in water) until its timer expires, it closes within 120 units, or its water flag changes |
 | `GammaHunter_FinishFall` | Chooses the knockdown motion by hit side and whether the hunter is in water |
 | `GammaHunter_GlideToSavedSpot` | Glides the gamma hunter over 20 frames to slideEnd/slideHeading while matching land or water motion |
+| `Gamma_F32Val` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `GammaHunter_ApplyRootMotion` | Scales and rotates rootMove into vel for the active action/step and advances pos |
 
 ### [step_tables_f1.c](step_tables_f1.c)

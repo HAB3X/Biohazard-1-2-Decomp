@@ -65,7 +65,7 @@ void SeveredArms_Update(Thing *t) {
     if (!t->skipRootMotion) {
         Char_RotatedDisplacement((DrawObjFull *)t); /* move by what the animation says */
     }
-    enqueue_work_pointer_with_tags2_7(t); /* queue it for this frame's later work */
+    Enemy_AddToHittableList(t); /* put it on this frame's list of things that can be hit */
     Enemy_RunKnockbacks(t, D_006FFEE8, (Knock *)t->unkD1C); /* shake from blows */
     Enemy_SendChangedMessage(t, t->tellOthers); /* (online) tell the other players if the action changed */
 }

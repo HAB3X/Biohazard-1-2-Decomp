@@ -3,7 +3,9 @@
 
 #include "scissortail.h"
 
-#pragma opt_propagation off /* match: loads 20 and 7.0f in the original register order before dividing by frame rate. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: loads 20 and 7.0f in the
+   original register order before dividing by frame rate. */
+#pragma opt_propagation off
 /* Launches off its wall normal in motion 0x22, tilts downward into motion 0x23, and falls vertically onto floorY
    before entering action 4.
    Both games. */

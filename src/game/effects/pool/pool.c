@@ -55,7 +55,9 @@ extern Obj250L *gRenderWorkHead[2];  /* each list's first */
 extern u8 D_00363950[];
 extern u8 Effect_DrawQueuedPart[];
 
-s16 Effect_FindModelIndex();     /* match: s32, because callers extend their s16 id for the call */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: s32, because callers extend
+   their s16 id for the call. */
+s16 Effect_FindModelIndex();
 #ifdef VERSION_F2   /* File 2 has its own, which also sets the matrix */
 #define Effect_ResetScaleAndColour Effect_ResetModelAndScale
 #else
@@ -103,8 +105,10 @@ Obj250L *Effect_Alloc(Obj250L *at, u8 list, s8 where) {
 #pragma optimization_level 4
 
 /* Puts p first in list.
-   match: optimization level 4; at the file's -O3 this and the next function are 2 instructions longer.
-   Both games. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: optimization level 4; at the
+   file's -O3 this and the next function are 2 instructions longer. Both games.
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_LinkAtHead(Obj250L *p, u8 list) {
     if (gRenderWorkHead[list] == NULL && gRenderWorkTail[list] == NULL) {
         gRenderWorkTail[list] = p;
@@ -122,8 +126,10 @@ void Effect_LinkAtHead(Obj250L *p, u8 list) {
 #pragma push
 #pragma optimization_level 4
 
-/* Puts p last in list. match: level 4, as above.
-   Both games. */
+/* Puts p last in list. Written this way so it rebuilds the original exactly; the game plays the same. match: level
+   4, as above. Both games.
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_LinkAtTail(Obj250L *p, u8 list) {
     if (gRenderWorkHead[list] == NULL && gRenderWorkTail[list] == NULL) {
         gRenderWorkTail[list] = p;
@@ -235,9 +241,11 @@ void Effect_ReleaseParts(Obj250L *p) {
 #pragma opt_common_subs off
 
 /* NOT USED BY FILE 2: its own is in game/effects/pool/pool_f2.c. */
-/* Moves part e of effect o by s toward the camera, and keeps the result as where the effect is drawn. match:
-   common-subexpression removal off, so field addresses are not kept in saved registers.
-   File 1 only. */
+/* Moves part e of effect o by s toward the camera, and keeps the result as where the effect is drawn. Written this
+   way so it rebuilds the original exactly; the game plays the same. match: common-subexpression removal off, so
+   field addresses are not kept in saved registers. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_PushPartTowardCamera(Obj250L *o, EffectPart *e, f32 s) {
     f32 dir[4];
 

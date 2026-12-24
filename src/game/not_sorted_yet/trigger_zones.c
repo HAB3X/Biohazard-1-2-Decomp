@@ -399,7 +399,8 @@ Aot *create_type84_proxy(Aot *a) {
 
 /* For a type 2 area a (on model p.w[1], unless p.w[4] is set): a new type 0x85 area (off), the
    box made 120 deep across the model's plane. */
-/* match: built at optimization level 4 (103 of 122 words differ without it, checked with tools/try.py). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: built at optimization level
+   4 (103 of 122 words differ without it, checked with tools/try.py). */
 #pragma push
 
 #pragma optimization_level 4
@@ -750,7 +751,8 @@ void Zone_ShowMessageOnEntry(ZoneMsg *z) {
 #endif
 
 #pragma push
-/* match: -O4 for this function (the flag number and word index take the original's registers) */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: -O4 for this function (the
+   flag number and word index take the original's registers) */
 #pragma optimization_level 4
 /* Sets flag n when it is not set yet: an event flag (which 0, told to the other players) or a bit of the first row
    of the player flags.

@@ -968,7 +968,8 @@ void func_005EA0B0(ActorF2 *a) {
 /* Counts the countdown at 0xD58 down to 0.
    File 2 only. */
 void func_005EA0C0(Thing *t) {
-    /* match: the first read goes through an integer address so the store does not share its base register. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the first read goes
+       through an integer address so the store does not share its base register. */
     s16 n = *(s16 *)((s32)t + 0xD58);
 
     if (n > 0) {

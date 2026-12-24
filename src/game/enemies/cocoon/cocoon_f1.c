@@ -180,7 +180,8 @@ void Cocoon_Hide(DrawObjFull *o) {
     o->visible = 0; /* not drawn */
 }
 
-/* Starts a motion (an animation) from its first frame with no blend. Its name is an older guess.
+/* Starts a motion (an animation) from its first frame with no blend (straight into the new pose). Its name is an older
+   guess.
 
    In: t, the enemy; motion, the motion's number. Out: nothing.
 

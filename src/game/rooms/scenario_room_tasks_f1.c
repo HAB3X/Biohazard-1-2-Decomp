@@ -24,8 +24,10 @@ s16 gBelowFreezingYawLimits[6] = { 0x2A00, 0x0D00, 0x2A00, -0x1C00, -0x2A00, -0x
 Vec3 gBelowFreezingAmbientPos = { 5527.0f, -2308.0f, 4024.0f };
 
 /* Returns v unchanged.
-   match: reads the first parameter before the small number, as the original does.
-   File 1 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: reads the first parameter
+   before the small number, as the original does. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline f32 Identity_F32(f32 v) { return v; }
 
 /* Where the model's sound comes from: its anchor matrix's position moved by the model's own position. */

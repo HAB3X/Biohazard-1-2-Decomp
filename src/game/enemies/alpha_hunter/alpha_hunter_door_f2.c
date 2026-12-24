@@ -20,8 +20,10 @@
 /* The hunter comes into the room by the door of its enemy set: it waits before it while the door is shut, opens it or
    works its switch, and walks through.
    File 2 only. */
-/* match: the door's number is kept twice, as a byte for most calls and as an int for Char_StartDoorOrPose and
-   Char_FindPosePlace. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the door's number is kept
+   twice, as a byte for most calls and as an int for Char_StartDoorOrPose and Char_FindPosePlace.
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_ComeThroughDoor(Thing *t) {
     u8 kind;
     u8 room;

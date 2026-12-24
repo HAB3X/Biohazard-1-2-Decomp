@@ -49,6 +49,8 @@ Drafts that do not match the game yet: `Msg_AngleToRadians`, `Msg_AttachActor`.
 
 | Function | What it does |
 |---|---|
+| `Msg_ReleaseForNext` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `Msg_LoadEventFile` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Msg_FindCameraChunk` | Returns the address of record idx in the table D_0023BE88 of 32 length-prefixed records, or 0 |
 | `Msg_AllSeenToEnd` | Returns 1 when every player has seen the message to its end (offline: when we have) |
 | `Msg_RunNothing` | Does nothing; called when a message ends in a split-screen or network session |

@@ -171,8 +171,10 @@ void Scissortail_ReactToTarget(Thing *t) {
 
 /* Sets the state bit for mode 1, 2 or 4 of the character's status; mode 2 also seeds its two random countdowns (halved
    in the second room variant) and starts the effect.
-   match: default first keeps the compare chain's delay slots open; the countdown is one ternary.
-   File 2 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: default first keeps the
+   compare chain's delay slots open; the countdown is one ternary. File 2 only.
+   Games: File 2 only.
+   Versions: Japanese. */
 void set_status_bit_or_start_poison(DrawObjFull *o, s32 mode) {
     switch (mode) {
     default:

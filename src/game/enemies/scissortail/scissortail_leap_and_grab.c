@@ -34,8 +34,8 @@
         0  the crouch (animation 0x13); the wait is its timer plus the animation's length
         1  wait; then spring off (animation 0x14) at 15.625 units a frame of game time, straight ahead
         2  the flight. For 22 frames it falls faster and faster and its body turns from the wall's slope to upright;
-           after that it counts as on the floor. High enough and early in the animation, its attack can hurt (hit
-           record 0x19); late and low, it stops. If it caught someone it can take: grab (step 3)
+           after that it counts as on the floor. High enough and early in the animation, its attack can hurt (and sound
+           0x19 plays); late and low, it stops. If it caught someone it can take: grab (step 3)
         3  land at the floor height noted before the leap (animation 0x15)
         4  when the landing ends, pick its response to the target
 

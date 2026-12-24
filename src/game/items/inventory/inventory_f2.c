@@ -31,7 +31,8 @@ extern ContentProps gItemTypeProps[];
 extern Vec3 D_007186A0;             /* the offset from an actor to where it puts an item down */
 extern Vec3 D_007186B0;             /* the offset of a set-off item's flash */
 extern f32 D_006E76F0[][4][6];      /* by character and condition; the first is a use count */
-/* match: read as a struct member, so the value is loaded again after the count is stored. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: read as a struct member, so
+   the value is loaded again after the count is stored. */
 typedef struct {
     u8 set;
 } OptionByte;
@@ -192,7 +193,7 @@ void Item_GetDropPoint(s32 unused, DrawObjFull *o, f32 *out) {
     u8 kind;
     f32 h;
 
-    flvecRotY((f32 *)&v, kWheelTwoPi * (s32)*(u16 *)&o->unk92 / 65536.0f);
+    flvecRotY((f32 *)&v, kWheelTwoPi * (s32)*(u16 *)&o->rot[1] / 65536.0f);
     Vec3_Add((f32 *)&v, (f32 *)&v, (f32 *)o->pos);
     h = Coll_GetFloorHeight((f32 *)&v, &kind, 1);
     if (kind == 0xFF) {

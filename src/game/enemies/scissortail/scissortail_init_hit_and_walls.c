@@ -269,7 +269,8 @@ void Scissortail_PickStepVariantF2(Thing *t) {
             t->act[3] = random_number(1) % 3;
             break;
         case 5:
-            /* match: motions 3 and 4 as one range; three plain tests, or 3 to 5, compile another way. */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: motions 3 and 4
+               as one range; three plain tests, or 3 to 5, compile another way. */
             if ((u32)(t->motion - 3) <= 1 || t->motion == 5) {
                 t->act[3] = random_number(1) % 3;
             }
@@ -295,17 +296,17 @@ void Scissortail_PickStepVariantF2(Thing *t) {
 }
 #endif
 
-/* Tests whether the scissortail can step sideways along the surface it clings to.
+/* Tests whether the scissortail cannot step sideways along the surface it clings to, and if so turns it away.
 
    In: t, the scissortail; yaw, the way it faces; side, which way (0 and 2 one way, 1 and 3 the other; the two pairs put
    the test line on opposite sides of the surface); normal, the surface's facing. Out: 0 when the step is fine; 1 when
-   it is not, in which case a new step has been started here. (The name says "can"; 1 is "cannot".) The step is not fine
+   it is not, in which case a new step has been started here.  The step is not fine
    when the place beside it is below the floor's height, or when no surface is found there. Then, from steps 4 to 7 it
    goes to step 8 of action 1; from any other step to step 3, with act[3] saying which way to turn.
 
    Games: Both games.
    Versions: Japanese. */
-s32 Scissortail_CanStepSideways(Thing *t, s16 yaw, s8 side, f32 *normal) {
+s32 Scissortail_CannotStepSideways(Thing *t, s16 yaw, s8 side, f32 *normal) {
     s32 kind;
     Vec3 dir = D_006DE7C0;
     Vec3 end;

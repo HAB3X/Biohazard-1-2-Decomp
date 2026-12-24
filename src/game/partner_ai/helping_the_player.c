@@ -67,7 +67,7 @@ s32 Partner_TakeOfferedItem(DrawObjFull *obj) {
             break;
         }
         obj->thinkStep[0]++;
-        /* fallthrough */
+        /* no break: the next piece runs at once, in the same frame */
     case 3:
         if (obj->motionKind != 9 && obj->aiStep == 0) {
             obj->inventoryEvents = 0xF;
@@ -172,7 +172,7 @@ s32 run_owned_item_reference_goal(DrawObjFull *obj) {
             break;
         }
         obj->thinkStep[0]++;
-        /* fallthrough */
+        /* no break: the next piece runs at once, in the same frame */
     case 3:
         if (obj->thinkTimer[0] == 0) {
             obj->thinkStep[0]++;
@@ -180,7 +180,7 @@ s32 run_owned_item_reference_goal(DrawObjFull *obj) {
         } else {
             obj->thinkTimer[0]--;
         }
-        /* fallthrough */
+        /* no break: the next piece runs at once, in the same frame */
     case 4:
         if (obj->motionKind != 0x15 && obj->aiStep == 0) {
             obj->inventoryEvents = 0xF;
@@ -396,7 +396,7 @@ s32 run_char_reference_item_goal(DrawObjFull *obj) {
         } else {
             obj->thinkTimer[0]--;
         }
-        /* fallthrough */
+        /* no break: the next piece runs at once, in the same frame */
     case 3:
         if (obj->motionKind != 0x12) {
             obj->inventoryEvents = 0xF;

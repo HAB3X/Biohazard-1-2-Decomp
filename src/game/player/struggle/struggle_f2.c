@@ -279,7 +279,8 @@ s32 func_00568D50(DrawObjFull *o) {
 /* At step 0 sets the actor's gauge unkCDD from a table by character and notes whether its health is 1.
    File 2 only. */
 s32 func_00568E70(DrawObjFull *o) {
-    /* match: a one-case switch gives the original's beq-over-jump layout; an if gives a short branch. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch gives
+       the original's beq-over-jump layout; an if gives a short branch. */
     switch (o->act[2]) {
     case 0:
         o->flags &= ~0x800000;

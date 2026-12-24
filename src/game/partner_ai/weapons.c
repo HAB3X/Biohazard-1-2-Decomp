@@ -529,7 +529,8 @@ s32 select_policy_task_random(DrawObjFull *obj, s32 mode) {
         t = obj->watched;
         if (t != NULL) {
             a = Geom_HeadingTo(obj->pos, t->pos);
-            /* match: the byte cast keeps 0x8001 and the result in ordinary registers (a plain test uses $at) */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: the byte cast
+               keeps 0x8001 and the result in ordinary registers (a plain test uses $at) */
             if ((u8)((u16)(s16)(t->rot[1] - a + 0x4000) < 0x8001)) {
                 odds = D_00839500[obj->unk103E].unk0[1];
             }
@@ -670,8 +671,9 @@ s32 single_target_within_descriptor_reach(DrawObjFull *obj) {
 #else
     a = ((PartnerModel *)obj->model)->bone[11];
     m = (PartnerModel *)t->model;
-    /* match: b holds the bone table first and the address is summed as integers; the original keeps both in one
-       register and adds table + index (struct indexing and a separate local give other registers) */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: b holds the bone table
+       first and the address is summed as integers; the original keeps both in one register and adds table + index
+       (struct indexing and a separate local give other registers) */
     b = (f32 *)m->bone;
     if (m->bone[0] != NULL) {
         b = (f32 *)(*(u8 **)((s32)b + t->unk550[1] * 4) + 0x30);
@@ -751,7 +753,8 @@ u8 Partner_FindReloadItem(DrawObjFull *obj, u8 w) {
 #endif
 #ifdef VERSION_F2   /* File 2 handles items 0xF to 0x12 apart */
     if (gRoomItems[w].itemId >= 0xF && gRoomItems[w].itemId < 0x13) {
-        /* match: the pick goes through gun, which gives the original its registers */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the pick goes
+           through gun, which gives the original its registers */
         gun = Partner_ChooseCapsuleMedicine(obj, w);
         return gun;
     }
@@ -1017,7 +1020,9 @@ s32 Partner_ChooseWeapon(DrawObjFull *obj, u8 *item) {
             if ((1 << bit) & bits.v[k]) {
                 r = 2;
             }
-            if ((s8)r == 2) {     /* match: r held as a word and read as its low byte */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: r held as a word
+               and read as its low byte. */
+            if ((s8)r == 2) {
                 return obj->handItem != 0 ? 2 : 0;
             }
             if (obj->handItem == 0) {

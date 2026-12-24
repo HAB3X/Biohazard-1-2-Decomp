@@ -136,7 +136,7 @@ void func_005437C0(void);
 void *create_callback_task(void *owner, void *fn);
 void run_four_active_large_callbacks(void);
 void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out);
-void reset_pool_of_64_records(void);
+void ItemActor_ResetPool(void);
 void func_00566D90(void);
 void ItemSlot_ClearAllReservations(void);
 void ItemSlot_PutAway(u8 slot);

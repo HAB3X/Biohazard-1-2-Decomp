@@ -103,7 +103,9 @@ void Crow_MoveStep4(Thing *o) {
    -1.
    File 1 only. */
 f32 Crow_FindFloorBelow(DrawObjFull *o) {
-    u8 kind; /* match: declared before v, which puts it at the top of the frame. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: declared before v, which
+       puts it at the top of the frame. */
+    u8 kind;
     f32 v[3];
 
     v[0] = 0;

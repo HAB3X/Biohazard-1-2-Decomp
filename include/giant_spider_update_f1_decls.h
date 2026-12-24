@@ -34,7 +34,7 @@ void Enemy_SendChangedMessage(Thing *t, s32 se);
 void GiantSpider_MoveByMotion(Thing *t);
 void *memset(void *p, s32 c, u32 n);
 void Spider_TiltToFloor(Thing *t);
-void enqueue_work_pointer_with_tags2_7(Thing *t);
+void Enemy_AddToHittableList(Thing *t);
 void Enemy_RunKnockbacks();
 void GiantSpider_TurnOntoWall(Thing *t);
 void GiantSpider_FollowSurfaceEdge(Thing *t);

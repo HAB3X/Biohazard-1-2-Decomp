@@ -15,8 +15,9 @@
 #include "alpha_hunter_actions.h"
 #include "crow_actions.h"
 
-/* Lengths under this count as nothing. match: test_capsule_capsule_overlap has the plain number, not kEpsilon, which
-   the compiler would keep in a register. */
+/* Lengths under this count as nothing. Written this way so it rebuilds the original exactly; the game plays the
+   same. match: test_capsule_capsule_overlap has the plain number, not kEpsilon, which the compiler would keep in a
+   register. */
 #define EPSILON 0.001f
 
 #ifdef VERSION_F2
@@ -69,9 +70,10 @@ u8 test_sphere_overlap(f32 radiusA, f32 radiusB, f32 *centerA, f32 *centerB, f32
 /* Tests a capsule against a sphere (given by its radius and centre); when they overlap, writes in `push` the move that
    takes the capsule out of the sphere: sideways along the capsule's perpendicular, or away from the nearer end.
    Returns 1 on overlap. File 1's takes the radius first and returns a byte.
-   match: the axis is copied as one struct, and the sum of the radii is negated in place when the push goes the other
-   way.
-   File 2 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the axis is copied as one
+   struct, and the sum of the radii is negated in place when the push goes the other way. File 2 only.
+   Games: File 2 only.
+   Versions: Japanese. */
 #ifdef VERSION_F2
 s32 test_capsule_sphere_overlap(HitShape *capsule, const f32 *center, f32 *push, f32 radius) {
 #else

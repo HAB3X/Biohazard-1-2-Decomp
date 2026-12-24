@@ -88,8 +88,10 @@ void func_006F7500(ActorF2 *a, s32 motion, f32 start);
 s32 Enemy_PickTarget(ActorF2 *a, s32 range);
 void func_00708360(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 
-/* match: an identity inline, so that the divisor is read first, as in the original.
-   File 2 only. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: an identity inline, so that
+   the divisor is read first, as in the original. File 2 only.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline s16 Identity_S16(s16 v) {
     return v;
 }
@@ -171,7 +173,8 @@ void Player_LiftEnterUp(ActorF2 *a) {
     switch (a->act[2]) {
     case 0:
         a->act[2]++; /* on to the next piece */
-        a->motionKind = 0x1A; /* what others see it doing: number 0x1A (not named yet) */
+        /* What others see it doing: 0x1A, "going through a door or a lift, or dropping to another place". */
+        a->motionKind = 0x1A;
         a->unkD14 = 1;
         Char_SaveStart(a); /* remember where it stands as this begins */
         a->unkBC0 = 1.0f;
@@ -226,7 +229,8 @@ void Player_LiftEnterDown(ActorF2 *a) {
     switch (a->act[2]) {
     case 0:
         a->act[2]++; /* on to the next piece */
-        a->motionKind = 0x1A; /* what others see it doing: number 0x1A (not named yet) */
+        /* What others see it doing: 0x1A, "going through a door or a lift, or dropping to another place". */
+        a->motionKind = 0x1A;
         a->unkD14 = 1;
         Char_SaveStart(a); /* remember where it stands as this begins */
         a->unkBC0 = 1.0f;
@@ -425,7 +429,8 @@ void Player_LiftArrive(ActorF2 *a) {
     switch (a->act[2]) {
     case 0:
         Player_SetHealthClass(a); /* work out fine / caution / danger from its health */
-        a->motionKind = 0x1A; /* what others see it doing: number 0x1A (not named yet) */
+        /* What others see it doing: 0x1A, "going through a door or a lift, or dropping to another place". */
+        a->motionKind = 0x1A;
         a->unkD14 = 1;
         *(Vec3 *)a->pos = *(Vec3 *)a->standPos;
         Char_SaveStart(a); /* remember where it stands as this begins */
@@ -477,7 +482,8 @@ void Player_LiftWait(ActorF2 *a) {
     switch (a->act[2]) {
     case 0:
         a->act[2]++; /* on to the next piece */
-        a->motionKind = 0x1A; /* what others see it doing: number 0x1A (not named yet) */
+        /* What others see it doing: 0x1A, "going through a door or a lift, or dropping to another place". */
+        a->motionKind = 0x1A;
         a->unkD14 = 1;
         Char_SaveStart(a); /* remember where it stands as this begins */
     case 1:

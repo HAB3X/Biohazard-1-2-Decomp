@@ -96,7 +96,8 @@ s32 test_near_position_or_event_flag8(Thing *t) {
 /* Tells whether the NPC's byte at 0xFCC is zero.
    File 1 only. */
 s32 test_actor_signed_fcc_equals_zero(Npc *n) {
-    /* match: `!(x != 0)` gives the original's sltu/xori; `x == 0` gives sltiu. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: `!(x != 0)` gives the
+       original's sltu/xori; `x == 0` gives sltiu. */
     return !(n->scriptKind != 0);
 }
 
@@ -105,7 +106,8 @@ s32 test_actor_signed_fcc_equals_zero(Npc *n) {
 s32 test_near_script_position(Thing *t) {
     Vec3 p = D_006FB678;
 
-    /* match: 100.0f on the left; the other order compiles to c.lt, the original has c.le. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: 100.0f on the left; the
+       other order compiles to c.lt, the original has c.le. */
     if (100.0f > Char_GetDistance(t, &p.x) || !(D_0048AFEC[0] & 8)) {
         return 1;
     }

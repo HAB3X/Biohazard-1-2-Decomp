@@ -135,8 +135,10 @@ typedef struct {
 void Effect_StepKeyedChannel(LightFx *p, LightDef *d, s32 ch, s32 n, s32 k);
 f32 Key_Interpolate(LightKey *keys, s32 frame, s32 n);
 
-/* A key's value. match: the inline makes Key_Interpolate read the later key's value before the earlier one's.
-   Both games. */
+/* A key's value. Written this way so it rebuilds the original exactly; the game plays the same. match: the inline
+   makes Key_Interpolate read the later key's value before the earlier one's. Both games.
+   Games: Both games.
+   Versions: Japanese. */
 static inline s16 key_value(LightKey *k) {
     return k->a;
 }
@@ -445,7 +447,8 @@ void Effect_FollowParentAndPlaySound(Obj250L *e) {
 /* Counts down an effect's delay and, when it ends, starts its random-yaw update.
    Both games. */
 void Effect_WaitThenStart(Obj250L *e) {
-    /* match: the s16 temporary gives the original's sign re-extension of the decremented halfword */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the s16 temporary gives
+       the original's sign re-extension of the decremented halfword */
     s16 t = e->timer0 - 1;
 
     e->timer0 = t;

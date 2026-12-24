@@ -21,6 +21,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Dog_LieDownAndTwitch` | Action 4, step 1 |
 | `Dog_ChooseTargetAction` | Chooses the dog's next chase, circle, or leap-attack step from target status, distance, relative facing, and RNG |
 | `Dog_TakeHit` | Applies incoming hit damage, sound, and enemy-set death state to the dog and selects its recoil, knockdown, or knockback slot response |
+| `Dog_DropInStep` | Written this way so it rebuilds the original exactly; the game plays the same |
 
 ### [dog.c](dog.c)
 
@@ -66,6 +67,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Dog_IsPathBlocked` | Tells whether a wall is within the given distance of the dog in the direction it moves |
 | `Dog_CountWallTurnFrames` | Looks 120 units ahead for a wall |
 | `Dog_StartWallTurn` | Looks 150 units ahead for a wall |
+| `Dog_MoveStep1` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `Dog_StepHeadTrack` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Dog_PitchToSlope` | Pitches rot[0] to the floor's slope 60 units ahead while the dog moves |
 
 ### [dog_f2.c](dog_f2.c)
@@ -162,6 +165,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Dog_StartDown` | Goes to action 4: step 5 when the dog is dead and its set says so, else step 1 |
 | `Dog_StartAction` | Starts an action at a step, keeping the previous pair |
 | `Dog_StraightenUpperBody` | Puts the dog's upper body straight by clearing its turn offsets |
+| `Dog_StepHeadTrack` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Dog_StartTurnToTarget` | Starts to turn round to its target, with the motion for that side from frame 12, and keeps the angle |
 | `Dog_StartTurnToTargetSide` | Starts to turn toward the side its target is on, by a set angle a game frame |
 | `Dog_StartSetupMotion` | Starts the motion of a dog that has just been set up: lying down (from frame 102 of its lying motion) in action 4, else the motion in the action's fourth number |

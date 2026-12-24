@@ -193,8 +193,10 @@ void GammaHunter_GlideToSavedSpot(Thing *t) {
     }
 }
 
-/* match: inline return keeps py/pz temporaries ordered identically to the retail register allocation.
-   Both games. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: inline return keeps py/pz
+   temporaries ordered identically to the retail register allocation. Both games.
+   Games: Both games.
+   Versions: Japanese. */
 static inline f32 Gamma_F32Val(f32 v) {
     return v;
 }

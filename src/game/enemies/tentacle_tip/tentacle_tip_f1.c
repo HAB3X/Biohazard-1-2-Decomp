@@ -190,7 +190,9 @@ void TentacleTip_Update(Thing *t) {
         memset(t->pad0C0, 0, 0xC); /* no animation movement this frame */
     }
     Enemy_SendChangedMessage(t, t->tellOthers); /* tell the other players' machines what changed (0 sends nothing) */
-    if (is_session_submode_1_or_2() == 1) {     /* match: the answer goes unused, but the test stays */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the answer goes unused, but
+       the test stays. */
+    if (is_session_submode_1_or_2() == 1) {
         return;
     }
 }

@@ -12,7 +12,7 @@ void request_random_actor_sound_variant(DrawObjFull *o);
 void emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(DrawObjFull *o);
 extern u8 D_006D6E90[];
 #ifdef VERSION_F2
-extern u8 D_007190E0[]; /* func_005A1EA0's motions, as D_006D6E90 is Char_StepShoved's */
+extern u8 D_007190E0[]; /* Char_StepShovedRandomSide's motions, as D_006D6E90 is Char_StepShoved's */
 #endif
 s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
 s32 Motion_PassesFrame(DrawObjFull *o, u8 layer, f32 frame, f32 speed);

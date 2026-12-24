@@ -49,8 +49,8 @@ extern f32 D_00395EA4[];                /* the room's floor height */
 extern u8 gNpcPool[10][0x1170];
 extern u8 gEnemyPool[50][0xD90];
 
-/* match: a macro, not a function: the original writes the marking out for each list. It works on the caller's
-   offsets, k, cell, probe, pz and row. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: a macro, not a function: the
+   original writes the marking out for each list. It works on the caller's offsets, k, cell, probe, pz and row. */
 /* Marks the grid cells under an actor's footprint, when it stands near the floor. */
 #define MARK_OCCUPIED_CELLS(actor)                                                                                  \
     do {                                                                                                            \
@@ -99,7 +99,8 @@ void Grid_RebuildOccupancy(void) {
     s32 *row;
 
     memcpy(D_00710C00, D_00711080, 0x480);
-    /* match: pointers to probe z and the cell column, set with the first loop's counter */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: pointers to probe z and
+       the cell column, set with the first loop's counter */
     for (i = 0, pz = &probe[2], row = &cell[1]; i < 8; i++) {
         MARK_OCCUPIED_CELLS(&gPlayers[i]);
     }

@@ -36,7 +36,8 @@ void Effect_UpdateStandard(RenderWork *e) {
         e->visible = 1; /* drawn */
         e->state = 1;
     }
-    /* match: a switch; an if comes out 4 instructions shorter. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a switch; an if comes
+       out 4 instructions shorter. */
     switch (e->unkA) {
     case 1:
         return;

@@ -1,5 +1,6 @@
 /* BOTH GAMES | game > enemies > type 30 > tick_offset_start.c */
-/* Enemy type 30 (not known yet which enemy it is): the step in which it lies on the floor.
+/* Enemy type 30 (probably the small creatures the G mutant lets loose; see type_30_motion_and_target.c): the step in
+   which it lies on the floor.
 
    Games: Both games.
    Versions: Japanese. */
@@ -43,16 +44,16 @@ void tick_offset_start(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         switch_motion_with_action_blend(o, 0xE);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
-        /* The offset turned to its heading (unk92); last frame's position moves too, so it does not look like a step.
+        /* The offset turned to its heading (rot[1]); last frame's position moves too, so it does not look like a step.
            */
         if (v->unkBE8 == 3 && v->unkBE9 == 1) {
             first = D_006DADE0;
-            flvecRotY((f32 *)&first, kTwoPi * (f32)(s32)(u16)o->unk92 / 65536.0f);
+            flvecRotY((f32 *)&first, kTwoPi * (f32)(s32)(u16)o->rot[1] / 65536.0f);
             Vec3_Add(o->pos, o->pos, (f32 *)&first);
             *(Vec3 *)o->prevPos = *(Vec3 *)o->pos;
         } else if (v->unkBE8 == 3 && v->unkBE9 == 2) {
             second = D_006DADF0;
-            flvecRotY((f32 *)&second, kTwoPi * (f32)(s32)(u16)o->unk92 / 65536.0f);
+            flvecRotY((f32 *)&second, kTwoPi * (f32)(s32)(u16)o->rot[1] / 65536.0f);
             Vec3_Add(o->pos, o->pos, (f32 *)&second);
             *(Vec3 *)o->prevPos = *(Vec3 *)o->pos;
         }

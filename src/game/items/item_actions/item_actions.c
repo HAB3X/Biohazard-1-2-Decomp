@@ -56,7 +56,8 @@ u8 Char_GetItemPlace(DrawObjFull *o, u8 slot);
    File 1 only. */
 char *Item_CopyRejectionText(u8 slot) {
     strcpy(D_0070E550, get_item_use_rejection_text_unchecked(0));
-    /* match: a one-case switch gives the original's beq-over-jump layout; an if gives a short branch. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch gives
+       the original's beq-over-jump layout; an if gives a short branch. */
     switch (*(u16 *)(gRoomItemId + slot * 60)) {
     case 0x3201:
         strcpy(D_0070E550, get_item_use_rejection_text_unchecked(1));

@@ -70,10 +70,14 @@ void SeveredArms_WaitForHold(Thing *t) {
 
    Games: File 1 only.
    Versions: Japanese. */
-/* match: being static and above its caller keeps the caller's values out of v0. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: being static and above its
+   caller keeps the caller's values out of v0.
+   Games: File 1 only.
+   Versions: Japanese. */
 static void SeveredArms_UnusedStepRead(Thing *t) {
     if (t->target != NULL) {
-        /* match: a switch on the step whose one case returns: only the step's load is left */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: a switch on the step
+           whose one case returns: only the step's load is left */
         switch (t->act[2]) {
         case 0:
             return;

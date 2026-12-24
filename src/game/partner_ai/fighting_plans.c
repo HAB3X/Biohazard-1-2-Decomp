@@ -122,7 +122,8 @@ s32 Partner_IsReadyToAct(DrawObjFull *obj, s32 busy) {
    when it watches no character. Mask 0x200000 counts the step's frames down.
    Both games. */
 s32 Partner_ShouldEndFightStep(DrawObjFull *obj, u32 mask) {
-    /* match: item (mask 0x4000) read into an s32, then masked again, as the original does. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: item (mask 0x4000) read
+       into an s32, then masked again, as the original does. */
     s32 r = 0;
     DrawObjFull *p = obj->watched;
     s32 item;
@@ -343,7 +344,7 @@ s32 Partner_RunFightThink(DrawObjFull *obj) {
         obj->watched = (DrawObjFull *)&gEnemyPool[(u8)obj->dangerEnemy];
 #endif
         obj->unk104C[4] = obj->dangerNear;
-        /* fallthrough */
+        /* no break: the next piece runs at once, in the same frame */
     case 1:
         obj->thinkStep[0]++;
         obj->inventoryEvents = 0xE;
@@ -351,7 +352,7 @@ s32 Partner_RunFightThink(DrawObjFull *obj) {
             obj->aiFlags |= 8;
             break;
         }
-        /* fallthrough */
+        /* no break: the next piece runs at once, in the same frame */
     case 2:
         obj->thinkStep[0]++;
         p = obj->watched;

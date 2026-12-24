@@ -30,7 +30,8 @@ void Players_UpdateDanger(void) {
         p->prevVirusLevel = p->virusLevel;
         p->healthLevel = Player_GetHealthLevel(i);
         p->virusLevel = Player_GetVirusLevel(i);
-        /* match: the table is indexed by adding the lead's character times 9 and this one's times 72, in this order. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the table is indexed
+           by adding the lead's character times 9 and this one's times 72, in this order. */
         rule = (DangerRule *)((u8 *)gPlayerDangerRules + (lead->character * 9 + p->character * 72));
         if (rule->byHealthLevel[lead->healthLevel] != 0) {
             p->f2_unk1094[0] = 1;

@@ -16,7 +16,8 @@
 #include "send_char_update.h"
 
 /* Marks in the status whether the character stands (File 2 also: whether it aims).
-   match: a macro: the original reads the status again after each step. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: a macro: the original reads
+   the status again after each step. */
 #ifdef VERSION_F2
 #define MARK_STANDING(o)                    \
     if (func_00638BB0(o)) {                 \

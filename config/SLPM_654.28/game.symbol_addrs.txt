@@ -2112,7 +2112,7 @@ get_content_property_unsigned_half_four = 0x00584B10; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 get_content_property_signed_half_six = 0x00584BA0; // type:func guess
 // src: BEHAVIOUR tests whether a character carries an item matching selector 0..7 across its main slots and Yoko's 32 extra slots
-Char_HasItemMatchingSelector = 0x00584E00; // type:func
+Char_HasItemOfSort = 0x00584E00; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 set_resource_instance_high_flag = 0x00585300; // type:func guess
 // src: COMMUNITY unverified community label (probable)
@@ -2384,7 +2384,7 @@ Char_StepGetUp = 0x00597440; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
 Char_StepFallAndKnockDown = 0x005976D0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-tick_secondary_three_motion_30C = 0x00597C60; // type:func guess
+Char_StepCryAndPlayMotion = 0x00597C60; // type:func guess
 // src: BEHAVIOUR blind reading round 4: ours is a long candidate name or bare address name; reader name says what it does
 Actor_StepFall = 0x00597DD0; // type:func
 // src: BEHAVIOUR blind reading round 4: ours is a long candidate name or bare address name; reader name says what it does
@@ -2392,11 +2392,11 @@ Actor_StepHitByOwner = 0x005984F0; // type:func
 // src: BEHAVIOUR blind reading round 4: ours is a long candidate name or bare address name; reader name says what it does
 Actor_StepHitTurnAway = 0x00598730; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-hurt_three_forwards_to_ballistic = 0x005988E0; // type:func
+Char_HurtStepToStruck = 0x005988E0; // type:func
 // src: BEHAVIOUR blind reading round 4: ours is a long candidate name or bare address name; reader name says what it does
 Actor_StepHitThenDie = 0x005988F0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-hurt_three_second_forwards_to_ballistic = 0x00598B30; // type:func
+Char_HurtStepToStruck2 = 0x00598B30; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 Char_StepSideDrop = 0x00598B40; // type:func guess
 // src: BEHAVIOUR blind reading round 4: ours is a long candidate name or bare address name; reader name says what it does
@@ -2504,7 +2504,7 @@ Leechman_PickSpawnPoint = 0x0059FE80; // type:func
 // src: BEHAVIOUR copies a point of the room's point table; room counts are gRoomLeechmanPointCounts
 Leechman_GetSpawnPoint = 0x005A01A0; // type:func guess
 // src: BEHAVIOUR no caller in C; its helpers are named for an unowned resource with content 0x3200
-Room_RemoveFirstResource3200 = 0x005A0220; // type:func guess
+Room_RemoveLeechmanItem = 0x005A0220; // type:func guess
 // src: BEHAVIOUR true for room 0x1B, and for room 0x20 unless its scene flag is 2, only in offline sessions
 Leechman_IsRoomClosed = 0x005A0260; // type:func
 // src: BEHAVIOUR tests the door members in one scenario and room
@@ -2787,7 +2787,7 @@ Crow_TakeOffOrChooseNextStep = 0x005B3F70; // type:func
 // src: BEHAVIOUR starts a crow action at a step, keeps the old pair and tells the other players (call sites: variant_e_motion_chain_f1.c) (review-17)
 Crow_StartAction = 0x005B4140; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
-Crow_ReadStepForMatch = 0x005B4190; // type:func guess
+Crow_CheckStepDoesNothing = 0x005B4190; // type:func guess
 // src: BEHAVIOUR sets the timers a step starts with (the community label was initialize_variant_e_transition_counters_candidate)
 Crow_StartStepTimers = 0x005B41C0; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -2823,7 +2823,7 @@ TentacleTip_LeapAtTarget = 0x005B5CE0; // type:func guess
 // src: COMMUNITY unverified community label (probable)
 TentacleTip_ClingAndBite = 0x005B5FC0; // type:func guess
 // src: COMMUNITY unverified community label (probable)
-dispatch_variant_f_terminal_action_four = 0x005B63B0; // type:func guess
+TentacleTip_RunDyingAction = 0x005B63B0; // type:func guess
 // src: BEHAVIOUR death step 0: motion 0xA with effects and a sound, then action 4
 TentacleTip_DieA = 0x005B6430; // type:func
 // src: BEHAVIOUR death step 1: motion 0xB with effects and a sound, then action 4
@@ -2834,7 +2834,7 @@ TentacleTip_FadeOut = 0x005B6820; // type:func
 // src: BEHAVIOUR type 55 death fall: launches along +x in motion 0xC, spawns splash effects in 0xD, enters action 4 step 3
 TentacleTip_FallDead = 0x005B69A0; // type:func
 // src: COMMUNITY unverified community label (probable)
-dispatch_variant_f_persistent_hidden = 0x005B6BA0; // type:func guess
+TentacleTip_RunHiddenAction = 0x005B6BA0; // type:func guess
 // src: BEHAVIOUR hidden step 0: hidden until its room is ours to run and its record is active
 TentacleTip_HideUntilOurs = 0x005B6C20; // type:func
 // src: BEHAVIOUR hidden step 2: as hidden step 0, then step 3 (the drop from the ceiling)
@@ -3155,7 +3155,7 @@ Moth_FinishIdle = 0x005CBF30; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
 Moth_SetAction = 0x005CC140; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
-Moth_Unused = 0x005CC190; // type:func guess
+Moth_CheckStepDoesNothing = 0x005CC190; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
 Moth_StartTimers = 0x005CC1C0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
@@ -3311,7 +3311,7 @@ Dog_StartMoveStep3 = 0x005D7D60; // type:func
 // src: COMMUNITY unverified community label (high)
 Dog_ChooseTargetAction = 0x005D7DD0; // type:func guess
 // src: COMMUNITY unverified community label (high)
-choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate = 0x005D8060; // type:func
+Dog_ChooseNextAction = 0x005D8060; // type:func
 // src: BEHAVIOUR after a hit goes down or back to action 1 (the community label was select_health_or_counter_reaction_transition_candidate)
 Dog_ChooseAfterHit = 0x005D8550; // type:func
 // src: BEHAVIOUR goes to action 4 step 5 when dead, else step 1 (the community label was select_health_and_runtime_slot_flag_terminal_transition_candidate)
@@ -3896,7 +3896,7 @@ Vec_StepForward10 = 0x00603030; // type:func
 // src: COMMUNITY unverified community label (high)
 start_motion_on_unmarked_tracks = 0x006030A0; // type:func
 // src: COMMUNITY unverified community label (high)
-enqueue_work_pointer_with_tags2_7 = 0x006031B0; // type:func guess
+Enemy_AddToHittableList = 0x006031B0; // type:func guess
 // src: BEHAVIOUR one of the eight waits in a row of D_006F7700 at random, in frames
 Enemy_PickRandomWait = 0x006031E0; // type:func
 // src: COMMUNITY unverified community label (high)
@@ -4284,7 +4284,7 @@ Scissortail_KeepHidden = 0x0062B090; // type:func
 // src: BEHAVIOUR type 36 action 5 step 0 probe: traces forward for a 0x100001 wall and aligns pose to its normal
 Scissortail_ClingToWall = 0x0062B180; // type:func
 // src: BEHAVIOUR probes a sideways segment on the scissortail's surface and turns when blocked or unsupported
-Scissortail_CanStepSideways = 0x0062B4F0; // type:func
+Scissortail_CannotStepSideways = 0x0062B4F0; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 // src: COMMUNITY unverified community label (confirmed)
 Scissortail_FindTarget = 0x0062B950; // type:func
@@ -4940,7 +4940,7 @@ Script_SetSharedControlByte = 0x006600B0; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 script_op_store_actor_byte54d = 0x006600E0; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
-script_op_enable_typed_linked_records = 0x00660120; // type:func
+Script_ArmZones = 0x00660120; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 script_op_set_actor_target_transform = 0x006604B0; // type:func
 // src: BEHAVIOUR blind reading round 4: reader named it Script_SetZone4Value
@@ -5749,7 +5749,7 @@ SceneCurve_StepSlotMatrix = 0x00684C70; // type:func guess
 // src: COMMUNITY unverified community label (high)
 bind_actor_or_common_spk_subtables = 0x00684FC0; // type:func guess
 // src: COMMUNITY unverified community label (high)
-lookup_scene_auxiliary_resource_index = 0x00685060; // type:func guess
+Room_GetSpeechVariant = 0x00685060; // type:func guess
 // src: BEHAVIOUR switches one bit of gTimerRunningBits on
 TimerRunningBit_Set = 0x006850F0; // type:func
 // src: BEHAVIOUR switches one bit of gTimerRunningBits off
@@ -6120,7 +6120,7 @@ GiantBee_MoveInSwoop = 0x00699650; // type:func
 // src: BEHAVIOUR flies on level in its flight heading and turns that toward a point
 GiantBee_SteerTowardPoint = 0x00699780; // type:func
 // src: COMMUNITY unverified community label (high)
-start_motion_and_activate_banks = 0x0069BA10; // type:func
+Neptune_StartMotion = 0x0069BA10; // type:func
 // src: BEHAVIOUR Gets the shark ready for its next attack: forgets its targets, picks its first action and restores its shadow, hit shape and collision sphere.
 Neptune_ResetForNextAttack = 0x0069BA80; // type:func
 // src: BEHAVIOUR Starts action 1 at step 0, or at step 1 for the second kind of shark.
@@ -7201,7 +7201,7 @@ script_op_disarm_zones_0_2 = 0x006CE630; // type:func guess
 script_op_set_zone_value = 0x006CDEE0; // type:func guess
 // src: BEHAVIOUR as GMutant_WalkStep but its speed is 0 or 1
 GMutant_WalkStepFlagSpeed = 0x00656900; // type:func
-script_op_disable_typed_linked_records = 0x006602F0; // type:func guess
+Script_DisarmZones = 0x006602F0; // type:func guess
 // src: BEHAVIOUR hidden until released then appears on the nearest wall
 GiantBee_AppearOnWallNowStep = 0x00697080; // type:func
 // src: BEHAVIOUR returns 10 when this frame is in an open window, else 0; callers use it as a blend length
@@ -8794,7 +8794,7 @@ gInteractionReactions = 0x0023A818;
 gPoseShotPosition = 0x006D5DE8;
 InteractionJob_ClaimItemSlot = 0x00571820; // type:func guess
 Actor_StepCameraSequence = 0x006D0030; // type:func guess
-reset_pool_of_64_records = 0x00560880; // type:func guess
+ItemActor_ResetPool = 0x00560880; // type:func guess
 clear_room_grid_and_counters = 0x0067B520; // type:func guess
 // src: BEHAVIOUR motion events of enemy kind 6 (giant bee): Enemy_RunMotionEvents case 6
 GiantBee_PlayMotionEvents = 0x006999A0; // type:func

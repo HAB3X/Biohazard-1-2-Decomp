@@ -42,7 +42,8 @@ void Scissortail_SetAction(Thing *t, s32 act, s32 step) {
    frame's pushes: 0xD8 in its own frame, 0xE4 in the world's. Both are used up. */
 #pragma push
 
-/* match: common-subexpression removal off, so field addresses are not kept in saved registers. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: common-subexpression removal
+   off, so field addresses are not kept in saved registers. */
 #pragma opt_common_subs off
 
 /* Builds the actor's matrix from its rotation (and posture quaternion), adds the local push turned by that matrix

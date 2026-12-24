@@ -35,15 +35,19 @@ typedef struct {
 } GoalModel;
 
 /* Returns v unchanged.
-   match: the identity wrapper keeps the compiler's operand order of the vertical and depth position adds.
-   File 1 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the identity wrapper keeps
+   the compiler's operand order of the vertical and depth position adds. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline f32 Identity_F32(f32 v) {
     return v;
 }
 
-/* Whether bit `bit` of a word is set (it only tests the bit). match: passing the table word through a parameter keeps
-   the compiler's operand order of the bit test.
-   File 1 only. */
+/* Whether bit `bit` of a word is set (it only tests the bit). Written this way so it rebuilds the original exactly;
+   the game plays the same. match: passing the table word through a parameter keeps the compiler's operand order of
+   the bit test. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline s32 IsBitSet(u32 word, s32 bit) {
     return word & (1 << bit);
 }
@@ -121,17 +125,17 @@ void Licker_ApplyMotionMovement(DrawObjFull *o) {
 
     if (v->posture == 0) {
         flmatInit(rot);
-        Mtx_SetAngles(o->unk90, o->unk92, o->unk94, (Mat44 *)rot);
+        Mtx_SetAngles(o->unk90, o->rot[1], o->unk94, (Mat44 *)rot);
     } else if (o->act[0] == 1 && o->act[1] == 0xF) {
         flmatCopy((Mat44 *)rot, (Mat44 *)o->unk50);
     } else if (v->posture == 1) {
         flmatInit(rot);
-        Mtx_SetAngles(o->unk90, o->unk92, o->unk94, (Mat44 *)rot);
+        Mtx_SetAngles(o->unk90, o->rot[1], o->unk94, (Mat44 *)rot);
         flQuatCnv(v->alignQuat, quat);
         flmatMul33_2(rot, quat);
     } else if (v->posture == 2) {
         flmatInit(rot);
-        Mtx_SetAngles(o->unk90, o->unk92, o->unk94, (Mat44 *)rot);
+        Mtx_SetAngles(o->unk90, o->rot[1], o->unk94, (Mat44 *)rot);
         flQuatCnv(v->alignQuat, quat);
         flmatMul33_2(rot, quat);
     }

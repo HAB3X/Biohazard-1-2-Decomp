@@ -66,13 +66,13 @@ void Dog_RushTargetStep(Thing *enemy) {
             break;
         }
         if (--t->e.timer1 < 0) {
-            choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate((Thing *)t);
+            Dog_ChooseNextAction((Thing *)t);
             break;
         }
         if (!(Enemy_IsPlayerHidden((Thing *)t, target->kind) & 0xFF) &&
             !(t->e.targetAngle >= 0x2000 || t->e.targetAngle <= -0x2000) &&
             t->e.targetDist < 500.0f) {
-            choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate((Thing *)t);
+            Dog_ChooseNextAction((Thing *)t);
             break;
         }
         if (t->e.targetAngle >= 0x4001 || t->e.targetAngle < -0x4000) {

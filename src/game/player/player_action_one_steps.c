@@ -66,8 +66,9 @@ void Player_LiftEnterA(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        o->motionKind = 0x1A; /* what others see it doing: number 0x1A (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        /* What others see it doing: 0x1A, "going through a door or a lift, or dropping to another place". */
+        o->motionKind = 0x1A;
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
     case 1:
@@ -122,8 +123,9 @@ void Player_LiftEnterB(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        o->motionKind = 0x1A; /* what others see it doing: number 0x1A (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        /* What others see it doing: 0x1A, "going through a door or a lift, or dropping to another place". */
+        o->motionKind = 0x1A;
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
     case 1:
@@ -177,8 +179,9 @@ void Player_UseDoor(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x38; /* what others see it doing: number 0x38 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        /* What others see it doing: 0x38, "being moved to a spot (a door's, or one a script gives)". */
+        o->motionKind = 0x38;
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->moveStart[0] = o->standPos[0];
@@ -191,12 +194,12 @@ void Player_UseDoor(DrawObjFull *o) {
     default:
         if (Char_StepToDoorSpot(o, 1)) {
             o->act[2] = 2;
-            o->motionKind = 0xA; /* what others see it doing: number 0xA (not named yet) */
+            o->motionKind = 0xA; /* what others see it doing: 0xA, "busy at a door" */
         }
         break;
     case 2:
         o->act[2]++; /* on to the next piece */
-        o->motionKind = 0xA; /* what others see it doing: number 0xA (not named yet) */
+        o->motionKind = 0xA; /* what others see it doing: 0xA, "busy at a door" */
         *(Vec3 *)o->pos = *(Vec3 *)((u8 *)o + VER(0xC34, 0xC44));
         o->rot[1] = o->moveHeading;
         o->motionSpeed = 1.0f; /* animations play at normal speed */
@@ -236,7 +239,7 @@ void actor_action_one_step1b_root_distance(DrawObjFull *o) {
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0xD; /* what others see it doing: number 0xD (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->status |= 0x20000;
@@ -285,7 +288,7 @@ void actor_action_one_step1c_motion204c(DrawObjFull *o) {
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0xE; /* what others see it doing: number 0xE (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         Char_StartMotion(o, 0x204C, 0.0f, 3.0f);
@@ -315,7 +318,7 @@ void Player_DoorPush(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0xF; /* what others see it doing: number 0xF (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->act[3] = 0;
@@ -393,7 +396,7 @@ void actor_action_one_step1e_motion_three(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->motionKind = 0xF; /* what others see it doing: number 0xF (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->act[3] = 0;
@@ -446,7 +449,7 @@ void actor_action_one_step39_anchor(DrawObjFull *o) {
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0xF; /* what others see it doing: number 0xF (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[3] = 0;
         o->pos[0] = o->standPos[0];
@@ -490,7 +493,7 @@ void actor_action_one_step20_motion204d(DrawObjFull *o) {
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0x11; /* what others see it doing: number 0x11 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
     case 1:
@@ -522,7 +525,7 @@ void actor_action_one_states21_22_motion(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
     case 1:
         o->act[2]++; /* on to the next piece */
@@ -539,7 +542,8 @@ void actor_action_one_states21_22_motion(DrawObjFull *o) {
     case 2:
         o->act[2]++; /* on to the next piece */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        /* match: the record pointer is read through an integer address, so no register keeps it across the calls */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the record pointer
+           is read through an integer address, so no register keeps it across the calls */
         Char_StartMotion(o, (s16)(*(MotRec **)((s32)o + 0xB8C))->motion, (*(MotRec **)((s32)o + 0xB8C))->start,
                 (*(MotRec **)((s32)o + 0xB8C))->blend);
         FIELD(o, MotRec *, 0xB8C) += 1;
@@ -589,7 +593,7 @@ void actor_action_one_step25_completion(DrawObjFull *o) {
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0x15; /* what others see it doing: number 0x15 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
     case 1:
         o->act[2]++; /* on to the next piece */
@@ -632,7 +636,7 @@ void Player_LiftRecover(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         Player_SetHealthClass(o); /* work out fine / caution / danger from its health */
         o->motionKind = 0xB; /* what others see it doing: number 0xB (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         *(Vec3 *)o->pos = *(Vec3 *)((u8 *)o + 0xABC);
         Char_SaveStart(o); /* remember where it stands as this begins */
         start_actor_ce8_highbyte_increase(o, 0, gOptionsHalfRate[0] ? 0xF : 0x1E);
@@ -688,8 +692,9 @@ void actor_action_one_states45_5c_consume(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         Player_SetHealthClass(o); /* work out fine / caution / danger from its health */
-        o->motionKind = 0x1A; /* what others see it doing: number 0x1A (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        /* What others see it doing: 0x1A, "going through a door or a lift, or dropping to another place". */
+        o->motionKind = 0x1A;
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         start_actor_ce8_highbyte_increase(o, 0, gOptionsHalfRate[0] ? 0xF : 0x1E);
         o->motionSpeed = 1.0f; /* animations play at normal speed */
@@ -704,7 +709,8 @@ void actor_action_one_states45_5c_consume(DrawObjFull *o) {
         break;
     case 2:
         Actor_AdvanceMotionTracks(o, o->motionSpeed); /* move the animation on by one frame */
-        /* match: the first read at 0xC48 as an integer address keeps the later store from sharing its base */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the first read at
+           0xC48 as an integer address keeps the later store from sharing its base */
         left = o->moveSum[2] - flAbs(o->rootMove[1]);
         o->moveSum[2] = left;
         if (left <= 0.0f) {
@@ -731,7 +737,7 @@ void actor_action_one_step46_motion2018(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x1D; /* what others see it doing: number 0x1D (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->act[2]++; /* on to the next piece */
@@ -765,7 +771,7 @@ void actor_action_one_step31_motion2017(DrawObjFull *o) {
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0x19; /* what others see it doing: number 0x19 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
     case 1:
@@ -802,8 +808,9 @@ void actor_action_one_step34_motion205f_hold(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        o->motionKind = 0x1A; /* what others see it doing: number 0x1A (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        /* What others see it doing: 0x1A, "going through a door or a lift, or dropping to another place". */
+        o->motionKind = 0x1A;
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
     case 1:
         o->act[2]++; /* on to the next piece */
@@ -833,11 +840,11 @@ void Player_LiftBoardOnline(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0xB; /* what others see it doing: number 0xB (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        /* match: the first stores at 0xABC and 0xAC4 as integer addresses, so the reads below do not share a base
-           register */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the first stores at
+           0xABC and 0xAC4 as integer addresses, so the reads below do not share a base register */
         o->standPos[0] = o->pos[0];
         o->standPos[2] = o->pos[2];
         o->actionAskedArg = o->act[3];
@@ -915,7 +922,7 @@ void Player_LiftLeaveOnline(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0xB; /* what others see it doing: number 0xB (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->rot[1] = (s16)o->act[3] << 8;
@@ -963,7 +970,7 @@ void actor_action_one_states48_49_direct(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x20; /* what others see it doing: number 0x20 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->act[2]++; /* on to the next piece */
@@ -1010,7 +1017,7 @@ void actor_action_one_step4a_motion1010_hold(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x21; /* what others see it doing: number 0x21 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_ClearStart(o);
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->act[2]++; /* on to the next piece */
@@ -1048,7 +1055,7 @@ void Player_TurnInPlace(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x21; /* what others see it doing: number 0x21 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_ClearStart(o);
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->act[2]++; /* on to the next piece */
@@ -1093,7 +1100,7 @@ void actor_action_one_states53_54_55(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
     case 1:
         o->motionKind = 0x23; /* what others see it doing: number 0x23 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_ClearStart(o);
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         if (o->motion != 0x1012) {
@@ -1119,7 +1126,7 @@ void actor_action_one_step56_door(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x21; /* what others see it doing: number 0x21 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         /* The animation must not move it this frame. */
@@ -1172,7 +1179,7 @@ void actor_action_one_step57_door3(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x21; /* what others see it doing: number 0x21 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         /* The animation must not move it this frame. */
@@ -1219,7 +1226,7 @@ void actor_action_one_step58_vertical(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x21; /* what others see it doing: number 0x21 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         /* The animation must not move it this frame. */
@@ -1247,7 +1254,8 @@ void actor_action_one_step58_vertical(DrawObjFull *o) {
         }
         break;
     case 3:
-        /* match: the first read at 0x170 as an integer address keeps the later read from sharing its base */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the first read at
+           0x170 as an integer address keeps the later read from sharing its base */
         if (o->pos[1] + o->rootMove[1] <= o->floorY) {
             /* The animation must not move it this frame. */
             o->rootMove[0] = 0;
@@ -1297,7 +1305,7 @@ void actor_action_one_step59_motion101a(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x21; /* what others see it doing: number 0x21 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_ClearStart(o);
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->act[2]++; /* on to the next piece */
@@ -1345,7 +1353,7 @@ void actor_action_one_step5a_halfturn(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x21; /* what others see it doing: number 0x21 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_ClearStart(o);
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->act[2]++; /* on to the next piece */
@@ -1366,7 +1374,9 @@ void actor_action_one_step5a_halfturn(DrawObjFull *o) {
         break;
     case 3:
         o->act[2]++; /* on to the next piece */
-        o->rot[1] += -0x8000; /* match: the halfturn adds the signed immediate */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the halfturn adds the
+           signed immediate. */
+        o->rot[1] += -0x8000;
         Char_StartMotion(o, 0x101C, 0.0f, 0.0f);
         break;
     case 4:
@@ -1402,7 +1412,7 @@ void Player_ConditionChangeMotion(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x29; /* what others see it doing: number 0x29 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */

@@ -342,7 +342,8 @@ void GiantBee_PickAttackOrMove(Thing *t) {
 static void GiantBee_ReadStepOnly(Thing *t) {
     if (t->target != NULL) {
         if (t->act[0] == GIANT_BEE_ACT_MOVE) {
-            /* match: a switch on the step whose one case returns: only the step's load is left */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: a switch on the
+               step whose one case returns: only the step's load is left */
             switch (t->act[2]) {
             case 0:
                 return;

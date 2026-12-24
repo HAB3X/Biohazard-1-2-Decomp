@@ -1007,7 +1007,9 @@ void Job_SpawnPoseShot(Job *j) {
     f32 m[16];
     Vec3 pos = gPoseShotPosition;
 
-    switch (j->step) {    /* match: a one-case switch gives the original's branch over the return */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch gives the
+       original's branch over the return. */
+    switch (j->step) {
     case 0:
         flmatInit(m);
         Shot_CreateFromItem(0, m, &pos, 0);
@@ -1698,8 +1700,10 @@ u8 trace_contact_surface(f32 *from, f32 *to, f32 *hit, Mat44 *basis) {
    or 0x2A, effect 0x66 or (at a random size of 1 to 1.5) 0x73 that last 15, effect 0x78 at a random size, the
    delayed sample effect, o's effect group for the weapon that hit it, the bursts of 0x72 to 0x75, the 0x8F cloud, or
    three effects 0 within 16 of pos.
-   match: the pointers to p.y and p.z are set before the loop of kind 12.
-   File 1 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the pointers to p.y and p.z
+   are set before the loop of kind 12. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_SpawnContactByKind(DrawObjFull *o, Mat44 *m, f32 *pos, s32 kind) {
     Vec3 p;
     s32 i;
@@ -1846,8 +1850,10 @@ void Effect_SpawnCeilingDebris(DrawObjFull *o) {
 /* A door breaking: on the room model's matrix, effect 0x54 at D_006D7DE0 (turned with it), effect 0x52 100 up with
    its sound 0xBC there, and ten pieces of effect 0x53 at random places in front of it, each starting at a random
    time.
-   match: the pointers to at.y and at.z, and the locals in this order, give the original's registers.
-   File 1 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the pointers to at.y and
+   at.z, and the locals in this order, give the original's registers. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_SpawnDoorBreak(u8 model) {
     Vec3 at = D_006D7DE0;
     Mat44 *pose;

@@ -29,8 +29,8 @@
 
 /* Returns the number it is given. It is only here to make the compiler lay the code out as the original does.
 
-   match: IdU32 is an identity inline around the model pointers (the pointer joins the slot address after the index,
-   like the original).
+   Written this way so it rebuilds the original exactly; the game plays the same. match: IdU32 is an identity inline
+   around the model pointers (the pointer joins the slot address after the index, like the original).
 
    Games: Both games.
    Versions: Japanese. */
@@ -111,7 +111,7 @@ void Task_CopyTargetAnchor(DrawObjFull *o) {
 
                 *dst = *src;
             }
-            flvecRotY(&v.x, kTwoPi * (f32)(s32)(u16)target->unk92 / 65536.0f);
+            flvecRotY(&v.x, kTwoPi * (f32)(s32)(u16)target->rot[1] / 65536.0f);
             (*(f32 **)(IdU32((s32)owner->model) + (o->kind << 2) + 0x81C))[12] += v.x * target->scale[0];
             (*(f32 **)(IdU32((s32)owner->model) + (o->kind << 2) + 0x81C))[13] += v.y * target->scale[1];
             (*(f32 **)(IdU32((s32)owner->model) + (o->kind << 2) + 0x81C))[14] += v.z * target->scale[2];

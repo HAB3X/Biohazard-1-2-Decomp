@@ -68,7 +68,8 @@ s32 Grid_SettleSharedPusher(DrawObjFull *o) {
                     break;
                 }
                 {
-                    /* match: the other actor's step byte as an array of its own, so it is re-read after the store */
+                    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the
+                       other actor's step byte as an array of its own, so it is re-read after the store */
                     u8 (*steps)[0x10E0] = (u8 (*)[0x10E0])((u8 *)gPlayers + 9);
 
                     switch (steps[i][0]) {
@@ -186,7 +187,8 @@ s32 Char_JoinSharedGridPush(DrawObjFull *o) {
         if (o->kind != i) {
             if ((gPlayers[i].status & 0x04000000) && id == ((ActorUnnamedMembers *)&gPlayers[i])->unkCB0) {
                 {
-                    /* match: the other actor's step byte as an array of its own, so it is re-read after the store */
+                    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the
+                       other actor's step byte as an array of its own, so it is re-read after the store */
                     u8 (*steps)[0x10E0] = (u8 (*)[0x10E0])((u8 *)gPlayers + 9);
 
                     switch (steps[i][0]) {

@@ -23,7 +23,9 @@ void Enemy_ForgetTargets(Thing *t);
 void Scissortail_PlayMotion6(Thing *t);
 void Scissortail_ReactToTarget(Thing *t);
 void Enemy_SendChangedMessage(Thing *t, s32 a);
-s32 Enemy_PickTarget(); /* match: no prototype, as tick_spin_in_place leaves the range out */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: no prototype, as
+   tick_spin_in_place leaves the range out. */
+s32 Enemy_PickTarget();
 s16 S16_ClampAbs(s16 v, s16 lim);
 
 /* The members of an actor that object.h does not name yet: its alignment mode and alignment quaternion. */
@@ -519,7 +521,8 @@ void Scissortail_StartMotionForAction(Thing *t) {
             break;
         }
     } else {
-        /* match: the original sign-extends the byte before the call. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the original
+           sign-extends the byte before the call. */
         Enemy_StartMotion(t, (s16)(s32)t->act[3], 0.0f, 0.0f);
     }
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */

@@ -27,9 +27,10 @@
 
    In: t, Thanatos. Out: 1 when it does (it starts action 2, step 3); 0 when not. Only the machine that runs Thanatos
    decides, and not while its unk_D50 is set. Two chances, each one in two:
-        its present target, if that player may be targeted and is more than 100 units above or below it
-        the first player in its own order (unkBB6) that may be targeted, who becomes its target. This chance drops
-        to 1 in 16 once it has any interest in a player.
+        its present target, when that player is more than 100 units above or below it. @bug (in the original game): the
+        "may it be targeted" test is passed a yes-or-no (is the target's kind 1?) in place of a player, and both its
+        answers, 1 and -1, count as yes, so the test always passes the first player in its own order (unkBB6) that may
+        be targeted, who becomes its target. This chance drops to 1 in 16 once it has any interest in a player.
 
    How the games differ: File 2 uses its own copies of the two tests (func_006DE5A0 and Enemy_CanTargetPlayerF2).
 

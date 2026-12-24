@@ -49,8 +49,10 @@ typedef struct {
 } ShrinkTurnView;
 
 /* File 1 only. */
-/* match: an identity inline, for the operand order of one address sum.
-   File 2 only. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: an identity inline, for the
+   operand order of one address sum. File 2 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline s32 IdS32(s32 v) {
     return v;
 }
@@ -243,8 +245,9 @@ void update_swinging_turn(DrawObjFull *o, s32 yaw, s32 limit) {
         v->swing ^= 1;
         v->timer = 120 / gFrameStep;
     }
-    /* match: the identity inline makes the heading load after the yaw offset. */
-    target = (s16)yaw + IdS32(o->unk92);
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the identity inline
+       makes the heading load after the yaw offset. */
+    target = (s16)yaw + IdS32(o->rot[1]);
     v->bias += (v->swing & 1) ? step : -step;
-    o->unk92 += S16_ClampAbs(target + v->bias - o->unk92, step);
+    o->rot[1] += S16_ClampAbs(target + v->bias - o->rot[1], step);
 }

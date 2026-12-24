@@ -141,7 +141,8 @@ void func_005B8020(ActorF2 *a) {
 /* When the crow's timer is set and it has fallen to its resting height, it runs its landing and clears the timer.
    File 2 only. */
 void Crow_LandWhenOnFloor(Thing *t) {
-    /* match: the test reads through an integer address, so the store does not share its base register. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the test reads through
+       an integer address, so the store does not share its base register. */
     if (t->timer0 != 0 && t->pos[1] <= FIELD(t, f32, 0xD40)) {
         func_005B29C0(t, 0);
         t->timer0 = 0;
@@ -186,10 +187,11 @@ void Crow_ChooseActionF2(Thing *t) {
 /* Reads the step of a flying crow with a target and drops it. The read only keeps the registers as the original had
    them.
    File 2 only. */
-static void Crow_ReadStepForMatchF2(Thing *t) {
+static void Crow_CheckStepDoesNothingF2(Thing *t) {
     if (t->target != NULL) {
         if (t->act[0] == 1) {
-            /* match: a switch on the step whose one case returns: only the step's load is left */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: a switch on the
+               step whose one case returns: only the step's load is left */
             switch (t->act[2]) {
             case 0:
                 return;
@@ -224,7 +226,7 @@ void Crow_StartStepTimersF2(Thing *t) {
     case 4:
         break;
     }
-    Crow_ReadStepForMatchF2(t);
+    Crow_CheckStepDoesNothingF2(t);
 }
 
 /* Shows one of the crow's first two model parts and hides the other, by the motion and, for three motions, by the

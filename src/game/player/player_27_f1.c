@@ -72,7 +72,9 @@ void advance_item_use_motion_b(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
         } else if (o->kind == gGamePlayerNo[0] && !(o->ctrl.cur & CTRL_USE_ITEM)) {
             o->act[3] = 0xFF;
             o->act[2] = nextAct;
-            return; /* match: keeps the branch into this arm with an empty delay slot */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: keeps the branch
+               into this arm with an empty delay slot. */
+            return;
         }
     }
 }
@@ -99,7 +101,9 @@ void advance_item_use_motion_c(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
         } else if (o->kind == gGamePlayerNo[0] && !(o->ctrl.cur & CTRL_USE_ITEM)) {
             o->act[3] = 0xFF;
             o->act[2] = nextAct;
-            return; /* match: keeps the branch into this arm with an empty delay slot */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: keeps the branch
+               into this arm with an empty delay slot. */
+            return;
         }
     }
 }

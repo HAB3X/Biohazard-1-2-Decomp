@@ -200,7 +200,8 @@ void Thanatos_PickCalmAction(Thing *t) {
     if (VER(Thanatos_WaitIfNotRoomOwner(t) == 0, func_006D4B20(t) != 0)) {
         VER(Thanatos_FindPlayerBehind, func_006D4F90)(t);
         gThanatosRandom = random_number(1) & 0xF;
-        /* match: the index is copied in the condition; using the counter itself loads it again */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the index is copied
+           in the condition; using the counter itself loads it again */
         for (gSharedLoopCounter = 0; (i = gSharedLoopCounter) < 4; gSharedLoopCounter++) {
             t->act[i] = D_00707BA0[gThanatosRandom][i];
         }

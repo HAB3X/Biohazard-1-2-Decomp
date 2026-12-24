@@ -24,7 +24,7 @@ void Dog_BiteHeldTarget(Thing *t) {
     case 0:
         t->moveFlags |= 1; /* for this frame: walls do not stop it */
         if (target->motionKind != 0xB0) {
-            choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
+            Dog_ChooseNextAction(t);
         } else {
             t->act[2]++; /* on to the next piece */
             Dog_ChangeMotion(t, 0x18, 0.0f);
@@ -357,7 +357,10 @@ s32 Dog_TakeHit(Thing *t) {
    timer when there is a floor below, else the frame step as its pull), and goes to action 1, step 5 and tells the
    other machines.
    File 1 only. */
-/* match: the flag word is read into a local first, and the floor height and the motion speed before the fall. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the flag word is read into a
+   local first, and the floor height and the motion speed before the fall.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Dog_DropInStep(Thing *t) {
     DogRecoilView *dog = (DogRecoilView *)t;
     f32 dy;

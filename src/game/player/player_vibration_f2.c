@@ -15,7 +15,10 @@ s32 Char_GetHeldWeaponKind(ActorD *a);
 /* Starts a controller vibration pattern for the local player by selector: 3 by the actor's value at 0x138 (0xC9 and
    0x2BC thresholds), 4 and 6 to 8 fixed patterns, 5 from the held weapon's row.
    File 2 only. */
-/* match: the three-way pattern is one ternary chain feeding a single call, as the original does. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the three-way pattern is one
+   ternary chain feeding a single call, as the original does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Player_StartVibration(ActorD *a, s32 selector) {
     u8 pattern;
     s32 weapon;

@@ -284,7 +284,8 @@ s32 func_0055BEF0(void) {
    File 2 only. */
 void Actor_StartTrackMotionSet1(DrawObjFull *o, s32 motion, u16 layer, f32 start, f32 blend) {
     Actor_StartMotionTrack(o, o->motions[1], motion, layer, start, blend);
-    /* match: the layer's offset is added first; layers[layer].frame adds it last. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the layer's offset is
+       added first; layers[layer].frame adds it last. */
     FIELD((u8 *)(layer << 5) + (s32)o, s16, 0x1F2) = motion;
 }
 
@@ -292,7 +293,8 @@ void Actor_StartTrackMotionSet1(DrawObjFull *o, s32 motion, u16 layer, f32 start
    File 2 only. */
 void Actor_StartTrackMotionSet2(DrawObjFull *o, s32 motion, u16 layer, f32 start, f32 blend) {
     Actor_StartMotionTrack(o, o->motions[2], motion, layer, start, blend);
-    /* match: the layer's offset is added first; layers[layer].frame adds it last. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the layer's offset is
+       added first; layers[layer].frame adds it last. */
     FIELD((u8 *)(layer << 5) + (s32)o, s16, 0x1F2) = motion;
 }
 

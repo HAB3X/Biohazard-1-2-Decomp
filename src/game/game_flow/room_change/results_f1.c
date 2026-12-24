@@ -40,8 +40,8 @@ void SaveNotice_Draw(void);
 void SaveNotice_ReleasePicture(void);
 void ResultScreen_DrawFrame(void);
 
-/* match: `p` is the step byte's address, taken before the switch (the original keeps it in a3) and used by case
-   three's increment. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: `p` is the step byte's
+   address, taken before the switch (the original keeps it in a3) and used by case three's increment. */
 /* Phase 13, after a scenario: in session mode 1 it hands over to GamePhase_ShowResultsOnline; otherwise it only
    fades the save picture in and out and goes to phase 15.
    File 1 only. */
@@ -315,8 +315,10 @@ char *SpecialItem_CopyName(u16 id);
 
 /* Draws the stats page: its panels, fourteen headings (the fifth and sixth only while their flag is clear), twelve
    values (five counts func_34CE90 fills in, the virus percent and six totals) and the names of the special items found.
-   match: each loop has its own pointer and counter, which keeps the compiler's register choices.
-   File 1 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: each loop has its own
+   pointer and counter, which keeps the compiler's register choices. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 void ResultScreen_DrawStatsPage(void) {
     char text[64];
     s32 k;

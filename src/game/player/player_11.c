@@ -163,7 +163,7 @@ void Char_StepStand(DrawObjFull *o) {
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0; /* what others see it doing: nothing special */
-        o->unk_D10 = 0;
+        o->startingMotion = 0;
         Char_ClearStart(o);
         o->vel[0] = 0;
         o->vel[1] = 0;
@@ -175,7 +175,7 @@ void Char_StepStand(DrawObjFull *o) {
     case 1:
         o->act[2] = 0xA;
         o->motionKind = 0; /* what others see it doing: nothing special */
-        o->unk_D10 = 0;
+        o->startingMotion = 0;
         Char_ClearStart(o);
         o->motionSpeed = 1.0f; /* animations play at normal speed */
     case 0xA:
@@ -248,12 +248,12 @@ void actor_action_one_states_09_0a_0b(DrawObjFull *o) {
             break;
         }
         o->motionKind = 2;
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         break;
     case 1:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 2;
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         switch (o->act[1]) {
         case 9:
         case 0xA:
@@ -318,8 +318,9 @@ void Char_StepDoorAlign(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x1A; /* what others see it doing: number 0x1A (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        /* What others see it doing: 0x1A, "going through a door or a lift, or dropping to another place". */
+        o->motionKind = 0x1A;
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->moveStart[0] = o->standPos[0];
@@ -401,8 +402,10 @@ void Char_StepDoorAlign(DrawObjFull *o) {
 
 /* Action two, steps 0xF and 0x10: plays D_006DC4A8, then waits for the event byte 0x116 and plays 0x3089 before going
    back to idle.
-   match: the byte 0x116 is read through FIELD and cleared through an integer address (one address register otherwise).
-   File 1 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the byte 0x116 is read
+   through FIELD and cleared through an integer address (one address register otherwise). File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Player_Action2Steps0FAnd10(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
         o->motionKind = 0; /* what others see it doing: nothing special */

@@ -146,7 +146,8 @@ void Char_RunAction3Step(DrawObjFull *o) {
    at 60 fps) in unk31[1], and starts action 1; returns whether it did.
    Both games. */
 s32 actor_action_three_step_two_flag(DrawObjFull *o) {
-    /* match: a switch, as its branches to the shared return show. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a switch, as its
+       branches to the shared return show. */
     switch (o->act[2]) {
     case 2:
         if ((o->motionPassed & 0x80) && (o->motionPassed & 0x40)) {

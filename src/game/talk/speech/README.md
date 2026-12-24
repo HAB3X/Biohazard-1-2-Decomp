@@ -14,7 +14,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `TimerRunningBit_Set` | Switches flag n on |
 | `TimerRunningBit_Clear` | Switches flag n off |
-| `lookup_scene_auxiliary_resource_index` | Which variant of the scene the current room uses |
+| `Room_GetSpeechVariant` | Which variant of the scene the current room uses |
 
 ### [draw_text_bank_and_apply_flags.c](draw_text_bank_and_apply_flags.c)
 
@@ -74,6 +74,7 @@ Drafts that do not match the game yet: `Speech_Update`.
 |---|---|
 | `Identity_S32` | Returns its argument unchanged |
 | `Script_LookupRoomTalkByte` | Reads the current room's entry of a table in the room script: Options.script + 0x60 holds offsets to rows, ending in -1, and WorldState.speechRow picks the row |
+| `func_00692990` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Talk_ResetAll` | Resets the talk state: clears the talk table, the auxiliary record pool, marks the 32 speech history keys and the 1000 pool slots unused, zeroes both counters ... |
 | `Talk_ResetKeepTable` | Resets the talk state: clears the auxiliary record pool, marks the 32 speech history keys and the 1000 pool slots unused, zeroes both counters and clears the ... |
 | `Talk_PickReactionSound` | Picks a random id for the actor: one of six when it carries the value at 0xBC8, one of three when the third argument is a real value, otherwise the table entry ... |
@@ -87,6 +88,7 @@ Drafts that do not match the game yet: `Speech_Update`.
 | Function | What it does |
 |---|---|
 | `ClearBytes` | Fills n bytes at dst with zero, doing nothing if dst is null |
+| `Raised` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Task_ShowTimedSpeechText` | Task of a delayed text display: waits the delay, applies the bank's layout, keeps the text up for its timer, and ends the task early when the global flag byte ... |
 | `SceneCurve_StepSlotMatrix` | Drives a model slot's matrix from ten scripted curves (three rotations, a position offset and a sound on the last channel), and ends once every curve has ... |
 | `Talk_RegisterPack` | Keeps where a loaded motion file p is for slot: its two tables (at the offsets in 0x10 and 0x14) for kind 0, the file itself otherwise; then notes which slot ... |
@@ -99,6 +101,7 @@ Drafts that do not match the game yet: `Speech_Update`.
 
 | Function | What it does |
 |---|---|
+| `Raised` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `SceneCurve_StepSlotMatrix` | After a delay, steps ten keyframe channels one frame at a time to turn and move a model slot's matrix; when every channel is past its last key it ends, writing ... |
 
 Drafts that do not match the game yet: `SlotTask_TurnSlotMatrix`.

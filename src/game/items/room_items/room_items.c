@@ -525,7 +525,7 @@ void ItemActor_RemakeRoom(void) {
     ItemSlot *e;
     u8 *o;
 
-    reset_pool_of_64_records();
+    ItemActor_ResetPool();
     for (i = 0, e = gRoomItems; i < 256; i++, e++) {
         if (e->active == 0) {
             continue;

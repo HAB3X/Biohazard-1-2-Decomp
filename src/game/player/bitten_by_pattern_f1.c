@@ -54,8 +54,8 @@ void Char_BittenByPattern(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        o->motionKind = 0xB0; /* what others see it doing: number 0xB0 (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->motionKind = 0xB0; /* what others see it doing: 0xB0, "held by an enemy" */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->grabTimer = 0;
         o->grabSignal = 0;

@@ -25,8 +25,8 @@
 
 s32 Enemy_PickTarget(Thing *t, s32 a);
 void Caterpillar_ChooseAction(Thing *t);
-/* match: one more (unused) integer parameter than the callee's definition, so the call leaves a2 = 0 as the original
-   does */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: one more (unused) integer
+   parameter than the callee's definition, so the call leaves a2 = 0 as the original does */
 void Caterpillar_SetMotion(Thing *t, s32 motion, s32 unused, f32 start, f32 blend);
 
 s32 Caterpillar_IdleIfNotRoomOwner(Thing *t);
@@ -47,8 +47,10 @@ void Caterpillar_ChooseNearAction(Thing *t);
 s32 Enemy_IsRunByThisMachine(Thing *t);
 
 
-/* Returns v. match: Caterpillar_ApplyLocalDisplacement uses it for the order it loads its operands in.
-   File 1 only. */
+/* Returns v. Written this way so it rebuilds the original exactly; the game plays the same. match:
+   Caterpillar_ApplyLocalDisplacement uses it for the order it loads its operands in. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline f32 Identity_F32(f32 v) {
     return v;
 }
@@ -272,7 +274,8 @@ void Caterpillar_ApplyLocalDisplacement(DrawObjFull *o) {
     Mtx_SetAngles(o->unk90, FIELD(o, s16, 0xCE4), o->unk94, &m);
     flvecApplyMat33(v, (f32 *)((u8 *)o + 0xCD8), (f32 *)&m);
     o->pos[0] += v[0];
-    /* match: Identity_F32 loads the y and z displacement before the position; a plain += loads the position first. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: Identity_F32 loads the y
+       and z displacement before the position; a plain += loads the position first. */
     o->pos[1] += Identity_F32(v[1]);
     o->pos[2] += Identity_F32(v[2]);
 }

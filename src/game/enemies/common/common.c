@@ -369,10 +369,12 @@ void GammaHunter_Update(Thing *t) {
     } else {
         memset(t->vel, 0, sizeof(t->vel));
     }
-    enqueue_work_pointer_with_tags2_7(t); /* queue it for this frame's later work */
+    Enemy_AddToHittableList(t); /* put it on this frame's list of things that can be hit */
     Enemy_RunKnockbacks(t, D_006D62D8, v->hitSlots); /* shake from blows */
     Enemy_SendChangedMessage(t, t->tellOthers); /* (online) tell the other players if the action changed */
-    if (is_session_submode_1_or_2() == 1) { /* match: the compare stays with nothing left to skip */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the compare stays with
+       nothing left to skip. */
+    if (is_session_submode_1_or_2() == 1) {
         return;
     }
 }

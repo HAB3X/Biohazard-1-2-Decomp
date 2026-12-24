@@ -14,7 +14,8 @@
 #include "partner_ai.h"
 #include "partner_ai_talking.h"
 
-/* match: built at optimization level 4 while the rest of the file is at level 3. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: built at optimization level
+   4 while the rest of the file is at level 3. */
 #pragma push
 #pragma optimization_level 4
 /* Queues the ad-lib for a situation, by the chance (in 100) for the partner's character.
@@ -82,8 +83,11 @@ void Partner_QueueAdLib(DrawObjFull *obj, u32 what) {
 /* Rolls whether the partner does as the player's ad-lib asks, by its character's chance (in 100) or, with oncePerRoom
    set, by the once-a-room chance until a roll has failed in the room.
    File 1 only. */
-/* match: the result goes through `hit` in the first branch, and the second sets `hit` in the order below; with
-   direct returns the compiler builds different branches. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the result goes through
+   `hit` in the first branch, and the second sets `hit` in the order below; with direct returns the compiler builds
+   different branches.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Partner_RollObeyAdLib(DrawObjFull *obj, DrawObjFull *player, s32 oncePerRoom) {
     f32 chance;
     s32 percent;

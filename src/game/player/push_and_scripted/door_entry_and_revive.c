@@ -44,7 +44,10 @@
 
    Games: File 2 only.
    Versions: Japanese. */
-/* match: k is left unset for the other values of act[1] (the original reads an unset register there too). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: k is left unset for the
+   other values of act[1] (the original reads an unset register there too).
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_GoToDoorAndStartModelF2(DrawObjFull *o) {
     u16 k;
 
@@ -204,7 +207,7 @@ void Char_GoToSpotThenPlayMotionF2(DrawObjFull *o) {
 
    Games: File 2 only.
    Versions: Japanese. */
-void func_00607140(DrawObjFull *o) {
+void Char_EdgeSideways(DrawObjFull *o) {
     s32 angle;
 
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, flag 0x10 (not known yet) */
@@ -444,8 +447,10 @@ void Char_EndInteractionAndWaitF2(DrawObjFull *o) {
 
    Games: File 2 only.
    Versions: Japanese. */
-/* match: Char_StartMotionRef is declared with the motion last, so the float arguments are evaluated before the table
-   index. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: Char_StartMotionRef is
+   declared with the motion last, so the float arguments are evaluated before the table index.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_EndInteractionAndHoldF2(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
@@ -511,7 +516,7 @@ void Char_EndInteractionAndHoldF2(DrawObjFull *o) {
 
    Games: File 2 only.
    Versions: Japanese. */
-void func_0060A420(DrawObjFull *o) {
+void Char_PlayAtPushBoxF2(DrawObjFull *o) {
     u8 slot;
 
     o->moveFlags |= 0xC; /* for this frame: nothing can hit it, it moves as far as its animation does */
@@ -547,7 +552,7 @@ void func_0060A420(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 8;
+        o->motionKind = 8; /* what others see it doing: number 8 (not named yet) */
         o->unkD10[0] = 1;
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
@@ -578,7 +583,7 @@ void func_0060A420(DrawObjFull *o) {
 
    Games: File 2 only.
    Versions: Japanese. */
-void func_0060A650(DrawObjFull *o) {
+void Char_PushBoxWithSoundF2(DrawObjFull *o) {
     u8 slot;
     s32 param;
 
@@ -615,7 +620,7 @@ void func_0060A650(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 8;
+        o->motionKind = 8; /* what others see it doing: number 8 (not named yet) */
         o->unkD10[0] = 1;
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
@@ -662,7 +667,7 @@ void func_0060A650(DrawObjFull *o) {
 
    Games: File 2 only.
    Versions: Japanese. */
-void func_0060A960(DrawObjFull *o) {
+void Char_SendPushRequestAndStandF2(DrawObjFull *o) {
     /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
     o->moveFlags |= 0xD;
     o->unk31[1] = 0xFF;
@@ -690,7 +695,7 @@ void func_0060A960(DrawObjFull *o) {
         printf(D_00752E80, gGamePlayFrames[0], o->kind, o->status & 0x20000000 ? D_00752B48 : D_00752B58);
         Grid_ReleasePusher(o->unkCB0, o);
     case 1:
-        o->motionKind = 8;
+        o->motionKind = 8; /* what others see it doing: number 8 (not named yet) */
         o->unkD10[0] = 1;
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
@@ -729,7 +734,7 @@ void func_0060A960(DrawObjFull *o) {
 
    Games: File 2 only.
    Versions: Japanese. */
-void func_0060B070(DrawObjFull *o) {
+void Char_EndPushF2(DrawObjFull *o) {
     u8 slot;
 
     /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
@@ -766,19 +771,20 @@ void func_0060B070(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 8;
+        o->motionKind = 8; /* what others see it doing: number 8 (not named yet) */
         o->unkD10[0] = 1;
         Char_ClearStart(o);
         o->act[2]++; /* on to the next piece */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
-        /* File 2 logs it (naming the box's master) and hands the slot to its own message. */
+        /* File 2 writes a line to its debug log (naming the box's master), then gives the pusher's place back
+           (Grid_ReleasePusher). */
         printf(D_00752F60, gGamePlayFrames[0], o->kind, o->status & 0x20000000 ? D_00752B48 : D_00752B58);
         Grid_ReleasePusher(o->unkCB0, o);
     case 1:
         o->act[2]++; /* on to the next piece */
-        o->unk92 = (o->unk92 + 0x2000) & 0xC000;
+        o->rot[1] = (o->rot[1] + 0x2000) & 0xC000;
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, (MotRef *)D_0071DEB0);

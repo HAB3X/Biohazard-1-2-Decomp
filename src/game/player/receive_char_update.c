@@ -476,7 +476,8 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
             gRoomObjects[o->unkCB0].y = u->push.y;
         } else {
             gRoomObjects[o->unkCB0].unk1B = u->push.unk3;
-            /* match: the empty name is five bytes or more, as the place of the data after it shows */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: the empty name
+               is five bytes or more, as the place of the data after it shows */
             printf("%08x : Res09 : nboStartMove    PLID %02d %s\n", gGame.playFrames, o->kind,
                    o->status & 0x20000000 ? "BOX MASTER" : " \0\0\0");
             Grid_MarkFlag80(o->unkCB0);

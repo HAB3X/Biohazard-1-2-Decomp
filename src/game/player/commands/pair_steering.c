@@ -3,7 +3,9 @@
 /* Helping a hurt friend along: what the character who carries does when the player moves the stick and presses buttons.
 
    In the game one character can take another, who is badly hurt, on its shoulder and walk with them. This file is the
-   carrier's side: turning the controls into the next step. The carried one's side is in shoulder_partner.c.
+   carrier's side: turning the controls into the next step. The helper's first step (0x97, putting the other's arm over
+   its shoulder) is in shoulder_partner.c; the held one's side is Char_StepBeingRevived (char_step_being_revived_f1.c in
+   File 1).
 
    How to read it: act[0] is the character's action (1 is "moving about normally"), act[1] the step of that action, and
    act[2] how far through the step it is. Walking as a pair has its own steps of action 1; their numbers have names just
@@ -22,17 +24,18 @@
 #include "enums/character.h"
 #include "enums/condition.h"
 
-/* The carrier's steps of action 1 while it has someone on its shoulder. The names say what the stick asks for.
-   0xA1 is also one of them (the code below only watches the carried one during it); it has no name yet. */
+/* The helper's steps of action 1 while it holds up a character it helped off the floor (that character's side is
+   Char_StepBeingRevived, steps 0xA3 to 0xAD). The names say what the stick asks for. 0xA1 is also one of them (the
+   code below only watches the carried one during it); it has no name yet. */
 #define PAIR_STAND 0x98
-#define PAIR_TURN_LEFT 0x99
-#define PAIR_TURN_RIGHT 0x9A
+#define PAIR_TURN_RIGHT 0x99
+#define PAIR_TURN_LEFT 0x9A
 #define PAIR_FORWARD 0x9B
-#define PAIR_FORWARD_LEFT 0x9C
-#define PAIR_FORWARD_RIGHT 0x9D
+#define PAIR_FORWARD_RIGHT 0x9C
+#define PAIR_FORWARD_LEFT 0x9D
 #define PAIR_BACK 0x9E
-#define PAIR_BACK_LEFT 0x9F
-#define PAIR_BACK_RIGHT 0xA0
+#define PAIR_BACK_RIGHT 0x9F
+#define PAIR_BACK_LEFT 0xA0
 #define PAIR_LET_GO 0xA2 /* letting the carried one down */
 #define PAIR_USE 0xB5    /* the action button: use what is near, still as a pair */
 #define PAIR_DOOR 0xDD   /* going through a door or the like as a pair */
@@ -102,8 +105,11 @@
 
    Games: Both games.
    Versions: Japanese. */
-/* match: the "switch" blocks with one case stand for plain "if" tests. Written as ifs the compiler does not build the
-   original code; the first of them also changes how the compiler lays out what follows. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the "switch" blocks with one
+   case stand for plain "if" tests. Written as ifs the compiler does not build the original code; the first of them
+   also changes how the compiler lays out what follows.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Char_SteerPair(DrawObjFull *o) {
     DrawObjFull *link = Char_GetLinked(o); /* the one on its shoulder, or NULL (nobody) */
 
@@ -217,7 +223,7 @@ s32 Char_SteerPair(DrawObjFull *o) {
         }
 #endif
         /* The buttons and the stick, in this order: action button, Cindy's aim (File 2), run (let go), then forward,
-           back, left, right. */
+           back, right, left. */
         if (o->ctrl.pressed & CTRL_CONFIRM) {
             GO_TO(o, PAIR_USE);
         }
@@ -232,14 +238,14 @@ s32 Char_SteerPair(DrawObjFull *o) {
             GO_TO(o, PAIR_BACK);
         }
         if (o->ctrl.cur & CTRL_RIGHT) {
-            GO_TO(o, PAIR_TURN_LEFT);
-        }
-        if (o->ctrl.cur & CTRL_LEFT) {
             GO_TO(o, PAIR_TURN_RIGHT);
         }
+        if (o->ctrl.cur & CTRL_LEFT) {
+            GO_TO(o, PAIR_TURN_LEFT);
+        }
         break;
-    case PAIR_TURN_LEFT:
-        /* Turning left: run lets go; forward or back starts walking; letting the stick go stands still. */
+    case PAIR_TURN_RIGHT:
+        /* Turning right: run lets go; forward or back starts walking; letting the stick go stands still. */
         START_CINDYS_OWN(o);
         if (o->ctrl.pressed & CTRL_RUN) {
             GO_TO(o, PAIR_LET_GO);
@@ -254,8 +260,8 @@ s32 Char_SteerPair(DrawObjFull *o) {
             GO_TO(o, PAIR_STAND);
         }
         break;
-    case PAIR_TURN_RIGHT:
-        /* Turning right: the same. */
+    case PAIR_TURN_LEFT:
+        /* Turning left: the same. */
         START_CINDYS_OWN(o);
         if (o->ctrl.pressed & CTRL_RUN) {
             GO_TO(o, PAIR_LET_GO);
@@ -271,7 +277,7 @@ s32 Char_SteerPair(DrawObjFull *o) {
         }
         break;
     case PAIR_FORWARD:
-        /* Walking forward: run lets go; no "forward" stands still; left or right curves the walk. */
+        /* Walking forward: run lets go; no "forward" stands still; right or left curves the walk. */
         START_CINDYS_OWN(o);
         if (o->ctrl.pressed & CTRL_RUN) {
             GO_TO(o, PAIR_LET_GO);
@@ -280,14 +286,14 @@ s32 Char_SteerPair(DrawObjFull *o) {
             GO_TO(o, PAIR_STAND);
         }
         if (o->ctrl.cur & CTRL_RIGHT) {
-            GO_ON_TO(o, PAIR_FORWARD_LEFT);
-        }
-        if (o->ctrl.cur & CTRL_LEFT) {
             GO_ON_TO(o, PAIR_FORWARD_RIGHT);
         }
+        if (o->ctrl.cur & CTRL_LEFT) {
+            GO_ON_TO(o, PAIR_FORWARD_LEFT);
+        }
         break;
-    case PAIR_FORWARD_LEFT:
-        /* Forward and left: run lets go; no "forward" stands; back walks back; no "left" walks straight on. */
+    case PAIR_FORWARD_RIGHT:
+        /* Forward and right: run lets go; no "forward" stands; back walks back; no "right" walks straight on. */
         START_CINDYS_OWN(o);
         if (o->ctrl.pressed & CTRL_RUN) {
             GO_TO(o, PAIR_LET_GO);
@@ -302,8 +308,8 @@ s32 Char_SteerPair(DrawObjFull *o) {
             GO_ON_TO(o, PAIR_FORWARD);
         }
         break;
-    case PAIR_FORWARD_RIGHT:
-        /* Forward and right: the same, with right. */
+    case PAIR_FORWARD_LEFT:
+        /* Forward and left: the same, with left. */
         START_CINDYS_OWN(o);
         if (o->ctrl.pressed & CTRL_RUN) {
             GO_TO(o, PAIR_LET_GO);
@@ -319,7 +325,7 @@ s32 Char_SteerPair(DrawObjFull *o) {
         }
         break;
     case PAIR_BACK:
-        /* Walking back: run lets go; no "back" stands; left or right curves the walk. */
+        /* Walking back: run lets go; no "back" stands; right or left curves the walk. */
         START_CINDYS_OWN(o);
         if (o->ctrl.pressed & CTRL_RUN) {
             GO_TO(o, PAIR_LET_GO);
@@ -328,14 +334,14 @@ s32 Char_SteerPair(DrawObjFull *o) {
             GO_TO(o, PAIR_STAND);
         }
         if (o->ctrl.cur & CTRL_RIGHT) {
-            GO_ON_TO(o, PAIR_BACK_LEFT);
-        }
-        if (o->ctrl.cur & CTRL_LEFT) {
             GO_ON_TO(o, PAIR_BACK_RIGHT);
         }
+        if (o->ctrl.cur & CTRL_LEFT) {
+            GO_ON_TO(o, PAIR_BACK_LEFT);
+        }
         break;
-    case PAIR_BACK_LEFT:
-        /* Back and left: run lets go; no "back" stands; forward walks forward; no "left" walks straight back. */
+    case PAIR_BACK_RIGHT:
+        /* Back and right: run lets go; no "back" stands; forward walks forward; no "right" walks straight back. */
         START_CINDYS_OWN(o);
         if (o->ctrl.pressed & CTRL_RUN) {
             GO_TO(o, PAIR_LET_GO);
@@ -350,8 +356,8 @@ s32 Char_SteerPair(DrawObjFull *o) {
             GO_ON_TO(o, PAIR_BACK);
         }
         break;
-    case PAIR_BACK_RIGHT:
-        /* Back and right: the same, with right. */
+    case PAIR_BACK_LEFT:
+        /* Back and left: the same, with left. */
         START_CINDYS_OWN(o);
         if (o->ctrl.pressed & CTRL_RUN) {
             GO_TO(o, PAIR_LET_GO);

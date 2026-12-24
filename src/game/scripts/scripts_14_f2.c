@@ -308,7 +308,7 @@ s32 script_op_set_partner_action(s32 *args) {
     }
     o->reactionPending = 1;
     o->reaction = reaction;
-    o->unk92 = heading;
+    o->rot[1] = heading;
     if (o->room != gOptionsRoom[0]) {
         o->visible = 0; /* not drawn */
         o->flags &= 0xFFFF3FFF;

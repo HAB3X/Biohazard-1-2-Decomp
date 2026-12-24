@@ -195,8 +195,10 @@ void Thanatos_ReactToHit(Thing *t) {
 /* Every five seconds shows the actor's first four model parts, or only three of them once event flag 0x77 or 0x78 is
    set.
    Both games. */
-/* match: the flags are read by address; as gEventFlags[3] the address is loaded once and kept, two instructions
-   fewer. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the flags are read by
+   address; as gEventFlags[3] the address is loaded once and kept, two instructions fewer.
+   Games: Both games.
+   Versions: Japanese. */
 void Thanatos_ShowModelParts(Thing *t) {
     ThanatosTimerView *v = (ThanatosTimerView *)t;
     s16 i;

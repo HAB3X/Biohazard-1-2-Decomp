@@ -41,6 +41,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `create_three_model_works` | Creates three effects on an actor (resources 0x70, 0x6E and 0x6F) |
 | `Effect_StartColourParticle` | Step 0 of the coloured particle (Effect_SpawnRandomColourParticle): shortens its life by a random even amount, puts it within 15 units of its bone on the ... |
 | `integrate_local_effect_motion` | Moves an effect's local offset by its speed (which accelerates), places the effect at its position plus the offset turned by its own angle, and when it falls ... |
+| `init_model_bound_effect` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Effect_UpdateModelWork` | Steps one of the three model works create_three_model_works makes |
 
 ### [actor_shots.c](actor_shots.c)
@@ -194,6 +195,8 @@ Drafts that do not match the game yet: `Char_FindEnemyInView`.
 |---|---|
 | `Char_StartCollapseA` | Starts a character that has no health left: sets its flags, stops its motion, announces that it left the room and plays its death sound for the machine that ... |
 | `Char_StartCollapseB` | Starts a character that has no health left: sets its flags, stops its motion, announces that it left the room and plays its death sound for the machine that ... |
+| `Task_StartRoomSoundA` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `Task_StartRoomSoundB` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Enemy_RunFrameUnhittable` | Runs one frame of this enemy: sets its movement and enemy flags, makes it unhittable and runs the handler for its action |
 | `Job_ResetAndAskOtherToWait` | A job step: resets the actor to type 3 and asks the other actor to wait for an interaction (reaction 5) |
 
@@ -324,6 +327,7 @@ Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`.
 
 | Function | What it does |
 |---|---|
+| `Raised` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Char_StepScriptedMotionD9` | Step 0xD9 of action 1: plays one scripted motion of the character once, then returns it to its standing action and motion |
 | `Char_PlayShortMotionThenStandF2` | Plays a short motion from a table without a blend, waits for it to end, then makes the character stand |
 | `Char_WalkToDoorSpotThenPlayMotionF2` | Walks a character to the spot in front of a door, plays a short motion there and then makes it stand |
@@ -339,6 +343,7 @@ Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`.
 
 | Function | What it does |
 |---|---|
+| `Identity_U32` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Identity_S32` | Returns its argument unchanged; keeps the compiler from folding the value away |
 | `Identity_F32` | Returns its argument unchanged; keeps the compiler from folding the value away |
 | `Effect_StartSplashOnFloorHit` | Plays the effect's start sound once, then casts a short segment downward |
@@ -379,6 +384,7 @@ Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`.
 | `JointEffect_UpdateParts` | Updates the parts of an effect on a joint and moves it to its last step once they are through |
 | `Char_ItemStep8ZoneCheck` | Step 8 of action 2: for a player's character, checks the zones and idle actions and returns 1 when one started |
 | `Char_ItemStep12ZoneCheck` | Step 12 of action 2: the same check as step 8, for a player's character |
+| `Char_FindItemPlaceByCount` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Job_IsOtherPlayerInStepC5OrC8` | Tells whether another active player is in action 1, step 0xC5 or 0xC8; always 0 for a job whose first argument is 10 |
 | `PoseJob_Run` | Runs a pose job's step; the job is cut short when the control lock is set |
 | `PoseJob_Start` | Starts a pose job at step 1, with step 3 to go back to, and starts reaction 5 for the character |
@@ -556,8 +562,10 @@ Drafts that do not match the game yet: `Enemy_RunKnockbacks`.
 | `spawn_surface_effect89` | Puts effect 0x89 on the floor under a point when that floor, looked for from 300 units above, is of kind 0x81: 2 units above it, with a random heading |
 | `spawn_surface_effect1e` | Puts effect 0x1E on the floor under a point when that floor, looked for from 200 units above, is of kind 0x81: 3 units above it, with its own colour override ... |
 | `spawn_scaled_effect_by_table` | Starts the effect the table D_006D7D08 names for index at a point, scaled unless scale is 1, and plays the sound beside it in the table (-1: none) |
+| `spawn_fade_effect51` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `camera_halfspace_ramp` | 0 for a point behind the camera or nearer than `near`, 1 beyond `far`, and in between a ramp from 0 to 1 over the distance |
 | `spawn_yaw_effects_72_73_74` | Puts three effects 2 units above an actor's position, turned to its heading: 0x72, 0x73, and 0x74, which is also turned a quarter turn about x and lasts 300 ... |
+| `create_random_surface_mark` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `set_head_node_height_by_mode` | Sets the height (local y) of the model's bones 24 and 26 by mode: 0 and 3 the table's first value, 2 its third, 1 halfway between; mode 3 also shows the second ... |
 | `average_joint_points` | The average of up to two points fixed to joints: each offset is turned by its joint's matrix and moved to the joint; joints below 0 are skipped |
 
@@ -576,6 +584,7 @@ Drafts that do not match the game yet: `Enemy_RunKnockbacks`.
 
 | Function | What it does |
 |---|---|
+| `AlphaHunter_ResetStep` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `AlphaHunter_TakeHit` | Answers a hit on the alpha hunter: notes the attacker and the side the hit came from (turning round first when it was in motion 0x1C and high enough), plays ... |
 
 ### [hide_actor.c](hide_actor.c)
@@ -771,10 +780,12 @@ Drafts that do not match the game yet: `Char_ApplyMotionRef`.
 
 | Function | What it does |
 |---|---|
+| `NoTagsLeft` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Identity_S32` | i read through this goes second in first + i (as in the original) |
 | `func_005426E0` | Moves an effect's parts one step of their program on, at the place its followed matrix gives; the frame count restarts when it runs out |
 | `func_00542D00` | Runs the handler for the actor's action from jtbl_006D4F10 |
 | `tick_effect_fade_after_delay` | Updates an effect, waits out its delay, then fades it out and frees it |
+| `Effect_TurnParts` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `optional_handler_zero_stub_a` | Returns 0 |
 | `optional_handler_zero_stub_b` | Returns 0 |
 | `dispatch_optional_zero_stubs` | Runs the optional handler stub chosen by y (0: a, 1: b) when x is 0; both stubs do nothing and return 0 |
@@ -801,12 +812,14 @@ Drafts that do not match the game yet: `Char_ApplyMotionRef`.
 | `func_0054E980` | Returns 0 |
 | `Char_RecoverFromGrab` | As Char_PlayMotionThenIdle1, for action 0x25 and the motion D_006D54C0 |
 | `update_camera_adjusted_effect` | Update of an effect that samples its parts and shifts each one shown by 15 relative to the camera until its time (unkE, down by 2 a frame) is below 0, then ... |
+| `Weapon_StepShowAndHit` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `actor_action_two_default_zero_stub` | Returns 0 |
 | `Char_MayBreakOffAction` | Tells whether the actor may break off its action: when it is idle in a zone, or when a control in mask 0xB3F is pressed and its policy allows it |
 | `Char_StartAction2Step1OnControl` | Puts the actor in action 2, substate 1 when its resource and a control bit allow it (returns 1), else applies the control policy and returns 0 |
 | `Char_CanBreakOffAction` | Tells whether the actor may break off its action: when it is idle in a zone, or when a control in mask 0xB3F is pressed and its policy allows it |
 | `Char_HasItem198` | Returns 1 when the actor holds item 0x198 in an active slot; takes an inactive copy out of its inventory |
 | `func_0055F560` | Runs the handler for the actor's action from jtbl_006D5BD8 |
+| `InteractionJob_ClaimItemSlot` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Job_DigitsMatchCode` | Tells whether four digit bytes of a task match the given four-digit code |
 | `display_at_most_two_indexed_resource` | Shows up to two lines of message msg from the loaded message pack (gMsgPack), at (0x50, 0x17C) and the line below, in the given colour and mode, then runs the ... |
 | `str_play_vol` | Shows vol lines of the text table ch, for file frames, with priority 0 |
@@ -841,11 +854,18 @@ Drafts that do not match the game yet: `Char_ApplyMotionRef`.
 
 | Function | What it does |
 |---|---|
+| `IsFlagged` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `func_00550220` | Starts character `a` walking through the door whose switch is `doorId`: picks its motion and the offset it starts from by the door's state and shape, and ... |
+| `Offset` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Hit_ComputeDamage` | Works out the damage of a hit `rec` from `attacker` on `victim` (scaled by `scale`) and the class of reaction it asks for (0 to 2, written to `reactionOut`) |
 | `Hit_ComputeDamageFromFlatTable` | As Hit_ComputeDamage, for the attackers whose table is the flat D_007074B0 (by hit code and distance band, no per-kind table) |
 | `DoorZone_TouchPrompt` | Hands the character standing in a door's trigger zone the door's motion and facing; this machine's own character also marks the door as seen and notes the room ... |
 | `EnemySet_RecordRoomChangeAndTell` | Records a change to an enemy's set entry (its new room, and for event 0x33 the position it was last at) in the shared message and tells the other players; only ... |
+| `Turn16` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `Task_TurnRoomModelAboutY` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `Raised` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `Task_LiftRoomModelByCurve` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `Task_TurnRoomModelByCurve` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `EnemySet_MoveToRoomOnline` | Moves an enemy's set entry to a room and tells the other players where it is (event 0x33); then refreshes the enemy the entry is linked to |
 | `Job_RunDialLock` | The three-digit dial lock: picks one of eight codes, turns the dial on the model as the player steps through the digits against a time limit (9000 frames), and ... |
 | `Job_RunLightPuzzleB` | The 4 by 4 light puzzle of Job_RunLightPuzzle with other start patterns, other toggle masks and other event flags (0x1EF and 0x11C when solved) |
@@ -961,6 +981,7 @@ Drafts that do not match the game yet: `Char_StepReadyWeapon`, `Shot_FlyStraight
 | `Effect_StartLocalFlight` | Starts a flying effect (kind 7) for an owner from a table by style, at the matrix's position and turned to face where the matrix faces; does nothing when the ... |
 | `Effect_PlaceAtWeaponMuzzle` | Places an effect at its weapon's muzzle: the offset and matrix follow the weapon the holder has in hand |
 | `Leechman_SpawnLeechEffects` | Puts the leeches on a leech man (kind 0x1B) in scenario 0x1C: the burst controller 0xB9 (Effect_RunOwnerParticleBursts) and 25 leech effects (27 for its def 8) ... |
+| `Effect_RunOwnedBurst` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Effect_CreateOwnedByMode` | Creates an effect owned by a character, picked from a table by its mode and variant, at an offset and optional matrix |
 | `Effect_SpawnThreeAtSpot` | Makes three effects at a spot: ids 60 and 61 at the spot turned by a yaw, and id 62 on the floor under a turned offset (it fades out); plays a sound when one ... |
 | `Effect_RunOwnerParticleBursts` | Runs an effect's bursts of particles on its owner: one every 15 to 30 frames, and six or ten every frame, as the owner's flags ask; ends the effect when the ... |
@@ -977,6 +998,8 @@ Drafts that do not match the game yet: `Char_StepReadyWeapon`, `Shot_FlyStraight
 | `GiantSpider_AlignAndMove` | Rebuilds the giant spider's up-direction alignment and applies its movement; in action 1, step 7 it first copies its position into its matrix |
 | `GiantSpider_StartAction1Step8` | Puts the giant spider in action 1, step 8 |
 | `Actor_PlaceFromScenarioRecord` | Places a character where the last kind-1 zone of a category says (position, facing, action and timer by the zone's own kind) and sets the zone's event flag; ... |
+| `Task_SlideRoomModelAlongX` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `Task_SlideRoomModelAlongY` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Zone_StartKind1ForPlayer` | Starts the link between this actor and the player: closes the status menu, plays sound 184, stores the actor and the player in the zone of kind 1 with id 0, ... |
 | `Job_SpawnEffectTripleList` | Spawns the three-part effect at a table spot for each of the job's five numbers that is set (1 based), then ends the job |
 | `CodeEntry_DigitsMatch` | Tells whether four code digits match the four digits entered in the task |
@@ -1009,6 +1032,7 @@ Drafts that do not match the game yet: `Job_WatchRoomCounterWithBurstsA`, `Job_W
 |---|---|
 | `Identity_F32` | Returns its argument unchanged; keeps the compiler from folding the value away |
 | `FlagTest` | Is event flag n set? (The word is read into a local first: that is the original's operand order.) |
+| `Actor_AddRotatedVelocity` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Char_FindItemPlaceForUse` | The slot in o's inventory that goes with room item slot `slot` for a use of `kind` (1 or 0xC), 0xFF for none |
 | `Job_PlayModelCurvesOnCountdowns` | Job: follows two countdowns (D_473160[0] and [1]), each with a flag (args[0], args[1], in player flag block 6), a room model (args[2], args[3]) and a curve ... |
 | `Job_AskThenSetThreeFlags` | Job: a yes/no prompt (message args[0]) |
@@ -1063,6 +1087,11 @@ Drafts that do not match the game yet: `Job_AskThenSwapCameras`, `Job_AskYesNoSe
 Drafts that do not match the game yet: `Job_AskThreeChoicesThenReply`.
 
 ### [room_model_lift.c](room_model_lift.c)
+
+| Function | What it does |
+|---|---|
+| `Raised` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `Task_LiftRoomModelWithSound` | Written this way so it rebuilds the original exactly; the game plays the same |
 
 ### [room_puzzle_jobs_f1.c](room_puzzle_jobs_f1.c)
 

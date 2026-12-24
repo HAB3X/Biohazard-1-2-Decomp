@@ -40,7 +40,8 @@ extern CollGrids gCollGrids;
    already there.
    Both games. */
 s8 Room_NextRoomOnRoute(s8 from, s8 to, s8 *next) {
-    /* match: the loop is written with gotos because that form compiles to the original. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the loop is written with
+       gotos because that form compiles to the original. */
     s32 steps;
     s8 *tbl = D_006D8EB0[gOptionsScenario[0]];
     s8 *p;

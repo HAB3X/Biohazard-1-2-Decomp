@@ -186,10 +186,13 @@ void combine_preferred_pairs_and_stacks(DrawObjFull *obj) {
    D_0083A248's, some only hurt or ...), character 4's 0x19A and pairs Item_GetCombineKind rates,
    character 7's 0x12C with 0x12E (in her extra slots).
    Both games. */
-/* match: the pair loops count with k, a local of their own (i and j count the loops above), and File 1 keeps the
-   outer slot in y, reads it again into a, and keeps the inner slot in x, the local George's loop used. The item
-   ids are read through gRoomItems[a] where they are tested; the compiler lifts that address out of the inner loop
-   itself (a pointer local for it takes the wrong register in File 2). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the pair loops count with k,
+   a local of their own (i and j count the loops above), and File 1 keeps the outer slot in y, reads it again into a,
+   and keeps the inner slot in x, the local George's loop used. The item ids are read through gRoomItems[a] where
+   they are tested; the compiler lifts that address out of the inner loop itself (a pointer local for it takes the
+   wrong register in File 2).
+   Games: Both games.
+   Versions: Japanese. */
 void combine_char_specific_items(DrawObjFull *obj) {
 #ifndef VERSION_F2
     u8 y;
@@ -239,7 +242,8 @@ void combine_char_specific_items(DrawObjFull *obj) {
                 if (b == 0 || b == a) {
                     continue;
                 }
-                /* match: 0x1C5 and 0x1C6 as one unsigned range test, as the original has it */
+                /* Written this way so it rebuilds the original exactly; the game plays the same. match: 0x1C5 and
+                   0x1C6 as one unsigned range test, as the original has it */
                 if (gRoomItems[b].itemId == 0x1C8 || (u32)(gRoomItems[b].itemId - 0x1C5) <= 1
                     || gRoomItems[b].itemId == 0x2974) {
                     combine_inventory_pair(obj, a, b);
@@ -640,7 +644,8 @@ s8 should_stop_item_partner_action(DrawObjFull *obj) {
     if (obj->handItem == 0) {
         return 1;
     }
-    /* match: the original masks the u8 result again */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the original masks the
+       u8 result again */
     if (!(u8)(s32)Partner_FindReloadItem(obj, obj->handItem)) {
         return 1;
     }
@@ -674,9 +679,10 @@ s32 apply_item_partner_operation(DrawObjFull *obj, u8 item) {
     return r != 0;
 }
 
-/* match: done = 1 written plainly loads the constant into done's register; the original extends the
-   switch's compare constant as an s8
-   Both games. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: done = 1 written plainly
+   loads the constant into done's register; the original extends the switch's compare constant as an s8 Both games.
+   Games: Both games.
+   Versions: Japanese. */
 static inline s8 DoneVal(s8 v) {
     return v;
 }

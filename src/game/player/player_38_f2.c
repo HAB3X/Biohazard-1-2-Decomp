@@ -351,8 +351,10 @@ void Actor_RunCollapse(Thing *t) {
 }
 
 /* Changes a character's health by delta: mode 0 hurts (returns 1 when it reaches 0), mode 1 heals up to the maximum.
-   A status bit scales the change to three quarters. match: scale keeps the scale in its own float register.
-   File 2 only. */
+   A status bit scales the change to three quarters. Written this way so it rebuilds the original exactly; the game
+   plays the same. match: scale keeps the scale in its own float register. File 2 only.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Char_ChangeHealth(DrawObjFull *o, s32 delta, s32 mode) {
     f32 scale = 0.75f;
 
@@ -388,8 +390,8 @@ s32 Char_ChangeHealth(DrawObjFull *o, s32 delta, s32 mode) {
 
 /* Adds (mode 0) or removes (mode 1) virus gauge for the player character being updated; a type 1 character is ignored.
    Adding returns 1 once the gauge reaches the cap of the character's stage, and does nothing while the character is
-   busy or flagged. match: the first use of the amount is masked through Identity_U16 and the second through & 0xFFFF
-   so each use keeps its own mask.
+   busy or flagged. Written this way so it rebuilds the original exactly; the game plays the same. match: the first
+   use of the amount is masked through Identity_U16 and the second through & 0xFFFF so each use keeps its own mask.
    File 2 only. */
 s32 Char_ChangeVirusGauge(DrawObjFull *o, s32 amount, s8 mode) {
     u32 cap;
@@ -812,7 +814,8 @@ void hand_actor_over_to_target(ActorF2 *a) {
         a->act[2] = 0;
         a->act[3] = 0;
         slot = a->unkC42;
-        /* match: the array member ActorAltF2.unkC00 swaps two operands. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the array member
+           ActorAltF2.unkC00 swaps two operands. */
         if (((SlotRow *)((u8 *)a + 0xC00))[slot].value[a->targetIndex] < 0xFA) {
             Enemy_PickNextAction(a);
             return;

@@ -107,7 +107,7 @@ void Zombie_SetMotionFromFrame(Thing *t, s32 motion, s8 mode, f32 frame);
 void Enemy_ClearAndSendEvent(Thing *t, s32 a);
 void Enemy_EnterAction(Thing *t, s32 act,
                                                                                                   s32 step);
-void enqueue_work_pointer_with_tags2_7(Thing *t);
+void Enemy_AddToHittableList(Thing *t);
 void Enemy_DecayKnockDown(Thing *t);
 void Zombie_StartWander(Thing *t);
 void Enemy_SaveOldActionAndEnd(Thing *t);
@@ -196,7 +196,7 @@ void Zombie_Update(Thing *t) {
     if (t->skipRootMotion == 0) {
         Char_RotatedDisplacement(t);
     }
-    enqueue_work_pointer_with_tags2_7(t);
+    Enemy_AddToHittableList(t);
     Enemy_RunKnockbacks(t, VER(D_006E4C78, D_007267B8), t->unkD1C);
     Zombie_ApplyPushes(t);
     Enemy_SendChangedMessage(t, t->tellOthers);

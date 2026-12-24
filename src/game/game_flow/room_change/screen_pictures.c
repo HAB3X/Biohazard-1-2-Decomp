@@ -50,7 +50,8 @@ s32 Sprite2D_DrawTexRectScreen();
 s32 Sprite2D_DrawRectScreen();
 void RoomChange_DrawSprites(void *pic, SpriteAt *at, s32 n, u32 color, s32 a);
 
-/* match: this function and its neighbours were built with size optimisation off (the default here is on). */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: this function and its
+   neighbours were built with size optimisation off (the default here is on). */
 #pragma push
 #pragma optimize_for_size off
 
@@ -58,8 +59,9 @@ void RoomChange_DrawSprites(void *pic, SpriteAt *at, s32 n, u32 color, s32 a);
    entry's kind is not 0.
    Both games. */
 void ScreenSprites_Draw(ScreenSprite *s, s32 n, u32 color, s32 opaque) {
-    /* match: the loop is written with gotos (test at the foot, entered by a jump). The same loop as a while or for is
-       as long but 120 of its 140 words differ (other registers): the compiler does not treat a goto loop as a loop. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the loop is written with
+       gotos (test at the foot, entered by a jump). The same loop as a while or for is as long but 120 of its 140
+       words differ (other registers): the compiler does not treat a goto loop as a loop. */
     u32 tex;
     SpriteBox b;
     SpriteQuad q;

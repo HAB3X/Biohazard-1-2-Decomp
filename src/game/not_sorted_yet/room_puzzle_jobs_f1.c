@@ -244,7 +244,8 @@ void Job_RunDialPuzzle(DialJob *j) {
             j->step = 7;
         }
     }
-    /* match: event flag 0x87, but read as a word of the scene data, or its word is kept for case 1 */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: event flag 0x87, but
+       read as a word of the scene data, or its word is kept for case 1 */
     if ((gWorldState.flags[0x64] & 0x80) && !(gWorldState.flags[2] & 0x80)) {
         if (j->step < 4) {
             j->step = 14;

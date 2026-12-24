@@ -259,7 +259,9 @@ s32 ready_held_item_use(DrawObjFull *o) {
     if (o->ctrl.cur & CTRL_AIM_ANY) {
         item = o->handItem;
         if (item != 0 && (gWeapons[(u16)o->weaponKind].flags & 0x800) && gRoomItemCount[(u8)item][0] != 0) {
-            *(s8 *)&o->struggle |= ~0x7F;   /* match: the original loads the byte signed */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: the original loads
+               the byte signed. */
+            *(s8 *)&o->struggle |= ~0x7F;
             return 1;
         }
     }
@@ -405,7 +407,7 @@ void Player_BecomeZombie(DrawObjFull *o) {
         if (o->room == gOptions.room) {
             if (o->flags & 0x100) {
                 Char_DropHeldItems(o, 0); /* drop what it holds */
-                o->motionKind = 0xA0; /* what others see it doing: "dying" */
+                o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
                 o->act[0] = 4;
                 o->act[1] = 0;
                 o->act[2] = 0;
@@ -414,7 +416,7 @@ void Player_BecomeZombie(DrawObjFull *o) {
             } else {
                 o->status |= 0x1000;
                 Char_DropHeldItems(o, 0); /* drop what it holds */
-                o->motionKind = 0xA0; /* what others see it doing: "dying" */
+                o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
                 o->act[0] = 4;
                 o->act[1] = 8;
                 o->act[2] = 0;
@@ -440,7 +442,7 @@ void Player_BecomeZombie(DrawObjFull *o) {
                 case 11:
                 case 21:
                     Char_DropHeldItems(o, 0); /* drop what it holds */
-                    o->motionKind = 0xA0; /* what others see it doing: "dying" */
+                    o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
                     o->act[0] = 4;
                     o->act[1] = 0;
                     o->act[2] = 0;
@@ -450,7 +452,7 @@ void Player_BecomeZombie(DrawObjFull *o) {
                 default:
                     o->status |= 0x1000;
                     Char_DropHeldItems(o, 0); /* drop what it holds */
-                    o->motionKind = 0xA0; /* what others see it doing: "dying" */
+                    o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
                     o->act[0] = 4;
                     o->act[1] = 8;
                     o->act[2] = 0;
@@ -465,7 +467,7 @@ void Player_BecomeZombie(DrawObjFull *o) {
             default:
                 o->status |= 0x1000;
                 Char_DropHeldItems(o, 0); /* drop what it holds */
-                o->motionKind = 0xA0; /* what others see it doing: "dying" */
+                o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
                 o->act[0] = 4;
                 o->act[1] = 8;
                 o->act[2] = 0;
@@ -512,8 +514,10 @@ void reset_player_frame_and_step(DrawObjFull *o) {
 }
 
 /* Once a frame, after the players' update: their motions, and the play record.
-   match: the head calls with one argument rely on the 1 left in a1 by the act[0] test, as in the original.
-   File 1 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the head calls with one
+   argument rely on the 1 left in a1 by the act[0] test, as in the original. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Players_AfterUpdate(void) {
     DrawObjFull *p;
     f32 h;
@@ -617,7 +621,9 @@ void advance_item_use_phase_a(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
         } else if (o->kind == gGame.playerNo && !(o->ctrl.cur & CTRL_USE_ITEM)) {
             o->act[3] = 0xFF;
             o->act[2] = nextAct;
-            return;   /* match: the original leaves this arm through its own jump */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: the original leaves
+               this arm through its own jump. */
+            return;
         }
     }
 }

@@ -75,7 +75,7 @@ void Dog_Update(Thing *t) {
         memset(dog->vel, 0, sizeof(dog->vel));
     }
     Dog_PitchToSlope(t);
-    enqueue_work_pointer_with_tags2_7(t);
+    Enemy_AddToHittableList(t);
     Enemy_RunKnockbacks(t, D_006DA968, dog->slots);
     Enemy_SendChangedMessage(t, t->tellOthers);
 }
@@ -118,7 +118,7 @@ void func_0058B640(Thing *t) {
     if (t->skipRootMotion == 0) {
         Char_RotatedDisplacement((DrawObjFull *)t);
     }
-    enqueue_work_pointer_with_tags2_7(t);
+    Enemy_AddToHittableList(t);
     Enemy_RunKnockbacks(t, D_00718718, dog->slots);
     if (t->posture != 0) {
         t->moveFlags |= 4; /* for this frame: nothing can hit it */
@@ -185,7 +185,7 @@ void Dog_FallDownStepF2(Thing *t) {
    File 2 only. */
 void Dog_ChooseByDistance(Thing *t) {
     if (t->targetDist < 200.0f) {
-        choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
+        Dog_ChooseNextAction(t);
     } else {
         t->prevAct[0] = t->act[0];
         t->prevAct[1] = t->act[1];

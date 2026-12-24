@@ -214,8 +214,11 @@ u8 Leechman_ChooseItemOrPlayer(Thing *t) {
 
    Games: File 1 only.
    Versions: Japanese. */
-/* match: the first test compares a signed byte with 0xFF, which is never true, and the range is tested as separate
-   ends; the three failures share one "return 0". The original is laid out this way. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the first test compares a
+   signed byte with 0xFF, which is never true, and the range is tested as separate ends; the three failures share one
+   "return 0". The original is laid out this way.
+   Games: File 1 only.
+   Versions: Japanese. */
 s8 Leechman_GetRememberedPlayer(Thing *t) {
     s8 slot = FIELD(t, s8, 0xD32); /* the player it remembers (-1: nobody) */
     DrawObjFull *p; /* that player */
@@ -241,7 +244,7 @@ s8 Leechman_GetRememberedPlayer(Thing *t) {
 
    Games: File 1 only.
    Versions: Japanese. */
-s32 Room_RemoveFirstResource3200(void *room) {
+s32 Room_RemoveLeechmanItem(void *room) {
     u8 id = ItemSlot_FindUnownedFlagged(room, 0x3200); /* the item found, or 0 */
 
     if (id != 0) {

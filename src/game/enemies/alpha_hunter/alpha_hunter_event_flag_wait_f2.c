@@ -15,8 +15,10 @@ void AlphaHunter_StartIdleOrRoam(ActorM *a);
 void Enemy_SendChangedMessage(ActorM *a, s32 flag);
 s8 Actor_AdvanceMotionTracks(void *a, f32 speed);
 
-/* Whether flag `bit` of a word is set. match: passing the table word through a parameter keeps the operand order.
-   File 2 only. */
+/* Whether flag `bit` of a word is set. Written this way so it rebuilds the original exactly; the game plays the
+   same. match: passing the table word through a parameter keeps the operand order. File 2 only.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline s32 IsBitSet(u32 word, s32 bit) {
     return word & (1 << bit);
 }
@@ -70,7 +72,7 @@ void AlphaHunter_WaitForEventFlag(ActorM *a) {
 
 /* Waits for its enemy set to trigger and its start delay to expire, rises upward while playing
    motion 4, leaps forward along its facing direction, and lands with motion 5.
-   File 2 also hides it while it waits out the delay, and lands with no blend.
+   File 2 also hides it while it waits out the delay, and lands with no blend (straight into the new pose).
    File 2 only. */
 void AlphaHunter_RiseAndDropIn(Thing *t) {
     Vec3 step = D_006DAF18;

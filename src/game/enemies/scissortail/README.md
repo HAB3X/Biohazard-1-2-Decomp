@@ -19,6 +19,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Scissortail_DropInOnTarget` | Waits hidden until this machine owns the room and selects a target, then drops to the floor in motion 0x2C, plays landing motion 0x15, and chooses its next ... |
 | `Scissortail_LeapInAndLand` | Enters at full health in motion 0x14 while advancing forward, snaps to floorY for landing motion 0x15, clears its set's respawn byte, and picks a target ... |
 | `Scissortail_ClingToWall` | In action 5, step 0, probes forward for a climbable wall (flag 0x100001), aligns the scissortail's pose and quaternion to that surface, caches the hit point ... |
+| `Scissortail_BitSet` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Scissortail_CheckRoom12Gate` | Probes forward type-C triggers in scenario 1, room 0x12 and latches probeActive from gWorldState.flagBanks[6] |
 | `Scissortail_PitchToSlope` | Pitches rot[0] to match the floor slope ahead while walking on the ground |
 | `Scissortail_ChooseTargetAction` | Chooses floor or wall attack/approach step from target range and bearing |
@@ -143,6 +144,7 @@ Drafts that do not match the game yet: `Char_FindAimTarget`.
 | Function | What it does |
 |---|---|
 | `start_surface_turn` | Remembers what the scissortail was doing and starts turning onto another surface, at the given sub-step |
+| `Scissortail_FollowSurfaceEdge` | Written this way so it rebuilds the original exactly; the game plays the same |
 
 ### [scissortail_init_hit_and_walls.c](scissortail_init_hit_and_walls.c)
 
@@ -151,7 +153,7 @@ Drafts that do not match the game yet: `Char_FindAimTarget`.
 | `Scissortail_Init` | Action 0: sets a scissortail up |
 | `Scissortail_TakeHit` | Answers a hit on a scissortail |
 | `Scissortail_PickStepVariantF2` | Picks the variant (act[3]) of the action and step the scissortail is starting |
-| `Scissortail_CanStepSideways` | Tests whether the scissortail can step sideways along the surface it clings to |
+| `Scissortail_CannotStepSideways` | Tests whether the scissortail cannot step sideways along the surface it clings to, and if so turns it away |
 
 ### [scissortail_leap_and_grab.c](scissortail_leap_and_grab.c)
 

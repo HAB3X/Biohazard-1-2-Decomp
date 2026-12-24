@@ -51,8 +51,10 @@ void Enemy_SaveOldActionAndEnd(ActorF2 *a);
 s32 Zombie_IsDeadAndFlaggedB(ActorF2 *a);
 void func_00687210(ActorF2 *a, s32 x, s32 y);
 
-/* match: an identity inline, for the operand order of one address sum.
-   File 2 only. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: an identity inline, for the
+   operand order of one address sum. File 2 only.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline s32 IdS32(s32 v) {
     return v;
 }
@@ -1123,7 +1125,8 @@ void Zombie_ChooseIdleOrPatrol(ActorF2 *a) {
         ((ActorAltF2 *)a)->unkBB8 = 0xA;
     }
     a->act[0] = ZOMBIE_ACT_MOVE;
-    /* match: through the member the compiler reuses the stored value; the original reads it back. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: through the member the
+       compiler reuses the stored value; the original reads it back. */
     a->act[1] = *(u8 *)((s32)a + 0xBB8);
     Zombie_SetWait(a);
     Enemy_SetEventCode(a, 0);
@@ -1150,7 +1153,8 @@ void Zombie_ChooseStepByProbe(ActorF2 *a) {
         ((ActorAltF2 *)a)->unkBB8 = 0xA;
     }
     a->act[0] = ZOMBIE_ACT_MOVE;
-    /* match: through the member the compiler reuses the stored value; the original reads it back. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: through the member the
+       compiler reuses the stored value; the original reads it back. */
     a->act[1] = *(u8 *)((s32)a + 0xBB8);
     Zombie_SetWait(a);
     Enemy_SetEventCode(a, 0);
@@ -1183,7 +1187,9 @@ void Zombie_ChooseIdleStep(ActorF2 *a) {
         ((ActorAltF2 *)a)->unkBB8 = 0;
     }
     a->act[0] = ZOMBIE_ACT_MOVE;
-    a->act[1] = *(u8 *)&a->unkBB8; /* match: the member unkBB8 of the other view adds four instructions */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the member unkBB8 of the
+       other view adds four instructions. */
+    a->act[1] = *(u8 *)&a->unkBB8;
     Zombie_SetWait(a);
     Enemy_SetEventCode(a, 0);
 }
@@ -1201,7 +1207,8 @@ void Zombie_ChooseReachStep(ActorF2 *a) {
         a->unkBFD = a->act[1];
         a->act[2] = 0;
         a->act[3] = 0;
-        /* match: integer sum with an identity inline, for the original's operand order */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: integer sum with an
+           identity inline, for the original's operand order */
         if (*(s16 *)(a->targetIndex * 2 + (a->unkC42 * 0x14 + IdS32((s32)a)) + 0xC00) < 0xFA0) {
             Enemy_EnterAction(a, 1, 0x19);
             return;

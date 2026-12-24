@@ -19,8 +19,9 @@ typedef struct {
 } GiantBee;
 
 
-/* match: the original leaves a second pointer in a1 when it calls flvecRotY, so this file declares it with one more
-   argument and keeps its own declarations of the maths functions instead of including vu0.h. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original leaves a second
+   pointer in a1 when it calls flvecRotY, so this file declares it with one more argument and keeps its own
+   declarations of the maths functions instead of including vu0.h. */
 void flvecRotY(f32 angle, f32 *dst, f32 *src);
 
 /* Returns v; only there for the order in which the caller loads it.
@@ -64,7 +65,8 @@ void GiantBee_Bob(Thing *t, s8 mode, s8 idx) {
         bee->bobTimer = D_0023B080[idx] / 2;
         return;
     }
-    /* match: Identity_F32 makes the load of bobAccel come first; a plain sum loads bobSpeed first. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: Identity_F32 makes the
+       load of bobAccel come first; a plain sum loads bobSpeed first. */
     vel = bee->bobSpeed + Identity_F32(bee->bobAccel);
     bee->bobSpeed = vel;
     t->pos[1] += vel;

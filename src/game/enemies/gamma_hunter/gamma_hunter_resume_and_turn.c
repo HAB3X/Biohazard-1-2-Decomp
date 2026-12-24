@@ -130,7 +130,7 @@ void GammaHunter_SideStepTurnStep(DrawObjFull *o) {
         if (--o->timer1 < 0 || (((Thing *)o)->targetAngle < 0x800 && ((Thing *)o)->targetAngle > -0x800)) {
             GammaHunter_StartAction(o, 1, o->act[3]);
         } else {
-            o->unk92 += S16_ClampAbs(((Thing *)o)->targetAngle, ((Thing *)o)->turnStep);
+            o->rot[1] += S16_ClampAbs(((Thing *)o)->targetAngle, ((Thing *)o)->turnStep);
         }
         Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         break;

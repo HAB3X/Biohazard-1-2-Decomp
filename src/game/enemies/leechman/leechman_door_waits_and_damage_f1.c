@@ -35,8 +35,8 @@ typedef struct {
     u8 padD24[0xD2E - 0xD24];
     s16 unkD2E; /* frames spent waiting or chasing in this room */
 } RoomPointView;
-/* match: the angle is handed over as a signed 16-bit number, so that Leechman_StrikeDoor reads the heading as a signed
-   number, as the original does. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the angle is handed over as
+   a signed 16-bit number, so that Leechman_StrikeDoor reads the heading as a signed number, as the original does. */
 s32 probe_rotated_offset_against_grid(u8 *o, f32 *off, s16 ang, f32 *hit, f32 *normal);
 
 

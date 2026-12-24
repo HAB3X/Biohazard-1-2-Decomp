@@ -80,7 +80,7 @@ void Game_ClearAllSubsystems(void) {
     Char_ClearPlayerTable();
     NpcPool_Clear();
     Enemy_EmptyPool();
-    reset_pool_of_64_records();
+    ItemActor_ResetPool();
     Shot_ResetPool();
     SoundSlot_ResetPool();
     Zone_ResetPool();

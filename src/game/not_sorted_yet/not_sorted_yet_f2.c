@@ -361,7 +361,8 @@ void f2_func_005521B0(void) {
 /* Shows the character in the first step of its action.
    File 2 only. */
 void Char_ShowAtActionStart(DrawObjFull *o) {
-    /* match: a one-case switch gives the original's beq-over-jump layout; an if gives a short branch. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch gives
+       the original's beq-over-jump layout; an if gives a short branch. */
     switch (o->act[0]) {
     case 0:
         o->act[0]++;
@@ -482,7 +483,7 @@ void Char_StepComputerRun(DrawObjFull *o) {
             if (o->flags & 2) {
                 o->status |= 0xC0;
                 Char_DropHeldItems(o, 0); /* drop what it holds */
-                o->motionKind = 0xA0; /* what others see it doing: "dying" */
+                o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
                 o->act[0] = 4;
                 o->act[1] = 1;
                 o->act[2] = 0;
@@ -490,7 +491,7 @@ void Char_StepComputerRun(DrawObjFull *o) {
                 Char_SaveStart(o); /* remember where it stands as this begins */
             } else {
                 Char_DropHeldItems(o, 0); /* drop what it holds */
-                o->motionKind = 0xA0; /* what others see it doing: "dying" */
+                o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
                 o->act[0] = 4;
                 o->act[1] = 0;
                 o->act[2] = 0;
@@ -905,9 +906,9 @@ void Char_RemoveFromPlayA(DrawObjFull *o) {
     case 0:
         o->act[2]++; /* on to the next piece */
         o->visible = 0; /* not drawn */
-        o->motionKind = 0xA0; /* what others see it doing: "dying" */
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->status |= 0x400140;
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         o->hp = 0; /* no health left */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->unk4E4[0] = 0;
@@ -941,9 +942,9 @@ void Char_RemoveFromPlayB(DrawObjFull *o) {
     case 0:
         o->act[2]++; /* on to the next piece */
         o->visible = 0; /* not drawn */
-        o->motionKind = 0xA0; /* what others see it doing: "dying" */
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->status |= 0x400140;
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         o->hp = 0; /* no health left */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->unk4E4[0] = 0;
@@ -978,9 +979,9 @@ void Char_RemoveFromPlayQuietly(DrawObjFull *t) {
     case 0:
         t->act[2]++; /* on to the next piece */
         t->visible = 0; /* not drawn */
-        t->motionKind = 0xA0; /* what others see it doing: "dying" */
+        t->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         t->status |= 0x400140;
-        t->unk_D10 = 1; /* 1 while a special animation is being started */
+        t->startingMotion = 1; /* 1 while a special animation is being started */
         t->hp = 0; /* no health left */
         Char_SaveStart(t); /* remember where it stands as this begins */
         t->unk4E4[0] = 0;
@@ -1010,9 +1011,9 @@ void Char_RemoveFromPlayC(DrawObjFull *o) {
     case 0:
         o->act[2]++; /* on to the next piece */
         o->visible = 0; /* not drawn */
-        o->motionKind = 0xA0; /* what others see it doing: "dying" */
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->status |= 0x400140;
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         o->hp = 0; /* no health left */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->unk4E4[0] = 0;

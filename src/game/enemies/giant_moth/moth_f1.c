@@ -94,8 +94,8 @@ void Moth_Update(Enemy *t) {
     t->tellOthers = 0;
     Enemy_UpdateTargetRelation((DrawObjFull *)t, t->target); /* how far away its target is and in which direction */
     Enemy_DecayKnockDown(t); /* the count of hits towards a knock-down runs down a little */
-    /* It has a hit to answer (unk13F). If answering it started a new step, set that step's timers and tell the others.
-       */
+    /* A shot or blow landed on it this frame (unk13F is not 0). If answering it started a new step, set that step's
+       timers and tell the others. */
     if (t->unk13F != 0 && Moth_TakeHit(t) != 0) {
         Moth_StartTimers(t);
         Enemy_SendChangedMessage(t, 2);
@@ -107,7 +107,8 @@ void Moth_Update(Enemy *t) {
     t->postureQuat = *D_006F4CA4[0]->unk0;
     t->quat = t->postureQuat;
     t->prevQuat = t->quat;
-    D_006D8B60[t->act[0]](t); /* run the function of its action, picked from a list by act[0] */
+    /* Run the function of its action, the one for the action it is in (act[0]), from its list of actions. */
+    D_006D8B60[t->act[0]](t);
     /* Unless the step said no, move the moth by what its motion asks. */
     if (t->skipRootMotion == 0) {
         Char_RotatedDisplacement((DrawObjFull *)t);
@@ -122,7 +123,7 @@ void Moth_Update(Enemy *t) {
         t->enemyFlags &= ~0x200;
     }
     Moth_EmitEffectAndShot(t); /* now and then: an effect, a shot from bone 3 and a sound */
-    enqueue_work_pointer_with_tags2_7(t); /* queue it for this frame's later work on enemies */
+    Enemy_AddToHittableList(t); /* put it on this frame's list of things that can be hit */
     Enemy_RunKnockbacks((DrawObjFull *)t, D_006D8B50, moth->slots); /* any knock-back that is under way */
     Enemy_SendChangedMessage(t, t->tellOthers); /* (online) send what was noted in tellOthers */
 }
@@ -205,7 +206,8 @@ void Moth_Init(Enemy *t) {
     t->tellOthers = 1; /* (online) tell the others it has been set up */
 }
 
-/* Action 1, moving about: works out how well the moth knows each player, then runs the step.
+/* Action 1, moving about: updates how interested the moth is in each player (how near they are and whether it can see
+   them), then runs the step it is in.
 
    When the game runs it: once a frame while the moth is in action 1.
    In: t, the moth. Out: nothing.
@@ -213,9 +215,10 @@ void Moth_Init(Enemy *t) {
    Games: File 1 only.
    Versions: Japanese. */
 void Moth_Move(Enemy *t) {
-    /* How far and how wide it sees come from its own record; 0x16 is the bone it looks from. */
+    /* How far and how wide it sees come from its own record; it looks from bone 0x16 of its skeleton (which body
+       part that is is not known yet). */
     Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0x16);
-    D_006D8B80[t->act[1]](t); /* the step's function, picked from a list by act[1] */
+    D_006D8B80[t->act[1]](t); /* the step's function, the one for the step it is in (act[1]), from its list of steps */
 }
 
 /* Action 1, step 0: the moth rests on its wall.
@@ -249,8 +252,8 @@ void Moth_Idle(Enemy *t) {
         Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        /* Piece 1: play the motion. Each time it comes round (answer 2), count the wait down; when it is over, change
-           action (from idle this starts "leave the wall"). */
+        /* Piece 1: play the motion. Each time it comes round (the answer 2: the animation has looped), count the
+           wait down; when it is over, change action (from idle this starts "leave the wall"). */
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             if (--t->timer1 < 0) {
                 Moth_ChangeAction(t);
@@ -289,11 +292,13 @@ void Moth_LeaveWall(Enemy *t) {
         Moth_SideStep(t, 0);
         break;
     case 1:
-        /* Piece 1: play the motion. When it ends (answer 1): turn half a turn (0x8000), so it faces away from the wall;
-           it is now in the air; start the flying motion (5) with no blend; go to step 2. */
+        /* Piece 1: play the motion. When it ends (the answer 1: the animation has ended): turn half a turn (0x8000),
+           so it faces away from the wall; it is now in the air; start the flying motion (5) with no blend (straight
+           into the new pose); go to step 2. */
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
-            /* match: written as "a = a + 0x8000". Written with "+=" the compiler builds an add of -0x8000, which is not
-               what the original has. */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: written as "a =
+               a + 0x8000". Written with "+=" the compiler builds an add of -0x8000, which is not what the original
+               has. */
             t->rot[1] = t->rot[1] + 0x8000;
             t->posture = 1;
             Moth_KeepMotion(t, 5);
@@ -341,7 +346,7 @@ void Moth_FlyAndPerch(Thing *t) {
         t->timer2 = 0;
         t->timer1 = 60 / (s32)gFrameStep;
         moth->flyFlags = 0;
-        /* fallthrough */
+        /* no break: the next piece runs at once, in the same frame */
     case 1:
         /* Piece 1. When the up/down timer runs out, choose again. The floor's height is fixed at -1200 in the pit room
            (scenario 0x23, room 0x18). */
@@ -446,8 +451,8 @@ void Moth_FlyAndPerch(Thing *t) {
         }
         break;
     case 2:
-        /* Piece 2: landing. It has the on-the-wall shape and sphere. When the landing motion ends (answer 1), walls
-           stop being solid for it this frame and it goes back to resting (step 0). */
+        /* Piece 2: landing. It has the on-the-wall shape and sphere. When the landing motion ends (the answer 1: the
+           animation has ended), walls stop being solid for it this frame and it goes back to resting (step 0). */
         t->hitShape = D_0023AB5C[0];
         t->postureQuat = *D_006F4CA4[0]->unk4;
         *(Vec4f *)t->sphere = t->postureQuat;
@@ -557,7 +562,7 @@ void Moth_SwoopAcrossPit(Thing *t) {
             Moth_SetAction(t, 1, 2);
             return;
         }
-        t->timer2 = best; /* remember the point (timer2 is used as a plain note here) */
+        t->timer2 = best; /* remember the point (timer2 is not counting down here: it only holds the point's number) */
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         break;
     case 1:
@@ -605,8 +610,9 @@ void Moth_SwoopAcrossPit(Thing *t) {
         t->noHitTimer = NO_HIT_FOREVER;
         t->act[2]++;
         t->skipRootMotion = 1;
-        /* The dive's speed: towards the target at 18 units a frame on the flat (kept in the moth's wallNormal, which is
-           free while it flies), and a pull of 9 units a frame downwards added each frame. */
+        /* The dive's speed: towards the target at 18 units a frame on the flat (kept in wallNormal: that field holds
+           the wall's direction while it sits on a wall, and is not needed in flight), and a pull of 9 units a frame
+           downwards added each frame. */
         goal[0] = D_006D8BA0[t->timer2].x;
         goal[1] = -1200.0f;
         goal[2] = D_006D8BA0[t->timer2].z;
@@ -620,7 +626,7 @@ void Moth_SwoopAcrossPit(Thing *t) {
         t->accel[0] = 0.0f;
         t->accel[2] = 0.0f;
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
-        /* fallthrough */
+        /* no break: the next piece runs at once, in the same frame */
     case 4:
         /* No "break" above: straight on into piece 4. Each frame: move by the speed, add the pull to the speed, and tip
            the nose down a little more (0x400 a frame, to at most 0x2000, an eighth of a turn). */
@@ -826,7 +832,8 @@ void Moth_DiveAttack(Thing *t) {
 void Moth_Hurt(Enemy *t) {
     /* bit 0x10 in its record in the room's list of enemies: on while it is being hurt */
     gEnemySets[t->set].dead |= 0x10;
-    jtbl_006D8C20[t->act[1]](t); /* the step's function, picked from a list by act[1] */
+    /* The step's function, the one for the step it is in (act[1]), from its list of steps. */
+    jtbl_006D8C20[t->act[1]](t);
 }
 
 /* Action 3, step 0: a light hit while on the wall.
@@ -935,8 +942,7 @@ void Moth_KnockedOffWall(Enemy *t) {
         }
         break;
     case 3:
-        /* Piece 3: when the drop ends: half a turn, in the air, flying. (The half turn is written 0x7FFF + 1 here; it
-           is the same amount as 0x8000.) */
+        /* Piece 3: when the drop ends: half a turn, in the air, flying. (0x7FFF + 1 is 0x8000, half a turn.) */
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             t->rot[1] = t->rot[1] + 0x7FFF + 1;
             t->posture = 1;
@@ -1130,7 +1136,7 @@ void Moth_DieInAir(Thing *t) {
         break;
     case 1:
         /* Piece 1. A wall within 300 units ahead: work out the point 300 units out from the wall and start turning
-           towards it, 0x200 a tick, for 4 ticks. */
+           towards it, 0x200 a frame (about 3 degrees), for 4 frames. */
         if (Moth_ProbeWall(t, wallNormal, wallHit, 0, 300.0f) != 0) {
             func_3405D0(away, wallNormal, 300.0f);
             Vec3_Add(away, away, wallHit);
@@ -1389,7 +1395,9 @@ void Moth_Gone(Enemy *t) {
    Versions: Japanese. */
 void Moth_Hide(Enemy *t) {
     t->visible = 0; /* not drawn */
-    t->moveFlags = 0x1F; /* all five movement flags: among them, walls do not stop it and nothing can hit it */
+    /* All five movement flags (walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its
+       animation does, flag 0x10): among them, walls do not stop it and nothing can hit it. */
+    t->moveFlags = 0x1F;
     t->noHitTimer = NO_HIT_FOREVER;
     t->noFloor = 1; /* it is not put on the floor */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
@@ -1467,8 +1475,8 @@ void Moth_ChooseAction(Enemy *t) {
             t->act[1] = 2;
         }
     } else {
-        /* The response test looks at the target within 400 units and a view of 0x2AA8 (60 degrees) each side; 0x16 is
-           the bone it looks from. */
+        /* The response test looks at the target within 400 units and a view of 0x2AA8 (60 degrees) each side; it
+           looks from bone 0x16 of its skeleton (which body part that is is not known yet). */
         code = (s8)select_interaction_response_code_from_actor_policy_and_contact_candidate(t, 0x2AA8, 0x16, 400.0f);
         switch (code) {
         case 1:
@@ -1533,11 +1541,12 @@ void Moth_SetAction(Enemy *t, s32 act, s32 step) {
 
    Games: File 1 only.
    Versions: Japanese. */
-static void Moth_Unused(Enemy *t) {
+static void Moth_CheckStepDoesNothing(Enemy *t) {
     if (t->target != NULL) {
         if (t->act[0] == 1) {
-            /* match: the look is written as a "switch" with one case that only returns. Written any other way, the
-               compiler does not build the original code. */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: the look is
+               written as a "switch" with one case that only returns. Written any other way, the compiler does not
+               build the original code. */
             switch (t->act[2]) {
             case 0:
                 return;
@@ -1575,14 +1584,14 @@ void Moth_StartTimers(Enemy *t) {
     case 4:
         break;
     }
-    Moth_Unused(t); /* the leftover look that does nothing */
+    Moth_CheckStepDoesNothing(t); /* the leftover look that does nothing */
 }
 
 
 /* The moth has been hit: works out the damage and what it does about it.
 
-   What the player sees: your shot or blow lands on the moth: a burst of effect, and the moth flinches, is knocked
-   about, or starts to die.
+   What the player sees: your shot or blow lands on the moth: a burst of effect 82 (what it looks like is not known
+   yet), and the moth flinches, is knocked about, or starts to die.
    When the game runs it: from Moth_Update, in any frame in which the moth has a hit to answer.
    In: t, the moth. Out: always 1 (a new step may have started). The moth's health, action and step are changed.
 
@@ -1592,7 +1601,8 @@ void Moth_StartTimers(Enemy *t) {
       already hurt (action 3)     a death step if the hit killed it, else a knock-back
       gone (action 4)             the same
       anything else               a hurt step, or a death step
-   When the hit kills it, its record in the room's list is marked dead and event flag 0x4F is raised.
+   When the hit kills it, its record in the room's list is marked dead and event flag 0x4F is raised (what the scenario
+   does with it is not known yet).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1603,8 +1613,8 @@ s32 Moth_TakeHit(Thing *t) {
 
     attacker = Enemy_FindAttacker(t); /* find who did it, and note them as the last to do something to the moth */
     t->partner = attacker;
-    /* The moth was holding on to someone (grabAnswer 1): let go, and tell a player or computer-run person (answer 6)
-       that the hold is over. */
+    /* The moth was holding on to someone (grabAnswer 1: it holds someone): let go, and tell a player or computer-run
+       person (answer 6) that the hold is over. */
     if (t->grabAnswer == 1) {
         t->grabAnswer = 0;
         if (attacker != NULL && (attacker->type == ACTOR_TYPE_PLAYER || attacker->type == ACTOR_TYPE_NPC)) {
@@ -1629,7 +1639,8 @@ s32 Moth_TakeHit(Thing *t) {
     if (t->damage > 0) {
         Player_ClearFrameCounterD2C((DrawObjFull *)attacker);
     }
-    /* Take the damage off (100 is the full share). An answer of 2 is treated as "it lives". */
+    /* Take the damage off: 100 is the share of the hit's damage it takes (all of it). The call answers 1 when the
+       moth dies; any other answer, 2 included, is "it lives". */
     res = (u8)Enemy_ApplyHitDamage(t, attacker, 100);
     if (res == 2) {
         res = 0;
@@ -1764,7 +1775,7 @@ void Moth_SetMotion(Thing *t, s32 motion) {
     }
 }
 
-/* Starts a motion with no blend; if it is playing already, moves it on one frame instead.
+/* Starts a motion with no blend (straight into the new pose); if it is playing already, moves it on one frame instead.
 
    In: t, the moth; motion, the motion's number. Out: nothing.
    How it differs from Moth_SetMotion above: never a blend, and a motion that is already playing is moved on.
@@ -1781,7 +1792,7 @@ void Moth_KeepMotion(Thing *t, s32 motion) {
 
 /* Which reeling motion the moth plays for a hit in the air.
 
-   In: t, the moth. Its hit record decides.
+   In: t, the moth. How it was hit (hitStrength, hitMotion) decides.
    Out: the motion's number.
 
    How it is worked out: a base number plus the side the attacker is on.
@@ -1918,7 +1929,7 @@ s32 Moth_ProbeWall(Thing *t, f32 *normalOut, f32 *hitOut, s16 yawOffset, f32 rea
    In: t, the moth. Out: nothing; the moth is put back 20 units inside if this frame's move crossed a wall.
 
    This function is a draft: it does the right thing, but the compiler does not yet build the original bytes from it
-   (the line below says how it differs), so the build uses the original's own code for it.
+   (the note just above the function says how it differs), so the build uses the original's own code for it.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1979,8 +1990,8 @@ void Moth_StayOutsideWalls(Thing *t) {
 
 /* Now and then the moth lets off an effect and a shot.
 
-   What the player sees: at intervals a burst of effect comes off the moth, with a sound; the shot it fires can harm
-   whoever it reaches.
+   What the player sees: at intervals a burst of effect comes off the moth (what it looks like is not known yet), with a
+   sound; the shot it fires can harm whoever it reaches.
    When the game runs it: once a frame, from Moth_Update.
    In: t, the moth. Out: nothing.
 
@@ -2013,8 +2024,8 @@ void Moth_EmitEffectAndShot(Thing *t) {
     default:
         return;
     }
-    /* Count down; at zero, start the count again and let off: the effect, a shot from bone 3 (kind 5) along the way the
-       moth faces, and sound 8. */
+    /* Count down; at zero, start the count again and let off: the effect, a shot of kind 5 (it can harm a player who
+       touches it) from bone 3 along the way the moth faces, and sound 8. */
     if (--moth->effectTimer <= 0) {
         moth->effectTimer = timer;
         Effect_Spawn82Cluster((DrawObjFull *)t, mode);

@@ -53,7 +53,7 @@ s32 Crow_CheckSavedPose(DrawObjFull *o) {
         }
         Vec3_Sub(v->toTarget, v->savedPos, o->pos);
         dist = flvecCalcLength(v->toTarget);
-        v->turnError = v->savedYaw - o->unk92;
+        v->turnError = v->savedYaw - o->rot[1];
         if (dist >= 500.0f) {
             return 0;
         }

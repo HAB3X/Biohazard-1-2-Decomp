@@ -30,7 +30,8 @@ typedef struct SetId {
     s32 id; /* 0x00 */
     u8 rest[0x8C - 4];
 } SetId;
-/* match: the jump table is found by the addresses the C does not name, so this one is named. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the jump table is found by
+   the addresses the C does not name, so this one is named. */
 extern SetId D_0036010C[];
 
 /* Applies one cutscene command to an actor: 0 places and turns it, 1 sets its animation and size, 2 its aim, 3 binds a

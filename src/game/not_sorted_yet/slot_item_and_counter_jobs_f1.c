@@ -197,7 +197,8 @@ void Job_PutFlagsByItemCountAndPair(Job *j) {
                     here[PLAYERS[i].character] = 1;
                 }
             }
-            /* match: the original reads the character through its own symbol at gPlayers[0].character. */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: the original
+               reads the character through its own symbol at gPlayers[0].character. */
             if (is_session_offline() == 1) {
                 who = D_00477968[0][0];
             } else {

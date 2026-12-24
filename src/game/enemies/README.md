@@ -10,35 +10,35 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Folder | What it is | Functions in C |
 |---|---|---|
-| [alpha_hunter/](alpha_hunter) | Alpha hunter, MA-124 (type 22) | 122 |
-| [caterpillar/](caterpillar) | Giant caterpillar (type 10) | 78 |
+| [alpha_hunter/](alpha_hunter) | Alpha hunter, MA-124 (type 22) | 124 |
+| [caterpillar/](caterpillar) | Giant caterpillar (type 10) | 81 |
 | [cocoon/](cocoon) | Moth cocoon holding a victim (type 38) | 9 |
 | [common/](common) | What enemies share: distances, picking a target, getting up again | 61 |
 | [common_update/](common_update) | Turning, timers and which machine runs an enemy online | 128 |
-| [crow/](crow) | Crow (type 5) | 87 |
+| [crow/](crow) | Crow (type 5) | 90 |
 | [crowd/](crowd) | Flat zombies that fill out crowds (type 17) | 3 |
-| [dog/](dog) | Cerberus, the zombie dog (type 2) | 93 |
-| [g_mutant/](g_mutant) | G-Mutant (type 29) | 68 |
-| [gamma_hunter/](gamma_hunter) | Gamma hunter (type 23) | 59 |
+| [dog/](dog) | Cerberus, the zombie dog (type 2) | 97 |
+| [g_mutant/](g_mutant) | G-Mutant (type 29) | 72 |
+| [gamma_hunter/](gamma_hunter) | Gamma hunter (type 23) | 61 |
 | [giant_bee/](giant_bee) | Giant bee (type 6) | 112 |
 | [giant_moth/](giant_moth) | Giant moth (type 9) | 36 |
 | [giant_spider/](giant_spider) | Giant spider (type 7) | 90 |
-| [leechman/](leechman) | Leechman (type 27) | 63 |
-| [licker/](licker) | Licker (type 0) | 130 |
+| [leechman/](leechman) | Leechman (type 27) | 65 |
+| [licker/](licker) | Licker (type 0) | 132 |
 | [neptune_shark/](neptune_shark) | Mutant shark Neptune (type 26) | 22 |
 | [placement/](placement) | Placing the room's enemies, and running them every frame | 22 |
 | [queen_leech/](queen_leech) | Queen leech (type 19) | 42 |
 | [regis_licker/](regis_licker) | Regis Licker (type 20) | 42 |
 | [rusted_rods/](rusted_rods) | Cluster of rusted steel rods (type 56) | 14 |
-| [scissortail/](scissortail) | Scissortail (type 36) | 86 |
-| [severed_arms/](severed_arms) | Pair of severed arms (type 59) | 39 |
+| [scissortail/](scissortail) | Scissortail (type 36) | 88 |
+| [severed_arms/](severed_arms) | Pair of severed arms (type 59) | 40 |
 | [targeting/](targeting) | Angles, distances and choosing who to attack | 43 |
 | [tentacle_tip/](tentacle_tip) | Severed tentacle tip (type 55) | 57 |
-| [thanatos/](thanatos) | Thanatos Tyrant (type 43) | 60 |
-| [type_30/](type_30) | Enemy type 30, not identified | 63 |
+| [thanatos/](thanatos) | Thanatos Tyrant (type 43) | 64 |
+| [type_30/](type_30) | Enemy type 30, not identified | 64 |
 | [type_58/](type_58) | Enemy type 58, not identified | 17 |
 | [type_60/](type_60) | Enemy type 60, not identified | 13 |
-| [zombie/](zombie) | Zombie (type 1) | 637 |
+| [zombie/](zombie) | Zombie (type 1) | 644 |
 
 ## Files here
 

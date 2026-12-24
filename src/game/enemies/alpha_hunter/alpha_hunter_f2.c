@@ -692,7 +692,7 @@ void AlphaHunter_GetUpPosture1F2(ActorD *a) {
 
 /* Action 4, step 4. Dead: lies still, fades out and is hidden. Once its set's timer is off and there is a place for
    it to come back, it goes there with full health and starts action 10.
-   File 2 starts the motion with no blend while timer0 runs.
+   File 2 starts the motion with no blend (straight into the new pose) while timer0 runs.
    File 2 only. */
 void AlphaHunter_FadeOutAndRelocate(Thing *t) {
     RelocRecord *record;
@@ -708,7 +708,7 @@ void AlphaHunter_FadeOutAndRelocate(Thing *t) {
         t->timer1 = 0x14;
         Enemy_ForgetTargets(t);
 #ifdef VERSION_F2
-        /* File 2 starts the motion with no blend while timer0 runs. */
+        /* File 2 starts the motion with no blend (straight into the new pose) while timer0 runs. */
         if (t->posture == 1) {
             if (t->timer0 == 0) {
                 AlphaHunter_ChangeMotionF2(t, 0xE);
@@ -859,7 +859,8 @@ void AlphaHunter_ResetStep(ActorD *a) {
         a->unkBB8.byte[3] = 0;
         a->visible = 0; /* not drawn */
         gEnemySets[a->set].unk23[1] = gEnemySets[a->set].unk43[0];
-        /* match: the members of gEnemySets (unk3B[3], unk41) give one different instruction here. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the members of
+           gEnemySets (unk3B[3], unk41) give one different instruction here. */
         off = a->set * 0x60;
         *(s16 *)&D_0071A06E[off] = gEnemySetsStartDelay[off] % 8;
         AlphaHunter_ChangeMotionNoBlendF2(a, 0);

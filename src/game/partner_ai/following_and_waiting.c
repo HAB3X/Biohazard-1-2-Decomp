@@ -154,7 +154,7 @@ s32 run_flag8_reference_nav_goal(DrawObjFull *obj) {
         if (Partner_ServiceInventoryEvents(obj)) {
             return 1;
         }
-        /* fallthrough */
+        /* no break: the next piece runs at once, in the same frame */
     case 1:
         if (obj->room != p->room) {
             break;
@@ -176,7 +176,7 @@ s32 run_flag8_reference_nav_goal(DrawObjFull *obj) {
         }
         Partner_SetAction(obj, 2);
         obj->thinkStep[0]++;
-        /* fallthrough */
+        /* no break: the next piece runs at once, in the same frame */
     case 2:
         obj->navResult = advance_single_actor_navigation(obj);
         if (obj->navResult < 0) {

@@ -382,9 +382,10 @@ void Leechman_TakeItemStep(Thing *t) {
     case 0:
         t->act[2]++; /* on to the next piece */
         Leechman_PlayMotion(t, 0x25, 0.0f);
-        /* Find the nearest item again and note it as "pickup". match: this first write to "pickup" goes through its
-           place in memory, not its name. With the name, the compiler shares the address with the read on the next line
-           and builds different code. */
+        /* Find the nearest item again and note it as "pickup". Written this way so it rebuilds the original exactly;
+           the game plays the same. match: this first write to "pickup" goes through its place in memory, not its
+           name. With the name, the compiler shares the address with the read on the next line and builds different
+           code. */
         *(u8 *)((s32)t + VER(0xC38, 0xC56)) = ItemActor_FindNearestToPos(t->pos, &FIELD(t, f32, VER(0xD00, 0xD18)));
         /* remove that item from the game and tell the other players' machines */
         ItemSlot_FreeType3200AndSendOp4(t->pickup);
@@ -467,7 +468,7 @@ void Leechman_WalkToPoint(Thing *t) {
     }
 }
 
-/* Action 2, attacking: runs the step, picked from a list by act[1].
+/* Action 2, attacking: runs the step, the one for the step it is in (act[1]), from its list of steps.
 
    When the game runs it: once a frame while the Leech Man is in action 2.
    In: t, the Leech Man. Out: nothing.
@@ -540,7 +541,7 @@ void Leechman_SwipeTarget(Thing *t) {
     }
 }
 
-/* Action 3, hurt: runs the step, picked from a list by act[1].
+/* Action 3, hurt: runs the step, the one for the step it is in (act[1]), from its list of steps.
 
    When the game runs it: once a frame while the Leech Man is in action 3.
    In: t, the Leech Man. Out: nothing.
@@ -584,7 +585,7 @@ void Leechman_Flinch(Thing *t) {
     }
 }
 
-/* Action 4, down: runs the step, picked from a list by act[1].
+/* Action 4, down: runs the step, the one for the step it is in (act[1]), from its list of steps.
 
    When the game runs it: once a frame while the Leech Man is in action 4.
    In: t, the Leech Man. Out: nothing.
@@ -702,7 +703,8 @@ void Leechman_LieStillStep(Thing *t) {
     }
 }
 
-/* Action 5, hidden: the Leech Man is out of sight. Runs the step, picked from a list by act[1].
+/* Action 5, hidden: the Leech Man is out of sight. Runs the step, the one for the step it is in (act[1]), from its list
+   of steps.
 
    When the game runs it: once a frame while the Leech Man is in action 5.
    In: t, the Leech Man. Out: nothing.
@@ -863,8 +865,8 @@ void Leechman_NoticeTarget(Thing *t) {
    Versions: Japanese. */
 void Leechman_RollTurnSide(Actor *o) {
     if (o->act[0] == 1) {
-        /* match: written as a "switch" with one case. Written as an "if", the compiler lays the jump out differently
-           from the original. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: written as a
+           "switch" with one case. Written as an "if", the compiler lays the jump out differently from the original. */
         switch (o->act[1]) {
         case 2:
             o->act[3] = (u16)random_number(1) & 1;

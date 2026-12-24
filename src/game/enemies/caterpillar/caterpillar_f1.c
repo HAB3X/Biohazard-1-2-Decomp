@@ -54,7 +54,7 @@ void Caterpillar_Update(Thing *t) {
     } else {
         memset((u8 *)t + 0xC0, 0, 0xC);
     }
-    enqueue_work_pointer_with_tags2_7(t);
+    Enemy_AddToHittableList(t);
     Caterpillar_TellOthersOfAction(t);
 }
 

@@ -43,7 +43,10 @@ static inline void face_along(Thing *t, f32 *from, f32 *to) {
 
 /* Follows the surface the licker clings to round a corner, or goes back to the last place that held it.
    Both games. */
-/* match: `goto align` as in GiantSpider_FollowSurfaceEdge: the three probes share one end. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: `goto align` as in
+   GiantSpider_FollowSurfaceEdge: the three probes share one end.
+   Games: Both games.
+   Versions: Japanese. */
 void Licker_FollowSurfaceEdge(Thing *t) {
     SpiderTail *v = (SpiderTail *)t;
     s32 kind;

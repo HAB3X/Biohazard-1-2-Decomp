@@ -20,11 +20,13 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Zombie_HoldSetOffset` | Holds the zombie at its enemy set's rotated D_006E5548 offset with periodic groans, and enters action 2, step 8 when grabAnswer 1 claims a candidate target |
 | `Zombie_StandUp` | Plays recovery motion 0x25 (unkBA3 == 2) or 0x26, adjusts slope posture past frame 100, and routes to the matching step of action 4 by health and enemy-set ... |
 | `Zombie_SwitchIdleByIncline` | Counts down t->timer1 before entering action 1, step 1, switching between flat (8), uphill (0xC), and downhill (0xE) idle motions as t->unkD45 changes |
+| `Z_F32` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Zombie_RunScriptOp` | Executes one decoded op (0..7) from the zombie's scripted command stream |
 | `Zombie_HoldDoorAndStepToSpot` | Holds motion 0x58 until the door opens or triggers, stepping toward spotPos |
 | `Zombie_WaitSlopeAndCrossDoor` | Plays slope-matched wait motions until timer1 expires and crosses the linked door |
 | `Zombie_ChooseBaseAction` | Selects category-0 idle, wall-probe, or pursuit step from target distance and probes |
 | `Zombie_ChooseNextAction` | Picks the zombie's next action by its plan byte (unkD60): mostly chasing its target when it can (else action 1 step 6, 0xE or 0x11); plan 1 also steps 0xD ... |
+| `Zombie_FlagSet` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Zombie_TickScriptWait` | Evaluates the active scripted command's completion condition (countdown, event flag, goal proximity, or door latch) and advances the zombie's script cursor ... |
 | `Zombie_WaitInitialIncline` | Waits out the enemy set's initial D_006E5650 start delay while matching flat (8), uphill (0xC), or downhill (0xE) idle posture, then enters the zombie's ... |
 
@@ -298,6 +300,7 @@ Drafts that do not match the game yet: `Enemy45_AttackFirst`, `Enemy45_AttackSec
 
 | Function | What it does |
 |---|---|
+| `IdS32` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Zombie_ChaseStart` | First step of a chase: sets the motion speed from D_249280 and picks the motion from D_006E5230 |
 | `Zombie_ChaseSetOff` | Chase step: plays its motion at the chase speed, keeps its goal and turns toward it |
 | `Zombie_ChaseLoop` | Chase step after Zombie_ChaseSetOff: the same, but when flag 0x800 is gone it goes to state 1 step 5, or step 0 when the stored motion is 2, and it also picks ... |
@@ -718,6 +721,7 @@ Drafts that do not match the game yet: `Zombie_SetWait`.
 
 | Function | What it does |
 |---|---|
+| `Zombie_ResetHeadLook` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Zombie_SlowToStop` | Slows the actor's motion by D_249310 a frame down to normal speed; when the timer at 0xE has counted enough passes of it, saves the state and starts the next ... |
 | `Zombie_PauseTick` | Counts two timers down |
 | `Zombie_PlacedGrab` | The same as SeveredArms_HoldStep for another enemy kind, which enters state 2 step 7 instead of running the handler |
@@ -725,6 +729,7 @@ Drafts that do not match the game yet: `Zombie_SetWait`.
 | `Zombie_DoorRecheck` | Plays the motion and picks the next step by the state of the door at 0xAD0: 3 for states 1 and 6, 6 for states 2 to 4 |
 | `Zombie_OpenDoorStart` | Moves the enemy to its next step, starts motion 0 and sets unkC37 |
 | `Zombie_MoveThroughDoor` | Takes the first route point of a node for the actor, advances its set's route, stores the arrival with a random one of eight offsets and enters state 7 step 2 |
+| `func_00688410` | Written this way so it rebuilds the original exactly; the game plays the same |
 
 ### [zombie_pick_idle_motion.c](zombie_pick_idle_motion.c)
 
@@ -785,6 +790,7 @@ Drafts that do not match the game yet: `Zombie_SetWait`.
 | `Enemy_EnterAction` | Enters action `act`, step `step`: keeps the old action as the previous one, clears its sub-steps and tells the other players |
 | `Zombie_StartWander` | Starts wandering: when the zombie is not run by this console it goes to its idle step for its kind and sets its wait; otherwise it runs the start function of ... |
 | `Enemy_EndAction` | Ends the current action: when the zombie is not run by this console it waits (a grab pose for kind 6, lying and waiting for kind 9, else idling); otherwise it ... |
+| `IdS32` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Zombie_ChooseReactStep` | Picks the next action when there is a target: state 2 step 0xC if Zombie_CanAttackTarget allows it and the enemy notices the target within 150; otherwise state ... |
 | `Enemy_TurnYawLimited` | Turns the zombie toward a heading by at most one step; returns 1 when it has reached the heading, else 0 |
 | `Zombie_RunScriptCommand` | Kind 1 (scripted zombies): runs the next command of its script, trying again until one is accepted and counting the tries |
@@ -918,6 +924,7 @@ Drafts that do not match the game yet: `Zombie_ProbeAhead`.
 
 | Function | What it does |
 |---|---|
+| `Identity_S16` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Zombie_ReadScriptCommand` | Kind 1 (scripted zombies): reads the next command of its script and the command's one to four values |
 | `Zombie_WalkSlopePlusLoop` | Action 1, step 2, sub-step 1: walks on a slope and goes back to idling when its wait, counted in loops of the motion, runs out or it leaves the slope; when it ... |
 | `Zombie_WalkSlopeMinusLoop` | Action 1, step 3, sub-step 1: walks on a slope the other way and goes back to idling when its wait, counted in loops of the motion, runs out or it leaves the ... |

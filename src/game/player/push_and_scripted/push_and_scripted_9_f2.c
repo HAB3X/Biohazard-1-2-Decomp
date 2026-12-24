@@ -167,7 +167,7 @@ void func_00606390(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x2D; /* what others see it doing: number 0x2D (not named yet) */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */

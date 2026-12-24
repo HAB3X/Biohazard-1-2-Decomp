@@ -128,8 +128,10 @@ Npc *Npc_Alloc(s32 back) {
 
 /* A new NPC of model, at the origin with its model type's size, health and motions.
    File 2 also sets bytes 0x551 (11) and lookBone (21).
-   match: the shared flag is tested as 0 for the class pair, and read as u8.
-   Both games. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the shared flag is tested as
+   0 for the class pair, and read as u8. Both games.
+   Games: Both games.
+   Versions: Japanese. */
 Npc *Npc_NewFromModel(u16 model) {
     Npc *n;
     NpcModelInfo *info;
@@ -268,8 +270,10 @@ s32 Npc_IsRecordModelLoaded(s32 i, s32 scenario) {
 
 /* Places the scenario's NPCs from their records: each enabled one is built, registered when marked, set up and
    given the step routine of its model.
-   match: the default step routine is the last case, and the registry takes the record index unextended.
-   File 1 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the default step routine is
+   the last case, and the registry takes the record index unextended. File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Npc_PlaceFromScenario(void) {
     Npc *n;
     NpcRecord *r;
@@ -448,8 +452,10 @@ typedef struct {
 /* Runs every NPC in our scenario for a frame: flags from its record, its step routine, floor triggers, movement,
    collision and the floor it stands on. The others are only hidden.
    @bug: an entry that is not active is skipped without moving to the next one, so the loop would never end.
-   match: the floor byte is compared and passed on straight from the member.
-   Both games. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the floor byte is compared
+   and passed on straight from the member. Both games.
+   Games: Both games.
+   Versions: Japanese. */
 void Npcs_RunFrame(void) {
     NpcRecord *r;
     Npc *n = gNpcList;

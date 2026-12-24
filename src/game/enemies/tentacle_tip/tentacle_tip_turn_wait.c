@@ -46,7 +46,7 @@ void TentacleTip_TurnInPlace(DrawObjFull *o) {
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 1:
-        o->unk92 += ((Thing *)o)->turnStep;
+        o->rot[1] += ((Thing *)o)->turnStep;
         if (--o->timer1 < 0) {
             Enemy_StartRandomAction1Step(o);
         } else if (TentacleTip_PickTarget(o) != 0) {

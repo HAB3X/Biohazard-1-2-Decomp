@@ -24,6 +24,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Door_EndInteractionAdapter` | Calls Door_EndInteraction and nothing else (the original has this one-line function between two others) |
 | `Actor_QueueDoorReaction` | Queues reaction 0x12 when the actor's door has a record, otherwise 0x27 when the door is not open; does nothing when the actor's door action is 0x2A, 0x2B or ... |
 | `Switch_PlayByFlag` | Plays switch `chan` of the room as its flag says (bit `chan` of column 4): animation 0x1D when it is set, 0xC when it is clear |
+| `Door_SetLockedAndBindPose` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Door_ChooseSoundCode` | Returns the sound code for a door model slot (0: 0xB, 1: 0xD), plus 8 when the model's kind (D_00472F10) is 1 |
 | `Lockpick_RollProgress` | How far one use of a lock-pick wears a lock down: a random number from 0 up to the limit that table D_006E3850 gives for the game's difficulty (the low 2 ... |
 
@@ -57,6 +58,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
+| `IsFlagged` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `RoomCounter_Decrease` | Counts counter `slot` of room `room` down by `amount` frames |
 
 ### [timed_text.c](timed_text.c)

@@ -44,7 +44,8 @@ void Player_DieWithoutMotion(DrawObjFull *o);
    Games: Both games.
    Versions: Japanese. */
 void Player_DieWithoutMotion(DrawObjFull *o) {
-    /* Every frame: all five movement flags (among them: walls do not stop it, nothing can hit it). */
+    /* Every frame: all five movement flags (walls do not stop it, it keeps its floor, nothing can hit it, it moves
+       as far as its animation does, flag 0x10) (among them: walls do not stop it, nothing can hit it). */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER;
     if (Char_TakeMotionChange(o)) {
@@ -56,9 +57,9 @@ void Player_DieWithoutMotion(DrawObjFull *o) {
             /* Piece 0: mark it dead ("dying" for others to see, the "down" status flags, no health) and stop its
                animation from moving it. */
             o->act[2]++;
-            o->motionKind = 0xA0;
+            o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
             o->status |= VER(0x120, 0x140);
-            o->unk_D10 = 1;
+            o->startingMotion = 1;
             o->hp = 0;
             Char_SaveStart(o);
             o->rootMove[0] = 0;
@@ -205,9 +206,9 @@ void Char_StepTerminalMotion(Character *o) {
         case 0:
             /* Piece 0: mark it dead. */
             o->act[2]++;
-            o->motionKind = 0xA0;
+            o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
             o->status |= VER(0x160, 0x1C0);
-            o->unk_D10 = 1;
+            o->startingMotion = 1;
             o->hp = 0;
             Char_SaveStart((DrawObjFull *)o);
         case 1:

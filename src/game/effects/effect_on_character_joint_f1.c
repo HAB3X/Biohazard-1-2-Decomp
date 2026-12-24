@@ -49,7 +49,8 @@ void Effect_UpdateOnCharacterJoint(Obj250L *e) {
         word = c->character * 2 + 1;
         break;
     }
-    /* match: the byte address of c->model->joint[bit]; indexing the array swaps two registers. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the byte address of
+       c->model->joint[bit]; indexing the array swaps two registers. */
     flmatGetTrans(&t[0], *(f32 **)((u8 *)c->model + (bit << 2) + 0x820));
     t[1] += D_006D5720[word];
     e->ofs[0] = t[0];

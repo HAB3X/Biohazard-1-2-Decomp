@@ -60,8 +60,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `TentacleTip_RunMoveAction` | Action 1, moving: what the tentacle tip does each frame while it crawls about |
 | `TentacleTip_WaitStep` | Action 1, step 3: the tentacle tip stays still (animation 0) until its wait runs out, then chooses what to do about its target |
 | `TentacleTip_RunAttackAction` | Action 2, attacking: show the tentacle tip at full size when a step starts, then run the current attack step |
-| `dispatch_variant_f_terminal_action_four` | Action 4, dying: as action 2, but nothing can hit it any more |
-| `dispatch_variant_f_persistent_hidden` | Action 5, hidden or coming back: as action 4, but it does not make itself visible (the step decides that) |
+| `TentacleTip_RunDyingAction` | Action 4, dying: as action 2, but nothing can hit it any more |
+| `TentacleTip_RunHiddenAction` | Action 5, hidden or coming back: as action 4, but it does not make itself visible (the step decides that) |
 | `TentacleTip_WaitHiddenForTarget` | Action 5, step 6: the tentacle tip stays hidden until its target comes within 200 units, then comes out (step 7) and tells the other players' machines |
 | `TentacleTip_Hide` | Action 5, last step: the tentacle tip is out of play |
 | `TentacleTip_PickStepVariant` | Choose act[3], the variant of the step that is starting |

@@ -79,7 +79,9 @@ void ScenarioIntro_StartMusic(void) {
         sprintf(name, D_00752700, room);
         break;
     default:
-        goto end; /* match: a plain return here adds a second branch after the last case */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: a plain return here
+           adds a second branch after the last case. */
+        goto end;
     }
     prepare_stream_channel_afs_start(0, 0, (s32)name, 0);
 end:

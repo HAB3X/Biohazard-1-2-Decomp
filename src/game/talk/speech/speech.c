@@ -368,7 +368,7 @@ void Talk_FindListener(DrawObjFull *p) {
         if (q->room != p->room) {
             continue;
         }
-        if (flAbs((s16)(Geom_HeadingTo(p->pos, q->pos) - p->unk92)) < 24576.0f) {
+        if (flAbs((s16)(Geom_HeadingTo(p->pos, q->pos) - p->rot[1])) < 24576.0f) {
             f32 d = Char_GetDistance(p, q->pos);
 
             if (!(best <= d)) {
@@ -905,8 +905,8 @@ s32 Talk_StartSpeech(DrawObjFull *p) {
     p->talkTime = *(s16 *)e->unk4;
     s->unk4 = *(s16 *)e->unk4;
     s->unk6 = *(s16 *)e->unk4;
-    /* match: textOfs is set in both branches; the casts of t and unkB99 below give the original's
-       load signs */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: textOfs is set in both
+       branches; the casts of t and unkB99 below give the original's load signs */
     if (p->type == ACTOR_TYPE_PLAYER) {
         base = (u8 *)((s32)gOptions.speech + 0x5C000 + p->kind * 0x5C00);
         textOfs = (s32 *)(base + 4);

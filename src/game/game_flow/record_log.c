@@ -41,8 +41,8 @@ void clear_record_log(void) {
 
    When the game runs it: when a scenario starts.
    Out: nothing; the score, the log and both "done" lists are cleared, and D_003896A4 holds how many different events
-   the scenario's two event tables list (an event listed twice counts once). match: optimization level 4; at the default
-   level 10 instructions differ.
+   the scenario's two event tables list (an event listed twice counts once). Written this way so it rebuilds the
+   original exactly; the game plays the same. match: optimization level 4; at the default level 10 instructions differ.
 
    Games: Both games.
    Versions: Japanese. */
@@ -59,7 +59,8 @@ void Records_ClearForScenario(void) {
     seen[1] = 0;
     seen[0] = 0;
     scenario = D_00359AC0[gOptions.scenario];
-    /* match: one loop per table; a loop over the two compiles to 21 instructions fewer than the original. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: one loop per table; a
+       loop over the two compiles to 21 instructions fewer than the original. */
     for (e = D_00359AF0[scenario][0]; e->cond[0] != EVENT_LIST_END; e++) {
         if (!(seen[e->id >> 5] & (1 << (e->id & 0x1F)))) {
             seen[e->id >> 5] |= 1 << (e->id & 0x1F);

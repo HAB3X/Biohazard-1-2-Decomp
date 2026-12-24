@@ -1,13 +1,26 @@
 /* FILE 1 ONLY | game > enemies > g mutant > actions_f1.c */
-/* G-Mutant (type 29): initialization, route chase, damage handling, death, and cue processing in File 1. */
+/* The G mutant (enemy type 29), File 1: its death.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "g_mutant.h"
 #include "g_mutant_actions.h"
 #include "enums/act_g_mutant.h"
 
-/* Records the kill, sets scenario 0x23 flag 28, zeroes hit points, and plays the two-part
-   death motion sequence from D_006E0680 or D_006E0688.
-   File 1 only. */
+/* Action 4: the G mutant dies. It plays its two death animations, the pair chosen by the side the last hit came from.
+   The player who killed it gets the kill counted, and in scenario 0x23 event flag 28 is set.
+
+   When the game runs it: once a frame while it is dying. In: t, the G mutant. Out: nothing.
+
+   The pieces, by the number in act[2]:
+     0xFF  a fresh start: tell the other players' machines (message 0x46), then as 0
+     0     the hit's effect, the kill counted, health gone (here and in its enemy set), the first death animation
+     1     when it ends, the second
+     2     play it on
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void GMutant_DeathSequence(Thing *t) {
     GMutantActor *g = (GMutantActor *)t;
     u16 mot;
@@ -19,11 +32,12 @@ void GMutant_DeathSequence(Thing *t) {
     case 0:
         GMutant_RunHitEffect(t);
         Player_CountHit((DrawObjFull *)gGMutantAttacker);
-        set_flag28_only_for_scenario23(1);
+        set_flag28_only_for_scenario23(1); /* event flag 28, only in scenario 0x23 */
         t->act[2] = 1;
-        t->hasGoal = 0;
+        t->hasGoal = 0; /* it no longer walks to a goal */
         t->hp = -1;
         gEnemySets[t->set].hp = -1;
+        /* Every animation layer back to the first animation set. */
         for (gLoopIndex = 0; gLoopIndex < t->anims->per; gLoopIndex++) {
             t->layers[gLoopIndex].unk10[0xB] = 0;
         }

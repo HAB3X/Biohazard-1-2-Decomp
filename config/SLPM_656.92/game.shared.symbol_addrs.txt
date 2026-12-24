@@ -347,7 +347,7 @@ Effect_SamplePartChannel11 = 0x00564680; // type:func guess
 // src: BEHAVIOUR writes the u and v offsets from channel kinds 9 and 10 (effect_texture_offsets_and_spinners.c)
 Effect_SampleTextureOffsets = 0x005647B0; // type:func
 Key_Interpolate = 0x005648E0; // type:func
-reset_pool_of_64_records = 0x005649B0; // type:func guess
+ItemActor_ResetPool = 0x005649B0; // type:func guess
 ItemActor_Free = 0x00564B20; // type:func
 Items_UpdateAll = 0x00564C20; // type:func
 f2_func_00564CA0 = 0x00564CA0; // type:func
@@ -635,7 +635,7 @@ ItemType_GetScale = 0x005897C0; // type:func
 get_content_property_signed_half_six = 0x005899B0; // type:func guess
 ItemSlot_GetClass = 0x00589A50; // type:func
 // src: BEHAVIOUR tests whether a character carries an item matching selector 0..7 across its main slots and Yoko's 32 extra slots
-Char_HasItemMatchingSelector = 0x00589C10; // type:func
+Char_HasItemOfSort = 0x00589C10; // type:func
 set_resource_instance_high_flag = 0x0058A110; // type:func guess
 Item_SendOperation = 0x0058A180; // type:func
 ItemActor_FindNearestToPos = 0x0058A330; // type:func
@@ -917,9 +917,9 @@ TentacleTip_TurnToTarget = 0x005BAFD0; // type:func
 TentacleTip_RunAttackAction = 0x005BB280; // type:func
 TentacleTip_LeapAtTarget = 0x005BB2F0; // type:func guess
 TentacleTip_ClingAndBite = 0x005BB5D0; // type:func guess
-dispatch_variant_f_terminal_action_four = 0x005BB9C0; // type:func guess
+TentacleTip_RunDyingAction = 0x005BB9C0; // type:func guess
 TentacleTip_RecoilAndDie = 0x005BBBA0; // type:func guess
-dispatch_variant_f_persistent_hidden = 0x005BC010; // type:func guess
+TentacleTip_RunHiddenAction = 0x005BC010; // type:func guess
 TentacleTip_Hide = 0x005BC420; // type:func
 Enemy_StartRandomAction1Step = 0x005BC460; // type:func
 TentacleTip_ChooseAction = 0x005BC4E0; // type:func
@@ -1221,7 +1221,7 @@ Dog_GlideToSentPose = 0x005DBD10; // type:func
 Dog_WakeUpStep = 0x005DD920; // type:func
 // src: BEHAVIOUR function: The dog stays hidden until it may start, waits out its delay and then moves on to appear. (C name func_005D74E0; table 6DA950[2]; src/both_games/game/enemies/dog/dog_4.c:42)
 Dog_WaitOutDelayStep = 0x005DDA30; // type:func
-choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate = 0x005DE340; // type:func
+Dog_ChooseNextAction = 0x005DE340; // type:func
 // src: BEHAVIOUR goes to action 4 step 5 when dead, else step 1
 Dog_StartDown = 0x005DE5B0; // type:func
 // src: BEHAVIOUR starts an action at a step, keeping the old pair
@@ -1506,7 +1506,7 @@ Epp_LookUpRespawnPoint = 0x00610F90; // type:func
 Enemy_GetAngleToPoint = 0x00611000; // type:func
 Vec_StepForward10 = 0x00611120; // type:func
 start_motion_on_unmarked_tracks = 0x00611190; // type:func
-enqueue_work_pointer_with_tags2_7 = 0x00611280; // type:func guess
+Enemy_AddToHittableList = 0x00611280; // type:func guess
 // src: BEHAVIOUR one of the eight waits in a row of D_006F7700 at random, in frames
 Enemy_PickRandomWait = 0x006112B0; // type:func
 Enemy_RollWaitByDifficulty = 0x00611330; // type:func
@@ -1731,7 +1731,7 @@ Scissortail_ReactToTarget = 0x0062DBE0; // type:func
 // src: BEHAVIOUR body: saves the old action, starts the new one, tells the others
 Scissortail_SetAction = 0x0062E320; // type:func
 // src: BEHAVIOUR probes a sideways segment on the scissortail's surface and turns when blocked or unsupported
-Scissortail_CanStepSideways = 0x006304E0; // type:func
+Scissortail_CannotStepSideways = 0x006304E0; // type:func
 Scissortail_StartJumpOrFall = 0x00630990; // type:func
 Scissortail_StartMotion = 0x00630A40; // type:func
 Scissortail_StartMotion8Or9 = 0x00630C60; // type:func
@@ -2160,7 +2160,7 @@ Script_EnableZoneD = 0x00671620; // type:func
 Script_EnableZoneByIds = 0x00671770; // type:func
 // src: BEHAVIOUR Script command: stores a byte in the shared control byte table at its own number; returns 0 (blind reading round 4)
 Script_SetSharedControlByte = 0x006717E0; // type:func
-script_op_enable_typed_linked_records = 0x00671840; // type:func
+Script_ArmZones = 0x00671840; // type:func
 // src: BEHAVIOUR blind reading round 4: reader named it Script_SetZone4Value
 Script_SetZone4Value = 0x00671CB0; // type:func
 script_op_set_global_byte_4bae89_bit1 = 0x00671DC0; // type:func
@@ -4734,7 +4734,7 @@ draw_text_at_cursor = 0x001B5090; // type:func (identical code to File 1's)
 GMutant_WalkStepFlagSpeed = 0x00667DD0; // type:func
 // src: BEHAVIOUR returns 10 when this frame is in an open window, else 0; callers use it as a blend length
 GMutant_GetStaggerBlendFrames = 0x00667FE0; // type:func
-script_op_disable_typed_linked_records = 0x00671A10; // type:func guess
+Script_DisarmZones = 0x00671A10; // type:func guess
 // src: BEHAVIOUR picks (1,0) or (1,0x14) by whether the zombie is outside a circle around its home
 Zombie_ChooseStepByHomeDistance = 0x00684E60; // type:func
 create_orange_light_task = 0x0068DE70; // type:func guess
@@ -5917,7 +5917,7 @@ D_006D59A0 = 0x007179B0;
 play_ba0_ba4_flagged_action30 = 0x0055D930; // type:func
 play_d2_d3_recovery_motion = 0x00558A30; // type:func
 D_006D5818 = 0x007176E8;
-tick_secondary_three_motion_30C = 0x0059EA10; // type:func
+Char_StepCryAndPlayMotion = 0x0059EA10; // type:func
 Char_ChooseActionReadyRunning = 0x00621F30; // type:func
 Char_ChooseActionReadyTurningRunning = 0x006220F0; // type:func
 Char_ChooseActionReadyTurningWalking = 0x00621D50; // type:func

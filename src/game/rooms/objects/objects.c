@@ -729,8 +729,10 @@ s32 Grid_IsFreeBeyondMinusZ(RoomExtraSlot *s) {
 }
 
 /* Whether a push towards dir (a way bit) is allowed: the leading edge of the object's footprint is clear.
-   match: the result is narrowed to s8 as the original does (dsll32/dsra32 into the result register).
-   File 1 only. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the result is narrowed to s8
+   as the original does (dsll32/dsra32 into the result register). File 1 only.
+   Games: File 1 only.
+   Versions: Japanese. */
 static s32 Grid_IsPushAllowed(s32 id, s32 dir) {
     s32 r;
     RoomExtraSlot *s;

@@ -108,7 +108,8 @@ void Task_SlideModelSlotKeyframes(SlotTask *t) {
     case 1:
     case 3:
         i = 0;
-        /* match: the original keeps these three addresses in saved registers, so they are pointers of their own. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the original keeps
+           these three addresses in saved registers, so they are pointers of their own. */
         localZ = &local.z;
         localY = &local.y;
         stepZ = &step.z;
@@ -221,8 +222,9 @@ void Job_TurnRoomModelsAndBack(TurnModelsJob *j) {
     case 0:
         Camera_ForceRoomCamera(4, 0xFFFF);
         Actor_QueueReaction(&gPlayers[gGamePlayerNo[0]], 5);
-        /* match: the byte is reached as an offset from the player (reactionPending, 0xAD4); the member form folds the
-           offset into the address and swaps one instruction. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the byte is reached
+           as an offset from the player (reactionPending, 0xAD4); the member form folds the offset into the address
+           and swaps one instruction. */
         ((u8 *)&gPlayers[gGamePlayerNo[0]])[0xAD4] = 2;
         j->step = 1;
         for (i = j->first; i < 4; i++) {

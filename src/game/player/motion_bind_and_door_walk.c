@@ -87,7 +87,7 @@ void Char_AlignToSavedGoalF2(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
-        o->unk92 += (s16)(o->act[1] == 0xCE ? 0x4000 : 0xC000);
+        o->rot[1] += (s16)(o->act[1] == 0xCE ? 0x4000 : 0xC000);
         Char_StartMotionRef(o, 0.0f, 0.0f, (MotRef *)(D_006D57D0 + (o->act[1] == 0xCE ? 3 : 4) * 8));
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
@@ -193,7 +193,7 @@ void Char_WalkThroughDoorForActions42And65(DrawObjFull *o) {
         o->moveHeading = o->standHeading;
         switch (o->act[1]) {
         case 0x42:
-            o->motionKind = 0xA; /* what others see it doing: number 0xA (not named yet) */
+            o->motionKind = 0xA; /* what others see it doing: 0xA, "busy at a door" */
             break;
         case 0x65:
             o->motionKind = 7;
@@ -348,7 +348,7 @@ void Char_SendOwnUpdate(DrawObjFull *o, u8 kind) {
         *(f32 *)&m.data[4] = o->pos[0];
         *(f32 *)&m.data[8] = o->pos[1];
         *(f32 *)&m.data[0xC] = o->pos[2];
-        *(s16 *)&m.data[0x10] = o->unk92;
+        *(s16 *)&m.data[0x10] = o->rot[1];
         *(s16 *)&m.data[0x12] = o->hp;
         *(s32 *)&m.data[0x14] = o->status;
         m.data[0x18] = o->handItem;

@@ -113,8 +113,9 @@ void Crow_MoveStep4F2(DrawObjFull *o) {
         Actor_SetTrackRestartMarks(o);
         break;
     case 1:
-        /* Piece 1: a stirred crow (timer3) acts at once; at the animation's end (answer 2) pick the next move;
-           otherwise look for a target (interest of 250 or more) and, with one, wait a random time in piece 2. */
+        /* Piece 1: a stirred crow (timer3) acts at once; at the animation's end (the answer 2: the animation has
+           looped) pick the next move; otherwise look for a target (interest of 250 or more) and, with one, wait a
+           random time in piece 2. */
         if (o->timer3 != 0) {
             Crow_TakeOffOrChooseNextStepF2(o);
         } else if (Actor_AdvanceMotionTracks(o, 1.0f) == 2) {

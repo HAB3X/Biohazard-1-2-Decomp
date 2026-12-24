@@ -94,7 +94,7 @@ void Char_StepSinkToDeath(DrawObjFull *o) {
         o->status |= 0x120;
         o->hp = 0; /* no health left */
         Char_DropHeldItems(o, 0); /* drop what it holds */
-        o->motionKind = 0xA0; /* what others see it doing: "dying" */
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->act[0] = 4;
         o->act[1] = 5;
         o->act[2] = 0;

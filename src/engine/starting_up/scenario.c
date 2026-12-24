@@ -500,7 +500,7 @@ void StatusScreen_LoadTextures(void) {
 #define SPM_FILES 0x5C000
 #define SPM_FILE_SIZE VER(0x5C00, 0x8000)
 
-/* The room's speech data for the scene variant lookup_scene_auxiliary_resource_index picks: per character (and a shared
+/* The room's speech data for the scene variant Room_GetSpeechVariant picks: per character (and a shared
    one, slot 4) sp%02d%02d%02d.bin and spm...bin, at fixed places in gOptions.speech.
    Both games: File 2 also loads an NPC partner's own file (character + 9, except model 0x5A's), refuses a file that
    does not fit its place, and then marks the character as having no speech. */
@@ -515,7 +515,7 @@ void refresh_spk_spm_resource_tables(void) {
     s32 i;
     u32 buf;
     Options *o = &gOptions;
-    s32 v = lookup_scene_auxiliary_resource_index();
+    s32 v = Room_GetSpeechVariant();
     char *path;
 
     if (gWorldState.speechPlayed == v) {
@@ -579,7 +579,7 @@ void refresh_spk_spm_resource_tables(void) {
     s32 i;
     u32 buf;
     Options *o = &gOptions;
-    s32 v = lookup_scene_auxiliary_resource_index();
+    s32 v = Room_GetSpeechVariant();
     u8 *kind;
     s32 ch;
     s32 n;

@@ -29,7 +29,8 @@ f32 Char_GetFloorDistance(ActorSaved *a, f32 *to);
 
 /* While flag 0x08000000 is clear, marks the actor as resting in the given mode: its action bytes are cleared when the
    mode changes. */
-/* match: a macro, as the original writes it out in each of its places. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: a macro, as the original
+   writes it out in each of its places. */
 #define SET_RESTING_MODE(a, mode) \
     do { \
         if (!((a)->flags & 0x08000000)) { \

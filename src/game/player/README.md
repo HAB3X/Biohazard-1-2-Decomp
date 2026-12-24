@@ -10,11 +10,11 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Folder | What it is | Functions in C |
 |---|---|---|
-| [commands/](commands) | Starting, refusing and cancelling a character's actions | 79 |
-| [hurt/](hurt) | Falling, getting up, being shoved and dying | 39 |
+| [commands/](commands) | Starting, refusing and cancelling a character's actions | 81 |
+| [hurt/](hurt) | Falling, getting up, being shoved and dying | 40 |
 | [motion_events/](motion_events) | Sounds, attacks and effects that go with each character motion | 96 |
-| [movement/](movement) | Standing, walking, running, turning and aiming from the controls | 82 |
-| [push_and_scripted/](push_and_scripted) | Pushing objects, holding and releasing others, scripted walking | 113 |
+| [movement/](movement) | Standing, walking, running, turning and aiming from the controls | 85 |
+| [push_and_scripted/](push_and_scripted) | Pushing objects, holding and releasing others, scripted walking | 120 |
 | [struggle/](struggle) | Breaking free of a grab (button mashing) | 43 |
 
 ## Files here
@@ -167,6 +167,7 @@ Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 
 | Function | What it does |
 |---|---|
+| `get_enemy_target` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Rel_UpdateAll` | Works out who is how far from whom, in which direction and out of whose sight: the players from each other (offline), from the enemies and from the NPCs, and ... |
 
 ### [npc_step_motion_eight_idle_f1.c](npc_step_motion_eight_idle_f1.c)
@@ -414,6 +415,7 @@ Drafts that do not match the game yet: `Face_UpdateEyes`, `Coll_SphereCapsule`, 
 | `Char_GoThroughDoor` | Goes through a door from where it stands: plays motion 0x205D (step 0x44) or 0x205E for the frames the door type's row gives, then fades out and changes room |
 | `Char_StepAction6` | Runs action 6, a scripted motion: clears the movement and the motion layers at step 0, shows the actor at step 1, then plays the script's motion and its ... |
 | `func_0064A670` | Empties the tables at 0x70F670, 0x70F770 and 0x70F7B0 and sets the first word of 0x70F670 to the options' word at 0x74 plus 0x6000 |
+| `Char_BindFaceMotionSlot` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `dispatch_actor_67ce70_primary_motion_sound_variant_and_collision_crossings_candidate` | Plays the sounds, variant sounds and collision events of the 67ce70 actor's motions as their listed frames pass |
 | `Item_ApplyReceivedAck` | A player told us it got an item (byte 2 who, byte 4 on which): marks it, online only |
 | `unregister_first_room_actor_matching` | Removes the first room entity with the given kind and id from the registry |
@@ -436,6 +438,7 @@ Drafts that do not match the game yet: `Face_UpdateEyes`, `Coll_SphereCapsule`, 
 | `Char_PlayMotion27ThenIdle` | Plays the motion D_006D5820 of action 0x27, then puts the actor in action 1, substate 0xCD |
 | `Char_PlayMotion2AThenNext` | Plays the motion D_006D5920 of action 0x2A, then puts the actor in action 1, substate 0xBA |
 | `initialize_action3b_then_play` | Plays the motion D_006DC328 of action 0x3B and holds its last frame |
+| `NpcMark_InitTimers` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `EnemySetMark_InitTimers` | Sets the timers of a compact record by its state |
 | `Mark_Update` | Runs the update for a scene record by its type |
 | `NpcMark_UpdateRoute` | A thing mark's step: 1 places it after its wait, 2 moves it round 7 spots every 150 frames |
@@ -539,6 +542,7 @@ Drafts that do not match the game yet: `admit_item_action_24_and_put_away_hand`.
 
 | Function | What it does |
 |---|---|
+| `Model` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `init_matrix_and_start_requested_motion` | A job: step 0 sets its matrix (0x30) to identity and goes on as step 1, Actor_StartRequestedMotion; step 2 idles |
 | `Actor_StartRequestedMotion` | Starts the requested motion on its timeline, updates the pose and rebuilds the model's node matrices (File 2 builds them from a copy of the actor's matrix) |
 | `Players_ResetAllProgress` | Resets the progress of every player slot the game is set up for |
@@ -838,6 +842,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 
 | Function | What it does |
 |---|---|
+| `RelocKey` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `func_005625B0` | Saves the actor's action and step, starts the given ones with their timers (func_00562600) and sets its message number (0xC54) to 0x18 |
 | `func_00562600` | Sets an enemy's timers when it starts a new step |
 | `Actor_StartMotionIfNew` | Starts the motion on all tracks when the actor is not already in it, otherwise steps the animation |
@@ -907,6 +912,7 @@ Drafts that do not match the game yet: `Scissortail_ReactToHit`, `interpolate_po
 
 | Function | What it does |
 |---|---|
+| `Identity_S16` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Char_ResetForRoomChange` | Resets an actor's per-room state when it changes rooms: clears its flags and speed, clears its twelve motion layers, clears the link words at 0xCF0 to 0xCF8 ... |
 | `Player_LiftEnterUp` | Action handler of a player: step 0 enters state 0x1A (byte 0x54B) and falls into step 1, which starts motion 0x205D, blending over 6 frames unless it comes ... |
 | `Player_LiftEnterDown` | The same steps as Player_LiftEnterUp with motion 0x205E, asking Zone_CheckLiftFloor with 1 |
@@ -1074,6 +1080,7 @@ Drafts that do not match the game yet: `Scissortail_ReactToHit`, `interpolate_po
 
 | Function | What it does |
 |---|---|
+| `Char_AlignAction30ToGoal` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `start_motion_on_all_tracks_set_two` | Starts the motion on every track of the actor's bank |
 | `PlayerSet_SumCounters` | Returns the sum of four 16-bit counters |
 | `func_005DA920` | Returns entry i (0 to 11) of a halfword table, or 0 when out of range |
@@ -1271,6 +1278,7 @@ Drafts that do not match the game yet: `Net_RecvFlagMsg`.
 | `func_006FFCC0` | Returns 1 when the player record in D_24B2C4 is in play and not busy, or the actor's byte at 0xC4A when that record's type is not 0 or 1 |
 | `func_00705B40` | Returns 1 when the player record in D_24B2EC is in play and not busy, or the actor's byte at 0xC4A when that record's type is not 0 or 1 |
 | `Enemy_StepAction` | Moves the actor toward its target when one is picked, otherwise runs the handler for its current phase |
+| `Enemy_StepLunge` | Written this way so it rebuilds the original exactly; the game plays the same |
 
 Drafts that do not match the game yet: `func_00661020`.
 
@@ -1387,12 +1395,14 @@ Drafts that do not match the game yet: `Players_AfterUpdate`.
 | `Items_UpdateAll` | Calls the update of every item object in the list unless a game flag is set, then rebuilds the grid collision if one of them asked for it |
 | `actor_action_one_ce2_f80_transition` | Once the motion is past its cancel frame (0xCE2 & 0x80), any held button of 0xF3F ends it: action 1, step 0 starts and runs at once |
 | `Char_DropHeldAndSetFlag400` | Sets status 0x400 (File 2: 0x10) and, for our own player, drops what it holds |
+| `set_status_bit_or_start_poison` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Char_SetFormAndCostume` | Sets the character and its form (0x54D), with its first costume and a shadow |
 | `get_actor_d90_unsigned_halfword` | The frames left of the push (0xD90) |
 | `Char_GetHitterIndex` | Who hit the character: the owner's index (hitterOwnerIndex) when the hitter has an owner, else the hitter's own index (hitterIndex) |
 | `clear_actor_ba0_bit_80000` | Clears status 0x80000 |
 | `Npc_FindInUseByModel` | The NPC in use with model number id (their model + 1), or NULL |
 | `clear_nonnull_class_zero_actor_d28_word` | Clears a player's word at 0xD28 |
+| `Char_ClassifyByteBCD` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Virus_PointsForLevel` | The virus points at which o's gauge reaches level 0 to 3 (0, 50, 80 and 90 percent) |
 | `Char_ClearTransientCommand` | Clears status 0x200000 |
 | `actor_dispatch_noop` | Empty function |
@@ -1417,11 +1427,16 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 
 | Function | What it does |
 |---|---|
+| `Player_StartVibration` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `classify_actor_action_A2` | An action request (kind 1) for action 0xA2 or 0xAD: 3 when the actor's byte 0x54F is not 0x16 (0x3B) or it already runs that action, else 1; 0 for every other ... |
 
 ### [player_vibration_f2.c](player_vibration_f2.c)
 
 **File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Player_StartVibration` | Written this way so it rebuilds the original exactly; the game plays the same |
 
 ### [push_walk_steps.c](push_walk_steps.c)
 
@@ -1464,6 +1479,7 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 | Function | What it does |
 |---|---|
 | `Job_RollRoomPairFlags` | Job: rolls this game's random flags |
+| `Room_StartPairCurveOnce` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Job_AskThenRecoverPlayer` | args[1] is the question |
 
 ### [reload_steps.c](reload_steps.c)
@@ -1504,7 +1520,7 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 
 | Function | What it does |
 |---|---|
-| `func_00639F40` | Swaps a character's walking step when it walks from dry floor into deep water, or out of it |
+| `Char_SwapWadingWalkF2` | Swaps a character's walking step when it walks from dry floor into deep water, or out of it |
 | `Char_KnockDownF2` | Knocks a character down (File 2) |
 
 ### [turn_timer.c](turn_timer.c)

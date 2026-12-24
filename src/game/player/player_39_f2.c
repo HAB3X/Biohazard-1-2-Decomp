@@ -43,7 +43,8 @@ typedef struct {
 } VecXyz;
 
 /* Back to the idle action with its motion. */
-/* match: a macro, as the original writes it out in both places. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: a macro, as the original
+   writes it out in both places. */
 #define FINISH_ALIGNMENT(a) \
     do { \
         (a)->unk54B = 0; \
@@ -128,7 +129,10 @@ s32 choose_step_3_or_4_by_chance_or_frames(ActorM *a) {
    over 10 or 20 frames, then plays out the motion and returns it to the idle action. A motion change in between ends it
    at once.
    File 2 only. */
-/* match: the goal is moved on through x, y, z members, which gives the original's operand order. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the goal is moved on through
+   x, y, z members, which gives the original's operand order.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_AlignAction30ToGoal(ActorAlign *a) {
     f32 delta[3];
     f32 total;
@@ -306,7 +310,8 @@ void CodeMenu_UpdateDisplay(CodeMenu *m) {
             base = (u16)(D_24A418[0] << 8) | D_24A418[1];
             g = base + (u8)(v - 10);
         }
-        /* match: the casts mask the 16-bit sum again for each store, as the original does. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the casts mask the
+           16-bit sum again for each store, as the original does. */
         e[0xA] = (u16)g >> 8;
         e[0xB] = (u16)g;
     }

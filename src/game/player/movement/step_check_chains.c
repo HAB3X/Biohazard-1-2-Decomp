@@ -194,7 +194,10 @@ s32 Char_CheckNothingInStep19(DrawObjFull *o) {
 /* Step table entry 0x1A, from sub-step 0x15 on: confirm (0x20) pressed starts step 0x1B. At sub-step 0x15 the
    action button check runs first. What the step is is not settled.
    Both games. */
-/* match: case 0x21 falls into default. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: case 0x21 falls into
+   default.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Char_CheckStep1AConfirm(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0x15:
@@ -215,7 +218,10 @@ s32 Char_CheckStep1AConfirm(DrawObjFull *o) {
 /* Step table entry 0x1D: at sub-step 0x14, confirm (0x20) pressed starts step 0x1E. What the step is is not
    settled. Returns 1 when it started.
    Both games. */
-/* match: a one-case switch for the original's branch over the return */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch for the
+   original's branch over the return
+   Games: Both games.
+   Versions: Japanese. */
 s32 Char_CheckStep1DConfirm(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0x14:
@@ -239,9 +245,10 @@ s32 Char_CheckZonesInStep39(DrawObjFull *o) {
     return 0;
 }
 
-/* Turns the character's heading (rot[1]) by 0x800 a frame while a turn button is held (left, 4, takes it off;
-   right, 8, adds it), and snaps it to the stick's heading once it is within 0x800 of it. Always returns 0.
-   Both games. */
+/* Turns the character's heading (rot[1]) by 0x800 a frame while a turn button is held (right, 8, takes it off; left,
+   4, adds it), and snaps it to the stick's heading once it is within 0x800 of it. Always returns 0. Both games.
+   Games: Both games.
+   Versions: Japanese. */
 s32 turn_actor_yaw_to_stick_heading(DrawObjFull *o) {
     if (o->ctrl.cur & CTRL_RIGHT) {
         o->rot[1] -= 0x800;
@@ -652,7 +659,10 @@ s32 Char_CheckObstacleInStep3A(DrawObjFull *o) {
 /* Clears a character's joint action request (unkC64, unkC65) and records who asked (unkC66). Online, a player
    first tells the others (message 8) that `who` has linked to it.
    Both games. */
-/* match: a one-case switch for the `type == 0` test. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch for the
+   `type == 0` test.
+   Games: Both games.
+   Versions: Japanese. */
 void Char_ClearJointRequest(DrawObjFull *o, DrawObjFull *who) {
     if (is_session_submode_1_or_2() == 1 && o->type != ACTOR_TYPE_NPC) {
         switch (o->type) {
@@ -713,7 +723,8 @@ s32 wait_for_item_action_confirmation(DrawObjFull *o) {
         return 1;
     }
     turn_actor_yaw_to_stick_heading(o);
-    /* match: the item is copied inside the test; reading the member twice compiles to other bytes */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the item is copied
+       inside the test; reading the member twice compiles to other bytes */
     if ((held = o->handItem) && held == o->useItem) {
         o->itemEvents |= 0x40;
         ItemSlot_PutAway(o->handItem);

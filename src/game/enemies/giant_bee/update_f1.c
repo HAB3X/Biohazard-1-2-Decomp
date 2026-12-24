@@ -41,7 +41,7 @@ void GiantBee_Update(Thing *t) {
     } else {
         memset(t->vel, 0, 0xC);
     }
-    enqueue_work_pointer_with_tags2_7(t);
+    Enemy_AddToHittableList(t);
     Enemy_RunKnockbacks(t, D_006FC1D8, bee->slots);
     if (t->posture != 0) {
         t->noFloor = 1; /* it is not put on the floor */
@@ -146,7 +146,8 @@ void GiantBee_Init(Thing *t) {
             t->pos[1] = -4000.0f;
         }
     } else if ((sub = t->unkC2B) != 0) {
-        /* match: testing (sub = t->unkC2B) != 0 then indexing with (u8)sub keeps andi 0xFF in the delay slot. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: testing (sub =
+           t->unkC2B) != 0 then indexing with (u8)sub keeps andi 0xFF in the delay slot. */
         GiantBee_PlayMotion(t, D_0023BFA0[(u8)sub], 0.0f);
         t->act[0] = GIANT_BEE_ACT_HIDDEN;
         t->act[1] = t->unkC2B;

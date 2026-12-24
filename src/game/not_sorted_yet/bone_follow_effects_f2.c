@@ -21,8 +21,9 @@
 #include "and_scripted_play_motion_f1_decls.h"
 #include "collapse_and_room_sound_steps_f2_decls.h"
 
-/* match: the original leaves two pointers in a1 and a2 when it calls flmatInit, so this file declares it with more
-   arguments and keeps its own declarations of the maths functions instead of including vu0.h. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original leaves two
+   pointers in a1 and a2 when it calls flmatInit, so this file declares it with more arguments and keeps its own
+   declarations of the maths functions instead of including vu0.h. */
 void flmatInit();
 extern Vec3 D_006D54F8;
 void update_camera_adjusted_effect(Obj250L *e);

@@ -37,7 +37,7 @@
 
    Games: File 2 only.
    Versions: Japanese. */
-void func_00639F40(void *enemy) {
+void Char_SwapWadingWalkF2(void *enemy) {
     DrawObjFull *o = (DrawObjFull *)enemy;
     Vec3 p;
     u8 kind;
@@ -135,8 +135,8 @@ void func_00639F40(void *enemy) {
 
    What the player sees: the character ends up on the ground, on its front or its back. One with no health left dies
    there.
-   In: o, the character; quick, not 0 to start the lying animation with no blend. Out: nothing; (online) the other
-   players are told.
+   In: o, the character; quick, not 0 to start the lying animation with no blend (straight into the new pose). Out:
+   nothing; (online) the other players are told.
         no health, and not already "out" (status flag 0x20): a partner drops its items and dies (action 4); a player
         goes to its ending. The lying animation is 0x1043 or 0x1044, by which way bone 21 of its body lies from
         its centre
@@ -149,12 +149,12 @@ void func_00639F40(void *enemy) {
    Versions: Japanese. */
 void Char_KnockDownF2(DrawObjFull *o, s32 quick) {
     s32 front = (u16)((s16)Geom_HeadingTo(o->pos, ((FlBone **)((Slot1468 *)o->model)->blockTable)[21]->world[3]) -
-                      o->unk92 + 0x4000) < 0x8000;
+                      o->rot[1] + 0x4000) < 0x8000;
 
     if (o->hp == 0 && !(o->status & 0x20)) {
         if (o->type == ACTOR_TYPE_NPC) {
             Char_DropHeldItems(o, 0); /* drop what it holds */
-            o->motionKind = 0xA0; /* what others see it doing: "dying" */
+            o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
             o->act[0] = 4;
             o->act[1] = 0;
             o->act[2] = 10;

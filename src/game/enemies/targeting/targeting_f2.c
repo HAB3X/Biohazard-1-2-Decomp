@@ -32,8 +32,8 @@ extern ActorD gPlayers[];
 extern ActorD *gEnemyList;
 extern u8 D_00766730[];
 
-/* match: the angle parameter is declared s16 here (the definition takes s32), which gives the original's argument
-   order. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the angle parameter is
+   declared s16 here (the definition takes s32), which gives the original's argument order. */
 void Vec_StepForward10(f32 *out, s32 unused1, s32 unused2, s16 ang);
 s32 func_00611900(ActorF2 *a, ActorF2 *p, s32 mask, s32 id, f32 range);
 s32 Char_IsOutOfGame(ActorD *p, s32 a);
@@ -85,7 +85,9 @@ s16 Enemy_GetAngleToPoint(Actor *a, f32 x, f32 z) {
 /* Works out one frame's turn from one angle toward another.
 
    In: cur, the angle now; target, the angle wanted; step, the most to turn in one frame. Out: step (with the right
-   sign) while more than that is left; 1 or -1 once less is left; 0 when the angles are equal.
+   sign) while more than that is left; 1 once less is left on the plus side; 0 when the angles are equal. On the minus
+   side d is 0x8000 or more and step at most 0x7FFF, so it always answers -step and the "return -1" never runs (the
+   original's code).
 
    How the games differ: File 1's is Angle_TurnStepToward.
 

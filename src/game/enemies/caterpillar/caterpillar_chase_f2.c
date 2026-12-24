@@ -75,7 +75,10 @@ static inline f32 measure_goal_distance(Thing *t) {
    Turns round when the goal gets behind it, and stops after 300 frames, or when the target is too near, out of sight or
    not wanted any more.
    File 2 only. */
-/* match: the matrix of the head is copied whole each time, to a place of its own. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the matrix of the head is
+   copied whole each time, to a place of its own.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Caterpillar_ChaseTarget(Thing *t) {
     ChaseState *s = (ChaseState *)t;
     Vec3 from;

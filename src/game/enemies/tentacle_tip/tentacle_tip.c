@@ -118,7 +118,7 @@ void TentacleTip_RunAttackAction(Thing *t) {
 
    Games: Both games.
    Versions: Japanese. */
-void dispatch_variant_f_terminal_action_four(Thing *t) {
+void TentacleTip_RunDyingAction(Thing *t) {
     f32 s;
 
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -142,7 +142,7 @@ void dispatch_variant_f_terminal_action_four(Thing *t) {
 
    Games: Both games.
    Versions: Japanese. */
-void dispatch_variant_f_persistent_hidden(Thing *t) {
+void TentacleTip_RunHiddenAction(Thing *t) {
     f32 s;
 
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */

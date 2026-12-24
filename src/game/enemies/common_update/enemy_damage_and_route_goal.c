@@ -129,7 +129,8 @@ void Enemy_UpdateChaseGoal(Thing *t, s32 restart) {
         t->hasGoal = 0;
         t->nextNode = Nav_NextPoint(t->goalPos, p->pos, t->pos);
 #ifdef VERSION_F2
-        /* match: File 2 still tests the new point here but does nothing with it either way. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: File 2 still tests
+           the new point here but does nothing with it either way. */
         if (t->nextNode != 0xFF) {
             return;
         }
@@ -197,7 +198,8 @@ void Enemy_UpdateChaseGoal(Thing *t, s32 restart) {
         if (Math_SafeSqrt(dx * dx + dz * dz) <= 50.0f) {
             t->nextNode = Nav_NextPoint(t->goalPos, p->pos, t->pos);
 #ifdef VERSION_F2
-            /* match: as at the start, a test with nothing after it. */
+            /* Written this way so it rebuilds the original exactly; the game plays the same. match: as at the start,
+               a test with nothing after it. */
             if (t->nextNode == 0xFF) {
                 return;
             }
@@ -233,8 +235,10 @@ s32 Char_FindPosePlace(u8 id, DrawObjFull *o, Vec3 *out, s32 *frame, s32 flag);
 
 /* When the enemy's route of rooms leads out of the room it is in, gives the door it takes, and the frame and place to
    go through it from, and returns 1; 0 otherwise.
-   match: built as -O4,s; the lower level adds one instruction before the pose lookup.
-   Both games. */
+   Written this way so it rebuilds the original exactly; the game plays the same. match: built as -O4,s; the lower
+   level adds one instruction before the pose lookup. Both games.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Enemy_FindNextRouteDoorPose(DrawObjFull *o, s8 *edge, s16 *frame, Vec3 *pos) {
     EnemySet *rec = &gEnemySets[o->character];
     s8 *ring;

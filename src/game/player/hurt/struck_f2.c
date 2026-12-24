@@ -71,8 +71,8 @@ void Char_StepStruckF2(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        o->motionKind = 0x90; /* what others see it doing: "being shoved or knocked over" */
-        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->motionKind = 0x90; /* what others see it doing: 0x90, "being shoved or knocked over" */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         /* A hit of strength 0: safe from hits for 10 frames of game time only. */
         if (o->hitStrength == 0) {
@@ -117,7 +117,8 @@ void Char_StepStruckF2(DrawObjFull *o) {
                character faces (at random for a light hit, straight back for a hard one). */
             if (by == NULL || by->active == 0) {
                 dir = *(Vec3 *)o->hitDir;
-                /* match: y as the vector's second number, or its address is kept */
+                /* Written this way so it rebuilds the original exactly; the game plays the same. match: y as the
+                   vector's second number, or its address is kept */
                 if (!(flAbs(((f32 *)&dir)[1]) < 1.0f) || o->hurtStep == 0xC) {
                     if (o->hitStrength == 0) {
                         dir.x = o->forward[0] * (random_number(1) ? -1.0f : 1.0f);
@@ -373,7 +374,8 @@ void Char_StepStruckF2(DrawObjFull *o) {
     }
     if (o->pushLocal[2] < -10.0f) {
         o->pushLocal[2] = -10.0f;
-        /* match: an early return keeps the slots after the branches above empty. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: an early return
+           keeps the slots after the branches above empty. */
         return;
     }
 }

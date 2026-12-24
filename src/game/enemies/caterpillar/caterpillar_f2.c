@@ -54,8 +54,10 @@ s32 Enemy_SwitchTargetToAttacker();
 s16 Enemy_RollWaitByDifficulty(ActorF2 *a, u8 kind);
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 
-/* match: an identity inline, so that the divisor is read first, as in the original.
-   File 2 only. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: an identity inline, so that
+   the divisor is read first, as in the original. File 2 only.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline s16 Identity_S16(s16 v) {
     return v;
 }

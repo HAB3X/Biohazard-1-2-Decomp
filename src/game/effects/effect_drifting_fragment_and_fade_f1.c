@@ -76,7 +76,8 @@ void Effect_UpdateDriftingFragment(DriftActor *t) {
     }
 }
 
-/* match: optimization level 4, for the registers. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: optimization level 4, for
+   the registers. */
 #pragma push
 #pragma optimization_level 4
 /* Adds delta to every channel of an effect's parts and keeps each channel between 0 and 1.
@@ -151,7 +152,8 @@ void Effect_UpdateWithSound(EffectChild *e) {
     }
     ids = e->unk114;
     for (i = 0; i < e->count; i++) {
-        /* match: the part table is read relative to the id table */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the part table is
+           read relative to the id table */
         e->unkF4[i] = Effect_SamplePartPose(e, *(s32 *)((u8 *)ids + i * 4 + 0x20), ids[i]);
     }
     e->unkE -= 2;

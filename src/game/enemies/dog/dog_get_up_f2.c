@@ -11,8 +11,9 @@
 s8 Actor_AdvanceMotionTracks(ActorD *a, f32 speed);
 void Dog_ChangeMotion(ActorD *a, s32 motion, f32 start);
 void Dog_StartAction(ActorD *a, s32 act, s32 step);
-/* match: the original passes these callees an argument register it did not set (a third value in a2, the character
-   slot in a1), so they are declared without a prototype. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original passes these
+   callees an argument register it did not set (a third value in a2, the character slot in a1), so they are declared
+   without a prototype. */
 void Enemy_SendChangedMessage();
 
 /* File 2's version of Dog_GetUpStep: step 0 turns the dog by an amount that fits the motion it was in, starts motion

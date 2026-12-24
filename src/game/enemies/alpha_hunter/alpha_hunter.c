@@ -89,7 +89,9 @@ void AlphaHunter_BackAwayStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
-        t->timer1 = Enemy_GetRandomLongWait(0x16); /* match: the original passes a stray 0x16 in a0 */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the original passes a
+           stray 0x16 in a0. */
+        t->timer1 = Enemy_GetRandomLongWait(0x16);
         AlphaHunter_ChangeMotion(t, 1);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;

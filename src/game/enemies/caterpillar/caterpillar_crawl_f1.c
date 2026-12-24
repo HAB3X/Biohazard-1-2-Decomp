@@ -44,7 +44,7 @@ s32 Caterpillar_IsNearSavedTarget(DrawObjFull *o) {
     if (test_byte_is_one_or_five(o) != 0) {
         Vec3_Sub(v->toTarget, v->savedPos, o->pos);
         dist = flvecCalcLength(v->toTarget);
-        v->turnError = v->savedYaw - o->unk92;
+        v->turnError = v->savedYaw - o->rot[1];
         if (dist >= 500.0f) {
             return 0;
         }
@@ -58,7 +58,8 @@ s32 Caterpillar_IsNearSavedTarget(DrawObjFull *o) {
     return 0;
 }
 
-/* match: one more (unused) integer parameter than the callee's definition, so the call leaves a2 = 0 */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: one more (unused) integer
+   parameter than the callee's definition, so the call leaves a2 = 0 */
 void Caterpillar_SetMotion(Thing *t, s32 motion, s32 unused, f32 start, f32 blend);
 
 /* Action 1, step 2: picks the next route node and crawls toward it with motion 4 until within 30 units of its

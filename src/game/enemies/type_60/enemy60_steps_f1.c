@@ -72,13 +72,14 @@ void Enemy60_AppearStep(Thing *t) {
         if (--t->timer0 <= 0) {
             t->act[2]++;
             t->grabAnswer = 0; /* clear the answer to any grab */
-            /* bit 1 of this byte off: its hit is on (the comment above the function says how this was worked out) */
+            /* its attack can now hurt: mark 1 of parts[33] off (motion_events.c switches attacks the same way) */
             t->parts[33] &= 0xFE;
             Sound_StartFromBank(t, 0x6F, 1); /* sound 0x6F */
         }
         break;
     case 2:
-        /* Piece 2: when the long timer runs out, bit 1 back on (the hit is off) and action 1, step 0 begins. */
+        /* Piece 2: when the long timer runs out, mark 1 back on (the attack no longer hurts) and action 1, step 0
+           begins. */
         if (--t->timer1 <= 0) {
             t->parts[33] |= 1;
             Enemy60_StartAction(t, 1, 0);
@@ -110,8 +111,9 @@ void Enemy60_UnusedActionFour(void) {
    Versions: Japanese. */
 static void Enemy60_UnusedStepRead(Thing *t) {
     if (t->target != NULL) {
-        /* match: the look is written as a "switch" with one case that only returns. Written any other way, the compiler
-           does not build the original code. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the look is written
+           as a "switch" with one case that only returns. Written any other way, the compiler does not build the
+           original code. */
         switch (t->act[2]) {
         case 0:
             return;

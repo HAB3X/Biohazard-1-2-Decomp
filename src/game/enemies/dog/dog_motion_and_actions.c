@@ -78,7 +78,10 @@ void Dog_StraightenUpperBody(Thing *t) {
 /* Clamps the head-track angles to about 34 degrees, steps the current angles toward them over the remaining
    frames, then turns neck bone 16 by half of them and head bone 17 by all of them on top of their posed rotations.
    File 2 only. */
-/* match: 2 pi as a literal here, not kTwoPi, for the original's float registers. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: 2 pi as a literal here, not
+   kTwoPi, for the original's float registers.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Dog_StepHeadTrack(Thing *t, s16 *angles) {
     DogTrackView *v = (DogTrackView *)t;
     FlBone **bones;

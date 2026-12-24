@@ -88,7 +88,7 @@ void Player_RoomStartOwn(DrawObjFull *p) {
         }
         if (p->status & VER(0x4A0, 0x70)) {
             Char_DropHeldItems(p, 0); /* drop what it holds */
-            p->motionKind = 0xA0; /* what others see it doing: "dying" */
+            p->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
             p->act[0] = 4;
             p->act[1] = 8;
             p->act[2] = 0;

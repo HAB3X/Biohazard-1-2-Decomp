@@ -322,7 +322,7 @@ void Char_PickEndAction(DrawObjFull *o, s32 step) {
         o->hp = 0; /* no health left */
         o->status |= 0x210000;
         Char_DropHeldItems(o, 0); /* drop what it holds */
-        o->motionKind = 0xA0; /* what others see it doing: "dying" */
+        o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
         o->act[0] = 4;
         o->act[1] = 0;
         o->act[2] = step;
@@ -503,7 +503,7 @@ void Actors_UpdateInOurRoom(void) {
         if (n->unkBB8 & 0x80000000) {
             update_held_item(n);
         }
-        func_00639F40(n);
+        Char_SwapWadingWalkF2(n);
         Char_UpdateHeadLook(n, 6);
         n->unkFBB = 0;
         Char_UpdateFace(n);

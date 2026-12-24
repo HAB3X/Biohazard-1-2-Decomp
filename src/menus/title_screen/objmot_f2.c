@@ -1090,7 +1090,7 @@ void step_viewer_character(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0;
-        o->unk_D10 = 0;
+        o->startingMotion = 0;
         o->vel[0] = 0.0f;
         o->vel[1] = 0.0f;
         o->vel[2] = 0.0f;

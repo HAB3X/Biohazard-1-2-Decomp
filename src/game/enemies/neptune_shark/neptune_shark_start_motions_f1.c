@@ -20,7 +20,7 @@ void start_motion_on_unmarked_tracks(Thing *t, s16 motion, u32 blend, f32 start)
 
    Games: File 1 only.
    Versions: Japanese. */
-void start_motion_and_activate_banks(Thing *t, s32 motion, u32 blend, s32 unused, f32 start) {
+void Neptune_StartMotion(Thing *t, s32 motion, u32 blend, s32 unused, f32 start) {
     for (gNeptuneLoop = 0; gNeptuneLoop < t->anims->per; gNeptuneLoop++) {
     }
     start_motion_on_unmarked_tracks(t, motion, blend, start);

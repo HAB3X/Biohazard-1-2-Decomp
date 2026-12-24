@@ -147,8 +147,9 @@ void Zombie_PlayMotionEvents(Thing *t, f32 speed) {
         }
         break;
     case 0x83:
-        /* match: the bones go into snd and range, which this motion does not play from; with locals of their own the
-           first bone and act[0] swap registers */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the bones go into
+           snd and range, which this motion does not play from; with locals of their own the first bone and act[0]
+           swap registers */
         if (t->unkB9B & 1) {
             snd = 13;
             range = 11;

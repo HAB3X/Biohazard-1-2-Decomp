@@ -37,7 +37,7 @@ extern EnemySet gEnemySets[];
 
 void Actor_SetTrackRestartMarks(DrawObjFull *o);
 s32 Enemy_ApplyHitDamage(Thing *t, void *src, s16 cap);
-void choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(Thing *t);
+void Dog_ChooseNextAction(Thing *t);
 void Player_ClearFrameCounterD2C(DrawObjFull *o);
 void PointToPoint(f32 *out, f32 *a, f32 *b);
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);

@@ -37,7 +37,8 @@
 
 Obj250L *Effect_Spawn();
 extern f32 D_00239CCC;
-/* match: the original calls the starter with a full integer for `life`; a halfword prototype adds a sign extension. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original calls the
+   starter with a full integer for `life`; a halfword prototype adds a sign extension. */
 Obj250L *Effect_SpawnWithDelay(s32 id, Mat44 *m, f32 *ofs, s32 life);
 
 /* Starts an effect and, unless `scale` is 1, gives it that scale.
@@ -110,7 +111,7 @@ void Effect_LinkTurnedToActor(DrawObjFull *self, DrawObjFull *other) {
     Obj250L *fx;
 
     flmatInit((f32 *)&m);
-    flmatRotY33((f32 *)&m, flConvertStoR((u16)other->unk92));
+    flmatRotY33((f32 *)&m, flConvertStoR((u16)other->rot[1]));
     fx = Effect_SpawnStandard(&m, self->pos, D_0071F5CB[0], 0x8B, 0,
         0x1A193);
     if (fx != NULL) {
