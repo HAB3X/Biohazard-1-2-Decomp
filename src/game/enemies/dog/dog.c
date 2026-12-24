@@ -213,7 +213,7 @@ void Dog_LungeAndGrabStep(Thing *t) {
                 t->act[2]++; /* on to the next piece */
                 t->contactFlags |= 1;
             } else if (t->grabAnswer == 1) {
-                if (Enemy_TakeCandidateTarget(t)) {
+                if (Enemy_TakeTouchedAsTarget(t)) {
                     Dog_StartAction(t, 2, 2);
                 }
             }

@@ -365,7 +365,7 @@ void Zombie_HalfTurnGrabFace(Thing *t) {
         return;
     }
     if (t->grabAnswer == 1) {
-        if (Enemy_TakeCandidateTarget(t) != 0) {
+        if (Enemy_TakeTouchedAsTarget(t) != 0) {
             request_spatial_actor_sound_bank12(t, 0xE, 0);
             if (FIELD(t, u8, 0xB1F) == 0) {
                 Enemy_EnterAction(t, 2, 0);

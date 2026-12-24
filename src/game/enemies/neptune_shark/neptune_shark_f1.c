@@ -23,9 +23,8 @@
 
 
 extern Vec4f **D_006F4CE8[];
-/* Returns 1 when the enemy notices the actor p within the range and distance given. Written this way so it rebuilds
-   the original exactly; the game plays the same. match: declared s32 so the call site tests $v0 without s8
-   sign-extension shifts */
+/* Returns 1 when the enemy notices the actor p within the view (range: how wide) and distance given. match: declared
+   here as giving a full-size number, so the call below tests the answer the way the original does. */
 s32 Enemy_Notices(Thing *t, void *p, u32 range, s32 a, f32 far);
 
 /* Action 0: sets the shark up.
@@ -51,7 +50,7 @@ void Neptune_Init(Thing *t) {
     t->enemyFlags |= 0x201; /* aim skips it, partners too; undone below */
     Neptune_StartMotion(t, 0, 0, 0, 0.0f);
     t->moveScale = 1.0f;
-    t->unkC80 = 0;
+    t->unkC80 = 0; /* (what unkC80 and unkCE6 hold is not known yet) */
     t->skipRootMotion = 0;
     t->unkCE6 = 0;
     /* All enemy flags off: this undoes the 0x201 set above (the original does both). */
@@ -60,11 +59,12 @@ void Neptune_Init(Thing *t) {
     t->node = 0;
     t->targetIndex = 0;
     t->maxHp = t->hp;
-    /* No animation layer is marked to start over. */
+    /* Clear every animation layer's "start over" mark (the mark makes a layer restart its animation). */
     for (gNeptuneLoop = 0; gNeptuneLoop < t->anims->per; gNeptuneLoop++) {
         t->motionTracks[gNeptuneLoop].unk1B = 0;
     }
-    /* Its shadow, hit shapes and body sphere. */
+    /* Its shadow, the shapes attacks can hit, and its body sphere for its kind (copied into postureQuat and its two
+       copies). */
     t->shadowDef = D_0023B0B8[0];
     t->hitShape = D_0023B0C0[0];
     q = D_006F4CE8[0][t->unk4];
@@ -72,15 +72,17 @@ void Neptune_Init(Thing *t) {
     *(Vec4f *)t->sphere = t->postureQuat;
     *(Vec4f *)t->prevSphere = *(Vec4f *)t->sphere;
     t->pos[1] = -1280.0f; /* the water's surface */
+    /* What it bumps into (collMask: one bit for each kind of wall or floor; which kinds 0x20FFFF picks is not known
+       yet); unk551 is 4 (not known yet); others look at bone 4. */
     t->collMask = 0x20FFFF;
     t->collMask2 = 0;
     t->unk551 = 4;
     t->lookBone = 4;
-    t->turnSpeed = 0x100; /* how fast it turns */
-    t->turnSpeed2 = 0x180;
+    t->turnSpeed = 0x100; /* how fast it turns: 0x100 a tick (about 1.4 degrees) */
+    t->turnSpeed2 = 0x180; /* and its faster turn: 0x180 (about 2.1 degrees) */
     Actor_StartFollowEffect(t, 1); /* the splash that follows the shark */
-    /* Already dead: floating (action 4 at its last piece), 20 units higher, with no shadow and the floating animation
-       (15). */
+    /* Already dead: floating (action 4 at its last piece: act[2] 2 and act[3] 99 only hold the pose), 20 units
+       higher, with no shadow and the floating animation (15). */
     if (t->hp <= 0) {
         t->act[0] = NEPTUNE_SHARK_ACT_DIE_AND_FLOAT;
         t->act[1] = 0;
@@ -91,8 +93,8 @@ void Neptune_Init(Thing *t) {
         t->shadowDef = NULL;
         Neptune_StartMotion(t, 15, 10, 0, 0.0f);
     }
-    memset(t->prevAct, 0, 4);
-    memset(&t->timer0, 0, 8);
+    memset(t->prevAct, 0, 4); /* no last action (4 bytes) */
+    memset(&t->timer0, 0, 8); /* its four timers at 0 (8 bytes, timer0 to timer3) */
 }
 
 /* Attack, steps 1 and 2: the swimming shark dives, comes up beside its target, lunges and bites.
@@ -108,8 +110,8 @@ void Neptune_Init(Thing *t) {
         2        when the lunge ends: bite (8) if it caught someone, else recover (9, piece 4)
         3        the bite; then recover (9)
         4        the recovery; then get ready for the next attack
-   Beside them, act[3] watches for the catch: when the shark touches someone (grabAnswer 1: it holds someone) and can
-   take them as its target, it marks them grabbed.
+   Beside them, act[3] watches for the catch: when the shark touches someone (the victim's side answers grabAnswer 1:
+   caught) and can take them as its target, it marks them grabbed.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -123,22 +125,25 @@ void Neptune_LungeAndBite(Thing *t) {
     switch (t->act[2]) {
     case 0xFF:
         t->act[2] = 0;
-        t->tellOthers = 0x41; /* (online) message 0x41 */
-        /* No "break": straight on into piece 0. */
+        /* (online) tell the others its place, heading, step and route point (message 0x41); then straight on into
+           piece 0 */
+        t->tellOthers = 0x41;
     case 0:
         t->act[2]++; /* on to the next piece */
         t->act[3] = 0;
         t->grabAnswer = 0;
         Neptune_StartMotion(t, 6, 10, 0, 0.0f);
-        t->postureQuat = *D_006F4CE8[0][0]; /* the body sphere of kind 0 for the attack */
+        /* For the attack it takes the body sphere of kind 0 (D_006F4CE8 holds one for each kind), copied into
+           postureQuat and its two copies. */
+        t->postureQuat = *D_006F4CE8[0][0];
         *(Vec4f *)t->sphere = t->postureQuat;
         *(Vec4f *)t->prevSphere = *(Vec4f *)t->sphere;
         return;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
-            /* Where to come up: 400 units from the target, on the line from the target to the fixed point (1700, -1280,
-               6800), then turned to face the target. */
+            /* Where to come up: 400 units from the target, on the line from the target to a fixed point of the pool
+               (1700, -1280, 6800; probably its middle, at the water's surface), then turned to face the target. */
             ref[0] = 1700.0f;
             ref[1] = -1280.0f;
             ref[2] = 6800.0f;
@@ -156,7 +161,7 @@ void Neptune_LungeAndBite(Thing *t) {
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            /* It caught someone: tell the victim (answer 0x62) and bite. */
+            /* It caught someone: tell the victim it is caught (grabAnswer 0x62) and bite. */
             if (t->grabAnswer == 1) {
                 t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
                 t->act[2]++; /* on to the next piece */
@@ -192,7 +197,7 @@ void Neptune_LungeAndBite(Thing *t) {
     case 0:
         if (t->grabAnswer == 1) {
             t->act[3] = 1;
-            if (Enemy_TakeCandidateTarget(t) != 0) {
+            if (Enemy_TakeTouchedAsTarget(t) != 0) {
                 t->act[3] = 2;
                 gv->grabbed = 1;
             }
@@ -219,19 +224,20 @@ void Neptune_LungeAndBite(Thing *t) {
    Games: File 1 only.
    Versions: Japanese. */
 void Neptune_SwimAndSpotTarget(Thing *t) {
-    /* No player is in states 21 to 24 any more (probably: in the water): stop the chase. */
+    /* No player is in motion kinds 21 to 24 any more (probably: in the water): stop the chase. */
     if (!(Neptune_TargetPlayerInAction21(t) & 0xFF)) {
         Neptune_ResetForNextAttack(t);
         return;
     }
     switch (t->act[2]) {
     case 0xFF:
-        t->tellOthers = 0x40; /* (online) message 0x40 (its place, heading, health and step) */
-        /* No "break": straight on into piece 0. */
+        /* (online) tell the others its place, heading, health and step (message 0x40); then straight on into
+           piece 0 */
+        t->tellOthers = 0x40;
     case 0:
         t->act[2] = 1;
-        /* The place it swims to is out of its view and the wait between turns (4 seconds) is over: play one of the two
-           turn animations (piece 2). */
+        /* The place it swims to is out of its view (0x6388 wide, about 140 degrees) and the wait between turns
+           (unkCE4, 4 seconds) is over: play one of the two turn animations (piece 2). */
         if (t->unkCE4 == 0 && Enemy_IsInView(&t->actor, t->goalPos, 0x6388) == 0) {
             t->act[2] = 2;
             t->unkCE4 = 240 / gFrameStep;
@@ -239,6 +245,7 @@ void Neptune_SwimAndSpotTarget(Thing *t) {
             Actor_ClearTrackRestartMarks(t);
             return;
         }
+        /* Start swimming (row 0; D_006FC5D4 holds the game's number for it), unless it is swimming already. */
         if (D_006FC5D4[0] != t->motionTracks[0].motion) {
             Neptune_StartMotion(t, 0, 10, 0, 0.0f);
         }
@@ -253,7 +260,8 @@ void Neptune_SwimAndSpotTarget(Thing *t) {
             return;
         }
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
-        /* This machine runs the shark and it notices the target within 500 units: attack. */
+        /* This machine runs the shark and it notices the target within 500 units, in a view 0x5550 wide (about 120
+           degrees): attack. */
         if (Enemy_IsRunByThisMachine(t) != 0 &&
             Enemy_Notices(t, gNeptuneTarget, 0x5550, 0, 500.0f) != 0) {
             Neptune_StartIdleOrAttackAction(t);
@@ -270,7 +278,9 @@ void Neptune_SwimAndSpotTarget(Thing *t) {
         }
         return;
     }
-    /* Steer toward the place it swims to; faster (turnSpeed2) when the target is out of sight. */
+    /* Steer toward the place it swims to; faster (turnSpeed2) when the target is out of sight. The fourth numbers
+       (0x1FFE, about 45 degrees; 0x6AA4, about 150) are limits Enemy_TurnTowardPos takes; what they hold back is not
+       known yet. */
     if (t->targetHidden != 0) {
         t->rot[1] = t->rot[1] + Enemy_TurnTowardPos(
                                     t, (SeePos *)t->goalPos, t->turnSpeed2, 0x1FFE, 0);
@@ -280,17 +290,18 @@ void Neptune_SwimAndSpotTarget(Thing *t) {
     }
 }
 
-/* Four waits, in frames; Neptune_SwimRoute picks one at random. */
+/* Four waits, in ticks; Neptune_SwimRoute picks one at random for how long to swim before it may turn round. */
 extern s16 D_0023B0A8[4];
 
 /* Action 1, steps 1 to 3: the shark swims its route round the pool.
 
    What the player sees: the shark circles, turning round where its way is behind it.
-   When the game runs it: once a frame in action 1, steps 1 to 3 (the second kind of shark).
+   When the game runs it: once a frame in action 1, steps 1 to 3 (kind 1, the shark that swims a route).
    In: t, the shark. Out: nothing; when a player goes into the water it starts the chase (action 5).
 
-   The pieces, by the number in o->act[2]: 0xFF picks the next point of the route; 0 starts swimming; 1 swims; 2 plays
-   an animation out and resets; 3 is the turn-round.
+   The pieces, by the number in o->act[2]: 0xFF picks the next point of the route; 0 starts swimming; 1 swims; 3 is
+   the turn-round. Piece 2 plays an animation out and gets ready for the next attack; nothing in this function sets
+   piece 2.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -299,7 +310,7 @@ void Neptune_SwimRoute(Thing *t) {
     f32 dx;
     f32 dz;
 
-    /* A player is in states 21 to 24 (probably: in the water): chase them. */
+    /* A player is in motion kinds 21 to 24 (probably: in the water): chase them. */
     if (Neptune_TargetPlayerInAction21(t)) {
         t->act[0] = 5;
         t->act[1] = 0;
@@ -314,8 +325,9 @@ void Neptune_SwimRoute(Thing *t) {
         t->nextNode = Nav_NeighbourToward(t->goalPos, t->pos, t->node, 0, t->routeGroup, t->rot[1]);
         t->timer1 = D_0023B0A8[random_number(1) & 3];
         t->timer1 = t->timer1 / gFrameStep;
-        t->tellOthers = 0x3B; /* (online) message 0x3B */
-        /* No "break": straight on into piece 0. */
+        /* (online) tell the others its place, heading, wait, step and route point (message 0x3B); then straight on
+           into piece 0 */
+        t->tellOthers = 0x3B;
     case 0:
         t->act[2] = 1;
         if (D_006FC5D4[0] != t->motionTracks[0].motion) {
@@ -327,7 +339,8 @@ void Neptune_SwimRoute(Thing *t) {
         dx = t->goalPos[0] - t->pos[0];
         dz = t->goalPos[2] - t->pos[2];
         dist = Math_SafeSqrt(dx * dx + dz * dz);
-        /* The point is out of its view and the wait between turns is over: turn round (piece 3). */
+        /* The point is out of its view (about 140 degrees wide) and the wait between turns is over: turn round
+           (piece 3). */
         if (t->unkCE4 == 0 && Enemy_IsInView(&t->actor, t->goalPos, 0x6388) == 0) {
             t->act[2] = 3;
             t->unkCE4 = 240 / gFrameStep;
@@ -338,7 +351,8 @@ void Neptune_SwimRoute(Thing *t) {
         if (dist <= 150.0f) { /* within 150 units of the point: pick the one after it */
             t->nextNode = Nav_NeighbourToward(t->goalPos, t->pos, t->node, 0, t->routeGroup, t->rot[1]);
         }
-        /* Steer toward the point; twice as fast when the target is out of sight. */
+        /* Steer toward the point: 0x2D8 a tick (about 4 degrees) when the target is out of sight, else 0x16C (about
+           2 degrees). 0x3FFC (about 90 degrees) is the limit Enemy_TurnTowardPos takes. */
         if (t->targetHidden != 0) {
             t->rot[1] = t->rot[1] + Enemy_TurnTowardPos(
                                         t, (SeePos *)t->goalPos, 0x2D8, 0x3FFC, 0);

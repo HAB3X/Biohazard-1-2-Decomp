@@ -6,23 +6,16 @@
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "common.h"
 
-typedef struct SYN {
-    u8 x00;
-    u8 x01;
-    u8 x02;
-    u8 x03;
-    u16 x04;
-} SYN;
-
+#include "access/ime_types.h"
 s32 exist_synref(SYN *list, SYN *ref);
 u8 *next_wd(u8 *p, u8 *end);
 
-/* Lists the grammar classes of the words in a dictionary entry, without repeats and at most 32, noting the highest
-   "recently used" value. In: `p`, the entry; `list`, the list; `count`, how many it holds already; `longest`, the
-   highest value so far, updated. Out: the new count.
-   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
-   machine code. the parameter is the pointer that walks the entries, and the record's start is kept in a local of
-   its own for the header reads; with one variable for both, the header bytes are read into other registers.
+/* Lists the grammar classes (which part of speech each word is, and which ending it takes) of the words in a
+   dictionary entry, without repeats and at most 32, noting the highest "recently used" value. dic_getsyn and
+   dic_snssyn run it after a look-up. In: `p`, the entry; `list`, the list; `count`, how many it holds already;
+   `longest`, the highest "recently used" value so far, updated. Out: the new count.
+   match: a note for programmers on spelling that only rebuilds the game's code this way: `p` walks the words while a
+   second name, `record`, keeps the entry's start.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 set_synref(u8 *p, SYN *list, s32 count, s32 *longest) {
@@ -35,15 +28,17 @@ s32 set_synref(u8 *p, SYN *list, s32 count, s32 *longest) {
     end = record + ((record[0] + (record[1] << 8)) & 0xFFFF);
     p = record + record[2] + 3;
     list += count;
+    /* Each word: its class, its "recently used" value, a form byte when the next byte is below 0xC (forms are 0 to
+       11), then its text. */
     for (; p < end; p = next_wd(p, end)) {
-        list->x00 = *p++;
-        if ((list->x04 = *p++) > *longest) {
-            *longest = list->x04;
+        list->cls = *p++;
+        if ((list->recent = *p++) > *longest) {
+            *longest = list->recent;
         }
         if (*p < 0xC) {
-            list->x01 = *p++;
+            list->form = *p++;
         } else {
-            list->x01 = 0;
+            list->form = 0;
         }
         list->x02 = 0;
         if (exist_synref(base, list) == 0) {

@@ -42,10 +42,10 @@ s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 void Quat_AlignToAxis(f32 *q, f32 *v, s8 mode);
 s16 S16_ClampAbs(s16 v, s16 limit);
 void Sound_StartFromBank(SndOwner *owner, s32 id, u8 table);
-s32 Enemy_TakeCandidateTarget(Thing *t);
+s32 Enemy_TakeTouchedAsTarget(Thing *t);
 s32 Char_IsInFrontOf(DrawObjFull *o, DrawObjFull *p, s8 how);
 void Scissortail_SetAction(Thing *t, s32 act, s32 step);
 void Scissortail_ReactToTarget(Thing *t);
 extern Vec3 D_006DE700;
-s8 test_actor_target_floor_bit_clear(Thing *t);
+s8 Enemy_BothOnUnmarkedFloor(Thing *t);
 #endif

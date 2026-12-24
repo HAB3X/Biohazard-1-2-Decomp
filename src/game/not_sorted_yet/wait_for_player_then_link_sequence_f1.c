@@ -40,7 +40,7 @@ void wait_for_player_action_d7_d8_then_link(Thing *t) {
             t->act[0] = 2;
             t->act[1] = 0;
             t->act[2] = 0;
-            start_motion_tracks_with_zero_blend(t, 0);
+            Enemy_StartMotionAtOnce(t, 0);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             Cocoon_RunEventAction(t);
             return;
@@ -52,6 +52,6 @@ void wait_for_player_action_d7_d8_then_link(Thing *t) {
         t->act[2] = 0;
         t->timer1 = 0x88;
         t->timer2 = 0x41;
-        start_motion_tracks_with_zero_blend(t, 2);
+        Enemy_StartMotionAtOnce(t, 2);
     }
 }

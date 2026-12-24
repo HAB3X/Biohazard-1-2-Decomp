@@ -2,77 +2,15 @@
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): which characters can begin a clause, and merging the
    candidates of a clause.
    C from Monster Hunter's decomp (mh1-xbox, MIT licence, Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imeo.c; MH1's names stay; where Outbreak's symbol lists use
-   another name, a #define maps it.
+   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imeo.c; MH1's names stay, in the symbol lists too.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
-#define cur_len D_0023C120
-#define cur_pos D_0023C124
-#define e_khstr D_0023C16C
-#define henkan_mode D_0023C160
-
 typedef unsigned long long u64;
-typedef struct BS BS;
-typedef struct KH KH;
-typedef struct KL KL;
-
-typedef struct PW {
-    s16 x00;
-    u8 x02;
-    u8 x03;
-    s32 x04;
-    u64 id;         /* 0x08 dictionary word id */
-} PW;
-
-struct KH {
-    u8 flag;        /* 0x00 bit0 = continued, 0x80 = none */
-    u8 str[5];      /* 0x01 */
-    u8 x06;
-    u8 x07;
-    PW *pw;         /* 0x08 */
-    u16 x0C;
-    u16 x0E;
-    KH *next;       /* 0x10 */
-};
-
-struct KL {
-    BS *bs;         /* 0x00 */
-    u16 pri;        /* 0x04 */
-    KH *kh;         /* 0x08 */
-    KL *next;       /* 0x0C */
-};
-
-/* a clause that can start at a character */
-struct BS {
-    s16 len;        /* 0x00 */
-    u8 x02;
-    u8 x03;
-    PW *pw;         /* 0x04 */
-    u16 x08;
-    s16 x0A;
-    BS *next;       /* 0x0C */
-};
-
-/* 0x1C-byte typed character / clause record, hchar[80] */
-typedef struct HCHAR {
-    s32 x00;
-    void *ch;       /* 0x04 words found here */
-    BS *bs;         /* 0x08 clauses that can start here */
-    KH *kh;         /* 0x0C candidate list */
-    s32 x10;
-    s8 x14;
-    s8 x15;         /* clause length */
-    s8 x16;
-    s8 x17;
-    s8 x18;
-    s8 x19;
-    s8 x1A;
-    s8 x1B;
-} HCHAR;
+#include "access/ime_types.h"
 
 extern HCHAR hchar[80];
 extern int cur_len, cur_pos;
@@ -107,14 +45,15 @@ void kh_append(int pos, KH **head, KH **tail, KH *k);
 KH *kh_merge_getone();
 int exist_kouho(u8 *s, int n);
 
-/* Says whether a character cannot begin a clause: the long vowel mark, the small kana and "n", which only ever follow
-   another kana. Not applied when the clause length is given by the caller (conversion modes 1 and 2). Out: 1 when it
-   cannot.
+/* Says whether a character cannot begin a clause (one unit of a sentence): the long vowel mark, the small kana and
+   "n", which only ever follow another kana. These are the 13 codes listed below in the engine's one-byte kana code.
+   Not applied when the player has set the clause's length (HENKAN_FIRST_LEN and HENKAN_FIRST_SET). In: `c`, the
+   character. Out: 1 when it cannot begin a clause, 0 when it can.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00245B50
 int not_bhead(int c) {
-    if (henkan_mode == 1 || henkan_mode == 2) {
+    if (henkan_mode == HENKAN_FIRST_LEN || henkan_mode == HENKAN_FIRST_SET) {
         return 0;
     }
     switch (c & 0xFF) {
@@ -136,8 +75,9 @@ int not_bhead(int c) {
     return 0;
 }
 
-/* Collects every candidate for the clause the player is working on, for the candidate list. Each possible reading of
-   the clause brings its own words; all are merged into one list in ranking order.
+/* Collects every candidate (word choice) for the clause the player is working on, for the candidate list. Each clause
+   record of that length brings its own dictionary words; all are merged into one list in order of rank (words used
+   recently first).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00245FC0
@@ -165,7 +105,7 @@ void all_kouho(void) {
                 kh = get_kouholist(b);
                 n->kh = kh;
                 n->bs = b;
-                n->pri = (kh == 0) ? 0 : kh_priority(b, kh->x0E);
+                n->pri = (kh == 0) ? 0 : kh_priority(b, kh->recent);
                 n->next = 0;
                 if (head == 0) {
                     tail = n;
@@ -177,7 +117,7 @@ void all_kouho(void) {
             }
             b = b->next;
         }
-        /* Step 2. Merge the lists into the clause's candidate list, and free the work list. */
+        /* Step 2. Merge the lists into the clause's candidate list, and give back the memory of the list of lists. */
         kh_mergesort(cur_pos, head);
         free_klmemlist(head);
     }
@@ -199,26 +139,27 @@ KH *get_kouholist(BS *b) {
 
     pw = b->pw;
     /* No dictionary word: show as typed. */
-    if (pw == 0 || pw->x00 == 0) {
+    if (pw == 0 || pw->len == 0) {
 none:
         return null_kouho(b->len);
     }
-    /* A number is written in every number style; any other word is fetched from the dictionary with all its
-       alternatives. */
+    /* A number is written in every way of writing numbers (see set_num); any other word is fetched from the
+       dictionary with all its other kanji for the same reading. */
     if (pw->id == -1) {
-        if (pw->x02 != 0x1F || dic_getallnum(kana_ustr + cur_pos, pw->x00, (u8 *)wdsbuf, &cnt) <= 0) {
+        if (pw->cls != CLS_NUMBER || dic_getallnum(kana_ustr + cur_pos, pw->len, (u8 *)wdsbuf, &cnt) <= 0) {
             goto none;
         }
-    } else if (dic_getallwd(pw->id, pw->x02, pw->x03, (u8 *)wdsbuf, &cnt) <= 0) {
+    } else if (dic_getallwd(pw->id, pw->cls, pw->form, (u8 *)wdsbuf, &cnt) <= 0) {
         goto none;
     }
     last = 0;
     first = 0;
     p = (u8 *)wdsbuf;
-    /* Make a candidate from each fetched word and chain them. Fetched words lie one after another, each starting on an
-       even address. */
+    /* Make a candidate from each fetched word and join them into one list. Fetched words lie one after another: five
+       describing bytes, the text and a 0 byte, then one spare byte when needed so the next word starts at an even
+       place in memory. */
     while (cnt > 0) {
-        if (create_kouho(p, pw, pw->x00, &out, &tl) == 0) {
+        if (create_kouho(p, pw, pw->len, &out, &tl) == 0) {
             free_khmemlist(first);
             return 0;
         }
@@ -241,8 +182,8 @@ none:
 }
 
 /* Replaces the candidates of the clause the player is working on with the typed characters themselves, written in a
-   chosen form (see trans_roman). The typing screen uses it for the "make this katakana" style of keys. In: `mode`, the
-   form.
+   chosen form (written by trans_roman). The typing screen uses it for the "make this katakana" style of keys. In:
+   `mode`, the form (trans_roman's modes 1 to 6).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246590
@@ -255,8 +196,9 @@ void khmem_raw(int mode) {
 }
 
 /* Builds a clause's full candidate list: the candidates it already has, then every waiting candidate in ranking order,
-   then the kana as typed. A candidate that would show the same text as one already listed is dropped. In: `pos`, the
-   clause; `list`, the waiting candidates.
+   then the kana as typed. A candidate that would show the same text as one already listed is dropped. (MH1's name
+   says merge sort; it takes the best waiting candidate again and again, kh_merge_getone.) In: `pos`, where the clause
+   starts; `list`, the lists of waiting candidates.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002465F0
@@ -279,8 +221,9 @@ void kh_mergesort(int pos, KL *list) {
     h->kh = head;
 }
 
-/* Starts the note of texts a clause's candidates already show, used to drop repeats: for each candidate, a length byte
-   and the text. In: `pos`, the clause; `k`, its first candidate.
+/* Starts the record of texts a clause's candidates already show, used to drop repeats (kept in wdsbuf): for each
+   candidate, one byte giving the text's length, then the text. In: `pos`, where the clause starts; `k`, its first
+   candidate.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246790
@@ -297,8 +240,9 @@ void kh_append_init(int pos, KH *k) {
     }
 }
 
-/* Adds a candidate to the end of a clause's list, unless the list already shows the same text; then the candidate is
-   freed. In: `pos`, the clause; `head`, `tail`, the list's ends; `k`, the candidate.
+/* Adds a candidate to the end of a clause's list, unless the list already shows the same text; then the candidate's
+   memory is given back. In: `pos`, where the clause starts; `head`, `tail`, the list's first and last records; `k`,
+   the candidate.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246840
@@ -311,7 +255,8 @@ void kh_append(int pos, KH **head, KH **tail, KH *k) {
         free_khmemlist(k);
         return;
     }
-    /* Step 2. Add the text to the note of listed texts, while there is room. */
+    /* Step 2. Add the text to the record of listed texts, while it fits in wdsbuf's 128 eight-byte places (1,024
+       bytes). */
     if (e_khstr + n + 1 <= (u8 *)(wdsbuf + 128)) {
         *e_khstr = n;
         e_khstr++;
@@ -328,7 +273,8 @@ void kh_append(int pos, KH **head, KH **tail, KH *k) {
     *tail = kh_endof(k);
 }
 
-/* Says whether a text is already among those a clause's candidates show. In: `s`, `n`, the text. Out: 1 when it is.
+/* Says whether a text is already among those a clause's candidates show (the record kh_append_init starts). In: `s`,
+   `n`, the text and its length in bytes. Out: 1 when it is, 0 when not.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246960
@@ -347,8 +293,9 @@ int exist_kouho(u8 *s, int n) {
     return 0;
 }
 
-/* Works out how wide a candidate is in the candidate window, in half-width columns: its word, plus two columns for
-   each typed character it leaves as kana. In: `k`, the candidate.
+/* Works out how wide a candidate is in the candidate window, in half-width columns (a half-width letter takes one, a
+   kanji or full-width kana two): its word, plus two columns for each typed kana it leaves as typed. A candidate shown
+   as typed (flag 0x80, see null_kouho) is two columns for each kana. In: `k`, the candidate. Out: the width.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246B20
@@ -359,7 +306,7 @@ int kh_length(KH *k) {
     if (k->flag == 0x80) {
         return cur_len * 2;
     }
-    n = (cur_len - k->x06) * 2;
+    n = (cur_len - k->len) * 2;
     while (k->flag & 1) {
         len = strlen(k->str);
         k = k->next;

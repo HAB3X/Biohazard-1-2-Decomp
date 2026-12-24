@@ -18,9 +18,10 @@ s32 QueenLeech_HasSavedPlace(Thing *t);
 
 /* Finds a player nearer than a given distance.
 
+   When the game runs it: from its waiting steps, to see whether someone has come close.
    In: t, the Queen Leech; limit, the distance. Out: the first such player's number plus 1 (1 to 4); 0 when there is
-   none; 0xFF when another player's machine runs this enemy. A player counts when in the game, without status flag 8,
-   and not in state 0x41.
+   none; 0xFF when another player's machine runs this enemy. A player counts when in the game, without status bit 8,
+   and not in motion kind 0x41 (what 8 and 0x41 are is not known yet).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -44,9 +45,12 @@ s32 QueenLeech_FindPlayerWithin(Thing *t, f32 limit) {
 
 /* Works out the way back to the Queen Leech's saved place.
 
-   In: t, the Queen Leech. Out: 1 when it has a saved place less than 500 units away; 0 when not. Also kept in its work
-   area: the line to the place, how far it must turn, and whether the place is over 200 units away (farBand 1) or not
-   (0).
+   What the player sees: online, a Queen Leech that has drifted from where another player's machine has it slides back
+   there (QueenLeech_GlideToSavedSpotStep), if the place is near enough.
+   When the game runs it: when a message from another player's machine gives it a place.
+   In: t, the Queen Leech. Out: 1 when it has a saved place less than 500 units away; 0 when not. Also kept in its
+   record for the glide: the line to the place, how far it must turn, and whether the place is over 200 units away
+   (farBand 1: it uses its faster animation) or not (0).
 
    Games: File 2 only.
    Versions: Japanese. */

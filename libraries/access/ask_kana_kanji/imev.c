@@ -1,8 +1,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > access > ask kana kanji > imev.c */
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): looking up typed letters in the romaji tables.
    C from Monster Hunter's decomp (mh1-xbox, MIT licence, Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imev.c; MH1's names stay; where Outbreak's symbol lists use
-   another name, a #define maps it.
+   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imev.c; MH1's names stay, in the symbol lists too.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
    The words these comments use are explained in libraries/README.md.
@@ -45,7 +44,7 @@ u8 rmtbl[517] = {
     0x65, 0x38, 0x27, 0x38, 0x67,
 };
 
-u8 *D_005E6EA0[28] = {
+u8 *prmtab[28] = {
     0, &rmtbl[11], &rmtbl[33], &rmtbl[66], 0, &rmtbl[99], &rmtbl[121],
     &rmtbl[154], 0, &rmtbl[176], &rmtbl[198], &rmtbl[231], &rmtbl[253], &rmtbl[275],
     0, &rmtbl[297], &rmtbl[319], &rmtbl[341], &rmtbl[363], &rmtbl[396], 0,
@@ -72,9 +71,10 @@ int ToUpper(int c) {
     return c;
 }
 
-/* Looks typed letters up in the list of special spellings for turning letters into kana. Each list entry holds its
-   length, its letters in capitals, and the kana they give. In: `a`, `b`, the first letter and the place after the
-   last. Out: the entry's kana, or 0 when the letters are not a special spelling.
+/* Looks typed letters up in the list of special spellings for turning letters into kana (rmspec: spellings that do not
+   follow the table's rows). Each list entry holds its length, its letters in capitals, and the kana they give. In:
+   `a`, the first letter typed; `b`, the place just after the last. Out: the entry's kana, or 0 when the letters are
+   not a special spelling.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00248EC0
@@ -113,12 +113,13 @@ u8 *getrda2(u16 *a, u16 *b) {
     return 0;
 }
 
-/* Looks one or two typed letters up in the main table for turning letters into kana, which has one group of 11-byte
-   entries for each first letter. In: `a`, `b`, the first letter and the place after the last. Out: the row of kana
-   (one for each vowel) for that consonant or pair; 0 when there is none.
+/* Looks one or two typed letters up in the main table for turning letters into kana (rmtbl). Each entry is 11 bytes:
+   its second letter, then two bytes of kana for each of the five vowels. The entries are grouped by first letter, and
+   prmtab (MH1's name) points to each group. In: `a`, the first letter typed; `b`, the place just after the last. Out:
+   the row of kana (one for each vowel) for that consonant or pair; 0 when there is none.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
-u8 *func_005A3EC0(u16 *a, u16 *b) {
+u8 *getrda1(u16 *a, u16 *b) {
     int n = b - a;
     int k;
     u8 *p;
@@ -129,7 +130,8 @@ u8 *func_005A3EC0(u16 *a, u16 *b) {
     if (n == 0) {
         return &rmtbl[1];
     }
-    /* One or two letters: the first entry of the first letter's group. */
+    /* One or two letters: find the first letter's group ("a" to "z" or "A" to "Z"; anything else has none). One
+       letter: the group's first entry. */
     if (n == 1 || n == 2) {
         k = *(u8 *)a;
         if (k >= 'a' && k < '{') {
@@ -139,14 +141,14 @@ u8 *func_005A3EC0(u16 *a, u16 *b) {
         } else {
             return 0;
         }
-        p = D_005E6EA0[k];
+        p = prmtab[k];
         if (n == 1) {
             return p + 1;
         }
         /* Two letters: search the group for the entry with that second letter. */
         do {
             k++;
-            end = D_005E6EA0[k];
+            end = prmtab[k];
         } while (end == 0);
         second = ToUpper(((u8 *)a)[2]) & 0xFF;
         for (p += 0xB; p < end; p += 0xB) {

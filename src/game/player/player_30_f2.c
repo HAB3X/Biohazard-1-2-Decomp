@@ -108,7 +108,7 @@ void start_motion_on_all_tracks_set_two(ActorD *a, s32 motion, f32 start, f32 bl
 void Char_StartMotion(ActorD *a, s16 id, f32 start, f32 blend);
 void Char_SendUpdate(ActorD *a, s32 x);
 void Char_RunAction(ActorD *a);
-s8 test_actor_target_floor_bit_clear(s32 id);
+s8 Enemy_BothOnUnmarkedFloor(s32 id);
 s32 Char_CannotBeDisturbed(ActorF2 *a);
 
 /* The slot update message: the slot, whether it is set, and how often it was set. */
@@ -1310,7 +1310,7 @@ s32 func_0065A490(s32 id, ActorF2 *a) {
     if (Char_CannotBeDisturbed(a) & 0xFF) {
         return 1;
     }
-    if (test_actor_target_floor_bit_clear(id) == 0) {
+    if (Enemy_BothOnUnmarkedFloor(id) == 0) {
         return 1;
     }
     switch (a->motionKind) {

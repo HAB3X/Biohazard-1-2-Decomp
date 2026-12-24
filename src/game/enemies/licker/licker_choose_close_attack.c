@@ -110,7 +110,7 @@ void Licker_ChooseCloseAttack(Thing *t) {
         }
         break;
     case 2:
-        if (t->targetDist < 50.0f && test_actor_target_floor_bit_clear(t) != 0) {
+        if (t->targetDist < 50.0f && Enemy_BothOnUnmarkedFloor(t) != 0) {
             t->act[0] = LICKER_ACT_RUN_ATTACK_ACTION;
             t->act[1] = 2;
         } else if (t->targetAngle < 0x1800 && t->targetAngle > -0x1800 && t->targetDist <= 600.0f) {

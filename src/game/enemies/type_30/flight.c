@@ -324,7 +324,7 @@ typedef struct {
 } Attachment;
 
 #ifdef VERSION_F2
-s32 test_actor_target_floor_bit_clear(Enemy *t);
+s32 Enemy_BothOnUnmarkedFloor(Enemy *t);
 #endif
 
 typedef struct {
@@ -368,7 +368,7 @@ s32 Type30_PickFreeSlot(Enemy *t) {
     if (target->type != ACTOR_TYPE_PLAYER) {
         return 0;
     }
-    if (!(s8)test_actor_target_floor_bit_clear(t)) {
+    if (!(s8)Enemy_BothOnUnmarkedFloor(t)) {
         return 0;
     }
     if ((u8)Char_CannotBeDisturbed(target)) {

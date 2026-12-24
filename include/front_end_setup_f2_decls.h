@@ -28,7 +28,7 @@ s32 flReloadTexture(s32, s32 *);
 s32 rescache_lookup_current(s32);
 extern s32 D_006357F0[];
 extern u8 D_00696DD0[];
-void func_0059A980(void);
+void reset_typing_engine(void);
 void release_models_and_motion_caches(void);
 
 #endif

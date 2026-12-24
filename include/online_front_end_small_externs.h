@@ -191,7 +191,7 @@ void Loading_DrawPictureThrice(void);
 void Lobby_LoadFontAndDictionary(void);
 void clear_frame_callbacks(void);
 void register_unique_render_callback_up(void (*)(void));
-void func_0059A980(void);
+void reset_typing_engine(void);
 void cpn_GetCNData(void);
 void AccountScreens_Restart(void);
 extern s8 gNetFrontStep3[];

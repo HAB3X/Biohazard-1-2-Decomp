@@ -25,19 +25,19 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Enemy_GetPlayerDistance` | Returns how far a player is from an enemy, from the table |
 | `Enemy_MeasurePlayerDistance` | Returns how far a player is from an enemy, on the flat |
-| `Enemy_GetBearingToPlayer` | Returns the direction from an enemy to a player, as a direction in the room (the table's angle, turned half a turn) |
+| `Enemy_GetBearingToPlayer` | Returns the direction from an enemy to a player, as a direction in the room |
 | `Enemy_GetPlayerAngleFromFacing` | Returns the direction from an enemy to a player, counted from the way the enemy faces (0: straight ahead) |
-| `Enemy_GetRawPlayerAngle` | Returns the table's own angle for a player and an enemy: the direction from the player to the enemy, the opposite of Enemy_GetBearingToPlayer |
-| `Enemy_IsPlayerHidden` | Returns 1 when something hides a player from an enemy, 0 when not (from the table) |
-| `Enemy_GetNpcDistance` | Returns how far a partner (NPC) is from an enemy, from the table |
-| `Enemy_MeasureNpcDistance` | Returns how far a partner (NPC) is from an enemy, on the flat: as Enemy_MeasurePlayerDistance does for a player |
+| `Enemy_GetAngleFromPlayer` | Returns the direction from a player to an enemy, as the table keeps it: the opposite of Enemy_GetBearingToPlayer |
+| `Enemy_IsPlayerHidden` | Returns 1 when something hides a player from an enemy (no line of sight, or too far), 0 when not, from the table |
+| `Enemy_GetNpcDistance` | Returns how far a partner (NPC) is from an enemy, from the partners' table (gNpcRelations) |
+| `Enemy_MeasureNpcDistance` | Returns how far a partner (NPC) is from an enemy: from the partners' table, or, for an enemy that flies or climbs (enemy flag 0x40) and is not at the partner's ... |
 | `Enemy_GetNpcAngleFromFacing` | Returns the direction from an enemy to a partner (NPC), counted from the way the enemy faces |
-| `Enemy_GetAngleToPlayerOrOverride` | Returns the direction from an enemy to a partner (NPC), counted from the way the enemy faces; an enemy with flag 0x80 set gets its own kept target angle instead |
+| `Enemy_GetNpcAngleOrKept` | Returns the direction from an enemy to a partner (NPC), counted from the way the enemy faces; an enemy with enemy flag 0x80 (what sets it is not known yet) ... |
 | `Enemy_UpdateTargetRelation` | Brings an enemy's distance and direction to its target up to date, from the tables |
 | `Enemy_MeasureTargetDistance` | Returns an enemy's distance to its target, measured with Enemy_MeasurePlayerDistance or Enemy_MeasureNpcDistance |
 | `Enemy_GetTargetAngle` | Returns the direction from an enemy to its target, counted from the way the enemy faces |
-| `Enemy_TakeCandidateTarget` | Makes whoever an enemy has just touched its target, if that is a player or a partner |
-| `test_actor_target_floor_bit_clear` | Tells whether an enemy and its target both stand on floor whose number has bit 0 clear |
+| `Enemy_TakeTouchedAsTarget` | Makes whoever an enemy has just touched its target, if that is a player or a partner |
+| `Enemy_BothOnUnmarkedFloor` | Tells whether an enemy and its target both stand on unmarked floor: each floor of a room has a number (floorId), and an odd number marks the floor (what such a ... |
 | `GammaHunter_Update` | Runs a gamma hunter (enemy type 23) for one frame |
 | `GammaHunter_Init` | Action 0: sets a gamma hunter up |
 
@@ -48,7 +48,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Enemy_RunMotionEvents` | Runs the "animation events" of one enemy: the sounds and effects tied to frames of its animations (a footstep, a growl) |
-| `Enemy_PlayLoopingMotion` | Plays animation 0x64 over and over: piece 0 starts it, piece 1 keeps it going |
+| `Enemy_PlayLoopingMotion` | Plays animation 0x64 (probably the enemy's first: enemy animation numbers start at 0x64) over and over |
 
 ### [draw_values_f1.c](draw_values_f1.c)
 
@@ -94,9 +94,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Actor_CountDownMoveDistance` | Counts down the distance an enemy has left to move, by how far its animation moved it this frame |
-| `Model_RestoreTrackIds` | Gives each part of an enemy's model its number back from the table D_006D7330 (36 parts, or 73 for form 1) |
-| `func_005A1680` | Clears the number (at 0xC6) of each model part that one animation uses |
-| `Actor_KeepMotion` | Keeps an enemy playing one animation: starts it (blending over 10 frames) if another is playing, otherwise moves it on by one frame |
+| `Model_RestoreBoneParts` | Gives each bone of an enemy's model back the number of the model part it belongs to, from the table D_006D7330 (36 bones, or 73 when the enemy's form is 1) |
+| `Model_ClearBonePartsForMotion` | Clears the part number (EmBone.id, at 0xC6) of each bone of the model that one animation moves, so those bones are no longer tied to their model part ... |
+| `Actor_KeepMotion` | Keeps an enemy playing one animation: starts it (fading over 10 frames from the old one) if another is playing, otherwise moves it on by one frame |
 | `RustedRods_GetOwnerMotionCode` | Returns a code for the animation the Queen Leech is playing, for the rusted rods to copy: 3 for 0xD2, 4 for 0xD3, 2 for 0xD4, 5 for 0xCA, 0 for any other |
 
 ### [motion_events.c](motion_events.c)
@@ -132,7 +132,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Enemy_GetPlayerAngleOrOverride` | Returns the direction of a player from an enemy, counted from the way the enemy faces |
 | `Enemy_IsHiddenFromPlayer` | Returns 1 when an enemy is hidden from a player (something stands between them), 0 when not |
-| `Enemy_PlayLoopingMotion` | Plays animation 0x64 over and over: piece 0 starts it, piece 1 keeps it going |
+| `Enemy_PlayLoopingMotion` | Plays animation 0x64 (probably the enemy's first: enemy animation numbers start at 0x64) over and over |
 
 ### [saved_pose_checks.c](saved_pose_checks.c)
 

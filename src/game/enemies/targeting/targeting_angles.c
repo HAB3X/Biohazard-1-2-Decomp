@@ -17,7 +17,7 @@
 #include "game_enemies_targeting_decls.h"
 
 
-s32 Enemy_GetRawPlayerAngle(Actor *t, s8 p);
+s32 Enemy_GetAngleFromPlayer(Actor *t, s8 p);
 void get_angles_between_characters(DrawObjFull *o, DrawObjFull *p, s16 *ang);
 
 /* Puts an enemy on this frame's list of things that can be hit (register_hit_entry, list 2, kind 7), unless movement
@@ -107,13 +107,13 @@ void Vec_RotateByAngles(Angles16 ang, f32 *v, f32 *out) {
    way the enemy faces. Under 0x8000: the player is in front of it.
 
    In: o, the enemy; t, the player. The direction comes from the game's table of who is where (worked out once a frame).
-   Written this way so it rebuilds the original exactly; the game plays the same. match: Enemy_GetRawPlayerAngle is
+   Written this way so it rebuilds the original exactly; the game plays the same. match: Enemy_GetAngleFromPlayer is
    declared s32 here, as the original masks its result with andi.
 
    Games: Both games.
    Versions: Japanese. */
 u16 Enemy_BearingToPlayer(DrawObjFull *o, u8 *t) {
-    return (s16)(u16)Enemy_GetRawPlayerAngle(&o->actor, (s8)t[3]) - (o->rot[1] - 0x4000);
+    return (s16)(u16)Enemy_GetAngleFromPlayer(&o->actor, (s8)t[3]) - (o->rot[1] - 0x4000);
 }
 
 /* The same answer as Enemy_BearingToPlayer, but measured afresh from the two places instead of read from the table.
@@ -133,7 +133,7 @@ u16 return_geometric_target_bearing_relative(DrawObjFull *o, DrawObjFull *t) {
    Games: File 1 only.
    Versions: Japanese. */
 u16 return_cached_target_bearing_relative(DrawObjFull *o, u8 *t) {
-    s16 a = Enemy_GetRawPlayerAngle(&o->actor, (s8)t[3]);
+    s16 a = Enemy_GetAngleFromPlayer(&o->actor, (s8)t[3]);
     s16 b = o->rot[1] - 0x2000;
     return (s16)(a - b);
 }

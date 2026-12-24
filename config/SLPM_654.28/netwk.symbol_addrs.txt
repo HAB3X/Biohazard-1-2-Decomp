@@ -1105,7 +1105,8 @@ offsetmap = 0x005E7910;
 // src: MH1
 rmtype = 0x005E8260;
 // src: MH1
-D_0034ABEC = 0x005E835C;
+// src: MH1 (api_funcent's table of request functions)
+api_func = 0x005E835C;
 // src: MH1
 tab_2to3 = 0x005E8460;
 // src: MH1
@@ -3336,8 +3337,8 @@ start_frontend_movie = 0x00599E40; // type:func guess
 restart_frontend_movie = 0x00599E80; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 kh_learn = 0x0059AFF0; // type:func guess
-// src: COMMUNITY unverified community label (confirmed/static)
-test_character_pair_class_against_owned_compressed_bitset = 0x0059B8A0; // type:func guess
+// src: MH1 0x0023FF40
+goku_connect = 0x0059B8A0; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 main_snssyn = 0x0059BF20; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -3346,38 +3347,38 @@ max_rtime = 0x0059CE80; // type:func guess
 dic_touroku = 0x0059CF20; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 tmp_snssyn = 0x0059F0B0; // type:func guess
-// src: COMMUNITY unverified community label (confirmed/static)
-build_base_chain = 0x005A02D0; // type:func guess
-// src: COMMUNITY unverified community label (confirmed/static)
-append_base_chain_to_slot_word4 = 0x005A0390; // type:func guess
-// src: COMMUNITY unverified community label (confirmed/static)
-append_literal_base_with_all_ones_key = 0x005A03E0; // type:func guess
+// src: MH1 0x00245000
+make_chmem = 0x005A02D0; // type:func
+// src: MH1 0x002450D0
+hchar_addchmem = 0x005A0390; // type:func
+// src: MH1 0x00245120
+add_dummy_chmem = 0x005A03E0; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 bs_check = 0x005A0470; // type:func guess
-// src: COMMUNITY unverified community label (confirmed/static)
-insert_extended_by_length = 0x005A0770; // type:func guess
-// src: COMMUNITY unverified community label (confirmed/static)
-merge_extended_chain = 0x005A07E0; // type:func guess
+// src: MH1 0x002454F0
+ins_bsmem = 0x005A0770; // type:func
+// src: MH1 0x00245560
+hchar_addbsmem = 0x005A07E0; // type:func
 // src: MH1 0x00245700
 srch_pword = 0x005A0960; // type:func
 // src: MH1 main/ime/ime_nm.c api_touroku
 api_touroku = 0x005A4990; // type:func
-// src: COMMUNITY unverified community label (confirmed/static)
-row_cell_to_two_byte_code = 0x005A2940; // type:func guess
-// src: COMMUNITY unverified community label (confirmed/static)
-alloc_base_from_comp_pool = 0x005A2AB0; // type:func guess
-// src: COMMUNITY unverified community label (confirmed/static)
-alloc_temp_suffix_path = 0x005A2B10; // type:func guess
+// src: MH1 0x002478F0
+ask_jis2sjis = 0x005A2940; // type:func
+// src: MH1 0x00247AE0
+alloc_chmem = 0x005A2AB0; // type:func
+// src: MH1 0x00247B40
+alloc_pwmem = 0x005A2B10; // type:func
 // src: MH1 0x00248420
 ktu_match = 0x005A3360; // type:func
-// src: COMMUNITY unverified community label (confirmed/static)
-adjust_rank_midrange_class_pairs = 0x005A34B0; // type:func guess
-// src: COMMUNITY unverified community label (confirmed/static)
-adjust_transition_rank_for_high_raw_code_classes_and_base_shape = 0x005A35B0; // type:func guess
+// src: MH1 0x00248580
+syn_match = 0x005A34B0; // type:func
+// src: MH1 0x00248680
+josi_match = 0x005A35B0; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 setu_match = 0x005A37B0; // type:func guess
-// src: COMMUNITY unverified community label (confirmed/static)
-convert_command_text_to_external_two_byte_romanization = 0x005A4270; // type:func guess
+// src: MH1 0x002493B0
+api_Rstrconv = 0x005A4270; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 alloc_chat_row_marker_cbs = 0x005A8AA0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -5455,3 +5456,37 @@ gUserSearchCount = 0x006878A4; // guess
 gChosenAccount = 0x008B8EE0; // guess
 gBadLobbyServers = 0x008B8F00; // guess
 gSignInUrl = 0x008B5BCC; // guess
+// src: MH1
+num_chars = 0x005E7A28;
+// src: MH1
+pluswd = 0x005E7A70;
+// src: MH1
+null_chmem = 0x005E8230;
+// src: MH1
+kouho_rest = 0x005E8248;
+// src: MH1
+entbuf = 0x00694580;
+// src: MH1 0x002403F0
+dic_snssyn = 0x0059BD30; // type:func
+// src: MH1 0x002448E0
+concat_bslen = 0x0059FBE0; // type:func
+// src: MH1 0x00244A10
+fl_check = 0x0059FD00; // type:func
+// src: MH1 0x00244AB0
+ch_check = 0x0059FDA0; // type:func
+// src: MH1 0x00244990
+muhenkan = 0x0059FC90; // type:func
+// src: MH1 0x00248B30
+to_roman = 0x005A3A40; // type:func
+// src: MH1 0x00248FD0
+getrda1 = 0x005A3EC0; // type:func
+// src: MH1
+pword = 0x005E7B70;
+// src: MH1
+pwordmap = 0x005E8170;
+// src: BEHAVIOUR sets every typing-engine setting, counter and work area to its start value; the lobby runs it before the typing screens open
+reset_typing_engine = 0x0059A980; // type:func
+// src: BEHAVIOUR srch_pword reads it as pwordmap one place on: the next group's first entry in pword
+pwordmap_next = 0x005E8172;
+// src: MH1
+prmtab = 0x005E6EA0;

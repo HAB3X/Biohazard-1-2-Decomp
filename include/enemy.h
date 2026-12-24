@@ -386,7 +386,7 @@ typedef struct Enemy {
     u8 slideAct[4];                  /* 0xCC2 / 0xCDA: act to restore */
     s16 slideTimer0;                 /* 0xCC6 / 0xCDE */
     s16 slideTimer1;                 /* 0xCC8 / 0xCE0 */
-    u8 unkCCA[1];
+    u8 slideRun;                     /* 0xCCA / 0xCE2: 1 when the slide is long (over 200 units): it runs, not walks */
     u8 slideBlock;                   /* 0xCCB / 0xCE3: nonzero blocks a slide for the giant spider and scissortail */
     u8 color[4];                     /* 0xCCC / 0xCE4: r, g, b, opacity */
     s8 unk_CD0;                      /* 0xCD0 / 0xCE8 */
@@ -414,7 +414,7 @@ typedef struct Enemy {
     s8 unkCEF;                       /* 0xCEF / 0xD07 */
     f32 unkCF0;                      /* 0xCF0 / 0xD08 */
     u8 unkCF4[1];
-    u8 unkCF5;                       /* 0xCF5 / 0xD0D */
+    u8 randomAttack;                 /* 0xCF5 / 0xD0D: (Queen Leech) 1 while a randomly picked attack is under way */
     s16 unkCF6;                      /* 0xCF6 / 0xD0E */
     ThingPush pushA;                 /* 0xCF8 / 0xD10 */
     ThingPush pushB;                 /* 0xD0A / 0xD22 */

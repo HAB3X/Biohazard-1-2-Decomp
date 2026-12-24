@@ -81,7 +81,7 @@ void Zombie_ChooseGoToTargetStep(Thing *t);
 s32 Enemy_HasNoHealthAndSetFlagged(Thing *t);
 s32 Zombie_CanChaseTarget(Thing *t);
 void Actor_RotateVector(Thing *t, f32 *in, f32 *out);
-s32 Enemy_TakeCandidateTarget(Thing *t);
+s32 Enemy_TakeTouchedAsTarget(Thing *t);
 s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 void Enemy_TurnTowardPoint(Thing *t, f32 *pos, s16 step);
 s32 read_zone_link_endpoint(u8 id, u8 *a, u8 *b, u8 *c);

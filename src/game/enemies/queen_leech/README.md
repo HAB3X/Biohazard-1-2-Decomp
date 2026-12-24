@@ -34,9 +34,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `QueenLeech_TryAttack` | Tries to start an attack on a player |
 | `QueenLeech_PickAttackByDistance` | Picks the attack that suits how far the target is |
 | `QueenLeech_AnswerHit` | Answers a hit on the Queen Leech |
-| `QueenLeech_YieldToRoomOwner` | On a machine that does not run the Queen Leech (another player's does): puts it in its resting step with a random wait |
-| `QueenLeech_ClearHitKind` | Makes a hit count as the weakest kind (strength 0) while the Queen Leech is in one of four animations (0x66, 0xC8, 0xC9, 0xD3), unless the hitter is of type 2 |
-| `QueenLeech_HasSavedPlace` | Returns 1 when the Queen Leech has a saved place to glide back to, 0 when not |
+| `QueenLeech_YieldToRoomOwner` | On a machine that does not run the Queen Leech (another player's machine runs the room it is in, and so the Queen Leech): puts it in its resting step with a ... |
+| `QueenLeech_ShrugOffHitInPoses` | Makes a hit count as the weakest kind (strength 0) while the Queen Leech is in one of four animations: 0x66 (rearing up) or 0xC8, 0xC9 and 0xD3 (what they show ... |
+| `QueenLeech_HasSavedPlace` | Returns 1 when the Queen Leech has a saved place to glide back to, 0 when not: when the action to take up after the glide (slideAct[0], sent by another ... |
 
 ### [queen_leech_choose.c](queen_leech_choose.c)
 
@@ -45,7 +45,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `QueenLeech_StartMotion` | Starts one of the Queen Leech's animations from its beginning |
 | `QueenLeech_ChooseNext` | Ends a step: picks the nearest player as the target and chooses the next step |
 | `QueenLeech_PickRandomAction` | Picks an attack at random for a player who came near |
-| `QueenLeech_InitTailSwing` | Starts the swaying of the Queen Leech's 16 side joints |
+| `QueenLeech_InitJointSwings` | Starts the swaying of the Queen Leech's 16 side joints |
 | `QueenLeech_StepJointSwing` | Moves one side joint on by one frame of its sway |
 
 ### [queen_leech_flinch.c](queen_leech_flinch.c)
@@ -64,7 +64,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `QueenLeech_FindNearestPlayer` | Finds the player nearest to an enemy |
 | `QueenLeech_FindPlayerWithin` | Finds a player nearer than a given distance |
 | `QueenLeech_SendActionOnline` | (Online) tells the other players' machines what the Queen Leech is doing, when an action asked for that |
-| `QueenLeech_StartGlide` | Puts the Queen Leech in action 5 (gliding back to its saved place), from the start |
+| `QueenLeech_StartGlide` | Puts the Queen Leech in action 5, the glide back to its saved place (QUEEN_LEECH_ACT_GLIDE_TO_SAVED_SPOT_STEP is that action's number), from its first piece |
 
 ### [queen_leech_helpers_f2.c](queen_leech_helpers_f2.c)
 
@@ -76,7 +76,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `QueenLeech_StartMotion` | Plays one of the Queen Leech's animations: starts it, or moves it on by one frame if it is the one playing |
 | `QueenLeech_FindNearestPlayer` | Finds the player nearest to an enemy |
 | `QueenLeech_SendActionOnline` | (Online) tells the other players' machines what the Queen Leech is doing, when an action asked for that |
-| `QueenLeech_StartGlide` | Puts the Queen Leech in action 5 (gliding back to its saved place), from the start |
+| `QueenLeech_StartGlide` | Puts the Queen Leech in action 5, the glide back to its saved place (QUEEN_LEECH_ACT_GLIDE_TO_SAVED_SPOT_STEP is that action's number), from its first piece |
 
 ### [queen_leech_players_and_glide_f2.c](queen_leech_players_and_glide_f2.c)
 

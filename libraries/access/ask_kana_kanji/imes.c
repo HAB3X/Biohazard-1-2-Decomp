@@ -1,56 +1,15 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > access > ask kana kanji > imes.c */
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): the points a clause gets for the one before it.
    C from Monster Hunter's decomp (mh1-xbox, MIT licence, Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imes.c; MH1's names stay; where Outbreak's symbol lists use
-   another name, a #define maps it.
+   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imes.c; MH1's names stay, in the symbol lists too.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
-#define syn_match adjust_rank_midrange_class_pairs
-#define josi_match adjust_transition_rank_for_high_raw_code_classes_and_base_shape
-
 typedef unsigned long long u64;
-typedef struct BS BS;
-typedef struct KH KH;
-
-typedef struct PW {
-    s16 x00;
-    u8 x02;         /* word class */
-    u8 x03;
-    s32 x04;
-    u64 id;         /* 0x08 dictionary word id */
-} PW;
-
-/* a clause that can start at a character */
-struct BS {
-    s16 len;        /* 0x00 */
-    u8 x02;
-    u8 x03;
-    PW *pw;         /* 0x04 */
-    u16 x08;        /* its points (bs_point) */
-    s16 x0A;        /* points for following the clause before it (bs_ctd) */
-    BS *next;       /* 0x0C */
-};
-
-/* 0x1C-byte typed character / clause record, hchar[80] */
-typedef struct HCHAR {
-    s32 x00;
-    void *ch;       /* 0x04 words found here */
-    BS *bs;         /* 0x08 clauses that can start here */
-    KH *kh;         /* 0x0C candidate list */
-    s32 x10;
-    s8 x14;
-    s8 x15;         /* clause length */
-    s8 x16;
-    s8 x17;
-    s8 x18;
-    s8 x19;
-    s8 x1A;
-    s8 x1B;
-} HCHAR;
+#include "access/ime_types.h"
 
 extern HCHAR hchar[80];
 
@@ -59,10 +18,11 @@ int setu_point(BS *b, BS *n);
 int ktu_match(int a, u8 c, int t, int pt);
 int setu_match(int u, int t, u8 c, int pt, int kind);
 int syn_match();
-int josi_match();
+int josi_match(BS *b, int c, int d, int base);
 
-/* Sets the starting scores of the clauses at a typed character place: 10 for a prefix (a word of class 0x19 with no
-   length of its own), 0 for the rest. In: `pos`.
+/* Sets the starting scores (BS.carried) of the clauses at one typed kana: 10 for a prefix (a word part put in front
+   of another word; here a word of class CLS_PLAIN with no length of its own), 0 for the rest. henkan runs it for the
+   clause after the first in HENKAN_FIRST_SET. In: `pos`, the kana's place.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00248050
@@ -73,16 +33,17 @@ void bs_prefix(int pos) {
 
     h = &hchar[pos];
     for (b = h->bs; b != 0; b = b->next) {
-        b->x0A = 0;
+        b->carried = 0;
         pw = b->pw;
-        if (pw != 0 && pw->x02 == 0x19 && pw->x00 == 0) {
-            b->x0A = 0xA;
+        if (pw != 0 && pw->cls == CLS_PLAIN && pw->len == 0) {
+            b->carried = 0xA;
         }
     }
 }
 
-/* After a clause is chosen, gives each clause that can follow it a carried-over score for how well it follows
-   grammatically. In: `b`, the chosen clause; `pos`, where it starts; `end`, where the text ends.
+/* After a clause is chosen, gives each clause that can follow it a carried-over score (BS.carried, added to its own
+   score later in calc_point) for how well it follows grammatically. bs_prefer runs it. In: `b`, the chosen clause;
+   `pos`, where it starts; `end`, where the text ends.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002480C0
@@ -93,7 +54,7 @@ void bs_ctd(BS *b, int pos, int end) {
     int len;
 
     len = b->len;
-    if (b->x02 == 0xFF || (next = pos + len) >= end) {
+    if (b->cls == CLS_END || (next = pos + len) >= end) {
         return;
     }
     n = hchar[next].bs;
@@ -101,19 +62,19 @@ void bs_ctd(BS *b, int pos, int end) {
         return;
     }
     while (n != 0) {
-        n->x0A = 0;
+        n->carried = 0;
         if (ignore_syn(n) == 0) {
             point = setu_point(b, n);
             if (point > 0) {
-                n->x0A = point;
+                n->carried = point;
             }
         }
         n = n->next;
     }
 }
 
-/* Says whether a clause is a plain one whose word has class 0x28 or 0x29 (kanji and symbols already in the text),
-   which the scoring leaves out. Out: 1 when it is.
+/* Says whether a clause's word has the engine's class CLS_KANJI or CLS_SYMBOL (converted kanji and symbols already in
+   the text, or a stand-in clause), which the scoring leaves out. In: `b`, the clause. Out: 1 when it does.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00248180
@@ -121,16 +82,17 @@ int ignore_syn(BS *b) {
     PW *pw;
 
     pw = b->pw;
-    if (pw != 0 && (pw->x02 == 0x28 || pw->x02 == 0x29)) {
+    if (pw != 0 && (pw->cls == CLS_KANJI || pw->cls == CLS_SYMBOL)) {
         return 1;
     }
     return 0;
 }
 
-/* Works out the grammar score of a clause and the clause that follows it, from the classes of their words and endings.
-   It hands the pair to one of four scoring functions, chosen by what the first clause ends in (one of them serves two
-   of the cases). In: `b`, the clause; `n`,
-   the follower, or 0. Out: the score. The class numbers come from the dictionary and are not explained here.
+/* Works out the grammar score of a clause and the clause that follows it, from the classes of their words and endings,
+   for choosing between conversions (bs_ctd and calc_point run it). It hands the pair to one of four scoring functions,
+   chosen by what the first clause ends in: ktu_match, setu_match (for two of the cases), syn_match or josi_match. In:
+   `b`, the clause; `n`, the follower, or 0. Out: the score. The numbers are the dictionary's own classes; nothing in
+   the game or in MH1 names them.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c setu_point
@@ -146,33 +108,34 @@ int setu_point(BS *b, BS *n) {
     pt = 0;
     c = u = 0;
     /* Step 1. Take the first clause's ending class and form. */
-    a = b->x02;
+    a = b->cls;
     if (a >= 0x2D && (u8)a < 0x39) {
-        u = b->x03;
+        u = b->form;
     } else {
-        c = b->x03;
+        c = b->form;
     }
-    /* Step 2. Take the follower's word class. A plain kanji follower (class 0x28) scores nothing. Three kinds of
-       follower add 20: a symbol (0x29), a ready-made run of class 0x19 that has a length, and a number (0x1F) that is
-       not from the dictionary. */
+    /* Step 2. Take the follower's word class. A follower of class CLS_KANJI (converted text) scores nothing. Three
+       kinds of follower add 20 (0x14): a symbol (CLS_SYMBOL), a ready-made run of class CLS_PLAIN that has a length,
+       and a number (CLS_NUMBER) that is not from the dictionary. */
     if (n == 0) {
         t = 0;
     } else if ((p = n->pw) == 0) {
         t = 0;
     } else {
-        t = p->x02;
-        if (t == 0x28) {
+        t = p->cls;
+        if (t == CLS_KANJI) {
             return 0;
         }
-        if ((u8)t == 0x29 || ((u8)t == 0x19 && p->x00 > 0) || ((u8)t == 0x1F && p->id == -1)) {
+        if ((u8)t == CLS_SYMBOL || ((u8)t == CLS_PLAIN && p->len > 0) || ((u8)t == CLS_NUMBER && p->id == -1)) {
             pt += 0x14;
         }
     }
-    /* Step 3. Points for the first clause's own word class. */
+    /* Step 3. Points for the first clause's own word class: 10 (0xA) for a prefix (CLS_PLAIN with no length, see
+       bs_prefix), 3, 2 or 1 for some dictionary classes. */
     p = b->pw;
     if (p != 0) {
-        k = p->x02;
-        if (k == 0x19 && p->x00 == 0) {
+        k = p->cls;
+        if (k == CLS_PLAIN && p->len == 0) {
             pt += 0xA;
         } else if (k == 0x1B || k == 0x1C) {
             pt += 3;
@@ -182,8 +145,8 @@ int setu_point(BS *b, BS *n) {
             pt += 1;
         }
     }
-    /* Step 4. Pick the table: ktu_match for endings with a form; setu_match for two kinds of joining words; syn_match
-       for plain word classes; josi_match for particles. */
+    /* Step 4. Pick the scoring function: ktu_match for endings with a form; setu_match for two kinds of joining words;
+       syn_match for word classes from 0x14 to 0xBF; josi_match for particles (0xC0 and up). */
     if ((u8)c != 0 || (u8)a == 0xD) {
         return ktu_match(a, c, t, pt);
     }
@@ -193,7 +156,7 @@ int setu_point(BS *b, BS *n) {
     if ((u8)t >= 0x32 && (u8)t < 0x39) {
         p = n->pw;
         if (p != 0) {
-            u = p->x03;
+            u = p->form;
         } else {
             u = 0;
         }
@@ -203,17 +166,15 @@ int setu_point(BS *b, BS *n) {
         return syn_match(a, t, pt, pt);
     }
     if ((u8)a >= 0xC0) {
-        /* Only two of josi_match's four values are named here, as in the original; see josi_match. */
-        return josi_match(b, a);
+        return josi_match(b, a, t, pt);
     }
     return pt;
 }
 
-/* Scores a clause that ends in a particle (grammar classes 0xC1 to 0xFF) against the clause that follows. In: `b`, the
-   clause; `c`, the particle's class; `d`, the follower's class; `base`, the score so far (its one caller, setu_point,
-   names only `b` and `c`; the other two are whatever setu_point still holds in those places). Out: the score, raised by
-   between 3 and 30 for pairs that go well together. The class numbers come from the dictionary and are not explained
-   here.
+/* Scores a clause that ends in a particle (a small word such as "wa" or "o" that marks a noun's role; grammar classes
+   0xC0 and up) against the clause that follows. setu_point runs it. In: `b`, the clause; `c`, the particle's class;
+   `d`, the follower's class; `base`, the score so far. Out: the score, raised by between 3 and 30 (0x1E) for pairs
+   that go well together. The numbers are the dictionary's own classes; nothing in the game or in MH1 names them.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c josi_match
@@ -224,15 +185,15 @@ int josi_match(BS *b, int c, int d, int base) {
     int low;
     int cls;
 
-    /* First note whether the clause is a noun-like word with exactly one particle character after it; some particles
-       score higher then. */
+    /* First note whether the clause's word is of a noun-like class (0x14 to 0x19, or 0x32: classes that take
+       particles) and whether exactly one particle kana follows it; some particles score higher then. */
     kind = 0;
     p = b->pw;
     if (p != 0) {
-        t = p->x02;
+        t = p->cls;
         if ((t >= 0x14 && t <= 0x19) || t == 0x32) {
             kind++;
-            if (p->x00 + 1 == b->len) {
+            if (p->len + 1 == b->len) {
                 kind++;
             }
         }

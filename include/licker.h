@@ -110,7 +110,7 @@ typedef struct {
 } LickerHeadCycleView;
 
 u16 random_number(s32 n);
-s8 test_actor_target_floor_bit_clear(Thing *t);
+s8 Enemy_BothOnUnmarkedFloor(Thing *t);
 u8 Enemy_IsPlayerHidden(Thing *t, s8 player);
 
 void Licker_RecoilAndFall(Thing *t);

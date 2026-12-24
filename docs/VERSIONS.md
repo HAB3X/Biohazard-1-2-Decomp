@@ -198,8 +198,8 @@ Each `#if` in the games' own code that asks about one release (not only about Fi
 | include/enemy.h:222 | `#elif defined(VERSION_F1_PAL)` | File 1 PAL | `unk_B1C` |
 | include/enemy.h:507 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `unkD7E` |
 | include/enemy.h:526 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `SIZE_CHECK(Enemy, 0xDB0);` |
+| include/game_enemies_leechman_types.h:12 | `#if defined(VERSION_F2) \|\| defined(VERSION_F1_PAL)` | File 1 PAL, File 2 JP, File 2 US, File 2 PAL | `pad0` |
 | include/giant_spider.h:15 | `#if defined(VERSION_F2) \|\| defined(VERSION_F1_PAL)` | File 1 PAL, File 2 JP, File 2 US, File 2 PAL | `pad0` |
-| include/leechman.h:14 | `#if defined(VERSION_F2) \|\| defined(VERSION_F1_PAL)` | File 1 PAL, File 2 JP, File 2 US, File 2 PAL | `pad0` |
 | include/message_cue.h:114 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `palB38` |
 | include/message_cue.h:146 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `padBB6` |
 | include/netwk_ver.h:15 | `#if defined(VERSION_F1_US) \|\| defined(NETFRONT_REGIONAL)` | File 1 US v1.01, File 1 US v2.00, File 2 US, File 2 PAL | `#define NETFRONT_US(n) (n)` |

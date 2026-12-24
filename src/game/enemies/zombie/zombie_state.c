@@ -463,7 +463,7 @@ s32 Zombie_ChooseActionByTargetHeight(Thing *t) {
     /* Written this way so it rebuilds the original exactly; the game plays the same. match: the comparisons keep
        their original form, as their other order changes what a not-a-number height does */
     if (t->unk_4 == 9) {
-        if (test_actor_target_floor_bit_clear(t) && !(t->targetDist <= 30.0f) && height <= 25.0f &&
+        if (Enemy_BothOnUnmarkedFloor(t) && !(t->targetDist <= 30.0f) && height <= 25.0f &&
             !(height < -25.0f) && Enemy_Notices(t, target, 0x2AA8, t->unkD55, 100.0f)) {
             Enemy_EnterAction(t, 2, 5);
             changed = 1;
@@ -485,7 +485,7 @@ s32 Zombie_ChooseActionByTargetHeight(Thing *t) {
             distance = 150.0f;
             step = 12;
         } else if (!(height < -25.0f)) {
-            if (!test_actor_target_floor_bit_clear(t)) {
+            if (!Enemy_BothOnUnmarkedFloor(t)) {
                 if (random_number(1) & 1) {
                     distance = 150.0f;
                     step = 12;

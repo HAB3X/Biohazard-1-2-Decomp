@@ -20,7 +20,7 @@
     Licker_StartActionSavingOld
 #define Licker_SetMotion \
     Licker_SetMotionF2
-#define Enemy_TakeCandidateTarget Enemy_TakeCachedTarget
+#define Enemy_TakeTouchedAsTarget Enemy_TakeCachedTarget
 #endif
 
 /* The licker's flags, which thing.h does not have yet. */
@@ -75,7 +75,7 @@ void Licker_PounceStep(Thing *t) {
             licker->unk115 |= 1;
             Licker_ChangeAction(t, 1, VER(0xD, 0xA));
             t->act[2] = 2;
-        } else if (t->grabAnswer == 1 && Enemy_TakeCandidateTarget(t) != 0) {
+        } else if (t->grabAnswer == 1 && Enemy_TakeTouchedAsTarget(t) != 0) {
 #ifdef VERSION_F2
             t->enemyFlags |= 0x2000;
 #endif

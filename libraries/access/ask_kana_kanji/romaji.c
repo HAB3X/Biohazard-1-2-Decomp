@@ -10,18 +10,19 @@
 extern u16 wdsbuf[];        /* the text widened to 16 bits */
 extern u8 mem[];            /* the next buffer: wdsbuf ends here */
 
-int func_005A3A40(u16 *src, int n, u16 *out, int *cnt);
-int row_cell_to_two_byte_code(int c);
+int to_roman(u16 *src, int n, u16 *out, int *cnt);
+int ask_jis2sjis(int c);
 
-/* Request: turn text typed in Latin letters into full-width kana, without converting to words. In: `args`: args[0] the
-   letters; args[1] where to put the kana (Shift-JIS). The request number just before `args` picks the kind of kana: 15
-   for katakana, otherwise hiragana. Out: 0 when all the letters were used; otherwise the position, counted from 1, of
-   the first letter that cannot form a kana.
-   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
-   machine code. !(!*src) keeps the byte test as a value, and p moves on before n is taken down.
+/* Request: turn text typed in Latin letters into full-width kana, without converting to words (MH1's name: "R" for
+   romaji, the Latin spelling of Japanese; "strconv", convert a text). In: `args`, the request's values: the letters,
+   then where to put the kana (in the game's Shift-JIS code). The request number just before them (args[-1]) picks the
+   kind of kana: 15 for katakana, otherwise hiragana. Out: 0 when all the letters were used; otherwise the position,
+   counted from 1, of the first letter that cannot form a kana.
+   match: a note for programmers on spelling that only rebuilds the game's code this way: the !(!*src) test, and p
+   moving on before n goes down.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
-int convert_command_text_to_external_two_byte_romanization(int *args) {
+int api_Rstrconv(int *args) {
     u8 *src = (u8 *)args[0];
     u8 *dst = (u8 *)args[1];
     u16 flag;
@@ -33,7 +34,8 @@ int convert_command_text_to_external_two_byte_romanization(int *args) {
     int n;
     u16 c;
 
-    /* Step 1. Copy the letters into a work area, each marked with the kind of kana wanted. */
+    /* Step 1. Copy the letters into a work area, each with 0x4000 added (a typed letter) and 0x100 more for katakana
+       (see to_zenkaku). */
     if (args[-1] == 0xF) {
         flag = 0x4100;
     } else {
@@ -49,7 +51,7 @@ int convert_command_text_to_external_two_byte_romanization(int *args) {
     }
     /* Step 2. Turn the letters into kana a syllable at a time. A letter that makes nothing by itself is passed over. */
     for (p = wdsbuf; n > 0; ) {
-        k = func_005A3A40(p, n, out, &cnt);
+        k = to_roman(p, n, out, &cnt);
         if (k <= 0) {
             if (k != -1) {
                 return p - wdsbuf + 1;
@@ -59,10 +61,9 @@ int convert_command_text_to_external_two_byte_romanization(int *args) {
         p += k;
         n -= k;
         q = out;
-        /* Step 3. Write each kana as Shift-JIS. One hiragana with no shape of its own is written as its katakana
-           form. */
+        /* Step 3. Write each kana in Shift-JIS. Hiragana "vu" (0x82F2) is written as katakana "vu" (0x8394). */
         while (cnt-- != 0) {
-            c = row_cell_to_two_byte_code(*q++);
+            c = ask_jis2sjis(*q++);
             if (c == 0x82F2) {
                 c = 0x8394;
             }

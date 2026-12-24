@@ -152,7 +152,7 @@ s32 Motion_IsLayoutCompatible(Thing *t, s64 slot) {
 }
 #endif
 #ifdef NON_MATCHING   /* 3 of 59 words: the original keeps the step result in v0 across the restore call. It matches
-when Model_RestoreTrackIds is a static function of this file, so it belongs in that function's
+when Model_RestoreBoneParts is a static function of this file, so it belongs in that function's
 unit */
 
 /* Advances the actor's motion tracks by one tick and returns the result for the first track; a one-track set that
@@ -165,9 +165,9 @@ s8 advance_motion_with_temp_track_ids(f32 tick, DrawObjFull *o) {
 
     if (set[1] == 1) {
         if (Motion_IsLayoutCompatible((Thing *)o, (s16)o->unk1F2)) {
-            func_005A1680((Enemy *)o, (s16)o->unk1F2);
+            Model_ClearBonePartsForMotion((Enemy *)o, (s16)o->unk1F2);
             r = advance_track_and_extract_motion(o, 0, tick);
-            Model_RestoreTrackIds((Enemy *)o);
+            Model_RestoreBoneParts((Enemy *)o);
             return r;
         }
         return Actor_AdvanceMainMotion(o, tick);

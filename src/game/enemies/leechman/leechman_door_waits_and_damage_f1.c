@@ -27,14 +27,6 @@
 #include "game_enemies_leechman_types.h"
 #include "enums/act_leechman.h"
 
-/* Some of the Leech Man's own fields, as these steps use them. */
-typedef struct {
-    u8 pad0[VER(0xD0C, 0xD24)];
-    f32 point[3]; /* a room point */
-    Vec3 delta; /* one frame's move while it slides into place */
-    u8 padD24[0xD2E - 0xD24];
-    s16 unkD2E; /* frames spent waiting or chasing in this room */
-} RoomPointView;
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: the angle is handed over as
    a signed 16-bit number, so that Leechman_StrikeDoor reads the heading as a signed number, as the original does. */
 s32 probe_rotated_offset_against_grid(u8 *o, f32 *off, s16 ang, f32 *hit, f32 *normal);
@@ -49,9 +41,9 @@ s32 probe_rotated_offset_against_grid(u8 *o, f32 *off, s16 ang, f32 *hit, f32 *n
 
    Games: File 1 only.
    Versions: Japanese. */
-void Leechman_UseDoorAction29(DrawObjFull *o) {
+void Leechman_UseSpecialDoorStep(DrawObjFull *o) {
     Thing *t = (Thing *)o; /* the same Leech Man, as an enemy record */
-    RoomPointView *v = (RoomPointView *)o; /* and seen as its own fields */
+    Leechman *v = (Leechman *)o; /* and seen as its own part of the record */
 
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
@@ -64,21 +56,24 @@ void Leechman_UseDoorAction29(DrawObjFull *o) {
             Leechman_PlayMotion(t, 3, 0.0f); /* motion 3, the run */
             Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             t->timer1 = 60 / gFrameStep; /* one second */
-            t->doorAction = 0x29; /* door action number 0x29 (the numbers are not listed yet) */
-            Actor_StartDoorModelProgram(o, (u8)t->doorModel); /* the door's model starts its own movement */
-            /* One frame's share of the way to the door spot (standPos) and of the turn to the heading it wants. */
+            /* The door's model runs its own movement; 0x29 is the number of that movement (the door action; what
+               each number does is not listed yet). */
+            t->doorAction = 0x29;
+            Actor_StartDoorModelProgram(o, (u8)t->doorModel);
+            /* One frame's share of the way to the spot in front of the door (standPos) and of the turn to the
+               heading it wants there. */
             v->delta.x = (t->standPos[0] - t->pos[0]) / t->timer1;
             v->delta.y = 0.0f;
             v->delta.z = (t->standPos[2] - t->pos[2]) / t->timer1;
             t->spin[1] = (s16)((s16)t->standHeading - t->rot[1]) / t->timer1;
-            v->unkD2E = 0;
+            v->chaseTime = 0;
         } else {
             Leechman_ChooseAction(t);
         }
         break;
     case 1:
         t->skipRootMotion = 1; /* its animation does not move it this frame */
-        /* Piece 1: slide and turn by one share a frame. After the second, wait two more seconds (120 ticks). */
+        /* Piece 1: slide and turn by one share a frame. When the one second is over, wait two more (120 ticks). */
         t->pos[0] += v->delta.x;
         t->pos[2] += v->delta.z;
         t->rot[1] += t->spin[1];
@@ -101,9 +96,10 @@ void Leechman_UseDoorAction29(DrawObjFull *o) {
 /* Action 1, step 14: the Leech Man beats on what stands between it and its target.
 
    What the player sees: the Leech Man squares up to the wall or door in its way and strikes it, left arm, right arm,
-   again and again, for as long as its target stays in the protected state behind it.
+   again and again, for as long as its target keeps status bit 0x20000000 behind it (what that status is in the game
+   is not known yet).
    When the game runs it: once a frame while the Leech Man is in action 1, step 14. Leechman_ChooseAction starts it when
-   the target has status flag 0x20000000 and a surface of kind 2 is in the way.
+   the target has that status bit and a surface of kind 2 (a kind of wall; which kind is not known yet) is in the way.
    In: o, the Leech Man. Out: nothing.
 
    The pieces, by the number in t->act[2]:
@@ -116,10 +112,10 @@ void Leechman_UseDoorAction29(DrawObjFull *o) {
 void Leechman_StrikeDoor(DrawObjFull *o) {
     f32 hit[3]; /* the point on the surface in the way */
     f32 normal[3]; /* which way that surface faces */
-    Vec3 off = D_006D6FD8; /* an offset for the test */
+    Vec3 off = D_006D6FD8; /* where the test starts: 110 up and 120 ahead of it (action_offsets_f1.c) */
     DrawObjFull *target = o->target; /* who it is after */
     Thing *t = (Thing *)o; /* the same Leech Man, as an enemy record */
-    RoomPointView *v = (RoomPointView *)o; /* and seen as its own fields */
+    Leechman *v = (Leechman *)o; /* and seen as its own part of the record */
 
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
@@ -127,7 +123,7 @@ void Leechman_StrikeDoor(DrawObjFull *o) {
         t->act[2]++; /* on to the next piece */
         Leechman_PlayMotion(t, 12, 0.0f);
         t->contactFlags &= ~1; /* contact flag 1 off: its swing can hit */
-        Sound_StartFromBank((SndOwner *)o, 0x4A, 1);
+        Sound_StartFromBank((SndOwner *)o, 0x4A, 1); /* the swing's sound */
         t->act[3] = 0;
         /* Is a surface of kind 2 in the way, in the direction of the target? Then plan half a second (30 ticks) of
            sliding to the point found, and of turning to face the surface squarely. No sliding along the direction the
@@ -149,7 +145,7 @@ void Leechman_StrikeDoor(DrawObjFull *o) {
         }
         break;
     case 1:
-        /* Piece 1. The target is gone, or no longer has status flag 0x20000000: choose something else. */
+        /* Piece 1. The target is gone, or no longer has status bit 0x20000000: choose something else. */
         if (target == NULL || !(target->status & 0x20000000)) {
             Leechman_ChooseAction(t);
             break;
@@ -172,7 +168,7 @@ void Leechman_StrikeDoor(DrawObjFull *o) {
         }
         break;
     case 2:
-        /* Piece 2: swap arms (act[3] flips between 0 and 1): motion 12 or 13, sound 0x4A or 0x4B. */
+        /* Piece 2: swap arms. act[3] is the arm: 0 left (motion 12, sound 0x4A), 1 right (motion 13, sound 0x4B). */
         t->act[2] = 1;
         t->act[3] ^= 1;
         Leechman_PlayMotion(t, t->act[3] + 12, 0.0f);
@@ -190,8 +186,8 @@ void Leechman_StrikeDoor(DrawObjFull *o) {
    down instead, and it gets up again later.
    When the game runs it: from Leechman_Update, in any frame in which the Leech Man has a hit to answer.
    In: t, the Leech Man.
-   Out: 0 nothing more to do; 1 a new action was started (the caller sets its timers); 2 only a knock-back or a light
-   hit.
+   Out: 0 nothing more to do; 1 a new action was started (Leechman_Update then sets that step's timers); 2 only a
+   knock-back or a light hit.
 
    What it starts, by what the Leech Man was doing:
       grabbing someone (action 2, steps 2 and 3)   early in the grab: the victim is let go, nothing else;
@@ -203,17 +199,17 @@ void Leechman_StrikeDoor(DrawObjFull *o) {
    Games: File 1 only.
    Versions: Japanese. */
 s32 Leechman_TakeHit(Thing *t) {
-    LeechmanGrab *grab = (LeechmanGrab *)t; /* the same Leech Man, seen as its own part of the record */
+    Leechman *grab = (Leechman *)t; /* the same Leech Man, seen as its own part of the record */
     u16 angle; /* the direction the hit came from, counted from the way it faces */
     DrawObjFull *attacker; /* whoever hit it */
     s8 death; /* what the damage did: 0 it lives, 1 or 2 it would have died */
 
     attacker = Enemy_FindAttacker(t); /* find who did it, and note them as the last to do something to it */
     t->partner = attacker;
-    /* The Leech Man was holding on to someone: let go, and tell them the hold is over (answer 6). */
+    /* The Leech Man was holding on to someone: let go, and tell them the hold is over (grabAnswer 6 is "let go"). */
     if (grab->grabAnswer == 1) {
         grab->grabAnswer = 0;
-        ((LeechmanGrab *)attacker)->grabAnswer = 6;
+        ((Leechman *)attacker)->grabAnswer = 6;
     }
     angle = Enemy_GetPlayerAngleFromFacing(t, attacker->kind);
     gHitEffects[t->hitKind](t, 0x1B); /* the effect for this kind of hit */
@@ -221,13 +217,14 @@ s32 Leechman_TakeHit(Thing *t) {
     if (random_number(1) % 3 == 0) {
         request_spatial_actor_sound_bank12((DrawObjFull *)t, 6, 0);
     }
-    /* Damage was done: clear a frame counter of the attacker's (what it counts is not known yet). */
+    /* Damage was done: clear one of the attacker's counters (Player_ClearFrameCounterD2C; what it counts is not known
+       yet). */
     if (t->damage > 0) {
         Player_ClearFrameCounterD2C(attacker);
     }
-    /* Take the damage off (1000 is the share used for this enemy). A "would have died" answer is written into its
-       record in the room's list (dead 1 or 2), and counts as the hardest hit. If it lives, the hardest hit counts as
-       one step lighter. */
+    /* Take the damage off. Enemy_ApplyHitDamage answers 1 when the hit kills it and 2 when its count of hits towards
+       a knock-down reaches 1000; the answer goes into its record in the room's list (dead) and counts as the hardest
+       hit. If neither, the hardest hit counts as one step lighter. */
     death = Enemy_ApplyHitDamage(t, attacker, 1000);
     if (death == 1) {
         gEnemySets[t->set].dead = 1;
@@ -257,7 +254,7 @@ s32 Leechman_TakeHit(Thing *t) {
         if (t->act[1] == 2 || t->act[1] == 3) {
             if (t->act[2] < 3) {
                 if (t->found != NULL) {
-                    ((LeechmanGrab *)t->found)->grabAnswer = 6;
+                    ((Leechman *)t->found)->grabAnswer = 6;
                 }
                 Net_ReportHit((DrawObjFull *)t);
                 return 0;

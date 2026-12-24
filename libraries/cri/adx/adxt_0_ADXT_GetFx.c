@@ -1,16 +1,15 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > cri > adx > adxt_0_ADXT_GetOutMode.c */
-/* CRI ADX sound output: dropping samples.
+/* BOTH GAMES | libraries > cri > adx > adxt_0_ADXT_GetFx.c */
+/* CRI ADX player: the effect setting, which this version has no code for.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#include "cri/adxrna.h"
+#include "cri/cri_adxt.h"
 
-/* Throws away up to `nsmpl` sound values waiting in a sound output. Out: how many were dropped.
+/* Would give a sound player's effect settings; this version has no effects and does nothing.
    The source tag below names a different function: the donor's function whose code is the same as this one's.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/adxt.c ADXT_GetOutMode
-int ADXRNA_DiscardData(Ps2Rna *rna, int nsmpl) {
-    return PS2RNA_DiscardData(rna, nsmpl);
+// src: DW4 src/cri/adxt.c ADXT_GetFilter
+void ADXT_GetFx(AdxtObj *adxt, int *fxch, int *fxlev) {
 }

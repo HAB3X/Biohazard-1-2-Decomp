@@ -218,7 +218,7 @@ void Dog_ChooseTargetAction(Thing *t) {
         }
         return;
     }
-    diff = Enemy_GetRawPlayerAngle(&t->actor, (s8)target->kind) - target->rot[1];
+    diff = Enemy_GetAngleFromPlayer(&t->actor, (s8)target->kind) - target->rot[1];
     if (!(t->targetDist < 300.0f) &&
         Npc_MayInteractWith(
             t, (DrawObjFull *)target, 0x1554, 0x11, 500.0f) != 0) {
@@ -227,7 +227,7 @@ void Dog_ChooseTargetAction(Thing *t) {
     } else if (Npc_MayInteractWith(
                    t, (DrawObjFull *)target, 0x2AA8, 0x11, 200.0f) != 0) {
         t->act[0] = DOG_ACT_ATTACK;
-        if (test_actor_target_floor_bit_clear(t) == 0) {
+        if (Enemy_BothOnUnmarkedFloor(t) == 0) {
             t->act[1] = 0;
         } else if (t->rot[0] == 0 && diff < 0x4000 && diff > -0x4000) {
             t->act[1] = 1;
@@ -251,7 +251,7 @@ void Dog_ChooseTargetAction(Thing *t) {
             if (r < 2) {
                 t->act[1] = 12;
                 t->timer3 = 1;
-                if (test_actor_target_floor_bit_clear(t) == 0) {
+                if (Enemy_BothOnUnmarkedFloor(t) == 0) {
                     t->act[1] = 0;
                 } else if (t->targetDist < 300.0f && diff < 0x4000 && diff > -0x4000) {
                     t->act[3] = 1;

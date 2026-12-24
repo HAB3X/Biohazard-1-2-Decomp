@@ -2,8 +2,7 @@
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): the priority of a clause's candidates, and the kinds
    of ASCII characters.
    C from Monster Hunter's decomp (mh1-xbox, MIT licence, Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imeu.c; MH1's names stay; where Outbreak's symbol lists use
-   another name, a #define maps it.
+   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imeu.c; MH1's names stay, in the symbol lists too.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
    The words these comments use are explained in libraries/README.md.
@@ -11,26 +10,7 @@
 #include "capcom/types_4.h"
 
 typedef unsigned long long u64;
-typedef struct BS BS;
-
-typedef struct PW {
-    s16 x00;
-    u8 x02;         /* word class */
-    u8 x03;
-    s32 x04;
-    u64 id;         /* 0x08 dictionary word id */
-} PW;
-
-/* a clause that can start at a character */
-struct BS {
-    s16 len;        /* 0x00 */
-    u8 x02;
-    u8 x03;
-    PW *pw;         /* 0x04 */
-    u16 x08;        /* its points (bs_point) */
-    s16 x0A;        /* points for following the clause before it (bs_ctd) */
-    BS *next;       /* 0x0C */
-};
+#include "access/ime_types.h"
 
 u8 rmtype[256] = {
     0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08,
@@ -51,8 +31,9 @@ u8 rmtype[256] = {
     0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08,
 };
 
-/* Gives a candidate's ranking: 1,000 plus its "recently used" value when it has one, so learned words come first;
-   otherwise its clause's score. In: `b`, the clause; `v`, the "recently used" value.
+/* Gives a candidate's rank, which decides the order of the word choices: 1,000 (0x3E8) plus its "recently used" value
+   when it has one, so words the player picked before come first; otherwise its clause's score (BS.score, from
+   bs_point). In: `b`, the clause; `v`, the "recently used" value. Out: the rank.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00248A80
@@ -61,10 +42,11 @@ u16 kh_priority(BS *b, int v) {
     if (v != 0) {
         return (v + 0x3E8) & 0xFFFF;
     }
-    return b->x08;
+    return b->score;
 }
 
-/* Says whether a character is a digit or a letter, from the table of character kinds.
+/* Says whether a character is a digit or a letter, from rmtype, the table of character kinds (one byte for each code:
+   0x80 digit, 0x40 letter, 0x20 bracket; the low four bits are the letter kind, see to_roman). Out: not 0 when it is.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00248AB0
@@ -72,7 +54,7 @@ int is_alphanum(int c) {
     return rmtype[c & 0xFF] & 0xC0;
 }
 
-/* Says whether a character is a digit.
+/* Says whether a character is a digit (mark 0x80 in rmtype, see is_alphanum). Out: not 0 when it is.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00248AD0
@@ -80,7 +62,7 @@ int is_num(int c) {
     return rmtype[c & 0xFF] & 0x80;
 }
 
-/* Says whether a character is a letter.
+/* Says whether a character is a letter (mark 0x40 in rmtype). Out: not 0 when it is.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00248AF0
@@ -88,7 +70,7 @@ int is_alpha(int c) {
     return rmtype[c & 0xFF] & 0x40;
 }
 
-/* Says whether a character is a bracket.
+/* Says whether a character is a bracket (mark 0x20 in rmtype). Out: not 0 when it is.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00248B10

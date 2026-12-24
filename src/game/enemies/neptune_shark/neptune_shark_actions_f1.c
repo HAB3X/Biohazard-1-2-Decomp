@@ -25,11 +25,11 @@
 #include "gamma_hunter.h"
 #include "capcom/lobby_a.h"
 
-/* The two waits between attacks, in frames, in the shark's own part of its work area. */
+/* Two waits the shark counts down each frame, in its own part of its record (Enemy names these places otherwise). */
 typedef struct {
     u8 pad0[0xCE4];
-    s16 cool0;
-    s16 cool1;
+    s16 cool0; /* the wait before it may turn round again (Neptune_SwimAndSpotTarget sets it, as unkCE4) */
+    s16 cool1; /* a second wait (what sets it is not known yet) */
 } CoolView;
 extern void (*D_006FC480[])(Thing *t);
 extern void (*D_006FC4A0[])(Thing *t);
@@ -58,16 +58,20 @@ void Enemy_ForgetTargets(Thing *t);
    Games: File 1 only.
    Versions: Japanese. */
 void Neptune_Update(Thing *t) {
-    /* Start the frame's flags fresh. Kind 0 passes through walls and cannot be hit unless an action says otherwise. */
+    /* Start the frame's flags fresh: its motion is not scaled to its size (8), and movement flag 0x10 (not known yet).
+       Kind 0 (the shark that waits out of sight) also passes through walls and cannot be hit unless an action says
+       otherwise. */
     t->moveFlags = 0x18;
     if (t->unk4 == 0) {
         t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
     }
     t->noHitTimer = 0;
     t->tellOthers = 0;
-    t->unkC37 = 0;
-    t->enemyFlags &= ~0x201;
-    t->noFloor = 0x63; /* 0x63: "keep me at the water's surface" (see Neptune_ForceDepth) */
+    t->unkC37 = 0; /* (what unkC37 holds for the shark is not known yet) */
+    t->enemyFlags &= ~0x201; /* players may aim at it, and partners notice it */
+    /* noFloor is set to 0x63 (99). Neptune_ForceDepth looks for that number at the end of the frame: if no action
+       changed it, the shark is put back at the water's surface. */
+    t->noFloor = 0x63;
     t->skipRootMotion = 0;
     /* Keep last frame's place and turn. */
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
@@ -75,7 +79,7 @@ void Neptune_Update(Thing *t) {
     t->rootMove[2] = 0;
     t->rootMove[1] = 0;
     t->rootMove[0] = 0;
-    FIELD(t, s8, 0xCE8) = 0;
+    FIELD(t, s8, 0xCE8) = 0; /* a byte of its own part of the record (what it holds is not known yet) */
     /* How far its target is. */
     if ((gNeptuneTarget = t->target) != NULL) {
         t->targetDist = Enemy_GetPlayerDistance(t, gNeptuneTarget->kind);
@@ -83,7 +87,7 @@ void Neptune_Update(Thing *t) {
     /* keep track of which players it can see */
     Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0);
     /* Hit this frame: answer it. */
-    if (t->parts[75] != 0) {
+    if (t->hitPending != 0) {
         Neptune_TakeHit(t);
     }
     /* Run the current action. Both kinds have a table; the two tables are the same. */
@@ -94,12 +98,13 @@ void Neptune_Update(Thing *t) {
     }
     /* Move by what the animation says, unless the action asked not to. */
     if (t->skipRootMotion == 0) {
-        GMutant_MoveByMotionStep(t);
+        Enemy_MoveByMotion(t);
     } else {
-        memset(t->pad0C0, 0, 0xC);
+        memset(t->vel, 0, 0xC); /* no movement this frame (its speed: three numbers, 12 bytes) */
     }
     Neptune_ForceDepth((u8 *)t); /* back to the surface height if nothing changed that */
-    /* Count the two waits between attacks down to 0. */
+    /* Count its two waits down to 0. match: the writes go through the places' offsets (0xCE4, 0xCE6) and not the
+       names cool0 and cool1; with the names the compiler builds different code. */
     if (((CoolView *)t)->cool0 > 0) {
         FIELD(t, s16, 0xCE4) = ((CoolView *)t)->cool0 - 1;
     } else {
@@ -135,7 +140,8 @@ void Neptune_Attack(Thing *t) {
 
 /* Attack, step 0: the leap of the hidden shark.
 
-   What the player sees: the shark bursts up out of the water, flies across, turns round and sinks again.
+   What the player sees: the shark bursts up out of the water, flies across, turns round and sinks again. x is its
+   place across the pool: the walkway side is probably past x = 500 (Neptune_PickStartPosition starts it at 450).
    When the game runs it: once a frame in action 2, step 0.
    In: t, the shark. Out: nothing.
 
@@ -156,13 +162,16 @@ void Neptune_LeapStep(Thing *t) {
     switch (t->act[2]) {
     case 0xFF:
         t->act[2] = 0;
-        t->tellOthers = 0x41; /* (online) message 0x41; no "break", so piece 0 follows */
+        /* (online) tell the others its place, heading, step and route point (message 0x41); then straight on into
+           piece 0 */
+        t->tellOthers = 0x41;
     case 0:
         t->act[2] = 1;
         t->act[3] = 0;
         t->visible = 1; /* drawn */
         Actor_StartFollowEffect(t, 1); /* the splash that follows the shark */
-        t->pos[1] = -1380.0f;
+        t->pos[1] = -1380.0f; /* its deep position, 100 below the surface */
+        /* Swim (row 0; D_006FC5D4 holds the game's number for it), unless it is swimming already. */
         if (D_006FC5D4[0] != (u16)t->layers[0].motion) {
             Neptune_StartMotion(t, 0, 0xA, 0, 0.0f);
         }
@@ -197,7 +206,9 @@ void Neptune_LeapStep(Thing *t) {
         t->pos[0] -= 1.0f;
         if (t->pos[0] < 250.0f) {
             t->act[2]++; /* on to the next piece */
-            FIELD(t, f32, 0xCDC) = -6.0f; /* speed down: 6 units a frame */
+            /* Its own up-and-down speed (a number 0xCDC bytes into its record): 6 units a frame down. unkD0, the
+               change in speed each frame, is 0. */
+            FIELD(t, f32, 0xCDC) = -6.0f;
             t->unkD0 = 0.0f;
         }
         break;
@@ -240,8 +251,8 @@ void Neptune_RunChaseAction(Thing *t) {
     D_0023B0A0[t->act[1]](t);
 }
 
-/* Action 3: hurt. Notes in the room's record of this enemy that it was hurt (bit 0x10), then runs the current step (all
-   three are Neptune_Flinch).
+/* Action 3: hurt. Notes in the room's record of this enemy that it was hurt (bit 0x10 of its "dead" byte), then runs
+   the current step (all three are Neptune_Flinch).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -254,8 +265,8 @@ void Neptune_Hurt(Thing *t) {
 /* Gets the shark ready for its next attack.
 
    When the game runs it: at the end of every attack, flinch and chase.
-   In: t, the shark. Out: nothing; it has no targets, is back in action 1, and has its shadow, hit shapes and body
-   sphere again.
+   In: t, the shark. Out: nothing; it has no targets, is back in action 1, and has its shadow, the shapes attacks can
+   hit, and its body sphere again (copied into postureQuat and its two copies).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -264,8 +275,10 @@ void Neptune_ResetForNextAttack(Thing *t) {
 
     Enemy_ForgetTargets(t);
     Neptune_StartIdleAction(t);
-    t->shadowDef = *(void **)0x23B0B8; /* the shadow (read at its fixed address, 0x23B0B8: this matches the original) */
-    t->hitShape = *(void **)0x23B0C0; /* the hit shapes (0x23B0C0) */
+    /* Its shadow and the shapes attacks can hit. These two lines read the places D_0023B0B8 and D_0023B0C0 by their
+       numbers, not their names, as the original does (match). */
+    t->shadowDef = *(void **)0x23B0B8;
+    t->hitShape = *(void **)0x23B0C0;
     q = D_006F4CE8[0][t->unk4]; /* the body sphere for this kind of shark */
     t->postureQuat = *q;
     t->quat = t->postureQuat;

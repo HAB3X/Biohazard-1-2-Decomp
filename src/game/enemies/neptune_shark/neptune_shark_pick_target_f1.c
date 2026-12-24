@@ -13,9 +13,12 @@ extern void *gNeptuneTarget;
 
 s32 Char_IsMotionKind21To24(DrawObjFull *o);
 
-/* Looks for a player in states 21 to 24 (probably: in the water) and makes the first one found the shark's target.
+/* Looks for a player in motion kinds 21 to 24 (probably: in the water; the "21" in the name is the first of them) and
+   makes the first one found the shark's target. The target is kept in two places: gNeptuneTarget, which the shark's
+   other functions read, and the shark's own target.
 
-   In: t, the shark. Out: 1 when there is such a player, 0 when none.
+   When the game runs it: each frame of swimming and chasing. In: t, the shark. Out: 1 when there is such a player, 0
+   when none.
 
    Games: File 1 only.
    Versions: Japanese. */

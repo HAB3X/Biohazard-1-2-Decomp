@@ -8,7 +8,7 @@ extern u8 gBrowserKeepAccount; /* set: keep the account pages' texts */
 extern u8 *gBrowserAccount; /* the account pages' texts */
 extern u8 gAccountTexts[];
 void *memcpy(void *, const void *, u32);
-void func_0059A980(void);
+void reset_typing_engine(void);
 s32 AskRom_SetDictionary(s32, s32);
 
 #endif

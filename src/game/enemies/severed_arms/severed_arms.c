@@ -347,7 +347,7 @@ void SeveredArms_RunWaitAction(Thing *t) {
 #ifdef VERSION_F2
 /* File 2 takes the touched player with its own function. */
 s32 Enemy_TakeCachedTarget(Thing *t);
-#define Enemy_TakeCandidateTarget Enemy_TakeCachedTarget
+#define Enemy_TakeTouchedAsTarget Enemy_TakeCachedTarget
 #endif
 
 /* Piece 2 of reaching out: the arms wave until they touch someone, then grab them.
@@ -367,7 +367,7 @@ void SeveredArms_ReachUntilTouch(Thing *t) {
     /* The arms touched someone (the answer 1: the animation has ended) and can take them as their target: note which
        side they are on (0 or 1) and start the grab (step 1). */
     if (t->grabAnswer == 1) {
-        if (Enemy_TakeCandidateTarget(t) != 0) {
+        if (Enemy_TakeTouchedAsTarget(t) != 0) {
             if (t->hitWhere == 0) {
                 t->hasGoal = 0;
             } else {
@@ -392,5 +392,5 @@ void SeveredArms_ReachUntilTouch(Thing *t) {
     }
 }
 #ifdef VERSION_F2
-#undef Enemy_TakeCandidateTarget
+#undef Enemy_TakeTouchedAsTarget
 #endif

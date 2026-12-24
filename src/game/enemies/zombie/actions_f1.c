@@ -57,7 +57,7 @@ void Zombie_HoldSetOffset(Thing *t) {
         request_spatial_actor_sound_bank12((DrawObjFull *)t, (random_number(1) % 16) + 0x48, 0);
     }
     if (t->grabAnswer == 1) {
-        if (Enemy_TakeCandidateTarget(t) != 0) {
+        if (Enemy_TakeTouchedAsTarget(t) != 0) {
             request_spatial_actor_sound_bank12((DrawObjFull *)t, 0xE, 0);
             Enemy_EnterAction(t, 2, 8);
         }

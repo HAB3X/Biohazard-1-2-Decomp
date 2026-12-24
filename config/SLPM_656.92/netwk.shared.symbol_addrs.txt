@@ -1291,7 +1291,7 @@ FAskRom_Open = 0x00595480; // type:func
 FAskRom_Read = 0x005954B0; // type:func
 FAskRom_Write = 0x00595530; // type:func
 FAskRom_Seek = 0x005955A0; // type:func
-func_0059A980 = 0x005956B0; // type:func
+reset_typing_engine = 0x005956B0; // type:func
 disp_select = 0x00595990; // type:func
 current_makedisp = 0x00595A60; // type:func
 first_makedisp = 0x00595B00; // type:func
@@ -1313,11 +1313,13 @@ can_handaku = 0x00596490; // type:func
 srch_ucode = 0x00596510; // type:func
 getbit = 0x00596560; // type:func
 g2jodo = 0x005965A0; // type:func
-test_character_pair_class_against_owned_compressed_bitset = 0x005965D0; // type:func guess
+// src: MH1 0x0023FF40
+goku_connect = 0x005965D0; // type:func
 setu_end = 0x005966F0; // type:func
 dic_open = 0x00596900; // type:func
 dic_close = 0x005969F0; // type:func
-func_0059BD30 = 0x00596A60; // type:func
+// src: MH1 0x002403F0
+dic_snssyn = 0x00596A60; // type:func
 main_snssyn = 0x00596C50; // type:func guess
 set_synref = 0x00596E90; // type:func
 exist_synref = 0x00596FB0; // type:func
@@ -1415,17 +1417,26 @@ clear_hchar = 0x0059A3D0; // type:func
 free_hchar = 0x0059A410; // type:func
 free_hchar_one = 0x0059A490; // type:func
 henkan = 0x0059A530; // type:func
-func_0059FBE0 = 0x0059A910; // type:func
-func_0059FC90 = 0x0059A9C0; // type:func
-func_0059FD00 = 0x0059AA30; // type:func
-func_0059FDA0 = 0x0059AAD0; // type:func
-build_base_chain = 0x0059B000; // type:func guess
-append_base_chain_to_slot_word4 = 0x0059B0C0; // type:func guess
-append_literal_base_with_all_ones_key = 0x0059B110; // type:func guess
+// src: MH1 0x002448E0
+concat_bslen = 0x0059A910; // type:func
+// src: MH1 0x00244990
+muhenkan = 0x0059A9C0; // type:func
+// src: MH1 0x00244A10
+fl_check = 0x0059AA30; // type:func
+// src: MH1 0x00244AB0
+ch_check = 0x0059AAD0; // type:func
+// src: MH1 0x00245000
+make_chmem = 0x0059B000; // type:func
+// src: MH1 0x002450D0
+hchar_addchmem = 0x0059B0C0; // type:func
+// src: MH1 0x00245120
+add_dummy_chmem = 0x0059B110; // type:func
 bs_check = 0x0059B1A0; // type:func guess
 make_bsmem = 0x0059B310; // type:func
-insert_extended_by_length = 0x0059B4A0; // type:func guess
-merge_extended_chain = 0x0059B510; // type:func guess
+// src: MH1 0x002454F0
+ins_bsmem = 0x0059B4A0; // type:func
+// src: MH1 0x00245560
+hchar_addbsmem = 0x0059B510; // type:func
 unify_bsmem = 0x0059B570; // type:func
 bunsetu_len = 0x0059B5F0; // type:func
 save_fst_bslen = 0x0059B650; // type:func
@@ -1474,13 +1485,16 @@ is_jisknj = 0x0059D440; // type:func
 is_jiskig = 0x0059D450; // type:func
 meantosjis = 0x0059D4A0; // type:func
 ask_sjis2jis = 0x0059D5B0; // type:func
-row_cell_to_two_byte_code = 0x0059D670; // type:func guess
+// src: MH1 0x002478F0
+ask_jis2sjis = 0x0059D670; // type:func
 init_univmem = 0x0059D750; // type:func
 alloc_mem = 0x0059D790; // type:func
 free_mem = 0x0059D7C0; // type:func
-alloc_base_from_comp_pool = 0x0059D7E0; // type:func guess
+// src: MH1 0x00247AE0
+alloc_chmem = 0x0059D7E0; // type:func
 alloc_bsmem = 0x0059D810; // type:func
-alloc_temp_suffix_path = 0x0059D840; // type:func guess
+// src: MH1 0x00247B40
+alloc_pwmem = 0x0059D840; // type:func
 alloc_khmem = 0x0059D870; // type:func
 alloc_klmem = 0x0059D8A0; // type:func
 free_pwmemlist = 0x0059D8D0; // type:func
@@ -1496,23 +1510,28 @@ bs_ctd = 0x0059DD70; // type:func
 ignore_syn = 0x0059DE30; // type:func
 setu_point = 0x0059DE70; // type:func
 ktu_match = 0x0059E090; // type:func
-adjust_rank_midrange_class_pairs = 0x0059E1E0; // type:func guess
-adjust_transition_rank_for_high_raw_code_classes_and_base_shape = 0x0059E2E0; // type:func guess
+// src: MH1 0x00248580
+syn_match = 0x0059E1E0; // type:func
+// src: MH1 0x00248680
+josi_match = 0x0059E2E0; // type:func
 setu_match = 0x0059E4E0; // type:func guess
 kh_priority = 0x0059E6C0; // type:func
 is_alphanum = 0x0059E6F0; // type:func
 is_num = 0x0059E710; // type:func
 is_alpha = 0x0059E730; // type:func
 is_paren = 0x0059E750; // type:func
-func_005A3A40 = 0x0059E770; // type:func
+// src: MH1 0x00248B30
+to_roman = 0x0059E770; // type:func
 ToUpper = 0x0059EAC0; // type:func
 getrda2 = 0x0059EAF0; // type:func
-func_005A3EC0 = 0x0059EBF0; // type:func
+// src: MH1 0x00248FD0
+getrda1 = 0x0059EBF0; // type:func
 add_kana_buf = 0x0059ED20; // type:func
 bytesin_kana_buf = 0x0059EED0; // type:func
 count_byte_kana_buf = 0x0059EF10; // type:func
 api_funcent = 0x0059EF50; // type:func
-convert_command_text_to_external_two_byte_romanization = 0x0059EFA0; // type:func guess
+// src: MH1 0x002493B0
+api_Rstrconv = 0x0059EFA0; // type:func
 api_henkan = 0x0059F110; // type:func
 get_kouhostr = 0x0059F200; // type:func
 api_movekh = 0x0059F270; // type:func
@@ -2452,7 +2471,8 @@ gLabelGroupEnd = 0x005E5719;
 f2_D_005E5730 = 0x005E5730;
 D_005E6C91 = 0x005E57A1;
 f2_D_005E5850 = 0x005E5850;
-D_005E6EA0 = 0x005E59B0;
+// src: MH1
+prmtab = 0x005E59B0;
 rmspec = 0x005E5A20;
 dic_name = 0x005E5A50;
 asc2jis = 0x005E5AD0;
@@ -2464,18 +2484,26 @@ D_005E7354 = 0x005E5E64;
 bitpool = 0x005E5E70;
 cntab = 0x005E6250;
 offsetmap = 0x005E6420;
-D_005E7A28 = 0x005E6538;
+// src: MH1
+num_chars = 0x005E6538;
 D_005E7A30 = 0x005E6540;
 title = 0x005E6550;
-D_005E7A70 = 0x005E6580;
-D_005E7B70 = 0x005E6680;
-D_005E8170 = 0x005E6C80;
-D_005E8172 = 0x005E6C82;
-D_005E8230 = 0x005E6D40;
-D_005E8248 = 0x005E6D58;
+// src: MH1
+pluswd = 0x005E6580;
+// src: MH1
+pword = 0x005E6680;
+// src: MH1
+pwordmap = 0x005E6C80;
+// src: BEHAVIOUR srch_pword reads it as pwordmap one place on: the next group's first entry in pword
+pwordmap_next = 0x005E6C82;
+// src: MH1
+null_chmem = 0x005E6D40;
+// src: MH1
+kouho_rest = 0x005E6D58;
 D_005E824D = 0x005E6D5D;
 rmtype = 0x005E6D70;
-D_0034ABEC = 0x005E6E6C;
+// src: MH1
+api_func = 0x005E6E6C;
 tab_2to3 = 0x005E6F70;
 roma_tbl = 0x005E6F90;
 D_005E8484 = 0x005E6F94;
@@ -4180,7 +4208,8 @@ hash_tab = 0x00680CE0;
 node_tab = 0x00680E20;
 D_00693CB8 = 0x00681E18;
 D_00693CC0 = 0x00681E20;
-D_00694580 = 0x006826E0;
+// src: MH1
+entbuf = 0x006826E0;
 D_00694588 = 0x006826E8;
 D_00694590 = 0x006826F0;
 hchar = 0x006827C0;

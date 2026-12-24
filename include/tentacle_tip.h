@@ -78,7 +78,7 @@ s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 
 void Sound_StartFromBank(SndOwner *owner, s32 id, u8 table);
 u8 Player_MashReductionThisFrame(DrawObjFull *o);
-s8 test_actor_target_floor_bit_clear(Thing *t);
+s8 Enemy_BothOnUnmarkedFloor(Thing *t);
 s32 Char_CannotBeDisturbed(DrawObjFull *o);
 s32 Enemy_HasTouchedCharacter(Thing *t);
 u16 Enemy_GetBearingToPlayer(Thing *t, s8 idx);

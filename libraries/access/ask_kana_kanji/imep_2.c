@@ -1,23 +1,19 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > access > ask kana kanji > imep_2.c */
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): the groups of candidates the window shows.
    C from Monster Hunter's decomp (mh1-xbox, MIT licence, Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imep.c; MH1's names stay; where Outbreak's symbol lists use
-   another name, a #define maps it.
+   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imep.c; MH1's names stay, in the symbol lists too.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
-#define gun_nkh D_0023C170      /* the candidate chosen, counted in its group */
-#define gun_num D_0023C174      /* the candidates in the group */
-#define kwin_len D_0023C17C     /* the window's length */
-#define top_kh D_0023C178       /* the group's first candidate */
+#include "access/ime_types.h"
 
-typedef struct KH KH;
-
-extern int gun_nkh, gun_num, kwin_len;
-extern KH *top_kh;
+extern int gun_nkh;  /* the candidate chosen, counted in its group */
+extern int gun_num;  /* the candidates in the group */
+extern int kwin_len; /* the window's length */
+extern KH *top_kh; /* the group's first candidate */
 
 KH *kh_followed();
 int kh_length();
@@ -26,7 +22,9 @@ void init_kouho();
 void disp_kouho();
 
 /* Works out how many candidates, starting from one, fit in the candidate window as one group: at most 9 and at least
-   1. ("gun" is Japanese for group.) In: `k`, the first candidate. Out: the count; 0 when there is no candidate.
+   1. ("gun" is Japanese for group.) The window keeps 10 places for the count of candidates still to come, and each
+   candidate takes its width plus 4 for its number and the gap. In: `k`, the first candidate. Out: the count; 0 when
+   there is no candidate.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246FD0
@@ -57,8 +55,9 @@ int inc_gun(KH *k) {
     return n;
 }
 
-/* Moves the candidate window on to the next group. In: `disp`, 1 to redraw the window; `wrap`, non-zero to go round to
-   the first group after the last. Out: 1 when it moved; 0 when it was on the last group and `wrap` is 0.
+/* Moves the candidate window on to the next group. In: `disp`, 1 to redraw the window, 0 not to; `wrap`, 1 to go round
+   to the first group after the last, 0 to stop there. Out: 1 when it moved; 0 when it was on the last group and
+   `wrap` is 0.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247080
@@ -86,8 +85,9 @@ int next_gun(int disp, int wrap) {
 }
 
 /* Moves the candidate window back to the group before. Groups can only be counted forwards, so it starts again from
-   the first group and steps on until the next group would be the old one. In: `disp`, 1 to redraw; `wrap`, non-zero to
-   go round to the last group from the first. Out: 1 when it moved; 0 when it was on the first group and `wrap` is 0.
+   the first group and steps on until the next group would be the old one. In: `disp`, 1 to redraw, 0 not to; `wrap`,
+   1 to go round to the last group from the first, 0 to stop there. Out: 1 when it moved; 0 when it was on the first
+   group and `wrap` is 0.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247130

@@ -16,7 +16,7 @@
 #include "enums/act_gamma_hunter.h"
 
 
-s32 test_actor_target_floor_bit_clear(Thing *t);
+s32 Enemy_BothOnUnmarkedFloor(Thing *t);
 s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed); /* > 0: the motion has ended */
 
 /* Picks the next action toward its target: idles when the target holds too little of its interest, otherwise walks
@@ -69,7 +69,7 @@ void GammaHunter_ChooseAction(Thing *t) {
     case 4:
         if (t->inWater) {
 #ifdef VERSION_F2
-            if (*(s16 *)t->unkC <= 0 && (s8)test_actor_target_floor_bit_clear(t) && p->inWater) {
+            if (*(s16 *)t->unkC <= 0 && (s8)Enemy_BothOnUnmarkedFloor(t) && p->inWater) {
                 t->act[0] = GAMMA_HUNTER_ACT_ATTACK;
                 t->act[1] = 5;
             } else {
@@ -88,7 +88,7 @@ void GammaHunter_ChooseAction(Thing *t) {
         } else {
             dy = p->pos[1] - t->pos[1];
 #ifdef VERSION_F2
-            if (*(s16 *)t->unkC <= 0 && (s8)test_actor_target_floor_bit_clear(t) &&
+            if (*(s16 *)t->unkC <= 0 && (s8)Enemy_BothOnUnmarkedFloor(t) &&
                 p->hp <= p->maxHp / 4 && flAbs(dy) < 20.0f) {
                 t->act[0] = GAMMA_HUNTER_ACT_ATTACK;
                 t->act[1] = 3;
@@ -101,7 +101,7 @@ void GammaHunter_ChooseAction(Thing *t) {
             }
 #else
             if (*(s16 *)t->unkC <= 0 && p->hp <= p->maxHp / 4 && flAbs(dy) < 20.0f && !(p->status & 0x800000) &&
-                (s8)test_actor_target_floor_bit_clear(t)) {
+                (s8)Enemy_BothOnUnmarkedFloor(t)) {
                 t->act[0] = GAMMA_HUNTER_ACT_ATTACK;
                 t->act[1] = 3;
             } else if (t->targetDist < 120.0f && (p->motionKind == 0x31 || flAbs(dy) < 110.0f)) {

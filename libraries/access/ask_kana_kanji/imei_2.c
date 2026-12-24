@@ -1,26 +1,15 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > access > ask kana kanji > imei_2.c */
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): deleting a word from the dictionary.
    C from Monster Hunter's decomp (mh1-xbox, MIT licence, Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imei.c; MH1's names stay; where Outbreak's symbol lists use
-   another name, a #define maps it.
+   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imei.c; MH1's names stay, in the symbol lists too.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
-#define dic_fd D_0023B798
-#define dic_rw D_0023B79C
-
+#include "access/ime_types.h"
 /* word record handed to the dictionary (learning) */
-typedef struct WD {
-    u8 *yomi;       /* 0x00 */
-    s16 len;        /* 0x04 */
-    s8 x06;
-    u8 x07;
-    u8 x08;
-    u8 *tango;      /* 0x0C */
-} WD;
 
 #define ELEN(p) (((p)[0] + ((p)[1] << 8)) & 0xFFFF)
 
@@ -39,8 +28,9 @@ int delwd(u8 *p, WD *w);
 void setkbuf();
 int setkbuflen();
 
-/* Removes a word from the user dictionary. In: `w`, the word and its reading. Out: 3 when removed; 0 when it is not
-   there; -3 when no dictionary is open; -6 when it is read-only.
+/* Removes a word from the user dictionary, when the game asks (api_touroku, request 31). In: `w`, the word and its
+   reading. Out: 3 when removed; 0 when it is not there; -3 when no dictionary is open; -6 when it was opened
+   read-only (open mode 0x8000: it can be read but not changed).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00241A80
@@ -71,7 +61,7 @@ int dic_delete(WD *w) {
         klen = e[2];
         c = ask_strncmp(e + 3, buf, klen);
         if (c == 0) {
-            if ((s16)klen == w->len) {   /* match: the cast extends klen a second time */
+            if ((s16)klen == w->len) {   /* match: the cast is needed for the game's code */
                 none = 0;
                 break;
             }
@@ -103,9 +93,8 @@ int dic_delete(WD *w) {
 
 /* Takes one word out of a dictionary entry. In: `p`, the entry; `w`, the word. Out: how many bytes the word took; 0
    when it is not in the entry; -1 when it is the entry's only word (the caller then removes the entry).
-   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
-   machine code. the parameter itself walks the words; with ent as the parameter the code is one instruction
-   shorter.
+   match: a note for programmers on spelling that only rebuilds the game's code this way: the parameter `p` walks the
+   words and `ent` keeps the entry's start.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int delwd(u8 *p, WD *w) {
@@ -127,8 +116,10 @@ int delwd(u8 *p, WD *w) {
     tot = ELEN(ent);
     end = ent + tot;
     p = ent + ent[2] + 3;
-    /* Step 2. Walk the entry's words for one with the same grammar class and the same characters. */
-    while ((start = p, p < end)) {   /* match: start set in a for header or the body gives longer or other code */
+    /* Step 2. Walk the entry's words for one with the same grammar class (part of speech) and the same characters.
+       Each word is its class, its "recently used" value, a form byte when the next byte is below 0xC, then its text.
+       (The comma test is the original's form.) */
+    while ((start = p, p < end)) {
         p += 2;
         if (*p < 0xC) {
             p++;
@@ -136,7 +127,7 @@ int delwd(u8 *p, WD *w) {
         q = p;
         p = next_wd(p, end);
         cl = p - q;
-        if (*start == w->x07 && cl == len && ask_strncmp(q, buf, cl) == 0) {
+        if (*start == w->cls && cl == len && ask_strncmp(q, buf, cl) == 0) {
             break;
         }
     }

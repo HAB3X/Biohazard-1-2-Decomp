@@ -90,7 +90,7 @@ void save_personal_data_and_load_dictionary(NetFrontWork *w) {
         w->step = 3;
         w->step2 = 1;
         w->step3 = 0;
-        func_0059A980();
+        reset_typing_engine();
         r = load_lobby_dictionary_into_workspace();
         if (r != 0) {
             AskRom_SetDictionary(gScreenWorkMem[0] + BY_GAME(0x47640, 0x32100), r);

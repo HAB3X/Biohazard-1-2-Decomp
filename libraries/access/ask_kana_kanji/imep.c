@@ -2,34 +2,22 @@
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): the text a candidate shows, and tests of character
    codes.
    C from Monster Hunter's decomp (mh1-xbox, MIT licence, Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imep.c; MH1's names stay; where Outbreak's symbol lists use
-   another name, a #define maps it.
+   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imep.c; MH1's names stay, in the symbol lists too.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
-typedef struct KH KH;
-typedef struct PW PW;
-
-struct KH {
-    u8 flag;        /* 0x00 bit0 = continued, 0x80 = none */
-    u8 str[5];      /* 0x01 */
-    u8 x06;
-    u8 x07;
-    PW *pw;         /* 0x08 */
-    u16 x0C;
-    u16 x0E;
-    KH *next;       /* 0x10 */
-};
+#include "access/ime_types.h"
 
 int jiritu_makedisp(KH *k, u16 *buf);
 int sstrtom();
 int roman_makedisp();
 
 /* Writes a number as three characters with spaces in place of leading zeros: the count of candidates still to come. A
-   negative number shows as 0. In: `n`; `out`, where to write.
+   negative number shows as 0. disp_kouho runs it for the candidate window. In: `n`, the number; `out`, where to write
+   the three characters.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246DA0
@@ -57,9 +45,10 @@ void kouho_set_num(int n, u8 *out) {
     *out = n + 0x30;
 }
 
-/* Builds the display codes for a clause shown with one candidate: the candidate's word, then the typed kana the word
-   does not cover (the endings). A clause with no word is shown as typed. In: `pos`, `len`, the clause; `k`, the
-   candidate; `buf`, where to write. Out: how many codes.
+/* Builds the display codes (the 16-bit numbers the typing screen draws from, see setmean) for a clause shown with one
+   candidate: the candidate's word, then the typed kana the word does not cover (the endings). A clause with no word
+   (flag 0x80, see null_kouho) is shown as typed. In: `pos`, `len`, where the clause starts and its length; `k`, the
+   candidate (word choice); `buf`, where to write. Out: how many codes.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246E90
@@ -71,12 +60,13 @@ int kouho_makedisp(int pos, int len, KH *k, u16 *buf) {
     } else {
         n = jiritu_makedisp(k, buf);
         buf += n;
-        n += roman_makedisp(pos + k->x06, len - k->x06, buf, 0);
+        n += roman_makedisp(pos + k->len, len - k->len, buf, 0);
         return n;
     }
 }
 
-/* Builds the display codes for a candidate's word, gathering its text from the run-on records. In: `k`, the candidate;
+/* Builds the display codes for a candidate's word (drawing kind 6), gathering its text from the records it runs on
+   into (see create_kouho). MH1's name: "jiritu" is the word itself, without its endings. In: `k`, the candidate;
    `buf`, where to write. Out: how many codes.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
@@ -95,8 +85,8 @@ int jiritu_makedisp(KH *k, u16 *buf) {
     return n;
 }
 
-/* Says whether a 16-bit number is a character of the Japanese standard table (JIS): both bytes from 0x21 to 0x7E. Out:
-   1 when it is.
+/* Says whether a character number is in the Japanese standard table (JIS), where every character is a row and a cell,
+   each from 0x21 to 0x7E. In: `c`, the number (row times 256 plus cell). Out: 1 when it is.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247200
@@ -126,7 +116,8 @@ int is_jis(u16 c) {
     return r;
 }
 
-/* Says whether a byte is the first byte of a two-byte Shift-JIS character. Out: 1 when it is.
+/* Says whether a byte starts a two-byte character in the game's Shift-JIS code (a kanji, full-width kana or sign; the
+   name says kanji, but the test is for any two-byte character): 0x81 to 0x9F or 0xE0 to 0xFC. Out: 1 when it does.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247270
@@ -138,8 +129,8 @@ int is_kanji(int c) {
     return 1;
 }
 
-/* Says whether a 16-bit number is a two-byte Shift-JIS character: a proper first byte and a proper second byte. Out: 1
-   when it is.
+/* Says whether a number is a two-byte character in the game's Shift-JIS code: a proper first byte (see is_kanji)
+   times 256, plus a proper second byte (0x40 to 0xFC, not 0x7F). In: `c`, the number. Out: 1 when it is.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002472B0

@@ -1,12 +1,11 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > cri > adx > adxps2_0_adxm_SetupFsThrd.c */
+/* BOTH GAMES | libraries > cri > adx > adxps2_0_adxm_SetupUsrVsyncThrd.c */
 /* CRI ADX on the PS2: the user vertical sync thread.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxps2.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define _StartThread StartThread
 /* likely: adxm_SetupUsrVsyncThrd (high; it starts adxm_usrvsync_proc) */
-#define adxm_SetupUsrVsyncThrd create_start_and_prioritize_cri_worker_12abf8_candidate
 #define adxm_stack_usrvsync adxm_fs_stack
 #define adxm_usrvsync_thid adxm_id_usrvsync
 #define adxm_main_init_prio adxm_main_prio_def

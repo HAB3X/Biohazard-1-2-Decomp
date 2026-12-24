@@ -2,45 +2,16 @@
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): dictionary entries, their handles and learning
    counters, and the temporary pages.
    C from Monster Hunter's decomp (mh1-xbox, MIT licence, Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imej.c; MH1's names stay; where Outbreak's symbol lists use
-   another name, a #define maps it.
+   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imej.c; MH1's names stay, in the symbol lists too.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
-#define dic_fd D_0023B798
-#define temp_page D_0023C158
-#define temp_end D_0023C150
-#define temp_top D_0023C154
-
 typedef long long s64;
 typedef unsigned long long u64;
-typedef struct NODE NODE;
-
-/* word record handed to the dictionary (learning) */
-typedef struct WD {
-    u8 *yomi;       /* 0x00 */
-    s16 len;        /* 0x04 */
-    s8 x06;
-    u8 x07;
-    u8 x08;
-    u8 *tango;      /* 0x0C */
-} WD;
-
-typedef struct ENTID {
-    u8 cnt;         /* 0x00 */
-    u8 rtime;       /* 0x01 */
-    u16 a;          /* 0x02 */
-    s16 b;          /* 0x04 */
-    s16 c;          /* 0x06 */
-} ENTID;
-
-struct NODE {
-    u8 *rec;        /* 0x00 */
-    NODE *next;     /* 0x04 */
-};
+#include "access/ime_types.h"
 
 #define ELEN(p) (((p)[0] + ((p)[1] << 8)) & 0xFFFF)
 
@@ -61,7 +32,9 @@ void setkbuf();
 int setkbuflen();
 NODE *alloc_node();
 
-/* Says an entry number from dic_getsyn is no longer needed. Out: 3.
+/* Gives back an entry number: the number the engine hands out when a dictionary look-up finds an entry, so it can
+   fetch the entry again later (see set_entid_tab). The engine runs it when a word found is not used. In: `id`, the
+   number. Out: 3 (done).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00241FE0
@@ -70,8 +43,9 @@ int dic_freeentid(int id) {
     return 3;
 }
 
-/* Compares two readings, up to `n` bytes or the end of the first. Out: 0 when the same; otherwise the difference
-   between the first two bytes that differ, which gives their sorting order.
+/* Compares two readings (each a row of kana codes, one byte a kana), up to `n` kana or the end of the first. The
+   dictionary keeps its entries in this order. Out: 0 when the same; below 0 when `a` sorts first; above 0 when `b`
+   does.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002423A0
@@ -94,8 +68,10 @@ int ask_strncmp(u8 *a, u8 *b, int n) {
     return 0;
 }
 
-/* Says whether the typed kana are enough to be sure which dictionary page they belong to: they must go on past the
-   part they share with the first reading of the next page. In: `page`; `key`, the kana. Out: non-zero when sure.
+/* Says whether the typed kana are enough to be sure which dictionary page they belong to. The dictionary is cut into
+   pages of readings in order, and the index keeps the first four kana of each page's first reading (4 bytes an
+   entry). The typed kana must go on past the part they share with the next page's first reading. In: `page`; `key`,
+   the kana. Out: 1 when sure, 0 when more typing is needed.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00242A80
@@ -104,7 +80,8 @@ int page_fix(int page, u8 *key) {
 }
 
 /* Says how many characters of the typed kana are needed to tell them from the first reading of a dictionary page: the
-   number they share, plus one more when the kana go on past that point; never more than 4. In: `page`; `key`.
+   number they share, plus one more when the kana go on past that point (not when they end there); never more than 4.
+   In: `page`, the page; `key`, the typed kana. Out: the count.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00242AD0
@@ -121,7 +98,8 @@ int calc_pulen(int page, u8 *key) {
     return n + 1;
 }
 
-/* Counts how many of the first `n` bytes two readings share. In: `a`, `b`, `n`. Out: the count.
+/* Counts how many kana two readings share at their start, looking at no more than `n`. In: `a`, `b`, the two readings;
+   `n`, the most to look at. Out: the count.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00242B40
@@ -140,9 +118,10 @@ int prefix(u8 *a, u8 *b, int n) {
     return i;
 }
 
-/* Looks up where an entry found earlier is kept. In: `id`, its number (0 to 127); `b`, `c`, `rt`, where to put its
-   place in the main dictionary's page, its place in the short-term list and its "recently used" value. Out: the page
-   number, or -1 when the number is not in use.
+/* Looks up where an entry found earlier is kept, by the entry number it was given (set_entid_tab). In: `id`, its
+   number (0 to 127); `b`, where to put its place within its page of the main dictionary; `c`, where to put its place
+   in the short-term list (the words picked lately); `rt`, where to put its "recently used" value. Out: its page of the
+   main dictionary, or -1 when the number is not in use.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00242FA0
@@ -162,7 +141,8 @@ int get_entid_tab(u64 id, int *b, int *c, int *rt) {
     return e->a;
 }
 
-/* Gives the highest "recently used" value among a list of entries found earlier. In: `ids`, `n`, their numbers.
+/* Gives the highest "recently used" value among a list of entries found earlier, so a new choice can be given the next
+   value up. In: `ids`, the entries' numbers; `n`, how many. Out: the highest value, 0 for none.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00243010
@@ -185,8 +165,8 @@ int get_maxtime(u64 *ids, int n) {
     return m;
 }
 
-/* Sets the remembered "recently used" value of each entry in a list. In: `ids`, `n`, their numbers; `rt`, the value.
-   Out: 0.
+/* Sets the remembered "recently used" value of each entry in a list, after the player picks one of them. In: `ids`,
+   the entries' numbers; `n`, how many; `rt`, the value. Out: always 0.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00243080
@@ -205,8 +185,8 @@ int update_entid_rtime(u64 *ids, int n, int rt) {
     return 0;
 }
 
-/* Drops one use of an entry number; the number is free again when its last use is dropped. Out: 0, or -1 when the
-   number is not in use.
+/* Lowers the count of users of an entry number by one; the number is free again when the count reaches 0. In: `id`,
+   the number. Out: 0, or -1 when the number is not in use.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002430E0
@@ -216,7 +196,7 @@ int free_entid_tab(u32 id) {
     if (id >= 0x80) {
         return -1;
     }
-    e = &entid_tab[(s64)(int)id];   /* match: with one cast or none the index is extended another way */
+    e = &entid_tab[(s64)(int)id];   /* match: both casts are needed for the game's code */
     if (e->cnt == 0) {
         return -1;
     }
@@ -225,7 +205,8 @@ int free_entid_tab(u32 id) {
 }
 
 /* Makes every remembered entry forget its place in one page of the short-term list, because that page is about to be
-   reused. In: `pg`, the page.
+   reused. In: `pg`, the page (0 to 7). A place number holds its page in the part above the low 12 bits (see
+   tmpoffset).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00243140
@@ -240,7 +221,7 @@ void clear_entid_tmpall(int pg) {
 }
 
 /* Makes every remembered entry forget one place in the short-term list, because the entry there has moved. In: `v`,
-   the place.
+   the place number (see tmpoffset).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00243190
@@ -254,8 +235,9 @@ void clear_entid_tmp(int v) {
     }
 }
 
-/* Picks the slot of the short-term list's hash table for a reading: one slot for each first kana (codes 0xA0 to 0xEF),
-   slot 0 for anything else. In: `key`, the reading.
+/* Picks which of the short-term list's 80 short lists (slots) a reading is kept in: one for each first kana (kana codes
+   run from 0xA0 to 0xEF), slot 0 for anything else. Splitting the list this way keeps each search short. In: `key`,
+   the reading. Out: the slot, 0 to 79.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00243400
@@ -266,8 +248,9 @@ int hashfunc(u8 *key) {
     return 0;
 }
 
-/* Looks for a reading in the short-term word list. In: `key`, `len`, the reading; `found`, where to put its list node,
-   or the node it would go in front of (0 at the end). Out: the link to change in order to insert a node at that place.
+/* Looks for a reading in the short-term word list. The list is kept as chains of links: each link is a small record
+   holding one entry and pointing to the next link. In: `key`, `len`, the reading; `found`, where to put its link, or
+   the link it would go in front of (0 at the end). Out: the pointer to change to put a new link at that place.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002434F0
@@ -298,13 +281,14 @@ NODE **srch_node(u8 *key, int len, NODE **found) {
     }
     *found = n;
     if (prev == 0) {
-        return &hash_tab[(u32)h];   /* match: without the cast one instruction is missing */
+        return &hash_tab[(u32)h];   /* match: the cast is needed for the game's code */
     }
     return &prev->next;
 }
 
-/* Turns the address of an entry in the short-term list into a compact place number: the page (of 1,024 bytes) in the
-   high bits, the position within it in the low 12. In: `p`.
+/* Turns where an entry of the short-term list sits in memory into a short place number that stays right when the list
+   is saved and read back: its page (0 to 7, each 1,024 bytes) times 4,096, plus its place within the page. In: `p`,
+   the entry. Out: the place number.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00243740
@@ -315,7 +299,8 @@ int tmpoffset(u8 *p) {
     return ((d / 1024) << 12) | (d % 1024);
 }
 
-/* Turns a place number made by tmpoffset back into the entry's address.
+/* Turns a place number made by tmpoffset (page times 4,096 plus the place in the page) back into where the entry sits
+   in memory. In: `off`, the place number. Out: the entry.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00243780
@@ -323,8 +308,10 @@ u8 *load_temp(int off) {
     return temp_pages[(s16)(off >> 12)] + (s16)(off & 0xFFF);
 }
 
-/* Loads the short-term word list from the dictionary file (eight pages of 1,024 bytes at position 0x1400) and puts
-   every entry into the hash table. Out: 0, or -1 when the file cannot be read.
+/* Loads the short-term word list (the words the player picked lately) from the dictionary file: eight pages of 1,024
+   bytes, 0x1400 bytes from the file's start. Then it puts every entry into the list's index (80 short lists, picked
+   by each reading's first kana: see hashfunc). It runs when the typing engine starts. Out: 0, or -1 when the file
+   cannot be read.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002437B0
@@ -345,14 +332,15 @@ int read_temp(void) {
     if (d_read(dic_fd, temp_pages, 0x2000) != 0x2000) {
         return -1;
     }
-    /* Step 2. Walk each page's entries. Each one with a reading gets a list node, linked in at its sorted place. */
+    /* Step 2. Walk each page's entries. Each one with a reading gets a link (a small record pointing to the entry and
+       to the next link), put in its index list at its sorted place. */
     for (i = 0; i < 8; i++) {
         pg = temp_pages[i];
         p = pg;
         while (ELEN(p) != 0) {
             klen = p[2];
             if (klen != 0) {
-                /* match: each cast of klen keeps a sign extension */
+                /* match: each cast of klen is needed for the game's code. */
                 strncpy(key, p + 3, (int)klen);
                 key[(s16)klen] = 0;
                 link = srch_node(key, (int)klen, &nd);
@@ -372,15 +360,17 @@ int read_temp(void) {
     return 0;
 }
 
-/* Works out how many bytes a new dictionary entry for a word needs: a 3-byte header, the reading, the word's class and
-   "recently used" value (with a form byte for some classes) and the word's text. In: `w`, the word.
+/* Works out how much room (in bytes) a new dictionary entry for a word needs. An entry is: three bytes that describe
+   it (its size, then its reading's length), the reading, then for each word its grammar class, its "recently used"
+   value, a form byte when it has a form or its class is CLS_FIRST_WITH_FORM or above, and its text. In: `w`, the
+   word. Out: the size.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00243980
 int newwdlen(WD *w) {
     int extra;
 
-    if (w->x08 != 0 || w->x07 >= 0x2D) {
+    if (w->form != 0 || w->cls >= CLS_FIRST_WITH_FORM) {
         extra = 3;
     } else {
         extra = 2;
@@ -388,15 +378,16 @@ int newwdlen(WD *w) {
     return w->len + 3 + extra + setkbuflen(w->tango);
 }
 
-/* Works out how many bytes a word adds to a dictionary entry that already exists: as newwdlen, without the header and
-   the reading. In: `w`.
+/* Works out how much room a word adds to a dictionary entry that already exists: the class, the "recently used" value,
+   the form byte when needed and the text (newwdlen without the three describing bytes and the reading). In: `w`, the
+   word. Out: the size.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002439F0
 int updwdlen(WD *w) {
     int extra;
 
-    if (w->x08 != 0 || w->x07 >= 0x2D) {
+    if (w->form != 0 || w->cls >= CLS_FIRST_WITH_FORM) {
         extra = 3;
     } else {
         extra = 2;
@@ -410,7 +401,7 @@ int updwdlen(WD *w) {
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 (mh1-xbox src/main/ime/ime_nm.c)
 void set_record(u8 *r, int len, WD *w, int rt) {
-    /* The header: the entry's size in two bytes, then the reading's length. */
+    /* The three describing bytes: the entry's size (low byte first), then the reading's length. */
     r[0] = len % 256;
     r[1] = len / 256;
     r[2] = w->len;
@@ -418,19 +409,20 @@ void set_record(u8 *r, int len, WD *w, int rt) {
     /* The reading. */
     strncpy(r, w->yomi, w->len);
     r += w->len;
-    /* The word: grammar class, "recently used" value, a form byte for the classes that have one, and the text in the
-       dictionary's packed form. */
-    r[0] = w->x07;
+    /* The word: grammar class, "recently used" value, a form byte for the words that need one, and the text in the
+       dictionary's own short coding (setkbuf). */
+    r[0] = w->cls;
     r[1] = rt;
     r += 2;
-    if (w->x08 != 0 || w->x07 >= 0x2D) {
-        *r++ = w->x08;
+    if (w->form != 0 || w->cls >= CLS_FIRST_WITH_FORM) {
+        *r++ = w->form;
     }
     setkbuf(w->tango, r);
 }
 
-/* Adds a word to the end of a dictionary entry that already exists and writes the entry's new size. In: `r`, the
-   entry; `add`, the bytes the word needs; `w`, the word; `rt`, its "recently used" value.
+/* Adds a word to the end of a dictionary entry that already exists and writes the entry's new size. The entry has
+   the same reading; the word is another kanji for it. In: `r`, the entry; `add`, how much room the word needs
+   (updwdlen); `w`, the word; `rt`, its "recently used" value.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00243B20
@@ -442,11 +434,11 @@ void upd_record(u8 *r, int add, WD *w, int rt) {
     r[0] = add % 256;
     r[1] = add / 256;
     r += old;
-    r[0] = w->x07;
+    r[0] = w->cls;
     r[1] = rt;
     r += 2;
-    if (w->x08 != 0 || w->x07 >= 0x2D) {
-        *r = w->x08;
+    if (w->form != 0 || w->cls >= CLS_FIRST_WITH_FORM) {
+        *r = w->form;
         r++;
     }
     setkbuf(w->tango, r);

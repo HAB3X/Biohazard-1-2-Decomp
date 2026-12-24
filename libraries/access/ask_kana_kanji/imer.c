@@ -2,90 +2,15 @@
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): the memory cells of its lists, and the points of a
    clause.
    C from Monster Hunter's decomp (mh1-xbox, MIT licence, Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imer.c; MH1's names stay; where Outbreak's symbol lists use
-   another name, a #define maps it.
+   contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imer.c; MH1's names stay, in the symbol lists too.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
-#define henkan_mode D_0023C160
-
 typedef unsigned long long u64;
-typedef struct BS BS;
-typedef struct KH KH;
-typedef struct CH CH;
-typedef struct PWM PWM;
-
-typedef struct PW {
-    s16 x00;
-    u8 x02;         /* word class */
-    u8 x03;
-    s32 x04;
-    u64 id;         /* 0x08 dictionary word id */
-} PW;
-
-struct KH {
-    u8 flag;        /* 0x00 bit0 = continued, 0x80 = none */
-    u8 str[5];      /* 0x01 */
-    u8 x06;
-    u8 x07;
-    PW *pw;         /* 0x08 */
-    u16 x0C;
-    u16 x0E;
-    KH *next;       /* 0x10 */
-};
-
-/* a word found at a character */
-struct CH {
-    s16 len;        /* 0x00 */
-    u8 x02;
-    u8 x03;
-    s32 x04;
-    u64 id;         /* 0x08 dictionary word id */
-    u16 x10;
-    u16 x12;
-    CH *next;       /* 0x14 */
-};
-
-/* a run of particles and endings (pword_list) */
-struct PWM {
-    s16 len;        /* 0x00 */
-    u8 x02;
-    u8 x03;
-    u8 x04;
-    u8 x05;
-    PWM *next;      /* 0x08 */
-};
-
-/* a clause that can start at a character */
-struct BS {
-    s16 len;        /* 0x00 */
-    u8 x02;
-    u8 x03;
-    PW *pw;         /* 0x04 */
-    u16 x08;        /* its points (bs_point) */
-    s16 x0A;        /* points for following the clause before it (bs_ctd) */
-    BS *next;       /* 0x0C */
-};
-
-/* 0x1C-byte typed character / clause record, hchar[80] */
-typedef struct HCHAR {
-    s32 x00;
-    void *ch;       /* 0x04 words found here */
-    BS *bs;         /* 0x08 clauses that can start here */
-    KH *kh;         /* 0x0C candidate list */
-    s32 x10;
-    s8 x14;
-    s8 x15;         /* clause length */
-    s8 x16;
-    s8 x17;
-    s8 x18;
-    s8 x19;
-    s8 x1A;
-    s8 x1B;
-} HCHAR;
+#include "access/ime_types.h"
 
 extern HCHAR hchar[80];
 extern int henkan_mode;
@@ -98,7 +23,8 @@ void bs_ctd();
 int ignore_syn();
 int setu_point();
 
-/* Takes a block from the engine's memory for a clause. Out: the block, or 0 when none is free.
+/* Takes one block (a small piece of memory) from the engine's own pool for a clause record (BS). Out: the block, or 0
+   when the pool is full.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247B10
@@ -112,7 +38,8 @@ BS *alloc_bsmem(void) {
     return 0;
 }
 
-/* Takes a block from the engine's memory for a candidate. Out: the block, or 0 when none is free.
+/* Takes one block (a small piece of memory) from the engine's own pool for a candidate record (KH). Out: the block, or
+   0 when the pool is full.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247B70
@@ -126,7 +53,8 @@ KH *alloc_khmem(void) {
     return 0;
 }
 
-/* Frees a list of ending chains (see pword_list).
+/* Gives the memory of a list of ending chains (PWM: particles and verb endings that can follow a word, made by
+   pword_list) back to the engine's pool, once its clauses are built.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247BD0
@@ -140,8 +68,9 @@ void free_pwmemlist(PWM *p) {
     }
 }
 
-/* Frees a list of words found for a typed character place, and tells the dictionary their entries are no longer
-   needed. Neighbouring words that share one entry release it once.
+/* Gives the memory of a list of words found at one typed kana back to the engine's pool, and gives back their entry
+   numbers (dic_freeentid), so the dictionary can forget where it found them. Neighbouring words from the same entry
+   share one number, which is given back once.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247C10
@@ -163,7 +92,8 @@ void free_chmemlist(CH *c) {
     }
 }
 
-/* Frees a list of clauses.
+/* Gives the memory of a list of clause records back to the engine's pool, when the text they were built for changes or
+   is cleared.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247CB0
@@ -177,7 +107,7 @@ void free_bsmemlist(BS *b) {
     }
 }
 
-/* Frees a list of candidate records.
+/* Gives the memory of a list of candidate records back to the engine's pool, when the candidates are thrown away.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247CF0
@@ -192,9 +122,9 @@ void free_khmemlist(KH *k) {
 }
 
 /* Chooses the best clause to start at a typed character place, by scoring each one. In: `pos`, the place; `end`, where
-   the text ends; `len`, when not negative, only clauses of this length are scored afresh (the choice in step 2 is
-   still made among all the clauses there, by score). Out: the chosen clause's length; -1 when there is no clause or
-   more typing is needed to decide.
+   the text ends; `len`, a length, so only clauses of this length are scored afresh, or -1 to score them all (the
+   choice in step 2 is still made among all the clauses there, by score). Out: the chosen clause's length; -1 when
+   there is no clause or more typing is needed to decide.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247D70
@@ -218,7 +148,7 @@ int bs_prefer(int pos, int end, int len) {
         return -1;
     } else {
         for (p = best->next; p != 0; p = p->next) {
-            if (p->x08 > best->x08) {
+            if (p->score > best->score) {
                 best = p;
             }
         }
@@ -230,8 +160,9 @@ int bs_prefer(int pos, int end, int len) {
 
 /* Scores one clause, on its own or together with a clause that follows it. Longer is better: 16 points for each of its
    characters and 17 for each of the follower's; a clause with nothing after it gets 17 for each character and 50 more.
-   Added to that are the clause's carried-over score and the grammar score of the pair. In: `pos`; `b`, the clause;
-   `next`, the follower or 0. Out: the score.
+   Added to that are the clause's carried-over score (BS.carried: points from how well it follows the clause chosen
+   before it) and the grammar score of the pair (setu_point). In the code 0x10 is 16, 0x11 is 17 and 0x32 is 50. In:
+   `pos`, where the clause starts; `b`, the clause; `next`, the follower or 0. Out: the score.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247EA0
@@ -250,7 +181,7 @@ int calc_point(int pos, BS *b, BS *next) {
         a = next->len;
         f = 0;
     }
-    pri = b->x0A;
+    pri = b->carried;
     return f * 0x32 + (pri + (c * 0x10 + a * 0x11) + setu_point(b, next));
 }
 
@@ -266,19 +197,19 @@ int bs_point(BS *b, int pos, int end) {
     s32 p;
     s32 len;
 
-    /* A plain clause (see ignore_syn) scores 0. */
+    /* A clause whose word is converted text or a symbol (ignore_syn: CLS_KANJI or CLS_SYMBOL) scores 0. */
     if (ignore_syn(b) != 0) {
-        b->x08 = 0;
+        b->score = 0;
         return 0;
     }
     len = b->len;
-    /* A clause that ends the text, or ends in punctuation, is scored alone. */
-    if (b->x02 == 0xFF || (p = pos + len) >= end) {
+    /* A clause that ends the text, or ends the sentence (CLS_END), is scored alone. */
+    if (b->cls == CLS_END || (p = pos + len) >= end) {
         best = calc_point(pos, b, 0);
     } else {
         /* Otherwise try each follower and keep the best score. */
         n = hchar[p].bs;
-        if (n == 0 && henkan_mode >= 3) {
+        if (n == 0 && henkan_mode >= HENKAN_AS_TYPED) {
             return -1;
         }
         best = 0;
@@ -290,6 +221,6 @@ int bs_point(BS *b, int pos, int end) {
             n = n->next;
         }
     }
-    b->x08 = best;
+    b->score = best;
     return 0;
 }
