@@ -1289,7 +1289,7 @@ s8 func_007E74C0(DrawObjFull *o, u8 item, u8 *out) {
             combine_inventory_pair(o, item, pick);
         }
     } else if (id == 0x2CF4 || id == 0x2B02 || id == 0xA0) {
-        if (id == 0x2CF4 && !(((u32 *)&D_0048AC10)[(o->room + 0x40) >> 5] & (1 << ((o->room + 0x40) & 0x1F)))) {
+        if (id == 0x2CF4 && !(gWorldState.flags[(o->room + 0x40) >> 5] & (1 << ((o->room + 0x40) & 0x1F)))) {
             return 0;
         }
         if (Item_UseOnCharacter(item, o) == 2) {

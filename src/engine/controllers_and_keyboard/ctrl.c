@@ -13,7 +13,6 @@
 #include "ctrl_decls.h"
 #include "ctrl_bits.h"
 
-extern Ctrl gMenuPad;         /* menus: player 1 with repeat */
 extern Ctrl gCtrl[4];
 
 /* Confirm/cancel/... buttons for each button layout (three words a layout, each read through its own symbol). */
@@ -49,7 +48,7 @@ u32 flConvertRtoS(f32 rad) {
     if (deg < 0.0f) {
         deg += 360.0f;
     }
-    return D_00239CA4 * deg;
+    return kDegreesToAngle * deg;
 }
 
 /* Gives player i's three dead zones (what flPADConfigSetACRtoXX stored).

@@ -4,8 +4,8 @@
 
 #include "common.h"
 
-extern char *D_0023C098;                 /* the MMBB data (MmbbData) */
-extern char D_005F2F68[], D_005F2F70[]; /* the post's two field names: "user-id" and "connection-id" */
+extern char *gBrowserAccount;                 /* the MMBB data (MmbbData) */
+extern char gUserIdField[], gConnectionIdField[]; /* the post's two field names: "user-id" and "connection-id" */
 /* The texts of the portal's own links (Link_Follow) and of a form's address (Form_Submit); the data files of the
    lobby's menus hold them. */
 extern char gLinkExit[];         /* "mmbb://EXIT;" */

@@ -16,7 +16,7 @@ void Enemy_HideByType(Thing *t);
 void Enemy_SetUpFromSet(Thing *t, EnemySet *e);
 void Enemy_LoadTargetPriorities(Thing *t);
 void load_enemy_type_sounds(u8 *types);
-s32 Enemy_IsTypeAllowed(s32 id);
+s8 Enemy_IsTypeAllowed(s32 id);
 s32 Actor_InViewRoomGroup(u8 *actor);
 void Actor_DrawByKind();
 

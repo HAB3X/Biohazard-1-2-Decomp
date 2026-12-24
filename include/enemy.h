@@ -3,6 +3,7 @@
 #define ENEMY_H
 
 #include "actor.h"
+#include "world_state.h"
 
 /* Four line ends around an enemy, one on each side along x and z, for the wall probes. The u128 view copies them
    16 bytes at a time. */
@@ -114,14 +115,17 @@ typedef struct {
     u8 always;          /* 0x26: placed whatever the scenario */
     u8 unk27[2];
     u8 unk29;
-    u8 hiddenStep;           /* 0x2A: (hidden enemies) the step of action 5 + 1; 0 not hidden. Told to the other
-                                players */
+    union {
+        u8 hiddenStep;  /* 0x2A: (hidden enemies) the step of action 5 + 1; 0 not hidden. Told to the other players */
+        u8 owner;       /* 0x2A: (types 0x33 and 0x35) the id that owns it, as room scripts give it (Enemy.unkC2B) */
+    };
     union { u8 scripted; u8 unk2B; };  /* 0x2B: Enemy.scripted */
     u8 unk2C;
     union { u8 groupNumber; u8 unk2D; };  /* 0x2D: its number among the rows that share flag */
     union { u8 released; u8 unk2E; };  /* 0x2E: a waiting enemy may start */
     union { u8 params[10]; u8 unk2F[10]; };  /* 0x2F: Enemy.params */
-    u8 unk39;
+    union { u8 scriptStep; u8 unk39; };  /* 0x39: (zombies) how many script commands it has run; it runs them
+                                           again to pick up where it left off (Enemy.unkD7B) */
     union { s8 routeGroup; u8 unk3A; };  /* 0x3A: Enemy.routeGroup */
     union {
         struct {
@@ -162,38 +166,8 @@ typedef struct {
     u8 unk5B[0x60 - 0x5B];
 } EnemySet;             /* 0x60 */
 
-typedef struct {
-    u8 unk0[0x280];
-    u8 players[4][3];     /* 0x280: per player (byte 1) the room it is in */
-    u8 unk28C[0x299 - 0x28C];
-    u8 factCount;         /* 0x299: facts collected (D_0048AEA9) */
-    u8 unk29A[2];
-    u8 pageCount[4]; /* 0x29C: (File 2) by player: the count the results show for pages 6 to 8 */
-    u8 roomVariant[0x80]; /* 0x2A0: by room (gRoomVariant) */
-    u8 unk320[0x3A0 - 0x320];
-    struct {
-        u8 unk0[6];
-        u16 damageDivided;  /* 0x3A6 + 0xC * scenario: the targets (bits) whose damage is divided */
-        u8 unk8[4];
-    } scenario[170];    /* 0x3A0 */
-    u8 unkB98[8];
-    u16 areaA[0x80];    /* 0xBA0: by room */
-    u16 areaB[0x80];    /* 0xCA0 */
-    u16 type[2];        /* 0xDA0: each group's enemy type now (0xFFFF: none) */
-    u16 sub[2];         /* 0xDA4 */
-    u16 playerMotions;  /* 0xDA8: the player motion set loaded */
-    u16 unkDAA;
-    u16 prevType[2];    /* 0xDAC */
-    u16 modelA[0x80];   /* 0xDB0: by area */
-    u16 modelB[0x80];   /* 0xEB0 */
-    u32 flags[0x10];    /* 0xFB0 */
-#ifdef VERSION_F2
-    u8 unkFF0[0x12F6 - 0xFF0];
-#else
-    u8 unkFF0[0x11F2 - 0xFF0];
-#endif
-    u16 facts[1];       /* 0x11F2 (File 2: 0x12F6): the facts collected, factCount of them; the room is not proven */
-} SceneEnemies;
+/* The scenario's enemy sets, one row per place an enemy can appear at. */
+extern EnemySet gEnemySets[0x100];
 
 /* The NPC models a scenario loads (0xFFFF: none). */
 typedef struct {
@@ -203,8 +177,7 @@ typedef struct {
 
 extern NpcModel D_0048A010[][4];    /* per scenario */
 
-extern RoomEnemyKinds D_0048A810;
-extern SceneEnemies D_0048AC10;
+extern RoomEnemyKinds gRoomEnemyKinds;
 
 /* A push on an enemy. */
 #pragma pack(2)

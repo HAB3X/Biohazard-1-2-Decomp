@@ -91,10 +91,10 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `classify_font_char_span` | Returns the number of bytes in the character at s (0 at the end), plus 0x10 when it takes two cells: every two- byte Shift JIS character, a control character, ... |
 | `func_001B5ED0` | Always answers 1 (the lobby code tests it) |
 | `func_001B5EE0` | Does nothing |
-| `func_001B5EF0` | Does nothing |
-| `func_001B5F00` | Does nothing |
+| `Font_SetSlotColours` | Does nothing |
+| `Font_SetHalfType` | Does nothing |
 | `Font_DoNothing` | Does nothing |
-| `func_001B5F20` | Does nothing |
+| `Font_EndText` | Does nothing |
 | `func_001B5F30` | Does nothing |
 | `set_font_glyph_sizes` | Sets the width of the characters and their height separately, on the list that text goes to now |
 | `set_active_font_cursor_xy_second_entry` | Same as set_active_font_cursor_xy; the lobby code calls this copy |
@@ -105,10 +105,9 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `draw_formatted_default_font_text` | printf through draw_text_no_shadow |
 | `begin_immediate_text_list` | Puts the main list into send-now mode: starts again from its first buffer with all of its packet space free |
 | `end_font_packet_segment` | Ends the packet at p with an end tag, queues n for the VIF1 channel, and gives where the next one goes |
+| `draw_expanded_glyphs_with_shadow` | Draws s from glyph pictures already expanded one after another in buf: each glyph twice, first as a shadow (offset 2,2, one layer back, colour reduced to its ... |
 | `draw_debug_text` | Prints a string at the cursor, wrapping at 640 and stopping below 448 |
 | `append_atlas_glyph_sprite` | A glyph sprite of the 8x8 font sheet (16 per row) at pixels (x, y), w by h: colour, then the two corners' UV and XYZ. Returns the next packet slot |
-
-Drafts that do not match the game yet: `draw_expanded_glyphs_with_shadow`.
 
 ### [gallery_label_tables_f2.c](gallery_label_tables_f2.c)
 

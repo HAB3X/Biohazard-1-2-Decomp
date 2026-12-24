@@ -3849,11 +3849,12 @@ end_font_packet_segment = 0x001B6D60; // type:func guess
 // src: BEHAVIOUR draws glyph pictures already expanded in a buffer, each twice (shadow then glyph), across or down
 draw_expanded_glyphs_with_shadow = 0x001B6DC0; // type:func
 func_001B5ED0 = 0x001B7050; // type:func
-func_001B5EF0 = 0x001B7070; // type:func
-func_001B5F00 = 0x001B7080; // type:func
+Font_SetSlotColours = 0x001B7070; // type:func
+// src: BEHAVIOUR does nothing in the retail game; yn_set_halftype's only call, and the text lines call it with 1 before they draw (read-names2)
+Font_SetHalfType = 0x001B7080; // type:func
 // src: BEHAVIOUR its body is empty; the message and browser dialog drawing calls it between draws (read-names)
 Font_DoNothing = 0x001B7090; // type:func
-func_001B5F20 = 0x001B70A0; // type:func
+Font_EndText = 0x001B70A0; // type:func
 func_001B5F30 = 0x001B70B0; // type:func
 set_font_glyph_sizes = 0x001B70C0; // type:func guess
 set_active_font_cursor_xy_second_entry = 0x001B70E0; // type:func guess
@@ -7349,7 +7350,8 @@ D_00237FA0 = 0x00247280;
 D_00237FC0 = 0x002472A0;
 D_00238070 = 0x00247350;
 D_00238080 = 0x00247360;
-D_00238090 = 0x00247370;
+// src: BEHAVIOUR the text ".tm2" in the disc's data: load_model_textures and load_texture_list_file add it to a texture's path (read-names2)
+gTm2Suffix = 0x00247370;
 D_00238098 = 0x00247378;
 D_002380A0 = 0x00247380;
 D_002380A8 = 0x00247388;
@@ -7364,6 +7366,12 @@ D_00238140 = 0x00247420;
 D_00238148 = 0x00247428;
 D_00238150 = 0x00247430;
 D_00238170 = 0x00247450;
+D_00238230 = 0x00247560;
+D_00238250 = 0x00247580;
+D_00238270 = 0x002475A0;
+D_00238290 = 0x002475C0;
+D_002382B0 = 0x002475E0;
+D_002382C0 = 0x002475F0;
 D_002382D0 = 0x00247600;
 D_002382E0 = 0x00247610;
 D_00238300 = 0x00247630;
@@ -7404,6 +7412,14 @@ D_00238718 = 0x00247AC8;
 D_00238728 = 0x00247AD8;
 D_00238738 = 0x00247AE8;
 D_00238748 = 0x00247AF8;
+D_00238760 = 0x00247B10;
+D_00238790 = 0x00247B40;
+D_002387B0 = 0x00247B60;
+D_002387E0 = 0x00247B90;
+D_00238800 = 0x00247BB0;
+D_00238830 = 0x00247BE0;
+D_00238850 = 0x00247C00;
+D_00238880 = 0x00247C30;
 D_002388A0 = 0x00247C50;
 D_002388C0 = 0x00247C70;
 D_00238910 = 0x00247CC0;
@@ -7442,7 +7458,8 @@ gPi = 0x0024911C;
 gMinusTwoPi = 0x00249120;
 // src: BEHAVIOUR float read from the ELF: 3.1415927; flPS2SinCosFast's upper bound (ctrl.c reads it too)
 gSinCosPi = 0x00249128;
-D_00239CA4 = 0x0024912C;
+// src: BEHAVIOUR the f32 0x10000 / 360 (182.044, 0x43360B61 in the disc's data): flConvertRtoS turns degrees into a 16-bit angle with it (read-names2)
+kDegreesToAngle = 0x0024912C;
 D_00239CDC = 0x00249138;
 D_00239CE0 = 0x0024913C;
 // src: BEHAVIOUR geom.c comment: a tiny x, so the heading of straight up and down is defined; used in place of a zero x in Geom_HeadingTo, Geom_PitchAndHeadingTo and func_00340140
@@ -7541,7 +7558,8 @@ gTextDrawList = 0x00249418;
 gPendingMainOverlay = 0x0024941C;
 // src: BEHAVIOUR task.c: overlay to load next frame (slot 0x820000), -1 none
 gPendingSecondOverlay = 0x00249420;
-D_00239F98 = 0x00249430;
+// src: BEHAVIOUR frames until the next clock read: poll_cd_clock counts it down and reads the clock at 0, then sets 20; reset_game_start_state sets 1 (read-names2)
+gCdClockCountdown = 0x00249430;
 D_00239FA0 = 0x00249438;
 D_00239FA4 = 0x0024943C;
 // src: BEHAVIOUR the two colours a coloured fade can use, picked by the fade's colour index
@@ -7783,7 +7801,8 @@ D_0023BB18 = 0x0024AD20;
 gHeapDeepestMark = 0x0024AD28;
 // src: BEHAVIOUR engine_starting_up_decls.h: the most memory taken under one checkpoint; alloc_front_arena_bytes keeps the largest (read-names)
 gHeapMostUnderMark = 0x0024AD2C;
-D_0023BB28 = 0x0024AD30;
+// src: BEHAVIOUR random_number(2) answers it; Players_SetUpFromBootInfo sets random_number(3) & 3, the suspend save keeps it (read-names2)
+gRandomByte = 0x0024AD30;
 D_0023BB2C = 0x0024AD38;
 gFrameCallbackCount = 0x0024AD3C;
 gCharacterPads = 0x0024AD40;
@@ -8116,7 +8135,8 @@ ParseReq = 0x0024B354;
 gBrowserWork = 0x0024B358;
 gBrowserState = 0x0024B35C;
 gBrowserSub = 0x0024B360;
-D_0023C098 = 0x0024B364;
+// src: BEHAVIOUR Browser_Start points it at gAccountTexts and clears 0x332C bytes; the pages post its user ID and, at 0x11, its connection ID (read-names2)
+gBrowserAccount = 0x0024B364;
 gPersonalDataEdit = 0x0024B368;
 gDrawCallbackSpare = 0x0024B374;
 gDrawCallbackCount = 0x0024B378;
@@ -8124,7 +8144,8 @@ gHtml = 0x0024B37C;
 gHtmlParseStep = 0x0024B380;
 D_0023C0B4 = 0x0024B384;
 D_0023C0B8 = 0x0024B388;
-D_0023C0BC = 0x0024B38C;
+// src: BEHAVIOUR the browser's leaving state: FrontEnd_WaitTimers sets 1, Browser_StartLeaving switches on it and sets 2, Browser_LeaveRetry and release_page_for_quit 3; 0 not leaving (read-names2)
+gBrowserLeaving = 0x0024B38C;
 bs_end_type = 0x0024B390;
 // src: BEHAVIOUR browser.h names gBrowserTopMode as the browser top mode (which pages the browser runs, gBrowserTopModes); used as the index in gBrowserTopModes[D_0023C0C8](); starting.c comment says 'set: the browser
 gBrowserTopMode = 0x0024B394;
@@ -8213,8 +8234,10 @@ gSingleFrameCounter = 0x0024B514;
 gSglText = 0x0024B518;
 D_0023C264 = 0x0024B51C;
 D_0023C278 = 0x0024B530;
-D_0023C284 = 0x0024B538;
-D_0023C288 = 0x0024B53C;
+// src: BEHAVIOUR the time clamp_time_value stores; get_stored_times returns it second (read-names2)
+gClampedTime = 0x0024B538;
+// src: BEHAVIOUR the time set_session_time_clamped stores (clamped); get_stored_times returns it first (read-names2)
+gSessionTime = 0x0024B53C;
 D_0023C290 = 0x0024B548;
 _args = 0x0024B580;
 sceCdCbfunc = 0x0024B700;
@@ -8944,8 +8967,10 @@ D_0030643C = 0x0031364C;
 D_0030643E = 0x0031364E;
 // src: BEHAVIOUR ctrl_clear and ctrl_update take &D_003064D0[i] per player, and the menu snapshot copies .cur, .rx and .ry from entry 0; hdd_install.c says 'player 1's buttons pressed (Ctrl.pressed)'
 gCtrl = 0x003136E0;
-D_003064D8 = 0x003136E8;
-D_003064E8 = 0x003136F8;
+// src: BEHAVIOUR gCtrl + 8 (Ctrl.cur, the buttons held) read on its own, per pad 0x30 bytes apart; the lobby frame copies pad 1's into gNetPad (read-names2)
+gCtrlCur = 0x003136E8;
+// src: BEHAVIOUR gCtrl + 0x18 (Ctrl.repeat, pressed plus repeating directions) read on its own; the lobby frame copies pad 1's into gNetPadRepeat (read-names2)
+gCtrlRepeat = 0x003136F8;
 D_003064F0 = 0x00313700;
 D_003064F2 = 0x00313702;
 D_003064F4 = 0x00313704;
@@ -8969,7 +8994,8 @@ D_003065A1 = 0x003137B1;
 D_003065A3 = 0x003137B3;
 D_003065A5 = 0x003137B5;
 D_003065A6 = 0x003137B6;
-D_003065A7 = 0x003137B7;
+// src: BEHAVIOUR gOptions + 0x17 (Options.useArchives) read as one byte: the texture and message loaders take loose files while it is 0 (read-names2)
+gOptionsUseArchives = 0x003137B7;
 // src: BEHAVIOUR Options+0x1A, the scenario number (include/enums/scenario.h)
 gOptionsScenario = 0x003137BA;
 // src: BEHAVIOUR Options+0x1C: the room we see (load_room_nbd_bundle, player->room tests)
@@ -8987,15 +9013,18 @@ D_003065C0 = 0x003137D0;
 D_003065C2 = 0x003137D2;
 D_003065C8 = 0x003137D8;
 D_003065C9 = 0x003137D9;
-D_003065CA = 0x003137DA;
+// src: BEHAVIOUR gOptions + 0x3A (Options.sessionReady) read as bytes, with 0x3B after it: the AQ session's start sets it, poll_session_up stores the next byte, leaving clears both (read-names2)
+gOptionsSessionReady = 0x003137DA;
 D_003065CB = 0x003137DB;
-D_003065CD = 0x003137DD;
+// src: BEHAVIOUR gOptions + 0x3D (Options.language) read as one byte: the movies pick their Japanese or other files by it, get_save_screen_text indexes its table by it (read-names2)
+gOptionsLanguage = 0x003137DD;
 D_003065CF = 0x003137DF;
 D_003065D0 = 0x003137F0;
 D_003065D1 = 0x003137F1;
 D_003065D2 = 0x003137F2;
 D_003065D3 = 0x003137F3;
-D_003065D5 = 0x003137F5;
+// src: BEHAVIOUR gOptions + 0x45 read as one byte: what the GS block gOptionsVramBlock holds; Movie_SetFullScreenVram sets 1, alloc_movie_gs_memory 2 (a movie's), the release steps 0 (read-names2)
+gOptionsVramKind = 0x003137F5;
 // src: BEHAVIOUR Options+0x4C, the big work area loaders use
 gOptionsWorkMemory = 0x003137FC;
 // src: BEHAVIOUR gOptions + 0x54 (Options.fontTbp), the font glyphs' GS page, read as one halfword by the debug text and set_up_font_over_vram (read-names)
@@ -9018,7 +9047,8 @@ D_0030663C = 0x0031385C;
 D_00306640 = 0x00313860;
 gFilesFromHddOption = 0x00313867;
 D_00306650 = 0x00313870;
-D_00306654 = 0x00313874;
+// src: BEHAVIOUR the loaded message table (0x108-byte entries): load_special_item_message_table and load_event_list store it; the text getters decode an entry's strings into gMessageText (read-names2)
+gMessageTable = 0x00313874;
 gLastNetOverlay = 0x0031387A;
 gFileSourceSwitch = 0x003138A0;
 D_00306671 = 0x003138A1;
@@ -9030,14 +9060,15 @@ f2_D_00313B54 = 0x00313B54;
 f2_D_00313B58 = 0x00313B58;
 gPowerOffStack = 0x00313C00;
 f2_D_00313D64 = 0x00313D64;
-D_003089D0 = 0x00315C00;
+// src: Monster Hunter's symbols (DstHd, SrcHd), read by HdMerge, the code of merge_sound_bank_metadata
+DstHd = 0x00315C00;
 D_003089D4 = 0x00315C04;
 D_003089D8 = 0x00315C08;
 D_003089E0 = 0x00315C10;
 D_003089E4 = 0x00315C14;
 D_003089E8 = 0x00315C18;
 D_003089EC = 0x00315C1C;
-D_003089F0 = 0x00315C20;
+SrcHd = 0x00315C20;
 D_003089F4 = 0x00315C24;
 D_003089F8 = 0x00315C28;
 D_00308A00 = 0x00315C30;
@@ -9059,7 +9090,8 @@ D_00308DC4 = 0x00316032;
 D_00308E18 = 0x0031608C;
 D_00308E1C = 0x00316090;
 D_00308E28 = 0x003160A0;
-D_00308E30 = 0x003162D0;
+// src: BEHAVIOUR the buffer decode_ff_xor_message_string writes one message table string into; the text getters return it (read-names2)
+gMessageText = 0x003162D0;
 D_00308F30 = 0x003163D0;
 Inet_rpc_sema = 0x00316610;
 Inet_rpc_non_blocking_call_result = 0x00316618;
@@ -9156,7 +9188,8 @@ D_0031E7FC = 0x0032BE3C;
 D_0031E800 = 0x0032BE40;
 ConnWork = 0x0032BE50;
 gConnSocket = 0x0032BE54;
-D_0031E834 = 0x0032BE74;
+// src: BEHAVIOUR the lobby socket's status that CpInetTcpGetStatus fills; 4 means connected for LobbyServer_Connect, LobbyServer_WaitConnect and receive_lobby_packet (read-names2)
+gLobbyTcpStatus = 0x0032BE74;
 InetBuf = 0x0032BE80;
 InetGame = 0x0032CE80;
 // src: BEHAVIOUR our place in the P2P session: CngNetMcsP2PPoll takes it as me and is the host when it is 0 (read-names)
@@ -9267,7 +9300,8 @@ D_00474DC0 = 0x00479D20;
 // src: BEHAVIOUR nbd_loading.c declares Slot1468[]; indexed by the character's kind to build and release its model
 gCharacterModelSlots = 0x00484530;
 D_0048A010 = 0x0048F070;
-D_0048A810 = 0x0048F870;
+// src: BEHAVIOUR RoomEnemies_CollectKinds fills it with each enemy group's variants (kinds) and models in the room, keeping the last lists in prevKinds/prevModels; reconcile_enemy_asset_caches loads and frees by it; reset with 0xFF on a new game (layouts2)
+gRoomEnemyKinds = 0x0048F870;
 D_0048BFB4 = 0x004912F4;
 D_0048C030 = 0x00491380;
 D_0048C074 = 0x004913D4;
@@ -9275,7 +9309,8 @@ D_0048CD04 = 0x00492064;
 D_0048D994 = 0x00492CF4;
 D_0048E620 = 0x00493980;
 D_0048FDB0 = 0x00495110;
-D_004948D0 = 0x00499C30;
+// src: BEHAVIOUR the extra motion stores: the scenario's and NPCs' motion tables decode into them; zero_motion_stores_reset_id_map clears and release_extra_motion_stores frees each (read-names2)
+gMotionStores = 0x00499C30;
 // src: BEHAVIOUR charload.c: the motion sets, 0x1F48 bytes each, gamedata.c: MotionSet[8] per character; indexed by character in the loaders
 gCharacterMotionSets = 0x004AD500;
 D_004B7BA0 = 0x004BCF40;
@@ -9840,7 +9875,8 @@ sfxcnv_CnvYcc420mbToArgb8888 = 0x0017AF48; // type:func
 sfxcnv_CnvYcc420mbToArgb8888mb = 0x0017B548; // type:func
 SFX_CnvFrmRGB888FromDivField = 0x0017C6E8; // type:func
 D_0048C070 = 0x004913D0;
-D_00239CB0 = 0x002491B4;
+// src: BEHAVIOUR the f32 2 pi (0x40C90FDB in the disc's data) in the small-data area read through gp: the stick angle, the title's pulse and a floor test use it; a copy beside kTwoPi (read-names2)
+kGpTwoPi = 0x002491B4;
 D_0023BF0C = 0x0024B164;
 // src: BEHAVIOUR body: loops flFlip(0) the given number of frames, then stores the vblank counter; called to draw the loading picture
 Frame_RunSystemFrames = 0x001BA2A0; // type:func
@@ -9929,3 +9965,10 @@ Vec3_Add = 0x003434F0; // type:func
 Geom_HeadingTo = 0x00349ED0; // type:func
 // src: BEHAVIOUR the 64 NPC records (NpcRecord[0x40]): the NPC code reads and writes each record's model, state and flags by NPC index
 gNpcRecords = 0x00362C70;
+// src: BEHAVIOUR load_room_effects: the room effects' block, its folder name and its three tables (File 1's names)
+D_0023A0F8 = 0x00249644;
+D_0036397C = 0x003650FC;
+D_00363910 = 0x00365090;
+D_003632F0 = 0x00364A70;
+D_00363310 = 0x00364A90;
+D_0037B9B0 = 0x00380130;

@@ -9,6 +9,11 @@
 #include "model.h"
 #include "object.h"
 
+/* The same table as WorldState.area, reached by its own address (the original does both, as File 1 does with
+   D_0048B7B0 and WorldState.area[2]). */
+extern u16 D_00490810[4][0x80];
+extern u8 D_0024AF3C[3];    /* by group - 1: 1 when the group's area changed */
+s8 Enemy_IsTypeAllowed(s32 id);
 extern char D_0035F850[];
 void start_timed_text(s32 n);
 extern s32 Ingame_RenderFrameF2[];
@@ -39,6 +44,7 @@ extern s32 *D_0035C2D0[]; /* (the other modes) */
 extern s32 *D_0035C8A0[]; /* (the other modes, while gFilesFromHddOption) */
 /* per kind, each entry's steps (0xFF in the low byte ends; the next its argument) */
 extern u32 **D_0035DA40[];
+extern u16 *D_0035DAE0[];       /* description lists, each ended by 0xFFFF */
 extern u8 D_0035DB00[][2]; /* kind 1's entries below 0x16: the byte of the record from 0x8 on ... */
 extern u8 D_0035DB01[][2]; /* ... and its bit (the same table, addressed by its own symbol) */
 extern u8 D_0035DB30[][5]; /* and from 0x16 on: up to five unlock files each (0xFF none) */
@@ -87,7 +93,7 @@ extern s32 gUpdatePatchWork[];
 void restore_saved_options_from_block(s32);
 void copy_game_state_from_block(s32);
 extern u8 sbuff[]; /* the sound driver's send buffer (ended by 0xFF) */
-extern u8 D_003065CD[]; /* (Options) the language */
+extern u8 gOptionsLanguage[]; /* (Options) the language */
 extern char ***D_0021EC60[]; /* per language: each text is a list of lines */
 extern char *D_0021F0A0[];
 void set_text_no_shadow(s32 a);

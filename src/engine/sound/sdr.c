@@ -42,7 +42,6 @@ extern sceSifClientData ClientData;   /* TSNDDRV_DEV */
 
 #ifdef VERSION_F2
 #define SDR_WARN(...)             /* File 2 prints none of the driver's messages */
-#define sending_req func_001A7F00   /* File 2's name */
 #else
 #define SDR_WARN(...) printf(__VA_ARGS__)
 #endif
@@ -419,7 +418,7 @@ s32 SdrSetOutputMode(s32 stereo) {
 
 /* A command with optional bytes: flags in the opcode's low bits say which follow.
    Both games. */
-s32 pack_sdr_se_command_with_optional_fields(u32 cmd, u8 a, u8 b, u16 c, u8 d) {
+s32 pack_sdr_se_command_with_optional_fields(u32 cmd, s32 a, s32 b, s32 c, s32 d) {
     u32 op = cmd >> 24;
     s32 len;
     s32 hasA = op & 1;
@@ -500,7 +499,7 @@ s32 pack_sdr_word_and_payload(SdrSlot *s) {
 
 /* makebuff8: up to 4 bytes of the command word, then up to 4 more bytes
    Both games. */
-s32 makebuff8(u32 cmd, s32 len, u8 b0, u8 b1, u8 b2, u8 b3) {
+s32 makebuff8(u32 cmd, s32 len, s32 b0, s32 b1, s32 b2, s32 b3) {
     s32 sh;
     s32 n;
 
@@ -531,7 +530,7 @@ s32 makebuff8(u32 cmd, s32 len, u8 b0, u8 b1, u8 b2, u8 b3) {
 }
 
 /* makebuff: the first len bytes of the command word
-   File 1 only. */
+   Both games. */
 s32 makebuff(u32 cmd, s32 len) {
     s32 sh;
 
@@ -571,20 +570,21 @@ s32 makebuff_ext(u32 cmd, s32 len, s32 total) {
     return 0;
 }
 
-#ifdef NON_MATCHING /* 7 instructions short, registers: the original keeps s in a0, the command word in v0 and the
-                       opcode in v1, and copies the command to a0 before every call; here the command lives in a0
-                       and s moves to v1. Shape from MH1 sdr09.c (mh1-xbox, MIT).
-   2026-12-23 (ng-B): Code: Veronica X's sending_req (recvx-decomp ps2_snddrv.c, MIT; matched there) written with
-   Outbreak's opcodes: the command re-read as s->id at each use, no group local, ranges as || chains: 299 aligned
-   differences (300 before). The original keeps the command in v0 and lays its tests out in another order (the
-   0x30/0x70 group's ranges are compiler ranges, op - 0x39 < 3). */
 /* sending_req: sending request.
    Pack one queued command; its opcode says how many bytes it takes.
+   Both games.
+   match: the byte parameters of the two packers it calls are plain ints (as Monster Hunter's prototypes have them).
+   With u8 parameters the compiler converts each argument as it goes, which puts the command in a0 before the slot's
+   bytes are read and moves s out of a0.
    Both games. */
+// src: MH1 0x00215320
 s32 sending_req(SdrSlot *s) {
-    s32 cmd = s->id;
-    s32 op = cmd >> 24;
+    s32 op;
     s32 grp;
+    s32 cmd;
+
+    cmd = s->id;
+    op = cmd >> 24;
 
     if (op == 0x7F) {
         return 0;
@@ -657,7 +657,6 @@ s32 sending_req(SdrSlot *s) {
         return -1;
     }
 }
-#endif
 
 /* SdrSendReq: sound driver, send request.
    Pack the queued commands and send them (nowait: give up if the last send is still

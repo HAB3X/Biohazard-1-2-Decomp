@@ -8,6 +8,7 @@
    amounts online. Why a counter restarts at 500 is not known. */
 
 #include "common.h"
+#include "world_state.h"
 #include "savedtarget.h"
 #include "object.h"
 #include "gamedecl.h"
@@ -17,7 +18,6 @@
 
 extern u8 D_004747CB[];         /* per switch (0x60 apart): set while its counter runs in the current room */
 extern s16 gRoomCounters[0x80][0x18];  /* per room and counter: frames left */
-extern u16 D_0048AFB4[][6];     /* per room: gRoomState column 2, the lock bits (a set bit resets the counter to 0) */
 
 /* match: a helper, not a plain "&": it gives the original's operand order
    File 1 only. */
@@ -40,10 +40,10 @@ void RoomCounter_Decrease(u8 room, u8 slot, s32 amount) {
             D_004747CB[slot * 0x60] = 1;
         }
         mask = 1 << bit;
-        if (IsFlagged(D_0048AFBA[room][0], mask)) {
+        if (IsFlagged(gWorldState.rooms[room][5], mask)) {
             return;
         }
-        if (IsFlagged(D_0048AFB4[room][0], mask)) {
+        if (IsFlagged(gWorldState.rooms[room][2], mask)) {
             gRoomCounters[room][slot & 0xFF] = 0; /* match: the mask written out is how the original recomputes it */
             D_004747CB[slot * 0x60] = 0;
             return;

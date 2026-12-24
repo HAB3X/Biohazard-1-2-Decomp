@@ -64,7 +64,7 @@ s32 Enemy_SwitchTargetToAttacker(Thing *t, s32 chance) {
     t->target = c;
     t->enemyFlags |= 0x20;
     set = t->set;
-    gEnemySetsDead[set * 0x60] |= 0x20;
+    gEnemySets[set].dead |= 0x20;
     Enemy_ForgetTargets(t);
     t->targetIndex = c->kind;
     if (c->type == ACTOR_TYPE_PLAYER) {

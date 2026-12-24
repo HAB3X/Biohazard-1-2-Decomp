@@ -2,7 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfxz.c */
 /* CRI SFX, depth part (SFXZ): its handles, the depth range and the tables from brightness to depth.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfxz.c. */
-#include "cri/sfx.h"
+#include "cri/sfx_ob.h" /* Outbreak's layout */
 #include "cri/sj.h"
 
 typedef struct SfxZLib {
@@ -40,9 +40,8 @@ SfxZHn *SFXZ_Create(void) {
     return zhn;
 }
 
-#ifdef NON_MATCHING /* SFXZ_Destroy: one instruction short (9 for 10): the game writes the in-use word with an empty
-   delay slot after it. Writing through a volatile pointer gives the game's code, but CRI's own headers declare such
-   flags plain and nothing shows this one was volatile (the volatile came with the DW4 donor) */
+/* match: the in-use word is `volatile int used` in the handle (cri/sfx_ob.h): its store keeps an empty
+   delay slot after the test. See sfx.c sfx_SearchFreeHn. */
 /* Frees a depth handle. */
 // src: DW4 src/cri/sfxz.c SFXZ_Destroy
 void SFXZ_Destroy(SfxZHn *zhn) {
@@ -51,7 +50,6 @@ void SFXZ_Destroy(SfxZHn *zhn) {
         sfxz_work.nhn--;
     }
 }
-#endif
 
 /* Gives a handle the stream's tag block with the depth data. */
 // src: DW4 src/cri/sfxz.c SFXZ_SetTagInf

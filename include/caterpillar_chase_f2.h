@@ -27,12 +27,12 @@ typedef struct {
 } ChaseModelBones;
 
 extern u8 gFrameStep;
-extern Thing *D_24B1F4;     /* its target */
+extern Thing *gCaterpillarTarget;     /* its target */
 extern s8 D_24B1DC;         /* its route's group */
 extern f32 D_24B1EC;        /* how far its goal is: x */
 extern f32 D_24B1E8;        /* z */
-extern f32 D_24B1E4;        /* both */
-extern s16 D_249FD0[4];
+extern f32 gCaterpillarGoalDistance;        /* both */
+extern s16 gCaterpillarWaits[4];
 extern s16 gCaterpillarChaseMotion[];
 
 void Caterpillar_SetMotion(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);

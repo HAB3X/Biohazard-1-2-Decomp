@@ -242,7 +242,7 @@ extern char D_00238040[];   /* "PL\HIGH\HP" */
 extern char D_00238050[];   /* "PL\HP" */
 extern char D_00238058[];   /* "NPC\HIGH\HN" */
 extern char D_00238068[];   /* "NPC\HN" */
-extern char D_00238090[];
+extern char gTm2Suffix[];
 extern char D_00238190[];   /* "data\rom\scene\item_msg\evelist.dat" */
 extern char D_002381C0[];
 extern char D_002381F0[];
@@ -297,7 +297,7 @@ extern s8 D_00239F50[3]; /* channels per stream */
 extern u8 D_00239F58[8];        /* name slots, 0xFF terminated */
 extern u8 D_00239F68[2]; /* the debug text's font sizes (width, height) */
 extern u8 D_00239F69[2];
-extern s32 D_00239F98;          /* frames until the next clock read */
+extern s32 gCdClockCountdown;          /* frames until the next clock read */
 extern char *D_0023A080[1];
 extern char *D_0023A084[1];
 extern char *D_0023A088[1];
@@ -501,6 +501,16 @@ extern char *D_0021F680[];
 extern char *D_0021F9A0[];
 char *Effect_MakeFileNameF2(s32 n, s32 kind);
 char *Effect_MakeDefFileNameF2(s32 n, s32 kind);
+#endif
+
+#ifdef VERSION_F2
+/* File 2's talk work (game overlay) as refresh_spk_spm_resource_tables sees it: from 0xA34, per character, the player
+   slot that plays it (speech_2_f2.c fills it as D_007604F4); 0xFF when it has no speech. */
+typedef struct {
+    u8 unk0[0xA34];
+    u8 slotOfCharacter[8];  /* 0xA34 */
+} TalkWorkSlots;
+extern TalkWorkSlots gTalkWork;
 #endif
 
 #endif

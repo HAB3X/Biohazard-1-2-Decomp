@@ -1,6 +1,6 @@
 # File 2: functions that are left
 
-1,108 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+1,007 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -60,10 +60,7 @@ One folder or file per enemy, and what they share.
 | `func_0069F6D0` | `game` 0069F6D0 | 50 | [caterpillar_saved_pose_f2.c](../../src/game/enemies/caterpillar/caterpillar_saved_pose_f2.c) | Called by func\_006985B0. Calls Effect\_SpawnAtFloorBelow |
 | `func_00684070` | `game` 00684070 | 53 | [zombie_obstacle_f2.c](../../src/game/enemies/zombie/zombie_obstacle_f2.c) | Calls Actor\_AdvanceMotionTracks, Zombie\_SetMotionBlend, Switch\_GetStatus |
 | `Zombie_ChooseStepByHomeDistance` | `game` 00684E60 | 53 | [zombie_door_f2.c](../../src/game/enemies/zombie/zombie_door_f2.c) | Its name says: Zombie ChooseStepByHomeDistance |
-| `func_005B7A30` | `game` 005B7A30 | 56 | [crow_attack_steps_f2.c](../../src/game/enemies/crow/crow_attack_steps_f2.c) | Called by Crow\_AttackStep0, Crow\_AttackStep1. Calls S16\_ClampAbs, Actor\_AdvanceMotionTracks, Crow\_SetMotion |
 | `advance_motion_with_temp_track_ids` | `game` 005A4090 | 59 | [motion_change.c](../../src/game/enemies/common/motion_change.c) | Its name says: advance motion with temp track ids |
-| `func_005817F0` | `game` 005817F0 | 60 | [gamma_hunter_get_up_f2.c](../../src/game/enemies/gamma_hunter/gamma_hunter_get_up_f2.c) | Calls GammaHunter\_PlayMotion, Actor\_SetTrackRestartMarks, Enemy\_ForgetTargets |
-| `func_00581BA0` | `game` 00581BA0 | 65 | [gamma_hunter_get_up_f2.c](../../src/game/enemies/gamma_hunter/gamma_hunter_get_up_f2.c) | Calls GammaHunter\_PlayMotion, Actor\_SetTrackRestartMarks, Enemy\_ForgetTargets |
 | `Enemy45_AttackFirst` | `game` 005E6050 | 74 | [draft](../../src/game/enemies/zombie/zombie_f2.c#L402) | Action 2, step 1: attacks in motion 5, turning to its target between frames 6 and 16; then starts action 1, step 7 |
 | `Enemy45_AttackSecond` | `game` 005E6320 | 74 | [draft](../../src/game/enemies/zombie/zombie_f2.c#L440) | Action 2, step 4: attacks in motion 8, turning to its target between frames 6 and 16; then starts action 1, step 2 |
 | `func_00684220` | `game` 00684220 | 76 | [zombie_chase_f2.c](../../src/game/enemies/zombie/zombie_chase_f2.c) | Calls Actor\_AdvanceMotionTracks, Enemy\_EnterAction |
@@ -95,7 +92,7 @@ One folder or file per enemy, and what they share.
 | `func_00611B60` | `game` 00611B60 | 100 | [targeting_notices_f2.c](../../src/game/enemies/targeting/targeting_notices_f2.c) | Called by func\_0055B390. Calls Char\_IsOutOfGame, Char2\_IsInMotion41, Enemy\_MeasurePlayerDistance |
 | `f2_func_00581A00` | `game` 00581A00 | 101 | [gamma_hunter_get_up_f2.c](../../src/game/enemies/gamma_hunter/gamma_hunter_get_up_f2.c) | Calls GammaHunter\_PlayMotion, Enemy\_ForgetTargets, Actor\_AdvanceMotionTracks |
 | `func_00612FE0` | `game` 00612FE0 | 101 | [targeting_interest_and_waits.c](../../src/game/enemies/targeting/targeting_interest_and_waits.c) | Called by func\_00604870. Calls Enemy\_MeasureNpcDistance, Enemy\_DecayInterest, Char\_IsOutOfGame |
-| `Zombie_ProbeAhead` | `game` 00683140 | 104 | [draft](../../src/game/enemies/zombie/zombie_thrown_off_f2.c#L480) | Probes the point 25 units ahead of the actor: by the interaction status read from the room masks it either advances the action to motion 0x34 or checks the probe result, hands over to the category ... |
+| `Zombie_ProbeAhead` | `game` 00683140 | 104 | [draft](../../src/game/enemies/zombie/zombie_thrown_off_f2.c#L481) | Probes the point 25 units ahead of the actor: by the interaction status read from the room masks it either advances the action to motion 0x34 or checks the probe result, hands over to the category ... |
 | `func_00581D90` | `game` 00581D90 | 106 | [gamma_hunter_f2.c](../../src/game/enemies/gamma_hunter/gamma_hunter_f2.c) | Calls GammaHunter\_PlayMotion, Enemy\_ForgetTargets, Actor\_AdvanceMotionTracks |
 | `func_00658DD0` | `game` 00658DD0 | 106 | [enemy_action_steps_f2.c](../../src/game/enemies/common/enemy_action_steps_f2.c) | Calls Npc\_MayInteractWith |
 | `func_0067B430` | `game` 0067B430 | 106 | [zombie_placed_grab.c](../../src/game/enemies/zombie/zombie_placed_grab.c) | Calls Actor\_AdvanceMotionTracks, Enemy\_TakeCachedTarget, Enemy\_EnterAction |
@@ -163,7 +160,7 @@ One folder or file per enemy, and what they share.
 | `func_005EE6E0` | `game` 005EE6E0 | 176 | [alpha_hunter_event_flag_wait_f2.c](../../src/game/enemies/alpha_hunter/alpha_hunter_event_flag_wait_f2.c) | Calls AlphaHunter\_SetMotion, Actor\_AdvanceMotionTracks, EvFlag\_PutAsOurs |
 | `func_0069E4E0` | `game` 0069E4E0 | 177 | [caterpillar_f2.c](../../src/game/enemies/caterpillar/caterpillar_f2.c) | Called by func\_006985B0. Calls Caterpillar\_IsRoomOwner, Enemy\_FindAttacker, Enemy\_ApplyHitDamage |
 | `TentacleTip_PickAttachNode` | `game` 005BCF40 | 178 | [the other game's C](../../src/game/enemies/tentacle_tip/shared_actions.c#L329) | Picks the nearest unoccupied gTentacleAttachNodes attachment node on t->target and claims it |
-| `Zombie_WaitForEventThenLeave` | `game` 006807E0 | 179 | [draft](../../src/game/enemies/zombie/zombie.c#L933) | An enemy waiting for event flag 0xBB1 (in its own time, 0xBB2 tenths of a second): it idles (motion 0x58 from a random frame) until the flag is set, then starts motion 0x25 or 0x10 (or, in step 2, ... |
+| `Zombie_WaitForEventThenLeave` | `game` 006807E0 | 179 | [draft](../../src/game/enemies/zombie/zombie.c#L934) | An enemy waiting for event flag 0xBB1 (in its own time, 0xBB2 tenths of a second): it idles (motion 0x58 from a random frame) until the flag is set, then starts motion 0x25 or 0x10 (or, in step 2, ... |
 | `func_0069F110` | `game` 0069F110 | 179 | [caterpillar_wait_and_hurt_f2.c](../../src/game/enemies/caterpillar/caterpillar_wait_and_hurt_f2.c) | Called by func\_006985B0. Calls Caterpillar\_CanGoForPlayer, Model\_SetBoneAngles |
 | `func_005FE090` | `game` 005FE090 | 181 | [licker_follow_surface.c](../../src/game/enemies/licker/licker_follow_surface.c) | Called by Licker\_WalkRouteStep, Licker\_ChaseWalkStep, Licker\_ChaseRunStep. Calls Grid\_ShortenSegment, Licker\_GetHeadingToPoint, S16\_ClampAbs |
 | `func_0069CDF0` | `game` 0069CDF0 | 182 | [caterpillar_f2.c](../../src/game/enemies/caterpillar/caterpillar_f2.c) | Calls Caterpillar\_SetMotion, Actor\_ClearTrackRestartMarks, Actor\_AdvanceMotionTracks |
@@ -407,7 +404,7 @@ Code whose place nobody has worked out yet.
 | `func_005B06E0` | `game` 005B06E0 | 196 | [effect_drops_and_sound_tasks_f2.c](../../src/game/not_sorted_yet/effect_drops_and_sound_tasks_f2.c) | Called by Effect\_SpawnContactByKind. Calls Effect\_SpawnStandard, Effect\_SetTint, Coll\_GetFloorHeight |
 | `func_00556050` | `game` 00556050 | 198 | [not_sorted_yet.c](../../src/game/not_sorted_yet/not_sorted_yet.c) | Called by func\_00554C20. Calls Char\_CheckZonesAndIdle, Char\_SendUpdate, EvFlag\_PutAsOurs |
 | `func_006FDE40` | `game` 006FDE40 | 202 | [collapse_and_room_sound_steps_f2.c](../../src/game/not_sorted_yet/collapse_and_room_sound_steps_f2.c) | Called by func\_00703AB0. Calls Enemy\_GetPlayerDistance, Enemy\_UpdatePlayerInterest, Enemy\_SpawnEffect80OnBody |
-| `RoomCamera_UpdateOverride` | `game` 00594BD0 | 204 | [draft](../../src/game/not_sorted_yet/effects_pools_and_room_camera.c#L761) | Once a frame, runs the room camera's special views: following a character who uses an item (kind 1) or goes through a door (kind 2), a timed forced camera (kinds 3 and 4) and a camera task with four ... |
+| `RoomCamera_UpdateOverride` | `game` 00594BD0 | 204 | [draft](../../src/game/not_sorted_yet/effects_pools_and_room_camera.c#L762) | Once a frame, runs the room camera's special views: following a character who uses an item (kind 1) or goes through a door (kind 2), a timed forced camera (kinds 3 and 4) and a camera task with four ... |
 | `Char_GetStrideFrame` | `game` 005A7EC0 | 204 | [draft](../../src/game/not_sorted_yet/collision_and_npc_movement.c#L1304) | The frame a switch to motion (0x2003, 0x2005, 0x2010, 0x2013) starts on, keeping the stride's phase from the current one; else Char\_MapFrameToMotion's |
 | `func_00547680` | `game` 00547040 | 207 | [item_use_and_interaction_jobs.c](../../src/game/not_sorted_yet/item_use_and_interaction_jobs.c) | Calls Effect\_StepKeyedChannel |
 | `func_00547AA0` | `game` 00547460 | 208 | [item_use_and_interaction_jobs.c](../../src/game/not_sorted_yet/item_use_and_interaction_jobs.c) | Called by Effect\_StartWithNoMotion. Calls Effect\_SampleTrackPose, Eff\_SamplePieceChannels, Effect\_StartSplashOnFloorHit |
@@ -424,7 +421,7 @@ Code whose place nobody has worked out yet.
 | `spawn_table_counted_directional_type19_effect_burst_candidate` | `game` 005B09F0 | 241 | [effect_drops_and_sound_tasks_f2.c](../../src/game/not_sorted_yet/effect_drops_and_sound_tasks_f2.c) | Its name says: spawn table counted directional type19 effect burst |
 | `create_type84_proxy` | `game` 0059C120 | 243 | [draft](../../src/game/not_sorted_yet/trigger_zones.c#L306) | For a door zone (kind 0), makes a zone of kind 0x84: the same box in the door model's frame, with its two corners nearest the model's plane pushed half its depth out and the other two four depths in |
 | `func_0059A800` | `game` 0059A800 | 250 | [trigger_zones.c](../../src/game/not_sorted_yet/trigger_zones.c) | Calls Map\_IsLevelShown, Map\_ShowLevel, install\_job |
-| `Char_StartMotion` | `game` 005A4BF0 | 255 | [the other game's C](../../src/game/not_sorted_yet/motions_shots_and_room_part_tasks.c#L1449) | Starts motion id on a character from the start frame a, blending over b frames; some weapon, condition and character cases start a different motion first |
+| `Char_StartMotion` | `game` 005A4BF0 | 255 | [the other game's C](../../src/game/not_sorted_yet/motions_shots_and_room_part_tasks.c#L1450) | Starts motion id on a character from the start frame a, blending over b frames; some weapon, condition and character cases start a different motion first |
 | `func_005B1910` | `game` 005B1910 | 259 | [not_sorted_yet.c](../../src/game/not_sorted_yet/not_sorted_yet.c) | Called by ItemActor\_New, Item\_StartDelayedUpdate, ItemActor\_Create. Calls Effect\_Spawn |
 | `func_006DF8C0` | `game` 006DF8C0 | 261 | [not_sorted_yet.c](../../src/game/not_sorted_yet/not_sorted_yet.c) | Calls Player\_IsBusyOrFlagged, PlayerFlag\_Put, Actor\_QueueReaction |
 | `Zone_Trigger` | `game` 005AE270 | 264 | [draft](../../src/game/not_sorted_yet/collision_and_npc_movement.c#L1480) | Sets off the trigger zone that a character or enemy of the given kind steps into at a position (the first by its order number, within 200 units below to its bottom); r is the reach for the round zones |
@@ -492,10 +489,8 @@ The partners the computer plays offline: choosing a goal, walking, fighting, usi
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `select_position_node_query_mode` | `single` 007EDC40 | 80 | [draft](../../src/game/partner_ai/places_and_zones.c#L631) | The place (of the room's, for id unk1E2) at pos: by mode 2, 1 or (0) as the partner's state says |
-| `estimate_actor_travel_units` | `single` 007DA3E0 | 155 | [draft](../../src/game/partner_ai/places_and_zones.c#L400) | How many frames motion takes the partner from `from` to `to`, by its speed for the motion's row (rows 0-6 also by unkB9B); half as many while gOptionsHalfRate |
-| `choose_weighted_admitted_room_node` | `single` 007D6410 | 181 | [draft](../../src/game/partner_ai/places_and_zones.c#L149) | A place of room `room` to go to (not `not`; with check 1 only ones find\_single\_cross\_room\_link\_by\_triplet allows) that the partner can reach, picked at random by the places' weights; -1 none |
-| `combine_char_specific_items` | `single` 007E55A0 | 304 | [draft](../../src/game/partner_ai/using_items.c#L190) | The partner combines items its character knows how to: character 3's 0x195 (with D\_0083A248's, some only hurt or ...), character 4's 0x19A and pairs Item\_GetCombineKind rates, character 7's 0x12C ... |
+| `select_position_node_query_mode` | `single` 007EDC40 | 80 | [draft](../../src/game/partner_ai/places_and_zones.c#L638) | The place (of the room's, for id unk1E2) at pos: by mode 2, 1 or (0) as the partner's state says |
+| `combine_char_specific_items` | `single` 007E55A0 | 304 | [draft](../../src/game/partner_ai/using_items.c#L202) | The partner combines items its character knows how to: character 3's 0x195 (with D\_0083A248's, some only hurt or ...), character 4's 0x19A and pairs Item\_GetCombineKind rates, character 7's 0x12C ... |
 
 ## Game: player
 
@@ -504,39 +499,20 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
 | `func_00661020` | `game` 00661020 | 22 | [draft](../../src/game/player/player_near_misses_f2.c#L134) | Sets a bit in the byte row of the game state that the arguments name |
-| `func_00710070` | `game` 00710070 | 23 | [player_30_f2.c](../../src/game/player/player_30_f2.c) | Called by func\_0070C3B0, func\_0070C880, func\_0070DA60 |
+| `func_00710070` | `game` 00710070 | 23 | [player_36_f2.c](../../src/game/player/player_36_f2.c) | Called by func\_0070C3B0, func\_0070C880, func\_0070DA60 |
 | `func_007017F0` | `game` 007017F0 | 29 | [player_36_f2.c](../../src/game/player/player_36_f2.c) | Called by func\_00700430, func\_00700D00. Calls Enemy\_IsInView |
 | `func_007079F0` | `game` 007079F0 | 29 | [player_32_f2.c](../../src/game/player/player_32_f2.c) | Called by func\_007062D0, func\_00706EC0. Calls Enemy\_IsInView |
 | `func_00709FE0` | `game` 00709FE0 | 45 | [player_28_f2.c](../../src/game/player/player_28_f2.c) | Nothing known yet |
-| `func_00710D60` | `game` 00710D60 | 46 | [player_46_f2.c](../../src/game/player/player_46_f2.c) | Called by MotionEvents\_007102B0. Calls Motion\_PassesFrame, Effect\_StartScaledAndTinted |
-| `func_0070F8F0` | `game` 0070F8F0 | 47 | [player_36_f2.c](../../src/game/player/player_36_f2.c) | Called by func\_0070BB10, func\_0070BD50, func\_0070BF10 |
-| `func_00708890` | `game` 00708890 | 48 | [player_36_f2.c](../../src/game/player/player_36_f2.c) | Called by func\_00708430. Calls Player\_OwnsActorRoom, Enemy\_FindNextRouteDoorPose |
-| `func_00708950` | `game` 00708950 | 48 | [player_36_f2.c](../../src/game/player/player_36_f2.c) | Called by func\_00708550. Calls notice\_if\_run\_by\_this\_machine |
-| `func_0070FDC0` | `game` 0070FDC0 | 48 | [player_30_f2.c](../../src/game/player/player_30_f2.c) | Called by func\_0070CD70. Calls Enemy\_GetBearingToPlayer |
-| `func_006F2740` | `game` 006F2740 | 49 | [player_37_f2.c](../../src/game/player/player_37_f2.c) | Called by EnemySet\_RunScenarioOp. Calls EnemySet\_InitRouteWorkPhase, func\_006F2270, func\_006B2460 |
 | `func_0070D990` | `game` 0070D990 | 49 | [draft](../../src/game/player/player_20_f2.c#L126) | Unless Enemy\_CheckDeathOrHit reports the actor busy, remembers the actor's action and step, then (when it belongs to another room owner, is hurt or cannot continue) restarts it in action 1 with a ... |
-| `f2_func_0065B660` | `game` 0065B660 | 50 | [player_32_f2.c](../../src/game/player/player_32_f2.c) | Nothing known yet |
 | `admit_item_action_24_and_put_away_hand` | `game` 0063D220 | 52 | [draft](../../src/game/player/player_11.c#L124) | 4 words (2 with ItemSlot\_PutAway(s32 i), which clashes with the u8 prototype here): the masked slot and the loaded field swap v0/v1 in the compare |
-| `func_006FC0F0` | `game` 006FC0F0 | 53 | [player_32_f2.c](../../src/game/player/player_32_f2.c) | Calls Actor\_QueueReaction |
-| `func_006FCFF0` | `game` 006FCFF0 | 53 | [player_41_f2.c](../../src/game/player/player_41_f2.c) | Calls Job\_Clear, PlayerFlag\_Put |
-| `func_006F7F80` | `game` 006F7F80 | 55 | [player_41_f2.c](../../src/game/player/player_41_f2.c) | Calls Effect\_FindByKind, Task\_Free |
 | `func_0065CA90` | `game` 0065CA90 | 56 | [player_34_f2.c](../../src/game/player/player_34_f2.c) | Called by func\_0065BE00, func\_0065C450. Calls Motion\_PassesFrame, Effect\_StartScaledAndTinted |
-| `func_006F4E50` | `game` 006F4E50 | 56 | [player_28_f2.c](../../src/game/player/player_28_f2.c) | Called by func\_006F4D40, func\_006F5500. Calls S16\_ClampAbs, Actor\_AdvanceMotionTracks, Crow\_SetMotionCopyF2 |
-| `func_00709C60` | `game` 00709C60 | 56 | [player_28_f2.c](../../src/game/player/player_28_f2.c) | Called by Actor\_PlayThenHide, func\_00709660, func\_00709870. Calls Actor\_StartTrackMotionSet2, Actor\_SetTrackRestartMarks, func\_00709D40 |
 | `func_0055FB50` | `game` 0055FB50 | 59 | [player_3.c](../../src/game/player/player_3.c) | Called by Char\_StepShotEnd, func\_0064D5C0, func\_00650B80. Calls interpolate\_key\_pairs\_and\_mark\_end |
 | `classify_actor_action_A2` | `game` 00661080 | 59 | [player_near_misses_f2.c](../../src/game/player/player_near_misses_f2.c) | As in the other game: An action request (kind 1) for action 0xA2 or 0xAD: 3 when the actor's byte 0x54F is not 0x16 (0x3B) or it already runs that action, else 1; 0 for every other request |
-| `func_006FB9F0` | `game` 006FB9F0 | 59 | [player_30_f2.c](../../src/game/player/player_30_f2.c) | Calls Job\_Clear |
-| `func_006FD540` | `game` 006FD540 | 59 | [player_32_f2.c](../../src/game/player/player_32_f2.c) | Calls Actor\_QueueReaction, Camera\_ForceRoomCamera, close\_status\_menu |
-| `func_00701FE0` | `game` 00701FE0 | 59 | [player_22_f2.c](../../src/game/player/player_22_f2.c) | Called by Enemy\_PlayActionMotion, func\_006FE600, func\_006FE7E0. Calls func\_007020D0 |
 | `func_0070F800` | `game` 0070F800 | 59 | [player_36_f2.c](../../src/game/player/player_36_f2.c) | Called by func\_0070D230, func\_0070E070, func\_0070F340. Calls func\_0070E4B0 |
-| `func_006FD630` | `game` 006FD630 | 60 | [player_32_f2.c](../../src/game/player/player_32_f2.c) | Calls Actor\_QueueReaction, Camera\_ForceRoomCamera, close\_status\_menu |
-| `func_00709D40` | `game` 00709D40 | 61 | [player_28_f2.c](../../src/game/player/player_28_f2.c) | Called by func\_00709C60, func\_00709E40 |
-| `func_00555E80` | `game` 00555E80 | 62 | [player_f2.c](../../src/game/player/player_f2.c) | Called by func\_00554C20. Calls Char\_CheckZonesAndIdle, Char\_CheckReload, Char\_SaveStart |
 | `func_00561E90` | `game` 00561E90 | 62 | [player_28_f2.c](../../src/game/player/player_28_f2.c) | Calls Actor\_StartMotionIfNew, Actor\_AdvanceMotionTracks, func\_005625B0 |
 | `func_0055B680` | `game` 0055B680 | 63 | [player_38_f2.c](../../src/game/player/player_38_f2.c) | Calls Sound\_StartFromBank, func\_005B29C0 |
 | `func_007101B0` | `game` 007101B0 | 64 | [player_30_f2.c](../../src/game/player/player_30_f2.c) | Called by func\_0060F7C0. Calls func\_0070FAC0, func\_0070F800, func\_0070E4B0 |
 | `func_006590F0` | `game` 006590F0 | 65 | [player_32_f2.c](../../src/game/player/player_32_f2.c) | Called by func\_00659200. Calls ItemActor\_FindNearestToPos |
-| `func_00562600` | `game` 00562600 | 66 | [player_32_f2.c](../../src/game/player/player_32_f2.c) | Called by Enemy\_Step, func\_00561A30, func\_005625B0. Calls Enemy\_RollWaitByDifficulty |
 | `func_006FF6E0` | `game` 006FF6E0 | 66 | [player_32_f2.c](../../src/game/player/player_32_f2.c) | Calls notice\_if\_run\_by\_this\_machine, Actor\_AdvanceMotionTracks, func\_00701FE0 |
 | `func_0056A450` | `game` 0056A450 | 67 | [player_26_f2.c](../../src/game/player/player_26_f2.c) | Called by func\_00569650. Calls Enemy\_FindAttacker, Net\_ReportHit, Knockback\_StartRandomPair |
 | `func_0057B240` | `game` 0057B240 | 67 | [player_interaction_checks_f2.c](../../src/game/player/player_interaction_checks_f2.c) | Called by Npc\_MayInteractWith. Calls Enemy\_GetPlayerAngleOrOverride, Enemy\_GetAngleToPlayerOrOverride |
@@ -561,14 +537,14 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `func_0070C740` | `game` 0070C740 | 80 | [player_34_f2.c](../../src/game/player/player_34_f2.c) | Calls Sound\_StartFromBank, func\_0070E6D0, func\_0070E890 |
 | `func_007020D0` | `game` 007020D0 | 82 | [player_22_f2.c](../../src/game/player/player_22_f2.c) | Called by func\_00701FE0. Calls Enemy\_FindPlayerInSight, func\_00701F00 |
 | `func_00708550` | `game` 00708550 | 82 | [player_22_f2.c](../../src/game/player/player_22_f2.c) | Called by func\_00708430. Calls Player\_OwnsActorRoom, func\_00708950 |
-| `Scissortail_ReactToHit` | `game` 0062E1D0 | 84 | [draft](../../src/game/player/player_32_f2.c#L269) | Rolls a chance from the actor's health fraction (4, 8, 20 or 80 per cent); on success the actor starts action 1 step 9 or 4 (and phase 2 in two states), otherwise it picks a response to its target |
+| `Scissortail_ReactToHit` | `game` 0062E1D0 | 84 | [draft](../../src/game/player/player_32_f2.c#L285) | Rolls a chance from the actor's health fraction (4, 8, 20 or 80 per cent); on success the actor starts action 1 step 9 or 4 (and phase 2 in two states), otherwise it picks a response to its target |
 | `f2_func_00656CA0` | `game` 00656CA0 | 85 | [player_28_f2.c](../../src/game/player/player_28_f2.c) | Calls Actor\_ChangeMotion, Actor\_SetTrackRestartMarks, Actor\_AdvanceMotionTracks |
 | `func_0059F2C0` | `game` 0059F2C0 | 86 | [hurt_step_dead.c](../../src/game/player/hurt/hurt_step_dead.c) | Called by func\_0059CC00. Calls Char\_TakeMotionChange, Char\_SaveStart, or\_primary\_motion\_track\_flags\_82 |
 | `func_007002D0` | `game` 007002D0 | 86 | [player_9_f2.c](../../src/game/player/player_9_f2.c) | Calls Nav\_NextPoint, Actor\_AdvanceMotionTracks, Enemy\_TurnTowardPosF2 |
-| `interpolate_position_smooth` | `game` 00639B90 | 87 | [draft](../../src/game/player/player_32_f2.c#L449) | Moves from `from` toward `to` along the straight line by the fraction x / y of the distance, eased by a Hermite curve |
+| `interpolate_position_smooth` | `game` 00639B90 | 87 | [draft](../../src/game/player/player_32_f2.c#L465) | Moves from `from` toward `to` along the straight line by the fraction x / y of the distance, eased by a Hermite curve |
 | `func_006F50A0` | `game` 006F50A0 | 87 | [player_28_f2.c](../../src/game/player/player_28_f2.c) | Called by func\_006F4D40, func\_006F5500. Calls Actor\_AdvanceMotionTracks, Actor\_CheckSpecialFloor, Enemy\_HasTouchedCharacter |
 | `func_0055F9D0` | `game` 0055F9D0 | 88 | [player_3.c](../../src/game/player/player_3.c) | Called by Char\_LookUpMotionVariant, Char\_LookUpMotionVariantEntry |
-| `Vec3_BlendSpeedingUp` | `game` 00639CF0 | 88 | [draft](../../src/game/player/player_32_f2.c#L475) | The same movement with another Hermite curve (start slope 0, end slope 3) |
+| `Vec3_BlendSpeedingUp` | `game` 00639CF0 | 88 | [draft](../../src/game/player/player_32_f2.c#L491) | The same movement with another Hermite curve (start slope 0, end slope 3) |
 | `func_00660390` | `game` 00660390 | 88 | [player_4.c](../../src/game/player/player_4.c) | Called by run\_item\_confirm\_screen\_a, run\_item\_confirm\_screen\_b. Calls show\_item\_notice\_lines |
 | `func_006FBEC0` | `game` 006FBEC0 | 88 | [player_30_f2.c](../../src/game/player/player_30_f2.c) | Calls Job\_Clear |
 | `func_0058D640` | `game` 0058D640 | 89 | [player_32_f2.c](../../src/game/player/player_32_f2.c) | Called by Enemy\_ResetToIdle, func\_0058B640, func\_0058B7E0 |
@@ -641,7 +617,7 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `func_0058BD70` | `game` 0058BD70 | 122 | [player_28_f2.c](../../src/game/player/player_28_f2.c) | Calls Char\_StartMotionIfNew, Actor\_SetTrackRestartMarks, Enemy\_UpdateChaseGoal |
 | `Npc_UpdateTalkAndLife` | `game` 005FFDF0 | 122 | [the other game's C](../../src/game/player/commands/commands.c#L43) | Runs an NPC's conversation turn while it lives; when it is dying or dead, notes that (state 3 or 4) and tells the others |
 | `func_0070EFD0` | `game` 0070EFD0 | 122 | [player_36_f2.c](../../src/game/player/player_36_f2.c) | Called by func\_0070D990, func\_0070DA60. Calls Char\_IsOutOfGame, Enemy\_GetPlayerDistance, func\_00710070 |
-| `func_0070FE80` | `game` 0070FE80 | 122 | [player_30_f2.c](../../src/game/player/player_30_f2.c) | Called by func\_0070CD70. Calls func\_00710070 |
+| `func_0070FE80` | `game` 0070FE80 | 122 | [player_36_f2.c](../../src/game/player/player_36_f2.c) | Called by func\_0070CD70. Calls func\_00710070 |
 | `func_00559050` | `game` 00559050 | 123 | [player_3.c](../../src/game/player/player_3.c) | Called by Char\_StepSideRoll, func\_00602610, func\_00607140. Calls Grid\_ShortenSegment |
 | `func_006595B0` | `game` 006595B0 | 123 | [player_34_f2.c](../../src/game/player/player_34_f2.c) | Calls Enemy\_ApplyHitDamage, Enemy\_StartReactionTimerAtStep, Knockback\_StartRandomPair |
 | `func_00633540` | `game` 00633540 | 124 | [player_start_action_steps.c](../../src/game/player/player_start_action_steps.c) | Called by Player\_UpdateVirus, func\_005A23B0. Calls Char\_Heal, ItemMenu\_CloseStatus, Char\_DropHeldItems |
@@ -655,7 +631,7 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `func_006E8B00` | `game` 006E8B00 | 128 | [player_36_f2.c](../../src/game/player/player_36_f2.c) | Called by Enemy\_ApplyMessage. Calls decode\_int\_xyz, read\_low\_order\_integer\_bits, Enemy\_FindActiveOfSet |
 | `func_006E90D0` | `game` 006E90D0 | 128 | [player_36_f2.c](../../src/game/player/player_36_f2.c) | Called by Enemy\_WriteMessage. Calls encode\_float\_xyz, append\_low\_order\_integer\_bits, EnemySet\_ClearFollowFlag |
 | `func_00607FA0` | `game` 00607FA0 | 129 | [push_and_scripted.c](../../src/game/player/push_and_scripted/push_and_scripted.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Char\_StartMotion |
-| `Claim_SendChanges` | `game` 006607E0 | 129 | [draft](../../src/game/player/player_4.c#L885) | Once a frame: sends the marks' changes (and the queued 5-byte messages) to the others |
+| `Claim_SendChanges` | `game` 006607E0 | 129 | [draft](../../src/game/player/player_4.c#L879) | Once a frame: sends the marks' changes (and the queued 5-byte messages) to the others |
 | `func_00556BE0` | `game` 00556BE0 | 131 | [player_f2.c](../../src/game/player/player_f2.c) | Called by func\_00554C20. Calls Char\_CheckZonesAndIdle, Char\_StepReadyWeapon |
 | `func_0055BCC0` | `game` 0055BCC0 | 131 | [player_f2.c](../../src/game/player/player_f2.c) | Calls Char\_SaveStart, Player\_ReduceMashCount |
 | `func_00659C90` | `game` 00659C90 | 131 | [player_34_f2.c](../../src/game/player/player_34_f2.c) | Called by func\_006541C0 |
@@ -795,7 +771,7 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `func_005EA8B0` | `game` 005F7A10 | 233 | [player.c](../../src/game/player/player.c) | Calls Enemy\_PlaySoundAtFrame |
 | `transition_substates_0f_10_34_from_selector_gates_candidate` | `game` 00624940 | 233 | [step_check_chains.c](../../src/game/player/movement/step_check_chains.c) | Its name says: transition substates 0f 10 34 from selector gates |
 | `f2_func_0065ACF0` | `game` 0065ACF0 | 236 | [player_34_f2.c](../../src/game/player/player_34_f2.c) | Called by func\_006541C0. Calls Coll\_GetFloorHeight |
-| `Players_AfterUpdate` | `game` 0063F040 | 238 | [draft](../../src/game/player/player_room_start.c#L543) | Once a frame, after the players' update: their motions, and the play record |
+| `Players_AfterUpdate` | `game` 0063F040 | 238 | [draft](../../src/game/player/player_room_start.c#L533) | Once a frame, after the players' update: their motions, and the play record |
 | `func_006FD9D0` | `game` 006FD9D0 | 239 | [player_32_f2.c](../../src/game/player/player_32_f2.c) | Calls bind\_model\_slot\_to\_pose |
 | `func_005D99E0` | `game` 005D99E0 | 241 | [player_30_f2.c](../../src/game/player/player_30_f2.c) | Called by func\_005D4540. Calls Enemy\_FindAttacker, Player\_ClearFrameCounterD2C, Enemy\_ApplyHitDamage |
 | `func_005F8070` | `game` 005F8070 | 243 | [player_26_f2.c](../../src/game/player/player_26_f2.c) | Calls Enemy\_MeasureTargetDistance, Licker\_GetHeadingToPoint, Enemy\_DecayKnockDown |
@@ -868,7 +844,7 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `func_0064D5C0` | `game` 0064D5C0 | 351 | [player_34_f2.c](../../src/game/player/player_34_f2.c) | Calls Char\_GetHeldWeaponKind, Char\_TakeMotionChange, Char\_SaveStart |
 | `Coll_SphereCapsule` | `game` 005F7070 | 353 | [draft](../../src/game/player/player.c#L1053) | Whether a sphere at center of radius sphereRadius touches capsule cap; if so out is where the center is pushed out to (the capsule's radius from its axis, or from the end it is past) |
 | `func_0060B880` | `game` 0060B880 | 353 | [push_and_scripted_f2.c](../../src/game/player/push_and_scripted/push_and_scripted_f2.c) | Calls Char\_TakeMotionChange, Grid\_AddStander, Char\_SaveStart |
-| `Npc_SendActionToOthers` | `game` 00663D10 | 356 | [the other game's C](../../src/game/player/player_4.c#L1155) | Sends an NPC's state (kinds 0-7) to the other players, keeping its gNpcRecords record up to date |
+| `Npc_SendActionToOthers` | `game` 00663D10 | 356 | [the other game's C](../../src/game/player/player_4.c#L1149) | Sends an NPC's state (kinds 0-7) to the other players, keeping its gNpcRecords record up to date |
 | `func_005D4860` | `game` 005D4860 | 372 | [action_step_starts.c](../../src/game/player/commands/action_step_starts.c) | Calls EvFlag\_PutAsOurs, Enemy\_SendChangedMessage, Enemy\_RollStepTimer |
 | `func_00702C10` | `game` 00702C10 | 373 | [player_36_f2.c](../../src/game/player/player_36_f2.c) | Called by func\_00701BF0. Calls Char\_FindFloor, Actor\_RotateVector |
 | `func_00618BA0` | `game` 00618BA0 | 374 | [held_by_zombie.c](../../src/game/player/held_by_zombie.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Char\_StartMotion |
@@ -936,7 +912,7 @@ Rooms: collision, objects, lighting, door slot motion, enemy sets walking betwee
 | `func_0068BF70` | `game` 0068BF70 | 157 | [world_position_to_grid_cell_f2.c](../../src/game/rooms/objects/world_position_to_grid_cell_f2.c) | Called by func\_006487D0. Calls Grid\_GetPos |
 | `Coll_PushOutVector` | `game` 005F5160 | 163 | [draft](../../src/game/rooms/collision/collision.c#L793) | The push off wall touch i for sweep s, into out (1; 0 when there is none): a face's out along its normal from the touch, an edge's away from the edge point; either as far as the sphere's centre then ... |
 | `func_0055AA30` | `game` 0055AA30 | 186 | [scenario_room_tasks_f2.c](../../src/game/rooms/scenario_room_tasks_f2.c) | Calls Prompt\_StartChoice, Prompt\_ShowMessageAndConfirm, Actor\_QueueReaction |
-| `set_door_slot_pose_from_first_key` | `game` 00690B30 | 192 | [draft](../../src/game/rooms/door_slot_motion_f2.c#L39) | Sets a door slot's pose from the first segment of its curve at the slot's time, without stepping the slot: the model slot's matrix is turned, slid or lifted by the curve's value, as the slot's mode ... |
+| `set_door_slot_pose_from_first_key` | `game` 00690B30 | 192 | [draft](../../src/game/rooms/door_slot_motion_f2.c#L40) | Sets a door slot's pose from the first segment of its curve at the slot's time, without stepping the slot: the model slot's matrix is turned, slid or lifted by the curve's value, as the slot's mode ... |
 | `func_0070AE60` | `game` 0070AE60 | 194 | [enemy_set_routes_f2.c](../../src/game/rooms/enemy_set_routes_f2.c) | Calls bind\_model\_slot\_to\_pose, Model\_ClearSlotFlag, Task\_Free |
 | `func_0055A110` | `game` 0055A110 | 214 | [scenario_room_tasks_f2.c](../../src/game/rooms/scenario_room_tasks_f2.c) | Calls Camera\_ForceRoomCamera, Prompt\_StartChoice, Prompt\_ShowMessageAndConfirm |
 | `func_00689A90` | `game` 00689A90 | 254 | [objects_f2.c](../../src/game/rooms/objects/objects_f2.c) | Called by Grid\_IsSideFree. Calls RoomGrid\_Rebuild, world\_position\_to\_grid\_cell |
@@ -956,14 +932,14 @@ The scripts that run a room's events.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `Script_SetPlayerRow` | `game` 0066E770 | 33 | [draft](../../src/game/scripts/scripts_f2.c#L484) | Script op: for each player whose byte at 0xBB0 equals the op's byte at +0, records the op's bytes at +4 and +8 in that player's row and, when the player's kind equals the local player, sets a flag |
-| `Script_Update` | `game` 0066BD40 | 34 | [the other game's C](../../src/game/scripts/scripts_room_script_load.c#L247) | Each frame: the delayed flags, thread 0, Room\_ClearTextureAnimations, thread 1, then the zones of kind 11 |
-| `Script_RemoveNpc` | `game` 0066EF90 | 38 | [draft](../../src/game/scripts/scripts_f2.c#L550) | Script op: finds the room entity table entry whose id equals the op's first word (remapped through gRoomNpcIds from 200 up) and unregisters it |
-| `func_00671450` | `game` 00671450 | 44 | [draft](../../src/game/scripts/scripts_f2.c#L720) | Script op: copies one halfword into the table at D\_004776E0, taken from the table at D\_007253B0 for values below 100 or from the scenario block otherwise; always returns 0 |
+| `Script_SetPlayerRow` | `game` 0066E770 | 33 | [draft](../../src/game/scripts/scripts_f2.c#L479) | Script op: for each player whose byte at 0xBB0 equals the op's byte at +0, records the op's bytes at +4 and +8 in that player's row and, when the player's kind equals the local player, sets a flag |
+| `Script_Update` | `game` 0066BD40 | 34 | [the other game's C](../../src/game/scripts/scripts_room_script_load.c#L234) | Each frame: the delayed flags, thread 0, Room\_ClearTextureAnimations, thread 1, then the zones of kind 11 |
+| `Script_RemoveNpc` | `game` 0066EF90 | 38 | [draft](../../src/game/scripts/scripts_f2.c#L543) | Script op: finds the room entity table entry whose id equals the op's first word (remapped through gRoomNpcIds from 200 up) and unregisters it |
+| `func_00671450` | `game` 00671450 | 44 | [draft](../../src/game/scripts/scripts_f2.c#L714) | Script op: copies one halfword into the table at D\_004776E0, taken from the table at D\_007253B0 for values below 100 or from the scenario block otherwise; always returns 0 |
 | `func_006E4F50` | `game` 006E4F50 | 54 | [scripts_12_f2.c](../../src/game/scripts/scripts_12_f2.c) | Calls PlayerFlag\_Put, Job\_Clear |
 | `Enemy_RecoverFromHit` | `game` 006DDEA0 | 68 | [the other game's C](../../src/game/scripts/scripts_enemy_motion_change.c#L26) | Thanatos\_ChooseNext for another kind (start point D\_006F4D2C's second); a kind that has lost 1000 hp since unkD4E staggers (action 2-4) instead of func\_006D3A80 |
 | `func_0058F440` | `game` 0058F440 | 69 | [room_script_instructions.c](../../src/game/scripts/room_script_instructions.c) | Called by render\_registered\_timer\_digits\_or\_pulsing\_status\_glyph\_candidate |
-| `func_0066B860` | `game` 0066B860 | 69 | [draft](../../src/game/scripts/scripts_f2.c#L185) | Copies the stage tables into D\_0048AC10: the list ended by 0xFF at +0x20, then three groups (two header halfwords and a list ended by 0xFF each) and three lists ended by 0xFFFF; finally fills the ... |
+| `func_0066B860` | `game` 0066B860 | 69 | [draft](../../src/game/scripts/scripts_f2.c#L185) | Copies the stage tables into gWorldState: the list ended by 0xFF at +0x20, then three groups (two header halfwords and a list ended by 0xFF each) and three lists ended by 0xFFFF; finally fills the ... |
 | `func_0058F560` | `game` 0058F560 | 74 | [room_script_instructions.c](../../src/game/scripts/room_script_instructions.c) | Called by render\_registered\_timer\_digits\_or\_pulsing\_status\_glyph\_candidate |
 | `func_006D91C0` | `game` 006D91C0 | 77 | [scripts_room_script_online.c](../../src/game/scripts/scripts_room_script_online.c) | Nothing known yet |
 | `func_006D46B0` | `game` 006D46B0 | 78 | [scripts_11_f2.c](../../src/game/scripts/scripts_11_f2.c) | Calls Enemy\_RunHitReaction, Player\_CountHit, Thanatos\_SetMotion |
@@ -988,7 +964,7 @@ The scripts that run a room's events.
 | `func_006D3B60` | `game` 006DE090 | 155 | [scripts_12_f2.c](../../src/game/scripts/scripts_12_f2.c) | Called by func\_006DA660, func\_006DB4C0. Calls or\_primary\_motion\_track\_flags\_82, Enemy\_StartMotionForSet, func\_006D4380 |
 | `func_006E1230` | `game` 006E1230 | 159 | [scripts_12_f2.c](../../src/game/scripts/scripts_12_f2.c) | Calls Camera\_ForceRoomCamera, Actor\_QueueReaction, Prompt\_ShowMessage |
 | `func_006DA2D0` | `game` 006DA2D0 | 169 | [scripts_f2.c](../../src/game/scripts/scripts_f2.c) | Calls Enemy\_FindFirstPlayerInPlay, Enemy\_StartMotionForSet |
-| `Script_RunForAllPlayers` | `game` 006D6FE0 | 177 | [draft](../../src/game/scripts/scripts_room_script_online.c#L129) | Runs the room script for thread t: thread 1 once per active player, from that player's room and with the event flags as they were before, then merges the flags each run set and cleared; any other ... |
+| `Script_RunForAllPlayers` | `game` 006D6FE0 | 177 | [draft](../../src/game/scripts/scripts_room_script_online.c#L122) | Runs the room script for thread t: thread 1 once per active player, from that player's room and with the event flags as they were before, then merges the flags each run set and cleared; any other ... |
 | `func_006C5950` | `game` 006D5F80 | 180 | [scripts_11_f2.c](../../src/game/scripts/scripts_11_f2.c) | Called by Actor\_PlaceFromRoomData |
 | `func_006D38B0` | `game` 006D38B0 | 181 | [scripts_11_f2.c](../../src/game/scripts/scripts_11_f2.c) | Calls PlayerFlag\_Put, Char\_StartDoorOrPose, Switch\_GetStatus |
 | `func_006D9E50` | `game` 006D9E50 | 205 | [scripts_14_f2.c](../../src/game/scripts/scripts_14_f2.c) | Called by func\_006CE5B0. Calls Enemy\_GetPlayerDistance, Enemy\_UpdatePlayerInterest, Enemy\_DecayKnockDown |
@@ -1051,10 +1027,10 @@ Spoken lines and when they are said.
 | `func_00694530` | `game` 00694530 | 110 | [speech.c](../../src/game/talk/speech/speech.c) | Called by func\_006937A0. Calls Talk\_GetReplyLimit, func\_00692990, func\_00694970 |
 | `func_00694270` | `game` 00694270 | 173 | [speech.c](../../src/game/talk/speech/speech.c) | Called by Talk\_AnswerLast. Calls func\_00692990, func\_00694970, func\_00693D40 |
 | `func_00693EF0` | `game` 00693EF0 | 176 | [speech_2_f2.c](../../src/game/talk/speech/speech_2_f2.c) | Called by func\_006937A0. Calls Char\_GetDistance |
-| `Talk_Update` | `game` 006933E0 | 203 | [the other game's C](../../src/game/talk/speech/speech.c#L156) | Each frame: our player (online: each) asks to talk or not (a computer partner by its unk1098), then the kind-3 entries, every character's talking, and the speeches |
+| `Talk_Update` | `game` 006933E0 | 203 | [the other game's C](../../src/game/talk/speech/speech.c#L155) | Each frame: our player (online: each) asks to talk or not (a computer partner by its unk1098), then the kind-3 entries, every character's talking, and the speeches |
 | `func_006937A0` | `game` 006937A0 | 234 | [speech.c](../../src/game/talk/speech/speech.c) | Called by Talk\_Update. Calls get\_open\_file\_page, copy\_spk\_history\_key\_to\_pending, Talk\_AnswerLast |
 | `func_00692E90` | `game` 00692E90 | 280 | [speech_f2.c](../../src/game/talk/speech/speech_f2.c) | Called by Talk\_AfterLine. Calls Char\_GetDistance, Speech\_Alloc, set\_or\_clear\_auxiliary\_spk\_bit |
-| `Speech_Update` | `game` 00694DE0 | 395 | [draft](../../src/game/talk/speech/speech.c#L1022) | Plays speech s on channel ch (0 ours, 1 the other's): fades in each line of its text, shows it letter by letter (some letters garbled when the speaker's unkDB8 is set), holds it, fades it out, and ... |
+| `Speech_Update` | `game` 00694DE0 | 395 | [draft](../../src/game/talk/speech/speech.c#L1021) | Plays speech s on channel ch (0 ours, 1 the other's): fades in each line of its text, shows it letter by letter (some letters garbled when the speaker's unkDB8 is set), holds it, fades it out, and ... |
 
 ## Game: weapons
 
@@ -1071,37 +1047,9 @@ Setting up the screen and sending things to be drawn, the in-game scene among th
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `Camera_SetDefaults` | `submain` 00348800 | 103 | [draft](../../src/engine/drawing/ingame.c#L159) | The camera's defaults |
-| `flPS2DmaInterrupt` | `main` 0018CFF0 | 191 | [draft](../../src/engine/drawing/dmaq.c#L235) | The DMA-end interrupt of the queue's channel: once the packet just sent has finished, sends the next queued entry |
-| `Backdrop_UpdateColour` | `main` 001BB350 | 239 | [draft](../../src/engine/drawing/fade.c#L430) | The backdrop's colour: blended toward the next kind-2 action's by the time between them |
-| `func_00348880` | `submain` 0034BCD0 | 329 | [ingame.c](../../src/engine/drawing/ingame.c) | Called by Shadow\_DrawQueued |
-| `Model_DrawParts` | `submain` 00346970 | 520 | [draft](../../src/engine/drawing/ingame.c#L458) | Draws a model: each shown part with its materials and render state, or queued for sorted drawing (anim's alpha and glow parts), the env-mapped ones with their matrix; extra(obj, part) after each |
-| `Effect_Draw` | `submain` 00345AC0 | 570 | [draft](../../src/engine/drawing/ingame.c#L1926) | Draws an effect: its model part (from its def's model, by frame unless flag 0x4000) with its colour, texture scroll (0x200) and matrix: its own or the one it follows, facing the camera for 0x800 ... |
-| `func_00347D60` | `submain` 0034B190 | 581 | [ingame.c](../../src/engine/drawing/ingame.c) | Called by draw\_drop\_shadow. Calls sceVu0MulMatrix, sceVu0ApplyMatrix, sceVu0InnerProduct |
-
-## Engine: files and disc
-
-Reading files from the disc and the hard drive.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `load_nbd_bundle_by_name` | `main` 001AA480 | 145 | [draft](../../src/engine/files_and_disc/nbd_loading.c#L352) | Loads the NBD bundle NAME.NBD (from the room archive with flag 0x10000, else from COMMON\ in ROMDATA.AFS), or with no name the bundle of entry id, then takes in its textures and model |
-
-## Engine: maths
-
-Angles, vectors and matrices.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `func_00345770` | `submain` 00345770 | 188 | [geom_f2.c](../../src/engine/maths/geom_f2.c) | Called by Actor\_DrawByKindF2. Calls RoomModel\_FindRootF2, flmatInit, reset\_texture\_matrix |
-
-## Engine: memory cards
-
-Saving to and loading from memory cards.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `func_001C4810` | `main` 001C4810 | 545 | [save_screens.c](../../src/engine/memory_cards/save_screens.c) | Called by SaveScreen\_RunF2. Calls get\_session\_mode\_byte, McActSave0Set, start\_save\_of\_file\_n |
+| `Camera_SetDefaults` | `submain` 00348800 | 103 | [draft](../../src/engine/drawing/ingame.c#L175) | The camera's defaults |
+| `func_00348880` | `submain` 0034BCD0 | 329 | [draft](../../src/engine/drawing/ingame.c#L1547) | Lays the frame's shadow buffer over the picture: draws two grey sprites over the shadow area (one blend each way), then draws the shadow buffer (the texture at gOptionsVramBlock) as a sprite over the ... |
+| `func_00347D60` | `submain` 0034B190 | 581 | [draft](../../src/engine/drawing/ingame.c#L1787) | Draws the shadow volume of one strip of 13 points (four on the bottom ring, four on the top ring, four side normals, the centre): picks the silhouette from the sides that face the light, drops each ... |
 
 ## Engine: models and animation
 
@@ -1109,12 +1057,7 @@ Saving to and loading from memory cards.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `load_model_picture_sets` | `main` 001DA1F0 | 135 | [draft](../../src/engine/models_and_animation/motionload.c#L759) | Reads the model's picture sets from data (a count, then from 0x10 one 8-byte record a set: id, part, number of materials, offset of the colours): makes a copy of each listed material with the set's ... |
-| `decode_motion_groups_20` | `main` 001D8490 | 187 | [draft](../../src/engine/models_and_animation/motionload.c#L92) | Reads a roster file's motion groups and builds the table of motion rows in a motion set |
-| `load_door_skeleton_matrices` | `main` 001D9B70 | 203 | [draft](../../src/engine/models_and_animation/motionload.c#L542) | The room's door models (textures 0x1800-0x1FFF): for each skeleton root (door), its first bone, a number from the first unnumbered bone's scale, its position, and the world and pose matrices of its ... |
-| `load_room_effects` | `main` 001D7A60 | 232 | [draft](../../src/engine/models_and_animation/charload.c#L403) | Reads the room's effects file (e%03d%02d%02d.bin) into a RoomEffects block; prints "ROOM EFFECT OVER!!" when it is too big |
-| `reconcile_enemy_asset_caches` | `main` 001D6860 | 268 | [draft](../../src/engine/models_and_animation/enemyload.c#L868) | Loads what the room's enemy groups need for the scenario and lets go of what they no longer do |
-| `flPS2ConvClayData` | `main` 0018A140 | 1,043 | [draft](../../src/engine/models_and_animation/mesh_packets.c#L421) | Build the group's packets: per material, a DMA chain of batches (UNPACK of a header and up to vp->bufSize bytes of vertices, then MSCNT), each vertex as the VU program wants it (position with the ADC ... |
+| `load_door_skeleton_matrices` | `main` 001D9B70 | 203 | [draft](../../src/engine/models_and_animation/motionload.c#L637) | The room's door models: per skeleton root its first bone, scale number, position and matrices |
 
 ## Engine: movies
 
@@ -1122,7 +1065,7 @@ Playing the movies (CRI Sofdec).
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `build_movie_sprite_packet` | `submain` 0034C5C0 | 174 | [draft](../../src/engine/movies/movie.c#L296) | The sprite packet: the picture at (x, y), w x h on screen |
+| `build_movie_sprite_packet` | `submain` 0034C5C0 | 174 | [draft](../../src/engine/movies/movie.c#L302) | The sprite packet: the picture at (x, y), w x h on screen |
 
 ## Engine: not sorted yet
 
@@ -1130,43 +1073,16 @@ Code whose place nobody has worked out yet.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `load_archive_pictures_to_memory` | `main` 001D6FE0 | 83 | [draft](../../src/engine/not_sorted_yet/own4_f2.c#L577) | 41 of 83 words differ: this file's compiler folds the second loop (3 steps) into one add |
-| `f2_func_001B2B50` | `main` 001B2B50 | 203 | [own1_f2.c](../../src/engine/not_sorted_yet/own1_f2.c) | Called by func\_001B2B20 |
-| `func_003512D0` | `submain` 003512D0 | 545 | [helpers_own1_f2.c](../../src/engine/not_sorted_yet/helpers_own1_f2.c) | Called by Results\_AddToSystemSave |
-| `capture_game_state` | `submain` 00351F10 | 549 | [helpers_own1_f2.c](../../src/engine/not_sorted_yet/helpers_own1_f2.c) | Its name says: capture game state |
+| `f2_func_001B2B50` | `main` 001B2B50 | 203 | [draft](../../src/engine/not_sorted_yet/own1_f2.c#L183) | Collects the enemy kinds and models one enemy group of the room's enemy sets has now |
+| `func_003512D0` | `submain` 003512D0 | 545 | [draft](../../src/engine/not_sorted_yet/helpers_own1_f2.c#L1019) | Goes through every unlock list's entries (D\_0035DA40: a mode word, then a condition per word: kind, a, b in its bytes; kind 0xFF ends) and sets the save's fresh bit of each whose conditions hold ... |
 
-## Engine: pictures and textures
+## Menus: character select
 
-Pictures, textures and video memory.
+Character select: the lookups behind the select screen and the record pages.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `load_effect_movie` | `main` 001D3170 | 98 | [draft](../../src/engine/pictures_and_textures/ipu.c#L110) | Loads picture id's file (gEffectMovieFileFmt) into the work area and lays out the movie's buffers after it |
-
-## Engine: sound
-
-Sound effects and music.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `func_001A7F00` | `main` 001A7F00 | 236 | [draft](../../src/engine/sound/sdr.c#L584) | Pack one queued command; its opcode says how many bytes it takes |
-| `merge_sound_bank_metadata` | `main` 001BE050 | 938 | [draft](../../src/engine/sound/sebank.c#L1290) | Combines the headers of several sound banks into the single header of the merged bank |
-
-## Engine: starting up
-
-Starting the game, the options and running each frame.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `refresh_spk_spm_resource_tables` | `main` 001DB2E0 | 263 | [draft](../../src/engine/starting_up/scenario.c#L501) | The room's speech data for the scene variant lookup\_scene\_auxiliary\_resource\_index picks: per character (and a shared one, slot 4) sp%02d%02d%02d.bin and spm...bin |
-
-## Engine: text
-
-Fonts and writing text on the screen.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `draw_expanded_glyphs_with_shadow` | `main` 001B6DC0 | 162 | [draft](../../src/engine/text/font.c#L1579) | 161 of 162 instructions, 115 differ; with `#pragma opt\_common\_subs off` around it 162 of 162, 23 differ: the character is kept in $a0 instead of $a1, the second byte is masked again, and the ... |
+| `capture_game_state` | `submain` 00351F10 | 549 | [draft](../../src/menus/character_select/scores_stats_and_restore.c#L1526) | Puts the whole game state into gSuspendedGame: the flags, the rooms' entry states and timers, the records, the first three players, the room's things, the enemies, the items, the doors and ... |
 
 ## Menus: collection
 
@@ -1174,13 +1090,11 @@ The Collection menu, its list screens and unlock flags.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `fill_wheel_pictures` | `demo` 0055B260 | 82 | [draft](../../src/menus/collection/lists_f2.c#L4578) | Fills the wheel's pictures, elements 9 on, from two entries before the picked one around to it, and the one in the middle (element 19); hides elements 0-8 |
-| `func_0054C2F0` | `demo` 0054C2F0 | 167 | [draft](../../src/menus/collection/listscreen_f2.c#L1286) | Sorts the unlocked items of D\_00564FC0 into the seven groups (by D\_00567F00's group), keeping sel's item picked |
-| `build_extra_item_lists` | `demo` 00552340 | 187 | [draft](../../src/menus/collection/lists_f2.c#L501) | Fills each file's second item list: for files 1 to 11 the opened ones of its own twenty messages (from id 0xA0), then for files 1 to 5 every opened message of the first 160 that the file's table ... |
-| `func_0055DF80` | `demo` 0055DF80 | 227 | [draft](../../src/menus/collection/lists_f2.c#L3624) | The sound screen: its boxes (the picked line's lit), the two volume bars (lit up to each volume), the last two boxes, then the lines (mono or stereo, as sound says) |
-| `func_00546870` | `demo` 00546870 | 335 | [collection_f2.c](../../src/menus/collection/collection_f2.c) | Called by CollectionPicture\_BuildPackets, CollectionPicture\_SetTint |
-| `func_00562A20` | `demo` 00562A20 | 373 | [lists_f2.c](../../src/menus/collection/lists_f2.c) | Called by Records\_RunScreenF2. Calls request\_bank\_twelve\_sound\_by\_event, unregister\_render\_callback, register\_unique\_render\_callback\_up |
-| `func_0054B2A0` | `demo` 0054B2A0 | 397 | [listscreen_f2.c](../../src/menus/collection/listscreen_f2.c) | Called by Shop\_DrawScreen. Calls draw\_collection\_layout\_spritesF2, Shop\_DrawTabs, Shop\_DrawScrollBar |
+| `func_0054C2F0` | `demo` 0054C2F0 | 167 | [draft](../../src/menus/collection/listscreen_f2.c#L1416) | Sorts the unlocked items of D\_00564FC0 into the seven groups (by D\_00567F00's group), keeping sel's item picked |
+| `build_extra_item_lists` | `demo` 00552340 | 187 | [draft](../../src/menus/collection/lists_f2.c#L505) | Fills each file's second item list: for files 1 to 11 the opened ones of its own twenty messages (from id 0xA0), then for files 1 to 5 every opened message of the first 160 that the file's table ... |
+| `func_0055DF80` | `demo` 0055DF80 | 227 | [draft](../../src/menus/collection/lists_f2.c#L3627) | The sound screen: its boxes (the picked line's lit), the two volume bars (lit up to each volume), the last two boxes, then the lines (mono or stereo, as sound says) |
+| `func_00562A20` | `demo` 00562A20 | 373 | [draft](../../src/menus/collection/lists_f2.c#L5481) | A records list's controls, by the page it is on (RW->unk6): pages 0 to 2 are the lists (left and right change the page, up and down scroll or move the cursor, the confirm button opens the picked ... |
+| `func_005638A0` | `demo` 005638A0 | 679 | [draft](../../src/menus/collection/lists_f2.c#L5814) | The record lists drawn: the frame, the tabs with the picked one lit, the scroll bar, the title, the prompts for the page, then the page's lines (the character list as pictures, the other pages as ... |
 
 ## Menus: in game
 
@@ -1212,8 +1126,8 @@ The inventory screen, the item box, the map, the file reader and item messages.
 | `ItemMenu_GetCellListKind` | `game` 006BE890 | 66 | [item_notices_f2.c](../../src/menus/inventory_map_and_files/item_notices_f2.c) | As in the other game: Stores in gCellListKind the byte at offset 0x10 of the item info for an inventory slot (0 when the slot is empty); base == NULL selects the current inventory's slot, else a slot ... |
 | `func_006BCD40` | `game` 006BCD40 | 76 | [item_notices_f2.c](../../src/menus/inventory_map_and_files/item_notices_f2.c) | Called by run\_item\_confirm\_screen\_a, run\_item\_confirm\_screen\_b. Calls find\_npc\_model\_name\_index, split\_text\_at\_tag |
 | `store_position_record` | `game` 006C9570 | 76 | [files_and_map_f2.c](../../src/menus/inventory_map_and_files/files_and_map_f2.c) | Its name says: store position record |
-| `find_floor_of_room` | `game` 006B8130 | 78 | [draft](../../src/menus/inventory_map_and_files/files_and_map.c#L538) | The floor of room at height y: the first whose parts include the room, among those of its group y is below the next one of; -1 if none |
-| `list_room_map_parts` | `game` 006B73B0 | 80 | [the other game's C](../../src/menus/inventory_map_and_files/files_and_map.c#L496) | The map parts (byte 1 of each) of the floor room is on that belong to this scenario's variant of it, for the rooms with such parts |
+| `find_floor_of_room` | `game` 006B8130 | 78 | [draft](../../src/menus/inventory_map_and_files/files_and_map.c#L537) | The floor of room at height y: the first whose parts include the room, among those of its group y is below the next one of; -1 if none |
+| `list_room_map_parts` | `game` 006B73B0 | 80 | [the other game's C](../../src/menus/inventory_map_and_files/files_and_map.c#L495) | The map parts (byte 1 of each) of the floor room is on that belong to this scenario's variant of it, for the rooms with such parts |
 | `mark_room_seen` | `game` 006BAF10 | 89 | [draft](../../src/menus/inventory_map_and_files/files_and_map_3.c#L202) | Marks a room as admitted on the map (reloading the map first if it is loaded) and marks every entry of the door record groups that belong to the room |
 | `func_006C6520` | `game` 006C6520 | 94 | [file_screen_pages_f2.c](../../src/menus/inventory_map_and_files/file_screen_pages_f2.c) | Called by update\_file\_pages\_menu. Calls FlagBank\_Test, decode\_message\_text\_range |
 | `func_006AAE20` | `game` 006BA710 | 101 | [item_screen_actions_f2.c](../../src/menus/inventory_map_and_files/item_screen_actions_f2.c) | Called by queue\_menu\_background. Calls append\_background\_sprite, func\_006BA450 |
@@ -1230,52 +1144,17 @@ The inventory screen, the item box, the map, the file reader and item messages.
 | `func_006B5E40` | `game` 006B5E40 | 177 | [map_screen_loading_f2.c](../../src/menus/inventory_map_and_files/map_screen_loading_f2.c) | Called by load\_screen\_data\_packs, start\_screen\_data\_load, reload\_map\_if\_loaded. Calls Map\_IsLevelShown, find\_floor\_of\_room, copy\_up\_to\_sixteen\_map\_view\_identifier |
 | `func_006C5F60` | `game` 006C5F60 | 183 | [menu_setup_and_item_actions.c](../../src/menus/inventory_map_and_files/menu_setup_and_item_actions.c) | Called by draw\_file\_reader\_page. Calls draw\_ui\_sprites |
 | `append_item_icon_sprite` | `game` 006B88A0 | 192 | [draft](../../src/menus/inventory_map_and_files/item_icon_packets.c#L124) | Appends the draw packet of an item icon: the upload of its texture, then one textured sprite scaled to the screen width and placed from the icon's own position |
-| `gameplay_ui_update_dispatch` | `game` 006BBDC0 | 192 | [draft](../../src/menus/inventory_map_and_files/files_and_map.c#L828) | Once a frame: the in-game menu (opened with its buttons when it is closed) |
+| `gameplay_ui_update_dispatch` | `game` 006BBDC0 | 192 | [draft](../../src/menus/inventory_map_and_files/files_and_map.c#L827) | Once a frame: the in-game menu (opened with its buttons when it is closed) |
 | `append_map_tile_sprite_packet_from_cached_uv_and_draw_state_candidate` | `game` 006B8F20 | 220 | [files_and_map.c](../../src/menus/inventory_map_and_files/files_and_map.c) | Its name says: append map tile sprite packet from cached uv and draw state |
 | `func_006B6110` | `game` 006B6110 | 224 | [map_screen_loading_f2.c](../../src/menus/inventory_map_and_files/map_screen_loading_f2.c) | Called by func\_006B5E40. Calls append\_palette\_uploads, append\_map\_psm4\_texture\_upload\_reference |
 | `place_inventory_cursor` | `game` 006BE460 | 266 | [draft](../../src/menus/inventory_map_and_files/item_screen_f2.c#L259) | Works out where the item cursor of a player's slot sits on the item screen: the cell for the player's place among the other players in the room, then the cells laid two to a row (a full-width item ... |
 | `func_006AE420` | `game` 006BDE70 | 302 | [files_and_map_f2.c](../../src/menus/inventory_map_and_files/files_and_map_f2.c) | Called by pickup\_confirmation\_ui\_service, gameplay\_ui\_update\_dispatch, show\_obtained\_file. Calls close\_status\_menu, hide\_virus\_meter, load\_item\_message\_files |
 | `func_006C3FF0` | `game` 006C3FF0 | 304 | [map_screen_loading_f2.c](../../src/menus/inventory_map_and_files/map_screen_loading_f2.c) | Called by func\_006B5B60. Calls draw\_item\_icon\_entry, draw\_local\_extra\_storage\_icon |
 | `func_006AD960` | `game` 006BD3C0 | 305 | [item_icon_packets.c](../../src/menus/inventory_map_and_files/item_icon_packets.c) | Called by update\_item\_page, func\_006AE420. Calls find\_npc\_model\_name\_index, fill\_item\_cell\_text, ItemSlot\_GetInfo |
-| `init_files_background` | `game` 006B5960 | 309 | [draft](../../src/menus/inventory_map_and_files/files_and_map.c#L176) | Sets the files screen's background up from its image file: 16 palettes after the image, two upload packets after them, and 32 sparks at random |
+| `init_files_background` | `game` 006B5960 | 309 | [draft](../../src/menus/inventory_map_and_files/files_and_map.c#L175) | Sets the files screen's background up from its image file: 16 palettes after the image, two upload packets after them, and 32 sparks at random |
 | `func_006B5B60` | `game` 006C5750 | 347 | [files_and_map_3.c](../../src/menus/inventory_map_and_files/files_and_map_3.c) | Called by draw\_inventory\_screen. Calls draw\_ui\_sprites, func\_006C3FF0 |
 | `func_006AA210` | `game` 006B9B10 | 415 | [files_and_map.c](../../src/menus/inventory_map_and_files/files_and_map.c) | Called by queue\_menu\_background. Calls append\_background\_sprite, write\_background\_scroll\_uv |
 | `func_006B4C70` | `game` 006C47F0 | 431 | [files_and_map_3.c](../../src/menus/inventory_map_and_files/files_and_map_3.c) | Called by draw\_inventory\_screen. Calls is\_item\_page\_ready, item\_shows\_count, is\_countable\_item |
-
-## Menus: title screen
-
-The title screen, the menus before a game, the demos.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `Viewer_StepMotion` | `demo` 00549290 | 123 | [draft](../../src/menus/title_screen/objmot_f2.c#L1197) | Steps the viewer's motion by d (100 steps become one) to the next one o has; past either end twice, the motion is cleared |
-| `func_00549650` | `demo` 00549650 | 222 | [objmot_f2.c](../../src/menus/title_screen/objmot_f2.c) | Called by Viewer\_Start. Calls flSetRenderState, memset |
-| `func_00563450` | `demo` 00563450 | 273 | [title.c](../../src/menus/title_screen/title.c) | Called by func\_005638A0. Calls MenuText\_DrawList, set\_active\_font\_draw\_order, set\_active\_font\_palette\_index |
-| `func_005638A0` | `demo` 005638A0 | 679 | [title.c](../../src/menus/title_screen/title.c) | Calls MenuText\_DrawList, get\_character\_log\_menu\_text, set\_active\_font\_draw\_order |
-
-## Online: connection
-
-Talking to the online servers: the network connection itself.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `DeviceUpdateStatus` | `main` 001CF420 | 88 | [netdev_load_selected_driver.c](../../src/online/connection/netdev_load_selected_driver.c) | Its name says: DeviceUpdateStatus |
-
-## Online: disc check
-
-Sony's online disc check: the steps that run and set it up. The rest of it is in libraries/.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `func_006AF1D0` | `insdnas` 006AF1D0 | 80 | [draft](../../src/online/disc_check/inetdnas_f2.c#L70) | The same steps with func\_006C97E8 and func\_006CA128 |
-
-## Online: game session
-
-An online game while it runs: joining it, passing messages, who owns which item.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `func_007D4B30` | `netaq` 007D4B30 | 225 | [draft](../../src/online/game_session/aq_msg.c#L1074) | File 2's version of build\_play\_statistics (func\_007D4B30): fills the summary sent for the tally at gSystemSave |
 
 ## Online: game session, keeping players in step
 
@@ -1296,129 +1175,20 @@ Telling the other players of an online game what happens here, and acting on wha
 | `func_006E9CB0` | `game` 006E9CB0 | 140 | [enemy_messages_f2.c](../../src/online/game_session/keeping_players_in_step/enemy_messages_f2.c) | Called by Enemy\_ApplyMessage. Calls decode\_int\_xyz, read\_low\_order\_integer\_bits, Enemy\_FindActiveOfSet |
 | `func_006EDC10` | `game` 006EDC10 | 140 | [enemy_messages_f2.c](../../src/online/game_session/keeping_players_in_step/enemy_messages_f2.c) | Called by Enemy\_ApplyMessage. Calls Enemy\_FindActiveOfSet, Enemy\_UnpackInterestRows, Enemy\_CanSlideToSavedPose |
 
-## Online: lobby, chat
-
-Chat.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `mask_dictionary_terms` | `netwk` 005A3C50 | 117 | [draft](../../src/online/lobby/chat/chat_window.c#L227) | Scans the text for each word in the banned-word list and replaces every match that stands at the start of the text or between the listed separator characters with full-width asterisks |
-
-## Online: lobby, keyboard
-
-The on-screen and USB keyboards.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `palette_ng_sub` | `netwk` 00555080 | 112 | [draft](../../src/online/lobby/keyboard/palettes_and_boards.c#L52) | about 80 words off: the original keeps the switch value (andi v1) apart from the default value (andi t2) |
-| `func_005A2680` | `netwk` 005A2680 | 392 | [other_keys_and_romaji.c](../../src/online/lobby/keyboard/other_keys_and_romaji.c) | Called by DispSoftkeyboard. Calls set\_font\_glyph\_sizes, strlen, sk\_letlenU |
-
-## Online: lobby, menus
-
-The lobby's menus and options.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `draw_menu_page_lines` | `netwk` 005935D0 | 177 | [draft](../../src/online/lobby/menus/menu_page_lines.c#L14) | One line's place and look |
-| `f2_func_0054DE90` | `netwk` 0054DE90 | 206 | [online_front_end_small.c](../../src/online/lobby/menus/online_front_end_small.c) | Called by LobbyLogin\_RunStep. Calls memset, memcpy, get\_session\_status\_code |
-| `QuitMenu_ReadInput` | `netwk` 00566980 | 230 | [draft](../../src/online/lobby/menus/quit_input.c#L29) | Takes the confirm, cancel and direction input of the quit menu; a held direction repeats every 8th frame |
-| `func_005CDE80` | `netwk` 005CDE80 | 559 | [screen_widgets_f2.c](../../src/online/lobby/menus/screen_widgets_f2.c) | Calls ui\_draw\_set\_size, ui\_draw\_set\_color, draw\_lobby\_text |
-
-## Online: lobby, network settings
-
-Setting up the network connection.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `Net_disp_net_name` | `netwk` 0058D6A0 | 190 | [network_screens.c](../../src/online/lobby/network_settings/network_screens.c) | Its name says: Net disp net name |
-
-## Online: lobby, rooms and floors
-
-Choosing an area and a room, and waiting in it.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `RoomSlots_Build` | `netwk` 005D3B70 | 62 | [draft](../../src/online/lobby/rooms_and_floors/room_slots_f2.c#L105) | Opens the room screen's three slot widgets and then its two count widgets, once per visit |
-| `RoomSearch_StepChoice` | `netwk` 005A8060 | 68 | [draft](../../src/online/lobby/rooms_and_floors/arealist.c#L59) | Moves the cursor of list n one place left or right, keeping it between its range's ends |
-| `Room_StepMakeAndEnter` | `netwk` 005D1F00 | 144 | [draft](../../src/online/lobby/rooms_and_floors/room_entry_f2.c#L84) | File 2's steps for making and entering a room: sends the room's settings, enters it, waits for the answer, then asks for the match entry and the room's place |
-| `PlayerSlot_DrawDetails` | `netwk` 005C7C20 | 226 | [draft](../../src/online/lobby/rooms_and_floors/game_start.c#L604) | Draws the selected player's name, id, ranks and counts at the slot's positions |
-
-## Online: lobby, web pages
-
-The small web browser that shows the lobby's pages.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `upload_png_palette_with_clut_swizzle_and_binary_transparency` | `netwk` 005BDBA0 | 134 | [png_and_bmp.c](../../src/online/lobby/web_pages/pictures/png_and_bmp.c) | Its name says: upload png palette with clut swizzle and binary transparency |
-| `DlgPointer_Draw` | `netwk` 00574480 | 500 | [bars_menu_and_pointer.c](../../src/online/lobby/web_pages/drawing/bars_menu_and_pointer.c) | Its name says: DlgPointer Draw |
-
-## Online: secure web
-
-Fetching secure web pages: the game's side of it. The rest of it is in libraries/.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `get_CA_size` | `nethttp` 00701830 | 9 | [draft](../../src/online/secure_web/lb_t.c#L17) | Returns the first entry of the CA size list |
-
-## Libraries: disc check installer
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `func_006AF5A8` | `insdnas` 006AF5A8 | 223 | [draft](../../libraries/open_source/newlib/copy_in_insdnas/pagealloc_f2.c#L197) | Hands out a block of the smallest power of two that holds size bytes, 16 at least |
-
 ## Libraries: engine
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `LSC_LockCrs` | `main` 0013D158 | 7 | [draft](../../libraries/cri/adx/lsc.c#L300) | Holds off other threads while a list is taken; crs is not used |
-| `mwsfcre_CalcWorkCtrl` | `main` 0015BAD0 | 7 | [draft](../../libraries/cri/sofdec/mwsfcre.c#L97) | Two fixed buffer sizes (0x4000 and 0x700 bytes); returns their sum |
-| `SFXA_Destroy` | `main` 0017A410 | 10 | [draft](../../libraries/cri/sofdec/sfxa.c#L48) | Frees an alpha handle |
-| `SFXZ_Destroy` | `main` 0017D4C0 | 10 | [draft](../../libraries/cri/sofdec/sfxz.c#L48) | Frees a depth handle |
-| `iGetTimerSystemTime` | `main` 0011E460 | 19 | [draft](../../libraries/sony/libkernl/timer.c#L365) | Its name says: iGetTimerSystemTime |
-| `sfxalp_SearchFreeHn` | `main` 0017A398 | 20 | [draft](../../libraries/cri/sofdec/sfxa_f2.c#L21) | The first free alpha handle, or 0 |
-| `sfx_SearchFreeHn` | `main` 0017CD38 | 20 | [draft](../../libraries/cri/sofdec/sfx.c#L45) | The first free handle, or 0 |
-| `sfxzmv_SearchFreeHn` | `main` 0017D460 | 20 | [draft](../../libraries/cri/sofdec/sfxz_f2.c#L22) | The first free Z handle, or 0 |
-| `mwPlyFxGetLumiPrm` | `main` 00161BA0 | 28 | [draft](../../libraries/cri/sofdec/mwsfsfx_scan3.c#L44) | The luminance key of a movie's alpha: its two limits, and the key as 1 only when it is 1 |
-| `GetTimerSystemTime` | `main` 0011E4B0 | 31 | [draft](../../libraries/sony/libkernl/timer.c#L373) | Its name says: GetTimerSystemTime |
-| `sfxzmv_GetZfrmInf` | `main` 0017D730 | 32 | [draft](../../libraries/cri/sofdec/sfxz_scan2.c#L51) | The entry between tag and endtag in the depth frames' tag group, or none and size 0 when there is no group |
+| `mwPlyFxGetLumiPrm` | `main` 00161BA0 | 28 | [draft](../../libraries/cri/sofdec/mwsfsfx_scan3.c#L58) | The luminance key of a movie's alpha: its two limits, and the key as 1 only when it is 1 |
 | `memcpy` | `main` 00107AB8 | 44 | [libc_125660.c](../../libraries/open_source/newlib/libc_125660.c) | Its name says: memcpy |
-| `sfxcnv_CnvAlphFulYcc420mbToArgb8888mb` | `main` 0017B620 | 48 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L95) | The macroblock frame with alpha in its lower half, to macroblock ARGB8888 |
-| `sfxcnv_CnvOpeqYcc420plnToY84C44` | `main` 0017BCF0 | 51 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L179) | Converts planar YCC to Y84C44: a luma buffer and a chroma buffer |
-| `adxm_goto_svr_border` | `main` 0012A720 | 54 | [draft](../../libraries/cri/adx/adx_mps2_0_adxm_goto_svr_border.c#L49) | Its name says: adxm goto svr border |
-| `sfxcnv_CnvYcc420plnToYuv422` | `main` 0017BA58 | 59 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L135) | Converts a planar YCC frame to YUV422 |
-| `sfxcnv_CnvYcc420plnToArgb8888` | `main` 0017A928 | 60 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L28) | Converts a planar YCC frame to ARGB8888 |
-| `CFT_Ycc420mbToArgb8888mbUserTable` | `main` 0014F390 | 61 | [draft](../../libraries/cri/sofdec/cft.c#L649) | Macroblocks to ARGB8888 macroblocks (1024 bytes each) through a colour table |
-| `sfxcnv_CnvYcc420plnToRgb888` | `main` 0017C9D8 | 61 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L210) | Converts a planar YCC frame to RGB888 |
-| `sfxcnv_CnvAlphFulYcc420mbToArgb8888` | `main` 0017B020 | 63 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L61) | The macroblock frame with alpha in its lower half, to linear ARGB8888 |
-| `memmove` | `main` 00107B68 | 65 | [draft](../../libraries/open_source/newlib/newlib_2.c#L19) | Copies n bytes between areas that may overlap and returns dst |
-| `Sofdec_latch_first_picture_offset` | `main` 0016EEF0 | 66 | [draft](../../libraries/cri/sofdec/sfmpv_scan5.c#L291) | Records the start offset of the video: the time code of the current picture less the stream's start time |
-| `CFT_Ycc420mbToArgb8888UserTable` | `main` 0014F4A8 | 71 | [draft](../../libraries/cri/sofdec/cft.c#L670) | Macroblocks to an ARGB8888 line image through a colour table |
-| `_sceSifCmdIntrHdlr` | `main` 00116B48 | 82 | [draft](../../libraries/sony/libkernl/_sceSifCmdIntrHdlr.c#L56) | Its name says:  sceSifCmdIntrHdlr |
-| `InitTLB32MB` | `main` 0011CD90 | 125 | [draft](../../libraries/sony/libkernl/tlbfunc_8.c#L43) | Its name says: InitTLB32MB |
-| `func_001840A8` | `main` 001840A8 | 157 | [draft](../../libraries/sony/not_identified/func_002B8260_f2.c#L28) | Called by func\_00184320. Calls strcmp, strlen, func\_00182B88 |
-| `func_00184A48` | `main` 00184A48 | 307 | [draft](../../libraries/sony/libmc2/libmc2_own_f2.c#L1043) | Puts entry into the first unused place among a directory's entries (after the first skip of them), adding a cluster to the directory when it is full, and raises the count of its parent's entry; ... |
-
-## Libraries: online lobby
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `sceNetcnfifDataInit` | `netwk` 005C6818 | 29 | [func_001A7420.c](../../libraries/sony/libkernl/copy_in_netwk/func_001A7420.c) | Its name says: sceNetcnfifDataInit |
-| `shift_temp` | `netwk` 0059A090 | 68 | [draft](../../libraries/access/ask_kana_kanji/ime_nm.c#L1272) | Moves a record out of the temporary page that is being replaced into the new page's free space |
-| `set_synref` | `netwk` 00596E90 | 71 | [draft](../../libraries/access/ask_kana_kanji/synref.c#L21) | Collects the dictionary record's entries into the reference list, without repeats and at most 32, keeping the longest reading length in \*longest |
-| `func_0059BD30` | `netwk` 00596A60 | 124 | [draft](../../libraries/access/ask_kana_kanji/synonym.c#L54) | Fills result with the synonyms of the first len bytes of key: 1 when there are some, 0 when there are none, 2 on a read error and -3 with no dictionary |
-| `setu_end` | `netwk` 005966F0 | 131 | [draft](../../libraries/access/ask_kana_kanji/imef.c#L635) | MH1's setu\_end: a character code (a0) is tested against lists of codes, with the kind byte flag deciding the answer |
-| `inflate_trees_dynamic` | `netwk` 005BBEF0 | 133 | [draft](../../libraries/open_source/zlib/inflate.c#L762) | inflate\_trees\_dynamic: the literal/length and distance trees of a dynamic block |
-| `func_0059A980` | `netwk` 005956B0 | 182 | [draft](../../libraries/access/ask_kana_kanji/kana_reset.c#L96) | Clears the engine's state, work buffers and dictionary tables before it is set up |
-| `sceNetcnfifLoadEntryAuto` | `netwk` 005C5B80 | 241 | [draft](../../libraries/sony/libnetcnfif/copy_in_netwk/sceNetcnfifLoadEntryAuto.c#L31) | Its name says: sceNetcnfifLoadEntryAuto |
-| `huft_build` | `netwk` 005BB8B0 | 329 | [inflate.c](../../libraries/open_source/zlib/inflate.c) | Its name says: huft build |
-| `func_0059FDA0` | `netwk` 0059AAD0 | 332 | [ime_nm.c](../../libraries/access/ask_kana_kanji/ime_nm.c) | Called by henkan. Calls is\_num, is\_alpha, is\_alphanum |
+| `memmove` | `main` 00107B68 | 65 | [draft](../../libraries/open_source/newlib/newlib_2.c#L23) | Copies n bytes between areas that may overlap and returns dst |
+| `Sofdec_latch_first_picture_offset` | `main` 0016EEF0 | 66 | [draft](../../libraries/cri/sofdec/sfmpv_scan5.c#L300) | Records the start offset of the video: the time code of the current picture less the stream's start time |
+| `func_001840A8` | `main` 001840A8 | 157 | [draft](../../libraries/sony/not_identified/func_002B8260_f2.c#L35) | Called by func\_00184320. Calls strcmp, strlen, func\_00182B88 |
 
 ## Libraries: secure web library
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `parsei` | `nethttp` 006B73F0 | 310 | [draft](../../libraries/sony/libhttp/scehttpauth.c#L616) | Parses the parameters of an Authentication-Info header (nextnonce, cnonce, rspauth, qop, nc) |
-| `SHA1_Update` | `nethttp` 006F3F18 | 369 | [draft](../../libraries/rsa/sslc/crypto/sha/sha1dgst.c#L145) | Adds len bytes of data to the hash: fills the partial block first, hashes each whole 64-byte block through c->block, and keeps the rest for later |
-| `read_response` | `nethttp` 006B0D88 | 974 | [draft](../../libraries/sony/libhttp/scehttp.c#L687) | Reads the response: the status line and headers, Connection and Keep-Alive, then the body with a known length, up to the close, or chunked (handing each chunk to chunk\_cb) |
+| `parsei` | `nethttp` 006B73F0 | 310 | [draft](../../libraries/sony/libhttp/scehttpauth.c#L625) | Parses the parameters of an Authentication-Info header (nextnonce, cnonce, rspauth, qop, nc) |
 
 Made by `tools/todo.py`.

@@ -2,6 +2,7 @@
 /* Enemy type 30, not identified. */
 
 #include "common.h"
+#include "world_state.h"
 #include "enemy_knock.h"
 #include "ver.h"
 #include "actord.h"
@@ -269,7 +270,7 @@ void Enemy30_HideInFlaggedRooms(ActorD *a) {
     if (room < SCENARIO_SHOWDOWN_1 || room > SCENARIO_SHOWDOWN_3) {
         return;
     }
-    if (FlagTest(gEventFlags, gOptions.room)) {
+    if (FlagTest(gWorldState.flagBanks[6], gOptions.room)) {
         a->visible = 0;
     }
 }

@@ -3,6 +3,7 @@
    player, enemy routes between rooms, two waiting screens, effects and loading. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "object.h"
 #include "item.h"
@@ -45,7 +46,7 @@ void wait_for_player_action_d7_d8_then_link(Thing *t) {
             return;
         }
     }
-    if (gEventFlags[0] & 0x8000000) {
+    if (gWorldState.flagBanks[6][0] & 0x8000000) {
         t->act[0] = 2;
         t->act[1] = 1;
         t->act[2] = 0;

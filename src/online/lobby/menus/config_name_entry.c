@@ -60,7 +60,7 @@ s32 ConfigName_RunEditor(NameEditor *w, s32 page) {
         SoftKeyboard_set(1, 0, 0x10, gLoginUsers.names[w->slot]);
         break;
     case 2:
-        answer = SoftKeyboard_move(gLoginUsers.names[w->slot], gNetPad[0], D_0062DCD8[0] | D_0062DCE0[0]);
+        answer = SoftKeyboard_move(gLoginUsers.names[w->slot], gNetPad[0], gNetPadPressed[0] | gNetPadRepeat[0]);
         switch (answer) {
         case 0:
             break;

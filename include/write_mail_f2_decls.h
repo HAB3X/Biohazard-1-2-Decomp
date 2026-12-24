@@ -5,7 +5,7 @@
 #include "common.h"
 
 extern u8 D_005FE670[];
-extern u8 f2_D_005FE6A0[];
+extern u8 gRecipientDialog[];
 void FriendCheck_Reset(void);
 
 #endif

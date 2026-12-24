@@ -16,6 +16,7 @@
 #include "cri/string_2.h"
 #include "netwk_f2_screens.h"
 #include "bars_menu_and_pointer_externs.h"
+#include "netwk_ver.h"
 
 u32 strlen(const char *);
 s32 SoftKeyboard_move(u8 *, s32, s32);
@@ -290,7 +291,7 @@ char *Browser_RunKeyboard(void) {
     s8 r;
 
     set_font_glyph_sizes(0x16, 0x16);
-    r = SoftKeyboard_move((u8 *)gBrowserWork->kbdText, D_003064D8[0], (s16)(gCtrl[0] % 0xFFFF));
+    r = SoftKeyboard_move((u8 *)gBrowserWork->kbdText, gCtrlCur[0], (s16)(gCtrl[0] % 0xFFFF));
     switch (r) {
     case 1:
         SoftKeyboard_exit();
@@ -418,6 +419,207 @@ void DlgPointer_Update(BrowserObj *obj) {
 
 /* Draws layer 6's objects: the dialog box.
    File 1 JP/US + File 2 only. */
+#define PAGE_OBJ(i) ((BrowserObj *)gBrowserWork->pageObj[i])
+/* object i again, through the address of its slot taken as a number (see DlgPointer_Draw's match: note) */
+#define PAGE_OBJ_BY_SLOT(i) (*(BrowserObj **)((u32)&gBrowserWork->pageObj[i]))
+#define POINTER_GLOW_STEP BY_GAME(15, 40)   /* how fast the frame's glow pulses (File 2's is faster) */
+/* Draws the pointer, or the focus. Nothing on a plain page, nor while the browser's first page is requested, parsed
+   or fading in. Without a free pointer the focused object's frame pulses. With one, the pointer is tested against
+   the page's links and form fields: the one under it is framed and becomes the focus, and the pointer is drawn
+   active.
+   match: between the x test and the width test the object is read again through the address of its slot, taken as
+   a number, into `target`, and the width test spells that read out once more (the compiler joins the two); the
+   height is read through `target`, x and y through the plain list. The original works this one address out apart
+   from the list's other reads (lui/ori, then a load at offset 0), as it does in Page_Click and Page_PointAt, which
+   have the same form. The glow's step is 40 in File 2.
+   File 1 JP/US + File 2 only. */
+// src: MH2 src/lobby/browser_dialogs.c DlgPointer_Draw (mh2-decomp, CC0), with Outbreak's status bar test
+void DlgPointer_Draw(BrowserObj *obj) {
+    u16 i;
+    s8 onTarget;
+    s32 color;
+    f32 x;
+    f32 y;
+    f32 pointerX;
+    f32 pointerY;
+    BrowserObj *target;
+
+    switch (obj->state) {
+    case BOBJ_STATE_HIDDEN:
+        return;
+    case BOBJ_STATE_SHOWN:
+        break;
+    case BOBJ_STATE_FREE:
+        PageObj_Free(obj);
+        gBrowserWork->freedObjs++;
+        return;
+    }
+    if (gBrowserState->plain != 0) {
+        return;
+    }
+    if (gBrowserState->initMode != 0) {
+        switch (gBrowserState->page) {
+        case PAGE_LOAD_REQUESTED:
+        case PAGE_LOAD_PARSING:
+            return;
+        }
+        if (gBrowserState->fade != 0) {
+            return;
+        }
+    }
+    if ((gBrowserState->style & PAGE_STYLE_POINTER) == 0) {
+        if (gBrowserWork->focus == 0) {
+            gBrowserSub->cursorX = gBrowserState->marginLeft * 2;
+            gBrowserSub->cursorY = 414;
+        } else {
+            if ((s8)gBrowserWork->cursorOnLink != 0) {
+                obj->blink = 0;
+                gBrowserWork->cursorOnLink = 0;
+            }
+            if (obj->blink <= 0) {
+                obj->glow = POINTER_GLOW_STEP;
+            }
+            if (obj->blink >= 255) {
+                obj->glow = -POINTER_GLOW_STEP;
+            }
+            obj->blink += obj->glow;
+            if (gBrowserWork->dlgBoxKind != BDLG_KIND_NONE) {
+                return;
+            }
+            Page_DrawFocus(obj);
+        }
+        return;
+    }
+    switch (gBrowserWork->dlgStatusState) {
+    case BDLG_STATUS_TARGET:
+        onTarget = 1;
+        break;
+    default:
+        onTarget = 0;
+        break;
+    }
+    if (gBrowserSub->cursorX > gBrowserState->marginLeft + PAGE_VIEW_W) {
+        onTarget = 0;
+    }
+    if (gBrowserSub->cursorY > gBrowserState->marginTop + PAGE_VIEW_H) {
+        onTarget = 0;
+    }
+    switch (gBrowserWork->dlgBoxKind) {
+    case BDLG_KIND_NONE:
+    case BDLG_KIND_LOADING:
+        if (gBrowserWork->dlgMenuState == BDLG_MENU_HIDDEN && PAGE_OBJ(gBrowserSub->activeObj) != NULL
+            && PAGE_OBJ(gBrowserSub->activeObj)->kind != PAGE_OBJ_SELECT
+) {
+            if ((gBrowserState->style & PAGE_STYLE_STATUS_BAR) >> 2) {
+                if (!(gBrowserSub->cursorY < 412 - gBrowserState->marginBottom)) {
+                    break;
+                }
+            } else if (!(gBrowserSub->cursorY < 432 - gBrowserState->marginBottom)) {
+                break;
+            }
+            for (i = 0; i < PAGE_OBJ_COUNT; i++) {
+                if (PAGE_OBJ(i) == NULL) {
+                    break;
+                }
+                if (!PAGE_OBJ(i)->active) {
+                    continue;
+                }
+                switch (PAGE_OBJ(i)->kind) {
+                case PAGE_OBJ_STRUCK:
+                case PAGE_OBJ_UNDERLINED:
+                    if ((u8)*PAGE_OBJ(i)->s1 == 0) {
+                        continue;
+                    }
+                    goto check;
+                case PAGE_OBJ_IMAGE:
+                    if (PAGE_OBJ(i)->active == PAGE_IMG_MAP) {
+                        goto check;
+                    }
+                    if (PAGE_OBJ(i)->active != PAGE_IMG_INPUT) {
+                        continue;
+                    }
+                case PAGE_OBJ_LINK:
+                case PAGE_OBJ_TEXT_INPUT:
+                case PAGE_OBJ_PASSWORD:
+                case PAGE_OBJ_SELECT:
+                case PAGE_OBJ_SUBMIT:
+                case PAGE_OBJ_RESET:
+                case PAGE_OBJ_BUTTON:
+                case PAGE_OBJ_RADIO:
+                case PAGE_OBJ_CHECKBOX:
+                check:
+                    x = PAGE_OBJ(i)->x - (f32)gBrowserState->x;
+                    pointerX = gBrowserSub->cursorX;
+                    if (pointerX < x) {
+                        continue;
+                    }
+                    target = PAGE_OBJ_BY_SLOT(i);
+                    if (!(pointerX <= PAGE_OBJ_BY_SLOT(i)->w + x)) {
+                        continue;
+                    }
+                    y = PAGE_OBJ(i)->y - (f32)gBrowserState->y;
+                    pointerY = gBrowserSub->cursorY;
+                    if (pointerY <= y) {
+                        continue;
+                    }
+                    if (!(pointerY < target->h + y)) {
+                        continue;
+                    }
+                    if ((s8)gBrowserWork->cursorOnLink != 0) {
+                        obj->blink = 0;
+                        gBrowserWork->cursorOnLink = 0;
+                    }
+                    if (obj->blink <= 0) {
+                        obj->glow = POINTER_GLOW_STEP;
+                    }
+                    if (obj->blink >= 255) {
+                        obj->glow = -POINTER_GLOW_STEP;
+                    }
+                    obj->blink += obj->glow;
+                    color = obj->glow > 0 ? 0xFF808080 : 0xFF0A0A0A;
+                    Page_DrawFrame(color, 3, PAGE_OBJ(i)->x - (f32)gBrowserState->x - 2.0f,
+                                   PAGE_OBJ(i)->y - (f32)gBrowserState->y - 2.0f,
+                                   2.0f + (PAGE_OBJ(i)->x + PAGE_OBJ(i)->w - (f32)gBrowserState->x),
+                                   2.0f + (PAGE_OBJ(i)->y + PAGE_OBJ(i)->h - (f32)gBrowserState->y));
+                    if (PAGE_OBJ(i)->kind == PAGE_OBJ_LINK) {
+                        if (PAGE_OBJ(i - 1) != NULL && PAGE_OBJ(i - 1)->active &&
+                            strcmp(PAGE_OBJ(i - 1)->s1, PAGE_OBJ(i)->s1) == 0) {
+                            Page_DrawFrame(color, 3, PAGE_OBJ(i - 1)->x - (f32)gBrowserState->x - 2.0f,
+                                           PAGE_OBJ(i - 1)->y - (f32)gBrowserState->y - 2.0f,
+                                           2.0f + (PAGE_OBJ(i - 1)->x + PAGE_OBJ(i - 1)->w - (f32)gBrowserState->x),
+                                           2.0f + (PAGE_OBJ(i - 1)->y + PAGE_OBJ(i - 1)->h - (f32)gBrowserState->y));
+                        }
+                        if (PAGE_OBJ(i + 1) != NULL && PAGE_OBJ(i + 1)->active &&
+                            strcmp(PAGE_OBJ(i + 1)->s1, PAGE_OBJ(i)->s1) == 0) {
+                            Page_DrawFrame(color, 3, PAGE_OBJ(i + 1)->x - (f32)gBrowserState->x - 2.0f,
+                                           PAGE_OBJ(i + 1)->y - (f32)gBrowserState->y - 2.0f,
+                                           2.0f + (PAGE_OBJ(i + 1)->x + PAGE_OBJ(i + 1)->w - (f32)gBrowserState->x),
+                                           2.0f + (PAGE_OBJ(i + 1)->y + PAGE_OBJ(i + 1)->h - (f32)gBrowserState->y));
+                        }
+                    }
+                    onTarget = 1;
+                    gBrowserWork->focus = i;
+                    goto done;
+                default:
+                    continue;
+                }
+            }
+        }
+        break;
+    }
+done:
+    switch (onTarget) {
+    case 0:
+        Page_DrawMark(PAGE_WIDGET_POINTER, gBrowserSub->cursorX, gBrowserSub->cursorY);
+        break;
+    case 1:
+        Page_DrawMark(PAGE_WIDGET_POINTER_ACTIVE, gBrowserSub->cursorX, gBrowserSub->cursorY);
+        break;
+    }
+}
+
+/* Draws the dialog box's layer of page objects.
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x0072F660
 // src: MH1 0x005E54A0
 void BsDialogTrans(void) {
@@ -478,9 +680,9 @@ void DlgInput_Draw(BrowserObj *obj) {
         gBrowserWork->freedObjs++;
         return;
     }
-    func_001B5F00(1);
+    Font_SetHalfType(1);
     text = Browser_RunKeyboard();
-    func_001B5F20();
+    Font_EndText();
     if (text == NULL) {
         return;
     }

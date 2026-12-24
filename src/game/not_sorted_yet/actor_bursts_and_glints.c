@@ -110,7 +110,7 @@ void Zone_RunPeriodicEffect(ZoneTask *t) {
 
         /* match: read through the address, so the count is reloaded each pass */
         for (i = 0; i < *(u8 *)&D_0048AEA9; i++) {
-            if (*(u16 *)((u8 *)&D_0048AC10 + 0x12F6 + i * 2) == (z->unk52 & 0x1FFF)) {
+            if (gWorldState.files[i] == (z->unk52 & 0x1FFF)) {
                 t->state = 3;
             }
         }

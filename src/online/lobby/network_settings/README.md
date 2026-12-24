@@ -40,6 +40,12 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 **File 2 only.**
 
+### [net_name_display.c](net_name_display.c)
+
+| Function | What it does |
+|---|---|
+| `Net_disp_net_name` | Net_disp_net_name: Capcom's network common code, display network name |
+
 ### [network_front_end.c](network_front_end.c)
 
 | Function | What it does |

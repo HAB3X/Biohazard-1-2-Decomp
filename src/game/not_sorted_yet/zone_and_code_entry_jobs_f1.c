@@ -3,6 +3,7 @@
    code_entry_menus_f1.c), what touching a door or pick-up does, and a job that gives a player an event. */
 
 #include "common.h"
+#include "world_state.h"
 #include "thing.h"
 #include "gamedecl.h"
 #include "item.h"
@@ -102,7 +103,7 @@ void Job_GiveEventToPlayer(Job *j) {
     u32 bit;
     DrawObjFull *p;
 
-    if (gEventFlags[2] & 0x8000) {
+    if (gWorldState.flagBanks[6][2] & 0x8000) {
         Job_Clear(j);
         return;
     }
@@ -113,7 +114,7 @@ void Job_GiveEventToPlayer(Job *j) {
             PlayerFlag_Put(0x85, 1, 0);
             bit = j->args[2];
             who = 1;
-            D_0048ACD0[bit >> 5] |= 1 << (bit & 0x1F);
+            gWorldState.flagBanks[3][bit >> 5] |= 1 << (bit & 0x1F);
         }
     } else {
         for (i = 1; i < 3; i++) {
@@ -124,7 +125,7 @@ void Job_GiveEventToPlayer(Job *j) {
             for (k = 0; k < 5; k++) {
                 if (D_0023A880[k] == gPlayers[i].room) {
                     EvFlag_PutAsOurs(j->args[3], 1);
-                    ((u8 *)&D_0048AC10)[j->args[3] + 0xFD0] = i + 1;   /* per event flag: who set it + 1 */
+                    gWorldState.flagOwner[j->args[3]] = i + 1;
                     PlayerFlag_Put(j->args[4], 1, i);
                     PlayerFlag_Put(i + 0x85, 1, 0);
                     who = i + 1;

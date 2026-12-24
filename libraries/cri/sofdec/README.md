@@ -97,7 +97,7 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [SFTIM_InitTtu_f2.c](SFTIM_InitTtu_f2.c) | File 2 only | `SFTIM_InitTtu` |
 | [SUD_Init_f2.c](SUD_Init_f2.c) | File 2 only | `SUD_Init` |
 | [adx_rnaa_3.c](adx_rnaa_3.c) | Both games | `CFT_Ycc420plnToYcc422pix2UserTable` |
-| [cft.c](cft.c) | Both games | `CFT_Init`, `CFT_Finish`, `CFT_GetVersionStr`, `CFT_SetMaxAlpha`, `CFT_GetMaxAlpha` and 18 more |
+| [cft.c](cft.c) | Both games | `CFT_Init`, `CFT_Finish`, `CFT_GetVersionStr`, `CFT_SetMaxAlpha`, `CFT_GetMaxAlpha` and 20 more |
 | [cft_f2.c](cft_f2.c) | File 2 only | `CFT_GetVersionStr`, `CFT_GetMaxAlpha` |
 | [cri_msg_tables_f1.c](cri_msg_tables_f1.c) | File 1 only |  |
 | [cri_msg_tables_f2.c](cri_msg_tables_f2.c) | File 2 only |  |
@@ -184,6 +184,7 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [mwsfcre_0_mwsfcre_AllFree.c](mwsfcre_0_mwsfcre_AllFree.c) | Both games | `mwsfcre_AllFree` |
 | [mwsfcre_0_mwsfcre_AttachPicUsrBuf.c](mwsfcre_0_mwsfcre_AttachPicUsrBuf.c) | Both games | `mwsfcre_SetupInnerPicUsrBuf`, `mwsfcre_AttachPicUsrBuf` |
 | [mwsfcre_0_mwsfcre_OrgMalloc.c](mwsfcre_0_mwsfcre_OrgMalloc.c) | Both games | `mwsfcre_OrgMalloc` |
+| [mwsfcre_CalcWorkCtrl.c](mwsfcre_CalcWorkCtrl.c) | Both games | `mwsfcre_CalcWorkCtrl` |
 | [mwsfcre_scan.c](mwsfcre_scan.c) | Both games | `MWSFCRE_SetSupplySj`, `mwPlyAttachPicUsrBuf`, `mwsfcre_CreateSj`, `mwsfcre_InitMemMng`, `mwsfcre_MallocCompoWork` and 3 more |
 | [mwsfcre_scan2.c](mwsfcre_scan2.c) | Both games | `mwSfdDestroy` |
 | [mwsfcre_scan3.c](mwsfcre_scan3.c) | Both games | `mwsfcre_CalcWorkFrmBuf` |
@@ -517,7 +518,7 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [sftim_scan4.c](sftim_scan4.c) | Both games | `SFTIM_VbIn`, `SFD_SetUsrTimeFn`, `Sofdec_video_position_in_audio_rate`, `SFD_SetExtClockFn`, `sftim_Tc2TimeN` |
 | [sftim_scan5.c](sftim_scan5.c) | Both games | `sftim_AddHnVbIn`, `sftim_AddExtClock` |
 | [sftim_scan6.c](sftim_scan6.c) | Both games | `SFTIM_GetTime` |
-| [sfx.c](sfx.c) | Both games | `sfx_InitLibWork`, `sfx_InitHn`, `SFX_SetCnvTable`, `SFX_GetTagInf`, `SFX_GetTypeDivField` |
+| [sfx.c](sfx.c) | Both games | `sfx_InitLibWork`, `sfx_SearchFreeHn`, `sfx_InitHn`, `SFX_SetCnvTable`, `SFX_GetTagInf` and 1 more |
 | [sfx_f2.c](sfx_f2.c) | File 2 only | `SFX_GetTypeDivField` |
 | [sfx_0_SFXLIB_Error.c](sfx_0_SFXLIB_Error.c) | Both games | `SFXLIB_Error` |
 | [sfx_0_SFX_Finish.c](sfx_0_SFX_Finish.c) | Both games | `SFX_Finish` |
@@ -547,11 +548,11 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [sfx_cnv_f2.c](sfx_cnv_f2.c) | File 2 only | `SFX_CnvFrmZ32`, `SFX_CnvFrmZ16` |
 | [sfx_scan.c](sfx_scan.c) | Both games | `SFX_SetCcirFx`, `SFX_GetCcirFx`, `SFX_SetOutBufSize`, `SFX_GetOutBufSize`, `SFX_GetCnvTable` and 6 more |
 | [sfx_scan2.c](sfx_scan2.c) | Both games | `SFX_SetMaxAlpha` |
-| [sfxa.c](sfxa.c) | Both games | `SFXA_Init`, `SFXA_Finish`, `SFXA_Create`, `SFXA_MakeAlpLumiTbl`, `SFXA_IsNeedUpdateLumiTbl` and 2 more |
-| [sfxa_f2.c](sfxa_f2.c) | File 2 only |  |
+| [sfxa.c](sfxa.c) | Both games | `SFXA_Init`, `SFXA_Finish`, `SFXA_Create`, `SFXA_Destroy`, `SFXA_MakeAlpLumiTbl` and 3 more |
+| [sfxa_f2.c](sfxa_f2.c) | File 2 only | `sfxalp_SearchFreeHn` |
 | [sfxa_1.c](sfxa_1.c) | Both games | `SFX_CnvFrmARGB8888`, `SFXZ_Finish`, `SFX_CnvFrmYUV422`, `sfxcnv_CallYcc420plnToYuv422`, `sfxcnv_CallYcc420plnToArgb8888` and 2 more |
 | [sfxa_2.c](sfxa_2.c) | Both games | `SFXZ_Init` |
-| [sfxa_scan.c](sfxa_scan.c) | Both games | `sfxalp_InitLibWork`, `sfxalp_InitHn` |
+| [sfxa_scan.c](sfxa_scan.c) | Both games | `sfxalp_InitLibWork`, `sfxalp_SearchFreeHn`, `sfxalp_InitHn` |
 | [sfxalp_InitLibWork_f1.c](sfxalp_InitLibWork_f1.c) | File 1 only | `sfxalp_InitLibWork` |
 | [sfxalp_InitLibWork_f2.c](sfxalp_InitLibWork_f2.c) | File 2 only | `sfxalp_InitLibWork` |
 | [sfxcnv.c](sfxcnv.c) | Both games | `SFXCNV_MakeCcirFromY` |
@@ -559,11 +560,11 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [sfxcnv_convert.c](sfxcnv_convert.c) | Both games | `SFX_CnvFrmYUV420FromDivField` |
 | [sfxcnv_scan.c](sfxcnv_scan.c) | Both games | `sfxcnv_MakeAlpLumiTbl`, `sfxcnv_MakeAlp3Tbl` |
 | [sfxcnv_scan2.c](sfxcnv_scan2.c) | Both games | `sfxcnv_MakeTable`, `sfxcnv_IsNeedUpdateTbl`, `sfxcnv_MakeZ16Tbl`, `sfxcnv_MakeZ32Tbl`, `sfxcnv_IsCnvUpHalf` |
-| [sfxcnv_scan3.c](sfxcnv_scan3.c) | Both games | `sfxcnv_CnvFrmArgb8888mbToArgb8888`, `sfxcnv_CnvFrmArgb8888mbToArgb8888mb`, `sfxcnv_CnvFrmARGB8888`, `sfxcnv_CnvFrmYUV422`, `sfxcnv_CnvFrmRGB888` and 14 more |
-| [sfxz.c](sfxz.c) | Both games | `SFXZ_Create`, `SFXZ_SetTagInf`, `sfxzmv_SetTagGrp`, `SFXZ_GetTagInf`, `sfxzmv_MakeOrgZTbl` and 15 more |
-| [sfxz_f2.c](sfxz_f2.c) | File 2 only |  |
-| [sfxz_scan.c](sfxz_scan.c) | Both games | `sfxzmv_InitLibWork`, `sfxcnv_CnvFrmZcmn`, `sfxcnv_CnvFrmYcc420plnToZ`, `sfxcnv_CnvFrmArgb8888mbToZ` |
-| [sfxz_scan2.c](sfxz_scan2.c) | Both games | `SFXZ_GetZfrmRange` |
+| [sfxcnv_scan3.c](sfxcnv_scan3.c) | Both games | `sfxcnv_CnvFrmArgb8888mbToArgb8888`, `sfxcnv_CnvFrmArgb8888mbToArgb8888mb`, `sfxcnv_CnvFrmARGB8888`, `sfxcnv_CnvFrmYUV422`, `sfxcnv_CnvFrmRGB888` and 15 more |
+| [sfxz.c](sfxz.c) | Both games | `SFXZ_Create`, `SFXZ_Destroy`, `SFXZ_SetTagInf`, `sfxzmv_SetTagGrp`, `SFXZ_GetTagInf` and 16 more |
+| [sfxz_f2.c](sfxz_f2.c) | File 2 only | `sfxzmv_SearchFreeHn` |
+| [sfxz_scan.c](sfxz_scan.c) | Both games | `sfxzmv_InitLibWork`, `sfxzmv_SearchFreeHn`, `sfxcnv_CnvFrmZcmn`, `sfxcnv_CnvFrmYcc420plnToZ`, `sfxcnv_CnvFrmArgb8888mbToZ` |
+| [sfxz_scan2.c](sfxz_scan2.c) | Both games | `SFXZ_GetZfrmRange`, `sfxzmv_GetZfrmInf` |
 | [sfxz_scan3.c](sfxz_scan3.c) | Both games | `SFX_CnvFrmZ16`, `SFX_CnvFrmZ24`, `SFX_CnvFrmZ32` |
 | [sfxz_scan4.c](sfxz_scan4.c) | Both games | `sfxzmv_InitHn` |
 | [sfxzmv_InitLibWork_f1.c](sfxzmv_InitLibWork_f1.c) | File 1 only | `sfxzmv_InitLibWork` |

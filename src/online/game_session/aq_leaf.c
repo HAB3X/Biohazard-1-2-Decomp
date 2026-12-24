@@ -109,7 +109,7 @@ void apply_room_table_update(u8 *msg) {
     s32 n = (msg[1] - 6) / 5;
 
     for (i = 0; i < n; i++) {
-        u8 *e = D_00825810[p[0]];
+        u8 *e = gRoomPlayers[p[0]];
         e[0] = p[1];
         e[1] = p[2];
         e[2] = p[3];
@@ -130,7 +130,7 @@ s32 func_008214A0(s32 i) {
     if (r >= 0x80) {
         return 0;
     }
-    return (u8)i == D_00825810[r][0];
+    return (u8)i == gRoomPlayers[r][0];
 }
 
 /* Whether player i (0 to 3) is one of the four players listed for the current room.
@@ -147,7 +147,7 @@ s32 func_008214F0(s32 i) {
     if (r >= 0x80) {
         return 0;
     }
-    p = D_00825810[r];
+    p = gRoomPlayers[r];
     for (k = 0; k < 4; k++, p++) {
         if (*p == (u8)i) {
             return 1;
@@ -170,7 +170,7 @@ s32 func_00821590(s32 i) {
     if (i >= 0x80) {
         return -1;
     }
-    v = D_00825810[i][0];
+    v = gRoomPlayers[i][0];
     if (v == 0xFF) {
         return -1;
     }
@@ -219,7 +219,7 @@ void reset_aq_session_state(void) {
 
     memset(gAqState, 0, 0x60);
     memset(D_0023C278, 0, 8);
-    memset(D_00825810, 0xFF, 0x200);
+    memset(gRoomPlayers, 0xFF, 0x200);
     memset(D_00825610, 0xFF, 0x200);
     memset(D_00825410, 0xFF, 0x200);
     for (i = 0; i < 4; i++) {
@@ -249,19 +249,19 @@ s32 poll_session_up(void) {
         s->host = CngNetAQIsHost(gAqHandle);
         s->unk48 = read_vblank_counter();
         r = 1;
-        D_003065CA[1] = r;
+        gOptionsSessionReady[1] = r;
         gGamePlayerNo[0] = s->id;
         D_0048C029[0] = r;
     }
     return r;
 }
 
-/* Copies the room player table D_00825810 (128 rooms of four players) into its two copies: D_00825410, which joins
+/* Copies the room player table gRoomPlayers (128 rooms of four players) into its two copies: D_00825410, which joins
    and leaves change, and D_00825610, which holds what was last sent (send_room_table_changes sends the difference).
    File 1 JP/US + File 2 only. */
 void copy_room_table_to_snapshots(void) {
-    memcpy(D_00825610, D_00825810, 0x200);
-    memcpy(D_00825410, D_00825810, 0x200);
+    memcpy(D_00825610, gRoomPlayers, 0x200);
+    memcpy(D_00825410, gRoomPlayers, 0x200);
 }
 
 /* Fetches the next received command due by now from a sender's lists (the second list when bit 7 of mode is set);
@@ -306,16 +306,16 @@ s32 refresh_joined_player_flags(void) {
    File 1 JP/US + File 2 only. */
 void func_008229C0(void) {
     CngNetAQSessionExit(gAqHandle);
-    D_003065CA[0] = 0;
-    D_003065CA[1] = 0;
+    gOptionsSessionReady[0] = 0;
+    gOptionsSessionReady[1] = 0;
 }
 
 /* Leaves the online session and clears the session flags.
    File 1 JP/US + File 2 only. */
 void leave_online_session(void) {
     CngNetAQSessionExit_online(gAqHandle);
-    D_003065CA[0] = 0;
-    D_003065CA[1] = 0;
+    gOptionsSessionReady[0] = 0;
+    gOptionsSessionReady[1] = 0;
 }
 
 /* Sets the network device module up.
@@ -324,16 +324,16 @@ void configure_network_backend(void) {
     CngNetPS2ModuleBootInitialize(1, 11);
 }
 
-/* Sets the time D_0023C288, clamped to 0 .. 0x405F76F8 (which time it is has not been proven).
+/* Sets the time gSessionTime, clamped to 0 .. 0x405F76F8 (which time it is has not been proven).
    File 1 JP/US + File 2 only. */
 void set_session_time_clamped(s32 t) {
     s32 v;
 
-    /* match: D_0023C288 is a u32, so the s32 read back is not forwarded from t */
-    D_0023C288 = t;
-    v = D_0023C288;
+    /* match: gSessionTime is a u32, so the s32 read back is not forwarded from t */
+    gSessionTime = t;
+    v = gSessionTime;
     v = v < 0 ? 0 : v > 0x405F76F8 ? 0x405F76F8 : v;
-    D_0023C288 = v;
+    gSessionTime = v;
 }
 
 /* Copies the 0x800 bytes at D_008B4C40 to dst.
@@ -342,20 +342,20 @@ void func_00822DC0(void *dst) {
     memcpy(dst, D_008B4C40, 0x800);
 }
 
-/* Stores t in D_0023C284, at most 999,999,999 (it returns nothing; which value it is has not been proven).
+/* Stores t in gClampedTime, at most 999,999,999 (it returns nothing; which value it is has not been proven).
    File 1 JP/US + File 2 only. */
 void clamp_time_value(u32 t) {
     if (t > 999999999) {
         t = 999999999;
     }
-    D_0023C284 = t;
+    gClampedTime = t;
 }
 
-/* Returns the two stored times (D_0023C288, then D_0023C284).
+/* Returns the two stored times (gSessionTime, then gClampedTime).
    File 1 JP/US + File 2 only. */
 void get_stored_times(s32 *a, u32 *b) {
-    *a = D_0023C288;
-    *b = D_0023C284;
+    *a = gSessionTime;
+    *b = gClampedTime;
 }
 
 /* Counts over up to 0x80 entries of 16 bytes: 1 for each of kind 1 and the table D_00824640's value for each of
@@ -793,16 +793,16 @@ s32 MatchPlayer_GetState(s8 id) {
     return 0;
 }
 
-/* Stores v in D_0023C280 (only get_network_auxiliary_flag_byte reads it; what it is for is not proven).
+/* Stores v in gNetAuxFlag (only get_network_auxiliary_flag_byte reads it; what it is for is not proven).
    File 1 JP/US only. */
 void set_network_auxiliary_flag_byte(u8 v) {
-    D_0023C280 = v;
+    gNetAuxFlag = v;
 }
 
-/* The byte set_network_auxiliary_flag_byte stored in D_0023C280.
+/* The byte set_network_auxiliary_flag_byte stored in gNetAuxFlag.
    File 1 JP/US only. */
 u8 get_network_auxiliary_flag_byte(void) {
-    return D_0023C280;
+    return gNetAuxFlag;
 }
 
 /* Clears entry i of the 12-byte records at 0x4154 in gSystemSave.

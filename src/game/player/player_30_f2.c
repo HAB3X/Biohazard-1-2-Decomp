@@ -476,7 +476,7 @@ void func_005D9490(ActorD *a) {
         Actor_SetAction(a, 1, 0xB);
         return;
     }
-    if (gEnemySets[a->set].unk39 == 1 && a->pos[2] < (f32)0xD48) {
+    if (gEnemySets[a->set].scriptStep == 1 && a->pos[2] < (f32)0xD48) {
         Actor_SetAction(a, 1, 9);
     }
     if (a->act[0] == 1) {
@@ -867,7 +867,7 @@ void func_00630260(ActorD *a) {
     u8 slot = a->set;
     s16 left;
 
-    if (gEnemySets[slot].unk39 != 0) {
+    if (gEnemySets[slot].scriptStep != 0) {
         if (a->act[0] == 1) {
             if (a->act[1] == 9 || a->act[1] == 0xA) {
                 return;
@@ -1390,6 +1390,25 @@ void func_006FB020(Job *job) {
     }
     TimedText_ShowMode0((u16)job->args[2], 60);
     Job_Clear(job);
+}
+
+/* Job: ends at once for a computer partner; otherwise sets script counter 2 to the difficulty's entry of
+   D_0074EF10 (the first row offline, the second online), then ends.
+   File 2 only. */
+void func_006FB9F0(Job *j) {
+    Times16 t = D_0074EF10;
+    ActorD *p = &gPlayers[j->player];
+
+    if (p->unkBB4 != 0) {
+        Job_Clear(j);
+        return;
+    }
+    if (is_session_offline() == 1) {
+        gScriptCounters[2] = t.v[0][gGame.difficulty % 4];
+    } else {
+        gScriptCounters[2] = t.v[1][gGame.difficulty % 4];
+    }
+    Job_Clear(j);
 }
 
 /* Runs the handler for the actor's current substate.

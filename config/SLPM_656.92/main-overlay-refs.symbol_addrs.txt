@@ -23,6 +23,8 @@ func_00822180 = 0x007D41D0;         // (service_online_file_load)
 func_008229C0 = 0x007D4AC0;         // (func_001AEE30)
 // src: BEHAVIOUR body: flSqrt, 0 for 0
 Math_SafeSqrt = 0x003449C0;         // submain (compute_placed_sound_volume_pan) // type:func
+// src: BEHAVIOUR message.h MsgWork; File 2's Backdrop_UpdateColour reads .frames (0x3617E8)
+gMsgWork = 0x003617E0;            // game bss (Backdrop_UpdateColour)
 // src: BEHAVIOUR Material entries indexed by material id
 gMaterials = 0x004C4290;            // game bss (NodeBlocks_Reset, load_room_object_table, ...)
 func_005BB110 = 0x005BF7B0;         // game (clr_shell_work)
@@ -34,7 +36,8 @@ Effect_ReleaseMovie = 0x00344AD0;         // submain (func_001AE560)
 Movie_FreeGsMemory = 0x0034ACC0;         // submain (func_001AE560) // type:func
 D_5CD580 = 0x005CE690;     // game (func_001B6880)
 D_599570 = 0x00594050;     // game (func_001B68E0)
-D_0048AC10 = 0x0048FE70;   // submain bss (func_001AE6D0)
+// src: BEHAVIOUR the scenario's world state (include/world_state.h WorldState, one layout per game, sized 0x1254 / 0x1324): flag banks, claims, the players' places, room variants and states, the enemy groups' areas, types and models, who set each event flag, the files found; clear_two_scene_state_blocks clears it with gGame, the suspend save keeps its first 0xC0 bytes (layouts2)
+gWorldState = 0x0048FE70;   // submain bss (func_001AE6D0)
 func_00821950 = 0x007D3980;// single (func_001AF1C0)
 func_00821130 = 0x007D3170;// single (func_001AF1C0)
 func_00821400 = 0x007D3430;// netaq (func_001AF2C0)
@@ -165,5 +168,13 @@ Zombie_AppearAtDoorStart = 0x00684390; // type:func
 Zombie_AppearAtDoorWait = 0x006844B0; // type:func
 // src: BEHAVIOUR sets up a room's wall collision grid (game overlay); charload.c's load_room_collision_files calls it
 initialize_and_relocate_collision_grid = 0x005F1E20; // type:func
+RoomData_CopyThreeTables = 0x00563C90; // type:func
 // src: BEHAVIOUR sets up a room's floor grid (game overlay); charload.c's load_room_collision_files calls it
 initialize_and_relocate_floor_grid_b = 0x005F1F50; // type:func
+// src: BEHAVIOUR refresh_spk_spm_resource_tables marks a character without speech at +0xA34 (speech_2_f2.c fills it)
+gTalkWork = 0x0075FAC0;            // game overlay bss (the talk work)
+// src: BEHAVIOUR File 2's twins of File 1's speech loaders (game overlay: Script_LookupRoomTalkByte, Talk_ResetKeepTable,
+// Talk_RegisterPack in game.symbol_addrs.txt); refresh_spk_spm_resource_tables calls them
+lookup_scene_auxiliary_resource_index = 0x00692860; // type:func
+reset_scene_auxiliary_work_pools = 0x00692B90; // type:func
+bind_actor_or_common_spk_subtables = 0x006927D0; // type:func

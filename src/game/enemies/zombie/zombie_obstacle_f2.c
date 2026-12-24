@@ -3,6 +3,7 @@
 
 #include "thing.h"
 #include "common.h"
+#include "world_state.h"
 #include "zonerec.h"
 #include "reloc_record.h"
 #include "enemy_set_routes.h"
@@ -54,7 +55,6 @@ void Enemy_EnterAction(Thing *t, s32 act,
 void Enemy_StartAction1ByOnline(Thing *t);
 s32 Enemy_TurnYawLimited(Actor *t, s32 error, s32 step);
 extern Row60 D_0071A073[];
-extern Row60 gEnemySetsDead[];
 
 /* Where File 2 keeps the relocation try count. */
 typedef struct {
@@ -246,10 +246,10 @@ void Zombie_RespawnAtRoomPoint(Thing *t) {
     t->moveFlags |= 1;
     t->visible = 0;
     if (gEnemySetTimer[t->set] == 0xFF) {
-        r = (RelocRecord *)Epp_LookUpRespawnPoint(t->room, gRoomVariant[t->room],
+        r = (RelocRecord *)Epp_LookUpRespawnPoint(t->room, gWorldState.roomVariant[t->room],
                 t->params[9]);
         if (r != NULL) {
-            gEnemySetsDead[t->set].v = 0;
+            gEnemySets[t->set].dead = 0;
             D_0071A073[t->set].v = r->unk1;
             t->pos[0] = r->pos[0];
             t->pos[1] = r->pos[1];

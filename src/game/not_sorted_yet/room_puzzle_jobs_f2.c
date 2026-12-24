@@ -6,6 +6,7 @@
 #include "enums/difficulty.h"
 #include "game.h"
 #include "room_puzzle_jobs_f2.h"
+#include "world_state.h"
 
 /* Hides a room model, given by its number in the room.
    File 2 only. */
@@ -164,28 +165,28 @@ void Job_RunCountdownPuzzle(CountJob *j) {
         HIDE_MODEL(0x18);
         break;
     case 1:
-        if (D_0048AC10.w[1] & 4) {
+        if (gWorldState.flags[1] & 4) {
             j->step = 2;
             w->wait = 60;
             PlayerFlag_Put(0x22, 0, j->player);
             request_bank2_sound_remapped(0, 0x21);
             WATCH(4);
         }
-        if (D_0048AC10.w[1] & 8) {
+        if (gWorldState.flags[1] & 8) {
             j->step = 6;
             w->wait = 60;
             PlayerFlag_Put(0x23, 0, j->player);
             WATCH(4);
             Prompt_ShowMessage(0x18, 60);
         }
-        if ((D_0048AC10.w[1] & 0x10) || (D_0048AC10.w[0x11] & 0x10) || (D_0048AC10.w[0x21] & 0x10)) {
+        if ((gWorldState.flags[1] & 0x10) || (gWorldState.flags[0x11] & 0x10) || (gWorldState.flags[0x21] & 0x10)) {
             if (!(gEventFlags.w[1] & 0x8000) && w->firstHeld == 0) {
                 w->firstHeld = 1;
                 EvFlag_PutAsOurs(0x2F, 1);
                 if (!(gEventFlags.w[3] & 0x1000000)) {
                     request_bank2_sound_remapped(0, 0x23);
                 }
-                if (!(gEventFlags.w[3] & 0x1000000) && (D_0048AC10.w[2] & 0x40000000)) {
+                if (!(gEventFlags.w[3] & 0x1000000) && (gWorldState.flags[2] & 0x40000000)) {
                     EvFlag_PutAsOurs(0x78, 1);
                 }
             }
@@ -193,7 +194,7 @@ void Job_RunCountdownPuzzle(CountJob *j) {
             w->firstHeld = 0;
             EvFlag_PutAsOurs(0x2F, 0);
         }
-        if ((D_0048AC10.w[1] & 0x20) || (D_0048AC10.w[0x11] & 0x20) || (D_0048AC10.w[0x21] & 0x20)) {
+        if ((gWorldState.flags[1] & 0x20) || (gWorldState.flags[0x11] & 0x20) || (gWorldState.flags[0x21] & 0x20)) {
             if (!(gEventFlags.w[1] & 0x10000) && w->secondHeld == 0) {
                 w->secondHeld = 1;
                 EvFlag_PutAsOurs(0x30, 1);
@@ -261,7 +262,7 @@ void Job_RunCountdownPuzzle(CountJob *j) {
             } else {
                 j->step = 1;
                 STOP_WATCHING();
-                if (!(D_0048AC10.w[3] & 0x400)) {
+                if (!(gWorldState.flags[3] & 0x400)) {
                     Actor_QueueReaction(OUR_PLAYER, 0);
                 }
             }
@@ -294,7 +295,7 @@ void Job_RunCountdownPuzzle(CountJob *j) {
         SHOW_LAMPS();
         if (--w->wait == 0) {
             j->step = 1;
-            if (!(D_0048AC10.w[3] & 0x400)) {
+            if (!(gWorldState.flags[3] & 0x400)) {
                 STOP_WATCHING();
                 Actor_QueueReaction(OUR_PLAYER, 0);
             } else {
@@ -307,7 +308,7 @@ void Job_RunCountdownPuzzle(CountJob *j) {
     case 7:
         if (--w->wait == 0) {
             j->step = 1;
-            if (!(D_0048AC10.w[3] & 0x400)) {
+            if (!(gWorldState.flags[3] & 0x400)) {
                 STOP_WATCHING();
                 Actor_QueueReaction(OUR_PLAYER, 0);
             } else {

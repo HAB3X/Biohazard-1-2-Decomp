@@ -1,15 +1,13 @@
 // cc: ee-gcc2.9-991111 -O2
-/* FILE 1 JP/US ONLY | libraries > sony > netgui > func_002DAC60_f1.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > netgui > func_002DAC60.c */
 /* The netcnfif library's settings record at its defaults: field offsets and names from the library's own debug print
    (PES6's func_002DACD8, same library). Everything unset is zero, the "not given" values are -1 and 0xFF. */
 #include "http/types_5.h"
 
-extern void bzero(void *, s32);
+/* Old-style, returning int: the original's code treats bzero's result as an int (as an implicit declaration would),
+   though bzero itself returns nothing. Declared void, -1 and 0xFF swap registers (16 words differ). */
+int bzero();
 
-#ifdef NON_MATCHING   /* registers only: -1 and 0xFF are in v0 and v1, the original has them in v1 and v0. Also tried
-   the record as a struct with int and unsigned char members (16 words), other gcc builds and flags, 150 random store
-   orders (14 at best). ng-rest (23 Dec): the constants spelt 255, (u8)-1, (unsigned char)-1, 0xFFFFFFFF, ~0, and
-   each store moved to the front or the end, or 0x1328/0x1318/0x1324 first in all orders: 16 aligned every time. */
 void sceNetcnfifDataInit(s8 *o) {
     bzero(o, 0x1340);
     *(s32 *)(o + 0x1300) = -1;
@@ -29,4 +27,3 @@ void sceNetcnfifDataInit(s8 *o) {
     *(u8 *)(o + 0x1327) = 0xFF;
     *(u8 *)(o + 0x1328) = 0xFF;
 }
-#endif

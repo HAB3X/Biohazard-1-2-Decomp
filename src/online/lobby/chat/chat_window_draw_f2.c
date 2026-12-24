@@ -48,7 +48,7 @@ void ChatWindow_DrawRowsF2(s32 mode) {
         rows = 11;
         break;
     }
-    if (D_0062E777[0] != 0) {
+    if (gChatFocus[0] != 0) {
         keys = List_ReadUpKey();
         if (keys) {
             for (n = 0; n < keys; n++) {

@@ -10,7 +10,7 @@ s32 flReloadTexture(s32 n, s32 *handles);
 /* A menu's per-frame step: state gCollectionMenuState[0] 0 runs dispatch_collection_state on it, 1 advances c[1]. */
 extern u8 gCollectionMenuState[];
 void clear_message_queue(void);
-extern u32 D_00305E54[][8]; /* gSystemSave.seen */
+extern u32 gSystemSaveSeen[][8]; /* gSystemSave.seen */
 extern RecordLine D_005A4080[];
 extern MenuPos D_0055A5A0[];
 extern MenuText D_0055A660[];   /* the record page's boxes: 20, the five tabs lit, 10 more, the scroll bar's piece */
@@ -58,7 +58,7 @@ extern char D_005615C0[];
 /* Bit `bit` of player who's (-1: the first) two 256-bit sets. */
 extern u32 D_00305DF4[][8];
 extern s32 gMenuPadRepeat[]; /* buttons repeating */
-extern u16 D_0055B2F0[]; /* per list: its entries */
+extern u16 gCollectionListSizes[]; /* per list: its entries */
 extern RecordPage D_005A4082[];
 void configure_stream_channel_level_ramp(s32 a, s32 b, s32 c);
 /* A white box at D_0055FBC0[k] that shrinks to its centre as f closes (a quarter of its width per hold
@@ -78,5 +78,15 @@ void clear_voice_archive_slot_bytes(void);
 extern RecordList D_005A40C2[];
 extern RecordGroup D_005A40C0[];
 extern u8 D_0055FBA0[2][5][2]; /* dim and lit tabs */
+
+/* A record's place in the second list's groups (0xA bytes): its group and the lines it adds. */
+typedef struct {
+    s16 group;              /* 0x0 */
+    s16 n;                  /* 0x2 */
+    s16 line[3];            /* 0x4 */
+} RecordPlace;
+extern u16 D_0055B2F4[];
+extern RecordEntry D_0055BA50[59];      /* record_tables_f1.c */
+extern RecordPlace D_0055C550[59];
 
 #endif

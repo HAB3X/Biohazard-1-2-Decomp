@@ -701,7 +701,7 @@ s32 load_png_texture(u8 *data, s32 size, s32 mode, u16 *w, u16 *h) {
     flPS2CreateTextureHandle(handle, mode);
 #ifdef VERSION_F2
     if (gPng.pixelBits == 8) {
-        pal = upload_png_palette_with_clut_swizzle_and_binary_transparency(mode);
+        pal = Png_CreatePalette(mode);
         if (pal == 0) {
             inflateEnd(&gPng.zs);
             _png_free_all();
@@ -715,7 +715,7 @@ s32 load_png_texture(u8 *data, s32 size, s32 mode, u16 *w, u16 *h) {
     _png_free_all();
 #else
     if (t->mode != 4 && gPng.pixelBits == 8) {
-        handle |= upload_png_palette_with_clut_swizzle_and_binary_transparency(mode);
+        handle |= Png_CreatePalette(mode);
     }
     inflateEnd(&gPng.zs);
     _png_free_all();
@@ -911,6 +911,68 @@ u32 upload_bmp_palette_to_clut(s32 mode, u8 *bmp) {
 #endif
     return handle;
 }
+
+#pragma push
+#pragma optimization_level 4
+/* The palette of an 8-bit PNG as a palette handle: 256 colours in the GS's CLUT order, transparent where the tRNS
+   chunk says so.
+   match: built at optimization level 4 (the masked colour number is shared between the loop test and the body).
+   File 1 JP/US + File 2 only. */
+// src: MH2 src/lobby/image_decode.c Png_CreatePalette (mh2-decomp, CC0)
+u32 Png_CreatePalette(s32 mode) {
+    Image img;
+    u32 handle;
+    TexRec *t;
+    u8 *pal;
+    u8 *src;
+    u8 *p;
+    u16 i;
+
+    handle = Pal_FindFree();
+    if (handle == 0) {
+        return handle;
+    }
+    t = &gPalRecs[((handle & 0xFFFF0000) >> 16) - 1];
+    img.flags = 0;
+    img.bpp = 4;
+    IMAGE_RGBA8888(&img);
+    IMAGE_GS_ORDER_32(&img);
+    img.width = 0x100;
+    img.height = 1;
+    img.pitch = img.bpp * img.width;
+    Pal_SetupRec(&img, handle, mode);
+    t->mem = flPS2GetSystemMemoryHandle(t->size, 2);
+#ifdef VERSION_F2
+    if (t->mem == NULL) {
+        flReleasePaletteHandle_NOWAITDMA((handle & 0xFFFF0000) >> 16);
+        return 0;
+    }
+#endif
+    pal = Mem_GetAddr(t->mem);
+    src = gPng.palette;
+    for (i = 0; i < gPng.paletteCount; i++) {
+        p = pal + (u16)((u16)((i & 0xE0) + gClutOrder[i & 0x1F]) * 4);
+        p[0] = src[0];
+        p[1] = src[1];
+        p[2] = src[2];
+        src += 3;
+        if (gPng.hasTrns) {
+            if (i < gPng.trnsCount && gPng.trns[i] != 0xFF) {
+                p[3] = 0;
+            } else {
+                p[3] = 0x80;
+            }
+        } else {
+            p[3] = 0x80;
+        }
+    }
+    Pal_Upload(handle, mode);
+#ifndef VERSION_F2
+    Mem_Free(t->mem);
+#endif
+    return handle;
+}
+#pragma pop
 
 /* Makes a texture (and, for an 8-bit picture, a palette) from a BMP picture and returns its handle: -1 when none is
    free or the picture cannot be used, -2 when it is not a BMP, -3 when there is no texture information.

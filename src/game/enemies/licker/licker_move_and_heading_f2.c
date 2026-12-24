@@ -3,6 +3,7 @@
    movement, snapping onto its surface, hiding in some rooms and finding which way it faces. */
 
 #include "common.h"
+#include "world_state.h"
 #include "thing.h"
 #include "gamedecl.h"
 #include "options.h"
@@ -327,7 +328,7 @@ void Licker_HideInFlaggedRooms(Thing *t) {
     if (room < SCENARIO_SHOWDOWN_1 || room > SCENARIO_SHOWDOWN_3) {
         return;
     }
-    if (FlagTest(gEventFlags, gOptions.room)) {
+    if (FlagTest(gWorldState.flagBanks[6], gOptions.room)) {
         t->visible = 0;
     }
 }
@@ -341,7 +342,7 @@ s16 Licker_GetFacingAngle(Thing *t) {
 
     switch (t->posture) {
     case 2:
-        flvecRotY((f32 *)&dir, D_2491B4 * (s32)(u16)t->rot[1] / 65536.0f);
+        flvecRotY((f32 *)&dir, kWheelTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
         flQuatCnv(((Licker *)t)->tilt, (f32 *)&mat);
         flvecApplyMat33_2((f32 *)&dir, (f32 *)&mat);
         return Geom_HeadingTo((f32 *)&target, (f32 *)&dir);

@@ -122,7 +122,7 @@ void PlazaList_TakeAnswer(NetResult res) {
         if (res.val == 0) {
             Cnet_GetPlazaCountF2(D_0062D87A);
             for (i = 0; i < D_0062D87A[0]; i++) {
-                plaza = &D_0062CAE0[i];
+                plaza = &gPlazaInfo[i];
                 plaza->number = i + 1;
                 cnLBS_Get_PlazaStatus((u16)(i + 1), &plaza->status);
                 Lobby_ReadPlazaJoinedUsers(i + 1, &plaza->joined);
@@ -152,7 +152,7 @@ void PlazaList_TakeEntryAnswer(NetResult res) {
             gNetFrontStep2[0] = 6;
             gNetFrontStep3[0] = 0;
             gNetFrontStep4[0] = 0;
-            D_0062E242[0] = 0;
+            gNetFrontSubStep[0] = 0;
             cnLBS_Get_ServerMessage(gNetFrontServerMessage);
         }
     }
@@ -215,7 +215,7 @@ void PlazaScreen_Open(void) {
    File 2 only. */
 void PlazaExplain_Draw(NetWidget *w) {
     w->pic = 0x136;
-    draw_tagged_text_default_font(40.0f, 350.0f, 0.0f, D_0062CAE0[gLobbySelection.m.unk7].explain);
+    draw_tagged_text_default_font(40.0f, 350.0f, 0.0f, gPlazaInfo[gLobbySelection.m.unk7].explain);
 }
 
 /* Puts the plaza list back to its first step.

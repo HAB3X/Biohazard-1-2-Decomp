@@ -6,7 +6,6 @@
 #include "gamedecl.h"
 #include "enemy.h"
 extern DrawObjFull *gEnemyList;
-#define D_00490102 (*(u8 *)0x490102)
 s8 Camera_IsPointInRangeLongReach(f32 *pos, s8 range, s32 alive);
 
 /* Draws the room's enemies: runs the draw function of each active, visible one that is not off screen, and notes
@@ -20,7 +19,7 @@ void Enemies_DrawAll(void) {
         defs = gThingKinds[o->kind].defs;
         if (o->active != 0 && o->visible != 0
             && Camera_IsPointInRangeLongReach(o->pos, defs[o->form].unkC, o->hp > 0) == 0
-            && D_00490102 == 0) {
+            && gWorldState.cameraSwitch[2] == 0) {
             o->draw(o);
             o->drawn = 1;
         } else {

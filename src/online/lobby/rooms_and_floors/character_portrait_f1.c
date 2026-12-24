@@ -40,7 +40,7 @@ s32 CharSelect_Step(void) {
 
     w = D_003065FC[0];
     w->held = gMenuPadHeld[0];
-    w->pressed = gMenuPad[0];
+    w->pressed = gMenuPad.pressed;
     w->nav = gMenuPadRepeat[0] | w->pressed;
     switch (w->state) {
     case 0:

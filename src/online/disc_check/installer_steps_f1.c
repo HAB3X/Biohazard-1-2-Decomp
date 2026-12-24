@@ -52,7 +52,9 @@ s32 func_00743E10(s8 *step, s32 arg1, void *arg2, void *arg3, s32 limit) {
 }
 
 #ifdef NON_MATCHING /* func_00743F50: as File 2's func_006AF1D0: the game loads the unset handle from its stack slot;
-   only a volatile local kept the read */
+   only a volatile local kept the read. 2026-12-24: File 2's twin now matches with the local read through a cast of
+   its own address (`*(s32 *)&handle`, lead ruling); this one cannot be compared, because no File 1 program in the
+   tree holds 0x00743F50 (it is called by address), so it stays a draft. */
 /* The same steps with func_00734698 and func_00734FD8.
    @bug: step 11 passes `handle`, which nothing sets.
    File 1 JP/US only. */

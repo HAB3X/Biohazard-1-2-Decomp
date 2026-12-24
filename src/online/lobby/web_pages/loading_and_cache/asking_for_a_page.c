@@ -29,15 +29,15 @@ s32 Browser_PostLogin(void) {
     s32 r;
     char *id = gBrowserState->formLoginId;
 
-    if (*(u8 *)id != 0 && strcmp(id, D_0023C098) != 0) {
-        r = BrowserForm_Add(D_005F2F68, gBrowserState->formLoginId);
+    if (*(u8 *)id != 0 && strcmp(id, gBrowserAccount) != 0) {
+        r = BrowserForm_Add(gUserIdField, gBrowserState->formLoginId);
     } else {
-        r = BrowserForm_Add(D_005F2F68, D_0023C098);
+        r = BrowserForm_Add(gUserIdField, gBrowserAccount);
     }
     if (r < 0) {
         return -1;
     }
-    if (BrowserForm_Add(D_005F2F70, D_0023C098 + 0x11) < 0) {
+    if (BrowserForm_Add(gConnectionIdField, gBrowserAccount + 0x11) < 0) {
         return -1;
     }
     BrowserReq_Post((char **)gBrowserWork->urlWork);

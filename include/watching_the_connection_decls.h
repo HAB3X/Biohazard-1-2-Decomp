@@ -6,7 +6,7 @@
 
 extern char gOwnPagePrefix[];
 void BsRequestCancelAll(void);
-extern u8 D_0023C0BC, gBrowserTopMode;
+extern u8 gBrowserLeaving, gBrowserTopMode;
 extern u8 f2_D_0024B324, gBrowserAwaitingAnswer; /* File 2 only (File 1 has none) */
 
 #endif

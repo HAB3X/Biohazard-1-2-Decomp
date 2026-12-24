@@ -17,6 +17,7 @@
 #include "shared_decls.h"
 #include "results_players.h"
 #include "enums/scenario.h"
+#include "world_state.h"
 
 /* Makes the first note still to show the one that is drawn.
    match: macros, not functions: the original has these written out each time, with the caller's own counter. */
@@ -59,7 +60,7 @@ s32 ResultScreen_RunOnline(void) {
     u16 others;
     Character *who;
 
-    gResultWork->pressed = gMenuPad[0];
+    gResultWork->pressed = *(s32 *)&gMenuPad;
     gResultWork->repeat = gMenuPadRepeat[0];
     switch (gResultWork->step) {
     case 0:
@@ -408,9 +409,9 @@ void ResultScreen_DrawPlayersDifficulty(void) {
             break;
         case 4:
             if (gResultWork->page >= 6 && gResultWork->page < 9) {
-                sprintf(buf, gPlayersPageNumberFmt, D_0048AC10.pageCount[gGame.playerNo]);
+                sprintf(buf, gPlayersPageNumberFmt, gWorldState.points[gGame.playerNo]);
             } else if (gResultWork->page < 6) {
-                sprintf(buf, gPlayersPageNumberFmt, D_0048AC10.factCount);
+                sprintf(buf, gPlayersPageNumberFmt, gWorldState.fileCount);
             } else {
                 buf[0] = 0;
             }

@@ -1584,7 +1584,6 @@ normalize_asset_key_range
 notice_if_run_by_this_machine
 nudge_actor_by_surface_offset
 offer_stored_settings
-offset_to_pointer
 on_enter_levels_answer
 on_logout_answer
 on_match_entry_answer
@@ -1623,7 +1622,6 @@ pack_sdr_se_command_with_optional_fields
 pack_sdr_word_and_payload
 pad0_is_dualshock2
 pad_name_to_36
-pad_sound_data_to_16_bytes
 parse_ipv4_string
 parse_list_entry_fields
 patch_selected_color_markup
@@ -2662,7 +2660,6 @@ softkbd_switch_width
 softkbd_try_open
 solve_two_link_model_constraint
 sort_nearest_active_room_nodes
-sound_driver_buffer_append
 spawn_clock_widget
 spawn_effect_b9_burst
 spawn_fade_effect51

@@ -4,6 +4,7 @@
 #include "common.h"
 #include "thing.h"
 #include "object.h"
+#include "enemy_set_routes_f2.h"
 #include "ver.h"
 #include "actord.h"
 #include "gamedecl.h"
@@ -39,7 +40,6 @@ RenderWork *Effect_Spawn(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant,
 
 extern SpeedRow gEnemySpeeds[];
 extern SpeedRow gEnemySpeedsColumn1[];
-
 
 s32 func_006511E0(Thing *t);
 void Char_SaveStart(Thing *t);
@@ -284,26 +284,22 @@ void Actor_UpdateInvulnerable(ActorD *a) {
 void load_spawn_table_and_place_actors(s32 *table) {
     u8 i;
     ActorD *actor;
-    u8 *entry;
     SpawnPoint *spawn;
-    u8 *started;
 
     D_24AFC8 = table[0];
     flMemcpy(D_48EC70, &table[1], D_24AFC8 << 5);
     for (i = 0; (u32)i < gCharacterCount; i++) { /* match: the cast keeps the loop test on the unsigned count */
         actor = &gPlayers[i];
         if (actor->active != 0) {
-            entry = (u8 *)&D_0048AC10 + i * 3;
-            started = &entry[0x280];
-            if (entry[0x280] == 0 && (actor->unkBB8.word & 0x1F0) == 0) {
-                spawn = &D_48EC70[entry[0x282]];
+            if (gWorldState.players[i].placed == 0 && (actor->unkBB8.word & 0x1F0) == 0) {
+                spawn = &D_48EC70[gWorldState.players[i].point];
                 actor->pos[0] = spawn->x;
                 actor->pos[1] = spawn->y;
                 actor->pos[2] = spawn->z;
                 actor->rot[0] = 0;
                 actor->rot[1] = spawn->yaw;
                 actor->rot[2] = 0;
-                *started = 1;
+                gWorldState.players[i].placed = 1;
                 actor->unkBBC.word |= 1;
                 Char_ClearStart(actor);
             }
@@ -520,6 +516,35 @@ void Enemy_StartMotionBlended(Thing *t, s32 motion) {
         return;
     }
     Actor_AdvanceMotionTracks(t, 1.0f);
+}
+
+/* Wild Things' enemy-set operation: runs a route record of kind x 0 or 1; y 0 starts it, y 1 moves it on (as
+   Route_StepKind0Record, with a second kind). Other kinds return 0. y is read as a byte (the callers pass an int).
+   File 2 only. */
+s32 func_006F2740(void *a, void *b, u8 x, s32 y) {
+    s32 r = 0;
+
+    if ((u8)y == 0) {
+        switch (x) {
+        case 0:
+            r = EnemySet_InitRouteWorkPhase(a, b);
+            break;
+        case 1:
+            r = func_006F2270(a, b);
+            break;
+        }
+    }
+    if ((u8)y == 1) {
+        switch (x) {
+        case 0:
+            r = func_006B2460(a, b);
+            break;
+        case 1:
+            r = func_006F23F0(a, b);
+            break;
+        }
+    }
+    return r;
 }
 
 /* Idles with motion 0 for a random number of loops, then picks the next idle step (Enemy_PickNextIdleStep). Once it has

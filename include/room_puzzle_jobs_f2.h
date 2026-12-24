@@ -51,7 +51,6 @@ extern u8 gGameDifficulty[];
 extern u8 gRoomCamerasCurrent[];
 extern s16 gForcedCameraTime[];
 extern CameraUse gRoomCameraUse[];
-extern FlagWords D_0048AC10;    /* the players' own flags, 0x10 words each */
 extern FlagWords gEventFlags;
 
 u8 resolve_resource_byte_id_table32(u8 model);

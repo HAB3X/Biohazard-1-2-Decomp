@@ -69,7 +69,7 @@ char **get_card_message_group(s32 id) {
 /* Returns the status message lines with the given id, in the current language in File 2.
    File 2 only. */
 u32 *get_hdd_status_msg_group(s32 id) {
-    return gCardMessagesByLanguage[D_003065CD[0]][id];
+    return gCardMessagesByLanguage[gOptionsLanguage[0]][id];
 }
 #else
 /* Returns the status message lines with the given id, in the current language in File 2.

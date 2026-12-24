@@ -436,8 +436,8 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
             (*(s8 *)&w->unk97B)--;
             *(s8 *)&w->unk97B &= 3;
             w->unk97E = 0;
-        } else if (D_0062EBAA[0] > 9) {
-            if (cursor_nav_byte((s8 *)&w->unk97E, (u8)(D_0062EBAA[0] - 9), 2) == 0) {
+        } else if (gMemberLineCount[0] > 9) {
+            if (cursor_nav_byte((s8 *)&w->unk97E, (u8)(gMemberLineCount[0] - 9), 2) == 0) {
                 RoomListMenu_RunF2(w);
             }
         } else {
@@ -670,8 +670,8 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
                 (*(s8 *)&w->unk97B)--;
                 *(s8 *)&w->unk97B &= 3;
                 w->unk97E = 0;
-            } else if (D_0062EBAA[0] > 9) {
-                if (cursor_nav_byte((s8 *)&w->unk97E, (u8)(D_0062EBAA[0] - 9), 2) == 0) {
+            } else if (gMemberLineCount[0] > 9) {
+                if (cursor_nav_byte((s8 *)&w->unk97E, (u8)(gMemberLineCount[0] - 9), 2) == 0) {
                     RoomListMenu_Run(w);
                 }
             } else {
@@ -1165,7 +1165,7 @@ void RoomDetail_Build(NetFrontWork *w) {
 /* Picks the picture of the widget from four, by its kind and by one global flag.
    File 1 JP/US + File 2 only. */
 void Widget_PickPicture(u8 *o) {
-    if (D_0062E777[0] != 0) {
+    if (gChatFocus[0] != 0) {
         if (((s8 *)o)[3] == 0) {
             *(s16 *)(o + 0x22) = BY_GAME(0x36, 0x38);
         } else {
@@ -1552,7 +1552,7 @@ u8 *emit_display_list_line(u8 *o, s16 kind, char *s) {
     if ((char *)(o + 2) != s) {
         strcpy((char *)(o + 2), s);
     }
-    D_0062EBAA[0]++;
+    gMemberLineCount[0]++;
     return o + 0x80;
 }
 
@@ -1566,7 +1566,7 @@ void draw_scrolling_name_list(void) {
     ui_draw_set_size(0x12);
     row = (NetNameRow *)(gScreenWorkMem[0] + BY_GAME(0xDC688, 0xC7148));
     row += D_0062EBAE[0];
-    count = D_0062EBAA[0];
+    count = gMemberLineCount[0];
     if (count > 9) {
         count = 9;
     }

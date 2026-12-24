@@ -29,11 +29,10 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `flPS2DmaInitControl` | Sets up a two-buffer DMA queue of the given size with its interrupt handler |
 | `flPS2DmaAddQueue` | Queues a packet for the frame being built: the entry (a DMA address) goes on the current buffer's list of queue q |
 | `IntGsStoreImageHandler` | GS finish interrupt: start reading the image back |
+| `flPS2DmaInterrupt` | The DMA-end interrupt of the queue's channel: once the packet just sent has finished, sends the next queued entry |
 | `start_dma_send` | Starts sending the frame just built (the kick), and switches to filling the other buffer |
 | `flPS2DmaWait` | Wait until the frame being drawn has been sent |
 | `flPS2DmaTerminate` | Finishes everything queued: waits for the frame being drawn, then sends and waits for the one being built |
-
-Drafts that do not match the game yet: `flPS2DmaInterrupt`.
 
 ### [drawlist.c](drawlist.c)
 
@@ -43,6 +42,12 @@ Drafts that do not match the game yet: `flPS2DmaInterrupt`.
 | `DrawList_BuildSecond` | Builds the second list (GAME.BIN fills it) and closes it |
 | `DrawList_SendFrame` | Sends the frame's draw lists |
 | `Text_WidenToDoubleByte` | Copies Shift-JIS text to dst, turning each single-byte character into its double-byte form (gDoubleByteForms) and copying double-byte characters as they are, ... |
+
+### [effect_draw.c](effect_draw.c)
+
+| Function | What it does |
+|---|---|
+| `Effect_Draw` | Draws an effect: its model part (from its def's model, by frame unless flag 0x4000) with its colour, texture scroll (0x200) and matrix: its own or the one it ... |
 
 ### [fade.c](fade.c)
 
@@ -65,12 +70,11 @@ Drafts that do not match the game yet: `flPS2DmaInterrupt`.
 | `LevelFade_Stop` | Stops the level fade at once and clears its wait |
 | `LevelFade_IsDone` | Whether the level fade has reached its end (its wait is LEVEL_FADE_DONE) |
 | `Backdrop_RememberColourKey` | Remembers a message action of kind 2 (a colour key) as the one the backdrop's colour starts from; other kinds are ignored |
+| `Backdrop_UpdateColour` | The backdrop's colour: blended toward the next kind-2 action's by the time between them; the key's own colour when the next key has no time (0xFFFF) or does ... |
 | `Backdrop_Init` | Clears the backdrop and sets it up as a 640x480 rectangle of this colour with no colour key |
 | `Backdrop_DrawBarsAndFade` | Draws, unless the feature is off: the backdrop rectangle (when the game is running, the byte at 0x48BF88 is set and its colour is not transparent), the ... |
 | `LevelFade_Draw` | Draws the level fade's cover over the screen in its colour, with the level as the alpha, when it has a wait set and the level is not zero |
 | `FullFade_Start` | Starts the full-screen fade over `frames` steps in `color`. toColour == 0: the cover starts fully opaque and fades away, so the picture appears; otherwise the ... |
-
-Drafts that do not match the game yet: `Backdrop_UpdateColour`.
 
 ### [flps2_screen_coords.c](flps2_screen_coords.c)
 
@@ -152,8 +156,10 @@ Drafts that do not match the game yet: `Backdrop_UpdateColour`.
 | `Camera_SendToRenderer` | Hands the camera to the renderer |
 | `Ingame_StartDrawing` | Clears the effect work and starts the in-game screen's per-frame work: registers its render callbacks and resets the user interface |
 | `Ingame_RenderFrame` | Draws one in-game frame: the shadows of players, partners and enemies, the characters and what they hold, shots, effects, the draw callbacks, the brightness ... |
+| `RoomItem_Draw` | Draws an item thing: its bones (into world matrices from the room's object model's poses), then its model part |
 | `Model_GetSkinWorkArea` | The glow pass n's 8 KiB of the work area (0xFF: the current pass); 0 past 8 |
 | `Camera_SetFixedView` | A fixed camera (D_00358B90 looking at D_00358B9C) |
+| `Model_DrawParts` | Draws a model: each shown part with its materials and render state, or queued for sorted drawing (anim's alpha and glow parts), the env-mapped ones with their ... |
 | `Character_QueueHeldItemParts` | Queues what a character holds (held + 4) for sorted drawing: each part with a packet group, placed by the bone of the character that anim->alphaXf names for it |
 | `Actor_DrawByKind` | Draws one object by its kind: players, NPCs and enemies through their model parts (with their lights), the room and items through their own routines, and ... |
 | `reset_texture_matrix` | Resets the texture matrix (render state 0x19) to the identity |
@@ -168,7 +174,7 @@ Drafts that do not match the game yet: `Backdrop_UpdateColour`.
 | `queue_drop_shadow` | Makes obj's shadow normals, then queues its shadow at D_003062C0 (Shadow_DrawQueued draws the frame's); 0 when 0x10 are queued |
 | `Shadow_DrawQueued` | Once a frame: draws the queued drop shadows into a packet of their own and queues it |
 | `PutGsReg` | Writes one GS register (A+D data, then its number) at the end of the packet |
-| `open_shadow_packet` | Opens the shadow packet (its two tags are filled by SEND_EFFECT_PACKET): draws into the buffer at D_003065E6 and clears it with a full screen sprite |
+| `open_shadow_packet` | Opens the shadow packet (its two tags are filled by SEND_EFFECT_PACKET): draws into the buffer at gOptionsVramBlock and clears it with a full screen sprite |
 | `compute_shadow_normals` | The drop shadow's normals: at each of a strip's first four points, the normal of the face from it to the point 4 on and the next of the four, stored 8 points on |
 | `draw_drop_shadow` | Draws o's drop shadow from its model's parts; always 1 |
 | `set_model_render_defaults` | The renderer's defaults for models |
@@ -192,7 +198,7 @@ Drafts that do not match the game yet: `Backdrop_UpdateColour`.
 | `draw_object_model` | Draws an object's own model with its skin matrices, the parts with a render block environment mapped |
 | `draw_object_model_cb` | A drawing callback's wrapper for draw_object_model |
 
-Drafts that do not match the game yet: `Camera_SetDefaults`, `RoomItem_Draw`, `Model_DrawParts`, `Effect_Draw`.
+Drafts that do not match the game yet: `Camera_SetDefaults`, `func_00348880`, `func_00347D60`.
 
 ### [ingame_f2.c](ingame_f2.c)
 
@@ -206,6 +212,7 @@ Drafts that do not match the game yet: `Camera_SetDefaults`, `RoomItem_Draw`, `M
 | `Mtx_RotAnglesZYX` | Rotates m by three 16-bit angles (File 2's copy of Mtx_RotAnglesZYX) |
 | `Mtx_SetAnglesF2` | A rotation matrix from three 16-bit angles (File 2's copy of Mtx_SetAngles) |
 | `Ingame_RenderFrameF2` | Draws one in-game frame, File 2's form of Ingame_RenderFrame: the shadows of players, partners and enemies (only of those more than 0x30 opaque), the ... |
+| `RoomItem_DrawF2` | Draws an item thing: its bones (into world matrices from the room's object model's poses), then its model part, with the materials of its picture set when the ... |
 | `Effect_DrawCallbackF2` | Render callback: runs Effect_Draw on the callback's argument |
 
 ### [logo.c](logo.c)

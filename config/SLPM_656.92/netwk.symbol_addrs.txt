@@ -118,8 +118,8 @@ LobbyPage_Reload = 0x005B6640; // type:func guess
 gs_free_texture_handle = 0x005BD930; // type:func
 // src: PAL-SERVER netwk 0x0060D4F0 GUESS (confidence: high)
 load_png_texture = 0x005BD980; // type:func
-// src: BEHAVIOUR File 1's twin: load_png_texture calls it in the same place for an 8-bit picture's palette
-upload_png_palette_with_clut_swizzle_and_binary_transparency = 0x005BDBA0; // type:func guess
+// src: TWIN File 1's Png_CreatePalette: load_png_texture calls it in the same place for an 8-bit picture's palette
+Png_CreatePalette = 0x005BDBA0; // type:func
 // src: PAL-SERVER netwk 0x0060DEA0 GUESS (confidence: high)
 load_bmp_texture = 0x005BE310; // type:func
 // src: PAL-SERVER netwk 0x00617A00 GUESS (confidence: high)
@@ -636,3 +636,38 @@ NetFront_ModeStart = 0x005C9FE0; // type:func
 NetTask_WaitThenStartOnline = 0x00594050; // type:func
 // src: BEHAVIOUR the task put in slot 4: step 0 connects (BootTask_Connect), step 1 runs Lobby_RunTaskFrame (read-names)
 NetTask_ConnectAndRun = 0x00594220; // type:func
+// src: TWIN File 1's record_battle_result: the same record, plus the boot-flag check and more fields
+BattleResult_RecordF2 = 0x0054DE90; // type:func
+// NETAQ.BIN's functions that BattleResult_RecordF2 calls, by netaq's names (as MatchPlayer_Get in the shared list)
+get_stored_times = 0x007D4F50; // type:func
+MatchPlayer_GetStateByCode = 0x007D6C60; // type:func
+NetAuxFlag_GetF2 = 0x007D6D50; // type:func
+// The table Net_disp_net_name draws its texts by (four 16-bit values a text) and its colours
+// src: TWIN File 1's gNetNameColors
+gNetNameColors = 0x005E35F0; // size:0x20
+// src: TWIN File 1's gNetNameDisp
+gNetNameDisp = 0x005E3610; // size:0x60
+// src: TWIN File 1's gNetNameFmt
+gNetNameFmt = 0x005F3B00;
+// src: TWIN File 1's gNetNameTextNone
+gNetNameTextNone = 0x005F3B08;
+// src: TWIN File 1's gNetNameTextSet
+gNetNameTextSet = 0x005F3B10;
+// src: TWIN File 1's gNetNamePercentFmt
+gNetNamePercentFmt = 0x005F3B18;
+// src: TWIN File 1's gNetNamePercentSign
+gNetNamePercentSign = 0x005F3B20;
+// src: TWIN File 1's gNetNameErrorFmt
+gNetNameErrorFmt = 0x005F3B28;
+// src: BEHAVIOUR sets up File 2's two lobby backdrop widgets (D_006357F0): clears them and gives them their depth and colour (read-names)
+Menu_SetUpBackdropWidgets = 0x005491C0; // type:func
+// src: BEHAVIOUR the message's recipient (NetF2Target, 0x1D bytes): MsgTarget_Reset clears it, Recipient_Pick fills it, the target lists compare id and name with it (read-names2)
+gMsgTarget = 0x006AE3E0;
+// src: BEHAVIOUR the player list's shown rows (F2SeenPlayer): PlayerList_BuildShown clears them, PlayerList_AddShown copies rows in, PlayerList_Step and PlayerList_Leave read them (read-names2)
+gPlayerListShown = 0x00695410;
+// src: BEHAVIOUR the plazas' records (NetPlazaInfo): PlazaList_TakeAnswer fills them, PlazaExplain_Draw draws one's explanation, PlazaRecord_ReadPlayerCount reads the joined users (read-names2)
+gPlazaInfo = 0x0062CAE0;
+// src: BEHAVIOUR the chat line's text (0x80 bytes): run_chat_line clears it and edits it with the soft keyboard, SendChat sends it (read-names2)
+gChatText = 0x0062E354;
+// src: BEHAVIOUR the x of the mail list's id, name and number columns, plain and chosen (func_005CDE80 draws them)
+gMailListColumnX = 0x005EBDE8;

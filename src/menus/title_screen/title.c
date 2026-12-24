@@ -64,10 +64,10 @@ void open_select_screen_directly(TitleWork *w) {
 #ifdef VERSION_F2
     w->savedChoice = 0;
 #else
-    w->savedChoice = D_002F88D1[0];
+    w->savedChoice = gBootInfoTitleCursor[0];
 #endif
     memset(&gBootInfo, 0, sizeof(gBootInfo));
-    D_002F88D1[0] = w->savedChoice;
+    gBootInfoTitleCursor[0] = w->savedChoice;
 }
 
 /* Releases the common UI keys 1 to 6 and clears the effect work when the title's task ends.
@@ -153,12 +153,12 @@ void run_attract_movies(TitleWork *w);
 /* Reads the first pad's buttons into the title screen's work area and runs the handler for its current state.
    Both games. */
 void run_title_frame(Task *t) {
-    gTitleWork->held = D_003064D8[0][0];
+    gTitleWork->held = gCtrlCur[0][0];
     gTitleWork->pressed = gCtrl[0][0];
-    gTitleWork->repeat = (u16)D_003064E8[0][0] | gTitleWork->pressed;
-    gTitleWork->heldStick = (u16)((u32)(D_003064D8[0][0] & 0xF0000) >> 16) | gTitleWork->held;
+    gTitleWork->repeat = (u16)gCtrlRepeat[0][0] | gTitleWork->pressed;
+    gTitleWork->heldStick = (u16)((u32)(gCtrlCur[0][0] & 0xF0000) >> 16) | gTitleWork->held;
     gTitleWork->pressedStick = (u16)((u32)(gCtrl[0][0] & 0xF0000) >> 16) | gTitleWork->pressed;
-    gTitleWork->any = gTitleWork->repeat | ((u16)((u32)(D_003064E8[0][0] & 0xF0000) >> 16) | gTitleWork->pressedStick);
+    gTitleWork->any = gTitleWork->repeat | ((u16)((u32)(gCtrlRepeat[0][0] & 0xF0000) >> 16) | gTitleWork->pressedStick);
     switch (gTitleWork->state) {
     case 0:
         run_title_intro(gTitleWork);
@@ -326,12 +326,12 @@ void draw_title_logo(TitleWork *w, s32 which) {
 
     switch (which) {
     case 0:
-        DrawPicAt(w->tex[D_00558070[0]], &s, &gTitleSprites[0], 0xFFFFFFFF);
+        DrawPicAt(w->tex[gTitleTexIds[0]], &s, &gTitleSprites[0], 0xFFFFFFFF);
         break;
     case 1:
-        DrawPicAt(w->tex[D_00558070[1]], &s, &gTitleSprites[1], 0xFF555555);
-        DrawPicAt(w->tex[D_00558070[2]], &s, &gTitleSprites[2], 0xFFCCCCCC);
-        DrawPicAt(w->tex[D_00558070[3]], &s, &gTitleSprites[3], 0xFFFFFFFF);
+        DrawPicAt(w->tex[gTitleTexIds[1]], &s, &gTitleSprites[1], 0xFF555555);
+        DrawPicAt(w->tex[gTitleTexIds[2]], &s, &gTitleSprites[2], 0xFFCCCCCC);
+        DrawPicAt(w->tex[gTitleTexIds[3]], &s, &gTitleSprites[3], 0xFFFFFFFF);
         break;
     }
 }
@@ -400,7 +400,7 @@ void draw_press_start(TitleWork *w) {
     u32 a;
 
     w->pulsePhase = (w->pulsePhase + 0x300) & 0x7FFF;
-    a = 255.0f * flSin(D_00239CB0 * (f32)(u32)(u16)w->pulsePhase / 65536.0f);
+    a = 255.0f * flSin(kGpTwoPi * (f32)(u32)(u16)w->pulsePhase / 65536.0f);
     a = (a << 24) | 0xFFFFFF;
     DrawPicAt(w->tex[D_0055807D[0]], &s, &gTitleSprites[13], a);   /* D_00558184 */
 }
@@ -996,7 +996,7 @@ void draw_main_menu_entries(TitleWork *w) {
             w->visible[i] = 0;
         }
         for (j = 3, i = 3; i < 10; i++, j++) {
-            w->itemTex[i] = w->tex[D_00558070[j]];
+            w->itemTex[i] = w->tex[gTitleTexIds[j]];
             w->items[i] = gTitleSprites[j];
             if (i == 3) {
                 w->items[i].color = -1;
@@ -1344,12 +1344,12 @@ void draw_start_submenu(TitleWork *w) {
         w->items[3] = gTitleSprites[3];
         w->items[3].color = -1;
         w->visible[3] = 1;
-        w->itemTex[4] = w->tex[(&D_00558070[0])[10]];
+        w->itemTex[4] = w->tex[(&gTitleTexIds[0])[10]];
         w->items[4] = gTitleSprites[10];
         w->items[4].color = 0xFF555555;
         w->visible[4] = 1;
         k = (D_00301D7F[0] & 1) ? 11 : 12;
-        w->itemTex[5] = w->tex[(&D_00558070[0])[k]];
+        w->itemTex[5] = w->tex[(&gTitleTexIds[0])[k]];
         w->items[5] = gTitleSprites[k];
         w->items[5].color = 0xFF555555;
         w->visible[5] = 1;
@@ -1756,7 +1756,7 @@ void load_select_screen(TitleWork *w) {
     s = D_003065FC[0];
     memset(s, 0, sizeof(SelectWork));
     load_selection_textures_key_4200(D_00559540, s->tex, 0x1B);
-    s->unk8550 = D_002F88D1[0];
+    s->unk8550 = gBootInfoTitleCursor[0];
     s->unk8554 = gBootInfo.flags;
     set_current_asset_registry_key(0x4200);
     if (rescache_lookup_current(0x421B) == 0) {
@@ -1798,7 +1798,7 @@ void run_select_state_machine(TitleWork *w) {
     SelectWork *s = D_003065FC[0];
 
     s->held = gMenuPadHeld[0];
-    s->pressed = gMenuPad[0];
+    s->pressed = gMenuPad.pressed;
     s->nav = gMenuPadRepeat[0] | s->pressed;
     if (s->state >= 8 && s->state < 12) {
         s->idle++;
@@ -1930,7 +1930,7 @@ void run_select_state_machine(TitleWork *w) {
         break;
     case 6:
         build_select_lists(w);
-        D_002F88D1[0] = s->unk8550;
+        gBootInfoTitleCursor[0] = s->unk8550;
         gBootInfo.flags = s->unk8554;
         load_item_message_event_list(gOptionsWorkMemory[0] + 0x33F000);
         s->state++;
@@ -2861,7 +2861,7 @@ void ScenarioWheel_FadeArrow(UiElem *e, s32 n) {
             e->anim++;
             break;
         case 1:
-            e->alpha = 255.0f * flSin(D_00239CB8 * (f32)(u16)e->phase / 65536.0f);
+            e->alpha = 255.0f * flSin(kWheelTwoPi * (f32)(u16)e->phase / 65536.0f);
             if (e->alpha >= 0xFF) {
                 e->alpha = 0xFF;
                 e->timer = 0x10;
@@ -2877,7 +2877,7 @@ void ScenarioWheel_FadeArrow(UiElem *e, s32 n) {
             }
             break;
         case 3:
-            e->alpha = 255.0f * flSin(D_00239CB8 * (f32)(u16)e->phase / 65536.0f);
+            e->alpha = 255.0f * flSin(kWheelTwoPi * (f32)(u16)e->phase / 65536.0f);
             if (e->alpha <= 0) {
                 e->alpha = 0;
                 e->phase = 0;
@@ -3290,8 +3290,8 @@ static void CharScreen_PlacePictures(UiElem *e, s32 n) {
     case 7:
     case 8:
         e->visible = 0;
-        e->bx = D_005594F0[2][0];
-        e->by = D_005594F0[2][1];
+        e->bx = gCharWheelPlaces[2][0];
+        e->by = gCharWheelPlaces[2][1];
         break;
     case 9:
     case 10:
@@ -3304,7 +3304,7 @@ static void CharScreen_PlacePictures(UiElem *e, s32 n) {
     case 17:
         n -= 9;
         e->visible = 1;
-        e->bx = D_005594F0[n][0];
+        e->bx = gCharWheelPlaces[n][0];
         e->by = D_005594F2[n][0];
         break;
     case 0x12:
@@ -3415,7 +3415,7 @@ void CharWheel_FadeArrow(UiElem *e, s32 n) {
             e->anim++;
             break;
         case 1:
-            e->alpha = 255.0f * flSin(D_00239CB8 * (f32)(u16)e->phase / 65536.0f);
+            e->alpha = 255.0f * flSin(kWheelTwoPi * (f32)(u16)e->phase / 65536.0f);
             if (e->alpha >= 0xFF) {
                 e->alpha = 0xFF;
                 e->timer = 0x10;
@@ -3431,7 +3431,7 @@ void CharWheel_FadeArrow(UiElem *e, s32 n) {
             }
             break;
         case 3:
-            e->alpha = 255.0f * flSin(D_00239CB8 * (f32)(u16)e->phase / 65536.0f);
+            e->alpha = 255.0f * flSin(kWheelTwoPi * (f32)(u16)e->phase / 65536.0f);
             if (e->alpha <= 0) {
                 e->alpha = 0;
                 e->phase = 0;
@@ -3467,7 +3467,7 @@ void step_character_wheel_turn(TitleWork *w, SelectWork *s) {
     for (i = 0; i < n; i++) {
         e = &(&s->elems[128])[i + 9];
         s->cangle[i] = (s->cangle[i] + s->cspeed[i]) & 0x7FFF;
-        s->cfx[i] += s->cdx[i] * flSin(D_00239CB8 * (f32)(u16)s->cangle[i] / 65536.0f);
+        s->cfx[i] += s->cdx[i] * flSin(kWheelTwoPi * (f32)(u16)s->cangle[i] / 65536.0f);
         if (s->sub == 0) {
             if (s->wheel[i] == last && (f32)0x28A <= s->cfx[i]) {
                 s->cfx[i] = -1.0f * (f32)e->w;
@@ -3835,7 +3835,7 @@ void reset_character_wheel(TitleWork *w, SelectWork *s) {
     t = w->cursor;
     for (i = 0; i < n; i++) {
         place = t + 9;
-        s->elems[128 + place].bx = D_005594F0[i][0];
+        s->elems[128 + place].bx = gCharWheelPlaces[i][0];
         t++;
         if (last < t) {
             t = 0;
@@ -3849,16 +3849,21 @@ void reset_character_wheel(TitleWork *w, SelectWork *s) {
                          folds to i + 137 here.
    ng-rest (23 Dec): File 2's matched twin's shape (no `from` local, its declaration order, `to > last`): 75;
    the element as &(&elems[128])[i + 9], &elems[128] + (i + 9), a byte offset, or a pointer stepped by i + 9: 65 or
-   worse. */
+   worse. 2026-12-24 (nm-4): 55 with ctx set before cfx (stmtclimb.py), 46 with i declared first (a pair-swap
+   climb); rename and merge searches, comparison spellings: no gain.
+   2026-12-24 (fb-demo): the original stores in the twins' order (the from-place, the to-place, then the zero) and
+   works the element out as (i + 9) * 0x48 + s + 0x2D74; here every spelling folds it to (i + 0x89) * 0x48 + 0x974 or
+   hoists s + 0x2D74 (twelve forms). With the twins' store order 72 by position (other registers throughout); 150
+   declaration orders 65 at best. */
 /* match: level 4, as File 2's func_0055B3B0 and NETWK's init_char_carousel (the same code). */
 #pragma push
 #pragma optimization_level 4
 /* Starts a turn of the character wheel (sub 0: to the right).
    File 1 only. */
 void start_character_wheel_turn(TitleWork *w, SelectWork *s) {
+    s32 i;
     s32 last = 7;
     s32 n;
-    s32 i;
     s32 from;
     s32 to;
     f32 d;
@@ -3885,9 +3890,9 @@ void start_character_wheel_turn(TitleWork *w, SelectWork *s) {
                 to = last;
             }
         }
-        s->cfx[i] = D_005594F0[from][0];
-        s->ctx[i] = D_005594F0[to][0];
         s->cangle[i] = 0;
+        s->ctx[i] = gCharWheelPlaces[to][0];
+        s->cfx[i] = gCharWheelPlaces[from][0];
         e = &s->elems[128 + (i + 9)];
         if (s->sub == 0) {
             if (s->wheel[i] == last) {
@@ -3915,11 +3920,10 @@ void start_character_wheel_turn(TitleWork *w, SelectWork *s) {
 #endif
 
 
-#ifdef NON_MATCHING   /* not matching */
 /* Draws the character screen (or the item list, sel 6).
    File 1 only. */
 void draw_character_step(TitleWork *w, SelectWork *s) {
-    char buf[64];
+    char buf[16];
     UiElem *e;
     s16 *pos;
     s32 many;
@@ -3942,13 +3946,16 @@ void draw_character_step(TitleWork *w, SelectWork *s) {
         s->elems[189].visible = 0;
         e = &s->elems[184];
         for (i = 56; i < 93; i++, e++) {
-            if (i < 0x54 || i >= 0x5C) {
+            if (i < 84 || i > 91) {
                 draw_select_pictures(s, e, 1);
             }
         }
-        e = &s->elems[212];
-        for (i = 0; i < 8; i++, e++) {
-            e->color = s->unk8438[s->cur][i] != 0 ? -1 : 0xFF404040;
+        for (e = &s->elems[212], i = 0; i < 8; i++, e++) {
+            if (s->unk8438[s->cur][i] != 0) {
+                e->color = -1;
+            } else {
+                e->color = 0xFF404040;
+            }
             draw_select_pictures(s, e, 1);
         }
         set_active_font_draw_order(-2);
@@ -3960,9 +3967,12 @@ void draw_character_step(TitleWork *w, SelectWork *s) {
             draw_text_at_cursor((u8 *)D_00560720);
         } else {
             set_font_square_size(0x14);
-            for (i = s->scroll, y = 0x90; i < s->itemCount[s->cur] && i - s->scroll < 12; i++, y += 0x14) {
+            for (i = s->scroll, y = 0x90; i < s->itemCount[s->cur]; y += 0x14, i++) {
+                if (i - s->scroll > 11) {
+                    break;
+                }
                 set_active_font_cursor_xy(0x90, y);
-                draw_text_at_cursor((u8 *)decode_event_list_text(s->cur, s->items[s->cur][i]));
+                draw_text_at_cursor((u8 *)decode_event_list_text(s->cur, (u8)s->items[s->cur][i]));
             }
             set_active_font_cursor_xy(0x1F4, 0x6E);
             sprintf(buf, D_00560740, s->unk83AC[s->cur]);
@@ -3970,15 +3980,14 @@ void draw_character_step(TitleWork *w, SelectWork *s) {
         }
         return;
     }
-    many = 0;
-    for (i = 0; i < 9; i++) {
-        if (s->costumes[i] >= 2) {
+    for (i = 0, many = 0; i < 9; i++) {
+        if (s->costumes[i] > 1) {
             many = 1;
             break;
         }
     }
-    pos = many == 0 ? D_00559520[0] : D_00559520[1];
     e = &s->elems[153];
+    pos = many == 0 ? D_00559520[0] : D_00559520[1];
     for (i = 0; i < 5; i++, e++, pos++) {
         if (*pos == 0) {
             e->visible = 0;
@@ -3989,7 +3998,7 @@ void draw_character_step(TitleWork *w, SelectWork *s) {
     if (s->unk24 != 1 && s->sel >= 3) {
         e = &s->elems[146];
         if (w->cursor != 8) {
-            e->page = D_00558B28;
+            e->page = D_00558B28[0].page;
             e->page += w->cursor;
             e->visible = 1;
         } else {
@@ -4002,43 +4011,47 @@ void draw_character_step(TitleWork *w, SelectWork *s) {
         draw_select_pictures(s, &s->elems[150], 1);
         return;
     }
-    n = 8;
     if (s->extraCount != 0) {
         n = 9;
+    } else {
+        n = 8;
     }
     e = &s->elems[146];
     if (w->cursor != 8) {
-        e->page = D_00558B28;
+        e->page = D_00558B28[0].page;
         e->page += w->cursor;
         e->visible = 1;
     } else {
         e->visible = 0;
     }
-    for (i = 0; i < n; i++) {
-        s->elems[128 + i].visible = 0;
+    for (e = &s->elems[128], i = 0; i < n; i++, e++) {
+        e->visible = 0;
     }
     e = &s->elems[137];
     for (i = 0; i < n; i++, e++) {
-        k = i - 2;
-        if (s->sel != 2) {
+        if (s->sel == 2) {
+            e->color = 0xFF808080;
+        } else {
+            k = i - 2;
             if (k < 0) {
                 k += n;
             }
             if (k == w->cursor) {
                 e->color = -1;
                 s->elems[128 + w->cursor].visible = 1;
-                continue;
+            } else {
+                e->color = 0xFF808080;
             }
         }
-        e->color = 0xFF808080;
     }
     draw_select_pictures(s, &s->elems[128], 0x36);
     set_active_font_draw_order(-2);
     set_active_font_palette_index(0);
-    for (i = 0; i < 5; i++) {
-        x = D_005583F0[i][0];
-        y = D_005583F0[i][1];
-        size = D_005583F0[i][2];
+    for (i = 0, pos = D_005583F0[0]; i < 5; i++) {
+        x = pos[0];
+        y = pos[1];
+        size = pos[2];
+        pos += 3;
         set_font_square_size(size);
         if (w->cursor == 8) {
             if (i != 0) {
@@ -4068,25 +4081,27 @@ void draw_character_step(TitleWork *w, SelectWork *s) {
     s->elems[221].visible = 1;
     s->elems[224].visible = 1;
     draw_select_pictures(s, &s->elems[221], 1);
-    s->elems[224].v0 = s->blink;
-    draw_select_pictures(s, &s->elems[224], 1);
+    e = &s->elems[224];
+    e->v0 = s->blink;
+    draw_select_pictures(s, e, 1);
     s->elems[222].visible = 1;
     draw_select_pictures(s, &s->elems[222], 1);
     flSetRenderState(0x6C, 0);
     if (s->sel != 2) {
         if (w->cursor == 8) {
             if (s->extraCount != 0) {
-                if (s->extraCount >= 2) {
+                if (s->extraCount > 1) {
                     draw_select_pictures(s, &s->elems[182], 2);
                 }
                 y = D_0023A438[1];
                 strcpy(buf, get_alternate_character_name(s->extras[w->subSel]));
-                x = (0x48 - (s32)strlen(buf) * 9) / 2;
+                x = strlen(buf);
+                x = (0x48 - x * 9) / 2;
                 set_active_font_cursor_xy(x + 0xB0, y);
                 set_font_square_size(0x12);
                 draw_text_at_cursor((u8 *)buf);
             }
-        } else if (s->costumes[w->cursor] >= 2) {
+        } else if (s->costumes[w->cursor] > 1) {
             draw_select_pictures(s, &s->elems[182], 2);
             set_active_font_cursor_xy(D_0023A438[0], D_0023A438[1]);
             set_font_square_size(0x12);
@@ -4103,7 +4118,6 @@ void draw_character_step(TitleWork *w, SelectWork *s) {
         }
     }
 }
-#endif
 
 /* --- select step 10: the partners (gBootInfo.partnerCount: 0 or 2 non-player partners, which game setup reads as its
    count) --- */
@@ -4112,31 +4126,27 @@ void go_to_difficulty_step(SelectWork *s);
 void draw_partner_step(TitleWork *w, SelectWork *s);
 void change_debug_number(TitleWork *w);
 
-#ifdef NON_MATCHING   /* 620 instructions for 619: the original keeps the debug list's y in a register from the
-                         start (0x20, then `y + 0x20` twice) and does not fold the loop's first test (i = 0,
-                         i < 2); here the compiler folds both.
-   ng-rest (23 Dec): levels 1, 2, 4 and each optimiser pragma off alone: opt_dead_assignments off 53 aligned (67
-   now), opt_loop_invariants off gives 619 instructions but 158 aligned; pairs of them no better. */
 /* The select screen's partner step (state 10): chooses whether the player gets partners (gBootInfo.partnerCount is 0 or
    2), goes on to the difficulty step on confirm and back to the character step on cancel.
    File 1 only. */
 void run_partner_step(TitleWork *w, SelectWork *s) {
+    s32 i;
     char buf[32];
     s32 y;
-    s32 x;
-    s32 i;
     s32 n;
     s16 v;
     BootInfo *opt = &gBootInfo;
+    s32 x;
+    UiElem *e;
 
     if (disabled_feature_query_zero(0x52) != 0) {
         /* debug: set the players up by hand */
-        y = 0x20;
+        x = y = 0x20;
         set_active_font_draw_order(-2);
         set_active_font_palette_index(0);
         set_active_font_packed_rgba(0x80808080);
         set_font_square_size(0x14);
-        set_active_font_cursor_xy(y, y);
+        set_active_font_cursor_xy(x, y);
         draw_text_at_cursor((u8 *)D_00560810);
         switch (s->sel) {
         case 0:
@@ -4146,12 +4156,12 @@ void run_partner_step(TitleWork *w, SelectWork *s) {
             s->sel++;
             break;
         case 1:
-            set_active_font_cursor_xy(y + 0x20, 0x60);
+            set_active_font_cursor_xy(x + 0x20, 0x60);
             set_active_font_packed_rgba(0x80008000);
             draw_text_at_cursor((u8 *)D_00560828);
             set_active_font_packed_rgba(0x80808080);
             draw_text_at_cursor((u8 *)D_00560830);
-            set_active_font_cursor_xy(y + 0x20, 0x74);
+            set_active_font_cursor_xy(x + 0x20, 0x74);
             set_active_font_packed_rgba(0x80808000);
             draw_text_at_cursor((u8 *)D_00560848);
             set_active_font_packed_rgba(0x80808080);
@@ -4215,7 +4225,10 @@ void run_partner_step(TitleWork *w, SelectWork *s) {
                 }
                 break;
             }
-            for (i = 0; i < 2; i++) {
+            i = 0;
+            goto next;      /* match: the loop is entered at its test, as in the original */
+        again:
+            {
                 y = 0x40;
                 x = i * 0x78 + 0x40;
                 set_active_font_packed_rgba(0x80008080);
@@ -4243,7 +4256,7 @@ void run_partner_step(TitleWork *w, SelectWork *s) {
                 } else {
                     set_active_font_packed_rgba(0x80808080);
                 }
-                v = ((s16 *)(opt + 0x1C))[i];
+                v = opt->partnerModel[i];
                 if (v == 0) {
                     strcpy(buf, D_00560868);
                 } else {
@@ -4267,6 +4280,11 @@ void run_partner_step(TitleWork *w, SelectWork *s) {
                     draw_text_at_cursor((u8 *)D_00560898);
                 }
             }
+            i++;
+        next:
+            if (i < 2) {
+                goto again;
+            }
             set_font_square_size(0x10);
             set_active_font_cursor_xy(0x40, y + 0x50);
             set_active_font_packed_rgba(0x80808000);
@@ -4280,16 +4298,13 @@ void run_partner_step(TitleWork *w, SelectWork *s) {
         case 3:
             go_to_difficulty_step(s);
             break;
-        default:
-            return;
         }
-        return;
-    }
+    } else {
     switch (s->sel) {
     case 0:
         s->unk24 = 0;
-        for (i = 0; i < 8; i++) {
-            s->elems[256 + i].visible = 1;
+        for (e = &s->elems[256], i = 0; i < 8; i++, e++) {
+            e->visible = 1;
         }
         for (i = 0; i < 5; i++) {
             s->anim[i] = 0;
@@ -4300,7 +4315,7 @@ void run_partner_step(TitleWork *w, SelectWork *s) {
                 s->back = 1;
                 go_to_character_step(s);
                 draw_partner_step(w, s);
-                break;
+                return;
             }
             s->back = 0;
             if (gBootInfo.partnerCount != 0) {
@@ -4390,8 +4405,9 @@ void run_partner_step(TitleWork *w, SelectWork *s) {
         break;
     }
     draw_partner_step(w, s);
+    }
 }
-#endif
+
 
 
 /* Puts the title menu in state 11 with no selection.
@@ -4880,7 +4896,7 @@ void draw_difficulty_step(TitleWork *w, SelectWork *s) {
 void start_chosen_game(TitleWork *w) {
     switch (w->chosenEntry) {
     case 0:
-        D_002F88D1[0] = w->savedChoice;
+        gBootInfoTitleCursor[0] = w->savedChoice;
         release_common_ui_keys_1_to_6();
         clear_frame_callbacks();
         D_0023BB98 = 0;

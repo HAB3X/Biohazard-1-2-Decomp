@@ -232,11 +232,12 @@ s8 select_single_cross_room_route(DrawObjFull *obj, s32 id, s32 room, s32 from, 
         return r;
     }
     used = get_single_actor_cross_room_visit_mask(obj->kind);
-    n = collect_sorted_room_links(obj, id, gRoomVariant[id], from, out, first, second, posA, posB, used, 0, 0);
+    n = collect_sorted_room_links(obj, id, gWorldState.roomVariant[id], from, out, first, second, posA, posB, used,
+                                  0, 0);
     if (n == 0) {
         return r;
     }
-    m = collect_sorted_room_links(obj, room, gRoomVariant[room], to, in, NULL, NULL, NULL, NULL, used, 1, 1);
+    m = collect_sorted_room_links(obj, room, gWorldState.roomVariant[room], to, in, NULL, NULL, NULL, NULL, used, 1, 1);
     if (m == 0) {
         return r;
     }
@@ -303,9 +304,8 @@ s32 Partner_SearchLinkChain(DrawObjFull *obj, s32 from, s32 to, u8 *closed) {
 
     r = -1;
     l = &gPartnerBufs.links[from];
-    n = collect_sorted_room_links(obj, l->room, gRoomVariant[l->room], l->place, (u16 *)ids, NULL, NULL, NULL, NULL,
-            closed, 0,
-                      1);
+    n = collect_sorted_room_links(obj, l->room, gWorldState.roomVariant[l->room], l->place, (u16 *)ids, NULL, NULL,
+                                  NULL, NULL, closed, 0, 1);
     if (n == 0) {
         return r;
     }
@@ -352,8 +352,8 @@ s8 dispatch_single_room_route_policy(DrawObjFull *obj, s32 id, s32 from, s32 to,
         *(F3 *)pb = *(F3 *)v;
         r = from;
     } else {
-        if (find_single_cross_room_link_by_triplet(id, gRoomVariant[id], to) != 0 && admit_single_room_node_edge(obj,
-                to, -1, id) == 0) {
+        if (find_single_cross_room_link_by_triplet(id, gWorldState.roomVariant[id], to) != 0
+            && admit_single_room_node_edge(obj, to, -1, id) == 0) {
             return -1;
         }
         if (mode == 0) {
@@ -367,7 +367,7 @@ s8 dispatch_single_room_route_policy(DrawObjFull *obj, s32 id, s32 from, s32 to,
     *link = -1;
     if (r != -1) {
         l = gPartnerBufs.links;
-        rv = &D_0048AC10.roomVariant[id];
+        rv = &gWorldState.roomVariant[id];
         for (i = 0; i < gPartnerBufs.size; i++, l++) {
             if (l->room == id && l->variant == *rv && l->place == to) {
                 if (admit_single_cross_room_link_condition(obj, l) == 1) {
@@ -852,7 +852,7 @@ s32 admit_single_room_condition_record(DrawObjFull *obj, s32 n, s32 id) {
         if (resolve_actor_applicable_room_condition(obj, n, id) == -1) {
             return 0;
         }
-        if (BitOf(gRoomState[id][0], sw->id)) {
+        if (BitOf(gWorldState.rooms[id][0], sw->id)) {
             return 0;
         }
         break;

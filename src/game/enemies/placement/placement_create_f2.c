@@ -22,11 +22,12 @@
 #include "placement_create_f2.h"
 #include "enums/enemy_type.h"
 #include "enums/actor_type.h"
+#include "world_state.h"
 
 /* Whether the event flag an enemy set waits for is set.
    File 2 only. */
 static inline u32 is_set_wanted(u32 n) {
-    u32 w = ((u32 *)&D_0048AC10)[(n >> 5) + 0x42D];    /* match: the word is read into a local first */
+    u32 w = gWorldState.setFlags[n >> 5];    /* match: the word is read into a local first */
 
     return w & (1 << (n & 0x1F));
 }

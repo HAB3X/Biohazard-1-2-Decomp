@@ -13,7 +13,6 @@
 #include "giant_bee.h"
 
 
-extern Row60B gEnemySetsDead[];
 
 typedef struct {
     f32 speed;
@@ -46,7 +45,6 @@ typedef struct {
 
 
 
-extern Row60B gEnemySetsDead[];
 
 
 

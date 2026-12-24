@@ -7,8 +7,8 @@
    and hk_key_d_cursor, Katakana/Hiragana hk_key_kata_hira, the conversion and no-conversion keys hk_key_henkan and
    hk_key_muhenkan; usb_keys.c has the rest. Any other key types its own character (sk_cmd_input; the USB keyboard
    takes the keyboard over first, so that types the USB key, not the on-screen one). hk_roma_ck turns the romaji just
-   typed into kana; hk_kbd_input_sub types an ordinary key's character. Not yet in C (docs/unfinished): func_005A7660,
-   which draws the text line being typed.
+   typed into kana; hk_kbd_input_sub types an ordinary key's character. kbd_disp_input draws the text line being typed
+   (a draft).
    Names: Capcom's, from Monster Hunter's symbol list, where the same functions come in the same order. The code was
    first written from Monster Hunter's decomp (mh1-xbox, MIT licence: LICENSES/borrowed-mh1.txt), src/main/hk/f_hk.c. */
 #include "common.h"
@@ -19,6 +19,7 @@
 #include "open_source_newlib_decls.h"
 #include "online_lobby_friends_and_mail_decls.h"
 #include "other_keys_and_romaji_decls.h"
+#include "f_sk_d_decls.h"
 
 void *memset(void *, int, int);
 u32 strlen(const char *);
@@ -688,6 +689,164 @@ void sk_yn_kigou_func(void) {
     } else {
         kbd_yn_kigou_kakutei();
         request_bank12_sound_by_event(0);
+    }
+}
+
+/* match: the character width is a float local (charWidth), and each column's x is `x + col * charWidth`: with the
+   literal 10.0f the compiler gives the column's conversion and the width each other's float registers at four of
+   the five places (nm-3b, 24 Dec). Also as the original does: &firstShown taken in each branch of the two scroll
+   tests, with its own pointer for each test; the text's length read before the first-shown test; the kana pointer
+   taken before its test, read as u8 (as f_hk.c does); the terminator stored before the 43 limit is computed; and
+   the original's sharing of locals between the blocks (off: the scroll distance, then the bytes to skip; col: the
+   '*' loop, then the column), which register choice follows (nm-3). */
+/* Draws the line being typed at (x, y): scrolls it so the cursor stays in view (44 characters wide), masks a
+   password with '*', then draws the letters not yet converted, or while converting the clauses before, being and
+   after conversion in their own colours, and the blinking cursor.
+   Capcom's name (Monster Hunter's symbols, next after sk_yn_kigou_func).
+   File 1 JP/US + File 2 only. */
+void kbd_disp_input(f32 x, s16 y) {
+    char shown[45];
+    char line[256];
+    SoftKeyboard *kb;
+    s32 *first;
+    s32 *first2;
+    s32 off;
+    s32 count;
+    s32 col;
+    s32 len;
+    u8 inputMode;
+    char *kana;
+    f32 charWidth = 10.0f;
+
+    set_font_glyph_sizes(20, 20);
+    kb = lpSKey;
+    if (kb->converting == 0) {
+        first = &kb->firstShown;
+        off = (kb->textPos + kb->kanaPos) - *first;
+    } else {
+        first = &kb->firstShown;
+        off = (kb->textPos + strlen(kb->clauseBefore)) - *first;
+    }
+    if (off < 2) {
+        *first += off - 6;
+        if (lpSKey->firstShown < 0) {
+            lpSKey->firstShown = 0;
+        }
+    }
+    kb = lpSKey;
+    if (kb->converting == 0) {
+        first2 = &kb->firstShown;
+        off = (kb->textPos + kb->kanaPos) - *first2;
+    } else {
+        first2 = &kb->firstShown;
+        off = (kb->textPos + strlen(kb->clauseBefore) + strlen(kb->clause)) - *first2;
+    }
+    if (off > 42) {
+        *first2 += off - 38;
+    }
+    len = strlen(lpSKey->text);
+    if (lpSKey->firstShown < len) {
+        if (lpSKey->firstShown > 0 && sk_letlenU(lpSKey->text, lpSKey->firstShown) < 0) {
+            lpSKey->firstShown--;
+        }
+        strncpy(shown, &lpSKey->text[lpSKey->firstShown], 44);
+        shown[44] = 0;
+        inputMode = lpSKey->inputMode;
+        if (inputMode == 5 || inputMode == 10) {
+            len = strlen(shown);
+            for (col = 0; col < len; col++) {
+                shown[col] = '*';
+            }
+        }
+        if (strlen(shown) == 44 && sk_letlenU(shown, 43) == 2) {
+            shown[43] = 0;
+        }
+        set_second_font_clut(0);
+        ui_draw_set_color(0);
+        set_active_font_cursor_xy_second_entry(x, y);
+        set_active_font_draw_order_second_entry(-26);
+        draw_formatted_default_font_text(VER(D_005FA0F8, f2_D_005F8C70), shown);
+    }
+    kb = lpSKey;
+    kana = kb->kana;
+    if ((u8)kana[0] != 0) {
+        col = kb->textPos - kb->firstShown;
+        off = 0;
+        if (col < 0) {
+            off = kb->firstShown - kb->textPos;
+            col = 0;
+        }
+        if (kb->converting == 0) {
+            Han2zen(kana, line);
+            if (off < (s32)strlen(line)) {
+                count = 44 - col;
+                strncpy(shown, &line[off], count);
+                shown[count] = 0;
+                off = 43 - col;
+                if (sk_letlenU(shown, off) == 2) {
+                    shown[off] = 0;
+                }
+                set_second_font_clut(1);
+                ui_draw_set_color(5);
+                set_active_font_cursor_xy_second_entry(x + col * charWidth, y);
+                set_active_font_draw_order_second_entry(-26);
+                draw_formatted_default_font_text(VER(D_005FA0F8, f2_D_005F8C70), shown);
+            }
+        } else {
+            if (off < (s32)strlen(kb->clauseBefore)) {
+                strcpy(shown, &lpSKey->clauseBefore[off]);
+                set_second_font_clut(1);
+                ui_draw_set_color(5);
+                set_active_font_cursor_xy_second_entry(x + col * charWidth, y);
+                set_active_font_draw_order_second_entry(-26);
+                draw_formatted_default_font_text(VER(D_005FA0F8, f2_D_005F8C70), shown);
+                col += strlen(shown);
+                off = 0;
+            }
+            if (off < (s32)strlen(lpSKey->clause)) {
+                count = 44 - col;
+                strncpy(shown, &lpSKey->clause[off], count);
+                shown[count] = 0;
+                off = 43 - col;
+                if (sk_letlenU(shown, off) == 2) {
+                    shown[off] = 0;
+                }
+                lpSKey->candCol = col;
+                set_second_font_clut(1);
+                ui_draw_set_color(3);
+                set_active_font_cursor_xy_second_entry(x + col * charWidth, y);
+                set_active_font_draw_order_second_entry(-26);
+                draw_formatted_default_font_text(VER(D_005FA0F8, f2_D_005F8C70), shown);
+                col += strlen(shown);
+            }
+            if (col < 44) {
+                count = 44 - col;
+                strncpy(shown, lpSKey->clauseAfter, count);
+                shown[count] = 0;
+                off = 43 - col;
+                if (sk_letlenU(shown, off) == 2) {
+                    shown[off] = 0;
+                }
+                set_second_font_clut(1);
+                ui_draw_set_color(5);
+                set_active_font_cursor_xy_second_entry(x + col * charWidth, y);
+                set_active_font_draw_order_second_entry(-26);
+                draw_formatted_default_font_text(VER(D_005FA0F8, f2_D_005F8C70), shown);
+            }
+        }
+    }
+    kb = lpSKey;
+    if (kb->converting == 0 && kb->cursorShown != 0 && !(kb->blink & 0x20)) {
+        set_second_font_clut(0);
+        ui_draw_set_color(0);
+        set_font_glyph_sizes(4, 22);
+        set_active_font_cursor_xy_second_entry(
+            (s16)(x + ((lpSKey->textPos + lpSKey->kanaPos) - lpSKey->firstShown) * charWidth), y);
+        set_active_font_draw_order_second_entry(-26);
+        draw_formatted_default_font_text(VER(D_005FA100, f2_D_005F8C78));
+#ifdef VERSION_F2
+        set_font_glyph_sizes(22, 22);
+#endif
     }
 }
 

@@ -51,7 +51,7 @@ void load_cockpit_pictures(void) {
             rescache_alloc_load_variantA(id, picture);
         }
         if (rescache_lookup_current(id) == 0) {
-            if (D_003065A7[0] == 0) {
+            if (gOptionsUseArchives[0] == 0) {
                 sprintf(path, D_00247868, D_00247880, gOptionsScenario[0]);
                 if (gfx_decode_image_dispatch(name, picture, 1, 0) != 0) {
                     rescache_alloc_load_variantA(id, picture);
@@ -258,7 +258,7 @@ void request_bank0_event_sound(s32 flag, s32 unused, u8 who) {
     request_bank1_sound_no_owner(0, snd);
 }
 
-extern u8 D_004948D0[];
+extern u8 gMotionStores[];
 s32 sprintf();
 s32 decode_motion_file_20_groups();
 
@@ -279,7 +279,7 @@ void load_npc_motion_table_if_allowed(u8 id) {
     if (D_00247710[i] != -1) {
         buf = gOptionsWorkMemory[0];
         sprintf(name, D_00247720, id, i);
-        decode_motion_file_20_groups(buf, D_004948D0, gfx_decode_image_dispatch(name, buf, 0x20001, 0), 0);
+        decode_motion_file_20_groups(buf, gMotionStores, gfx_decode_image_dispatch(name, buf, 0x20001, 0), 0);
     }
 }
 
@@ -560,57 +560,7 @@ s32 start_object_stream(u8 *o, s32 ch, s32 id) {
     return 0;
 }
 
-typedef struct F2BundleEntry {
-    s32 offset;
-    s32 size;
-} F2BundleEntry;
-
-extern s32 gLabelFile[];
 s32 sprintf();
-
-/* 41 of 83 words differ: this file's compiler folds the second loop (3 steps) into one add. With mwcps2-3.0.3-020716
-   the loop stays and 20 words differ, all from buf and dst being in each other's registers (s0/s2). */
-#ifdef NON_MATCHING
-/* Loads the last picture of one archive and the fourth of the language's own archive into the memory at dst
-   (the second one 0x40-aligned after the first); the total size.
-   File 2 only. */
-s32 load_archive_pictures_to_memory(s32 dst) {
-    char name[256];
-    u8 *buf = gOptionsWorkMemory[0];
-    F2BundleEntry *e;
-    s32 total = 0;
-    s32 n;
-    s32 i;
-    s32 j;
-
-    gLabelFile[0] = dst;
-    if (gfx_decode_image_dispatch(D_002474D0, buf, 1, 0) != 0) {
-        e = (F2BundleEntry *)(buf + 8);
-        for (i = 0; i < *(s32 *)(buf + 4) - 1; i++) {
-            e++;
-        }
-        n = e->size;
-        total += n;
-        memcpy((void *)dst, buf + e->offset, n);
-        dst = (n + dst + 0x3F) & ~0x3F;
-    }
-    D_00313868[0] = dst;
-    sprintf(name, D_00247500, gOptionsScenario[0]);
-    if (gfx_decode_image_dispatch(name, buf, 0x10001, 0) == 0) {
-        return total;
-    }
-    e = (F2BundleEntry *)(buf + 8);
-    j = 0;
-    do {
-        j++;
-        e++;
-    } while (j < 3);
-    n = e->size;
-    total += n;
-    memcpy((void *)dst, buf + e->offset, n);
-    return total;
-}
-#endif
 
 extern char D_002478D0[];
 void set_current_asset_registry_key(s32 key);

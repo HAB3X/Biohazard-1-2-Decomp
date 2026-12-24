@@ -66,20 +66,20 @@ char **get_scenario_description_lines(s32 file);                        /* a fil
 void go_to_network_screens(void);       /* start the game (network) */
 void init_hdd_install_job();
 void load_scenario_movie_archive(void);
-extern f32 D_00239CB0;          /* pi * 2 (gp) */
-extern f32 D_00239CB8;          /* 2 pi */
+extern f32 kGpTwoPi;          /* pi * 2 (gp) */
+extern f32 kWheelTwoPi;          /* 2 pi */
 extern f32 kPointTwo;          /* 0.2: how fast the pictures come in */
 extern s16 D_0023A438[2];       /* where the costume name goes */
 extern char *D_0023A440[2];     /* the partner choices' names */
 extern s16 D_0023A458[4];       /* the corner frame: x, y, w, h */
 extern s32 gDemoMusicPart;          /* which part of the demo's music is playing */
 extern s16 D_002F88CC[];
-extern u8 D_002F88D1[];
+extern u8 gBootInfoTitleCursor[];
 extern u8 D_00301D7F[];
 extern u8 D_003065C2[];         /* (Options) */
 extern u8 D_003065C3[];     /* (Options) */
 extern u8 D_0030665B[];         /* (Options) */
-extern u8 D_00558070[];
+extern u8 gTitleTexIds[];
 extern u8 D_00558073[];
 extern u8 D_0055807D[];
 extern u8 *D_00558300[];        /* per save file: the character/costume pairs */
@@ -89,9 +89,9 @@ extern s16 D_005583F0[5][3];    /* the profile lines: x, y, font size */
 extern char *D_00558410[];      /* debug: file names */
 extern UiDef D_00558494;        /* an empty file */
 extern UiDef D_005584A8[];      /* the select screen's pictures */
-extern s32 D_00558B28;
-extern s16 D_005594F0[][2];     /* the character wheel's places */
-extern s16 D_005594F2[][2];   /* D_005594F0[][1] through its own symbol */
+extern UiDef D_00558B28[];     /* the character selection pictures after D_005589C0's (select_layout_f1.c) */
+extern s16 gCharWheelPlaces[][2];     /* the character wheel's places */
+extern s16 D_005594F2[][2];   /* gCharWheelPlaces[][1] through its own symbol */
 extern s16 D_00559520[2][5];    /* the costume arrows' places */
 extern Sprite2D D_005595B0;     /* the save data picture */
 extern char *D_005595D0[4];     /* the question's lines */

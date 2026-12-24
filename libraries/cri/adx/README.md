@@ -401,6 +401,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [func_00157B98_f2.c](func_00157B98_f2.c) | File 2 only | `SKG_GenerateKey` |
 | [lsc.c](lsc.c) | Both games | `LSC_Create`, `LSC_Destroy`, `LSC_SetStmHndl`, `LSC_EntryFname`, `LSC_EntryFileRange` and 19 more |
 | [lsc_2.c](lsc_2.c) | Both games | `lsc_Alloc`, `LSC_Pause`, `LSC_ExecServer`, `LSC_GetStat`, `LSC_GetNumStm` and 2 more |
+| [lsc_LockCrs.c](lsc_LockCrs.c) | Both games | `LSC_LockCrs` |
 | [lsc_ini.c](lsc_ini.c) | Both games | `LSC_Init`, `LSC_Finish` |
 | [mpvapi_1.c](mpvapi_1.c) | Both games | `PS2RNA_SetTotalNumSmpl`, `MPV_SkipFrmSj` |
 | [mwstm_0_MWSTM_ExecServer.c](mwstm_0_MWSTM_ExecServer.c) | Both games | `ADXRNA_SetTotalNumSmpl` |

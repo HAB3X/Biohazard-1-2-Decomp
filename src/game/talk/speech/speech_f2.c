@@ -16,7 +16,6 @@
 #include "enums/actor_type.h"
 
 /* Memory the File 2 symbol lists do not name, read by absolute address. */
-#define D_00490105 (*(u8 *)0x490105)
 void func_00693D30(ActorF2 *a, s32 mode);
 s32 func_00692E90(ActorF2 *a);
 void Char_SendUpdate(ActorF2 *a, s32 kind, s32 arg);
@@ -74,7 +73,7 @@ void func_00694970(ActorF2 *a, TalkRef *t);
 extern s8 D_00730690[];
 
 /* Reads the current room's entry of a table in the room script: Options.script + 0x60 holds offsets to rows, ending in
-   -1, and the byte at 0x490105 picks the row. -1 when there is no table or no such row.
+   -1, and WorldState.speechRow picks the row. -1 when there is no table or no such row.
    File 2 only. */
 s8 Script_LookupRoomTalkByte(void) {
     u8 *base;
@@ -86,7 +85,7 @@ s8 Script_LookupRoomTalkByte(void) {
     table = *(s32 **)(base + 0x60);
     if (table == NULL) { return -1; }
     for (n = 0; table[n] != -1; n++) { }
-    index = D_00490105;
+    index = gWorldState.speechRow;
     if (n < index) {
         return -1;
     }

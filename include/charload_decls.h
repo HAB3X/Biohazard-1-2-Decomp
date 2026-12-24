@@ -15,12 +15,11 @@ extern char D_002380B8[];
 extern char D_00238310[];
 extern char D_00238320[];
 extern char D_00238340[];
-extern Slot1468 *D_00363994; /* (D_0036397C.model) */
 extern u8 D_00363910[];
 extern u8 D_003632F0[];
 extern u8 D_00363310[];
 extern u8 D_0037B9B0[];
-extern char *D_0023A0F8;
+extern char *D_0023A0F8[]; /* the room files' folder first; a list (the original reads it by lui/lo, not $gp) */
 extern char D_00238230[]; /* "%sr%03d\\e%03d%02d%02d.bin" */
 extern char D_00238250[]; /* "e%03d%02d%02d.bin" */
 extern char D_00238270[]; /* "ROOM EFFECT OVER!! (num %d)" */

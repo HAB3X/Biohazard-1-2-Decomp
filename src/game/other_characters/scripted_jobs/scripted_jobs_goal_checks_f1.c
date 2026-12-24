@@ -2,6 +2,7 @@
 /* GAME.BIN (File 1 only): small functions of the actors, rooms and scripts. */
 
 #include "common.h"
+#include "world_state.h"
 #include "options.h"
 #include "gamedecl.h"
 #include "thing.h"
@@ -24,5 +25,5 @@ s32 Npc_AtGoalOrFlag20000(void *o) {
     if (test_near_script_position(o)) {
         return 1;
     }
-    return (gEventFlags[0] & 0x20000) != 0;
+    return (gWorldState.flagBanks[6][0] & 0x20000) != 0;
 }

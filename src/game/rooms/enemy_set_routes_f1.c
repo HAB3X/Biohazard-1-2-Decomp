@@ -12,6 +12,7 @@
      another declaration of the door lookup. */
 
 #include "common.h"
+#include "world_state.h"
 #include "enemy_set_routes.h"
 #include "gamedecl.h"
 #include "vu0.h"
@@ -63,7 +64,9 @@ void start_enemy_set_route(EnemySet *rec, EnemySetRouteWork *place) {
         at = find_signed_byte(rec->room, seq);
         if (at >= 0) {
             build_previous_current_next_route_node((u8 *)rec, seq, at, node);
-            r = (RelocRecord *)Epp_LookUpRespawnPoint(rec->room, gRoomVariant[rec->room], rec->params[9]);
+            r = (RelocRecord *)Epp_LookUpRespawnPoint(rec->room,
+                                                                                gWorldState.roomVariant[rec->room],
+                                                                                rec->params[9]);
             if (r != NULL) {
                 /* match: p1 and p2 keep the nodes' addresses in registers; node[1] and node[2] do not. */
                 p2 = &node[2];

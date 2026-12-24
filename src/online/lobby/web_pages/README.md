@@ -12,12 +12,12 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 |---|---|---|
 | [browser_steps/](browser_steps) | The browser's steps: starting, each frame, waiting for a page, leaving | 55 |
 | [dialogs/](dialogs) | The browser's dialog boxes and its error pages | 21 |
-| [drawing/](drawing) | Drawing the page and what is around it: shapes, the page's items, scroll bars, the menu, the pointer | 119 |
+| [drawing/](drawing) | Drawing the page and what is around it: shapes, the page's items, scroll bars, the menu, the pointer | 120 |
 | [html_tags/](html_tags) | What each HTML tag does, one file per kind of tag | 154 |
 | [input_and_focus/](input_and_focus) | The pad, the pointer and the keyboard on a page: scrolling, the item with the focus, going back | 30 |
 | [loading_and_cache/](loading_and_cache) | Getting pages: addresses, the request queue, the history and the cache, the browser's memory | 81 |
 | [page_layout/](page_layout) | Laying out the page: lines of text, inputs, tables and their cells, the page's size | 76 |
-| [pictures/](pictures) | Unpacking a page's PNG and BMP pictures and making textures of them | 31 |
+| [pictures/](pictures) | Unpacking a page's PNG and BMP pictures and making textures of them | 32 |
 | [reading_html/](reading_html) | Reading a page's HTML: the parser, the attributes of a tag, the characters written by name | 23 |
 
 ## Files here

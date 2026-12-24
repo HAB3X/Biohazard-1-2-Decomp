@@ -212,7 +212,7 @@ void dispatch_room_one_two_script(Npc *n) {
 /* Waits for a global flag and then moves the room script on; resets the actor while its flag is clear.
    File 1 only. */
 void wait_global400_then_advance(Npc *n) {
-    if (*(s32 *)0x48AD94 & 0x400) {
+    if (gWorldState.flags[0x61] & 0x400) {
         Npc_AdvanceScriptPhase(n);
         /* match: called without its actor, which the call before leaves in a0; passing it adds two instructions */
         save_actor_6d6de0_transform();

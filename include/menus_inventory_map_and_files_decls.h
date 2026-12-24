@@ -26,7 +26,7 @@ extern s16 D_006FEDC2[];
 extern char D_0070DDB0[];
 extern u8 D_00720790[];
 extern u8 D_00720890[];
-extern s32 D_00720AB8[];
+extern s32 gImagePacketBase[];
 extern s32 D_00720B44[];
 extern u8 gItemSelecting[];
 extern u8 *gItemCellA[];
@@ -193,7 +193,7 @@ extern s8 gCellListKind[];
 
 #ifdef VERSION_F2
 void Camera_SetFixedView(void);
-void func_00345770(u8 *p);
+void RoomItem_DrawF2(void *obj);
 void func_00660390();
 void func_006BCD40(void *p, s32 a);
 void func_006C5F60(void);

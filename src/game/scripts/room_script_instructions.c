@@ -6,6 +6,7 @@
    counts a level in unk78 and, when false, skips to the matching else/endif (Script_SkipFalseIf). */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "options.h"
 #include "game.h"
@@ -57,8 +58,6 @@ typedef struct {
 
 
 
-/* The scene's bit arrays (inside D_0048AC10). */
-extern u32 D_0048AC10[];
 
 extern void (*D_006D5CD0[])(Job *j);   /* room 1's jobs, by kind */
 extern void (*D_006D5D30[])(Job *j);   /* the same, another player's online */
@@ -116,7 +115,7 @@ void ScriptJob_SpinModelWithSound(Job *j) {
         }
         break;
     case 1:
-        if ((gEventFlags[0] & 2) == 1) {
+        if ((gWorldState.flagBanks[6][0] & 2) == 1) {
             j->step++;
             break;
         }
@@ -262,7 +261,7 @@ s32 Job_WaitIfPlayerBusy(u8 *j, u8 v, s32 mode) {
    render_registered_timer_digits_or_pulsing_status_glyph_candidate.
    Both games. */
 void admit_flag68_timer_callback(Job *j) {
-    if (!BIT_TEST(D_0048AC10, j->args[2])) {
+    if (!BIT_TEST(gWorldState.flags, j->args[2])) {
         Job_Clear(j);
         return;
     }

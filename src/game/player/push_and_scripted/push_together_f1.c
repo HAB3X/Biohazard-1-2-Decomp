@@ -15,7 +15,7 @@ static inline u8 count_helpers(DrawObjFull *o) {
 
     for (i = 0; i < gCharacterCount; i++) {
         if (o->kind != i) {
-            if (o->unkCB0 == gPlayers[i].unkCB0 && o->act[0] == gPlayers[i].act[0] &&
+            if (o->pushObject == gPlayers[i].pushObject && o->act[0] == gPlayers[i].act[0] &&
                 o->act[1] == gPlayers[i].act[1]) {
                 n++;
             }
@@ -79,7 +79,7 @@ void Char_PushTogether(DrawObjFull *o) {
         stand_again(o, 10.0f);
         return;
     }
-    slot = o->unkCB0;
+    slot = o->pushObject;
     if (gRoomObjects[slot].active == 0 || !(gRoomObjects[slot].flags & 1) || gRoomObjects[slot].body == NULL) {
         o->status &= ~PUSH_LEADER;
         stand_again(o, 0.0f);
@@ -97,19 +97,19 @@ void Char_PushTogether(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         if (o->status & PUSH_LEADER) {
-            Grid_CountPush(o->unkCB0, o->rot[1]);
+            Grid_CountPush(o->pushObject, o->rot[1]);
             or_primary_motion_track_flags_82(o);
             Char_StartMotionRef(o, 0.0f, 10.0f, (MotRef *)D_006DC380);
             Actor_SetTrackRestartMarks(o);
             o->moveSum[2] = o->rootMove[2];
             Char_SendUpdate(o, 9);
-            request_bank2_sound_unremapped(gRoomObjects[o->unkCB0].pos, 0x1B, Grid_GetParameter5(o->unkCB0));
-            MOVE_LOAD(gRoomObjects[o->unkCB0]);
+            request_bank2_sound_unremapped(gRoomObjects[o->pushObject].pos, 0x1B, Grid_GetParameter5(o->pushObject));
+            MOVE_LOAD(gRoomObjects[o->pushObject]);
         } else {
             for (i = 0; i < gCharacterCount; i++) {
                 p = &gPlayers[i];
                 if (p->status & PUSH_LEADER) {
-                    if (o->unkCB0 == p->unkCB0) {
+                    if (o->pushObject == p->pushObject) {
                         or_primary_motion_track_flags_82(o);
                         Char_StartMotionRef(o, *(f32 *)p->motionTracks, 10.0f, (MotRef *)D_006DC380);
                         Actor_SetTrackRestartMarks(o);
@@ -134,11 +134,11 @@ void Char_PushTogether(DrawObjFull *o) {
                 Char_SendUpdate(o, 9);
                 return;
             }
-            MOVE_LOAD(gRoomObjects[o->unkCB0]);
+            MOVE_LOAD(gRoomObjects[o->pushObject]);
         } else {
             for (i = 0; i < gCharacterCount; i++) {
                 p = &gPlayers[i];
-                if ((p->status & PUSH_LEADER) && o->unkCB0 == p->unkCB0) {
+                if ((p->status & PUSH_LEADER) && o->pushObject == p->pushObject) {
                     KEEP_LEVEL_WITH(p);
                     if (o->act[1] != p->act[1] || o->act[2] != p->act[2]) {
                         o->act[2]++;

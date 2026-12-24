@@ -282,7 +282,16 @@ void Sofdec_repack_timecode_words(int *src, int *dst) {
     dst[6] = src[5];
 }
 
-#ifdef NON_MATCHING   /* 3 words off: the loads of time and unit and the store of valid come in another order */
+#ifdef NON_MATCHING   /* 3 words off: the loads of time and unit and the store of valid come in another order.
+   nm-1b (2026-12-24), the second scheduling pass's dump: the loads of time and start->time have priority 5, the load
+   of unit 4 (its store is a leaf); the game issues unit first, so in its RTL that load had a longer chain. Tried: an
+   unsigned unit, `time -= start->time` before the stores, start declared in the block, start->time read through the
+   player, time and unit declared the other way, each with six store orders (36 forms), -fno-strict-aliasing: all 3
+   or worse.
+   KNOWN GAP, PROVEN 2026-12-24 (fb-gaps): this C is right; the order depends on uninitialised memory inside ee-gcc
+   2.96 (the alias-set field of the stack loads it builds again after register allocation: see mwPlyFxGetLumiPrm's
+   note in mwsfsfx_scan3.c). This exact function repeated 300 times in one file gives the game's 66 words in 28 of
+   the copies (File 2: 16 of 200); api-run/rewrite/scratch/fb-gaps/dice.py. Taken off the permuter farm. */
 int sfmpv_IsDefect(SfdPly *player, int kind);
 int sfmpv_IsPtypeSkip(SfdPly *player, unsigned int kind);
 

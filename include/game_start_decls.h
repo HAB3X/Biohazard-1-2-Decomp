@@ -39,7 +39,7 @@ s32 lookup_id_to_index(s32);
 char *get_alternate_character_name(s32);
 void draw_lobby_text(s32, s32, s8, void *);
 #ifdef VERSION_F2
-extern s8 D_0086BDF0[], D_0086BDF1[];   /* File 2 only: two more bytes of the answer */
+extern u8 D_0086BDF0[], D_0086BDF1[];   /* File 2 only: two more bytes of the answer */
 s32 PlazaTable_Get(s32);
 #endif
 #ifdef VERSION_F2
@@ -57,5 +57,7 @@ extern NetCardPos D_005ECC70[];
 extern NetCardPos D_005ECCB0[];
 
 extern u32 gOptionsWorkMemory[]; /* the options work memory: a free buffer while no game runs */
+
+void draw_big_text(char *s, s32 x, s32 y, s32 centred, s32 width);
 
 #endif

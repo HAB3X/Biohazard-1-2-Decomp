@@ -8,14 +8,6 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 ## Files here
 
-### [arealist.c](arealist.c)
-
-| Function | What it does |
-|---|---|
-| `RoomSearch_UpdateRanges` | Sets each list's range from its length, then lets the chosen place of each list narrow the range and place of the lists it links to |
-
-Drafts that do not match the game yet: `RoomSearch_StepChoice`.
-
 ### [avatar_scene_f1.c](avatar_scene_f1.c)
 
 **File 1 only.**
@@ -143,8 +135,6 @@ Drafts that do not match the game yet: `RoomSearch_StepChoice`.
 | `on_enter_levels_answer` | The callback of entering the lobby's levels: when its answer is still awaited, goes to step 4 with unk967 set to 1 on success, else 2 |
 | `reset_card_screen` | Puts a memory card screen's work back to its first step and prepares the card work for save layout 0 |
 | `yn_mc_device_check_all` | One frame of the check of the memory card in slot 1: reads the card, then watches it, and returns -1 while it runs (or when a card is put in or taken out, ... |
-
-Drafts that do not match the game yet: `PlayerSlot_DrawDetails`.
 
 ### [hit_geometry_f1.c](hit_geometry_f1.c)
 
@@ -303,6 +293,12 @@ Drafts that do not match the game yet: `PlayerSlot_DrawDetails`.
 | `MsgText_DrawLine` | Draws a message line; a "%s" in it is replaced by the text "1" (passed through the text converter unless an option turns that off), between two wrapper strings |
 | `MsgText_DrawCentred` | Draws the lines (a list ended by NULL) centred, 20 pixels apart, from y down |
 
+### [player_slot_details.c](player_slot_details.c)
+
+| Function | What it does |
+|---|---|
+| `PlayerSlot_DrawDetails` | Draws the selected player's name, id, ranks and counts at the slot's positions |
+
 ### [plaza_and_lobby_lists_f2.c](plaza_and_lobby_lists_f2.c)
 
 **File 2 only.**
@@ -411,8 +407,6 @@ Drafts that do not match the game yet: `PlayerSlot_DrawDetails`.
 | `Room_TakeEnterLevelsAnswer` | Takes the server's answer to a room request: moves on and records whether it worked |
 | `Room_UiBuildTasks` | Makes the room screen's widgets for owner: one, then two numbered ones |
 
-Drafts that do not match the game yet: `Room_StepMakeAndEnter`.
-
 ### [room_header_f2.c](room_header_f2.c)
 
 **File 2 only.**
@@ -425,7 +419,7 @@ Drafts that do not match the game yet: `Room_StepMakeAndEnter`.
 
 | Function | What it does |
 |---|---|
-| `func_005AB530` | Goes to the front end's second screen and clears its steps, the chosen floor and the lobby selection |
+| `FrontEnd_ResetToSecondScreen` | Goes to the front end's second screen and clears its steps, the chosen floor and the lobby selection |
 | `FrontEnd_GoToScreen2` | Goes to the front end's second screen (File 1 uses another screen when a flag is clear) and clears its steps |
 | `PlazaMenu_RunSteps` | The menu inside a plaza: with the chat line open, the cursor picks one of three entries: the lobby list (asks the server for it, then enters the lobby chosen), ... |
 | `FrontEnd_RunSecondScreen` | Runs the screen the front end's second byte names: 0 the plaza menu, 1 the member page, 2 the user search and 3 the mailbox; File 2 adds the friend page (9) ... |
@@ -433,6 +427,8 @@ Drafts that do not match the game yet: `Room_StepMakeAndEnter`.
 | `RoomEntryScreen_Run` | The room entry screen, used to search for a room or make one: first fills the room name in from the plaza's when none is typed; then moves the cursor over its ... |
 | `RoomSearch_EditText` | Opens the soft keyboard on the room name or the password, whichever the cursor is on, runs it and goes back to the search screen when it closes; the search ... |
 | `Room_Make` | Makes a room: sends our short record, makes the room from the name, password and choices of the entry screen, sets its attributes (the disc and the mode), ... |
+| `RoomSearch_UpdateRanges` | Sets each list's range from its length, then lets the chosen place of each list narrow the range and place of the lists it links to |
+| `RoomSearch_StepChoice` | Moves the cursor of list n one place left or right, keeping it between its range's ends |
 | `dispatch_room_join_frontend_seven_phases` | Runs the joining step the front end's third byte names: 0 the chosen room's page, 1 the scenario list, 2 the next page, 3 entering the room, 4 a message, 5 the ... |
 | `ChosenRoom_Open` | The chosen room's page: builds the character choices, keeps the plaza's name and rule, asks the server for the room rules and the rooms found, then for the ... |
 | `CharChoice_Run` | The character choice when entering a room: moves the character cursor and the tabs (the shoulder buttons switch the tab, a side button opens the details page); ... |
@@ -513,6 +509,14 @@ Drafts that do not match the game yet: `Room_StepMakeAndEnter`.
 | `Panel_StartRow` | Starts a widget that draws one row of the side panel |
 | `RoomScreen_DrawCaption` | Widget callback: the caption line for the chosen row |
 
+### [room_make_and_enter_f2.c](room_make_and_enter_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Room_StepMakeAndEnter` | File 2's steps for making and entering a room: sends the room's settings, enters it, waits for the answer, then asks for the match entry and the room's place |
+
 ### [room_page_f2.c](room_page_f2.c)
 
 **File 2 only.**
@@ -544,11 +548,10 @@ Drafts that do not match the game yet: `Room_StepMakeAndEnter`.
 |---|---|
 | `RoomSlots_DrawMember` | Widget task: draws the heading and the chosen member's name (with its title), until the screen closes it |
 | `RoomSlots_DrawBlinkMark` | Widget task: a blinking mark whose transparency follows a sine wave, starting over when asked |
+| `RoomSlots_Build` | Opens the room screen's three slot widgets and then its two count widgets, once per visit |
 | `RoomSlots_DrawSlot` | Widget task of one of the three slots; the third slot blinks and moves to the chosen row |
 | `RoomSlots_DrawCount` | Widget task of the slot counts: widget 0 marks the next free place, widget 1 prints the count |
 | `RoomSlots_Blink` | Advances the blink: the mark's transparency follows a sine wave, from the top again when asked |
-
-Drafts that do not match the game yet: `RoomSlots_Build`.
 
 ### [room_steps_f1.c](room_steps_f1.c)
 

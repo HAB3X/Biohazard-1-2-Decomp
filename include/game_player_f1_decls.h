@@ -3,6 +3,7 @@
 #define GAME_PLAYER_F1_DECLS_H
 
 #include "common.h"
+#include "world_state.h"
 #include "effect.h"
 #include "npc.h"
 
@@ -45,7 +46,6 @@ void Npc_WalkTo(Npc *n, f32 *pos);
 extern u8 D_0023B3E8[8];
 void Npc_FindWantedTarget();
 extern u8 D_006E5948[];
-extern u32 D_48AC10[][0x10]; /* the player flag blocks */
 extern u32 gGlobalFlags[];
 extern void *D_0023A7A0[2]; /* per kind: the curve channels */
 s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);

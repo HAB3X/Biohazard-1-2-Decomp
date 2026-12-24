@@ -22,6 +22,7 @@
 #include "game_items_room_items_decls.h"
 #include "game_items_inventory_f1_decls.h"
 #include "enums/item_id.h"
+#include "world_state.h"
 
 extern u8 gItemCombos[0x300];
 
@@ -692,8 +693,6 @@ s32 replace_depleted_owned_resource(u8 slot, DrawObjFull *o) {
 }
 
 /* Here rather than in items.c so that the static ItemSlot_TypeInfo above is known to the compiler. */
-extern u8 D_0048AC10[];
-
 /* Fills size bytes at p with zero; nothing when p is null.
    match: the zero-fill is a helper of the file's own, inlined with its null test.
    Both games. */
@@ -705,12 +704,6 @@ static inline void ClearBytes(u8 *p, s32 size) {
     }
 }
 
-/* A bank's eight resource ids are at 0x11D2 (File 2: 0x12D6) + bank * 8 of D_0048AC10. */
-typedef struct {
-    u8 unk0[VER(0x11D2, 0x12D6)];
-    u8 id[8];
-} BankIds;
-
 /* Takes id out of bank's list of 8 resource ids and regroups the rest by kind (4 kinds, at most 12 kept). 1 when
    id was in the list.
    Both games. */
@@ -719,14 +712,12 @@ s8 Item_RemoveFromBankList(s8 bank, u8 id) {
     s32 n[4];
     s8 found = 0;
     s32 i, j, k;
-    BankIds *list;
     u8 s;
     u8 kind;
 
     ClearBytes((u8 *)n, sizeof(n));
-    list = (BankIds *)(D_0048AC10 + bank * 8);
     for (i = 0; i < 8; i++) {
-        s = list->id[i];
+        s = gWorldState.bankIds[bank][i];
         if (s != 0) {
             if (s == id) {
                 found = 1;
@@ -740,13 +731,13 @@ s8 Item_RemoveFromBankList(s8 bank, u8 id) {
     if (found == 0) {
         return 0;
     }
-    memset(list->id, 0, 8);
+    memset(gWorldState.bankIds[bank], 0, 8);
     for (i = 3, k = 0; i >= 0; i--) {
         for (j = 0; j < n[i]; j++) {
             if (k >= 0xC) {
                 break;
             }
-            list->id[k++] = ids[i][j];
+            gWorldState.bankIds[bank][k++] = ids[i][j];
         }
     }
     return found;
@@ -760,15 +751,13 @@ s32 Item_RegroupBankList(s8 bank) {
     s32 n[4];
     s32 i, j, k;
     ItemSlot *e;
-    BankIds *list;
     u8 s;
     u8 kind;
 
     ClearBytes((u8 *)n, sizeof(n));
     i = 0;
-    list = (BankIds *)(D_0048AC10 + bank * 8);
     for (; i < 8; i++) {
-        s = list->id[i];
+        s = gWorldState.bankIds[bank][i];
         if (s != 0) {
             e = &gRoomItems[s];
             if (e->active != 0
@@ -782,13 +771,13 @@ s32 Item_RegroupBankList(s8 bank) {
             }
         }
     }
-    memset(list->id, 0, 8);
+    memset(gWorldState.bankIds[bank], 0, 8);
     for (i = 3, k = 0; i >= 0; i--) {
         for (j = 0; j < n[i]; j++) {
             if (k >= 0xC) {
                 break;
             }
-            list->id[k++] = ids[i][j];
+            gWorldState.bankIds[bank][k++] = ids[i][j];
         }
     }
     return (s8)k;
@@ -808,12 +797,10 @@ s32 Item_AppendOwnedToBank(s8 bank, u8 *extra, s32 extraCount) {
     s32 added = 0;
     s32 i, j, k;
     ItemSlot *e;
-    BankIds *list;
 
     ClearBytes((u8 *)n, sizeof(n));
-    list = (BankIds *)(D_0048AC10 + bank * 8);
     for (i = 0; i < 8; i++) {
-        s = list->id[i];
+        s = gWorldState.bankIds[bank][i];
         if (s != 0) {
             e = &gRoomItems[s];
             if (e->active != 0) {
@@ -840,13 +827,13 @@ s32 Item_AppendOwnedToBank(s8 bank, u8 *extra, s32 extraCount) {
     if ((s8)added <= 0) {
         return 0;
     }
-    memset(list->id, 0, 8);
+    memset(gWorldState.bankIds[bank], 0, 8);
     for (i = 3, k = 0; i >= 0; i--) {
         for (j = 0; j < n[i]; j++) {
             if (k >= 8) {
                 break;
             }
-            list->id[k++] = ids[i][j];
+            gWorldState.bankIds[bank][k++] = ids[i][j];
         }
     }
     return added;

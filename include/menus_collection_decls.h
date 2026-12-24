@@ -35,6 +35,7 @@ void clear_collection_menu_context(void);
 s32 finish_scene_when_movie_ends(void);
 void CollectionChoice_DrawText(void);
 void func_0054D140(u8 *w, u32 i);
+void fill_wheel_pictures(WheelState *s, WheelListWork *w);
 void Collection_UnlockPicture(u32 i);
 void func_0054D8C0(s32 n);
 void func_0054D8F0(s32 bits);
@@ -61,7 +62,7 @@ void func_001DAC70(void);
 void func_001DAC90(void);
 s32 func_0034E4B0(u16 stage);
 u8 func_00350CE0(u8 id);
-void func_00546870(u32 *p, void *arg);
+u32 *func_00546870(u32 *p, u32 color);
 s32 Viewer_SetUpCharacter(DrawObjFull *o);
 void Viewer_ResetCharacter(DrawObjFull *o);
 void Viewer_PoseSkeleton(DrawObjFull *o);
@@ -79,17 +80,23 @@ void draw_pad_settings_screen(void);
 s32 fill_play_summary_menu(s32 player);
 void func_00562A20(void *p, u16 pad, u16 hold, s32 how);
 void func_005638A0(void);
+void func_00563450(RecordWork *w);
+extern MenuText D_0056B1E0[50];  /* the record lists' boxes and pictures */
+extern MenuText D_0056B440[29];  /* the boxes of the records list's last page */
+char *get_message_string_second(s32 id);
+char **get_character_log_tab_text(void);
 char *get_plain_yes_no_label_unchecked(s32 n);
 void set_current_asset_registry_key(s32 id);
 extern u8 *D_0023BE34;
 extern f32 D_00249198;
-extern f32 D_002491B4;          /* a turn of 0x10000 in radians */
+extern f32 kWheelTwoPi;          /* a turn of 0x10000 in radians */
 extern f32 D_00249210;          /* the zoom's step */
 extern f32 D_00249224;
 extern s32 *D_002496A0[2];
 extern u32 D_002496B0;
 extern u32 D_002496B4;
 extern s16 D_002496B8[2][2];
+extern s16 D_002496C8[2][2];      /* the two prompts' places on the records list's last page */
 extern char *D_002496D0;
 extern s32 D_0024AC78;              /* the interrupt handler to remove */
 extern s32 D_0024B088;
@@ -167,6 +174,8 @@ extern u8 D_0056B020[];
 extern u8 D_0056B068[];
 extern u8 D_0056B080[];
 extern u8 D_0056B08C[];
+extern s16 D_0056B108[][2];
+extern s16 D_0056B120[][2];
 extern s16 D_0056B130[][2];     /* its lines' places */
 extern s16 D_0056B148[];
 extern s16 D_0056B14A[];

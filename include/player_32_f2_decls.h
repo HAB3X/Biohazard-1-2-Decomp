@@ -42,4 +42,9 @@ typedef struct WeaponRow {
 } WeaponRow;
 extern WeaponRow gWeapons[];
 
+extern ThingVec4 D_007202E0; /* f2_func_0065B660's first colour */
+extern ThingVec4 D_007202F0; /* and its second, copied whole */
+extern f32 D_249148;         /* 0.9 */
+extern Material gMaterials[];
+
 #endif

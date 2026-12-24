@@ -2,6 +2,7 @@
 /* File 2's own functions of the engine section (no File 1 twin). Names marked as guesses in the symbol list; the rest
    keep their address names until someone works out what they do. */
 #include "common.h"
+#include "world_state.h"
 #include "vu0.h"
 #include "model.h"
 #include "options.h"
@@ -56,25 +57,6 @@ s32 verify_and_restore_save_sections(void *arg0) {
     return 0;
 }
 
-/* Appends the top n (at most 4) bytes of v to the sound driver's send buffer; -1 when it won't fit.
-   File 2 only. */
-s32 sound_driver_buffer_append(u32 v, s32 n) {
-    s32 sh;
-
-    if (n > 4) {
-        return -1;
-    }
-    if (sbuff_idx[0] + n >= 0x200) {
-        return -1;
-    }
-    for (sh = 24; n > 0; sh -= 8, n--) {
-        sbuff[sbuff_idx[0]] = v >> sh;
-        sbuff_idx[0]++;
-    }
-    sbuff[sbuff_idx[0]] = 0xFF;
-    return 0;
-}
-
 /* Sets bit n of a bit array.
    File 2 only. */
 static void set_bit_in_array(u32 *bits, s32 n) {
@@ -84,7 +66,7 @@ static void set_bit_in_array(u32 *bits, s32 n) {
 /* Returns text n of the save screens, in the current language.
    File 2 only. */
 char **get_save_screen_text(s32 n) {
-    return D_0021EC60[D_003065CD[0]][n];
+    return D_0021EC60[gOptionsLanguage[0]][n];
 }
 
 /* Draws the list D_0021F0A0 (ends at a NULL) as 20-pixel lines from y = 180 at x = 30.
@@ -855,13 +837,13 @@ void WeaponSound_QueueBank(u8 *obj) {
 /* 1 when the actor's kind (byte 2) groups rooms and its room (byte 0x22) is in the same group as the room in view.
    File 2 only. */
 s32 Actor_InViewRoomGroup(u8 *actor) {
-    if (actor[2] == D_490C10[0] && D_490910[gOptionsRoom[0]] == D_490910[actor[0x22]]) {
+    if (actor[2] == gWorldState.type[0] && D_490910[gOptionsRoom[0]] == D_490910[actor[0x22]]) {
         return 1;
     }
-    if (actor[2] == D_490C10[1] && D_490A10[gOptionsRoom[0]] == D_490A10[actor[0x22]]) {
+    if (actor[2] == gWorldState.type[1] && D_490A10[gOptionsRoom[0]] == D_490A10[actor[0x22]]) {
         return 1;
     }
-    if (actor[2] == D_490C10[2] && D_490B10[gOptionsRoom[0]] == D_490B10[actor[0x22]]) {
+    if (actor[2] == gWorldState.type[2] && D_490B10[gOptionsRoom[0]] == D_490B10[actor[0x22]]) {
         return 1;
     }
     return 0;
@@ -955,10 +937,10 @@ s32 blend_layer_pose(FlBone *n, f32 t, f32 inv, s32 id) {
     return 1;
 }
 
-/* Clears a 16-bit session value.
+/* Forgets the player motion set loaded.
    File 2 only. */
 void f2_func_001B29F0(void) {
-    *(u16 *)0x490C1C = 0;
+    gWorldState.playerMotions = 0;
 }
 
 /* Clears a 0x820-byte block and sets its halfword at offset 0x810 to 0xFFFF.

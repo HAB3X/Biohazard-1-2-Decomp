@@ -2283,3 +2283,13 @@ gBagSizes = 0x0024A230;
 gPlayerItemsHidden = 0x00767245;
 // src: BEHAVIOUR the kind of action list of the cell last asked about (ItemMenu_GetCellListKind)
 gCellListKind = 0x0076A608;
+D_249148 = 0x00249148;
+D_24923C = 0x0024923C;
+// src: TWIN SUBMAIN's RoomItem_DrawF2, which the item screen calls (as File 1's game list names RoomItem_Draw)
+RoomItem_DrawF2 = 0x00345770; // type:func
+// src: BEHAVIOUR the caterpillar's target, which Caterpillar_ChaseTarget goes after
+gCaterpillarTarget = 0x0024B1F4;
+// src: BEHAVIOUR how far the caterpillar is from the point it goes to; within 50 it picks the next one
+gCaterpillarGoalDistance = 0x0024B1E4;
+// src: BEHAVIOUR four lengths of a wait, one picked at random for the caterpillar's timer1
+gCaterpillarWaits = 0x00249FD0;

@@ -37,7 +37,6 @@
 #include "trigger_zones_decls.h"
 #include "game_enemies_crow_decls.h"
 
-
 /* Attack step 0 of the crow: runs the function of its current sub-step (there are six).
    File 2 only. */
 void Crow_AttackStep0(Thing *t) {
@@ -73,6 +72,26 @@ void Crow_AttackSetUp(Thing *t) {
     t->unkD0 = 4.0f;
     Crow_SetMotion(t, 9, 0.0f);
     Actor_SetTrackRestartMarks((DrawObjFull *)t);
+}
+
+/* Attack sub-step 1 of the crow: rises by its speed (no root motion), kept 20 below the room's ceiling for variants
+   other than 0, and turns toward its target; when the countdown runs out it goes on to sub-step 2 with motion 0xA and
+   a cry.
+   File 2 only. */
+void func_005B7A30(Thing *t) {
+    t->skipRootMotion = 1;
+    t->pos[1] += t->unkD0;
+    if (t->unk_4 != 0 && D_0047092C[0] - 20.0f <= t->pos[1]) {
+        t->pos[1] = D_0047092C[0] - 20.0f;
+    }
+    t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnSpeed2);
+    Actor_AdvanceMotionTracks((Enemy *)t, 1.0f);
+    if (--t->timer1 < 0) {
+        t->act[2]++;
+        Crow_SetMotion(t, 0xA, 0.0f);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        request_spatial_actor_sound_bank12(t, 8, 0);
+    }
 }
 
 /* Moves to the next action step, sets a blend length from the frame rate and spreads its velocity and the return to

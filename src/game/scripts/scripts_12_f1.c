@@ -3,6 +3,7 @@
    when someone holds an item) and a scripted actor's motion step. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "thing.h"
 #include "object.h"
@@ -56,7 +57,6 @@ typedef struct {
 extern ByteSlot4 D_003967B3[];
 extern Flags3C D_00395744[];
 extern Pair gSessionCounters[];
-extern u32 D_0048ACD0[];
 extern u8 D_0048C01E[];
 
 void Zone_ResetKind5(Zone *z);
@@ -218,7 +218,8 @@ s32 script_op_condition_use_counter(u32 *args) {
 }
 
 /* Scr_IfFlagPair: room script command if flag pair.
-   Script condition on a pair of flag banks (D_0048AC10 and D_0048ACD0): with the second word set both bits must be
+   Script condition on a pair of flag banks (gWorldState and gWorldState.flagBanks[3]): with the second word set both
+   bits must be
    set and clear respectively to continue, otherwise the first bit decides; skips the false branch otherwise.
    File 1 only. */
 s32 Scr_IfFlagPair(u32 *args) {
@@ -230,8 +231,8 @@ s32 Scr_IfFlagPair(u32 *args) {
     v = args[1];
     gScriptIfDepth[D_0048BF51[0]]++;
     if (v != 0) {
-        if ((1 << (n & 0x1F)) & ((u32 *)&D_0048AC10)[n >> 5]) {
-            w = D_0048ACD0[n >> 5];
+        if ((1 << (n & 0x1F)) & gWorldState.flags[n >> 5]) {
+            w = gWorldState.flagBanks[3][n >> 5];
             if (w & (1 << (n & 0x1F))) {
                 Script_SkipFalseIf();
                 return 2;
@@ -241,8 +242,8 @@ s32 Scr_IfFlagPair(u32 *args) {
             return 2;
         }
     } else {
-        if ((1 << (n & 0x1F)) & ((u32 *)&D_0048AC10)[n >> 5]) {
-            w = D_0048ACD0[n >> 5];
+        if ((1 << (n & 0x1F)) & gWorldState.flags[n >> 5]) {
+            w = gWorldState.flagBanks[3][n >> 5];
             if ((w & (1 << (n & 0x1F))) == 0) {
                 Script_SkipFalseIf();
                 return 2;
@@ -467,9 +468,9 @@ s32 Scr_SetFlagIfHasItem(u32 *args) {
         return 0;
     }
     if (Char_FindItemSlot(o, id, p) & 0xFF) {
-        ((u32 *)&D_0048AC10)[n >> 5] |= 1 << (n & 0x1F);
+        gWorldState.flags[n >> 5] |= 1 << (n & 0x1F);
     } else {
-        ((u32 *)&D_0048AC10)[n >> 5] &= ~(1 << (n & 0x1F));
+        gWorldState.flags[n >> 5] &= ~(1 << (n & 0x1F));
     }
     return 0;
 }

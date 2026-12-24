@@ -93,10 +93,10 @@ s32 Zombie_ReactToHit(HitEnemy *t) {
         result = 0;
     }
     if (Zombie_IsNotInHitOrDownStep(t) != 0 && (t->unk143 & 0x10)) {
-        if (!(gEnemySetsDead[t->set * 0x60] & 8)) {
+        if (!(gEnemySets[t->set].dead & 8)) {
             create_three_model_works(t, 3);
         }
-        gEnemySetsDead[t->set * 0x60] |= 8;
+        gEnemySets[t->set].dead |= 8;
     }
     t->lastAct[0] = t->act[0];
     t->lastAct[1] = t->act[1];
@@ -218,13 +218,13 @@ s32 Zombie_ReactToHit(HitEnemy *t) {
             motion = 0;
         }
         Enemy_StartReactionTimerAtStep(t, motion);
-        gEnemySetsDead[t->set * 0x60] = 1;
+        gEnemySets[t->set].dead = 1;
     } else if (result == 2 || hardHit != 0) {
         if (t->unk4 == 6) {
             t->act[0] = 3;
             t->act[1] = VER(6, 7); /* File 2 numbers its hit steps one higher from step 5 on */
         } else {
-            gEnemySetsDead[t->set * 0x60] = 2;
+            gEnemySets[t->set].dead = 2;
             t->unkB9E = t->unkBA3 == 1 ? 2 : 0;
             Enemy_SendChangedMessage(t, 9);
         }

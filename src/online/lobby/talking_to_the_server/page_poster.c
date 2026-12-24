@@ -107,7 +107,7 @@ typedef struct NetPostForm {
     u8 second[0x10C];
     u8 url[1];          /* 0x11D */
 } NetPostForm;
-extern NetPostForm *D_0023C098;             /* the post's form values */
+extern NetPostForm *gBrowserAccount;             /* the post's form values */
 extern void (*jtbl_005E1940[])(void);
 extern void (*jtbl_005E1950[])(void);
 extern void (*jtbl_005E1970[])(void);
@@ -141,10 +141,10 @@ void BsPosterMain(void) {
    instead.
    File 1 JP/US + File 2 only. */
 void BsPoster00_PostData0(void) {
-    if (D_0023C098->first[0] != 0 && BrowserForm_Add(D_005F2F68, (char *)D_0023C098->first) >= 0
-        && D_0023C098->second[0] != 0 && BrowserForm_Add(D_005F2F70, (char *)D_0023C098->second) >= 0
-        && D_0023C098->url[0] != 0) {
-        BsUrlSet(gBrowserWork->urlWork, D_0023C098->url);
+    if (gBrowserAccount->first[0] != 0 && BrowserForm_Add(gUserIdField, (char *)gBrowserAccount->first) >= 0
+        && gBrowserAccount->second[0] != 0 && BrowserForm_Add(gConnectionIdField, (char *)gBrowserAccount->second) >= 0
+        && gBrowserAccount->url[0] != 0) {
+        BsUrlSet(gBrowserWork->urlWork, gBrowserAccount->url);
         BrowserReq_Post((char **)gBrowserWork->urlWork);
         gBrowserResult = 0;
 #ifdef VERSION_F2

@@ -8,8 +8,8 @@
 
 void clear_fade_work(void);
 extern s32 D_0062EB74[];
-extern s8 D_0062EBA8[];
-extern u8 D_008B90A0[];
+extern s8 gNetBlackOverlay[];
+extern u8 gLobbyRecord[];
 extern s32 D_005D6080[];
 void hk_get_key_state(u8 *);
 s32 stop_stream_channel(s32);
@@ -67,7 +67,7 @@ extern u16 D_0023C03A;
 extern u16 D_0023C03C;
 extern u16 D_0023C03E;
 extern u16 gListCursorDelay;
-extern s32 D_0062DCD8[];
+extern s32 gNetPadPressed[];
 extern char D_005ED6F0[];
 void copy_mapped_input_to_actor();
 void Avatar_StickToButtons();

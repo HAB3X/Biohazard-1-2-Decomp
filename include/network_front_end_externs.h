@@ -37,7 +37,7 @@ extern u8 D_005F80E0[], D_0035C580[];
 extern u8 D_002F88B2[], D_002F88B3[], D_002F88B6[], D_002F88B8[], D_002F88BC[];
 extern s32 (*D_005E6AC0[])(void); /* the network menus' tasks, one for each mode of net_common_w */
 extern s8 D_0035EEEE[];
-extern u8 D_0068C5FE[], D_0068C601[];
+extern u8 D_0068C5FE[], gNetReadyFlag[];
 extern s16 gNetCommonCursor[];
 void Net_work_move();
 s32 request_stream_or_prior_transition(s32 n, s32 bgm, s32 c);

@@ -35,7 +35,7 @@ Built into GAME.BIN, NETAQ.BIN. A file whose name ends in `_f1` or `_f2` is for 
 | Function | What it does |
 |---|---|
 | `func_007D3170` | Moves player a into room `row` (File 1's copy in aq_msg.c does the same) |
-| `get_room_first_player` | The first player listed for the current room (gOptionsRoom) in the room table D_00825810 |
+| `get_room_first_player` | The first player listed for the current room (gOptionsRoom) in the room table gRoomPlayers |
 | `repeat_room_announcement` | While gGame is 2, gGame+0x28 is clear and the current room has no player listed, announces this console's room (the call to func_007D3170 with `on` clear) once ... |
 | `MatchPlayer_HasCode` | 1 when the code's low 12 bits are not zero and a used coded match player slot holds the code's low byte; the result text then reads the slot's values |
 | `MatchPlayer_GetNamesByCode` | Copies the user id and handle from the used match player slot found by code (by player id when code is 0); 1 when found |
@@ -62,17 +62,17 @@ Built into GAME.BIN, NETAQ.BIN. A file whose name ends in `_f1` or `_f2` is for 
 | `reset_aq_session_state` | Clears the AQ session's state, the room player tables (0xFF for no player) and the pending message lists |
 | `start_online_session` | Joins the online session and counts the attempt |
 | `poll_session_up` | Once the session is up, takes its connection id and whether this console hosts it; 1 when up |
-| `copy_room_table_to_snapshots` | Copies the room player table D_00825810 (128 rooms of four players) into its two copies: D_00825410, which joins and leaves change, and D_00825610, which holds ... |
+| `copy_room_table_to_snapshots` | Copies the room player table gRoomPlayers (128 rooms of four players) into its two copies: D_00825410, which joins and leaves change, and D_00825610, which ... |
 | `get_next_received_command` | Fetches the next received command due by now from a sender's lists (the second list when bit 7 of mode is set); 0 when none is due |
 | `func_00822760` | When the session runs and this frame queued anything: sends the peers' buffers and then the frame's packet |
 | `refresh_joined_player_flags` | Marks the joined players (the AQ state's bytes 0x38 + i), clears the rest of the four; returns the number joined |
 | `func_008229C0` | Leaves the offline session and clears the session flags |
 | `leave_online_session` | Leaves the online session and clears the session flags |
 | `configure_network_backend` | Sets the network device module up |
-| `set_session_time_clamped` | Sets the time D_0023C288, clamped to 0 .. 0x405F76F8 (which time it is has not been proven) |
+| `set_session_time_clamped` | Sets the time gSessionTime, clamped to 0 .. 0x405F76F8 (which time it is has not been proven) |
 | `func_00822DC0` | Copies the 0x800 bytes at D_008B4C40 to dst |
-| `clamp_time_value` | Stores t in D_0023C284, at most 999,999,999 (it returns nothing; which value it is has not been proven) |
-| `get_stored_times` | Returns the two stored times (D_0023C288, then D_0023C284) |
+| `clamp_time_value` | Stores t in gClampedTime, at most 999,999,999 (it returns nothing; which value it is has not been proven) |
+| `get_stored_times` | Returns the two stored times (gSessionTime, then gClampedTime) |
 | `count_result_record_lines` | Counts over up to 0x80 entries of 16 bytes: 1 for each of kind 1 and the table D_00824640's value for each of kind 2; any other kind ends the list |
 | `format_aq_record_text` | Writes a record as text: hours (at most 99), minutes of the rest, and the name decode_event_list_text gives |
 | `Result_FormatRecordLines` | Writes the three lines of text of result record r: the time (hours, at most 99, and minutes) and what happened, by its id, with the names and map label it ... |
@@ -83,8 +83,8 @@ Built into GAME.BIN, NETAQ.BIN. A file whose name ends in `_f1` or `_f2` is for 
 | `MatchPlayer_GetNames` | Finds the match player slot (of 4) in use by id and copies its user id and handle out; 0 when there is none |
 | `MatchPlayer_SetState` | Writes the state of the in-use match player slot (of 4) whose id byte is id |
 | `MatchPlayer_GetState` | The state of the in-use match player slot whose id byte is id, or 0 when there is none |
-| `set_network_auxiliary_flag_byte` | Stores v in D_0023C280 (only get_network_auxiliary_flag_byte reads it; what it is for is not proven) |
-| `get_network_auxiliary_flag_byte` | The byte set_network_auxiliary_flag_byte stored in D_0023C280 |
+| `set_network_auxiliary_flag_byte` | Stores v in gNetAuxFlag (only get_network_auxiliary_flag_byte reads it; what it is for is not proven) |
+| `get_network_auxiliary_flag_byte` | The byte set_network_auxiliary_flag_byte stored in gNetAuxFlag |
 | `clear_saved_session_record` | Clears entry i of the 12-byte records at 0x4154 in gSystemSave |
 | `count_free_name_rows` | Counts the free rows of the table of 50 names |
 | `lookup_session_name` | Looks a name up in the table of 50: 1 if its entry's second string matches too, 2 if not, 0 if the name is absent |
@@ -103,7 +103,7 @@ Built into GAME.BIN, NETAQ.BIN. A file whose name ends in `_f1` or `_f2` is for 
 | `func_00821130` | Moves player `player` (0-3) into room `row` (File 2 has its own copy of this in aq_items_f2.c) |
 | `func_008212F0` | Player `player` (0-3) leaving room a1: with a2 zero, this console's player tells the others (message 4 with its room value); otherwise the host takes the ... |
 | `func_00821400` | Tells the other consoles that player `player` (0-3) leaves its room, when a2 is zero: sends message 4 with sub-type 1 (8 bytes: byte 0 type, 1 size, 2 sender, ... |
-| `remove_player_from_room` | Takes the player (0-3) out of the room table D_00825810's list for the player's room value unk_0x1E2: later entries move up and the last becomes 0xFF |
+| `remove_player_from_room` | Takes the player (0-3) out of the room table gRoomPlayers's list for the player's room value unk_0x1E2: later entries move up and the last becomes 0xFF |
 | `handle_shared_object_request` | A received item or event record for player idx: byte 8 says which kind, bytes 0xC and 0xE what; with x nonzero only the player in this console's room (byte 0xD ... |
 | `apply_addressed_peer_actor_transform` | Message 2 for this console: places the player it names |
 | `func_00821B50` | @bug: with host 0 the address string is passed without having been written |
@@ -112,10 +112,9 @@ Built into GAME.BIN, NETAQ.BIN. A file whose name ends in `_f1` or `_f2` is for 
 | `receive_session_packets` | Receives once: marks the host's table once, then handles what the library reports: 1 packets (each handed to its sender's work, stopping if one cannot be), 4 a ... |
 | `process_received_messages` | Takes one queued block for each of the nine senders (aqwork[0..8]) and hands it on: with mode 1 whole, to dispatch_received_control_channel, else its data (8 ... |
 | `enqueue_outgoing_net_message` | Queues a message on a channel (1-9): a 0x10-byte head and the message |
+| `func_007D4B30` | File 2's version of build_play_statistics (func_007D4B30): fills the summary sent for the tally at gSystemSave |
 | `build_play_statistics` | Fills the summary sent for the tally at gSystemSave: totals, percentages and the best (lowest nonzero) time of each of the first 16 records |
 | `get_result_text_line` | Writes line `n` of the text of the results at r: walks the records, counting each one's lines, until the line is reached; an unknown record kind gives an empty ... |
-
-Drafts that do not match the game yet: `func_007D4B30`.
 
 ### [lb_by89_f1.c](lb_by89_f1.c)
 
@@ -160,6 +159,6 @@ Drafts that do not match the game yet: `func_007D4B30`.
 |---|---|
 | `Result_FormatRecordLines` | Passes its four arguments on to Result_FormatRecordLinesFromTexts |
 | `Result_FormatRecordLinesFromTexts` | Writes the three lines of text of result record r, as File 1's Result_FormatRecordLines does, but File 2 takes the words from the current language's text table ... |
-| `func_007D6D50` | Returns 0 |
+| `NetAuxFlag_GetF2` | File 2's get_network_auxiliary_flag_byte: always 0 (File 1's returns the byte its setter stored) |
 
 Made by `tools/signs.py`.

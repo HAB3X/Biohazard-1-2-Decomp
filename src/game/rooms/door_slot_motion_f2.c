@@ -10,6 +10,7 @@
    - the task that swings the door (it matches). */
 
 #include "common.h"
+#include "world_state.h"
 #include "character.h"
 #include "gamedecl.h"
 #include "room.h"
@@ -126,7 +127,7 @@ void start_door_slot_program_from_zone(u8 id) {
     slot->mode = list[slot->cursor];
     slot->cursor++;
     slot->unk1 = D_006ED780[list[slot->cursor] * 2];
-    if (gRoomState[gOptionsScenario[1]][3] & (1 << id)) {
+    if (gWorldState.rooms[gOptionsScenario[1]][3] & (1 << id)) {
         slot->curve = list[slot->cursor] * 4 + 2;
     } else {
         slot->curve = list[slot->cursor] * 4;

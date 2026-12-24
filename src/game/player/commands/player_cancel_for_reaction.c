@@ -5,6 +5,7 @@
    (D_006DEC90). */
 
 #include "common.h"
+#include "world_state.h"
 #include "doormot.h"
 #include "ver.h"
 #include "options.h"
@@ -26,7 +27,7 @@
 /* Clears the transient command (0x200000) and lets the buttons go before a reaction.
    File 1 only. */
 void Player_CancelForReaction(DrawObjFull *o) {
-    D_0048AEA8[0] = 0;
+    gWorldState.commandPending = 0;
     o->status &= ~0x200000;
     if (o->unkBD0) {
         o->unkBD0 = 0;

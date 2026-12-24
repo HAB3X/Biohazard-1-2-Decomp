@@ -4,19 +4,19 @@
 
 #include "common.h"
 
-extern s8 D_0023C044;
+extern s8 gNodePoolCount;
 extern u8 gAccountCount;
 extern s8 bs_end_type;
 extern s32 D_00306384[], D_00306388[], D_0030638C[];
-extern s32 D_003064E8[];
+extern s32 gCtrlRepeat[];
 extern u8 D_0031F86D[];
 extern u8 gLobbyList[];
 extern u16 gPlazaCount[];
-extern s32 D_0062DCE0[];
-extern s8 D_0062DE03[], D_0062DE04[], D_0062E777[];
+extern s32 gNetPadRepeat[];
+extern s8 D_0062DE03[], D_0062DE04[], gChatFocus[];
 extern u32 D_0062E210[];
 extern s16 D_0062E23C[];
-extern s8 D_0062E242[];
+extern s8 gNetFrontSubStep[];
 extern s8 gLobbyScreen[];
 extern s32 D_0062EBA0[];
 extern s8 D_0062EBA9[];

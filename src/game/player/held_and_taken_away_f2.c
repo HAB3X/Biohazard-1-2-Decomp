@@ -102,11 +102,11 @@ void Char_HeldAndTakenAway(DrawObjFull *o) {
         from.y = ((Vec3 *)o->pos)->y - ((Vec3 *)who->pos)->y;
         from.z = ((Vec3 *)o->pos)->z - ((Vec3 *)who->pos)->z;
         from.y = 0.0f;
-        flvecRotY((f32 *)&from, -(D_00239CB0 * (f32)(s32)(u16)who->rot[1] / 65536.0f));
+        flvecRotY((f32 *)&from, -(kGpTwoPi * (f32)(s32)(u16)who->rot[1] / 65536.0f));
         from.x = -50.0f;
         from.y = 0.0f;
         KEEP_BETWEEN(((f32 *)&from)[2], 440.0f, 440.0f);   /* match: through the array */
-        flvecRotY((f32 *)&from, D_00239CB0 * (f32)(s32)(u16)who->rot[1] / 65536.0f);
+        flvecRotY((f32 *)&from, kGpTwoPi * (f32)(s32)(u16)who->rot[1] / 65536.0f);
         ((Vec3 *)o->pos)->x = from.x + SPOT(who)->x;
         ((Vec3 *)o->pos)->y = from.y + SPOT(who)->y;
         ((Vec3 *)o->pos)->z = from.z + SPOT(who)->z;

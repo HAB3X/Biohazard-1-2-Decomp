@@ -317,7 +317,7 @@ void load_model_textures(u8 group, u16 id, s16 *tex) {
         } else {
             strcat(path, line);
         }
-        strcat(path, D_00238090);
+        strcat(path, gTm2Suffix);
         *tex = load_texture_file_by_id(path, base, 4);
         n++;
         tex++;
@@ -771,7 +771,7 @@ s32 copy_enemy_motion_slot(EnemyMotions *dst, u16 type, s32 kind, u16 a) {
    match: kind is const. File 2's 16-bit kind is then masked once on entry, as the original is; without it the
    mask comes at each use and the registers change.
    Both games. */
-void load_enemy_motion_variant(u16 type, s16 sub, const EnemyMotionKind kind) {
+void load_enemy_motion_variant(u16 type, u16 sub, const EnemyMotionKind kind) {
     EnemyMotionSlot *s;
     char name[256];
     s32 size;
@@ -860,65 +860,77 @@ void collect_npc_cache_ids(u16 *models, u16 *texs) {
     }
 }
 
-/* Loads what the room's enemy groups need for the scenario and lets go of what they no longer
-   do.
+#pragma push
+#pragma optimization_level 4 /* match: level 4 (level 3 gives 68 differences) */
+/* Loads what the room's enemy groups need for the scenario and lets go of what they no longer do.
+   match: one local, n, holds a group's type in the first three passes and its sub-type in the last, where the type
+   has a local of its own; with two locals used the same way all through, the last pass's type and sub-type swap
+   $s4 and $s0. Type and sub-type are s32 (the original masks them at the call), and the kind lists are walked by
+   pointer.
    Both games. */
-#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
-   differently from the original */
 void reconcile_enemy_asset_caches(void) {
     u16 models[16];
     u16 texs[16];
     u16 motions[4][2];
     ThingDef *defs;
+    s32 i;
     ThingDef *d;
     s32 g;
-    s32 i;
+    s32 *kinds;
     s32 j;
     s32 k;
-    u16 type;
-    u16 sub;
+    s32 n;
+    s32 type;
+    u16 model;
+    u16 tex;
+    s32 id;
 
     memset(models, 0xFF, sizeof(models));
     memset(texs, 0xFF, sizeof(texs));
     memset(motions, 0xFF, sizeof(motions));
     collect_enemy_cache_ids(models, texs, (u16 *)motions);
     if (gGame.msgPlaying != 1) {
-        for (g = 0; g < 2; g++) {
-            if (D_0048AC10.type[g] == 0xFFFF) {
+        for (g = 0; g < VER(2, 3); g++) {
+            if (gWorldState.type[g] == 0xFFFF) {
                 continue;
             }
+            defs = gThingKinds[gWorldState.type[g]].defs;
+            kinds = gRoomEnemyKinds.kinds[g];
             for (i = 0; i < 32; i++) {
-                k = D_0048A810.kinds[g][i];
+                k = *kinds++;
                 if (k == -1) {
                     continue;
                 }
-                d = &gThingKinds[D_0048AC10.type[g]].defs[k];
+                d = &defs[k];
+                model = d->model;
+                tex = d->tex;
                 for (j = 0; j < 16; j++) {
-                    if (d->model == models[j]) {
+                    if (model == models[j]) {
                         models[j] = 0xFFFF;
                         break;
                     }
                 }
                 for (j = 0; j < 16; j++) {
-                    if (d->tex == texs[j]) {
+                    if (tex == texs[j]) {
                         texs[j] = 0xFFFF;
                         break;
                     }
                 }
             }
         }
-        for (g = 0; g < 2; g++) {
-            type = D_0048AC10.type[g];
-            if (type == 0xFFFF) {
+        for (g = 0; g < VER(2, 3); g++) {
+            if (gWorldState.type[g] == 0xFFFF) {
                 continue;
             }
+            n = gWorldState.type[g];
+            kinds = gRoomEnemyKinds.models[g];
             for (i = 0; i < 32; i++) {
-                k = D_0048A810.models[g][i];
+                k = *kinds++;
                 if (k == -1) {
                     continue;
                 }
                 for (j = 0; j < 4; j++) {
-                    if (type == motions[j][0] && (u16)k == motions[j][1]) {
+                    if ((u16)n == motions[j][0] && (u16)k == motions[j][1]) {
                         motions[j][0] = 0xFFFF;
                         motions[j][1] = 0xFFFF;
                         break;
@@ -931,8 +943,9 @@ void reconcile_enemy_asset_caches(void) {
         if (models[j] != 0xFFFF) {
             modelcache_deref_with_flags(4, 1, models[j]);
         }
-        if (texs[j] != 0xFFFF) {
-            texset_deref_with_flags(4, 1, texs[j]);
+        id = texs[j];
+        if (id != 0xFFFF) {
+            texset_deref_with_flags(4, 1, id);
         }
     }
     for (j = 0; j < 4; j++) {
@@ -945,37 +958,39 @@ void reconcile_enemy_asset_caches(void) {
     if (gGame.msgPlaying != 1) {
         set_current_asset_registry_key(0x1200);
         set_model_load_render_state();
-        for (g = 0; g < 2; g++) {
-            type = D_0048AC10.type[g];
-            if (type == 0xFFFF) {
+        for (g = 0; g < VER(2, 3); g++) {
+            n = gWorldState.type[g];
+            if (n == 0xFFFF) {
                 continue;
             }
-            defs = gThingKinds[type].defs;
+            defs = gThingKinds[n].defs;
+            kinds = gRoomEnemyKinds.kinds[g];
             for (i = 0; i < 32; i++) {
-                k = D_0048A810.kinds[g][i];
+                k = *kinds++;
                 if (k != -1) {
                     d = &defs[k];
                     load_enemy_model_and_textures(NULL, d->model, d->tex, 0x80000002, d->shared);
                 }
             }
         }
-        for (g = 0; g < 2; g++) {
-            type = D_0048AC10.type[g];
+        for (g = 0; g < VER(2, 3); g++) {
+            type = gWorldState.type[g];
             if (type == 0xFFFF) {
                 continue;
             }
-            sub = D_0048AC10.sub[g];
+            n = gWorldState.sub[g];
+            kinds = gRoomEnemyKinds.models[g];
             for (i = 0; i < 32; i++) {
-                k = D_0048A810.models[g][i];
+                k = *kinds++;
                 if (k != -1) {
-                    load_enemy_motion_variant(type, sub, k);
+                    load_enemy_motion_variant(type, n, k);
                 }
             }
         }
         flCompact();
     }
 }
-#endif
+#pragma pop
 
 /* Releases the models and texture sets that neither the area's characters nor the room itself
    need.

@@ -2,6 +2,7 @@
 /* BOTH GAMES | engine > drawing > ingame.c */
 /* In-game drawing: the shadow queue, rotation matrices and the drawing of the room's models and queued effects. */
 #include "common.h"
+#include "world_state.h"
 #include "options.h"
 #include "camera.h"
 #include "room.h"
@@ -15,6 +16,7 @@
 #include "game_effects_pool_decls.h"
 #include "game_enemies_placement_decls.h"
 #include "game_rooms_lights_decls.h"
+#include "angles_between_points.h"
 #include "enums/actor_type.h"
 
 /* SUBMAIN.BIN: setting up the in-game screen. */
@@ -152,29 +154,43 @@ void Camera_SendToRenderer(void) {
 #ifdef NON_MATCHING   /* the constants are loaded in a different order. Also tried: chained stores, int and double
    constants, other compilers, -O4.
    ng-rest: the original keeps the stores in source order with the three float constants loaded first; pragmas
-   scheduling off, peephole off, levels 1/2/4, opt_common_subs off, opt_propagation off: 13 at best */
+   scheduling off, peephole off, levels 1/2/4, opt_common_subs off, opt_propagation off: 13 at best.
+   fable-hard (23 Dec): here 27.0 is loaded first and its store moves up. The order of the 27 store statements does
+   not matter (319 orders compile the same); float locals for the three constants, fifteen optimiser pragmas and
+   every build and level change nothing useful.
+   2026-12-24 (nm-4): 13 -> 5 by moving stores (stmtclimb.py: unk48.y first, target.z, height, pos.z moved): the
+   order does matter for some moves. `#pragma scheduling off` is not one of this compiler's pragmas (it changes
+   nothing; its name is `schedule`): with `#pragma schedule off` the stores come out in exactly the original's
+   order but the three constants are no longer loaded first (43). No gain: the stores through a `Camera *` local
+   (13) or a volatile view (50), -O0 to -O4 with ,s and ,p on every build.
+   2026-12-24 (fb-demo): reached through a constant address (`((Camera *)0x306320)->x`) or declared volatile, the
+   stores come out in source order with the scheduler on; the original's store order is then the source's (target z y
+   x, aimDist, pos.z, fov, pos.y, height, pos.x, move z y x, roll, far, angY, angX, unk48, up, near, unk14, unk0,
+   unk4, unk10) and 15 differ: the compiler loads 500, 27 and 0x1C0 first (v0, a0, v1), the original 500, 27 and 1.0
+   (v0, v1, a0) with 0x1C0 and 50000 late in v0. Not solved: what puts 1.0 ahead of 0x1C0. With plain gCamera a
+   random walk over 3,233 more orders stayed at 5. */
 #include "ingame_decls.h"
 /* The camera's defaults.
    Both games. */
 void Camera_SetDefaults(void) {
-    gCamera.target.z = 0;
+    gCamera.unk48.y = 1.0f;
     gCamera.target.y = 0;
     gCamera.target.x = 0;
     gCamera.aimDist = 500.0f;
-    gCamera.pos.z = 500.0f;
+    gCamera.target.z = 0;
     gCamera.fov = 27.0f;
+    gCamera.pos.z = 500.0f;
     gCamera.pos.y = 0;
-    gCamera.height = 0x1C0;
     gCamera.pos.x = 0;
     gCamera.move.z = 0;
     gCamera.move.y = 0;
     gCamera.move.x = 0;
     gCamera.roll = 0;
     gCamera.far = 50000;
+    gCamera.height = 0x1C0;
     gCamera.angY = 0;
     gCamera.angX = 0;
     gCamera.unk48.x = 0;
-    gCamera.unk48.y = 1.0f;
     gCamera.unk48.z = 0;
     gCamera.up.x = 0;
     gCamera.up.y = 1.0f;
@@ -361,15 +377,14 @@ void RoomItem_Draw(void *obj);
 #include "engine_models_and_animation_decls.h"
 #include "game_rooms_lights_decls.h"
 #include "shared_decls.h"
-void reset_texture_matrix(void);
 
-#ifdef NON_MATCHING   /* 7 words off, all one swap: in the bone loop the original keeps the loop-test copy of i in s0
-                         and its offset (k * 0x40) in s2; here they are the other way round. A local for the offset
-                         set in the loop test (`off = i * 0x40, i < n`) gives the original's registers, but no
-                         natural form of the two matrix addresses was found with it */
 #include "ingame_decls.h"
+#pragma push
+#pragma optimization_level 4
 /* Draws an item thing: its bones (into world matrices from the room's object model's poses),
    then its model part.
+   match: built at optimization level 4 while the file is at level 3 (the bone index and its offset are
+   then shared between the loop test and the body, as in the original).
    File 1 only. */
 void RoomItem_Draw(void *obj) {
     ItemObj *o = obj;
@@ -378,7 +393,6 @@ void RoomItem_Draw(void *obj) {
     s16 i;
     s32 j;
     s16 n;
-    s32 k;
     s32 g;
     f32 v[4];
     f32 w[4];
@@ -392,16 +406,16 @@ void RoomItem_Draw(void *obj) {
     n = D_0039A3D0.count[model];
     flmatInit(&m);
     reset_texture_matrix();
-    for (i = 0; (k = i) < n; i++) {
-        flmatMul33((f32 *)&m, (f32 *)&o->parts[k], o->mat);
-        flmatGetTrans(v, &o->parts[k]);
+    for (i = 0; i < n; i++) {
+        flmatMul33((f32 *)&m, (f32 *)&o->parts[i], o->mat);
+        flmatGetTrans(v, &o->parts[i]);
         v[0] -= o->unk218;
         flvecApplyMat33(w, v, o->mat);
         m.m[3][0] = o->pos[0] + w[0];
         m.m[3][1] = o->pos[1] + w[1];
         m.m[3][2] = o->pos[2] + w[2];
-        flmatMul(&b, &D_0039A3D0.pose[model][k], &m);
-        flSetRenderState((u8)(k + 0x1A), (u32)&b);
+        flmatMul(&b, &D_0039A3D0.pose[model][i], &m);
+        flSetRenderState((u8)(i + 0x1A), (u32)&b);
     }
     g = ((ModelPart *)t->buf)[model].group;
     if (g != -1 && g != 0) {
@@ -411,7 +425,7 @@ void RoomItem_Draw(void *obj) {
         flExecuteClay(((ModelPart *)t->buf)[model].group, 0);
     }
 }
-#endif
+#pragma pop
 
 void apply_part_render_state(RoomPart *p, s32 *a);
 /* The glow pass n's 8 KiB of the work area (0xFF: the current pass); 0 past 8.
@@ -427,7 +441,6 @@ s32 Model_GetSkinWorkArea(u8 n) {
 void set_model_render_defaults(void);
 void get_env_map_offsets(f32 *pos, s16 *rot, f32 *m, f32 *u, f32 *v);
 void set_env_map_texture_matrix_at(f32 *pos, s16 *rot, f32 *m);
-void reset_texture_matrix(void);
 void flSetSkinTransMatrixList(s32 h, u32 a);
 
 extern f32 D_00239CEC;
@@ -449,23 +462,27 @@ extern u8 gMaterials[][0x4C];
 void draw_sorted_part(DrawCb *cb);
 void draw_sorted_skinned_part(DrawCb *cb);
 
-#ifdef NON_MATCHING   /* register allocation; logic follows the asm */
 #include "ingame_decls.h"
+#pragma push
+/* match: level 4 (the file's level 3 gives other code throughout) */
+#pragma optimization_level 4
 /* Draws a model: each shown part with its materials and render state, or queued for sorted
    drawing (anim's alpha and glow parts), the env-mapped ones with their matrix; extra(obj, part)
    after each.
    Both games. */
 void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void *, s32), u32 color) {
     DrawObjFull *o = obj;
+    s32 i;
+    MotionEntry *an = anim;     /* match: the sorted-part data through a local copy, declared here, puts the
+                                   object in s4 and this in s2 as the original; with anim itself they swap */
     Slot1468 *model = (Slot1468 *)o->model;
     Mat44 m;
     f32 pos[4];
     s32 h;
     u8 glowed;
-    s32 i;
     s32 k;
-    ModelPart *part;
     FlBone *b;
+    PartXf *xf;
 
     flmatMakeTrans(&m, 0.0f, 0.0f, 0.0f);
     flmatSetXYZ33(&m, 0.0f, 0.0f, 0.0f);
@@ -479,19 +496,22 @@ void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void
         flSetSkinTrans((FlBone *)*model->blocks);
     }
     for (i = 0; i < model->nparts; i++) {
-        part = &((ModelPart *)model->buf)[i];
-        if (part->group == -1 || part->group == 0 || shown[i] == 0) {
+        if (((ModelPart *)model->buf)[i].group == -1) {
             continue;
         }
-        if (anim != NULL && i >= anim->alpha && i < anim->alpha + anim->nalpha) {
+        if (((ModelPart *)model->buf)[i].group == 0 || shown[i] == 0) {
+            continue;
+        }
+        if (an != NULL && an->alpha <= i && i < an->alpha + an->nalpha) {
             if (D_0023BCC8 >= 0x100) {
                 continue;
             }
             SORTED.obj = o;
             SORTED.model = model;
             SORTED.part = i;
-            SORTED.m = *(Mat44 *)((FlBone **)model->blocks)[anim->alphaXf[i - anim->alpha].bone];
-            flvecApplyMat33(pos, anim->alphaXf[i - anim->alpha].v, (f32 *)&SORTED.m);
+            xf = an->alphaXf;
+            SORTED.m = *(Mat44 *)((FlBone **)model->blocks)[xf[i - an->alpha].bone];
+            flvecApplyMat33(pos, xf[i - an->alpha].v, (f32 *)&SORTED.m);
             pos[0] += SORTED.m.m[3][0];
             pos[1] += SORTED.m.m[3][1];
             pos[2] += SORTED.m.m[3][2];
@@ -499,7 +519,7 @@ void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void
             SORTED.m.m[3][1] = pos[1];
             SORTED.m.m[3][2] = pos[2];
             pos[3] = 1.0f;
-            if (i >= anim->env && i < anim->env + anim->nenv) {
+            if (an->env <= i && i < an->env + an->nenv) {
                 SORTED.env = 1;
                 get_env_map_offsets(o->pos, &o->unk90, ((FlBone **)model->blocks)[3]->local[0], &SORTED.envU,
                               &SORTED.envV);
@@ -513,22 +533,22 @@ void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void
             D_0023BCC8++;
             continue;
         }
-        if (anim != NULL && i >= anim->glow && i < anim->glow + anim->nglow) {
+        if (an != NULL && an->glow <= i && i < an->glow + an->nglow) {
             if (D_0023BCC8 >= 0x100) {
                 continue;
             }
             SORTED.obj = o;
             SORTED.model = model;
             SORTED.part = i;
-            b = ((FlBone **)model->blocks)[anim->glowXf[i - anim->glow].bone];
-            flvecApplyMat33(pos, anim->glowXf[i - anim->glow].v, b->world[0]);
-            glowed = 1;
+            b = ((FlBone **)model->blocks)[an->glowXf[i - an->glow].bone];
+            flvecApplyMat33(pos, an->glowXf[i - an->glow].v, b->world[0]);
             pos[0] += b->world[3][0];
             pos[1] += b->world[3][1];
             pos[2] += b->world[3][2];
             pos[3] = 1.0f;
             SORTED.glow = D_0023BCC0;
-            if (i >= anim->env && i < anim->env + anim->nenv) {
+            glowed = 1;
+            if (an->env <= i && i < an->env + an->nenv) {
                 SORTED.env = 1;
                 get_env_map_offsets(o->pos, &o->unk90, ((FlBone **)model->blocks)[3]->local[0], &SORTED.envU,
                               &SORTED.envV);
@@ -542,21 +562,21 @@ void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void
             D_0023BCC8++;
             continue;
         }
-        for (k = 0; k < part->nmats; k++) {
-            flSetRenderState((u8)(k + 0x3A), (u32)gMaterials[model->ids[part->mats[k]]]);
+        for (k = 0; k < ((ModelPart *)model->buf)[i].nmats; k++) {
+            flSetRenderState((u8)(k + 0x3A), (u32)gMaterials[model->ids[((ModelPart *)model->buf)[i].mats[k]]]);
         }
-        if (part->lit) {
-            apply_part_render_state((RoomPart *)part, (s32 *)&color);
+        if (((ModelPart *)model->buf)[i].lit) {
+            apply_part_render_state((RoomPart *)&((ModelPart *)model->buf)[i], (s32 *)&color);
         } else {
             set_model_render_defaults();
         }
         flSetRenderState(0x67, (u32)color);
-        if (anim != NULL && anim->nenv != 0) {
-            if (anim->env == i) {
+        if (an != NULL && an->nenv != 0) {
+            if (an->env == i) {
                 set_env_map_texture_matrix_at(o->pos, &o->unk90, ((FlBone **)model->blocks)[3]->local[0]);
                 flSetRenderState(0x5E, 0x12);
             }
-            if (i == anim->env + anim->nenv) {
+            if (i == an->env + an->nenv) {
                 reset_texture_matrix();
                 flSetRenderState(0x5E, 0x32);
             }
@@ -573,7 +593,8 @@ void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void
         D_0023BCC0++;
     }
 }
-#endif
+#pragma pop
+
 
 #pragma push
 #pragma optimization_level 4
@@ -804,8 +825,6 @@ void draw_room_parts(void *obj) {
 }
 
 extern u8 D_003AEF74[];         /* (GAME.BIN) */
-extern u8 D_0048AEA0[];
-extern u8 D_0048AEA1[];
 #ifdef PLATFORM_PC
 s8 Zone_IsNearCamera(f32 *pos, s8 range);
 #else
@@ -837,18 +856,18 @@ void draw_object_shadow(void *obj) {
     }
     if (o->type == ACTOR_TYPE_PLAYER) {
         if (o->kind == D_003AEF74[0]) {
-            if (D_0048AEA0[0] != 0) {
+            if (gWorldState.cameraSwitch[0] != 0) {
                 goto end;
             }
         } else {
-            if (D_0048AEA1[0] != 0) {
+            if (gWorldState.cameraSwitch[1] != 0) {
                 goto end;
             }
             if (Zone_IsNearCamera(o->pos, 1) != 0) {
                 goto end;
             }
         }
-    } else if (D_0048AEA3[0] != 0 || Zone_IsNearCamera(o->pos, 1) != 0) {
+    } else if (gWorldState.cameraSwitch[3] != 0 || Zone_IsNearCamera(o->pos, 1) != 0) {
         goto end;
     }
     choose_actor_auxiliary_geometry(o);
@@ -863,7 +882,7 @@ end:
 void draw_enemy_shadow(void *obj) {
     DrawObjFull *o = obj;
 
-    if (o != NULL && o->active != 0 && o->visible != 0 && o->castsShadow != 0 && D_0048AEA2[0] == 0 &&
+    if (o != NULL && o->active != 0 && o->visible != 0 && o->castsShadow != 0 && gWorldState.cameraSwitch[2] == 0 &&
 #ifdef VERSION_F2
         Camera_IsPointInRangeLongReach(o->pos, gThingKinds[o->kind].defs[o->form].unkC, o->hp > 0) == 0) {
 #else
@@ -1479,7 +1498,7 @@ void Shadow_DrawQueued(void) {
 }
 #endif
 
-extern u16 D_003065E6[];        /* a GS buffer's address (movie.c) */
+extern u16 gOptionsVramBlock[];        /* a GS buffer's address (movie.c) */
 
 /* Writes one GS register (A+D data, then its number) at the end of the packet.
    Both games. */
@@ -1490,7 +1509,7 @@ static inline void PutGsReg(u64 data, u64 reg) {
 }
 
 /* Opens the shadow packet (its two tags are filled by SEND_EFFECT_PACKET): draws into the buffer at
-   D_003065E6 and clears it with a full screen sprite.
+   gOptionsVramBlock and clears it with a full screen sprite.
    Both games. */
 void open_shadow_packet(void) {
     s32 w;
@@ -1498,7 +1517,7 @@ void open_shadow_packet(void) {
     s32 x1;
 
 #ifdef VERSION_F2
-    /* match: File 2 tests the buffer through gOptions (+0x66 is D_003065E6), so it is loaded again below. */
+    /* match: File 2 tests the buffer through gOptions (+0x66 is gOptionsVramBlock), so it is loaded again below. */
     if (((u16 *)&gOptions)[0x66 / 2] == 0) {
         return;
     }
@@ -1507,7 +1526,7 @@ void open_shadow_packet(void) {
     gShadowPacketPos += 0x20;
     PutGsReg(0, 0x45);                  /* DTHE */
     PutGsReg(1, 0x46);                  /* COLCLAMP */
-    PutGsReg((u64)((u32)D_003065E6[0] >> 5) | ((u64)(w / 64) << 16) | (0xA << 24), 0x4C);  /* FRAME_1 */
+    PutGsReg((u64)((u32)gOptionsVramBlock[0] >> 5) | ((u64)(w / 64) << 16) | (0xA << 24), 0x4C);  /* FRAME_1 */
     PutGsReg((u64)(flPs2State.zbp >> 5) | (0x30 << 24) | ((u64)1 << 32), 0x4E);            /* ZBUF_1 */
     PutGsReg(0x30000, 0x47);            /* TEST_1 */
     PutGsReg(6, 0);                     /* PRIM: a sprite */
@@ -1519,8 +1538,74 @@ void open_shadow_packet(void) {
     PutGsReg(0x70000, 0x47);            /* TEST_1 */
 }
 
-/* func_00348880 (the shadow buffer laid over the frame) is still assembly; its first draft is in
-   api-run/rewrite/scratch/ng-rest/drafts/func_00348880.c (289 aligned differences). */
+#ifdef NON_MATCHING /* func_00348880: first draft (ng-rest, from m2c; landed by big-noc): 325 of 326
+   instructions, 289 aligned differences (registers and order throughout) at level 3 */
+/* Lays the frame's shadow buffer over the picture: draws two grey sprites over the shadow area (one blend each way),
+   then draws the shadow buffer (the texture at gOptionsVramBlock) as a sprite over the frame buffer on screen, blended
+   by alpha, with dithering in 16-bit modes; then puts the Z buffer and the depth test back.
+   Both games. */
+void func_00348880(u16 alpha) {
+    s32 w;
+    s32 tw;
+    s32 psm;
+    s32 half;
+    u64 xy0;
+    u64 xy1;
+    u32 fbp;
+
+    w = flPs2State.width;
+    tw = 10;
+    if (w == 512) {
+        tw = 9;
+        psm = 0;
+    } else {
+        psm = 10;
+    }
+    PutGsReg(0x30000, 0x47);            /* TEST_1 */
+    PutGsReg(0x46, 0);                  /* PRIM: a blended sprite */
+    PutGsReg(1, 0x46);                  /* COLCLAMP */
+    PutGsReg(0x68 | ((u64)0x80 << 32), 0x42);   /* ALPHA_1 */
+    PutGsReg(0x404040, 1);              /* RGBAQ */
+    half = w / 2;
+    xy0 = ((0x800 - half + D_0023BCEC) * 16) | ((u64)((D_0023BCE8 + 0x720) * 16) << 16)
+          | ((u64)0x80000000 << 32);
+    PutGsReg(xy0, 4);                   /* XYZF2 */
+    xy1 = ((0x800 - (half - 1) + D_0023BCE4) * 16) | ((u64)((D_0023BCE0 + 0x721) * 16) << 16)
+          | ((u64)0x80000000 << 32);
+    PutGsReg(xy1, 4);
+    PutGsReg(0xA1 | ((u64)0x80 << 32), 0x42);
+    PutGsReg(0xC0C0C0, 1);
+    PutGsReg(xy0, 4);
+    PutGsReg(xy1, 4);
+    if (flPs2State.dispBuffer == 0) {
+        fbp = flPs2State.fbp[0];
+    } else {
+        fbp = flPs2State.fbp[1];
+    }
+    PutGsReg((fbp >> 5) | ((u64)(w / 64) << 16) | ((u64)psm << 24), 0x4C);     /* FRAME_1 */
+    PutGsReg(0x156, 0);                 /* PRIM: a textured, blended sprite */
+    /* TEX0_1 */
+    PutGsReg(gOptionsVramBlock[0] | ((u64)(w / 64) << 14) | 0xA00000 | ((u64)tw << 26) | 0x40000000
+             | ((u64)0xE << 32), 6);
+    PutGsReg(0, 0x14);                  /* TEX1_1 */
+    PutGsReg(0, 0x3F);                  /* TEXFLUSH */
+    if (psm == 10) {
+        PutGsReg(1, 0x45);              /* DTHE */
+    }
+    PutGsReg(0x62 | ((u64)alpha << 32), 0x42);  /* ALPHA_1 */
+    PutGsReg((D_0023BCEC * 16 + 8) | ((u64)(D_0023BCE8 * 16 + 8) << 16), 3); /* UV */
+    PutGsReg(xy0, 4);
+    PutGsReg((D_0023BCE4 * 16 + 8) | ((u64)(D_0023BCE0 * 16 + 8) << 16), 3);
+    PutGsReg(((0x800 - half + D_0023BCE4) * 16 + 8) | ((u64)((D_0023BCE0 + 0x720) * 16 + 8) << 16)
+             | ((u64)0x80000000 << 32), 4);
+    if (psm == 10) {
+        PutGsReg(1, 0x45);
+    }
+    PutGsReg((flPs2State.zbp >> 5) | 0x30000000, 0x4E);    /* ZBUF_1 */
+    PutGsReg(0x7000F, 0x47);            /* TEST_1 */
+}
+#endif
+
 /* One of a model's 19 drop shadow parts: its bone, and its strips of 13 points in the model's table. */
 typedef struct {
     u16 bone;           /* 0x0 */
@@ -1617,13 +1702,13 @@ void compute_shadow_normals(void *obj) {
 
 extern u8 *D_0023BD00;
 extern u8 *D_0023BD10;
-extern u8 D_0023BCD8;
+extern u8 D_0023BCD8[4];
 extern f32 D_0023BCDC;
 extern f32 D_00239E0C;          /* what a zero height counts as */
 extern u8 flPS2VIEWPROJ[];
 extern f32 D_0035C880[4][4];    /* the shadow matrix */
 extern f32 D_0035D310[4][4];    /* the part's bone */
-void func_00347D60(ShadowPoint *p);
+s32 func_00347D60(ShadowPoint *p);
 void sceVu0DropShadowMatrix(f32 sm[4][4], f32 lv[4], f32 a, f32 b, f32 c, s32 mode);
 
 /* Draws o's drop shadow from its model's parts; always 1.
@@ -1646,7 +1731,7 @@ s32 draw_drop_shadow(DrawObjFull *o) {
 #endif
     D_0023BD10 = (u8 *)0x70003F40;
     D_0023BD00 = flPS2VIEWPROJ;
-    D_0023BCD8 = 1;
+    D_0023BCD8[0] = 1;
     ((u64 *)gShadowPacketPos)[0] = 0x68 | ((u64)0x80 << 32);
     ((u64 *)gShadowPacketPos)[1] = 0x42;
     gShadowPacketPos += 0x10;
@@ -1675,9 +1760,167 @@ s32 draw_drop_shadow(DrawObjFull *o) {
     return 1;
 }
 
-/* func_00347D60 (the shadow volume of one strip) is still assembly; its first draft is in
-   api-run/rewrite/scratch/ng-rest/drafts/func_00347D60.c (83 aligned differences at
-   optimisation level 4). */
+#ifdef NON_MATCHING /* First draft (ng-rest, from m2c): 575 of 581 instructions, 83 aligned differences
+   at optimisation level 4 (129 at 3). Left: the cull flag D_0023BCD8 is read again after its store in the original;
+   the far value and the screen tests (`>= 0x10000` through $at) sit in other registers. D_0035D150 holds the
+   24 points in view space here. 2026-12-24 (nm-4): the screen tests as `> 0xFFFF`: 77 in both games; v declared
+   before far (a pair swap): 42; all four screen tests as `> 0xFFFF`: 36.
+   2026-12-24 (fb-demo): 575 -> 581 of 581 instructions, 28 words left. (1) The blend flag is declared an array
+   (D_0023BCD8[4], used as [0]): the compiler then reads it again after its store, as the original does at both sites
+   (a plain u8 is forwarded; a struct member or a cast gives the same reads). Its size is a guess: only the first
+   byte is used. (2) The last screen test is two ifs (`< 0` and `> 0xFFFF` each with its own return): the original
+   branches round the first return there, and only there. Left, registers only: the addresses of v[1][0], v[2][0],
+   v[2][1] sit in t5, t2, t1 (here t1, t5, t2), and at the strips' test the flag and the new value sit in a2 and v0
+   (here v0 and a3). No gain: the PRIM write before the facing test (one instruction long), the four operand orders
+   of the facing products, 150 declaration orders (27 aligned at best). */
+#include "shadow_volume.h"
+
+#pragma push
+/* match: level 4 is this draft's closest (83 aligned differences; 129 at level 3). */
+#pragma optimization_level 4
+/* Draws the shadow volume of one strip of 13 points (four on the bottom ring, four on the top ring, four side
+   normals, the centre): picks the silhouette from the sides that face the light, drops each of its points onto the
+   floor with the shadow matrix, and returns 0 (drawing nothing) when a point is behind the camera or off the screen.
+   Else it sends the volume's sides as triangle strips and the caps as triangles, switching the blend between the
+   front and back faces, and returns 1.
+   Both games. */
+s32 func_00347D60(ShadowPoint *p) {
+    s32 i;
+    s32 bits;
+    s32 v[4][4];
+    u32 n;
+    s8 *list;
+    s8 *caps;
+    s32 far;
+    s8 k;
+    u8 back;
+
+    far = -2;
+    for (i = 0; i < 4; i++) {
+        D_0035C840[i][0] = p[i + 8].v[0];
+        D_0035C840[i][1] = p[i + 8].v[1];
+        D_0035C840[i][2] = p[i + 8].v[2];
+        D_0035C840[i][3] = 0.0f;
+    }
+    D_0035D2D0[0] = p[12].v[0];
+    D_0035D2D0[1] = p[12].v[1];
+    D_0035D2D0[2] = p[12].v[2];
+    D_0035D2D0[3] = 0.0f;
+    sceVu0MulMatrix(D_0035C840, D_0035D310, D_0035C840);
+    sceVu0ApplyMatrix(D_0035D2D0, D_0035D310, D_0035D2D0);
+    bits = 0;
+    for (i = 0; i < 4; i++) {
+        bits *= 2;
+        if (sceVu0InnerProduct(D_0035C840[3 - i], D_0035C8C0) > 0.0f) {
+            bits++;
+        }
+    }
+    if (sceVu0InnerProduct(D_0035D2D0, D_0035C8C0) > 0.0f) {
+        list = D_00358D80[bits].lit;
+    } else {
+        list = D_00358D80[bits].unlit;
+    }
+    caps = D_00358D80[bits].caps;
+    n = D_00358D80[bits].count;
+    for (i = 0; i < n; i++) {
+        D_0035D2E0[0] = p[*list].v[0];
+        D_0035D2E0[1] = p[*list].v[1];
+        D_0035D2E0[2] = p[*list++].v[2];
+        D_0035D2E0[3] = 1.0f;
+        sceVu0ApplyMatrix(D_0035CB50[i], D_0035D310, D_0035D2E0);
+        sceVu0ApplyMatrix(D_0035C9D0[i], D_0035C880, D_0035CB50[i]);
+        sceVu0ApplyMatrix(((f32 (*)[4])D_0035D150)[i], (f32 (*)[4])D_0023BD10, D_0035CB50[i]);
+        sceVu0ApplyMatrix(D_0035CE50[i], (f32 (*)[4])D_0023BD10, D_0035C9D0[i]);
+        if (far < ((f32 (*)[4])D_0035D150)[i][2]) {
+            far = ((f32 (*)[4])D_0035D150)[i][2];
+        }
+        if (far < D_0035CE50[i][2]) {
+            far = D_0035CE50[i][2];
+        }
+    }
+    if (far > -2.0f) {
+        return 0;
+    }
+    for (i = 0; i < n; i++) {
+        sceVu0RotTransPers(D_0035CFD0[i], (f32 (*)[4])D_0023BD00, ((f32 (*)[4])D_0035D150)[i], 1);
+        sceVu0RotTransPers(D_0035CCD0[i], (f32 (*)[4])D_0023BD00, D_0035CE50[i], 1);
+        if (D_0035CFD0[i][0] < 0 || D_0035CFD0[i][0] > 0xFFFF) {
+            return 0;
+        }
+        if (D_0035CFD0[i][1] < 0 || D_0035CFD0[i][1] > 0xFFFF) {
+            return 0;
+        }
+        if (D_0035CCD0[i][0] < 0 || D_0035CCD0[i][0] > 0xFFFF) {
+            return 0;
+        }
+        if (D_0035CCD0[i][1] < 0) {
+            return 0;
+        }
+        if (D_0035CCD0[i][1] > 0xFFFF) {
+            return 0;
+        }
+    }
+    for (i = 0; i < n; i += 2) {
+        v[0][0] = D_0035CFD0[i][0];
+        v[0][1] = D_0035CFD0[i][1];
+        v[0][2] = D_0035CFD0[i][2];
+        v[0][3] = D_0035CFD0[i][3];
+        v[1][0] = D_0035CCD0[i][0];
+        v[1][1] = D_0035CCD0[i][1];
+        v[1][2] = D_0035CCD0[i][2];
+        v[1][3] = D_0035CCD0[i][3];
+        v[2][0] = D_0035CFD0[i + 1][0];
+        v[2][1] = D_0035CFD0[i + 1][1];
+        v[2][2] = D_0035CFD0[i + 1][2];
+        v[2][3] = D_0035CFD0[i + 1][3];
+        v[3][0] = D_0035CCD0[i + 1][0];
+        v[3][1] = D_0035CCD0[i + 1][1];
+        v[3][2] = D_0035CCD0[i + 1][2];
+        v[3][3] = D_0035CCD0[i + 1][3];
+        back = (v[0][0] - v[1][0]) * (v[0][1] - v[2][1]) - (v[0][1] - v[1][1]) * (v[0][0] - v[2][0]) < 0;
+        PutGsReg(0x44, 0);                  /* PRIM: triangle strip */
+        if (D_0023BCD8[0] != back) {
+            D_0023BCD8[0] = back;
+            if (D_0023BCD8[0] != 0) {
+                PutGsReg(0x68 | ((u64)0x80 << 32), 0x42);   /* ALPHA_1 */
+                PutGsReg(0x383838, 1);                      /* RGBAQ */
+            } else {
+                PutGsReg(0xA1 | ((u64)0x80 << 32), 0x42);
+                PutGsReg(0x383838, 1);
+            }
+        }
+        PutGsReg(v[0][0] | ((u64)v[0][1] << 16) | ((u64)v[0][2] << 32) | ((u64)0x80000000 << 32), 4); /* XYZF2 */
+        PutGsReg(v[1][0] | ((u64)v[1][1] << 16) | ((u64)v[1][2] << 32) | ((u64)0x80000000 << 32), 4);
+        PutGsReg(v[2][0] | ((u64)v[2][1] << 16) | ((u64)v[2][2] << 32) | ((u64)0x80000000 << 32), 4);
+        PutGsReg(v[3][0] | ((u64)v[3][1] << 16) | ((u64)v[3][2] << 32) | ((u64)0x80000000 << 32), 4);
+    }
+    PutGsReg(0x43, 0);                      /* PRIM: triangles */
+    n = *caps++;
+    for (i = 0; i < n; i++) {
+        for (k = 0; k < 3; k++) {
+            v[k][0] = D_0035CFD0[*caps][0];
+            v[k][1] = D_0035CFD0[*caps][1];
+            v[k][2] = D_0035CFD0[*caps++][2];
+        }
+        back = (v[0][0] - v[1][0]) * (v[0][1] - v[2][1]) - (v[0][1] - v[1][1]) * (v[0][0] - v[2][0]) < 0;
+        if (D_0023BCD8[0] != back) {
+            D_0023BCD8[0] = back;
+            if (D_0023BCD8[0] != 0) {
+                PutGsReg(0x68 | ((u64)0x80 << 32), 0x42);
+                PutGsReg(0x383838, 1);
+            } else {
+                PutGsReg(0xA1 | ((u64)0x80 << 32), 0x42);
+                PutGsReg(0x383838, 1);
+            }
+        }
+        for (k = 0; k < 3; k++) {
+            PutGsReg(v[k][0] | ((u64)v[k][1] << 16) | ((u64)v[k][2] << 32) | ((u64)0x80000000 << 32), 4);
+        }
+    }
+    return 1;
+}
+#pragma pop
+#endif
 
 /* The renderer's defaults for models.
    Both games. */
@@ -1751,10 +1994,10 @@ void draw_character_and_held_item(void *obj) {
         goto end;
     }
     if (o->kind == D_003AEF74[0]) {
-        if (D_0048AEA0[0] != 0) {
+        if (gWorldState.cameraSwitch[0] != 0) {
             goto end;
         }
-    } else if (D_0048AEA1[0] != 0 || Zone_IsNearCamera(o->pos, 1) != 0) {
+    } else if (gWorldState.cameraSwitch[1] != 0 || Zone_IsNearCamera(o->pos, 1) != 0) {
         goto end;
     }
     o->draw(o);
@@ -1796,8 +2039,7 @@ f32 sqrt_abs(f32 x) {
 
 #include "drawcb.h"
 #include "hit_shapes.h"
-
-void Effect_Draw(void *e);
+#include "effect_draw.h"
 
 /* Draws an effect (a draw callback).
    File 1 only. */
@@ -1871,231 +2113,6 @@ void Character_DrawBlobShadow(DrawCb *cb) {
 #include "game_player_decls.h"
 #include "ingame_decls.h"
 s32 flReloadTexture(s32 n, s32 *handles);
-typedef struct {
-    u8 unk0[0x808];
-    RoomPart *parts;    /* 0x808 */
-} EffModel;
-
-typedef struct {
-    u8 unk0[0x18];
-    u8 *model;          /* 0x18: (an EffModel; its frames' part tables at 0x1024) */
-} EffDef;
-
-typedef struct {
-    s8 active;          /* 0x000 */
-    s8 visible;         /* 0x001 */
-    u8 unk2[0x30 - 2];
-    u8 part;            /* 0x030 */
-    u8 unk31[0x38 - 0x31];
-    f32 pos[3];         /* 0x038 */
-    u8 unk44[0x90 - 0x44];
-    s16 rot[3];         /* 0x090 */
-    u8 unk96[0xB4 - 0x96];
-    f32 scale[3];       /* 0x0B4 */
-    u8 unkC0[0x1F0 - 0xC0];
-    Mat44 *mtx;         /* 0x1F0 */
-    EffDef *def;        /* 0x1F4 */
-    u8 unk1F8[8];
-    u32 flags;          /* 0x200 */
-    u8 unk204[4];
-    f32 col[4];         /* 0x208: r, g, b, a */
-    f32 uv[2];          /* 0x218 */
-    f32 uvScale[2];     /* 0x220 */
-    f32 uvOfs[2];       /* 0x228 */
-    f32 uvRot;          /* 0x230 */
-    u8 unk234[4];
-    u8 unk238;          /* 0x238 */
-    u8 unk239;
-    s16 frame;          /* 0x23A */
-} EffDraw;
-
-typedef struct {
-    s32 unk0;
-    f32 col[4];         /* 0x04 */
-    u8 unk14[0x44 - 0x14];
-    s32 tex;            /* 0x44 */
-    s32 unk48;
-} EffMat;
-
-void Effect_Draw(void *e0);
-#ifdef NON_MATCHING   /* not matching yet */
-/* Draws an effect: its model part (from its def's model, by frame unless flag 0x4000) with
-   its colour, texture scroll (0x200) and matrix: its own or the one it follows, facing the
-   camera for 0x800 (upright for 0x1000), in the room's space for 0x4000.
-   Both games. */
-void Effect_Draw(void *e0) {
-    EffDraw *e = e0;
-    EffDef *def;
-    u8 *md;
-    RoomPart *pt;
-    s16 k;
-    s32 i;
-    s32 col;
-    u16 a;
-    u16 b;
-    EffMat mat;
-    Mat44 m3;
-    Mat44 m2;
-    Mat44 m;
-    f32 v[4];
-    f32 d[3];
-    f32 w[3];
-    f32 cam[3];
-    f32 p[3];
-
-    Lights_SetMode(1);
-    reset_texture_matrix();
-    def = e->def;
-    md = def->model;
-    flmatInit(&m);
-    flSetRenderState(0x5F, 5);
-    flSetRenderState(0x60, (u32)NULL);
-    if (e->flags & 0x200) {
-        flmatMakeTrans(&m3, e->uv[0] + e->uvOfs[0], e->uv[1] + e->uvOfs[1], 0.0f);
-        flmatSetXYZ33(&m3, 0.0f, 0.0f, e->uvRot);
-        flmatScaleFactor33(&m3, e->uvScale[0], e->uvScale[1], 1.0f);
-    } else {
-        flmatMakeTrans(&m3, 0.0f, 0.0f, 0.0f);
-        flmatSetXYZ33(&m3, 0.0f, 0.0f, 0.0f);
-    }
-    flSetRenderState(0x19, (u32)&m3);
-    if (e->flags & 0x400) {
-        set_blend_mode(4, 1);
-    } else {
-        set_blend_mode(4, 5);
-    }
-    if (e->active == 0 || e->visible == 0 || !(e->flags & 0x8000)) {
-        return;
-    }
-    if (e->flags & 0x4000) {
-        k = e->part;
-    } else {
-        k = *(s16 *)(md + e->frame * 32 + e->part * 2 + 0x1024);
-    }
-    pt = &((EffModel *)md)->parts[k];
-    if (pt->model == -1 || pt->model == 0) {
-        return;
-    }
-    col = -1;
-    if ((e->flags & 0x4000) && (e->flags & 0x40)) {
-        col = (u32)(255.0f * e->col[3]) << 24;
-        col |= (u32)(255.0f * e->col[0]) << 16;
-        col |= (u32)(255.0f * e->col[1]) << 8;
-        col |= (u32)(255.0f * e->col[2]);
-    }
-    if (pt->unk88 != 0) {
-        apply_part_render_state(pt, &col);
-    }
-    for (i = 0; i < ((EffModel *)md)->parts[k].nTex; i++) {
-        memcpy(&mat, gMaterials[*(u16 *)(md + 8 + pt->tex[i] * 2)], 0x4C);
-        if (e->flags & 0x80) {
-            mat.col[3] = e->col[3];
-        }
-        if (e->flags & 0x40) {
-            mat.col[0] = e->col[0];
-            mat.col[1] = e->col[1];
-            mat.col[2] = e->col[2];
-        }
-        flSetRenderState((u8)(i + 0x3A), (u32)&mat);
-        if (mat.tex != 0) {
-            bind_render_resource_in_arrays(pt->model, i, mat.tex);
-        }
-    }
-    p[0] = 0.0f;
-    p[1] = 0.0f;
-    p[2] = 0.0f;
-    if (e->flags & 0x4000) {
-        if (e->flags & 0x800) {
-            if (e->flags & 0x1000) {
-                flmatGetTrans(p, e->mtx);
-                flmatCopy(&m2, e->mtx);
-                flmatSetTrans(&m2, 0.0f, 0.0f, 0.0f);
-            } else {
-                if (e->mtx != NULL) {
-                    flmatGetTrans(p, e->mtx);
-                }
-                flmatInit(&m2);
-                cam[0] = gCameraPos[0];
-                cam[1] = gCameraPos[1];
-                cam[2] = gCameraPos[2];
-                a = 0x10000 - get_pitch_between_points(p, cam);
-                b = get_yaw_between_points(p, cam);
-                flmatRotX33(&m2, flConvertStoR(a));
-                flmatRotY33(&m2, flConvertStoR(b));
-            }
-        } else if (e->mtx != NULL) {
-            flmatCopy(&m2, e->mtx);
-            flmatGetTrans(p, &m2);
-            flmatSetTrans(&m2, 0.0f, 0.0f, 0.0f);
-        } else {
-            flmatInit(&m2);
-        }
-        flmatInit(&m);
-        flmatScaleVector33((f32 *)&m, e->scale);
-        Mtx_RotAngles(e->rot[0], e->rot[1], e->rot[2], &m);
-        flmatMul33_2(&m, &m2);
-        add_matrix_translation_xyz(&m, e->pos[0], e->pos[1], e->pos[2]);
-        add_matrix_translation_xyz(&m, p[0], p[1], p[2]);
-        if ((e->flags & 0x800) && (e->flags & 0x1000)) {
-            flmatInvert(&m3, &m);
-            flmatGetTrans(v, &m);
-            d[0] = gCameraPos[0] - v[0];
-            d[1] = gCameraPos[1] - v[1];
-            d[2] = gCameraPos[2] - v[2];
-            flvecApplyMat33(w, d, (f32 *)&m3);
-            d[2] = 0.0f;
-            d[1] = 0.0f;
-            d[0] = 0.0f;
-            a = get_yaw_between_points(d, w);
-            flmatInit(&m3);
-            flmatRotY33(&m3, flConvertStoR(a));
-            flmatGetTrans(d, &m);
-            flmatMul33_2(&m3, &m);
-            flmatCopy(&m, &m3);
-            flmatSetTrans(&m, d[0], d[1], d[2]);
-        }
-    } else {
-        flmatInit(&m);
-        if (e->flags & 0x800) {
-            flmatInvert(&m2, (Mat44 *)&gViewMatrix);
-            if (e->mtx != NULL) {
-                flmatGetTrans(p, e->mtx);
-            }
-        } else if (e->mtx == NULL) {
-            flmatInit(&m2);
-        } else {
-            flmatCopy(&m2, e->mtx);
-            flmatGetTrans(p, &m2);
-        }
-        flmatScaleVector33((f32 *)&m, e->scale);
-        Mtx_RotAngles(e->rot[0], e->rot[1], e->rot[2], &m);
-        flmatMul33_2(&m, &m2);
-        add_matrix_translation_xyz(&m, e->pos[0], e->pos[1], e->pos[2]);
-        add_matrix_translation_xyz(&m, p[0], p[1], p[2]);
-    }
-    if (e->flags & 0x4000) {
-        flmatAddTrans2(&m, D_00470910);
-    }
-    flSetRenderState(0x1A, (u32)&m);
-    if (pt->unk90[0] == 2) {
-        route_global_light_publication(e->unk238, 1);
-    } else {
-        route_global_light_publication(e->unk238, 0);
-    }
-    if (!(e->flags & 0x4000)) {
-        if (e->flags & 0x10000) {
-            flSetRenderState(0x6C, (u32)NULL);
-            flExecuteClay(pt->model, 0);
-            flSetRenderState(0x6C, 1);
-            return;
-        }
-        flSetRenderState(0x6C, 1);
-        flExecuteClay(pt->model, 0);
-        return;
-    }
-    flExecuteClay(pt->model, 0);
-}
-#endif
 
 /* One part of an effect queued for sorted drawing (a DrawCb's arg). */
 typedef struct {

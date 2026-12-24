@@ -142,10 +142,8 @@ s32 get_single_room_node_count(s32 id) {
 }
 
 /* A place of room `room` to go to (not `not`; with check 1 only ones find_single_cross_room_link_by_triplet allows)
-   that
-   the partner can reach, picked at random by the places' weights; -1 none.
+   that the partner can reach, picked at random by the places' weights; -1 none.
    Both games. */
-#ifdef NON_MATCHING   /* 13 words off: order of the address set-up (7), and acc / the picked place swap v1/a1 */
 s8 choose_weighted_admitted_room_node(DrawObjFull *obj, s32 not, s32 room, s32 check) {
     s32 i;
     s32 n;
@@ -162,7 +160,7 @@ s8 choose_weighted_admitted_room_node(DrawObjFull *obj, s32 not, s32 room, s32 c
     s32 a;
     s32 b;
     s32 pick;
-    s32 acc;
+    s32 place;
     s32 r;
     s8 h;
     s8 g;
@@ -173,13 +171,14 @@ s8 choose_weighted_admitted_room_node(DrawObjFull *obj, s32 not, s32 room, s32 c
     s32 list[128];
 
     clear_link_visits_and_occupancy(obj->kind);
-    off = get_single_resource_variant_or_minus_one(obj->room, gRoomVariant[obj->room]);
+    off = get_single_resource_variant_or_minus_one(obj->room, gWorldState.roomVariant[obj->room]);
     n = 0;
     total = 0;
     base = gPartnerRooms[room].places;
-    rv = &D_0048AC10.roomVariant[room];
+    i = 0;
+    rv = &gWorldState.roomVariant[room];
     np = &gPartnerRooms[room].nplaces;
-    for (p = base, i = 0; i < *np; i++, p++) {
+    for (p = base; i < *np; i++, p++) {
         if (p->used != 0) {
             wt = (u8 *)(off + (s32)p + 0x20);
             if (*wt != 0) {
@@ -214,18 +213,17 @@ s8 choose_weighted_admitted_room_node(DrawObjFull *obj, s32 not, s32 room, s32 c
         total = r % total;
     }
     pick = 0;
-    acc = 0;
+    r = 0;          /* match: the roll's variable sums the weights */
     for (i = 0; i < n; i++) {
-        a = list[i];
-        acc += ((u8 *)&base[a] + off)[0x20];
-        if (total <= acc) {
-            pick = a;
+        place = list[i];
+        r += ((u8 *)&base[place] + off)[0x20];
+        if (total <= r) {
+            pick = place;
             break;
         }
     }
     return pick;
 }
-#endif
 
 /* Place `place` of room id's: its point.
    Both games. */
@@ -392,10 +390,11 @@ s32 test_nav_segment_collision(f32 *from, f32 *to, u16 *hit) {
     return 0;
 }
 
-#ifdef NON_MATCHING   /* 6 instructions short: the original keeps a test for case 1 beside the same default */
 
 /* How many frames motion takes the partner from `from` to `to`, by its speed for the motion's row
    (rows 0-6 also by unkB9B); half as many while gOptionsHalfRate.
+   match: each condition switch names Fine and Caution beside its default; with that the compiler keeps the
+   test for Caution that the original has.
    Both games. */
 u32 estimate_actor_travel_units(DrawObjFull *obj, s32 motion, const f32 *from, const f32 *to) {
     f32 d;
@@ -407,6 +406,7 @@ u32 estimate_actor_travel_units(DrawObjFull *obj, s32 motion, const f32 *from, c
     switch (motion) {
     case 1:
         switch (obj->condition) {
+        case CONDITION_FINE:
         case CONDITION_CAUTION:
         default:
             row = 0;
@@ -421,6 +421,7 @@ u32 estimate_actor_travel_units(DrawObjFull *obj, s32 motion, const f32 *from, c
         break;
     case 2:
         switch (obj->condition) {
+        case CONDITION_FINE:
         case CONDITION_CAUTION:
         default:
             row = 3;
@@ -435,6 +436,7 @@ u32 estimate_actor_travel_units(DrawObjFull *obj, s32 motion, const f32 *from, c
         break;
     case 3:
         switch (obj->condition) {
+        case CONDITION_FINE:
         case CONDITION_CAUTION:
         default:
             row = 6;
@@ -483,7 +485,6 @@ u32 estimate_actor_travel_units(DrawObjFull *obj, s32 motion, const f32 *from, c
     }
     return t;
 }
-#endif
 
 /* collect_matching_region_objects at a point by the partner (by its action: where it stands, or ahead).
    Both games. */
@@ -622,7 +623,13 @@ s32 collect_matching_region_objects(f32 r, DrawObjFull *obj, f32 *pos, Zone **ou
    off. Also tried: an inline helper for the default (3 shapes), one shared `m = 1` (68 instructions), falling into
    case 1, optimisation levels 0 to 4 and the 11 other compiler builds.
    2026-12-23 (second pass), without the pragma: m = mode in the cases, the two cases as one, an if chain, and eight
-   inline-helper shapes for the default or for the whole first switch: 5 at best; the constant 1 always gets v1. */
+   inline-helper shapes for the default or for the whole first switch: 5 at best; the constant 1 always gets v1.
+   2026-12-24 (nm-4): every renaming of m and r onto mode and two new locals: 2 at best (with the pragmas).
+   2026-12-24 (fb-demo), without the pragma: the busy test as one `if (obj->unk105B != 0 || Partner_IsBusy(obj))`
+   gives the game's code but for two things (3 aligned, 68 of 70 instructions): the game keeps a second `m = 1` arm,
+   and loads obj into a0 again before the call. With three uses of the constant 1 the cases copy the compare register
+   as the game does. No gain: a K&R definition, the call without a prototype or with its argument through void *,
+   const, s32 or u32, the arms' 1 as 1U / 1L / (s8)1 / !0, five inline-helper shapes. */
 #pragma push
 #pragma opt_common_subs off
 /* The place (of the room's, for id unk1E2) at pos: by mode 2, 1 or (0) as the partner's state

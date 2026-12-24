@@ -480,7 +480,7 @@ void func_00825E30(s32 mode) {
 #endif
     n = get_script_room_count();
     for (i = 0; i < n; i++) {
-        if ((e = get_script_room_entry(i)) != NULL && D_0048AC10.roomVariant[e->a] == e->b) {
+        if ((e = get_script_room_entry(i)) != NULL && gWorldState.roomVariant[e->a] == e->b) {
             r = &gPartnerRooms[e->a];
             r->used = 1;
             r->entry = i;
@@ -1220,7 +1220,7 @@ void dispatch_single_gameplay_message(s32 n, u8 *m) {
                 break;
             case 6:
                 if (from != gGame.playerNo) {
-                    D_0023BB28 = m[4];
+                    gRandomByte = m[4];
                     gGame.unkBB = 1;
                 }
                 break;

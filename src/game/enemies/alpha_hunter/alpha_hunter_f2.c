@@ -4,6 +4,7 @@
    2 attack, 3 hurt, 4 down, 5 hidden, 7 entrance, 10 reset. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "actord.h"
 #include "enemy.h"
@@ -753,7 +754,7 @@ void AlphaHunter_FadeOutAndRelocate(Thing *t) {
         t->visible = 0;
         if (gEnemySetTimer[t->set] == 0xFF) {
             record = (RelocRecord *)Epp_LookUpRespawnPoint(t->room,
-                gRoomVariant[t->room], t->params[9]);
+                gWorldState.roomVariant[t->room], t->params[9]);
             if (record != NULL) {
                 gEnemySets[t->set].dead = 0;
                 gEnemySets[t->set].unk43[0] = record->unk1;

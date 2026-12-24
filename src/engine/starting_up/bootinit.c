@@ -24,7 +24,7 @@ char *build_texture_file_name(s32 id, u32 arg, s32 kind, s32 alt);
 typedef struct TexSlot TexSlot;
 
 extern void *gLabelFile[];
-extern void *D_00306654[];
+extern void *gMessageTable[];
 
 /* Background colour presets (r, g, b). */
 u8 gBackgroundColourPresets[16][3] = {
@@ -840,7 +840,7 @@ s32 load_item_message_event_list(u32 addr) {
 /* Loads the two boot files into buf and keeps the address.
    File 1 only. */
 void load_special_item_message_table(void *buf) {
-    D_00306654[0] = buf;
+    gMessageTable[0] = buf;
     gfx_decode_image_dispatch(D_002381C0, buf, 1, 0);
 }
 
@@ -1331,7 +1331,7 @@ void load_texture_list_file(u32 arg, s32 id) {
                 } else {
                     strcat(path, line);
                 }
-                strcat(path, D_00238090);
+                strcat(path, gTm2Suffix);
                 movie = Movie_GetTextureSize(path);
                 if (movie < 0) {
                     load_texture_file_by_id(path, id, 1);
@@ -1355,7 +1355,7 @@ void load_effect_texture_list(void) {
 /* Loads the current scenario's texture list under key 0x2400 when no skip flag is set.
    Both games. */
 void load_effect_texture_list_2(void) {
-    if (D_003065A7[0] == 0) {
+    if (gOptionsUseArchives[0] == 0) {
         load_texture_list_file(gOptionsScenario[0], 0x2400);
     }
 }
@@ -1369,7 +1369,7 @@ void load_default_texture_list_at_key_2500(void) {
 /* Loads texture list n under key 0x3000 plus n times 8 when no skip flag is set.
    Both games. */
 void load_cutscene_texture_list_key_3000(u8 n) {
-    if (D_003065A7[0] == 0) {
+    if (gOptionsUseArchives[0] == 0) {
         load_texture_list_file(n, n * 8 + 0x3000);
     }
 }

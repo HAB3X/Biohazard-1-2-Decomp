@@ -21,6 +21,6 @@ extern char gSignInErr102_4200[];
 extern char gSignInErr102_4203[];
 extern char gSignInErr102_8001[];
 extern char gMemoryPageUrlFormat[];
-extern u8 *D_0023C098; /* the account pages' texts */
+extern u8 *gBrowserAccount; /* the account pages' texts */
 
 #endif

@@ -8,7 +8,7 @@
 
 extern PageWork *D_0023BE40; /* the demo screen's work (lists_f2.c) */
 void Title_LeaveSelectScreen(void *task);
-extern f32 D_002491B4; /* a turn of 0x10000 in radians */
+extern f32 kWheelTwoPi; /* a turn of 0x10000 in radians */
 extern u8 gCharacterModelSlots[][0x1468];
 extern f32 D_00568730[][5];
 extern s32 D_0024B080;

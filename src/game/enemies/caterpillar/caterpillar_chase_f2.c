@@ -41,7 +41,7 @@ static inline void stop_crawling(Thing *t) {
    File 2 only. */
 static inline void next_route_node(Thing *t) {
     t->node = t->nextNode;
-    t->nextNode = resolve_actor_route_goal((u8 *)t, t->targetIndex, t->goalPos, D_24B1F4->pos, t->pos);
+    t->nextNode = resolve_actor_route_goal((u8 *)t, t->targetIndex, t->goalPos, gCaterpillarTarget->pos, t->pos);
     t->timer1 = 600 / gFrameStep;
 }
 
@@ -87,7 +87,7 @@ void Caterpillar_ChaseTarget(Thing *t) {
     s16 turn;
 
     if (!(u8)Caterpillar_WaitIfNotRoomOwner(t) &&
-        func_00611900((ActorF2 *)t, (ActorF2 *)D_24B1F4, 0xE38, 0x16, 400.0f) &&
+        func_00611900((ActorF2 *)t, (ActorF2 *)gCaterpillarTarget, 0xE38, 0x16, 400.0f) &&
         Caterpillar_ChooseMoveFromTable2((ActorF2 *)t)) {
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         return;
@@ -105,7 +105,7 @@ void Caterpillar_ChaseTarget(Thing *t) {
         t->act[2] = 1;
         t->act[3] = 0;
         show_itself(t);
-        t->timer1 = D_249FD0[random_number(1) & 3];
+        t->timer1 = gCaterpillarWaits[random_number(1) & 3];
         t->timer1 /= gFrameStep;
         t->tellOthers = 0x3B;
         return;
@@ -194,13 +194,13 @@ void Caterpillar_ChaseTarget(Thing *t) {
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         return;
     }
-    if (Caterpillar_IsPathBlocked(t, D_24B1F4->kind)) {
+    if (Caterpillar_IsPathBlocked(t, gCaterpillarTarget->kind)) {
         if (s->wasBlocked) {
-            D_24B1E4 = measure_goal_distance(t);
+            gCaterpillarGoalDistance = measure_goal_distance(t);
         } else {
-            D_24B1E4 = 0.0f;
+            gCaterpillarGoalDistance = 0.0f;
         }
-        if (D_24B1E4 <= 50.0f) {
+        if (gCaterpillarGoalDistance <= 50.0f) {
             next_route_node(t);
         }
         s->wasBlocked = 1;
@@ -208,15 +208,15 @@ void Caterpillar_ChaseTarget(Thing *t) {
         s->wasBlocked = 0;
         left = measure_goal_distance(t);
         if (Caterpillar_ShouldDropTarget((ActorF2 *)t) && t->targetDist < 200.0f &&
-            Enemy_IsInView((Actor *)t, D_24B1F4->pos, 0x5550)) {
+            Enemy_IsInView((Actor *)t, gCaterpillarTarget->pos, 0x5550)) {
             stop_crawling(t);
             return;
         }
         if (left <= 50.0f) {
             next_route_node(t);
         }
-        t->goalPos[0] = D_24B1F4->pos[0];
-        t->goalPos[2] = D_24B1F4->pos[2];
+        t->goalPos[0] = gCaterpillarTarget->pos[0];
+        t->goalPos[2] = gCaterpillarTarget->pos[2];
     }
     TURN_BACK_IF_BEHIND(m2);
     turn = Enemy_TurnTowardPosF2(t, t->goalPos, t->turnSpeed2, 0x8000, t->unkC84);

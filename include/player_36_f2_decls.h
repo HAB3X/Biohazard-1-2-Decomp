@@ -51,4 +51,6 @@ extern u8 D_00750240[][4];
 extern u8 D_00750243[];
 extern s16 D_24A5D0[4];
 
+u16 Enemy_GetBearingToPlayer(Thing *t, s8 player);
+
 #endif

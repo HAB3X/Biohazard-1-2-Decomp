@@ -23,6 +23,10 @@ typedef struct {
     s16 ly;
 } Ctrl;                 /* 0x30 */
 
+/* The menus' pad: player 1 with menu repeat (ctrl.c fills it). Read as this struct, the compiler reads `pressed`
+   again after a byte store, as the game does. */
+extern Ctrl gMenuPad;
+
 /* A stick as Ctrl keeps it: the right one is (rmag, rangle, rx, ry), the left one the four after it. */
 typedef struct {
     s16 mag;

@@ -2,6 +2,7 @@
 /* Starting a game: the players from the boot information, the session's first reset and the scenario's data files. */
 
 #include "common.h"
+#include "world_state.h"
 #include "game_setup.h"
 #include "ver.h"
 #include "options.h"
@@ -29,7 +30,7 @@
 #include "game_start_externs.h"
 #include "engine_not_sorted_yet_decls.h"
 
-extern s8 D_0023BB28;
+extern s8 gRandomByte;
 #ifdef VERSION_F2
 void Talk_ResetAll(void);
 void Claim_ClearOwners(void);
@@ -89,7 +90,7 @@ void Players_SetUpFromBootInfo(void) {
     gCharacterCount = sel->playerCount + sel->partnerCount;
     gGame.unkBF = gCharacterCount;
     g->difficulty = sel->difficulty;
-    D_0023BB28 = random_number(3) & 3;
+    gRandomByte = random_number(3) & 3;
 }
 
 /* Starts a session by clearing everything first (Game_ClearAllSubsystems), then:
@@ -97,7 +98,7 @@ void Players_SetUpFromBootInfo(void) {
    claim owner arrays.
    File 2: sets up the players from the boot information too (Players_SetUpFromBootInfo), then Talk_ResetAll and
    Claim_ClearOwners, clears three bytes (D_24AF3C) and writes three values at addresses that have no
-   name yet: the byte 0x4912D6 is set to 1, the byte 0x490104 to 0xFF, and the half-word 0x3137BA gets the byte at
+   name yet: the byte 0x4912D6 is set to 1, WorldState.speechPlayed to 0xFF, and the half-word 0x3137BA gets the byte at
    0x308073.
    File 2 only. */
 #ifdef VERSION_F2
@@ -111,7 +112,7 @@ void Game_InitSession(void) {
         D_24AF3C[i] = 0;
     }
     (*(u8 *)0x4912D6) = 1;
-    (*(u8 *)0x490104) = 0xFF;
+    gWorldState.speechPlayed = 0xFF;
     Claim_ClearOwners();
     (*(u16 *)0x3137BA) = (*(u8 *)0x308073);
 }
@@ -124,7 +125,7 @@ void Game_InitSession(void) {
     Players_SetUpFromBootInfo();
     Talk_ResetTables();
     gGame.unk36 = 1;
-    D_0048AEA4[0] = 0xFF;
+    gWorldState.speechPlayed = 0xFF;
     D_0023BD84 = 0;
     D_0023BD85 = 0;
     initialize_claim_owner_arrays();

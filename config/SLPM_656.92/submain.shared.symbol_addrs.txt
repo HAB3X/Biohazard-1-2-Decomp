@@ -305,7 +305,8 @@ D_00470910 = 0x00475060;
 D_0048AEA0 = 0x00490100;
 D_0048AEA1 = 0x00490101;
 D_0048AEA3 = 0x00490103;
-D_0048BF78 = 0x004912B8;
+// src: BEHAVIOUR gGame + 0x18 (GameState.playFrames, the frames played) read on its own; the results screen and the shark's motion pick read it (read-names)
+gGamePlayFrames = 0x004912B8;
 D_0048BF88 = 0x004912C8;
 D_0048BF9B = 0x004912DB;
 D_0048BF9C = 0x004912DC;
@@ -364,9 +365,12 @@ D_00320A42 = 0x0032E182;
 D_00320A44 = 0x0032E184;
 // src: BEHAVIOUR Options+0x4C, the big work area loaders use
 gOptionsWorkMemory = 0x003137FC;
-D_003065D5 = 0x003137F5;
-D_003065E6 = 0x00313806;
-D_003065E8 = 0x00313808;
+// src: BEHAVIOUR gOptions + 0x45 read as one byte: what the GS block gOptionsVramBlock holds; Movie_SetFullScreenVram sets 1, alloc_movie_gs_memory 2 (a movie's), the release steps 0 (read-names2)
+gOptionsVramKind = 0x003137F5;
+// src: BEHAVIOUR gOptions + 0x56 read as a u16: the GS block Vram_AllocBlock gave the movie code; release_vram_block frees it, the shadow packets take its page (read-names2)
+gOptionsVramBlock = 0x00313806;
+// src: BEHAVIOUR gOptions + 0x58: the size asked for gOptionsVramBlock (width x height x 4, or 0x380 rows); the release steps clear it (read-names2)
+gOptionsVramSize = 0x00313808;
 // src: BEHAVIOUR Options+0x3C: 0 none, 1 or 2 full screen, 3 small
 gOptionsMovieKind = 0x003137DC;
 D_0023BCD0 = 0x0024AFFC;
@@ -409,7 +413,8 @@ restore_saved_players = 0x003527B0; // type:func
 gSuspendedGame = 0x0030A530;
 // src: BEHAVIOUR per room variant: copied to Options+0x1E
 gRoomVariant = 0x00490110;
-D_0048AC10 = 0x0048FE70;
+// src: BEHAVIOUR the scenario's world state (include/world_state.h WorldState, one layout per game, sized 0x1254 / 0x1324): flag banks, claims, the players' places, room variants and states, the enemy groups' areas, types and models, who set each event flag, the files found; clear_two_scene_state_blocks clears it with gGame, the suspend save keeps its first 0xC0 bytes (layouts2)
+gWorldState = 0x0048FE70;
 D_0048ACD0 = 0x0048FF30;
 // src: BEHAVIOUR one bit per event number, tested and set
 gEventFlags = 0x0048FFF0;

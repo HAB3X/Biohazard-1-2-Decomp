@@ -6,6 +6,7 @@
 #include "options.h"
 #include "game.h"
 #include "model.h"
+#include "motion.h"
 #include "vu0.h"
 #include "collection.h"
 #include "actor_step.h"
@@ -22,6 +23,8 @@
 #include "menus_title_screen_f2_decls.h"
 #include "game_player_decls.h"
 #include "objmot_f2_decls.h"
+#include "scene.h"
+#include "game_rooms_lights_decls.h"
 #include "enums/actor_type.h"
 
 #define R(o) ((f32 *)(o)->unk4E4)
@@ -398,6 +401,96 @@ void Viewer_Start(s32 all) {
             load_motion_file();
         }
     }
+}
+
+/* Sets up the viewer's lights: the second light set, fog and colours, light mode 2.
+   File 2 only. */
+void func_00549650(void) {
+    gSceneLights.b[0].w[7] = 0;
+    gSceneLights.b[0].w[6] = 0;
+    gSceneLights.b[0].w[3] = 0.5f;
+    gSceneLights.b[0].w[2] = 0.5f;
+    gSceneLights.b[0].w[1] = 0.5f;
+    gSceneLights.b[0].w[5] = 0;
+    gSceneLights.b[0].w[13] = 0;
+    gSceneLights.b[0].w[14] = 0;
+    gSceneLights.b[0].w[15] = -1.0f;
+    gSceneLights.b[0].w[0] = 0;
+    gSceneLights.b[1].w[16] = 425;
+    gSceneLights.b[1].w[17] = 560.0f;
+    gSceneLights.b[1].w[18] = 250.0f;
+    gSceneLights.b[2].w[16] = -575;
+    gSceneLights.b[2].w[17] = -340.0f;
+    gSceneLights.b[2].w[18] = -250.0f;
+    gSceneLights.enable[3] = 1;
+    gSceneLights.b[1].w[11] = 0;
+    gSceneLights.b[1].w[10] = 0;
+    gSceneLights.b[1].w[9] = 0;
+    gSceneLights.b[1].w[3] = 0.5f;
+    gSceneLights.b[1].w[2] = 0.5f;
+    gSceneLights.b[1].w[1] = 0.5f;
+    gSceneLights.b[1].w[7] = 0;
+    gSceneLights.b[1].w[6] = 0;
+    gSceneLights.b[1].w[5] = 0;
+    gSceneLights.b[1].w[13] = 0;
+    gSceneLights.b[1].w[14] = 0;
+    gSceneLights.b[1].w[15] = -1.0f;
+    gSceneLights.b[2].w[15] = -1.0f;
+    gSceneLights.b[1].w[0] = 0;
+    gSceneLights.a[1].w[19] = 0;
+    gSceneLights.a[1].w[21] = 0;
+    gSceneLights.b[2].w[11] = 0;
+    gSceneLights.b[2].w[10] = 0;
+    gSceneLights.b[2].w[9] = 0;
+    gSceneLights.b[2].w[7] = 0;
+    gSceneLights.b[2].w[6] = 0;
+    gSceneLights.b[2].w[5] = 0;
+    gSceneLights.b[2].w[13] = 0;
+    gSceneLights.b[2].w[14] = 0;
+    gSceneLights.b[2].w[0] = 0;
+    gSceneLights.b[2].w[19] = 0;
+    gSceneLights.b[2].w[21] = 0;
+    gSceneLights.enable[5] = 2;
+    gSceneLights.enable[4] = 2;
+    gSceneLights.b[0].w[11] = 0.1f;
+    gSceneLights.b[0].w[10] = 0.1f;
+    gSceneLights.b[0].w[9] = 0.1f;
+    gSceneLights.b[1].w[20] = 0.001f;
+    gSceneLights.b[2].w[20] = 0.001f;
+    gSceneLights.b[2].w[3] = 0.3f;
+    gSceneLights.b[2].w[2] = 0.3f;
+    gSceneLights.b[2].w[1] = 0.3f;
+    flSetRenderState(0xE, 0xFF808080);
+    gSceneLights.fogColor[0] = 0;
+    gSceneLights.unk31D = -1;
+    gSceneLights.fogNear = 100.0f;
+    gSceneLights.fogFar = 4300;
+    gSceneLights.fogColor[1] = 0;
+    gSceneLights.fogColor[2] = 0;
+    gSceneLights.ambient[0] = 7;
+    gSceneLights.ambient[1] = 0xA;
+    gSceneLights.ambient[2] = 0x14;
+    gSceneLights.ambient[3] = 0x80;
+    gSceneLights.color1[0] = 0xFF;
+    gSceneLights.color1[1] = 0xFF;
+    gSceneLights.color1[2] = 0xFF;
+    gSceneLights.color1[3] = 0xFF;
+    gSceneLights.color2[3] = 0xFF;
+    gSceneLights.color2[0] = 0x80;
+    gSceneLights.color2[1] = 0x80;
+    gSceneLights.color2[2] = 0x80;
+    memset(&gSceneLights.offset1, 0, sizeof(gSceneLights.offset1));
+    memset(&gSceneLights.offset2, 0, sizeof(gSceneLights.offset2));
+    memset(D_003062B0, 0, 0xC);
+    memset(D_003062A4, 0, 0xC);
+    memset(&gSceneLights.offset0, 0, sizeof(gSceneLights.offset0));
+    gSceneLights.unk328 = 0;
+    gSceneLights.unk31E = -1;
+    gSceneLights.mode = 2;
+    gSceneLights.unk32C = 1;
+    gSceneLights.unk324 = 0;
+    gSceneLights.unk320 = 0;
+    gSceneLights.flags = 0;
 }
 
 /* Sets up the Collection viewer's characters (gCollectionWork's objs): all of them, or only the first
@@ -1177,35 +1270,24 @@ void lift_viewer_root(DrawObjFull *o) {
     a->root->delta.y = v;
 }
 
-/* A motion set: byte 1 its layers; at 0xFA4 each motion's first track (bit 15 apart). Whether any
-   of the layers has a track for motion.
-   File 2 only. */
-static inline s32 HasTracks(u8 *set, s32 motion) {
-    s16 all = 0;
-    s16 i;
-
-    for (i = 0; i < set[1]; i++) {
-        all |= *(s16 *)(set + ((*(u16 *)(set + motion * 2 + 0xFA4) & 0x7FFF) + i) * 2 + 4);
-    }
-    return all != 0;
-}
-
-/* Steps the viewer's motion by d (100 steps become one) to the next one o has; past either end
+/* Steps the viewer's motion by d (100 steps become one) to the next one o has tracks for; past either end
    twice, the motion is cleared.
    File 2 only. */
-#ifdef NON_MATCHING   /* the original keeps the loop's constants (100, -100, 1999) in registers */
 void Viewer_StepMotion(s32 d, DrawObjFull *o) {
-    u8 *set = o->motions[0];
-    u8 ends = 0;
+    s16 all;
     s16 i;
+    s32 k;
+    MotionSet *set = o->motions[0];
+    u8 ends;
+    s16 *m;
 
     switch (gCollectionWork->unkD2) {
     case 0:
     case 3:
     case 1:
-        ends = 0;
     case 4:
-        for (;;) {
+        ends = 0;
+        do {
             gCollectionWork->motion += (s16)d;
             if (d == 100 || d == -100) {
                 d /= 100;
@@ -1220,27 +1302,31 @@ void Viewer_StepMotion(s32 d, DrawObjFull *o) {
                 d = 1;
                 ends++;
             }
-            if (ends < 2) {
-                if (!HasTracks(set, gCollectionWork->motion)) {
-                    continue;
-                }
-                start_track_motions(o, gCollectionWork->motion, 0.0f, 0.0f);
-                set_motion_tracks_to_loop(o);
-            } else {
-                clear_motion_links_over_node_tree(((ModelMotion *)((u8 *)o->model + 0x820))->anim);
-                o->unk4E4[0] = 0;
-                o->unk4E4[1] = 0;
-                o->unk4E4[2] = 0;
-                for (i = 0; i < 12; i++) {
-                    memset((u8 *)o + i * 0x20 + 0x1E4, 0, 0x20);
-                }
+            if (ends >= 2) {
+                goto clear;
             }
-            break;
-        }
+            /* the motion has tracks when any of its layers has an anim (bit 15 of an index entry is a flag) */
+            m = &gCollectionWork->motion;
+            all = 0;
+            for (i = 0; i < set->per; i++) {
+                k = set->index[*m] & 0x7FFF;
+                all |= (s16)set->anims[k + i];
+            }
+        } while (!all);
+        start_track_motions(o, *m, 0.0f, 0.0f);
+        set_motion_tracks_to_loop(o);
         break;
     }
+    return;
+clear:
+    clear_motion_links_over_node_tree(((ModelMotion *)((u8 *)o->model + 0x820))->anim);
+    o->unk4E4[0] = 0;
+    o->unk4E4[1] = 0;
+    o->unk4E4[2] = 0;
+    for (i = 0; i < 12; i++) {
+        memset((u8 *)o + i * 0x20 + 0x1E4, 0, 0x20);
+    }
 }
-#endif
 
 /* Puts the viewer's eye dist away from D_00568730 (level with it) and points the camera
    (gCameraPos, gCameraTarget) from there.

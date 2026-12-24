@@ -61,6 +61,8 @@ Ingame_RenderFrameF2 = 0x00344CB0; // type:func
 Actor_DrawByKindF2 = 0x00345030; // type:func
 // src: BEHAVIOUR render callback that runs Effect_Draw on its argument (blind reading round 3)
 Effect_DrawCallbackF2 = 0x003466B0; // type:func
+// src: BEHAVIOUR File 2's RoomItem_Draw: the same bone loop and part draw, plus the picture-set materials
+RoomItem_DrawF2 = 0x00345770; // type:func guess
 // src: BEHAVIOUR File 2's RoomModel_FindRoot (blind reading round 3)
 RoomModel_FindRootF2 = 0x00345710; // type:func
 // src: BEHAVIOUR copies an object's set of blocks from the room object model (blind reading round 3)

@@ -286,7 +286,7 @@ void spawn_message_widget_with_data(s32 id, s32 arg, void *data) {
     u8 k;
 
     D_0062E66F[0] = 0;
-    D_0062E66D[0] = -1;
+    gModalCloseId[0] = -1;
     D_0062E66E[0] = 1;
     w = allocate_first_free_overlay_callback();
     if (w != NULL) {

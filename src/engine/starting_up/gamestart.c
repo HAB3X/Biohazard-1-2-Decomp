@@ -83,8 +83,8 @@ void clear_frame_callbacks(void) {
 /* Read the clock every 20 calls.
    Both games. */
 void poll_cd_clock(void) {
-    if (--D_00239F98 == 0) {
-        D_00239F98 = 20;
+    if (--gCdClockCountdown == 0) {
+        gCdClockCountdown = 20;
         sceCdReadClock(&gCdClock);
     }
 }
@@ -92,7 +92,7 @@ void poll_cd_clock(void) {
 /* Seeds the game's and the sound's random number generators from the clock's seconds.
    Both games. */
 void seed_random_numbers(void) {
-    D_0023BB28 = 0;
+    gRandomByte = 0;
     gRandomSeed = gCdClock.second;
     gRandomSeed2 = gCdClock.second;
 }
@@ -114,7 +114,7 @@ void reset_game_start_state(void) {
     Loading_Request();
     reset_resource_table();
     clear_frame_callbacks();
-    D_00239F98 = 1;
+    gCdClockCountdown = 1;
     poll_cd_clock();
     seed_random_numbers();
     SchedulerInit();

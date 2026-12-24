@@ -3,6 +3,7 @@
    original assembly still builds. */
 
 #include "common.h"
+#include "world_state.h"
 #include "object.h"
 #include "clearbytes.h"
 #include "game.h"
@@ -27,6 +28,7 @@
 #include "enums/character.h"
 #include "ctrl_bits.h"
 #include "enums/actor_type.h"
+#include "ctrl.h"
 
 /* An enemy as the hit-reaction code sees it. */
 s32 Geom_HeadingTo(const f32 *a, const f32 *b);
@@ -71,8 +73,6 @@ typedef struct {
 extern DoorTrigger *gZoneList;
 extern u8 D_00470090[];
 extern u8 gDoorOpen[];
-extern u16 D_0048AFB2[][6];
-extern u16 D_0048AFB4[][6];
 extern f32 gDoorStandOffsets[][3];
 extern f32 gDoorWalkOffsets[][3];
 void RoomCamera_SetOverride(s8 s);
@@ -127,13 +127,13 @@ void func_00550220(u8 opener, s32 doorId, DoorActor *a) {
         }
         a->doorModel = door->model;
         if (a->character == gGame.playerNo) {
-            D_0048AFB2[gOptionsScenario[1]][0] |= (u16)(1 << door->id);
+            gWorldState.rooms[gOptionsScenario[1]][1] |= (u16)(1 << door->id);
         }
         switch (door->state) {
         case 0:
             FlagWord_ClearTold(gOptionsScenario[1], door->id, 3);
             FlagWord_ClearTold(door->room2, door->id2, 3);
-            if (IsFlagged(D_0048AFB4[gOptionsScenario[1]][0], 1 << door->id)) {
+            if (IsFlagged(gWorldState.rooms[gOptionsScenario[1]][2], 1 << door->id)) {
                 a->reach = DOOR_REACH;
                 a->motion = D_0023A8F0[door->shape] + 0x1F;
             } else if (opener == 5 && a->character == gGame.playerNo) {
@@ -186,7 +186,7 @@ void func_00550220(u8 opener, s32 doorId, DoorActor *a) {
         switch (door->state) {
         case 0:
             if (gDoorOpen[door->id * 0x60] != 0 || opener == 5
-                || IsFlagged(D_0048AFB4[gOptionsScenario[1]][0], 1 << door->id)) {
+                || IsFlagged(gWorldState.rooms[gOptionsScenario[1]][2], 1 << door->id)) {
                 a->motion = 7;
                 a->reach = DOOR_REACH;
             } else {
@@ -840,7 +840,7 @@ void DoorZone_TouchPrompt(DoorProxyZone *z) {
             gOptionsScenario[4] = door->room2;
             gGame.unk35 = door->id2;
             gGame.unk37 = 5;
-            D_0048AFB2[gOptionsScenario[1]][0] |= (u16)(1 << door->id);
+            gWorldState.rooms[gOptionsScenario[1]][1] |= (u16)(1 << door->id);
         }
         a->reach = 168.0f;
         a->motion = D_0023A8F0[z->shape] + 0x1F;
@@ -1130,7 +1130,6 @@ typedef struct {
 } DigitEntry;
 
 extern u32 gMenuPadRepeat[];        /* the buttons pressed this frame */
-extern u32 gMenuPad[];        /* the buttons pressed, with repeat */
 extern u32 D_0048C020[];        /* the confirm and cancel buttons */
 extern u8 *D_0070E2A4[];
 void Prompt_ShowMessage(s32 msg, u16 color);
@@ -1159,9 +1158,9 @@ static void CodeEntry_EditDigitsWithRedraw(DigitEntry *j, s32 max, s32 cancelSte
     } else if (gMenuPadRepeat[0] & 2) {
         digit = &j->digit[j->cursor];
         *digit = *digit <= 0 ? (s16)max : *digit - 1;
-    } else if (gMenuPad[0] & 4) {
+    } else if (gMenuPad.pressed & 4) {
         j->cursor = j->cursor <= 0 ? 0 : j->cursor - 1;
-    } else if (gMenuPad[0] & 8) {
+    } else if (gMenuPad.pressed & 8) {
         j->cursor = j->cursor >= 3 ? 3 : j->cursor + 1;
     } else if (D_0048C020[0] & 0x20) {
         j->step++;
@@ -1185,9 +1184,9 @@ void CodeEntry_EditDigitsAndRedrawLine(DigitEntry *j, s32 max, s32 cancelStep, s
         j->digit[j->cursor] = j->digit[j->cursor] >= (s16)max ? 0 : j->digit[j->cursor] + 1;
     } else if (gMenuPadRepeat[0] & 2) {
         j->digit[j->cursor] = j->digit[j->cursor] > 0 ? j->digit[j->cursor] - 1 : (s16)max;
-    } else if (gMenuPad[0] & 4) {
+    } else if (gMenuPad.pressed & 4) {
         j->cursor = j->cursor <= 0 ? 0 : j->cursor - 1;
-    } else if (gMenuPad[0] & 8) {
+    } else if (gMenuPad.pressed & 8) {
         j->cursor = j->cursor >= 3 ? 3 : j->cursor + 1;
     } else if (D_0048C020[0] & 0x20) {
         j->step++;
@@ -1215,9 +1214,9 @@ void CodeEntry_EditDigitsAndWriteGlyphs(DigitEntry *j, s32 max, s32 cancelStep, 
     } else if (gMenuPadRepeat[0] & 2) {
         digit = &j->digit[j->cursor];
         *digit = *digit <= 0 ? (s16)max : *digit - 1;
-    } else if (gMenuPad[0] & 4) {
+    } else if (gMenuPad.pressed & 4) {
         j->cursor = j->cursor <= 0 ? 0 : j->cursor - 1;
-    } else if (gMenuPad[0] & 8) {
+    } else if (gMenuPad.pressed & 8) {
         j->cursor = j->cursor >= 3 ? 3 : j->cursor + 1;
     } else if (D_0048C020[0] & 0x20) {
         j->step++;
@@ -1352,7 +1351,6 @@ typedef struct {
     u8 player;              /* 0x100 */
 } RotaryJob;
 
-#define SCENE_BITS ((u32 *)&D_0048AC10)
 extern u32 D_00477970[][0x10E0 / 4];
 extern u8 D_00470090[];
 u8 resolve_resource_byte_id_table32(u8 id);
@@ -1416,13 +1414,13 @@ void Job_RunDialLock(RotaryJob *job) {
         j->dial = 0;
         return;
     case 1:
-        if (SCENE_BITS[2] & 0x40) {
+        if (gWorldState.flags[2] & 0x40) {
             job->step = 3;
         }
         break;
     case 3:
         job->step = 4;
-        bits = SCENE_BITS[1];
+        bits = gWorldState.flags[1];
         if (bits & 1) {
             mode = 0;
         }
@@ -1472,14 +1470,14 @@ void Job_RunDialLock(RotaryJob *job) {
             display_at_most_two_indexed_resource(0x21, 0x28, 4);
             return;
         }
-        if (gMenuPad[0] & 4) {
+        if (gMenuPad.pressed & 4) {
             digit = j->dial - 1;
             j->dial = digit;
             if (digit >= 10) {
                 j->dial = 9;
             }
             request_bank2_sound_remapped(0, 0xBA);
-        } else if (gMenuPad[0] & 8) {
+        } else if (gMenuPad.pressed & 8) {
             digit = j->dial + 1;
             j->dial = digit;
             if (digit >= 10) {
@@ -1525,7 +1523,7 @@ void Job_RunDialLock(RotaryJob *job) {
         HIDE_DIAL_MODEL(8);
         HIDE_DIAL_MODEL(9);
         HIDE_DIAL_MODEL(10);
-        if (SCENE_BITS[2] & 0x40) {
+        if (gWorldState.flags[2] & 0x40) {
             PlayerFlag_Put(0x46, 0, job->player);
             PlayerFlag_Put(0x47, 1, job->player);
         }
@@ -1618,7 +1616,7 @@ void Job_RunLightPuzzleB(GridJob *job) {
     if (D_00477970[gGamePlayerNo[0]][0] & 0x20000) {
         job->step = 7;
     }
-    if (SCENE_BITS[0x6F] & 0x8000) {
+    if (gWorldState.flags[0x6F] & 0x8000) {
         job->step = 0xC;
     }
     switch (job->step) {
@@ -1676,7 +1674,7 @@ void Job_RunLightPuzzleB(GridJob *job) {
         }
         return;
     case 2:
-        if (SCENE_BITS[2] & 0x4000) {
+        if (gWorldState.flags[2] & 0x4000) {
             job->step = 3;
             job->tick = 0;
         }
@@ -1748,7 +1746,7 @@ void Job_RunLightPuzzleB(GridJob *job) {
             request_bank2_sound_remapped(0, 0x9E);
             return;
         }
-        if (gMenuPad[0] & 1) {
+        if (gMenuPad.pressed & 1) {
             n = job->row - 1;
             job->row = n;
             if (n <= -1) {
@@ -1757,7 +1755,7 @@ void Job_RunLightPuzzleB(GridJob *job) {
                 play_bank_sound_default(0xB, 0);
             }
             j->cursor = j->mask[j->cell[job->row][job->col]];
-        } else if (gMenuPad[0] & 2) {
+        } else if (gMenuPad.pressed & 2) {
             n = job->row + 1;
             job->row = n;
             if (n >= 4) {
@@ -1766,7 +1764,7 @@ void Job_RunLightPuzzleB(GridJob *job) {
                 play_bank_sound_default(0xB, 0);
             }
             j->cursor = j->mask[j->cell[job->row][job->col]];
-        } else if (gMenuPad[0] & 4) {
+        } else if (gMenuPad.pressed & 4) {
             n = job->col - 1;
             job->col = n;
             if (n <= -1) {
@@ -1775,7 +1773,7 @@ void Job_RunLightPuzzleB(GridJob *job) {
                 play_bank_sound_default(0xB, 0);
             }
             j->cursor = j->mask[j->cell[job->row][job->col]];
-        } else if (gMenuPad[0] & 8) {
+        } else if (gMenuPad.pressed & 8) {
             n = job->col + 1;
             job->col = n;
             if (n >= 4) {
@@ -1812,7 +1810,7 @@ void Job_RunLightPuzzleB(GridJob *job) {
         job->tick = 0;
         job->col = 0;
         job->row = 0;
-        if (SCENE_BITS[2] & 0x4000) {
+        if (gWorldState.flags[2] & 0x4000) {
             PlayerFlag_Put(0x4E, 0, job->player);
             PlayerFlag_Put(0x4F, 1, job->player);
         }

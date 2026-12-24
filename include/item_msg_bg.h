@@ -45,7 +45,7 @@ typedef struct {
     s32 count;
 } ItemMsgBgDraw;
 
-extern u8 D_003065D5[];
+extern u8 gOptionsVramKind[];
 extern FileBgSprite D_006FF860[4];
 extern FileBgSprite D_006FFB40;
 extern u8 gOpenMenuPage[];

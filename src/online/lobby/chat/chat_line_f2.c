@@ -19,7 +19,7 @@ void Chat_Send(u8, char *, s32);
 /* Sends the typed line as a chat message; the first byte of the lobby's work says where to.
    File 2 only. */
 static inline void SendChat(void) {
-    Chat_Send(gNetFront[0], D_0062E354, (u16)strlen(D_0062E354));
+    Chat_Send(gNetFront[0], gChatText, (u16)strlen(gChatText));
 }
 
 /* Runs the lobby's chat line each frame. While the on-screen keyboard is open it returns 1: when the keyboard
@@ -32,9 +32,9 @@ s32 run_chat_line(void) {
     if (D_0062DE03[0] != 0) {
         if (D_0062DE04[0] == 0) {
             D_0062DE04[0]++;
-            memset(D_0062E354, 0, 0x80);
+            memset(gChatText, 0, 0x80);
             SoftKeyboard_pos_set(76.0f, 0x118);
-            SoftKeyboard_set(0, 0, 0x21, D_0062E354);
+            SoftKeyboard_set(0, 0, 0x21, gChatText);
             request_bank1_sound_no_owner(0, 0x42);
         } else {
             if (!SoftKeyboard_alive_check()) {
@@ -42,18 +42,18 @@ s32 run_chat_line(void) {
                 D_0062DE04[0] = 0;
                 return 1;
             }
-            switch ((s8)SoftKeyboard_move(D_0062E354, gNetPad[0], D_0062DCD8[0] | D_0062DCE0[0])) {
+            switch ((s8)SoftKeyboard_move(gChatText, gNetPad[0], gNetPadPressed[0] | gNetPadRepeat[0])) {
             case 0:
-                if (strlen(D_0062E354) != 0) {
+                if (strlen(gChatText) != 0) {
                     SendChat();
-                    memset(D_0062E354, 0, 0x80);
+                    memset(gChatText, 0, 0x80);
                     D_0062DE03[0] = 0;
                     D_0062DE04[0] = 0;
                     SoftKeyboard_exit();
                 }
                 break;
             case 1:
-                if (Chat_CanSend(D_0062E354) != 0 && strlen(D_0062E354) != 0) {
+                if (Chat_CanSend(gChatText) != 0 && strlen(gChatText) != 0) {
                     SendChat();
                 }
                 D_0062DE03[0] = 0;
@@ -67,18 +67,18 @@ s32 run_chat_line(void) {
         return 1;
     }
     if (input_pressed(0x100) != 0) {
-        D_0062E777[0] ^= 1;
-        if (D_0062E777[0] == 0) {
+        gChatFocus[0] ^= 1;
+        if (gChatFocus[0] == 0) {
             request_bank12_sound_by_event(2);
         } else {
             request_bank12_sound_by_event(1);
         }
-    } else if (D_0062E777[0] != 0 && input_pressed(0x10) != 0) {
-        D_0062E777[0] = 0;
+    } else if (gChatFocus[0] != 0 && input_pressed(0x10) != 0) {
+        gChatFocus[0] = 0;
         request_bank12_sound_by_event(2);
         return 1;
     }
-    return D_0062E777[0];
+    return gChatFocus[0];
 }
 
 /* Makes the chat log's line widgets: 10, 5 or 11 by side.

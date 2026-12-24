@@ -115,7 +115,7 @@ void RegisLicker_PitchedAttackStep(Thing *t) {
 /* Action 3 (hurt): marks its enemy set as hurt and runs the step in act[1].
    Both games. */
 void RegisLicker_RunHurtAction(Thing *t) {
-    gEnemySetsDead[t->set * 0x60] |= 0x10;
+    gEnemySets[t->set].dead |= 0x10;
     jtbl_006D64D0[t->act[1]](t);
 }
 

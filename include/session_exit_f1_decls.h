@@ -5,9 +5,6 @@
 #include "common.h"
 #include "capcom/net_state.h"
 
-extern NetDevice *CurDevice;
-extern NetDevice DeviceWork[];
-extern s32 SifRpcWork_buf[8];
 void mcsls_run_game_move(void);
 f32 CngNetTimeGet(void);
 void mcsls_init();

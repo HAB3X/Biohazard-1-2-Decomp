@@ -14,7 +14,7 @@ extern s32 D_0024B544;
 extern s32 D_00281DC0[];
 extern u8 D_002F88B6[];
 extern u8 D_003065A1[];
-extern s8 D_003065A7[];
+extern s8 gOptionsUseArchives[];
 extern u8 D_00306659[];
 extern u8 D_00308075[];
 extern u8 D_00308076[];

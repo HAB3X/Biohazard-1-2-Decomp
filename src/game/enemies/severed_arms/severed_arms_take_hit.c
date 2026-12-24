@@ -85,7 +85,7 @@ s32 SeveredArms_TakeHit(Thing *t, s32 unused) {
     }
     if (death == 1) {
         Enemy_StartReactionTimerAtStep(t, 0);
-        gEnemySetsDead[t->set * 0x60] = 1;
+        gEnemySets[t->set].dead = 1;
     }
     return 1;
 }

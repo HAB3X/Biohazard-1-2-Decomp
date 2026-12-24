@@ -1,5 +1,5 @@
-/* (Outbreak's layout of the SFX handle, from dw4/cri/sfx.h: no fxtype, 24 more bytes at the end. It uses sfx.h's
- * include guard.) */
+/* (Outbreak's layout of the SFX handles, from DW4's cri/sfx.h: no fxtype, 24 more bytes at the end. The only copy:
+ * DW4's layout, once beside it as cri/sfx.h, was folded in on 2026-12-23.) */
 /* CRI SFX: the frame effects of Sofdec (Z conversion, alpha and luminance keys, colour tables). */
 #ifndef SFX_H
 #define SFX_H
@@ -11,7 +11,10 @@ extern "C" {
 #endif
 
 typedef struct SfxChunk {
-    int valid;
+    /* match: volatile, as the handles' `used` words below. sfxzmv_GetZfrmInf shows it: the game keeps the copy of
+       `size` out of the delay slot of the branch that tests vfrm.valid, which this compiler does only after a
+       volatile read. Every other function that includes this header compiles the same with or without it. */
+    volatile int valid;
     char *data;
     int size;
 } SfxChunk;
@@ -60,18 +63,18 @@ typedef struct SfxFrame {
 typedef void (*SfxZCbFn)(unsigned int *, unsigned int *, float, float);
 
 typedef struct SfxZHn {
-    int used;
+    volatile int used;  /* 1 while in use (as MwsfdPly's, cri/mwply_ob.h) */
     int zbit;
     SfxChunk info;
     int pad20;
     SfxChunk hdr;
     int pad36;
     SfxChunk vfrm;
-    float zmin;         /* 52 (Outbreak's handle is 8 bytes shorter: 68) */
-    float zmax;
-    SfxZCbFn cbfn;
-    int cbarg;
-} SfxZHn;
+    int pad52[2];
+    float zmin;         /* 60 (SFXZ_SetZclip and the table builders) */
+    float zmax;         /* 64 */
+} SfxZHn;               /* 68 bytes in Outbreak (the handle search steps by 68): DW4's callback and its argument
+                           are not after the range */
 
 typedef struct SfxaPrm {
     int mode;
@@ -81,7 +84,7 @@ typedef struct SfxaPrm {
 
 /* An alpha handle: the parameters of the colour conversion table and the three alpha levels. */
 typedef struct SfxaHn {
-    int used;
+    volatile int used;  /* 1 while in use (as MwsfdPly's, cri/mwply_ob.h) */
     int changed;              /* the parameters differ from the last colour table built */
     SfxaPrm prm;
 } SfxaHn;                     /* 20 bytes in Outbreak: no alpha levels after the parameters */
@@ -90,7 +93,7 @@ typedef struct SfxaHn {
  * alpha handles, the conversion tables carved from the work, the picture user data and the field and
  * bottom-up switches. */
 typedef struct SfxHn {        /* 144 bytes in Outbreak */
-    int used;
+    volatile int used;  /* 1 while in use (as MwsfdPly's, cri/mwply_ob.h) */
     int compo;          /* 4: the component mode of the stream */
     int width;          /* 8: the output buffer size (no output layout, DW4's fxtype, before it) */
     int height;         /* 12 */
@@ -103,7 +106,8 @@ typedef struct SfxHn {        /* 144 bytes in Outbreak */
     void *ahn;          /* 48 */
     int colAdj;         /* 52 */
     int tblPtn;         /* 56: the kind of table in tbl[0] (100: given by SFX_SetCnvTable) */
-    int tbl[4];         /* 60: four 1 KB buffers carved from the work */
+    void *tbl[4];       /* 60: four 1 KB buffers carved from the work (pointers: the converters' loads of them
+                           keep their place among the int and char * stores, sfxcnv_CnvAlphFulYcc420mbToArgb8888mb) */
     int pad76[2];
     int work;           /* 84 */
     int wksize;         /* 88 */

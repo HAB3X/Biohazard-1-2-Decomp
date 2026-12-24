@@ -778,9 +778,9 @@ u8 Char_IsFloorKind1Ahead(DrawObjFull *o, f32 *out) {
     out[1] = 50.0f;
     out[2] = 30.0f;
     if (!(*(f32 *)&o->rootMove[2] < 0.0f)) {
-        flvecRotY(out, D_00239CB0 * (s32)(u16)o->rot[1] / 65536.0f);
+        flvecRotY(out, kGpTwoPi * (s32)(u16)o->rot[1] / 65536.0f);
     } else {
-        flvecRotY(out, D_00239CB0 * (s32)((o->rot[1] + 0x7FFF + 1) & 0xFFFF) / 65536.0f);
+        flvecRotY(out, kGpTwoPi * (s32)((o->rot[1] + 0x7FFF + 1) & 0xFFFF) / 65536.0f);
     }
     out[0] += o->pos[0];
     out[1] += o->pos[1];

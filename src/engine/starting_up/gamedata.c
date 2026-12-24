@@ -24,6 +24,7 @@
 #include "capcom/model_2.h"
 #include "src/game/game_flow/room_change/game_phases.h"
 #include "engine_starting_up_types.h"
+#include "world_state.h"
 
 void release_char_motion_record(MotionSet *set);
 void release_motion_family0(void);
@@ -39,7 +40,7 @@ extern s32 gMemoryHandlesInUse[0x40];    /* memory handles in use (-1: free) */
 
 extern MotionSet D_004BBA40;
 extern MotionSet gCharacterMotionSets[8];     /* per character */
-extern MotionSet D_004948D0[10];
+extern MotionSet gMotionStores[10];
 extern u8 D_0048C030[VER(0x3E, 0x42)];
 
 
@@ -65,7 +66,6 @@ extern s16 gFreeNodeBlockCount;          /* free */
 
 extern Material gMaterials[0x258];
 extern u8 gMaterialInUse[0x258];    /* which of them are in use */
-extern u8 D_0048AC10[VER(0x1254, 0x1324)];
 void TexCache_FreeAll(void);
 void release_cached_models(void);
 void release_all_motion_cache_tokens(void);
@@ -76,7 +76,7 @@ void Effect_ReleaseMovie(void);
 void start_session_options(void);
 extern s16 D_0048B9BC[];
 extern s16 D_0048B9BE[];
-extern u8 D_0048A810[VER(0x400, 0x600)];
+extern u8 gRoomEnemyKinds[VER(0x400, 0x600)];
 void clear_model_part_arena(void);
 extern MotionRange D_00216910[];
 void func_341B20(void);
@@ -160,7 +160,7 @@ void zero_motion_stores_reset_id_map(void) {
         clear_motion_set(&gCharacterMotionSets[i]);
     }
     for (i = 0; i < 10; i++) {
-        clear_motion_set(&D_004948D0[i]);
+        clear_motion_set(&gMotionStores[i]);
     }
     for (i = 0; i < 6; i++) {
         clear_640_motion_store(&D_0048FDB0[i]);
@@ -273,11 +273,11 @@ void clr_shell_work(void) {
     release_scene_subsystems();
 }
 
-/* Clears the game's state (gGame) and the block at D_0048AC10.
+/* Clears the game's state (gGame) and the block at gWorldState.
    Both games. */
 void clear_two_scene_state_blocks(void) {
     memset(&gGame, 0, VER(sizeof(gGame), 0xD4));
-    memset(D_0048AC10, 0, sizeof(D_0048AC10));
+    memset(&gWorldState, 0, sizeof(gWorldState));
 }
 
 /* Clears the settings byte at offset 0xD.
@@ -315,7 +315,7 @@ void clear_scene_resource_trackers(void) {
     D_0048B9BC[0] = 0;
     D_0048B9BE[0] = 0;
     memset(D_0048B9C0, 0, 4);
-    memset(D_0048A810, 0xFF, sizeof(D_0048A810));
+    memset(gRoomEnemyKinds, 0xFF, sizeof(gRoomEnemyKinds));
 }
 
 /* Clears the motion and scene resource selectors and resets their id arrays.
@@ -326,13 +326,13 @@ void clear_resource_selectors_reset_ids(void) {
     D_48B9BC[0] = 0;
     D_48B9BE[0] = 0;
     D_48B9B8[0] = 0;
-    memset(D_0048A810, 0xFF, 0x600);
+    memset(gRoomEnemyKinds, 0xFF, 0x600);
 #else
     D_48B9BC[0] = 0;
     D_48B9BE[0] = 0;
     D_48B9B8[0] = 0;
     D_48B9BA[0] = 0;
-    memset(D_0048A810, 0xFF, 0x400);
+    memset(gRoomEnemyKinds, 0xFF, 0x400);
 #endif
 }
 
@@ -759,8 +759,8 @@ void release_motion_token_halfword_range(u16 *anims, s32 first, s32 n) {
 void release_char_motion_record(MotionSet *set) {
     release_motion_token_halfword_range(set->anims, 0, 2000);
     memset(set->index, 0, sizeof(set->index));
-    set->unk1F46 = 0;
-    set->count = set->per = set->unk1F44 = 0;
+    set->usedBack = 0;
+    set->count = set->per = set->usedFront = 0;
 }
 #else
 /* A motion set, let go: its 2000 anims freed and its table cleared.
@@ -828,7 +828,7 @@ void release_extra_motion_stores(void) {
     s32 i;
 
     for (i = 0; i < 10; i++) {
-        release_char_motion_record(&D_004948D0[i]);
+        release_char_motion_record(&gMotionStores[i]);
     }
 }
 
@@ -913,14 +913,14 @@ void MotionSet_FreePart(MotionSet *set, u8 mode) {
                 set->index[i] = 0;
             }
         }
-        release_motion_token_halfword_range(set->anims, 5, set->unk1F44);
+        release_motion_token_halfword_range(set->anims, 5, set->usedFront);
     } else {
         for (i = 0; i < 2000; i++) {
             if (!(set->index[i] & 0x8000)) {
                 set->index[i] = 0;
             }
         }
-        release_motion_token_halfword_range(set->anims, 2000 - set->unk1F46, set->unk1F46);
+        release_motion_token_halfword_range(set->anims, 2000 - set->usedBack, set->usedBack);
     }
 }
 #else
@@ -990,10 +990,10 @@ void release_all_char_motion_families(void) {
     release_motion_family0();
     release_motion_families_one_and_two();
     /* match: one chain across both sets gives the original's store order and widths */
-    D_004B7BA0.unk1F46 = 0;
-    D_004B9AF0.count = D_004B9AF0.per = D_004B9AF0.unk1F44 =
-        D_004B9AF0.unk1F46 = D_004B7BA0.count = D_004B7BA0.per =
-        D_004B7BA0.unk1F44 = 0;
+    D_004B7BA0.usedBack = 0;
+    D_004B9AF0.count = D_004B9AF0.per = D_004B9AF0.usedFront =
+        D_004B9AF0.usedBack = D_004B7BA0.count = D_004B7BA0.per =
+        D_004B7BA0.usedFront = 0;
     for (i = 0; i < 8; i++) {
         CharMotionSet_Release(i);
     }

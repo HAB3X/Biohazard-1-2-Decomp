@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-extern s32 D_0048BF78[];
+extern s32 gGamePlayFrames[];
 extern s16 D_006FC5D4[];
 
 #endif

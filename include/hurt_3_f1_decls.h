@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-extern u8 D_0048C007[];
+extern u8 gGameOwnCharOut[];
 s32 Char_TakeMotionChange(DrawObjFull *o);
 
 #endif

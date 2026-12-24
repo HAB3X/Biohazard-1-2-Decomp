@@ -66,13 +66,13 @@ s32 script_op_condition_flag_bank(u32 *args) {
     }
     gScript.ifDepth[(u8)gScript.cur]++;
     if (flag != 0) {
-        word = (u32 *)((u8 *)&D_0048AC10 + (bank << 6)) + (n >> 5);
+        word = &gWorldState.flagBanks[bank][n >> 5];
         if (!((1 << (n & 0x1F)) & *word)) {
             Script_SkipFalseIf();
             return 2;
         }
     } else {
-        word = (u32 *)((u8 *)&D_0048AC10 + (bank << 6)) + (n >> 5);
+        word = &gWorldState.flagBanks[bank][n >> 5];
         if ((1 << (n & 0x1F)) & *word) {
             Script_SkipFalseIf();
             return 2;

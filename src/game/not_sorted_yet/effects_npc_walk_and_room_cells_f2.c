@@ -5,6 +5,7 @@
  * fill. */
 
 #include "common.h"
+#include "world_state.h"
 #include "contact_basis.h"
 #include "object.h"
 #include "effect.h"
@@ -314,7 +315,7 @@ void Enemy_RaiseEventFlagWhenTimeUp(Thing *t) {
     left = t->timer2;
     left--;
     t->timer2 = left;
-    if ((s16)left < 0 && !(gEventFlags[1] & 0x1000)) {
+    if ((s16)left < 0 && !(gWorldState.flagBanks[6][1] & 0x1000)) {
         EvFlag_PutAsOurs(0x2C, 1);
     }
 }
@@ -397,7 +398,7 @@ void func_005542A0(FlagFx *e) {
         e->wait--;
         return;
     }
-    if (((u32 *)D_0048AC10.unk0)[e->index >> 5] & (1 << (e->index & 0x1F))) {
+    if (gWorldState.flags[e->index >> 5] & (1 << (e->index & 0x1F))) {
         e->flags |= 1;
         Shot_HideAndFree(e);
     }
@@ -406,7 +407,7 @@ void func_005542A0(FlagFx *e) {
 /* Tells whether an enemy type may appear: its bit is set in the allowed table. In the three showdown scenarios only
    types 0x29 and 0x2B count.
    File 2 only. */
-s32 Enemy_IsTypeAllowed(s32 id) {
+s8 Enemy_IsTypeAllowed(s32 id) {
     if (gOptions.scenario >= SCENARIO_SHOWDOWN_1 && gOptions.scenario < 0x18) {
         if (id == 0x29 || id == 0x2B) {
             return 1;
@@ -434,7 +435,7 @@ void DoorZone_TouchPrompt(DoorTouch *z) {
             gOptions.nextRoom = door->room2;
             gGame.unk35 = door->id2;
             gGame.unk37 = 5;
-            gRoomState[gOptions.room][1] |= (u16)(1 << door->id);
+            gWorldState.rooms[gOptions.room][1] |= (u16)(1 << door->id);
         }
         who->walkOn = 140.0f;
         who->doorAction = D_0023A8F0[z->type] + 0x1F;

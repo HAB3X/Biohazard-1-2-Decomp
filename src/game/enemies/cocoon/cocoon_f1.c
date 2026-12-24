@@ -2,6 +2,7 @@
 /* Moth cocoon holding a victim (type 38). */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "object.h"
 #include "effect.h"
@@ -52,7 +53,7 @@ void Cocoon_Init(Thing *t) {
     *(s16 *)t->unkC = 0x1E;
     t->timer1 = D_0023A7E8;
     t->timer3 = 0x2328;
-    if (gEventFlags[0] & 0x10000000) {
+    if (gWorldState.flagBanks[6][0] & 0x10000000) {
         gEnemySets[t->set].posture = 1;
     }
     if (gEnemySets[t->set].posture == 1) {

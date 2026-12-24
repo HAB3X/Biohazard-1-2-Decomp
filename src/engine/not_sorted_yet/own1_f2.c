@@ -14,6 +14,8 @@
 #include "online_connection_decls.h"
 #include "src/game/game_flow/room_change/game_phases.h"
 #include "engine_not_sorted_yet_f2_decls.h"
+#include "enemy.h"
+#include "enemy_hit.h"
 s32 flReloadTexture(s32, s32 *);
 
 s32 ADXF_OpenAfs(s32, s32);
@@ -22,13 +24,12 @@ extern void *gRoomPartition;
 extern void *gRoomArchive;
 extern s32 gSystemSave[];
 extern s32 gSavedOptions[];
-extern s32 D_00306654[];
-extern char D_00308E30[];
+extern s32 gMessageTable[];
+extern char gMessageText[];
 extern s32 gCurrentUpdatePatch[];
 extern s32 gCurrentUpdatePatchWork[];
 extern s32 gCurrentUpdatePatchInfo[];
 extern s32 D_003160B0[];
-extern s32 D_0048A810[];
 extern s32 flFMS[];
 s32 fmsAllocMemory(s32 *, s32, s32);
 s32 find_archive_member_index_by_name(void *, s32);
@@ -144,19 +145,112 @@ s32 pad0_is_dualshock2(void) {
     return 0;
 }
 
-/* Clears five session values and fills a 0x600-byte table with 0xFF.
+/* Forgets the area each enemy group's kinds were collected for and the first two models, and fills gRoomEnemyKinds
+   with 0xFF.
    File 2 only. */
 void func_001B2A80(void) {
-    *(s16 *)0x490C1E = 0;
-    *(s16 *)0x490C20 = 0;
-    *(s16 *)0x490C22 = 0;
+    gWorldState.prevArea[0] = 0;
+    gWorldState.prevArea[1] = 0;
+    gWorldState.prevArea[2] = 0;
     memset(D_490C24, 0, 4);
-    memset(D_0048A810, 0xFF, 0x600);
+    memset(&gRoomEnemyKinds, 0xFF, 0x600);
 }
 
+#ifdef NON_MATCHING
+/* The enemy kinds (and their models) group `group` (1 to 3) of the room's enemy sets has now: File 2's
+   RoomEnemies_CollectKinds runs this for each group. The lists before are kept in prevKinds and prevModels.
+   Draft (ng-main; File 2's WorldState layout by layouts2), 200 of 203 words, 93 aligned off: the original keeps the
+   prevArea pointer and the area row in fp and s7 and spills the type pointer to the stack. (With Enemy_IsTypeAllowed
+   as s8, not its definition's s32, 202; through a view with prevArea[4] from 0xDAC indexed by group, 203.) The two ways
+   the area table is reached (its own address for this room's area, the world state's for the sets' rooms) are the
+   original's.
+   75 at level 4 (93 at level 3; a declaration climb: no better).
+   27 (nm-5): Enemy_IsTypeAllowed returns s8 (every caller sign-extends or masks its result as a byte, and its
+   definition matches as s8); then a climb (nk, nm before e: 38); the group's type read through a pointer set just
+   before the enemy loop (`type = &gWorldState.type[g];` the original spills the whole address: 31); the area of
+   this room through a pointer in the model search (`area = &...area[group][gOptions.room];` the original keeps the
+   whole address in a3 for the loop and the store after it: 27). Left: the first lines (the original keeps group in
+   a0 and works out the prevArea address before g; here group is copied to a1), and gEnemySets' low half in the loop
+   set-up's delay slot. Tried: the first test's sides swapped, g assigned as a statement (before or after the first
+   if), g declared last, a prevArea pointer (40), the loop's init as `e = gEnemySets, i = 0` or before the loop,
+   the type pointer set at its declaration (54) or before nk/nm (35), the optimiser switches (27).
+   File 2 only. */
+#pragma push
+/* match: level 4 is this draft's closest */
+#pragma optimization_level 4
+/* Collects the enemy kinds and models one enemy group of the room's enemy sets has now.
+   File 2 only. */
+void f2_func_001B2B50(u8 group) {
+    u8 g = group - 1;
+    s32 nk;
+    s32 nm;
+    EnemySet *e;
+    s32 i;
+    s32 j;
+    s32 found;
+    u16 *type;
+    u16 *area;
+
+    if (D_00490810[group][gOptions.room] != gWorldState.prevArea[group - 1]) {
+        D_0024AF3C[g] = 1;
+    }
+    for (i = 0; i < 32; i++) {
+        gRoomEnemyKinds.prevKinds[g][i] = gRoomEnemyKinds.kinds[g][i];
+        gRoomEnemyKinds.prevModels[g][i] = gRoomEnemyKinds.models[g][i];
+        gRoomEnemyKinds.kinds[g][i] = -1;
+        gRoomEnemyKinds.models[g][i] = -1;
+    }
+    nk = 0;
+    nm = 0;
+    type = &gWorldState.type[g];
+    for (i = 0, e = gEnemySets; i < gGame.enemySetCount; i++, e++) {
+        if (Enemy_IsTypeAllowed(e->type) == 0 || e->type != *type) {
+            continue;
+        }
+        if (gWorldState.area[group][e->room] != gWorldState.area[group][gOptions.room]) {
+            continue;
+        }
+        if (e->always == 0 && e->room != gOptions.room) {
+            continue;
+        }
+        if (!(gWorldState.setFlags[(u32)e->flag >> 5] & (1 << (e->flag & 0x1F)))) {
+            continue;
+        }
+        if (nk == 0) {
+            gRoomEnemyKinds.kinds[g][nk++] = e->variant;
+        } else {
+            found = 0;
+            for (j = 0; j < nk; j++) {
+                if (gRoomEnemyKinds.kinds[g][j] == e->variant) {
+                    found = 1;
+                }
+            }
+            if (found == 0) {
+                gRoomEnemyKinds.kinds[g][nk++] = e->variant;
+            }
+        }
+        if (nm == 0) {
+            gRoomEnemyKinds.models[g][nm++] = gWorldState.model[g][gWorldState.area[group][gOptions.room]];
+        } else {
+            area = &gWorldState.area[group][gOptions.room];
+            found = 0;
+            for (j = 0; j < nm; j++) {
+                if (gRoomEnemyKinds.models[g][j] == gWorldState.model[g][*area]) {
+                    found = 1;
+                }
+            }
+            if (found == 0) {
+                gRoomEnemyKinds.models[g][nm++] = gWorldState.model[g][*area];
+            }
+        }
+    }
+    gWorldState.prevArea[group - 1] = D_00490810[group][gOptions.room];
+}
+#pragma pop
+#endif
+
 /* File 2's RoomEnemies_CollectKinds: the enemy kinds and models the room's enemy sets use, for each of the three
-   enemy groups. f2_func_001B2B50 (still assembly) does one group; written as File 1's function with one group per
-   call it is 203 of 203 words, 29 instruction kinds off.
+   enemy groups. f2_func_001B2B50 (a draft) does one group.
    File 2 only. */
 void func_001B2B20(void) {
     f2_func_001B2B50(1);
@@ -227,21 +321,21 @@ void release_list_screen_assets(void) {
 /* Returns the first message string of entry n of the message table, decoded, or NULL when there is no table.
    File 2 only. */
 char *get_message_table_entry_text(s32 arg0) {
-    if (D_00306654[0] == 0) {
+    if (gMessageTable[0] == 0) {
         return NULL;
     }
-    decode_ff_xor_message_string(D_00306654[0] + (arg0 * 0x108) + 4, D_00308E30);
-    return D_00308E30;
+    decode_ff_xor_message_string(gMessageTable[0] + (arg0 * 0x108) + 4, gMessageText);
+    return gMessageText;
 }
 
 /* Returns the second message string of entry n of the message table, decoded, or NULL when there is no table.
    File 2 only. */
 char *get_message_string_second(s32 arg0) {
-    if (D_00306654[0] == 0) {
+    if (gMessageTable[0] == 0) {
         return NULL;
     }
-    decode_ff_xor_message_string(D_00306654[0] + (arg0 * 0x108) + 0x18, D_00308E30);
-    return D_00308E30;
+    decode_ff_xor_message_string(gMessageTable[0] + (arg0 * 0x108) + 0x18, gMessageText);
+    return gMessageText;
 }
 
 /* Sets the first word of the menu list entry to 1.

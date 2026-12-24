@@ -591,7 +591,7 @@ void Enemy_WriteNumberByteMsg50(ActorD *a, EnemySet *set) {
    File 2 only. */
 void Enemy_WriteSetByteMsg52(ActorD *a, EnemySet *set) {
     D_0071A004[0] = a->index;
-    D_0071A005[0] = gEnemySets[a->set].unk39;
+    D_0071A005[0] = gEnemySets[a->set].scriptStep;
     set->unk39 = D_0071A005[0];
 }
 

@@ -2,6 +2,7 @@
 /* File 2's room script machine reset and its ops: flag words, room lights, item places and routines. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "actor_f2.h"
 #include "object.h"
@@ -115,7 +116,6 @@ typedef struct {
     s32 c[2];
 } Pair;
 extern Pair gSessionCounters[];
-extern u32 D_0048ACD0[];
 extern u8 D_0049135E[];
 
 /* The type-5 zone fields File 2 keeps at other offsets than zone.h's. */
@@ -177,15 +177,13 @@ void Script_ResetThreads(void) {
 }
 #ifdef NON_MATCHING
 
-/* Copies the stage tables into D_0048AC10: the list ended by 0xFF at +0x20, then three groups (two header halfwords and
-   a list ended by 0xFF each) and three lists ended by 0xFFFF; finally fills the table at D_0048A010 with 0xFF.
-   Draft, 36 words off by registers (REG-ONLY, 6 attempts, hill climb on the declarations); next: pointer locals for the
-   destination rows.
+/* Copies the stage tables into gWorldState: the list ended by 0xFF at +0x20, then three groups (two header halfwords
+   and a list ended by 0xFF each) and three lists ended by 0xFFFF; finally fills the table at D_0048A010 with 0xFF.
+   Draft, 36 words off by registers (REG-ONLY, 6 attempts, hill climb on the declarations); written into
+   WorldState's members (layouts2) it is 37 of 69 positional (40 through byte offsets).
    File 2 only. */
 void func_0066B860(StageRecF2 *rec) {
     u16 *src;
-    u8 *row;
-    u8 *pair;
     s32 i;
     s32 j;
     s32 n;
@@ -193,20 +191,18 @@ void func_0066B860(StageRecF2 *rec) {
     src = rec->first;
     n = 0;
     while (*src != 0xFF) {
-        *(u16 *)((u8 *)&D_0048AC10 + n * 2 + 0x9A0) = *src;
+        gWorldState.area[0][n] = *src;
         src++;
         n++;
     }
     for (i = 0; i < 3; i++) {
-        pair = (u8 *)&D_0048AC10 + i * 2;
         src = rec->groups[i];
-        row = (u8 *)&D_0048AC10 + i * 0x100;
-        *(u16 *)(pair + 0xDA0) = src[0];
+        gWorldState.type[i] = src[0];
         j = 0;
-        *(u16 *)(pair + 0xDA6) = src[1];
+        gWorldState.sub[i] = src[1];
         src += 2;
         while (*src != 0xFF) {
-            *(u16 *)(row + j * 2 + 0xAA0) = *src;
+            gWorldState.area[i + 1][j] = *src;
             src++;
             j++;
         }
@@ -214,9 +210,8 @@ void func_0066B860(StageRecF2 *rec) {
     for (i = 0; i < 3; i++) {
         j = 0;
         src = rec->lists[i];
-        row = (u8 *)&D_0048AC10 + i * 0x100;
         while (*src != 0xFFFF) {
-            *(u16 *)(row + j * 2 + 0xDB4) = *src;
+            gWorldState.model[i][j] = *src;
             src++;
             j++;
         }
@@ -479,7 +474,7 @@ s32 Script_KillPlayer(u32 *args) {
 /* Script op: for each player whose byte at 0xBB0 equals the op's byte at +0, records the op's bytes at +4 and +8 in
    that player's row and, when the player's kind equals the local player, sets a flag.
    Draft, 3 registers rotated: the original keeps the key in t0, the kind in a3 and the player in a2 (REG-ONLY, 7
-   attempts, hill climb on the declaration order); next: a view struct for the row bytes.
+   attempts, hill climb on the declaration order; the row written as WorldState.players members, the same).
    File 2 only. */
 s32 Script_SetPlayerRow(PlayerRowOp *op) {
     s32 i;
@@ -488,7 +483,6 @@ s32 Script_SetPlayerRow(PlayerRowOp *op) {
     u8 zone;
     u8 second;
     ActorF2 *player;
-    u8 *row;
 
     key = op->key;
     first = op->unk4;
@@ -497,10 +491,9 @@ s32 Script_SetPlayerRow(PlayerRowOp *op) {
     for (i = 0; i < 4; i++) {
         player = (ActorF2 *)(gPlayers + i * 0x1100);
         if (key == player->set) {
-            row = (u8 *)&D_0048AC10 + i * 3;
-            row[0x280] = 0;
-            row[0x281] = first;
-            row[0x282] = second;
+            gWorldState.players[i].placed = 0;
+            gWorldState.players[i].room = first;
+            gWorldState.players[i].point = second;
             if (zone == player->kind) {
                 D_00491290[0] = 1;
             }
@@ -670,7 +663,8 @@ s32 script_op_condition_use_counter(u32 *args) {
 }
 
 /* Scr_IfFlagPair: room script command if flag pair.
-   Script condition on a pair of flag banks (D_0048AC10 and D_0048ACD0): with the second word set both bits must be
+   Script condition on a pair of flag banks (gWorldState and gWorldState.flagBanks[3]): with the second word set both
+   bits must be
    set and clear respectively to continue, otherwise the first bit decides; skips the false branch otherwise.
    File 2 only. */
 s32 Scr_IfFlagPair(u32 *args) {
@@ -682,8 +676,8 @@ s32 Scr_IfFlagPair(u32 *args) {
     v = args[1];
     gScriptIfDepth[D_0048BF51[0]]++;
     if (v != 0) {
-        if ((1 << (n & 0x1F)) & ((u32 *)&D_0048AC10)[n >> 5]) {
-            w = D_0048ACD0[n >> 5];
+        if ((1 << (n & 0x1F)) & gWorldState.flags[n >> 5]) {
+            w = gWorldState.flagBanks[3][n >> 5];
             if (w & (1 << (n & 0x1F))) {
                 Script_SkipFalseIf();
                 return 2;
@@ -693,8 +687,8 @@ s32 Scr_IfFlagPair(u32 *args) {
             return 2;
         }
     } else {
-        if ((1 << (n & 0x1F)) & ((u32 *)&D_0048AC10)[n >> 5]) {
-            w = D_0048ACD0[n >> 5];
+        if ((1 << (n & 0x1F)) & gWorldState.flags[n >> 5]) {
+            w = gWorldState.flagBanks[3][n >> 5];
             if ((w & (1 << (n & 0x1F))) == 0) {
                 Script_SkipFalseIf();
                 return 2;
@@ -1015,7 +1009,7 @@ s32 Scr_MoveEnemy(u32 *op) {
 s32 Script_SetBit(u32 *args) {
     u32 n = args[0];
 
-    gEnemyGroupsGone[n >> 5] |= 1 << (n & 0x1F);
+    gWorldState.setFlags[n >> 5] |= 1 << (n & 0x1F);
     return 0;
 }
 

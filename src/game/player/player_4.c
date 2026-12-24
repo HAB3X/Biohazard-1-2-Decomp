@@ -2,6 +2,7 @@
 /* Player. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "object.h"
 #include "game.h"
@@ -49,13 +50,6 @@ typedef struct {
     s16 d;
     u8 data[0x24];
 } OwnerMsg;
-
-typedef struct {
-    u8 unk0[0x1214];
-    u8 unk1214[4];
-    u8 unk1218[4];
-    u16 unk121C[4];
-} SceneData1214;
 
 typedef struct {
     s32 n;              /* 0x00: queued */
@@ -159,14 +153,14 @@ void NpcMark_UpdateRoute(Mark *m);
 void EnemySetMark_UpdateRoute(Mark *m);
 void single_actor_goal_support_no_op(Mark *m);
 s8 Room_NextRoomOnRoute(s8 room, s8 a, u8 *out);
-void EnemySet_MoveToRoomOnline(EnemySetRoom *e, u8 a, u8 b);
-s32 EnemySet_RunRouteWork(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-s32 run_hellfire_enemy_set_operation(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-s32 Route_StepKind0Record(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-s32 dispatch_optional_zero_stubs(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-s32 dispatch_relocation_query(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-s32 Route_StepKind0RecordOther(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-s32 EnemySet_RunScenarioOp(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+void EnemySet_MoveToRoomOnline(EnemySet *e, u8 a, u8 b);
+s32 EnemySet_RunRouteWork(EnemySet *e, Mark *m, u8 a, s32 b);
+s32 run_hellfire_enemy_set_operation(EnemySet *e, Mark *m, u8 a, s32 b);
+s32 Route_StepKind0Record(EnemySet *e, Mark *m, u8 a, s32 b);
+s32 dispatch_optional_zero_stubs(EnemySet *e, Mark *m, u8 a, s32 b);
+s32 dispatch_relocation_query(EnemySet *e, Mark *m, u8 a, s32 b);
+s32 Route_StepKind0RecordOther(EnemySet *e, Mark *m, u8 a, s32 b);
+s32 EnemySet_RunScenarioOp(EnemySet *e, Mark *m, u8 a, s32 b);
 void send_descriptor_type_8_message(ActorRec *t, u8 a, u8 b);
 void route_auxiliary_descriptor_position(ActorRec *t);
 void Char_StartPush(Person *n, Vec3 *to, s32 a);
@@ -177,7 +171,7 @@ static inline u32 Identity_U8(u8 v) {
     return v;
 }
 
-s32 EnemySet_RunScenarioOp(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+s32 EnemySet_RunScenarioOp(EnemySet *e, Mark *m, u8 a, s32 b);
 
 /* Plays the motion D_006D5820 of action 0x27, then puts the actor in action 1, substate 0xCD.
    File 1 only. */
@@ -311,7 +305,7 @@ void NpcMark_InitTimers(Mark *m) {
     case 3:
         m->unk10 = 0;
         m->unk12 = 0;
-        EnemySet_RunScenarioOp((EnemySetRoom *)r, m, m->operation, 0);
+        EnemySet_RunScenarioOp((EnemySet *)r, m, m->operation, 0);
         break;
     }
 }
@@ -319,7 +313,7 @@ void NpcMark_InitTimers(Mark *m) {
 /* Sets the timers of a compact record by its state.
    Both games. */
 void EnemySetMark_InitTimers(Mark *m) {
-    EnemySetRoom *r = &gEnemySets[m->id];
+    EnemySet *r = &gEnemySets[m->id];
 
     switch (m->state) {
     case 0:
@@ -393,7 +387,7 @@ void NpcMark_UpdateRoute(Mark *m) {
         }
         break;
     case 3:
-        EnemySet_RunScenarioOp((EnemySetRoom *)t, m, m->operation, 1);
+        EnemySet_RunScenarioOp((EnemySet *)t, m, m->operation, 1);
         break;
     }
 }
@@ -401,7 +395,7 @@ void NpcMark_UpdateRoute(Mark *m) {
 /* An enemy mark's step: 1 after its wait, 3 ...
    Both games. */
 void EnemySetMark_UpdateRoute(Mark *m) {
-    EnemySetRoom *e = &gEnemySets[m->id];
+    EnemySet *e = &gEnemySets[m->id];
     u8 r;
 
     switch (m->state) {
@@ -431,7 +425,7 @@ void EnemySetMark_UpdateRoute(Mark *m) {
 /* NOT USED BY FILE 2: its own is in game/player/player_38_f2.c. */
 /* The scenario's own handler for a mark (by gOptions.scenario); 0 when it has none.
    File 1 only. */
-s32 EnemySet_RunScenarioOp(EnemySetRoom *e, Mark *m, u8 a, s32 b) {
+s32 EnemySet_RunScenarioOp(EnemySet *e, Mark *m, u8 a, s32 b) {
     s32 r = 0;
 
     switch (gOptions.scenario) {
@@ -470,7 +464,7 @@ void EventFlagOwner_Set(s32 id, u8 on, s32 player) {
         return;
     }
     if (is_session_submode_1_or_2() == 0) {
-        gEventFlagOwners[id] = player;
+        gWorldState.flagOwner[id] = player;
         return;
     }
     m.len = 8;
@@ -478,8 +472,8 @@ void EventFlagOwner_Set(s32 id, u8 on, s32 player) {
     m.type = 0;
     m.id = id;
     Session_SendMessage(5, (NetMsg *)&m, 0, 4);
-    if (gEventFlagOwners[id] != 0xFF) {
-        gEventFlagOwners[id] = player;
+    if (gWorldState.flagOwner[id] != 0xFF) {
+        gWorldState.flagOwner[id] = player;
     }
 }
 
@@ -492,39 +486,39 @@ void Claim_RequestOrRelease(s32 i, s32 take, s16 value) {
 
     if (is_session_submode_1_or_2() == 1 && is_session_offline() == 0) {
         if (take != 0) {
-            if (gClaimHolders[i] != 0xFF && gClaimHolders[i] != gGame.playerNo) {
-                gClaimTimes[i] = 0;
+            if (gWorldState.claimHolder[i] != 0xFF && gWorldState.claimHolder[i] != gGame.playerNo) {
+                gWorldState.claimTime[i] = 0;
                 return;
             }
-            gClaimTimes[i] = value;
-            gClaimCounts[i]++;
+            gWorldState.claimTime[i] = value;
+            gWorldState.claimCount[i]++;
         } else {
-            gClaimTimes[i] = value;
+            gWorldState.claimTime[i] = value;
         }
         m.i = i;
         m.type = 2;
         m.len = 8;
         m.unk3 = 3;
         m.take = take;
-        m.count = gClaimCounts[i];
+        m.count = gWorldState.claimCount[i];
         Session_SendMessage(5, (NetMsg *)&m, 1, 4);
         return;
     }
     if (take != 0) {
-        if (gClaimHolders[i] != 0xFF && gClaimHolders[i] != gGame.playerNo) {
-            gClaimTimes[i] = 0;
+        if (gWorldState.claimHolder[i] != 0xFF && gWorldState.claimHolder[i] != gGame.playerNo) {
+            gWorldState.claimTime[i] = 0;
             return;
         }
-        gClaimHolders[i] = gGame.playerNo;
+        gWorldState.claimHolder[i] = gGame.playerNo;
         return;
     }
 #ifdef VERSION_F2
     /* File 2 lets go only of a thing this player holds. */
-    if (gClaimHolders[i] == gGame.playerNo) {
-        gClaimHolders[i] = 0xFF;
+    if (gWorldState.claimHolder[i] == gGame.playerNo) {
+        gWorldState.claimHolder[i] = 0xFF;
     }
 #else
-    gClaimHolders[i] = 0xFF;
+    gWorldState.claimHolder[i] = 0xFF;
 #endif
 }
 
@@ -565,19 +559,19 @@ void service_disconnected_timed_claim_owners(void) {
     }
     if (is_session_offline() == 1) {
         for (i = 0; i < 16; i++) {
-            if (D_0048AC10.owner[i] != 0xFF && Char_IsOutOfGame(&gPlayers[D_0048AC10.owner[i]], 0) != 0) {
-                D_0048AC10.owner[i] = 0xFF;
-                D_0048AC10.unk240[i] = -1;
-                route_claim_slot_owner_timer_update(D_0048AC10.owner[i], 0xFF, 0, -1);
+            if (gWorldState.claimHolder[i] != 0xFF && Char_IsOutOfGame(&gPlayers[gWorldState.claimHolder[i]], 0) != 0) {
+                gWorldState.claimHolder[i] = 0xFF;
+                gWorldState.claimStamp[i] = -1;
+                route_claim_slot_owner_timer_update(gWorldState.claimHolder[i], 0xFF, 0, -1);
             }
         }
         return;
     }
     for (i = 0; i < 16; i++) {
-        if (D_0048AC10.owner[i] != 0xFF && is_player_in_session(D_0048AC10.owner[i]) == 0) {
-            D_0048AC10.owner[i] = 0xFF;
-            D_0048AC10.unk240[i] = -1;
-            route_claim_slot_owner_timer_update(D_0048AC10.owner[i], 0xFF, 0, -1);
+        if (gWorldState.claimHolder[i] != 0xFF && is_player_in_session(gWorldState.claimHolder[i]) == 0) {
+            gWorldState.claimHolder[i] = 0xFF;
+            gWorldState.claimStamp[i] = -1;
+            route_claim_slot_owner_timer_update(gWorldState.claimHolder[i], 0xFF, 0, -1);
         }
     }
 }
@@ -589,12 +583,12 @@ void service_disconnected_timed_claim_owners(void) {
 
 #pragma optimization_level 4
 
+#ifdef VERSION_F1   /* File 2 has no timers in WorldState */
 /* Cancels the four pending commands of each player slot and tells the others, unless the session is idle.
    File 1 only. */
 void cancel_four_pending_commands(void) {
     s32 i;
     s32 j;
-    SceneData1214 *d;
 
     if (is_session_offline() == 1) {
         return;
@@ -603,17 +597,17 @@ void cancel_four_pending_commands(void) {
         if (is_player_in_session(i) != 0) {
             continue;
         }
-        d = (SceneData1214 *)((u8 *)&D_0048AC10 + i * 0x10);
         for (j = 0; j < 4; j++) {
-            if (d->unk1214[j] != 0) {
-                EventFlagOwner_Set(d->unk121C[j], d->unk1218[j], 0);
-                d->unk1214[j] = 0;
-                d->unk1218[j] = 0;
-                d->unk121C[j] = 0;
+            if (gWorldState.timers[i].on[j] != 0) {
+                EventFlagOwner_Set(gWorldState.timers[i].count[j], gWorldState.timers[i].arg[j], 0);
+                gWorldState.timers[i].on[j] = 0;
+                gWorldState.timers[i].arg[j] = 0;
+                gWorldState.timers[i].count[j] = 0;
             }
         }
     }
 }
+#endif
 
 #pragma pop
 
@@ -623,9 +617,9 @@ void decrement_remote_claim_timers(void) {
     s32 i;
 
     for (i = 0; i < 16; i++) {
-        if (D_0048AC10.owner[i] != gGame.playerNo && D_0048AC10.timer[i] != 0) {
-            D_0048AC10.timer[i]--;
-            if (D_0048AC10.timer[i] == 0) {
+        if (gWorldState.claimHolder[i] != gGame.playerNo && gWorldState.claimTime[i] != 0) {
+            gWorldState.claimTime[i]--;
+            if (gWorldState.claimTime[i] == 0) {
                 Claim_RequestOrRelease(i, 0, 0);
             }
         }
@@ -655,10 +649,10 @@ void RoomSwitches_BroadcastChanges(void) {
             continue;
         }
         b = 1 << i;
-        if (!(D_0048AC10.rooms[gOptions.room][0] & b)) {
+        if (!(gWorldState.rooms[gOptions.room][2] & b)) {
             RoomCounter_Decrease(gOptions.room, i,
                     (s32)f);
-            if (!(D_0048AC10.rooms[gOptions.room][0] & b)) {
+            if (!(gWorldState.rooms[gOptions.room][2] & b)) {
                 m.e[*n].value = (s32)f;
                 m.e[*n].bit = i;
                 m.e[*n].room = gOptions.room;
@@ -671,9 +665,9 @@ void RoomSwitches_BroadcastChanges(void) {
             }
         }
         if (i < 0x10 && (z = Zone_FindDoor(i)) != NULL && z->kind == 0 &&
-            !(D_0048AC10.rooms[z->room][0] & (1 << z->bit))) {
+            !(gWorldState.rooms[z->room][2] & (1 << z->bit))) {
             RoomCounter_Decrease(z->room, z->bit, (s32)f);
-            if (!(D_0048AC10.rooms[z->room][0] & (1 << z->bit))) {
+            if (!(gWorldState.rooms[z->room][2] & (1 << z->bit))) {
                 m.e[*n].value = (s32)f;
                 m.e[*n].bit = z->bit;
                 m.e[*n].room = z->room;
@@ -714,7 +708,7 @@ void Switch_HoldCounter(u8 room, u8 bit, s32 value) {
         return;
     }
     b = 1 << (u8)bit;
-    if (D_0048AC10.rooms[room][0] & b) {
+    if (gWorldState.rooms[room][2] & b) {
         gRoomCounters[room][bit] = 0;
         D_004747CB[bit * 0x60] = 0;
         return;
@@ -722,14 +716,14 @@ void Switch_HoldCounter(u8 room, u8 bit, s32 value) {
     n = &m.n;
     *n = 0;
     f = value;
-    if (D_0048AC10.rooms[room][1] & b) {
+    if (gWorldState.rooms[room][3] & b) {
         f /= 5.0f;
     }
     if (f < 1.0f) {
         return;
     }
     RoomCounter_Decrease(room, bit, (s32)f);
-    if (!(D_0048AC10.rooms[gOptions.room][0] & b)) {
+    if (!(gWorldState.rooms[gOptions.room][2] & b)) {
         m.e[*n].value = (s32)f;
         m.e[*n].bit = bit;
         m.e[*n].room = room;
@@ -840,7 +834,7 @@ void Room_RegisterActor(u8 type, s16 id) {
    Both games. */
 u8 derive_actor_registry_owner(Mark *m) {
     Rec3614F0 *rec;
-    EnemySetRoom *es;
+    EnemySet *es;
     DrawObjFull *o;
     s32 r;
     u8 v;

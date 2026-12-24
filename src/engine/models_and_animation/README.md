@@ -83,14 +83,13 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `load_room_object_model` | The room's object model (objS%02d, textures 0x2A00) |
 | `load_room_texture_list` | Loads the room's texture list from loose files into buffer a or b; load_room_objects loads the rest |
 | `load_room_objects` | Loads the models and textures of a room's objects, or the saved ones when the session flag is set |
+| `load_room_effects` | Reads the room's effects file (e%03d%02d%02d.bin) into a RoomEffects block; prints "ROOM EFFECT OVER!!" when it is too big (File 1: more than 0x8000 bytes, ... |
 | `load_held_item_model` | Load the model of what a character holds into that character's slot |
 | `load_room_collision_files` | Loads a room's two collision files, the walls and then the floor, from loose files or the archive into the buffer at D_003065FC[0], and sets each up; returns 1 ... |
 | `room_collision_load_adapter` | Loads a room's paired data files (collision data) |
 | `load_held_item_model_file` |  |
 | `load_file_list_screen_model` | Sets up the screen that lists the files: its model and picture in the work area after the frame's buffers |
 | `load_object_model_with_pictures` | Loads model n (by number, or by name when the named files are in use) into its slot, then its picture file |
-
-Drafts that do not match the game yet: `load_room_effects`.
 
 ### [chunk.c](chunk.c)
 
@@ -186,14 +185,13 @@ Drafts that do not match the game yet: `load_room_effects`.
 | `enemy_motion_is_cached` | Whether a motion handle is in a buffer |
 | `collect_enemy_cache_ids` | What the scenario holds now: model kinds, texture kinds and motion buffers {type, kind} |
 | `collect_npc_cache_ids` | The model and texture ids of the entries in group 2 |
+| `reconcile_enemy_asset_caches` | Loads what the room's enemy groups need for the scenario and lets go of what they no longer do |
 | `release_unused_npc_models` | Releases the models and texture sets that neither the area's characters nor the room itself need |
 | `load_room_npc_models` | The scenario's NPC models (texture ids 0x1400..) |
 | `load_thing_slot_model` | A model of enemy type n (kind 0) or NPC type n (kind 1, D_00357E60), variant sub, into slot (textures from 0x1200/0x1300 + slot \* 4); shared models (D_0023BB98 ... |
 | `decode_enemy_extra_motions` | Decodes a motion roster file in the 500-entry layout and marks it as state 2 |
 | `owner_with_model` | A record pool owner: the model number above the owner kind |
 | `load_slot_character_model` | Loads an NPC's model into its slot; kind 1 also gets the held item |
-
-Drafts that do not match the game yet: `reconcile_enemy_asset_caches`.
 
 ### [keyframe.c](keyframe.c)
 
@@ -221,6 +219,7 @@ Drafts that do not match the game yet: `reconcile_enemy_asset_caches`.
 | `flPS2CreateClay` | Sets a clay up from its mesh: picks the VU1 program, sizes and allocates its data, builds the VIF and part packets and collects the textures |
 | `flPS2GetMLCLAY` | flPS2GetMLCLAY: Capcom's PS2 hardware code, get the clay's mesh |
 | `flPS2GetClaySize` | The mesh's primitives batched for the group's VU1 program: the counts, the materials used and the packet memory (its size and layout) for them |
+| `flPS2ConvClayData` | Build the group's packets: per material, a DMA chain of batches (UNPACK of a header and up to vp->bufSize bytes of vertices, then MSCNT), each vertex as the VU ... |
 | `flPS2HalfColorSub` | Converts one colour component to the range a lit program wants: a half-intensity value in units of 1 (0xFF gives 128), or a fraction of 255 clamped to 0..1 |
 | `Model_BuildPartPackets` | Writes the DMA packets of the n parts mat[] of a clay from dst (flPS2SetMaterialData, a step of gModelPktSteps[prog] bytes each), closed by an END tag |
 | `flPS2SetMaterialData` | A material's part of the group's packet: a DMA call of its chain (chain) after the material's registers and colours for the VU program (by matKind), ending in ... |
@@ -233,8 +232,6 @@ Drafts that do not match the game yet: `reconcile_enemy_asset_caches`.
 | `flExecuteClay` | Ported from Monster Hunter 2's decomp (mh2-decomp, CC0): Model_Draw |
 | `flReleaseClayHandle` | Frees a clay and its memory, once the packets being sent are finished |
 | `set_clay_texture` | Gives one of a clay's materials another texture |
-
-Drafts that do not match the game yet: `flPS2ConvClayData`.
 
 ### [model_file.c](model_file.c)
 
@@ -260,6 +257,7 @@ Drafts that do not match the game yet: `flPS2ConvClayData`.
 
 | Function | What it does |
 |---|---|
+| `decode_motion_groups_20` | Reads a roster file's motion groups into a motion set, from mode's place in D_00218E40 |
 | `decode_motion_file_20_groups` | Motion file: {u16 count, u16 per, ...} then the groups at 8 |
 | `decode_player_motion_file` | Decodes the player motion file: the player's groups at 8, the shared ones at 0xA8 |
 | `load_common_player_motion_once` | Loads the common player motion file the first time it is needed |
@@ -280,8 +278,9 @@ Drafts that do not match the game yet: `flPS2ConvClayData`.
 | `Enemy_TexLoadHook` | Empty function |
 | `Npc_ModelLoadHook` | Empty function |
 | `load_demo_bg_motion` | Reads the file D_00238490 names for (a, b) into the work buffer and decodes it into D_48C070 |
+| `load_model_picture_sets` | Reads the model's picture sets from data (a count, then from 0x10 one 8-byte record a set: id, part, number of materials, offset of the colours): makes a copy ... |
 
-Drafts that do not match the game yet: `decode_motion_groups_20`, `load_door_skeleton_matrices`, `load_model_picture_sets`.
+Drafts that do not match the game yet: `load_door_skeleton_matrices`.
 
 ### [skel.c](skel.c)
 

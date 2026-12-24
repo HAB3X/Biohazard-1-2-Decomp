@@ -7,7 +7,7 @@
 #include "boot_info.h"
 
 extern u8 gSystemSave[];
-extern s8 D_003065CA[];
+extern s8 gOptionsSessionReady[];
 extern u8 D_0048C029[];
 extern u8 gAqState[];
 extern AQSHOPSLOT lbShop[];

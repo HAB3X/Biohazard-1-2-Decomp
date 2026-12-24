@@ -8,6 +8,7 @@
    contributors; LICENSES/borrowed-mh1.txt): src/main/fl/tarpad01.c. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "actor_f2.h"
 #include "gamedecl.h"
@@ -45,7 +46,6 @@ s8 *strcpy(s8 *dst, const s8 *src);
 s32 find_demo_stream_name(u8 *key);
 extern void (*D_0073F160[])(Thing *);
 extern void (*D_0073F190[])(Thing *);
-extern u32 gEventFlags[];
 s32 get_first_room_owner(s32 room);
 extern u8 gPositionRecords[];
 extern void *gFilesBackground;
@@ -122,7 +122,7 @@ void Actor_KillOnEventFlag(ActorF2 *a) {
     if (me == get_first_room_owner(a->room)) {
         id = a->unkBCC;
         if (id != 0) {
-            u32 word = gEventFlags[id >> 5];
+            u32 word = gWorldState.flagBanks[6][id >> 5];
 
             if (word & (1 << (id & 0x1F))) {
                 a->hp = 0;

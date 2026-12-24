@@ -827,7 +827,7 @@ char D_00247330[8] = "PL\\HP";
 char D_00247338[12] = "NPC\\HIGH\\HN";
 char D_00247348[8] = "NPC\\HN";
 
-u32 D_00238090[4] = {
+u32 gTm2Suffix[4] = {
     0x326D742EU, 0x00000000U, 0x4F4D412EU, 0x00000000U,
 };
 
@@ -964,7 +964,7 @@ u32 gPendingSecondOverlay[4] = {
     0x000000FFU, 0x00000000U, 0x03020001U, 0x07060504U,
 };
 
-u32 D_00239F98[4] = {
+u32 gCdClockCountdown[4] = {
     0x00000001U, 0x00000000U, 0x0A093A20U, 0x00000000U,
 };
 

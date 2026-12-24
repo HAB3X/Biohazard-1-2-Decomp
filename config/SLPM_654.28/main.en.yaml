@@ -16,6 +16,7 @@ options:
   ld_script_path: build/SLPM_654.28/en/main/splat.ld
   symbol_addrs_path:
     - config/SLPM_654.28/symbol_addrs.txt
+    - config/SLPM_654.28/main-overlay-refs.symbol_addrs.txt
   undefined_funcs_auto_path: build/SLPM_654.28/en/main/undefined_funcs_auto.txt
   undefined_syms_auto_path: build/SLPM_654.28/en/main/undefined_syms_auto.txt
   o_as_suffix: True

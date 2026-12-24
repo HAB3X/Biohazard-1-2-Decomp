@@ -35,7 +35,6 @@ void Enemy_UpdateChaseGoal(Thing *t, s32 a);
 s32 Zombie_CanChaseTarget(Thing *t);
 s32 Zombie_ChooseActionByTargetHeight(Thing *t);
 
-extern u8 gEnemySetsDead[];
 extern Row60S D_0071A04E[];
 extern u8 gFrameStep;
 void Enemy_ForgetTargets(Thing *t);
@@ -118,7 +117,6 @@ void Char_StartDoorOrPose(u8 a, s32 b, Thing *t);
 void Enemy_SendChangedMessage(Thing *t, s32 a);
 
 
-extern Row60B D_0071A069[];
 s32 Enemy_Notices(f32 range, Thing *t, Thing *target, s32 flags, u8 kind);
 void Enemy_ClearAndSendEvent(Thing *t, s32 a);
 void Enemy_ResetColour(Thing *t);
@@ -683,7 +681,7 @@ void Zombie_StepBackAndDie(Thing *t) {
     t->pos[2] += off.z;
     if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
         Enemy_StartReactionTimerAtStep(t, 8);
-        gEnemySetsDead[t->set * 0x60] = 1;
+        gEnemySets[t->set].dead = 1;
         Enemy_EnterAction(t, 4, 8);
     }
 }
@@ -697,7 +695,7 @@ void Zombie_LieThenGetUp(Thing *t) {
     if (t->hp <= 0) {
         t->noHitTimer = 0xFF;
     }
-    gEnemySetsDead[t->set * 0x60] &= 0xF7;
+    gEnemySets[t->set].dead &= 0xF7;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -718,7 +716,7 @@ void Zombie_LieThenGetUp(Thing *t) {
             t->timer1--;
         }
         if (Enemy_IsRunByThisMachine(t) && t->timer1 < 0) {
-            gEnemySetsDead[t->set * 0x60] = 0;
+            gEnemySets[t->set].dead = 0;
             Enemy_EnterAction(t, 4, 3);
         } else {
             if (--t->timer0 < 0) {
@@ -733,7 +731,7 @@ void Zombie_LieThenGetUp(Thing *t) {
         }
         if (Enemy_IsRunByThisMachine(t)) {
             if (t->timer1 < 0) {
-                gEnemySetsDead[t->set * 0x60] = 0;
+                gEnemySets[t->set].dead = 0;
                 Enemy_EnterAction(t, 4, 3);
                 Actor_AdvanceMotionTracks(t, 0.0f);
                 break;
@@ -747,7 +745,7 @@ void Zombie_LieThenGetUp(Thing *t) {
     case 3:
         if (Enemy_IsRunByThisMachine(t)) {
             if (gEnemySetTimer[t->set] == 0xFF) {
-                gEnemySetsDead[t->set * 0x60] = 0;
+                gEnemySets[t->set].dead = 0;
                 t->hp = D_0071A04E[t->set].v;
                 t->prevAct[0] = t->act[0];
                 t->prevAct[1] = t->act[1];
@@ -858,7 +856,7 @@ void Zombie_AppearSequence(Thing *t) {
         Zombie_SetMotion(t, 0x36, 0);
         if (t->unk4 == 1) {
             t->unkD58 = 0;
-            D_0071A069[t->set].v = 0;
+            gEnemySets[t->set].scriptStep = 0;
         }
         t->unkC37 = 0;
         Enemy_ResetColour(t);
@@ -909,7 +907,7 @@ void Zombie_AppearTimedOrSkip(Thing *t) {
         }
         if (t->unk4 == 1) {
             t->unkD58 = 0;
-            D_0071A069[t->set].v = 0;
+            gEnemySets[t->set].scriptStep = 0;
         }
         t->unkC37 = 0;
         Enemy_ResetColour(t);

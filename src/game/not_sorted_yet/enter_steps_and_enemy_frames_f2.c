@@ -3,6 +3,7 @@
    Dog_EnterStep8 and the like), the per-frame and step runners of some enemies, and small job and scenario tests. */
 
 #include "common.h"
+#include "world_state.h"
 #include "enums/scenario.h"
 #include "object.h"
 #include "enemy.h"
@@ -464,7 +465,7 @@ void Enemy_RunStepB(Thing *t) {
    step.
    File 2 only. */
 void Enemy_RunStepFlagged(Thing *t) {
-    gEnemySetsDead[t->set * 0x60] |= 0x10;
+    gEnemySets[t->set].dead |= 0x10;
     jtbl_24A3E4[t->act[1]](t);
 }
 
@@ -482,7 +483,7 @@ void Enemy_RunStepUnhittable(Thing *t) {
 void Enemy_ChooseStepNearPoint(ActorF2 *a) {
     a->unkBFC = a->act[0];
     a->unkBFD = a->act[1];
-    if (gEventFlags[2] & 0x200000) {
+    if (gWorldState.flagBanks[6][2] & 0x200000) {
         a->act[1] = 2;
     } else if (Enemy_IsPointWithinRange(D_0074E948, a->pos, 70.0f) != 0) {
         a->act[1] = 0;

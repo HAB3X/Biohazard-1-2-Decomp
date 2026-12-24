@@ -4,6 +4,7 @@
    that plays the messages waiting during a room change. */
 
 #include "common.h"
+#include "world_state.h"
 #include "game_setup.h"
 #include "ver.h"
 #include "options.h"
@@ -228,7 +229,7 @@ s32 Msg_PlayQueued(void) {
         if (gMsgWork.item == 0) {
             gMsgWork.owner = 0;
         } else {
-            gMsgWork.owner = gEventFlagOwners[gMsgWork.item];
+            gMsgWork.owner = gWorldState.flagOwner[gMsgWork.item];
         }
         memset(gMsgWork.sets, 0, 0x9D8);
         VER(func_005BC7D0, func_005C10C0)();
@@ -276,7 +277,7 @@ void Msg_BeginNext(void) {
     if (gMsgWork.item == 0) {
         gMsgWork.owner = 0;
     } else {
-        gMsgWork.owner = gEventFlagOwners[gMsgWork.item];
+        gMsgWork.owner = gWorldState.flagOwner[gMsgWork.item];
     }
     cnt = gCharacterCount;
     gMsgWork.n = 0;
@@ -295,7 +296,7 @@ void Msg_BeginNext(void) {
                 continue;
             }
         } else if (gMsgWork.who2 == 6) {
-            if (gMsgWork.owner - 1 != i && D_0048AC10.players[gMsgWork.owner - 1][1] != o->room) {
+            if (gMsgWork.owner - 1 != i && gWorldState.players[gMsgWork.owner - 1].room != o->room) {
                 continue;
             }
         }

@@ -293,7 +293,7 @@ void GammaHunter_Hurt(Thing *t) {
         t->noHitTimer = 0xFF;
     }
 #endif
-    gEnemySetsDead[t->set * 0x60] |= 0x10;
+    gEnemySets[t->set].dead |= 0x10;
     jtbl_006D62A0[t->act[1]](t);
 }
 

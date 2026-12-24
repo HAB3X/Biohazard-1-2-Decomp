@@ -3,6 +3,7 @@
 #define ROOM_PUZZLE_JOBS_F1_H
 
 #include "common.h"
+#include "ctrl.h"
 #include "object.h"
 
 /* The room's models as the puzzles use them. */
@@ -71,11 +72,9 @@ extern DrawObjFull gPlayers[];
 extern u8 gGamePlayerNo[];
 extern u8 gGameDifficulty[];
 extern u8 gRoomCamerasCurrent[];
-extern u32 gMenuPad[];
 extern u32 D_0048C020[];
 extern u32 D_0048AC14[];
 extern u32 gEventFlags[];        /* the event flags */
-extern u32 D_0048AC10[];      /* the scene data; gEventFlags is its word 0x60 */
 extern u32 D_0048AC18[];
 
 u8 resolve_resource_byte_id_table32(u8 model);

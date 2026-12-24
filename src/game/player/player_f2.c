@@ -35,7 +35,6 @@ s32 Char_StepReadyWeapon(DrawObjFull *o);
     (o)->act[2] = 0; \
     (o)->act[3] = 0
 
-
 void Enemy_StartMotionF2(DrawObjFull *o, s16 motion, f32 start, f32 blend);
 
 /* Returns a door sound of a kind for a door model slot: kind combined with the bank the scenario gives for the model's
@@ -63,6 +62,37 @@ s32 Player_CheckIdleOrReadyWeapon(DrawObjFull *o) {
             if (Char_StepReadyWeapon(o)) {
                 return 1;
             }
+        }
+    }
+    return 0;
+}
+
+/* Tells whether the player breaks off its action: when the zone and idle checks or the reload check start another
+   one, or, once its motion passed its mark, when a control in mask 0xF3F is held: it then starts action 1 (sub-step
+   1) with motion 0x2050 and tells the others.
+   File 2 only. */
+s32 func_00555E80(DrawObjFull *o) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
+        return 1;
+    }
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckReload(o)) {
+        return 1;
+    }
+    if (o->motionPassed & 0x80) {
+        if (o->ctrl.cur & 0xF3F) {
+            o->motionPassed |= 0x20;
+            o->motionKind = 0;
+            o->actionFlags &= ~1;
+            o->act[0] = 1;
+            o->act[1] = 0;
+            o->act[2] = 1;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+            Actor_SetTrackRestartMarks(o);
+            Char_SendUpdate(o, 1);
+            Char_RunAction(o);
+            return 1;
         }
     }
     return 0;
@@ -474,7 +504,7 @@ s32 func_00620110(void) {
 /* Looks for a target for the enemy, unless byte unk39 of its enemy set is on; returns 0 when there is none.
    File 2 only. */
 s32 Enemy_LookForTarget(Thing *t) {
-    if (gEnemySets[t->set].unk39 != 0) {
+    if (gEnemySets[t->set].scriptStep != 0) {
         return 0;
     }
     return Enemy_PickTarget(t, 0xFA);

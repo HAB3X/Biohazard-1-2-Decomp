@@ -24,7 +24,7 @@ s32 WriteMail_RunThenRestart();
 void UserSearch_TakeAnswer();
 extern NetListLine *D_005DB930[];
 void MsgLine_SetColour(s32 kind);
-extern NetF2Target D_006AE3E0;
+extern NetF2Target gMsgTarget;
 extern s16 f2_D_005EBF00[];
 s32 Recipient_Pick(NetF2Work *, NetF2Target *);
 void List_BuildOwnedRows(NetF2Dialog *, s32);

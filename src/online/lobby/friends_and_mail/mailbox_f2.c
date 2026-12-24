@@ -85,7 +85,7 @@ void Mailbox_Close(NetF2Work *work) {
    File 2 only. */
 s32 Mailbox_StepBuildList(NetF2Work *work, NetF2Dialog *d) {
     d->state++;
-    if (FIELD(work, u8, 0x9C6) != 0) {
+    if (work->mailCount != 0) {
         d->sel = 0;
     } else {
         d->sel = 8;
@@ -216,3 +216,4 @@ void Mailbox_DrawCursor(NetWidget *w) {
         w->fade &= 0x3F;
     }
 }
+

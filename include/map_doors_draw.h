@@ -16,14 +16,7 @@ typedef struct {
     u8 unk7;
 } MapDoor;
 
-/* The game's state, as far as the rooms' flags. */
-typedef struct {
-    u8 unk0[0x3A0];
-    u16 rooms[1][6];    /* 0x3A0: gRoomState */
-} RoomFlagsView;
-
-extern s32 D_00720AB8[];
-extern u8 D_0048AC10[];
+extern s32 gImagePacketBase[];
 
 s32 Sprite2D_DrawRectScreen(Rect2D *r);
 s32 emit_flat_screen_triangle(FlatTri2D *t);

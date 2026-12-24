@@ -3,6 +3,7 @@
 #define ROOM_CAMERAS_EXTERNS_H
 
 #include "common.h"
+#include "world_state.h"
 
 extern u8 D_006D6CD0[4][4]; /* the corners of end 0, by endCorners & 3 */
 extern u8 D_006D6CE0[4][4]; /* end 1, by (endCorners >> 16) & 3 */
@@ -12,7 +13,6 @@ void PointToPoint(f32 *out, const f32 *a, const f32 *b);
 f32 flFraction(f32 x);
 f32 Math_EaseBetween(f32 from, f32 to, f32 t, f32 ease);
 f32 Camera_FovFromZoom(f32 lens);
-extern u8 D_0048AC10[]; /* (0x290-0x293: the camera's four switches) */
 typedef struct RoomCam {
 u8 on;
 u8 type;
@@ -39,7 +39,7 @@ f32 unk174[3];
 f32 pathPos;
 struct RoomCam *head;
 u8 unk188[8];
-s32 switches;       /* bits 0-3: the four camera switches it sets (D_0048AC10 + 0x290) */
+s32 switches;       /* bits 0-3: the four camera switches it sets (WorldState.cameraSwitch) */
 s32 unk194;
 } RoomCam;
 typedef struct {

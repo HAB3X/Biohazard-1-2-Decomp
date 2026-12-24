@@ -7,6 +7,7 @@
 
 #include "common.h"
 #include "boot_info.h"
+#include "ctrl.h"
 
 typedef struct SaveScreenWork {
     u8 unk0;
@@ -127,7 +128,6 @@ extern u8 gSavedOptions[];             /* the options as saved */
 extern u8 gSystemSave[];             /* the game records (GameState) */
 extern u8 gLoadedSuspendedGame[];   /* 1 when the save just loaded held a suspended game */
 extern s32 gOptionsWorkMemory[];            /* (Options) work memory */
-extern s32 gMenuPad[];            /* the pad: buttons just pressed */
 extern s32 gMenuPadHeld[];            /* the pad: buttons held */
 extern s32 gMenuPadRepeat[];            /* the pad: more buttons, added to the pressed ones as the trigger */
 extern u32 D_48C020[];

@@ -38,7 +38,21 @@ void mwPlyFxSetCompoMode(MwsfdPly *ply, int mode) {
    later instructions wait on it against 3 (after register allocation every store through a pointer waits on every
    stack load). Nothing in the C changes those counts: 90 statement orders and forms of the key test, a block, an inline
    helper, a statement expression, a switch, int/unsigned/enum/float types for the locals and the pointers, 16 flag
-   sets and the three ee-gcc 2.9 builds all leave 2 words or more. It probably needs CRI's exact compiler build */
+   sets and the three ee-gcc 2.9 builds all leave 2 words or more. It probably needs CRI's exact compiler build.
+   nm-1b (2026-12-24): the three values as an int[3] or a struct, the key copied inside the test
+   (`if ((fl = c) != 1)`): 2; the key stored straight from a conditional: 6.
+   KNOWN GAP, PROVEN 2026-12-24 (fb-gaps): this C is right, and the game's order comes from uninitialised memory
+   inside the compiler. ee-gcc 2.96 builds the stack loads again after register allocation and leaves their
+   alias-set field unset (the second scheduling pass's dump, -dR, prints it: 0 in a small file, a random number once
+   the compiler has freed and reused memory in a long file). With 0 every store through a pointer waits for every
+   stack load, so the load of b outranks the comparison (5 waiting instructions against 3); with a random number
+   the stores do not wait, and the game's order comes out. CRI's file was long (about 90 functions), ours are short
+   pieces of it. Measured: this exact function repeated 300 times in one file gives the game's 28 words in 70 of
+   the copies (File 2: 31 of 200), the first after 56 copies (api-run/rewrite/scratch/fb-gaps/dice.py). Nothing in
+   the C can choose the value; a do while (0) only disturbs the tie and stays a trick. Taken off the permuter farm.
+   Putting CRI's mwsfsfx.c back together does not bring it back: with mwsfsfx_scan.c and mwsfsfx_scan2.c in front
+   and this function after mwPlyFxSetLumiPrm the field is still 0 (our headers are far smaller than CRI's, so
+   the compiler has not reused memory by then). Lead ruling 2026-12-24: proven known gap. */
 /* The luminance key of a movie's alpha: its two limits, and the key as 1 only when it is 1. */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxGetLumiPrm
 void mwPlyFxGetLumiPrm(MwsfdPly *ply, int *first, int *second, MwsfdLumiKey *flag) {

@@ -17,6 +17,7 @@
  * File 1 and File 2 differ in where the moving and hidden actions are written (the _f1 and _f2 files). */
 
 #include "common.h"
+#include "world_state.h"
 #include "thing.h"
 #include "ver.h"
 #include "object.h"
@@ -677,7 +678,7 @@ void GiantBee_Respawn(Thing *t) {
         t->visible = 0;
         if (gEnemySetTimer[t->set] == 0xFF) {
             r = (RelocRecord *)Epp_LookUpRespawnPoint(
-                t->room, gRoomVariant[t->room], t->params[9]);
+                t->room, gWorldState.roomVariant[t->room], t->params[9]);
             if (r != NULL) {
                 gEnemySets[t->set].dead = 0;
                 gEnemySets[t->set].unk43a = r->unk1;

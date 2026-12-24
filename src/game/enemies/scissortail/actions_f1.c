@@ -230,7 +230,7 @@ static inline u32 Scissortail_BitSet(u32 word, s32 bit) {
     return word & (1 << bit);
 }
 
-/* Probes forward type-C triggers in scenario 1, room 0x12 and latches probeActive from gEventFlags.
+/* Probes forward type-C triggers in scenario 1, room 0x12 and latches probeActive from gWorldState.flagBanks[6].
    File 1 only. */
 // src: BEHAVIOUR (scenario 1 room 0x12 gate check)
 void Scissortail_CheckRoom12Gate(Thing *t) {
@@ -265,7 +265,7 @@ void Scissortail_CheckRoom12Gate(Thing *t) {
                 return;
             }
             sw->probeIndex = i;
-            if (sw->probeActive != 0 || Scissortail_BitSet(gEventFlags[*payload >> 5], *payload & 0x1F)) {
+            if (sw->probeActive != 0 || Scissortail_BitSet(gWorldState.flagBanks[6][*payload >> 5], *payload & 0x1F)) {
                 sw->probeActive = 1;
             } else {
                 sw->probeActive = 0;

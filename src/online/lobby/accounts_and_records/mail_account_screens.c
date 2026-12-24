@@ -20,7 +20,7 @@
 void cnLbc_Init_NgServerId(void) {
     memset(D_008B8F00, 0, 0xC8);
     D_0023C1E0 = 0;
-    D_008B90A0[6] = 0;
+    gLobbyRecord[6] = 0;
 }
 
 /* Builds the list of up to ten accounts. Kind 0 reads them from the account records with their total, used and

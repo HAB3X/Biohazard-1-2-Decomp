@@ -404,7 +404,7 @@ void Leechman_SwipeTarget(Thing *t) {
    for its sub-action.
    File 1 only. */
 void Leechman_Hurt(Thing *t) {
-    gEnemySetsDead[t->set * 0x60] |= 0x10;
+    gEnemySets[t->set].dead |= 0x10;
     t->unkC37 = 1;
     if (t->act[2] == 0) {
         t->visible = 1;

@@ -28,6 +28,7 @@
 #include "game_not_sorted_yet_f1_decls.h"
 #include "enemy_ai.h"
 #include "game_not_sorted_yet_decls.h"
+#include "world_state.h"
 
 typedef struct {
     s16 yaw[4];
@@ -72,7 +73,6 @@ void EvFlag_PutAsOurs(s32 id, s32 on);
 void Prompt_ShowMessage(s32 msg, u16 color);
 void Camera_ForceRoomCamera(u8 n, u16 v);
 void request_bank2_sound_remapped(f32 *pos, s32 a);
-extern u32 D_48AC10[];
 /* One child task of the curve controller: the model slot it drives (0x06), its stage (0x08) and its delay (0x12). */
 typedef struct {
     u8 pad0[6];
@@ -105,7 +105,6 @@ typedef struct {
     u8 pad80[0x100 - 0x80];
     u8 player;          /* 0x100 */
 } CurveCtl;
-extern u32 D_48AC10[];
 u8 resolve_resource_byte_id_table32(u8 id);
 void Render_SetUpperMaskBit(s32 index);
 void Render_ClearUpperMaskBit(s32 index);
@@ -204,9 +203,9 @@ void Job_AskThreeChoicesThenReply(ChoiceWork *w) {
         Prompt_ShowMessage(w->msg, 1);
         return;
     case 1:
-        if (gMenuPad[0] & 0xC) {
+        if (gMenuPad.pressed & 0xC) {
             play_bank_sound_default(0xB, 0);
-            if (gMenuPad[0] & 4) {
+            if (gMenuPad.pressed & 4) {
                 w->cursor = w->cursor == 0 ? 2 : w->cursor - 1;
             } else {
                 w->cursor = w->cursor == 2 ? 0 : w->cursor + 1;
@@ -227,8 +226,8 @@ void Job_AskThreeChoicesThenReply(ChoiceWork *w) {
     case 2:
         reply = 0;
         a = gGlobalFlags[w->flagA >> 5] & (1 << (w->flagA & 0x1F));
-        b = D_48AC10[w->flagB >> 5] & (1 << (w->flagB & 0x1F));
-        c = D_48AC10[(w->flagB + 1) >> 5] & (1 << ((w->flagB + 1) & 0x1F));
+        b = gWorldState.flags[w->flagB >> 5] & (1 << (w->flagB & 0x1F));
+        c = gWorldState.flags[(w->flagB + 1) >> 5] & (1 << ((w->flagB + 1) & 0x1F));
         if (w->cursor == 0) {
             if (a == 0) {
                 if (c == 0) {
@@ -354,7 +353,7 @@ void Job_SlideTwoDoorSlots(CurveCtl *c) {
         Job_Clear(c);
         return;
     }
-    if (D_48AC10[s->cancelBit >> 5] & (1 << (s->cancelBit & 0x1F))) {
+    if (gWorldState.flags[s->cancelBit >> 5] & (1 << (s->cancelBit & 0x1F))) {
         Render_ClearUpperMaskBit(s->maskIndex);
         PlayerFlag_Put(s->flagId, 0, c->player);
         for (i = 0; i < 2; i++) {

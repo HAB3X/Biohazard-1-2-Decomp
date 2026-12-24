@@ -2,6 +2,7 @@
 /* Player. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "actord.h"
 #include "gamedecl.h"
@@ -87,7 +88,7 @@ typedef struct {
     u8 pad00[0x60];
     s32 w[6]; /* 0x60 */
 } EffectJob;
-void func_00709C60(ActorF2 *a, s32 x, f32 blend);
+void func_00709C60(Thing *t, s32 motion, f32 start);
 void func_00709E40(ActorF2 *a, f32 blend);
 void EnemySet_MoveThroughLinkAndTell(ActorF2 *a, void *b, s32 c, s16 d);
 void Model_SetBoneAngles(Actor *t, u8 node, s16 *ang);
@@ -119,7 +120,7 @@ void hold_actor_hidden_until_scene_ready(ActorD *a) {
         a->visible = 0;
         break;
     case 1:
-        flags = gEventFlags[1];
+        flags = gWorldState.flagBanks[6][1];
         if ((flags & 0x100000) != 0 || (flags & 0x10000000) != 0) {
             a->act[2] = 0xFF;
             break;
@@ -561,7 +562,7 @@ void Npc_InitActor(ActorF2 *a) {
     memset(&a->unkBFC, 0, 4);
     memset(&a->timer0, 0, 8);
     Enemy_StartMotionBlended(a, 0);
-    if (gEventFlags[2] & 0x200000) {
+    if (gWorldState.flagBanks[6][2] & 0x200000) {
         a->act[0] = 4;
         a->act[1] = 0;
         a->act[2] = 0;
@@ -912,7 +913,7 @@ void Actor_PlayThenHide(ActorF2 *a) {
         a->act[1]++;
         a->unkBC = 1.0f;
         a->unkB4 = 1.0f;
-        func_00709C60(a, 0, 0.0f);
+        func_00709C60((Thing *)a, 0, 0.0f);
         break;
     case 1:
         func_00709E40(a, 1.0f);
@@ -947,6 +948,32 @@ void Enemy_FindLinkedKinds(ActorLinksF2 *a) {
     }
 }
 
+/* Whether, in motion 0 or 1, neither linked actor (kinds 0xF and 0x2A) is in motion 1 or 2 (a missing one counts as
+   not).
+   File 2 only. */
+s32 func_0070F8F0(ActorLinksF2 *a) {
+    s8 n;
+    ActorF2 *p;
+
+    if (a->motion == 0 || a->motion == 1) {
+        n = 0;
+        if ((p = a->unkD38) == NULL) {
+            n++;
+        } else if (p->motion != 1 && p->motion != 2) {
+            n++;
+        }
+        if ((p = a->unkD3C) == NULL) {
+            n++;
+        } else if (p->motion != 1 && p->motion != 2) {
+            n++;
+        }
+        if (n == 2) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 /* Switches the actor to action 4 (step 2 when it has no health left, step 0 when func_0070FC40 allows); returns 1 when
    it switched.
    File 2 only. */
@@ -960,4 +987,32 @@ s32 Enemy_CheckDeathOrHit(ActorF2 *a) {
         return 1;
     }
     return 0;
+}
+
+/* Wakes the first live actor of kind 0x3E whose unk4 is id: one frame less on its timer than this one, its angles
+   cleared and, when byte 0xC56 names a player in the game, its heading turned to that player; then action 3.
+   File 2 only. */
+void func_0070FDC0(ActorF2 *a, u8 id) {
+    ActorF2 *p;
+    ActorF2 *found = NULL;
+
+    for (p = gEnemyList; p != NULL; p = p->next) {
+        if (p->active != 0 && p->kind == 0x3E && p->unk4 == id) {
+            found = p;
+            break;
+        }
+    }
+    if (found != NULL) {
+        found->timer1 = a->timer1 - 1;
+        found->rot[2] = 0;
+        found->rot[1] = 0;
+        found->rot[0] = 0;
+        if (a->unkC56 < gCharacterCount) {
+            found->rot[1] = Enemy_GetBearingToPlayer((Thing *)a, a->unkC56);
+        }
+        found->act[0] = 3;
+        found->act[3] = 0;
+        found->act[2] = 0;
+        found->act[1] = 0;
+    }
 }

@@ -6,7 +6,7 @@
 
 void invoke_overlay_callbacks(void);
 void FriendBuffer_Clear(void);
-void func_005491C0(void);
+void Menu_SetUpBackdropWidgets(void);
 extern u8 D_0024B38C;
 extern s32 D_00635844[];
 void draw_overlay_rectangles();

@@ -5,6 +5,7 @@
 /* The results screen of an online game: the page with our result and the list of the other players. */
 
 #include "common.h"
+#include "ctrl.h"
 #include "ver.h"
 #include "object.h"
 #include "result_work.h"
@@ -35,7 +36,6 @@ typedef struct {
 extern GameScore gScoreRecords;
 extern ResultWork *gResultWork;
 extern Character gPlayers[];
-extern s32 gMenuPad[];
 extern s32 gMenuPadRepeat[];
 
 extern u32 gResultHeadingColor[];

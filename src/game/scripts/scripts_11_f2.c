@@ -3,6 +3,7 @@
    variant, music streams, player bytes and start points) and the helpers they use. */
 
 #include "common.h"
+#include "world_state.h"
 #include "thing.h"
 #include "zonerec.h"
 #include "actord.h"
@@ -78,7 +79,6 @@ extern u32 gCharacterCount;
 u8 *Char_Get(s32 kind, s32 id);
 extern u16 D_47C806[];      /* gPlayers[0].unkAD6 */
 
-extern Slot60 gEnemySets[0x100];
 extern Thing gEnemyPool[50];
 
 /* The members of a File 2 thing that thing.h places elsewhere. */
@@ -208,7 +208,7 @@ s32 Scr_ShowMapLevel(s32 *arg) {
    Script command: sets the variant of a room.
    File 2 only. */
 s32 Scr_SetRoomVariant(s32 *arg) {
-    gRoomVariant[arg[0]] = arg[1];
+    gWorldState.roomVariant[arg[0]] = arg[1];
     return 0;
 }
 
@@ -256,7 +256,7 @@ s32 func_0066E940(void) {
     u8 *e;
 
     for (i = 0; i < 4; i++) {
-        e = D_0048AC10.unk0 + i * 3 + 0x280;
+        e = &gWorldState.players[i].placed;
         if (e[0] != 0) {
             e[0] = 0xFF;
         }
@@ -467,7 +467,7 @@ s32 Scr_ClearFacts(void) {
     u32 i;
 
     for (i = 0; i < 4; i++) {
-        *(s16 *)((u8 *)&D_0048AC10 + i * 2 + 0x1318) = 0;
+        gWorldState.countedItemUses[i] = 0;
     }
     return 0;
 }
@@ -476,7 +476,7 @@ s32 Scr_ClearFacts(void) {
    Script command: sets the id of the item picked last.
    File 2 only. */
 s32 Scr_SetLastPickedItem(s32 *arg) {
-    *(s16 *)0x491190 = *arg;
+    gWorldState.countedItem = *arg;
     return 0;
 }
 
@@ -497,7 +497,7 @@ s32 script_op_arm_type35_records(s32 *args) {
     s32 b;
     s32 a;
     s32 i;
-    Slot60 *s;
+    EnemySet *s;
     Thing *t;
 
     id = args[0];
@@ -508,11 +508,11 @@ s32 script_op_arm_type35_records(s32 *args) {
         return 0;
     } else {
         for (i = 0, s = gEnemySets; i < 256; i++, s++) {
-            if (s->owner == id && s->type == 0x35 && s->armed == 0) {
-                s->unk1C = hp;
-                s->armed = 1;
-                s->unk30 = a;
-                s->unk31 = b;
+            if (s->owner == id && s->type == 0x35 && s->params[0] == 0) {
+                s->hp = hp;
+                s->params[0] = 1;
+                s->params[1] = a;
+                s->params[2] = b;
             }
         }
         for (i = 0, t = gEnemyPool; i < 50; i++, t = (Thing *)((EnemyF2Route *)t + 1)) {
@@ -527,7 +527,7 @@ s32 script_op_arm_type35_records(s32 *args) {
     return 0;
 }
 
-/* Script op: raises or clears the flag at +4 (in D_0048AC10) by whether the local player holds the item at +0; always
+/* Script op: raises or clears the flag at +4 (in gWorldState) by whether the local player holds the item at +0; always
    returns 0, and does nothing for a computer-controlled partner.
    File 2 only. */
 s32 Scr_FlagIfHoldingItem(ItemFlagOp *op) {
@@ -544,9 +544,9 @@ s32 Scr_FlagIfHoldingItem(ItemFlagOp *op) {
         return 0;
     }
     if (Char_FindItemSlot(player, id, who) & 0xFF) {
-        ((u32 *)&D_0048AC10)[flag >> 5] |= 1 << (flag & 0x1F);
+        gWorldState.flags[flag >> 5] |= 1 << (flag & 0x1F);
     } else {
-        ((u32 *)&D_0048AC10)[flag >> 5] &= ~(1 << (flag & 0x1F));
+        gWorldState.flags[flag >> 5] &= ~(1 << (flag & 0x1F));
     }
     return 0;
 }

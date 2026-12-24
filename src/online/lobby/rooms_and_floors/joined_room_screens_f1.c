@@ -515,7 +515,7 @@ void MemberMark_Place(u8 *w) {
     if (w[2] != 0) {
         *(u16 *)(w + 0x24) |= 0x200;
         *(s16 *)(w + 0x3C) = D_0023B7F0;
-        count = D_0062EBAA[0];
+        count = gMemberLineCount[0];
         length = (s32)(160.0f * (count < 10 ? 1.0f : 9.0f / count));
         over = count - 9;
         if (over <= 0) {

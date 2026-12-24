@@ -228,7 +228,8 @@ ADXT_SetWaitPlayStart = 0x00132B30; // type:func
 ADXT_IsReadyPlayStart = 0x00132B60; // type:func
 ADXT_StartAfs = 0x001331D0; // type:func
 mwPlyStartAfsLp = 0x00162608; // type:func
-D_00239CB8 = 0x00239CB8; // size:0x4
+// src: BEHAVIOUR the f32 2 pi (0x40C90FDB in the disc's data) the title's wheels use to turn a 16-bit phase into radians; a copy beside kTwoPi (read-names2)
+kWheelTwoPi = 0x00239CB8; // size:0x4
 D_0023A438 = 0x0023A438; // size:0x4
 D_0023A440 = 0x0023A440; // size:0x8
 // Names from other decomps' C for the same code, added by a script that is not part of this repository
@@ -13425,6 +13426,14 @@ err_status_ng_err = 0x0023C218;
 initialize_and_relocate_collision_grid = 0x005E4E00; // type:func
 // src: BEHAVIOUR sets up a room's floor grid (game overlay); charload.c's load_room_collision_files calls it
 initialize_and_relocate_floor_grid_b = 0x005E4F30; // type:func
+// src: BEHAVIOUR picks the room's speech variant (game overlay); scenario.c's refresh_spk_spm_resource_tables calls it
+lookup_scene_auxiliary_resource_index = 0x00685060; // type:func
+// src: BEHAVIOUR clears the speech work pools (game overlay); refresh_spk_spm_resource_tables calls it
+reset_scene_auxiliary_work_pools = 0x00685380; // type:func
+// src: BEHAVIOUR binds a loaded sp/spm file's tables (game overlay); refresh_spk_spm_resource_tables calls it
+bind_actor_or_common_spk_subtables = 0x00684FC0; // type:func
+// src: BEHAVIOUR copies the room effects file's last three tables (game overlay); charload.c's load_room_effects calls it
+RoomData_CopyThreeTables = 0x0055FB60; // type:func
 // src: BEHAVIOUR calls release_effect_movie (blind reading round 2)
 Effect_ReleaseMovie = 0x003419C0; // type:func
 // src: BEHAVIOUR points D_0023BB50 at gSoundFalloffTables (blind reading round 3)
@@ -13563,3 +13572,58 @@ gGammaHunterStepSounds = 0x0023AB78;
 gGammaHunterStepSoundsB = 0x0023AB80;
 // src: BEHAVIOUR sounds of GammaHunter_PlayMotionEvents in motion 0x9F: on the ground, in water
 gGammaHunterStepSoundsC = 0x0023AB88;
+// src: Monster Hunter's symbols (DstHd, SrcHd), read by HdMerge, the code of merge_sound_bank_metadata
+DstHd = 0x003089D0;
+SrcHd = 0x003089F0;
+// src: BEHAVIOUR the browser's leaving state: FrontEnd_WaitTimers sets 1, Browser_StartLeaving switches on it and sets 2, Browser_LeaveRetry and release_page_for_quit 3; 0 not leaving (read-names2)
+gBrowserLeaving = 0x0023C0BC;
+// src: BEHAVIOUR gCtrl + 8 (Ctrl.cur, the buttons held) read on its own, per pad 0x30 bytes apart; the lobby frame copies pad 1's into gNetPad (read-names2)
+gCtrlCur = 0x003064D8;
+// src: BEHAVIOUR gCtrl + 0x18 (Ctrl.repeat, pressed plus repeating directions) read on its own; the lobby frame copies pad 1's into gNetPadRepeat (read-names2)
+gCtrlRepeat = 0x003064E8;
+// src: BEHAVIOUR gOptions + 0x17 (Options.useArchives) read as one byte: the texture and message loaders take loose files while it is 0 (read-names2)
+gOptionsUseArchives = 0x003065A7;
+// src: BEHAVIOUR gOptions + 0x45 read as one byte: what the GS block gOptionsVramBlock holds; Movie_SetFullScreenVram sets 1, alloc_movie_gs_memory 2 (a movie's), the release steps 0 (read-names2)
+gOptionsVramKind = 0x003065D5;
+// src: BEHAVIOUR gOptions + 0x56 read as a u16: the GS block Vram_AllocBlock gave the movie code; release_vram_block frees it, the shadow packets take its page (read-names2)
+gOptionsVramBlock = 0x003065E6;
+// src: BEHAVIOUR gOptions + 0x58: the size asked for gOptionsVramBlock (width x height x 4, or 0x380 rows); the release steps clear it (read-names2)
+gOptionsVramSize = 0x003065E8;
+// src: BEHAVIOUR frames until the next clock read: poll_cd_clock counts it down and reads the clock at 0, then sets 20; reset_game_start_state sets 1 (read-names2)
+gCdClockCountdown = 0x00239F98;
+// src: BEHAVIOUR random_number(2) answers it; Players_SetUpFromBootInfo sets random_number(3) & 3, the suspend save keeps it (read-names2)
+gRandomByte = 0x0023BB28;
+// src: BEHAVIOUR the system save's seen bits (gSystemSave.seen) read at their address: 8 words per character, tested and set by the collection's purchased-entry steps (read-names2)
+gSystemSaveSeen = 0x00305E54;
+// src: BEHAVIOUR set_network_auxiliary_flag_byte and get_network_auxiliary_flag_byte write and read it, nothing else does (read-names2)
+gNetAuxFlag = 0x0023C280;
+// src: BEHAVIOUR Browser_Start points it at gAccountTexts and clears 0x332C bytes; the pages post its user ID and, at 0x11, its connection ID (read-names2)
+gBrowserAccount = 0x0023C098;
+// src: BEHAVIOUR does nothing in the retail game; yn_set_halftype's only call, and the text lines call it with 1 before they draw (read-names2)
+Font_SetHalfType = 0x001B5F00; // type:func
+Font_SetSlotColours = 0x001B5EF0; // type:func guess
+Font_EndText = 0x001B5F20; // type:func guess
+// src: BEHAVIOUR gOptions + 0x3D (Options.language) read as one byte: the movies pick their Japanese or other files by it, get_save_screen_text indexes its table by it (read-names2)
+gOptionsLanguage = 0x003065CD;
+// src: BEHAVIOUR the f32 2 pi (0x40C90FDB in the disc's data) in the small-data area read through gp: the stick angle, the title's pulse and a floor test use it; a copy beside kTwoPi (read-names2)
+kGpTwoPi = 0x00239CB0;
+// src: BEHAVIOUR the loaded message table (0x108-byte entries): load_special_item_message_table and load_event_list store it; the text getters decode an entry's strings into gMessageText (read-names2)
+gMessageTable = 0x00306654;
+// src: BEHAVIOUR the buffer decode_ff_xor_message_string writes one message table string into; the text getters return it (read-names2)
+gMessageText = 0x00308E30;
+// src: BEHAVIOUR gOptions + 0x3A (Options.sessionReady) read as bytes, with 0x3B after it: the AQ session's start sets it, poll_session_up stores the next byte, leaving clears both (read-names2)
+gOptionsSessionReady = 0x003065CA;
+// src: BEHAVIOUR the time set_session_time_clamped stores (clamped); get_stored_times returns it first (read-names2)
+gSessionTime = 0x0023C288;
+// src: BEHAVIOUR the time clamp_time_value stores; get_stored_times returns it second (read-names2)
+gClampedTime = 0x0023C284;
+// src: BEHAVIOUR the lobby socket's status that CpInetTcpGetStatus fills; 4 means connected for LobbyServer_Connect, LobbyServer_WaitConnect and receive_lobby_packet (read-names2)
+gLobbyTcpStatus = 0x0031E834;
+// src: BEHAVIOUR gBootInfo + 0x21 (BootInfo.titleCursor) read as one byte: the title menu's cursor kept across the select screens (read-names2)
+gBootInfoTitleCursor = 0x002F88D1;
+// src: BEHAVIOUR the nodes NodePool_Take has given out (at most 8); AvatarScene_LoadLights sets it back to 0 (read-names2)
+gNodePoolCount = 0x0023C044;
+// src: BEHAVIOUR the f32 0x10000 / 360 (182.044, 0x43360B61 in the disc's data): flConvertRtoS turns degrees into a 16-bit angle with it (read-names2)
+kDegreesToAngle = 0x00239CA4;
+// src: BEHAVIOUR the text ".tm2" in the disc's data: load_model_textures and load_texture_list_file add it to a texture's path (read-names2)
+gTm2Suffix = 0x00238090;

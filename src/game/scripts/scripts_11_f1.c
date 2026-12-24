@@ -3,6 +3,7 @@
    actor's matrix and a grid object's cell; and motion steps of scripted actors. */
 
 #include "common.h"
+#include "world_state.h"
 #include "thing.h"
 #include "object.h"
 #include "item.h"
@@ -38,8 +39,6 @@ typedef struct {
     u8 pad[0x1E];
 } Row20H;
 extern u8 D_0048BF50[];
-extern u8 D_0048AE90[];
-extern u8 D_0048AE91[];
 extern u8 D_0048AE92[];
 extern Row20W D_00489C10[];
 extern Row20W D_00489C14[];
@@ -71,7 +70,6 @@ extern s16 D_00395EAC[];
 extern s16 D_00395EAE[];
 
 
-extern Slot60 gEnemySets[0x100];
 
 extern u8 gFrameStep;
 typedef struct {
@@ -129,8 +127,8 @@ s32 script_op_queue_actor_control(u8 *args) {
         restore_actor_saved_transform(&t->actor);
         break;
     default:
-        D_0048AE90[who * 3] = 0;
-        D_0048AE91[who * 3] = a;
+        gWorldState.players[who].placed = 0;
+        gWorldState.players[who].room = a;
         D_0048AE92[who * 3] = b;
         break;
     }
@@ -171,8 +169,8 @@ s32 script_op_queue_actor_control_with_mode(u8 *args) {
         restore_actor_saved_transform(&t->actor);
         break;
     default:
-        D_0048AE90[who * 3] = 0;
-        D_0048AE91[who * 3] = a;
+        gWorldState.players[who].placed = 0;
+        gWorldState.players[who].room = a;
         D_0048AE92[who * 3] = b;
         break;
     }
@@ -356,7 +354,7 @@ s32 script_op_if_counter_unsigned_compare(u32 *args) {
 s32 script_op_disarm_type33_records(u8 *args) {
     u8 id;
     s32 i;
-    Slot60 *s;
+    EnemySet *s;
     Thing *t;
 
     id = args[0];
@@ -364,9 +362,9 @@ s32 script_op_disarm_type33_records(u8 *args) {
         return 0;
     }
     for (i = 0, s = gEnemySets; i < 256; i++, s++) {
-        if (s->owner == id && s->type == 0x33 && s->armed != 0) {
-            s->unk1C = 0;
-            s->armed = 0;
+        if (s->owner == id && s->type == 0x33 && s->params[0] != 0) {
+            s->hp = 0;
+            s->params[0] = 0;
         }
     }
     for (i = 0, t = gEnemyPool; i < 50; i++, t++) {
@@ -389,7 +387,7 @@ s32 script_op_arm_type35_records(s32 *args) {
     s32 b;
     s32 a;
     s32 i;
-    Slot60 *s;
+    EnemySet *s;
     Thing *t;
 
     id = args[0];
@@ -400,11 +398,11 @@ s32 script_op_arm_type35_records(s32 *args) {
         return 0;
     } else {
         for (i = 0, s = gEnemySets; i < 256; i++, s++) {
-            if (s->owner == id && s->type == 0x35 && s->armed == 0) {
-                s->unk1C = hp;
-                s->armed = 1;
-                s->unk30 = a;
-                s->unk31 = b;
+            if (s->owner == id && s->type == 0x35 && s->params[0] == 0) {
+                s->hp = hp;
+                s->params[0] = 1;
+                s->params[1] = a;
+                s->params[2] = b;
             }
         }
         for (i = 0, t = gEnemyPool; i < 50; i++, t++) {

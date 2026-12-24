@@ -493,7 +493,11 @@ static void build_row_entry_lists(SelectWork *s) {
 #ifdef NON_MATCHING /* build_extra_item_lists: matched only through a loop of one pass round `*out = -1;`
    (`for (i = 0; i < 1; i++)`). The original's code does keep that store in a block of its own at the function's end,
    the shape of a loop the compiler unrolled, but no evidence names a count of 1 (File 1 has no such lists; the other
-   loops here count from file 1). This draft writes the plain statement: 184 for 187 instructions, the store in line */
+   loops here count from file 1). This draft writes the plain statement: 184 for 187 instructions, the store in line.
+   2026-12-24 (fb-gaps): also tried, none gives the block: the store in the next loop's start
+   (`for (*out = -1, i = 0; ...)`), a one-pass loop over the files (`for (file = 0; file < 1; file++)` with the
+   list pointer set inside: the compiler folds it away, 184), `while (1) { ...; break; }`, a switch, a counted loop
+   on id. Only a loop whose body does not use its counter leaves the block. KNOWN GAP under the one-pass-loop ruling. */
 /* Fills each file's second item list: for files 1 to 11 the opened ones of its own twenty messages (from id 0xA0),
    then for files 1 to 5 every opened message of the first 160 that the file's table D_0056B870 names; and works
    out that list's scroll bar (height and step) for files 1 to 5.
@@ -566,13 +570,6 @@ void build_extra_item_lists(SelectWork *s) {
 }
 #endif
 
-/* The task as the wheel functions read it: the entry at the cursor and the costume picked. */
-typedef struct {
-    u8 unk0[0xC];
-    u8 first;               /* 0xC */
-    u8 unkD;                /* 0xD */
-} WheelState;
-
 /* The choice screen's view of the screen work. */
 typedef struct {
     u8 unk0[0xBC];
@@ -588,7 +585,6 @@ typedef struct {
 
 void rebuild_pick_lists(PickWork *w, s32 mode);
 void setup_wheel_element(UiElem *e, s32 n);
-void fill_wheel_pictures(WheelState *s, WheelListWork *w);
 void place_wheel_entries(WheelState *s, WheelListWork *w);
 void move_wheel_entries(WheelState *s, WheelListWork *w);
 void set_choice_picture(RankWork *w, s32 k);
@@ -3617,7 +3613,14 @@ void step_data_screen(void *unused, u16 pressed, u16 held) {
     }
 }
 
-#ifdef NON_MATCHING   /* 11 words, registers only: in the text loop size and the line's address swap s1/s3 */
+#ifdef NON_MATCHING   /* 11 words, registers only: in the text loop size and the line's address swap s1/s3 (the
+   original gives size the first loops' counter register and the line the box pointer's). Tried 2026-12-23: every
+   single move and swap of the declarations, block-scope locals in both orders, the line through p or msg[i] itself
+   (26 words: msg and the counter swap), where line is set, the ternary as if/else, level 4.
+   2026-12-24 (nm-4): the line as a pointer stepped by the for (three spellings, 36); every renaming of the text
+   loop's i, size, w, x and y onto each other and a new j: 11 at best.
+   2026-12-24 (fb-demo): the line's address through a number (11) or indexed twice (26); the counter, size and line
+   on reused variables i, j, p in 18 combinations (11 to 26); seven spellings of the size choice (12 to 25). */
 /* The sound screen: its boxes (the picked line's lit), the two volume bars (lit up to each volume), the last
    two boxes, then the lines (mono or stereo, as sound says).
    File 2 only. */
@@ -4232,7 +4235,7 @@ void move_wheel_entries(WheelState *s, WheelListWork *w) {
     last = n - 1;
     for (i = 0; i < n; i++) {
         w->phase[i] = (w->phase[i] + w->phaseStep[i]) & 0x7FFF;
-        w->from[i] += w->step[i] * flSin(D_002491B4 * (f32)(u32)(u16)w->phase[i] / 65536.0f);
+        w->from[i] += w->step[i] * flSin(kWheelTwoPi * (f32)(u32)(u16)w->phase[i] / 65536.0f);
         if (w->back == 0) {
             if (w->place[i] == last) {
                 if (680.0f <= w->from[i]) {
@@ -4569,63 +4572,6 @@ void setup_choice_rank_elements(RankWork *w) {
     w->unk8574 = 0;
 }
 
-#ifdef NON_MATCHING /* fill_wheel_pictures: File 2 demo: the game reads D_00308076 inside the loop; plain C reads it
-   once before the loop (82 words off from there). Only a volatile cast kept it in the loop; a signed-char view (1 word
-   off) and a sized extern (2 off) came close */
-/* Fills the wheel's pictures, elements 9 on, from two entries before the picked one around to it, and
-   the one in the middle (element 19); hides elements 0-8.
-   File 2 only. */
-void fill_wheel_pictures(WheelState *s, WheelListWork *w) {
-    UiElem *e;
-    UiDef *d;
-    s32 i;
-    s32 first = s->first - 2;
-    s32 end;
-    s32 n = w->n;
-    s32 k;
-
-    end = n + 9;
-    if (first < 0) {
-        first += n;
-    }
-    e = &w->elems[9];
-    /* match: element 9 is hidden from the loop's condition; as a statement before the body the original's jump
-       to the end of the function and back is lost */
-    while (e->visible = 0, 1) {
-        for (i = 9; i < end; i++) {
-            if (w->unk759C != 0 && w->n - 1 == first && w->state == 10 && D_00308076[0] != 0) {
-                d = D_00569E00;
-            } else {
-                d = &D_005692A0[first + 9];
-            }
-            if (d->page == 0xFF) {
-                break;
-            }
-            e->page = d->page;
-            first++;
-            e->w = d->w;
-            e->h = d->h;
-            e->u0 = d->u0;
-            e->v0 = d->v0;
-            e->u1 = d->u1;
-            e->v1 = d->v1;
-            e++;
-            if (first >= n) {
-                first = 0;
-            }
-            k = i - 9;
-            w->place[k] = k;
-        }
-        w->elems[19].page = D_0056941C[0];
-        for (i = 0; i < 9; i++) {
-            w->elems[i].anim = 0;
-            w->elems[i].visible = 0;
-        }
-        return;
-    }
-}
-#endif
-
 /* match: only -O4 hoists this function's constants and its last index as the original does. */
 #pragma push
 #pragma optimization_level 4
@@ -4824,7 +4770,7 @@ void func_0055BC70(u8 *task) {
     ScreenWork *w = D_0024B080;
 
     w->held = gMenuPadHeld[0];
-    w->pressed = gMenuPad[0];
+    w->pressed = gMenuPad.pressed;
     /* match: the repeat word is read as 16 bits */
     w->nav = (u16)gMenuPadRepeat[0] | w->pressed;
     switch (w->step) {
@@ -5514,6 +5460,206 @@ void Records_RunScreenF2(void *p, u16 pad, u16 hold) {
     }
 }
 
+#ifdef NON_MATCHING   /* first draft (six-sweep s4; landed by big-noc): 384 instructions for 373; the two "fill again"
+   tails are written with two labels. Left: the original fills branch delay slots with the next call's argument and
+   keeps the pad in a1/a2 through cases 3 to 5. 2026-12-24 (nm-4): a declaration climb, 122 -> 119 aligned; level 4
+   111; the cursor read after the top in the up-key block 107
+   2026-12-24 (fb-demo2): the draft's 11 extra instructions were dead copies MWCC leaves when a `return;` stands just
+   before a goto label (it then copies a branch target's first instruction into the delay slot and keeps the
+   original): with `break;` before the two labels there are none; 372 instructions for 373, 90 aligned, level 3 (the
+   level 4 pragma is gone). Testing and stepping the members themselves in page 5's up-key block (`if (RW->unk1F0 !=
+   0) RW->unk1F0--;`) is 85 aligned. Left: one register choice. The original keeps the work pointer read at the top
+   in a2 and the page number in v1 (ours: v1 and a0, and so every test's register after it). MWCC colours a temporary
+   with 23 or more neighbours first (it takes v1) and one with fewer last (a2); ours has about 28 (every pad test and
+   key value of pages 0, 3, 4 and 5 lies inside its life). Stubbing page 5's key block (so the pointer is not used
+   there) gives the original's registers in the first 190 instructions. Not found: the source form in which the
+   original's pointer has fewer neighbours. */
+/* A records list's controls, by the page it is on (RW->unk6): pages 0 to 2 are the lists (left and right change the
+   page, up and down scroll or move the cursor, the confirm button opens the picked character's pages), pages 3 and 4
+   are a character's records and entries, page 5 the entries' own list. Cancel goes back a level.
+   File 2 only. */
+void func_00562A20(void *p, u16 pad, u16 hold, s32 how) {
+    s32 keys;
+    s32 top;
+    s32 cursor;
+
+    switch (RW->unk6) {
+    case 0:
+    case 1:
+    case 2:
+        if (pad & 0x10) {
+            RW->step = 1;
+            request_bank_twelve_sound_by_event(1);
+            unregister_render_callback(func_005638A0);
+            register_unique_render_callback_up(draw_records_menu);
+        }
+        if (pad & 0x20) {
+            if (RW->unk6 == 2) {
+                RW->unk1A8 = RW->list[RW->unk1E4 + RW->unk1E0];
+                if (RW->unk1A8 != -1) {
+                    request_bank_twelve_sound_by_event(4);
+                    RW->unk6 = 3;
+                    RW->unk1AC = 1;
+                    goto refill;
+                }
+            }
+        }
+        if (pad & 0x400) {
+            request_bank_twelve_sound_by_event(2);
+            RW->unk6++;
+            if (RW->unk6 >= 3) {
+                RW->unk6 = 0;
+            }
+        } else if (pad & 0x800) {
+            request_bank_twelve_sound_by_event(2);
+            if (RW->unk6 == 0) {
+                RW->unk6 = 2;
+            } else {
+                RW->unk6--;
+            }
+        } else {
+        if (RW->unk6 == 2) {
+            keys = pad | hold;
+            if (keys & 1) {
+                if (RW->unk1E0 > 0) {
+                    RW->unk1E0--;
+                    request_bank_twelve_sound_by_event(2);
+                    return;
+                }
+                if (RW->unk1E4 != 0 && RW->unk1E0 == 0) {
+                    RW->unk1E4--;
+                    request_bank_twelve_sound_by_event(2);
+                    return;
+                }
+            }
+            if (keys & 2) {
+                if (RW->unk1E4 + RW->unk1E0 < RW->nList - 1) {
+                    if (RW->unk1E0 == 4) {
+                        RW->unk1E4++;
+                    } else {
+                        RW->unk1E0++;
+                    }
+                    request_bank_twelve_sound_by_event(2);
+                    return;
+                }
+            }
+        } else {
+            keys = pad | hold;
+            if ((keys & 1) && RW->unk8 > 0) {
+                request_bank_twelve_sound_by_event(2);
+                RW->unk8--;
+                return;
+            }
+            if ((keys & 2) && RW->unk8 + 0xD < RW->count) {
+                request_bank_twelve_sound_by_event(2);
+                RW->unk8++;
+                return;
+            }
+        }
+        break;
+        }
+    refill:
+        fill_picked_list(RW, RW->unk6, how);
+        RW->unk8 = 0;
+        break;
+    case 3:
+        if (pad & 0x400) {
+            request_bank_twelve_sound_by_event(2);
+            RW->unk1AC++;
+            RW->unk1AC &= 3;
+            goto refill2;
+        }
+        if (pad & 0x800) {
+            request_bank_twelve_sound_by_event(2);
+            RW->unk1AC--;
+            RW->unk1AC &= 3;
+            goto refill2;
+        }
+    case 4:
+        if (pad & 0x10) {
+            request_bank_twelve_sound_by_event(1);
+            RW->unk6 = 2;
+            goto refill2;
+        }
+        if (pad & 0x200) {
+            request_bank_twelve_sound_by_event(4);
+            if (RW->unk6 == 5) {
+                RW->unk6 = 3;
+            } else if (RW->unk1A8 >= 6) {
+                if (RW->unk6 == 4) {
+                    RW->unk6 = 3;
+                } else {
+                    RW->unk6 = 4;
+                }
+            } else {
+                RW->unk6++;
+            }
+            goto refill2;
+        }
+        keys = pad | hold;
+        if ((keys & 1) && RW->unk8 > 0) {
+            request_bank_twelve_sound_by_event(2);
+            RW->unk8--;
+            return;
+        }
+        if ((keys & 2) && RW->unk8 + 0xD < RW->count) {
+            request_bank_twelve_sound_by_event(2);
+            RW->unk8++;
+            return;
+        }
+        break;
+    refill2:
+        fill_picked_list(RW, RW->unk6, how);
+        RW->unk8 = 0;
+        break;
+    case 5:
+        if (pad & 0x10) {
+            request_bank_twelve_sound_by_event(1);
+            RW->unk6 = 2;
+            goto refill2;
+        }
+        if (pad & 0x200) {
+            request_bank_twelve_sound_by_event(4);
+            if (RW->unk6 == 5) {
+                RW->unk6 = 3;
+            } else {
+                RW->unk6++;
+            }
+            goto refill2;
+        }
+        keys = pad | hold;
+        if (keys & 1) {
+            top = RW->unk1F4;
+            cursor = RW->unk1F0;
+            if (cursor != 0) {
+                RW->unk1F0 = cursor - 1;
+            } else if (top != 0) {
+                RW->unk1F4 = top - 1;
+            }
+            if (cursor != RW->unk1F0 || top != RW->unk1F4) {
+                request_bank_twelve_sound_by_event(2);
+                return;
+            }
+        }
+        if (keys & 2) {
+            cursor = RW->unk1F0;
+            top = RW->unk1F4;
+            if (cursor + top < RW->nRows - 1) {
+                if (cursor < 5) {
+                    RW->unk1F0 = cursor + 1;
+                } else {
+                    RW->unk1F4 = top + 1;
+                }
+            }
+            if (cursor != RW->unk1F0 || top != RW->unk1F4) {
+                request_bank_twelve_sound_by_event(2);
+            }
+        }
+        break;
+    }
+}
+#endif
+
 /* The records menu drawn: its boxes, the picked line lit, title and prompts.
    File 2 only. */
 void draw_records_menu(void) {
@@ -5551,6 +5697,336 @@ void draw_records_menu(void) {
     set_active_font_cursor_xy(D_0056B148[0], D_0056B14A[0]);
     draw_text_at_cursor(msg[6]);
 }
+
+/* The records list's last page drawn: its boxes, the title, the two prompts, six lines of the list from the top shown,
+   the picked entry's text and the scroll knob.
+   File 2 only. */
+void func_00563450(RecordWork *w) {
+    MenuText box;
+    char **msg;
+    s32 i;
+    s32 x;
+    s32 y;
+    s32 first;
+    s32 n;
+    s32 id;
+    s32 width;
+    s32 down;
+
+    MenuText_DrawList((Item12 *)D_0056B440, 24, -1);
+    MenuText_DrawList((Item12 *)&D_0056B440[25], 3, -1);
+    set_active_font_draw_order(-2);
+    set_active_font_palette_index(0);
+    set_active_font_packed_rgba(0x80808080);
+    msg = get_character_log_menu_text();
+    set_active_font_draw_order(-2);
+    set_font_square_size(0x18);
+    set_active_font_palette_index(0);
+    set_active_font_packed_rgba(0x80808080);
+    i = RW->pick;
+    width = measure_text_width(msg[i + 1]);
+    set_active_font_cursor_xy((0x280 - width * 12) / 2, D_0056B130[i + 12][1]);
+    draw_text_at_cursor(msg[i + 1]);
+    set_font_square_size(0x12);
+    x = D_002496C8[0][0];
+    y = D_002496C8[0][1];
+    box = D_0056B440[24];
+    box.x = x - 0x14;
+    box.y = y + 1;
+    MenuText_DrawList((Item12 *)&box, 1, -1);
+    set_active_font_cursor_xy(x, y);
+    draw_text_at_cursor(msg[10]);
+    x = D_002496C8[1][0];
+    y = D_002496C8[1][1];
+    box = D_0056B1E0[31];
+    box.x = x - 0x14;
+    box.y = y + 1;
+    MenuText_DrawList((Item12 *)&box, 1, -1);
+    set_active_font_cursor_xy(x, y);
+    draw_text_at_cursor(msg[5]);
+    set_font_square_size(0x14);
+    y = 0x86;
+    set_active_font_cursor_xy(0x28, y);
+    set_active_font_packed_rgba(0x80808080);
+    draw_text_with_colour_tags(D_0056CA90[0], 0x28, y, 0x14);
+    set_active_font_cursor_xy(0x28, 0x9A);
+    draw_text_with_colour_tags(D_0056CA90[1], 0x28, 0x9A, 0x14);
+    y += 0x28;
+    first = w->unk1F4 + 2;
+    for (n = 0; n < 6; n++) {
+        i = first + n;
+        if (!(i < w->count)) {
+            break;
+        }
+        set_active_font_cursor_xy(0x28, y);
+        if (n == w->unk1F0) {
+            set_active_font_packed_rgba(0x80008000);
+        } else {
+            set_active_font_packed_rgba(0x80808080);
+        }
+        draw_text_with_colour_tags(D_0056CA90[i], 0x28, y, 0x14);
+        y += 0x14;
+    }
+    /* match: the missing lines are counted with i, started from n; counting on with n itself drops the second
+       `lui` the original keeps for the grey colour in the loop above */
+    for (i = n; i < 6; i++) {
+        y += 0x14;
+    }
+    set_active_font_packed_rgba(0x80808080);
+    n = w->unk1F4 + w->unk1F0;
+    if (n < w->nRows) {
+        id = RW->rows[n];
+        if (id != -1) {
+            set_active_font_cursor_xy(0x28, y + 0x1E);
+            draw_text_at_cursor(get_message_string_second(id));
+        }
+    }
+    box = D_0056B440[28];
+    n = (s32)RW->knob;
+    if (n >= 0) {
+        down = (s16)((f32)RW->unk1F4 * RW->per);
+        box.y += down;
+        box.h = 0x10;
+        for (;;) {
+            MenuText_DrawList((Item12 *)&box, 1, -1);
+            if (n - 0x10 <= 0) {
+                if (n <= 0) {
+                    break;
+                }
+                box.h = n;
+                n = 0;
+            } else {
+                n -= 0x10;
+            }
+            box.y += 0x10;
+        }
+    }
+}
+
+#ifdef NON_MATCHING   /* first draft (six-sweep s4; landed by big-noc): 679 of 679 instructions; saved registers (the
+   knob's length, the two box member addresses, the title's index and line) and three temporaries in the picture loop.
+   2026-12-24 (nm-4): 169 -> 95 aligned: the tab and knob counts use x, the variable the page positions use later,
+   and page 2's list keeps its top in page (one local for each pair, as the original's registers show; no two of
+   these are live at once) */
+/* The record lists drawn: the frame, the tabs with the picked one lit, the scroll bar, the title, the prompts for
+   the page, then the page's lines (the character list as pictures, the other pages as text) and the tabs' names.
+   File 2 only. */
+void func_005638A0(void) {
+    MenuText box;
+    RecordWork *w;
+    char **msg;
+    char **title;
+    char **names;
+    s32 i;
+    s32 x;
+    s32 y;
+    s32 ty;
+    s32 first;
+    s32 width;
+    s32 page;
+
+    w = RW;
+    if (w->unk6 == 5) {
+        func_00563450(w);
+        return;
+    }
+    MenuText_DrawList((Item12 *)D_0056B1E0, 15, -1);
+    if (!((w->step == 2 || w->step == 3) && w->unk6 >= 4)) {
+        if ((w->step == 2 || w->step == 3) && w->unk6 == 3) {
+            MenuText_DrawList((Item12 *)&D_0056B1E0[42], 4, -1);
+            x = RW->unk1AC;
+            if (x >= 4) {
+                x = 3;
+            }
+            for (i = 0; i < 4; i++) {
+                if (i == x) {
+                    box = D_0056B1E0[46 + i];
+                    MenuText_DrawList((Item12 *)&box, 1, D_002496B4);
+                }
+            }
+        } else {
+            MenuText_DrawList((Item12 *)&D_0056B1E0[16], 3, -1);
+            x = RW->unk6;
+            if (x >= 3) {
+                x = 2;
+            }
+            for (i = 0; i < 3; i++) {
+                if (i == x) {
+                    box = D_0056B1E0[21 + i];
+                    MenuText_DrawList((Item12 *)&box, 1, D_002496B4);
+                }
+            }
+        }
+    }
+    if (RW->unk6 < 3) {
+        MenuText_DrawList((Item12 *)&D_0056B1E0[30], 5, -1);
+    } else {
+        MenuText_DrawList((Item12 *)&D_0056B1E0[32], 3, -1);
+    }
+    box = D_0056B1E0[35];
+    x = (s32)RW->knob;
+    if (x >= 0) {
+        if (RW->unk6 == 2) {
+            box.y = box.y + (s16)((f32)RW->unk1E4 * RW->per);
+        } else {
+            box.y = box.y + (s16)((f32)(u32)RW->unk8 * RW->per);
+        }
+        box.h = 0x10;
+        for (;;) {
+            MenuText_DrawList((Item12 *)&box, 1, -1);
+            if (x - 0x10 <= 0) {
+                if (x <= 0) {
+                    break;
+                }
+                box.h = x;
+                x = 0;
+            } else {
+                x -= 0x10;
+            }
+            box.y += 0x10;
+        }
+    }
+    msg = get_character_log_menu_text();
+    set_active_font_draw_order(-2);
+    set_font_square_size(0x18);
+    set_active_font_palette_index(0);
+    set_active_font_packed_rgba(0x80808080);
+    i = RW->pick;
+    title = &msg[i] + 1;
+    width = measure_text_width(*title);
+    set_active_font_cursor_xy((0x280 - width * 12) / 2, D_0056B130[i + 12][1]);
+    draw_text_at_cursor(*title);
+    set_font_square_size(0x12);
+    page = RW->unk6;
+    if (page < 3) {
+        for (i = 4; i < 6; i++) {
+            set_active_font_cursor_xy(D_0056B130[i][0], D_0056B130[i][1]);
+            draw_text_at_cursor(msg[i]);
+        }
+    } else if (page == 3) {
+        y = D_0056B130[8][1];
+        x = D_0056B130[8][0];
+        box = D_0056B440[24];
+        box.x = x - 0x14;
+        box.y = y + 1;
+        MenuText_DrawList((Item12 *)&box, 1, -1);
+        set_active_font_cursor_xy(x, y);
+        draw_text_at_cursor(msg[8]);
+        x = D_0056B130[9][0];
+        y = D_0056B130[9][1];
+        box = D_0056B1E0[30];
+        box.x = x - 0x26;
+        box.y = y + 1;
+        MenuText_DrawList((Item12 *)&box, 1, -1);
+        set_active_font_cursor_xy(x, y);
+        draw_text_at_cursor(msg[7]);
+        x = D_0056B130[10][0];
+        y = D_0056B130[10][1];
+        box = D_0056B1E0[31];
+        box.x = x - 0x14;
+        box.y = y + 1;
+        MenuText_DrawList((Item12 *)&box, 1, -1);
+        set_active_font_cursor_xy(x, y);
+        draw_text_at_cursor(msg[5]);
+    } else if (page == 4) {
+        x = D_002496C8[0][0];
+        y = D_002496C8[0][1];
+        box = D_0056B440[24];
+        box.x = x - 0x14;
+        box.y = y + 1;
+        MenuText_DrawList((Item12 *)&box, 1, -1);
+        set_active_font_cursor_xy(x, y);
+        if (RW->unk1A8 > 5) {
+            draw_text_at_cursor(msg[10]);
+        } else {
+            draw_text_at_cursor(msg[9]);
+        }
+        x = D_002496C8[1][0];
+        y = D_002496C8[1][1];
+        box = D_0056B1E0[31];
+        box.x = x - 0x14;
+        box.y = y + 1;
+        MenuText_DrawList((Item12 *)&box, 1, -1);
+        set_active_font_cursor_xy(x, y);
+        draw_text_at_cursor(msg[5]);
+    }
+    set_font_square_size(0x18);
+    if (RW->unk6 == 2) {
+        for (i = RW->unk1E4; i < (page = RW->unk1E4) + 5; i++) {     /* page: here the list's top */
+            if (RW->list[i] == -1) {
+                break;
+            }
+            box = D_0056B1E0[36 + (i - page)];
+            box.id = RW->list[i] + 0x3B;
+            if (RW->unk1E0 == i - RW->unk1E4) {
+                MenuText_DrawList((Item12 *)&box, 1, -1);
+            } else {
+                MenuText_DrawList((Item12 *)&box, 1, 0xFF404040);
+            }
+        }
+    } else {
+        set_font_square_size(0x14);
+        ty = 0x86;
+        set_active_font_cursor_xy(0x28, ty);
+        set_active_font_packed_rgba(0x80808080);
+        draw_text_with_colour_tags(D_0056CA90[0], 0x28, ty, 0x14);
+        ty += 0x14;
+        if (w->unk6 == 3 || w->unk6 == 4) {
+            set_active_font_cursor_xy(0x28, ty);
+            draw_text_with_colour_tags(D_0056CA90[1], 0x28, ty, 0x14);
+            ty += 0x14;
+            first = RW->unk8;
+            for (i = 2; i < 13; i++) {
+                y = first + i;
+                if (!(y < w->count)) {
+                    break;
+                }
+                set_active_font_cursor_xy(0x28, ty);
+                set_active_font_packed_rgba(0x80808080);
+                draw_text_with_colour_tags(D_0056CA90[y], 0x28, ty, 0x14);
+                ty += 0x14;
+            }
+        } else {
+            first = RW->unk8;
+            for (i = 1; i < 13; i++) {
+                y = first + i;
+                if (!(y < w->count)) {
+                    break;
+                }
+                set_active_font_cursor_xy(0x28, ty);
+                set_active_font_packed_rgba(0x80808080);
+                draw_text_with_colour_tags(D_0056CA90[y], 0x28, ty, 0x14);
+                ty += 0x14;
+            }
+        }
+    }
+    if (!((w->step == 2 || w->step == 3) && w->unk6 >= 4)) {
+        if ((w->step == 2 || w->step == 3) && w->unk6 == 3) {
+            names = get_difficulty_names();
+            set_font_square_size(0x12);
+            set_active_font_packed_rgba(0x80808080);
+            for (i = 0; i < 4; i++) {
+                x = D_0056B120[i][0];
+                y = D_0056B120[i][1];
+                width = measure_text_width(names[i]);
+                set_active_font_cursor_xy(x + (0x68 - width * 9) / 2, y);
+                draw_text_at_cursor(names[i]);
+            }
+            return;
+        }
+        names = get_character_log_tab_text();
+        set_font_square_size(0x12);
+        set_active_font_packed_rgba(0x80808080);
+        for (i = 0; i < 3; i++) {
+            x = D_0056B108[i][0];
+            y = D_0056B108[i][1];
+            width = measure_text_width(names[i]);
+            set_active_font_cursor_xy(x + (0x68 - width * 9) / 2, y);
+            draw_text_at_cursor(names[i]);
+        }
+    }
+}
+#endif
 
 void func_00554870(void);
 void configure_stream_channel_level_ramp(s32 a, s32 b, s32 c);

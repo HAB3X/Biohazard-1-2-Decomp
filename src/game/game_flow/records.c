@@ -11,6 +11,7 @@
 #include "shared_decls.h"
 #include "game_setup.h"
 #include "room_model_turn.h"
+#include "world_state.h"
 
 /* The scenario's record points (the "events" a room's table lists: conditions met once give
    points and a log entry with the time). */
@@ -21,9 +22,7 @@
 extern u8 D_0035D430[];         /* each event done */
 #ifdef VERSION_F2
 #endif
-extern u32 D_0048AC10[];        /* the scene flags */
 #ifdef VERSION_F2
-extern u8 D_0049010C[];      /* per player */
 #endif
 s32 Char_IsOutOfGame(DrawObjFull *p, s32 a);
 
@@ -50,17 +49,17 @@ s32 test_event_condition(RoomEvent *e, u8 cond) {
     case 0:
         return 1;
     case 2:
-        if (gEventFlagOwners[e->arg[0]] == gGame.playerNo + 1) {
+        if (gWorldState.flagOwner[e->arg[0]] == gGame.playerNo + 1) {
             return 1;
         }
         break;
     case 3:
-        if (TestBit(gEventFlags, e->arg[0])) {
+        if (TestBit(gWorldState.flagBanks[6], e->arg[0])) {
             return 1;
         }
         break;
     case 4:
-        if (BIT(D_0048AC10, e->arg[0])) {
+        if (BIT(gWorldState.flags, e->arg[0])) {
             return 1;
         }
         break;
@@ -72,16 +71,16 @@ s32 test_event_condition(RoomEvent *e, u8 cond) {
     case 6:
 #ifdef VERSION_F2
         /* File 2: every room bit of the argument must be set */
-        if ((e->arg[0] & gShownMapLevels[0]) == e->arg[0]) {
+        if ((e->arg[0] & gWorldState.shownMapLevels) == e->arg[0]) {
 #else
-        if (gShownMapLevels[0] == e->arg[0]) {
+        if (gWorldState.shownMapLevels == e->arg[0]) {
 #endif
             return 1;
         }
         break;
     case 7:
         me = gGame.playerNo + 1;
-        if (gEventFlagOwners[e->arg[0]] == me && gEventFlagOwners[e->arg[1]] == me) {
+        if (gWorldState.flagOwner[e->arg[0]] == me && gWorldState.flagOwner[e->arg[1]] == me) {
             return 1;
         }
         break;
@@ -92,17 +91,17 @@ s32 test_event_condition(RoomEvent *e, u8 cond) {
         break;
     case 12:
         me = gGame.playerNo + 1;
-        if (gEventFlagOwners[e->arg[0]] == me || gEventFlagOwners[e->arg[1]] == me) {
+        if (gWorldState.flagOwner[e->arg[0]] == me || gWorldState.flagOwner[e->arg[1]] == me) {
             return 1;
         }
         break;
     case 13:
-        if (BIT(D_0048AC10, e->arg[0]) && BIT(D_0048AC10, e->arg[1])) {
+        if (BIT(gWorldState.flags, e->arg[0]) && BIT(gWorldState.flags, e->arg[1])) {
             return 1;
         }
         break;
     case 14:
-        if (TestBit(gEventFlags, e->arg[0]) && TestBit(gEventFlags, e->arg[1])) {
+        if (TestBit(gWorldState.flagBanks[6], e->arg[0]) && TestBit(gWorldState.flagBanks[6], e->arg[1])) {
             return 1;
         }
         break;
@@ -118,7 +117,8 @@ s32 test_event_condition(RoomEvent *e, u8 cond) {
         return 1;
 #ifdef VERSION_F2
     case 16:            /* the four players' counts together reach the argument */
-        if (e->arg[0] <= (s16)(D_0049010C[0] + D_0049010C[1] + D_0049010C[2] + D_0049010C[3])) {
+        if (e->arg[0]
+            <= (s16)(gWorldState.points[0] + gWorldState.points[1] + gWorldState.points[2] + gWorldState.points[3])) {
             return 1;
         }
         break;

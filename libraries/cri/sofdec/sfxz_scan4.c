@@ -2,7 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfxz_scan4.c */
 /* CRI SFX, depth part (SFXZ): a handle's start values.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfxz.c. */
-#include "cri/sfx.h"
+#include "cri/sfx_ob.h" /* Outbreak's layout */
 
 /* Clears a handle's depth range: SFXZ_IsSetZclip then says that none is set. */
 // src: DW4 src/cri/sfxz.c sfxzmv_InitHn

@@ -14,6 +14,7 @@
  * (Zone_SetRoomBitOnEntry, Zone_SetOrClearRoomBit, Zone_TurnOff). */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "object.h"
 #include "effect.h"
@@ -689,7 +690,7 @@ void SlidingModel_Update(Thing *t) {
 /* Ends one cycle of the sliding model with a sound: back to action 1, and the event flag it set is cleared.
    File 1 only. */
 void SlidingModel_FinishCycle(DrawObjFull *o) {
-    if (gEventFlags[3] & 1) {
+    if (gWorldState.flagBanks[6][3] & 1) {
         EvFlag_PutAsOurs(0x60, 0);
     }
     o->act[0] = 1;
@@ -904,7 +905,7 @@ void RoomCamera_ClearOverrides(void) {
     D_0023BD4C = NULL;
     gForcedCameraTime[0] = 0;
     for (i = 3; i >= 0; i--) {
-        D_0048AC10.unk0[0x290 + i] = 0;
+        gWorldState.cameraSwitch[i] = 0;
     }
 }
 
@@ -1126,10 +1127,10 @@ void RoomCamera_RunItemOrDoorView(CamFollow *t) {
         }
         break;
     }
-    D_0048AEA0[0] = 0;
-    D_0048AEA0[1] = 1;
-    D_0048AEA0[2] = 1;
-    D_0048AEA0[3] = 1;
+    gWorldState.cameraSwitch[0] = 0;
+    gWorldState.cameraSwitch[1] = 1;
+    gWorldState.cameraSwitch[2] = 1;
+    gWorldState.cameraSwitch[3] = 1;
 }
 
 /* Takes a cleared sound slot from the free ones and links it in (at the front when `at` is 0, else at the back);

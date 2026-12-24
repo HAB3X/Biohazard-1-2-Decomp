@@ -43,7 +43,6 @@ extern u8 D_00708220[][4];
 
 extern s32 gMenuPadRepeat[];
 
-extern s32 gMenuPad[];
 
 extern s32 D_0048C020[];
 

@@ -1496,18 +1496,9 @@ u32 D_005F2B30[4] = {
     (u32)f2_D_00643325, 0x00000000U, 0x93817325U, 0x00000000U,
 };
 
-u32 D_005F16E0[8] = {
-    0x005550D8U, 0x005550ECU, 0x0055510CU, 0x00555124U, 0x00555138U, 0x00555154U, 0x2A2A2A2AU, 0x00002A2AU,
-};
-
-u32 f2_D_005F3B10[4] = {
-    0xE882A082U, 0x00000000U, (u32)f2_D_00643325, 0x00000000U,
-};
-
-u32 D_005F3B40[12] = {
-    0x0058D6F4U, 0x0058D730U, 0x0058D744U, 0x0058D788U, 0x0058D7C4U, 0x0058D80CU, 0x0058D858U, 0x0058D874U,
-    0x0058D890U, 0x0058D8B0U, 0x0058D8B0U, 0x0058D8B0U,
-};
+/* The id cnlbse.c gives the fourth login user. (The six words before it are palette_ng_sub's switch table, which
+   its C now makes.) */
+char D_005F2E18[8] = "******";
 
 u32 D_005F4040[8] = {
     0x50824F82U, 0x52825182U, 0x54825382U, 0x56825582U, 0x58825782U, 0x00000000U, 0x00000000U, 0x00000000U,
@@ -1517,15 +1508,13 @@ u32 f2_D_005F6BC0[4] = {
     0x252E6325U, 0x00000073U, (u32)f2_D_00643325, 0x00000000U,
 };
 
-u32 D_005F6BE0[20] = {
-    0x00593620U, 0x00593724U, 0x00593620U, 0x00593620U, 0x00593620U, 0x00593620U, 0x00593620U, 0x00593620U,
-    0x00593620U, 0x00593620U, 0x00593620U, 0x00593620U, 0x00593620U, 0x00000000U, 0x62626F6CU, 0x66612E79U,
-    0x00000073U, 0x00000000U, 0x00000000U, 0x00000000U,
-};
+/* The lobby archive's name, which network_front_end.c loads. (The words before it are draw_menu_page_lines'
+   switch table, which its C now makes.) */
+u8 D_005F80E0[12] = "lobby.afs";
 
-u32 D_005F6CD0[8] = {
-    0x0059AF20U, 0x0059AF20U, 0x0059AF20U, 0x0059AF20U, 0x0059AEACU, 0x0059AE94U, 0x00000020U, 0x00000000U,
-};
+/* The space ASK's imeo.c writes between candidates. (The six words before it are ch_check's switch table, which
+   its C now makes.) */
+u8 D_005F81A8[8] = " ";
 
 u32 D_005F8D80[8] = {
     0x005A5668U, 0x005A5670U, 0x005A5668U, 0x005A5670U, 0x005A5668U, 0x005A5668U, 0x005A5668U, 0x005A5668U,

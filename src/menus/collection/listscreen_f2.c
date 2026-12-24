@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | menus > collection > listscreen_f2.c */
 /* DEMO.BIN, File 2 only: the list screen after the Collection menu (gCollectionWork's models, gShopWork's
    counters). */
@@ -33,7 +34,8 @@ void draw_collection_layout_spritesF2(void *items, void *font, s32 n, u32 color)
 typedef struct {
     u16 unk0;
     u16 id;                 /* 0x2 */
-    u8 unk4[4];
+    s16 picture;            /* 0x4: its picture in D_00565FE0 */
+    u8 unk6[2];
 } ShopItem;
 
 extern s32 D_00565520[];        /* per list, its entries */
@@ -464,7 +466,7 @@ void Shop_CountPoints(void) {
 /* The shop screen's frame: opens (its drawing turned on), waits, then runs its state.
    File 2 only. */
 void Shop_RunState(ShopWork *w) {
-    u16 pad = gMenuPad[0] | D_00313608[0];
+    u16 pad = gMenuPad.pressed | gMenuPad.repeat;
 
     switch (w->next) {
     case 0:
@@ -859,7 +861,7 @@ void Shop_BrowseStep(ShopWork *w, u16 pad) {
                 return;
             }
         }
-        if (gMenuPad[0] & 0x10) {
+        if (gMenuPad.pressed & 0x10) {
             w->next = 6;
             w->sub = 0;
             request_bank_twelve_sound_by_event(7);
@@ -1156,6 +1158,118 @@ void Shop_DrawTabs(ShopWork *w) {
     draw_collection_layout_spritesF2(&gCollectionLayout[D_00568870[1][w->list][1]], gCollectionFonts, 1, -1);
 }
 
+/* The shop's list drawn: the window, the tabs, the list's title, the scroll bar, the cursor, and the page's sixteen
+   entries in two rows of eight, each with its picture (blank until bought or opened), a mark when opened, its frame
+   and its number.
+   File 2 only. */
+void func_0054B2A0(ShopWork *w) {
+    MenuText2 icon;
+    MenuText2 frame;
+    MenuText2 digit;
+    MenuText2 mark;
+    MenuText2 cursor;
+    s32 k;
+    s32 row;
+    s32 bought;
+    s32 opened;
+    s32 j;
+    s32 i;
+    s32 div;
+    ShopItem *e;
+    s16 x;
+
+    draw_collection_layout_spritesF2(&gCollectionLayout[6], gCollectionFonts, 3, -1);
+    Shop_DrawTabs(w);
+    draw_collection_layout_spritesF2(&gCollectionLayout[9], gCollectionFonts, 4, -1);
+    draw_collection_layout_spritesF2(&gCollectionLayout[w->list + 0x11], gCollectionFonts, 1, -1);
+    draw_collection_layout_spritesF2(&gCollectionLayout[13], gCollectionFonts, 4, -1);
+    if ((s16)w->n > 0) {
+        s32 c = (s16)w->n;
+        s32 rows = (s16)(c / 8 + !!(c % 8) - 2);
+
+        if (rows < 0) {
+            rows = 0;
+        }
+        Shop_DrawScrollBar(w, 0x25C, 0x8E, 0xC, rows, (s16)(w->top / 8), 0x60);
+    }
+    if (D_00564938[w->list] > 0 && !(w->unk2C & 1)) {
+        cursor = gCollectionLayout[47];
+        k = w->sel - w->top;
+        if (k / 8 != 0) {
+            cursor.y += 0x48;
+        }
+        cursor.x += (s16)(k % 8 * 0x48);
+        draw_collection_layout_spritesF2(&cursor, gCollectionFonts, 1, -1);
+    }
+    icon = D_00567240;
+    frame = gCollectionLayout[43];
+    digit = gCollectionLayout[44];
+    mark = gCollectionLayout[45];
+    i = w->top;
+    e = (ShopItem *)w->entries;
+    e += i;
+    for (row = 0; row < 16; row++, i++, e++) {
+        if (!(i < w->n)) {
+            break;
+        }
+        if (row == 8) {
+            icon = D_00567240;
+            icon.y += 0x48;
+            frame = gCollectionLayout[43];
+            frame.y += 0x48;
+            digit = gCollectionLayout[44];
+            digit.y += 0x48;
+            mark = gCollectionLayout[45];
+            mark.y += 0x48;
+        }
+        bought = CollectionFlagsA_IsSetByte(w->list, e->id);
+        opened = CollectionFlagsB_IsSetByte(w->list, e->id);
+        if (opened != 0 || bought != 0) {
+            icon.id = e->picture;
+            switch (w->list) {
+            case 0:
+                icon.id += 1;
+                break;
+            case 1:
+                icon.id += 0x92;
+                break;
+            case 2:
+                icon.id += 0xDA;
+                break;
+            case 3:
+                icon.id += 0x16C;
+                break;
+            case 4:
+                icon.id += 0x17A;
+                break;
+            }
+            draw_collection_layout_spritesF2(&icon, D_00565FE0, 1, -1);
+        } else {
+            icon.id = 0;
+            draw_collection_layout_spritesF2(&icon, D_00565FE0, 1, -1);
+        }
+        icon.x += 0x48;
+        if (opened != 0) {
+            draw_collection_layout_spritesF2(&mark, gCollectionFonts, 1, -1);
+        }
+        mark.x += 0x48;
+        draw_collection_layout_spritesF2(&frame, gCollectionFonts, 1, -1);
+        frame.x += 0x48;
+        k = i + 1;          /* match: the cursor's offset variable holds the entry's number */
+        if (k >= 999) {
+            k = 999;
+        }
+        x = digit.x;
+        for (div = 100, j = 0; j < 3; j++) {
+            digit.id = k / div % 10 + 0x24;
+            draw_collection_layout_spritesF2(&digit, gCollectionFonts, 1, -1);
+            div /= 10;
+            digit.x += 8;
+        }
+        digit.x = x + 0x48;
+    }
+}
+
 #pragma push
 #pragma opt_propagation off
 #pragma opt_common_subs off
@@ -1282,13 +1396,32 @@ void func_0054BC60(ShopWork *w, s32 k) {
    File 2 only. */
 #ifdef NON_MATCHING   /* 65 words, right length: when it adds a row the original keeps (s16)j in a register, makes the
                          group's address and the count's address before the `i == w->sel` test, reads the count
-                         there, and works the group's address out again for the store */
+                         there, and works the group's address out again for the store. 2026-12-24 (nm-4): 72 ->
+                         65 with the row stored at `rows[n++]`; at 3.0b38 now, as the rest of the file
+   2026-12-24 (fb-demo): File 1's twin build_purchased_movie_groups is matched (collection_f1.c). In the found-slot
+   block the original sign-extends j in place, works out &w->groups[slot] and the address of its n before the `i ==
+   w->sel` test, reads n in that test's delay slot, works the group's address out again for the rows store and writes
+   n + 1 back through the kept address. Written as the twin (slot, c, n locals) the block has that shape with the
+   address shared (6 instructions short) and the group loop's registers moved. 80 combinations of slot local or
+   casts, c and n set three ways, six store forms, n s16 or s32: 59 at best. Declaration order changes nothing (720
+   orders).
+   2026-12-24 (fb-demo2): the found-slot block now has the original's shape and length (167; 56 aligned): slot is an
+   s32 local, the count is an s32 read through c and cast (s16) at each use (the original sign-extends it twice), and
+   the rows store indexes the groups with (s32)slot: any index of another type than the first stops MWCC sharing the
+   group's address, which the original works out twice (the real spelling is not known; with one type the address is
+   shared and the block is 6 to 10 instructions short). Without the slot local no cast form reaches 167. Left: the
+   group loop's j is in a3 (v1 in the original, where slot replaces it in place), and the outer loop's saved
+   registers (count s1, i s2, its masked copy s0; the original s2, s0, s1), as before. No change: declaration orders,
+   an int copy of i set in the loop test. */
 void func_0054C2F0(ShopWork *w) {
     ShopUnlock *u;
     u16 count;
     u16 i;
     u16 j;
     ShopGroup *g;
+    s32 slot;
+    s16 *c;
+    s32 n;
 
     for (j = 0; j < 7; j++) {
         w->groups[j].id = -1;
@@ -1308,13 +1441,16 @@ void func_0054C2F0(ShopWork *w) {
                     break;
                 }
             }
-            if ((s16)j != 7) {
+            slot = (s16)j;
+            if (slot != 7) {
+                c = &w->groups[slot].n;
+                n = *c;
                 if (i == w->sel) {
-                    w->group = (s16)j;
-                    w->row = w->groups[(s16)j].n;
+                    w->group = slot;
+                    w->row = (s16)n;
                 }
-                w->groups[(s16)j].rows[w->groups[(s16)j].n] = u->show;
-                w->groups[(s16)j].n++;
+                w->groups[(s32)slot].rows[(s16)n] = u->show;
+                *c = (s16)n + 1;
             }
         }
     }
@@ -1394,12 +1530,12 @@ void Shop_PicturesStep(ShopWork *w, u16 pad) {
                 w->groupTop++;
             }
         }
-        if (gMenuPad[0] & 0x20) {
+        if (gMenuPad.pressed & 0x20) {
             w->sub = 8;
             w->rowTop = 0;
             w->row = 0;
             request_bank_twelve_sound_by_event(1);
-        } else if (gMenuPad[0] & 0x10) {
+        } else if (gMenuPad.pressed & 0x10) {
             request_bank_twelve_sound_by_event(7);
             w->sub = 10;
             w->subStep = 0;
@@ -1430,14 +1566,14 @@ void Shop_PicturesStep(ShopWork *w, u16 pad) {
                 w->rowTop++;
             }
         }
-        if (gMenuPad[0] & 0x20) {
+        if (gMenuPad.pressed & 0x20) {
             unregister_render_callback(draw_scrolling_menu_background);
             unregister_render_callback(Shop_DrawScreen);
             w->sub++;
             w->subStep = 0;
             w->unk7C = 1;
             request_bank_twelve_sound_by_event(1);
-        } else if (gMenuPad[0] & 0x10) {
+        } else if (gMenuPad.pressed & 0x10) {
             w->sub = 3;
             w->subStep = 0;
             request_bank_twelve_sound_by_event(7);
@@ -1519,7 +1655,7 @@ void Shop_ShowItem(ShopWork *w, u16 pad) {
         if (finish_scene_when_movie_ends() != 0) {
             w->timer = 10;
             w->subStep++;
-        } else if ((D_0024B07C == 0 && gCollectionWork->unk22E0 / 60 * 30 >= 0x1848) || (gMenuPad[0] & 0x30)) {
+        } else if ((D_0024B07C == 0 && gCollectionWork->unk22E0 / 60 * 30 >= 0x1848) || (gMenuPad.pressed & 0x30)) {
             clear_message_queue();
             unregister_render_callback(draw_queued_messages);
             Lists_StopMusicAndMovie();
@@ -1644,7 +1780,7 @@ void Shop_SoundPlayerStep(ShopWork *w, u16 pad) {
                     w->shown[w->pick].setting = 0;
                 }
             }
-            if (gMenuPad[0] & 0x20) {
+            if (gMenuPad.pressed & 0x20) {
                 request_bank_twelve_sound_by_event(1);
                 w->unk7C = 1;
                 u = D_00568440[w->shown[w->pick].id];
@@ -1656,7 +1792,7 @@ void Shop_SoundPlayerStep(ShopWork *w, u16 pad) {
                 } else {
                     play_sound_table_entry(u[1], At16(u, w->shown[w->pick].setting + 2));
                 }
-            } else if (gMenuPad[0] & 0x10) {
+            } else if (gMenuPad.pressed & 0x10) {
                 request_bank_twelve_sound_by_event(7);
                 w->sub++;
                 w->subStep = 0;
@@ -1671,7 +1807,7 @@ void Shop_SoundPlayerStep(ShopWork *w, u16 pad) {
             }
             break;
         case 2:
-            if (gMenuPad[0] & 0x30) {
+            if (gMenuPad.pressed & 0x30) {
                 w->subStep++;
                 w->timer = 0xF;
                 configure_stream_channel_level_ramp(0, 0, 0x14);
@@ -1809,11 +1945,11 @@ void Shop_LeaveStep(ShopWork *w, u16 pad) {
         }
         break;
     case 3:
-        if (gMenuPad[0] & 0xC) {
+        if (gMenuPad.pressed & 0xC) {
             w->cursor ^= 1;
             request_bank_twelve_sound_by_event(0);
         }
-        if (gMenuPad[0] & 0x20) {
+        if (gMenuPad.pressed & 0x20) {
             if (w->cursor != 0) {
                 w->sub++;
                 w->subStep = 0;
@@ -1827,7 +1963,7 @@ void Shop_LeaveStep(ShopWork *w, u16 pad) {
             configure_stream_channel_level_ramp(0, 0, 0xA);
             request_bank_twelve_sound_by_event(1);
             AreaFade_Start(7);
-        } else if (gMenuPad[0] & 0x10) {
+        } else if (gMenuPad.pressed & 0x10) {
             w->sub++;
             w->subStep = 0;
             w->timer = 5;

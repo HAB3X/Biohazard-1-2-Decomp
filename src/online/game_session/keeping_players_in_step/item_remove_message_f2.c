@@ -27,6 +27,6 @@ void func_006E71D0(ItemJob *job) {
 
     Char_ConsumeItemById(&gPlayers[job->player], job->item);
     id = job->flagBit;
-    D_0048AC10[id >> 5] |= 1 << (id & 0x1F);
+    gWorldState.flags[id >> 5] |= 1 << (id & 0x1F);
     Job_Clear(job);
 }

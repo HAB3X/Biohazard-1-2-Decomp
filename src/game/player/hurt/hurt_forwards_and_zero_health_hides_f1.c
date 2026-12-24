@@ -32,7 +32,7 @@ void hurt_three_second_forwards_to_ballistic(void *o) {
 }
 
 /* Takes a dead character out of the game: hidden, health 0, its status set and its movement stopped. A player leaves
-   the room; ours also sets D_0048C007 and makes sound 0.
+   the room; ours also sets gGameOwnCharOut and makes sound 0.
    File 1 only. */
 void Actor_DieHiddenLoud(DrawObjFull *o) {
     o->moveFlags |= 0x1F;
@@ -56,7 +56,7 @@ void Actor_DieHiddenLoud(DrawObjFull *o) {
             announce_own_player_left_room(o->kind);
         }
         if (is_locally_controlled_actor(o) == 1) {
-            D_0048C007[0] = 1;
+            gGameOwnCharOut[0] = 1;
             request_class0_actor_sound(o, 0);
         }
         break;
@@ -89,7 +89,7 @@ void Actor_DieHiddenLoudB(DrawObjFull *o) {
             announce_own_player_left_room(o->kind);
         }
         if (is_locally_controlled_actor(o) == 1) {
-            D_0048C007[0] = 1;
+            gGameOwnCharOut[0] = 1;
             request_class0_actor_sound(o, 0);
         }
         break;
@@ -122,7 +122,7 @@ void Actor_DieHiddenLoudC(DrawObjFull *o) {
             announce_own_player_left_room(o->kind);
         }
         if (is_locally_controlled_actor(o) == 1) {
-            D_0048C007[0] = 1;
+            gGameOwnCharOut[0] = 1;
             request_class0_actor_sound(o, 0);
         }
         break;

@@ -17,6 +17,7 @@
 #include "shared_decls.h"
 #include "results_players.h"
 #include "enums/scenario.h"
+#include "world_state.h"
 
 /* Runs an online game's results screen, a step a call: 0 sets the work up (time, events, players) and starts the music;
    1 runs the pages (players, stats, events) by the pad, marks players for the address book, and closes after ten
@@ -29,7 +30,7 @@ s32 ResultScreen_RunOnline(void) {
     u16 others;
     Character *who;
 
-    gResultWork->pressed = gMenuPad[0];
+    gResultWork->pressed = *(s32 *)&gMenuPad;
     gResultWork->repeat = gMenuPadRepeat[0];
     switch (gResultWork->step) {
     case 0:
@@ -327,7 +328,7 @@ void ResultScreen_DrawPlayersPage(void) {
             break;
         case 3:
             text = buf;
-            sprintf(text, gPlayersPageNumberFmt, D_0048AC10.factCount);
+            sprintf(text, gPlayersPageNumberFmt, gWorldState.fileCount);
             break;
         case 4:
             set_font_square_size(24);
@@ -558,7 +559,7 @@ void ResultScreen_DrawPlayersDifficulty(void) {
             break;
         case 4:
             text = buf;
-            sprintf(text, gPlayersPageNumberFmt, D_0048AC10.factCount);
+            sprintf(text, gPlayersPageNumberFmt, gWorldState.fileCount);
             break;
         case 5:
             set_font_square_size(24);

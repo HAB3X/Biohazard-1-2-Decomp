@@ -2,6 +2,7 @@
 /* Loading a character's model and textures: textures 0x1000 + 8 * kind (0x1100 for the high
    detail ones, unk54D == 1), models in gCharacterModelSlots[kind], what they hold in D_003BB520[kind]. */
 #include "common.h"
+#include "ver.h"
 #include "effect_data.h"
 #include "sce.h"
 #include "options.h"
@@ -395,18 +396,24 @@ void load_room_objects(u8 room, u8 a, u8 b) {
 }
 #pragma pop
 
-#ifdef NON_MATCHING /* 90 of 233 words differ: the original keeps &D_0036397C in s4 for its members (here they are
-   reached absolutely) and allocates the saved registers otherwise. The 272-byte name gives the original's frame. */
+#pragma push
+#pragma opt_propagation off
+#pragma opt_loop_invariants off
 /* Reads the room's effects file (e%03d%02d%02d.bin) into a RoomEffects block; prints "ROOM EFFECT OVER!!" when it is
-   too big.
+   too big (File 1: more than 0x8000 bytes, File 2: 0x5000).
+   Both games.
+   match: two optimiser switches for this function (the original needs both): with propagation on, the compiler
+   writes &D_0036397C's members absolutely (the original keeps the block's address in s4); with loop invariants on, it
+   moves the START mask out of the wait loop into a saved register (the original tests it with andi). The model
+   pointer is stored twice, once by its absolute address and once through e, as the original does.
    Both games. */
 void load_room_effects(u8 room, u8 a, u8 b) {
     char name[272];
-    s32 *p;
-    u32 size;
+    RoomEffects *e;
+    u8 *p;
     s32 n1;
     s32 n3;
-    RoomEffects *e;
+    u32 size;
     Slot1468 *m;
 
     set_current_asset_registry_key(gRoomAssetBank * 0x30 + 0x2100);
@@ -423,16 +430,16 @@ void load_room_effects(u8 room, u8 a, u8 b) {
         m->unk818 = NULL;
         load_model_by_file_name((room << 16) | (a << 8) | b, -1, m, 2);
     }
-    D_00363994 = &D_0038E774;
+    D_0036397C.model = &D_0038E774;
     e = &D_0036397C;
     e->model = &D_0038E774;
+    p = (u8 *)(gOptions.workMemory + 0x200000);
     e->n1 = 0;
-    p = (s32 *)(gOptionsWorkMemory + 0x200000);
     e->n3 = 0;
     e->n2 = 0;
     memset(name, 0, 0x100);
     if (gOptions.useArchives == 0) {
-        sprintf(name, D_00238230, D_0023A0F8, gOptions.scenario, gOptions.scenario,
+        sprintf(name, D_00238230, D_0023A0F8[0], gOptions.scenario, gOptions.scenario,
             gOptions.room, gOptions.roomVariant);
         size = gfx_decode_image_dispatch(name, p, 1, 0);
     } else {
@@ -442,15 +449,18 @@ void load_room_effects(u8 room, u8 a, u8 b) {
     if (size == 0) {
         return;
     }
-    n1 = *p++;
+    n1 = *(s32 *)p;
+    p += 4;
     memcpy(D_00363910, p, n1 * 8);
-    p = (s32 *)((u8 *)p + ((n1 * 8) & ~3));
-    e->n2 = *p++;
+    p += (n1 * 8) & ~3;
+    e->n2 = *(s32 *)p;
+    p += 4;
     memcpy(D_003632F0, p, e->n2 * 12);
-    p = (s32 *)((u8 *)p + ((e->n2 * 12) & ~3));
-    n3 = *p++;
+    p += (e->n2 * 12) & ~3;
+    n3 = *(s32 *)p;
+    p += 4;
     if (D_0023BB98 != 0) {
-        if (n3 > 0x20 || size > 0x8000) {
+        if (n3 > 0x20 || size > VER(0x8000, 0x5000)) {
             while (!(gCtrl[0] & 0x8000)) {
                 update_player_ctrls();
                 set_background_colour(1);
@@ -464,14 +474,15 @@ void load_room_effects(u8 room, u8 a, u8 b) {
                 Frame_RunSystemFrames(1);
             }
         }
-        set_background_colour(0);
+        set_background_colour(VER(0, 0xC));
     }
     memcpy(D_00363310, p, n3 * 0x30);
-    RoomData_CopyThreeTables((u8 *)p + ((n3 * 0x30) & ~3), e, D_0037B9B0);
+    p += (n3 * 0x30) & ~3;
+    RoomData_CopyThreeTables(p, e, D_0037B9B0);
     e->n1 = n1;
     e->n3 = n3;
 }
-#endif
+#pragma pop
 
 /* The room's hit data (w%03d%02d%02d.bin walls, g... ground); 1 and 2 say which loaded. */
 /* The model slot of what a character holds. */
@@ -664,7 +675,6 @@ void load_file_list_screen_model(void) {
 
 
 #ifdef VERSION_F2
-extern Slot1468 D_39B740;
 extern char D_00247528[];
 extern char D_00247540[];
 extern char D_00247550[];
@@ -687,9 +697,9 @@ void load_object_model_with_pictures(u8 n) {
     flSetRenderState(0x62, 1);
     flSetRenderState(0, 0x20);
     flSetRenderState(2, 0);
-    m = &D_39B740;
-    D_39B740.buf = record_pool_reserve(0x240, 8);
-    D_39B740.unk818 = NULL;
+    m = (Slot1468 *)&D_39B740;
+    ((Slot1468 *)&D_39B740)->buf = record_pool_reserve(0x240, 8);
+    ((Slot1468 *)&D_39B740)->unk818 = NULL;
     if (gOptions.useArchives == 0) {
         load_model_by_file_name(n << 16, -1, m, 2);
     } else {

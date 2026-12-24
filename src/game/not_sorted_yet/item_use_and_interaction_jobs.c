@@ -25,6 +25,7 @@
  * ShotPool2_Release. The four-digit code lock's editing is CodeInput_EditDigits. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "object.h"
 #include "effect.h"
@@ -69,6 +70,7 @@
 #include "ctrl_bits.h"
 #include "enums/actor_type.h"
 #include "enums/scenario.h"
+#include "ctrl.h"
 
 /* What an effect's unk1F4 points at. */
 typedef struct {
@@ -131,7 +133,6 @@ extern void (*jtbl_006D5DB0[])(Job *j);
 extern u16 gOptionsRoom[];
 extern u8 D_0048C019[];
 extern Delays16 D_006D66E0;
-extern u16 D_0048AFB2[][6];
 s32 Zone_Contains(void *z, f32 *p);
 void Job_End(Job *r, DrawObjFull *o);
 void Job_FinishPose(Job *j, void *a);
@@ -217,7 +218,6 @@ typedef struct CodeInput {
 } CodeInput;
 
 extern u32 gMenuPadRepeat[];        /* directions pressed, repeating while held */
-extern s32 gMenuPad[];        /* directions pressed this frame */
 extern s32 D_0048C020[];        /* buttons pressed this frame */
 extern u8 *D_0070E2A4[];        /* the line showing the code */
 
@@ -1338,16 +1338,16 @@ void Enemy_AlignToFloorByType(Thing *t) {
    under a message.
    Both games. */
 void CodeInput_EditDigits(CodeInput *e, s16 max, s8 back, s32 msg) {
-    if ((gMenuPadRepeat[0] & 3) || (gMenuPad[0] & 0xC)) {
+    if ((gMenuPadRepeat[0] & 3) || (gMenuPad.pressed & 0xC)) {
         play_bank_sound_default(0xB, 0);
     }
     if (gMenuPadRepeat[0] & 1) {
         e->digit[e->cursor] = e->digit[e->cursor] < max ? e->digit[e->cursor] + 1 : 0;
     } else if (gMenuPadRepeat[0] & 2) {
         e->digit[e->cursor] = e->digit[e->cursor] > 0 ? e->digit[e->cursor] - 1 : max;
-    } else if (gMenuPad[0] & 4) {
+    } else if (gMenuPad.pressed & 4) {
         e->cursor = e->cursor > 0 ? e->cursor - 1 : 0;
-    } else if (gMenuPad[0] & 8) {
+    } else if (gMenuPad.pressed & 8) {
         e->cursor = e->cursor < 3 ? e->cursor + 1 : 3;
     } else if (D_0048C020[0] & 0x20) {
         e->step++;
@@ -1505,7 +1505,7 @@ void Zone_MarkUsedAndFlagPlayer(u8 *p) {
     switch (a->type) {
     case ACTOR_TYPE_PLAYER:
         if (is_locally_controlled_actor(a)) {
-            D_0048AFB2[gOptionsRoom[0]][0] |= (u16)(1 << *(s32 *)(z + 0x40));
+            gWorldState.rooms[gOptionsRoom[0]][1] |= (u16)(1 << *(s32 *)(z + 0x40));
             a->flags |= 0x20000;
         }
         if (is_session_offline() == 1) {

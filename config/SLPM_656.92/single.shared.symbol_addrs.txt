@@ -391,7 +391,8 @@ gRoomItemId = 0x00397B46;
 gRoomItemCount = 0x00397B64;
 // src: BEHAVIOUR the player structs, indexed by player number
 gPlayers = 0x0047BD30;
-D_0048AC10 = 0x0048FE70;
+// src: BEHAVIOUR the scenario's world state (include/world_state.h WorldState, one layout per game, sized 0x1254 / 0x1324): flag banks, claims, the players' places, room variants and states, the enemy groups' areas, types and models, who set each event flag, the files found; clear_two_scene_state_blocks clears it with gGame, the suspend save keeps its first 0xC0 bytes (layouts2)
+gWorldState = 0x0048FE70;
 // src: BEHAVIOUR per room variant: copied to Options+0x1E
 gRoomVariant = 0x00490110;
 // src: BEHAVIOUR per room open, seen and locked bits, and switches
@@ -425,6 +426,8 @@ draw_menu_backdrop_and_border = 0x006C8F70; // type:func
 gWeapons = 0x00726F90;
 // src: BEHAVIOUR EnemySet+0x45 (include/enemy.h: dead)
 gEnemySetsDead = 0x00760675;
+// src: BEHAVIOUR the scenario's enemy sets (include/enemy.h: EnemySet)
+gEnemySets = 0x00760630;
 run_single_waypoint_actions_six_seven = 0x007DADE0; // type:func guess
 run_single_waypoint_action_thirteen = 0x007DB050; // type:func guess
 reset_single_actor_action_to_zero = 0x007DC010; // type:func guess

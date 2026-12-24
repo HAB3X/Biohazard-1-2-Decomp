@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > access > ask kana kanji > ime_nm.c */
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): the functions of MH1's ime_nm.c that Outbreak has,
    from typing romaji to registering words.
@@ -11,8 +12,14 @@
 #define ask_jis2sjis row_cell_to_two_byte_code
 #define henkan_mode D_0023C160
 #define ikkatsu_mode D_0023C164
+#define temp_page D_0023C158
 #define ch_check func_0059FDA0
 #define fl_check func_0059FD00
+#define make_chmem build_base_chain
+#define hchar_addchmem append_base_chain_to_slot_word4
+#define add_dummy_chmem append_literal_base_with_all_ones_key
+#define dic_snssyn func_0059BD30
+#define entbuf D_00694580
 #define concat_bslen func_0059FBE0
 #define goku_connect test_character_pair_class_against_owned_compressed_bitset
 #define pluswd D_005E7A70
@@ -246,8 +253,12 @@ int is_paren();
 int is_jisknj();
 int is_jiskig();
 int is_kanji();
-void add_dummy_chmem();
 CH *make_chmem();
+void hchar_addchmem();
+int dic_snssyn();
+int dic_getsyn();
+int dic_freeentid();
+int is_kata();
 int muhenkan();
 void *srch_pword();
 PWM *pword_list(int pos, int end, int cls, int form);
@@ -385,6 +396,8 @@ typedef struct SYNR {
     s16 x14;
     SYN syn[32];    /* 0x16 */
 } SYNR;
+
+extern SYNR entbuf;     /* the entry the dictionary lookups fill */
 
 typedef struct SRCH {
     s16 page;       /* 0x00 */
@@ -638,7 +651,7 @@ int ch_check(int pos, int end);
 
 CH *make_chmem(int pos, SYNR *r);
 
-void add_dummy_chmem(int pos, int len, int kind);
+void add_dummy_chmem(int pos, int len, u8 kind);
 
 int bs_check(int pos, int end);
 
@@ -1029,6 +1042,172 @@ void func_0059FD00(int pos, int end)
     }
 }
 
+/* Finds the words that can start at character pos of the reading (up to end): a run of digits or letters, a bracket
+   or a half-width character is a word of its own class; plain kana or katakana runs, kanji and symbols are words
+   not in the dictionary; else the dictionary gives every word from the longest reading down. 1 when words were
+   added, 0 when nothing was (or the run reaches end in the third mode).
+   match: the first byte is kept in a plain `char` (c) and read once more as unsigned for the 0xA0 test; kind and the
+   class handed to add_dummy_chmem are bytes, as that function takes one; the dictionary answers 0 to -3 are named
+   beside default (the original's switch has a table from -3 to 2); the kanji run's last character is read as
+   kana_buf[i - 1].ch at both tests; the counts are n (unsigned, the digit and letter runs), i (the kana runs) and e
+   (the reading's length, then the loop down). */
+// src: MH1 main/ime/ime_nm.c ch_check
+int ch_check(int pos, int end) {
+    HCHAR *h;
+    u32 len;
+    char *p;
+    u8 kind;
+    u32 n;
+    u32 e;
+    s32 i;
+    char c;
+    u8 cls;
+    char *q;
+
+    len = end - pos;
+    if (len == 0) {
+        return 0;
+    }
+    p = (char *)kana_ustr + pos;
+    h = &hchar[pos];
+    kind = 0;
+    if (is_num((u8)*p)) {
+        kind = 0x1F;
+        for (n = 1; n < len; n++) {
+            if (!is_num((u8)p[n])) {
+                break;
+            }
+        }
+        if (henkan_mode >= 3 && n >= len) {
+            return 0;
+        }
+        goto dic;
+    }
+    if (is_alpha((u8)*p)) {
+        kind = 0x19;
+        for (n = 1; n < len; n++) {
+            if (!is_alphanum((u8)p[n])) {
+                break;
+            }
+        }
+        if (henkan_mode >= 3 && n >= len) {
+            return 0;
+        }
+        goto dic;
+    }
+    if (is_paren((u8)*p)) {
+        if (henkan_mode >= 3 && len < 2) {
+            return 0;
+        }
+        e = 1;
+        n = 1;
+        kind = 0x19;
+        goto loop;
+    }
+    c = *p;
+    if (c && *(u8 *)p < 0xA0) {
+        if (henkan_mode >= 3 && len < 2) {
+            return 0;
+        }
+        e = 1;
+        n = 1;
+        kind = 0x29;
+        goto loop;
+    }
+    if (c == 0 && (kana_buf[pos].ch & 0xFF00) == 0) {
+        for (i = pos + 1; i < end; i++) {
+            if (kana_buf[i].ch & 0xFF00) {
+                break;
+            }
+        }
+        cls = 0x19;
+        goto dummy;
+    }
+    if (c == 0 && is_kata(kana_buf[pos].ch, 0)) {
+        for (i = pos + 1; i < end; i++) {
+            if (!is_kata(kana_buf[i].ch, 1)) {
+                break;
+            }
+        }
+        cls = 0x19;
+    dummy:
+        if (henkan_mode >= 3 && i == end) {
+            return 0;
+        }
+        add_dummy_chmem(pos, i - pos, cls);
+        return 1;
+    }
+    if (*p == 0) {
+        i = pos + 1;
+        p++;
+        for (; i < end; i++, p++) {
+            if (*p != 0) {
+                break;
+            }
+        }
+        if (is_jisknj(kana_buf[i - 1].ch)) {
+            cls = 0x28;
+        } else if (is_jiskig(kana_buf[i - 1].ch)) {
+            cls = 0x29;
+        } else {
+            cls = 0x19;
+        }
+        goto dummy;
+    }
+    n = 1;
+dic:
+    q = p;
+    for (e = 0; e < len; e++) {
+        if (*q++ == 0) {
+            break;
+        }
+    }
+    switch (dic_snssyn((u8 *)p, (s16)e, &entbuf)) {
+    case 2:
+        if (henkan_mode < 3) {
+            goto loop;
+        }
+        return 0;
+    case 1:
+        if (kind && entbuf.x00 <= (s32)n) {
+            dic_freeentid(entbuf.id);
+            e = n;
+            h->x17 = entbuf.x10;
+            goto loop;
+        }
+        hchar_addchmem(pos, make_chmem(pos, &entbuf));
+        h->x17 = entbuf.x10;
+        e = entbuf.x00 - 1;
+        goto loop;
+    case 0:
+    case -1:
+    case -2:
+    case -3:
+    default:
+        if (kind) {
+            e = n;
+            goto loop;
+        }
+        h->ch = (void *)-1;
+        return -1;
+    }
+loop:
+    while (e >= n) {
+        if (kind && e == n) {
+            add_dummy_chmem(pos, n, kind);
+        }
+        if (dic_getsyn((u8 *)p, (s16)e, &entbuf) == 1) {
+            if (h->x17 == -1) {
+                h->x17 = entbuf.x10;
+            }
+            hchar_addchmem(pos, make_chmem(pos, &entbuf));
+        }
+        e--;
+    }
+    return 1;
+}
+
+
 typedef struct { BS *head; u8 unk_0x4[0x18]; } BSBUCKET;
 extern BSBUCKET D_00694668[];
 
@@ -1266,27 +1445,28 @@ int setmean(u16 *out, u16 c, int kind) {
     return 2;
 }
 
-#ifdef NON_MATCHING   /* 23 words off: only the saved registers differ (the original keeps dst, src, len, the key length and off in s0 to s4 and the record in s5) */
+/* match: the page number is set inside the first test (`temp_page != (pg = ...)`), so temp_page is read before
+   the shift, as the original (v1 / a1); as two statements 4 words differ. pg is an int with the 16-bit narrowing
+   written at both assignments, src comes from load_temp with old as its copy, and the locals are in the order pg,
+   len, src, dst, old, nd. */
 /* Moves a record out of the temporary page that is being replaced into the new page's free space. */
 // src: MH1 main/ime/ime_nm.c shift_temp
 void shift_temp(s32 off)
 {
-    u8 *dst;
-    s16 pg;
-    u8 *src;
-    NODE *nd;
+    int pg;
     s32 len;
+    u8 *src;
+    u8 *dst;
     u8 *old;
+    NODE *nd;
     u8 key[0x50];
 
-    pg = off >> 12;
-    if (temp_page != pg) {
-        old = load_temp(off);
-        src = old;
-        len = ELEN(old);
+    if (temp_page != (pg = (s16)(off >> 12))) {
+        old = src = load_temp(off);
+        len = ELEN(src);
         dst = alloc_record(len);
         if (pg != temp_page) {
-            pg = src[2];
+            pg = (s16)src[2];
             strncpy(key, src + 3, pg);
             key[(s16)pg] = 0;
             srch_node(key, pg, &nd);
@@ -1301,7 +1481,6 @@ void shift_temp(s32 off)
         }
     }
 }
-#endif
 
 /* Row and cell of a JIS X 0208 code (0x2121 to 0x7E7E) turned into the Shift-JIS code, 0 when out of range. */
 int row_cell_to_two_byte_code(u16 c);

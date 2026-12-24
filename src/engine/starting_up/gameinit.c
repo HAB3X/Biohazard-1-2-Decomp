@@ -213,10 +213,7 @@ void PatchInitCS(void) {
 }
 #pragma pop
 
-/* 16 words off: the table D_002167D0's address and the bit number swap a0 and a1 (the original keeps the table in a0
-   and the 0x23 byte in a1). Four store orders (24), declaration orders, a SystemSave pointer, 4 builds x -O3/-O4: 16
-   or worse. */
-#ifdef NON_MATCHING
+#ifndef VERSION_F2
 /* Clears the game state and sets the starting flags of a new game.
    File 1 only. */
 void init_new_game_state(void) {
@@ -230,7 +227,10 @@ void init_new_game_state(void) {
     gSystemSave.file[1].unk1CC8[0] |= 1;
     gSystemSave.file[0].unk1CC8[0] |= 1;
     gSystemSave.unk4[0x1F] |= 3;
-    for (i = 0; (bit = D_002167D0[i]) != -1; i++) {
+    /* match: the test reads the bit as an int (the cast) and the body reads it again; with `(bit = D[i]) != -1` the
+       table and the bit swap registers, and without the cast the body's read is sign-extended again */
+    for (i = 0; (s32)D_002167D0[i] != -1; i++) {
+        bit = D_002167D0[i];
         gSystemSave.unk4094[bit >> 5] |= 1 << (bit & 0x1F);
     }
     for (n = 0; (slot = D_00239F58[n]) != 0xFF; n++) {

@@ -53,12 +53,12 @@ void Browser_Start(u8 mode) {
     }
     BrowserWork_InitFreeList();
     HttpTaskInitialize();
-    D_0023C098 = gAccountTexts;
+    gBrowserAccount = gAccountTexts;
     gBrowserState = (BrowserState *)(gBrowserWork->urlWork + 4);
     gBrowserSub = (BrowserSub *)&gBrowserWork->urlWork[0x5CC];
     memset(gBrowserState, 0, 0x5C8);
     if (gBrowserKeepAccount == 0) {
-        memset(D_0023C098, 0, 0x332C);
+        memset(gBrowserAccount, 0, 0x332C);
     }
     memset(gBrowserSub, 0, 0x24);
     memset(gBrowserWork->colors, 0, 0x80);
@@ -102,7 +102,7 @@ void Browser_Start(u8 mode) {
     func_0059A980();
     size = gfx_decode_image_dispatch(gPathKanjiDictionary, gDictionaryBuffer[0], 0x10001, 0);
     if (size != 0) {
-        func_0059A740(gDictionaryBuffer[0], size);
+        AskRom_SetDictionary(gDictionaryBuffer[0], size);
     }
     load_font_file(7);
 }

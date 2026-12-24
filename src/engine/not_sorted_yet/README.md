@@ -8,6 +8,14 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 ## Files here
 
+### [archive_pictures_f2.c](archive_pictures_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `load_archive_pictures_to_memory` | Loads the last picture of one archive and the fourth of the language's own archive into the memory at dst (the second one 0x40-aligned after the first); the ... |
+
 ### [helpers_own1_f2.c](helpers_own1_f2.c)
 
 **File 2 only.**
@@ -29,7 +37,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `Results_AddToSystemSave` | Adds the finished game to the system save's results block (0 from the results after a game, 1 from the offline screens): its time, tallies and virus percent, ... |
 | `func_0034FD70` | 1 unless D_00389696 is set, stage 5 is chosen and player 1's hits there sum to exactly 1 |
 | `Score_CalcTotalF2` | File 2's version of Score_CalcTotal: facts worth 10 each, 100 instead of 500 for k 3 after an event, players down counted for its own stages, doubled by ... |
-| `Score_CalcScenarioF2` | File 2's version of Score_CalcScenario's score: facts worth 10 each, 100 instead of 500 for k 3 after an event, 10 a point of D_0049010C for k 6 to 8, doubled ... |
+| `Score_CalcScenarioF2` | File 2's version of Score_CalcScenario's score: facts worth 10 each, 100 instead of 500 for k 3 after an event, 10 a point of gWorldState.points for k 6 to 8, ... |
 | `get_hits_per_100_shots` | Player's hits per 100 shots over the sixteen stages (0 without shots) |
 | `CountShotsS16` | The player's shots over the sixteen stages, with a halfword counter |
 | `get_shot_tally_percents` | The player's eight unk900 tallies as percentages into out[1..7]; out[0] gets what is left of 100 |
@@ -39,6 +47,8 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `get_count_per_shot` | The player's unk920 count per shot, at most 100 |
 | `Score_GetTimeFactorF2` | The factor of the time played (frames) for mode and k, File 2's way: k picks a row of band times (rows 12-14, 0x18 bytes each, instead for k 2, 3 and 5 after ... |
 | `unlock_collection_entry` | Unlocks the collection entry func_7D4ED0 names (kind and number): sets its got bit and, if new, its fresh bit, then the flags that kind 1 (items, with unlock ... |
+
+Drafts that do not match the game yet: `func_003512D0`.
 
 ### [helpers_stubs_f2.c](helpers_stubs_f2.c)
 
@@ -67,7 +77,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `Options_SetFrameWait` | Sets how many vertical blanks each frame waits for, and keeps the number in the options |
 | `set_starting_flag_bits` | Sets the flag bits listed in three byte lists |
 | `pad0_is_dualshock2` | Whether pad 0 is a DualShock 2 (analog with pressure: flags 0x73) |
-| `func_001B2A80` | Clears five session values and fills a 0x600-byte table with 0xFF |
+| `func_001B2A80` | Forgets the area each enemy group's kinds were collected for and the first two models, and fills gRoomEnemyKinds with 0xFF |
 | `func_001B2B20` | File 2's RoomEnemies_CollectKinds: the enemy kinds and models the room's enemy sets use, for each of the three enemy groups |
 | `free_image_buffer` | Frees the image buffer, if there is one |
 | `set_text_no_shadow` | Turns the shadow of the current draw list's text off (nonzero) or on |
@@ -88,6 +98,8 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `CngExitSession_online` | Shuts the online network library down |
 | `run_movie_step_if_mode_one` | Runs a movie step when the movie mode is 1 |
 
+Drafts that do not match the game yet: `f2_func_001B2B50`.
+
 ### [own2_f2.c](own2_f2.c)
 
 **File 2 only.**
@@ -97,7 +109,6 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `release_all_motion_resources` | Releases the extra, paired and scene motion stores and the resources tied to them |
 | `reset_update_patch_pointers` | Points the three update patch pointers at their default areas |
 | `verify_and_restore_save_sections` | Verifies a save block and, when it is valid, restores two sections of it; returns -1 when the check fails |
-| `sound_driver_buffer_append` | Appends the top n (at most 4) bytes of v to the sound driver's send buffer; -1 when it won't fit |
 | `set_bit_in_array` | Sets bit n of a bit array |
 | `get_save_screen_text` | Returns text n of the save screens, in the current language |
 | `draw_text_list_fixed_lines` | Draws the list D_0021F0A0 (ends at a NULL) as 20-pixel lines from y = 180 at x = 30 |
@@ -144,7 +155,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `load_character_voice_bank` | Loads the sound bank named for the object's variant into its slot |
 | `blend_layer_motion` | Blends one layer's motion with weight t and 1 minus t |
 | `blend_layer_pose` | Blends every bone of layer id from n on toward the pose save_layer_pose kept: its scale, its local matrix's first two rows (made into a basis again) and its ... |
-| `f2_func_001B29F0` | Clears a 16-bit session value |
+| `f2_func_001B29F0` | Forgets the player motion set loaded |
 | `CollectionSlot_Clear` | Clears a 0x820-byte block and sets its halfword at offset 0x810 to 0xFFFF |
 
 ### [own3_f2.c](own3_f2.c)
@@ -187,8 +198,6 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `encode_profile_container` | Encodes a profile container in place (the decoder is Profile_DecodeInPlace): 16 random bytes, the header halfwords, then each halfword of the rest is added to ... |
 | `start_object_stream` | Starts the stream with this id on channel ch + 1 for the object o, from the stream slot the object names (4 when its byte 2 is set), and sets the channel's ... |
 | `load_select_pictures` | Loads the pictures of the third picture bundle under the ids 0x4200 up and stores each one's cache entry in the array given |
-
-Drafts that do not match the game yet: `load_archive_pictures_to_memory`.
 
 ### [stubs_f1.c](stubs_f1.c)
 

@@ -5,6 +5,7 @@
    (Zombie_DropOnFlag, Zombie_DropToFloor) once its enemy set releases it. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "thing.h"
 #include "object.h"
@@ -22,7 +23,7 @@
    File 1 only. */
 static inline s32 EvFlag_IsSet(s32 id) {
     u8 flag = id;
-    u32 word = gEventFlags[flag >> 5];
+    u32 word = gWorldState.flagBanks[6][flag >> 5];
 
     return (word & (1U << (flag & 0x1F))) != 0;
 }
@@ -46,8 +47,6 @@ extern Row60W D_0071A040[];
 extern Row60W D_0071A044[];
 extern Row60W D_0071A048[];
 void Enemy_ResetColour(Thing *t);
-extern Row60 gEnemySetsReleased[];
-extern Row60 gEnemySetsStartDelay[];
 extern Row60 D_0071A054[];
 extern Row60 D_0071A073[];
 extern Row60S D_0071A06E[];
@@ -153,7 +152,7 @@ void Zombie_ShrinkAndRelocate(Thing *t) {
 void Zombie_Reappear(Thing *t) {
     t->enemyFlags |= 0x201;
     t->noHitTimer = 0xFF;
-    gEnemySetsDead[t->set * 0x60] &= 0xF7;
+    gEnemySets[t->set].dead &= 0xF7;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -169,7 +168,7 @@ void Zombie_Reappear(Thing *t) {
         Actor_AdvanceMotionTracks(t, 0.0f);
         if (Enemy_IsRunByThisMachine(t)) {
             if (gEnemySetTimer[t->set] == 0xFF) {
-                gEnemySetsDead[t->set * 0x60] = 0;
+                gEnemySets[t->set].dead = 0;
                 t->hp = t->maxHp;
                 t->visible = 1;
                 t->knockDown = 0;
@@ -194,7 +193,7 @@ void Zombie_FadeOutBody(Thing *t) {
     t->enemyFlags |= 0x201;
     t->noHitTimer = 0xFF;
     t->enemyFlags |= 8;
-    gEnemySetsDead[t->set * 0x60] &= 0xF7;
+    gEnemySets[t->set].dead &= 0xF7;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -251,15 +250,15 @@ void Zombie_WaitThenEnterByDoor(Thing *t) {
         t->posture = 0;
         t->visible = 0;
         D_0071A054[t->set].v = D_0071A073[t->set].v;
-        D_0071A06E[t->set].v = gEnemySetsStartDelay[t->set].v % 8;
+        D_0071A06E[t->set].v = gEnemySets[t->set].startDelay % 8;
         Zombie_SetMotionBlend(t, 0, 0);
         Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
         t->visible = 0;
-        if (gEnemySetsReleased[t->set].v != 0) {
+        if (gEnemySets[t->set].released != 0) {
             t->act[2]++;
-            secs = gEnemySetsStartDelay[t->set].v;
+            secs = gEnemySets[t->set].startDelay;
             t->timer1 = secs * 0x3C / gFrameStep;
             Enemy_ClearAndSendEvent(t, 1);
         }
@@ -403,9 +402,9 @@ void Zombie_WaitThenFallIn(Thing *t) {
         Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        if (gEnemySetsReleased[t->set].v != 0) {
+        if (gEnemySets[t->set].released != 0) {
             t->act[2]++;
-            secs = gEnemySetsStartDelay[t->set].v;
+            secs = gEnemySets[t->set].startDelay;
             t->timer1 = secs * 0x3C / gFrameStep;
             Enemy_ClearAndSendEvent(t, 1);
         }
@@ -521,10 +520,10 @@ void Zombie_AppearAfterDelay(Thing *t) {
         Zombie_SetMotionBlend(t, 1, 0);
         break;
     case 1:
-        if (gEnemySetsReleased[t->set].v != 0) {
+        if (gEnemySets[t->set].released != 0) {
             t->act[2]++;
             t->visible = 1;
-            secs = gEnemySetsStartDelay[t->set].v;
+            secs = gEnemySets[t->set].startDelay;
             t->timer1 = secs * 0x3C / gFrameStep;
             Enemy_ClearAndSendEvent(t, 1);
         }
@@ -559,9 +558,9 @@ void Zombie_HideThenWalkIn(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->visible = 0;
-        if (gEnemySetsReleased[t->set].v != 0) {
+        if (gEnemySets[t->set].released != 0) {
             t->act[2]++;
-            secs = gEnemySetsStartDelay[t->set].v;
+            secs = gEnemySets[t->set].startDelay;
             t->timer1 = secs * 0x3C / gFrameStep;
             Enemy_ClearAndSendEvent(t, 1);
         }
@@ -599,9 +598,9 @@ void Zombie_HideThenShowAndChoose(Thing *t) {
     t->enemyFlags |= 8;
     switch (t->act[2]) {
     case 0:
-        if (gEnemySetsReleased[t->set].v != 0) {
+        if (gEnemySets[t->set].released != 0) {
             t->act[2]++;
-            secs = gEnemySetsStartDelay[t->set].v;
+            secs = gEnemySets[t->set].startDelay;
             t->timer1 = secs * 0x3C / gFrameStep;
             Enemy_ClearAndSendEvent(t, 0);
         }
@@ -629,9 +628,9 @@ void Zombie_HideThenGetUp(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->visible = 0;
-        if (gEnemySetsReleased[t->set].v != 0) {
+        if (gEnemySets[t->set].released != 0) {
             t->act[2]++;
-            secs = gEnemySetsStartDelay[t->set].v;
+            secs = gEnemySets[t->set].startDelay;
             t->timer1 = secs * 0x3C / gFrameStep;
             Enemy_ClearAndSendEvent(t, 1);
         }
@@ -714,7 +713,7 @@ void Zombie_RunMotionChain(Thing *t) {
         if (--t->timer1 <= 0) {
             t->act[2]++;
             flag = t->params[5];
-            word = gEventFlags[flag >> 5];
+            word = gWorldState.flagBanks[6][flag >> 5];
             if (!(word & (1U << (flag & 0x1F)))) {
                 EvFlag_PutAsOurs(flag, 1);
             }
@@ -754,9 +753,9 @@ void Zombie_HideThenWalkForAWhile(Thing *t) {
         Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        if (gEnemySetsReleased[t->set].v != 0) {
+        if (gEnemySets[t->set].released != 0) {
             t->act[2]++;
-            secs = gEnemySetsStartDelay[t->set].v;
+            secs = gEnemySets[t->set].startDelay;
             t->timer1 = secs * 0x3C / gFrameStep;
             Enemy_ClearAndSendEvent(t, 1);
         }
@@ -990,9 +989,9 @@ void Zombie_WaitThenAttackIn(Thing *t) {
         t->act[2]++;
     case 1:
         t->visible = 0;
-        if (gEnemySetsReleased[t->set].v != 0) {
+        if (gEnemySets[t->set].released != 0) {
             t->act[2]++;
-            secs = gEnemySetsStartDelay[t->set].v;
+            secs = gEnemySets[t->set].startDelay;
             t->timer1 = secs * 0x3C / gFrameStep;
             Enemy_ClearAndSendEvent(t, 1);
         }

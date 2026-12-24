@@ -503,3 +503,18 @@ void Enemy_TriggerHelperAtFrame(s32 frame, CharActor *o, s32 kind, s32 second, f
         }
     }
 }
+
+/* Starts effect `effect`, at full size and tinted by D_00750AE0, at the thing's bone `bone` (at its own
+   height) when its motion passes the frame.
+   File 2 only. */
+void func_00710D60(s32 frame, void *o, s32 effect, s32 bone, f32 speed) {
+    Thing *t = o;
+    Vec3 at;
+
+    if (Motion_PassesFrame(t, 0, frame, speed)) {
+        ThingVec4 tint = D_00750AE0;
+        at = *(Vec3 *)((Mat44 **)t->model->blockTable)[bone]->m[3];
+        at.y = t->pos[1];
+        Effect_StartScaledAndTinted(effect, NULL, &at.x, 0, 1.0f, tint.v);
+    }
+}

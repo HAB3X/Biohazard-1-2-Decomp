@@ -221,15 +221,11 @@ static inline void send_entry(DmaQueue *q, sceDmaChan *chan, u32 entry, s32 inIn
     }
 }
 
-#ifdef NON_MATCHING   /* 122 words off, 18 by shape: the original recomputes q + b * 4 after each call
-   2026-12-23: the same library in Street Fighter III 3rd Strike (SF3) has one entry local and a kind local; written
-   so it is still 122. The registers become the game's (q in s2, the entry in s1 from its first read) only with
-   opt_lifetimes off; with propagation, lifetimes and dead assignments off the length is right and 49 words differ.
-   The game also works out b * 4 again after the call and never shares &q->rd[b] between blocks. What in the
-   source held the optimiser back is not found (not the asm form, not 3 compiler builds at 8 levels); the pragmas
-   alone would be a trick. */
 /* flPS2DmaInterrupt: Capcom's PS2 hardware code, DMA copy interrupt.
    The DMA-end interrupt of the queue's channel: once the packet just sent has finished, sends the next queued entry.
+   match: the handler ends in Sony's ExitHandler() (SYNC_EI), an `__asm__ volatile`: with it MWCC keeps each local
+   in one register for the whole function and shares nothing across the call or between blocks, which is how the
+   original reads (the queue entry in $s1 from its first read, b * 4 worked out again after the call).
    Both games. */
 // src: shaped after Monster Hunter 2's DmaQueue_Handler (mh2-decomp, CC0), src/main/dma_queue.c
 s32 flPS2DmaInterrupt(s32 channel) {
@@ -307,9 +303,6 @@ s32 flPS2DmaInterrupt(s32 channel) {
     SYNC_EI();
     return 0;
 }
-
-#endif
-
 /* start_dma_send: start DMA copy send.
    Starts sending the frame just built (the kick), and switches to filling the other buffer.
    Both games. */

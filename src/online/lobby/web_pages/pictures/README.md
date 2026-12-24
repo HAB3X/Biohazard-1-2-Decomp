@@ -64,6 +64,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `bmp_pixel_data_offset` | The pixels of the BMP at p; NULL when it is not one |
 | `copy_bmp_rows_bottom_up` | Copies a BMP's bottom-up pixels (24-bit BGR as RGB, or 8-bit indices) into img, rows padded to 4 bytes; zeros past the source's w by h |
 | `upload_bmp_palette_to_clut` | Copies a BMP picture's palette into a free palette slot in video memory; returns the slot's handle, 0 when none is free |
+| `Png_CreatePalette` | The palette of an 8-bit PNG as a palette handle: 256 colours in the GS's CLUT order, transparent where the tRNS chunk says so |
 | `NetAutoLoad` | Loads the network settings from the memory card, a step a frame: checks the card in the port in unk79, loads the file and unpacks the settings; on an error it ... |
 
 Made by `tools/signs.py`.

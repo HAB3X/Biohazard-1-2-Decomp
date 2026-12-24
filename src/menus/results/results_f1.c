@@ -2,6 +2,7 @@
 /* FILE 1 ONLY | menus > results > results_f1.c */
 /* SINGLE.BIN, File 1 only: the offline mode's stats page (the player's name, the mode, the time, the counts). */
 #include "common.h"
+#include "world_state.h"
 #include "sgltext.h"
 #include "options.h"
 #include "collection_f2.h"
@@ -101,7 +102,7 @@ void draw_single_stats_page(void) {
     draw_single_sprites(D_0083A9C0, 8, 0xFF2006C0, 0);
     draw_single_sprites(D_0083AA20, 0x18, 0xFFFFFFFF, 0);
     draw_animated_cursor();
-    if (D_0048C007[0] != 0) {
+    if (gGameOwnCharOut[0] != 0) {
         draw_single_sprites(D_0083AB4C, 1, 0xFFFFFFFF, 0);
     } else {
         draw_single_sprites(D_0083AB40, 1, 0xFFFFFFFF, 0);
@@ -199,7 +200,7 @@ void draw_single_stats_page(void) {
             break;
         case 7:
             text = buf;
-            sprintf(text, D_0083B710, D_0048AEA9[0]);
+            sprintf(text, D_0083B710, gWorldState.fileCount);
             break;
         case 8:
             set_font_square_size(0x18);
@@ -232,7 +233,7 @@ s32 run_results_screen(void) {
     s32 t;
     u32 bits;
 
-    gSglText->pressed = gMenuPad[0];
+    gSglText->pressed = gMenuPad.pressed;
     gSglText->repeat = gMenuPadRepeat[0];
     if (D_00306500[0] & 0x100) {
         for (i = 0; i < 27; i++) {
@@ -245,9 +246,9 @@ s32 run_results_screen(void) {
         for (i = 0; i < 15; i++) {
             gSglText->found[i] = 1;
         }
-        D_0048AEA9[0] = 8;
+        gWorldState.fileCount = 8;
         for (i = 7; i >= 0; i--) {
-            D_0048AC10[0x11F2 / 2 + i] = i;
+            gWorldState.files[i] = i;
         }
     }
     switch (gSglText->state) {
@@ -271,7 +272,7 @@ s32 run_results_screen(void) {
         }
         gSglText->nitems = n;
         gSglText->top = 0;
-        t = D_0048BF78[0];
+        t = gGamePlayFrames[0];
         gSglText->hours = t / 108000;
         if (gSglText->hours > 0x3E7) {
             gSglText->hours = 0x3E7;

@@ -33,6 +33,7 @@
 #include "room_model_turn.h"
 #include "trigger_zones_decls.h"
 #include "enums/actor_type.h"
+#include "world_state.h"
 
 typedef struct {
     s32 type;           /* 0x00 */
@@ -103,7 +104,6 @@ extern void (*D_006D6D00[])(Aot *a);   /* per type */
 extern void (*D_006D6D40[])(Aot *a);   /* per type & 0x7F, for types with 0x80 */
 extern void (*D_006D67BC[])(Job *j);
 extern void (*D_006D67C0[])(Job *j);
-extern u32 D_0048AC10[][0x10];
 
 Aot *create_type84_proxy(Aot *a);
 Aot *create_inactive_type85_proxy(Aot *a);
@@ -769,8 +769,8 @@ void set_missing_session_flag(s32 which, s32 n) {
         k = (u16)n;
         i = k >> 5;
         k &= 0x1F;
-        if (!(D_0048AC10[0][i] & (1 << k))) {
-            D_0048AC10[0][i] |= 1 << k;
+        if (!(gWorldState.flags[i] & (1 << k))) {
+            gWorldState.flags[i] |= 1 << k;
         }
     }
 }

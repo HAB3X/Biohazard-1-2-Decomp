@@ -829,3 +829,9 @@ gEnemiesNearPlayer = 0x003840E0;
 Item_UseOne = 0x00581A00;
 // src: BEHAVIOUR the weapon number of what lies in an item slot (its type, byte 0xF)
 ItemSlot_GetWeapon = 0x00584800;
+// src: BEHAVIOUR the scenario's world state (include/world_state.h WorldState, one layout per game, sized 0x1254 / 0x1324): flag banks, claims, the players' places, room variants and states, the enemy groups' areas, types and models, who set each event flag, the files found; clear_two_scene_state_blocks clears it with gGame, the suspend save keeps its first 0xC0 bytes (layouts2)
+gWorldState = 0x0048AC10;
+// src: BEHAVIOUR gGame + 0xA7 (GameState.ownCharOut) read as one byte: the hurt steps set it when our character collapses, the results check it (read-names)
+gGameOwnCharOut = 0x0048C007;
+// src: BEHAVIOUR gGame + 0x18 (GameState.playFrames, the frames played) read on its own; the results screen and the shark's motion pick read it (read-names)
+gGamePlayFrames = 0x0048BF78;

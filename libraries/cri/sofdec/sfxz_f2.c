@@ -13,10 +13,9 @@ typedef struct SfxZLib {
 
 extern SfxZLib sfxz_work;
 
-#ifdef NON_MATCHING /* sfxzmv_SearchFreeHn: 9 words off (same length): the game leaves the delay slot of the loop's
-   branch empty; this compiler fills it. Reading the in-use word through a volatile pointer gives the game's code, but
-   CRI's own headers declare such flags plain (cri_adxt_2.h, cri_adxf_2.h) and the other handle searches match without
-   it (the volatile came with the DW4 donor) */
+/* match: the in-use word is `volatile int used` in the handle (cri/sfx_ob.h): the same library
+   declares the identical flag volatile in its player handles (MwsfdPly, cri/mwply_ob.h), where the server thread reads
+   it. God Hand's and DW4's decomps needed a volatile read at the same places; no other function changes with it. */
 /* The first free Z handle, or 0. */
 // src: DW4 src/cri/sfxz.c sfxzmv_SearchFreeHn
 SfxZHn *sfxzmv_SearchFreeHn(void) {
@@ -33,4 +32,3 @@ SfxZHn *sfxzmv_SearchFreeHn(void) {
     }
     return 0;
 }
-#endif

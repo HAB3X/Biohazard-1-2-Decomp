@@ -2647,7 +2647,7 @@ void *Char_Get(u8 type, u8 n) {
         p = &gNpcPool[n];
         break;
     case 2:
-        p = &gEnemyPool[gEnemySets[n].thing];
+        p = &gEnemyPool[gEnemySets[n].obj];
         break;
     }
     return p;

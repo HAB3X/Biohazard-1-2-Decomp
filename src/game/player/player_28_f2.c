@@ -2,6 +2,7 @@
 /* Player. */
 
 #include "common.h"
+#include "world_state.h"
 #include "enemy_motion.h"
 #include "thing.h"
 #include "object.h"
@@ -29,7 +30,6 @@
 #include "enums/scenario.h"
 #include "enums/actor_type.h"
 s32 f2_func_0068B150(u8 *area, f32 *pos);
-
 
 void Actor_ChangeMotionSlow(Thing *t, s32 motion, f32 start);
 void func_005D8CF0(Thing *t);
@@ -79,7 +79,7 @@ extern void (*D_007186E0[])(Thing *t);
 void Char_StartMotionIfNew(Thing *t, s32 motion, f32 start);
 void request_spatial_actor_sound_bank12(Thing *o, s32 a, s32 b);
 void Scissortail_ReactToHit(Thing *t);
-void func_00701FE0(Thing *t);
+void func_00701FE0(ActorF2 *a);
 void func_00708430(Thing *t);
 void func_0070E6D0(Thing *t, s32 a, s32 b);
 s8 func_0070E890(Thing *t, f32 speed);
@@ -1270,7 +1270,7 @@ void func_006F20D0(Thing *t) {
         Enemy_StartMotionBlended(t, 0);
         break;
     case 1:
-        if (gEventFlags[2] & 0x200000) {
+        if (gWorldState.flagBanks[6][2] & 0x200000) {
             t->act[2]++;
             Enemy_StartMotionBlended(t, 1);
             func_005B29C0(t, 0);
@@ -1330,6 +1330,26 @@ void func_006F4DE0(Thing *t) {
     Actor_SetTrackRestartMarks(t);
 }
 
+/* The same step as the crow's func_005B7A30 through its own copy of Crow_SetMotion: rises by its speed, kept 20
+   below the room's ceiling for variants other than 0, turning toward its target; when the countdown runs out, motion
+   0xA and a cry.
+   File 2 only. */
+void func_006F4E50(Thing *t) {
+    t->skipRootMotion = 1;
+    t->pos[1] += t->unkD0;
+    if (t->unk_4 != 0 && D_0047092C[0] - 20.0f <= t->pos[1]) {
+        t->pos[1] = D_0047092C[0] - 20.0f;
+    }
+    t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnSpeed2);
+    Actor_AdvanceMotionTracks(t, 1.0f);
+    if (--t->timer1 < 0) {
+        t->act[2]++;
+        Crow_SetMotionCopyF2(t, 0xA, 0.0f);
+        Actor_SetTrackRestartMarks(t);
+        request_spatial_actor_sound_bank12(t, 8, 0);
+    }
+}
+
 /* Starts motion 0x10, then starts motion 7 and moves the actor to action 1, substate 8 when the animation ends.
    File 2 only. */
 void func_006F5A60(Thing *t) {
@@ -1385,7 +1405,7 @@ void func_006FE7E0(Thing *t) {
             t->act[2]++;
             t->act[3] = 0;
             FIELD(t, u8, 0xC48) = 0;
-            func_00701FE0(t);
+            func_00701FE0((ActorF2 *)t);
         }
         break;
     }
@@ -1408,7 +1428,7 @@ void func_007000E0(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
-            func_00701FE0(t);
+            func_00701FE0((ActorF2 *)t);
         }
         break;
     }
@@ -1436,7 +1456,7 @@ void func_00701AC0(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
-            func_00701FE0(t);
+            func_00701FE0((ActorF2 *)t);
         }
         break;
     }
@@ -1552,6 +1572,57 @@ void func_00709C00(Thing *t) {
         func_00709E40(t, 1.0f);
         break;
     }
+}
+
+/* Starts `motion` on each of the thing's layers, each layer's motion picked by func_00709D40, blended over 8 frames
+   (no blend when no motion played yet), and records it as the thing's motion.
+   File 2 only. */
+void func_00709C60(Thing *t, s32 motion, f32 start) {
+    f32 blend = 8.0f * gFrameStep;
+    s32 i;
+
+    if (t->motion == -1) {
+        blend = 0.0f;
+    }
+    for (i = 0; i < (u8)t->layerCount; i++) {
+        Actor_StartTrackMotionSet2((DrawObjFull *)t, func_00709D40(t, motion, i), i, start, blend);
+    }
+    t->motion = motion;
+    Actor_SetTrackRestartMarks(t);
+}
+
+/* The motion layer `layer` plays for func_00709C60's motion: 0x6A to 0x6D, and for motion 2 a random one of three
+   from the kind's row (kind 0xF D_00750300, kind 0x2A D_00750310).
+   File 2 only. */
+s32 func_00709D40(Thing *t, s32 motion, s32 layer) {
+    s32 m;
+
+    switch (motion) {
+    case 0:
+        m = 0x6A;
+        break;
+    case 1:
+        m = 0x6B;
+        break;
+    case 2:
+        if (t->kind == 0xF) {
+            m = D_00750300[layer] + (u16)random_number(1) % 3;
+        } else if (t->kind == 0x2A) {
+            m = D_00750310[layer] + (u16)random_number(1) % 3;
+        }
+        //! @bug For motion 2 of any other kind m is never set.
+        break;
+    case 3:
+        m = 0x6C;
+        break;
+    case 4:
+        m = 0x6D;
+        break;
+    default:
+        m = 0x6A;
+        break;
+    }
+    return m;
 }
 
 /* Starts a motion and ticks it, then moves the actor on when the animation ends or a target appears.

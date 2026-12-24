@@ -21,7 +21,7 @@ static u8 *get_file_icon_row(FileWin *w, s32 y) {
 void append_file_icon_sprite(s32 y) {
     FileWin *w = &gMapScreen;
 
-    if (D_00720B44[0] != 0 && D_003065D5[0] == 1) {
+    if (D_00720B44[0] != 0 && gOptionsVramKind[0] == 1) {
         u32 *p = w->cursor;
 
         w->cursor = build_file_icon_packet(w, p, (u32)get_file_icon_row(w, y), y);

@@ -164,7 +164,7 @@ void draw_single_item_list_page_f2(void) {
     } else {
         for (k = 0; k < D_00490109[0]; factPlace++, k++) {
             set_active_font_cursor_xy(D_007EEE40[factPlace].x, D_007EEE40[factPlace].y);
-            draw_text_at_cursor(get_message_table_entry_text(D_0048AC10[0x12F6 / 2 + k]));
+            draw_text_at_cursor(get_message_table_entry_text(gWorldState.files[k]));
         }
     }
     pos = &D_0024AB38;
@@ -196,7 +196,7 @@ s32 run_results_screen_f2(void) {
     s32 t;
     u32 bits;
 
-    gSglText->pressed = gMenuPad[0];
+    gSglText->pressed = gMenuPad.pressed;
     gSglText->repeat = gMenuPadRepeat[0];
     switch (gSglText->state) {
     case 0:
@@ -522,7 +522,7 @@ void draw_single_stats_page_f2(void) {
         case 4:
             if (gSglText->chapter >= 6 && gSglText->chapter <= 8) {
                 text = buf;
-                sprintf(text, gResultsNumberSpaceFmt, ((u8 *)D_0048AC10)[gGamePlayerNo[0] + 0x29C]);
+                sprintf(text, gResultsNumberSpaceFmt, gWorldState.points[gGamePlayerNo[0]]);
             } else {
                 text = buf;
                 sprintf(text, gResultsNumberPaddedFmt, func_003505D0());

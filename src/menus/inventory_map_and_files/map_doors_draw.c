@@ -11,6 +11,7 @@
 #include "vu0.h"
 #include "map_floor_draw.h"
 #include "map_doors_draw.h"
+#include "world_state.h"
 
 /* Draws the doors of the rooms seen on floor `floor` of the map, whose corner is at (x, y), its size times `scale`
    (`size` is not used).
@@ -46,7 +47,7 @@ void Map_DrawDoors(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
     f32 t;
     f32 angle;
 
-    if (D_00720AB8[0] != 0 && gOptions.unk45 == 1) {
+    if (gImagePacketBase[0] != 0 && *(u8 *)VER(0x3065D5, 0x3137F5) == 1) {
         flSetRenderState(0x6C, 0);
         f = map->floors;
         f += floor;
@@ -66,8 +67,8 @@ void Map_DrawDoors(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
                 continue;
             }
             /* match: gRoomState, through the block it is in, whose address the original takes */
-            open = ((RoomFlagsView *)D_0048AC10)->rooms[room->id][0];
-            known = ((RoomFlagsView *)D_0048AC10)->rooms[room->id][1];
+            open = gWorldState.rooms[room->id][0];
+            known = gWorldState.rooms[room->id][1];
             door = get_or_mark_marker_group(part->roomKey, &count);
             for (j = 0; j < count; door++, j++) {
                 if (door->x == -1 && door->y == -1) {

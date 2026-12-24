@@ -4,18 +4,18 @@
 
 #include "common.h"
 #include "netwk_cnfwork.h"
+#include "ctrl.h"
 
 int FullFade_IsRunning();
 void FullFade_Start(s32, u32, s32);
 s32 Render_ApplyState(u8 cmd, u32 arg);
-extern u8 D_0068C601[];
+extern u8 gNetReadyFlag[];
 void configure_stream_channel_level_ramp(s32, s32, s32);
 void stop_three_stream_channels(void);
 extern u8 CNFile[]; /* the settings block */
 extern u8 gNetCommonStep[]; /* the step */
 extern u8 gNetCommonSub[];
 void request_bank12_sound_by_event(s32 id);
-extern s32 gMenuPad[];
 extern s32 gMenuPadRepeat[];
 void load_font_and_start_text_list(u32 mode);
 void McActInit(s32 layout);
@@ -34,7 +34,7 @@ u8 kindB[8];
 } NetMsgQueues;
 extern NetMsgQueues gNetMsgQueues;
 extern s8 gBrowserKeepAccount;
-extern u8 D_008B90A0[];
+extern u8 gLobbyRecord[];
 extern u8 keep_mmbb_id[], keep_mmbb_password[]; /* copies of the saved login id and password while they are cleared */
 
 

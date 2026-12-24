@@ -2,6 +2,7 @@
 /* Player. */
 
 #include "common.h"
+#include "world_state.h"
 #include "enemy_motion.h"
 #include "object.h"
 #include "model.h"
@@ -50,7 +51,7 @@ typedef struct {
 
 s32 Actor_StartMotionTrack(Thing *t, void *ms, s32 frame, u16 layer, f32 start, f32 blend);
 
-void func_00562600(Thing *t);
+void func_00562600(ActorF2 *a);
 extern void (*D_00717C20[])(Thing *t);
 
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
@@ -391,7 +392,7 @@ void Enemy_Step(Thing *t) {
         req = func_00562710(t);
         if (req != 0) {
             if (req == 1) {
-                func_00562600(t);
+                func_00562600((ActorF2 *)t);
             }
             Enemy_SendChangedMessage(t, 2);
         }
@@ -558,7 +559,7 @@ void func_005D4E30(Thing *t) {
         t->parts[33] |= 1;
     }
     D_0071C400[t->act[1]](t);
-    if (t->act[1] != 0xA && t->room != D_0071A052[t->set * 0x60]) {
+    if (t->act[1] != 0xA && t->room != gEnemySets[t->set].room) {
         t->visible = 0;
         t->act[0] = 5;
         t->act[1] = 6;
@@ -686,7 +687,7 @@ void dispatch_actor_61c3e0_motion_primary_track_sound_crossings_candidate(Motion
    File 2 only. */
 void func_0062A270(Thing *t) {
     Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0x19);
-    if (D_00760669[t->set * 0x60] == 0 && t->act[1] >= 4 && t->act[1] <= 8) {
+    if (gEnemySets[t->set].scriptStep == 0 && t->act[1] >= 4 && t->act[1] <= 8) {
         Enemy_PickTarget(t, 0xFA);
     }
     if (t->act[2] == 0) {
@@ -1174,7 +1175,7 @@ void func_00653F50(ActorF2 *a) {
 
     if (area >= 0x15 && area < 0x18) {
         id = gOptions.room;
-        word = gEventFlags[(s32)id >> 5];
+        word = gWorldState.flagBanks[6][(s32)id >> 5];
         if (word & (1 << (id & 0x1F))) {
             a->visible = 0;
             a->contactFlags |= 1;
@@ -1547,7 +1548,7 @@ void EventFlagOwner_Set(s32 id, u8 on, s32 player) {
         return;
     }
     if (is_session_submode_1_or_2() == 0) {
-        gEventFlagOwners[id] = player;
+        gWorldState.flagOwner[id] = player;
         return;
     }
     m.len = 8;
@@ -1555,8 +1556,8 @@ void EventFlagOwner_Set(s32 id, u8 on, s32 player) {
     m.type = 0;
     m.id = id;
     Session_SendMessage(5, (NetMsg *)&m, 0, 4);
-    if (gEventFlagOwners[id] != 0xFF) {
-        gEventFlagOwners[id] = player;
+    if (gWorldState.flagOwner[id] != 0xFF) {
+        gWorldState.flagOwner[id] = player;
     }
 }
 

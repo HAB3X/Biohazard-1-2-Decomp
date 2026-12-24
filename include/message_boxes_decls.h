@@ -4,6 +4,6 @@
 
 #include "common.h"
 
-extern s8 D_0062E66D[];
+extern s8 gModalCloseId[];
 
 #endif

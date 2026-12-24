@@ -109,7 +109,7 @@ extern s16 D_002F88C0[];
 extern u8 D_003065C2[];
 extern s16 D_0023BB98;
 extern s8 D_0023C0CC;
-extern u8 D_0068C618[];
+extern u8 gNetcnfSessionOpen[];
 s32 SaveNetFile(void);
 extern s8 D_0068C749[];
 extern s8 D_0068C74A[];
@@ -198,5 +198,13 @@ void LoadExecPS2(char *path, s32 argc, char **argv);
 void Ncm_spr_SVAE_GAME_set(); /* match: the call passes 10, which the function ignores */
 void Ncm_spr_kill();
 s32 check_option_flags();
+
+/* Where and how each of the network screens' texts is drawn, four 16-bit values a text (Monster Hunter's
+   name_disp_tbl): x (-1: centred), y, the size and the colour's number in gNetNameColors. */
+extern s16 gNetNameDisp[];
+extern u32 gNetNameColors[];
+/* Net_disp_net_name's texts (net_name_display.c says why they are arrays). */
+extern char gNetNameFmt[], gNetNameTextNone[], gNetNameTextSet[], gNetNamePercentFmt[], gNetNamePercentSign[];
+extern char gNetNameErrorFmt[], gNetNamePostDot[];
 
 #endif

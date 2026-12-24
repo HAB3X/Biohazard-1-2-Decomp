@@ -2,6 +2,7 @@
 /* GAME.BIN: the file list page's update step. */
 
 #include "common.h"
+#include "world_state.h"
 #include "uiscreen.h"
 #include "object.h"
 #include "gamedecl.h"
@@ -63,7 +64,7 @@ void update_special_item_list_page(void) {
             if (disabled_feature_query_zero(0x5B) != 0) {
                 ((FileListView *)gUiScreen)->count = 0x104;
             } else {
-                ((FileListView *)gUiScreen)->count = D_0048AEA9[0];
+                ((FileListView *)gUiScreen)->count = gWorldState.fileCount;
             }
             ((FileListView *)gUiScreen)->scroll = 0;
             menu->step++;
@@ -81,7 +82,7 @@ void update_special_item_list_page(void) {
             if (disabled_feature_query_zero(0x5B) != 0) {
                 ((FileListView *)gUiScreen)->count = 0x104;
             } else {
-                ((FileListView *)gUiScreen)->count = D_0048AEA9[0];
+                ((FileListView *)gUiScreen)->count = gWorldState.fileCount;
             }
             repeat = menu->repeat;
             /* match: the row and the scroll are written through pointers of their own; list->row-- keeps the list's

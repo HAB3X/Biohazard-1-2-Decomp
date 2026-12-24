@@ -1089,7 +1089,7 @@ void yn_set_z(s32 z) {
 /* Takes a half-width type and ignores it: it only runs a font routine that does nothing.
    File 1 JP/US + File 2 only. */
 void yn_set_halftype(s32 type) {
-    func_001B5F00();
+    Font_SetHalfType();
 }
 
 /* Always 1: the half-width type the text routines ask for.
@@ -1240,7 +1240,7 @@ void yn_keyboard_init(s32 kind, char *text) {
    back in half-width characters when it was entered, and 0 while it is up.
    File 1 JP/US + File 2 only. */
 s32 run_soft_keyboard(void) {
-    switch ((s8)SoftKeyboard_move((u8 *)gNetSettingsWork + 0x58, gMenuPadHeld[0], (s16)(gMenuPad[0] % 0xFFFF))) {
+    switch ((s8)SoftKeyboard_move((u8 *)gNetSettingsWork + 0x58, gMenuPadHeld[0], (s16)(gMenuPad.pressed % 0xFFFF))) {
     case 0:
         D_0023C228 = 1;
         break;

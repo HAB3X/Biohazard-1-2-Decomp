@@ -131,7 +131,7 @@ extern s16 D_006E6ED0[];
 extern f32 D_006E6D10[];
 /* The condition from the health percentage (D_006E6EE0: the two thresholds) and the status. */
 extern f32 D_006E6EE0[];
-extern u8 D_004948D0[];
+extern u8 gMotionStores[];
 /* Puts item slot in an NPC's hand. */
 extern u8 D_003967D2[][0x3C];
 extern u8 D_003967F8[][0x3C];

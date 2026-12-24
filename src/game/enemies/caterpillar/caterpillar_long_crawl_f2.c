@@ -50,17 +50,17 @@ void Caterpillar_CrawlFarAlongRoute(Thing *t) {
     s32 side;
 
     if (Caterpillar_IsRoomOwner(t) && t->act[2] > 0 && t->timer1 >= 600 / gFrameStep &&
-        D_24B1F4->pos[2] >= 1280.0f) {
+        gCaterpillarTarget->pos[2] >= 1280.0f) {
         yaw = t->rot[1];
         t->rot[1] = 0;
-        if (Enemy_IsInView((Actor *)t, D_24B1F4->pos, 0x1554)) {
+        if (Enemy_IsInView((Actor *)t, gCaterpillarTarget->pos, 0x1554)) {
             if (++s->framesInView >= 30) {
                 t->act[0] = CATERPILLAR_ACT_RUN_MOVE_ACTION_F2;
                 t->act[1] = 5;
                 t->act[2] = 0xFF;
                 t->act[3] = 0;
                 t->rot[1] = yaw;
-                t->goalPosVec = *(Vec3 *)D_24B1F4->pos;
+                t->goalPosVec = *(Vec3 *)gCaterpillarTarget->pos;
                 return;
             }
         }
@@ -94,10 +94,10 @@ void Caterpillar_CrawlFarAlongRoute(Thing *t) {
     case 1:
         D_24B1EC = t->goalPos[0] - t->pos[0];
         D_24B1E8 = t->goalPos[2] - t->pos[2];
-        D_24B1E4 = Math_SafeSqrt(D_24B1EC * D_24B1EC + D_24B1E8 * D_24B1E8);
+        gCaterpillarGoalDistance = Math_SafeSqrt(D_24B1EC * D_24B1EC + D_24B1E8 * D_24B1E8);
         if (--t->timer0 <= 0) {
             t->timer0 = 0;
-            if (D_24B1E4 <= 50.0f) {
+            if (gCaterpillarGoalDistance <= 50.0f) {
                 s->unkD83 = 0;
                 t->node = t->nextNode;
                 t->nextNode = Nav_NeighbourToward(t->goalPos, t->pos, t->node, 0, D_24B1DC, t->rot[1]);
@@ -107,7 +107,7 @@ void Caterpillar_CrawlFarAlongRoute(Thing *t) {
                 }
                 t->tellOthers = 0x44;
                 t->act[2] = 1;
-                t->timer1 = D_249FD0[random_number(1) & 3];
+                t->timer1 = gCaterpillarWaits[random_number(1) & 3];
                 t->timer1 /= gFrameStep;
             }
         }

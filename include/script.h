@@ -4,6 +4,7 @@
 
 #include "common.h"
 #include "ver.h"
+#include "world_state.h"
 
 /* The room script interpreter's state (0x48BE70; the script is r%03d.evb, at Options.script). */
 typedef struct {
@@ -28,12 +29,7 @@ typedef struct {
 
 extern ScriptVM gScript;
 
-/* Per player: timers the script starts (ops 0x05, 0x06). */
-typedef struct {
-    u8 on[4];
-    u8 arg[4];
-    s16 count[4];
-} ScriptTimers;
+/* gScriptTimers: ScriptTimers (world_state.h), File 1's WorldState.timers. */
 
 extern ScriptTimers gScriptTimers[4];
 

@@ -202,7 +202,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `take_material_slot` | Takes the first free material (of 600) and returns its id; 0 when none is free |
 | `release_scene_subsystems` | Resets the sound, options, textures, fades and the rest of the shell's own state |
 | `clr_shell_work` | Clears the game's work when leaving it: the overlays' own (when overlay 2 or 3 is loaded, is_overlay_loaded), textures, packet groups and memory handles, then ... |
-| `clear_two_scene_state_blocks` | Clears the game's state (gGame) and the block at D_0048AC10 |
+| `clear_two_scene_state_blocks` | Clears the game's state (gGame) and the block at gWorldState |
 | `clear_session_byte_3243CD` | Clears the settings byte at offset 0xD |
 | `func_001B69A0` | Left empty in the release (it took arguments) |
 | `set_session_byte_3243CD` | Sets the settings byte at offset 0xD |
@@ -265,9 +265,8 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `alloc_small_arena_bytes` | Takes size bytes from the small bump allocator and returns their address, or 0 when it is full |
 | `CharPads_Clear` | Fills a table with 0xFF bytes |
 | `func_001A85B0` | Returns 1 |
+| `init_new_game_state` | Clears the game state and sets the starting flags of a new game |
 | `allocate_game_system_memory` | Memory for the game's systems: a 5.75 MiB block from the heap, split into named areas |
-
-Drafts that do not match the game yet: `init_new_game_state`.
 
 ### [gamestart.c](gamestart.c)
 
@@ -303,7 +302,7 @@ Drafts that do not match the game yet: `init_new_game_state`.
 | `test_scene_record_in_active_group` | Whether an enemy set of a group's type is in the same area (by the group's table) as us |
 | `clear_model_part_arena` | Gives the game's work memory back, when it is taken |
 
-Drafts that do not match the game yet: `RoomEnemies_CollectKinds`.
+Drafts that do not match the game yet: `EnemyType_SharesModels`, `RoomEnemies_CollectKinds`.
 
 ### [main.c](main.c)
 
@@ -434,10 +433,9 @@ Drafts that do not match the game yet: `RoomEnemies_CollectKinds`.
 | `replace_lobby_room_texture_key` | Loads the lobby picture lobby_r%03d.tm2 of room func_34B0C0(c) into the cache entry after those, replacing what is there |
 | `load_lobby_player_textures` | Loads the pictures of up to four entries of gLobbyPlayerPictureFiles listed in list (-1: none) into the entries after that |
 | `StatusScreen_LoadTextures` | The status screen's textures (the "cockpit") and the room's item pictures |
+| `refresh_spk_spm_resource_tables` | Loads the room's sp and spm speech files into their places in gOptions.speech and binds their tables |
 | `load_named_assets_pair` | Loads two fixed sound banks, into slots 1 and 12 |
 | `load_lobby_sound_bank` | Loads the selected lobby sound bank into slot 12, then starts the reverb effect with the 0x2500 setting |
-
-Drafts that do not match the game yet: `refresh_spk_spm_resource_tables`.
 
 ### [sys.c](sys.c)
 

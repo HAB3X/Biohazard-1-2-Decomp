@@ -34,12 +34,9 @@ void sfx_InitLibWork(void) {
     CFT_Ycc420rgbToArgb8888();
 }
 
-#ifdef NON_MATCHING /* sfx_SearchFreeHn: 9 words off (same length): the game leaves the delay slot of the loop's branch
-   empty; this compiler fills it. Reading the in-use word through a volatile pointer gives the game's code, but CRI's
-   own headers declare such flags plain (cri_adxt_2.h, cri_adxf_2.h) and the other handle searches match without it (the
-   volatile came with the DW4 donor). Also tried (2026-12-23): globals read in the loop, a break then test, a
-   pointer stepped, an index form, used != 1, goto, while; ee-gcc 2.9 builds; -O1/-O3/-Os; -fno-schedule-insns (6 words,
-   but the file's other functions then differ) */
+/* match: the in-use word is `volatile int used` in the handle (cri/sfx_ob.h): the same library
+   declares the identical flag volatile in its player handles (MwsfdPly, cri/mwply_ob.h), where the server thread reads
+   it. God Hand's and DW4's decomps needed a volatile read at the same places; no other function changes with it. */
 /* The first free handle, or 0. */
 // src: DW4 src/cri/sfx.c sfx_SearchFreeHn
 SfxHn *sfx_SearchFreeHn(void) {
@@ -56,7 +53,6 @@ SfxHn *sfx_SearchFreeHn(void) {
     }
     return 0;
 }
-#endif
 
 /* Clears a handle and takes its four conversion tables, 1 KB each, from its work memory. */
 void sfx_InitHn(SfxHn *hn, int work, int wksize) {
@@ -70,10 +66,10 @@ void sfx_InitHn(SfxHn *hn, int work, int wksize) {
     hn->used = 1;
     hn->zoffset = 0;
     hn->tblPtn = 0;
-    hn->tbl[0] = base;
-    hn->tbl[1] = base + 0x400;
-    hn->tbl[2] = base + 0x800;
-    hn->tbl[3] = base + 0xC00;
+    hn->tbl[0] = (void *)base;
+    hn->tbl[1] = (void *)(base + 0x400);
+    hn->tbl[2] = (void *)(base + 0x800);
+    hn->tbl[3] = (void *)(base + 0xC00);
     hn->work = work;
     hn->wksize = wksize;
     hn->f100 = -1;
@@ -84,7 +80,7 @@ void sfx_InitHn(SfxHn *hn, int work, int wksize) {
 // src: DW4 src/cri/sfx.c SFX_SetCnvTable
 void SFX_SetCnvTable(SfxHn *hn, int index, int value) {
     SFXSET_SetTblPtn(hn, 100);
-    hn->tbl[index] = value;
+    hn->tbl[index] = (void *)value;
 }
 
 // src: DW4 src/cri/sfx.c SFX_SetTagInf

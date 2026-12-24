@@ -4,6 +4,7 @@
 
 #include "common.h"
 #include "menus_title_screen_types.h"
+#include "ctrl.h"
 
 void func_00551840(void *w);
 void run_select_state_machineF2(TitleWork *w);
@@ -26,9 +27,8 @@ s32 Movie_GetState(void);
 s32 request_stream_or_prior_transition(s32 a, s32 b, s32 c);
 void configure_stream_channel_level_ramp(s32 a, s32 b, s32 frames);
 extern s32 gMenuPadHeld[];    /* menu controls: held */
-extern s32 gMenuPad[];      /* pressed */
 extern s32 gMenuPadRepeat[];    /* repeating */
-extern u8 D_002F88D1[];
+extern u8 gBootInfoTitleCursor[];
 extern u32 gOptionsWorkMemory[];
 extern u8 gSaveJustLoaded[];
 

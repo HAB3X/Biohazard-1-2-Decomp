@@ -8,6 +8,5 @@
 extern NetDevice Modem_device_list[]; /* the USB modems the game knows, ended by a zero entry */
 extern NetDevice Ether_device_list[]; /* the USB Ethernet adaptors, ended by a zero entry */
 extern u8 Search_sif[0x28];
-extern u8 SifRpcWork_buf[0x40];
 
 #endif

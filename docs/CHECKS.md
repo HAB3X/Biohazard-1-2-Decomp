@@ -70,6 +70,16 @@ already had it. A game does not count as having a function of a file for both ga
 File 1's, that copy is new for File 2. `--add` allows only the lines of the new copy, never File 1's again. A
 NON_MATCHING draft is built into no program, so a function finished from its draft is new too.
 
+### A first draft
+
+The ratchet counts the problems inside NON_MATCHING drafts too. A first draft of a function that had no C before (only
+its assembly) is new work, just as a finished function is, so `--add` takes it: run `--add YOUR_FUNCTION` for it (with
+`land.py --check --add YOUR_FUNCTION`, since a draft leaves no row of the unfinished pages). It allows the draft's
+unnamed fields and addresses, and nothing else. A draft counts as new for a game when that game had no C of that name at
+all before, finished or draft; so File 2's first draft of a function File 1 has finished is new for File 2. A draft that
+was there already is not new, and may not gain problems. When you finish a draft, `--add` allows only what the finished
+code adds: the uses the draft had are in the numbers already.
+
 ### After a rebase
 
 If a rebase conflicts in config/ratchet.tsv and you take hab3x's copy, your branch's `--add` allowances are gone. Run
@@ -100,10 +110,10 @@ addresses or one address two names. On any other file it puts your branch back a
 one by hand. It then makes your branch one commit on `hab3x` with `hab3x`'s ratchet numbers, writes the lists again
 (signs.py, skipped.py --mark, bugs.py --write, todo.py --write, versions.py, drafts.py --known, and game_lines.py and
 name_lines.py --mark when their check fails) and runs `ratchet.py --add` for the functions your branch finishes. It
-finds those from the unfinished pages: what `hab3x` lists and your branch no longer does. Name others with
-`--add NAME ...`. Library functions are left out, as the ratchet leaves library code out. Doing all this on one commit
-avoids the trap in "After a rebase" above. Last, it runs checks.py and says whether anything `hab3x` gained since your
-last clean build touches your files.
+finds those from the unfinished pages: what `hab3x` lists and your branch no longer does. Name others, and every new
+first draft, with `--add NAME ...`. Library functions are left out, as the ratchet leaves library code out. Doing all
+this on one commit avoids the trap in "After a rebase" above. Last, it runs checks.py and says whether anything `hab3x`
+gained since your last clean build touches your files.
 
 **2. `--build`** removes `build/` and builds both games through the slot gate, with the object cache every worktree
 shares (`<workspace>/objcache`; "The object cache" below says why a hit can be trusted) and the build log in your
@@ -190,7 +200,10 @@ names inside `#ifdef VERSION_F2` lines of shared files are renamed by a File 2 r
 its address name (main calling a game function: main links without the game's list) keeps it, and so does a header line
 that could mean either overlay's function: those rows are refused, and nothing is written unless `--apply-rest`. A new
 function or data name goes into its own program's own list. Another overlay's data (`D_` and an address) that a program
-reads by name is renamed there too, and that program's own list gets the new name with the same address. tests/test_rename.py has a test for each rule. After renaming, run
+reads by name is renamed there too, and that program's own list gets the new name with the same address. When the reader is
+main, the entry goes into the list only main reads (File 1: `config/SLPM_654.28/main-overlay-refs.symbol_addrs.txt`),
+never main's own list, which every overlay reads; File 2's main-overlay-refs holds File 1's names, so a File 2 row that
+main reads is refused. tests/test_rename.py has a test for each rule. After renaming, run
 `land.py --check` and build.
 
 ### Publishing from the landing build
@@ -229,7 +242,9 @@ and `config/<ELF>/functions.tsv` gives them the kind `assembly`, so the unfinish
 them out. `never_c` in tools/functions.py decides which: kernel calls, the start code, and the library functions in its
 `HAND_WRITTEN` list, each with its reason (the owner's decision of 2026-12-22: newlib's string and memory functions that
 use the EE's 128-bit instructions, sceSifWriteBackDCache, _copyRefImage and func_00116DBC; then libmpeg's
-`_rix_*`, `_ri0_*` and _copyAddRefImage and CRI's two cftraw_CnvMbRAW8to* converters, which use the same instructions).
+`_rix_*`, `_ri0_*` and _copyAddRefImage and CRI's two cftraw_CnvMbRAW8to* converters, which use the same instructions;
+then libkernl's iGetTimerSystemTime and GetTimerSystemTime, whose shared timer block leaves a `jr $ra` delay slot
+empty, and InitTLB32MB, which keeps a counter in a caller-saved register across calls: the lead's ruling of 2026-12-23).
 memmove uses only 128-bit loads and stores, which ee-gcc can write, so it stays a C target.
 The all-nop entry the split makes at the start of each program (`func_xxxxx040` in the overlays, the first entry of
 `main`) is not a function at all: `padding` in tools/functions.py gives it the kind `padding`, and the lists and counts

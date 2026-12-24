@@ -23,7 +23,7 @@
 #define CHOICE_CURSOR_COLOR 0xC0C00000
 
 /* Draws the cursor rectangle of a two-way choice (yes or no) once, on the left or the right choice; its width comes
-   from a table indexed by the byte D_003065CD[0] (what that byte is is not known).
+   from a table indexed by the byte gOptionsLanguage[0] (what that byte is is not known).
    File 2 only. */
 void draw_choice_cursor(void) {
     Thing *e = (Thing *)gJobHooks[1];
@@ -31,11 +31,11 @@ void draw_choice_cursor(void) {
 
     if (e != NULL && gJobHooks[0] != 0) {
         if (e->timer0 == 0) {
-            width = D_00717E38[D_003065CD[0]][0];
+            width = D_00717E38[gOptionsLanguage[0]][0];
             Prompt_DrawBox(CHOICE_CURSOR_LEFT_X, CHOICE_CURSOR_Y, width,
                                                                         CHOICE_CURSOR_HEIGHT, CHOICE_CURSOR_COLOR);
         } else {
-            width = D_00717E38[D_003065CD[0]][1];
+            width = D_00717E38[gOptionsLanguage[0]][1];
             Prompt_DrawBox(CHOICE_CURSOR_RIGHT_X, CHOICE_CURSOR_Y, width,
                                                                         CHOICE_CURSOR_HEIGHT, CHOICE_CURSOR_COLOR);
         }

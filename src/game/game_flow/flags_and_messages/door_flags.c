@@ -1,8 +1,8 @@
 /* BOTH GAMES | game > game flow > flags and messages > door_flags.c */
 /* The flag words of rooms and doors, what ends a character's interaction with a door, and how much a lock-pick wears
    a lock down (Lockpick_RollProgress).
-   gRoomState[room][col] is one 16-bit word per room and column, with one bit per door or switch number (0 to 15) of
-   the room. What the columns hold, as the code reads them:
+   gWorldState.rooms[room][col] is one 16-bit word per room and column, with one bit per door or switch number (0 to 15)
+   of the room. What the columns hold, as the code reads them:
      0 open (probably)                      3 in use: set at both ends of a door while someone goes through
      1 seen or used (not read here)         4 a switch is on (Switch_PlayByFlag)
      2 locked (Door_SetLockedTold)          5 not known; a set bit stops a lock-pick from wearing the lock down
@@ -12,6 +12,7 @@
    and queues reaction 0x12 (Actor_QueueReaction), which Char_StartReaction (player.c) later runs. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "object.h"
 #include "effect.h"
@@ -52,23 +53,23 @@ typedef struct {
 /* Clears bit `bit` of column `col` of the room's flag words.
    Both games. */
 void FlagWord_Clear(s32 row, s32 bit, s32 col) {
-    gRoomState[row][(u8)col] &= ~(1 << bit);
+    gWorldState.rooms[row][(u8)col] &= ~(1 << bit);
 }
 
 /* Sets bit `bit` of column `col` of the room's flag words.
    Both games. */
 void FlagWord_Set(s32 row, s32 bit, s32 col) {
-    gRoomState[row][(u8)col] |= 1 << bit;
+    gWorldState.rooms[row][(u8)col] |= 1 << bit;
 }
 
 /* Sets (on) or clears door `bit`'s lock bit (column 2) in room `row` and tells the other players.
    Both games. */
 void Door_SetLockedTold(u8 row, u8 bit, s32 on) {
     if (on != 0) {
-        gRoomState[row][2] |= 1 << bit;
+        gWorldState.rooms[row][2] |= 1 << bit;
         Net_SendFlagWord(row, bit, 1, 2);
     } else {
-        gRoomState[row][2] &= ~(1 << bit);
+        gWorldState.rooms[row][2] &= ~(1 << bit);
         Net_SendFlagWord(row, bit, 0, 2);
     }
 }
@@ -152,7 +153,7 @@ void Actor_QueueDoorReaction(DrawObjFull *o) {
         if (D_004747C0[(u8)o->doorId][1] != 0) {
             Actor_QueueReaction(o, 0x12);
         } else {
-            u16 t = gRoomState[gOptionsRoom[0]][0];
+            u16 t = gWorldState.rooms[gOptionsRoom[0]][0];
 
             if ((t & (1 << (u8)o->doorId)) == 0) {
                 Actor_QueueReaction(o, 0x27);
@@ -169,7 +170,7 @@ void Switch_PlayByFlag(u8 room, s32 chan) {
     u16 w;
 
     if ((u8)chan < 0x10) {
-        w = gRoomState[room][4];
+        w = gWorldState.rooms[room][4];
         if (w & (1 << (u8)chan)) {
             if (room == gOptions.room) {
                 D_004747CB[(u8)chan * 0x60] = 0;
@@ -195,9 +196,9 @@ void Door_SetLockedAndBindPose(u8 room, u8 bit, s32 on) {
     s32 slot;
 
     if (on) {
-        gRoomState[room][2] |= 1 << bit;
+        gWorldState.rooms[room][2] |= 1 << bit;
     } else {
-        gRoomState[room][2] &= (u16)~(1 << bit);
+        gWorldState.rooms[room][2] &= (u16)~(1 << bit);
     }
     if (room == gOptions.room) {
         z = Zone_FindDoor(bit);

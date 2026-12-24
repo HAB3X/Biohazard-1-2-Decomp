@@ -4,6 +4,7 @@
    cycles through. */
 
 #include "common.h"
+#include "world_state.h"
 #include "files_background.h"
 #include "thing.h"
 #include "object.h"
@@ -26,7 +27,7 @@
 #include "menus_collection_decls.h"
 #include "inventory_map_and_files_f1_decls.h"
 
-extern u8 D_003065D5[16];
+extern u8 gOptionsVramKind[16];
 extern u8 gMapScreen[];
 
 
@@ -64,7 +65,7 @@ s32 load_menu_icon_images(void) {
     s32 buf;
 
     Movie_SetFullScreenVram();
-    if (D_003065D5[0] != 1) {
+    if (gOptionsVramKind[0] != 1) {
         return 0;
     }
     if (D_00306620[0] == 0) {
@@ -75,11 +76,11 @@ s32 load_menu_icon_images(void) {
     if (D_0048C00C[0] == 0) {
         gfx_decode_image_dispatch(D_0070D9E0, (void *)buf, 1, 0);
     }
-    buf = setup_image_packet_buffers(0, buf, 0x28, D_003065E6[0]);
+    buf = setup_image_packet_buffers(0, buf, 0x28, gOptionsVramBlock[0]);
     if (D_0048C00C[0] == 0) {
         gfx_decode_image_dispatch(D_0070DA10, (void *)buf, 1, 0);
     }
-    setup_file_image_packet_buffers(0, buf, 1, D_003065E6[0] + 0x600);
+    setup_file_image_packet_buffers(0, buf, 1, gOptionsVramBlock[0] + 0x600);
     D_0048C00C[0] = 1;
     return load_files_screen_data();
 }
@@ -361,7 +362,7 @@ void set_window_text_en(TextWindow *window, char *id) {
     char *eol;
 
     String_CopyInverted(id, text);
-    if (gEventFlagOwners[D_00360010[0]] == gGamePlayerNo[0] + 1) {
+    if (gWorldState.flagOwner[D_00360010[0]] == gGamePlayerNo[0] + 1) {
         strcpy(line, text);
         eol = strchr(line, 0xA);
         if (eol != NULL) {

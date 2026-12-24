@@ -5,6 +5,7 @@
 
 #include "common.h"
 #include "room_puzzle_jobs_f1.h"
+#include "world_state.h"
 
 /* Hides a room model, given by its number in the room, or shows it.
    File 1 only. */
@@ -75,7 +76,7 @@ void Job_RunThreePieces(PiecesJob *j) {
             SHOW_MODEL(3);
             request_bank2_sound_remapped(0, 0xB0);
             EvFlag_PutAsOurs(0xA5, 1);
-            if (D_0048AC18[0] & 0x40000) {
+            if (gWorldState.flags[2] & 0x40000) {
                 placed++;
             }
         }
@@ -87,7 +88,7 @@ void Job_RunThreePieces(PiecesJob *j) {
             SHOW_MODEL(2);
             request_bank2_sound_remapped(0, 0xB0);
             EvFlag_PutAsOurs(0xA6, 1);
-            if (D_0048AC18[0] & 0x80000) {
+            if (gWorldState.flags[2] & 0x80000) {
                 placed++;
             }
         }
@@ -99,7 +100,7 @@ void Job_RunThreePieces(PiecesJob *j) {
             SHOW_MODEL(1);
             request_bank2_sound_remapped(0, 0xB0);
             EvFlag_PutAsOurs(0xA7, 1);
-            if (D_0048AC18[0] & 0x100000) {
+            if (gWorldState.flags[2] & 0x100000) {
                 placed++;
             }
         }
@@ -239,7 +240,7 @@ void Job_RunDialPuzzle(DialJob *j) {
         }
     }
     /* match: event flag 0x87, but read as a word of the scene data, or its word is kept for case 1 */
-    if ((D_0048AC10[0x64] & 0x80) && !(D_0048AC18[0] & 0x80)) {
+    if ((gWorldState.flags[0x64] & 0x80) && !(gWorldState.flags[2] & 0x80)) {
         if (j->step < 4) {
             j->step = 14;
         } else {
@@ -327,12 +328,12 @@ void Job_RunDialPuzzle(DialJob *j) {
             }
             break;
         }
-        if (gMenuPad[0] & 4) {
+        if ((*(u32 *)&gMenuPad) & 4) {
             if (--w->at >= 12) {
                 w->at = 11;
             }
             request_bank2_sound_remapped(0, 0xA9);
-        } else if (gMenuPad[0] & 8) {
+        } else if ((*(u32 *)&gMenuPad) & 8) {
             if (++w->at >= 12) {
                 w->at = 0;
             }

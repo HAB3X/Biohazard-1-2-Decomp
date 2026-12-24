@@ -12,6 +12,6 @@ extern u8 D_0064C608[], D_0064C60A[];
 extern u16 D_0064C696[], D_0064C69A[];
 extern u32 f2_D_00671A20[], f2_D_00671A24[];
 typedef struct { f32 f0, f1, f2; } F2DlRow;
-extern F2DlRow f2_D_005FF660[];
+extern F2DlRow gDownloadFiles[];
 
 #endif

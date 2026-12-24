@@ -3,6 +3,7 @@
    versions have another layout. */
 
 #include "common.h"
+#include "world_state.h"
 #include "uiscreen.h"
 #include "options.h"
 #include "enemy.h"
@@ -23,7 +24,6 @@
 
 #define LIST ((ListView *)gUiScreen)
 
-extern u16 D_0048BE02[];
 extern FileListMenu gMenu;
 extern s8 D_00720BA4[];
 extern u8 *D_0023BFB4;
@@ -467,7 +467,7 @@ void draw_special_item_list_page(void) {
     if (gMenu.step == 3) {
         id = LIST->row + LIST->scroll;
         if (disabled_feature_query_zero(0x5B) == 0) {
-            id = D_0048BE02[id];
+            id = gWorldState.files[id];
         }
         set_font_square_size(0x14);
         set_active_font_packed_rgba(0x80808080);
@@ -491,7 +491,7 @@ void draw_special_item_list_page(void) {
                 if (disabled_feature_query_zero(0x5B) != 0) {
                     draw_text_at_cursor((char *)SpecialItem_CopyName(i));
                 } else {
-                    draw_text_at_cursor((char *)SpecialItem_CopyName(((GameFlags *)&D_0048AC10)->files[i]));
+                    draw_text_at_cursor((char *)SpecialItem_CopyName(gWorldState.files[i]));
                 }
                 if (k == LIST->row) {
                     for (j = 0; j < 3; j++) {

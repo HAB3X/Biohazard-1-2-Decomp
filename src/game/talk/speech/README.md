@@ -73,7 +73,7 @@ Drafts that do not match the game yet: `Speech_Update`.
 | Function | What it does |
 |---|---|
 | `Identity_S32` | Returns its argument unchanged |
-| `Script_LookupRoomTalkByte` | Reads the current room's entry of a table in the room script: Options.script + 0x60 holds offsets to rows, ending in -1, and the byte at 0x490105 picks the row |
+| `Script_LookupRoomTalkByte` | Reads the current room's entry of a table in the room script: Options.script + 0x60 holds offsets to rows, ending in -1, and WorldState.speechRow picks the row |
 | `Talk_ResetAll` | Resets the talk state: clears the talk table, the auxiliary record pool, marks the 32 speech history keys and the 1000 pool slots unused, zeroes both counters ... |
 | `Talk_ResetKeepTable` | Resets the talk state: clears the auxiliary record pool, marks the 32 speech history keys and the 1000 pool slots unused, zeroes both counters and clears the ... |
 | `Talk_PickReactionSound` | Picks a random id for the actor: one of six when it carries the value at 0xBC8, one of three when the third argument is a real value, otherwise the table entry ... |
