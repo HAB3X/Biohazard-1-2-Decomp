@@ -169,16 +169,24 @@ inline s32 EnemyType_SharesModels(u32 type) {
 
 /* The enemy kinds (and their models) the room's enemy sets have now, for the two enemy groups:
    the lists before are kept in prev*, and D_0023BD84/5 say the group's table changed.
-   Draft, 306 of 308 words: the original has the two groups written out one after the other, and the type test as an
-   inline helper returning 0 or 1 (the original's sltu); 12 instruction kinds off (the original reads gOptions.room
-   again before the enemy loop). The one-loop form over both groups was 197 words.
+   Draft, 308 of 308 words, 238 aligned differences, 4 instruction kinds off (was 13): the original has the two groups
+   written out one after the other, and the type test as an inline helper returning 0 or 1 (the original's sltu).
+   fb-main3 (2026-12-24), from the original's three reads of the room number:
+   - the first is kept as `id` for the whole function: the second group's area pointer is the first group's
+     `gWorldState + id * 2` plus 0xCA0, so id is NOT set again for the second group;
+   - the enemy loops compare with a second view of the same word (gOptionsRoom[0], the name other matched files use):
+     the original reads it again before the first loop and keeps that value, where one view gives no second read;
+   - the second group's `cur` is indexed by that second view (the original masks the kept value: `andi`).
+   Left: registers only (the original has nk in $s0 and the hoisted room and count in $a0 and $v1; here cur takes $s0
+   and they take $t6 and $t5), and where three address halves are put. A declaration climb gave 245 -> 238.
+   One-loop form over both groups: 197 words.
    File 1 only. */
 void RoomEnemies_CollectKinds(void) {
-    u16 id;
-    u16 cur;
-    EnemySet *e;
     s32 nk;
     s32 nm;
+    u16 id;
+    EnemySet *e;
+    u16 cur;
     s32 i;
     s32 j;
     s32 found;
@@ -205,7 +213,7 @@ void RoomEnemies_CollectKinds(void) {
         if (gWorldState.area[2][e->room] != *area) {
             continue;
         }
-        if (e->always == 0 && e->room != gOptions.room) {
+        if (e->always == 0 && e->room != gOptionsRoom[0]) {
             continue;
         }
         if (!BIT(gWorldState.setFlags, e->flag)) {
@@ -239,8 +247,7 @@ void RoomEnemies_CollectKinds(void) {
         }
     }
     gWorldState.prevArea[0] = cur;
-    id = gOptions.room;
-    cur = gWorldState.area[3][id];
+    cur = gWorldState.area[3][gOptionsRoom[0]];
     if (cur != gWorldState.prevArea[1]) {
         D_0023BD85 = 1;
     }
@@ -260,7 +267,7 @@ void RoomEnemies_CollectKinds(void) {
         if (gWorldState.area[3][e->room] != *area) {
             continue;
         }
-        if (e->always == 0 && e->room != gOptions.room) {
+        if (e->always == 0 && e->room != gOptionsRoom[0]) {
             continue;
         }
         if (!BIT(gWorldState.setFlags, e->flag)) {

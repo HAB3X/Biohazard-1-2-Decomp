@@ -628,7 +628,20 @@ void load_body_part_bone_ids(Slot1468 *m, void *motion, s32 kind) {
    types with casts, an s32 or u16 copy of r for the indexes, k = r as that copy, start set in the for's init, the
    start pointer dropped (first[r] in the loop), level 3.
    Earlier: level 4 (the original keeps r's masked copy in a saved register across the calls); world/pose used
-   directly 53; the sibling load_object_model_skeletons' loop forms 47; pos not a local 84. */
+   directly 53; the sibling load_object_model_skeletons' loop forms 47; pos not a local 84.
+   fb-main3 (2026-12-24), what the one difference is: the compiler finds &first[r] inside the first bone loop's read
+   of first[r] and makes `start` there. Shown by taking that read away (j from another table): the rest then comes out
+   as the original (start in $s6 made after flCalcTransSI, its r * 2 shared with pos's r * 3, count in $s7, k in $s0).
+   So the original's first loop read first[r] in a form the compiler does not see as start's address. Not found:
+   - 14 spellings of the read and of start (pointer sums, casts of first, &first[0], number sums, (s32)/(u32) index):
+     all joined (22) or longer. `(u16 *)first` on one side stops the join but keeps r * 2 in a saved register (69).
+   - `&first[(u16)r]` for start: the registers are the original's, but r is masked again and r * 2 is not shared (15).
+   - no start pointer (first[r] in the second loop): 17, the compiler's own address takes $s7 and count $s6; with
+     `count = &D_00470090.count[(u16)r]` in the for's first part 9, with the same extra mask. A declared end pointer
+     18-25. The second loop's count pointer set inside the loop, or count through the table each time: 20-27.
+   - the first loop as an inline helper taking values or the table: still joined (32-88). A first[N][1] table or a
+     one-member struct: the bound becomes start + 2 (45-47). The nine optimiser pragmas at level 4: 22 or 26.
+   On the permuter farm from the 17 form as door_f1_fbmain3. */
 #pragma push
 /* match: level 4 is this draft's closest */
 #pragma optimization_level 4

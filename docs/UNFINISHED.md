@@ -1,6 +1,6 @@
 # What is left to do
 
-**1,423 functions are unfinished: 374 in File 1 and 1,049 in File 2.** 280 of them have C to start from: a draft, or the other game's version. A function both games use counts once for each.
+**1,422 functions are unfinished: 374 in File 1 and 1,048 in File 2.** 279 of them have C to start from: a draft, or the other game's version. A function both games use counts once for each.
 
 **The game's own code is open to everyone.** Pick anything below, open an issue that names it so that nobody does it
 twice, and follow [Decompiling a function](DECOMPILING.md).
@@ -17,7 +17,7 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Program | Left in File 1 | Left in File 2 |
 |---|---|---|
 | GAME.BIN (`game`) | 361 of 4,558 | 1,034 of 5,253 |
-| the main executable (`main`) | 7 of 5,171 | 7 of 5,264 |
+| the main executable (`main`) | 7 of 5,171 | 6 of 5,264 |
 | NETWK.BIN (`netwk`) | 0 of 2,385 | 0 of 2,395 |
 | DEMO.BIN (`demo`) | 1 of 171 | 3 of 311 |
 | SINGLE.BIN (`single`) | 0 of 328 | 0 of 347 |
@@ -48,7 +48,7 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Engine: drawing | [2](unfinished/file1.md#engine-drawing) | [2](unfinished/file2.md#engine-drawing) | 4 | 183 | 70% |
 | Engine: models and animation | [1](unfinished/file1.md#engine-models-and-animation) | [1](unfinished/file2.md#engine-models-and-animation) | 2 | 289 | 71% |
 | Engine: movies | [1](unfinished/file1.md#engine-movies) | [1](unfinished/file2.md#engine-movies) | 2 | 51 | 35% |
-| Engine: not sorted yet | 0 | [2](unfinished/file2.md#engine-not-sorted-yet) | 2 | 196 | 41% |
+| Engine: not sorted yet | 0 | [1](unfinished/file2.md#engine-not-sorted-yet) | 1 | 197 | 41% |
 | Engine: starting up | [1](unfinished/file1.md#engine-starting-up) | 0 | 1 | 331 | 54% |
 | Menus: character select | [1](unfinished/file1.md#menus-character-select) | 0 | 1 | 26 | 15% |
 | Menus: collection | 0 | [3](unfinished/file2.md#menus-collection) | 3 | 279 | 32% |
@@ -62,7 +62,7 @@ to understand the game.
 
 A shared function that both games build counts once under *Finished C*.
 
-Over the whole game: 6,199 of the games' own 12,228 finished functions are readable (50.7%).
+Over the whole game: 6,199 of the games' own 12,229 finished functions are readable (50.7%).
 
 To search this list on your own computer, without a disc: `python3 -I tools/todo.py enemies`.
 

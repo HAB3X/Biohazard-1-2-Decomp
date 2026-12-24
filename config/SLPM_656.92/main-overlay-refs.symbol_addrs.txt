@@ -178,3 +178,6 @@ gTalkWork = 0x0075FAC0;            // game overlay bss (the talk work)
 lookup_scene_auxiliary_resource_index = 0x00692860; // type:func
 reset_scene_auxiliary_work_pools = 0x00692B90; // type:func
 bind_actor_or_common_spk_subtables = 0x006927D0; // type:func
+// f2_func_001B2B50 (main) reads the game overlay's enemy sets and calls its type test
+gEnemySets = 0x00760630;
+Enemy_IsTypeAllowed = 0x0057E6D0;

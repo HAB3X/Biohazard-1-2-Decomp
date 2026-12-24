@@ -78,6 +78,7 @@ Drafts that do not match the game yet: `func_003512D0`.
 | `set_starting_flag_bits` | Sets the flag bits listed in three byte lists |
 | `pad0_is_dualshock2` | Whether pad 0 is a DualShock 2 (analog with pressure: flags 0x73) |
 | `func_001B2A80` | Forgets the area each enemy group's kinds were collected for and the first two models, and fills gRoomEnemyKinds with 0xFF |
+| `f2_func_001B2B50` | Collects the enemy kinds and models one enemy group of the room's enemy sets has now |
 | `func_001B2B20` | File 2's RoomEnemies_CollectKinds: the enemy kinds and models the room's enemy sets use, for each of the three enemy groups |
 | `free_image_buffer` | Frees the image buffer, if there is one |
 | `set_text_no_shadow` | Turns the shadow of the current draw list's text off (nonzero) or on |
@@ -97,8 +98,6 @@ Drafts that do not match the game yet: `func_003512D0`.
 | `get_session_status_code` | Returns the session's error or status code, offset by 0x64 when the second code is set, or 0 when neither is set |
 | `CngExitSession_online` | Shuts the online network library down |
 | `run_movie_step_if_mode_one` | Runs a movie step when the movie mode is 1 |
-
-Drafts that do not match the game yet: `f2_func_001B2B50`.
 
 ### [own2_f2.c](own2_f2.c)
 

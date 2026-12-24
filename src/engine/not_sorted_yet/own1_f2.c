@@ -156,27 +156,19 @@ void func_001B2A80(void) {
     memset(&gRoomEnemyKinds, 0xFF, 0x600);
 }
 
-#ifdef NON_MATCHING
 /* The enemy kinds (and their models) group `group` (1 to 3) of the room's enemy sets has now: File 2's
-   RoomEnemies_CollectKinds runs this for each group. The lists before are kept in prevKinds and prevModels.
-   Draft (ng-main; File 2's WorldState layout by layouts2), 200 of 203 words, 93 aligned off: the original keeps the
-   prevArea pointer and the area row in fp and s7 and spills the type pointer to the stack. (With Enemy_IsTypeAllowed
-   as s8, not its definition's s32, 202; through a view with prevArea[4] from 0xDAC indexed by group, 203.) The two ways
-   the area table is reached (its own address for this room's area, the world state's for the sets' rooms) are the
-   original's.
-   75 at level 4 (93 at level 3; a declaration climb: no better).
-   27 (nm-5): Enemy_IsTypeAllowed returns s8 (every caller sign-extends or masks its result as a byte, and its
-   definition matches as s8); then a climb (nk, nm before e: 38); the group's type read through a pointer set just
-   before the enemy loop (`type = &gWorldState.type[g];` the original spills the whole address: 31); the area of
-   this room through a pointer in the model search (`area = &...area[group][gOptions.room];` the original keeps the
-   whole address in a3 for the loop and the store after it: 27). Left: the first lines (the original keeps group in
-   a0 and works out the prevArea address before g; here group is copied to a1), and gEnemySets' low half in the loop
-   set-up's delay slot. Tried: the first test's sides swapped, g assigned as a statement (before or after the first
-   if), g declared last, a prevArea pointer (40), the loop's init as `e = gEnemySets, i = 0` or before the loop,
-   the type pointer set at its declaration (54) or before nk/nm (35), the optimiser switches (27).
+   RoomEnemies_CollectKinds runs this for each group. The lists before are kept in prevKinds and prevModels, and
+   D_0024AF3C says the group's area changed.
+   match: (1) the room's area goes through the local `cur` before the test (File 1's RoomEnemies_CollectKinds has the
+   same local): the compiler then makes the previous-area address before the area row's, and masks group in $a0;
+   written inside the test, the row comes first and group is copied to $a1. (2) The enemy loop's first part sets e,
+   then i, then the pointer to the group's type: the pointer is the last value made before the loop and is the one
+   kept on the stack. (3) The area table is reached two ways, as the original does: by its own name D_00490810 for
+   this room's area at the top and the end, and through gWorldState for the sets' rooms in the loop. (4) The area
+   of this room through a pointer in the model search. (5) Enemy_IsTypeAllowed returns s8.
    File 2 only. */
 #pragma push
-/* match: level 4 is this draft's closest */
+/* match: level 4 (level 3 keeps group's row address out of a saved register: 46 words differ) */
 #pragma optimization_level 4
 /* Collects the enemy kinds and models one enemy group of the room's enemy sets has now.
    File 2 only. */
@@ -188,10 +180,12 @@ void f2_func_001B2B50(u8 group) {
     s32 i;
     s32 j;
     s32 found;
-    u16 *type;
     u16 *area;
+    u16 cur;
+    u16 *type;
 
-    if (D_00490810[group][gOptions.room] != gWorldState.prevArea[group - 1]) {
+    cur = D_00490810[group][gOptions.room];
+    if (cur != gWorldState.prevArea[group - 1]) {
         D_0024AF3C[g] = 1;
     }
     for (i = 0; i < 32; i++) {
@@ -202,8 +196,7 @@ void f2_func_001B2B50(u8 group) {
     }
     nk = 0;
     nm = 0;
-    type = &gWorldState.type[g];
-    for (i = 0, e = gEnemySets; i < gGame.enemySetCount; i++, e++) {
+    for (e = gEnemySets, i = 0, type = &gWorldState.type[g]; i < gGame.enemySetCount; i++, e++) {
         if (Enemy_IsTypeAllowed(e->type) == 0 || e->type != *type) {
             continue;
         }
@@ -247,10 +240,9 @@ void f2_func_001B2B50(u8 group) {
     gWorldState.prevArea[group - 1] = D_00490810[group][gOptions.room];
 }
 #pragma pop
-#endif
 
 /* File 2's RoomEnemies_CollectKinds: the enemy kinds and models the room's enemy sets use, for each of the three
-   enemy groups. f2_func_001B2B50 (a draft) does one group.
+   enemy groups. f2_func_001B2B50 does one group.
    File 2 only. */
 void func_001B2B20(void) {
     f2_func_001B2B50(1);
