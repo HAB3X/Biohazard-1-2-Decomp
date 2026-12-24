@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -g
 /* FILE 2 ONLY | libraries > cri > files > func_0016BEC8_f2.c */
-/* CRI CVFS file system: choosing a device's volume. */
+/* CRI CVFS file system: choosing a device's volume.
+   Games: File 2 only. Versions: Japanese. */
 #include "http/types_5.h"
 
 typedef struct {
@@ -17,7 +18,9 @@ CvFsDev *getDevice(const char *devname);
 void *memset(void *dst, s32 value, u32 size);
 
 /* Makes a volume the current one of a device: the device's function gets its image handle with command 1. Returns that
-   function's result, or -1. */
+   function's result, or -1.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: PES6 src/middleware/cri/cri_cvfs/func_0016BEC8.c func_0016BEC8
 s32 cvFsSetCurVolume(const char *devname, void *image) {
     s32 arg[5];

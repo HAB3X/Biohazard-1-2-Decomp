@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sftim_scan4.c */
 /* CRI Sofdec clock: the vertical blank, the application's clocks and where the video starts.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sftim.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sftim.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/uty.h"
 
@@ -10,7 +11,9 @@ void sftim_HnVbIn(SfdPly *hn);
 extern int D_00211750;
 extern int D_00211754;
 
-/* Counts a vertical blank and moves every handle's clock on. */
+/* Counts a vertical blank and moves every handle's clock on.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_VbIn
 void SFTIM_VbIn(void) {
     SfdTimLib *lib = &sfd_lib.tim;
@@ -24,7 +27,9 @@ void SFTIM_VbIn(void) {
     }
 }
 
-/* Takes a function of the caller's as the clock (condition 15 is 4 from then on, also for no function). */
+/* Takes a function of the caller's as the clock (condition 15 is 4 from then on, also for no function).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFD_SetUsrTimeFn
 int SFD_SetUsrTimeFn(void *sfd, SfdTimeFn fn) {
     SfdPly *hn = sfd;
@@ -37,7 +42,9 @@ int SFD_SetUsrTimeFn(void *sfd, SfdTimeFn fn) {
 }
 
 /* Where the video starts, in samples at rate: the time of the first picture to show or else of the last picture
-   skipped before it; -1 when neither is known. *useOfs says whether it was the first. */
+   skipped before it; -1 when neither is known. *useOfs says whether it was the first.
+   Games: Both games.
+   Versions: Japanese. */
 int Sofdec_video_position_in_audio_rate(SfdTim *tim, int rate,
                                                                                    int *useOfs) {
     SfdTimeRec *ofs = &tim->vofst;
@@ -63,7 +70,9 @@ int Sofdec_video_position_in_audio_rate(SfdTim *tim, int rate,
     return r;
 }
 
-/* Takes the application's clock (conditions 15 and 71), or goes back to the sound as the clock when there is none. */
+/* Takes the application's clock (conditions 15 and 71), or goes back to the sound as the clock when there is none.
+   Games: Both games.
+   Versions: Japanese. */
 int SFD_SetExtClockFn(void *sfd, SfdExtClockFn get) {
     SfdPly *hn = sfd;
     SfdTim *tim;
@@ -84,7 +93,9 @@ int SFD_SetExtClockFn(void *sfd, SfdExtClockFn get) {
     return 0;
 }
 
-/* Turns a time code without dropped frame numbers into a time in 1/1000 frames, at rate frames per 1000 seconds. */
+/* Turns a time code without dropped frame numbers into a time in 1/1000 frames, at rate frames per 1000 seconds.
+   Games: Both games.
+   Versions: Japanese. */
 void sftim_Tc2TimeN(unsigned int rate, SfdTimeCode *tc, int *ticks, int *out_rate) {
     int hours = tc->hour * rate;
     int minutes = tc->minute * rate;

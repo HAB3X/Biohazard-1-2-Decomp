@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > rcom_extra_plain_b2_f2.c */
 /* insdnas: functions of the RSA RCOM library that the library list does not link. The bodies are the library's own;
-   the #defines below stand for this overlay's names. */
+   the #defines below stand for this overlay's names.
+   Games: File 2 only. Versions: Japanese. */
 
 #define A_RC6Encrypt_20 func_006C51C0
 

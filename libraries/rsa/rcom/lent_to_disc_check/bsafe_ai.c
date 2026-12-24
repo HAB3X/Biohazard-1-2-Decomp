@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > bsafe_ai.c */
-/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai.c). */
+/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai.c).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai.c
 /*
@@ -125,7 +126,9 @@ static int AITFeedbackCipherAddInfo(void *key, BsafeAlgorithmObj *algorithm,
     return B_InfoCacheAddInfo(&algorithm->cache, key, info);
 }
 
-/* Builds the AHFeedbackCipher from the entry the AddInfo above stored under key. */
+/* Builds the AHFeedbackCipher from the entry the AddInfo above stored under key.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 static int AIFeedbackCipherNewHandler(void *key, BsafeAlgorithmObj *algorithm)
 {
     FeedbackCipherInfo *info;

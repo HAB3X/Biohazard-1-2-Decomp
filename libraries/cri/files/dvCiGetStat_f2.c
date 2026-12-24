@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > files > dvCiGetStat_f2.c */
 /* CRI DVCI disc files: a file's state.
-   From a matched decomp.me scratch (decomp.me/scratch/4AwyM). */
+   From a matched decomp.me scratch (decomp.me/scratch/4AwyM).
+   Games: File 2 only. Versions: Japanese. */
 #define htCiGetStat dvCiGetStat
 #define htci_call_errfn dvci_call_errfn
 #define NULL	((void *)0)
@@ -51,7 +52,9 @@ extern char D_0021E868[];
 
 void htci_call_errfn(void *obj, const char *msg);
 
-/* The state of a file's read. Idle, after an error report, when the handle is NULL. */
+/* The state of a file's read. Idle, after an error report, when the handle is NULL.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME 4AwyM.c htCiGetStat
 CVE_FS_ST htCiGetStat(void *obj) {
     DVG_CI htci;

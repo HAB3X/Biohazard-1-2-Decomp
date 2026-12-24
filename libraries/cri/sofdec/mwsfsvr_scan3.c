@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsfsvr_scan3.c */
 /* CRI Sofdec server: one run over all players.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsvr.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsvr.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
@@ -11,7 +12,9 @@ void mwsfsvr_ExecCbFnDecSvrTop(void);
 void mwsfsvr_ExecCbFnDecSvrEnd(void);
 
 /* One run of the server: every player's step, between the two registered functions. Nothing when a run is already going
-   on. Returns whether Sofdec has more to do. */
+   on. Returns whether Sofdec has more to do.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVR_DecodeServer
 int MWSFSVR_DecodeServer(void *obj) {
     MwsfdWork *work;

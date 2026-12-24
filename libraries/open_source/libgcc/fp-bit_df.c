@@ -4,7 +4,8 @@
    ee-gcc 2.96 and the flags on line 1 it gives the game's bytes for dpcmp (double). FINE_GRAINED_LIBRARIES and
    the L_ defines (GCC's own way of building one routine at a time) pick those routines; the others are
    built from other C or are still assembly. The only change to the file is nan () (see there).
-   GPL with GCC's runtime exception: the file's licence notice follows, unchanged. */
+   GPL with GCC's runtime exception: the file's licence notice follows, unchanged.
+   Games: Both games. Versions: Japanese. */
 
 /* This is a software floating point library which can be used instead of
    the floating point routines in libgcc1.c for targets without hardware
@@ -634,12 +635,12 @@ unpack_d (FLO_union_type * src, fp_number_type * dst)
       /* Huge exponent*/
       if (fraction == 0)
 	{
-	  /* Attached to a zero fraction - means infinity */
+	  /* Attached to a zero fraction - this is infinity */
 	  dst->class = CLASS_INFINITY;
 	}
       else
 	{
-	  /* Non zero fraction, means nan */
+	  /* Non zero fraction, this is nan */
 	  if (fraction & QUIET_NAN)
 	    {
 	      dst->class = CLASS_QNAN;

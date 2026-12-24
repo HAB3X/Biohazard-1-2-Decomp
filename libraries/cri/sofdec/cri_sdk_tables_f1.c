@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > cri > sofdec > cri_sdk_tables_f1.c */
-/* CRI/Sony/newlib runtime data and diagnostic string tables. */
+/* CRI/Sony/newlib runtime data and diagnostic string tables.
+   Games: File 1 only. Versions: Japanese. */
 // src: BEHAVIOUR CRI/Sony/newlib SDK runtime tables and strings
 
 extern unsigned int AdxGainDataMax[];

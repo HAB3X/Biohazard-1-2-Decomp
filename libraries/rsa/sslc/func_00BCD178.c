@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    SSL_library_init: resets the feature flags, registers the algorithms and certificate provider, starts the big
    number library, makes the SHA-1 generator the default and enables time.
-   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCD178.c. */
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCD178.c.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "http/m2c.h"
 

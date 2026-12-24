@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #ifdef VERSION_F2   /* File 2's names for these */
 #define D_002231B0 f2_D_00229DB0
@@ -84,7 +85,9 @@ typedef struct SudVersion {
 } SudVersion;
 
 /* Whether the header's interlace tag (offset 20) reads as set. A header whose version bytes equal D_002231F0 has no
-   tag, which gives 0. The version is copied as a pair, as the original does (a struct copy, not two byte moves). */
+   tag, which gives 0. The version is copied as a pair, as the original does (a struct copy, not two byte moves).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sud.c SUD_AnalyTypeInterlace
 int SUD_AnalyTypeInterlace(char *header, int size) {
     SudVersion ver;

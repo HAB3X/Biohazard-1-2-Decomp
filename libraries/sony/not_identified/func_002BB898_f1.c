@@ -8,7 +8,9 @@
 typedef struct { int a; int pad[6]; } EB898;
 extern EB898 D_0026DDC8[];
 
-/* Returns whether a socket entry is in use. */
+/* Returns whether a socket entry is in use.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/test_libmc2_handle_has_device_record.c test_libmc2_handle_has_device_record
 int test_libmc2_handle_has_device_record(unsigned int i) {
     if (i >= 2)

@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "libc/newlib_mallocr.h"
 #define RARG struct _reent *reent_ptr,
@@ -13,6 +14,10 @@
 #define malloc_getpagesize 4096
 #define check_chunk(P)
 
+/* Gives unused memory at the top of the heap back to the system, when there is more than a page of it. Out: 1 when
+   memory was given back.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/freer.c _malloc_trim_r
 int _malloc_trim_r(RARG size_t pad)  {
   long  top_size;        /* Amount of top-most memory */

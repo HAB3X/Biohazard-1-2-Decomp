@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    contract: the hash table's shrink step: merges the last bucket back into its split partner, halving the array when
    a round ends.
-   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB65E8.c. */
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB65E8.c.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 typedef unsigned int size_t;
 

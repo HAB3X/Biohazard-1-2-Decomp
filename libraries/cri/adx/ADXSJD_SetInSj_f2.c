@@ -28,7 +28,9 @@ typedef ADXSJD_OBJ *ADXSJD;
 void ADXB_SetAhxInSj(ADXB adxb, SJ sj);
 void ADXB_SetAc3InSj(ADXB adxb, SJ sj);
 
-/* Sets the decoder's input stream joint and tells the AHX and AC-3 decoders about it. */
+/* Sets the decoder's input stream joint and tells the AHX and AC-3 decoders about it.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME Pt3cn.c ADXSJD_SetInSj
 void ADXSJD_SetInSj(ADXSJD sjd, SJ sj)  {
     sjd->unk8 = sj;

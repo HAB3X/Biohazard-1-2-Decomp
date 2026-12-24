@@ -12,7 +12,9 @@ typedef struct ps2rna_obj *PS2RNA;
 void PS2RNA_SetPlaySw(PS2RNA rna, Sint32 sw);
 void PS2RNA_SetTransSw(PS2RNA rna, Sint32 sw);
 
-/* Stops the sound output: first the transfer to the IOP, then the playing. */
+/* Stops the sound output: first the transfer to the IOP, then the playing.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME 9gKuN.c PS2RNA_Stop
 void PS2RNA_Stop(PS2RNA rna)  {
     PS2RNA_SetTransSw(rna, 0);

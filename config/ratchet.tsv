@@ -234,7 +234,7 @@ src/online/lobby/keyboard:f2	0	0	0	0	0	5	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 src/online/lobby/menus	0	0	0	134	430	455	0	0	0	109	0	2	0	0	131	5	0	0	0	0
 src/online/lobby/menus:f1	0	0	0	5	89	67	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 src/online/lobby/menus:f2	0	0	0	1	178	109	0	0	0	12	0	1	0	0	17	0	0	0	0	0
-src/online/lobby/network_settings	0	0	0	13	772	435	0	0	0	20	0	0	0	0	31	0	0	0	0	0
+src/online/lobby/network_settings	0	0	0	13	730	430	0	0	0	20	0	0	0	0	31	0	0	0	0	0
 src/online/lobby/network_settings:f1	0	0	0	0	0	10	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 src/online/lobby/network_settings:f2	0	0	0	0	16	24	0	0	0	1	0	0	0	0	1	0	0	0	0	0
 src/online/lobby/rooms_and_floors	0	0	0	103	453	560	0	0	0	32	0	0	0	0	33	1	0	0	0	0

@@ -3,7 +3,8 @@
 /* netdnas: feeds base64 text into a streaming decoder, which collects it in lines of up to 64 characters and decodes
    each full line. Returns -1 for bad input, 0 at the end of the data, 1 when more is expected; *outl is the number of
    bytes written. RCOM 1.1.0, the crypto library under the overlay's SSL-C.
-   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB2E68.c. */
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB2E68.c.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define D_00756058 f2_D_00741E58

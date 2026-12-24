@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxf_0_ADXF_ReadSj32.c */
 /* CRI ADXF: reading into a stream joint.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxf.h"
 #include "cri/adxstm.h"
 #include "cri/adxerrs.h"
@@ -36,7 +37,9 @@ const char D_0021BBC8[] = "E9040813:'sj'is NULL.(ADXF_ReadSj32)";
 int adxf_read_sj32(AdxfHandle *adxf, int nsct, SfdSj *sj);
 
 /* Starts reading nsct sectors into a stream joint of the caller's. Returns how many sectors will come, 0 while a
-   read is running; -3, after an error report, for a bad argument. */
+   read is running; -3, after an error report, for a bad argument.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_ReadSj32
 int ADXF_ReadSj32(AdxfHandle *adxf, int nsct, SfdSj *sj) {
     int count;

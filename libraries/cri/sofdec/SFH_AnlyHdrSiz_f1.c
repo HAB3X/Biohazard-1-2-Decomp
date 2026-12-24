@@ -14,7 +14,9 @@ typedef struct {
     Sint32 sfm_version;
 } SfhObj;
 
-/* Reads the header's size. 0 when the header is not one this version reads. */
+/* Reads the header's size. 0 when the header is not one this version reads.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME krcqq.c SFH_AnlyHdrSiz
 Bool SFH_AnlyHdrSiz(SfhObj* sfh, Sint32* hdr_size) {
     Bool is_ok;

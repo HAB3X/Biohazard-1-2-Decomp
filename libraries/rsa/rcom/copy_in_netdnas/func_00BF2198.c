@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BF2198.c */
-/* netdnas: sets a multiprecision integer's length from its highest nonzero word at or below the given one. */
+/* netdnas: sets a multiprecision integer's length from its highest nonzero word at or below the given one.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 

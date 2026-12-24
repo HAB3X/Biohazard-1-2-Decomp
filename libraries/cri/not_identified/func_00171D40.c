@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #define D_00387818 htci_root_dir
 #include "http/types_5.h"
 char * func_001C7F58__as_strcpy(char *, const char *) __asm__("strcpy");

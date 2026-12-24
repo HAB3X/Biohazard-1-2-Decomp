@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_ai_reset_iv.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai_reset_iv.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai_reset_iv.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai_reset_iv.c
 /*
@@ -9,7 +10,9 @@
 #include "rcom/bsafe.h"
 #include "rcom/bsafe_aitype.h"
 
-/* Returns the algorithm info type RESET_IV. */
+/* Returns the algorithm info type RESET_IV.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AI_RESET_IV(void **info)
 {
     *info = &AIT_RESET_IV;
@@ -18,7 +21,9 @@ int AI_RESET_IV(void **info)
 
 /* Needs flag 8 of the algorithm object (CBC or CFB active); finds the entry registered under
  * AIT_INIT_VECTOR and calls its reset function with the AH object, the data of the entry and the new
- * IV. */
+ * IV.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AIT_RESET_IVAddInfo(void *unused, BsafeAlgorithmObj *obj, void *iv)
 {
     AitInitVectorEntry *found;

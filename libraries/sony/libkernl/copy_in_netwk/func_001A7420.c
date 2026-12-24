@@ -14,6 +14,10 @@ extern void func_001AD7F0__as_bzero(char *, int);
 extern char *func_001AFFDC(const char *, int);
 extern char D_005FE168[];
 
+/* Copies a device path, turning the short names the settings screens use into the full names the file system wants.
+   Out: 0, or -101 when either text is missing.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libkernel/func_001A7420.c func_001A7420
 int func_001A7420(const char *src, char *dst, int size) {
     int special = 0;

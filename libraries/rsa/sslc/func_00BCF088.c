@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    ssl_init_wbio_buffer: creates or resets the buffering BIO used during handshakes and puts it on or takes it off
    the write chain.
-   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCF088.c. */
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCF088.c.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "nethttp/sslc/err.h"
 

@@ -31,7 +31,9 @@ SFD_AUDIO_STREAM_HEADER *getElemInfPtr(Sfh sfh, Sint32 stream_id);
 Sint32 chkStmId(Sint32 stream_id);
 
 /* Reads an audio stream's number of channels from a Sofdec header. Returns 0 for another kind of stream or an
-   unknown one. */
+   unknown one.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME K2NYI.c SFH_AnlyElemChNum
 Sint32 SFH_AnlyElemChNum(Sfh sfh, Uint8 stream_id, Sint32 *elem_ch_num)  {
     SFD_AUDIO_STREAM_HEADER *stream_hdr = getElemInfPtr(sfh, stream_id);

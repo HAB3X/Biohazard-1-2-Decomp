@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > asn1 > a_bool.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (a_bool.c).
-   i2d_ASN1_BOOLEAN: DER encoding of a BOOLEAN. */
+   i2d_ASN1_BOOLEAN: DER encoding of a BOOLEAN.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* crypto/asn1/a_bool.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -14,7 +15,8 @@
 
 /* ASN1err(ASN1_F_D2I_ASN1_BOOLEAN,ASN1_R_EXPECTING_A_BOOLEAN);
  * ASN1err(ASN1_F_D2I_ASN1_BOOLEAN,ASN1_R_BOOLEAN_IS_WRONG_LENGTH);
- */
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/a_bool.c i2d_ASN1_BOOLEAN
 int i2d_ASN1_BOOLEAN(a, pp)
 int a;

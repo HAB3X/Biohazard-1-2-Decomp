@@ -1,13 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsflsc_0_mwPlySetLpFlg.c */
 /* CRI Sofdec player: the loop switch.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsflsc.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsflsc.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/lsc.h"
 #include "cri/cri_mwsfd.h"
 
 extern char D_00221E50[];
 
-/* With 1, each file of the list goes back to its end when it is done. */
+/* With 1, each file of the list goes back to its end when it is done.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsflsc.c mwPlySetLpFlg
 void mwPlySetLpFlg(MwsfdPly *ply, int loop) {
     if (MWSFD_IsEnableHndl(ply) == 0) {

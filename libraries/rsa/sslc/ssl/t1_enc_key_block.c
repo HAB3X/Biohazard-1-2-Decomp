@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > t1_enc_key_block.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (t1_enc.c).
-   tls1_generate_key_block: expands the master secret into the key block. */
+   tls1_generate_key_block: expands the master secret into the key block.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* ssl/t1_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

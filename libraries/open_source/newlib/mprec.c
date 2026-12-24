@@ -5,7 +5,8 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. The file's other functions are built from newlib's own source,
-   lib/newlib/libc/stdlib/mprec.c. */
+   lib/newlib/libc/stdlib/mprec.c.
+   Games: Both games. Versions: Japanese. */
 
 #include "libc/newlib_mprec.h"
 

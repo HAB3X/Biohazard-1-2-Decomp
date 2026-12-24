@@ -13,7 +13,9 @@ extern int func_002BB2D0(int, void *, int, int);
 extern int func_002BB2E8(int, void *, int, int);
 extern int _sceMcFatGetNextClust(int, int, int *);
 
-/* Writes directory entry n of the directory that starts at cluster cl. */
+/* Writes directory entry n of the directory that starts at cluster cl.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B8928.c _SetEntryByPos
 int _SetEntryByPos(int idx, MC2Ent *ent, int cl, int n) {
     int err = 0;

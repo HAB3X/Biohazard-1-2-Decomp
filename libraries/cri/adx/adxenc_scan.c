@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxenc_scan.c */
 /* CRI ADX encoder (ADXSJE): starting the library.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/string_2.h"
 #include "cri/adxenc.h"
 
@@ -66,7 +67,9 @@ extern AdxEnc adxsje_obj[8];
 
 int ADXKEY_Init(void);
 
-/* Starts the key part and clears the eight encoders. */
+/* Starts the key part and clears the eight encoders.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_Init
 void ADXSJE_Init(void) {
     ADXKEY_Init();

@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BE4490.c */
-/* netdnas: feeds data to the feedback mode chosen at Init, which drives the block cipher it is given. */
+/* netdnas: feeds data to the feedback mode chosen at Init, which drives the block cipher it is given.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 

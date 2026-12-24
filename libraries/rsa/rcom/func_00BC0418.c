@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > func_00BC0418.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
    R_lockid_new: returns the identifier of an application lock of this name, creating it after the 27 built-in ones;
-   0 on failure. Derived from SSLeay / OpenSSL (notice below). */
+   0 on failure. Derived from SSLeay / OpenSSL (notice below).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* Adapted from SSLeay 0.9.0b, crypto/cryptlib.c (CRYPTO_get_new_lockid).
  * licence: ssleay (see THIRD_PARTY.md) */

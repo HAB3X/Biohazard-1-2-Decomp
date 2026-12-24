@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > names.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (names.c).
-   The cipher and digest name tables: adding, finding and removing entries and aliases, and clearing them. */
+   The cipher and digest name tables: adding, finding and removing entries and aliases, and clearing them.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* crypto/evp/names.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -66,7 +67,9 @@
 #include "ssl/crypto/objects/objects_2.h"
 
 /* SSL-C: the EVP_OBJ_* functions, on OBJ_NAME_* (o_names.c): OBJ_NAME_TYPE_CIPHER_METH 2,
- * OBJ_NAME_TYPE_MD_METH 1. */
+ * OBJ_NAME_TYPE_MD_METH 1.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/names.c EVP_OBJ_add_cipher
 int EVP_OBJ_add_cipher(c)
 EVP_CIPHER *c;

@@ -3,7 +3,8 @@
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/libusbkb.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: File 2 only. Versions: Japanese. */
 
 #define data_001E41C0 USBKB
 
@@ -51,7 +52,9 @@ typedef struct {
 extern UsbKbState data_001E41C0;
 
 /* Sets which kind of key codes a keyboard returns: -11 for a keyboard that does not exist, -12 for an unknown
-   kind, else 0. */
+   kind, else 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbSetCodeType
 int sceUsbKbSetCodeType(int no, u_int type)  {
 	if (no >= data_001E41C0.max)

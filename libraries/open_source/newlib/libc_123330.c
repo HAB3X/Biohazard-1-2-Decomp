@@ -16,6 +16,10 @@ extern R00123330 *D_00489738;
 
 extern void Newlib_SysExit_Thunk(int);
 
+/* Ends the program in an orderly way: runs the functions registered to run at exit, writes out open files, then
+   stops (the C library's exit).
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_123330.c Libc_Exit
 void Libc_Exit(int code)  {
     A00123330 *p;

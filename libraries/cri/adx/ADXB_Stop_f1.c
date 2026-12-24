@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > cri > adx > ADXB_Stop_f1.c */
 /* CRI ADX decoder: stopping.
-   From a matched decomp.me scratch (decomp.me/scratch/TeW2R). */
+   From a matched decomp.me scratch (decomp.me/scratch/TeW2R).
+   Games: File 1 only. Versions: Japanese. */
 
 typedef signed char Sint8;
 typedef signed short Sint16;
@@ -72,7 +73,9 @@ typedef ADX_BASIC *ADXB;
 
 void ADXPD_Stop(ADXPD xpd);
 
-/* Stops the decoder and its data expander. */
+/* Stops the decoder and its data expander.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME TeW2R.c ADXB_Stop
 void ADXB_Stop(ADXB adxb) {
     ADXPD_Stop(adxb->xpd);

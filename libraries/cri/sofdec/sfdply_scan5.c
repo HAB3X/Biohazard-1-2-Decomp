@@ -3,7 +3,8 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
+   address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define SFTMR_AddTsum func_001771B0
 #define UTY_GetTmr func_0017E5B0

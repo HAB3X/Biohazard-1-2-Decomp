@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfmpvps2_scan.c */
 /* CRI Sofdec video on the PlayStation 2 (SFMPVP): decoding pictures with Sony's MPEG library, if that is switched on.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpvps2.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpvps2.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mpv_ob.h" /* Outbreak's layout */
 #include "sdk/libmpeg.h"
@@ -25,7 +26,9 @@ void sfmpvp_RestoreMpvp(SfdPly *player);
 extern char D_00222598[];
 void viBufFlush(SfdIpuStream *stream);
 
-/* Whether the handle decodes with Sony's MPEG library. */
+/* Whether the handle decodes with Sony's MPEG library.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_IsSceMpegUsed
 int SFMPVP_IsSceMpegUsed(void *sfd) {
     SfdPly *player = sfd;
@@ -33,7 +36,9 @@ int SFMPVP_IsSceMpegUsed(void *sfd) {
     return mpv->ipu.enabled != 0;
 }
 
-/* The state of the input ring in bytes: its size, the write position, the read position and how much it holds. */
+/* The state of the input ring in bytes: its size, the write position, the read position and how much it holds.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_GetViBufInf
 void SFMPVP_GetViBufInf(SfdPly *player, int *bytes, int *position, int *start, int *end) {
     SfdMpv *mpv = player->trn[2].hn.mpv;
@@ -45,7 +50,9 @@ void SFMPVP_GetViBufInf(SfdPly *player, int *bytes, int *position, int *start, i
 }
 
 /* Sets up Sony's decoder and its input ring in the memory for reference frames; a handle that is only being reset
-   takes the kept decoder state back. */
+   takes the kept decoder state back.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_Create
 void SFMPVP_Create(void *sfd) {
     SfdPly *player = sfd;
@@ -106,7 +113,9 @@ void SFMPVP_Create(void *sfd) {
     ctl->value = 0;
 }
 
-/* The text of the last error Sony's decoder reported. */
+/* The text of the last error Sony's decoder reported.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c SFD_GetSceErrMessage
 char *SFD_GetSceErrMessage(void *sfd) {
     SfdPly *player = sfd;
@@ -114,7 +123,9 @@ char *SFD_GetSceErrMessage(void *sfd) {
     return mpv->ipu.error.errMessage;
 }
 
-/* Frees the ring and Sony's decoder; a handle that is only being reset keeps the decoder state. */
+/* Frees the ring and Sony's decoder; a handle that is only being reset keeps the decoder state.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_Destroy
 void SFMPVP_Destroy(void *sfd) {
     SfdPly *player = sfd;
@@ -132,7 +143,9 @@ void SFMPVP_Destroy(void *sfd) {
 }
 
 /* Writes len bytes of video data into the ring and gives back how many to count as taken. Without Sony's decoder it
-   does nothing. */
+   does nothing.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_Put
 int SFMPVP_Put(void *sfd, char *src, int len) {
     SfdPly *player = sfd;
@@ -144,7 +157,9 @@ int SFMPVP_Put(void *sfd, char *src, int len) {
     return sfmpvp_PutVibuf(&mpv->ipu.stream, src, len);
 }
 
-/* Takes count bytes back off the ring. */
+/* Takes count bytes back off the ring.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_Unput
 int SFMPVP_Unput(void *sfd, int count) {
     SfdPly *player = sfd;
@@ -156,7 +171,9 @@ int SFMPVP_Unput(void *sfd, int count) {
     return viBufUnput(&mpv->ipu.stream, count);
 }
 
-/* Decodes one picture, with CRI's decoder or Sony's; -3 when Sony's had to be given an end code. */
+/* Decodes one picture, with CRI's decoder or Sony's; -3 when Sony's had to be given an end code.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_DecodeFrmSj
 int SFMPVP_DecodeFrmSj(MpvHn *hn, SfdSj *sj, SfdFrmPara *para, SfdPly *player) {
     SfdMpv *mpv;
@@ -191,7 +208,9 @@ int SFMPVP_DecodeFrmSj(MpvHn *hn, SfdSj *sj, SfdFrmPara *para, SfdPly *player) {
     return ipu->endSent ? -3 : result;
 }
 
-/* How many frames Sony's decoder has decoded. */
+/* How many frames Sony's decoder has decoded.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_GetFrameCount
 int SFMPVP_GetFrameCount(void *sfd) {
     SfdPly *player = sfd;
@@ -200,7 +219,9 @@ int SFMPVP_GetFrameCount(void *sfd) {
 }
 
 /* Whether the ring holds enough pictures to decode one: three, or any number once the stream's end code has come.
-   Always for CRI's decoder. */
+   Always for CRI's decoder.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_IsPscEnough
 int SFMPVP_IsPscEnough(void *sfd) {
     SfdPly *player = sfd;
@@ -220,7 +241,9 @@ int SFMPVP_IsPscEnough(void *sfd) {
     return 1;
 }
 
-/* Counts one picture start code less in the ring. */
+/* Counts one picture start code less in the ring.
+   Games: Both games.
+   Versions: Japanese. */
 void sfmpvp_ConsumePsc(SfdPly *player) {
     SfdMpv *mpv = player->trn[2].hn.mpv;
     SfdIpuCtl *ipu = &mpv->ipu;
@@ -228,7 +251,9 @@ void sfmpvp_ConsumePsc(SfdPly *player) {
     ipu->pscCount--;
 }
 
-/* At the end of the input: lets the rest of the ring go out, and keeps whether an end code ended it. */
+/* At the end of the input: lets the rest of the ring go out, and keeps whether an end code ended it.
+   Games: Both games.
+   Versions: Japanese. */
 void SFMPVP_Flush(SfdPly *player, int endcode) {
     SfdMpv *mpv = player->trn[2].hn.mpv;
     SfdIpuCtl *ipu = &mpv->ipu;
@@ -239,7 +264,9 @@ void SFMPVP_Flush(SfdPly *player, int endcode) {
 }
 
 /* The decoder ran out of input: feeds the DMA queue, and once the end was requested and the queue is empty
-   sends the sequence end code, once. */
+   sends the sequence end code, once.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c sfmpvps2_ExecIpu
 int sfmpvps2_ExecIpu(sceMpeg *mp, sceMpegCbData *cbdata, SfdPly *player) {
     SfdMpv *mpv = player->trn[2].hn.mpv;

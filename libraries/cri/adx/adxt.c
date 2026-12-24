@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxt.c */
 /* CRI ADX player: making and freeing a player, and what it plays.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
+   Games: Both games. Versions: Japanese. */
 #ifdef VERSION_F2   /* File 2's names for these */
 #define E02080810_ADXT_StartMemIdx_parameter_error D_0021D2E0
 #define E8101207_can_t_create_sj_ADXT_StartMemIdx D_0021D310
@@ -33,7 +34,9 @@ extern int adxt_def_svrfreq;
 void adxt_detach_ac3(AdxtObj *adxt);
 void ADX_SetDecodeSteAsMonoSw(int sw);
 
-/* Stops a player and frees it with everything it made: output, decoder, stream, file list and joints. */
+/* Stops a player and frees it with everything it made: output, decoder, stream, file list and joints.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_Destroy
 void ADXT_Destroy(AdxtObj *adxt) {
     AdxStmObj *stm;
@@ -101,7 +104,9 @@ void ADXT_Destroy(AdxtObj *adxt) {
     ADXCRS_Unlock();
 }
 
-/* Sets how often a second the server is called. */
+/* Sets how often a second the server is called.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetSvrFreq
 void ADXT_SetSvrFreq(AdxtObj *adxt, int freq) {
     if (adxt == 0) {
@@ -111,12 +116,16 @@ void ADXT_SetSvrFreq(AdxtObj *adxt, int freq) {
     adxt->svrfreq = freq;
 }
 
-/* Switches to mono output: two channels are decoded as one. */
+/* Switches to mono output: two channels are decoded as one.
+   Games: Both games.
+   Versions: Japanese. */
 void ADXT_SetOutputMono(int flag) {
     ADX_SetDecodeSteAsMonoSw(flag);
 }
 
-/* Sets the key text of the handle's stream. */
+/* Sets the key text of the handle's stream.
+   Games: Both games.
+   Versions: Japanese. */
 void ADXT_SetKeyString(AdxtObj *adxt, char *str) {
     if (adxt == 0) {
         ADXERR_CallErrFunc1(E02080860_ADXT_SetKeyString_parameter_error);
@@ -125,7 +134,9 @@ void ADXT_SetKeyString(AdxtObj *adxt, char *str) {
     ADXSJD_SetExtString(adxt->sjd, str);
 }
 
-/* Stops the player and plays file flid of archive ptid; the stream itself starts once the old one has stopped. */
+/* Stops the player and plays file flid of archive ptid; the stream itself starts once the old one has stopped.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_StartAfs
 void ADXT_StartAfs(AdxtObj *adxt, int ptid, int flid) {
     char idstr[16];
@@ -158,7 +169,9 @@ void ADXT_StartAfs(AdxtObj *adxt, int ptid, int flid) {
     }
 }
 
-/* Stops the player and plays file fname; the stream itself starts once the old one has stopped. */
+/* Stops the player and plays file fname; the stream itself starts once the old one has stopped.
+   Games: Both games.
+   Versions: Japanese. */
 void ADXT_StartFname(AdxtObj *adxt, char *fname) {
     if (adxt == 0 || fname == 0) {
         ADXERR_CallErrFunc1(E02080807_ADXT_StartFname_parameter_error);
@@ -176,12 +189,16 @@ void ADXT_StartFname(AdxtObj *adxt, char *fname) {
     adxt->lnkflg = 0;
 }
 
-/* Plays a sound in memory whose length is not known. */
+/* Plays a sound in memory whose length is not known.
+   Games: Both games.
+   Versions: Japanese. */
 void ADXT_StartMem(AdxtObj *adxt, char *data) {
     ADXT_StartMem2(adxt, data, 0x40000000);
 }
 
-/* Plays a sound of size bytes in memory. */
+/* Plays a sound of size bytes in memory.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_StartMem2
 void ADXT_StartMem2(AdxtObj *adxt, char *data, int size) {
     SfdSj *sj;
@@ -204,7 +221,9 @@ void ADXT_StartMem2(AdxtObj *adxt, char *data, int size) {
     ADXCRS_Unlock();
 }
 
-/* Plays stream no of an ACX file in memory. */
+/* Plays stream no of an ACX file in memory.
+   Games: Both games.
+   Versions: Japanese. */
 void ADXT_StartMemIdx(AdxtObj *adxt, AcxHeader *acx, int no) {
     SfdSj *sj;
 
@@ -232,7 +251,9 @@ void ADXT_StartMemIdx(AdxtObj *adxt, AcxHeader *acx, int no) {
 
 /* A handle in the first free adxt_obj slot, with its ring buffers carved from work (64-byte aligned): the output
    buffers (0x40C0 bytes per channel), the input buffer, and the file name buffer after it.
-   Returns 0 when no slot is free or a part cannot be made; only bad arguments are reported. */
+   Returns 0 when no slot is free or a part cannot be made; only bad arguments are reported.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_Create
 AdxtObj *ADXT_Create(int maxnch, char *work, int worksize) {
     AdxtObj *adxt;

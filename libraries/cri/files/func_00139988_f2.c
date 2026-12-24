@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 2 ONLY | libraries > cri > files > func_00139988_f2.c */
 /* CRI DVCI disc files: the read position.
-   From a matched decomp.me scratch (decomp.me/scratch/5BGpS). */
+   From a matched decomp.me scratch (decomp.me/scratch/5BGpS).
+   Games: File 2 only. Versions: Japanese. */
 #define NULL 0
 
 typedef unsigned char u_char;
@@ -41,7 +42,9 @@ extern char D_0021E868[];
 
 void dvci_call_errfn(void *obj, const Char8 *msg);
 
-/* The read position in sectors. 0, after an error report, when the handle is NULL. */
+/* The read position in sectors. 0, after an error report, when the handle is NULL.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME 5BGpS.c dvCiTell
 Sint32 dvCiTell(DVG_CI handl) {
     if (handl == NULL) {

@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > a_modular_ops.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (a_modular_ops.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (a_modular_ops.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/a_modular_ops.c
 /*
@@ -14,7 +15,9 @@
  * takes the pointer passed by the caller or, when it is null, the default CMP_*
  * implementation (CMP_ModExp, CMP_ModExpCRT, CMP_ModExpMultiPrimeCRT,
  * CMP_ModInvert, CMP_ModularReduce, CMP_ComputeGCD, CMP_ModMultiply, in slot
- * order). */
+ * order).
+   Games: File 2 only.
+   Versions: Japanese. */
 void A_SetModularOperations(AModOpFn *ops, AModOpFn modExp, AModOpFn modExpCRT,
                             AModOpFn modExpMultiPrimeCRT, AModOpFn modInvert,
                             AModOpFn modularReduce, AModOpFn computeGCD,

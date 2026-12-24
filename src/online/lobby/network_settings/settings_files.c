@@ -800,7 +800,7 @@ s32 load_iop_module(char *path, s32 argLen, char *args, s32 *result, s32 tries) 
    symbols; no font is chosen by the value.
    File 1 JP/US + File 2 only. */
 s32 set_yn_font(s32 value) {
-    D_0023C22C = value;
+    gNetSettingsStartMode = value;
     gNetSettingsStep = 0;
     func_001B5F30();
     set_active_font_render_flag(1);

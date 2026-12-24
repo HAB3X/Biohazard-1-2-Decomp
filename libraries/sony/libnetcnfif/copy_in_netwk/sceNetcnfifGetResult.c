@@ -10,6 +10,9 @@ typedef struct { unsigned char b[0x310]; } BlkC548;
 extern BlkC548 D_005040C0;
 
 
+/* Copies out the answer to the last request made of the settings driver. Out: 0.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_0027C548.c sceNetcnfifGetResult
 int sceNetcnfifGetResult(BlkC548 *dst) {
     *dst = D_005040C0;

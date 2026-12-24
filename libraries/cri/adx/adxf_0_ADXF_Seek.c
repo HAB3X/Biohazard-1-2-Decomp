@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxf_0_ADXF_Seek.c */
 /* CRI ADXF: moving the read position.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxf.h"
 #include "cri/adxstm.h"
 #include "cri/adxerrs.h"
@@ -36,7 +37,9 @@ void adxf_SetCmdHstry(int id, int kind, int prm0, int prm1, int prm2);
 
 /* Moves the read position by ofst sectors from the start (whence 0), from where it is (1) or from the end (2), and
    keeps it inside the file. Stops a running read. Returns the position; -3, after an error report, for a bad
-   argument. */
+   argument.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_Seek
 int ADXF_Seek(AdxfHandle *adxf, int ofst, int whence) {
     adxf_SetCmdHstry(6, 0, (int)adxf, ofst, whence);

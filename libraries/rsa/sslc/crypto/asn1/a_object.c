@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > asn1 > a_object.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (a_object.c).
-   i2t_ASN1_OBJECT: an object identifier's registered name, or its dotted numbers. */
+   i2t_ASN1_OBJECT: an object identifier's registered name, or its dotted numbers.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* crypto/asn1/a_object.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -73,7 +74,8 @@ const char D_0071B2E0[] = ".%ld";
 /* ASN1err(ASN1_F_ASN1_OBJECT_NEW,ASN1_R_EXPECTING_AN_OBJECT);
  * ASN1err(ASN1_F_D2I_ASN1_OBJECT,ASN1_R_BAD_OBJECT_HEADER);
  * ASN1err(ASN1_F_I2T_ASN1_OBJECT,ASN1_R_BAD_OBJECT_HEADER);
- */
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/a_object.c i2t_ASN1_OBJECT
 int i2t_ASN1_OBJECT(buf, buf_len, a)
 char *buf;

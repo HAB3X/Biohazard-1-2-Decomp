@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsfply_scan2.c */
 /* CRI Sofdec player: playing from memory or from a stream joint, the file request, and stopping the decoder.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfply.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfply.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
 int strlen(const char *s);
@@ -9,7 +10,9 @@ char *strcpy(char *dst, const char *src);
 char *strncpy(char *dst, const char *src, int n);
 void mw_sfd_start_ex(MwsfdPly *ply);
 
-/* Sets the counts of frames handed out and given back to 0. */
+/* Sets the counts of frames handed out and given back to 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfply.c mwsfd_InitForStart
 void mwsfd_InitForStart(MwsfdPly *ply) {
     ply->limit = 0;
@@ -18,7 +21,9 @@ void mwsfd_InitForStart(MwsfdPly *ply) {
 
 extern char D_00220DA0[];
 
-/* Plays a movie that lies in memory. */
+/* Plays a movie that lies in memory.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfply.c mwSfdStartMem
 void mwSfdStartMem(MwsfdPly *ply, char *buf, int size) {
     SfdSj *sj;
@@ -40,7 +45,9 @@ void mwSfdStartMem(MwsfdPly *ply, char *buf, int size) {
 
 extern char D_00220DD0[];
 
-/* Plays a movie from the caller's stream joint. */
+/* Plays a movie from the caller's stream joint.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfply.c mwSfdStartSj
 void mwSfdStartSj(MwsfdPly *ply, SfdSj *sj) {
     if (MWSFD_IsEnableHndl(ply) == 0) {
@@ -59,7 +66,9 @@ void mwSfdStartSj(MwsfdPly *ply, SfdSj *sj) {
 
 extern char D_00220EE0[];
 
-/* Copies the file name into the player, cut off when it is too long. */
+/* Copies the file name into the player, cut off when it is too long.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfply.c MWSFPLY_RecordFname
 void MWSFPLY_RecordFname(MwsfdPly *ply, const char *fname) {
     if (ply->fnameMax < strlen(fname)) {
@@ -70,7 +79,9 @@ void MWSFPLY_RecordFname(MwsfdPly *ply, const char *fname) {
     strcpy(ply->fname, fname);
 }
 
-/* Asks the player's server to start reading a whole file. */
+/* Asks the player's server to start reading a whole file.
+   Games: Both games.
+   Versions: Japanese. */
 void MWSFPLY_ReqStartFname(MwsfdPly *ply, const char *fname) {
     MWSFPLY_RecordFname(ply, fname);
     ply->stmReq = 1;
@@ -82,7 +93,9 @@ void MWSFPLY_ReqStartFname(MwsfdPly *ply, const char *fname) {
 extern char D_00220E00[]; /* "E2003 mwSfdStop:can't stop SFD" */
 int SFD_Stop(void *sfd);
 
-/* Stops the player's Sofdec handle, its sound stream feeder and any file read. */
+/* Stops the player's Sofdec handle, its sound stream feeder and any file read.
+   Games: Both games.
+   Versions: Japanese. */
 void mwSfdStopDec(MwsfdPly *ply) {
     void *sfd = ply->sfd;
 

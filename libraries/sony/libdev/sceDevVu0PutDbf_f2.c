@@ -2,11 +2,14 @@
 /* FILE 2 ONLY | libraries > sony > libdev > sceDevVu0PutDbf_f2.c */
 /* Sony's device library (libdev): whether VU0 stops on the T bit.
    From King's Field IV's decomp (Voicedrew11/kfiv-decomp, MIT; its licence is in LICENSE beside this file):
-   src/sce/libdev/sceDevVu0PutDbf.c. */
+   src/sce/libdev/sceDevVu0PutDbf.c.
+   Games: File 2 only. Versions: Japanese. */
 #define sceDevVu0PutDbf func_00101F30
 #include "sdk/libdev/libdev_internal.h"
 
-/* Sets whether VU0 stops on the T bit (FBRST bit 3). */
+/* Sets whether VU0 stops on the T bit (FBRST bit 3).
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: KFIV src/sce/libdev/sceDevVu0PutDbf.c sceDevVu0PutDbf
 void sceDevVu0PutDbf(int on) {
     unsigned int s;

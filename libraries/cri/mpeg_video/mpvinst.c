@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > mpeg video > mpvinst.c */
 /* Sofdec's video decoder hooks: the player reaches the MPEG-2 decoder only through these pointers. Source
-   order follows the Digimon World 4 decomp's mpvinst.c; Outbreak's build has no IsDecodable hook. */
+   order follows the Digimon World 4 decomp's mpvinst.c; Outbreak's build has no IsDecodable hook.
+   Games: Both games. Versions: Japanese. */
 
 extern void (*mpvhook_fn_GetVersionStr)(void);
 extern void (*m2vapi_Init)(void);
@@ -44,7 +45,9 @@ void m2v_GetBitRate(void);
 void m2v_GetVbvBufSiz(void);
 void m2v_GetLinkFlg(void);
 
-/* Points every decoder hook at its M2V entry point and marks the decoder installed. */
+/* Points every decoder hook at its M2V entry point and marks the decoder installed.
+   Games: Both games.
+   Versions: Japanese. */
 void mpv_InstallHooks(void) {
     mpvhook_fn_GetVersionStr = M2V_GetVersionStr;
     m2vapi_Init = m2v_Init;

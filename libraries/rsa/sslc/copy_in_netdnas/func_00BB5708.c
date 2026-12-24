@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BB5708.c */
-/* netdnas: frees an HMAC context and its digest contexts. */
+/* netdnas: frees an HMAC context and its digest contexts.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* the shared donor headers' names for what this file uses; a comment gives the likely name */
 #define func_001C48E8 memset

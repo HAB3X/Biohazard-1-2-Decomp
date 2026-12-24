@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > dnas > dnas2_api.c */
 /* netdnas: the DNAS library's public calls: the requests, shut down, abort, status and proxy (File 2: netdnas too).
    The original compiled them apart from dnas2.c: with the state getters defined in the same file the branches after
-   their calls come out differently. */
+   their calls come out differently.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "dnas2.h"
 
@@ -63,7 +64,9 @@ u16 func_006C7B48(s32 arg0);
         return ret;                                      \
     }
 
-/* Asks the request thread for an install. */
+/* Asks the request thread for an install.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 sceDNAS2AuthInstall(void) {
     DnasWork *work = &_sce_dnas2_symbol110;
     DnasStatus *status = &work->unk10700;
@@ -88,7 +91,9 @@ s32 sceDNAS2AuthInstall(void) {
     return 0;
 }
 
-/* Asks for the download of the data the word at arg0 names (at most 0xFFFF). */
+/* Asks for the download of the data the word at arg0 names (at most 0xFFFF).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 sceDNAS2AuthDataDownload(u32 *arg0) {
     DnasWork *work = &_sce_dnas2_symbol110;
     DnasStatus *status = &work->unk10700;
@@ -118,7 +123,9 @@ s32 sceDNAS2AuthDataDownload(u32 *arg0) {
     return 0;
 }
 
-/* The same, also taken while the thread waits in the middle of a request. */
+/* The same, also taken while the thread waits in the middle of a request.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 sceDNAS2AuthDataDownload2(u32 *arg0, s32 arg1) {
     DnasWork *work = &_sce_dnas2_symbol110;
     DnasStatus *status = &work->unk10700;
@@ -161,7 +168,9 @@ s32 sceDNAS2AuthDataDownload2(u32 *arg0, s32 arg1) {
     return 0;
 }
 
-/* Asks for request 9 on `arg0`. */
+/* Asks for request 9 on `arg0`.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 func_006C1F38(s32 arg0) {
     DnasWork *work = &_sce_dnas2_symbol110;
     DnasStatus *status = &work->unk10700;
@@ -188,7 +197,9 @@ s32 func_006C1F38(s32 arg0) {
     return 0;
 }
 
-/* Ends the request thread, deletes the semaphores and overwrites the context with random bytes. */
+/* Ends the request thread, deletes the semaphores and overwrites the context with random bytes.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 sceDNAS2Shutdown(void) {
     u8 *p;
     u32 i;
@@ -261,7 +272,9 @@ s32 sceDNAS2Shutdown(void) {
     return 0;
 }
 
-/* Asks the running request to stop. */
+/* Asks the running request to stop.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 sceDNAS2Abort(void) {
     DnasThreadParam info;
     s32 ret;
@@ -293,7 +306,9 @@ s32 sceDNAS2Abort(void) {
     return 0;
 }
 
-/* Copies the status record out, leaving the caller's unkC alone. */
+/* Copies the status record out, leaving the caller's unkC alone.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 sceDNAS2GetStatus(DnasStatus *status) {
     /* match: read in the declaration, and the source through a pointer set after the test */
     s32 unkC = status->unkC;
@@ -311,7 +326,9 @@ s32 sceDNAS2GetStatus(DnasStatus *status) {
     return 0;
 }
 
-/* Sets or clears the proxy. */
+/* Sets or clears the proxy.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 sceDNAS2SetProxy(s32 mode, const char *host, u16 port) {
     if (D_0074412C == 0) {
         return -8;
@@ -329,7 +346,9 @@ s32 sceDNAS2SetProxy(s32 mode, const char *host, u16 port) {
     return 0;
 }
 
-/* Copies the proxy settings out. */
+/* Copies the proxy settings out.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 sceDNAS2GetProxy(s32 *mode, char *host, u32 size, u16 *port) {
     if (D_0074412C == 0) {
         return -8;
@@ -344,7 +363,9 @@ s32 sceDNAS2GetProxy(s32 *mode, char *host, u32 size, u16 *port) {
     return 0;
 }
 
-/* Asks for the check of recorded data. */
+/* Asks for the check of recorded data.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 sceDNAS2AuthRecordData(s32 arg0) {
     DnasWork *work = &_sce_dnas2_symbol110;
     DnasStatus *status = &work->unk10700;
@@ -371,7 +392,9 @@ s32 sceDNAS2AuthRecordData(s32 arg0) {
     return 0;
 }
 
-/* Asks for the check made before going on line. */
+/* Asks for the check made before going on line.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 sceDNAS2AuthNetStart(void) {
     DnasWork *work = &_sce_dnas2_symbol110;
     DnasStatus *status = &work->unk10700;
@@ -396,7 +419,9 @@ s32 sceDNAS2AuthNetStart(void) {
     return 0;
 }
 
-/* Writes the two halves func_006C7B48 gives for 2 and 5; returns their size. */
+/* Writes the two halves func_006C7B48 gives for 2 and 5; returns their size.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 func_006C29C8(u16 *out) {
     out[0] = func_006C7B48(2);
     out[1] = func_006C7B48(5);

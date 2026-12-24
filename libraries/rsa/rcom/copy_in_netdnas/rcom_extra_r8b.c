@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > rcom_extra_r8b.c */
 /* netdnas: starting encryption with a feedback cipher, and freeing a block of a memory pool, from the RSA RCOM library
-   (the bodies are the library's own). */
+   (the bodies are the library's own).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #define AHChooseBlockCryptorEncryptInit func_00712CC8
 #define AHChooseBlockCryptorGetBlockLen func_00712C88
@@ -59,7 +60,9 @@ int AHFeedbackCipherEncryptInit(AHFeedbackCipher *this_, void *key, void *choose
 
 // src: OPENBN ref/rcom-1.1.0 B_MemoryPoolFree (the same code, but this copy returns a status)
 /* Zeroes and frees the block *pData of the pool, or calls its destructor, and clears *pData; 600 when the pool does not
-   hold it. */
+   hold it.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int func_00724238(BsafeMemoryPool *pool, void **pData)
 {
     BsafePoolEntry *entry = B_MemoryPoolFindAllocedObject(pool, *pData);

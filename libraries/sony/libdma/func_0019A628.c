@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #define D_005CAB10 dch
 #define D_006001B0 isclr
 #define func_0019A5C8 memclr
@@ -38,6 +39,12 @@ extern int D_006001B0[10];
 extern int func_0019A708(DmaEnv *env);
 
 
+/* Resets the DMA system (DMA is the console's fast copying of blocks of memory to the graphics and sound chips
+   without the main processor doing the work). It clears the settings of all ten copy channels, clears their
+   "finished" marks, and loads the default settings. It matches Sony's sceDmaReset. In: `mode`, 1 to switch DMA on
+   afterwards. Out: whether DMA was on before.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/func_0019A628.c func_0019A628
 int func_0019A628(int mode) {
     DmaEnv env;

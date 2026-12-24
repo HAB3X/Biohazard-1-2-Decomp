@@ -16,6 +16,10 @@ extern int D_0048B370;
 extern int sceNetcnfifInit(void);
 extern int sce_call_rpc(RpcCd *, McArg *, int);
 
+/* Asks the driver to make the loaded settings the ones the network uses, so the console can go online with them.
+   Out: the request's result.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_0027CFE8.c sceNetcnfifSetEnv
 int sceNetcnfifSetEnv(int x) {
     sceNetcnfifInit();

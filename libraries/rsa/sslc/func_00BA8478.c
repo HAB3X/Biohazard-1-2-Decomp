@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA8478.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    bn_mont_ctx_new_word: allocates a Montgomery method record together with its BN_MONT_CTX in one block; returns 1
-   when out of memory. */
+   when out of memory.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BA5648 BN_MONT_CTX_init

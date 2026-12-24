@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_cbc.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_cbc.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_cbc.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_cbc.c
 /* This overlay's C already defines these under their address names. */
@@ -22,14 +23,18 @@ typedef struct CbcContext {
     unsigned int len;
 } CbcContext;
 
-/* Returns the size of the context, 16 bytes. */
+/* Returns the size of the context, 16 bytes.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CBCQuery(unsigned int *contextLen)
 {
     *contextLen = 16;
     return 0;
 }
 
-/* Allocates the context's three buffers and copies the IV into two of them; 16 when memory runs out. */
+/* Allocates the context's three buffers and copies the IV into two of them; 16 when memory runs out.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CBCInit(CbcContext *ctx, void *unused, ITEM *info)
 {
     unsigned int len = info->len;
@@ -48,7 +53,9 @@ int CBCInit(CbcContext *ctx, void *unused, ITEM *info)
     return 0;
 }
 
-/* Encrypts every whole block of the input, each first XORed with the ciphertext block before it. */
+/* Encrypts every whole block of the input, each first XORed with the ciphertext block before it.
+   Games: File 2 only.
+   Versions: Japanese. */
 static int CBCEncryptUpdate(CbcContext *ctx, A_BlockCipherAlga *ops, void *algCtx,
                             unsigned char *output, unsigned int *outputLen,
                             const unsigned char *input, unsigned int inputLen)
@@ -85,7 +92,9 @@ static int CBCEncryptUpdate(CbcContext *ctx, A_BlockCipherAlga *ops, void *algCt
     return 0;
 }
 
-/* Decrypts every whole block of the input, then XORs each with the ciphertext block before it. */
+/* Decrypts every whole block of the input, then XORs each with the ciphertext block before it.
+   Games: File 2 only.
+   Versions: Japanese. */
 static int CBCDecryptUpdate(CbcContext *ctx, A_BlockCipherAlga *ops, void *algCtx,
                             unsigned char *output, unsigned int *outputLen,
                             const unsigned char *input, unsigned int inputLen)
@@ -122,14 +131,18 @@ static int CBCDecryptUpdate(CbcContext *ctx, A_BlockCipherAlga *ops, void *algCt
     return 0;
 }
 
-/* Ends a message: the current IV is the reference IV again. */
+/* Ends a message: the current IV is the reference IV again.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CBCFinal(CbcContext *ctx)
 {
     T_memcpy(ctx->ivWork, ctx->iv, ctx->len);
     return 0;
 }
 
-/* Returns the block length; 11 when it is 0. */
+/* Returns the block length; 11 when it is 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CBCGetBlockLen(CbcContext *ctx, unsigned int *blockLen)
 {
     unsigned int len = ctx->len;
@@ -139,14 +152,18 @@ int CBCGetBlockLen(CbcContext *ctx, unsigned int *blockLen)
 
 static int CBCContextDestructor(CbcContext *ctx);
 
-/* Makes the resize context free the buffers when it goes. */
+/* Makes the resize context free the buffers when it goes.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CBCSetContextDestructor(BsafePoolEntry *entry)
 {
     entry->destructor = (BsafeDestructorFn)CBCContextDestructor;
     return 0;
 }
 
-/* Clears and frees the three buffers. */
+/* Clears and frees the three buffers.
+   Games: File 2 only.
+   Versions: Japanese. */
 static int CBCContextDestructor(CbcContext *ctx)
 {
     if (ctx == 0)
@@ -166,7 +183,9 @@ static int CBCContextDestructor(CbcContext *ctx)
     return 0;
 }
 
-/* Sets a new reference IV of the same length, which CBCFinal makes the current one; 6 for another length. */
+/* Sets a new reference IV of the same length, which CBCFinal makes the current one; 6 for another length.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CBCResetIV(CbcContext *ctx, ITEM *info)
 {
     if (ctx->len != info->len)

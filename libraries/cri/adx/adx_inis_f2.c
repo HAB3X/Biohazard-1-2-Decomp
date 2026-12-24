@@ -2,10 +2,13 @@
 /* FILE 2 ONLY | libraries > cri > adx > adx_inis_f2.c */
 /* CRI ADX: the work of its main thread.
    From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission):
-   src/anniversary/cri/libadxe/adx_inis.c. */
+   src/anniversary/cri/libadxe/adx_inis.c.
+   Games: File 2 only. Versions: Japanese. */
 #include "cri/lsc_2.h"
 
-/* Runs one step of the LSC part, which plays files one after the other. Always 0. */
+/* Runs one step of the LSC part, which plays files one after the other. Always 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_inis.c adxt_exec_main_thrd
 Sint32 adxt_exec_main_thrd(void* object) {
     LSC_ExecServer();

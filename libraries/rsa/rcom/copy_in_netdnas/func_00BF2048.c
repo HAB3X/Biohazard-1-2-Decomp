@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BF2048.c */
-/* netdnas: shifts a multiprecision integer right by whole words; an emptied value becomes one zero word. */
+/* netdnas: shifts a multiprecision integer right by whole words; an emptied value becomes one zero word.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 

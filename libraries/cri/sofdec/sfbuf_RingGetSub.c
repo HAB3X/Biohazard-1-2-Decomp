@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -g3
 /* BOTH GAMES | libraries > cri > sofdec > sfbuf_RingGetSub.c */
 /* CRI Sofdec buffers (SFBUF): the pieces of a ring buffer.
-   From a decomp.me scratch (decomp.me/scratch/X13jD), changed to Outbreak's version. */
+   From a decomp.me scratch (decomp.me/scratch/X13jD), changed to Outbreak's version.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/sj.h"
@@ -15,7 +16,9 @@ void SFLIB_LockCs(SfdCs *cs);
 void SFLIB_UnlockCs(SfdCs *cs);
 
 /* Where the free space (id 0) or the data (id 1) of ring buffer index stands, as up to two pieces; nothing is taken
-   from the ring. All zero when the buffer is not in use or has no stream joint. Always returns 0. */
+   from the ring. All zero when the buffer is not in use or has no stream joint. Always returns 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DECOMPME X13jD.c sfbuf_RingGetSub
 int sfbuf_RingGetSub(SfdPly *sfd, int index, SfdBufStat *stat, int id) {
     SfdCs cs;

@@ -3,7 +3,8 @@
 /* From Shadow Tower Abyss's decomp (verdite-project/sta-decomp, MIT; its licence is in LICENSE beside this file): src/sce/libgcc/_umoddi3.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 #include "libgcc/libgcc2.h"
 
 typedef int SItype;
@@ -104,6 +105,9 @@ static const unsigned char __clz_tab[256] = {
         (r) = __r0;                                                                                \
     } while (0)
 
+/* Divides one 64-bit whole number by another and also gives the remainder. The work is done in 32-bit halves.
+   Games: Both games.
+   Versions: Japanese. */
 static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
     DIunion ww;
     DIunion nn, dd;
@@ -259,6 +263,10 @@ static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
     return ww.ll;
 }
 
+/* Gives the remainder when one unsigned 64-bit whole number is divided by another. The compiler calls it for `%` on
+   64-bit numbers.
+   Games: Both games.
+   Versions: Japanese. */
 // src: STA src/sce/libgcc/_umoddi3.c __umoddi3
 UDItype __umoddi3(UDItype u, UDItype v) {
     UDItype w;

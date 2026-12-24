@@ -16,6 +16,10 @@ typedef struct { char pad[0x7C]; int f7c; } R26B960;
 
 extern R26B960* scePad2GetSide(int port);
 
+/* Says whether new button data has arrived from a controller since the last time this was asked. In: `port`, the
+   controller's connection. Out: 1 when there is new data, 0 when not.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B960.c scePad2CheckDma
 int scePad2CheckDma(int port)  {
     R26B960* r = scePad2GetSide(port);
@@ -28,6 +32,12 @@ int scePad2CheckDma(int port)  {
 
 typedef struct { int on; int w; int a; int b; } DbcBit;
 
+/* Works out where each button's value sits in the data a controller sends. A controller says which of its 40
+   possible buttons it has; the ones it has are packed one after another, pressure-sensitive buttons and sticks as a
+   whole byte each and plain buttons as one bit each. In: `bits`, one bit per button the controller has. Out through
+   `o`: for each button, whether it is there, and its byte and bit. Returns 1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B960.c scePad2SetButtonOrder
 int scePad2SetButtonOrder(unsigned char *bits, DbcBit *o)  {
     int i, bit = 0, a = 0, b = 0;
@@ -69,6 +79,10 @@ extern char D_00223278[];
 
 extern void Libc_Strcpy__as_strcpy(char* d, char* s);
 
+/* Turns a controller state number (0 to 3) into its name as text, for debug messages. Any other number gives an
+   empty text. In: `i`, the number; `dst`, where to write the text.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B960.c scePad2StateIntToStr
 void scePad2StateIntToStr(unsigned int i, char* dst)  {
     if (i < 4) {
@@ -87,6 +101,10 @@ typedef struct {
 
 extern int sceDbcReceiveData(int port, DbcCmd_baa8 cmd, int *len, unsigned char *out);
 
+/* Asks a controller which rumble motors it has. In: `port`, the connection; `out`, where to put the answer. Out: the
+   number of bytes in the answer, or an error below 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B960.c sceVibGetProfile
 int sceVibGetProfile(int port, unsigned char *out)  {
     int buf;

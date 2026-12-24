@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxps2_1.c */
 /* CRI ADX on the PS2: making the file system thread.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxps2.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxps2.c.
+   Games: Both games. Versions: Japanese. */
 #define _StartThread StartThread
 #define adxm_fs_stack adxm_stack_fs
 #define adxm_fs_thid adxm_id_fs
@@ -17,7 +18,9 @@ extern int adxm_main_init_prio;
 
 void adxm_fs_proc(void *arg);
 
-/* Creates the file system thread with a 0x1000-byte stack, starts it and gives it its own priority. */
+/* Creates the file system thread with a 0x1000-byte stack, starts it and gives it its own priority.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_SetupFsThrd
 void adxm_SetupFsThrd(void) {
     struct ThreadParam param;

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_lib_version.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_version.c).
-   ssl_clear_cipher_ctx: frees the read and write cipher and digest contexts. */
+   ssl_clear_cipher_ctx: frees the read and write cipher and digest contexts.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

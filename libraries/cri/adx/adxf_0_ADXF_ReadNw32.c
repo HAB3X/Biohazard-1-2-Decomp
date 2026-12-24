@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxf_0_ADXF_ReadNw32.c */
 /* CRI ADXF: reading into a buffer.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
+   Games: Both games. Versions: Japanese. */
 #define adxf_dcache_sw adxf_ocbi_fg
 #include "cri/cri_adxf.h"
 #include "cri/adxstm.h"
@@ -41,7 +42,9 @@ void adxf_SetCmdHstry(int id, int kind, int prm0, int prm1, int prm2);
 int adxf_read_sj32(AdxfHandle *adxf, int nsct, SfdSj *sj);
 
 /* Starts reading nsct sectors into buf, through a ring buffer joint made over it. Returns how many sectors will
-   come, 0 while a read is running, and a negative number on an error. */
+   come, 0 while a read is running, and a negative number on an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_ReadNw32
 int ADXF_ReadNw32(AdxfHandle *adxf, int nsct, void *buf) {
     SfdSj *sj;

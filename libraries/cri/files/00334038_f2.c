@@ -12,7 +12,9 @@ typedef struct HtCiFile {
 
 extern HtCiFile htg_ci_obj[13];
 
-/* 1 when any open file is being read (state 2), else 0. */
+/* 1 when any open file is being read (state 2), else 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: GODHAND src/cod/00334038.c htci_is_exec_hn
 int htci_is_exec_hn(void) {
     HtCiFile *file = htg_ci_obj;

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > evp_lib.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_lib.c).
-   Accessors that are macros in SSLeay: a digest's type, a digest context's size and a cipher context's block size. */
+   Accessors that are macros in SSLeay: a digest's type, a digest context's size and a cipher context's block size.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* crypto/evp/evp_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

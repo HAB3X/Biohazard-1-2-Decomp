@@ -3,7 +3,8 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, CC0; its author also gave permission): src/sony/libkernl/timer.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libkernl.h"
@@ -14,6 +15,10 @@
 
 void SetT2(unsigned int addr, unsigned int value);
 
+/* Writes a value to a hardware timer register with interrupts switched off, so nothing can break in halfway. In:
+   `addr`, the register; `value`.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/timer.c SetT2
 void SetT2(unsigned int addr, unsigned int value)  {
     unsigned int eie;

@@ -14,7 +14,9 @@ Sint32 ADX_DecodeSteFloatAsMono(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16
 Sint32 ADX_DecodeSteFloatAsSte(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 *dly_l, Sint16 *obuf_r,
                                Sint16 *dly_r, Sint16 k0, Sint16 k1);
 
-/* Decodes nblk blocks of stereo data, to stereo or, when the mono output flag is set, to mono. */
+/* Decodes nblk blocks of stereo data, to stereo or, when the mono output flag is set, to mono.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME F2byP.c ADX_DecodeSteFloat
 Sint32 ADX_DecodeSteFloat(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 *dly_l, Sint16 *obuf_r,
                           Sint16 *dly_r, Sint16 k0, Sint16 k1) {

@@ -6,7 +6,9 @@
    Everything else of the file is a
    declaration here. */
 
-/* Returns whether a path has no '?', no '*' and no control characters. */
+/* Returns whether a path has no '?', no '*' and no control characters.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B63F0.c isCorrFname
 int isCorrFname(char* s) {
     for (; *s != 0; s++) {

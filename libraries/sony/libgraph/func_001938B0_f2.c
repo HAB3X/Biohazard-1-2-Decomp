@@ -13,7 +13,9 @@ extern char D_00221160[];
 int scePrintf(const char *fmt, ...);
 
 /* Sends the transfer packet that sceGsSetDefLoadImage made and then the picture itself down DMA channel 2 to the GS.
-   Waits for the channel before each; -1, after a message, when it does not come free. */
+   Waits for the channel before each; -1, after a message, when it does not come free.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libdma/func_001938B0.c func_001938B0
 int sceGsExecLoadImage(void *pkt, void *img) {
     unsigned int i = 0;

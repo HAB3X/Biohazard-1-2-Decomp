@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > func_00BBBC80_1_f2.c */
-/* insdnas: turns a selection word into its transform schedule. File 2's insdnas copy of netdnas's func_00729190. */
+/* insdnas: turns a selection word into its transform schedule. File 2's insdnas copy of netdnas's func_00729190.
+   Games: File 2 only. Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 

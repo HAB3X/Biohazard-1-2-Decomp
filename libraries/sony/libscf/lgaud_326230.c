@@ -11,6 +11,10 @@ extern void GetOsdConfigParam(void *);
 extern int IsT10K(void);
 extern short D_004914A0;
 
+/* Gives the owner's time zone from the console's settings, in minutes ahead of Greenwich. A console with no zone set
+   gives 540, Japan's nine hours.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_326230.c sceScfGetTimeZone
 int sceScfGetTimeZone(void) {
     int c;
@@ -28,6 +32,10 @@ extern int GetOsdConfigParam2(void *, int, int);
 typedef struct { unsigned char lo:4; unsigned char b4:1; unsigned char b5:1; unsigned char top:2; } Cfg6280;
 extern unsigned char D_002176D3;
 
+/* Gives the owner's choice of date order from the console's settings (year-month-day, month-day-year or
+   day-month-year). Older consoles without the setting give 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_326230.c sceScfGetDateNotation
 int sceScfGetDateNotation(void) {
     struct { unsigned int c; unsigned char b[4]; } s;
@@ -47,6 +55,10 @@ int sceScfGetDateNotation(void) {
 
 extern unsigned char D_002176D6;
 
+/* Says whether summer time (daylight saving) is switched on in the console's settings. Older consoles without the
+   setting give 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_326230.c sceScfGetSummerTime
 int sceScfGetSummerTime(void) {
     struct { unsigned int c; unsigned char b[4]; } s;
@@ -66,6 +78,10 @@ int sceScfGetSummerTime(void) {
 
 extern unsigned char D_002176D7;
 
+/* Gives the owner's choice of 24-hour or 12-hour clock from the console's settings. Older consoles without the
+   setting give 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_326230.c sceScfGetTimeNotation
 int sceScfGetTimeNotation(void) {
     struct { unsigned int c; unsigned char b[4]; } s;

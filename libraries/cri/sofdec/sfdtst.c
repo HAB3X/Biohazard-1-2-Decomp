@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfdtst.c */
 /* CRI Sofdec clock (SFTST): steadies a movie's time against the CPU's timer.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdtst.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdtst.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/string_2.h"
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 #include "cri/stdio_2.h"
@@ -30,7 +31,9 @@ void sftst_DebInit(void);
 void sftst_DebWrite(SfdTst *tst);
 
 /* Sets up the clock with its default limits: a tolerance of one field (16.7 ms), a jump beyond 0.2 seconds and an
-   average over 10 values. */
+   average over 10 values.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdtst.c SFTST_Create
 void SFTST_Create(SfdTst *p) {
     memset(p, 0, sizeof(SfdTst));
@@ -71,7 +74,9 @@ void SFTST_Create(SfdTst *p) {
     sftst_DebInit();
 }
 
-/* Clears the kept differences and counts that. */
+/* Clears the kept differences and counts that.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdtst.c sftst_ResetHist
 void sftst_ResetHist(SfdTst *tst) {
     memset(tst->values, 0, sizeof(tst->values));
@@ -79,13 +84,17 @@ void sftst_ResetHist(SfdTst *tst) {
     tst->resethist = tst->resethist + 1;
 }
 
-/* Sets the flag of a timer test. */
+/* Sets the flag of a timer test.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdtst.c SFTST_SetTstFlg
 void SFTST_SetTstFlg(SfdTst *tst, int value) {
     tst->tstflg = value;
 }
 
-/* Sets how far the output time may be off before it is corrected. */
+/* Sets how far the output time may be off before it is corrected.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdtst.c SFTST_SetTolerance
 long SFTST_SetTolerance(SfdTst *tst, SfdRatio *ratio) {
     tst->tolerance = ratio->num;
@@ -93,21 +102,27 @@ long SFTST_SetTolerance(SfdTst *tst, SfdRatio *ratio) {
     return tst->tolerance;
 }
 
-/* Sets how far it may be off before it jumps to the master time. */
+/* Sets how far it may be off before it jumps to the master time.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdtst.c SFTST_SetExcessErr
 void SFTST_SetExcessErr(SfdTst *tst, SfdRatio *ratio) {
     tst->excess = ratio->num;
     tst->excess_unit = ratio->den;
 }
 
-/* Sets the time added when the clock first starts. */
+/* Sets the time added when the clock first starts.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdtst.c SFTST_SetAdjStart
 void SFTST_SetAdjStart(SfdTst *tst, SfdRatio *ratio) {
     tst->adj_start = ratio->num;
     tst->adj_start_unit = ratio->den;
 }
 
-/* Sets the time added when the clock goes on after a pause. */
+/* Sets the time added when the clock goes on after a pause.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdtst.c SFTST_SetAdjPoff
 long SFTST_SetAdjPoff(SfdTst *tst, SfdRatio *ratio) {
     tst->adj_poff = ratio->num;
@@ -115,7 +130,9 @@ long SFTST_SetAdjPoff(SfdTst *tst, SfdRatio *ratio) {
     return tst->adj_poff;
 }
 
-/* Sets how many differences are averaged. */
+/* Sets how many differences are averaged.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdtst.c SFTST_SetMovaveRange
 void SFTST_SetMovaveRange(SfdTst *tst, int count) {
     if (count > 0) {
@@ -123,19 +140,25 @@ void SFTST_SetMovaveRange(SfdTst *tst, int count) {
     }
 }
 
-/* Pauses the clock or lets it go on. */
+/* Pauses the clock or lets it go on.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdtst.c SFTST_Pause
 void SFTST_Pause(SfdTst *tst, unsigned int pastat) {
     tst->pastat = pastat;
 }
 
-/* Sets whether the output time follows the master time. */
+/* Sets whether the output time follows the master time.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdtst.c SFTST_SetAdjFlg
 void SFTST_SetAdjFlg(SfdTst *tst, int paused) {
     tst->paused = paused;
 }
 
-/* Keeps a new difference and returns the average. */
+/* Keeps a new difference and returns the average.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdtst.c sftst_UpdateMovAve
 int sftst_UpdateMovAve(SfdTst *tst, int value) {
     int *pos = &tst->pos;
@@ -149,7 +172,9 @@ int sftst_UpdateMovAve(SfdTst *tst, int value) {
     return average;
 }
 
-/* Takes a correction off the kept differences. */
+/* Takes a correction off the kept differences.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdtst.c sftst_ModifyHist
 void sftst_ModifyHist(SfdTst *tst, int delta) {
     int i;
@@ -159,7 +184,9 @@ void sftst_ModifyHist(SfdTst *tst, int delta) {
     tst->movave_2nd = sftst_CalcMovAve(tst);
 }
 
-/* The average of the kept differences. */
+/* The average of the kept differences.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdtst.c sftst_CalcMovAve
 int sftst_CalcMovAve(SfdTst *tst) {
     int count = tst->count;
@@ -171,14 +198,18 @@ int sftst_CalcMovAve(SfdTst *tst) {
     return sum / count;
 }
 
-/* Sets the buffer the debug text is written to. */
+/* Sets the buffer the debug text is written to.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdtst.c SFDEB_InitTst
 void SFDEB_InitTst(char *buf, int size) {
     sftst_debout_buf = buf;
     sftst_debout_siz = size;
 }
 
-/* Empties the debug buffer and writes the column header; later rows start again after it. */
+/* Empties the debug buffer and writes the column header; later rows start again after it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdtst.c sftst_DebInit
 void sftst_DebInit(void) {
     SftstColumns columns = D_002227E0;
@@ -193,7 +224,9 @@ void sftst_DebInit(void) {
 }
 
 /* Steadies the output time against the master time: tracks the master's maximum, and once adjusting keeps a moving
-   average of their difference, moving the output's base when it leaves the tolerance. */
+   average of their difference, moving the output's base when it leaves the tolerance.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdtst.c SFTST_Calc
 void SFTST_Calc(SfdTst *tst, SfdRatio *mt, SfdRatio *hlp, SfdRatio *out) {
     long adj;
@@ -301,7 +334,9 @@ void SFTST_Calc(SfdTst *tst, SfdRatio *mt, SfdRatio *hlp, SfdRatio *out) {
 
 /* Appends one line of the clock's state to the debug text, wrapping back to the first line after the header when
    less than 1 KB is left. Outbreak's rounds the help time to milliseconds in double where DW4's uses UTY_MulDiv,
-   and prints the handle with %08X. */
+   and prints the handle with %08X.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdtst.c sftst_DebWrite
 void sftst_DebWrite(SfdTst *tst) {
     char buf[256];

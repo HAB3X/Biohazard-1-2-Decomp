@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_clnt_send_client_key_exchange.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_clnt.c).
    ssl3_send_client_key_exchange: sends the premaster secret under the server's RSA key, or the client's
-   Diffie-Hellman value, and derives the master secret. */
+   Diffie-Hellman value, and derives the master secret.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* ssl/s3_clnt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

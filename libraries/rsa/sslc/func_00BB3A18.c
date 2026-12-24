@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB3A18.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    ERR_add_error_data: concatenates count strings and attaches the result to the newest error. Derived from SSLeay /
-   OpenSSL (notice below). */
+   OpenSSL (notice below).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* Adapted from SSLeay 0.9.0b, crypto/err/err.c (ERR_add_error_data).
  * licence: ssleay (see THIRD_PARTY.md) */

@@ -26,7 +26,9 @@ typedef struct {
 
 void SFTIM_InitTcode(SfdTimeCode* tcode);
 
-/* Clears the record and its time code, and stores arg1 in it with a 1 after it. */
+/* Clears the record and its time code, and stores arg1 in it with a 1 after it.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME C28TO.c SFTIM_InitTtu
 void SFTIM_InitTtu(SfdTtu* ttu, s32 arg1) {
     ttu->field_0x0 = 0;

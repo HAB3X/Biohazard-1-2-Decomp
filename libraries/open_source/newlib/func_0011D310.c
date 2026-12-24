@@ -13,6 +13,10 @@ typedef union {
 } ieee_float_shape_type;
 
 
+/* Splits a decimal number into its whole part and its fraction. It does what the C library's modff does. In: `x`;
+   `iptr`, where to put the whole part. Out: the fraction.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/runtime/libm/func_0011D310.c func_0011D310
 float func_0011D310(float x, float *iptr) {
     int i0;

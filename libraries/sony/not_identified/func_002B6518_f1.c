@@ -9,7 +9,9 @@ int Libc_Strncmp__as_strncmp(char *a, char *b, int n) __asm__("strncmp");
 extern int find_char_offset_or_minus_one(char *s, char c);
 extern int strcmp(const char *a, const char *b);
 
-/* Returns whether the name s fits the pattern p, where '?' is any character and '*' any run of them. */
+/* Returns whether the name s fits the pattern p, where '?' is any character and '*' any run of them.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6518.c isWildFit
 int isWildFit(char *s, char *p) {
     int q, a, n;

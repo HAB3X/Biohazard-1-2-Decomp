@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxerrs.c */
 /* CRI ADXERR: the error reports of the ADX libraries.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxerrs.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxerrs.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/string_2.h"
 #include "cri/svm.h"
 #include "cri/adxerrs.h"
@@ -12,7 +13,9 @@ char adxerr_msg[256] = {0};
 extern char adxerr_digits[32];
 extern char D_0021B8A8[];
 
-/* Clears the message and the error function. */
+/* Clears the message and the error function.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxerrs.c ADXERR_Init
 void ADXERR_Init(void) {
     memset(adxerr_msg, 0, 0x100);
@@ -20,7 +23,9 @@ void ADXERR_Init(void) {
     adxerr_obj = 0;
 }
 
-/* Clears the message and the error function. */
+/* Clears the message and the error function.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxerrs.c ADXERR_Finish
 void ADXERR_Finish(void) {
     memset(adxerr_msg, 0, 0x100);
@@ -28,7 +33,9 @@ void ADXERR_Finish(void) {
     adxerr_obj = 0;
 }
 
-/* Registers the function errors go to, for the server manager (SVM) as well. */
+/* Registers the function errors go to, for the server manager (SVM) as well.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxerrs.c ADXERR_EntryErrFunc
 void ADXERR_EntryErrFunc(AdxErrFunc func, void *obj) {
     adxerr_func = func;
@@ -36,7 +43,9 @@ void ADXERR_EntryErrFunc(AdxErrFunc func, void *obj) {
     SVM_SetCbErr(func, obj);
 }
 
-/* Reports an error: to the registered function and to the server manager. */
+/* Reports an error: to the registered function and to the server manager.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxerrs.c ADXERR_CallErrFunc1
 void ADXERR_CallErrFunc1(const char *msg) {
     strncpy(adxerr_msg, msg, 0xFF);
@@ -46,7 +55,9 @@ void ADXERR_CallErrFunc1(const char *msg) {
     SVM_CallErr(adxerr_msg);
 }
 
-/* Reports an error made of two texts, one after the other. */
+/* Reports an error made of two texts, one after the other.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxerrs.c ADXERR_CallErrFunc2
 void ADXERR_CallErrFunc2(const char *code, const char *msg) {
     strncpy(adxerr_msg, code, 0xFF);
@@ -57,7 +68,9 @@ void ADXERR_CallErrFunc2(const char *code, const char *msg) {
     SVM_CallErr(adxerr_msg);
 }
 
-/* Meant to write value in decimal to dst. */
+/* Meant to write value in decimal to dst.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxerrs.c ADXERR_ItoA
 void ADXERR_ItoA(int value, char *dst, int size) {
     int i;
@@ -83,7 +96,9 @@ void ADXERR_ItoA(int value, char *dst, int size) {
     dst[i] = 0;
 }
 
-/* Meant to write two numbers with a space between them. */
+/* Meant to write two numbers with a space between them.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxerrs.c ADXERR_ItoA2
 void ADXERR_ItoA2(int value, int extra, char *text, int size) {
     ADXERR_ItoA(value, text, size);

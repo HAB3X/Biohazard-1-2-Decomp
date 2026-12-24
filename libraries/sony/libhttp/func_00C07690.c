@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > func_00C07690.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp).
    sceHTTPCloneURI: a deep copy of a parsed address; null when any string cannot be copied.
-   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00C07690.c. */
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00C07690.c.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00C07798 sceHTTPFreeURI
@@ -12,6 +13,10 @@ extern void *xcalloc(u32 count, u32 size);
 
 extern char *sceHTTPLibStrsave(const char *s);
 
+/* Makes a full, separate copy of a web address that has been split into its parts (scheme, host, port, path and so
+   on). In: `src`, the address. Out: the copy, or 0 when there is no memory or nothing to copy.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00C07690.c func_00C07690
 HttpAddress *sceHTTPCloneURI(const HttpAddress *src) {
     HttpAddress *dst;

@@ -3,7 +3,8 @@
 /* From Raidou's decomp (raidou-decomp, used with the author's permission): src/shared/sdk/libkernl/sifrpc.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
+   address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "libgcc/common_10.h"
 #include "sdk/libkernl/newlib_stat.h"
@@ -23,6 +24,10 @@ sifRpcServerData_t *sceSifGetNextRequest(sifRpcDataQueue_t *queue);
 
 void sceSifExecRequest(sifRpcServerData_t *server);
 
+/* The body of a service thread: handles each waiting request in turn, then sleeps until the next one arrives. It
+   does not return.
+   Games: Both games.
+   Versions: Japanese. */
 // src: RAIDOU src/shared/sdk/libkernl/sifrpc.c sceSifRpcLoop
 void sceSifRpcLoop(sifRpcDataQueue_t *queue)  {
     sifRpcServerData_t *request;

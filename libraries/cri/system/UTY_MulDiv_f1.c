@@ -6,7 +6,9 @@
 typedef int Sint32;
 typedef long int Sint64;
 
-/* value * factor / divident; the largest or smallest number, by sign, when divident is 0. */
+/* value * factor / divident; the largest or smallest number, by sign, when divident is 0.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME Cuit8.c UTY_MulDiv
 Sint32 UTY_MulDiv(Sint32 value, Sint32 factor, Sint32 divident) {
     if (divident == 0) {

@@ -33,6 +33,9 @@ typedef double DFtype;
 // src: SYPHON src/lib/libgcc/libgcc_11ACF8.c Libgcc_Floatdidf
 DFtype Libgcc_Floatdidf(DItype u) __asm__("__floatdidf");
 
+/* Turns a 64-bit whole number into a double-precision decimal number. libgcc's own name for it is __floatdidf.
+   Games: Both games.
+   Versions: Japanese. */
 DFtype Libgcc_Floatdidf(DItype u)  {
   DFtype d;
 

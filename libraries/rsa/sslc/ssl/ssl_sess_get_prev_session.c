@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_sess_get_prev_session.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_sess.c).
    ssl_get_prev_session: finds the session a peer wants to resume, in the cache or through the application, and
-   rejects an expired one. */
+   rejects an expired one.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 /* ssl/ssl_sess.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.

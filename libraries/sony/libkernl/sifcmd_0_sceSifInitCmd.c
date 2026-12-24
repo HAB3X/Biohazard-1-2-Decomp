@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define _data_table D_0023D498
 #include "sdk/sif.h"
@@ -48,6 +49,11 @@ void _set_sreg(sceSifCmdSRegData *packet, sceSifCmdState *state);
 
 void _change_addr(sceSifCmdChangeAddr *packet, sceSifCmdState *state);
 
+/* Starts the command link between the main processor and the IOP (the "SIF"): sets up the buffers and handler
+   tables, registers the built-in commands, switches on the link's interrupt, and tells the IOP where to send its
+   commands. It does nothing when already started.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c sceSifInitCmd
 void sceSifInitCmd(void)  {
     int i;

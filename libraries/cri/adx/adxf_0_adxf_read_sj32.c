@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxf_0_adxf_read_sj32.c */
 /* CRI ADXF: starting a read.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxf.h"
 #include "cri/adxstm.h"
 #include "cri/adxcrs.h"
@@ -29,7 +30,9 @@ struct AdxfHandle {
     int stm_nsct;
 };
 
-/* Starts reading nsct sectors, or as many as the file still has, into sj. Returns how many. */
+/* Starts reading nsct sectors, or as many as the file still has, into sj. Returns how many.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxf.c adxf_read_sj32
 int adxf_read_sj32(AdxfHandle *adxf, int nsct, SfdSj *sj) {
     int remaining;

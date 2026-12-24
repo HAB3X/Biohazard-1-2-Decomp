@@ -3,7 +3,8 @@
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/libpad2.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #define data_001E0E58 pad2_info
 #define func_001BDBD0 scePad2LinkDriver
@@ -50,6 +51,11 @@ PAD2BUF *func_001BDC90(int port);
 
 int func_001BDD58(u_char *profile, PAD2BTN *btn);
 
+/* Asks a controller which buttons it has, and works out where each one sits in the data it sends. In: `port`, the
+   connection; `profile`, where to put the list (one bit per button). Out: the list's size in bytes, or -1 when no
+   controller is answering.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libpad2.c scePad2GetButtonProfile
 int scePad2GetButtonProfile(int port, u_char *profile)  {
 	PAD2BUF *b;

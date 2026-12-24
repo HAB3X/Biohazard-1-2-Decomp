@@ -4,13 +4,18 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/sif.h"
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libkernl/eekernel_gp.h"
 #include "sdk/libkernl.h"
 
+/* Registers a service on the main processor that the IOP can call. In: the service's record and number, the function
+   that does the work and its buffer, a cancel function and its buffer, and the queue it waits on.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifRegisterRpc
 void sceSifRegisterRpc(sceSifServeData *serve, unsigned int command, sceSifRpcFunc func, void *buff,
                        sceSifRpcFunc cfunc, void *cbuff, sceSifQueueData *queue)  {

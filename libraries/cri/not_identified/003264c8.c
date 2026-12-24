@@ -3,7 +3,8 @@
 /* From God Hand's decomp (god-hand-decomp, MIT): src/cod/003264c8.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
+   address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define func_0031DE10 __muldi3
 #define func_003B7FE0 __divdi3

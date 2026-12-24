@@ -6,7 +6,9 @@
 
 void MPV_Finish(void);
 
-/* Ends the MPEG video library. */
+/* Ends the MPEG video library.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_mps.c fn_12_26684
 int SFMPV_Finish(void) {
     MPV_Finish();

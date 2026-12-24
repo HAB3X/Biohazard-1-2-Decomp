@@ -14,7 +14,9 @@ extern MC2Cache D_00512C88[];
 extern MC2Super D_0048BD90[];
 int __attribute__((weak, section(".dtors_drop"))) _sceMcFatReadFatData(int idx, int n, int *err);
 
-/* stub: defined in same original TU */
+/* stub: defined in same original TU
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6FF0.c _sceMcFatGetFreeClustSize
 int _sceMcFatGetFreeClustSize(int idx, int *err) {
     MC2Super *sb = &D_0048BD90[idx];

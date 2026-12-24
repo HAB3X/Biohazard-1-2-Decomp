@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define iRotateThreadReadyQueue enqueue_deferred_ready_queue_rotation_for_priority_below_128
 #include "sdk/libkernl/eekernel.h"
@@ -34,6 +35,10 @@ extern int topSema;
 
 extern ThreadRequestQueue topArg;
 
+/* From inside an interrupt handler, asks for the next thread of a given priority to have a turn. The request is
+   queued for the helper thread. Out: the priority, or -1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/thread.c iRotateThreadReadyQueue
 int iRotateThreadReadyQueue(int priority)  {
     int i;

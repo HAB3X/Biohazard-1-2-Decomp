@@ -9,6 +9,11 @@ typedef struct { int a, b, c, d, e; char f; char pad[0x17]; } M2B4F10;
 extern int D_00211F90;
 extern int _sceMcCoreCreateSocket(M2B4F10 *, int);
 
+/* Opens a connection to a memory card slot, which the game needs before it can look at or use the card there. In:
+   `req`, which port and slot; `x`, memory for the card's data. Out: the connection's number, or an error code (bad
+   request, or the connection could not be made).
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B4F10.c sceMc2CreateSocket
 int sceMc2CreateSocket(int *req, int x) {
     M2B4F10 m;

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfmpv_scan6.c */
 /* CRI Sofdec video: its set-up for a handle.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mpv_ob.h" /* Outbreak's layout */
 
@@ -10,7 +11,9 @@ int sfmpv_InitInf(SfdPly *player, SfdMpv *mpv);
 void sfmpv_ErrFn(SfdPly *player, int code);
 int sfmpv_DestroySub(void *handle);
 
-/* Gives the video part of a handle its work and a decoder with its conditions, when the movie has video to play. */
+/* Gives the video part of a handle its work and a decoder with its conditions, when the movie has video to play.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFMPV_Create
 int SFMPV_Create(SfdPly *player) {
     SfdMpv *mpv = &player->mpv;

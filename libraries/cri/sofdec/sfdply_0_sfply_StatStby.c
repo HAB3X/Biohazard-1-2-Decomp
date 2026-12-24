@@ -1,13 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfdply_0_sfply_StatStby.c */
 /* CRI Sofdec handles: the step of a prepared movie.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 int sfply_IsStartSync(SfdPly *h);
 int sfply_TrStart(SfdPly *h);
 
-/* The step of a prepared movie: goes on to the state asked for, starting the outputs for playing. */
+/* The step of a prepared movie: goes on to the state asked for, starting the outputs for playing.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_StatStby
 int sfply_StatStby(SfdPly *h) {
     int st = h->stat;

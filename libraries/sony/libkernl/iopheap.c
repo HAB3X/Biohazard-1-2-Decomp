@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/sif.h"
 #include "sdk/sifdev.h"
@@ -33,6 +34,10 @@ extern unsigned int sdata[16];
 
 extern IhLoadRequest _lih_data;
 
+/* Asks the IOP for a block of its own memory, for example to load sound data into. In: `size`. Out: the block's
+   address on the IOP, or 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifAllocIopHeap
 void *sceSifAllocIopHeap(unsigned int size)  {
     if (_bind < 0) {
@@ -45,6 +50,10 @@ void *sceSifAllocIopHeap(unsigned int size)  {
     return (void *)rdata[0];
 }
 
+/* Asks the IOP for a block of its memory at a chosen kind of place (lowest, highest or a given address). Out: the
+   block's address, or 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifAllocSysMemory
 void *sceSifAllocSysMemory(int type, unsigned int size, void *addr)  {
     if (_bind < 0) {
@@ -59,6 +68,9 @@ void *sceSifAllocSysMemory(int type, unsigned int size, void *addr)  {
     return (void *)rdata[0];
 }
 
+/* Gives a block of IOP memory back. Out: the IOP's result.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifFreeSysMemory
 int sceSifFreeSysMemory(void *addr)  {
     if (_bind < 0) {
@@ -71,11 +83,18 @@ int sceSifFreeSysMemory(void *addr)  {
     return rdata[0];
 }
 
+/* Gives a block of IOP memory back (the same as sceSifFreeSysMemory).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifFreeIopHeap
 int sceSifFreeIopHeap(void *addr)  {
     return sceSifFreeSysMemory(addr);
 }
 
+/* Has the IOP read a file straight into a block of its own memory. In: `path`, the file; `addr`, the block. Out: 0,
+   or a negative error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifLoadIopHeap
 int sceSifLoadIopHeap(const char *path, void *addr)  {
     int i;
@@ -99,6 +118,9 @@ int sceSifLoadIopHeap(const char *path, void *addr)  {
     return rdata[0];
 }
 
+/* Asks how much memory the IOP has in total.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifQueryMemSize
 unsigned int sceSifQueryMemSize(void)  {
     if (_bind < 0) {
@@ -110,6 +132,9 @@ unsigned int sceSifQueryMemSize(void)  {
     return rdata[0];
 }
 
+/* Asks for the size of the biggest free block of IOP memory.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifQueryMaxFreeMemSize
 unsigned int sceSifQueryMaxFreeMemSize(void)  {
     if (_bind < 0) {
@@ -121,6 +146,9 @@ unsigned int sceSifQueryMaxFreeMemSize(void)  {
     return rdata[0];
 }
 
+/* Asks how much IOP memory is free in total.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifQueryTotalFreeMemSize
 unsigned int sceSifQueryTotalFreeMemSize(void)  {
     if (_bind < 0) {
@@ -132,6 +160,9 @@ unsigned int sceSifQueryTotalFreeMemSize(void)  {
     return rdata[0];
 }
 
+/* Asks for the start address of the IOP memory block that contains a given address.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifQueryBlockTopAddress
 unsigned int sceSifQueryBlockTopAddress(void *addr)  {
     if (_bind < 0) {

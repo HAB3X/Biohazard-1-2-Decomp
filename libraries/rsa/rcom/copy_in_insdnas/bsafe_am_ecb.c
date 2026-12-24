@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_am_ecb.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_am_ecb.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_am_ecb.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_am_ecb.c
 /* This overlay's C already defines these under their address names. */
@@ -19,14 +20,18 @@ typedef struct EcbContext {
     unsigned int len;
 } EcbContext;
 
-/* Returns the size of the context, 8 bytes. */
+/* Returns the size of the context, 8 bytes.
+   Games: File 2 only.
+   Versions: Japanese. */
 static int ECBQuery(unsigned int *contextLen)
 {
     *contextLen = 8;
     return 0;
 }
 
-/* Allocates the block buffer; info holds the block length. 16 when memory runs out. */
+/* Allocates the block buffer; info holds the block length. 16 when memory runs out.
+   Games: File 2 only.
+   Versions: Japanese. */
 static int ECBInit(EcbContext *ctx, void *unused, const unsigned char *info)
 {
     unsigned int len = *info;
@@ -53,7 +58,9 @@ static int ECBInit(EcbContext *ctx, void *unused, const unsigned char *info)
         }                                                            \
     }
 
-/* Encrypts every whole block of the input with the block cipher's Encrypt. */
+/* Encrypts every whole block of the input with the block cipher's Encrypt.
+   Games: File 2 only.
+   Versions: Japanese. */
 static int ECBEncryptUpdate(EcbContext *ctx, A_BlockCipherAlga *ops, void *algCtx,
                             unsigned char *output, unsigned int *outputLen,
                             const unsigned char *input, unsigned int inputLen)
@@ -79,7 +86,9 @@ static int ECBEncryptUpdate(EcbContext *ctx, A_BlockCipherAlga *ops, void *algCt
     return 0;
 }
 
-/* Decrypts every whole block of the input with the block cipher's Decrypt. */
+/* Decrypts every whole block of the input with the block cipher's Decrypt.
+   Games: File 2 only.
+   Versions: Japanese. */
 static int ECBDecryptUpdate(EcbContext *ctx, A_BlockCipherAlga *ops, void *algCtx,
                             unsigned char *output, unsigned int *outputLen,
                             const unsigned char *input, unsigned int inputLen)
@@ -105,13 +114,17 @@ static int ECBDecryptUpdate(EcbContext *ctx, A_BlockCipherAlga *ops, void *algCt
     return 0;
 }
 
-/* Final has nothing to realign: there is no IV. */
+/* Final has nothing to realign: there is no IV.
+   Games: File 2 only.
+   Versions: Japanese. */
 static int ECBFinal(EcbContext *ctx)
 {
     return 0;
 }
 
-/* Returns the block length; 11 when it is 0. */
+/* Returns the block length; 11 when it is 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 static int ECBGetBlockLen(EcbContext *ctx, unsigned int *blockLen)
 {
     unsigned int len = ctx->len;
@@ -122,14 +135,18 @@ static int ECBGetBlockLen(EcbContext *ctx, unsigned int *blockLen)
 
 static int ECBContextDestructor(EcbContext *ctx);
 
-/* Makes the resize context free the block buffer when it goes. */
+/* Makes the resize context free the block buffer when it goes.
+   Games: File 2 only.
+   Versions: Japanese. */
 static int ECBSetContextDestructor(BsafePoolEntry *entry)
 {
     entry->destructor = (BsafeDestructorFn)ECBContextDestructor;
     return 0;
 }
 
-/* Clears and frees the block buffer. */
+/* Clears and frees the block buffer.
+   Games: File 2 only.
+   Versions: Japanese. */
 static int ECBContextDestructor(EcbContext *ctx)
 {
     if (ctx == 0)
@@ -141,7 +158,9 @@ static int ECBContextDestructor(EcbContext *ctx)
     return 0;
 }
 
-/* Stands in the method table for ResetIV: ECB has no IV, so it returns 9. */
+/* Stands in the method table for ResetIV: ECB has no IV, so it returns 9.
+   Games: File 2 only.
+   Versions: Japanese. */
 static int ECBRestart(void)
 {
     return 9;

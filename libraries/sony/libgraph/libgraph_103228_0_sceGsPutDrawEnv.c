@@ -10,6 +10,11 @@ extern int scePrintf(const char *, ...);
 
 extern char D_0021A280[];
 
+/* Sends a prepared set of drawing settings (where to draw, clipping, depth test) to the graphics chip. It waits for
+   the chip's data channel to be free, giving up with a message after a long wait. In: `tag`, the prepared settings.
+   Out: 0 when sent, -1 when the channel never came free.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_103228.c sceGsPutDrawEnv
 int sceGsPutDrawEnv(unsigned long *tag)  {
     unsigned int i = 0;

@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define _StartThread StartThread
 #include "sdk/libkernl/eekernel.h"
@@ -33,6 +34,10 @@ extern ThreadRequestQueue topArg;
 
 void topThread(ThreadRequestQueue *queue);
 
+/* Makes the helper thread that carries out thread requests made from interrupt handlers (see topThread). Out: 0, or
+   -1 when it exists already or could not be made.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/thread.c InitThread
 int InitThread(void)  {
     struct ThreadParam thread;

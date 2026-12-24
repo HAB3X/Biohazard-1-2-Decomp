@@ -5,7 +5,9 @@
 
 int MWSFSVR_GetMwsfdSvrFlg(void);
 
-/* Whether the server is not running. */
+/* Whether the server is not running.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c mwPlyIsSvrBdr
 int mwPlyIsSvrBdr(void) {
     return MWSFSVR_GetMwsfdSvrFlg() != 1;

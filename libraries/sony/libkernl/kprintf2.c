@@ -3,7 +3,8 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, CC0; its author also gave permission): src/sony/libkernl/kprintf2.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl.h"
 
@@ -16,6 +17,10 @@ extern void (*putchar_hook)(int c);
 
 void printfloat(double value);
 
+/* The formatter behind the kernel's debug printing: it works through the format text and writes out each %d, %x, %s
+   and so on, one character at a time through whichever output is selected. Interrupts are off while it runs.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/kprintf2.c kvprintf
 void kvprintf(const char *fmt, va_list ap)  {
     char buf[PAD_MAX + 1];

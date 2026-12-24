@@ -4,12 +4,16 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #include "libc/newlib_stdio.h"
 
 #define INT_MAX 0x7fffffff
 
 
+/* Writes formatted text into memory, for one library state.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/sprintf.c _sprintf_r
 int _sprintf_r(struct _reent *ptr, char *str, const char *fmt, ...) {
     int ret;
@@ -28,6 +32,10 @@ int _sprintf_r(struct _reent *ptr, char *str, const char *fmt, ...) {
 }
 
 
+/* Writes formatted text into memory: the format text is copied with each %d, %s and so on replaced by the matching
+   value. The game uses it to build file names and on-screen text.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/sprintf.c sprintf
 int sprintf(char *str, const char *fmt, ...) {
     int ret;

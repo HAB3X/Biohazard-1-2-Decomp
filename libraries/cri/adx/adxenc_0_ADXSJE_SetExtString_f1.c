@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: File 1 only. Versions: Japanese. */
 
 #include "cri/string_2.h"
 #include "cri/adxenc.h"
@@ -102,7 +103,9 @@ struct AdxEnc {
 
 int ADXKEY_GenerateKey(const char *str, int len, unsigned short *k0, unsigned short *k1, unsigned short *k2);
 
-/* Sets the encoder's key: ADXKEY_GenerateKey turns the text into the three key values. */
+/* Sets the encoder's key: ADXKEY_GenerateKey turns the text into the three key values.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_SetExtString
 void ADXSJE_SetExtString(AdxEnc *e, const char *text)  {
     unsigned short a, b, c;

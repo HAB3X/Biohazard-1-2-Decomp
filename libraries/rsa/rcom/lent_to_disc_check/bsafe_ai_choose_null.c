@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > bsafe_ai_choose_null.c */
-/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai_choose_null.c). */
+/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai_choose_null.c).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai_choose_null.c
 /*
@@ -14,7 +15,9 @@
 
 extern B_AlgorithmInfoTypeVTable AITChooseEncryptNull_V_TABLE;
 
-/* Builds a new AHChooseEncrypt from the entry stored under key; 0 when there is none. */
+/* Builds a new AHChooseEncrypt from the entry stored under key; 0 when there is none.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int AITChooseEncryptNewHandler(void *key, BsafeAlgorithmObj *algorithm)
 {
     void *found;
@@ -23,7 +26,9 @@ int AITChooseEncryptNewHandler(void *key, BsafeAlgorithmObj *algorithm)
     return (int)AHChooseEncryptConstructor2(0, &algorithm->extError, key, found);
 }
 
-/* Registers key with the value 0: there is no entry to allocate. */
+/* Registers key with the value 0: there is no entry to allocate.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int AITNullAddInfo(void *key, BsafeInfoCache *cache, void **header)
 {
     return B_InfoCacheAddInfo(cache, key, 0);

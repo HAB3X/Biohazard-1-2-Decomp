@@ -5,7 +5,9 @@
 
 void SVM_LockSync(void);
 
-/* Takes the sync lock and returns 1. */
+/* Takes the sync lock and returns 1.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/mwsfdsvm.c fn_12_34C84
 int MWSFSVM_LockSync(void) {
     SVM_LockSync();

@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_lib_write.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_lib.c).
    ssl3_write: writes application data, first flushing a last handshake message that was held back to share its
-   packet. */
+   packet.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* ssl/s3_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

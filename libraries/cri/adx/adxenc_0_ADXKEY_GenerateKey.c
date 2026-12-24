@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxenc_0_ADXKEY_GenerateKey.c */
 /* CRI ADX keys (SKG): making a key from a text.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   Games: Both games. Versions: Japanese. */
 #define ADXKEY_GenerateKey SKG_GenerateKey
 #define ADXKEY_Init increment_adxb_key_module_reference_word_without_setup
 #define adxkey_init_cnt skg_init_count
@@ -146,7 +147,9 @@ extern int adxkey_init_cnt;
 int ADXKEY_Init(void);
 
 /* Makes the three 16-bit key values from a text: each starts at its own table entry and is stepped through the table by
-   every character. */
+   every character.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_GenerateKey
 int ADXKEY_GenerateKey(const char *str, int len, unsigned short *k0, unsigned short *k1, unsigned short *k2) {
     int i;

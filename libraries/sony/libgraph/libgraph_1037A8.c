@@ -20,6 +20,10 @@ int AddIntcHandler(int, int, int);
 
 int RemoveIntcHandler(int, int);
 
+/* Sets the function to run at every vertical blank (each time the TV finishes a picture), or removes it when given
+   0. In: `arg0`, the function. Out: the function that was set before.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_1037A8.c sceGsSyncVCallback
 int sceGsSyncVCallback(int arg0)  {
     int temp_s2;

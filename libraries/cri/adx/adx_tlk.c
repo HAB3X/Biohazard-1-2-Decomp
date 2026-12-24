@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "cri/common_11.h"
 #include "cri/adx_amp.h"
@@ -98,7 +99,9 @@ void ADXT_ExecServer()  {
 
 extern char D_0021CB78[];
 
-/* Plays from a stream joint. */
+/* Plays from a stream joint.
+   Games: Both games.
+   Versions: Japanese. */
 void ADXT_StartSj(ADXT adxt, SJ sj) {
     if (adxt == NULL || sj == NULL) {
         ADXERR_CallErrFunc1(D_0021CB78);

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxaiff_scan.c */
 /* CRI ADX decoder: setting the decoder up for an AIFF file.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxaiff.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxaiff.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 
 enum AdxbAiffFmt {
@@ -14,7 +15,9 @@ int ADX_DecodeInfoAiff(unsigned char *buf, int len, short *hdrlen, signed char *
 void ADXB_ExecOneAiff16(AdxbObj *adxb);
 void ADXB_ExecOneAiff8(AdxbObj *adxb);
 
-/* Reads an AIFF header into the decoder, without a loop; returns where the samples start, 0 for a bad header. */
+/* Reads an AIFF header into the decoder, without a loop; returns where the samples start, 0 for a bad header.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxaiff.c ADXB_DecodeHeaderAiff
 int ADXB_DecodeHeaderAiff(AdxbObj *adxb, unsigned char *hdr, int size) {
     short hdrlen;
@@ -49,7 +52,9 @@ int ADXB_DecodeHeaderAiff(AdxbObj *adxb, unsigned char *hdr, int size) {
     return hdrlen;
 }
 
-/* One decode step, by the sample size. */
+/* One decode step, by the sample size.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxaiff.c ADXB_ExecOneAiff
 void ADXB_ExecOneAiff(AdxbObj *adxb) {
     if (adxb->cdctype == ADXB_AIFF_PCM_8) {

@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_time.c). The time object of RCOM (R_time_*): 12
    opaque bytes whose functions an application installs (R_time_set_*_func). Each entry point calls the installed
    function, or returns 0 when there is none. R_time_from_int and R_time_to_int convert an int through a 4-byte
-   big-endian buffer and format 3. */
+   big-endian buffer and format 3.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
 #define g_cmpFunc D_007186BC

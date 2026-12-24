@@ -5,12 +5,15 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imei.c; MH1's names stay; where Outbreak's symbol lists use
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
-   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.". */
+   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #include "capcom/types_4.h"
 
 #define ELEN(p) (((p)[0] + ((p)[1] << 8)) & 0xFFFF)
 
-/* Returns the end of the page's entries: the first one of length 0. */
+/* Returns the end of the page's entries: the first one of length 0.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x002419B0
 u8 *end_page(u8 *p) {
     int n;
@@ -23,7 +26,9 @@ u8 *end_page(u8 *p) {
     return p;
 }
 
-/* Moves the bytes from from up to end by d, up or down. */
+/* Moves the bytes from from up to end by d, up or down.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00241A00
 void shiftpage(u8 *from, u8 *end, int d) {
     if (d > 0) {

@@ -17,6 +17,10 @@ extern unsigned int strlen(const char *);
 extern void Libc_Strcpy__as_strcpy(char *, char *);
 
 
+/* Starts memory card job 13, which takes a name and a 16-bit value, and returns at once; likely: changing a file's
+   mode bits. Out: 0 when started, or an error code.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5948.c func_002B5948
 int func_002B5948(int a, char *name, unsigned short c) {
     if (D_00211F90 == 0) return 0x81018001;

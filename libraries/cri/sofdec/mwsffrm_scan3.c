@@ -1,13 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsffrm_scan3.c */
 /* CRI Sofdec player: handing out the frame to show, with its user data and colour adjustment.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsffrm.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsffrm.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 #include "cri/sfh.h"
 #include "cri/string_2.h"
 
-/* The frame sync switch. */
+/* The frame sync switch.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c MWSFD_GetFrmSync
 int MWSFD_GetFrmSync(MwsfdPly *ply) {
     return ply->frmSync;
@@ -15,7 +18,9 @@ int MWSFD_GetFrmSync(MwsfdPly *ply) {
 
 void MWSFTAG_UpdateTagInf(MwsfdPly *ply);
 
-/* Reads the tag information again when the frame starts a later concatenated file. */
+/* Reads the tag information again when the frame starts a later concatenated file.
+   Games: Both games.
+   Versions: Japanese. */
 void mwsffrm_CheckAinf(MwsfdPly *ply, MwsfdFrm *frm) {
     if (ply->usrBuf.concatCnt < frm->concat_cnt) {
         MWSFTAG_UpdateTagInf(ply);
@@ -25,7 +30,9 @@ void mwsffrm_CheckAinf(MwsfdPly *ply, MwsfdFrm *frm) {
 
 int MWSFD_IsEnablePicUsr(MwsfdPly *ply);
 
-/* Sets the colour adjustment for a frame with user data, by what that data says. */
+/* Sets the colour adjustment for a frame with user data, by what that data says.
+   Games: Both games.
+   Versions: Japanese. */
 void mwsffrm_CheckColAdjByFrm(MwsfdPly *ply) {
     int use = MWSFD_IsEnablePicUsr(ply);
 
@@ -41,7 +48,9 @@ void mwsffrm_CheckColAdjByFrm(MwsfdPly *ply) {
 int SFD_GetSofdecHeader(void *sfd, void **hdr, unsigned int *size);
 void mwsffrm_SfhColAdj(MwsfdPly *ply, SfhHn *sfh);
 
-/* Reads the stream's Sofdec header once for its colour type: type 3 turns the colour adjust on. */
+/* Reads the stream's Sofdec header once for its colour type: type 3 turns the colour adjust on.
+   Games: Both games.
+   Versions: Japanese. */
 void mwsffrm_CheckColAdj(MwsfdPly *ply) {
     void *hdr;
     unsigned int size;
@@ -69,7 +78,9 @@ void mwsffrm_CheckColAdj(MwsfdPly *ply) {
     }
 }
 
-/* Sets the colour adjust from the colour type of the header's video stream (id 0xE0). */
+/* Sets the colour adjust from the colour type of the header's video stream (id 0xE0).
+   Games: Both games.
+   Versions: Japanese. */
 void mwsffrm_SfhColAdj(MwsfdPly *ply, SfhHn *sfh) {
     int ok;
     int exist;
@@ -101,7 +112,9 @@ int mwsffrm_DecideFrmType(MwsfdPly *ply, SfdFrameInfo *frm);
 int mwPlyIsNextFrmReady(MwsfdPly *ply);
 
 /* Hands out the frame to show now in *out (no buffer when there is none). Without frame sync, first drops up to
-   the frame pool's size of frames that a later one has already overtaken. */
+   the frame pool's size of frames that a later one has already overtaken.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c mwPlyGetCurFrm
 void mwPlyGetCurFrm(MwsfdPly *ply, MwsfdFrm *out) {
     void *sfd;
@@ -152,7 +165,9 @@ void mwPlyGetCurFrm(MwsfdPly *ply, MwsfdFrm *out) {
 
 void SUD_SearchSudDat(char *text, int length, char **found, int *value);
 
-/* Copies the frame's picture user data (the part the SUD tag holds) into the player's buffer and passes it on. */
+/* Copies the frame's picture user data (the part the SUD tag holds) into the player's buffer and passes it on.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c mwply_UpdatePicUsrData
 void mwsffrm_SavePicUsrDat(MwsfdPly *ply, SfdFrameInfo *frm) {
     SfdSjChunk *usr = frm->picUsr;
@@ -191,7 +206,9 @@ void mwsffrm_SavePicUsrDat(MwsfdPly *ply, SfdFrameInfo *frm) {
 int mwsffrm_AnalyTotalFrm(SfhHn *hdr);
 
 /* Reads the frame count from the Sofdec headers at the start of a stream (the second and third sector), -1 when none
-   parses. */
+   parses.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c MWSFFRM_AnalyTotalFrmNum
 void MWSFFRM_AnalyTotalFrmNum(char *buf, unsigned int size, MwsfdHdrInf *hdr) {
     SfhHn *sfh;
@@ -226,7 +243,9 @@ int mwsffrm_CalcFrmCnt(int time, int fps, int tunit);
 void mwsffrm_SetPicUsrInf(MwsfdPly *ply, SfdFrameInfo *frm, MwsfdFrm *out);
 
 /* Turns the Sofdec frame information into the player's frame record: the types in the player's form, the frame
-   numbers from the times and the frame rate, and the picture user data. The same code as DW4's mwply_SetFrmInf. */
+   numbers from the times and the frame rate, and the picture user data. The same code as DW4's mwply_SetFrmInf.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c mwply_SetFrmInf
 void mwl_convFrmInfFromSFD(MwsfdPly *ply, SfdFrameInfo *frm, MwsfdFrm *out) {
     void *sfd = ply->sfd;

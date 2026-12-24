@@ -31,6 +31,10 @@ extern void scePad2InitDmaDBuff(int dev);
 
 extern int sceDbcReceiveData(int a, int b, int *len, unsigned char *out);
 
+/* Says what state a controller connection is in: nothing plugged in, being set up, or ready to read. The game checks
+   it before reading buttons. In: `dev`, the connection. Out: the state number, 0 when it cannot be read.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B5A0.c scePad2GetState
 int scePad2GetState(int dev)  {
     unsigned char data;

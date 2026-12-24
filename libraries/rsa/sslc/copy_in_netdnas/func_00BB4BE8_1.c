@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BB4BE8_1.c */
-/* netdnas: looks up a cipher by its numeric object identifier, through its short name. */
+/* netdnas: looks up a cipher by its numeric object identifier, through its short name.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* the shared donor headers' names for what this file uses; a comment gives the likely name */
 #define func_00BB4AD0 func_006E4F98 /* EVP_OBJ_get_cipherbyname */

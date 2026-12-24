@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -g2
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnlyElemChNum_f1.c */
 /* CRI Sofdec movies: the channel count of one stream in a movie header.
-   From a matched decomp.me scratch (decomp.me/scratch/K2NYI). */
+   From a matched decomp.me scratch (decomp.me/scratch/K2NYI).
+   Games: File 1 only. Versions: Japanese. */
 #define FALSE	(0)
 #define TRUE	(1)
 
@@ -52,7 +53,9 @@ typedef struct {
 
 typedef SfhObj *Sfh;
 
-/* Reads the channel count of an audio stream. 0 when the header has no such stream or it is not audio. */
+/* Reads the channel count of an audio stream. 0 when the header has no such stream or it is not audio.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME K2NYI.c SFH_AnlyElemChNum
 Bool SFH_AnlyElemChNum(Sfh sfh, Uint8 stream_id, Sint32* elem_ch_num) {
     SFD_STREAM_HEADER* stream_hdr = getElemInfPtr(sfh, stream_id);

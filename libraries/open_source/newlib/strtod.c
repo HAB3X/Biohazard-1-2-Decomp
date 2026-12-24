@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "libc/newlib_mprec.h"
 
@@ -17,11 +18,18 @@ _strtod_r(struct _reent *ptr ,
         const char *s00 ,
         char **se);
 
+/* Reads a decimal number written as text, in double precision. In: the text; `se`, where to put the place the number
+   ended.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/strtod.c strtod
 double strtod(const char *s00, char **se)  {
     return _strtod_r(_REENT, s00, se);
 }
 
+/* Reads a decimal number written as text, in single precision.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/strtod.c strtodf
 float strtodf(const char *s00, char **se)
 {

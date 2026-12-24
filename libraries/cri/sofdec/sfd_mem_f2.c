@@ -14,43 +14,57 @@ typedef struct SfdHandle SfdHandle;
 
 int SFLIB_SetErr(SfdHandle *handle, int code);
 
-/* Freeing the input: nothing to do. */
+/* Freeing the input: nothing to do.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_mem.c fn_12_24E48
 int SFMEM_Destroy(SfdHandle *handle) {
     return 0;
 }
 
-/* Getting ready: nothing to do. */
+/* Getting ready: nothing to do.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_mem.c fn_12_24E40
 int SFMEM_Standby(SfdHandle *handle) {
     return 0;
 }
 
-/* Starting: nothing to do. */
+/* Starting: nothing to do.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_mem.c fn_12_24E38
 int SFMEM_Start(SfdHandle *handle) {
     return 0;
 }
 
-/* Stopping: nothing to do. */
+/* Stopping: nothing to do.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_mem.c fn_12_24E30
 int SFMEM_Stop(SfdHandle *handle) {
     return 0;
 }
 
-/* Pausing: nothing to do. */
+/* Pausing: nothing to do.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_mem.c fn_12_24E28
 int SFMEM_Pause(SfdHandle *handle, int state) {
     return 0;
 }
 
-/* Moving the read position is an error: the input is only written from here. */
+/* Moving the read position is an error: the input is only written from here.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_mem.c fn_12_24D80
 int SFMEM_AddRead(SfdHandle *handle, int parameter, int value) {
     return SFLIB_SetErr(handle, 0xFF000501);
 }
 
-/* The input cannot seek: nothing to do. */
+/* The input cannot seek: nothing to do.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_mem.c fn_12_24D78
 int SFMEM_Seek(SfdHandle *handle, int parameter, int value) {
     return 0;

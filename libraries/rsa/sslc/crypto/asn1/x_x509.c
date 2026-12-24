@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > asn1 > x_x509.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x_x509.c).
-   X509_reference_inc: adds a reference to a certificate. */
+   X509_reference_inc: adds a reference to a certificate.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 /* crypto/asn1/x_x509.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.

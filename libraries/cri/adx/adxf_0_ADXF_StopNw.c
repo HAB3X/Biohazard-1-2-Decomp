@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxf_0_ADXF_StopNw.c */
 /* CRI ADXF: stopping a read without waiting.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxf.h"
 #include "cri/adxstm.h"
 #include "cri/adxerrs.h"
@@ -34,7 +35,9 @@ extern char D_0021BD58[];
 
 void adxf_SetCmdHstry(int id, int kind, int prm0, int prm1, int prm2);
 
-/* Asks the read to stop and does not wait; the server step notes when it has. Returns as ADXF_Stop. */
+/* Asks the read to stop and does not wait; the server step notes when it has. Returns as ADXF_Stop.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_StopNw
 int ADXF_StopNw(AdxfHandle *adxf) {
     adxf_SetCmdHstry(7, 0, (int)adxf, -1, -1);

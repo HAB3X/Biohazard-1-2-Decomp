@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "libc/newlib_stdio.h"
 #include "cri/string_2.h"
@@ -12,6 +13,9 @@
 
 void _cleanup_r(struct _reent *ptr);
 
+/* Writes out everything the C library's files are still holding, at program exit.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/findfp.c _cleanup
 void _cleanup(void)  {
     _cleanup_r(_REENT);

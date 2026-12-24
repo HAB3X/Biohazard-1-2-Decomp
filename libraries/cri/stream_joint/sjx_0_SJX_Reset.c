@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > stream joint > sjx_0_SJX_Reset.c */
 /* CRI joint exchange between the EE and the IOP (SJX): starting a link anew.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sjx.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sjx.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sj.h"
 
 struct SjxObj {
@@ -13,7 +14,9 @@ struct SjxObj {
     int iopsjx;
 };
 
-/* Starts a link anew: chunks sent from now on carry the next number. */
+/* Starts a link anew: chunks sent from now on carry the next number.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sjx.c SJX_Reset
 void SJX_Reset(SjxObj *sjx) {
     sjx->cnt = sjx->cnt + 1;

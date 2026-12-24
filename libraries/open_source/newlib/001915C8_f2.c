@@ -20,6 +20,10 @@ extern s32 _impure_ptr;
 // src: SOCOM2 src/auto/main/001915C8.c calloc
 s32 calloc(s32 arg0, s32 arg1) __asm__("memalign");
 
+/* Gets a block of memory for `n` items of `size` bytes each, filled with zeros. Out: the block, or 0 when there is
+   no memory.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 calloc(s32 arg0, s32 arg1)  {
     s32 ptr;
 

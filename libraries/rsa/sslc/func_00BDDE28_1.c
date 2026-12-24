@@ -11,7 +11,9 @@ extern X509_CRL *d2i_X509_CRL(X509_CRL **a, unsigned char **pp, long length);
 char *ASN1_d2i_bio();
 
 /* Reads a certificate revocation list from a BIO. Named for what it hands to ASN1_d2i_bio: X509_CRL_new and
-   d2i_X509_CRL. */
+   d2i_X509_CRL.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BDDE28.c func_00BDDE28
 X509_CRL *d2i_X509_CRL_bio(BIO *bp, X509_CRL **a) {
     return (X509_CRL *)ASN1_d2i_bio((char *(*)())X509_CRL_new, (char *(*)())d2i_X509_CRL, bp, (unsigned char **)a);

@@ -4,7 +4,9 @@
    From fzero-gx-decomp (CC0): src/dol/adx/adx_stmc.c. */
 
 /* Empty. */
-/* likely: ADXSTM_Reset (medium; the function between ADXSTM_Init and ADXSTM_Finish in DW4's adxstm.h) */
+/* likely: ADXSTM_Reset (medium; the function between ADXSTM_Init and ADXSTM_Finish in DW4's adxstm.h)
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_stmc.c fn_8004B79C
 void func_0012FDB8(void) {
 }

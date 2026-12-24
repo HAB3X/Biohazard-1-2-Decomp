@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxps2_0_ADXPS2_ExecVint.c */
 /* CRI ADX on the PS2: the vertical blank interrupt.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxps2.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxps2.c.
+   Games: Both games. Versions: Japanese. */
 #define adxm_fs_thid adxm_id_fs
 #define adxm_setup_count adxm_init_level
 #define adxm_usrvsync_thid adxm_id_usrvsync
@@ -24,7 +25,9 @@ int adxm_IsSetupThrdEx(void);
 void adxm_iWakeupThread(int threadId);
 
 /* The vertical blank interrupt: wakes the vertical sync, file system and user vertical sync threads that are not
-   busy, runs the interrupt servers, and then calls the handler that was there before. */
+   busy, runs the interrupt servers, and then calls the handler that was there before.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXPS2_ExecVint
 int ADXPS2_ExecVint(int arg) {
     adxt_vsync_cnt += 1;

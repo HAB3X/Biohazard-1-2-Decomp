@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB7FF0.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: OBJ_add_object.
-   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7FF0.c. */
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7FF0.c.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "nethttp/sslc/mem.h"
 #include "nethttp/sslc/asn1.h"
@@ -24,7 +25,9 @@ extern LHASH *added;
 extern int init_added();
 
 /* @bug: when OBJ_dup fails, the error path frees the four entries of ao before any has been set (as SSLeay's
-   obj_dat.c does). */
+   obj_dat.c does).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BB7FF0.c func_00BB7FF0
 int OBJ_add_object(ASN1_OBJECT *obj) {
     ASN1_OBJECT *o;

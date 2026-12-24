@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxenc_scan2.c */
 /* CRI ADX encoder (ADXSJE): packing a block of 4-bit samples.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   Games: Both games. Versions: Japanese. */
 #ifndef VERSION_F2    /* File 2 lists pflt_get_rsig itself */
 #define pflt_get_rsig func_0012E290
 #endif
@@ -90,7 +91,9 @@ struct AdxEnc {
 short pflt_get_rsig(PredictFilt *f, int i);
 
 /* Quantizes channel ch's block: the filter residuals, scaled to 16 bits, become 4-bit nibbles (4681 = 32768 / 7 per
-   step, rounded half away from zero) packed big-end first into e->sdata[ch]; recon gets the dequantized samples. */
+   step, rounded half away from zero) packed big-end first into e->sdata[ch]; recon gets the dequantized samples.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_set_rsig
 void adxsje_set_rsig(AdxEnc *e, int ch) {
     int j = 0;

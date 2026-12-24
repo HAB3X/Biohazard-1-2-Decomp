@@ -12,6 +12,10 @@ typedef struct { char pad[5]; unsigned char day; unsigned char month; unsigned c
 
 extern const unsigned int D_002323B8[4];
 
+/* Moves a date on by one day, rolling into the next month and year when needed. Years are two digits, and every
+   fourth year counts as a leap year. In: `d`, the date, changed in place.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_3264D8.c adddate (with `% 4` for the leap-year test, as subdate below)
 void adddate(Date* d)
 {
@@ -31,6 +35,10 @@ void adddate(Date* d)
     }
 }
 
+/* Moves a date back by one day, rolling into the previous month and year when needed. In: `d`, the date, changed in
+   place.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_326590.c subdate
 void subdate(Date* d)  {
     MonthTable t = (*(MonthTable*)D_002323B8);
@@ -53,6 +61,9 @@ typedef struct { unsigned char a, b, min, hour; } T326638;
 
 #define adddate(a0) (adddate((Date *)(a0)))
 
+/* Moves a date and time on by one hour; past midnight it moves the date on too. In: `t`, changed in place.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_326590.c addhour
 void addhour(T326638* t)  {
     if (++t->hour == 24) {
@@ -84,6 +95,9 @@ extern void addhour(T326690* t);
 #undef addhour /* merge_units */
 #undef subhour /* merge_units */
 
+/* Moves a date and time back by one hour; before midnight it moves the date back too. In: `t`, changed in place.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_326590.c subhour
 void subhour(T326668* t)
 {

@@ -15,6 +15,11 @@ extern void func_00198EB8(void *dst, void *src);
 extern void func_00199060(void *dst, void *src, float scale);
 
 
+/* Builds the matrix that holds the directions of up to three lights, each turned to point back at its light, ready
+   for working out how brightly a surface is lit. The body is Sony's sceVu0NormalLightMatrix. In: `m`, the matrix to
+   fill; `l0`, `l1`, `l2`, the three light directions.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/func_001994E0.c func_001994E0
 void func_001994E0(void *m, void *l0, void *l1, void *l2) {
     float buf[4];

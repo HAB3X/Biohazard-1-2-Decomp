@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > files > func_001367D0_f2.c */
 /* CRI CVFS files: a device's second extra function.
-   From a matched decomp.me scratch (decomp.me/scratch/TiPov). */
+   From a matched decomp.me scratch (decomp.me/scratch/TiPov).
+   Games: File 2 only. Versions: Japanese. */
 #define NULL	((void *)0)
 
 typedef int Sint32;
@@ -75,7 +76,9 @@ extern char f2_D_002249A0[];
 void cvFsError(const char *msg);
 
 /* Calls the second extra function of the file's device. 0, after an error report, when the handle is NULL or the device
-   has no such function. */
+   has no such function.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME TiPov.c cvFsOptFn2
 Sint32 cvFsOptFn2(CVFS cvfs, Sint32 p0, Sint32 p1, Sint32 p2) {
     Sint32 val;

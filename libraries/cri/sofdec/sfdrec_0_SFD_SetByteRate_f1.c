@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: File 1 only. Versions: Japanese. */
 
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
@@ -13,7 +14,9 @@
 
 int sfsee_UpdateEByteRate(SfdPly *hn);
 
-/* Stores the movie's byte rate in the seek record, if there is one, and updates the estimate made from it. */
+/* Stores the movie's byte rate in the seek record, if there is one, and updates the estimate made from it.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c SFD_SetByteRate
 int SFD_SetByteRate(void *sfd, int value)  {
     SfdPly *hn = sfd;

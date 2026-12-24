@@ -4,14 +4,17 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imek.c; MH1's names stay; where Outbreak's symbol lists use
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
-   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.". */
+   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #include "capcom/types_4.h"
 
 #define temp_updated D_0023C14C
 
 extern u8 temp_updated;
 
-/* Marks the temporary pages as changed, so flush_temp writes them. */
+/* Marks the temporary pages as changed, so flush_temp writes them.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x002440D0
 void update_nowtmp(void) {
     temp_updated = 1;

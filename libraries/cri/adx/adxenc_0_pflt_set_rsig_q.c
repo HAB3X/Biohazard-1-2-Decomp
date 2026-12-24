@@ -28,7 +28,9 @@ typedef struct PredictFilt {
     char pad140[4];
 } PredictFilt;
 
-/* Stores residual i of the block in 4 bits. */
+/* Stores residual i of the block in 4 bits.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c pflt_set_rsig_q
 void pflt_set_rsig_q(PredictFilt *f, int i, signed char v) {
     f->rsig_q[i] = v;

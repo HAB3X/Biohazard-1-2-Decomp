@@ -19,6 +19,9 @@ extern void _free_r(int, int);
 // src: SYPHON src/lib/libc/libc_125368.c Libc_Malloc
 int Libc_Malloc(int a) __asm__("malloc");
 
+/* Gets a block of memory from the heap (the C library's malloc), holding the heap's lock while it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 int Libc_Malloc(int a)  {
     int r;
     Newlib_MallocLock(D_00489738);
@@ -31,6 +34,9 @@ int Libc_Malloc(int a)  {
 // src: SYPHON src/lib/libc/libc_125368.c Libc_Free
 void Libc_Free(int a) __asm__("free");
 
+/* Gives a block of memory back to the heap (the C library's free), holding the heap's lock while it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Libc_Free(int a)  {
     Newlib_MallocLock(D_00489738);
     _free_r(D_00489738, a);

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > op_mark_mark.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0 (op_mark.c).
-   op_mark: the coder's labels and its moves through the BER item tree. */
+   op_mark: the coder's labels and its moves through the BER item tree.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "nethttp/rcom-1.1.0/op_ctx.h"
 
@@ -9,7 +10,8 @@
  * Modes 0-3 record or jump to labels (mode 1/2 also choose whether the next
  * item goes under or after the current one); modes 8-10 move up to `op2` links
  * from the current item and store in register `op1` how many were taken.
- */
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/rcom/op_mark.c op_mark
 int op_mark(OpCtx *ctx, int mode, unsigned int op1, unsigned int op2, unsigned int op3) {
     int imm;

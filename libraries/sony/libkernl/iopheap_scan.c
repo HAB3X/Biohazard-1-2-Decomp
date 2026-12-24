@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/sif.h"
 #include "sdk/sifdev.h"
@@ -14,7 +15,9 @@ extern int _bind;
 
 extern sceSifClientData cd;
 
-/* Binds the IOP heap server, retrying until it is registered; negative when the bind fails. */
+/* Binds the IOP heap server, retrying until it is registered; negative when the bind fails.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifInitIopHeap
 int sceSifInitIopHeap(void)  {
     int i;

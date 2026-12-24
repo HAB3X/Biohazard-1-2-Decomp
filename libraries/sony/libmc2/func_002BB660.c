@@ -7,6 +7,11 @@
 #define D_00518A04 D_0026DDC4
 extern void iSignalSema(int a);
 extern int D_00518A04;
+
+/* Runs when the IOP (the second processor, which the card slots are wired to) has finished sending or fetching card
+   data. It wakes the card library's worker, which was waiting for that.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002BB660.c sceMc2SifCallback
 void sceMc2SifCallback(void) {
     iSignalSema(D_00518A04);

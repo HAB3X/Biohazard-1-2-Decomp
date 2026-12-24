@@ -4,13 +4,16 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: File 1 only. Versions: Japanese. */
 
 #include "cri/sfdply.h"
 
 int SFD_SetCond__as_SFSET_SetCond(void *sfd, int index, int value) __asm__("SFSET_SetCond");
 
-/* Chooses the video channel (condition 29); an invalid handle is an error. */
+/* Chooses the video channel (condition 29); an invalid handle is an error.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFD_SetVideoCh
 int SFD_SetVideoCh(void *sfd, int value)  {
     SfdPly *h = sfd;

@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl/eekernel_gp.h"
 #include "sdk/libkernl.h"
@@ -30,6 +31,9 @@ extern unsigned int rebootNotifyCount;
 extern NotifyEntry rebootNotifySysTable[SYSTEM_NOTIFY_SLOTS];
 
 
+/* Clears the list of functions to call when the IOP is restarted.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopnotify.c sceSifInitRebootNotify
 void sceSifInitRebootNotify(void) {
     rebootNotifyTable = 0;
@@ -38,7 +42,9 @@ void sceSifInitRebootNotify(void) {
 }
 
 
-/* Gives the library the program's table of `count` handlers; returns the table it had. */
+/* Gives the library the program's table of `count` handlers; returns the table it had.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopnotify.c sceSifSetRebootNotifyBuffer
 NotifyEntry *sceSifSetRebootNotifyBuffer(NotifyEntry *table, int count) {
     int intr;
@@ -53,6 +59,10 @@ NotifyEntry *sceSifSetRebootNotifyBuffer(NotifyEntry *table, int count) {
 }
 
 
+/* Registers a function to call when the IOP is restarted, so a library can reconnect to its driver. Out: 0, or an
+   error when the slot number is out of range.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopnotify.c sceSifAddRebootNotifyHandler
 int sceSifAddRebootNotifyHandler(unsigned int index, NotifyHandler func, void *data) {
     NotifyEntry *table;
@@ -76,6 +86,9 @@ int sceSifAddRebootNotifyHandler(unsigned int index, NotifyHandler func, void *d
 }
 
 
+/* Removes a function registered with sceSifAddRebootNotifyHandler. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopnotify.c sceSifRemoveRebootNotifyHandler
 int sceSifRemoveRebootNotifyHandler(unsigned int index) {
     NotifyEntry *table;
@@ -94,7 +107,9 @@ int sceSifRemoveRebootNotifyHandler(unsigned int index) {
 }
 
 
-/* Calls every handler of the library's table (`system` set) or the program's, each with its own $gp. */
+/* Calls every handler of the library's table (`system` set) or the program's, each with its own $gp.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopnotify.c sceSifExecNotifyHandler
 void sceSifExecNotifyHandler(int system, void *arg) {
     NotifyEntry *entry;

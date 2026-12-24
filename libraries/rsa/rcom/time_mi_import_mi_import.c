@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > time_mi_import_mi_import.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (time_mi_import.c).
-   time_mi_import: reads UTCTime, GeneralizedTime, a colon-separated date or raw big-endian seconds into a time. */
+   time_mi_import: reads UTCTime, GeneralizedTime, a colon-separated date or raw big-endian seconds into a time.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
 #define time_mi_scan str_to_ints
@@ -25,7 +26,9 @@ typedef struct {
 
 int time_mi_scan();
 
-/* @bug: the error returns after BN_new leave the scratch numbers allocated. */
+/* @bug: the error returns after BN_new leave the scratch numbers allocated.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/time_mi_import.c time_mi_import
 int time_mi_import(scratch, kind, in, inLen) void *scratch;
 int kind;

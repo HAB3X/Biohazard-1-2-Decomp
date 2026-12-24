@@ -1,13 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > func_00BE8B08_f2.c */
 /* insdnas: reads an unsigned INTEGER of at most two bytes from a BER element. File 2's insdnas copy of netdnas's
-   code. */
+   code.
+   Games: File 2 only. Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 
 extern s32 func_006B8868(const BER_ELEMENT *item, ITEM *out); /* BERDecodeUnsignedInt, held by netdnas's copy */
 
-/* likely: BERDecodeUint2 (high; the same C as netdnas's BERDecodeUint2 builds these bytes; that copy has the name) */
+/* likely: BERDecodeUint2 (high; the same C as netdnas's BERDecodeUint2 builds these bytes; that copy has the name)
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BE8B08.c func_00BE8B08
 s32 func_006B85C8(const BER_ELEMENT *item, u16 *out) {
     ITEM buffer;

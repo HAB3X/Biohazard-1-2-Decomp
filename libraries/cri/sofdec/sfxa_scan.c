@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfxa_scan.c */
 /* CRI SFX, alpha part (SFXA): its work and a handle's start values.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfxa.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfxa.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 #include "cri/string_2.h"
 
@@ -13,7 +14,9 @@ typedef struct SfxaLib {
 
 extern SfxaLib sfxa_lib;
 
-/* Clears the alpha part's work, with room for 8 handles. */
+/* Clears the alpha part's work, with room for 8 handles.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfxa.c sfxalp_InitLibWork
 void sfxalp_InitLibWork(void) {
     memset(&sfxa_lib, 0, sizeof(SfxaLib));
@@ -23,7 +26,9 @@ void sfxalp_InitLibWork(void) {
 /* match: the in-use word is `volatile int used` in the handle (cri/sfx_ob.h): the same library
    declares the identical flag volatile in its player handles (MwsfdPly, cri/mwply_ob.h), where the server thread reads
    it. God Hand's and DW4's decomps needed a volatile read at the same places; no other function changes with it. */
-/* The first free alpha handle, or 0. */
+/* The first free alpha handle, or 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfxa.c sfxalp_SearchFreeHn
 SfxaHn *sfxalp_SearchFreeHn(void) {
     int maxhn = sfxa_lib.maxhn;
@@ -40,7 +45,9 @@ SfxaHn *sfxalp_SearchFreeHn(void) {
     return 0;
 }
 
-/* Sets an alpha handle to mode 0 with brightness 31 and 100 as the limits, its table still to be made. */
+/* Sets an alpha handle to mode 0 with brightness 31 and 100 as the limits, its table still to be made.
+   Games: Both games.
+   Versions: Japanese. */
 void sfxalp_InitHn(SfxaHn *hn) {
     SfxaPrm *prm = &hn->prm;
 

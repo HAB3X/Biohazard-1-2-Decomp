@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfadx.c */
 /* CRI Sofdec audio element (ADX): headers, buffer settings, the ADXT handle, the clock, pan and volume.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfadx.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfadx.c.
+   Games: Both games. Versions: Japanese. */
 /* likely: SFADXT_SetOutPan, _GetOutPan, _SetOutVol, _GetOutVol and sfadxt_InsertSilence (high; DW4's code) */
 #define SFADXT_SetOutPan MWSFD_set_child_ADXT_output_pan_adapter_candidate
 #define SFADXT_GetOutPan MWSFD_get_child_ADXT_output_pan_adapter_candidate
@@ -26,7 +27,9 @@ void sfadxt_WaitStart(SfdPly *h, int value);
 SfdRecAudio *sfadxt_GetHd(SfdPly *h);
 
 /* Whether the data starts with an ADX header of the 288 bytes Sofdec uses, ended by the (c)CRI mark; the size goes to
-   *headerSize. */
+   *headerSize.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c SFADXT_IsHeader
 int SFADXT_IsHeader(unsigned char *header, int length, int *headerSize) {
     *headerSize = 288;
@@ -42,7 +45,9 @@ int SFADXT_IsHeader(unsigned char *header, int length, int *headerSize) {
     return strncmp(header + 282, D_00222278 /* "(c)CRI" */, 6) == 0;
 }
 
-/* Whether the data starts with the block that ends an ADX stream; its size goes to *headerSize. */
+/* Whether the data starts with the block that ends an ADX stream; its size goes to *headerSize.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c SFADXT_IsEndcode
 int SFADXT_IsEndcode(unsigned char *header, int length, int *headerSize) {
     *headerSize = 18;
@@ -55,7 +60,9 @@ int SFADXT_IsEndcode(unsigned char *header, int length, int *headerSize) {
     return header[1] == 1;
 }
 
-/* Sets the buffers the next movie's audio uses, both aligned to 32 bytes. */
+/* Sets the buffers the next movie's audio uses, both aligned to 32 bytes.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c SFD_SetAdxtPara
 void SFD_SetAdxtPara(SfdAdxCfg *cfg) {
     sfadxt_para.bsize = cfg->bsize;
@@ -67,7 +74,9 @@ void SFD_SetAdxtPara(SfdAdxCfg *cfg) {
     sfadxt_para.worksize = cfg->worksize;
 }
 
-/* Audio element: starts ADXT and clears the buffer settings. */
+/* Audio element: starts ADXT and clears the buffer settings.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c SFADXT_Init
 int SFADXT_Init(void) {
     ADXT_Init();
@@ -76,7 +85,9 @@ int SFADXT_Init(void) {
     return 0;
 }
 
-/* Audio element: ends ADXT. */
+/* Audio element: ends ADXT.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c SFADXT_Finish
 int SFADXT_Finish(void) {
     SFA_Finish();
@@ -84,19 +95,25 @@ int SFADXT_Finish(void) {
     return 0;
 }
 
-/* Audio element: one server step. */
+/* Audio element: one server step.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c SFADXT_ExecServer
 void SFADXT_ExecServer(SfdPly *h) {
     sfadxt_ExecServerSub(h);
 }
 
-/* Takes up to n bytes of free space from a stream joint. */
+/* Takes up to n bytes of free space from a stream joint.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_GetFreeChunk
 void sfadxt_GetFreeChunk(SfdSj *sj, int n, SfdSjChunk *ck) {
     sj->vtbl->getChunk(sj, 0, n, ck);
 }
 
-/* Puts the len bytes written into a chunk as data and gives the rest of it back. */
+/* Puts the len bytes written into a chunk as data and gives the rest of it back.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_PutDataChunk
 void sfadxt_PutDataChunk(SfdSj *sj, int len, SfdSjChunk *ck) {
     SfdSjChunk rest;
@@ -109,7 +126,9 @@ void sfadxt_PutDataChunk(SfdSj *sj, int len, SfdSjChunk *ck) {
     sj->vtbl->ungetChunk(sj, 0, &rest);
 }
 
-/* Counts the bytes of ADX blocks up to length, or up to the end block; *found says whether it was met. */
+/* Counts the bytes of ADX blocks up to length, or up to the end block; *found says whether it was met.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_AdjDiscard
 int sfadxt_AdjDiscard(char *records, int length, int *found) {
     int ftrlen;
@@ -128,7 +147,9 @@ int sfadxt_AdjDiscard(char *records, int length, int *found) {
 /* Finds where the 18-byte ADX blocks start in data without a header. A start is right when no block from it begins with
    a set top bit; when none is, it takes the start that meets an end block furthest on, and reports an error without
    one. */
-/* match: best is declared after found; in the plain order 8 instructions use other registers. */
+/* match: best is declared after found; in the plain order 8 instructions use other registers.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_SearchAlign
 char *sfadxt_SearchAlign(SfdPly *h, char *buf, int size) {
     int ftrlen;
@@ -164,7 +185,9 @@ char *sfadxt_SearchAlign(SfdPly *h, char *buf, int size) {
     return base;
 }
 
-/* The audio's channels and sampling rate from the seek record; -1 without one. */
+/* The audio's channels and sampling rate from the seek record; -1 without one.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_GetNchSfreq
 int sfadxt_GetNchSfreq(SfdPly *h, int *nch, int *sfreq) {
     SfdRecAudio *info = sfadxt_GetHd(h);
@@ -176,7 +199,9 @@ int sfadxt_GetNchSfreq(SfdPly *h, int *nch, int *sfreq) {
     return 0;
 }
 
-/* Whether ADXT has read the audio's header. */
+/* Whether ADXT has read the audio's header.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_IsEndDecinfo
 int sfadxt_IsEndDecinfo(AdxtObj *adxt) {
     if ((unsigned int)ADXT_GetStat(adxt) < 2) {
@@ -185,7 +210,9 @@ int sfadxt_IsEndDecinfo(AdxtObj *adxt) {
     return 1;
 }
 
-/* Creates the ADXT handle, or on a reset takes the one that was kept; ADXT's own error recovery is off. */
+/* Creates the ADXT handle, or on a reset takes the one that was kept; ADXT's own error recovery is off.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_CreateEx
 AdxtObj *sfadxt_CreateEx(SfdAdxCfg *cfg) {
     AdxtObj *adxt;
@@ -203,20 +230,26 @@ AdxtObj *sfadxt_CreateEx(SfdAdxCfg *cfg) {
     return ret;
 }
 
-/* The ADXT handle kept over a reset. */
+/* The ADXT handle kept over a reset.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_RestoreAdxtHn
 AdxtObj *sfadxt_RestoreAdxtHn(void) {
     return sfadxt_save_hn;
 }
 
-/* Makes the audio the clock of the movie. */
+/* Makes the audio the clock of the movie.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_SetTimeFn
 void sfadxt_SetTimeFn(SfdPly *h) {
     SFTIM_SetTimeFn(h, sfadxt_GetTime, 2);
     SFSET_SetCond(h, SFD_COND_SYNCMODE, 2);
 }
 
-/* The audio's time, steadied with the CPU's timer. */
+/* The audio's time, steadied with the CPU's timer.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_GetTimeTst
 void sfadxt_GetTimeTst(void *blk, AdxtObj *adxt, int *out0, int *out1) {
     SfdRatio master;
@@ -235,41 +268,53 @@ void sfadxt_GetTimeTst(void *blk, AdxtObj *adxt, int *out0, int *out1) {
     *out1 = result.den;
 }
 
-/* Frees an ADXT handle. */
+/* Frees an ADXT handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_DestroySub
 int sfadxt_DestroySub(AdxtObj *adxt) {
     ADXT_Destroy(adxt);
     return 0;
 }
 
-/* Keeps an ADXT handle over a reset. */
+/* Keeps an ADXT handle over a reset.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_SaveAdxtHn
 int sfadxt_SaveAdxtHn(AdxtObj *adxt) {
     sfadxt_save_hn = adxt;
     return 0;
 }
 
-/* Audio element: nothing to do on standby. */
+/* Audio element: nothing to do on standby.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c SFADXT_Standby
 int SFADXT_Standby(void) {
     return 0;
 }
 
-/* Audio element: lets the sound go. */
+/* Audio element: lets the sound go.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c SFADXT_Start
 int SFADXT_Start(SfdPly *h) {
     sfadxt_WaitStart(h, 0);
     return 0;
 }
 
-/* Pauses the sound and its clock, or lets them go on. */
+/* Pauses the sound and its clock, or lets them go on.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_WtPause
 void sfadxt_WtPause(AdxtObj *adxt, SfdTst *blk, int value) {
     ADXT_Pause(adxt, value);
     SFTST_Pause(blk, value);
 }
 
-/* How many samples one video frame lasts at a sampling rate. */
+/* How many samples one video frame lasts at a sampling rate.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_GetTimeOneFrmAudio
 void sfadxt_GetTimeOneFrmAudio(void *blk, int *result, int target) {
     int x;
@@ -278,51 +323,70 @@ void sfadxt_GetTimeOneFrmAudio(void *blk, int *result, int target) {
     *result = UTY_MulDiv(target, x, y);
 }
 
-/* Audio element: does not take this call; reports an error. */
+/* Audio element: does not take this call; reports an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c SFADXT_GetWrite
 void SFADXT_GetWrite(SfdPly *h) {
     SFLIB_SetErr(h, 0xFF000C03);
 }
 
-/* Audio element: does not take this call; reports an error. */
+/* Audio element: does not take this call; reports an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c SFADXT_AddWrite
 void SFADXT_AddWrite(SfdPly *h) {
     SFLIB_SetErr(h, 0xFF000C03);
 }
 
-/* Audio element: does not take this call; reports an error. */
+/* Audio element: does not take this call; reports an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c SFADXT_GetRead
 void SFADXT_GetRead(SfdPly *h) {
     SFLIB_SetErr(h, 0xFF000C03);
 }
 
-/* Audio element: does not take this call; reports an error. */
+/* Audio element: does not take this call; reports an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c SFADXT_AddRead
 void SFADXT_AddRead(SfdPly *h) {
     SFLIB_SetErr(h, 0xFF000C03);
 }
 
-/* Sets the left to right position of a channel of the movie's sound. */
+/* Sets the left to right position of a channel of the movie's sound.
+   Games: Both games.
+   Versions: Japanese. */
+// src: DW4 src/cri/sfadx.c SFADXT_SetOutPan
 void SFADXT_SetOutPan(SfdPly *h, int ch, int pan) {
     ADXT_SetOutPan(h->trn[3].hn.adxt->adxt, ch, pan);
 }
 
-/* The left to right position of a channel of the movie's sound. */
+/* The left to right position of a channel of the movie's sound.
+   Games: Both games.
+   Versions: Japanese. */
 int SFADXT_GetOutPan(SfdPly *h, int ch) {
     return ADXT_GetOutPan(h->trn[3].hn.adxt->adxt, ch);
 }
 
-/* Sets the volume of the movie's sound. */
+/* Sets the volume of the movie's sound.
+   Games: Both games.
+   Versions: Japanese. */
 void SFADXT_SetOutVol(SfdPly *h, int vol) {
     ADXT_SetOutVol(h->trn[3].hn.adxt->adxt, vol);
 }
 
-/* The volume of the movie's sound. */
+/* The volume of the movie's sound.
+   Games: Both games.
+   Versions: Japanese. */
 int SFADXT_GetOutVol(SfdPly *h) {
     return ADXT_GetOutVol(h->trn[3].hn.adxt->adxt);
 }
 
-/* Has the decoder play nsmpl silent samples first; returns how many it took. */
+/* Has the decoder play nsmpl silent samples first; returns how many it took.
+   Games: Both games.
+   Versions: Japanese. */
 int sfadxt_InsertSilence(SfdPly *h, int nch, int nsmpl) {
     return ADXT_InsertSilence(h->trn[3].hn.adxt->adxt, nch, nsmpl);
 }

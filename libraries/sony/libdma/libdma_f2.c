@@ -3,7 +3,8 @@
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/libdma.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: File 2 only. Versions: Japanese. */
 
 #define data_001D0870 ststbl
 
@@ -79,7 +80,9 @@ void WaitDma(sceDmaChan *d);
 extern char D_00219378[];
 
 /* Waits until a DMA channel has passed an address; after n rounds (0: 0x1000000) it prints a message and pauses
-   the channel. */
+   the channel.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libdma.c WatchDma
 void WatchDma(sceDmaChan *d, void *addr, int n)  {
 	int i = n ? n : 0x1000000;
@@ -92,7 +95,9 @@ void WatchDma(sceDmaChan *d, void *addr, int n)  {
 	}
 }
 
-/* Turns a pointer into a DMA address: one to the scratchpad gets the SPR bit. */
+/* Turns a pointer into a DMA address: one to the scratchpad gets the SPR bit.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libdma.c CheckAddress
 void *CheckAddress(void *addr)  {
 	u_int a = (u_int)addr;
@@ -106,7 +111,9 @@ void *CheckAddress(void *addr)  {
 }
 
 /* Checks a DMA environment and sets the DMA controller to it; returns 0, or -1 to -4 for the first setting out of
-   range. */
+   range.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libdma.c sceDmaPutEnv
 int sceDmaPutEnv(sceDmaEnv *env)  {
 	u_int ctrl = *D_CTRL;
@@ -144,7 +151,9 @@ int sceDmaPutEnv(sceDmaEnv *env)  {
 	return 0;
 }
 
-/* Waits until the DMA channel is free, then receives data in chain mode. */
+/* Waits until the DMA channel is free, then receives data in chain mode.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libdma.c sceDmaRecv
 void sceDmaRecv(sceDmaChan *d)  {
 	WaitDma(d);
@@ -154,7 +163,9 @@ void sceDmaRecv(sceDmaChan *d)  {
 	d->chcr.STR = 1;
 }
 
-/* Waits until the DMA channel is free, then receives size quadwords at addr in interleave mode. */
+/* Waits until the DMA channel is free, then receives size quadwords at addr in interleave mode.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libdma.c sceDmaRecvI
 void sceDmaRecvI(sceDmaChan *d, void *addr, int size)  {
 	addr = CheckAddress(addr);
@@ -168,7 +179,9 @@ void sceDmaRecvI(sceDmaChan *d, void *addr, int size)  {
 }
 
 /* Waits until a DMA channel has passed an address (mode 0), or returns at once whether it is still before it (mode
-   1). */
+   1).
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libdma.c sceDmaWatch
 int sceDmaWatch(sceDmaChan *d, void *addr, int mode, int timeout)  {
 	if (mode == 1)
@@ -178,7 +191,9 @@ int sceDmaWatch(sceDmaChan *d, void *addr, int mode, int timeout)  {
 }
 
 /* Stops a DMA channel, with interrupts off and DMA suspended meanwhile; returns the channel's old control
-   register. */
+   register.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libdma.c sceDmaPause
 u_int sceDmaPause(sceDmaChan *d)  {
 	int eie = DIntr();

@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libdma_2.h"
 #include "sdk/libkernl.h"
@@ -15,6 +16,10 @@ unsigned int sceDmaPause(sceDmaChan *d);
 /* Spins while the channel runs; after about 16M polls it reports and pauses it. */
 extern char D_00219378[];
 
+/* Waits until a DMA channel's copy has ended. If it takes far too long it prints "libdma: sync timeout" and pauses
+   the channel. In: `d`, the channel.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libdma/libdma.c WaitDma
 void WaitDma(sceDmaChan *d)  {
     int n = 0x1000000;

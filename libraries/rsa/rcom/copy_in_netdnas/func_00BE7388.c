@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BE7388.c */
-/* netdnas: passes a block buffer operation on to func_006C3B18 unchanged. */
+/* netdnas: passes a block buffer operation on to func_006C3B18 unchanged.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 

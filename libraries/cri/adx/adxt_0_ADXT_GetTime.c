@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxt_0_ADXT_GetTime.c */
 /* CRI ADX player: the time played.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 #include "cri/adxerrs.h"
 
@@ -24,7 +25,9 @@ void ADXT_GetTimeSfreq2(AdxtObj *adxt, int *ncount, int *tscale);
 void adxt_time_adjust_trap(void);
 
 /* The time played, as a count and how many of it make a second. In a vertical sync mode it counts vertical syncs
-   while the sound plays, and is set right again when it and the sample time are more than 60 ms apart. */
+   while the sound plays, and is set right again when it and the sample time are more than 60 ms apart.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetTime
 void ADXT_GetTime(AdxtObj *adxt, int *ncount, int *tscale) {
     int nsmpl;

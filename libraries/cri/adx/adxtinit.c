@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxtinit.c */
 /* CRI ADX player: error functions, the vertical sync and the header of movie sound.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxtinit.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxtinit.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 #include "cri/string_2.h"
 #include "cri/adxerrs.h"
@@ -11,19 +12,25 @@ extern int adxt_vsync_cnt;
 char adxt_enc_ibuf[1024] = {0};
 char adxt_enc_obuf[64] = {0};
 
-/* Passes an error of the output library on to the ADX error function. */
+/* Passes an error of the output library on to the ADX error function.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxtinit.c adxini_rnaerr_cbfn
 void adxini_rnaerr_cbfn(void *unused, char *message) {
     ADXERR_CallErrFunc1(message);
 }
 
-/* Passes an error of the file list library (LSC) on to the ADX error function. */
+/* Passes an error of the file list library (LSC) on to the ADX error function.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxtinit.c adxini_lscerr_cbfn
 void adxini_lscerr_cbfn(void *unused, const char *message) {
     ADXERR_CallErrFunc1(message);
 }
 
-/* Counts a vertical sync and runs the server. */
+/* Counts a vertical sync and runs the server.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxtinit.c ADXT_VsyncProc
 void ADXT_VsyncProc(void) {
     adxt_vsync_cnt += 1;
@@ -31,7 +38,9 @@ void ADXT_VsyncProc(void) {
 }
 
 /* Puts the ADX header movie sound has into the player's input: an encoder with empty inputs writes it, and it is
-   copied over. */
+   copied over.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxtinit.c ADXT_InsertHdrSfa
 void ADXT_InsertHdrSfa(AdxtObj *adxt, int nch, int sfreq, int nsmpl) {
     SfdSj *out[2];

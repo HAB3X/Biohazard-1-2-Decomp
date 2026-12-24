@@ -1,13 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxf_0_ADXF_ReadNw.c */
 /* CRI ADXF: reading into an aligned buffer.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxf.h"
 #include "cri/adxerrs.h"
 
 extern char D_0021BCA0[];
 
-/* Starts reading nsct sectors into buf, which has to start at a multiple of 64 bytes. Returns as ADXF_ReadNw32. */
+/* Starts reading nsct sectors into buf, which has to start at a multiple of 64 bytes. Returns as ADXF_ReadNw32.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_ReadNw
 int ADXF_ReadNw(AdxfHandle *adxf, int nsct, void *buf) {
     if ((unsigned int)buf & 0x3F) {

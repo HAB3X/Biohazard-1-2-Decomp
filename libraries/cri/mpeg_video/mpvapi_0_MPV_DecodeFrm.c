@@ -1,10 +1,13 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > mpeg video > mpvapi_0_MPV_DecodeFrm.c */
 /* CRI MPV movie decoder: decoding a picture from memory.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpvapi.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpvapi.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/mpv.h"
 
-/* Decodes a picture from memory through a temporary memory stream joint; *used gets the bytes taken. */
+/* Decodes a picture from memory through a temporary memory stream joint; *used gets the bytes taken.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvapi.c MPV_DecodeFrm
 int MPV_DecodeFrm(MpvHn *mpv, SfdSjChunk *buf, int *used, struct SfdFrmPara *para) {
     SfdSj *sj = SJMEM_Create(buf->data, buf->len);

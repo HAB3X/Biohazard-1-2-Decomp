@@ -1,10 +1,13 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxau_1.c */
 /* CRI ADX decoder: the 8-bit samples of AU files.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxau.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxau.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 
-/* One decode step of 8-bit samples: each becomes a 16-bit one; two channels go to their own buffers. */
+/* One decode step of 8-bit samples: each becomes a 16-bit one; two channels go to their own buffers.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxau.c ADXB_ExecOneAu8
 void ADXB_ExecOneAu8(AdxbObj *adxb) {
     AdxDecPara *buf;

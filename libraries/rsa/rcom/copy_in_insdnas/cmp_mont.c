@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > cmp_mont.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_mont.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_mont.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_mont.c
 /* This overlay's C already defines these under their address names. */
@@ -14,7 +15,9 @@
 #include "rcom/cmp.h"
 #include "rcom/bsafe.h"
 
-/* out = a * R mod n, R = 2^(64 * n->length): the Montgomery form of a. a < n is checked inline. */
+/* out = a * R mod n, R = 2^(64 * n->length): the Montgomery form of a. a < n is checked inline.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_ConvertToMont(CMPInt *a, CMPInt *n, CMPInt *out)
 {
     CMPInt t;
@@ -50,7 +53,9 @@ int CMP_ConvertToMont(CMPInt *a, CMPInt *n, CMPInt *out)
     return rc;
 }
 
-/* out = mont_in / R mod n: one CMP_MontProduct with 1. */
+/* out = mont_in / R mod n: one CMP_MontProduct with 1.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_ConvertFromMont(CMPInt *mont_in, CMPInt *n, unsigned long n0, CMPInt *out)
 {
     CMPInt one;
@@ -71,7 +76,9 @@ int CMP_ConvertFromMont(CMPInt *mont_in, CMPInt *n, unsigned long n0, CMPInt *ou
 
 /* The Montgomery coefficient n0' with n * n0' == -1 mod 2^32, by bit-by-bit Hensel lifting from a
  * 2-bit guess (odd moduli only). This is OpenBN's version for 32-bit words; the overlay's own works
- * mod 2^64, so this one is not linked. */
+ * mod 2^64, so this one is not linked.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_ComputeMontCoeff(CMPInt *n, int *out)
 {
     unsigned long lsw = n->value[0];
@@ -100,7 +107,9 @@ int CMP_ComputeMontCoeff(CMPInt *n, int *out)
 }
 
 /* Montgomery square: out = a^2 * R^-1 mod n. The i < j cross products once, doubled with a one-bit
- * shift, plus the squares (CMP_AddInTrace), then the Montgomery reduction. */
+ * shift, plus the squares (CMP_AddInTrace), then the Montgomery reduction.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_MontSquare(CMPInt *a, CMPInt *n, unsigned long n0, CMPInt *out)
 {
     int nlen = n->length;
@@ -149,7 +158,9 @@ int CMP_MontSquare(CMPInt *a, CMPInt *n, unsigned long n0, CMPInt *out)
 
 /* The Montgomery product out = a * b * R^-1 mod n, n0 = -n^-1 mod 2^64: for each word of a, add
  * a[i] * b, then (out[i] * n0) * n, which clears out[i]; then the shift by n->length words and one
- * conditional subtraction. */
+ * conditional subtraction.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_MontProduct(CMPInt *a, CMPInt *b, CMPInt *n, unsigned long n0, CMPInt *out)
 {
     int nlen = n->length;

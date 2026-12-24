@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > r_eitems_find.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_eitems_find.c).
-   R_EITEMS_compact: moves every item's data into one block owned by the list. */
+   R_EITEMS_compact: moves every item's data into one block owned by the list.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "rcom/r_com.h"
 #include "rcom/r_eitems.h"
@@ -10,7 +11,9 @@
 
 /* Moves the data of the items into one block: sums their lengths, allocates the block, copies each
  * one in order, frees the old buffers the items owned (flag 2, then cleared) and replaces
- * eitems->extra with the block. The second argument is not used. */
+ * eitems->extra with the block. The second argument is not used.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/r_eitems_find.c R_EITEMS_compact
 #line 70
 

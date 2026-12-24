@@ -8,7 +8,9 @@
 
 extern int _sceMcFatReadFatData(int idx, int n, int *err);
 
-/* Returns a cluster's FAT entry: the link to the next cluster. A free cluster (0x7FFFFFFF) is an error here. */
+/* Returns a cluster's FAT entry: the link to the next cluster. A free cluster (0x7FFFFFFF) is an error here.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6D20.c _sceMcFatGetNextClust
 int _sceMcFatGetNextClust(int idx, int cl, int *err) {
     int next = _sceMcFatReadFatData(idx, cl, err);

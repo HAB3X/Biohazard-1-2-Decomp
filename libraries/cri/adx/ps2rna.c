@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > ps2rna.c */
 /* CRI ADX renderer (PS2RNA): the voices and their paths to the IOP.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/ps2rna.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/ps2rna.c.
+   Games: Both games. Versions: Japanese. */
 #define ADXMSG_PrintErr scePrintf
 #define ps2rna_nvoice ps2rna_max_voice
 #define ps2rna_psj ps2psj_obj
@@ -44,7 +45,9 @@ const char E0110104_ps2rna_init_psj_can_t_creat_SJUNI_Creaet[] =
 const char E0110105_ps2rna_init_psj_can_t_creat_SJX_Create[] = "E0110105: ps2rna_init_psj: can't creat SJX_Create\n";
 
 /* Sets how many stereo and mono voices the renderer makes when it starts, instead of 16 in all; reports a negative
-   count or more than 32 voices. */
+   count or more than 32 voices.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/ps2rna.c PS2RNA_SetupVoice
 void PS2RNA_SetupVoice(int nste, int nmono) {
     int nvoice;
@@ -70,7 +73,9 @@ void PS2RNA_SetupVoice(int nste, int nmono) {
 }
 
 /* Allocates the IOP memory once and makes each voice's path: a joint on the IOP, one on the EE and the link between
-   them. Hangs when a step fails. */
+   them. Hangs when a step fails.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/ps2rna.c ps2rna_init_psj
 void ps2rna_init_psj(void) {
     Ps2RnaPsj *psj;
@@ -133,7 +138,9 @@ void ps2rna_init_psj(void) {
     }
 }
 
-/* Frees every voice's path and the IOP memory. */
+/* Frees every voice's path and the IOP memory.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/ps2rna.c ps2rna_finish_psj
 void ps2rna_finish_psj(void) {
     Ps2RnaPsj *psj;

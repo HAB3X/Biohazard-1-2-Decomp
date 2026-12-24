@@ -3,7 +3,8 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, CC0; its author also gave permission): src/sony/libmpeg/ext.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libmpeg.h"
 #define USER_DATA_START_CODE 0x1b2
@@ -19,6 +20,11 @@ void _pictureCodingExtension(_sceMpegDecoder *dec);
 
 void _nextStartCode(_sceMpegDecoder *dec);
 
+/* Reads the optional parts that can follow any movie header. Each "extension" names its kind with a number, and the
+   matching reader is called; "user data" is skipped. It stops at the first thing that is neither. In: `dec`, the
+   decoder.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/ext.c _extensionAndUserData
 void _extensionAndUserData(_sceMpegDecoder *dec)  {
     void (*extension[11])(_sceMpegDecoder *dec) = {

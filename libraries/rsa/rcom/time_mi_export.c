@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (time_mi_export.c). time_mi_export: formats a time as a
    Gregorian date, with BIGNUM arithmetic for the 64-bit seconds: kind 1 UTCTime "YYMMDDhhmmssZ" (14 bytes with the
    NUL), 2 GeneralizedTime "YYYYMMDDhhmmss.dZ" (17), 6 "YYYY:MM:DD:hh:mm:ss" (20), 3 the raw big-endian seconds with
-   sign padding; other kinds: R_ERROR_BAD_FORMAT. */
+   sign padding; other kinds: R_ERROR_BAD_FORMAT.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/crypto/bn/bn.h"
@@ -16,7 +17,9 @@ extern char D_0071F890[];
 
 extern char D_0071F8B8[];
 
-/* @bug: the error returns after the first BN_new leave the scratch numbers allocated. */
+/* @bug: the error returns after the first BN_new leave the scratch numbers allocated.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/time_mi_export.c time_mi_export
 int time_mi_export(scratch, kind, out, outLen, bufLen) void *scratch;
 int kind;

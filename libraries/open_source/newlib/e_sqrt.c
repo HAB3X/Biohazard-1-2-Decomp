@@ -3,13 +3,18 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/newlib/e_sqrt.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
+   address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "libc/ieee_words.h"
 #include "libc/newlib_math.h"
 #define one 1.0
 #define tiny 1.0e-300
 
+/* Works out the arc sine with a polynomial, using a square root near 1 where the polynomial alone is not accurate
+   (newlib's __ieee754_asinf).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/e_sqrt.c __ieee754_sqrt
 double Math_AsinfImpl(double x)  {
     double z;

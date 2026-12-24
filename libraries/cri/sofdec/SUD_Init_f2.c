@@ -12,7 +12,9 @@ extern Sint32 sud_init_cnt;
 
 Char8* sud_GetVersionStr();
 
-/* Stores the library's version text. Only the first call does it. */
+/* Stores the library's version text. Only the first call does it.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME 6vhCt.c SUD_Init
 void SUD_Init(void) {
     if (sud_init_cnt <= 0) {

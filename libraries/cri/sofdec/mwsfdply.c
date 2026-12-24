@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsfdply.c */
-/* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/rel/movie_module/mwsfdply.c. */
+/* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/rel/movie_module/mwsfdply.c.
+   Games: Both games. Versions: Japanese. */
 #define fn_12_39CA4 mwPlyGetInputSj
 #define fn_12_3A36C MWSFD_IsEnableHndl
 #define fn_8004F818 ADXF_GetFnameRangeEx

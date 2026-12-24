@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 2 ONLY | libraries > cri > files > func_001398F0_f2.c */
 /* CRI DVCI disc files: moving the read position.
-   From a matched decomp.me scratch (decomp.me/scratch/vlOcl). */
+   From a matched decomp.me scratch (decomp.me/scratch/vlOcl).
+   Games: File 2 only. Versions: Japanese. */
 #define NULL 0
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) < (b) ? (b) : (a))
@@ -45,7 +46,9 @@ extern char D_0021E868[];
 void dvci_call_errfn(void *obj, const Char8 *msg);
 
 /* Moves the read position (unkC, in sectors) by offset from the start (whence 0), from where it is (1) or from the end
-   (2), kept inside the file. Returns the new position, 0 after an error report when the handle is NULL. */
+   (2), kept inside the file. Returns the new position, 0 after an error report when the handle is NULL.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME vlOcl.c dvCiSeek
 Sint32 dvCiSeek(DVG_CI handl, Sint32 offset, Sint32 whence) {
     if (handl == NULL) {

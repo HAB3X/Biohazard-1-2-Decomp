@@ -10,7 +10,9 @@ typedef char Char8;
 
 Char8 conv_cmp_003DC578(s8);
 
-/* Compares two characters of file names, with case and kind of slash ignored. 0 when they are the same, -1 when not. */
+/* Compares two characters of file names, with case and kind of slash ignored. 0 when they are the same, -1 when not.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME jAmuj.c dvci_charicmp
 Sint32 dvci_charicmp(Char8 a, Char8 b) {
     if (conv_cmp_003DC578(a) == conv_cmp_003DC578(b)) {

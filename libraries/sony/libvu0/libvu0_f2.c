@@ -22,7 +22,9 @@ void sceVu0RotMatrixX(sceVu0FMATRIX m0, sceVu0FMATRIX m1, float rx);
 
 void sceVu0RotMatrixY(sceVu0FMATRIX m0, sceVu0FMATRIX m1, float ry);
 
-/* Rotates a matrix about the z, then the y, then the x axis. */
+/* Rotates a matrix about the z, then the y, then the x axis.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libvu0.c sceVu0RotMatrix
 void sceVu0RotMatrix(sceVu0FMATRIX m0, sceVu0FMATRIX m1, sceVu0FVECTOR rot)  {
 	sceVu0RotMatrixZ(m0, m1, rot[2]);
@@ -30,7 +32,9 @@ void sceVu0RotMatrix(sceVu0FMATRIX m0, sceVu0FMATRIX m1, sceVu0FVECTOR rot)  {
 	sceVu0RotMatrixX(m0, m0, rot[0]);
 }
 
-/* Builds the matrix that gives a normal's brightness for three light directions. */
+/* Builds the matrix that gives a normal's brightness for three light directions.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libvu0.c sceVu0NormalLightMatrix
 void sceVu0NormalLightMatrix(sceVu0FMATRIX m, sceVu0FVECTOR l0, sceVu0FVECTOR l1, sceVu0FVECTOR l2)  {
 	float mul;
@@ -50,7 +54,9 @@ void sceVu0NormalLightMatrix(sceVu0FMATRIX m, sceVu0FVECTOR l0, sceVu0FVECTOR l1
 	sceVu0TransposeMatrix(m, m);
 }
 
-/* Builds the light colour matrix from three light colours and the ambient colour. */
+/* Builds the light colour matrix from three light colours and the ambient colour.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libvu0.c sceVu0LightColorMatrix
 void sceVu0LightColorMatrix(sceVu0FMATRIX m, sceVu0FVECTOR c0, sceVu0FVECTOR c1, sceVu0FVECTOR c2, sceVu0FVECTOR a)  {
 	sceVu0CopyVector(m[0], c0);

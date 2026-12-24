@@ -1,13 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > not identified > sfadx_scan2.c */
 /* CRI Sofdec audio element (ADX): the ended marks, pausing and the header values.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfadx.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfadx.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/cri_adxt.h"
 
 void sfadxt_WtPause(AdxtObj *adxt, SfdTst *blk, int value);
 
-/* Queues the length of the audio, once ADXT has read it, while no length is queued. */
+/* Queues the length of the audio, once ADXT has read it, while no length is queued.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_HeadDecCallBack
 void sfadxt_HeadDecCallBack(SfdPly *h) {
     SfdTim *tim = &h->tim;
@@ -24,25 +27,33 @@ void sfadxt_HeadDecCallBack(SfdPly *h) {
     }
 }
 
-/* Whether the input buffer has ended. */
+/* Whether the input buffer has ended.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_GetTermSrc
 int sfadxt_GetTermSrc(SfdPly *h) {
     return SFBUF_GetTermFlg(h, h->trn[3].bufIn);
 }
 
-/* Whether the output buffer is marked as ended. */
+/* Whether the output buffer is marked as ended.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_GetTermDst
 int sfadxt_GetTermDst(SfdPly *h) {
     return SFBUF_GetTermFlg(h, h->trn[3].bufOut[0]);
 }
 
-/* Marks whether the output buffer has ended. */
+/* Marks whether the output buffer has ended.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_SetTermDst
 void sfadxt_SetTermDst(SfdPly *h, int value) {
     SFBUF_SetTermFlg(h, h->trn[3].bufOut[0], value);
 }
 
-/* Pauses the sound or lets it go on; sound held for the start of the movie stays held. */
+/* Pauses the sound or lets it go on; sound held for the start of the movie stays held.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_DoPause
 void sfadxt_DoPause(SfdPly *h, int value) {
     SfdAdxCtx *ctx = h->trn[3].hn.adxt;
@@ -53,7 +64,9 @@ void sfadxt_DoPause(SfdPly *h, int value) {
     }
 }
 
-/* The audio part of the seek record; 0 without a record or a header. */
+/* The audio part of the seek record; 0 without a record or a header.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_GetHd
 SfdRecAudio *sfadxt_GetHd(SfdPly *h) {
     SfdRec *work = h->see.rec;

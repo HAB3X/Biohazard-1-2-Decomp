@@ -24,7 +24,9 @@ typedef struct {
 
 Sint32 SFBUF_RingGetWrite(SFPLY sfd, Sint32 buf_index, SfdBufRingSub* ring_sub);
 
-/* How many bytes can be written to a ring buffer: the two free pieces SFBUF_RingGetWrite gives, added up. */
+/* How many bytes can be written to a ring buffer: the two free pieces SFBUF_RingGetWrite gives, added up.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME yBF2f.c SFBUF_RingGetDataSiz
 Sint32 SFBUF_RingGetRoomSiz(SFPLY sfd, Sint32 buf_index) {
     SfdBufRingSub ring_sub;

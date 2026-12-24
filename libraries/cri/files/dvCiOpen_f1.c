@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 1 ONLY | libraries > cri > files > dvCiOpen_f1.c */
 /* CRI DVCI disc files: opening a file.
-   From a matched decomp.me scratch (decomp.me/scratch/5kHhM). */
+   From a matched decomp.me scratch (decomp.me/scratch/5kHhM).
+   Games: File 1 only. Versions: Japanese. */
 #define NULL 0
 
 typedef unsigned char u_char;
@@ -57,7 +58,9 @@ void dvci_conv_fname(const Char8* fname, Char8* path);
 Sint32 dvci_get_fstate(s8*, sceCdlFILE*);
 
 /* Opens a disc file for reading: its position comes from the cache, or from a search of the disc when the cache does
-   not have it. NULL, after an error report, when that fails. */
+   not have it. NULL, after an error report, when that fails.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME 5kHhM.c dvCiOpen
 DVG_CI dvCiOpen(Char8* fname, void* arg1, Sint32 rw) {
     DVG_CI dvg_ci;

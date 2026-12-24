@@ -37,23 +37,46 @@ class GameLines(unittest.TestCase):
     def test_a_function_with_no_comment_gets_one_above_its_notes(self):
         text = "void a(void) {\n    f();\n}\n\n// src: MH1 0x0\nvoid b(void) {\n    g();\n}\n"
         out = games_of(text, {"a": BOTH, "b": ONE})
-        self.assertIn("/* Both games. */\nvoid a(", out)
-        self.assertIn("/* File 1 only. */\n// src: MH1 0x0\nvoid b(", out)
+        self.assertIn("/* Games: Both games.\n   Versions: Japanese. */\nvoid a(", out)
+        self.assertIn("/* Games: File 1 only.\n   Versions: Japanese. */\n// src: MH1 0x0\nvoid b(", out)
 
     def test_the_line_ends_every_kind_of_comment(self):
         text = ("/* One line. */\nvoid a(void) {\n}\n\n/* Two\n   lines. */\nvoid b(void) {\n}\n\n"
                 "/*\n * Starred.\n */\nvoid c(void) {\n}\n\n// Slashes.\nvoid d(void) {\n}\n")
         out = games_of(text, {"a": TWO, "b": TWO, "c": TWO, "d": TWO})
-        self.assertIn("/* One line.\n   File 2 only. */\nvoid a", out)
-        self.assertIn("   lines.\n   File 2 only. */\nvoid b", out)
-        self.assertIn(" * Starred.\n * File 2 only.\n */\nvoid c", out)
-        self.assertIn("// Slashes.\n// File 2 only.\nvoid d", out)
+        self.assertIn("/* One line.\n   Games: File 2 only.\n   Versions: Japanese. */\nvoid a", out)
+        self.assertIn("   lines.\n   Games: File 2 only.\n   Versions: Japanese. */\nvoid b", out)
+        self.assertIn(" * Starred.\n * Games: File 2 only.\n * Versions: Japanese.\n */\nvoid c", out)
+        self.assertIn("// Slashes.\n// Games: File 2 only.\n// Versions: Japanese.\nvoid d", out)
+        self.assertEqual(games_of(out, {"a": TWO, "b": TWO, "c": TWO, "d": TWO}), out)
 
     def test_a_wrong_line_is_corrected_and_a_right_one_is_left(self):
         text = "/* Does it.\n   Both games. */\nvoid a(void) {\n}\n"
         out = games_of(text, {"a": ONE})
-        self.assertEqual(out, "/* Does it.\n   File 1 only. */\nvoid a(void) {\n}\n")
+        self.assertEqual(out, "/* Does it.\n   Games: File 1 only.\n   Versions: Japanese. */\nvoid a(void) {\n}\n")
         self.assertEqual(games_of(out, {"a": ONE}), out)
+
+    def test_the_older_line_alone_is_left_where_it_is_right(self):
+        for text in ("/* Does it.\n   Both games. */\nvoid a(void) {\n}\n", "/* Both games. */\nvoid a(void) {\n}\n",
+                     "/*\n * Does it.\n * Both games.\n */\nvoid a(void) {\n}\n",
+                     "// Does it.\n// Both games.\nvoid a(void) {\n}\n"):
+            self.assertEqual(games_of(text, {"a": BOTH}), text)
+
+    def test_the_pair_is_left_with_the_words_a_person_wrote_after_versions(self):
+        text = ("/* Does it.\n\n   Games: Both games.\n   Versions: Japanese. File 2 waits a frame longer\n"
+                "   before it starts. */\nvoid a(void) {\n}\n")
+        self.assertEqual(games_of(text, {"a": BOTH}), text)
+        self.assertEqual(csource.parse("src/x/test.c", text).functions[0].description, "Does it.")
+
+    def test_a_wrong_games_line_of_the_pair_is_corrected_and_the_versions_words_stay(self):
+        text = "/* Does it.\n   Games: Both games.\n   Versions: Japanese. Slower in File 2. */\nvoid a(void) {\n}\n"
+        out = games_of(text, {"a": TWO})
+        self.assertEqual(out, "/* Does it.\n   Games: File 2 only.\n   Versions: Japanese. Slower in File 2. */\n"
+                              "void a(void) {\n}\n")
+
+    def test_an_only_comment_with_a_wrong_line_becomes_the_pair(self):
+        out = games_of("/* Both games. */\nvoid a(void) {\n}\n", {"a": ONE})
+        self.assertEqual(out, "/* Games: File 1 only.\n   Versions: Japanese. */\nvoid a(void) {\n}\n")
 
     def test_a_note_about_the_other_game_holds_the_line(self):
         text = "/* NOT USED BY FILE 2: its own is in x_f2.c. */\nvoid a(void) {\n}\n"
@@ -131,9 +154,9 @@ class Versions(unittest.TestCase):
         skips = {("f1", "game"): set(), ("f2", "game"): set()}
         found = {"src/game/test.c": game_lines.definitions("src/game/test.c", text, listed, skips)}
         out = game_lines.marked(text, game_lines.with_releases(found, {"src/game/test.c": text})["src/game/test.c"])
-        self.assertIn("/* A.\n   Both games. */", out)
-        self.assertIn("/* B.\n   File 1 PAL only. */", out)
-        self.assertIn("/* C.\n   File 1 US + File 2 US/PAL only. */", out)
+        self.assertIn("/* A.\n   Games: Both games.\n   Versions: Japanese. */", out)
+        self.assertIn("/* B.\n   Games: File 1 PAL only.\n   Versions: PAL. */", out)
+        self.assertIn("/* C.\n   Games: File 1 US + File 2 US/PAL only.\n   Versions: USA, PAL. */", out)
 
     def test_a_function_is_not_for_a_release_whose_disc_lacks_its_program(self):
         text = "/* A. */\nvoid a(void) {\n}\n"
@@ -168,8 +191,8 @@ class Versions(unittest.TestCase):
                 "static int two[2] = {1, 2};\n#endif\n\n#ifdef VERSION_F1_PAL\n/* The PAL steps. */\n"
                 "static int pal[2] = {1, 2};\n#endif\n")
         out = game_lines.marked(text, game_lines.tables("src/game/test.c", text))
-        self.assertIn("#ifdef VERSION_F2\n/* File 2 only. */\nstatic int two", out)
-        self.assertIn("/* The PAL steps.\n   File 1 PAL only. */\nstatic int pal", out)
+        self.assertIn("#ifdef VERSION_F2\n/* Games: File 2 only.\n   Versions: Japanese. */\nstatic int two", out)
+        self.assertIn("/* The PAL steps.\n   Games: File 1 PAL only.\n   Versions: PAL. */\nstatic int pal", out)
         self.assertIn("*/\nstatic int all", out)
         self.assertEqual(game_lines.marked(out, game_lines.tables("src/game/test.c", out)), out)
 

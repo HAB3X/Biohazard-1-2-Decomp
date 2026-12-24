@@ -16,6 +16,10 @@ extern void func_002BC7E8(void);
 extern unsigned int strlen(const char *);
 extern void Libc_Strcpy__as_strcpy(char *, char *);
 
+/* Starts memory card job 8, which takes a name, and returns at once; likely: deleting a file. Out: 0 when started,
+   or an error code.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5628.c func_002B5628
 int func_002B5628(int a, char *name) {
     if (D_00211F90 == 0) return 0x81018001;

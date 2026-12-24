@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > ber_item_items_encode.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_item.c).
    BER_ITEMS_encode writes a BER item tree as bytes, walking it without recursion; ber_header_write writes one item's
-   header. */
+   header.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include <string.h>
 #include "rcom/bsafe.h"
@@ -13,7 +14,9 @@ int ber_header_write(unsigned char *buf, BER_ITEM *item);
 /* Serializes the tree rooted at root into buf (bufLen bytes) with the walk of
  * BER_ITEMS_recalc_length: each item writes its header, its cached prefix byte and, for a leaf, its
  * contents. *outLen gets the bytes written. 12: the lengths were not recomputed; 2: the buffer is too
- * short. */
+ * short.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/ber_item.c BER_ITEMS_encode
 int BER_ITEMS_encode(BER_ITEM *root, char *buf, long *outLen, long bufLen) {
     BER_ITEM *cur;
@@ -81,7 +84,9 @@ int BER_ITEMS_encode(BER_ITEM *root, char *buf, long *outLen, long bufLen) {
  * (0x50 for the indefinite form, short form below 128, otherwise long form). Returns the bytes
  * written. `constructed` is computed and not used. */
 /* @bug: the indefinite length is written as 80 (0x50) instead of 0x80, and multi-byte tags never get a continuation
-   or end bit, so BER_read_item cannot read them back. */
+   or end bit, so BER_read_item cannot read them back.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/ber_item.c ber_header_write
 int ber_header_write(unsigned char *buf, BER_ITEM *item) {
     unsigned char *p = buf;

@@ -362,7 +362,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `run_settings_screens` | One frame of the network settings screens: sets them up, offers the stored settings, runs the settings list and the questions on leaving |
+| `run_settings_screens` | run_settings_screens: the network settings screens, one frame at a time |
 
 ### [short_help_tables_f1.c](short_help_tables_f1.c)
 

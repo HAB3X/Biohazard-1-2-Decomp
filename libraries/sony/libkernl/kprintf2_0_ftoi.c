@@ -4,13 +4,16 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl.h"
 
 typedef unsigned long u_long;
 
-/* An IEEE double's bits as an integer, rounded: 0 below 2^-53, 9999 from 2^13 up. */
+/* An IEEE double's bits as an integer, rounded: 0 below 2^-53, 9999 from 2^13 up.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/kprintf2.c ftoi
 int ftoi(u_long bits)  {
     long exponent;

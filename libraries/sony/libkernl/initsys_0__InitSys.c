@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libkernl.h"
@@ -14,6 +15,10 @@ void supplement_crt0(void);
 
 void InitSystemCallTableAddress(void);
 
+/* Sets up the system before the game's own code starts: the library's locks, the system-call table, alarms and
+   timers, threads, and the hooks for restarting the IOP. The start-up code calls it once.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/initsys.c _InitSys
 void _InitSys(void)  {
     supplement_crt0();

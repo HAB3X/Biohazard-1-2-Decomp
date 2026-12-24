@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2
 /* FILE 2 ONLY | libraries > cri > sofdec > func_0015E610_f2.c */
 /* CRI Sofdec player library: the pause_bdr setting.
-   From a matched decomp.me scratch (decomp.me/scratch/2uStw). */
+   From a matched decomp.me scratch (decomp.me/scratch/2uStw).
+   Games: File 2 only. Versions: Japanese. */
 
 typedef int Sint32;
 typedef float Float32;
@@ -40,7 +41,9 @@ typedef struct {
 
 MWSFD_LIBWORK* MWSFLIB_GetLibWorkPtr(void);
 
-/* Stores the library's pause_bdr setting. */
+/* Stores the library's pause_bdr setting.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME 2uStw.c MWSFD_SetPauseBdr
 void MWSFD_SetPauseBdr(Sint32 pause_bdr) {
     MWSFLIB_GetLibWorkPtr()->pause_bdr = pause_bdr;

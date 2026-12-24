@@ -9,7 +9,9 @@
 extern int Mc2ThreadInfo;
 extern void ChangeThreadPriority(int h, int n);
 
-/* Changes the priority of the library's worker thread. */
+/* Changes the priority of the library's worker thread.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5070.c sceMc2ChangeThreadPriority
 int sceMc2ChangeThreadPriority(int n) {
     if (n <= 0)

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxdvd.c */
 /* CRI ADX on the PS2: setting up the DVD file system.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxdvd.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxdvd.c.
+   Games: Both games. Versions: Japanese. */
 #define ADXPS2_IsExistFileDvd ADXPS2_IsExistFcacheDvd
 #define ADXPS2_LoadFcacheDvd ADXPS2_LoadFileListDvd
 #include "cri/adx_ps2.h"
@@ -19,13 +20,17 @@ extern volatile char adxps2_rt_ver4;
 extern volatile char adxps2_rt_ver5[29];
 extern char D_0021CAC0[]; /* "CDV" */
 
-/* Passes an error of the file system on to the ADX error function. */
+/* Passes an error of the file system on to the ADX error function.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxdvd.c adxps2_err_dvd
 void adxps2_err_dvd(void *obj, const char *msg, int code) {
     ADXERR_CallErrFunc1(msg);
 }
 
-/* Registers the DVD file system as the default device and sets how it reads. */
+/* Registers the DVD file system as the default device and sets how it reads.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_sudv.c ADXPS2_SetupDvdFs
 void ADXPS2_SetupDvdFs(AdxDvdFsPrm *prm) {
     adxps2_rt_ver0;
@@ -48,7 +53,9 @@ void ADXPS2_SetupDvdFs(AdxDvdFsPrm *prm) {
     }
 }
 
-/* Loads the file list, so that its files open without a search; returns its size. Without prm, drops the list. */
+/* Loads the file list, so that its files open without a search; returns its size. Without prm, drops the list.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_LoadFcacheDvd
 int ADXPS2_LoadFcacheDvd(AdxFcachePrm *prm) {
     int size = 0;
@@ -61,7 +68,9 @@ int ADXPS2_LoadFcacheDvd(AdxFcachePrm *prm) {
     return size;
 }
 
-/* As above, with the file list already in memory. */
+/* As above, with the file list already in memory.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_SetFcacheDvd
 int ADXPS2_SetFcacheDvd(AdxFcachePrm *prm, char *list, int listlen) {
     int size = 0;
@@ -74,7 +83,9 @@ int ADXPS2_SetFcacheDvd(AdxFcachePrm *prm, char *list, int listlen) {
     return size;
 }
 
-/* Sets how the DVD is read and the root folder; without prm, the defaults. */
+/* Sets how the DVD is read and the root folder; without prm, the defaults.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_SetRdModeDvd
 void ADXPS2_SetRdModeDvd(AdxDvdFsPrm *prm) {
     if (prm != 0) {
@@ -86,31 +97,41 @@ void ADXPS2_SetRdModeDvd(AdxDvdFsPrm *prm) {
     dvCiSetRootDir(0);
 }
 
-/* Whether a file is in the loaded file list. */
+/* Whether a file is in the loaded file list.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_IsExistFileDvd
 int ADXPS2_IsExistFileDvd(const char *fname) {
     return dvCiIsExistFcache(fname);
 }
 
-/* Chooses the layer of a two-layer disc. */
+/* Chooses the layer of a two-layer disc.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_SetDvdLayer
 void ADXPS2_SetDvdLayer(unsigned int layer) {
     dvCiSetDvdLayer(layer);
 }
 
-/* The chosen layer of a two-layer disc. */
+/* The chosen layer of a two-layer disc.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_GetDvdLayer
 int ADXPS2_GetDvdLayer(void) {
     return dvCiGetDvdLayer();
 }
 
-/* Moves the drive to a sector. */
+/* Moves the drive to a sector.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_SeekDvd
 int ADXPS2_SeekDvd(int lsn) {
     return dvCiSetSeekPos(lsn);
 }
 
-/* Switches the vertical blank server. (DW4's function with the same code sets its read mode switch.) */
+/* Switches the vertical blank server. (DW4's function with the same code sets its read mode switch.)
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxdvd.c ADXT_SetSrdRmodeSw
 void ADXT_ConfigVsyncSvr(int sw) {
     adxt_vsync_svr_flag = sw;

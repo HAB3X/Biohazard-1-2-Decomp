@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > kit_pkcs_rsaprivate.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (kit_pkcs_rsaprivate.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (kit_pkcs_rsaprivate.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/kit_pkcs_rsaprivate.c
 /* This overlay's C already defines these under their address names. */
@@ -21,21 +22,27 @@
 extern B_KeyInfoType KIT_PKCS_RSAPrivate;
 extern B_KeyInfoType KIT_PKCS_RSAMultiPrimePrivate;
 
-/* Hands out the two-prime key info type. */
+/* Hands out the two-prime key info type.
+   Games: File 2 only.
+   Versions: Japanese. */
 int KI_PKCS_RSAPrivate(void **info)
 {
     *info = &KIT_PKCS_RSAPrivate;
     return 1;
 }
 
-/* Hands out the multi-prime key info type. */
+/* Hands out the multi-prime key info type.
+   Games: File 2 only.
+   Versions: Japanese. */
 int KI_PKCS_RSAMultiPrimePrivate(void **info)
 {
     *info = &KIT_PKCS_RSAMultiPrimePrivate;
     return 1;
 }
 
-/* Adds a two-prime key as a multi-prime one. */
+/* Adds a two-prime key as a multi-prime one.
+   Games: File 2 only.
+   Versions: Japanese. */
 int KIT_PKCS_RSAPrivateAddInfo(void *ctx, KitRsaPrivateKey *header)
 {
     KitMpKey mp;
@@ -57,7 +64,9 @@ int KIT_PKCS_RSAPrivateAddInfo(void *ctx, KitRsaPrivateKey *header)
 /* Copies a multi-prime RSA key from the caller's header into a block of the pool of the key
  * object. Two parallel arrays of item pointers (source and destination), 3 * primeCount + 2 long
  * (n, e, d, the primes, their exponents and the primeCount - 1 CRT coefficients), go to
- * AllocAndCopyIntegerItems one item at a time; they are freed on every path. */
+ * AllocAndCopyIntegerItems one item at a time; they are freed on every path.
+   Games: File 2 only.
+   Versions: Japanese. */
 int KIT_PKCS_RSAMultiPrimeAddInfo(void *ctx, KitMpKey *header)
 {
     KitMpKey *info;
@@ -126,7 +135,9 @@ int KIT_PKCS_RSAMultiPrimeAddInfo(void *ctx, KitMpKey *header)
     return B_InfoCacheAddInfo(ctx, &KIT_PKCS_RSAMultiPrimePrivate, info);
 }
 
-/* Copies a two-prime multi-prime key back into a KitRsaPrivateKey. */
+/* Copies a two-prime multi-prime key back into a KitRsaPrivateKey.
+   Games: File 2 only.
+   Versions: Japanese. */
 int KIT_PKCS_RSAPrivateMakeInfo(KitRsaPrivateKey **out, void *key)
 {
     KitMpKey *data;
@@ -158,7 +169,9 @@ int KIT_PKCS_RSAPrivateMakeInfo(KitRsaPrivateKey **out, void *key)
     return 0;
 }
 
-/* No other key info can be turned into a multi-prime key. */
+/* No other key info can be turned into a multi-prime key.
+   Games: File 2 only.
+   Versions: Japanese. */
 int KIT_PKCS_RSAMultiPrimeMakeInfo(void)
 {
     return BE_KEY_INFO;

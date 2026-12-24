@@ -15,7 +15,9 @@ typedef struct IirFilt {
 
 IirFilt adxsje_iirflt_obj[16] = {0};
 
-/* The first free filter entry of 16, or 0. */
+/* The first free filter entry of 16, or 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c iirflt_create
 IirFilt *iirflt_create(void) {
     IirFilt *entry;

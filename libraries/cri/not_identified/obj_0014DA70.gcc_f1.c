@@ -4,7 +4,9 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_0014DA70.gcc.c. */
 #define func_0014E168 ADXSTM_EntryErrFunc
 
-/* An empty function in the original. */
+/* An empty function in the original.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0014DA70.gcc.c func_0014E168
 void func_0014E168() {
 }

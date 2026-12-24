@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxenc_0_ADXSJE_SetAinfDataId.c */
 /* CRI ADX encoder (ADXSJE): the data ID.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/adxenc.h"
 #include "cri/string_2.h"
 
@@ -62,7 +63,9 @@ struct AdxEnc {
     short outpan[2];        /* 0x2EA */
 }; /* size 0x2F0 */
 
-/* Sets the data ID of the header; the first such value adds a 36-byte part to the header. */
+/* Sets the data ID of the header; the first such value adds a 36-byte part to the header.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_SetAinfDataId
 void ADXSJE_SetAinfDataId(AdxEnc *e, const char *name) {
     if (e->ainf_flg != 1) {

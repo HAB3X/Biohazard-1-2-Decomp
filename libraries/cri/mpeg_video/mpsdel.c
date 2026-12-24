@@ -1,10 +1,13 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > mpeg video > mpsdel.c */
-/* Written from Outbreak's code; the start code kinds are those of dw4/cri/mps.h. */
+/* Written from Outbreak's code; the start code kinds are those of dw4/cri/mps.h.
+   Games: Both games. Versions: Japanese. */
 
 #include "cri/mps.h"
 
-/* Classifies the start code 00 00 01 xx at p as one of the MPS_SC_* kinds, 0 when it is none of them. */
+/* Classifies the start code 00 00 01 xx at p as one of the MPS_SC_* kinds, 0 when it is none of them.
+   Games: Both games.
+   Versions: Japanese. */
 int MPSDEL_CheckDelim(unsigned char *p) {
     unsigned int code;
 

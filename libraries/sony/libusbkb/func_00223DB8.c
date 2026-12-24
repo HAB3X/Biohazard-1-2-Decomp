@@ -12,6 +12,12 @@ extern const unsigned short D_004A4E50[2][256],D_004A5250[2][256],D_004A5650[2][
 extern int scePrintf(const char *,...);
 extern unsigned short cnv_keypad(unsigned char,unsigned char);
 
+/* Turns a key's raw number from a USB keyboard into the letter or symbol it stands for. The online lobby's typing
+   uses it. In: `type`, the keyboard layout (three are built in); `mods`, which of Shift, Ctrl and so on are held;
+   `locks`, the Caps Lock and Num Lock lights; `key`, the raw number. Out: the character, with Shift and Caps Lock
+   applied; number-pad keys and keys with no character come back marked with a high bit.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/func_00223DB8.c sceUsbKbCnvRawCode
 unsigned short sceUsbKbCnvRawCode(int type,int mods,int locks,unsigned short key) {
  int shift;

@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define Libc_Atanf atanf
 #define SoftFloat_PackDouble __pack_d
@@ -37,6 +38,9 @@ extern DFtype SoftFloat_PackDouble(fp_number_type* src);
 // src: SYPHON src/lib/libgcc/libgcc_2.c SoftFloat_IntToDouble
 DFtype SoftFloat_IntToDouble(int arg_a) __asm__("litodp");
 
+/* Turns a 32-bit whole number into a double-precision decimal number. libgcc's own name for it is __floatsidf.
+   Games: Both games.
+   Versions: Japanese. */
 DFtype SoftFloat_IntToDouble(int arg_a)  {
     fp_number_type in;
     in.class = CLASS_NUMBER;
@@ -71,6 +75,9 @@ extern float Math_Sqrtf(float x);
 /* fdlibm's float arc cosine; the symbol lists call it Math_Atan2Kernel. */
 float Math_AcosKernel(float x) __asm__("Math_Atan2Kernel");
 
+/* Works out the arc cosine: the angle whose cosine is the given number. newlib's __ieee754_acosf.
+   Games: Both games.
+   Versions: Japanese. */
 float Math_AcosKernel(float x)  {
 	const float
 	one =  1.0000000000e+00,
@@ -137,6 +144,10 @@ extern float Libc_Atanf(float x);
 // src: SYPHON src/lib/libgcc/libgcc_2.c Math_Atan2Kernel
 float Math_Atan2Kernel(float y, float x) __asm__("__ieee754_atan2f");
 
+/* Works out the angle of the direction (x, y), over the full circle. The game uses it to find which way something
+   faces. newlib's __ieee754_atan2f.
+   Games: Both games.
+   Versions: Japanese. */
 float Math_Atan2Kernel(float y, float x)  {
 	const float
 	tiny  = 1.0e-30,

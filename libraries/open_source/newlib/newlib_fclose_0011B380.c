@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #define D_0043B6F8 _impure_ptr
 #define func_0011B380 fclose
 #define func_0011B480 fflush
@@ -35,6 +36,10 @@ extern void func_0011BAE0(void *, void *);
     (fp)->_lb._base = 0; \
 } while (0)
 
+/* Closes a file of the C library: writes out what it holds, closes it, frees its memory and marks its record free.
+   It does what fclose does.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MVC2 src/newlib_fclose_0011B380.c func_0011B380
 int func_0011B380(register FILE *fp) {
     int r;

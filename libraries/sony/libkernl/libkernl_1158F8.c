@@ -14,6 +14,9 @@ extern unsigned int D_00486598[2];
 
 extern int func_0011D040;
 
+/* Sets the routine that runs when the program touches an address the memory map does not cover.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libkernl/libkernl_1158F8.c SetTLBHandler
 int SetTLBHandler(int arg0)  {
     (*(int*)D_00486598) = arg0;

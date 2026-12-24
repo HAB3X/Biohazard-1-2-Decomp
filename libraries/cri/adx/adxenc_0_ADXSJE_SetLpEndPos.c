@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxenc_0_ADXSJE_SetLpEndPos.c */
 /* CRI ADX encoder (ADXSJE): the end of the loop.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/adxenc.h"
 
 typedef struct PredictFilt PredictFilt;
@@ -61,7 +62,9 @@ struct AdxEnc {
     short outpan[2];        /* 0x2EA */
 }; /* size 0x2F0 */
 
-/* Sets the sample the loop ends at. */
+/* Sets the sample the loop ends at.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_SetLpEndPos
 void ADXSJE_SetLpEndPos(AdxEnc *e, int pos) {
     e->lp_epos = pos;

@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/sif.h"
 #include "sdk/sifdev.h"
@@ -61,6 +62,10 @@ extern sceSifClientData _lf_cd;
 
 extern LfVersion _lfversion;
 
+/* Connects to the IOP's module-loader service the first time it is needed, trying again until the service is up, and
+   asks its version. Out: 0 when connected, below 0 on failure.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c _lf_bind
 int _lf_bind(void)  {
     int i;
@@ -86,6 +91,10 @@ int _lf_bind(void)  {
 
 int _lf_version(void);
 
+/* Sends the "load a driver module from IOP memory" request, with the text to hand the module, and collects the
+   module's number and start-up result. Out: the module's number, or a negative error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c _sceSifLoadModuleBuffer
 int _sceSifLoadModuleBuffer(void *addr, int arglen, const char *args, int *modres)  {
     int result;
@@ -115,6 +124,10 @@ int _sceSifLoadModuleBuffer(void *addr, int arglen, const char *args, int *modre
     return result;
 }
 
+/* Stops a running driver module on the IOP, handing it some text, and collects what its stop routine returned. Out:
+   the result, or a negative error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifStopModule
 int sceSifStopModule(int modid, int arglen, const char *args, int *modres)  {
     int result;
@@ -144,6 +157,10 @@ int sceSifStopModule(int modid, int arglen, const char *args, int *modres)  {
     return result;
 }
 
+/* Sends the "load a driver module from a file" request, with the file's path and the text to hand the module, and
+   collects the module's number and start-up result. Out: the module's number, or a negative error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c _sceSifLoadModule
 int _sceSifLoadModule(const char *path, int arglen, const char *args, int *modres, int cmd)  {
     int result;

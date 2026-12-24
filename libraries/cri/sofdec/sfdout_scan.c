@@ -1,14 +1,17 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfdout_scan.c */
 /* CRI Sofdec video output element: handing out frames, and the prepared mark.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdout.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdout.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 #define SFOUT_SLOT 6
 
 int sfvom_IsPrepEnd(SfdPly *hn);
 
-/* Marks the video output as prepared once its input buffer is prepared and sfvom_IsPrepEnd agrees. */
+/* Marks the video output as prepared once its input buffer is prepared and sfvom_IsPrepEnd agrees.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdout.c sfvom_ChkPrepFlg
 void sfvom_ChkPrepFlg(SfdPly *hn) {
     if (SFTRN_GetPrepFlg(hn, SFOUT_SLOT) != 1 && SFBUF_GetPrepFlg(hn, hn->trn[SFOUT_SLOT].bufIn) == 1
@@ -17,7 +20,9 @@ void sfvom_ChkPrepFlg(SfdPly *hn) {
     }
 }
 
-/* Video output element: the next frame, when the movie is ready or playing and the frame's time has come; else none. */
+/* Video output element: the next frame, when the movie is ready or playing and the frame's time has come; else none.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdout.c SFVOM_GetRead
 int SFVOM_GetRead(SfdPly *hn, SfdFrameInfo **data) {
     int result;

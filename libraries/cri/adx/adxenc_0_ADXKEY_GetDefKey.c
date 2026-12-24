@@ -14,7 +14,9 @@ extern const char CRI_MW[];    /* "CRI-MW" */
 int ADXKEY_Init(void);
 int ADXKEY_GenerateKey(const char *str, int len, unsigned short *k0, unsigned short *k1, unsigned short *k2);
 
-/* The key of sounds without a key text of their own, made from "CRI-MW". */
+/* The key of sounds without a key text of their own, made from "CRI-MW".
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_GetDefKey
 int ADXKEY_GetDefKey(unsigned short *k0, unsigned short *k1, unsigned short *k2) {
     if (adxkey_init_cnt == 0) {

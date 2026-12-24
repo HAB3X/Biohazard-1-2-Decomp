@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #define D_005E5F40 buf
 #define func_001051F0 ChangeThreadPriority
 #define func_002D9D28 sceNetcnfifInit
@@ -22,6 +23,12 @@ extern char D_006B9780[];
 extern char D_005E5F40[];
 
 
+/* Hands the network settings library a block of memory to work in, and tells the driver on the IOP about it. The
+   settings screens call it before loading or saving connection settings. In: `arg0`, the memory's size and place;
+   `arg3`, a priority. Out: the worker thread's number, -101 when no memory was given, another negative number on
+   failure.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: PES6 src/sdk/netcnfif/func_002D9D68.c func_002D9D68
 s32 func_002D9D68(s32 *arg0, M2C_UNK arg1, M2C_UNK arg2, s32 arg3) {
     s32 temp_v0;

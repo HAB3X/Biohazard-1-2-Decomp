@@ -2,7 +2,8 @@
 /* FILE 2 ONLY | libraries > cri > system > dtr_f2.c */
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/dtr.c.
    The functions below compile to the same bytes as Outbreak's. Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: File 2 only. Versions: Japanese. */
 
 #include "cri/common_11.h"
 #include "cri/dtr_2.h"
@@ -17,7 +18,9 @@ extern DTR_OBJ dtr_obj[DTR_MAX_OBJ];
 
 extern char D_00225188[];
 
-/* Takes a free transfer handle for two stream joints out of the 32 there are; returns NULL when none is free. */
+/* Takes a free transfer handle for two stream joints out of the 32 there are; returns NULL when none is free.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dtr.c DTR_Create
 DTR DTR_Create(SJ sj, SJ arg1)  {
     DTR dtr;

@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 2 ONLY | libraries > sony > libgraph > libgraph_6_f2.c */
-/* main: Sony and C runtime library code (libgraph). */
+/* main: Sony and C runtime library code (libgraph).
+   Games: File 2 only. Versions: Japanese. */
 #define _Error _sceMpegError
 
 typedef struct MCRefDesc {
@@ -44,7 +45,9 @@ extern void _copyAddRefImage(int dst, int src, int res);
 extern char D_00226630[];
 
 /* Runs the motion compensation of one macroblock: predicts its luma and chroma blocks, then writes the decoded
-   block, the prediction or their sum to the picture. */
+   block, the prediction or their sum to the picture.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_6.c _doMC
 void _doMC(Mpeg54A8 *mp, int idx) {
     int i;

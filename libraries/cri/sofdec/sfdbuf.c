@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfdbuf.c */
 /* CRI Sofdec buffers (SFBUF): setting the buffers up, ring buffer positions and stream joints.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdbuf.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdbuf.c.
+   Games: Both games. Versions: Japanese. */
 #define sfd_Lock SFLIB_LockCs
 #define sfd_Unlock SFLIB_UnlockCs
 #include "cri/string_2.h"
@@ -16,7 +17,9 @@ void sfbuf_InitConti(SfdBufDlm *cur);
 int sfbuf_RingAddSub(SfdPly *h, int index, int len, int id);
 int sfbuf_PeekChunk(SfdSj *sj, int id, SfdSjChunk *first, SfdSjChunk *second);
 
-/* Cuts the buffer memory into the eight buffers by their sizes. */
+/* Cuts the buffer memory into the eight buffers by their sizes.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c sfbuf_MakeBufPtr
 void sfbuf_MakeBufPtr(char **areas, int *sizes, char *base) {
     int i;
@@ -26,7 +29,9 @@ void sfbuf_MakeBufPtr(char **areas, int *sizes, char *base) {
     }
 }
 
-/* Frees the stream joints of the three input buffers. */
+/* Frees the stream joints of the three input buffers.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_DestroySj
 void SFBUF_DestroySj(void *sfd) {
     SfdPly *h = sfd;
@@ -35,7 +40,9 @@ void SFBUF_DestroySj(void *sfd) {
     sfbuf_DestroySjSub(h, 2);
 }
 
-/* Clears an audio ring; its area is there, its sample format comes later (SFBUF_FixAringBuf). */
+/* Clears an audio ring; its area is there, its sample format comes later (SFBUF_FixAringBuf).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c sfbuf_InitAringBuf
 void sfbuf_InitAringBuf(SfdBufEnt *ents, char **areas, int *sizes, int index) {
     char **area = &areas[index];
@@ -57,7 +64,9 @@ void sfbuf_InitAringBuf(SfdBufEnt *ents, char **areas, int *sizes, int index) {
     body->rtot = 0;
 }
 
-/* Clears the buffer entry of the user outputs. */
+/* Clears the buffer entry of the user outputs.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c sfbuf_InitUoSjBuf
 void sfbuf_InitUoSjBuf(SfdBufEnt *ents, char **areas, int *sizes, int index) {
     SfdBufEnt *ent = &ents[index];
@@ -67,7 +76,9 @@ void sfbuf_InitUoSjBuf(SfdBufEnt *ents, char **areas, int *sizes, int index) {
     sfbuf_InitUoSj(uoch);
 }
 
-/* Sets a buffer's kind and whether it is in use, with no element connected to it. */
+/* Sets a buffer's kind and whether it is in use, with no element connected to it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c sfbuf_InitBufData
 void sfbuf_InitBufData(SfdBufEnt *ent, int state, int flag) {
     ent->mode = state;
@@ -78,7 +89,9 @@ void sfbuf_InitBufData(SfdBufEnt *ent, int state, int flag) {
     ent->outTr = 9;
 }
 
-/* Clears the three user outputs. */
+/* Clears the three user outputs.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c sfbuf_InitUoSj
 void sfbuf_InitUoSj(SfdUoch *uoch) {
     int i;
@@ -92,7 +105,9 @@ void sfbuf_InitUoSj(SfdUoch *uoch) {
 }
 
 /* Connects the caller's stream joint as the movie's input: to the system, the video or the audio part, whichever the
-   movie has first. */
+   movie has first.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_SetSupplySj
 int SFBUF_SetSupplySj(void *sfd, SfdBufInf *inf) {
     SfdPly *h = sfd;
@@ -112,7 +127,9 @@ int SFBUF_SetSupplySj(void *sfd, SfdBufInf *inf) {
     return sfbuf_SetSupplySjSub(h, inf, index);
 }
 
-/* -1 when a supply has no stream joint, or neither an area nor a ring buffer with a size. */
+/* -1 when a supply has no stream joint, or neither an area nor a ring buffer with a size.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c sfbuf_ChkSupSj
 int sfbuf_ChkSupSj(SfdBufInf *inf) {
     if (inf->sj == 0) {
@@ -132,7 +149,9 @@ int sfbuf_ChkSupSj(SfdBufInf *inf) {
     return 0;
 }
 
-/* Puts a supply into a ring buffer and clears its counts, its delimiter and its queue of time stamps. */
+/* Puts a supply into a ring buffer and clears its counts, its delimiter and its queue of time stamps.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c sfbuf_SetSupSj
 void sfbuf_SetSupSj(SfdBufRing *body, void *src, SfdBufEnt *ent, int flag) {
     int lock;
@@ -146,28 +165,36 @@ void sfbuf_SetSupSj(SfdBufRing *body, void *src, SfdBufEnt *ent, int flag) {
     sfd_Unlock(&lock);
 }
 
-/* Forgets the delimiter found. */
+/* Forgets the delimiter found.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c sfbuf_InitConti
 void sfbuf_InitConti(SfdBufDlm *cur) {
     cur->pos = 0;
     cur->end = 0;
 }
 
-/* Moves the write position of a ring buffer len bytes on. */
+/* Moves the write position of a ring buffer len bytes on.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_RingAddWrite
 int SFBUF_RingAddWrite(void *sfd, int index, int len, int tail) {
     SfdPly *h = sfd;
     return sfbuf_RingAddSub(h, index, len, 0);
 }
 
-/* Moves the read position of a ring buffer len bytes on. */
+/* Moves the read position of a ring buffer len bytes on.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_RingAddRead
 int SFBUF_RingAddRead(void *sfd, int index, int len) {
     SfdPly *h = sfd;
     return sfbuf_RingAddSub(h, index, len, 1);
 }
 
-/* Forgets the delimiter found when the reader has passed it. */
+/* Forgets the delimiter found when the reader has passed it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c sfbuf_ResetConti
 void sfbuf_ResetConti(SfdBufRing *body) {
     SfdBufDlm *cur = &body->dlm;
@@ -184,7 +211,9 @@ void sfbuf_ResetConti(SfdBufRing *body) {
     }
 }
 
-/* The one or two pieces of a stream joint's line, which stay in it; returns how many bytes the line holds. */
+/* The one or two pieces of a stream joint's line, which stay in it; returns how many bytes the line holds.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c sfbuf_PeekChunk
 int sfbuf_PeekChunk(SfdSj *sj, int id, SfdSjChunk *first, SfdSjChunk *second) {
     int available = sj->vtbl->getNumData(sj, id);
@@ -200,7 +229,9 @@ int sfbuf_PeekChunk(SfdSj *sj, int id, SfdSjChunk *first, SfdSjChunk *second) {
     return available;
 }
 
-/* Moves up to len bytes from one line of a stream joint to the other; returns how many, as they come in one piece. */
+/* Moves up to len bytes from one line of a stream joint to the other; returns how many, as they come in one piece.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c sfbuf_MoveChunk
 int sfbuf_MoveChunk(SfdSj *sj, int id, int len) {
     SfdSjChunk ck;
@@ -210,13 +241,17 @@ int sfbuf_MoveChunk(SfdSj *sj, int id, int len) {
     return ck.len;
 }
 
-/* Nothing to write to in a frame buffer; returns 0. */
+/* Nothing to write to in a frame buffer; returns 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_VfrmGetWrite
 int SFBUF_VfrmGetWrite(void) {
     return 0;
 }
 
-/* Tells the server that a frame was written. */
+/* Tells the server that a frame was written.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_VfrmAddWrite
 int SFBUF_VfrmAddWrite(SfdPly *h, int index, int len) {
     h->pending = 1;

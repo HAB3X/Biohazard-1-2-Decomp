@@ -1,14 +1,17 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsfd_scan3.c */
 /* CRI Sofdec player library: starting it, and the Sofdec library's error function.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfd.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfd.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 #include "cri/stdio_2.h"
 #include "cri/string_2.h"
 #include "cri/cri_adxt.h"
 
 /* Clears the work area and takes over the caller's parameters, or without them the defaults: 59.94 Hz, display
-   cycle 1, display latency 1, no decode server. */
+   cycle 1, display latency 1, no decode server.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfd.c mwsflib_InitLibWork
 void mwsflib_InitLibWork(MwsfdInitPrm *iprm) {
     MwsfdWork *work = MWSFLIB_GetLibWorkPtr();
@@ -46,7 +49,9 @@ void mwsflib_LscErrFunc(void *obj, const char *msg);
 int mwPlySfdInit(int arg);
 
 /* Starts Sofdec once: the first call sets up the libraries, the work area, the sync count and the default
-   conditions; later calls only count. The display latency is lowered by 2 in the caller's parameters. */
+   conditions; later calls only count. The display latency is lowered by 2 in the caller's parameters.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfd.c mwPlyInitSfdFx
 void mwPlyInitSfdFx(MwsfdInitPrm *iprm) {
     if (iprm == 0) {
@@ -96,7 +101,9 @@ extern char D_00220C60[]; /* "SFD ERROR(%08X)" */
 char *SFD_GetSceErrMessage(void *sfd);
 
 /* The SFD error callback: keeps the player and SFD handles it was raised for and the code in the history, then
-   reports the code with the text for it. */
+   reports the code with the text for it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfd.c MWSFLIB_SfdErrFunc
 void MWSFLIB_SfdErrFunc(void *obj, int code) {
     MwsfdPly *ply;

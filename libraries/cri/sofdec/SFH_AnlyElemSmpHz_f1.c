@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnlyElemSmpHz_f1.c */
 /* CRI Sofdec movies: the sample rate of one stream in a movie header.
-   From a matched decomp.me scratch (decomp.me/scratch/hb4b6). */
+   From a matched decomp.me scratch (decomp.me/scratch/hb4b6).
+   Games: File 1 only. Versions: Japanese. */
 #define FALSE	(0)
 #define TRUE	(1)
 
@@ -52,7 +53,9 @@ typedef struct {
 
 typedef SfhObj *Sfh;
 
-/* Reads the sample rate of an audio stream. 0 when the header has no such stream or it is not audio. */
+/* Reads the sample rate of an audio stream. 0 when the header has no such stream or it is not audio.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME hb4b6.c SFH_AnlyElemSmpHz
 Bool SFH_AnlyElemSmpHz(Sfh sfh, Uint8 stream_id, Sint32* elem_sample_hz) {
     SFD_STREAM_HEADER* stream_hdr = getElemInfPtr(sfh, stream_id);

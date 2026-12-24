@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxstm_scan.c */
 /* CRI ADX file streams (ADXSTM): giving a stream its file, starting, stopping and the server.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxstm.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxstm.c.
+   Games: Both games. Versions: Japanese. */
 #define adxstmf_svr_busy adxstmf_execsvr_flg
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 #include "cri/string_2.h"
@@ -15,14 +16,18 @@ AdxStmObj adxstmf_obj[ADXSTM_MAX_OBJ] = {0};
 void adxstm_start_sub(AdxStmObj *stm);
 void ADXSTMF_ExecHndl(AdxStmObj *stm);
 
-/* Clears the stream handles; returns 1. */
+/* Clears the stream handles; returns 1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_Init
 int ADXSTM_Init(void) {
     memset(adxstmf_obj, 0, sizeof(adxstmf_obj));
     return 1;
 }
 
-/* Stops a stream, lets its file go and frees it. */
+/* Stops a stream, lets its file go and frees it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_Destroy
 void ADXSTM_Destroy(AdxStmObj *stm) {
     if (stm != 0) {
@@ -33,7 +38,9 @@ void ADXSTM_Destroy(AdxStmObj *stm) {
     }
 }
 
-/* Gives the stream its file and waits until the server has opened it. */
+/* Gives the stream its file and waits until the server has opened it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_BindFile
 void ADXSTM_BindFile(AdxStmObj *stm, const char *fname, void *dir, int ofst, int nsct) {
     ADXSTM_BindFileNw(stm, fname, dir, ofst, nsct);
@@ -42,7 +49,9 @@ void ADXSTM_BindFile(AdxStmObj *stm, const char *fname, void *dir, int ofst, int
     } while (stm->open_req != 0);
 }
 
-/* Starts reading from the position to the end; returns 1. */
+/* Starts reading from the position to the end; returns 1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_Start
 int ADXSTM_Start(AdxStmObj *stm) {
     ADXCRS_Lock();
@@ -52,7 +61,9 @@ int ADXSTM_Start(AdxStmObj *stm) {
     return 1;
 }
 
-/* Starts reading up to sector maxsct; returns 1. */
+/* Starts reading up to sector maxsct; returns 1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_Start2
 int ADXSTM_Start2(AdxStmObj *stm, int maxsct) {
     ADXCRS_Lock();
@@ -62,7 +73,9 @@ int ADXSTM_Start2(AdxStmObj *stm, int maxsct) {
     return 1;
 }
 
-/* Stops the stream and waits until it has stopped. */
+/* Stops the stream and waits until it has stopped.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_Stop
 void ADXSTM_Stop(AdxStmObj *stm) {
     ADXSTM_StopNw(stm);
@@ -71,7 +84,9 @@ void ADXSTM_Stop(AdxStmObj *stm) {
     } while (stm->stat != ADXSTM_STAT_STOP || stm->rdck.data != 0);
 }
 
-/* One server step of every stream in use, unless a pass is running already. */
+/* One server step of every stream in use, unless a pass is running already.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_ExecServer
 void ADXSTM_ExecServer(void) {
     int i;
@@ -86,7 +101,9 @@ void ADXSTM_ExecServer(void) {
     }
 }
 
-/* Opens the bound file now, running the server step on this stream until the open is done. */
+/* Opens the bound file now, running the server step on this stream until the open is done.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_OpenCvfs
 void ADXSTM_OpenCvfs(AdxStmObj *stm) {
     if (stm->fname != 0 && stm->fd == 0) {

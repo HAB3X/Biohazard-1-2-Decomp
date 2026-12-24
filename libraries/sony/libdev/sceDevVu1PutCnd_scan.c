@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2
 /* BOTH GAMES | libraries > sony > libdev > sceDevVu1PutCnd_scan.c */
-/* Sony libdev: VU1 context access. */
+/* Sony libdev: VU1 context access.
+   Games: Both games. Versions: Japanese. */
 /* Sony SDK / C runtime code; source adapted from crashwoc-decomp-ps2 (src/sdk/sce/devvu1.c). */
 
 typedef unsigned int u_int;
@@ -42,6 +43,10 @@ u_short sceDevVu1GetTpc(void);
 #define VU1_TPC_ADDR      0x43A /* VU1 TPC, mapped into VU0 register space */
 u_short sceDevVu1GetTpc(void);
 
+/* Puts back what sceDevVu1GetCnd saved, so VU1 is exactly as it was. In: `cnd`, the saved values. Out: 1 when done,
+   0 when VU1 is busy.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/sdk/libdev/sceDevVu1PutCnd.c sceDevVu1PutCnd
 int sceDevVu1PutCnd(sceDevVu1Cnd *cnd) {
     Vu1RegData data;

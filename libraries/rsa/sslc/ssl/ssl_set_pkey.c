@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_set_pkey.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_set_pkey.c).
-   ssl_set_pkey: stores a private key in the slot for its type, dropping a certificate that does not match it. */
+   ssl_set_pkey: stores a private key in the slot for its type, dropping a certificate that does not match it.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 /*
  * ssl_set_pkey, from ssl/ssl_rsa.c.
  */

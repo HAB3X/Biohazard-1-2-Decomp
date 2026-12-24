@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsfsfx.c */
 /* CRI Sofdec effects: frame conversion records, output buffer, composition mode, Z values and luminance key.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsfx.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsfx.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
@@ -27,32 +28,42 @@ void MWSFSFX_SetOutBufSize(MwsfdPly *ply, int a, int b, int c);
 void *MWSFSFX_GetSfxHn(MwsfdPly *ply);
 void mwsfsfx_CnvFrmInfToSfx(MwsfdPly *ply, MwsfdFrm *frm, SfxFrame *prm);
 
-/* The work memory an effects handle needs; the same for every picture size. */
+/* The work memory an effects handle needs; the same for every picture size.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFSFX_CalcHnWorkSiz
 int MWSFSFX_CalcHnWorkSiz(int width, int height) {
     return 6175;
 }
 
-/* Creates the effects handle of a player in its work memory. */
+/* Creates the effects handle of a player in its work memory.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFSFX_Create
 SfxHn *MWSFSFX_Create(int work, int wksize, int a2, int a3) {
     return SFX_Create(work, wksize, a2, a3);
 }
 
-/* Frees an effects handle. */
+/* Frees an effects handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFSFX_Destroy
 void MWSFSFX_Destroy(void *sfx) {
     SFX_Destroy(sfx);
 }
 
-/* Fills an effects frame record from the player's frame. */
+/* Fills an effects frame record from the player's frame.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFD_CnvFrmInfToSfx
 void MWSFD_CnvFrmInfToSfx(MwsfdPly *ply, MwsfdFrm *frm, SfxFrame *prm) {
     mwsfsfx_CnvFrmInfToSfx(ply, frm, prm);
 }
 
 /* Fills an effects frame record from the player's frame: the buffer format, the planes, the frame number, the tag block
-   and the picture format. */
+   and the picture format.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwsfsfx_CnvFrmInfToSfx
 void mwsfsfx_CnvFrmInfToSfx(MwsfdPly *ply, MwsfdFrm *frm, SfxFrame *prm) {
     prm->frmfmt = mwsfsfx_CnvFrmFmtTypeToSfx(frm->buffmt);
@@ -62,7 +73,9 @@ void mwsfsfx_CnvFrmInfToSfx(MwsfdPly *ply, MwsfdFrm *frm, SfxFrame *prm) {
     mwsfsfx_SetFrmDetail(ply, prm);
 }
 
-/* The effects library's number for a frame buffer format; reports any other value and takes it as 3. */
+/* The effects library's number for a frame buffer format; reports any other value and takes it as 3.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwsfsfx_CnvFrmFmtTypeToSfx
 int mwsfsfx_CnvFrmFmtTypeToSfx(unsigned int format) {
     int result;
@@ -85,7 +98,9 @@ int mwsfsfx_CnvFrmFmtTypeToSfx(unsigned int format) {
     return result;
 }
 
-/* Gives the effects frame its size and its picture: one plane, or the three planes of format 3. */
+/* Gives the effects frame its size and its picture: one plane, or the three planes of format 3.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwsfsfx_SetYcc420plnInfToSfx
 void mwsfsfx_SetYcc420plnInfToSfx(MwsfdFrm *frm, SfxFrame *prm) {
     MwsfdPlanes out;
@@ -105,13 +120,17 @@ void mwsfsfx_SetYcc420plnInfToSfx(MwsfdFrm *frm, SfxFrame *prm) {
     mwsfsfx_SetSfxBufInf(&prm->plane[2], (int)out.addr2, out.stride2, height);
 }
 
-/* Hands on the frame's number in its file. */
+/* Hands on the frame's number in its file.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwsfsfx_SetNfrm
 int mwsfsfx_SetNfrm(MwsfdFrm *frm, SfxFrame *prm) {
     return prm->fno = frm->fno_per_file;
 }
 
-/* Sets a plane's address, pitch and height. */
+/* Sets a plane's address, pitch and height.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwsfsfx_SetSfxBufInf
 void mwsfsfx_SetSfxBufInf(SfxPlane *plane, int addr, int pitch, int height) {
     plane->addr = addr;
@@ -119,7 +138,9 @@ void mwsfsfx_SetSfxBufInf(SfxPlane *plane, int addr, int pitch, int height) {
     plane->height = height;
 }
 
-/* The effects library's number for a chroma position; reports any other value and takes it as 1. */
+/* The effects library's number for a chroma position; reports any other value and takes it as 1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwsfsfx_CnvSfxChromaPos
 int mwsfsfx_CnvSfxChromaPos(MwsfdChromaPos position) {
     int result = 1;
@@ -138,19 +159,25 @@ int mwsfsfx_CnvSfxChromaPos(MwsfdChromaPos position) {
     return result;
 }
 
-/* Sets the movie's colour adjustment. */
+/* Sets the movie's colour adjustment.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFD_SetColAdj
 void MWSFD_SetColAdj(MwsfdPly *ply, int value) {
     MWSFSFX_SetColAdj(ply, value);
 }
 
-/* Sets the size of the output buffer by its pitch in bytes and its height. */
+/* Sets the size of the output buffer by its pitch in bytes and its height.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxSetOutBufPitchHeight
 void mwPlyFxSetOutBufPitchHeight(MwsfdPly *ply, int a, int b) {
     MWSFSFX_SetOutBufSize(ply, a, b, 0);
 }
 
-/* The size of the output buffer as last set. Reports an error when the player handle is not valid. */
+/* The size of the output buffer as last set. Reports an error when the player handle is not valid.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxGetOutBufPitchHeight
 void mwPlyFxGetOutBufPitchHeight(MwsfdPly *ply, int *width, int *height) {
     if (MWSFD_IsEnableHndl(ply) == 0) {
@@ -160,20 +187,26 @@ void mwPlyFxGetOutBufPitchHeight(MwsfdPly *ply, int *width, int *height) {
     SFX_GetOutBufSize(MWSFSFX_GetSfxHn(ply), width, height);
 }
 
-/* Sets the size of the output buffer; the same code as mwPlyFxSetOutBufPitchHeight. */
+/* Sets the size of the output buffer; the same code as mwPlyFxSetOutBufPitchHeight.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxSetOutBufSize
 void mwPlyFxSetOutBufSize(MwsfdPly *ply, int a, int b) {
     MWSFSFX_SetOutBufSize(ply, a, b, 0);
 }
 
-/* The size of the output buffer as last set. */
+/* The size of the output buffer as last set.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxGetOutBufSize
 void mwPlyFxGetOutBufSize(MwsfdPly *ply, int *width, int *height) {
     mwPlyFxGetOutBufPitchHeight(ply, width, height);
 }
 
 /* Sets the size of the output buffer and the unit of its width: 1 pixels, 0 bytes. Reports an error when the player
-   handle is not valid. */
+   handle is not valid.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFSFX_SetOutBufSize
 void MWSFSFX_SetOutBufSize(MwsfdPly *ply, int a, int b, int c) {
     void *sfx;
@@ -187,7 +220,9 @@ void MWSFSFX_SetOutBufSize(MwsfdPly *ply, int a, int b, int c) {
     SFX_SetUnitWidth(sfx, c);
 }
 
-/* Sets the scale of a movie's output Z values. Reports an error when the player handle is not valid. */
+/* Sets the scale of a movie's output Z values. Reports an error when the player handle is not valid.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxSetOutZscale
 void mwPlyFxSetOutZscale(MwsfdPly *ply, int value) {
     if (MWSFD_IsEnableHndl(ply) == 0) {
@@ -197,7 +232,9 @@ void mwPlyFxSetOutZscale(MwsfdPly *ply, int value) {
     SFX_SetOutZscale(MWSFSFX_GetSfxHn(ply), value);
 }
 
-/* The scale of a movie's output Z values. 0, after an error report, when the player handle is not valid. */
+/* The scale of a movie's output Z values. 0, after an error report, when the player handle is not valid.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxGetOutZscale
 int mwPlyFxGetOutZscale(MwsfdPly *ply) {
     if (MWSFD_IsEnableHndl(ply) == 0) {
@@ -207,7 +244,9 @@ int mwPlyFxGetOutZscale(MwsfdPly *ply) {
     return SFX_GetOutZscale(MWSFSFX_GetSfxHn(ply));
 }
 
-/* Sets the offset of a movie's output Z values. Reports an error when the player handle is not valid. */
+/* Sets the offset of a movie's output Z values. Reports an error when the player handle is not valid.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxSetOutZoffset
 void mwPlyFxSetOutZoffset(MwsfdPly *ply, int value) {
     if (MWSFD_IsEnableHndl(ply) == 0) {
@@ -217,7 +256,9 @@ void mwPlyFxSetOutZoffset(MwsfdPly *ply, int value) {
     SFX_SetOutZoffset(MWSFSFX_GetSfxHn(ply), value);
 }
 
-/* The offset of a movie's output Z values. 0, after an error report, when the player handle is not valid. */
+/* The offset of a movie's output Z values. 0, after an error report, when the player handle is not valid.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxGetOutZoffset
 int mwPlyFxGetOutZoffset(MwsfdPly *ply) {
     if (MWSFD_IsEnableHndl(ply) == 0) {
@@ -227,13 +268,17 @@ int mwPlyFxGetOutZoffset(MwsfdPly *ply) {
     return SFX_GetOutZoffset(MWSFSFX_GetSfxHn(ply));
 }
 
-/* Whether the player was made for a plain video stream (type 2), which carries no tags. */
+/* Whether the player was made for a plain video stream (type 2), which carries no tags.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwsftag_IsPlayM1V
 int mwsftag_IsPlayM1V(MwsfdPly *ply) {
     return ply->cre.type == 2;
 }
 
-/* Whether a player made with these parameters reads the movie's additional information. */
+/* Whether a player made with these parameters reads the movie's additional information.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFTAG_IsUseAinfSj
 int MWSFTAG_IsUseAinfSj(MwsfdCreInf *cre) {
     int result;
@@ -250,7 +295,9 @@ int MWSFTAG_IsUseAinfSj(MwsfdCreInf *cre) {
     return result;
 }
 
-/* The range of Z values of a frame. */
+/* The range of Z values of a frame.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFD_GetZfrmRange
 void MWSFD_GetZfrmRange(MwsfdPly *ply, MwsfdFrm *frm, int *first, int *second) {
     SfxFrame prm;
@@ -260,14 +307,18 @@ void MWSFD_GetZfrmRange(MwsfdPly *ply, MwsfdFrm *frm, int *first, int *second) {
     SFX_GetZfrmRange(sfx, &prm, first, second);
 }
 
-/* Sets the luminance key of a movie's alpha: its two limits and the key. */
+/* Sets the luminance key of a movie's alpha: its two limits and the key.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxSetLumiPrm
 void mwPlyFxSetLumiPrm(MwsfdPly *ply, int a, int b, int mode) {
     SFX_SetALumiPrm(MWSFSFX_GetSfxHn(ply), a, b, mode == 1);
 }
 
 /* Builds the 16-bit Z table from a decoded movie frame. Reports an error when the player handle is not valid or the
-   frame has no picture. */
+   frame has no picture.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFD_MakeTblZ16
 void MWSFD_MakeTblZ16(MwsfdPly *ply, MwsfdFrm *frm) {
     SfxFrame prm;
@@ -287,7 +338,9 @@ void MWSFD_MakeTblZ16(MwsfdPly *ply, MwsfdFrm *frm) {
 }
 
 /* The composition mode of the movie's frames. 0, after an error report, when the player handle is not valid. The same
-   code as DW4's MWSFD_GetMaxAlpha. */
+   code as DW4's MWSFD_GetMaxAlpha.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFD_GetMaxAlpha
 int mwPlyFxGetCompoMode(MwsfdPly *ply) {
     if (MWSFD_IsEnableHndl(ply) == 0) {
@@ -297,7 +350,9 @@ int mwPlyFxGetCompoMode(MwsfdPly *ply) {
     return SFX_GetCompoMode(MWSFSFX_GetSfxHn(ply));
 }
 
-/* Sets the composition mode of the movie's frames; the same code as DW4's MWSFD_SetZTblCbFn. */
+/* Sets the composition mode of the movie's frames; the same code as DW4's MWSFD_SetZTblCbFn.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFD_SetZTblCbFn
 void MWSFSFX_SetCompoMode(MwsfdPly *ply, int mode) {
     SFX_SetCompoMode(MWSFSFX_GetSfxHn(ply), mode);

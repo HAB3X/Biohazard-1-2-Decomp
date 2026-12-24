@@ -3,7 +3,8 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwplyprm.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
+   address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   Games: File 1 only. Versions: Japanese. */
 
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
@@ -14,7 +15,9 @@ void MWSFD_GetPlyInf(MwsfdPly *ply, SfdPlyInf *inf);
 
 extern char D_002212A8[];
 
-/* Returns how many frames have been decoded, or 0 for an invalid player. */
+/* Returns how many frames have been decoded, or 0 for an invalid player.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetNumTotalDec
 int mwPlyGetNumTotalDec(MwsfdPly *ply)  {
     SfdPlyInf inf;

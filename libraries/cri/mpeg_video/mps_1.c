@@ -1,11 +1,14 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > mpeg video > mps_1.c */
 /* CRI stream splitter (MPS): clearing a packet header record.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mps.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mps.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/mps.h"
 
 /* Marks the fields of a packet header record as not read yet (-1). Written with the system header's type; DW4's
-   mpslib_InitSys has the same code. */
+   mpslib_InitSys has the same code.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mps.c mpslib_InitSys
 void mpslib_InitPket(MpsSysHd *sysHd) {
     sysHd->headerLength = -1;

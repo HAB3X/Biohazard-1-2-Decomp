@@ -16,6 +16,10 @@ extern struct reent_00127E38 { int _errno; };
 
 // src: SYPHON src/lib/libc/libc_127E38.c Newlib_ReadR
 long Newlib_ReadR(struct reent_00127E38* ptr, int fd, void* buf, unsigned int cnt) __asm__("_read_r");
+
+/* Reads from a file for the C library and stores the system's error number if it failed (newlib's _read_r).
+   Games: Both games.
+   Versions: Japanese. */
 long Newlib_ReadR(struct reent_00127E38* ptr, int fd, void* buf, unsigned int cnt) {
     long ret;
     D_0058805C = 0;
@@ -32,6 +36,10 @@ extern void* _realloc_r(void* reent, unsigned int n, unsigned int elem_size);
 
 // src: SYPHON src/lib/libc/libc_127E38.c Libc_Realloc
 void* Libc_Realloc(unsigned int n, unsigned int size) __asm__("realloc");
+
+/* Changes the size of a block of memory, moving it if it must (the C library's realloc).
+   Games: Both games.
+   Versions: Japanese. */
 void* Libc_Realloc(unsigned int n, unsigned int size) {
     void* r;
     Newlib_MallocLock(D_00489738);

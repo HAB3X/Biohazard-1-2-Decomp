@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libcdvd.h"
 
@@ -13,6 +14,10 @@ extern int outcnt_mmode;
 extern int incnt_mmode;
 
 
+/* Tells the drive which kind of disc to expect, a CD or a DVD. The game calls it once at start-up. In: `media`, 1
+   for CD, 2 for DVD. Out: 1 when the drive accepted it, 0 when not.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/sceCdMmode.c sceCdMmode
 int sceCdMmode(int media) {
     int *send = _sceCd_scmdsdata;

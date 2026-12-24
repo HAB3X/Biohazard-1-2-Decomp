@@ -4,7 +4,8 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imec.c; MH1's names stay; where Outbreak's symbol lists use
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
-   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.". */
+   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #include "capcom/types_4.h"
 
 #define cur_pos D_0023C124
@@ -79,7 +80,9 @@ void add_prevwd();
 KH *take_kouho();
 
 /* Records the word collected by add_prevwd in the temporary dictionary, with the class of kh's word (0x28 when kh has
-   none). Does nothing when no word is being collected. */
+   none). Does nothing when no word is being collected.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x0023EB50
 void prev_learn(KH *kh) {
     WD wd;
@@ -102,7 +105,9 @@ void prev_learn(KH *kh) {
 }
 
 /* Learns the chosen candidate of every clause from pos up to end. Clauses whose length changed from the first one
-   (x16) are also joined: the first starts a new collected word, the next unchanged one completes and records it. */
+   (x16) are also joined: the first starts a new collected word, the next unchanged one completes and records it.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 void wd_learn(int pos, int end) {
     HCHAR *h;
     KH *kh;

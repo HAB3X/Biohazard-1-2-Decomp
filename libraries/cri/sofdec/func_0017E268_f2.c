@@ -10,7 +10,9 @@ extern char f2_D_00229DB0[];
 
 int strncmp(const char *a, const char *b, unsigned int n);
 
-/* Whether the byte at 0x12 of the user data is "D". 0 without user data. */
+/* Whether the byte at 0x12 of the user data is "D". 0 without user data.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME NR0ku.c SUD_AnalyTypeDivField
 Bool SUD_AnalyTypeDivField(void* usr_data, Sint32 usr_data_size) {
     if (!usr_data || (usr_data_size < 0)) {

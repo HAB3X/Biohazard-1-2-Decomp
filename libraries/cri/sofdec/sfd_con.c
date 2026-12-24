@@ -1,13 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfd_con.c */
-/* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/rel/movie_module/sfd_con.c. */
+/* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/rel/movie_module/sfd_con.c.
+   Games: Both games. Versions: Japanese. */
 #define fn_12_22FBC Sofdec_try_dequeue_value_and_latest_shared_rate_candidate
 #define fn_12_24950 SFLIB_UnlockCs
 #define fn_12_24970 SFLIB_LockCs
 #include "cri/mps_2.h"
 #include "cri/sfd_handle.h"
 
-/* SFCON_ReadTotSmplQue */
+/* SFCON_ReadTotSmplQue
+   Games: Both games.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_con.c fn_12_22FBC
 int fn_12_22FBC(SfdHandle *handle, int *samples, int *sample_rate) {
     SfdTimerState *timer = &handle->timer_state;

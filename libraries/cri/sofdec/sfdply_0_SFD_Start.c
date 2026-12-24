@@ -1,13 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfdply_0_SFD_Start.c */
 /* CRI Sofdec handles: starting a movie.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 int sfply_Start(SfdPly *h);
 
 /* Starts the movie, or only prepares it when its header is being analysed (condition 47). An invalid handle is an
-   error. */
+   error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFD_Start
 int SFD_Start(void *sfd) {
     SfdPly *h = sfd;

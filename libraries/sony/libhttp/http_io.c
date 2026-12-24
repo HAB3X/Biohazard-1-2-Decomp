@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > http_io.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp), the PS2 side of its I/O: a thread per connection does the socket
    calls while the caller waits on a semaphore, with a kernel alarm for the timeout. open-bn's Linux build does
-   this with threads and signals, so these are written from the original code. */
+   this with threads and signals, so these are written from the original code.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "http/scehttp_2.h"
 
@@ -24,6 +25,10 @@ int sceHTTPLibCleanUpThreads(struct sceHTTPClient *conn);
 
 int sceHTTPLibLaunchThreads(struct sceHTTPClient *conn, int stack, int prio);
 
+/* Stops a connection's helper threads and starts them again, which is only allowed while no request is under way.
+   Out: the result of starting them, or -1 when a request is running.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int sceHTTPLibRestartThreads(struct sceHTTPClient *conn) {
     if (conn->request_busy != 0) {
         HTTP_SET_ERROR(conn, -1013);
@@ -33,6 +38,10 @@ int sceHTTPLibRestartThreads(struct sceHTTPClient *conn) {
     return sceHTTPLibLaunchThreads(conn, conn->thread_stack, conn->thread_prio);
 }
 
+/* Cancels a web request. The lobby calls it when the player backs out while a page is loading. It marks the
+   connection as cancelled, breaks off any send or receive, and stops a server-name lookup if one is running. Out: 0.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int sceHTTPAbort(struct sceHTTPClient *conn) {
     if (conn->abort_flag != 0) {
         return 0;
@@ -47,7 +56,9 @@ int sceHTTPAbort(struct sceHTTPClient *conn) {
     return 0;
 }
 
-/* @bug: with a null conn, the error is stored through it. */
+/* @bug: with a null conn, the error is stored through it.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int sceHTTPClose(struct sceHTTPClient *conn) {
     if (conn == 0) {
         HTTP_SET_ERROR(conn, -1004);

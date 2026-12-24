@@ -32,7 +32,9 @@ extern int isWildFit(char *, char *);
 extern int _sceMcFatGetNextClust(int, int, int *);
 
 /* Lists the entries of a directory whose names fit the pattern at the end of path, from entry start on. With max 0 or
-   less they are only counted; *count gets the number. */
+   less they are only counted; *count gets the number.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002BA220.c _sceMcFatGetDir
 int _sceMcFatGetDir(int dev, char *path, int start, int max, MCDirOut *out, int *count) {
     char buf[0x80];

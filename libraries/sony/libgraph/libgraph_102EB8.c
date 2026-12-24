@@ -10,6 +10,9 @@ typedef struct { char pad[6]; short x6; } GsInfo2EB8;
 
 extern GsInfo2EB8 *sceGsGetGParam(void);
 
+/* Writes a prepared set of display settings to the graphics chip's registers, so the TV shows that picture.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_102EB8.c sceGsPutDispEnv
 void sceGsPutDispEnv(unsigned long *db)  {
     if (sceGsGetGParam()->x6 == 1) {
@@ -33,6 +36,10 @@ extern unsigned long long *sceGsGetGParam(void);
 #endif /* merge_units */
 #define sceGsGetGParam() ((unsigned long long *)sceGsGetGParam()) /* merge_units */
 
+/* Works out where the depth buffer can start in the graphics chip's memory: just after the screen buffers for a
+   picture of the given format and size. Out: the address, in the chip's units.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_102EB8.c sceGszbufaddr
 int sceGszbufaddr(short mode, short width, short height)  {
     unsigned long long *p=sceGsGetGParam();

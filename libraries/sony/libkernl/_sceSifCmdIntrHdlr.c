@@ -3,7 +3,8 @@
 /* From Sly 2's decomp (Komasia/sly2-decomp, used with the author's permission): src/lib/_sceSifCmdIntrHdlr.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl/eekernel_gp.h"
 #include "sdk/eekernel_6.h"
@@ -36,6 +37,10 @@ static inline void *SetGP(void *gp)  {
     return old;
 }
 
+/* Loads the saved data base register ($gp) for a handler and returns the old one. Assembly, because C cannot move
+   that register.
+   Games: Both games.
+   Versions: Japanese. */
 static inline void *SetHandlerGP(void *const *home)  {
     void *old;
     __asm__ volatile("lw $3,%1\n\tmove %0,$gp\n\tmove $gp,$3" : "=&r"(old) : "m"(*home) : "$3", "$28", "memory");
@@ -51,6 +56,11 @@ static inline void *SetHandlerGP(void *const *home)  {
    eekernel.h's SetGp and ExitHandler. Matched (opus-main, 2026-12-24) once isceSifSetDChain returns int, as the SDK
    header declares it: the call's (unused) value in v0 moves the code's first read to v1. */
 typedef struct { unsigned int psize:8; unsigned int dsize:24; unsigned int dest; unsigned int fcode; unsigned int opt; } SifHdr;
+
+/* Runs when a command arrives from the IOP (the second processor). It copies the command out of the shared buffer,
+   finds the handler registered for the command's number, and calls it. Out: 0.
+   Games: Both games.
+   Versions: Japanese. */
 int _sceSifCmdIntrHdlr(void) {
     qword buf[7];
     CmdData *cd = &D_0044EDD8;

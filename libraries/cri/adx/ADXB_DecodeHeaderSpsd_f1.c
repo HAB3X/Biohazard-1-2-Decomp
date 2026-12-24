@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -g2 -Wall
 /* FILE 1 ONLY | libraries > cri > adx > ADXB_DecodeHeaderSpsd_f1.c */
 /* CRI ADX decoder: the header step for SPSD data.
-   From a matched decomp.me scratch (decomp.me/scratch/kZjx1). */
+   From a matched decomp.me scratch (decomp.me/scratch/kZjx1).
+   Games: File 1 only. Versions: Japanese. */
 
 typedef signed char Sint8;
 typedef short int Sint16;
@@ -77,7 +78,9 @@ Sint32 ADX_DecodeInfoSpsd(Sint8 *ibuf, Sint32 ibuflen, Sint16 *dlen, Sint8 *code
                           Sint8 *nch, Sint32 *sfreq, Sint32 *total_nsmpl, Sint32 *nsmpl_blk, Sint16 *cdc);
 
 /* Reads an SPSD header and sets the decoder up for its data, without loops. Returns the header's length, or 0 when
-   the header is not valid. */
+   the header is not valid.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME kZjx1.c ADXB_DecodeHeaderSpsd
 Sint32 ADXB_DecodeHeaderSpsd(ADXB adxb, Sint8 *ibuf, Sint32 ibuflen) {
     Sint16 dlen;

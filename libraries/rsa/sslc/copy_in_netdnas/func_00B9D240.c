@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00B9D240.c */
 /* netdnas: decodes a DER string of the expected tag and class into an ASN1_STRING, collecting the pieces of a
-   constructed encoding. PAL d2i_ASN1_bytes, adapted from SSLeay 0.9.1b, crypto/asn1/a_bytes.c. See THIRD_PARTY.md. */
+   constructed encoding. PAL d2i_ASN1_bytes, adapted from SSLeay 0.9.1b, crypto/asn1/a_bytes.c. See THIRD_PARTY.md.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *

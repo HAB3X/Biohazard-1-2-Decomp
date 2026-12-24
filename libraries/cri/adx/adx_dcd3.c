@@ -2,7 +2,8 @@
 /* BOTH GAMES | libraries > cri > adx > adx_dcd3.c */
 /* From Resident Evil Code: Veronica X's decomp (recvx-decomp, MIT licence: see LICENSE): src/cri/mwlib/ee/lib/libadxe/adx_dcd3.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code. Everything else
-   of the file is a declaration here. */
+   of the file is a declaration here.
+   Games: Both games. Versions: Japanese. */
 
 typedef signed char Sint8;
 typedef unsigned char Uint8;
@@ -87,7 +88,9 @@ const Float32 AdxQtblFloat1[256] = {
 };
 
 /* Decodes ADX blocks of one channel to 16-bit samples with the floating-point filter; returns the blocks done (it stops
-   at an end-code block). The byte swap of the block header is written the way the original compiled. */
+   at an end-code block). The byte swap of the block header is written the way the original compiled.
+   Games: Both games.
+   Versions: Japanese. */
 // src: RECVX src/cri/mwlib/ee/lib/libadxe/adx_dcd3.c ADX_DecodeMonoFloat
 Sint32 ADX_DecodeMonoFloat(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 *dly_l, Sint16 k0, Sint16 k1)
 {
@@ -160,7 +163,9 @@ Sint32 ADX_DecodeMonoFloat(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 *dly
     return nblk;
 }
 
-/* The same for two channels, kept as two channels. */
+/* The same for two channels, kept as two channels.
+   Games: Both games.
+   Versions: Japanese. */
 // src: RECVX src/cri/mwlib/ee/lib/libadxe/adx_dcd3.c ADX_DecodeSteFloatAsSte
 Sint32 ADX_DecodeSteFloatAsSte(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 *dly_l, Sint16 *obuf_r, Sint16 *dly_r, Sint16 k0, Sint16 k1) 
 {
@@ -281,7 +286,9 @@ Sint32 ADX_DecodeSteFloatAsSte(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 
     return nblk;
 }
 
-/* The same for two channels, mixed down to one. */
+/* The same for two channels, mixed down to one.
+   Games: Both games.
+   Versions: Japanese. */
 // src: RECVX src/cri/mwlib/ee/lib/libadxe/adx_dcd3.c ADX_DecodeSteFloatAsMono
 Sint32 ADX_DecodeSteFloatAsMono(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 *dly_l, Sint16 *obuf_r, Sint16 *dly_r, Sint16 k0, Sint16 k1) 
 {

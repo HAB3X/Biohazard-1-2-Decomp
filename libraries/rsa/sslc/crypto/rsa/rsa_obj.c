@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > rsa > rsa_obj.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rsa_obj.c).
-   RSA_new, RSA_set_default_meth, RSA_get and RSA_size: SSL-C's RSA object, whose values live in an R_EITEMS list. */
+   RSA_new, RSA_set_default_meth, RSA_get and RSA_size: SSL-C's RSA object, whose values live in an R_EITEMS list.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
 #define rsa_default_meth_hook D_00718718
@@ -25,7 +26,9 @@ void RSA_set_default_meth(PK_METH *(*fn)(void)) {
 }
 
 /* ---- accessor eitems ---- */
-/* @bug: it returns 0, success, also when the value is missing. */
+/* @bug: it returns 0, success, also when the value is missing.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj.c RSA_get
 int RSA_get(RSA *r, int component, unsigned char **data, int *len) {
     int result = 0;

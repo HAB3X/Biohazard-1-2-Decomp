@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > bn_bnme_scan.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_bnme.c).
-   BN_bnme_insert: inserts a method entry into the registry, which holds 32. */
+   BN_bnme_insert: inserts a method entry into the registry, which holds 32.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
 #define g_bnme_array D_00720230
@@ -14,7 +15,9 @@ extern BNME_ENTRY g_bnme_array[BNME_MAX];
 
 extern int g_bnme_count;
 
-/* Inserts at idx, moving the following entries up. */
+/* Inserts at idx, moving the following entries up.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/bn_bnme.c BN_bnme_insert
 int BN_bnme_insert(void *getMeth, int minBits, int maxBits, int flags, int idx) {
     int i;

@@ -1,14 +1,17 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxf_0_adxf_ChkPrmPt.c */
 /* CRI ADXF: checking the arguments of a load.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxf.h"
 #include "cri/adxerrs.h"
 
 extern char D_0021B8E8[];
 extern char D_0021B920[];
 
-/* Checks the number and the buffer for a file list: 0, or -3 after an error report. */
+/* Checks the number and the buffer for a file list: 0, or -3 after an error report.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxf.c adxf_ChkPrmPt
 int adxf_ChkPrmPt(unsigned int ptid, AdxfPtInfo *ptinfo) {
     if (ptid >= 256) {

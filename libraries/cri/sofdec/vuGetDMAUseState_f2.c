@@ -6,6 +6,8 @@
 
 extern int D_004E1D54;
 
-/* SFX_GetForceSplit in Outbreak, of the movie library: returns the colour converter's force split flag. */
+/* SFX_GetForceSplit in Outbreak, of the movie library: returns the colour converter's force split flag.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/medius/medius_107.c vuGetDMAUseState
 int vuGetDMAUseState(void) { return D_004E1D54; }

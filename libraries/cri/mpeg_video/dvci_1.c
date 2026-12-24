@@ -7,7 +7,9 @@ extern char MPSLIB_version_str[];
 
 // src: DW4 src/cri/dvci.c dvCiGetRootDir
 
-/* The library's version text. */
+/* The library's version text.
+   Games: Both games.
+   Versions: Japanese. */
 char *MPS_GetVersionStr(void) {
     return MPSLIB_version_str;
 }

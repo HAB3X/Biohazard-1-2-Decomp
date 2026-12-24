@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > a_misc.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (a_misc.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (a_misc.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/a_misc.c
 /*
@@ -11,7 +12,9 @@
 
 /* Returns the number of significant bits of a big-endian integer of `len`
  * bytes: skips the leading zero bytes, then finds the highest bit of the
- * first nonzero byte. 0 if every byte is zero. */
+ * first nonzero byte. 0 if every byte is zero.
+   Games: File 2 only.
+   Versions: Japanese. */
 unsigned int A_IntegerBits(unsigned char *value, unsigned int len)
 {
     unsigned int i;

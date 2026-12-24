@@ -10,7 +10,9 @@ typedef char Char8;
 
 Sint32 dvci_charicmp(s8, s8);
 
-/* Compares two file names, with case and kind of slash ignored. 0 when they are the same, -1 when not. */
+/* Compares two file names, with case and kind of slash ignored. 0 when they are the same, -1 when not.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME qYgNt.c dvci_stricmp
 Sint32 dvci_stricmp(const Char8* a, const Char8* b) {
     Sint32 len_a = strlen(a);

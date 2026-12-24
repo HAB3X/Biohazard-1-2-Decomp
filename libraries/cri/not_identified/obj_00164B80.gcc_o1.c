@@ -4,7 +4,9 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_00164B80.gcc_o1.c. */
 #define func_00164C88 M2VHDEC_Init
 
-/* Does nothing but count from 63 down in steps of 32: the loop's body is empty in the original. */
+/* Does nothing but count from 63 down in steps of 32: the loop's body is empty in the original.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_00164B80.gcc_o1.c func_00164C88
 void func_00164C88() {
     int i;

@@ -1,13 +1,16 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BA5648.c */
-/* netdnas: clears a Montgomery context. */
+/* netdnas: clears a Montgomery context.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "http/montgomery_state.h"
 
 extern void func_006D4E18(BIGNUM *number); /* BN_init */
 
 /* likely: BN_MONT_CTX_init (high; same instructions as nethttp's BN_MONT_CTX_init; name held: already a symbol of
-   the game) */
+   the game)
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BA5648.c func_00BA5648
 void func_006D5FE0(BN_MONT_CTX *ctx) {
     ctx->use_word = 0;

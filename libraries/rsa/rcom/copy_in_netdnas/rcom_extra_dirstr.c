@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > rcom_extra_dirstr.c */
 /* netdnas: the BER and DER handlers of the ASN.1 DirectoryString choice, from the RSA RCOM library (the bodies are the
    library's own). The four type names the handlers copy into the error field are the strings of the overlay's data, so
-   they are named by address here rather than written as literals. */
+   they are named by address here rather than written as literals.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #define BERDecodeDirectoryString func_007181B8
 #define DEREncodeDirectoryString func_007182D0
@@ -32,7 +33,9 @@ typedef struct DerStringIn {
 
 /* The decoding half: from the tag, contents and byte length of the element to {tag, count, data}. 2184 for a tag that
    is not allowed or a length that is not a multiple of the unit; the second also sends the type's name to
-   decodeFieldName. */
+   decodeFieldName.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 BERDecodeDirectoryString
 int BERDecodeDirectoryString(BER_ELEMENT *item, DerStringIn *out)
 {
@@ -90,7 +93,9 @@ int BERDecodeDirectoryString(BER_ELEMENT *item, DerStringIn *out)
 
 /* The encoding half: nothing is emitted when `in` is 0, its tag differs or its data is 0. The length is count * 4 for
    UniversalString (28), count * 2 for BMPString (30), count for the others. When ASN_AddElement fails, the name of the
-   type goes to encodeFieldName; the status is ASN_AddElement's. */
+   type goes to encodeFieldName; the status is ASN_AddElement's.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeDirectoryString
 int DEREncodeDirectoryString(void *ctx, unsigned int tag, unsigned char *tagBytes, DerStringIn *in)
 {

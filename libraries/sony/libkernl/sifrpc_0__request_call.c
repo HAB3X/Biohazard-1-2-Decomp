@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define iWakeupThread interrupt_wakeup_thread_or_defer_current_thread_candidate
 #include "sdk/sif.h"
@@ -14,7 +15,9 @@
 
 void _request_call(sceSifRpcCallPkt *call);
 
-/* The IOP calls an EE server: queue the request and wake the serving thread if it sleeps. */
+/* The IOP calls an EE server: queue the request and wake the serving thread if it sleeps.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c _request_call
 void _request_call(sceSifRpcCallPkt *call)  {
     sceSifServeData *serve = call->req.serve;

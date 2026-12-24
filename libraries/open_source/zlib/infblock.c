@@ -3,12 +3,15 @@
  *
  * zlib 1.1.4, infblock.c. Copyright (C) 1995-2002 Mark Adler. For conditions of distribution and use, see the zlib
  * licence in zlib.h (https://zlib.net/zlib_license.html). Altered: ANSI parameter lists and the types of
- * include/capcom/zlib.h. From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/infblock.c. */
+ * include/capcom/zlib.h. From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/infblock.c.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #define ZLIB_INTERNAL
 #include "capcom/zlib.h"
 
 /* inflate_blocks_reset: frees what the current block holds and starts
- * over at TYPE; *c gets the check value so far. */
+ * over at TYPE; *c gets the check value so far.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH2 0x00753B50
 void inflate_blocks_reset(inflate_blocks_statef *s, z_streamp z, uLongf *c) {
     if (c != Z_NULL)

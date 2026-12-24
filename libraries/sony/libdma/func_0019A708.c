@@ -29,6 +29,11 @@ extern unsigned char D_006001F8[16];
 extern DmaEnv D_01200B58;
 
 
+/* Applies a set of DMA settings (which channels feed which, how copies take turns with the processor) to the DMA
+   hardware, after checking each one is in range. It matches Sony's sceDmaPutEnv. In: `env`, the settings. Out: 0
+   when applied, -1 to -4 naming the setting that was out of range.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/func_0019A708.c func_0019A708
 int func_0019A708(DmaEnv *env) {
     int ctrl = *((volatile int *)0x1000E000);

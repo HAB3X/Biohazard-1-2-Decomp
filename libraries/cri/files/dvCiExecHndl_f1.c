@@ -30,7 +30,9 @@ void SVM_LockVar();
 void SVM_UnlockVar();
 
 /* Follows the file's read: when it has ended (3) counts its sectors as read, and frees the read request when it has
-   ended, failed (9) or stopped (0). */
+   ended, failed (9) or stopped (0).
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME w9xhE.c dvCiExecHndl
 void dvCiExecHndl(DVG_CI dvg_ci) {
     if (dvg_ci->srd == NULL) {

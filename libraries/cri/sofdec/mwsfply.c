@@ -1,14 +1,17 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsfply.c */
 /* CRI Sofdec player: starting and feeding its Sofdec handle.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfply.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfply.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd.h"
 #include "cri/sfd.h"
 
 void mwSfdStartFnameSub(MwsfdPly *ply, char *fname, int ofst, int nsct);
 extern char D_00220C70[];
 
-/* Makes the Sofdec handle ready: it decodes ahead but shows nothing yet; -311 on an error. */
+/* Makes the Sofdec handle ready: it decodes ahead but shows nothing yet; -311 on an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfply.c mwPlySfdStandby
 int mwPlySfdStandby(MwsfdPly *ply) {
     int err = SFD_Standby(ply->sfd);
@@ -23,7 +26,9 @@ int mwPlySfdStandby(MwsfdPly *ply) {
 
 extern char D_00220C90[];
 
-/* Starts the Sofdec handle; -307 on an error. */
+/* Starts the Sofdec handle; -307 on an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfply.c mwPlySfdStart
 int mwPlySfdStart(MwsfdPly *ply) {
     int err = SFD_Start(ply->sfd);
@@ -37,7 +42,9 @@ int mwPlySfdStart(MwsfdPly *ply) {
 }
 
 /* Where data can be written into the input buffer: the first piece's address and length, and the length of the
-   tail. */
+   tail.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfply.c mwPlySfdGetWritePtr
 void mwPlySfdGetWritePtr(MwsfdPly *ply, char **data, int *len, int *tailLen) {
     SfdBufStat stat;
@@ -48,7 +55,9 @@ void mwPlySfdGetWritePtr(MwsfdPly *ply, char **data, int *len, int *tailLen) {
     *tailLen = stat.tailLen;
 }
 
-/* Tells the input buffer how much was written. */
+/* Tells the input buffer how much was written.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfply.c mwPlySfdAddWritePtr
 void mwPlySfdAddWritePtr(MwsfdPly *ply, int len1, int len2) {
     void *sfd = ply->sfd;
@@ -60,7 +69,9 @@ void mwPlySfdAddWritePtr(MwsfdPly *ply, int len1, int len2) {
 
 extern char D_00220CB0[];
 
-/* 1 while the player is paused. */
+/* 1 while the player is paused.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfply.c mwPlyIsPause
 int mwPlyIsPause(MwsfdPly *ply) {
     int stat = SFD_GetPaStat(ply->sfd);
@@ -77,7 +88,9 @@ int mwPlyIsPause(MwsfdPly *ply) {
     return result;
 }
 
-/* Tells the player that no more data will come. */
+/* Tells the player that no more data will come.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfply.c mwPlyTermSupply
 void mwPlyTermSupply(MwsfdPly *ply) {
     SFD_TermSupply(ply->sfd);
@@ -86,7 +99,9 @@ void mwPlyTermSupply(MwsfdPly *ply) {
 extern char D_00220D40[];
 extern char D_00220D70[];
 
-/* Plays a file from its start. */
+/* Plays a file from its start.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfply.c mwPlyStartFname
 void mwPlyStartFname(MwsfdPly *ply, char *fname) {
     if (MWSFD_IsEnableHndl(ply) == 0) {

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttp_http_status_has_no_body.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c).
-   must_without_content: whether a response status carries no body. */
+   must_without_content: whether a response status carries no body.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include <ctype.h>
 #include <pthread.h>
@@ -11,7 +12,9 @@
 #include <unistd.h>
 #include "http/scehttp_2.h"
 
-/* Returns 1 for the status codes without a body (204, 205, 304). */
+/* Returns 1 for the status codes without a body (204, 205, 304).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c http_status_has_no_body
 int must_without_content(struct sceHTTPClient *conn) {
     switch (conn->response.status_code / 100) {

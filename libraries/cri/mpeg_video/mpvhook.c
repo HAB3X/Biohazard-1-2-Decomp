@@ -3,7 +3,8 @@
 /* CRI MPV's hooks: each wrapper calls the M2V (MPEG-2) decoder entry point that mpv_InstallHooks put in the table,
    when there is one. From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission):
    src/cri/mpvhook.c. The table's pointers are named after the m2vapi_ entry each one holds; the #defines map the
-   donor's pointer names to them. */
+   donor's pointer names to them.
+   Games: Both games. Versions: Japanese. */
 
 #ifdef VERSION_F2   /* File 2 keeps its earlier name for this one: m2vlib calls it by it */
 #define mpvhook_MbCbFn invoke_installed_M2V_default_noop_hook_or_zero_candidate
@@ -21,13 +22,17 @@
 #include "cri/mpv.h"
 #include "cri/mpvhook.h"
 
-/* Says whether a decoder has been hooked in. */
+/* Says whether a decoder has been hooked in.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_IsInstalled
 int mpvhook_IsInstalled(void) {
     return mpvhook_installed;
 }
 
-/* Returns the decoder's version text, or 0 with no decoder. */
+/* Returns the decoder's version text, or 0 with no decoder.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_GetVersionStr
 char *mpvhook_GetVersionStr(void) {
     if (mpvhook_fn_GetVersionStr != 0) {
@@ -36,7 +41,9 @@ char *mpvhook_GetVersionStr(void) {
     return 0;
 }
 
-/* Starts the decoder with room for nobj handles. */
+/* Starts the decoder with room for nobj handles.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_Init
 void mpvhook_Init(int nobj, char *work, unsigned int size) {
     if (mpvhook_fn_Init != 0) {
@@ -44,7 +51,9 @@ void mpvhook_Init(int nobj, char *work, unsigned int size) {
     }
 }
 
-/* Shuts the decoder down. */
+/* Shuts the decoder down.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_Finish
 void mpvhook_Finish(void) {
     if (mpvhook_fn_Finish != 0) {
@@ -52,7 +61,9 @@ void mpvhook_Finish(void) {
     }
 }
 
-/* Makes a decoder handle, or returns 0 with no decoder. */
+/* Makes a decoder handle, or returns 0 with no decoder.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_Create
 M2vObj *mpvhook_Create(void) {
     if (mpvhook_fn_Create != 0) {
@@ -61,7 +72,9 @@ M2vObj *mpvhook_Create(void) {
     return 0;
 }
 
-/* Frees a decoder handle. */
+/* Frees a decoder handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_Destroy
 void mpvhook_Destroy(M2vObj *lower) {
     if (mpvhook_fn_Destroy != 0) {
@@ -69,7 +82,9 @@ void mpvhook_Destroy(M2vObj *lower) {
     }
 }
 
-/* The macroblock callback. */
+/* The macroblock callback.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_MbCbFn
 void mpvhook_MbCbFn(void) {
     if (mpvhook_fn_MbCbFn != 0) {
@@ -77,7 +92,9 @@ void mpvhook_MbCbFn(void) {
     }
 }
 
-/* Sets one decoding condition of a handle. */
+/* Sets one decoding condition of a handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_SetCond
 void mpvhook_SetCond(M2vObj *lower, int no, M2vCondFn fn) {
     if (mpvhook_fn_SetCond != 0) {
@@ -85,7 +102,9 @@ void mpvhook_SetCond(M2vObj *lower, int no, M2vCondFn fn) {
     }
 }
 
-/* Sets the function a handle reports its errors to. */
+/* Sets the function a handle reports its errors to.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_SetErrFunc
 void mpvhook_SetErrFunc(M2vObj *lower, int (*func)(void *obj), void *obj) {
     if (mpvhook_fn_SetErrFunc != 0) {
@@ -93,7 +112,9 @@ void mpvhook_SetErrFunc(M2vObj *lower, int (*func)(void *obj), void *obj) {
     }
 }
 
-/* Copies out a handle's error record. */
+/* Copies out a handle's error record.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_GetErrInf
 void mpvhook_GetErrInf(M2vObj *lower, M2vErrInf *inf) {
     if (mpvhook_fn_GetErrInf != 0) {
@@ -101,7 +122,9 @@ void mpvhook_GetErrInf(M2vObj *lower, M2vErrInf *inf) {
     }
 }
 
-/* Decodes a frame. */
+/* Decodes a frame.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_DecodeFrm
 void mpvhook_DecodeFrm(void) {
     if (mpvhook_fn_DecodeFrm != 0) {
@@ -109,7 +132,9 @@ void mpvhook_DecodeFrm(void) {
     }
 }
 
-/* Skips a frame of the stream sj. */
+/* Skips a frame of the stream sj.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_SkipFrm
 void mpvhook_SkipFrm(M2vObj *lower, SfdSj *sj) {
     if (mpvhook_fn_SkipFrm != 0) {

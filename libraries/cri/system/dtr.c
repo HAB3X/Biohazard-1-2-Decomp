@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > system > dtr.c */
 /* CRI DTR: copies data from one stream joint to another, between the main memory and the IOP's, by DMA.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/dtr.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/dtr.c.
+   Games: Both games. Versions: Japanese. */
 #define ADXMSG_PrintErr scePrintf
 #include "cri/string_2.h"
 #include "cri/dtr.h"
@@ -28,7 +29,9 @@ struct DtrObj {
 extern int dtr_init_cnt;
 DtrObj dtr_obj[32] = {0};
 
-/* The handle's state: 1 while it is copying, 0 when stopped. */
+/* The handle's state: 1 while it is copying, 0 when stopped.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dtr.c DTR_GetStat
 signed char DTR_GetStat(DtrObj *dtr) {
     return dtr->stat;
@@ -37,7 +40,9 @@ signed char DTR_GetStat(DtrObj *dtr) {
 extern char D_0021E560[];
 extern char D_0021E578[];
 
-/* Clears the handles when the first user starts the library. */
+/* Clears the handles when the first user starts the library.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dtr.c DTR_Init
 void DTR_Init(void) {
     ADXMSG_PrintErr(D_0021E560 /* "DTR_Init: in (%d)\n" */, dtr_init_cnt);
@@ -48,13 +53,17 @@ void DTR_Init(void) {
     ADXMSG_PrintErr(D_0021E578 /* "DTR_Init: out\n" */);
 }
 
-/* Counts a user of the library out. */
+/* Counts a user of the library out.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dtr.c DTR_Finish
 void DTR_Finish(void) {
     dtr_init_cnt--;
 }
 
-/* Gives a handle back. */
+/* Gives a handle back.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dtr.c DTR_Destroy
 void DTR_Destroy(DtrObj *dtr) {
     SJCRS_Lock();
@@ -62,14 +71,18 @@ void DTR_Destroy(DtrObj *dtr) {
     SJCRS_Unlock();
 }
 
-/* Starts copying and sets the count of copied bytes to 0. */
+/* Starts copying and sets the count of copied bytes to 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dtr.c DTR_Start
 void DTR_Start(DtrObj *dtr) {
     dtr->total = 0;
     dtr->stat = 1;
 }
 
-/* Stops copying: waits for the running DMA and gives both chunks back to their stream joints. */
+/* Stops copying: waits for the running DMA and gives both chunks back to their stream joints.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dtr.c DTR_Stop
 void DTR_Stop(DtrObj *dtr) {
     dtr->stat = 0;

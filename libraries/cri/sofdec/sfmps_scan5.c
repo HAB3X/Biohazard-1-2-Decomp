@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfmps_scan5.c */
 /* CRI Sofdec stream splitter: the main loop, one unit (headers and a packet) at a time.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmps.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmps.c.
+   Games: Both games. Versions: Japanese. */
 #define MPS_GetPesInf MPS_GetPketHd
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mps_ob.h" /* Outbreak's layout */
@@ -27,7 +28,9 @@ void sfmps_SetMpsRaw(SfdPly *hn, MpsHn *mps, unsigned char *data, int len);
 void sfmps_SkipNext(SfdPly *hn, unsigned char *buf, int size, int *skip);
 void Sofdec_increment_picture_count(void *hn);
 
-/* Takes the stream apart a unit at a time until the input runs dry or a unit fails. */
+/* Takes the stream apart a unit at a time until the input runs dry or a unit fails.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_Demux
 int sfmps_DecodeSomeUnit(SfdPly *hn) {
     int ret = 0;
@@ -57,7 +60,9 @@ int sfmps_DecodeSomeUnit(SfdPly *hn) {
 }
 
 /* One server call of the splitter: nothing once its output has ended. While the handle gets ready, its ready flags
-   and the movie's information are brought up to date too. */
+   and the movie's information are brought up to date too.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_ExecServerSub
 int sfmps_ExecServerSub(SfdPly *hn) {
     int ret;
@@ -72,7 +77,9 @@ int sfmps_ExecServerSub(SfdPly *hn) {
     return ret;
 }
 
-/* Moves the read position of the splitter's input buffer len bytes on. */
+/* Moves the read position of the splitter's input buffer len bytes on.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_RingAddRead
 int sfmps_RingAddRead(SfdPly *hn, int len) {
     int ret = SFBUF_RingAddRead(hn, hn->trn[1].bufIn, len);
@@ -84,7 +91,9 @@ int sfmps_RingAddRead(SfdPly *hn, int len) {
 }
 
 /* While the handle gets ready: brings the stream counts, the ready flags, the movie's information and the seek record
-   up to date. */
+   up to date.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_ProcPrep
 void sfmps_ProcPrep(SfdPly *hn) {
     int audio;
@@ -101,7 +110,9 @@ void sfmps_ProcPrep(SfdPly *hn) {
 int SFPTS_WritePtsQueNoFull(void *sfd, int index, SfdItem *item) __asm__("SFPTS_WritePtsQue");
 
 /* Copies len bytes of elementary stream into the output ring buffer of channel ch (in two pieces when it wraps),
-   queueing the time stamp when there is one. Zero when the ring has no room. */
+   queueing the time stamp when there is one. Zero when the ring has no room.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_PutEs
 int sfmps_CopyDstBuft(SfdPly *hn, int ch, unsigned char *data, int len, int pts) {
     SfdBufStat area;
@@ -148,7 +159,9 @@ int sfmps_CopyDstBuft(SfdPly *hn, int ch, unsigned char *data, int len, int pts)
 extern int (*const sfmps_CopyPketFn[4])(SfdPly *hn, int stm, unsigned char *data, int len, int pts);
 
 /* Hands the packet data at `data` to the stream object registered for its id or, failing that, to the copy
-   function of its kind. *used is the size taken (set only when it all went in) and *result the handler's answer. */
+   function of its kind. *used is the size taken (set only when it all went in) and *result the handler's answer.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_PutPes
 int sfmps_CopyPketData(SfdPly *hn, unsigned char *data, int len, int *used, int *result) {
     SfdMpsPrm *prm;
@@ -200,7 +213,9 @@ int sfmps_CopyPketData(SfdPly *hn, unsigned char *data, int len, int *used, int 
 }
 
 /* Decodes the unit at addr: the headers by MPS_DecHd, then by what they were: an end code, padding to skip,
-   or a packet to copy. *used is the number of bytes to take off the input. */
+   or a packet to copy. *used is the number of bytes to take off the input.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_DemuxChunk
 int sfmps_DecodeOneUnit(SfdPly *hn, unsigned char *addr, int len, int *used, int total) {
     SfdMpsPrm *prm;

@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_ai_ecb.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai_ecb.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai_ecb.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai_ecb.c
 /* This overlay's C already defines these under their address names. */
@@ -12,14 +13,18 @@
 #include "rcom/bsafe.h"
 #include "rcom/bsafe_aitype.h"
 
-/* Returns the algorithm info type ECB. */
+/* Returns the algorithm info type ECB.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AI_ECB(void **info)
 {
     *info = &AIT_ECB;
     return 0;
 }
 
-/* A generic 4-byte AddInfo: copies the 4 bytes of src into the pool and registers them under key. */
+/* A generic 4-byte AddInfo: copies the 4 bytes of src into the pool and registers them under key.
+   Games: File 2 only.
+   Versions: Japanese. */
 static int AIT4ByteAddInfo(void *key, void *cache, const void *src)
 {
     void *entry;

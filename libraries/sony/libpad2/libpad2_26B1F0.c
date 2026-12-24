@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define D_004FBB88 pad2_info
 #include "libgcc/types_7.h"
@@ -15,6 +16,10 @@ extern unsigned int D_00211F60[4];
 
 extern char D_004FBB88;
 
+/* Starts the controller library (libpad2): it marks itself started and clears its record of all 16 possible
+   controller connections. The game calls it once at start-up. `mode` is not used. Out: 1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B1F0.c scePad2Init
 int scePad2Init(int mode)  {
     char *var_a0;

@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define _data_table D_0023D498
 #include "sdk/sif.h"
@@ -14,6 +15,9 @@
 
 extern sceSifCmdState _data_table;
 
+/* Gives the record that holds the command link's state (buffers and the handler tables).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c sceSifGetDataTable
 sceSifCmdState *sceSifGetDataTable(void)  {
     return &_data_table;

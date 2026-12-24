@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 2 ONLY | libraries > cri > adx > func_00122B00_f2.c */
 /* CRI ADX decoder: the input of AC-3 data.
-   From a matched decomp.me scratch (decomp.me/scratch/vJ0yf). */
+   From a matched decomp.me scratch (decomp.me/scratch/vJ0yf).
+   Games: File 2 only. Versions: Japanese. */
 #define ADXB_SetAc3InSj func_00122B00
 #define ac3setsjifunc D_001F1D18
 
@@ -97,7 +98,9 @@ typedef ADXB_OBJ* ADXB;
 
 extern void (*ac3setsjifunc)(Sint32, SJ);
 
-/* Gives the input stream joint sj to the AC-3 part of the decoder (unkBC), when it has one. */
+/* Gives the input stream joint sj to the AC-3 part of the decoder (unkBC), when it has one.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME vJ0yf.c ADXB_SetAc3InSj
 void ADXB_SetAc3InSj(ADXB adxb, SJ sj) {
     Sint32 unkBC = adxb->unkBC;

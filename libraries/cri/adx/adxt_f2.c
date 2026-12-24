@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > adx > adxt_f2.c */
 /* CRI ADX player: what it plays, its volume and its loops.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
+   Games: File 2 only. Versions: Japanese. */
 #define ADXSJD_GetFmtBps func_0012D6D8
 #define ADXT_GetFmtBps func_001322A8
 #define ADXT_GetHdrLen func_00132258
@@ -27,7 +28,9 @@ extern char E02080828_ADXT_SetLpFlg_parameter_error[];
 extern char E02080818_ADXT_GetDecNumSmpl_parameter_error[];
 extern char E02080860_ADXT_SetKeyString_parameter_error[];
 
-/* The length of the ADX header; 0 before it has been read. -1, after an error report, without a handle. */
+/* The length of the ADX header; 0 before it has been read. -1, after an error report, without a handle.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetHdrLen
 int ADXT_GetHdrLen(AdxtObj *adxt) {
     if (adxt == 0) {
@@ -40,7 +43,9 @@ int ADXT_GetHdrLen(AdxtObj *adxt) {
     return 0;
 }
 
-/* The bits per sample of the data; 0 before its header has been read. -1, after an error report, without a handle. */
+/* The bits per sample of the data; 0 before its header has been read. -1, after an error report, without a handle.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetFmtBps
 int ADXT_GetFmtBps(AdxtObj *adxt) {
     if (adxt == 0) {
@@ -53,7 +58,9 @@ int ADXT_GetFmtBps(AdxtObj *adxt) {
     return 0;
 }
 
-/* The left to right balance; 0, after an error report, without a handle. */
+/* The left to right balance; 0, after an error report, without a handle.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetOutBalance
 int ADXT_GetOutBalance(AdxtObj *adxt) {
     if (adxt == 0) {
@@ -63,7 +70,9 @@ int ADXT_GetOutBalance(AdxtObj *adxt) {
     return adxt->outbalance;
 }
 
-/* The volume; 0, after an error report, without a handle. */
+/* The volume; 0, after an error report, without a handle.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetOutVol
 int ADXT_GetOutVol(AdxtObj *adxt) {
     if (adxt == 0) {
@@ -73,7 +82,9 @@ int ADXT_GetOutVol(AdxtObj *adxt) {
     return adxt->outvol;
 }
 
-/* How many times the sound has looped. -1, after an error report, without a handle. */
+/* How many times the sound has looped. -1, after an error report, without a handle.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetLpCnt
 int ADXT_GetLpCnt(AdxtObj *adxt) {
     if (adxt == 0) {
@@ -83,7 +94,9 @@ int ADXT_GetLpCnt(AdxtObj *adxt) {
     return adxt->lpcnt;
 }
 
-/* Sets whether the player follows the loop in the data. */
+/* Sets whether the player follows the loop in the data.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetLpFlg
 void ADXT_SetLpFlg(AdxtObj *adxt, int flg) {
     if (adxt == 0) {
@@ -93,7 +106,9 @@ void ADXT_SetLpFlg(AdxtObj *adxt, int flg) {
     adxt->lpflg = flg;
 }
 
-/* How many samples have been decoded. -1, after an error report, without a handle. */
+/* How many samples have been decoded. -1, after an error report, without a handle.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetDecNumSmpl
 int ADXT_GetDecNumSmpl(AdxtObj *adxt) {
     if (adxt == 0) {
@@ -103,7 +118,9 @@ int ADXT_GetDecNumSmpl(AdxtObj *adxt) {
     return ADXSJD_GetDecNumSmpl(adxt->sjd);
 }
 
-/* Sets the key text of the handle's stream. */
+/* Sets the key text of the handle's stream.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetKeyString
 void ADXT_SetKeyString(AdxtObj *adxt, char *str) {
     if (adxt == 0) {

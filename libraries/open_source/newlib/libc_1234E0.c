@@ -14,6 +14,9 @@ extern void *Libc_Memchr(const void *, int, unsigned int);
 
 extern void *memcpy(void *, const void *, unsigned int);
 
+/* Reads one line of text from a file, up to a size limit (the C library's fgets).
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_1234E0.c Libc_Fgets
 char *Libc_Fgets(char *buf, int n, FILE_001235F8 *fp)  {
     unsigned int len;

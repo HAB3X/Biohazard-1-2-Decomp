@@ -5,7 +5,8 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imew.c; MH1's names stay; where Outbreak's symbol lists use
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
-   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.". */
+   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #include "capcom/types_4.h"
 
 #define e_ustr D_0023C18C
@@ -33,7 +34,9 @@ int is_kanji();
 int bytesin_kana_buf();
 
 /* Adds the Shift JIS text s to the typed characters, with their reading codes. Returns how many there are now, or -1
-   when they would pass 36 characters or 79 bytes. */
+   when they would pass 36 characters or 79 bytes.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00249120
 int add_kana_buf(u8 *s) {
     KANA *kb;
@@ -92,7 +95,9 @@ int add_kana_buf(u8 *s) {
     return len;
 }
 
-/* Returns the bytes the characters from a to b take: 2 for a JIS code, else 1. */
+/* Returns the bytes the characters from a to b take: 2 for a JIS code, else 1.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x002492C0
 int bytesin_kana_buf(KANA *a, KANA *b) {
     int bytes = 0;
@@ -107,7 +112,9 @@ int bytesin_kana_buf(KANA *a, KANA *b) {
     return bytes;
 }
 
-/* Returns the typed length of the n characters from number a on. */
+/* Returns the typed length of the n characters from number a on.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00249310
 int count_byte_kana_buf(int a, int n) {
     KANA *p = &kana_buf[a];
@@ -121,7 +128,9 @@ int count_byte_kana_buf(int a, int n) {
     return bytes;
 }
 
-/* Runs a request: its number (1 to 0x3F) picks the function, which gets what follows it. -1 for another number. */
+/* Runs a request: its number (1 to 0x3F) picks the function, which gets what follows it. -1 for another number.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00249350
 int api_funcent(int *req) {
     int cmd;

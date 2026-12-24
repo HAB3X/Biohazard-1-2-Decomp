@@ -13,7 +13,9 @@ void scePrintf(const char *fmt, ...);
 
 extern char D_0021F560[];
 
-/* Takes only 16 bits per sample; anything else is reported and changes nothing. */
+/* Takes only 16 bits per sample; anything else is reported and changes nothing.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME sK107.c PS2RNA_SetBitPerSmpl
 void PS2RNA_SetBitPerSmpl(PS2RNA rna, Sint32 bps)  {
     if (bps != 16) {

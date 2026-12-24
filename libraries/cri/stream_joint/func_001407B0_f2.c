@@ -29,7 +29,9 @@ extern Sint32 sjrmt_sbuf[4];
 
 Sint32 DTX_CallUrpc(Sint32 fno, Sint32 *in, Sint32 nin, Sint32 *out, Sint32 nout);
 
-/* Has the IOP make a ring buffer joint on buf, bsize bytes with xsize extra ones, and returns its handle there. */
+/* Has the IOP make a ring buffer joint on buf, bsize bytes with xsize extra ones, and returns its handle there.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME ahEF8.c SJRBF_CreateRmt
 SJ SJRBF_CreateRmt(Sint8 *buf, Sint32 bsize, Sint32 xsize) {
     sjrmt_sbuf[0] = (Sint32)buf;

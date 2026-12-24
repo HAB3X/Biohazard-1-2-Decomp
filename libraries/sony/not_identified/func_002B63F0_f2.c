@@ -6,7 +6,9 @@
    declaration here. */
 #define isCorrFname func_00182278
 
-/* Returns whether a path has no '?', no '*' and no control characters. */
+/* Returns whether a path has no '?', no '*' and no control characters.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B63F0.c isCorrFname
 int isCorrFname(char* s) {
     for (; *s != 0; s++) {

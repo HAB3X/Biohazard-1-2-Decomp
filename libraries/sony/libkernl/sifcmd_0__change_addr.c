@@ -4,13 +4,17 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/sif.h"
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libkernl/eekernel_gp.h"
 #include "sdk/libkernl.h"
 
+/* Runs when the IOP says it has moved its command buffer: remembers the new address.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c _change_addr
 void _change_addr(sceSifCmdChangeAddr *packet, sceSifCmdState *state)  {
     state->iopbuf = packet->iopbuf;

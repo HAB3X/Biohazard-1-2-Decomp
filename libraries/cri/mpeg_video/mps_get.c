@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > mpeg video > mps_get.c */
-/* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/rel/movie_module/mps_get.c. */
+/* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/rel/movie_module/mps_get.c.
+   Games: Both games. Versions: Japanese. */
 #define fn_12_6C78 MPSLIB_CheckHn
 #define fn_12_6D5C MPSLIB_SetErr
 #include "cri/types_3.h"
@@ -67,7 +68,9 @@ int MPS_GetSysHd(fn_12_696C_MovieModule *module, fn_12_696C_MovieValues *result,
     return 0;
 }
 
-/* The last packet header read (MPS_GetLastSysHd's shape at 0xA0). */
+/* The last packet header read (MPS_GetLastSysHd's shape at 0xA0).
+   Games: Both games.
+   Versions: Japanese. */
 int MPS_GetPketHd(MpsPketModule *module, MpsPketHd *result) {
     if (fn_12_6C78((u32)module)) {
         return fn_12_6D5C(0, 0xff020203);

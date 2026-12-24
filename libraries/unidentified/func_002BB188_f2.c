@@ -15,7 +15,9 @@ extern Info D_0048BD90[];
 extern void *memcpy(void *, const void *, unsigned int);
 extern int func_002BACB8(int, char *, int, int);
 
-/* Reads one cluster, from the write cache when it is there. */
+/* Reads one cluster, from the write cache when it is there.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002BB188.c func_002BB188
 int func_002BB188(int i, char *dst, int blk) {
     Info *p = &D_0048BD90[i];

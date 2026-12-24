@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfdlib_scan.c */
 /* CRI Sofdec library: starting it.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdlib.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdlib.c.
+   Games: Both games. Versions: Japanese. */
 #define sfd_InitModules sflib_InitSub
 #define sfd_InitOther sflib_InitCs
 #define sfd_hn_size sflib_sizeof_sfdhn
@@ -18,7 +19,9 @@ void sfd_InitSj(void);
 void sfd_InitModules(void);
 void sfd_InitOther(void);
 
-/* Starts the library. */
+/* Starts the library.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c SFD_Init
 long SFD_Init(SfdInitPrm *prm) {
     long ret;

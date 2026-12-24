@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > rcom_extra_b2.c */
-/* netdnas: RC6 encryption of one block with 20 rounds, from the RSA RCOM library (the body is the library's own). */
+/* netdnas: RC6 encryption of one block with 20 rounds, from the RSA RCOM library (the body is the library's own).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #define A_RC6Encrypt_20 func_007247E8
 

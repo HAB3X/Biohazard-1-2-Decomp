@@ -2,11 +2,14 @@
 /* BOTH GAMES | libraries > cri > files > cvfs_0_cvFsError.c */
 /* CRI file system (CVFS): reporting errors, and the calls by file or directory name: sizes, free space,
    directories, deleting.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cvfs.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cvfs.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_cvfs.h"
 #include "cri/string_2.h"
 
-/* Reports an error message to the user's error function. */
+/* Reports an error message to the user's error function.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsError
 void cvFsError(const char *msg) {
     cvFsCallUsrErrFn(&cvfs_errobj, msg, 0);
@@ -16,7 +19,9 @@ extern char cvFsGetFileSize_1_illegal_file_name[];
 extern char cvFsGetFileSize_3_device_not_found[];
 extern char cvFsGetFileSize_4_vtbl_error[];
 
-/* The size of a file, asked from the device in its path; 0 on an error. */
+/* The size of a file, asked from the device in its path; 0 on an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsGetFileSize
 int cvFsGetFileSize(const char *path) {
     char devname[CVFS_PATH_SIZE];
@@ -51,7 +56,9 @@ extern char cvFsGetFileSizeEx_1_illegal_file_name[];
 extern char cvFsGetFileSizeEx_3_device_not_found[];
 extern char cvFsGetFileSizeEx_4_vtbl_error[];
 
-/* The size of a file, with an argument passed on to the device; 0 on an error. */
+/* The size of a file, with an argument passed on to the device; 0 on an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsGetFileSizeEx
 int cvFsGetFileSizeEx(const char *path, int arg) {
     char devname[CVFS_PATH_SIZE];
@@ -85,7 +92,9 @@ int cvFsGetFileSizeEx(const char *path, int arg) {
 extern char cvFsGetFreeSize_5_device_not_found[];
 extern char cvFsGetFreeSize_6_vtbl_error[];
 
-/* The free space on a device, or on the default one when no name is given. */
+/* The free space on a device, or on the default one when no name is given.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsGetFreeSize
 int cvFsGetFreeSize(const char *devname) {
     char name[CVFS_PATH_SIZE];
@@ -129,7 +138,9 @@ extern char cvFsChangeDir_1_illegal_directory_name[];
 extern char cvFsChangeDir_3_device_not_found[];
 extern char cvFsChangeDir_4_vtbl_error[];
 
-/* Changes the directory of the device in the path; -1 on an error. */
+/* Changes the directory of the device in the path; -1 on an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsChangeDir
 int cvFsChangeDir(const char *path) {
     char devname[CVFS_PATH_SIZE];
@@ -164,7 +175,9 @@ extern char cvFsMakeDir_1_illegal_directory_name[];
 extern char cvFsMakeDir_3_device_not_found[];
 extern char cvFsMakeDir_4_vtbl_error[];
 
-/* Makes a directory on the device in the path; -1 on an error. */
+/* Makes a directory on the device in the path; -1 on an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsMakeDir
 int cvFsMakeDir(const char *path) {
     /* @bug: room for 48 bytes only, where getDevName writes up to CVFS_PATH_SIZE - 7, as in the calls above. */
@@ -200,7 +213,9 @@ extern char cvFsRemoveDir_1_illegal_directory_name[];
 extern char cvFsRemoveDir_3_device_not_found[];
 extern char cvFsRemoveDir_4_vtbl_error[];
 
-/* Removes a directory on the device in the path; -1 on an error. */
+/* Removes a directory on the device in the path; -1 on an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsRemoveDir
 int cvFsRemoveDir(const char *path) {
     char devname[CVFS_PATH_SIZE];
@@ -235,7 +250,9 @@ extern char cvFsDeleteFile_1_illegal_file_name[];
 extern char cvFsDeleteFile_3_device_not_found[];
 extern char cvFsDeleteFile_4_vtbl_error[];
 
-/* Deletes a file on the device in the path; -1 on an error. */
+/* Deletes a file on the device in the path; -1 on an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsDeleteFile
 int cvFsDeleteFile(const char *path) {
     char devname[CVFS_PATH_SIZE];

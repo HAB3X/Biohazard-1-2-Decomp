@@ -3,7 +3,8 @@
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
+   address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
@@ -33,7 +34,9 @@ int sfmpv_DestroySub(void *handle);
 
 void sfmpv_ReformTc(SfdPly *player, M2vPicAtr *pic, long long a, int b);
 
-/* Outbreak's: a 32-bit time, through UTY_MulDiv */
+/* Outbreak's: a 32-bit time, through UTY_MulDiv
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_Nfrm2Pts
 int sfmpv_Nfrm2Pts(int count, int rate)  {
     return UTY_MulDiv(count, 22500000, rate);
@@ -68,7 +71,9 @@ extern int SFTIM_prate[];
 extern int sfmpv_conv_29_97[], sfmpv_conv_59_94[];
 void sfmpv_NextTc(SfdTimeCode *src, int rate, int drop, SfdTimeCode *dst);
 
-/* Whether pic's time code is not within condition 53's seconds after the last decoded frame's. */
+/* Whether pic's time code is not within condition 53's seconds after the last decoded frame's.
+   Games: Both games.
+   Versions: Japanese. */
 int sfmpv_DetectTcErr(SfdPly *player, M2vPicAtr *pic) {
     SfdTimeCode tc;
     int now;
@@ -93,7 +98,9 @@ int sfmpv_DetectTcErr(SfdPly *player, M2vPicAtr *pic) {
 }
 
 /* Replaces pic's time code: from the PTS when asked and present, else the one after the last decoded frame's, or
-   that one with the temporal reference unwrapped; zeroed with nothing decoded and no seek record. */
+   that one with the temporal reference unwrapped; zeroed with nothing decoded and no seek record.
+   Games: Both games.
+   Versions: Japanese. */
 void sfmpv_DoReformTc(SfdPly *player, M2vPicAtr *pic, long long pts, int flag) {
     int rate = pic->frame_rate_code;
     int tmpref = pic->temporal_reference;
@@ -132,7 +139,9 @@ void sfmpv_DoReformTc(SfdPly *player, M2vPicAtr *pic, long long pts, int flag) {
 }
 
 /* The time code of the time pts (in 1/22500000 s) less tmpref frames, at frame rate `prate`; drop-frame codes at
-   29.97 and 59.94 use the tables of frames per hour, ten minutes and minute. */
+   29.97 and 59.94 use the tables of frames per hour, ten minutes and minute.
+   Games: Both games.
+   Versions: Japanese. */
 void sfmpv_Pts2Tc(int pts, int prate, int drop, int tmpref, SfdTimeCode *tc) {
     int rate = SFTIM_prate[prate];
     int rnd = sfmpv_fps_round[prate];
@@ -186,7 +195,9 @@ void sfmpv_Pts2Tc(int pts, int prate, int drop, int tmpref, SfdTimeCode *tc) {
     tc->frame = frm;
 }
 
-/* The time code of the frame after src, at frame rate `rate`; drop-frame codes skip frames 0 and 1 of a minute. */
+/* The time code of the frame after src, at frame rate `rate`; drop-frame codes skip frames 0 and 1 of a minute.
+   Games: Both games.
+   Versions: Japanese. */
 void sfmpv_NextTc(SfdTimeCode *src, int rate, int drop, SfdTimeCode *dst) {
     int round;
     int frame;
@@ -215,7 +226,9 @@ void sfmpv_NextTc(SfdTimeCode *src, int rate, int drop, SfdTimeCode *dst) {
 }
 
 /* Records the first picture's time code (its temporal reference left out) as the stream's start, once. */
-/* likely: sfmpv_SetHeadTtu (high; DW4's body, taking the time code from Sofdec_repack_timecode_words) */
+/* likely: sfmpv_SetHeadTtu (high; DW4's body, taking the time code from Sofdec_repack_timecode_words)
+   Games: Both games.
+   Versions: Japanese. */
 void Sofdec_latch_first_timecode(SfdPly *player, M2vPicAtr *pic) {
     SfdTimeRec *state = &player->tim.state;
     SfdTimeCode tc;
@@ -235,7 +248,9 @@ void Sofdec_latch_first_timecode(SfdPly *player, M2vPicAtr *pic) {
 }
 
 /* Records the decoded picture's time since the stream's start, and keeps the latest one. */
-/* likely: sfmpv_SetDecTtu (high; DW4's body, taking the time code from Sofdec_repack_timecode_words) */
+/* likely: sfmpv_SetDecTtu (high; DW4's body, taking the time code from Sofdec_repack_timecode_words)
+   Games: Both games.
+   Versions: Japanese. */
 void Sofdec_publish_relative_timecode(SfdPly *player, M2vPicAtr *pic) {
     SfdTimeRec *state = &player->tim.state;
     SfdTimeRec *cur = &player->tim.cur;
@@ -299,7 +314,9 @@ int sfmpv_IsDefect(SfdPly *player, int kind);
 int sfmpv_IsPtypeSkip(SfdPly *player, unsigned int kind);
 
 /* Records the start offset of the video: the time code of the current picture less the stream's start time. */
-/* likely: sfmpv_SetStartTtu (medium; God Hand's body of that name does the same with other types) */
+/* likely: sfmpv_SetStartTtu (medium; God Hand's body of that name does the same with other types)
+   Games: Both games.
+   Versions: Japanese. */
 void Sofdec_latch_first_picture_offset(SfdPly *player) {
     SfdTimeRec *rec = &player->tim.vofst;
     SfdTimeRec *start = &player->tim.state;

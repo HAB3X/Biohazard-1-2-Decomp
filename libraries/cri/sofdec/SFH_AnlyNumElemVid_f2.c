@@ -15,7 +15,9 @@ typedef struct {
     Sint32 sfm_version;
 } SfhObj;
 
-/* Reads how many video streams the movie has. 0 when the header is not one this version reads. */
+/* Reads how many video streams the movie has. 0 when the header is not one this version reads.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME k2Nus.c SFH_AnlyNumElemVid
 Bool SFH_AnlyNumElemVid(SfhObj* sfh, Sint32* num_elem_vid) {
     Bool is_ok;

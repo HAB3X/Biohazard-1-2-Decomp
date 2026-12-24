@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > adx > adxenc_3_f2.c */
-/* CRI ADX encoder: its filter entries and the key text. */
+/* CRI ADX encoder: its filter entries and the key text.
+   Games: File 2 only. Versions: Japanese. */
 #include "cri/string_2.h"
 #include "cri/adxenc.h"
 
@@ -99,13 +100,17 @@ extern IirFilt adxsje_iirflt_obj[16];
 
 int ADXKEY_GenerateKey(const char *str, int len, unsigned short *k0, unsigned short *k1, unsigned short *k2);
 
-/* Clears the 16 filter entries. */
+/* Clears the 16 filter entries.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c iirflt_init
 void iirflt_init(void) {
     memset(adxsje_iirflt_obj, 0, sizeof(adxsje_iirflt_obj));
 }
 
-/* Frees a filter entry. */
+/* Frees a filter entry.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c iirflt_destroy
 void iirflt_destroy(IirFilt *entry) {
     if (entry != 0) {
@@ -114,7 +119,9 @@ void iirflt_destroy(IirFilt *entry) {
     }
 }
 
-/* Sets the encoder's key: ADXKEY_GenerateKey turns the text into the three key values. */
+/* Sets the encoder's key: ADXKEY_GenerateKey turns the text into the three key values.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_SetExtString
 void ADXSJE_SetExtString(AdxEnc *e, const char *text) {
     unsigned short a, b, c;

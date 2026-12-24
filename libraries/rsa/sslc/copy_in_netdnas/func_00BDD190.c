@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BDD190.c */
 /* netdnas: allocates a certificate lookup for a method and runs the method's constructor. Adapted from SSLeay
-   0.9.0b, crypto/x509/x509_lu.c (X509_LOOKUP_new). licence: ssleay (see THIRD_PARTY.md) */
+   0.9.0b, crypto/x509/x509_lu.c (X509_LOOKUP_new). licence: ssleay (see THIRD_PARTY.md)
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -65,7 +66,9 @@ extern void *func_006F09F0(size_t size);  /* R_malloc */
 extern void func_006F0A40(void *block);   /* R_free */
 
 /* likely: X509_LOOKUP_new (high; same instructions as nethttp's X509_LOOKUP_new; name held: already a symbol of the
-   game) */
+   game)
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BDD190.c func_00BDD190
 X509_LOOKUP *func_0070C8A0(X509_LOOKUP_METHOD *method) {
     X509_LOOKUP *lookup = func_006F09F0(sizeof(*lookup));

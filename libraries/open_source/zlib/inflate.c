@@ -6,7 +6,8 @@
  * MH2's names stay in the code; the game's
  * symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
  * Everything else of MH2's file is
- * a declaration here. */
+ * a declaration here.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "capcom/common_9.h"
 #define ZLIB_INTERNAL
@@ -21,7 +22,9 @@ uInt D_005FAB70[19] = {
 #define border D_005FAB70
 
 /* inflate_blocks_new: allocates the block state, its huft space and the
- * window (w bytes); c is the check function (adler32, or NULL for raw). */
+ * window (w bytes); c is the check function (adler32, or NULL for raw).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH2 0x00753C10
 inflate_blocks_statef *inflate_blocks_new(z_streamp z, check_func c, uInt w) {
     inflate_blocks_statef *s;
@@ -48,7 +51,9 @@ inflate_blocks_statef *inflate_blocks_new(z_streamp z, check_func c, uInt w) {
 }
 
 /* inflate_blocks: decodes deflate blocks (stored, fixed, dynamic) into the
- * window; r is the result so far, returned through inflate_flush. */
+ * window; r is the result so far, returned through inflate_flush.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH2 src/lobby/inflate.c inflate_blocks
 int inflate_blocks(inflate_blocks_statef *s, z_streamp z, int r)
 {
@@ -279,7 +284,9 @@ int inflate_blocks(inflate_blocks_statef *s, z_streamp z, int r)
     }
 }
 
-/* inflate_blocks_free: frees the window, the huft space and the state. */
+/* inflate_blocks_free: frees the window, the huft space and the state.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH2 0x00754C80
 int inflate_blocks_free(inflate_blocks_statef *s, z_streamp z) {
     inflate_blocks_reset(s, z, Z_NULL);
@@ -291,7 +298,9 @@ int inflate_blocks_free(inflate_blocks_statef *s, z_streamp z) {
 
 /* ---- infcodes.c ---- */
 
-/* inflate_codes_new: a codes state for the trees tl/td (bl/bd bits). */
+/* inflate_codes_new: a codes state for the trees tl/td (bl/bd bits).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH2 0x00754CF0
 inflate_codes_statef *inflate_codes_new(uInt bl, uInt bd, inflate_huft *tl, inflate_huft *td,
                                     z_streamp z) {
@@ -308,7 +317,9 @@ inflate_codes_statef *inflate_codes_new(uInt bl, uInt bd, inflate_huft *tl, infl
     return c;
 }
 
-/* inflate_codes_free */
+/* inflate_codes_free
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH2 0x007557F0
 void inflate_codes_free(inflate_codes_statef *c, z_streamp z) {
     ZFREE(z, c);
@@ -323,6 +334,11 @@ void inflate_codes_free(inflate_codes_statef *c, z_streamp z) {
  * of window and 10 bytes of input are left. */
 char D_005FACF0[] = "invalid distance code";
 char D_005FAD10[] = "invalid literal/length code";
+
+/* The fast path of zlib's unpacking, used while plenty of input and output room remain: the same decoding as
+   inflate_codes without the checks at every step.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH2 0x00755810
 int inflate_fast(uInt bl, uInt bd, inflate_huft *tl, inflate_huft *td, inflate_blocks_statef *s,
                   z_streamp z) {
@@ -474,7 +490,9 @@ int inflate_fast(uInt bl, uInt bd, inflate_huft *tl, inflate_huft *td, inflate_b
 
 /* ---- inflate.c ---- */
 
-/* inflateReset */
+/* inflateReset
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH2 0x00755DD0
 int inflateReset(z_streamp z) {
     if (z == Z_NULL || z->state == Z_NULL) {
@@ -487,7 +505,9 @@ int inflateReset(z_streamp z) {
     return Z_OK;
 }
 
-/* inflateEnd */
+/* inflateEnd
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH2 0x00755E40
 int inflateEnd(z_streamp z) {
     if (z == Z_NULL || z->state == Z_NULL || z->zfree == Z_NULL) {
@@ -501,6 +521,10 @@ int inflateEnd(z_streamp z) {
     return Z_OK;
 }
 
+/* Starts a zlib unpacking session: checks the library version, gets the working memory and sets the window size (how
+   far back copies may reach).
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH2 0x00755EC0 (the code of inflateInit2_)
 int inflateInit2_(z_streamp z, int w, const char *version, int stream_size)
 {
@@ -557,7 +581,9 @@ int inflateInit2_(z_streamp z, int w, const char *version, int stream_size)
     return Z_OK;
 }
 
-/* inflateInit_ */
+/* inflateInit_
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH2 0x00756040
 // src: MH1 0x005EC3C0
 int inflateInit_(z_streamp z, const char *version, int stream_size) {
@@ -579,6 +605,11 @@ char D_005FAD80[] = "incorrect header check";
 char D_005FADA0[] = "need dictionary";
 char D_005FADB0[] = "incorrect data check";
 
+/* Unpacks zlib's compressed blocks one after another: reads each block's kind (stored as is, fixed codes or its own
+   codes), builds its code tables, and unpacks its body. It stops when input or output room runs out and carries on
+   at the next call.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: zlib-1.1.4 inflate.c
 int inflate_blocks_statemachine(z_streamp z, int f) {
   int r;
@@ -709,7 +740,9 @@ int inflate_blocks_statemachine(z_streamp z, int f) {
  * (values below s are literal, the others d[]/e[]); Z_BUF_ERROR if the
  * code set is incomplete, Z_DATA_ERROR if invalid.
  * match: static and above its callers, as in zlib: inflate_trees_dynamic sets its second call up by that.
- * File 1 JP/US + File 2 only. */
+ * File 1 JP/US + File 2 only.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH2 src/lobby/inflate.c huft_build (mh2-decomp, CC0); zlib 1.1.4 inftrees.c
 local int huft_build(uIntf *b, uInt n, uInt s, const uIntf *d, const uIntf *e,
                         inflate_huft **t, uIntf *m, inflate_huft *hp, uInt *hn, uIntf *v)
@@ -896,6 +929,11 @@ local int huft_build(uIntf *b, uInt n, uInt s, const uIntf *d, const uIntf *e,
 /* inflate_trees_bits: the tree of the 19 code-length codes. */
 char D_005FB010[] = "oversubscribed dynamic bit lengths tree";
 char D_005FB040[] = "incomplete dynamic bit lengths tree";
+
+/* Builds the small decoding table for the code lengths at the start of a block with its own codes. Out: 0, or an
+   error when the lengths do not form a valid code.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH2 0x00756C90
 int inflate_trees_bits(uIntf *c, uIntf *bb, inflate_huft **tb, inflate_huft *hp, z_streamp z) {
     int r;
@@ -946,7 +984,9 @@ char D_005FB100[] = "empty distance tree with lengths";
 
 // src: MH2 0x00756DA0 (zlib inftrees.c)
 /* inflate_trees_dynamic: the literal/length and distance trees of a
- * dynamic block. */
+ * dynamic block.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int inflate_trees_dynamic(uInt nl, uInt nd, uIntf *c, uIntf *bl, uIntf *bd, inflate_huft **tl,
                   inflate_huft **td, inflate_huft *hp, z_streamp z)
 {

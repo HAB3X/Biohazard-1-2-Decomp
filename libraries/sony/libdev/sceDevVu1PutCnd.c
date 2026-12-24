@@ -3,7 +3,8 @@
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/sdk/libdev/sceDevVu1PutCnd.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #define sceDevVu1PutCnd func_00102760
 #define sceVu0MemWriteQ func_00102380
@@ -49,6 +50,10 @@ void sceVu0MemWriteQ(u_short addr, void *data);
 #define VU1_Q_ADDR        0x436
 #define VU1_P_ADDR        0x437
 
+/* Puts back what sceDevVu1GetCnd saved, so VU1 is exactly as it was. In: `cnd`, the saved values. Out: 1 when done,
+   0 when VU1 is busy.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/sdk/libdev/sceDevVu1PutCnd.c sceDevVu1PutCnd
 int sceDevVu1PutCnd(sceDevVu1Cnd *cnd)  {
     Vu1RegData data;

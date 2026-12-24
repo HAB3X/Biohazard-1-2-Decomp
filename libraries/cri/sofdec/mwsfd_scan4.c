@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsfd_scan4.c */
 /* CRI Sofdec player library: its server functions, ending it, and the last error.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfd.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfd.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 #include "cri/cri_adxt.h"
 #include "cri/svm.h"
@@ -12,7 +13,9 @@ void MWSFSVM_EntryIdVfunc(int id, SvmSvrFunc fn, void *obj);
 void MWSFSVM_EntryMainFunc(SvmSvrFunc fn, void *obj);
 void MWSFSVM_EntryIdleFunc(SvmSvrFunc fn, void *obj);
 
-/* Registers the library's vertical sync, main and idle functions with the Sofdec server. */
+/* Registers the library's vertical sync, main and idle functions with the Sofdec server.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfd.c mwsflib_SetSvrFunc
 void mwsflib_SetSvrFunc(MwsfdInitPrm *iprm) {
     MWSFSVM_EntryIdVfunc(2, MWSFSVR_VsyncThrdProc, 0);
@@ -20,7 +23,9 @@ void mwsflib_SetSvrFunc(MwsfdInitPrm *iprm) {
     MWSFSVM_EntryIdleFunc(MWSFSVR_IdleThrdProc, 0);
 }
 
-/* Counts a user out; with the last one, ends every player in use and the libraries under it. */
+/* Counts a user out; with the last one, ends every player in use and the libraries under it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfd.c mwPlyFinishSfdFx
 void mwPlyFinishSfdFx(void) {
     MwsfdWork *work = MWSFLIB_GetLibWorkPtr();
@@ -51,7 +56,9 @@ void mwPlyFinishSfdFx(void) {
     MWSFSVM_Finish();
 }
 
-/* Keeps the code of the last error and returns it. */
+/* Keeps the code of the last error and returns it.
+   Games: Both games.
+   Versions: Japanese. */
 int MWSFLIB_SetErrCode(int code) {
     MWSFLIB_GetLibWorkPtr()->errCode = code;
     return code;

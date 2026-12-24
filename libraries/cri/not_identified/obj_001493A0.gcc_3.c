@@ -8,12 +8,16 @@
 
 int func_0015D820(unsigned char *p);
 
-/* An empty function in the original. */
+/* An empty function in the original.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001493A0.gcc.c func_001493A0
 void func_001493A0() {
 }
 
-/* Which kind of MPEG start code stands at p. */
+/* Which kind of MPEG start code stands at p.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001493A0.gcc.c func_001493A8
 int func_001493A8(unsigned char *p) {
     return func_0015D820(p);

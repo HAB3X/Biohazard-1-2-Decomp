@@ -2,7 +2,8 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmpvps2.c */
 /* CRI Sofdec video on the PlayStation 2 (SFMPVP): the input ring that feeds Sony's MPEG library through the IPU, as
    in Sony's own sample code.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpvps2.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpvps2.c.
+   Games: Both games. Versions: Japanese. */
 #define D_ENABLER ((volatile unsigned int *)0x1000F520)
 #define D_ENABLEW ((volatile unsigned int *)0x1000F590)
 #define D3_CHCR ((volatile unsigned int *)0x1000B000)
@@ -24,7 +25,9 @@ extern int sfmpvp_scempeg_useflag;
 extern sceMpeg sfmpvp_bkup_buf;
 int viBufReset(SfdIpuStream *stream);
 
-/* The sector of the ring that a DMA address points into; the address just behind the tag list counts as sector 0. */
+/* The sector of the ring that a DMA address points into; the address just behind the tag list counts as sector 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c getFIFOindex
 int getFIFOindex(SfdIpuStream *stream, int position) {
     if (position == ((stream->sectors * 16 + (unsigned int)stream->uncached + 16) & 0x0FFFFFFF)) {
@@ -33,7 +36,9 @@ int getFIFOindex(SfdIpuStream *stream, int position) {
     return (position - (int)stream->base) / 2048;
 }
 
-/* Writes the control register of DMA channel 3 (data out of the IPU) while DMA is held. */
+/* Writes the control register of DMA channel 3 (data out of the IPU) while DMA is held.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c sfmpvps2_setD3_CHCR
 void sfmpvps2_setD3_CHCR(unsigned int chcr) {
     DIntr();
@@ -43,7 +48,9 @@ void sfmpvps2_setD3_CHCR(unsigned int chcr) {
     EIntr();
 }
 
-/* Writes the control register of DMA channel 4 (data into the IPU) while DMA is held. */
+/* Writes the control register of DMA channel 4 (data into the IPU) while DMA is held.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c setD4_CHCR
 void setD4_CHCR(unsigned int chcr) {
     DIntr();
@@ -53,13 +60,17 @@ void setD4_CHCR(unsigned int chcr) {
     EIntr();
 }
 
-/* Writes a DMA tag: address, kind and size in quadwords. */
+/* Writes a DMA tag: address, kind and size in quadwords.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c scTag2
 void scTag2(long long *tag, long long addr, long long id, long long qwc) {
     *tag = (addr << 0x20) | ((unsigned long long) (id << 0x20) >> 4) | ((unsigned long long) (qwc << 0x20) >> 0x20);
 }
 
-/* Adds bytes just written to the ring to its counts. */
+/* Adds bytes just written to the ring to its counts.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c viBufEndPut
 void viBufEndPut(SfdIpuStream *stream, int bytes) {
     WaitSema(stream->sema);
@@ -68,7 +79,9 @@ void viBufEndPut(SfdIpuStream *stream, int bytes) {
     SignalSema(stream->sema);
 }
 
-/* Takes count bytes back off the end of the ring; hangs if it holds fewer than that. */
+/* Takes count bytes back off the end of the ring; hangs if it holds fewer than that.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c viBufUnput
 int viBufUnput(SfdIpuStream *stream, int count) {
     WaitSema(stream->sema);
@@ -82,7 +95,9 @@ int viBufUnput(SfdIpuStream *stream, int count) {
     return count;
 }
 
-/* Stops the transfer to the IPU and keeps the DMA and IPU registers, so that viBufRestartDMA can go on from there. */
+/* Stops the transfer to the IPU and keeps the DMA and IPU registers, so that viBufRestartDMA can go on from there.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c viBufStopDMA
 int viBufStopDMA(SfdIpuStream *stream) {
     WaitSema(stream->sema);
@@ -104,7 +119,9 @@ int viBufStopDMA(SfdIpuStream *stream) {
     return 1;
 }
 
-/* Stops the transfer for good and frees the ring's semaphore. */
+/* Stops the transfer for good and frees the ring's semaphore.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c viBufDelete
 int viBufDelete(SfdIpuStream *stream) {
     setD4_CHCR(5);
@@ -115,7 +132,9 @@ int viBufDelete(SfdIpuStream *stream) {
     return 1;
 }
 
-/* Rounds the bytes not yet handed to the DMA up to a whole sector, so that they go out too. */
+/* Rounds the bytes not yet handed to the DMA up to a whole sector, so that they go out too.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c viBufFlush
 void viBufFlush(SfdIpuStream *stream) {
     WaitSema(stream->sema);
@@ -123,13 +142,17 @@ void viBufFlush(SfdIpuStream *stream) {
     SignalSema(stream->sema);
 }
 
-/* Sets whether movies are decoded with Sony's MPEG library and the IPU instead of CRI's decoder. */
+/* Sets whether movies are decoded with Sony's MPEG library and the IPU instead of CRI's decoder.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c SFD_SetSceMpeg
 void SFD_SetSceMpeg(int enable) {
     sfmpvp_scempeg_useflag = enable;
 }
 
-/* Starts Sony's MPEG library, if it is used, and clears the kept decoder state. */
+/* Starts Sony's MPEG library, if it is used, and clears the kept decoder state.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c SFMPVP_Init
 void SFMPVP_Init(void) {
     if (sfmpvp_scempeg_useflag != 0) {
@@ -139,7 +162,9 @@ void SFMPVP_Init(void) {
 }
 
 /* Writes the first pos bytes of src and then len bytes of data into two areas (buf of size bytes, then dst of cap
-   bytes); gives back the total, or 0 when it does not fit. */
+   bytes); gives back the total, or 0 when it does not fit.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c copy2area
 int copy2area(char *buf, int size, char *dst, int cap, char *src, int pos, char *data, int len) {
     int end = pos + len;
@@ -165,7 +190,9 @@ int copy2area(char *buf, int size, char *dst, int cap, char *src, int pos, char 
     return r;
 }
 
-/* Sets up a ring of 2048-byte sectors at base with its DMA tag list at address (used uncached) and its semaphore. */
+/* Sets up a ring of 2048-byte sectors at base with its DMA tag list at address (used uncached) and its semaphore.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c viBufCreate
 int viBufCreate(SfdIpuStream *stream, void *base, void *address, int sectors, SfdIpuEntry *entries, int entryCount) {
     struct SemaParam param;
@@ -184,7 +211,9 @@ int viBufCreate(SfdIpuStream *stream, void *base, void *address, int sectors, Sf
     return 1;
 }
 
-/* Empties the ring and rewrites its DMA tags: one for each sector and one that leads back to the first. */
+/* Empties the ring and rewrites its DMA tags: one for each sector and one that leads back to the first.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c viBufReset
 int viBufReset(SfdIpuStream *stream) {
     int i;
@@ -212,7 +241,9 @@ int viBufReset(SfdIpuStream *stream) {
     return 1;
 }
 
-/* The free space of the ring, in up to two pieces. */
+/* The free space of the ring, in up to two pieces.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c viBufBeginPut
 void viBufBeginPut(SfdIpuStream *stream, char **first, int *firstSize, char **second, int *secondSize) {
     int es;
@@ -240,7 +271,9 @@ void viBufBeginPut(SfdIpuStream *stream, char **first, int *firstSize, char **se
 }
 
 /* Takes the sectors the IPU has read off the ring, and adds the whole sectors written since to the transfer; 0 when
-   the transfer is stopped. */
+   the transfer is stopped.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c viBufAddDMA
 int viBufAddDMA(SfdIpuStream *stream) {
     int i;
@@ -290,7 +323,9 @@ int viBufAddDMA(SfdIpuStream *stream) {
 }
 
 /* Goes on with a transfer stopped by viBufStopDMA: steps back over what was left in the IPU's input buffer, and
-   repairs the tag and the ring's counts when that goes back into the sector before. */
+   repairs the tag and the ring's counts when that goes back into the sector before.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpvps2.c viBufRestartDMA
 int viBufRestartDMA(SfdIpuStream *stream) {
     int bp;

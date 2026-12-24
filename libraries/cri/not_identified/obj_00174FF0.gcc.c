@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > not identified > obj_00174FF0.gcc.c */
 /* CRI Sofdec player (MWPLY): the end of the supply, the volume and the pan.
-   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/adx/obj_00174FF0.gcc.c. */
+   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/adx/obj_00174FF0.gcc.c.
+   Games: Both games. Versions: Japanese. */
 #define func_001750D8 mwPlyChkSupply
 #define func_001753D8 MWSFRNA_SetOutVol
 #define func_001753F0 MWSFRNA_GetOutVol
@@ -15,7 +16,9 @@
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 
-/* Tells the decoder that no more data comes once the player's file stream has been read to its end. */
+/* Tells the decoder that no more data comes once the player's file stream has been read to its end.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00174FF0.gcc.c func_001750D8
 void func_001750D8(MwsfdPly *ply) {
     void *sfd = ply->sfd;
@@ -26,19 +29,25 @@ void func_001750D8(MwsfdPly *ply) {
     }
 }
 
-/* Sets the player's output volume. */
+/* Sets the player's output volume.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00174FF0.gcc.c func_001753D8
 void func_001753D8(MwsfdPly *ply, int vol) {
     func_0017C638(ply->sfd, vol);
 }
 
-/* The player's output volume. */
+/* The player's output volume.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00174FF0.gcc.c func_001753F0
 int func_001753F0(MwsfdPly *ply) {
     return func_0017C4B0(ply->sfd);
 }
 
-/* Sets the pan of the player's channel ch. */
+/* Sets the pan of the player's channel ch.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00174FF0.gcc.c func_00175408
 void func_00175408(MwsfdPly *ply, int ch, int pan) {
     sfxcnv_MakeAlpFull(ply->sfd, ch, pan);

@@ -4,7 +4,9 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_00190CA0.gcc.c. */
 #define func_00190CA0 SFVOM_Seek
 
-/* Nothing to do: returns 0. */
+/* Nothing to do: returns 0.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_00190CA0.gcc.c func_00190CA0
 int func_00190CA0() {
     return 0;

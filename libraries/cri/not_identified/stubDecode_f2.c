@@ -6,7 +6,9 @@
 #define NetISetBufferSize func_0012D730
 #define stubDecode func_0012D728
 
-/* An empty function of the ADX library, beside its key functions: returns 0. */
+/* An empty function of the ADX library, beside its key functions: returns 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/medius/medius_7.c stubDecode
 int stubDecode(void) {
     return 0;
@@ -15,7 +17,9 @@ int stubDecode(void) {
 extern int D_0048C49C;
 extern int D_0048C4A0;
 
-/* Sets the function that func_0012D748 calls and the object it passes to it; of the ADX library's key code. */
+/* Sets the function that func_0012D748 calls and the object it passes to it; of the ADX library's key code.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/medius/medius_7.c NetISetBufferSize
 int NetISetBufferSize(int a0, int a1) {
     D_0048C49C = a0;

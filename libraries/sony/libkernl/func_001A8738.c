@@ -29,6 +29,11 @@ extern const float D_00600D10[];
 #define two8 ((float)2.5600000000e+02)
 #define twon8 ((float)3.9062500000e-03)
 
+/* The C maths library's helper for sine and cosine of big angles (newlib's __kernel_rem_pio2f): it works out the
+   remainder of an angle divided by a quarter turn, to full precision, so the result stays accurate however large the
+   angle is. Out: which quarter turn the angle falls in.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libkernel/func_001A8738.c func_001A8738
 int func_001A8738(float *x, float *y, int e0, int nx, int prec, const __int32_t *ipio2)  {
         __int32_t jz,jx,jv,jp,jk,carry,n,iq[20],i,j,k,m,q0,ih;

@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BDE398.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_NAME_oneline: formats a name as /type=value pairs, escaping unprintable bytes, into buf or a new buffer.
-   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDE398.c. */
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDE398.c.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"

@@ -8,7 +8,9 @@ typedef struct Ps2Rna {
     int outvol;     /* 0x30 */
 } Ps2Rna;
 
-/* The volume of an output. */
+/* The volume of an output.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_bsc.c fn_800454DC
 int func_0013EDA8(Ps2Rna *rna) {
     return rna->outvol;

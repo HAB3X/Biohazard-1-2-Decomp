@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > files > func_00135FA8_f2.c */
 /* CRI CVFS files: the sector length.
-   From a matched decomp.me scratch (decomp.me/scratch/DkuoU). */
+   From a matched decomp.me scratch (decomp.me/scratch/DkuoU).
+   Games: File 2 only. Versions: Japanese. */
 #define NULL	((void *)0)
 
 typedef int Sint32;
@@ -75,7 +76,9 @@ extern char f2_D_00224540[];
 void cvFsError(const char *msg);
 
 /* The sector length of the file's device. 0, after an error report, when the handle is NULL or the device has no such
-   function. */
+   function.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME DkuoU.c cvFsGetSctLen
 Sint32 cvFsGetSctLen(CVFS cvfs) {
     Sint32 val;

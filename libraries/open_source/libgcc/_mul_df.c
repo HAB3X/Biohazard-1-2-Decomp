@@ -3,7 +3,8 @@
 /* From Raidou's decomp (Megami-Decomps/raidou-decomp, used with the author's permission): src/shared/sdk/libgcc/_mul_df.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #define __pack_df __pack_d
 #define libgccDfInvalidResult __thenan_df
@@ -26,18 +27,32 @@ extern void sdfUnpackDouble(const double *x, fp_number_type_df *u);
 
 extern const fp_number_type_df libgccDfInvalidResult;
 
+/* Says whether an unpacked decimal number is "not a number" (the result of a sum with no answer, such as 0 divided
+   by 0).
+   Games: Both games.
+   Versions: Japanese. */
 static inline s32 dfIsNaN(const fp_number_type_df *number)  {
     return (u32)number->class < 2;
 }
 
+/* Says whether an unpacked decimal number is zero.
+   Games: Both games.
+   Versions: Japanese. */
 static inline s32 dfIsZero(const fp_number_type_df *number)  {
     return number->class == 2;
 }
 
+/* Says whether an unpacked decimal number is infinity.
+   Games: Both games.
+   Versions: Japanese. */
 static inline s32 dfIsInfinity(const fp_number_type_df *number)  {
     return number->class == 4;
 }
 
+/* Multiplies two unpacked double-precision numbers: handles the special cases, multiplies the digits, and adds the
+   exponents.
+   Games: Both games.
+   Versions: Japanese. */
 static inline const fp_number_type_df *dfMultiplyParts(fp_number_type_df *left,
                                                        fp_number_type_df *right,
                                                        fp_number_type_df *result)  {
@@ -141,6 +156,10 @@ f64 __pack_df(const fp_number_type_df *u);
 
 void sdfUnpackDouble(const double *x, fp_number_type_df *u);
 
+/* Multiplies two double-precision decimal numbers in software. The compiler calls it wherever the code multiplies
+   doubles.
+   Games: Both games.
+   Versions: Japanese. */
 // src: RAIDOU src/shared/sdk/libgcc/_mul_df.c dpmul
 f64 dpmul(f64 a, f64 b)  {
     fp_number_type_df left;

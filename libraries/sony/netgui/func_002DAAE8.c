@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #define dic_name D_006BA840
 #define D_005E7F50 gsd
 #define D_005E7F98 gqd
@@ -25,6 +26,10 @@ extern char D_005E7F98[];
 extern char func_002DAA00[];
 
 
+/* Sets up the service that lets the driver on the IOP call back into the game, and then waits on it. It is the body
+   of the library's worker thread.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: PES6 src/sdk/netcnfif/func_002DAAE8.c func_002DAAE8
 void func_002DAAE8(void) {
     sceSifInitRpc(0);

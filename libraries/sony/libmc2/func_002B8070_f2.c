@@ -24,7 +24,9 @@ extern int func_002BAA20(int, int *);
 
 extern int _sceMcCoreBlockErase(int, int);
 
-/* Unformats a card: forgets its cached state and erases every block. */
+/* Unformats a card: forgets its cached state and erases every block.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B8070.c _sceMcFatUnFormat
 int _sceMcFatUnFormat(int idx)  {
     int info[4];

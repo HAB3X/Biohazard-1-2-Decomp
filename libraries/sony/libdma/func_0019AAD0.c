@@ -22,6 +22,10 @@ extern void func_0019A4A8(DmaChan *);
 extern unsigned int func_0019A5A0(void *);
 
 
+/* Starts a plain DMA copy of one block of memory to a chip, after waiting for the channel's last copy to end. It
+   matches Sony's sceDmaSendN. In: `d`, the channel; `addr`, the block; `qwc`, its size in 16-byte units.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/func_0019AAD0.c func_0019AAD0
 void func_0019AAD0(DmaChan *d, void *addr, int qwc) {
     unsigned int a = func_0019A5A0(addr);

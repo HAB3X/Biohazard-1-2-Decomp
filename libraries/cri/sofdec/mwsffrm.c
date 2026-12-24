@@ -2,7 +2,8 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsffrm.c */
 /* CRI Sofdec player: frame information between the Sofdec library's form and the player's, and whether a frame is
    ready.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsffrm.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsffrm.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/mwply.h"
 #include "cri/sfh.h"
 #include "cri/sfmpv.h"
@@ -15,7 +16,9 @@ void mwl_convYccPlaneFromSFD(SfdPlanes *src, MwsfdPlanes *dst);
 int mwl_convBufFmtToSFD(unsigned int ptype);
 int mwl_convPtypeToSFD(unsigned int ptype);
 
-/* The player's number for a frame buffer format of the Sofdec library; the two are the same. */
+/* The player's number for a frame buffer format of the Sofdec library; the two are the same.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c mwl_convBufFmtFromSFD
 int mwl_convBufFmtFromSFD(unsigned int ptype) {
     int result;
@@ -37,7 +40,9 @@ int mwl_convBufFmtFromSFD(unsigned int ptype) {
     return result;
 }
 
-/* The player's number for a picture type of the Sofdec library; the two are the same. */
+/* The player's number for a picture type of the Sofdec library; the two are the same.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c mwl_convPtypeFromSFD
 int mwl_convPtypeFromSFD(unsigned int ptype) {
     int result;
@@ -63,7 +68,9 @@ int mwl_convPtypeFromSFD(unsigned int ptype) {
     return result;
 }
 
-/* Works out where the colour planes of a frame lie, in the player's form. */
+/* Works out where the colour planes of a frame lie, in the player's form.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c mwPlyCalcYccPlane
 void mwPlyCalcYccPlane(int a, int b, int c, MwsfdPlanes *out) {
     SfdPlanes planes;
@@ -77,7 +84,9 @@ typedef struct SfdFrmInfWords {
     void *width, *height, *x_mb, *y_mb, *picType, *time, *unit, *bufFmt, *buf, *errcnt, *rcvcnt, *concat_cnt;
 } SfdFrmInfWords;
 
-/* Turns the player's frame record into the Sofdec library's frame information. */
+/* Turns the player's frame record into the Sofdec library's frame information.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c mwl_convFrmInfToSFD
 void mwl_convFrmInfToSFD(MwsfdFrm *src, SfdFrmInfWords *dst) {
     int bufadr, buffmt, width, height, x_mb, y_mb, ptype;
@@ -103,7 +112,9 @@ void mwl_convFrmInfToSFD(MwsfdFrm *src, SfdFrmInfWords *dst) {
     dst->concat_cnt = (void *)src->concat_cnt;
 }
 
-/* The Sofdec library's number for a frame buffer format of the player; the two are the same. */
+/* The Sofdec library's number for a frame buffer format of the player; the two are the same.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c mwl_convBufFmtToSFD
 int mwl_convBufFmtToSFD(unsigned int ptype) {
     int result;
@@ -125,7 +136,9 @@ int mwl_convBufFmtToSFD(unsigned int ptype) {
     return result;
 }
 
-/* The Sofdec library's number for a picture type of the player; the two are the same. */
+/* The Sofdec library's number for a picture type of the player; the two are the same.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c mwl_convPtypeToSFD
 int mwl_convPtypeToSFD(unsigned int ptype) {
     int result;
@@ -151,7 +164,9 @@ int mwl_convPtypeToSFD(unsigned int ptype) {
     return result;
 }
 
-/* Puts the planes of a frame in the player's form: three addresses and three strides, the colour one twice. */
+/* Puts the planes of a frame in the player's form: three addresses and three strides, the colour one twice.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c mwl_convYccPlaneFromSFD
 void mwl_convYccPlaneFromSFD(SfdPlanes *src, MwsfdPlanes *dst) {
     dst->addr0 = src->base;
@@ -162,7 +177,9 @@ void mwl_convYccPlaneFromSFD(SfdPlanes *src, MwsfdPlanes *dst) {
     dst->stride2 = src->chromaStride;
 }
 
-/* 1 when the frame after the current one is decoded; 0 for a bad handle. */
+/* 1 when the frame after the current one is decoded; 0 for a bad handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c mwPlyIsNextFrmReady
 int mwPlyIsNextFrmReady(MwsfdPly *ply) {
     if (MWSFD_IsEnableHndl(ply) == 0) {
@@ -172,7 +189,9 @@ int mwPlyIsNextFrmReady(MwsfdPly *ply) {
     return SFD_IsNextFrmReady(mwPlyGetSfdHn(ply));
 }
 
-/* The number of frames from the movie's Sofdec header, -1 when it is not there. */
+/* The number of frames from the movie's Sofdec header, -1 when it is not there.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c mwply_GetMuxKind1
 int mwsffrm_AnalyTotalFrm(SfhHn *hdr) {
     int value;

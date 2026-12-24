@@ -21,6 +21,10 @@ extern struct reent_00124F80 { int _errno; };
 // src: SYPHON src/lib/libc/libc_124F60.c Newlib_LseekR
 int Newlib_LseekR(struct reent_00124F80* ptr, int fd, void* buf, unsigned int cnt) __asm__("_lseek_r");
 
+/* Moves the position in a file for the C library and stores the system's error number if it failed (newlib's
+   _lseek_r).
+   Games: Both games.
+   Versions: Japanese. */
 int Newlib_LseekR(struct reent_00124F80* ptr, int fd, void* buf, unsigned int cnt)  {
     int ret;
     D_0058805C = 0;
@@ -48,6 +52,9 @@ extern void Newlib_CleanupR(void);
 // src: SYPHON src/lib/libc/libc_124F60.c Newlib_Smakebuf
 void Newlib_Smakebuf(register FILE_X *fp) __asm__("__smakebuf");
 
+/* Gives a file its holding memory the first time it is read or written (newlib's __smakebuf).
+   Games: Both games.
+   Versions: Japanese. */
 void Newlib_Smakebuf(register FILE_X *fp)  {
   register unsigned int size, couldbetty;
   register void *p;

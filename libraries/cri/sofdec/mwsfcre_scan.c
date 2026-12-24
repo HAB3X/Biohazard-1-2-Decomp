@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsfcre_scan.c */
 /* CRI Sofdec player, creation: the stream joint it reads from, the picture user buffer and its memory blocks.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfcre.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfcre.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
@@ -32,7 +33,9 @@ void *MWSFD_Malloc(MwsfdPly *ply, int size);
 void mwsfcre_AllFree(MwsfdPly *ply);
 
 /* Tells the Sofdec handle which stream joint it reads from and where that joint's buffer is: the player's own ring,
-   a movie in memory, or the caller's joint. */
+   a movie in memory, or the caller's joint.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c MWSFCRE_SetSupplySj
 void MWSFCRE_SetSupplySj(MwsfdPly *ply) {
     SfdSj *sj = ply->sj;
@@ -72,7 +75,9 @@ void MWSFCRE_SetSupplySj(MwsfdPly *ply) {
 
 void mwsfcre_AttachPicUsrBuf(MwsfdPly *ply);
 
-/* Makes the caller's buffer the picture user buffer; with buf at 0 the player's own one is used again. */
+/* Makes the caller's buffer the picture user buffer; with buf at 0 the player's own one is used again.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwPlyAttachPicUsrBuf
 void mwPlyAttachPicUsrBuf(MwsfdPly *ply, char *buf, int size, int unit) {
     MwsfdPicUsrBuf *ub = &ply->attPicUsrBuf;
@@ -96,13 +101,17 @@ void mwPlyAttachPicUsrBuf(MwsfdPly *ply, char *buf, int size, int unit) {
     mwsfcre_AttachPicUsrBuf(ply);
 }
 
-/* Makes the ring stream joint over the player's input buffer. */
+/* Makes the ring stream joint over the player's input buffer.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_CreateSj
 SfdSj *mwsfcre_CreateSj(MwsfdPly *ply) {
     return SJRBF_Create(ply->inputBuf, ply->inputBufSize, ply->inputXSize);
 }
 
-/* Makes the caller's work area the one the player takes its memory from, with no blocks taken. */
+/* Makes the caller's work area the one the player takes its memory from, with no blocks taken.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_InitMemMng
 void mwsfcre_InitMemMng(MwsfdPly *ply, MwsfdCreInf *cprm) {
     MwsfdMemPool *pool = &ply->pool;
@@ -119,7 +128,9 @@ void mwsfcre_InitMemMng(MwsfdPly *ply, MwsfdCreInf *cprm) {
     }
 }
 
-/* Takes the effects' work area and, if in use, the buffer for additional information; -1 when there is no memory. */
+/* Takes the effects' work area and, if in use, the buffer for additional information; -1 when there is no memory.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_MallocCompoWork
 int mwsfcre_MallocCompoWork(MwsfdPly *ply) {
     MwsfdCreInf *cre = &ply->cre;
@@ -150,19 +161,25 @@ int mwsfcre_MallocCompoWork(MwsfdPly *ply) {
     return 0;
 }
 
-/* Counts a memory block in. */
+/* Counts a memory block in.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_IncMallocCnt
 int mwsfcre_IncMallocCnt(MwsfdPly *ply) {
     return ++ply->mallocCnt;
 }
 
-/* Counts a memory block out. */
+/* Counts a memory block out.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_DecMallocCnt
 int mwsfcre_DecMallocCnt(MwsfdPly *ply) {
     return --ply->mallocCnt;
 }
 
-/* How many memory blocks the player holds. */
+/* How many memory blocks the player holds.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_GetMallocCnt
 int mwsfcre_GetMallocCnt(MwsfdPly *ply) {
     return ply->mallocCnt;

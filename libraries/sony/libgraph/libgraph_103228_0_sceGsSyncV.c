@@ -30,6 +30,11 @@ extern void VSync(void);
 
 extern long VSync2(void);
 
+/* Waits for the TV to finish drawing the current picture (the vertical blank), which is the safe moment to swap
+   screens. The game calls it once a frame; this is what holds the game to the TV's speed. Out: for an interlaced
+   picture, which half (field) comes next, 0 or 1; otherwise 1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_103228.c sceGsSyncV
 int sceGsSyncV(int mode)  {
     GsInfo3710 *g = sceGsGetGParam();

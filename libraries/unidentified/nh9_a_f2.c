@@ -16,7 +16,9 @@ s32 sceSifCallRpc(u8 *client, s32 command, s32 mode, void *send, s32 sendSize, v
 void signal_semaphore_from_interrupt(void);
 
 /* Sends a state question to the sound processor and does not wait for the answer, which comes into the same buffer and
-   frees the semaphore. -9 when the call fails. */
+   frees the semaphore. -9 when the call fails.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: MVC2 src/nh9_a.c func_004238A0
 s32 SdrGetStateSend(s32 command, s32 arg) {
     WaitSema(D_00239F1C);

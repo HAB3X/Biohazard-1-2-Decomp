@@ -5,7 +5,9 @@
 
 void SVM_ExecSvrMain(void);
 
-/* Runs the server functions of the main group. */
+/* Runs the server functions of the main group.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_ply.c fn_12_2CD6C
 void func_0012B248(void) {
     SVM_ExecSvrMain();

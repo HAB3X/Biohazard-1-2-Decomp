@@ -2,13 +2,17 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > func_00C07CB8.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp).
    sceHTTPFreeHeaderList: frees a list of headers.
-   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00C07CB8.c. */
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00C07CB8.c.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00C07CB8 sceHTTPFreeHeaderList
 #define func_00C0B7D0 xfree
 #include "http/client_state.h"
 
+/* Frees a whole list of web headers, each with its name and value. In: `header`, the first one. Out: 0.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00C07CB8.c func_00C07CB8
 s32 sceHTTPFreeHeaderList(HttpHeader *header) {
     HttpHeader *next;

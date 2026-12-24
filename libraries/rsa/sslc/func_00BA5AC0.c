@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA5AC0.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    BN_sqr: squares a number, with a stack work area for the 4- and 8-word sizes. Derived from SSLeay / OpenSSL
-   (notice below). */
+   (notice below).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_sqr.c (BN_sqr).
  * licence: ssleay (see THIRD_PARTY.md) */

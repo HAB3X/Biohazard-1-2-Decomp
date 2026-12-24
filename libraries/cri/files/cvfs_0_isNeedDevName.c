@@ -1,10 +1,13 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > files > cvfs_0_isNeedDevName.c */
 /* CRI file system (CVFS): whether a device wants its name in the path.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cvfs.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cvfs.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_cvfs.h"
 
-/* 1 when the device takes file names with the device name in front. */
+/* 1 when the device takes file names with the device name in front.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c isNeedDevName
 int isNeedDevName(const char *devname) {
     CvFsVtbl *vtbl;

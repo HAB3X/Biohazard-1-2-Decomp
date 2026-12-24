@@ -2,7 +2,8 @@
 /* FILE 2 ONLY | libraries > cri > adx > adx_sjd_3_f2.c */
 /* CRI ADX stream decoder: its input, and what the data is like.
    From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission):
-   src/anniversary/cri/libadxe/adx_sjd.c. */
+   src/anniversary/cri/libadxe/adx_sjd.c.
+   Games: File 2 only. Versions: Japanese. */
 #define ADXB_GetBlkSmpl func_00124BA8
 #define ADXB_GetSfreq func_00124B30
 #define ADXB_SetAc3InSj func_00122B00
@@ -10,7 +11,9 @@
 #include "cri/adx_bahx.h"
 #include "cri/adx_bsc.h"
 
-/* Sets the stream joint the data comes from, also for the AHX and AC-3 parts. */
+/* Sets the stream joint the data comes from, also for the AHX and AC-3 parts.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_sjd.c ADXSJD_SetInSj
 void ADXSJD_SetInSj(ADXSJD sjd, SJ sj) {
     sjd->sji = sj;
@@ -18,13 +21,17 @@ void ADXSJD_SetInSj(ADXSJD sjd, SJ sj) {
     ADXB_SetAc3InSj(sjd->adxb, sj);
 }
 
-/* The sample rate of the data. */
+/* The sample rate of the data.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_sjd.c ADXSJD_GetSfreq
 Sint32 ADXSJD_GetSfreq(ADXSJD sjd) {
     return ADXB_GetSfreq(sjd->adxb);
 }
 
-/* How many samples of one channel a block holds. */
+/* How many samples of one channel a block holds.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_sjd.c ADXSJD_GetBlkSmpl
 Sint32 ADXSJD_GetBlkSmpl(ADXSJD sjd) {
     return ADXB_GetBlkSmpl(sjd->adxb);

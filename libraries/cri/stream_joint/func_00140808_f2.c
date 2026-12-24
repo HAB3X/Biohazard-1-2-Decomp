@@ -29,7 +29,9 @@ extern Sint32 sjrmt_sbuf[4];
 
 Sint32 DTX_CallUrpc(Sint32 fno, Sint32 *in, Sint32 nin, Sint32 *out, Sint32 nout);
 
-/* Has the IOP make a joint over the dtsize bytes at data, and returns its handle there. */
+/* Has the IOP make a joint over the dtsize bytes at data, and returns its handle there.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME 5zn1C.c SJMEM_CreateRmt
 SJ SJMEM_CreateRmt(Sint8 *data, Sint32 dtsize) {
     sjrmt_sbuf[0] = (Sint32)data;

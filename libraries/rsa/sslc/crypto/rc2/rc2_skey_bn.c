@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > rc2 > rc2_skey_bn.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rc2_skey_bn.c).
-   RC2_set_key: expands a key to 64 words with the effective key bits. */
+   RC2_set_key: expands a key to 64 words with the effective key bits.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* crypto/rc2/rc2_skey.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -89,7 +90,9 @@ const unsigned char key_table[256] = {
 extern unsigned char rc2_default_key[1];
 
 /* @bug: bits above 1024 are not capped, which indexes before the buffer, and a length of 0 reads the byte before it.
-   SSLeay caps the bits. */
+   SSLeay caps the bits.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rc2/rc2_skey_bn.c RC2_set_key
 void RC2_set_key(key, len, data, bits) RC2_KEY *key;
 int len;

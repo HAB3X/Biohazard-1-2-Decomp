@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttp_http_status_is_redirect.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c).
-   check_state: meant to say whether a response is a redirect to follow. */
+   check_state: meant to say whether a response is a redirect to follow.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include <ctype.h>
 #include <pthread.h>
@@ -11,7 +12,9 @@
 #include <unistd.h>
 #include "http/scehttp_2.h"
 
-/* Returns 1 if the response is a redirect to follow. */
+/* Returns 1 if the response is a redirect to follow.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c http_status_is_redirect
 int check_state(struct sceHTTPClient *conn) {
     int ret = 0;

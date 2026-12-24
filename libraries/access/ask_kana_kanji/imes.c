@@ -4,7 +4,8 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imes.c; MH1's names stay; where Outbreak's symbol lists use
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
-   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.". */
+   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #include "capcom/types_4.h"
 
 #define syn_match adjust_rank_midrange_class_pairs
@@ -59,7 +60,9 @@ int setu_match(int u, int t, u8 c, int pt, int kind);
 int syn_match();
 int josi_match();
 
-/* Starts the points of the clauses at pos: 10 for a prefix (word class 0x19), else 0. */
+/* Starts the points of the clauses at pos: 10 for a prefix (word class 0x19), else 0.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00248050
 void bs_prefix(int pos) {
     BS *b;
@@ -76,7 +79,9 @@ void bs_prefix(int pos) {
     }
 }
 
-/* Gives each clause that can follow clause b (at pos, before end) its points for standing after it. */
+/* Gives each clause that can follow clause b (at pos, before end) its points for standing after it.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x002480C0
 void bs_ctd(BS *b, int pos, int end) {
     BS *n;
@@ -104,7 +109,9 @@ void bs_ctd(BS *b, int pos, int end) {
     }
 }
 
-/* True when the clause's word is of class 0x28 or 0x29, which the points leave out. */
+/* True when the clause's word is of class 0x28 or 0x29, which the points leave out.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x00248180
 int ignore_syn(BS *b) {
     PW *pw;
@@ -117,7 +124,9 @@ int ignore_syn(BS *b) {
 }
 
 /* The points clause b gets when clause n (or nothing) comes after it, from the classes and endings of their words.
-   A following word of class 0x28 gives none. */
+   A following word of class 0x28 gives none.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 main/ime/ime_nm.c setu_point
 int setu_point(BS *b, BS *n) {
     int pt;
@@ -187,7 +196,9 @@ int setu_point(BS *b, BS *n) {
 }
 
 /* The rank of a clause that ends in a particle of class c (0xC1 to 0xFF) before a clause of class d: the points the pair
-   earns over base. */
+   earns over base.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 main/ime/ime_nm.c josi_match
 int josi_match(BS *b, int c, int d, int base) {
     PW *p;

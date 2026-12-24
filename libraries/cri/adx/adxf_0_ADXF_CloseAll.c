@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxf_0_ADXF_CloseAll.c */
 /* CRI ADXF: closing every file.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxf.h"
 #include "cri/adxstm.h"
 
@@ -32,7 +33,9 @@ struct AdxfHandle {
 
 extern AdxfHandle adxf_obj[ADXF_HANDLE_COUNT];
 
-/* Closes every open file. */
+/* Closes every open file.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_CloseAll
 void ADXF_CloseAll(void) {
     int i;

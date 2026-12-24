@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_enc_cipher_state.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_enc.c).
    ssl3_change_cipher_state: takes the new keys, MAC secret and IV for one direction from the key block (deriving the
-   export versions with MD5) and starts that cipher. */
+   export versions with MD5) and starts that cipher.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* ssl/s3_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > asn_alloc.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (asn_alloc.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (asn_alloc.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/asn_alloc.c
 /* This overlay's C already defines these under their address names. */
@@ -18,7 +19,9 @@
 /* The method table of the allocating stream. */
 extern AsnOutStreamVtbl asn_alloc_asn_alloc_stream_vtable;
 
-/* As ASN_EncodeToStream/X, but the stream is built here: an AsnAllocStream that writes into out. */
+/* As ASN_EncodeToStream/X, but the stream is built here: an AsnAllocStream that writes into out.
+   Games: File 2 only.
+   Versions: Japanese. */
 int ASN_EncodeAlloc(AsnTemplateEntry *e, unsigned int flags, void *values, ITEM *out)
 {
     AsnAllocStream stream;
@@ -40,7 +43,9 @@ int ASN_EncodeAlloc(AsnTemplateEntry *e, unsigned int flags, void *values, ITEM 
     return status;
 }
 
-/* As ASN_EncodeAlloc, but the name of the field that failed is returned in *extraOut. */
+/* As ASN_EncodeAlloc, but the name of the field that failed is returned in *extraOut.
+   Games: File 2 only.
+   Versions: Japanese. */
 int ASN_EncodeAllocX(AsnTemplateEntry *e, unsigned int flags, void *values, ITEM *out,
                      char **extraOut)
 {
@@ -59,7 +64,9 @@ int ASN_EncodeAllocX(AsnTemplateEntry *e, unsigned int flags, void *values, ITEM
     return status;
 }
 
-/* Sets up a stream that puts what is written to it in out. */
+/* Sets up a stream that puts what is written to it in out.
+   Games: File 2 only.
+   Versions: Japanese. */
 void ASN_AllocStreamConstructor(AsnAllocStream *ctx, ITEM *out)
 {
     ctx->out = out;
@@ -68,7 +75,9 @@ void ASN_AllocStreamConstructor(AsnAllocStream *ctx, ITEM *out)
     ctx->base.vtbl = &asn_alloc_asn_alloc_stream_vtable;
 }
 
-/* Allocates out and copies the data there; BER_ERR_DATA on a second write, since the whole encoding comes in one. */
+/* Allocates out and copies the data there; BER_ERR_DATA on a second write, since the whole encoding comes in one.
+   Games: File 2 only.
+   Versions: Japanese. */
 int ASN_AllocStreamWrite(AsnAllocStream *ctx, void *data, unsigned int len)
 {
     void *p;

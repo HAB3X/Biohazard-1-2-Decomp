@@ -5,7 +5,9 @@
 /* "ADXENC.DLL Ver.1.08 Jul 28 2003" in Outbreak; the symbol is named after DW4's text. */
 extern const char text_ADXENC_DLL_Ver_1_09_Oct_6_2004[];
 
-/* The encoder's version text. */
+/* The encoder's version text.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_GetVerStr
 const char *ADXSJE_GetVerStr(void) {
     return text_ADXENC_DLL_Ver_1_09_Oct_6_2004;

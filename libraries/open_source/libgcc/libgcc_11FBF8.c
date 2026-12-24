@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "libgcc/types_7.h"
 
@@ -16,6 +17,10 @@ typedef union { float value; unsigned int word; } ieee_float_shape_type;
 // src: SYPHON src/lib/libgcc/libgcc_11FBF8.c Math_CosKernel
 float Math_CosKernel(float x, float y) __asm__("__kernel_cosf");
 
+/* Works out the cosine of a small angle (within an eighth of a turn) with a short polynomial. newlib's
+   __kernel_cosf.
+   Games: Both games.
+   Versions: Japanese. */
 float Math_CosKernel(float x, float y)  {
 	const float
 	one =  1.0000000000e+00,
@@ -54,6 +59,9 @@ float Math_CosKernel(float x, float y)  {
 // src: SYPHON src/lib/libgcc/libgcc_11FBF8.c Math_SinKernel
 float Math_SinKernel(float x, float y, int iy) __asm__("__kernel_sinf");
 
+/* Works out the sine of a small angle (within an eighth of a turn) with a short polynomial. newlib's __kernel_sinf.
+   Games: Both games.
+   Versions: Japanese. */
 float Math_SinKernel(float x, float y, int iy)  {
 	const float
 half =  5.0000000000e-01,

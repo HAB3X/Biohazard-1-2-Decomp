@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpauth.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpauth.c).
    HTTP authentication helpers: the Digest key and response hashes (RFC 2617), the challenge and vector lists, realm
-   parsing and freeing. */
+   parsing and freeing.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
 #define MD5Init md5Init
@@ -15,7 +16,9 @@
 #include "http/httpmd5.h"
 #include "http/scebase64.h"
 
-/* Writes 16 bytes as 32 lowercase hex digits, without a NUL. */
+/* Writes 16 bytes as 32 lowercase hex digits, without a NUL.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c http_hex32
 void cvthex(const unsigned char *in, char *out) {
     unsigned int i;
@@ -38,6 +41,11 @@ extern const char *digestMethod[8];
    (algorithm 2) MD5(HA1 ":" nonce ":" cnonce), hashing the binary HA1. */
 extern char D_0071A730[];
 
+/* Works out the first half of a "digest" login answer: the MD5 fingerprint of the user name, the site's realm and
+   the password, written as 32 hexadecimal characters. Digest login proves the password to the server without sending
+   it. Out: 0, or -1 when something is missing.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c digest_ha1
 int digest_skey(struct sceHTTPDigest *au, char *out) {
     MD5_CTX ctx;
@@ -85,7 +93,9 @@ int digest_skey(struct sceHTTPDigest *au, char *out) {
     return 0;
 }
 
-/* Writes the MD5 of data in hex. */
+/* Writes the MD5 of data in hex.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c http_md5_hex
 int digest_entity(const void *data, unsigned int len, char *out) {
     MD5_CTX ctx;
@@ -112,6 +122,11 @@ extern char D_0071A7B8[];
 
 extern char D_0071A7C0[];
 
+/* Works out the final answer of a digest login: the MD5 fingerprint of the first half, the server's one-time value
+   (nonce), the request counter and the second half. In: `au`, the login details; `ha1`, `ha2`, the two halves;
+   `out`, where to write the 32 characters. Out: 0, or -1 when something is missing.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c digest_response
 int digest_response(struct sceHTTPDigest *au, char *ha1, char *ha2, char *out, int flags) {
     MD5_CTX ctx;
@@ -179,7 +194,9 @@ int digest_response(struct sceHTTPDigest *au, char *ha1, char *ha2, char *out, i
     return 0;
 }
 
-/* Copies auth into a new node appended to list. Returns the node, or 0. */
+/* Copies auth into a new node appended to list. Returns the node, or 0.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c http_append_auth
 struct sceHTTPAuthList *addlist(struct sceHTTPAuthList *list, const struct sceHTTPAuth *data) {
     struct sceHTTPAuthList *n;
@@ -200,7 +217,9 @@ struct sceHTTPAuthList *addlist(struct sceHTTPAuthList *list, const struct sceHT
 }
 
 /* Appends item to a NULL-terminated array, growing it to the next power of
-   two. Returns the array, or 0. */
+   two. Returns the array, or 0.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c http_ptr_array_add
 void **addvec(void **list, void *item) {
     void **p;
@@ -246,6 +265,10 @@ void http_free_auth_data(void *data);
 /* Parses realm="..." at str into a new string in *out. Returns 0, or -1. */
 extern char D_0071A7C8[];
 
+/* Picks the realm (the name of the protected area, shown in a login prompt) out of the server's request for a login.
+   Out through `out`: a copy of the realm. Returns 0, or -1 when the text is badly formed.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c http_parse_realm
 int http_parse_realm(char *str, char **out) {
     char *end;
@@ -337,7 +360,9 @@ extern char D_0071A820[];
 
 extern char D_0071A828[];
 
-/* The last c in s..e, or 0. */
+/* The last c in s..e, or 0.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c http_rfind
 static __inline__ char *http_rfind(char *s, char *e, int c) {
     for (; e >= s; e--) {
@@ -349,7 +374,9 @@ static __inline__ char *http_rfind(char *s, char *e, int c) {
 }
 
 /* Parses the parameters of a Digest challenge (realm, nonce, opaque, stale, algorithm, qop, domain); only the first
-   occurrence of each counts, unknown ones are skipped. Returns 0, or -1 freeing what was copied. */
+   occurrence of each counts, unknown ones are skipped. Returns 0, or -1 freeing what was copied.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c http_parse_digest_body (with the PS2 library's order of the first zeroings)
 int parse(char *p, char **realm_out, char **nonce_out, char **opaque_out, void ***domain_out, int *stale_out,
           int *algorithm_out, int *qop_out) {
@@ -584,7 +611,9 @@ extern char D_0071A840[];
 extern char D_0071A848[];
 extern char D_0071A850[];
 
-/* The value of a lowercase hex digit, -1 if c is not one. */
+/* The value of a lowercase hex digit, -1 if c is not one.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 static __inline__ int http_hexval(unsigned char c) {
     if (c >= '0' && c <= '9') {
         return c - '0';
@@ -597,7 +626,9 @@ static __inline__ int http_hexval(unsigned char c) {
 
 
 /* Parses the parameters of an Authentication-Info header (nextnonce, cnonce, rspauth, qop, nc). Returns 0, or -1
-   freeing what was copied. */
+   freeing what was copied.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c http_parse_authinfo_value
 int parsei(char *p, char **nextnonce_out, char **rspauth_out, char **cnonce_out, int *nc_out, int *qop_out) {
     char *q, *semi, *t;
@@ -753,6 +784,9 @@ fail:
     return -1;
 }
 
+/* Frees a list of login requests received from a server, with every text each one holds. Out: 0.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c sceHTTPFreeAuthList
 int sceHTTPFreeAuthList(struct sceHTTPAuthList *node) {
     struct sceHTTPAuthList *next;
@@ -777,7 +811,9 @@ int sceHTTPFreeAuthList(struct sceHTTPAuthList *node) {
     return 0;
 }
 
-/* Frees an auth info; returns -1 if p is NULL. */
+/* Frees an auth info; returns -1 if p is NULL.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c sceHTTPFreeAuthInfo
 int sceHTTPFreeAuthInfo(struct sceHTTPAuthInfo *p) {
     if (p == 0) {

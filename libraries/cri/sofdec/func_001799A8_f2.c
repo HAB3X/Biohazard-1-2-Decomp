@@ -32,7 +32,9 @@ typedef struct {
 
 typedef SfhObj *Sfh;
 
-/* Copies the time stamp of a stream out with an ending zero byte. 0 when the header has no such stream. */
+/* Copies the time stamp of a stream out with an ending zero byte. 0 when the header has no such stream.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME qDzlI.c SFH_AnlyElemTimStmp
 Bool SFH_AnlyElemTimStmp(Sfh sfh, Uint8 stream_id, SfhTimestamp* timstmp) {
     SFD_STREAM_HEADER* stream_hdr = getElemInfPtr(sfh, stream_id);

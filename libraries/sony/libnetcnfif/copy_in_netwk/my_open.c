@@ -15,6 +15,12 @@ extern int sceMc2GetDir(int, int, int, int, int *, int *);
 extern void delete_mc2_socket(void);
 
 extern char D_005FE160[];
+
+/* The "open a file" step the network settings library uses for memory cards: connects to the card in the named slot,
+   checks it is there, looks the file up and reports its size through `out`. Out: 0 or above when found, -1 on
+   failure.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002BC960.c my_open
 int my_open(const char *name, int a1, int a2, int a3, int *out) {
     int buf[16];

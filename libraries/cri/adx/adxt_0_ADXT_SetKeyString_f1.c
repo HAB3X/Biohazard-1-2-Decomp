@@ -4,13 +4,16 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: File 1 only. Versions: Japanese. */
 
 #include "cri/adxrna.h"
 
 extern char E02080860_ADXT_SetKeyString_parameter_error[];
 
-/* Sets the key text of the handle's stream. */
+/* Sets the key text of the handle's stream.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetKeyString
 void ADXT_SetKeyString(AdxtObj *adxt, char *str)  {
     if (adxt == 0) {

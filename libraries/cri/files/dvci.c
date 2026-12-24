@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > files > dvci.c */
 /* CRI disc file system (DVCI): the device "files on the CD or DVD": its file table, settings and state calls.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/dvci.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/dvci.c.
+   Games: Both games. Versions: Japanese. */
 #define dvci_dir_table dvg_flist_tbl
 #define dvci_files dvg_ci_obj
 #define dvci_option dvg_ci_dbg_out_lv
@@ -61,7 +62,9 @@ extern int dvci_option;
 char dvci_root_dir[264] = {0};
 int dvci_get_fstate(const char *name, sceCdlFILE *fp);
 
-/* The device's function table for cvFsAddDev; also sets the root directory to the disc's. */
+/* The device's function table for cvFsAddDev; also sets the root directory to the disc's.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiGetInterface
 CvFsVtbl *dvCiGetInterface(void) {
     dvci_build;
@@ -69,7 +72,9 @@ CvFsVtbl *dvCiGetInterface(void) {
     return &dvci_vtbl;
 }
 
-/* Hands a message to the registered error function. */
+/* Hands a message to the registered error function.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvci_call_errfn
 void dvci_call_errfn(void *detail, const char *message) {
     if (dvci_err_func != 0) {
@@ -77,7 +82,9 @@ void dvci_call_errfn(void *detail, const char *message) {
     }
 }
 
-/* Finds a file on the chosen layer of the disc, noted in the read history before and after. */
+/* Finds a file on the chosen layer of the disc, noted in the read history before and after.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiCdSearchFile
 int dvCiCdSearchFile(sceCdlFILE *fp, const char *name) {
     int result;
@@ -87,7 +94,9 @@ int dvCiCdSearchFile(sceCdlFILE *fp, const char *name) {
     return result;
 }
 
-/* 1 while a file is being read. */
+/* 1 while a file is being read.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvci_is_exec_hn
 int dvci_is_exec_hn(void) {
     int i;
@@ -101,7 +110,9 @@ int dvci_is_exec_hn(void) {
 
 void dvCiExecHndl(DvCiFile *h);
 
-/* One server step of every open file, unless another one is running. */
+/* One server step of every open file, unless another one is running.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiExecServer
 void dvCiExecServer(void) {
     int i;
@@ -115,14 +126,18 @@ void dvCiExecServer(void) {
     }
 }
 
-/* Registers the error function and its argument. */
+/* Registers the error function and its argument.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiEntryErrFunc
 void dvCiEntryErrFunc(void (*callback)(void *context, const char *message, void *detail), void *context) {
     dvci_err_func = callback;
     dvci_err_obj = context;
 }
 
-/* Puts a path in the disc's form: capitals, and backslashes for slashes. */
+/* Puts a path in the disc's form: capitals, and backslashes for slashes.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvci_to_large_to_yen
 void dvci_to_large_to_yen(char *path) {
     unsigned int len;
@@ -140,7 +155,9 @@ void dvci_to_large_to_yen(char *path) {
 
 extern char D_0021E868[];
 
-/* A file's state; 0 without a handle. */
+/* A file's state; 0 without a handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiGetStat
 int dvCiGetStat(DvCiFile *h) {
     if (h == 0) {
@@ -150,13 +167,17 @@ int dvCiGetStat(DvCiFile *h) {
     return h->state;
 }
 
-/* The sector length, always 2048 bytes. */
+/* The sector length, always 2048 bytes.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiGetSctLen
 int dvCiGetSctLen(void) {
     return 0x800;
 }
 
-/* How many bytes a finished read brought, 0 in any other state. */
+/* How many bytes a finished read brought, 0 in any other state.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiGetNumTr
 int dvCiGetNumTr(DvCiFile *h) {
     if (h == 0) {
@@ -169,13 +190,17 @@ int dvCiGetNumTr(DvCiFile *h) {
     return 0;
 }
 
-/* The level of debug output. */
+/* The level of debug output.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiGetOutputDebugLevel
 int dvCiGetOutputDebugLevel(void) {
     return dvci_option;
 }
 
-/* Chooses the disc layer (0 or 1) that files are looked up on; any other number means 0. */
+/* Chooses the disc layer (0 or 1) that files are looked up on; any other number counts as 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiSetDvdLayer
 void dvCiSetDvdLayer(unsigned int layer) {
     dvci_layer = layer;
@@ -184,7 +209,9 @@ void dvCiSetDvdLayer(unsigned int layer) {
     }
 }
 
-/* The disc layer that files are looked up on. */
+/* The disc layer that files are looked up on.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiGetDvdLayer
 int dvCiGetDvdLayer(void) {
     return dvci_layer;
@@ -192,7 +219,9 @@ int dvCiGetDvdLayer(void) {
 
 int dvci_getfilesize32(const char *fname);
 
-/* The upper 32 bits of how many bytes have arrived. */
+/* The upper 32 bits of how many bytes have arrived.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvci_getnumtr_upper
 int dvci_getnumtr_upper(h)
     DvCiFile *h;
@@ -200,7 +229,9 @@ int dvci_getnumtr_upper(h)
     return (long)h->done * 2048 >> 32;
 }
 
-/* The lower 32 bits of how many bytes have arrived. */
+/* The lower 32 bits of how many bytes have arrived.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvci_getnumtr_lower
 int dvci_getnumtr_lower(h)
     DvCiFile *h;
@@ -208,7 +239,9 @@ int dvci_getnumtr_lower(h)
     return ((long long)h->done << 11) & 0xFFFFFFFF;
 }
 
-/* The upper 32 bits of a file's size: always 0. */
+/* The upper 32 bits of a file's size: always 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvci_filesize_upper
 int dvci_filesize_upper(fname)
     const char *fname;
@@ -216,7 +249,9 @@ int dvci_filesize_upper(fname)
     return 0;
 }
 
-/* The lower 32 bits of a file's size. */
+/* The lower 32 bits of a file's size.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvci_filesize_lower
 int dvci_filesize_lower(fname)
     const char *fname;
@@ -225,7 +260,9 @@ int dvci_filesize_lower(fname)
 }
 
 /* The device's extra calls (CVFS_OPT_*): 64-bit transfer counts and file sizes in halves, and 1 for "knows 64
-   bits". obj is the open file or the file name, by the call. */
+   bits". obj is the open file or the file name, by the call.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiOptFn1
 int dvCiOptFn1(void *obj, int code) {
     /* match: the four calls pass nothing (obj is still in the argument register); with obj written out it is first
@@ -260,7 +297,9 @@ int dvCiOptFn1(void *obj, int code) {
 extern char D_0021E8F0[];
 extern char D_0021E8F8[];
 
-/* Makes the disc path of a file name: root directory, capitals, backslashes and the version ";1" at the end. */
+/* Makes the disc path of a file name: root directory, capitals, backslashes and the version ";1" at the end.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvci_conv_fname
 void dvci_conv_fname(const char *name, char *path) {
     char c;
@@ -276,7 +315,9 @@ void dvci_conv_fname(const char *name, char *path) {
     dvci_to_large_to_yen(path);
 }
 
-/* A character in the form names are compared in: capitals, and slashes for backslashes. */
+/* A character in the form names are compared in: capitals, and slashes for backslashes.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvci_conv_cmp
 char dvci_conv_cmp(char c) {
     char upper;
@@ -287,7 +328,9 @@ char dvci_conv_cmp(char c) {
     return ((c ^ 0x5C) != 0) ? upper : 0x2F;
 }
 
-/* 0 when two characters of a file name count as the same, otherwise -1. */
+/* 0 when two characters of a file name count as the same, otherwise -1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvci_charicmp
 int dvci_charicmp(char a, char b) {
     int ca;
@@ -295,7 +338,9 @@ int dvci_charicmp(char a, char b) {
     return ((ca ^ dvci_conv_cmp(b)) != 0) ? -1 : 0;
 }
 
-/* 0 when two file names count as the same, otherwise -1. */
+/* 0 when two file names count as the same, otherwise -1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvci_stricmp
 int dvci_stricmp(const char *a, const char *b) {
     int len;
@@ -313,7 +358,9 @@ int dvci_stricmp(const char *a, const char *b) {
 }
 
 /* Splits a text of file names, one a line, into the file cache: up to n names in the disc's form, behind room for n
-   places and sizes. Returns how many names it took. */
+   places and sizes. Returns how many names it took.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvci_analysis_flist
 int dvci_analysis_flist(char *buf, char *list, int listlen, int n, int nameLen) {
     int i;
@@ -368,7 +415,9 @@ void dvci_init_flist(void);
 int search_fstate(DvCiFileLoc *files, int n);
 
 /* Builds the file cache in buf from a text of file names (listlen bytes) and looks every file up on the disc;
-   returns how many bytes of buf are in use, 0 on an error. */
+   returns how many bytes of buf are in use, 0 on an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiSetFcache
 int dvCiSetFcache(char *list, int listlen, char *buf, unsigned int size, int nameLen) {
     int n;
@@ -401,7 +450,9 @@ int dvCiSetFcache(char *list, int listlen, char *buf, unsigned int size, int nam
     return size / (nameLen + 9) * 8 + found * (nameLen + 1);
 }
 
-/* 1 when the file is found, in the cache or on the disc. */
+/* 1 when the file is found, in the cache or on the disc.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiIsExistFcache
 int dvCiIsExistFcache(const char *name) {
     sceCdlFILE fp;
@@ -409,7 +460,9 @@ int dvCiIsExistFcache(const char *name) {
     return fp.lsn != 0;
 }
 
-/* Sets how the disc is read: tries, spindle control, data pattern, and the mode of the read calls. */
+/* Sets how the disc is read: tries, spindle control, data pattern, and the mode of the read calls.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiSetRdMode
 void dvCiSetRdMode(int trycount, int spindlctrl, int datapattern, int mode) {
     dvci_rdmode.trycount = trycount;
@@ -418,13 +471,17 @@ void dvCiSetRdMode(int trycount, int spindlctrl, int datapattern, int mode) {
     dvci_rd_sync = mode;
 }
 
-/* The root directory put in front of file names. */
+/* The root directory put in front of file names.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiGetRootDir
 char *dvCiGetRootDir(void) {
     return dvci_root_dir;
 }
 
-/* Asks the read server to move the disc's head to a sector. */
+/* Asks the read server to move the disc's head to a sector.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/dvci.c dvCiSetSeekPos
 int dvCiSetSeekPos(int lsn) {
     return SRD_SetDvdSeekPos(lsn);

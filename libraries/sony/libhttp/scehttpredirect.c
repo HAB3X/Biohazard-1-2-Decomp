@@ -1,14 +1,19 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpredirect.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpredirect.c). HTTP redirection: the Location headers of a response
-   and the redirection option of a connection. */
+   and the redirection option of a connection.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "http/scehttp_2.h"
 
 /* Enables redirection (up to count times) through option 3, or 4 if flag
    is set. */
-/* Returns a NULL-terminated array with copies of the values of the
-   "Location" headers (case-insensitive) of the response. */
+/* Points a connection at a new address after the server answered "this page has moved". In: `uri`, the new address;
+   `flag`, set when it is a proxy's address. Out: 0, or -1.
+   Detail: Returns a NULL-terminated array with copies of the values of the "Location" headers (case-insensitive) of
+   the response.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttpredirect.c sceHTTPSetRedirection
 #line 59
 

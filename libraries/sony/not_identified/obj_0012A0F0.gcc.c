@@ -18,7 +18,9 @@ int func_001265F0(void *fp);
 int func_0010E3E0(int incr);
 void *func_0012A970(void *reent, const char *name, const char *mode);
 
-/* Flushes a file that is open for writing and line-buffered (flags 8 and 1). */
+/* Flushes a file that is open for writing and line-buffered (flags 8 and 1).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0012A0F0.gcc.c func_0012A6F0
 int func_0012A6F0(char *fp) {
     if ((*(unsigned short *)(fp + 12) & 9) == 9) {
@@ -27,7 +29,9 @@ int func_0012A6F0(char *fp) {
     return 0;
 }
 
-/* Moves the end of the heap; an error also goes into the caller's reent structure, which starts with its errno. */
+/* Moves the end of the heap; an error also goes into the caller's reent structure, which starts with its errno.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0012A0F0.gcc.c func_0012A8A8
 int func_0012A8A8(int *reent, int incr) {
     int ret;
@@ -40,7 +44,9 @@ int func_0012A8A8(int *reent, int incr) {
     return ret;
 }
 
-/* Opens a file. */
+/* Opens a file.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0012A0F0.gcc.c func_0012AB80
 void *func_0012AB80(const char *name, const char *mode) {
     return func_0012A970(D_0026DDC4, name, mode);

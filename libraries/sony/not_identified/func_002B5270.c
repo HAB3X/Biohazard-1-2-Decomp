@@ -16,6 +16,10 @@ extern void func_002BC7E8(void);
 extern unsigned int strlen(const char *);
 extern void Libc_Strcpy__as_strcpy(char *, char *);
 
+/* Starts memory card job 14, which takes a file or folder name and one value, and returns at once. What the job does
+   is not known. Out: 0 when started, or an error code (the name must be under 128 characters).
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5270.c func_002B5270
 int func_002B5270(int a, char *name, int c) {
     char tmp[0x200];

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > rcom_extra_r8e_f2.c */
 /* insdnas: functions of the RSA RCOM library that the library list does not link. The bodies are the library's own;
-   the #defines below stand for this overlay's names. */
+   the #defines below stand for this overlay's names.
+   Games: File 2 only. Versions: Japanese. */
 
 #define T_free func_006C8E58
 
@@ -10,7 +11,9 @@
 
 // src: OPENBN ref/rcom-1.1.0 CMP_realloc
 /* Grows x->value to newAllocated words, copying the contents and wiping and freeing the old buffer.
- * 0x100 when the allocation fails. */
+ * 0x100 when the allocation fails.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_realloc(int newAllocated, CMPInt *x)
 {
     unsigned long *p;
@@ -46,7 +49,9 @@ int CMP_realloc(int newAllocated, CMPInt *x)
 }
 
 // src: OPENBN ref/rcom-1.1.0 CMP_reallocNoCopy
-/* As CMP_realloc without keeping the contents: x->length becomes 0. */
+/* As CMP_realloc without keeping the contents: x->length becomes 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_reallocNoCopy(int newAllocated, CMPInt *x)
 {
     unsigned long *p;

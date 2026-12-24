@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpdate_http_parse_weekday.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpdate.c).
-   wkday: the day number of an abbreviated weekday name. */
+   wkday: the day number of an abbreviated weekday name.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include <ctype.h>
 #include <stdio.h>
@@ -10,7 +11,9 @@
 
 /* clang-format on */
 
-/* Returns 0..6 for an abbreviated weekday name (Sun = 0), -1 if none. */
+/* Returns 0..6 for an abbreviated weekday name (Sun = 0), -1 if none.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttpdate.c http_parse_weekday
 int wkday(const char *str) {
     switch (str[0]) {

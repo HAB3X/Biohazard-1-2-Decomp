@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnalyHdrComment_f1.c */
 /* CRI Sofdec movies: the comment in a movie header.
-   From a matched decomp.me scratch (decomp.me/scratch/gSKzg). */
+   From a matched decomp.me scratch (decomp.me/scratch/gSKzg).
+   Games: File 1 only. Versions: Japanese. */
 #define TRUE	(1)
 
 typedef unsigned char Uint8;
@@ -63,7 +64,9 @@ typedef struct {
     Sint32 sfm_version;
 } SfhObj;
 
-/* Copies the header's comment out with an ending zero byte. 0 when the header is not one this version reads. */
+/* Copies the header's comment out with an ending zero byte. 0 when the header is not one this version reads.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME gSKzg.c SFH_AnalyHdrComment
 Bool SFH_AnalyHdrComment(SfhObj* sfh, SfhComment* comment) {
     Bool is_ok;

@@ -7,7 +7,9 @@
 
 int func_00145DA8(int dev, void *dst, int cluster);
 
-/* Reads a cluster of the card in port dev, through the cache. The callers pass a count of 1, which is not used. */
+/* Reads a cluster of the card in port dev, through the cache. The callers pass a count of 1, which is not used.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00145A80.gcc.c func_00145E38
 int func_00145E38(int dev, void *dst, int cluster, int count) {
     return func_00145DA8(dev, dst, cluster);

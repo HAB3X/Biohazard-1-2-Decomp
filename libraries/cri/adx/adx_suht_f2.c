@@ -2,7 +2,8 @@
 /* FILE 2 ONLY | libraries > cri > adx > adx_suht_f2.c */
 /* CRI ADX on the PS2: setting up files on the host PC.
    From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission):
-   src/anniversary/cri/libadxe/adx_suht.c. */
+   src/anniversary/cri/libadxe/adx_suht.c.
+   Games: File 2 only. Versions: Japanese. */
 #include "cri/cri_cvfs_2.h"
 #include "cri/htci_2.h"
 #include "cri/htci_sub.h"
@@ -14,7 +15,9 @@ void adxps2_err_host(void* obj, int ecode);
 void ADXPS2_SetupHostFs(ADXPS2_SPRM_HOST* sprmh) __asm__("ADXPS2_SetupHstFs");
 
 /* Adds the host PC as device "HST", makes it the default one, and sets its open mode, root folder, 64-bit sizes and
-   lock from sprmh, or the plain settings when that is 0. */
+   lock from sprmh, or the plain settings when that is 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_suht.c ADXPS2_SetupHostFs
 void ADXPS2_SetupHostFs(ADXPS2_SPRM_HOST* sprmh) {
     cvFsEntryErrFunc(adxps2_err_host, 0);

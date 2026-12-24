@@ -10,7 +10,9 @@ float cosf(float arg);
 #define PI 3.14159265f
 #define PI_2 (PI * 2)
 
-/* Works out the two prediction coefficients, as 4.12 fixed point, from the high-pass frequency and the sample rate. */
+/* Works out the two prediction coefficients, as 4.12 fixed point, from the high-pass frequency and the sample rate.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DECOMPME 80FgB.c ADX_GetCoefficient
 void ADX_GetCoefficient(int highpass_frequency, int sample_rate, short *coef1_ptr, short *coef2_ptr) {
     float f21, f20;

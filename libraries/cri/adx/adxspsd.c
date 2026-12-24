@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxspsd.c */
 /* CRI ADX decoder: SPSD files, reading their header and their 16-bit samples.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxspsd.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxspsd.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 #include "cri/string_2.h"
 
@@ -19,7 +20,9 @@ typedef struct AdxbSpsdHeader {
 extern char D_0021B838[];
 
 /* The header's values in ADX_DecodeInfo's form, plus the sample format; returns 0. The sizes the switch finds for
-   8-bit and 4-bit samples are written over at the end: every file is taken as 16-bit. */
+   8-bit and 4-bit samples are written over at the end: every file is taken as 16-bit.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxspsd.c ADX_DecodeInfoSpsd
 int ADX_DecodeInfoSpsd(AdxbSpsdHeader *hdr, int size, short *hdrlen, signed char *type, signed char *bits,
                        signed char *blklen, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl,
@@ -65,7 +68,9 @@ int ADX_DecodeInfoSpsd(AdxbSpsdHeader *hdr, int size, short *hdrlen, signed char
     return 0;
 }
 
-/* One decode step of 16-bit samples: copies them, those of two channels to their own buffers. */
+/* One decode step of 16-bit samples: copies them, those of two channels to their own buffers.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxspsd.c ADXB_ExecOneSpsd
 void ADXB_ExecOneSpsd(AdxbObj *obj) {
     AdxDecPara *buf;
@@ -110,7 +115,9 @@ void ADXB_ExecOneSpsd(AdxbObj *obj) {
     }
 }
 
-/* 1 when the data starts as an SPSD file does. */
+/* 1 when the data starts as an SPSD file does.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxspsd.c ADXB_CheckSpsd
 int ADXB_CheckSpsd(unsigned char *hdr) {
     return memcmp(hdr, D_0021B838 /* "SPSD" */, 4) == 0;

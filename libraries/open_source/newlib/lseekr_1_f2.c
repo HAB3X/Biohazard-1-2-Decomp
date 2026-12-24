@@ -3,7 +3,8 @@
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/libc/lseekr.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: File 2 only. Versions: Japanese. */
 
 #define lseek func_001149D8
 #include "libc/newlib.h"
@@ -15,7 +16,9 @@ typedef long off_t;
 
 extern off_t lseek(int fd, off_t pos, int whence);
 
-/* Moves a file's position for newlib and stores the error code, if any, in its reentrancy data. */
+/* Moves a file's position for newlib and stores the error code, if any, in its reentrancy data.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/libc/lseekr.c _lseek_r
 off_t _lseek_r(struct _reent *ptr, int fd, off_t pos, int whence)  {
 	off_t ret;

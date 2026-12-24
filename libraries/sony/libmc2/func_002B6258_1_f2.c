@@ -21,7 +21,9 @@ extern int sceMc2MkdirAsync(int a, int b, int c, int d);
 extern int func_00181710(int a, int b, int c, int d);
 extern int sceMc2GetDirAsync(int a, int b, int c, int d);
 
-/* Runs sceMc2GetInfoAsync and waits for its result. */
+/* Runs sceMc2GetInfoAsync and waits for its result.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int sceMc2GetInfo(int a, int b, int c, int d)  {
     int r = sceMc2GetInfoAsync(a, b, c, d);
@@ -31,7 +33,9 @@ int sceMc2GetInfo(int a, int b, int c, int d)  {
     return r;
 }
 
-/* sceMc2Format: runs sceMc2FormatAsync and waits for its result. */
+/* sceMc2Format: runs sceMc2FormatAsync and waits for its result.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int func_00181E68(int a, int b, int c, int d)  {
     int r = sceMc2FormatAsync(a, b, c, d);
@@ -41,7 +45,9 @@ int func_00181E68(int a, int b, int c, int d)  {
     return r;
 }
 
-/* sceMc2Unformat: runs sceMc2UnformatAsync and waits for its result. */
+/* sceMc2Unformat: runs sceMc2UnformatAsync and waits for its result.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int func_00181EA8(int a, int b, int c, int d)  {
     int r = sceMc2UnformatAsync(a, b, c, d);
@@ -51,7 +57,9 @@ int func_00181EA8(int a, int b, int c, int d)  {
     return r;
 }
 
-/* Runs sceMc2ReadFileAsync and waits for its result. */
+/* Runs sceMc2ReadFileAsync and waits for its result.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int sceMc2ReadFile(int a, int b, int c, int d)  {
     int r = sceMc2ReadFileAsync(a, b, c, d);
@@ -61,7 +69,9 @@ int sceMc2ReadFile(int a, int b, int c, int d)  {
     return r;
 }
 
-/* sceMc2WriteFile: runs sceMc2WriteFileAsync and waits for its result. */
+/* sceMc2WriteFile: runs sceMc2WriteFileAsync and waits for its result.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int func_00181F28(int a, int b, int c, int d)  {
     int r = sceMc2WriteFileAsync(a, b, c, d);
@@ -71,7 +81,9 @@ int func_00181F28(int a, int b, int c, int d)  {
     return r;
 }
 
-/* sceMc2CreateFile: runs sceMc2CreateFileAsync and waits for its result. */
+/* sceMc2CreateFile: runs sceMc2CreateFileAsync and waits for its result.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int func_00181F68(int a, int b, int c, int d)  {
     int r = sceMc2CreateFileAsync(a, b, c, d);
@@ -81,7 +93,9 @@ int func_00181F68(int a, int b, int c, int d)  {
     return r;
 }
 
-/* sceMc2Delete: runs sceMc2DeleteAsync and waits for its result. */
+/* sceMc2Delete: runs sceMc2DeleteAsync and waits for its result.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int func_00181FA8(int a, int b, int c, int d)  {
     int r = sceMc2DeleteAsync(a, b, c, d);
@@ -91,7 +105,9 @@ int func_00181FA8(int a, int b, int c, int d)  {
     return r;
 }
 
-/* sceMc2Rename: runs sceMc2RenameAsync and waits for its result. */
+/* sceMc2Rename: runs sceMc2RenameAsync and waits for its result.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int func_00181FE8(int a, int b, int c, int d)  {
     int r = func_00181910(a, b, c, d);
@@ -101,7 +117,9 @@ int func_00181FE8(int a, int b, int c, int d)  {
     return r;
 }
 
-/* sceMc2Mkdir: runs sceMc2MkdirAsync and waits for its result. */
+/* sceMc2Mkdir: runs sceMc2MkdirAsync and waits for its result.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int func_00182028(int a, int b, int c, int d)  {
     int r = sceMc2MkdirAsync(a, b, c, d);
@@ -111,7 +129,9 @@ int func_00182028(int a, int b, int c, int d)  {
     return r;
 }
 
-/* sceMc2Chdir: runs sceMc2ChdirAsync and waits for its result. */
+/* sceMc2Chdir: runs sceMc2ChdirAsync and waits for its result.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int func_00182068(int a, int b, int c, int d)  {
     int r = func_00181710(a, b, c, d);
@@ -121,7 +141,9 @@ int func_00182068(int a, int b, int c, int d)  {
     return r;
 }
 
-/* Runs sceMc2GetDirAsync and waits for its result. */
+/* Runs sceMc2GetDirAsync and waits for its result.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int sceMc2GetDir(int a, int b, int c, int d)  {
     int r = sceMc2GetDirAsync(a, b, c, d);

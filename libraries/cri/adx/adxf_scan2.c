@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxf_scan2.c */
 /* CRI ADXF: the size of a file.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 #include "cri/cri_adxf.h"
 #include "cri/adxerrs.h"
@@ -32,7 +33,9 @@ struct AdxfHandle {
 extern char D_0021BE00[];
 
 /* The file's size in whole sectors; opens the file first when the size is not known yet. -3, after an error report,
-   without a handle, and -5 when the size cannot be found. */
+   without a handle, and -5 when the size cannot be found.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_GetFsizeSct
 int ADXF_GetFsizeSct(AdxfHandle *adxf) {
     int sct;
@@ -55,7 +58,9 @@ int ADXF_GetFsizeSct(AdxfHandle *adxf) {
     return sct;
 }
 
-/* The file's size in bytes, as whole sectors. */
+/* The file's size in bytes, as whole sectors.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_GetFsizeByte
 int ADXF_GetFsizeByte(AdxfHandle *adxf) {
     /* @bug: an error code (-3 or -5) comes back multiplied by 2048. */

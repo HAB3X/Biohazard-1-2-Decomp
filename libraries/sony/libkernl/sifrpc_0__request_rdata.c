@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/sif.h"
 #include "sdk/libkernl/eekernel.h"
@@ -20,7 +21,9 @@ sceSifRpcRendPkt *_sceRpcGetFPacket2(sceSifRpcState *state, int index);
 
 int _alarm_rdata(int id, int scheduled, int actual, void *arg);
 
-/* The IOP asks for data from EE memory: send it with the reply. */
+/* The IOP asks for data from EE memory: send it with the reply.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c _request_rdata
 void _request_rdata(sceSifRpcOtherDataPkt *request, sceSifRpcState *state)  {
     sceSifRpcRendPkt *rend;

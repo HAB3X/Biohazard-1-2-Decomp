@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #define func_00198E70 sceVu0OuterProduct
 #define func_00198EB8 sceVu0Normalize
 #define func_00198F40 sceVu0InversMatrix
@@ -20,6 +21,12 @@ extern void func_00199078(void *, void *, s32);
 extern void func_00198F40(void *, void *);
 
 
+/* Builds a camera matrix (a grid of 16 numbers that turns positions in the world into positions as the camera sees
+   them) from where the camera is, which way it looks and which way is up. The body is Sony's sceVu0CameraMatrix; the
+   name here is ours and is misleading. In: `arg0`, the matrix to fill; `arg1`, the camera's position; `arg2`, the
+   direction it looks; `arg3`, the up direction.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/copy_scratchpad_render_vectors.c copy_scratchpad_render_vectors
 void copy_scratchpad_render_vectors(int arg0, int arg1, int arg2, int arg3) {
     u8 buffer[16];

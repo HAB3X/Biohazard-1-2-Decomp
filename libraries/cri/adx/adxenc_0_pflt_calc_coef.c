@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxenc_0_pflt_calc_coef.c */
 /* CRI ADX encoder: the coefficients of both filters.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/adxdcd.h"
 
 typedef struct IirFilt IirFilt;
@@ -32,7 +33,9 @@ typedef struct PredictFilt {
 void iirflt_set_coef(IirFilt *p, short k0, short k1);
 void pflt_set_coef(PredictFilt *f, short k0, short k1);
 
-/* Works out the coefficients from the cutoff frequency and the sample rate and gives them to both filters. */
+/* Works out the coefficients from the cutoff frequency and the sample rate and gives them to both filters.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c pflt_calc_coef
 void pflt_calc_coef(PredictFilt *f, int cof, int sfreq) {
     short k0;

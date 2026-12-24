@@ -35,7 +35,9 @@ Sint32 load_flist(s8*, s8*);
 Sint32 search_fstate(Sint8*, Sint32);
 
 /* Loads the list of file names flist and fills fcbuf with each file's position and size, for names up to maxflen
-   long. Returns the bytes used, 0 when an argument or the list is missing. */
+   long. Returns the bytes used, 0 when an argument or the list is missing.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME OapUZ.c dvCiLoadFcache
 Sint32 dvCiLoadFcache(Char8* flist, Sint8* fcbuf, Sint32 fcsize, Sint32 maxflen) {
     Sint32 maxFiles;

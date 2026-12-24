@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libcdvd.h"
 
@@ -20,6 +21,13 @@ typedef struct {
 
 extern char D_002192D0[];
 extern char D_002192E8[];
+
+/* Starts reading blocks (sectors) from the disc into memory. Everything the game loads from the disc comes through
+   here. It does not wait: sceCdSync or the "disc finished" function says when the data has arrived. In: `lbn`, the
+   first block's number; `sectors`, how many; `buf`, where to put the data; `mode`, retry count, spin speed and block
+   size. Out: 1 when the read was started, 0 when the drive was not ready.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/sceCdRead.c sceCdRead
 int sceCdRead(unsigned int lbn, unsigned int sectors, void *buf, sceCdRMode *mode) {
     CdReadCommand *cmd = (CdReadCommand *)_sceCd_ncmdsdata;

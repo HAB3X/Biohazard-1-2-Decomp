@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfdlib.c */
 /* CRI Sofdec library: its data, ending it and the error records.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdlib.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdlib.c.
+   Games: Both games. Versions: Japanese. */
 #define sfbuf_Init SFBUF_Init
 #define sfd_FinishOther sflib_FinishCs
 #include "cri/adx_ps2.h"
@@ -20,7 +21,9 @@ void sfd_FinishSj(void);
 void sfd_FinishModules(void);
 void sfd_FinishOther(void);
 
-/* The library's version text. */
+/* The library's version text.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c SFD_GetVersionStr
 char *SFD_GetVersionStr(void) {
     return cri_sfd_version;
@@ -28,7 +31,9 @@ char *SFD_GetVersionStr(void) {
 
 /* Sets up the library's data: the default conditions, no handles, the clock, the buffers and the elements. */
 /* match: long, as the header has SFD_Init, which passes it on; returning SFTRN_Init's int as int makes the last call a
-   jump. */
+   jump.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sflib_InitLibWork
 long sflib_InitLibWork(SfdInitPrm *prm) {
     SfdLibInf *lib = &sfd_lib;
@@ -48,7 +53,9 @@ long sflib_InitLibWork(SfdInitPrm *prm) {
     return SFTRN_Init(&sfd_lib.trn, prm->modules);
 }
 
-/* Clears the server counts. */
+/* Clears the server counts.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sflib_InitResetPara
 void sflib_InitResetPara(SfdLibInf *lib) {
     SfdSvrCnt *svr = &lib->svr;
@@ -58,7 +65,9 @@ void sflib_InitResetPara(SfdLibInf *lib) {
 }
 
 /* Destroys the handles still open and shuts the library down; returns the transfer part's error, else the last
-   destroy's result. */
+   destroy's result.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c SFD_Finish
 int SFD_Finish(void) {
     int i;
@@ -84,13 +93,17 @@ int SFD_Finish(void) {
     return ret;
 }
 
-/* A new error record is a clear one. */
+/* A new error record is a clear one.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sfd_InitErr
 void sfd_InitErr(SfdErrInf *err) {
     sfd_ClearErr(err);
 }
 
-/* Clears an error record. */
+/* Clears an error record.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sfd_ClearErr
 void sfd_ClearErr(SfdErrInf *err) {
     err->func = 0;
@@ -100,7 +113,9 @@ void sfd_ClearErr(SfdErrInf *err) {
     err->rcvcnt = 0;
 }
 
-/* Keeps the first error of a record and calls its function for each. */
+/* Keeps the first error of a record and calls its function for each.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sflib_SetErrSub
 void sflib_SetErrSub(SfdErrInf *err, int code) {
     if (err->code == 0) {
@@ -111,14 +126,18 @@ void sflib_SetErrSub(SfdErrInf *err, int code) {
     }
 }
 
-/* Sets an error record's function. */
+/* Sets an error record's function.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sfd_SetErrFn
 void sfd_SetErrFn(SfdErrInf *err, SfdErrFn func, void *obj) {
     err->func = func;
     err->obj = obj;
 }
 
-/* 0 for a handle in use, else -1; the handle is kept as the last one checked. */
+/* 0 for a handle in use, else -1; the handle is kept as the last one checked.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c SFLIB_CheckHn
 int SFLIB_CheckHn(void *sfd) {
     SfdPly *hn = sfd;
@@ -129,27 +148,35 @@ int SFLIB_CheckHn(void *sfd) {
     return hn->stat != 0 ? 0 : -1;
 }
 
-/* Starts the ring buffer stream joints. */
+/* Starts the ring buffer stream joints.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sfd_InitSj
 void sfd_InitSj(void) {
     SJRBF_Init();
 }
 
-/* Ends the ring buffer stream joints. */
+/* Ends the ring buffer stream joints.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sfd_FinishSj
 void sfd_FinishSj(void) {
     SJRBF_Finish();
 }
 
 /* Waits for the next vertical sync and lets the idle thread run meanwhile; the same code as sfd_InitModules, the name
-   in DW4's file. */
+   in DW4's file.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sfd_InitModules
 void ADXM_WaitVsync(void) {
     ADXPS2_ResumeIdleThrd();
     ADXPS2_SleepMainThrd();
 }
 
-/* Ends the header part. */
+/* Ends the header part.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sfd_FinishModules
 void sfd_FinishModules(void) {
     SFHDS_Finish();

@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > bn_rand.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_rand.c). BN_rand of RCOM: the random bytes come
    from R_rand_bytes on the random object rng, the buffer has one more byte, buf[1] is set only when there are two
-   bytes, and a failed allocation reports no error. */
+   bytes, and a failed allocation reports no error.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"

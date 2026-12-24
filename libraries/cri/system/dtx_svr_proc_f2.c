@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > system > dtx_svr_proc_f2.c */
 /* CRI DTX: the thread that answers the IOP's calls.
-   From a matched decomp.me scratch (decomp.me/scratch/wZhJw). */
+   From a matched decomp.me scratch (decomp.me/scratch/wZhJw).
+   Games: File 2 only. Versions: Japanese. */
 
 typedef struct _sif_rpc_data {
 	void		*paddr;	/* packet address */
@@ -65,7 +66,9 @@ extern void sceSifRpcLoop(sceSifQueueData *);
 extern void sceSifSetRpcQueue( sceSifQueueData *, int);
 void *dtx_rpc_func(unsigned int fno, void *data, int size);
 
-/* Registers the DTX call server and answers calls for ever. */
+/* Registers the DTX call server and answers calls for ever.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME wZhJw.c dtx_svr_proc
 int dtx_svr_proc(void) {
     sceSifQueueData qd;

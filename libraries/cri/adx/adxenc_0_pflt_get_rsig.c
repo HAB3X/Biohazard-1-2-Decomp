@@ -28,7 +28,9 @@ typedef struct PredictFilt {
     char pad140[4];
 } PredictFilt;
 
-/* Residual i of the block; 0 without a filter. */
+/* Residual i of the block; 0 without a filter.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c pflt_get_rsig
 short pflt_get_rsig(PredictFilt *f, int i) {
     short v;

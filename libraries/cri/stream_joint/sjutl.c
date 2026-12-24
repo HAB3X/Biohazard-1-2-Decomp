@@ -2,7 +2,8 @@
 /* BOTH GAMES | libraries > cri > stream joint > sjutl.c */
 /* CRI stream joints: splitting chunks, and the tags in a stream (7 characters of id, the length in hexadecimal, then
    the content).
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sjutl.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sjutl.c.
+   Games: Both games. Versions: Japanese. */
 #define SJ_TAG_ID_LEN 7
 #define SJ_TAG_LEN_OFS 8
 #define SJ_TAG_HDR_LEN 16
@@ -21,7 +22,9 @@ int sj_hex_value[112] = {
 };
 
 /* Splits a chunk: head gets its first nbyte bytes (all if it is shorter), rest what is left, with no data pointer
-   when that is nothing. */
+   when that is nothing.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sjutl.c SJ_SplitChunk
 void SJ_SplitChunk(SfdSjChunk *ck, int nbyte, SfdSjChunk *head, SfdSjChunk *rest) {
     *head = *ck;
@@ -37,7 +40,9 @@ void SJ_SplitChunk(SfdSjChunk *ck, int nbyte, SfdSjChunk *head, SfdSjChunk *rest
     }
 }
 
-/* Writes the low 28 bits of value as seven lower-case hexadecimal digits, without an end mark. */
+/* Writes the low 28 bits of value as seven lower-case hexadecimal digits, without an end mark.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sjutl.c sj_val_to_hexstr
 void sj_val_to_hexstr(int value, char *text) {
     text[6] = sj_hex_digit[value & 15];
@@ -55,7 +60,9 @@ void sj_val_to_hexstr(int value, char *text) {
     text[0] = sj_hex_digit[value & 15];
 }
 
-/* Reads a number of seven hexadecimal digits. */
+/* Reads a number of seven hexadecimal digits.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sjutl.c sj_hexstr_to_val
 int sj_hexstr_to_val(signed char *text) {
     int value;
@@ -70,7 +77,9 @@ int sj_hexstr_to_val(signed char *text) {
     return value;
 }
 
-/* Clears a chunk and makes it a tag with the given id whose content is the rest of the chunk. */
+/* Clears a chunk and makes it a tag with the given id whose content is the rest of the chunk.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sjutl.c SJ_MakeTag
 void SJ_MakeTag(SfdSjChunk *tag, const char *id) {
     memset(tag->data, 0, tag->len);
@@ -78,7 +87,9 @@ void SJ_MakeTag(SfdSjChunk *tag, const char *id) {
     sj_val_to_hexstr(tag->len - SJ_TAG_HDR_LEN, tag->data + SJ_TAG_LEN_OFS);
 }
 
-/* The content of a tag. */
+/* The content of a tag.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sjutl.c SJ_GetTagContent
 void SJ_GetTagContent(char *tag, SfdSjChunk *content) {
     content->data = tag + SJ_TAG_HDR_LEN;
@@ -86,7 +97,9 @@ void SJ_GetTagContent(char *tag, SfdSjChunk *content) {
 }
 
 /* Looks for the tag id in a chunk, up to the end tag endid if one is given; gives back the tag and its content, or
-   0. */
+   0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sjutl.c SJ_SearchTag
 char *SJ_SearchTag(SfdSjChunk *ck, const char *id, const char *endid, SfdSjChunk *content) {
     char *tag;

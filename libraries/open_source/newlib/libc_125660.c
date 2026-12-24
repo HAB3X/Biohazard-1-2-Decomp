@@ -8,7 +8,9 @@
 
 /* merge_units: end func_00125660 */
 
-/* merge_units: begin func_00125D88 */
+/* merge_units: begin func_00125D88
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_125660.c _mbtowc_r
 int _mbtowc_r(void *r, int *pwc, const char *s, unsigned int n, void *state)  {
   int dummy;

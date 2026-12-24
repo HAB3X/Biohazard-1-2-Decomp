@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: File 1 only. Versions: Japanese. */
 #define D_004E9B70 _gp
 #include "sdk/libdbc/ee_kernel_types.h"
 
@@ -23,7 +24,9 @@ extern void _sceMcFatInit(void);
 extern int CreateThread(TP2B4D08* p);
 extern int StartThread(int th, void* arg);
 
-/* Starts the memory card library: two semaphores, the worker thread and the three inner layers. mode must be 0. */
+/* Starts the memory card library: two semaphores, the worker thread and the three inner layers. mode must be 0.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B4D08.c sceMc2Init
 int sceMc2Init(int mode) {
     TP2B4D08 tp;

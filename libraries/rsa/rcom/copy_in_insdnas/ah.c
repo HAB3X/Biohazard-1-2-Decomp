@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > ah.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (ah.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (ah.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/ah.c
 /* This overlay's C already defines these under their address names. */
@@ -16,7 +17,9 @@
 extern BsafeAlgMethods ah_ahFeedbackCipherMethods;
 
 /* Sets up a feedback cipher at this_, or in new memory when this_ is 0, with the types and infos of its block
- * cipher and feedback mode. Returns it, or 0 when memory runs out. */
+ * cipher and feedback mode. Returns it, or 0 when memory runs out.
+   Games: File 2 only.
+   Versions: Japanese. */
 void *AHFeedbackCipherConstructor(void *this_, BsafeExtendedError *extError, void *encryptionAIT, void *encryptionInfo,
                                     void *feedbackAIT, void *feedbackInfo, int paddingType, int feedbackType)
 {
@@ -36,7 +39,9 @@ void *AHFeedbackCipherConstructor(void *this_, BsafeExtendedError *extError, voi
     return t;
 }
 
-/* Destroys the chosen feedback mode and block cipher, then clears and frees the buffer. */
+/* Destroys the chosen feedback mode and block cipher, then clears and frees the buffer.
+   Games: File 2 only.
+   Versions: Japanese. */
 void AHFeedbackCipherDestructor(AHFeedbackCipher *this_)
 {
     AHChooseFeedbackDestructor(&this_->feedback);
@@ -47,7 +52,9 @@ void AHFeedbackCipherDestructor(AHFeedbackCipher *this_)
     }
 }
 
-/* Returns the block length that Init found. */
+/* Returns the block length that Init found.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AHFeedbackCipherGetBlockLen(AHFeedbackCipher *this_, unsigned int *outLen)
 {
     *outLen = this_->blockLen;
@@ -55,7 +62,9 @@ int AHFeedbackCipherGetBlockLen(AHFeedbackCipher *this_, unsigned int *outLen)
 }
 
 /* Starts the block cipher and the feedback mode to encrypt; both must have the same block length. Allocates a
- * buffer of two blocks. */
+ * buffer of two blocks.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AHFeedbackCipherEncryptInit(AHFeedbackCipher *this_, void *key, void *chooser, void *surrender)
 {
     unsigned int blockLenA, blockLenB;
@@ -89,7 +98,9 @@ int AHFeedbackCipherEncryptInit(AHFeedbackCipher *this_, void *key, void *choose
 }
 
 /* As EncryptInit, to decrypt. The feedback types 4 to 7 (OFB and CFB) run the block cipher in its encrypting
- * direction. */
+ * direction.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AHFeedbackCipherDecryptInit(AHFeedbackCipher *this_, void *key, void *chooser, void *surrender)
 {
     unsigned int blockLenA, blockLenB;
@@ -128,7 +139,9 @@ int AHFeedbackCipherDecryptInit(AHFeedbackCipher *this_, void *key, void *choose
 /* Buffers to whole blocks: `bufferedLen` counts the bytes buffered. With padding type 2 (stream) the data
  * goes straight to the feedback mode. Otherwise a short input is only buffered; a longer one first
  * completes the buffered block, then processes the whole blocks and buffers the rest. The feedback
- * mode gets the methods and state of the block cipher. */
+ * mode gets the methods and state of the block cipher.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AHFeedbackCipherEncryptUpdate(AHFeedbackCipher *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
                                     void *in, unsigned int inLen, void *randomAlg, void *surrender)
 {
@@ -201,7 +214,9 @@ int AHFeedbackCipherEncryptUpdate(AHFeedbackCipher *this_, void *output, unsigne
 }
 
 /* Final dispatches on the padding type (0 none, 1 pad, 2 stream) and hands the methods and state of
- * the block cipher to AHChooseFeedbackUpdate/Final. */
+ * the block cipher to AHChooseFeedbackUpdate/Final.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AHFeedbackCipherEncryptFinal(AHFeedbackCipher *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
                                    void *randomAlg, void *surrender)
 {
@@ -243,7 +258,9 @@ int AHFeedbackCipherEncryptFinal(AHFeedbackCipher *this_, void *output, unsigned
 }
 
 /* The mirror of EncryptUpdate, except that it keeps the last block of ciphertext buffered for
- * Final, which removes the padding. */
+ * Final, which removes the padding.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AHFeedbackCipherDecryptUpdate(AHFeedbackCipher *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
                                     void *in, unsigned int inLen, void *randomAlg, void *surrender)
 {
@@ -319,7 +336,9 @@ int AHFeedbackCipherDecryptUpdate(AHFeedbackCipher *this_, void *output, unsigne
 }
 
 /* The mirror of EncryptFinal: with padding type 1 it decrypts the last block and removes the
- * padding, checking that the last N bytes all hold N. */
+ * padding, checking that the last N bytes all hold N.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AHFeedbackCipherDecryptFinal(AHFeedbackCipher *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
                                    void *randomAlg, void *surrender)
 {
@@ -367,7 +386,9 @@ int AHFeedbackCipherDecryptFinal(AHFeedbackCipher *this_, void *output, unsigned
                                  this_->blockCryptor.choice.context.dataPtr);
 }
 
-/* Copies a new IV of the same length over the stored one and tells the feedback mode to load it at its next Final. */
+/* Copies a new IV of the same length over the stored one and tells the feedback mode to load it at its next Final.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AHFeedbackCipherReInitIV(AHFeedbackCipher *this_, ITEM *curInfo, ITEM *newInfo)
 {
     unsigned int len = curInfo->len;

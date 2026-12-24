@@ -16,6 +16,10 @@ extern int sceNetcnfifInit(void);
 extern int sce_call_rpc(RpcCd *, McArg *, int);
 extern void Libc_Strcpy__as_strcpy(char *, const char *);
 
+/* Asks how many saved connection settings of one kind (internet provider or network device) there are. In: `name`,
+   the settings file; `x`, the kind. Out: the request's result; the count comes back through sceNetcnfifGetResult.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_0027C628.c sceNetcnfifGetCount
 int sceNetcnfifGetCount(const char *name, int x) {
     McArg *p;

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > stream joint > sjrmt.c */
 /* CRI remote joints (SJRMT): stream joints that live on the IOP, used from the EE by remote calls.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sjrmt.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sjrmt.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sj.h"
 #include "cri/dtx.h"
 
@@ -25,7 +26,9 @@ extern int sjrmt_rbuf[64];
 extern char *volatile sjrmt_build;
 extern int sjrmt_init_cnt;
 
-/* Makes a ring buffer joint on the IOP. */
+/* Makes a ring buffer joint on the IOP.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRBF_CreateRmt
 void *SJRBF_CreateRmt(int buf, int bsize, int xsize) {
     sjrmt_sbuf[0] = buf;
@@ -35,7 +38,9 @@ void *SJRBF_CreateRmt(int buf, int bsize, int xsize) {
     return (void *)sjrmt_rbuf[0];
 }
 
-/* Makes a memory joint on the IOP. */
+/* Makes a memory joint on the IOP.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJMEM_CreateRmt
 void *SJMEM_CreateRmt(int buf, int bsize) {
     sjrmt_sbuf[0] = buf;
@@ -44,7 +49,9 @@ void *SJMEM_CreateRmt(int buf, int bsize) {
     return (void *)sjrmt_rbuf[0];
 }
 
-/* Makes an SJUNI joint on the IOP over a work area there. */
+/* Makes an SJUNI joint on the IOP over a work area there.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJUNI_CreateRmt
 void *SJUNI_CreateRmt(int mode, int work, int wksize) {
     sjrmt_sbuf[0] = mode;
@@ -54,14 +61,18 @@ void *SJUNI_CreateRmt(int mode, int work, int wksize) {
     return (void *)sjrmt_rbuf[0];
 }
 
-/* Frees a joint on the IOP. */
+/* Frees a joint on the IOP.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_Destroy
 void SJRMT_Destroy(void *sjrmt) {
     sjrmt_sbuf[0] = (int)sjrmt;
     DTX_CallUrpc(SJRMT_RPC_DESTROY, sjrmt_sbuf, 1, 0, 0);
 }
 
-/* The id of the joint's kind, kept in one place for all joints. */
+/* The id of the joint's kind, kept in one place for all joints.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_GetUuid
 int *SJRMT_GetUuid(void *sjrmt) {
     sjrmt_sbuf[0] = (int)sjrmt;
@@ -73,14 +84,18 @@ int *SJRMT_GetUuid(void *sjrmt) {
     return sjrmt_uuid;
 }
 
-/* Empties a joint on the IOP. */
+/* Empties a joint on the IOP.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_Reset
 void SJRMT_Reset(void *sjrmt) {
     sjrmt_sbuf[0] = (int)sjrmt;
     DTX_CallUrpc(SJRMT_RPC_RESET, sjrmt_sbuf, 1, 0, 0);
 }
 
-/* Takes up to nbyte bytes from a line of the joint. */
+/* Takes up to nbyte bytes from a line of the joint.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_GetChunk
 void SJRMT_GetChunk(void *sjrmt, int line, int nbyte, SfdSjChunk *ck) {
     sjrmt_sbuf[0] = (int)sjrmt;
@@ -91,7 +106,9 @@ void SJRMT_GetChunk(void *sjrmt, int line, int nbyte, SfdSjChunk *ck) {
     ck->len = sjrmt_rbuf[1];
 }
 
-/* Gives a chunk back to the line it was taken from. */
+/* Gives a chunk back to the line it was taken from.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_UngetChunk
 void SJRMT_UngetChunk(void *sjrmt, int line, SfdSjChunk *ck) {
     char *data = ck->data;
@@ -103,7 +120,9 @@ void SJRMT_UngetChunk(void *sjrmt, int line, SfdSjChunk *ck) {
     DTX_CallUrpc(SJRMT_RPC_UNGET_CHUNK, sjrmt_sbuf, 4, 0, 0);
 }
 
-/* Puts a chunk into a line of the joint. */
+/* Puts a chunk into a line of the joint.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_PutChunk
 int SJRMT_PutChunk(void *sjrmt, int line, SfdSjChunk *ck) {
     char *data = ck->data;
@@ -115,7 +134,9 @@ int SJRMT_PutChunk(void *sjrmt, int line, SfdSjChunk *ck) {
     return DTX_CallUrpc(SJRMT_RPC_PUT_CHUNK, sjrmt_sbuf, 4, 0, 0);
 }
 
-/* How many bytes a line of the joint holds. */
+/* How many bytes a line of the joint holds.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_GetNumData
 int SJRMT_GetNumData(void *sjrmt, int line) {
     sjrmt_sbuf[0] = (int)sjrmt;
@@ -124,7 +145,9 @@ int SJRMT_GetNumData(void *sjrmt, int line) {
     return sjrmt_rbuf[0];
 }
 
-/* The IOP answers in two words, though only one is asked for: the result and the size available. */
+/* The IOP answers in two words, though only one is asked for: the result and the size available.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_IsGetChunk
 int SJRMT_IsGetChunk(void *sjrmt, int line, int nbyte, int *rbyte) {
     sjrmt_sbuf[0] = (int)sjrmt;
@@ -135,7 +158,9 @@ int SJRMT_IsGetChunk(void *sjrmt, int line, int nbyte, int *rbyte) {
     return sjrmt_rbuf[0];
 }
 
-/* Sets up the remote calls at the first use. */
+/* Sets up the remote calls at the first use.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_Init
 void SJRMT_Init(void) {
     sjrmt_build; /* match: a read of the volatile pointer to the version text. */
@@ -145,7 +170,9 @@ void SJRMT_Init(void) {
     sjrmt_init_cnt++;
 }
 
-/* Closes the remote calls after the last use. */
+/* Closes the remote calls after the last use.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_Finish
 void SJRMT_Finish(void) {
     if (--sjrmt_init_cnt == 0) {

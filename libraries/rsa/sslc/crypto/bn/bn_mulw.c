@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > bn > bn_mulw.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bn_mulw.c).
-   The word-level multiply, multiply-and-add and square loops the big number code is built on. */
+   The word-level multiply, multiply-and-add and square loops the big number code is built on.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* crypto/bn/bn_mulw.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

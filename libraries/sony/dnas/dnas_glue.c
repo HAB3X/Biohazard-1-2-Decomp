@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > dnas > dnas_glue.c */
-/* Source: decompiled for this project from the game's code; no donor. */
+/* Source: decompiled for this project from the game's code; no donor.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 /* netdnas: small pieces around the DNAS library's socket and IOP code. */
 
 #ifdef VERSION_F2
@@ -20,7 +21,7 @@
 extern s32 D_007548F4;     /* socket, -1 when none */
 extern s32 D_007548F8;
 extern s32 D_007548FC;     /* the resolver's id */
-extern s32 D_00754900;     /* semaphore: taken means abort the resolver */
+extern s32 D_00754900;     /* semaphore: taken: abort the resolver */
 extern s32 D_00754908;     /* nonzero while the connection runs over SSL */
 extern s32 D_00754910;     /* the SSL channel */
 extern s32 D_00754870;     /* users of the semaphore D_0078BB18 */
@@ -38,11 +39,15 @@ extern void func_006FD900(s32 a);
 extern void func_006FDD58(s32 a);
 extern s32 func_007338B0(s32 a);
 
-/* Empty. */
+/* Empty.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 void func_006CD690(void) {
 }
 
-/* Gives up one use of the semaphore D_0078BB18 and deletes it after the last. */
+/* Gives up one use of the semaphore D_0078BB18 and deletes it after the last.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 void func_006C9900(void) {
     D_00754870--;
     if (D_00754870 == 0) {
@@ -50,7 +55,9 @@ void func_006C9900(void) {
     }
 }
 
-/* Aborts what the connection is doing: the socket's call, or the resolver's when D_00754900 can be taken. */
+/* Aborts what the connection is doing: the socket's call, or the resolver's when D_00754900 can be taken.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 func_006CB818(void) {
     s32 r;
 
@@ -62,7 +69,9 @@ s32 func_006CB818(void) {
     return r;
 }
 
-/* Closes the connection, its SSL channel first, with the stall timer running. */
+/* Closes the connection, its SSL channel first, with the stall timer running.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 func_006CB5F8(void) {
     s32 timer = func_006CA340();
 
@@ -84,7 +93,9 @@ s32 func_006CB5F8(void) {
     return 0;
 }
 
-/* Reboots the IOP with the image img when func_007338B0 answers 1 for it; returns the reboot's result, else 0. */
+/* Reboots the IOP with the image img when func_007338B0 answers 1 for it; returns the reboot's result, else 0.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 s32 func_00732FA8(const char *img) {
     s32 r = 0;
 
@@ -97,7 +108,9 @@ s32 func_00732FA8(const char *img) {
     return r;
 }
 
-/* Sets the word at 0x28 of a to 1. */
+/* Sets the word at 0x28 of a to 1.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 void func_00713388(s32 *a) {
     a[10] = 1;
 }

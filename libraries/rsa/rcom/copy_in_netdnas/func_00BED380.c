@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BED380.c */
-/* netdnas: records a block and its destructor in a pool, growing the pool's list ten entries at a time. */
+/* netdnas: records a block and its destructor in a pool, growing the pool's list ten entries at a time.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */

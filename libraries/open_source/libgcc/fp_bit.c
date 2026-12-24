@@ -4,11 +4,15 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "libgcc/fp_bit.h"
 #include "libgcc/softfloat.h"
 
+/* Packs a single-precision number from its parts (sign, exponent, digits) into the 4-byte form the processor stores.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/libgcc/fp_bit.c __pack_f
 FLO_type __pack_f(fp_number_type *src)  {
     FLO_union_type dst;

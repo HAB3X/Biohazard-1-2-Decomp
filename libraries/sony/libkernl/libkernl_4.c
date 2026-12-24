@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > libkernl_4.c */
-/* main: Sony and C runtime library code (libkernl). */
+/* main: Sony and C runtime library code (libkernl).
+   Games: Both games. Versions: Japanese. */
 
 #include "libgcc/types_7.h"
 
@@ -37,13 +38,18 @@ extern int Deci2Call(int cmd, void* arg);
 
 #define Deci2Call(a0, a1) ((void)Deci2Call((a0), (a1)))
 
+/* Locks a channel of the developer's debugging link for exclusive use.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libkernl/libkernl_4.c sceDeci2ExLock
 void sceDeci2ExLock(int a) { int r[4]; r[0] = a; Deci2Call(-8, r); }
 #undef Deci2Call
 
 #define Deci2Call(a0, a1) ((void)Deci2Call((a0), (void *)(a1)))
 
-/* SDK: issues command -9 with a single parameter. */
+/* SDK: issues command -9 with a single parameter.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libkernl/libkernl_4.c sceDeci2ExUnLock
 void sceDeci2ExUnLock(int a) {
     int params[1];

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > mpeg video > mpv_scan3.c */
 /* CRI MPV movie decoder: starting the library, a handle's buffers and the conditions.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpv.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpv.c.
+   Games: Both games. Versions: Japanese. */
 #define mpv_InitLibErr MPVERR_Init
 #define mpv_ReportError MPVERR_SetCode
 #include "cri/mpv_ob.h" /* Outbreak's layout */
@@ -22,7 +23,9 @@ void mpvlib_InitWork(int nhn, char *work);
 int mpvlib_ChkFatal(void);
 
 /* Starts the library for up to count handles in work; hangs on a failed self-check, except for the one that gives
-   0xFF03FF05. */
+   0xFF03FF05.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPV_Init
 int MPV_Init(int count, void *work) {
     int result;
@@ -48,7 +51,9 @@ int MPV_Init(int count, void *work) {
     return 0;
 }
 
-/* Points a handle at the buffers all handles share. */
+/* Points a handle at the buffers all handles share.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpv_BindHnBuffers
 void mpv_BindHnBuffers(MpvHn *hn) {
     MpvPool *pool = mpv_lib.pool;
@@ -61,7 +66,9 @@ void mpv_BindHnBuffers(MpvHn *hn) {
 }
 
 /* Sets condition no of a handle, or without a handle the default and that of every handle in use. The callback
-   condition gets an empty function instead of 0. */
+   condition gets an empty function instead of 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPV_SetCond
 int MPV_SetCond(MpvHn *hn, int no, int value) {
     int *cond;

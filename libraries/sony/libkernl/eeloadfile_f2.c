@@ -2,7 +2,8 @@
 /* FILE 2 ONLY | libraries > sony > libkernl > eeloadfile_f2.c */
 /* Sony's kernel library (libkernl): modules on the sound processor and loading programs.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission):
-   src/sony/libkernl/eeloadfile.c. */
+   src/sony/libkernl/eeloadfile.c.
+   Games: File 2 only. Versions: Japanese. */
 #define __ps2_klibinfo__ D_001F0320
 #define _lfwildcard D_001F0404
 #include "sdk/sif.h"
@@ -61,7 +62,9 @@ extern char D_00221418[];
 
 int _lf_bind(void);
 
-/* Nonzero when loadfile's version differs from libkernl's and neither is the wildcard. */
+/* Nonzero when loadfile's version differs from libkernl's and neither is the wildcard.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c _lf_version
 int _lf_version(void) {
     char *expected = &__ps2_klibinfo__[12];
@@ -74,7 +77,9 @@ int _lf_version(void) {
 }
 
 /* Removes a module from the sound processor. Returns LF_ERR_BIND, LF_ERR_VERSION or LF_ERR_RPC when the server
-   cannot be reached or does not fit. */
+   cannot be reached or does not fit.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifUnloadModule
 int sceSifUnloadModule(int modid) {
     if (_lf_bind() < 0) {
@@ -90,7 +95,9 @@ int sceSifUnloadModule(int modid) {
     return _lf_senddata.module.result;
 }
 
-/* A module's number by its name. */
+/* A module's number by its name.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifSearchModuleByName
 int sceSifSearchModuleByName(const char *name) {
     if (_lf_bind() < 0) {
@@ -108,7 +115,9 @@ int sceSifSearchModuleByName(const char *name) {
     return _lf_senddata.module.result;
 }
 
-/* The number of the module at an address of the sound processor. */
+/* The number of the module at an address of the sound processor.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifSearchModuleByAddress
 int sceSifSearchModuleByAddress(const void *addr) {
     if (_lf_bind() < 0) {
@@ -125,7 +134,9 @@ int sceSifSearchModuleByAddress(const void *addr) {
 }
 
 /* Loads one section of a program from a file, with the given command, and gives its entry point and global pointer.
-   LF_ERR_LOAD when nothing was loaded. */
+   LF_ERR_LOAD when nothing was loaded.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c _sceSifLoadElfPart
 int _sceSifLoadElfPart(const char *path, const char *section, LfElfData *data, int cmd) {
     if (_lf_bind() < 0) {
@@ -149,13 +160,17 @@ int _sceSifLoadElfPart(const char *path, const char *section, LfElfData *data, i
     return 0;
 }
 
-/* Loads one section of a program. */
+/* Loads one section of a program.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifLoadElfPart
 int sceSifLoadElfPart(const char *path, const char *section, LfElfData *data) {
     return _sceSifLoadElfPart(path, section, data, LF_LOAD_ELF);
 }
 
-/* Loads a whole program. */
+/* Loads a whole program.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifLoadElf
 int sceSifLoadElf(const char *path, LfElfData *data) {
     return _sceSifLoadElfPart(path, D_00221418 /* "all" */, data, LF_LOAD_ELF);

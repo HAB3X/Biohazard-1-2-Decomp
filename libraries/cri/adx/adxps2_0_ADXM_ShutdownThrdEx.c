@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxps2_0_ADXM_ShutdownThrdEx.c */
 /* CRI ADX on the PS2: ending the threads.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxps2.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxps2.c.
+   Games: Both games. Versions: Japanese. */
 #define adxm_main_init_prio adxm_main_prio_def
 #define adxm_main_thid adxm_id_main
 #define adxm_setup_count adxm_init_level
@@ -23,7 +24,9 @@ void adxm_delete_usridle_thrd(void);
 void adxm_delete_usrvsync_thrd(void);
 
 /* Counts one user of the threads less; with the last one, ends all six threads, gives the main thread its old
-   priority back and ends the server manager. */
+   priority back and ends the server manager.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXM_ShutdownThrdEx
 void ADXM_ShutdownThrdEx(void) {
     if (--adxm_setup_count == 0) {

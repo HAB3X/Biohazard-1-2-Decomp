@@ -24,7 +24,9 @@ extern int strcmp(const char *, const char *);
    every entry of the kind-0 list and keeps the one whose name matches it; -12 when two match, -8 when none does.
    match: the name test is an if/else on the mode with the match bookkeeping in each arm (as Syphon Filter's PAL build
    of the same library has it), and `cnt` is the size each list is allocated and fetched with; with the mode test
-   folded into one strcmp, or with n1 and n2 passed straight, `found` and `match` take each other's places. */
+   folded into one strcmp, or with n1 and n2 passed straight, `found` and `match` take each other's places.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_0027C7B8.c sceNetcnfifLoadEntryAuto
 int sceNetcnfifLoadEntryAuto(const char *path, unsigned int flags, const char *name, const char *dst) {
     McRes res;

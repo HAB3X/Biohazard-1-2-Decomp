@@ -9,7 +9,9 @@ extern int func_00183D48(int, int, char *);
 extern int _sceMcFatSearchFile(int, char *, char *, int, int);
 extern int _GetFreeEntrySize(int, int, int, int *);
 
-/* Returns how many unused entries a directory has. */
+/* Returns how many unused entries a directory has.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_00186510.c func_00186510
 int func_00186510(int a, int b) {
     char buf[0x200];

@@ -13,7 +13,9 @@ int func_00172DA0(int ply);
 int func_00175E88(int ply);
 void func_001798E8(char *msg);
 
-/* The player's frame sync mode; 0, after an error report, when the handle is not valid. */
+/* The player's frame sync mode; 0, after an error report, when the handle is not valid.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/sofdec/obj_00172CD0.gcc_g8.c func_00172D50
 int func_00172D50(int ply) {
     if (func_00175E88(ply) == 0) {

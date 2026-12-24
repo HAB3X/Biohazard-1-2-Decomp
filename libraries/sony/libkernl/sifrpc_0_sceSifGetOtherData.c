@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define _data_table D_0023EEC0
 #include "sdk/sif.h"
@@ -28,6 +29,10 @@ void *_sceRpcGetPacket(sceSifRpcState *state);
 
 void _sceRpcFreePacket(sceSifRpcPktHeader *packet);
 
+/* Asks the IOP to copy a block of its memory into main memory. In: `src`, the IOP address; `dest`, where to put it;
+   `size`; `mode`, wait or not. Out: 0, or below 0 on failure.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifGetOtherData
 int sceSifGetOtherData(sceSifReceiveData *rd, void *src, void *dest, int size, unsigned int mode)  {
     struct SemaParam param;

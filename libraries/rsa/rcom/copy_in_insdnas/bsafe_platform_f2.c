@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_platform_f2.c */
-/* Source: decompiled for this project from the game's code; no donor. */
+/* Source: decompiled for this project from the game's code; no donor.
+   Games: File 2 only. Versions: Japanese. */
 /* INSDNAS.BIN (File 2): the platform layer under BSAFE: memory fill, copy and compare, a pseudo-random number generator
    and the SHA-1 starting state; the same code as netdnas's bsafe_platform.c. */
 
@@ -30,12 +31,16 @@ s32 T_memcmp(void *a, void *b, u32 n) {
     return func_006C8FE8(a, b, n);
 }
 
-/* Seeds the pseudo-random number generator. */
+/* Seeds the pseudo-random number generator.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006D3688(u32 v) {
     func_006DE950 = v;
 }
 
-/* The starting state of SHA-1. */
+/* The starting state of SHA-1.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006D4F30(u32 *c) {
     c[0] = 0x67452301;
     c[1] = 0xEFCDAB89;
@@ -44,7 +49,9 @@ void func_006D4F30(u32 *c) {
     c[4] = 0xC3D2E1F0;
 }
 
-/* Returns the next pseudo-random number (31 bits). */
+/* Returns the next pseudo-random number (31 bits).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_006D36A0(void) {
     func_006DE950 = func_006DE950 * 0x5851F42D4C957F2DUL + 1;
     return (s32)((func_006DE950 >> 32) & 0x7FFFFFFF);

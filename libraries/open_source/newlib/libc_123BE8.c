@@ -21,6 +21,9 @@ extern void* memcpy(void*, const void*, unsigned int);
 
 extern int __srefill(FILE_X* fp);
 
+/* Reads a number of items of a given size from a file into memory. Out: how many whole items were read.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_123BE8.c fread
 unsigned int fread(void *buf, unsigned int size, unsigned int count, FILE_X * fp)  {
   register unsigned int resid;
@@ -136,6 +139,9 @@ extern int Newlib_MallocTrimR(void *, unsigned int);
   } \
 }
 
+/* Gives a block of memory back to the heap, joining it with free blocks beside it so they can be reused as one.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_123BE8.c _free_r
 void _free_r(void *reent_ptr, void *mem)  {
     mchunkptr p;

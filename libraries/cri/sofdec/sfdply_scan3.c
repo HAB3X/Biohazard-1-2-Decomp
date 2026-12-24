@@ -1,10 +1,13 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfdply_scan3.c */
 /* CRI Sofdec handles: getting a frame.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* The frame to show now, or none. An invalid handle is an error. */
+/* The frame to show now, or none. An invalid handle is an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFD_GetFrm
 int SFD_GetFrm(void *sfd, int *out) {
     SfdPly *h = sfd;

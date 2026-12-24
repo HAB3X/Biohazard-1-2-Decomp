@@ -19,7 +19,9 @@ typedef DTX_OBJ *DTX;
 
 extern DTX_OBJ dtx_clnt[8];
 
-/* Returns data exchange channel id, or null when there is no such channel. */
+/* Returns data exchange channel id, or null when there is no such channel.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME pnKT1.c DTX_Open
 DTX DTX_Open(Sint32 id)  {
     if ((Uint32)id >= 8) {

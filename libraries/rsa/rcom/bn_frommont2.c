@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > bn_frommont2.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_frommont2.c). BN_from_montgomery. RCOM uses a
    single BN_CTX temporary, takes the word count from mont->nwords and adds the carry of each reduction step in two
-   steps instead of rippling it. */
+   steps instead of rippling it.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"

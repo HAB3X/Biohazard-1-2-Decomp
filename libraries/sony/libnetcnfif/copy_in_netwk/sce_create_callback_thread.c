@@ -16,6 +16,10 @@ extern int CreateThread(TP27D1D0* p);
 extern int StartThread(int th, void* arg);
 extern int DeleteThread(int th);
 
+/* Makes and starts the thread that serves the settings driver's requests (see sce_callback), remembering the open,
+   read and close steps to use. Out: the thread's number, or -1.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_0027D1D0.c sce_create_callback_thread
 int sce_create_callback_thread(B27D1D0* arg, void* stack, int size, int prio) {
     TP27D1D0 tp;

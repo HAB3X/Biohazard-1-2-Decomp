@@ -5,7 +5,9 @@
 
 void sfply_ChkCondDfl(void);
 
-/* Checks the default conditions; the same code as DW4's SFD_VsyncSvr with another call. */
+/* Checks the default conditions; the same code as DW4's SFD_VsyncSvr with another call.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFD_VsyncSvr
 void SFPLY_Init(void) {
     sfply_ChkCondDfl();

@@ -3,7 +3,8 @@
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/dvci.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
+   address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   Games: File 2 only. Versions: Japanese. */
 
 #define dvCiExecHndl dvci_update_handle_from_request_state
 #define dvg_ci_obj D_00203260
@@ -24,7 +25,9 @@ extern Sint32 dvci_execserver_enter_flg;
 
 extern DVG_CI_OBJ dvg_ci_obj[DVG_CI_MAX_OBJ];
 
-/* Hands an error message to the function the application registered, if any. */
+/* Hands an error message to the function the application registered, if any.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvci_call_errfn
 void dvci_call_errfn(void* obj, const Char8* msg)  {
     if (dvg_ci_err_func != NULL) {
@@ -32,7 +35,9 @@ void dvci_call_errfn(void* obj, const Char8* msg)  {
     }
 }
 
-/* Moves every open disc file handle on one step; does nothing when it is already running. */
+/* Moves every open disc file handle on one step; does nothing when it is already running.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvCiExecServer
 void dvCiExecServer()  {
     DVG_CI dvg_ci;
@@ -55,7 +60,9 @@ void dvCiExecServer()  {
 
 extern char D_00225468[];
 
-/* Returns a handle's status; reports an error and returns 0 without a handle. */
+/* Returns a handle's status; reports an error and returns 0 without a handle.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvCiGetStat
 Sint32 dvCiGetStat(DVG_CI handl)  {
     if (handl == NULL) {

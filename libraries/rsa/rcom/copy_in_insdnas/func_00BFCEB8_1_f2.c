@@ -2,7 +2,8 @@
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > func_00BFCEB8_1_f2.c */
 /* insdnas: one-shot cipher over whole blocks with an 8-byte key and initial vector. Returns 0, or -1. The shape of
    the DNAS2 DES one-shots in open-bn's dnas2m11_des.c (make a cipher object, run it over the blocks, destroy it);
-   the cipher and direction the maker sets up are not read here. */
+   the cipher and direction the maker sets up are not read here.
+   Games: File 2 only. Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 

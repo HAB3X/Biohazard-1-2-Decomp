@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > ber_read_item_set_data.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_read.c).
-   BER_ITEM_set_data and BER_ITEMS_SK_get: point an item at new contents, and append an empty item to a vector. */
+   BER_ITEM_set_data and BER_ITEMS_SK_get: point an item at new contents, and append an empty item to a vector.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include <string.h>
 #include "rcom/bsafe.h"

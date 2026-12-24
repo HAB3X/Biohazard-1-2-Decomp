@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > lsc.c */
 /* CRI LSC: a list of up to 16 files that are streamed one after another without a gap.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/lsc.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/lsc.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 #include "cri/lsc.h"
 #include "cri/string_2.h"
@@ -24,7 +25,9 @@ extern char D_0021EF88[];
 extern char D_0021EFB8[];
 
 /* Takes a free list that feeds the stream joint sj; reading goes on when its data falls under 80% of its size. 0 on
-   an error. */
+   an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/lsc.c LSC_Create
 LscObj *LSC_Create(SfdSj *sj) {
     LscCrs crs;
@@ -55,7 +58,9 @@ LscObj *LSC_Create(SfdSj *sj) {
     return lsc;
 }
 
-/* Stops a list and gives it back. */
+/* Stops a list and gives it back.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/lsc.c LSC_Destroy
 void LSC_Destroy(LscObj *lsc) {
     if (lsc != 0) {
@@ -65,13 +70,17 @@ void LSC_Destroy(LscObj *lsc) {
     }
 }
 
-/* Sets the ADX stream that reads the list's files. */
+/* Sets the ADX stream that reads the list's files.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/lsc.c LSC_SetStmHndl
 void LSC_SetStmHndl(LscObj *lsc, void *stm) {
     lsc->stm = stm;
 }
 
-/* Puts a whole file at the end of the list; returns its number, -1 on an error. */
+/* Puts a whole file at the end of the list; returns its number, -1 on an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/lsc.c LSC_EntryFname
 int LSC_EntryFname(LscObj *lsc, const char *fname) {
     return LSC_EntryFileRange(lsc, fname, 0, 0, 0xFFFFF);
@@ -81,7 +90,9 @@ extern char D_0021EFE8[];
 extern char D_0021F010[];
 
 /* Puts nsct sectors of a file, from ofst on, at the end of the list; returns its number, -1 on an error. The list
-   keeps only the pointer to the name, with the sum of its letters to notice a change. */
+   keeps only the pointer to the name, with the sum of its letters to notice a change.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/lsc.c LSC_EntryFileRange
 int LSC_EntryFileRange(LscObj *lsc, const char *fname, void *dir, int ofst, int nsct) {
     LscStm *stm;
@@ -129,7 +140,9 @@ int LSC_EntryFileRange(LscObj *lsc, const char *fname, void *dir, int ofst, int 
     return id;
 }
 
-/* Empties a stopped list. */
+/* Empties a stopped list.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/lsc.c LSC_ResetEntry
 void LSC_ResetEntry(LscObj *lsc) {
     if (lsc == 0) {
@@ -143,7 +156,9 @@ void LSC_ResetEntry(LscObj *lsc) {
     }
 }
 
-/* Starts a list from the beginning; an empty one waits for its first file. */
+/* Starts a list from the beginning; an empty one waits for its first file.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/lsc.c LSC_Start
 void LSC_Start(LscObj *lsc) {
     if (lsc == 0) {
@@ -160,7 +175,9 @@ void LSC_Start(LscObj *lsc) {
     }
 }
 
-/* Stops a list, the read that is running included, and empties it. */
+/* Stops a list, the read that is running included, and empties it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/lsc.c LSC_Stop
 void LSC_Stop(LscObj *lsc) {
     if (lsc == 0) {
@@ -181,7 +198,9 @@ void LSC_Stop(LscObj *lsc) {
 
 extern char D_0021F058[];
 
-/* Whether file number id waits, is being read or is done (LSC_STM_STAT_*); -1 on an error. */
+/* Whether file number id waits, is being read or is done (LSC_STM_STAT_*); -1 on an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/lsc.c LSC_GetStmStat
 int LSC_GetStmStat(LscObj *lsc, int id) {
     int i;
@@ -202,7 +221,9 @@ int LSC_GetStmStat(LscObj *lsc, int id) {
     return lsc->stms[i].stat;
 }
 
-/* How many sectors of file number id have been read; 0 on an error. */
+/* How many sectors of file number id have been read; 0 on an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/lsc.c LSC_GetStmRdSct
 int LSC_GetStmRdSct(LscObj *lsc, int id) {
     int i;
@@ -225,7 +246,9 @@ int LSC_GetStmRdSct(LscObj *lsc, int id) {
 
 extern char D_0021F080[];
 
-/* Sets how little data may be left before reading goes on. */
+/* Sets how little data may be left before reading goes on.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/lsc.c LSC_SetFlowLimit
 void LSC_SetFlowLimit(LscObj *lsc, int min) {
     if (lsc == 0) {
@@ -239,7 +262,9 @@ void LSC_SetFlowLimit(LscObj *lsc, int min) {
     lsc->flow_min = min;
 }
 
-/* How little data may be left before reading goes on; -1 on an error. */
+/* How little data may be left before reading goes on; -1 on an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/lsc.c LSC_GetFlowLimit
 int LSC_GetFlowLimit(LscObj *lsc) {
     if (lsc == 0) {
@@ -256,7 +281,9 @@ extern LscErrFunc lsc_err_func;
 extern void *lsc_err_obj;
 char lsc_err_msg[256] = {0};
 
-/* Registers the function called when a list has run out of files, with its two arguments; 0 takes it out. */
+/* Registers the function called when a list has run out of files, with its two arguments; 0 takes it out.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/lsc.c LSC_EntryChgStatFunc
 void LSC_EntryChgStatFunc(LscStatFunc func, void *obj, void *usr) {
     if (func == 0) {
@@ -270,7 +297,9 @@ void LSC_EntryChgStatFunc(LscStatFunc func, void *obj, void *usr) {
     lsc_stat_usr = usr;
 }
 
-/* Calls the function for a list that has run out of files. */
+/* Calls the function for a list that has run out of files.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/lsc.c LSC_CallStatFunc
 void LSC_CallStatFunc(void) {
     if (lsc_stat_func != 0) {
@@ -278,7 +307,9 @@ void LSC_CallStatFunc(void) {
     }
 }
 
-/* With 1, each file goes back to the end of the list when it is done. */
+/* With 1, each file goes back to the end of the list when it is done.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/lsc.c LSC_SetLpFlg
 void LSC_SetLpFlg(LscObj *lsc, int loop) {
     if (lsc == 0) {
@@ -288,13 +319,17 @@ void LSC_SetLpFlg(LscObj *lsc, int loop) {
     lsc->loop = loop;
 }
 
-/* Lets other threads go on. */
+/* Lets other threads go on.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/lsc.c LSC_UnlockCrs
 void LSC_UnlockCrs(LscCrs *crs) {
     SJCRS_Unlock();
 }
 
-/* Registers the error function and its argument; 0 takes it out. */
+/* Registers the error function and its argument; 0 takes it out.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/lsc.c LSC_EntryErrFunc
 void LSC_EntryErrFunc(LscErrFunc func, void *obj) {
     if (func == 0) {
@@ -306,7 +341,9 @@ void LSC_EntryErrFunc(LscErrFunc func, void *obj) {
     lsc_err_obj = obj;
 }
 
-/* Formats an error message and hands it to the registered error function. */
+/* Formats an error message and hands it to the registered error function.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/lsc.c LSC_CallErrFunc
 void LSC_CallErrFunc(const char *format, ...) {
     va_list args;
@@ -319,12 +356,16 @@ void LSC_CallErrFunc(const char *format, ...) {
     }
 }
 
-/* Empty in this build. */
+/* Empty in this build.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/lsc.c lsc_EntrySvrInt
 void lsc_EntrySvrInt(void) {
 }
 
-/* Empty in this build. */
+/* Empty in this build.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/lsc.c lsc_DeleteSvrInt
 void lsc_DeleteSvrInt(void) {
 }
@@ -332,7 +373,9 @@ void lsc_DeleteSvrInt(void) {
 extern char D_0021F0D8[]; /* "E0013: '%s' is different from entry file name.(LSC_ExecServer)\n" */
 
 /* The next file waits: opens it on the list's stream and starts reading, unless its name has changed since it was
-   entered. */
+   entered.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/lsc.c lsc_StatWait
 void lsc_StatWait(LscObj *lsc) {
     LscStm *stm = &lsc->stms[lsc->rpos];
@@ -368,7 +411,9 @@ void lsc_StatWait(LscObj *lsc) {
     stm->stat = LSC_STM_STAT_READ;
 }
 
-/* The file is done: goes to the next one, reports an empty list, and enters the file again when the list loops. */
+/* The file is done: goes to the next one, reports an empty list, and enters the file again when the list loops.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/lsc.c lsc_StatEnd
 void lsc_StatEnd(LscObj *lsc) {
     const char *fname = 0;
@@ -399,7 +444,9 @@ void lsc_StatEnd(LscObj *lsc) {
 
 extern char D_0021F118[];
 
-/* The file is being read: notes how far, when it is done, or a read error. */
+/* The file is being read: notes how far, when it is done, or a read error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/lsc.c lsc_StatRead
 void lsc_StatRead(LscObj *lsc) {
     LscStm *stm;
@@ -421,7 +468,9 @@ void lsc_StatRead(LscObj *lsc) {
     }
 }
 
-/* One server step of a running list that is not paused. */
+/* One server step of a running list that is not paused.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/lsc.c lsc_ExecHndl
 void lsc_ExecHndl(LscObj *lsc) {
     if (lsc->pause != 1 && lsc->stat == LSC_STAT_EXEC && lsc->nstm > 0) {

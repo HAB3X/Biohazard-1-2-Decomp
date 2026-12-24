@@ -6,7 +6,9 @@
    Everything else of the file is a
    declaration here. */
 
-/* Returns the position of a character in a text, or -1. */
+/* Returns the position of a character in a text, or -1.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/find_char_offset_or_minus_one.c find_char_offset_or_minus_one
 int find_char_offset_or_minus_one(char* s, char c) {
     char* p = s;

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > adx > func_0013ED98_f2.c */
 /* CRI PS2RNA sound output: the pan.
-   From a matched decomp.me scratch (decomp.me/scratch/ZNG8x). */
+   From a matched decomp.me scratch (decomp.me/scratch/ZNG8x).
+   Games: File 2 only. Versions: Japanese. */
 #define PS2RNA_SetOutPan set_PS2RNA_channel_pan_clamped_minus_fifteen_to_fifteen_candidate
 
 typedef signed char Sint8;
@@ -41,7 +42,9 @@ typedef struct ps2rna_obj { /* 0x54 bytes */
 
 typedef PS2RNA_OBJ *PS2RNA;
 
-/* Sets a channel's pan, kept within -15 to 15. */
+/* Sets a channel's pan, kept within -15 to 15.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME ZNG8x.c PS2RNA_SetOutPan
 void PS2RNA_SetOutPan(PS2RNA rna, Sint32 chno, Sint32 pan) {
     Sint32 val;

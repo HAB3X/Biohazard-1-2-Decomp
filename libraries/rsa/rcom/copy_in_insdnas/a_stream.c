@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > a_stream.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (a_stream.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (a_stream.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/a_stream.c
 /* This overlay's C already defines these under their address names. */
@@ -15,7 +16,9 @@
 
 /* Grows ctx->buffer by growAmount + 50 bytes, then, unless the stream is at its end (ctx->full),
  * reads from the source into the new space; a short read sets ctx->full. *outBuf and *outLen get the
- * buffer and its length. */
+ * buffer and its length.
+   Games: File 2 only.
+   Versions: Japanese. */
 int _A_FlushStreamFlushExtended(AsnStream *ctx, unsigned char **outBuf, unsigned int *outLen,
                                  unsigned int growAmount)
 {

@@ -13,7 +13,9 @@ extern void func_002BC808(void);
 extern void SyncDCache(void *, void *);
 extern int sceDbcGetConnection(int);
 
-/* Waits for the card's answer and returns the newer of the two receive buffers; without one its result is set to 0. */
+/* Waits for the card's answer and returns the newer of the two receive buffers; without one its result is set to 0.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002BB520.c SyncDma
 E2BB520 *SyncDma(int a) {    E2BB520 *p = D_0026FE80;
     E2BB520 *q;

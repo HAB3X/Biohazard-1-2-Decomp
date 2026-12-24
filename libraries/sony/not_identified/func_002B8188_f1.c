@@ -14,7 +14,9 @@ extern int isCorrFname(char *);
 extern int isCorrNameSize(char *);
 extern int func_002BAA50(int);
 
-/* Turns a path into a full path in out and checks it; returns 0 or an error. */
+/* Turns a path into a full path in out and checks it; returns 0 or an error.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_00183D48.c func_00183D48
 int func_00183D48(int idx, char *path, char *out) {
     if (!test_libmc2_dbc_connection_ready(idx)) return 0x81010013;

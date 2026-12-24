@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #include "libc/newlib_stdio.h"
 #include "cri/string_2.h"
 
@@ -13,6 +14,9 @@ int eofread(void *cookie, char *buf, int len);
 int eofread(void *cookie, char *buf, int len);
 
 
+/* Reads values out of a text according to a format: the reverse of sprintf.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/sscanf.c sscanf
 int sscanf(const char *str, const char *fmt, ...) {
     int ret;

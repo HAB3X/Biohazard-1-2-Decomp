@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfmpv_0_sfmpv_ExecServerSub.c */
 /* CRI Sofdec video: one server call.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 void sfmpv_SetCondY16(SfdPly *player);
@@ -11,7 +12,9 @@ void sfmpv_ChkTermFlg(SfdPly *player);
 int sfmpv_DecodeSomePic(SfdPly *player);
 
 /* Decodes what it can and brings the ready and ended flags up to date; nothing without video or once its output has
-   ended. */
+   ended.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_ExecServerSub
 int sfmpv_ExecServerSub(SfdPly *player) {
     int status;

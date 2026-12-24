@@ -7,7 +7,9 @@
 
 float func_00145DA8(float x);
 
-/* The square root of x. */
+/* The square root of x.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00145A80.gcc.c func_00145E38
 float func_00145E38(float x) {
     return func_00145DA8(x);

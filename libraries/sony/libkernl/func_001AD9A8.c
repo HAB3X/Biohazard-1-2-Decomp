@@ -28,6 +28,11 @@ extern void func_001B2EB8(s32, void *);
 extern u64 func_001AA7E8(u64, u64);
 
 
+/* Hands out a block of memory that starts on a chosen boundary (newlib's memalign). It asks for a slightly bigger
+   block, then gives back the unused parts at the front and the end. In: `alignment`, the boundary; `bytes`, the
+   size. Out: the block, or 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libkernel/func_001AD9A8.c func_001AD9A8
 void *func_001AD9A8(s32 reent_ptr, u32 alignment, u32 bytes) {
     u32 nb;

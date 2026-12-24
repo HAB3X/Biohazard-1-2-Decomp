@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfdout_scan2.c */
 /* CRI Sofdec video output element: the ended mark and the calls with nothing to do.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdout.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdout.c.
+   Games: Both games. Versions: Japanese. */
 /* likely: SFTRN_SetTermFlg (high; DW4's code) */
 #define SFTRN_SetTermFlg Sofdec_set_component_cached_status_word_four_candidate
 #ifdef VERSION_F2   /* File 2's names for these */
@@ -13,19 +14,25 @@
 
 int sfvom_IsTerm(SfdPly *hn);
 
-/* Video output element: nothing to start. */
+/* Video output element: nothing to start.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdout.c SFVOM_Init
 int SFVOM_Init(void) {
     return 0;
 }
 
-/* Video output element: nothing to end. */
+/* Video output element: nothing to end.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdout.c SFVOM_Finish
 int SFVOM_Finish(void) {
     return 0;
 }
 
-/* Marks the video output as ended once its input buffer has ended and sfvom_IsTerm agrees. */
+/* Marks the video output as ended once its input buffer has ended and sfvom_IsTerm agrees.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdout.c sfvom_ChkTermFlg
 void sfvom_ChkTermFlg(SfdPly *hn) {
     if (SFTRN_GetTermFlg(hn, SFOUT_SLOT) != 1 && SFBUF_GetTermFlg(hn, hn->trn[SFOUT_SLOT].bufIn) == 1
@@ -34,13 +41,17 @@ void sfvom_ChkTermFlg(SfdPly *hn) {
     }
 }
 
-/* Video output element: nothing to free. */
+/* Video output element: nothing to free.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdout.c SFVOM_Destroy
 int SFVOM_Destroy(void) {
     return 0;
 }
 
-/* Video output element: nothing to pause. */
+/* Video output element: nothing to pause.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdout.c SFVOM_Pause
 int SFVOM_Pause(void) {
     return 0;

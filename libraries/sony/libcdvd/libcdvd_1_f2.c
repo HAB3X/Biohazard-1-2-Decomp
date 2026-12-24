@@ -3,7 +3,8 @@
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/libcdvd.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: File 2 only. Versions: Japanese. */
 
 #define data_001D5FA0 my_th_info
 #define scmd_sema_keep_cmd D_001EDF18
@@ -16,7 +17,9 @@ extern char D_0021FE20[];
 extern char D_0021FDF8[];
 
 /* Gets ready to send an S command (a disc drive command that does not read): takes the command semaphore and, the
-   first time, binds the drive's RPC server. Returns 1, or 0 when another command still runs. */
+   first time, binds the drive's RPC server. Returns 1, or 0 when another command still runs.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libcdvd.c _sceCd_scmd_prechk
 int _sceCd_scmd_prechk(int cmd)  {
 	int i;

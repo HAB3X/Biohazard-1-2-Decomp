@@ -10,6 +10,10 @@ typedef struct { int f0; int f4; int f8; int fc; char pad[0x334 - 0x10]; } E26B8
 extern E26B838 D_004FBB88[];
 extern int sceDbcGetDepNumber(int port);
 
+/* Finds out which kind of controller is on a connection and remembers it, so the library knows how to read it. In:
+   `port`, the connection. Out: the kind's number, or an error below 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B838.c scePad2LinkDriver
 int scePad2LinkDriver(int port) {
     int n = sceDbcGetDepNumber(port);

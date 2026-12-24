@@ -2,11 +2,14 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmps_scan2.c */
 /* CRI Sofdec stream splitter: the entries of its module table that do nothing, the movie's stream information and the
    seek record.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmps.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmps.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mps_ob.h" /* Outbreak's layout */
 
-/* The splitter's input buffer. */
+/* The splitter's input buffer.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_GetSupSj
 SfdBufInf *sfmps_GetSupSj(SfdPly *hn) {
     return &hn->buf[hn->trn[1].bufIn].u.ring.sup;
@@ -15,7 +18,9 @@ SfdBufInf *sfmps_GetSupSj(SfdPly *hn) {
 /* Outbreak's MPS_GetSysHd is DW4's MPS_GetSysHdOfKind. */
 int MPS_GetSysHdOfKind(MpsHn *mps, MpsSysHd *out, int kind) __asm__("MPS_GetSysHd");
 
-/* Takes the mux rate, the fixed flag and the numbers of streams over into the movie's information. */
+/* Takes the mux rate, the fixed flag and the numbers of streams over into the movie's information.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_SetMvInf
 void sfmps_SetMvInf(SfdPly *hn) {
     SfdMvInf *inf = &hn->mvInf;
@@ -40,60 +45,80 @@ void sfmps_SetMvInf(SfdPly *hn) {
     }
 }
 
-/* Standby needs nothing of the splitter. */
+/* Standby needs nothing of the splitter.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c SFMPS_Standby
 int SFMPS_Standby(void) {
     return 0;
 }
 
-/* Starting needs nothing of the splitter. */
+/* Starting needs nothing of the splitter.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c SFMPS_Start
 int SFMPS_Start(void) {
     return 0;
 }
 
-/* Stopping needs nothing of the splitter. */
+/* Stopping needs nothing of the splitter.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c SFMPS_Stop
 int SFMPS_Stop(void) {
     return 0;
 }
 
-/* Pausing needs nothing of the splitter. */
+/* Pausing needs nothing of the splitter.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c SFMPS_Pause
 int SFMPS_Pause(void) {
     return 0;
 }
 
-/* Reports an error: the splitter's buffers are not reached through the module table. */
+/* Reports an error: the splitter's buffers are not reached through the module table.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c SFMPS_GetWrite
 void SFMPS_GetWrite(SfdPly *hn) {
     SFLIB_SetErr(hn, 0xFF000D0B);
 }
 
-/* Reports the same error. */
+/* Reports the same error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c SFMPS_AddWrite
 void SFMPS_AddWrite(SfdPly *hn) {
     SFLIB_SetErr(hn, 0xFF000D0B);
 }
 
-/* Reports the same error. */
+/* Reports the same error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c SFMPS_GetRead
 void SFMPS_GetRead(SfdPly *hn) {
     SFLIB_SetErr(hn, 0xFF000D0B);
 }
 
-/* Reports the same error. */
+/* Reports the same error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c SFMPS_AddRead
 void SFMPS_AddRead(SfdPly *hn) {
     SFLIB_SetErr(hn, 0xFF000D0B);
 }
 
-/* Would set a packet length of the movie's own: empty in this version. */
+/* Would set a packet length of the movie's own: empty in this version.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_SetCustomPketLen
 void sfmps_SetCustomPketLen(SfdPly *hn) {
 }
 
-/* The system part of the seek record; none once another stream has been joined on. */
+/* The system part of the seek record; none once another stream has been joined on.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_GetHd
 SfdRecSys *sfmps_GetHd(SfdPly *hn) {
     if (hn->see.rec == 0) {
@@ -105,7 +130,9 @@ SfdRecSys *sfmps_GetHd(SfdPly *hn) {
     return &hn->see.rec->sys;
 }
 
-/* Completes the system part of the seek record once the first time stamp is known (DW4's version is empty). */
+/* Completes the system part of the seek record once the first time stamp is known (DW4's version is empty).
+   Games: Both games.
+   Versions: Japanese. */
 void sfmps_UpdateOther(SfdPly *hn) {
     SfdRecSys *sys = sfmps_GetHd(hn);
     SfdMpsPrm *prm;

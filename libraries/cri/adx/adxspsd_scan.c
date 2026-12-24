@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxspsd_scan.c */
 /* CRI ADX decoder: SPSD files, taking over their header.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxspsd.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxspsd.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 
 typedef struct AdxbSpsdHeader {
@@ -19,7 +20,9 @@ int ADX_DecodeInfoSpsd(AdxbSpsdHeader *hdr, int size, short *hdrlen, signed char
                        signed char *blklen, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl,
                        short *pcm_fmt);
 
-/* Reads an SPSD header into the decoder and returns its length. These files have no loop. */
+/* Reads an SPSD header into the decoder and returns its length. These files have no loop.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxspsd.c ADXB_DecodeHeaderSpsd
 int ADXB_DecodeHeaderSpsd(AdxbObj *adxb, unsigned char *hdr, int size) {
     short hdrlen;

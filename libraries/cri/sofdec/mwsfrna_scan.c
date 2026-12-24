@@ -1,14 +1,17 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsfrna_scan.c */
 /* CRI Sofdec player: the sound's pan, and sharing the scratchpad with the game.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfrna.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfrna.c.
+   Games: Both games. Versions: Japanese. */
 #ifndef VERSION_F2   /* File 1's name for it */
 #define SFD_GetOutPan func_00165F28
 #endif
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
-/* The pan of one sound channel. */
+/* The pan of one sound channel.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfrna.c MWSFRNA_GetOutPan
 int MWSFRNA_GetOutPan(MwsfdPly *ply, int ch) {
     return SFD_GetOutPan(ply->sfd, ch);
@@ -22,7 +25,9 @@ void MWSPR_SaveSprMem(int spr, int size, void *dst);
 void MWSPR_RestoreSprMem(void *src, int size, int spr);
 void MWDMA_WaitEnd(int ch);
 
-/* Gives the scratchpad back to the game: keeps the movie's 16 KiB and loads the game's. */
+/* Gives the scratchpad back to the game: keeps the movie's 16 KiB and loads the game's.
+   Games: Both games.
+   Versions: Japanese. */
 void MWRSC_RestoreRsc(void) {
     if (mwrsc_owner != 0) {
         mwrsc_WaitSprDmaEnd();
@@ -34,7 +39,9 @@ void MWRSC_RestoreRsc(void) {
     }
 }
 
-/* Gives the scratchpad to the movie: keeps the game's 16 KiB and loads the movie's. */
+/* Gives the scratchpad to the movie: keeps the game's 16 KiB and loads the movie's.
+   Games: Both games.
+   Versions: Japanese. */
 void MWRSC_SaveRsc(void) {
     if (mwrsc_owner != 1) {
         mwrsc_WaitSprDmaEnd();

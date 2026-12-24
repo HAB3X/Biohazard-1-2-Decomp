@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsfsfx_scan.c */
 /* CRI Sofdec effects: the movie's additional information, its tag block and the effects tag in it.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsfx.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsfx.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 #include "cri/sfx_ob.h" /* Outbreak's layout */
@@ -20,7 +21,9 @@ int MWSFTAG_ClearUsrSj(MwsfdPly *ply);
 int mwsftag_IsPlayM1V(MwsfdPly *ply);
 
 /* Creates the stream joint the movie's additional information goes into, when the player uses it. Destroys the player
-   and returns 0 when it cannot be made. */
+   and returns 0 when it cannot be made.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFTAG_CreateAinfSj
 SfdSj *MWSFTAG_CreateAinfSj(MwsfdPly *ply) {
     SfdSj *sj;
@@ -37,7 +40,9 @@ SfdSj *MWSFTAG_CreateAinfSj(MwsfdPly *ply) {
     return sj;
 }
 
-/* Frees the additional information's stream joint. */
+/* Frees the additional information's stream joint.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFTAG_DestroyAinfSj
 void MWSFTAG_DestroyAinfSj(MwsfdPly *ply) {
     SfdSj *sj = ply->addInfSj;
@@ -48,7 +53,9 @@ void MWSFTAG_DestroyAinfSj(MwsfdPly *ply) {
 }
 
 /* Connects the additional information's stream joint to the Sofdec handle as user output 2; -1 when Sofdec refuses
-   it. */
+   it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFTAG_SetAinfSj
 int MWSFTAG_SetAinfSj(MwsfdPly *ply) {
     SfdSj *sj;
@@ -66,7 +73,9 @@ int MWSFTAG_SetAinfSj(MwsfdPly *ply) {
     return 0;
 }
 
-/* Empties the additional information's stream joint. */
+/* Empties the additional information's stream joint.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFTAG_ResetAinfSj
 void MWSFTAG_ResetAinfSj(MwsfdPly *ply) {
     SfdSj *sj = ply->addInfSj;
@@ -76,7 +85,9 @@ void MWSFTAG_ResetAinfSj(MwsfdPly *ply) {
     }
 }
 
-/* Reads the movie's tag block and its effects tag, once. */
+/* Reads the movie's tag block and its effects tag, once.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFTAG_SetTagInf
 void MWSFTAG_SetTagInf(MwsfdPly *ply) {
     MwsfdAddInf *inf = &ply->addInf;
@@ -87,7 +98,9 @@ void MWSFTAG_SetTagInf(MwsfdPly *ply) {
     }
 }
 
-/* Reads the movie's tag block and its effects tag again. */
+/* Reads the movie's tag block and its effects tag again.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwsfsfx_UpdateAddInf
 void MWSFTAG_UpdateTagInf(MwsfdPly *ply) {
     if (ply->addInfSj == 0) {
@@ -99,7 +112,9 @@ void MWSFTAG_UpdateTagInf(MwsfdPly *ply) {
 
 /* Finds the movie's tag block (between CRITAGS and CRITAGE) in the additional information. With a buffer of the
    caller's it copies the block there and empties the stream joint for the next one; without, it points at the block and
-   takes the joint off the Sofdec handle. */
+   takes the joint off the Sofdec handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwsfd_GetCriTags
 void mwsftag_GetAinfFromSj(MwsfdPly *ply) {
     SfdSjChunk in;
@@ -142,7 +157,9 @@ void mwsftag_GetAinfFromSj(MwsfdPly *ply) {
     MWSFTAG_ClearUsrSj(ply);
 }
 
-/* Gives the player a buffer of the caller's for the tag block; reports one under 128 KiB, and uses it all the same. */
+/* Gives the player a buffer of the caller's for the tag block; reports one under 128 KiB, and uses it all the same.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwPlyAttachAddInfBuf
 void mwPlyAttachAddInfBuf(MwsfdPly *ply, char *buf, int size) {
     MwsfdUsrBuf *ub = &ply->usrBuf;
@@ -154,7 +171,9 @@ void mwPlyAttachAddInfBuf(MwsfdPly *ply, char *buf, int size) {
     ub->size = size;
 }
 
-/* Hands the effects handle the part of the tag block that is for it (between SFXINFS and SFXINFE), or none. */
+/* Hands the effects handle the part of the tag block that is for it (between SFXINFS and SFXINFE), or none.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwsftag_GetSFXinfFromAinf
 void mwsftag_GetSFXinfFromAinf(MwsfdPly *ply) {
     SfdSjChunk in;
@@ -175,7 +194,9 @@ void mwsftag_GetSFXinfFromAinf(MwsfdPly *ply) {
     SFX_SetTagInf(sfx, out.data, out.len);
 }
 
-/* Takes the additional information's stream joint off the Sofdec handle; -1 when Sofdec refuses it. */
+/* Takes the additional information's stream joint off the Sofdec handle; -1 when Sofdec refuses it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFTAG_ClearUsrSj
 int MWSFTAG_ClearUsrSj(MwsfdPly *ply) {
     if (mwsftag_IsPlayM1V(ply) == 1) {
@@ -190,7 +211,9 @@ int MWSFTAG_ClearUsrSj(MwsfdPly *ply) {
     return 0;
 }
 
-/* The tag block the effects handle uses. */
+/* The tag block the effects handle uses.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFD_GetAinfFx
 void MWSFD_GetAinfFx(MwsfdPly *ply, char **data, int *size) {
     SfdSjChunk zinf;
@@ -200,7 +223,9 @@ void MWSFD_GetAinfFx(MwsfdPly *ply, char **data, int *size) {
     *size = zinf.len;
 }
 
-/* Forgets the tag block. */
+/* Forgets the tag block.
+   Games: Both games.
+   Versions: Japanese. */
 void MWSFTAG_InitTagInf(MwsfdPly *ply) {
     MwsfdAddInf *inf = &ply->addInf;
 

@@ -7,6 +7,9 @@
 
 int Deci2Call(int, void *);
 
+/* Prints a line of text through the developer's debugging link.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SLY2 src/lib/kputs.c kputs
 void kputs(char *s) {
     char *a[1];

@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BB1DB8.c */
-/* netdnas: duplicates a Diffie-Hellman object's parameters, leaving out items 3 and 4. */
+/* netdnas: duplicates a Diffie-Hellman object's parameters, leaving out items 3 and 4.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "ssl/netdnas_sslc.h"
 
@@ -9,7 +10,9 @@ extern void *func_006EFBE8(void *to, void *from, u32 group);          /* R_EITEM
 extern s32 func_006EFFB0(void *eitems, u32 group, s32 key, s32 type); /* R_EITEMS_delete */
 
 /* likely: DH_params_dup (high; same instructions as nethttp's DH_params_dup; name held: already a symbol of the
-   game) */
+   game)
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BB1DB8.c func_00BB1DB8
 SslcDh *func_006E2280(SslcDh *source) {
     SslcDh *copy = func_006E1D98(source->unk08);

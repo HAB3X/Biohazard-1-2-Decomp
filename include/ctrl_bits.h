@@ -18,4 +18,11 @@
 #define CTRL_AIM_ANY (CTRL_AIM | CTRL_AIM_FREE)
 #define CTRL_USE_ITEM 0x800         /* use the item in hand (a reload, as a good guess) */
 
+/* The same bits as the menus read them (gMenuPad): the two directions that move a cursor up and down a list, and the
+   button that goes back. A menu chooses with CTRL_CONFIRM. Evidence: every list in the menus moves its cursor up on
+   bit 0x1 and down on 0x2, and the questions leave on 0x10 without acting and act on 0x20 (run_settings_screens). */
+#define CTRL_MENU_UP 0x1
+#define CTRL_MENU_DOWN 0x2
+#define CTRL_MENU_CANCEL 0x10
+
 #endif

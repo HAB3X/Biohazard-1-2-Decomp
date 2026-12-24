@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > sony > sdk_runtime_tables_f1.c */
-/* Sony PS2 SDK, newlib, and CRI ADX/Sofdec runtime globals and tables. */
+/* Sony PS2 SDK, newlib, and CRI ADX/Sofdec runtime globals and tables.
+   Games: File 1 only. Versions: Japanese. */
 // src: BEHAVIOUR Sony PS2 SDK, newlib, and CRI runtime globals
 
 extern unsigned int D_001EBA70[];

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsfply_scan3.c */
 /* CRI Sofdec player: the part of starting that all sources share.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfply.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfply.c.
+   Games: Both games. Versions: Japanese. */
 #define MWSST_Restart MWSST_Reset
 #define mwsfsfx_ResetAddInf MWSFTAG_InitTagInf
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
@@ -13,7 +14,9 @@ extern char D_00220CE0[];
 extern char D_00220D10[];
 
 /* Resets the Sofdec handle, the colour adjustment and the additional information, then makes the player ready to
-   play. */
+   play.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfply.c mw_sfd_start_ex
 void mw_sfd_start_ex(MwsfdPly *ply) {
     void *input;

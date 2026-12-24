@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > func_00BFBE98_f2.c */
 /* insdnas: XORs eight bytes of a key or block into the destination and returns it. File 2's insdnas copy of
-   netdnas's func_0072E540. */
+   netdnas's func_0072E540.
+   Games: File 2 only. Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 

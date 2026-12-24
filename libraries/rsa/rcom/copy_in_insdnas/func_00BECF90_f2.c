@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > func_00BECF90_f2.c */
-/* insdnas: gives an empty key object its info through the info type. File 2's insdnas copy of netdnas's code. */
+/* insdnas: gives an empty key object its info through the info type. File 2's insdnas copy of netdnas's code.
+   Games: File 2 only. Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 

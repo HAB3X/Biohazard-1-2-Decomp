@@ -3,7 +3,8 @@
 /* From Raidou's decomp (Megami-Decomps/raidou-decomp, used with the author's permission): src/shared/sdk/libgcc/_div_df.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 #define __pack_df __pack_d
 #define libgccDfInvalidResult __thenan_df
 #define sdfUnpackDouble __unpack_d
@@ -21,18 +22,33 @@ extern void sdfUnpackDouble(const double *value, fp_number_type_df *parts);
 extern f64 __pack_df(const fp_number_type_df *parts);
 extern const fp_number_type_df libgccDfInvalidResult;
 
+/* Says whether an unpacked decimal number is "not a number" (the result of a sum with no answer, such as 0 divided
+   by 0).
+   Games: Both games.
+   Versions: Japanese. */
 static inline s32 dfIsNaN(const fp_number_type_df *number) {
     return (u32)number->class < 2;
 }
 
+/* Says whether an unpacked decimal number is zero.
+   Games: Both games.
+   Versions: Japanese. */
 static inline s32 dfIsZero(const fp_number_type_df *number) {
     return number->class == 2;
 }
 
+/* Says whether an unpacked decimal number is infinity.
+   Games: Both games.
+   Versions: Japanese. */
 static inline s32 dfIsInfinity(const fp_number_type_df *number) {
     return number->class == 4;
 }
 
+/* Divides one unpacked double-precision number by another, bit by bit, as long division. It handles the special
+   cases first (not-a-number, zero, infinity). The PS2's processor only does single-precision decimals in hardware,
+   so the compiler's helper library does doubles in software like this.
+   Games: Both games.
+   Versions: Japanese. */
 static inline const fp_number_type_df *dfDivideParts(fp_number_type_df *numerator,
                                                     fp_number_type_df *denominator) {
     u64 remainder;
@@ -80,6 +96,10 @@ static inline const fp_number_type_df *dfDivideParts(fp_number_type_df *numerato
     return numerator;
 }
 
+/* Divides two double-precision decimal numbers in software: unpacks both, divides the parts, and packs the answer.
+   The compiler calls it wherever the code divides doubles.
+   Games: Both games.
+   Versions: Japanese. */
 // src: RAIDOU src/shared/sdk/libgcc/_div_df.c dpdiv
 f64 dpdiv(f64 a, f64 b) {
     fp_number_type_df numerator;

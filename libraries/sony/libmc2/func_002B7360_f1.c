@@ -30,7 +30,9 @@ extern int _GetEntryByPos(int, MC2Dirent *, int, int);
 extern int _sceMcFatGetFreeClustSize(int, int *);
 
 /* Checks a card and reads its superblock when it is new: *info gets its type, whether it is formatted and its free
-   size. */
+   size.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B7360.c _sceMcFatGetInfo
 int _sceMcFatGetInfo(int idx, MC2Info *info) {
     int tmp[2];

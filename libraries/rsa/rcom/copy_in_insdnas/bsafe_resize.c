@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_resize.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_resize.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_resize.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_resize.c
 /* This overlay's C already defines these under their address names. */
@@ -12,14 +13,18 @@
  */
 #include "rcom/bsafe.h"
 
-/* Sets up an empty resize context. */
+/* Sets up an empty resize context.
+   Games: File 2 only.
+   Versions: Japanese. */
 void ResizeContextConstructor(BsafePoolEntry *ctx)
 {
     ctx->destructor = 0;
     T_memset(ctx, 0, sizeof(BsafePoolEntry));
 }
 
-/* Runs the pending destructor, then clears and frees the buffer. */
+/* Runs the pending destructor, then clears and frees the buffer.
+   Games: File 2 only.
+   Versions: Japanese. */
 void ResizeContextDestructor(BsafePoolEntry *ctx)
 {
     if (ctx->destructor != 0) {
@@ -32,7 +37,9 @@ void ResizeContextDestructor(BsafePoolEntry *ctx)
 
 /* Resizes the buffer: runs the pending destructor, returns at once when the size does not change,
  * then clears the old contents and reallocates. BE_ALLOC when the allocation fails (the old buffer stays,
- * its size becomes 0). */
+ * its size becomes 0).
+   Games: File 2 only.
+   Versions: Japanese. */
 int ResizeContextMakeNewContext(BsafePoolEntry *ctx, unsigned int newSize)
 {
     if (ctx->destructor != 0)

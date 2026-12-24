@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfmpv_0_sfmpv_InitInf.c */
 /* CRI Sofdec video: the start values of a handle's video work.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 extern SfdMpvCond sfmpv_para;
@@ -13,7 +14,9 @@ void sfmpv_InitFrmObj(SfdSlot *slot, int *ids, int count);
 void sfmpv_InitPicAtr(M2vPicAtr *info);
 void sfmpv_InitComplementPts(SfdPtsComp *comp);
 
-/* Sets the video work of a handle to its start values, from the library's parameters. */
+/* Sets the video work of a handle to its start values, from the library's parameters.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_InitInf
 int sfmpv_InitInf(SfdPly *player, SfdMpv *mpv) {
     int i;
@@ -50,7 +53,9 @@ int sfmpv_InitInf(SfdPly *player, SfdMpv *mpv) {
     return 0;
 }
 
-/* Sets up count decoded frames, one for each picture buffer in ids. */
+/* Sets up count decoded frames, one for each picture buffer in ids.
+   Games: Both games.
+   Versions: Japanese. */
 void sfmpv_InitFrmObj(SfdSlot *slot, int *ids, int count) {
     int i;
 

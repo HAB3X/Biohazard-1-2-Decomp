@@ -2,13 +2,16 @@
 /* FILE 2 ONLY | libraries > sony > libdev > sceDevVif0PutFifo_f2.c */
 /* Sony's device library (libdev): writing to VIF0's FIFO.
    From King's Field IV's decomp (Voicedrew11/kfiv-decomp, MIT; its licence is in LICENSE beside this file):
-   src/game/libdev/sceDevVif0PutFifo.c. */
+   src/game/libdev/sceDevVif0PutFifo.c.
+   Games: File 2 only. Versions: Japanese. */
 #include "sdk/libdev/common_6.h"
 #include "sdk/libdev/libdev_internal.h"
 
 typedef u32 u_long128 __attribute__((mode(TI)));
 
-/* Writes quadwords to VIF0's FIFO and returns how many were written. */
+/* Writes quadwords to VIF0's FIFO and returns how many were written.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: KFIV src/game/libdev/sceDevVif0PutFifo.c sceDevVif0PutFifo
 int sceDevVif0PutFifo(u_long128 *source, int quadword_count) {
     int written = 0;

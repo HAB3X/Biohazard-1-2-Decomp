@@ -31,7 +31,9 @@ SFD_AUDIO_STREAM_HEADER *getElemInfPtr(Sfh sfh, Sint32 stream_id);
 Sint32 chkStmId(Sint32 stream_id);
 
 /* Reads an audio stream's layer from a Sofdec header; only codec 1 has one. Returns 0 for another kind of stream or
-   an unknown one. */
+   an unknown one.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME uDhpv.c SFH_AnlyElemLayer
 Sint32 SFH_AnlyElemLayer(Sfh sfh, Uint8 stream_id, Sint32 *elem_layer)  {
     SFD_AUDIO_STREAM_HEADER *stream_hdr = getElemInfPtr(sfh, stream_id);

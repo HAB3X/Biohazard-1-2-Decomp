@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > bsafe_ai_rc2.c */
-/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai_rc2.c). */
+/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai_rc2.c).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai_rc2.c
 /*
@@ -18,7 +19,9 @@ int AI_RC2(void **info)
     return 0;
 }
 
-/* RC2: one bound on header[0] (the key size in bytes); the 4-byte entry is a copy of the field. */
+/* RC2: one bound on header[0] (the key size in bytes); the 4-byte entry is a copy of the field.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int AIT_RC2AddInfo(void *key, BsafeInfoCache *cache, unsigned int *header)
 {
     unsigned int *entry;

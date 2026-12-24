@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00B9EE98.c */
-/* netdnas: writes a time into an ASN.1 UTCTime string, through the installed time encoder. */
+/* netdnas: writes a time into an ASN.1 UTCTime string, through the installed time encoder.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *

@@ -12,7 +12,9 @@ extern unsigned short D_00513DC0[];
 extern int func_002BB2D0(int, unsigned short *, unsigned int, int);
 extern unsigned int _sceMcFatGetNextClust(int, unsigned int, int *);
 
-/* Counts the unused entries among a directory's n entries, plus the spare place after the last one if there is one. */
+/* Counts the unused entries among a directory's n entries, plus the spare place after the last one if there is one.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B8AE8.c _GetFreeEntrySize
 int _GetFreeEntrySize(int dev, unsigned int cl, int n, int *err) {
     int cnt = 0;

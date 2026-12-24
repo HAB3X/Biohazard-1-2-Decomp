@@ -21,7 +21,9 @@ void func_0019B140(int);
 int func_0019EE30(void *,int,int,void *,int,void *,int,void *,void *);
 
 /* Asks the disc drive to switch the console off (S command 33). *a gets the drive's status; returns 0 when the call
-   fails. */
+   fails.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libcdvd/func_00192008.c func_00192008
 int func_00192008(int *a) {
  int *buf;

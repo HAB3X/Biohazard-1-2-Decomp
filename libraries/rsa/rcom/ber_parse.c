@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > ber_parse.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_parse.c). BER_parse: builds the BER item tree of
-   an encoding. */
+   an encoding.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include <string.h>
 #include "rcom/bsafe.h"
@@ -12,7 +13,9 @@
  * BER_read_item) and links it as first child or as next sibling; 2 goes up one level. The parent is
  * kept both as a pointer and as an index, because BER_ITEMS_SK_get may move the vector. Errors: 2 out
  * of the buffer, 11 an end of contents outside an indefinite-length item, 12 the end of contents in
- * an item that is not constructed. */
+ * an item that is not constructed.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/ber_parse.c BER_parse
 int BER_parse(BER_ITEMS_SK *sk, char *data, long dataLen, long *outConsumed) {
     int parentIdx;

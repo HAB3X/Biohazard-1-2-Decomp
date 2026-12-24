@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsfdfrm.c */
-/* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/rel/movie_module/mwsfdfrm.c. */
+/* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/rel/movie_module/mwsfdfrm.c.
+   Games: Both games. Versions: Japanese. */
 #define fn_12_2D470 SFD_GetSofdecHeader
 #define fn_12_32EAC SFH_IsSfdHeader
 #define fn_12_330E0 SFH_Destroy

@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BDD748.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509_OBJECT_retrieve_by_subject; code derived from SSLeay / OpenSSL. */
+/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509_OBJECT_retrieve_by_subject; code derived from SSLeay / OpenSSL.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* Adapted from SSLeay 0.9.0b, crypto/x509/x509_lu.c (X509_OBJECT_retrive_by_subject).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -64,7 +65,9 @@
 
 extern char *lh_retrieve(LHASH *table, char *key);
 
-/* @bug: only a certificate lookup fills in the key; for any other type lh_retrieve compares an unset one. */
+/* @bug: only a certificate lookup fills in the key; for any other type lh_retrieve compares an unset one.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BDD748.c func_00BDD748
 X509_OBJECT *X509_OBJECT_retrieve_by_subject(LHASH *table, int type, X509_NAME *name) {
     X509_OBJECT key;

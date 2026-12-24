@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: File 1 only. Versions: Japanese. */
 
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
@@ -13,7 +14,9 @@
 
 void sfsee_IsHeadAnalyEnd(SfdRec *record, int *running);
 
-/* Reports through *running whether the seek record's header analysis has ended. */
+/* Reports through *running whether the seek record's header analysis has ended.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c SFD_IsHeadAnalyEnd
 int SFD_IsHeadAnalyEnd(SfdPly *hn, int *running)  {
     *running = 0;

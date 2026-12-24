@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttps_scehttpsinit.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttps.c).
    sceHTTPSInit and sceHTTPSInitCertFromMemory: load the CA certificates and the client certificate and key, from PEM
-   files or from memory. */
+   files or from memory.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
 #define g_https_alloc malloc_func
@@ -58,6 +59,10 @@ const char D_0071AA20[] = "PEM_read_bio_X509() failed. err = 0x%x\n";
 
 const char D_0071AA48[] = "file path too long.\n";
 
+/* Starts the secure side of the web library using certificate files: the trusted authorities' certificates and, if
+   given, the console's own. Out: 0, or a negative error.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttps.c sceHTTPSInit
 #line 116
 
@@ -148,6 +153,10 @@ const char D_0071AAA0[] = "PRIVATE KEY";
 
 const char D_0071AAB0[] = "PEM_read_bio_PrivateKey() failed\n";
 
+/* Starts the secure side of the web library using certificates held in memory (built into the game) and not read
+   from files. Out: 0, or a negative error.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttps.c sceHTTPSInitCertFromMemory
 int sceHTTPSInitCertFromMemory(int mode, int ncert, HttpsMemCert *certs, HttpsMemCert *ca, HttpsMemCert *key) {
     int ret;

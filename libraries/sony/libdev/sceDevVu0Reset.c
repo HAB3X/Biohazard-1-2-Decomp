@@ -3,12 +3,17 @@
 /* From King's Field IV's decomp (Voicedrew11/kfiv-decomp, MIT; its licence is in LICENSE beside this file): src/sce/libdev/sceDevVu0Reset.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 #define sceDevVu0GetStat classify_VU0_status
 #define sceDevVu0Reset conditionally_set_VU0_control_request_from_priority_status_candidate
 
 #include "sdk/libdev/libdev_internal.h"
 
+/* Resets the first vector unit (VU0) when it has stopped at a break, so it can be used again. Out: 1 when it is
+   usable (already fine, or reset), 0 when not.
+   Games: Both games.
+   Versions: Japanese. */
 // src: KFIV src/sce/libdev/sceDevVu0Reset.c sceDevVu0Reset
 int sceDevVu0Reset(void) {
     unsigned int s;

@@ -8217,8 +8217,10 @@ gLobbyRecvSize = 0x0024B4C4;
 gLobbyRecvPart = 0x0024B4C8;
 gLobbyRecvHdrDone = 0x0024B4CC;
 gNetSettingsWork = 0x0024B4D0;
-D_0023C228 = 0x0024B4D4;
-D_0023C22C = 0x0024B4D8;
+// src: BEHAVIOUR run_soft_keyboard sets it while the on-screen keyboard is up, clear_keyboard_shown clears it, run_settings_screens draws the keyboard when it is set
+gKeyboardShown = 0x0024B4D4;
+// src: BEHAVIOUR set_yn_font stores how the settings screens start; run_settings_screens step 0 reads it: 0 shows the list, else offers the stored settings
+gNetSettingsStartMode = 0x0024B4D8;
 gNetSettingsStep = 0x0024B4DC;
 D_0023C234 = 0x0024B4E0;
 D_0023C248 = 0x0024B4F4;

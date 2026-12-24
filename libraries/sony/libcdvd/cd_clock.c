@@ -3,12 +3,20 @@
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/cd_clock.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libcdvd_3.h"
 
 extern char D_00219318[];
 extern char D_002192F8[];
+
+/* Reads the date and time from the console's built-in clock. The game uses it to stamp saves. It asks the disc
+   drive's helper program on the second processor (the IOP, see libraries/README.md) and waits for the answer. In:
+   `rtc`, where to put the date and time. Out: 1 when the drive answered, 0 when the drive was busy or the request
+   failed.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/cd_clock.c sceCdReadClock
 int sceCdReadClock(sceCdCLOCK *rtc) {
 	int ret;

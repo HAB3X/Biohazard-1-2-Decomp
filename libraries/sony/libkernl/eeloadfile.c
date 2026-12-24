@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define __ps2_klibinfo__ D_001EC2A0
 #include "sdk/sif.h"
@@ -67,7 +68,9 @@ extern LfVersion _lfversion;
 
 int _lf_bind(void);
 
-/* Nonzero when loadfile's version differs from libkernl's and neither is the wildcard. */
+/* Nonzero when loadfile's version differs from libkernl's and neither is the wildcard.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c _lf_version
 int _lf_version(void)  {
     char *expected = &__ps2_klibinfo__[12];
@@ -79,6 +82,10 @@ int _lf_version(void)  {
     return result;
 }
 
+/* Makes the module loader forget its connection to the IOP, so that it connects afresh after the IOP has been
+   restarted. Out: 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifLoadFileReset
 int sceSifLoadFileReset(void)  {
     _bind_check = -1;
@@ -88,6 +95,10 @@ int sceSifLoadFileReset(void)  {
 
 int _sceSifLoadModuleBuffer(void *addr, int arglen, const char *args, int *modres);
 
+/* Removes a driver module from the IOP. In: `modid`, the module's number. Out: the result, or a negative error when
+   the loader service could not be reached.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifUnloadModule
 int sceSifUnloadModule(int modid)  {
     if (_lf_bind() < 0) {
@@ -103,6 +114,9 @@ int sceSifUnloadModule(int modid)  {
     return _lf_senddata.module.result;
 }
 
+/* Finds a driver module loaded on the IOP by its name. Out: its number, or a negative error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifSearchModuleByName
 int sceSifSearchModuleByName(const char *name)  {
     if (_lf_bind() < 0) {
@@ -119,6 +133,9 @@ int sceSifSearchModuleByName(const char *name)  {
     return _lf_senddata.module.result;
 }
 
+/* Finds which driver module on the IOP owns a memory address. Out: its number, or a negative error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifSearchModuleByAddress
 int sceSifSearchModuleByAddress(const void *addr)  {
     if (_lf_bind() < 0) {
@@ -134,12 +151,19 @@ int sceSifSearchModuleByAddress(const void *addr)  {
     return _lf_senddata.module.result;
 }
 
+/* Loads and starts a driver module on the IOP from a copy already in IOP memory. Out: the module's number, or a
+   negative error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifLoadModuleBuffer
 int sceSifLoadModuleBuffer(void *addr, int arglen, const char *args)  {
     int modres;
     return _sceSifLoadModuleBuffer(addr, arglen, args, &modres);
 }
 
+/* As sceSifLoadModuleBuffer, and also gives back the value the module's start-up returned, in `modres`.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifLoadStartModuleBuffer
 int sceSifLoadStartModuleBuffer(void *addr, int arglen, const char *args, int *modres)  {
     return _sceSifLoadModuleBuffer(addr, arglen, args, modres);
@@ -147,12 +171,20 @@ int sceSifLoadStartModuleBuffer(void *addr, int arglen, const char *args, int *m
 
 int _sceSifLoadModule(const char *path, int arglen, const char *args, int *modres, int cmd);
 
+/* Loads and starts a driver module on the IOP from a file. The game does this at start-up for each driver it needs
+   (sound, controllers, memory cards, network). In: `path`, the file; `arglen`, `args`, text handed to the module.
+   Out: the module's number, or a negative error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifLoadModule
 int sceSifLoadModule(const char *path, int arglen, const char *args)  {
     int modres;
     return _sceSifLoadModule(path, arglen, args, &modres, LF_LOAD_MODULE);
 }
 
+/* As sceSifLoadModule, and also gives back the value the module's start-up returned, in `modres`.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifLoadStartModule
 int sceSifLoadStartModule(const char *path, int arglen, const char *args, int *modres)  {
     return _sceSifLoadModule(path, arglen, args, modres, LF_LOAD_MODULE);
@@ -163,6 +195,11 @@ typedef struct {
     int gp;
 } LfElfData;
 
+/* Asks the IOP to load one section of a program file into main memory. In: `path`, the file; `section`, the
+   section's name; `data`, where to put the start address and $gp it reports; `cmd`, which loader command. Out: 0, or
+   a negative error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c _sceSifLoadElfPart
 int _sceSifLoadElfPart(const char *path, const char *section, LfElfData *data, int cmd)  {
     if (_lf_bind() < 0) {
@@ -186,6 +223,9 @@ int _sceSifLoadElfPart(const char *path, const char *section, LfElfData *data, i
     return 0;
 }
 
+/* Loads one named section of a program file into main memory. Out: 0, or a negative error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifLoadElfPart
 int sceSifLoadElfPart(const char *path, const char *section, LfElfData *data)  {
     return _sceSifLoadElfPart(path, section, data, LF_LOAD_ELF);
@@ -193,11 +233,19 @@ int sceSifLoadElfPart(const char *path, const char *section, LfElfData *data)  {
 
 extern char D_0021A818[];
 
+/* Loads a whole program file into main memory through the IOP's loader. In: `path`, the file; `data`, where to put
+   its start address and $gp. Out: 0, or a negative error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifLoadElf
 int sceSifLoadElf(const char *path, LfElfData *data)  {
     return _sceSifLoadElfPart(path, D_0021A818 /* "all" */, data, LF_LOAD_ELF);
 }
 
+/* Reads one value (a byte, two bytes or four) from the IOP's memory, which the main processor cannot reach directly.
+   In: `addr`, where; `value`, where to put it; `type`, 0, 1 or 2 for the size. Out: 0, or a negative error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifGetIopAddr
 int sceSifGetIopAddr(unsigned int addr, void *value, unsigned int type)  {
     if (_lf_bind() < 0) {
@@ -223,6 +271,10 @@ int sceSifGetIopAddr(unsigned int addr, void *value, unsigned int type)  {
     return 0;
 }
 
+/* Writes one value (a byte, two bytes or four) into the IOP's memory. In: `addr`, where; `value`, the value; `type`,
+   its size. Out: 0, or a negative error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifSetIopAddr
 int sceSifSetIopAddr(unsigned int addr, void *value, int type)  {
     if (_lf_bind() < 0) {

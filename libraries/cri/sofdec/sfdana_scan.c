@@ -1,10 +1,13 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfdana_scan.c */
 /* CRI Sofdec stream analysis: the mux rate of a pack header.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdana.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdana.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/mps_ob.h" /* Outbreak's layout */
 
-/* Reads the mux rate from a pack header. */
+/* Reads the mux rate from a pack header.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c sfcre_AnalyMuxRate
 void sfcre_AnalyMuxRate(unsigned char *pack, int size, int *muxRate) {
     MpsPackHd hd;

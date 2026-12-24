@@ -2,7 +2,8 @@
 /* FILE 2 ONLY | libraries > cri > sofdec > sfd_mps_f2.c */
 /* CRI Sofdec stream splitter: running it and its calls that are errors; with them one call of the movie streams and one
    of the video output.
-   From fzero-gx-decomp (CC0): src/rel/movie_module/sfd_mps.c. */
+   From fzero-gx-decomp (CC0): src/rel/movie_module/sfd_mps.c.
+   Games: File 2 only. Versions: Japanese. */
 #define SFMPS_ExecServer func_00169DF8
 #define SFMPS_GetConcatCnt Sofdec_get_program_context_counter14_candidate
 #define SFMPS_GetRead func_0016B6C8
@@ -25,38 +26,50 @@ int ADXSTM_Start(void *stm);
 int sfmps_ExecServerSub(SfdHandle *handle);
 int SFLIB_SetErr(SfdHandle *handle, int code);
 
-/* Starts the file stream of a movie stream. */
+/* Starts the file stream of a movie stream.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_mps.c fn_12_26684
 int func_001641B0(void *stm) {
     ADXSTM_Start(stm);
     return 0;
 }
 
-/* Runs one step of the splitter. */
+/* Runs one step of the splitter.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_mps.c fn_12_26664
 int SFMPS_ExecServer(SfdHandle *handle) {
     return sfmps_ExecServerSub(handle);
 }
 
-/* The video output has nothing to wait for before it is prepared: always 1. */
+/* The video output has nothing to wait for before it is prepared: always 1.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_mps.c fn_12_25740
 int sfvom_IsPrepEnd(SfdHandle *handle) {
     return 1;
 }
 
-/* The splitter has no output of its own to read: an error. */
+/* The splitter has no output of its own to read: an error.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_mps.c fn_12_25034
 int SFMPS_GetRead(SfdHandle *handle, void *transfer) {
     return SFLIB_SetErr(handle, 0xFF000D0B);
 }
 
-/* The splitter's input cannot be written through it: an error. */
+/* The splitter's input cannot be written through it: an error.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_mps.c fn_12_2500C
 int SFMPS_GetWrite(SfdHandle *handle, void *transfer) {
     return SFLIB_SetErr(handle, 0xFF000D0B);
 }
 
-/* How many joined movies the stream has gone through. */
+/* How many joined movies the stream has gone through.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_mps.c fn_12_24E94
 int SFMPS_GetConcatCnt(SfdHandle *handle) {
     return SFMPS_WORK(handle)->concat_count;

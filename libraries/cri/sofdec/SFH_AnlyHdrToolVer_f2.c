@@ -17,7 +17,9 @@ typedef struct {
     char buffer[0x20];
 } SfhToolInfo;
 
-/* Reads the version of the tool that made the movie from its text. 0 when there is none. */
+/* Reads the version of the tool that made the movie from its text. 0 when there is none.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME iu8hx.c SFH_AnlyHdrToolVer
 Bool SFH_AnlyHdrToolVer(SfhObj* sfh, Sint32* major_version, Sint32* minor_version) {
     SfhToolInfo tool_inf;

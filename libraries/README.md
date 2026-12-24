@@ -17,6 +17,37 @@ Folders go by company, then by library.
 A file is filed by what it holds: its function names, then its opening comment and what it includes. A folder called
 `not_identified/` holds a company's code whose library nobody has worked out. A name like `func_002B5F98` says nothing yet.
 
+## Words used in these comments
+
+The comments in this folder try to use everyday words. These are the ones that could not be avoided. The console's
+parts (IOP, DMA, VU0, VU1, GS and so on) are in [docs/GLOSSARY.md](../docs/GLOSSARY.md).
+
+| Word | What it is |
+|---|---|
+| second processor (IOP) | the console's smaller chip that looks after the disc drive, sound, controllers, memory cards and network. The game's main chip has to ask it for all of those |
+| request (RPC) | a message from the main chip asking the second processor to do something, and the answer that comes back |
+| driver, module | a small program that runs on the second processor and looks after one device, such as the disc drive |
+| interrupt | a signal from a piece of hardware ("I have finished", "time is up") that breaks in on whatever the game is doing, for a moment |
+| handler, callback | a function that is set to run when something happens: when an interrupt arrives, or when a job is finished |
+| switching interrupts off | holding those signals back for a few steps that must not be broken into; they are switched back on straight after |
+| thread | one of several jobs the program runs side by side, taking turns |
+| lock (semaphore) | a marker only one thread can hold at a time. A thread that wants it waits until the holder lets go, so two jobs never use the same thing at once |
+| counter | a stopwatch the program can start, stop and read |
+| alarm | a stopwatch that runs a function once when its time is up |
+| tick, bus clock | the console's basic beat, 147,456,000 a second. Times inside the libraries are counted in these |
+| cache | the processor's private fast copy of some memory. It has to be written out, or thrown away, when hardware reads or writes that memory directly |
+| data base register ($gp) | a value each part of the program needs in place to find its own data. Code that calls from one part into another swaps it and puts it back |
+| heap | the pool of memory the program hands out piece by piece and takes back |
+| buffer | a block of memory used to hold data on its way somewhere |
+| socket, connection | an open line to a device or to another computer |
+| debug console, debugging link | a developer's screen and cable. Text sent there is never seen by a player |
+| kernel, system call | the console's own built-in program, and a request made to it |
+| memory map (TLB) | the processor's table of which addresses lead to real memory |
+| header | the short labelled part at the start of a file, a picture or a web message that describes what follows |
+| certificate | a signed file that proves a web server is who it says it is |
+| big number | a whole number too large for the processor, kept as a row of smaller numbers. Encryption uses them |
+| hash, checksum, fingerprint | a short number worked out from a lot of data, used to check the data or to look it up quickly |
+
 ## Copies in several programs
 
 Several programs carry their own copy of a library, from a different version of it. The usual program's files are in the

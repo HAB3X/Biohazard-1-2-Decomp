@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: File 1 only. Versions: Japanese. */
 #define func_0016A550 cvFsError
 #define func_0016A8B0 getDevice
 #define func_0016C098 cvFsDelVolume
@@ -21,7 +22,9 @@ extern s32 func_0016A8B0(s32);
 extern void func_0016A550(const char *);
 
 /* Removes a volume from a device: the device's function gets its name with command 3. Returns that function's
-   result, or -1. */
+   result, or -1.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: PES6 src/middleware/cri/cri_cvfs/func_0016C098.c func_0016C098
 s32 func_0016C098(s32 a, s32 b) {
     s32 v[5];

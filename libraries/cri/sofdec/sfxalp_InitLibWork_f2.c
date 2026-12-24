@@ -34,7 +34,9 @@ typedef struct {
 
 extern SFXA_LIBWORK sfxa_work;
 
-/* Clears the alpha work and gives it its eight handles. */
+/* Clears the alpha work and gives it its eight handles.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME xA8Ur.c sfxalp_InitLibWork
 void sfxalp_InitLibWork(void) {
     memset(&sfxa_work, 0, sizeof(SFXA_LIBWORK));

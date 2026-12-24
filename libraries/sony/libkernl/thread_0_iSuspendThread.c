@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libkernl.h"
@@ -39,12 +40,19 @@ extern int topSema;
 
 extern ThreadRequestQueue topArg;
 
+/* Gives the number of the thread that was running when the interrupt came.
+   Games: Both games.
+   Versions: Japanese. */
 static inline int iGetThreadId(void)  {
     int thread;
     __asm__("li $3,-47\n\tsyscall\n\tmove %0,$2" : "=r"(thread) : : "$2", "$3", "memory");
     return thread;
 }
 
+/* From inside an interrupt handler, suspends a thread. Suspending the thread that was interrupted cannot be done on
+   the spot, so that case is queued for the helper thread.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/thread.c iSuspendThread
 int iSuspendThread(int thread)  {
     int self = iGetThreadId();

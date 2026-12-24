@@ -2,7 +2,8 @@
 /* FILE 2 ONLY | libraries > sony > libmpeg > _slice0_f2.c */
 /* Sony's MPEG library (libmpeg): decoding one slice.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, CC0; its author also gave permission):
-   src/sony/libmpeg/mpc.c. */
+   src/sony/libmpeg/mpc.c.
+   Games: File 2 only. Versions: Japanese. */
 #include "sdk/libmpeg.h"
 
 extern char D_0021FB08[];
@@ -18,7 +19,9 @@ int _decMB0(_sceMpegDecoder *dec, int *pmacroblock_type, int *pmotion_type, int 
             int motion_vertical_field_select[2][2], int *dmvector);
 
 /* Decodes macroblocks until the slice or the picture ends. 0 when the picture is done, 1 after an error to resume
-   from, 2 when the rest of the picture is skipped, 3 at the next start code, 4 when decoding was broken off. */
+   from, 2 when the rest of the picture is skipped, 3 at the next start code, 4 when decoding was broken off.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _slice0
 int _slice0(_sceMpegDecoder *dec, int MBAmax) {
     int PMV[2][2][2];

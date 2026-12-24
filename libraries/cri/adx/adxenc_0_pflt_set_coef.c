@@ -28,7 +28,9 @@ typedef struct PredictFilt {
     char pad140[4];
 } PredictFilt;
 
-/* Sets the two prediction coefficients. */
+/* Sets the two prediction coefficients.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c pflt_set_coef
 void pflt_set_coef(PredictFilt *f, short k0, short k1) {
     f->k0 = k0;

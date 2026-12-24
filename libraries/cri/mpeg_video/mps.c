@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > mpeg video > mps.c */
 /* CRI stream splitter (MPS): starting the library, its handles and its errors.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mps.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mps.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/mps.h"
 
 extern MpsHn *mps_curhn;
@@ -11,7 +12,9 @@ extern char *volatile mpslib_version_dummy; /* match: as a plain pointer its sto
 extern unsigned char D_00220228;            /* 4 in this build; anything else and MPS_Init jumps to -1 */
 void MPSGET_Init(void);
 
-/* Starts the MPEG system demultiplexer for up to nhn handles in work. */
+/* Starts the MPEG system demultiplexer for up to nhn handles in work.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mps.c MPS_Init
 int MPS_Init(int nhn, MpsWork *work) {
     int result;
@@ -31,13 +34,17 @@ int MPS_Init(int nhn, MpsWork *work) {
     return 0;
 }
 
-/* Clears an error record. */
+/* Clears an error record.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mps.c mpslib_InitErr
 void mpslib_InitErr(MpsErr *err) {
     MPSLIB_InitErrInf(err);
 }
 
-/* Takes the error function out of an error record and clears its code. */
+/* Takes the error function out of an error record and clears its code.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mps.c MPSLIB_InitErrInf
 void MPSLIB_InitErrInf(MpsErr *err) {
     err->fn = 0;
@@ -47,7 +54,9 @@ void MPSLIB_InitErrInf(MpsErr *err) {
 
 int mpslib_SetErrSub(MpsErr *err, int code);
 
-/* Records an error in the handle, or in the library without one; returns the code. */
+/* Records an error in the handle, or in the library without one; returns the code.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mps.c MPSLIB_SetErr
 int MPSLIB_SetErr(MpsHn *mps, int code) {
     if (mps == 0) {
@@ -58,7 +67,9 @@ int MPSLIB_SetErr(MpsHn *mps, int code) {
     return code;
 }
 
-/* Records code and, when it is an error, calls the error callback; returns the callback's result. */
+/* Records code and, when it is an error, calls the error callback; returns the callback's result.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mps.c mpslib_SetErrSub
 int mpslib_SetErrSub(MpsErr *err, int code) {
     err->code = code;
@@ -73,7 +84,9 @@ int mpslib_SetErrSub(MpsErr *err, int code) {
 
 void mpslib_SetErrFnSub(MpsErr *err, MpsErrFn fn, void *obj);
 
-/* Sets the error callback of a handle, or the library's for a null handle. */
+/* Sets the error callback of a handle, or the library's for a null handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mps.c MPS_SetErrFn
 int MPS_SetErrFn(MpsHn *mps, MpsErrFn fn, void *obj) {
     if (mps == 0) {
@@ -87,14 +100,18 @@ int MPS_SetErrFn(MpsHn *mps, MpsErrFn fn, void *obj) {
     return 0;
 }
 
-/* Registers an error function and its argument in an error record. */
+/* Registers an error function and its argument in an error record.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mps.c mpslib_SetErrFnSub
 void mpslib_SetErrFnSub(MpsErr *err, MpsErrFn fn, void *obj) {
     err->fn = fn;
     err->obj = obj;
 }
 
-/* Copies the error record of a handle, or the library's without one. */
+/* Copies the error record of a handle, or the library's without one.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mps.c MPS_GetErrInf
 int MPS_GetErrInf(MpsHn *mps, MpsErr *out) {
     if (mps == 0) {
@@ -108,7 +125,9 @@ int MPS_GetErrInf(MpsHn *mps, MpsErr *out) {
     return 0;
 }
 
-/* Makes mps the current handle; -1 for a null or free handle. */
+/* Makes mps the current handle; -1 for a null or free handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mps.c MPSLIB_CheckHn
 int MPSLIB_CheckHn(MpsHn *mps) {
     mps_curhn = mps;
@@ -121,7 +140,9 @@ int MPSLIB_CheckHn(MpsHn *mps) {
 MpsHn *mpslib_SearchFreeHn(void);
 MpsHn *mpslib_InitHn(MpsHn *mps);
 
-/* Takes a free handle and sets it up; 0 when all are taken. */
+/* Takes a free handle and sets it up; 0 when all are taken.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mps.c MPS_Create
 MpsHn *MPS_Create(void) {
     MpsHn *mps = mpslib_SearchFreeHn();
@@ -132,7 +153,9 @@ MpsHn *MPS_Create(void) {
     return 0;
 }
 
-/* Marks every field of a system header record as not read yet (-1). */
+/* Marks every field of a system header record as not read yet (-1).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mps.c mpslib_InitSys
 void mpslib_InitSys(MpsSysHd *sysHd) {
     sysHd->headerLength = -1;
@@ -145,7 +168,9 @@ void mpslib_InitSys(MpsSysHd *sysHd) {
     sysHd->videoLockFlag = -1;
 }
 
-/* Gives a handle back. */
+/* Gives a handle back.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mps.c MPS_Destroy
 int MPS_Destroy(MpsHn *mps) {
     if (MPSLIB_CheckHn(mps) != 0) {

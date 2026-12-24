@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define func_003B7C08 _SetTLBEntry
 #include "other/eesyscall.h"
@@ -16,6 +17,9 @@
 #include "other/eesyscall.h"
 #include "other/eesyscall.h"
 
+/* Makes kernel system call 0x56 and returns. What that call does on this console is not known here.
+   Games: Both games.
+   Versions: Japanese. */
 // src: GODHAND src/cod/003b66c0.c func_003B7C08
 void func_003B7C08(void)  {
     EE_SYSCALL(0x56);

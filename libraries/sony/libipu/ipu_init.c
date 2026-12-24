@@ -3,7 +3,8 @@
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/ipu_init.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #define setD4_CHCR write_ipu_to_dma_control_for_initialization_with_interrupt_guard_candidate
 #include "sdk/eetypes_2.h"	/* u_char ... u_long, and the one 128-bit type */
@@ -18,6 +19,10 @@ extern u_short vqval[16];
 
 void setD4_CHCR(u_int val);
 
+/* Starts the IPU, the console's chip for unpacking movie pictures. It resets the chip and loads the standard tables
+   that movie decoding needs. The movie player calls it before a movie plays.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/ipu_init.c sceIpuInit
 void sceIpuInit(void)  {
 	setD4_CHCR(1);

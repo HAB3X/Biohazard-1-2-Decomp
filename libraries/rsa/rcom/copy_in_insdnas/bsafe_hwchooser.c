@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_hwchooser.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_hwchooser.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_hwchooser.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_hwchooser.c
 /* This overlay's C already defines these under their address names. */
@@ -49,7 +50,9 @@ typedef struct HwDevice {
 
 /* Puts the method that template entry src describes in amList[outIndex]. When the device answered (nextStatus 0)
  * it is a new entry with a copy of the device's method table, and *pAdded is 1; otherwise the first entry of
- * searchList with the same algorithm info type, or nextStatus when there is none. */
+ * searchList with the same algorithm info type, or nextStatus when there is none.
+   Games: File 2 only.
+   Versions: Japanese. */
 int InstallNewAM(amList, index, outIndex, src, nextStatus, searchList, chooserFn, chooserArg, chooserObj, pAdded)
 	HwAlgorithmMethod **amList;
 	int index;
@@ -130,7 +133,9 @@ extern int DEVICE_NAME_FLAG;
 /* Prepares the flag table of the closing entry just built (entry->link.device->addedFlags, n
  * entries): the last two -1, then the 1s of the closing entry already in templateList, keeping one more
  * slot for each entry of templateList that belongs to obj. Nothing when templateList has no closing entry.
- * Returns 0. */
+ * Returns 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 static int PrepareAmEntry(entry, n, templateList, obj)
 	HwAlgorithmMethod *entry;
 	int n;
@@ -169,7 +174,9 @@ found:
 
 /* Allocates the pool (36 bytes, B_MemoryPoolConstructor) and the closing entry (24 bytes plus the
  * flag table, aligned to 8), and with the pool the array of n pointers in *pOut, filled with 0xFF,
- * the closing entry and the final 0. BE_ALLOC when memory runs out. */
+ * the closing entry and the final 0. BE_ALLOC when memory runs out.
+   Games: File 2 only.
+   Versions: Japanese. */
 static int BuildAmArray(pOut, n, obj, handle, deviceName)
 	HwAlgorithmMethod ***pOut;
 	int n;
@@ -221,7 +228,9 @@ static int BuildAmArray(pOut, n, obj, handle, deviceName)
 
 /* Returns the slots that the entries of templateList need: one each, one more for each that belongs to obj, and
  * two to close the array; 0 when none belongs to obj or softwareList has a closing entry already. *pCount gets the
- * length of softwareList. */
+ * length of softwareList.
+   Games: File 2 only.
+   Versions: Japanese. */
 static int CountAmList(templateList, softwareList, obj, pCount)
 	HwAlgorithmMethod **templateList;
 	HwAlgorithmMethod **softwareList;
@@ -262,7 +271,9 @@ static int CountAmList(templateList, softwareList, obj, pCount)
  * belongs to it. Calls init, open and next on the chooser object (next may return BE_HARDWARE, which is not an
  * error), counts its methods, builds the array, copies the entries of templateList up to the AM_FAUX_AIT one
  * (installing those that belong to the chooser) and appends the softwareCount entries of softwareList. On error
- * the chooser is destroyed and *pOut set to 0. */
+ * the chooser is destroyed and *pOut set to 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 int B_CreateHardwareChooser(templateList, pOut, softwareList, chooser, chooserArg)
 	HwAlgorithmMethod **templateList;
 	HwAlgorithmMethod ***pOut;
@@ -357,7 +368,9 @@ destroy:
 
 /* *pObj is an array of pointers closed by 0. Finds the last entry, checks that it is the
  * AM_FAUX_AIT one and destroys its device: the pool, the close method of the chooser object, the
- * device and the entry. */
+ * device and the entry.
+   Games: File 2 only.
+   Versions: Japanese. */
 void B_DestroyHardwareChooser(HwAlgorithmMethod ***pObj)
 {
     HwAlgorithmMethod **obj = *pObj;
@@ -390,7 +403,9 @@ void B_DestroyHardwareChooser(HwAlgorithmMethod ***pObj)
 
 /* Finds the first entry of `array` with the method (infoType, encryptFlag, alga) before the
  * AM_FAUX_AIT entry and, if the device installed it, records the device name in the cache under
- * DEVICE_NAME_FLAG. */
+ * DEVICE_NAME_FLAG.
+   Games: File 2 only.
+   Versions: Japanese. */
 int SetDeviceName(BsafeAlgorithmObj *algorithm, B_AlgorithmInfoType *infoType, int encryptFlag, void *alga,
                   HwAlgorithmMethod **array)
 {
@@ -419,7 +434,9 @@ int SetDeviceName(BsafeAlgorithmObj *algorithm, B_AlgorithmInfoType *infoType, i
     return B_InfoCacheAddInfo(&algorithm->cache, &DEVICE_NAME_FLAG, &device->name);
 }
 
-/* Returns the name of the device that the cached choice uses, or "software". */
+/* Returns the name of the device that the cached choice uses, or "software".
+   Games: File 2 only.
+   Versions: Japanese. */
 int B_GetDevice(ITEM *outInfo, BsafeInfoCache *cache)
 {
     ITEM *found;

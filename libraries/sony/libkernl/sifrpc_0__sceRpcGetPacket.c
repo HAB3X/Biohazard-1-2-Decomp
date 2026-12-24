@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/sif.h"
 #include "sdk/libkernl/eekernel.h"
@@ -21,6 +22,10 @@ typedef struct {
     } req;
 } sceSifRpcPacket;
 
+/* Finds a free request packet, marks it used and gives it the next request number. Interrupts are off while it
+   looks. Out: the packet, or 0 when all are in use.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c _sceRpcGetPacket
 void *_sceRpcGetPacket(sceSifRpcState *state)  {
     sceSifRpcPacket *packet;

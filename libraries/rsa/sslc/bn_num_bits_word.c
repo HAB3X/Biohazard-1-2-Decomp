@@ -4,7 +4,9 @@
 
 extern const char D_0071B438[];
 
-/* bits of 0..15 */
+/* bits of 0..15
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int BN_num_bits_word(unsigned long l) {
     int shift;
 

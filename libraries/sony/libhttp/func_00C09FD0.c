@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > func_00C09FD0.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp).
    sceHTTPLibCleanUpThreads: terminates and frees both worker threads and deletes the four semaphores.
-   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00C09FD0.c. */
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00C09FD0.c.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00C09FD0 sceHTTPLibCleanUpThreads
@@ -13,7 +14,9 @@ extern s32 sceNetGlueThreadTerminate(s32 thread);
 
 extern s32 TerminateThread(s32 thread), DeleteThread(s32 thread), DeleteSema(s32 semaphore);
 
-/* @bug: after deleting semaphore 3 it writes -1 to slot 2 again, so slot 3 keeps the deleted semaphore's identifier. */
+/* @bug: after deleting semaphore 3 it writes -1 to slot 2 again, so slot 3 keeps the deleted semaphore's identifier.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00C09FD0.c func_00C09FD0
 s32 sceHTTPLibCleanUpThreads(HttpClient *client) {
     if (client->worker[1] != -1) {

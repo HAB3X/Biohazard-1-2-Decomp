@@ -3,7 +3,8 @@
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/ps2_rna.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
+   address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define RNACRS_Lock SJCRS_BeginSvr
 #define RNACRS_Unlock SJCRS_EndSvr
@@ -159,7 +160,9 @@ int PS2RNA_GetStartSmpl(void) {
     return 0;
 }
 
-/* Keeps a volume in -999..0 at +0x30. */
+/* Keeps a volume in -999..0 at +0x30.
+   Games: Both games.
+   Versions: Japanese. */
 void set_PS2RNA_volume_clamped(void *rna, int vol) {
     if (vol > 0) {
         vol = 0;
@@ -195,7 +198,9 @@ int PS2RNA_GetSjiop(char *rna, int n) {
 extern char D_0021F430[], D_0021F458[], D_0021F480[]; /* the three error messages */
 
 /* Takes a free renderer for up to maxnch channels: an IOP stream per channel, the renderer on the IOP and the
-   transfers that feed it from the output joints. */
+   transfers that feed it from the output joints.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_Create
 ADXRNA PS2RNA_Create(SJ* sjo, Sint32 maxnch) {
     intptr_t snd_buf[4];
@@ -324,7 +329,9 @@ typedef struct {
 extern Sint32 D_00202A18[];             /* ps2rna_dbtbl: the IOP volume for each attenuation */
 
 /* The DTX send callback: writes, for every handle in use, a command for each setting that changed since the last
-   send (pause, play, ..., channels, frequency, volume, pans), at most 128 commands. */
+   send (pause, play, ..., channels, frequency, volume, pans), at most 128 commands.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c ps2rna_sndcbf
 void ps2rna_sndcbf(void* object, void* arg1, Sint32 arg2) {
     ADXRNA rna;

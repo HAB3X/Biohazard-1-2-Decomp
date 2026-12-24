@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "cri/common_11.h"
 #include "cri/dtr_2.h"
@@ -136,7 +137,9 @@ Sint32 PS2RNA_GetNumRoom(ADXRNA rna)  {
 extern char D_0021F4A8[];
 void scePrintf(const char *fmt, ...);
 
-/* Not provided on the PS2: prints its message. */
+/* Not provided on the PS2: prints its message.
+   Games: Both games.
+   Versions: Japanese. */
 void PS2RNA_Start(void) {
     scePrintf(D_0021F4A8);
 }

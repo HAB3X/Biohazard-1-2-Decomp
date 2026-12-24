@@ -3,7 +3,8 @@
 /* CRI SFX: the conversion entries. Each picks the conversion for the stream's composition mode (0x11 opaque; 0x21,
    0x31, 0x41 and 0xF1 with alpha; 0x101 and 0x1001) or frame format and calls it. Written from Outbreak's code, with
    the structure names of the Digimon World 4 SFX files. In its own object so File 2 can use these while it holds back
-   sfxcnv_MakeTable (its code differs there). */
+   sfxcnv_MakeTable (its code differs there).
+   Games: Both games. Versions: Japanese. */
 #ifdef VERSION_F2   /* File 2's names for these messages */
 #define D_00222BD0 f2_D_002297D0
 #define D_00222C08 D_00229808
@@ -61,7 +62,9 @@ void CFT_Ycc420mbToArgb8888mbUserTable(SfxPlane *src, CftOutPic *out, void *tabl
 void empty_original_split_plane_auxiliary_output_hook_candidate(CftYccPln *src, void *dst, void *cbuf, int stride,
                                                               int height);
 
-/* Converts a frame of ARGB8888 macroblocks to ARGB8888: nothing to do for mode 0x11, the alpha merge for 0x21. */
+/* Converts a frame of ARGB8888 macroblocks to ARGB8888: nothing to do for mode 0x11, the alpha merge for 0x21.
+   Games: Both games.
+   Versions: Japanese. */
 void sfxcnv_CnvFrmArgb8888mbToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst) {
     switch (hn->compo) {
     case 0x11:
@@ -81,7 +84,9 @@ void sfxcnv_CnvFrmArgb8888mbToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst) {
 }
 
 /* Merges the alpha into the frame's ARGB8888 macroblocks. */
-/* match: the order of the stores. */
+/* match: the order of the stores.
+   Games: Both games.
+   Versions: Japanese. */
 void sfxcnv_CnvAlphFulArgb8888mbToArgb8888mb(SfxHn *hn, SfxFrame *frm, void *dst) {
     CftArgb8888mb src;
     CftArgb8888mb out;
@@ -95,7 +100,9 @@ void sfxcnv_CnvAlphFulArgb8888mbToArgb8888mb(SfxHn *hn, SfxFrame *frm, void *dst
     CFT_Argb8888mbToA256V(&src, &out);
 }
 
-/* The same for output in macroblocks. */
+/* The same for output in macroblocks.
+   Games: Both games.
+   Versions: Japanese. */
 void sfxcnv_CnvFrmArgb8888mbToArgb8888mb(SfxHn *hn, SfxFrame *frm, void *dst) {
     switch (hn->compo) {
     case 0x11:
@@ -114,7 +121,9 @@ void sfxcnv_CnvFrmArgb8888mbToArgb8888mb(SfxHn *hn, SfxFrame *frm, void *dst) {
     }
 }
 
-/* Converts a frame to ARGB8888 by its format: macroblock ARGB, planar YCC or macroblock YCC. */
+/* Converts a frame to ARGB8888 by its format: macroblock ARGB, planar YCC or macroblock YCC.
+   Games: Both games.
+   Versions: Japanese. */
 void sfxcnv_CnvFrmARGB8888(SfxHn *hn, SfxFrame *frm, void *dst) {
     unsigned int fmt = frm->frmfmt;
 
@@ -137,7 +146,9 @@ void sfxcnv_CnvFrmARGB8888(SfxHn *hn, SfxFrame *frm, void *dst) {
     }
 }
 
-/* Converts a frame to YUV422: only the planar YCC format has a conversion. */
+/* Converts a frame to YUV422: only the planar YCC format has a conversion.
+   Games: Both games.
+   Versions: Japanese. */
 void sfxcnv_CnvFrmYUV422(SfxHn *hn, SfxFrame *frm, void *dst) {
     unsigned int fmt = frm->frmfmt;
 
@@ -156,7 +167,9 @@ void sfxcnv_CnvFrmYUV422(SfxHn *hn, SfxFrame *frm, void *dst) {
     }
 }
 
-/* Converts a frame to RGB888: only the planar YCC format has a conversion. */
+/* Converts a frame to RGB888: only the planar YCC format has a conversion.
+   Games: Both games.
+   Versions: Japanese. */
 void sfxcnv_CnvFrmRGB888(SfxHn *hn, SfxFrame *frm, void *dst) {
     unsigned int fmt = frm->frmfmt;
 
@@ -175,7 +188,9 @@ void sfxcnv_CnvFrmRGB888(SfxHn *hn, SfxFrame *frm, void *dst) {
     }
 }
 
-/* Converts planar YCC to Y84C44: only modes 0x11 and 0x101 have a conversion. */
+/* Converts planar YCC to Y84C44: only modes 0x11 and 0x101 have a conversion.
+   Games: Both games.
+   Versions: Japanese. */
 void sfxcnv_CnvFrmYcc420plnToY84C44(SfxHn *hn, SfxFrame *frm, void *ybuf, void *cbuf) {
     switch (hn->compo) {
     case 0x11:
@@ -193,7 +208,9 @@ void sfxcnv_CnvFrmYcc420plnToY84C44(SfxHn *hn, SfxFrame *frm, void *ybuf, void *
     }
 }
 
-/* Converts planar YCC to RGB888 by the composition mode, making the colour table first where the mode needs one. */
+/* Converts planar YCC to RGB888 by the composition mode, making the colour table first where the mode needs one.
+   Games: Both games.
+   Versions: Japanese. */
 void sfxcnv_CnvFrmYcc420plnToRgb888(SfxHn *hn, SfxFrame *frm, void *dst) {
     switch (hn->compo) {
     case 0x11:
@@ -220,7 +237,9 @@ void sfxcnv_CnvFrmYcc420plnToRgb888(SfxHn *hn, SfxFrame *frm, void *dst) {
 }
 
 /* Converts a planar YCC frame to RGB888. */
-/* match: the output buffer stored first, and typed char * in CftOutPic (cft.h), as the planes are. */
+/* match: the output buffer stored first, and typed char * in CftOutPic (cft.h), as the planes are.
+   Games: Both games.
+   Versions: Japanese. */
 void sfxcnv_CnvYcc420plnToRgb888(SfxHn *hn, SfxFrame *frm, void *dst, int useTable) {
     CftYccPln src;
     CftOutPic out;
@@ -255,7 +274,9 @@ void sfxcnv_CnvYcc420plnToRgb888(SfxHn *hn, SfxFrame *frm, void *dst, int useTab
     }
 }
 
-/* The same for YUV422. */
+/* The same for YUV422.
+   Games: Both games.
+   Versions: Japanese. */
 void sfxcnv_CnvFrmYcc420plnToYuv422(SfxHn *hn, SfxFrame *frm, void *dst) {
     switch (hn->compo) {
     case 0x11:
@@ -284,7 +305,9 @@ void sfxcnv_CnvFrmYcc420plnToYuv422(SfxHn *hn, SfxFrame *frm, void *dst) {
 }
 
 /* Converts a planar YCC frame to YUV422. */
-/* match: the output buffer stored first, and typed char * in CftOutPic (cft.h), as the planes are. */
+/* match: the output buffer stored first, and typed char * in CftOutPic (cft.h), as the planes are.
+   Games: Both games.
+   Versions: Japanese. */
 void sfxcnv_CnvYcc420plnToYuv422(SfxHn *hn, SfxFrame *frm, void *dst, int useTable) {
     CftYccPln src;
     CftOutPic out;
@@ -324,7 +347,9 @@ void sfxcnv_CnvYcc420plnToYuv422(SfxHn *hn, SfxFrame *frm, void *dst, int useTab
     }
 }
 
-/* The same for ARGB8888, also with alpha. */
+/* The same for ARGB8888, also with alpha.
+   Games: Both games.
+   Versions: Japanese. */
 void sfxcnv_CnvFrmYcc420plnToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst) {
     switch (hn->compo) {
     case 0x11:
@@ -364,7 +389,9 @@ void sfxcnv_CnvFrmYcc420plnToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst) {
 }
 
 /* Converts a planar YCC frame to ARGB8888. */
-/* match: the output buffer stored first, and typed char * in CftOutPic (cft.h), as the planes are. */
+/* match: the output buffer stored first, and typed char * in CftOutPic (cft.h), as the planes are.
+   Games: Both games.
+   Versions: Japanese. */
 void sfxcnv_CnvYcc420plnToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst, int useTable) {
     CftYccPln src;
     CftOutPic out;
@@ -395,7 +422,9 @@ void sfxcnv_CnvYcc420plnToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst, int useT
     }
 }
 
-/* Converts the two alpha planes of a mode 241 frame with CFT's ARGB420 converter. */
+/* Converts the two alpha planes of a mode 241 frame with CFT's ARGB420 converter.
+   Games: Both games.
+   Versions: Japanese. */
 void sfxcnv_CnvAlpFul2Ycc420plnToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst) {
     CftYccPln src;
     CftOutPic out;
@@ -420,7 +449,9 @@ void sfxcnv_CnvAlpFul2Ycc420plnToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst) {
     CFT_Argb420ToArgb8(luma->addr, dst, luma->pitch, luma->height);
 }
 
-/* The same for YCC macroblocks to ARGB8888. */
+/* The same for YCC macroblocks to ARGB8888.
+   Games: Both games.
+   Versions: Japanese. */
 void sfxcnv_CnvFrmYcc420mbToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst) {
     switch (hn->compo) {
     case 0x11:
@@ -455,7 +486,9 @@ void sfxcnv_CnvFrmYcc420mbToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst) {
     }
 }
 
-/* Converts a macroblock YCC frame to linear ARGB8888. */
+/* Converts a macroblock YCC frame to linear ARGB8888.
+   Games: Both games.
+   Versions: Japanese. */
 void sfxcnv_CnvYcc420mbToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst, int useTable) {
     SfxPlane src;
     CftOutPic out;
@@ -480,7 +513,9 @@ void sfxcnv_CnvYcc420mbToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst, int useTa
 }
 
 /* The macroblock frame with alpha in its lower half, to linear ARGB8888. */
-/* match: both halves set the planes in one order; CftOutPic.addr is a char pointer (cft.h). */
+/* match: both halves set the planes in one order; CftOutPic.addr is a char pointer (cft.h).
+   Games: Both games.
+   Versions: Japanese. */
 void sfxcnv_CnvAlphFulYcc420mbToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst) {
     SfxPlane src;
     CftOutPic out;
@@ -512,7 +547,9 @@ void sfxcnv_CnvAlphFulYcc420mbToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst) {
     CFT_Ycc420mbToA256UserTable(&src, &out, hn->tbl[0]);
 }
 
-/* The same for YCC macroblocks to ARGB8888 macroblocks. */
+/* The same for YCC macroblocks to ARGB8888 macroblocks.
+   Games: Both games.
+   Versions: Japanese. */
 void sfxcnv_CnvFrmYcc420mbToArgb8888mb(SfxHn *hn, SfxFrame *frm, void *dst) {
     switch (hn->compo) {
     case 0x11:
@@ -548,7 +585,9 @@ void sfxcnv_CnvFrmYcc420mbToArgb8888mb(SfxHn *hn, SfxFrame *frm, void *dst) {
     }
 }
 
-/* The same conversion with a macroblock output. */
+/* The same conversion with a macroblock output.
+   Games: Both games.
+   Versions: Japanese. */
 void sfxcnv_CnvYcc420mbToArgb8888mb(SfxHn *hn, SfxFrame *frm, void *dst, int useTable) {
     SfxPlane src;
     CftOutPic out;
@@ -573,7 +612,9 @@ void sfxcnv_CnvYcc420mbToArgb8888mb(SfxHn *hn, SfxFrame *frm, void *dst, int use
 }
 
 /* The macroblock frame with alpha in its lower half, to macroblock ARGB8888. */
-/* match: the table read as a pointer (SfxHn.tbl, sfx_ob.h) and the output buffer as a char pointer. */
+/* match: the table read as a pointer (SfxHn.tbl, sfx_ob.h) and the output buffer as a char pointer.
+   Games: Both games.
+   Versions: Japanese. */
 void sfxcnv_CnvAlphFulYcc420mbToArgb8888mb(SfxHn *hn, SfxFrame *frm, void *dst) {
     SfxPlane src;
     CftOutPic out;
@@ -595,7 +636,9 @@ void sfxcnv_CnvAlphFulYcc420mbToArgb8888mb(SfxHn *hn, SfxFrame *frm, void *dst) 
     CFT_Ycc420mbToA256mbUserTable(&src, &out, hn->tbl[0]);
 }
 
-/* Converts a frame whose two fields are stored apart: each field is converted on its own into every second line. */
+/* Converts a frame whose two fields are stored apart: each field is converted on its own into every second line.
+   Games: Both games.
+   Versions: Japanese. */
 void SFX_CnvFrmARGB8888FromDivField(SfxHn *hn, SfxFrame *frm, char *buf) {
     int size[2];
     int height = frm->height;
@@ -613,7 +656,9 @@ void SFX_CnvFrmARGB8888FromDivField(SfxHn *hn, SfxFrame *frm, char *buf) {
     sfxcnv_CnvFrmARGB8888(hn, frm, buf + size[0]);
 }
 
-/* The same for RGB888. */
+/* The same for RGB888.
+   Games: Both games.
+   Versions: Japanese. */
 void SFX_CnvFrmRGB888FromDivField(SfxHn *hn, SfxFrame *frm, char *buf) {
     int size[2];
     int height = frm->height;
@@ -631,7 +676,9 @@ void SFX_CnvFrmRGB888FromDivField(SfxHn *hn, SfxFrame *frm, char *buf) {
     sfxcnv_CnvFrmRGB888(hn, frm, buf + size[0]);
 }
 
-/* Converts a frame to ARGB8888 macroblocks by its format. */
+/* Converts a frame to ARGB8888 macroblocks by its format.
+   Games: Both games.
+   Versions: Japanese. */
 void SFX_CnvFrmARGB8888Mb(SfxHn *hn, SfxFrame *frm, void *dst) {
     unsigned int fmt = frm->frmfmt;
 
@@ -652,7 +699,9 @@ void SFX_CnvFrmARGB8888Mb(SfxHn *hn, SfxFrame *frm, void *dst) {
     }
 }
 
-/* Converts a frame to Y84C44: only the planar YCC format has a conversion. */
+/* Converts a frame to Y84C44: only the planar YCC format has a conversion.
+   Games: Both games.
+   Versions: Japanese. */
 void SFX_CnvFrmY84C44(SfxHn *hn, SfxFrame *frm, void *ybuf, void *cbuf) {
     unsigned int fmt = frm->frmfmt;
 
@@ -671,7 +720,9 @@ void SFX_CnvFrmY84C44(SfxHn *hn, SfxFrame *frm, void *ybuf, void *cbuf) {
     }
 }
 
-/* Converts a frame whose lower half holds alpha: the colour from the upper half, then the alpha over it. */
+/* Converts a frame whose lower half holds alpha: the colour from the upper half, then the alpha over it.
+   Games: Both games.
+   Versions: Japanese. */
 void sfxcnv_CnvAlphFulYcc420plnToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst) {
     CftYccPln src;
     CftOutPic out;
@@ -708,7 +759,9 @@ void sfxcnv_CnvAlphFulYcc420plnToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst) {
 
 /* Converts planar YCC to Y84C44: a luma buffer and a chroma buffer. The stride is the handle's width, or the luma
    pitch when that is 0; the height the handle's, or the luma plane's when that is 0, halved for an upper-half
-   conversion. */
+   conversion.
+   Games: Both games.
+   Versions: Japanese. */
 void sfxcnv_CnvOpeqYcc420plnToY84C44(SfxHn *hn, SfxFrame *frm, void *ybuf, void *cbuf) {
     CftYccPln src;
     SfxPlane *luma = &frm->plane[0];

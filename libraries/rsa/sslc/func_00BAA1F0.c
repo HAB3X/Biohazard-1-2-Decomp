@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BAA1F0.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    sock_free: the socket BIO's destructor; calls sceNetGlueShutdown twice where SSLeay calls shutdown and then
-   closesocket. */
+   closesocket.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00C04228 sceNetGlueShutdown

@@ -9,7 +9,9 @@ void release_extra_motion_stores(void);
 void release_motion_store_pairs(void);
 void release_scene_motion_resources(void);
 
-/* Frees the characters' motions, the extra stores, the pairs of stores and the scene motions. */
+/* Frees the characters' motions, the extra stores, the pairs of stores and the scene motions.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: PES6 src/overlays/memorycard/func_006288B0.c func_006288B0
 void release_all_motion_resources(void) {
     CharMotions_ReleaseAll();

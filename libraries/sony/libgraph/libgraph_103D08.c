@@ -8,6 +8,9 @@
 
 #define D_00485EE0 dch
 
+/* Fills a block of memory with zeros, one byte at a time. In: `arg0`, the block; `arg1`, how many bytes.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_103D08.c memclr
 void memclr(signed char *arg0, int arg1)  {
     int var_v0;
@@ -28,6 +31,10 @@ void memclr(signed char *arg0, int arg1)  {
 
 extern const unsigned int D_00485EE0[10];
 
+/* Gives the hardware address of one of the ten DMA channels (the console's fast memory copiers, see
+   libraries/README.md). In: `arg0`, the channel's number, 0 to 9. Out: its address, or 0 for a number out of range.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_103D08.c sceDmaGetChan
 int sceDmaGetChan(unsigned int arg0)  {
     if (arg0 < 10) {

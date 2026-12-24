@@ -15,7 +15,9 @@ extern int test_libmc2_handle_has_device_record(int);
 extern void func_002BC7E8(void);
 extern unsigned int strlen(const char *);
 
-/* Queues the count of a directory's free entries (command 0xF). */
+/* Queues the count of a directory's free entries (command 0xF).
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5AF0.c func_002B5AF0
 int func_002B5AF0(int a, char *name) {
     if (D_00211F90 == 0) return 0x81018001;

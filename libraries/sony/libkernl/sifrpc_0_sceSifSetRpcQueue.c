@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define _data_table D_0023EEC0
 #include "sdk/sif.h"
@@ -14,6 +15,10 @@
 
 extern sceSifRpcState _data_table;
 
+/* Sets up an empty service queue owned by a thread and adds it to the list of queues. In: `queue`; `key`, the thread
+   to wake when a request arrives.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifSetRpcQueue
 void sceSifSetRpcQueue(sceSifQueueData *queue, int key)  {
     sceSifQueueData *last;

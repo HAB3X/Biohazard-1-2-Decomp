@@ -30,7 +30,9 @@ typedef struct {
 SFD_AUDIO_STREAM_HEADER *getElemInfPtr(Sfh sfh, Sint32 stream_id);
 Sint32 chkStmId(Sint32 stream_id);
 
-/* Reads an audio stream's sample rate from a Sofdec header. Returns 0 for another kind of stream or an unknown one. */
+/* Reads an audio stream's sample rate from a Sofdec header. Returns 0 for another kind of stream or an unknown one.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME hb4b6.c SFH_AnlyElemSmpHz
 Sint32 SFH_AnlyElemSmpHz(Sfh sfh, Uint8 stream_id, Sint32 *elem_sample_hz)  {
     SFD_AUDIO_STREAM_HEADER *stream_hdr = getElemInfPtr(sfh, stream_id);

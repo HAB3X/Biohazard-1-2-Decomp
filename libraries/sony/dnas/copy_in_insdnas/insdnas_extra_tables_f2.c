@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > sony > dnas > copy in insdnas > insdnas_extra_tables_f2.c */
-/* INSDNAS.BIN: remaining non-obfuscated RSA RCOM and installer tables. */
+/* INSDNAS.BIN: remaining non-obfuscated RSA RCOM and installer tables.
+   Games: File 2 only. Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 method tables and constants
 
 extern unsigned char AIFeedbackCipherNewHandler[];

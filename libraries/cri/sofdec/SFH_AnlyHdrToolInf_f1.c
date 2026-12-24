@@ -18,7 +18,9 @@ typedef struct {
     char buffer[0x20];
 } SfhToolInfo;
 
-/* Copies the text of the tool that made the movie, with an ending zero byte. 0 when there is no valid header. */
+/* Copies the text of the tool that made the movie, with an ending zero byte. 0 when there is no valid header.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME 2M24x.c SFH_AnlyHdrToolInf
 Bool SFH_AnlyHdrToolInf(SfhObj* sfh, SfhToolInfo* tool_inf) {
     Bool is_ok;

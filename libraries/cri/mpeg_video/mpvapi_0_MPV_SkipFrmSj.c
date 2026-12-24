@@ -1,12 +1,15 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > mpeg video > mpvapi_0_MPV_SkipFrmSj.c */
 /* CRI M2V movie decoder: going to the next picture in a stream joint. DW4's MPV decoder has the same code.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpvapi.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpvapi.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/mpv.h"
 
 // src: DW4 src/cri/mpvapi.c MPV_SkipFrmSj
 
-/* Skips data in a stream joint up to the next picture, group, sequence header or sequence end. */
+/* Skips data in a stream joint up to the next picture, group, sequence header or sequence end.
+   Games: Both games.
+   Versions: Japanese. */
 int m2v_SkipFrm(M2vObj *hn, SfdSj *sj) {
     int code;
     int kind;

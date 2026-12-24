@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_lib.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib.c).
    SSL_new: creates a connection from a context, sharing its certificate set and copying its verify and buffer
-   settings. */
+   settings.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.

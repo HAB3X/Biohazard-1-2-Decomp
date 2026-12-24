@@ -3,12 +3,17 @@
 /* From King's Field IV's decomp (Voicedrew11/kfiv-decomp, MIT; its licence is in LICENSE beside this file): src/sce/libdev/sceDevVu0ChkCnd.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 #define sceDevVu0ChkCnd sceDevVu1Pause
 #define sceDevVu0GetCnd sceDevVu1Sync
 
 #include "sdk/libdev/libdev_internal.h"
 
+/* Checks that the first vector unit (VU0, the maths co-processor used for 3D sums) can carry on, and lets it carry
+   on when it had stopped at a break. Out: 1 when it is running or was started again, 0 when it stays stopped.
+   Games: Both games.
+   Versions: Japanese. */
 // src: KFIV src/sce/libdev/sceDevVu0ChkCnd.c sceDevVu0ChkCnd
 int sceDevVu0ChkCnd(void) {
     unsigned int s;

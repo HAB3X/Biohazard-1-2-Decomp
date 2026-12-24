@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 1 ONLY | libraries > cri > adx > ADXB_ExecOneAc3_f1.c */
 /* CRI ADX decoder: the step for AC-3 data.
-   From a matched decomp.me scratch (decomp.me/scratch/vJ0yf). */
+   From a matched decomp.me scratch (decomp.me/scratch/vJ0yf).
+   Games: File 1 only. Versions: Japanese. */
 
 typedef int s32;
 typedef s32 ptrdiff_t;
@@ -94,7 +95,9 @@ typedef ADXB_OBJ* ADXB;
 
 extern void (*ac3execfunc)();
 
-/* Runs the registered AC-3 decoder when this decoder has an AC-3 part (unkBC). */
+/* Runs the registered AC-3 decoder when this decoder has an AC-3 part (unkBC).
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME vJ0yf.c ADXB_ExecOneAc3
 void ADXB_ExecOneAc3(ADXB adxb) {
     if (adxb->unkBC != 0) {

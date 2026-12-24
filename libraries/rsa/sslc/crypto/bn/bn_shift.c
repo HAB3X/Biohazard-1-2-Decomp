@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > bn > bn_shift.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bn_shift.c).
-   BN_lshift and BN_rshift: shifts of a number's magnitude by any number of bits. */
+   BN_lshift and BN_rshift: shifts of a number's magnitude by any number of bits.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* crypto/bn/bn_shift.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

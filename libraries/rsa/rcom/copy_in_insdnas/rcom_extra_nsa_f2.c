@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > rcom_extra_nsa_f2.c */
 /* insdnas: functions of the RSA RCOM library that the library list does not link. The bodies are the library's own;
-   the #defines below stand for this overlay's names. */
+   the #defines below stand for this overlay's names.
+   Games: File 2 only. Versions: Japanese. */
 
 #define AHChooseEncryptDecryptFinal AHChooseEncryptEncryptFinal
 #define AHChooseEncryptDecryptUpdate func_006B39F0
@@ -97,7 +98,9 @@ int AH_RSASignatureDecryptFinal(AH_RSAEncryption *this_, void *output, unsigned 
 // src: OPENBN ref/rcom-1.1.0 CMP_ComputeWindowTable
 /* Scans the exponent from the top with CMP_GetBitsAtIndex and stores (bits used, window value) for
  * each window in a new array; *maxWindow gets the largest window value. 0x104 when *table is not 0,
- * 0x100 when the allocation fails. */
+ * 0x100 when the allocation fails.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_ComputeWindowTable(CMPInt *e, int *wbits, unsigned int **table,
                            int *tableLen, int *maxWindow)
 {
@@ -152,7 +155,9 @@ int CMP_ComputeWindowTable(CMPInt *e, int *wbits, unsigned int **table,
 /* One trial quotient word for CMP_ModularReduce: divides the two leading words of the remainder by
  * the leading word of the modulus (on scratch copies of their top words) and returns q and
  * prod = q * modulus; both are 0 when the remainder is not longer than the modulus. The returns of
- * CMP_ShiftRightByCMPWords and of the last CMP_Multiply are not checked. */
+ * CMP_ShiftRightByCMPWords and of the last CMP_Multiply are not checked.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_EstimateMSWQuotient(CMPInt *rem, CMPInt *modulus, CMPInt *q, CMPInt *prod)
 {
     CMPInt topRem;
@@ -218,7 +223,9 @@ int CMP_EstimateMSWQuotient(CMPInt *rem, CMPInt *modulus, CMPInt *q, CMPInt *pro
 
 // src: OPENBN ref/rcom-1.1.0 CMP_ShiftRightByBits
 /* Shifts right by n bits in place: whole words through CMP_ShiftRightByCMPWords, then the remaining
- * 0-63 bits. */
+ * 0-63 bits.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_ShiftRightByBits(int bits, CMPInt *x)
 {
     int remBits;
@@ -264,7 +271,9 @@ int CMP_ShiftRightByBits(int bits, CMPInt *x)
 
 // src: OPENBN ref/rcom-1.1.0 B_MemoryPoolAdoptHelper (the same code; this copy takes the size before the block)
 /* Records the block `data` of `size` bytes, with its destructor, in the pool; grows the table of entries by ten when it is
-   full. 600 when the table cannot grow. */
+   full. 600 when the table cannot grow.
+   Games: File 2 only.
+   Versions: Japanese. */
 int func_006C4A20(BsafeMemoryPool *pool, unsigned int size, void *data, BsafeDestructorFn destructor)
 {
     if (pool->capacity < pool->count + 1) {

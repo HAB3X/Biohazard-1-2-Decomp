@@ -21,7 +21,9 @@ extern int sceDbcSendData3(int, int, void *, void *, void *);
 extern void sceMc2SifCallback(void);
 extern E2BB520 *SyncDma(int);
 
-/* Sends command 4 with the card's geometry; returns the answer's result. */
+/* Sends command 4 with the card's geometry; returns the answer's result.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002BBBB0.c func_002BBBB0
 int func_002BBBB0(int i) {
     LBBBB0 l;

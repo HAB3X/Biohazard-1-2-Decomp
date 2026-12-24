@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BDEED8.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
-   X509v3_add_extension: registers a copy of an extension method. Derived from SSLeay / OpenSSL (notice below). */
+   X509v3_add_extension: registers a copy of an extension method. Derived from SSLeay / OpenSSL (notice below).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* Adapted from OpenSSL_0_9_2b, crypto/x509/x509_v3.c (X509v3_add_extension). See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -71,7 +72,9 @@ extern int xem_cmp(const void *, const void *);
 
 extern int sk_push(STACK *stack, void *item);
 
-/* @bug: only the identifier and the two types are copied; the copy's callbacks are left uninitialised. */
+/* @bug: only the identifier and the two types are copied; the copy's callbacks are left uninitialised.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BDEED8.c func_00BDEED8
 int X509v3_add_extension(const X509_EXTENSION_METHOD *method) {
     X509_EXTENSION_METHOD *copy;

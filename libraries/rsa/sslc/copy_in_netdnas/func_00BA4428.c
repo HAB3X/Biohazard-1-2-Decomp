@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BA4428.c */
 /* netdnas: drops a big number's leading zero words. Adapted from SSLeay 0.9.1b, crypto/bn/bn.h (bn_fix_top).
-   licence: ssleay (see THIRD_PARTY.md) */
+   licence: ssleay (see THIRD_PARTY.md)
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *

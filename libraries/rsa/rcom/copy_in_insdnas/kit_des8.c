@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > kit_des8.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (kit_des8.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (kit_des8.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/kit_des8.c
 /* This overlay's C already defines these under their address names. */
@@ -17,14 +18,18 @@
 
 extern B_KeyInfoType KIT_DES8;
 
-/* Hands out the key info type. */
+/* Hands out the key info type.
+   Games: File 2 only.
+   Versions: Japanese. */
 int KI_DES8(void **info)
 {
     *info = &KIT_DES8;
     return 1;
 }
 
-/* Copies the 8 key bytes into the key object and sets their parity bits. */
+/* Copies the 8 key bytes into the key object and sets their parity bits.
+   Games: File 2 only.
+   Versions: Japanese. */
 int KIT_DES8AddInfo(void *ctx, void *header)
 {
     void *entry;
@@ -40,7 +45,9 @@ int KIT_DES8AddInfo(void *ctx, void *header)
     return B_InfoCacheAddInfo(ctx, &KIT_DES8, entry);
 }
 
-/* Takes the bytes of an 8-byte key as a DES key, after checking their parity. */
+/* Takes the bytes of an 8-byte key as a DES key, after checking their parity.
+   Games: File 2 only.
+   Versions: Japanese. */
 int KIT_DES8MakeInfo(void **out, void *key)
 {
     int status = B_KeyGetInfo(key, out, &KIT_8Byte);

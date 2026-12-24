@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define __ps2_klibinfo__ D_001EC2A0
 #include "sdk/libkernl/eekernel.h"
@@ -238,6 +239,10 @@ extern char _fsversion[4];
 
 void _sceFsIobSemaMK(void);
 
+/* Finds a free entry in the table of open files and marks it taken. Out: the entry, or 0 when 32 files are already
+   open.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c new_iob
 _sceFsIob *new_iob(void)  {
     _sceFsIob *io;
@@ -254,6 +259,9 @@ _sceFsIob *new_iob(void)  {
     return 0;
 }
 
+/* Gives the open-file table entry for a file number. Out: the entry, or 0 when the number is out of range.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c get_iob
 _sceFsIob *get_iob(unsigned int fd)  {
     _sceFsIob *io;
@@ -268,6 +276,9 @@ _sceFsIob *get_iob(unsigned int fd)  {
     return io;
 }
 
+/* Makes the lock that keeps file requests one at a time, the first time it is needed.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c _sceFsSemInit
 void _sceFsSemInit(void)  {
     struct SemaParam param;
@@ -279,7 +290,9 @@ void _sceFsSemInit(void)  {
     }
 }
 
-/* Takes the send buffer for one call; the command number is unused. */
+/* Takes the send buffer for one call; the command number is unused.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c _sceFsWaitS
 int _sceFsWaitS(int cmd)  {
     _sceFsSemInit();
@@ -287,6 +300,9 @@ int _sceFsWaitS(int cmd)  {
     return 0;
 }
 
+/* Frees the file library's lock so the next file request can run.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c _sceFsSigSema
 void _sceFsSigSema(void)  {
     SignalSema(_fs_semid);
@@ -296,7 +312,9 @@ int sceFsInit(void);
 
 extern char *_fswildcard;
 
-/* Nonzero when fileio's version differs from libkernl's and neither is the wildcard. */
+/* Nonzero when fileio's version differs from libkernl's and neither is the wildcard.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c _fs_version
 int _fs_version(void)  {
     char *expected = &__ps2_klibinfo__[12];
@@ -308,6 +326,10 @@ int _fs_version(void)  {
     return result;
 }
 
+/* Makes the file library forget its connection to the IOP, so that it connects afresh after the IOP has been
+   restarted. Out: 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceFsReset
 int sceFsReset(void)  {
     _fs_init = 0;
@@ -315,6 +337,10 @@ int sceFsReset(void)  {
     return 0;
 }
 
+/* Opens a file or device by name, such as "cdrom0:\FILE;1" or "host0:file". In: `name`; `flag`, read, write, create
+   and so on. Out: a file number for the other file functions, or below 0 on error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceOpen
 int sceOpen(const char *name, int flag, ...)  {
     FsOpenCallRequest *req = (FsOpenCallRequest *)&_send_data;
@@ -386,6 +412,9 @@ int sceOpen(const char *name, int flag, ...)  {
     return sent;
 }
 
+/* Closes an open file and frees its table entry. In: `fd`, the file number. Out: 0, or below 0 on error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceClose
 int sceClose(int fd)  {
     FsOpenRequest *req = &_send_data.open;
@@ -433,6 +462,10 @@ int sceClose(int fd)  {
     return 0;
 }
 
+/* Reads bytes from an open file into memory. In: `fd`, the file number; `buf`, where to put them; `size`, how many.
+   Out: how many were read, or below 0 on error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceRead
 int sceRead(int fd, void *buf, int size)  {
     _sceFsIob *io = get_iob(fd);
@@ -489,6 +522,10 @@ int sceRead(int fd, void *buf, int size)  {
     return result;
 }
 
+/* Sends a device-specific command to an open file, with separate blocks for the data going in and the answer coming
+   out. Out: the device's answer, or below 0 on error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceIoctl2
 int sceIoctl2(int fd, int cmd, void *arg, unsigned int arglen, void *buf, unsigned int buflen)  {
     _sceFsIob *io = get_iob(fd);
@@ -543,7 +580,9 @@ int sceIoctl2(int fd, int cmd, void *arg, unsigned int arglen, void *buf, unsign
     return result;
 }
 
-/* The calls that send one path: remove, rmdir, dopen, deldrv, chdir, umount. */
+/* The calls that send one path: remove, rmdir, dopen, deldrv, chdir, umount.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c _sceCallCode
 int _sceCallCode(const char *name, int cmd)  {
     FsPathRequest *req = (FsPathRequest *)&_send_data;
@@ -588,11 +627,17 @@ int _sceCallCode(const char *name, int cmd)  {
     return result;
 }
 
+/* Deletes a file by name. Out: 0, or below 0 on error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceRemove
 int sceRemove(const char *name)  {
     return _sceCallCode(name, FS_REMOVE);
 }
 
+/* Makes a folder. In: `name`; `mode`, its permissions. Out: 0, or below 0 on error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceMkdir
 int sceMkdir(const char *name, int mode)  {
     FsMkdirRequest *req = (FsMkdirRequest *)&_send_data;
@@ -638,11 +683,18 @@ int sceMkdir(const char *name, int mode)  {
     return result;
 }
 
+/* Removes an empty folder. Out: 0, or below 0 on error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceRmdir
 int sceRmdir(const char *name)  {
     return _sceCallCode(name, FS_RMDIR);
 }
 
+/* Formats a storage device (for example a hard disk partition). In: the device's name, the block device under it,
+   and format options. Out: 0, or below 0 on error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceFormat
 int sceFormat(const char *device, const char *blockdev, const void *arg, int arglen)  {
     FsFormatRequest *req = (FsFormatRequest *)&_send_data;
@@ -707,6 +759,9 @@ int sceFormat(const char *device, const char *blockdev, const void *arg, int arg
     return result;
 }
 
+/* Registers a device driver with the file system. Out: 0, or below 0 on error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceAddDrv
 int sceAddDrv(void *device)  {
     FsAddDrvRequest *req = (FsAddDrvRequest *)&_send_data;
@@ -742,11 +797,18 @@ int sceAddDrv(void *device)  {
     return result;
 }
 
+/* Removes a device driver from the file system by name. Out: 0, or below 0 on error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceDelDrv
 int sceDelDrv(const char *name)  {
     return _sceCallCode(name, FS_DELDRV);
 }
 
+/* Opens a folder so its entries can be read one at a time. Out: a number for sceDread and sceDclose, or below 0 on
+   error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceDopen
 int sceDopen(const char *name)  {
     _sceFsIob *io;
@@ -774,6 +836,9 @@ int sceDopen(const char *name)  {
     return fd;
 }
 
+/* Closes a folder that sceDopen opened. Out: 0, or below 0 on error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceDclose
 int sceDclose(int fd)  {
     FsOpenRequest *req = &_send_data.open;
@@ -820,6 +885,10 @@ int sceDclose(int fd)  {
     return 0;
 }
 
+/* Reads the next entry (a file's name, size and dates) from an open folder. Out: above 0 when an entry was read, 0
+   at the end, below 0 on error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceDread
 int sceDread(int fd, void *buf)  {
     FsDreadRequest *req = (FsDreadRequest *)&_send_data;
@@ -864,6 +933,9 @@ int sceDread(int fd, void *buf)  {
     return result;
 }
 
+/* Gets a file's details (size, dates, kind) by name without opening it. Out: 0, or below 0 on error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceGetstat
 int sceGetstat(const char *name, void *stat)  {
     FsGetstatRequest *req = (FsGetstatRequest *)&_send_data;
@@ -909,6 +981,10 @@ int sceGetstat(const char *name, void *stat)  {
     return result;
 }
 
+/* Changes some of a file's details (dates, permissions). In: `name`; `stat`, the new details; `mask`, which of them
+   to change. Out: 0, or below 0 on error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceChstat
 int sceChstat(const char *name, const FsStatBlock *stat, unsigned int mask)  {
     FsChstatRequest *req = (FsChstatRequest *)&_send_data;
@@ -956,6 +1032,9 @@ int sceChstat(const char *name, const FsStatBlock *stat, unsigned int mask)  {
     return result;
 }
 
+/* Renames or moves a file. Out: 0, or below 0 on error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceRename
 int sceRename(const char *from, const char *to)  {
     FsRenameRequest *req = (FsRenameRequest *)&_send_data;
@@ -1008,11 +1087,17 @@ int sceRename(const char *from, const char *to)  {
     return result;
 }
 
+/* Changes the current folder. Out: 0, or below 0 on error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceChdir
 int sceChdir(const char *name)  {
     return _sceCallCode(name, FS_CHDIR);
 }
 
+/* Makes a device write out everything it is still holding in memory. Out: 0, or below 0 on error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceSync
 int sceSync(const char *device, int flag)  {
     FsOpenRequest *req = &_send_data.open;
@@ -1057,6 +1142,10 @@ int sceSync(const char *device, int flag)  {
     return result;
 }
 
+/* Attaches a storage device (for example a hard disk partition) under a name, so its files can be opened. Out: 0, or
+   below 0 on error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceMount
 int sceMount(const char *device, const char *blockdev, int flag, const void *arg, int arglen)  {
     FsMountRequest *req = (FsMountRequest *)&_send_data;
@@ -1118,11 +1207,18 @@ int sceMount(const char *device, const char *blockdev, int flag, const void *arg
     return result;
 }
 
+/* Detaches a storage device that sceMount attached. Out: 0, or below 0 on error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceUmount
 int sceUmount(const char *device)  {
     return _sceCallCode(device, FS_UMOUNT);
 }
 
+/* Sends a device-specific command to a device by name, without opening a file on it. Out: the device's answer, or
+   below 0 on error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceDevctl
 int sceDevctl(const char *name, int cmd, const void *arg, unsigned int arglen, void *buf, unsigned int buflen)  {
     FsDevctlRequest *req = (FsDevctlRequest *)&_send_data;
@@ -1178,7 +1274,9 @@ int sceDevctl(const char *name, int cmd, const void *arg, unsigned int arglen, v
     return result;
 }
 
-/* Takes the send buffer under FS_RENAME's number, as Sony's code does. */
+/* Takes the send buffer under FS_RENAME's number, as Sony's code does.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceSymlink
 int sceSymlink(const char *existing, const char *newname)  {
     FsRenameRequest *req = (FsRenameRequest *)&_send_data;
@@ -1230,7 +1328,9 @@ int sceSymlink(const char *existing, const char *newname)  {
     return result;
 }
 
-/* Takes the send buffer under FS_RENAME's number and sends a rename-sized request, as Sony's code does. */
+/* Takes the send buffer under FS_RENAME's number and sends a rename-sized request, as Sony's code does.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceReadlink
 int sceReadlink(const char *name, void *buf, unsigned int buflen)  {
     FsReadlinkRequest *req = (FsReadlinkRequest *)&_send_data;

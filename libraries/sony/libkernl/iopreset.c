@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/sif.h"
 #include "sdk/sifdev.h"
@@ -16,6 +17,9 @@
 
 int sceSifResetIop(const char *arg, int mode);
 
+/* Says whether the IOP is up and its link to the main processor is working. Out: 1 or 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopreset.c sceSifIsAliveIop
 int sceSifIsAliveIop(void)  {
     if (sceSifGetReg(SIF_REG_SMFLAG) & SIF_STAT_SIFINIT) {
@@ -24,6 +28,10 @@ int sceSifIsAliveIop(void)  {
     return 0;
 }
 
+/* Checks whether the IOP has finished restarting. When it has, it tells every registered library so they can
+   reconnect. Out: 1 when finished, 0 when still starting.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopreset.c sceSifSyncIop
 int sceSifSyncIop(void)  {
     if (!(sceSifGetReg(SIF_REG_SMFLAG) & SIF_STAT_BOOTEND)) {
@@ -39,6 +47,11 @@ extern char D_0021A820[];
 
 extern char D_0021A830[];
 
+/* Restarts the IOP with a fresh set of system modules. The game does this once at start-up so the drivers on the
+   disc replace the console's built-in ones. In: `arg`, the image file to start from. Out: 1 when the restart was
+   begun, 0 when the argument is too long or it failed.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopreset.c sceSifRebootIop
 int sceSifRebootIop(const char *arg)  {
     char param[RESET_ARG_MAX];

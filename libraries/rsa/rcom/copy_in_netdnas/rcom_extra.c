@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > rcom_extra.c */
 /* netdnas: the RSA RCOM library's RSA padding set-up, algorithm and key objects, ASN.1 decoding, BER and DER
    converters, memory pool and modular exponentiation. The bodies are the library's own; the #defines below give this overlay's
-   names. */
+   names.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #define AHChooseEncryptDecryptInit func_00712F80
 #define AHChooseEncryptEncryptInit func_00712F30
@@ -199,7 +200,9 @@ int AH_RSAEncryptionDecryptInit(AH_RSAEncryption *this_, void *key, void *choose
 
 // src: OPENBN ref/rcom-1.1.0 AH_RSAEncryptionInitCommon
 /* Sizes the input buffer for the block length of the chosen algorithm: to encrypt, the block
- * minus the 11 bytes of PKCS #1 padding. */
+ * minus the 11 bytes of PKCS #1 padding.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int AH_RSAEncryptionInitCommon(AH_RSAEncryption *this_, int isEncrypt)
 {
     unsigned int blockLen;
@@ -291,7 +294,9 @@ int RandomAlgorithmCheck(BsafeAlgorithmObj *randomAlg)
 }
 
 // src: OPENBN ref/rcom-1.1.0 ASN_GetSubTemplate
-/* Finds the first top-level entry of the template whose tag is `tag`; *out gets the entry or 0. */
+/* Finds the first top-level entry of the template whose tag is `tag`; *out gets the entry or 0.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 void ASN_GetSubTemplate(AsnTemplateEntry *tmpl, int tag, AsnTemplateEntry **out)
 {
     int count;
@@ -314,7 +319,9 @@ notfound:
 
 // src: OPENBN ref/rcom-1.1.0 DEREncodeItem
 /* DEREncode*: the encoding side. Each takes (ctx, tag, tagBytes, value) and hands the contents to
- * ASN_AddElement. */
+ * ASN_AddElement.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int DEREncodeItem(void *ctx, unsigned int tag, unsigned char *tagBytes, ITEM *in)
 {
     if (in == 0 || in->data == 0)
@@ -448,7 +455,9 @@ int DEREncodeBool(void *ctx, unsigned int tag, unsigned char *tagBytes, int *dat
 
 // src: OPENBN ref/rcom-1.1.0 der_encode_gentime_body
 /* Serializes a BerTime as GeneralizedTime "YYYYMMDDhhmmss[.ffffff]Z", without the trailing zeros
- * of the fraction. */
+ * of the fraction.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int der_encode_gentime_body(unsigned char *buf, unsigned int *outlen,
                                    BerTime *in)
 {
@@ -493,7 +502,9 @@ int der_encode_gentime_body(unsigned char *buf, unsigned int *outlen,
 
 // src: OPENBN ref/rcom-1.1.0 ASN_Decode
 /* Decodes data/len with template e into values; *outVal, when not 0, gets the length of the
- * encoding. */
+ * encoding.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int ASN_Decode(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned int len, void *outVal,
                void *values)
 {
@@ -513,7 +524,9 @@ int ASN_Decode(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned in
 }
 
 // src: OPENBN ref/rcom-1.1.0 ASN_DecodeX
-/* As ASN_Decode, but the name of the field that failed is returned in *out. */
+/* As ASN_Decode, but the name of the field that failed is returned in *out.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int ASN_DecodeX(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned int len, void *outVal,
                 void *values, char **out)
 {
@@ -530,7 +543,9 @@ int ASN_DecodeX(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned i
 
 // src: OPENBN ref/rcom-1.1.0 ASN_DecodeFromStream
 /* As ASN_Decode, but the input comes from a source through a flush stream. The X variant returns
- * the name of the field that failed in *name; the other one frees it. */
+ * the name of the field that failed in *name; the other one frees it.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int ASN_DecodeFromStream(AsnTemplateEntry *e, void *info, AsnStreamSource *source, void *values)
 {
     AsnStream ctx;
@@ -609,7 +624,9 @@ int B_MemoryPoolRealloc(BsafeMemoryPool *pool, void **pData, unsigned int newSiz
 // src: OPENBN ref/rcom-1.1.0 CMP_ModExp
 /* The windowed modular exponentiation: checks base < mod, shortcuts the small exponents, computes
  * the Montgomery coefficient and the window table, then CMP_ModExpPrecomp1; the table is wiped and
- * freed. */
+ * freed.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int CMP_ModExp(CMPInt *base, CMPInt *e, CMPInt *mod, CMPInt *out, void *ctx)
 {
     unsigned long n0;
@@ -651,7 +668,9 @@ int CMP_ModExp(CMPInt *base, CMPInt *e, CMPInt *mod, CMPInt *out, void *ctx)
 }
 
 // src: OPENBN ref/rcom-1.1.0 CMP_ModExpCRT
-/* Two-prime RSA CRT exponentiation, through the multi-prime routine with two-element arrays. */
+/* Two-prime RSA CRT exponentiation, through the multi-prime routine with two-element arrays.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int CMP_ModExpCRT(CMPInt *out, CMPInt *p, CMPInt *q, CMPInt *dp, CMPInt *dq,
                   CMPInt *coeff, CMPInt *base, void *ctx)
 {
@@ -669,7 +688,9 @@ int CMP_ModExpCRT(CMPInt *out, CMPInt *p, CMPInt *q, CMPInt *dp, CMPInt *dq,
 /* Multi-prime RSA CRT exponentiation, recombined with Garner's algorithm. The two leading primes and
  * exponents are swapped on entry and back on exit. r[] holds the residues, r[0] being *out. The
  * results of the multiply and add into r[0] are tested but not kept in rc: an error there returns
- * 0. */
+ * 0.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int CMP_ModExpMultiPrimeCRT(CMPInt *base, int nprimes, CMPInt *primes,
                             CMPInt *exps, CMPInt *coeff, CMPInt *out, void *ctx)
 {
@@ -769,8 +790,10 @@ int CMP_ModExpMultiPrimeCRT(CMPInt *base, int nprimes, CMPInt *primes,
 
 // src: OPENBN ref/rcom-1.1.0 CMP_ComputeGCD
 /* gcd(a, b) into *out by Euclid, rotating A, out and B through the arguments of
- * CMP_ModularReduce. `state` tells which of the three holds the gcd when the loop stops; 3 means
- * that it never ran (an operand was zero): error 0x10A. */
+ * CMP_ModularReduce. `state` tells which of the three holds the gcd when the loop stops; 3 is
+ * that it never ran (an operand was zero): error 0x10A.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int CMP_ComputeGCD(CMPInt *a, CMPInt *b, CMPInt *out)
 {
     CMPInt A;
@@ -835,7 +858,9 @@ int CMP_ComputeGCD(CMPInt *a, CMPInt *b, CMPInt *out)
 // src: OPENBN ref/rcom-1.1.0 CMP_UpdateCoefficients
 /* One step of the coefficient recurrence: (A, B) <- (B, A - q * B) on the signed pairs (A, signA)
  * and (B, signB), T and C as scratch: an add when the signs differ, an absolute difference when they
- * agree. The return of CMP_AbsDifference is not checked. */
+ * agree. The return of CMP_AbsDifference is not checked.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int CMP_UpdateCoefficients(CMPInt *A, CMPInt *B, CMPInt *q, int *signA,
                            int *signB, CMPInt *C, CMPInt *T)
 {

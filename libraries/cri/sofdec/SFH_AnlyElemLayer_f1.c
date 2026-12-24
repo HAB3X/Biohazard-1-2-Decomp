@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -g2
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnlyElemLayer_f1.c */
 /* CRI Sofdec movies: the audio layer of one stream in a movie header.
-   From a matched decomp.me scratch (decomp.me/scratch/uDhpv). */
+   From a matched decomp.me scratch (decomp.me/scratch/uDhpv).
+   Games: File 1 only. Versions: Japanese. */
 #define FALSE	(0)
 #define TRUE	(1)
 
@@ -52,7 +53,9 @@ typedef struct {
 
 typedef SfhObj *Sfh;
 
-/* Reads the layer of an audio stream whose codec is 1. 0 when the header has no such stream or it is not audio. */
+/* Reads the layer of an audio stream whose codec is 1. 0 when the header has no such stream or it is not audio.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME uDhpv.c SFH_AnlyElemLayer
 Bool SFH_AnlyElemLayer(Sfh sfh, Uint8 stream_id, Sint32* elem_layer) {
     SFD_STREAM_HEADER* stream_hdr = getElemInfPtr(sfh, stream_id);

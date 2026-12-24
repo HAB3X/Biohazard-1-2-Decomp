@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxt_0_adxt_disp_rna_stat.c */
 /* CRI ADX player: printing how full the output buffers are.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 #include "sdk/libkernl.h"
 
@@ -9,7 +10,9 @@ extern char ntmp0_4d_ntmp2_4d_sum_4d[];
 extern char niop0_4d_niop2_4d_sum_4d[];
 extern char stat_4d_ttl_4d[];
 
-/* Prints how many bytes of channel 0 wait and how many have room, on the EE side and on the IOP side. */
+/* Prints how many bytes of channel 0 wait and how many have room, on the EE side and on the IOP side.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c adxt_disp_rna_stat
 void adxt_disp_rna_stat(AdxtObj *adxt) {
     Ps2Rna *rna = adxt->rna;

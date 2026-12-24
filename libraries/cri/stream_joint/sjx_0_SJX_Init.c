@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > stream joint > sjx_0_SJX_Init.c */
 /* CRI joint exchange between the EE and the IOP (SJX): setting it up.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sjx.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sjx.c.
+   Games: Both games. Versions: Japanese. */
 #define SJX_EEWK_SIZE 2256
 #define SJX_DTX_WKLEN 2176
 #define SJX_DTX_ID 0
@@ -32,7 +33,9 @@ extern char D_0021F778[];
 extern char D_0021F7A8[];
 
 /* Sets up the exchange at the first use: its buffers on both sides, the transfer between them and the IOP's part. It
-   hangs when the IOP has no memory or the transfer cannot be made. */
+   hangs when the IOP has no memory or the transfer cannot be made.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sjx.c SJX_Init
 void SJX_Init(void) {
     if (sjx_init_cnt == 0) {

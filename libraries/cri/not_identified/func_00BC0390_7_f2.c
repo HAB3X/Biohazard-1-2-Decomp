@@ -4,7 +4,9 @@
 
 extern int htg_ci_dbg_out_lv;
 
-/* The debug output level that htCiSetOutputDebugLevel sets. */
+/* The debug output level that htCiSetOutputDebugLevel sets.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BC0390.c func_00BC0390
 int func_0013C800(void) {
     return htg_ci_dbg_out_lv;

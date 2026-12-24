@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > kit_8byte.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (kit_8byte.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (kit_8byte.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/kit_8byte.c
 /* This overlay's C already defines these under their address names. */
@@ -18,14 +19,18 @@
 
 extern B_KeyInfoType KIT_8Byte;
 
-/* Hands out the key info type. */
+/* Hands out the key info type.
+   Games: File 2 only.
+   Versions: Japanese. */
 int KI_8Byte(void **info)
 {
     *info = &KIT_8Byte;
     return 1;
 }
 
-/* Copies the 8 key bytes into the key object. */
+/* Copies the 8 key bytes into the key object.
+   Games: File 2 only.
+   Versions: Japanese. */
 int KIT_8ByteAddInfo(void *ctx, void *header)
 {
     void *entry;
@@ -40,7 +45,9 @@ int KIT_8ByteAddInfo(void *ctx, void *header)
     return B_InfoCacheAddInfo(ctx, &KIT_8Byte, entry);
 }
 
-/* Takes the key bytes from a generic item, which must be 8 bytes long. */
+/* Takes the key bytes from a generic item, which must be 8 bytes long.
+   Games: File 2 only.
+   Versions: Japanese. */
 int KIT_8ByteMakeInfo(unsigned char **out, void *key)
 {
     ITEM *data;

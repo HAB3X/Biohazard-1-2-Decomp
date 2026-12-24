@@ -3,11 +3,17 @@
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/gs_setdefloadimage.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libgraph_5.h"
 
 extern char D_0021A440[];
+
+/* Fills in the header for sending a picture to the graphics chip: where in the chip's memory it goes, its format and
+   size, and how much data follows. Out: the header's size.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/gs_setdefloadimage.c sceGsSetDefLoadImage
 int sceGsSetDefLoadImage(sceGsLoadImage *lp, short dbp, short dbw, short dpsm,
 			 short x, short y, short w, short h) {

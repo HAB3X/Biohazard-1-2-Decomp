@@ -1,14 +1,17 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxt_scan.c */
 /* CRI ADX player: when it reads more of the file.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 #include "cri/adxerrs.h"
 
 extern char E02080839_ADXT_SetReloadSct_parameter_error[];
 extern char E02080838_ADXT_SetReloadTime_parameter_error[];
 
-/* Sets below how much sound the player reads more: time seconds of nch channels at sfreq, at most the whole buffer. */
+/* Sets below how much sound the player reads more: time seconds of nch channels at sfreq, at most the whole buffer.
+   Games: Both games.
+   Versions: Japanese. */
 void ADXT_SetReloadTime(AdxtObj *adxt, float time, int nch, int sfreq) {
     int nsct;
 
@@ -20,7 +23,9 @@ void ADXT_SetReloadTime(AdxtObj *adxt, float time, int nch, int sfreq) {
     adxt->minsct = nsct < adxt->maxsct ? nsct : adxt->maxsct;
 }
 
-/* Sets below how many sectors the player reads more. */
+/* Sets below how many sectors the player reads more.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetReloadSct
 void ADXT_SetReloadSct(AdxtObj *adxt, int minsct) {
     if (adxt == 0) {

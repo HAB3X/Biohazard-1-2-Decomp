@@ -4,12 +4,15 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: File 1 only. Versions: Japanese. */
 
 #include "cri/lsc.h"
 #include "cri/cri_mwsfd.h"
 
-/* Reads the limit below which the player's file loader reads on. */
+/* Reads the limit below which the player's file loader reads on.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsflsc.c MWSFLSC_GetFlowLimit
 void MWSFLSC_GetFlowLimit(MwsfdPly *ply, int *min)  {
     *min = LSC_GetFlowLimit(ply->lsc);

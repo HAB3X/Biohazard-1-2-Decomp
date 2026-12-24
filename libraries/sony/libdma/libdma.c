@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libdma_2.h"
 #include "sdk/libkernl.h"
@@ -12,6 +13,9 @@
 // src: DW4 src/sony/libdma/libdma.c memclr
 void memclr(char *p, int size) __asm__("bzero");
 
+/* Fills a block of memory with zeros, one byte at a time. In: `p`, the block; `size`, how many bytes.
+   Games: Both games.
+   Versions: Japanese. */
 void memclr(char *p, int size)  {
     int n = size - 1;
 

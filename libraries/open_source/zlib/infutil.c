@@ -3,12 +3,15 @@
  *
  * zlib 1.1.4, infutil.c and adler32.c. Copyright (C) 1995-2002 Mark Adler. For conditions of distribution and use, see
  * the zlib licence in zlib.h (https://zlib.net/zlib_license.html). Altered: ANSI parameter lists and the types of
- * include/capcom/zlib.h. From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/infutil.c. */
+ * include/capcom/zlib.h. From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/infutil.c.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #define ZLIB_INTERNAL
 #include "capcom/zlib.h"
 
 /* inflate_flush: copies as much as possible from the sliding window to
- * the output area. */
+ * the output area.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH2 0x00757010
 int inflate_flush(inflate_blocks_statef *s, z_streamp z, int r) {
     uInt n;
@@ -90,7 +93,9 @@ int inflate_flush(inflate_blocks_statef *s, z_streamp z, int r) {
 #define DO8(buf,i)  DO4(buf,i); DO4(buf,i+4);
 #define DO16(buf)   DO8(buf,0); DO8(buf,8);
 
-/* adler32: the check value of len bytes at buf, added to the one so far; 1, the start value, without a buffer. */
+/* adler32: the check value of len bytes at buf, added to the one so far; 1, the start value, without a buffer.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH2 0x007539B0 (the code of adler32)
 uLong adler32(uLong adler, const Bytef *buf, uInt len) {
     MWCC_ULONG s1 = adler & 0xffff;

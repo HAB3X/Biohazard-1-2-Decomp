@@ -10,7 +10,9 @@
 
 typedef unsigned int u_int;
 
-/* Sets whether VU1 stops on the T bit (FBRST bit 11). */
+/* Sets whether VU1 stops on the T bit (FBRST bit 11).
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: PES6 src/sdk/libvu0/sceDevVu1PutTBit.c sceDevVu1PutTBit
 void sceDevVu1PutTBit(int bit) {
     u_int fbrst;

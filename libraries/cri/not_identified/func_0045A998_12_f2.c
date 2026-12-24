@@ -3,7 +3,9 @@
 /* main: Sony and C runtime library code (lib). */
 #define sceNetGlueThreadInit func_0016FB88
 
-/* The Start entry of Sofdec's SFMPV module table: does nothing and returns 0. */
+/* The Start entry of Sofdec's SFMPV module table: does nothing and returns 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit
 int sceNetGlueThreadInit(void) {
     return 0;

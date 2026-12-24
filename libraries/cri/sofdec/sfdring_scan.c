@@ -1,13 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfdring_scan.c */
 /* CRI Sofdec time stamps (SFPTS): finding the one that belongs to a position.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdring.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdring.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 void sfpts_ReadPtsQueSub(SfdRing *ring, unsigned int pos, SfdItem *out, unsigned int base, unsigned int span);
 int sfpts_SearchPtsQue(SfdRing *ring, unsigned int pos, unsigned int base, unsigned int span);
 
-/* The time stamp that belongs to a position in a ring buffer; a negative one in *out means none. */
+/* The time stamp that belongs to a position in a ring buffer; a negative one in *out is none.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdring.c SFPTS_ReadPtsQue
 int SFPTS_ReadPtsQue(SfdPly *h, int index, unsigned int pos, SfdItem *out) {
     SfdBufEnt *ents = h->buf;       /* match: with &h->buf[index] the offset of buf goes into each load */
@@ -28,7 +31,9 @@ int SFPTS_ReadPtsQue(SfdPly *h, int index, unsigned int pos, SfdItem *out) {
     return 0;
 }
 
-/* Drops the time stamps before the one that belongs to a position and reads that one, which stays. */
+/* Drops the time stamps before the one that belongs to a position and reads that one, which stays.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdring.c sfpts_ReadPtsQueSub
 void sfpts_ReadPtsQueSub(SfdRing *ring, unsigned int pos, SfdItem *out, unsigned int base, unsigned int span) {
     int skip;
@@ -50,7 +55,9 @@ void sfpts_ReadPtsQueSub(SfdRing *ring, unsigned int pos, SfdItem *out, unsigned
 }
 
 /* How many time stamps stand before the one whose data holds a position; the data can go round the end of the ring. -1
-   when there is none. */
+   when there is none.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdring.c sfpts_SearchPtsQue
 int sfpts_SearchPtsQue(SfdRing *ring, unsigned int pos, unsigned int base, unsigned int span) {
     int size = ring->size;

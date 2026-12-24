@@ -3,7 +3,8 @@
 /* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/sdk/libdev/sceDevVu1GetCnd.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #define sceDevVu1GetCnd func_001025D0
 #define sceVu0MemReadQ func_001023C0
@@ -49,6 +50,11 @@ void sceVu0MemReadQ(void *data, u_short addr);
 #define VU1_Q_ADDR        0x436
 #define VU1_P_ADDR        0x437
 
+/* Saves everything the second vector unit (VU1, the co-processor that prepares 3D shapes for drawing) is holding:
+   its 32 number registers, 16 counter registers and status values. Debug tools use it to look at VU1 or to put it
+   back later. In: `cnd`, where to save it. Out: 1 when saved, 0 when VU1 is busy.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/sdk/libdev/sceDevVu1GetCnd.c sceDevVu1GetCnd
 int sceDevVu1GetCnd(sceDevVu1Cnd *cnd)  {
     Vu1RegData data[8];

@@ -7,7 +7,9 @@
 
 int func_00145DA8(int dev);
 
-/* Checks whether the card in port dev is a new one. */
+/* Checks whether the card in port dev is a new one.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00145A80.gcc.c func_00145E38
 int func_00145E38(int dev) {
     return func_00145DA8(dev);

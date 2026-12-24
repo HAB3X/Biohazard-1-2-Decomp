@@ -2,7 +2,8 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfadx_scan.c */
 /* CRI Sofdec audio element (ADX): the steps that bring the audio into ADXT, lined up with the video; time, pause and
    seek.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfadx.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfadx.c.
+   Games: Both games. Versions: Japanese. */
 /* likely: SFTIM_GetAudioStartSample, _GetVideoStartSample, _SetStartTime and sfadxt_InsertSilence (high; DW4's code) */
 #define SFTIM_GetAudioStartSample Sofdec_convert_cached_clock118_by_sample_rate_over22500_candidate
 #define SFTIM_GetVideoStartSample Sofdec_video_position_in_audio_rate
@@ -30,7 +31,9 @@ int sfadxt_AdjDiscard(char *records, int length, int *found);
 int sfadxt_GetNchSfreq(SfdPly *h, int *nch, int *rate);
 char *sfadxt_SearchAlign(SfdPly *h, char *buf, int size);
 
-/* Audio element: sets the playback speed, in thousandths, as a change of pitch in semitones and cents. */
+/* Audio element: sets the playback speed, in thousandths, as a change of pitch in semitones and cents.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c SFADXT_SetSpeed
 void SFADXT_SetSpeed(SfdPly *h, int speed) {
     SfdTrnSlot *slot = &h->trn[3];
@@ -44,7 +47,9 @@ void SFADXT_SetSpeed(SfdPly *h, int speed) {
     ADXT_SetTranspose(slot->hn.adxt->adxt, semitones, rest);
 }
 
-/* The last step: copies audio from the input buffer into the decoder's, at most 0x19000 bytes; *out is how many. */
+/* The last step: copies audio from the input buffer into the decoder's, at most 0x19000 bytes; *out is how many.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_CopyData
 void sfadxt_CopyData(SfdPly *h, char *dst, int max, int *out) {
     SfdAdxCtx *ctx = h->trn[3].hn.adxt;
@@ -66,7 +71,9 @@ void sfadxt_CopyData(SfdPly *h, char *dst, int max, int *out) {
 }
 
 /* The step that lines the audio up with the video's start: discards the audio that comes before it, or has the decoder
-   play silence until it. */
+   play silence until it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_AdjustSync
 void sfadxt_AdjustSync(SfdPly *h, char *buf, int size, int *used) {
     SfdTim *ring = &h->tim;
@@ -139,7 +146,9 @@ void sfadxt_AdjustSync(SfdPly *h, char *buf, int size, int *used) {
     *used = result;
 }
 
-/* The step that skips the ADX header (or, in streams older than version 1.08, searches for the first block). */
+/* The step that skips the ADX header (or, in streams older than version 1.08, searches for the first block).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_ExcludeHdr
 void sfadxt_ExcludeHdr(SfdPly *h, char *buf, int size, int *used) {
     SfdAdxCtx *ctx;
@@ -162,7 +171,9 @@ void sfadxt_ExcludeHdr(SfdPly *h, char *buf, int size, int *used) {
     ctx->step = sfadxt_AdjustSync;
 }
 
-/* The first step: in streams older than version 1.08, skips the leading silent blocks and counts their samples. */
+/* The first step: in streams older than version 1.08, skips the leading silent blocks and counts their samples.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_ExcludeSilence
 void sfadxt_ExcludeSilence(SfdPly *h, char *buf, int size, int *used) {
     SfdAdxCtx *ctx;
@@ -189,7 +200,9 @@ void sfadxt_ExcludeSilence(SfdPly *h, char *buf, int size, int *used) {
     }
 }
 
-/* Marks the output buffer as prepared once the input is and ADXT is playing. */
+/* Marks the output buffer as prepared once the input is and ADXT is playing.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_ChkPrepFlg
 void sfadxt_ChkPrepFlg(SfdPly *h) {
     SfdTrnSlot *sub = &h->trn[3];
@@ -200,13 +213,17 @@ void sfadxt_ChkPrepFlg(SfdPly *h) {
     }
 }
 
-/* Whether ADXT is playing; its sound is paused until the movie starts. */
+/* Whether ADXT is playing; its sound is paused until the movie starts.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_IsPrepEnd
 int sfadxt_IsPrepEnd(SfdPly *h) {
     return ADXT_GetStat(h->trn[3].hn.adxt->adxt) == 3;
 }
 
-/* The first piece of data in the input buffer. */
+/* The first piece of data in the input buffer.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_RingGetRead
 int sfadxt_RingGetRead(SfdPly *h, char **addr, int *size) {
     SfdBufStat stat;
@@ -216,7 +233,9 @@ int sfadxt_RingGetRead(SfdPly *h, char **addr, int *size) {
     return ret;
 }
 
-/* Moves the read position of the audio part's input buffer n bytes on. */
+/* Moves the read position of the audio part's input buffer n bytes on.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_RingAddRead
 int sfadxt_RingAddRead(SfdPly *h, int n) {
     int ret = SFBUF_RingAddRead(h, h->trn[3].bufIn, n);
@@ -226,7 +245,9 @@ int sfadxt_RingAddRead(SfdPly *h, int n) {
     return 0;
 }
 
-/* Puts the audio's rate, length, channels and byte rate into the seek record, once ADXT has read the header. */
+/* Puts the audio's rate, length, channels and byte rate into the seek record, once ADXT has read the header.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_SetAdxtHd
 void sfadxt_SetAdxtHd(SfdPly *h) {
     SfdRecAudio *info = sfadxt_GetHd(h);
@@ -246,7 +267,9 @@ void sfadxt_SetAdxtHd(SfdPly *h) {
     }
 }
 
-/* Tells ADXT how often the server runs (condition 27) when that has changed. */
+/* Tells ADXT how often the server runs (condition 27) when that has changed.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_SetSvrFreq
 void sfadxt_SetSvrFreq(SfdPly *h) {
     SfdAdxCtx *ctx = h->trn[3].hn.adxt;
@@ -258,7 +281,9 @@ void sfadxt_SetSvrFreq(SfdPly *h) {
     }
 }
 
-/* The movie's time by its audio; it never goes back. */
+/* The movie's time by its audio; it never goes back.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_GetTime
 int sfadxt_GetTime(void *sfd, int *time, int *unit) {
     SfdPly *h = sfd;
@@ -284,7 +309,9 @@ int sfadxt_GetTime(void *sfd, int *time, int *unit) {
     return 0;
 }
 
-/* Audio element: stops the sound. */
+/* Audio element: stops the sound.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c SFADXT_Stop
 int SFADXT_Stop(SfdPly *h) {
     ADXT_Stop(h->trn[3].hn.adxt->adxt);
@@ -292,7 +319,9 @@ int SFADXT_Stop(SfdPly *h) {
 }
 
 /* Audio element: lets the sound go on (0), pauses it (1) or, while paused, moves it one video frame on (2). */
-/* match: the rest is stored last, through carry; stored at once, 4 instructions change places. */
+/* match: the rest is stored last, through carry; stored at once, 4 instructions change places.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c SFADXT_Pause
 int SFADXT_Pause(SfdPly *h, unsigned int mode) {
     SfdAdxCtx *ctx;
@@ -329,7 +358,9 @@ int SFADXT_Pause(SfdPly *h, unsigned int mode) {
     return 0;
 }
 
-/* Holds the sound until the movie starts, or lets it go; a paused movie stays paused. */
+/* Holds the sound until the movie starts, or lets it go; a paused movie stays paused.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_WaitStart
 void sfadxt_WaitStart(SfdPly *h, int value) {
     SfdAdxCtx *ctx = h->trn[3].hn.adxt;
@@ -342,7 +373,9 @@ void sfadxt_WaitStart(SfdPly *h, int value) {
     }
 }
 
-/* Audio element: after a seek, gives ADXT a header made from the seek record, as the data will start without one. */
+/* Audio element: after a seek, gives ADXT a header made from the seek record, as the data will start without one.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c SFADXT_Seek
 int SFADXT_Seek(SfdPly *h) {
     SfdRecAudio *info;

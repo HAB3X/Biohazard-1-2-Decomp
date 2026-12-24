@@ -13629,3 +13629,7 @@ gNodePoolCount = 0x0023C044;
 kDegreesToAngle = 0x00239CA4;
 // src: BEHAVIOUR the text ".tm2" in the disc's data: load_model_textures and load_texture_list_file add it to a texture's path (read-names2)
 gTm2Suffix = 0x00238090;
+// src: BEHAVIOUR set_yn_font stores how the settings screens start; run_settings_screens step 0 reads it: 0 shows the list, else offers the stored settings
+gNetSettingsStartMode = 0x0023C22C;
+// src: BEHAVIOUR run_soft_keyboard sets it while the on-screen keyboard is up, clear_keyboard_shown clears it, run_settings_screens draws the keyboard when it is set
+gKeyboardShown = 0x0023C228;

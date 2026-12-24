@@ -12,6 +12,12 @@ extern R2B51E0 D_0025BA00;
 extern int test_libmc2_handle_has_device_record(void);
 extern void func_002BC7E8(void);
 
+/* Starts the job of asking a memory card about itself: whether a card is in, its kind, whether it is formatted and
+   how much room is free. The save screens use this to show the card's state. It returns at once; sceMc2CheckAsync
+   says when the answer is in. In: `a`, the connection; `c`, where to put the answer. Out: 0 when the job was
+   started, or an error code (library not started, no such connection, or another job is running).
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B51E0.c sceMc2GetInfoAsync
 int sceMc2GetInfoAsync(int a, int c) {
     if (D_00211F90 == 0) return 0x81018001;

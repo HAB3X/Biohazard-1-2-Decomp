@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > files > cvfs_0_addDevName.c */
 /* CRI file system (CVFS): putting the device name in front of a file name.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cvfs.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cvfs.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_cvfs.h"
 #include "cri/stdio_2.h"
 #include "cri/string_2.h"
@@ -9,7 +10,9 @@
 extern char percent_s_colon_percent_s[];
 
 /* Makes "device:file" of fname, where the device needs its name there; without a device name the default device's
-   is used. */
+   is used.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c addDevName
 void addDevName(char *devname, char *fname) {
     if (devname == 0) {

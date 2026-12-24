@@ -9,7 +9,9 @@
 extern int _dispatchMpegCallback(void *o, int *id);
 extern int _ErrMessage(const char *msg);
 
-/* Reports a decoder error: hands the message to the decoder's callback when there is one, otherwise prints it. */
+/* Reports a decoder error: hands the message to the decoder's callback when there is one, otherwise prints it.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libmpeg/func_0010BD90.c func_0010BD90
 int func_0010BD90(char *o, const char *msg) {
     void *t = *(void **)(o + 0x870);

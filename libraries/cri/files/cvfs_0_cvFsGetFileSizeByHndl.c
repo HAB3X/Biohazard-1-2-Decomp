@@ -1,12 +1,15 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > files > cvfs_0_cvFsGetFileSizeByHndl.c */
 /* CRI file system (CVFS): the size of an open file.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cvfs.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/cvfs.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_cvfs.h"
 
 extern char cvFsGetFileSizeByHndl_1_illegal_file_handle[];
 
-/* The size of an open file: -1 without a handle, 0x7FFFFFFF when the device cannot tell. */
+/* The size of an open file: -1 without a handle, 0x7FFFFFFF when the device cannot tell.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsGetFileSizeByHndl
 int cvFsGetFileSizeByHndl(CvFsHandle *hdl) {
     int size;

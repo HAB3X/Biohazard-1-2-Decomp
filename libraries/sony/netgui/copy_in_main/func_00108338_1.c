@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #define D_005F76F0 D_0021F608
 #define func_00108338 PS2RNA_DiscardData
 #define func_0019DBD0 scePrintf
@@ -14,6 +15,9 @@ M2C_UNK func_0019DBD0(M2C_UNK *);
 extern char D_005F76F0[];
 
 
+/* Prints one fixed debug message and returns 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/softkb/func_00108338.c func_00108338
 s32 func_00108338(void) {
     func_0019DBD0(((void *)D_005F76F0));

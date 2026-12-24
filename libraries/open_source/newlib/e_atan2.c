@@ -10,7 +10,7 @@
  * software is freely granted, provided that this notice
  * is preserved.
  * ====================================================
- */
+   Games: Both games. Versions: Japanese. */
 
 #include "libc/math_2.h"
 #include "libc/ieee_words.h"
@@ -24,6 +24,11 @@
 #define pi 3.1415926535897931160E+00
 #define pi_lo 1.2246467991473531772E-16
 
+/* Works out the angle of the direction (x, y) in double precision, with every special case (zeros, infinities,
+   not-a-number) handled as the standard says.
+   Games: Both games.
+   Versions: Japanese. */
+// src: DW4 src/newlib/e_atan2.c __ieee754_atan2
 double __ieee754_atan2(double y, double x)
 {
     int hz;

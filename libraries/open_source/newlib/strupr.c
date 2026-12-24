@@ -14,7 +14,9 @@ extern const char D_002193E9[];
 #define islower(c) ((_ctype_ + 1)[(unsigned)(c)] & _L)
 #define _toupper(c) ((c) - 'a' + 'A')
 
-/* Turns the lower-case letters of a string into capitals and returns the string. */
+/* Turns the lower-case letters of a string into capitals and returns the string.
+   Games: Both games.
+   Versions: Japanese. */
 // src: CRASHWOC src/sdk/newlib/libc/string/strupr.c strupr
 char *strupr(char *a) {
     char *ret = a;

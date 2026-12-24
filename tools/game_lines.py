@@ -6,7 +6,11 @@ its file is for, with the releases that build it.
     python3 -I tools/game_lines.py --mark     # writes the line where it is missing and corrects a wrong one
     python3 -I tools/game_lines.py --check    # changes nothing; fails when a line is missing or wrong
 
-The line is `Both games.`, `File 1 only.`, `File 2 only.` or a finer one such as `File 1 PAL only.` (docs/VERSIONS.md).
+The ending is a pair of lines, `Games: Both games.` (or `File 1 only.`, `File 2 only.`, or a finer one such as
+`File 1 PAL only.`; docs/VERSIONS.md) and then `Versions: ...`, which a person writes on from `Versions: Japanese.` to
+say in words what differs between versions; it may run over several lines. The older ending, the games line alone as
+the last line (`Both games.`), is still accepted where it is right. --mark writes the pair, and never changes the
+words after `Versions:`.
 It comes from what the build reads, so it needs no disc: what each game compiles of a file (the preprocessor), what each
 game's programs contain (config/<ELF>/functions.tsv, under the names of the symbol lists), what a game does not build
 from a shared file (config/<ELF>/<program>.shared_skip.txt), and for each release what its build defines and which
@@ -231,6 +235,38 @@ def is_line(words):
     return bool(SAYS.fullmatch(words))
 
 
+GAMES_WORD, VERSIONS_WORD = "Games: ", "Versions: "
+REGION_WORDS = {"JP": "Japanese", "US": "USA", "PAL": "PAL"}
+SKIP_NOTE = re.compile(r"\s*/\* NOT USED BY FILE [12]\b")     # tools/skipped.py's note: it keeps the line alone
+
+
+def versions_now(releases):
+    """What --mark writes after `Versions:`: Japanese while the Japanese discs are the ones every match is checked
+    against; for what no Japanese release builds, the regions that do. A person adds what differs."""
+    regions = [r.region for r in versions.RELEASES if r.name in releases]
+    said = ["JP"] if "JP" in regions else list(dict.fromkeys(regions))
+    return VERSIONS_WORD + ", ".join(REGION_WORDS[region] for region in said) + "."
+
+
+def words_of(row):
+    """A comment's row without its comment marks."""
+    return row.strip().removesuffix("*/").strip().removeprefix("/*").removeprefix("//").removeprefix("*").strip()
+
+
+def pair_at(block):
+    """The row of a comment's `Games:` line when the `Versions:` line follows it (the rest of the comment is then the
+    versions' words); None when the comment does not end with the pair."""
+    for i in range(len(block) - 2, -1, -1):
+        if words_of(block[i]).startswith(GAMES_WORD) and words_of(block[i + 1]).startswith(VERSIONS_WORD):
+            return i
+    return None
+
+
+def with_pair(rows, lead, says, versions_says, close=" */"):
+    """Comment rows with the pair after them; `close` ends the last row."""
+    return [*rows, f"{lead}{GAMES_WORD}{says}", f"{lead}{versions_says}{close}"]
+
+
 def releases_of(d):
     """The releases a Defined is for: its own, else every release of its games."""
     if d.releases is not None:
@@ -238,8 +274,19 @@ def releases_of(d):
     return frozenset(r.name for r in versions.RELEASES if r.game in d.games)
 
 
-def ended(block, says):
-    """The lines of a comment with `says` as its last line."""
+def ended(block, says, pair=True, versions_says=VERSIONS_WORD + "Japanese."):
+    """The lines of a comment that ends by saying `says`: left as they are when they already do, with the pair
+    (`Games: says` and a `Versions:` line) or with `says` alone as the last line; otherwise ended with the pair, in
+    place of a wrong ending. pair=False writes `says` alone (the notes of tools/skipped.py)."""
+    if pair and not SKIP_NOTE.match(block[0]):
+        at = pair_at(block)
+        if at is not None:
+            row = block[at]
+            return [*block[:at], row[:row.index(GAMES_WORD)] + GAMES_WORD + says, *block[at + 1:]]
+        alone = ended(block, says, pair=False)
+        if alone == block:
+            return block
+        return paired(block, says, versions_says)
     indent = block[0][:len(block[0]) - len(block[0].lstrip())]
     if block[0].lstrip().startswith("//"):
         keep = block[:-1] if is_line(block[-1].strip().removeprefix("//").strip()) else block
@@ -254,6 +301,25 @@ def ended(block, says):
         above = block[-2].strip().removeprefix("*").strip()
         return [*block[:-2 if is_line(above) else -1], lead + says, block[-1]]
     return [*block[:-1], inner, f"{lead}{says} */"]
+
+
+def paired(block, says, versions_says):
+    """The lines of a comment that has no right ending, ended with the pair; a wrong games line goes."""
+    indent = block[0][:len(block[0]) - len(block[0].lstrip())]
+    if block[0].lstrip().startswith("//"):
+        keep = block[:-1] if is_line(words_of(block[-1])) else block
+        return with_pair(keep, f"{indent}// ", says, versions_says, close="")
+    inner = block[-1].rstrip().removesuffix("*/").rstrip()
+    star = len(block) > 1 and block[1].lstrip().startswith("*") and not block[1].lstrip().startswith("*/")
+    lead = indent + (" * " if star else "   ")
+    if not inner.strip():                                    # the closing */ stands on its own line
+        rows = block[:-2] if is_line(words_of(block[-2])) else block[:-1]
+        return [*with_pair(rows, lead, says, versions_says, close=""), block[-1]]
+    if is_line(words_of(block[-1])):
+        if len(block) == 1:
+            return [f"{indent}/* {GAMES_WORD}{says}", f"{lead}{versions_says} */"]
+        return with_pair(block[:-1], lead, says, versions_says)
+    return with_pair([*block[:-1], inner], lead, says, versions_says)
 
 
 def marked(text, defined, stats=None):
@@ -277,10 +343,11 @@ def marked(text, defined, stats=None):
         says = versions.line(releases)
         if new:
             code = lines[first]
-            lines.insert(first, f"{code[:len(code) - len(code.lstrip())]}/* {says} */")
+            indent = code[:len(code) - len(code.lstrip())]
+            lines[first:first] = [f"{indent}/* {GAMES_WORD}{says}", f"{indent}   {versions_now(releases)} */"]
             stats["new"] += 1
         else:
-            ending = ended(lines[first:end], says)
+            ending = ended(lines[first:end], says, versions_says=versions_now(releases))
             if ending != lines[first:end]:
                 stats["corrected" if says_a_game(lines[first:end]) else "added"] += 1
             lines[first:end] = ending
@@ -288,7 +355,9 @@ def marked(text, defined, stats=None):
 
 
 def says_a_game(block):
-    """Whether the comment already ends with a release line (which is then the wrong one)."""
+    """Whether the comment already ends with a release line or the pair (which is then the wrong one)."""
+    if pair_at(block) is not None:
+        return True
     last = block[-1].strip().removesuffix("*/").strip().removeprefix("/*").removeprefix("//").strip(" *")
     previous = block[-2].strip().removeprefix("*").strip() if len(block) > 1 else ""
     return is_line(last) or (not last and is_line(previous))

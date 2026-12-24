@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > func_00BEBBD8_f2.c */
 /* insdnas: clears an ASN.1 encoding context, gives it a memory pool and attaches its output stream. File 2's insdnas
-   copy of netdnas's code. */
+   copy of netdnas's code.
+   Games: File 2 only. Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 

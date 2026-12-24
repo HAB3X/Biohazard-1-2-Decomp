@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2
 /* FILE 2 ONLY | libraries > cri > sofdec > SFH_AnlyFtrGopN_f2.c */
 /* CRI Sofdec movies: the GOP N value of one video stream in a movie header.
-   From a matched decomp.me scratch (decomp.me/scratch/MQxUD). */
+   From a matched decomp.me scratch (decomp.me/scratch/MQxUD).
+   Games: File 2 only. Versions: Japanese. */
 #define FALSE	(0)
 #define TRUE	(1)
 
@@ -60,7 +61,9 @@ typedef struct {
 typedef SfhObj *Sfh;
 
 /* Reads N of a video stream's picture groups: -1 when it is 0x40 or more. 0 when the header has no such stream or no
-   feature data. */
+   feature data.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME MQxUD.c SFH_AnlyFtrGopN
 Bool SFH_AnlyFtrGopN(Sfh sfh, Uint8 stream_id, Sint32* ftr_gop_n) {
     Sint32 gop_n;

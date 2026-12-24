@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #define func_0019A4A8 WaitDma
 #define func_0019AA88 sceDmaRecv
 #include "http/m2c.h"
@@ -12,7 +13,9 @@
 M2C_UNK func_0019A4A8();
 
 
-/* extern */
+/* extern
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/func_0019AA88.c func_0019AA88
 void func_0019AA88(void *arg0) {
     func_0019A4A8();

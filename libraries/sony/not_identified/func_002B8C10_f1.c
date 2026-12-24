@@ -32,7 +32,9 @@ extern int _GetEntryByPos(int,MCEnt*,int,int);
 extern int _SetEntryByPos(int,MCEnt*,int,int);
 
 /* Puts an entry into the first unused place among a directory's skip entries, or after them, where it raises the
-   directory's entry count. Returns the place, or -1. */
+   directory's entry count. Returns the place, or -1.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B8C10.c _CreateEntry
 int _CreateEntry(int dev, MCEnt *entry, int cl, int skip, int *err) {
     MCEnt buf;

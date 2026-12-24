@@ -2,7 +2,8 @@
 /* FILE 2 ONLY | libraries > sony > libkernl > iopheap_2_f2.c */
 /* Sony's kernel library (libkernl): the memory of the sound processor.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission):
-   src/sony/libkernl/iopheap.c. */
+   src/sony/libkernl/iopheap.c.
+   Games: File 2 only. Versions: Japanese. */
 #include "sdk/sif.h"
 #define IH_QUERY_MEM_SIZE 5
 #define IH_QUERY_MAX_FREE 6
@@ -14,7 +15,9 @@ extern sceSifClientData cd;
 extern unsigned int rdata[16];
 extern unsigned int sdata[16];
 
-/* The size of the sound processor's memory. 0 before the heap server is bound, 0xFFFFFFFF when the call fails. */
+/* The size of the sound processor's memory. 0 before the heap server is bound, 0xFFFFFFFF when the call fails.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifQueryMemSize
 unsigned int sceSifQueryMemSize(void) {
     if (_bind < 0) {
@@ -26,7 +29,9 @@ unsigned int sceSifQueryMemSize(void) {
     return rdata[0];
 }
 
-/* The largest free block. 0 before the heap server is bound, 0xFFFFFFFF when the call fails. */
+/* The largest free block. 0 before the heap server is bound, 0xFFFFFFFF when the call fails.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifQueryMaxFreeMemSize
 unsigned int sceSifQueryMaxFreeMemSize(void) {
     if (_bind < 0) {
@@ -38,7 +43,9 @@ unsigned int sceSifQueryMaxFreeMemSize(void) {
     return rdata[0];
 }
 
-/* All the free memory together. 0 before the heap server is bound, 0xFFFFFFFF when the call fails. */
+/* All the free memory together. 0 before the heap server is bound, 0xFFFFFFFF when the call fails.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifQueryTotalFreeMemSize
 unsigned int sceSifQueryTotalFreeMemSize(void) {
     if (_bind < 0) {
@@ -50,7 +57,9 @@ unsigned int sceSifQueryTotalFreeMemSize(void) {
     return rdata[0];
 }
 
-/* Where the block that holds addr begins. 0 before the heap server is bound, 0xFFFFFFFF when the call fails. */
+/* Where the block that holds addr begins. 0 before the heap server is bound, 0xFFFFFFFF when the call fails.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifQueryBlockTopAddress
 unsigned int sceSifQueryBlockTopAddress(void *addr) {
     if (_bind < 0) {

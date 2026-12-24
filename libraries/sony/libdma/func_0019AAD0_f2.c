@@ -18,7 +18,9 @@ void WaitDma(DmaChan *d);
 unsigned int CheckAddress(void *addr);
 
 /* Waits for the channel, then starts a plain transfer of qwc quadwords to addr: chcr gets its mode and direction
-   bits cleared and its start bit (0x100) set. */
+   bits cleared and its start bit (0x100) set.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/func_0019AAD0.c func_0019AAD0
 void sceDmaRecvN(DmaChan *d, void *addr, int qwc) {
     unsigned int madr = CheckAddress(addr);

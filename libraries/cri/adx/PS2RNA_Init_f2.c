@@ -3,7 +3,8 @@
 /* From a matched decomp.me scratch (decomp.me/scratch/RKO0v): RKO0v.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: File 2 only. Versions: Japanese. */
 
 #define PS2RNA_InitIopSnd initialize_remote_PS2RNA_service_through_RPC_0c_candidate
 #define PS2RNA_WORK_SIZE 0x8D0
@@ -88,7 +89,9 @@ extern char D_0021F380[];
 extern char D_0021F3C8[];
 
 /* Starts the PS2 sound output once: the stream joint and data exchange layers, the work areas on both processors
-   and the IOP's sound module. Without IOP memory or a channel it prints an error and hangs. */
+   and the IOP's sound module. Without IOP memory or a channel it prints an error and hangs.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME RKO0v.c PS2RNA_Init
 void PS2RNA_Init()  {
     ADXDTX_UNK unk;

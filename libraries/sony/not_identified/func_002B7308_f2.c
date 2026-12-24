@@ -10,7 +10,9 @@ typedef struct { char pad[0x28]; unsigned short f28; short p; unsigned short f2C
 typedef struct { int a, b, c, d; } M;
 extern int func_002BB970(int, M *);
 
-/* Gives the core layer the card's page size, pages per block and page count from the superblock. */
+/* Gives the core layer the card's page size, pages per block and page count from the superblock.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B7308.c _reset_problem_patch
 int _reset_problem_patch(int x, A *a) {
     M m;

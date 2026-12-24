@@ -4,13 +4,16 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: File 1 only. Versions: Japanese. */
 
 #include "cri/adxrna.h"
 
 extern char E02080822_ADXT_GetHdrLen_parameter_error[];
 
-/* Returns the length of the stream's header, 0 before playback is prepared, or -1 without a handle. */
+/* Returns the length of the stream's header, 0 before playback is prepared, or -1 without a handle.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetHdrLen
 int ADXT_GetHdrLen(AdxtObj *adxt)  {
     if (adxt == 0) {

@@ -16,7 +16,9 @@ void MWSFSVM_Error(const char *msg);
 SFX MWSFSFX_GetSfxHn(MWPLY mwply);
 void SFX_SetMaxAlpha(SFX sfx, Sint32 max_alpha);
 
-/* Sets the largest alpha value a movie's frames get. Reports an error when the player handle is not valid. */
+/* Sets the largest alpha value a movie's frames get. Reports an error when the player handle is not valid.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME 8x5mt.c mwPlyFxSetOutZoffset
 void MWSFD_SetMaxAlpha(MWPLY mwply, Sint32 max_alpha) {
     SFX sfx;

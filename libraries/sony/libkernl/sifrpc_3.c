@@ -3,7 +3,8 @@
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/sifrpc.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 typedef unsigned int u_int;
 
@@ -63,6 +64,10 @@ sceSifServeData *sceSifGetNextRequest(sceSifQueueData *qd);
 
 void sceSifExecRequest(sceSifServeData *sd);
 
+/* The body of a service thread: handles each waiting request in turn, then sleeps until the next one arrives. It
+   does not return.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/sifrpc.c sceSifRpcLoop
 void sceSifRpcLoop(sceSifQueueData *qd)  {
 	sceSifServeData *sd;

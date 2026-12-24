@@ -2,7 +2,8 @@
 /* FILE 2 ONLY | libraries > sony > libscf > libscf_f2.c */
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/libscf.c.
    The functions below compile to the same bytes as Outbreak's. Everything else of the file is a
-   declaration here, and its data stays in the game's data. */
+   declaration here, and its data stays in the game's data.
+   Games: File 2 only. Versions: Japanese. */
 
 typedef unsigned int u_int;
 
@@ -38,7 +39,9 @@ extern char D_002176D2[];
 
 int IsT10K(void);
 
-/* Returns the console's screen shape setting. */
+/* Returns the console's screen shape setting.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libscf.c sceScfGetAspect
 int sceScfGetAspect(void)  {
 	sceOsdConfigParam p;
@@ -49,7 +52,9 @@ int sceScfGetAspect(void)  {
 	return p.screenType;
 }
 
-/* Returns the console's digital audio output setting. */
+/* Returns the console's digital audio output setting.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libscf.c sceScfGetSpdif
 int sceScfGetSpdif(void)  {
 	sceOsdConfigParam p;
@@ -77,7 +82,9 @@ typedef struct {
 
 void AdjustTime(sceCdCLOCK *t, int min);
 
-/* Turns the clock's time, kept in Japan's time zone, into local time: adds the time zone and summer time. */
+/* Turns the clock's time, kept in Japan's time zone, into local time: adds the time zone and summer time.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libscf.c sceScfGetLocalTimefromRTC
 void sceScfGetLocalTimefromRTC(sceCdCLOCK *rtc)  {
 	int tz = sceScfGetTimeZone();

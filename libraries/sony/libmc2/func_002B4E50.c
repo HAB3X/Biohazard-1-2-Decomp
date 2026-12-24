@@ -16,6 +16,11 @@ extern int scePrintf(const char *, ...);
 extern void _sceMcCoreEnd(void);
 
 extern char D_00223280[];
+
+/* Shuts the memory card library down: it deletes its locks, stops its worker thread and closes the layer beneath it.
+   Out: 0 when done; an error code when the library was not started or a card job is still running.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B4E50.c sceMc2End
 int sceMc2End(void) {
     if (D_00211F90 == 0) return 0x81018001;

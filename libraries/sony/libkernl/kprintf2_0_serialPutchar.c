@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl.h"
 
@@ -12,6 +13,9 @@ void serialPutchar(int c);
 
 int kputchar(int c);
 
+/* Sends one character to the serial port, putting a carriage return before each line feed.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/kprintf2.c serialPutchar
 void serialPutchar(int c)  {
     if (c == '\n') {

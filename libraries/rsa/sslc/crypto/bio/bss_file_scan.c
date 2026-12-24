@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > bio > bss_file_scan.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_file.c).
-   No function: only what bss_file.c declares remains here; its functions are in the sibling files. */
+   No function: only what bss_file.c declares remains here; its functions are in the sibling files.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 /* 03-Dec-1997 rdenny@dc3.com Fix bug preventing use of stdin/stdout with binary data (e.g. asn1parse -inform DER <
    xxx) under Windows */
 

@@ -2,7 +2,8 @@
 /* BOTH GAMES | libraries > sony > libkernl > _sceFs_Rcv_Intr.c */
 /* Sony's file I/O library (fileio): the SIF command handler that takes the IOP's file replies.
    From God Hand's decomp (god-hand-decomp, MIT licence: Copyright (c) 2026 Lucas Picoli and the god-hand-decomp
-   contributors; LICENSES/borrowed-godhand.txt): src/cod/003b3ab8.c, with Outbreak's names. */
+   contributors; LICENSES/borrowed-godhand.txt): src/cod/003b3ab8.c, with Outbreak's names.
+   Games: Both games. Versions: Japanese. */
 
 /* A SIF command packet's header. */
 typedef struct {
@@ -46,7 +47,9 @@ int iSignalSema(int);
    Both games. */
 // src: GODHAND src/cod/003b3ab8.c _sceFs_Rcv_Intr
 /* match: the reply words are copied with memcpy (the original reads each with an lwl/lwr pair), the two sizes are
-   tested before their loops as well, and _sceFs_q is volatile (the waiting threads change it). */
+   tested before their loops as well, and _sceFs_q is volatile (the waiting threads change it).
+   Games: Both games.
+   Versions: Japanese. */
 void _sceFs_Rcv_Intr(void *pkt, void *data) {
     FsCmdHdr *hdr = pkt;
     int sema;

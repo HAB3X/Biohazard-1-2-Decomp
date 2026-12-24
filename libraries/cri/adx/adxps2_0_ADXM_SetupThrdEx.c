@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxps2_0_ADXM_SetupThrdEx.c */
 /* CRI ADX on the PS2: setting up the threads.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxps2.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxps2.c.
+   Games: Both games. Versions: Japanese. */
 /* likely: these names (high; DW4's code and its adxm_* names) */
 #define ADXM_SetupThrdEx initialize_extended_six_worker_cri_configuration_on_first_reference_candidate
 #define adxm_SetupUsrVsyncThrd create_start_and_prioritize_cri_worker_12abf8_candidate
@@ -29,7 +30,9 @@ void adxm_SetupUsrIdleThrd(void);
 
 /* Sets up the six CRI threads on the first call, with the priorities given or the defaults, and counts the calls.
    ADXM_SetupThrd makes only four: not the user vertical sync and user idle threads. (In DW4 the caller also gives the
-   stacks of those two.) */
+   stacks of those two.)
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXM_SetupThrdEx
 void ADXM_SetupThrdEx(AdxmThreadPrmEx *tprm) {
     struct ThreadParam param;

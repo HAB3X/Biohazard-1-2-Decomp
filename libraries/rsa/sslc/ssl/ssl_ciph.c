@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_ciph.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_ciph.c).
-   Cipher queries: ordering by identifier, name, validity and effective key bits. */
+   Cipher queries: ordering by identifier, name, validity and effective key bits.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* ssl/ssl_ciph.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -66,7 +67,9 @@
 #include "ssl/ssl/ssl_locl_2.h"
 #undef ERR_file_name
 
-/* SSL-C: three stacks, not two (sk_new(NULL) and two comparators) */
+/* SSL-C: three stacks, not two (sk_new(NULL) and two comparators)
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c cmp_by_id
 int cmp_by_num(a, b)
 SSL_CIPHER **a, **b;
@@ -104,7 +107,9 @@ SSL_CIPHER *c;
     return (c->valid);
 }
 
-/* number of bits for symetric cipher */
+/* number of bits for symetric cipher
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c SSL_CIPHER_get_bits
 int SSL_CIPHER_get_bits(c, alg_bits)
 SSL_CIPHER *c;

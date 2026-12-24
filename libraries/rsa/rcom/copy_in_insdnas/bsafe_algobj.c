@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_algobj.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_algobj.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_algobj.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_algobj.c
 /* This overlay's C already defines these under their address names. */
@@ -13,7 +14,9 @@
 #include "rcom/bsafe.h"
 #include "rcom/bsafe_aitype.h"
 
-/* Sets an algorithm object to empty: no info, no error, no AH object, no flags. */
+/* Sets an algorithm object to empty: no info, no error, no AH object, no flags.
+   Games: File 2 only.
+   Versions: Japanese. */
 void B_AlgorithmConstructor(BsafeAlgorithmObj *obj)
 {
     B_InfoCacheConstructor(&obj->cache);
@@ -21,7 +24,9 @@ void B_AlgorithmConstructor(BsafeAlgorithmObj *obj)
     T_memset(&obj->sub, 0, 8);
 }
 
-/* Destroys an algorithm object's extended error, its AH object and its infos. */
+/* Destroys an algorithm object's extended error, its AH object and its infos.
+   Games: File 2 only.
+   Versions: Japanese. */
 void B_AlgorithmDestructor(BsafeAlgorithmObj *obj)
 {
     BsafeAlgSub *sub;
@@ -34,7 +39,9 @@ void B_AlgorithmDestructor(BsafeAlgorithmObj *obj)
     B_MemoryPoolDestructor(&obj->cache.pool);
 }
 
-/* Checks that the object's algorithm is set and of the class expectedTag. */
+/* Checks that the object's algorithm is set and of the class expectedTag.
+   Games: File 2 only.
+   Versions: Japanese. */
 int B_AlgorithmCheckType(BsafeAlgorithmObj *obj, void *expectedTag)
 {
     BsafeAlgSub *sub = obj->sub;
@@ -43,7 +50,9 @@ int B_AlgorithmCheckType(BsafeAlgorithmObj *obj, void *expectedTag)
     return BE_ALGORITHM_NOT_SET;
 }
 
-/* As B_AlgorithmCheckType, and that an Init has run. */
+/* As B_AlgorithmCheckType, and that an Init has run.
+   Games: File 2 only.
+   Versions: Japanese. */
 int B_AlgorithmCheckTypeAndInitFlag(BsafeAlgorithmObj *obj, void *expectedTag)
 {
     int status = B_AlgorithmCheckType(obj, expectedTag);
@@ -54,7 +63,9 @@ int B_AlgorithmCheckTypeAndInitFlag(BsafeAlgorithmObj *obj, void *expectedTag)
 
 /* Once the AH object exists, SetInfo is allowed only for the three run-time info types (the IV of
  * CBC/CFB, the EC accelerator table, RESET_IV), each gated by its flag (2, 4, 8). Then the AddInfo
- * of the info type, and its NewHandler, if any, which builds the AH object. */
+ * of the info type, and its NewHandler, if any, which builds the AH object.
+   Games: File 2 only.
+   Versions: Japanese. */
 int B_AlgorithmSetInfo(BsafeAlgorithmObj *obj, B_AlgorithmInfoType *typeId, void *info)
 {
     B_AlgorithmInfoTypeVTable *vtbl;
@@ -91,7 +102,9 @@ directSet:
     return 0;
 }
 
-/* Returns the object's info of a type: from the cache, or made by the type's MakeInfo and then cached. */
+/* Returns the object's info of a type: from the cache, or made by the type's MakeInfo and then cached.
+   Games: File 2 only.
+   Versions: Japanese. */
 int B_AlgorithmGetInfo(BsafeAlgorithmObj *obj, void **info, B_AlgorithmInfoType *typeId)
 {
     int status;

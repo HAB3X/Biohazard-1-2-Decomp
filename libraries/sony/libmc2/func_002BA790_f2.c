@@ -23,7 +23,9 @@ extern int _sceMcFatSearchFile(int, char *, unsigned short *, int *, int *);
 extern int _SetEntryByPos(int, unsigned short *, int, int);
 extern int func_002BAD48(int);
 
-/* Renames a file or directory; the new name must not exist yet. */
+/* Renames a file or directory; the new name must not exist yet.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002BA790.c _sceMcFatRename
 int _sceMcFatRename(int idx, char *path, char *newname) {
     unsigned short st[0x100];

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfdainf_scan.c */
 /* CRI Sofdec user output element: where its outputs go.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdainf.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdainf.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 #define SFAINF_SLOT 8
@@ -9,7 +10,9 @@
 void sfuo_SetUoch(SfainfOut *out, int kind, void *sj, void *buf, int size);
 
 /* Sends a user output of the movie to a stream joint (kind), with a function (buf) called after each put with the
-   caller's value (size). An invalid handle, or a movie without user data, is an error. */
+   caller's value (size). An invalid handle, or a movie without user data, is an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdainf.c SFD_SetSystemUsrSj
 int SFD_SetSystemUsrSj(SfdPly *hn, int index, int kind, void *buf, int size) {
     SfdTrnSlot *trn;
@@ -33,7 +36,9 @@ int SFD_SetSystemUsrSj(SfdPly *hn, int index, int kind, void *buf, int size) {
 }
 
 /* Sends a user output of the movie to a stream joint (kind), with a function (sj) called after each put with the
-   handle. An invalid handle, or a movie without user data, is an error. */
+   handle. An invalid handle, or a movie without user data, is an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdainf.c SFD_SetUsrSj
 int SFD_SetUsrSj(void *sfd, int index, int kind, void *sj) {
     SfdPly *hn = sfd;

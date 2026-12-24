@@ -36,6 +36,10 @@ extern double SoftFloat_DoubleDivide(double a, double b);
 // src: SYPHON src/lib/libc/libc_127158.c Newlib_Ratio
 double Newlib_Ratio(_Bigint *a, _Bigint *b) __asm__("_ratio");
 
+/* Divides one big whole number by another as decimal numbers; part of the C library's exact reading of decimal text
+   (newlib's ratio).
+   Games: Both games.
+   Versions: Japanese. */
 double Newlib_Ratio(_Bigint *a, _Bigint *b)  {
     union double_union da, db;
     int k, ka, kb;

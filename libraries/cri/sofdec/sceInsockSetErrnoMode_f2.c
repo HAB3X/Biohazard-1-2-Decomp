@@ -6,7 +6,9 @@
 
 extern int D_00492CE0;
 
-/* SFX_SetForceSplit in Outbreak, of the movie library: sets the colour converter's force split flag. */
+/* SFX_SetForceSplit in Outbreak, of the movie library: sets the colour converter's force split flag.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libinsck/libinsck_2.c sceInsockSetErrnoMode
 void sceInsockSetErrnoMode(int arg0) {
     D_00492CE0 = arg0;

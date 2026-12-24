@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libgraph_2.h"
 #include "sdk/libkernl/eekernel.h"
@@ -20,6 +21,11 @@ void SetGsCrt(short interlace, short omode, short ffmode);
 
 extern GsGParam gp;
 
+/* Resets the graphics chip and sets the kind of TV picture. The game calls it at start-up and when it changes screen
+   mode. In: `mode`, 0 for a full reset, 1 to only throw away drawing in progress, 5 for a reset that keeps the video
+   mode; `inter`, interlaced or not; `omode`, NTSC or PAL; `ffmode`, field or frame mode.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libgraph/sceGsResetGraph.c sceGsResetGraph
 void sceGsResetGraph(short mode, short inter, short omode, short ffmode)  {
     GsGParam *g;
@@ -55,6 +61,9 @@ void sceGsResetGraph(short mode, short inter, short omode, short ffmode)  {
     }
 }
 
+/* Gives the library's record of the current screen mode (interlace, TV system, field or frame mode, chip version).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libgraph/sceGsResetGraph.c sceGsGetGParam
 GsGParam *sceGsGetGParam(void)  {
     return &gp;

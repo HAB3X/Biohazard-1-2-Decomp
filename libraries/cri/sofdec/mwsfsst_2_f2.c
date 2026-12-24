@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > sofdec > mwsfsst_2_f2.c */
-/* CRI Sofdec player: an input stream of its own (SST), the table's function at offset 44. */
+/* CRI Sofdec player: an input stream of its own (SST), the table's function at offset 44.
+   Games: File 2 only. Versions: Japanese. */
 #include "cri/mwply.h"
 
 typedef struct MwsfdInputCbTbl {
@@ -21,7 +22,9 @@ typedef struct MwsfdInputCbTbl {
 MwsfdInputCbTbl *mwsst_GetCbTbl(void);
 int MWSST_IsEnable(MwsfdSst *sst);
 
-/* Calls the table's function at offset 44 and returns its result; 0 when the stream is not active. */
+/* Calls the table's function at offset 44 and returns its result; 0 when the stream is not active.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_GetOutVol
 int MWSST_GetOutVol(MwsfdSst *sst) {
     MwsfdInputCbTbl *tbl;

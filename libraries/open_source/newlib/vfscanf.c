@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "libc/newlib_stdio.h"
 #include "cri/stdlib_2.h"
@@ -13,6 +14,9 @@
 
 char *__sccl(char *tab, char *fmt);
 
+/* Builds the table of allowed characters for a `%[...]` pattern in scanf.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/vfscanf.c __sccl
 char * __sccl(register char *tab, register char *fmt)  {
   register int c, n, v;

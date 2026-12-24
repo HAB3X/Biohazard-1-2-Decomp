@@ -12,7 +12,9 @@ typedef struct {
 
 void SFX_GetMaxAlpha(int sfd, int bufno, Piece *pieces);
 
-/* How many bytes of ring buffer bufno can be written: the sizes of its two free pieces together. */
+/* How many bytes of ring buffer bufno can be written: the sizes of its two free pieces together.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_0017DFF0.gcc.c func_0017E070
 int func_0017E070(int sfd, int bufno) {
     Piece pieces[4];

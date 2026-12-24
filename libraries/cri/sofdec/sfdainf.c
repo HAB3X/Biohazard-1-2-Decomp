@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfdainf.c */
 /* CRI Sofdec user output element: up to three outputs for a movie's user data.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdainf.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdainf.c.
+   Games: Both games. Versions: Japanese. */
 /* likely: SFUO_Create (high; DW4's code) */
 #define SFUO_Create Sofdec_bind_component_eight_child_workspace_and_three_descriptors_candidate
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
@@ -11,19 +12,25 @@
 void sfuo_SetUoch(SfainfOut *out, int kind, void *sj, void *buf, int size);
 void sfuo_InitUoch(SfainfOut *out);
 
-/* Whether the user output is prepared: always 1. */
+/* Whether the user output is prepared: always 1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdainf.c sfuo_IsPrepEnd
 int sfuo_IsPrepEnd(SfdPly *hn) {
     return 1;
 }
 
-/* The user output's server step: nothing to do. */
+/* The user output's server step: nothing to do.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdainf.c sfuo_OutputServer
 int sfuo_OutputServer(SfdPly *hn) {
     return 0;
 }
 
-/* Clears the user outputs and connects them to the buffer they come from. */
+/* Clears the user outputs and connects them to the buffer they come from.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdainf.c sfuo_InitInf
 void sfuo_InitInf(SfdPly *hn, SfainfList *list, int from) {
     int i;
@@ -35,14 +42,18 @@ void sfuo_InitInf(SfdPly *hn, SfainfList *list, int from) {
     }
 }
 
-/* Clears one user output. */
+/* Clears one user output.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdainf.c sfuo_InitUoch
 void sfuo_InitUoch(SfainfOut *out) {
     sfuo_SetUoch(out, 0, 0, 0, 0);
 }
 
 /* Sets one user output. The buffer reads the four words as SfdUoch: a stream joint, a function called with the handle
-   after each put, and another with its own argument. */
+   after each put, and another with its own argument.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdainf.c sfuo_SetUoch
 void sfuo_SetUoch(SfainfOut *out, int kind, void *sj, void *buf, int size) {
     out->kind = kind;
@@ -51,31 +62,42 @@ void sfuo_SetUoch(SfainfOut *out, int kind, void *sj, void *buf, int size) {
     out->size = size;
 }
 
-/* User output element: nothing to free. */
+/* User output element: nothing to free.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdainf.c SFUO_Destroy
 int SFUO_Destroy(void) {
     return 0;
 }
 
-/* User output element: nothing to do on standby. */
+/* User output element: nothing to do on standby.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdainf.c SFUO_Standby
 int SFUO_Standby(void) {
     return 0;
 }
 
-/* User output element: nothing to start. */
+/* User output element: nothing to start.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdainf.c SFUO_Start
 int SFUO_Start(void) {
     return 0;
 }
 
-/* User output element: nothing to stop. */
+/* User output element: nothing to stop.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdainf.c SFUO_Stop
 int SFUO_Stop(void) {
     return 0;
 }
 
-/* User output element: sets up its three outputs. */
+/* User output element: sets up its three outputs.
+   Games: Both games.
+   Versions: Japanese. */
+// src: DW4 src/cri/sfdainf.c SFUO_Create
 int SFUO_Create(SfdPly *hn) {
     SfdTrnSlot *trn = &hn->trn[8];
 

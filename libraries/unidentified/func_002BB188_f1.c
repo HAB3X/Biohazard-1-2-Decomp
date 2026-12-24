@@ -13,7 +13,9 @@ extern Info D_00211F98[];
 extern void *memcpy(void *, const void *, unsigned int);
 extern int scale_libmc2_cluster_read_to_pages(int, char *, int, int);
 
-/* Reads one cluster, from the write cache when it is there. */
+/* Reads one cluster, from the write cache when it is there.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002BB188.c func_002BB188
 int func_002BB188(int i, char *dst, int blk) {
     int sec = blk + D_00211F98[i].base;

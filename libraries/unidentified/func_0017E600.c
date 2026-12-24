@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #define func_0017EE70 release_cached_models
 #define func_0017FD90 release_global_character_additional_and_scene_motion_stores_candidate
 #define func_00180580 TexCache_FreeAll
@@ -22,6 +23,10 @@ M2C_UNK func_00180FA0();
 #ifdef VERSION_F2
 void release_all_motion_resources(void);
 #endif
+/* Frees the loaded models and the stored animation data, by calling each part's own clean-up in turn. File 2 has a
+   different list of parts from File 1.
+   Games: Both games. The two games' code differs inside this function, at the #if lines.
+   Versions: Japanese. */
 // src: PES6 src/game/filesystem/unit_0017E110/func_0017E600.c func_0017E600
 void release_models_and_motion_caches(void) {
     func_00180580();

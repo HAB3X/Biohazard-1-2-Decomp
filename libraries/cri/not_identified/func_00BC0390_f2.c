@@ -4,7 +4,9 @@
 
 extern int srd_enter_fg;
 
-/* The flag that is set while the read server runs. */
+/* The flag that is set while the read server runs.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BC0390.c func_00BC0390
 int func_00137A30(void) {
     return srd_enter_fg;

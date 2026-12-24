@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfxz_scan2.c */
 /* CRI SFX, depth part (SFXZ): a frame's range of depths.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfxz.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfxz.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 #include "cri/stdio_2.h"
 #include "cri/sj.h"
@@ -15,7 +16,9 @@ extern char D_002230F0[];
 extern char D_002230F8[];
 
 /* Reads the nearest and farthest depth of a frame from the stream's tags: ZMFSIZE gives the length of one entry,
-   ZMFDATA holds the entries as hexadecimal text. Without the first tag the range is everything. */
+   ZMFDATA holds the entries as hexadecimal text. Without the first tag the range is everything.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c SFXZ_GetZfrmRange
 void SFXZ_GetZfrmRange(SfxZHn *zhn, int frame, int *first, int *second) {
     char *p;
@@ -43,7 +46,9 @@ void SFXZ_GetZfrmRange(SfxZHn *zhn, int frame, int *first, int *second) {
     *second = z;
 }
 
-/* The entry between tag and endtag in the depth frames' tag group, or none and size 0 when there is no group. */
+/* The entry between tag and endtag in the depth frames' tag group, or none and size 0 when there is no group.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c sfxzmv_GetZfrmInf (given there as C in a comment)
 void sfxzmv_GetZfrmInf(SfxZHn *zhn, char *tag, char *endtag, char **data, int *size) {
     SfxChunk *vfrm = &zhn->vfrm;

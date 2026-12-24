@@ -3,7 +3,8 @@
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/gs_resetpath.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/eetypes_2.h"	/* u_char ... u_long, and the one 128-bit type */
 
@@ -12,6 +13,10 @@
 #define VIF1_FIFO	((volatile u_long128 *)0x10005000)
 #define GIF_CTRL	((volatile u_int *)0x10003000)
 
+/* Resets the route drawing data takes to the graphics chip (the VIF1 unit, the VU1 co-processor and the GIF),
+   clearing anything half-sent. The game calls it once at start-up.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/gs_resetpath.c sceGsResetPath
 void sceGsResetPath(void) {
 	/* the game's static table: 0x01000404, 0x20000000, 0, 0x05000000, 0x06000000, 0x03000000, 0x02000000, 0x04000000 */

@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_thunks_f2.c */
-/* Source: decompiled for this project from the game's code; no donor. */
+/* Source: decompiled for this project from the game's code; no donor.
+   Games: File 2 only. Versions: Japanese. */
 /* INSDNAS.BIN (File 2): the forwarding routines of the BSAFE algorithm layer's method tables: each passes its arguments
    on to one routine of the same cipher or mode, some with a constant key length (0x10, 0x18 or 0x20) or with an input
    used as the output as well; the same code as netdnas's bsafe_thunks.c. */
@@ -166,7 +167,9 @@ s32 func_006D6430(s32 a, s32 b, s32 c, s32 d) {
     return func_006D6090(a, b, a, c, d, 0x20);
 }
 
-/* Runs func_006D3790 on each of four words. */
+/* Runs func_006D3790 on each of four words.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_006D3988(u32 *p) {
     func_006D3790(p);
     func_006D3790(p + 1);

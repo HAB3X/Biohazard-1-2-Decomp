@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwplyprm_0_mwPlyGetSyncMode.c */
 /* CRI Sofdec player: what the picture is timed by.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwplyprm.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwplyprm.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd.h"
 #include "cri/sfd.h"
 
@@ -13,7 +14,9 @@
 extern char D_002211F0[];
 extern char D_00221220[];
 
-/* What the picture is timed by (MWSFD_SYNC_*); -1 on an error. */
+/* What the picture is timed by (MWSFD_SYNC_*); -1 on an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetSyncMode
 int mwPlyGetSyncMode(MwsfdPly *ply) {
     int value;

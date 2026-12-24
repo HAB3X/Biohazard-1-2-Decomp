@@ -4,7 +4,8 @@
    contributors: LICENSES/borrowed-mh1.txt), src/main/ime/imeb.c; MH1's names stay; where Outbreak's symbol lists use
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
-   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.". */
+   Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #include "capcom/g_alias.h"
 #include "capcom/types_4.h"
 #define func_mode D_0023C1B0
@@ -76,7 +77,9 @@ int meantosjis();
 KH *take_kouho();
 int disp_select(void);
 
-/* Draws the first candidate of the clause at pos into buf; returns the number of characters. */
+/* Draws the first candidate of the clause at pos into buf; returns the number of characters.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x0023E7D0
 int first_makedisp(pos, len, buf)
 int pos;
@@ -85,7 +88,9 @@ u16 *buf; {
     return kouho_makedisp(pos, len, hchar[pos].kh, buf);
 }
 
-/* Keeps one candidate of the clause at pos, the chosen one when flag is 1, and frees the others. */
+/* Keeps one candidate of the clause at pos, the chosen one when flag is 1, and frees the others.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 (mh1-xbox src/main/ime/ime_nm.c)
 void unify_khmem(int pos, int flag) {
     KH **pk;
@@ -113,7 +118,9 @@ void unify_khmem(int pos, int flag) {
     }
 }
 
-/* The whole conversion as a Shift-JIS string, in outbuf. */
+/* The whole conversion as a Shift-JIS string, in outbuf.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x0023E8E0
 u8 *select_tostr(void) {
     meantosjis(meanbuf, outbuf, disp_select());

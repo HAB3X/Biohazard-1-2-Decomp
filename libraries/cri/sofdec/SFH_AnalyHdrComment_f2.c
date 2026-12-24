@@ -31,7 +31,9 @@ Sint32 isEffectiveVer(SfhObj *sfh);
 void *memset(void *dst, int value, unsigned int size);
 
 /* Copies a Sofdec header's comment to a buffer of 0x41 bytes, so that the text always ends in a zero byte. Returns
-   0 for an unsupported header version. */
+   0 for an unsupported header version.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME gSKzg.c SFH_AnalyHdrComment
 Sint32 SFH_AnalyHdrComment(SfhObj *sfh, SfhComment *comment)  {
     Sint32 is_ok;

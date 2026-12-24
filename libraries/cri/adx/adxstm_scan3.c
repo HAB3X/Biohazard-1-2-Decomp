@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxstm_scan3.c */
 /* CRI ADX file streams (ADXSTM): taking a handle on an open file, and the server step of a stream.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxstm.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxstm.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 #include "cri/svm.h"
 #include "cri/adxcrs.h"
@@ -19,7 +20,9 @@ void adxstm_sj_internal_error(void);
 extern int adxstm_max_retry;
 
 /* Fills in a stream handle for the fsize bytes of fd from sector fofst, read into sj; the end is the byte count in
-   sectors, rounded up. */
+   sectors, rounded up.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTMF_SetupHandleMember
 void ADXSTMF_SetupHandleMember(AdxStmObj *stm, CvFsHandle *fd, int fofst, int fsize, SfdSj *sj) {
     int nsct;
@@ -53,7 +56,9 @@ void ADXSTMF_SetupHandleMember(AdxStmObj *stm, CvFsHandle *fd, int fofst, int fs
 }
 
 /* Takes the first free normal stream (not a real-time one) and sets it up to read part of an open file into sj. 0
-   when none is free. */
+   when none is free.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTMF_CreateCvfs
 AdxStmObj *ADXSTMF_CreateCvfs(CvFsHandle *fd, int fofst, int fsize, SfdSj *sj) {
     AdxStmObj *stm;
@@ -73,7 +78,9 @@ AdxStmObj *ADXSTMF_CreateCvfs(CvFsHandle *fd, int fofst, int fsize, SfdSj *sj) {
     return stm;
 }
 
-/* As ADXSTMF_CreateCvfs, with a real-time stream. */
+/* As ADXSTMF_CreateCvfs, with a real-time stream.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTMF_CreateCvfsRt
 AdxStmObj *ADXSTMF_CreateCvfsRt(CvFsHandle *fd, int fofst, int fsize, SfdSj *sj) {
     AdxStmObj *stm = 0;
@@ -94,7 +101,9 @@ AdxStmObj *ADXSTMF_CreateCvfsRt(CvFsHandle *fd, int fofst, int fsize, SfdSj *sj)
 
 /* The read step of a stream being played: when the read in flight has finished, hands its sectors to the SJ (and
    ends the stream at its last sector or its sector limit); on a read error, gives the chunk back and counts a retry;
-   with no read in flight, asks cvFs for as many sectors as the SJ has room for. */
+   with no read in flight, asks cvFs for as many sectors as the SJ has room for.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c adxstmf_stat_exec
 void adxstmf_stat_exec(AdxStmObj *stm) {
     SfdSj *sj;
@@ -196,7 +205,9 @@ retry:
 }
 
 /* The server's step for one stream handle: carries out the requested stop, close, open (finding the file's size
-   and clipping the range to it) and start, and reads while the handle is reading. */
+   and clipping the range to it) and start, and reads while the handle is reading.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTMF_ExecHndl
 void ADXSTMF_ExecHndl(AdxStmObj *stm) {
     CvFsHandle *fd;

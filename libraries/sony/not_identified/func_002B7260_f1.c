@@ -7,7 +7,9 @@
    declaration here. */
 extern int _sceMcFatGetNextClust(int ctx, int id, int* status);
 
-/* Returns how many clusters a chain has, 0 for an empty one; a link without its "in use" bit is an error. */
+/* Returns how many clusters a chain has, 0 for an empty one; a link without its "in use" bit is an error.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B7260.c _fat_chain_trace
 int _fat_chain_trace(int ctx, int id) {
     int status; int depth = 1; int cl; int more;

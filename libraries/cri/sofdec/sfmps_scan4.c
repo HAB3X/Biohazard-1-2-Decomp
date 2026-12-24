@@ -1,14 +1,17 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfmps_scan4.c */
 /* CRI Sofdec stream splitter: seeking, and how many streams were joined.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmps.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmps.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 void sfmps_SetCustomPketLen(SfdPly *hn);
 int sfmps_ReprocessHdr(SfdPly *hn, SfdMpsPrm *prm, SfdRecSys *rec);
 SfdRecSys *sfmps_GetHd(SfdPly *hn);
 
-/* Restores the header, the system headers and the first streams and times from the seek record. */
+/* Restores the header, the system headers and the first streams and times from the seek record.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c SFMPS_Seek
 int SFMPS_Seek(SfdPly *hn) {
     SfdRecSys *rec = sfmps_GetHd(hn);
@@ -36,7 +39,9 @@ int SFMPS_Seek(SfdPly *hn) {
     return ret;
 }
 
-/* How many streams have been joined on to the first. */
+/* How many streams have been joined on to the first.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c SFMPS_GetConcatCnt
 int SFMPS_GetConcatCnt(void *sfd) {
     SfdPly *hn = sfd;

@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define init_thid my_thid
 #define init_thparam my_th_info
@@ -56,6 +57,11 @@ extern int _dr_mode;
 
 void _sceCd_cd_callback(void *reason);
 
+/* Runs when a disc read finishes. The drive's helper can only copy whole blocks straight into the game's memory, so
+   the odd bytes at the start and the end of the read come back separately; this copies them into place, then reports
+   the read as finished. In: `param`, the record of those loose bytes.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c _sceCd_cd_read_intr
 void _sceCd_cd_read_intr(void *param)  {
     CdReadIntrData *data = UNCACHED(param);
@@ -92,6 +98,12 @@ extern char D_00219170[];
 
 extern char D_00219180[];
 
+/* Looks up a file on the disc by name, on a chosen layer of a two-layer DVD. It takes the read lock, connects to the
+   drive's file-search service on the IOP the first time (trying again until the service is up), sends the name and
+   copies the answer back. In: `fp`, where to put the file's place and size; `name`, the path; `layer`, 0 or 1. Out:
+   1 when found, 0 when not found or the drive was busy.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdLayerSearchFile
 int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer)  {
     int i;
@@ -160,6 +172,12 @@ extern char D_00219198[];
 
 extern char D_002191C0[];
 
+/* The check every read or seek command makes before it is sent. It takes the lock for that kind of command, makes
+   sure the last one has finished, and connects to the drive's service on the IOP the first time. In: `cmd`, the
+   command's number (kept for debug messages). Out: 1 when the command may go ahead, holding the lock; 0 when the
+   drive is busy.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c _sceCd_ncmd_prechk
 int _sceCd_ncmd_prechk(int cmd)  {
     int spin;
@@ -207,6 +225,10 @@ extern char D_002191F8[];
 
 extern char D_00219220[];
 
+/* The same check as _sceCd_ncmd_prechk, for the drive's short status commands. Out: 1 when the command may go ahead,
+   holding the lock; 0 when the drive is busy.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c _sceCd_scmd_prechk
 int _sceCd_scmd_prechk(int cmd)  {
     int spin;
@@ -252,6 +274,11 @@ extern char D_00219280[];
 
 extern char D_002192A0[];
 
+/* The older way of asking whether a disc is in and ready, kept for consoles whose drive software lacks the newer
+   service. In: `mode` 0 waits for the answer, 1 does not, 8 is the internal no-wait form. Out: 2 when the disc is
+   ready, 6 when it is not, -1 for a busy drive in mode 8, 0 when the request failed.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdDiskReady_old
 int sceCdDiskReady_old(int mode)  {
     int spin;
@@ -308,6 +335,12 @@ extern char D_002192A0[];
 
 extern char D_002192B8[];
 
+/* Asks the drive whether a disc is in and ready to be read. The game calls it before reading and after the tray has
+   been opened. It connects to the drive's service the first time; if that service never appears it falls back to
+   sceCdDiskReady_old. In: `mode` 0 waits for the answer, 1 returns at once. Out: 2 when the disc is ready, 6 when it
+   is not.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdDiskReady
 int sceCdDiskReady(int mode)  {
     int tries;

@@ -4,13 +4,16 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: File 1 only. Versions: Japanese. */
 
 #include "cri/adxrna.h"
 
 extern char E02080818_ADXT_GetDecNumSmpl_parameter_error[];
 
-/* Returns how many samples have been decoded, or -1 without a handle. */
+/* Returns how many samples have been decoded, or -1 without a handle.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetDecNumSmpl
 int ADXT_GetDecNumSmpl(AdxtObj *adxt)  {
     if (adxt == 0) {

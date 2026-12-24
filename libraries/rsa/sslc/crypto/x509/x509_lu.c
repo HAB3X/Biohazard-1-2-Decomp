@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > x509 > x509_lu.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x509_lu.c).
    The certificate store's object table (hash and compare by subject), X509_STORE_new, reference counting of stored
-   objects and X509_check_private_key. */
+   objects and X509_check_private_key.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* crypto/x509/x509_lu.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -71,7 +72,9 @@
 
 extern STACK *x509_store_meth;
 
-/* SSL-C: compares the key type with EVP_PKEY_key_type, and RSA keys with RSA_get and memcmp. */
+/* SSL-C: compares the key type with EVP_PKEY_key_type, and RSA keys with RSA_get and memcmp.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_lu.c x509_object_hash
 unsigned long x509_object_hash(a)
 X509_OBJECT *a;
@@ -132,7 +135,9 @@ X509_STORE *X509_STORE_new() {
     return (ret);
 }
 
-/* SSL-C: only certificates are counted. */
+/* SSL-C: only certificates are counted.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_lu.c X509_OBJECT_free_contents
 void X509_OBJECT_up_ref_count(a) X509_OBJECT *a;
 {

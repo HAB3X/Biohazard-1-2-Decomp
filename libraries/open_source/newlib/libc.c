@@ -1,17 +1,24 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > open source > newlib > libc.c */
-/* main: Sony and C runtime library code (libc). */
+/* main: Sony and C runtime library code (libc).
+   Games: Both games. Versions: Japanese. */
 #define D_00489738 _impure_ptr
 
 #include "libgcc/types_7.h"
 
 extern char D_00489738[];
 
+/* Does nothing: the environment list needs no lock on this system.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc.c Newlib_EnvUnlock
 void __env_lock(void) {
 
 }
 
+/* Gives the place where the C library keeps the number of the last error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc.c Newlib_Errno
 int __errno(void) {
     int tmp0;

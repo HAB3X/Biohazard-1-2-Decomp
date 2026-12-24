@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxaiff.c */
 /* CRI ADX decoder: AIFF files, their header and their 16-bit samples.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxaiff.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxaiff.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 #include "cri/string_2.h"
 
@@ -24,7 +25,9 @@ extern char FORM[];
 extern char AIFF[];
 
 /* Walks the chunks: COMM gives the channel count, sample count, bit depth and the 80-bit sample rate, SSND the
-   start of the samples, which is returned (0 when the file is no AIFF). */
+   start of the samples, which is returned (0 when the file is no AIFF).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxaiff.c AIFF_GetInfo
 unsigned char *AIFF_GetInfo(unsigned char *buf, int *sfreq, int *nch, int *bits, int *nsmpl) {
     unsigned char *p;
@@ -112,7 +115,9 @@ unsigned char *AIFF_GetInfo(unsigned char *buf, int *sfreq, int *nch, int *bits,
     return data;
 }
 
-/* 1 when the data starts as an AIFF file does. */
+/* 1 when the data starts as an AIFF file does.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxaiff.c ADXB_CheckAiff
 int ADXB_CheckAiff(unsigned char *hdr) {
     if (memcmp(hdr, FORM, 4) == 0 && memcmp(hdr + 8, AIFF, 4) == 0) {
@@ -121,7 +126,9 @@ int ADXB_CheckAiff(unsigned char *hdr) {
     return 0;
 }
 
-/* The header's values in ADX_DecodeInfo's form. Needs at least 4096 bytes; returns -1 when they hold no AIFF header. */
+/* The header's values in ADX_DecodeInfo's form. Needs at least 4096 bytes; returns -1 when they hold no AIFF header.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxaiff.c ADX_DecodeInfoAiff
 int ADX_DecodeInfoAiff(unsigned char *buf, int len, short *hdrlen, signed char *hdrtype, signed char *fmtbps,
                        signed char *blklen, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl) {
@@ -153,7 +160,9 @@ int ADX_DecodeInfoAiff(unsigned char *buf, int len, short *hdrlen, signed char *
     return 0;
 }
 
-/* One decode step of 16-bit samples: swaps their bytes from big-endian and spreads two channels to their buffers. */
+/* One decode step of 16-bit samples: swaps their bytes from big-endian and spreads two channels to their buffers.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxaiff.c ADXB_ExecOneAiff16
 void ADXB_ExecOneAiff16(AdxbObj *adxb) {
     AdxDecPara *buf;

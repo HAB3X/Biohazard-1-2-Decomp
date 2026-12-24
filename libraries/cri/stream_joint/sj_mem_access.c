@@ -2,7 +2,8 @@
 /* BOTH GAMES | libraries > cri > stream joint > sj_mem_access.c */
 /* The memory stream joint's identifier, buffer and size.
    From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission):
-   src/anniversary/cri/libadxe/sj_mem.c. */
+   src/anniversary/cri/libadxe/sj_mem.c.
+   Games: Both games. Versions: Japanese. */
 
 #include "cri/sj_3.h"
 
@@ -20,19 +21,25 @@ typedef struct {
 
 typedef SJMEM_OBJ* SJMEM;
 
-/* Returns the stream joint type's id. */
+/* Returns the stream joint type's id.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_GetUuid
 UUID* SJMEM_GetUuid(SJMEM sjmem)  {
     return sjmem->uuid;
 }
 
-/* Returns the memory stream joint's buffer. */
+/* Returns the memory stream joint's buffer.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_GetBufPtr
 Sint8* SJMEM_GetBufPtr(SJMEM sjmem)  {
     return sjmem->buf_ptr;
 }
 
-/* Returns the size of the memory stream joint's buffer. */
+/* Returns the size of the memory stream joint's buffer.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_GetBufSize
 Sint32 SJMEM_GetBufSize(SJMEM sjmem)  {
     return sjmem->bsize;

@@ -1,11 +1,14 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfdply_0_sfply_InitMvInf.c */
 /* CRI Sofdec handles: clearing the movie's information and the playback counts.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mps_ob.h" /* Outbreak's layout */
 
-/* Clears what is known about the movie. */
+/* Clears what is known about the movie.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_InitMvInf
 void sfply_InitMvInf(SfdMvInf *rec) {
     UTY_MemsetDword(rec, 0, sizeof(SfdMvInf) / 4);
@@ -23,7 +26,9 @@ void sfply_InitMvInf(SfdMvInf *rec) {
     rec->privateBound = -1;
 }
 
-/* Clears the counts of a movie's playback. */
+/* Clears the counts of a movie's playback.
+   Games: Both games.
+   Versions: Japanese. */
 void sfply_InitPlyInf(SfdPlyInf *inf) {
     UTY_MemsetDword(inf, 0, sizeof(SfdPlyInf) / 4);
     inf->numTotalDec = 0;

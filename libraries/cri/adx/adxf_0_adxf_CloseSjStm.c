@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxf_0_adxf_CloseSjStm.c */
 /* CRI ADXF: freeing the stream joint of a read.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
+   Games: Both games. Versions: Japanese. */
 #define adxf_dcache_sw adxf_ocbi_fg
 #include "cri/cri_adxf.h"
 #include "cri/adxstm.h"
@@ -31,7 +32,9 @@ struct AdxfHandle {
 
 extern int adxf_dcache_sw;
 
-/* Frees the stream joint ADXF_ReadNw32 made; a joint of the caller's stays. */
+/* Frees the stream joint ADXF_ReadNw32 made; a joint of the caller's stays.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxf.c adxf_CloseSjStm
 void adxf_CloseSjStm(AdxfHandle *adxf) {
     SfdSj *sj;

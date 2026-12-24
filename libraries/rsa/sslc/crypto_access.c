@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto_access.c */
 /* RSA's SSL-C as linked into NETHTTP.BIN: small crypto functions (EVP, HMAC, R_ time/thread hooks, method
    tables). Names from the game's symbol lists (MH1's symbols); the layouts below are only what these functions
-   read. */
+   read.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 typedef struct {
     int type;                   /* 0x0 */

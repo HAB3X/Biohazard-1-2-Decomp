@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > cert_sslcert_get_serialnumber_info.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (cert.c).
    The certificate provider's trampolines for a certificate's serial number and validity times and for a name's DER
-   bytes. */
+   bytes.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
 #define sslcert_methods D_00720430
@@ -75,7 +76,9 @@ typedef struct SSLCERT_METHOD_TABLE {
 extern SSLCERT_METHOD_TABLE sslcert_methods;
 
 /* serialNumber_info, notAfter and notBefore call a two-argument helper (cert, &info) and copy the
- * three fields of the sslcert_info to the out parameters: type, data, length. */
+ * three fields of the sslcert_info to the out parameters: type, data, length.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_get_serialNumber_info
 #line 320
 
@@ -151,7 +154,9 @@ long *len;
     return ret;
 }
 
-/* Calls name_get_info (case 23): *b gets the DER bytes and *c their length. */
+/* Calls name_get_info (case 23): *b gets the DER bytes and *c their length.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_NAME_get_info
 #line 460
 

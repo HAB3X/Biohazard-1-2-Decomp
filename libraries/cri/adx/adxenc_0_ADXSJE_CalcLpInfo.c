@@ -1,14 +1,17 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxenc_0_ADXSJE_CalcLpInfo.c */
 /* CRI ADX encoder (ADXSJE): placing a loop.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/adxdcd.h"
 
 int adxsje_nsmpl_to_ofst(int nch, int hdrlen, int nsmpl);
 
 /* For a loop from sample spos to epos: how many samples to insert before the sound so that the loop starts on a whole
    block, the header length that puts the start of the loop on a 2048-byte sector, and where the loop starts and ends
-   in the file. */
+   in the file.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_CalcLpInfo
 void ADXSJE_CalcLpInfo(int nch, int spos, int epos, int *hdrlen, int *ins_nsmpl, int *sofst, int *eofst) {
     int blk;

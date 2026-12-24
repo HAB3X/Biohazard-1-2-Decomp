@@ -9,6 +9,9 @@ typedef struct { int f0; int f4; int pad[7]; int f24; } SC828;
 extern SC828 D_006B9640;
 extern void* memset(void* s, int c, unsigned int n);
 
+/* Clears the settings library's record of its memory card connection: no connection, no users.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002BC828.c initialize_mc2_socket
 void initialize_mc2_socket(void) {
     SC828* s = &D_006B9640;

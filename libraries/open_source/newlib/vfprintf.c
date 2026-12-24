@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "libc/newlib_stdio.h"
 #include "cri/string_2.h"
@@ -14,6 +15,9 @@
 
 int exponent(char *, int, int);
 
+/* Writes out the pieces of text a formatting call has gathered, and clears the list.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/vfprintf.c __sprint
 int __sprint(FILE *fp, register struct __suio *uio)  {
         register int err;
@@ -27,6 +31,10 @@ int __sprint(FILE *fp, register struct __suio *uio)  {
         return (err);
 }
 
+/* Formats text for a file that has no holding memory, by using a temporary one on the stack and writing it out at
+   the end.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/vfprintf.c __sbprintf
 int __sbprintf(register FILE *fp, const char *fmt, va_list ap)  {
         int ret;
@@ -63,6 +71,9 @@ _vfprintf_r(struct _reent *data ,
         const char *fmt0 ,
         va_list ap);
 
+/* Writes the exponent part of a number in scientific form, such as "e+05".
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/vfprintf.c exponent
 int exponent(char *p0, int exp, int fmtch)  {
         register char *p, *t;

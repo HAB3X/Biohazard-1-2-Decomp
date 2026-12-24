@@ -29,6 +29,12 @@ extern int pop_repbuf(int i, unsigned short* out);
 
 extern int cnv_keycode(int map, unsigned char a, unsigned char b, int count, unsigned short* src, unsigned short* dst);
 
+/* Copies the keys the driver read to where the game asked for them. In raw mode the keys go across as they are.
+   Otherwise it also works the key repeat: a key that has been held long enough is added again at the set speed, and
+   each key's raw number is turned into its character. It also keeps the keyboard's lights in step with the lock keys
+   when the library is in charge of them. Out: 0, or -1 when the driver reported the keyboard gone.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_6.c SetResult_Read
 int SetResult_Read(void)  {
     unsigned char* raw = D_004F58C0;

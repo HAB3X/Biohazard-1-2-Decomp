@@ -8,6 +8,11 @@
 
 typedef struct { void (*func)(void *); void *arg; } PoffCb;
 extern void *D_0044BE40;
+
+/* Runs when the IOP reports that the power button was pressed: calls the function registered for that, if any, with
+   the game's data base register ($gp) in place.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SLY2 src/lib/_sceFs_Poff_Intr.c _sceFs_Poff_Intr
 void _sceFs_Poff_Intr(void *pkt, PoffCb *cb) {
     void (*f)(void *) = cb->func;

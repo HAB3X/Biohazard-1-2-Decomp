@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsfply_scan.c */
 /* CRI Sofdec player: starting a file, stopping and pausing.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfply.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfply.c.
+   Games: Both games. Versions: Japanese. */
 #define mwply_SetFnameAll MWSFPLY_ReqStartFname
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
@@ -11,7 +12,9 @@ void mw_sfd_start_ex(MwsfdPly *ply);
 void mwply_SetFnameAll(MwsfdPly *ply, char *fname);
 
 /* Stops the player, starts it again on its own input buffer and asks for the file to be read. ofst and nsct go only
-   to two empty functions. */
+   to two empty functions.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfply.c mwSfdStartFnameSub
 void mwSfdStartFnameSub(MwsfdPly *ply, char *fname, int ofst, int nsct) {
     ply->sj = ply->defSj;
@@ -24,7 +27,9 @@ void mwSfdStartFnameSub(MwsfdPly *ply, char *fname, int ofst, int nsct) {
 
 extern char D_00220E20[];
 
-/* Stops the player and its list of files. */
+/* Stops the player and its list of files.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfply.c mwSfdStop
 void mwSfdStop(MwsfdPly *ply) {
     if (MWSFD_IsEnableHndl(ply) == 0) {
@@ -43,7 +48,9 @@ extern char D_00220E98[];
 extern char D_00220EA0[];
 
 /* Pauses the player (sw 1) or lets it go on (0). With the library's "pause bdr" switch on, a movie with sound first
-   puts the decode server to sleep, unless its sound is switched off. */
+   puts the decode server to sleep, unless its sound is switched off.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfply.c mwSfdPause
 void mwSfdPause(MwsfdPly *ply, int sw) {
     void *sfd;

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BE31C8.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
-   X509_new: allocates a certificate with one reference. Derived from SSLeay / OpenSSL (notice below). */
+   X509_new: allocates a certificate with one reference. Derived from SSLeay / OpenSSL (notice below).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* Adapted from OpenSSL_0_9_2b, crypto/asn1/x_x509.c (X509_new). See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

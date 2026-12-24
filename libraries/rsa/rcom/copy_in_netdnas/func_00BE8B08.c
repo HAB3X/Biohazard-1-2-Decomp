@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BE8B08.c */
-/* netdnas: reads an unsigned INTEGER of at most two bytes from a BER element. */
+/* netdnas: reads an unsigned INTEGER of at most two bytes from a BER element.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 

@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define mpv_ReportError MPVERR_SetCode
 #ifdef VERSION_F2   /* File 2's names for these */
@@ -87,7 +88,9 @@ int MPVLIB_ConvOix(int flags)  {
     return flags;
 }
 
-/* builds the saturation table, then keeps a copy at `copy` and points mpv_clamp at the copy's centre */
+/* builds the saturation table, then keeps a copy at `copy` and points mpv_clamp at the copy's centre
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpvlib_InitClip
 void mpvlib_InitClip(unsigned char *copy)  {
     mpvlib_InitClip0255();
@@ -97,7 +100,9 @@ void mpvlib_InitClip(unsigned char *copy)  {
     }
 }
 
-/* 384 zeros, the ramp 0..255 and 384 x 0xFF: mpv_clamp[v] saturates v in -384..639 to 0..255 */
+/* 384 zeros, the ramp 0..255 and 384 x 0xFF: mpv_clamp[v] saturates v in -384..639 to 0..255
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpvlib_InitClip0255
 void mpvlib_InitClip0255(void)  {
     unsigned char *p = mpv_clamp_table;

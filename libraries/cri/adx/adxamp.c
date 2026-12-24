@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxamp.c */
 /* CRI ADXAMP: the peak level of each channel of decoded sound, one record per frame.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxamp.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxamp.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/adxamp.h"
 #include "cri/adxcrs.h"
 #include "cri/string_2.h"
@@ -34,7 +35,9 @@ AdxAmpObj adxamp_obj[ADXAMP_MAX_OBJ] = {0};
 
 void adxamp_extract(AdxAmpObj *amp);
 
-/* Clears the handles when the first user starts the library. */
+/* Clears the handles when the first user starts the library.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxamp.c ADXAMP_Init
 void ADXAMP_Init(void) {
     if (adxamp_init_cnt == 0) {
@@ -43,7 +46,9 @@ void ADXAMP_Init(void) {
     adxamp_init_cnt++;
 }
 
-/* Clears the handles when the last user ends the library. */
+/* Clears the handles when the last user ends the library.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxamp.c ADXAMP_Finish
 void ADXAMP_Finish(void) {
     if (--adxamp_init_cnt == 0) {
@@ -51,7 +56,9 @@ void ADXAMP_Finish(void) {
     }
 }
 
-/* Takes a free handle for maxnch channels: samples come from sji, records go to sjo. 0 when all 16 are taken. */
+/* Takes a free handle for maxnch channels: samples come from sji, records go to sjo. 0 when all 16 are taken.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxamp.c ADXAMP_Create
 AdxAmpObj *ADXAMP_Create(int maxnch, SfdSj **sji, SfdSj **sjo) {
     AdxAmpObj *amp;
@@ -85,7 +92,9 @@ AdxAmpObj *ADXAMP_Create(int maxnch, SfdSj **sji, SfdSj **sjo) {
     return amp;
 }
 
-/* Gives a handle back. */
+/* Gives a handle back.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxamp.c ADXAMP_Destroy
 void ADXAMP_Destroy(AdxAmpObj *amp) {
     if (amp != 0) {
@@ -95,13 +104,17 @@ void ADXAMP_Destroy(AdxAmpObj *amp) {
     }
 }
 
-/* The handle's state (ADXAMP_STAT_*). */
+/* The handle's state (ADXAMP_STAT_*).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxamp.c ADXAMP_GetStat
 int ADXAMP_GetStat(AdxAmpObj *amp) {
     return amp->stat;
 }
 
-/* Empties every input and output stream joint and starts measuring. */
+/* Empties every input and output stream joint and starts measuring.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxamp.c ADXAMP_Start
 void ADXAMP_Start(AdxAmpObj *amp) {
     SfdSjChunk ck;
@@ -129,13 +142,17 @@ void ADXAMP_Start(AdxAmpObj *amp) {
     amp->stat = ADXAMP_STAT_EXEC;
 }
 
-/* Stops measuring. */
+/* Stops measuring.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxamp.c ADXAMP_Stop
 void ADXAMP_Stop(AdxAmpObj *amp) {
     amp->stat = ADXAMP_STAT_STOP;
 }
 
-/* One server step of a handle. */
+/* One server step of a handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxamp.c ADXAMP_ExecHndl
 void ADXAMP_ExecHndl(AdxAmpObj *amp) {
     if (amp->stat == ADXAMP_STAT_EXEC) {
@@ -143,7 +160,9 @@ void ADXAMP_ExecHndl(AdxAmpObj *amp) {
     }
 }
 
-/* One server step of every handle in use. */
+/* One server step of every handle in use.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxamp.c ADXAMP_ExecServer
 void ADXAMP_ExecServer(void) {
     AdxAmpObj *amp;
@@ -156,32 +175,42 @@ void ADXAMP_ExecServer(void) {
     }
 }
 
-/* How many samples of the first channel have been measured. */
+/* How many samples of the first channel have been measured.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxamp.c ADXAMP_GetExtractNumSmpl
 int ADXAMP_GetExtractNumSmpl(AdxAmpObj *amp) {
     return amp->nsmpl[0];
 }
 
-/* Sets the sampling rate the frame length is counted in. */
+/* Sets the sampling rate the frame length is counted in.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxamp.c ADXAMP_SetSfreq
 void ADXAMP_SetSfreq(AdxAmpObj *amp, int sfreq) {
     amp->sfreq = sfreq;
 }
 
-/* The sampling rate the frame length is counted in. */
+/* The sampling rate the frame length is counted in.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxamp.c ADXAMP_GetSfreq
 int ADXAMP_GetSfreq(AdxAmpObj *amp) {
     return amp->sfreq;
 }
 
-/* Sets the length of a measured frame in seconds. */
+/* Sets the length of a measured frame in seconds.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxamp.c ADXAMP_SetFrmLen
 void ADXAMP_SetFrmLen(AdxAmpObj *amp, float frmlen) {
     amp->frmlen = frmlen;
 }
 
 /* One frame of every channel at a time: the peak of the absolute sample values, written with the running sample
-   count, the sample rate and the frame length as a 16-byte record. Stops for good when a record has no room. */
+   count, the sample rate and the frame length as a 16-byte record. Stops for good when a record has no room.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxamp.c adxamp_extract
 void adxamp_extract(AdxAmpObj *amp) {
     SfdSjChunk ck;

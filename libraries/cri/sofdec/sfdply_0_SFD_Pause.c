@@ -1,13 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfdply_0_SFD_Pause.c */
 /* CRI Sofdec handles: pausing.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 int SFPL2_Pause(SfdPly *h, unsigned int mode);
 
 /* Pauses the movie, moves a paused one a frame on when called again, or lets it go on. An invalid handle is an
-   error. */
+   error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFD_Pause
 int SFD_Pause(void *sfd, int sw) {
     SfdPly *h = sfd;

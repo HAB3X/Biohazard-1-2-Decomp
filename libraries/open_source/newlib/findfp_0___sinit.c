@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "libc/newlib_stdio.h"
 #include "cri/string_2.h"
@@ -16,6 +17,9 @@ void std(FILE *ptr, int flags, int file, struct _reent *data);
 
 void _cleanup_r(struct _reent *ptr);
 
+/* Sets up the C library's three standard files (input, output, errors) the first time any file function is used.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/findfp.c __sinit
 void __sinit(struct _reent *s)  {
     s->__cleanup = _cleanup_r;

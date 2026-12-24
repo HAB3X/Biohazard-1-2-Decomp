@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxenc_0_ADXSJE_Start.c */
 /* CRI ADX encoder (ADXSJE): starting to encode.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/string_2.h"
 #include "cri/adxenc.h"
 
@@ -63,7 +64,9 @@ struct AdxEnc {
 }; /* size 0x2F0 */
 
 /* Puts the silent samples that go before the sound into every input, clears the counts and starts. Stops for good
-   when an input has no room for them. */
+   when an input has no room for them.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_Start
 void ADXSJE_Start(AdxEnc *x) {
     SfdSjChunk ck;

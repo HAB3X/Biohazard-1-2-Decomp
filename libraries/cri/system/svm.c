@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define svm_cberr svm_err_func
 #define svm_cblock svm_lock_func
@@ -181,7 +182,9 @@ void SVM_CallErr2(const char *msg1, const char *msg2)  {
 
 void SVM_ItoA(long value, char *buf, long size);
 
-/* Writes "<value1> <value2>"; the second number is limited by a size of 4 less what is written. */
+/* Writes "<value1> <value2>"; the second number is limited by a size of 4 less what is written.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_ItoA2
 void SVM_ItoA2(long value1, long value2, char *buf, long size)  {
     char *end;
@@ -192,7 +195,9 @@ void SVM_ItoA2(long value1, long value2, char *buf, long size)  {
     SVM_ItoA(value2, end, 4 - strlen(buf));
 }
 
-/* Registers a server function in the first free slot of its type; returns the slot or -1. */
+/* Registers a server function in the first free slot of its type; returns the slot or -1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_SetCbSvr
 int SVM_SetCbSvr(int svtype, SvmSvrFunc func, void *obj)  {
     int id;
@@ -282,7 +287,9 @@ void SVM_SetCbUnlock(SvmFunc func, void *obj)  {
 }
 
 /* Runs every server function of a type, flagging the type busy around each; returns their results
- * or-ed together. */
+ * or-ed together.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_ExecSvrFunc
 int SVM_ExecSvrFunc(int svtype)  {
     SvmSvr *svr;
@@ -362,7 +369,9 @@ int SVM_ExecSvrUsrIdle(void)  {
     return SVM_ExecSvrFunc(SVM_SVTYPE_USRIDLE);
 }
 
-/* matching construct: hand search — the bounds test and the element address are computed before the branch, as retail does */
+/* matching construct: hand search — the bounds test and the element address are computed before the branch, as retail does
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_GetExecCount
 int SVM_GetExecCount(int svtype)  {
     int ok = (unsigned int)svtype < 7;
@@ -383,7 +392,9 @@ void SVM_Init(void)  {
     svm_init_cnt++;
 }
 
-/* Sets *flag to 1 and returns 1 if it was not 1 already, through the host's function when one is set. */
+/* Sets *flag to 1 and returns 1 if it was not 1 already, through the host's function when one is set.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_TestAndSet
 int SVM_TestAndSet(int *flag)  {
     int old;
@@ -403,7 +414,9 @@ int SVM_TestAndSet(int *flag)  {
 
 int SVM_SetCbTestAndSet(SvmTasFunc func);
 
-/* Only clears a function that is not set, so it changes nothing. */
+/* Only clears a function that is not set, so it changes nothing.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_DelCbTestAndSet
 void SVM_DelCbTestAndSet(void)  {
     SVM_SetCbTestAndSet(0);

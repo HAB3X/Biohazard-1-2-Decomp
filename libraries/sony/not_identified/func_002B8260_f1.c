@@ -28,7 +28,9 @@ extern int _sceMcFatGetNextClust(int, int, int *);
    both returns inside the loop after a continue, one tail on a condition): 14 to 58 words by aligned count; levels
    and pass switches: no gain. docs/KNOWN_GAPS.md. */
 /* Looks for a name among the n entries of a directory that starts at cluster cl; *out gets the entry, *pos its
-   place. */
+   place.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B8260.c _SearchEntry
 int _SearchEntry(int idx, MC2Dirent *out, int *pos, char *name, int cl, int n) {
     MC2Dirent buf[2];

@@ -1,14 +1,17 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxtsml.c */
 /* CRI ADX player: seamless playing of a list of files.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxtsml.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxtsml.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 #include "cri/adxcrs.h"
 #include "cri/adxerrs.h"
 
 extern char D_0021C018[];
 
-/* Plays the files in the player's list one after the other without a gap. */
+/* Plays the files in the player's list one after the other without a gap.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxtsml.c ADXT_StartSeamless
 void ADXT_StartSeamless(AdxtObj *adxt) {
     LscObj *lsc = adxt->lsc; /* @bug: read before the test for a missing handle */

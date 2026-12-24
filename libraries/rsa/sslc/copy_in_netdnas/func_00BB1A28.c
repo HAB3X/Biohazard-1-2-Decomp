@@ -3,7 +3,8 @@
 /* netdnas: drops one reference to a Diffie-Hellman object and frees it with its two owned parts when none is left. The
    source path it passes to the lock routine is ./pubkey/dh/dh_meth.c. RCOM 1.1.0, the crypto library under the
    overlay's SSL-C.
-   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB1A28.c. */
+   From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB1A28.c.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006F0A40 func_006E0178
@@ -19,7 +20,9 @@ extern void func_006EFD58(void *items);   /* likely R_EITEMS_free */
 extern char D_00775FC0[]; /* "./pubkey/dh/../../pubkey/dh/dh_meth.c" */
 
 /* likely: DH_free (high; dh_meth.c line 0x70 and lock 0x17, as DH_free in ref/sslc-2.1.0 (open-bn's reconstruction of
-   this library), and func_006FD3A0 frees its temporary DH keys with it) */
+   this library), and func_006FD3A0 frees its temporary DH keys with it)
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BB1A28.c func_00BB1A28
 void func_006E1EF0(SslcDh *dh) {
     if (dh != NULL) {

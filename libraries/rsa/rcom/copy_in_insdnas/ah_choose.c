@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > ah_choose.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (ah_choose.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (ah_choose.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/ah_choose.c
 /*
@@ -16,7 +17,9 @@ static int AHChooseFeedbackInstantiate(AlgaChoice *slot, void *info, void *initA
                                        void *extError, void *surrender);
 
 /* Sets up the chooser of a block cipher at this_, or in new memory when this_ is 0: tag is the algorithm's type,
- * params its info. */
+ * params its info.
+   Games: File 2 only.
+   Versions: Japanese. */
 void *AHChooseBlockCryptorConstructor(void *this_, BsafeExtendedError *extError, void *tag, void *params)
 {
     AHChooseBlockCryptor *t = this_;
@@ -34,13 +37,17 @@ void *AHChooseBlockCryptorConstructor(void *this_, BsafeExtendedError *extError,
     return t;
 }
 
-/* Destroys the state of the chosen block cipher. */
+/* Destroys the state of the chosen block cipher.
+   Games: File 2 only.
+   Versions: Japanese. */
 void AHChooseBlockCryptorDestructor(AHChooseBlockCryptor *this_)
 {
     ResizeContextDestructor(&this_->choice.context);
 }
 
-/* Asks the chosen block cipher for its block length. */
+/* Asks the chosen block cipher for its block length.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AHChooseBlockCryptorGetBlockLen(AHChooseBlockCryptor *this_, unsigned int *outLen)
 {
     AHGetBlockLenFn fn;
@@ -52,20 +59,26 @@ int AHChooseBlockCryptorGetBlockLen(AHChooseBlockCryptor *this_, unsigned int *o
     return 0;
 }
 
-/* Chooses a method that encrypts with this block cipher and starts it with the key. */
+/* Chooses a method that encrypts with this block cipher and starts it with the key.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AHChooseBlockCryptorEncryptInit(void *this_, void *key, void *chooser, void *surrender)
 {
     return AlgaChoiceChoose(this_, &((AHChooseBlockCryptor *)this_)->choice, 1, key, 0, chooser, surrender);
 }
 
-/* Chooses a method that decrypts with this block cipher and starts it with the key. */
+/* Chooses a method that decrypts with this block cipher and starts it with the key.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AHChooseBlockCryptorDecryptInit(void *this_, void *key, void *chooser, void *surrender)
 {
     return AlgaChoiceChoose(this_, &((AHChooseBlockCryptor *)this_)->choice, 0, key, 0, chooser, surrender);
 }
 
 /* Instantiates the chosen block cipher in the resize context: asks the algorithm for its context
- * size, allocates it, runs the optional preparation step and the init. */
+ * size, allocates it, runs the optional preparation step and the init.
+   Games: File 2 only.
+   Versions: Japanese. */
 static int AHChooseBlockCryptorInstantiate(AlgaChoice *slot, void *info,
                                            void *initArg, AlgaEntry *alg,
                                            void *extError, void *surrender)
@@ -93,7 +106,9 @@ static int AHChooseBlockCryptorInstantiate(AlgaChoice *slot, void *info,
     return 0;
 }
 
-/* Sets up the chooser of a feedback mode at this_, or in new memory when this_ is 0. */
+/* Sets up the chooser of a feedback mode at this_, or in new memory when this_ is 0.
+   Games: File 2 only.
+   Versions: Japanese. */
 void *AHChooseFeedbackConstructor(void *this_, BsafeExtendedError *extError, void *tag, void *params)
 {
     AHChooseFeedback *t = this_;
@@ -112,13 +127,17 @@ void *AHChooseFeedbackConstructor(void *this_, BsafeExtendedError *extError, voi
     return t;
 }
 
-/* Destroys the state of the chosen feedback mode. */
+/* Destroys the state of the chosen feedback mode.
+   Games: File 2 only.
+   Versions: Japanese. */
 void AHChooseFeedbackDestructor(AHChooseFeedback *this_)
 {
     ResizeContextDestructor(&this_->choice.context);
 }
 
-/* Asks the chosen feedback mode for its block length. */
+/* Asks the chosen feedback mode for its block length.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AHChooseFeedbackGetBlockLen(AHChooseFeedback *this_, unsigned int *outLen)
 {
     AHGetBlockLenFn fn;
@@ -130,19 +149,25 @@ int AHChooseFeedbackGetBlockLen(AHChooseFeedback *this_, unsigned int *outLen)
     return 0;
 }
 
-/* Chooses a method that encrypts in this feedback mode and starts it. No key: a feedback mode has none. */
+/* Chooses a method that encrypts in this feedback mode and starts it. No key: a feedback mode has none.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AHChooseFeedbackEncryptInit(void *this_, void *chooser, void *surrender)
 {
     return AlgaChoiceChoose(this_, &((AHChooseFeedback *)this_)->choice, 1, 0, 0, chooser, surrender);
 }
 
-/* Chooses a method that decrypts in this feedback mode and starts it. */
+/* Chooses a method that decrypts in this feedback mode and starts it.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AHChooseFeedbackDecryptInit(void *this_, void *chooser, void *surrender)
 {
     return AlgaChoiceChoose(this_, &((AHChooseFeedback *)this_)->choice, 0, 0, 0, chooser, surrender);
 }
 
-/* Runs input through the feedback mode, with the methods and the state of the block cipher. */
+/* Runs input through the feedback mode, with the methods and the state of the block cipher.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AHChooseFeedbackUpdate(AHChooseFeedback *this_, void *blockMethods, void *blockState,
                             void *output, unsigned int *outLen, void *input, unsigned int inputLen,
                             void *surrender)
@@ -157,7 +182,9 @@ int AHChooseFeedbackUpdate(AHChooseFeedback *this_, void *blockMethods, void *bl
     return 0;
 }
 
-/* Tells the next Final to load a new IV from the infos. */
+/* Tells the next Final to load a new IV from the infos.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AHChooseFeedbackSetNewIVFlag(AHChooseFeedback *this_)
 {
     this_->ivFlag = 1;
@@ -167,7 +194,9 @@ int AHChooseFeedbackSetNewIVFlag(AHChooseFeedback *this_)
 /* The method at slot 8 (the IV step) takes two arguments. */
 typedef int (*AHIvStep2Fn)(void *, void *);
 
-/* Ends a message in the feedback mode, after loading the new IV if there is one. */
+/* Ends a message in the feedback mode, after loading the new IV if there is one.
+   Games: File 2 only.
+   Versions: Japanese. */
 int AHChooseFeedbackFinal(AHChooseFeedback *this_, void *blockMethods, void *blockState)
 {
     int status;
@@ -190,7 +219,9 @@ int AHChooseFeedbackFinal(AHChooseFeedback *this_, void *blockMethods, void *blo
 }
 
 /* The instantiate callback of AHChooseFeedback: as AHChooseBlockCryptorInstantiate, with the
- * preparation step at +24 of the method table instead of +20. */
+ * preparation step at +24 of the method table instead of +20.
+   Games: File 2 only.
+   Versions: Japanese. */
 static int AHChooseFeedbackInstantiate(AlgaChoice *slot, void *info,
                                        void *initArg, AlgaEntry *alg,
                                        void *extError, void *surrender)
@@ -221,7 +252,9 @@ static int AHChooseFeedbackInstantiate(AlgaChoice *slot, void *info,
 /* The class tag of the cipher AH objects (the random generators have their own). */
 static void AHCipherDestroy(void *self);
 
-/* The base of every AH object of a cipher: the class tag and the extended error object. */
+/* The base of every AH object of a cipher: the class tag and the extended error object.
+   Games: File 2 only.
+   Versions: Japanese. */
 void AHEncryptDecryptConstructor(void *this_, BsafeExtendedError *extError)
 {
     AHObject *obj = this_;
@@ -235,7 +268,9 @@ void AHEncryptDecryptConstructor(void *this_, BsafeExtendedError *extError)
 
 /* The Init wrappers clear the choice of the AH object, call its Init method and, if the method
  * chose an algorithm, record the device name with SetDeviceName. Each wrapper calls one slot of
- * BsafeAlgMethods. */
+ * BsafeAlgMethods.
+   Games: File 2 only.
+   Versions: Japanese. */
 int B_AlgorithmEncryptInit(BsafeAlgorithmObj *obj, BsafeKeyObj *key, void *chooser, BsafeAlgorithmObj *surrender)
 {
     BsafeAlgSub *sub;
@@ -257,7 +292,9 @@ int B_AlgorithmEncryptInit(BsafeAlgorithmObj *obj, BsafeKeyObj *key, void *choos
     return 0;
 }
 
-/* As B_AlgorithmEncryptInit, to decrypt. */
+/* As B_AlgorithmEncryptInit, to decrypt.
+   Games: File 2 only.
+   Versions: Japanese. */
 int B_AlgorithmDecryptInit(BsafeAlgorithmObj *obj, BsafeKeyObj *key, void *chooser, BsafeAlgorithmObj *surrender)
 {
     BsafeAlgSub *sub;
@@ -279,7 +316,9 @@ int B_AlgorithmDecryptInit(BsafeAlgorithmObj *obj, BsafeKeyObj *key, void *choos
     return 0;
 }
 
-/* Encrypts more input with an initialized cipher object. */
+/* Encrypts more input with an initialized cipher object.
+   Games: File 2 only.
+   Versions: Japanese. */
 int B_AlgorithmEncryptUpdate(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen, unsigned int maxOutLen,
                               void *input, unsigned int inputLen, BsafeAlgorithmObj *randomAlg, void *surrender)
 {
@@ -291,7 +330,9 @@ int B_AlgorithmEncryptUpdate(BsafeAlgorithmObj *obj, void *output, unsigned int 
     return sub->methods->encryptUpdate(sub, output, outLen, maxOutLen, input, inputLen, randomAlg, surrender);
 }
 
-/* Decrypts more input with an initialized cipher object. */
+/* Decrypts more input with an initialized cipher object.
+   Games: File 2 only.
+   Versions: Japanese. */
 int B_AlgorithmDecryptUpdate(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen, unsigned int maxOutLen,
                               void *input, unsigned int inputLen, BsafeAlgorithmObj *randomAlg, void *surrender)
 {
@@ -303,7 +344,9 @@ int B_AlgorithmDecryptUpdate(BsafeAlgorithmObj *obj, void *output, unsigned int 
     return sub->methods->decryptUpdate(sub, output, outLen, maxOutLen, input, inputLen, randomAlg, surrender);
 }
 
-/* Ends an encryption and writes the last of the output. */
+/* Ends an encryption and writes the last of the output.
+   Games: File 2 only.
+   Versions: Japanese. */
 int B_AlgorithmEncryptFinal(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen, unsigned int maxOutLen,
                              BsafeAlgorithmObj *randomAlg, void *surrender)
 {
@@ -315,7 +358,9 @@ int B_AlgorithmEncryptFinal(BsafeAlgorithmObj *obj, void *output, unsigned int *
     return sub->methods->encryptFinal(sub, output, outLen, maxOutLen, randomAlg, surrender);
 }
 
-/* Ends a decryption and writes the last of the output. */
+/* Ends a decryption and writes the last of the output.
+   Games: File 2 only.
+   Versions: Japanese. */
 int B_AlgorithmDecryptFinal(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen, unsigned int maxOutLen,
                              BsafeAlgorithmObj *randomAlg, void *surrender)
 {
@@ -327,7 +372,9 @@ int B_AlgorithmDecryptFinal(BsafeAlgorithmObj *obj, void *output, unsigned int *
     return sub->methods->decryptFinal(sub, output, outLen, maxOutLen, randomAlg, surrender);
 }
 
-/* Forwards to slot 0 of the methods of the AH object. */
+/* Forwards to slot 0 of the methods of the AH object.
+   Games: File 2 only.
+   Versions: Japanese. */
 static void AHCipherDestroy(void *self)
 {
     BsafeAlgSub *sub = self;

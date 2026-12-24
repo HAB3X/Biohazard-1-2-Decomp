@@ -11,7 +11,9 @@ extern void func_002BC808(void);
 extern void SyncDCache(char *, char *);
 extern int sceDbcGetConnection(int);
 
-/* Waits for the card's answer to a read and returns the receive buffer; without an answer its result is set to 0. */
+/* Waits for the card's answer to a read and returns the receive buffer; without an answer its result is set to 0.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002BB5F0.c SyncDmaForRead
 char *SyncDmaForRead(int a) {
     char *p = D_0026FE80;

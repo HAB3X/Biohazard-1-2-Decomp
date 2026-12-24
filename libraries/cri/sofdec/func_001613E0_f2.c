@@ -16,7 +16,9 @@ void MWSFSVM_Error(const char *msg);
 SFX MWSFSFX_GetSfxHn(MWPLY mwply);
 void SFX_SetOutZscale(SFX sfx, Sint32 z_scale);
 
-/* Sets the scale of a movie's output Z values. Reports an error when the player handle is not valid. */
+/* Sets the scale of a movie's output Z values. Reports an error when the player handle is not valid.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME 8x5mt.c mwPlyFxSetOutZoffset
 void mwPlyFxSetOutZscale(MWPLY mwply, Sint32 z_scale) {
     SFX sfx;

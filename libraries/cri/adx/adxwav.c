@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxwav.c */
 /* CRI ADX decoder: WAV files, their header and their 16-bit, 8-bit and 4-bit samples.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxwav.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxwav.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 #include "cri/string_2.h"
 
@@ -27,7 +28,9 @@ typedef struct tWAVEFORMATEX {
 } WAVEFORMATEX;
 
 /* Finds the "fmt " and "data" chunks and gives the header's values in ADX_DecodeInfo's form, plus the sample
-   format; -1 when the data holds no PCM header for one or two channels. */
+   format; -1 when the data holds no PCM header for one or two channels.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxwav.c ADX_DecodeInfoWav
 int ADX_DecodeInfoWav(unsigned char *buf, int len, short *hdrlen, signed char *hdrtype, signed char *fmtbps,
                     signed char *blklen, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl, short *pcmfmt) {
@@ -94,7 +97,9 @@ int ADX_DecodeInfoWav(unsigned char *buf, int len, short *hdrlen, signed char *h
     return 0;
 }
 
-/* One decode step of 16-bit samples; two channels go to their own buffers. */
+/* One decode step of 16-bit samples; two channels go to their own buffers.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxwav.c ADXB_ExecOneWav16
 void ADXB_ExecOneWav16(AdxbObj *obj) {
     AdxDecPara *buf;
@@ -139,7 +144,9 @@ void ADXB_ExecOneWav16(AdxbObj *obj) {
     }
 }
 
-/* One decode step of 8-bit samples: each becomes a 16-bit one; two channels go to their own buffers. */
+/* One decode step of 8-bit samples: each becomes a 16-bit one; two channels go to their own buffers.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxwav.c ADXB_ExecOneWav8
 void ADXB_ExecOneWav8(AdxbObj *obj) {
     AdxDecPara *buf;
@@ -185,7 +192,9 @@ void ADXB_ExecOneWav8(AdxbObj *obj) {
 }
 
 /* One decode step of a file marked 4-bit: its samples are 16-bit ones, with the low bytes of both channels ahead of
-   their high bytes. */
+   their high bytes.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxwav.c ADXB_ExecOneWav4
 void ADXB_ExecOneWav4(AdxbObj *obj) {
     AdxDecPara *buf;
@@ -230,7 +239,9 @@ void ADXB_ExecOneWav4(AdxbObj *obj) {
     }
 }
 
-/* 1 when the data starts as a WAV file does. */
+/* 1 when the data starts as a WAV file does.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxwav.c ADXB_CheckWav
 int ADXB_CheckWav(unsigned char *hdr) {
     if (memcmp(hdr, RIFF, 4) == 0 && memcmp(hdr + 8, WAVE, 4) == 0) {
@@ -239,7 +250,9 @@ int ADXB_CheckWav(unsigned char *hdr) {
     return 0;
 }
 
-/* One decode step, by the sample format. */
+/* One decode step, by the sample format.
+   Games: Both games.
+   Versions: Japanese. */
 void ADXB_ExecOneWav(AdxbObj *adxb) {
     if (adxb->cdctype == ADXB_PCM_4) {
         ADXB_ExecOneWav4(adxb);

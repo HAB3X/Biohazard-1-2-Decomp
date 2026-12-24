@@ -7,7 +7,9 @@
 
 void func_0015DCA8(void *rna, int sw);
 
-/* Turns the transfer of samples to the IOP on or off. */
+/* Turns the transfer of samples to the IOP on or off.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001493C0.gcc.c func_001493F8
 void func_001493F8(void *rna, int sw) {
     func_0015DCA8(rna, sw);

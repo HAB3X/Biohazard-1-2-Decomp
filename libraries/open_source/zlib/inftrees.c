@@ -2,7 +2,8 @@
 /* NETWK.BIN: zlib's fixed Huffman tables, for the browser's PNG images.
  *
  * From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
- * contributors; LICENSES/borrowed-mh1.txt): src/lobby/f/lb_z148.c. */
+ * contributors; LICENSES/borrowed-mh1.txt): src/lobby/f/lb_z148.c.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #define fixed_bd D_0023B834
 #define fixed_bl D_0023B830
 
@@ -158,7 +159,9 @@ HuffEntry fixed_td[32] = {
     { 0x552U, 13U }, { 0x55AU, 3073U }, { 0x556U, 193U }, { 0x5C0U, 24577U },
 };
 
-/* Hands out the fixed tables for lengths and distances and how many bits each looks up at once. */
+/* Hands out the fixed tables for lengths and distances and how many bits each looks up at once.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: MH1 0x005ED350
 s32 inflate_trees_fixed(u32 *bl, u32 *bd, HuffEntry **tl, HuffEntry **td) {
     *bl = fixed_bl;

@@ -9,7 +9,9 @@ typedef char Char8;
 extern void (*dvg_ci_err_func)(void*, const Char8*, void*);
 extern void* dvg_ci_err_obj;
 
-/* Passes an error message and the file it is about to the registered error function, when there is one. */
+/* Passes an error message and the file it is about to the registered error function, when there is one.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME zbeIC.c dvci_call_errfn
 void dvci_call_errfn(void* obj, const Char8* msg) {
     if (dvg_ci_err_func != NULL) {

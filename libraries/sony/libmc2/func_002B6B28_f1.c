@@ -9,7 +9,9 @@ typedef struct { int buf[0x100]; int buf2[0x100]; int f800; int f804; char cwd[0
 extern MC2Cache D_00268048[];
 extern int scale_libmc2_cluster_write_to_pages(int, void *, int, int);
 
-/* Writes the cached FAT cluster back when it has changed; returns 0 when the write fails. */
+/* Writes the cached FAT cluster back when it has changed; returns 0 when the write fails.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6B28.c _sceMcFatFlushFatCache
 int _sceMcFatFlushFatCache(int idx) {
     if (D_00268048[idx].f800 > 0 && D_00268048[idx].f894 == 1) {

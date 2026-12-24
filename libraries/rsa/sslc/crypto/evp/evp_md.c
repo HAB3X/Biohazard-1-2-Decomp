@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > evp_md.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_md.c).
-   EVP_MD_CTX_copy: copies a digest context and its state. */
+   EVP_MD_CTX_copy: copies a digest context and its state.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* crypto/evp/digest.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -66,7 +67,9 @@
 #include "ssl/crypto/evp/evp_2.h"
 
 /* SSL-C: the EVP_MD_CTX has an allocated md_data buffer (ctx_size bytes) instead of the md union;
- * EVP_DigestInit returns an int and calls the optional init_ex hook of the EVP_MD before init. */
+ * EVP_DigestInit returns an int and calls the optional init_ex hook of the EVP_MD before init.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_md.c EVP_MD_CTX_copy
 int EVP_MD_CTX_copy(out, in)
 EVP_MD_CTX *out;

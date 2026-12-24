@@ -17,7 +17,9 @@ extern int D_0048B370;
 extern int sceNetcnfifInit(void);
 extern int sce_call_rpc(RpcCd *, McArg *, int);
 
-/* Adds an entry to a network settings file (RPC 3). */
+/* Adds an entry to a network settings file (RPC 3).
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_0027CB80.c sceNetcnfifAddEntry
 int sceNetcnfifAddEntry(const char *name, int a1, const char *name2) {
     McArg *p;

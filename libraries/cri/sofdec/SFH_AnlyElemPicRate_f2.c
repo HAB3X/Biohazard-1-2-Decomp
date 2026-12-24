@@ -3,7 +3,8 @@
 /* From a matched decomp.me scratch (decomp.me/scratch/NXrCB): NXrCB.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: File 2 only. Versions: Japanese. */
 
 #define FALSE (0)
 #define TRUE (1)
@@ -40,7 +41,9 @@ SFD_VIDEO_STREAM_HEADER *getElemInfPtr(Sfh sfh, Sint32 stream_id);
 Sint32 chkStmId(Sint32 stream_id);
 Sint32 getPicRate(Sint32 pic_rate_type);
 
-/* Reads a video stream's picture rate from a Sofdec header. Returns 0 for another kind of stream or an unknown one. */
+/* Reads a video stream's picture rate from a Sofdec header. Returns 0 for another kind of stream or an unknown one.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME NXrCB.c SFH_AnlyElemPicRate
 Sint32 SFH_AnlyElemPicRate(Sfh sfh, Uint8 stream_id, Sint32 *elem_pic_rate)  {
     SFD_VIDEO_STREAM_HEADER *stream_hdr = getElemInfPtr(sfh, stream_id);

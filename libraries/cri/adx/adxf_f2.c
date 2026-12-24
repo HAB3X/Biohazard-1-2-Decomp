@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > adx > adxf_f2.c */
 /* CRI ADXF: loading AFS archive lists and reading files by sector.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
+   Games: File 2 only. Versions: Japanese. */
 #define ADXF_GetFileSize func_00129CC8
 #define ADXF_LoadPartitionFmgLongNw func_001283D0
 #define ADXF_LoadPartitionFromAfsNw func_001283A8
@@ -61,45 +62,59 @@ extern char D_00222A90[];
 int ADXF_LoadPartitionFromAfsFmgLongNw(int ptid, int afsid, int flid, AdxfPtInfo *ptinfo)
     __asm__("ADXF_LoadPtFromAfsNw");
 
-/* Loads an archive's file list into ptinfo under the number ptid. */
+/* Loads an archive's file list into ptinfo under the number ptid.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_LoadPartition
 int ADXF_LoadPartition(int ptid, const char *fname, AdxfPtInfo *ptinfo) {
     return ADXF_LoadPartitionEx(ptid, fname, 0, ptinfo);
 }
 
 /* Loads an archive's file list. Starts the load and does not wait; the shared scratch buffer holds the list while it
-   loads. */
+   loads.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_LoadPartitionNw
 int ADXF_LoadPartitionNw(int ptid, const char *fname, void *dir, AdxfPtInfo *ptinfo) {
     return ADXF_LoadPtNwEx(ptid, fname, dir, ptinfo, ADXF_LDPTNW_TMPBUF, 0x800);
 }
 
 /* Loads the file list of an archive that is file flid of archive afsid. Starts the load and does not wait; the
-   shared scratch buffer holds the list while it loads. */
+   shared scratch buffer holds the list while it loads.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_LoadPartitionFromAfsNw
 int ADXF_LoadPartitionFromAfsNw(int ptid, int afsid, int flid, AdxfPtInfo *ptinfo) {
     return ADXF_LoadPtFromAfsNwEx(ptid, afsid, flid, ptinfo, ADXF_LDPTNW_TMPBUF, 0x800);
 }
 
-/* As ADXF_LoadPartitionNw, for the FMG long form of the list. */
+/* As ADXF_LoadPartitionNw, for the FMG long form of the list.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_LoadPartitionFmgLongNw
 int ADXF_LoadPartitionFmgLongNw(int ptid, const char *fname, void *dir, AdxfPtInfo *ptinfo) {
     return ADXF_LoadPtFmgLongNwEx(ptid, fname, dir, ptinfo, ADXF_LDPTNW_TMPBUF, 0x800);
 }
 
-/* As ADXF_LoadPartitionFromAfsNw, for the FMG long form of the list. */
+/* As ADXF_LoadPartitionFromAfsNw, for the FMG long form of the list.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_LoadPartitionFromAfsFmgLongNw
 int ADXF_LoadPartitionFromAfsFmgLongNw(int ptid, int afsid, int flid, AdxfPtInfo *ptinfo) {
     return ADXF_LoadPtFromAfsFmgLongNwEx(ptid, afsid, flid, ptinfo, ADXF_LDPTNW_TMPBUF, 0x800);
 }
 
-/* Reads nsct sectors of an open file into a stream joint. */
+/* Reads nsct sectors of an open file into a stream joint.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_ReadSj
 int ADXF_ReadSj(AdxfHandle *adxf, int nsct, SfdSj *sj) {
     return ADXF_ReadSj32(adxf, nsct, sj);
 }
 
-/* The file's read position in sectors; -3, after an error report, without a handle. */
+/* The file's read position in sectors; -3, after an error report, without a handle.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_Tell
 int ADXF_Tell(AdxfHandle *adxf) {
     if (adxf == 0) {
@@ -109,7 +124,9 @@ int ADXF_Tell(AdxfHandle *adxf) {
     return adxf->ofst;
 }
 
-/* How many sectors the read has brought in; -3, after an error report, without a handle. */
+/* How many sectors the read has brought in; -3, after an error report, without a handle.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_GetNumReadSct
 int ADXF_GetNumReadSct(AdxfHandle *adxf) {
     if (adxf == 0) {
@@ -119,7 +136,9 @@ int ADXF_GetNumReadSct(AdxfHandle *adxf) {
     return adxf->rdsct;
 }
 
-/* The file's state; -3, after an error report, without a handle. */
+/* The file's state; -3, after an error report, without a handle.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_GetStat
 int ADXF_GetStat(AdxfHandle *adxf) {
     if (adxf == 0) {
@@ -129,13 +148,17 @@ int ADXF_GetStat(AdxfHandle *adxf) {
     return adxf->stat;
 }
 
-/* Sets the switch for throwing away the cache's copy of a read buffer. */
+/* Sets the switch for throwing away the cache's copy of a read buffer.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_SetOcbiSw
 void ADXF_SetOcbiSw(int sw) {
     adxf_dcache_sw = sw;
 }
 
-/* The size of a file, asked of the CRI file system by name. */
+/* The size of a file, asked of the CRI file system by name.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_GetFileSize
 int ADXF_GetFileSize(const char *fname) {
     return cvFsGetFileSize(fname);

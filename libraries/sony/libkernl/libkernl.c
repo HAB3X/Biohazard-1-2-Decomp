@@ -2,7 +2,8 @@
 /* BOTH GAMES | libraries > sony > libkernl > libkernl.c */
 /* Sony's kernel library (libkernl): waiting for the vertical blank, printing a float, and debug exception handlers.
    From Digital Devil Saga's decomp (Megami-Decomps/dds-decomp, used with the owner's permission):
-   src/dds1/sdk/libkernl.c. */
+   src/dds1/sdk/libkernl.c.
+   Games: Both games. Versions: Japanese. */
 
 #define _kDebugException D_0011D280
 #define debugHandlers _kDebugHandler
@@ -28,7 +29,9 @@ void _kDebugException();
 void *SetVTLBRefillHandler(s32 index, void *handler);
 void *SetVCommonHandler(s32 index, void *handler);
 
-/* Waits for the next vertical blank by watching the interrupt controller; clears its flag before and after. */
+/* Waits for the next vertical blank by watching the interrupt controller; clears its flag before and after.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DDS src/dds1/sdk/libkernl.c VSync
 void VSync(void) {
     s32 enabled;
@@ -50,7 +53,9 @@ void VSync(void) {
 }
 
 /* Waits for the next vertical blank as VSync does, or until the kernel sets flag; returns the value the kernel
-   stores. */
+   stores.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DDS src/dds1/sdk/libkernl.c VSync2
 u64 VSync2(void) {
     volatile u32 flag = 0;
@@ -75,7 +80,9 @@ u64 VSync2(void) {
     return result;
 }
 
-/* Prints a float through kprintf as 0.dddddd and a power of ten. */
+/* Prints a float through kprintf as 0.dddddd and a power of ten.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DDS src/dds1/sdk/libkernl.c printfloat
 void printfloat(f64 value) {
     s32 exponent = 0;
@@ -106,7 +113,9 @@ void printfloat(f64 value) {
     }
 }
 
-/* Registers the debug handler of exception index (1 to 13) and returns the one before it, or -1 for a bad index. */
+/* Registers the debug handler of exception index (1 to 13) and returns the one before it, or -1 for a bad index.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DDS src/dds1/sdk/libkernl.c SetDebugHandler
 void *SetDebugHandler(s32 index, void *handler) {
     void *previous;

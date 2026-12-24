@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > cmp_addinplace.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_addinplace.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_addinplace.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_addinplace.c
 /*
@@ -12,7 +13,9 @@
 
 /* b += a: b is first grown with zero words to the length of a, then added word by word with the
  * carry, which ripples through the rest of b and, past the top, becomes a new word 1. `i` is the
- * grow target, the loop index and the new length. */
+ * grow target, the loop index and the new length.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_AddInPlace(CMPInt *a, CMPInt *b)
 {
     int alen;

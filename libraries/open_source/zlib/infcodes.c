@@ -3,7 +3,8 @@
  *
  * zlib 1.1.4, infcodes.c. Copyright (C) 1995-2002 Mark Adler. For conditions of distribution and use, see the zlib
  * licence in zlib.h (https://zlib.net/zlib_license.html). Altered: ANSI parameter list, the messages named by their
- * data symbols, and the types of include/capcom/zlib.h. */
+ * data symbols, and the types of include/capcom/zlib.h.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 #include "capcom/common_9.h"
 #define ZLIB_INTERNAL
 #include "capcom/zlib.h"
@@ -14,6 +15,11 @@
 #define Assert(c, m)
 #endif
 
+/* Unpacks the main body of a block of zlib-compressed data: reads each code and either outputs one byte or copies a
+   run of bytes from earlier in the output. It can stop when input runs out and carry on later. The lobby uses zlib
+   to unpack data sent by the server.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: zlib-1.1.4 infcodes.c
 int inflate_codes(inflate_blocks_statef *s, z_streamp z, int r) {
   uInt j;               /* temporary storage */

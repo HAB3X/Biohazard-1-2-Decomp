@@ -3,7 +3,8 @@
 /* Sony's device library (libdev): the states of the two vector units and their VIFs, and pausing, resetting and
    feeding the VIFs.
    From Bokura no Kazoku's decomp (conor-sometimes/bokura-no-kazoku-decomp, used with the author's permission):
-   src/Dk271AF8.cpp. */
+   src/Dk271AF8.cpp.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/common_2.h"
 
@@ -55,7 +56,9 @@ int classify_VIF0_status(void);
 int classify_VIF1_status(void);
 void sceVu0MemReadQ(void *dst, unsigned int addr);
 
-/* Sets whether VU0 stops on the D bit (FBRST bit 2). */
+/* Sets whether VU0 stops on the D bit (FBRST bit 2).
+   Games: Both games.
+   Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00271D48
 void set_or_clear_vi28_bit2(s32 a) {
     u32 r;
@@ -66,7 +69,9 @@ void set_or_clear_vi28_bit2(s32 a) {
     CTC2(r, vi28);
 }
 
-/* Sets whether VU0 stops on the T bit (FBRST bit 3). */
+/* Sets whether VU0 stops on the T bit (FBRST bit 3).
+   Games: Both games.
+   Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00271D78
 void set_or_clear_vi28_bit3(s32 a) {
     u32 r;
@@ -77,7 +82,9 @@ void set_or_clear_vi28_bit3(s32 a) {
     CTC2(r, vi28);
 }
 
-/* VU0's state: 1 stopped by the D bit, 2 by the T bit, 3 by a forced break, 4 running, 0 idle. */
+/* VU0's state: 1 stopped by the D bit, 2 by the T bit, 3 by a forced break, 4 running, 0 idle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00271DC8
 int classify_VU0_status(void) {
     u32 r;
@@ -89,7 +96,9 @@ int classify_VU0_status(void) {
     return 0;
 }
 
-/* 1 while VU0 or VU1 runs. */
+/* 1 while VU0 or VU1 runs.
+   Games: Both games.
+   Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272100
 int sceVuCheckBusy(void) {
     u32 r;
@@ -100,7 +109,9 @@ int sceVuCheckBusy(void) {
     return 0;
 }
 
-/* VU1's state: 1 stopped by the D bit, 2 by the T bit, 3 by a forced break, 4 running, 0 idle. */
+/* VU1's state: 1 stopped by the D bit, 2 by the T bit, 3 by a forced break, 4 running, 0 idle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272300
 int sceDevVu1Sync(void) {
     u32 r;
@@ -114,7 +125,9 @@ int sceDevVu1Sync(void) {
     return ret;
 }
 
-/* Halts VIF0: mode 0 is a forced break (FBRST bit 1), mode 1 a stop (bit 2). Returns 0 in states 0 and 1. */
+/* Halts VIF0: mode 0 is a forced break (FBRST bit 1), mode 1 a stop (bit 2). Returns 0 in states 0 and 1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272680
 int sceDevVif0Pause(int mode) {
     int s = classify_VIF0_status();
@@ -125,7 +138,9 @@ int sceDevVif0Pause(int mode) {
     return 1;
 }
 
-/* Cancels VIF0's stall (FBRST bit 3). Returns 0 and does nothing unless VIF0 is in state 1. */
+/* Cancels VIF0's stall (FBRST bit 3). Returns 0 and does nothing unless VIF0 is in state 1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_002726E8
 int sceDevVif0Continue(void) {
     if (classify_VIF0_status() != 1) return 0;
@@ -133,7 +148,9 @@ int sceDevVif0Continue(void) {
     return 1;
 }
 
-/* VIF0's state: 0 idle, 1 stopped, 2 waiting for a vector unit or the GIF, 3 stalled on an error, 4 at work. */
+/* VIF0's state: 0 idle, 1 stopped, 2 waiting for a vector unit or the GIF, 3 stalled on an error, 4 at work.
+   Games: Both games.
+   Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272758
 int classify_VIF0_status(void) {
     u32 s = HWREG(0x10003800);
@@ -144,7 +161,9 @@ int classify_VIF0_status(void) {
     return 4;
 }
 
-/* Copies VIF0's registers into regs while it is idle or stopped; returns 0 in any other state. */
+/* Copies VIF0's registers into regs while it is idle or stopped; returns 0 in any other state.
+   Games: Both games.
+   Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_002727A8
 int snapshot_VIF0_registers(Vif0Regs *regs) {
     u32 cycle = HWREG(0x10003840);
@@ -171,7 +190,9 @@ int snapshot_VIF0_registers(Vif0Regs *regs) {
     return 1;
 }
 
-/* Writes quadwords to VIF0's FIFO and returns how many were written. */
+/* Writes quadwords to VIF0's FIFO and returns how many were written.
+   Games: Both games.
+   Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272928
 int sceDevVif0PutFifo(u128 *p, int n) {
     int i = 0;
@@ -184,7 +205,9 @@ int sceDevVif0PutFifo(u128 *p, int n) {
     return i;
 }
 
-/* Halts VIF1: mode 0 is a forced break (FBRST bit 1), mode 1 a stop (bit 2). Returns 0 in states 0 and 1. */
+/* Halts VIF1: mode 0 is a forced break (FBRST bit 1), mode 1 a stop (bit 2). Returns 0 in states 0 and 1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_002729B0
 int sceDevVif1Pause(int mode) {
     int s = classify_VIF1_status();
@@ -195,7 +218,9 @@ int sceDevVif1Pause(int mode) {
     return 1;
 }
 
-/* Cancels VIF1's stall (FBRST bit 3). Returns 0 and does nothing unless VIF1 is in state 1. */
+/* Cancels VIF1's stall (FBRST bit 3). Returns 0 and does nothing unless VIF1 is in state 1.
+   Games: Both games.
+   Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272A18
 int sceDevVif1Continue(void) {
     if (classify_VIF1_status() != 1) return 0;
@@ -203,7 +228,9 @@ int sceDevVif1Continue(void) {
     return 1;
 }
 
-/* VIF1's state: 0 idle, 1 stopped, 2 waiting for a vector unit or the GIF, 3 stalled on an error, 4 at work. */
+/* VIF1's state: 0 idle, 1 stopped, 2 waiting for a vector unit or the GIF, 3 stalled on an error, 4 at work.
+   Games: Both games.
+   Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272A88
 int classify_VIF1_status(void) {
     u32 s = HWREG(0x10003C00);
@@ -214,7 +241,9 @@ int classify_VIF1_status(void) {
     return 4;
 }
 
-/* Copies VIF1's registers into regs while it is idle or stopped; returns 0 in any other state. */
+/* Copies VIF1's registers into regs while it is idle or stopped; returns 0 in any other state.
+   Games: Both games.
+   Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272AD8
 int sceDevVif1GetCnd(Vif1Regs *regs) {
     u32 cycle = HWREG(0x10003C40);
@@ -245,7 +274,9 @@ int sceDevVif1GetCnd(Vif1Regs *regs) {
     return 1;
 }
 
-/* Writes quadwords to VIF1's FIFO until it is full and returns how many were written. */
+/* Writes quadwords to VIF1's FIFO until it is full and returns how many were written.
+   Games: Both games.
+   Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272CB0
 int sceDevVif1PutFifo(u128 *p, int n) {
     int i = 0;
@@ -257,7 +288,9 @@ int sceDevVif1PutFifo(u128 *p, int n) {
     return i;
 }
 
-/* VU1's program counter, read from where VU0 sees VU1's registers (quadword 0x43A). */
+/* VU1's program counter, read from where VU0 sees VU1's registers (quadword 0x43A).
+   Games: Both games.
+   Versions: Japanese. */
 unsigned short read_VU_resume_address(void) {
     unsigned short q[8];
 
@@ -265,13 +298,17 @@ unsigned short read_VU_resume_address(void) {
     return q[0];
 }
 
-/* Resets VIF0 and masks two of its three error reports (ERR bits 1 and 2). */
+/* Resets VIF0 and masks two of its three error reports (ERR bits 1 and 2).
+   Games: Both games.
+   Versions: Japanese. */
 void sceDevVif0Reset(void) {
     HWREG(0x10003810) = 1;
     HWREG(0x10003820) = 6;
 }
 
-/* Resets VIF1 and masks two of its three error reports (ERR bits 1 and 2). */
+/* Resets VIF1 and masks two of its three error reports (ERR bits 1 and 2).
+   Games: Both games.
+   Versions: Japanese. */
 void sceDevVif1Reset(void) {
     HWREG(0x10003C10) = 1;
     HWREG(0x10003C20) = 6;

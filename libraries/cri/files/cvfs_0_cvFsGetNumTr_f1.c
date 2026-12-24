@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: File 1 only. Versions: Japanese. */
 
 #include "cri/cri_cvfs.h"
 
@@ -12,7 +13,9 @@ extern char cvFsGetNumTr_1_handle_error[];
 
 extern char cvFsGetNumTr_2_vtbl_error[];
 
-/* Asks the file's device how much it has transferred; 0 without a handle or when the device has no such function. */
+/* Asks the file's device how much it has transferred; 0 without a handle or when the device has no such function.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsGetNumTr
 int cvFsGetNumTr(CvFsHandle *hdl)  {
     int ntr = 0;

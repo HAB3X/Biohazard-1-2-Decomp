@@ -2,7 +2,8 @@
 /* FILE 2 ONLY | libraries > sony > libmc2 > run6_lib_mc2_f2.c */
 /* The public calls of File 2's memory card library (libmc2), written from the disassembly. An asynchronous call
    hands one request to the card worker thread; the library takes one request at a time. Built as the rest of the
-   library is (libmc2_own.c). */
+   library is (libmc2_own.c).
+   Games: File 2 only. Versions: Japanese. */
 
 #include "sdk/libmc2.h"
 
@@ -93,7 +94,9 @@ s32 func_00188758(s32 port);
 s32 func_001887A0(s32 socket);
 
 /* Creates the library's semaphores and worker thread and opens the card driver; `mode` is not read. File 1's
-   symbol list calls this function sceMc2Init. */
+   symbol list calls this function sceMc2Init.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_00180848(s32 mode) {
     Mc2Thread thread;
     Mc2Sema sema;
@@ -157,7 +160,9 @@ s32 func_00180848(s32 mode) {
     return 0;
 }
 
-/* Stops the worker thread, deletes its semaphores and closes the library. */
+/* Stops the worker thread, deletes its semaphores and closes the library.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 sceMc2End(void) {
     if (D_00216010 == 0) {
         return MC2_ERR_NOT_INITIALISED;
@@ -185,7 +190,9 @@ s32 sceMc2End(void) {
     return 0;
 }
 
-/* Takes a socket for a memory card port and returns its handle. */
+/* Takes a socket for a memory card port and returns its handle.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 sceMc2CreateSocket(Mc2SocketParam *param, void *work) {
     s32 socket;
 
@@ -203,7 +210,9 @@ s32 sceMc2CreateSocket(Mc2SocketParam *param, void *work) {
     return func_001887A0(socket);
 }
 
-/* Gives back the socket of the port with handle `port`. */
+/* Gives back the socket of the port with handle `port`.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 sceMc2DeleteSocket(s32 port) {
     s32 socket = func_00188758(port);
 
@@ -219,7 +228,9 @@ s32 sceMc2DeleteSocket(s32 port) {
     return func_001886F0(socket) != 0 ? 0 : MC2_ERR_BAD_PORT;
 }
 
-/* The handle of the socket on a port and slot. */
+/* The handle of the socket on a port and slot.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 sceMc2SearchSocket(s32 port, s32 slot) {
     DbcPortQuery query;
     s32 found;
@@ -242,7 +253,9 @@ s32 sceMc2SearchSocket(s32 port, s32 slot) {
     return found;
 }
 
-/* Asks the worker to format the card. */
+/* Asks the worker to format the card.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 sceMc2FormatAsync(s32 port) {
     if (D_00216010 == 0) {
         return MC2_ERR_NOT_INITIALISED;
@@ -263,7 +276,9 @@ s32 sceMc2FormatAsync(s32 port) {
     return 0;
 }
 
-/* Asks the worker to remove the card's format. */
+/* Asks the worker to remove the card's format.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 sceMc2UnformatAsync(s32 port) {
     if (D_00216010 == 0) {
         return MC2_ERR_NOT_INITIALISED;
@@ -284,7 +299,9 @@ s32 sceMc2UnformatAsync(s32 port) {
     return 0;
 }
 
-/* Asks the worker for the card's type, free space and format state. */
+/* Asks the worker for the card's type, free space and format state.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 sceMc2GetInfoAsync(s32 port, s32 info) {
     if (D_00216010 == 0) {
         return MC2_ERR_NOT_INITIALISED;
@@ -306,7 +323,9 @@ s32 sceMc2GetInfoAsync(s32 port, s32 info) {
     return 0;
 }
 
-/* Asks the worker for one file's directory entry. */
+/* Asks the worker for one file's directory entry.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 sceMc2SearchFileAsync(s32 port, const char *name, s32 entry) {
     char unused[0x200]; /* match: the original's frame reserves 0x200 bytes it never touches */
     if (D_00216010 == 0) {
@@ -333,7 +352,9 @@ s32 sceMc2SearchFileAsync(s32 port, const char *name, s32 entry) {
     return 0;
 }
 
-/* Asks the worker to read `size` bytes of a file from `offset` into `buffer`. */
+/* Asks the worker to read `size` bytes of a file from `offset` into `buffer`.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 sceMc2ReadFileAsync(s32 port, const char *name, s32 buffer, s32 offset, s32 size) {
     if (D_00216010 == 0) {
         return MC2_ERR_NOT_INITIALISED;
@@ -361,7 +382,9 @@ s32 sceMc2ReadFileAsync(s32 port, const char *name, s32 buffer, s32 offset, s32 
     return 0;
 }
 
-/* Asks the worker to write `size` bytes from `buffer` into a file at `offset`. */
+/* Asks the worker to write `size` bytes from `buffer` into a file at `offset`.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 sceMc2WriteFileAsync(s32 port, const char *name, s32 buffer, s32 offset, s32 size) {
     if (D_00216010 == 0) {
         return MC2_ERR_NOT_INITIALISED;
@@ -389,7 +412,9 @@ s32 sceMc2WriteFileAsync(s32 port, const char *name, s32 buffer, s32 offset, s32
     return 0;
 }
 
-/* Asks the worker to create a file. */
+/* Asks the worker to create a file.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 sceMc2CreateFileAsync(s32 port, const char *name) {
     if (D_00216010 == 0) {
         return MC2_ERR_NOT_INITIALISED;
@@ -415,7 +440,9 @@ s32 sceMc2CreateFileAsync(s32 port, const char *name) {
     return 0;
 }
 
-/* Asks the worker to delete a file. */
+/* Asks the worker to delete a file.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 sceMc2DeleteAsync(s32 port, const char *name) {
     if (D_00216010 == 0) {
         return MC2_ERR_NOT_INITIALISED;
@@ -440,7 +467,9 @@ s32 sceMc2DeleteAsync(s32 port, const char *name) {
     return 0;
 }
 
-/* Asks the worker for up to `count` directory entries from `offset`; `found` gets how many there were. */
+/* Asks the worker for up to `count` directory entries from `offset`; `found` gets how many there were.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 sceMc2GetDirAsync(s32 port, const char *name, s32 offset, s32 count, s32 entries, s32 found) {
     if (D_00216010 == 0) {
         return MC2_ERR_NOT_INITIALISED;
@@ -469,7 +498,9 @@ s32 sceMc2GetDirAsync(s32 port, const char *name, s32 offset, s32 count, s32 ent
     return 0;
 }
 
-/* Asks the worker to make a directory. */
+/* Asks the worker to make a directory.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 sceMc2MkdirAsync(s32 port, const char *name) {
     if (D_00216010 == 0) {
         return MC2_ERR_NOT_INITIALISED;
@@ -495,7 +526,9 @@ s32 sceMc2MkdirAsync(s32 port, const char *name) {
     return 0;
 }
 
-/* Asks the worker to change a file's mode. */
+/* Asks the worker to change a file's mode.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 sceMc2ChmodAsync(s32 port, const char *name, u16 mode) {
     if (D_00216010 == 0) {
         return MC2_ERR_NOT_INITIALISED;

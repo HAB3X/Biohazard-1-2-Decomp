@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > cmp_shl.c */
-/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_shl.c). */
+/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_shl.c).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_shl.c
 /*
@@ -12,7 +13,9 @@
 
 
 /* b -= a in place; b must be at least as long as a (0x109 otherwise). The borrow ripples word by
- * word, then the zero top words are trimmed. */
+ * word, then the zero top words are trimmed.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int CMP_SubtractInPlace(CMPInt *a, CMPInt *b)
 {
     int blen = b->length;
@@ -49,7 +52,9 @@ int CMP_SubtractInPlace(CMPInt *a, CMPInt *b)
 }
 
 /* Signed subtract: dst = |a| - |b| or |a| + |b| according to signA and signB; *sign_out gets the sign
- * of the larger operand. */
+ * of the larger operand.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int CMP_SubtractSigned(CMPInt *a, int signA, CMPInt *b, int signB, CMPInt *dst, int *sign_out)
 {
     int cmp = CMP_Compare(a, b);
@@ -69,7 +74,9 @@ int CMP_SubtractSigned(CMPInt *a, int signA, CMPInt *b, int signB, CMPInt *dst, 
 
 /* Shifts left by n whole words in place: with room, the words move up and the n low words are
  * cleared; otherwise the value is saved, the buffer reallocated without copy, and the saved value
- * copied back above the cleared words. Then the zero top words are trimmed. */
+ * copied back above the cleared words. Then the zero top words are trimmed.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int CMP_ShiftLeftByCMPWords(int n, CMPInt *x)
 {
     int oldlen;
@@ -108,7 +115,9 @@ int CMP_ShiftLeftByCMPWords(int n, CMPInt *x)
 }
 
 /* Shifts left by n bits in place: whole words through CMP_ShiftLeftByCMPWords, then the remaining
- * 0-63 bits, growing by one word when the top word carries out. */
+ * 0-63 bits, growing by one word when the top word carries out.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int CMP_ShiftLeftByBits(int bits, CMPInt *x)
 {
     int invShift;
@@ -156,7 +165,9 @@ int CMP_ShiftLeftByBits(int bits, CMPInt *x)
     return 0;
 }
 
-/* Shifts right by n whole words in place; an emptied value becomes one zero word. */
+/* Shifts right by n whole words in place; an emptied value becomes one zero word.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int CMP_ShiftRightByCMPWords(int n, CMPInt *x)
 {
     int newlen = x->length - n;
@@ -172,7 +183,9 @@ int CMP_ShiftRightByCMPWords(int n, CMPInt *x)
 }
 
 /* Shifts right by n bits in place: whole words through CMP_ShiftRightByCMPWords, then the remaining
- * 0-63 bits. */
+ * 0-63 bits.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int CMP_ShiftRightByBits(int bits, CMPInt *x)
 {
     int remBits;
@@ -216,7 +229,9 @@ int CMP_ShiftRightByBits(int bits, CMPInt *x)
     return 0;
 }
 
-/* Trims x->value from word hi down to the first nonzero word and sets the length. */
+/* Trims x->value from word hi down to the first nonzero word and sets the length.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int CMP_RecomputeLength(int hi, CMPInt *x)
 {
     unsigned long *value = x->value;
@@ -227,7 +242,9 @@ int CMP_RecomputeLength(int hi, CMPInt *x)
     return 0;
 }
 
-/* The bit position (1..64) of the top bit of the top word, 0x40 when the top word is zero. */
+/* The bit position (1..64) of the top bit of the top word, 0x40 when the top word is zero.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int CMP_GetOffsetOfMSB(CMPInt *x, int *out)
 {
     unsigned long msw = x->value[x->length - 1];
@@ -244,7 +261,9 @@ int CMP_GetOffsetOfMSB(CMPInt *x, int *out)
     return 0;
 }
 
-/* Shifts right by one bit in place. */
+/* Shifts right by one bit in place.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int CMP_ShiftRight1Bit(CMPInt *x)
 {
     unsigned long *v = x->value;
@@ -267,7 +286,9 @@ int CMP_ShiftRight1Bit(CMPInt *x)
     return 0;
 }
 
-/* As CMP_ShiftRight1Bit, into dst instead of in place. */
+/* As CMP_ShiftRight1Bit, into dst instead of in place.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int CMP_ShiftRight1BitNotInPlace(CMPInt *src, CMPInt *dst)
 {
     int len = src->length;

@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > cmp_addinplace.c */
-/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_addinplace.c). */
+/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_addinplace.c).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_addinplace.c
 /*
@@ -13,7 +14,9 @@
 
 /* b += a: b is first grown with zero words to the length of a, then added word by word with the
  * carry, which ripples through the rest of b and, past the top, becomes a new word 1. `i` is the
- * grow target, the loop index and the new length. */
+ * grow target, the loop index and the new length.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 int CMP_AddInPlace(CMPInt *a, CMPInt *b)
 {
     int alen;

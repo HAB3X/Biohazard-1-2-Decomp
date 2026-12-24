@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > pk.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk.c). The PK layer of RCOM: a public key context
    (PK_CTX) driven through a table of methods (PK_METH). The operations share opFn with an opcode: 1 private encrypt, 3
-   public encrypt, 4 public decrypt, 6 phase 2, 10 sign. */
+   public encrypt, 4 public decrypt, 6 phase 2, 10 sign.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "rcom/pk_int.h"
 #include "rcom/r_eitem.h"

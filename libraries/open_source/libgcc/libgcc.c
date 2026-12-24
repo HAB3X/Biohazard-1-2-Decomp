@@ -15,6 +15,10 @@ typedef struct { int class; unsigned int sign; int normal_exp; union { unsigned 
 // src: SYPHON src/lib/libgcc/libgcc.c SoftFloat_UnpackFloat
 void SoftFloat_UnpackFloat(FLO_0011BCE0 *src, fpn_0011BCE0 *dst) __asm__("__unpack_f");
 
+/* Splits a stored single-precision number into its parts (class, sign, exponent, digits) for the software maths.
+   libgcc's own name for it is __unpack_f.
+   Games: Both games.
+   Versions: Japanese. */
 void SoftFloat_UnpackFloat(FLO_0011BCE0 *src, fpn_0011BCE0 *dst)  {
   unsigned int fraction = src->bits.fraction;
   int exp = src->bits.exp;
@@ -79,6 +83,10 @@ typedef union {
 // src: SYPHON src/lib/libgcc/libgcc.c SoftFloat_UnpackDouble
 void SoftFloat_UnpackDouble(FLO_union_type *src, fp_number_type *dst) __asm__("__unpack_d");
 
+/* Splits a stored double-precision number into its parts for the software maths. libgcc's own name for it is
+   __unpack_d.
+   Games: Both games.
+   Versions: Japanese. */
 void SoftFloat_UnpackDouble(FLO_union_type *src, fp_number_type *dst)  {
     fractype fraction = src->bits.fraction;
     int exp = src->bits.exp;

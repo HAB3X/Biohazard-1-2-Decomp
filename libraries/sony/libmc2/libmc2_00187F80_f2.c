@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111-01+as210 -O2 -G0
 /* FILE 2 ONLY | libraries > sony > libmc2 > libmc2_00187F80_f2.c */
 /* The read request of kind 1 (its own file: func_00188118 calls it as a void function, which a definition in the
-   same file would contradict). */
+   same file would contradict).
+   Games: File 2 only. Versions: Japanese. */
 
 #include "sdk/libmc2.h"
 
@@ -10,7 +11,9 @@ void *memcpy();
 
 /* Reads n blocks from sector sec of the slot's card into dst: sends a request of kind 1 and, when the reply's 8 member
    is set, copies the n blocks from the second reply buffer. Gives n, or 0 when the connection is down or the reply
-   says no. */
+   says no.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_00187F80(s32 i, char *dst, s32 sec, s32 n, s32 a5) {
     s32 req;
     Mc2Reply *r;

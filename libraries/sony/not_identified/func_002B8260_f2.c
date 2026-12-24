@@ -3,7 +3,8 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B8260.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address. Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: File 2 only. Versions: Japanese. */
 #define D_00513DC0 D_00278400
 #define D_004AC1B0 D_00229F60
 #define D_004AC1B8 D_00229F68
@@ -35,6 +36,12 @@ extern unsigned int _sceMcFatGetNextClust(int, unsigned int, int *);
    exactly when the 0x81019002 return after the cluster loop stands inside a loop statement (alone, or with the
    cluster loop when the entry loop has a loop round it too), with `goto nf` at the chain's end. Nothing shows what
    loop the original had; ten plain forms, levels and pass switches leave 11 words or more. docs/KNOWN_GAPS.md. */
+/* Looks for a name in one folder of the memory card, reading the folder a cluster at a time and following its chain
+   of clusters. In: `idx`, the card; `name`; `cl`, the folder's first cluster; `n`, how many entries it has. Out: 0
+   with the entry in `out` and its place in `pos`, or an error code when it is not there or the card could not be
+   read.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B8260.c _SearchEntry
 int _SearchEntry(int idx, MC2Dirent *out, int *pos, char *name, unsigned int cl, int n) {
     MC2Dirent buf[2];

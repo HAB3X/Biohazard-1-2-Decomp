@@ -3,12 +3,18 @@
 /* From King's Field IV's decomp (Voicedrew11/kfiv-decomp, MIT; its licence is in the LICENSE of this library's folder): src/game/libdev/sceDevVif1GetFifo.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: Both games. Versions: Japanese. */
 #include "sdk/libdev/common_6.h"
 #include "sdk/libdev/libdev_internal.h"
 
 typedef u32 u_long128 __attribute__((mode(TI)));
 
+/* Takes data waiting in the queue between the graphics chip and the main processor (VIF1's FIFO), 16 bytes at a
+   time, until the queue is empty or enough has been read. In: `destination`, where to put it; `quadword_count`, the
+   most 16-byte units to take. Out: how many it took.
+   Games: Both games.
+   Versions: Japanese. */
 // src: KFIV src/game/libdev/sceDevVif1GetFifo.c sceDevVif1GetFifo
 int sceDevVif1GetFifo(u_long128 *destination, int quadword_count) {
     int read_count = 0;

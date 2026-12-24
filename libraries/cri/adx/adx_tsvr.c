@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adx_tsvr.c */
-/* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/dol/adx/adx_tsvr.c. */
+/* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/dol/adx/adx_tsvr.c.
+   Games: Both games. Versions: Japanese. */
 #define fn_80041410 ADXSJD_RestoreSnapshot
 #define fn_80041554 ADXSJD_GetLpEndPos
 #define fn_80041578 ADXSJD_GetLpStartOfst

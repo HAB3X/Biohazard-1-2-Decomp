@@ -13,6 +13,12 @@ void sceVu0MulMatrix(sceVu0FMATRIX m0, sceVu0FMATRIX m1, sceVu0FMATRIX m2);
 
 void sceVu0UnitMatrix(sceVu0FMATRIX m0);
 
+/* Builds the matrix (a grid of 16 numbers) that turns a position as the camera sees it into a position on the TV
+   screen, with nearer things bigger. The game builds one when it sets up a camera. In: `m`, the matrix to fill;
+   `scrz`, the distance to the screen; `ax`, `ay`, the picture's shape; `cx`, `cy`, the screen's centre; `zmin`,
+   `zmax`, the range of depth values; `nearz`, `farz`, the nearest and farthest distance drawn.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libvu0.c sceVu0ViewScreenMatrix
 void sceVu0ViewScreenMatrix(sceVu0FMATRIX m, float scrz, float ax, float ay, float cx, float cy,
 	float zmin, float zmax, float nearz, float farz)  {
@@ -41,6 +47,11 @@ void sceVu0ViewScreenMatrix(sceVu0FMATRIX m, float scrz, float ax, float ay, flo
 	sceVu0MulMatrix(m, mt, m);
 }
 
+/* Builds the matrix that flattens a shape onto a flat surface as its shadow. In: `m`, the matrix to fill; `lp`, the
+   light's position or direction; `a`, `b`, `c`, the surface; `mode`, 0 for a light far away (parallel rays), other
+   for a light at a point.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libvu0.c sceVu0DropShadowMatrix
 void sceVu0DropShadowMatrix(sceVu0FMATRIX m, sceVu0FVECTOR lp, float a, float b, float c, int mode)  {
 	if (mode) {
@@ -87,6 +98,10 @@ void sceVu0DropShadowMatrix(sceVu0FMATRIX m, sceVu0FVECTOR lp, float a, float b,
 	}
 }
 
+/* Copies the first three numbers (x, y, z) of a position or direction, leaving the fourth alone. In: `dst`, where
+   to; `src`, from.
+   Games: Both games.
+   Versions: Japanese. */
 void sceVu0CopyVectorXYZ(float *dst, const float *src) {
     dst[0] = src[0];
     dst[1] = src[1];

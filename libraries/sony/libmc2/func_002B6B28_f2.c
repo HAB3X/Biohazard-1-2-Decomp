@@ -11,7 +11,9 @@ typedef struct { int buf[0x100]; int buf2[0x100]; int f800; int f804; char cwd[0
 extern MC2Cache D_00512C88[];
 extern int func_002BAD00(int, void *, int, int);
 
-/* Writes the cached FAT cluster back when it has changed; returns 0 when the write fails. */
+/* Writes the cached FAT cluster back when it has changed; returns 0 when the write fails.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6B28.c _sceMcFatFlushFatCache
 int _sceMcFatFlushFatCache(int idx) {
     if (D_00512C88[idx].f800 > 0 && D_00512C88[idx].f894 == 1) {

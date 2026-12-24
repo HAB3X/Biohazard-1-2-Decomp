@@ -9,7 +9,9 @@ extern char *strchr(const char *, int);
 extern char *strrchr(const char *, int);
 extern unsigned int strlen(const char *);
 
-/* Returns whether the last part of a path is shorter than 32 characters. */
+/* Returns whether the last part of a path is shorter than 32 characters.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6380.c isCorrNameSize
 int isCorrNameSize(char *s) {
     if (strchr(s, '/')) {

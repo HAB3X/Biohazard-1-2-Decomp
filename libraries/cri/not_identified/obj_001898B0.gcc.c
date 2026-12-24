@@ -4,7 +4,9 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_001898B0.gcc.c. */
 #define func_001898B0 SFMPVP_GetSizeSceMpegHn
 
-/* The size of an sceMpeg handle in bytes. */
+/* The size of an sceMpeg handle in bytes.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_001898B0.gcc.c func_001898B0
 int func_001898B0() {
     return 72;

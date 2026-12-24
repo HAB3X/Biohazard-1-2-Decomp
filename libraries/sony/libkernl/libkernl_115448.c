@@ -24,6 +24,10 @@ extern int sceSifSetReg(unsigned int,unsigned int);
 
 extern int sceSifSetDma(Dma5618 *,int);
 
+/* Sends the IOP the order to restart itself with the given arguments. It first tells registered libraries that the
+   IOP is going down and stops the data link. Out: whether the order was sent.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libkernl/libkernl_115448.c sceSifResetIop
 int sceSifResetIop(char *args,int mode)  {
  Dma5618 dma;

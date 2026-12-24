@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 1 ONLY | libraries > cri > system > srd_exec_hst_f1.c */
 /* CRI SRD sector reads: the step of a read from the host PC.
-   From a matched decomp.me scratch (decomp.me/scratch/gP4sD). */
+   From a matched decomp.me scratch (decomp.me/scratch/gP4sD).
+   Games: File 1 only. Versions: Japanese. */
 
 typedef char s8;
 typedef int s32;
@@ -40,7 +41,9 @@ void srd_wait_hst(SRD srd);
 Sint64 SRD_SceLseek(Sint32 fd, Sint64 offset, Sint32 whence);
 
 /* Runs a read's state: a stop request (unk4) ends it; state 1 seeks and starts the read, state 2 waits until it has
-   ended (3); 9 is an error, kept in unk34. */
+   ended (3); 9 is an error, kept in unk34.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME gP4sD.c srd_exec_hst
 void srd_exec_hst(SRD srd) {
     s32 executing;

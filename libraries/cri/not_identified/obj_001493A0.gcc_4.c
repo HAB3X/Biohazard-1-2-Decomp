@@ -4,7 +4,9 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/adx/obj_001493A0.gcc.c. */
 #define func_001493A0 MWSFSEE_ChkSupply
 
-/* An empty function in the original. */
+/* An empty function in the original.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001493A0.gcc.c func_001493A0
 void func_001493A0() {
 }

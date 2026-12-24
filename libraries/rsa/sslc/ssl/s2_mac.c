@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s2_mac.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s2_mac.c).
-   ssl2_mac: the SSL 2 record MAC: the secret, the data and padding, and the sequence number. */
+   ssl2_mac: the SSL 2 record MAC: the secret, the data and padding, and the sequence number.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* ssl/s2_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -63,7 +64,9 @@
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
-/* SSL-C: there is no separate EVP_MD_CTX: the read or write hash is the digest context. */
+/* SSL-C: there is no separate EVP_MD_CTX: the read or write hash is the digest context.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_mac.c ssl2_mac
 void ssl2_mac(s, md, send) SSL *s;
 unsigned char *md;

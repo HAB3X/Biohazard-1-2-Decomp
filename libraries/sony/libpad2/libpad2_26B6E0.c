@@ -21,6 +21,11 @@ typedef struct {
 extern Dev_b6e0 D_004FBB88[];
 
 
+/* Picks one button's value out of the data scePad2Read returned. In: `dev`, the connection; `data`, the data; `idx`,
+   which button. Out: for a plain button 1 when pressed and 0 when not (the controller sends 0 for pressed, so this
+   flips it); for a pressure button or stick its value from 0 to 255; -1 when the controller has no such button.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B6E0.c scePad2GetButtonInfo
 int scePad2GetButtonInfo(int dev, unsigned char *data, int idx) {
     Field_b6e0 e = D_004FBB88[dev].f[idx];

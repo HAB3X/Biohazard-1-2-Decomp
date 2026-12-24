@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsfsvr.c */
 /* CRI Sofdec server: starting playback, the vertical sync work and a player's step.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsvr.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsvr.c.
+   Games: Both games. Versions: Japanese. */
 #define mwsfsvr_cur_ply mwsfd_hn_last
 #define mwsfsvr_vsync_cnt mwg_field_no
 #define mwsfsvr_vsync_cnt2 mwg_vcnt
@@ -20,7 +21,9 @@ void mwsfsvr_SyncStartSst(MwsfdPly *ply);
 int MWSFSVM_Unlock(int *flag);
 int mwSfdExecDecSvrHndl(MwsfdPly *ply);
 
-/* Asks the server to stay out of the player and waits, up to 10 frames, until it has left it. */
+/* Asks the server to stay out of the player and waits, up to 10 frames, until it has left it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c mwsfsvr_ExecForceSvrBdr
 void mwsfsvr_ExecForceSvrBdr(MwsfdPly *ply) {
     int i;
@@ -35,7 +38,9 @@ void mwsfsvr_ExecForceSvrBdr(MwsfdPly *ply) {
     }
 }
 
-/* Starts playback once the Sofdec handle is prepared, with the player's pause and link switches. */
+/* Starts playback once the Sofdec handle is prepared, with the player's pause and link switches.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c mwply_CheckPreparedStm
 void mwsfsvr_StartSfd(MwsfdPly *ply) {
     if (SFD_GetHnStat(ply->sfd) == 3) {
@@ -49,7 +54,9 @@ void mwsfsvr_StartSfd(MwsfdPly *ply) {
     }
 }
 
-/* Counts the vertical sync and runs Sofdec's own vertical sync step, unless another call is in it. */
+/* Counts the vertical sync and runs Sofdec's own vertical sync step, unless another call is in it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c mwSfdVsync
 void mwSfdVsync(void) {
     int *execLock;
@@ -67,7 +74,9 @@ void mwSfdVsync(void) {
     }
 }
 
-/* One server step of a player in use: Sofdec's step, then the player's own. Returns whether Sofdec has more to do. */
+/* One server step of a player in use: Sofdec's step, then the player's own. Returns whether Sofdec has more to do.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c mwsfd_ExecSvrHndl
 int mwsfd_ExecSvrHndl(MwsfdPly *ply) {
     void *sfd = ply->sfd;
@@ -93,13 +102,17 @@ int mwsfd_ExecSvrHndl(MwsfdPly *ply) {
     return SFD_IsHnSvrWait(sfd) != 1;
 }
 
-/* Marks whether the server is running. */
+/* Marks whether the server is running.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVR_SetMwsfdSvrFlg
 void MWSFSVR_SetMwsfdSvrFlg(int lock) {
     MWSFLIB_GetLibWorkPtr()->svrLock = lock;
 }
 
-/* Asks the server to stay out of a player, or takes that back. */
+/* Asks the server to stay out of a player, or takes that back.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFD_SetReqSvrBdrHn
 void MWSFD_SetReqSvrBdrHn(MwsfdPly *ply, int sw) {
     MwsfdWork *work = MWSFLIB_GetLibWorkPtr();
@@ -108,7 +121,9 @@ void MWSFD_SetReqSvrBdrHn(MwsfdPly *ply, int sw) {
     work->waitingSvr = sw;
 }
 
-/* Starts playback: with the input stream (SST) when the player has one, else Sofdec alone. */
+/* Starts playback: with the input stream (SST) when the player has one, else Sofdec alone.
+   Games: Both games.
+   Versions: Japanese. */
 void mwsfsvr_StartPlayback(MwsfdPly *ply) {
     if (ply->sst.created == 1) {
         mwsfsvr_SyncStartSst(ply);

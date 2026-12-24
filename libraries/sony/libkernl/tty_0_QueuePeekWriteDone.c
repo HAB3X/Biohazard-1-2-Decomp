@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl.h"
 #define TTY_QUEUE_SIZE 256
@@ -19,6 +20,9 @@ typedef struct {
 
 void QueuePeekWriteDone(Queue *queue);
 
+/* Moves a ring queue's write position on by one character, wrapping at the end.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/tty.c QueuePeekWriteDone
 void QueuePeekWriteDone(Queue *queue)  {
     queue->count++;

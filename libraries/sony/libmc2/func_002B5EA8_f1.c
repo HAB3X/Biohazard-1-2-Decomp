@@ -12,7 +12,9 @@ extern int WaitSema(int);
 extern int PollSema(int);
 
 /* Waits for the pending command (poll 0) or looks whether it has ended. Returns 1 when it has, 0 when not and -1
-   when nothing is pending; *op gets the command, *res its result. */
+   when nothing is pending; *op gets the command, *res its result.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5EA8.c sceMc2Sync2
 int sceMc2Sync2(int poll, int *op, int *res) {
     RQ *r = &D_0025BA00;

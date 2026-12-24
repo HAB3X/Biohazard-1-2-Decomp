@@ -12,7 +12,9 @@ extern Info D_00211F98[];
 extern void *memcpy(void *, const void *, unsigned int);
 extern int flush_libmc2_cluster_cache(int);
 
-/* Writes one cluster through the cache, which collects up to eight neighbouring clusters of one block. */
+/* Writes one cluster through the cache, which collects up to eight neighbouring clusters of one block.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002BADC0.c _sceMcpWriteUserClustOnCache
 int _sceMcpWriteUserClustOnCache(int i, char *src, int blk) {
     Info *p = &D_00211F98[i];

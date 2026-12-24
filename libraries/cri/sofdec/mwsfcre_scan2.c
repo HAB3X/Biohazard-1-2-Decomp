@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsfcre_scan2.c */
 /* CRI Sofdec player, creation: ending a player.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfcre.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfcre.c.
+   Games: Both games. Versions: Japanese. */
 #define mwply_vtbl mwsfd_if
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 #include "cri/string_2.h"
@@ -13,7 +14,9 @@ int mwsfcre_GetMallocCnt(MwsfdPly *ply);
 void mwsfcre_AllFree(MwsfdPly *ply);
 void MWSFCRE_DestroySfd(void *sfd);
 
-/* Stops a player, gives back everything it holds and frees its handle. */
+/* Stops a player, gives back everything it holds and frees its handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwSfdDestroy
 void mwSfdDestroy(MwsfdPly *ply) {
     if (ply != 0) {

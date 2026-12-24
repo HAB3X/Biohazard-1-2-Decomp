@@ -3,13 +3,16 @@
 /* From King's Field IV's decomp (Voicedrew11/kfiv-decomp, MIT; its licence is in LICENSE beside this file): src/game/libdev/sceDevVif1PutFifo.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   Games: File 1 only. Versions: Japanese. */
 #include "sdk/libdev/common_6.h"
 #include "sdk/libdev/libdev_internal.h"
 
 typedef u32 u_long128 __attribute__((mode(TI)));
 
-/* Writes quadwords to VIF1's FIFO until it is full and returns how many were written. */
+/* Writes quadwords to VIF1's FIFO until it is full and returns how many were written.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: KFIV src/game/libdev/sceDevVif1PutFifo.c sceDevVif1PutFifo
 int sceDevVif1PutFifo(u_long128 *source, int quadword_count) {
     int written = 0;

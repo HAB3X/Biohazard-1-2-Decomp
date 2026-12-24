@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2
 /* BOTH GAMES | libraries > sony > libdev > sceDevVu1GetCnd_scan.c */
-/* Sony libdev: VU1 context access. */
+/* Sony libdev: VU1 context access.
+   Games: Both games. Versions: Japanese. */
 /* Sony SDK / C runtime code; source adapted from crashwoc-decomp-ps2 (src/sdk/sce/devvu1.c). */
 
 typedef unsigned int u_int;
@@ -42,6 +43,11 @@ u_short sceDevVu1GetTpc(void);
 #define VU1_TPC_ADDR      0x43A /* VU1 TPC, mapped into VU0 register space */
 u_short sceDevVu1GetTpc(void);
 
+/* Saves everything the second vector unit (VU1, the co-processor that prepares 3D shapes for drawing) is holding:
+   its 32 number registers, 16 counter registers and status values. In: `cnd`, where to save it. Out: 1 when saved, 0
+   when VU1 is busy.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/sdk/libdev/sceDevVu1GetCnd.c sceDevVu1GetCnd
 int sceDevVu1GetCnd(sceDevVu1Cnd *cnd) {
     Vu1RegData data[8];

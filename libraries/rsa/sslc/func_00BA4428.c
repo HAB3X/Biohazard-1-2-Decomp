@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA4428.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
-   bn_fix_top: drops the number's leading zero words from its length. Derived from SSLeay / OpenSSL (notice below). */
+   bn_fix_top: drops the number's leading zero words from its length. Derived from SSLeay / OpenSSL (notice below).
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 /* Adapted from SSLeay 0.9.1b, crypto/bn/bn.h (bn_fix_top).
  * licence: ssleay (see THIRD_PARTY.md) */

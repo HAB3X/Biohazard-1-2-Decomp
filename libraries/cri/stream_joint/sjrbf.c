@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > stream joint > sjrbf.c */
 /* CRI ring buffer joint (SJRBF): its extra size and flow counts, and the error report of the SJUNI joint.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sjrbf.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sjrbf.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/sj.h"
 
 typedef struct SjRbfObj SjRbfObj;
@@ -37,25 +38,33 @@ struct SjRbfObj {
 
 extern char D_0021F708[];
 
-/* Reports an error of an SJUNI joint. DW4's SJRBF_Error has the same shape. */
+/* Reports an error of an SJUNI joint. DW4's SJRBF_Error has the same shape.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sjrbf.c SJRBF_Error
 void SJUNI_Error(void *obj, int code) {
     SJERR_CallErr(D_0021F708 /* "SJUNI Error" */);
 }
 
-/* The size of the area behind the ring that repeats its start. */
+/* The size of the area behind the ring that repeats its start.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sjrbf.c SJRBF_GetXtrSize
 int SJRBF_GetXtrSize(SfdSj *sj) {
     return ((SjRbfObj *)sj)->xsize;
 }
 
-/* Sets one of the counts of bytes that went through a line, taken out or put in. */
+/* Sets one of the counts of bytes that went through a line, taken out or put in.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sjrbf.c SJRBF_SetFlowCnt
 void SJRBF_SetFlowCnt(SfdSj *sj, int line, int flow, int cnt) {
     ((SjRbfObj *)sj)->flowcnt[line][flow] = cnt;
 }
 
-/* One of the counts of bytes that went through a line. */
+/* One of the counts of bytes that went through a line.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sjrbf.c SJRBF_GetFlowCnt
 int SJRBF_GetFlowCnt(SfdSj *sj, int line, int flow) {
     return ((SjRbfObj *)sj)->flowcnt[line][flow];

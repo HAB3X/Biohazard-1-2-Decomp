@@ -44,7 +44,8 @@ typedef struct ObYnWork {
     s8 unk1C;           /* 0x1C */
     s8 unk1D;           /* 0x1D: how many device rows are scrolled off the top */
     s8 unk1E;           /* 0x1E: the first settings entry the list shows */
-    s8 unk1F;           /* 0x1F */
+    s8 answer;          /* 0x1F: the answer the cursor is on in a yes/no question: 0 the first (no), 1 the second
+                           (yes); the cursor picture is drawn 30 dots lower for each (settings_drawing.c) */
     s8 step;            /* 0x20: the list's step (MH2 YnWork.step) */
     s8 backStep;        /* 0x21: the step to go back to after a message (MH2 YnWork.backStep) */
     s8 textMode;        /* 0x22: the text mode, yn_get_halftype (MH2 YnWork.textMode) */
@@ -68,7 +69,7 @@ typedef struct ObYnWork {
     u16 numBackup;      /* 0x42: the value before the edit */
     u16 *numTarget;     /* 0x44: the number being edited */
     u16 numStep;        /* 0x48: the digit being changed */
-    s8 unk4A;           /* 0x4A: which screen's parts are drawn */
+    s8 drawnParts;      /* 0x4A: which screen's picture parts are drawn (0: none) */
     s8 buttonSet;           /* 0x4B: which set of buttons the screen shows */
     u8 unk4C;
     s8 screen;          /* 0x4D: which screen's fields are drawn (MH2 YnWork.screen) */
@@ -102,6 +103,32 @@ typedef struct ObYnWork {
 } ObYnWork;
 
 extern ObYnWork *gNetSettingsWork;
+
+/* How many bytes of memory the settings screens' work takes; run_settings_screens clears this many when it starts. */
+#define NETSET_WORK_SIZE 0x1AF00
+
+/* The steps of the network settings screens (gNetSettingsStep); run_settings_screens explains each. The game has no
+   step 4. */
+enum NetSettingsStep {
+    NETSET_STEP_SET_UP = 0,         /* the first frame: clear the work and choose step 1 or 2 */
+    NETSET_STEP_READ_LIST = 1,      /* reading the settings files from the memory card */
+    NETSET_STEP_OFFER_STORED = 2,   /* looking for the settings used last time */
+    NETSET_STEP_START_GUIDE = 3,    /* leaving the game for the disc's network setup guide */
+    NETSET_STEP_LIST = 5,           /* the list of settings is in use */
+    NETSET_STEP_DONE = 6,           /* a setting was chosen */
+    NETSET_STEP_ASK_LEAVE = 7,      /* the question whether to leave */
+    NETSET_STEP_ERROR_LEAVE = 8,    /* an error message, then the screens close */
+    NETSET_STEP_ERROR_LIST = 9      /* an error message, then the list */
+};
+
+/* Message numbers (ObYnWork.msg) that capcom/yn.h's YnMsg does not name. Each is named for when the game shows it;
+   the words themselves are on the disc.
+   NO_CARD: both read_settings_list and offer_stored_settings answer "no memory card" just before it is set.
+   STORED_NOT_USABLE: set when offer_stored_settings finds no setting matching last time's, or other proxy settings.
+   OPENING: set once, when the screens start. */
+#define NETSET_MSG_NO_CARD 6
+#define NETSET_MSG_STORED_NOT_USABLE 0x2B
+#define NETSET_MSG_OPENING 0x38
 
 /* Three members of netcnf.data[n] (YnNetcnf at the work's 0x1180), read from at = the work plus n settings
    (n * 0x1340): the first telephone number's first letter, the interface type and the PPPoE byte. match: the File 2

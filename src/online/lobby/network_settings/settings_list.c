@@ -36,7 +36,7 @@ void end_settings_screens(void) {
 void go_to_settings_screen(s8 v) {
     gNetSettingsWork->backStep = gNetSettingsWork->step;
     gNetSettingsWork->step = v;
-    gNetSettingsWork->unk1F = 0;
+    gNetSettingsWork->answer = 0;
     gNetSettingsWork->msg = 1;
     request_network_menu_sound_event_one();
 }
@@ -261,7 +261,7 @@ s32 read_settings_list(void) {
 /* Draws the parts of the screen that the current screen number shows.
    File 1 JP/US + File 2 only. */
 void draw_settings_screen(void) {
-    switch (W->unk4A) {
+    switch (W->drawnParts) {
     case 1:
         yn_sprite_draw_sub(5, 0, 0);
         if (W->entryCount > 2) {

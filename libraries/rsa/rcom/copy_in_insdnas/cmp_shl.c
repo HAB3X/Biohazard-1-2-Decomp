@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > cmp_shl.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_shl.c). */
+/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_shl.c).
+   Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_shl.c
 /*
@@ -11,7 +12,9 @@
 #include "rcom/bsafe.h"
 
 /* b -= a in place; b must be at least as long as a (0x109 otherwise). The borrow ripples word by
- * word, then the zero top words are trimmed. */
+ * word, then the zero top words are trimmed.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_SubtractInPlace(CMPInt *a, CMPInt *b)
 {
     int blen = b->length;
@@ -48,7 +51,9 @@ int CMP_SubtractInPlace(CMPInt *a, CMPInt *b)
 }
 
 /* Signed subtract: dst = |a - b| for operands with the signs signA and signB; *sign_out gets the sign
- * of a - b. */
+ * of a - b.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_SubtractSigned(CMPInt *a, int signA, CMPInt *b, int signB, CMPInt *dst, int *sign_out)
 {
     int cmp = CMP_Compare(a, b);
@@ -68,7 +73,9 @@ int CMP_SubtractSigned(CMPInt *a, int signA, CMPInt *b, int signB, CMPInt *dst, 
 
 /* Shifts left by n whole words in place: with room, the words move up and the n low words are
  * cleared; otherwise the value is saved, the buffer reallocated without copy, and the saved value
- * copied back above the cleared words. Then the zero top words are trimmed. */
+ * copied back above the cleared words. Then the zero top words are trimmed.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_ShiftLeftByCMPWords(int n, CMPInt *x)
 {
     int oldlen;
@@ -107,7 +114,9 @@ int CMP_ShiftLeftByCMPWords(int n, CMPInt *x)
 }
 
 /* Shifts left by n bits in place: whole words through CMP_ShiftLeftByCMPWords, then the remaining
- * 0-63 bits, growing by one word when the top word carries out. */
+ * 0-63 bits, growing by one word when the top word carries out.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_ShiftLeftByBits(int bits, CMPInt *x)
 {
     int invShift;
@@ -155,7 +164,9 @@ int CMP_ShiftLeftByBits(int bits, CMPInt *x)
     return 0;
 }
 
-/* Shifts right by n whole words in place; an emptied value becomes one zero word. */
+/* Shifts right by n whole words in place; an emptied value becomes one zero word.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_ShiftRightByCMPWords(int n, CMPInt *x)
 {
     int newlen = x->length - n;
@@ -171,7 +182,9 @@ int CMP_ShiftRightByCMPWords(int n, CMPInt *x)
 }
 
 /* Shifts right by n bits in place: whole words through CMP_ShiftRightByCMPWords, then the remaining
- * 0-63 bits. */
+ * 0-63 bits.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_ShiftRightByBits(int bits, CMPInt *x)
 {
     int remBits;
@@ -215,7 +228,9 @@ int CMP_ShiftRightByBits(int bits, CMPInt *x)
     return 0;
 }
 
-/* Trims x->value from word hi down to the first nonzero word and sets the length. */
+/* Trims x->value from word hi down to the first nonzero word and sets the length.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_RecomputeLength(int hi, CMPInt *x)
 {
     unsigned long *value = x->value;
@@ -227,7 +242,9 @@ int CMP_RecomputeLength(int hi, CMPInt *x)
 }
 
 /* How many zero bits stand above the top bit of the top word, 0x20 when that word is zero. This text
- * counts in a 32-bit word; the overlay's own function tests bit 63 and gives 0x40. */
+ * counts in a 32-bit word; the overlay's own function tests bit 63 and gives 0x40.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_GetOffsetOfMSB(CMPInt *x, int *out)
 {
     unsigned long msw = x->value[x->length - 1];
@@ -244,7 +261,9 @@ int CMP_GetOffsetOfMSB(CMPInt *x, int *out)
     return 0;
 }
 
-/* Shifts right by one bit in place. */
+/* Shifts right by one bit in place.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_ShiftRight1Bit(CMPInt *x)
 {
     unsigned long *v = x->value;
@@ -267,7 +286,9 @@ int CMP_ShiftRight1Bit(CMPInt *x)
     return 0;
 }
 
-/* As CMP_ShiftRight1Bit, into dst instead of in place. */
+/* As CMP_ShiftRight1Bit, into dst instead of in place.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_ShiftRight1BitNotInPlace(CMPInt *src, CMPInt *dst)
 {
     int len = src->length;
@@ -297,13 +318,17 @@ int CMP_ShiftRight1BitNotInPlace(CMPInt *src, CMPInt *dst)
     return 0;
 }
 
-/* 1 when the value is even. */
+/* 1 when the value is even.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_IsCMPEven(CMPInt *x)
 {
     return (x->value[0] ^ 1) & 1;
 }
 
-/* 1 when the value is odd. */
+/* 1 when the value is odd.
+   Games: File 2 only.
+   Versions: Japanese. */
 int CMP_IsCMPOdd(CMPInt *x)
 {
     return x->value[0] & 1;

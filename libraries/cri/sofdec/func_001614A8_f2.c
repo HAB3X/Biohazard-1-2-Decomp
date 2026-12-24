@@ -16,7 +16,9 @@ void MWSFSVM_Error(const char *msg);
 SFX MWSFSFX_GetSfxHn(MWPLY mwply);
 void SFX_SetOutZoffset(SFX sfx, Sint32 z_offset);
 
-/* Sets the offset of a movie's output Z values. Reports an error when the player handle is not valid. */
+/* Sets the offset of a movie's output Z values. Reports an error when the player handle is not valid.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME 8x5mt.c mwPlyFxSetOutZoffset
 void mwPlyFxSetOutZoffset(MWPLY mwply, Sint32 z_offset) {
     SFX sfx;

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 1 ONLY | libraries > cri > adx > ADXT_ExecRdCompChk_f1.c */
 /* CRI ADX player: the end of a stream's reading.
-   From a matched decomp.me scratch (decomp.me/scratch/yHHqA). */
+   From a matched decomp.me scratch (decomp.me/scratch/yHHqA).
+   Games: File 1 only. Versions: Japanese. */
 #define NULL 0
 
 typedef int s32;
@@ -85,7 +86,9 @@ void ADXSJD_TermSupply(void*);
 s32 ADXSTM_GetStat(void*);
 
 /* Tells the decoder that no more data comes: in play modes 0 and 1 once the stream has read its file (status 3), in
-   mode 2 always. */
+   mode 2 always.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME yHHqA.c ADXT_ExecRdCompChk
 void ADXT_ExecRdCompChk(ADXT adxt) {
     Sint8 pmode;

@@ -33,7 +33,9 @@ void scePrintf(Char8*, ...);
 void get_fp_from_fname(sceCdlFILE*, s8*, Sint32, Sint32);
 
 /* Finds a file's position and size in the cache (0 and 0 when it is not there). 1 for the name "DVD-ROM", the whole
-   disc. */
+   disc.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: DECOMPME Z4ZvM.c dvci_get_fstate
 Sint32 dvci_get_fstate(Char8* fname, sceCdlFILE* fp) {
     if (strcmp(D_0021E980 /* "DVD-ROM" */, fname) == 0) {

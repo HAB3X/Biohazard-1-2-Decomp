@@ -8,7 +8,9 @@
 
 extern const int dat_0048BE60[][0x61]; /* the bad block list, one superblock (0x184 bytes) after the other */
 
-/* Returns whether a block is in the card's bad block list (superblock offset 0xD0). */
+/* Returns whether a block is in the card's bad block list (superblock offset 0xD0).
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_00186EC0.c func_00186EC0
 int func_00186EC0(int i, int blk) {
     const int *bad = dat_0048BE60[i];

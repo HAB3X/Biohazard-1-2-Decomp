@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #define _data_table D_0023EEC0
 #include "sdk/sif.h"
@@ -29,6 +30,13 @@ void *_sceRpcGetPacket(sceSifRpcState *state);
 
 void _sceRpcFreePacket(sceSifRpcPktHeader *packet);
 
+/* Sends a request to a service on the IOP and, unless told not to wait, sleeps until the answer is back. This is how
+   the game asks the second processor to do anything: read the disc, play a sound, read a controller. In: `client`,
+   the connection; `fno`, which function of the service; `mode`, wait or not; `send`, `ssize`, the data to send;
+   `receive`, `rsize`, where the answer goes; `end_function`, `end_param`, a function to call when the answer
+   arrives. Out: 0, or below 0 on failure.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifCallRpc
 int sceSifCallRpc(sceSifClientData *client, unsigned int fno, unsigned int mode, void *send, int ssize,
                   void *receive, int rsize, sceSifEndFunc end_function, void *end_param)  {

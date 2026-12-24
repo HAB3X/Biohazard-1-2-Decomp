@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/sif.h"
 #include "sdk/libkernl/eekernel.h"
@@ -14,6 +15,9 @@
 unsigned int _sceSifSendCmd(unsigned int cid, int mode, void *packet, int size, void *src,
                                    void *dest, int len);
 
+/* Sends a command packet to the IOP; the form for use inside an interrupt handler.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c isceSifSendCmd
 unsigned int isceSifSendCmd(unsigned int cid, void *packet, int size, void *src, void *dest, int len)  {
     return _sceSifSendCmd(cid, 1, packet, size, src, dest, len);

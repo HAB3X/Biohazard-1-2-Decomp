@@ -14,7 +14,9 @@ typedef struct IirFilt {
 } IirFilt;
 
 /* Decodes one sample: adds the prediction from the last two to input, limits it to 16 bits and keeps it as the
-   newest. Without a filter, gives input back. */
+   newest. Without a filter, gives input back.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c iirflt_put_sig
 short iirflt_put_sig(IirFilt *state, short input) {
     int value;

@@ -9,7 +9,9 @@
 extern void (*adxkey_err_func)(void *obj, const char *msg);
 extern void *adxkey_err_obj;
 
-/* Registers the function that gets the error messages, and the object it is called with. */
+/* Registers the function that gets the error messages, and the object it is called with.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_EntryErrFunc
 int ADXKEY_EntryErrFunc(void (*func)(void *obj, const char *msg), void *obj) {
     adxkey_err_func = func;

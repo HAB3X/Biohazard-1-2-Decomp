@@ -11,7 +11,9 @@ extern MC2Ent D_00269180[];
 extern int func_002BB2D0(int, void *, int, int);
 extern int _sceMcFatGetNextClust(int idx, int n, int *err);
 
-/* Reads directory entry n of the directory that starts at cluster cl; a cluster holds two entries. */
+/* Reads directory entry n of the directory that starts at cluster cl; a cluster holds two entries.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B70C8.c _GetEntryByPos
 int _GetEntryByPos(int idx, MC2Ent *out, int cl, int n) {
     int err = 0;

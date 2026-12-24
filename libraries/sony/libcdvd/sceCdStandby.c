@@ -1,13 +1,16 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
 /* BOTH GAMES | libraries > sony > libcdvd > sceCdStandby.c */
 /* Sony's libcdvd: sceCdStandby. Written after sceCdSeek.c beside it (from Digimon World 4's decomp), which is the
-   same command with a sector number to send; this one sends nothing. */
+   same command with a sector number to send; this one sends nothing.
+   Games: Both games. Versions: Japanese. */
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libcdvd.h"
 
 /* sceCdStandby: spins the disc up and holds the head where it is (N-command 6). Gives 1 when the command was
    sent, 0 when the drive was not ready, busy or the call failed.
-   Both games. */
+   Both games.
+   Games: Both games.
+   Versions: Japanese. */
 int sceCdStandby(void) {
     if (sceCdNcmdDiskReady() == 6) {
         return 0;

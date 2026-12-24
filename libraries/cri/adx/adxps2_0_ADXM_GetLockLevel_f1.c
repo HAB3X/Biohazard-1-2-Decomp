@@ -4,13 +4,16 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: File 1 only. Versions: Japanese. */
 
 #include "cri/adx_ps2.h"
 
 extern int adxm_lock_level;
 
-/* Returns the ADX manager's lock level. */
+/* Returns the ADX manager's lock level.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXM_GetLockLevel
 int ADXM_GetLockLevel(void)  {
     return adxm_lock_level;

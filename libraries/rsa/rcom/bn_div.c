@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_div.c). BN_div: SSLeay's long division of
    bignums, with RCOM's changes: the BN_CTX temporaries taken by address, BN_usub and bn_div_words. With 64-bit
    words the file is built without BN_LLONG, so the quotient estimate uses SSLeay's mul64, not a double-word
-   product. */
+   product.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -17,7 +18,9 @@
 void bn_fix_top(BIGNUM *a);
 
 /* Divides num by divisor: dv gets the quotient and rm the remainder (either may be NULL). Returns 1, or 0 when the
-   divisor is zero or a bignum cannot grow. */
+   divisor is zero or a bignum cannot grow.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/bn_div.c BN_div, with the non-BN_LLONG quotient test of ref/sslc-2.1.0/crypto/bn/bn_div.c
 int BN_div(dv, rm, num, divisor, ctx)
 BIGNUM *dv;

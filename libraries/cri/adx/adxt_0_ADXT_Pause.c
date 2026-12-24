@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxt_0_ADXT_Pause.c */
 /* CRI ADX player: pausing.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/adxrna.h"
 #include "cri/adxcrs.h"
 
@@ -16,7 +17,9 @@ extern int adxt_time_mode;
 extern int adxt_time_unit;
 extern char E02080846_ADXT_Pause_parameter_error[];
 
-/* Pauses (1) or goes on (0): switches the output, and keeps the time where it stood. */
+/* Pauses (1) or goes on (0): switches the output, and keeps the time where it stood.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_Pause
 void ADXT_Pause(AdxtObj *adxt, int sw) {
     int stat;

@@ -26,6 +26,9 @@ extern int D_00486248;
 
 extern int D_0048624C;
 
+/* Makes the two locks that guard the table of open files, the first time they are needed.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libkernl/libkernl_1108C8.c _sceFsIobSemaMK
 void _sceFsIobSemaMK(void)  {
     SemaParam0C50 p;

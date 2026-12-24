@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BAE2B8.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
-   crypto_sslc_rsa_get_info: accepts property 1 and rejects the others with 0x2722; it returns nothing through value. */
+   crypto_sslc_rsa_get_info: accepts property 1 and rejects the others with 0x2722; it returns nothing through value.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "http/key_object.h"
 

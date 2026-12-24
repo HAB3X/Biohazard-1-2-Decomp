@@ -20,6 +20,11 @@ extern int sceDbcSendData2(int s, sceDbcCmd cmd, int *size, char *buf);
 
 extern void *memcpy(void *d, const void *s, unsigned int n);
 
+/* Sets a controller's rumble motors. The game calls it to shake the controller, for example when the character is
+   hit. In: `socket`, the controller's connection; `profile_size` and `profile`, which motors; `data_size` and
+   `data`, how hard each one runs. Out: 1 when the order was sent, 0 when not.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libvib.c sceVibSetActParam
 int sceVibSetActParam(int socket, int profile_size, u_char *profile, int data_size, u_char *data)  {
 	sceDbcCmd cmd;

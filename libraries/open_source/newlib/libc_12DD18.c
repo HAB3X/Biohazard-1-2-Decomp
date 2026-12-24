@@ -32,6 +32,9 @@ extern int vfprintf(FILE_X* fp, const char* fmt, va_list ap);
 // src: SYPHON src/lib/libc/libc_12DD18.c Libc_Vsprintf
 int Libc_Vsprintf(char *str, const char *fmt, va_list ap) __asm__("vsprintf");
 
+/* Writes formatted text into memory from a ready-made list of values (the C library's vsprintf).
+   Games: Both games.
+   Versions: Japanese. */
 int Libc_Vsprintf(char *str, const char *fmt, va_list ap)  {
   int ret;
   FILE_X f;
@@ -47,7 +50,9 @@ int Libc_Vsprintf(char *str, const char *fmt, va_list ap)  {
 
 /* merge_units: end func_0012EAA8 */
 
-/* merge_units: begin func_0012EB00 */
+/* merge_units: begin func_0012EB00
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_12DD18.c vsprintf_r
 int vsprintf_r(reent_X *ptr, char *str, const char *fmt, va_list ap)  {
   int ret;
@@ -71,6 +76,9 @@ extern struct reent_0012EB58 { int _errno; };
 // src: SYPHON src/lib/libc/libc_12DD18.c Newlib_WriteR
 long Newlib_WriteR(struct reent_0012EB58* ptr, int fd, void* buf, unsigned int cnt) __asm__("_write_r");
 
+/* Writes to a file for the C library and stores the system's error number if it failed (newlib's _write_r).
+   Games: Both games.
+   Versions: Japanese. */
 long Newlib_WriteR(struct reent_0012EB58* ptr, int fd, void* buf, unsigned int cnt)  {
     long ret;
     D_0058805C = 0;
@@ -81,6 +89,10 @@ long Newlib_WriteR(struct reent_0012EB58* ptr, int fd, void* buf, unsigned int c
 
 extern void Newlib_Smakebuf(FILE_X* fp);
 
+/* Gets a file ready for writing: checks it may be written, switches it from reading if need be, and gives it holding
+   memory.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_12DD18.c __swsetup
 int __swsetup(register FILE_X * fp)  {
   CHECK_INIT (fp);

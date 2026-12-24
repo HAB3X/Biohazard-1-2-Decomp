@@ -5,19 +5,25 @@
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
 
-/* User output element: nothing to shut down. */
+/* User output element: nothing to shut down.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdainf.c SFUO_Finish
 int SFUO_Finish(void)  {
     return 0;
 }
 
-/* User output element: nothing to pause. */
+/* User output element: nothing to pause.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdainf.c SFUO_Pause
 int SFUO_Pause(void)  {
     return 0;
 }
 
-/* User output element: nothing to seek. */
+/* User output element: nothing to seek.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdainf.c SFUO_Seek
 int SFUO_Seek(void)  {
     return 0;

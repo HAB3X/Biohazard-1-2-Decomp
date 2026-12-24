@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxb_scan2.c */
 /* CRI ADX decoder (ADXB): taking a handle, its data ID, its saved state and its key.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxb.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxb.c.
+   Games: Both games. Versions: Japanese. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 #include "cri/skg.h"
 #include "cri/string_2.h"
@@ -11,7 +12,9 @@ extern AdxbObj adxb_obj[16];
 short *adxb_DefGetWr(void *adxb, int *wpos, int *room, int *rest);
 void adxb_DefAddWr(void *adxb, int a, int b);
 
-/* Takes a free decoder and an expander for it and sets the buffer the samples go to; 0 when none is free. */
+/* Takes a free decoder and an expander for it and sets the buffer the samples go to; 0 when none is free.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxb.c ADXB_Create
 AdxbObj *ADXB_Create(int maxnch, short *pcmbuf, int pcmbsize, int pcmbdist) {
     AdxbObj *p;
@@ -49,27 +52,35 @@ AdxbObj *ADXB_Create(int maxnch, short *pcmbuf, int pcmbsize, int pcmbdist) {
     return p;
 }
 
-/* The data ID from the sound's header. */
+/* The data ID from the sound's header.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxb.c ADXB_GetDataId
 char *ADXB_GetDataId(AdxbObj *obj) {
     return obj->dataid;
 }
 
-/* Saves the expander's history and keys in the handle. */
+/* Saves the expander's history and keys in the handle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxb.c ADXB_TakeSnapshot
 void ADXB_TakeSnapshot(AdxbObj *obj) {
     ADXPD_GetDly(obj->xpd, obj->dly1, obj->dly2);
     ADXPD_GetExtPrm(obj->xpd, &obj->xp_key, &obj->xp_km, &obj->xp_ka);
 }
 
-/* Gives the expander back the saved history and keys. */
+/* Gives the expander back the saved history and keys.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxb.c ADXB_RestoreSnapshot
 void ADXB_RestoreSnapshot(AdxbObj *rec) {
     ADXPD_SetDly(rec->xpd, rec->dly1, rec->dly2);
     ADXPD_SetExtPrm(rec->xpd, rec->xp_key, rec->xp_km, rec->xp_ka);
 }
 
-/* Sets the handle's key, made from a text. */
+/* Sets the handle's key, made from a text.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/adxb.c ADXB_SetExtString
 void ADXB_SetExtString(AdxbObj *block, const char *text) {
     unsigned short first;

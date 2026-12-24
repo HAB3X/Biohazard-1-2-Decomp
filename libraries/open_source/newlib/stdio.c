@@ -4,11 +4,15 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 #include "libc/newlib_stdio.h"
 #include "libc/newlib_syscalls.h"
 
 
+/* The C library's standard "read" step for a file: reads from the system and moves the file's position on.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/stdio.c __sread
 int __sread(void *cookie, char *buf, int n) {
     FILE *fp = cookie;
@@ -24,6 +28,9 @@ int __sread(void *cookie, char *buf, int n) {
 }
 
 
+/* The C library's standard "write" step for a file; for a file opened to append it first moves to the end.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/stdio.c __swrite
 int __swrite(void *cookie, const char *buf, int n) {
     FILE *fp = cookie;
@@ -38,6 +45,9 @@ int __swrite(void *cookie, const char *buf, int n) {
 long _lseek_r(struct _reent *ptr, int fd, long offset, int whence);
 
 
+/* The C library's standard "move" step for a file; it also remembers the new position.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/stdio.c __sseek
 long __sseek(void *cookie, long offset, int whence) {
     FILE *fp = cookie;
@@ -54,6 +64,9 @@ long __sseek(void *cookie, long offset, int whence) {
 }
 
 
+/* The C library's standard "close" step for a file.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/stdio.c __sclose
 int __sclose(void *cookie) {
     FILE *fp = cookie;

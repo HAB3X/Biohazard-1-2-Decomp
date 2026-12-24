@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libmpeg.h"
 
@@ -15,6 +16,12 @@
 /* Decodes the picture into its frame or field slot and marks the slot's picture decoded. */
 extern char D_0021FC00[];
 extern char D_0021FC20[];
+
+/* Decodes one picture, or skips it when the game asked to skip pictures of its kind. It picks the picture slot for a
+   whole frame or for the top or bottom interlaced half, decodes the body, and afterwards rotates the reference
+   pictures. Out: whether a picture was decoded.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/picture.c _decPicture
 int _decPicture(_sceMpegDecoder *dec) {
     _sceMpegPicture *picture;
@@ -47,7 +54,9 @@ int _decPicture(_sceMpegDecoder *dec) {
 }
 
 
-/* Outputs the picture now due: a B picture at once, otherwise the previous reference picture. */
+/* Outputs the picture now due: a B picture at once, otherwise the previous reference picture.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/picture.c _sceMpegOutputFrame
 void _sceMpegOutputFrame(_sceMpegDecoder *dec, int count, int output) {
     _sceMpegPicture *top, *bottom;
@@ -74,7 +83,9 @@ void _sceMpegOutputFrame(_sceMpegDecoder *dec, int count, int output) {
 
 
 /* Rotates the reference pictures for the picture about to be decoded and picks the slot's picture it fills.
- * Returns 1 when the references it needs are decoded (or no reference is needed). */
+ * Returns 1 when the references it needs are decoded (or no reference is needed).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/picture.c _updateRefImage
 int _updateRefImage(_sceMpegDecoder *dec, int second) {
     _sceMpegPicture *selected;

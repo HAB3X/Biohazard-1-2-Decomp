@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BCC5D0.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
-   set_dh: replaces a temporary DH slot with a copy of the parameters carrying a fresh key pair. */
+   set_dh: replaces a temporary DH slot with a copy of the parameters carrying a fresh key pair.
+   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
 
 #include "http/types_5.h"
 
@@ -15,7 +16,9 @@ extern void DH_free(TemporaryKey *key);
 
 extern void ERR_put_error(s32, s32, s32, const char *, s32);
 
-/* @bug: when DH_generate_key fails, the duplicate made just before is not freed. */
+/* @bug: when DH_generate_key fails, the duplicate made just before is not freed.
+   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BCC5D0.c func_00BCC5D0
 s32 set_dh(TemporaryKey **slot, const TemporaryKey *key) {
     TemporaryKey *copy = DH_params_dup(key);

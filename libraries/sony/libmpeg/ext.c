@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #include "sdk/libmpeg.h"
 #define IPU_CTRL (*(volatile unsigned int *)0x10002010)
@@ -37,7 +38,9 @@ void _copyrightExtension(_sceMpegDecoder *dec);
 
 void _pictureCodingExtension(_sceMpegDecoder *dec);
 
-/* Aligns to a byte and skips to the next 0x000001 start-code prefix. */
+/* Aligns to a byte and skips to the next 0x000001 start-code prefix.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/ext.c _nextStartCode
 void _nextStartCode(_sceMpegDecoder *dec)  {
     int n;
@@ -52,7 +55,9 @@ void _nextStartCode(_sceMpegDecoder *dec)  {
     }
 }
 
-/* The slice header after slice_start_code; returns 0 (slice_vertical_position_extension is never sent). */
+/* The slice header after slice_start_code; returns 0 (slice_vertical_position_extension is never sent).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/ext.c _sliceHeader
 int _sliceHeader(_sceMpegDecoder *dec)  {
     dec->quantiser_scale_code = _ipuGetBits(dec, 5);
@@ -65,7 +70,9 @@ int _sliceHeader(_sceMpegDecoder *dec)  {
 }
 
 /* Reads headers up to the next picture; returns its coding type, 0 at the end of the sequence and -1 when
-   aborted. The picture's time stamps come from the stream's callback. */
+   aborted. The picture's time stamps come from the stream's callback.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/ext.c _sceMpegNextHeader
 int _sceMpegNextHeader(_sceMpegDecoder *dec)  {
     unsigned int code;
@@ -99,6 +106,11 @@ int _sceMpegNextHeader(_sceMpegDecoder *dec)  {
     }
 }
 
+/* Reads the header at the start of one movie picture: its place in display order and its kind. (A movie stores some
+   pictures whole, called I; some as changes from an earlier one, P; and some as changes from both an earlier and a
+   later one, B.) For P and B pictures it also reads how far things may have moved. In: `dec`, the decoder.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/ext.c _pictureHeader
 void _pictureHeader(_sceMpegDecoder *dec)  {
     int temporal_reference;
@@ -121,6 +133,11 @@ void _pictureHeader(_sceMpegDecoder *dec)  {
 
 void _extensionAndUserData(_sceMpegDecoder *dec);
 
+/* Reads the extra header an MPEG-2 picture carries: how movement is coded, whether the picture is a whole frame or
+   one of its two interlaced halves, which half comes first, and some settings passed straight to the IPU (the movie
+   chip). In: `dec`, the decoder.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/ext.c _pictureCodingExtension
 void _pictureCodingExtension(_sceMpegDecoder *dec)  {
     dec->f_code[0][0] = _ipuGetBits(dec, 4);
@@ -150,6 +167,9 @@ void _pictureCodingExtension(_sceMpegDecoder *dec)  {
     }
 }
 
+/* Skips optional extra bytes in a movie header. Each is announced by a 1 bit; a 0 bit ends them.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/ext.c _extraBitInformation
 void _extraBitInformation(_sceMpegDecoder *dec)  {
     while (_ipuGetBits(dec, 1) != 0) {
@@ -158,7 +178,9 @@ void _extraBitInformation(_sceMpegDecoder *dec)  {
 }
 
 /* The picture's display order: temporal_reference counts from the GOP's start; after a GOP whose first
-   picture is a B picture with a negative reference, that picture comes 1024 later. */
+   picture is a B picture with a negative reference, that picture comes 1024 later.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/ext.c _temporalOrder
 void _temporalOrder(_sceMpegDecoder *dec, int temporal_reference)  {
     int fresh = 0;
@@ -184,6 +206,11 @@ void _temporalOrder(_sceMpegDecoder *dec, int temporal_reference)  {
     }
 }
 
+/* Reads the header of a "group of pictures", a run of movie pictures that starts with a whole one, so playback can
+   begin there. It skips the time code and notes whether the group stands alone and whether an edit broke its link to
+   the group before. In: `dec`, the decoder.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/ext.c _groupOfPicturesHeader
 void _groupOfPicturesHeader(_sceMpegDecoder *dec)  {
     dec->set_broken_link = 0;
@@ -205,6 +232,11 @@ extern char D_0021FBA8[];
 
 extern char D_0021FBD0[];
 
+/* Reads new "quantiser" tables from the movie, when the movie brings its own. The tables say how coarsely each
+   detail of the picture was stored; they are loaded into the IPU. Tables for colour only are not supported and are
+   reported as an error. In: `dec`, the decoder.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/ext.c _quantMatrixExtension
 void _quantMatrixExtension(_sceMpegDecoder *dec)  {
     if ((dec->load_intra_quantiser_matrix = _ipuGetBits(dec, 1)) != 0) {
@@ -225,6 +257,11 @@ void _quantMatrixExtension(_sceMpegDecoder *dec)  {
     }
 }
 
+/* Reads how far the picture should be shifted on the screen (used for wide pictures shown on a normal TV). A picture
+   can carry one, two or three shifts depending on how many TV fields it lasts; this works out how many and reads
+   them. In: `dec`, the decoder.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/ext.c _pictureDisplayExtension
 void _pictureDisplayExtension(_sceMpegDecoder *dec)  {
     int i;
@@ -257,7 +294,9 @@ void _pictureDisplayExtension(_sceMpegDecoder *dec)  {
     }
 }
 
-/* Read and dropped. */
+/* Read and dropped.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/ext.c _copyrightExtension
 void _copyrightExtension(_sceMpegDecoder *dec)  {
     _ipuGetBits(dec, 1); /* copyright_flag */

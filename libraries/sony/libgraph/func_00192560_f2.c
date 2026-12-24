@@ -35,7 +35,9 @@ extern s32 checkModelVersion(void);
 extern void _GetGsDxDyOffset(s32 mode, s32 *horizontal, s32 *vertical, s32 *display_width, s32 *display_height);
 
 /* Fills the display registers for a picture: for NTSC (screen mode 2) and PAL (3) with or without interlace, and for
-   480p (0x50). Any other mode is reported and leaves the display register as it was. */
+   480p (0x50). Any other mode is reported and leaves the display register as it was.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libcdvd/func_00192560.c func_00192560
 void sceGsSetDefDispEnv(struct sceGsDispEnv *output, s16 pixel_storage_format, s16 width, s16 height,
                         s16 horizontal_offset, s16 vertical_offset) {

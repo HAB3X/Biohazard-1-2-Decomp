@@ -4,7 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   Games: Both games. Versions: Japanese. */
 
 #ifdef VERSION_F2   /* File 2's names for these */
 #define htci_err_func htg_ci_err_func
@@ -181,7 +182,9 @@ void htci_zero_padding(HtCiFile *h, int nsct)  {
 
 void htCiExecHndl(HtCiFile *h);
 
-/* Finishes the handle's read once its SRD request ends (dvCiExecHndl's shape on the host file system). */
+/* Finishes the handle's read once its SRD request ends (dvCiExecHndl's shape on the host file system).
+   Games: Both games.
+   Versions: Japanese. */
 void htCiExecHndl(HtCiFile *h)  {
     if (h->stm == NULL) {
         return;
@@ -302,7 +305,10 @@ extern int htg_ci_dbg_out_lv;
 void htCiStopTr(HtCiFile *h);
 void htci_free(HtCiFile *h);
 
-/* Stops any read, closes the host file unless it came from the file cache, and frees the handle. */
+/* Stops any read, closes the host file unless it came from the file cache, and frees the handle.
+   Games: Both games.
+   Versions: Japanese. */
+// src: DW4 src/cri/htci.c htCiClose
 void htCiClose(HtCiFile *h) {
     int result;
 
@@ -661,7 +667,9 @@ extern char D_0021EDD8[], D_0021EE00[], D_0021EE20[], D_0021EE38[];
 extern int htg_ci_dbg_out_lv;
 
 /* Opens up to 13 of the cached files by their listed names, recording each one's handle and size; the count
-   opened. */
+   opened.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c open_file_all
 int open_file_all(char *buf, int n) {
     HtCiFileLoc *files = (HtCiFileLoc *)buf;
@@ -722,7 +730,9 @@ extern char D_0021EE68[], D_0021EE90[], D_0021EEB0[];
 
 /* Closes the cached files and empties the list; 0 when there is no list. */
 /* match: defined above htci_init_flist, as in the game: the compiler treats a call to a function it has
-   already compiled differently, and the last print's delay slot shows it. */
+   already compiled differently, and the last print's delay slot shows it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c close_file_all
 int close_file_all(void) {
     char path[256];
@@ -845,7 +855,9 @@ extern char htci_prefix[40];
 extern char D_0021ED90[], D_0021EDA8[];
 extern int htg_ci_dbg_out_lv;
 
-/* Stops the handle's read, waiting (up to a timeout) for it to finish (dvCiStopTr's shape). */
+/* Stops the handle's read, waiting (up to a timeout) for it to finish (dvCiStopTr's shape).
+   Games: Both games.
+   Versions: Japanese. */
 void htCiStopTr(HtCiFile *h)  {
     int count = 0;
 
@@ -880,7 +892,9 @@ void htCiStopTr(HtCiFile *h)  {
 }
 
 /* Reads the file list flist and fills the file cache in fcbuf (dvCiLoadFcache's shape); the bytes used.
-   Both games. */
+   Both games.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiLoadFcache
 int htCiLoadFcache(const char *flist, void *fcbuf, unsigned int fcsize, int maxflen)  {
     int n;
@@ -925,7 +939,9 @@ extern char D_0021EAD8[], D_0021EB08[], D_0021EB28[], D_0021EB50[]; /* the error
 extern char D_0021EB88[], D_0021EBB0[], D_0021EBE8[], D_0021EC18[];
 extern int htg_ci_dbg_out_lv;
 
-/* The size of the host file fname: from the cached list, else by opening it and seeking to its end. */
+/* The size of the host file fname: from the cached list, else by opening it and seeking to its end.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiGetFileSize64
 long htCiGetFileSize64(const char *fname) {
     HtCiFileLoc loc;
@@ -992,7 +1008,9 @@ long htCiGetFileSize64(const char *fname) {
 extern char D_0021EC48[], D_0021EC70[], D_0021EC98[], D_0021ECC8[], D_0021ECF0[];
 
 /* Opens a file for the cache: the cached copy when the file list has it, else the file on the disc. Zero (with
-   the error callback told) when the name is missing, the mode is not read, no handle is free or the open fails. */
+   the error callback told) when the name is missing, the mode is not read, no handle is free or the open fails.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiOpen
 HtCiFile *htCiOpen(const char *fname, void *atr, int rw)  {
     HtCiFileLoc loc;

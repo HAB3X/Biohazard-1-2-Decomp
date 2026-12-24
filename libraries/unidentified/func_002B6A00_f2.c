@@ -14,7 +14,9 @@ extern MC2Cache D_00512C88[];
 extern MC2Super D_0048BD90[];
 extern int func_002BACB8(int, void *, int, int);
 
-/* Finds the FAT cluster that holds an entry: reads the card's indirect FAT through a one-cluster cache. */
+/* Finds the FAT cluster that holds an entry: reads the card's indirect FAT through a one-cluster cache.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6A00.c func_002B6A00
 int func_002B6A00(int idx, int n, int *err) {
     MC2Super *sb = &D_0048BD90[idx];
