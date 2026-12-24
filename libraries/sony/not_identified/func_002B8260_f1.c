@@ -19,7 +19,14 @@ extern int _sceMcFatGetNextClust(int, int, int *);
    Filter donor). Draft note (perm-check, 2026-12-24, from a permuter farm lead): the end of the chain returned at once
    (`if (cl == -1) return 0x81010002;`, no nf label) 119 -> 47; the original still keeps that return last, after
    0x81019002's. Worse: the name-too-long break as a return (161), a break with 0x81010002 after the loop (161), a
-   goto to a bad label (144); while (1) for for (;;) the same 47. */
+   goto to a bad label (144); while (1) for for (;;) the same 47.
+   gap-check (2026-12-24), KNOWN GAP: the game's layout needs the first return after the cluster loop (0x81019002)
+   to stand inside a loop statement, with the 0x81010002 return after it: then the compiler leaves the return
+   blocks in the loop, as the game has them. Any loop does it (do while (0), for (;;), while (1)); nothing shows
+   what Sony wrote there, and a loop that only wraps a return is a trick unless a real macro is shown. Ten more
+   plain forms tried here (a result variable, the chain's end as a break / a do-while test / the loop's own test,
+   both returns inside the loop after a continue, one tail on a condition): 14 to 58 words by aligned count; levels
+   and pass switches: no gain. docs/KNOWN_GAPS.md. */
 /* Looks for a name among the n entries of a directory that starts at cluster cl; *out gets the entry, *pos its
    place. */
 // src: SYPHON src/lib/func_002B8260.c _SearchEntry

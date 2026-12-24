@@ -52,7 +52,9 @@ void mwPlyFxSetCompoMode(MwsfdPly *ply, int mode) {
    the C can choose the value; a do while (0) only disturbs the tie and stays a trick. Taken off the permuter farm.
    Putting CRI's mwsfsfx.c back together does not bring it back: with mwsfsfx_scan.c and mwsfsfx_scan2.c in front
    and this function after mwPlyFxSetLumiPrm the field is still 0 (our headers are far smaller than CRI's, so
-   the compiler has not reused memory by then). Lead ruling 2026-12-24: proven known gap. */
+   the compiler has not reused memory by then). Lead ruling 2026-12-24: proven known gap.
+   gap-check (2026-12-24): measured again, 68 of 300 copies exact in both games; 19 flag sets (debug formats,
+   warnings, profiling) change nothing. docs/KNOWN_GAPS.md. */
 /* The luminance key of a movie's alpha: its two limits, and the key as 1 only when it is 1. */
 // src: DW4 src/cri/mwsfsfx.c mwPlyFxGetLumiPrm
 void mwPlyFxGetLumiPrm(MwsfdPly *ply, int *first, int *second, MwsfdLumiKey *flag) {
