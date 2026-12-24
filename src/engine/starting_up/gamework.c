@@ -23,7 +23,7 @@ u8 *record_pool_reserve(s32 count, s32 owner);
 extern u16 D_0048B9B8[];    /* the player motion set loaded */
 extern s16 D_0048B9BA[];
 extern u16 D_0048B5B0[];    /* per scenario: its player motion set */
-#define BIT(a, n) ((1 << ((n) & 0x1F)) & (a)[(n) >> 5])
+#define BIT(a, n) ((1 << ((n) & 0x1F)) & (a)[(u32)(n) >> 5])
 void RoomEnemies_CollectKinds(void);
 
 /* Takes the game's work memory (again), with room for count entries.
@@ -163,7 +163,7 @@ void trim_model_part_arena_tail(void) {
 #ifdef NON_MATCHING
 /* Whether enemy type `type` shares its models (its bit in D_006D6150), as 0 or 1.
    File 1 only. */
-inline s32 EnemyType_SharesModels(s32 type) {
+inline s32 EnemyType_SharesModels(u32 type) {
     return BIT(D_006D6150, type) != 0;
 }
 
@@ -182,6 +182,7 @@ void RoomEnemies_CollectKinds(void) {
     s32 i;
     s32 j;
     s32 found;
+    u16 *area;
 
     id = gOptions.room;
     cur = gWorldState.area[2][id];
@@ -194,13 +195,14 @@ void RoomEnemies_CollectKinds(void) {
         gRoomEnemyKinds.kinds[0][i] = -1;
         gRoomEnemyKinds.models[0][i] = -1;
     }
+    area = &gWorldState.area[2][id];
     nk = 0;
     nm = 0;
     for (i = 0, e = gEnemySets; i < gGame.enemySetCount; i++, e++) {
         if (EnemyType_SharesModels(e->type) == 0 || e->type != gWorldState.type[0]) {
             continue;
         }
-        if (gWorldState.area[2][e->room] != gWorldState.area[2][id]) {
+        if (gWorldState.area[2][e->room] != *area) {
             continue;
         }
         if (e->always == 0 && e->room != gOptions.room) {
@@ -223,16 +225,16 @@ void RoomEnemies_CollectKinds(void) {
             }
         }
         if (nm == 0) {
-            gRoomEnemyKinds.models[0][nm++] = gWorldState.model[0][gWorldState.area[2][id]];
+            gRoomEnemyKinds.models[0][nm++] = gWorldState.model[0][*area];
         } else {
             found = 0;
             for (j = 0; j < nm; j++) {
-                if (gRoomEnemyKinds.models[0][j] == gWorldState.model[0][gWorldState.area[2][id]]) {
+                if (gRoomEnemyKinds.models[0][j] == gWorldState.model[0][*area]) {
                     found = 1;
                 }
             }
             if (found == 0) {
-                gRoomEnemyKinds.models[0][nm++] = gWorldState.model[0][gWorldState.area[2][id]];
+                gRoomEnemyKinds.models[0][nm++] = gWorldState.model[0][*area];
             }
         }
     }
@@ -248,13 +250,14 @@ void RoomEnemies_CollectKinds(void) {
         gRoomEnemyKinds.kinds[1][i] = -1;
         gRoomEnemyKinds.models[1][i] = -1;
     }
+    area = &gWorldState.area[3][id];
     nk = 0;
     nm = 0;
     for (i = 0, e = gEnemySets; i < gGame.enemySetCount; i++, e++) {
         if (EnemyType_SharesModels(e->type) == 0 || e->type != gWorldState.type[1]) {
             continue;
         }
-        if (gWorldState.area[3][e->room] != gWorldState.area[3][id]) {
+        if (gWorldState.area[3][e->room] != *area) {
             continue;
         }
         if (e->always == 0 && e->room != gOptions.room) {
@@ -277,16 +280,16 @@ void RoomEnemies_CollectKinds(void) {
             }
         }
         if (nm == 0) {
-            gRoomEnemyKinds.models[1][nm++] = gWorldState.model[1][gWorldState.area[3][id]];
+            gRoomEnemyKinds.models[1][nm++] = gWorldState.model[1][*area];
         } else {
             found = 0;
             for (j = 0; j < nm; j++) {
-                if (gRoomEnemyKinds.models[1][j] == gWorldState.model[1][gWorldState.area[3][id]]) {
+                if (gRoomEnemyKinds.models[1][j] == gWorldState.model[1][*area]) {
                     found = 1;
                 }
             }
             if (found == 0) {
-                gRoomEnemyKinds.models[1][nm++] = gWorldState.model[1][gWorldState.area[3][id]];
+                gRoomEnemyKinds.models[1][nm++] = gWorldState.model[1][*area];
             }
         }
     }

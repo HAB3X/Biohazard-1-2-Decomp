@@ -1115,7 +1115,7 @@ Code whose place nobody has worked out yet.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `f2_func_001B2B50` | `main` 001B2B50 | 203 | [draft](../../src/engine/not_sorted_yet/own1_f2.c#L174) | Collects the enemy kinds and models one enemy group of the room's enemy sets has now |
+| `f2_func_001B2B50` | `main` 001B2B50 | 203 | [draft](../../src/engine/not_sorted_yet/own1_f2.c#L183) | Collects the enemy kinds and models one enemy group of the room's enemy sets has now |
 | `func_003512D0` | `submain` 003512D0 | 545 | [draft](../../src/engine/not_sorted_yet/helpers_own1_f2.c#L1019) | Goes through every unlock list's entries (D\_0035DA40: a mode word, then a condition per word: kind, a, b in its bytes; kind 0xFF ends) and sets the save's fresh bit of each whose conditions hold ... |
 
 ## Engine: sound
