@@ -44,7 +44,7 @@ void Enemy_StartMotionF2(Thing *t, s16 motion, f32 start, f32 blend);
 void start_motion_on_all_tracks_set_two(Thing *t, s32 motion, f32 start, f32 blend);
 void Enemy_TiltBone(Thing *t, s32 a);
 void func_00709C60(Thing *t, s32 a, f32 x);
-void func_00709E40(Thing *t, f32 x);
+s8 Enemy_AdvanceTracksAndLoop(DrawObjFull *o, f32 speed);
 void Actor_PlayMotionOnAllTracks(Thing *t, s32 id);
 void func_0056A330(Thing *t, s32 a, s32 b);
 void func_005B29C0(Thing *t, s32 a);
@@ -518,8 +518,8 @@ void func_0058D000(Thing *t) {
     }
 }
 
-/* Action 2: runs its step from D_00718700 (func_0058C590, Enemy16_StepWaitForGrab, func_0058C850, func_0058C9F0,
-   func_0058CCC0).
+/* Action 2: runs its step from D_00718700 (func_0058C590, Enemy16_StepWaitForGrab, Enemy16_StepHoldTarget,
+   func_0058C9F0, func_0058CCC0).
    File 2 only. */
 void func_0058C570(Thing *t) {
     ((void (**)(Thing *))D_00718700)[t->act[1]](t);
@@ -939,7 +939,7 @@ void update_held_item(ActorD *a) {
         return;
     }
     if (a->type == ACTOR_TYPE_PLAYER && a->kind == gGamePlayerNo[0]) {
-        if (func_00631D60(a, item) != 0) {
+        if (Char_UseHandItem(a, item) != 0) {
             func_00631EE0(a, item);
         }
     } else {
@@ -953,7 +953,7 @@ void update_held_item(ActorD *a) {
                 request_actor_sound_or_class1_remap(a, 1);
                 return;
             case 1:
-                if (func_00631D60(a, item) == 0) {
+                if (Char_UseHandItem(a, item) == 0) {
                     return;
                 }
                 break;
@@ -1569,7 +1569,7 @@ void func_00709C00(Thing *t) {
         func_00709C60(t, 4, 0.0f);
         break;
     case 1:
-        func_00709E40(t, 1.0f);
+        Enemy_AdvanceTracksAndLoop((DrawObjFull *)t, 1.0f);
         break;
     }
 }

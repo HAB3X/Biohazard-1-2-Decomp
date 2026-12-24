@@ -68,7 +68,7 @@ typedef struct {
 void Zone_RunPeriodicEffect(ZoneTask *t);
 #ifdef VERSION_F2
 extern Vec4f D_00719910;
-void func_005AFE00(f32 *pos, s16 *cycle, f32 *tint);
+void Effect_SpawnTintedGlintInTurn();
 #endif
 void Effect_UpdateDelayed(Obj250L *e);
 #ifdef VERSION_F2
@@ -129,7 +129,7 @@ void Zone_RunPeriodicEffect(ZoneTask *t) {
         if (--t->timer < 0) {
 #ifdef VERSION_F2
             if (z->unk52 & 0x4000) {
-                func_005AFE00(t->pos, &t->unkE, tint.v);
+                Effect_SpawnTintedGlintInTurn(t->pos, &t->unkE, tint.v);
             } else
 #endif
             {

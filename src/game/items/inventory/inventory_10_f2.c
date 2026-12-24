@@ -71,8 +71,8 @@ s8 Item_UseOne(s32 slot, s32 mode) {
 }
 
 /* Uses a carried item on a character: healing items (type flag 4) through Item_ApplyHealing, those of flag 8 through
-   func_00586DD0, taking one off the count. Returns 0 nothing done, 1 done, 2 the last one is gone, 3 for the answer
-   3.
+   Item_PutDownWithinLimit, taking one off the count. Returns 0 nothing done, 1 done, 2 the last one is gone, 3 for the
+   answer 3.
    File 2 only. */
 s8 Item_UseOnCharacter(s32 slot, DrawObjFull *o) {
     s32 tf;
@@ -94,7 +94,7 @@ s8 Item_UseOnCharacter(s32 slot, DrawObjFull *o) {
             r = (s8)Item_ApplyHealing(it, o);
             break;
         case 8:
-            r = (s8)func_00586DD0(it, o);
+            r = (s8)Item_PutDownWithinLimit(it, o);
             break;
         }
         cnt = it->count;

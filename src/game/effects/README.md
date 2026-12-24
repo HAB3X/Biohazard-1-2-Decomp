@@ -167,6 +167,16 @@ Drafts that do not match the game yet: `Effect_SampleTrackPose`.
 |---|---|
 | `Effect_InitSpark` | Starts a drifting spark: shows it at its start position with two random spins, an upward speed and a random sideways drift, for 5 frames before it fades |
 
+### [effect_spawns_by_kind_f2.c](effect_spawns_by_kind_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Effect_SpawnAtBoneByKind` | Starts the effect of number n for its owner, at its place from a bone; effects 10 and 14 are left out online under rule 1 |
+| `Effect_SpawnTintedGlintInTurn` | Starts one of three glints by chance at a place, tinted, and works out how long until the next of three turns |
+| `Char_SetPulseLight` | Lights a character brighter and darker again over 14 frames, in the colour of its pulse |
+
 ### [effect_texture_offsets_and_spinners.c](effect_texture_offsets_and_spinners.c)
 
 | Function | What it does |

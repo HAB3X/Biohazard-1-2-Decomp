@@ -251,7 +251,8 @@ void Scissortail_WaitToPounce(Thing *t) {
 
 /* Sets the timers an enemy starts its action and step with: actions 1 and 2 by step, action 4 steps 0 and 3 (-1 when
    dead) and action 5 step 6 by the difficulty; then picks the motion variant.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_SetStepTimers(Thing *t) {
     t->timer1 = 0;
     switch (t->act[0]) {

@@ -36,7 +36,7 @@ typedef struct {
     RoomSlotView *slot; /* 0x2C */
 } RoomGridView;
 void Grid_GetPos(f32 *out, RoomGridView *o);
-void func_00689620(RoomGridView *o);
+void Grid_RefreshAreas();
 
 /* The update functions of the item objects, by kind. */
 typedef struct {
@@ -76,7 +76,7 @@ RoomObjRec *Grid_Alloc(s8 room, s8 unk2) {
 }
 
 /* Updates a room object record: gets its position (Grid_GetPos), copies it into the record and into the record's slot,
-   queries the floor under it and refreshes the collision proxies (func_00689620).
+   queries the floor under it and refreshes the collision proxies (Grid_RefreshAreas).
    File 2 only. */
 void func_00688950(RoomGridView *o) {
     Vec3 pos;
@@ -90,7 +90,7 @@ void func_00688950(RoomGridView *o) {
         o->slot->pos = pos;
         find_floor_with_local_scratch(&o->pos.x, o->slot->sub, 0xFF);
     }
-    func_00689620(o);
+    Grid_RefreshAreas(o);
 }
 
 /* Puts the room objects of the current room in place: clears the links and counters of every record in use, makes the

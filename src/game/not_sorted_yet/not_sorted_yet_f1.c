@@ -868,7 +868,7 @@ void DoorZone_TouchPrompt(DoorProxyZone *z) {
 
 extern u8 gNetMsg[];
 void encode_float_xyz(f32 *xyz, u8 *out, s32 a, u8 *b);
-void Enemy_PublishNetMessage(Thing *t);
+void Enemy_PublishNetMessage();
 
 /* Records a change to an enemy's set entry (its new room, and for event 0x33 the position it was last at) in the
    shared message and tells the other players; only in an online game when the enemy is not scripted.

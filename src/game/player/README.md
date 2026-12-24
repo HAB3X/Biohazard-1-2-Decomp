@@ -35,6 +35,19 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Char_BittenByPattern` | Action 5, step 16: the enemy catches the character from the front or the back; once it is ready the character is hurt with one of two motions after another, as ... |
 
+### [char_action_steps_f2.c](char_action_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `stand_again` | Lets the character stand again, its motion blended in over so many frames |
+| `Char_StepHitTurned` | Motion kind 0x90: hit, the character turns its back to who hit it and staggers |
+| `Char_StepToDoorAndOpen` | Motion kind 0x31: the character steps to its spot at a door, opens it and goes on with action 0x81 |
+| `Char_StepWaitAtDoor` | Motion kind 0x32: the character holds a door until it is let go |
+| `Char_StepStunned` | Motion kind 0x45: stunned for a time, longer by the low bits of its fourth action byte, then it falls the way the top bit says |
+| `Char_StepScriptedStand` | Motion kind 0x46: the character puts its item away and plays the motion of its group until something else starts |
+
 ### [char_checks_f2.c](char_checks_f2.c)
 
 **File 2 only.**
@@ -692,7 +705,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `func_0058C310` | Starts motion 7 with the actor 108 below the height at 0x184, then runs its next step when the animation ends |
 | `func_0058CFA0` | Action 3 (hurt): cannot be hit once its health is gone, raises the hurt flag of its set and runs the step from jtbl_249798 (func_0058D000, func_0058D080) |
 | `func_0058D000` | Hurt step 0: starts motion 0xE (unless already playing) standing, then hands over to func_0058D2D0 when it ends |
-| `func_0058C570` | Action 2: runs its step from D_00718700 (func_0058C590, Enemy16_StepWaitForGrab, func_0058C850, func_0058C9F0, func_0058CCC0) |
+| `func_0058C570` | Action 2: runs its step from D_00718700 (func_0058C590, Enemy16_StepWaitForGrab, Enemy16_StepHoldTarget, func_0058C9F0, func_0058CCC0) |
 | `func_0058C590` | Step 0 of action 2: plays motion 9 with two sounds and hides part 0 meanwhile, then comes up out of the water (158 below the water line) with motion 2, ... |
 | `func_0058D080` | Starts motion 0xF with the actor flagged, then moves it to action 4 when the animation ends |
 | `func_0058D130` | Action 4 (dead): runs its step from jtbl_2497A0 (func_0058D150) |
@@ -927,7 +940,7 @@ Drafts that do not match the game yet: `Scissortail_ReactToHit`, `interpolate_po
 | `Enemy_HoldTarget` | The same grab step as Zombie_SecondGrabHold, for the grab that Zombie_FirstGrabConnect (zombie/substeps_f2.c) starts |
 | `Enemy_SlideToSavedPos20B` | The same steps as Enemy_SlideToSavedPos10 over 20 frames, starting motion 7 through func_006F7500 |
 | `Enemy_ThreePartMotion` | Action handler of a fall: plays motions 0x11, 0x14 and 0x17 in turn and then goes to action 4, step 1 when its set's byte 0x44 is 1 and step 0 otherwise |
-| `Enemy_UpdateBrain` | Runs the handler for the actor's current step, unless byte 0xD6B is 0 and it can pick a target: then func_00702300 may start the next action when ... |
+| `Enemy_UpdateBrain` | Runs the handler for the actor's current step, unless byte 0xD6B is 0 and it can pick a target: then Enemy41_PickCloseAttack may start the next action when ... |
 | `Enemy_FindPlayerInSight` | Looks behind the actor: takes the position of the player at D_24B2C4 as its goal (0xC60) and returns the number of the first of the four players that the ... |
 | `Enemy_SlideToSavedPos10B` | The same steps as Enemy_SlideToSavedPos10, starting motion 5 through func_00701F10 |
 | `Enemy_SlideToSavedPos10C` | The same steps as Enemy_SlideToSavedPos10, starting motion 4 or 3 by byte 0xCE2 unless motion 0x6E or 0x6F already plays |
@@ -976,10 +989,10 @@ Drafts that do not match the game yet: `Scissortail_ReactToHit`, `interpolate_po
 | `Npc_IsInSpecialMotion2` | Same test as Npc_IsInSpecialMotion, for another kind's table |
 | `Npc_TickLoopTimer` | Counts the frames in which Player_OwnsActorRoom holds and after 30 of them sets byte 0xC54 to 0x47 and starts again |
 | `Npc_ApplyBoneAngles2` | Same as Npc_ApplyBoneAngles, for another kind |
-| `Actor_PlayThenHide` | Step 0 sets the x and z scales to 1.0 and calls func_00709C60, step 1 runs func_00709E40, any other step hides the actor |
+| `Actor_PlayThenHide` | Step 0 sets the x and z scales to 1.0 and calls func_00709C60, step 1 runs Enemy_AdvanceTracksAndLoop, any other step hides the actor |
 | `Enemy_FindLinkedKinds` | Looks up the first live actors of kind 0xF and 0x2A in the actor list and links them at 0xD38 and 0xD3C when not linked yet |
 | `func_0070F8F0` | Whether, in motion 0 or 1, neither linked actor (kinds 0xF and 0x2A) is in motion 1 or 2 (a missing one counts as not) |
-| `Enemy_CheckDeathOrHit` | Switches the actor to action 4 (step 2 when it has no health left, step 0 when func_0070FC40 allows); returns 1 when it switched |
+| `Enemy_CheckDeathOrHit` | Switches the actor to action 4 (step 2 when it has no health left, step 0 when Enemy44_HurtSecondPart allows); returns 1 when it switched |
 | `func_0070FDC0` | Wakes the first live actor of kind 0x3E whose unk4 is id: one frame less on its timer than this one, its angles cleared and, when byte 0xC56 names a player in ... |
 
 ### [player_37_f2.c](player_37_f2.c)

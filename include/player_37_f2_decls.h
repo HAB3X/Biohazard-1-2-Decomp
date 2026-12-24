@@ -41,7 +41,7 @@ typedef struct SpawnPoint {
 } SpawnPoint;
 extern SpawnPoint D_48EC70[];
 
-s32 func_006F2270(void *set, void *work);
+s32 EnemySet_StartOnFixedRoute();
 s32 func_006F23F0(void *set, void *work);
 
 #endif

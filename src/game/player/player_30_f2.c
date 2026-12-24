@@ -99,7 +99,7 @@ s32 Char_FindItemSlot(ActorD *a, u16 id);
 void Char_SaveStart(ActorD *a);
 void Char_UpdateMatrix(ActorD *a);
 void Char_RotatedDisplacement(ActorD *a);
-void func_0062E560(ActorD *a);
+void Scissortail_SetStepTimersF2();
 s32 is_locally_controlled_actor(ActorD *a);
 s32 select_interaction_response_code_from_actor_policy_and_contact_candidate(ActorD *t, s32 range, s32 a, f32 far);
 void send_local_player_actor_full_or_auxiliary_state_event_candidate(ActorD *a, s32 kind);
@@ -553,8 +553,8 @@ void Actor_ChangeMotionSlow(ActorD *a, s32 motion, f32 start) {
 }
 
 /* Moves an enemy that is ours to run along its room route: its set's route position is looked up from the room (in room
-   4 with byte 0xBBB 0) or advanced, then func_0057B590 gets the room and byte 0xBC7 is cleared. For anyone else's enemy
-   it sets byte 0xBC7.
+   4 with byte 0xBBB 0) or advanced, then EnemySet_SendToRoom gets the room and byte 0xBC7 is cleared. For anyone else's
+   enemy it sets byte 0xBC7.
    File 2 only. */
 void func_005DA620(ActorD *a) {
     if (Room_ActorIsOurs(2, a->set)) {
@@ -563,7 +563,7 @@ void func_005DA620(ActorD *a) {
         } else {
             EnemySet_AdvanceRouteCursor(&gEnemySets[a->set], D_00753180);
         }
-        func_0057B590(a, D_007530B1[a->unkBC4.byte[1]][0], a->unkBC4.byte[1], 0x23);
+        EnemySet_SendToRoom(a, D_007530B1[a->unkBC4.byte[1]][0], a->unkBC4.byte[1], 0x23);
         a->unkBC4.byte[3] = 0;
     } else {
         a->unkBC4.byte[3] = 1;
@@ -794,7 +794,7 @@ void reroll_actor_step(ActorD *a) {
             a->act[2] = 0xA;
         }
     }
-    func_0062E560(a);
+    Scissortail_SetStepTimersF2(a);
     a->unkC54 = 7;
 }
 
@@ -1520,9 +1520,10 @@ void func_0070DE40(ActorF2 *a, u8 act, u8 step) {
 
 /* Whether the actor stands in the box x 6250 to 6850, z 6550 to 7150.
    File 2 only. */
-s8 func_0070FA20(ActorF2 *a) {
+s32 func_0070FA20(ActorF2 *a) {
     f32 x = a->pos[0];
     f32 z;
+    s8 inside;
 
     if (x < 6250.0f) {
         return 0;
@@ -1534,7 +1535,8 @@ s8 func_0070FA20(ActorF2 *a) {
     if (z < 6550.0f) {
         return 0;
     }
-    return !(z > 7150.0f);
+    inside = !(z > 7150.0f);
+    return inside;
 }
 
 /* Puts the actor in action 1, step 8.

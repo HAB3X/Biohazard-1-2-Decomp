@@ -26,7 +26,7 @@ EnemyStep D_0071CC80[9] = {
     (EnemyStep)Enemy45_WalkAfterTarget,
     (EnemyStep)Enemy45_HurryAfterTarget,
     func_005E57A0,
-    func_005E5A30,
+    Enemy45_StepGoToTargetNode,
     (EnemyStep)Enemy45_WalkAfterTargetBriefly,
     (EnemyStep)glide_actor_to_stored_point,
 };

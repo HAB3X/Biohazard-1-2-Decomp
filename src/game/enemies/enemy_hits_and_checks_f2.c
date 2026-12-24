@@ -226,7 +226,7 @@ void Enemy_RunWithTarget(ActorF2 *o) {
             Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeedsColumn1[((u8 *)&o->unkBB8)[1]].speed);
             return;
         }
-        if (func_00702300(o)) {
+        if (Enemy41_PickCloseAttack(o)) {
             return;
         }
     }

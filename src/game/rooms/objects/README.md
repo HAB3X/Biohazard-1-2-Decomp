@@ -14,6 +14,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `clear_room_grid_and_counters` | Clears a table of records and resets its two counters |
 
+### [grid_areas_and_push_f2.c](grid_areas_and_push_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Grid_RefreshAreas` | Makes the areas of a placed thing again where it stands now: its own, its two sides' and the one on top |
+| `Grid_MayPushFromSide` | Online: whether a player may push a placed thing from the side he faces, once enough players are at the same side, and notes him there |
+
 ### [grid_constrain_move_f1.c](grid_constrain_move_f1.c)
 
 **File 1 only.**

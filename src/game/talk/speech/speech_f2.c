@@ -12,6 +12,7 @@
 #include "script.h"
 #include "collection_f2.h"
 #include "caterpillar_init_f1.h"
+#include "talk_choice_conditions_f2.h"
 #include "game_talk_speech_decls.h"
 #include "enums/actor_type.h"
 
@@ -20,10 +21,6 @@ void func_00693D30(ActorF2 *a, s32 mode);
 s32 func_00692E90(ActorF2 *a);
 void Char_SendUpdate(ActorF2 *a, s32 kind, s32 arg);
 
-typedef struct {
-    s16 id; /* 0x00 */
-    s8 kind; /* 0x02 */
-} TalkRef;
 extern s32 *D_007604DC[];
 extern s32 *D_007604C8[];
 extern s32 *D_007604CC[];
@@ -69,7 +66,7 @@ extern u8 gTalkWork[];
 extern PoolSlot D_00717B20[];
 extern s32 D_24B1C8;
 extern s32 D_24B1C4;
-void func_00694970(ActorF2 *a, TalkRef *t);
+void Talk_CheckEntryConditions();
 extern s8 D_00730690[];
 
 /* Reads the current room's entry of a table in the room script: Options.script + 0x60 holds offsets to rows, ending in
@@ -264,7 +261,7 @@ void Talk_AfterLine(ActorF2 *a) {
 }
 
 /* Looks through the 3000 talk entries of the local player's character kind and, for each real one of kind 3, passes it
-   to func_00694970 and then chooses the speech history key stored for that kind.
+   to Talk_CheckEntryConditions and then chooses the speech history key stored for that kind.
    File 2 only. */
 void Talk_ScanIdleEntries(void) {
     TalkRef *t;
@@ -274,7 +271,7 @@ void Talk_ScanIdleEntries(void) {
     for (i = 0; i < 3000; i++) {
         t = func_00692990(((ActorF2 *)&gPlayers[gGamePlayerNo[0]])->kind, i, 0);
         if (t != NULL && t->id >= 0 && t->kind == 3) {
-            func_00694970((ActorF2 *)&gPlayers[gGamePlayerNo[0]], t);
+            Talk_CheckEntryConditions((ActorF2 *)&gPlayers[gGamePlayerNo[0]], t);
             if (*(s32 *)(gTalkWork + t->kind * 4 + 0xC4) != 0) {
                 Talk_PickLeastUsedIdleLine(*(s32 *)(gTalkWork + t->kind * 4 + 0xC4));
             }

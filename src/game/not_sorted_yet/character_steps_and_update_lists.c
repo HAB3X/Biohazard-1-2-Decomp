@@ -273,7 +273,7 @@ s32 Npc_BreakOffAction4(DrawObjFull *o) {
 
 /* The heading (0x10000 a turn) that matrix m turns the y axis to, seen from above.
    Both games. */
-u16 Mat_GetHeading(f32 *m) {
+s32 Mat_GetHeading(f32 *m) {
     f32 v[3];
     f32 out[3];
 
@@ -281,7 +281,7 @@ u16 Mat_GetHeading(f32 *m) {
     v[0] = 0.0f;
     v[2] = 0.0f;
     flvecApplyMat33(out, v, m);
-    return flConvertRtoS(flArcTan2(out[2], out[0]));
+    return (u16)flConvertRtoS(flArcTan2(out[2], out[0]));
 }
 
 /* Moves an action on to step 1 with its speeds and its timer cleared.

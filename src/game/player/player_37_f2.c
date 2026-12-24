@@ -530,7 +530,7 @@ s32 func_006F2740(void *a, void *b, u8 x, s32 y) {
             r = EnemySet_InitRouteWorkPhase(a, b);
             break;
         case 1:
-            r = func_006F2270(a, b);
+            r = EnemySet_StartOnFixedRoute(a, b);
             break;
         }
     }

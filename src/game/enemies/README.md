@@ -14,7 +14,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [caterpillar/](caterpillar) | Giant caterpillar (type 10) | 78 |
 | [cocoon/](cocoon) | Moth cocoon holding a victim (type 38) | 9 |
 | [common/](common) | What enemies share: distances, picking a target, getting up again | 61 |
-| [common_update/](common_update) | Turning, timers and which machine runs an enemy online | 127 |
+| [common_update/](common_update) | Turning, timers and which machine runs an enemy online | 136 |
 | [crow/](crow) | Crow (type 5) | 83 |
 | [crowd/](crowd) | Flat zombies that fill out crowds (type 17) | 3 |
 | [dog/](dog) | Cerberus, the zombie dog (type 2) | 89 |
@@ -32,7 +32,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [rusted_rods/](rusted_rods) | Cluster of rusted steel rods (type 56) | 14 |
 | [scissortail/](scissortail) | Scissortail (type 36) | 79 |
 | [severed_arms/](severed_arms) | Pair of severed arms (type 59) | 39 |
-| [targeting/](targeting) | Angles, distances and choosing who to attack | 42 |
+| [targeting/](targeting) | Angles, distances and choosing who to attack | 47 |
 | [tentacle_tip/](tentacle_tip) | Severed tentacle tip (type 55) | 56 |
 | [thanatos/](thanatos) | Thanatos Tyrant (type 43) | 56 |
 | [type_30/](type_30) | Enemy type 30, not identified | 63 |
@@ -68,6 +68,23 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_RunStepWhileTargetInMotionB0` | Runs the handler of the enemy's current step while its target stays in state 0xB0; when the target leaves that state during steps 2 to 5, gives up and goes on ... |
 | `Enemy_IsInListedTypes` | Tells whether byte 2 of an enemy set (the enemy type) is one of the eleven kinds listed |
 
+### [enemy_attack_steps_f2.c](enemy_attack_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy_PickRow` | The row of attack chances: 0 within 150 units, else 1 |
+| `Enemy16_StepHoldTarget` | Holds its target while it is in motion kind 0xB0, with sound 9 at times; lets go 2.5 seconds after it got free |
+| `Enemy18_PickStepByDistance` | Chooses the next step of type 18: an attack by chance when it may reach its target, else by how far the target is, to the side and up or down |
+| `Enemy32_StepWindUpAttack` | Plays motion 2 twice, then attacks with motion 0xD and its sounds |
+| `Enemy32_SteerAlongNav` | Turns towards a goal along the room's nav points and tells the others of each new point |
+| `Enemy41_PickCloseAttack` | Chooses an attack by chance for a target within 200 units, another row of chances within 150 |
+| `Enemy45_StepGoToTargetNode` | Goes to the nav point nearest its target while the target is held, turns to its old heading and plays motion 5 |
+| `Dog_StepLeap` | The dog leaps (motion 0x25) and turns to its target in the air; when it touches someone it falls with motion 0x26 |
+| `Zombie_SubstepReachFromSpot` | The zombie moves at its set's place, groans every 6 seconds and grabs a target it has caught |
+| `Zombie_PickStepNearHome` | Chooses the zombie's next step: an attack on a target it notices, back to its spot when it is too far from it, else after a target it knows well or to wait |
+
 ### [enemy_brain_steps_f2.c](enemy_brain_steps_f2.c)
 
 **File 2 only.**
@@ -83,6 +100,21 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_RecoverFromHit` | Gives the enemy its shadow, hit shape and body sphere again after a hit, then has it choose |
 | `Enemy_IsWayToPointBlockedA` | Whether something stands between the enemy and its saved point (0xD20): tested from `side` and from 40 to the other side of it, 100 up |
 | `Enemy_WalkToSavedPoint` | Walks an enemy to its saved point (0xD20) along the room's route, taking the next node when it is within 40 of this one or its time is up, and turns it that way |
+
+### [enemy_death_and_door_steps_f2.c](enemy_death_and_door_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `GammaHunter_StepDieForward` | Dies with motion 0x30, lies there with 0x2F, and starts step 4 once its set's time is up |
+| `GammaHunter_StepDieBackward` | Dies with motion 0x33, turned round after motion 0x28, lies there with 0x32, and starts step 7 once its set's time is up |
+| `Scissortail_StepDie` | Dies with motion 0x26 and lies there with 0x27, or fades at once when its set is not to come back; starts step 1 once its set's time is up |
+| `Scissortail_StepComeBack` | Hidden until its set's time is up; then it stands at the room's respawn point and comes in as the point's kind says |
+| `Scissortail_SetStepTimersF2` | Sets how long the scissortail goes on with its step, by chance, and by difficulty for its waits when hurt |
+| `Enemy_StepHurtMotion` | Plays the motion of a hit; when its time is up and the motion ended, the enemy goes on |
+| `Enemy_StepGoThroughDoor` | Opens a door with motions 0x13 and 0x11, then goes through it into the next room, or on when nothing is behind it |
+| `Enemy_StepWalkNavToDoor` | Walks to the door it saved along the room's nav points; there it goes on to its next step |
 
 ### [enemy_dives_and_shapes_f2.c](enemy_dives_and_shapes_f2.c)
 
@@ -144,6 +176,34 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `TentacleTip_MoveByRoot` | Moves it by its motion's root, turned by its heading and stretched by its scale; in action 2, step 0 by its reach |
 | `Zombie_StepLunge` | A lunge: until frame 74 it goes forward by the table's length for its strength; from frame 76 on it can be hit again |
 | `Zombie_PickHeadTurn` | Where a zombie turns its head: to its target when track is set and the target is seen within 2000 and not behind, else straight on |
+
+### [enemy_updates_and_starts_f2.c](enemy_updates_and_starts_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Crow_UpdateF2` | Updates a crow for one frame: hits, the step of its action, movement, knockbacks and the message of the frame |
+| `Enemy49_Update` | Updates an enemy of type 49 for one frame, as Crow_UpdateF2 does a crow |
+| `Enemy48_TakeHit` | Takes the hit of an enemy of type 48: it lets go, loses health and starts action 3; the set is marked dead when it died of it |
+| `Enemy_StartHidden` | Starts an enemy that stays hidden until its step shows it; one of a dead set has no health, and tells the script so |
+| `Enemy35_Start` | Starts an enemy of type 35: standing, or dead or dying as its set says |
+| `Hit_RollDamage` | The damage of a hit: a chance row by weapon and difficulty, twice as much under rule 8, times the attacker's power |
+| `Enemy_StartOnType44` | Starts an enemy of type 15 or 42: looks for the enemy of type 44 it belongs to, and goes dead when there is none |
+| `Enemy_StepGrowOnType44` | Stays at one of three places at the head of its type 44, growing to its full size; hides once that enemy does something else |
+| `Enemy_AdvanceTracksAndLoop` | Goes on with every motion track; a track that ended starts motion 2 (or 0 after motion 3), blended over 8 frames |
+
+### [enemy_with_joined_parts_f2.c](enemy_with_joined_parts_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy44_Update` | Updates an enemy of type 44 for one frame: hits, the step of its action, movement, knockbacks and the message of the frame |
+| `Enemy44_CheckScriptedDeath` | Once its event flag is set, the enemy lets go of who it holds, kills the two joined to it and starts to die |
+| `Enemy44_HurtFirstPart` | Takes n off the health of the first enemy joined to it (n below 0: in percent), and tells the others |
+| `Enemy44_HurtSecondPart` | Takes n off the health of the second enemy joined to it, or, when refill is not 0, gives it n percent (at least 25) of its set's health |
+| `Enemy44_StepGrabMotion` | Starts its grab with a sound; at its end it goes on as it likes, and a target it has caught is held |
 
 ### [knockback_pairs.c](knockback_pairs.c)
 

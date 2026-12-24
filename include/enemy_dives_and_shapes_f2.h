@@ -3,22 +3,11 @@
 #define ENEMY_DIVES_AND_SHAPES_F2_H
 
 #include "common.h"
+#include "row_views_f2.h"
 #include "options.h"
 #include "vu0.h"
 #include "enemy_step_messages_f2.h"
 #include "effect.h"
-
-/* A byte of an enemy set's row (0x60 bytes). */
-typedef struct {
-    u8 v;
-    u8 unk1[0x5F];
-} EnemyRowByte;
-
-/* A bone, as far as its place. */
-typedef struct {
-    u8 unk0[0x30];
-    Vec3 pos;
-} BonePlace;
 
 /* A model, as far as its chest. */
 typedef struct {

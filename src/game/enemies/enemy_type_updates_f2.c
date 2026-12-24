@@ -102,7 +102,7 @@ void Enemy48_Update(ActorF2 *o) {
     o->unkC54 = 0;
     Enemy_UpdateTargetRelation(o, o->target);
     Enemy_DecayKnockDown(o);
-    if ((u8)o->hitPending != 0 && func_006F1DD0(o, 0)) {
+    if ((u8)o->hitPending != 0 && Enemy48_TakeHit(o, 0)) {
         Enemy_ResetTimersForAction(o);
         Enemy_SendChangedMessage(o, 2);
     }
@@ -318,7 +318,7 @@ void Enemy_StepGetUpAgain(ActorF2 *o) {
             left = 25;
         }
         o->unkBBB = 100 - (s16)left;
-        func_0070FC40(o, 1, left);
+        Enemy44_HurtSecondPart(o, 1, left);
         Enemy_ForgetTargets(o);
         gEnemySetsDead[o->set].v = 0;
         break;

@@ -40,7 +40,7 @@ extern f32 D_24925C;
 void Effect_Spawn41AtBone(Actor *a, s32 x, f32 v);
 extern s32 gSharedHitShapes[];
 s32 Enemy_IsRoomOwnedHere(void);
-u8 func_006B3580(ActorF2 *a);
+u8 Enemy_PickFarthestSeenPlayer(ActorF2 *a);
 extern f32 D_0074E948[];
 s32 Enemy_IsPointWithinRange(f32 *a, f32 *b, f32 dist);
 s16 Enemy_RandomWaitFrames();

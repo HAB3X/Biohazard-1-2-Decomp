@@ -21,7 +21,7 @@
 
 void reroll_actor_step(Thing *t);
 s32 choose_response_action(Thing *t);
-void func_0062E560(Thing *t);
+void Scissortail_SetStepTimersF2();
 u8 Enemy_IsHiddenFromPlayer(Actor *t, s8 p);
 
 /* Tells whether a related actor may start interacting with character p: it must be in range and view, not blocked, and
@@ -165,7 +165,7 @@ void Scissortail_ReactToTarget(Thing *t) {
     } else if (t->prevAct[0] == 1 && t->prevAct[1] == 5 && t->act[0] == 1 && t->act[1] != 5) {
         t->act[2] = 10;
     }
-    func_0062E560(t);
+    Scissortail_SetStepTimersF2(t);
     t->tellOthers = 7;
 }
 

@@ -12,7 +12,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|---|
 | [collision/](collision) | Floor heights, walls and triangles of the room | 18 |
 | [lights/](lights) | Room lighting and fog | 49 |
-| [objects/](objects) | Objects in the room, the grid they stand on, and pushing them | 103 |
+| [objects/](objects) | Objects in the room, the grid they stand on, and pushing them | 105 |
 
 ## Files here
 
@@ -64,6 +64,15 @@ Drafts that do not match the game yet: `set_door_slot_pose_from_first_key`, `sta
 | `tick_enemy_wait_step` | Counts down an enemy's wait step |
 
 ### [enemy_route_timers.c](enemy_route_timers.c)
+
+### [enemy_set_route_steps_f2.c](enemy_set_route_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Room_FindRouteStep` | The next room on the way from one room to another in the scenario's routes, with the steps left and the door |
+| `EnemySet_StartOnFixedRoute` | Starts an enemy set on the fixed route D_00753180: finds its room there and picks its first and last point; off the route when the room is not on it |
 
 ### [enemy_set_routes_f1.c](enemy_set_routes_f1.c)
 
@@ -130,6 +139,21 @@ Drafts that do not match the game yet: `set_door_slot_pose_from_first_key`, `sta
 | `Door_MendAndMoveSwitch` | Mends door n of the room we are in and moves its switch to where the room's door bits say |
 | `Effect_StartFiveFlares` | Starts five flares for an owner at a place: effect 0x15 at a place of kind 4, else 0x14 |
 | `Char_StepLeaveGame` | Motion kind 0xA0: a character that is out of the game |
+
+### [room_flag_and_claim_jobs_f2.c](room_flag_and_claim_jobs_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `EvFlag_Test` | Whether event flag n is set |
+| `Bank_SetFlag` | Sets flag n of a bank |
+| `Job_RollThreeDigitCode` | Rolls a code of three digits, all different and none 0, and sets the scenario's flags 0x50 to 0x59 for its digits |
+| `Job_RollFlagByDifficulty` | Sets one of the job's flags by chance, the first one less often when difficulty byte 0x47C8E0 is not 2, then two more |
+| `Job_HoldCameraForTime` | Holds a camera of the room for so many frames, the player still; a player who is out ends it |
+| `Job_SwapRoomModels` | Hides the room's model 3 and shows model 4, which rises; 8 frames later the scenario's job starts |
+| `Job_ClaimSpot` | Claims a spot for our player and sets a flag when it is given; ends when the player is busy or another one has it |
+| `Job_EndPlayerByScript` | Once per number: ends a player's part as the script says, by no health left, a full virus gauge or a flag of the player |
 
 ### [room_jobs_f2.c](room_jobs_f2.c)
 

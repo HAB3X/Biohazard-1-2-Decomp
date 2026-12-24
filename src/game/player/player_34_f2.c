@@ -1651,14 +1651,14 @@ void Enemy_ThreePartMotion(ActorF2 *a) {
     }
 }
 
-/* Runs the handler for the actor's current step, unless byte 0xD6B is 0 and it can pick a target: then func_00702300
-   may start the next action when Enemy_NoticeBrainTargetA accepts the target within 150, and func_00702220 starts it
-   when not.
+/* Runs the handler for the actor's current step, unless byte 0xD6B is 0 and it can pick a target: then
+   Enemy41_PickCloseAttack may start the next action when Enemy_NoticeBrainTargetA accepts the target within 150, and
+   func_00702220 starts it when not.
    File 2 only. */
 void Enemy_UpdateBrain(ActorF2 *a) {
     if (a->unkD6B == 0 && Enemy_PickTarget(a, 0xFA) != 0) {
         if (Enemy_NoticeBrainTargetA(a, 0x8000, 150.0f) != 0) {
-            if (func_00702300(a) != 0) {
+            if (Enemy41_PickCloseAttack(a) != 0) {
                 return;
             }
         } else {

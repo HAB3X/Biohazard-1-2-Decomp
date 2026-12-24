@@ -6,7 +6,7 @@
 #include "item.h"
 
 void ItemSlot_UseUp();
-s32 func_00586DD0(ItemSlot *it, DrawObjFull *o);
+s32 Item_PutDownWithinLimit();
 s32 is_session_offline(void);
 extern s16 D_007183E8[];
 s8 Item_CanUseInRoom(ItemSlot *a, DrawObjFull *who);

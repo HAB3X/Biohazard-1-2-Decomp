@@ -89,7 +89,7 @@ typedef struct {
     s32 w[6]; /* 0x60 */
 } EffectJob;
 void func_00709C60(Thing *t, s32 motion, f32 start);
-void func_00709E40(ActorF2 *a, f32 blend);
+s8 Enemy_AdvanceTracksAndLoop(DrawObjFull *o, f32 speed);
 void EnemySet_MoveThroughLinkAndTell(ActorF2 *a, void *b, s32 c, s16 d);
 void Model_SetBoneAngles(Actor *t, u8 node, s16 *ang);
 extern void (*D_00750150[])(ActorF2 *);
@@ -904,8 +904,8 @@ void Npc_ApplyBoneAngles2(ActorF2 *a) {
     }
 }
 
-/* Step 0 sets the x and z scales to 1.0 and calls func_00709C60, step 1 runs func_00709E40, any other step hides the
-   actor.
+/* Step 0 sets the x and z scales to 1.0 and calls func_00709C60, step 1 runs Enemy_AdvanceTracksAndLoop, any other step
+   hides the actor.
    File 2 only. */
 void Actor_PlayThenHide(ActorF2 *a) {
     switch (a->act[1]) {
@@ -916,7 +916,7 @@ void Actor_PlayThenHide(ActorF2 *a) {
         func_00709C60((Thing *)a, 0, 0.0f);
         break;
     case 1:
-        func_00709E40(a, 1.0f);
+        Enemy_AdvanceTracksAndLoop((DrawObjFull *)a, 1.0f);
         break;
     default:
         a->visible = 0;
@@ -974,15 +974,15 @@ s32 func_0070F8F0(ActorLinksF2 *a) {
     return 0;
 }
 
-/* Switches the actor to action 4 (step 2 when it has no health left, step 0 when func_0070FC40 allows); returns 1 when
-   it switched.
+/* Switches the actor to action 4 (step 2 when it has no health left, step 0 when Enemy44_HurtSecondPart allows);
+   returns 1 when it switched.
    File 2 only. */
 s32 Enemy_CheckDeathOrHit(ActorF2 *a) {
     if (a->hp <= 0) {
         func_0070DE40(a, 4, 2);
         return 1;
     }
-    if (func_0070FC40(a, 0, 0) != 0) {
+    if (Enemy44_HurtSecondPart(a, 0, 0) != 0) {
         func_0070DE40(a, 4, 0);
         return 1;
     }

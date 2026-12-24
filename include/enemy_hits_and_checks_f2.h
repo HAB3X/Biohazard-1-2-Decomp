@@ -3,17 +3,12 @@
 #define ENEMY_HITS_AND_CHECKS_F2_H
 
 #include "common.h"
+#include "row_views_f2.h"
 #include "thing.h"
 #include "object.h"
 #include "enemy.h"
 #include "actor_f2.h"
 #include "player_head_look_f2.h"
-
-/* The flags at the start of a weapon's row of gWeapons (0x44 bytes). */
-typedef struct {
-    s32 flags;
-    u8 unk4[0x40];
-} WeaponFlags;
 
 /* By enemy set: whether it is dead, its health kept for the room, and the door it uses (rows of 0x60 bytes). */
 typedef struct {
@@ -62,7 +57,7 @@ void func_00595390(s16 a, u8 b, f32 d, s16 c, s32 mode);
 void func_005B29C0(ActorF2 *o, s32 a);
 s32 func_00701F00();
 void func_00701FE0(ActorF2 *o);
-s32 func_00702300(ActorF2 *o);
+s32 Enemy41_PickCloseAttack(ActorF2 *o);
 
 s32 Enemy_TestViewAndHeadingA(ActorF2 *o);
 s32 Enemy_TestViewAndHeadingB(ActorF2 *o);

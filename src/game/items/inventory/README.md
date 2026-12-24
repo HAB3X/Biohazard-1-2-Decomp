@@ -121,7 +121,7 @@ Drafts that do not match the game yet: `consume_item_by_type_flags`.
 | Function | What it does |
 |---|---|
 | `Item_UseOne` | Uses up one of a carried item whose type has flag 1, as func_00586CC0 answers |
-| `Item_UseOnCharacter` | Uses a carried item on a character: healing items (type flag 4) through Item_ApplyHealing, those of flag 8 through func_00586DD0, taking one off the count |
+| `Item_UseOnCharacter` | Uses a carried item on a character: healing items (type flag 4) through Item_ApplyHealing, those of flag 8 through Item_PutDownWithinLimit, taking one off the ... |
 | `Item_ApplyHealing` | Uses a healing item's effect on a character (File 2 only): heals (300, or the item's own amount by table; three quarters of it in the mode gRuleBits bit 3 ... |
 | `Item_CanUse` | Whether a carried item can be used by the character, as the check for its type answers (type flag 4, 1, 8 or 0x40); 0 for an empty or used-up slot |
 | `Item_RunRemoteOperation` | In an online session, runs the item operation for the player the message names (File 1's dispatch_routed_resource_operation, with two more operations) |

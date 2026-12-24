@@ -438,7 +438,7 @@ void Enemy_WaitForTarget(ActorF2 *a) {
         switch (a->act[2]) {
         case 0:
             if (--a->timer0 <= 0) {
-                a->targetIndex = func_006B3580(a);
+                a->targetIndex = Enemy_PickFarthestSeenPlayer(a);
                 if (a->targetIndex != 0xFF) {
                     a->act[0] = 2;
                     a->act[1] = 0;

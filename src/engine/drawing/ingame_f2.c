@@ -148,7 +148,7 @@ void Ingame_RenderFrameF2(void) {
 
 #define OBJ_COLOR(o) ((o)->color[2] | ((o)->color[1] << 8 | ((o)->color[3] << 24 | (o)->color[0] << 16)))
 
-/* Draws one object by its kind, File 2's form of Actor_DrawByKind: players (between func_0068FD80 and
+/* Draws one object by its kind, File 2's form of Actor_DrawByKind: players (between Char_SetPulseLight and
    publish_base_lighting_block), NPCs and enemies through their model parts with their lights, the room and items
    through their own routines, and objects with their own model (type 10) through draw_own_model_object.
    File 2 only. */
@@ -166,7 +166,7 @@ void Actor_DrawByKindF2(void *obj) {
         if (o->form == 1) {
             anim = &D_003559A0[o->character];
         }
-        func_0068FD80(o);
+        Char_SetPulseLight(o);
         Model_DrawParts(o, o->unkF4, anim, NULL, o->fadeColor);
         publish_base_lighting_block();
         break;

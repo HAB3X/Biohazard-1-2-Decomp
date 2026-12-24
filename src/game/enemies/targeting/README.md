@@ -10,6 +10,18 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ### [distance_score.c](distance_score.c)
 
+### [enemy_target_checks_f2.c](enemy_target_checks_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy_CanSeeWithin` | Whether an enemy sees a player, NPC or enemy that is within the distance and may be attacked |
+| `Enemy_ScoreNpcTargets` | Works out how much the enemy wants each NPC: by view for one in its room, less and less for one that left |
+| `Enemy_LookForRival` | Takes an alpha hunter or an enemy of type 41 that it sees, or that is near enough, as its target |
+| `Enemy18_ClaimTargetSide` | Claims the front or the back of a player for its attack, unless another of its type is there already |
+| `Enemy_PickFarthestSeenPlayer` | The player farthest away with nothing in between, 0xFF when there is none |
+
 ### [hit_effect_f2.c](hit_effect_f2.c)
 
 **File 2 only.**

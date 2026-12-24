@@ -24,7 +24,7 @@ void Enemy45_StandAndWatch(ActorD *a);
 void Enemy45_WalkAfterTarget(ActorD *a);
 void Enemy45_HurryAfterTarget(ActorD *a);
 void func_005E57A0(Thing *t);
-void func_005E5A30(Thing *t);
+void Enemy45_StepGoToTargetNode();
 void Enemy45_WalkAfterTargetBriefly(ActorD *a);
 void glide_actor_to_stored_point(ActorD *a);
 

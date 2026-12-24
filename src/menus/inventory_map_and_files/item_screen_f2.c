@@ -71,7 +71,7 @@ s32 measure_text_width(char *s);
 
 s32 close_menu_if_not_usable(void);
 s32 count_found_files(void);
-void func_006C6520(s32 n);
+void FileReader_OpenFound(s32 n);
 
 
 extern NameRange D_006FE4E0[];
@@ -448,7 +448,7 @@ void update_file_pages_menu(void) {
             if (menu->pressed & 0x20) {
                 gUiScreen->page = 0;
                 menu->step++;
-                func_006C6520(gUiScreen->row + gUiScreen->scroll);
+                FileReader_OpenFound(gUiScreen->row + gUiScreen->scroll);
                 request_bank_zero_sound_event_zero();
                 return;
             }

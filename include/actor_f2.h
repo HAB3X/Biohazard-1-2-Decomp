@@ -195,7 +195,9 @@ typedef struct ActorF2 {
     u8 unkBFD; /* 0xBFD */
     u8 padBFE[0xC00 - 0xBFE];
     s16 unkC00[4]; /* 0xC00 */
-    u8 padC08[0xC41 - 0xC08];
+    u8 padC08[0xC28 - 0xC08];
+    s16 unkC28; /* 0xC28 */
+    u8 padC2A[0xC41 - 0xC2A];
     u8 unkC41; /* 0xC41 */
     u8 unkC42; /* 0xC42 */
     u8 targetIndex; /* 0xC43 */
@@ -228,7 +230,9 @@ typedef struct ActorF2 {
     u8 unkCA2; /* 0xCA2 */
     u8 unkCA3; /* 0xCA3 */
     u8 unkCA4; /* 0xCA4 */
-    u8 padCA5[0xCA8 - 0xCA5];
+    u8 padCA5;
+    u8 unkCA6; /* 0xCA6 */
+    u8 padCA7;
     s32 unkCA8; /* 0xCA8 */
     u8 padCAC[0xCB0 - 0xCAC];
     u32 enemyFlags; /* 0xCB0 */
@@ -281,9 +285,16 @@ typedef struct ActorF2 {
         };
     };
     s16 unkD2C; /* 0xD2C */
-    u8 padD2E[0xD32 - 0xD2E];
-    u8 unkD32; /* 0xD32 */
-    u8 padD33[0xD36 - 0xD33];
+    u8 padD2E[0xD30 - 0xD2E];
+    union {
+        f32 unkD30; /* 0xD30 */
+        struct {
+            u8 unkD30_bytes[2];
+            u8 unkD32; /* 0xD32 */
+            u8 unkD33;
+        };
+    };
+    u8 padD34[0xD36 - 0xD34];
     s8 unkD36; /* 0xD36 */
     u8 padD37[0xD39 - 0xD37];
     u8 unkD39; /* 0xD39 */
@@ -309,7 +320,9 @@ typedef struct ActorF2 {
     u8 padD6C[0xD6D - 0xD6C];
     u8 unkD6D; /* 0xD6D */
     u8 unkD6E; /* 0xD6E */
-    u8 padD6F[0xD76 - 0xD6F];
+    u8 padD6F;
+    s16 unkD70; /* 0xD70 */
+    u8 padD72[0xD76 - 0xD72];
     s16 unkD76; /* 0xD76 */
     s16 unkD78; /* 0xD78 */
     s16 unkD7A; /* 0xD7A */

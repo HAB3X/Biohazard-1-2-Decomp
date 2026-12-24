@@ -21,6 +21,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `update_special_item_list_page` | Runs one step of the file list page: sets the list up (step 0), waits for its entries (1), moves the selection and scrolls after row 5 (2), and goes back or on ... |
 
+### [file_reader_found_f2.c](file_reader_found_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `FileReader_OpenFound` | Opens the nth file that was found in the file reader, or the nth of all in a game that shows them all |
+
 ### [file_reader_page_f1.c](file_reader_page_f1.c)
 
 **File 1 only.**

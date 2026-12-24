@@ -527,7 +527,6 @@ GammaHunter_FlinchBySide = 0x00580C70; // type:func
 // src: BEHAVIOUR finishes knockdown motion and picks down action by health and water
 GammaHunter_FinishFall = 0x00580D50; // type:func
 primary_three_state3_ballistic_response_away_from_bound_entity_candidate = 0x00580F10; // type:func
-f2_func_00581A00 = 0x00581A00; // type:func
 // src: BEHAVIOUR goes to action 1, step 0 or 1 by chance
 GammaHunter_StartMoving = 0x00581F40; // type:func
 // src: BEHAVIOUR picks idle, walk, attack or turn from interest, distance and angle after every step ends

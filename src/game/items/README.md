@@ -16,6 +16,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [item_use_steps_f2.c](item_use_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_UseHandItem` | Uses one of the item in a character's hand and puts away what is used up |
+| `Item_PutDownWithinLimit` | Puts items 0x2CF4, 0x2B02 and 0xA0 down where a character stands, unless the room has enough of them already |
+| `Zone_OfferItem` | The zone of an item: a character in it is offered the item, with how high it lies; one who may not have it gets the zone's line |
+
 ### [items.c](items.c)
 
 | Function | What it does |

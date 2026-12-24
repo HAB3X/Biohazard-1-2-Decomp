@@ -15,7 +15,9 @@
 
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 #ifdef VERSION_F2
-void func_0062E560(Thing *t);
+#ifdef VERSION_F2
+void Scissortail_SetStepTimersF2();
+#endif
 #endif
 void Scissortail_StartMotion(Thing *t, s32 motion);
 void Scissortail_StartIdle(Thing *t);
@@ -31,7 +33,7 @@ void Scissortail_SetAction(Thing *t, s32 act, s32 step) {
     t->act[2] = 0;
     t->act[3] = 0;
 #ifdef VERSION_F2
-    func_0062E560(t);
+    Scissortail_SetStepTimersF2(t);
 #else
     Scissortail_SetStepTimers(t);
 #endif

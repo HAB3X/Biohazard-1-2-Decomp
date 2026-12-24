@@ -206,7 +206,7 @@ ZombieStep jtbl_006E53E8[3] = {
 ZombieStep jtbl_00726B58[3] = {
     Zombie_HopToSetPlaceStart,
     Zombie_HopToSetPlaceLoop,
-    func_0067B430,
+    Zombie_SubstepReachFromSpot,
 };
 
 /* Zombie_Drop */
@@ -357,7 +357,7 @@ ZombieStep D_00726DD0[11] = {
     Zombie_ChooseChase,
     func_006852F0,
     Zombie_ChooseActionKind6,
-    func_00685690,
+    Zombie_PickStepNearHome,
     func_006852F0,
     (ZombieStep)Zombie_ChooseReachStep,
     func_006852F0,
@@ -372,7 +372,7 @@ ZombieStep D_00726E00[11] = {
     (ZombieStep)Zombie_ChooseReactStep,
     func_006852F0,
     Zombie_ChooseActionKind6,
-    func_00685690,
+    Zombie_PickStepNearHome,
     func_006852F0,
     (ZombieStep)Zombie_ChooseReachStep,
     func_006852F0,

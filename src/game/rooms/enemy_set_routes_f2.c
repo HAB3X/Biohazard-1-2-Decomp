@@ -160,7 +160,7 @@ s32 func_006B2B60(EnemySet *rec, EnemySetRouteWork *place, s8 to) {
     s32 aux;
     s32 r = 0;
 
-    if (func_005CDEB0(rec->room, to, &edgeFwd, &edgeBack) < 0) {
+    if (Room_FindRouteStep(rec->room, to, &edgeFwd, &edgeBack) < 0) {
         return 0;
     }
     if (--place->wait <= 0) {

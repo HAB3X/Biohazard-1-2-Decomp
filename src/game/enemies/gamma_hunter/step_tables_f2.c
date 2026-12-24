@@ -50,8 +50,8 @@ EnemyStep jtbl_006D62B0[9] = {
     func_00581630,
     func_005817F0,
     GammaHunter_GetUpStep,
-    f2_func_00581A00,
+    GammaHunter_StepDieForward,
     func_00581BA0,
     GammaHunter_GetUpLastStep,
-    func_00581D90,
+    GammaHunter_StepDieBackward,
 };

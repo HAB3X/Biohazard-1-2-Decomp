@@ -78,7 +78,7 @@ Drafts that do not match the game yet: `Speech_Update`.
 | `Talk_ResetKeepTable` | Resets the talk state: clears the auxiliary record pool, marks the 32 speech history keys and the 1000 pool slots unused, zeroes both counters and clears the ... |
 | `Talk_PickReactionSound` | Picks a random id for the actor: one of six when it carries the value at 0xBC8, one of three when the third argument is a real value, otherwise the table entry ... |
 | `Talk_AfterLine` | Runs the actor's func_00693D30 update: in mode 2 when byte 0xDD0 was raised, which it clears, and in mode 1 otherwise |
-| `Talk_ScanIdleEntries` | Looks through the 3000 talk entries of the local player's character kind and, for each real one of kind 3, passes it to func_00694970 and then chooses the ... |
+| `Talk_ScanIdleEntries` | Looks through the 3000 talk entries of the local player's character kind and, for each real one of kind 3, passes it to Talk_CheckEntryConditions and then ... |
 
 ### [speech_2_f2.c](speech_2_f2.c)
 
@@ -115,5 +115,13 @@ Drafts that do not match the game yet: `SlotTask_TurnSlotMatrix`.
 | `increment_selected_spk_history_counter` | Counts one more use in the selected speaker's history, up to 9999 |
 | `remove_text_bank_messages` | Removes the queued messages of every line of entry n of text bank 0 or 1, or (mode 2) of the one line the id resolves to |
 | `draw_text_bank_entries` | Queues every line of entry d->n of text bank 0 or 1, one gap below the last, or (mode 2) the one line the id resolves to; returns the entry's table of line ... |
+
+### [talk_choice_conditions_f2.c](talk_choice_conditions_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Talk_CheckEntryConditions` | Joins the six conditions of a line of talk with and / or, and notes the line for its slot when it may be said: not one that is used up or was answered too often |
 
 Made by `tools/signs.py`.

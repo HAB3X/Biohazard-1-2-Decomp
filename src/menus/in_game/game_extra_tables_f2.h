@@ -49,7 +49,7 @@ extern u8 Reaction2B_EnterStepB9[];
 extern u8 func_006A3EF0[];
 extern u8 func_006A3F40[];
 extern u8 Char_ResetToStart[];
-extern u8 func_006E6180[];
+extern u8 Job_RollThreeDigitCode[];
 extern u8 func_006E6310[];
 extern u8 func_006E63C0[];
 extern u8 func_006E65C0[];
