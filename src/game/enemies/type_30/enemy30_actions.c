@@ -33,14 +33,14 @@
 /* Data and functions from other files. */
 extern EnemySet gEnemySets[];
 void switch_motion_with_action_blend(Thing *t, s32 motion);
-void select_action_4_step_by_hp(Thing *t);
+void Enemy30_GetUpOrDie(Thing *t);
 f32 Enemy_GetScale(Thing *t);
 s32 Enemy_PickTarget(Thing *t, s32 a);
-void pick_random_step(Thing *t);
+void Enemy30_PickRandomStep(Thing *t);
 void set_action_and_step_keeping_previous(Thing *t, s32 act, s32 step);
 s32 S16_ClampAbs(s16 v, s16 lim);
 extern u8 gFrameStep;
-void seed_actor_variant(Thing *t);
+void Enemy30_PickActionDetail(Thing *t);
 
 /* Action 1, moving: what enemy type 30 does each frame while it moves about. It keeps track of the players, looks for a
    target in steps 4 to 7, shows itself at full height as a step starts, and runs the current step.
@@ -49,7 +49,7 @@ void seed_actor_variant(Thing *t);
 
    Games: Both games.
    Versions: Japanese. */
-void dispatch_actor_60bd20_primary_one_target(Thing *t) {
+void Enemy30_RunMoveAction(Thing *t) {
     /* Keep track of how interested it is in each player: how far it sees, how wide its view is, how near someone must
        be to be sensed outside the view. */
     Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0xB);
@@ -60,7 +60,7 @@ void dispatch_actor_60bd20_primary_one_target(Thing *t) {
         t->visible = 1; /* drawn */
         t->scale[1] = Enemy_GetScale(t);
     }
-    D_006DACD0[t->act[1]](t);
+    gEnemy30MoveSteps[t->act[1]](t);
 }
 
 /* Action 1, step 1: the enemy idles (animation 0) for a number of loops, then does something else at random. If it
@@ -84,7 +84,7 @@ void Enemy30_Idle(Thing *t) {
 
             t->timer1 = n;
             if (n < 0) {
-                pick_random_step(t);
+                Enemy30_PickRandomStep(t);
             }
         } else if (Enemy_PickTarget(t, 0xFA) != 0) {
             choose_approach_or_contact_step(t);
@@ -119,7 +119,7 @@ void Enemy30_IdleTwoPart(Thing *t) {
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) { /* when animation 2 ends */
-            pick_random_step(t);
+            Enemy30_PickRandomStep(t);
         }
         break;
     }
@@ -198,7 +198,7 @@ void Enemy30_Attack(Thing *t) {
         t->visible = 1; /* drawn */
         t->scale[1] = Enemy_GetScale(t);
     }
-    D_006DACF8[t->act[1]](t);
+    gEnemy30AttackSteps[t->act[1]](t);
 }
 
 /* Action 3, hurt: marks its enemy set as hurt (bit 0x10 of `dead`), shows the enemy at full height as a step starts,
@@ -214,7 +214,7 @@ void Enemy30_RunHurtAction(Thing *t) {
         t->visible = 1; /* drawn */
         t->scale[1] = Enemy_GetScale(t);
     }
-    D_006DAD08[t->act[1]](t);
+    gEnemy30HurtSteps[t->act[1]](t);
 }
 
 /* Action 3, step 0: the enemy flinches. It plays one of its hurt animations (9 plus act[3]), then falls down if it is
@@ -279,7 +279,7 @@ void Enemy30_Die(Thing *t) {
         t->visible = 1; /* drawn */
         t->scale[1] = Enemy_GetScale(t);
     }
-    D_006DAD20[t->act[1]](t);
+    gEnemy30DownSteps[t->act[1]](t);
 }
 
 /* Action 4, step 1: the enemy gets up (animation 0xF), turned half round, and goes back to standing and waiting (action
@@ -323,7 +323,7 @@ void Enemy30_FallDown(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            select_action_4_step_by_hp(t);
+            Enemy30_GetUpOrDie(t);
         }
         break;
     }
@@ -391,5 +391,5 @@ void Enemy30_SetStepTimers(Thing *t) {
         }
         break;
     }
-    seed_actor_variant(t);
+    Enemy30_PickActionDetail(t);
 }

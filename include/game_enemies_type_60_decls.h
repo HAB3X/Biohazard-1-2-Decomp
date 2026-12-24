@@ -6,11 +6,11 @@
 #include "thing.h"
 
 void Enemy60_SetStepTimers(Thing *t);
-extern void (*D_00708460[])(Thing *);
+extern void (*gEnemy60Actions[])(Thing *);
 void Enemy60_StartAction(Thing *t, s32 a, s32 b);
-extern void (*D_0023B390[2])(Thing *t);
-extern void (*D_0023B398[2])(Thing *t);
-extern void (*D_0023B394[2])(Thing *t);
+extern void (*gEnemy60WaitSteps[2])(Thing *t);
+extern void (*gEnemy60HiddenSteps[2])(Thing *t);
+extern void (*gEnemy60AppearSteps[2])(Thing *t);
 void construct_actor_surface_tagged_orange(Thing *t, f32 *pos);
 
 #endif

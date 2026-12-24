@@ -19,17 +19,14 @@
 void Effect_Spawn54AtOffset(u8 *pos, Vec3 *v);
 void Sound_StartFromBank(Thing *t, u8 sound, s32 a);
 
-/* Runs this enemy's current step.
+/* Action 2 (appear): runs the current step from its list of steps (gEnemy60AppearSteps; step 0 is Enemy60_AppearStep).
 
-   When the game runs it: once a frame for each enemy of type 60.
-   In: t, the enemy. Out: nothing.
-
-   How it works: D_0023B394 is a list of two functions, one for each step; act[1] picks the one to call.
+   When the game runs it: every frame while the enemy is in action 2. In: t, the enemy. Out: nothing.
 
    Games: File 1 only.
    Versions: Japanese. */
-void Enemy60_RunStep(Thing *t) {
-    D_0023B394[t->act[1]](t);
+void Enemy60_RunAppearAction(Thing *t) {
+    gEnemy60AppearSteps[t->act[1]](t);
 }
 
 /* The enemy appears.

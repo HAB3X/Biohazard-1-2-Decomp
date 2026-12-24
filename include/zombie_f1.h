@@ -48,7 +48,7 @@ extern ZombieShortVec *D_006E4E60[];
 extern Vec3 D_006E5548;
 extern f32 gEnemySpeeds[][3];
 extern u32 gEventFlags[];
-extern s16 D_006E5650[];
+extern s16 gZombieWaitTimes[]; /* frames a zombie waits or walks in, by its room record's row */
 extern EnemySet gEnemySets[];
 extern EnemySetWaitRow D_0071A06E[];
 

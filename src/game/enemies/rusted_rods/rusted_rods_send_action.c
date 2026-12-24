@@ -17,8 +17,10 @@
    When the game runs it: once a frame while the rods are in action 3.
    In: o, the rods. Out: nothing.
 
-   How far ahead: 300 units plus ten times a number from the table D_006D5B90. Each cluster walks through that table (4
-   rows of 8), so the clusters land at different distances each time.
+   How far ahead: 300 units plus ten times a number from the table gRustedRodsDropDistances. Each cluster walks
+   through that table (4 rows of 8), so the clusters land at different distances each time. z, one of the two floor
+   directions of the room, is kept at 3600 or more for the rods and 3550 or more for the splash (why is not known yet;
+   probably the room's edge).
 
    Games: Both games.
    Versions: Japanese. */
@@ -37,7 +39,7 @@ void RustedRods_StartDropAhead(RodsCluster *o) {
         o->act[3] = 0;
         off[0] = 0.0f;
         off[1] = 0.0f;
-        off[2] = D_006D5B90[o->variantA][o->variantB] * 10; /* this cluster's next distance from the table */
+        off[2] = gRustedRodsDropDistances[o->variantA][o->variantB] * 10; /* this cluster's next distance */
         off[2] += 300.0f;
         /* On to the next number in the table for next time; after 8 numbers, the next of the 4 rows. */
         o->variantB++;
@@ -46,8 +48,7 @@ void RustedRods_StartDropAhead(RodsCluster *o) {
             o->variantA &= 3;
             o->variantB = 0;
         }
-        /* Put the rods that far ahead of the Queen Leech, at its height, and never nearer the room's edge than z =
-           3600. */
+        /* Put the rods that far ahead of the Queen Leech, at its height, and never below z = 3600. */
         Actor_RotateVector((Thing *)gRustedRodsOwner, off, rot);
         o->pos[0] = gRustedRodsOwner->pos[0] + rot[0];
         o->pos[1] = gRustedRodsOwner->pos[1];
@@ -55,7 +56,8 @@ void RustedRods_StartDropAhead(RodsCluster *o) {
         if (o->pos[2] < 3600.0f) {
             o->pos[2] = 3600.0f;
         }
-        /* The splash goes 50 units further ahead, and never past z = 3550. */
+        /* The splash goes 50 units further ahead, and never below z = 3550. (The 40 added to fx[1] is lost: fx is
+           written again below.) */
         *(Vec3 *)fx = *(Vec3 *)o->pos;
         fx[1] += 40.0f;
         off[2] += 50.0f;
@@ -73,6 +75,9 @@ void RustedRods_StartDropAhead(RodsCluster *o) {
 }
 
 /* (Online) tells the other players' machines what the rods are doing, when an action asked for that.
+
+   When the game runs it: once a frame from RustedRods_Update. In: t, the rods. Out: nothing. It sends only in an
+   online game (is_session_submode_1_or_2 answers 1 there).
 
    Games: Both games.
    Versions: Japanese. */

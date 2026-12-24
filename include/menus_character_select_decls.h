@@ -38,7 +38,7 @@ extern u16 D_003896A8[];
 
 #ifndef VERSION_F2
 extern u32 D_00359B20[];            /* play times, in frames, that unlock a file block's records 1 to 4 */
-void func_0034D9C0(void);
+void Results_BuildGotList(void);
 s32 Score_CalcTotal(u8 k);
 s32 Score_CalcScenario(u8 k);
 void Records_CopyLog(void);

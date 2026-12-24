@@ -30,11 +30,11 @@ void SeveredArms_StartAction(Thing *t, s32 act, s32 step) {
     t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
-/* Puts the arms in action 4 (dead), step 0.
+/* Puts the arms in action 4 (dead), step 0, from its first piece. It leaves act[3] as it was.
 
    Games: Both games.
    Versions: Japanese. */
-void enter_action_four(Thing *t) {
+void SeveredArms_StartDeadAction(Thing *t) {
     t->act[0] = 4;
     t->act[1] = 0;
     t->act[2] = 0;
@@ -44,13 +44,13 @@ void enter_action_four(Thing *t) {
 /* After a hit: puts the arms in action 3 (hurt).
 
    In: t, the arms. hitStrength is how strong the hit was. Out: 1 when the hit was of strength 0 to 2 (the arms start
-   the hurt step 0); 0 for any other (the step number stays as it was).
+   the hurt step 0); 0 for any other (the step number stays as it was). Only the hit's strength is tested.
 
    How the games differ: File 2's (severed_arms_f2.c) always starts step 0.
 
    Games: File 1 only.
    Versions: Japanese. */
-s32 enter_action_3_and_test_part(Thing *t) {
+s32 SeveredArms_StartHurtAction(Thing *t) {
     s32 r = 0;
 
     t->act[0] = SEVERED_ARMS_ACT_HURT;

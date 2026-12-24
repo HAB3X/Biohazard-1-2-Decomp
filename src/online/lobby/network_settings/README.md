@@ -86,20 +86,20 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Value` | Returns its argument unchanged |
-| `Sprites_DrawShifted` | Draws count sprite definitions, shifting each down by dy and trimming one pixel off the right texture edge |
+| `Value` | Answers its argument unchanged (it makes the compiler treat the value as worked out) |
+| `Sprites_DrawShifted` | Draws count of the dialog's pictures, each moved down by dy and one pixel narrower on the right of its texture |
 | `NetFile_Create` | Makes the network settings file on the memory card in slot 1, one step a frame: starts the save, checks the card, and by the card job's answer writes the ... |
 | `func_00591C00` | Always 1; NetFile_SaveToCard passes it 0 |
 | `func_00591C10` | Empty |
 | `func_00591C20` | Empty |
-| `NetFile_Load` | Loads the network settings file from the memory card in slot 1 and, when its flags are valid, takes it as the settings (CNFile); a card error shows its message ... |
-| `func_00593730` | Always 1 |
-| `SaveNetFile` | Saves the network settings to the memory card in slot 1 as Monster Hunter's SaveNetFile does: makes the save, writes the settings, shows the done message, and ... |
-| `NetFile_SaveToCard` | Saves the network settings to a memory card the player picks: asks for the slot (up and down move, confirm takes it), checks the card, writes the file with the ... |
-| `run_card_screen` | Runs the main program's memory card check and save screens for the network: 0 while they run, 1 when they ended well, -1 when the card reported an error |
-| `dialog_open_set` | Opens a dialog on the save screen: remembers which step comes afterwards and which message to show, then moves to the step that opens the dialog |
-| `dialog_close_set` | Closes the save screen's dialog, then goes on to `step` |
-| `mc_bs_chg` | Turns a message number of the save screen's dialog into the browser's error number; 0 for the messages that have none |
+| `NetFile_Load` | Loads the network settings file from the memory card in slot 1, a step a frame |
+| `func_00593730` | Always answers 1 |
+| `SaveNetFile` | Saves the network settings to the memory card in slot 1, as Monster Hunter's SaveNetFile does: makes the save, writes the settings and shows "done". On a card ... |
+| `NetFile_SaveToCard` | Saves the network settings to a memory card the player picks, a step a frame |
+| `run_card_screen` | Runs the main program's memory card check and save screens for the network settings: 0 while they run, 1 when they ended well, -1 when the card reported an ... |
+| `dialog_open_set` | Opens a message box on the save screen with message, and notes step as the step to go on to once it is shut |
+| `dialog_close_set` | Shuts the save screen's message box, then goes on to step |
+| `mc_bs_chg` | Turns a save screen message number into the web browser's error number for it; 0 for the messages that have none (the name is Capcom's, from Monster Hunter's ... |
 
 ### [network_screens.c](network_screens.c)
 

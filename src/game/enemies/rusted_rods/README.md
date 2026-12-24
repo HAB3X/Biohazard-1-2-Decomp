@@ -13,11 +13,11 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `RustedRods_Update` | Runs one cluster of rods for one frame |
-| `RustedRods_SetUpFromParent` | Action 0: sets a new cluster of rods up, by its sort |
-| `RustedRods_RunFirstStepTable` | Action 1: sort 0 copies the Queen Leech |
+| `RustedRods_SetUp` | Action 0: sets a new cluster of rods up, by its sort |
+| `RustedRods_FollowQueenLeech` | Action 1: the standing rods (sort 0) move in time with the Queen Leech |
 | `RustedRods_SyncMotion` | The rods play the animation that goes with the Queen Leech's |
 | `RustedRods_Hide` | Action 5: the rods are not drawn |
-| `RustedRods_RunSecondStepTable` | Action 2: a cluster falls and strikes |
+| `RustedRods_RunFallAction` | Action 2: a cluster falls and strikes |
 | `RustedRods_FallAndStrike` | A cluster of rods waits, falls, hits and is put away again |
 
 ### [rusted_rods_f1.c](rusted_rods_f1.c)
@@ -34,15 +34,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `RustedRods_RunFirstStepTable` | Action 1: sort 0 copies the Queen Leech |
+| `RustedRods_FollowQueenLeech` | Action 1: the standing rods (sort 0) move in time with the Queen Leech |
 | `RustedRods_Hide` | Action 5: the rods are not drawn |
-| `RustedRods_RunSecondStepTable` | Action 2: a cluster falls and strikes (RustedRods_FallAndStrike in rusted_rods.c) |
+| `RustedRods_RunFallAction` | Action 2: a cluster falls and strikes (RustedRods_FallAndStrike in rusted_rods.c) |
 
 ### [rusted_rods_hold_motion.c](rusted_rods_hold_motion.c)
 
 | Function | What it does |
 |---|---|
-| `RustedRods_PlayHoldMotionStep` | Action 4: the rods play animation 2 for as long as the Queen Leech is drawn |
+| `RustedRods_HoldMotion` | Action 4: the rods play animation 2 for as long as the Queen Leech is drawn |
 
 ### [rusted_rods_send_action.c](rusted_rods_send_action.c)
 

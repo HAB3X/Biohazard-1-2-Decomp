@@ -18,7 +18,7 @@ void Enemy58_InitShown(Thing *t);
 void Enemy_HideAndZeroHealth(Thing *t);
 
 /* Intact behavior by variant. */
-void actor_6d75d0_variant_callback_original(Thing *t);
+void Enemy58_DoNothing(Thing *t);
 void Enemy58_ShowIntactModel(Thing *t);
 
 /* Hit response by variant. */

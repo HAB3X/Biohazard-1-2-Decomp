@@ -1,6 +1,9 @@
 /* FILE 2 ONLY | game > enemies > caterpillar > caterpillar_saved_pose_f2.c */
-/* The giant caterpillar (enemy type 10), File 2's own: the room-owner test, making the nearest route node its goal,
-   and whether it can glide to the pose another machine sent. */
+/* The giant caterpillar (enemy type 10), File 2's own: making the nearest route point its saved point, and whether it
+   can glide to the pose another player's machine sent.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "ver.h"
 #include "actor_f2.h"
@@ -12,9 +15,14 @@
 #include "enemy_ai.h"
 s8 flGetHierarchySI(const f32 *pos, s8 group);
 
-/* When node is positive and we have authority over the actor, looks up the group 2 route node nearest to it, keeps the
-   node and its position as the actor's goal and sets its saved heading to -0x8000; returns 1 when it found one.
-   File 2 only. */
+/* Makes the route point nearest the caterpillar (in route group 2) its saved point: the point's number goes to
+   nextNode and unkD86, its place to unkD30, and its saved heading (unkD78) is half a turn (-0x8000).
+
+   In: a, the caterpillar; node, which must be above 0 (callers pass a count, unkD87, or 0x7F). Out: 1 when it found a
+   point; 0 when node is not above 0, another machine runs it, or no point is near.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Caterpillar_SetGoalToNearestNode(ActorF2 *a, s32 node) {
     s32 id;
 
@@ -28,16 +36,21 @@ s32 Caterpillar_SetGoalToNearestNode(ActorF2 *a, s32 node) {
     if (id == -1) {
         return 0;
     }
-    a->unkCB7 = id;
+    a->nextNode = id;
     a->unkD86 = id;
-    Nav_GetNodePos(((ActorAltF2 *)a)->unkD30, a->unkCB7);
+    Nav_GetNodePos(((ActorAltF2 *)a)->unkD30, a->nextNode);
     a->unkD78 = -0x8000;
     return 1;
 }
 
-/* When the saved action is 1 or 5, measures how far the actor is from its saved place and heading; returns 1 within 500
-   units and notes whether it is more than 200 away.
-   File 2 only. */
+/* The caterpillar's check before it glides to the pose another player's machine sent (online). The pose counts when
+   its action is 1 (moving about) or 5 (wait) and its place is under 500 away.
+
+   In: t, the caterpillar. Out: 1 when it can glide there, else 0. It also keeps the line to the place, how far it
+   must turn, and whether the place is more than 200 away (farBand).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Caterpillar_MeasureSavedPoseDistance(SavedTargetThing *t) {
     f32 len;
 

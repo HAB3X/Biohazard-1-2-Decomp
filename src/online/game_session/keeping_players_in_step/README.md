@@ -23,7 +23,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_ApplyMessage` | Takes over a message of another player's machine about an enemy: what it says of place, health and target goes to the enemy's set, and, when that enemy is out ... |
+| `Enemy_ApplyMessage` | Takes in another console's message about an enemy, so this console's copy does the same |
 
 ### [enemy_message_send_f1.c](enemy_message_send_f1.c)
 

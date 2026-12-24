@@ -33,7 +33,9 @@ void Sound_StartFromBank(Thing *t, u8 sound, s32 a);
    Games: File 1 only.
    Versions: Japanese. */
 void Enemy58_Update(Thing *t) {
-    t->moveFlags = 0x13; /* every frame: walls do not stop it (movement flags 0x13) */
+    /* Every frame: walls do not stop it (1), it stays on the floor it is on (2), and movement flag 0x10 (not known
+       yet). */
+    t->moveFlags = MOVE_NO_WALLS | MOVE_KEEP_FLOOR | 0x10;
     t->noFloor = 1; /* it is not put on the floor */
     D_006FE370[t->act[0]](t); /* run the current action */
     /* With no shadow or with no health left, nothing can hit it. */
@@ -43,7 +45,7 @@ void Enemy58_Update(Thing *t) {
     if (t->hp <= 0) {
         t->moveFlags |= 4; /* for this frame: nothing can hit it */
     }
-    Enemy_AddToHittableList(t); /* put it on this frame's list of things that can be hit */
+    Enemy_AddToHittableList(t); /* players' shots and blows can find it this frame */
 }
 
 /* Sets up variant 0: drawn, with no shadow, and back some time after it is destroyed.
@@ -302,8 +304,8 @@ void Enemy58_ShowBrokenModel(Thing *t) {
    Games: File 1 only.
    Versions: Japanese. */
 void Enemy58_HideDestroyed(Thing *t) {
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch gives
-       the original's branch over the return; an if does not. */
+    /* Only the first frame (piece 0) does anything. Written this way, as a choice with one case, so it rebuilds the
+       original exactly; the game plays the same. */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
@@ -317,5 +319,5 @@ void Enemy58_HideDestroyed(Thing *t) {
 
    Games: File 1 only.
    Versions: Japanese. */
-void actor_6d75d0_variant_callback_original(Thing *t) {
+void Enemy58_DoNothing(Thing *t) {
 }

@@ -9,7 +9,7 @@ u8 D_0023AB30[8] = { 3, 0xFF, 12, 0xFF, 3, 4, 3, 7 };
 u8 D_00249B28[8] = { 10, 0xFF, 10, 0xFF, 10, 12, 10, 16 };
 u8 D_00249B30[8] = { 13, 0xFF, 13, 0xFF, 13, 14, 13, 18 };
 
-/* Four choices for pick_random_step. */
+/* Four choices for Enemy30_PickRandomStep. */
 s8 D_00249B20[4] = { 1, 2, 3, 3 };
 
 /* Alpha Hunter's initial motions when downed or waiting for its set,

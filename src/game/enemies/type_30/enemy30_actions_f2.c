@@ -1,5 +1,9 @@
 /* FILE 2 ONLY | game > enemies > type 30 > enemy30_actions_f2.c */
-/* Enemy type 30, not identified. */
+/* Enemy type 30 (probably the small creatures the G mutant lets loose), File 2: its frame, its online slide, its
+   return from hiding, and File 2's own copies of its step picking and swinging turn.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -24,8 +28,10 @@
 #include "enums/act_type_30.h"
 #include "enums/scenario.h"
 
-/* Is event flag n set? (The word is read into a local first: that is the original's operand order.)
-   File 2 only. */
+/* Answers whether event flag n is on. Written this way so it rebuilds the original exactly: the word is read into a
+   local first, the original's operand order.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline s32 FlagTest(u32 *flags, s32 n) {
     u32 w = flags[n >> 5];
 
@@ -34,7 +40,7 @@ static inline s32 FlagTest(u32 *flags, s32 n) {
 
 extern EnemySet gEnemySets[];
 extern u8 gFrameStep;
-extern void (*D_0071CAF0[])(ActorD *a);
+extern void (*gEnemy30ActionsF2[])(ActorD *a);
 s16 S16_ClampAbs(s16 v, s16 limit);
 s32 Enemy_PickTarget(ActorD *a, s32 range);
 void Enemy_UpdateTargetRelation(ActorD *t, void *target);
@@ -45,7 +51,7 @@ void Enemy30_SetStepTimers();
 s32 Enemy30_OnHit(ActorD *a);
 void Enemy30_HideInFlaggedRooms(ActorD *a);
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: no prototype;
-   Enemy_FollowPendingTargetF2 (common_update_f2.c) passes two arguments, Enemy_StepHiddenReturn one. */
+   Enemy_FollowPendingTargetF2 (common_update_f2.c) passes two arguments, Enemy30_ComeBackF2 one. */
 void Enemy_ForgetTargets();
 void set_action_and_step_keeping_previous(ActorD *a, s32 act, s32 step);
 void Actor_SetTrackRestartMarks(ActorF2 *o);
@@ -54,10 +60,17 @@ s8 Actor_AdvanceMotionTracks(ActorF2 *o, f32 speed);
 
 extern SignedBytes4 D_249B20;
 
-/* Per-frame update of an actor: saves its position and rotation, clears its transient flags, updates its target
-   relation and timers, runs the handler of its current action, then moves it by its displacement and records the
-   changes for the network.
-   File 2 only. */
+/* Runs one frame of enemy type 30 in File 2: what the game does for it before and after its action.
+
+   When the game runs it: once a frame for each such enemy. In: a, the enemy. Out: nothing.
+   The steps: keep last frame's place and turn; clear this frame's flags (movement flags 0x14: nothing can hit it and
+   0x10, not known yet); update how it stands to its target and let its knock-down count fade; take a hit that landed
+   (Enemy30_OnHit), telling the other players; when it has no health, players' aim and partners skip it (enemy flags
+   0x201); run its current action (gEnemy30ActionsF2); hide it in rooms whose event flag says so; move it as its
+   animation says; run its knock-backs; and tell the other players what changed.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy30_UpdateF2(ActorD *a) {
     s32 r;
 
@@ -86,7 +99,7 @@ void Enemy30_UpdateF2(ActorD *a) {
         a->unkCB0 &= ~0x201;
     }
     a->unkC46 = a->unkBB8.byte[3];
-    D_0071CAF0[a->act[0]](a);
+    gEnemy30ActionsF2[a->act[0]](a);
     Enemy30_HideInFlaggedRooms(a);
     if (a->unkC9E == 0) {
         Char_RotatedDisplacement(a);
@@ -95,9 +108,15 @@ void Enemy30_UpdateF2(ActorD *a) {
     Enemy_SendChangedMessage(a, (s8)a->unkC54);
 }
 
-/* Moves the actor to its saved position and heading over 20 frames, playing motion 4 (far) or 3 (near), then puts its
-   saved action back.
-   File 2 only. */
+/* Action 1, step 8 (online): the enemy slides over 20 frames to the place and heading another player's machine sent,
+   walking (animation 3) or, more than 200 units away, running (4); then it takes up the action sent with it.
+
+   When the game runs it: once a frame in that step. In: o, the enemy. Out: nothing.
+
+   How the games differ: File 1's copy is Enemy30_GlideToSentPose (enemy30_glide_shrink_and_turn.c).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy30_GlideToSentPoseF2(ActorF2 *o) {
     o->moveFlags = 5;
     o->unkC9E = 1;
@@ -135,11 +154,19 @@ void Enemy30_GlideToSentPoseF2(ActorF2 *o) {
     }
 }
 
-/* State handler for a hidden enemy that comes back for its target: step 0 hides it with no health and clears its set's
-   byte 0x2A, step 1 waits for byte 0xC48 and then gives it full health, and step 2 counts down the timer at 0xE and
-   goes to action 2 step 2 when it can pick a target in a usable state, else to action 1.
-   File 2 only. */
-void Enemy_StepHiddenReturn(ActorD *a) {
+/* Action 5: the enemy waits hidden, without health, to come back, then goes for someone or stands.
+
+   When the game runs it: once a frame in action 5. In: a, the enemy. Out: nothing.
+        step 0  hide it with no health and clear its room record's byte 0x2A (not known yet)
+        step 1  wait for "entered" (0xC48, see Type30Flight in flight.c), then give it full health
+        step 2  when timer1 runs out: with a target it can go for, jump at it and latch on (action 2, step 2); else
+                stand (action 1)
+
+   How the games differ: File 1's copy is Enemy30_ComeBack (enemy30_glide_shrink_and_turn.c).
+
+   Games: File 2 only.
+   Versions: Japanese. */
+void Enemy30_ComeBackF2(ActorD *a) {
     ActorD *t = a->target;
     s16 left;
     u8 slot;
@@ -184,10 +211,16 @@ void Enemy_StepHiddenReturn(ActorD *a) {
     }
 }
 
-/* Remembers the current action and step, enters action 1 and picks the next step: 1 or 3 after step 2, otherwise one of
-   four ids from a table.
-   File 2 only. */
-void pick_random_step(ActorD *a) {
+/* Picks the enemy's next step of action 1 (moving about) and starts it, keeping the old action and step: after step 2,
+   step 1 or 3 at random; after any other, one of four from a table.
+
+   When the game runs it: when a step of action 1 ends. In: a, the enemy. Out: nothing.
+
+   How the games differ: File 1's copy is in enemy30_glide_shrink_and_turn.c.
+
+   Games: File 2 only.
+   Versions: Japanese. */
+void Enemy30_PickRandomStep(ActorD *a) {
     SignedBytes4 steps = D_249B20;
 
     a->unkBFC = a->act[0];
@@ -208,11 +241,16 @@ void pick_random_step(ActorD *a) {
     a->unkC54 = 1;
 }
 
-/* Seeds the fourth action byte for the current action: 0 or 1 at random for action 1 step 6, a distance class (0 to 2)
-   for action 2 step 0, the low nibbles of bytes 0xD24 and 0xD25 for action 2 step 1, and 0 to 7 at random for action 4
-   steps 3 and 7.
-   File 2 only. */
-void seed_actor_variant(ActorD *a) {
+/* Sets the detail byte of the enemy's new step (act[3]): 0 or 1 at random in action 1, step 6; for the leap (action 2,
+   step 0), how far the target is (0 to 2: near, middle, far); for holding on (action 2, step 1), where it clings (the
+   low four bits of the target kind and place, 0xD24 and 0xD25); 0 to 7 at random when it dies (action 4, steps 3 and
+   7).
+
+   In: a, the enemy. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
+void Enemy30_PickActionDetail(ActorD *a) {
     if (a->act[0] == 1) {
         switch (a->act[1]) {
         case 6:
@@ -238,10 +276,16 @@ void seed_actor_variant(ActorD *a) {
     }
 }
 
-/* Turns the actor toward `yaw` by a clamped amount, with a sideways yaw bias that swings back and forth: a countdown
-   flips its direction each time it runs out.
-   File 2 only. */
-void update_swinging_turn(ActorD *a, s16 yaw, s16 turn) {
+/* Turns the enemy towards a direction, swinging from side to side as it goes; a count flips the swing's side each time
+   it runs out.
+
+   In: a, the enemy; yaw, the direction to turn to, from its heading; turn, how fast it may turn. Out: nothing.
+
+   How the games differ: File 1's copy is in enemy30_glide_shrink_and_turn.c.
+
+   Games: File 2 only.
+   Versions: Japanese. */
+void Enemy30_SwingTurn(ActorD *a, s16 yaw, s16 turn) {
     s16 limit = turn / 120 * gFrameStep - 1;
     s32 bias;
     s16 left;
@@ -263,8 +307,13 @@ void update_swinging_turn(ActorD *a, s16 yaw, s16 turn) {
     a->rot[1] += S16_ClampAbs(aim + a->unk9A - a->rot[1], limit);
 }
 
-/* The same check as Licker_HideInFlaggedRooms, kept by another unit of the original program.
-   File 2 only. */
+/* Hides the enemy in rooms whose event flag says so: the same check as Licker_HideInFlaggedRooms, in a second copy the
+   original program keeps for type 30.
+
+   When the game runs it: once a frame, from Enemy30_UpdateF2. In: a, the enemy. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy30_HideInFlaggedRooms(ActorD *a) {
     u16 room = gOptions.scenario;
 

@@ -43,18 +43,6 @@ void Char_SaveStart(ActorF2 *a);
 void Char_SendUpdate(ActorF2 *a, s32 kind);
 void func_00659200(ActorF2 *a);
 
-typedef struct {
-    u8 pad0[0xCBC];
-    f32 savedPos[3];    /* 0xCBC */
-    f32 delta[3];       /* 0xCC8 */
-    s16 count;          /* 0xCD4 */
-    s16 savedYaw;       /* 0xCD6 */
-    s16 turn;           /* 0xCD8 */
-    u8 saved[4];        /* 0xCDA */
-    s16 savedC;         /* 0xCDE */
-    s16 savedE;         /* 0xCE0 */
-    u8 flag;            /* 0xCE2 */
-} ActorLerp;
 
 void Scissortail_PickNextStep(DrawObjFull *o);
 void Scissortail_StartMotion(DrawObjFull *t, s32 motion);
@@ -203,19 +191,19 @@ void func_0057A6E0(DrawObjFull *o, s32 motion) {
    saved position, heading and action.
    File 2 only. */
 void func_0058C3C0(DrawObjFull *o) {
-    ActorLerp *l = (ActorLerp *)o;
+    Enemy *e = (Enemy *)o; /* the same enemy, for its slide members */
 
     o->moveFlags = 5;
     o->extraItems[6] = 1;
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        l->count = 0x14;
-        l->delta[0] /= l->count;
-        l->delta[1] /= l->count;
-        l->delta[2] /= l->count;
-        l->turn /= l->count;
-        if (l->flag != 0) {
+        e->slideTime = 0x14;
+        e->slideStep[0] /= e->slideTime;
+        e->slideStep[1] /= e->slideTime;
+        e->slideStep[2] /= e->slideTime;
+        e->slideTurn /= e->slideTime;
+        if (e->slideRun != 0) {
             Char_StartMotionIfNew(o, 2, 0.0f);
             Actor_SetTrackRestartMarks(o);
         } else {
@@ -225,17 +213,17 @@ void func_0058C3C0(DrawObjFull *o) {
         break;
     case 1:
         Actor_AdvanceMotionTracks(o, 1.0f);
-        Vec3_Add(o->pos, l->delta, o->pos);
-        o->rot[1] = o->rot[1] + l->turn;
-        if (--l->count <= 0) {
-            *(Vec3 *)o->pos = *(Vec3 *)l->savedPos;
-            o->rot[1] = l->savedYaw;
-            o->act[0] = l->saved[0];
-            o->act[1] = l->saved[1];
-            o->act[2] = l->saved[2];
-            o->act[3] = l->saved[3];
-            o->timer0 = l->savedC;
-            o->timer1 = l->savedE;
+        Vec3_Add(o->pos, e->slideStep, o->pos);
+        o->rot[1] = o->rot[1] + e->slideTurn;
+        if (--e->slideTime <= 0) {
+            *(Vec3 *)o->pos = *(Vec3 *)e->slideEnd;
+            o->rot[1] = e->slideHeading;
+            o->act[0] = e->slideAct[0];
+            o->act[1] = e->slideAct[1];
+            o->act[2] = e->slideAct[2];
+            o->act[3] = e->slideAct[3];
+            o->timer0 = e->slideTimer0;
+            o->timer1 = e->slideTimer1;
         }
         break;
     }

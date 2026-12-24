@@ -22,7 +22,7 @@
 
    The pieces, by the number in act[2]:
         0  show it at the door's place and heading, then by the kind of way in:
-             7            walk in (piece 2) for the time the table D_006E5650 gives this zombie
+             7            walk in (piece 2) for the time the table gZombieWaitTimes gives this zombie
              0x1A, 0x29   run the door's own program for 30 frames (piece 3), then walk 60 frames (piece 4)
              1 to 6, 0x27, 0x28   climb in: animations 0x57, 0x58, 0x59 (pieces 5 to 7), then walk (piece 2)
              any other   animation 5, over and over, until its wait runs out (piece 1)
@@ -57,7 +57,7 @@ void Zombie_ComeOutOfDoor(Thing *t) {
         case 7:
             t->act[2] = 2;
             z->cameThrough = 1;
-            t->timer1 = D_006E5650[D_0071A06E[t->set].v];
+            t->timer1 = gZombieWaitTimes[D_0071A06E[t->set].v];
             Zombie_SetMotionBlend(t, 8, 0);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             break;
@@ -129,7 +129,7 @@ void Zombie_ComeOutOfDoor(Thing *t) {
     case 7:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2] = 2;
-            t->timer1 = D_006E5650[D_0071A06E[t->set].v];
+            t->timer1 = gZombieWaitTimes[D_0071A06E[t->set].v];
             Zombie_SetMotionBlend(t, 8, 0);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
@@ -142,19 +142,26 @@ void Zombie_ComeOutOfDoor(Thing *t) {
    What the player sees: after 300 frames (5 seconds at 60 frames a second, 10 at 30: the count is not scaled to the
    frame rate) the zombie is gone; it then appears at its standing place and walks from there, with the walk that suits
    the slope it is on.
-   When the game runs it: once a frame while the zombie is in this step.
+   When the game runs it: once a frame while the zombie is in step 16 of its waiting-and-entering steps (the table
+   D_006E4B60).
    In: t, the zombie. Out: nothing; at the end its action ends.
 
+   unkD45 is the slope under the zombie: 1 uphill, -1 downhill, 0 flat. slopeStep is which walk it plays for it:
+   0 flat (animation 8), 1 uphill (0xC), 2 downhill (0xE).
+
    The pieces, by the number in act[2]:
-        0  count 300 frames; then hide it and move it to its standing place (through the door system, mode 2)
-        1  show it and start walking: animation 8 on the flat, 0xC uphill, 0xE downhill
-        2  walk for the time the table D_006E5650 gives; change the walk when the slope changes
+        0  count 300 frames; then hide it and put it at its standing place (Char_StartDoorOrPose, kind 2: the
+           zombie's own start, not a walk through the door)
+        1  show it and start the walk that suits the slope
+        2  walk for the time the table gZombieWaitTimes gives; change the walk when the slope changes
 
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_HideThenReturnToStandSpot(Thing *t) {
     HiddenInclineView *z = (HiddenInclineView *)t;
 
+    /* movement flags for this frame: walls do not stop it (1), it keeps its floor (2), nothing can hit it (4), and
+       its animation's move is not scaled (8) */
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {
@@ -182,10 +189,10 @@ void Zombie_HideThenReturnToStandSpot(Thing *t) {
             Zombie_SetMotionBlend(t, 8, 0);
         }
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
-        t->timer1 = D_006E5650[D_0071A06E[t->set].v];
+        t->timer1 = gZombieWaitTimes[D_0071A06E[t->set].v]; /* its walk time, by its room record's row */
         break;
     case 2:
-        t->moveFlags = 0xC;
+        t->moveFlags = 0xC; /* for this frame: nothing can hit it (4), its animation's move is not scaled (8) */
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             t->noHitTimer = 0;

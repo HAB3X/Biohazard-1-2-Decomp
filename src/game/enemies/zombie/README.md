@@ -28,7 +28,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Zombie_ChooseNextAction` | Picks the zombie's next action by its plan byte (unkD60): mostly chasing its target when it can (else action 1 step 6, 0xE or 0x11); plan 1 also steps 0xD ... |
 | `Zombie_FlagSet` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Zombie_TickScriptWait` | Evaluates the active scripted command's completion condition (countdown, event flag, goal proximity, or door latch) and advances the zombie's script cursor ... |
-| `Zombie_WaitInitialIncline` | Waits out the enemy set's initial D_006E5650 start delay while matching flat (8), uphill (0xC), or downhill (0xE) idle posture, then enters the zombie's ... |
+| `Zombie_WaitInitialIncline` | Waits out the enemy set's initial gZombieWaitTimes start delay while matching flat (8), uphill (0xC), or downhill (0xE) idle posture, then enters the zombie's ... |
 
 ### [chase_and_grab_data.c](chase_and_grab_data.c)
 

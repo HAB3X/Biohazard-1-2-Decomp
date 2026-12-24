@@ -14,12 +14,12 @@ extern u8 D_0023BEFC;
 extern u8 D_0023BF00;
 extern s16 D_0023BF04;
 extern s16 D_0023BF08;
-extern s16 D_006DC770[];
+extern s16 gInterestBonusByMotion[];
 f32 Enemy_MeasurePlayerDistance(Thing *t, s8 p);
 u8 Enemy_IsHiddenFromPlayer(Actor *o, s8 p);
 s32 Char2_IsInMotion41(DrawObjFull *o);
 s16 Enemy_GetAngleToPoint(Actor *t, f32 x, f32 z);
 void Enemy_DecayInterest(Thing *t, s32 unused, u8 divisorIdx, u8 group, u8 slot);
-void func_00605140(Thing *t, DrawObjFull *target, s32 dist, u8 row, u8 group, u8 slot, f32 mult);
+void Enemy_RaiseInterest(Thing *t, DrawObjFull *target, s32 dist, u8 row, u8 group, u8 slot, f32 mult);
 
 #endif

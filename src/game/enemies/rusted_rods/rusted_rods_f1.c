@@ -17,12 +17,11 @@ typedef struct LandingFx {
     u8 step;            /* 0xCE8 */ /* 0: nothing to do; 1: waiting; 2: done */
 } LandingFx;
 
-/* Turns a direction the way an actor faces: v goes in, out comes back. */
 
 /* Starts the effect on the floor where falling rods land.
 
-   What the player sees: 10 frames after the rods appear, an effect (number 6 of the floor effects) shows on the floor
-   just ahead of them.
+   What the player sees: 10 frames after the rods appear, an effect shows on the floor just ahead of them (floor effect
+   6, probably a splash, since the rods fall into the Queen Leech's water).
    When the game runs it: once a frame from RustedRods_FallAndStrike.
    In: t, the rods. Out: nothing.
 
@@ -38,8 +37,9 @@ void RustedRods_SpawnLandingEffect(LandingFx *t) {
     case 0:
         return; /* nothing asked for */
     case 1:
-        /* Step 1: count down. At 0, take the point 120 units ahead of the rods, at height -800 (up is positive; the
-           search for the floor starts there), and start the effect there at full size. */
+        /* Step 1: count down. At 0, take the point 120 units ahead of the rods and start the effect on the floor
+           there at full size. The height -800 is where Effect_SpawnSurfaceEffectOnFloor starts looking for the
+           floor; why it starts there is not known yet. */
         if (--t->timer <= 0) {
             *(Vec3 *)at = *(Vec3 *)t->pos;
             off[0] = 0;

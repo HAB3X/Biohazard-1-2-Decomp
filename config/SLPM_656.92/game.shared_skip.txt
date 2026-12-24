@@ -69,7 +69,7 @@ MotionEvents_Set9  # try.py: 153 of 189 instructions differ (176 here)
 MotionEvents_Set3  # try.py: 378 of 420 instructions differ (290 here)
 EnemySet_RunScenarioOp  # try.py: 45 of 40 instructions differ (53 here)
 Enemy_RunMotionEvents  # try.py: 154 of 18 instructions differ (158 here)
-enter_action_3_and_test_part  # try.py: 18 of 7 instructions differ (18 here)
+SeveredArms_StartHurtAction  # try.py: 18 of 7 instructions differ (18 here)
 Licker_FadeOutStep  # link: multiple definition of `Licker_FadeOutStep'; build/SLPM_656.92/game/c/src_shared_game_a_more20.c.
 Effect_FollowParentAndPlaySound  # link: multiple definition of `Effect_FollowParentAndPlaySound'; build/SLPM_656.92/game/c/src_shared_game_e_mid1.c.o:(
 Job_End  # try.py: 64 of 23 instructions differ (64 here)
@@ -112,7 +112,7 @@ mark_own_items_changed  # try.py: 15 of 18 instructions differ (20 here)
 motion_event_callback_5a09d0_no_op  # try.py: 24 of 24 instructions differ (2 here)
 motion_event_callback_5a0a20_no_op  # try.py: 26 of 26 instructions differ (2 here)
 Npc_SendActionToOthers  # try.py: 356 of 356 instructions differ (333 here)
-pick_random_step  # link: undefined reference to `D_0023AB38'
+Enemy30_PickRandomStep  # link: undefined reference to `D_0023AB38'
 play_descriptor2e3_turn_half_circle  # link: multiple definition of `play_descriptor2e3_turn_half_circle'; build/SLPM_656.92/game/c/src_shared_ga
 play_descriptor_2d6_with_task  # link: multiple definition of `play_descriptor_2d6_with_task'; build/SLPM_656.92/game/c/src_shared_game_a_m
 play_descriptor_2dd_then_step_74  # link: multiple definition of `play_descriptor_2dd_then_step_74'; build/SLPM_656.92/game/c/src_shared_game
@@ -188,7 +188,7 @@ update_camera_adjusted_effect  # link: multiple definition of `update_camera_adj
 Char_StepComputerRun  # try.py: 28 of 95 instructions differ
 Effect_UpdateSimple  # link: multiple definition of `Effect_UpdateSimple'; build/SLPM_656.92/game/c/src_SLPM_656.92_gam
 Effect_UpdateFallingSpinner  # link: multiple definition of `Effect_UpdateFallingSpinner'; build/SLPM_656.92/game/c/src_SLPM_656.92_game_
-update_swinging_turn  # link: first defined here
+Enemy30_SwingTurn  # link: first defined here
 Licker_RunMovingAction  # link: multiple definition of `Licker_RunMovingAction'; File 2 builds its own copy in licker_move_and_heading_f2.c
 Licker_RecoilStep  # link: multiple definition of `Licker_RecoilStep'; File 2 builds its own copy in licker_move_and_heading_f2.c
 Licker_LieStep  # link: multiple definition of `Licker_LieStep'; File 2 builds its own copy in licker_steps_f2.c
@@ -204,8 +204,8 @@ Licker_Flinch  # link: multiple definition of `Licker_Flinch'; File 2 builds its
 Licker_SideStepTurnStep  # link: multiple definition of `Licker_SideStepTurnStep'; File 2 builds its own copy in licker_steps_f2.c
 Licker_SideStepTurnRepeatStep  # link: multiple definition of `Licker_SideStepTurnRepeatStep'; File 2 builds its own copy in licker_steps_f2.c
 Enemy_Alloc  # link: multiple definition of `Enemy_Alloc'; File 2 builds its own copy in placement_alloc_f2.c
-RustedRods_RunFirstStepTable  # link: multiple definition of `RustedRods_RunFirstStepTable'; File 2 builds its own copy in rusted_rods_f2.c
-RustedRods_RunSecondStepTable  # link: multiple definition of `RustedRods_RunSecondStepTable'; File 2 builds its own copy in rusted_rods_f2.c
+RustedRods_FollowQueenLeech  # link: multiple definition of `RustedRods_FollowQueenLeech'; File 2 builds its own copy in rusted_rods_f2.c
+RustedRods_RunFallAction  # link: multiple definition of `RustedRods_RunFallAction'; File 2 builds its own copy in rusted_rods_f2.c
 RustedRods_Hide  # link: multiple definition of `RustedRods_Hide'; File 2 builds its own copy in rusted_rods_f2.c
 Licker_SetStepTimers  # full build: File 2's jump table differs in its last entry (try.py hides relocations)
 GammaHunter_AlignToFloor  # full build: File 2's code differs (its own copy stays assembly)

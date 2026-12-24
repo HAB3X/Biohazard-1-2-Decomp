@@ -7,15 +7,15 @@
 #include "thing.h"
 
 extern u8 gFrameStep;
-extern Vec3 D_006DAD70;
-extern Vec3 D_006DAD80;
-extern Vec3 D_006DAD90;
-extern Vec3 D_006DADD0;
+extern Vec3 gEnemy30LeapDistances;
+extern Vec3 gEnemy30LeapHeights;
+extern Vec3 gEnemy30LeapStartOffset;
+extern Vec3 gEnemy30FallBackStep;
 
 f32 flvecCalcLength(const void *lpvec);
 f32 derive_ballistic_duration_and_step(Thing *t, f32 h, f32 v);
 
-void Type30_LeapAtTarget(Enemy *t);
-void Type30_FallFromTarget(Enemy *t);
+void Enemy30_LeapAtTarget(Enemy *t);
+void Enemy30_FallOffTarget(Enemy *t);
 
 #endif

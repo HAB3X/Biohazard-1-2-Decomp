@@ -182,7 +182,8 @@ typedef struct {
     u16 x, y, w, h;
 } UiBox;
 
-/* An item shown from the shop (D_00567F00, five bytes each): its group, then MovieSubtitles_Start's four. */
+/* A movie the shop plays (gShopMovieScenes, five bytes each): its scenario group, then the four numbers that
+   MovieSubtitles_Start and start_recorded_scene take. */
 typedef struct {
     s8 group;
     u8 a, b, c, d;

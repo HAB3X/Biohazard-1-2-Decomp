@@ -31,19 +31,6 @@
 
 extern Speed12 gEnemySpeedsColumn2[];
 
-/* The slide of a spider to a saved pose: where it ends, the step of each of its 20 frames and what to go back to. */
-typedef struct {
-    u8 pad0[VER(0xCA4, 0xCBC)];
-    Vec3 savedPos;  /* 0xCA4 */
-    f32 step[3];    /* 0xCB0 */
-    s16 count;      /* 0xCBC */
-    s16 savedYaw;   /* 0xCBE */
-    s16 yawStep;    /* 0xCC0 */
-    u8 savedAct[4]; /* 0xCC2 */
-    s16 savedC;     /* 0xCC6 */
-    s16 savedE;     /* 0xCC8 */
-    u8 alt;         /* 0xCCA */
-} SlideView;
 
 
 void GiantSpider_RollTurnSide(Thing *t);
@@ -241,34 +228,33 @@ void GiantSpider_TurnOntoSurface(Thing *t) {
    then goes back to its saved action.
    Both games. */
 void GiantSpider_SlideBackStep(Thing *t) {
-    SlideView *p = (SlideView *)t;
 
     t->moveFlags = 5;
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
-        p->count = 0x14;
-        p->step[0] /= (f32)p->count;
-        p->step[1] /= (f32)p->count;
-        p->step[2] /= (f32)p->count;
-        p->yawStep /= p->count;
+        t->slideTime = 0x14;
+        t->slideStep[0] /= (f32)t->slideTime;
+        t->slideStep[1] /= (f32)t->slideTime;
+        t->slideStep[2] /= (f32)t->slideTime;
+        t->slideTurn /= t->slideTime;
         GiantSpider_PlayMotion(t, 1, 0.0f);
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
-        Vec3_Add(t->pos, p->step, t->pos);
-        t->rot[1] += p->yawStep;
-        if (--p->count <= 0) {
-            *(Vec3 *)t->pos = p->savedPos;
-            t->rot[1] = p->savedYaw;
-            t->act[0] = p->savedAct[0];
-            t->act[1] = p->savedAct[1];
-            t->act[2] = p->savedAct[2];
-            t->act[3] = p->savedAct[3];
-            t->timer0 = p->savedC;
-            t->timer1 = p->savedE;
+        Vec3_Add(t->pos, t->slideStep, t->pos);
+        t->rot[1] += t->slideTurn;
+        if (--t->slideTime <= 0) {
+            *(Vec3 *)t->pos = *(Vec3 *)t->slideEnd;
+            t->rot[1] = t->slideHeading;
+            t->act[0] = t->slideAct[0];
+            t->act[1] = t->slideAct[1];
+            t->act[2] = t->slideAct[2];
+            t->act[3] = t->slideAct[3];
+            t->timer0 = t->slideTimer0;
+            t->timer1 = t->slideTimer1;
         }
         break;
     }

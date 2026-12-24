@@ -28,9 +28,11 @@ s32 Coll_IsBlockedOnGrid0(f32 *from, f32 *to, u32 mask, s32 a, u8 *out);
    In: t, the enemy; o, the one it might notice; range, how wide the enemy's view is (0: it notices nobody); b is not
    read; farLimit, how far it can notice. Out: 1 when noticed; 0 when not.
 
-   A player is never noticed when out of the game, with status flag 0x400 or 8, in state 0x41, or fully see-through.
-   Otherwise o is noticed when within farLimit, inside the view, and:
-        a player within 300 units with status flag 0x800: always
+   A player is never noticed when out of the game, when one of two status flags is on (0x400, and 8, which other code
+   counts as one of the two "dying" flags), while playing animation 0x41 (Char2_IsInMotion41; which animation that is
+   is not known yet), or when fully see-through. Otherwise o is noticed when within farLimit, inside the view, and:
+        a player within 300 units with status flag 0x800 on: always, hidden or not (File 1 tests status flag
+        0x20000000 here; what either flag marks is not known yet)
         any other player: when not hidden from the enemy
         a partner or enemy: when no wall stands between the two
 
@@ -46,19 +48,19 @@ s8 Enemy_Notices(Thing *t, DrawObjFull *o, s32 range, s32 b, f32 farLimit) {
         return 0;
     }
     if (o->type == ACTOR_TYPE_PLAYER) {
-        if (o->status & 0x400) {
+        if (o->status & 0x400) { /* status flag 0x400: not known yet */
             return 0;
         }
         if (Char_IsOutOfGame(o, 0)) {
             return 0;
         }
-        if (o->status & 8) {
+        if (o->status & 8) { /* status flag 8: one of the two "dying" flags */
             return 0;
         }
         if (Char2_IsInMotion41(o)) {
             return 0;
         }
-        if (!(o->fadeColor & 0xFF000000)) {
+        if (!(o->fadeColor & 0xFF000000)) { /* the top byte of fadeColor is how solid it is drawn: 0 is invisible */
             return 0;
         }
     }

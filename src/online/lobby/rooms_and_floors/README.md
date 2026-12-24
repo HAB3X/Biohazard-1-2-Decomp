@@ -432,11 +432,11 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `dispatch_room_join_frontend_seven_phases` | Runs the joining step the front end's third byte names: 0 the chosen room's page, 1 the scenario list, 2 the next page, 3 entering the room, 4 a message, 5 the ... |
 | `ChosenRoom_Open` | The chosen room's page: builds the character choices, keeps the plaza's name and rule, asks the server for the room rules and the rooms found, then for the ... |
 | `CharChoice_Run` | The character choice when entering a room: moves the character cursor and the tabs (the shoulder buttons switch the tab, a side button opens the details page); ... |
-| `lookup_id_to_byte` | the id table gNpcIdRecords ends with id 999; ids there are stored minus 1 |
+| `lookup_id_to_byte` | Finds an NPC's id in gNpcIdRecords (the table ends with id 999) and answers its entry's byte (the ids there are kept one less) |
 | `wrap_index_mod` | Wraps an index into the object's count: a negative index goes to the last entry |
 | `RoomJoin_EnterText` | Joining step 2: when the chosen room's flag byte is set, the player types up to 8 letters on the soft keyboard (into D_005FFF42) and answers a two-choice ... |
 | `Room_Enter` | Enters the chosen room: sends our short record, asks to enter and waits up to 1,800 frames for the answer; a refusal asks to leave |
-| `check_room_scenario_matches` | File 2 goes straight on: its rooms are not tied to a scenario file |
+| `check_room_scenario_matches` | File 2's check of the chosen room before it is entered: when the room is no longer open, the leave steps (step2 4); else the next step |
 | `check_room_mode_compat` | Checks the chosen room's mode (its attribute flags) against ours: carries on, asks to switch (confirm_resident_mode_switch) or refuses with a message |
 | `confirm_resident_mode_switch` | Asks yes or no before entering a room of the other mode, then switches (begin_resource_root_switch) and shows the result; kind picks the messages |
 | `guard_selected_room_status` | Returns 1 and closes the dialogs when the chosen room is no longer open (its state is not 3 or 4), else 0 |

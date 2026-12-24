@@ -35,7 +35,7 @@ s32 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 
    What the player sees: the rods do what their current action says (stand, copy the Queen Leech, fall, hide).
    When the game runs it: once a frame for each cluster of rods in the room.
-   In: t, the rods. Out: nothing. Nothing happens when there is no Queen Leech in the room (an enemy of kind 0x13).
+   In: t, the rods. Out: nothing. Nothing happens when there is no Queen Leech (type 19) in the room.
 
    Games: Both games.
    Versions: Japanese. */
@@ -45,18 +45,21 @@ void RustedRods_Update(Thing *t) {
     /* Remember the Queen Leech as the rods' owner; without one, do nothing. */
     if ((gRustedRodsOwner = gQueenLeech) != NULL) {
         p = gRustedRodsOwner;
-        if (p->type == ACTOR_TYPE_ENEMY && p->kind == 0x13) {
-            if (t->unk4 == 0) { /* sort 0 (the rods that are always drawn) also gets flag 4 (not known yet) */
+        if (p->type == ACTOR_TYPE_ENEMY && p->kind == 0x13) { /* 0x13: type 19, the Queen Leech */
+            /* unk4 is the rods' sort: 0 for the cluster that stands, others for those that fall. Sort 0 also gets
+               enemy flag 4 (what it does is not known yet). */
+            if (t->unk4 == 0) {
                 t->enemyFlags |= 4;
             }
-            /* Every frame: walls do not stop them and nothing can hit them (movement flags 0x17), and nothing is sent
-               to the other players unless an action asks for it. */
+            /* Every frame: enemy flag 0x100 (not known yet); movement flags 0x17: walls do not stop them (1), they keep
+               their floor (2), nothing can hit them (4), and 0x10 (not known yet); nothing is sent to the other
+               players unless an action asks for it. */
             t->enemyFlags |= 0x100;
             t->moveFlags = 0x17;
             t->noFloor = 1; /* it is not put on the floor */
             t->tellOthers = 0;
             t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-            D_006D5B70[t->act[0]](t); /* run the current action */
+            gRustedRodsActions[t->act[0]](t); /* run the current action (step_tables_f1.c) */
             RustedRods_SendActionOnline(t); /* (online) tell the other players' machines */
         }
     }
@@ -66,40 +69,43 @@ void RustedRods_Update(Thing *t) {
 
    What the player sees: sort 0 appears at once, standing. The other sorts stay out of sight until they fall.
    When the game runs it: on the rods' first frame.
-   In: o, the rods. Out: nothing; the rods get their next action (1 for sort 0, 3 for the others).
+   In: o, the rods. Out: nothing; the rods get their next action (1 for sort 0, 3 for the others). The Queen Leech is
+   the rods' owner: they copy some of its values here.
 
    Games: Both games.
    Versions: Japanese. */
-void RustedRods_SetUpFromParent(DrawObjFull *o) {
+void RustedRods_SetUp(DrawObjFull *o) {
     if (o->unk4[0] == 0) {
         /* Sort 0: drawn, with the standing animation, and on to action 1 (copy the Queen Leech). */
         o->act[0] = 1;
         o->visible = 1; /* drawn */
-        o->unk1D8 = gSharedHitShapes[0];
-        start_motion_on_unmarked_tracks(o, 0, 0, 0.0f);
+        o->unk1D8 = gSharedHitShapes[0]; /* unk1D8: the shape hits are tested against */
+        start_motion_on_unmarked_tracks(o, 0, 0, 0.0f); /* animation 0, standing */
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
     } else {
         /* The other sorts: hidden, tilted an eighth of a turn back, and on to action 3 (wait to fall). The two random
            numbers pick where in the table of distances this cluster starts (see RustedRods_StartDropAhead). */
+        /* turn its model (unk50, its place and turn as sixteen numbers) by its angles: unk90 tilt, rot[1] heading,
+           unk94 roll */
         Mtx_SetAngles(o->unk90, o->rot[1], o->unk94, (Mat44 *)o->unk50);
         o->act[0] = 3;
         o->visible = 0; /* not drawn */
-        o->unk90 = -0x2000;
+        o->unk90 = -0x2000; /* tilted an eighth of a turn back */
         o->unk1D8 = gSharedHitShapes[0];
         ((RodsCluster *)o)->variantA = random_number(2) & 3;
         ((RodsCluster *)o)->variantB = random_number(0) & 7;
         start_motion_on_unmarked_tracks(o, 1, 0, 0.0f);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
-        /* Take two values from the Queen Leech (not known yet what they hold). */
+        /* Take two values from the Queen Leech; what they hold is not known yet. */
         o->unk554[0] = gRustedRodsOwner->unk554[0];
         o->unk31[2] = gRustedRodsOwner->unk31[2];
     }
-    /* Every sort: copy the second byte of the Queen Leech's status flags. */
+    /* Every sort: copy status flags 0x100 to 0x8000 of the Queen Leech (what they do for the rods is not known yet). */
     *((u8 *)&o->status + 1) = *((u8 *)&gRustedRodsOwner->status + 1);
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/rusted_rods/rusted_rods_f2.c. */
-/* Action 1: sort 0 copies the Queen Leech.
+/* Action 1: the standing rods (sort 0) move in time with the Queen Leech.
 
    What the player sees: the standing rods move with the Queen Leech; when it is no longer drawn, the rods vanish too.
    When the game runs it: once a frame while the rods are in action 1.
@@ -109,12 +115,12 @@ void RustedRods_SetUpFromParent(DrawObjFull *o) {
 
    Games: File 1 only.
    Versions: Japanese. */
-void RustedRods_RunFirstStepTable(DrawObjFull *o) {
+void RustedRods_FollowQueenLeech(DrawObjFull *o) {
     if (gRustedRodsOwner->visible == 0) {
         o->act[0] = 5; /* the Queen Leech is hidden: action 5 (hide) */
         o->visible = 0; /* not drawn */
     } else {
-        D_0023A808[o->act[1]](o); /* run the step in act[1] */
+        gRustedRodsFollowSteps[o->act[1]](o); /* its only step: RustedRods_SyncMotion */
     }
 }
 
@@ -124,8 +130,11 @@ void RustedRods_RunFirstStepTable(DrawObjFull *o) {
    When the game runs it: once a frame, as the step of action 1.
    In: o, the rods. Out: nothing.
 
-   How it works: RustedRods_GetOwnerMotionCode gives a number for the Queen Leech's animation. Each number has one rod
-   animation. If the rods are not playing it yet, start it; otherwise move it on by one frame.
+   How it works: RustedRods_GetOwnerMotionCode sorts the Queen Leech's animation into a code (0, 2, 3, 4 or 5; which
+   of its animations give which code is not known yet). Each code has one rod animation, started by the same number
+   (0 to 5). Each test below asks whether that animation already plays, by the number it carries once it plays (0x64
+   for animation 0, 0x71 for 2, 0x6F for 3, 0x70 for 4, 0x72 for 5). If the rods are not playing it yet, start it;
+   otherwise move it on by one frame.
 
    Games: Both games.
    Versions: Japanese. */
@@ -183,6 +192,8 @@ void RustedRods_SyncMotion(DrawObjFull *o) {
 /* NOT USED BY FILE 2: its own is in game/enemies/rusted_rods/rusted_rods_f2.c. */
 /* Action 5: the rods are not drawn.
 
+   When the game runs it: once a frame while the rods are in action 5. In: o, the rods. Out: nothing.
+
    How the games differ: File 2 has its own copy in rusted_rods_f2.c.
 
    Games: File 1 only.
@@ -194,8 +205,8 @@ void RustedRods_Hide(DrawObjFull *o) {
 /* NOT USED BY FILE 2: its own is in game/enemies/rusted_rods/rusted_rods_f2.c. */
 /* Action 2: a cluster falls and strikes.
 
-   What the player sees: see RustedRods_FallAndStrike, its only known step. When the Queen Leech is no longer drawn, the
-   rods vanish.
+   What the player sees: a cluster of rods drops in and hits (its only step, RustedRods_FallAndStrike, below). When the
+   Queen Leech is no longer drawn, the rods vanish.
    When the game runs it: once a frame while the rods are in action 2.
    In: o, the rods. Out: nothing.
 
@@ -203,12 +214,12 @@ void RustedRods_Hide(DrawObjFull *o) {
 
    Games: File 1 only.
    Versions: Japanese. */
-void RustedRods_RunSecondStepTable(DrawObjFull *o) {
+void RustedRods_RunFallAction(DrawObjFull *o) {
     if (gRustedRodsOwner->visible == 0) {
         o->act[0] = 5; /* the Queen Leech is hidden: action 5 (hide) */
         o->visible = 0; /* not drawn */
     } else {
-        D_0023A80C[o->act[1]](o); /* run the step in act[1] */
+        gRustedRodsFallSteps[o->act[1]](o); /* its only step: RustedRods_FallAndStrike */
     }
 }
 
@@ -219,10 +230,10 @@ void RustedRods_RunSecondStepTable(DrawObjFull *o) {
    When the game runs it: once a frame, as the step of action 2.
    In: o, the rods. Out: nothing.
 
-   The pieces, by the number in o->act[2]:
-        0xFF, 0  start the wait: 60 frames of game time
+   The pieces, by their number (act[2]):
+        0xFF, 0  start the wait: 60 frames of game time (one second)
         1        wait; then show the rods, start the falling animation and set a 10-frame wait for the landing effect
-        2        fall; at frame 2 of the animation the rods start to hurt (hit kind 0x48)
+        2        fall; at frame 2 of the animation the rods start to hurt, with sound 0x48 (a row of sound table 1)
         3        at frame 4 play the landing sound; when the animation ends, hide the rods and go back to action 3
 
    Games: Both games.
@@ -232,8 +243,8 @@ void RustedRods_FallAndStrike(DrawObjFull *o) {
     RodsCluster *owner = (RodsCluster *)gRustedRodsOwner;
 
     /* The Queen Leech's call phase is not 1 (1 lets rods already falling carry on; 2 places new rods; 0 is no call),
-       or it is dying (its action 4): hide the rods and go back to waiting (action 3). Contact flag 1 is set: the
-       rods stop hurting. */
+       or it is dying (its action 4): hide the rods and go back to waiting (action 3). Contact flag 1 on: the rods stop
+       hurting. */
     if (owner->step3Phase != 1 || gRustedRodsOwner->act[0] == 4) {
         o->act[0] = 3;
         o->visible = 0; /* not drawn */
@@ -243,7 +254,7 @@ void RustedRods_FallAndStrike(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0xFF: /* a fresh start from RustedRods_StartDropAhead */
         o->act[2] = 0;
-        /* No "break": straight on into piece 0. */
+        /* runs straight on into piece 0 */
     case 0:
         /* Piece 0: start the wait before the fall. gFrameStep is how many frames of game time one drawn frame covers.
            */

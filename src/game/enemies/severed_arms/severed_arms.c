@@ -37,12 +37,13 @@ typedef struct {
    Versions: Japanese. */
 void SeveredArms_HiddenIdleStep(Thing *t) {
     t->noHitTimer = 0xFF; /* nothing can hit it */
-    t->enemyFlags |= 0x209; /* enemy flags 0x209: partners ignore it (0x200); 8 and 1 are not known yet */
+    t->enemyFlags |= 0x209; /* players' aim skips it (1) and partners too (0x200); what 8 does is not known yet */
     t->visible = 0; /* not drawn */
-    D_0023B270[t->act[2]](t); /* run the current piece */
+    gSeveredArmsIdlePieces[t->act[2]](t); /* run the current piece (the table of this step's pieces) */
 }
 
-/* Piece 0 of waiting: start one of the three idle animations at random, and set half a second before the first sound.
+/* Piece 0 of waiting: start one of the three idle animations at random, and set half a second (30 frames) before the
+   first sound.
 
    Games: Both games.
    Versions: Japanese. */
@@ -53,9 +54,11 @@ void SeveredArms_StartIdlePhase(Thing *t) {
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
-/* Piece 1 of waiting: the arms make a sound now and then, and attack when a player comes within 500 units.
+/* Piece 1 of waiting: the arms make a sound now and then, and attack when a player comes within 500 (the game's
+   units of distance).
 
-   What the player sees: nothing yet; the player hears the arms.
+   What the player sees: nothing yet; the player hears the arms scrabble (sound 0x32 or 0x33 of their bank).
+   Someone must hold 250 or more of the arms' interest (Enemy_PickTarget) to be picked.
    In: t, the arms. Out: nothing; may start action 2 (attack).
 
    How the games differ: the sound comes every 30 frames in File 1 and every 150 in File 2.
@@ -84,9 +87,9 @@ void SeveredArms_IdleUntilNear(Thing *t) {
    Versions: Japanese. */
 void SeveredArms_HiddenWaitStep(Thing *t) {
     t->noHitTimer = 0xFF; /* nothing can hit it */
-    t->enemyFlags |= 0x209;
+    t->enemyFlags |= 0x209; /* players' aim skips it (1) and partners too (0x200); what 8 does is not known yet */
     t->visible = 0; /* not drawn */
-    D_0023B278[t->act[2]](t);
+    gSeveredArmsWaitPieces[t->act[2]](t); /* run the current piece (the table of this step's pieces) */
 }
 
 /* Piece 0 of the wait after an attack: nothing to set up; on to piece 1.
@@ -97,8 +100,8 @@ void SeveredArms_StartWaitPhase(Thing *t) {
     t->act[2]++; /* on to the next piece */
 }
 
-/* Piece 1 of the wait after an attack: counts the wait down (90 frames); after it, attacks when a player comes within
-   500 units.
+/* Piece 1 of the wait after an attack: counts the wait down (90 frames, set by SeveredArms_SetStepTimers when the
+   step starts); after it, attacks when a player holding 250 or more of its interest comes within 500.
 
    Games: Both games.
    Versions: Japanese. */
@@ -119,7 +122,7 @@ void SeveredArms_WaitUntilNear(Thing *t) {
    Versions: Japanese. */
 void SeveredArms_RunAttackAction(Thing *t) {
     if (t->target != NULL) {
-        D_0023B248[t->act[1]](t);
+        gSeveredArmsAttackSteps[t->act[1]](t); /* run the current step (the table of attack steps) */
     }
 }
 
@@ -128,7 +131,7 @@ void SeveredArms_RunAttackAction(Thing *t) {
    Games: Both games.
    Versions: Japanese. */
 void SeveredArms_ReachOutStep(Thing *t) {
-    jtbl_006FFFB8[t->act[2]](t);
+    gSeveredArmsReachPieces[t->act[2]](t); /* run the current piece (the step_tables files) */
 }
 
 /* Piece 0 of reaching out: the arms come into view, with their bursting-out animation (9). Nothing can hit them yet.
@@ -151,7 +154,7 @@ void SeveredArms_SettlePhase(Thing *t) {
     if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
         t->act[2]++; /* on to the next piece */
         t->grabAnswer = 0;
-        t->parts[33] &= 0xFE; /* parts[33] bit 0 off: the arms can touch a player (set again when they stop) */
+        t->parts[33] &= 0xFE; /* contact on: the arms can touch a player (turned off again when they stop) */
         t->timer1 = 0;
         SeveredArms_SetMotion(t, random_number(1) % 3);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
@@ -164,15 +167,15 @@ void SeveredArms_SettlePhase(Thing *t) {
    Versions: Japanese. */
 void SeveredArms_StartGrabWait(Thing *t) {
     t->act[2]++; /* on to the next piece */
-    t->timer2 = 0x3C / gFrameStep;
-    t->parts[33] |= 1;
+    t->timer2 = 0x3C / gFrameStep; /* 60 frames: one second */
+    t->parts[33] |= 1;             /* contact off: the arms touch no one else */
 }
 
 /* Piece 2 of the grab: the arms play their taking-hold animation.
 
    What the player sees: the arms close on the character.
-   In: t, the arms. hasGoal holds which side the victim was grabbed from (set in SeveredArms_ReachUntilTouch).
-   Out: nothing.
+   In: t, the arms. The arms keep the side the victim was grabbed from (0 or 1) in the member other enemies use as
+   hasGoal; SeveredArms_ReachUntilTouch sets it. Out: nothing.
 
    Games: Both games.
    Versions: Japanese. */
@@ -236,8 +239,9 @@ void SeveredArms_HoldVictim(Thing *t) {
         t->noHitTimer = 0xFF; /* nothing can hit it */
         return;
     }
-    /* Each time the holding animation ends, one of the 3 goes is used up. After the last, let go and tell the victim
-       (answer 0x63). */
+    /* Each time Actor_AdvanceMotionTracks answers 1 (probably the holding animation coming round to its start; other
+       files test other answers), one of the 3 goes is used up. After the last, let go and tell the victim the hold
+       is over (answer 0x63). */
     if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
         if (--t->timer1 <= 0) {
             t->act[2] = 5;
@@ -246,13 +250,14 @@ void SeveredArms_HoldVictim(Thing *t) {
     }
 }
 
-/* Action 3: hurt. Notes in the room's record of this enemy that it was hurt (bit 0x10), then runs the current step.
+/* Action 3: hurt. Marks the room's record of this enemy (0x10 in its "dead" byte: the set's timer runs, as for
+   every hurt enemy), then runs the current step (the table of hurt steps).
 
    Games: Both games.
    Versions: Japanese. */
 void SeveredArms_Hurt(Thing *t) {
     gEnemySets[t->set].dead |= 0x10;
-    D_0023B250[t->act[1]](t);
+    gSeveredArmsHurtSteps[t->act[1]](t);
 }
 
 /* Hurt, step 0: the arms flinch and draw back out of sight.
@@ -268,8 +273,8 @@ void SeveredArms_HurtStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
-        SeveredArms_SetMotion(t, 0xA);
-        t->parts[33] |= 1;
+        SeveredArms_SetMotion(t, 0xA); /* the flinch (animation 10) */
+        t->parts[33] |= 1;             /* contact off: the arms touch no one */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
@@ -283,12 +288,12 @@ void SeveredArms_HurtStep(Thing *t) {
     }
 }
 
-/* Action 4: dead. Runs the current step.
+/* Action 4: dead. Runs the current step (the table of dead steps; its one step hides the arms).
 
    Games: Both games.
    Versions: Japanese. */
-void SeveredArms_RunStep(Thing *t) {
-    D_0023B254[t->act[1]](t);
+void SeveredArms_RunDeadAction(Thing *t) {
+    gSeveredArmsDeadSteps[t->act[1]](t); /* run the current step */
 }
 
 /* Dead, step 0: the arms are not drawn and nothing can hit them.
@@ -304,17 +309,17 @@ void SeveredArms_HideStep(Thing *t) {
 
    Games: Both games.
    Versions: Japanese. */
-void SeveredArms_Reset(Thing *t) {
-    D_0023B258[t->act[1]](t);
+void SeveredArms_RunPutAwayAction(Thing *t) {
+    gSeveredArmsPutAwaySteps[t->act[1]](t); /* run the current step */
 }
 
 /* Put away, step 0: hides the arms, then sends them to waiting (action 1).
 
    Games: Both games.
    Versions: Japanese. */
-void SeveredArms_ResetStep(Thing *t) {
+void SeveredArms_PutAwayStep(Thing *t) {
     t->noHitTimer = 0xFF; /* nothing can hit it */
-    t->enemyFlags |= 0x209;
+    t->enemyFlags |= 0x209; /* players' aim skips it (1) and partners too (0x200); what 8 does is not known yet */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
@@ -330,6 +335,10 @@ void SeveredArms_ResetStep(Thing *t) {
 
 /* Action 1: wait. Keeps track of the players, then runs the current step (0 first wait, 1 wait after an attack).
 
+   It updates its interest in each player from how far it sees (sightRange), how wide (sightAngle) and how near it
+   senses someone outside its view (unkBD0); unkD55 is passed on. File 1 then picks a target among those holding 4000
+   or more of its interest (0xFA0), a far higher bar than the steps' 250.
+
    How the games differ: File 1 also picks a target here; File 2 leaves that to the steps.
 
    Games: Both games.
@@ -341,7 +350,7 @@ void SeveredArms_RunWaitAction(Thing *t) {
 #ifndef VERSION_F2
     Enemy_PickTarget(t, 0xFA0);
 #endif
-    D_0023B240[t->act[1]](t);
+    gSeveredArmsWaitSteps[t->act[1]](t); /* run the current step (the table of wait steps) */
 }
 
 #ifdef VERSION_F2
@@ -353,12 +362,13 @@ s32 Enemy_TakeCachedTarget(Thing *t);
 /* Piece 2 of reaching out: the arms wave until they touch someone, then grab them.
 
    What the player sees: the arms wave about. A character who walks into them is caught. If the player they came out for
-   stays 500 or more units away for 5 seconds, the arms give up and draw back.
+   is 500 or more away for 5 seconds in all, the arms give up and draw back. The count does not start over when the
+   player comes back nearer, so the 5 seconds need not be in a row.
    When the game runs it: once a frame in action 2, step 0, piece 2.
    In: t, the arms. Out: nothing.
 
-   How the games differ: File 2 also sets enemy flag 0x2000 when the arms grab, and takes the touched player with its
-   own function.
+   How the games differ: File 2 also sets enemy flag 0x2000 when the arms grab (what it does in the game is not known
+   yet), and takes the touched player with its own function.
 
    Games: Both games.
    Versions: Japanese. */
@@ -383,7 +393,7 @@ void SeveredArms_ReachUntilTouch(Thing *t) {
     } else if (!(t->targetDist < 500.0f)) {
         if (t->timer1 != 0) {
             if (--t->timer1 <= 0) {
-                t->parts[33] |= 1;
+                t->parts[33] |= 1; /* contact off: the arms touch no one */
                 SeveredArms_StartAction(t, 3, 0);
             }
         } else {

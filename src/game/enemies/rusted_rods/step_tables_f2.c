@@ -6,11 +6,11 @@
 #include "rusted_rods_steps.h"
 
 /* The rods' actions, by the number in act[0]. RustedRods_Update runs the current one each frame. */
-EnemyStep D_006D5B70[6] = {
-    (EnemyStep)RustedRods_SetUpFromParent, /* 0: set up */
-    (EnemyStep)RustedRods_RunFirstStepTable, /* 1: sort 0 copies the Queen Leech */
-    (EnemyStep)RustedRods_RunSecondStepTable, /* 2: fall and strike */
+EnemyStep gRustedRodsActions[6] = {
+    (EnemyStep)RustedRods_SetUp, /* 0: set up */
+    (EnemyStep)RustedRods_FollowQueenLeech, /* 1: sort 0 copies the Queen Leech */
+    (EnemyStep)RustedRods_RunFallAction, /* 2: fall and strike */
     (EnemyStep)RustedRods_StartDropAhead, /* 3: wait hidden, then take a place ahead of the Queen Leech */
-    RustedRods_PlayHoldMotionStep, /* 4: hold one animation */
+    RustedRods_HoldMotion, /* 4: hold one animation */
     (EnemyStep)RustedRods_Hide, /* 5: hidden */
 };

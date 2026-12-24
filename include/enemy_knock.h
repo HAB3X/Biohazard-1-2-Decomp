@@ -27,7 +27,7 @@ typedef struct {
 
 /* Two slots, one per push in Enemy_RunKnockbacks. */
 extern KnockDef D_006DA968[2];      /* dog */
-extern KnockDef D_006FFEE8[2];      /* severed arms */
+extern KnockDef gSeveredArmsKnockbacks[2];      /* severed arms */
 extern KnockDef D_006D64E0[2];      /* Regis Licker */
 extern KnockDef D_006D6FC8[2];      /* Leechman */
 extern KnockDef D_006DAD40[2];      /* type 30, File 1 */

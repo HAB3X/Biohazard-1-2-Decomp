@@ -175,7 +175,7 @@ typedef struct {
     u8 id[4];
 } RouteMotions;
 extern RouteMotions D_0023AE18;
-extern void (*D_006FFED0[])(Thing *t);    /* the severed arms' actions */
+extern void (*gSeveredArmsActions[])(Thing *t);    /* the severed arms' actions */
 
 void EvFlag_PutAsOurs(s32 id, s32 on);
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);

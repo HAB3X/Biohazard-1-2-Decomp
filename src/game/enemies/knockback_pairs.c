@@ -12,7 +12,7 @@ KnockDef D_006DA968[2] __attribute__((aligned(8))) = {
     { -6000, -3750, 6 },
 };
 
-KnockDef D_006FFEE8[2] __attribute__((aligned(8))) = {
+KnockDef gSeveredArmsKnockbacks[2] __attribute__((aligned(8))) = {
     { 6000, 3750, 6 },
     { -8000, -3750, 6 },
 };

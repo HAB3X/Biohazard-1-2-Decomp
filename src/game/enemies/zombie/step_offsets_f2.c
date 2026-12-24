@@ -31,7 +31,7 @@ s16 D_00726CF0[16] = {
     60, 90, 90, 120, 120, 150, 150, 180,
 };
 
-/* The same initial wait choices as File 1's D_006E5650. */
+/* The same initial wait choices as File 1's gZombieWaitTimes. */
 s16 D_00726D80[16] = {
     60, 55, 50, 45, 70, 70, 75, 80,
     60, 90, 90, 120, 120, 150, 150, 180,

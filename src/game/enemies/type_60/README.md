@@ -14,10 +14,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Enemy60_Update` | Runs one enemy of type 60 for one frame |
 | `Enemy60_Init` | Action 0: sets the enemy up when its room is entered |
-| `Enemy60_Move` | Action 1: runs the step, the one for the step it is in (act[1]), from its list of steps |
-| `Enemy60_CountDownStep` | Action 1's waiting step: counts the wait down, then starts action 2, step 0 |
-| `Enemy60_RunMainAction` | Action 2: runs the step, the one for the step it is in (act[1]), from its list of steps |
-| `Enemy60_HideStep` | The hidden step: the enemy is not drawn and is out of play |
+| `Enemy60_RunWaitAction` | Action 1 (wait): runs the current step from its list of steps (gEnemy60WaitSteps; step 0 is Enemy60_CountDownStep) |
+| `Enemy60_CountDownStep` | Action 1, step 0 (wait): counts the wait down, then starts action 2 (appear), step 0 |
+| `Enemy60_RunHiddenAction` | Action 5 (hidden): runs the current step from its list of steps (gEnemy60HiddenSteps; steps 0 and 1 are both Enemy60_HideStep) |
+| `Enemy60_HideStep` | Action 5 (hidden), steps 0 and 1: the enemy is not drawn and is out of play |
 | `Enemy60_StartAction` | Starts an action at a step, from its first piece |
 
 ### [enemy60_steps_f1.c](enemy60_steps_f1.c)
@@ -26,7 +26,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy60_RunStep` | Runs this enemy's current step |
+| `Enemy60_RunAppearAction` | Action 2 (appear): runs the current step from its list of steps (gEnemy60AppearSteps; step 0 is Enemy60_AppearStep) |
 | `Enemy60_AppearStep` | The enemy appears |
 | `Enemy60_UnusedActionThree` | Does nothing |
 | `Enemy60_UnusedActionFour` | Does nothing |

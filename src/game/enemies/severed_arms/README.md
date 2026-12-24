@@ -23,11 +23,11 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `SeveredArms_HiddenIdleStep` | Waiting, step 0: the arms stay out of sight and listen for a player |
-| `SeveredArms_StartIdlePhase` | Piece 0 of waiting: start one of the three idle animations at random, and set half a second before the first sound |
-| `SeveredArms_IdleUntilNear` | Piece 1 of waiting: the arms make a sound now and then, and attack when a player comes within 500 units |
+| `SeveredArms_StartIdlePhase` | Piece 0 of waiting: start one of the three idle animations at random, and set half a second (30 frames) before the first sound |
+| `SeveredArms_IdleUntilNear` | Piece 1 of waiting: the arms make a sound now and then, and attack when a player comes within 500 (the game's units of distance) |
 | `SeveredArms_HiddenWaitStep` | Waiting, step 1 (after an attack): out of sight again, for a set time before the arms may attack again |
 | `SeveredArms_StartWaitPhase` | Piece 0 of the wait after an attack: nothing to set up; on to piece 1 |
-| `SeveredArms_WaitUntilNear` | Piece 1 of the wait after an attack: counts the wait down (90 frames); after it, attacks when a player comes within 500 units |
+| `SeveredArms_WaitUntilNear` | Piece 1 of the wait after an attack: counts the wait down (90 frames, set by SeveredArms_SetStepTimers when the step starts); after it, attacks when a player ... |
 | `SeveredArms_RunAttackAction` | Action 2: attack |
 | `SeveredArms_ReachOutStep` | Attack, step 0: the arms reach out |
 | `SeveredArms_AppearPhase` | Piece 0 of reaching out: the arms come into view, with their bursting-out animation (9) |
@@ -37,10 +37,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `SeveredArms_HoldVictim` | Piece 3 of the grab: the arms hold their victim |
 | `SeveredArms_Hurt` | Action 3: hurt |
 | `SeveredArms_HurtStep` | Hurt, step 0: the arms flinch and draw back out of sight |
-| `SeveredArms_RunStep` | Action 4: dead |
+| `SeveredArms_RunDeadAction` | Action 4: dead |
 | `SeveredArms_HideStep` | Dead, step 0: the arms are not drawn and nothing can hit them |
-| `SeveredArms_Reset` | Action 5: put away (the arms belong to another room, or the room's script holds them back) |
-| `SeveredArms_ResetStep` | Put away, step 0: hides the arms, then sends them to waiting (action 1) |
+| `SeveredArms_RunPutAwayAction` | Action 5: put away (the arms belong to another room, or the room's script holds them back) |
+| `SeveredArms_PutAwayStep` | Put away, step 0: hides the arms, then sends them to waiting (action 1) |
 | `SeveredArms_RunWaitAction` | Action 1: wait |
 | `SeveredArms_ReachUntilTouch` | Piece 2 of reaching out: the arms wave until they touch someone, then grab them |
 
@@ -52,7 +52,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `SeveredArms_GrabStep` | Attack, step 1: the grab |
 | `SeveredArms_WaitForHold` | Piece 1 of the grab: wait for the victim to go into its "being held" state |
-| `SeveredArms_UnusedStepRead` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `SeveredArms_UnusedStepRead` | Does nothing in the game: it only reads the arms' piece number |
 | `SeveredArms_SetStepTimers` | Sets the wait a new step starts with |
 
 ### [severed_arms_f2.c](severed_arms_f2.c)
@@ -65,7 +65,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `SeveredArms_WaitForHoldStep` | Piece 1 of the grab: wait for the victim to go into its "being held" state |
 | `SeveredArms_UnusedStepRead` | Does nothing in the game: it only reads the arms' piece number |
 | `SeveredArms_SetStepTimers` | Sets the wait a new step starts with |
-| `enter_action_3_and_test_part` | After a hit: puts the arms in action 3 (hurt), step 0 |
+| `SeveredArms_StartHurtAction` | After a hit: puts the arms in action 3 (hurt), step 0 |
 
 ### [severed_arms_let_go_f2.c](severed_arms_let_go_f2.c)
 
@@ -87,8 +87,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `SeveredArms_StartAction` | Starts an action and step from their beginning |
-| `enter_action_four` | Puts the arms in action 4 (dead), step 0 |
-| `enter_action_3_and_test_part` | After a hit: puts the arms in action 3 (hurt) |
+| `SeveredArms_StartDeadAction` | Puts the arms in action 4 (dead), step 0, from its first piece |
+| `SeveredArms_StartHurtAction` | After a hit: puts the arms in action 3 (hurt) |
 
 ### [severed_arms_take_hit.c](severed_arms_take_hit.c)
 

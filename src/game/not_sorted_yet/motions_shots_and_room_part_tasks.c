@@ -38,7 +38,7 @@
 #include "game_effects_pool_decls.h"
 #include "game_flow_flags_and_messages_decls.h"
 #include "game_setup.h"
-#include "sliding_model_f1.h"
+#include "sliding_model.h"
 #include "game_partner_ai_decls.h"
 #include "game_talk_speech_decls.h"
 #include "game_player_decls.h"

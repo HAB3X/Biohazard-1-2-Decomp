@@ -1,5 +1,8 @@
-/* FILE 1 ONLY | game > enemies > type 30 > type_30_setup_and_drop_f1.c */
-/* GAME.BIN (File 1): actor setup and drop routines. */
+/* FILE 1 ONLY | game > enemies > type 30 > enemy30_init_f1.c */
+/* Enemy type 30 (probably the small creatures the G mutant lets loose), File 1: its set-up.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -14,9 +17,11 @@
 #include "alpha_hunter_actions.h"
 
 
-/* The members of an enemy that object.h does not name yet: its alignment mode (0xBA3), the look bytes or previous
-   action at 0xBE8, its targets' metrics with the row and column in use, its saved state (0xC2B), its flags (0xC94),
-   the wall point and normal it moves onto and the surface it drops to. */
+/* Enemy type 30 as its set-up reads it. Most members are Enemy's under other names (Enemy.castsShadow 0x553,
+   Enemy.prevAct 0xBE8, Enemy.interest 0xBF8, Enemy.unkC2B "entered", Enemy.tellOthers 0xC36, Enemy.postureQuat 0xC70,
+   Enemy.enemyFlags 0xC94); the bytes from 0xCD8 on are type 30's own (0xD0C and 0xD0D: the character it clings to and
+   the place, see Type30Flight in flight.c). Kept as a view because some sizes differ from Enemy's (0xCE8 is one byte
+   here, two in Enemy). */
 typedef struct {
     u8 pad0[0xAC];
     f32 fallSpeed;           /* 0xAC */
@@ -74,9 +79,18 @@ void Enemy30_SetStepTimers();
 void Enemy_ForgetTargets();
 f32 Enemy_GetScale(DrawObjFull *o);
 
-/* Sets up a 0x60BD20-group actor: its rotation matrix, shadow, collision and look state and the scale of its category,
-   then action 1 when its saved state is set, else hidden in action 5.
-   File 1 only. */
+/* Action 0 (File 1): sets enemy type 30 up on its first frame. It gets its shadow and hit shapes, its collision sphere
+   (D_0023AC40, kept at 0xC70 and as this and last frame's sphere), its size and timers, and forgets every target.
+   Players' aim and partners skip it (enemy flags 0x201). An enemy that has already come in (0xC2B, "entered") starts
+   drawn in action 1, step 1 (standing idle); any other starts hidden in action 5.
+
+   When the game runs it: once, on the enemy's first frame. In: o, the enemy. Out: nothing; the other players are told
+   (0xC36, tellOthers).
+
+   How the games differ: flight.c has a copy written for both games with Enemy's names.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy30_Init(DrawObjFull *o) {
     ActorView *v = (ActorView *)o;
     f32 scale;

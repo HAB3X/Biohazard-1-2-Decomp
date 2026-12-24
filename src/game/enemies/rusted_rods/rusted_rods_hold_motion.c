@@ -24,7 +24,7 @@ typedef struct {
     u8 unk4[8];
 } ActorSpeed;
 extern ActorSpeed gEnemySpeeds[];
-extern s8 *gRustedRodsOwner; /* the Queen Leech, read here byte by byte: byte 1 is "drawn" */
+extern s8 *gRustedRodsOwner; /* the Queen Leech; gRustedRodsOwner[1] is its "drawn" switch (Actor.visible) */
 
 void start_motion_on_unmarked_tracks(void *t, s16 motion, u32 blend,
                                                                                          f32 start);
@@ -38,14 +38,14 @@ void start_motion_on_unmarked_tracks(void *t, s16 motion, u32 blend,
 
    Games: Both games.
    Versions: Japanese. */
-void RustedRods_PlayHoldMotionStep(Thing *t) {
+void RustedRods_HoldMotion(Thing *t) {
     if (gRustedRodsOwner[1] == 0) {
         t->act[0] = RUSTED_RODS_ACT_HIDE;
         t->visible = 0; /* not drawn */
     } else {
-        /* Step 0 starts the animation; every later frame moves it on. */
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: a switch with a
-           default gives the original's beq / b layout for the step test */
+        /* Step 0 starts the animation; every later frame moves it on. The switch is written this way so it rebuilds
+           the original exactly; the game plays the same. match: a switch with a default gives the original's beq / b
+           layout for the step test */
         switch (t->act[1]) {
         case 0:
             t->act[1]++;

@@ -31,18 +31,6 @@
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 /* The part of the enemy that holds a glide: where to end up, how far to go, and the step to go back to after it.
    Online, another machine's update fills it in. */
-typedef struct {
-    u8 pad0[0xCBC];
-    f32 savedPos[3];    /* 0xCBC */
-    f32 delta[3];       /* 0xCC8 */ /* how far to move in all, then each frame */
-    s16 count;          /* 0xCD4 */ /* frames left */
-    s16 savedYaw;       /* 0xCD6 */
-    s16 turn;           /* 0xCD8 */ /* how far to turn in all, then each frame */
-    u8 saved[4];        /* 0xCDA */ /* the action, step, piece and variant to go back to */
-    s16 savedC;         /* 0xCDE */ /* a second timer to put back */
-    s16 savedE;         /* 0xCE0 */ /* timer1 to put back */
-    u8 flag;            /* 0xCE2 */ /* not 0: crawl while gliding; 0: idle */
-} ActorLerp;
 
 /* Action 1, step 7 (File 2): the tentacle tip glides for 20 frames to the place and heading another player's machine
    sent, so it does not jump there. Then it goes back to the step it was in.
@@ -52,7 +40,6 @@ typedef struct {
    Games: File 2 only.
    Versions: Japanese. */
 void TentacleTip_GlideToSentPose(Thing *t) {
-    ActorLerp *l = (ActorLerp *)t;
 
     t->moveFlags = 5; /* for this frame: walls do not stop it (1) and nothing can hit it (4) */
     t->skipRootMotion = 1; /* its animation does not move it this frame */
@@ -60,12 +47,12 @@ void TentacleTip_GlideToSentPose(Thing *t) {
     case 0:
         /* Piece 0: split the move and the turn into 20 equal parts, and start crawling or idling. */
         t->act[2]++; /* on to the next piece */
-        l->count = 0x14;
-        l->delta[0] /= l->count;
-        l->delta[1] /= l->count;
-        l->delta[2] /= l->count;
-        l->turn /= l->count;
-        if (l->flag != 0) {
+        t->slideTime = 0x14;
+        t->slideStep[0] /= t->slideTime;
+        t->slideStep[1] /= t->slideTime;
+        t->slideStep[2] /= t->slideTime;
+        t->slideTurn /= t->slideTime;
+        if (t->slideRun != 0) {
             Variant_KeepOrPickMotion(t, 2, 0.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         } else {
@@ -77,17 +64,17 @@ void TentacleTip_GlideToSentPose(Thing *t) {
         /* Piece 1: one part of the move and the turn each frame. On the last frame, stand exactly on the sent place and
            go back to the saved step and timers. */
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
-        Vec3_Add(t->pos, l->delta, t->pos);
-        t->rot[1] = t->rot[1] + l->turn;
-        if (--l->count <= 0) {
-            *(Vec3 *)t->pos = *(Vec3 *)l->savedPos;
-            t->rot[1] = l->savedYaw;
-            t->act[0] = l->saved[0];
-            t->act[1] = l->saved[1];
-            t->act[2] = l->saved[2];
-            t->act[3] = l->saved[3];
-            *(s16 *)t->unkC = l->savedC;
-            t->timer1 = l->savedE;
+        Vec3_Add(t->pos, t->slideStep, t->pos);
+        t->rot[1] = t->rot[1] + t->slideTurn;
+        if (--t->slideTime <= 0) {
+            *(Vec3 *)t->pos = *(Vec3 *)t->slideEnd;
+            t->rot[1] = t->slideHeading;
+            t->act[0] = t->slideAct[0];
+            t->act[1] = t->slideAct[1];
+            t->act[2] = t->slideAct[2];
+            t->act[3] = t->slideAct[3];
+            t->timer0 = t->slideTimer0;
+            t->timer1 = t->slideTimer1;
         }
         break;
     }

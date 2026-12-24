@@ -6,8 +6,8 @@
 #include "actor.h"
 #include "reloc_record.h"
 
-/* An actor (DrawObjFull) as File 2 lays it out: the members File 2-only code reads, named by offset until their meaning
-   is known. */
+/* An actor (DrawObjFull) as File 2 lays it out: the members File 2-only code reads, named by offset until what
+   they hold is known. */
 typedef struct ActorF2 {
     union {
         Actor actor;                 /* the members every actor has, as one type */
@@ -192,20 +192,20 @@ typedef struct ActorF2 {
     u8 padC4B[0xC4C - 0xC4B];
     s16 unkC4C; /* 0xC4C */
     u8 padC4E[0xC54 - 0xC4E];
-    u8 unkC54; /* 0xC54 */
+    union { u8 unkC54; u8 tellOthers; }; /* 0xC54: (online) the message to send the other players (Enemy.tellOthers) */
     u8 unkC55; /* 0xC55 */
     u8 unkC56; /* 0xC56 */
     u8 unkC57; /* 0xC57 */
     f32 unkC58; /* 0xC58 */
     f32 unkC5C; /* 0xC5C */
-    f32 unkC60[3]; /* 0xC60 */
+    union { f32 unkC60[3]; f32 goalPos[3]; }; /* 0xC60: where its route leads next (Enemy.goalPos) */
     u8 padC6C[0xC74 - 0xC6C];
     s8 unkC74; /* 0xC74 */
     u8 padC75[0xC8C - 0xC75];
     f32 unkC8C[4]; /* 0xC8C */
     s8 unkC9C; /* 0xC9C */
     u8 padC9D[0xC9E - 0xC9D];
-    u8 unkC9E; /* 0xC9E */
+    union { u8 unkC9E; u8 skipRootMotion; }; /* 0xC9E: 1: its animation does not move it this frame */
     u8 padC9F[0xCA2 - 0xC9F];
     u8 unkCA2; /* 0xCA2 */
     u8 padCA3[0xCA8 - 0xCA3];
@@ -214,19 +214,21 @@ typedef struct ActorF2 {
     u32 enemyFlags; /* 0xCB0 */
     u8 padCB4[0xCB6 - 0xCB4];
     u8 unkCB6; /* 0xCB6 */
-    u8 unkCB7; /* 0xCB7 */
+    union { u8 unkCB7; u8 nextNode; }; /* 0xCB7: the route point it goes to next (Enemy.nextNode) */
     u8 padCB8[0xCB9 - 0xCB8];
     u8 unkCB9; /* 0xCB9 */
     u8 padCBA[0xCBC - 0xCBA];
-    f32 unkCBC[3]; /* 0xCBC */
-    f32 unkCC8[3]; /* 0xCC8 */
-    s16 unkCD4; /* 0xCD4 */
-    s16 unkCD6; /* 0xCD6 */
-    s16 unkCD8; /* 0xCD8 */
-    u8 unkCDA[4]; /* 0xCDA */
-    s16 unkCDE; /* 0xCDE */
-    s16 unkCE0; /* 0xCE0 */
-    u8 unkCE2; /* 0xCE2 */
+    /* 0xCBC to 0xCE2: the glide to the pose another player's machine sent (Enemy's slide members). The old names
+       stay beside them for the files not yet moved over. */
+    union { f32 unkCBC[3]; f32 slideEnd[3]; };   /* 0xCBC: the place it ends at */
+    union { f32 unkCC8[3]; f32 slideStep[3]; };  /* 0xCC8: the whole move, then the move per frame */
+    union { s16 unkCD4; s16 slideTime; };        /* 0xCD4: frames left */
+    union { s16 unkCD6; s16 slideHeading; };     /* 0xCD6: the heading it ends at */
+    union { s16 unkCD8; s16 slideTurn; };        /* 0xCD8: the whole turn, then the turn per frame */
+    union { u8 unkCDA[4]; u8 slideAct[4]; };     /* 0xCDA: the act[0..3] it takes at the end */
+    union { s16 unkCDE; s16 slideTimer0; };      /* 0xCDE: the timer0 it takes at the end */
+    union { s16 unkCE0; s16 slideTimer1; };      /* 0xCE0: the timer1 it takes at the end */
+    union { u8 unkCE2; u8 slideRun; };           /* 0xCE2: 1 when the glide is long (over 200 away) */
     u8 unkCE3;                       /* 0xCE3 / 0xCE3 */
     u8 unkCE4; /* 0xCE4 */
     u8 unkCE5; /* 0xCE5 */

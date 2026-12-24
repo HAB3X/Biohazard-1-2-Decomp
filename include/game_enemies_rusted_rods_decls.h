@@ -5,7 +5,7 @@
 #include "common.h"
 #include "object.h"
 
-extern void (*D_00249730[1])(DrawObjFull *o);
-extern void (*D_00249734[1])(DrawObjFull *o);
+extern void (*gRustedRodsFollowStepsF2[1])(DrawObjFull *o);
+extern void (*gRustedRodsFallStepsF2[1])(DrawObjFull *o);
 
 #endif

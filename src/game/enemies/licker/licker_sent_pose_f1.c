@@ -20,19 +20,6 @@
 #include "game_enemies_licker_decls.h"
 #include "world_state.h"
 
-/* The pose and action an enemy glides to (as Thing has them for File 1). */
-typedef struct {
-    u8 pad0[VER(0xCA4, 0xCBC)];
-    f32 savedPos[3];    /* 0xCA4 */
-    f32 delta[3];       /* 0xCB0 */
-    s16 count;          /* 0xCBC */
-    s16 savedYaw;       /* 0xCBE */
-    s16 turn;           /* 0xCC0 */
-    u8 saved[4];        /* 0xCC2 */
-    s16 savedC;         /* 0xCC6 */
-    s16 savedE;         /* 0xCC8 */
-    u8 flag;            /* 0xCCA */
-} ActorLerp;
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 void Licker_SetMotion(Thing *t, s32 id, f32 blend);
 
@@ -42,19 +29,18 @@ void Licker_ChangeAction(DrawObjFull *o, s32 act, s32 step);
    away), then takes over the action and timers sent with it.
    File 1 only. */
 void Licker_GlideToSentPose(Thing *t) {
-    ActorLerp *l = (ActorLerp *)t;
 
     t->moveFlags = 5;
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
-        l->count = 0x14;
-        l->delta[0] /= l->count;
-        l->delta[1] /= l->count;
-        l->delta[2] /= l->count;
-        l->turn /= l->count;
-        if (l->flag != 0) {
+        t->slideTime = 0x14;
+        t->slideStep[0] /= t->slideTime;
+        t->slideStep[1] /= t->slideTime;
+        t->slideStep[2] /= t->slideTime;
+        t->slideTurn /= t->slideTime;
+        if (t->slideRun != 0) {
             Licker_SetMotion(t, 7, 0.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         } else {
@@ -64,17 +50,17 @@ void Licker_GlideToSentPose(Thing *t) {
         break;
     case 1:
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
-        Vec3_Add(t->pos, l->delta, t->pos);
-        t->rot[1] = t->rot[1] + l->turn;
-        if (--l->count <= 0) {
-            *(Vec3 *)t->pos = *(Vec3 *)l->savedPos;
-            t->rot[1] = l->savedYaw;
-            t->act[0] = l->saved[0];
-            t->act[1] = l->saved[1];
-            t->act[2] = l->saved[2];
-            t->act[3] = l->saved[3];
-            *(s16 *)t->unkC = l->savedC;
-            t->timer1 = l->savedE;
+        Vec3_Add(t->pos, t->slideStep, t->pos);
+        t->rot[1] = t->rot[1] + t->slideTurn;
+        if (--t->slideTime <= 0) {
+            *(Vec3 *)t->pos = *(Vec3 *)t->slideEnd;
+            t->rot[1] = t->slideHeading;
+            t->act[0] = t->slideAct[0];
+            t->act[1] = t->slideAct[1];
+            t->act[2] = t->slideAct[2];
+            t->act[3] = t->slideAct[3];
+            t->timer0 = t->slideTimer0;
+            t->timer1 = t->slideTimer1;
         }
         break;
     }

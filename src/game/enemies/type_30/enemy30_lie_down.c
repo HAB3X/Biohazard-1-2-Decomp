@@ -1,4 +1,4 @@
-/* BOTH GAMES | game > enemies > type 30 > tick_offset_start.c */
+/* BOTH GAMES | game > enemies > type 30 > enemy30_lie_down.c */
 /* Enemy type 30 (probably the small creatures the G mutant lets loose; see type_30_motion_and_target.c): the step in
    which it lies on the floor.
 
@@ -14,16 +14,10 @@
 #include "giant_moth.h"
 #include "game_enemies_type_30_decls.h"
 
-/* The enemy's old action and step (prevAct), read at their place in the enemy (0xBE8 in File 1, 0xBFC in File 2). */
-typedef struct {
-    u8 pad0[VER(0xBE8, 0xBFC)];
-    u8 unkBE8;
-    u8 unkBE9;
-} SavedActionView;
 
 
 /* Functions from other files. */
-void select_action_4_step_by_hp(DrawObjFull *o);
+void Enemy30_GetUpOrDie(DrawObjFull *o);
 void switch_motion_with_action_blend(DrawObjFull *o, s32 motion);
 
 /* Action 4, step 0: the enemy lies on the floor (animation 0xE), then gets up or dies, by its health. Coming from being
@@ -34,8 +28,8 @@ void switch_motion_with_action_blend(DrawObjFull *o, s32 motion);
 
    Games: Both games.
    Versions: Japanese. */
-void tick_offset_start(DrawObjFull *o) {
-    SavedActionView *v = (SavedActionView *)o;
+void Enemy30_LieDown(DrawObjFull *o) {
+    Enemy *e = (Enemy *)o; /* the same enemy, for its old action and step (prevAct) */
     Vec3 first;
     Vec3 second;
 
@@ -44,15 +38,15 @@ void tick_offset_start(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         switch_motion_with_action_blend(o, 0xE);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
-        /* The offset turned to its heading (rot[1]); last frame's position moves too, so it does not look like a step.
-           */
-        if (v->unkBE8 == 3 && v->unkBE9 == 1) {
-            first = D_006DADE0;
+        /* Coming from action 3, step 1 (recoil): moved 70 units back; from step 2 (thrown off): 10 back. The offset is
+           turned the way it faces (rot[1]); last frame's place moves too, so the move does not show as a step. */
+        if (e->prevAct[0] == 3 && e->prevAct[1] == 1) {
+            first = gEnemy30LieOffsetFar;
             flvecRotY((f32 *)&first, kTwoPi * (f32)(s32)(u16)o->rot[1] / 65536.0f);
             Vec3_Add(o->pos, o->pos, (f32 *)&first);
             *(Vec3 *)o->prevPos = *(Vec3 *)o->pos;
-        } else if (v->unkBE8 == 3 && v->unkBE9 == 2) {
-            second = D_006DADF0;
+        } else if (e->prevAct[0] == 3 && e->prevAct[1] == 2) {
+            second = gEnemy30LieOffsetNear;
             flvecRotY((f32 *)&second, kTwoPi * (f32)(s32)(u16)o->rot[1] / 65536.0f);
             Vec3_Add(o->pos, o->pos, (f32 *)&second);
             *(Vec3 *)o->prevPos = *(Vec3 *)o->pos;
@@ -61,7 +55,7 @@ void tick_offset_start(DrawObjFull *o) {
     case 1:
         /* Piece 1: when the animation ends, get up or die. */
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            select_action_4_step_by_hp(o);
+            Enemy30_GetUpOrDie(o);
         }
         break;
     }

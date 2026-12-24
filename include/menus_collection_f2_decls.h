@@ -63,28 +63,28 @@ void Save_GetTallyPercents(u8 player, u8 *out);
 void Movie_Destroy(void);
 extern ShopWork *gShopWork;
 extern f32 D_00568730[3];
-extern char *D_005684BC[]; /* three prompts */
+extern char *kShopPrompts[]; /* three prompts */
 extern s32 D_00565FA4[];
 extern char D_0056BC40[]; /* the screen's picture file */
 void Collection_SetFlag(s32 a, s32 b, s32 c);
 extern MenuText2 gCollectionLayout[];
 extern u8 D_00565F18[];
 extern char *D_00568488[]; /* the yes/no prompt's three lines */
-extern char *D_00568494[];
-extern char *D_005684B8[];
+extern char *kShopObtained[];
+extern char *kShopListPtsUnit[];
 extern u8 D_00568870[2][5][2]; /* dim and lit tabs */
 extern char D_0056BF10[];
 void CollectionPictures_Enter(s32 sel);
 void CollectionPreview_Enter(s32 sel);
 s8 CollectionFlagsA_IsSetByte(s32 kind, s32 id);
 s8 CollectionFlagsB_IsSetByte(s32 kind, s32 id);
-void func_0054B2A0(ShopWork *w);
+void Shop_DrawList(ShopWork *w);
 void Shop_DrawPoints();
 void func_0054DC70(u8 *w, u32 i);
-extern u16 D_0056493C[]; /* D_00564FC0's count */
+extern u16 D_0056493C[]; /* gShopMovies's count */
 extern ShopShow D_00249698; /* shown after entry 0x89 */
 extern UiBox D_00568890[];
-extern s32 D_0024B07C; /* the D_00567F00 entry being shown (-1) */
+extern s32 D_0024B07C; /* the gShopMovieScenes entry being shown (-1) */
 void Options_SetFrameWait(s32 a);
 void initialize_model_part_record_arena(s32 a);
 void draw_queued_messages(void);
@@ -104,15 +104,15 @@ s32 wait_scene_stream_ready(void);
 void Lists_StopMusicAndMovie(void);
 void draw_shaded_boxes();
 extern char D_0056BFD8[]; /* a setting's format */
-extern char *D_0056849C[];
-extern char *D_005684A8[];
-extern char *D_005684C8[];
-extern char *D_00568484[];
-extern char *D_0056848C[];
-extern char *D_00568498[];
-extern char *D_005684B4[];
-extern char *D_005684A4[];
-extern char *D_005684AC[];
+extern char *kShopPlayKey[];
+extern char *kShopStopKey[];
+extern char *kShopBgmPlaying[];
+extern char *kShopNotEnoughPoints[];
+extern char *kShopYesNo[];
+extern char *kShopBuyQuestion[];
+extern char *kShopBuyPtsUnit[];
+extern char *kShopPlaying[];
+extern char *kShopOkKey[];
 extern char D_0056BF60[]; /* the cost's format */
 extern s16 D_00569FBE[];  /* the scenario step's four header pieces' x (0: hidden) for file 0 */
 extern u32 D_00569FC8[];  /* description colours */

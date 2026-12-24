@@ -7,3 +7,6 @@ gRoomEnemyKinds = 0x0048A810;
 gWorldState = 0x0048AC10;
 // src: BEHAVIOUR the extra motion stores: the scenario's and NPCs' motion tables decode into them; zero_motion_stores_reset_id_map clears and release_extra_motion_stores frees each (read-names2)
 gMotionStores = 0x004948D0;
+gEnemy30Shadow = 0x006DBDB0; // guess
+gEnemy30HitSpheres = 0x006DBDF0; // guess
+gEnemy30Sphere = 0x006DBE20; // guess

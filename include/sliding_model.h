@@ -1,6 +1,6 @@
-/* FILE 1 ONLY | include > sliding_model_f1.h */
-#ifndef SLIDING_MODEL_F1_H
-#define SLIDING_MODEL_F1_H
+/* BOTH GAMES | include > sliding_model.h */
+#ifndef SLIDING_MODEL_H
+#define SLIDING_MODEL_H
 
 #include "common.h"
 #include "object.h"
@@ -21,7 +21,10 @@ typedef struct SlidingLink {
 typedef struct {
     Mat44 matrix;
     Vec3 origin;       /* 0x40: translation before the model moves */
-    u8 pad4C[0x64 - 0x4C];
+    s32 unk4C;         /* 0x4C, 0x50, 0x54: cleared when a slide starts (start_sliding); not known yet */
+    s32 unk50;
+    s32 unk54;
+    Vec3 unk58;        /* 0x58: set from D_006D5F38 when a slide starts; not known yet */
     SlidingLink *link;
 } SlidingPose;
 
@@ -39,7 +42,9 @@ typedef struct {
     s16 rot[3];
     u8 pad96[0xD8 - 0x96];
     f32 dx;            /* 0xD8: displacement from home */
-    u8 padDC[0x1A8 - 0xDC];
+    u8 padDC[0x115 - 0xDC];
+    u8 contactFlags;   /* 0x115: 1: left out of hits and collision (Actor.contactFlags) */
+    u8 pad116[0x1A8 - 0x116];
     void *shadowDef;
     u8 pad1AC[0x1D8 - 0x1AC];
     void *hitShape;

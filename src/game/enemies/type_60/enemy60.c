@@ -33,17 +33,21 @@ typedef struct {
 
 /* Its "where it can be hit" shape: one sphere of radius 0, so nothing can hit it. (The second line, radius -1, ends the
    list.) */
-ActorHitSphere D_006FB560[2] = {
+ActorHitSphere gEnemy60HitShape[2] = {
     { { 0.0f, 0.0f, 0.0f },  0.0f, 0 },
     { { 0.0f, 0.0f, 0.0f }, -1.0f, 0 },
 };
 
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 
-/* Runs one enemy of type 60 for one frame.
+/* Runs one enemy of type 60 for one frame. Which creature or trap type 60 is has not been worked out: it is never
+   drawn and nothing can hit it; what the player sees is its appearing (Enemy60_AppearStep: a light, a burst and a
+   sound, and a short time when touching it hurts).
 
    When the game runs it: once a frame for each enemy of this type.
    In: t, the enemy. Out: nothing; the enemy itself is changed.
+
+   Its actions (gEnemy60Actions): 0 set up, 1 wait, 2 appear, 3 and 4 empty, 5 hidden.
 
    Games: Both games.
    Versions: Japanese. */
@@ -57,21 +61,22 @@ void Enemy60_Update(Thing *t) {
     t->skipRootMotion = 0;
     t->tellOthers = 0;
     Enemy_UpdateTargetRelation(t, t->target); /* how far away its target is and in which direction */
-    t->unkC29 = t->posture; /* note its posture for this frame */
-    /* Run the function of its action, the one for the action it is in (act[0]), from its list of actions. */
-    D_00708460[t->act[0]](t);
-    t->enemyFlags |= 0x20B; /* partners ignore it (0x200); flags 1, 2 and 8 are not known yet */
+    t->unkC29 = t->posture; /* note its posture for this frame (unkC29 is not named yet) */
+    /* Run the function of its action (act[0]) from its list of actions. */
+    gEnemy60Actions[t->act[0]](t);
+    t->enemyFlags |= 0x20B; /* players' aim skips it (1) and partners too (0x200); what 2 and 8 do is not known yet */
     t->moveFlags |= 0x25; /* for this frame: walls do not stop it, nothing can hit it, it is carried along */
     t->noFloor = 1; /* it is not put on the floor */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    Enemy_SendChangedMessage(t, t->tellOthers); /* (online) send what was noted in tellOthers */
+    Enemy_SendChangedMessage(t, t->tellOthers); /* (online) tell the other players what changed this frame */
 }
 
 /* Action 0: sets the enemy up when its room is entered.
 
+   What the player sees: nothing; the enemy is not drawn.
    When the game runs it: once, on the enemy's first frame.
-   In: t, the enemy. Out: nothing; it is in action 5 (step 1 if it belongs to another room, or the step its set-up
-   names) or in action 1, step 0, with that step's wait.
+   In: t, the enemy. Out: nothing; it is hidden in action 5 (step 1 if it belongs to another room, or the step its
+   set-up names) or waits in action 1, step 0, with that step's wait.
 
    Games: Both games.
    Versions: Japanese. */
@@ -80,8 +85,9 @@ void Enemy60_Init(Thing *t) {
 
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx); /* build its turn from its three angles */
     t->visible = 0; /* not drawn */
-    /* Normal size, no motion, no knock-down count, on no route, the usual collision, no shadow, and the hit shape that
-       nothing can hit. Its remembered action and its timers are cleared. */
+    /* Normal size, no motion, no knock-down count, on no route (0xFF is none), what it collides with (the same mask
+       as most enemies), no shadow, and the hit shape that nothing can hit (gEnemy60HitShape). The action it had
+       before and both timers (timer0 and timer1, at 0xC) are cleared. */
     t->moveScale = 1.0f;
     t->unkC80 = 0;
     t->motion = -1;
@@ -91,7 +97,7 @@ void Enemy60_Init(Thing *t) {
     t->collMask = 0x20FFFF;
     t->collMask2 = 0;
     t->shadowDef = 0;
-    t->hitShape = D_006FB560;
+    t->hitShape = gEnemy60HitShape;
     memset(t->prevAct, 0, 4);
     memset(t->unkC, 0, 8);
     /* Its record says it is in another room than the one loaded: action 5, step 1. */
@@ -119,17 +125,17 @@ void Enemy60_Init(Thing *t) {
     t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
-/* Action 1: runs the step, the one for the step it is in (act[1]), from its list of steps.
+/* Action 1 (wait): runs the current step from its list of steps (gEnemy60WaitSteps; step 0 is Enemy60_CountDownStep).
 
-   In: t, the enemy. Out: nothing.
+   When the game runs it: every frame of the action. In: t, the enemy. Out: nothing.
 
    Games: Both games.
    Versions: Japanese. */
-void Enemy60_Move(Thing *t) {
-    D_0023B390[t->act[1]](t);
+void Enemy60_RunWaitAction(Thing *t) {
+    gEnemy60WaitSteps[t->act[1]](t);
 }
 
-/* Action 1's waiting step: counts the wait down, then starts action 2, step 0.
+/* Action 1, step 0 (wait): counts the wait down, then starts action 2 (appear), step 0.
 
    What the player sees: nothing yet; the enemy bides its time.
    In: t, the enemy. Out: nothing.
@@ -142,28 +148,29 @@ void Enemy60_CountDownStep(Thing *t) {
     }
 }
 
-/* Action 2: runs the step, the one for the step it is in (act[1]), from its list of steps.
+/* Action 5 (hidden): runs the current step from its list of steps (gEnemy60HiddenSteps; steps 0 and 1 are both
+   Enemy60_HideStep).
 
-   In: t, the enemy. Out: nothing.
+   When the game runs it: every frame of the action. In: t, the enemy. Out: nothing.
 
    Games: Both games.
    Versions: Japanese. */
-void Enemy60_RunMainAction(Thing *t) {
-    D_0023B398[t->act[1]](t);
+void Enemy60_RunHiddenAction(Thing *t) {
+    gEnemy60HiddenSteps[t->act[1]](t);
 }
 
-/* The hidden step: the enemy is not drawn and is out of play.
+/* Action 5 (hidden), steps 0 and 1: the enemy is not drawn and is out of play.
 
-   In: t, the enemy. Out: nothing.
+   When the game runs it: every frame of the action. In: t, the enemy. Out: nothing.
 
    Games: Both games.
    Versions: Japanese. */
 void Enemy60_HideStep(Thing *t) {
     t->visible = 0; /* not drawn */
-    t->moveFlags = 5; /* movement flags: walls do not stop it, nothing can hit it */
+    t->moveFlags = MOVE_NO_WALLS | MOVE_NO_HITS; /* for this frame: walls do not stop it, nothing can hit it */
     t->noFloor = 1; /* it is not put on the floor */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 9; /* flags 1 and 8 (not known yet) */
+    t->enemyFlags |= 9; /* players' aim skips it (1); what 8 does is not known yet */
 }
 
 /* Starts an action at a step, from its first piece.

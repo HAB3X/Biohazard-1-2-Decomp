@@ -7641,9 +7641,9 @@ D_0023B1A8 = 0x0024A1B0;
 D_0023B208 = 0x0024A210;
 D_0023B218 = 0x0024A220;
 D_0023B21A = 0x0024A222;
-D_0023B248 = 0x0024A248;
-D_0023B260 = 0x0024A260;
-D_0023B268 = 0x0024A268;
+gSeveredArmsAttackSteps = 0x0024A248;
+gSeveredArmsShakes = 0x0024A260;
+gSeveredArmsHitShape = 0x0024A268;
 // src: BEHAVIOUR indexed by character number for computer partners in the weight function
 gPartnerWeights = 0x0024A280;
 D_0023B2A8 = 0x0024A2B0;
@@ -8104,8 +8104,8 @@ D_0023BFC8 = 0x0024B238;
 D_0023BFCC = 0x0024B23C;
 // src: BEHAVIOUR files_and_map.c comment 'the files screen's background' (FileBg *); func_006A5A30 loads it
 gFilesBackground = 0x0024B244;
-D_0023BFD8 = 0x0024B248;
-D_0023BFDC = 0x0024B24C;
+gSeveredArmsDeadMotions = 0x0024B248;
+gSeveredArmsPutAwayMotions = 0x0024B24C;
 D_0023BFE0 = 0x0024B250;
 // src: BEHAVIOUR the Thanatos files set it to Math_SafeSqrt(gThanatosDx * gThanatosDx + gThanatosDz * gThanatosDz)
 gThanatosDistance = 0x0024B254;

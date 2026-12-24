@@ -95,62 +95,64 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `GetFileHeadAAN` | Returns the start of a motion (AAN) file, which is its header |
-| `GetModelHeadAAN` | Motion n's chunk |
-| `plGetLoopInfoAan` | Reports whether a motion file loops and, if it does, gives its loop frame |
-| `plGetMotionSetSizeFromAAN` | Adds up the bytes a motion file's models need once loaded: a header per model plus its tracks |
-| `plCreateMotionSetFromAAN` | Load the file's motions to mem (MotionHdr in out) |
-| `plCreateMotionFromAAN` | Motion n into a |
-| `plCreateMotionFromAANSub_SRT` | A motion's tracks (unused ones kind 0x20) |
-| `plCreateFcurveDataAAN` | Copies one track's keys out of a motion file, using the copier for the track's key format (linear, hermite or complex; 32-bit or 16-bit) |
-| `plCreateFcurveDataAAN_Linear` | Copies a track's 32-bit linear keys (time and value) into newly allocated key memory |
-| `plCreateFcurveDataAAN_Hermite` | Copies a track's 32-bit hermite keys (four floats each) into newly allocated key memory |
-| `plCreateFcurveDataAAN_Complex` | Copies a track's 32-bit complex keys (five words each) into newly allocated key memory |
-| `plCreateFcurveDataAAN_LinearShort` | Copies a track's 16-bit linear keys into newly allocated key memory |
-| `plCreateFcurveDataAAN_HermiteShort` | Copies a track's 16-bit hermite keys into newly allocated key memory |
-| `plCreateFcurveDataAAN_ComplexShort` | Copies a track's 16-bit complex keys into newly allocated key memory |
-| `plAANGetMotionEndTime` | Returns the latest end time among a motion's tracks |
-| `plAANGetMotionStartTime` | Returns the earliest start time among a motion's tracks |
-| `plAANGetModelNum` | Returns how many models a motion file animates |
-| `plAHIGetModelNum` | Returns how many models a skeleton (AHI) file holds, not counting its trailing marker chunk |
-| `plAHIGetTreeNum` | Returns how many bone trees a skeleton file holds |
-| `plAHIGetTreeRootModel` | Returns the model number at the root of bone tree n, or -1 when there is none |
-| `plAHIGetTreeModelNum` | Counts the models in bone tree n |
-| `plAHIGetTreeModelNum2` | Counts the models in the tree below one bone |
-| `GetTreeModelNum` | Adds one for this bone, then walks its child and sibling links |
-| `GetFileHeadAHI` | Returns the start of a skeleton (AHI) file, which is its header |
-| `GetDataHeadAHI` | Finds the first chunk of the given type in a skeleton file; NULL when there is none |
-| `GetModelDataHeadAHI` | Finds model chunk n, counting only the chunks whose type is not 0 |
-| `GetModelDataAHI` | Returns the data of model chunk n, or NULL |
-| `plGetInitMotionSetSizeFromAHI` | Returns the bytes the initial pose of one bone tree needs: 0x40 per model plus a 0x10-byte header |
-| `plCreateInitMotionSetFromAHI` | Builds root's skeleton in out; hdr gets out's header with word 2 pointing at out |
-| `plAMOGetModelAttribute` | Copies a model's draw states (the 18-word block, 0x48 bytes) out of an AMO file; -1 when the model has none, -2 when its version is not 1 |
-| `plAMOGetModelNum` | Returns how many models an AMO file holds |
-| `plAMOGetMaterialNum` | Returns how many materials an AMO file holds |
-| `plAMOGetMaterialData` | Returns the data of material n of an AMO file, or NULL when there is none |
-| `plAMOGetTextureData` | Returns the pixel data of texture n in a model file, or NULL when it is missing |
-| `plAMOGetMaterialListNum` | The number of entries in mesh n's material list (chunk 0x50000); 0 when it has none |
-| `GetFileHeadAMO` | Returns the file header of a model file (the file itself) |
-| `SearchDirectoryAMO` | 0 when f has a child chunk of the type, else -1 |
-| `GetSubDataAMO` | f's n-th child chunk of the type, or its n-th child of any type for type -1; NULL when there is none |
-| `GetIndexListNumAMOModelMesh` | Strip count (-1: none) |
-| `GetIndexListDescAMOModelMesh` | Strip n's type |
-| `GetPrimitiveNumAMOModelMesh` | Strip n's count |
-| `GetAllPrimitiveNumAMOModelMesh` | All strips' counts |
-| `GetVertexNumAMOModelMesh` | Vertex count (-1: none) |
-| `GetMaterialIndexAMOModelMesh` | Strip n's k-th index |
-| `GetPrimVertexNumAMOModelMesh` | Strip n's k-th primitive's length (each is {flags \| length, length words}) |
-| `GetPrimCullTypeAMOModelMesh` | Strip n's k-th primitive's flag (bit 31) |
-| `GetPrimVertexIndexAMOModelMesh` | Strip n's k-th primitive's j-th word |
-| `GetVertexAMOModelMesh` | Vertex n (3 floats) |
-| `GetNormalAMOModelMesh` | Normal n |
-| `GetStAMOModelMesh` | UV n |
-| `GetVertexColorAMOModelMesh` | Color n |
-| `GetWeightNumAMOModelMesh` | Vertex n's weight count (each vertex: {count, count \* {bone, weight}}) |
-| `GetWeightAMOModelMesh` | Vertex n's k-th weight ({bone, weight}) |
-| `plAMOCreateClayFromImage` | Mesh n of the file, converted (only type 4 meshes; 3, 6, 7, 8 are skipped) |
-| `ConvertModelMeshAMO` | Converts a model mesh to mesh output data, as a plain or a weighted (skinned) model |
-| `CheckMaterialChangeAMO` | 1 when the strips' indices aren't all the same as strip 0's first |
+| `GetFileHeadAAN` | GetFileHeadAAN: the start of a motion file, which is its header (AAN: motion file) |
+| `GetModelHeadAAN` | GetModelHeadAAN: finds model n's part of a motion file, by stepping over the parts before it (AAN: motion file) |
+| `plGetLoopInfoAan` | plGetLoopInfoAan: answers 1 when a motion file loops, with its loop frame in \*loop; else 0 (pl: Capcom's shared library; AAN: motion file) |
+| `plGetMotionSetSizeFromAAN` | plGetMotionSetSizeFromAAN: adds up the bytes a motion file needs once loaded, a header for each model plus its tracks (pl: Capcom's shared library; AAN: motion ... |
+| `plCreateMotionSetFromAAN` | plCreateMotionSetFromAAN: loads every motion of a motion file into memory at mem, ready to play, and puts its header in out (pl: Capcom's shared library; AAN: ... |
+| `plCreateMotionFromAAN` | plCreateMotionFromAAN: loads motion n of a motion file into a, by the file's kind (1 or 2) (pl: Capcom's shared library; AAN: motion file) |
+| `plCreateMotionFromAANSub_SRT` | Loads one motion's tracks (SRT: scale, rotate, translate, the three ways a bone can change) |
+| `plCreateFcurveDataAAN` | plCreateFcurveDataAAN: copies one track's keys out of a motion file, using the copier for its key format (pl: Capcom's shared library; Fcurve: a track of keys ... |
+| `plCreateFcurveDataAAN_Linear` | plCreateFcurveDataAAN_Linear: copies a track's 32-bit straight-line keys (a time and a value each) into new key memory (pl: Capcom's shared library; Fcurve: a ... |
+| `plCreateFcurveDataAAN_Hermite` | plCreateFcurveDataAAN_Hermite: copies a track's 32-bit smooth-curve keys (four numbers each) into new key memory (pl: Capcom's shared library; Fcurve: a track ... |
+| `plCreateFcurveDataAAN_Complex` | plCreateFcurveDataAAN_Complex: copies a track's 32-bit keys of either kind (five words each) into new key memory (pl: Capcom's shared library; Fcurve: a track ... |
+| `plCreateFcurveDataAAN_LinearShort` | plCreateFcurveDataAAN_LinearShort: copies a track's 16-bit straight-line keys into new key memory (pl: Capcom's shared library; Fcurve: a track of keys over ... |
+| `plCreateFcurveDataAAN_HermiteShort` | plCreateFcurveDataAAN_HermiteShort: copies a track's 16-bit smooth-curve keys into new key memory (pl: Capcom's shared library; Fcurve: a track of keys over ... |
+| `plCreateFcurveDataAAN_ComplexShort` | plCreateFcurveDataAAN_ComplexShort: copies a track's 16-bit keys of either kind into new key memory (pl: Capcom's shared library; Fcurve: a track of keys over ... |
+| `plAANGetMotionEndTime` | plAANGetMotionEndTime: the latest end time among a motion's tracks (pl: Capcom's shared library; AAN: motion file) |
+| `plAANGetMotionStartTime` | plAANGetMotionStartTime: the earliest start time among a motion's tracks (pl: Capcom's shared library; AAN: motion file) |
+| `plAANGetModelNum` | plAANGetModelNum: how many models a motion file moves (pl: Capcom's shared library; Num: count; AAN: motion file) |
+| `plAHIGetModelNum` | plAHIGetModelNum: how many models (bones) a skeleton file holds, not counting its end marker (pl: Capcom's shared library; Num: count; AHI: skeleton file) |
+| `plAHIGetTreeNum` | plAHIGetTreeNum: how many bone trees a skeleton file holds (pl: Capcom's shared library; Num: count; AHI: skeleton file) |
+| `plAHIGetTreeRootModel` | plAHIGetTreeRootModel: the bone at the root of bone tree n, or -1 when there is none (pl: Capcom's shared library; AHI: skeleton file) |
+| `plAHIGetTreeModelNum` | plAHIGetTreeModelNum: how many bones bone tree n has (pl: Capcom's shared library; Num: count; AHI: skeleton file) |
+| `plAHIGetTreeModelNum2` | plAHIGetTreeModelNum2: how many bones hang below one bone, itself included (pl: Capcom's shared library; Num: count; AHI: skeleton file) |
+| `GetTreeModelNum` | GetTreeModelNum: counts one for this bone, then goes on through its child and its sibling (the next bone at the same level), adding to the count |
+| `GetFileHeadAHI` | GetFileHeadAHI: the start of a skeleton file, which is its header (AHI: skeleton file) |
+| `GetDataHeadAHI` | GetDataHeadAHI: finds the first chunk of the type in a skeleton file, or NULL when there is none (AHI: skeleton file) |
+| `GetModelDataHeadAHI` | GetModelDataHeadAHI: finds bone chunk n of a skeleton file, counting only the chunks whose type is not 0 (AHI: skeleton file) |
+| `GetModelDataAHI` | GetModelDataAHI: the data of bone chunk n, or NULL (AHI: skeleton file) |
+| `plGetInitMotionSetSizeFromAHI` | plGetInitMotionSetSizeFromAHI: the bytes one bone tree's starting pose needs: 0x40 a bone and a 16-byte header (pl: Capcom's shared library; AHI: skeleton file) |
+| `plCreateInitMotionSetFromAHI` | plCreateInitMotionSetFromAHI: builds bone tree root's starting pose (its skeleton) in out from a skeleton file: each bone's number, its child and sibling ... |
+| `plAMOGetModelAttribute` | plAMOGetModelAttribute: copies model n's draw settings (18 words, 0x48 bytes) out of a model file (pl: Capcom's shared library; AMO: model file) |
+| `plAMOGetModelNum` | plAMOGetModelNum: how many models (pl: Capcom's shared library; Num: count; meshes: shapes made of triangles) a model file holds (AMO: model file) |
+| `plAMOGetMaterialNum` | plAMOGetMaterialNum: how many materials (a surface's look: colour, texture, shine) a model file holds (pl: Capcom's shared library; Num: count; AMO: model file) |
+| `plAMOGetMaterialData` | plAMOGetMaterialData: the data of material n of a model file, or NULL when there is none (pl: Capcom's shared library; AMO: model file) |
+| `plAMOGetTextureData` | plAMOGetTextureData: the picture data of texture n in a model file, or NULL when it is missing (pl: Capcom's shared library; AMO: model file) |
+| `plAMOGetMaterialListNum` | plAMOGetMaterialListNum: how many entries mesh n's material list has (chunk 0x50000); 0 when it has none (pl: Capcom's shared library; Num: count; AMO: model ... |
+| `GetFileHeadAMO` | GetFileHeadAMO: the header of a model file (the file itself) (AMO: model file) |
+| `SearchDirectoryAMO` | SearchDirectoryAMO: answers 0 when the chunk has a child chunk of the type, else -1 (AMO: model file) |
+| `GetSubDataAMO` | GetSubDataAMO: finds the chunk's n-th child of the type (of any type for type -1), or NULL when there is none (AMO: model file) |
+| `GetIndexListNumAMOModelMesh` | GetIndexListNumAMOModelMesh: how many strips a mesh has (a strip is a run of triangles that share edges); -1 when none (Num: count; AMO: model file) |
+| `GetIndexListDescAMOModelMesh` | GetIndexListDescAMOModelMesh: strip n's type (AMO: model file) |
+| `GetPrimitiveNumAMOModelMesh` | GetPrimitiveNumAMOModelMesh: how many shapes (primitives) strip n holds (Num: count; AMO: model file) |
+| `GetAllPrimitiveNumAMOModelMesh` | GetAllPrimitiveNumAMOModelMesh: how many shapes (primitives) all of a mesh's strips hold (Num: count; AMO: model file) |
+| `GetVertexNumAMOModelMesh` | GetVertexNumAMOModelMesh: how many corner points (vertices) a mesh has; -1 when none (Num: count; AMO: model file) |
+| `GetMaterialIndexAMOModelMesh` | GetMaterialIndexAMOModelMesh: strip n's k-th material number (AMO: model file) |
+| `GetPrimVertexNumAMOModelMesh` | GetPrimVertexNumAMOModelMesh: how many corner points strip n's k-th shape has (Num: count; AMO: model file) |
+| `GetPrimCullTypeAMOModelMesh` | GetPrimCullTypeAMOModelMesh: strip n's k-th shape's cull flag, bit 31 (culling: leaving out the back of a shape) (AMO: model file) |
+| `GetPrimVertexIndexAMOModelMesh` | GetPrimVertexIndexAMOModelMesh: strip n's k-th shape's j-th corner point number (AMO: model file) |
+| `GetVertexAMOModelMesh` | GetVertexAMOModelMesh: corner point n's place (three numbers) (AMO: model file) |
+| `GetNormalAMOModelMesh` | GetNormalAMOModelMesh: corner point n's normal: the way the surface faces there, for lighting (AMO: model file) |
+| `GetStAMOModelMesh` | GetStAMOModelMesh: corner point n's texture place (S and T, also called U and V: where on the picture it sits) (AMO: model file) |
+| `GetVertexColorAMOModelMesh` | GetVertexColorAMOModelMesh: corner point n's colour (AMO: model file) |
+| `GetWeightNumAMOModelMesh` | GetWeightNumAMOModelMesh: how many bones pull on corner point n (its weights) (Num: count; AMO: model file) |
+| `GetWeightAMOModelMesh` | GetWeightAMOModelMesh: corner point n's k-th weight: a bone and how much it pulls (AMO: model file) |
+| `plAMOCreateClayFromImage` | plAMOCreateClayFromImage: converts mesh n of a model file into the form the drawing code uses ("clay"); only meshes of type 4 are converted, types 3, 6, 7 and ... |
+| `ConvertModelMeshAMO` | ConvertModelMeshAMO: converts a mesh, as a model whose corners follow bones (weights) or a plain one (AMO: model file) |
+| `CheckMaterialChangeAMO` | CheckMaterialChangeAMO: answers 1 when the mesh's strips use more than one material (not all the same as strip 0's first), else 0 (AMO: model file) |
+| `ConvertModelMeshAMO_WeightModel` | ConvertModelMeshAMO_WeightModel: converts a mesh whose corners follow bones, for a character that bends (AMO: model file) |
+| `ConvertModelMeshAMO_NormalModel` | ConvertModelMeshAMO_NormalModel: converts a mesh whose corners do not follow bones, for a thing that does not bend (AMO: model file) |
 
 ### [enemyload.c](enemyload.c)
 
@@ -337,40 +339,40 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `Vu1_SelectProgram` | The VU1 program for the group: by its drawing flags (the low 24 bits; none above) and its mesh's flags and format (meshKey) |
-| `flPS2matMul` | out = a \* b (4x4, rows) |
+| `Vu1_SelectProgram` | Picks the VU1 program a model part is drawn with, by its drawing flags (the low 24 bits; parts with flags above that get none) and its mesh's kind: rigid, ... |
+| `flPS2matMul` | Multiplies two 4x4 matrices: out = a times b (fl: Capcom's drawing library) |
 | `flPS2matMul2` | ab = a \* b, dst = ab \* c (4x4): the model-view matrix and model to clip space in one |
-| `flPS2matMulNormalize33` | m = a \* b; n = m's 3x3 rows normalized (w 0) |
+| `flPS2matMulNormalize33` | Multiplies two matrices (m = a times b) and gives n, m's turn part with each row made one unit long, for turning the surfaces' facing directions (fl: Capcom's ... |
 | `PS2SHADER_ADD_LIGHTVECD3` | Takes the three light directions dirs[0..2] into model space (each times the transpose of the 3x3 part of model, the model's matrix, which undoes its ... |
-| `PS2SHADER_ADD_LIGHTVECP1` | The point v in m's inverse, as three rows (x, 0, 0, 1), (y, ...), (z, ...); \*f its scale |
-| `PS2SHADER_ADD_LIGHTVECD1P2` | Three lights into m's frame, as columns: the first a direction (normalized, through the transpose of the 3x3 part), the other two through m's inverse; f the ... |
-| `PS2SHADER_ADD_LIGHTVECD1P2_2` | Three lights into m's frame, as columns: the first a direction (normalized, through the 3x3 part), the other two through all of m; f the lighting constants |
-| `PS2SHADER_ADD_LIGHTCOL3` | The three lights' colours folded into one: the ambient parts (w 0), then the ambient plus light times s, at most s (alpha 128) |
-| `PS2SHADER_ADD_LIGHTCOL3_2` | The three lights' colours: the ambient parts (w 0), then the light parts times s, at most s (alpha 128) |
-| `PS2SHADER_ADD_LIGHTCOL1` | The ambient colour into a, the light's (times s, at most s; alpha 128) into b |
-| `PS2SHADER_ADD_UVSCROLL` | Rows 0, 1 and 3 of the scratchpad matrix at 0x3FC0 |
+| `PS2SHADER_ADD_LIGHTVECP1` | Places the point v in m's own frame (through m's inverse), as three rows for VU1, with its scale in \*f; for one point light |
+| `PS2SHADER_ADD_LIGHTVECD1P2` | Places three lights in m's frame, as columns: the first is a direction (one unit long, through the turn part), the other two are points (through m's inverse) |
+| `PS2SHADER_ADD_LIGHTVECD1P2_2` | As PS2SHADER_ADD_LIGHTVECD1P2, but the two points go through all of m |
+| `PS2SHADER_ADD_LIGHTCOL3` | The three lights' colours folded into one: first the room's base light (ambient), then the base light plus the lights times s, each at most s (alpha 128) |
+| `PS2SHADER_ADD_LIGHTCOL3_2` | The three lights' colours: first the base light (ambient), then the lights times s, each at most s (alpha 128) |
+| `PS2SHADER_ADD_LIGHTCOL1` | The base light's colour into a, and the light's (times s, at most s; alpha 128) into b |
+| `PS2SHADER_ADD_UVSCROLL` | Copies rows 0, 1 and 3 of the texture slide matrix (kept in the scratchpad at 0x3FC0) for VU1 (UV scroll: sliding a texture across its surface) |
 | `PS2SHADER_FLMATRIX_COPY` | Copies the scratchpad matrices (from 0x70003700) whose bit is set in mask to out |
-| `Vu1Pkt_Plain` | Packet header for the simplest unlit program: the ambient colour (scaled) and the matrices |
-| `Vu1Pkt_Dir3Scroll` | Three directional lights: ambient, matrices, light directions and colour, UV scroll |
-| `Vu1Pkt_Scroll` | The smallest header (the shadow programs): the light scale, the matrices, no Mat44 copy |
-| `Vu1Pkt_Dir3ScrollFog` | The same with fog |
-| `Vu1Pkt_Fade` | The same with the fade colour |
-| `Vu1Pkt_FadeScroll` | Fade colour, matrices and the UV scroll |
-| `Vu1Pkt_FadeScrollFog` | Fade colour, matrices, UV scroll and fog |
-| `Vu1Pkt_FadeScrollFogView` | Fade colour, matrices, UV scroll, fog and the viewport |
-| `Vu1Pkt_FadeView` | Fade colour, matrices and the viewport |
-| `Vu1Pkt_LitFog` | A directional and two point lights: fog, matrices, light vectors and colours |
-| `Vu1Pkt_LitFogBones` | Skinned, a directional and two point lights: fog, matrices and up to 32 bones with their normal matrices |
-| `Vu1Pkt_LitFogView` | The same with the viewport matrix |
-| `Vu1Pkt_LitFogViewBones` | The same with the viewport matrix |
-| `Vu1Pkt_LitFadeFog` | The same as Vu1Pkt_LitFog with the fade colour |
-| `Vu1Pkt_LitFadeFogBones` | The same as Vu1Pkt_LitFogBones with the fade colour |
-| `Vu1Pkt_LitFadeFogScroll` | The same with the fade colour and UV scroll |
-| `Vu1Pkt_LitFadeFogScrollBones` | The skinned lit programs' header: as Vu1Pkt_PointFadeFogScrollView's, with up to 32 bone matrices (and their normal matrices) and three lights |
-| `Vu1Pkt_PointFadeFogScrollView` | The draw packets' header for the lit VU1 programs: the matrices, the light and the fog, then a call into buf and the program's start (MSCAL code) |
-| `Vu1Pkt_PointFadeScrollView` | The lit programs' header without fog |
-| `Vu1Pkt_Dir3ScrollFogBones` | Skinned, three directional lights: the bones' matrices, light directions and colour, fog and UV scroll |
-| `Vu1Pkt_LitFogScrollBones` | The same as Vu1Pkt_LitFogBones with UV scroll |
-| `Vu1Pkt_FadeScrollView` | The same for the unlit programs: the matrices only |
+| `Vu1Pkt_Plain` | Vu1Pkt_Plain: writes the header for the simplest program, with no lights: the base colour (scaled) and the matrices (VU1 drawing packet) |
+| `Vu1Pkt_Dir3Scroll` | Vu1Pkt_Dir3Scroll: writes the header for three direction lights and a sliding texture: base light, matrices, the lights' directions and colour, and the slide ... |
+| `Vu1Pkt_Scroll` | Vu1Pkt_Scroll: writes the smallest header, for the shadow programs: the light scale and the matrices (VU1 drawing packet) |
+| `Vu1Pkt_Dir3ScrollFog` | Vu1Pkt_Dir3ScrollFog: as Vu1Pkt_Dir3Scroll, with fog (VU1 drawing packet) |
+| `Vu1Pkt_Fade` | Vu1Pkt_Fade: writes the header for a part with a fade colour: the colour and the matrices (VU1 drawing packet) |
+| `Vu1Pkt_FadeScroll` | Vu1Pkt_FadeScroll: writes the fade colour, the matrices and the texture slide (VU1 drawing packet) |
+| `Vu1Pkt_FadeScrollFog` | Vu1Pkt_FadeScrollFog: writes the fade colour, the matrices, the texture slide and the fog (VU1 drawing packet) |
+| `Vu1Pkt_FadeScrollFogView` | Vu1Pkt_FadeScrollFogView: writes the fade colour, the matrices, the texture slide, the fog and the viewport (VU1 drawing packet) |
+| `Vu1Pkt_FadeView` | Vu1Pkt_FadeView: writes the fade colour, the matrices and the viewport (VU1 drawing packet) |
+| `Vu1Pkt_LitFog` | Vu1Pkt_LitFog: writes the header for one direction light and two point lights: the fog, the matrices, and the lights' places and colours (VU1 drawing packet) |
+| `Vu1Pkt_LitFogBones` | Vu1Pkt_LitFogBones: as Vu1Pkt_LitFog for a part that bends: up to 32 bone matrices, each with its facing matrix (VU1 drawing packet) |
+| `Vu1Pkt_LitFogView` | Vu1Pkt_LitFogView: as Vu1Pkt_LitFog, with the viewport matrix (VU1 drawing packet) |
+| `Vu1Pkt_LitFogViewBones` | Vu1Pkt_LitFogViewBones: as Vu1Pkt_LitFogBones, with the viewport matrix (VU1 drawing packet) |
+| `Vu1Pkt_LitFadeFog` | Vu1Pkt_LitFadeFog: as Vu1Pkt_LitFog, with the fade colour (VU1 drawing packet) |
+| `Vu1Pkt_LitFadeFogBones` | Vu1Pkt_LitFadeFogBones: as Vu1Pkt_LitFogBones, with the fade colour (VU1 drawing packet) |
+| `Vu1Pkt_LitFadeFogScroll` | Vu1Pkt_LitFadeFogScroll: as Vu1Pkt_LitFadeFog, with the texture slide (VU1 drawing packet) |
+| `Vu1Pkt_LitFadeFogScrollBones` | Vu1Pkt_LitFadeFogScrollBones: the header of the bending lit programs: as Vu1Pkt_PointFadeFogScrollView's, with up to 32 bone matrices (each with its facing ... |
+| `Vu1Pkt_PointFadeFogScrollView` | Vu1Pkt_PointFadeFogScrollView: the header of the lit programs: the matrices, the light and the fog, then a jump into buf and the program's start (an MSCAL ... |
+| `Vu1Pkt_PointFadeScrollView` | Vu1Pkt_PointFadeScrollView: as Vu1Pkt_PointFadeFogScrollView, without fog (VU1 drawing packet) |
+| `Vu1Pkt_Dir3ScrollFogBones` | Vu1Pkt_Dir3ScrollFogBones: the header for a part that bends, lit by three direction lights: the bones' matrices, the lights' directions and colour, fog and the ... |
+| `Vu1Pkt_LitFogScrollBones` | Vu1Pkt_LitFogScrollBones: as Vu1Pkt_LitFogBones, with the texture slide (VU1 drawing packet) |
+| `Vu1Pkt_FadeScrollView` | Vu1Pkt_FadeScrollView: the header for the unlit programs: the matrices only (VU1 drawing packet) |
 
 Made by `tools/signs.py`.

@@ -16,7 +16,7 @@
 
 /* Functions from other files. */
 s32 Npc_MayInteractWith(Thing *t, void *p, u32 range, s32 a, f32 far);
-void pick_random_step(Thing *t);
+void Enemy30_PickRandomStep(Thing *t);
 s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed);   /* > 0: the motion has ended */
 void set_action_and_step_keeping_previous(Thing *t, s32 act, s32 step);
 void choose_approach_or_contact_step(Thing *t);
@@ -74,7 +74,7 @@ void choose_approach_or_contact_step(Thing *t) {
     t->prevAct[0] = t->act[0]; /* remember the old action and step */
     t->prevAct[1] = t->act[1];
     if (t->interest[(u8)t->targetIsNpc][t->targetIndex] < 250) {
-        pick_random_step(t);
+        Enemy30_PickRandomStep(t);
         return;
     }
     /* does it notice the target? (Enemy_Notices weighs 0x3FFC and 0xB; what each is, is not known yet) */
@@ -157,7 +157,7 @@ void init_vertical_flight_frames(Thing *t, f32 h, f32 v) {
 
    Games: Both games.
    Versions: Japanese. */
-void select_action_4_step_by_hp(Thing *t) {
+void Enemy30_GetUpOrDie(Thing *t) {
     if (t->hp <= 0) {
         if (t->act[1] == 0) {
             set_action_and_step_keeping_previous(t, 4, 2);

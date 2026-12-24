@@ -49,32 +49,33 @@ See also:
 
 | Function | What it does |
 |---|---|
-| `func_0034B080` | Finds the pair in D_00358EE8 whose second byte is x and returns its first byte; -1 when there is none |
-| `func_0034B0C0` | Finds the pair in D_00358EE8 whose first byte is x and returns its second byte; -1 when there is none |
-| `Results_AddToSystemSave` | Adds the finished game to the system save's file block (0 from the results after a game, 1 from the offline results screen): its time, tallies and virus ... |
-| `func_0034CA70` | 0 only while D_00389696 is set, record 4 is chosen and file 1's second count for it is 1 |
-| `Score_CalcTotal` | The other score: Score_CalcScenario's sum scaled by D_00359B50, D_00359B70, the flags, the time factor of k, and D_00239CF0 while gGame.unkC6 bit 0, rounded |
-| `Score_CalcScenario` | The scenario's score: points, 10 a fact (and 500 while D_00389696), scaled by D_00359B60, the time factor of k and a bonus, rounded |
-| `get_slot_share_percents` | Each slot's share of gScoreRecords.unk18 in percent into out[1..7]; out[0] gets what is left of 100 |
-| `Players_CountInPlay` | How many players are in play (none unless D_00389696 is set) |
-| `func_0034D020` | Save file n's ratio of its 48 records' second counts to their first ones, in percent |
-| `can_show_player` | Whether player p may be shown: not while Char_IsOutOfGame or status bit 0x80 (File 2: 0x20) holds, unless flag 0x20000000 is set |
-| `Plays` | The sum of file n's records' first counts |
-| `func_0034D120` | File n's eight unk1C88 tallies as percentages into out[1..7]; out[0] gets what is left of 100 |
-| `func_0034D2B0` | File n's nine unk1CD0 counts, each in percent of the sum of its records' first counts |
-| `func_0034D3C0` | File n's four unk1CAC tallies as percentages of their sum |
-| `func_0034D4C0` | File n's unk1CA8 over the sum of its records' first counts, at most 100 |
-| `Score_GetEventsFoundPercent` | The percent of the scenario's events found (gScoreRecords.found); 100 when it has none |
-| `Stats_GetItemsFoundPercent` | How much of scenario n's item list is found, in percent |
-| `are_all_items_found` | Whether every item of every scenario (five) is found |
-| `Score_GetTimeFactor` | The factor of the time played (frames) for mode and k: the band is the first whose time it reaches |
-| `func_0034D9C0` | Fills the got list (D_0035D370) at the end of a game from the system save: the descriptions seen in whole groups, which characters and record slots have ... |
-| `add_found_documents_to_save` | Finds the documents the items got show, flags in D_003896A8 the ones new to the system save, and adds them to it |
-| `restore_saved_players` | Takes the first three players and the scene flags back from the saved game state |
-| `restore_saved_world` | Takes the rest of the saved game state back: the flags, the room's things, enemies, items, doors and the three players' unk3A |
-| `SuspendedGame_Restore` | Takes the records, the first three players, gSessionCounters's blocks and the rooms' entry states and timers back from the saved game state |
-| `capture_game_state` | Puts the whole game state into gSuspendedGame: the flags, the rooms' entry states and timers, the records, the first three players, the room's things, the ... |
-| `Records_CopyLog` | Copies the record log into D_008B4C40 (D_0023C28C entries); of its entries with id 0x26 only the last, put at the end |
+| `func_0034B080` | Finds a scenario's place in the scenario list from its number, by the pairs in D_00358EE8 (place, number) |
+| `func_0034B0C0` | Finds the scenario number at a place in the scenario list, by the pairs in D_00358EE8 (place, number) |
+| `Results_AddToSystemSave` | Adds the finished game to the system save's records, when a scenario ends: the play time, the tallies, the virus percent, the files found, the score, and for ... |
+| `func_0034CA70` | Answers 0 only when the scenario was cleared (D_00389696), it is scenario 4, and block 1 holds exactly one clear of it (this was the first); else 1 |
+| `Score_CalcTotal` | Works out the score shown after the offline results: the points, 10 for each file found, and 500 for a clear; scaled by the difficulty, by how many partners ... |
+| `Score_CalcScenario` | Works out a scenario's score after a game: the points, 10 for each file found, and 500 for a clear; scaled by the difficulty, by how cleanly it was cleared and ... |
+| `get_slot_share_percents` | Turns this game's eight tallies (gScoreRecords.slotTally) into percentages for the results: out[1] to out[7] get each one's share; out[0] gets what is left of ... |
+| `Players_CountInPlay` | Counts the players still in the game, for a cleared scenario (0 when it was not cleared) |
+| `func_0034D020` | A record block's clear rate in percent: its scenarios' clears over its games |
+| `can_show_player` | Answers whether a player counts as still in the game: not when out of the game or marked by status bit 0x80 (File 2: 0x20), unless flag 0x20000000 keeps them in |
+| `Plays` | How many games a record block holds (the first count of its 48 scenario records) |
+| `PlaysShort` | As Plays, counted as func_0034D120 counts them |
+| `func_0034D120` | A record block's eight tallies (unk1C88) as percentages for the record pages: out[1] to out[7] each one's share; out[0] what is left of 100 |
+| `func_0034D2B0` | How often each of the nine characters was played in a record block, in percent of all its games (out[0] to out[8]) |
+| `func_0034D3C0` | A record block's four tallies (unk1CAC) as percentages of their sum, for the record pages |
+| `func_0034D4C0` | A record block's average virus percent per game (at most 100), for the record pages |
+| `Score_GetEventsFoundPercent` | How many of the scenario's things to find were found this game, in percent (100 when it has none) |
+| `Stats_GetItemsFoundPercent` | How many of scenario n's items have ever been found, in percent |
+| `are_all_items_found` | Answers 1 when every item of all five scenarios has been found |
+| `Score_GetTimeFactor` | The score's time factor for a cleared scenario: the faster the clear, the bigger it is |
+| `Results_BuildGotList` | Fills the got list (D_0035D370) at the end of a game, from the system save: one byte per achievement, 1 when it is reached |
+| `add_found_documents_to_save` | Finds the documents the got list opens, notes in D_003896A8 the ones new to the system save (for the "new" message), and adds them to the save |
+| `restore_saved_players` | Takes the first part of the suspended game back when play resumes: the scenario, difficulty, random seed, room and time, the flags, and the three players' ... |
+| `restore_saved_world` | Takes the rest of the world back from the suspended game: the flags, the room states, the NPCs and other things, the enemies, the items lying about, what each ... |
+| `SuspendedGame_Restore` | Takes the players back from the suspended game: their place, health, condition, virus, items and the rest; then the session's counters, the enemies' registry, ... |
+| `capture_game_state` | Saves the whole game into gSuspendedGame, for the in-game menu's suspend: the scenario, difficulty, time and flags, the rooms' states and timers, the records, ... |
+| `Records_CopyLog` | Copies the game's record log (what happened, in order) into D_008B4C40 for the results; D_0023C28C counts the entries |
 
 ### [submain_const_tables_f1.c](submain_const_tables_f1.c)
 

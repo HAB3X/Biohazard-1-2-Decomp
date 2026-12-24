@@ -25,7 +25,7 @@
 #include "game_enemies_zombie_decls.h"
 #include "game_rooms_decls.h"
 #include "game_types.h"
-#include "sliding_model_f1.h"
+#include "sliding_model.h"
 
 /* Where an actor is going along a route. */
 typedef struct RouteCursor {

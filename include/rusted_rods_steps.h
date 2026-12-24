@@ -7,19 +7,19 @@
 #include "rusted_rods.h"
 
 /* Actions. */
-void RustedRods_SetUpFromParent(DrawObjFull *o);
-void RustedRods_RunFirstStepTable(DrawObjFull *o);
-void RustedRods_PlayHoldMotionStep(Thing *t);
+void RustedRods_SetUp(DrawObjFull *o);
+void RustedRods_FollowQueenLeech(DrawObjFull *o);
+void RustedRods_HoldMotion(Thing *t);
 void RustedRods_Hide(DrawObjFull *o);
 
 #ifdef VERSION_F1
 
 /* Actions. */
-void RustedRods_RunSecondStepTable(DrawObjFull *o);
+void RustedRods_RunFallAction(DrawObjFull *o);
 #else
 
 /* Actions. */
-void RustedRods_RunSecondStepTable(DrawObjFull *o);
+void RustedRods_RunFallAction(DrawObjFull *o);
 #endif
 
 #endif

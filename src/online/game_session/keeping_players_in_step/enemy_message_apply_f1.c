@@ -1,6 +1,10 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 1 ONLY | online > game session > keeping players in step > enemy_message_apply_f1.c */
-/* Enemies online, File 1: taking over a message about one. */
+/* File 1's online play: taking in another console's news about an enemy. In an online game each enemy is run by one
+   console, which sends a message each time the enemy does something (enemy_message_write_f1.c writes them,
+   enemy_message_send_f1.c sends them). The other consoles copy it here, so every player sees the same enemy.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "enemy_net_message_f1.h"
 #include "enums/enemy_type.h"
@@ -14,11 +18,21 @@
    File 1 only. */
 #define SLIDE_TIMERS(e) (&(e)->slideTimer0)
 
-/* Takes over a message of another player's machine about an enemy: what it says of place, health and target goes to
-   the enemy's set, and, when that enemy is out in this room, to the enemy too. One that is far from the place the
-   message gives slides there where it can. Kinds 0x50 to 0x54 bring back, move, hurt or kill the enemy, if its set
-   may take them. Messages of this machine itself are left out.
-   File 1 only. */
+/* Takes in another console's message about an enemy, so this console's copy does the same. What the message says of the
+   enemy's place, health and target goes to the enemy's set (its record that lasts while it is off screen), and, when
+   the enemy is out in this room, to the enemy itself. An enemy that is far from the place given slides there when it
+   can, instead of jumping. Messages this console sent itself are left out. In: from, the sending console; msg, the
+   message: its kind (byte 0), length, sender (byte 2), the enemy's set (byte 3), then what the kind carries.
+
+   Each kind is one thing an enemy did; the kinds follow what the sending enemy's own code reports, and most are not
+   named yet. The numbers in "action N" are the enemy's action (act[0]), from its kind's own table of actions. Kinds: 0,
+   1, 6, 7, 0x28, 0x29 where it is, which way it faces, its posture and target, and whom it is watching (6 and 7: for an
+   enemy on walls, also which way its floor faces); 2, 0x2A, 0x2D, 0x11, 0x1D a hit, with who hit it and how; 8, 0x3F,
+   0x45 health; 0xA, 0x1F, 0x20, 0x21 place, health and action; 0x23, 0x33, 0x3A a move to another room; 0x50 to 0x54
+   bring it back, move it, hurt it or kill it, when its set may take them; 0x55 it comes back at a return place.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
     s8 end;
     s32 pos[3];
@@ -46,6 +60,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
     EnemyHitDef *def;
     EnemyReturnPlace *place;
 
+    /* Our own message: nothing to do. */
     if (msg[2] == gGame.playerNo) {
         return;
     }
@@ -55,6 +70,8 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
     e = NULL;
     switch (kind) {
     case 0:
+        /* Kind 0: place, heading, posture, target, and the 4 players and 6 NPCs it is watching. It slides there when it
+           can. */
         end = 0;
         at = &m->b[0xA];
         at = decode_int_xyz(pos, at, 0, &end);
@@ -106,6 +123,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 1:
+        /* Kind 1: as kind 0, watching players only. */
         end = 0;
         at = &m->b[0xA];
         at = decode_int_xyz(pos, at, 0, &end);
@@ -153,6 +171,8 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 2:
+        /* Kind 2: a hit: place, heading, health, action, who hit it, how hard, where, and how far it is knocked
+           down. */
         end = 0;
         at = &m->b[0xE];
         at = decode_int_xyz(pos, at, 0, &end);
@@ -194,6 +214,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 6:
+        /* Kinds 6 and 7: as kind 1, for an enemy on walls: also which way its floor faces. */
         end = 0;
         at = &m->b[0xC];
         at = decode_int_xyz(pos, at, 0, &end);
@@ -292,6 +313,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 8:
+        /* Kind 8: health only. */
         set->hp = m->h[0];
         if ((e = Enemy_FindActiveOfSet(set)) != NULL) {
             gEnemySetTimer[e->set] = 0xFF;
@@ -299,6 +321,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 9:
+        /* Kind 9: the set's timer (gEnemySetTimer): one more than sent, never 0xFF. */
         gEnemySetTimer[n] = m->b[0];
         gEnemySetTimer[n]++;
         if (gEnemySetTimer[n] == 0xFF) {
@@ -307,6 +330,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         set->unk21 = m->b[1];
         break;
     case 0xA:
+        /* Kind 0xA: place, posture, heading, health and action. */
         end = 0;
         at = &m->b[0xC];
         at = decode_int_xyz(pos, at, 0, &end);
@@ -334,6 +358,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0xE:
+        /* Kind 0xE: start walking (action 1) to the next route point, watching 4 players. */
         set->pos[0] = m->h[0];
         set->pos[1] = m->h[1];
         set->pos[2] = m->h[2];
@@ -370,6 +395,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x11:
+        /* Kind 0x11: a hit (action 3) with its details, and whether it has a player in its grip. */
         set->rot[1] = m->h[6];
         set->pos[0] = m->h[0];
         set->pos[1] = m->h[1];
@@ -420,6 +446,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x13:
+        /* Kind 0x13: action 5 toward a player. */
         set->pos[0] = m->h[0];
         set->pos[1] = m->h[1];
         set->pos[2] = m->h[2];
@@ -453,6 +480,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x14:
+        /* Kind 0x14: action 2, step 3. */
         if ((e = Enemy_FindActiveOfSet(set)) != NULL) {
             e->pos[0] = m->h[0];
             e->act[0] = 2;
@@ -463,6 +491,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x18:
+        /* Kinds 0x18 and 0x19: action and whom it is watching. */
         if ((e = Enemy_FindActiveOfSet(set)) != NULL) {
             for (i = 0; i < 4; i++) {
                 e->act[i] = m->b[i];
@@ -492,6 +521,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x1C:
+        /* Kind 0x1C: action 1 with a timer. */
         if ((e = Enemy_FindActiveOfSet(set)) != NULL) {
             e->act[0] = 1;
             e->act[1] = m->b[2];
@@ -502,6 +532,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x1D:
+        /* Kind 0x1D: a hit (action 3) at a place, with who hit it. */
         if ((e = Enemy_FindActiveOfSet(set)) != NULL) {
             e->contactFlags |= 1;
             e->pos[0] = m->h[0];
@@ -522,6 +553,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x1E:
+        /* Kind 0x1E: only the set: place and hidden step. */
         end = 0;
         decode_int_xyz(pos, &m->b[0], 0, &end);
         set->pos[0] = pos[0];
@@ -530,6 +562,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         set->hiddenStep = m->b[7];
         break;
     case 0x1F:
+        /* Kinds 0x1F to 0x21: place, posture, heading, health and action. */
         end = 0;
         at = &m->b[0xC];
         at = decode_int_xyz(pos, at, 0, &end);
@@ -601,6 +634,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x22:
+        /* Kind 0x22: action, heading and place (a zombie also keeps it as its place before). */
         end = 0;
         decode_int_xyz(pos, &m->b[6], 0, &end);
         if ((e = Enemy_FindActiveOfSet(set)) != NULL) {
@@ -619,6 +653,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x23:
+        /* Kind 0x23: the set moves to another room and place; an enemy out takes it on. */
         end = 0;
         decode_int_xyz(pos, &m->b[4], 0, &end);
         set->pos[0] = pos[0];
@@ -639,6 +674,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x28:
+        /* Kinds 0x28 and 0x29: as kinds 0 and 1, in another layout. */
         end = 0;
         at = &m->b[8];
         at = decode_int_xyz(pos, at, 0, &end);
@@ -685,6 +721,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x2B:
+        /* Kinds 0x2B and 0x2C: target and whom it is watching. */
         end = 0;
         at = &m->b[8];
         at = decode_int_xyz(pos, at, 0, &end);
@@ -787,6 +824,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x2A:
+        /* Kinds 0x2A and 0x2D: a hit, as kind 2. */
         end = 0;
         at = &m->b[0xE];
         at = decode_int_xyz(pos, at, 0, &end);
@@ -871,6 +909,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x2E:
+        /* Kinds 0x2E and 0x2F: a new target. */
         end = 0;
         at = &m->b[8];
         at = decode_int_xyz(pos, at, 0, &end);
@@ -915,12 +954,14 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x32:
+        /* Kind 0x32: the set's hidden step. */
         set->hiddenStep = m->b[1];
         if ((e = Enemy_FindActiveOfSet(set)) != NULL) {
             e->unkC2B = m->b[1];
         }
         break;
     case 0x33:
+        /* Kind 0x33: the set moves to another room and place. */
         end = 0;
         decode_int_xyz(pos, &m->b[2], 0, &end);
         set->pos[0] = pos[0];
@@ -949,6 +990,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         set->unk39 = 0;
         break;
     case 0x36:
+        /* Kind 0x36: action 2 with no health left. */
         if ((e = Enemy_FindActiveOfSet(set)) != NULL) {
             e->act[0] = 2;
             e->act[1] = 0;
@@ -959,6 +1001,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x37:
+        /* Kind 0x37: action and target (bit 0x80: an NPC). */
         if ((e = Enemy_FindActiveOfSet(set)) != NULL) {
             for (i = 0; i < 4; i++) {
                 e->act[i] = m->b[6 + i];
@@ -974,6 +1017,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x38:
+        /* Kinds 0x38 and 0x39: route points. */
         if ((e = Enemy_FindActiveOfSet(set)) != NULL) {
             e->nextNode = m->b[0];
             e->node = m->b[1];
@@ -983,6 +1027,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         set->routeNode = m->b[0];
         break;
     case 0x3A:
+        /* Kind 0x3A: the set moves to another room and place. */
         end = 0;
         decode_int_xyz(pos, &m->b[4], 0, &end);
         set->pos[0] = pos[0];
@@ -1086,6 +1131,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x3E:
+        /* Kind 0x3E: a hit (action 3). */
         set->pos[0] = m->h[0];
         set->pos[1] = m->h[1];
         set->pos[2] = m->h[2];
@@ -1113,6 +1159,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x3F:
+        /* Kind 0x3F: health, and who hit it (a zombie notes that a message told it). */
         set->hp = m->h[6];
         if ((e = Enemy_FindActiveOfSet(set)) != NULL) {
             ZOMBIE_PART(e)->hitByMessage = 1;
@@ -1183,6 +1230,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x42:
+        /* Kind 0x42: it dies (action 4). */
         set->hp = -1;
         set->dead = 1;
         if ((e = Enemy_FindActiveOfSet(set)) != NULL) {
@@ -1232,6 +1280,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x45:
+        /* Kind 0x45: health, and who hit it. */
         set->hp = m->h[0];
         if ((e = Enemy_FindActiveOfSet(set)) != NULL) {
             e->unkD2C = 1;
@@ -1246,6 +1295,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x46:
+        /* Kind 0x46: it dies (action 4) from a hit, with its details. */
         set->hp = -1;
         if ((e = Enemy_FindActiveOfSet(set)) != NULL) {
             e->noHitTimer = 0xFF;
@@ -1303,6 +1353,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x49:
+        /* Kind 0x49: the set's timer. */
         gEnemySetTimer[set->index] = m->b[0];
         break;
     case 0x4A:
@@ -1324,6 +1375,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x4C:
+        /* Kinds 0x4C to 0x4F: only the set: place, health, route point or hidden step. */
         end = 0;
         decode_int_xyz(pos, &m->b[0], 0, &end);
         set->pos[0] = pos[0];
@@ -1364,6 +1416,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         set->routeNode = m->b[8];
         break;
     case 0x50:
+        /* Kind 0x50: brought back through a door, with at least 1 health. */
         e = Enemy_FindActiveOfSet(set);
         if (Enemy_CanActOnMessageClass(set, e, 0)) {
             set->dead = 0;
@@ -1385,6 +1438,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x51:
+        /* Kind 0x51: brought back at a route point in another room. */
         e = Enemy_FindActiveOfSet(set);
         if (Enemy_CanActOnMessageClass(set, e, 0)) {
             Enemy_PickRoutePoint(point, (s8)m->b[0], (s8)set->room);
@@ -1413,6 +1467,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x52:
+        /* Kind 0x52: hurt by an attack. */
         e = Enemy_FindActiveOfSet(set);
         if (Enemy_CanActOnMessageClass(set, e, 1)) {
             if (e != NULL) {
@@ -1507,6 +1562,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x53:
+        /* Kind 0x53: killed by an attack; its set waits a random time to come back. */
         e = Enemy_FindActiveOfSet(set);
         if (Enemy_CanActOnMessageClass(set, e, 2)) {
             if (e != NULL) {
@@ -1594,6 +1650,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x54:
+        /* Kind 0x54: killed by a scripted event (a flag action). */
         e = Enemy_FindActiveOfSet(set);
         if (Enemy_CanActOnMessageClass(set, e, 2)) {
             if (e != NULL) {
@@ -1608,6 +1665,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x55:
+        /* Kind 0x55: back at a return place with full health (action 5). */
         if ((place = (EnemyReturnPlace *)Epp_LookUpRespawnPoint(m->b[1], m->b[2], m->b[0])) != NULL) {
             set->pos[0] = place->pos[0];
             set->pos[1] = place->pos[1];
@@ -1632,6 +1690,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x57:
+        /* Kind 0x57: place, heading, action and target player. */
         if ((e = Enemy_FindActiveOfSet(set)) != NULL) {
             set->pos[0] = m->h[0];
             set->pos[1] = m->h[1];
@@ -1653,6 +1712,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x58:
+        /* Kind 0x58: a new target player. */
         if ((e = Enemy_FindActiveOfSet(set)) != NULL) {
             set->dead = m->b[1];
             e->targetIndex = m->b[0];
@@ -1661,6 +1721,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     case 0x59:
+        /* Kind 0x59: it dies (action 4) from a hit, unless already dying. */
         if ((e = Enemy_FindActiveOfSet(set)) != NULL && e->act[0] != 4) {
             set->hp = -1;
             e->noHitTimer = 0xFF;
@@ -1681,6 +1742,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
         }
         break;
     }
+    /* Note where the enemy is now, for its next frame's move. */
     if (e != NULL) {
         *(EnemyVec *)e->prevPos = *(EnemyVec *)e->pos;
     }

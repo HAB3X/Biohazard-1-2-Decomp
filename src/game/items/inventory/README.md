@@ -39,7 +39,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Item_RegroupBankList` | Regroups bank's 8 resource ids by kind (kinds 3 down to 0, at most 12) and returns how many there are |
 | `Item_AppendOwnedToBank` | Appends eligible owned item ids from extra into bank's 8-slot list and regroups them by category |
 
-### [char_has_item_matching_selector.c](char_has_item_matching_selector.c)
+### [char_has_item_of_sort.c](char_has_item_of_sort.c)
 
 | Function | What it does |
 |---|---|

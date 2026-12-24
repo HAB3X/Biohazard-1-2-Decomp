@@ -14,8 +14,8 @@ typedef void (*SeveredArmStep)(ActorF2 *a);
 void SeveredArms_Init(Thing *t);
 void SeveredArms_RunAttackAction(Thing *t);
 void SeveredArms_Hurt(Thing *t);
-void SeveredArms_RunStep(Thing *t);
-void SeveredArms_Reset(Thing *t);
+void SeveredArms_RunDeadAction(Thing *t);
+void SeveredArms_RunPutAwayAction(Thing *t);
 
 /* Holding a victim. */
 void SeveredArms_StartGrabWait(Thing *t);

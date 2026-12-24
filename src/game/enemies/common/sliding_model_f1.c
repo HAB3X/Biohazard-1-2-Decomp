@@ -7,7 +7,7 @@
    Versions: Japanese. */
 
 #include "common.h"
-#include "sliding_model_f1.h"
+#include "sliding_model.h"
 #include "options.h"
 #include "room.h"
 #include "room_model_turn.h"

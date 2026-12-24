@@ -586,8 +586,8 @@ void Zombie_TickScriptWait(Thing *t) {
     }
 }
 
-/* Waits out the enemy set's initial D_006E5650 start delay while matching flat (8), uphill (0xC), or downhill (0xE)
-   idle posture, then enters the zombie's initial authority bank.
+/* Waits out the enemy set's initial gZombieWaitTimes start delay while matching flat (8), uphill (0xC), or
+   downhill (0xE) idle posture, then enters the zombie's initial authority bank.
    File 1 only. */
 void Zombie_WaitInitialIncline(Thing *t) {
     ZombieInitInclineView *z = (ZombieInitInclineView *)t;
@@ -612,7 +612,7 @@ void Zombie_WaitInitialIncline(Thing *t) {
         }
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         D_0071A06E[t->set].waitIdx = gEnemySets[t->set].startDelay % 8;
-        t->timer1 = D_006E5650[D_0071A06E[t->set].waitIdx];
+        t->timer1 = gZombieWaitTimes[D_0071A06E[t->set].waitIdx];
         if (t->unk_4 == 1) {
             z->scriptReset = 0;
             gEnemySets[t->set].scriptStep = 0;
