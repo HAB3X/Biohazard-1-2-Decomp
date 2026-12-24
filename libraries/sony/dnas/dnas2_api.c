@@ -17,7 +17,7 @@
 #endif
 
 DnasWork _sce_dnas2_symbol110 = {0};
-extern DnasStatus D_00754830; /* _sce_dnas2_symbol110.unk10700 */
+extern DnasStatus D_00754830; /* _sce_dnas2_symbol110.status */
 
 s32 _sce_dnas2_symbol20(void);
 s32 _sce_dnas2_symbol19(void);
@@ -37,7 +37,7 @@ u16 func_006C7B48(s32 arg0);
    match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
    machine code. macros; as static inline functions the code differs.
    match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
-   machine code. the requests write the context through `work` and read unk106B8 and unk106C8 from the context
+   machine code. the requests write the context through `work` and read unk106B8 and statusSema from the context
    itself, which keeps its address in two registers as the original does. */
 #define DNAS_CHECK_NET()                \
     ret = func_0072B0C0();              \
@@ -74,7 +74,7 @@ u16 func_006C7B48(s32 arg0);
    Versions: Japanese; File 1's USA release also has it. */
 s32 sceDNAS2AuthInstall(void) {
     DnasWork *work = &_sce_dnas2_symbol110;
-    DnasStatus *status = &work->unk10700;
+    DnasStatus *status = &work->status;
     s32 ret;
 
     /* Step 1. The library must be started, the network up, and the worker idle. */
@@ -91,10 +91,10 @@ s32 sceDNAS2AuthInstall(void) {
     DNAS_SET_NET_MODE();
     work->unk106E0 = 1;
     /* Step 3. Set the status the game reads to "started", and wake the worker. */
-    WaitSema(_sce_dnas2_symbol110.unk106C8);
-    status->unk0 = 3;
-    status->unk8 = 1;
-    SignalSema(_sce_dnas2_symbol110.unk106C8);
+    WaitSema(_sce_dnas2_symbol110.statusSema);
+    status->code = 3;
+    status->progress = 1;
+    SignalSema(_sce_dnas2_symbol110.statusSema);
     _sce_dnas2_symbol22();
     return 0;
 }
@@ -106,7 +106,7 @@ s32 sceDNAS2AuthInstall(void) {
    Versions: Japanese; File 1's USA release also has it. */
 s32 sceDNAS2AuthDataDownload(u32 *arg0) {
     DnasWork *work = &_sce_dnas2_symbol110;
-    DnasStatus *status = &work->unk10700;
+    DnasStatus *status = &work->status;
     s32 ret;
 
     /* Step 1. The library must be started, the network up, the worker idle and the size in range. */
@@ -127,10 +127,10 @@ s32 sceDNAS2AuthDataDownload(u32 *arg0) {
     DNAS_SET_NET_MODE();
     work->unk106E0 = 1;
     /* Step 3. Set the status to "started", and wake the worker. */
-    WaitSema(_sce_dnas2_symbol110.unk106C8);
-    status->unk0 = 4;
-    status->unk8 = 1;
-    SignalSema(_sce_dnas2_symbol110.unk106C8);
+    WaitSema(_sce_dnas2_symbol110.statusSema);
+    status->code = 4;
+    status->progress = 1;
+    SignalSema(_sce_dnas2_symbol110.statusSema);
     _sce_dnas2_symbol22();
     _sce_dnas2_symbol12();
     return 0;
@@ -143,7 +143,7 @@ s32 sceDNAS2AuthDataDownload(u32 *arg0) {
    Versions: Japanese; File 1's USA release also has it. */
 s32 sceDNAS2AuthDataDownload2(u32 *arg0, s32 arg1) {
     DnasWork *work = &_sce_dnas2_symbol110;
-    DnasStatus *status = &work->unk10700;
+    DnasStatus *status = &work->status;
     s32 ret;
 
     if (D_0074412C == 0) {
@@ -160,10 +160,10 @@ s32 sceDNAS2AuthDataDownload2(u32 *arg0, s32 arg1) {
         work->unk10688_8 = 2;
         DNAS_SET_NET_MODE();
         work->unk106E0 = arg1;
-        WaitSema(_sce_dnas2_symbol110.unk106C8);
-        status->unk0 = 4;
-        status->unk8 = 1;
-        SignalSema(_sce_dnas2_symbol110.unk106C8);
+        WaitSema(_sce_dnas2_symbol110.statusSema);
+        status->code = 4;
+        status->progress = 1;
+        SignalSema(_sce_dnas2_symbol110.statusSema);
         _sce_dnas2_symbol22();
         _sce_dnas2_symbol12();
     /* The worker is paused in a check: give it this piece and let it carry on. */
@@ -174,10 +174,10 @@ s32 sceDNAS2AuthDataDownload2(u32 *arg0, s32 arg1) {
         work->unk10688_8 = 2;
         work->unk10690 = arg0;
         work->unk106E0 = arg1;
-        WaitSema(_sce_dnas2_symbol110.unk106C8);
-        status->unk0 = 4;
-        status->unk8 = 3;
-        SignalSema(_sce_dnas2_symbol110.unk106C8);
+        WaitSema(_sce_dnas2_symbol110.statusSema);
+        status->code = 4;
+        status->progress = 3;
+        SignalSema(_sce_dnas2_symbol110.statusSema);
         _sce_dnas2_symbol12();
     } else {
         return -3;
@@ -191,7 +191,7 @@ s32 sceDNAS2AuthDataDownload2(u32 *arg0, s32 arg1) {
    Versions: Japanese; File 1's USA release also has it. */
 s32 func_006C1F38(s32 arg0) {
     DnasWork *work = &_sce_dnas2_symbol110;
-    DnasStatus *status = &work->unk10700;
+    DnasStatus *status = &work->status;
     s32 ret;
 
     /* Step 1. The library must be started, the network up, and the worker idle. */
@@ -209,10 +209,10 @@ s32 func_006C1F38(s32 arg0) {
     DNAS_SET_NET_MODE();
     work->unk106E0 = 1;
     /* Step 3. Set the status to "started", and wake the worker. */
-    WaitSema(_sce_dnas2_symbol110.unk106C8);
-    status->unk0 = 9;
-    status->unk8 = 1;
-    SignalSema(_sce_dnas2_symbol110.unk106C8);
+    WaitSema(_sce_dnas2_symbol110.statusSema);
+    status->code = 9;
+    status->progress = 1;
+    SignalSema(_sce_dnas2_symbol110.statusSema);
     _sce_dnas2_symbol22();
     _sce_dnas2_symbol12();
     return 0;
@@ -233,7 +233,7 @@ s32 sceDNAS2Shutdown(void) {
     /* Step 1. Stop the network layer's timer. */
     func_0072A320();
     if (D_0074412C != 0) {
-        if (_sce_dnas2_symbol110.unk106F0 <= 0) {
+        if (_sce_dnas2_symbol110.shutdownAsked <= 0) {
             /* Step 2. Wait for the worker to be between stages. It must be idle or paused. */
             WaitSema(_sce_dnas2_symbol110.unk106D4);
             SignalSema(_sce_dnas2_symbol110.unk106D4);
@@ -241,7 +241,7 @@ s32 sceDNAS2Shutdown(void) {
                 return -3;
             }
             /* Step 3. Raise the "shut down" mark, wake the worker, and wait for it to say it has finished. */
-            _sce_dnas2_symbol110.unk106F0 = 1;
+            _sce_dnas2_symbol110.shutdownAsked = 1;
             if (_sce_dnas2_symbol20() > 0) {
                 _sce_dnas2_symbol22();
             } else if (_sce_dnas2_symbol19() > 0) {
@@ -253,8 +253,8 @@ s32 sceDNAS2Shutdown(void) {
                 TerminateThread(_sce_dnas2_symbol110.unk41C);
                 sceNetGlueThreadTerminate(_sce_dnas2_symbol110.unk41C);
                 DeleteThread(_sce_dnas2_symbol110.unk41C);
-                if (_sce_dnas2_symbol110.unk106D8 > 0) {
-                    DeleteSema(_sce_dnas2_symbol110.unk106D8);
+                if (_sce_dnas2_symbol110.abortSema > 0) {
+                    DeleteSema(_sce_dnas2_symbol110.abortSema);
                 }
             }
             TerminateThread(_sce_dnas2_symbol110.unk418);
@@ -264,16 +264,16 @@ s32 sceDNAS2Shutdown(void) {
             if (ret != _sce_dnas2_symbol110.unk106BC) {
                 return ret;
             }
-            ret = DeleteSema(_sce_dnas2_symbol110.unk106C0);
-            if (ret != _sce_dnas2_symbol110.unk106C0) {
+            ret = DeleteSema(_sce_dnas2_symbol110.startSema);
+            if (ret != _sce_dnas2_symbol110.startSema) {
                 return ret;
             }
-            ret = DeleteSema(_sce_dnas2_symbol110.unk106C4);
-            if (ret != _sce_dnas2_symbol110.unk106C4) {
+            ret = DeleteSema(_sce_dnas2_symbol110.resumeSema);
+            if (ret != _sce_dnas2_symbol110.resumeSema) {
                 return ret;
             }
-            ret = DeleteSema(_sce_dnas2_symbol110.unk106C8);
-            if (ret != _sce_dnas2_symbol110.unk106C8) {
+            ret = DeleteSema(_sce_dnas2_symbol110.statusSema);
+            if (ret != _sce_dnas2_symbol110.statusSema) {
                 return ret;
             }
             ret = DeleteSema(_sce_dnas2_symbol110.unk106CC);
@@ -325,14 +325,14 @@ s32 sceDNAS2Abort(void) {
         if (info.status != 2) {
             return -6;
         }
-        WaitSema(_sce_dnas2_symbol110.unk106C8);
-        _sce_dnas2_symbol110.unk106F4 = 1;
-        SignalSema(_sce_dnas2_symbol110.unk106C8);
+        WaitSema(_sce_dnas2_symbol110.statusSema);
+        _sce_dnas2_symbol110.cancelAsked = 1;
+        SignalSema(_sce_dnas2_symbol110.statusSema);
     /* The worker is busy with the network: raise the mark, and break off the network call it is waiting in. */
     } else {
-        WaitSema(_sce_dnas2_symbol110.unk106C8);
-        _sce_dnas2_symbol110.unk106F4 = 1;
-        SignalSema(_sce_dnas2_symbol110.unk106C8);
+        WaitSema(_sce_dnas2_symbol110.statusSema);
+        _sce_dnas2_symbol110.cancelAsked = 1;
+        SignalSema(_sce_dnas2_symbol110.statusSema);
         if (PollSema(_sce_dnas2_symbol110.unk106D0) >= 0) {
             if (_sce_dnas2_symbol110.unk10728() < 0) {
                 return -6;
@@ -411,7 +411,7 @@ s32 sceDNAS2GetProxy(s32 *mode, char *host, u32 size, u16 *port) {
    Versions: Japanese; File 1's USA release also has it. */
 s32 sceDNAS2AuthRecordData(s32 arg0) {
     DnasWork *work = &_sce_dnas2_symbol110;
-    DnasStatus *status = &work->unk10700;
+    DnasStatus *status = &work->status;
     s32 ret;
 
     /* Step 1. The library must be started, the network up, and the worker idle. */
@@ -429,10 +429,10 @@ s32 sceDNAS2AuthRecordData(s32 arg0) {
     DNAS_SET_NET_MODE();
     work->unk106E0 = 1;
     /* Step 3. Set the status to "started", and wake the worker. */
-    WaitSema(_sce_dnas2_symbol110.unk106C8);
-    status->unk0 = 3;
-    status->unk8 = 1;
-    SignalSema(_sce_dnas2_symbol110.unk106C8);
+    WaitSema(_sce_dnas2_symbol110.statusSema);
+    status->code = 3;
+    status->progress = 1;
+    SignalSema(_sce_dnas2_symbol110.statusSema);
     _sce_dnas2_symbol22();
     _sce_dnas2_symbol12();
     return 0;
@@ -444,7 +444,7 @@ s32 sceDNAS2AuthRecordData(s32 arg0) {
    Versions: Japanese; File 1's USA release also has it. */
 s32 sceDNAS2AuthNetStart(void) {
     DnasWork *work = &_sce_dnas2_symbol110;
-    DnasStatus *status = &work->unk10700;
+    DnasStatus *status = &work->status;
     s32 ret;
 
     /* Step 1. The library must be started, the network up, and the worker idle. */
@@ -461,10 +461,10 @@ s32 sceDNAS2AuthNetStart(void) {
     DNAS_SET_NET_MODE();
     work->unk106E0 = 1;
     /* Step 3. Set the status to "started", and wake the worker. */
-    WaitSema(_sce_dnas2_symbol110.unk106C8);
-    status->unk0 = 11;
-    status->unk8 = 1;
-    SignalSema(_sce_dnas2_symbol110.unk106C8);
+    WaitSema(_sce_dnas2_symbol110.statusSema);
+    status->code = 11;
+    status->progress = 1;
+    SignalSema(_sce_dnas2_symbol110.statusSema);
     _sce_dnas2_symbol22();
     return 0;
 }

@@ -80,9 +80,9 @@ void WaitDma(sceDmaChan *d);
 
 extern char D_00219378[];
 
-/* Waits until a channel's copy has moved past a given address. After far too long it prints a message for developers
-   and pauses the channel. In: `d`, the channel; `addr`, the address; `n`, how many looks before giving up (0 is about
-   16 million).
+/* Waits until a channel's copy has moved past a given address. Once the count of looks runs out, it prints a message
+   for developers and pauses the channel on every later look; it still waits. In: `d`, the channel; `addr`, the
+   address; `n`, how many looks before the message (0 is about 16 million).
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libdma.c WatchDma
@@ -190,8 +190,8 @@ void sceDmaRecvI(sceDmaChan *d, void *addr, int size)  {
 }
 
 /* Waits until a channel's copy has moved past an address, or checks whether it has. In: `d`, the channel; `addr`;
-   `mode`, 0 to wait, 1 to check; `timeout`, how many looks before giving up. Out: when checking, 1 while the copy is
-   still before the address; when waiting, 0.
+   `mode`, 0 to wait, 1 to check; `timeout`, how many looks before WatchDma's message and pause. Out: when
+   checking, 1 while the copy is still before the address; when waiting, 0.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libdma.c sceDmaWatch

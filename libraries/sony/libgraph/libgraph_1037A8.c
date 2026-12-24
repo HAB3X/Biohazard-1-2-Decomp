@@ -8,6 +8,7 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
+/* Alloc_Lock is the donor's name; the #define makes it the system call DisableIntc (switch a hardware signal off). */
 #define Alloc_Lock DisableIntc
 #define F_(b, o, T) (*(T*)((char*)(b) + (o)))
 #pragma mpwc_relax on
@@ -31,9 +32,11 @@ int sceGsSyncVCallback(int arg0)  {
     int temp_s2;
     int temp_s0;
 
+    /* The library's settings record (sceGsGetGParam) keeps the function now set (at 0x8) and its handler number
+       from the system (at 0xC). Signal 2 is the start of each picture on the screen (vertical blank). */
     temp_s0 = sceGsGetGParam();
     temp_s2 = F_(temp_s0, 0x8, int);
-    /* Removing: stop the signal, take the old function out, and forget it. */
+    /* Removing: stop the signal (DisableIntc), take the old function out, and forget it. */
     if (arg0 == 0) {
         Alloc_Lock(2);
         RemoveIntcHandler(2, F_(temp_s0, 0xC, int));

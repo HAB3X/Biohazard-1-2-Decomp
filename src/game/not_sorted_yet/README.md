@@ -126,10 +126,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Char_FloorUnder` | Looks up the floor under another place for a character, without moving the character |
-| `Vec_AddTo` | Adds two sets of three numbers: d = a + b |
-| `Char_WalkToSpotThenSlideActions13And47` | Normal action, steps 0x13 and 0x47: the character walks to its spot and plays one long animation there |
-| `Char_WalkToSpotThenSlideWithDoorMotion` | Normal action, steps 0x14 and 0x3B: the character walks to its spot and plays one long animation there, with no shadow |
+| `Char_WalkToSpotThenPlayLongMotion` | Normal action, steps 0x13 and 0x47: the character walks to its spot and plays one long animation there (a scripted move; which scenes use these two steps is ... |
+| `Char_WalkToSpotPlayLongMotionNoShadow` | Normal action, steps 0x14 and 0x3B: as steps 0x13 and 0x47 (the function above), but the character casts no shadow, holds its hit timer all through, and takes ... |
 | `Char_FallDownLieAndGetUp` | A character falls down, lies there, and gets up |
 | `Char_ClimbToDoorLevelThenPlayAction` | Normal action, steps 0x35, 0x5E and 0x63: the character climbs up or down to the level of a door spot, then plays the step's animation |
 | `Char_WalkToSpotThenPlayThreeMotions` | Normal action, step 0x12: the character walks to its spot and plays three animations in a row |

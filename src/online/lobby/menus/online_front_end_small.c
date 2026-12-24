@@ -5421,9 +5421,8 @@ typedef struct {
 
    Games: Both games.
    Versions: Japanese. File 2 calls other functions for some messages, also listens for message 0x2B (plaza settings
-   changed), sends 5 where File 1 sends 2, and adds 4 to the keyboard value when D_003065A1 is set. Only File 1 plays
-   the small movie and the lobby music (0x3D) here.
-   Not in File 1's PAL release. */
+   changed), sends 5 where File 1 sends 2, and adds 4 to the keyboard value when gHardDiskState is set. Only File 1
+   plays the small movie and the lobby music (0x3D) here. Not in File 1's PAL release. */
 void LobbyLogin_RunStep(NetSessionTextWork *w) {
     s16 vendor = 0;
     s16 product = 0;
@@ -5481,7 +5480,7 @@ void LobbyLogin_RunStep(NetSessionTextWork *w) {
         first.x00[2] = BY_GAME(2, 5);
         first.x00[0] = 0;
 #ifdef VERSION_F2
-        if (D_003065A1[0] != 0) {
+        if (gHardDiskState[0] != 0) {
             kbReady |= 4;
         }
 #endif
@@ -6983,7 +6982,7 @@ void RoomMembers_TakeJoiner(void) {
         attr = 0;
         if (gNetFront[0] == 0xE) {
             if (D_0062EB7E[0] != 0) {
-                attr |= D_003065A1[0] == 2 ? 0x20000 : 0x10000;
+                attr |= gHardDiskState[0] == 2 ? 0x20000 : 0x10000;
                 cnLBS_Set_RoomProperty(attr, 0);
             }
         }

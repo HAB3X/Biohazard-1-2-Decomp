@@ -62,7 +62,7 @@ s32 func_006CA340(void) {
     DnasWork *w = &_sce_dnas2_symbol110;
 
     if (w->unk410 != 0) {
-        if (D_00754904 < 0 && w->unk106F8 == 0) {
+        if (D_00754904 < 0 && w->abortedFromOutside == 0) {
             return D_00754904 = SetTimerAlarm(w->unk410, func_006CA308, 0);
         }
     }

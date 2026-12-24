@@ -57,9 +57,6 @@ float Math_CosKernel(float x, float y)  {
 	}
 }
 
-/* merge_units: end func_0011FF80 */
-
-/* merge_units: begin func_001207E8 */
 // src: SYPHON src/lib/libgcc/libgcc_11FBF8.c Math_SinKernel
 float Math_SinKernel(float x, float y, int iy) __asm__("__kernel_sinf");
 

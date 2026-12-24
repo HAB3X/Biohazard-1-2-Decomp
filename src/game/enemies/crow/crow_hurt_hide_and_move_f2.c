@@ -60,8 +60,8 @@ void Crow_HurtAndTakeOffStepF2(DrawObjFull *o) {
     }
 }
 
-/* A fall: plays motions 0x11, 0x14 and 0x17 in turn, then goes to action 4, step 1 when its set's byte 0x44 is 1 and
-   step 0 otherwise (Enemy_ThreePartMotion's code, with the crow's own motion and action calls).
+/* A fall: plays motions 0x11, 0x14 and 0x17 in turn, then goes to action 4, step 1 when its set's respawn byte is 1
+   (it comes back) and step 0 otherwise (Enemy_ThreePartMotion's code, with the crow's own motion and action calls).
    File 2 only. */
 void func_005B8B20(Thing *t) {
     switch (t->act[2]) {
@@ -83,7 +83,7 @@ void func_005B8B20(Thing *t) {
         break;
     case 3:
         if ((s8)Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            if (gEnemySets[t->set].unk43[1] == 1) {
+            if (gEnemySets[t->set].respawn == 1) {
                 Crow_StartActionF2((DrawObjFull *)t, 4, 1);
             } else {
                 Crow_StartActionF2((DrawObjFull *)t, 4, 0);

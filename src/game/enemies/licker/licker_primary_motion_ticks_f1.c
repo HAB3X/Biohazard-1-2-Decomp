@@ -81,7 +81,7 @@ void Licker_CollapseA(Thing *o) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            if (gEnemySets[o->set].unk43[1] == 1) {
+            if (gEnemySets[o->set].respawn == 1) {
                 Licker_ChangeAction(o, 4, 8);
             } else {
                 Licker_ChangeAction(o, 4, 3);
@@ -104,7 +104,7 @@ void Licker_CollapseB(Thing *o) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            if (gEnemySets[o->set].unk43[1] == 1) {
+            if (gEnemySets[o->set].respawn == 1) {
                 Licker_ChangeAction(o, 4, 8);
             } else {
                 Licker_ChangeAction(o, 4, 7);

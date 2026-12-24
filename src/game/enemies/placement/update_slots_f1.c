@@ -71,5 +71,5 @@ EnemyStep D_006D7110[30] = {
     /* Type 58 */               Enemy58_Update,
     /* Severed arms */          SeveredArms_Update,
     /* Type 60 */               Enemy60_Update,
-    /* Typewriter */            StaticProp_InitZoneAndQueue,
+    /* Typewriter */            Typewriter_Update,
 };

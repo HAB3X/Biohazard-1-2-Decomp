@@ -1,6 +1,11 @@
 /* BOTH GAMES | game > sound > sound_tables.c */
-/* GAME.BIN: the 512-entry sound effect definition table (gHitDefsMain, 32 bytes per entry), indexed by sound ID
-   to pick the bank, channel parameters and playback ID. */
+/* Sound table 0 (gSoundDefsMain): one row of 32 bytes for each of 512 sound numbers. When the game plays a sound
+   from this table (Sound_StartFromBank, table 0), the row says which sound bank holds it (bank) and which sound of
+   that bank to play (clipId), with the settings for how it plays. Each game has its own copy of the table, with
+   its own rows.
+
+   Games: Both games.
+   Versions: Japanese. */
 #include "common.h"
 
 typedef struct {
@@ -16,8 +21,10 @@ typedef struct {
 } TablesSoundTableEntry;
 
 #ifdef VERSION_F2
-/* File 2 only. */
-TablesSoundTableEntry gHitDefsMain[512] = {
+/* File 2's rows.
+   Games: File 2 only.
+   Versions: Japanese. */
+TablesSoundTableEntry gSoundDefsMain[512] = {
     { 0, 127, { 1, 0, 1, 0, 1, 0, 0, 0, 0, 0 }, 50, 0, 8,
       { 79, 0, 1, 13 }, 0, { 40, 0, 0, 0, 0, 79, 0, 0, 0, 0, 0, 0 } },
     { 0, 1, { 85, 0, 0, 0, 1, 0, 0, 0, 0, 0 }, 50, 0, 0,
@@ -1044,8 +1051,10 @@ TablesSoundTableEntry gHitDefsMain[512] = {
       { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } },
 };
 #else
-/* File 1 only. */
-TablesSoundTableEntry gHitDefsMain[512] = {
+/* File 1's rows.
+   Games: File 1 only.
+   Versions: Japanese. */
+TablesSoundTableEntry gSoundDefsMain[512] = {
     { 0, 255, { 1, 0, 1, 0, 1, 0, 0, 0, 0, 0 }, 18, 0, 8,
       { 79, 0, 1, 0 }, 0, { 40, 0, 0, 0, 0, 79, 0, 0, 0, 0, 0, 0 } },
     { 0, 1, { 85, 0, 0, 0, 1, 0, 0, 0, 0, 0 }, 18, 0, 0,

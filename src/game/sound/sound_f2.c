@@ -1,5 +1,9 @@
 /* FILE 2 ONLY | game > sound > sound_f2.c */
-/* Sound. */
+/* File 2's sound lists, one per kind of enemy (how to read them: the top of sound.c), its footstep, and one room
+   script job.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "motionm.h"
@@ -16,8 +20,14 @@ s32 Motion_PassesFrame(ActorD *a, u8 layer, f32 frame, f32 speed);
 void Actor_PlayKindSound();
 void Job_Clear(Job *t);
 
-/* Motion events of things of kind 0xC: the sounds of each motion as its listed frames pass.
-   File 2 only. */
+   /* Plays enemy type 12's (not identified yet) sounds as its animations reach set frames (how to read the list: the
+   top of sound.c).
+
+   When the game runs it: every frame, from Enemy_RunMotionEvents.
+   In: t, the enemy; speed, how fast its animation plays. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy12_PlayMotionEvents(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x64:
@@ -53,10 +63,17 @@ void Enemy12_PlayMotionEvents(MotionActor *t, f32 speed) {
     }
 }
 
-/* Once the actor's motion crosses `frame`, runs Actor_PlayKindSound with the kind (2 for kind 4) and plays a sound of
-   bank
-   12: entry 4 for kind 2, 2 or 3 for kind 1 and 0 or 1 otherwise.
-   File 2 only. */
+/* Plays a footstep when the enemy's animation passes a frame: the step itself (Actor_PlayKindSound, with kind 4
+   played as kind 2), then a step sound from sound bank 12: sound 4 for kind 2, sound 2 or 3 at random for kind 1,
+   and sound 0 or 1 at random for any other kind.
+
+   When the game runs it: from File 2's sound lists, every frame.
+   In: frame; a, the enemy; kind, the kind of step; speed, how fast its animation plays. Out: nothing.
+
+   How the games differ: File 1's footstep is Sound_PlayFootstep.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Actor_PlayFootstepAtFrame(s32 frame, ActorD *a, s32 kind, f32 speed) {
     s32 sound;
 
@@ -77,8 +94,14 @@ void Actor_PlayFootstepAtFrame(s32 frame, ActorD *a, s32 kind, f32 speed) {
     }
 }
 
-/* Motion events of things of kind 0x16: the sounds and attacks of each motion as its listed frames pass.
-   File 2 only. */
+/* Plays the alpha hunter's sounds as its animations reach set frames, and switches its attack on and off (how to read
+   the list: the top of sound.c).
+
+   When the game runs it: every frame, from Enemy_RunMotionEvents.
+   In: t, the enemy; speed, how fast its animation plays. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void AlphaHunter_PlayMotionEventsF2(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x64:
@@ -259,8 +282,14 @@ void AlphaHunter_PlayMotionEventsF2(MotionActor *t, f32 speed) {
     }
 }
 
-/* Motion events of things of kind 0x1E: the sounds of each motion as its listed frames pass.
-   File 2 only. */
+/* Plays enemy type 30's (not identified yet) sounds as its animations reach set frames (how to read the list: the top
+   of sound.c). File 1's copy is in sound.c.
+
+   When the game runs it: every frame, from Enemy_RunMotionEvents.
+   In: t, the enemy; speed, how fast its animation plays. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy30_PlayMotionEvents(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x6E:
@@ -302,9 +331,14 @@ void Enemy30_PlayMotionEvents(MotionActor *t, f32 speed) {
     }
 }
 
-/* Motion events of things of kind 0x10: the sounds of each motion as its listed frames pass; none while byte 0xBBB
-   is set.
-   File 2 only. */
+/* Plays enemy type 16's (not identified yet) sounds as its animations reach set frames; nothing plays while its byte
+   0xBBB is set (how to read the list: the top of sound.c).
+
+   When the game runs it: every frame, from Enemy_RunMotionEvents.
+   In: t, the enemy; speed, how fast its animation plays. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy16_PlayMotionEvents(MotionActor *t, f32 speed) {
     if (t->unkBBB == 0) {
         switch ((u16)t->layers[0].motion) {
@@ -369,8 +403,14 @@ void Enemy16_PlayMotionEvents(MotionActor *t, f32 speed) {
     }
 }
 
-/* Motion events of things of kind 5: the sounds of each motion as its listed frames pass.
-   File 2 only. */
+/* Plays the crow's sounds as its animations reach set frames (how to read the list: the top of sound.c). File 1's copy
+   is in sound.c.
+
+   When the game runs it: every frame, from Enemy_RunMotionEvents.
+   In: t, the enemy; speed, how fast its animation plays. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_PlayMotionEvents(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x69:
@@ -673,9 +713,15 @@ void Licker_PlayMotionEventsF2(MotionActor *t, f32 speed) {
     }
 }
 
-/* Motion events of things of kind 6: the sounds of each motion as its listed frames pass; motion 0x12F is silent on
-   a floor of kind 0x81 (looked for from 500 above the thing).
-   File 2 only. */
+/* Plays the giant bee's sounds as its animations reach set frames; in animation 0x12F it is silent over a floor
+   of kind 0x81 (looked for from 500 units above it) (how to read the list: the top of sound.c). File 1's copy is in
+   sound.c.
+
+   When the game runs it: every frame, from Enemy_RunMotionEvents.
+   In: t, the bee; speed, how fast its animation plays. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void GiantBee_PlayMotionEventsF2(MotionActor *t, f32 speed) {
     Vec3 probe;
     u8 kind;
@@ -800,8 +846,14 @@ void GiantBee_PlayMotionEventsF2(MotionActor *t, f32 speed) {
     }
 }
 
-/* Motion events of things of kind 7 (D_00718320): the sounds of each motion as its listed frames pass.
-   File 2 only. */
+/* Plays the giant spider's sounds as its animations reach set frames (how to read the list: the top of sound.c). File
+   1's copy is in sound.c.
+
+   When the game runs it: every frame, from Enemy_RunMotionEvents.
+   In: t, the enemy; speed, how fast its animation plays. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void GiantSpider_PlayMotionEvents(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x64:
@@ -900,9 +952,15 @@ void GiantSpider_PlayMotionEvents(MotionActor *t, f32 speed) {
     }
 }
 
-/* Motion events of things of kind 0x31: those of kind 5, but motion 0x130 has another sound on a floor of kind 0x81
-   (looked for from 200 above the thing).
-   File 2 only. */
+/* Plays enemy type 49's (not identified yet) sounds as its animations reach set frames: the crow's list, except that in
+   animation 0x130 the sound depends on the floor (a different one on floor kind 0x81, looked for from 200 units above
+   it) (how to read the list: the top of sound.c).
+
+   When the game runs it: every frame, from Enemy_RunMotionEvents.
+   In: t, the enemy; speed, how fast its animation plays. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy49_PlayMotionEvents(MotionActor *t, f32 speed) {
     Vec3 probe;
     u8 kind;
@@ -943,6 +1001,7 @@ void Enemy49_PlayMotionEvents(MotionActor *t, f32 speed) {
         Enemy_PlaySoundAtFrame(0, t, 6, 0, speed);
         break;
     case 0x130:
+        /* look for a floor of kind 0x81 from 200 units above it */
         probe = *(Vec3 *)t->pos;
         probe.y += 200.0f;
         Coll_GetFloorHeight(&probe.x, &kind, 0x81);
@@ -966,8 +1025,18 @@ void Enemy49_PlayMotionEvents(MotionActor *t, f32 speed) {
     }
 }
 
-/* Job: starts the callback task func_00715760 with the entry args[2] names, and ends on the next frame.
-   File 2 only. */
+/* A room script job: starts the task func_00715760 for the resource that the job's third number names, and ends
+   on the next frame.
+
+   When the game runs it: once a frame while the job runs (two frames in all).
+   In: j, the job. Out: nothing.
+
+   The steps, by the number in j->step:
+        0  start the task (runs on into step 1)
+        1  end the job
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Job_CreateResourceCallback(Job *j) {
     u8 *task;
     s32 *args = j->args;

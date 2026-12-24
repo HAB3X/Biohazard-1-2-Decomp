@@ -22,10 +22,6 @@ int atol(int a0)  {
     return strtol(a0, 0, 10);
 }
 
-/* merge_units: end func_00121C10 */
-
-/* merge_units: begin fabs */
-
 /* Finds an item in a sorted list by halving: look at the middle, and carry on in the half that must hold the item (the
    C library's bsearch). In: `key`, what to find; `base`, `nmemb`, `size`, the list, its length and the size of one
    item; `compar`, the function that compares two items. Out: the item, or 0 when it is not in the list.

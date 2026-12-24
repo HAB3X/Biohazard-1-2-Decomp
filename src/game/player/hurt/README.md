@@ -21,14 +21,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Actor_StartDead` | A character whose health was forced to zero starts being dead |
-| `Char_RestoreBaseMotion` | Puts a character back on its feet, well again |
+| `Char_HealAndStand` | Puts a character back on its feet, well again |
 | `Char_StepGetUp` | A character that fell over gets back up |
 | `Char_StepFallAndKnockDown` | A character falls from a height, lands and is knocked flat |
 | `Char_StepDoorHit` | A door breaks open in the character's face |
 | `Char_StepSideDrop` | A character is knocked over sideways by someone and drops to the ground |
 | `Char_StepShoved` | A character is shoved by someone, staggers and falls over |
 | `Char_StepShovedRandomSide` | The same shove as Char_StepShoved above, with two differences: the side it staggers to is picked at random, and the animations come from another table ... |
-| `Actor_StepKnockdownByHitter` | A character is knocked down by whoever hit it |
+| `Char_StepKnockedDownByHitter` | A character is knocked down by whoever hit it |
 | `Char_StepDeathFall` | A character with no health left falls down and stays lying |
 | `Player_DieAsIfHitFromBehind` | A player's character dies as if struck from behind |
 

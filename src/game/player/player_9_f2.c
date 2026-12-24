@@ -336,7 +336,7 @@ void Enemy_HiddenWaitForRespawn(ActorF2 *a) {
         ((ActorAltF2 *)a)->unkBBB = 0;
         size = Enemy_GetScale(a);
         a->unkB4 = a->unkB8 = a->unkBC = size;
-        if (gEnemySets[a->set].unk43[1] == 2) {
+        if (gEnemySets[a->set].respawn == 2) {
             a->act[2] = 0xFF;
         }
         gEnemySets[a->set].dead = 1;

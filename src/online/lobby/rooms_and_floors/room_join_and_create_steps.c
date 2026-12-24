@@ -107,7 +107,7 @@ void PlazaMenu_RunSteps(NetFrontWork *w) {
             ((NetListedView *)w)->choice = 0;
             w->unk456 = 0;
             w->unk450 = 1;
-            w->unkFA6 = 0;
+            w->lobbyListOpen = 0;
             break;
         case 1:
             /* Step 1: with the chat line open, confirm takes the menu choice. */
@@ -156,7 +156,7 @@ void PlazaMenu_RunSteps(NetFrontWork *w) {
         w->step++;
         clear_overlay_callback_pool();
         LobbyList_Show(w);
-        w->unkFA6 = 1;
+        w->lobbyListOpen = 1;
         /* fallthrough */
     case 5:
         /* Step 5: move over the lobbies; confirm enters the one picked, cancel asks for the plaza list again (step
@@ -172,13 +172,13 @@ void PlazaMenu_RunSteps(NetFrontWork *w) {
                 w->awaitedRequest = 5;
                 cnLBS_LobbyEntry((u16)cnLbc_CheckInFloorOrder(1), handle_lobby_enter_answer);
                 request_bank12_sound_by_event(1);
-                w->unkFA6 = 0;
+                w->lobbyListOpen = 0;
             } else if (input_pressed(CTRL_MENU_CANCEL) != 0) {
                 w->step = 9;
                 w->step2 = 0;
                 w->unk962 = 0;
                 request_bank12_sound_by_event(2);
-                w->unkFA6 = 0;
+                w->lobbyListOpen = 0;
             }
         }
         break;
@@ -498,7 +498,7 @@ void Room_Make(NetFrontWork *w) {
            scenario. */
         start_request_timeout();
         w->awaitedRequest = 0xE;
-        attr = D_003065A1[0] == 2 ? 0x20000 : 0x10000;
+        attr = gHardDiskState[0] == 2 ? 0x20000 : 0x10000;
         attr |= D_00306645[0] << 20;
         cnLBS_Set_RoomProperty(attr | w->unk6, (int)RoomMake_OnRoomSettingsAnswer);
         w->step3 = 3;
@@ -572,7 +572,7 @@ void Room_Make(NetFrontWork *w) {
            scenario. */
         start_request_timeout();
         w->awaitedRequest = 0xD;
-        attr = D_003065A1[0] == 2 ? 0x20000 : 0x10000;
+        attr = gHardDiskState[0] == 2 ? 0x20000 : 0x10000;
         attr |= D_00306645[0] << 20;
         cnLBS_Set_RoomProperty(attr | w->unk6, (int)RoomAttributes_OnResult);
         w->step3 = 5;
@@ -1343,7 +1343,7 @@ void check_room_mode_compat(NetFrontWork *w) {
     switch (w->step3) {
     case 0:
         /* Step 0: a room played from the disc (0x10000) or the hard disk (0x20000), against how this console plays
-           (D_003065A1 2: from the hard disk): carry on, ask to switch, or refuse. */
+           (gHardDiskState 2: from the hard disk): carry on, ask to switch, or refuse. */
         if (guard_selected_room_status() != 0) {
             w->step2 = 4;
             w->step3 = 0;
@@ -1352,7 +1352,7 @@ void check_room_mode_compat(NetFrontWork *w) {
             n = cnLbc_CheckInFloorOrder(2) - 1;
             attr = PlazaInfo[n].prop;
             if (attr & 0x10000) {
-                if (D_003065A1[0] == 2) {
+                if (gHardDiskState[0] == 2) {
                     w->step3 = 3;
                     w->step4 = 0;
                     w->unk966 = 1;
@@ -1362,11 +1362,11 @@ void check_room_mode_compat(NetFrontWork *w) {
                     w->step4 = 0;
                 }
             } else if (attr & 0x20000) {
-                if (D_003065A1[0] == 2) {
+                if (gHardDiskState[0] == 2) {
                     w->step2 = 0;
                     w->step3 = 0;
                     w->step4 = 0;
-                } else if (D_003065A1[0] != 0) {
+                } else if (gHardDiskState[0] != 0) {
                     w->step3 = 1;
                     w->step4 = 0;
                     w->unk966 = 1;

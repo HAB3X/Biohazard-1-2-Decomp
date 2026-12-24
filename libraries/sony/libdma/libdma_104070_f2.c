@@ -26,5 +26,6 @@ void sceDmaSendI(DmaChan *d, void *addr, int qwc)  {
     if (d->madr != 0xFFFFFFFF) d->madr = a;
     c = d->chcr;
     d->qwc = qwc;
+    /* Control word: mode 2 (interleaved: pieces with gaps between them), from memory (bit 0), start (bit 8). */
     d->chcr = (c & ~0xC) | 0x109;
 }

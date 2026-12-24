@@ -87,7 +87,7 @@ void Char_DieFromAttackA(DrawObjFull *o) {
             Char_StartMotionRef(o, 0.0f, 10.0f, D_00718EE0[idx]);
             request_random_actor_sound_variant(o); /* one of two sounds, at random */
             /* the hit effect on a random part of the body */
-            emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
+            Effect_HitOnRandomBodyPart(o);
         }
         break;
     case 1:
@@ -165,7 +165,7 @@ void Char_DieFromAttackB(DrawObjFull *o) {
             Char_StartMotionRef(o, 0.0f, 10.0f, D_00718F50[idx]);
             request_random_actor_sound_variant(o); /* one of two sounds, at random */
             /* the hit effect on a random part of the body */
-            emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
+            Effect_HitOnRandomBodyPart(o);
         }
         break;
     case 1:
@@ -243,7 +243,7 @@ void Char_DieFromAttackC(DrawObjFull *o) {
             Char_StartMotionRef(o, 0.0f, 10.0f, D_00718FD0[idx]);
             request_random_actor_sound_variant(o); /* one of two sounds, at random */
             /* the hit effect on a random part of the body */
-            emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
+            Effect_HitOnRandomBodyPart(o);
         }
         break;
     case 1:
@@ -321,7 +321,7 @@ void Char_DieFromAttackD(DrawObjFull *o) {
             Char_StartMotionRef(o, 0.0f, 10.0f, D_00719020[idx]);
             request_random_actor_sound_variant(o); /* one of two sounds, at random */
             /* the hit effect on a random part of the body */
-            emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
+            Effect_HitOnRandomBodyPart(o);
         }
         break;
     case 1:
@@ -399,7 +399,7 @@ void Char_DieFromAttackE(DrawObjFull *o) {
             Char_StartMotionRef(o, 0.0f, 10.0f, D_007190C0[idx]);
             request_random_actor_sound_variant(o); /* one of two sounds, at random */
             /* the hit effect on a random part of the body */
-            emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
+            Effect_HitOnRandomBodyPart(o);
         }
         break;
     case 1:

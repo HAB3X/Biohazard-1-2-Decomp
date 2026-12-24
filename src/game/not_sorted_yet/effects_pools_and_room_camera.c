@@ -1293,7 +1293,7 @@ void func_005E8600(void) {
 }
 
 #ifdef VERSION_F2
-s32 Zombie_IsDeadAndFlaggedB(Thing *t);
+s32 Zombie_IsDeadToRespawnB(Thing *t);
 #endif
 
 /* While its enemy set is flagged to wither, an enemy that is standing (action 1, or action 2 at step 7) loses 5
@@ -1348,13 +1348,13 @@ void Enemy_Wither(Thing *t) {
             t->act[1] = 2;
             t->posture = 1;
 #ifdef VERSION_F2
-            if (Zombie_IsDeadAndFlaggedB(t)) {   /* File 2's own version */
+            if (Zombie_IsDeadToRespawnB(t)) {   /* File 2's own version */
                 m = 0xB;
             } else {
                 m = 2;
             }
 #else
-            if (Enemy_HasNoHealthAndSetFlagged(t)) {
+            if (Zombie_IsDeadToRespawn(t)) {
                 m = 0xB;
             } else {
                 m = 2;

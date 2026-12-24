@@ -261,7 +261,7 @@ void AlphaHunter_FallAfterStrongHit(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
-            if (gEnemySets[t->set].staysDead == 1) {
+            if (gEnemySets[t->set].respawn == 1) {
                 AlphaHunter_ChangeAction(t, 4, 4);
             } else if (t->posture == 1) {
                 AlphaHunter_ChangeAction(t, 4, 2);

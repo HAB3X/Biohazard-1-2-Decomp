@@ -35,7 +35,7 @@ void Sound_StartFromBank(DrawObjFull *o, s32 a, s32 b);
 void Licker_LeaveRestingPoseStep(DrawObjFull *t);
 void Licker_ChangeAction(DrawObjFull *t, s32 a, s32 b);
 
-void prepare_actor_61c3e0_goal_distance_scale_and_pitch_blended_action_candidate(DrawObjFull *o, void *ptr);
+void Licker_StartReach(DrawObjFull *o, void *ptr);
 /* Action 2, step 1. Reaches for its target: starts a motion chosen by the distance to the target, stretches one
    bone of its model by the scale it works out, and goes back to action 1 when the motion ends.
    Both games. */
@@ -49,7 +49,7 @@ void Licker_ReachForTargetStep(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        prepare_actor_61c3e0_goal_distance_scale_and_pitch_blended_action_candidate(
+        Licker_StartReach(
             o, ((ReachModelBones *)target->model)->unk82C + 0x30);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         v->unk115 &= 0xFE;

@@ -93,7 +93,7 @@ void Enemy58_BreakWithLight(Thing *t) {
         spawn_scaled_effect_by_table(2.0f, (f32 *)&pos, 1);
         Light_SpawnWhiteAt((f32 *)&pos);
         /* With a sound: start it from sound table 1 and wait the frames that table gives for it (D_006E0751 is byte 1
-           of each 32-byte row of gHitDefsSecond); half as many at 30 frames a second. Its body counts in hits and
+           of each 32-byte row of gSoundDefsSecond); half as many at 30 frames a second. Its body counts in hits and
            collision while it waits. */
         if (t->params[1] > 0) {
             t->contactFlags &= 0xFE; /* its body counts in hits and collision */

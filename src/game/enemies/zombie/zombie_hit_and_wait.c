@@ -20,7 +20,7 @@
 /* File 2's own copies of three helpers Zombie_ReactToHit calls, under their File 2 names. */
 #define Zombie_EnterHitReaction Zombie_StartHurtStep
 #define Zombie_IsHitStrongerThan Zombie_IsStrongerHit
-#define Enemy_HasNoHealthAndSetFlagged Zombie_IsDeadAndFlaggedB
+#define Zombie_IsDeadToRespawn Zombie_IsDeadToRespawnB
 #endif
 
 /* An enemy as the hit-reaction code sees it. */
@@ -40,7 +40,7 @@ s32 Zombie_IsInHitStep(HitEnemy *t);
 s32 Zombie_IsHitStrongerThan(HitEnemy *t);
 s32 Zombie_IsInDownedStep(HitEnemy *t);
 s32 Zombie_HasFinishedActionFourMotion(Thing *t);
-s32 Enemy_HasNoHealthAndSetFlagged(HitEnemy *t);
+s32 Zombie_IsDeadToRespawn(HitEnemy *t);
 void Enemy_StartReactionTimerAtStep(HitEnemy *t, u8 motion);
 void Enemy_SendChangedMessage(void *t, s8 n);
 void Knockback_StartRandomPair(u8 *args, u8 *slots);
@@ -206,7 +206,7 @@ s32 Zombie_ReactToHit(HitEnemy *t) {
             motion = 8;
         } else if (t->unk4 == 9) {
             motion = 9;
-        } else if (Enemy_HasNoHealthAndSetFlagged(t) != 0) {
+        } else if (Zombie_IsDeadToRespawn(t) != 0) {
             if (t->unkBA3 == 1) {
                 motion = 0xB;
             } else {

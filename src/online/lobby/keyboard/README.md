@@ -21,28 +21,28 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `sk_init_mode` | Sets the input mode (SK_INPUT_\*; modes 0 to 3, 5 and 14 are known only by the board they start on): the boards it bars, the board it starts on and what the ... |
-| `dakuten_ck` | Adds a voicing mark to the kana before the cursor: finds it in a table of pairs (the kana, then the marked kana) and swaps it |
-| `disp_keybase` | Draws the box of the key under the cursor, scaled by the keyboard's scale, its size by the key's kind |
-| `sk_set_etc_data` | Picks the layout for the board, then the key under the cursor |
-| `dakuten_ck_sub` | Whether a key types a voicing mark: KBD_MARK_DAKUTEN for ゛, KBD_MARK_HANDAKUTEN for ゜, 0 for any other |
-| `dakuten_ck_ten` | Adds the dakuten (゛) to the kana before the cursor; 1 when it did |
-| `dakuten_ck_han` | Adds the handakuten (゜) to the kana before the cursor; 1 when it did |
-| `SoftKeyboard_alive_check` | True while the keyboard is open |
-| `SoftKeyboard_exit` | Closes the keyboard, cancelling the entry, and keeps the lobby's system menu from taking the same button press (Lb_eat_to_eat) |
-| `SoftKeyboard_pos_set` | Places the keyboard on the screen |
-| `sk_skb_exec` | Gives the keyboard to the pad (Capcom's name; the on-screen keyboard takes the input again): SoftKeyboard_move calls it on the first pad press after the USB ... |
-| `sk_skb_kill` | Gives the keyboard to the USB keyboard (Capcom's name; the on-screen keyboard stops taking the input): hk_kbd_input calls it on a USB key press, and the key ... |
+| `sk_init_mode` | Sets the keyboard's input mode when it opens: which boards the player may not use, the board it starts on, and what the text accepts (modeFlags: digits only, ... |
+| `dakuten_ck` | Puts a voicing mark on the kana just before the cursor (か becomes が) |
+| `disp_keybase` | Draws the box behind the key under the cursor, so the player sees which key is picked |
+| `sk_set_etc_data` | Picks the key layout of the current board, then finds the key under the cursor |
+| `dakuten_ck_sub` | Tells whether a key types a voicing mark: KBD_MARK_DAKUTEN for ゛, KBD_MARK_HANDAKUTEN for ゜, 0 for any other key |
+| `dakuten_ck_ten` | Puts the ゛ mark on the kana before the cursor (か to が) |
+| `dakuten_ck_han` | Puts the ゜ mark on the kana before the cursor (は to ぱ) |
+| `SoftKeyboard_alive_check` | Says whether the keyboard is open (1) or closed (0) |
+| `SoftKeyboard_exit` | Closes the keyboard and cancels what was typed, for example when the screen behind it closes |
+| `SoftKeyboard_pos_set` | Places the keyboard on the screen (x across, y down) |
+| `sk_skb_exec` | Hands typing back to the on-screen keyboard: the first pad press after the USB keyboard was used calls it, and the key cursor comes back onto the keys |
+| `sk_skb_kill` | Hands typing to the USB keyboard: a USB key press calls it, and the key cursor leaves the keys |
 | `sk_kbd_act_exec` | Marks the keyboard open |
 | `sk_kbd_act_kill` | Marks the keyboard closed |
-| `sk_disp_palette_set` | Sets the palette to the one the board belongs to |
-| `sk_palette_cursor_set` | On the free-key and fixed-phrase palettes, puts the key cursor where the palette starts |
-| `sk_daisyo_chg` | Switches the board to its twin (daisyo: big and small): small and big kana, or small letters and capitals (sk_daisyo_check, KBD_SET_SHIFTED), keeping the key ... |
-| `SoftKeyboard_set` | Opens the keyboard for a kind of entry and an input mode, with the longest text allowed and the text to start with; resets everything else |
-| `sk_cursor_mv` | The pad's direction buttons (keys, with key repeat): on the key grid, move the key cursor (off the grid past the top or bottom row); while converting, Up and ... |
-| `sk_moji_input` | Types a character key: a half-width board types one byte into the text; a full-width board types the character into the letters typed, or joins a voicing mark ... |
-| `SoftKeyboard_move` | Runs the keyboard for one frame: the USB keyboard, then the pad (held: the buttons held; pressed: those newly pressed) |
-| `kbd_Disp_KouhoGun` | Draws the kanji candidate box while converting: three candidates, the chosen one in colour, and "n/total" |
+| `sk_disp_palette_set` | Sets the palette shown to the one the current board belongs to |
+| `sk_palette_cursor_set` | On the free-key and fixed-phrase palettes, puts the key cursor where that palette's keys start |
+| `sk_daisyo_chg` | Switches the board to its twin: small and big kana, or small letters and capitals, keeping the key cursor where it is |
+| `SoftKeyboard_set` | Opens the keyboard |
+| `sk_cursor_mv` | Moves the key cursor with the pad's direction buttons (held keys repeat) |
+| `sk_moji_input` | The player pressed a character key |
+| `SoftKeyboard_move` | Runs the keyboard for one frame while it is open |
+| `kbd_Disp_KouhoGun` | Draws the kanji candidate box while converting: a framed box under the clause, three candidates (the picked one in colour) and "picked/total" under them |
 
 ### [f_sk_d.c](f_sk_d.c)
 

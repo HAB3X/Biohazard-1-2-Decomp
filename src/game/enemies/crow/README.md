@@ -102,7 +102,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Crow_HurtAndTakeOffStepF2` | Action 3, steps 1 and 2: plays motions 0x18, 0x14 and 0x16 one after another, then takes to the air (action 1, step 8) with motion 7 from frame 20 |
-| `func_005B8B20` | A fall: plays motions 0x11, 0x14 and 0x17 in turn, then goes to action 4, step 1 when its set's byte 0x44 is 1 and step 0 otherwise (Enemy_ThreePartMotion's ... |
+| `func_005B8B20` | A fall: plays motions 0x11, 0x14 and 0x17 in turn, then goes to action 4, step 1 when its set's respawn byte is 1 (it comes back) and step 0 otherwise ... |
 | `Crow_HideStepF2` | Action 5, step 3: hides the crow, takes it out of play and marks its set |
 | `func_005B96A0` | Action 10: runs its step from jtbl_249820 (func_005B96C0) |
 | `func_005B96C0` | Action 10, step 0: keeps the crow off the floor, unhittable and out of others' notice; shows it at full colour flying (motion 7 from frame 20) for ten frames ... |

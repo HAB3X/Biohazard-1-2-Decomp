@@ -169,7 +169,7 @@ void GiantBee_PlaySplashSound(Thing *t) {
 }
 
 /* Action 3, step 9: the bee dies on the floor. It plays motions 0x12, 0x13 and 0x16 in turn, then goes to action 4:
-   step 2 (respawn) when unk43[1] of its enemy set is 1, else step 0 (fade away). Nothing can hit it, players' aim
+   step 2 (respawn) when its enemy set's respawn byte is 1, else step 0 (fade away). Nothing can hit it, players' aim
    skips it, and its animation does not move it.
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
@@ -203,7 +203,7 @@ void GiantBee_DieOnFloorStep(Thing *t) {
         break;
     case 3:
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
-            if (gEnemySets[t->set].unk43[1] == 1) {
+            if (gEnemySets[t->set].respawn == 1) {
                 GiantBee_StartAction(t, 4, 2);
                 break;
             }

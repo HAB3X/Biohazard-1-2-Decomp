@@ -1514,16 +1514,16 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
                 flvecNormalize(&dirA);
                 switch ((m->b[3] >> 3) & 3) {
                 case 0:
-                    def = &gHitDefsMain[m->b[2]];
+                    def = &gSoundDefsMain[m->b[2]];
                     break;
                 case 1:
-                    def = &gHitDefsSecond[m->b[2]];
+                    def = &gSoundDefsSecond[m->b[2]];
                     break;
                 case 2:
-                    def = &gHitDefsThird[m->b[2]];
+                    def = &gSoundDefsThird[m->b[2]];
                     break;
                 default:
-                    def = &gHitDefsMain[m->b[2]];
+                    def = &gSoundDefsMain[m->b[2]];
                     break;
                 }
                 e->partner = by;
@@ -1604,16 +1604,16 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
                 flvecNormalize(&dirB);
                 switch ((m->b[3] >> 3) & 3) {
                 case 0:
-                    def = &gHitDefsMain[m->b[2]];
+                    def = &gSoundDefsMain[m->b[2]];
                     break;
                 case 1:
-                    def = &gHitDefsSecond[m->b[2]];
+                    def = &gSoundDefsSecond[m->b[2]];
                     break;
                 case 2:
-                    def = &gHitDefsThird[m->b[2]];
+                    def = &gSoundDefsThird[m->b[2]];
                     break;
                 default:
-                    def = &gHitDefsMain[m->b[2]];
+                    def = &gSoundDefsMain[m->b[2]];
                     break;
                 }
                 e->partner = killer;

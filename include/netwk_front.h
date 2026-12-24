@@ -137,14 +137,16 @@ typedef struct NetFrontWork {
     char memberId[0xF26 - 0xF0A];   /* 0xF0A: the member ID the user search typed or picked (8 bytes), then that
                                        member's saved comment (at 0xF12) */
     char messageText[0xFA6 - 0xF26]; /* 0xF26: the message the user search sends to that member */
-    u8 unkFA6;                      /* 0xFA6 */
+    u8 lobbyListOpen;               /* 0xFA6: 1 while the lobby list is up, so a screen that returns goes back to it
+                                       (gLobbyListOpen) */
     u8 requestResult;               /* 0xFA7: a member request's answer (gMemberRequestResult): 0 waiting, 1 failed,
                                        2 done */
     u16 foundLevel;                 /* 0xFA8: where the member search found the member: the lobby level, */
     u16 foundArea;                  /* 0xFAA: the area in it */
     u16 foundFloor;                 /* 0xFAC: and the floor (0: no floor) (cnLBS_Get_SerchUserPlace) */
     u8 unkFAE;
-    u8 unkFAF;                      /* 0xFAF: the search's fourth answer; 3 lets us follow the member */
+    u8 foundPlaceKind;              /* 0xFAF: what kind of place the member is in (gMemberFoundPlaceKind); 3 lets
+                                       us follow them */
 } NetFrontWork;
 
 /* One entry of PlazaInfo: what a lobby level's list shows (0x15C bytes). The game copies a room's entry of the

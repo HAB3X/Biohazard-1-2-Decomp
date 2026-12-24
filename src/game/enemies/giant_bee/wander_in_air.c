@@ -95,7 +95,7 @@ void GiantBee_WanderInAir(Thing *t) {
 
 #ifdef VERSION_F1
 /* Action 3, step 10: a bee killed in the air falls (motion 0x10), lands on the floor (motion 0x13), plays its death
-   motion (0x16) and goes to action 4: step 2 (respawn) when its set's staysDead byte is 1, else step 0 (fade away).
+   motion (0x16) and goes to action 4: step 2 (respawn) when its set's respawn byte is 1, else step 0 (fade away).
    With no floor below it, it falls for 40 frames and then lands where it is.
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
@@ -155,7 +155,7 @@ void GiantBee_DieInAir(Thing *t) {
         /* The death motion has ended: respawn or fade away. */
         t->noFloor = 0;
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
-            if (gEnemySets[t->set].staysDead == 1) {
+            if (gEnemySets[t->set].respawn == 1) {
                 GiantBee_StartAction(t, 4, 2);
                 break;
             }
@@ -178,7 +178,7 @@ void GiantBee_DieInAir(Thing *t) {
 /* The bee answers a hit. It finds who hit it, plays the hit's effect and takes the damage. A hit that kills it starts
    its death step (GiantBee_ChooseHitStep); one it lives through starts its hurt step (GiantBee_StartHitReaction). Hit
    again while hurt it only shakes (a random knockback pair from gGiantBeeKnockPairs); hit while down it starts action
-   3, step 0. A kill marks its enemy set dead and starts the set's timer at step 2 (staysDead 1) or step 0.
+   3, step 0. A kill marks its enemy set dead and starts the set's timer at step 2 (respawn 1) or step 0.
 
    When the game runs it: from the bee's update when a hit is waiting. In: t, the bee. Out: always 1.
 
@@ -244,7 +244,7 @@ s32 GiantBee_TakeHit(Thing *t) {
     }
     /* Killed: mark its set dead and start the set's timer. */
     if ((s8)res == 1) {
-        if (gEnemySets[t->set].staysDead == 1) {
+        if (gEnemySets[t->set].respawn == 1) {
             sub = 2;
         } else {
             sub = 0;

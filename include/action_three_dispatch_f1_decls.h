@@ -8,7 +8,7 @@
 s32 is_locally_controlled_actor(DrawObjFull *o);
 s32 func_00596850(DrawObjFull *o);
 void Actor_StartDead(DrawObjFull *o);
-void Char_RestoreBaseMotion(DrawObjFull *o);
+void Char_HealAndStand(DrawObjFull *o);
 void Char_StepGetUp(DrawObjFull *o);
 void Char_StepFallAndKnockDown(DrawObjFull *o);
 void Char_StepDoorHit(DrawObjFull *o);
@@ -22,7 +22,7 @@ void Actor_StepHitThenDie(DrawObjFull *o);
 void Char_HurtStepToStruck2(void *o);
 void Char_StepSideDrop(DrawObjFull *o);
 void Actor_StepHitThenDieB(DrawObjFull *o);
-void Actor_StepKnockdownByHitter(DrawObjFull *o);
+void Char_StepKnockedDownByHitter(DrawObjFull *o);
 void Char_HurtStepToStruck(void *o);
 void Char_SaveStart(DrawObjFull *o);
 void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);

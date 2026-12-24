@@ -12,29 +12,29 @@ Built into NETHTTP.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 o
 
 | Function | What it does |
 |---|---|
-| `HttpTaskInitialize` | Clears the header lists and the first transfer slot, starts libhttp with the browser's allocator and loads the one CA certificate for libhttps |
-| `HttpTaskPull` | Hands out a free transfer slot (there is one), cleared and set to run the state table; 0 when none is free |
-| `HttpTaskPullCheck` | Returns 1 when a transfer slot is free |
-| `http_test_proc` | A transfer's `run`: calls the handler of its state |
-| `Http_StoreOptionResult` | Stores value at dst |
-| `func_00712A90` | Stores value at dst |
-| `is_sjis` | Sets and returns whether the first n bytes of the text contain a Shift-JIS lead byte (0x81-0x8D or 0x8F-0xA0) |
-| `http_test_09` | State 9: frees what the request made, the libhttp client and the URLs, and steps on |
-| `http_test_18` | State 18: has read_room_file_by_number fill the buffer for the number at url + 9, and steps on |
-| `http_test_10` | States 10 and 12: the transfer is over; turns the interface-problem checks back on |
-| `http_test_12` | Marks the HTTP task as in use (2) and turns on the network interface problem check |
-| `http_test_15` | States 15 and 17: the transfer is over |
-| `http_test_17` | Marks the request as used with value 2 |
-| `http_test_11` | State 11, after an error: releases as much as error_stage says was set up (each case falls into the next), turns libhttp's error into the number left in ... |
-| `http_test_00` | State 0: picks by the URL's scheme what to do: a file, one of the three pages built into memory, a request to the lobby server, or a request over the network |
-| `http_test_07` | State 7: closes the connection and goes by the status code: follows a redirection, asks for the user's name and password on 401 and 407, notes other errors, ... |
-| `http_test_08` | State 8: answers the server's or the proxy's authentication challenge (Basic or Digest) and sends the request again |
-| `http_test_03` | State 3: sets the request's options, step 0, and the Referer and no-cache headers, step 1 |
-| `http_test_13` | State 13: sends the request through the lobby server instead: the URL, or for a POST the URL and each form field encoded |
-| `http_test_14` | State 14: when the first word of D_0062EB70 is negative or the caller set abort, marks the request as failed (unk_D 2, error 0x11, nothing to release) and goes ... |
-| `func_00714A40` | Takes in a part of the lobby server's reply (the size is the rest of the announced length, 0x600 while more parts follow, and always leaves a byte for the ... |
-| `http_test_04` | State 4: opens the connection, step 0, and waits for libhttp to answer, step 1; steps 10 and 11 leave the error |
-| `http_test_05` | State 5: sends the request, step 0, and waits for libhttp to answer, step 1; steps 10 and 11 leave the error |
+| `HttpTaskInitialize` | Starts the browser's fetching when the browser opens: clears the header lists and the transfer slot, starts libhttp with the browser's own memory functions and ... |
+| `HttpTaskPull` | Hands out the free transfer slot, cleared and set to run the states from state 0 |
+| `HttpTaskPullCheck` | Says whether the transfer slot is free (1) or in use (0) |
+| `http_test_proc` | Runs a transfer for one frame: calls the handler of its state |
+| `Http_StoreOptionResult` | One of the two functions libhttp calls with an answer (set as option 0x17 in state 3): stores the answer (0 done, 1 waiting, -1 failed) in the given byte, the ... |
+| `func_00712A90` | The other function libhttp calls with an answer (option 0xA in state 3): stores the answer (0 done, 1 waiting, -1 failed) in the given byte, the transfer's ... |
+| `is_sjis` | Checks whether a page is already in Shift-JIS (the Japanese text form the game draws) rather than EUC (another form servers send): looks for a byte that starts ... |
+| `http_test_09` | State 9, after a page arrives: frees the password lists, the headers, the libhttp client and the parsed addresses, then goes to state 10 |
+| `http_test_18` | State 18: reads a room file named by its number (the address from its 10th character) into the page buffer, then goes on |
+| `http_test_10` | State 10: the transfer finished |
+| `http_test_12` | State 12: the transfer failed |
+| `http_test_15` | State 15: a transfer through the lobby server finished |
+| `http_test_17` | State 17: a transfer through the lobby server failed |
+| `http_test_11` | State 11, after an error: frees what the transfer had set up, as far as error_stage says it got (each stage runs on into the one below), turns libhttp's error ... |
+| `http_test_00` | State 0: picks where the page comes from by the start of its address (BsUrlSchemeGet): 1 a file on the disc, 4 one of the three pages kept in memory, 6 a room ... |
+| `http_test_07` | State 7, once the answer's head arrives: closes the connection and reads the status the server sent |
+| `http_test_08` | State 8: answers the server's or the proxy's password challenge, Basic (name and password as they are) or Digest (a scrambled proof), then goes back to state 3 ... |
+| `http_test_03` | State 3: sets the request up |
+| `http_test_13` | State 13: fetches the page through the lobby server instead: sends the address, or for a POST the address and each form field (split at '&'), scrambled with ... |
+| `http_test_14` | State 14: waits for the lobby server's answer |
+| `func_00714A40` | Takes in one part of the lobby server's answer to state 13 (the lobby client calls it as each part comes, lobby_client_cnet_small.c) |
+| `http_test_04` | State 4: opens the connection |
+| `http_test_05` | State 5: sends the request |
 
 ### [lb_dr2.c](lb_dr2.c)
 

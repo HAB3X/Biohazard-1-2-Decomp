@@ -12,7 +12,8 @@
 /* Moves unpacked bytes from the unpacker's window to the caller's output area, as many as fit, and adds them to the
    running checksum. The window is a ring, so the bytes may lie in two stretches: up to the window's end, then from its
    start.
-   In: `s`, the block reader; `z`, the stream; `r`, the result so far. Out: `r`, with "no progress" (-5) turned to 0
+   In: `s`, the unpacker's state (its window, and its read and write points in it); `z`, the stream record (the caller's
+   output area and counts); `r`, the result so far. Out: `r`, with "no progress" (-5) turned to 0
    when something was moved.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
@@ -22,12 +23,12 @@ int inflate_flush(inflate_blocks_statef *s, z_streamp z, int r) {
     Bytef *p;
     Bytef *q;
 
-    /* local copies of source and destination pointers */
     /* Step 1. The first stretch: from the read point to the write point, or to the window's end when the data wraps. */
     p = z->next_out;
     q = s->read;
 
-    /* compute number of bytes to copy as far as end of window */
+    /* How many: up to that point, but no more than the output area has room for. Moving any bytes clears "no
+       progress". */
     n = (uInt)((q <= s->write ? s->write : s->end) - q);
     if (n > z->avail_out) {
         n = z->avail_out;
@@ -36,30 +37,29 @@ int inflate_flush(inflate_blocks_statef *s, z_streamp z, int r) {
         r = Z_OK;
     }
 
-    /* update counters */
+    /* Count the bytes as given out. */
     z->avail_out -= n;
     z->total_out += n;
 
-    /* update check information */
+    /* Add them to the running checksum, when the stream keeps one. */
     if (s->checkfn != Z_NULL) {
         z->adler = s->check = (*s->checkfn)(s->check, q, n);
     }
 
-    /* copy as far as end of window */
+    /* Copy them. */
     zmemcpy(p, q, n);
     p += n;
     q += n;
 
-    /* see if more to copy at beginning of window */
     /* Step 2. At the window's end, wrap to its start and move the second stretch in the same way. */
     if (q == s->end) {
-        /* wrap pointers */
+        /* Back to the window's start; the write point too, when it sat at the end. */
         q = s->window;
         if (s->write == s->end) {
             s->write = s->window;
         }
 
-        /* compute bytes to copy */
+        /* How many: up to the write point, but no more than the output area has room for. */
         n = (uInt)(s->write - q);
         if (n > z->avail_out) {
             n = z->avail_out;
@@ -68,27 +68,25 @@ int inflate_flush(inflate_blocks_statef *s, z_streamp z, int r) {
             r = Z_OK;
         }
 
-        /* update counters */
+        /* Count the bytes as given out. */
         z->avail_out -= n;
         z->total_out += n;
 
-        /* update check information */
+        /* Add them to the running checksum, when the stream keeps one. */
         if (s->checkfn != Z_NULL) {
             z->adler = s->check = (*s->checkfn)(s->check, q, n);
         }
 
-        /* copy */
+        /* Copy them. */
         zmemcpy(p, q, n);
         p += n;
         q += n;
     }
 
-    /* update pointers */
     /* Step 3. Note how far the output and the read point have got. */
     z->next_out = p;
     s->read = q;
 
-    /* done */
     return r;
 }
 
@@ -117,8 +115,8 @@ uLong adler32(uLong adler, const Bytef *buf, uInt len) {
         return 1L;
     }
 
-    /* Add the bytes in runs short enough that the sums cannot overflow, 16 bytes at a time for speed, then bring both
-       sums back under 65,521. */
+    /* Add the bytes in runs short enough that the sums cannot grow past what a 32-bit number holds, 16 bytes at a
+       time for speed, then bring both sums back under 65,521. */
     while (len > 0) {
         k = len < NMAX ? len : NMAX;
         len -= k;

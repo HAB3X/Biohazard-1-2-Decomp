@@ -61,6 +61,6 @@ void Model_ClearSlotFlag(u8 k);
 Zone *Zone_CreateKind86(void *src, s32 b, s32 c);
 
 void ModelSlot_TurnYByFixedCurve(TurnTask *t);
-void StaticProp_InitZoneAndQueue(Thing *t);
+void Typewriter_Update(Thing *t);
 
 #endif

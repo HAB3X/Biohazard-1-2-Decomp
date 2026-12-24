@@ -11,7 +11,7 @@
 
 /* File 2 has this function at 0x688010. */
 #ifdef VERSION_F2
-#define Enemy_HasNoHealthAndSetFlagged Zombie_IsDeadAndFlaggedB
+#define Zombie_IsDeadToRespawn Zombie_IsDeadToRespawnB
 #endif
 
 
@@ -34,7 +34,7 @@ void Zombie_EnterDown(Thing *t) {
     }
     if (t->posture == 1) {
         if (t->hp <= 0) {
-            if (Enemy_HasNoHealthAndSetFlagged(t) != 0) {
+            if (Zombie_IsDeadToRespawn(t) != 0) {
                 t->act[1] = 0xB;
                 return;
             }
@@ -42,7 +42,7 @@ void Zombie_EnterDown(Thing *t) {
         t->act[1] = 2;
         return;
     }
-    if (t->hp <= 0 && gEnemySets[t->set].unk43[1] == 1) {
+    if (t->hp <= 0 && gEnemySets[t->set].respawn == 1) {
         t->act[1] = 0xA;
         return;
     }

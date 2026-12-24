@@ -700,7 +700,7 @@ extern void (*D_006D5CD0[])();
 extern void (*D_006D5DB0[])();
 extern void (*D_006D5E70[])();
 extern void (*D_006D5FF0[])();
-extern u32 gHitDefsThird[];
+extern u32 gSoundDefsThird[];
 extern u32 D_006D61E0[];
 extern void (*D_006D66F0[])();
 extern void (*D_006D67A0[])();

@@ -27,7 +27,7 @@
    The steps (o->act[1]) and the function for each:
         0 to 8, 0xB to 0xF, 0x40   func_00596850 (the common "is hit" step)
         9      Actor_StartDead             starts dying
-        0xA    Char_RestoreBaseMotion      back to its usual animation
+        0xA    Char_HealAndStand      back to its usual animation
         0x10, 0x11  Char_StepGetUp         gets up
         0x12   Char_StepFallAndKnockDown   falls and is knocked down
         0x13   Char_StepDoorHit            hit by a door
@@ -40,7 +40,7 @@
         0x45, 0x48  Actor_StepHitThenDie, Actor_StepHitThenDieB   hit, then dies
         0x46, 0x4A  the two "thrown forwards" steps
         0x47   Char_StepSideDrop           drops to the side
-        0x49   Actor_StepKnockdownByHitter knocked down by its attacker
+        0x49   Char_StepKnockedDownByHitter knocked down by its attacker
         any other number: the character is put back on its feet in the normal action
 
    Games: File 1 only.
@@ -90,7 +90,7 @@ void Char_RunActionThree(DrawObjFull *o) {
         Actor_StartDead(o);
         break;
     case 0xA:
-        Char_RestoreBaseMotion(o);
+        Char_HealAndStand(o);
         break;
     case 0xB:
         func_00596850(o);
@@ -153,7 +153,7 @@ void Char_RunActionThree(DrawObjFull *o) {
         Actor_StepHitThenDieB(o);
         break;
     case 0x49:
-        Actor_StepKnockdownByHitter(o);
+        Char_StepKnockedDownByHitter(o);
         break;
     case 0x4A:
         Char_HurtStepToStruck(o);

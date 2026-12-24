@@ -81,7 +81,7 @@ void Char_StepStruck(DrawObjFull *o) {
         } else {
             request_random_actor_sound_variant(o); /* one of two sounds, at random */
             /* the hit effect on a random part of the body */
-            emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
+            Effect_HitOnRandomBodyPart(o);
         }
         /* Who hit it: for a shot (hitter type 9), the one it has noted as its partner in this; otherwise from the hit
            record. */
@@ -327,7 +327,7 @@ void Char_StepBlownAway(DrawObjFull *o) {
         o->hitStrength = 2;
         request_random_actor_sound_variant(o); /* one of two sounds, at random */
         /* the hit effect on a random part of the body */
-        emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
+        Effect_HitOnRandomBodyPart(o);
         /* Who did it. */
         switch (o->hitterType) {
         case 9:

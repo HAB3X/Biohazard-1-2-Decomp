@@ -17,7 +17,7 @@ extern void (*D_00718320[])(Thing *, f32);
 extern s8 D_0023A828[8];        /* x offsets the hit marks take in turn */
 void Zombie_PlayMotionEvents(Thing *t, f32 speed);
 void GiantBee_PlayMotionEvents(Thing *t, f32 speed);
-void Sound_PlayMotionCrossings(Thing *t, f32 speed);
+void Caterpillar_PlayMotionEvents(Thing *t, f32 speed);
 void AlphaHunter_PlayMotionEvents(Thing *t, f32 speed);
 void GammaHunter_PlayMotionEvents(Thing *t, f32 speed);
 void Neptune_PlayMotionEvents(Thing *t, f32 speed);

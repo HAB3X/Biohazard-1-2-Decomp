@@ -28,11 +28,6 @@ char* strrchr(const char* s, int i) {
     return (char*)last;
 }
 
-
-/* merge_units: end func_00129C30 */
-
-/* merge_units: begin func_00129C80 */
-
 /* Finds the first place one text appears inside another (the C library's strstr). In: `searchee`, the text to look in;
    `lookfor`, the text to find. Out: that place, or 0 when it does not appear.
    Games: Both games.

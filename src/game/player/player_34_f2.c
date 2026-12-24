@@ -1682,7 +1682,7 @@ void Enemy_SlideToSavedPos20B(ActorF2 *a) {
 }
 
 /* Action handler of a fall: plays motions 0x11, 0x14 and 0x17 in turn and then goes to action 4, step 1 when its set's
-   byte 0x44 is 1 and step 0 otherwise.
+   respawn byte is 1 (it comes back) and step 0 otherwise.
    File 2 only. */
 void Enemy_ThreePartMotion(ActorF2 *a) {
     switch (a->act[2]) {
@@ -1704,7 +1704,7 @@ void Enemy_ThreePartMotion(ActorF2 *a) {
         break;
     case 3:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
-            if (gEnemySets[a->set].unk43[1] == 1) {
+            if (gEnemySets[a->set].respawn == 1) {
                 Enemy_EnterActionStep(a, 4, 1);
             } else {
                 Enemy_EnterActionStep(a, 4, 0);

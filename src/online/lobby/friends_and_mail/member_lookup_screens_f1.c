@@ -28,12 +28,12 @@ void RoomHeader_MakeWidgets(u8 *, s32);
 
 /* Opens the user search, the lobby screen for finding another player by their member ID. It clears the last search's
    answer, copies the saved friend list to a working copy, and puts up the four-entry menu. In: w, the front end's
-   work (gNetFront); step, the search's own state (step[0] its phase). Out: -1, still running.
+   work (gNetFront); m, the search's own state (m->screen its phase). Out: -1, still running.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-s32 init_member_lookup_modal(u8 *w, s8 *step) {
+s32 init_member_lookup_modal(u8 *w, NetFriendMenu *m) {
     /* Go on to phase 1, the menu. */
-    step[0]++;
+    m->screen++;
     /* Clear the last search's answer: the member's place and message (0x20A bytes from 0xFA8). */
     memset(w + 0xFA8, 0, 0x20A);
     /* Work on a copy of the saved friends (tmp_friend_data). */
@@ -41,7 +41,7 @@ s32 init_member_lookup_modal(u8 *w, s8 *step) {
     /* Remove the last screen's parts, then add the header and the menu. */
     clear_overlay_callback_pool();
     RoomHeader_MakeWidgets(w, 0);
-    spawn_menu_widgets_from_table(0x10, 0, (u8 *)step + 6, 4);
+    spawn_menu_widgets_from_table(0x10, 0, (u8 *)&m->cursor, 4);
     return -1;
 }
 
@@ -114,69 +114,68 @@ s32 UserSearch_RunMenu(u8 *w, NetFriendMenu *m) {
     return -1;
 }
 
-void init_saved_member_list(u8 *, s8 *);
-void navigate_saved_members(u8 *, s8 *);
-void apply_saved_member_selection(u8 *, s8 *);
+void init_saved_member_list(u8 *, NetFriendMenu *);
+void navigate_saved_members(u8 *, NetFriendMenu *);
+void apply_saved_member_selection(u8 *, NetFriendMenu *);
 
 /* Phase 2 of the user search: the list of saved members (friends). It runs the list's current step: 0 sets it up, 1
-   moves through it, 2 takes the member picked, 3 deletes one. In: w, the front end's work; step, the search's state
-   (step[1] the list's step). Out: -1, still running.
+   moves through it, 2 takes the member picked, 3 deletes one. In: w, the front end's work; m, the search's state
+   (m->step the list's step). Out: -1, still running.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-s32 dispatch_saved_member_list(u8 *w, s8 *step) {
-    switch (step[1]) {
+s32 dispatch_saved_member_list(u8 *w, NetFriendMenu *m) {
+    switch (m->step) {
     case 0:
-        init_saved_member_list(w, step);
+        init_saved_member_list(w, m);
         break;
     case 1:
-        navigate_saved_members(w, step);
+        navigate_saved_members(w, m);
         break;
     case 2:
-        apply_saved_member_selection(w, step);
+        apply_saved_member_selection(w, m);
         break;
     case 3:
-        SavedMembers_StepDelete(w, step);
+        SavedMembers_StepDelete(w, m);
         break;
     }
     return -1;
 }
 
 /* Sets up the saved member list: counts the saved names (up to 50), puts the cursor on the first, and builds the list
-   (none when no names are saved). In: w, the front end's work; step, the search's state.
+   (none when no names are saved). In: w, the front end's work; m, the search's state.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void init_saved_member_list(u8 *w, s8 *step) {
+void init_saved_member_list(u8 *w, NetFriendMenu *m) {
     /* Go on to step 1, moving through the list. */
-    step[1]++;
-    step[2] = 0;
-    /* step[5]: how many names are saved; step[6]: the cursor row; step[7]: the first row shown; step[8]: the choice in
-       the row's small menu. */
-    step[5] = count_nonempty_names((ObSlot30 *)tmp_friend_data, 0x32);
-    step[6] = 0;
-    step[7] = 0;
-    step[8] = 0;
+    m->step++;
+    m->sub = 0;
+    /* Count the saved names; cursor, first row shown and the row's small menu all at the top. */
+    m->rowCount = count_nonempty_names((ObSlot30 *)tmp_friend_data, 0x32);
+    m->cursor = 0;
+    m->row = 0;
+    m->choice = 0;
     /* Swap the screen's parts for the list's header and rows. */
     clear_overlay_callback_pool();
     RoomHeader_MakeWidgets(w, 1);
-    if (step[5] != 0) {
-        spawn_menu_widgets_from_table(0x11, 0, (u8 *)step + 8, step[5]);
+    if (m->rowCount != 0) {
+        spawn_menu_widgets_from_table(0x11, 0, (u8 *)&m->choice, m->rowCount);
     }
 }
 
-void init_member_id_keyboard(NetFrontWork *, s8 *);
-void MemberId_ReadKeyboard(NetFrontWork *, s8 *);
+void init_member_id_keyboard(NetFrontWork *, NetFriendMenu *);
+void MemberId_ReadKeyboard(NetFrontWork *, NetFriendMenu *);
 
 /* Phase 3 of the user search: typing a member ID on the on-screen keyboard. Step 0 opens the keyboard, step 1 reads it.
-   In: w, the front end's work; p, the search's state (p[1] the step). Out: -1, still running.
+   In: w, the front end's work; m, the search's state (m->step the step). Out: -1, still running.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-s32 dispatch_member_id_keyboard(void *w, s8 *p) {
-    switch (p[1]) {
+s32 dispatch_member_id_keyboard(void *w, NetFriendMenu *m) {
+    switch (m->step) {
     case 0:
-        init_member_id_keyboard(w, p);
+        init_member_id_keyboard(w, m);
         break;
     case 1:
-        MemberId_ReadKeyboard(w, p);
+        MemberId_ReadKeyboard(w, m);
         break;
     }
     return -1;
@@ -185,19 +184,19 @@ s32 dispatch_member_id_keyboard(void *w, s8 *p) {
 /* Opens the on-screen keyboard for a member ID of exactly 6 characters, typed into w->memberId.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void init_member_id_keyboard(NetFrontWork *w, s8 *step) {
-    step[1]++;
-    step[2] = 0;
+void init_member_id_keyboard(NetFrontWork *w, NetFriendMenu *m) {
+    m->step++;
+    m->sub = 0;
     SoftKeyboard_pos_set(76.0f, 0x118);
     SoftKeyboard_set(1, 6, 6, w->memberId);
 }
 
 /* Reads the member ID keyboard each frame. When the player confirms, it looks the ID up in the saved friends and copies
    that friend's comment beside it. Confirm or cancel then closes the keyboard and goes back to the menu. In: w, the
-   front end's work; step, the search's state.
+   front end's work; m, the search's state.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void MemberId_ReadKeyboard(NetFrontWork *w, s8 *step) {
+void MemberId_ReadKeyboard(NetFrontWork *w, NetFriendMenu *m) {
     s32 i;
     NetPadState *pad = &gNetPad;
     /* The keyboard's answer: 0 still typing, 1 confirmed, -1 cancelled. */
@@ -215,9 +214,9 @@ void MemberId_ReadKeyboard(NetFrontWork *w, s8 *step) {
         }
     case -1:
         /* Falls through from case 1: either way, back to the menu (phase 1) and close the keyboard. */
-        step[0] = 1;
-        step[1] = 0;
-        step[2] = 0;
+        m->screen = 1;
+        m->step = 0;
+        m->sub = 0;
         SoftKeyboard_exit();
         break;
     }
@@ -231,11 +230,11 @@ void MemberMenu_Return();
 
 /* Phase 4 of the user search: writing a message to the member. It runs the current step: 0 builds the menu, 1 the
    three-way choice (send, type the text, back), 2 types the text, 3 asks and sends, 4 goes back to the search menu. In:
-   w, the front end's work; p, the search's state (p[1] the step). Out: -1, still running.
+   w, the front end's work; m, the search's state (m->step the step). Out: -1, still running.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-s32 MessageEntry_Run(void *w, s8 *p) {
-    switch (p[1]) {
+s32 MessageEntry_Run(void *w, NetFriendMenu *m) {
+    switch (m->step) {
     case 0:
         MessageEntry_BuildMenu();
         break;
@@ -270,28 +269,28 @@ s8 get_member_lookup_async_result_byte();
 void UserSearch_SendMessage(NetFrontWork *);
 
 /* Asks "Send this message?" and, on yes, sends it. When the game runs it: every frame of the message screen's step 3.
-   In: w, the front end's work; p, the search's state (p[2] the step, p + 0x18 a frame counter). The yes/no cursor is
+   In: w, the front end's work; m, the search's state (m->sub the step, m->wait a frame counter). The yes/no cursor is
    w[0x43C] (1 no, 0 yes). Steps: 0 open the question; 1 wait 16 frames; 2 the player picks yes or no; 3 wait, close the
    question; 4 yes: show "Sending" (message 0x5C); no: back to the three-way choice; 5 send it; 6 wait for the server; 7
    failed: show the server's message; 8 done: show "Sent" (message 0x73); 9 close the box; 10 back to the three-way
    choice.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void MessageEntry_AskSend(s8 *w, s8 *p) {
-    switch (p[2]) {
+void MessageEntry_AskSend(s8 *w, NetFriendMenu *m) {
+    switch (m->sub) {
     case 0:
         /* Step 0: open the yes/no question (cursor on no) and wait 16 frames. */
-        p[2]++;
+        m->sub++;
         w[0x43C] = 1;
         w[0x43F] = 0;
-        *(s32 *)(p + 0x18) = 0x10;
+        m->wait = 0x10;
         create_modal_with_choice_cursor(-0x7A, w + 0x43C);
         break;
     case 1:
         /* Step 1: count down the wait. */
-        (*(s32 *)(p + 0x18))--;
-        if (*(s32 *)(p + 0x18) <= 0) {
-            p[2]++;
+        m->wait--;
+        if (m->wait <= 0) {
+            m->sub++;
         }
         break;
     case 2:
@@ -309,47 +308,47 @@ void MessageEntry_AskSend(s8 *w, s8 *p) {
             w[0x43C] = 1;
         } else if (input_confirm_pressed() != 0) {
             /* Confirm: flash the answer, wait 8 frames. */
-            p[2]++;
+            m->sub++;
             w[0x43F] = 1;
-            *(s32 *)(p + 0x18) = 8;
+            m->wait = 8;
             request_bank12_sound_by_event(1);
         } else if (input_cancel_pressed() != 0) {
             /* Cancel: back to the three-way choice and close the question. */
-            p[1] = 1;
-            p[2] = 0;
+            m->step = 1;
+            m->sub = 0;
             request_bank12_sound_by_event(2);
             request_modal_close_by_id_or_all_marker(0x4C);
         }
         break;
     case 3:
         /* Step 3: after the wait, close the question. */
-        (*(s32 *)(p + 0x18))--;
-        if (*(s32 *)(p + 0x18) < 0) {
-            p[2]++;
+        m->wait--;
+        if (m->wait < 0) {
+            m->sub++;
             w[0x43F] = 0;
-            *(s32 *)(p + 0x18) = 6;
+            m->wait = 6;
             request_modal_close_by_id_or_all_marker(0x4C);
         }
         break;
     case 4:
         /* Step 4: no goes back to the choice; yes shows "Sending" for 76 frames. */
-        (*(s32 *)(p + 0x18))--;
-        if (*(s32 *)(p + 0x18) < 0) {
+        m->wait--;
+        if (m->wait < 0) {
             if (w[0x43C] != 0) {
-                p[1] = 1;
-                p[2] = 0;
+                m->step = 1;
+                m->sub = 0;
             } else {
-                p[2] = 5;
-                *(s32 *)(p + 0x18) = 0x4C;
+                m->sub = 5;
+                m->wait = 0x4C;
                 create_predefined_modal_text_callback(0x5C);
             }
         }
         break;
     case 5:
         /* Step 5: send the message. */
-        (*(s32 *)(p + 0x18))--;
-        if (*(s32 *)(p + 0x18) <= 0) {
-            p[2]++;
+        m->wait--;
+        if (m->wait <= 0) {
+            m->sub++;
             UserSearch_SendMessage((NetFrontWork *)w);
         }
         break;
@@ -359,130 +358,127 @@ void MessageEntry_AskSend(s8 *w, s8 *p) {
         case 0:
             break;
         case 1:
-            p[2] = 7;
-            *(s32 *)(p + 0x18) = 6;
+            m->sub = 7;
+            m->wait = 6;
             request_modal_close_by_id_or_all_marker(0x4C);
             break;
         case 2:
-            p[2] = 8;
-            *(s32 *)(p + 0x18) = 6;
+            m->sub = 8;
+            m->wait = 6;
             request_modal_close_by_id_or_all_marker(0x4C);
             break;
         }
         break;
     case 7:
         /* Step 7: failed: show the server's message for 76 frames. */
-        (*(s32 *)(p + 0x18))--;
-        if (*(s32 *)(p + 0x18) <= 0) {
-            p[2] = 9;
-            *(s32 *)(p + 0x18) = 0x4C;
+        m->wait--;
+        if (m->wait <= 0) {
+            m->sub = 9;
+            m->wait = 0x4C;
             create_modal_for_tagged_text(0x14, w + 0x5C8);
         }
         break;
     case 8:
         /* Step 8: sent: show "Sent" for 76 frames. */
-        (*(s32 *)(p + 0x18))--;
-        if (*(s32 *)(p + 0x18) <= 0) {
-            p[2]++;
-            *(s32 *)(p + 0x18) = 0x4C;
+        m->wait--;
+        if (m->wait <= 0) {
+            m->sub++;
+            m->wait = 0x4C;
             create_predefined_modal_text_callback(0x73);
         }
         break;
     case 9:
         /* Step 9: close the box. */
-        (*(s32 *)(p + 0x18))--;
-        if (*(s32 *)(p + 0x18) <= 0) {
-            p[2]++;
-            *(s32 *)(p + 0x18) = 6;
+        m->wait--;
+        if (m->wait <= 0) {
+            m->sub++;
+            m->wait = 6;
             request_modal_close_by_id_or_all_marker(0x4C);
         }
         break;
     case 10:
         /* Step 10: back to the three-way choice. */
-        (*(s32 *)(p + 0x18))--;
-        if (*(s32 *)(p + 0x18) <= 0) {
-            p[1] = 1;
-            p[2] = 0;
+        m->wait--;
+        if (m->wait <= 0) {
+            m->step = 1;
+            m->sub = 0;
         }
         break;
     }
 }
 
 /* Goes back from the message screen to the user search's menu, with the cursor on its third entry (send a message). It
-   first closes the message screen's parts, then on the next frame builds the menu. In: w, the front end's work; step,
+   first closes the message screen's parts, then on the next frame builds the menu. In: w, the front end's work; m,
    the search's state.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void MemberMenu_Return(u8 *w, s8 *step) {
-    switch (step[2]) {
+void MemberMenu_Return(u8 *w, NetFriendMenu *m) {
+    switch (m->sub) {
     case 0:
         /* First frame: close the message screen's parts. */
-        step[2]++;
+        m->sub++;
         gNetMenuPartsClose[0] = 1;
         break;
     case 1:
         /* Next frame: back to phase 1 with the cursor on entry 2, and build the menu. */
         w[0x456] = 1;
-        step[0] = 1;
-        step[1] = 0;
-        step[2] = 0;
-        step[6] = 2;
-        spawn_menu_widgets_from_table(0x10, 0, (u8 *)step + 6, 4);
+        m->screen = 1;
+        m->step = 0;
+        m->sub = 0;
+        m->cursor = 2;
+        spawn_menu_widgets_from_table(0x10, 0, (u8 *)&m->cursor, 4);
         break;
     }
 }
 
-void MemberSearch_Start(u8 *, s8 *);
+void MemberSearch_Start(u8 *, NetFriendMenu *);
 void MemberSearch_StartJoin(s32, u8 *);
-void MemberSearch_WaitAnswer(u8 *, s8 *);
-void MemberSearch_ShowError(u8 *, s8 *);
+void MemberSearch_WaitAnswer(u8 *, NetFriendMenu *);
+void MemberSearch_ShowError(u8 *, NetFriendMenu *);
 
 /* Phase 5 of the user search: finding the member on the server. It runs the current step: 0 shows "Searching" and asks,
    1 waits for the answer, 2 found: goes on to the join, 3 not found: shows the error. In: w, the front end's work;
-   step, the search's state. Out: -1, still running.
+   m, the search's state. Out: -1, still running.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-s32 MemberSearch_Run(u8 *w, s8 *step) {
-    switch (step[1]) {
+s32 MemberSearch_Run(u8 *w, NetFriendMenu *m) {
+    switch (m->step) {
     case 0:
-        MemberSearch_Start(w, step);
+        MemberSearch_Start(w, m);
         break;
     case 1:
-        MemberSearch_WaitAnswer(w, step);
+        MemberSearch_WaitAnswer(w, m);
         break;
     case 2:
-        MemberSearch_StartJoin((s32)w, (u8 *)step);
+        MemberSearch_StartJoin((s32)w, (u8 *)m);
         break;
     case 3:
-        MemberSearch_ShowError(w, step);
+        MemberSearch_ShowError(w, m);
         break;
     }
     return -1;
 }
 
-typedef struct { s8 unk0; s8 unk1; s8 unk2; u8 unk3[0x15]; s32 unk18; } NetStep;
 void UserSearch_RequestMember(NetFrontWork *);
 
 /* Shows "Searching" (message 0x64) for 46 frames, then asks the server where the member is (UserSearch_RequestMember).
-   In: w, the front end's work; step, the search's state.
+   In: w, the front end's work; m, the search's state.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void MemberSearch_Start(u8 *w, s8 *step) {
-    NetStep *p = (NetStep *)step;
-
-    switch (p->unk2) {
+void MemberSearch_Start(u8 *w, NetFriendMenu *m) {
+        switch (m->sub) {
     case 0:
         /* Step 0: show "Searching" and start the 46-frame wait. */
-        p->unk2++;
-        p->unk18 = 0x2E;
+        m->sub++;
+        m->wait = 0x2E;
         create_predefined_modal_text_callback(0x64);
         break;
     case 1:
         /* Step 1: after the wait, send the search and go on to step 1 of the phase (wait for the answer). */
-        p->unk18--;
-        if (p->unk18 <= 0) {
-            p->unk1++;
-            p->unk2 = 0;
+        m->wait--;
+        if (m->wait <= 0) {
+            m->step++;
+            m->sub = 0;
             UserSearch_RequestMember((NetFrontWork *)w);
         }
         break;
@@ -490,26 +486,26 @@ void MemberSearch_Start(u8 *w, s8 *step) {
 }
 
 /* Waits for the search's answer. Not found: close the box, buzz (sound 5) and go to the error step. Found: close the
-   box, play sound 4 and go on to the join. In: w, the front end's work; p, the search's state.
+   box, play sound 4 and go on to the join. In: w, the front end's work; m, the search's state.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void MemberSearch_WaitAnswer(u8 *w, s8 *p) {
+void MemberSearch_WaitAnswer(u8 *w, NetFriendMenu *m) {
     switch ((s8)get_member_lookup_async_result_byte(0)) {
     case 0:
         break;
     case 1:
         /* Failed: the error step (3) after 6 frames. */
-        p[1] = 3;
-        p[2] = 0;
-        *(s32 *)(p + 0x18) = 6;
+        m->step = 3;
+        m->sub = 0;
+        m->wait = 6;
         request_modal_close_by_id_or_all_marker(0x4C);
         request_bank12_sound_by_event(5);
         break;
     case 2:
         /* Found: the join step (2) after 6 frames. */
-        p[1] = 2;
-        p[2] = 0;
-        *(s32 *)(p + 0x18) = 6;
+        m->step = 2;
+        m->sub = 0;
+        m->wait = 6;
         request_modal_close_by_id_or_all_marker(0x4C);
         request_bank12_sound_by_event(4);
         break;
@@ -527,33 +523,29 @@ void MemberSearch_StartJoin(s32 a0, u8 *o) {
     gNetMenuPartsClose[0] = 1;
 }
 
-typedef struct { s8 unk0; s8 unk1; s8 unk2; u8 unk3[0x15]; s32 unk18; } NetStepT;
-
 /* The member was not found: after the wait, shows the server's message for 76 frames, then goes back to the search
-   menu. In: w, the front end's work; step, the search's state.
+   menu. In: w, the front end's work; m, the search's state.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void MemberSearch_ShowError(u8 *w, s8 *step) {
-    NetStepT *p = (NetStepT *)step;
-
-    switch (p->unk2) {
+void MemberSearch_ShowError(u8 *w, NetFriendMenu *m) {
+        switch (m->sub) {
     case 0:
         /* Step 0: after the wait, show the server's message. */
-        p->unk18--;
-        if (p->unk18 <= 0) {
-            p->unk2++;
-            p->unk18 = 0x4C;
+        m->wait--;
+        if (m->wait <= 0) {
+            m->sub++;
+            m->wait = 0x4C;
             /* match: w is passed as a third argument, which create_modal_for_tagged_text does not read */
             create_modal_for_tagged_text(0x14, (s32)w + 0x5C8, w);
         }
         break;
     case 1:
         /* Step 1: after 76 frames, back to the menu (phase 1) and close the box. */
-        p->unk18--;
-        if (p->unk18 <= 0) {
-            p->unk0 = 1;
-            p->unk1 = 0;
-            p->unk2 = 0;
+        m->wait--;
+        if (m->wait <= 0) {
+            m->screen = 1;
+            m->step = 0;
+            m->sub = 0;
             request_modal_close_by_id_or_all_marker(0x4C);
         }
         break;
@@ -579,11 +571,11 @@ void validate_found_member_room(NetFrontWork *, RoomEnterStep *);
 
 /* Phase 6 of the user search: going to the member found. It runs the current step: 0 and 1 ask whether to follow the
    member, 2 shows "Entering", 3 sends the request, 4 waits for the answer, 5 shows a failure and 6 checks the room
-   before going in. In: w, the front end's work; p, the search's state (p[1] the step). Out: -1, still running.
+   before going in. In: w, the front end's work; m, the search's state (m->step the step). Out: -1, still running.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-s32 MemberJoin_Run(void *w, s8 *p) {
-    switch (p[1]) {
+s32 MemberJoin_Run(void *w, NetFriendMenu *m) {
+    switch (m->step) {
     case 0:
         MemberSearch_AskJoin();
         break;
@@ -603,7 +595,7 @@ s32 MemberJoin_Run(void *w, s8 *p) {
         show_join_failure();
         break;
     case 6:
-        validate_found_member_room((NetFrontWork *)w, (RoomEnterStep *)p);
+        validate_found_member_room((NetFrontWork *)w, (RoomEnterStep *)m);
         break;
     }
     return -1;
@@ -617,13 +609,13 @@ s32 MemberJoin_Run(void *w, s8 *p) {
 
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-static s32 MemberSearch_CanFollow(NetFrontWork *w, s8 *step) {
+static s32 MemberSearch_CanFollow(NetFrontWork *w, NetFriendMenu *m) {
     s32 r = 0;
     u16 level = w->foundLevel;
     s32 sub;
 
     /* Same level, level 2, and the place kind 3. */
-    if (ClassInfo_by39[0] == level && level == 2 && w->unkFAF == 3) {
+    if (ClassInfo_by39[0] == level && level == 2 && w->foundPlaceKind == 3) {
         /* An area, and not the one we are in already. */
         sub = w->foundArea;
         if (sub != 0 && ((u16)sub != gLobbyArea[0] || w->foundFloor != gLobbyFloor[0])) {
@@ -633,66 +625,66 @@ static s32 MemberSearch_CanFollow(NetFrontWork *w, s8 *step) {
     return r;
 }
 
-s32 MemberSearch_CanFollow(NetFrontWork *w, s8 *step);
+s32 MemberSearch_CanFollow(NetFrontWork *w, NetFriendMenu *m);
 
 /* Starts the join question ("Go to this member?"): two entries, cursor on the first. When we cannot follow the member
-   it builds the other menu (table 0x15) instead of the usual one (0x13). In: w, the front end's work; step, the
-   search's state.
+   it builds the other menu (table 0x15) instead of the usual one (0x13). In: w, the front end's work; m, the search's
+   state.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void MemberSearch_AskJoin(NetFrontWork *w, s8 *step) {
-    step[1]++;
-    step[2] = 0;
-    step[6] = 0;
-    step[0xC] = 1;
-    if (MemberSearch_CanFollow(w, step) == 0) {
-        spawn_menu_widgets_from_table(0x15, 1, (u8 *)step + 6, 2);
+void MemberSearch_AskJoin(NetFrontWork *w, NetFriendMenu *m) {
+    m->step++;
+    m->sub = 0;
+    m->cursor = 0;
+    m->unkC = 1;
+    if (MemberSearch_CanFollow(w, m) == 0) {
+        spawn_menu_widgets_from_table(0x15, 1, (u8 *)&m->cursor, 2);
     } else {
-        spawn_menu_widgets_from_table(0x13, 1, (u8 *)step + 6, 2);
+        spawn_menu_widgets_from_table(0x13, 1, (u8 *)&m->cursor, 2);
     }
 }
 
 /* The join question's two entries: follow the member, or not. Left and right move the cursor. Confirm on the first
    entry follows the member (or buzzes when we cannot); confirm on the second goes back through the failure step. Cancel
-   puts the cursor on the second entry. In: w, the front end's work; step, the search's state.
+   puts the cursor on the second entry. In: w, the front end's work; m, the search's state.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void MemberJoin_MoveCursor(NetFrontWork *w, s8 *step) {
+void MemberJoin_MoveCursor(NetFrontWork *w, NetFriendMenu *m) {
     /* Left and right move between the two entries (bits 0x80008 right, 0x40004 left). */
-    if (step[6] == 0) {
+    if (m->cursor == 0) {
         if (input_pressed(0x80008) != 0) {
-            step[6] = 1;
+            m->cursor = 1;
             request_bank12_sound_by_event(0);
         }
     } else {
         if (input_pressed(0x40004) != 0) {
-            step[6] = 0;
+            m->cursor = 0;
             request_bank12_sound_by_event(0);
         }
     }
     /* Confirm. */
     if (input_confirm_pressed() != 0) {
-        if (step[6] == 0) {
+        if (m->cursor == 0) {
             /* First entry: follow the member after 8 frames, or buzz when we cannot. */
-            if (MemberSearch_CanFollow(w, step) != 0) {
-                step[1]++;
-                step[2] = 0;
+            if (MemberSearch_CanFollow(w, m) != 0) {
+                m->step++;
+                m->sub = 0;
                 request_bank12_sound_by_event(1);
-                *(s32 *)(step + 0x18) = 8;
+                m->wait = 8;
             } else {
                 request_bank12_sound_by_event(5);
             }
         } else {
             /* Second entry: back out through the failure step's last part (step 5, sub-step 2). */
-            step[1] = 5;
-            step[2] = 2;
+            m->step = 5;
+            m->sub = 2;
             request_bank12_sound_by_event(1);
-            *(s32 *)(step + 0x18) = 8;
+            m->wait = 8;
         }
     } else if (input_cancel_pressed() != 0) {
         /* Cancel: move the cursor to the second entry. */
-        if (step[6] == 0) {
-            step[6] = 1;
+        if (m->cursor == 0) {
+            m->cursor = 1;
             request_bank12_sound_by_event(2);
         }
     }
@@ -700,7 +692,7 @@ void MemberJoin_MoveCursor(NetFrontWork *w, s8 *step) {
 
 typedef struct { u8 unk0; s8 unk1; u8 unk2; u8 pad3[0x15]; s32 unk18; } ObStepTimer;
 
-/* After the wait, shows "Entering" (message 0x34) for 46 frames and goes on to the request step. In: w, not read; p,
+/* After the wait, shows "Entering" (message 0x34) for 46 frames and goes on to the request step. In: w, not read; m,
    the search's state.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -731,22 +723,22 @@ void request_found_member_join(s32 a0, u8 *o) {
 }
 
 /* Waits for the server's answer to the enter request. Failed: close the box and go to the failure step. Done: go on to
-   the room check. In: w, not read; p, the search's state.
+   the room check. In: w, not read; m, the search's state.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void poll_member_room_join_async_result(u8 *w, s8 *p) {
+void poll_member_room_join_async_result(u8 *w, NetFriendMenu *m) {
     switch ((s8)get_member_lookup_async_result_byte(0)) {
     case 0:
         break;
     case 1:
-        p[1] = 5;
-        p[2] = 0;
-        *(s32 *)(p + 0x18) = 6;
+        m->step = 5;
+        m->sub = 0;
+        m->wait = 6;
         request_modal_close_by_id_or_all_marker(0x4C);
         break;
     case 2:
-        p[1] = 6;
-        p[2] = 0;
+        m->step = 6;
+        m->sub = 0;
         break;
     }
 }
@@ -798,15 +790,15 @@ void validate_found_member_room(NetFrontWork *w, RoomEnterStep *s) {
             w->unk49D = disc;
             break;
         }
-        /* D_003065A1 is 2 when the game runs installed on the hard disk. Bit 0x10000: the room bars that (0xA8); bit
-           0x20000: the room wants it (0xA6). */
+        /* gHardDiskState is 2 when the game runs installed on the hard disk. Bit 0x10000: the room bars that (0xA8);
+           bit 0x20000: the room wants it (0xA6). */
         if (attr & 0x10000) {
-            if (D_003065A1[0] == 2) {
+            if (gHardDiskState[0] == 2) {
                 s->step = 4;
                 s->msg = 0xA8;
                 break;
             }
-        } else if ((attr & 0x20000) && D_003065A1[0] != 2) {
+        } else if ((attr & 0x20000) && gHardDiskState[0] != 2) {
             s->step = 4;
             s->msg = 0xA6;
             break;
@@ -906,7 +898,7 @@ void MemberEnter_TakeAreaAnswer(NetResult res) {
     if (gNetFront[0] != 6 && (u8)gNetFrontAwaitedRequest[0] == 0x13) {
         gNetFrontAwaitedRequest[0] = 0;
         if (res.val == 0) {
-            D_0062F1D6[0] = 0;
+            gLobbyListOpen[0] = 0;
             D_0062EB02[0]++;
             ClassInfo_by39[0] = gMemberFoundLevel[0];
             gLobbyArea[0] = gMemberFoundArea[0];
@@ -990,8 +982,8 @@ void MemberSearch_TakeAnswer(NetResult res) {
         gNetFrontStep2[0] = 0;
         if (res.val == 0) {
             gMemberRequestResult[0] = 2;
-            /* The member's place goes to gNetFront.foundLevel, foundArea, foundFloor and unkFAF. */
-            cnLBS_Get_SerchUserPlace(gMemberFoundLevel, gMemberFoundArea, gMemberFoundFloor, D_0062F1DF);
+            /* The member's place goes to gNetFront.foundLevel, foundArea, foundFloor and foundPlaceKind. */
+            cnLBS_Get_SerchUserPlace(gMemberFoundLevel, gMemberFoundArea, gMemberFoundFloor, gMemberFoundPlaceKind);
             cnLBS_Get_SerchUserPlaceMessage(gMemberFoundMessage);
         } else {
             gMemberRequestResult[0] = 1;
@@ -1193,7 +1185,7 @@ void run_member_page(u8 *w) {
                 w[0x10] = 0;
                 w[0x11] = 0;
             } else {
-                /* Back to the floor list (step 4 when unkFA6 is set, else step 0). */
+                /* Back to the lobby list (step 4) when it was open, else to step 0. */
                 if (*(s8 *)(w + 0xFA6) != 0) {
                     w[0xE] = 4;
                 } else {
@@ -1209,56 +1201,56 @@ void run_member_page(u8 *w) {
 }
 
 /* Shows why the join failed: after the wait, the server's message for 136 frames, then back to the search menu with the
-   cursor on its fourth entry (find the member). In: screen, the front end's work; state, the search's state.
+   cursor on its fourth entry (find the member). In: screen, the front end's work; m, the search's state.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void show_join_failure(NetFrontWork *screen, s8 *state) {
-    switch (state[2]) {
+void show_join_failure(NetFrontWork *screen, NetFriendMenu *m) {
+    switch (m->sub) {
     case 0:
         /* Step 0: after the wait, show the server's message. */
-        (*(s32 *)(state + 0x18))--;
-        if (*(s32 *)(state + 0x18) <= 0) {
-            state[2]++;
-            *(s32 *)(state + 0x18) = 0x88;
+        m->wait--;
+        if (m->wait <= 0) {
+            m->sub++;
+            m->wait = 0x88;
             create_modal_for_tagged_text(0x14, screen->serverMessage);
         }
         break;
     case 1:
         /* Step 1: after 136 frames, close the box. */
-        (*(s32 *)(state + 0x18))--;
-        if (*(s32 *)(state + 0x18) <= 0) {
-            state[2] = 2;
+        m->wait--;
+        if (m->wait <= 0) {
+            m->sub = 2;
             request_modal_close_by_id_or_all_marker(0x4C);
         }
         break;
     case 2:
         /* Step 2: after a wait, close the join question's parts. */
-        (*(s32 *)(state + 0x18))--;
-        if (*(s32 *)(state + 0x18) <= 0) {
-            state[2]++;
+        m->wait--;
+        if (m->wait <= 0) {
+            m->sub++;
             gNetMenuPartsClose[0] = 1;
         }
         break;
     case 3:
         /* Step 3: back to the menu (phase 1) on entry 3. */
-        state[0] = 1;
-        state[1] = 0;
-        state[2] = 0;
-        state[6] = 3;
-        spawn_menu_widgets_from_table(0x10, 0, state + 6, 4);
+        m->screen = 1;
+        m->step = 0;
+        m->sub = 0;
+        m->cursor = 3;
+        spawn_menu_widgets_from_table(0x10, 0, &m->cursor, 4);
         break;
     }
 }
 
 /* The message screen's typing step: the on-screen keyboard for the message (up to 96 characters). Confirm or cancel
-   closes it and goes back to the three-way choice. In: screen, the front end's work; state, the search's state.
+   closes it and goes back to the three-way choice. In: screen, the front end's work; m, the search's state.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void MessageEntry_TypeText(NetFrontWork *screen, s8 *state) {
-    switch (state[2]) {
+void MessageEntry_TypeText(NetFrontWork *screen, NetFriendMenu *m) {
+    switch (m->sub) {
     case 0:
         /* Step 0: open the keyboard on the message. */
-        state[2]++;
+        m->sub++;
         SoftKeyboard_pos_set(76.0f, 0x118);
         SoftKeyboard_set(0, 0, 0x60, screen->messageText);
         break;
@@ -1269,8 +1261,8 @@ void MessageEntry_TypeText(NetFrontWork *screen, s8 *state) {
             break;
         case 1:
         case -1:
-            state[1] = 0;
-            state[2] = 0;
+            m->step = 0;
+            m->sub = 0;
             gNetMenuPartsClose[0] = 1;
             SoftKeyboard_exit();
             request_bank12_sound_by_event(1);
@@ -1319,77 +1311,77 @@ void RoomHeader_MakeWidgets(u8 *unused, int kind) {
 
 /* The saved member list's step 1: the cursor moves through the rows (7 on screen) and through the row's three-entry
    menu. Confirm takes the row after 8 frames; cancel goes back to the search menu. In: screen, the front end's work;
-   state, the search's state.
+   m, the search's state.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void navigate_saved_members(u8 *screen, s8 *state) {
+void navigate_saved_members(u8 *screen, NetFriendMenu *m) {
     /* With names saved: move the row cursor, and the choice in the row's menu. */
-    if (state[5] != 0) {
-        Menu_MoveListCursor(state + 7, state + 6, (u8)state[5], 7, 0);
-        cursor_nav_byte(state + 8, 1, 3);
+    if (m->rowCount != 0) {
+        Menu_MoveListCursor((s8 *)&m->row, &m->cursor, (u8)m->rowCount, 7, 0);
+        cursor_nav_byte(&m->choice, 1, 3);
     }
     /* Confirm: flash, wait 8 frames. */
-    if (state[5] != 0 && input_pressed(CTRL_CONFIRM) != 0) {
-        state[1]++;
-        state[2] = 0;
-        state[0xB] = 1;
-        *(s32 *)(state + 0x18) = 8;
+    if (m->rowCount != 0 && input_pressed(CTRL_CONFIRM) != 0) {
+        m->step++;
+        m->sub = 0;
+        m->unkB = 1;
+        m->wait = 8;
         request_bank12_sound_by_event(1);
     } else if (input_pressed(CTRL_MENU_CANCEL) != 0) {
         /* Cancel: back to the search menu (phase 1, cursor on entry 0). */
         request_bank12_sound_by_event(2);
-        state[0] = 1;
-        state[1] = 0;
-        state[2] = 0;
-        state[6] = 0;
+        m->screen = 1;
+        m->step = 0;
+        m->sub = 0;
+        m->cursor = 0;
         clear_overlay_callback_pool();
         RoomHeader_MakeWidgets(screen, 0);
-        spawn_menu_widgets_from_table(0x10, 0, state + 6, 4);
+        spawn_menu_widgets_from_table(0x10, 0, &m->cursor, 4);
     }
 }
 
 /* The message screen's three-way choice: send (entry 0), type the text (entry 1), or go back (entry 2). Confirm opens
-   the entry after a wait; cancel moves the cursor to "back". In: screen, the front end's work; state, the search's
+   the entry after a wait; cancel moves the cursor to "back". In: screen, the front end's work; m, the search's
    state.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void MessageEntry_Choose(u8 *screen, s8 *state) {
-    switch (state[2]) {
+void MessageEntry_Choose(u8 *screen, NetFriendMenu *m) {
+    switch (m->sub) {
     case 0:
         /* Sub-step 0: move the cursor; confirm flashes and waits 8 frames. */
-        cursor_nav_byte(state + 6, 2, 3);
+        cursor_nav_byte(&m->cursor, 2, 3);
         if (input_pressed(CTRL_CONFIRM) != 0) {
-            state[2]++;
-            state[0xB] = 1;
-            *(s32 *)(state + 0x18) = 8;
+            m->sub++;
+            m->unkB = 1;
+            m->wait = 8;
             request_bank12_sound_by_event(1);
         } else if (input_pressed(CTRL_MENU_CANCEL) != 0) {
             /* Cancel: the cursor to "back". */
-            if (state[6] != 2) {
+            if (m->cursor != 2) {
                 request_bank12_sound_by_event(2);
-                state[6] = 2;
+                m->cursor = 2;
             }
         }
         break;
     case 1:
         /* Sub-step 1: after the wait, open the entry: type (step 2), send (step 3), back (step 4). */
-        (*(s32 *)(state + 0x18))--;
-        if (*(s32 *)(state + 0x18) < 0) {
-            switch (state[6]) {
+        m->wait--;
+        if (m->wait < 0) {
+            switch (m->cursor) {
             case 1:
-                state[1] = 2;
-                state[2] = 0;
-                state[3] = 0;
+                m->step = 2;
+                m->sub = 0;
+                m->unk3 = 0;
                 break;
             case 0:
-                state[1] = 3;
-                state[2] = 0;
-                state[3] = 0;
+                m->step = 3;
+                m->sub = 0;
+                m->unk3 = 0;
                 break;
             case 2:
-                state[1] = 4;
-                state[2] = 0;
-                state[3] = 0;
+                m->step = 4;
+                m->sub = 0;
+                m->unk3 = 0;
                 break;
             }
         }
@@ -1399,38 +1391,38 @@ void MessageEntry_Choose(u8 *screen, s8 *state) {
 
 /* The saved member list's step 2: after the wait, does what the row's menu chose. Choice 0 takes that friend's ID and
    comment as the member to look up and goes back to the search menu. Choice 1 goes on to step 3 (delete the friend).
-   In: screen, the front end's work; state, the search's state.
+   In: screen, the front end's work; m, the search's state.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void apply_saved_member_selection(u8 *screen, s8 *state) {
-    (*(s32 *)(state + 0x18))--;
-    if (*(s32 *)(state + 0x18) < 0) {
-        switch (state[8]) {
+void apply_saved_member_selection(u8 *screen, NetFriendMenu *m) {
+    m->wait--;
+    if (m->wait < 0) {
+        switch (m->choice) {
         case 0:
             /* Choice 0: clear the ID, comment and message (0x9D bytes from 0xF09). */
             memset(screen + 0xF09, 0, 0x9D);
             /* Copy the friend's ID (8 bytes), then their comment (16 bytes); a friend's entry is 48 bytes. */
-            strncpy((char *)screen + 0xF0A, (char *)tmp_friend_data + (state[7] + state[6]) * 0x30, 8);
-            strncpy((char *)screen + 0xF12, (char *)tmp_friend_data + (state[7] + state[6]) * 0x30 + 8, 0x10);
-            state[0] = 1;
-            state[1] = 0;
-            state[2] = 0;
-            state[6] = 0;
+            strncpy((char *)screen + 0xF0A, (char *)tmp_friend_data + (m->row + m->cursor) * 0x30, 8);
+            strncpy((char *)screen + 0xF12, (char *)tmp_friend_data + (m->row + m->cursor) * 0x30 + 8, 0x10);
+            m->screen = 1;
+            m->step = 0;
+            m->sub = 0;
+            m->cursor = 0;
             clear_overlay_callback_pool();
             RoomHeader_MakeWidgets(screen, 0);
-            spawn_menu_widgets_from_table(0x10, 0, state + 6, 4);
+            spawn_menu_widgets_from_table(0x10, 0, &m->cursor, 4);
             break;
         case 1:
             /* Choice 1: delete the friend. */
-            state[1] = 3;
-            state[2] = 0;
-            state[3] = 0;
+            m->step = 3;
+            m->sub = 0;
+            m->unk3 = 0;
             break;
         }
     }
 }
 
-s32 dispatch_member_lookup_phases(s8 *, s8 *);
+s32 dispatch_member_lookup_phases(s8 *, NetFriendMenu *);
 
 /* Runs the user search each frame while it is open. The first frame clears its state; then its phases run until one
    answers -2 (the player backed out). It then goes back to the screen it was opened from: the room (screen 4), the room
@@ -1445,12 +1437,12 @@ void service_member_lookup_modal(u8 *o) {
         /* First frame: clear the search's 32-byte state and run phase 0. */
         w[0xE] = 1;
         memset(w + 0x8D0, 0, 0x20);
-        dispatch_member_lookup_phases(w, w + 0x8D0);
+        dispatch_member_lookup_phases(w, (NetFriendMenu *)(w + 0x8D0));
         break;
     case 1:
         /* Later frames: run the current phase. */
     case 2:
-        switch (dispatch_member_lookup_phases(w, w + 0x8D0)) {
+        switch (dispatch_member_lookup_phases(w, (NetFriendMenu *)(w + 0x8D0))) {
         case -2:
             w[1] = 0;
             /* Back to the room (screen 4), at its step 6. */
@@ -1469,7 +1461,7 @@ void service_member_lookup_modal(u8 *o) {
                 w[0x8D7] = w[0x448];
                 w[0x8D8] = 0;
             } else {
-                /* Back to the floor list (step 4 when unkFA6 is set, else step 0). */
+                /* Back to the lobby list (step 4) when it was open, else to step 0. */
                 if (w[0xFA6] != 0) {
                     w[0xE] = 4;
                 } else {
@@ -1487,35 +1479,35 @@ void service_member_lookup_modal(u8 *o) {
     }
 }
 
-s32 init_member_lookup_modal(u8 *w, s8 *step);
-s32 dispatch_saved_member_list(u8 *w, s8 *step);
-s32 dispatch_member_id_keyboard(void *w, s8 *p);
-s32 MessageEntry_Run(void *w, s8 *p);
-s32 MemberSearch_Run(u8 *w, s8 *step);
-s32 MemberJoin_Run(void *w, s8 *p);
+s32 init_member_lookup_modal(u8 *w, NetFriendMenu *m);
+s32 dispatch_saved_member_list(u8 *w, NetFriendMenu *m);
+s32 dispatch_member_id_keyboard(void *w, NetFriendMenu *m);
+s32 MessageEntry_Run(void *w, NetFriendMenu *m);
+s32 MemberSearch_Run(u8 *w, NetFriendMenu *m);
+s32 MemberJoin_Run(void *w, NetFriendMenu *m);
 s32 UserSearch_RunMenu();
 
-/* Runs the user search's current phase (state[0]): 0 set up, 1 the menu, 2 the saved member list, 3 the ID keyboard, 4
-   the message, 5 the search, 6 the join. In: screen, the front end's work; state, the search's state. Out: the phase's
+/* Runs the user search's current phase (m->screen): 0 set up, 1 the menu, 2 the saved member list, 3 the ID keyboard, 4
+   the message, 5 the search, 6 the join. In: screen, the front end's work; m, the search's state. Out: the phase's
    answer: -2 when the player backed out, else -1.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-s32 dispatch_member_lookup_phases(s8 *screen, s8 *state) {
-    switch (state[0]) {
+s32 dispatch_member_lookup_phases(s8 *screen, NetFriendMenu *m) {
+    switch (m->screen) {
     case 0:
-        return init_member_lookup_modal((u8 *)screen, state);
+        return init_member_lookup_modal((u8 *)screen, m);
     case 1:
-        return UserSearch_RunMenu(screen, state);
+        return UserSearch_RunMenu(screen, m);
     case 2:
-        return dispatch_saved_member_list((u8 *)screen, state);
+        return dispatch_saved_member_list((u8 *)screen, m);
     case 3:
-        return dispatch_member_id_keyboard(screen, state);
+        return dispatch_member_id_keyboard(screen, m);
     case 4:
-        return MessageEntry_Run(screen, state);
+        return MessageEntry_Run(screen, m);
     case 5:
-        return MemberSearch_Run((u8 *)screen, state);
+        return MemberSearch_Run((u8 *)screen, m);
     case 6:
-        return MemberJoin_Run(screen, state);
+        return MemberJoin_Run(screen, m);
     }
     return -1;
 }

@@ -1050,8 +1050,8 @@ void step_options_menu(DemoTask *w, u16 pressed, u16 held);
 
 /* Main menu entry 4, the options screen, once a frame. On its first frame it sets its work up: a copy of the options,
    three title pictures, and the list's length (6 lines, or 7 with the hard disk line when the game is installed,
-   D_003065A1 2 or more). Then it runs the list and its sub-screens. On leaving, when something changed, it saves the
-   options to the memory card first, then returns to the main menu.
+   gHardDiskState 2 or more). Then it runs the list and its sub-screens. On leaving, when something changed, it saves
+   the options to the memory card first, then returns to the main menu.
    Games: File 1 only.
    Versions: Japanese. */
 void Options_RunScreen(DemoTask *w) {
@@ -1072,7 +1072,7 @@ void Options_RunScreen(DemoTask *w) {
         OPT->unk20 = w->tex[3];
         if (disabled_feature_query_zero(0x52) != 0) {
             OPT->itemCount = 6;
-        } else if (D_003065A1[0] >= 2) {
+        } else if (gHardDiskState[0] >= 2) {
             OPT->itemCount = 7;
             OPT->extended = 1;
         } else {

@@ -186,7 +186,7 @@ void AlphaHunter_KnockedDown(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            if (gEnemySets[t->set].unk43[1] == 1) {
+            if (gEnemySets[t->set].respawn == 1) {
                 AlphaHunter_ChangeAction(t, 4, 4);
             } else {
                 AlphaHunter_ChangeAction(t, 4, 2);
@@ -238,7 +238,7 @@ void AlphaHunter_StartDown(Thing *t) {
     t->act[3] = 0;
     if (t->posture == 1) {
         if (t->hp <= 0) {
-            if (gEnemySets[t->set].unk43[1] == 1) {
+            if (gEnemySets[t->set].respawn == 1) {
                 t->act[1] = 4;
             } else {
                 t->act[1] = 2;
@@ -248,7 +248,7 @@ void AlphaHunter_StartDown(Thing *t) {
         }
     } else {
         if (t->hp <= 0) {
-            if (gEnemySets[t->set].unk43[1] == 1) {
+            if (gEnemySets[t->set].respawn == 1) {
                 t->act[1] = 4;
             } else {
                 t->act[1] = 0;

@@ -13,7 +13,8 @@ extern u8 gRoomAssetBank;
 extern s32 D_0024B544;
 extern s32 D_00281DC0[];
 extern u8 D_002F88B6[];
-extern u8 D_003065A1[];
+extern u8 gHardDiskState[]; /* not 0: a hard disk is there (the title menu adds its install entry); 2: the game
+                               runs installed on it */
 extern s8 gOptionsUseArchives[];
 extern u8 D_00306659[];
 extern u8 D_00308075[];

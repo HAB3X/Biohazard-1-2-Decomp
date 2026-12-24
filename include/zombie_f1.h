@@ -78,7 +78,7 @@ void Enemy_EnterAction(
     Thing *t, s32 act, s32 step);
 s32 Zombie_ChooseActionByTargetHeight(Thing *t);
 void Zombie_ChooseGoToTargetStep(Thing *t);
-s32 Enemy_HasNoHealthAndSetFlagged(Thing *t);
+s32 Zombie_IsDeadToRespawn(Thing *t);
 s32 Zombie_CanChaseTarget(Thing *t);
 void Actor_RotateVector(Thing *t, f32 *in, f32 *out);
 s32 Enemy_TakeTouchedAsTarget(Thing *t);
