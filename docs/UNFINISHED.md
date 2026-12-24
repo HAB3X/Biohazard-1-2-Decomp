@@ -1,6 +1,6 @@
 # What is left to do
 
-**1,434 functions are unfinished: 379 in File 1 and 1,055 in File 2.** 291 of them have C to start from: a draft, or the other game's version. A function both games use counts once for each.
+**1,430 functions are unfinished: 377 in File 1 and 1,053 in File 2.** 287 of them have C to start from: a draft, or the other game's version. A function both games use counts once for each.
 
 **The game's own code is open to everyone.** Pick anything below, open an issue that names it so that nobody does it
 twice, and follow [Decompiling a function](DECOMPILING.md).
@@ -17,11 +17,11 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Program | Left in File 1 | Left in File 2 |
 |---|---|---|
 | GAME.BIN (`game`) | 361 of 4,558 | 1,034 of 5,253 |
-| the main executable (`main`) | 8 of 5,171 | 7 of 5,264 |
+| the main executable (`main`) | 7 of 5,171 | 7 of 5,264 |
 | NETWK.BIN (`netwk`) | 0 of 2,385 | 0 of 2,395 |
 | DEMO.BIN (`demo`) | 2 of 171 | 5 of 311 |
 | SINGLE.BIN (`single`) | 2 of 328 | 2 of 347 |
-| SUBMAIN.BIN (`submain`) | 5 of 189 | 6 of 190 |
+| SUBMAIN.BIN (`submain`) | 4 of 189 | 4 of 190 |
 | NETAQ.BIN (`netaq`) | 0 of 67 | 0 of 71 |
 | NETHTTP.BIN (`nethttp`) | 1 of 1,551 | 1 of 1,551 |
 | NETDNAS.BIN (`netdnas`) | 0 of 28 | 0 of 32 |
@@ -46,24 +46,24 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Game: sound | 0 | [15](unfinished/file2.md#game-sound) | 0 | 42 | 60% |
 | Game: talk | [2](unfinished/file1.md#game-talk) | [10](unfinished/file2.md#game-talk) | 4 | 148 | 48% |
 | Game: weapons | 0 | [3](unfinished/file2.md#game-weapons) | 0 | 20 | 10% |
-| Engine: drawing | [3](unfinished/file1.md#engine-drawing) | [3](unfinished/file2.md#engine-drawing) | 6 | 182 | 70% |
+| Engine: drawing | [2](unfinished/file1.md#engine-drawing) | [2](unfinished/file2.md#engine-drawing) | 4 | 183 | 70% |
 | Engine: models and animation | [1](unfinished/file1.md#engine-models-and-animation) | [1](unfinished/file2.md#engine-models-and-animation) | 2 | 289 | 71% |
 | Engine: movies | [1](unfinished/file1.md#engine-movies) | [1](unfinished/file2.md#engine-movies) | 2 | 51 | 35% |
 | Engine: not sorted yet | 0 | [2](unfinished/file2.md#engine-not-sorted-yet) | 2 | 196 | 41% |
 | Engine: starting up | [1](unfinished/file1.md#engine-starting-up) | 0 | 1 | 331 | 54% |
-| Menus: character select | [1](unfinished/file1.md#menus-character-select) | [1](unfinished/file2.md#menus-character-select) | 2 | 26 | 15% |
+| Menus: character select | [1](unfinished/file1.md#menus-character-select) | 0 | 1 | 26 | 15% |
 | Menus: collection | [1](unfinished/file1.md#menus-collection) | [5](unfinished/file2.md#menus-collection) | 6 | 276 | 32% |
 | Menus: in game | 0 | [4](unfinished/file2.md#menus-in-game) | 0 | 5 | 0% |
 | Menus: inventory map and files | [29](unfinished/file1.md#menus-inventory-map-and-files) | [49](unfinished/file2.md#menus-inventory-map-and-files) | 25 | 219 | 34% |
 | Menus: title screen | [1](unfinished/file1.md#menus-title-screen) | 0 | 1 | 188 | 48% |
 | Online: game session, keeping players in step | [2](unfinished/file1.md#online-game-session-keeping-players-in-step) | [12](unfinished/file2.md#online-game-session-keeping-players-in-step) | 2 | 53 | 28% |
 
-Another 13 are in library code by Sony, CRI and others, at the end of each game's page: [File 1](unfinished/file1.md), [File 2](unfinished/file2.md). They matter less. Nobody needs them
+Another 12 are in library code by Sony, CRI and others, at the end of each game's page: [File 1](unfinished/file1.md), [File 2](unfinished/file2.md). They matter less. Nobody needs them
 to understand the game.
 
 A shared function that both games build counts once under *Finished C*.
 
-Over the whole game: 6,199 of the games' own 12,222 finished functions are readable (50.7%).
+Over the whole game: 6,199 of the games' own 12,223 finished functions are readable (50.7%).
 
 To search this list on your own computer, without a disc: `python3 -I tools/todo.py enemies`.
 

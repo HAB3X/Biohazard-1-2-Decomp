@@ -6,7 +6,7 @@
    Everything else of the file is a
    declaration here. */
 #define sceMc2ChangeThreadPriority set_libmc2_worker_thread_priority_and_discard_kernel_status
-extern int D_0025BF20;
+extern int Mc2ThreadInfo;
 extern void ChangeThreadPriority(int h, int n);
 
 /* Changes the priority of the library's worker thread. */
@@ -14,6 +14,6 @@ extern void ChangeThreadPriority(int h, int n);
 int sceMc2ChangeThreadPriority(int n) {
     if (n <= 0)
         return 0x81010016;
-    ChangeThreadPriority(D_0025BF20, n);
+    ChangeThreadPriority(Mc2ThreadInfo, n);
     return 0;
 }

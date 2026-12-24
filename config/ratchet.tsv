@@ -192,7 +192,7 @@ src/game/talk/speech	0	0	0	8	101	65	0	0	0	5	0	1	0	0	22	0	0	0	3	0
 src/game/talk/speech:f1	0	0	0	8	1	16	0	0	0	1	1	0	0	0	12	7	0	0	3	0
 src/game/talk/speech:f2	0	0	0	10	45	33	0	0	0	3	1	0	0	0	23	2	0	0	1	0
 src/game/weapons	2	0	0	0	109	49	0	0	0	5	0	0	0	0	17	1	0	0	0	0
-src/menus/character_select	0	0	0	9	521	110	0	0	0	2	0	0	0	0	32	0	0	0	0	0
+src/menus/character_select	0	0	0	9	520	107	0	0	0	2	0	0	0	0	32	0	0	0	0	0
 src/menus/collection:f1	0	0	0	0	95	359	0	0	0	3	0	0	0	0	33	0	0	0	0	0
 src/menus/collection:f2	0	0	0	32	457	690	0	0	0	47	0	0	0	0	96	0	0	0	0	0
 src/menus/in_game	0	0	0	0	0	7	0	0	0	0	0	0	0	0	1	0	0	0	0	0
