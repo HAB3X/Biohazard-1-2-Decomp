@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxac3.c */
 /* CRI ADX decoder: the AC-3 part.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxac3.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define adxb_ac3_execfn ac3execfunc
 #include "cri/adxb_ob.h" /* Outbreak's layout */
@@ -12,7 +13,7 @@ extern void (*adxb_ac3_execfn)(AdxbObj *adxb);
 
 /* Does one round of unpacking Dolby Digital sound, through the registered AC-3 function, when this unpacker has an
    AC-3 part.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in ADXB_ExecOneAc3_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxac3.c ADXB_ExecOneAc3
 void ADXB_ExecOneAc3(AdxbObj *adxb) {
@@ -24,7 +25,7 @@ void ADXB_ExecOneAc3(AdxbObj *adxb) {
 /* Sets a sound unpacker up for Dolby Digital (AC-3) sound, which has no header of CRI's to read: 16-bit sound at
    48,000 values a second, with no known length. (The "unpacker", ADXB, is the part of CRI's sound library that turns
    packed sound data into plain sound values.) Out: 1, or 0 when this unpacker has no AC-3 part.
-   Games: Both games.
+   Games: Both games; File 1 also has its own copy in ADXB_DecodeHeaderAc3_f1.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxac3.c ADXB_DecodeHeaderAc3
 int ADXB_DecodeHeaderAc3(AdxbObj *adxb, unsigned char *hdr, int size) {

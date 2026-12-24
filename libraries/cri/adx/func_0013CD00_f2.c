@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > adx > func_0013CD00_f2.c */
 /* CRI LSC stream lists: the server.
    From a matched decomp.me scratch (decomp.me/scratch/PEp1M).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 typedef char Sint8;

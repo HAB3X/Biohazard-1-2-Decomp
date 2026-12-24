@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_keyinfo.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_keyinfo.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_keyinfo.c
@@ -14,7 +15,7 @@
 #include "rcom/bsafe.h"
 #include "rcom/bsafe_kitype.h"
 
-/* Adds the first info to a key object; BE_KEY_ALREADY_SET when it has one.
+/* Stores a key in a key record that has none yet. Out: 0, or an error when it already has one.
    Games: File 2 only.
    Versions: Japanese. */
 int B_KeySetInfo(BsafeKeyObj *key, B_KeyInfoType *infoType, void *info)
@@ -26,7 +27,8 @@ int B_KeySetInfo(BsafeKeyObj *key, B_KeyInfoType *infoType, void *info)
     return (*infoType->AddInfo)(key, info);
 }
 
-/* Returns the key's info of a type: from the cache, or made by the type's MakeInfo and then cached.
+/* Gives a key record's key in one form: from what is stored, or converted on request and then kept. Out: 0, or an
+   error when no key is set.
    Games: File 2 only.
    Versions: Japanese. */
 int B_KeyGetInfo(BsafeKeyObj *key, void **info, B_KeyInfoType *infoType)
@@ -45,7 +47,7 @@ int B_KeyGetInfo(BsafeKeyObj *key, void **info, B_KeyInfoType *infoType)
     return B_InfoCacheAddInfo(&key->cache, infoType, *info);
 }
 
-/* Stores {data, len} in the key's cache as a generic item (KITItem); the data is not copied.
+/* Stores a key given as plain bytes and a length in a key record. The bytes are not copied.
    Games: File 2 only.
    Versions: Japanese. */
 int B_KeyAddItemInfo(BsafeKeyObj *key, unsigned char *data, unsigned int len)
@@ -59,7 +61,7 @@ int B_KeyAddItemInfo(BsafeKeyObj *key, unsigned char *data, unsigned int len)
     return B_InfoCacheAddInfo(&key->cache, &KITItem, item);
 }
 
-/* Returns the number of significant bits of a big-endian integer of len bytes; 0 when every byte is zero.
+/* Counts the bits a number really uses, for a number stored highest byte first; 0 for a number that is all zeros.
    Games: File 2 only.
    Versions: Japanese. */
 int B_IntegerBits(const unsigned char *data, unsigned int len)

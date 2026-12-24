@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "cri/common_11.h"
@@ -166,7 +167,7 @@ extern char D_0021E868[];
 /* Moves a disc file's read position, counted in 2,048-byte blocks. In: `handl`, the file; `offset`; `whence`, what the
    offset counts from: 0 the start, 1 the present position, 2 the end. Out: the new position, kept within the file; 0
    without a record (reported).
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in func_001398F0_f2.c.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvCiSeek
 Sint32 dvCiSeek(DVG_CI handl, Sint32 offset, Sint32 whence)  {
@@ -191,7 +192,7 @@ Sint32 dvCiSeek(DVG_CI handl, Sint32 offset, Sint32 whence)  {
 extern char D_0021E868[];
 
 /* Gives a disc file's read position in blocks; 0 without a record (reported).
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in func_00139988_f2.c.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvCiTell
 Sint32 dvCiTell(DVG_CI handl)  {

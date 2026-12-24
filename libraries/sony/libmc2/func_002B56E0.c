@@ -4,7 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 #define func_002BC7E8 signal_shared_libmc2_work_dispatch_semaphore_candidate
 void Libc_Strcpy__as_strcpy(char *, char *) __asm__("strcpy");
 typedef struct { int a; int op; int x8; volatile int xC; volatile int x10; int x14; int x18; char p[0x400]; char name[0x80]; char name2[0x80]; } RQ;
@@ -20,7 +22,7 @@ extern void Libc_Strcpy__as_strcpy(char *, char *);
    In: `a`, the connection; `name`, the folder or a pattern; `c`, where the list goes; `d`, which entry to start at;
    `e`, the most entries; `f`, where to put how many were found. Out: 0 when started. 0x81018001, 0x81018002,
    0x81010010 as sceMc2GetInfoAsync. 0x8101005B when the name is 128 characters or more.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in run6_lib_mc2_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B56E0.c sceMc2GetDirAsync
 int sceMc2GetDirAsync(int a, char *name, int c, int d, int e, int f) {

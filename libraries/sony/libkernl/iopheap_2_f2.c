@@ -3,6 +3,7 @@
 /* Sony's kernel library (libkernl): the memory of the sound processor.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission):
    src/sony/libkernl/iopheap.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "sdk/sif.h"
 #define IH_QUERY_MEM_SIZE 5

@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > sony > libmc2 > func_002B5F48.c */
 /* main: Sony and C runtime library code (lib).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "libgcc/types_7.h"
 
@@ -9,7 +10,7 @@ extern int sceMc2Sync2(int, int, int);
 /* Checks, without waiting, whether the card job that was started has finished. The game calls it every frame while a
    save or load runs, so the screen keeps moving. In: where to put the job's number and its result. Out: 1 finished, 0
    still running, -1 no job.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in libmc2_own_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5F48.c sceMc2CheckAsync
 int sceMc2CheckAsync(int a0, int a1) {

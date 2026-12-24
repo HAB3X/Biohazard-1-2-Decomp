@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > rcom_extra_plain_f2.c */
 /* insdnas: functions of the RSA RCOM library that the library list does not link. The bodies are the library's own;
    the #defines below stand for this overlay's names.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #define AHChooseEncryptEncryptFinal func_006B3A38
@@ -98,6 +99,9 @@ int ber_time_apply_offset(BerTime *t);
 /* The tag KeyWrapCheck checks in a key object. */
 extern void *bsafe_key_bsafeKeyObjTag;
 
+/* Starts an RSA scrambler for scrambling with a key. The chosen implementation may bring its own filling function.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 AH_RSAEncryptionEncryptInit
 int AH_RSAEncryptionEncryptInit(AH_RSAEncryption *this_, void *key, void *chooser, void *surrender)
 {
@@ -114,6 +118,10 @@ int AH_RSAEncryptionEncryptInit(AH_RSAEncryption *this_, void *key, void *choose
     return AH_RSAEncryptionInitCommon(this_, 1);
 }
 
+/* Starts an RSA scrambler for unscrambling with a key. The chosen implementation may bring its own function for
+   taking the filling off.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 AH_RSAEncryptionDecryptInit
 int AH_RSAEncryptionDecryptInit(AH_RSAEncryption *this_, void *key, void *chooser, void *surrender)
 {
@@ -130,6 +138,10 @@ int AH_RSAEncryptionDecryptInit(AH_RSAEncryption *this_, void *key, void *choose
     return AH_RSAEncryptionInitCommon(this_, 0);
 }
 
+/* Finishes RSA scrambling: fills the collected data out to a full block and scrambles it as one. Out: 0, or an
+   error.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 AH_RSAEncryptionEncryptFinal
 int AH_RSAEncryptionEncryptFinal(AH_RSAEncryption *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
                                     void *randomAlg, void *surrender)
@@ -154,12 +166,13 @@ int AH_RSAEncryptionEncryptFinal(AH_RSAEncryption *this_, void *output, unsigned
 }
 
 // src: OPENBN ref/rcom-1.1.0 AlgaChoiceChoose
-/* Walks the list of candidates: for each one that matches in (tag, mode) it fetches the key info,
- * if any, and tries slot->instantiate. On the first success it installs the methods of the entry in
- * the slot and returns 0. BE_ALLOC, BE_HARDWARE and BE_CANCEL are fatal; any other error is kept and the walk goes on.
- * BE_METHOD_NOT_IN_CHOOSER: no candidate was tried.
+/* Picks the implementation an algorithm will use. It goes through the list of candidates the caller allows; for each
+   one that fits the algorithm and the direction (scramble or unscramble) it fetches the key in the form that
+   candidate wants and tries to start it. The first that starts is installed. Out: 0, or the last error when none
+   fits.
    Games: File 2 only.
    Versions: Japanese. */
+// src: OPENBN ref/rcom-1.1.0 AlgaChoiceChoose
 int AlgaChoiceChoose(void *this_, void *methodsSlot, int mode, void *key, int initArg,
                      AlgaEntry **chooser, void *surrender)
 {
@@ -197,6 +210,9 @@ int AlgaChoiceChoose(void *this_, void *methodsSlot, int mode, void *key, int in
     return status;
 }
 
+/* Frees an algorithm record and sets the caller's pointer to nothing. A record that is not valid is left alone.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 B_DestroyAlgorithmObject
 void B_DestroyAlgorithmObject(BsafeAlgorithmObj **pObj)
 {
@@ -212,6 +228,10 @@ void B_DestroyAlgorithmObject(BsafeAlgorithmObj **pObj)
     *pObj = 0;
 }
 
+/* Gives an algorithm record its algorithm and settings, named by a descriptor function. Out: 0, or an error for an
+   invalid record or descriptor.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 B_SetAlgorithmInfo
 int B_SetAlgorithmInfo(BsafeAlgorithmObj *obj, BsafeInfoChooser infoType, void *info)
 {
@@ -224,6 +244,9 @@ int B_SetAlgorithmInfo(BsafeAlgorithmObj *obj, BsafeInfoChooser infoType, void *
     return B_AlgorithmSetInfo(obj, typeId, info);
 }
 
+/* Gives back an algorithm record's settings in the form a descriptor names. Out: 0, or an error.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 B_GetAlgorithmInfo
 int B_GetAlgorithmInfo(void *info, BsafeAlgorithmObj *obj, BsafeInfoChooser infoType)
 {
@@ -237,7 +260,7 @@ int B_GetAlgorithmInfo(void *info, BsafeAlgorithmObj *obj, BsafeInfoChooser info
 }
 
 // src: OPENBN ref/rcom-1.1.0 ASN_GetSubTemplate
-/* Finds the first top-level entry of the template whose tag is `tag`; *out gets the entry or 0.
+/* Finds the first top-level entry of a template with a given kind number; gives the entry, or nothing.
    Games: File 2 only.
    Versions: Japanese. */
 void ASN_GetSubTemplate(AsnTemplateEntry *tmpl, int tag, AsnTemplateEntry **out)
@@ -261,8 +284,7 @@ notfound:
 }
 
 // src: OPENBN ref/rcom-1.1.0 DEREncodeItem
-/* DEREncode*: the encoding side. Each takes (ctx, tag, tagBytes, value) and hands the contents to
- * ASN_AddElement.
+/* Packs a value given as plain bytes. Nothing is written when no value is given.
    Games: File 2 only.
    Versions: Japanese. */
 int DEREncodeItem(void *ctx, unsigned int tag, unsigned char *tagBytes, ITEM *in)
@@ -272,6 +294,9 @@ int DEREncodeItem(void *ctx, unsigned int tag, unsigned char *tagBytes, ITEM *in
     return ASN_AddElement(ctx, tag, tagBytes, in->data, in->len);
 }
 
+/* Reads a packed whole number that fits in 32 bits. Out: 0, or an error.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 BERDecodeUint
 int BERDecodeUint(BER_ELEMENT *item, unsigned int *out)
 {
@@ -291,6 +316,9 @@ int BERDecodeUint(BER_ELEMENT *item, unsigned int *out)
     return 0;
 }
 
+/* Packs a 32-bit number as a whole number. Nothing is written when no value is given.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeUint
 int DEREncodeUint(void *ctx, unsigned int tag, unsigned char *tagBytes, unsigned int *v)
 {
@@ -308,12 +336,18 @@ int DEREncodeUint(void *ctx, unsigned int tag, unsigned char *tagBytes, unsigned
     return DEREncodeUnsignedInt(ctx, tag, tagBytes, &octets);
 }
 
+/* Reads a packed date and time in the short form with a two-digit year, as used in certificates.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 BERDecodeUTCTime
 int BERDecodeUTCTime(BER_ELEMENT *item, void *out)
 {
     return ber_decode_utctime_body((int *)out, item->data, item->len);
 }
 
+/* Packs a date and time in the short form with a two-digit year. Nothing is written when no value is given.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeUTCTime
 int DEREncodeUTCTime(void *ctx, unsigned int tag, unsigned char *tagBytes, ITEM *in)
 {
@@ -328,6 +362,9 @@ int DEREncodeUTCTime(void *ctx, unsigned int tag, unsigned char *tagBytes, ITEM 
     return ASN_AddElement(ctx, tag, tagBytes, buf, len);
 }
 
+/* Reads a packed date and time in the long form with a four-digit year. Out: 0, or an error for an empty value.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 BERDecodeGeneralizedTime
 int BERDecodeGeneralizedTime(BER_ELEMENT *item, void *out)
 {
@@ -337,6 +374,9 @@ int BERDecodeGeneralizedTime(BER_ELEMENT *item, void *out)
                                    item->len);
 }
 
+/* Packs a date and time in the long form with a four-digit year. Nothing is written when no value is given.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeGeneralizedTime
 int DEREncodeGeneralizedTime(void *ctx, unsigned int tag, unsigned char *tagBytes, ITEM *in)
 {
@@ -351,18 +391,28 @@ int DEREncodeGeneralizedTime(void *ctx, unsigned int tag, unsigned char *tagByte
     return ASN_AddElement(ctx, tag, tagBytes, buf, len);
 }
 
+/* Adds bytes that are already fully packed, header and all, to a packing job as they are.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeFull
 int DEREncodeFull(void *ctx, unsigned int tag, unsigned char *tagBytes, ITEM *in)
 {
     return ASN_AddElement(ctx, 256, tagBytes, in->data, in->len);
 }
 
+/* Reads a packed container and gives it back whole, with its header put on again, in freshly taken memory.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 BERDecodeSequence
 int BERDecodeSequence(BER_ELEMENT *item, ITEM *out)
 {
     return ASN_EncodeAnyAlloc(48, item->data, item->len, &out->data, &out->len);
 }
 
+/* Adds a container that is already packed to a packing job, without its outer header (the job writes that). Nothing
+   is written when no value is given.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeSequence
 int DEREncodeSequence(void *ctx, unsigned int tag, unsigned char *tagBytes, ITEM *in)
 {
@@ -376,6 +426,9 @@ int DEREncodeSequence(void *ctx, unsigned int tag, unsigned char *tagBytes, ITEM
     return ASN_AddElement(ctx, tag, tagBytes, local.data, local.len);
 }
 
+/* Packs one character. Nothing is written when none is given.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeChar
 int DEREncodeChar(void *ctx, unsigned int tag, unsigned char *tagBytes, char *data)
 {
@@ -384,6 +437,9 @@ int DEREncodeChar(void *ctx, unsigned int tag, unsigned char *tagBytes, char *da
     return ASN_AddElement(ctx, tag, tagBytes, data, 1);
 }
 
+/* Packs a yes-or-no value as one byte (0xFF for yes, 0 for no). Nothing is written when no value is given.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeBool
 int DEREncodeBool(void *ctx, unsigned int tag, unsigned char *tagBytes, int *data)
 {
@@ -398,8 +454,8 @@ int DEREncodeBool(void *ctx, unsigned int tag, unsigned char *tagBytes, int *dat
 }
 
 // src: OPENBN ref/rcom-1.1.0 der_encode_gentime_body
-/* Serializes a BerTime as GeneralizedTime "YYYYMMDDhhmmss[.ffffff]Z", without the trailing zeros
- * of the fraction.
+/* Writes a date and time as the text "YYYYMMDDhhmmss" with an optional fraction of a second and a closing "Z";
+   trailing zeros of the fraction are left off. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int der_encode_gentime_body(unsigned char *buf, unsigned int *outlen,
@@ -445,10 +501,12 @@ int der_encode_gentime_body(unsigned char *buf, unsigned int *outlen,
 }
 
 // src: OPENBN ref/rcom-1.1.0 ASN_Decode
-/* Decodes data/len with template e into values; *outVal, when not 0, gets the length of the
- * encoding.
+/* Unpacks bytes by a template: a list that says which items to expect, in what order, and where to put each. In: the
+   template; the bytes; where to put the values. `outVal`, when given, receives the number of bytes used. Out: 0, or
+   an error code.
    Games: File 2 only.
    Versions: Japanese. */
+// src: OPENBN ref/rcom-1.1.0 ASN_Decode
 int ASN_Decode(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned int len, void *outVal,
                void *values)
 {
@@ -468,7 +526,7 @@ int ASN_Decode(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned in
 }
 
 // src: OPENBN ref/rcom-1.1.0 ASN_DecodeX
-/* As ASN_Decode, but the name of the field that failed is returned in *out.
+/* Unpacks bytes by a template, and on failure also gives the name of the item that failed.
    Games: File 2 only.
    Versions: Japanese. */
 int ASN_DecodeX(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned int len, void *outVal,
@@ -486,8 +544,7 @@ int ASN_DecodeX(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned i
 }
 
 // src: OPENBN ref/rcom-1.1.0 ASN_DecodeFromStream
-/* As ASN_Decode, but the input comes from a source through a flush stream. The X variant returns
- * the name of the field that failed in *name; the other one frees it.
+/* Unpacks values by a template from an input source, fetching more as needed. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int ASN_DecodeFromStream(AsnTemplateEntry *e, void *info, AsnStreamSource *source, void *values)
@@ -506,6 +563,9 @@ int ASN_DecodeFromStream(AsnTemplateEntry *e, void *info, AsnStreamSource *sourc
     return status;
 }
 
+/* Unpacks values by a template from an input source, and on failure also gives the name of the item that failed.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 ASN_DecodeFromStreamX
 int ASN_DecodeFromStreamX(AsnTemplateEntry *e, void *info, AsnStreamSource *source, void *values, char **name)
 {
@@ -519,6 +579,10 @@ int ASN_DecodeFromStreamX(AsnTemplateEntry *e, void *info, AsnStreamSource *sour
     return status;
 }
 
+/* Checks that an algorithm record has its algorithm set and that it is of the expected class (scrambler,
+   random-number maker and so on). Out: 0, or an error.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 B_AlgorithmCheckType
 int B_AlgorithmCheckType(BsafeAlgorithmObj *obj, void *expectedTag)
 {
@@ -528,6 +592,9 @@ int B_AlgorithmCheckType(BsafeAlgorithmObj *obj, void *expectedTag)
     return ((void *)sub->base.destroy == expectedTag) ? 0 : BE_ALG_OPERATION_UNKNOWN;
 }
 
+/* Checks that an algorithm record has an algorithm of the expected class and has been started. Out: 0, or an error.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 B_AlgorithmCheckTypeAndInitFlag
 int B_AlgorithmCheckTypeAndInitFlag(BsafeAlgorithmObj *obj, void *expectedTag)
 {
@@ -538,11 +605,13 @@ int B_AlgorithmCheckTypeAndInitFlag(BsafeAlgorithmObj *obj, void *expectedTag)
 }
 
 // src: OPENBN ref/rcom-1.1.0 CMP_ModExp
-/* The windowed modular exponentiation: checks base < mod, shortcuts the small exponents, computes
- * the Montgomery coefficient and the window table, then CMP_ModExpPrecomp1; the table is wiped and
- * freed.
+/* The power sum RSA is built on: `out` becomes `base` to the power `e`, remainder taken by `mod`. Small powers take
+   a shortcut; otherwise the Montgomery speed-up is prepared, the power is cut into groups of bits (windows), and the
+   work is handed on. The table of groups is wiped and freed. Out: 0, or an error (also when the base is not smaller
+   than the modulus).
    Games: File 2 only.
    Versions: Japanese. */
+// src: OPENBN ref/rcom-1.1.0 CMP_ModExp
 int CMP_ModExp(CMPInt *base, CMPInt *e, CMPInt *mod, CMPInt *out, void *ctx)
 {
     unsigned long n0;
@@ -584,7 +653,8 @@ int CMP_ModExp(CMPInt *base, CMPInt *e, CMPInt *mod, CMPInt *out, void *ctx)
 }
 
 // src: OPENBN ref/rcom-1.1.0 CMP_ModExpCRT
-/* Two-prime RSA CRT exponentiation, through the multi-prime routine with two-element arrays.
+/* The fast power sum for a private key with its two secret primes: does the sum for each prime and joins the
+   answers, about four times quicker than the plain way. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_ModExpCRT(CMPInt *out, CMPInt *p, CMPInt *q, CMPInt *dp, CMPInt *dq,
@@ -601,12 +671,11 @@ int CMP_ModExpCRT(CMPInt *out, CMPInt *p, CMPInt *q, CMPInt *dp, CMPInt *dq,
 }
 
 // src: OPENBN ref/rcom-1.1.0 CMP_ModExpMultiPrimeCRT
-/* Multi-prime RSA CRT exponentiation, recombined with Garner's algorithm. The two leading primes and
- * exponents are swapped on entry and back on exit. r[] holds the residues, r[0] being *out. The
- * results of the multiply and add into r[0] are tested but not kept in rc: an error there returns
- * 0.
+/* The fast power sum for a private key with two or more secret primes: one smaller power sum for each prime, then
+   the answers are joined step by step. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
+// src: OPENBN ref/rcom-1.1.0 CMP_ModExpMultiPrimeCRT
 int CMP_ModExpMultiPrimeCRT(CMPInt *base, int nprimes, CMPInt *primes,
                             CMPInt *exps, CMPInt *coeff, CMPInt *out, void *ctx)
 {
@@ -705,11 +774,11 @@ int CMP_ModExpMultiPrimeCRT(CMPInt *base, int nprimes, CMPInt *primes,
 }
 
 // src: OPENBN ref/rcom-1.1.0 CMP_ComputeGCD
-/* gcd(a, b) into *out by Euclid, rotating A, out and B through the arguments of
- * CMP_ModularReduce. `state` tells which of the three holds the gcd when the loop stops; 3 is
- * that it never ran (an operand was zero): error 0x10A.
+/* Finds the largest number that divides two big numbers exactly, by Euclid's method: keep replacing the larger by
+   its remainder on division by the smaller. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
+// src: OPENBN ref/rcom-1.1.0 CMP_ComputeGCD
 int CMP_ComputeGCD(CMPInt *a, CMPInt *b, CMPInt *out)
 {
     CMPInt A;
@@ -771,6 +840,9 @@ int CMP_ComputeGCD(CMPInt *a, CMPInt *b, CMPInt *out)
     return rc;
 }
 
+/* Frees a key record and sets the caller's pointer to nothing. A record that is not valid is left alone.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 B_DestroyKeyObject
 void B_DestroyKeyObject(BsafeKeyObj **pKey)
 {
@@ -789,6 +861,10 @@ void B_DestroyKeyObject(BsafeKeyObj **pKey)
     }
 }
 
+/* Gives a key record its key, in the form a descriptor function names. Out: 0, or an error for an invalid record or
+   descriptor.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 B_SetKeyInfo
 int B_SetKeyInfo(BsafeKeyObj *key, BsafeInfoChooser chooser, void *info)
 {
@@ -801,6 +877,9 @@ int B_SetKeyInfo(BsafeKeyObj *key, BsafeInfoChooser chooser, void *info)
     return B_KeySetInfo(key, typeId, info);
 }
 
+/* Gives back a key record's key in the form a descriptor names. Out: 0, or an error.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 B_GetKeyInfo
 int B_GetKeyInfo(void *info, BsafeKeyObj *key, BsafeInfoChooser chooser)
 {
@@ -813,6 +892,10 @@ int B_GetKeyInfo(void *info, BsafeKeyObj *key, BsafeInfoChooser chooser)
     return B_KeyGetInfo(key, info, typeId);
 }
 
+/* Checks that a pointer really is a key record, by its mark and its pointer to itself; no pointer at all is allowed.
+   Out: 0, or an error.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 KeyWrapCheck
 int KeyWrapCheck(BsafeKeyObj *key)
 {
@@ -831,8 +914,8 @@ done:
 }
 
 // src: OPENBN ref/rcom-1.1.0 ALG_RSAInit
-/* Converts the modulus and the exponent of the key into ctx (an exponent of 1 is error 17) and
- * allocates the block buffer. Errors go through ALG_ErrorCode.
+/* Sets the RSA working record up from a key: turns the modulus and the exponent into big numbers and takes memory
+   for one block. An exponent of 1 is refused. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int ALG_RSAInit(ALG_RSAContext *ctx, A_RSA_KEY *key)
@@ -873,11 +956,12 @@ int ALG_RSAInit(ALG_RSAContext *ctx, A_RSA_KEY *key)
 }
 
 // src: OPENBN ref/rcom-1.1.0 ALG_RSAUpdate
-/* Collects the input in blocks: an input that does not fill the block is only queued; otherwise
- * the queued block is completed and transformed, then the whole blocks of the input, and the rest
- * is queued. surrender is passed to the modular exponentiation.
+/* Feeds data to RSA in blocks the size of the key: a piece that does not fill a block is only held; otherwise the
+   held block is completed and put through the power sum, then whole blocks, and the rest is held. Out: 0, or an
+   error.
    Games: File 2 only.
    Versions: Japanese. */
+// src: OPENBN ref/rcom-1.1.0 ALG_RSAUpdate
 int ALG_RSAUpdate(ALG_RSAContext *ctx, unsigned char *out,
 		  unsigned int *outlen, int outmax, const unsigned char *in,
 		  unsigned int inlen, void *surrender)
@@ -928,6 +1012,9 @@ int ALG_RSAUpdate(ALG_RSAContext *ctx, unsigned char *out,
 	return 0;
 }
 
+/* Finishes RSA. Data left over that never filled a block is an error. Out: 0, or 6.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 ALG_RSAFinal
 int ALG_RSAFinal(ALG_RSAContext *ctx)
 {
@@ -938,11 +1025,11 @@ int ALG_RSAFinal(ALG_RSAContext *ctx)
 }
 
 // src: OPENBN ref/rcom-1.1.0 alg_rsa_block
-/* Transforms one block: the bufSize input bytes become a CMPInt, go through modOps[0] with the
- * exponent and the modulus, and come back as an octet string of the size of the modulus. 10 when
- * the output buffer is too short.
+/* Puts one block through RSA: the bytes become a big number, it is raised to the key's exponent with the remainder
+   taken by the key's modulus, and the answer is written back as bytes the size of the modulus. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
+// src: OPENBN ref/rcom-1.1.0 alg_rsa_block
 int alg_rsa_block(ALG_RSAContext *ctx, unsigned char *out,
 			 unsigned int *produced, int outmax,
 			 const unsigned char *in, void *surrender)
@@ -978,6 +1065,9 @@ int alg_rsa_block(ALG_RSAContext *ctx, unsigned char *out,
 	return ALG_ErrorCode(status);
 }
 
+/* Cleans an RSA working record up: wipes and frees its modulus, exponent and block memory.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 ALG_RSAContextDestroy
 void ALG_RSAContextDestroy(ALG_RSAContext *ctx)
 {

@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > func_00C0C3E8.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp).
    sceHTTPLibTerminateMemory: shuts the library's own allocator down when it is the one in use.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/types_5.h"
 
@@ -16,8 +17,8 @@ extern u64 lmalloc_terminate(void);
 
 /* Shuts down the web library's own memory pool, if that is the one in use. Out: its result, or 0 when the game
    supplied the memory functions.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00C0C3E8.c func_00C0C3E8
 u64 sceHTTPLibTerminateMemory(void) {
     if (sceHTTPLibMallocFunction == lmalloc) {

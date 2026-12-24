@@ -3,6 +3,7 @@
 /* CRI ADX stream decoder: its input, and what the data is like.
    From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission):
    src/anniversary/cri/libadxe/adx_sjd.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define ADXB_GetBlkSmpl func_00124BA8
 #define ADXB_GetSfreq func_00124B30

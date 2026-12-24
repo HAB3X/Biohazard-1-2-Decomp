@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_am_desenc.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_am_desenc.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_am_desenc.c
@@ -9,7 +10,8 @@
  */
 #include "rcom/descore.h"
 
-/* Returns the size of the context, 128 bytes.
+/* Part of the function table of the DES block scrambler, scrambling half: says how much working memory it needs (128
+   bytes). Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/bsafe_am_desenc.c
@@ -19,7 +21,8 @@ static int DESEncryptQuery(unsigned int *contextLen)
     return 0;
 }
 
-/* Builds the key schedule for encryption.
+/* Part of the function table of the DES block scrambler, scrambling half: builds the round keys from the key. Out:
+   0.
    Games: File 2 only.
    Versions: Japanese. */
 static int DESEncryptSetup(DES_LONG *ctx, DES_LONG *key)
@@ -28,7 +31,7 @@ static int DESEncryptSetup(DES_LONG *ctx, DES_LONG *key)
     return 0;
 }
 
-/* Encrypts one block.
+/* Part of the function table of the DES block scrambler, scrambling half: scrambles one 8-byte block. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 static int DESEncryptBlock(DES_LONG *ctx, DES_LONG *out, DES_LONG *in)
@@ -37,7 +40,8 @@ static int DESEncryptBlock(DES_LONG *ctx, DES_LONG *out, DES_LONG *in)
     return 0;
 }
 
-/* Stands in the method table for what this method cannot do (decrypt): returns 9.
+/* Part of the function table of the DES block scrambler, scrambling half: stands in the place of what this half
+   cannot do (unscrambling). Out: 9, "not supported".
    Games: File 2 only.
    Versions: Japanese. */
 static int DESEncryptRestart(void)
@@ -45,7 +49,7 @@ static int DESEncryptRestart(void)
     return 9;
 }
 
-/* Returns the block length, 8 bytes.
+/* Part of the function table of the DES block scrambler, scrambling half: gives its block size, 8 bytes. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 static int DESEncryptBlockLen(void *ctx, unsigned int *blockLen)

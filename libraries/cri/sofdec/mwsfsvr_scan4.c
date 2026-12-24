@@ -4,6 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define MWSFSEE_ChkSupply func_0015F7F8
@@ -40,6 +41,10 @@ void mwlSfdExecDecSvrPlaying(MwsfdPly *ply);
 
 void mwsfd_CheckFsErr(MwsfdPly *ply);
 
+/* A player's own part of the round, by its state: getting ready or playing. Then it checks for disc errors and feeds
+   the decoder. Out: 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c mwSfdExecDecSvrHndl
 int mwSfdExecDecSvrHndl(MwsfdPly *ply)  {
     switch (ply->stat) {
@@ -70,7 +75,9 @@ int SFD_SetConcatPlay(void *sfd);
 void mwsfsvr_SyncStartSst(MwsfdPly *ply);
 int mwsfsvr_StartStream(MwsfdPly *ply);
 
-/* SFD prepared (state 3) and the SST input stopped or its SJ empty: starts SFD.
+/* Starts a movie together with its add-on sound-track player. Once the decoder is ready, and the sound-track player
+   is ready too (or has nothing waiting), the decoder is started, the pause lifted on both unless the game asked for
+   one, and end-to-end joining switched on if asked for.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c mwply_CheckPreparedSst
@@ -95,7 +102,9 @@ void mwsfsvr_SyncStartSst(MwsfdPly *ply) {
     }
 }
 
-/* Starts the read of the player's file range on its stream; 1, or -1 when the stream is in error or will not start.
+/* Starts reading a player's movie file from the disc: empties the input pipe, points the file reader at the file's
+   stretch, and starts it. Out: 1; -1 when the reader has failed or will not start (the player is then marked failed,
+   with an error report).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c mwsfsvr_StartStm
@@ -125,8 +134,8 @@ int MWSFSVM_Lock(void);
 void mwsfsvr_UnlockEtc(int lock);
 void mwsfsvr_StartPlayback(MwsfdPly *ply);
 
-/* The server's step for a player still preparing: starts the file read when one is waiting, starts playback, and
-   marks the player prepared once its SFD handle is ready or playing.
+/* A player's part of the round while it is getting ready: starts the file read if one was asked for, starts the
+   movie once the decoder is ready, and marks the player "playing" when the decoder reports that it is.
    Games: Both games.
    Versions: Japanese. */
 // src: GODHAND src/cod/00348d58.c mwlSfdExecDecSvrPrep

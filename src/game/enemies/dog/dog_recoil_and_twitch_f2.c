@@ -35,8 +35,10 @@
         3, 4  the twitch (animation 0x20); then back to piece 1 or 2, with 1 to 3 seconds to the next twitch
         5     back to lying, as piece 2
 
+   How the games differ: File 1's copy is Dog_LieDownAndTwitch.
+
    Games: File 2 only.
-   Versions: Japanese. File 1's copy is Dog_LieDownAndTwitch. */
+   Versions: Japanese. */
 void Dog_LieDownAndTwitchF2(ActorD *actor) {
     Thing *t = (Thing *)actor;
     /* Every frame: partners ignore it and nothing can hit it. */

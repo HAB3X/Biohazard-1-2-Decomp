@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_rsa_init.c).
    pk_rsa_sslc_init: builds the RSA implementation record from the value list: the factors and their exponentiation
    contexts for the private key, and the modulus and public exponent.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define g_rsa_full_types D_007185C8
@@ -26,10 +26,13 @@ extern int g_rsa_min_types[3];
 // src: OPENBN ref/rcom-1.1.0/pk_rsa_init.c pk_rsa_sslc_init
 #line 25
 
-/* @bug: when the context array cannot be allocated, the factor array is leaked, and several values are used without
+/* Sets a PK record up for RSA from a list of named values: the modulus, the exponents and, for a private key, each
+   secret prime with its helpers; a power-sum working record is prepared for each. Out: 0, or an error.
+   @bug: when the context array cannot be allocated, the factor array is leaked, and several values are used without
    checking that they were found.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+// src: OPENBN ref/rcom-1.1.0/pk_rsa_init.c pk_rsa_sslc_init
 int pk_rsa_sslc_init(PK_CTX *ctxArg, void *eitems, int unused3, int unused4) {
     R_EITEM *item;
     RsaImpl *rsa;

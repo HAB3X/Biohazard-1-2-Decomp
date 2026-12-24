@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
    crypto_sslc_encrypt_init: starts encryption on the cipher's EVP context with a new key and IV; 10023 for a key of
    the wrong length.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BB3E00 EVP_EncryptInit

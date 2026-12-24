@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > adx > adxb_1_f2.c */
 /* CRI ADX decoder: ending the library.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxb.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define ADXB_Finish func_00124498
 #define ADXPD_Finish func_00134A78

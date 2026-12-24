@@ -56,8 +56,10 @@ void RegisLicker_RecoilB(DrawObjFull *o) {
 /* Sends the Regis Licker on after a hit: to the three slashes (action 2, step 3) when its timer0 is running, else to
    idling (action 1, step 0) with the step's wait set. (Online) the other players are told.
 
+   How the games differ: File 2's is RegisLicker_ChooseAttackOrMove.
+
    Games: File 1 only.
-   Versions: Japanese. File 2's is RegisLicker_ChooseAttackOrMove. */
+   Versions: Japanese. */
 void RegisLicker_ResumeAfterHit(Thing *o) {
     o->prevAct[0] = o->act[0];
     o->prevAct[1] = o->act[1];

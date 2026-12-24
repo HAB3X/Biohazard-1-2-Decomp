@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > evp_md.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_md.c).
    EVP_MD_CTX_copy: copies a digest context and its state.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/evp/digest.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -68,8 +69,8 @@
 
 /* SSL-C: the EVP_MD_CTX has an allocated md_data buffer (ctx_size bytes) instead of the md union;
  * EVP_DigestInit returns an int and calls the optional init_ex hook of the EVP_MD before init.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_md.c EVP_MD_CTX_copy
 int EVP_MD_CTX_copy(out, in)
 EVP_MD_CTX *out;

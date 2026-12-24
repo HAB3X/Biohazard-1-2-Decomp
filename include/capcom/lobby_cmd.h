@@ -104,7 +104,7 @@
 #ifdef VERSION_F2
 /* File 2 only. */
 #define LOBBY_CMD_61A0                     0x23                /* 61A0 request: unknown, one byte (func_00557670) */
-#define LOBBY_CMD_61A1                     0x25                /* 61A1 request: meaning unknown: no data */
+#define LOBBY_CMD_61A1                     0x25                /* 61A1 request: not known yet: no data */
 #define LOBBY_CMD_USER_SEARCH_BY_ID        0xE7                /* 6707 request: a player by id */
 #endif
 

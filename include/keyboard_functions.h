@@ -48,7 +48,7 @@ extern SkKeySize key_size_tbl[];
 #define SK_PALETTE_FREE KBD_MODE_PHRASE1    /* the free keys: texts the entry kind brings (setup_rw_sub) */
 #define SK_PALETTE_PHRASES KBD_MODE_PHRASE2 /* the fixed phrases (kbd_reibun_input_sub) */
 
-/* The input modes (sk_init_mode's mode) whose meaning the code shows. */
+/* The input modes (sk_init_mode's mode) whose use the code shows. */
 #define SK_INPUT_DIGITS 4       /* the digit board; digits only (KBD_ACCEPT_DIGITS) */
 #define SK_INPUT_CAPITALS 6     /* the ASCII capitals; digits and capitals (KBD_ACCEPT_DIGITS_UPPER) */
 #define SK_INPUT_DIAL 7         /* the digit board; digits, '-', '*' and '#' (KBD_ACCEPT_DIAL) */

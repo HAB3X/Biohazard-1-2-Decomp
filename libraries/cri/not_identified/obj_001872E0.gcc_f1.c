@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > cri > not identified > obj_001872E0.gcc_f1.c */
 /* CRI Sofdec MPEG video (SFMPV): the start, stop and pause steps.
-   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_001872E0.gcc.c. */
+   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_001872E0.gcc.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 #define func_00187300 SFMPV_Start
 #define func_00187308 SFMPV_Stop
 #define func_00187310 SFMPV_Pause

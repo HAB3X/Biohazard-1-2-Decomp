@@ -2,6 +2,7 @@
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnlyFtrFxType_f1.c */
 /* CRI Sofdec movies: the effect type of one video stream in a movie header.
    From a matched decomp.me scratch (decomp.me/scratch/Cso1k).
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 #define FALSE	(0)
 #define TRUE	(1)
@@ -61,8 +62,9 @@ typedef struct {
 
 typedef SfhObj *Sfh;
 
-/* Reads the effect type of a video stream's feature data. 0 when the header has no such stream, no feature data or a
-   version of 209 or less.
+/* Reads the effect type of one picture track from a movie file's header. In: the header reader's record; the track's
+   number; where to put the answer. Out: 1 when read; 0 when the header has no such track or the track carries no
+   such details, or the file was made by a tool older than version 210.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME Cso1k.c SFH_AnlyFtrFxType

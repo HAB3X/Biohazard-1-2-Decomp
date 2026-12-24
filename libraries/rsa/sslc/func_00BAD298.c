@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
    crypto_sslc_digest_final: finishes the digest; only the HMAC path can report failure (10001).
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAD298.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BB1F80 EVP_DigestFinal

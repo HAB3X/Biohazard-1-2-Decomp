@@ -4,14 +4,16 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 typedef struct { int f0; int f4; int pad[7]; int f24; } SC828;
 extern SC828 D_006B9640;
 extern void* memset(void* s, int c, unsigned int n);
 
 /* Clears the settings library's record of its memory card connection: no connection, no users.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_002BC828.c initialize_mc2_socket
 void initialize_mc2_socket(void) {
     SC828* s = &D_006B9640;

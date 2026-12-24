@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > e_cbc_r2.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (e_cbc_r2.c).
    rc2_cbc_cipher: RC2 CBC block processing.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/evp/e_cbc_r2.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

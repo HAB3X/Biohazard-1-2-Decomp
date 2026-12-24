@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > mpeg video > func_00BD9840_1.c */
 /* CRI MPV decoder: the M2V handle under each MPV handle.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #ifdef VERSION_F2   /* File 2's name for this one */
 #define mpvhook_Create func_0014FF80

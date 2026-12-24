@@ -65,7 +65,7 @@ void Player_RoomStartOwn(DrawObjFull *p) {
     if (p->doorPending != 0) {
         Char_DoZoneAction(p, 1);
         Char_SendUpdate(p, 3); /* (online) tell the other players' machines (update kind 3) */
-        Char_SendUpdate(p, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(p, 1); /* (online) send its new step to the other players' machines */
         return;
     }
     switch (p->act[0]) {
@@ -83,7 +83,7 @@ void Player_RoomStartOwn(DrawObjFull *p) {
         }
         if (p->status & VER(0x40000, 0x100000)) {
             VER(Player_ForceDead, kill_player_actor)(0);
-            Char_SendUpdate(p, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(p, 1); /* (online) send its new step to the other players' machines */
             return;
         }
         if (p->status & VER(0x4A0, 0x70)) {
@@ -95,7 +95,7 @@ void Player_RoomStartOwn(DrawObjFull *p) {
             p->act[3] = 0;
             Char_SaveStart(p); /* remember where it stands as this begins */
             p->status |= VER(0x1000, 0x400000);
-            Char_SendUpdate(p, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(p, 1); /* (online) send its new step to the other players' machines */
             return;
         }
         if (p->hp == 0 && !(p->status & VER(0x18, 0x8))) {
@@ -109,7 +109,7 @@ void Player_RoomStartOwn(DrawObjFull *p) {
             p->act[2] = 0;
             p->act[3] = 0;
             Char_SaveStart(p); /* remember where it stands as this begins */
-            Char_SendUpdate(p, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(p, 1); /* (online) send its new step to the other players' machines */
             return;
         }
         p->flags |= 4;

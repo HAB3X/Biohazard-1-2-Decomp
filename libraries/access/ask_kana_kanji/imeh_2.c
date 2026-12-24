@@ -6,7 +6,8 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
 #define dic_fd D_0023B798
@@ -73,8 +74,8 @@ int update_entid_rtime();
 /* Looks a reading up in the main dictionary and the short-term word list together, and lists the grammar classes of
    the words found. In: `key`, `len`, the reading; `r`, where to put the result. Out: 1 when found; 0 when not; -3 when
    no dictionary is open.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00240A60
 int dic_getsyn(u8 *key, int len, SYNR *r) {
     int n;
@@ -120,8 +121,8 @@ int dic_getsyn(u8 *key, int len, SYNR *r) {
 /* Fetches the best word of a given grammar class from an entry found earlier: the one used most recently, looking in
    both the main dictionary and the short-term list. In: `id`, the entry's number from dic_getsyn; `a`, `b`, the class
    and form; `out`, where to put the word. Out: 1 when there is one; 0 when not; -3 when no dictionary is open.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00240D50
 int dic_get1wd(s64 id, int a, int b, u8 *out) {
     int off;
@@ -154,8 +155,8 @@ int dic_get1wd(s64 id, int a, int b, u8 *out) {
    short-term list: the choices the player steps through. In: `id`, the entry's number from dic_getsyn; `a`, `b`, the
    class and form; `buf`, where to put the list; `out`, where to put how many. Out: 1 when there is at least one; 0
    when none; -3 when no dictionary is open.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00240FE0
 int dic_getallwd(s64 id, int a, int b, u8 *buf, int *out) {
     int off;
@@ -189,8 +190,8 @@ int dic_getallwd(s64 id, int a, int b, u8 *buf, int *out) {
    above the highest among the words that were on offer. In: `id`, the entry's number; `code`, the word's place in its
    entry (bit 0x8000 set for the short-term list); `list`, `n`, the entries that were on offer. Out: 3 when done (also
    when learning is off); 0 when the entry or word is gone; -3 when no dictionary is open.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00241390
 int dic_learn(u64 id, int code, u64 *list, int n) {
     int off;
@@ -237,7 +238,8 @@ int dic_learn(u64 id, int code, u64 *list, int n) {
         }
         base = load_page(page) + off;
     }
-    /* Step 3. Already the most recent: nothing to change. */
+    /* Step 3. Already the most recent: the word's own mark needs no change. A word from the short-term list is still
+       moved to the front of that list. */
     rt = get_maxtime(list, n);
     p = base + (c & ~0x8000) + 1;
     if (*p != 0 && (*p & 0xFF) == rt) {   /* match: the mask keeps a second andi */
@@ -265,8 +267,8 @@ int dic_learn(u64 id, int code, u64 *list, int n) {
 }
 
 /* Sets the "recently used" value of every word of a dictionary entry back to 0. In: `p`, the entry.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void clear_rtime(u8 *p) {
     u8 *end = p + ELEN(p);
     u8 *w = p + p[2] + 3;

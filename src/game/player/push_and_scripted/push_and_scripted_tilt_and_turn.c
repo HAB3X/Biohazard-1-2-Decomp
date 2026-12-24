@@ -52,7 +52,7 @@ void Char_StepTilt(DrawObjFull *o) {
 #ifdef VERSION_F2
         o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
 #endif
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC480);
         o->actionFlags |= 1;
@@ -80,7 +80,7 @@ void Char_StepTilt(DrawObjFull *o) {
     case 3:
         o->act[2]++; /* on to the next piece */
         o->status |= VER(0x20000000, 0x800);
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC488);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -92,7 +92,7 @@ void Char_StepTilt(DrawObjFull *o) {
     case 0xFF:
         o->act[2] = 5;
         o->status |= VER(0x20000000, 0x800);
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC490);
         o->actionFlags |= 1;
@@ -155,7 +155,7 @@ void Char_StepTiltTurn(DrawObjFull *o) {
         o->aimPitch = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC4E0);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -174,7 +174,7 @@ void Char_StepTiltTurn(DrawObjFull *o) {
     case 3:
         o->act[2]++; /* on to the next piece */
         o->rot[1] += -0x8000;
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, D_006DC4E8);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -188,7 +188,7 @@ void Char_StepTiltTurn(DrawObjFull *o) {
         break;
     case 0xFF:
         o->act[2] = 5;
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC4F0);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -273,8 +273,8 @@ void align_states8e_8f(DrawObjFull *o) {
     u16 base;
     u16 extra;
 
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     if (Char_TakeMotionChange(o)) {
         o->motionKind = 0; /* what others see it doing: nothing special */
@@ -309,7 +309,7 @@ void align_states8e_8f(DrawObjFull *o) {
         break;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         base = o->act[1] == 0x8E ? 0 : 5;
         extra = o->condition == CONDITION_DANGER ? 3 : 0;

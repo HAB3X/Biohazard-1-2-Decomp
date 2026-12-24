@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsfdply.c */
 /* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/rel/movie_module/mwsfdply.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define fn_12_39CA4 mwPlyGetInputSj
 #define fn_12_3A36C MWSFD_IsEnableHndl
@@ -14,6 +15,11 @@ void MWSFPLY_ReqStartAfs(MwsPlayer *player, int partition, int file);
 
 /* mwPlyStartAfs */
 extern char D_00220EA8[];
+
+/* Starts playing a movie held in an AFS archive. In: the player; the archive; the movie's number in it. An invalid
+   player is reported as an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/mwsfdply.c fn_12_38E24
 void mwPlyStartAfs(MwsPlayer *player, int partition, int file) {
     if (fn_12_3A36C(player) == 0) {
@@ -26,6 +32,11 @@ void mwPlyStartAfs(MwsPlayer *player, int partition, int file) {
 }
 
 extern char D_00220F00[];
+
+/* Finds where a movie lies in an AFS archive and notes it in the player, with a request to start; the file is opened
+   at the player's next round. A failed look-up is reported.
+   Games: Both games.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/mwsfdply.c mwsfply_RecordAfs
 void MWSFPLY_ReqStartAfs(MwsPlayer *player, int partition, int file) {
     int length;

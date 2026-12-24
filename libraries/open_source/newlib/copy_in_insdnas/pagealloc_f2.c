@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing
 /* FILE 2 ONLY | libraries > open source > newlib > copy in insdnas > pagealloc_f2.c */
 /* INSDNAS.BIN (File 2): the page allocator under the installer's heap.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "http/types_5.h"
 
@@ -64,8 +65,9 @@ u32 func_006AF398(u32 size) {
 
     /* Step 1. Round the size up to whole pages. */
     size = (size + D_006E0A94) & ~D_006E0A94;
-    /* match: the goto out of the search; with the found case inside a plain loop, the two stores below change
-       places, or the loop itself differs when they are held by the do-while. */
+    /* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's
+       exact machine code. the goto out of the search; with the found case inside a plain loop, the two stores below
+       change places, or the loop itself differs when they are held by the do-while. */
     /* Step 2. Walk the list of free stretches for the first one big enough. */
     for (span = D_006E0AB8;; span = span->next) {
         if (span == NULL) {
@@ -84,8 +86,9 @@ u32 func_006AF398(u32 size) {
         span->prev->next = span->next;
         used = span;
     } else {
-        /* match: a loop note between the two stores keeps the second scheduling pass from moving the address
-           addition above the page-count store */
+        /* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the
+           game's exact machine code. a loop note between the two stores keeps the second scheduling pass from
+           moving the address addition above the page-count store */
         do {
             span->pages -= size;
         } while (0);

@@ -47,7 +47,7 @@ void Char_HeldByDog(DrawObjFull *o) {
                 if (((u8)o->motionGroup == 0 && o->motionTracks[0].motion == 1) ||
                     ((u8)o->motionGroup == 1 && o->motionTracks[0].motion == 51)) {
                     start_step(o, 3, 0x10);
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                     return;
                 }
                 break;
@@ -55,7 +55,7 @@ void Char_HeldByDog(DrawObjFull *o) {
         }
     }
     if (o->act[2] != step) {
-        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
     }
     switch (o->act[2]) {
     case 0:
@@ -89,7 +89,7 @@ void Char_HeldByDog(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         o->timer1 = 0;
         o->timer2 = 0;
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         o->act[3] = Char_IsInFrontOf(o, (DrawObjFull *)by, 0) != 0;
         o->rot[1] = by->rot[1] + (o->act[3] ? 0 : 0x8000);
@@ -126,7 +126,7 @@ void Char_HeldByDog(DrawObjFull *o) {
         if (by != NULL) {
             by->grabAnswer = GRAB_ESCAPED;
         }
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, &gHeldByDogMotions[(u8)o->motionGroup * 6 + 2]);
         o->act[2]++; /* on to the next piece */
@@ -164,7 +164,7 @@ void Char_HeldByDog(DrawObjFull *o) {
             o->act[2] = 10;
             o->act[3] = 0;
             Char_SaveStart(o); /* remember where it stands as this begins */
-            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         } else {
             Char_PickEndAction(o, 10);
         }

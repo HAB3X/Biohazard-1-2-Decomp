@@ -23,14 +23,17 @@ extern u8 D_47BF12[][AQPLAYER_SIZE];    /* each player's room byte */
 
    Two players must not both pick up the same item. So before a player takes an item, their console asks the console
    in charge of the room, and waits for yes or no. This is the answering side. In: d, the request (its kind, the
-   item, the room the asker is in); idx, which player asked; x, 0 to say yes to everything (offline), not 0 to say
-   yes only when the request is for the room this console's player is in and that player is the room's first owner.
+   item, the room the asker is in); idx, which player asked; x, 0 for no room check (offline), not 0 to allow a yes
+   only when the request is for the room this console's player is in and that player is the room's first owner
+   (func_00821C30 says so). Even with x 0, the checks below can still say no.
    By the request's kind:
      reserve        yes if no one else has reserved the item; the item is then reserved for the asker
      release        the reservation is dropped; no answer is sent
-     claim / clear direction   the same idea for a room object's second direction (func_68B700, func_68B880)
-     count up / count down     the same for a thing that is counted (func_68AAE0 and its neighbours)
-   The answer sent back is ITEM_REQUEST_TAKEN or ITEM_REQUEST_REFUSED. The name is its address.
+     claim direction   yes when func_68B700 agrees (a second kind of hold on a room object, not known yet)
+     clear direction   that hold is dropped (func_68B880); the answer is always yes
+     count up       yes when func_68AAE0 agrees; the count then goes up (func_68AA40)
+     count down     the count goes down (func_68AA90); no answer is sent
+   The answer sent back is ITEM_REQUEST_TAKEN or ITEM_REQUEST_REFUSED. The function's name is its address.
 
    Games: File 2 only.
    Versions: Japanese. */

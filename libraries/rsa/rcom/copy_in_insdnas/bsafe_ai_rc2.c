@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_ai_rc2.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai_rc2.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai_rc2.c
@@ -13,7 +14,8 @@
 #include "rcom/bsafe.h"
 #include "rcom/bsafe_aitype.h"
 
-/* Returns the algorithm info type RC2.
+/* Hands back the descriptor for "the RC2 block scrambler". (An algorithm is chosen in this library by passing one of
+   these descriptors, with its settings, to an algorithm record.) Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 int AI_RC2(void **info)
@@ -22,7 +24,7 @@ int AI_RC2(void **info)
     return 0;
 }
 
-/* RC2: one bound on header[0] (the key size in bytes); the 4-byte entry is a copy of the field.
+/* Stores RC2's one setting, its effective key size, after checking it is in range.
    Games: File 2 only.
    Versions: Japanese. */
 int AIT_RC2AddInfo(void *key, BsafeInfoCache *cache, unsigned int *header)

@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxf_scan2.c */
 /* CRI ADXF: the size of a file.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 #include "cri/cri_adxf.h"

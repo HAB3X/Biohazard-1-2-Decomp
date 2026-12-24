@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > sceurl_unescape.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (sceurl.c). URL percent-encoding and decoding.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define g_urlCharClass enlen
@@ -16,8 +17,8 @@ extern const char *D_00715100;
 int url_encoded_len(const unsigned char *s);
 
 /* Says whether a character is a hexadecimal digit. Out: 1 when it is.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static __inline__ int url_ishex(int c) {
     int ok = 0;
 
@@ -30,8 +31,8 @@ static __inline__ int url_ishex(int c) {
 /* Checks a text written the web-address way and says how much room to allow for its plain form. In: `s`, the text.
    Out: the room to allow, or -1 when a "%" is not followed by two hexadecimal digits or the text holds a character
    that should have been written as "%xx".
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/sceurl.c url_unescape_len
 int url_decoded_len(const unsigned char *s) {
     int len = 0;
@@ -54,8 +55,8 @@ int url_decoded_len(const unsigned char *s) {
 }
 
 /* Gives the value, 0 to 15, of a hexadecimal digit, or -1 when the character is not one.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static __inline__ int url_hexval(unsigned char c) {
     if (c >= '0' && c <= '9') {
         return c - '0';
@@ -72,8 +73,8 @@ static __inline__ int url_hexval(unsigned char c) {
 /* Turns a text written the web-address way back into plain text: each "%" and two hexadecimal digits becomes the one
    character they stand for. In: `escaped`, the text. Out: the plain text in newly got memory, or 0 when the text is
    not well formed or memory ran out.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/sceurl.c sceURLUnescape
 char *sceURLUnescape(const char *escaped) {
     const unsigned char *str = (const unsigned char *)escaped;
@@ -115,8 +116,8 @@ char *sceURLUnescape(const char *escaped) {
 
 /* Copies a whole text, writing each character not allowed in a web address as "%" and two hexadecimal digits. In:
    `str`, the text. Out: the copy in newly got memory, or 0 when memory ran out.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/sceurl.c sceURLEscape
 char *sceURLEscape(const char *str) {
     const unsigned char *s = (const unsigned char *)str;

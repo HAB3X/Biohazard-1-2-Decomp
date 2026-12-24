@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BDD148.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_NAME_ENTRY_get_oid_buf: prints the identifier of a name entry into a buffer; null when it cannot.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/types_5.h"
 

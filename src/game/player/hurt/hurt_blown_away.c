@@ -3,8 +3,10 @@
 /* A character is hit (File 1's step), and a character is blown off its feet (both games): it flies, lands, slides to a
    stop and lies there.
 
+   How the games differ: File 2's "is hit" step is Char_StepStruckF2 in struck_f2.c.
+
    Games: Both games.
-   Versions: Japanese. File 2's "is hit" step is Char_StepStruckF2 in struck_f2.c. */
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -51,7 +53,7 @@ void Char_StepStruck(DrawObjFull *o) {
     u8 condition;
     s16 motion;
 
-    o->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
+    o->moveFlags |= 8; /* for this frame: it moves as far as its animation does */
     /* A hit with any strength makes it safe from more hits for now; hit flag 1 takes that away again. */
     if (o->hitStrength) {
         o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -202,7 +204,7 @@ void Char_StepStruck(DrawObjFull *o) {
         o->accel[2] = d->brake / FRAME_STEPS;
     case 4:
         d = &gFlightDefs[o->act[3]];
-        o->moveFlags |= 0xA; /* for this frame: it keeps its floor, its animation moves it unscaled */
+        o->moveFlags |= 0xA; /* for this frame: it keeps its floor, it moves as far as its animation does */
         Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         /* Piece 4: from frame 4 on, move at the throw's speed, braking, and start to fall. */
         if (!(o->motionTracks[0].frame < 4.0f)) {
@@ -294,8 +296,10 @@ void Char_StepStruck(DrawObjFull *o) {
         3, 4  hit the floor and slide to a stop
         5     lie knocked down
 
+   How the games differ: For a shot, File 2 looks up the shot's owner; File 1 uses the partner noted in the hit.
+
    Games: Both games.
-   Versions: Japanese. For a shot, File 2 looks up the shot's owner; File 1 uses the partner noted in the hit. */
+   Versions: Japanese. */
 void Char_StepBlownAway(DrawObjFull *o) {
     Vec3 dir = gBlownDirection;
     u8 kind;
@@ -307,7 +311,7 @@ void Char_StepBlownAway(DrawObjFull *o) {
     s32 blocked;
     s32 back;
 
-    o->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
+    o->moveFlags |= 8; /* for this frame: it moves as far as its animation does */
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
@@ -395,7 +399,7 @@ void Char_StepBlownAway(DrawObjFull *o) {
         o->accel[2] = d->brake / FRAME_STEPS;
     case 2:
         d = &gFlightDefs[o->act[3] + 2];
-        o->moveFlags |= 0xA; /* for this frame: it keeps its floor, its animation moves it unscaled */
+        o->moveFlags |= 0xA; /* for this frame: it keeps its floor, it moves as far as its animation does */
         Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         /* Piece 2: from frame 4 on, move at the flight's speed, braking, and let gravity pull it down. */
         if (!(o->motionTracks[0].frame < 4.0f)) {

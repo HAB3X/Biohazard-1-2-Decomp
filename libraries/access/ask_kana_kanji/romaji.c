@@ -3,7 +3,8 @@
    character codes.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "common.h"
 
 extern u16 wdsbuf[];        /* the text widened to 16 bits */
@@ -16,12 +17,10 @@ int row_cell_to_two_byte_code(int c);
    letters; args[1] where to put the kana (Shift-JIS). The request number just before `args` picks the kind of kana: 15
    for katakana, otherwise hiragana. Out: 0 when all the letters were used; otherwise the position, counted from 1, of
    the first letter that cannot form a kana.
-   Converts args[0] (romaji) into two-byte codes at args[1], NUL-ended; args[-1] says whether the call is 0x0F, which
-   picks the flag put on each byte. Returns 0, or 1 plus the number of characters read before one that could not be
-   converted.
-   match: !(!*src) keeps the byte test as a value, and p moves on before n is taken down.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. !(!*src) keeps the byte test as a value, and p moves on before n is taken down.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int convert_command_text_to_external_two_byte_romanization(int *args) {
     u8 *src = (u8 *)args[0];
     u8 *dst = (u8 *)args[1];

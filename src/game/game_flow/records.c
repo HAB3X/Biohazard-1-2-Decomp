@@ -59,9 +59,11 @@ static inline u32 TestBit(const u32 *bits, u16 i) {
         15      this player's character is still in the game
         16      (File 2) the four players' points together reach arg[0]
 
+   How the games differ: Condition 6: File 1 wants the word equal to arg[0], File 2 wants all of arg[0]'s bits set.
+   Condition 15 tests status flag 0x80 in File 1 and 0x20 in File 2. Condition 16 is File 2's only.
+
    Games: Both games.
-   Versions: Japanese. Condition 6: File 1 wants the word equal to arg[0], File 2 wants all of arg[0]'s bits set.
-   Condition 15 tests status flag 0x80 in File 1 and 0x20 in File 2. Condition 16 is File 2's only. */
+   Versions: Japanese. */
 s32 test_event_condition(RoomEvent *e, u8 cond) {
     s32 me;
 
@@ -250,8 +252,10 @@ void log_event_record(u16 id) {
    In: id, what happened; a and b, two values that go with it. Out: nothing. Each id has a level of importance (table
    D_00359350); when the log has already thrown that level out, nothing is logged.
 
+   How the games differ: File 2 logs only ids below 0x28.
+
    Games: Both games.
-   Versions: Japanese. File 2 logs only ids below 0x28. */
+   Versions: Japanese. */
 void Log_EventRecordWithValues(u16 id, u16 a, u16 b) {
     RecordNode *n;
     u32 frames;

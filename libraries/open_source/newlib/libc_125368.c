@@ -4,7 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 
 #define D_00489738 _impure_ptr
 #define Newlib_MallocLock __malloc_lock
@@ -24,7 +26,7 @@ int Libc_Malloc(int a) __asm__("malloc");
 /* Gets a block of memory from the C library's pool (malloc), holding the pool's lock while it does. The game's own
    code gets most of its working memory through this. In: `a`, the size in bytes. Out: the block, or 0 when there is
    none.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in libc_125368_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_125368.c Libc_Malloc
 int Libc_Malloc(int a)  {
@@ -42,7 +44,7 @@ void Libc_Free(int a) __asm__("free");
 
 /* Gives a block of memory back to the C library's pool (free), holding the pool's lock while it does. In: `a`, the
    block.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in libc_125368_f2.c.
    Versions: Japanese. */
 void Libc_Free(int a)  {
     Newlib_MallocLock(D_00489738);

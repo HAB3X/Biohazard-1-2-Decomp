@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdcond.c */
 /* CRI Sofdec: a handle's state, conditions and information.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdcond.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
@@ -9,7 +10,7 @@ void sfset_SetCondAll(int index, int value);
 void sfset_SetUsrCond(SfdPly *hn, int index, int value);
 void SFSET_GetTrHn(SfdPly *hn, int index, int *out);
 
-/* The state of the library: 0 no handle in use, 1 one is playing, 2 all have ended or failed.
+/* Gives the state of the movie decoders as a whole: 0 none in use, 1 at least one playing, 2 all ended or failed.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdcond.c SFD_GetSvrStat
@@ -17,7 +18,8 @@ int SFD_GetSvrStat(void) {
     return SFPLY_DecideSvrStat();
 }
 
-/* The state of a handle. An invalid handle is reported, then read all the same.
+/* Gives a decoder's state: stopped, getting ready, on standby, playing, ended, or failed (negative). An invalid
+   record is reported, then read all the same.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdcond.c SFD_GetHnStat
@@ -29,8 +31,8 @@ int SFD_GetHnStat(void *sfd) {
     return hn->stat;
 }
 
-/* Sets a condition of one handle, or without a handle of every one and of those made later. An invalid handle is an
-   error.
+/* Sets one of a decoder's numbered settings. With no decoder given, it is set for every decoder in use and becomes
+   the starting value for those made later. Out: 0. An invalid decoder record is an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdcond.c SFD_SetCond
@@ -49,7 +51,7 @@ int SFD_SetCond(void *sfd, int index, int value) {
     return 0;
 }
 
-/* Sets a condition of every handle.
+/* Sets one numbered setting for every decoder in use.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdcond.c sfset_SetCondAll
@@ -63,8 +65,8 @@ void sfset_SetCondAll(int index, int value) {
     }
 }
 
-/* Whether a condition can take a value: audio and video can only be turned on when the handle has the element for
-   them.
+/* Checks a setting before it is stored: sound or pictures can only be switched on in a decoder that has the stage
+   for them. Out: 1 when allowed.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdcond.c sfset_IsCondValid
@@ -78,7 +80,8 @@ int sfset_IsCondValid(SfdPly *hn, int index, int value) {
     return 1;
 }
 
-/* Reads a condition of a handle, or without one the value new handles get. An invalid handle is an error.
+/* Reads one of a decoder's numbered settings; with no decoder given, the starting value new decoders get. Out: 0. An
+   invalid decoder record is an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdcond.c SFD_GetCond
@@ -95,7 +98,7 @@ int SFD_GetCond(void *sfd, int index, int *out) {
     return 0;
 }
 
-/* What is known about the movie. An invalid handle is an error.
+/* Gives what a decoder knows about its movie. Out: 0. An invalid decoder record is an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdcond.c SFD_GetMvInf
@@ -109,7 +112,8 @@ int SFD_GetMvInf(void *sfd, SfdMvInf *out) {
     return r;
 }
 
-/* The first word of an element's work, its library handle. An invalid handle is an error.
+/* Gives the record of the library underneath one of a decoder's stages (for the sound stage, its sound player). Out:
+   0. An invalid decoder record is an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdcond.c SFD_GetTrHn
@@ -122,7 +126,8 @@ int SFD_GetTrHn(void *sfd, int index, int *out) {
     return 0;
 }
 
-/* The movie's Sofdec header, or 0 before one was read. An invalid handle is an error.
+/* Gives the movie's own header as read from the file: where it is and how long; nothing before one has been read.
+   Out: 0. An invalid decoder record is an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdcond.c SFD_GetSofdecHeader

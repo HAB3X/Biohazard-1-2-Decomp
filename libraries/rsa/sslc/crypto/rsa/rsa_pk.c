@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > rsa > rsa_pk.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rsa_pk.c).
    RSA_flags and rsa_get_pk_ctx, which creates the object's PK context on first use under a lock.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #define RSA_PK_FILE "./pubkey/rsa/../../pubkey/rsa/rsa_pk.c"
 #include <stdio.h>
@@ -15,8 +16,8 @@
 /* SSL-C: the RSA of the fork keeps its key as an R_EITEMS list and its method as a PK_METH;
  * pk_ctx is created on first use, under the lock. */
 /* ---- costruttore/distruttore reali ----
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_pk.c RSA_flags
 int RSA_flags(RSA *r) {
     return (r != 0) ? r->flags : 0;

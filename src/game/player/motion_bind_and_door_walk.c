@@ -40,8 +40,10 @@
    The pieces, by the number in act[2]: 0 and "others" walk to the spot; 1 and 2 play the first animation; 3 turns the
    character a quarter turn and starts the second; 4 and 5 play it out; 0xFF goes to step 0xCD.
 
+   The first animation blends in by character type; status flag 0x2000 is set meanwhile.
+
    Games: File 2 only.
-   Versions: Japanese. The first animation blends in by character type; status flag 0x2000 is set meanwhile. */
+   Versions: Japanese. */
 void Char_AlignToSavedGoalF2(DrawObjFull *o) {
     o->moveFlags |= 0x1F; /* for this frame: nothing stops, moves or hits it */
     o->status |= VER(0x800000, 0x2000);
@@ -70,7 +72,7 @@ void Char_AlignToSavedGoalF2(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0x27; /* what others see it doing: number 0x27 (not named yet) */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         /* File 2 blends in from 16 frames back for character type 2 (byte 0xBB2), 8 for the others */
         Char_StartMotionRef(o, 0.0f, *((u8 *)o + 0xBB2) == 2 ? -16.0f : -8.0f, (MotRef *)(D_006D57D0
@@ -83,7 +85,7 @@ void Char_AlignToSavedGoalF2(DrawObjFull *o) {
         break;
     case 3:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         o->unk92 += (s16)(o->act[1] == 0xCE ? 0x4000 : 0xC000);
         Char_StartMotionRef(o, 0.0f, 0.0f, (MotRef *)(D_006D57D0 + (o->act[1] == 0xCE ? 3 : 4) * 8));
@@ -97,7 +99,7 @@ void Char_AlignToSavedGoalF2(DrawObjFull *o) {
     case 5:
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) == 1) {
             o->act[2] = 0xFF;
-            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82(o);
         }
         break;
@@ -162,11 +164,13 @@ u8 Curve_SetOwnerMatrixF2(CurveMatrixOwner *owner, CurveRef *curves, f32 time) {
         6     walk until the door's walk-on distance is covered; at a door, start a half-second fade-out
         7     a partner (NPC) stands; a player, once the fade is done, changes rooms and takes its partners along
 
+   How the games differ: File 2 blends the door animation by character type and uses another status flag (0x2000000 in
+   place of 0x10000).
+
    Games: Both games.
-   Versions: Japanese. File 2 blends the door animation by character type and uses another status flag (0x2000000 in
-   place of 0x10000). */
+   Versions: Japanese. */
 void Char_WalkThroughDoorForActions42And65(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, nothing can hit it, its animation moves it unscaled, and flag 0x10 */
+    /* for this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does, and flag 0x10 */
     o->moveFlags |= 0x1D;
     o->flags |= 0x10000;
     o->unk31[1] = 0xFF;

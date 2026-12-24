@@ -4,7 +4,8 @@
    by_file_ctrl: the file lookup's control call; loads a certificate file, with X509_FILETYPE_DEFAULT taking SSLeay's
    default file and its environment override.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAAF10.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 

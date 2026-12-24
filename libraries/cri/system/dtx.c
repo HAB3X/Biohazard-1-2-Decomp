@@ -3,6 +3,7 @@
 /* CRI DTX: blocks of data passed back and forth between the main processor and the IOP; the calls that create and
    end a transfer.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/dtx.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define dtx_rpc_client dtx_cd
 #include "cri/stdio_2.h"

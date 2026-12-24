@@ -40,7 +40,7 @@ void AlphaHunter_StepLinkedDoor(Thing *t) {
     /* Every frame: nothing stops or hits it, and partners ignore it. */
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->noFloor = 0;
     switch (t->act[2]) {
     case 0:

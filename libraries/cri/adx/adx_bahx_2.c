@@ -4,6 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define ahxexecfunc D_001EDCB4
@@ -15,7 +16,7 @@
 extern void (*ahxexecfunc)(ADXB adxb);
 
 /* Does one round of unpacking AHX speech, through the registered AHX function.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adx_bahx_f2.c.
    Versions: Japanese. */
 // src: SHADOWCRI src/CRI/adx_bahx.c ADXB_ExecOneAhx
 void ADXB_ExecOneAhx(ADXB adxb)  {

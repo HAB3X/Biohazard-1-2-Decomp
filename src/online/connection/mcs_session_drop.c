@@ -27,8 +27,10 @@ void mcsls_syssend_command_drop2(int dropped, int master) {
 }
 
 /* mcsls_get_error_code: keeping online players in step, get error code.
-   Gives the number of the error that ended the online game, for the error screen. A serious
-   ("critical") error is given as its number plus 100; otherwise the ordinary error number.
+   Gives the number of the error that ended the online game, for the error screen and the game's report to the
+   lobby (record_battle_result). A serious ("critical") error is given as its number plus 100; otherwise the ordinary
+   error number. The file is in both games, but File 2's build has no such function: its report reads
+   get_session_status_code instead.
    Games: File 1 only.
    Versions: Japanese. */
 // src: MH1 0x00232B00

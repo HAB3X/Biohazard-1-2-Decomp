@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > evp_md_init.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_md_init.c).
    EVP_MD_CTX_init: sizes and clears a digest context's state.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"

@@ -252,8 +252,10 @@ s32 Scissortail_TakeHit(Thing *t) {
         action 3, step 0: 2 or 3 at random when it plays animation 3, 4 or 5; else 0 or 1
         action 4, step 3: 0 to 7 at random
 
+   How the games differ: File 1's copy also has a case for action 1, step 9.
+
    Games: File 2 only.
-   Versions: Japanese. File 1's copy also has a case for action 1, step 9. */
+   Versions: Japanese. */
 void Scissortail_PickStepVariantF2(Thing *t) {
     if (t->act[0] == 1) {
         switch (t->act[1]) {

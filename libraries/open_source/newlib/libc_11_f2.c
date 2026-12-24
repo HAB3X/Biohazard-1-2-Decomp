@@ -1,6 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > open source > newlib > libc_11_f2.c */
-/* main: Sony and C runtime library code (libc). */
+/* main: Sony and C runtime library code (libc).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 /* newlib's reentrancy data, as far as strtok needs it */
 struct _reent {

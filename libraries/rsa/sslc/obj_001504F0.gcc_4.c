@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > obj_001504F0.gcc_4.c */
 /* NETHTTP.BIN: SSL-C's crypto_sslc_null_key_exch_init, which has nothing to do and returns 0.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/adx/obj_001504F0.gcc.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: DMC3 src/lib/cri/adx/obj_001504F0.gcc.c func_00150540
 int crypto_sslc_null_key_exch_init(void) {

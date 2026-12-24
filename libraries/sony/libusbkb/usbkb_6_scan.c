@@ -4,7 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 
 #define D_004F5780 USBKB
 #define D_004F58C0 RDATA
@@ -35,7 +37,7 @@ extern int cnv_keycode(int map, unsigned char a, unsigned char b, int count, uns
    Step map: (1) keyboard gone? (2) raw mode: pass the keys through; (3) move the repeat timer on; (4) no new report:
    hand out a repeated key if one is due; (5) a new report: find the newly pressed keys, start or stop the repeat, and
    remember the report.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in usbkb_10_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_6.c SetResult_Read
 int SetResult_Read(void)  {

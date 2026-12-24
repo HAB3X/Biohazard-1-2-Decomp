@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > rna_crs_init.c */
 /* CRI PS2RNA sound output: its critical section.
-   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/ps2rna/obj_0015E5E0.gcc.c. */
+   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/ps2rna/obj_0015E5E0.gcc.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 #ifdef VERSION_F2
 #define D_005359A8 rna_crs_lvl
 #else

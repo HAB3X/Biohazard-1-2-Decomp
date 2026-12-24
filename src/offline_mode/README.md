@@ -62,7 +62,7 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 | `SaveNetFile_init` | Ends the offline session: clears the options' sessionReady and unk3B. (MH1's symbol name: SaveNetFile_init, "save net file init".) |
 | `func_00821C30` | Whether player p (0-3) is the first one in the current room |
 | `func_00821C80` | Whether player p (0-3) is in the current room |
-| `func_00821170` | Sends message m to 'to' (1-9; 10 means 8): to players 1-4 (kind 0) it is queued, else it is sent now when there is room |
+| `func_00821170` | Sends message m to 'to' (1-9; 10 stands for 8): to players 1-4 (kind 0) it is queued, else it is sent now when there is room |
 | `coalesce_single_outgoing_peer_message` | Queues m for player 'to' (1-4), in 4-byte steps (another player's queue: sent now) |
 | `func_00821950` | Player p (0 only, as written) enters room obj: the owner adds it to that room's four players in D_0083B960 and removes it from any other room's (take) or tells ... |
 | `dispatch_single_gameplay_message` | A message that arrived on channel n (1 to 9); m[2] is who sent it |

@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > mpeg video > mps_get.c */
 /* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/rel/movie_module/mps_get.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define fn_12_6C78 MPSLIB_CheckHn
 #define fn_12_6D5C MPSLIB_SetErr

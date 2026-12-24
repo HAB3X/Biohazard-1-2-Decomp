@@ -1,9 +1,10 @@
 // cc: ee-gcc2.96 -O2
 /* FILE 2 ONLY | libraries > cri > sofdec > SFH_AnalyHdrComment_f2.c */
 /* From a matched decomp.me scratch (decomp.me/scratch/gSKzg): gSKzg.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   The functions below compile to the same bytes as Outbreak's. Everything else of the file is a declaration
+   here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 #define TRUE (1)
 
@@ -30,8 +31,8 @@ Sint32 isEffectiveVer(SfhObj *sfh);
 
 void *memset(void *dst, int value, unsigned int size);
 
-/* Copies a Sofdec header's comment to a buffer of 0x41 bytes, so that the text always ends in a zero byte. Returns
-   0 for an unsupported header version.
+/* Copies the comment text out of a movie file's header, with an ending zero byte added. In: the header reader's
+   record; memory for the text (65 bytes). Out: 1 when copied; 0 when the header is not a version this library reads.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME gSKzg.c SFH_AnalyHdrComment

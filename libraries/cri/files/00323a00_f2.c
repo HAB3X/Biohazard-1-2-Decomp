@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > files > 00323a00_f2.c */
 /* CRI HTCI host files: the server that runs the open files.
-   From God Hand's decomp (god-hand-decomp, MIT): src/cod/00323a00.c. */
+   From God Hand's decomp (god-hand-decomp, MIT): src/cod/00323a00.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 typedef struct HtCiFile {
     signed char used;       /* 0x00 */

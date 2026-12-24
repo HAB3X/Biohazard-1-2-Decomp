@@ -5,13 +5,14 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 
 #include "cri/mpv.h"
 
-/* Records code and, when it is an error, calls the error callback; returns the callback's result. */
 /* Stores an error number in an error record and, when it is not 0, calls the record's error function, if one is set.
-   match: code also holds the callback while it is tested; a direct test of err->fn gives other registers.
+   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. code also holds the callback while it is tested; a direct test of err->fn gives other registers.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvapi.c mpv_CallErrFn

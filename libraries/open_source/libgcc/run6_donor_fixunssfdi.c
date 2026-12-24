@@ -2,7 +2,9 @@
 /* BOTH GAMES | libraries > open source > libgcc > run6_donor_fixunssfdi.c */
 /* libgcc2's float to unsigned 64-bit conversion, as Syphon Filter's decomp has it (syphon-filter-decomp, used with
    the author's permission): src/lib/libgcc/libgcc.c. -g: the retail libgcc was assembled without delay-slot
-   swapping. */
+   swapping.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 
 typedef unsigned int USItype;
 typedef unsigned long UDItype;

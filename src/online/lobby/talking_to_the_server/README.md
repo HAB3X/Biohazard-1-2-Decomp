@@ -62,11 +62,11 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `cnetGet_Login_UserHandle` | Copies a login user's handle name |
 | `cnetGet_Login_UserMiniData` | Copies a login user's mini data |
 | `cnetGet_Login_DecideUserMiniData` | Copies out the details of the player chosen to log in with (the chosen user's entry of the login users) |
-| `cnLBS_RecvData` | One frame of the lobby connection: takes up to four packets from the socket and runs the requests; 1 when a packet came in |
+| `cnLBS_RecvData` | Runs one frame of the lobby connection: takes up to four packets that have arrived from the server and handles each, then runs a little of any burst job |
 | `cnLBS_Get_ServerMessage` | Copies the server's last message |
 | `cnLBS_RequestPersonalDataChange` | Asks the server to change the player's personal data; cb gets the answer |
 | `_cnet_CallBack_Result_PersonalDataChange` | Burst job 9's callback: the answer to changing or registering the personal data moves the job on |
-| `__cnet_bgProg_RegistPersonalData` | Burst job 9's steps: asks to change the personal data, sends each part of it, then tells the job's callback how it went |
+| `__cnet_bgProg_RegistPersonalData` | Burst job 9, a little each frame: registers the player's personal details with the server (the form filled in when signing up) |
 | `Lbs_StartPlazaBurst` | Starts burst job 2, which reads what was asked for (val's bits) about every plaza; cb hears each step |
 | `_cnet_RecvFromLbs_AnswerPlazaNumOfPlaza` | The server answers with the number of plazas |
 | `Lobby_ReadPlazaJoinedUsers` | Copies out the number of players in a plaza |
@@ -138,9 +138,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `_cnet_RecvFromLbs_AnswerRuleControl` | The server's answer with which choices of a rule go with which: keeps them in the rule table and reports to the request's callback |
 | `_cnet_RecvFromLbs_MatchOpponentInfo` | The answer with one player of the match: keeps their id, handle and details, then asks for the next player; after the last one it asks for the players' status |
 | `_cnet_RecvFromLbs_MatchOpponentStatus` | The answer with one player's status in the match: keeps it and asks for the next player's; after the last one it asks for the battle code |
-| `__cnet_bgProg_ReadRoomAllocation` | Burst job 4: reads the number of rooms, then asks about each room, one request at a time, for each item the bit mask asks for (name, status, users...), and ... |
-| `__cnet_bgProg_ReadPlazaAllocation` | Burst job 2: reads the number of plazas, then asks about each plaza, one request at a time, for each item the bit mask asks for, and reports the result |
-| `__cnet_bgProg_ReadLobbyAllocation` | Burst job 3's steps: counts the lobbies, then asks for what was wanted about each one, a few at a time, and reports when all have answered |
+| `U8Val` | Out: v as a whole number |
+| `__cnet_bgProg_ReadRoomAllocation` | Burst job 4, a little each frame: fills in the room list the player sees |
+| `__cnet_bgProg_ReadPlazaAllocation` | Burst job 2, a little each frame: fills in the plaza list, as __cnet_bgProg_ReadRoomAllocation does for rooms |
+| `__cnet_bgProg_ReadLobbyAllocation` | Burst job 3, a little each frame: fills in the lobby list, as __cnet_bgProg_ReadRoomAllocation does for rooms, asking about a few lobbies at a time |
 | `_cnet_RecvFromLbs_AnswerAnnexExit` | The server's answer to leaving the annex: gives the result to the request's callback |
 | `Annex_RequestPlayerCount` | Asks how many players are in the annex; the callback gets the answer |
 | `__cnet_SendReq_MatchBattleCode` | Asks for the game session (0x6915 GAMESESSION) |

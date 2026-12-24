@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 
 #include "cri/cri_mwsfd.h"
@@ -14,7 +15,8 @@ extern char D_00221050[];
 
 extern char D_00221080[];
 
-/* Chooses the audio channel to play.
+/* Chooses which of a movie's sound tracks plays (a movie can carry several, such as languages). An invalid player is
+   reported as an error, as is a track number the movie does not have.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlySetAudioCh

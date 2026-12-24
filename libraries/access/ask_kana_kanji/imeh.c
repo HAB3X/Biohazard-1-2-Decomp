@@ -6,7 +6,8 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "capcom/types_4.h"
 
@@ -195,8 +196,8 @@ typedef struct SRCH {
 /* Looks in a list of grammar entries for one with the same class and form as a new entry. If there is one, it keeps
    the higher of the two "recently used" values. In: `p`, the list's start; `e`, the new entry, which sits at the
    list's end. Out: 1 when found, 0 when not.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002409B0
 int exist_synref(SYN *p, SYN *e) {
     for (; p < e; p++) {
@@ -213,8 +214,8 @@ int exist_synref(SYN *p, SYN *e) {
 /* Steps through a dictionary entry to the start of its next word. A word's characters are two bytes each with a first
    byte above 0x38; the next word starts at a byte that is not. In: `p`, the place; `end`, the entry's end. Out: the
    next word's start.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 u8 *next_wd(u8 *p, u8 *end) {
     while (p < end) {
         if (*p <= 0x38) {
@@ -227,8 +228,8 @@ u8 *next_wd(u8 *p, u8 *end) {
 
 /* Looks a reading up in the main dictionary. In: `key`, `len0`, the reading; `r`, where to put what was found. Out: 1
    when found, 0 when not.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00240BC0
 int main_getsyn(u8 *key, int len0, SRCH *r) {
     s16 len;
@@ -278,8 +279,8 @@ int dic_get1wd(s64 id, int a, int b, u8 *out);
    out if it beats the best so far. In: `ent`, the entry; `a`, `b`, the grammar class and form wanted; `best`, the best
    "recently used" value so far, updated; `out`, where to put the word; `tag`, a mark for which dictionary the entry is
    from.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00240E60
 void get1wd(u8 *ent, int a, int b, int *best, int out, int tag) {
     u8 *p;
@@ -319,8 +320,8 @@ void get1wd(u8 *ent, int a, int b, int *best, int out, int tag) {
 
 /* Fills in one candidate word from a dictionary record: its tag, its "recently used" value and its characters. In:
    `w0`, the candidate; `rec`, the record; `end`, the entry's end; `tag`.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00240FB0
 void set_wds(w0, rec, end, tag)
 void *w0;
@@ -344,8 +345,8 @@ int dic_getallwd(s64 id, int a, int b, int buf, int *out);
 /* Collects every word in a dictionary entry that suits the grammar wanted: the list of choices the player steps
    through. The list is kept in order, most recently used first. In: `ent`, the entry; `a`, `b`, the grammar class and
    form wanted; `cnt`, `pos`, the count and size of the list so far, updated; `buf`, the list; `tag`.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00241100
 void getallwd(u8 *ent, int a, int b, int *cnt, int *pos, int buf, int tag) {
     u8 *p;
@@ -386,8 +387,8 @@ void getallwd(u8 *ent, int a, int b, int *cnt, int *pos, int buf, int tag) {
 u8 *ins_wds(u8 *p, u8 *rt, int len, int total);
 
 /* Rounds an address up to an even one. Records in the candidate list start on even addresses.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static inline u8 *EvenAddress(u8 *p) {
     if ((u32)p & 1) {
         p++;
@@ -398,8 +399,8 @@ static inline u8 *EvenAddress(u8 *p) {
 /* Opens a gap in the candidate list at the place a new candidate belongs, so the list stays in order, most recently
    used first. In: `p`, the list; `rt`, the new candidate's "recently used" value; `len`, the gap's size; `total`, the
    list's size. Out: the gap.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002415A0
 u8 *ins_wds(u8 *p, u8 *rt, int len, int total)
 {
@@ -433,8 +434,8 @@ void clear_rtime(u8 *ent);
 
 /* Clears the "recently used" marks of the words in a list of dictionary entries, in the main dictionary and the
    short-term list alike, so old choices stop being preferred. In: `list`, `n`, the entries' numbers.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00241630
 void clear_allrtime(u64 *list, int n) {
     int off;
@@ -465,8 +466,8 @@ u8 *next_wd(u8 *, u8 *);
 
 /* Gives the highest "recently used" value among the words of a dictionary entry. A word given a higher value than this
    becomes the entry's first choice. In: `p`, the entry.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 max_rtime(u8 *p) {
     s32 max = 0;
     u8 *end = p + (u16)(p[0] + (p[1] << 8));

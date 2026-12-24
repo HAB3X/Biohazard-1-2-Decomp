@@ -4,7 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 #define D_004A4E50 Keycode_table_101
 #define D_004A5250 Keycode_table_106
 #define D_004A5650 Keycode_table_106_KANA

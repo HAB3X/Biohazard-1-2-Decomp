@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmps_scan.c */
 /* CRI Sofdec stream splitter: its buffers' flags, the system headers it has seen and the user data output.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmps.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mps_ob.h" /* Outbreak's layout */
@@ -27,8 +28,8 @@ int sfmps_IsPrepEnd(SfdPly *hn, int ch);
 int sfmps_DestroySub(MpsHn *mps);
 SfdRecSys *sfmps_GetHd(SfdPly *hn);
 
-/* The next piece of input: *addr and *len the first part, *total with the part after the ring's wrap. It does not use
-   limit.
+/* Gives the next data waiting in the splitter's input area: the first piece's address and length, and the total with
+   the piece after the ring's turn.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_RingGetRead
@@ -45,8 +46,8 @@ int sfmps_RingGetRead(SfdPly *hn, unsigned char **addr, int *len, int limit, int
     return ret;
 }
 
-/* Hands len bytes of stream id to the user data output, and calls the two callbacks registered for that stream when
-   they went in. Without an output for it the data is dropped.
+/* Hands a packet of other data to the extra output for its track, and calls the two functions registered for that
+   output when the data went in. Out: 1 when dealt with (also when nothing is listening), 0 when there was no room.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_PutUoch
@@ -79,7 +80,7 @@ int sfmps_PutUoch(SfdPly *hn, int id, unsigned char *data, int len) {
     return ret;
 }
 
-/* Whether all three output buffers are marked as ended.
+/* Says whether all three of the splitter's output areas are marked as having their last data.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_GetTermDst
@@ -95,7 +96,7 @@ int sfmps_GetTermDst(SfdPly *hn) {
     return a & b & c;
 }
 
-/* Marks the output buffers as ready once enough input has come in.
+/* Marks the splitter's output areas as ready once enough of the file has come in.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_ChkPrepFlg
@@ -110,7 +111,7 @@ void sfmps_ChkPrepFlg(SfdPly *hn) {
     }
 }
 
-/* Whether any of the three output buffers is marked as ready.
+/* Says whether any of the splitter's three output areas is marked as ready.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_GetPrepDst
@@ -126,7 +127,7 @@ int sfmps_GetPrepDst(SfdPly *hn) {
     return a | b | c;
 }
 
-/* Sets the ready flag of the three output buffers.
+/* Sets the "ready" mark of the splitter's three output areas.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_SetPrepDst
@@ -138,7 +139,7 @@ void sfmps_SetPrepDst(SfdPly *hn, int value) {
     SFBUF_SetPrepFlg(hn, mps->bufOut[2], value);
 }
 
-/* The largest numbers of audio and video streams announced by the three kinds of system header seen so far.
+/* Gives the largest numbers of sound tracks and picture tracks that the file's own headers have announced so far.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_GetStmNum
@@ -165,8 +166,8 @@ void sfmps_GetStmNum(SfdPly *hn, int *audio, int *video) {
     *video = prm->videoBound;
 }
 
-/* Keeps a system header as it came (up to 176 bytes) in the seek record: one that announces video in the first place,
-   one with audio only in the second.
+/* Keeps a copy of one of the file's own headers, as it came (up to 176 bytes), in the jump record: one that
+   announces pictures in the first place, one that announces sound in the second. They are needed again after a jump.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_SetMpsRaw
@@ -196,7 +197,7 @@ void sfmps_SetMpsRaw(SfdPly *hn, MpsHn *mps, unsigned char *data, int len) {
     MEM_Copy(dst, (char *)data, n);
 }
 
-/* Frees the handle's demultiplexer.
+/* Frees the splitter's file-format reader; a failure is reported as an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c SFMPS_Destroy
@@ -206,7 +207,8 @@ void SFMPS_Destroy(SfdPly *hn) {
     }
 }
 
-/* Decodes the two system headers kept in the seek record again, after a seek.
+/* Reads again, after a jump, the two file headers kept in the jump record. Out: 0, or an error when either cannot be
+   read.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_ReprocessHdr
@@ -224,8 +226,8 @@ int sfmps_ReprocessHdr(SfdPly *hn, SfdMpsPrm *prm, SfdRecSys *rec) {
     return r1;
 }
 
-/* Whether the input has received enough to start: the bytes of condition 22, or the whole buffer if that is
-   smaller.
+/* Says whether enough of the file has come in for the movie to start: the number of bytes one of the settings asks
+   for, or the whole input area if that is smaller.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_IsPrepEnd
@@ -249,7 +251,8 @@ int sfmps_IsPrepEnd(SfdPly *hn, int ch) {
     return 0;
 }
 
-/* Counts one more stream joined on (SFMPS_GetConcatCnt reads the count).
+/* Counts one more file joined on in end-to-end play. (The name speaks of pictures, but the count it raises is the
+   one SFMPS_GetConcatCnt reads.)
    Games: Both games.
    Versions: Japanese. */
 void Sofdec_increment_picture_count(void *sfd) {

@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > not identified > obj_001419B0.gcc.c */
 /* CRI ADX decoder (ADXB): what the sound's header said.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_001419B0.gcc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define func_00141A20 ADXB_GetBlkLen
 #define func_00141A28 ADXB_GetTotalNumSmpl

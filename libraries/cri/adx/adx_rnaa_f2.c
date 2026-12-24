@@ -3,6 +3,7 @@
 /* CRI PS2RNA sound output: PS2RNA_GetStartSmpl.
    From Resident Evil 4's GameCube decomp (adonis-singh/re4, used at the owner's word, PERMISSIONS.md round 4): its
    CRI C, recompiled for the PS2: src/lib/adx_rnaa.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "cri/cri_xpt.h"
 

@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > adx > func_0013CE50_f2.c */
 /* CRI LSC stream lists: a stream's file name.
    From a matched decomp.me scratch (decomp.me/scratch/tfuGw).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define NULL 0
 

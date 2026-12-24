@@ -2,11 +2,16 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > rc2_enc_cbc.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (rc2_enc.c).
    RC2_cbc_encrypt: RC2 in cipher block chaining mode, updating the IV.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc-2.1.0/crypto/rc2/rc2.h"
 #include "ssl/crypto/rc2/rc2_locl.h"
 
+/* Scrambles or unscrambles data with the RC2 block scrambler and the usual chaining, 8 bytes at a time; the starting
+   value is updated for the next call.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/rc2_enc.c RC2_cbc_encrypt
 void RC2_cbc_encrypt(in, out, length, ks, iv, encrypt) unsigned char *in;
 unsigned char *out;

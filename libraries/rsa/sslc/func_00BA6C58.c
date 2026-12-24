@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    bn_sub_words: r = a - b over n words, returning the borrow.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA6C58.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: PES6 src/overlays/https/func_00BA6C58.c func_00BA6C58
 unsigned long bn_sub_words(unsigned long *r, unsigned long *a, unsigned long *b, int n) {

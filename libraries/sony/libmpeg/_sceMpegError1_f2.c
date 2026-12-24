@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > sony > libmpeg > _sceMpegError1_f2.c */
 /* Sony's MPEG library (libmpeg): an error message with one number in it.
    From Dark Ages of the Rose's decomp (kira-502/dotr-decomp, CC0): src/sdk/libcdvd_1.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "sdk/common_4.h"
 

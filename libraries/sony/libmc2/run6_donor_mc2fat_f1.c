@@ -3,6 +3,7 @@
 /* libmc2 (PS2 memory card file system): free cluster search, path building, card format, file create and file write.
    From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/mc2fat/mc2fat.c.
    A #define maps a donor name to the name the symbol lists give its address.
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 
 #define Libc_Strncmp strncmp

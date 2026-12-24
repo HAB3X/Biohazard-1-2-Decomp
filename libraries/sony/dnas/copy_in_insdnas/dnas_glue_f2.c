@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > sony > dnas > copy in insdnas > dnas_glue_f2.c */
 /* Source: decompiled for this project from the game's code; no donor.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 /* INSDNAS.BIN (File 2): small pieces around the DNAS library's IOP code; the same code as in netdnas's dnas_glue.c. */
 

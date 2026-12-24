@@ -72,7 +72,7 @@ Drafts that do not match the game yet: `Neptune_PickStartPosition`.
 
 | Function | What it does |
 |---|---|
-| `start_motion_and_activate_banks` | Starts one of the shark's animations from its beginning |
+| `start_motion_and_activate_banks` | Starts one of the shark's animations at a chosen frame, on the animation layers not marked to start over; then marks every layer to start over |
 
 ### [neptune_shark_trigger_box_f1.c](neptune_shark_trigger_box_f1.c)
 

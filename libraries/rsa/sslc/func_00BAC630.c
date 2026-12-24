@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BAC630.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: SSLCERT_NAME_get_entry.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAC630.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define func_00BB3380 ERR_put_error
@@ -11,8 +12,8 @@
 extern RcomApiFunction D_00720498[];
 
 /* X509_NAME_get_entry, provider slot 25.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAC630.c func_00BAC630
 X509_NAME_ENTRY *SSLCERT_NAME_get_entry(X509_NAME *name, s32 index) {
     typedef X509_NAME_ENTRY *(*Operation)(X509_NAME *name, s32 index);

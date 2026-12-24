@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (cert.c).
    The certificate provider's trampolines for a certificate's serial number and validity times and for a name's DER
    bytes.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define sslcert_methods D_00720430
@@ -75,10 +75,10 @@ typedef struct SSLCERT_METHOD_TABLE {
 
 extern SSLCERT_METHOD_TABLE sslcert_methods;
 
-/* serialNumber_info, notAfter and notBefore call a two-argument helper (cert, &info) and copy the
- * three fields of the sslcert_info to the out parameters: type, data, length.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Gives a certificate's serial number, through the installed reader. In: the certificate; where to put the value's
+   kind, its bytes and its length. Out: 1, or 0 with an error noted when the reader for it is not installed or fails.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_get_serialNumber_info
 #line 320
 
@@ -104,6 +104,11 @@ long *len;
     return ret;
 }
 
+/* Gives the date after which a certificate is no longer valid, through the installed reader. In: the certificate;
+   where to put the value's kind, its bytes and its length. Out: 1, or 0 with an error noted when the reader for it
+   is not installed or fails.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_get_notAfter
 #line 342
 
@@ -129,6 +134,11 @@ long *len;
     return ret;
 }
 
+/* Gives the date before which a certificate is not yet valid, through the installed reader. In: the certificate;
+   where to put the value's kind, its bytes and its length. Out: 1, or 0 with an error noted when the reader for it
+   is not installed or fails.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_get_notBefore
 #line 364
 
@@ -154,9 +164,10 @@ long *len;
     return ret;
 }
 
-/* Calls name_get_info (case 23): *b gets the DER bytes and *c their length.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Gives a whole name from a certificate in its packed form, through the installed reader. Out: 1, or 0 with an error
+   noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_NAME_get_info
 #line 460
 

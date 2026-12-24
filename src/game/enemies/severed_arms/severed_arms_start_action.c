@@ -15,8 +15,10 @@
    In: t, the arms; act, the action; step, the step. Out: nothing; the action they were in is kept in prevAct, the new
    step's wait is set, and (online) the other players are told.
 
+   How the games differ: File 2's copy is in severed_arms_let_go_f2.c.
+
    Games: File 1 only.
-   Versions: Japanese. File 2's copy is in severed_arms_let_go_f2.c. */
+   Versions: Japanese. */
 void SeveredArms_StartAction(Thing *t, s32 act, s32 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -44,8 +46,10 @@ void enter_action_four(Thing *t) {
    In: t, the arms. hitStrength is how strong the hit was. Out: 1 when the hit was of strength 0 to 2 (the arms start
    the hurt step 0); 0 for any other (the step number stays as it was).
 
+   How the games differ: File 2's (severed_arms_f2.c) always starts step 0.
+
    Games: File 1 only.
-   Versions: Japanese. File 2's (severed_arms_f2.c) always starts step 0. */
+   Versions: Japanese. */
 s32 enter_action_3_and_test_part(Thing *t) {
     s32 r = 0;
 

@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > not identified > obj_00193240.gcc.c */
 /* CRI SFX: the Z offset and the kind of colour table.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_00193240.gcc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define func_00193328 SFX_SetOutZoffset
 #define func_00193420 SFXSET_SetTblPtn

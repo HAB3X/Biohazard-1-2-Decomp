@@ -2,7 +2,9 @@
 /* FILE 2 ONLY | libraries > open source > newlib > func_0011D310_f2.c */
 /* The maths library: modff.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission):
-   src/runtime/libm/func_0011D310.c. */
+   src/runtime/libm/func_0011D310.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 typedef union {
     float value;

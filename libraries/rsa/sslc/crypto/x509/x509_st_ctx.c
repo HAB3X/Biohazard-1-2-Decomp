@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > x509 > x509_st_ctx.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x509_st_ctx.c).
    X509_STORE_CTX_set_depth and X509_STORE_CTX_set_error.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -10,8 +11,8 @@
 #include "ssl/crypto/x509/x509_2.h"
 
 /* SSL-C: accessor of depth.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_st_ctx.c X509_STORE_CTX_set_depth
 void X509_STORE_CTX_set_depth(ctx, depth) X509_STORE_CTX *ctx;
 int depth;

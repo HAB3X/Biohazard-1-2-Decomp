@@ -3,7 +3,8 @@
 /* netdnas: the one-call MD5 of a buffer; writes the digest to md, or to a static buffer when md is null, and clears the
    working state. RCOM 1.1.0, the crypto library under the overlay's SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7608.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006E6DB0 func_006D64E8

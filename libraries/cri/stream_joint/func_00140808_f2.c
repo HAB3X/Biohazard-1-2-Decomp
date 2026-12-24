@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > stream joint > func_00140808_f2.c */
 /* CRI stream joints on the IOP: making a memory joint.
-   From a matched decomp.me scratch (decomp.me/scratch/5zn1C). */
+   From a matched decomp.me scratch (decomp.me/scratch/5zn1C).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 typedef signed char Sint8;
 typedef signed int Sint32;

@@ -2,14 +2,15 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmpv_scan3.c */
 /* CRI Sofdec video: the sequence header in the seek record.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 int MEM_Copy(void *dst, void *src, int n);
 SfdRecVideo *sfmpv_GetHd(SfdPly *player);
 
-/* Keeps the first sequence header (up to 512 bytes), the data rate and the time state in the seek record. A bit rate
-   of 0x3FFFF says that the movie does not give one.
+/* Keeps the first picture-track header (up to 512 bytes), the pictures' data rate and the clock's state in the jump
+   record, once.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_SetMpvHd
@@ -41,7 +42,8 @@ void sfmpv_SetMpvHd(SfdPly *player, int bitRate, SfdSjChunk *chunk) {
     picture->valid = 1;
 }
 
-/* The video part of the seek record; none once another stream has been joined on.
+/* Gives the picture part of the jump record; none when there is no jump record, or once another file has been joined
+   on.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_GetHd

@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bio_acc.c).
    BIO accessors, which are macros in SSLeay and functions in SSL-C: the retry flags, the callback and the method's
    name and type.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* crypto/bio/bio_acc.c */
 
 /* SSL-C: the BIO accessors, macros of bio.h in SSLeay, are functions here. */

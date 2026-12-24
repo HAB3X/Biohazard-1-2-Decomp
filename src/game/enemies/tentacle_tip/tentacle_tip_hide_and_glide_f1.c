@@ -41,7 +41,7 @@ void TentacleTip_StartActionSavingOld(Thing *t, s32 a, s32 b);
 /* Hides the tentacle tip when, in "The Hive", room 0x21, the room's camera number 6 is in use.
 
    Out: nothing; it is not drawn, its hidden step becomes 0xB (also in the room's record), the other players are told
-   (message 0x32), and it goes to action 5, step 10. Nothing happens if it is hidden already.
+   (message 0x32: its hidden step), and it goes to action 5, step 10. Nothing happens if it is hidden already.
 
    Games: File 1 only.
    Versions: Japanese. */

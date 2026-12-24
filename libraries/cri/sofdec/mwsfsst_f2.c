@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > sofdec > mwsfsst_f2.c */
 /* CRI Sofdec player: an input stream of its own (SST), run through a table of functions that can be installed.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsst.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define mwsfd_input_cb_tbl mwsstmng
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
@@ -32,7 +33,8 @@ MwsfdInputCb *mwsst_GetCb(void);
 MwsfdInputCbTbl *mwsst_GetCbTbl(void);
 int MWSST_IsEnable(MwsfdSst *sst);
 
-/* Runs the table's init, on the first call only.
+/* Starts the add-on sound-track player through its table, on the first call only. The add-on sound-track player is
+   reached through a table of functions that a game installs only if it wants it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_Init
@@ -48,7 +50,7 @@ void MWSST_Init(void) {
     }
 }
 
-/* Runs the table's finish when the last init is undone.
+/* Shuts the add-on sound-track player down through its table, when the last user is done.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_Finish
@@ -61,7 +63,8 @@ void MWSST_Finish(void) {
     }
 }
 
-/* Asks the table how much work memory the stream needs, in three sizes and in all; 0 without a table.
+/* Asks the add-on's table how much work memory a sound-track player needs, as three sizes and their sum; 0 when no
+   table is installed.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_CalcWorkSize
@@ -75,7 +78,8 @@ int MWSST_CalcWorkSize(int *size0, int *size1, int *size2) {
     return total;
 }
 
-/* Creates the stream in the work memory and returns its handle; 0 without a table.
+/* Makes the add-on's sound-track player in the work memory, through its table. Out: its record, or 0 when no table
+   is installed.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_CreateCoreHn
@@ -89,7 +93,7 @@ int MWSST_CreateCoreHn(char *work, int size) {
     return hn;
 }
 
-/* Frees the stream.
+/* Frees the add-on's sound-track player, through its table.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_DestroyCoreHn
@@ -101,9 +105,10 @@ void MWSST_DestroyCoreHn(int hn) {
     }
 }
 
-/* Starts the stream into its stream joint, when it is active. */
-/* match: here and below the handle is read before the table is checked, as in the game (the load sits in the first
-   branch's delay slot).
+/* Starts the add-on sound-track player on its pipe, if a movie player has one.
+   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. here and below the handle is read before the table is checked, as in the game (the load sits in the
+   first branch's delay slot).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c mwsst_Start
@@ -123,7 +128,7 @@ void mwsst_Start(MwsfdSst *sst) {
     }
 }
 
-/* Stops the stream, when it is active.
+/* Stops the add-on sound-track player, if a movie player has one.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_Stop
@@ -141,7 +146,7 @@ void MWSST_Stop(MwsfdSst *sst) {
     }
 }
 
-/* The stream's state; 0 when it is not active.
+/* Gives the add-on sound-track player's state; 0 when there is none.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c mwsst_GetStat
@@ -161,7 +166,7 @@ int mwsst_GetStat(MwsfdSst *sst) {
     return stat;
 }
 
-/* Calls the table's function at offset 32 with two values, when the stream is active.
+/* Asks the add-on sound-track player for its playing time, if there is one.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_GetTime
@@ -178,7 +183,7 @@ void MWSST_GetTime(MwsfdSst *sst, int a, int b) {
     }
 }
 
-/* Pauses the stream or lets it go on, when it is active.
+/* Pauses the add-on sound-track player or lets it carry on, if there is one.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c mwsst_Pause
@@ -196,7 +201,8 @@ void mwsst_Pause(MwsfdSst *sst, int sw) {
     }
 }
 
-/* Stops and frees the stream and its stream joint.
+/* Stops and frees a movie player's add-on sound-track player and its pipe, after letting the decoding job come to
+   rest.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_Destroy
@@ -221,7 +227,7 @@ void MWSST_Destroy(MwsfdSst *sst) {
     }
 }
 
-/* The record that holds the function table and its init count.
+/* Gives the record that holds the add-on's function table and its count of users.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c mwsst_GetCb
@@ -229,7 +235,7 @@ MwsfdInputCb *mwsst_GetCb(void) {
     return &mwsfd_input_cb_tbl;
 }
 
-/* The installed function table, or 0.
+/* Gives the add-on's installed function table, or 0 when the game installed none.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c mwsst_GetCbTbl
@@ -237,7 +243,8 @@ MwsfdInputCbTbl *mwsst_GetCbTbl(void) {
     return mwsfd_input_cb_tbl.tbl;
 }
 
-/* Whether a table is installed and the stream exists and has a handle.
+/* Says whether a movie player has a working add-on sound-track player: a table is installed, and the player was made
+   and has its record.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_IsEnable

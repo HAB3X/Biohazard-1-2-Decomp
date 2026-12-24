@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfxcnv_scan.c */
 /* CRI SFX: making the alpha tables of a conversion.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfxcnv.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 
@@ -15,7 +16,7 @@ struct SfxCnvTbl {
     void *table;
 };
 
-/* Makes the table for alpha by brightness.
+/* Builds the see-through-by-brightness table for a conversion.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxcnv.c sfxcnv_MakeAlpLumiTbl
@@ -23,7 +24,7 @@ void sfxcnv_MakeAlpLumiTbl(SfxCnvTbl *tbl, SfxFrame *frm) {
     SFXA_MakeAlpLumiTbl(tbl->ahn, frm->fno, tbl->table);
 }
 
-/* Makes the table for three levels of alpha.
+/* Builds the three-level see-through table for a conversion.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxcnv.c sfxcnv_MakeAlp3Tbl

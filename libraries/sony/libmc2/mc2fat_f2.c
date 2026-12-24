@@ -1,6 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 2 ONLY | libraries > sony > libmc2 > mc2fat_f2.c */
-/* main: Sony and C runtime library code (mc2fat). */
+/* main: Sony and C runtime library code (mc2fat).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define _sceMcFatGetNextClust func_00182B88
 #define _sceMcFatReadFatData func_00182A70
 

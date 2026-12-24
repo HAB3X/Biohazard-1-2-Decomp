@@ -4,6 +4,7 @@
    it replaces. Returns 1, or 0 when it cannot. The same C as File 1's func_006E7A10. RCOM 1.1.0, the crypto library
    under the overlay's SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7A20.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "http/object_names.h"
 

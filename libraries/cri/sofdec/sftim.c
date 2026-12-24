@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sftim.c */
 /* CRI Sofdec clock (SFTIM): the movie's time, time codes, frame rates and the time statistics (SFTMR).
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sftim.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/uty.h"
@@ -17,7 +18,8 @@ void sftim_Tc2TimeN(unsigned int rate, SfdTimeCode *tc, int *ticks, int *out_rat
 void sftim_AddHnVbIn(SfdPly *hn, int pos, int rate);
 void sftim_AddExtClock(SfdPly *hn, int pos, int rate);
 
-/* Sets up the clock part of the library; vrate is how many vertical blanks there are in 1000 seconds.
+/* Sets up the clock part of the library. `vrate` is the number of screen refreshes in 1,000 seconds (59,940 for
+   NTSC).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_Init
@@ -27,14 +29,14 @@ void SFTIM_Init(SfdTimLib *lib, int vrate) {
     lib->vrate = vrate;
 }
 
-/* Closes the clock part of the library: nothing to do.
+/* Would shut the clock part of the library down; nothing to do.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_Finish
 void SFTIM_Finish(SfdTimLib *lib) {
 }
 
-/* Whether the sound has stood still for too long, which is also reported as an error.
+/* Says whether a movie's sound has stood still for too long; if so, that is also reported as an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_IsStagnant
@@ -47,7 +49,8 @@ int SFTIM_IsStagnant(void *sfd) {
     return 0;
 }
 
-/* The movie's time, counted from its start.
+/* Gives a movie's time, counted from the movie's beginning, as a count and how many of it make a second. Out: 0, or
+   an error. An invalid decoder record is an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFD_GetTime
@@ -59,7 +62,8 @@ int SFD_GetTime(void *sfd, int *time, int *unit) {
     return SFTIM_GetTimeSub(hn, time, unit);
 }
 
-/* The movie's time, counted from where playing started.
+/* Gives a movie's time counted from where playing started (after a jump, not the movie's beginning). An invalid
+   decoder record is an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFD_GetTimeAfterSeek
@@ -70,7 +74,7 @@ int SFD_GetTimeAfterSeek(SfdPly *hn, int *time, int *unit) {
     return sfdtim_GetTimeAfterSeek(hn, time, unit);
 }
 
-/* The time, counted from where playing started.
+/* Gives the time counted from where playing started.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c sfdtim_GetTimeAfterSeek
@@ -78,7 +82,8 @@ int sfdtim_GetTimeAfterSeek(SfdPly *hn, int *time, int *unit) {
     return SFTIM_GetTime(hn, time, unit);
 }
 
-/* The time read from the clock now, not the one kept at the last server call.
+/* Gives the time read from the clock this instant, not the value kept at the last round. An invalid decoder record
+   is an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFD_GetNowTime
@@ -89,7 +94,7 @@ int SFD_GetNowTime(SfdPly *hn, int *time, int *unit) {
     return SFTIM_GetNowTime(hn, time, unit);
 }
 
-/* The time without a clock: -2 while the movie plays.
+/* The clock source for a movie that keeps no time: answers -2 while the movie plays. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c sftim_GetTimeNone
@@ -104,7 +109,8 @@ int sftim_GetTimeNone(void *sfd, int *time, int *unit) {
     return 0;
 }
 
-/* The time when the user's frames are the clock: -1 when the movie is not playing; while it plays, nothing is set.
+/* The clock source for a movie timed by the game's own picture count: answers -1 when the movie is not playing, and
+   leaves the values alone while it is. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c sftim_GetTimeUfrm
@@ -113,8 +119,8 @@ int sftim_GetTimeUfrm(void *sfd, int *time, int *unit) {
     return 0;
 }
 
-/* Whether the movie is in a state that has a time (4, playing, or 6, or their negatives); if not, the time is set to
-   -1.
+/* Checks that a movie is in a state that has a time (playing or ended, or failed from either). If not, the time is
+   set to -1. Out: 1 when it has a time.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_ChkRegularTime
@@ -129,7 +135,7 @@ int SFTIM_ChkRegularTime(void *sfd, int *time, int *unit) {
     return 1;
 }
 
-/* Compares two times with different units.
+/* Compares two times that may be counted in different units.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFD_CmpTime
@@ -137,7 +143,8 @@ int SFD_CmpTime(int num0, int den0, int num1, int den1) {
     return UTY_CmpTime(num0, den0, num1, den1);
 }
 
-/* Reads the clock anew, unless condition 71 leaves that to the library.
+/* Reads the clock afresh for a decoder, unless a setting leaves that to the library. Out: 0. An invalid decoder
+   record is an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c sftim_UpdateTimeHn
@@ -154,7 +161,8 @@ int SFD_UpdateTime(void *sfd) {
     return 0;
 }
 
-/* Turns a time code into a time, by the function for its frame rate and drop-frame flag.
+/* Turns a time code (hours, minutes, seconds, picture number) into a time, using the function for its picture rate
+   and for whether it uses drop-frame counting. A rate with no function is reported as an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_Tc2Time
@@ -171,8 +179,8 @@ void SFTIM_Tc2Time(SfdTimeCode *tc, int *time, int *unit) {
     handler(context, tc, time, unit);
 }
 
-/* Turns a time code at 23.976 frames a second, without dropped frame numbers, into a time in 1/1000 frames (it counts
-   24 a second).
+/* Turns a plain time code at 23.976 pictures a second into a time in thousandths of a picture, counting 24 to the
+   second.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c sftim_Tc2Time23N
@@ -181,7 +189,8 @@ void sftim_Tc2Time23N(int rate, SfdTimeCode *tc, int *ticks, int *out_rate) {
     *out_rate = rate;
 }
 
-/* The same at 29.97 frames a second, counted as 30.
+/* Turns a plain time code at 29.97 pictures a second into a time in thousandths of a picture, counting 30 to the
+   second.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c sftim_Tc2Time29N
@@ -190,7 +199,8 @@ void sftim_Tc2Time29N(int rate, SfdTimeCode *tc, int *ticks, int *out_rate) {
     *out_rate = rate;
 }
 
-/* The same at 59.94 frames a second, counted as 60.
+/* Turns a plain time code at 59.94 pictures a second into a time in thousandths of a picture, counting 60 to the
+   second.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c sftim_Tc2Time59N
@@ -199,7 +209,8 @@ void sftim_Tc2Time59N(int rate, SfdTimeCode *tc, int *ticks, int *out_rate) {
     *out_rate = rate;
 }
 
-/* Turns a drop-frame time code at 23.976 frames a second into a time in 1/1000 frames.
+/* Turns a drop-frame time code at 23.976 pictures a second into a time in thousandths of a picture, allowing for the
+   picture numbers that are left out each minute.
    likely: sftim_Tc2Time23D (high; DW4's constants and shape, without its field term)
    Games: Both games.
    Versions: Japanese. */
@@ -215,7 +226,8 @@ void convert_timecode_24_base(int rate, SfdTimeCode *tc, int *ticks,
     *out_rate = rate;
 }
 
-/* The same at 29.97 frames a second.
+/* Turns a drop-frame time code at 29.97 pictures a second into a time in thousandths of a picture, allowing for the
+   picture numbers that are left out each minute.
    likely: sftim_Tc2Time29D (high; DW4's constants and shape, without its field term)
    Games: Both games.
    Versions: Japanese. */
@@ -231,7 +243,8 @@ void convert_timecode_30_base(int rate, SfdTimeCode *tc, int *ticks,
     *out_rate = rate;
 }
 
-/* The same at 59.94 frames a second.
+/* Turns a drop-frame time code at 59.94 pictures a second into a time in thousandths of a picture, allowing for the
+   picture numbers that are left out each minute.
    likely: sftim_Tc2Time59D (high; DW4's constants and shape, without its field term)
    Games: Both games.
    Versions: Japanese. */
@@ -249,7 +262,8 @@ void convert_timecode_60_base(int rate, SfdTimeCode *tc, int *ticks,
     *out_rate = rate;
 }
 
-/* Moves the clocks one frame on when a paused movie is stepped by a frame (kind 2).
+/* The clock's part of a pause. Pausing and carrying on need nothing here; stepping a paused movie on by one picture
+   moves the clocks on by one picture's length.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_Pause
@@ -269,7 +283,7 @@ void SFTIM_Pause(void *sfd, unsigned int kind) {
     }
 }
 
-/* The length of one frame as a time, 0 while the frame rate is not known.
+/* Gives the length of one picture as a time; 0 while the picture rate is not known.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_GetTimeOneFrmVideo
@@ -287,7 +301,8 @@ void SFTIM_GetTimeOneFrmVideo(void *sfd, int *scale, int *rate) {
     *rate = value;
 }
 
-/* The movie's frame rate in frames per 1000 seconds, -1 while it is not known.
+/* Gives the movie's picture rate in pictures per 1,000 seconds (29,970 for 29.97 a second); -1 while it is not
+   known. Out: 0. An invalid decoder record is an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFD_GetFps
@@ -305,7 +320,7 @@ int SFD_GetFps(void *sfd, int *rate) {
     return 0;
 }
 
-/* Whether the time to take this frame has come.
+/* Says whether the time to hand a picture out has come.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_IsGetFrmTime
@@ -317,7 +332,7 @@ int SFTIM_IsGetFrmTime(void *sfd, SfdFrameInfo *frm) {
     return SFTIM_IsGetFrmTimeTunit(hn, frm->time, frm->unit);
 }
 
-/* Clears a time statistic.
+/* Clears one timing statistic.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTMR_InitTsum
@@ -350,7 +365,8 @@ typedef struct {
     void *unk274;
 } SfTimCnt;
 
-/* Counts one frame put out by the user and has the server look at it.
+/* Counts one picture shown by the game, for a movie timed by the game's own picture count, and asks for a round.
+   Out: 0. An invalid decoder record is an error.
    Games: Both games.
    Versions: Japanese. */
 int request_movie_clock_step(SfdPly *hn) {
@@ -365,7 +381,8 @@ int request_movie_clock_step(SfdPly *hn) {
     return 0;
 }
 
-/* Keeps the time of the frame now on screen, counts it and has the server look at it.
+/* Tells the decoder the time of the picture now on screen, counts it, and asks for a round. Out: 0. An invalid
+   decoder record is an error.
    Games: Both games.
    Versions: Japanese. */
 int Sofdec_publish_display_sync(SfdPly *hn, int time, int unit) {

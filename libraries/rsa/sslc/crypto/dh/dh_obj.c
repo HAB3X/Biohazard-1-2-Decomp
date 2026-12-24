@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > dh > dh_obj.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (dh_obj.c). DH_set, DH_get, DH_generate_key, DH_compute_key and
    DH_params_dup of SSL-C: the DH object keeps its key in an R_EITEMS list and works through a PK_CTX.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"

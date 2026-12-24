@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttps.c).
    HTTPS debug traces: the SSL state and alert callbacks, which print one character per step, the BIO byte capture
    and the layer's shutdown.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define g_https_acc1 Read_dump_buf
@@ -76,8 +77,8 @@ extern char D_0071ACA0[];
 /* A developers' trace of a secure (SSL) connection being set up. The SSL library calls it at each stage of the opening
    exchange with the server, and it records one character for each stage. A player never sees any of it.
    In: `ssl`, the connection; `where`, `ret`, the SSL library's details of the event.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c https_info_cb
 void ssl_info_cb(SSL *ssl, int where, int ret) {
     int state;
@@ -234,8 +235,8 @@ void https_alert_cb(SSL *ssl, int where, int ret);
 /* A developers' trace of the warnings and errors ("alerts") on a secure (SSL) connection. The SSL library calls it for
    every event; only alerts are traced, each as one character.
    In: `ssl`, the connection; `where`, what kind of event; `ret`, the alert's number.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c https_alert_cb
 void https_alert_cb(SSL *ssl, int where, int ret) {
     /* Not an alert: nothing to trace. */
@@ -455,8 +456,8 @@ void https_alert_cb(SSL *ssl, int where, int ret) {
 /* A developers' trace: keeps a copy of the first 255 bytes moving through a secure connection, received bytes in one
    area and sent bytes in another. The SSL library calls it on every read and write. In: `type`, 130 for a read and 131
    for a write; `src`, `len`, the bytes; `ret`, the read or write's result. Out: `ret`, unchanged.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c https_accum
 int bio_dump_cb(void *unused1, int type, const char *src, int len, int unused5, int ret) {
     int n;
@@ -510,8 +511,8 @@ extern void (*free_func)(void *);
 
 /* Shuts down the secure ("https") side of the web library and frees the certificates it loaded. (A certificate is a
    signed statement of who a server is; the library holds those of the authorities it trusts.) Out: 0.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c sceHTTPSTerminate
 int sceHTTPSTerminate(void) {
     int i;

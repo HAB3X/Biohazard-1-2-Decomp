@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > rcom_extra_b2.c */
 /* netdnas: RC6 encryption of one block with 20 rounds, from the RSA RCOM library (the body is the library's own).
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #define A_RC6Encrypt_20 func_007247E8
 
@@ -22,6 +23,9 @@ do { unsigned int m1, m2; \
 } while (0)
 
 #ifdef VERSION_F1
+/* Scrambles one 16-byte block with the RC6 block scrambler, 20 rounds.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 A_RC6Encrypt_20
 int A_RC6Encrypt_20(key, out, in)
 RC6_KEY *key;

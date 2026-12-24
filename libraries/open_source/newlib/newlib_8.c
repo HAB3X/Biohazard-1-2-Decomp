@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > open source > newlib > newlib_8.c */
 /* C library (newlib): reading formatted text (__svfscanf).
    From Dark Ages of the Rose's decomp (kira-502/dotr-decomp, CC0): src/sdk/newlib_8.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define func_0019F6E8 __svfscanf

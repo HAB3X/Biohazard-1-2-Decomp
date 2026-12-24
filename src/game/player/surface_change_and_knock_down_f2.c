@@ -32,9 +32,11 @@
         dry to water, or water to dry: take the twin step; a step with no twin becomes the first of the set
         no change of kind, but the step belongs to the other set: take the twin step
 
+   How the games differ: File 1's copy has fewer steps a set, and steps a character with status flags 0x88 back onto its
+   old spot.
+
    Games: File 2 only.
-   Versions: Japanese. File 1's copy has fewer steps a set, and steps a character with status flags 0x88 back onto its
-   old spot. */
+   Versions: Japanese. */
 void func_00639F40(void *enemy) {
     DrawObjFull *o = (DrawObjFull *)enemy;
     Vec3 p;
@@ -141,8 +143,10 @@ void func_00639F40(void *enemy) {
         otherwise: the getting-up step of the hurt action (action 3, step 0x11 or 0x10)
    act[3] keeps whether "quick" was set.
 
+   How the games differ: File 1's is Char_KnockDown, with one argument.
+
    Games: File 2 only.
-   Versions: Japanese. File 1's is Char_KnockDown, with one argument. */
+   Versions: Japanese. */
 void Char_KnockDownF2(DrawObjFull *o, s32 quick) {
     s32 front = (u16)((s16)Geom_HeadingTo(o->pos, ((FlBone **)((Slot1468 *)o->model)->blockTable)[21]->world[3]) -
                       o->unk92 + 0x4000) < 0x8000;
@@ -167,7 +171,7 @@ void Char_KnockDownF2(DrawObjFull *o, s32 quick) {
             Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
             break;
         default:
-            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82(o);
             if (front) {
                 Char_StartMotion(o, 0x1043, 0.0f, quick ? 0.0f : 10.0f);
@@ -184,5 +188,5 @@ void Char_KnockDownF2(DrawObjFull *o, s32 quick) {
         Char_SaveStart(o); /* remember where it stands as this begins */
     }
     o->act[3] = quick != 0;
-    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
 }

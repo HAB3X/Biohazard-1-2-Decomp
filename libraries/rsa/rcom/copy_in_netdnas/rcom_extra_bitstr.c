@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > rcom_extra_bitstr.c */
 /* netdnas: the DER encoders of the ASN.1 BIT STRING, from the RSA RCOM library (the bodies are the library's own).
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #define DEREncodeNamedBitString func_007178E0
 #define DEREncodeBitString func_00717AB0
@@ -11,11 +12,10 @@
 #include "rcom/asn.h"
 #include "rcom/berder.h"
 
-/* As DEREncodeBitString, but first trims the trailing zero bits (a named bit string drops the bits after the last 1),
-   updating the length and the unused count. An all-zero string becomes one content byte 0, without the unused-count
-   byte.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Packs a string of named on-off flags, first dropping the zero bits after the last set one, as the strict packing
+   rules require. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeNamedBitString
 int DEREncodeNamedBitString(void *ctx, unsigned int tag, unsigned char *tagBytes, DerBitStringIn *in)
 {
@@ -64,10 +64,10 @@ plain_full:
     return ASN_AddElement(ctx, tag, tagBytes, in->data, len);
 }
 
-/* Encodes a BIT STRING: the unused-bit count first, then the bytes, the last one with its unused bits cleared. 2052
-   when the count is 8 or more, or is not 0 for an empty string.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Packs a string of bits: a count of unused bits in the last byte, then the bytes. Out: 0; 2052 for a count of 8 or
+   more.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeBitString
 int DEREncodeBitString(void *ctx, unsigned int tag, unsigned char *tagBytes, DerBitStringIn *in)
 {

@@ -21,8 +21,10 @@ extern Thing *D_00386AD0[50];
 
    When the game runs it: when a room is set up.
 
+   How the games differ: File 2's copy is in placement_frame_f2.c.
+
    Games: File 1 only.
-   Versions: Japanese. File 2's copy is in placement_frame_f2.c. */
+   Versions: Japanese. */
 void Enemy_EmptyPool(void) {
     u8 i;
 

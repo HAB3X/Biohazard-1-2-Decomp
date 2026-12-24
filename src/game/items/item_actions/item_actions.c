@@ -313,7 +313,7 @@ s32 Item_UseAtSpotWithServer(DrawObjFull *o, u8 *item) {
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart((ActorD *)o); /* remember where it stands as this begins */
-        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         clear_answer_and_send_item_message(o, 2, *item);
         if (is_session_offline() == 1) {
             ItemSlot_Release(*item, 0xFF);
@@ -370,7 +370,7 @@ s32 Item_UseAtSpotWithServer(DrawObjFull *o, u8 *item) {
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart((ActorD *)o); /* remember where it stands as this begins */
-        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         return 1;
     }
     return 0;

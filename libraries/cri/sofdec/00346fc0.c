@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 typedef signed char Sint8;
@@ -26,6 +27,10 @@ typedef struct {
 extern void SFX_GetTagInf(void *p, Sint32 *a, Sint32 *b);
 
 
+/* Copies the extra tagged information of the present movie picture (where it is and how long) into the picture
+   details handed to the game.
+   Games: Both games.
+   Versions: Japanese. */
 // src: GODHAND src/cod/00346fc0.c mwsfsfx_SetSfxInfTag
 void mwsfsfx_SetSfxInfTag(SFX *sfx, Sint32 unused, INF *inf) {
     Sint32 a;

@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > not identified > func_0015EAC0_f2.c */
 /* CRI Sofdec player library: the seek flag.
    From a matched decomp.me scratch (decomp.me/scratch/GITdW).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 typedef int Sint32;

@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    BN_usub: subtracts b's magnitude from a's into result and trims it; returns 0 without writing when b has more
    words than a. Derived from SSLeay / OpenSSL (notice below).
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_add.c (BN_usub).
  * licence: ssleay (see THIRD_PARTY.md) */

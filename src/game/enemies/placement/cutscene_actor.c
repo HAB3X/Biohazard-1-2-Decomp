@@ -51,7 +51,7 @@ void ScriptedEnemy_Update(CutsceneActor *a) {
                 a->act[2] = 0;
             }
             if (a->keepScaledMove == 0) {
-                a->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
+                a->moveFlags |= 8; /* for this frame: it moves as far as its animation does */
             }
             if (a->moveFrames != 0) {
                 flmatInit(mat);

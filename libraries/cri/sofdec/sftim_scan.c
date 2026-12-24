@@ -3,6 +3,7 @@
 /* CRI Sofdec clock: reading the time and deciding when a frame is due. The casts to volatile stand for members that
    the vertical blank interrupt changes; SfdTim does not declare them so.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sftim.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define sfd_Lock SFLIB_LockCs
 #define sfd_Unlock SFLIB_UnlockCs
@@ -15,7 +16,8 @@ void SFTIM_IsExecTime(SfdPly *hn, int time, int unit, int *decision, int delay);
 void sftim_IsTakeOffExecTime(SfdPly *hn, int time, int unit, int *decision);
 void sftim_IsGrExecTime(SfdPly *hn, int *decision, float t, float ref);
 
-/* Whether the start counter runs: it has been started and the movie is to play.
+/* Says whether the count of refreshes since the first picture should run: it has been started, and the movie has
+   been asked to play.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c sftim_IsVbinStIncre
@@ -26,7 +28,7 @@ int sftim_IsVbinStIncre(SfdPly *hn, SfdTim *tim) {
     return hn->reqStat == 4;
 }
 
-/* Whether the sound has stood still for more seconds than condition 51 allows (0 turns the test off).
+/* Says whether the movie's time has stood still for more seconds than a setting allows (0 switches the check off).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c sftim_IsAudioStagnant
@@ -45,7 +47,8 @@ int sftim_IsAudioStagnant(SfdPly *hn) {
     return threshold < pos / rate;
 }
 
-/* Reads the clock that condition 15 chooses; without one, the movie has no time.
+/* Reads the clock source the movie is set to follow (none, the screen refresh, the sound, and so on), with the
+   library's lock held. With no source, the movie has no time.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_GetNowTime
@@ -66,7 +69,7 @@ int SFTIM_GetNowTime(SfdPly *hn, int *time, int *unit) {
     return ret;
 }
 
-/* The time by the count of vertical blanks.
+/* The clock source that follows the screen refresh: the count of refreshes since the movie started. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c sftim_GetTimeVsync
@@ -82,8 +85,9 @@ int sftim_GetTimeVsync(void *sfd, int *time, int *unit) {
     return 0;
 }
 
-/* Sets a function of the caller's that decides which pictures to skip.
-   Games: Both games.
+/* Registers a function of the game's that decides whether a picture is skipped. Out: 0. An invalid decoder record is
+   an error.
+   Games: Both games; File 2 also has its own copy in sftim_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFD_SetUsrIsSkipFn
 int SFD_SetUsrIsSkipFn(void *sfd, SfdIsSkipFn fn) {
@@ -96,7 +100,8 @@ int SFD_SetUsrIsSkipFn(void *sfd, SfdIsSkipFn fn) {
     return 0;
 }
 
-/* The frame rate at the present playback speed, in frames per 1000 seconds, -1 while it is not known.
+/* Gives the picture rate at the present playing speed, in pictures per 1,000 seconds; -1 while it is not known. Out:
+   0. An invalid decoder record is an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFD_GetPlayFps
@@ -116,7 +121,8 @@ int SFD_GetPlayFps(SfdPly *hn, int *out) {
     return 0;
 }
 
-/* Whether the time to take a frame with this display time has come; always when condition 14 is set.
+/* Says whether the time to hand out a picture with a given showing time has come; always yes when the game takes
+   pictures early and times them itself.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_IsGetFrmTimeTunit
@@ -131,8 +137,8 @@ int SFTIM_IsGetFrmTimeTunit(void *sfd, int time, int unit) {
     return verdict;
 }
 
-/* Whether the time to draw a frame with this display time has come, for programs that take frames early (condition
-   14); always without it.
+/* For a game that takes pictures early: says, through `verdict`, whether the time to draw a picture with a given
+   showing time has come. Out: 0. An invalid decoder record is an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFD_IsDrawTime
@@ -157,8 +163,9 @@ int SFD_IsDrawTime(SfdPly *hn, int time, int unit, int *verdict) {
     return 0;
 }
 
-/* Whether a display time has come, looking delay vertical blanks ahead. Without a clock it always has; before the
-   clock runs sftim_IsTakeOffExecTime decides.
+/* Decides whether a showing time has come, looking a set number of screen refreshes ahead. With no clock it always
+   has. Before the clock has started, the count of refreshes since the first picture decides. When the movie follows
+   the sound, a margin is used so pictures do not flicker between early and late.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_IsExecTime

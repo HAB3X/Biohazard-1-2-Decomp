@@ -156,7 +156,7 @@ ChatBinary_OnReceive = 0x0054D4D0; // type:func
 // src: BEHAVIOUR answer callback: on success moves the second step on, else sets it to 7
 FrontEnd_OnAnswerSubStepOr7 = 0x0054D840; // type:func
 // src: BEHAVIOUR lobby callback: someone else left the room
-Room_OtherLeftCallback = 0x0054DA20; // type:func
+Annex_AddArrivingMember = 0x0054DA20; // type:func
 // src: BEHAVIOUR a member leaving the room: removes it from the member list and the records
 RoomMember_Leave = 0x0054DB10; // type:func
 // src: BEHAVIOUR answer callback: with 0 copies the personal record (LobbyRecord_CopyPersonal), else the server message

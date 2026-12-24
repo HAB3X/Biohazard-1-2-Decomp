@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > PS2RNA_Init.c */
 /* CRI PS2RNA (the sound output through the IOP): starting the library and choosing the output mode.
    From a matched decomp.me scratch (decomp.me/scratch/RKO0v).
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define PS2RNA_InitIopSnd initialize_remote_PS2RNA_service_through_RPC_0c_candidate
@@ -55,8 +56,9 @@ void scePrintf(const char *fmt, ...);
 void *sceSifAllocIopHeap(unsigned int);
 
 /* Starts the sound output part of the library: the part that carries unpacked sound across to the second processor,
-   which plays it. If memory on the second processor cannot be had, it prints a message and halts.
-   Games: Both games.
+   which plays it. If memory on the second processor cannot be had, or the message link to it cannot be made, it
+   prints a message and halts.
+   Games: Both games; File 2 also has its own copy in PS2RNA_Init_f2.c.
    Versions: Japanese. */
 // src: DECOMPME RKO0v.c PS2RNA_Init
 void PS2RNA_Init() {

@@ -69,8 +69,8 @@ s32 Mash_EnterStepBC(DrawObjFull *o) {
 /* Plays the motion D_006D5928 of action 0x2A and stays in it.
    File 1 only. */
 void Char_PlayHoldMotion1(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     /* If it was just told to change its animation, start this step from its beginning. */
@@ -89,7 +89,7 @@ void Char_PlayHoldMotion1(DrawObjFull *o) {
         o->rootMove[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006D5928);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -103,8 +103,8 @@ void Char_PlayHoldMotion1(DrawObjFull *o) {
 /* Plays the motion D_006D5930 of action 0x2A and stays in it.
    File 1 only. */
 void Char_PlayHoldMotion2(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     /* If it was just told to change its animation, start this step from its beginning. */
@@ -123,7 +123,7 @@ void Char_PlayHoldMotion2(DrawObjFull *o) {
         o->rootMove[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006D5930);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -137,8 +137,8 @@ void Char_PlayHoldMotion2(DrawObjFull *o) {
 /* Plays the motion D_006D5938 of action 0x2A, then puts the actor back in action 1, standing (motion 0x2050).
    File 1 only. */
 void Char_PlayMotionThenIdle1(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     /* If it was just told to change its animation, start this step from its beginning. */
@@ -157,7 +157,7 @@ void Char_PlayMotionThenIdle1(DrawObjFull *o) {
         o->rootMove[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006D5938);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -185,8 +185,8 @@ void Char_PlayMotionThenIdle1(DrawObjFull *o) {
 /* As Char_PlayMotionThenIdle1, with the motion D_006D5940.
    File 1 only. */
 void Char_PlayMotionThenIdle2(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     /* If it was just told to change its animation, start this step from its beginning. */
@@ -205,7 +205,7 @@ void Char_PlayMotionThenIdle2(DrawObjFull *o) {
         o->rootMove[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006D5940);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */

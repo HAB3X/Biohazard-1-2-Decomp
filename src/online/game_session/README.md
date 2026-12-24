@@ -89,7 +89,7 @@ Built into GAME.BIN, NETAQ.BIN. A file whose name ends in `_f1` or `_f2` is for 
 | `count_free_name_rows` | Counts the free rows of the table of 50 names |
 | `lookup_session_name` | Looks a name up in the table of 50: 1 if its entry's second string matches too, 2 if not, 0 if the name is absent |
 | `MatchPlayer_SetFlag` | Sets the flag of the match player slot (of 4) whose id byte is id |
-| `func_008244F0` | Stores v in D_008B910C (game_start.c sets it to 1 and the results code to 3; what it means is not proven) |
+| `func_008244F0` | Stores v in D_008B910C (game_start.c sets it to 1 and the results code to 3; what it stands for is not proven) |
 
 ### [aq_msg.c](aq_msg.c)
 

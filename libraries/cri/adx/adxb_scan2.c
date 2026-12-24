@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxb_scan2.c */
 /* CRI ADX decoder (ADXB): taking a handle, its data ID, its saved state and its key.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxb.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 #include "cri/skg.h"

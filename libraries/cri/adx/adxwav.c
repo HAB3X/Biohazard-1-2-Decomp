@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxwav.c */
 /* CRI ADX decoder: WAV files, their header and their 16-bit, 8-bit and 4-bit samples.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxwav.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 #include "cri/string_2.h"

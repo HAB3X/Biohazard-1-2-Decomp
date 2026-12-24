@@ -20,7 +20,7 @@ void Char_ShoulderPartner(DrawObjFull *o) {
     u16 own;
     u16 theirs;
 
-    /* for this frame: nothing can hit it, its animation moves it unscaled, flag 0x10 (not known yet) */
+    /* for this frame: nothing can hit it, it moves as far as its animation does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1C;
     if (Char_TakeMotionChange(o)) {
         stand_again(o, 10.0f);
@@ -35,7 +35,7 @@ void Char_ShoulderPartner(DrawObjFull *o) {
             o->status &= ~STATUS_PAIRED;
             partner->status &= ~STATUS_PAIRED;
             start_step(o, 1, 0);
-            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
             stand_again(o, 10.0f);
             return;
         }
@@ -62,7 +62,7 @@ void Char_ShoulderPartner(DrawObjFull *o) {
         o->rootMove[1] = 0.0f;
         o->rootMove[2] = 0.0f;
         o->timer0 = gOptions.halfRate ? 150 : 300;
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x2051, 0.0f, 10.0f);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -102,9 +102,9 @@ void Char_ShoulderPartner(DrawObjFull *o) {
             PARTNER_STEP(o, partner) = 3;
             o->timer3 = TOGETHER_FRAMES;
         }
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(partner);
         own = OWN_FIRST_MOTION(partner, (partner->status & 8) ? 1 : 0);
         theirs = PARTNER_FIRST_MOTION((partner->status & 8) ? 1 : 0);

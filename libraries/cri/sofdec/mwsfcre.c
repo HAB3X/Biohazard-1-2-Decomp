@@ -3,6 +3,7 @@
 /* CRI Sofdec player, creation: how much work memory a player needs, checking its parameters, and the user's memory
    functions.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfcre.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd.h"
 #include "cri/sfmpv.h"
@@ -19,8 +20,9 @@ extern char E0203262_MWSFCRE_ResetSfdHn_SFD_SetErrFn_failed[];
 extern char E3012100_M1V_Decode_is_not_support_yet[];
 extern char E3012101_Buffer_format_is_invalid[];
 
-/* The sizes of the input buffer, the sound buffer and the decoder's work areas, from the highest bit rate, the
-   number of buffered frames and the movie type.
+/* Works out how much memory a new movie player needs for its input area, its sound area and the picture decoder's
+   three work areas, from the movie's highest data rate and the number of pictures to hold. Sound-only and
+   picture-less kinds of player need fewer of them.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_CalcWorkStmBuf
@@ -57,7 +59,8 @@ void mwsfcre_CalcWorkStmBuf(MwsfdCreInf *cprm, int *inBuf, int *f1, int *xBuf, i
     }
 }
 
-/* The size of a frame, and of its colour planes: half the width rounded up to 32, half the height.
+/* Works out the picture size a new movie player must allow for, and the size of the colour part of each picture:
+   half the width, rounded up to a multiple of 32, and half the height.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_CalcFrmRes
@@ -73,7 +76,8 @@ void mwsfcre_CalcFrmRes(MwsfdCreInf *cprm, int *width, int *height, int *halfWid
 
 void mwsfcre_CalcWorkFrmBuf(MwsfdCreInf *cprm, int *frmSize, int *picBufSize);
 
-/* The Sofdec library's number for a frame buffer format of the player.
+/* Turns the player's number for a picture memory layout into the decoder's. An unknown number is reported as an
+   error and treated as layout 3.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_ConvBufFmtFromMwsfd
@@ -95,7 +99,8 @@ int mwsfcre_ConvBufFmtFromMwsfd(int format) {
     return result;
 }
 
-/* The bytes mwPlyCalcWorkSfd adds to allow for alignment.
+/* Gives the 256 spare bytes added to a movie player's memory needs, to allow for areas having to start on round
+   addresses.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_GetAlignMargin
@@ -103,7 +108,9 @@ int mwsfcre_GetAlignMargin(void) {
     return 256;
 }
 
-/* The size of the player's own work area: input, sound, decoder and frame buffers.
+/* Works out how much work memory a movie player's main parts need: the input area, the sound area, the picture
+   decoder's work areas and the picture memories, plus fixed amounts and a margin. In: `cprm`, the settings the
+   player will be made with.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwPlyCalcWorkSfd
@@ -131,7 +138,8 @@ int mwPlyCalcWorkSfd(MwsfdCreInf *cprm) {
     return size + 0x800;
 }
 
-/* The size of the effects' work area, with a buffer for additional information if that is in use.
+/* Works out how much work memory a movie player's picture converter needs, plus an area for extra tagged information
+   when that is in use.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwPlyCalcWorkCompo
@@ -144,7 +152,8 @@ int mwPlyCalcWorkCompo(MwsfdCreInf *cprm) {
     return size;
 }
 
-/* The whole work memory a player with these parameters needs; 0 without parameters.
+/* Works out all the work memory a movie player with the given settings needs. The game calls it to know how much to
+   set aside before making a player. Out: the bytes; 0 with an error report when no settings are given.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwPlyCalcWorkCprmSfd
@@ -161,7 +170,7 @@ int mwPlyCalcWorkCprmSfd(MwsfdCreInf *cprm) {
 
 void mwsfcre_AttachPicUsrBuf(MwsfdPly *ply);
 
-/* Ends a Sofdec handle and reports an error.
+/* Frees a movie decoder record; a failure is reported as an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c MWSFCRE_DestroySfd
@@ -172,8 +181,8 @@ void MWSFCRE_DestroySfd(void *sfd) {
     }
 }
 
-/* Stops the player's Sofdec handle and gives it the error function and the picture user buffer again; -1 on an
-   error.
+/* Puts a player's movie decoder back to its starting state for the next movie: stops it, registers the player's
+   error function with it again, and hands it the extra-data area again. Out: 0, or -1 after an error report.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c MWSFCRE_ResetSfdHn
@@ -193,7 +202,8 @@ int MWSFCRE_ResetSfdHn(MwsfdPly *ply) {
     return 0;
 }
 
-/* -1 when no work area is given and the user's malloc and free functions are not both set, otherwise 0.
+/* Checks that a new player has somewhere to get memory: either the settings supply a work area, or the game has
+   registered both a "give memory" and a "take memory back" function. Out: 0 when it has; -1 when not.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_IsOkUsrMalloc
@@ -210,7 +220,8 @@ int mwsfcre_IsOkUsrMalloc(MwsfdCreInf *cprm) {
     return result;
 }
 
-/* 0 when the parameters ask for a bare MPEG-1 video stream or for an unknown buffer format.
+/* Checks a new player's settings. Two things are refused, each with an error report: a bare picture-only stream (not
+   supported) and an unknown picture memory layout. Out: 1 when the settings are fine, 0 when not.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_IsOkCprm
@@ -228,8 +239,8 @@ int mwsfcre_IsOkCprm(MwsfdCreInf *cprm) {
     return ok;
 }
 
-/* The movie type from its header: 1 for a system stream with sound, 3 for one without, 2 for a bare video stream,
-   otherwise 0.
+/* Says what kind of movie file a header describes: 1 for a full movie with sound, 3 for one without sound, 2 for a
+   bare picture stream, 0 for anything else.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_DecideFtypeByHdrInf
@@ -248,7 +259,8 @@ int mwsfcre_DecideFtypeByHdrInf(SfdAnaInf *inf) {
     return kind;
 }
 
-/* Registers the user's malloc and free functions and their argument.
+/* Registers the game's own "give memory" and "take memory back" functions for movie players made without a work
+   area, with a value handed to both.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwPlySetMallocFn
@@ -261,7 +273,7 @@ void mwPlySetMallocFn(void *(*mallocFn)(void *obj, int size), void (*freeFn)(voi
     work->mallocObj = obj;
 }
 
-/* Takes memory through the user's malloc function.
+/* Takes memory through the game's registered function.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_UsrMalloc
@@ -271,14 +283,14 @@ void *mwsfcre_UsrMalloc(int size) {
     return work->mallocFn(work->mallocObj, size);
 }
 
-/* Nothing to do: the player's own work area is given back as a whole.
+/* Would give a block back to a player's own work area; nothing to do, since that area is handed back whole.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_OrgFree
 void mwsfcre_OrgFree(MwsfdPly *ply, void *ptr) {
 }
 
-/* Gives memory back through the user's free function.
+/* Gives memory back through the game's registered function.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_UsrFree

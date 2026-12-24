@@ -21,8 +21,10 @@
         otherwise: standing (action 1, step 0)
    In the scenarios numbered from SCENARIO_SHOWDOWN_1 up to 0x17 its height is fixed: 300 when dead, 611 when alive.
 
+   How the games differ: File 1's copy sets a height in one room only, and gives it a round shadow.
+
    Games: File 2 only.
-   Versions: Japanese. File 1's copy sets a height in one room only, and gives it a round shadow. */
+   Versions: Japanese. */
 void RegisLicker_InitF2(Thing *enemy) {
     RegisInitView *o = (RegisInitView *)enemy;
     u8 seconds;

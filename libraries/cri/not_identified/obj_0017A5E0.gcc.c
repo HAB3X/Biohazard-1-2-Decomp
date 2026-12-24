@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > not identified > obj_0017A5E0.gcc.c */
 /* CRI Sofdec player (MWSFD): stopping the decode server at a safe point; MWSTM: start-up.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_0017A5E0.gcc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define func_001758A8 mwPlySaveRsc
 #define func_001758C0 mwPlyRestoreRsc

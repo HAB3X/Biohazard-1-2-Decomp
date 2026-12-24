@@ -2,13 +2,15 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdply_0_sfply_StatPlay.c */
 /* CRI Sofdec handles: the step of a playing movie.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 int sfply_ChkBpa(SfdPly *h);
 int sfply_ChkFin(SfdPly *h);
 
-/* The step of a playing movie: looks for its end and for a want of data.
+/* A decoder's round for a playing movie: looks for the movie's end and for data running short. Out: the state to be
+   in next.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_StatPlay

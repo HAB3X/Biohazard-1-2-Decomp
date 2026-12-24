@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 2 ONLY | libraries > cri > files > func_0013A040_f2.c */
 /* CRI DVCI disc files: comparing two file names.
-   From a matched decomp.me scratch (decomp.me/scratch/qYgNt). */
+   From a matched decomp.me scratch (decomp.me/scratch/qYgNt).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define dvci_stricmp compare_equal_length_filenames_with_ASCII_case_and_slash_equivalence_candidate
 
 typedef char s8;

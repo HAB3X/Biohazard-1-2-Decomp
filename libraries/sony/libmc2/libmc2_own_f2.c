@@ -4,6 +4,7 @@
    table lookups and the wrappers around the sockets. Built as the library was, with the compiler of Syphon Filter's
    libmc2 and the later assembler (it fills the branch delay slots). Members are named by offset until their use is
    shown; the functions keep their address names.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #include "sdk/libmc2.h"
@@ -1242,8 +1243,10 @@ s32 func_00182C38();
 /* Puts entry into the first unused place among a directory's entries (after the first skip of them), adding a
    cluster to the directory when it is full, and raises the count of its parent's entry; returns the place, -1 with
    *err on failure. Syphon's _CreateEntry.
-   match: the parent's update is written out twice (once where a free place is found, once after a new cluster), with
-   no goto: the compiler joins the two copies itself, and it moves the first copy's failure blocks to the end. */
+   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. the parent's update is written out twice (once where a free place is found, once after a new
+   cluster), with no goto: the compiler joins the two copies itself, and it moves the first copy's failure blocks to
+   the end. */
 /* Puts a new entry into a folder on a memory card. It takes the first unused place; when the folder's blocks are all
    full it adds a block to the folder. Then it adds one to the entry count kept in the folder's own "." entry.
    In: `port`, the card; `entry`, the new entry; `cluster`, the folder's first block; `skip`, how many entries the
@@ -2151,9 +2154,10 @@ extern char f2_D_00229FB0[];
 s32 func_00183570(s32 port) {
     DbcBlock info;
     u8 rtc[8];
-    /* match: an unused 16-byte local. The original's frame has 16 bytes between rtc (sp+0x10) and err (sp+0x30)
-       that no instruction reads or writes; ee-gcc 2.9 keeps a slot for an unused array, so the source had one. What
-       it was for is not known. */
+    /* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's
+       exact machine code. an unused 16-byte local. The original's frame has 16 bytes between rtc (sp+0x10) and err
+       (sp+0x30) that no instruction reads or writes; ee-gcc 2.9 keeps a slot for an unused array, so the source had
+       one. What it was for is not known. */
     s32 pad[4];
     s32 err;
     Mc2Port *sb = &D_00216018[port];

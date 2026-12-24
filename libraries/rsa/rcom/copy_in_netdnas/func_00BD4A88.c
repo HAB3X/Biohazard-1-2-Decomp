@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BD4A88.c */
 /* netdnas: writes the rest of the buffered handshake message: 1 when all is sent, 0 when part remains, -1 on error.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -72,10 +73,12 @@ typedef struct {
 
 extern s32 func_007036E0(SslHandshake *ssl, s32 type, const void *buffer, s32 length); /* ssl3_write_bytes */
 
-/* likely: ssl3_do_write (high; same instructions as nethttp's ssl3_do_write; name held: already a symbol of the
+/* Sends what is left of a pending message on a secure connection. Out: 1 when all of it went; 0 when only part did
+   (the rest is kept for the next call); -1 on an error.
+   likely: ssl3_do_write (high; same instructions as nethttp's ssl3_do_write; name held: already a symbol of the
    game)
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD4A88.c func_00BD4A88
 s32 func_007046A0(SslHandshake *state, s32 type) {
     s32 written = func_007036E0(state, type, state->unk3C->data + state->unk44, state->unk40);

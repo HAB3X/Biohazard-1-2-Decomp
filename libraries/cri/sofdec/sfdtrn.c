@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdtrn.c */
 /* CRI Sofdec elements (SFTRN): starting, ending and connecting them.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdtrn.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
@@ -12,7 +13,7 @@ void sftrn_ConnTrnBuf0(SfdPly *hn, int from, int to);
 void sftrn_ConnTrnBuf(SfdPly *hn, int from, int slot, int to);
 void sftrn_ConnBufTrn(SfdPly *hn, int from, int to);
 
-/* Keeps the list of elements and starts each.
+/* Keeps the list of the kinds of stage this library was built with, and starts each. Out: 0, or the first error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdtrn.c SFTRN_Init
@@ -21,7 +22,7 @@ int SFTRN_Init(SfdTrnModules *dst, SfdTrnModules *src) {
     return sftrn_CallTrEntry(src, 0);
 }
 
-/* Ends each element.
+/* Shuts down each kind of stage. Out: 0, or the first error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdtrn.c SFTRN_Finish
@@ -29,7 +30,8 @@ int SFTRN_Finish(SfdTrnModules *modules) {
     return sftrn_CallTrEntry(modules, 1);
 }
 
-/* Calls one function of each element of the library, until one fails.
+/* Calls one numbered function of every kind of stage in the library, stopping at the first that fails. Out: 0, or
+   its error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdtrn.c sftrn_CallTrEntry
@@ -50,7 +52,7 @@ int sftrn_CallTrEntry(SfdTrnModules *modules, int k) {
     return r;
 }
 
-/* Gives a handle its elements and connects them. An impossible set of elements is an error.
+/* Gives a new decoder its stages and joins them into a chain. A set of stages that cannot form a chain is an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdtrn.c SFTRN_InitHn
@@ -67,7 +69,7 @@ void SFTRN_InitHn(void *sfd, SfdTrnSlot *s, SfdCrePrm *prm, int arg) {
     }
 }
 
-/* Clears an element's place in the handle: no buffers connected.
+/* Clears one stage's place in a decoder: its function table is noted, and it is not yet joined to any area.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdtrn.c sftrn_InitTrData
@@ -83,7 +85,8 @@ void sftrn_InitTrData(SfdTrnSlot *slot, SfdTrnFn *fns) {
     slot->readTot = -1;
 }
 
-/* Connects the video decoder to its output, through a further element when there is one.
+/* Joins up the picture side of a decoder: picture data area, picture decoder, decoded pictures, then an extra stage
+   in between if the build has one, and the picture output.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdtrn.c sftrn_BuildVideo
@@ -99,7 +102,8 @@ void sftrn_BuildVideo(SfdPly *hn, SfdTrnConfig *config) {
     sftrn_ConnBufTrn(hn, 3, 6);
 }
 
-/* Connects the audio decoder to its output, through a further element when there is one.
+/* Joins up the sound side of a decoder: sound data area, sound stage, then an extra stage in between if the build
+   has one, and the sound output.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdtrn.c sftrn_BuildAudio
@@ -115,7 +119,7 @@ void sftrn_BuildAudio(SfdPly *hn, SfdTrnConfig *config) {
     sftrn_ConnBufTrn(hn, 4, 7);
 }
 
-/* Connects the user output.
+/* Joins the extra-output stage to its area.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdtrn.c sftrn_BuildUsr
@@ -123,7 +127,7 @@ void sftrn_BuildUsr(SfdPly *hn, SfdTrnConfig *config) {
     sftrn_ConnBufTrn(hn, 7, 8);
 }
 
-/* Connects an element's only output to a buffer.
+/* Joins a stage's only output to an area.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdtrn.c sftrn_ConnTrnBuf0
@@ -131,7 +135,7 @@ void sftrn_ConnTrnBuf0(SfdPly *hn, int from, int to) {
     sftrn_ConnTrnBuf(hn, from, 0, to);
 }
 
-/* Connects the system part's video output to a buffer.
+/* Joins the splitter's picture output to an area.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdtrn.c sftrn_ConnTrnBufV
@@ -139,7 +143,7 @@ void sftrn_ConnTrnBufV(SfdPly *hn, int from, int to) {
     sftrn_ConnTrnBuf(hn, from, 0, to);
 }
 
-/* Connects the system part's audio output to a buffer.
+/* Joins the splitter's sound output to an area.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdtrn.c sftrn_ConnTrnBufA
@@ -147,7 +151,7 @@ void sftrn_ConnTrnBufA(SfdPly *hn, int from, int to) {
     sftrn_ConnTrnBuf(hn, from, 1, to);
 }
 
-/* Connects the system part's user data output to a buffer.
+/* Joins the splitter's extra-data output to an area.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdtrn.c sftrn_ConnTrnBufU

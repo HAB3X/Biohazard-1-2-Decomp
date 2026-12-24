@@ -35,7 +35,8 @@
    Games: File 2 only.
    Versions: Japanese. */
 void Char_AlignWaitThenMoveF2(DrawObjFull *o) {
-    o->moveFlags |= 0xD; /* for this frame: walls do not stop it, nothing can hit it, its animation moves it unscaled */
+    /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
+    o->moveFlags |= 0xD;
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->act[3] = 0;
@@ -64,7 +65,7 @@ void Char_AlignWaitThenMoveF2(DrawObjFull *o) {
         *(Vec3 *)o->pos = *(Vec3 *)o->moveStart;
         o->unk92 = o->moveHeading;
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         o->act[2] = 0;
         o->moveSum[2] = o->walkOn;

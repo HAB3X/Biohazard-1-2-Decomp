@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > mwsfdfrm.c */
 /* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/rel/movie_module/mwsfdfrm.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define fn_12_2D470 SFD_GetSofdecHeader
 #define fn_12_32EAC SFH_IsSfdHeader
@@ -18,6 +19,10 @@ extern int fn_12_32EAC(SFHHandle *header, int *result);
 
 int mwsffrm_AnalyMaxFrmNum(SFHHandle *header);
 
+/* Gives how many pictures the movie being played has, read from the header at the start of its data. Out: the count;
+   -1 when the header is not there yet or is not readable.
+   Games: Both games.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/mwsfdfrm.c fn_12_3379C
 int mwPlyGetTotalFrmNum(MwsPlayer *player) {
     u32 size;

@@ -26,8 +26,10 @@
    When the game runs it: once a frame while the rods are in action 1.
    In: o, the rods. Out: nothing.
 
+   How the games differ: File 1's copy is in rusted_rods.c.
+
    Games: File 2 only.
-   Versions: Japanese. File 1's copy is in rusted_rods.c. */
+   Versions: Japanese. */
 void RustedRods_RunFirstStepTable(DrawObjFull *o) {
     if (gRustedRodsOwner->visible == 0) {
         o->act[0] = 5; /* the Queen Leech is hidden: action 5 (hide) */
@@ -39,8 +41,10 @@ void RustedRods_RunFirstStepTable(DrawObjFull *o) {
 
 /* Action 5: the rods are not drawn.
 
+   How the games differ: File 1's copy is in rusted_rods.c.
+
    Games: File 2 only.
-   Versions: Japanese. File 1's copy is in rusted_rods.c. */
+   Versions: Japanese. */
 void RustedRods_Hide(ActorF2 *a) {
     a->visible = 0; /* not drawn */
 }
@@ -51,8 +55,10 @@ void RustedRods_Hide(ActorF2 *a) {
    When the game runs it: once a frame while the rods are in action 2.
    In: o, the rods. Out: nothing.
 
+   How the games differ: File 1's copy is in rusted_rods.c.
+
    Games: File 2 only.
-   Versions: Japanese. File 1's copy is in rusted_rods.c. */
+   Versions: Japanese. */
 void RustedRods_RunSecondStepTable(DrawObjFull *o) {
     if (gRustedRodsOwner->visible == 0) {
         o->act[0] = 5; /* the Queen Leech is hidden: action 5 (hide) */

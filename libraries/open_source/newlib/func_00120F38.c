@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define Math_CosKernel __kernel_cosf
@@ -24,7 +25,7 @@ extern const double D_00499BA8;
 
 /* Says whether a double-precision number is infinity. It does what the C library's isinf does. Out: 1 when it is, 0
    when not.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in func_00120F38_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_3.c func_00120F38
 int func_00120F38(double x)  {
@@ -44,7 +45,7 @@ int func_00120F38(double x)  {
 int Double_IsNaN(double x) __asm__("isnan");
 
 /* Says whether a double-precision number is "not a number" (the C library's isnan). Out: 1 when it is, 0 when not.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in func_00120F38_f2.c.
    Versions: Japanese. */
 int Double_IsNaN(double x)  {
     int hx, lx;
@@ -80,7 +81,7 @@ float Libc_Atanf(float x) __asm__("atanf");
 
 /* Works out the arc tangent: the angle whose slope is the given number (the C library's atanf). In: `x`. Out: the
    angle in radians, between minus and plus a quarter turn.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in func_00120F38_f2.c.
    Versions: Japanese. */
 float Libc_Atanf(float x)  {
 	const float one   = 1.0, huge   = 1.0e30;
@@ -140,7 +141,7 @@ float Libc_Atanf(float x)  {
 /* merge_units: begin func_00121648 */
 
 /* Gives the first number with the sign of the second. It does what the C library's copysignf does. In: `x`, `y`.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in func_00120F38_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_3.c func_00121648
 float func_00121648(float x, float y)  {
@@ -161,7 +162,7 @@ extern int Math_RemPio2(float x, float* y);
 float Libc_Cosf(float x) __asm__("cosf");
 
 /* Works out the cosine of an angle in radians (the C library's cosf). In: `x`. Out: the cosine.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in func_00120F38_f2.c.
    Versions: Japanese. */
 float Libc_Cosf(float x)  {
     float y[2], z = 0.0f;
@@ -189,7 +190,7 @@ float Libc_Cosf(float x)  {
 
 /* Gives a single-precision number without its sign (the C library's fabsf), by clearing the sign bit in its stored
    form.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in func_00120F38_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Fabsf
 float Libc_Fabsf(float x)  {
@@ -206,7 +207,7 @@ float Libc_Fabsf(float x)  {
 float Libc_Floorf(float x) __asm__("floorf");
 
 /* Rounds a single-precision decimal number down to the whole number at or below it (the C library's floorf).
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in func_00120F38_f2.c.
    Versions: Japanese. */
 float Libc_Floorf(float x)  {
     int i0, j0;

@@ -4,7 +4,8 @@
    cipher lists, default certificate, client CA names and extra certificates. The source path is ./ssl/ssl_lib.c. SSL-C
    2.1.0, the overlay's SSL library.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCE720.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006F0A40 func_006E0178
@@ -32,8 +33,8 @@ extern void func_00708FB8(SSL_CTX *ctx, int time);                            /*
 extern char D_00777F50[];                                                     /* "./ssl/../ssl/ssl_lib.c" */
 
 /* likely: SSL_CTX_free (high; SSLeay's ssl_lib.c function: counted release, flush sessions, then each owned member)
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCE720.c func_00BCE720
 void func_006FE6D8(SSL_CTX *ctx) {
     STACK *methods = func_00709250()->contextMethods;

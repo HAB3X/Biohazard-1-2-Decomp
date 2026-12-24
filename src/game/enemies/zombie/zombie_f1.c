@@ -628,7 +628,7 @@ void Zombie_Downed(Thing *t) {
 void Zombie_Relocate(Thing *t) {
 
     t->moveFlags = 4;
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 8;
     gEnemySets[t->set].dead &= 0xF7;
@@ -653,7 +653,7 @@ void Zombie_RelocateStart(Thing *t) {
 void Zombie_RelocateOtherPose(Thing *t) {
 
     t->moveFlags = 4;
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 8;
     gEnemySets[t->set].dead &= 0xF7;
@@ -681,7 +681,7 @@ void Zombie_WaitThenSlowWalkIn(Thing *t) {
 
     t->moveFlags = 5;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     switch (t->act[2]) {
     case 0:
         t->visible = 0; /* not drawn */
@@ -738,7 +738,7 @@ void Zombie_ClearDoorway(Thing *t) {
 void Zombie_ComeInDoor(Thing *t) {
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     jtbl_006E5700[t->act[2]](t);
 }
 
@@ -748,7 +748,7 @@ void Zombie_ComeInDoor(Thing *t) {
 void Zombie_WalkOutOfDoor(Thing *t) {
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     D_0023AE30[t->act[2]](t);
 }
 
@@ -758,7 +758,7 @@ void Zombie_WalkOutOfDoor(Thing *t) {
 void Zombie_ComeInLinkedDoor(Thing *t) {
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     jtbl_006E5720[t->act[2]](t);
 }
 

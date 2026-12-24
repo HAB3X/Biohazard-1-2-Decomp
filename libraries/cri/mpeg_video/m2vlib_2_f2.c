@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > mpeg video > m2vlib_2_f2.c */
 /* CRI M2V movie decoder: freeing a handle and setting conditions.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/m2vlib.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define mpvhook_MbCbFn invoke_installed_M2V_default_noop_hook_or_zero_candidate
 #include "cri/m2v_ob.h" /* Outbreak's layout */

@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > bn_me_modexp.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_me_modexp.c).
    BN_ME_CTX_mod_exp: r = a^p on the context's modulus, with the trivial cases handled first.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -11,6 +12,10 @@
 
 void bn_zexpand(BIGNUM *a, int words);
 
+/* Does the "raise to a power and take the remainder" sum that RSA scrambling is built on, through a working record's
+   method: `r` becomes `a` to the power `p`, remainder taken by the record's modulus. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_me_modexp.c BN_ME_CTX_mod_exp
 int BN_ME_CTX_mod_exp(mectx, r, a, p, unused5, ctx)
 BN_ME_CTX *mectx;

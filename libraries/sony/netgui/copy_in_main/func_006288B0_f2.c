@@ -2,7 +2,9 @@
 /* FILE 2 ONLY | libraries > sony > netgui > copy in main > func_006288B0_f2.c */
 /* Motion data: freeing all of it.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission):
-   src/overlays/memorycard/func_006288B0.c. */
+   src/overlays/memorycard/func_006288B0.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 void CharMotions_ReleaseAll(void);
 void release_extra_motion_stores(void);

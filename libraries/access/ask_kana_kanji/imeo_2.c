@@ -6,7 +6,8 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
 #define cur_len D_0023C120
@@ -109,8 +110,8 @@ int exist_kouho(u8 *s, int n);
 /* Says whether a character cannot begin a clause: the long vowel mark, the small kana and "n", which only ever follow
    another kana. Not applied when the clause length is given by the caller (conversion modes 1 and 2). Out: 1 when it
    cannot.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00245B50
 int not_bhead(int c) {
     if (henkan_mode == 1 || henkan_mode == 2) {
@@ -137,8 +138,8 @@ int not_bhead(int c) {
 
 /* Collects every candidate for the clause the player is working on, for the candidate list. Each possible reading of
    the clause brings its own words; all are merged into one list in ranking order.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00245FC0
 void all_kouho(void) {
     KH *kh;
@@ -184,8 +185,8 @@ void all_kouho(void) {
 
 /* Fetches every word for one possible reading of a clause and makes a candidate from each. In: `b`, the reading. Out:
    the candidates; the kana as typed when there is no word; 0 when memory ran out.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002460E0
 KH *get_kouholist(BS *b) {
     int cnt;
@@ -242,8 +243,8 @@ none:
 /* Replaces the candidates of the clause the player is working on with the typed characters themselves, written in a
    chosen form (see trans_roman). The typing screen uses it for the "make this katakana" style of keys. In: `mode`, the
    form.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246590
 void khmem_raw(int mode) {
     HCHAR *h;
@@ -256,8 +257,8 @@ void khmem_raw(int mode) {
 /* Builds a clause's full candidate list: the candidates it already has, then every waiting candidate in ranking order,
    then the kana as typed. A candidate that would show the same text as one already listed is dropped. In: `pos`, the
    clause; `list`, the waiting candidates.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002465F0
 void kh_mergesort(int pos, KL *list) {
     KH *head;
@@ -280,8 +281,8 @@ void kh_mergesort(int pos, KL *list) {
 
 /* Starts the note of texts a clause's candidates already show, used to drop repeats: for each candidate, a length byte
    and the text. In: `pos`, the clause; `k`, its first candidate.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246790
 void kh_append_init(int pos, KH *k) {
     int n;
@@ -298,8 +299,8 @@ void kh_append_init(int pos, KH *k) {
 
 /* Adds a candidate to the end of a clause's list, unless the list already shows the same text; then the candidate is
    freed. In: `pos`, the clause; `head`, `tail`, the list's ends; `k`, the candidate.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246840
 void kh_append(int pos, KH **head, KH **tail, KH *k) {
     int n;
@@ -328,8 +329,8 @@ void kh_append(int pos, KH **head, KH **tail, KH *k) {
 }
 
 /* Says whether a text is already among those a clause's candidates show. In: `s`, `n`, the text. Out: 1 when it is.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246960
 int exist_kouho(u8 *s, int n) {
     u8 *p;
@@ -348,8 +349,8 @@ int exist_kouho(u8 *s, int n) {
 
 /* Works out how wide a candidate is in the candidate window, in half-width columns: its word, plus two columns for
    each typed character it leaves as kana. In: `k`, the candidate.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246B20
 int kh_length(KH *k) {
     int n;

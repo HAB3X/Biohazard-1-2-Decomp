@@ -5,7 +5,8 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
 /* the same code as MH1's ask_jis2sjis */
@@ -18,8 +19,8 @@ int ask_jis2sjis();
 
 /* Sets how a run of display codes is drawn (plain, converted, selected and so on) by replacing the top four bits of
    each. In: `p`, `n`, the codes; `kind`.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247440
 void change_kind(u16 *p, int n, int kind) {
     u16 k;
@@ -33,8 +34,8 @@ void change_kind(u16 *p, int n, int kind) {
 
 /* Says how many columns a character code takes: 1 for three ranges of half-width codes, otherwise 2. In: `x`, the
    code.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247490
 int shiftlen(int x) {
     int c;
@@ -57,8 +58,8 @@ int shiftlen(int x) {
 
 /* Turns ordinary text (Shift-JIS) into display codes of one drawing kind. In: `out`, where to write; `s`, the text;
    `kind`. Out: how many codes.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002474F0
 int sstrtom(u16 *out, u8 *s, int kind) {
     u16 *p;
@@ -80,8 +81,8 @@ int sstrtom(u16 *out, u8 *s, int kind) {
 /* Turns a full-width character into the engine's one-byte code for readings: a digit or letter keeps its low seven
    bits; a hiragana gets its low bits with the top bit set; a few others come from a table. Out: the code, or 0 for a
    character that cannot be part of a reading (katakana among them).
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002475D0
 int to_ucode(int x) {
     int c;
@@ -102,12 +103,13 @@ int to_ucode(int x) {
     }
 }
 
-/* True for a full-width katakana and, when flag is set, for the long vowel mark. */
 /* Says whether a character is a full-width katakana. In: `c`; `flag`, non-zero to count the long vowel mark as one
    too. Out: 1 when it is.
-   match: an old-style definition; with a prototype, is_jiskig cuts the code to 16 bits again before the call.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. an old-style definition; with a prototype, is_jiskig cuts the code to 16 bits again before the
+   call.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247660
 int is_kata(c, flag)
 u16 c;
@@ -123,16 +125,16 @@ int flag;
 }
 
 /* Says whether a JIS character is a kanji: its number is 0x3020 or more.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002476B0
 int is_jisknj(int c) {
     return (c & 0xFFFF) >= 0x3020;
 }
 
 /* Says whether a JIS character is a symbol or other sign: before the kanji in the table, and not katakana.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002476C0
 int is_jiskig(int x) {
     int c;
@@ -144,14 +146,12 @@ int is_jiskig(int x) {
     return 0;
 }
 
-/* Turns the display buffer (16-bit codes: the low nibble of the high byte is 0 for a one-byte character, odd for the
-   first half of a two-byte one) into n bytes of Shift JIS at dst; returns the length. */
 /* Turns display codes back into ordinary text (Shift-JIS). A one-byte character is one code; a two-byte character is
    two codes that carry matching marks. In: `src`, `n`, the codes; `dst`, where to write. Out: the text's length in
    bytes.
    @bug: a code whose nibble is even and not 0 is never skipped, so the loop does not end.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247710
 int meantosjis(u16 *src, u8 *dst, int n) {
     u16 v;
@@ -197,12 +197,12 @@ int meantosjis(u16 *src, u8 *dst, int n) {
     return d - dst;
 }
 
-/* Shift JIS to JIS X 0208: row byte first, cell byte second; 0 for a code outside the table. */
 /* Turns a two-byte Shift-JIS character into its row-and-cell number in the Japanese standard table (JIS). In: `c`.
    Out: the JIS number, or 0 when the second byte is not a proper one.
-   match: c is u16 (the cell byte is cut off it, the result reuses it).
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. c is u16 (the cell byte is cut off it, the result reuses it).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247830
 int ask_sjis2jis(u16 c) {
     int hi;

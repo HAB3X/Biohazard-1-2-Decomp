@@ -4,6 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define SFTMR_AddTsum func_001771B0
@@ -53,6 +54,11 @@ int sfply_StatPlay(SfdPly *h);
 
 int sfply_StatFin(SfdPly *h);
 
+/* One round of work for one decoder. It runs only for a movie that is under way and only when something has changed
+   since last time. It runs the stages, then the function for the decoder's present state, which decides the next
+   state. The time the round took is added to the decoder's statistics.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_ExecOne
 void sfply_ExecOne(SfdPly *h)  {
     int st = h->stat;
@@ -61,10 +67,12 @@ void sfply_ExecOne(SfdPly *h)  {
     if (h->pending == 0) return;
     /* match: a volatile store; a plain one gives different code in both games */
     *(volatile int *)&h->pending = 0;
+    /* Step 1. For a movie getting ready, on standby or playing: run every stage once. */
     start = UTY_GetTmr();
     if (st >= 2 && st <= 4) {
         sfply_ExecOneSub(h);
     }
+    /* Step 2. Run the present state's function and store the state it answers. */
     st = h->stat;
     switch (st) {
     case 0:
@@ -86,5 +94,6 @@ void sfply_ExecOne(SfdPly *h)  {
         break;
     }
     h->stat = st;
+    /* Step 3. Add the time taken to the statistics. */
     SFTMR_AddTsum(&h->tmr.tsum[5], UTY_GetTmr() - start);
 }

@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > kit_8byte.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (kit_8byte.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/kit_8byte.c
@@ -19,7 +20,8 @@
 
 extern B_KeyInfoType KIT_8Byte;
 
-/* Hands out the key info type.
+/* Hands back the descriptor for a key given as exactly 8 bytes. (A key is put into a key record, or read back from
+   it, by naming one of these forms.) Out: 1.
    Games: File 2 only.
    Versions: Japanese. */
 int KI_8Byte(void **info)
@@ -28,7 +30,7 @@ int KI_8Byte(void **info)
     return 1;
 }
 
-/* Copies the 8 key bytes into the key object.
+/* Stores an 8-byte key in a key record. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int KIT_8ByteAddInfo(void *ctx, void *header)
@@ -45,7 +47,7 @@ int KIT_8ByteAddInfo(void *ctx, void *header)
     return B_InfoCacheAddInfo(ctx, &KIT_8Byte, entry);
 }
 
-/* Takes the key bytes from a generic item, which must be 8 bytes long.
+/* Gives a key record's key as 8 bytes, from a key stored as plain bytes, which must be 8 long. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int KIT_8ByteMakeInfo(unsigned char **out, void *key)

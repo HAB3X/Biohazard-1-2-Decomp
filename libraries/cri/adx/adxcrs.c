@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxcrs.c */
 /* CRI ADXCRS: the critical section of the ADX libraries.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxcrs.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #ifdef VERSION_F2   /* File 2's names for these */
 #define adxcrs_lock_cnt adxcrs_lvl

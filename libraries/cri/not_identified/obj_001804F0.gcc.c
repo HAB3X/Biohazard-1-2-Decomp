@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > not identified > obj_001804F0.gcc.c */
 /* CRI Sofdec: the memory part (SFMEM) and the start-up of the demultiplexer part (SFMPS).
-   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_001804F0.gcc.c. */
+   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_001804F0.gcc.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 #define D_0053F078 sfmps_short_writes
 #define D_006410A0 sfmps_libwork
 #define func_0016C9E8 MPS_Init

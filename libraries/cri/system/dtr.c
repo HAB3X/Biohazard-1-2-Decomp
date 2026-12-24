@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > system > dtr.c */
 /* CRI DTR: copies data from one stream joint to another, between the main memory and the IOP's, by DMA.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/dtr.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define ADXMSG_PrintErr scePrintf
 #include "cri/string_2.h"

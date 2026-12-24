@@ -4,7 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #define D_0048B378 g_sema_callrpc
 typedef struct { int currentCount; int maxCount; int initCount; int numWaitThreads; unsigned int attr; unsigned int option; } SemaParamD2F8;
 extern int CreateSema(SemaParamD2F8 *);
@@ -14,8 +16,8 @@ extern volatile int D_0048B378;
 
 /* Makes the lock that a request to the network settings driver waits on. Out: the lock's number, or -1 when one exists
    already or it could not be made.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_0027D2F8.c sce_create_sema
 int sce_create_sema(void) {
     SemaParamD2F8 p;

@@ -5,7 +5,8 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #define D_005E5F40 buf
 #define func_002D9D28 sceNetcnfifInit
 #define func_002D9E30 sceNetcnfifDeleteCallbackThread
@@ -21,8 +22,8 @@ extern char D_005E5F40[];
 
 /* Undoes func_002D9D68: removes the helper job and tells the driver to let go of the work memory. In: `arg0`, the
    job's number. Out: 0, or the driver's error.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/sdk/netcnfif/func_002D9E30.c func_002D9E30
 s32 func_002D9E30(s32 arg0) {
     s32 temp_v0;

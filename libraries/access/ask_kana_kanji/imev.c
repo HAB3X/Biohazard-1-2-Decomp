@@ -5,7 +5,8 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
 u8 rmtbl[517] = {
@@ -58,8 +59,8 @@ u8 rmspec[39] = {
 };
 
 /* Gives the capital of a small Latin letter; any other character comes back unchanged.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00248E90
 int ToUpper(int c) {
     int u;
@@ -74,8 +75,8 @@ int ToUpper(int c) {
 /* Looks typed letters up in the list of special spellings for turning letters into kana. Each list entry holds its
    length, its letters in capitals, and the kana they give. In: `a`, `b`, the first letter and the place after the
    last. Out: the entry's kana, or 0 when the letters are not a special spelling.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00248EC0
 u8 *getrda2(u16 *a, u16 *b) {
     u8 *p;
@@ -115,8 +116,8 @@ u8 *getrda2(u16 *a, u16 *b) {
 /* Looks one or two typed letters up in the main table for turning letters into kana, which has one group of 11-byte
    entries for each first letter. In: `a`, `b`, the first letter and the place after the last. Out: the row of kana
    (one for each vowel) for that consonant or pair; 0 when there is none.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 u8 *func_005A3EC0(u16 *a, u16 *b) {
     int n = b - a;
     int k;
@@ -128,7 +129,7 @@ u8 *func_005A3EC0(u16 *a, u16 *b) {
     if (n == 0) {
         return &rmtbl[1];
     }
-    /* One letter: the first entry of its group. */
+    /* One or two letters: the first entry of the first letter's group. */
     if (n == 1 || n == 2) {
         k = *(u8 *)a;
         if (k >= 'a' && k < '{') {

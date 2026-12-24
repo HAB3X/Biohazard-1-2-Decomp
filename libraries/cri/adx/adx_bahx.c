@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "cri/common_11.h"
@@ -23,7 +24,7 @@ extern void (*ahxsetdecsmplfunc)(Sint32, Sint32);
 extern void (*ahxtermsupplyfunc)(Sint32);
 
 /* Tells an unpacker's AC-3 part which pipe its packed data comes from, when it has such a part.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adxac3_f2.c.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_bahx.c ADXB_SetAc3InSj
 void ADXB_SetAc3InSj(ADXB adxb, SJ sj)  {
@@ -65,7 +66,7 @@ void ADXB_Ac3TermSupply(ADXB adxb)  {
 
 /* Tells an unpacker's AHX part which pipe its packed data comes from, when it has such a part. (AHX is CRI's format
    for speech.)
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in func_00122CB0_f2.c.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_bahx.c ADXB_SetAhxInSj
 void ADXB_SetAhxInSj(ADXB adxb, SJ sj)  {

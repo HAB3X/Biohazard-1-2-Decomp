@@ -89,7 +89,7 @@ s32 Char_CheckStep2CInterrupt_f2(DrawObjFull *o) {
             Char_StartActionSub(o, 1, 0, 1);
             Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
             Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
-            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
             Char_RunAction(o);
             return 1;
         }
@@ -221,7 +221,7 @@ s32 Char_WaitForServerAnswer(DrawObjFull *o) {
     case 2:
         if (o->act[3] == 1) {
             o->act[2] = 3;
-            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
             return 1;
         }
         if (o->timer0 != 0) {

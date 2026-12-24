@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > ah_rsaenc.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (ah_rsaenc.c).
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/ah_rsaenc.c
 /*
@@ -22,6 +23,10 @@ extern BsafeAlgMethods ah_rsaenc_ahRsaSignatureMethods;
 static int AH_RSAEncryptionInitCommon(AH_RSAEncryption *this_, int isEncrypt);
 
 
+/* Sets up an RSA scrambler record, with nothing collected yet. (RSA is the two-key method: what one key of a pair
+   scrambles, only the other can unscramble.)
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void AH_RSAEncryptionConstructor1(void *this_, BsafeExtendedError *extError, void *tag)
 {
     AH_RSAEncryption *t = this_;
@@ -30,6 +35,9 @@ void AH_RSAEncryptionConstructor1(void *this_, BsafeExtendedError *extError, voi
     t->base.base.methods = &ah_rsaenc_ahRsaEncryptionMethods;
 }
 
+/* Frees an RSA scrambler record: wipes and frees its collected data, then the chosen implementation.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void AH_RSAEncryptionDestructor(AH_RSAEncryption *this_)
 {
     T_memset(this_->accumBuffer, 0, this_->accumAllocSize);
@@ -37,6 +45,9 @@ void AH_RSAEncryptionDestructor(AH_RSAEncryption *this_)
     AHChooseEncryptDestructor(&this_->base);
 }
 
+/* An RSA scrambler does not tell its block size: always answers "not supported".
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int AH_RSAEncryptionGetBlockLen(void *this_, unsigned int *outLen)
 {
     (void)this_;
@@ -44,6 +55,9 @@ int AH_RSAEncryptionGetBlockLen(void *this_, unsigned int *outLen)
     return BE_NOT_SUPPORTED;
 }
 
+/* Starts an RSA scrambler for scrambling with a key. The chosen implementation may bring its own filling function.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int AH_RSAEncryptionEncryptInit(AH_RSAEncryption *this_, void *key, void *chooser, void *surrender)
 {
     int status;
@@ -59,6 +73,10 @@ int AH_RSAEncryptionEncryptInit(AH_RSAEncryption *this_, void *key, void *choose
     return AH_RSAEncryptionInitCommon(this_, 1);
 }
 
+/* Starts an RSA scrambler for unscrambling with a key. The chosen implementation may bring its own function for
+   taking the filling off.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int AH_RSAEncryptionDecryptInit(AH_RSAEncryption *this_, void *key, void *chooser, void *surrender)
 {
     int status;
@@ -74,6 +92,10 @@ int AH_RSAEncryptionDecryptInit(AH_RSAEncryption *this_, void *key, void *choose
     return AH_RSAEncryptionInitCommon(this_, 0);
 }
 
+/* Collects data for RSA; nothing comes out until the finish, because RSA works on one block. Out: 0, or an error
+   when the data does not fit in a block.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int AH_RSAEncryptionUpdate(AH_RSAEncryption *this_, void *unused1, unsigned int *outLen, void *unused3, void *in, unsigned int inLen)
 {
     (void)unused1;
@@ -86,6 +108,10 @@ int AH_RSAEncryptionUpdate(AH_RSAEncryption *this_, void *unused1, unsigned int 
     return 0;
 }
 
+/* Finishes RSA scrambling: fills the collected data out to a full block and scrambles it as one. Out: 0, or an
+   error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int AH_RSAEncryptionEncryptFinal(AH_RSAEncryption *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
                                     void *randomAlg, void *surrender)
 {
@@ -108,6 +134,10 @@ int AH_RSAEncryptionEncryptFinal(AH_RSAEncryption *this_, void *output, unsigned
     return 0;
 }
 
+/* Finishes RSA unscrambling: unscrambles the collected block, takes the filling off, and copies the data out. Out:
+   0, or an error for wrong filling or too little output room.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int AH_RSAEncryptionDecryptFinal(AH_RSAEncryption *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
                                     void *randomAlg, void *surrender)
 {
@@ -143,6 +173,10 @@ int AH_RSAEncryptionDecryptFinal(AH_RSAEncryption *this_, void *output, unsigned
     return 0;
 }
 
+/* Finishes the RSA step of checking a signature: unscrambles the collected block into the output memory, takes the
+   filling off, and leaves the signed value there. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int AH_RSASignatureDecryptFinal(AH_RSAEncryption *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
                                    void *randomAlg, void *surrender)
 {
@@ -180,10 +214,10 @@ int AH_RSASignatureDecryptFinal(AH_RSAEncryption *this_, void *output, unsigned 
     return 0;
 }
 
-/* Sizes the input buffer for the block length of the chosen algorithm: to encrypt, the block
- * minus the 11 bytes of PKCS #1 padding.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Sizes an RSA scrambler's collecting memory to the key's block size; for scrambling, 11 bytes less, the room the
+   standard filling needs. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int AH_RSAEncryptionInitCommon(AH_RSAEncryption *this_, int isEncrypt)
 {
     unsigned int blockLen;
@@ -208,6 +242,9 @@ static int AH_RSAEncryptionInitCommon(AH_RSAEncryption *this_, int isEncrypt)
     return 0;
 }
 
+/* Gives an RSA scrambler record the function table used for signatures. Out: the table.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *AH_RSAEncrypSignatureConstructor2(void *this_)
 {
     BsafeAlgMethods *methods = &ah_rsaenc_ahRsaSignatureMethods;

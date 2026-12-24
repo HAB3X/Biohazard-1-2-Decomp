@@ -26,8 +26,10 @@
 
    The functions are in the game's own order.
 
+   How the games differ: File 2 has no giant moth.
+
    Games: File 1 only.
-   Versions: Japanese. File 2 has no giant moth. */
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -112,7 +114,7 @@ void Moth_Update(Enemy *t) {
     }
     Moth_StayOutsideWalls(t); /* push it back out of any wall it went into */
     moth->lastPos = *(Vec3 *)t->pos; /* remember where it ended up */
-    /* Dead: flag 0x200 (partners ignore it) and flag 1 (not known yet). Alive: both off. */
+    /* Dead: players' aim skips it (1) and partners ignore it (0x200). Alive: both off. */
     if (t->hp <= 0) {
         t->enemyFlags |= 0x201;
     } else {
@@ -145,7 +147,7 @@ void Moth_Init(Enemy *t) {
     t->motion = -1; /* no motion yet */
     t->unkC89 = 0;
     t->unkC8A = 7;
-    /* Until it has settled: partners ignore it (0x200) and flag 1 (not known yet). */
+    /* Until it has settled: players' aim skips it (1) and partners ignore it (0x200). */
     t->enemyFlags |= 0x201;
     /* Its shadow shape, its "where it can be hit" shape and the sphere that goes with it; what it collides with. */
     t->unk1A8 = D_0023AB50[0];
@@ -664,8 +666,8 @@ void Moth_SwoopAcrossPit(Thing *t) {
    and carries on.
    When the game runs it: once a frame while the moth is in action 1, step 4 (set when a place arrives from the machine
    that runs this moth).
-   In: t, the moth, holding what was sent: the way to go (unkCB0), the turn to make (unkCC0), and the place, heading,
-   action and timers to end with (the "slide" fields).
+   In: t, the moth, holding what was sent: the way to go (slideStep), the turn to make (slideTurn), and the place,
+   heading, action and timers to end with (the "slide" fields).
    Out: nothing; after 20 frames the moth is exactly as the other machine has it.
 
    Games: File 1 only.
@@ -1095,7 +1097,7 @@ void Moth_HurtInAir3(Enemy *t) {
    The pieces, by the number in t->act[2]:
         0  start: the flying motion, slowed
         1  flutter through three rounds of the motion, turning away from any wall within 300 units
-        2  flutter on until there has been floor below for 5 frames in a row
+        2  flutter on until there has been clear space below (nothing within 3000 units) for 5 frames in a row
         3  start the fall and the dying motion
         4  fall slowly while the motion plays to frame 60
         5  fall faster until it reaches the ground (below)
@@ -1112,7 +1114,7 @@ void Moth_DieInAir(Thing *t) {
     f32 floorY; /* the height of the floor */
     u8 bit; /* the "rising" (4) or "sinking" (8) flag chosen */
 
-    /* While it dies: it cannot be hit, partners ignore it (0x200), and flag 1 (not known yet). */
+    /* While it dies: it cannot be hit, players' aim skips it (1), and partners ignore it (0x200). */
     t->moveFlags |= 4;
     t->noHitTimer = NO_HIT_FOREVER;
     t->enemyFlags |= 0x201;
@@ -1390,7 +1392,7 @@ void Moth_Hide(Enemy *t) {
     t->moveFlags = 0x1F; /* all five movement flags: among them, walls do not stop it and nothing can hit it */
     t->noHitTimer = NO_HIT_FOREVER;
     t->noFloor = 1; /* it is not put on the floor */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200), and flag 1 (not known yet) */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->enemyFlags |= 8; /* flag 8 (not known yet) */
 }
 

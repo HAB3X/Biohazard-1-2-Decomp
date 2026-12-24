@@ -1,6 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > http_vectors.c */
-/* Source: decompiled for this project from the game's code; no donor. */
+/* Source: decompiled for this project from the game's code; no donor.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp): two helpers. */
 
 void xfree(void *p);
@@ -28,8 +30,8 @@ signed char enlen[256] = {
 
 /* Works out how long a stretch of text becomes once every character not allowed in a web address is written as "%" and
    two digits. In: `s`, `n`, the text and its length. Out: the new length.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int url_encoded_lenN(const unsigned char *s, unsigned int n) {
     int len = 0;
 
@@ -40,8 +42,8 @@ int url_encoded_lenN(const unsigned char *s, unsigned int n) {
 }
 
 /* Frees a list of texts that ends with a 0 entry: each text, then the list itself. In: `v`, the list.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void freevec(void **v) {
     int i;
 

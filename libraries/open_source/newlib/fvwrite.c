@@ -5,6 +5,7 @@
    The file's other functions are not built here (declarations only), and its data stays in the game's data.
    newlib's licence notice for the file follows the defines, unchanged.
    Outbreak calls memchr Libc_Memchr.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 /* Outbreak's names */

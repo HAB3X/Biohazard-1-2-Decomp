@@ -4,7 +4,8 @@
    X509_LOOKUP_by_subject: asks the lookup's method for a certificate or revocation list by subject, unless the
    lookup is skipped.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDD2E8.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/ssl_records.h"
 

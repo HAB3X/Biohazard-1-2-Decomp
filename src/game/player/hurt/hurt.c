@@ -15,8 +15,10 @@
    Words used below: a "motion" is an animation, known by its number. "Health" is how much damage a character can still
    take. A "flag" is a yes/no note kept as one bit of a number; "|=" switches a flag on and "&= ~" switches it off.
 
+   How the games differ: where File 2 differs, the function says how.
+
    Games: Both games.
-   Versions: Japanese. Where File 2 differs, the function says how. */
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -134,9 +136,11 @@ void Char_RestoreBaseMotion(DrawObjFull *o) {
         2     play it
         0xFF  finished: stand, back to the normal action
 
+   How the games differ: File 2 keeps the "getting up" status flag in a different bit, and can start the animation
+   without a blend.
+
    Games: Both games.
-   Versions: Japanese. File 2 keeps the "getting up" status flag in a different bit, and can start the animation without
-   a blend. */
+   Versions: Japanese. */
 void Char_StepGetUp(DrawObjFull *o) {
     f32 d; /* how many frames the get-up animation lasts */
 
@@ -239,9 +243,11 @@ void Char_StepGetUp(DrawObjFull *o) {
    The speeds: down at 8 units a frame, and 3 faster each frame, when the game runs at 30 frames a second; half of each
    at 60 frames a second, so it looks the same.
 
+   How the games differ: File 2 clears the animation's restart marks where File 1 sets them, and knocks the character
+   down with its own function.
+
    Games: Both games.
-   Versions: Japanese. File 2 clears the animation's restart marks where File 1 sets them, and knocks the character down
-   with its own function. */
+   Versions: Japanese. */
 void Char_StepFallAndKnockDown(DrawObjFull *o) {
     f32 jump; /* the starting speed: downwards (down is negative) */
     f32 gravity; /* how much the speed changes each frame */
@@ -346,13 +352,15 @@ void Char_StepFallAndKnockDown(DrawObjFull *o) {
      1        stand on the spot and start the animation
      2        play it; at frame 0 the door starts to move, at frame 10 it breaks and the hit lands
 
+   No part of it differs between versions.
+
    Games: File 1 only.
-   Versions: Japanese. No part of it differs between versions. */
+   Versions: Japanese. */
 void Char_StepDoorHit(DrawObjFull *o) {
     s16 healthBefore; /* the character's health just before the hit, to tell whether the door may leave it at 1 */
 
-    /* For this frame: walls do not stop it, nothing else can hit it, and its animation moves it unscaled. The flags
-       last one frame, so every call sets them again. */
+    /* For this frame: walls do not stop it, nothing else can hit it, and it moves as far as its animation does. The
+       flags last one frame, so every call sets them again. */
     o->moveFlags |= MOVE_NO_WALLS | MOVE_NO_HITS | MOVE_UNSCALED;
     o->noHitTimer = NO_HIT_FOREVER;
 
@@ -487,8 +495,10 @@ void Char_StepDoorHit(DrawObjFull *o) {
         3     play it; at the animation's marked frame the character starts to sink
         0xFF  finished: one second of safety, then step 0x4A of the normal action
 
+   The two games' code is the same.
+
    Games: Both games.
-   Versions: Japanese. The two games' code is the same. */
+   Versions: Japanese. */
 void Char_StepSideDrop(DrawObjFull *o) {
     DrawObjFull *t; /* the one who knocked it over */
     f32 d; /* how many frames the sinking is spread over */
@@ -593,17 +603,19 @@ void Char_StepSideDrop(DrawObjFull *o) {
         1  play the stagger
         2  turn the body a quarter turn to match how it fell, and knock it down
 
+   How the games differ: File 2 also sets movement flag 0x10 and knocks the character down with its own function
+   (Char_KnockDownF2; the 1 is passed on to it). File 2 has three more copies of this step: func_005A1EA0 below and two
+   in shove_copies_f2.c.
+
    Games: Both games.
-   Versions: Japanese. File 2 also sets movement flag 0x10 and knocks the character down with its own function
-   (Char_KnockDownF2; the 1 is passed on to it). File 2 has three more copies of this step: func_005A1EA0
-   below and two in shove_copies_f2.c. */
+   Versions: Japanese. */
 void Char_StepShoved(DrawObjFull *o) {
     s16 side; /* which side it staggers to: 0 or 1 */
     s16 yaw; /* the direction from the character to whoever shoved it */
     u8 *t; /* whoever shoved it */
     s16 idx; /* which animation in the table */
 
-    /* For this frame: its animation moves it unscaled (flag 8); File 2 adds flag 0x10 (not known yet). */
+    /* For this frame: it moves as far as its animation does (flag 8); File 2 adds flag 0x10 (not known yet). */
     o->moveFlags |= VER(8, 0x18);
     o->noHitTimer = NO_HIT_FOREVER;
     /* If the character was just told to change its animation, start this step from its beginning. */
@@ -775,10 +787,12 @@ void func_005A1EA0(DrawObjFull *o) {
         1  play it
         2  one second of safety, turn the body a quarter turn, knock it down
 
+   How the games differ: File 2 also sets movement flag 0x10, keeps some of the character's fields a little further on
+   (so the code names them through VER, "File 1's place, File 2's place"), and knocks the character down with its own
+   function.
+
    Games: Both games.
-   Versions: Japanese. File 2 also sets movement flag 0x10, keeps some of the character's fields a little further on (so
-   the code names them through VER, "File 1's place, File 2's place"), and knocks the character down with its own
-   function. */
+   Versions: Japanese. */
 void Actor_StepKnockdownByHitter(DrawObjFull *o) {
     u8 *p; /* whoever hit it */
     s16 d; /* the direction from the character to them */
@@ -868,8 +882,10 @@ void Actor_StepKnockdownByHitter(DrawObjFull *o) {
         3  start the lying animation
         4  keep the lying animation going, for good
 
+   How the games differ: the "down" status flags are bits 0x120 in File 1 and 0x140 in File 2.
+
    Games: Both games.
-   Versions: Japanese. The "down" status flags are bits 0x120 in File 1 and 0x140 in File 2. */
+   Versions: Japanese. */
 void Char_StepDeathFall(DrawObjFull *o) {
     f32 d; /* how many frames the fall lasts */
 

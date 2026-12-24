@@ -46,8 +46,10 @@ static inline u32 MaskedBits(u32 set, u32 mask) {
    In: t, the licker. Out: nothing. In room 0x23 of scenario 2, lying dead also sets the event flag whose number is in
    the licker's params[0] (unless it is set already), so the room's script knows.
 
+   How the games differ: File 2's copy is in regis_licker_actions_f2.c.
+
    Games: File 1 only.
-   Versions: Japanese. File 2's copy is in regis_licker_actions_f2.c. */
+   Versions: Japanese. */
 void RegisLicker_CollapseStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -84,8 +86,10 @@ void RegisLicker_CollapseStep(Thing *t) {
    When the game runs it: once a frame while it is in the room.
    In: t, the licker. Out: nothing.
 
+   How the games differ: File 2 also clears enemy flag 0x2000 (set while a grab lasts) at the start.
+
    Games: Both games.
-   Versions: Japanese. File 2 also clears enemy flag 0x2000 (set while a grab lasts) at the start. */
+   Versions: Japanese. */
 void RegisLicker_Update(Thing *t) {
     s32 r;
     void *target;
@@ -144,8 +148,10 @@ void RegisLicker_Update(Thing *t) {
    When the game runs it: once a frame while it is in this step.
    In: t, the licker. Out: nothing; after the last animation it goes to action 4, step 1 (lying dead).
 
+   How the games differ: File 1, in room 0x23 of scenario 2, first sets event flag 0x12E (unless it is set).
+
    Games: Both games.
-   Versions: Japanese. File 1, in room 0x23 of scenario 2, first sets event flag 0x12E (unless it is set). */
+   Versions: Japanese. */
 void RegisLicker_FallToFloorStep(Thing *t) {
     switch (t->act[2]) {
     case 0:

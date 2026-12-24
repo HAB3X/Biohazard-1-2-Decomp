@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    SSLCERT_NAME_ENTRY_get_info: reads one name entry through provider slot 26 and hands back the type, bytes and
    length of its object and value; each output may be null.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BB3380 ERR_put_error

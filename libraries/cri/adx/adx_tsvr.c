@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adx_tsvr.c */
 /* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/dol/adx/adx_tsvr.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define fn_80041410 ADXSJD_RestoreSnapshot
 #define fn_80041554 ADXSJD_GetLpEndPos
@@ -165,7 +166,8 @@ void adxt_trap_entry(void *object) {
     loop_start_position = fn_800415AC(decoder);
     loop_start_offset = fn_80041578(decoder);
     loop_end_position = fn_80041554(decoder);
-    /* A sound that neither streams nor loops has nothing to do here. */
+    /* A sound that neither streams nor loops: switch the decoder's "reached this point" mark off (-1) and do no
+       more. */
     if (handle->stream == 0 && handle->stream_loop_enabled == 0) {
         fn_800416DC(handle->decoder, -1);
         return;

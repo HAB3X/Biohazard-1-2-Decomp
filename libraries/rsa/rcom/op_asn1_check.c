@@ -2,17 +2,16 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > op_asn1_check.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0 (op_asn1_check.c). op_asn1_check: checks the header of the current BER item (RCOM
    interpreter).
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/rcom-1.1.0/op_ctx.h"
 
-/*
- * Checks the current item against three operands and builds an error mask
- * (bit 0 class, bit 1 length/tag, bit 2 masked tag). `mode` is a set of flags:
- * bits 0-1 = expected class, bit 2 = `op2` is a bitmap of allowed tags, bit 3 =
- * store the mask in register 0 instead of returning an error.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* The script step "check the present item": compares its class, kind number and length with what the script expects.
+   Out: 0 when it fits; 3 when not (or, in one mode, the result is left for the script to test); 2 when there is no
+   item.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/rcom/op_asn1_check.c op_asn1_check
 int op_asn1_check(OpCtx *ctx, int mode, unsigned int op1, unsigned int op2, unsigned int op3) {
     BER_ITEM *rec;

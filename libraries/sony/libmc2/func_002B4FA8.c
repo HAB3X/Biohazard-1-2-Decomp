@@ -4,14 +4,16 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 extern int D_00211F90;
 extern int D_0025BA04;
 extern int _sceMcCoreDeleteSocket(int);
 
 /* Closes a memory card connection. In: `a`, its number. Out: 0 when closed. 0x81018001 library not started. 0x81010010
    a card job is running. 0x81018002 no such connection.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in run6_lib_mc2_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B4FA8.c sceMc2DeleteSocket
 int sceMc2DeleteSocket(int a) {

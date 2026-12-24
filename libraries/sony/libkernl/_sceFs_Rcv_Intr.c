@@ -3,6 +3,7 @@
 /* Sony's file I/O library (fileio): the SIF command handler that takes the IOP's file replies.
    From God Hand's decomp (god-hand-decomp, MIT licence: Copyright (c) 2026 Lucas Picoli and the god-hand-decomp
    contributors; LICENSES/borrowed-godhand.txt): src/cod/003b3ab8.c, with Outbreak's names.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 /* A SIF command packet's header. */
@@ -38,19 +39,12 @@ extern volatile int _sceFs_q[32];   /* request semaphores, shared with the threa
 void *memcpy(void *, const void *, unsigned int);
 int iSignalSema(int);
 
-/* _sceFs_Rcv_Intr: the handler of SIF command 0x80000011 (sceFsInit registers it). Picks the reply buffer (the
-   packet's opt when the replies are double-buffered), copies the result to the caller when the semaphore is not
-   negative, then by command: a read copies the unaligned head and tail bytes to the cached and uncached buffers,
-   11 copies 0x144 bytes when the result is positive, 12 copies 0x40 bytes, 23/25/26 copy a length-prefixed reply
-   of at most 0x400 bytes. A negative semaphore is a request slot, freed in _sceFs_q; otherwise the semaphore is
-   signalled.
-   Both games. */
-// src: GODHAND src/cod/003b3ab8.c _sceFs_Rcv_Intr
 /* Runs when the second processor answers a file request (open, read, list a folder and so on). Copies the answer to
    where the asker wanted it and wakes the asker. Every file the game reads through the file library finishes here.
    In: `pkt`, the arriving message; `data` is not used.
-   match: the reply words are copied with memcpy (the original reads each with an lwl/lwr pair), the two sizes are
-   tested before their loops as well, and _sceFs_q is volatile (the waiting threads change it).
+   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. the reply words are copied with memcpy (the original reads each with an lwl/lwr pair), the two
+   sizes are tested before their loops as well, and _sceFs_q is volatile (the waiting threads change it).
    Games: Both games.
    Versions: Japanese. */
 // src: GODHAND src/cod/003b3ab8.c _sceFs_Rcv_Intr

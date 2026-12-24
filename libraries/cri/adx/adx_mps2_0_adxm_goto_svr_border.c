@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "cri/common_11.h"
@@ -39,11 +40,12 @@ void adxm_WakeupThread(Sint32 tid);
 
 extern char D_0021C138[];
 
-/* match: this file's cc line has -fno-optimize-sibling-calls (lead ruling 2026-12-23: a per-function setting). With
-   sibling calls the compiler tail-calls adxm_SuspendThread and lays the loop out differently (62 words for 54); its
-   neighbour adxm_goto_mwidle_border tail-calls, so the setting is this function's, not the original file's. A plain
-   call, a cast call with return, a return at the end, -g, -g3 and -freorder-blocks do not help; a dead store after the
-   last call also matches but is a trick. */
+/* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. this file's cc line has -fno-optimize-sibling-calls (lead ruling 2026-12-23: a per-function
+   setting). With sibling calls the compiler tail-calls adxm_SuspendThread and lays the loop out differently (62
+   words for 54); its neighbour adxm_goto_mwidle_border tail-calls, so the setting is this function's, not the
+   original file's. A plain call, a cast call with return, a return at the end, -g, -g3 and -freorder-blocks do not
+   help; a dead store after the last call also matches but is a trick. */
 /* Lets one of the library's background jobs run until it reaches its next handover point, then puts it back to sleep.
    In: `tid`, the job; `priority`, the priority to leave it with. If the job never gets there, an internal error is
    reported.

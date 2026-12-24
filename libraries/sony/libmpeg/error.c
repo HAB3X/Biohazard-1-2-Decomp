@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "sdk/libmpeg.h"
 #include "sdk/libkernl.h"
@@ -24,7 +25,7 @@ void _ErrMessage(char *message) {
 
 /* Reports a movie decoding error whose message has one number in it. In: `dec`, the decoder; the message with a place
    for the number; the number.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in _sceMpegError1_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/error.c _sceMpegError1
 void _sceMpegError1(_sceMpegDecoder *dec, char *format, int value) {

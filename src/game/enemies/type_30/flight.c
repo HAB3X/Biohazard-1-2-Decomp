@@ -58,7 +58,7 @@ void Enemy30_Init(Enemy *t) {
     t->postureQuat = *D_0023AC40[0];
     t->quat = t->postureQuat;
     t->prevQuat = t->quat;
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->unk190 = 0x20FFFF;
     t->unk194 = 0;
     t->unk551 = 3;
@@ -267,7 +267,7 @@ void Type30_LatchAndRelease(Enemy *t) {
         t->moveFlags |= 1; /* for this frame: walls do not stop it */
     }
     t->noFloor = 1; /* it is not put on the floor */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */

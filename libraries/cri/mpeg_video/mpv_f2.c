@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > mpeg video > mpv_f2.c */
 /* CRI MPV movie decoder: checking a handle.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpv.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define mpv_cur_hn mpvlib_mpvobj
 #include "cri/mpv_ob.h" /* Outbreak's layout */

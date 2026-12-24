@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > enemies > type 30 > type_30_switch_motion_f2.c */
-/* Enemy type 30 (File 2): starts a motion with a blend that fits its action. */
+/* Enemy type 30, File 2: starting its animations.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "thing.h"
 #include "game.h"
@@ -12,9 +15,14 @@
 #include "enums/act_type_30.h"
 
 
-/* Starts the given motion with a blend that fits the actor's action, or ticks its animation when the motion is
-   already playing.
-   File 2 only. */
+/* Start an animation for enemy type 30 (File 2's copy of the one in type_30_motion_and_target.c). While it moves
+   (action 1) the change blends over 10 frames, except from animations 7, 0xC and 0xF; in an attack (action 2) only from
+   animation 8. When it is already playing that animation, it just moves on a frame.
+
+   When the game runs it: as most steps begin. In: t, the enemy; motion, the animation's number. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void switch_motion_with_action_blend(Thing *t, s32 motion) {
     f32 blend = 0.0f;
     s16 cur = t->motion;

@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2
 /* FILE 2 ONLY | libraries > cri > sofdec > SFH_AnlyNumElemAud_f2.c */
 /* CRI Sofdec movies: the audio stream count in a movie header.
-   From a matched decomp.me scratch (decomp.me/scratch/VlkpF). */
+   From a matched decomp.me scratch (decomp.me/scratch/VlkpF).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define TRUE	(1)
 
 typedef unsigned char Uint8;
@@ -15,7 +17,8 @@ typedef struct {
     Sint32 sfm_version;
 } SfhObj;
 
-/* Reads how many audio streams the movie has. 0 when the header is not one this version reads.
+/* Reads how many sound tracks the movie has from a movie file's header. In: the header reader's record; where to put
+   the answer. Out: 1 when read; 0 when the header is not a version this library reads.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME VlkpF.c SFH_AnlyNumElemAud

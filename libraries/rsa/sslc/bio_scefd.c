@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: Sony's file-descriptor BIO for SSL-C: its control call and reading a line. The control call is
    SSL-C's file_ctrl (bss_file.c) moved onto sceOpen and sceLseek; it keeps the open mode as text next to the
    sceOpen flags, as file_ctrl keeps the fopen mode.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <stdio.h>
 #include <string.h>
@@ -41,8 +42,8 @@ extern char D_0071BA30[];
    and the close flag. An unknown command returns 0.
    File name and mode: the descriptor is first set from the name's first word, then replaced by sceOpen's result;
    BIO_C_RCOM_SET_FILENAME_MODE opens with flags it never sets.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_file.c file_ctrl, moved onto sceOpen (the game's strings name the flags)
 long scefd_ctrl(BIO *b, int cmd, long num, char *ptr) {
     long ret = 1;
@@ -150,8 +151,8 @@ long scefd_ctrl(BIO *b, int cmd, long num, char *ptr) {
 
 /* Reads the next line, newline included, and leaves the file position after it. Returns its length, 0 on
    failure.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int scefd_gets(struct ScefdBio *bio, char *buf, int size) {
     int ret = 0;
     int pos;

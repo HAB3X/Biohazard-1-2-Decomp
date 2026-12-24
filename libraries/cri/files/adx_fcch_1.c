@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > files > adx_fcch_1.c */
 /* Source: decompiled for this project from the game's code; no donor.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 /* CRI: htCiSetFileSystem64 passes both arguments on to SRD. */
 

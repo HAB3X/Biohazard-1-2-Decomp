@@ -4,7 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 typedef struct { int a, b, c, d, e; char f; char pad[0x17]; } M2B4F10;
 extern int D_00211F90;
 extern int _sceMcCoreCreateSocket(M2B4F10 *, int);
@@ -12,7 +14,7 @@ extern int _sceMcCoreCreateSocket(M2B4F10 *, int);
 /* Opens a connection to a memory card slot. The game needs one before it can look at or use the card there.
    In: `req`, the port and slot wanted; `x`, memory for the card's data. Out: the connection's number. 0x81018001
    library not started. 0x81010016 bad port or slot. 0x81010017 the connection could not be opened.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in run6_lib_mc2_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B4F10.c sceMc2CreateSocket
 int sceMc2CreateSocket(int *req, int x) {

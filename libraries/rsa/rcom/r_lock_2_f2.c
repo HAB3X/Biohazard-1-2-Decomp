@@ -11,7 +11,7 @@
 
 extern STACK *app_locks;
 
-/* Frees the names of the locks that the application added.
+/* Frees the list of extra lock names, with the library's own lock held.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/r_lock.c R_lockids_free

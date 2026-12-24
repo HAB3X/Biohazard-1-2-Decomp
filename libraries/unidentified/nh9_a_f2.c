@@ -1,7 +1,9 @@
 // cc: mwcps2-3.0b52-030722 -O3 -str readonly
 /* FILE 2 ONLY | libraries > unidentified > nh9_a_f2.c */
 /* The sound driver (Sdr): asking the sound processor for its state.
-   From Marvel vs. Capcom 2's decomp (g-guthrie/mvc2-ps2-decomp, used with the author's permission): src/nh9_a.c. */
+   From Marvel vs. Capcom 2's decomp (g-guthrie/mvc2-ps2-decomp, used with the author's permission): src/nh9_a.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 typedef unsigned char u8;
 typedef int s32;
 

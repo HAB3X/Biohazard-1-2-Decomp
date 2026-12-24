@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxb.c */
 /* CRI ADX decoder (ADXB): choosing the header reader, the handle's settings and the decode step of ADX blocks.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxb.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 /* likely: ADXB_EvokeDecode, ADXB_EndDecode (high; DW4's code) */
 #define ADXB_EvokeDecode admit_ADXB_predictor_block_count_against_input_output_and_sample_budgets_candidate
@@ -111,7 +112,7 @@ int ADXB_GetFormat(AdxbObj *obj) {
 }
 
 /* Gives the sound's sampling rate: how many sound values a second.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adx_bsc_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxb.c ADXB_GetSfreq
 int ADXB_GetSfreq(AdxbObj *obj) {
@@ -127,7 +128,7 @@ int ADXB_GetFmtBps(AdxbObj *obj) {
 }
 
 /* Gives how many sound values of one channel a block holds.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adx_bsc_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxb.c ADXB_GetBlkSmpl
 int ADXB_GetBlkSmpl(AdxbObj *obj) {

@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > stack > sk_set_cmp.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (sk_set_cmp.c).
    sk_set_cmp_func: changes a stack's comparison, marking it unsorted when it differs.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/stack/sk_set_cmp.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

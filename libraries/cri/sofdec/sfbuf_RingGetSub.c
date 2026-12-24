@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfbuf_RingGetSub.c */
 /* CRI Sofdec buffers (SFBUF): the pieces of a ring buffer.
    From a decomp.me scratch (decomp.me/scratch/X13jD), changed to Outbreak's version.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
@@ -15,8 +16,8 @@ int sfbuf_PeekChunk(SfdSj *sj, int id, SfdSjChunk *first, SfdSjChunk *second);
 void SFLIB_LockCs(SfdCs *cs);
 void SFLIB_UnlockCs(SfdCs *cs);
 
-/* Where the free space (id 0) or the data (id 1) of ring buffer index stands, as up to two pieces; nothing is taken
-   from the ring. All zero when the buffer is not in use or has no stream joint. Always returns 0.
+/* Says where the free room (`id` 0) or the waiting data (`id` 1) of one of the decoder's ring areas lies, as up to
+   two pieces. Nothing is taken out; it is only a look. An area that is not in use gives two empty pieces. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DECOMPME X13jD.c sfbuf_RingGetSub

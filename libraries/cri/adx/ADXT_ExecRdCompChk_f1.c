@@ -2,6 +2,7 @@
 /* FILE 1 ONLY | libraries > cri > adx > ADXT_ExecRdCompChk_f1.c */
 /* CRI ADX player: the end of a stream's reading.
    From a matched decomp.me scratch (decomp.me/scratch/yHHqA).
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 #define NULL 0
 

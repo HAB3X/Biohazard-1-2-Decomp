@@ -2,10 +2,12 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdrec_0_sfsee_InitHeadInf.c */
 /* CRI Sofdec seeking (SFSEE): clearing the analysis.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdrec.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Clears the analysis of a seek record.
+/* Clears the part of a jump record that holds what was read from the movie: its header and the rates of the file,
+   the pictures and the sound.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c sfsee_InitHeadInf

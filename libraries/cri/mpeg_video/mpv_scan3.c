@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > mpeg video > mpv_scan3.c */
 /* CRI MPV movie decoder: starting the library, a handle's buffers and the conditions.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpv.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define mpv_InitLibErr MPVERR_Init
 #define mpv_ReportError MPVERR_SetCode

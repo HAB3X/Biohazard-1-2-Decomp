@@ -4,6 +4,7 @@
    the stack, applies the options, runs the operation (func_006D9678) and then takes the result into the buffer
    (func_006D88A8). The same C as File 1's func_006EA180. Part of the overlay's SSL library.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBA190.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "ssl/netdnas_sslc.h"
 

@@ -2,8 +2,10 @@
 /* FILE 2 ONLY | game > player > hurt > struck_f2.c */
 /* A character is hit, File 2: the step that makes it stagger, fall, slide, or slump against a wall.
 
+   How the games differ: File 1's step is Char_StepStruck in hurt.c.
+
    Games: File 2 only.
-   Versions: Japanese. File 1's step is Char_StepStruck in hurt.c. */
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -54,7 +56,7 @@ void Char_StepStruckF2(DrawObjFull *o) {
     s32 hit;
     f32 zero[3];
 
-    o->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
+    o->moveFlags |= 8; /* for this frame: it moves as far as its animation does */
     /* A hit with any strength makes it safe from more hits for now; hit flag 1 takes that away again. */
     if (o->hitStrength) {
         o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -220,7 +222,7 @@ void Char_StepStruckF2(DrawObjFull *o) {
             o->pos[2] = o->probeHit[2] + 50.0f * Angle_Cos16(way);
             o->act[3] = o->rot[1] - way >= 0x8000;
             o->rot[1] = way;
-            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         }
         break;
     case 1:
@@ -258,7 +260,7 @@ void Char_StepStruckF2(DrawObjFull *o) {
         o->accel[2] = d->brake / FRAME_STEPS;
     case 4:
         d = &gFlightDefs[o->act[3]];
-        o->moveFlags |= 0xA; /* for this frame: it keeps its floor, its animation moves it unscaled */
+        o->moveFlags |= 0xA; /* for this frame: it keeps its floor, it moves as far as its animation does */
         Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         /* Piece 4: from frame 4 on, move at the throw's speed, braking, and start to fall. */
         if (!(o->motionTracks[0].frame < 4.0f)) {
@@ -305,7 +307,7 @@ void Char_StepStruckF2(DrawObjFull *o) {
             case 2:
                 o->act[2] = 10;
                 o->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it */
-                /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+                /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
                 or_primary_motion_track_flags_82(o);
                 Char_StartMotionRef(o, 0.0f, 10.0f, (MotRef *)&D_006D57D0[(o->act[3] ? 12 : 11) * 8]);
                 break;
@@ -342,7 +344,7 @@ void Char_StepStruckF2(DrawObjFull *o) {
         /* Pieces 10 to 12: slump down the wall; then sit against it (action 1, step 0x81). */
         o->act[2]++; /* on to the next piece */
         o->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, (MotRef *)&D_006D57D0[(o->act[3] == 0 ? 11 : 12) * 8]);
         break;
@@ -359,7 +361,7 @@ void Char_StepStruckF2(DrawObjFull *o) {
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o); /* remember where it stands as this begins */
-        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         break;
     case 0xFF:
         Char_KnockDownF2(o, 0);

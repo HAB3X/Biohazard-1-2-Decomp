@@ -6,7 +6,9 @@
    quadword (two lq/sq per 32 bytes while both are 16-byte aligned, then ld/sd, then bytes) is 11 words from the
    game at best (a compiler build we do not have: see memmove's note and docs/KNOWN_GAPS.md), and a definition here
    would disagree with the tree's many memcpy declarations.
-   From Dark Ages of the Rose's decomp (kira-502/dotr-decomp, CC0): src/sdk/newlib_2.c. */
+   From Dark Ages of the Rose's decomp (kira-502/dotr-decomp, CC0): src/sdk/newlib_2.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 
 typedef int s32;
 typedef unsigned int u32;
@@ -27,7 +29,6 @@ typedef unsigned int u32;
    docs/KNOWN_GAPS.md. */
 /* Copies bytes from one place to another, safely even when the two areas overlap (the C library's memmove). In: `dst`,
    `src`, `n`. Out: `dst`.
-   Copies n bytes between areas that may overlap and returns dst.
    Games: Both games.
    Versions: Japanese. */
 // src: DOTR src/sdk/newlib_2.c memmove

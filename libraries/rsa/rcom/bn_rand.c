@@ -3,13 +3,17 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_rand.c). BN_rand of RCOM: the random bytes come
    from R_rand_bytes on the random object rng, the buffer has one more byte, buf[1] is set only when there are two
    bytes, and a failed allocation reports no error.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
 #include "ssl/crypto/bn/bn_lcl_2.h"
 #include "rcom/r_rand.h"
 
+/* Makes a random big number of a given number of bits, with the top bit (or top two bits) and the bottom bit forced
+   on when asked. Keys are made from such numbers. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_rand.c BN_rand
 #line 13
 

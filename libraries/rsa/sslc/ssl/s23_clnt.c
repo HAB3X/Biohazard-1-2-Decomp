@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s23_clnt.c).
    The version-negotiating client handshake: sends an SSL 2 format CLIENT-HELLO offering the newest enabled version,
    then switches to the protocol the server answers with.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/s23_clnt.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -84,8 +84,8 @@ int ssl23_get_server_hello();
 #endif
 
 /* RCOM: the random generator of the fork (r_rand.h), see ssl_sess.c
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s23_clnt.c ssl23_connect
 #line 109
 
@@ -212,8 +212,8 @@ end:
 }
 
 /* SSL-C: the fork's alert callback (acb/acbarg) is called before the SSLerr.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s23_clnt.c ssl23_client_hello
 #line 226
 
@@ -317,8 +317,8 @@ SSL *s;
 }
 
 /* SSL-C: the fork's alert callback (acb/acbarg) is called before the protocol SSLerr.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s23_clnt.c ssl23_get_server_hello
 #line 335
 

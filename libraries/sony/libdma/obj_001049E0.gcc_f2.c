@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > sony > libdma > obj_001049E0.gcc_f2.c */
 /* Sony's DMA library (libdma): sceDmaSync.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_001049E0.gcc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "sdk/libdma_2.h"
 

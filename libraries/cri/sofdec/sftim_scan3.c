@@ -3,10 +3,11 @@
 /* CRI Sofdec clock: how long the time stands still. The casts to volatile stand for members that the vertical blank
    interrupt changes; SfdTim does not declare them so.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sftim.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* The movie's time has changed: starts the count of how long it stands still anew.
+/* Starts afresh the measure of how long the movie's time has stood still, because the time has just moved.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c sftim_ResetVtimeTmr

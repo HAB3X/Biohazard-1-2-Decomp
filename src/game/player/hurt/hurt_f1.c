@@ -39,8 +39,8 @@ void Actor_StepFall(DrawObjFull *o) {
     Vec3 below;
     ModelRoot *root;
 
-    /* for this frame: it keeps its floor, nothing can hit it, its animation moves it unscaled, flag 0x10 (not known
-       yet) */
+    /* for this frame: it keeps its floor, nothing can hit it, it moves as far as its animation does, flag 0x10 (not
+       known yet) */
     o->moveFlags |= 0x1E;
     o->unk31[1] = 0xFF;
     /* If it was just told to change its animation, start this step from its beginning. */
@@ -80,7 +80,7 @@ void Actor_StepFall(DrawObjFull *o) {
         }
         request_random_actor_sound_variant(o); /* one of two sounds, at random */
         Effect_RecordHeight(&((Enemy *)o)->actor);
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         switch (o->act[2]) {
         case 0x1E:
@@ -123,7 +123,7 @@ void Actor_StepFall(DrawObjFull *o) {
         return;
     case 0xD:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x1019, 0.0f, 20.0f);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -140,7 +140,7 @@ void Actor_StepFall(DrawObjFull *o) {
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o); /* remember where it stands as this begins */
-        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         return;
     case 0x14:
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed)) {
@@ -149,7 +149,7 @@ void Actor_StepFall(DrawObjFull *o) {
         return;
     case 0x15:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x1042, 2.0f, 0.0f);
         Effect_Spawn41AtActor(o);
@@ -201,7 +201,7 @@ void Actor_StepFall(DrawObjFull *o) {
         o->act[3] = 0;
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->status |= 0x1000;
-        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         break;
     default:
         break;

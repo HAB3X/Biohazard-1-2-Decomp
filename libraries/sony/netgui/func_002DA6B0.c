@@ -5,7 +5,8 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #define D_005E5F40 buf
 #define func_002D9D28 sceNetcnfifInit
 #define func_002DA6B0 sceNetcnfifSetLatestEntry
@@ -14,8 +15,8 @@
 
 /* Asks the network settings driver for request 6 on a saved connection setting. In: the settings file, the kind, and
    the entry's name. Out: the request's result.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/sdk/netcnfif/func_002DA6B0.c func_002DA6B0
 s32 func_002DA6B0(const char *first, s32 setting, const char *second) {
     return sendNetcnfStringRequest(first, setting, second, 6);

@@ -1,11 +1,13 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > open source > newlib > copy in netdnas > libc.c */
-/* netdnas: an empty function. */
+/* netdnas: an empty function.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Does nothing.
    likely: __env_unlock (low; Syphon Filter's decomp names these bytes so; nothing here shows a use)
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/libc/libc.c Newlib_EnvUnlock
 void func_006C7B60(void) {
 }

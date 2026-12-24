@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdtrn_scan.c */
 /* CRI Sofdec elements (SFTRN): building a handle's chain of elements and calling them.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdtrn.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
@@ -15,8 +16,9 @@ void sftrn_ConnTrnBufA(SfdPly *hn, int from, int to);
 void sftrn_ConnTrnBufU(SfdPly *hn, int from, int to);
 void sftrn_ConnBufTrn(SfdPly *hn, int from, int to);
 
-/* Connects the elements from the supply on, by what comes first: a system stream, video alone, audio alone or user data
-   alone. Turns off the parts that are missing; -1 when there is nothing to play.
+/* Joins a decoder's stages into a chain, starting from the input, by what comes first in this decoder: the splitter
+   (a full movie file), the picture decoder alone, the sound alone, or the extra output alone. What the chain lacks
+   is switched off. Out: 0, or -1 when there is no stage to start from.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdtrn.c sftrn_BuildAll
@@ -47,7 +49,8 @@ int sftrn_BuildAll(SfdPly *hn, SfdTrnConfig *config) {
     return 0;
 }
 
-/* Connects the system part to the video, the audio and the user output, and turns off what is missing.
+/* Joins the splitter to the picture side, the sound side and the extra output, for whichever of them this decoder
+   has; pictures or sound it lacks are switched off.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdtrn.c sftrn_BuildSystem
@@ -73,7 +76,7 @@ void sftrn_BuildSystem(SfdPly *hn, SfdTrnConfig *config) {
     }
 }
 
-/* Calls one function of each of a handle's elements, until one fails.
+/* Calls one numbered function of every stage a decoder has, stopping at the first that fails. Out: 0, or its error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdtrn.c SFTRN_CallTrSetup
@@ -95,7 +98,8 @@ int SFTRN_CallTrSetup(void *sfd, int k) {
     return r;
 }
 
-/* Calls one function of one element; 0 when the handle has no such element.
+/* Calls one numbered function of one stage of a decoder, with two values. Out: the function's answer; 0 when the
+   decoder has no such stage.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdtrn.c SFTRN_CallTrtTrif

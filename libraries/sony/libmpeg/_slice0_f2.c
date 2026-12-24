@@ -3,6 +3,7 @@
 /* Sony's MPEG library (libmpeg): decoding one slice.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, CC0; its author also gave permission):
    src/sony/libmpeg/mpc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "sdk/libmpeg.h"
 

@@ -40,9 +40,11 @@ extern s32 gSndStageCount;
    loads several and later merges them into one set (sebank.c). This copies the file's front part and body to the end
    of two holding areas, notes where the front part went, and counts one more file. In: file, the loaded sound file.
 
+   In plain words: the sizes are given to the copy in a 64-bit form, because only that gives the game's own
+   machine code.
    match: the sizes are passed as unsigned long (64 bits on this compiler), as if the original's memcpy took an
    unsigned long size (a size_t of that type); with the plain u32 the game's early read of headSize (through a0,
-   before the parameter is copied to s0) comes one instruction late. Found by the permuter (fable-near2's queue).
+   before the parameter is copied to s0) comes one instruction late. Found by the permuter.
 
    Games: Both games.
    Versions: Japanese. */

@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BCAF18.c */
 /* netdnas: classifies a certificate and key: 0 RSA, 2 DSA, 3 or 4 Diffie-Hellman signed with RSA or DSA, -1
    otherwise. Adapted from OpenSSL_0_9_2b, ssl/s3_both.c (ssl_cert_type). See THIRD_PARTY.md.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *

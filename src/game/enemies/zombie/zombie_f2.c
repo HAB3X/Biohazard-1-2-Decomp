@@ -543,7 +543,7 @@ void Enemy45_StayHidden(ActorF2 *a) {
     a->moveFlags = 0x1F;
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->noFloor = 1; /* it is not put on the floor */
-    a->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    a->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     a->enemyFlags |= 8;
 }
 
@@ -1134,7 +1134,7 @@ void Zombie_OpenDoor(Thing *t) {
 void Zombie_ComeInByDoor(Thing *t) {
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     jtbl_00726D30[t->act[2]](t);
 }
 
@@ -1143,7 +1143,7 @@ void Zombie_ComeInByDoor(Thing *t) {
 void Zombie_WalkOutOfDoor(Thing *t) {
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     jtbl_249DE8[t->act[2]](t);
 }
 

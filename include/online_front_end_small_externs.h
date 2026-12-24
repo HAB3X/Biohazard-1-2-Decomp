@@ -416,7 +416,7 @@ void mark_mode_five_session_notice_state_one(void);
 void mark_mode5_notice_state2(CNET_RES res);
 void latch_mode3_event(CNET_RES res);
 void latch_mode_3_4_13_event(CNET_RES res);
-void Room_OtherLeftCallback(NetResult r);
+void Annex_AddArrivingMember(NetResult r);
 void RoomMember_Leave(NetResult res);
 void ChatBinary_OnReceive(CNET_RES res);
 void FrontEnd_OnAnswerSubStepOn(NetResult res);

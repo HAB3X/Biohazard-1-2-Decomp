@@ -2,19 +2,15 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > r_eitem_items.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_eitem_items.c).
    R_EITEMS_add_item and the growth of an item list.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/r_eitem.h"
 #include "rcom/r_eitems.h"
 #include "rcom/r_com.h"
 
-/*
- * R_EITEMS_add_item and the growing of an item list.
- */
-/* Grows the items array to n entries. Returns 1 when the allocation fails, 0 otherwise (also when
- * there is nothing to do: n not above count, or not positive).
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Makes room in a list of named values for more entries. Out: 0, or 1 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_eitem_items.c R_EITEMS_resize
 #line 13
 
@@ -38,6 +34,10 @@ int r_eitems_expand(R_EITEMS *eitems, int n) {
     return 0;
 }
 
+/* Adds one named value to a list, replacing an existing one with the same identifying numbers when asked. Out: 0, or
+   an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_eitem_items.c R_EITEMS_add_item
 int R_EITEMS_add_item(R_EITEMS *eitems, R_EITEM *item, int flags) {
     int ret;

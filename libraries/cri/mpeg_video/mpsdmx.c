@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > mpeg video > mpsdmx.c */
 /* CRI stream splitter (MPS): the packet switch.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpsdmx.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/mps.h"
 

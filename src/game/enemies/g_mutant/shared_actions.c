@@ -53,7 +53,7 @@ void GMutant_Init(Thing *t) {
     t->node = 0;
     t->targetIndex = 0;
     g->hitPlayerIdx = 0;
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->maxHp = t->hp;
     for (gLoopIndex = 0; gLoopIndex < t->anims->per; gLoopIndex++) {
         t->layers[gLoopIndex].unk10[0xB] = 0;

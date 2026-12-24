@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > bsafe_mempool.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_mempool.c).
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_mempool.c
 /*
@@ -9,17 +10,28 @@
  */
 #include "rcom/bsafe.h"
 
+/* Sets up an empty memory pool. (A pool remembers every block taken through it, so all can be wiped and freed
+   together.)
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+// src: OPENBN ref/rcom-1.1.0/bsafe_mempool.c
 void B_MemoryPoolConstructor(BsafeMemoryPool *pool)
 {
     T_memset(pool, 0, sizeof(BsafeMemoryPool));
 }
 
+/* Frees a pool's blocks and its list of them.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void B_MemoryPoolDestructor(BsafeMemoryPool *pool)
 {
     B_MemoryPoolReset(pool);
     T_free(pool->entries);
 }
 
+/* Frees every block a pool holds: through the block's own clean-up function if it has one, otherwise wiped first.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void B_MemoryPoolReset(BsafeMemoryPool *pool)
 {
     unsigned int i;
@@ -42,6 +54,9 @@ void B_MemoryPoolReset(BsafeMemoryPool *pool)
     pool->count = 0;
 }
 
+/* Takes a block of memory that the pool will own. Out: 0, or an error when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int B_MemoryPoolAlloc(BsafeMemoryPool *pool, void **outPtr, unsigned int size)
 {
     void *p = T_malloc(size);
@@ -51,6 +66,9 @@ int B_MemoryPoolAlloc(BsafeMemoryPool *pool, void **outPtr, unsigned int size)
     return B_MemoryPoolAdoptData(pool, outPtr, size);
 }
 
+/* Takes a block the pool will own and copies data into it. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int B_MemoryPoolAllocAndCopy(BsafeMemoryPool *pool, void **outPtr, const void *src, unsigned int size)
 {
     int status = B_MemoryPoolAlloc(pool, outPtr, size);
@@ -60,6 +78,10 @@ int B_MemoryPoolAllocAndCopy(BsafeMemoryPool *pool, void **outPtr, const void *s
     return 0;
 }
 
+/* Puts an existing block under a pool's care. If the pool's list cannot grow, the block is wiped and freed here.
+   Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int B_MemoryPoolAdoptData(BsafeMemoryPool *pool, void **pData, unsigned int size)
 {
     int status;
@@ -76,6 +98,9 @@ int B_MemoryPoolAdoptData(BsafeMemoryPool *pool, void **pData, unsigned int size
     return 0;
 }
 
+/* Adds a block and its clean-up function to a pool's list, which grows ten places at a time. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int B_MemoryPoolAdoptHelper(BsafeMemoryPool *pool, void *data, unsigned int size, BsafeDestructorFn destructor)
 {
     if (pool->capacity < pool->count + 1) {
@@ -98,6 +123,9 @@ int B_MemoryPoolAdoptHelper(BsafeMemoryPool *pool, void *data, unsigned int size
     return 0;
 }
 
+/* Changes the size of a block in a pool; a block the pool does not own yet is adopted. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int B_MemoryPoolRealloc(BsafeMemoryPool *pool, void **pData, unsigned int newSize)
 {
     BsafePoolEntry *entry = B_MemoryPoolFindAllocedObject(pool, *pData);
@@ -115,6 +143,9 @@ int B_MemoryPoolRealloc(BsafeMemoryPool *pool, void **pData, unsigned int newSiz
     return 0;
 }
 
+/* Frees one block of a pool and sets the caller's pointer to nothing. A block the pool does not own is left alone.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void B_MemoryPoolFree(BsafeMemoryPool *pool, void **pData)
 {
     BsafePoolEntry *entry = B_MemoryPoolFindAllocedObject(pool, *pData);
@@ -130,6 +161,9 @@ void B_MemoryPoolFree(BsafeMemoryPool *pool, void **pData)
     *pData = 0;
 }
 
+/* Finds a pool's entry for a block. Out: the entry, or 0 when the pool does not own it.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 BsafePoolEntry *B_MemoryPoolFindAllocedObject(BsafeMemoryPool *pool, void *dataPtr)
 {
     unsigned int i;

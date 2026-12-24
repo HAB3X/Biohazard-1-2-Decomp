@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdusr.c */
 /* CRI Sofdec audio output (SFAOAP): the entries of its module table.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdusr.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
@@ -9,7 +10,7 @@ int sfaoap_OutputServer(SfdPly *h);
 void sfaoap_ChkPrepFlg(SfdPly *h);
 void sfaoap_ChkTermFlg(SfdPly *h);
 
-/* Sets up the audio output module: nothing to do.
+/* The sound-output stage's "start up": nothing to do. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdusr.c SFAOAP_Init
@@ -17,7 +18,7 @@ int SFAOAP_Init(void) {
     return 0;
 }
 
-/* Closes the audio output module: nothing to do.
+/* The sound-output stage's "shut down": nothing to do. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdusr.c SFAOAP_Finish
@@ -25,7 +26,7 @@ int SFAOAP_Finish(void) {
     return 0;
 }
 
-/* The audio output's share of one server call, when the movie has audio to play.
+/* Does one round of work for the sound-output stage, when the movie has sound to play.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdusr.c SFAOAP_ExecServer
@@ -35,7 +36,7 @@ void SFAOAP_ExecServer(SfdPly *h) {
     }
 }
 
-/* Brings the audio output's ready and ended flags up to date.
+/* Brings the sound-output stage's "ready" and "finished" marks up to date. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdusr.c sfaoap_OutputServer
@@ -45,14 +46,14 @@ int sfaoap_OutputServer(SfdPly *h) {
     return 0;
 }
 
-/* Clears the audio output's work: empty in this version.
+/* Would clear the sound-output stage's record; empty in this version.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdusr.c sfaoap_InitInf
 void sfaoap_InitInf(SfdAoap *iface) {
 }
 
-/* Passes the standby request on to the audio decoder (module 3), when the movie has audio to play.
+/* The sound-output stage's "standby": passes it on to the sound stage, when the movie has sound to play.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdusr.c SFAOAP_Standby
@@ -65,7 +66,7 @@ int SFAOAP_Standby(SfdPly *h) {
     return ret;
 }
 
-/* Passes the start request on to the audio decoder.
+/* The sound-output stage's "start": passes it on to the sound stage, when the movie has sound to play.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdusr.c SFAOAP_Start
@@ -78,7 +79,7 @@ int SFAOAP_Start(SfdPly *h) {
     return ret;
 }
 
-/* Passes the stop request on to the audio decoder.
+/* The sound-output stage's "stop": passes it on to the sound stage, when the movie has sound to play.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdusr.c SFAOAP_Stop
@@ -91,7 +92,8 @@ int SFAOAP_Stop(SfdPly *h) {
     return ret;
 }
 
-/* Passes the pause request on to the audio decoder: value is 1 to pause and 0 to go on.
+/* The sound-output stage's "pause" (1 to pause, 0 to carry on): passes it on to the sound stage, when the movie has
+   sound to play.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdusr.c SFAOAP_Pause
@@ -104,7 +106,7 @@ int SFAOAP_Pause(SfdPly *h, int value) {
     return ret;
 }
 
-/* Reports an error: nothing writes to the audio output through the module table.
+/* The sound-output stage does not take this call; it reports an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdusr.c SFAOAP_GetWrite
@@ -112,7 +114,7 @@ void SFAOAP_GetWrite(SfdPly *h) {
     SFLIB_SetErr(h, 0xFF000A01);
 }
 
-/* Reports the same error.
+/* The sound-output stage does not take this call; it reports an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdusr.c SFAOAP_AddWrite
@@ -120,7 +122,7 @@ void SFAOAP_AddWrite(SfdPly *h) {
     SFLIB_SetErr(h, 0xFF000A01);
 }
 
-/* Reports an error: nothing reads from the audio output.
+/* The sound-output stage does not take this call; it reports an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdusr.c SFAOAP_GetRead
@@ -128,7 +130,7 @@ void SFAOAP_GetRead(SfdPly *h) {
     SFLIB_SetErr(h, 0xFF000A01);
 }
 
-/* Reports the same error.
+/* The sound-output stage does not take this call; it reports an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdusr.c SFAOAP_AddRead
@@ -136,7 +138,7 @@ void SFAOAP_AddRead(SfdPly *h) {
     SFLIB_SetErr(h, 0xFF000A01);
 }
 
-/* Seeking needs nothing of the audio output.
+/* The sound-output stage's "jump": nothing to do. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdusr.c SFAOAP_Seek

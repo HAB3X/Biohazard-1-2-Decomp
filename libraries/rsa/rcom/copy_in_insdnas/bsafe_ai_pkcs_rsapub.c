@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_ai_pkcs_rsapub.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai_pkcs_rsapub.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai_pkcs_rsapub.c
@@ -11,7 +12,8 @@
 #include "rcom/bsafe_aitype.h"
 #include "rcom/ah.h"
 
-/* Returns the algorithm info type PKCS_RSAPublic.
+/* Hands back the descriptor for "RSA scrambling with a public key and the standard filling". (An algorithm is chosen
+   in this library by passing one of these descriptors, with its settings, to an algorithm record.) Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 int AI_PKCS_RSAPublic(void **info)
@@ -20,7 +22,7 @@ int AI_PKCS_RSAPublic(void **info)
     return 0;
 }
 
-/* Builds an RSA public encryptor directly, without the info cache, and sets its initArg to 241.
+/* Builds the RSA public-key scrambler directly.
    Games: File 2 only.
    Versions: Japanese. */
 void *AIT_PKCS_RSAPublicNewHandler(void *unused, BsafeAlgorithmObj *algorithm)

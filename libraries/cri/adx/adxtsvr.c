@@ -3,6 +3,7 @@
 /* CRI ADXT server: the states a playing handle goes through (header, start, playing, end), its loop and link
    points, and the watch for stalled reads.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxtsvr.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define PS2RNA_SetStopFlag PS2RNA_SetDiscardSw
 #include "cri/string_2.h"
@@ -65,8 +66,9 @@ void adxt_eos_entry(void *obj) {
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_tsvr.c adxt_set_outpan
 void adxt_set_outpan(AdxtObj *adxt) {
-    /* match: three pairs of branches share a call through goto, and two sums cut the pan to 16 bits first; plain if
-       and else with a call in each branch compile to other code. */
+    /* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's
+       exact machine code. three pairs of branches share a call through goto, and two sums cut the pan to 16 bits
+       first; plain if and else with a call in each branch compile to other code. */
     int i;
     int num_chan;
     int def_pan[2];

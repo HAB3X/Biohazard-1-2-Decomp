@@ -236,7 +236,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | Function | What it does |
 |---|---|
 | `mcsls_syssend_command_drop2` | mcsls_syssend_command_drop2: tells this console's own game that a player has dropped out of the online game |
-| `mcsls_get_error_code` | Gives the number of the error that ended the online game, for the error screen |
+| `mcsls_get_error_code` | Gives the number of the error that ended the online game, for the error screen and the game's report to the lobby (record_battle_result) |
 | `mcsls_critical_error` | Records a serious error that ends the online game, such as a broken message |
 | `CCnNetMsg_CnShareMSGDAT` | CCnNetMsg_CnShareMSGDAT: copies a message list's 20-byte notes (where it is and how far it has been read), not the messages themselves |
 | `CCnNetMsg_Construct` | Makes a second set of notes for a message list, so a reader can look ahead without moving the original's place |

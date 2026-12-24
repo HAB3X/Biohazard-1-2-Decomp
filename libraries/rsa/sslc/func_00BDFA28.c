@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_NAME_add_entry: inserts a copy of a name entry, joining or opening a set.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDFA28.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 
@@ -33,8 +34,8 @@ extern void X509_NAME_ENTRY_free(X509_NAME_ENTRY *a);
 
 /* @bug: when a new set is opened, the renumbering raises the inserted entry and leaves out the last one. SSLeay does
    the same.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDFA28.c func_00BDFA28
 int X509_NAME_add_entry(X509_NAME *name, X509_NAME_ENTRY *ne, int loc, int set) {
     X509_NAME_ENTRY *new_name = (void *)0;

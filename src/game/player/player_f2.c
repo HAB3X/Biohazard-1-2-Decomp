@@ -91,7 +91,7 @@ s32 func_00555E80(DrawObjFull *o) {
             Char_SaveStart(o); /* remember where it stands as this begins */
             Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
             Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
-            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
             Char_RunAction(o);
             return 1;
         }

@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > cmp_realloc.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_realloc.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_realloc.c
@@ -14,7 +15,7 @@
 
 #include "rcom/cmp.h"
 
-/* Clears the header of a new CMPInt.
+/* Clears a new big-number record: no memory, length 0.
    Games: File 2 only.
    Versions: Japanese. */
 void CMP_Constructor(CMPInt *x)
@@ -24,7 +25,7 @@ void CMP_Constructor(CMPInt *x)
     x->value = 0;
 }
 
-/* Wipes the buffer, frees it and clears the header.
+/* Frees a big number: wipes its digits first, since they may be secret, then frees them and clears the record.
    Games: File 2 only.
    Versions: Japanese. */
 void CMP_Destructor(CMPInt *x)
@@ -38,8 +39,8 @@ void CMP_Destructor(CMPInt *x)
     x->length = 0;
 }
 
-/* Grows x->value to newAllocated words, copying the contents and wiping and freeing the old buffer.
- * 0x100 when the allocation fails.
+/* Makes room in a big number for more pieces, keeping its value; the old memory is wiped before it is freed. Out: 0;
+   0x100 when memory runs out.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_realloc(int newAllocated, CMPInt *x)
@@ -75,7 +76,8 @@ int CMP_realloc(int newAllocated, CMPInt *x)
     return 0x100;
 }
 
-/* As CMP_realloc without keeping the contents: x->length becomes 0.
+/* Makes room in a big number for more pieces without keeping its value; its length becomes 0. Out: 0; 0x100 when
+   memory runs out.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_reallocNoCopy(int newAllocated, CMPInt *x)
@@ -111,7 +113,7 @@ int CMP_reallocNoCopy(int newAllocated, CMPInt *x)
     return 0x100;
 }
 
-/* Wipes the buffer, frees it and clears the header, as CMP_Destructor.
+/* Frees a big number: wipes its digits, frees them, and clears the record.
    Games: File 2 only.
    Versions: Japanese. */
 void CMP_free(CMPInt *x)

@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxenc_0_adxsje_nsmpl_to_ofst.c */
 /* CRI ADX encoder (ADXSJE): the place of a sample in the file.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 
 /* Works out where in an ADX file the data for a given sound value lies, in bytes: 18-byte blocks of 32 values for
    each channel, after the header.

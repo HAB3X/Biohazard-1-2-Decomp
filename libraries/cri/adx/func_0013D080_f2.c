@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > adx > func_0013D080_f2.c */
 /* CRI LSC stream lists: the flow limit.
    From a matched decomp.me scratch (decomp.me/scratch/bJRyR).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define NULL	((void *)0)
 

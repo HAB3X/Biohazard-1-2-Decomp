@@ -3,7 +3,8 @@
 /* netdnas (File 1): adds a name and its data to the object name table, calling the type's release routine on an entry
    it replaces. Returns 1, or 0 when it cannot. RCOM 1.1.0, the crypto library under the overlay's SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7A20.c.
-   Games: File 1 JP/US only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese; the USA release also has it. */
 #include "ssl/netdnas_sslc.h"
 #include "http/object_names.h"
 
@@ -13,8 +14,8 @@ extern int func_006E7678(); /* likely OBJ_NAME_init */
 
 /* @bug: the new entry is not freed when the table's insert fails. */
 /* likely: OBJ_NAME_add (high; SSLeay's o_names.c function: same alias bit, insert and release of the old entry)
-   Games: File 1 JP/US only.
-   Versions: Japanese. */
+   Games: File 1 only.
+   Versions: Japanese; the USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB7A20.c func_00BB7A20
 int func_006E7A10(char *name, int type, char *data) {
     void (*f)();

@@ -3,7 +3,8 @@
 /* netdnas: looks a name up in the object name table, following up to ten aliases unless the caller asks for the alias
    entry itself (bit 0x8000 of type). RCOM 1.1.0, the crypto library under the overlay's SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7948.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006E6368 func_006D5AA0
@@ -18,8 +19,8 @@ extern char *func_006E6368(LHASH *lh, char *data);  /* likely lh_retrieve */
 extern int func_006E7678();                         /* likely OBJ_NAME_init */
 
 /* likely: OBJ_NAME_get (high; SSLeay's o_names.c function: same alias bit and ten-step limit)
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB7948.c func_00BB7948
 char *func_006E7938(char *name, int type) {
     OBJ_NAME on;

@@ -292,7 +292,7 @@ void Char_ReturnToStanding(DrawObjFull *t) {
     Char_SaveStart(t); /* remember where it stands as this begins */
     Char_StartMotion(t, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
-    Char_SendUpdate(t, 1); /* (online) tell the other players' machines (update kind 1) */
+    Char_SendUpdate(t, 1); /* (online) send its new step to the other players' machines */
 }
 
 /* Message 4, write: puts the player who killed the enemy into the message, taken from the owner of the hit when there

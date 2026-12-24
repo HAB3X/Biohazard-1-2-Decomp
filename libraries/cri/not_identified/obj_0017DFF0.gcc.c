@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > not identified > obj_0017DFF0.gcc.c */
 /* CRI Sofdec buffers (SFBUF): the size of the data in a ring.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_0017DFF0.gcc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define SFX_GetMaxAlpha SFBUF_RingGetRead
 #define func_0017E070 SFBUF_RingGetDataSiz
@@ -10,7 +11,7 @@
 
 /* Says how many bytes are waiting in one of a movie decoder's ring areas. A ring's contents can lie in two pieces; the
    answer is both together. In: `sfd`, the decoder; `index`, which ring.
-   Games: Both games.
+   Games: Both games; File 1 also has its own copy in obj_0017DFF0.gcc_1_f1.c.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_0017DFF0.gcc.c func_0017E070
 int func_0017E070(void *sfd, int index) {

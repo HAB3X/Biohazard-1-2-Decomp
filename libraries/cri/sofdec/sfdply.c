@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdply.c */
 /* CRI Sofdec handles: what ends a movie, what pauses it for want of data, and the picture counts.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/uty.h"
@@ -14,7 +15,8 @@ int sfply_IsAnyoneTerm(SfdPly *h);
 int sfply_EnoughViData(SfdPly *h);
 int sfply_EnoughAiData(SfdPly *h);
 
-/* Turns off video or audio that has brought no data by the time the movie is prepared.
+/* Switches off pictures or sound that has brought no data at all by the time the movie is ready to start, so a file
+   without one of them still plays.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_FixAvPlay
@@ -29,7 +31,8 @@ void sfply_FixAvPlay(SfdPly *h) {
     SFSEE_FixAvPlay(h, c[SFD_COND_VIDEO], c[SFD_COND_AUDIO]);
 }
 
-/* Takes the clock from the part of the movie that is there: the video without audio, the audio without video.
+/* Makes sure the movie's clock is taken from a part that exists: a movie set to follow the sound but without sound
+   follows the screen refresh, and the reverse.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_AdjustSyncMode
@@ -43,8 +46,8 @@ void sfply_AdjustSyncMode(SfdPly *h) {
     }
 }
 
-/* Whether playback has to pause for want of data: the buffers are empty and the time has come within condition 68's
-   microseconds of the last decoded frame. Condition 67 allows the pause.
+/* Decides whether a playing movie must pause by itself because the disc has not kept up: the data areas are empty
+   and the clock has come within a set margin of the last picture decoded. Out: 1 when it must.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_IsBpaOn
@@ -93,8 +96,8 @@ int sfply_IsBpaOn(SfdPly *h) {
     return SFD_CmpTime(v[0], v[1], limit, unit) == 0;
 }
 
-/* Whether a pause for want of data can end: there is enough video, audio or time before the last decoded frame, or a
-   part has ended.
+/* Decides whether a pause for lack of data can end: enough picture or sound data has arrived, the supply has ended,
+   or the clock is back outside a set margin. Out: 1 when it can.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_IsBpaOff
@@ -120,7 +123,8 @@ int sfply_IsBpaOff(SfdPly *h) {
     return SFD_CmpTime(v[0], v[1], time - UTY_MulDiv(SFSET_GetCond(h, 69), unit, 1000000), unit) != 0;
 }
 
-/* Whether the video's input buffer is 80% full or holds the bytes condition 70 asks for.
+/* Says whether the picture decoder's input area is well stocked: 80% full, or holding the number of bytes one of the
+   settings asks for.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_EnoughViData
@@ -134,7 +138,7 @@ int sfply_EnoughViData(SfdPly *h) {
     return 1;
 }
 
-/* Whether the audio's input buffer is 80% full.
+/* Says whether the sound's input area is 80% full.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_EnoughAiData
@@ -147,7 +151,7 @@ int sfply_EnoughAiData(SfdPly *h) {
     return 1;
 }
 
-/* Whether the set end time has passed.
+/* Says whether the movie's clock has passed the end time the game set, if it set one.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_IsEtime
@@ -169,7 +173,8 @@ int sfply_IsEtime(SfdPly *h) {
     return UTY_CmpTime(first, second, request, value) == 0;
 }
 
-/* Whether the outputs have ended, by condition 25: 0 both, 1 the audio, 2 the video, 3 either.
+/* Says whether the movie's outputs have finished, by the chosen rule: both sound and pictures, the sound alone, the
+   pictures alone, or either. A movie with neither is finished at once.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_IsEtrg
@@ -203,7 +208,8 @@ int sfply_IsEtrg(SfdPly *h) {
     return result;
 }
 
-/* Whether the sound of a playing movie has stopped moving.
+/* Says whether a playing movie's sound has stopped moving when it should not have (not paused, not waiting for
+   data).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_IsStagnant
@@ -215,7 +221,7 @@ int sfply_IsStagnant(SfdPly *h) {
     return SFTIM_IsStagnant(h) != 0;
 }
 
-/* Whether a playing movie has reached the time, in milliseconds, of condition 54.
+/* Says whether a playing movie has reached the time limit one of the settings gives, in thousandths of a second.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_IsPlayTimeAutoStop
@@ -234,7 +240,7 @@ int sfply_IsPlayTimeAutoStop(SfdPly *h) {
     return SFD_CmpTime(SFSET_GetCond(h, 54), 1000, v[0], v[1]) != 0;
 }
 
-/* Counts decoded pictures and calls the function in condition 36.
+/* Adds to the count of pictures decoded and calls the game's registered function for that, if any.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFPLY_AddDecPic
@@ -248,7 +254,7 @@ void SFPLY_AddDecPic(SfdPly *h, int delta, int arg) {
     }
 }
 
-/* Counts skipped pictures and calls the function in condition 37.
+/* Adds to the count of pictures skipped and calls the game's registered function for that, if any.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFPLY_AddSkipPic
@@ -263,7 +269,7 @@ void SFPLY_AddSkipPic(void *sfd, int delta, int arg) {
     }
 }
 
-/* Whether the movie's supply has ended.
+/* Says whether the movie's input has been told that no more data is coming.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFPLY_IsTermSupply
@@ -271,7 +277,8 @@ int SFPLY_IsTermSupply(SfdPly *h) {
     return SFBUF_GetTermFlg(h, h->trn[0].bufOut[0]) != 0;
 }
 
-/* Gives back a frame from SFD_GetFrm. An invalid handle is an error.
+/* Gives a picture from SFD_GetFrm back to the decoder, so its memory can be used again. Out: 0, or an error. An
+   invalid decoder record is an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFD_RelFrm

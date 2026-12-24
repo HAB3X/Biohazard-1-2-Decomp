@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define Copy Copy_kernel_wrapper_candidate_0011D820
 #define kCopy copy_bytes_forward_for_original_exec_argument_service
@@ -28,7 +29,7 @@ int Copy(void *dst, const void *src, int size);
 
 /* Copies a block of memory one byte at a time. It is made to run inside the console's built-in program, where the
    ordinary copy functions cannot be called. In: `dst`, to; `src`, from; `size`, how many bytes. Out: 0.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in libkernl_8_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/exit.c kCopy
 int kCopy(unsigned char *dst, unsigned char *src, unsigned int size) {
@@ -117,7 +118,7 @@ void LoadExecPS2(const char *filename, int argc, char **argv) {
 
 
 /* Ends the program and returns to the console's own start screen. In: `status`, a number saying how it ended.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in libkernl_9_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/exit.c Exit
 void Exit(int status) {

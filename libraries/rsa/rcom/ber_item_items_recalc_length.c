@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > ber_item_items_recalc_length.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_item.c).
    BER_ITEMS_recalc_length: recomputes the content and header lengths of a BER item tree and returns the total.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define ber_len_of_len ber_header_len
@@ -12,12 +13,11 @@
 
 int ber_len_of_len(BER_ITEM *item);
 
-/* Recomputes the BER lengths of the tree rooted at root, walking it without recursion: down to the
- * first child, across to the next sibling, up to the parent (goingUp tells from where the walk came).
- * A constructed item (or one with a prefix byte) starts its length at 1 or 0 and goes down; the
- * others add their content and header length to the parent, or to the total at the root.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Works out the lengths of every item in a tree again, from the bottom up, walking the tree without calling itself:
+   a container's length is the sum of its children's headers and contents. Out: the length of the whole tree in
+   bytes.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/ber_item.c BER_ITEMS_recalc_length
 unsigned long BER_ITEMS_recalc_length(BER_ITEM *root) {
     BER_ITEM *cur;

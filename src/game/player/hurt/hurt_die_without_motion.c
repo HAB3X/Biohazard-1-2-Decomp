@@ -4,8 +4,10 @@
    Actor_RunDeadAction below is the list of every way of dying, by step number. See hurt.c for how actions, steps and
    pieces work.
 
+   How the games differ: File 2 keeps the "down" status flags in other bits.
+
    Games: Both games.
-   Versions: Japanese. File 2 keeps the "down" status flags in other bits. */
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -37,8 +39,10 @@ void Player_DieWithoutMotion(DrawObjFull *o);
    does anything.
    In: o, the character. Out: nothing; the character itself is changed.
 
+   How the games differ: the "down" status flags are 0x120 in File 1 and 0x140 in File 2.
+
    Games: Both games.
-   Versions: Japanese. The "down" status flags are 0x120 in File 1 and 0x140 in File 2. */
+   Versions: Japanese. */
 void Player_DieWithoutMotion(DrawObjFull *o) {
     /* Every frame: all five movement flags (among them: walls do not stop it, nothing can hit it). */
     o->moveFlags |= 0x1F;
@@ -179,8 +183,10 @@ void Actor_RunDeadAction(DrawObjFull *o) {
         1  start the lying animation: 0x1043 or 0x1044
         2  keep it going
 
+   How the games differ: the status flags set are 0x160 in File 1 and 0x1C0 in File 2.
+
    Games: Both games.
-   Versions: Japanese. The status flags set are 0x160 in File 1 and 0x1C0 in File 2. */
+   Versions: Japanese. */
 void Char_StepTerminalMotion(Character *o) {
     /* Every frame: movement flags 4 (cannot be hit), 8 (animation moves it unscaled) and 0x10 (not known yet). */
     o->moveFlags |= 0x1C;

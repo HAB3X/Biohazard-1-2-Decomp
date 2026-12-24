@@ -4,7 +4,8 @@
  * zlib 1.1.4, infcodes.c. Copyright (C) 1995-2002 Mark Adler. For conditions of distribution and use, see the zlib
  * licence in zlib.h (https://zlib.net/zlib_license.html). Altered: ANSI parameter list, the messages named by their
  * data symbols, and the types of include/capcom/zlib.h.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/common_9.h"
 #define ZLIB_INTERNAL
 #include "capcom/zlib.h"
@@ -22,8 +23,8 @@
    next call; `mode` remembers the place.
    In: `s`, the block reader; `z`, the stream; `r`, the result so far. Out: 0 to carry on, 1 at the end of the block, a
    negative number on bad data.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: zlib-1.1.4 infcodes.c
 int inflate_codes(inflate_blocks_statef *s, z_streamp z, int r) {
   uInt j;               /* temporary storage */

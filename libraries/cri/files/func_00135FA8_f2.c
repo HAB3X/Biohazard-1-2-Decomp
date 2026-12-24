@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > files > func_00135FA8_f2.c */
 /* CRI CVFS files: the sector length.
    From a matched decomp.me scratch (decomp.me/scratch/DkuoU).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define NULL	((void *)0)
 

@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -g3
 /* FILE 1 ONLY | libraries > cri > system > UTY_MulDivRound_f1.c */
 /* CRI utilities: a multiplication and a division, rounded.
-   From a matched decomp.me scratch (decomp.me/scratch/IeX9K). */
+   From a matched decomp.me scratch (decomp.me/scratch/IeX9K).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 
 typedef int Sint32;
 typedef double Float64;

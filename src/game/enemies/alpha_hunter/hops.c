@@ -55,7 +55,7 @@ void AlphaHunter_Update(Thing *t) {
     t->quat = t->postureQuat;
     t->prevQuat = t->quat;
     if (t->hp <= 0) {
-        t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+        t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     } else {
         t->enemyFlags &= ~0x201;
     }
@@ -98,7 +98,7 @@ void AlphaHunter_Init(Thing *t) {
     t->motion = -1;
     t->knockDown = 0;
     t->noFloor = 0;
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->node = 0xFF;
     t->nextNode = 0xFF;
     t->shadowDef = D_0023AB1C[0];

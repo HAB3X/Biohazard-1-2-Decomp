@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxt.c */
 /* CRI ADX player: making and freeing a player, and what it plays.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #ifdef VERSION_F2   /* File 2's names for these */
 #define E02080810_ADXT_StartMemIdx_parameter_error D_0021D2E0
@@ -126,7 +127,7 @@ void ADXT_SetOutputMono(int flag) {
 }
 
 /* Sets the key text for a player's scrambled sound. A missing player is reported as an error.
-   Games: Both games.
+   Games: Both games; File 1 also has its own copy in adxt_0_ADXT_SetKeyString_f1.c.
    Versions: Japanese. */
 void ADXT_SetKeyString(AdxtObj *adxt, char *str) {
     if (adxt == 0) {
@@ -233,7 +234,7 @@ void ADXT_StartMem2(AdxtObj *adxt, char *data, int size) {
 
 /* Starts playing one sound out of a bundle of sounds held in memory (an "ACX" file, which begins with a table of
    where each sound starts). In: `adxt`, the player; `acx`, the bundle; `no`, the sound's number.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adxt_3_f2.c.
    Versions: Japanese. */
 void ADXT_StartMemIdx(AdxtObj *adxt, AcxHeader *acx, int no) {
     SfdSj *sj;

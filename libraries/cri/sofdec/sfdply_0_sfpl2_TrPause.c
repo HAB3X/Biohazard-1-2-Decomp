@@ -2,10 +2,11 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdply_0_sfpl2_TrPause.c */
 /* CRI Sofdec handles: pausing the audio output.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Passes the pause on to the audio output.
+/* Passes a pause on to the sound-output stage.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfpl2_TrPause

@@ -4,7 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #define D_0048B370 _f_no_decode
 #define D_00504080 D_006B9780
 #define D_005040C0 buf
@@ -21,8 +23,8 @@ extern char *Libc_Strcpy__as_strcpy(char *, const char *);
 /* Asks the network settings driver to load one saved connection setting. The settings screens call it when the player
    picks a connection. In: `name`, the settings file; `a1`, the kind; `name2`, the entry's name; `a3`, where the loaded
    setting goes. Out: the request's result.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_0027C720.c sceNetcnfifLoadEntry
 int sceNetcnfifLoadEntry(const char *name, int a1, const char *name2, int a3) {
     McArg *p;

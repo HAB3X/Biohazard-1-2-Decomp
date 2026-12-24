@@ -191,7 +191,7 @@ void Enemy45_TurnToDoor(Thing *t) {
 void Enemy45_DoorWaitStart(Thing *t) {
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->act[2]++; /* on to the next piece */
     func_005E94F0(t, 0, 0);
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
@@ -202,7 +202,7 @@ void Enemy45_DoorWaitStart(Thing *t) {
 void Zombie_WaitForDoor(Thing *t) {
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     switch (Switch_GetStatus((u8)t->doorId)) {
     case 1:
@@ -222,7 +222,7 @@ void Zombie_WaitForDoor(Thing *t) {
 void Zombie_CountdownToPhase3(Thing *t) {
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     if (--t->timer1 <= 0) {
         t->act[2] = 3;
@@ -235,7 +235,7 @@ void Zombie_CountdownToPhase3(Thing *t) {
 void func_005E7E20(Thing *t) {
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->act[2]++; /* on to the next piece */
     func_005E94F0(t, 0, 0);
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
@@ -246,7 +246,7 @@ void func_005E7E20(Thing *t) {
 void Enemy45_DoorRecheck(Thing *t) {
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     switch (Switch_GetStatus((u8)t->doorId)) {
     case 1:
@@ -594,7 +594,7 @@ void Zombie_StayHidden(ActorF2 *a) {
     a->moveFlags = 0x1F;
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->noFloor = 1; /* it is not put on the floor */
-    a->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    a->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     a->enemyFlags |= 8;
 }
 
@@ -606,7 +606,7 @@ void Zombie_WaitHiddenThenLieStill(Thing *t) {
 
     t->moveFlags = 5;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->noFloor = 1; /* it is not put on the floor */
     t->enemyFlags |= 8;
     switch (t->act[2]) {
@@ -772,7 +772,7 @@ void Zombie_WaitForDoorB(Thing *t) {
 void Zombie_CountdownToPhase3B(Thing *t) {
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     if (--t->timer1 <= 0) {
         t->act[2] = 3;

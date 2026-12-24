@@ -3,6 +3,7 @@
 /* Sony's kernel library (libkernl): modules on the sound processor and loading programs.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission):
    src/sony/libkernl/eeloadfile.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define __ps2_klibinfo__ D_001F0320
 #define _lfwildcard D_001F0404

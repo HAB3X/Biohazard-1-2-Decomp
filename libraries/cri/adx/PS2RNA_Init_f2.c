@@ -4,6 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #define PS2RNA_InitIopSnd initialize_remote_PS2RNA_service_through_RPC_0c_candidate
@@ -89,7 +90,8 @@ extern char D_0021F380[];
 extern char D_0021F3C8[];
 
 /* Starts the sound output part of the library: the part that carries unpacked sound across to the second processor,
-   which plays it. File 2's copy. If memory on the second processor cannot be had, it prints a message and halts.
+   which plays it. File 2's copy. If memory on the second processor cannot be had, or the message link to
+   it cannot be made, it prints a message and halts.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME RKO0v.c PS2RNA_Init

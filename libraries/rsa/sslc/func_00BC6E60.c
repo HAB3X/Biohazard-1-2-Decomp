@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BC6E60.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    d2i_RSAPrivateKey: decodes a PKCS#1 private key into an RSA object, making one when the caller has none.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BBF9F0 PK_decode_rsa_private_key
@@ -12,8 +13,8 @@
 #include "http/rsa_encoding.h"
 
 /* @bug: *input is not advanced past the key, unlike SSLeay's d2i functions.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC6E60.c func_00BC6E60
 struct rsa_st *d2i_RSAPrivateKey(struct rsa_st **owner, u8 **input, long length) {
     u64 consumed;

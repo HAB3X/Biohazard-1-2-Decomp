@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > mpeg video > mpvapi_0_MPV_SkipFrm.c */
 /* CRI MPV movie decoder: going to the next picture in memory.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpvapi.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define mpv_ReportError MPVERR_SetCode
 #include "cri/mpv.h"

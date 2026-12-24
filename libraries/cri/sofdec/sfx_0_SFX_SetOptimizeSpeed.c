@@ -2,10 +2,11 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfx_0_SFX_SetOptimizeSpeed.c */
 /* CRI SFX: setting up the reader of picture user data.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfx.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sud.h"
 
-/* Sets up the part that reads the pictures' user data (SUD). DW4's SFX_SetOptimizeSpeed has the same shape.
+/* Starts the part of the converter that reads the extra data stored with pictures.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c SFX_SetOptimizeSpeed

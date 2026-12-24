@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdhdr.c */
 /* CRI Sofdec headers (SFHDS): what the header at the start of a movie says about it.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdhdr.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/sfh.h"
@@ -31,7 +32,7 @@ int sfhds_CallN(SfhHn *sfh, SfhGetFn get);
 int sfhds_CallS(SfhHn *sfh, int id, SfhGetStmFn get);
 void sfhds_SetMvInf(SfdPly *hn);
 
-/* Starts the header reader library.
+/* Starts the movie-header reader with its own work memory.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c SFHDS_Init
@@ -39,15 +40,15 @@ void SFHDS_Init(void) {
     SFH_Init(SFH_MAX_HN, sfhdr_sfh_work);
 }
 
-/* Ends the header reader library.
-   Games: Both games.
+/* Shuts the movie-header reader down.
+   Games: Both games; File 2 also has its own copy in sfd_hds_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c SFHDS_Finish
 void SFHDS_Finish(void) {
     SFH_Finish();
 }
 
-/* Clears a header record.
+/* Clears a movie-header record.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c SFHDS_InitFhd
@@ -59,7 +60,7 @@ void SFHDS_InitFhd(SfdHdrInf *hdr) {
     hdr->size = 0;
 }
 
-/* Forgets a header.
+/* Forgets a movie header.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c SFHDS_FinishFhd
@@ -69,8 +70,9 @@ void SFHDS_FinishFhd(SfdHdrInf *hdr) {
     hdr->size = 0;
 }
 
-/* Takes the Sofdec header from a packet of private stream 2, looking back from its data to the pack that holds it.
-   Returns 1 when it is one; *set says whether the handle took it.
+/* Picks up the movie's own header as the file goes by. The header travels in a packet of a special kind ("private
+   stream 2"); from that packet's data this looks back to the start of the pack that holds it and checks it really is
+   a header. Out: 1 when a header was taken (`set` then says whether it was stored); 0 when this was not one.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c SFHDS_SetHdr
@@ -97,7 +99,7 @@ int SFHDS_SetHdr(SfdPly *hn, int type, unsigned char *p, int size, int *set) {
     return 1;
 }
 
-/* Whether a packet of private stream 2 starts here.
+/* Says whether a "private stream 2" packet starts at this place.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhds_IsPrvate2PketStart
@@ -105,7 +107,7 @@ int sfhds_IsPrvate2PketStart(unsigned char *p) {
     return sfhds_ReadLong(p) == MPS_STMID_PRV2;
 }
 
-/* A big-endian word.
+/* Reads a 4-byte number stored highest byte first.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhds_ReadLong
@@ -113,7 +115,7 @@ int sfhds_ReadLong(unsigned char *p) {
     return (((((p[0] << 8) | p[1]) << 8) | p[2]) << 8) | p[3];
 }
 
-/* Whether the data is a Sofdec header.
+/* Says whether a stretch of data is a movie header. Out: 1 when it is.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c SFHDS_IsSfdHeader
@@ -132,7 +134,7 @@ int SFHDS_IsSfdHeader(unsigned char *p, int size) {
     return ok;
 }
 
-/* Copies the handle's header to the seek record.
+/* Copies a decoder's movie header into the record kept for jumping about in the movie.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhds_SetHdrSeek
@@ -144,7 +146,7 @@ void sfhds_SetHdrSeek(SfdPly *hn) {
     }
 }
 
-/* Copies a header record.
+/* Copies a movie-header record.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhds_CopyFhd
@@ -152,7 +154,7 @@ void sfhds_CopyFhd(SfdHdrInf *dst, SfdHdrInf *src) {
     *dst = *src;
 }
 
-/* Takes the movie's header from the seek record, if there is one, and reads its values again.
+/* Takes the movie's header back from the record kept for jumping, if there is one, and reads its values again.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c SFHDS_ReprocessHdr
@@ -167,7 +169,7 @@ void SFHDS_ReprocessHdr(SfdPly *hn) {
     }
 }
 
-/* Reads the values out of a header's bytes.
+/* Reads the values out of a header's bytes into the header record.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c SFHDS_ProcessHdr
@@ -181,8 +183,9 @@ void SFHDS_ProcessHdr(SfdHdrInf *hdr) {
     }
 }
 
-/* Reads the header's values: the version, the rate (negative before version 1.10), the streams it lists and the first
-   audio and video stream.
+/* Reads a movie header's values into the record: the version of the tool that made the file, the data rate (stored
+   as negative for tools before version 1.10), the file's layout, its counts, and the first track of each kind with
+   that track's details. A header that fails the check is left unread.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhds_DoProcessHdr
@@ -199,6 +202,7 @@ void sfhds_DoProcessHdr(SfhHn *sfh, SfdHdrInf *hdr) {
     if (ok == 0) {
         return;
     }
+    /* Step 1. The tool's version. */
     if (SFH_AnlyHdrToolVer(sfh, &major, &minor) == 0) {
         major = 0;
         minor = 0;
@@ -206,6 +210,7 @@ void sfhds_DoProcessHdr(SfhHn *sfh, SfdHdrInf *hdr) {
     hdr->verMajor = major;
     hdr->verMinor = minor;
     version = major * 100 + minor;
+    /* Step 2. The data rate. */
     if (SFH_AnlyByteRate(sfh, &muxRate) == 0) {
         muxRate = 0;
     }
@@ -213,19 +218,24 @@ void sfhds_DoProcessHdr(SfhHn *sfh, SfdHdrInf *hdr) {
         muxRate = -muxRate;
     }
     hdr->muxRate = muxRate;
+    /* Step 3. The layout and the counts. */
     sfhds_AnlyHead(sfh, hdr);
     sfhds_AnlySys(sfh, &hdr->mux);
+    /* Step 4. The first track of each kind: ADX sound, extra data, other sound (numbers 0xC0 to 0xDF) and pictures
+       (0xE0 to 0xEF). */
     hdr->adxStm = sfhds_AnlyUsedStmid(sfh, 0xBD, 0xBD);
     hdr->prv2Stm = sfhds_AnlyUsedStmid(sfh, 0xBF, 0xBF);
     hdr->audioStm = sfhds_AnlyUsedStmid(sfh, 0xC0, 0xDF);
     hdr->videoStm = sfhds_AnlyUsedStmid(sfh, 0xE0, 0xEF);
+    /* Step 5. That sound track's and picture track's details. */
     sfhds_AnlyAudio(sfh, hdr->audioStm, &hdr->audio);
     sfhds_AnlyVideo(sfh, hdr->videoStm, &hdr->video);
     hdr->valid = 1;
 }
 
-/* Reads the header's size, the kind of packs, the size of a packet's length field (2 when it is not given) and the size
-   of a pack; the record's members have other names.
+/* Reads four layout values from a movie header: the header's size, the kind of packs, the size of a packet's length
+   field (2 when the header does not say) and the size of a pack. The member names they are stored under do not all
+   fit; this comment says what each really holds.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhds_AnlyHead
@@ -239,8 +249,9 @@ void sfhds_AnlyHead(SfhHn *sfh, SfdHdrInf *hdr) {
     hdr->totalSize = sfhds_CallN(sfh, SFH_AnlyPackSiz);
 }
 
-/* Reads the header's counts of streams, the longest playing time of its audio and of its video, and the largest number
-   of frames.
+/* Reads seven counts from a movie header: tracks in all, sound tracks, picture tracks, other tracks, the sound's
+   longest playing length, the pictures' longest playing length, and the largest number of pictures. The member names
+   the last three are stored under do not fit; this comment says what each really holds.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhds_AnlySys
@@ -254,7 +265,7 @@ void sfhds_AnlySys(SfhHn *sfh, SfdHdrMux *mux) {
     mux->timeUnit = sfhds_CallN(sfh, SFH_AnlyMaxFrmNum);
 }
 
-/* The first stream id from first to last that the header lists, or 0.
+/* Finds the first track number in a range that the movie header lists. Out: the number, or 0 when none.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhds_AnlyUsedStmid
@@ -270,7 +281,9 @@ int sfhds_AnlyUsedStmid(SfhHn *sfh, int first, int last) {
     return 0;
 }
 
-/* Reads the header's values for an audio stream, if there is one: the codec, the layer, the channels and the rate.
+/* Reads a sound track's details from a movie header, if there is such a track: the kind of packing, the layer, the
+   channels and the sampling rate. The member names the layer and the channels are stored under do not fit; this
+   comment says what each really holds.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhds_AnlyAudio
@@ -283,7 +296,9 @@ void sfhds_AnlyAudio(SfhHn *sfh, int id, SfdHdrAudio *audio) {
     }
 }
 
-/* Reads the header's values for a video stream, and the further ones when it has them.
+/* Reads a picture track's details from a movie header: the kind of packing, the data rate, the picture size and the
+   pictures a second; and, when the track carries the further details, its colour type, picture type, marks, stretch
+   setting and picture-group numbers. A value the header does not give is stored as -1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhds_AnlyVideo
@@ -313,7 +328,8 @@ void sfhds_AnlyVideo(SfhHn *sfh, int id, SfdHdrVideo *video) {
     video->zSecond = sfhds_CallS(sfh, id, SFH_AnlyFtrGopM);
 }
 
-/* A value of the header, or -1 when it does not give it.
+/* Reads one value from a movie header through the reading function given. Out: the value, or -1 when the header does
+   not give it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhds_CallN
@@ -326,7 +342,8 @@ int sfhds_CallN(SfhHn *sfh, SfhGetFn get) {
     return -1;
 }
 
-/* A value the header has for a stream, or -1 when it does not give it.
+/* Reads one value of one track from a movie header through the reading function given. Out: the value, or -1 when
+   the header does not give it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhds_CallS
@@ -339,7 +356,8 @@ int sfhds_CallS(SfhHn *sfh, int id, SfhGetStmFn get) {
     return value;
 }
 
-/* Takes the numbers of streams from the header.
+/* Copies the numbers of sound, picture and other tracks from the movie's header into what the decoder reports about
+   the movie.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhds_SetMvInf
@@ -352,7 +370,7 @@ void sfhds_SetMvInf(SfdPly *hn) {
     video->privateBound = mux->kind[3];
 }
 
-/* The size of a packet's length field: 2 bytes.
+/* Gives the size of the length field in each packet: always 2 bytes.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c SFHDS_GetPketLenField
@@ -360,7 +378,8 @@ int SFHDS_GetPketLenField(void) {
     return 2;
 }
 
-/* The header's version times 100, or 0 before a header has been read.
+/* Gives the version of the tool that made the movie as one number (major times 100 plus minor, so 108 for 1.08); 0
+   before a header has been read.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c SFHDS_GetMuxVerNum
@@ -374,7 +393,8 @@ int SFHDS_GetMuxVerNum(void *sfd) {
     return hdr->verMajor * 100 + hdr->verMinor;
 }
 
-/* The colour type of the header's video stream; -1 without one.
+/* Gives the colour type of the movie's picture track from its header; -1 when there is no header or the track
+   carries no such detail.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c SFHDS_GetColType

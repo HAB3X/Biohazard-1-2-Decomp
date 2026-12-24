@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
    R_set_mem_functions: replaces the allocator used by RCOM; ignored unless all three functions are given.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC0910.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 extern char *(*D_00718684)();
 
@@ -15,6 +16,10 @@ extern char *(*D_00718690)();
 
 extern void (*D_00718694)();
 
+/* Registers the game's three memory functions (take, resize, give back) for the security library; all three must be
+   given.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC0910.c func_00BC0910
 void R_set_mem_functions(char *(*m)(), char *(*r)(), void (*f)()) {
     if (((m == 0) || (r == 0)) || (f == 0)) {

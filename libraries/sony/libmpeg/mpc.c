@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define _copyRefImage func_00143C68
@@ -646,7 +647,7 @@ const char D_0021FAA0[] = "= Skip to the next picture =";
    decodes strip after strip, then finishes the last block.
    In: `dec`, the movie decoder. Out: 1 when the picture was decoded, 0 when it was given up (a damaged picture is
    skipped), 4 when the game stopped the movie.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in _pictureData_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _pictureData
 int _pictureData(_sceMpegDecoder *dec)  {
@@ -751,7 +752,7 @@ const char D_0021FB08[] = "Too many macroblocks in picture";
    In: `dec`, the decoder; `MBAmax`, how many blocks the picture has. Out: 0 when the picture's last block is done. 1
    after an error the next strip can recover from. 3 when the strip ended normally. 2 when the picture is spoiled. 4
    when the game stopped the movie.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in _slice0_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _slice0
 int _slice0(_sceMpegDecoder *dec, int MBAmax)  {

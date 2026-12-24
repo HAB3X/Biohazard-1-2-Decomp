@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpdate.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpdate.c).
    HTTP date helpers: fixed-width digit fields and the seconds since 1970 of a UTC date.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define _ctype_ D_002193E8
@@ -13,8 +14,8 @@
 
 /* Reads two digits as a number (for the day, hour, minute or second in a date). Out: the number, or -1 when either is
    not a digit.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpdate.c http_parse_2digits
 int digit2(const char *p) {
     if (!isdigit(p[0])) {
@@ -29,8 +30,8 @@ bad:
 }
 
 /* Reads four digits as a number (for the year in a date). Out: the number, or -1 when any of the four is not a digit.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpdate.c http_parse_4digits
 int digit4(const char *p) {
     if (!isdigit(p[0])) {
@@ -52,8 +53,8 @@ bad:
 
 /* Turns a date and time into a count of seconds since the start of 1970, the form the library keeps times in. In:
    year, month (1 to 12), day, hour, minute, second. Out: the seconds.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpdate.c http_make_time
 long long maketime(int year, int month, int day, int hour, int min, int sec) {
     long long days;

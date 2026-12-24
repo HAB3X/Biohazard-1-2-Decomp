@@ -2,13 +2,14 @@
 /* BOTH GAMES | libraries > cri > not identified > obj_00145A80.gcc_7.c */
 /* CRI's memory copies: MEM_CopySq8.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/adx/obj_00145A80.gcc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define func_00145DA8 MEM_Copy8
 #define func_00145E38 MEM_CopySq8
 #include "cri/mcp.h"
 
 /* Passes its value straight on to func_00145DA8 and returns the answer: in this copy, a square root.
-   Games: Both games.
+   Games: Both games; File 1 also has its own copy in obj_00145A80.gcc_11_f1.c.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00145A80.gcc.c func_00145E38
 void func_00145E38(void *dst, void *src, int n) {

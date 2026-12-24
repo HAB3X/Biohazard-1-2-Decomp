@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > dnas > dnas_glue.c */
 /* Source: decompiled for this project from the game's code; no donor.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* netdnas: small pieces around the DNAS library's socket and IOP code. */
 
 #ifdef VERSION_F2
@@ -40,14 +41,14 @@ extern void func_006FDD58(s32 a);
 extern s32 func_007338B0(s32 a);
 
 /* Does nothing.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void func_006CD690(void) {
 }
 
 /* Counts one user fewer of a shared lock in the disc check library, and deletes the lock when the last user is gone.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void func_006C9900(void) {
     D_00754870--;
     if (D_00754870 == 0) {
@@ -57,8 +58,8 @@ void func_006C9900(void) {
 
 /* Breaks off what the disc check's network connection is doing: a server-name lookup if one is running, otherwise the
    send or receive. Out: the network layer's result.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_006CB818(void) {
     s32 r;
 
@@ -71,8 +72,8 @@ s32 func_006CB818(void) {
 }
 
 /* Closes the disc check's connection to Sony's server: the secure (SSL) layer first, then the network socket. Out: 0.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_006CB5F8(void) {
     /* A time limit runs while it closes, and is cancelled at the end. */
     s32 timer = func_006CA340();
@@ -97,8 +98,8 @@ s32 func_006CB5F8(void) {
 
 /* Restarts the second processor from a given file of system programs, if func_007338B0 accepts the file. In: `img`,
    the file. Out: the restart's result, or 0 when it was not done.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_00732FA8(const char *img) {
     s32 r = 0;
 
@@ -112,8 +113,8 @@ s32 func_00732FA8(const char *img) {
 }
 
 /* Sets one switch in a record to 1 (the eleventh number). What the switch does is not shown here.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void func_00713388(s32 *a) {
     a[10] = 1;
 }

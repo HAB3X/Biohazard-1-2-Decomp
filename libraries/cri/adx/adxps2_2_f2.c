@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > adx > adxps2_2_f2.c */
 /* CRI ADX on the PS2: the functions the game can have called from the CRI threads.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "cri/svm.h"
 

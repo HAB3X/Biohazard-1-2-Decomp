@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    d2i_DSAparams: decodes the DER sequence p, q, g into a DSA key.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAE4B8.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 
@@ -54,8 +55,8 @@ extern int asn1_GetSequence(ASN1_CTX *c, long *length);
 
 /* @bug: bs is freed before asn1_Finish; when that fails, the error path frees it a second time. SSLeay does the
    same.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAE4B8.c func_00BAE4B8
 DSA *d2i_DSAparams(DSA **a, unsigned char **pp, long length) {
     int i = 4;

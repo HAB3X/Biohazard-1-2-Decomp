@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfmps_scan3.c */
 /* CRI Sofdec stream splitter: handing on video and audio packets.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmps.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
@@ -15,8 +16,9 @@ enum {
 int sfmps_AutoVchPlay(SfdPly *hn, int dflt);
 int sfmps_CopyDstBuft(SfdPly *hn, int ch, unsigned char *data, int len, int pts);
 
-/* Sends the packets of one stream id (0xBC to 0xFF) to a stream joint of the caller's, and calls cb for each packet
-   that went in.
+/* Sends the packets of one track of a movie file (numbers 0xBC to 0xFF) to a pipe of the caller's, bypassing the
+   usual stages, and has a function called for each packet delivered. The movie player uses it for the add-on
+   sound-track player. Out: 0, or an error for an invalid decoder record.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c SFD_SetStmObject
@@ -35,8 +37,9 @@ int SFD_SetElementOutSj(SfdPly *hn, int id, void *object, int (*cb)(void *obj, i
     return 0;
 }
 
-/* Hands one video packet to the video buffer, when it belongs to the chosen video stream (condition 29, or the one
-   sfmps_AutoVchPlay picks). A change of stream waits for a sequence or group header.
+/* Takes in one packet of picture data. It is passed to the picture decoder's input area only if it belongs to the
+   picture track being played: the one the game chose, or the first one met. A change of track takes effect only at a
+   point where a picture sequence begins. Out: 1 when dealt with (also when ignored), 0 when there was no room yet.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_CopyVideo
@@ -84,8 +87,9 @@ int sfmps_CopyVideo(SfdPly *hn, int stm, unsigned char *data, int len, int pts) 
     return ret;
 }
 
-/* Hands one audio packet to the audio buffer, with its time stamp counted from the first, when it belongs to the
-   chosen audio stream (condition 30, or the first one seen).
+/* Takes in one packet of sound data. It is passed to the sound's input area only if it belongs to the sound track
+   being played: the one the game chose, or the first one met. Its time stamp is counted from the first one seen.
+   Out: 1 when dealt with (also when ignored), 0 when there was no room yet.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_CopyAudio

@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "cri/common_11.h"
@@ -24,7 +25,7 @@ Sint32 ADX_DecodeInfoExVer(ADXHeader* hdr, Sint32 arg1, Sint8* version, Sint8* f
 /* Reads the extra information block ("AINF") some ADX headers carry: a default volume and left-right positions. In:
    `hdr`, `arg1`, the header and how much of it is in hand; `arg2`, where to put the block's length; `arg3`, a 16-byte
    part copied out; `arg4`, the volume; `arg5`, the two positions. Out: 0; -1 when more of the header is needed; -2
-   when there is no such block.
+   when the header's first mark is wrong or there is no such block.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_dcd.c ADX_DecodeInfoAinf

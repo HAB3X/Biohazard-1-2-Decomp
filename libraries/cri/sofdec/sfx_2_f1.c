@@ -4,13 +4,14 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 
 #define SUD_AnalyExtFlag SUD_AnalyTypeInterlace
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 #include "cri/sud.h"
 
-/* Reads the interlace type from the handle's Sofdec user data.
+/* Says whether the present picture's extra data marks it as two woven half-images.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c SFX_GetExtFlag

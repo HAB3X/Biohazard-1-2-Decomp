@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfcre_0_MWSFD_Free.c */
 /* CRI Sofdec player, creation: giving memory back, and a new player's conditions.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfcre.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mwply_ob.h" /* Outbreak's layout of the player handle */
@@ -10,7 +11,7 @@ int mwsfcre_DecMallocCnt(MwsfdPly *ply);
 void mwsfcre_OrgFree(MwsfdPly *ply, void *ptr);
 void mwsfcre_UsrFree(void *ptr);
 
-/* Gives a block back to the player's work area or to the user's free function, and counts it out.
+/* Gives one block of a movie player's memory back, to its work area or to the game's function, and counts it out.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c MWSFD_Free
@@ -23,8 +24,9 @@ void MWSFD_Free(MwsfdPly *ply, void *ptr) {
     mwsfcre_DecMallocCnt(ply);
 }
 
-/* Sets a new player's stream conditions: the sync mode and, from the display cycle and latency, the three
-   vertical-sync times in microseconds.
+/* Gives a new movie player's decoder its starting settings: no time-keeping source yet, and the three timing
+   allowances worked out from how often and how late the game shows pictures (in thousandths). In: `ply`, `cprm`;
+   `dispCycle`, `dispLatency`, the game's display rhythm.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c MWSFCRE_SetCondSfd

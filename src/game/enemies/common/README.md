@@ -111,7 +111,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_FireShotAtFrame` | Fires a shot from the enemy when its animation passes a frame |
 | `set_flag_or_sound_on_frame_crossing` | Switches an enemy's attack on or off when its animation passes a frame |
 | `Enemy_SelectDoorModelAtFrame` | Starts the program of the enemy's door model when its animation passes a frame (for an enemy that opens a door) |
-| `start_bank_sound_unless_action_3_or_4` | Switches an enemy's attack on (hit record "sound") when its animation passes a frame, unless the enemy is hurt or down (action 3 or 4) |
+| `start_bank_sound_unless_action_3_or_4` | Plays an enemy's attack sound ("sound", from sound table 1) when its animation passes a frame, unless the enemy is hurt or down (action 3 or 4) |
 | `Enemy_PlaySoundAtPointAtFrame` | Plays a sound at a place in the room when the enemy's animation passes a frame |
 
 ### [motion_events_f2.c](motion_events_f2.c)

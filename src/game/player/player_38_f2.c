@@ -326,7 +326,7 @@ void Actor_RunCollapse(Thing *t) {
     case 0:
         t->act[2]++; /* on to the next piece */
         t->hp = 0; /* no health left */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(t);
         Actor_ChangeMotionSlow(t, 0.0f, 0x17);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */

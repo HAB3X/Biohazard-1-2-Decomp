@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxps2_0_adxm_delete_usrvsync_thrd.c */
 /* CRI ADX on the PS2: ending the user vertical sync thread.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxps2.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define adxm_usrvsync_thid adxm_id_usrvsync
 #include "sdk/libkernl/eekernel.h"

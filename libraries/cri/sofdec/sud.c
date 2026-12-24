@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #ifdef VERSION_F2   /* File 2's names for these */
@@ -34,6 +35,9 @@ char *sud_GetVersionStr(void);
 
 void utytmr_SetUnit(long long rate);
 
+/* Starts the movie library's user-data part: notes its version text. Only the first call does anything.
+   Games: Both games; File 2 also has its own copy in SUD_Init_f2.c.
+   Versions: Japanese. */
 // src: DW4 src/cri/sud.c SUD_Init
 void SUD_Init(void)  {
     if (sud_init_cnt <= 0) {
@@ -44,11 +48,17 @@ void SUD_Init(void)  {
 
 extern char sud_ver_str[];
 
+/* Gives the version text of the part that reads pictures' extra data.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sud.c sud_GetVersionStr
 char *sud_GetVersionStr(void)  {
     return sud_ver_str /* "\nCRI SUD/PS2EE Ver.0.05 Build:Oct  6 2004 11:36:33\n" */;
 }
 
+/* Counts one user of the extra-data part out.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sud.c SUD_Finish
 void SUD_Finish(void)  {
     if (sud_init_cnt > 0) {
@@ -58,6 +68,10 @@ void SUD_Finish(void)  {
 
 extern char D_002231B0[];
 
+/* Says whether a picture's extra data carries the letter "D" at byte 18, the mark for a picture split into two
+   fields. Out: 1 when it does; 0 when not, or with no data.
+   Games: Both games; File 2 also has its own copy in func_0017E268_f2.c.
+   Versions: Japanese. */
 // src: DW4 src/cri/sud.c SUD_AnalyTypeDivField
 int SUD_AnalyTypeDivField(char *header, int size)  {
     if (header == 0 || size < 0) {
@@ -68,6 +82,10 @@ int SUD_AnalyTypeDivField(char *header, int size)  {
 
 extern char D_002231C8[];
 
+/* Says whether a picture's extra data carries the letter "C" at byte 19. Out: 1 when it does; 0 when not, or with no
+   data.
+   Games: Both games; File 2 also has its own copy in func_0017E2A8_f2.c.
+   Versions: Japanese. */
 // src: DW4 src/cri/sud.c SUD_AnalyTypeCcs
 int SUD_AnalyTypeCcs(char *header, int size)  {
     if (header == 0 || size < 0) {
@@ -84,8 +102,8 @@ typedef struct SudVersion {
     char c[2];
 } SudVersion;
 
-/* Whether the header's interlace tag (offset 20) reads as set. A header whose version bytes equal D_002231F0 has no
-   tag, which gives 0. The version is copied as a pair, as the original does (a struct copy, not two byte moves).
+/* Says whether a picture's extra data marks it as two woven half-images (a letter at byte 20). Extra data of one
+   particular older version never counts as marked. Out: 1 when marked; 0 when not, or with no data.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sud.c SUD_AnalyTypeInterlace
@@ -108,6 +126,10 @@ extern char D_00223180[];
 
 extern char D_002231F8[];
 
+/* Finds this library's block inside a picture's extra data, by its opening tag "<SUDPS_>". Out, through `found` and
+   `value`: where the block is and its size; nothing and 0 when it is not there.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sud.c SUD_SearchSudDat
 void SUD_SearchSudDat(char *text, int length, char **found, int *value)  {
     int i;
@@ -126,16 +148,25 @@ void SUD_SearchSudDat(char *text, int length, char **found, int *value)  {
 
 int sud_GetSudDatSize(char *header);
 
+/* Gives how many ticks of the library's timer make one second.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sud.c UTY_GetTmrUnit
 long long UTY_GetTmrUnit(void)  {
     return utytmr_unit;
 }
 
+/* Sets how many ticks of the library's timer make one second.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sud.c utytmr_SetUnit
 void utytmr_SetUnit(long long rate)  {
     utytmr_unit = rate;
 }
 
+/* Clears one timing statistic.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sud.c UTY_InitTsum
 void UTY_InitTsum(SudStats *stats)  {
     stats->sum = 0;
@@ -144,6 +175,9 @@ void UTY_InitTsum(SudStats *stats)  {
     stats->count = 0;
 }
 
+/* Adds one measured time to a statistic: the sum, the shortest, the longest and the count.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sud.c UTY_AddTsum
 void UTY_AddTsum(SudStats *stats, long long value)  {
     stats->sum += value;
@@ -160,6 +194,10 @@ extern SudFlagChars D_002231B8;     /* {"A", "D"} */
 extern SudFlagChars D_002231D0;     /* {"N", "C"} */
 extern SudFlagChars D_002231E8;     /* {"P", "I"} */
 
+/* Writes three one-letter marks into a picture's extra-data block, chosen by three flags (for example "P" or "I" for
+   whole images or woven halves).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/sud.c SUD_SetFmtTypeToBuf
 void SUD_SetFmtTypeToBuf(char *dst, int *flags) {
     SudFlagChars a = D_002231B8;

@@ -40,4 +40,8 @@ void Neptune_SwimAndSpotTarget(Thing *t);
 void Neptune_DieAndFloat(Thing *t);
 #endif
 
+/* Start one of the shark's animations (neptune_shark_start_motions_f1.c). unused is passed by every caller and never
+   read. */
+void start_motion_and_activate_banks(Thing *t, s32 motion, u32 blend, s32 unused, f32 start);
+
 #endif

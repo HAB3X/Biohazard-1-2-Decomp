@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_lib_ctxctrl_ctx_ctrl.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_ctxctrl.c).
    SSL_CTX_ctrl: SSL-C's context controls and session counters, passing others to the protocol method.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -67,8 +68,8 @@
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
 /* SSL-C: a switch(cmd) dispatcher, not the stock one-liner.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_ctxctrl.c SSL_CTX_ctrl
 long SSL_CTX_ctrl(ctx, cmd, larg, parg)
 SSL_CTX *ctx;

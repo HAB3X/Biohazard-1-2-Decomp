@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > sofdec > cri_sdk_tables_f2.c */
 /* CRI/Sony/newlib runtime data and diagnostic string tables.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 // src: BEHAVIOUR CRI/Sony/newlib SDK runtime tables and strings
 

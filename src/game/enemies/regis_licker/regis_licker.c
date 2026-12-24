@@ -109,8 +109,10 @@ void RegisLicker_RunAttackAction(Thing *t) {
    record 0x3E); 1 plays a single animation; 2 plays the mix of two animations. In 1 and 2 the tongue's bone is
    stretched along its length by the amount worked out when aiming.
 
+   How the games differ: the stretch is kept at 0xC40 in File 1 and 0xC5C in File 2.
+
    Games: Both games.
-   Versions: Japanese. The stretch is kept at 0xC40 in File 1 and 0xC5C in File 2. */
+   Versions: Japanese. */
 void RegisLicker_PitchedAttackStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -170,8 +172,10 @@ void RegisLicker_Flinch(Thing *t) {
 
 /* Action 4: down. Nothing can hit it and partners ignore it; then the current step runs (dying, or lying dead).
 
+   How the games differ: File 2 also gives it a shadow here, and each game has its own table of steps.
+
    Games: Both games.
-   Versions: Japanese. File 2 also gives it a shadow here, and each game has its own table of steps. */
+   Versions: Japanese. */
 void RegisLicker_RunDownAction(Thing *t) {
 #ifdef VERSION_F2
     t->castsShadow = 1;

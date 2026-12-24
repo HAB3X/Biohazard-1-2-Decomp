@@ -51,11 +51,11 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `append_gs_image_upload_dma_packet` | GS packet: an image upload of w x h pixels from src to (dx, dy) in the buffer at dbp |
 | `append_font_blend_and_clamp_packet` | GS packet at the start of a list: sets the blend mode (register 0x42) and clamps texture coordinates to the glyph size (register 0x08) |
 | `append_font_gs_state_packet` | The same as append_font_blend_and_clamp_packet's packet, then the Z buffer register with writes masked |
-| `append_font_palette_uploads` | Upload the palettes |
+| `append_font_palette_uploads` | Adds the orders that send the font's palettes (its colours) to the graphics chip |
 | `set_up_picture_font_list` | Sets the second draw list up for font mode over the font file at font, with no glyph buffers of its own, and returns the font file's address |
 | `set_up_main_list_in_own_memory` | Sets the main draw list up for font mode over the font file at font, with its packet buffers in the memory after the glyph buffers instead of the fixed ones |
 | `load_eighth_font_into_own_block` | Loads the eighth font file into its own 2.5 MB block and sets the main draw list up over it |
-| `load_font_and_start_text_list` | Loads font file mode (its top bit set means the file is already loaded), sets the main draw list up over it and starts the text |
+| `load_font_and_start_text_list` | Loads font file `mode` (with the top bit set, the file is already in memory and is not read again), sets the main draw list up over it and starts the text |
 | `register_unique_render_callback_up` | Adds a function to the per-frame draw callbacks (at most 8) unless it is already there |
 | `unregister_render_callback` | Removes a per-frame callback |
 | `admit_text_priority_span` | Tells whether a line of size at y can be added: no when a line of a smaller priority number overlaps it on the screen or all 32 lines are in use |
@@ -70,15 +70,15 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `func_001B2C70` | Does nothing |
 | `func_001B2C80` | Does nothing |
 | `select_font6_reset_text_workspace` | Selects font 6, then clears the queued text lines and registers their draw callback |
-| `clear_text_queue_and_unregister` | The text is cleared and its drawing taken off the frame's jobs |
+| `clear_text_queue_and_unregister` | Clears the queue of text lines and takes their drawing off the frame's jobs |
 | `draw_queued_messages` | Each frame, when messages are switched on, draws every used line of the text queue at its position, size and colour |
 | `advance_queued_text_lifetimes` | Once a frame: counts down each line's timer, fades lines in and out, and removes finished ones |
 | `read_tag` | Reads the tag that starts with `c` ("&lt;p >", "&lt;c >") into tag; s is the text after `c` |
-| `measure_first_line_half_width` | Width of a line in half-width units (tags don't count) |
+| `measure_first_line_half_width` | Out: the width of a text's first line, counted in half-width letters (a Japanese character counts 2; tags count nothing) |
 | `draw_tagged_text_runs` | Draw a string at (x, y); \n starts a new line at x |
 | `remap_byte_to_extended_pair` | Gives the font code of a half-width character for fonts that are not Shift JIS: shifts the code into the font's range, with 0xA5 special |
 | `remap_single_byte_font_code` | Maps a one-byte character to a font code: Sony's ASCII-to-Shift-JIS table for encoding 0, else remap_byte_to_extended_pair |
-| `JisCell` | Glyph number of a character's JIS code: its cell within the row |
+| `JisCell` | Out: the cell of a character in its row of the JIS character table (the second half of its code) |
 | `map_char_pair_to_glyph_index` | The character's glyph number in the font: row \* 94 + cell of its JIS code |
 | `expand_glyph_pixels_for_frame` | The glyph's pixels, expanded into this frame's upload buffer when the font is packed |
 | `expand_glyph_2bit_to_4bit` | Expands glyph g's 2-bit pixels to 4-bit ones at dst, turned a quarter when the list's turned member is set; returns the end |
@@ -102,7 +102,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `set_second_font_clut` | Same as set_active_font_palette_index; the lobby code calls this copy |
 | `set_second_font_color` | Same as set_active_font_packed_rgba; the lobby code calls this copy |
 | `draw_text_no_shadow` | Draws s at the main list's pen without a shadow |
-| `draw_formatted_default_font_text` | printf through draw_text_no_shadow |
+| `draw_formatted_default_font_text` | Draws a text made from a format and values (as printf does) with draw_text_no_shadow |
 | `begin_immediate_text_list` | Puts the main list into send-now mode: starts again from its first buffer with all of its packet space free |
 | `end_font_packet_segment` | Ends the packet at p with an end tag, queues n for the VIF1 channel, and gives where the next one goes |
 | `draw_expanded_glyphs_with_shadow` | Draws s from glyph pictures already expanded one after another in buf: each glyph twice, first as a shadow (offset 2,2, one layer back, colour reduced to its ... |
@@ -122,7 +122,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | Function | What it does |
 |---|---|
 | `sjis2jis_nec` | sjis2jis_nec: finds a Japanese letter's place in the font |
-| `ascii2sjis_sce` | ascii2sjis_sce: finds the wide (Japanese-width) form of a one-byte character in Sony's font |
+| `ascii2sjis_sce` | ascii2sjis_sce: finds the wide (Japanese-width) form of a narrow character (one stored as a single byte, a number from 0 to 255) in Sony's font |
 
 ### [language_tables_f2.c](language_tables_f2.c)
 

@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > adx > adxrna_f2.c */
 /* CRI ADX sound output: calls passed on to the PS2 output library PS2RNA.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxrna.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define ADXPS2_SetStmType func_0012C2D8
 #define ADXPS2_SendOutMode func_0012C290

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > kit_integer_items.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (kit_integer_items.c).
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/kit_integer_items.c
 /*
@@ -12,11 +13,10 @@
 #include "rcom/bsafe.h"
 
 
-/* Copies each of the count integer items named by items[] (big-endian, without the leading zero
- * bytes) from the block `header` to the block `outBuf`. items[i] points into a table based at layoutBase;
- * items[i] - layoutBase is the offset of the item in all three blocks, which share the layout.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Copies a set of big numbers that make up a key (each stored highest byte first) from the caller's record into a
+   key record's own memory, without leading zero bytes. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int AllocAndCopyIntegerItems(void *outBuf, void *header, ITEM *layoutBase,
                              ITEM **items, unsigned int count, void *ctx)
 {

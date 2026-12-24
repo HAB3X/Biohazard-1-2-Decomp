@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > sofdec > func_0015E610_f2.c */
 /* CRI Sofdec player library: the pause_bdr setting.
    From a matched decomp.me scratch (decomp.me/scratch/2uStw).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 typedef int Sint32;
@@ -41,7 +42,7 @@ typedef struct {
 
 MWSFD_LIBWORK* MWSFLIB_GetLibWorkPtr(void);
 
-/* Stores the library's pause_bdr setting.
+/* Stores the movie library's "pause at a handover point" setting.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME 2uStw.c MWSFD_SetPauseBdr

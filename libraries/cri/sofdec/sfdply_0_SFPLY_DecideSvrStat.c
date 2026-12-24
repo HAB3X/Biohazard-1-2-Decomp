@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdply_0_SFPLY_DecideSvrStat.c */
 /* CRI Sofdec handles: the state of the library.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define sfd_Lock SFLIB_LockCs
 #define sfd_Unlock SFLIB_UnlockCs
@@ -10,8 +11,8 @@
 extern SfdPly *sfply_handles[8];
 extern int sfply_sys_stat;
 
-/* Works out the library's state from its handles: 1 when one is playing, else 2 when one has ended or failed, else
-   0.
+/* Works out the state of all the decoders together: 1 when any is under way, otherwise 2 when any has ended or
+   failed, otherwise 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFPLY_DecideSvrStat

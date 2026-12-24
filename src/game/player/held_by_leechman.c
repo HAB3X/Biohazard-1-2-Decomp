@@ -66,7 +66,7 @@ void Char_HeldByLeechman(DrawObjFull *o) {
         }
     }
     if (o->act[2] != step) {
-        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
     }
     switch (o->act[2]) {
     case 0:
@@ -99,7 +99,7 @@ void Char_HeldByLeechman(DrawObjFull *o) {
         o->rootMove[0] = 0.0f;
         o->rootMove[1] = 0.0f;
         o->rootMove[2] = 0.0f;
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x2051, 0.0f, 10.0f);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -223,7 +223,7 @@ void Char_HeldByLeechman(DrawObjFull *o) {
         o->motionKind = 0xA0; /* what others see it doing: "dying" */
         start_step(o, 4, 6);
         o->status |= VER(0x1000, 0x400000);
-        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         /* The animation must not move it this frame. */
         o->rootMove[0] = 0.0f;
         o->rootMove[1] = 0.0f;

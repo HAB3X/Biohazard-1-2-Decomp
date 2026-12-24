@@ -1,6 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > not identified > func_00BC0358_f2.c */
-/* CRI M2V movie decoder hooks: the version text. */
+/* CRI M2V movie decoder hooks: the version text.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 extern char *(*mpvhook_fn_GetVersionStr)(void);
 

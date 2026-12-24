@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > adx > adx_rnaa_7_f2.c */
 /* CRI ADX player: a call with nothing behind it on the PS2.
-   From fzero-gx-decomp (CC0): src/dol/adx/adx_rnaa.c. */
+   From fzero-gx-decomp (CC0): src/dol/adx/adx_rnaa.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 int func_0012C5B0(void);
 

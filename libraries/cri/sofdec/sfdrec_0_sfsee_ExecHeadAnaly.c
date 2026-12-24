@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdrec_0_sfsee_ExecHeadAnaly.c */
 /* CRI Sofdec seeking (SFSEE): ending the analysis.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdrec.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/uty.h"
@@ -11,7 +12,9 @@ int sfsee_IsVideoAnalyzing(SfdPly *hn, SfdRecVideo *rate, int *status);
 int sfsee_IsMpsStream(SfdPly *hn);
 int sfsee_UpdateEByteRate(SfdPly *hn);
 
-/* Ends the analysis once the audio's and the video's rates are there, and settles the movie's byte rate.
+/* Finishes the reading of a movie's rates into the jump record. It waits until the sound's and the pictures' rates
+   are known, then settles the movie's overall data rate from the best source there is: the file's size and length
+   from its header, the header's stated rate, the rate seen in the file, or one track's own rate.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c sfsee_ExecHeadAnaly

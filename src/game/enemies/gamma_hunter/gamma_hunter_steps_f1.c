@@ -30,7 +30,7 @@ void GammaHunter_Move(Thing *t) {
 /* Action 4, step 5: dies: sets its health to 0, plays the fall, then lies still (action 4, step 3).
    File 1 only. */
 void GammaHunter_DieStep(Thing *t) {
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->moveFlags |= 4; /* for this frame: nothing can hit it */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {
@@ -52,7 +52,7 @@ void GammaHunter_DieStep(Thing *t) {
    (action 4, step 6).
    File 1 only. */
 void GammaHunter_DieInWaterStep(Thing *t) {
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->moveFlags |= 4; /* for this frame: nothing can hit it */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {

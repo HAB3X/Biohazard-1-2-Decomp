@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > adx > adxac3_f2.c */
 /* CRI ADX decoder: the input of AC-3 data.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxac3.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define ADXB_SetAc3InSj func_00122B00
 #define adxb_ac3_setinsjfn D_001F1D18

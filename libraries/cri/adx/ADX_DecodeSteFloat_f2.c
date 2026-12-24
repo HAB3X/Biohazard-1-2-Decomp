@@ -1,9 +1,10 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > adx > ADX_DecodeSteFloat_f2.c */
 /* From a matched decomp.me scratch (decomp.me/scratch/F2byP): F2byP.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   The functions below compile to the same bytes as Outbreak's. Everything else of the file is a declaration
+   here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 typedef signed char Sint8;
 typedef short Sint16;

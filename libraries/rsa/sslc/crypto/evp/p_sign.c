@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > p_sign.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (p_sign.c).
    EVP_SignFinal: signs a copy of the running digest with a key of an accepted type.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/evp/p_sign.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -71,8 +71,8 @@
 
 /* SSL-C: tmp_ctx is allocated (EVP_MD_CTX_new, EVP_MD_CTX_copy) and freed right after the check of
  * ctx->digest->sign.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/p_sign.c EVP_SignFinal
 #line 85
 

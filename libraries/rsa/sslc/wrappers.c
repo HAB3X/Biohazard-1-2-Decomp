@@ -3,7 +3,8 @@
 /* RSA's SSL-C as linked into NETHTTP.BIN: one-call wrappers and small helpers (ASN.1, BIO, EVP, OBJ, X509,
    stacks). Names from the game's symbol lists (MH1's symbols); the layouts below are only what these functions
    read.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 const char *OBJ_nid2sn(int n);
 int OBJ_obj2nid(void *o);

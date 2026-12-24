@@ -1,7 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 2 ONLY | libraries > sony > not identified > obj_00161F10.gcc_f2.c */
 /* Sound banks: one function for each of the four front end banks.
-   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_00161F10.gcc.c. */
+   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_00161F10.gcc.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 void load_front_end_sound_bank(int bank);
 

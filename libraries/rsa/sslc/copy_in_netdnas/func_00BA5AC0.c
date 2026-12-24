@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BA5AC0.c */
 /* netdnas: squares a big number, with fixed scratch space for four and eight words. Adapted from OpenSSL 0.9.4,
    crypto/bn/bn_sqr.c (BN_sqr). licence: ssleay (see THIRD_PARTY.md)
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -70,8 +71,8 @@ extern void func_006D65E8(unsigned long *out, unsigned long *in, int words,
                           unsigned long *temporary); /* bn_sqr_normal */
 
 /* likely: BN_sqr (high; same instructions as nethttp's BN_sqr; name held: already a symbol of the game)
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA5AC0.c func_00BA5AC0
 int func_006D6458(BIGNUM *result, BIGNUM *a, BN_CTX *ctx) {
     BIGNUM *temporary = &ctx->bn[ctx->tos];

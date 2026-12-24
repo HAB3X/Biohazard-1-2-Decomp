@@ -31,11 +31,11 @@ void Dog_ChangeMotion(Thing *t, s32 motion, f32 start) {
         } else if (motion == 0x25) {
             blend = 10.0f;
         } else if (motion == 0x14) {
-            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82(t);
             blend = 10.0f;
         } else if (cur == 0x25 || motion == 0x26) {
-            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82(t);
             blend = 10.0f;
         }

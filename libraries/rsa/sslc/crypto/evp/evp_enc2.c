@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > evp_enc2.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_enc2.c). EVP_CIPHER_CTX_set_cipher and EVP_EncryptUpdate of
    SSL-C, not in SSLeay 0.9.0b.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/evp/evp_enc2.c */
 #include <stdio.h>

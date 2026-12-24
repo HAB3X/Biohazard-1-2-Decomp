@@ -153,7 +153,7 @@ s32 check_virus_gauge_full(ActorD *a) {
         if (Player_ReduceMashCount(a) <= 0) {
             a->unkCE5 = 0x28;
             a->act[2] = 0xA;
-            Char_SendUpdate(a, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(a, 1); /* (online) send its new step to the other players' machines */
             return 1;
         }
     }
@@ -194,8 +194,8 @@ s32 steer_actor_yaw(ActorD *a) {
    D_0071DC78 (phase 0 sets the state up and falls into phase 1) and plays it from then on.
    File 2 only. */
 void func_00605820(ActorD *a) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     a->moveFlags |= 0x1F;
     a->unkBBC.word |= 0x40;
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -216,7 +216,7 @@ void func_00605820(ActorD *a) {
         set_resource_instance_high_flag(a->unkC8C, 0);
     case 1:
         a->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, 0.0f, 0.0f, D_0071DC78);
         Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
@@ -231,8 +231,8 @@ void func_00605820(ActorD *a) {
    animation and then returns to the base action with motion 0x2050.
    File 2 only. */
 void play_descriptor_2d6_with_task(ActorD *a) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     a->moveFlags |= 0x1F;
     a->unkBBC.word |= 0x40;
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -250,7 +250,7 @@ void play_descriptor_2d6_with_task(ActorD *a) {
         a->unk4EC = 0.0f;
     case 1:
         a->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, 0.0f, 20.0f, D_006DC128);
         Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
@@ -428,7 +428,7 @@ void play_descriptor_2dd_then_step_74(ActorD *a) {
         a->unk4EC = 0.0f;
     case 1:
         a->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, 0.0f, 20.0f, D_006DC198);
         Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
@@ -465,7 +465,7 @@ void play_descriptor_2e1_then_return(ActorD *a) {
         a->unk4EC = 0.0f;
     case 1:
         a->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, 0.0f, 20.0f, D_006DC1A0);
         Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
@@ -510,7 +510,7 @@ void play_descriptor2e3_turn_half_circle(ActorD *a) {
         a->unk4EC = 0.0f;
     case 1:
         a->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, 0.0f, 20.0f, D_006DC1C8);
         Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
@@ -560,7 +560,7 @@ void play_visual37_descriptorf6(ActorD *a) {
         a->unk4EC = 0.0f;
     case 1:
         a->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(a);
         Char_StartMotionRef(a, 0.0f, 10.0f, D_006DC3C0);
         break;

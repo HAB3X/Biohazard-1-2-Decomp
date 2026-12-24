@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > rcom_extra_r8b.c */
 /* netdnas: starting encryption with a feedback cipher, and freeing a block of a memory pool, from the RSA RCOM library
    (the bodies are the library's own).
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #define AHChooseBlockCryptorEncryptInit func_00712CC8
 #define AHChooseBlockCryptorGetBlockLen func_00712C88
@@ -25,6 +26,10 @@
 #include "rcom/bsafe.h"
 
 
+/* Starts a chained scrambler for scrambling, with a key: starts the block scrambler and the chaining rule, checks
+   they use the same block size, and takes holding memory of two blocks. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 AHFeedbackCipherEncryptInit
 int AHFeedbackCipherEncryptInit(AHFeedbackCipher *this_, void *key, void *chooser, void *surrender)
 {
@@ -59,10 +64,10 @@ int AHFeedbackCipherEncryptInit(AHFeedbackCipher *this_, void *key, void *choose
 }
 
 // src: OPENBN ref/rcom-1.1.0 B_MemoryPoolFree (the same code, but this copy returns a status)
-/* Zeroes and frees the block *pData of the pool, or calls its destructor, and clears *pData; 600 when the pool does not
-   hold it.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Frees one block of a pool, wiped first or through its clean-up function, and sets the caller's pointer to nothing.
+   Out: 0; 600 when the pool does not hold it.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int func_00724238(BsafeMemoryPool *pool, void **pData)
 {
     BsafePoolEntry *entry = B_MemoryPoolFindAllocedObject(pool, *pData);

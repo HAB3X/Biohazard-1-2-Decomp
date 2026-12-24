@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > sofdec > func_0017E2A8_f2.c */
 /* CRI SUD, the user data of a movie: the CCS mark.
-   From a matched decomp.me scratch (decomp.me/scratch/YjAyx). */
+   From a matched decomp.me scratch (decomp.me/scratch/YjAyx).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define FALSE	(0)
 
 typedef int Sint32;
@@ -11,7 +13,8 @@ extern char D_00229DC8[];
 
 int strncmp(const char *a, const char *b, unsigned int n);
 
-/* Whether the byte at 0x13 of the user data is "C". 0 without user data.
+/* Says whether a picture's extra data carries the letter "C" at byte 19. Out: 1 when it does; 0 when not, or with no
+   data.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME YjAyx.c SUD_AnalyTypeCcs

@@ -604,7 +604,7 @@ enum PageKind {
 #define PAGE_STYLE_NO_MSG_ICON 0x200    /* seen: hides them, whatever PAGE_STYLE_MSG_ICON says */
 
 /* The browser's colours (0xAARRGGBB). Black is 0xFF000001, not 0xFF000000:
- * a colour of 0 means "untinted" to the sprite draws (Page_DrawWidget). */
+ * a colour of 0 is "untinted" to the sprite draws (Page_DrawWidget). */
 #define BROWSER_BLACK 0xFF000001
 #define BROWSER_BEVEL_LIGHT 0xFFD0D0D0  /* a frame's lit edge */
 #define BROWSER_BEVEL_DARK 0xFF606060   /* a frame's shaded edge */

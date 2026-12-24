@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "libc/newlib_reent.h"
 #include "libc/newlib_env.h"
@@ -12,7 +13,7 @@
 
 /* Looks up a named setting in the program's list of settings (its "environment"). In: `name`; `offset`, where to put
    the setting's place in the list. Out: the setting's value, or 0.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in locale_f2.c.
    Versions: Japanese. */
 // src: DW4 src/newlib/getenv.c _findenv
 char *_findenv(const char *name, int *offset) {

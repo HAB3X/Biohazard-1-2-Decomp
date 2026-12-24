@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 1 ONLY | libraries > cri > adx > PS2RNA_SetBitPerSmpl_f1.c */
 /* CRI PS2RNA sound output: the sample size.
-   From a matched decomp.me scratch (decomp.me/scratch/sK107). */
+   From a matched decomp.me scratch (decomp.me/scratch/sK107).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 
 typedef signed int Sint32;
 typedef struct ADXRNA_OBJ *ADXRNA;

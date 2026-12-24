@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2
 /* FILE 2 ONLY | libraries > cri > sofdec > func_0015FA70_f2.c */
 /* CRI Sofdec player: the video channel.
-   From a matched decomp.me scratch (decomp.me/scratch/84ZQM). */
+   From a matched decomp.me scratch (decomp.me/scratch/84ZQM).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define mwPlySetVideoCh func_0015FA70
 #define OK		(0)
 
@@ -23,7 +25,8 @@ Bool MWSFD_IsEnableHndl(MWPLY mwply);
 void MWSFSVM_Error(const char *msg);
 Sint32 SFD_SetVideoCh(void* sfply, Sint32 channel);
 
-/* Picks which video channel of the movie plays. Reports an error when the player handle or the channel is not valid.
+/* Chooses which of a movie's picture tracks plays. An invalid player is reported as an error, as is a track number
+   the movie does not have.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME 84ZQM.c mwPlySetVideoCh

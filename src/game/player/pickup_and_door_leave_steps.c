@@ -36,14 +36,17 @@
         32, 33   start the holding animation again and hold
    A change of animation ordered from outside goes back to piece 0, or to piece 20 from piece 20 on.
 
+   How the games differ: File 2 sets status flag 0x800 in place of 0x20000000, clears unkD10, blends the reach by
+   character type, and uses its own copies of two pi and of the question function.
+
    Games: Both games.
-   Versions: Japanese. File 2 sets status flag 0x800 in place of 0x20000000, clears unkD10, blends the reach by
-   character type, and uses its own copies of two pi and of the question function. */
+   Versions: Japanese. */
 void Char_AlignAndHoldForPickUpConfirm(DrawObjFull *o) {
     f32 v[3];
     f32 nf;
 
-    o->moveFlags |= 0xD; /* for this frame: walls do not stop it, nothing can hit it, its animation moves it unscaled */
+    /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
+    o->moveFlags |= 0xD;
     o->flags |= 0x40;
     o->unk31[1] = 0xFF;
     o->status |= VER(0x20000000, 0x800);
@@ -81,7 +84,7 @@ void Char_AlignAndHoldForPickUpConfirm(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0xD; /* what others see it doing: number 0xD (not named yet) */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x204A, 0.0f, VER(-10.0f, *((u8 *)o + 0xBB2) == 2 ? -16.0f : -8.0f));
         *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
@@ -117,7 +120,7 @@ void Char_AlignAndHoldForPickUpConfirm(DrawObjFull *o) {
     case 12:
         o->act[2] = 20;
         o->rot[1] += 0x4000;
-        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
     case 20:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0xD; /* what others see it doing: number 0xD (not named yet) */
@@ -141,7 +144,7 @@ void Char_AlignAndHoldForPickUpConfirm(DrawObjFull *o) {
         if (VER_LABEL(pickup_confirmation_ui_service(o, 0), pickup_confirmation_ui_service(o))) {
             o->act[2]++; /* on to the next piece */
             o->motionKind = 0xD; /* what others see it doing: number 0xD (not named yet) */
-            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         }
         break;
     case 32:

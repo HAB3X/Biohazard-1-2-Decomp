@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl.h"
@@ -18,7 +19,7 @@ void _sceSDC(u_int start, u_int end);
 /* Writes a stretch of the processor's fast copy of memory (its cache) out to real memory, so that hardware reading
    that memory directly sees the latest values. Form for signal handlers.
    In: `start`, `end`, the stretch.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in libkernl_10DA58_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/cache.c iSyncDCache
 void iSyncDCache(void *start, void *end)  {

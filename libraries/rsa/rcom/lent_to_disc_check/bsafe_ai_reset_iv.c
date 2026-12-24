@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > bsafe_ai_reset_iv.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai_reset_iv.c).
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai_reset_iv.c
 /*
@@ -16,17 +17,20 @@ extern unsigned char AIT_INIT_VECTOR[12];
 extern B_AlgorithmInfoTypeVTable bsafe_ai_reset_iv_V_TABLE;
 extern B_AlgorithmInfoType AIT_RESET_IV;
 
+/* Hands back the descriptor for ""change the starting value"". (An algorithm is chosen in this library by passing
+   one of these descriptors, with its settings, to an algorithm record.) Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int AI_RESET_IV(void **info)
 {
     *info = &AIT_RESET_IV;
     return 0;
 }
 
-/* Needs flag 8 of the algorithm object (CBC or CFB active); finds the entry registered under
- * AIT_INIT_VECTOR and calls its reset function with the AH object, the data of the entry and the new
- * IV.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Changes the starting value of a chained scrambler that is already set up, through the function its chaining rule
+   registered. Out: 0, or an error when there is no chaining rule in use.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int AIT_RESET_IVAddInfo(void *unused, BsafeAlgorithmObj *obj, void *iv)
 {
     AitInitVectorEntry *found;

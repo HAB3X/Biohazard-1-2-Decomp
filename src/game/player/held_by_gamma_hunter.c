@@ -74,7 +74,7 @@ void Char_HeldInJaws(DrawObjFull *o) {
         o->moveFlags &= ~1;
     }
     if (o->act[2] != step) {
-        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
     }
     switch (o->act[2]) {
     case 0:
@@ -106,7 +106,7 @@ void Char_HeldInJaws(DrawObjFull *o) {
         break;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, &gHeldInJawsMotions[(u8)o->motionGroup * 6]);
         turn = by->rot[1] + 0x8000;
@@ -123,7 +123,7 @@ void Char_HeldInJaws(DrawObjFull *o) {
         Vec3 at;
 
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, -8.0f, &gHeldInJawsMotions[(u8)o->motionGroup * 6 + 1]);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -150,7 +150,7 @@ void Char_HeldInJaws(DrawObjFull *o) {
     }
     case 5:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, &gHeldInJawsMotions[(u8)o->motionGroup * 6 + 3]);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -194,7 +194,7 @@ void Char_HeldInJaws(DrawObjFull *o) {
         if (!o->inWater) {
             Effect_Spawn41AtActor(o);
         }
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, &gHeldInJawsMotions[(u8)o->motionGroup * 6 + 4]);
         break;
@@ -206,7 +206,7 @@ void Char_HeldInJaws(DrawObjFull *o) {
     case 10:
         o->act[2]++; /* on to the next piece */
         o->hp = 0; /* no health left */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, &gHeldInJawsMotions[(u8)o->motionGroup * 6 + 2]);
         o->rot[1] = by->rot[1] + 0x8000;
@@ -218,7 +218,7 @@ void Char_HeldInJaws(DrawObjFull *o) {
             o->motionKind = 0xA0; /* what others see it doing: "dying" */
             start_step(o, 4, 8);
             o->status |= VER(0x1000, 0x400000);
-            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
             /* The animation must not move it this frame. */
             o->rootMove[0] = 0.0f;
             o->rootMove[1] = 0.0f;
@@ -230,7 +230,7 @@ void Char_HeldInJaws(DrawObjFull *o) {
         break;
     case 20:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, -32.0f, &gHeldInJawsMotions[(u8)o->motionGroup * 6 + 5]);
         break;
@@ -314,7 +314,7 @@ void Char_HeldInLeapingJaws(DrawObjFull *o) {
         o->moveFlags &= ~1;
     }
     if (o->act[2] != step) {
-        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
     }
     switch (o->act[2]) {
     case 0:
@@ -346,7 +346,7 @@ void Char_HeldInLeapingJaws(DrawObjFull *o) {
         break;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, &gHeldInLeapingJawsMotions[(u8)o->motionGroup * 6]);
         turn = by->rot[1] + 0x8000;
@@ -363,7 +363,7 @@ void Char_HeldInLeapingJaws(DrawObjFull *o) {
         Vec3 at;
 
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, -8.0f, &gHeldInLeapingJawsMotions[(u8)o->motionGroup * 6 + 1]);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -390,7 +390,7 @@ void Char_HeldInLeapingJaws(DrawObjFull *o) {
     }
     case 5:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, &gHeldInLeapingJawsMotions[(u8)o->motionGroup * 6 + 3]);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -434,7 +434,7 @@ void Char_HeldInLeapingJaws(DrawObjFull *o) {
         if (!o->inWater) {
             Effect_Spawn41AtActor(o);
         }
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, &gHeldInLeapingJawsMotions[(u8)o->motionGroup * 6 + 4]);
         break;
@@ -446,7 +446,7 @@ void Char_HeldInLeapingJaws(DrawObjFull *o) {
     case 10:
         o->act[2]++; /* on to the next piece */
         o->hp = 0; /* no health left */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, &gHeldInLeapingJawsMotions[(u8)o->motionGroup * 6 + 2]);
         o->rot[1] = by->rot[1] + 0x8000;
@@ -458,7 +458,7 @@ void Char_HeldInLeapingJaws(DrawObjFull *o) {
             o->motionKind = 0xA0; /* what others see it doing: "dying" */
             start_step(o, 4, 8);
             o->status |= VER(0x1000, 0x400000);
-            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
             /* The animation must not move it this frame. */
             o->rootMove[0] = 0.0f;
             o->rootMove[1] = 0.0f;
@@ -470,7 +470,7 @@ void Char_HeldInLeapingJaws(DrawObjFull *o) {
         break;
     case 20:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, -32.0f, &gHeldInLeapingJawsMotions[(u8)o->motionGroup * 6 + 5]);
         break;

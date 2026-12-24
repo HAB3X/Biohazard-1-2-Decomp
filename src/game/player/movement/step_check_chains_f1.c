@@ -43,7 +43,7 @@ s32 Char_WaitForServerAnswer(DrawObjFull *o) {
     case 3:
         if (o->act[3] == 1) {
             o->act[2] = 4;
-            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
             return 1;
         }
         left = o->timer0 - 1;

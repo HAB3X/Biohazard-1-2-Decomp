@@ -3,6 +3,7 @@
 /* CRI stream joints: splitting chunks, and the tags in a stream (7 characters of id, the length in hexadecimal, then
    the content).
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sjutl.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define SJ_TAG_ID_LEN 7
 #define SJ_TAG_LEN_OFS 8

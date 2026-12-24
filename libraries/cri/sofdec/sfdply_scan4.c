@@ -2,10 +2,12 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdply_scan4.c */
 /* CRI Sofdec handles: which output ends a movie.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Sets which output ends the movie (condition 25) by what it plays.
+/* Sets which output's end ends the movie, by what the movie has: sound only, pictures only, or (with both) whatever
+   rule was already chosen.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_AdjustEtrg

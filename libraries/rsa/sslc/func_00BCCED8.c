@@ -4,7 +4,8 @@
    ssl3_read: reads application data, trying once more as a handshake when the first attempt was interrupted by
    renegotiation.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCCED8.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 extern int *__errno(void);
 

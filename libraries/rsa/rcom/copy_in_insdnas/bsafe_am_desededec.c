@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_am_desededec.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_am_desededec.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_am_desededec.c
@@ -11,7 +12,8 @@
 #include "rcom/descore.h"
 #include "rcom/desimpl.h"
 
-/* Returns the size of the context, 384 bytes.
+/* Part of the function table of triple DES (DES applied three times with three keys), unscrambling half: says how
+   much working memory it needs (384 bytes). Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 static int DESEDEDecryptQuery(unsigned int *contextLen)
@@ -20,7 +22,8 @@ static int DESEDEDecryptQuery(unsigned int *contextLen)
     return 0;
 }
 
-/* Builds the three key schedules in the order that decrypts: third key, second, first.
+/* Part of the function table of triple DES, unscrambling half: builds the three sets of round keys in the order that
+   undoes the scrambling (third key, second, first). Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 static int DESEDEDecryptSetup(DES_LONG *ctx, DES_LONG *key)
@@ -31,7 +34,7 @@ static int DESEDEDecryptSetup(DES_LONG *ctx, DES_LONG *key)
     return 0;
 }
 
-/* Decrypts one block.
+/* Part of the function table of triple DES, unscrambling half: unscrambles one 8-byte block. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 static int DESEDEDecryptBlock(void *ctx, void *out, void *in)
@@ -40,7 +43,8 @@ static int DESEDEDecryptBlock(void *ctx, void *out, void *in)
     return 0;
 }
 
-/* Stands in the method table for what this method cannot do (encrypt): returns 9.
+/* Part of the function table of triple DES, unscrambling half: stands in the place of what this half cannot do
+   (scrambling). Out: 9, "not supported".
    Games: File 2 only.
    Versions: Japanese. */
 static int DESEDEDecryptRestart(void)
@@ -48,7 +52,7 @@ static int DESEDEDecryptRestart(void)
     return 9;
 }
 
-/* Returns the block length, 8 bytes.
+/* Part of the function table of triple DES, unscrambling half: gives its block size, 8 bytes. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 static int DESEDEDecryptBlockLen(void *ctx, unsigned int *blockLen)

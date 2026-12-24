@@ -75,7 +75,7 @@ void GammaHunter_GrabSwallowFront(Thing *t) {
     if (target == NULL) {
         return;
     }
-    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, its animation moves it unscaled */
+    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, it moves as far as its animation does */
 #ifdef VERSION_F2
     t->enemyFlags |= 0x2000; /* File 2 also sets status bit 0x2000 */
 #endif
@@ -169,7 +169,7 @@ void GammaHunter_GrabSwallowJump(Thing *t) {
     if (target == NULL) {
         return;
     }
-    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, its animation moves it unscaled */
+    t->moveFlags |= 0xC; /* for this frame: nothing can hit it, it moves as far as its animation does */
     t->noFloor = 1; /* it is not put on the floor */
 #ifdef VERSION_F2
     t->enemyFlags |= 0x2000; /* File 2 also sets status bit 0x2000 */

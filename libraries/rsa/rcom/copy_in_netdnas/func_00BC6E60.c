@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BC6E60.c */
 /* netdnas: decodes a DER RSA private key into the given object, or a new one.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "ssl/netdnas_sslc.h"
 
@@ -9,10 +10,12 @@ extern s32 func_006EF9A8(void *eitems, const u8 *data, long length, u64 *consume
 extern s32 func_006F01C8(void *eitems, s32 option);                                  /* R_EITEMS_compact */
 extern SslcRsa *func_006F6780(void); /* RSA_new */
 
-/* likely: d2i_RSAPrivateKey (high; same instructions as nethttp's d2i_RSAPrivateKey; name held: already a symbol of
+/* Reads a packed RSA key into an RSA key record, making the record if none is given, and moves the caller's read
+   position past the bytes used. Out: the record, or 0 on failure.
+   likely: d2i_RSAPrivateKey (high; same instructions as nethttp's d2i_RSAPrivateKey; name held: already a symbol of
    the game)
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC6E60.c func_00BC6E60
 SslcRsa *func_006F6E18(SslcRsa **owner, u8 **input, long length) {
     u64 consumed;

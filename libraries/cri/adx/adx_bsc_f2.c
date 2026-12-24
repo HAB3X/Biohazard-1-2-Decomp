@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > adx > adx_bsc_f2.c */
 /* CRI ADX: single values read from the handles of the decoder, the file streams and the output.
    From fzero-gx-decomp (CC0): src/dol/adx/adx_bsc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define ADXB_GetBlkSmpl func_00124BA8
 #define ADXB_GetSfreq func_00124B30

@@ -1,13 +1,22 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* FILE 1 ONLY | game > enemies > tentacle tip > actions_f1.c */
-/* Item-seeking crawl and pool surface height checks for the File 1 severed tentacle tip (type 55). */
+/* The tentacle tip (enemy type 55), File 1: crawling to an item, riding the water in one scenario's rooms, falling
+   dead, dropping into the room, and clinging to a player.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "tentacle_tip.h"
 #include "enums/act_tentacle_tip.h"
 
-/* Crawls in motion 2 toward the nearest room item, updating its target item if a closer one appears, and enters step 8
-   once within 20 units (or falls back to target selection if no item remains).
-   File 1 only. */
+/* Action 1, step 7: the tentacle tip crawls (animation 2) to the nearest item on the floor, turning towards it as it
+   goes. Within 20 units it stops by the item (step 8). If no item is left it waits, then chooses another action.
+
+   When the game runs it: once a frame in that step. In: t, the tentacle tip; act[3] holds the item's number.
+   Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void TentacleTip_SeekItem(Thing *t) {
     u8 pick;
     f32 dx;
@@ -16,6 +25,7 @@ void TentacleTip_SeekItem(Thing *t) {
     s16 ang;
 
     switch (t->act[2]) {
+    /* Piece 0: start crawling and aim at the item (D_003967D8 holds each item's position). */
     case 0:
         t->act[2]++; /* on to the next piece */
         Variant_KeepOrPickMotion(t, 2, 0.0f);
@@ -23,6 +33,7 @@ void TentacleTip_SeekItem(Thing *t) {
         t->pickup = t->act[3];
         t->goalPosVec = *(Vec3 *)D_003967D8[t->pickup];
         break;
+    /* Piece 1: the nearest item, 0 for none. If another item is now nearer, aim at that one. */
     case 1:
         pick = ItemActor_FindNearestToPos(t->pos, t->goalPos);
         if (pick == 0) {
@@ -33,6 +44,7 @@ void TentacleTip_SeekItem(Thing *t) {
             t->pickup = pick;
             t->goalPosVec = *(Vec3 *)D_003967D8[pick];
         }
+        /* How far the item is, and how far it must turn to face it (rot[1] is the way it faces). */
         dx = t->goalPos[0] - t->pos[0];
         dz = t->goalPos[2] - t->pos[2];
         dist = Math_SafeSqrt(dx * dx + dz * dz);
@@ -41,24 +53,29 @@ void TentacleTip_SeekItem(Thing *t) {
             TentacleTip_StartActionSavingOld(t, 1, 8);
             t->act[3] = t->pickup;
         } else {
-            t->rot[1] += S16_ClampAbs(ang, t->turnSpeed);
+            t->rot[1] += S16_ClampAbs(ang, t->turnSpeed); /* turn, at most turnSpeed a frame */
         }
         /* move the animation on by one frame */
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow][1]);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow][1]); /* at its crawl speed */
         break;
+    /* Piece 2: no item left. Wait, then choose again. */
     case 2:
         if (--t->timer1 < 0) {
             TentacleTip_ChooseAction(t);
         }
         /* move the animation on by one frame */
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow][1]);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow][1]); /* at its crawl speed */
         break;
     }
 }
 
-/* In scenario 0x1C, rooms 0x1D and 0x21, keeps the tentacle tip riding 3 units below a kind 0x81 water surface without
-   a shadow, or restores its floor height and shadow when over dry ground.
-   File 1 only. */
+/* Keeps the tentacle tip on the water in scenario 0x1C, rooms 0x1D and 0x21 (rooms with pools). Over water (floor kind
+   0x81) it floats 3 units below the surface with no shadow; over dry ground it has its normal floor and shadow.
+
+   When the game runs it: once a frame, from TentacleTip_Update. In: t, the tentacle tip. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void TentacleTip_CheckPoolFloor(Thing *t) {
     Vec3 probe;
     u8 kind;
@@ -69,9 +86,11 @@ void TentacleTip_CheckPoolFloor(Thing *t) {
     if (gOptionsScenario[1] != 0x1D && gOptionsScenario[1] != 0x21) {
         return;
     }
+    /* Look for a water surface below a point 200 units above the tip. */
     probe = *(Vec3 *)t->pos;
     probe.y += 200.0f;
     probe.y = Coll_GetFloorHeight(&probe.x, &kind, 0x81) - 3.0f;
+    /* Over water, higher than the floor it had: float. */
     if (kind == 0x81 && probe.y > t->floorY) {
         t->inWater = 1;
         t->noFloor = 1; /* it is not put on the floor */
@@ -80,11 +99,14 @@ void TentacleTip_CheckPoolFloor(Thing *t) {
         if (t->pos[1] < probe.y) {
             t->pos[1] = probe.y;
         }
+        /* While it attacks, hides or is thrown dead (action 4, step 2), it may be above the water; else it sits on
+           it. */
         if (t->act[0] == TENTACLE_TIP_ACT_RUN_ATTACK_ACTION || t->act[0] == 5 || (t->act[0] == 4 && t->act[1] == 2)) {
             return;
         }
         t->pos[1] = probe.y;
     } else {
+        /* Over dry ground: take the floor below, unless that is 100 units or more under it. */
         t->inWater = 0;
         probe.y = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
         if (kind != 0xFF && probe.y - t->pos[1] < 100.0f) {
@@ -94,40 +116,50 @@ void TentacleTip_CheckPoolFloor(Thing *t) {
     }
 }
 
-/* Launches the killed tentacle tip along +x in motion 0xC until it hits the floor, plays splash effects and sound 0xC
-   in motion 0xD, and enters action 4, step 3 to fade out.
-   File 1 only. */
+/* Action 4, step 4: the tentacle tip, killed while it waited for an item (action 5, step 4), is thrown. It flies
+   sideways (animation 0xC) with a small hop until it lands, then splashes (animation 0xD, three effects and sound 0xC)
+   and fades out (step 3).
+
+   When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void TentacleTip_FallDead(Thing *t) {
     TentacleTipActor *tt = (TentacleTipActor *)t;
     f32 h;
 
-    if (t->partner == NULL) {
+    if (t->partner == NULL) { /* the player it clung to is gone: wait */
         return;
     }
     switch (t->act[2]) {
     case 0:
+        /* Piece 0: start the throw. In room 0x1A it is turned to face one fixed way first. */
         t->act[2]++; /* on to the next piece */
         t->noFloor = 1; /* it is not put on the floor */
         if (t->room == 0x1A) {
             t->rot[1] = -0x4000;
         }
         Variant_KeepOrPickMotion(t, 0xC, 0.0f);
-        tt->fallVel[0] = 5.0f;
+        tt->fallVel[0] = 5.0f; /* 5 units a frame along the room's x direction */
         tt->fallVel[2] = 0.0f;
+        /* The hop: up at 4 units a frame from its height above the floor. TentacleTip_StartJumpOrFall works out how
+           many frames the fall takes (timer1). */
         h = t->pos[1] - t->floorY;
         if (h <= 0.001f) {
             h = 0.001f;
         }
         TentacleTip_StartJumpOrFall(t, h, 4.0f);
+        /* The animation's speed, so that it ends as it lands. */
         if (t->timer1 > 0) {
             t->unkC40 = t->motionTracks[0].endFrame / (f32)t->timer1;
         } else {
             t->unkC40 = 1.0f;
         }
-        Enemy_ForgetTargets(t);
+        Enemy_ForgetTargets(t); /* it no longer goes for anyone */
         t->hp = 0; /* no health left */
         break;
     case 1:
+        /* Piece 1: fall a frame (gravity pulls on the upward speed); stop at the floor or when the time is up. */
         t->noFloor = 1; /* it is not put on the floor */
         tt->fallVel[1] -= t->accel[1];
         Vec3_Add(t->pos, t->pos, tt->fallVel);
@@ -141,12 +173,14 @@ void TentacleTip_FallDead(Thing *t) {
         Actor_AdvanceMotionTracks((DrawObjFull *)t, t->unkC40); /* move the animation on by one frame */
         break;
     case 2:
+        /* Piece 2: the splash. */
         t->act[2]++; /* on to the next piece */
         Variant_KeepOrPickMotion(t, 0xD, 0.0f);
         spawn_linked_effects_72_73_74((DrawObjFull *)t);
         request_spatial_actor_sound_bank12((DrawObjFull *)t, 0xC, 0);
         break;
     case 3:
+        /* Piece 3: when the splash animation ends, fade out. */
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             TentacleTip_StartActionSavingOld(t, 4, 3);
         }
@@ -154,9 +188,13 @@ void TentacleTip_FallDead(Thing *t) {
     }
 }
 
-/* Plays climb-out motion 0xE, drops in motion 0xF to the floor, lands in motion 0x10, clears its set's respawn byte,
-   and enters a random idle step of action 1.
-   File 1 only. */
+/* Action 5, step 1: the tentacle tip climbs out of hiding (animation 0xE), drops to the floor (animation 0xF), lands
+   (animation 0x10), then is back in play and idles.
+
+   When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void TentacleTip_ClimbOutAndDrop(Thing *t) {
     TentacleTipActor *tt = (TentacleTipActor *)t;
     f32 h;
@@ -164,16 +202,19 @@ void TentacleTip_ClimbOutAndDrop(Thing *t) {
     t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
+        /* Piece 0: show it and climb out. */
         t->act[2]++; /* on to the next piece */
         t->visible = 1; /* drawn */
         Variant_KeepOrPickMotion(t, 0xE, 0.0f);
         break;
     case 1:
+        /* Piece 1: when the climb ends, go on. */
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
+        /* Piece 2: drop straight down from 14.8 units above the floor, with no upward speed (1 unit a frame). */
         t->act[2]++; /* on to the next piece */
         Variant_KeepOrPickMotion(t, 0xF, 0.0f);
         tt->fallVel[2] = 0.0f;
@@ -183,6 +224,7 @@ void TentacleTip_ClimbOutAndDrop(Thing *t) {
             h = 0.001f;
         }
         TentacleTip_StartJumpOrFall(t, h, 1.0f);
+        /* The drop animation's speed: 16 frames of it, spread over the fall. */
         if (t->timer1 > 0) {
             f32 r = 16.0f;
 
@@ -193,6 +235,7 @@ void TentacleTip_ClimbOutAndDrop(Thing *t) {
         }
         break;
     case 3:
+        /* Piece 3: fall a frame; when the time is up, stand on the floor and land. */
         tt->fallVel[1] -= t->accel[1];
         Vec3_Add(t->pos, t->pos, tt->fallVel);
         if (--t->timer1 < 0) {
@@ -204,6 +247,8 @@ void TentacleTip_ClimbOutAndDrop(Thing *t) {
         }
         break;
     case 4:
+        /* Piece 4: when the landing ends, it is no longer hidden (step 0); tell the others (message 0x32: its hidden
+           step) and idle. */
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->unkC2B = 0;
             gEnemySets[t->set].hiddenStep = 0;
@@ -214,9 +259,13 @@ void TentacleTip_ClimbOutAndDrop(Thing *t) {
     }
 }
 
-/* Plays ceiling-entry motion 6 until frame 50, drops to the floor if still above it, finishes motion 6, and enters
-   action 1, step 0.
-   File 1 only. */
+/* Action 5, step 3: the tentacle tip drops in from the ceiling (animation 6). At frame 50 of it, if it is still above
+   the floor, it falls the rest of the way; then the animation ends and it waits (action 1, step 0).
+
+   When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void TentacleTip_DropFromCeiling(Thing *t) {
     TentacleTipActor *tt = (TentacleTipActor *)t;
 
@@ -224,11 +273,14 @@ void TentacleTip_DropFromCeiling(Thing *t) {
     t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
+        /* Piece 0: show it and start dropping. */
         t->act[2]++; /* on to the next piece */
         t->visible = 1; /* drawn */
         Variant_KeepOrPickMotion(t, 6, 0.0f);
         break;
     case 1:
+        /* Piece 1: at frame 50, fall if it is still more than 1 unit up (keeping the sideways speed and the animation's
+           own upward speed); else go straight to piece 3. */
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (t->motionTracks[0].frame == 50.0f) {
             if (t->pos[1] - t->floorY > 1.0f) {
@@ -243,6 +295,7 @@ void TentacleTip_DropFromCeiling(Thing *t) {
         }
         break;
     case 2:
+        /* Piece 2: fall a frame, the animation held still, until the time is up. */
         tt->fallVel[1] -= t->accel[1];
         Vec3_Add(t->pos, t->pos, tt->fallVel);
         if (--t->timer1 < 0) {
@@ -252,6 +305,7 @@ void TentacleTip_DropFromCeiling(Thing *t) {
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 3:
+        /* Piece 3: when the animation ends, it is no longer hidden; tell the others and wait. */
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->unkC2B = 0;
             gEnemySets[t->set].hiddenStep = 0;
@@ -262,15 +316,23 @@ void TentacleTip_DropFromCeiling(Thing *t) {
     }
 }
 
-/* Turns toward its resource goal in motion 5, leaps in motion 6, and re-enters action 1, step 7.
-   File 1 only. */
-// src: BEHAVIOUR (action 5 resource leap entry)
+/* Action 5, step 5: the tentacle tip turns to face an item (animation 5), leaps at it (animation 6) and falls if it is
+   still in the air, then crawls to it (action 1, step 7).
+
+   When the game runs it: once a frame in that step. In: t, the tentacle tip; act[3] holds the item's number.
+   Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void TentacleTip_LeapToItem(Thing *t) {
     TentacleTipActor *tt = (TentacleTipActor *)t;
 
     t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
+        /* Piece 0: show it and start turning. Tentacle tips of one set turn at three speeds (full, half, a third) so a
+           group does not move as one. spin[1] keeps the heading to the item; in room 0x1A it never turns past one side.
+           */
         t->visible = 1; /* drawn */
         t->act[2]++; /* on to the next piece */
         Variant_KeepOrPickMotion(t, 5, 0.0f);
@@ -283,6 +345,7 @@ void TentacleTip_LeapToItem(Thing *t) {
         }
         break;
     case 1:
+        /* Piece 1: turn until the animation ends, then face the item exactly. */
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, t->unkC40) > 0) {
             t->act[2]++; /* on to the next piece */
             t->rot[1] = t->spin[1];
@@ -291,10 +354,12 @@ void TentacleTip_LeapToItem(Thing *t) {
         }
         break;
     case 2:
+        /* Piece 2: leap. */
         t->act[2]++; /* on to the next piece */
         Variant_KeepOrPickMotion(t, 6, 0.0f);
         break;
     case 3:
+        /* Piece 3: at frame 50, fall if still in the air (as TentacleTip_DropFromCeiling). */
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (t->motionTracks[0].frame == 50.0f) {
             if (t->pos[1] - t->floorY > 1.0f) {
@@ -309,6 +374,7 @@ void TentacleTip_LeapToItem(Thing *t) {
         }
         break;
     case 4:
+        /* Piece 4: fall a frame until the time is up. */
         tt->fallVel[1] -= t->accel[1];
         Vec3_Add(t->pos, t->pos, tt->fallVel);
         if (--t->timer1 < 0) {
@@ -318,6 +384,7 @@ void TentacleTip_LeapToItem(Thing *t) {
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 5:
+        /* Piece 5: when the animation ends, it is no longer hidden; tell the others and crawl to the item. */
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->unkC2B = 0;
             gEnemySets[t->set].hiddenStep = 0;
@@ -329,9 +396,15 @@ void TentacleTip_LeapToItem(Thing *t) {
     }
 }
 
-/* Positions and orients the tentacle tip at its claimed gTentacleAttachNodes bone or limb bone pair.
-   File 1 only. */
-// src: BEHAVIOUR (cling bone tracking)
+/* Keeps the tentacle tip stuck on the player it clings to. It sits at one of ten points on the player's body
+   (gTentacleAttachNodes): points 0 to 5 follow one bone; points 6 to 9 sit half way between two bones of a limb and are
+   tilted along it.
+
+   When the game runs it: once a frame while it clings. In: t, the tentacle tip (target is the player, attachPlayer
+   which player, attachNode which point). Out: 1 when it was placed; 0 when it clings to no one.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s8 TentacleTip_FollowAttachNode(Thing *t) {
     TentacleTipActor *tt = (TentacleTipActor *)t;
     TentacleAttachNode *node;
@@ -346,18 +419,23 @@ s8 TentacleTip_FollowAttachNode(Thing *t) {
     if (tt->attachPlayer <= 0) {
         return 0;
     }
+    /* A point on one bone: the offset, sized and turned with the player, added to the bone's place. Angles run 0 to
+       65535 for a full turn; kTwoPi turns that into radians. */
     node = &gTentacleAttachNodes[tt->attachNode];
     if (tt->attachNode < 6) {
         Vec3_Scale(&rotOfs.x, &node->offset.x, target->scale[2]);
         flvecRotY(&rotOfs.x, kTwoPi * (s32)(u16)target->rot[1] / 65536.0f);
         Vec3_Add(t->pos, &rotOfs.x, ((FlBone **)target->model->blockTable)[node->bone]->world[3]);
     } else {
+        /* A point on a limb: the offset turned by the bone, added to the point half way between the two bones. */
         flvecApplyMat33(&rotOfs.x, &node->offset.x, ((TentacleModelView *)target->model)->bones[node->bone]->world);
         Vec3_Add(&mid.x,
                       ((FlBone **)target->model->blockTable)[pairBones.b[tt->attachNode - 6]]->world[3],
                       ((FlBone **)target->model->blockTable)[node->bone]->world[3]);
         Vec3_Scale(&mid.x, &mid.x, 0.5f);
         Vec3_Add(t->pos, &rotOfs.x, &mid.x);
+        /* Tilt it along the limb: the direction from one bone to the other, seen from the player's front, gives its
+           tilt (rot[0]). A quarter turn (0x4000) less that angle stands it along the limb. */
         PointToPoint(&axis.x,
                       ((FlBone **)target->model->blockTable)[node->bone]->world[3],
                       ((FlBone **)target->model->blockTable)[pairBones.b[tt->attachNode - 6]]->world[3]);
@@ -368,6 +446,6 @@ s8 TentacleTip_FollowAttachNode(Thing *t) {
             t->rot[0] = 0x4000 - (u16)(s16)(s32)(0.5f + 65536.0f * flArcTan2(axis.y, axis.z) / kTwoPi);
         }
     }
-    t->rot[1] = Enemy_GetBearingToPlayer(t, (s8)target->kind);
+    t->rot[1] = Enemy_GetBearingToPlayer(t, (s8)target->kind); /* face the way the player faces */
     return 1;
 }

@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -g2 -G0
 /* FILE 2 ONLY | libraries > cri > sofdec > SFH_Init_f2.c */
 /* CRI Sofdec movies: starting the header reader.
-   From a matched decomp.me scratch (decomp.me/scratch/tFn8R). */
+   From a matched decomp.me scratch (decomp.me/scratch/tFn8R).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define sfh_init_cont sfh_init_cnt
 #define sfh_objinf sfh_pool
 #define sfhlib_version_dummy sfh_verstr_ptr
@@ -24,15 +26,17 @@ typedef struct {
 
 extern Sint32 sfh_init_cont;
 extern SfhObjInfo sfh_objinf;
-/* match: Uint8 *, not the char * that SFH_GetSbverStr returns; with char * the compiler orders the stores and saves its
-   registers differently. */
+/* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. Uint8 *, not the char * that SFH_GetSbverStr returns; with char * the compiler orders the stores
+   and saves its registers differently. */
 extern Uint8* sfhlib_version_dummy;
 
 char* SFH_GetSbverStr();
 void initLibWork(Sint32 num_handles, SfhObj* work);
 void initObjInf(SfhObjInfo*, Sint32 num_handles, SfhObj* work);
 
-/* Sets up the header reader with room for num_handles headers in work. Only the first call does it.
+/* Starts the movie-header reader with room for a number of headers in the memory given. Only the first call does
+   anything. In: how many headers; the work memory.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME tFn8R.c SFH_Init

@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > bn_div_words.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_div_words.c).
    bn_div_words: divides a double word by one word, half a word of quotient at a time.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/bn/bn_mulw.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -68,11 +69,10 @@
 #undef BN_LLONG
 #include "nethttp/sslc-2.1.0/crypto/bn/bn_lcl.h"
 
-/* Divides the double word h:l by d and returns the quotient word; -1 when d is 0. Where SSLeay's bn_div64 prints
-   "Division would overflow" and aborts, this one returns 0. It also works out th=q*dh again on each pass of the
-   quotient correction loop (SSLeay keeps it in t) and takes the halves of a word with bn_lcl.h's HBITS and L2HBITS.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Divides a two-piece number (`h` and `l`) by one piece (`d`) and gives the one-piece quotient, by long division in
+   half-pieces. Out: the quotient; all ones when `d` is 0; 0 when the answer would not fit.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: SSLeay 0.9.0 crypto/bn/bn_mulw.c bn_div64 (RCOM 1.1.0 has it apart, as bn_div_words)
 BN_ULONG bn_div_words(BN_ULONG h, BN_ULONG l, BN_ULONG d)
 {

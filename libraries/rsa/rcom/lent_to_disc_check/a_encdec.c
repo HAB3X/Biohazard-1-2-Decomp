@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > a_encdec.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (a_encdec.c).
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/a_encdec.c
 /*
@@ -31,10 +32,11 @@ static int _A_CloseConstructed(AsnEncodeCtx *ctx);
 static int _A_FinishEncode(AsnEncodeCtx *ctx);
 
 
-/* Decodes data/len with template e into values; *outVal, when not 0, gets the length of the
- * encoding.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Unpacks bytes by a template: a list that says which items to expect, in what order, and where to put each. In: the
+   template; the bytes; where to put the values. `outVal`, when given, receives the number of bytes used. Out: 0, or
+   an error code.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int ASN_Decode(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned int len, void *outVal,
                void *values)
 {
@@ -53,9 +55,9 @@ int ASN_Decode(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned in
     return 0;
 }
 
-/* As ASN_Decode, but the name of the field that failed is returned in *out.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Unpacks bytes by a template, and on failure also gives the name of the item that failed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int ASN_DecodeX(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned int len, void *outVal,
                 void *values, char **out)
 {
@@ -70,9 +72,9 @@ int ASN_DecodeX(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned i
     return 0;
 }
 
-/* Decodes one element and checks that its identifier is `type`; out gets the contents.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Unpacks one item and checks it is of the expected kind. Out: 0 with its contents in `out`, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int ASN_DecodeAny(unsigned int type, unsigned char *data, unsigned int len, ITEM *out)
 {
     unsigned int recognized;
@@ -92,6 +94,11 @@ bad:
     return 0;
 }
 
+/* Unpacks the item for one template entry, and the entries inside it when it is a container, calling itself for
+   those. More data is fetched from the input when the bytes in hand run out. Optional items that are absent are
+   skipped. On failure the failing item's name is built up for the caller.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int _A_DecodeElement(AsnTemplateEntry *e, void *info, unsigned char *buf,
                      unsigned int len, AsnStream *st, unsigned int *elemLen,
                      AsnElement **items, char **out)
@@ -327,12 +334,11 @@ emit:
 }
 
 
-/* Decodes an identifier and a length. *recognized gets the length of header and contents (0 for
- * an indefinite-length constructed value), *decodedType the identifier, *extraCount the extra tag
- * octets of a high tag number, out the contents. Returns BER_ERR_INPUT_LEN when the data is too
- * short and BER_ERR_INPUT_DATA for an invalid length form.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Reads one packed item's header: its kind and its length. It gives the total size of header and contents (0 for an
+   open-ended container), the kind, how many extra bytes a large kind number took, and where the contents are. Out:
+   0, or an error for data that is cut short or wrong.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int _A_DecodeType(unsigned int *recognized, unsigned int *decodedType, unsigned int *extraCount,
                    ITEM *out, unsigned char *data, unsigned int maxlen)
 {
@@ -416,11 +422,10 @@ int _A_DecodeType(unsigned int *recognized, unsigned int *decodedType, unsigned 
     return 0;
 }
 
-/* Decodes an element split into segments (the 0x800 continuation flag): calls the decoder of the
- * type once per segment, refilling the stream in between, until the segments add up to the length
- * read at the start.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Unpacks an item that arrives in several pieces: calls the reader for its kind once for each piece, fetching more
+   input in between, until the pieces add up to the stated length.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int _A_DecodeRecover(unsigned int *elemLen, AsnTemplateEntry *e,
                             AsnElement **items, unsigned char *buf,
                             unsigned int len, AsnStream *st, unsigned int tag,
@@ -489,10 +494,10 @@ static int _A_DecodeRecover(unsigned int *elemLen, AsnTemplateEntry *e,
     return 0;
 }
 
-/* Walks the template from e to the end of the constructed value that starts here; returns 1 if
- * an entry in it has 0x8800 set, 0 otherwise.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Looks ahead through a template, from one entry to the end of the container that starts there, to see whether any
+   entry inside can arrive in pieces. Out: 1 when one can, 0 when not.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int _A_DecodePrepare(AsnTemplateEntry *e)
 {
     unsigned int entryFlags;
@@ -518,9 +523,9 @@ static int _A_DecodePrepare(AsnTemplateEntry *e)
     }
 }
 
-/* The second argument is the output stream. Returns the error of U_MemPoolCreate.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Sets up a packing job that writes to a given output. Out: 0, or an error when its memory pool cannot be made.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int ASN_EncodeCtxConstructor(AsnEncodeCtx *ctx, AsnOutStream *stream)
 {
     int status;
@@ -533,10 +538,9 @@ int ASN_EncodeCtxConstructor(AsnEncodeCtx *ctx, AsnOutStream *stream)
     return 0;
 }
 
-/* Frees up to capacity, not count: ASN_AddElementPointer keeps every slot below capacity
- * allocated.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Frees a packing job: wipes and frees its working memory and every piece it took.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void ASN_EncodeCtxDestructor(AsnEncodeCtx *ctx)
 {
     unsigned int i;
@@ -553,10 +557,10 @@ void ASN_EncodeCtxDestructor(AsnEncodeCtx *ctx)
         U_MemPoolDestroy(&ctx->pool);
 }
 
-/* Two passes over _A_EncodeType: the first computes the size, the second writes into the
- * allocated buffer. *out is set even when the allocation fails.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Packs one value into freshly taken memory, in two passes: the first works out the size, the second writes. Out: 0
+   with the bytes and their length, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int ASN_EncodeAnyAlloc(unsigned int type, void *data, unsigned int len, unsigned char **out,
                        unsigned int *outLen)
 {
@@ -574,9 +578,9 @@ int ASN_EncodeAnyAlloc(unsigned int type, void *data, unsigned int len, unsigned
     return status;
 }
 
-/* As ASN_EncodeAnyAlloc, with the tag number octets of a high tag number.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Packs one value with a large kind number into freshly taken memory, in two passes: size first, then the bytes.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int ASN_EncodeAnyExtendedAlloc(unsigned int type, unsigned char *contBytes, void *data, unsigned int len,
                                unsigned char **out, unsigned int *outLen)
 {
@@ -594,6 +598,10 @@ int ASN_EncodeAnyExtendedAlloc(unsigned int type, unsigned char *contBytes, void
     return status;
 }
 
+/* Packs the value for one template entry, and the entries inside it, calling itself for those; the outermost call
+   then writes everything to the output. On failure the failing item's name is built up for the caller.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int _A_EncodeElement(AsnEncodeCtx *ctx, AsnTemplateEntry *e, AsnElement **items,
                      char **out)
 {
@@ -735,10 +743,10 @@ done:
     return 0;
 }
 
-/* Encodes an identifier and a length, and the contents when data is not 0. With buf 0 it only
- * computes *outLen, the size needed. contBytes are the tag number octets of a tag 31.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Packs one item: its kind, its length and, when given, its contents. With no memory given it only works out the
+   size needed. Out: 0, or an error when the memory is too small.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int _A_EncodeType(unsigned char *buf, unsigned int *outLen, unsigned int size,
                    unsigned int type, unsigned char *contBytes, void *data, unsigned int len)
 {
@@ -809,12 +817,11 @@ int _A_EncodeType(unsigned char *buf, unsigned int *outLen, unsigned int size,
     return 0;
 }
 
-/* Emits the header of the constructed value that starts here. If an entry of the group has 0x4000
- * set the length is not known in advance: the header goes to the stream at once with the
- * indefinite length (identifier + 0x80). Otherwise a marker element _A_BeginConstructed is queued
- * and the serializer fills in the length.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Starts a container in a packing job. When its length cannot be known in advance, its header is written to the
+   output at once with an open-ended length; otherwise a marker is queued and the header is written when everything
+   inside has been measured.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int _A_EmitHeader(AsnEncodeCtx *ctx, int tag, AsnTemplateEntry *e)
 {
     unsigned char hdr[2];
@@ -836,6 +843,9 @@ static int _A_EmitHeader(AsnEncodeCtx *ctx, int tag, AsnTemplateEntry *e)
     return ASN_AddElementPointer(ctx, tag, 0, &_A_BeginConstructed, 0);
 }
 
+/* Closes an open-ended container by writing the two zero bytes that end it, once only its closing marker is left.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int _A_CloseConstructed(AsnEncodeCtx *ctx)
 {
     AsnOutStream *stream;
@@ -848,10 +858,10 @@ static int _A_CloseConstructed(AsnEncodeCtx *ctx)
     return 0;
 }
 
-/* Ends an encoding: measures the queued elements, grows the work buffer if needed, serializes
- * them to the stream, then recycles the pool and resets the count.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Finishes a packing job: measures the queued items, makes the working memory bigger if needed, writes them all to
+   the output, and clears the job for reuse. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int _A_FinishEncode(AsnEncodeCtx *ctx)
 {
     unsigned int len;

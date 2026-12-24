@@ -2,11 +2,17 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > ber_cmp_tag.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_cmp_tag.c). BER_ITEM_cmp_tag: checks the tag, the
    class and the constructed bit of a BER item (7 on a mismatch).
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/bsafe.h"
 #include "nethttp/rcom-1.1.0/ber_item.h"
 
+/* Checks that a packed item is of the wanted kind. (Certificates and keys travel in a standard packing called BER or
+   DER: a tree of items, each with a kind number, a length and contents.) Out: 0 when it is; 7 when the kind number
+   differs, the item is not of the universal class, or it is a container when it should not be (or the reverse).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/ber_cmp_tag.c BER_ITEM_cmp_tag
 int BER_ITEM_cmp_tag(BER_ITEM *item, int wantedTag) {
     int constructedExpected;

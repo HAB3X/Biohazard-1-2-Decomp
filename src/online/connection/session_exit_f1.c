@@ -37,7 +37,8 @@ void CngExitSession_online(void) {
    the link's state:
      1  waiting for the network: move to state 2 once it is ready
      2  joining: when all players are connected, note how many there are, which one this console is, the order of
-        play, and whether this console is the host (player 0); start the session and move to state 3
+        play, and whether this console is the host (player 0); start the session and move to state 3. When joining
+        fails (answer 4), move to state 5
      3  running: do one frame of the session; if it reports an error, move to state 5
      4, 5  finished: nothing more to do
    If the network itself reports an error (status 4), the link goes to state 5.
@@ -56,6 +57,7 @@ void CngNetMcsP2PPoll(CNGP2P *p) {
     p->delta = t - p->elapsed;
     p->elapsed = t;
     r = CnInetNetworkStatusCheck();
+    /* 2: the network is up. */
     if (r == 2) {
         switch (p->state) {
         case 1:
@@ -63,6 +65,7 @@ void CngNetMcsP2PPoll(CNGP2P *p) {
             break;
         case 2:
             r = InetConnectStart();
+            /* 3: every player is connected; 4: joining failed. */
             if (r == 3) {
                 p->num = InetGame[0];
                 p->me = gNetSelfIndex[0];

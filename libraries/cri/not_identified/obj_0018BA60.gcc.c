@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > not identified > obj_0018BA60.gcc.c */
 /* CRI Sofdec decoder (SFD): setting the stream joint that supplies the data.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_0018BA60.gcc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define func_0017D080 SFBUF_SetSupplySj
 #define func_00180180 SFLIB_SetErr

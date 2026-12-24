@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > sony > not identified > obj_001049E0.gcc_o1.c */
 /* Sony's DMA library (libdma): waiting for a channel to reach an address.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_001049E0.gcc_o1.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define func_001043A8 WatchDma
 #define func_00104A98 sceDmaWatch

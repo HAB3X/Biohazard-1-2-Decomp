@@ -38,7 +38,6 @@ void Neptune_ForceDepth(u8 *o);
 extern void (*jtbl_006FC4C0[])(Thing *t);
 extern void (*jtbl_006FC4D0[])(Thing *t);
 extern u8 gFrameStep;
-void start_motion_and_activate_banks(f32 f, Thing *t, s32 a, s32 b, s32 c);
 /* The first of those two waits again, under another name. */
 typedef struct {
     u8 pad0[0xCE4];
@@ -165,7 +164,7 @@ void Neptune_LeapStep(Thing *t) {
         Actor_StartFollowEffect(t, 1); /* the splash that follows the shark */
         t->pos[1] = -1380.0f;
         if (D_006FC5D4[0] != (u16)t->layers[0].motion) {
-            start_motion_and_activate_banks(0.0f, t, 0, 0xA, 0);
+            start_motion_and_activate_banks(t, 0, 0xA, 0, 0.0f);
         }
         break;
     case 1:
@@ -175,14 +174,14 @@ void Neptune_LeapStep(Thing *t) {
             t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
             t->act[3] = 2;
             t->pos[1] = -1280.0f;
-            start_motion_and_activate_banks(0.0f, t, 5, 0xA, 0);
+            start_motion_and_activate_banks(t, 5, 0xA, 0, 0.0f);
         }
         break;
     case 2:
         t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
-            start_motion_and_activate_banks(0.0f, t, (gGamePlayFrames[0] & 1) + 2, 0xA, 0);
+            start_motion_and_activate_banks(t, (gGamePlayFrames[0] & 1) + 2, 0xA, 0, 0.0f);
             Actor_ClearTrackRestartMarks(t);
         }
         break;
@@ -190,7 +189,7 @@ void Neptune_LeapStep(Thing *t) {
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
             t->rot[1] ^= 0x8000; /* face the other way (half a turn) */
-            start_motion_and_activate_banks(0.0f, t, 0, 0, 0);
+            start_motion_and_activate_banks(t, 0, 0, 0, 0.0f);
         }
         break;
     case 4:

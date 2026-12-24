@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > open source > newlib > locale_1_f2.c */
 /* The C library (newlib): setlocale.
    From ICO's decomp (nathanialf/ico, MIT; its licence is in LICENSE beside this file): sce/libc/locale/locale.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define setlocale func_00106AB8
 #include "libc/reent_2.h"

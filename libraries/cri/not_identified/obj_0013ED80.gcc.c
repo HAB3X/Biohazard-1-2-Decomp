@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > not identified > obj_0013ED80.gcc.c */
 /* CRI PS2RNA and SFX: reading back a rate, an offset and a volume.
-   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/adx/obj_0013ED80.gcc.c. */
+   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/adx/obj_0013ED80.gcc.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 #define func_0013ED88 SFX_GetOutZoffset
 
 /* Gives the sampling rate (sound values a second) set on a sound-output record.

@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > mpeg video > m2vhdec_scan3.c */
 /* CRI M2V movie decoder: clearing a handle's header values, and where its user data goes.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/m2vhdec.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/m2v_ob.h" /* Outbreak's layout */
 #include "cri/string_2.h"

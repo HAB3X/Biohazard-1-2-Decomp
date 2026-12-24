@@ -24,8 +24,10 @@ void RegisLicker_StartFirstMotion(void *o);
         otherwise: idle (action 1, step 0)
    In room 0x23 of scenario 2 its height is fixed: 300 when dead, 611 when alive.
 
+   How the games differ: File 2's copy is RegisLicker_InitF2.
+
    Games: File 1 only.
-   Versions: Japanese. File 2's copy is RegisLicker_InitF2. */
+   Versions: Japanese. */
 void RegisLicker_Init(RegisInitView *o) {
     u8 seconds;
 

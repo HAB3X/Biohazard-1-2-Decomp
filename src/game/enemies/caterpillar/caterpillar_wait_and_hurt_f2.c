@@ -46,7 +46,7 @@ void Caterpillar_WaitThenRaise(ActorF2 *a) {
     case 0xFF:
     case 0:
         if (gCaterpillarChaseMotion[0] != a->unk1F2) {
-            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82(a);
             Caterpillar_SetMotion(a, 3, 0, 0.0f, 10.0f);
         } else {
@@ -143,7 +143,7 @@ void Caterpillar_ReactToHit(ActorF2 *a) {
     case 0:
         Enemy_RunHitReaction(a, a->kind);
     case 0xFF:
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(a);
         if (a->act[1] == 3) {
             Caterpillar_SetMotion(a, 0x1A, 0, 0.0f, 10.0f);

@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00B9E720.c */
 /* netdnas: decodes a DER OBJECT IDENTIFIER into an ASN1_OBJECT, which keeps the content bytes. PAL d2i_ASN1_OBJECT,
    adapted from SSLeay 0.9.1b, crypto/asn1/a_object.c. See THIRD_PARTY.md.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *

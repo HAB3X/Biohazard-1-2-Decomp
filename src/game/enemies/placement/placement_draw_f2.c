@@ -17,8 +17,10 @@ s8 Camera_IsPointInRangeLongReach(f32 *pos, s8 range, s32 alive);
    Out: nothing; each enemy that is in use, visible and near enough to the camera has its draw function run and is
    marked "drawn"; the others are marked "not drawn". Nothing is drawn while the camera's switch 2 is on.
 
+   How the games differ: File 2's distance test also takes into account whether the enemy is alive.
+
    Games: File 2 only.
-   Versions: Japanese. File 2's distance test also takes into account whether the enemy is alive. */
+   Versions: Japanese. */
 void Enemies_DrawAll(void) {
     DrawObjFull *o;
     ThingDef *defs;

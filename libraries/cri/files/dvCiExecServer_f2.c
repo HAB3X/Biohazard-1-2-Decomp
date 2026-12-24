@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 2 ONLY | libraries > cri > files > dvCiExecServer_f2.c */
 /* CRI DVCI disc files: the server.
-   From a matched decomp.me scratch (decomp.me/scratch/Uip4u). */
+   From a matched decomp.me scratch (decomp.me/scratch/Uip4u).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define dvCiExecHndl dvci_update_handle_from_request_state
 #define DVG_CI_MAX_OBJ 40
 

@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00B9DB88.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: i2d_ASN1_INTEGER.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00B9DB88.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/ssleay_091b_types.h"
 
@@ -14,8 +15,8 @@ extern int ASN1_object_size(int constructed, int length, int tag);
 
 /* @bug: a negative value is negated byte by byte, one added to each, so more than one byte encodes wrongly (as
    SSLeay 0.9.1b does).
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9DB88.c func_00B9DB88
 int i2d_ASN1_INTEGER(ASN1_STRING *a, unsigned char **pp) {
     int pad = 0;

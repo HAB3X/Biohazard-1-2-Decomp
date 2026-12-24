@@ -3,7 +3,9 @@
 /* From Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp, used with the author's permission): src/lib/func_0027C328.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #define D_0048B374 ginit
 #define D_00504080 D_006B9780
 typedef struct { char pad[0x24]; void* serve; char pad2[0x14]; } Cd27C328;
@@ -14,8 +16,8 @@ extern int sceSifCheckStatRpc(Cd27C328* cd);
 
 /* Connects to the network settings driver on the second processor. Only the first call does anything. Out: 0 when
    connected, -1 when the request link failed.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_0027C328.c sceNetcnfifSetup
 int sceNetcnfifSetup(void) {
     int i;

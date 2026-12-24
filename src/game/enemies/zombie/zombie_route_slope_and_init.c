@@ -1,8 +1,10 @@
 /* BOTH GAMES | game > enemies > zombie > zombie_route_slope_and_init.c */
 /* The zombie: lying along a slope.
 
+   How the games differ: the one function here is File 1's.
+
    Games: Both games.
-   Versions: Japanese. The one function here is File 1's. */
+   Versions: Japanese. */
 
 #include "common.h"
 #include "enemy_knock.h"

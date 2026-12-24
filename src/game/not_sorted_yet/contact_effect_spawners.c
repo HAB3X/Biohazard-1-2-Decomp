@@ -35,8 +35,10 @@
         any other: started as it is
    Then the effect gets the usual tint, and sound 0x13 plays at the place.
 
+   How the games differ: File 1 knows kinds below 0x44, File 2 below 0x48.
+
    Games: Both games.
-   Versions: Japanese. File 1 knows kinds below 0x44, File 2 below 0x48. */
+   Versions: Japanese. */
 void Effect_SpawnTableHitWithSound(void *owner, s32 arg1, void *pos, s32 kind) {
     f32 v[3];
     Mat44 *m = (Mat44 *)arg1;

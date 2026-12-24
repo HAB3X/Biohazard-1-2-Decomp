@@ -4,7 +4,8 @@
    SSL_get_ex_data_X509_STORE_CTX_idx: the extra-data index under which the verify callback finds its SSL, registered
    on first use.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCD328.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 extern char D_0071DF20[];
 

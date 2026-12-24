@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttp_mem.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp_mem.c). Memory of the HTTP library: the xmalloc family (through
    replaceable function pointers), the user allocation hooks and the internal page pool.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define calloc Libc_Calloc
@@ -30,13 +31,10 @@ extern void *(*sceHTTPLibReallocFunction)(void *, size_t);
 
 extern void (*sceHTTPLibFreeFunction)(void *);
 
-/* calloc through the replaceable malloc; fails on overflow of n * size. */
 /* Gets memory for `n` items of `size` bytes each, filled with zeros, through the function the game gave the web
    library or the C library's own. Out: the memory, or 0 when none is left or the total size is too big to count.
-   The allocator used by xmalloc and friends (NULL = libc), then the user
- * hooks and the caller address saved by the trampolines.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp_mem.c xcalloc
 void *xcalloc(size_t n, size_t size) {
     size_t total = size * n;
@@ -119,8 +117,8 @@ int pool_free(void *p);
 /* Sets up the web library's own memory pool in a block of memory the game hands over. The block is cut into pages of
    4,096 bytes. The first pages hold a table with one 16-byte entry for each page; the rest are handed out.
    In: `mem`, `size`, the block. Out: 0, or -1 when the block is too small.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp_mem.c pool_init
 int pool_init(unsigned int mem, int size) {
     char *aligned;
@@ -169,8 +167,8 @@ int pool_free(void *p);
 
 /* Makes the web library take its memory from a block the game hands over, managed by the library's own pool. In:
    `pool`, `size`, the block (0 leaves things as they are). Out: 0, or -1 when the block is too small.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp_mem.c sceHTTPInitMemory
 int sceHTTPInitMemory(unsigned int pool, unsigned int size) {
     if (pool == 0) {
@@ -189,8 +187,8 @@ int sceHTTPInitMemory(unsigned int pool, unsigned int size) {
    gets a piece of a page that has been cut into equal pieces of that size (16, 32, 64 ... 2,048 bytes).
    In: `size`. Out: the memory, or 0 when nothing fits.
    Step map: 1 lock; 2 a large request; 3 a small request; 4 count and unlock.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp_mem.c pool_malloc
 void *pool_malloc(size_t size) {
     char *ret = 0;
@@ -315,8 +313,8 @@ fail:
 /* Changes the size of a block from the web library's pool. A block already big enough is kept as it is; otherwise a
    new block is got, the contents copied and the old block freed. In: `p`, the block (0 just gets a new one); `size` (0
    just frees it). Out: the block, or 0 on failure or when `p` is not a block in use.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp_mem.c pool_realloc
 void *pool_realloc(void *p, size_t size) {
     unsigned int page;
@@ -365,8 +363,8 @@ void *pool_realloc(void *p, size_t size) {
    piece of a page is free, the page itself becomes free. A free page or run of pages is joined to free neighbours on
    either side, so large runs form again.
    In: `p`, the block. Out: 0, or -1 when `p` is not a block in use.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp_mem.c pool_free
 int pool_free(void *p) {
     unsigned int i, next, prev, link, j, head;
@@ -494,8 +492,8 @@ int pool_free(void *p) {
 
 /* Reports how much of the web library's pool is free now and the least that has ever been free. A developers' aid for
    sizing the pool. Out: 0, or -1 when the pool is not in use or a place to put an answer is missing.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp_mem.c sceHTTPGetMemoryStatus
 int sceHTTPGetMemoryStatus(unsigned int *out_free, unsigned int *out_min) {
     if (sceHTTPLibMallocFunction != pool_malloc) {
@@ -530,8 +528,8 @@ extern void *last_mfunc_ra;
 
 /* Asks the game's own function for memory on behalf of the web library. The data base register ($gp) is switched to
    the game's for the call and back afterwards, so the game's function can find its data. In: `size`. Out: the memory.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *cooked_malloc(size_t size) {
     void *gp;
     void *p;
@@ -546,8 +544,8 @@ void *cooked_malloc(size_t size) {
 
 /* Asks the game's own function to resize a block of memory, switching the data base register ($gp) for the call as
    cooked_malloc does. In: `old`, `size`. Out: the block.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *cooked_realloc(void *old, size_t size) {
     void *gp;
     void *p;
@@ -562,8 +560,8 @@ void *cooked_realloc(void *old, size_t size) {
 
 /* Hands a block of memory back through the game's own function, switching the data base register ($gp) for the call as
    cooked_malloc does. In: `old`, the block.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *cooked_free(void *old) {
     void *gp;
     void *p;
@@ -578,8 +576,8 @@ void *cooked_free(void *old) {
 
 /* Tells the web library to get its memory from the game's function. The caller's data base register is saved for the
    calls. In: `fn`, the function.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void sceHTTPSetMallocFunction(void *(*fn)(size_t)) {
     raw_malloc = fn;
     GET_GP(raw_malloc_gp);
@@ -587,8 +585,8 @@ void sceHTTPSetMallocFunction(void *(*fn)(size_t)) {
 }
 
 /* Tells the web library to resize its memory through the game's function. In: `fn`, the function.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void sceHTTPSetReallocFunction(void *(*fn)(void *, size_t)) {
     raw_realloc = fn;
     GET_GP(raw_realloc_gp);
@@ -596,8 +594,8 @@ void sceHTTPSetReallocFunction(void *(*fn)(void *, size_t)) {
 }
 
 /* Tells the web library to free its memory through the game's function. In: `fn`, the function.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void sceHTTPSetFreeFunction(void *(*fn)(void *)) {
     raw_free = fn;
     GET_GP(raw_free_gp);

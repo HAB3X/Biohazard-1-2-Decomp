@@ -37,7 +37,7 @@ void Char_PlayAction2DMotion(DrawObjFull *o) {
         o->rootMove[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC170);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */

@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -g2
 /* FILE 1 ONLY | libraries > cri > sofdec > SFTIM_InitTtu_f1.c */
 /* CRI Sofdec timer: setting up one time unit record.
-   From a matched decomp.me scratch (decomp.me/scratch/C28TO). */
+   From a matched decomp.me scratch (decomp.me/scratch/C28TO).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 #define SFTIM_InitTcode func_001759D8
 
 typedef signed int s32;
@@ -26,7 +28,8 @@ typedef struct {
 
 void SFTIM_InitTcode(SfdTimeCode* tcode);
 
-/* Clears the record and its time code, and stores arg1 in it with a 1 after it.
+/* Clears a movie time record: its count, its time code (hours, minutes, seconds, pictures), and stores the given
+   unit with a 1 after it.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME C28TO.c SFTIM_InitTtu

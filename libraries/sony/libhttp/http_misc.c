@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > http_misc.c */
 /* Source: decompiled for this project from the game's code, on open-bn's sceHTTPClient layout; no donor code.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp): cleaning up a response, a client's last errors, and releasing the
    library's alarm and semaphore. The names are the game's symbol lists' (Monster Hunter's symbols). */
 #include "http/scehttp_2.h"
@@ -15,15 +16,15 @@ extern int memlock;    /* the semaphore of libhttp's allocator, -1 without one *
 
 /* Frees the server's reply held in a web connection: its headers and its body. In: `conn`. Out: the result of the
    clean-up.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int sceHTTPCleanUpResponse(struct sceHTTPClient *conn) {
     return cleanup_response(conn, 1);
 }
 
 /* Gives the network's error number from a connection's last network call, or -1 when no connection is given.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int sceHTTPGetSocketError(struct sceHTTPClient *conn) {
     if (conn == 0) {
         return -1;
@@ -32,8 +33,8 @@ int sceHTTPGetSocketError(struct sceHTTPClient *conn) {
 }
 
 /* Gives the error number from the last look-up of a server's name, or -1 when no connection is given.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int sceHTTPGetResolveError(struct sceHTTPClient *conn) {
     if (conn == 0) {
         return -1;
@@ -42,8 +43,8 @@ int sceHTTPGetResolveError(struct sceHTTPClient *conn) {
 }
 
 /* Cancels the half-second alarm that sceHTTPLibGetTime uses, if it is set.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void sceHTTPLibReleaseDateTimer(void) {
     if (date_timer != -1) {
         ReleaseTimerAlarm(date_timer);
@@ -51,16 +52,16 @@ void sceHTTPLibReleaseDateTimer(void) {
 }
 
 /* Shuts down the web library's own memory pool by deleting its lock. Out: 0.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int lmalloc_terminate(void) {
     lock_terminate();
     return 0;
 }
 
 /* Deletes the lock that keeps the web library's memory pool to one user at a time, if it was made.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void lock_terminate(void) {
     if (memlock != -1) {
         DeleteSema(memlock);

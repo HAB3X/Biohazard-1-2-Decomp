@@ -3,6 +3,7 @@
 /* CRI ADX: the work of its main thread.
    From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission):
    src/anniversary/cri/libadxe/adx_inis.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "cri/lsc_2.h"
 

@@ -121,8 +121,10 @@ void ItemSlot_ClearAllReservations(void) {
 
 /* Reserves item slot i for player "who", who is picking it up.
 
+   How the games differ: File 2's is reserve_item_slot_for_player.
+
    Games: File 1 only.
-   Versions: Japanese. File 2's is reserve_item_slot_for_player. */
+   Versions: Japanese. */
 void ItemSlot_Reserve(u8 i, u8 who) {
     ItemSlot *e = &gRoomItems[i];
 

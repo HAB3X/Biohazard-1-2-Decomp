@@ -48,8 +48,10 @@ void QueenLeech_WatchPlayersInvulnerable(Thing *t) {
    In: o, the Queen Leech; motion, the animation's row in its table; blend, over how many frames to blend into it;
    start, the frame to start at. Out: nothing.
 
+   How the games differ: File 1's copy (queen_leech_choose.c) always starts the animation.
+
    Games: File 2 only.
-   Versions: Japanese. File 1's copy (queen_leech_choose.c) always starts the animation. */
+   Versions: Japanese. */
 void QueenLeech_StartMotion(DrawObjFull *o, s32 motion, s32 blend, f32 start) {
     if (o->unk1F2 != D_006FBA74[motion][0]) {
         start_motion_on_unmarked_tracks(o, motion, blend, start);

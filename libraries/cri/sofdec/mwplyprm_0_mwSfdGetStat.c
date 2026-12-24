@@ -2,14 +2,16 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwplyprm_0_mwSfdGetStat.c */
 /* CRI Sofdec player: its state.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwplyprm.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd.h"
 #include "cri/sfd.h"
 
 extern char D_00221198[];
 
-/* The player's state. In state 2 the Sofdec handle decides: its states 4 and 6 stay 2 (playing), a negative one
-   gives 4 (error), any other 1 (getting ready).
+/* Gives a movie player's state: stopped, getting ready, playing, ended or failed. The game checks it every frame to
+   know when a movie is over. While the player's own state is "playing", the decoder underneath decides: it may still
+   be getting ready, or have failed. 0 with an error report for an invalid player.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwSfdGetStat

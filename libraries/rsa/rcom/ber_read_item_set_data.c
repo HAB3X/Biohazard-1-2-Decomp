@@ -2,12 +2,16 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > ber_read_item_set_data.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_read.c).
    BER_ITEM_set_data and BER_ITEMS_SK_get: point an item at new contents, and append an empty item to a vector.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <string.h>
 #include "rcom/bsafe.h"
 #include "nethttp/rcom-1.1.0/ber_item.h"
 
+/* Gives a packed item its contents (an address and a length) and marks its length as needing to be worked out again.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/ber_read.c BER_ITEM_set_data
 void BER_ITEM_set_data(BER_ITEM *item, void *data, unsigned int len) {
     item->state = (item->state & 0xff) | 0x8;
@@ -15,6 +19,10 @@ void BER_ITEM_set_data(BER_ITEM *item, void *data, unsigned int len) {
     item->len = len;
 }
 
+/* Takes the next free item in a list, cleared, growing the list first when it is full. Out: 0 with the item's place
+   in `outIndex`, or an error when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/ber_read.c BER_ITEMS_SK_get
 int BER_ITEMS_SK_get(BER_ITEMS_SK *sk, int *outIndex) {
     int status;

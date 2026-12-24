@@ -322,7 +322,7 @@ void Enemy_RunActionTableAndTell(Thing *t) {
     if (t->unk4 == 0) {
         t->enemyFlags &= ~0x100;
         if (t->hp <= 0) {
-            t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+            t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
         } else {
             t->enemyFlags &= ~0x201;
         }
@@ -893,8 +893,8 @@ void f2_func_0059F8D0(void *o, u8 model) {
    three identical copies.
    File 2 only. */
 void Char_RemoveFromPlayA(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->unk31[1] = 0xFF;
     /* If it was just told to change its animation, start this step from its beginning. */
@@ -929,8 +929,8 @@ void Char_RemoveFromPlayA(DrawObjFull *o) {
 /* The same as Char_RemoveFromPlayA (the second of three identical copies).
    File 2 only. */
 void Char_RemoveFromPlayB(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->unk31[1] = 0xFF;
     /* If it was just told to change its animation, start this step from its beginning. */
@@ -966,8 +966,8 @@ void Char_RemoveFromPlayB(DrawObjFull *o) {
    left the room. Unlike Char_RemoveFromPlayA it sets no game flag and plays no sound.
    File 2 only. */
 void Char_RemoveFromPlayQuietly(DrawObjFull *t) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     t->moveFlags |= 0x1F;
     t->unk31[1] = 0xFF;
     /* If it was just told to change its animation, start this step from its beginning. */
@@ -998,8 +998,8 @@ void Char_RemoveFromPlayQuietly(DrawObjFull *t) {
 /* The same as Char_RemoveFromPlayA (the third of three identical copies).
    File 2 only. */
 void Char_RemoveFromPlayC(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->unk31[1] = 0xFF;
     /* If it was just told to change its animation, start this step from its beginning. */
@@ -1242,5 +1242,5 @@ void Char_StartStep2EVariant4(DrawObjFull *o) {
 void Actor_EnterStepB8(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xB8);
     Char_SaveStart(o); /* remember where it stands as this begins */
-    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
 }

@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxamp.c */
 /* CRI ADXAMP: the peak level of each channel of decoded sound, one record per frame.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxamp.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxamp.h"
 #include "cri/adxcrs.h"
@@ -261,6 +262,7 @@ void adxamp_extract(AdxAmpObj *amp) {
             }
             /* Step 4. Write the reading and count the slice. */
             amp->sjo[ch]->vtbl->getChunk(amp->sjo[ch], 0, 16, &rec);
+            /* No room in the output for the reading: the program stops here for ever. */
             if (rec.len == 0) {
                 for (;;) {
                 }

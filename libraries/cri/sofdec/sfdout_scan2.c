@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdout_scan2.c */
 /* CRI Sofdec video output element: the ended mark and the calls with nothing to do.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdout.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 /* likely: SFTRN_SetTermFlg (high; DW4's code) */
 #define SFTRN_SetTermFlg Sofdec_set_component_cached_status_word_four_candidate
@@ -14,7 +15,7 @@
 
 int sfvom_IsTerm(SfdPly *hn);
 
-/* Video output element: nothing to start.
+/* The picture-output stage's "start up": nothing to do. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdout.c SFVOM_Init
@@ -22,7 +23,7 @@ int SFVOM_Init(void) {
     return 0;
 }
 
-/* Video output element: nothing to end.
+/* The picture-output stage's "shut down": nothing to do. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdout.c SFVOM_Finish
@@ -30,8 +31,9 @@ int SFVOM_Finish(void) {
     return 0;
 }
 
-/* Marks the video output as ended once its input buffer has ended and sfvom_IsTerm agrees.
-   Games: Both games.
+/* Marks the picture-output stage as ended once its input area has had its last data and the last picture's time has
+   passed.
+   Games: Both games; File 2 also has its own copy in sfdout_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdout.c sfvom_ChkTermFlg
 void sfvom_ChkTermFlg(SfdPly *hn) {
@@ -41,7 +43,7 @@ void sfvom_ChkTermFlg(SfdPly *hn) {
     }
 }
 
-/* Video output element: nothing to free.
+/* The picture-output stage's "free": nothing to do. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdout.c SFVOM_Destroy
@@ -49,8 +51,8 @@ int SFVOM_Destroy(void) {
     return 0;
 }
 
-/* Video output element: nothing to pause.
-   Games: Both games.
+/* The picture-output stage's "pause": nothing to do. Out: 0.
+   Games: Both games; File 2 also has its own copy in sfd_vom_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdout.c SFVOM_Pause
 int SFVOM_Pause(void) {

@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > sony > libvu0 > run6_lib_libvu0.c */
 /* Sony's libvu0: vector and matrix maths on the VU0 coprocessor, written from the disassembly. The VU0 instructions
    are in asm blocks (the compiler cannot emit them); each function masks interrupts around its block.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "sdk/eesdk.h"

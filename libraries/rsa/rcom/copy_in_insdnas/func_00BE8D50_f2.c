@@ -2,11 +2,15 @@
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > func_00BE8D50_f2.c */
 /* insdnas: DER-encodes a 32-bit value as an unsigned INTEGER; nothing is added without a value. File 2's insdnas
    copy of netdnas's code.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 
 /* likely: DEREncodeUint4 (high; the same C as netdnas's DEREncodeUint4 builds these bytes; that copy has the name) */
+/* Packs a 32-bit number as a whole number, highest byte first. Nothing is written when no value is given.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BE8D50.c func_00BE8D50
 s32 func_006B8810(AsnEncodeCtx *ctx, u32 tag, u8 *tagBytes, const u32 *value) {
     ITEM buffer;

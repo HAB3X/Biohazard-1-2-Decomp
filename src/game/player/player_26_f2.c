@@ -155,7 +155,7 @@ s32 Char_WaitForPartner(DrawObjFull *o) {
             switch (p->act[1]) {
             case 0xC4:
                 o->act[2]++; /* on to the next piece */
-                Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                 return 1;
             case 0xC5:
             case 0xC8:
@@ -213,8 +213,8 @@ s32 Char_StepStruggle(DrawObjFull *o) {
    0x2050; a motion change on the way ends it early.
    File 2 only. */
 void f2_func_0055C520(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(o)) {
@@ -242,7 +242,7 @@ void f2_func_0055C520(DrawObjFull *o) {
         o->rootMove[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_00717958);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -272,8 +272,8 @@ void f2_func_0055C520(DrawObjFull *o) {
    motion 0x2050; a motion change on the way ends it early.
    File 2 only. */
 void func_0055C870(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(o)) {
@@ -301,7 +301,7 @@ void func_0055C870(DrawObjFull *o) {
         o->rootMove[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_00717968);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -330,8 +330,8 @@ void func_0055C870(DrawObjFull *o) {
 /* Plays one motion of action 0x30 and ticks its animation.
    File 2 only. */
 void func_0055D440(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->flags |= 0x40;
     o->flags |= 0x1000000;
@@ -352,7 +352,7 @@ void func_0055D440(DrawObjFull *o) {
         o->rootMove[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_00717998);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -366,8 +366,8 @@ void func_0055D440(DrawObjFull *o) {
 /* Plays another motion of action 0x30 and ticks its animation.
    File 2 only. */
 void func_0055D830(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->flags |= 0x40;
     o->flags |= 0x1000000;
@@ -388,7 +388,7 @@ void func_0055D830(DrawObjFull *o) {
         o->rootMove[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_007179A8);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -420,7 +420,7 @@ void Enemy_Step(Thing *t) {
         }
     }
     if (t->hp <= 0) {
-        t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+        t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     } else {
         t->enemyFlags &= ~0x201;
     }
@@ -913,7 +913,7 @@ s32 Char_StartDowned(DrawObjFull *t) {
     t->act[2] = 0;
     t->act[3] = 0;
     Char_SaveStart(t); /* remember where it stands as this begins */
-    Char_SendUpdate(t, 1); /* (online) tell the other players' machines (update kind 1) */
+    Char_SendUpdate(t, 1); /* (online) send its new step to the other players' machines */
     return 0;
 }
 
@@ -1215,8 +1215,8 @@ void func_00653F50(ActorF2 *a) {
 /* Hides the actor and keeps it flagged; its first phase also clears unk4E4.
    File 2 only. */
 void Enemy_StepHidden(Thing *t) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     t->moveFlags |= 0x1F;
     t->visible = 0; /* not drawn */
     t->skipRootMotion = 1; /* its animation does not move it this frame */
@@ -1738,7 +1738,7 @@ void func_007043D0(Thing *t) {
 /* Sets flags 0x201 on the actor and runs the handler for its current substate.
    File 2 only. */
 void func_00708010(Thing *t) {
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     jtbl_24A5B0[t->act[1]](t);
 }
 

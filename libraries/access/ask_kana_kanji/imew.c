@@ -6,7 +6,8 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
 #define e_ustr D_0023C18C
@@ -36,8 +37,8 @@ int bytesin_kana_buf();
 /* Adds text to what has been typed, as if the player had typed it. Each character goes into the list of typed
    characters with the engine's one-byte reading code beside it. In: `s`, the text in Shift-JIS. Out: how many
    characters are typed now; -1 when the typing line is full (36 characters or 78 columns).
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00249120
 int add_kana_buf(u8 *s) {
     KANA *kb;
@@ -101,8 +102,8 @@ int add_kana_buf(u8 *s) {
 
 /* Counts the columns a stretch of typed characters takes on the typing line: 2 for a full-width character, 1 for a
    half-width one. In: `a`, `b`, the first character and the place after the last.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002492C0
 int bytesin_kana_buf(KANA *a, KANA *b) {
     int bytes = 0;
@@ -118,8 +119,8 @@ int bytesin_kana_buf(KANA *a, KANA *b) {
 }
 
 /* Adds up the recorded widths of `n` typed characters, starting from character number `a`.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00249310
 int count_byte_kana_buf(int a, int n) {
     KANA *p = &kana_buf[a];
@@ -136,8 +137,8 @@ int count_byte_kana_buf(int a, int n) {
 /* The typing engine's one entry point. Every request from the game comes through here as a list of numbers: the first
    picks the function (1 to 63), the rest are its values. In: `req`, the list. Out: the function's result, or -1 for a
    number out of range.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00249350
 int api_funcent(int *req) {
     int cmd;

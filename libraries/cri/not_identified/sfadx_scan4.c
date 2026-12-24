@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > not identified > sfadx_scan4.c */
 /* CRI Sofdec audio element (ADX): making and freeing it, moving data on, finding its end.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfadx.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 /* likely: the six names below (high; DW4's code) */
 #define SFADXT_SetOutPan MWSFD_set_child_ADXT_output_pan_adapter_candidate

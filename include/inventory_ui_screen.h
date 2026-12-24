@@ -29,7 +29,7 @@ typedef struct UiScreen {
     u8 unk1;                /* 0x0001: set to 0 when the item screen or the box closes */
     u8 unk2[3];
     u8 sel;                 /* 0x0005: the player whose items are shown */
-    u16 unk6;               /* 0x0006: grows by 0x100 each time the player list is rebuilt */
+    u16 itemSpin;           /* 0x0006: the turn of the item's 3D picture: +0x100 each frame, 0x10000 a full turn */
     u8 unk8[0x11 - 8];
     u8 cursor;              /* 0x0011 */
     u8 slot;                /* 0x0012: the highlighted slot */

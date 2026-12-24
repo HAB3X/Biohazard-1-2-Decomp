@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define mpv_ReportError MPVERR_SetCode
@@ -156,7 +157,7 @@ void MPV_MbCbFn(void)  {
 
 /* Checks that a record is a picture decoder in use, and notes it as the one being worked on. Out: 0 when valid, -1
    when not.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in mpv_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPVLIB_CheckHn
 int MPVLIB_CheckHn(MpvHn *hn)  {

@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > dnas > dnasnet.c */
 /* Source: decompiled for this project from the game's code; no donor.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* netdnas: the DNAS library's socket layer: a timer that aborts a stalled request, and send and receive loops over the
    EE network glue or over the SSL channel. */
 
@@ -45,8 +46,8 @@ s32 func_006FDCF8(s32 fd, void *buf, s32 len, s32 flags);
 
 /* Runs when the disc check's network time limit runs out. Wakes the job that handles the stall, and notes that the
    alarm is used up. Out: 0, so the alarm does not ring again.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_006CA308(void) {
     iSignalSema(D_00754808);
     D_00754904 = -1;
@@ -55,8 +56,8 @@ s32 func_006CA308(void) {
 
 /* Starts the time limit on a disc check network call, if a limit is set, none is running and the request has not been
    cancelled. Out: the alarm's ticket, or -1 when none was started.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_006CA340(void) {
     DnasWork *w = &_sce_dnas2_symbol110;
 
@@ -69,8 +70,8 @@ s32 func_006CA340(void) {
 }
 
 /* Cancels the time limit on a disc check network call, if one is running.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void func_006CA3B8(void) {
     s32 *timer = &D_00754904;
     s32 id = *timer;
@@ -83,8 +84,8 @@ void func_006CA3B8(void) {
 
 /* Makes a lock with a given starting count and highest count. In: `initCount`, `maxCount`. Out: the lock's number, or
    a negative error.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_006CA3F8(s32 initCount, s32 maxCount) {
     DnasSemaParam param;
     u8 *p = (u8 *)&param;
@@ -102,8 +103,8 @@ s32 func_006CA3F8(s32 initCount, s32 maxCount) {
 /* Receives an exact number of bytes from Sony's server over the secure (SSL) connection, reading again until all have
    come. In: `fd`, the connection; `buf`, where to put them; `len`, how many. Out: how many came (fewer when the server
    closed the connection), or a negative disc check error.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_006CB408(s32 fd, u8 *buf, s32 len) {
     s32 rem = len;
     s32 n;
@@ -128,8 +129,8 @@ s32 func_006CB408(s32 fd, u8 *buf, s32 len) {
 
 /* Receives an exact number of bytes over a plain (not secure) network connection, reading again until all have come.
    In: `fd`, the connection; `buf`; `len`. Out: how many came, or a negative disc check error.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_006CB4C0(s32 fd, u8 *buf, s32 len) {
     s32 rem = len;
     s32 n;
@@ -151,8 +152,8 @@ s32 func_006CB4C0(s32 fd, u8 *buf, s32 len) {
 
 /* Sends bytes to Sony's server, over the secure connection when one is in use and the plain one otherwise, with a time
    limit running. In: `buf`, `len`, the bytes. Out: how many went, or a negative disc check error.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_006CB320(u8 *buf, s32 len) {
     /* Start the time limit. */
     s32 timer = func_006CA340();
@@ -183,8 +184,8 @@ s32 func_006CB320(u8 *buf, s32 len) {
 
 /* Receives an exact number of bytes from Sony's server, over the secure connection when one is in use and the plain
    one otherwise, with a time limit running. In: `buf`, `len`. Out: how many came, or a negative disc check error.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_006CB560(u8 *buf, s32 len) {
     s32 timer = func_006CA340();
     s32 result;
@@ -201,8 +202,8 @@ s32 func_006CB560(u8 *buf, s32 len) {
 }
 
 /* Remembers the name and port of the server (or proxy) the disc check should connect to. In: `host`, `port`. Out: 0.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_006CB978(const char *host, u16 port) {
     D_007548F0 = 1;
     strcpy(D_007EA3D0, host);

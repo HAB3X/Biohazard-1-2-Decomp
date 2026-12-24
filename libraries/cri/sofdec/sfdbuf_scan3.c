@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdbuf_scan3.c */
 /* CRI Sofdec buffers (SFBUF): moving a ring buffer's positions.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdbuf.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
@@ -10,8 +11,9 @@ int sfbuf_MoveChunk(SfdSj *sj, int id, int len);
 void SFLIB_LockCs(int *cs);
 void SFLIB_UnlockCs(int *cs);
 
-/* Moves the write (id 0) or read (id 1) position of a ring buffer len bytes on and counts them. Fewer than len bytes in
-   two pieces is an error; an unused buffer is not.
+/* Tells a ring area that `len` bytes were written (`id` 0) or read (`id` 1): moves that many bytes from one line of
+   its pipe to the other, in up to two pieces, and adds to the running total. Fewer bytes there than claimed is an
+   error. Out: 0, or the error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c sfbuf_RingAddSub

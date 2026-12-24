@@ -4,7 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese; the USA release also has it. */
 #define D_00504080 D_006B9780
 #define D_005040C0 buf
 
@@ -14,8 +16,8 @@ extern int sceNetcnfifInit(void);
 extern int sce_call_rpc(int, int, int);
 
 /* Asks the network settings driver where its copy of the settings record is. Out: the request's result.
-   Games: File 1 JP/US only.
-   Versions: Japanese. */
+   Games: File 1 only.
+   Versions: Japanese; the USA release also has it. */
 // src: SYPHON src/lib/func_0027CF38.c sceNetcnfifGetAddr
 int sceNetcnfifGetAddr(void) {
     int tmp2;

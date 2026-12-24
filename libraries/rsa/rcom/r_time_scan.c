@@ -2,10 +2,14 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > r_time_scan.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_time.c).
    R_time_from_int: sets a time object from a number of seconds.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/r_com.h"
 
+/* Sets a time record from a count of seconds since 1970.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_time.c R_time_from_int
 int R_time_from_int(void *timeObj, int value) {
     unsigned long buf;

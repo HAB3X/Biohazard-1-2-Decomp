@@ -59,8 +59,10 @@ s32 test_actor_sound_selector_not_one(Actor *t);
    In: t, the enemy; speed, how fast its animation is playing. Out: nothing. An enemy that is not drawn is skipped, and
    a type not listed below has no events.
 
+   How the games differ: File 2's copy (common_f2.c) uses a table of functions in place of this list.
+
    Games: File 1 only.
-   Versions: Japanese. File 2's copy (common_f2.c) uses a table of functions in place of this list. */
+   Versions: Japanese. */
 void Enemy_RunMotionEvents(Thing *t, f32 speed) {
     if (t->visible != 0) {
         switch (t->kind) {
@@ -285,9 +287,9 @@ void Enemy_FireShotAtFrame(s32 frame, Thing *t, f32 speed) {
 
 /* Switches an enemy's attack on or off when its animation passes a frame.
 
-   In: frame; t, the enemy; mode; sound, the number of the attack's hit record (its strength and its sound); speed.
+   In: frame; t, the enemy; mode; sound, the sound to play (a row of sound table 1); speed.
    Out: 1 when mode 0 switched the attack on this frame; 0 otherwise.
-        mode 0  the enemy can now hurt what it touches, with hit record "sound"
+        mode 0  the enemy can now hurt what it touches, and "sound" plays
         mode 2  the enemy stops hurting what it touches (bit 0 of parts[33])
 
    Games: Both games.
@@ -317,8 +319,8 @@ void Enemy_SelectDoorModelAtFrame(s32 frame, Thing *t, f32 speed) {
     }
 }
 
-/* Switches an enemy's attack on (hit record "sound") when its animation passes a frame, unless the enemy is hurt or
-   down (action 3 or 4).
+/* Plays an enemy's attack sound ("sound", from sound table 1) when its animation passes a frame, unless the enemy is
+   hurt or down (action 3 or 4).
 
    Games: Both games.
    Versions: Japanese. */

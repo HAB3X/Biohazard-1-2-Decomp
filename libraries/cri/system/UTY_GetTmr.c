@@ -3,7 +3,9 @@
 /* CRI's utilities (UTY): reading the timer.
    From a matched decomp.me scratch (decomp.me/scratch/3taxY). The variable names are the scratch's; each asm label
    gives the name the symbol lists have for that address. (The lists call the pointer at 0x00258680 utytmr_main; the
-   scratch calls it utytmr_ptr and gives utytmr_main to the timer it points to.) */
+   scratch calls it utytmr_ptr and gives utytmr_main to the timer it points to.)
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 
 typedef unsigned short Uint16;
 typedef int Sint32;

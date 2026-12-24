@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > r_eitems_find_item.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_eitems_find.c).
    R_EITEMS_find_item: finds an item by its two keys, from a given position.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/r_com.h"
 #include "rcom/r_eitems.h"
@@ -11,10 +12,10 @@
 
 /* @bug: a zero key is meant to match anything, but with only one key zero nothing is found, and with both zero the
    item at the start position is returned even when that is past the end. */
-/* Finds the first item whose two keys match (a key of 0 matches anything). *pIndex is the index to
- * start from and gets the index found + 1. With flag & 4 the search wraps around once.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Finds the first value in a list with the given two identifying numbers, starting from a given place. Out: 0 with
+   the value and its place, or 1 when there is none.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_eitems_find.c R_EITEMS_find_item
 int R_EITEMS_find_item(R_EITEMS *eitems, int key1, int key2, int *pIndex, R_EITEM **out, int flag) {
     int match1;

@@ -3,6 +3,7 @@
 /* Sony's device library (libdev): the error masks of the two VIFs.
    From Bokura no Kazoku's decomp (conor-sometimes/bokura-no-kazoku-decomp, used with the author's permission):
    src/Dk271AF8.cpp.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "sdk/common_2.h"
 

@@ -6,8 +6,10 @@
    here) and act[2] how far through the step it is. The game calls the step's function once a frame. A "bone" is one
    joint of a model's skeleton; the held character is kept at one bone of the enemy, HOLD_BONE.
 
+   How the games differ: File 2 fixes the bone as number 20 and adds a sound.
+
    Games: Both games.
-   Versions: Japanese. File 2 fixes the bone as number 20 and adds a sound. */
+   Versions: Japanese. */
 
 #include "grabbed.h"
 #include "held_at_bone.h"
@@ -32,8 +34,10 @@
         8, 9     lie down for good, then die
         0xFF     finished: stand again
 
+   How the games differ: File 2 plays the character's sound 24 at each hurt, and sets one movement flag fewer.
+
    Games: Both games.
-   Versions: Japanese. File 2 plays the character's sound 24 at each hurt, and sets one movement flag fewer. */
+   Versions: Japanese. */
 void Char_HeldAtBone(DrawObjFull *o) {
     Vec3 to; /* where the enemy's grip is */
     Vec3 dir; /* the way from the character to the enemy */
@@ -42,7 +46,8 @@ void Char_HeldAtBone(DrawObjFull *o) {
     f32 near; /* how far from the enemy it is, as a share of 150 units (0 to 1) */
     u8 step = o->act[2]; /* the piece this frame began at, to see whether it changes */
 
-    /* For this frame: its animation moves it unscaled (flag 8); File 1 also makes it impossible to hit (flag 4). */
+    /* For this frame: it moves as far as its animation does (flag 8); File 1 also makes it impossible to hit (flag
+       4). */
     o->moveFlags |= VER(0xC, 8);
     o->noHitTimer = NO_HIT_FOREVER;
     /* If it was just told to change its animation, the hold is over: stand again. */

@@ -201,6 +201,6 @@ Built into NETHTTP.BIN, NETDNAS.BIN, the disc check installer (File 2). A file w
 | [time_mi_import_scan.c](time_mi_import_scan.c) | Both games |  |
 | [time_mi_loffset.c](time_mi_loffset.c) | Both games | `time_mi_loffset` |
 | [time_mi_offset.c](time_mi_offset.c) | Both games | `time_mi_offset` |
-| [time_mi_time.c](time_mi_time.c) | Both games |  |
+| [time_mi_time.c](time_mi_time.c) | Both games | `time_mi_time` |
 
 Made by `tools/signs.py`.

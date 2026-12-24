@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > adx > adxhst_f2.c */
 /* CRI ADX on the PS2: calls passed on to the host PC file system.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxhst.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define ADXPS2_IsExistFcacheHost func_00131138
 #include "cri/htci.h"

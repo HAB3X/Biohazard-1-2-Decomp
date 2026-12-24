@@ -4,6 +4,7 @@
    when there is one. From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission):
    src/cri/mpvhook.c. The table's pointers are named after the m2vapi_ entry each one holds; the #defines map the
    donor's pointer names to them.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #ifdef VERSION_F2   /* File 2 keeps its earlier name for this one: m2vlib calls it by it */

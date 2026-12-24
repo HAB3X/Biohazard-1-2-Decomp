@@ -91,7 +91,7 @@ void Dog_Setup(Thing *t) {
     t->postureQuat = *D_0023ACA0[0];
     t->quat = t->postureQuat;
     t->prevQuat = t->quat;
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->collMask = 0x20FFFF;
     t->collMask2 = 0;
     t->unk551 = 4;

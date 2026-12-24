@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define D_0048B238 D_002122B8
@@ -60,7 +61,7 @@ const char D_00223560[] = "libdbc: SifDmaAddr %08x\n";
 
 /* Starts the layer under the controller library. The game calls it once at start-up. Out: 1 when started (or already
    started), 0 on failure.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in libdbc_2_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcInit
 int sceDbcInit(void)  {

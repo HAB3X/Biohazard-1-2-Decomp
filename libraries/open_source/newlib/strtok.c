@@ -4,6 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define _impure_ptr D_001EBD70
 #define strtok_r func_0010C558
@@ -21,7 +22,7 @@
 /* Splits a text into pieces at any of the given separator characters, one piece for each call (the C library's
    strtok). In: `s`, the text on the first call and 0 on later calls; `delim`, the separators. Out: the next piece, or
    0 when there are no more.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in libc_11_f2.c.
    Versions: Japanese. */
 // src: ICO sce/libc/string/strtok.c strtok
 int strtok(int s, int sep) {

@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > adx > adx_xpnd_1_f2.c */
 /* CRI ADX expander (ADXPD): ending the library.
-   From fzero-gx-decomp (CC0): src/dol/adx/adx_xpnd.c. */
+   From fzero-gx-decomp (CC0): src/dol/adx/adx_xpnd.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define ADXPD_Finish func_00134A78
 
 typedef struct AdxXpndParams {

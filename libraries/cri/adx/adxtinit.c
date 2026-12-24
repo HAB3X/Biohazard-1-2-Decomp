@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxtinit.c */
 /* CRI ADX player: error functions, the vertical sync and the header of movie sound.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxtinit.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 #include "cri/string_2.h"

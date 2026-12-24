@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "cri/common_11.h"
@@ -78,8 +79,9 @@ const char D_0021BAB8[] = "E2122501:AFS file has 128MB or more of inside file.(A
    is.
    In: `ptid`, the archive's number. Out: the loading's state: reading, finished or failed; an error for a number that
    is not the archive being loaded.
-   match: it builds to the same bytes only in a file that defines adxf_CloseLdptnwHn above it (as here), and with -g2
-   on line 1 (without it one load of adxf_ptinfo assembles differently).
+   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. it builds to the same bytes only in a file that defines adxf_CloseLdptnwHn above it (as here), and
+   with -g2 on line 1 (without it one load of adxf_ptinfo assembles differently).
    Games: Both games.
    Versions: Japanese. */
 // src: DECOMPME 6aCmv.c ADXF_GetPtStatEx (decomp.me/scratch/6aCmv)

@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_genexp.c). The exponent programs of the word
    method: BN_gen_exp_bits serializes an exponent into a header [lenHi, lenLo, windowBits, tableSize] and the windows of
    BN_gen_exp_string. The public exponents 3, 17 and 65537 use precomputed tables.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define g_exp_tab_e17 D_0071B470
@@ -22,6 +23,11 @@ extern const unsigned char g_exp_tab_e17[12];
 extern const unsigned char g_exp_tab_e65537[12];
 
 /* match: 64-bit words */
+/* Turns a power (the exponent of the power sum) into a short program of "square" and "multiply" steps for the fast
+   method to follow. The three powers RSA keys nearly always use (3, 17 and 65,537) have ready-made programs. Out:
+   the program's length in bytes; 0 for an empty power.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_genexp.c BN_gen_exp_bits
 int BN_gen_exp_bits(e, out, flags, ctx)
 BIGNUM *e;
@@ -96,6 +102,10 @@ BN_CTX *ctx;
 
 extern const unsigned char *g_gen_exp_mode_tab[7];
 
+/* Writes the square-and-multiply program for a power: the power's bits are read in groups, and each group becomes a
+   count of squarings and a table entry to multiply by. Out: the program's length.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_genexp.c BN_gen_exp_string
 int BN_gen_exp_string(buf, e, mode)
 unsigned char *buf;

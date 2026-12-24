@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxstm_scan3.c */
 /* CRI ADX file streams (ADXSTM): taking a handle on an open file, and the server step of a stream.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxstm.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 #include "cri/svm.h"
@@ -58,7 +59,7 @@ void ADXSTMF_SetupHandleMember(AdxStmObj *stm, CvFsHandle *fd, int fofst, int fs
 
 /* Takes a free file reader of the ordinary kind and sets it up. In: `fd`, an open file, or 0; `fofst`, `fsize`, the
    stretch; `sj`, the pipe. Out: the reader, or 0 when none is free.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in adxstm_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTMF_CreateCvfs
 AdxStmObj *ADXSTMF_CreateCvfs(CvFsHandle *fd, int fofst, int fsize, SfdSj *sj) {

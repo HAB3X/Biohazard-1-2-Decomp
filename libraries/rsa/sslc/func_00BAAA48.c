@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    add_cert_dir: splits a ':'-separated list into the lookup's search directories.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAAA48.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -34,8 +35,8 @@ extern unsigned int strlen_call(const char *);
 /* @bug: an empty entry (leading, doubled or trailing ':') hits `continue` without advancing, and the next pass
    computes a length of -1, which strncpy gets as a huge count. The duplicate test's `continue` only advances its own
    loop, so duplicates are added too. Both are in SSLeay.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAAA48.c func_00BAAA48
 int add_cert_dir(BY_DIR *ctx, char *dir, int type) {
     int j;

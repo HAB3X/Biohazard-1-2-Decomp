@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxenc_0_ADXKEY_GetDefKey.c */
 /* CRI ADX keys (SKG): the default key.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 #define ADXKEY_GenerateKey SKG_GenerateKey
 #define ADXKEY_GetDefKey derive_default_adxb_key_triple_from_six_owned_cri_mw_bytes
 #define ADXKEY_Init increment_adxb_key_module_reference_word_without_setup

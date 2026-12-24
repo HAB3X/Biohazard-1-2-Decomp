@@ -1,12 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > func_00BECE80_f2.c */
 /* insdnas: adds a made info to a key's cache under its info type. File 2's insdnas copy of netdnas's code.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 
 /* likely: B_InfoCacheAddInfo (high; the same C as netdnas's B_InfoCacheAddInfo builds these bytes; that copy has
    the name) */
+/* Adds one setting to a store, under the descriptor it belongs to. Out: 0, or an error when memory runs out.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BECE80.c func_00BECE80
 s32 func_006BC940(BsafeInfoCache *cache, const void *key, void *value) {
     s32 status =

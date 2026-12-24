@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_ciph.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_ciph.c).
    Cipher queries: ordering by identifier, name, validity and effective key bits.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* ssl/ssl_ciph.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -68,8 +69,8 @@
 #undef ERR_file_name
 
 /* SSL-C: three stacks, not two (sk_new(NULL) and two comparators)
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c cmp_by_id
 int cmp_by_num(a, b)
 SSL_CIPHER **a, **b;
@@ -108,8 +109,8 @@ SSL_CIPHER *c;
 }
 
 /* number of bits for symetric cipher
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c SSL_CIPHER_get_bits
 int SSL_CIPHER_get_bits(c, alg_bits)
 SSL_CIPHER *c;

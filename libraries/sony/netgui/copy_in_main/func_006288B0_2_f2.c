@@ -2,7 +2,9 @@
 /* FILE 2 ONLY | libraries > sony > netgui > copy in main > func_006288B0_2_f2.c */
 /* Scene data: freeing the models and motions.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission):
-   src/overlays/memorycard/func_006288B0.c. */
+   src/overlays/memorycard/func_006288B0.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 void TexCache_FreeAll(void);
 void release_cached_models(void);

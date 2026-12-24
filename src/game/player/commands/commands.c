@@ -174,7 +174,7 @@ void initialize_actor_zero_health_flags(DrawObjFull *o) {
     Char_SaveStart(o); /* remember where it stands as this begins */
     Char_StartMotion(o, 0x2050, 0.0f, 0.0f); /* the standing animation, blended in over 0 frames */
     Actor_SetTrackRestartMarks((Thing *)o); /* mark every animation layer to start over */
-    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
 }
 
 /* Puts the actor back at its saved position and facing, clears its tilt and its motion vector.
@@ -202,7 +202,7 @@ void set_actor_action_one_secondary_0(DrawObjFull *o) {
     o->act[2] = 0;
     o->act[3] = 0;
     Char_SaveStart(o); /* remember where it stands as this begins */
-    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
 }
 
 /* Puts the actor in action 1, substate 0, sets two flags and sends its state to the other players.
@@ -215,7 +215,7 @@ void set_actor_action_one_snapshot(DrawObjFull *o) {
     Char_SaveStart(o); /* remember where it stands as this begins */
     o->status |= 0x200000;
     o->unkBD0 = 1;
-    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
 }
 
 /* Returns 0.

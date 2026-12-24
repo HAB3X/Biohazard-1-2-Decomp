@@ -4,7 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 extern void my_open(void);
 extern void my_read(void);
 extern void my_close(void);
@@ -14,8 +16,8 @@ extern char D_006B8640[];
 
 /* Starts the job that lets the network settings driver read memory cards through the main processor, giving it the
    open, read and close steps above. In: `arg`, the job's priority. Out: the job's number, or a negative number.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_002BCA88.c sceNetcnfifCreateMc2Thread
 int sceNetcnfifCreateMc2Thread(int arg) {
  struct {int v; void (*a)(void),(*b)(void),(*c)(void);} callbacks;

@@ -33,8 +33,10 @@ void RegisLicker_ResumeAfterHit(Thing *o);
         400, the aimed slash (step 0); further, idle
         otherwise: turn to face the target (action 1, step 1)
 
+   How the games differ: the "cannot be attacked" flags are 0x02000000 in File 1 and 0x8DC8 in File 2.
+
    Games: Both games.
-   Versions: Japanese. The "cannot be attacked" flags are 0x02000000 in File 1 and 0x8DC8 in File 2. */
+   Versions: Japanese. */
 void RegisLicker_ChooseNextAction(Thing *t) {
     DrawObjFull *target = t->target;
 

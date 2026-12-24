@@ -4,7 +4,8 @@
    EVP_DecodeUpdate: base64 decoding by lines; returns 1 to continue, 0 at the end of the data and -1 on bad input or
    a line of 80 characters or more.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB2E68.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/ssleay_091b_types.h"
 

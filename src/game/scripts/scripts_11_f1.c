@@ -546,7 +546,7 @@ void func_006D3510(Thing *t) {
 
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->parts[33] |= 1;
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     D_0023C024 = v->held;
     switch (t->act[2]) {
     case 0:

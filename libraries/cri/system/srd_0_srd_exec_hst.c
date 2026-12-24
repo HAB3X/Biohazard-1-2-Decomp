@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > system > srd_0_srd_exec_hst.c */
 /* CRI sector reader (SRD): a read from the host PC.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/srd.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define SVM_LockDev SVM_LockRsc
 #define SVM_UnlockDev SVM_UnlockRsc
@@ -34,7 +35,7 @@ extern volatile int srd_debug_rded_cnt;
 void srd_wait_hst(SrdObj *srd);
 
 /* Does one round of work on a read from a file on the developer's computer. In: `srd`, the request record.
-   Games: Both games.
+   Games: Both games; File 1 also has its own copy in srd_exec_hst_f1.c.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c srd_exec_hst
 void srd_exec_hst(SrdObj *srd) {

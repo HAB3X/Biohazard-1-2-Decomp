@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp), the PS2 side of its I/O: a thread per connection does the socket
    calls while the caller waits on a semaphore, with a kernel alarm for the timeout. open-bn's Linux build does
    this with threads and signals, so these are written from the original code.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/scehttp_2.h"
 
@@ -28,8 +29,8 @@ int sceHTTPLibLaunchThreads(struct sceHTTPClient *conn, int stack, int prio);
 /* Stops a web connection's helper jobs and starts fresh ones, as needed when their size or priority is changed. Only
    allowed while no request is under way. In: `conn`. Out: the result of starting them, or -1 when a request is
    running.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int sceHTTPLibRestartThreads(struct sceHTTPClient *conn) {
     if (conn->request_busy != 0) {
         HTTP_SET_ERROR(conn, -1013);
@@ -41,8 +42,8 @@ int sceHTTPLibRestartThreads(struct sceHTTPClient *conn) {
 
 /* Cancels a web request. The lobby calls it when the player backs out while a page is loading. In: `conn`, the
    connection. Out: 0.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int sceHTTPAbort(struct sceHTTPClient *conn) {
     /* Already cancelled: nothing more to do. */
     if (conn->abort_flag != 0) {
@@ -63,8 +64,8 @@ int sceHTTPAbort(struct sceHTTPClient *conn) {
 /* Closes a web connection: the secure layer, the network connection, and the jobs of the last request and the last
    open. In: `conn`. Out: 0, or -1 when no connection was given or a request is still running.
    @bug: with a null conn, the error is stored through it.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int sceHTTPClose(struct sceHTTPClient *conn) {
     if (conn == 0) {
         HTTP_SET_ERROR(conn, -1004);

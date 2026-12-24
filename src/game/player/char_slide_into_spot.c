@@ -34,8 +34,10 @@
         2, 3, 4   ease onto that place and heading over 20 frames of game time. At frame 130: piece 2 goes to
                   action 1, step 0xC1; piece 3 to step 0xBF; piece 4 to step 0xC0 (3 and 4 tell the other players)
 
+   How the games differ: File 2 blends into the animation by character type, and has its own copy of two pi.
+
    Games: Both games.
-   Versions: Japanese. File 2 blends into the animation by character type, and has its own copy of two pi. */
+   Versions: Japanese. */
 void Char_SlideIntoSpotThenEndAction(DrawObjFull *o) {
     f32 w[3];
     f32 v[3];
@@ -89,7 +91,7 @@ void Char_SlideIntoSpotThenEndAction(DrawObjFull *o) {
         break;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, VER(10.0f, *((u8 *)o + 0xBB2) == 2 ? -16.0f : -8.0f), (MotRef *)D_006D5950);
         *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
@@ -144,7 +146,7 @@ void Char_SlideIntoSpotThenEndAction(DrawObjFull *o) {
             o->act[2] = 0;
             o->act[3] = 0;
             Char_SaveStart(o); /* remember where it stands as this begins */
-            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
             break;
         }
         Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
@@ -169,7 +171,7 @@ void Char_SlideIntoSpotThenEndAction(DrawObjFull *o) {
             o->act[2] = 0;
             o->act[3] = 0;
             Char_SaveStart(o); /* remember where it stands as this begins */
-            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
             break;
         }
         Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */

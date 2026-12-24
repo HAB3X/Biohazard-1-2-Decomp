@@ -5,9 +5,11 @@
    The game calls the step's function once a frame. Angles are whole numbers, 65536 to a full turn; "yaw" is the
    direction something faces, seen from above.
 
+   How the games differ: the step that follows the turn has a different number in each game (0x11 in File 1, 0xE in File
+   2).
+
    Games: Both games.
-   Versions: Japanese. The step that follows the turn has a different number in each game (0x11 in File 1, 0xE in File
-   2). */
+   Versions: Japanese. */
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 
 #include "licker.h"
@@ -23,8 +25,10 @@
         1           turn a fixed amount each frame until the count runs out, then go on to the climbing step
         0xA, 0xB    the Licker was resting on a wall or ceiling: leave that pose first
 
+   How the games differ: the climbing step is step 0x11 in File 1 and 0xE in File 2.
+
    Games: Both games.
-   Versions: Japanese. The climbing step is step 0x11 in File 1 and 0xE in File 2. */
+   Versions: Japanese. */
 // src: BEHAVIOUR (wall-alignment turn)
 void Licker_TurnToSurface(Thing *t) {
     /* the same Licker, seen through a list of the fields these reactions use */

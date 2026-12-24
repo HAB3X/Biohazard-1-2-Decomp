@@ -2,8 +2,10 @@
 /* Camera numbers: where the eye sits from the point it looks at when the camera shows an item or a door (the second set
    is for a player in danger), and the up-and-down shake used by Task_StepCamHeightCurve.
 
+   How the games differ: File 2 uses other offsets.
+
    Games: Both games.
-   Versions: Japanese. File 2 uses other offsets. */
+   Versions: Japanese. */
 #include "cam_height_step.h"
 #include "ver.h"
 

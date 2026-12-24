@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 ONLY | libraries > cri > adx > adxt_scan3_f1.c */
 /* CRI ADX player: silence.
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 #include "cri/string_2.h"

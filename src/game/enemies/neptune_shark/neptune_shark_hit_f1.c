@@ -27,7 +27,6 @@ extern void *D_0023BFA8; /* who hit it */
 void Enemy_RunHitReaction(Thing *t, s32 a);
 void Player_CountHit(void *o);
 u16 return_cached_target_bearing_relative(Thing *t, void *o);
-void start_motion_and_activate_banks(Thing *t, s32 motion, s32 a, s32 b, f32 start);
 s32 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 
 /* Puts the hidden shark where its leap starts.
@@ -208,7 +207,7 @@ void Neptune_SendActionOnline(Thing *t) {
    Versions: Japanese. */
 void Neptune_DieAndFloat(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     switch (t->act[2]) {
     /* Piece 0 (killed on this machine): the usual reaction to a hit, and one more kill counted for the target. */
     case 0:

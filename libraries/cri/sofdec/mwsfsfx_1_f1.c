@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 
 #define SFX_MakeTblZ16 SFX_MakeTblZ32
@@ -23,6 +24,10 @@ extern char D_00221C18[];
 // src: DW4 src/cri/mwsfsfx.c MWSFD_MakeTblZ16
 void MWSFD_MakeTblZ16(MwsfdPly *ply, MwsfdFrm *frm) __asm__("MWSFD_MakeTblZ32");
 
+/* Builds the table that turns a depth movie's values into 16-bit screen depth, from one decoded picture. An invalid
+   player, or a picture record with no picture in it, is reported as an error.
+   Games: File 1 only.
+   Versions: Japanese. */
 void MWSFD_MakeTblZ16(MwsfdPly *ply, MwsfdFrm *frm)  {
     SfxFrame prm;
     void *sfx;

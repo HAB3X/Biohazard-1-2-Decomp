@@ -4,7 +4,8 @@
    methods over the X509 functions and the private keys, filled by SSLCERT_normal_setup through SSLCERT_set_field, and
    the trampolines that call them. A trampoline with an empty slot reports ERR_put_error(26, function, 14) and returns 0
    unless noted.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define sslcert_methods D_00720430
@@ -76,15 +77,18 @@ typedef struct SSLCERT_METHOD_TABLE {
 
 extern SSLCERT_METHOD_TABLE sslcert_methods;
 
-/* Clears the table (SSLCERT_normal_setup).
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Clears the table of installed certificate readers.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/cert.c sslcert_set_clear
 void sslcert_set_clear() {
     memset(&sslcert_methods, 0, sizeof(sslcert_methods));
     return;
 }
 
+/* Sets one of the certificate part's numbered switches. Out: 1, or 0 for an unknown switch.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_set_flag
 int SSLCERT_set_flag(which, value)
 int which;
@@ -105,6 +109,9 @@ int value;
     return ret;
 }
 
+/* Gives one of the certificate part's numbered switches; -1 for an unknown one.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_get_flag
 int SSLCERT_get_flag(which)
 int which;
@@ -123,6 +130,10 @@ int which;
     return ret;
 }
 
+/* Gives the label of one part of a name in a certificate (which kind of part it is, such as country or
+   organisation), in its packed form.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_NAME_ENTRY_get_oid_info
 int SSLCERT_NAME_ENTRY_get_oid_info(entry, oid_type, oid_data, oid_len)
 X509_NAME_ENTRY *entry;
@@ -133,6 +144,9 @@ int *oid_len;
     return SSLCERT_NAME_ENTRY_get_info(entry, oid_type, oid_data, oid_len, 0, 0, 0);
 }
 
+/* Gives the value of one part of a name in a certificate (the text itself, such as "JP").
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_NAME_ENTRY_get_data_info
 int SSLCERT_NAME_ENTRY_get_data_info(entry, val_type, val_data, val_len)
 X509_NAME_ENTRY *entry;

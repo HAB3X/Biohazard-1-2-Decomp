@@ -2,7 +2,9 @@
 /* FILE 2 ONLY | libraries > sony > libdma > func_00102678_3_f2.c */
 /* Sony's device library (libdev): letting VU0 go on.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission):
-   src/sdk/libdma/func_00102678.c. */
+   src/sdk/libdma/func_00102678.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define Vu0_GetStat classify_VU0_status
 #define Vu0_Start vcallmsr_at_address
 #define Vu0_GetPc read_low16_VU_control_vi26

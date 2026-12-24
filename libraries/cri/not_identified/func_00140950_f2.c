@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > not identified > func_00140950_f2.c */
 /* CRI stream joints on the IOP: resetting one.
-   From a matched decomp.me scratch (decomp.me/scratch/vScwn). */
+   From a matched decomp.me scratch (decomp.me/scratch/vScwn).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define NULL	((void *)0)
 
 typedef signed int Sint32;

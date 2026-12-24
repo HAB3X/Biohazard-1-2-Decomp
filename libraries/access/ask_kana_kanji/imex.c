@@ -6,7 +6,8 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
 #define cur_len D_0023C120          /* the chosen clause's length */
@@ -64,8 +65,8 @@ int into_editing();
    opens the candidate list on the first clause. In: `a`: a[0] the kana to add, or 0; a[1], a[2] where to put the first
    clause's text and the text after it. Out: how many candidates the first clause has; 0 when nothing is typed; -1 when
    the dictionary is not open or the text does not fit.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00249540
 int api_henkan(int *a) {
     u8 *in;
@@ -105,8 +106,8 @@ int api_henkan(int *a) {
 
 /* Copies out the two texts the game shows during conversion: the clause being worked on, and everything after it. In:
    `a`, `b`, where to put them.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00249630
 void get_kouhostr(u8 *a, u8 *b) {
     strcpy(a, select_subtostr(cur_pos, cur_len));
@@ -116,8 +117,8 @@ void get_kouhostr(u8 *a, u8 *b) {
 /* Requests 20 and 21: move to the previous or the next candidate of the clause being worked on, going round at either
    end, and copy out the texts. In: `a`: a[0], a[1] where to put the clause's text and the text after it. Out: the
    chosen candidate's number within its group, counted from 1; 0 when no conversion is in progress.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002496A0
 int api_movekh(int *a) {
     u8 *clause;
@@ -162,8 +163,8 @@ int api_movekh(int *a) {
 /* Requests 22 and 23: show the previous or the next group of candidates, and copy out the texts. In: `a`: a[0], a[1]
    where to put the texts. Out: how many candidates the group has; 0 when there is no group that way or no conversion
    in progress.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00249800
 int api_moveblk(int *a) {
     int fail;
@@ -197,8 +198,8 @@ int api_moveblk(int *a) {
 
 /* Request: accept the whole conversion as it stands. The engine learns from the choices, hands back the finished text,
    and empties the typing line. In: `a`: a[0] where to put the text. Out: 0, or -1 when no conversion is in progress.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002498D0
 int api_allfix(int *a) {
     u8 *out;
@@ -218,8 +219,8 @@ int api_allfix(int *a) {
    candidate's number in the group shown (from 1); a[1] where to put the accepted text; a[2], a[3] where to put the
    next clause's text and the text after it; a[4] where to put how many candidates the next clause has. Out: how many
    typed columns the accepted clause covered; 0 for a number out of range; -1 when no conversion is in progress.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00249940
 int api_select(int *a) {
     u8 *clause;
@@ -261,10 +262,11 @@ int api_select(int *a) {
     return bytes;
 }
 
-/* Request: open the dictionary and get ready for typing. Out: 0; 1 when the dictionary file cannot be opened; -1 when
-   the engine has not been set up.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Request: open the dictionary and get ready for typing. Out: 0 (also after most failures to open or read the
+   dictionary); 1 for one failure only, the dictionary file not being found (-7 from dic_open); -1 when the engine has
+   not been started.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00249A90
 int api_dicopen(void) {
     if (lock_mode == 0) {
@@ -279,8 +281,8 @@ int api_dicopen(void) {
 }
 
 /* Request: throw away what is typed and close the dictionary. Out: 0, or -1 when the engine has not been set up.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00249B00
 int api_dicclose(void) {
     if (lock_mode == 0) {

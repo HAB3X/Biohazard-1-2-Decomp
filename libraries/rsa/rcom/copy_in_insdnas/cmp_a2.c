@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > cmp_a2.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_a2.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_a2.c
@@ -13,8 +14,8 @@
 #include "rcom/cmp.h"
 #include "rcom/bsafe.h"
 
-/* Big-endian octet string to CMPInt: reads the buffer from its last byte, one word per 8 bytes,
- * then the partial top word, and trims the zero top words. 0x102: empty input.
+/* Reads a number stored as bytes, highest byte first (the way keys are stored), into a big number. Out: 0; 0x102 for
+   no bytes; an error when memory runs out.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_OctetStringToCMPInt(const unsigned char *buf, unsigned int len, CMPInt *x)
@@ -61,8 +62,8 @@ int CMP_OctetStringToCMPInt(const unsigned char *buf, unsigned int len, CMPInt *
     return 0;
 }
 
-/* As CMP_CMPIntToOctetString with a fixed length: a shorter integer is padded with leading zeros.
- * 0x10C when the buffer or fixedLen is too small.
+/* Writes a big number out as bytes, highest first, to an exact length: a shorter number gets zeros in front. Out: 0;
+   0x10C when it does not fit.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_CMPIntToFixedLenOctetStr(CMPInt *x, unsigned int fixedLen,
@@ -89,10 +90,8 @@ int CMP_CMPIntToFixedLenOctetStr(CMPInt *x, unsigned int fixedLen,
     return CMP_CMPIntToOctetString(x, cap, outLen, buf);
 }
 
-/* Big-endian serialization of the whole integer without the leading zero bytes of the top word.
- * 0x105: buffer too small; 0x104: zero top word with length > 1 (not normalized).
- * NON_EQUIVALENT: this version takes words of 4 bytes, but a CMPInt's words have 8. It is not linked; the overlay's
- * own function (0x006BDC30) reads 8-byte words.
+/* Writes a big number out as bytes, highest first, with no zero bytes in front. Out: 0; 0x105 when the memory is too
+   small; 0x104 for a number that is not in proper form.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_CMPIntToOctetString(CMPInt *x, unsigned int cap, int *outLen,
@@ -143,7 +142,7 @@ int CMP_CMPIntToOctetString(CMPInt *x, unsigned int cap, int *outLen,
     return 0;
 }
 
-/* Sets x to one word (length 1, growing to at least 2 words when empty).
+/* Sets a big number to one 64-bit value. Out: 0, or an error when memory runs out.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_CMPWordToCMPInt(unsigned long word, CMPInt *x)
@@ -158,7 +157,7 @@ int CMP_CMPWordToCMPInt(unsigned long word, CMPInt *x)
     return 0;
 }
 
-/* Sets x = 2^bits, growing and clearing as needed. 0x104 for bits < 0.
+/* Sets a big number to 2 to a given power. Out: 0; 0x104 for a negative power; an error when memory runs out.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_PowerOfTwo(int bits, CMPInt *out)

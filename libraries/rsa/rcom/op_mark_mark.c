@@ -2,16 +2,15 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > op_mark_mark.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0 (op_mark.c).
    op_mark: the coder's labels and its moves through the BER item tree.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/rcom-1.1.0/op_ctx.h"
 
-/*
- * Modes 0-3 record or jump to labels (mode 1/2 also choose whether the next
- * item goes under or after the current one); modes 8-10 move up to `op2` links
- * from the current item and store in register `op1` how many were taken.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* The script step "mark and move": remembers or returns to a place in the tree of items, chooses whether the next
+   new item goes under or after the present one, or moves along the tree by a number of links. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/rcom/op_mark.c op_mark
 int op_mark(OpCtx *ctx, int mode, unsigned int op1, unsigned int op2, unsigned int op3) {
     int imm;

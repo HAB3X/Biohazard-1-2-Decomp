@@ -32,13 +32,15 @@
 
    The pieces, by the number in act[2]:
         0  start the tongue animation (5); aim at one bone of the target; work out how long the tongue must stretch
-           (up to 300 units); its tongue can catch now (hit record 0x3F)
+           (up to 300 units); its tongue can catch now (sound 0x3F plays)
         1  play it. Caught someone it can take: step 2 (the pull). The animation ended first: choose the next
            action. Each frame the head bone is turned at the aim point and the tongue bone is stretched: out until
            frame 36, then back
 
+   How the games differ: File 2's copy is RegisLicker_TongueSnareF2.
+
    Games: File 1 only.
-   Versions: Japanese. File 2's copy is RegisLicker_TongueSnareF2. */
+   Versions: Japanese. */
 void RegisLicker_TongueSnare(Thing *t) {
     RegisVec3 baseAxis = D_006D64F0;
     f32 dir[3];
@@ -123,8 +125,10 @@ void RegisLicker_TongueSnare(Thing *t) {
         2  the tongue shrinks back as the letting-go animation plays; then choose the next action, or die if it has
            no health left
 
+   In room 0x23 of scenario 2 the licker also turns toward heading 0 while it holds.
+
    Games: File 1 only.
-   Versions: Japanese. In room 0x23 of scenario 2 the licker also turns toward heading 0 while it holds. */
+   Versions: Japanese. */
 void RegisLicker_PullHeldVictim(Thing *t) {
     Thing *target = t->target;
     s16 diff;

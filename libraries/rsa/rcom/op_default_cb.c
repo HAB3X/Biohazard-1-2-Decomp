@@ -2,18 +2,19 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > op_default_cb.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (op_default_cb.c). OP_default_callback: the callback
    OP_decode and OP_encode install, which moves values between the current BER item and an R_EITEMS list.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/bsafe.h"
 #include "nethttp/rcom-1.1.0/op_ctx.h"
 #include "rcom/r_eitem.h"
 #include "rcom/r_eitems.h"
 
-/* Installed by OP_decode and OP_encode with OP_CTX_set_function and called by OP_CTX_run with
- * (ctx, items, out, code, key1, key2). code < 32 is an ASN.1 tag; then '@' (0x40) exists, 'A' copy
- * with type, 'B' add from the current item, 'C' add an integer, 'D' extract the value.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* The function OP_decode and OP_encode install for the "call" step. It moves values between the script and the
+   caller's list of named values: checking one exists, copying one in, or adding one from the present item. Out: 0,
+   or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/op_default_cb.c OP_default_callback
 int OP_default_callback(OpCtx *ctx, void *items, long *out, long code, long key1, long key2) {
     void *eitems;

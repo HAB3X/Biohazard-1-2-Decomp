@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define Math_CosKernel __kernel_cosf
@@ -23,7 +24,7 @@ float Libc_Sinf(float x) __asm__("sinf");
 
 /* Works out the sine of an angle in radians (the C library's sinf). The game uses it wherever something turns or
    swings. In: `x`. Out: the sine.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in Libc_Sinf_f2.c.
    Versions: Japanese. */
 float Libc_Sinf(float x)  {
     float y[2];
@@ -50,7 +51,7 @@ int Math_Acos(float f12) __asm__("log");
 
 /* Works out the arc cosine, the angle whose cosine is the given number (the C library's acosf). It passes the number
    on to the worker.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in Libc_Sinf_f2.c.
    Versions: Japanese. */
 int Math_Acos(float f12)  {
     return Math_AcosKernel(f12);
@@ -63,7 +64,7 @@ int Libc_Asinf(float f12) __asm__("sqrt");
 
 /* Works out a square root in double precision, by passing the number on to the worker. The name says arc sine, but the
    worker's code is newlib's square root (__ieee754_sqrt), so this is the C library's sqrt.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in Libc_Sinf_f2.c.
    Versions: Japanese. */
 int Libc_Asinf(float f12)  {
     return Math_AsinfImpl(f12);

@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > not identified > obj_00178850.gcc.c */
 /* CRI Sofdec player (MWSFD): the flow limit of seamless playback, and the size of the sound stream's work area.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_00178850.gcc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define func_0015AB90 LSC_SetFlowLimit
 #define func_00178B48 MWSFLSC_SetFlowLimit

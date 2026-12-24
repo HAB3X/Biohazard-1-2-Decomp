@@ -2,7 +2,9 @@
 /* BOTH GAMES | libraries > sony > libvu0 > devvu1.c */
 /* Sony's device library (libdev): reading VU0's data memory.
    From Crash Bandicoot: The Wrath of Cortex's decomp (denzi-gh/crashwoc-decomp-ps2, GPL-3.0, used with the owner's
-   permission; its licence is in LICENSE beside this file): src/sdk/sce/devvu1.c. */
+   permission; its licence is in LICENSE beside this file): src/sdk/sce/devvu1.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 
 #define sceVu0MemReadQ func_001023C0
 

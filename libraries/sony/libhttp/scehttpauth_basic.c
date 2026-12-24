@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpauth_basic.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpauth.c).
    sceHTTPSetBasicAuth: adds a Basic Authorization or Proxy-Authorization header.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <stdio.h>
 #include <string.h>
@@ -22,8 +22,8 @@ const char D_0071A758[] = "Authorization";
 /* Adds a "basic" login to a request: the user name and password joined by a colon and written in base64, in an
    Authorization header. In: `conn`; `user`, `pass`; `proxy`, non-zero when the login is for a proxy and not the
    server. Out: 0, or -1 when the name holds a colon or memory ran out.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpauth.c sceHTTPSetBasicAuth
 #line 20
 

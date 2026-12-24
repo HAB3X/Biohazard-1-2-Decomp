@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adx_fcch_2.c */
 /* Source: decompiled for this project from the game's code; no donor.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 /* CRI: SJERR_CallErr passes both arguments on to SVM. */
 

@@ -860,7 +860,7 @@ s32 Char_HandleJointRequest(DrawObjFull *o) {
         case 2:
             o->status &= ~VER(0x80000, 0x8000000);
             Char_StartAction(o, 1, 0);
-            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
             o->motionKind = 0; /* what others see it doing: nothing special */
             o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
             Char_StartActionSub(o, 1, 0, 1);
@@ -870,13 +870,13 @@ s32 Char_HandleJointRequest(DrawObjFull *o) {
         case 3:
             if (o->motionKind == 0x16) {
                 Char_StartActionSub(o, 1, 0xA1, 2);
-                Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
             }
             break;
         case 4:
             if (o->motionKind == 0x16 && o->act[1] != 0xA2) {
                 Char_StartAction(o, 1, 0xA2);
-                Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
             }
             break;
         default:
@@ -1411,7 +1411,7 @@ s32 Char_CheckActionButton(DrawObjFull *o) {
             Char_StartAction(o, 1, 0x36);
             o->act[3] = o->actionAskedArg;
             clear_answer_and_send_item_message(o, 5, o->unkCB0);
-            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
             break;
         case 2:
             if (is_session_submode_1_or_2() == 0 &&
@@ -1421,7 +1421,7 @@ s32 Char_CheckActionButton(DrawObjFull *o) {
             Char_StartAction(o, 1, 0x37);
             o->act[3] = o->standHeading >> 8;
             clear_answer_and_send_item_message(o, 6, o->unkCB0);
-            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
             break;
         }
         return 1;

@@ -2,14 +2,15 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdrec_scan.c */
 /* CRI Sofdec seeking (SFSEE): the size and the length of a movie played to the end.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdrec.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 int sfsee_GetInSjReadTot(SfdPly *hn);
 int sfsee_UpdateEByteRate(SfdPly *hn);
 
-/* Takes the movie's size and length from playing it to the end, when they are not known, and works out the byte rate
-   again.
+/* Learns a movie's size and length by playing it to the end, when they are not known any other way, and works the
+   data rate out again from them.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c sfsee_ExecFinAnaly

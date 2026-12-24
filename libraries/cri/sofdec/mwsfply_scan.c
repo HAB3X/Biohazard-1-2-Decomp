@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfply_scan.c */
 /* CRI Sofdec player: starting a file, stopping and pausing.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfply.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define mwply_SetFnameAll MWSFPLY_ReqStartFname
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
@@ -11,8 +12,8 @@
 void mw_sfd_start_ex(MwsfdPly *ply);
 void mwply_SetFnameAll(MwsfdPly *ply, char *fname);
 
-/* Stops the player, starts it again on its own input buffer and asks for the file to be read. ofst and nsct go only
-   to two empty functions.
+/* Does the work of starting a file: stops whatever was playing, restarts the player on its own input ring, notes the
+   file name, and asks for the file to be read.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfply.c mwSfdStartFnameSub
@@ -27,7 +28,8 @@ void mwSfdStartFnameSub(MwsfdPly *ply, char *fname, int ofst, int nsct) {
 
 extern char D_00220E20[];
 
-/* Stops the player and its list of files.
+/* Stops a movie, its end-to-end joining and its file queue. The game calls it when a movie ends or the player skips
+   it. An invalid player is reported as an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfply.c mwSfdStop
@@ -47,8 +49,10 @@ extern char D_00220E70[];
 extern char D_00220E98[];
 extern char D_00220EA0[];
 
-/* Pauses the player (sw 1) or lets it go on (0). With the library's "pause bdr" switch on, a movie with sound first
-   puts the decode server to sleep, unless its sound is switched off.
+/* Pauses a movie or lets it carry on. In: `ply`; `sw`, 1 to pause, 0 to carry on. With the "pause at a handover
+   point" setting on, a movie with sound first lets the decoding job come to rest, so picture and sound stop
+   together. The player's file reading is paused too. An invalid player is reported as an error, as is a pause the
+   decoder refuses.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfply.c mwSfdPause

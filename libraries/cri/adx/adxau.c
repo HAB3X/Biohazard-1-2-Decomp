@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxau.c */
 /* CRI ADX decoder: AU files, their header and their samples.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxau.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 #include "cri/string_2.h"
@@ -239,6 +240,7 @@ void ADXB_ExecOneAu16(AdxbObj *adxb) {
 
 /* Does one round of "unpacking" 8-bit AIFF sound: each 8-bit value is widened to 16 bits. Two-channel sound is also
    split into its left and right areas. In: `adxb`, the unpacker.
+   The source tag below names a different function: the donor's function whose code is the same as this one's.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxau.c ADXB_ExecOneAu8

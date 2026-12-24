@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfxa.c */
 /* CRI SFX, alpha part (SFXA): its handles and the alpha values made from brightness.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfxa.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 
@@ -16,7 +17,7 @@ SfxaHn *sfxalp_SearchFreeHn(void);
 void sfxalp_InitHn(SfxaHn *hn);
 void sfxalp_InitLibWork(void);
 
-/* Sets up the alpha part of the library.
+/* Starts the see-through part of the converter library.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxa.c SFXA_Init
@@ -24,14 +25,14 @@ void SFXA_Init(void) {
     sfxalp_InitLibWork();
 }
 
-/* Closes the alpha part of the library: nothing to do.
+/* Would shut the see-through part down; nothing to do.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxa.c SFXA_Finish
 void SFXA_Finish(void) {
 }
 
-/* Takes a free alpha handle, or 0 when there is none.
+/* Takes a free see-through record with its starting settings. Out: the record, or 0 when none is free.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxa.c SFXA_Create
@@ -47,9 +48,10 @@ SfxaHn *SFXA_Create(void) {
     return hn;
 }
 
-/* match: the in-use word is `volatile int used` in the handle (cri/sfx_ob.h): its store keeps an empty
-   delay slot after the test. See sfx.c sfx_SearchFreeHn. */
-/* Frees an alpha handle.
+/* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. the in-use word is `volatile int used` in the handle (cri/sfx_ob.h): its store keeps an empty delay
+   slot after the test. See sfx.c sfx_SearchFreeHn. */
+/* Frees a see-through record.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxa.c SFXA_Destroy
@@ -60,7 +62,7 @@ void SFXA_Destroy(SfxaHn *hn) {
     }
 }
 
-/* Makes the table that gives a pixel its alpha by its brightness, from the handle's settings.
+/* Builds the colour table that makes points see-through by their brightness, from a see-through record's settings.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxa.c SFXA_MakeAlpLumiTbl
@@ -71,7 +73,7 @@ void SFXA_MakeAlpLumiTbl(SfxaHn *hn, int unused, CftEntry *table) {
     hn->changed = 0;
 }
 
-/* Whether the settings have changed since the table was made.
+/* Says whether the brightness settings have changed since the table was built.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxa.c SFXA_IsNeedUpdateLumiTbl
@@ -79,7 +81,7 @@ int SFXA_IsNeedUpdateLumiTbl(SfxaHn *hn) {
     return hn->changed;
 }
 
-/* Sets how alpha follows brightness: the two limits and the mode.
+/* Sets how see-through follows brightness: the two brightness limits and which way round.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxa.c SFXA_SetLumiPrm
@@ -92,7 +94,7 @@ void SFXA_SetLumiPrm(SfxaHn *hn, int lo, int hi, int mode) {
     hn->changed = 1;
 }
 
-/* How alpha follows brightness: the two limits and the mode.
+/* Gives how see-through follows brightness: the two brightness limits and which way round.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxa.c SFXA_GetLumiPrm

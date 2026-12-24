@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > kit_rsapublic_ber.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (kit_rsapublic_ber.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/kit_rsapublic_ber.c
@@ -30,7 +31,8 @@ extern unsigned char kit_rsapublic_ber_OID_rsaAltValue[];
 extern ITEM kit_rsapublic_ber_OID_rsaAlt;
 extern ITEM kit_rsapublic_ber_OID_rsa;
 
-/* Hands out the key info type.
+/* Hands back the descriptor for a key given as an RSA public key in its packed form, as found in a certificate. (A
+   key is put into a key record, or read back from it, by naming one of these forms.) Out: 1.
    Games: File 2 only.
    Versions: Japanese. */
 int KI_RSAPublicBER(void **info)
@@ -39,7 +41,8 @@ int KI_RSAPublicBER(void **info)
     return 1;
 }
 
-/* Takes an RSA public key out of its BER encoding and adds it as a KIT_RSAPublic key.
+/* Stores an RSA public key that arrives packed, as in a certificate: unpacks it and stores it as an ordinary public
+   key. Out: 0, or an error for wrong data.
    Games: File 2 only.
    Versions: Japanese. */
 int KIT_RSAPublicBERAddInfo(void *ctx, ITEM *in)
@@ -67,7 +70,7 @@ int KIT_RSAPublicBERAddInfo(void *ctx, ITEM *in)
     return KIT_RSAPublicAddInfo(ctx, &pub);
 }
 
-/* Encodes the KIT_RSAPublic key in BER; the key object's pool takes over the buffer.
+/* Gives a key record's RSA public key in its packed form; the key record keeps the memory. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int KIT_RSAPublicBERMakeInfo(void **out, void *key)

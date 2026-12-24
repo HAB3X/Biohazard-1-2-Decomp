@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > not identified > obj_00174FF0.gcc.c */
 /* CRI Sofdec player (MWPLY): the end of the supply, the volume and the pan.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/adx/obj_00174FF0.gcc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define func_001750D8 mwPlyChkSupply
 #define func_001753D8 MWSFRNA_SetOutVol

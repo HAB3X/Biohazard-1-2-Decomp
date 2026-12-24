@@ -2,10 +2,14 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > pk_dh_compute_dh_sslc_compute_key.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_dh_compute.c). pk_dh_sslc_compute_key,
    pk_dh_sslc_final and pk_dh_sslc_get.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/rcom-1.1.0/pk_dh_impl.h"
 
+/* Works out the Diffie-Hellman shared secret: the other side's public value raised to this side's secret, remainder
+   taken by the prime. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/pk_dh_compute.c pk_dh_sslc_compute_key
 int pk_dh_sslc_compute_key(PK_CTX *ctxArg, int op, void *outBuf, int *outLenPtr, unsigned int bufCap,
                            unsigned char *peerBytes, int peerLen) {
@@ -77,6 +81,10 @@ done:
 /* Without a modular exponentiation method, info 258 is "-". */
 extern char D_0071D3D8[];
 
+/* Gives a detail of a Diffie-Hellman record: the name of its power-sum method, or the size of its prime. Out: 0, or
+   an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/pk_dh_compute.c pk_dh_sslc_get
 #line 97
 

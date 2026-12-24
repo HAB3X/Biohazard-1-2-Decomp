@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (ber_item.c).
    BER_ITEMS_encode writes a BER item tree as bytes, walking it without recursion; ber_header_write writes one item's
    header.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <string.h>
 #include "rcom/bsafe.h"
@@ -11,12 +12,12 @@
 
 int ber_header_write(unsigned char *buf, BER_ITEM *item);
 
-/* Serializes the tree rooted at root into buf (bufLen bytes) with the walk of
- * BER_ITEMS_recalc_length: each item writes its header, its cached prefix byte and, for a leaf, its
- * contents. *outLen gets the bytes written. 12: the lengths were not recomputed; 2: the buffer is too
- * short.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Writes a tree of packed items out as bytes, walking the tree without calling itself: each item writes its header,
+   then its children or its contents, then moves to its next neighbour or back up to its parent. In: `root`; `buf`,
+   `bufLen`, where to write; `outLen`, set to the bytes written. Out: 0; 2 when the memory is too small; 12 when an
+   item's length has not been worked out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/ber_item.c BER_ITEMS_encode
 int BER_ITEMS_encode(BER_ITEM *root, char *buf, long *outLen, long bufLen) {
     BER_ITEM *cur;
@@ -80,13 +81,12 @@ int BER_ITEMS_encode(BER_ITEM *root, char *buf, long *outLen, long bufLen) {
     return 0;
 }
 
-/* Writes the DER header of the item into buf: the identifier, the tag in base 128, then the length
- * (0x50 for the indefinite form, short form below 128, otherwise long form). Returns the bytes
- * written. `constructed` is computed and not used. */
-/* @bug: the indefinite length is written as 80 (0x50) instead of 0x80, and multi-byte tags never get a continuation
+/* Writes one packed item's header: the class and kind number (in 7-bit pieces when it is 31 or more), then the
+   length (one byte when under 128, otherwise a count byte and up to four length bytes). Out: the bytes written.
+   @bug: the indefinite length is written as 80 (0x50) instead of 0x80, and multi-byte tags never get a continuation
    or end bit, so BER_read_item cannot read them back.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/ber_item.c ber_header_write
 int ber_header_write(unsigned char *buf, BER_ITEM *item) {
     unsigned char *p = buf;

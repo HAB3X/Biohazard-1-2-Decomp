@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > adx > func_00130A88_f2.c */
 /* CRI ADXSTM streams: the read position.
-   From a matched decomp.me scratch (decomp.me/scratch/BdjpC). */
+   From a matched decomp.me scratch (decomp.me/scratch/BdjpC).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 typedef signed int Sint32;
 typedef void *ADXSTM;

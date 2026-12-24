@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxenc_0_ADXKEY_GetNextKey.c */
 /* CRI ADX keys (SKG): stepping the key.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 #define ADXKEY_GetNextKey SKG_GetNextKey
 
 /* Steps a key number on for the next block: multiplies it by one number and adds another. Out: 0.

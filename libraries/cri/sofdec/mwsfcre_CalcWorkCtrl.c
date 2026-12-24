@@ -3,14 +3,16 @@
 /* CRI MWSFD: the fixed work sizes of a player. In a file of its own for its compiler setting (no instruction
    scheduling), as LSC_LockCrs and adxm_goto_svr_border have theirs. From Digimon World 4's decomp
    (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfcre.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd.h"
 #include "cri/sfmpv.h"
 
-/* match: built without instruction scheduling (this file's cc line), the two stores come in source order as in the
-   game. With scheduling the compiler's trace (-dS -fsched-verbose=6) shows the two constant loads tie and 0x700 goes
-   first; 13 statement forms and types keep that. */
-/* Two fixed buffer sizes (0x4000 and 0x700 bytes); returns their sum.
+/* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. built without instruction scheduling (this file's cc line), the two stores come in source order as
+   in the game. With scheduling the compiler's trace (-dS -fsched-verbose=6) shows the two constant loads tie and
+   0x700 goes first; 13 statement forms and types keep that. */
+/* Gives the sizes of two fixed areas every player needs (16,384 and 1,792 bytes). Out: their sum.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_CalcWorkCtrl

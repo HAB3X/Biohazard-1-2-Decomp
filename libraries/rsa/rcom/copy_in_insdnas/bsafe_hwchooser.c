@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_hwchooser.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_hwchooser.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_hwchooser.c
@@ -48,9 +49,8 @@ typedef struct HwDevice {
 	void *handle;                  /* 0x20 */
 } HwDevice; /* size = 0x24 */
 
-/* Puts the method that template entry src describes in amList[outIndex]. When the device answered (nextStatus 0)
- * it is a new entry with a copy of the device's method table, and *pAdded is 1; otherwise the first entry of
- * searchList with the same algorithm info type, or nextStatus when there is none.
+/* Puts one implementation into the list being built for a hardware device: the device's own version when it offers
+   one, otherwise the ordinary software one. (The library can hand sums to an add-on chip; the game has none.)
    Games: File 2 only.
    Versions: Japanese. */
 int InstallNewAM(amList, index, outIndex, src, nextStatus, searchList, chooserFn, chooserArg, chooserObj, pAdded)
@@ -130,10 +130,7 @@ extern B_AlgorithmInfoType AM_FAUX_AIT;
 extern char bsafe_hwchooser_deviceNameSoftware[];
 extern int DEVICE_NAME_FLAG;
 
-/* Prepares the flag table of the closing entry just built (entry->link.device->addedFlags, n
- * entries): the last two -1, then the 1s of the closing entry already in templateList, keeping one more
- * slot for each entry of templateList that belongs to obj. Nothing when templateList has no closing entry.
- * Returns 0.
+/* Fills in the table of marks kept with a hardware list, which says which implementations the device supplied.
    Games: File 2 only.
    Versions: Japanese. */
 static int PrepareAmEntry(entry, n, templateList, obj)
@@ -172,9 +169,8 @@ found:
 	return 0;
 }
 
-/* Allocates the pool (36 bytes, B_MemoryPoolConstructor) and the closing entry (24 bytes plus the
- * flag table, aligned to 8), and with the pool the array of n pointers in *pOut, filled with 0xFF,
- * the closing entry and the final 0. BE_ALLOC when memory runs out.
+/* Takes the memory for a hardware list: the list itself, its closing entry and its table of marks. Out: 0, or an
+   error when memory runs out.
    Games: File 2 only.
    Versions: Japanese. */
 static int BuildAmArray(pOut, n, obj, handle, deviceName)
@@ -226,9 +222,7 @@ static int BuildAmArray(pOut, n, obj, handle, deviceName)
 	return 0;
 }
 
-/* Returns the slots that the entries of templateList need: one each, one more for each that belongs to obj, and
- * two to close the array; 0 when none belongs to obj or softwareList has a closing entry already. *pCount gets the
- * length of softwareList.
+/* Counts how many places a hardware list needs; 0 when the device has nothing to add.
    Games: File 2 only.
    Versions: Japanese. */
 static int CountAmList(templateList, softwareList, obj, pCount)
@@ -266,12 +260,8 @@ static int CountAmList(templateList, softwareList, obj, pCount)
 	return n;
 }
 
-/* Builds an array of algorithm methods with those that a device supplies. BE_INPUT_DATA when pOut is 0 or *pOut is
- * already set, BE_ALG_OPERATION_UNKNOWN when the chooser does not answer 2, BE_METHOD_NOT_IN_CHOOSER when no entry
- * belongs to it. Calls init, open and next on the chooser object (next may return BE_HARDWARE, which is not an
- * error), counts its methods, builds the array, copies the entries of templateList up to the AM_FAUX_AIT one
- * (installing those that belong to the chooser) and appends the softwareCount entries of softwareList. On error
- * the chooser is destroyed and *pOut set to 0.
+/* Builds a list of implementations in which a hardware device's own versions replace the software ones where it has
+   them. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int B_CreateHardwareChooser(templateList, pOut, softwareList, chooser, chooserArg)
@@ -366,9 +356,7 @@ destroy:
 	return status;
 }
 
-/* *pObj is an array of pointers closed by 0. Finds the last entry, checks that it is the
- * AM_FAUX_AIT one and destroys its device: the pool, the close method of the chooser object, the
- * device and the entry.
+/* Frees a hardware list: finds its closing entry, closes the device, and frees the memory.
    Games: File 2 only.
    Versions: Japanese. */
 void B_DestroyHardwareChooser(HwAlgorithmMethod ***pObj)
@@ -401,9 +389,8 @@ void B_DestroyHardwareChooser(HwAlgorithmMethod ***pObj)
     }
 }
 
-/* Finds the first entry of `array` with the method (infoType, encryptFlag, alga) before the
- * AM_FAUX_AIT entry and, if the device installed it, records the device name in the cache under
- * DEVICE_NAME_FLAG.
+/* Notes in an algorithm record the name of the hardware device whose implementation was chosen, if one was. Out: 0,
+   or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int SetDeviceName(BsafeAlgorithmObj *algorithm, B_AlgorithmInfoType *infoType, int encryptFlag, void *alga,
@@ -434,7 +421,7 @@ int SetDeviceName(BsafeAlgorithmObj *algorithm, B_AlgorithmInfoType *infoType, i
     return B_InfoCacheAddInfo(&algorithm->cache, &DEVICE_NAME_FLAG, &device->name);
 }
 
-/* Returns the name of the device that the cached choice uses, or "software".
+/* Gives the name of the device an algorithm record is using; "software" when it uses none. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 int B_GetDevice(ITEM *outInfo, BsafeInfoCache *cache)

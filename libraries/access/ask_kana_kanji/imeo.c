@@ -5,7 +5,8 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
 #define kouho_rest D_005E8248
@@ -126,8 +127,8 @@ void trans_roman();
 
 /* Says whether a character is punctuation: space, "!", ",", ".", ":", ";", "?" and three Japanese marks. Out: 1 when
    it is.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00245C20
 int is_kuten(int c) {
     c = c & 0xFF;
@@ -154,8 +155,8 @@ int is_kuten(int c) {
 /* Gives a clause its first candidate, the one shown straight after conversion, if it has none yet. It is the most
    recently used word among the clause's possible readings. A clause with no dictionary word is shown as typed. In:
    `pos`, `len`, the clause.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00245CC0
 void first_kouho(int pos, int len) {
     HCHAR *h;
@@ -220,8 +221,8 @@ none:
 /* Opens the candidate list on the clause the player is working on, at a given candidate. The list is shown a group at
    a time, as many candidates as fit the window. In: `idx`, which candidate to start on; `flag`, 1 to first collect
    every candidate and then draw the window.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00245E70
 void init_kouho(int idx, int flag) {
     KH *k;
@@ -235,6 +236,7 @@ void init_kouho(int idx, int flag) {
     if (func_mode > 0) {
         kwin_len = 0x50;
     } else {
+        /* kwin_length takes no values; the two written here are left over in the original and do nothing. */
         kwin_len = kwin_length(cur_pos * 0x1C, cur_pos);
     }
     /* Step 2. Step through the groups to the one that holds candidate `idx`. Past the last group: start again at the
@@ -260,11 +262,10 @@ done:
     }
 }
 
-/* Frees the candidates of each entry of list l. */
 /* Frees the candidates held by each entry of a work list. In: `l`, the list.
    @bug: only the first node of each candidate list is freed (free_khmemlist frees a whole one).
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246280
 void free_kouholists(KL *l) {
     while (l != 0) {
@@ -275,8 +276,8 @@ void free_kouholists(KL *l) {
 
 /* Makes the candidate that shows the typed characters as they are, with no dictionary word. In: `len`, how many
    characters. Out: the candidate, or 0 when memory ran out.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002462D0
 KH *null_kouho(int len) {
     KH *k;
@@ -298,8 +299,8 @@ KH *null_kouho(int len) {
    long word runs on into further records chained to the first. In: `buf`, the fetched word; `pw`, the dictionary word
    it came from; `len`, how many typed characters it covers; `out`, `tail`, where to put the first and last record.
    Out: the first record, or 0 when memory ran out.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246320
 KH *create_kouho(u8 *buf, PW *pw, int len, KH **out, KH **tail) {
     u8 *s;
@@ -348,8 +349,8 @@ KH *create_kouho(u8 *buf, PW *pw, int len, KH **out, KH **tail) {
 
 /* Copies up to `n` bytes of text without cutting a two-byte character in half, and ends it with a 0. Out: how many
    bytes were copied.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246460
 int kstrncpy(u8 *dst, u8 *src, int n) {
     int total;
@@ -373,8 +374,8 @@ int kstrncpy(u8 *dst, u8 *src, int n) {
 
 /* Makes a candidate from the typed characters themselves, written in a chosen form (hiragana, katakana, half-width and
    so on; see trans_roman). In: `pos`, `len`, the characters; `mode`, the form.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246520
 KH *raw_kouho(int pos, int len, int mode) {
     KH *out;
@@ -392,8 +393,8 @@ KH *raw_kouho(int pos, int len, int mode) {
 /* Takes the best candidate still waiting on any of several lists: the one with the highest ranking at the head of its
    list. Calling it again and again merges the lists in ranking order. In: `list`, the lists. Out: the candidate, or 0
    when all are empty.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002466C0
 KH *kh_merge_getone(KL *list) {
     int best;
@@ -420,8 +421,8 @@ KH *kh_merge_getone(KL *list) {
 
 /* Cuts one candidate (with any run-on records) off the front of its list. In: `k`, the candidate. Out: the candidate
    that came after it.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246A10
 KH *kh_skip(KH *k) {
     KH *r;
@@ -435,8 +436,8 @@ KH *kh_skip(KH *k) {
 }
 
 /* Gives the candidate after `k`, stepping over `k`'s run-on records.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246A50
 KH *kh_followed(KH *k) {
     while (k->flag & 1) {
@@ -446,8 +447,8 @@ KH *kh_followed(KH *k) {
 }
 
 /* Gives the last record of a candidate list, or 0 for an empty list.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246A90
 KH *kh_endof(KH *k) {
     KH *n;
@@ -466,8 +467,8 @@ KH *kh_endof(KH *k) {
 }
 
 /* Counts the candidates in a list, a candidate with run-on records counting once.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246AD0
 int kh_count(KH *k) {
     int n;
@@ -481,8 +482,8 @@ int kh_count(KH *k) {
 }
 
 /* Gives the candidate `n` places after `k` in a list.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246BB0
 KH *take_kouho(KH *k, int n) {
     while (n-- != 0) {
@@ -493,8 +494,8 @@ KH *take_kouho(KH *k, int n) {
 
 /* Builds the display codes for the candidate window: how many candidates are still to come, then each candidate of the
    current group with its number (1, 2, 3 ...), the chosen one highlighted. The rest of the line is filled with spaces.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246C10
 void disp_kouho() {
     int i;

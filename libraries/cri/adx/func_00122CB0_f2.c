@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > adx > func_00122CB0_f2.c */
 /* CRI ADX decoder: the input of AHX data.
    From a matched decomp.me scratch (decomp.me/scratch/vJ0yf).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define ADXB_SetAhxInSj notify_optional_AHX_plugin_of_outer_input_stream_replacement
 #define ahxsetsjifunc D_001F1D28

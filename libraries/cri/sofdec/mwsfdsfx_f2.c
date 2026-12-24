@@ -2,13 +2,14 @@
 /* FILE 2 ONLY | libraries > cri > sofdec > mwsfdsfx_f2.c */
 /* CRI Sofdec effects: the Z clipping range.
    From fzero-gx-decomp (CC0): src/rel/movie_module/mwsfdsfx.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define mwPlyFxSetZclip func_00161A40
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
 void SFX_SetZclip(void *sfx, float z_near, float z_far);
 
-/* Sets the near and far Z that a movie's Z values are clipped to.
+/* Sets the nearest and farthest depth a depth movie's values are kept within.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/mwsfdsfx.c fn_12_35138

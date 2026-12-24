@@ -3,7 +3,7 @@
 #include "common.h"
 #include "sgltext.h"
 
-SglSprite D_007EE830[22] = {
+SglSprite gStatsFrameSprites[22] = {
     { 57, 0, 0, 32, 46, 32, 32 },
     { 58, 0, 0, 32, 369, 32, 32 },
     { 59, 0, 0, 576, 46, 32, 32 },
@@ -28,7 +28,7 @@ SglSprite D_007EE830[22] = {
     { 108, 0, 0, 104, 21, 432, 32 },
 };
 
-SglSprite D_007EE940[32] = {
+SglSprite gStatsPageSprites[32] = {
     { 101, 0, 0, 71, 140, 403, 16 },
     { 101, 0, 0, 71, 164, 403, 16 },
     { 101, 0, 0, 71, 188, 403, 16 },

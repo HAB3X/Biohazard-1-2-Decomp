@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl/eekernel.h"
@@ -114,7 +115,7 @@ int ioctl(void)  {
 }
 
 /* The C library's "move in a file". Not supported through this route: always -1.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in glue_2_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/glue.c lseek
 int lseek(int fd, int offset, int whence)  {

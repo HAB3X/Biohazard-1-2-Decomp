@@ -2,6 +2,7 @@
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnlyElemCodecAud_f1.c */
 /* CRI Sofdec movies: the audio codec of one stream in a movie header.
    From a matched decomp.me scratch (decomp.me/scratch/ltCoc).
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 #define FALSE	(0)
 #define TRUE	(1)
@@ -53,7 +54,9 @@ typedef SfhObj *Sfh;
 
 #define STREAM_HEADER_AUDIO(stream_hdr) ((SFD_AUDIO_STREAM_HEADER*)stream_hdr)
 
-/* Reads the codec of an audio stream. 0 when the header has no such stream or it is not audio.
+/* Reads the kind of sound packing of one sound track from a movie file's header. In: the header reader's record; the
+   track's number; where to put the answer. Out: 1 when read; 0 when the header has no such track or it is not a
+   sound track.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME ltCoc.c SFH_AnlyElemCodecAud

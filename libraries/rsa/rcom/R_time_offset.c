@@ -2,10 +2,14 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > R_time_offset.c */
 /* NETHTTP.BIN: RCOM's R_time_offset: calls the installed hook, 0 without one.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpvhook.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 extern int (*D_007186B8)(void);
 
+/* Moves a time by an offset through the registered function; 0 when none is registered.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DW4 src/cri/mpvhook.c mpvhook_Create
 int R_time_offset(void) {
     if (D_007186B8 != 0) {

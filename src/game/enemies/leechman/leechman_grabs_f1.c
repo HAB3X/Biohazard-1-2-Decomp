@@ -44,7 +44,8 @@ static inline void Leechman_Grab(Thing *t, const Vec3 *offset, s32 motion) {
     if (target == NULL) {
         return;
     }
-    t->moveFlags |= 0x2C; /* for this frame: nothing can hit it, its animation moves it unscaled, it is carried along */
+    /* For this frame: nothing can hit it, it moves as far as its animation does, it is carried along. */
+    t->moveFlags |= 0x2C;
     switch (t->act[2]) {
     case 0: {
         Vec3 p;

@@ -31,8 +31,10 @@
         the first player in its own order (unkBB6) that may be targeted, who becomes its target. This chance drops
         to 1 in 16 once it has any interest in a player.
 
+   How the games differ: File 2 uses its own copies of the two tests (func_006DE5A0 and Enemy_CanTargetPlayerF2).
+
    Games: Both games.
-   Versions: Japanese. File 2 uses its own copies of the two tests (func_006DE5A0 and Enemy_CanTargetPlayerF2). */
+   Versions: Japanese. */
 s32 Thanatos_ScriptedTryRetarget(Thing *t) {
     s8 r;
     s32 k;

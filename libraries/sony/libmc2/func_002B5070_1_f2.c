@@ -3,7 +3,9 @@
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_002B5070.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address. Everything else of the file is a
-   declaration here. */
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define ChangeThreadPriority iChangeThreadPriority
 #define D_00506B60 D_0026B1A0
 #define sceMc2ChangeThreadPriority func_00180CC0

@@ -5,13 +5,14 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 
 extern int sfxcnv_forcesplit;
 
-/* Sets the "force split" switch of the pixel conversion.
+/* Sets the "always handle the two half-images apart" switch.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c SFX_SetForceSplit

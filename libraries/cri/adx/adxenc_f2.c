@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > adx > adxenc_f2.c */
 /* CRI ADX encoder: starting, ending and running the library.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "cri/string_2.h"
 #include "cri/adxenc.h"

@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0 (op.c).
    op_asn1_encode: the coder opcode that creates or changes a BER item, from the callback, an integer, a boolean or
    immediate values.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define s_derFalse D_0071D1E8
@@ -14,15 +15,11 @@ extern const unsigned char s_derTrue[1];
 
 extern const unsigned char s_derFalse[1];
 
-/*
- * Builds or updates a BER item. Without bit 3 of `mode` a new item is
- * allocated and finally linked to the tree (under the current item if
- * nest is set, otherwise after it); with bit 3 the current item is
- * changed in place.
- */
-/* @bug: mode 4 returns before the new boolean item is linked into the tree.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* The script step "make or change an item": builds a new packed item (hung under or after the present one) or
+   changes the present one, from the values the script gives. Out: 0, or an error.
+   @bug: mode 4 returns before the new boolean item is linked into the tree.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/rcom/op.c op_asn1_encode
 int op_asn1_encode(OpCtx *ctx, int mode, unsigned int op1, unsigned int op2, unsigned int op3) {
     int status;

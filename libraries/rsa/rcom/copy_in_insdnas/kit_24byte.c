@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > kit_24byte.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (kit_24byte.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/kit_24byte.c
@@ -19,7 +20,8 @@
 
 extern B_KeyInfoType KIT_24Byte;
 
-/* Hands out the key info type.
+/* Hands back the descriptor for a key given as exactly 24 bytes (a triple DES key). (A key is put into a key record,
+   or read back from it, by naming one of these forms.) Out: 1.
    Games: File 2 only.
    Versions: Japanese. */
 int KI_24Byte(void **info)
@@ -28,7 +30,7 @@ int KI_24Byte(void **info)
     return 1;
 }
 
-/* Copies the 24 key bytes into the key object.
+/* Stores a 24-byte key in a key record. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int KIT_24ByteAddInfo(void *ctx, void *header)
@@ -45,7 +47,8 @@ int KIT_24ByteAddInfo(void *ctx, void *header)
     return B_InfoCacheAddInfo(ctx, &KIT_24Byte, entry);
 }
 
-/* Takes the key bytes from a generic item, which must be 24 bytes long.
+/* Gives a key record's key as 24 bytes, from a key stored as plain bytes, which must be 24 long. Out: 0, or an
+   error.
    Games: File 2 only.
    Versions: Japanese. */
 int KIT_24ByteMakeInfo(unsigned char **out, void *key)

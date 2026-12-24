@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp): asking a proxy for a tunnel (CONNECT), and opening a client's
    connection on a thread of its own while this one waits, with a kernel alarm for the connect timeout. Written from
    the original code: open-bn's Linux build does this with threads and signals.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include <stdio.h>
 #include <string.h>
 #include <netinet/in.h>
@@ -41,11 +42,9 @@ extern char D_0071A4A0[]; /* "libhttp c_wait1" */
 /* Asks a proxy (a go-between computer some networks require) to open a secure channel to the real server, by sending
    it a CONNECT request and reading its answer. In: `conn`, the connection. Out: 0 when the proxy said "200" (OK), -1
    otherwise, with the connection closed.
-   Sends the proxy a CONNECT for the client's host and reads its answer. Returns 0 when it says 200, else -1 with the
-   error set and the socket closed.
    @bug: also returns 0 when reading the headers after the status line fails.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int connect_proxy(struct sceHTTPClient *conn) {
     char port[16];
     int len;
@@ -130,8 +129,8 @@ extern char D_0071A478[]; /* "HTTPS" */
 /* Opens the network connection for a web request: finds the server's number from its name, connects to it, and for an
    "https" address sets up the secure layer. The player sees this as the pause before a lobby page starts to load.
    In: `conn`, the connection. Out: 0 when connected, -1 on failure; the connection's error number says why.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpio.c http_do_open, moved onto the net glue (the game's code)
 int open_connection(struct sceHTTPClient *conn) {
     struct sockaddr_in sin;
@@ -257,8 +256,8 @@ out:
 /* Opens a web connection with a time limit. The connecting itself runs on a helper job, so this job can give up when
    the limit passes or the game cancels.
    In: `conn`, the connection. Out: 0 when connected, -1 on failure, time-out or cancel.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int http_open(struct sceHTTPClient *conn) {
     struct ThreadParam thread;
     struct SemaParam sema;

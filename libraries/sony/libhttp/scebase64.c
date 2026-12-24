@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scebase64.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp): the base64 coder and decoder.
    From open-bn (MatteoTurri/open-bn, MIT; its licence is in the LICENSE of this library's folder): src/http/scebase64.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define g_base64DecodeTable char2index
@@ -14,8 +15,8 @@ extern const char *g_base64Table;
 /* Turns bytes into base64 text: a way of writing any data with only letters, digits, "+" and "/", four characters for
    every three bytes. Web logins send the user name and password this way. In: `src`, `len`, the bytes; `dst`, where to
    write the text. Out: the text's length.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scebase64.c sceBASE64Encoder
 int sceBASE64Encoder(unsigned char *src, char *dst, int len) {
     char *dstStart = dst;
@@ -80,8 +81,8 @@ signed char g_base64DecodeTable[256] = {
 /* Turns one line of base64 text (at most 76 characters) back into bytes. In: `src`, `len`, the text; `dst`, where to
    put the bytes. Out: how many bytes; -1 when the text holds a character that is not base64, or does not end in a full
    group of four.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scebase64.c sceBASE64LineDecoder
 int sceBASE64LineDecoder(const char *src, char *dst, int len) {
     const unsigned char *p = (const unsigned char *)src;

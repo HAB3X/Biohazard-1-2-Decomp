@@ -2,10 +2,12 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdply_1_scan.c */
 /* CRI Sofdec handles: checking the creation parameters.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* -1 when the parameters give no buffer memory or less work memory than a handle takes; SFD_Create reports it.
+/* Checks the settings for a new decoder: there must be memory for the data areas, and enough working memory for the
+   decoder record. Out: 0 when fine, -1 when not.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_ChkCrePara

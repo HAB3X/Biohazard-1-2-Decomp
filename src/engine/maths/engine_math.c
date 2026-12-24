@@ -3,7 +3,7 @@
    3-vectors. Every model, camera and effect goes through these.
 
    A matrix is 16 floats, four rows of four, 16-byte aligned. A point p goes through it as
-   p.x * row 0 + p.y * row 1 + p.z * row 2 + row 3, so m1 * m2 means "m1 first, then m2". Functions ending in 33 touch
+   p.x * row 0 + p.y * row 1 + p.z * row 2 + row 3, so m1 * m2 is "m1 first, then m2". Functions ending in 33 touch
    only the 3x3 rotation part and leave the translation (row 3) alone. flmatRot... multiply the matrix by rotations;
    flmatSet... first clear the rotation part (flmatInit33) and then rotate. Angles are in radians.
 

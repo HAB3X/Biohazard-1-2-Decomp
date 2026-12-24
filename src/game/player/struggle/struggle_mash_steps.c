@@ -42,7 +42,7 @@ s32 service_struggle_table_006E7858(DrawObjFull *o) {
             case 3:
                 if (o->hp > 1) {
                     o->act[2] = 10;
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                 }
                 break;
             }
@@ -80,12 +80,12 @@ s32 service_struggle_table_006E7860(DrawObjFull *o) {
             if (Player_ReduceMashCount(o) <= 0) {
                 if ((s8)o->struggle & 0x80) {
                     o->act[2] = 10;
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                     return 1;
                 }
                 if (o->hp > 1) {
                     o->act[2] = 5;
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                     return 1;
                 }
             }
@@ -134,10 +134,10 @@ s32 service_struggle_table_006E7888(DrawObjFull *o) {
             if (Player_ReduceMashCount(o) <= 0) {
                 if ((s8)o->struggle & 0x80) {
                     o->act[2] = 7;
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                 } else if (o->hp > 1) {
                     o->act[2] = 5;
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                 }
             }
         }
@@ -188,10 +188,10 @@ s32 service_struggle_table_006E7890(DrawObjFull *o) {
             if (Player_ReduceMashCount(o) <= 0) {
                 if ((s8)o->struggle & 0x80) {
                     o->act[2] = 6;
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                 } else if (o->hp > 1) {
                     o->act[2] = 4;
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                 }
             }
         }
@@ -239,10 +239,10 @@ s32 service_struggle_table_006E7898(DrawObjFull *o) {
             if (Player_ReduceMashCount(o) <= 0) {
                 if ((s8)o->struggle & 0x80) {
                     o->act[2] = 5;
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                 } else if (o->hp > 1) {
                     o->act[2] = 3;
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                 }
             }
         }
@@ -306,7 +306,7 @@ s32 service_struggle_table_006E78C0(DrawObjFull *o) {
             case 6:
                 if (o->hp > 1) {
                     o->act[2] = 10;
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                 }
                 break;
             }
@@ -361,10 +361,10 @@ s32 service_struggle_table_006E78D0(DrawObjFull *o) {
             if (Player_ReduceMashCount(o) <= 0) {
                 if ((s8)o->struggle & 0x80) {
                     o->act[2] = 7;
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                 } else if (o->hp > 1) {
                     o->act[2] = 5;
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                 }
             }
         }
@@ -402,7 +402,7 @@ s32 service_struggle_table_006E78E0(DrawObjFull *o) {
     case 2:
         if (Player_ReduceMashCount(o) <= 0) {
             o->act[2] = 10;
-            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         }
         break;
     case 11:

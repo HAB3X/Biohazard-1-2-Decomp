@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttp_http_line_accum.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c).
    getline: accumulates a header or chunk-size line across network blocks, ending at CR LF or a bare LF.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define http_crlf crlf
@@ -22,8 +23,8 @@ extern const char http_crlf[3];
    on a carriage return.
    Out: 1 for a complete line; 2 for a complete, empty line; 3 when the data ran out before the line's end (call again
    with more); -1 when memory ran out.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp.c http_line_accum
 int getline(char **pbuf, int len, const char *data, int datalen, int *consumed, int cont) {
     const char *p;

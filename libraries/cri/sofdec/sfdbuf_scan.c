@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdbuf_scan.c */
 /* CRI Sofdec buffers (SFBUF): supplies, user outputs, delimiters, totals, audio rings and frames.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdbuf.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define sfd_Lock SFLIB_LockCs
 #define sfd_Unlock SFLIB_UnlockCs
@@ -20,7 +21,7 @@ typedef struct SfdBufAringInf {
 
 void sfbuf_SetSupSj(SfdBufRing *body, void *src, SfdBufEnt *ent, int flag);
 
-/* Frees a ring buffer's stream joint.
+/* Frees one ring area's pipe, if the area made its own.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c sfbuf_DestroySjSub
@@ -38,7 +39,8 @@ void sfbuf_DestroySjSub(SfdPly *h, int index) {
     }
 }
 
-/* Gives an audio ring its sample format: the bits and the channels, each channel with its part of the area.
+/* Gives a sound area its layout once the sound's details are known: the bits for each sound value and the channels.
+   With two channels the memory is halved, one half each.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_FixAringBuf
@@ -64,7 +66,8 @@ void SFBUF_FixAringBuf(SfdPly *h, int index, int bits, int count, int value) {
     body->ch1.len = size / bytes;
 }
 
-/* Puts a supply into a buffer that has no memory of its own; any other is an error.
+/* Puts a supplied input into an area that has no memory of its own. Supplying one to an area that has its own is an
+   error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c sfbuf_SetSupplySjSub
@@ -79,7 +82,7 @@ int sfbuf_SetSupplySjSub(SfdPly *h, SfdBufInf *inf, int index) {
     return 0;
 }
 
-/* Sets one user output.
+/* Stores one extra output's details.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_SetUoch
@@ -93,7 +96,7 @@ void SFBUF_SetUoch(void *sfd, int index, int slot, void *uoch) {
     memcpy(slots, uoch, sizeof(SfdUoch));
 }
 
-/* Reads one user output.
+/* Reads one extra output's details.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_GetUoch
@@ -107,7 +110,7 @@ void SFBUF_GetUoch(void *sfd, int index, int slot, void *uoch) {
     memcpy(uoch, slots, sizeof(SfdUoch));
 }
 
-/* A ring buffer's stream joint.
+/* Gives a ring area's pipe.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_GetRingSj
@@ -117,7 +120,7 @@ void SFBUF_GetRingSj(SfdPly *h, int index, SfdSj **out) {
     *out = ent->u.ring.sup.sj;
 }
 
-/* The delimiter the reader has found and the end of the data searched for it.
+/* Gives the mark the reading stage last found in a ring area, and how far the data was searched for it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_RingGetDlm
@@ -131,7 +134,7 @@ void SFBUF_RingGetDlm(void *sfd, int index, char **pos, char **end) {
     sfd_Unlock(&lock);
 }
 
-/* Keeps the delimiter the reader has found and the end of the data searched for it.
+/* Keeps the mark the reading stage found in a ring area, and how far the data was searched for it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_RingSetDlm
@@ -145,8 +148,8 @@ void SFBUF_RingSetDlm(void *sfd, int index, char *pos, char *end) {
     sfd_Unlock(&lock);
 }
 
-/* How many bytes were written to a ring buffer in all. When only reads were counted, that is the read total and what is
-   left.
+/* Gives how many bytes have been written to a ring area in all. When only the reads were counted, the answer is the
+   bytes read plus what is still waiting. A count that has overflowed gives the largest number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_GetWTot
@@ -169,7 +172,7 @@ int SFBUF_GetWTot(void *sfd, int index) {
     return count;
 }
 
-/* A ring buffer's stream joint; a buffer not in use is an error.
+/* Gives a ring area's pipe. Out: 0; an error for an area that is not in use.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_RingGetSj
@@ -186,7 +189,7 @@ int SFBUF_RingGetSj(void *sfd, int index, SfdSj **out) {
     return 0;
 }
 
-/* Counts bytes that were read straight from the stream joint.
+/* Adds to a ring area's count of bytes read, for data a stage took straight from the pipe.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_AddRtotSj
@@ -198,7 +201,8 @@ void SFBUF_AddRtotSj(void *sfd, int index, int len) {
     }
 }
 
-/* Moves the write position of an audio ring n samples on; passing the reader is an error.
+/* Tells a sound area that `n` sound values were written into it: moves the write place on, going round at the end.
+   Writing past what has not been read yet is an error. Out: 0, or the error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_AringAddWrite
@@ -231,7 +235,9 @@ int SFBUF_AringAddWrite(SfdPly *h, int index, int n) {
     return ret;
 }
 
-/* The free space of an audio ring: up to two pieces for each channel.
+/* Says where new sound values can be written in a sound area: up to two pieces (the area is a ring), with a place
+   for each of the two channels in each piece. A full area gives two empty pieces. Out: 0, or an error for an area
+   that is not in use.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_AringGetWrite
@@ -254,6 +260,7 @@ int SFBUF_AringGetWrite(SfdPly *h, int index, SfdBufAringInf *ar) {
         return SFLIB_SetErr(h, 0xFF000401);
     }
     body = &ent->u.aring;
+    /* Step 1. Take a copy of the area's details with the lock held. */
     sfd_Lock(&lock);
     buf = body->sup.buf;
     size = body->sup.size;
@@ -271,6 +278,8 @@ int SFBUF_AringGetWrite(SfdPly *h, int index, SfdBufAringInf *ar) {
     ar->xsize = xsize;
     ar->wtot = wtot;
     ar->rtot = rtot;
+    /* Step 2. Work out the pieces: none when full; one when the free room does not go round the end; two when it
+       does. Values wider than 8 bits take two bytes each. */
     if (wtot >= rtot + len) {
         ar->len[0] = 0;
         ar->ptr[0][0] = 0;
@@ -296,7 +305,9 @@ int SFBUF_AringGetWrite(SfdPly *h, int index, SfdBufAringInf *ar) {
     return 0;
 }
 
-/* The samples in an audio ring: up to two pieces for each channel.
+/* Says where the waiting sound values lie in a sound area: up to two pieces (the area is a ring), with a place for
+   each of the two channels in each piece. An empty area gives two empty pieces. Out: 0, or an error for an area that
+   is not in use.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_AringGetRead
@@ -319,6 +330,7 @@ int SFBUF_AringGetRead(SfdPly *h, int index, SfdBufAringInf *ar) {
         return SFLIB_SetErr(h, 0xFF000401);
     }
     body = &ent->u.aring;
+    /* Step 1. Take a copy of the area's details with the lock held. */
     sfd_Lock(&lock);
     buf = body->sup.buf;
     size = body->sup.size;
@@ -336,6 +348,8 @@ int SFBUF_AringGetRead(SfdPly *h, int index, SfdBufAringInf *ar) {
     ar->xsize = xsize;
     ar->wtot = wtot;
     ar->rtot = rtot;
+    /* Step 2. Work out the pieces: none when empty; one when the data does not go round the end; two when it does.
+       Values wider than 8 bits take two bytes each. */
     if (rtot >= wtot) {
         ar->len[0] = 0;
         ar->ptr[0][0] = 0;
@@ -361,7 +375,8 @@ int SFBUF_AringGetRead(SfdPly *h, int index, SfdBufAringInf *ar) {
     return 0;
 }
 
-/* Moves the read position of an audio ring n samples on; passing the writer is an error.
+/* Tells a sound area that `n` sound values were read out of it: moves the read place on, going round at the end.
+   Reading past what has been written is an error. Out: 0, or the error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_AringAddRead
@@ -394,7 +409,8 @@ int SFBUF_AringAddRead(SfdPly *h, int index, int n) {
     return ret;
 }
 
-/* Gets the next frame from the element that makes them, when the buffer has no memory of its own.
+/* Gets the next decoded picture. A picture area with no memory of its own asks the stage that makes the pictures for
+   it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_VfrmGetRead
@@ -408,7 +424,7 @@ int SFBUF_VfrmGetRead(void *sfd, int index, SfdFrameInfo **frm) {
     return 0;
 }
 
-/* Gives a frame back to the element that made it, when the buffer has no memory of its own.
+/* Gives a decoded picture back. A picture area with no memory of its own hands it to the stage that made it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_VfrmAddRead
@@ -424,7 +440,7 @@ int SFBUF_VfrmAddRead(void *sfd, int index, SfdFrameInfo *frm) {
     return result;
 }
 
-/* Whether a buffer is marked as prepared.
+/* Says whether an area is marked as ready (enough in it for the movie to start).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_GetPrepFlg

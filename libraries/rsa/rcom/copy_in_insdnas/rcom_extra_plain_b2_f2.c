@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > rcom_extra_plain_b2_f2.c */
 /* insdnas: functions of the RSA RCOM library that the library list does not link. The bodies are the library's own;
    the #defines below stand for this overlay's names.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #define A_RC6Encrypt_20 func_006C51C0
@@ -22,6 +23,9 @@ do { unsigned int m1, m2; \
 	(C) = ((C) >> m2 | (C) << t) + S[(i) + 1]; \
 } while (0)
 
+/* Scrambles one 16-byte block with the RC6 block scrambler, 20 rounds.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 A_RC6Encrypt_20
 int A_RC6Encrypt_20(key, out, in)
 RC6_KEY *key;

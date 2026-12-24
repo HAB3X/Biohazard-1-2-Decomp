@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > adx > adx_sjd_f2.c */
 /* CRI ADX stream decoder: the bits per sample of the data.
    From fzero-gx-decomp (CC0): src/dol/adx/adx_sjd.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define ADXSJD_GetFmtBps func_0012D6D8
 #include "cri/adxsjd_ob.h" /* Outbreak's layout */

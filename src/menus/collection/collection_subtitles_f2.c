@@ -183,7 +183,7 @@ void MovieSubtitles_Start(s32 scenario, s32 nameFirst, s32 nameSecond, s32 nameL
 #pragma pop
 #endif
 
-/* Appends the source's records to the destination, moving their offsets (65535 means none) to the destination's
+/* Appends the source's records to the destination, moving their offsets (65535 for none) to the destination's
    base; an empty last record of the destination is dropped first.
    File 2 only. */
 s32 SubtitlePack_Append(PackTable *src, PackTable *dst) {

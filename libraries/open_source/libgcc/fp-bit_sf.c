@@ -5,6 +5,7 @@
    the L_ defines (GCC's own way of building one routine at a time) pick those routines; the others are
    built from other C or are still assembly. The only change to the file is nan () (see there).
    GPL with GCC's runtime exception: the file's licence notice follows, unchanged.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 /* This is a software floating point library which can be used instead of

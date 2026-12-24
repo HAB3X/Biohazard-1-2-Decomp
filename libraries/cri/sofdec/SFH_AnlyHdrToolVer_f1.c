@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -g2
 /* FILE 1 ONLY | libraries > cri > sofdec > SFH_AnlyHdrToolVer_f1.c */
 /* CRI Sofdec movies: the tool version in a movie header.
-   From a matched decomp.me scratch (decomp.me/scratch/iu8hx). */
+   From a matched decomp.me scratch (decomp.me/scratch/iu8hx).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 1 only. Versions: Japanese. */
 
 typedef int Sint32;
 typedef Sint32 Bool;
@@ -17,7 +19,8 @@ typedef struct {
     char buffer[0x20];
 } SfhToolInfo;
 
-/* Reads the version of the tool that made the movie from its text. 0 when there is none.
+/* Reads the version number of the tool that made the movie, as two numbers, out of the tool's name text in the
+   header. Out: 1 when read; 0 when there is no valid header or the text holds no version.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME iu8hx.c SFH_AnlyHdrToolVer

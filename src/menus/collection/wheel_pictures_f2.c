@@ -12,16 +12,19 @@
 
 /* fill_wheel_pictures: chooses the pictures on the turning wheel of a Collection list.
 
-   What the player sees: some lists in the Collection (the gallery of unlocked extras) show their entries as pictures
-   on a wheel that turns as the cursor moves, with the picked entry's picture large in the middle. When the game runs
+   What the player sees: the character wheel of File 2's select screen (the character and partner steps in
+   lists_f2.c): the entries as pictures on a wheel that turns as the cursor moves, with the picked entry's picture
+   large in the middle. When the game runs
    it: each time the wheel is set up or the cursor moves. In: s, the wheel's position (s->first is the picked entry);
    w, the list's notes: n entries, and `elems`, the on-screen pieces. Pieces 0 to 8 are hidden. Pieces 9 and up get
    the entries' pictures in order, starting two entries before the picked one and wrapping round the end of the list.
    Each picture's sheet, size and place on the sheet come from the table D_005692A0; a sheet number of 0xFF ends the
-   list early. One case differs: the last entry uses the picture D_00569E00 instead when unk759C is set, the list is
-   in state 10 and D_00308076 is not 0 (what that case is has not been worked out). Piece 19, the large one in the
-   middle, gets the sheet named in D_0056941C.
+   list early. One case differs: on the partner step (state 10) with extra characters switched on (D_00308076) and
+   the wheel's extra place (unk759C), the last entry uses the picture D_00569E00 instead. Piece 19, the large one in
+   the middle, gets the sheet named in D_0056941C.
 
+   In plain words: the code is written in an odd order (it jumps backwards) because only that rebuilds the game's
+   own machine code.
    match: the game hides element 9 at the end of the function and jumps back into the fill: the goto loop (an older
    style of loop) gives that jump, which is why the function reads out of order: start at "hide_first", then "fill".
 
@@ -42,8 +45,8 @@ void fill_wheel_pictures(WheelState *s, WheelListWork *w) {
         first += n;
     }
     e = &w->elems[9];
-    /* match: the game hides element 9 at the end of the function and jumps back into the fill: this goto loop
-       (an older style of loop) gives that jump; the same store as a statement before the fill is 8 words off */
+    /* Hide piece 9 first (the code for it sits at the end), then fill the wheel.
+       match: see the opening's note; the same store as a statement before the fill is 8 words off. */
     goto hide_first;
 fill:
     for (i = 9; i < end; i++) {
@@ -71,7 +74,8 @@ fill:
         w->place[k] = k;
     }
     w->elems[19].page = D_0056941C[0];
-    /* match: a do loop with a counter of its own (j); a for loop over i is 15 words off, the same loop over k 8 */
+    /* Hide pieces 0 to 8 and stop their animations.
+       match: a do loop with a counter of its own (j); a for loop over i is 15 words off, the same loop over k 8 */
     j = 0;
     do {
         w->elems[j].anim = 0;

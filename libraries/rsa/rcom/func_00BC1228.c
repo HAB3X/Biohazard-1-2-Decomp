@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
    R_time_new: allocates a time record set to now; null when either step fails.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC1228.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -13,6 +14,9 @@ s32 R_malloc(M2C_UNK);
 
 M2C_UNK R_free(s32);
 
+/* Makes a time record holding the present time. Out: the record, or nothing on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC1228.c func_00BC1228
 s32 R_time_new(void) {
     s32 time;

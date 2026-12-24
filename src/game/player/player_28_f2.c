@@ -303,7 +303,7 @@ void func_00579C50(Thing *t) {
    File 2 only. */
 void func_00579FA0(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     D_00717E68[t->act[1]](t);
     Enemy_TiltBone(t, 0);
 }
@@ -452,7 +452,7 @@ void func_0058BCD0(Thing *t) {
    File 2 only. */
 void Enemy_StepSubmerge(Thing *t) {
     t->noFloor = 1; /* it is not put on the floor */
-    t->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
+    t->moveFlags |= 8; /* for this frame: it moves as far as its animation does */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {
     case 0:
@@ -473,7 +473,7 @@ void Enemy_StepSubmerge(Thing *t) {
    File 2 only. */
 void func_0058C310(Thing *t) {
     t->noFloor = 1; /* it is not put on the floor */
-    t->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
+    t->moveFlags |= 8; /* for this frame: it moves as far as its animation does */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {
     case 0:

@@ -1,6 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > mpeg video > func_00BD9840.c */
-/* CRI MPV decoder: closing the M2V decoder under it. */
+/* CRI MPV decoder: closing the M2V decoder under it.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 void mpvhook_Finish(void);
 
 /* Shuts down the movie header reader.

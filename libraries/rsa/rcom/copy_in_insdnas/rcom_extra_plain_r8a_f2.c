@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > rcom_extra_plain_r8a_f2.c */
 /* insdnas: functions of the RSA RCOM library that the library list does not link. The bodies are the library's own;
    the #defines below stand for this overlay's names.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #define ASN_FlushStreamConstructor func_006BC1F0
@@ -15,6 +16,9 @@ void *T_memset_ret(void *s, int c, unsigned int n) __asm__("T_memset");
 extern AsnStreamVtbl asn_stream_asn_flush_stream_vtable;
 #define T_memset T_memset_ret
 
+/* Sets up an input that reads from a given source, with no memory taken yet.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 ASN_FlushStreamConstructor
 void ASN_FlushStreamConstructor(AsnStream *ctx, AsnStreamSource *source)
 {

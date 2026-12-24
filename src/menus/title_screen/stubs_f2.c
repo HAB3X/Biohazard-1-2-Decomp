@@ -26,40 +26,44 @@ s32 Collection_SwitchScreen();
 void Collection_BuffersReadyHook(void) {
 }
 
-/* CollectionScreen4_Leave: does nothing. Leaving the Collection's screen 4 needs no work.
+/* Does nothing: leaving the Collection's page 4 needs no work. The Collection's pages after the list are, in order,
+   2 the pictures, 3 the 3D preview and 4 to 6, three pages with nothing of their own in File 2 (the player passes
+   through them with L1 and R1).
    Games: File 2 only.
    Versions: Japanese. */
 void CollectionScreen4_Leave(void) {
 }
 
-/* CollectionScreen4_Run: runs the Collection's screen 4 for a frame; it only hands over to the function that
-   switches between the Collection's screens. Out: that function's answer.
+/* Runs the Collection's page 4 for a frame, one of the three pages with nothing of their own: it only lets L1 and R1
+   move to another page (Collection_SwitchScreen). Out: 1 when the page changed.
    Games: File 2 only.
    Versions: Japanese. */
 s32 CollectionScreen4_Run(void) {
     return Collection_SwitchScreen();
 }
 
-/* CollectionScreen5_Leave: does nothing. Leaving screen 5 needs no work.
+/* Does nothing: leaving the Collection's page 5, one of the three empty pages, needs no work.
    Games: File 2 only.
    Versions: Japanese. */
 void CollectionScreen5_Leave(void) {
 }
 
-/* CollectionScreen5_Run: the same as CollectionScreen4_Run, for screen 5.
+/* Runs the Collection's page 5 for a frame, one of the three pages with nothing of their own: it only lets L1 and R1
+   move to another page. Out: 1 when the page changed.
    Games: File 2 only.
    Versions: Japanese. */
 s32 CollectionScreen5_Run(void) {
     return Collection_SwitchScreen();
 }
 
-/* CollectionScreen6_Leave: does nothing. Leaving screen 6 needs no work.
+/* Does nothing: leaving the Collection's page 6, one of the three empty pages, needs no work.
    Games: File 2 only.
    Versions: Japanese. */
 void CollectionScreen6_Leave(void) {
 }
 
-/* CollectionScreen6_Run: the same as CollectionScreen4_Run, for screen 6.
+/* Runs the Collection's page 6 for a frame, one of the three pages with nothing of their own: it only lets L1 and R1
+   move to another page. Out: 1 when the page changed.
    Games: File 2 only.
    Versions: Japanese. */
 s32 CollectionScreen6_Run(void) {
@@ -73,8 +77,9 @@ s32 CollectionScreen6_Run(void) {
 void Render_EmptyCallbackF2(void) {
 }
 
-/* ModeList_Leave: closes the title screen's list of game modes: stops drawing it, lets three frames pass, resets the
-   fades, leaves the select screen and marks the list as finished (unk70). In: task, the list's notes.
+/* Closes the select screen's last list and starts the game: stops drawing the select screen's steps (func_00554870),
+   lets three frames pass, puts the screen fades back to normal, leaves the select screen and marks the list's task
+   as finished (unk70 1). In: task, the list's notes.
    Games: File 2 only.
    Versions: Japanese. */
 void ModeList_Leave(ListTask *task) {
@@ -85,16 +90,18 @@ void ModeList_Leave(ListTask *task) {
     task->unk70 = 1;
 }
 
-/* Unlocks_TestBit3: says whether one particular extra is unlocked (bit 3 of the first byte of unlock marks; which
-   extra it is has not been worked out). Out: not 0 when unlocked.
+/* Says whether one of the extras the save can unlock is unlocked: the mark worth 8 in the unlock byte D_00311D53
+   (which extra it is is not known yet; the select screen reads it into f2_unkACF0, which opens its second two-row
+   list). Out: not 0 when unlocked.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Unlocks_TestBit3(void) {
     return D_00311D53[0] & 8;
 }
 
-/* Choice_ShowElem84: makes one piece of the choice screen visible (piece 84 of its second group). In: w, the
-   screen's notes.
+/* Shows piece 212 of the select screen again (128 + 84: the screen's second group of pictures starts at 128) when
+   the player goes from the messages list back to the events list; Choice_HideElem84 hides it the other way. Which
+   picture it is is not known yet. In: w, the screen's notes.
    Games: File 2 only.
    Versions: Japanese. */
 void Choice_ShowElem84(SelectWork *w) {
@@ -102,11 +109,14 @@ void Choice_ShowElem84(SelectWork *w) {
 }
 
 #pragma tailcall off
-/* is_hdd_option_disabled: asks whether the hard disk option is switched off (developer switch 0x52). In the finished
-   game the answer is always 0.
+/* Says whether the hard disk option is switched off by developer switch 0x52 (switch number 82). In the shipped game
+   the switches are all off, so the answer is always 0.
+
+   In plain words: a note to the compiler keeps this function's form as the original. match: without the tailcall
+   pragma the compiler turns the call into a jump; the original has a stack frame.
+
    Games: File 2 only.
    Versions: Japanese. */
-/* match: without this pragma the compiler turns the call into a jump; the original has a stack frame. */
 s32 is_hdd_option_disabled(void) {
     return disabled_feature_query_zero(0x52);
 }

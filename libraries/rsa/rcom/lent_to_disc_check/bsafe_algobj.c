@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > bsafe_algobj.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_algobj.c).
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_algobj.c
 /*
@@ -17,6 +18,9 @@
 
 
 
+/* Sets an algorithm record to empty: no settings, no error, no algorithm, no marks.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void B_AlgorithmConstructor(BsafeAlgorithmObj *obj)
 {
     B_InfoCacheConstructor(&obj->cache);
@@ -24,6 +28,9 @@ void B_AlgorithmConstructor(BsafeAlgorithmObj *obj)
     T_memset(&obj->sub, 0, 8);
 }
 
+/* Frees what an algorithm record holds: its error details, its algorithm, and its settings.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void B_AlgorithmDestructor(BsafeAlgorithmObj *obj)
 {
     BsafeAlgSub *sub;
@@ -36,6 +43,10 @@ void B_AlgorithmDestructor(BsafeAlgorithmObj *obj)
     B_MemoryPoolDestructor(&obj->cache.pool);
 }
 
+/* Checks that an algorithm record has its algorithm set and that it is of the expected class (scrambler,
+   random-number maker and so on). Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int B_AlgorithmCheckType(BsafeAlgorithmObj *obj, void *expectedTag)
 {
     BsafeAlgSub *sub = obj->sub;
@@ -44,6 +55,9 @@ int B_AlgorithmCheckType(BsafeAlgorithmObj *obj, void *expectedTag)
     return BE_ALGORITHM_NOT_SET;
 }
 
+/* Checks that an algorithm record has an algorithm of the expected class and has been started. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int B_AlgorithmCheckTypeAndInitFlag(BsafeAlgorithmObj *obj, void *expectedTag)
 {
     int status = B_AlgorithmCheckType(obj, expectedTag);
@@ -52,11 +66,11 @@ int B_AlgorithmCheckTypeAndInitFlag(BsafeAlgorithmObj *obj, void *expectedTag)
     return (obj->flags & 1) ? 0 : BE_ALGORITHM_NOT_INITIALIZED;
 }
 
-/* Once the AH object exists, SetInfo is allowed only for the three run-time info types (the IV of
- * CBC/CFB, the EC accelerator table, RESET_IV), each gated by its flag (2, 4, 8). Then the AddInfo
- * of the info type, and its NewHandler, if any, which builds the AH object.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Stores settings in an algorithm record and builds its algorithm from them. Once the algorithm exists, only three
+   kinds of late setting are accepted: a starting value, a speed-up table, and "change the starting value". Out: 0,
+   or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int B_AlgorithmSetInfo(BsafeAlgorithmObj *obj, B_AlgorithmInfoType *typeId, void *info)
 {
     B_AlgorithmInfoTypeVTable *vtbl;
@@ -93,6 +107,10 @@ directSet:
     return 0;
 }
 
+/* Gives an algorithm record's settings of one kind: from those stored, or made on request and then kept. Out: 0, or
+   an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int B_AlgorithmGetInfo(BsafeAlgorithmObj *obj, void **info, B_AlgorithmInfoType *typeId)
 {
     int status;

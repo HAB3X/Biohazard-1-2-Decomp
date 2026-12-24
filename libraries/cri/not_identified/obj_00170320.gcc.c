@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > not identified > obj_00170320.gcc.c */
 /* CRI's MPEG video decoder (MPV): the picture size, and an empty step of the start-up.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_00170320.gcc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define func_001704B8 MPV_GetDctCnt
 #define func_00170540 mpvlib_AllocLc

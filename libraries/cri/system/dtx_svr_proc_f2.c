@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > system > dtx_svr_proc_f2.c */
 /* CRI DTX: the thread that answers the IOP's calls.
    From a matched decomp.me scratch (decomp.me/scratch/wZhJw).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 typedef struct _sif_rpc_data {

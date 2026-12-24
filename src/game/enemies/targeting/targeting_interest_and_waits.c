@@ -114,8 +114,10 @@ s16 Enemy_RandomWaitFrames(void) {
    In: t, the enemy; motion, the animation's row in the table for this enemy type; blend, over how many frames to blend
    into it; start, the frame to start at. Out: nothing.
 
+   How the games differ: File 2's copy is in start_motion_on_unmarked_tracks_f2.c.
+
    Games: File 1 only.
-   Versions: Japanese. File 2's copy is in start_motion_on_unmarked_tracks_f2.c. */
+   Versions: Japanese. */
 void start_motion_on_unmarked_tracks(Thing *t, s16 motion,
                                                                                          u32 blend, f32 start) {
     s16 i;

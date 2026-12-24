@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp).
    xfree: frees through the application's free function when one is set.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00C0B7D0.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00C0B7D0 xfree
@@ -15,8 +16,8 @@ extern void free(void *buffer);
 
 /* Frees a block of memory through the function the game gave the web library, or through the C library's own when it
    gave none. In: `buffer`, the block.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00C0B7D0.c func_00C0B7D0
 void xfree(void *buffer) {
     if (!sceHTTPLibFreeFunction) {

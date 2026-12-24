@@ -2,12 +2,13 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdbuf_scan2.c */
 /* CRI Sofdec buffers (SFBUF): frame buffers, and the prepared and ended marks.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdbuf.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 void sfbuf_InitBufData(SfdBufEnt *ent, int state, int flag);
 
-/* Clears a frame buffer and the table of 16 frames.
+/* Clears one of the decoder's picture areas and the table of 16 picture records.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c sfbuf_InitVfrmBuf
@@ -27,7 +28,7 @@ void sfbuf_InitVfrmBuf(SfdPly *h, SfdBufEnt *ents, char **areas, int *sizes, int
     }
 }
 
-/* The size of a ring buffer.
+/* Gives the size of a ring area.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_GetRingBufSiz
@@ -38,7 +39,7 @@ int SFBUF_GetRingBufSiz(void *sfd, int index) {
     return ent->u.ring.sup.size;
 }
 
-/* How many bytes were read from a ring buffer in all.
+/* Gives how many bytes have been read from a ring area in all.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_GetRTot
@@ -49,8 +50,7 @@ int SFBUF_GetRTot(void *sfd, int index) {
     return ent->u.ring.rtot;
 }
 
-/* Marks whether a buffer is prepared. */
-/* Returns nothing, although the header says int.
+/* Marks whether an area is ready.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_SetPrepFlg
@@ -61,7 +61,7 @@ int SFBUF_SetPrepFlg(void *sfd, int index, int value) {
     ent->prepFlg = value;
 }
 
-/* Marks whether a buffer has ended.
+/* Marks whether an area has had its last data.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_SetTermFlg
@@ -72,7 +72,7 @@ void SFBUF_SetTermFlg(void *sfd, int index, int value) {
     ent->termFlg = value;
 }
 
-/* Whether a buffer is marked as ended.
+/* Says whether an area is marked as having had its last data.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_GetTermFlg

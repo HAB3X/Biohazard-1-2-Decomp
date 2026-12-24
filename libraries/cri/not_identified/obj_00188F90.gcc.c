@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > not identified > obj_00188F90.gcc.c */
 /* CRI Sofdec on the PS2 (SFMPVP): putting video data into the IPU's ring buffer.
-   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_00188F90.gcc.c. */
+   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_00188F90.gcc.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 #define func_00188418 viBufBeginPut
 #define func_00188508 viBufEndPut
 #define func_00188FF8 sfmpvp_PutVibuf

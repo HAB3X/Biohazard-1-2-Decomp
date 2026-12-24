@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdply_0_sfply_ChkCondDfl.c */
 /* CRI Sofdec handles: checking the default conditions.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
@@ -16,7 +17,8 @@ int SFPLY_cond_dfl[73] = {
 };
 extern int SFPLY_cond_dfl_guard[];
 
-/* Reports an error when the mark after the table of default conditions is not where it should be.
+/* Checks that the guard value stored after the table of starting settings is still there; if not, memory has been
+   overwritten and an error is reported.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_ChkCondDfl

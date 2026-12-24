@@ -706,7 +706,7 @@ void Zombie_FallAction(ActorF2 *a) {
     u8 slot;
 
     if (a->hp <= 0) {
-        a->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+        a->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
         a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     }
     slot = a->set;
@@ -736,7 +736,7 @@ void Zombie_FallActionFromStart(ActorF2 *a) {
     u8 slot;
 
     if (a->hp <= 0) {
-        a->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+        a->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
         a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     }
     slot = a->set;
@@ -770,7 +770,7 @@ void Zombie_RespawnAtRandomSpot(ActorF2 *a) {
     CrowdPlace *spot;
 
     gEnemySets[a->set].dead &= 0xF7;
-    a->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    a->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     switch (a->act[2]) {
     case 0:
         a->act[2] = 5;
@@ -823,7 +823,7 @@ void Zombie_AppearLaterAction(ActorF2 *a) {
 
     a->moveFlags = 5;
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    a->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    a->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     a->noFloor = 1; /* it is not put on the floor */
     switch (a->act[2]) {
     case 0:
@@ -873,7 +873,7 @@ void Zombie_WaitThenAppear(ActorF2 *a) {
     a->moveFlags = 5;
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->noFloor = 1; /* it is not put on the floor */
-    a->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    a->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     a->enemyFlags |= 8;
     switch (a->act[2]) {
     case 0:
@@ -942,7 +942,7 @@ void Zombie_OpenDoorLeave(ActorF2 *a) {
 
     a->moveFlags = 0xF;
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    a->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    a->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
     if (--a->timer1 <= 0) {
         if (read_zone_link_endpoint(a->doorId + 0x10, &bank, &node,
@@ -1002,7 +1002,7 @@ void Zombie_EntranceWait(ActorF2 *a) {
 
     a->moveFlags = 0xD;
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    a->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    a->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     a->enemyFlags |= 8;
     switch (a->act[2]) {
     case 0:
@@ -1034,7 +1034,7 @@ void Zombie_EntranceGetUp(ActorF2 *a) {
     a->moveFlags = 5;
     a->noFloor = 1; /* it is not put on the floor */
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    a->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    a->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     a->enemyFlags |= 8;
     switch (a->act[2]) {
     case 0:
@@ -1077,7 +1077,7 @@ void Zombie_ReturnSlowWalk(ActorF2 *a) {
     a->moveFlags = 5;
     a->noFloor = 1; /* it is not put on the floor */
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    a->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    a->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     a->enemyFlags |= 8;
     switch (a->act[2]) {
     case 0:

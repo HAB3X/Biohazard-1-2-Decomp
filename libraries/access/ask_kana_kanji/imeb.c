@@ -5,7 +5,8 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/g_alias.h"
 #include "capcom/types_4.h"
 #define func_mode D_0023C1B0
@@ -79,8 +80,8 @@ int disp_select(void);
 
 /* Builds the display codes for a clause shown as its first candidate (the engine's best guess). In: `pos`, `len`, the
    clause; `buf`, where to write. Out: how many codes were written.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023E7D0
 int first_makedisp(pos, len, buf)
 int pos;
@@ -91,8 +92,8 @@ u16 *buf; {
 
 /* Keeps only one candidate for the clause at `pos` and frees the others, once the player has confirmed it. In: `pos`;
    `flag`, 1 to keep the candidate the player picked from the list, otherwise the first one stays.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 (mh1-xbox src/main/ime/ime_nm.c)
 void unify_khmem(int pos, int flag) {
     KH **pk;
@@ -124,8 +125,8 @@ void unify_khmem(int pos, int flag) {
 
 /* Gives the whole conversion as it now stands as ordinary text (Shift-JIS), for the game to show or keep. Out: the
    text, in the engine's output area.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023E8E0
 u8 *select_tostr(void) {
     meantosjis(meanbuf, outbuf, disp_select());

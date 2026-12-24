@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > bsafe_ai_cbc.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai_cbc.c).
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai_cbc.c
 /*
@@ -16,12 +17,21 @@
 extern B_AlgorithmInfoTypeVTable bsafe_ai_cbc_V_TABLE;
 extern B_AlgorithmInfoType AIT_CBC;
 
+/* Hands back the descriptor for "the usual chaining rule (each block is mixed with the scrambled block before it)".
+   (An algorithm is chosen in this library by passing one of these descriptors, with its settings, to an algorithm
+   record.) Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int AI_CBC(void **info)
 {
     *info = &AIT_CBC;
     return 0;
 }
 
+/* Stores the usual chaining rule's setting, its starting value, with a copy kept where "change the starting value"
+   can find it.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int AIT_CBCAddInfo(void *key, BsafeInfoCache *cache, void **header)
 {
     ITEM *iv;

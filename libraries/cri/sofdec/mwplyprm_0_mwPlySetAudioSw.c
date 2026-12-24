@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwplyprm_0_mwPlySetAudioSw.c */
 /* CRI Sofdec player: the sound switch.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwplyprm.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd.h"
 #include "cri/sfd.h"
@@ -10,7 +11,7 @@
 
 extern char D_00220F28[];
 
-/* Switches the movie's sound on or off.
+/* Switches a movie's sound on or off. An invalid player is reported as an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlySetAudioSw

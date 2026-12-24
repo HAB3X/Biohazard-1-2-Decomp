@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
    R_rand_lib_cleanup: frees RCOM's default random generator.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAE3B8.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
 
@@ -11,6 +12,9 @@ M2C_UNK R_rand_free(s32);
 
 extern s32 R_rand_get_default(void);
 
+/* Frees the library's usual source of random bytes. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAE3B8.c func_00BAE3B8
 s32 R_rand_lib_cleanup(void) {
     R_rand_free(R_rand_get_default());

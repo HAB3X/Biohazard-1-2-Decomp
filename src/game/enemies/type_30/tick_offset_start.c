@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > enemies > type 30 > tick_offset_start.c */
-/* GAME.BIN: two enemy motions, and how the buttons steer a character in special phases. */
+/* Enemy type 30 (not known yet which enemy it is): the step in which it lies on the floor.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -10,7 +13,7 @@
 #include "giant_moth.h"
 #include "game_enemies_type_30_decls.h"
 
-/* The saved action bytes of an actor's previous state (see object.h's act[]). */
+/* The enemy's old action and step (prevAct), read at their place in the enemy (0xBE8 in File 1, 0xBFC in File 2). */
 typedef struct {
     u8 pad0[VER(0xBE8, 0xBFC)];
     u8 unkBE8;
@@ -18,12 +21,18 @@ typedef struct {
 } SavedActionView;
 
 
+/* Functions from other files. */
 void select_action_4_step_by_hp(DrawObjFull *o);
 void switch_motion_with_action_blend(DrawObjFull *o, s32 motion);
 
-/* Plays motion 0xE, then picks the exit its health allows; coming from action 3, substate 1 or 2, it first moves by a
-   fixed offset turned to its heading.
-   Both games. */
+/* Action 4, step 0: the enemy lies on the floor (animation 0xE), then gets up or dies, by its health. Coming from being
+   thrown off its target (action 3, steps 1 and 2), it is first moved 70 or 10 units back, so it lies where that
+   animation left it.
+
+   When the game runs it: once a frame in that step. In: o, the enemy. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void tick_offset_start(DrawObjFull *o) {
     SavedActionView *v = (SavedActionView *)o;
     Vec3 first;
@@ -34,6 +43,8 @@ void tick_offset_start(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         switch_motion_with_action_blend(o, 0xE);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
+        /* The offset turned to its heading (unk92); last frame's position moves too, so it does not look like a step.
+           */
         if (v->unkBE8 == 3 && v->unkBE9 == 1) {
             first = D_006DADE0;
             flvecRotY((f32 *)&first, kTwoPi * (f32)(s32)(u16)o->unk92 / 65536.0f);
@@ -47,6 +58,7 @@ void tick_offset_start(DrawObjFull *o) {
         }
         break;
     case 1:
+        /* Piece 1: when the animation ends, get up or die. */
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             select_action_4_step_by_hp(o);
         }

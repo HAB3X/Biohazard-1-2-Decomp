@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxdcd.c */
 /* CRI ADX: reading headers and decoding 4-bit blocks.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxdcd.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxdcd.h"
 #include "cri/string_2.h"
@@ -157,8 +158,9 @@ int ADX_DecodeInfoExVer(unsigned char *hdr, int size, unsigned char *ver, unsign
 }
 
 /* Reads the two starting sound values of each channel from an ADX header, which the unpacking formula begins from.
-   Headers before version 4 do not carry them; they are then 0. Out: 0; -1 when more of the header is needed; -2 when
-   the data does not start with the ADX mark.
+   Headers before version 4 do not carry them; they are then 0.
+   Out: 0; -1 on any failure. (A failure of the version reader, even its -2 for "not ADX", is turned into -1 here, so
+   the -2 written further down can never be given.)
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxdcd.c ADX_DecodeInfoExIdly

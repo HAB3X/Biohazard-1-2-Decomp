@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > system > mpsutl.c */
 /* CRI stream splitter (MPS): copying and filling memory in unrolled loops.
-   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpsutl.c. */
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mpsutl.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 
 /* Copies `n` bytes. The odd bytes go first one at a time; the rest go in blocks of 32, written out longhand for speed.
    Games: Both games.

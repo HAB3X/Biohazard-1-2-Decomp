@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxaiff.c */
 /* CRI ADX decoder: AIFF files, their header and their 16-bit samples.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxaiff.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 #include "cri/string_2.h"
@@ -73,8 +74,8 @@ unsigned char *AIFF_GetInfo(unsigned char *buf, int *sfreq, int *nch, int *bits,
         size = SWAP32_LEN(size);
         p += 4;
         switch (id) {
-        /* COMM: the sound's details. The sampling rate is stored as an 80-bit decimal number; only its top digits
-           and exponent are used. */
+        /* COMM: the sound's details. The sampling rate is stored as a number with a fraction, 80 bits long; only its
+           leading part and its scale are used. */
         case AIFF_COMM:
             if (!have_comm) {
                 if (size < 18) {
@@ -102,7 +103,8 @@ unsigned char *AIFF_GetInfo(unsigned char *buf, int *sfreq, int *nch, int *bits,
             break;
         /* SSND: note where the sound starts. */
         case AIFF_SSND:
-            /* @bug: a chunk that comes before COMM is not stepped over, so the walk goes on inside the samples. */
+            /* @bug: when the SSND piece itself comes before COMM, it is not stepped over, so the walk goes on inside
+               the sound values. */
             if (!have_ssnd) {
                 have_ssnd = 1;
                 ofs = GET32(p);

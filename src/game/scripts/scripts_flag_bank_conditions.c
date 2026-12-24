@@ -11,8 +11,10 @@
    Every command returns 0 to let the script go on to its next command; the "if" commands return 2 when they have
    skipped ahead.
 
+   How the games differ: File 2 has eight script counters where File 1 has four.
+
    Games: Both games.
-   Versions: Japanese. File 2 has eight script counters where File 1 has four. */
+   Versions: Japanese. */
 
 #include "common.h"
 #include "script.h"
@@ -329,8 +331,10 @@ s32 script_op_disable_typed_linked_records(u32 *args) {
    In: args[0], which counter (0 to 3; File 2: 0 to 7); args[1], the number to add.
    Out: 0. A counter number past the last one is ignored.
 
+   How the games differ: File 2 has eight counters, File 1 four.
+
    Games: Both games.
-   Versions: Japanese. File 2 has eight counters, File 1 four. */
+   Versions: Japanese. */
 s32 script_op_add_counter_four(u32 *args) {
     u32 i = args[0];
     s32 v = args[1];
@@ -350,8 +354,10 @@ s32 script_op_add_counter_four(u32 *args) {
    In: args[0], which counter; args[1], the number to take away.
    Out: 0.
 
+   How the games differ: File 2 has eight counters, File 1 four.
+
    Games: Both games.
-   Versions: Japanese. File 2 has eight counters, File 1 four. */
+   Versions: Japanese. */
 s32 script_op_subtract_counter_four(u32 *args) {
     u32 i = args[0];
     s32 v = args[1];

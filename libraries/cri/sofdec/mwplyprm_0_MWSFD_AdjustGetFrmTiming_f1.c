@@ -5,12 +5,13 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 
 #include "cri/cri_mwsfd.h"
 #include "cri/sfd.h"
 
-/* Sets how the movie player times its frames (Sofdec condition 44).
+/* Sets how a movie player times the handing over of its pictures (decoder setting 44).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c MWSFD_AdjustGetFrmTiming

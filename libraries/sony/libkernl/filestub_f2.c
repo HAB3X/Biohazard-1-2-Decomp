@@ -3,6 +3,7 @@
 /* Sony's kernel library (libkernl): file calls that the sound processor carries out.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission):
    src/sony/libkernl/filestub.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define __ps2_klibinfo__ D_001F0320
 #define _fswildcard D_001F03F0

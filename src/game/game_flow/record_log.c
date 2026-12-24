@@ -1,8 +1,10 @@
 /* BOTH GAMES | game > game flow > record_log.c */
 /* The record of the play: emptying it when a scenario starts, and counting how many scoring events the scenario has.
 
+   How the games differ: File 2's score record is smaller (0x5C bytes against 0xE8).
+
    Games: Both games.
-   Versions: Japanese. File 2's score record is smaller (0x5C bytes against 0xE8). */
+   Versions: Japanese. */
 #include "common.h"
 #include "options.h"
 #include "recordlog.h"

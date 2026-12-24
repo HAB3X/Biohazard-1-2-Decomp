@@ -4,8 +4,10 @@
    Words used here: a model is built on a skeleton of "joints" (bones), each with its own turn. Joint 22 is the one this
    file turns to aim, and joint 13 is the joint it hangs from. Angles are kept as whole numbers, 65536 to a full turn.
 
+   The two games' code is the same.
+
    Games: Both games.
-   Versions: Japanese. The two games' code is the same. */
+   Versions: Japanese. */
 
 #include "alpha_hunter.h"
 #include "alpha_hunter_actions.h"

@@ -4,7 +4,8 @@
    dir_ctrl: the directory lookup's control call; adds search directories, with X509_FILETYPE_DEFAULT taking SSLeay's
    default directory and its environment override.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAA860.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
 

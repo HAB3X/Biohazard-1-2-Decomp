@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttp_http_status_is_redirect.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c).
    check_state: meant to say whether a response is a redirect to follow.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <ctype.h>
 #include <pthread.h>
@@ -14,8 +15,8 @@
 
 /* Is meant to say whether the reply is a redirect to follow (status 300, 301, 302, 303, 305 or 307). Because of the
    bug noted inside, it always answers 0, so the library never follows a redirect by itself. In: `conn`. Out: 0.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp.c http_status_is_redirect
 int check_state(struct sceHTTPClient *conn) {
     int ret = 0;

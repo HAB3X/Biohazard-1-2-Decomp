@@ -25,7 +25,7 @@
    In: enemy, the dog. Out: nothing. Without a target, nothing happens.
 
    The pieces, by the number in act[2]:
-        0       its bite can hurt; start the leap animation (0x14) with hit record 8
+        0       its bite can hurt; start the leap animation (0x14) with its sound 8
         1       the leap. Once it is over 122 units off the floor: touching a character, bounce off them (piece 2);
                 a wall within 120 units, bounce off it (piece 3). If the animation ends first: a miss (piece 10)
         2, 3    the bounce (animation 0xC), sinking back to the floor; in piece 2 nothing can hit it

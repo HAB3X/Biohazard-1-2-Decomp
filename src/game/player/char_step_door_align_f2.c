@@ -33,14 +33,17 @@
         3   step 0x5D turns half round and starts animation 0x205F; then all go to action 1, step 0x34
         any other number: keep walking to the spot; then piece 1
 
+   How the games differ: File 1's copy blends differently, has a case for step 0x64, and turns round at piece 1.
+
    Games: File 2 only.
-   Versions: Japanese. File 1's copy blends differently, has a case for step 0x64, and turns round at piece 1. */
+   Versions: Japanese. */
 void Char_StepDoorAlignF2(DrawObjFull *o) {
     AlignFramesView *v = (AlignFramesView *)o;
     f32 n;
     s32 frames;
 
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does */
     o->moveFlags |= 0xF;
     o->unk31[1] = 0xFF;
     /* If it was just told to change its animation, start this step from its beginning. */
@@ -73,7 +76,7 @@ void Char_StepDoorAlignF2(DrawObjFull *o) {
     case 1:
         o->act[2]++; /* on to the next piece */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         switch (o->act[1]) {
         case 0x33:
@@ -119,7 +122,7 @@ void Char_StepDoorAlignF2(DrawObjFull *o) {
         switch (o->act[1]) {
         case 0x5D:
             o->unk92 += -0x8000;
-            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82(o);
             Char_StartMotion(o, 0x205F, 0.0f, 0.0f);
             break;

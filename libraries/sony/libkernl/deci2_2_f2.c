@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > sony > libkernl > deci2_2_f2.c */
 /* Sony's kernel library (libkernl): locking a debug link socket.
    From ICO's decomp (nathanialf/ico, MIT; its licence is in LICENSE beside this file): sce/libkernl/deci2.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "sdk/libkernl/libkernl_internal_2.h"
 

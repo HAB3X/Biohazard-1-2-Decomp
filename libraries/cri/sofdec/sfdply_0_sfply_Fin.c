@@ -2,12 +2,13 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdply_0_sfply_Fin.c */
 /* CRI Sofdec handles: ending a movie.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdply.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 int sfply_TrStop(SfdPly *h);
 
-/* Stops the elements and asks for the ended state.
+/* Ends a movie: stops the stages and notes that the "ended" state is wanted. Out: 0, or the stages' error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_Fin

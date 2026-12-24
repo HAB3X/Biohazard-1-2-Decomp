@@ -1,16 +1,18 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > cert_oid_SSLCERT_OID_to_string.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (cert_oid.c).
-   SSLCERT_OID_to_string: the long or short attribute name of a 2.5.4.x object identifier, or null. */
+   SSLCERT_OID_to_string: the long or short attribute name of a 2.5.4.x object identifier, or null.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /*
  * SSLCERT_OID_to_string.
  */
 
-/* Maps a 3-byte DER OID of the 2.5.4.x branch (id-at, prefix 55 04) to the name of the attribute,
- * long or short according to the third argument; 0 for the others.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Turns the 3-byte packed label of a name part into its usual name, long ("commonName") or short ("CN"). Out: the
+   name, or 0 for a label it does not know.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/cert_oid.c SSLCERT_OID_to_string
 const char *SSLCERT_OID_to_string(oid, len, shortform) const unsigned char *oid;
 long len;

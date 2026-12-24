@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp): making a client, moving a body in blocks with progress reports,
    doing a request (on a thread of its own when the client asks for that) and reading one line of a response.
    open-bn's Linux build differs here, so these are written from the original code.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "http/scehttp_2.h"
 #include "nethttp/libhttp_gp.h"
 #include "nethttp/libhttp_kernel.h"
@@ -50,8 +51,8 @@ extern char D_0071A2C8[]; /* the request thread's name */
 
 /* Makes a new web connection record with the default settings and its two helper jobs. The lobby's web pages call it
    before each request. Out: the record, or 0 when memory ran out or the jobs could not be made.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 struct sceHTTPClient *sceHTTPCreate(void) {
     /* Step 1. Get cleared memory for the record. */
     struct sceHTTPClient *conn = xcalloc(1, sizeof(struct sceHTTPClient));
@@ -95,8 +96,8 @@ struct sceHTTPClient *sceHTTPCreate(void) {
 /* Sends the body of a web request a block at a time, reporting progress to the game after each full block of an
    upload. In: `conn`, the connection; `buf`, `len`, the body. Out: the bytes sent; 0 or a negative number when a send
    failed; -1 when the time limit passed.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int hashed_send(struct sceHTTPClient *conn, const char *buf, int len) {
     int left;
     unsigned int next;
@@ -144,8 +145,8 @@ int hashed_send(struct sceHTTPClient *conn, const char *buf, int len) {
 /* Carries out one web request from start to finish: builds it, sends it with any body, and reads the server's reply.
    If the reply asks for it (a redirect or a login), it goes round again.
    In: `conn`, the connection. Out: 0 when a reply was read, -1 on failure.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int transaction(struct sceHTTPClient *conn) {
     unsigned int added;
     char *request;
@@ -216,11 +217,9 @@ done:
    request is set up. It either runs the request on a job of its own and returns at once, or runs it here and returns
    when the reply is in.
    In: `conn`, the connection. Out: 0 when started (or done), -1 on failure; sceHTTPGetClientError says why.
-   Starts the client's request: on a new thread running transaction when request_async is set (returns 0), at once
-   otherwise (returns transaction's result). -1 on failure.
    @bug: with a null conn, the error is stored through it.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int sceHTTPRequest(struct sceHTTPClient *conn) {
     struct ThreadParam thread;
     int result;
@@ -253,8 +252,9 @@ int sceHTTPRequest(struct sceHTTPClient *conn) {
     /* Step 4 (own-job form). Get memory for the job, describe it and make it, then start it with the connection. Any
        failure frees what was made. */
     if (conn->request_async != 0) {
-        /* match: result holds the -1 the thread id is compared with and reset to; written as literals, the compiler
-           takes StartThread's result for it after the failure test */
+        /* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the
+           game's exact machine code. result holds the -1 the thread id is compared with and reset to; written as
+           literals, the compiler takes StartThread's result for it after the failure test */
         result = -1;
         conn->request_stack = xmalloc(conn->thread_stack);
         if (conn->request_stack == 0) {
@@ -300,11 +300,9 @@ int sceHTTPRequest(struct sceHTTPClient *conn) {
 /* Receives one line of the server's reply, a byte at a time, up to the line end. The memory for the line doubles
    whenever it fills. In: `conn`, the connection; `len`, where to put the line's length. Out: the line without its
    line-end characters (the caller frees it), or 0 on failure.
-   Receives a response line a byte at a time into a buffer that doubles as needed, without its CR and LF. Returns the
-   buffer (the caller frees it) with its length in *len, or null.
    @bug: after the buffer grows, p still points into the old one.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 char *readline(struct sceHTTPClient *conn, int *len) {
     int size = 128;
     char *line;

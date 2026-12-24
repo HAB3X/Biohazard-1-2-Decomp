@@ -142,7 +142,7 @@ s32 Struggle_StepGrab1And2(DrawObjFull *o) {
     case 3:
         if (o->hitFlags & 1) {
             o->act[2] = 0xA;
-            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
             break;
         }
         /* No "break": the count below runs for piece 3 too. */
@@ -154,14 +154,14 @@ s32 Struggle_StepGrab1And2(DrawObjFull *o) {
             case 1:
                 if (o->struggle & 0x80) {
                     o->act[2] = 0x14;
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                 } else {
                     switch (o->act[2]) {
                     case 5:
                     case 6:
                         if (o->hp > 1) {
                             o->act[2] = 0xA;
-                            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                         }
                         break;
                     }
@@ -170,7 +170,7 @@ s32 Struggle_StepGrab1And2(DrawObjFull *o) {
             case 2:
                 if (o->act[2] == 5) {
                     o->act[2] = 0xA;
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                 }
                 break;
             }
@@ -190,10 +190,10 @@ s32 Struggle_StepGrab1And2(DrawObjFull *o) {
             o->act[2] >= 0x20) {
             if (o->struggle & 0x80) {
                 o->act[2] = 0x25;
-                Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
             } else if (o->hp > 0) {
                 o->act[2] = 0x23;
-                Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
             }
         }
         break;

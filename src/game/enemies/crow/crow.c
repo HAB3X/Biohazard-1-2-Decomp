@@ -25,8 +25,10 @@
    Words used: a "motion" is an animation, known by its number. "Interest" is a score the crow keeps for each person: it
    grows while they are near or in view, and at 250 the crow is ready to go for them.
 
-   Versions: checked against the Japanese discs. Some functions here are File 1's only; File 2 has its own copies in the
-   files ending _f2. */
+   How the games differ: Some functions here are File 1's only; File 2 has its own copies in the files ending _f2.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -49,8 +51,8 @@ s8 Enemy_Notices(Thing *t, void *p, s32 range, s32 b, f32 far);
    When the game runs it: once a frame while the crow is in action 1.
    In: t, the crow. Out: nothing.
 
-   Versions: checked against the Japanese disc.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Crow_RunMoveAction(Thing *t) {
     /* How far and how wide it sees come from its own record; 10 is the bone it looks from. */
     Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 10);
@@ -69,8 +71,8 @@ void Crow_RunMoveAction(Thing *t) {
         1  play the motion and watch for a target
         2  a target was seen: wait a random time, then look again
 
-   Versions: checked against the Japanese disc.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Crow_MoveStep0(Thing *t) {
     s16 n; /* a counter, one less */
 
@@ -133,8 +135,8 @@ void Crow_MoveStep0(Thing *t) {
 
    In: t, the crow. Out: nothing; the crow itself is changed.
 
-   Versions: checked against the Japanese disc.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Crow_MoveStep1(Thing *t) {
     s16 n; /* a counter, one less */
 
@@ -185,8 +187,8 @@ void Crow_MoveStep1(Thing *t) {
 
    In: t, the crow. Out: nothing; the crow itself is changed.
 
-   Versions: checked against the Japanese disc.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Crow_MoveStep2(Thing *t) {
     s16 n; /* a counter, one less */
 
@@ -237,8 +239,8 @@ void Crow_MoveStep2(Thing *t) {
 
    In: t, the crow. Out: nothing; the crow itself is changed.
 
-   Versions: checked against the Japanese disc.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Crow_MoveStep6(Thing *t) {
     s16 n; /* a counter, one less */
 
@@ -296,8 +298,8 @@ void Crow_MoveStep6(Thing *t) {
    When the game runs it: once a frame while the crow is in action 1, step 7.
    In: t, the crow. Out: nothing; at frame 20 of the motion it goes on to step 8 (flying).
 
-   Versions: checked against the Japanese disc.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Crow_TakeOffStep(Thing *t) {
     t->skipRootMotion = 1; /* the motion does not move the crow yet */
     switch (t->act[2]) {
@@ -494,8 +496,8 @@ void Crow_ChaseFlyStep(Thing *enemy) {
    When the game runs it: once a frame while the crow is in action 1, step 10.
    In: t, the crow. Out: nothing; 1500 units above its starting height it goes to action 5, step 3 (hidden).
 
-   Versions: checked against the Japanese disc.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Crow_ClimbAwayStep(Thing *t) {
     s16 n; /* an angle, changed by one step */
 
@@ -569,8 +571,8 @@ void Crow_ClimbAwayStep(Thing *t) {
    end with (the "slide" fields).
    Out: nothing; after 20 frames the crow is exactly as the other machine has it.
 
-   Versions: checked against the Japanese discs.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Crow_GlideToSentPose(Thing *t) {
     /* For this frame: walls do not stop it, nothing can hit it, and its motion does not move it. */
     t->moveFlags = 5;
@@ -612,8 +614,8 @@ void Crow_GlideToSentPose(Thing *t) {
    When the game runs it: once a frame while the crow is in action 2.
    In: t, the crow. Out: nothing.
 
-   Versions: checked against the Japanese disc.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Crow_Attack(Thing *t) {
     jtbl_006D7FE8[t->act[1]](t);
 }
@@ -909,8 +911,8 @@ void Crow_DiveLatchStep(CrowDiveView *t) {
 
    The name is a guess.
 
-   Versions: checked against the Japanese disc.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Crow_TargetContactActor(Thing *o) {
     void *p; /* the person touched */
 
@@ -941,8 +943,10 @@ s32 Crow_TargetContactActor(Thing *o) {
    When the game runs it: once a frame while the crow is in action 3.
    In: t, the crow. Out: nothing.
 
-   Versions: checked against the Japanese discs. Only the list differs.
-   Both games. */
+   Only the list differs.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Crow_RunHurtAction(Thing *t) {
     gEnemySets[t->set].dead |= 0x10;
 #ifdef VERSION_F2
@@ -958,8 +962,10 @@ void Crow_RunHurtAction(Thing *t) {
    When the game runs it: once a frame while the crow is in action 3, step 0.
    In: t, the crow. Out: nothing; when the motion ends it is flying (action 1, step 8).
 
-   Versions: checked against the Japanese discs. Each game calls its own "start an action" function.
-   Both games. */
+   How the games differ: each game calls its own "start an action" function.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Crow_TakeOffAfterHitStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -989,8 +995,8 @@ void Crow_TakeOffAfterHitStep(Thing *t) {
    What the player sees: the crow reacts to the hit with three motions in a row, then flies off.
    In: t, the crow. Out: nothing; at the end it is flying (action 1, step 8).
 
-   Versions: checked against the Japanese disc.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Crow_HurtAndTakeOffStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -1024,14 +1030,15 @@ void Crow_HurtAndTakeOffStep(Thing *t) {
    When the game runs it: once a frame while the crow is in action 4.
    In: t, the crow. Out: nothing.
 
-   Each frame: it cannot be hit, partners ignore it (flag 0x200; flag 1 is not known yet), and the step's function runs.
+   Each frame: it cannot be hit, players' aim skips it and partners ignore it (flags 1 and 0x200), and the step's
+   function runs.
 
-   Versions: checked against the Japanese discs.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Crow_Down(Thing *t) {
     t->moveFlags |= 4; /* for this frame: nothing can hit it */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     (&jtbl_23A930)[t->act[1]](t);
 }
 
@@ -1043,8 +1050,8 @@ void Crow_Down(Thing *t) {
    Piece 0 starts the motion, piece 1 keeps it going. Piece 5 starts it afresh; another part of the game can ask for
    that by setting act[2] to 5.
 
-   Versions: checked against the Japanese discs.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Crow_LieStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -1068,8 +1075,10 @@ void Crow_LieStep(Thing *t) {
    When the game runs it: once a frame while the crow is in action 5.
    In: t, the crow. Out: nothing.
 
-   Versions: checked against the Japanese discs. Only the list differs.
-   Both games. */
+   Only the list differs.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Crow_Waiting(Thing *t) {
 #ifdef VERSION_F2
     D_0071A200[t->act[1]](t);
@@ -1084,13 +1093,13 @@ void Crow_Waiting(Thing *t) {
    When the game runs it: once a frame while the crow is in action 5, step 0 or 1.
    In: t, the crow. Out: nothing.
 
-   Versions: checked against the Japanese discs.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Crow_CircleStep(Thing *t) {
     /* Each frame: walls do not stop it, it cannot be hit, partners ignore it, it does not stand on the floor. */
     t->moveFlags = 5;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
@@ -1116,16 +1125,16 @@ void Crow_CircleStep(Thing *t) {
    What the player sees: the crow is gone.
    In: o, the crow. Out: nothing.
 
-   Versions: checked against the Japanese disc.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Crow_HideStep(Thing *o) {
     o->visible = 0; /* not drawn */
     o->moveFlags = 0x1F; /* all five movement flags: among them, walls do not stop it and nothing can hit it */
     o->noHitTimer = NO_HIT_FOREVER;
     o->noFloor = 1; /* it is not put on the floor */
-    o->enemyFlags |= 0x209; /* partners ignore it (0x200); flags 1 and 8 are not known yet */
-    /* Note hidden-step number 3 in the crow and in its group's record; the other players' machines are told the
-       group's. */
+    o->enemyFlags |= 0x209; /* players' aim skips it (1), partners too (0x200); flag 8 is not known yet */
+    /* Note hidden step 3 in the crow and in its group's record. Nothing is sent here; the group's number goes to the
+       other players' machines with later updates. */
     o->unkC2B = 3;
     gEnemySets[o->set].hiddenStep = 3;
 }
@@ -1143,8 +1152,8 @@ void Crow_HideStep(Thing *o) {
       it does not notice the target within 800 units           keep flying
       otherwise                                                attack (action 2): step 0 ten times in 16, else step 1
 
-   Versions: checked against the Japanese disc.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Crow_ChooseAction(Thing *t) {
     DrawObjFull *target = t->target; /* who it is after */
 
@@ -1181,8 +1190,8 @@ void Crow_ChooseAction(Thing *t) {
 
    In: t, the crow. Out: nothing.
 
-   Versions: checked against the Japanese disc.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 static void Crow_ReadStepForMatch(Thing *t) {
     if (t->target != NULL) {
         if (t->act[0] == 1) {
@@ -1203,8 +1212,8 @@ static void Crow_ReadStepForMatch(Thing *t) {
    When the game runs it: every time the crow starts a step.
    In: t, the crow. Out: nothing; its timers are set.
 
-   Versions: checked against the Japanese disc.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Crow_StartStepTimers(Thing *t) {
     /* Both timers start at zero. Only two steps of action 1 get a time: */
     t->timer1 = 0;
@@ -1235,8 +1244,8 @@ void Crow_StartStepTimers(Thing *t) {
    Out: nothing. The crow is in action 3, at step 0, 1 or 2 if it stands on the ground, or step 3, 4 or 5 if it is in
    the air (noFloor is set while it flies).
 
-   Versions: checked against the Japanese discs.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void Crow_StartHurt(Thing *t, u8 k) {
     t->act[0] = 3;
     t->act[2] = 0;
@@ -1271,8 +1280,8 @@ void Crow_StartHurt(Thing *t, u8 k) {
 
    In: t, the crow. Out: nothing.
 
-   Versions: checked against the Japanese disc.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Crow_StartStrongHurt(Thing *t) {
     t->act[0] = 3;
     t->act[2] = 0;
@@ -1297,8 +1306,8 @@ void Crow_StartStrongHurt(Thing *t) {
       0x64 to 0x6A          part 1
       any other             part 0
 
-   Versions: checked against the Japanese disc.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Crow_ShowModelParts(Thing *t) {
     switch ((u16)t->layers[0].motion) {
     case 0x96:
@@ -1346,8 +1355,8 @@ void Crow_ShowModelParts(Thing *t) {
    the crow faces, stretched by the crow's size unless flag 8 ("unscaled") is set, multiplied by moveScale, and added to
    the position.
 
-   Versions: checked against the Japanese disc.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void Crow_MoveByMotionStep(Thing *t) {
     Mat44 rot; /* the turn for the way it faces */
     Mat44 scale; /* the stretch for its size */

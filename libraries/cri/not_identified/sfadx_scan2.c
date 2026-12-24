@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > not identified > sfadx_scan2.c */
 /* CRI Sofdec audio element (ADX): the ended marks, pausing and the header values.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfadx.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/cri_adxt.h"

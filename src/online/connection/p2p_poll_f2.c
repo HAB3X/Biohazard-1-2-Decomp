@@ -17,14 +17,15 @@
    the link's state:
      1  waiting for the network: move to state 2 once it is ready
      2  joining: when all players are connected, note how many there are, which one this console is, the order of
-        play, and whether this console is the host (player 0); start the session and move to state 3
+        play, and whether this console is the host (player 0); start the session and move to state 3. When joining
+        fails (answer 4), move to state 5
      3  running: do one frame of the session; if it reports an error, move to state 5
      4, 5  finished: nothing more to do
-   If the network itself reports an error (status 4), the link goes to state 5. (session_exit_f1.c) does not.
+   If the network itself reports an error (status 4), the link goes to state 5 and a serious session error (5) is
+   recorded.
 
    Games: File 2 only.
-   Versions: Japanese. File 2 also records a serious session error (5) when the network reports an error; File 1's
-   copy */
+   Versions: Japanese. File 1's copy (session_exit_f1.c) does not record the serious session error. */
 // src: File 1's CngNetMcsP2PPoll (MH1 0x0022E450)
 void CngNetMcsP2PPoll(CNGP2P *p) {
     f32 t;
@@ -36,6 +37,7 @@ void CngNetMcsP2PPoll(CNGP2P *p) {
     p->delta = t - p->elapsed;
     p->elapsed = t;
     r = CnInetNetworkStatusCheck();
+    /* 2: the network is up. */
     if (r == 2) {
         switch (p->state) {
         case 1:
@@ -43,6 +45,7 @@ void CngNetMcsP2PPoll(CNGP2P *p) {
             break;
         case 2:
             r = InetConnectStart();
+            /* 3: every player is connected; 4: joining failed. */
             if (r == 3) {
                 p->num = InetGame[0];
                 p->me = gNetSelfIndex[0];
@@ -71,6 +74,7 @@ void CngNetMcsP2PPoll(CNGP2P *p) {
     } else {
         switch (r) {
         case 4:
+            /* 4: the network reports an error. */
             p->state = 5;
             mcsls_critical_error(5);
             break;

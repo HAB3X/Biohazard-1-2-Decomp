@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 
 #include "cri/svm.h"
@@ -18,7 +19,7 @@ enum {
 
 extern int mwsfsvr_vsync_svr_id;
 
-/* Registers a function to run at every vertical sync and keeps its server id.
+/* Registers a function to run on the screen-refresh round, and keeps the slot it was given.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVM_EntryVfunc

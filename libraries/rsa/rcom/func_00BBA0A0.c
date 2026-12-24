@@ -4,7 +4,8 @@
    OP_decode: decodes a buffer in one call with the caller's context or a temporary one: item codes, then the input,
    then the run.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BBA0A0.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/types_5.h"
 
@@ -18,6 +19,11 @@ extern void OP_CTX_set_function(void *, OperationCallback);
 
 extern s32 OP_CTX_code(void *, void *), OP_CTX_run(void *, void *), OP_CTX_decode(void *, void *, s32, s32);
 
+/* Reads a packed value (such as a key) by running a reading script over it: sets a runner up (the caller's, or one
+   on the stack), unpacks the bytes, runs the script, and cleans up. The script pulls the wanted numbers out into a
+   list of named values. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBA0A0.c func_00BBA0A0
 s32 OP_decode(u8 *supplied, void *options, void *operation, void *buffer, s32 length, s32 mode) {
     s32 result;

@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > evp_enc_ctxnew.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_enc_ctxnew.c).
    EVP_CIPHER_CTX_new: allocates and initialises a cipher context.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/evp/evp_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -67,8 +67,8 @@
 
 /* SSL-C: the EVP_CIPHER_CTX has an allocated cipher_data buffer instead of the union c, which
  * init, new, free and cleanup manage.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_enc_ctxnew.c EVP_CIPHER_CTX_new
 #line 70
 

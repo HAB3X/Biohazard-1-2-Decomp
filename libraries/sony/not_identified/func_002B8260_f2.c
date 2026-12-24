@@ -4,6 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address. Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define D_00513DC0 D_00278400
 #define D_004AC1B0 D_00229F60
@@ -41,10 +42,6 @@ extern unsigned int _sceMcFatGetNextClust(int, unsigned int, int *);
    the folder's first block; `n`, how many entries the folder has.
    Out: 0 when found. 0x81010002 when it is not there. 0x81019002 when the folder is damaged. 0x8101006F on a card
    error.
-   Looks for a name in one folder of the memory card, reading the folder a cluster at a time and following its chain
-   of clusters. In: `idx`, the card; `name`; `cl`, the folder's first cluster; `n`, how many entries it has. Out: 0
-   with the entry in `out` and its place in `pos`, or an error code when it is not there or the card could not be
-   read.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B8260.c _SearchEntry

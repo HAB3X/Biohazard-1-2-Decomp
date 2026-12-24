@@ -4,7 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #define D_005E5F40 buf
 #define func_002D9C80 sceNetcnfifSetup
 #define func_002D9D28 sceNetcnfifInit
@@ -16,8 +18,8 @@ void func_001C48E8__as_memset(void *, int, int);
 
 /* Gets the network settings library's request area ready for a new request: takes the lock and wipes the area to
    zeros. Out: the lock step's result.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/sdk/netcnfif/func_002D9D28.c func_002D9D28
 int func_002D9D28(void) {
     int result = func_002D9C80();

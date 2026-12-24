@@ -16,8 +16,10 @@
 
 /* Reserves an item slot for a player who is picking the item up, unless the player has flag 0x2000000.
 
+   How the games differ: File 1's is ItemSlot_Reserve.
+
    Games: File 2 only.
-   Versions: Japanese. File 1's is ItemSlot_Reserve. */
+   Versions: Japanese. */
 void reserve_item_slot_for_player(u8 slot, u8 player) {
     ItemSlot *e = &gRoomItems[slot];
 

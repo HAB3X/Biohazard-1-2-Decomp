@@ -3,7 +3,8 @@
 /* netdnas: checks an object's signature: encodes it, hashes the bytes with the algorithm's digest and verifies the
    signature with the public key. Returns 1, 0 for a bad signature, -1 on error. PAL ASN1_verify, adapted from SSLeay
    0.9.1b, crypto/asn1/a_verify.c. See THIRD_PARTY.md.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -78,8 +79,8 @@ extern int func_006EAA20(RcomEvpDigest *ctx, unsigned char *signature, unsigned 
                          EVP_PKEY *key); /* EVP_VerifyFinal */
 
 /* likely: ASN1_verify (high; same instructions as nethttp's ASN1_verify; name held: already a symbol of the game)
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA0C08.c func_00BA0C08
 int func_006D15A0(int (*encode)(char *, unsigned char **), X509_ALGOR *algorithm, ASN1_STRING *signature, char *data,
                   EVP_PKEY *key) {

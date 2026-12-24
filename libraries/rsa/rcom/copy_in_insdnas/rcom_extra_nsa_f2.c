@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > rcom_extra_nsa_f2.c */
 /* insdnas: functions of the RSA RCOM library that the library list does not link. The bodies are the library's own;
    the #defines below stand for this overlay's names.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #define AHChooseEncryptDecryptFinal AHChooseEncryptEncryptFinal
@@ -21,6 +22,10 @@
 #include "rcom/checksurrender.h"
 #include "rcom/cmp.h"
 
+/* Finishes RSA unscrambling: unscrambles the collected block, takes the filling off, and copies the data out. Out:
+   0, or an error for wrong filling or too little output room.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 AH_RSAEncryptionDecryptFinal
 int AH_RSAEncryptionDecryptFinal(AH_RSAEncryption *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
                                     void *randomAlg, void *surrender)
@@ -57,6 +62,10 @@ int AH_RSAEncryptionDecryptFinal(AH_RSAEncryption *this_, void *output, unsigned
     return 0;
 }
 
+/* Finishes the RSA step of checking a signature: unscrambles the collected block into the output memory, takes the
+   filling off, and leaves the signed value there. Out: 0, or an error.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 AH_RSASignatureDecryptFinal
 int AH_RSASignatureDecryptFinal(AH_RSAEncryption *this_, void *output, unsigned int *outLen, unsigned int maxOutLen,
                                    void *randomAlg, void *surrender)
@@ -96,11 +105,11 @@ int AH_RSASignatureDecryptFinal(AH_RSAEncryption *this_, void *output, unsigned 
 }
 
 // src: OPENBN ref/rcom-1.1.0 CMP_ComputeWindowTable
-/* Scans the exponent from the top with CMP_GetBitsAtIndex and stores (bits used, window value) for
- * each window in a new array; *maxWindow gets the largest window value. 0x104 when *table is not 0,
- * 0x100 when the allocation fails.
+/* Cuts a power into windows from the top: for each, how many bits it used and its value. Out: 0 with a freshly taken
+   table; 0x104 when a table was already given; 0x100 when memory runs out.
    Games: File 2 only.
    Versions: Japanese. */
+// src: OPENBN ref/rcom-1.1.0 CMP_ComputeWindowTable
 int CMP_ComputeWindowTable(CMPInt *e, int *wbits, unsigned int **table,
                            int *tableLen, int *maxWindow)
 {
@@ -152,12 +161,11 @@ int CMP_ComputeWindowTable(CMPInt *e, int *wbits, unsigned int **table,
 }
 
 // src: OPENBN ref/rcom-1.1.0 CMP_EstimateMSWQuotient
-/* One trial quotient word for CMP_ModularReduce: divides the two leading words of the remainder by
- * the leading word of the modulus (on scratch copies of their top words) and returns q and
- * prod = q * modulus; both are 0 when the remainder is not longer than the modulus. The returns of
- * CMP_ShiftRightByCMPWords and of the last CMP_Multiply are not checked.
+/* Makes one guess at the next piece of a long division's quotient, from the top pieces of the remainder and the
+   divisor, and gives the guess times the divisor for the caller to check and subtract. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
+// src: OPENBN ref/rcom-1.1.0 CMP_EstimateMSWQuotient
 int CMP_EstimateMSWQuotient(CMPInt *rem, CMPInt *modulus, CMPInt *q, CMPInt *prod)
 {
     CMPInt topRem;
@@ -222,8 +230,7 @@ int CMP_EstimateMSWQuotient(CMPInt *rem, CMPInt *modulus, CMPInt *q, CMPInt *pro
 }
 
 // src: OPENBN ref/rcom-1.1.0 CMP_ShiftRightByBits
-/* Shifts right by n bits in place: whole words through CMP_ShiftRightByCMPWords, then the remaining
- * 0-63 bits.
+/* Moves a big number down by a number of bits, in place. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 int CMP_ShiftRightByBits(int bits, CMPInt *x)
@@ -270,8 +277,8 @@ int CMP_ShiftRightByBits(int bits, CMPInt *x)
 }
 
 // src: OPENBN ref/rcom-1.1.0 B_MemoryPoolAdoptHelper (the same code; this copy takes the size before the block)
-/* Records the block `data` of `size` bytes, with its destructor, in the pool; grows the table of entries by ten when it is
-   full. 600 when the table cannot grow.
+/* Notes a block of memory, with its clean-up function, in a pool's list, which grows ten places at a time. Out: 0;
+   600 when the list cannot grow.
    Games: File 2 only.
    Versions: Japanese. */
 int func_006C4A20(BsafeMemoryPool *pool, unsigned int size, void *data, BsafeDestructorFn destructor)

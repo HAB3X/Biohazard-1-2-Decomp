@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > bsafe_am_ecb.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_am_ecb.c).
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_am_ecb.c
 /*
@@ -18,12 +19,19 @@ typedef struct EcbContext {
     unsigned int len;
 } EcbContext;
 
+/* Part of the function table of the "no chaining" rule: says how much working memory it needs (8 bytes). Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int ECBQuery(unsigned int *contextLen)
 {
     *contextLen = 8;
     return 0;
 }
 
+/* Part of the function table of the "no chaining" rule: takes memory for one block. Out: 0, or 16 when memory runs
+   out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int ECBInit(EcbContext *ctx, void *unused, const unsigned char *info)
 {
     unsigned int len = *info;
@@ -50,6 +58,10 @@ static int ECBInit(EcbContext *ctx, void *unused, const unsigned char *info)
         }                                                            \
     }
 
+/* Part of the function table of the "no chaining" rule: scrambles every whole block of the data, each on its own.
+   Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int ECBEncryptUpdate(EcbContext *ctx, A_BlockCipherAlga *ops, void *algCtx,
                             unsigned char *output, unsigned int *outputLen,
                             const unsigned char *input, unsigned int inputLen)
@@ -75,6 +87,10 @@ static int ECBEncryptUpdate(EcbContext *ctx, A_BlockCipherAlga *ops, void *algCt
     return 0;
 }
 
+/* Part of the function table of the "no chaining" rule: unscrambles every whole block of the data, each on its own.
+   Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int ECBDecryptUpdate(EcbContext *ctx, A_BlockCipherAlga *ops, void *algCtx,
                             unsigned char *output, unsigned int *outputLen,
                             const unsigned char *input, unsigned int inputLen)
@@ -100,14 +116,18 @@ static int ECBDecryptUpdate(EcbContext *ctx, A_BlockCipherAlga *ops, void *algCt
     return 0;
 }
 
-/* Final has nothing to realign: there is no IV.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Part of the function table of the "no chaining" rule: nothing to finish. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int ECBFinal(EcbContext *ctx)
 {
     return 0;
 }
 
+/* Part of the function table of the "no chaining" rule: gives the block size. Out: 0, or 11 when it has not been
+   set.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int ECBGetBlockLen(EcbContext *ctx, unsigned int *blockLen)
 {
     unsigned int len = ctx->len;
@@ -118,12 +138,19 @@ static int ECBGetBlockLen(EcbContext *ctx, unsigned int *blockLen)
 
 static int ECBContextDestructor(EcbContext *ctx);
 
+/* Part of the function table of the "no chaining" rule: arranges for its block memory to be freed with its working
+   record. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int ECBSetContextDestructor(BsafePoolEntry *entry)
 {
     entry->destructor = (BsafeDestructorFn)ECBContextDestructor;
     return 0;
 }
 
+/* Wipes and frees the "no chaining" rule's block memory. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int ECBContextDestructor(EcbContext *ctx)
 {
     if (ctx == 0)
@@ -135,6 +162,10 @@ static int ECBContextDestructor(EcbContext *ctx)
     return 0;
 }
 
+/* Part of the function table of the "no chaining" rule: stands in the place of what this half cannot do (changing a
+   starting value, of which it has none). Out: 9, "not supported".
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 static int ECBRestart(void)
 {
     return 9;

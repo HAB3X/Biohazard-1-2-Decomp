@@ -63,7 +63,7 @@ void Dog_Update(Thing *t) {
         }
     }
     if (t->hp <= 0) {
-        t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+        t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     } else {
         t->enemyFlags &= ~0x201;
     }
@@ -108,7 +108,7 @@ void func_0058B640(Thing *t) {
         }
     }
     if (t->hp <= 0) {
-        t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+        t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     } else {
         t->enemyFlags &= ~0x201;
     }
@@ -123,7 +123,7 @@ void func_0058B640(Thing *t) {
     if (t->posture != 0) {
         t->moveFlags |= 4; /* for this frame: nothing can hit it */
         t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-        t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+        t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     }
     Enemy_SendChangedMessage(t, t->tellOthers);
 }

@@ -55,7 +55,7 @@ void Char_StepSinkToDeath(DrawObjFull *o) {
         o->unk4E4[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, (MotRef *)D_006D59B8);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -101,7 +101,7 @@ void Char_StepSinkToDeath(DrawObjFull *o) {
         o->act[3] = 0;
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->status |= 0x1000;
-        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         break;
     }
 }

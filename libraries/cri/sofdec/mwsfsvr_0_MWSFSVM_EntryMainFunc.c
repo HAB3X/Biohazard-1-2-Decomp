@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfsvr_0_MWSFSVM_EntryMainFunc.c */
 /* CRI Sofdec server: its main function.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsvr.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/svm.h"
 
@@ -14,7 +15,7 @@ enum {
 
 extern int mwsfsvr_main_svr_id;
 
-/* Registers a function to run in the main server and keeps its number.
+/* Registers a function to run on the main round, and keeps the slot it was given.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVM_EntryMainFunc

@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_resize.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_resize.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_resize.c
@@ -13,7 +14,7 @@
  */
 #include "rcom/bsafe.h"
 
-/* Sets up an empty resize context.
+/* Sets up an empty resizable working memory.
    Games: File 2 only.
    Versions: Japanese. */
 void ResizeContextConstructor(BsafePoolEntry *ctx)
@@ -22,7 +23,7 @@ void ResizeContextConstructor(BsafePoolEntry *ctx)
     T_memset(ctx, 0, sizeof(BsafePoolEntry));
 }
 
-/* Runs the pending destructor, then clears and frees the buffer.
+/* Frees a resizable working memory: runs its clean-up function if one is set, then wipes and frees it.
    Games: File 2 only.
    Versions: Japanese. */
 void ResizeContextDestructor(BsafePoolEntry *ctx)
@@ -35,9 +36,8 @@ void ResizeContextDestructor(BsafePoolEntry *ctx)
     T_free(ctx->dataPtr);
 }
 
-/* Resizes the buffer: runs the pending destructor, returns at once when the size does not change,
- * then clears the old contents and reallocates. BE_ALLOC when the allocation fails (the old buffer stays,
- * its size becomes 0).
+/* Gives a resizable working memory a new size: runs the pending clean-up function, and unless the size is unchanged,
+   wipes the old contents and takes memory afresh. Out: 0, or an error when memory runs out.
    Games: File 2 only.
    Versions: Japanese. */
 int ResizeContextMakeNewContext(BsafePoolEntry *ctx, unsigned int newSize)

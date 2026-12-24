@@ -1,9 +1,9 @@
 // cc: ee-gcc2.9-991111-01+as210 -O2 -G0
 /* FILE 1 ONLY | libraries > sony > libdev > sceDevVif1PutFifo_f1.c */
 /* From King's Field IV's decomp (Voicedrew11/kfiv-decomp, MIT; its licence is in LICENSE beside this file): src/game/libdev/sceDevVif1PutFifo.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
+   The functions below compile to the same bytes as Outbreak's. Everything else of the file is a declaration
    here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 #include "sdk/libdev/common_6.h"
 #include "sdk/libdev/libdev_internal.h"

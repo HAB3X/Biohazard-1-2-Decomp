@@ -136,7 +136,7 @@ void spawn_yaw_effects_72_73_74(Thing *t);
 void Caterpillar_DieAndShrink(Thing *t) {
     CatView *v = (CatView *)t;
 
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     D_0023BE60 = t->attacker;
     switch (t->act[2]) {

@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > adx > adxf_LoadPtBothNw_f2.c */
 /* CRI ADXF files: starting to load a partition (an AFS archive's file table).
    From a matched decomp.me scratch (decomp.me/scratch/ngNls).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define NULL 0
 #define ADXF_ERR_FATAL (-1)

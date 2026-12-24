@@ -10,17 +10,17 @@
 #include "gamma_hunter_f1.h"
 #include "neptune_shark.h"
 
-void start_motion_on_unmarked_tracks(Thing *t, s16 motion,
-                                                                                         u32 blend, f32 start);
+void start_motion_on_unmarked_tracks(Thing *t, s16 motion, u32 blend, f32 start);
 
-/* Starts one of the shark's animations from its beginning.
+/* Starts one of the shark's animations at a chosen frame, on the animation layers not marked to start over; then marks
+   every layer to start over.
 
-   In: t, the shark; motion, the animation's number; blend, over how many frames to blend into it; start, the frame to
-   start at. Out: nothing. The loop at the top is left over from the original and does nothing.
+   In: t, the shark; motion, the animation's number; blend, over how many frames to blend into it; unused, never read;
+   start, the frame to start at. Out: nothing. The loop at the top is left over from the original and does nothing.
 
    Games: File 1 only.
    Versions: Japanese. */
-void start_motion_and_activate_banks(Thing *t, s32 motion, u32 blend, f32 start) {
+void start_motion_and_activate_banks(Thing *t, s32 motion, u32 blend, s32 unused, f32 start) {
     for (gNeptuneLoop = 0; gNeptuneLoop < t->anims->per; gNeptuneLoop++) {
     }
     start_motion_on_unmarked_tracks(t, motion, blend, start);

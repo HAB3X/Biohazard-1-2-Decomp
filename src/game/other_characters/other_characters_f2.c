@@ -218,8 +218,10 @@ void func_00712E00(ActorF2 *a) {
    Online, only the machine that owns the NPC does this (and tells the others), and only when byte 3 of the NPC's record
    is clear. Every frame it also takes its turn in the conversation.
 
+   The same code as reset_command_steps_to_two_and_send in scripted_jobs.c.
+
    Games: File 2 only.
-   Versions: Japanese. The same code as reset_command_steps_to_two_and_send in scripted_jobs.c. */
+   Versions: Japanese. */
 void func_00712EB0(Npc *n) {
     SlotRecord *r = &gNpcRecords[n->slot];
 

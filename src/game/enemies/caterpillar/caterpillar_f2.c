@@ -94,7 +94,7 @@ void Caterpillar_RunAction6(Thing *t) {
    File 2 only. */
 void Caterpillar_WaitThenAppear(ActorF2 *a) {
     a->moveFlags = 7;
-    a->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    a->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->contactFlags |= 1;
     a->unkD89 = 1;
@@ -202,7 +202,7 @@ u8 Caterpillar_CanKeepTarget(ActorF2 *a) {
    File 2 only. */
 void Caterpillar_ClimbAway(ActorF2 *a) {
     a->moveFlags = 7;
-    a->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    a->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     switch (a->act[2]) {
     case 0xFF:
         a->unkC54 = 0x40;
@@ -212,7 +212,7 @@ void Caterpillar_ClimbAway(ActorF2 *a) {
         if (a->unk1F1 & 0x40) {
             a->act[2] = 1;
             a->contactFlags |= 1;
-            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82(a);
             Caterpillar_SetMotion(a, 0xE, 0, 14.0f, 10.0f);
         }
@@ -460,12 +460,12 @@ void Caterpillar_KnockedDown(ActorF2 *a) {
     a->moveFlags |= 4; /* for this frame: nothing can hit it */
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->contactFlags |= 1;
-    a->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    a->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     switch (a->act[2]) {
     case 0:
         Enemy_RunHitReaction(a, a->kind);
     case 0xFF:
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(a);
         Caterpillar_SetMotion(a, 0x1A, 0, 0.0f, 10.0f);
         Actor_ClearTrackRestartMarks(&a->actor);
@@ -506,7 +506,7 @@ void Caterpillar_Die(ActorF2 *a) {
     a->moveFlags |= 4; /* for this frame: nothing can hit it */
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->contactFlags |= 1;
-    a->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    a->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     D_24B1F0 = (ActorF2 *)a->unk11C;
     switch (a->act[2]) {
     case 0:
@@ -668,7 +668,7 @@ s32 Caterpillar_TryMoveAtTarget(ActorF2 *a) {
         a->act[1] = 2;
         a->act[2] = 0xFF;
         a->act[3] = 0;
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(a);
         if (a->unk1F2 == 0x6E) {
             Caterpillar_SetMotion(a, 3, 0, 16.0f, 10.0f);

@@ -304,7 +304,7 @@ void TentacleTip_Update(Thing *t) {
     t->noHitTimer = 0;
     t->tellOthers = 0;
     t->enemyFlags &= ~0x100;
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     target = t->target;
     if (target != NULL) {
         t->targetDist = Enemy_MeasureTargetDistance(t, target);
@@ -346,7 +346,7 @@ void TentacleTip_Init(Thing *t) {
     *(ThingVec4 *)t->sphere = t->postureQuat;
     *(ThingVec4 *)t->prevSphere = *(ThingVec4 *)t->sphere;
     t->enemyFlags |= 0x40;
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->collMask = 0x20FFFF;
     t->collMask2 = 0;
     t->unk551 = 5;

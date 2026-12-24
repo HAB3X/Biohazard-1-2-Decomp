@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > a_modular_ops.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (a_modular_ops.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/a_modular_ops.c
@@ -11,11 +12,9 @@
 #include "rcom/cmp.h"
 #include "rcom/alg.h"
 
-/* Fills the table of the 7 modular operations of an algae context: each slot
- * takes the pointer passed by the caller or, when it is null, the default CMP_*
- * implementation (CMP_ModExp, CMP_ModExpCRT, CMP_ModExpMultiPrimeCRT,
- * CMP_ModInvert, CMP_ModularReduce, CMP_ComputeGCD, CMP_ModMultiply, in slot
- * order).
+/* Fills in a table of the seven big-number sums the scramblers use (the power sum and its faster forms, inverse,
+   remainder, common divisor, multiply). Each place takes the function the caller gives or, when none is given, the
+   library's own.
    Games: File 2 only.
    Versions: Japanese. */
 void A_SetModularOperations(AModOpFn *ops, AModOpFn modExp, AModOpFn modExpCRT,

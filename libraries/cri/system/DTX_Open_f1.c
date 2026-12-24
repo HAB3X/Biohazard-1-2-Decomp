@@ -2,6 +2,7 @@
 /* FILE 1 ONLY | libraries > cri > system > DTX_Open_f1.c */
 /* CRI DTX: data exchange with the IOP.
    From a matched decomp.me scratch (decomp.me/scratch/pnKT1).
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 #define NULL	((void *)0)
 

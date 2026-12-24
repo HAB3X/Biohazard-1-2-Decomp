@@ -162,7 +162,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Scenario_LoadPicture` | Loads the picture file of the chosen scenario into the buffer; 0 when it fails |
 | `MovieSubtitles_Start` | MovieSubtitles_Start: gets a movie's subtitles ready before the movie plays |
-| `SubtitlePack_Append` | Appends the source's records to the destination, moving their offsets (65535 means none) to the destination's base; an empty last record of the destination is ... |
+| `SubtitlePack_Append` | Appends the source's records to the destination, moving their offsets (65535 for none) to the destination's base; an empty last record of the destination is ... |
 | `SubtitlePack_ReadHeader` | Reads a packed file's header into a table: its base, then past the blocks of chunk lists to the record count and the records |
 | `MovieSubtitles_RunFrame` | Once a frame while a movie plays: shows the next subtitle on its frame and ends the box |
 | `MovieSubtitles_Tick` | Once a frame: counts frames (two at 30 fps) and runs the notice's timer |
@@ -224,98 +224,98 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `UiElem_InitFromDef` | Sets element e up from picture d, kept as its starting place too |
-| `CollectionFlagsD_Test` | Returns the masked word of bit n of a flag array: non-zero when the bit is set |
-| `func_00551840` | Makes the screen's work (0xAD00 bytes, 64-byte aligned past the loaded file), with task's pointer and two saved values, and starts its textures |
-| `player_entry_opened_bit` | Bit `bit` of row `row` of a bit table (0x964 bytes a row) |
-| `CollectionFlagsC_Test` | Returns the masked word of bit n of a row of the third flag table: non-zero when the bit is set |
-| `CollectionRecord_GetEntryValue` | Returns a halfword from a record, picked by row, block, entry and index |
-| `CollectionRecord_GetValue` | Returns a value from a record, picked by row, block and index |
-| `build_select_listsF2` | Sets the select screen up: clears the picks in gBootInfo, reads three unlock bits, builds the pick, costume and item lists, sets the screen's elements up from ... |
-| `PickList_SumCounts` | The sum of the eight counters at 0x8B40 |
-| `PickList_Add` | Adds id to row's picked list unless it is there; full lists stay |
-| `func_00552120` | Flag n of D_00311D40 |
-| `PickList_Rebuild` | Empties the pick lists and, unless step 0xA with nothing, lists the opened entries |
-| `build_row_entry_lists` | Lists each character's costumes: 0 always, then 1 to 7 for the bits the system save's byte 8 + character has; all lists are first emptied, and state 10 keeps ... |
-| `build_extra_item_lists` | Fills each file's second item list: for files 1 to 11 the opened ones of its own twenty messages (from id 0xA0), then for files 1 to 5 every opened message of ... |
-| `go_to_scenario_stepF2` | Sends the select screen to state 8, the scenario step, at its first step |
-| `func_00552B70` | Sets a menu entry's step to 9 and clears its two counters |
-| `func_00552B90` | Sets a menu entry's step to 10 and clears its two counters |
-| `go_to_mode_list_step` | Sends the select screen to state 0xB, the mode list, at its first step |
-| `func_00552BD0` | Sets a menu entry's step to 12 and clears its two counters |
-| `func_00552BF0` | Puts the actor in action 13, substate 0 |
-| `func_00552C60` | Sends the list screen to state 0xF, at its first step |
-| `Scenario_ItemListMode` | Which item list the scenario step shows: 1 for the first (select step 3), 2 for the second (step 6), else 0 |
-| `draw_scenario_stepF2` | Draws the scenario step (a render callback): the wheel of files, and either the picked file's description or one of its two item lists with their scroll bars |
-| `run_character_stepF2` | The select screen's character step (state 9): turns the character wheel, picks a costume, shows the scenario's two item lists, goes on with the picked ... |
-| `character_item_list_mode` | Which item list the character and partner steps show: 1 for the first (select step 6), 2 for the second (step 7), else 0 |
-| `func_00554870` | Runs the list screen's draw step when it is at step 9, 10 or 15; both steps take the task and the screen work |
-| `draw_character_stepF2` | Draws the character step and the partner step (select states 9 and 10): the wheel with the entry at the cursor lit, that character's profile lines and costume ... |
-| `get_pick_list_entry` | Returns entry i of a row of the picked lists |
-| `find_unlock_file_index` | Which unlock file's id is n - 1 (-1: none) |
-| `draw_select_step_15F2` | Draws select step 15 (the extra characters): the wheel, the picked character's name over the profile lines and under the wheel, or one of the scenario's two ... |
-| `run_partner_stepF2` | Runs select state 10, the partners' step: the character step's wheel again, once for the second character and once for the third (gBootInfo.partnerCount counts ... |
-| `wait_scene_stream_ready` | Waits until the scene's music or movie has loaded and can start, by gSceneMusicState (0 or 1: until Movie_GetState gives 2; 2: until the stream's start is ... |
-| `Title_SaveDemoOptionsF2` | Saves the options for the screen (File 2's Title_RestoreDemoOptions puts them back), keeping them in range, then puts them back |
-| `copy_options_from_screen` | Puts the options the screen saved back (File 2's Title_RestoreDemoOptions) |
-| `draw_install_overlay` | Draws the hard disk install screens: runs one of two draw steps, by the list's page, when the title screen is past its first step |
-| `Options_RunScreen` | File 2's options screen: sets its work up from the task (keeping the option language and picking itemCount and extended by flag 0x52 and D_003137B1), runs it ... |
-| `HddInstall_RunScreen` | File 2's demo screen pages: sets its work up, runs the pages (HddInstall_RunPage) until page 100, then goes back to the title; the background scrolls meanwhile |
-| `Menu_ClearSubScreen` | Clears the screen work's counters (the same function as in the shared title.c, which File 2 leaves out) |
-| `step_screen_position_screen` | The screen position screen: Circle (0x10) accepts, 0x4000 centres; held left and right (4, 8) move it across, up and down (1, 2) down in twos; on leaving, a ... |
-| `step_sound_screen` | The sound screen: Circle (0x10) accepts, 0x4000 restores the defaults; up and down pick output, music and effect volume, left and right change them (applied at ... |
-| `step_pad_settings_screen` | The two-line settings screen: Circle (0x10) accepts, 0x4000 restores the defaults, up and down pick a line, left and right change it (turning vibration on ... |
-| `draw_screen_position_screen` | The screen position screen: its boxes, a centred title and two lines, then the position across and down (down shown halved) |
-| `LowerBrightness` | One step down or up for a value off (its distance from 0x80), kept within 0x39..0xA3: below the centre a step is two, above it one; at the centre down is two ... |
-| `RaiseBrightness` | Raises the brightness in \*v by 1, or by 2 when off is negative, never going past 0xA4 unless off is 0 |
-| `step_brightness_screen` | The brightness screen: Circle (0x10) accepts, 0x4000 centres; left and right (4, 8) move the value; on leaving, a changed brightness is kept and applied |
-| `Travel` | How far the brightness marker moves for v steps |
-| `func_0055D0C0` | The brightness screen: its boxes (the sixth lit brighter), the marker moved by the brightness being set (shown as it goes), seven lines of text (the first ... |
-| `step_data_screen` | The three-line data screen: Circle (0x10) leaves; 0x20 on line 0 or 1 asks about it (Card_SetUpScreenF2), up and down move, and line 2 is a switch ... |
-| `func_0055DF80` | The sound screen: its boxes (the picked line's lit), the two volume bars (lit up to each volume), the last two boxes, then the lines (mono or stereo, as sound ... |
-| `draw_data_screen` | The data screen: in the menu steps its two answer boxes (the picked line's lit) and lines 0-2 and 6; in the asking steps the frame and the question for the ... |
-| `func_0055EF20` | The confirmation prompt: draws it (draw_file_source_prompt) once faded in, picks with left and right (gFilesFromHddOption), Circle (0x10) accepts; then fades ... |
-| `draw_file_source_prompt` | A confirmation prompt's boxes and lines (gFilesFromHddOption picks the second set) |
-| `CentreX` | Where msg starts to stand centred, 10 pixels a character |
-| `draw_quit_confirm_screen` | The question screen: three title lines, the two answers (the picked one by yes) and four lines under them |
-| `step_quit_confirm_screen` | The yes/no steps of the quit screen: fade in, choose (8 and 4 switch, 0x20 takes it), fade out, then act: Yes runs yn_scecom_reboot, which leaves the game for ... |
-| `yn_scecom_reboot` | Leaves the game: shuts the machine's services down and loads another program (the disc's guide, cdrom0:\NTGUI2\YN_FILEJ) |
+| `UiElem_InitFromDef` | Sets one picture of the screen (element e) up from its description d: its place, size and texture area, kept as its starting place too, and its colour |
+| `CollectionFlagsD_Test` | Out: not 0 when bit n of the save's message flags (D_00311D58) is set, so that message has been found |
+| `func_00551840` | Gets the select screen ready when it opens: makes its work (0xAD00 bytes, after the loaded event list, on a 64-byte boundary), notes the task that opened it, ... |
+| `player_entry_opened_bit` | Out: not 0 when bit `bit` of row `row` of the save's opened table (D_00312758, 0x964 bytes a row) is set |
+| `CollectionFlagsC_Test` | Out: not 0 when bit n of row `row` of the save's event flags (D_00311D80) is set: event n has been found in scenario `row` |
+| `CollectionRecord_GetEntryValue` | Out: value k of entry i in block `block` of record row `row` (D_00311E20): one of a scenario's saved numbers |
+| `CollectionRecord_GetValue` | Out: value i of block `block` of record row `row` (D_00311E20) |
+| `build_select_listsF2` | Sets the select screen up when it opens: clears the players' earlier picks in gBootInfo, reads three unlock bits, builds the lists of extra characters, ... |
+| `PickList_SumCounts` | Out: how many entries the eight pick lists hold in all |
+| `PickList_Add` | Adds entry id to pick list `row`, unless it is already there or the list (32 places) is full |
+| `func_00552120` | Out: not 0 when bit n of the save's unlock flags (D_00311D40) is set: extra character n is unlocked |
+| `PickList_Rebuild` | Empties the eight pick lists, then puts every unlocked extra character (of 128, from the table D_0035A080) in the list its entry names, noting each one in the ... |
+| `build_row_entry_lists` | Lists the costumes each of the eight characters can wear: costume 0 always, then each of costumes 1 to 7 the save has opened (bits of the save's byte 8 + ... |
+| `build_extra_item_lists` | Fills each scenario's second item list (the messages found): for scenarios 1 to 11 the found ones of its own twenty messages (from id 0xA0); then for scenarios ... |
+| `go_to_scenario_stepF2` | Sends the select screen to the scenario step (state 8), at its start |
+| `func_00552B70` | Sends a screen task to its step 9, with both of its counters at 0 |
+| `func_00552B90` | Sends a screen task to its step 10, with both of its counters at 0 |
+| `go_to_mode_list_step` | Sends the select screen to the mode list (state 0xB), at its start |
+| `func_00552BD0` | Sends a screen task to its step 12, with both of its counters at 0 |
+| `func_00552BF0` | Puts a character in action 13, at its first step |
+| `func_00552C60` | Sends the select screen to state 0xF, at its start |
+| `Scenario_ItemListMode` | Out: which list the scenario step shows: 1 the events found (step 3), 2 the messages found (step 6), 0 the scenario's description |
+| `draw_scenario_stepF2` | Draws the scenario step of the select screen, every frame (a render callback): the wheel of scenario names, and below it either the chosen scenario's ... |
+| `run_character_stepF2` | The character step of the select screen (state 9), one frame at a time: the player turns a wheel of the eight characters with left and right, picks a costume ... |
+| `character_item_list_mode` | Out: which list the character and partner steps show: 1 the events found (step 6), 2 the messages found (step 7), 0 none |
+| `func_00554870` | The select screen's drawing for the character, partner and state 15 steps (9, 10 and 15), registered as a render callback: it calls the drawing of the step the ... |
+| `draw_character_stepF2` | Draws the character step and the partner step (select states 9 and 10), every frame |
+| `get_pick_list_entry` | Out: entry i of pick list `row` |
+| `find_unlock_file_index` | Out: the place in the extra characters' table (D_0035A080, ending at id 999) of the one whose id is n - 1, or -1 for none (n 0 or not found) |
+| `draw_select_step_15F2` | Draws select state 15, the extra characters (the people the save has unlocked beyond the eight), every frame |
+| `run_partner_stepF2` | Select state 10, the partners' step, one frame at a time: the character step's wheel again, once for the second character and once for the third ... |
+| `wait_scene_stream_ready` | Waits until a scene's movie, or its music, has loaded and can start |
+| `Title_SaveDemoOptionsF2` | Keeps a copy of the player's options (button layout, vibration, sound, volumes, screen position, brightness, language) when the options screen opens, so a ... |
+| `copy_options_from_screen` | Puts the options copy kept by Title_SaveDemoOptionsF2 back into the player's options (File 2's Title_RestoreDemoOptions does the same job) |
+| `draw_install_overlay` | Draws the hard disk install screens every frame, once the title screen is past its first step: the progress page (pages 3 to 10) or the prompt pages |
+| `Options_RunScreen` | File 2's options screen, one frame at a time |
+| `HddInstall_RunScreen` | File 2's hard disk install screens, one frame at a time: it fades in, runs the install pages (HddInstall_RunPage) until they reach page 100 (done), fades out ... |
+| `Menu_ClearSubScreen` | Clears the yes/no question's notes (its answer, step and counters) before a question opens |
+| `step_screen_position_screen` | The screen position option, one frame at a time: the player moves the whole picture on the TV. Holding left and right moves it across one step at a time (-10 ... |
+| `step_sound_screen` | The sound option, one frame at a time: up and down pick a line (output, music volume, effects volume, back), left and right change it, and each change is heard ... |
+| `step_pad_settings_screen` | The controller option, one frame at a time: two lines, the button layout (A to F, six layouts) and vibration (on or off) |
+| `draw_screen_position_screen` | Draws the screen position option every frame: its boxes, a centred title and two help lines, then how far the picture is moved across and down (the down value ... |
+| `LowerBrightness` | One step darker for the brightness value \*v (off, its distance from the middle value 0x80): a step of 2 below the middle and of 1 above it, never going under ... |
+| `RaiseBrightness` | One step brighter for the brightness value \*v (off, its distance from the middle value 0x80): a step of 2 below the middle and of 1 above it, never going past ... |
+| `step_brightness_screen` | The brightness option, one frame at a time: left and right make the picture darker or brighter (0x39 to 0xA3, 0x80 the middle), and the change shows at once |
+| `Travel` | Out: how far the brightness marker moves for v steps (D_00249220 dots a step) |
+| `func_0055D0C0` | Draws the brightness option every frame (a render callback): its boxes, the marker on the bar moved by the value (a step below the middle counts half), the ... |
+| `step_data_screen` | The data option, one frame at a time: save the options to the memory card (line 0), load them (line 1), and autosave on or off (line 2) |
+| `func_0055DF80` | Draws the sound option every frame (a render callback): its boxes (the chosen line lit), the two volume bars (lit up to each volume, music then effects), and ... |
+| `draw_data_screen` | Draws the data option every frame |
+| `func_0055EF20` | The hard disk option (on the longer options list), one frame at a time: whether the game reads its files from the hard disk or from the disc |
+| `draw_file_source_prompt` | Draws the hard disk option every frame: its boxes, the mark on the chosen answer, and its lines (the line for the other answer is left out), with the two lines ... |
+| `CentreX` | Out: where text msg starts so that it is centred on the 640-dot screen, at 10 dots a letter |
+| `draw_quit_confirm_screen` | Draws the question "leave the game for the network settings program?" every frame: three lines of text, the two answers (the chosen one in a second colour) and ... |
+| `step_quit_confirm_screen` | The network settings line of the options, one frame at a time: a yes/no question |
+| `yn_scecom_reboot` | Leaves the game for another program on the disc: the network settings program (cdrom0:\NTGUI2\YN_FILEJ.BIN) |
 | `draw_install_prompt` | draw_install_prompt: draws the frame and the title of the "install to hard disk" screens |
-| `draw_install_progress` | An install page: its boxes, the progress bar (page 10 has none), the two prompts and the heading (as File 1's HddInstall_DrawProgress) |
-| `Shop_DrawPoints` | Draws value in digits (gCollectionLayout[22]'s picture ids from 0x15), right to left |
-| `StartWheelMove` | Starts the wheel moving to the new entry |
-| `skip_empty_wheel_row` | When the wheel's row has no picks, steps to the next row (back: the previous one) and, if it moved, switches to it: 1 then |
-| `remove_picked_id` | Takes id out of row's picked list, closing the gap |
-| `setup_wheel_element` | Sets wheel element n up (as CharScreen_PlacePictures for File 2's list screen): entries 0-8 hidden off the wheel's third place, 9-0x12 hidden on their own ... |
-| `set_choice_picture` | Sets choice element 0x5F's picture for kind k from its definition, when that element is in use |
-| `setup_rank_elements` | As setup_choice_rank_elements, for the screen's own elements (from D_00568C70): hides 0x23-0x3D, 0-0xC and 0x24-0x3A, then sets 0x3E-0x62 and 0x63 up for the ... |
-| `setup_choice_rank_elements` | Sets the choice screen's elements 0x39-0x5D and 0x6A up for the picked entry's rank, and hides 0x4E-0x52 |
-| `func_0055B3B0` | Starts each wheel entry's move to the next place (back: the previous one): from and to on the wheel (680 around, entries 40 apart past the end), the step per ... |
-| `step_wheel_off_entry` | Steps the wheel off an entry that shouldn't stay picked (9 never moves; 8 only with picks): off one of the two entries the options name once their ids are ... |
-| `draw_screen_pieces` | Draws D_0056A030's pieces (u1 and v1 given as sizes) with the resource cache's picture 0xC |
-| `start_scene_music` | Starts the music for kind (0 and 1 under the movie, 2 an ADX file picked by pick[1]'s language) and notes how in gSceneMusicState (for ... |
-| `func_0055BC70` | The pick screen's task step: fades in, runs Card_SetUpScreenF2 until SaveScreen_RunF2 is done, then leaves (or, with gSaveJustLoaded set, sets D_00308092 and ... |
-| `start_recorded_scene` | Starts a recorded scene (rec: stage, two numbers, a letter; stage -1: none, -1): early stages play their music (start_scene_music), later ones show the line's ... |
-| `finish_scene_when_movie_ends` | 1 once the screen's movie is over (Movie_IsRunning is 0); it stops the screen's music then |
-| `CountRows` | Eight rows, and one more for the picked entries' total when there are any |
-| `rebuild_pick_lists` | Rebuilds the pick lists for mode (0 a plain count; 1-3 also take out the ids the options name, and id 0x5B from row 6 while unkACF4 is set), then counts the ... |
-| `HasBit` | Returns bit i of a word |
-| `fill_play_summary_menu` | Fills the menu with the player's play time, the points held, nine shares of the counts, the distance, two values the records screen keeps and five shares of ... |
-| `fill_character_records_menu` | Fills the menu with the player's records for character id, entry; how many lines |
-| `fill_character_entries_menu` | Fills the menu with character id's name line and the entry titles the player has opened; how many lines |
-| `func_00561E20` | Fills the menu with the opened items of character id's range and those listed under it, and picks them into the work's rows; how many lines |
-| `fill_player_records_menu` | Fills the menu with the player's record counts and the four values of Save_GetTallyPercents; how many lines |
-| `list_opened_entries` | Lists player's opened entries (1-0xB) into the work's list; how many |
-| `SetScroll` | A scroll bar's knob (len long) and step for n entries, rows shown (most without scrolling) |
-| `fill_picked_list` | Fills the picked list (kind) and sets its scroll bar |
-| `Records_RunScreenF2` | The records menu: back, or one of the two lists (0x20), picked with 1 and 2 |
-| `func_00562A20` | A records list's controls, by the page it is on (RW->unk6): pages 0 to 2 are the lists (left and right change the page, up and down scroll or move the cursor, ... |
-| `draw_records_menu` | The records menu drawn: its boxes, the picked line lit, title and prompts |
-| `func_00563450` | The records list's last page drawn: its boxes, the title, the two prompts, six lines of the list from the top shown, the picked entry's text and the scroll knob |
-| `func_005638A0` | The record lists drawn: the frame, the tabs with the picked one lit, the scroll bar, the title, the prompts for the page, then the page's lines (the character ... |
-| `LeaveList` | Starts the entries sliding out: the last entry first, as many as the list has |
-| `step_main_menu_list` | Runs the main menu's list screen for one frame: the entries slide in one by one, up and down move the cursor, and a button slides them out and picks the next ... |
-| `run_select_step_15F2` | Select step 15: the wheel of the extra entries (eight places, each with a row of opened entries): turns it, moves along the row, and on confirm takes the ... |
+| `draw_install_progress` | Draws an install page every frame: its boxes, the progress bar (as long as the share copied; page 10 has none) with the moving picture beside it and its two ... |
+| `Shop_DrawPoints` | Draws a number (w->value, 0 or more) in the collection's digit pictures (ids 0x15 to 0x1E), from the right: each digit 16 dots left of the one after it |
+| `StartWheelMove` | Starts the wheel turning towards the next entry: hides the arrows, plays the turn sound and starts every entry's move (8 frames) |
+| `skip_empty_wheel_row` | When the wheel stops on a row with nothing in it, turns it on to the next row (the previous one when it turns back) and starts that move |
+| `remove_picked_id` | Takes entry id out of pick list `row`, moving the entries after it up one place |
+| `setup_wheel_element` | Sets picture n of the wheel screen up before the wheel is built: the names 0 to 8 hidden at the wheel's third place, the places 9 to 0x12 hidden at their own ... |
+| `set_choice_picture` | Sets the picture of choice element 0x5F for kind k (0 the character, 1 and 2 the partners), from its description, when that element is in use |
+| `setup_rank_elements` | Gets the scenario step's pictures ready for its events list: hides the wheel and its pieces, shows the list's frame and record marks for the chosen scenario's ... |
+| `setup_choice_rank_elements` | Gets the character step's pictures ready for the events list: as setup_rank_elements, for the choice screen's own pictures (0x39 to 0x5D and 0x6A), and hides ... |
+| `func_0055B3B0` | Starts each entry of the wheel on its way to the next place (the previous one when turning back): where it starts and stops (the wheel is 680 dots round, ... |
+| `step_wheel_off_entry` | Turns the wheel off an entry that cannot be picked now: place 9 never; place 8 (the extra characters) only when some are unlocked; the entry already taken by ... |
+| `draw_screen_pieces` | Draws the memory card screen's background every frame: the moving panel and the pieces listed in D_0056A030, with picture 0xC |
+| `start_scene_music` | Starts a scene from the collection's movie list and notes how in gSceneMusicState (read by wait_scene_stream_ready and finish_scene_when_movie_ends) |
+| `func_0055BC70` | The memory card load screen opened from the select screen, one frame at a time: fade in, run the memory card screen (loading), fade out |
+| `start_recorded_scene` | Starts a scene from the collection's list (rec: the scenario, two numbers and a letter; -1 for none) |
+| `finish_scene_when_movie_ends` | Out: 1 once the scene's movie is over (it stops the scene's music then), else 0 |
+| `CountRows` | Counts the wheel's places: eight characters, and one more (the extra characters) when any is unlocked |
+| `rebuild_pick_lists` | Rebuilds the lists of extra characters for a pick (mode 0 the player, 1 the first partner, 2 and 3 the second): every unlocked one, but leaving out those the ... |
+| `HasBit` | Out: bit i of word w (not 0 when it is set) |
+| `fill_play_summary_menu` | Fills the records screen's lines with a player's play summary: the play time, the points held, nine percentages of the counts, the distance walked, two values ... |
+| `fill_character_records_menu` | Fills the records screen's lines with a player's records for one character (id) and one of its entries |
+| `fill_character_entries_menu` | Fills the records screen's lines with character id's name and the titles of the entries the player has opened |
+| `func_00561E20` | Fills the records screen's lines with the opened items of character id's range and those listed under it, and puts them in the screen's list |
+| `fill_player_records_menu` | Fills the records screen's lines with a player's record counts and the four percentages of Save_GetTallyPercents |
+| `list_opened_entries` | Puts the entries 1 to 0xB a player has opened in the records screen's list |
+| `SetScroll` | Works out a records list's scroll bar: the handle's length (len long in all) and its step for n entries, when there are more than fit on screen (most) |
+| `fill_picked_list` | Fills the records list of the given kind and sets its scroll bar |
+| `Records_RunScreenF2` | The records menu, one frame at a time: up and down pick one of its two lists, confirm (0x20) opens it, the back button leaves |
+| `func_00562A20` | The records lists, one frame at a time, by the page the player is on (RW->unk6): pages 0 to 2 are the lists (left and right change the page, up and down scroll ... |
+| `draw_records_menu` | Draws the records menu every frame: its boxes, the chosen line lit, the title and the help lines |
+| `func_00563450` | Draws the records list's last page every frame: its boxes, the title, the two help lines, six lines of the list from the top shown, the chosen entry's text and ... |
+| `func_005638A0` | Draws the records lists every frame: the frame, the tabs (the chosen one lit), the scroll bar, the title, the help lines for the page, then the page's lines ... |
+| `LeaveList` | Starts the list's rows sliding out, the last row first |
+| `step_main_menu_list` | The difficulty step of the select screen (state 0xB), one frame at a time: the rows slide in one by one, up and down move the cursor, confirm picks a ... |
+| `run_select_step_15F2` | Select state 15, the extra characters, one frame at a time: a wheel of eight places, each with a row of the unlocked extra characters |
 
 ### [listscreen_f2.c](listscreen_f2.c)
 

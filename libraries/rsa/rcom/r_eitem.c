@@ -3,23 +3,25 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_eitem.c). The R_EITEM items of RCOM: the list of
    type-coded extra items that replaces the BIGNUM fields of the key objects (R_EITEM_init, R_EITEM_set, R_EITEMS_dup,
    R_EITEM_free).
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/r_com.h"
 #include "rcom/r_eitems.h"
 #include <string.h>
 #include "rcom/r_eitem.h"
 
+/* Clears a named-value record.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_eitem.c R_EITEM_init
 void R_EITEM_init(R_EITEM *item) {
     memset(item, 0, 24);
 }
 
-/* Sets the keys, the data and the length of an item; type becomes 0. With mode & 2 (and data and
- * length set) the item gets its own copy of the data (flag 2), freeing the old one if it owned it;
- * otherwise it keeps the pointer and drops flag 2.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Fills a named-value record: its two identifying numbers, its bytes and their length. When asked, it keeps its own
+   copy of the bytes (freeing an older copy); otherwise it only points at them. Out: 0, or 1 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_eitem.c R_EITEM_set
 #line 21
 
@@ -63,9 +65,11 @@ join:
 
 /* Adds a copy of each item of src to dst, creating dst when it is 0. If an add fails, dst is freed
  * (even when the caller passed it) and 0 is returned. */
-/* @bug: when an add fails the destination is freed even when the caller passed it in.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Adds a copy of every value in one list to another list, making the second list when none is given. Out: the list,
+   or 0 on failure.
+   @bug: when an add fails the destination is freed even when the caller passed it in.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_eitem.c R_EITEMS_dup
 R_EITEMS *R_EITEMS_dup(R_EITEMS *dst, R_EITEMS *src, int type) {
     int ret;
@@ -96,6 +100,9 @@ fail:
     return 0;
 }
 
+/* Frees a named value's bytes, when it owns them, and the record.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_eitem.c R_EITEM_free
 #line 93
 

@@ -298,7 +298,7 @@ void cmd_next_bun(void) {
 /* sk_zenkaku_ck: soft keyboard, check full-width.
    Soft keyboard, zenkaku (full-width) check.
    Tells whether the keyboard's current board types full-width characters: the byte for the board in a table (nonzero
-   means yes; it is the table's byte, not 0 or 1).
+   is yes; it is the table's byte, not 0 or 1).
    Both games.
    match: the table is a 17-byte compiler literal (MH1's @913), copied whole before it is indexed.
    File 1 JP/US + File 2 only. */

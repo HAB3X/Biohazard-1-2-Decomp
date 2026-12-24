@@ -2,7 +2,9 @@
 /* FILE 2 ONLY | libraries > sony > libkernl > deci2_f2.c */
 /* Sony's kernel library (libkernl): the debug link to the host PC (Deci2).
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission):
-   src/sony/libkernl/deci2.c. */
+   src/sony/libkernl/deci2.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define DECI2_CLOSE 2
 #define DECI2_GRP_CLOSE 33
 #define DECI2_EX_REQ_SEND -7

@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > not identified > func_001409F0_f2.c */
 /* CRI stream joints on the IOP: giving a chunk back.
-   From a matched decomp.me scratch (decomp.me/scratch/hqU8X). */
+   From a matched decomp.me scratch (decomp.me/scratch/hqU8X).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define NULL	((void *)0)
 
 typedef signed char Sint8;

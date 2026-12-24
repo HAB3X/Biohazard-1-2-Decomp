@@ -5,7 +5,8 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
 #define first_init_5 D_0023B7B0
@@ -29,8 +30,8 @@ extern void *free_univ;
 extern int first_init_5;
 
 /* Sets up the typing engine's own memory: 3,000 equal blocks, chained together as free.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002479D0
 void init_univmem(void) {
     u8 *p;
@@ -44,8 +45,8 @@ void init_univmem(void) {
 }
 
 /* Takes one block from the typing engine's memory. Out: the block, or 0 when none is left.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247A90
 void *alloc_mem(void) {
     void *r;
@@ -59,8 +60,8 @@ void *alloc_mem(void) {
 }
 
 /* Gives one block back to the typing engine's memory.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247AC0
 void free_mem(void *p) {
     if (p != 0) {
@@ -70,8 +71,8 @@ void free_mem(void *p) {
 }
 
 /* Takes a block from the engine's memory for an entry of the candidate work list. Out: the block, or 0.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247BA0
 KL *alloc_klmem(void) {
     void *r;
@@ -84,8 +85,8 @@ KL *alloc_klmem(void) {
 }
 
 /* Frees the candidate work list itself, not the candidates it points at.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247D30
 void free_klmemlist(KL *l) {
     KL *n;

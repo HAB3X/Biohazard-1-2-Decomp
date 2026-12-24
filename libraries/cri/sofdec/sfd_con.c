@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfd_con.c */
 /* CRI ADX and Sofdec, from fzero-gx-decomp (CC0): src/rel/movie_module/sfd_con.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define fn_12_22FBC Sofdec_try_dequeue_value_and_latest_shared_rate_candidate
 #define fn_12_24950 SFLIB_UnlockCs
@@ -8,7 +9,8 @@
 #include "cri/mps_2.h"
 #include "cri/sfd_handle.h"
 
-/* SFCON_ReadTotSmplQue
+/* Takes the next entry from the movie clock's short list of sound-value counts. Out: 1 with the count and its rate;
+   0, with the count set to -1, when the list is empty. (CRI's name for it is SFCON_ReadTotSmplQue.)
    Games: Both games.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_con.c fn_12_22FBC

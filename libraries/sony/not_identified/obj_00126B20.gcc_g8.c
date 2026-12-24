@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G8
 /* BOTH GAMES | libraries > sony > not identified > obj_00126B20.gcc_g8.c */
 /* C library (newlib): the reentrant fstat.
-   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_00126B20.gcc_g8.c. */
+   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_00126B20.gcc_g8.c.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 #define D_01DFC7EC errno
 #define func_0010E498 fstat
 #define func_00126F88 Newlib_FstatR

@@ -789,7 +789,7 @@ void func_006D0150(Thing *t) {
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
     t->visible = 1; /* drawn */
     t->castsShadow = 0;
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     Enemy_StartMotionForSet(t, 0, 0, 0.0f, 0.0f);
     t->moveScale = 1.0f;
     t->unkC80 = 0;

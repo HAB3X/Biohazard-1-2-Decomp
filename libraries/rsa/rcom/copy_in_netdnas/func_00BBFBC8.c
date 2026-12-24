@@ -1,15 +1,18 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BBFBC8.c */
 /* netdnas: copies an extra item, taking its own copy of the data when either side asks for it.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "ssl/netdnas_sslc.h"
 
 extern s32 func_006EFA70(SslcEitem *item, s32 key1, s32 key2, void *data, u32 length, u32 flags); /* R_EITEM_set */
 
-/* likely: R_EITEM_copy (high; same instructions as nethttp's R_EITEM_copy; name held: already a symbol of the game)
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Copies one named value (a number, a kind and some bytes) into another record, copying the bytes too when either
+   side asks for that.
+   likely: R_EITEM_copy (high; same instructions as nethttp's R_EITEM_copy; name held: already a symbol of the game)
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBFBC8.c func_00BBFBC8
 s32 func_006EFB80(SslcEitem *destination, const SslcEitem *source, u32 flags) {
     u32 copy = (source->flags & 2) || (flags & 2) ? 2 : 0;

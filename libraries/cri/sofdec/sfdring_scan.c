@@ -2,13 +2,15 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdring_scan.c */
 /* CRI Sofdec time stamps (SFPTS): finding the one that belongs to a position.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdring.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 void sfpts_ReadPtsQueSub(SfdRing *ring, unsigned int pos, SfdItem *out, unsigned int base, unsigned int span);
 int sfpts_SearchPtsQue(SfdRing *ring, unsigned int pos, unsigned int base, unsigned int span);
 
-/* The time stamp that belongs to a position in a ring buffer; a negative one in *out is none.
+/* Finds the time stamp that belongs to a place in a ring area. (A time stamp in the file says when the data after it
+   should be shown.) A negative place in the answer stands for "none". Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdring.c SFPTS_ReadPtsQue
@@ -31,7 +33,8 @@ int SFPTS_ReadPtsQue(SfdPly *h, int index, unsigned int pos, SfdItem *out) {
     return 0;
 }
 
-/* Drops the time stamps before the one that belongs to a position and reads that one, which stays.
+/* Throws away the time stamps that come before the one belonging to a place, and reads that one, which stays in the
+   list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdring.c sfpts_ReadPtsQueSub
@@ -54,8 +57,8 @@ void sfpts_ReadPtsQueSub(SfdRing *ring, unsigned int pos, SfdItem *out, unsigned
     *out = ring->items[rd];
 }
 
-/* How many time stamps stand before the one whose data holds a position; the data can go round the end of the ring. -1
-   when there is none.
+/* Counts how many time stamps in the list stand before the one whose stretch of data holds a given place. The
+   stretch may run round the end of the ring. Out: the count, or -1 when none holds it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdring.c sfpts_SearchPtsQue

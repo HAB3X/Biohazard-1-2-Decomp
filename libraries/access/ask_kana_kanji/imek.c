@@ -6,7 +6,8 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
 typedef long long s64;
@@ -90,8 +91,8 @@ CH *alloc_base_from_comp_pool();
 
 /* Works out how many bytes a text takes in the dictionary's packed form, which gives every character two bytes. In:
    `p`, the text in Shift-JIS.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002440E0
 int setkbuflen(u8 *p) {
     int n;
@@ -110,8 +111,8 @@ int setkbuflen(u8 *p) {
 
 /* Packs a text for the dictionary: a two-byte character is copied as it is; a one-byte character gets a 0xFF byte in
    front, so that every character takes two bytes. In: `src`, the text in Shift-JIS; `dst`, where to write.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00244150
 void setkbuf(u8 *src, u8 *dst) {
     while (*src != 0) {
@@ -131,8 +132,8 @@ void setkbuf(u8 *src, u8 *dst) {
 
 /* Works out how long a word's packed text in the dictionary becomes when unpacked. The text ends at the entry's end or
    at a byte under 0x39, which starts the next word. In: `p`, the packed text; `end`, the entry's end.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002441E0
 int getkbuflen(u8 *p, u8 *end) {
     int n;
@@ -151,8 +152,8 @@ int getkbuflen(u8 *p, u8 *end) {
 
 /* Unpacks a word's text from the dictionary into ordinary Shift-JIS, dropping the 0xFF filler bytes, and ends it with
    a 0. In: `dst`, where to write; `src`, the packed text; `end`, the entry's end.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00244240
 void getkbuf(u8 *dst, u8 *src, u8 *end) {
     while (src < end && *src >= 0x39) {
@@ -171,8 +172,8 @@ void getkbuf(u8 *dst, u8 *src, u8 *end) {
 }
 
 /* Says whether a byte is the first byte of a two-byte Shift-JIS character. Out: 1 when it is.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int iskanji(u8 c) {
     if ((c >= 0x80 && c <= 0x9F) || (c >= 0xE0 && c <= 0xFC)) {
         return 1;
@@ -181,8 +182,8 @@ int iskanji(u8 c) {
 }
 
 /* Empties the records of all 80 typed character places, without freeing their lists.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002442F0
 void init_hchar(void) {
     HCHAR *h;
@@ -194,8 +195,8 @@ void init_hchar(void) {
 
 /* Empties one typed character place's record: no words, clauses or candidates, and "not looked up yet" in the fields
    that note look-ups.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00244350
 void clear_hchar(HCHAR *h) {
     h->x00 = -1;
@@ -213,8 +214,8 @@ void clear_hchar(HCHAR *h) {
 
 /* Frees the lists of a stretch of typed character places. In: `from`, `to`, the stretch; `keep`, non-zero to keep the
    words found there (see free_hchar_one).
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00244390
 void free_hchar(int from, int to, int keep) {
     HCHAR *h;
@@ -228,8 +229,8 @@ void free_hchar(int from, int to, int keep) {
 
 /* Frees one typed character place's clauses and candidates. In: `h`, the place; `keep`, 0 to also free the words found
    there and forget the look-ups.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00244420
 void free_hchar_one(HCHAR *h, int keep) {
     if (keep == 0) {
@@ -258,8 +259,8 @@ void free_hchar_one(HCHAR *h, int keep) {
 
 /* Works out how long a plain clause starting at `start` should be: up to the next character that can begin a clause,
    or to `end`. Out: the length.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_0059FC90(s32 start, s32 end) {
     s32 i;
 
@@ -273,8 +274,8 @@ s32 func_0059FC90(s32 start, s32 end) {
 
 /* Adds a list of words to the end of the words already found at one typed character place. In: `i`, the place; `c`,
    the words.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void append_base_chain_to_slot_word4(s32 i, CH *c) {
     CH **p = (CH **)&hchar[i].ch;
 
@@ -286,8 +287,8 @@ void append_base_chain_to_slot_word4(s32 i, CH *c) {
 
 /* Adds a ready-made word that is not from the dictionary (a run of digits, letters and the like) to the words found at
    a typed character place. In: `pos`, the place; `len`, the word's length; `kind`, its grammar class.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void append_literal_base_with_all_ones_key(s32 pos, s32 len, u8 kind) {
     CH *c;
 
@@ -306,8 +307,8 @@ void append_literal_base_with_all_ones_key(s32 pos, s32 len, u8 kind) {
 /* Makes the list of words for a dictionary entry just found: one word record for each grammar class the entry's words
    have. In: `pos`, the typed character place; `r`, the look-up's result. Out: the first record; the list is shorter,
    or 0, when memory runs out.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 CH *build_base_chain(s32 pos, SYNR *r) {
     s16 len = r->x00;
     u64 id = r->id;
@@ -344,8 +345,8 @@ CH *build_base_chain(s32 pos, SYNR *r) {
    `code`, the ending's grammar class; `cls`, `range`, the kind and class of what follows; `rank`, the score so far.
    Out: the score, raised by 3, 10 or 15 for pairs that go well together. The class numbers come from the dictionary
    and are not explained here.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int ktu_match(u8 code, u8 cls, u8 range, int rank) {
     if (code == 0xD && cls == 0) {
         if (range > 0 && range < 0x18) {
@@ -371,8 +372,8 @@ int ktu_match(u8 code, u8 cls, u8 range, int rank) {
 /* Scores how well two neighbouring words go together by their grammar classes. In: `a`, `b`, the two classes; `x`, the
    score so far. Out: the score, raised by 3, 5, 15 or 20 for pairs that go well together (two numbers, for one). The
    class numbers come from the dictionary and are not explained here.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 adjust_rank_midrange_class_pairs(u8 a, u8 b, s32 x) {
     if (a >= 0x14 && a < 0x19) {
         if (b >= 0x14 && b < 0x19) {

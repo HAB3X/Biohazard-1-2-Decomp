@@ -958,3 +958,6 @@ gMcsSendPeaks = 0x00325940;
 kWheelTwoPi = 0x002491B4;
 gBootNoticeScreen = 0x00313884; // guess
 gBootNoticeSprites = 0x0021CC10; // guess
+gResultsRankLetters = 0x0024AB40; // guess
+gStatsTitlePlace = 0x0024AB38; // guess
+gStatsTitleColour = 0x0024AB3C; // guess

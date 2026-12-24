@@ -139,7 +139,7 @@ void Dog_StepBallisticRecoil(Thing *t) {
    enemy-set respawn timer clears (dead), then enters action 4, step 2.
    File 1 only. */
 void Dog_LieDownAndTwitch(Thing *t) {
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
@@ -365,7 +365,8 @@ void Dog_DropInStep(Thing *t) {
     u32 w;
     f32 rate;
 
-    t->moveFlags |= 0xD; /* for this frame: walls do not stop it, nothing can hit it, its animation moves it unscaled */
+    /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
+    t->moveFlags |= 0xD;
     t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:

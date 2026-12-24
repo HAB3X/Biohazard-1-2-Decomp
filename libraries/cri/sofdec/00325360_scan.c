@@ -4,6 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "cri/MpvHandle.h"
@@ -28,6 +29,10 @@ typedef struct {
     int fieldC;
 } CVerData_t_0035DCB0;
 
+/* Reads the size of the length field in each packet from a movie file's header. In: the header reader's record;
+   where to put the answer. Out: 1 when read; 0 when the header is not a version this library reads.
+   Games: Both games; File 1 also has its own copy in SFH_AnlyPketSizLen_f1.c.
+   Versions: Japanese. */
 // src: GODHAND src/cod/00325360.c SFH_AnlyPketSizLen
 int SFH_AnlyPketSizLen(CGObj_t_0035DCB0 *a0, int *a1)  {
     CVerData_t_0035DCB0 *s0;
@@ -55,6 +60,10 @@ typedef struct {
     int fieldC;
 } CVerData_t_0035DD00;
 
+/* Reads the size of one pack (the unit the file is cut into) from a movie file's header. In: the header reader's
+   record; where to put the answer. Out: 1 when read; 0 when the header is not a version this library reads.
+   Games: Both games; File 1 also has its own copy in SFH_AnlyPackSiz_f1.c.
+   Versions: Japanese. */
 // src: GODHAND src/cod/00325360.c SFH_AnlyPackSiz
 int SFH_AnlyPackSiz(CGObj_t_0035DD00 *a0, int *a1)  {
     CVerData_t_0035DD00 *s0;
@@ -86,6 +95,10 @@ typedef struct {
     int field10;
 } CVerData_t_0035E080;
 
+/* Reads the largest number of pictures from a movie file's header. In: the header reader's record; where to put the
+   answer. Out: 1 when read; 0 when the header is not a version this library reads.
+   Games: Both games; File 1 also has its own copy in SFH_AnlyMaxFrmNum_f1.c.
+   Versions: Japanese. */
 // src: GODHAND src/cod/00325360.c SFH_AnlyMaxFrmNum
 int SFH_AnlyMaxFrmNum(CGObj_t_0035E080 *a0, int *a1)  {
     CVerData_t_0035E080 *s0;
@@ -101,6 +114,11 @@ int SFH_AnlyMaxFrmNum(CGObj_t_0035E080 *a0, int *a1)  {
     return 1;
 }
 
+/* Reads the movie's data rate in bytes a second from a movie file's header. In: the header reader's record; where to
+   put the answer. Out: 1 when read; 0 when the header is not a version this library reads, or the file was made by a
+   tool older than version 110.
+   Games: Both games; File 2 also has its own copy in SFH_AnlyByteRate_f2.c.
+   Versions: Japanese. */
 // src: GODHAND src/cod/00325360.c SFH_AnlyByteRate
 int SFH_AnlyByteRate(void *a0, int *a1)  {
     char *s0 = (char *)a0;
@@ -119,6 +137,11 @@ int SFH_AnlyByteRate(void *a0, int *a1)  {
     return 1;
 }
 
+/* Reads the "stretch the picture" setting of one picture track from a movie file's header. In: the header reader's
+   record; the track's number; where to put the answer. Out: 1 when read; 0 when the header has no such track or the
+   track carries no such details.
+   Games: Both games; File 1 also has its own copy in SFH_AnlyFtrExpand_f1.c.
+   Versions: Japanese. */
 // src: GODHAND src/cod/00325360.c SFH_AnlyFtrExpand
 int SFH_AnlyFtrExpand(int a0, int a1, int *a2)  {
     void *s1;
@@ -136,6 +159,11 @@ int SFH_AnlyFtrExpand(int a0, int a1, int *a2)  {
     return 1;
 }
 
+/* Reads the colour type of one picture track from a movie file's header. In: the header reader's record; the track's
+   number; where to put the answer. Out: 1 when read; 0 when the header has no such track or the track carries no
+   such details.
+   Games: Both games; File 2 also has its own copy in SFH_AnlyFtrColType_f2.c.
+   Versions: Japanese. */
 // src: GODHAND src/cod/00325360.c SFH_AnlyFtrColType
 int SFH_AnlyFtrColType(int a0, int a1, int *a2)  {
     int s0;
@@ -154,6 +182,11 @@ int SFH_AnlyFtrColType(int a0, int a1, int *a2)  {
     return 1;
 }
 
+/* Reads the picture type of one picture track from a movie file's header. In: the header reader's record; the
+   track's number; where to put the answer. Out: 1 when read; 0 when the header has no such track or the track
+   carries no such details.
+   Games: Both games; File 1 also has its own copy in SFH_AnlyFtrPicType_f1.c.
+   Versions: Japanese. */
 // src: GODHAND src/cod/00325360.c SFH_AnlyFtrPicType
 int SFH_AnlyFtrPicType(int a0, int a1, int *a2)  {
     int s0;
@@ -172,6 +205,11 @@ int SFH_AnlyFtrPicType(int a0, int a1, int *a2)  {
     return 1;
 }
 
+/* Reads the "fixed" mark (bit 0 of the marks byte) of one picture track from a movie file's header. In: the header
+   reader's record; the track's number; where to put the answer. Out: 1 when read; 0 when the header has no such
+   track or the track carries no such details.
+   Games: Both games; File 1 also has its own copy in SFH_AnlyFtrFixFlg_f1.c.
+   Versions: Japanese. */
 // src: GODHAND src/cod/00325360.c SFH_AnlyFtrFixFlg
 int SFH_AnlyFtrFixFlg(int a0, int a1, int *a2)  {
     int s0;

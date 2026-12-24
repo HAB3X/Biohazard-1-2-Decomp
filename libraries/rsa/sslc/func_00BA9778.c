@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA9778.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    scefd_read: reads from the descriptor with sceRead and sets the retry flag for a temporary failure.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_0010AD30 sceRead

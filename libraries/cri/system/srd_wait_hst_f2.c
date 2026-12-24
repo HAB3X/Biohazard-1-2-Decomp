@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -g2
 /* FILE 2 ONLY | libraries > cri > system > srd_wait_hst_f2.c */
 /* CRI SRD sector reads: waiting for a read from the host PC.
-   From a matched decomp.me scratch (decomp.me/scratch/Dz8UX). */
+   From a matched decomp.me scratch (decomp.me/scratch/Dz8UX).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 typedef char Sint8;
 typedef signed int Sint32;

@@ -4,14 +4,16 @@
    rollback detection), the SSL-C rsa_ssl.c in the conventions of the fork: an extra first argument (the random object
    to pad, to to check), the length returned through outlen, 0 ok / 1 too large / 2 error, and a last flags argument
    whose bit 0x800 selects SSLv23; without it the PKCS #1 type 2 padding is used, with flags & ~0x800.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/pk_rsa_impl.h"
 
-/* @bug: the rollback test is inverted: the block is rejected unless the eight bytes before the separator are all 03,
+/* Checks and removes the marked filling written by rsa_padding_add_SSLv23. Out: 0, or 2 when it is wrong.
+   @bug: the rollback test is inverted: the block is rejected unless the eight bytes before the separator are all 03,
    the mark that SSLeay rejects.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/rsa_ssl_check.c rsa_padding_check_SSLv23
 int rsa_padding_check_SSLv23(unsigned char *to, int *outlen, unsigned char *from, int flen, int num, int flags) {
     unsigned char *p;

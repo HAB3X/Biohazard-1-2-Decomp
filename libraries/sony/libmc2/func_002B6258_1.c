@@ -3,7 +3,9 @@
 /* From Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp, used with the author's
    permission): src/lib/func_002B6258.c, its sceMc2Chmod, once for each of libmc2's other synchronous calls: each
    starts its ...Async call and waits for it. Outbreak's ...Async calls take a plain int third argument (the
-   donor's takes an unsigned short, which would add a 16-bit mask); everything else is the donor's. */
+   donor's takes an unsigned short, which would add a 16-bit mask); everything else is the donor's.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 
 extern void sceMc2Sync2(int a, int b, int *result);
 
@@ -128,7 +130,7 @@ int sceMc2Format(int a, int b, int c, int d)  {
 }
 
 /* Lists the files in a folder of the memory card and waits for the list. Out: 0, or an error code.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in func_002B6258_1_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int sceMc2GetDir(int a, int b, int c, int d)  {
@@ -142,7 +144,7 @@ int sceMc2GetDir(int a, int b, int c, int d)  {
 
 /* Asks a memory card about itself (is one in, its kind, formatted or not, free room) and waits for the answer. Out: 0,
    or an error code.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in func_002B6258_1_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int sceMc2GetInfo(int a, int b, int c, int d)  {
@@ -155,7 +157,7 @@ int sceMc2GetInfo(int a, int b, int c, int d)  {
 }
 
 /* Reads data from a file on the memory card and waits until it is done. Out: 0, or an error code.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in func_002B6258_1_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int sceMc2ReadFile(int a, int b, int c, int d)  {

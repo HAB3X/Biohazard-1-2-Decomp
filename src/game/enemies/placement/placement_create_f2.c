@@ -48,9 +48,11 @@ static inline u32 is_set_wanted(u32 n) {
            is for another room
         3  the sounds for the enemy types that were created are loaded
 
+   How the games differ: File 2 counts the dogs' looks and the leeches' apart when it picks the sound sets, and can
+   leave the alpha hunter out (feature 0x23).
+
    Games: File 2 only.
-   Versions: Japanese. File 2 counts the dogs' looks and the leeches' apart when it picks the sound sets, and can leave
-   the alpha hunter out (feature 0x23). */
+   Versions: Japanese. */
 void Placement_CreateRoomEnemies(void) {
     Thing *t;
     u8 types[8];

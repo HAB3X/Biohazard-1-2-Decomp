@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > not identified > obj_0014AAA0.gcc.c */
 /* CRI ADX stream decoder (ADXSJD): the header bytes, and saving the decoder's state.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/sdk/obj_0014AAA0.gcc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #define func_00141AA0 ADXB_TakeSnapshot
 #define func_0014AC20 ADXSJD_GetSpsdInfo

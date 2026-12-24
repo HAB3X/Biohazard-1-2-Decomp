@@ -5,7 +5,8 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
 #define cur_pos D_0023C124
@@ -82,8 +83,8 @@ KH *take_kouho();
 /* Stores the word being collected from confirmed clauses in the short-term word list, with the grammar class of the
    last clause's word (0x28, a plain word, when it has none). Nothing is stored when nothing has been collected. In:
    `kh`, the last clause's candidate.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023EB50
 void prev_learn(KH *kh) {
     WD wd;
@@ -106,8 +107,8 @@ void prev_learn(KH *kh) {
 }
 
 /* Teaches the dictionary every clause the player has just confirmed. In: `pos`, `end`, the stretch of typed text.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void wd_learn(int pos, int end) {
     HCHAR *h;
     KH *kh;
@@ -128,7 +129,8 @@ learn:
             kh_learn(pos, len, kh, h->bs);
             pos += len;
         /* When converting as the player types: a clause whose length the player changed starts a collected word and is
-           learned; other clauses are added to the collected word, which is then stored as one word. */
+           learned. Another clause, when nothing has been collected yet, is learned by itself as above; otherwise it is
+           added to the collected word, which is then stored as one word. */
         } else if (h->x16 != 0 && (s8)(s32)h->x16 != h->x15) {   /* match: the casts extend x16 a second time */
             add_prevwd(pos, len, kh, 1);
             kh_learn(pos, len, kh, h->bs);

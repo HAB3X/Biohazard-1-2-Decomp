@@ -3,7 +3,8 @@
 /* RSA's SSL-C as linked into NETHTTP.BIN: the SSL / SSL_CTX / SSL_SESSION accessors and the protocol methods'
    small entries. Names from the game's symbol lists (MH1's symbols); the layouts below are only what these
    functions read.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef struct {
     unsigned char unk0[0x48];
@@ -54,8 +55,8 @@ typedef struct {
 extern char D_00719950[];
 
 /* SSL-C's globals
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int ssl2_num_ciphers(void) {
     return 8;
 }

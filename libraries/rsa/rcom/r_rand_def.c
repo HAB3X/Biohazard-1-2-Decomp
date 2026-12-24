@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > r_rand_def.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_rand_def.c).
    R_rand_get_default: the default generator, built from the SHA-1 method on first use.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define g_rrandDefault D_00718698
@@ -18,8 +19,11 @@ extern int g_rrandDefaultNeedsInit;
  * R_rand_meth_sha1 and clears the flag. */
 /*
  * R_rand_get_default and the default generator object.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+/* Gives the library's usual source of random bytes, building it from the SHA-1 method on first use.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_rand_def.c R_rand_get_default
 RRandMeth *R_rand_get_default(void) {
     if (g_rrandDefaultNeedsInit != 0) {

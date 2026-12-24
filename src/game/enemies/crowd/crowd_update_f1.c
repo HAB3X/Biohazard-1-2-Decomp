@@ -9,7 +9,10 @@
 #include "enemy_ai.h"
 #include "game_enemies_crowd_decls.h"
 
-#ifdef NON_MATCHING   /* 77 words: the original keeps the loop's counter in two registers */
+/* A draft (NON_MATCHING): it does what the original does, but it does not yet build the same 77 machine words (the
+   original keeps the loop's counter in two of the processor's registers, its working slots); the build uses the
+   original's own code. */
+#ifdef NON_MATCHING
 extern s8 D_0023AD20[];
 extern s8 D_0023AD18;
 
@@ -25,7 +28,8 @@ extern s8 D_0023AD18;
    sways them (Crowd_SwayFigures).
 
    This function is a draft: it does the right thing, but the compiler does not yet build the original bytes from it
-   (the line above says how it differs), so the build uses the original's own code for it.
+   (the note at the top of the file says how: the original keeps one counter in two places at once), so the build uses
+   the original's own code for it.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -44,7 +48,7 @@ void Crowd_Update(Thing *t) {
         t->visible = 1; /* drawn */
         t->moveFlags = 7;
         t->hitShape = NULL;
-        t->enemyFlags |= 1;
+        t->enemyFlags |= 1; /* players' aim skips it */
         /* Note which figure is this crowd's first. Then, for each place in its row of the table: take a free
            figure (stop if none is left), put it at the place, and start it at a random point of its sway. */
         ((s8 *)t->unkCD8)[0] = D_0023AD18;

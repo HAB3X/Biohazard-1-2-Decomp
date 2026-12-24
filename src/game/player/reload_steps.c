@@ -315,7 +315,7 @@ void Char_StepCombineItems(DrawObjFull *o) {
         o->act[2] = 1;
         o->act[3] = 0;
         Char_SaveStart(o); /* remember where it stands as this begins */
-        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         break;
     case 0x6E:
         Char_UseItem(o, 0, o->loadItem, o->loadWith, 0xFF);
@@ -324,7 +324,7 @@ void Char_StepCombineItems(DrawObjFull *o) {
         o->act[2] = 1;
         o->act[3] = 0;
         Char_SaveStart(o); /* remember where it stands as this begins */
-        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         break;
     }
 }

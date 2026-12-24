@@ -3,7 +3,8 @@
    dictionary word.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "common.h"
 
 /* The word handed to the dictionary. */
@@ -31,8 +32,8 @@ int dic_delete(WD *w);
    reading, in full-width kana; a[2] the word; a[3] its part of speech. The request number just before `a` says which:
    0x1E adds, 0x1F removes. Out: 0 done; 1 bad a[0]; 2 unknown part of speech; 3 the reading is not kana; 4 the engine
    is busy or the dictionary refused; -1 word not found when removing.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c api_touroku (the name; the C is written from Outbreak's code)
 int api_touroku(int *a) {
     WD w;

@@ -28,7 +28,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `McActMain` | Runs one step of the current memory card job |
 | `McActStopSet` | Ends the current memory card job (the result is not used) |
 | `mc_act_stop` | Job 0: idle |
-| `mc_act_return` | Ends the memory card job once its result is set (a result of -1 means still running) |
+| `mc_act_return` | Ends the memory card job once its result is set (a result of -1: still running) |
 | `McActCheckSet` | Starts job 1 (check the card in port 0) |
 | `mc_act_check` | Job 1: checks the card in each port in turn |
 | `McActLoadSet` | Starts job 2: load the save from the card in port into buf |

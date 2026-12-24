@@ -2,11 +2,12 @@
 /* FILE 2 ONLY | libraries > cri > sofdec > sfdusr_f2.c */
 /* CRI Sofdec audio output: its ended flag.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdusr.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define SFTRN_SetTermFlg func_00177920
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Marks the audio output as ended once its input buffer has ended.
+/* Marks the sound-output stage as finished once its input area has had its last data.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdusr.c sfaoap_ChkTermFlg

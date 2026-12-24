@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    EVP_MD_CTX_set_digest: changes the context's digest and sizes and clears the state. Derived from SSLeay / OpenSSL
    (notice below).
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -71,8 +72,8 @@
 
 /* @bug: when the context already has a digest and method is null, method->ctx_size is read through the null pointer,
    although the code below allows a null method.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB46C8.c func_00BB46C8
 s32 EVP_MD_CTX_set_digest(RcomEvpDigest *ctx, const EVP_MD *method) {
     if (ctx->method) {

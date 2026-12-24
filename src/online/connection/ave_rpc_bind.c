@@ -52,7 +52,8 @@ s16 Ave_SifBindRpc(void) {
    Asks the network program to do one thing and waits for its answer.
 
    The request and the answer both travel in the shared block (SifRpcWork). In: cmd, what to do; ssize and rsize, how
-   many bytes of the block to send and to get back (each rounded up to the next 16). Out: the network program's
+   many bytes of the block to send and to get back (each made a multiple of 16 by adding 1 to 16 bytes: a size that
+   is already a multiple of 16 gets 16 more). Out: the network program's
    answer; AVE_ERR_RPC when the call itself failed. If the "do not wait" mode is on, the request is handed to
    Ave_SifCallRpcNb.
 

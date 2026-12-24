@@ -1,16 +1,16 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > pk_rsa_privenc.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_rsa_privenc.c).
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/pk_rsa_impl.h"
 #include "rcom/bn_me.h"
 
-/* opFn of the RSA method for op 1 and 10 (sign): builds the padded block with padMeth->signFn in
- * outBuf, exponentiates it with the private key through pk_rsa_crt_sslc, and pads the result on the
- * left with zeros, byte by byte.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Signs with the RSA private key: builds the filled-out block, does the private power sum through the fast method,
+   and writes the answer with zeros in front to the key's length. Out: 0, or an error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/pk_rsa_privenc.c pk_rsa_private_encrypt_sslc
 int pk_rsa_private_encrypt_sslc(PK_CTX *ctxArg, int op, void *outBuf, int *outLenPtr, int bufCap, void *in, int inLen,
                                 int padFlags) {

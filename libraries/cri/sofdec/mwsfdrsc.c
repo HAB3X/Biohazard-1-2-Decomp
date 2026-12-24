@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfdrsc.c */
 /* CRI Sofdec player: saving and loading the scratchpad by DMA, and sharing it with the game.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfdrsc.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "sdk/libdma_2.h"
 
@@ -12,7 +13,7 @@ void MWDMA_WaitEnd(int id);
 void MWRSC_SaveRsc(void);
 void MWRSC_RestoreRsc(void);
 
-/* Waits for both scratchpad DMA channels.
+/* Waits until both fast copies to and from the processor's small quick memory (the "scratchpad") have finished.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfdrsc.c mwrsc_WaitSprDmaEnd
@@ -21,7 +22,8 @@ void mwrsc_WaitSprDmaEnd(void) {
     MWDMA_WaitEnd(DMA_CH_TO_SPR);
 }
 
-/* Starts copying size bytes from the scratchpad at sprOfs to dst.
+/* Starts a fast copy of part of the scratchpad out to ordinary memory. In: where in the scratchpad; how many bytes;
+   where to. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfdrsc.c MWSPR_SaveSprByDma
@@ -32,7 +34,8 @@ int MWSPR_SaveSprMem(int sprOfs, int size, void *dst) {
     return 0;
 }
 
-/* Starts copying size bytes from src to the scratchpad at sprOfs.
+/* Starts a fast copy from ordinary memory back into the scratchpad. In: where from; how many bytes; where in the
+   scratchpad. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfdrsc.c MWSPR_RestoreSprByDma
@@ -43,7 +46,7 @@ int MWSPR_RestoreSprMem(void *src, int size, int sprOfs) {
     return 0;
 }
 
-/* Waits for a DMA channel.
+/* Waits until one fast-copy channel has finished.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfdrsc.c MWDMA_WaitEnd
@@ -53,7 +56,7 @@ void MWDMA_WaitEnd(int id) {
     }
 }
 
-/* Gives the state of a DMA channel, 0 when it is done.
+/* Gives the state of one fast-copy channel: 0 when it has finished.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfdrsc.c MWDMA_GetStat
@@ -61,7 +64,7 @@ void MWDMA_GetStat(int id, int *stat) {
     *stat = sceDmaSync(sceDmaGetChan(id), 1, 30);
 }
 
-/* Gives the scratchpad to the movie and keeps the game's contents.
+/* Hands the scratchpad over to the movie decoder: the game's contents are saved and the movie's put in.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfdrsc.c mwPlySaveRsc
@@ -69,7 +72,7 @@ void mwPlySaveRsc(void) {
     MWRSC_SaveRsc();
 }
 
-/* Gives the scratchpad back to the game and keeps the movie's contents.
+/* Hands the scratchpad back to the game: the movie's contents are saved and the game's put back.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfdrsc.c mwPlyRestoreRsc
@@ -77,7 +80,7 @@ void mwPlyRestoreRsc(void) {
     MWRSC_RestoreRsc();
 }
 
-/* Empty in this build; called when the player starts a part of a file.
+/* A hook called when a player starts a stretch of a file; empty in this build.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfdrsc.c MWSFSEE_StartFnameSub1

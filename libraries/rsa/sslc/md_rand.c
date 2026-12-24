@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: the SHA-1 random generator (R_rand_meth_sha1), its output and
    seeding. Two 24-byte seeds and a counter are hashed, and each digest is mixed back into both seeds at places the
    counter picks. Written from the original code.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "http/byte_generator.h"
 #include "http/hmac_state.h"
 
@@ -17,8 +18,8 @@ int md_seed(HttpsByteSource *source, const void *buf, int n);
 
 /* Fills out with n random bytes, first seeding the generator with what out holds. Returns n, or 0 without a digest
    context.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int md_bytes(HttpsByteSource *source, unsigned char *out, int n) {
     PalRandomState *state = source->state;
     RcomEvpDigest *ctx = state->digest;
@@ -71,8 +72,8 @@ int md_bytes(HttpsByteSource *source, unsigned char *out, int n) {
 }
 
 /* Mixes n bytes of buf into the generator's seeds. Returns n, or 0 without a digest context.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int md_seed(HttpsByteSource *source, const void *buf, int n) {
     PalRandomState *state = source->state;
     RcomEvpDigest *ctx = state->digest;

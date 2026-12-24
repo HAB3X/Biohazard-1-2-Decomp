@@ -1,5 +1,9 @@
 /* BOTH GAMES | game > enemies > tentacle tip > tentacle_tip_motions.c */
-/* Severed tentacle tip (type 55). */
+/* The tentacle tip (enemy type 55): its idle steps, two dying steps, two hiding steps, and the check for an item on the
+   floor.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -13,6 +17,7 @@
 #include "game_enemies_tentacle_tip_file_types.h"
 #include "game_enemies_tentacle_tip_decls.h"
 
+/* Data and functions from other files. */
 extern MotionsSpeedRow gEnemySpeeds[];
 void Actor_SetTrackRestartMarks(void *o);   /* a DrawObjFull or a Thing */
 void Enemy_StartRandomAction1Step(Thing *t);
@@ -27,22 +32,24 @@ void Enemy_ForgetTargets(Thing *o);
 void request_spatial_actor_sound_bank12(Thing *o, s32 a, s32 b);
 void spawn_linked_effects_72_73_74(Thing *o);
 
-/* Plays motion 0, counts waits at each animation loop, then picks a random state or reacts to a target.
-   Both games. */
+/* Action 1, step 0: the tentacle tip idles (animation 0) for a number of loops, then idles another way at random. If it
+   finds a target first, it chooses its action for it.
+
+   When the game runs it: once a frame in that step. In: t, the tentacle tip; timer1 is the loops left. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void TentacleTip_IdleLoops(Thing *o) {
     s16 t;
 
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-#ifdef VERSION_F2
         Variant_KeepOrPickMotion(o, 0, 0.0f);
-#else
-        Variant_KeepOrPickMotion(o, 0, 0.0f);
-#endif
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 1:
+        /* each time the animation loops (the answer 2), one loop fewer */
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 2) {
             t = o->timer1 - 1;
             o->timer1 = t;
@@ -56,19 +63,20 @@ void TentacleTip_IdleLoops(Thing *o) {
     }
 }
 
-/* Plays motion 1, counts down the actor's wait, then picks a random state or reacts to a target.
-   Both games. */
+/* Action 1, step 1: the tentacle tip idles another way (animation 1) until its wait runs out, then idles at random. If
+   it finds a target first, it chooses its action for it.
+
+   When the game runs it: once a frame in that step. In: t, the tentacle tip; timer1 is the wait. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void TentacleTip_IdleTimed(Thing *o) {
     s16 t;
 
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-#ifdef VERSION_F2
         Variant_KeepOrPickMotion(o, 1, 0.0f);
-#else
-        Variant_KeepOrPickMotion(o, 1, 0.0f);
-#endif
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 1:
@@ -79,13 +87,19 @@ void TentacleTip_IdleTimed(Thing *o) {
         } else if (TentacleTip_PickTarget(o)) {
             TentacleTip_ChooseAction(o);
         }
+        /* at its idle speed */
         Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col0); /* move the animation on by one frame */
         break;
     }
 }
 
-/* Starts motion 0xA with linked effects and a sound, then sends the actor to action 4 when the animation ends.
-   File 1 only. */
+/* Action 4, step 0: the tentacle tip dies from a strong hit. It plays animation 0xA with its death effects and sound
+   0xC, then fades out (step 3).
+
+   When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void TentacleTip_DieA(Thing *o) {
     switch (o->act[2]) {
     case 0:
@@ -104,8 +118,12 @@ void TentacleTip_DieA(Thing *o) {
     }
 }
 
-/* Starts motion 0xB with linked effects and a sound, then sends the actor to action 4 when the animation ends.
-   File 1 only. */
+/* Action 4, step 1: the tentacle tip dies from a weaker hit. As TentacleTip_DieA, with animation 0xB.
+
+   When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void TentacleTip_DieB(Thing *o) {
     switch (o->act[2]) {
     case 0:
@@ -124,9 +142,13 @@ void TentacleTip_DieB(Thing *o) {
     }
 }
 
-/* Hides the actor until its room's owner is this player and its record is active, then sends the actor to action
-   5.
-   File 1 only. */
+/* Action 5, step 0: the tentacle tip stays hidden until this machine runs the room's enemies and its set is let loose.
+   Then it climbs out (step 1) and tells the other players' machines.
+
+   When the game runs it: once a frame in that step. In: o, the tentacle tip. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void TentacleTip_HideUntilOurs(Thing *o) {
     o->moveFlags |= 1; /* for this frame: walls do not stop it */
     o->noFloor = 1; /* it is not put on the floor */
@@ -138,6 +160,8 @@ void TentacleTip_HideUntilOurs(Thing *o) {
     case 1:
         if (gGame.playerNo == get_first_room_owner(o->room)) {
             if (gEnemySets[o->set].released != 0) {
+                /* Note the new hidden step (step 1, written plus one as 2), send the change (message 0x32: its
+                   hidden step) and start step 1. */
                 o->unkC2B = 2;
                 gEnemySets[o->set].hiddenStep = 2;
                 Enemy_SendChangedMessage(o, 0x32);
@@ -148,9 +172,12 @@ void TentacleTip_HideUntilOurs(Thing *o) {
     }
 }
 
-/* Hides the actor until its room's owner is this player and its record is active, then sends the actor to action
-   5, substate 3.
-   File 1 only. */
+/* Action 5, step 2: as TentacleTip_HideUntilOurs, but it then drops from the ceiling (step 3).
+
+   When the game runs it: once a frame in that step. In: o, the tentacle tip. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void TentacleTip_HideThenDrop(Thing *o) {
     o->moveFlags |= 1; /* for this frame: walls do not stop it */
     o->noFloor = 1; /* it is not put on the floor */
@@ -162,6 +189,8 @@ void TentacleTip_HideThenDrop(Thing *o) {
     case 1:
         if (gGame.playerNo == get_first_room_owner(o->room)) {
             if (gEnemySets[o->set].released != 0) {
+                /* Note the new hidden step (step 3, written plus one as 4), send the change (message 0x32: its
+                   hidden step) and start step 3. */
                 o->unkC2B = 4;
                 gEnemySets[o->set].hiddenStep = 4;
                 Enemy_SendChangedMessage(o, 0x32);
@@ -172,13 +201,18 @@ void TentacleTip_HideThenDrop(Thing *o) {
     }
 }
 
-/* While the actor is in an early substate, looks for the nearest pickup and, when one is found, sends the actor to
-   fetch it.
-   File 1 only. */
+/* While the tentacle tip is moving and not already after an item (steps under 7), it goes for the nearest item on the
+   floor if there is one (action 1, step 7).
+
+   When the game runs it: once a frame, from TentacleTip_RunMoveAction. In: o, the tentacle tip. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void TentacleTip_LookForItem(Thing *o) {
     u8 found;
 
     if (o->act[1] < 7) {
+        /* the item's number, 0 for none; its spot goes in goalPos */
         found = ItemActor_FindNearestToPos(o->pos, o->goalPos);
         if (found != 0) {
             TentacleTip_StartActionSavingOld(o, 1, 7);

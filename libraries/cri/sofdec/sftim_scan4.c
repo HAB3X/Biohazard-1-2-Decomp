@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > sftim_scan4.c */
 /* CRI Sofdec clock: the vertical blank, the application's clocks and where the video starts.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sftim.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/uty.h"
@@ -11,7 +12,7 @@ void sftim_HnVbIn(SfdPly *hn);
 extern int D_00211750;
 extern int D_00211754;
 
-/* Counts a vertical blank and moves every handle's clock on.
+/* Counts a screen refresh and moves every decoder's clock on.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_VbIn
@@ -27,7 +28,7 @@ void SFTIM_VbIn(void) {
     }
 }
 
-/* Takes a function of the caller's as the clock (condition 15 is 4 from then on, also for no function).
+/* Makes a function of the game's the movie's clock. Out: 0. An invalid decoder record is an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFD_SetUsrTimeFn
@@ -41,8 +42,9 @@ int SFD_SetUsrTimeFn(void *sfd, SfdTimeFn fn) {
     return 0;
 }
 
-/* Where the video starts, in samples at rate: the time of the first picture to show or else of the last picture
-   skipped before it; -1 when neither is known. *useOfs says whether it was the first.
+/* Says where the pictures start, as a count of sound values at the given sampling rate: the time of the first
+   picture to be shown, or failing that of the last picture skipped before it. `useOfs` says which. Out: the count,
+   or -1 when neither is known.
    Games: Both games.
    Versions: Japanese. */
 int Sofdec_video_position_in_audio_rate(SfdTim *tim, int rate,
@@ -70,7 +72,8 @@ int Sofdec_video_position_in_audio_rate(SfdTim *tim, int rate,
     return r;
 }
 
-/* Takes the application's clock (conditions 15 and 71), or goes back to the sound as the clock when there is none.
+/* Makes a clock of the game's own the movie's clock; with none given, goes back to following the screen refresh.
+   Out: 0. An invalid decoder record is an error.
    Games: Both games.
    Versions: Japanese. */
 int SFD_SetExtClockFn(void *sfd, SfdExtClockFn get) {
@@ -93,7 +96,7 @@ int SFD_SetExtClockFn(void *sfd, SfdExtClockFn get) {
     return 0;
 }
 
-/* Turns a time code without dropped frame numbers into a time in 1/1000 frames, at rate frames per 1000 seconds.
+/* Turns a plain time code into a time in thousandths of a picture, at a rate given in pictures per 1,000 seconds.
    Games: Both games.
    Versions: Japanese. */
 void sftim_Tc2TimeN(unsigned int rate, SfdTimeCode *tc, int *ticks, int *out_rate) {

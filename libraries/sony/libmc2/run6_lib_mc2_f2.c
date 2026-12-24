@@ -3,6 +3,7 @@
 /* The public calls of File 2's memory card library (libmc2), written from the disassembly. An asynchronous call
    hands one request to the card worker thread; the library takes one request at a time. Built as the rest of the
    library is (libmc2_own.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #include "sdk/libmc2.h"

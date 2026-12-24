@@ -6,8 +6,10 @@
    character's hit record: hitterType and hitterIndex name who did it, hitterOwnerType and hitterOwnerIndex name a
    second person tied to the hit.
 
+   How the games differ: where File 2 differs, the function says how.
+
    Games: Both games.
-   Versions: Japanese. Where File 2 differs, the function says how. */
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -41,8 +43,10 @@ void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
    When the game runs it: once a frame while the character is in action 4, step 4.
    In: o, the character. Out: nothing; the character itself is changed.
 
+   How the games differ: the "down" status flags are 0x120 in File 1 and 0x140 in File 2.
+
    Games: Both games.
-   Versions: Japanese. The "down" status flags are 0x120 in File 1 and 0x140 in File 2. */
+   Versions: Japanese. */
 void Char_StepDead(DrawObjFull *o) {
     /* Every frame: all five movement flags (among them: walls do not stop it, nothing can hit it). */
     o->moveFlags |= 0x1F;
@@ -93,9 +97,11 @@ void Char_StepDead(DrawObjFull *o) {
    The pieces, by the number in o->act[2]: 0 the cry, 1 get ready, 2 start the animation (0, 1 and 2 run straight on
    into each other), 3 play it, 4 go on to action 1, step 0x81.
 
+   How the games differ: File 2 keeps the status flag set here in another bit, and tells the other players' machines at
+   the end.
+
    Games: Both games.
-   Versions: Japanese. File 2 keeps the status flag set here in another bit, and tells the other players' machines at
-   the end. */
+   Versions: Japanese. */
 void tick_secondary_three_motion_30C(DrawObjFull *o) {
     /* Every frame: all five movement flags, one status flag (0x800000 in File 1, 0x2000 in File 2; not known yet), flag
        0x40 of its own flags (not known yet), and it cannot be hit. */
@@ -229,9 +235,11 @@ void Actor_StepHitTurnAway(DrawObjFull *o) {
         1  play it
         2  die: no health, drop everything, dead action
 
+   How the games differ: File 2 sets all five movement flags (File 1 only flag 8), uses other bits for the "down" status
+   flags, sets one more status flag (0x400000), and dies in step 8 of the dead action where File 1 uses step 4.
+
    Games: Both games.
-   Versions: Japanese. File 2 sets all five movement flags (File 1 only flag 8), uses other bits for the "down" status
-   flags, sets one more status flag (0x400000), and dies in step 8 of the dead action where File 1 uses step 4. */
+   Versions: Japanese. */
 /* match: in the "in front" branch the table index is worked out before the heading is stored, and in the "behind"
    branch after it. The original has them in this order; swapped, the compiler builds different code. The half turn
    stays a plain "+ 0x8000". */

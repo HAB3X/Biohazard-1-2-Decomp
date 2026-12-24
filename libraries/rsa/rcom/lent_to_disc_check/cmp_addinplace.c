@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > cmp_addinplace.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_addinplace.c).
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_addinplace.c
 /*
@@ -12,11 +13,10 @@
 #include "rcom/bsafe.h"
 
 
-/* b += a: b is first grown with zero words to the length of a, then added word by word with the
- * carry, which ripples through the rest of b and, past the top, becomes a new word 1. `i` is the
- * grow target, the loop index and the new length.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Adds the first big number into the second, carrying as it goes and making the second longer when needed. Out: 0,
+   or an error when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int CMP_AddInPlace(CMPInt *a, CMPInt *b)
 {
     int alen;

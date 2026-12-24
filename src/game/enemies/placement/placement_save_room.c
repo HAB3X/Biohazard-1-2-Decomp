@@ -56,8 +56,10 @@ void Enemy_SaveRoomToSets(void) {
    textures, model and data, shows all its parts at full colour, and for the Leech Man (type 0x1B, File 1) starts the
    task that makes its body pulse.
 
+   How the games differ: File 2 takes the size from the variant (def), File 1 from the form.
+
    Games: Both games.
-   Versions: Japanese. File 2 takes the size from the variant (def), File 1 from the form. */
+   Versions: Japanese. */
 Thing *Enemy_AllocModelNode(u8 slot, u8 kind, s32 def,
         u8 form) {
     Thing *t;

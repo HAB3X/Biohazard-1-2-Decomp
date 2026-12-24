@@ -21,8 +21,10 @@ extern NpcRecord gNpcRecords[];
    In: a, the NPC. Out: nothing; its record is marked (flags 9), its action and state bytes are cleared, and its step
    counter (0x1168) starts at 0, 20 or 40 by its mode (the word at 0x105C: 3, 6 or 9).
 
+   The same as func_006A08C0, the first kind's.
+
    Games: File 2 only.
-   Versions: Japanese. The same as func_006A08C0, the first kind's. */
+   Versions: Japanese. */
 void func_00713BB0(ActorF2 *a) {
     NpcRecord *r;
 

@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 
 #define SFD_SetAudioCh SFD_SetVideoCh
@@ -19,6 +20,9 @@ extern char D_00221368[];
 // src: DW4 src/cri/mwplyprm.c mwPlyGetAdxtHn
 void *mwPlyGetAdxtHn(MwsfdPly *ply) __asm__("mwSfdGetOutVol");
 
+/* Gives the sound player that plays a movie's sound track. 0 with an error report for an invalid player.
+   Games: File 1 only.
+   Versions: Japanese. */
 void *mwPlyGetAdxtHn(MwsfdPly *ply)  {
     if (!MWSFD_IsEnableHndl(ply)) {
         MWSFSVM_Error(D_00221368 /* "E1122606 mwSfdGetOutVol: handle is invalid." */);
@@ -35,6 +39,10 @@ extern char D_00221108[];
 // src: DW4 src/cri/mwplyprm.c mwPlySetAudioCh
 void mwPlySetAudioCh(MwsfdPly *ply, int ch) __asm__("mwPlySetVideoCh");
 
+/* Chooses which of a movie's sound tracks plays (a movie can carry several, such as languages). An invalid player is
+   reported as an error, as is a track number the movie does not have.
+   Games: File 1 only.
+   Versions: Japanese. */
 void mwPlySetAudioCh(MwsfdPly *ply, int ch)  {
     if (MWSFD_IsEnableHndl(ply) == 0) {
         MWSFSVM_Error(D_002210D8 /* "E2080601 mwPlySetVideoCh: handle is invalid." */);

@@ -538,7 +538,7 @@ static inline u32 StrLen(char *s) {
 
 /* Takes the romaji typed just before the cursor and, when it spells a syllable in roma_tbl, replaces it in the
    letters typed with that syllable's kana in the form asked for (KBD_KANA_*). src holds one cell per letter: an ASCII
-   letter and a padding byte; a Shift JIS lead byte means it is not romaji. A doubled consonant leaves a small tsu
+   letter and a padding byte; a Shift JIS lead byte shows it is not romaji. A doubled consonant leaves a small tsu
    (っ, ッ, or the one-byte half-width ｯ).
    File 1 JP/US + File 2 only. */
 s32 roma_ck_sub(s32 mode, char *src) {

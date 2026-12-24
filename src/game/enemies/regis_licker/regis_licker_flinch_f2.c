@@ -59,8 +59,10 @@ void RegisLicker_FlinchThirdStep(DrawObjFull *o) {
 /* Sends the Regis Licker on after a hit: to the three slashes (action 2, step 3) when its timer0 is running, else to
    idling (action 1, step 0) with the step's wait set. (Online) the other players are told.
 
+   How the games differ: File 1's is RegisLicker_ResumeAfterHit.
+
    Games: File 2 only.
-   Versions: Japanese. File 1's is RegisLicker_ResumeAfterHit. */
+   Versions: Japanese. */
 void RegisLicker_ChooseAttackOrMove(Thing *t) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];

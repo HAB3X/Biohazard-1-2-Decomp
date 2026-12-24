@@ -1,7 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > dnas > dnasmsg.c */
 /* Source: decompiled for this project from the game's code; no donor.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* netdnas: small routines of the DNAS library's message building: each lays one part of a message into a buffer. */
 
 #include "dnas2.h"
@@ -27,8 +28,8 @@ s32 func_006C7B20(s32 arg);
 
 /* Builds a 40-byte part of a disc check message from three smaller steps. In: `a`, `b`, values for the middle step;
    `out`, where to build it. Out: 40.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_006C5388(void *a, void *b, u8 *out) {
     func_006C34A0(out);
     func_006C5260(a, b, out);
@@ -38,8 +39,8 @@ s32 func_006C5388(void *a, void *b, u8 *out) {
 
 /* Runs one of the disc check's sealed routines over the library's working data. In: `arg`, a value for it. Out: 0x90
    (the size of what it produced) on success, or its error.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_006C54D8(s32 arg) {
     u8 *p = D_00744564;
     s32 r = func_0072AB00(p, p + 0x10000, p + 0x10130, arg, p + 0x10100);
@@ -49,8 +50,8 @@ s32 func_006C54D8(s32 arg) {
 
 /* Writes two parts of a disc check message one after the other. In: `a`, where to write; `b`, a value for the second
    part. Out: the bytes used.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 func_006C5530(u8 *a, void *b) {
     u8 *p = a + func_006C35A0(a);
 
@@ -60,8 +61,8 @@ s32 func_006C5530(u8 *a, void *b) {
 
 /* Stores the length of a disc check message's body in its header, in the byte order the server expects. In: `obj`, the
    message; `arg`, the length.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void func_006C55C0(s32 *obj, s32 arg) {
     obj[9] = func_006C7B20(arg);
 }

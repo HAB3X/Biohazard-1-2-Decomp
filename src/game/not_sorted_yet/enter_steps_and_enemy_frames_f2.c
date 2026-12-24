@@ -406,7 +406,7 @@ void GiantSpider_EnterStep8(ActorF2 *a) {
 void Enemy_RunFrameByActionWithMessage(ActorF2 *a) {
     a->moveFlags = 0x17;
     a->unkC54 = 0;
-    a->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    a->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->enemyFlags |= 2;
     a->noFloor = 1; /* it is not put on the floor */

@@ -33,7 +33,7 @@ void Player_StepPairedAction(DrawObjFull *o) {
     f32 speed;
 
     partner = Char_GetLinked(o);
-    /* for this frame: nothing can hit it, its animation moves it unscaled, flag 0x10 (not known yet) */
+    /* for this frame: nothing can hit it, it moves as far as its animation does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1C;
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
@@ -113,7 +113,7 @@ void Player_StepPairedAction(DrawObjFull *o) {
             o->act[2] = 0;
             o->act[3] = 0;
             Char_SaveStart(o); /* remember where it stands as this begins */
-            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
             o->motionKind = 0; /* what others see it doing: nothing special */
             o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
             /* Back to action 1 (moving about normally), standing. */
@@ -196,9 +196,9 @@ void Player_StepPairedAction(DrawObjFull *o) {
         }
         Actor_AdvanceMotionTracks(o, 0.0f); /* speed 0: hold the animation on its frame */
         Actor_AdvanceMotionTracks(partner, 0.0f); /* speed 0: hold the animation on its frame */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(partner);
         Char_StartMotionRef(o, 0.0f, 10.0f, gShoulderCarrierMotions + selfRow * 8);
         Char_StartMotionRef(partner, 0.0f, 10.0f, gShoulderPartnerMotions + partnerRow * 8);

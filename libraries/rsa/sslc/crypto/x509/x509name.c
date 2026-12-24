@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x509name.c).
    X509_NAME_get_text_by_OBJ: copies a name entry's text, truncated to the buffer, or returns its length when buf is
    null.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/x509/x509name.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -71,8 +71,8 @@
 #include "ssl/crypto/x509/x509_2.h"
 
 /* @bug: a len of 0 gives a copy length of -1. SSLeay does the same.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509name.c X509_NAME_get_text_by_OBJ
 int X509_NAME_get_text_by_OBJ(name, obj, buf, len)
 X509_NAME *name;

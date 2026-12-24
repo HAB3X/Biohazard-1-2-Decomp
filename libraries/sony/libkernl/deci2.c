@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "sdk/libkernl.h"
@@ -40,7 +41,7 @@ int sceDeci2Open(unsigned short protocol, void *opt, void (*handler)(int event, 
 }
 
 /* Closes a channel on the developer's debugging cable. In: `socket`, the channel's number. Out: the request's result.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in deci2_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/deci2.c sceDeci2Close
 int sceDeci2Close(int socket)  {
@@ -86,7 +87,7 @@ int sceDeci2GrpOpen(unsigned char group, void *opt, void (*handler)(int event, i
 
 /* Closes a group of channels on the developer's debugging cable. In: `socket`, the group's number. Out: the request's
    result.
-   Games: Both games.
+   Games: Both games; File 2 also has its own copy in deci2_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/deci2.c sceDeci2GrpClose
 int sceDeci2GrpClose(int socket)  {

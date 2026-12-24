@@ -169,9 +169,9 @@ void Leechman_Update(Thing *t) {
             Enemy_SendChangedMessage(t, 2);
         }
     }
-    /* Dead: partners ignore it, and flag 1 (not known yet). Alive: both off. */
+    /* Dead: players' aim skips it and partners ignore it. Alive: both off. */
     if (t->hp <= 0) {
-        t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+        t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     } else {
         t->enemyFlags &= ~0x201;
     }
@@ -319,7 +319,8 @@ void Leechman_EmergeAtSpawnPoint(Thing *t) {
     s8 point; /* which of the room's points */
     u8 room; /* the room */
 
-    t->moveFlags |= 0xD; /* for this frame: walls do not stop it, nothing can hit it, its animation moves it unscaled */
+    /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
+    t->moveFlags |= 0xD;
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
@@ -357,7 +358,7 @@ void Leechman_EmergeAtSpawnPoint(Thing *t) {
         break;
     case 2:
         /* Piece 2: when the motion ends, clear the "hidden step" note in the Leech Man and in its record, tell the
-           others (message 0x32), and pick an idle step. */
+           others (message 0x32: its hidden step), and pick an idle step. */
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->unkC2B = 0;
             gEnemySets[t->set].hiddenStep = 0;
@@ -395,7 +396,7 @@ void Leechman_Init(Thing *t) {
     t->postureQuat = *src;
     t->quat = t->postureQuat;
     t->prevQuat = t->quat;
-    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->collMask = 0x20FFFF;
     t->collMask2 = 0;
     t->unk551 = 0xB;

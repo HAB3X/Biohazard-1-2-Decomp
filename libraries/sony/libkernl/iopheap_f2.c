@@ -2,7 +2,9 @@
 /* FILE 2 ONLY | libraries > sony > libkernl > iopheap_f2.c */
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/lib/sdk/iopheap.c.
    The functions below compile to the same bytes as Outbreak's. Everything else of the file is a
-   declaration here, and its data stays in the game's data. */
+   declaration here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 
 typedef unsigned int u_int;
 

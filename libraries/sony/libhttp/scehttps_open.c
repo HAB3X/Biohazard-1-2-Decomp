@@ -1,7 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttps_open.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttps.c): opening the TLS connection.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define g_https_cacert user_cert_X509
@@ -75,8 +76,8 @@ extern char D_0071AC30[];
    In: `c`, the connection. Out: 0 when the secure layer is up; -1 on failure, with the secure layer closed and the
    connection's SSL error set (-2001 for a failed exchange, -2003 for a set-up fault, or the certificate check's own
    number).
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c sceHTTPSOpen
 int sceHTTPSOpen(struct sceHTTPClient *c) {
     int ret;

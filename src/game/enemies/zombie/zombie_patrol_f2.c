@@ -101,7 +101,7 @@ void Zombie_ReachGrabTry(ActorF2 *a) {
 void Zombie_OpenDoorWalkStart(ActorF2 *a) {
     a->moveFlags = 0xF;
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    a->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    a->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     a->act[2]++; /* on to the next piece */
     a->unkD92 = 1;
     a->timer1 = 0x78 / gFrameStep;

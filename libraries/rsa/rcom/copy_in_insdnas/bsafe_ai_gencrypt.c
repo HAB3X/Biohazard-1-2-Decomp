@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_ai_gencrypt.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_ai_gencrypt.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_ai_gencrypt.c
@@ -14,7 +15,8 @@
 #include "rcom/bsafe.h"
 #include "rcom/bsafe_aitype.h"
 
-/* Returns the algorithm info type GenericCrypt.
+/* Hands back the descriptor for "a scrambler named at run time". (An algorithm is chosen in this library by passing
+   one of these descriptors, with its settings, to an algorithm record.) Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 int AI_GenericCrypt(void **info)
@@ -23,7 +25,7 @@ int AI_GenericCrypt(void **info)
     return 0;
 }
 
-/* An 8-byte entry {data, len}, data a copy of header[0..len) in the pool.
+/* Stores a setting made of bytes and a length, keeping its own copy of the bytes.
    Games: File 2 only.
    Versions: Japanese. */
 int AIT_GenericCryptAddInfo(void *key, BsafeInfoCache *cache, void **header)

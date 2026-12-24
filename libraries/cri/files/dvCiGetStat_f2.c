@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > files > dvCiGetStat_f2.c */
 /* CRI DVCI disc files: a file's state.
    From a matched decomp.me scratch (decomp.me/scratch/4AwyM).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define htCiGetStat dvCiGetStat
 #define htci_call_errfn dvci_call_errfn

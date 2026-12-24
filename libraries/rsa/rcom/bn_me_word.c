@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > bn_me_word.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_me_word.c).
    BN_ME_METH_word: the word-level Montgomery method.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define g_bn_me_meth_word D_0071B4D0
@@ -14,6 +15,9 @@
 
 extern BN_ME_METH g_bn_me_meth_word;
 
+/* Gives the built-in power-sum method that works on 64-bit pieces.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_me_word.c BN_ME_METH_word
 BN_ME_METH *BN_ME_METH_word(void) {
     return &g_bn_me_meth_word;

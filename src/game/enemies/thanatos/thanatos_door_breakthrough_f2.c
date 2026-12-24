@@ -20,8 +20,10 @@
         1  wait, without moving; then start the bursting-in animation
         2  play it to its end
 
+   Player flag 0x50 is set here, except in scenarios 21 to 23.
+
    Games: File 2 only.
-   Versions: Japanese. Player flag 0x50 is set here, except in scenarios 21 to 23. */
+   Versions: Japanese. */
 void Thanatos_StepDoorBreakthroughF2(Thing *t) {
     s32 door;
 

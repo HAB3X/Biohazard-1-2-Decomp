@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_am_rc6dec.c */
 /* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_am_rc6dec.c).
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_am_rc6dec.c
@@ -10,7 +11,8 @@
 #include "rcom/rc6.h"
 #include "rcom/bsafe_aitype.h"
 
-/* Returns the size of the context, 196 bytes; 9 when the number of rounds is not 20.
+/* Part of the function table of the RC6 block scrambler, unscrambling half: says how much working memory it needs
+   (196 bytes). Out: 0, or 9 unless the number of rounds is 20.
    Games: File 2 only.
    Versions: Japanese. */
 static int RC6DecryptQuery(unsigned int *contextLen, void *unused, unsigned int *pver)
@@ -23,8 +25,8 @@ static int RC6DecryptQuery(unsigned int *contextLen, void *unused, unsigned int 
 
 static int RC6DecryptRestart(void);
 
-/* Sets up the context and the key schedule, with the init function made for the key's size (128, 192 or 256 bits)
- * or the general one.
+/* Part of the function table of the RC6 block scrambler, unscrambling half: sets up the round keys, with the set-up
+   function made for the key's size (128, 192 or 256 bits) or the general one. Out: 0, or an error.
    Games: File 2 only.
    Versions: Japanese. */
 static int RC6DecryptInit(RC6_KEY *ctx, ITEM *key, unsigned int *pver)
@@ -52,7 +54,7 @@ static int RC6DecryptInit(RC6_KEY *ctx, ITEM *key, unsigned int *pver)
     return initFn(ctx, key, ver);
 }
 
-/* Decrypts one block.
+/* Part of the function table of the RC6 block scrambler, unscrambling half: unscrambles one 16-byte block.
    Games: File 2 only.
    Versions: Japanese. */
 static int RC6DecryptOp(RC6_KEY *ctx, void *out, const void *in)
@@ -60,7 +62,8 @@ static int RC6DecryptOp(RC6_KEY *ctx, void *out, const void *in)
     return ctx->decrypt(ctx, out, in);
 }
 
-/* Stands in the method table for what this method cannot do (encrypt): returns 9.
+/* Part of the function table of the RC6 block scrambler, unscrambling half: stands in the place of what this half
+   cannot do (scrambling). Out: 9, "not supported".
    Games: File 2 only.
    Versions: Japanese. */
 static int RC6DecryptRestart(void)
@@ -68,7 +71,7 @@ static int RC6DecryptRestart(void)
     return 9;
 }
 
-/* Returns the block length, 16 bytes.
+/* Part of the function table of the RC6 block scrambler, unscrambling half: gives its block size, 16 bytes. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 static int RC6DecryptBlockLen(void *ctx, unsigned int *blockLen)

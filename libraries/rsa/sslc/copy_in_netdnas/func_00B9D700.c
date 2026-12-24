@@ -2,7 +2,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00B9D700.c */
 /* netdnas: reads one DER object from a BIO into a growing buffer, then hands the bytes to the given decoder. PAL
    ASN1_d2i_bio, adapted from SSLeay 0.9.1b, crypto/asn1/a_d2i_fp.c. See THIRD_PARTY.md.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -71,8 +72,8 @@ extern unsigned long func_006E3A58(void);                   /* ERR_peek_error */
 extern unsigned long func_006E3A28(void);                   /* ERR_get_error */
 
 /* likely: ASN1_d2i_bio (high; same instructions as nethttp's ASN1_d2i_bio; name held: already a symbol of the game)
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9D700.c func_00B9D700
 char *func_006CE270(char *(*create)(void), char *(*decode)(unsigned char **, unsigned char **, long), BIO *input,
                     unsigned char **out) {

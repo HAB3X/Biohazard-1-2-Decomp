@@ -2,6 +2,7 @@
 /* FILE 2 ONLY | libraries > cri > adx > adxt_0_ADXT_GetStat_f2.c */
 /* CRI ADX player: its state.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define E02080814_ADXT_GetStat_parameter_error D_002237C8
 #include "cri/cri_adxt.h"

@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > sofdec > mwsfsvr_0_MWSFSVM_DeleteVfunc.c */
 /* CRI Sofdec server: taking off its vertical sync function.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsvr.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/svm.h"
 
@@ -14,7 +15,7 @@ enum {
 
 extern int mwsfsvr_vsync_svr_id;
 
-/* Takes the registered vertical sync function off the server.
+/* Removes the movie library's screen-refresh round from the job system.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVM_DeleteVfunc

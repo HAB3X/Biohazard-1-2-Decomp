@@ -5,7 +5,8 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "capcom/types_4.h"
 
 typedef unsigned long long u64;
@@ -83,8 +84,8 @@ int setu_end();
 /* Makes the clauses one word can start: the word with each chain of endings that can follow it, and the word alone
    when it may end a clause. In: `pos`, where the word starts; `end`, where the typed text ends; `ch`, the word. Out:
    the list of clauses; 0 for none; -1 when more typing is needed to decide.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00245340
 BS *make_bsmem(int pos, int end, CH *ch) {
     int p;
@@ -154,8 +155,8 @@ BS *make_bsmem(int pos, int end, CH *ch) {
 
 /* Keeps only the clauses of one length at a typed character place and frees the others, once that length has been
    chosen. In: `pos`, the place; `len`, the chosen length.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002455C0
 void unify_bsmem(int pos, int len) {
     BS **pp;
@@ -176,8 +177,8 @@ void unify_bsmem(int pos, int len) {
 
 /* Remembers the length the engine first gave a clause, the first time it is asked, so that a later change of length by
    the player can be learned. In: `pos`, the clause's place.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002456C0
 void save_fst_bslen(int pos) {
     HCHAR *h;

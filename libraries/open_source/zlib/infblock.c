@@ -4,15 +4,16 @@
  * zlib 1.1.4, infblock.c. Copyright (C) 1995-2002 Mark Adler. For conditions of distribution and use, see the zlib
  * licence in zlib.h (https://zlib.net/zlib_license.html). Altered: ANSI parameter lists and the types of
  * include/capcom/zlib.h. From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/infblock.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #define ZLIB_INTERNAL
 #include "capcom/zlib.h"
 
 /* Puts the unpacker's block reader back to the start, ready for a new stream of zlib-compressed data. (zlib is a
    common way of squeezing data smaller; the game unpacks some of its files with it.) In: `s`, the reader; `z`, the
    stream; `c`, where to put the checksum of the data unpacked so far (0 to skip).
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: MH2 0x00753B50
 void inflate_blocks_reset(inflate_blocks_statef *s, z_streamp z, uLongf *c) {
     if (c != Z_NULL)

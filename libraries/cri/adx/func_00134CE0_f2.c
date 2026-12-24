@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -g2
 /* FILE 2 ONLY | libraries > cri > adx > func_00134CE0_f2.c */
 /* CRI ADX expander: giving it mono data.
-   From a matched decomp.me scratch (decomp.me/scratch/w9tY9). */
+   From a matched decomp.me scratch (decomp.me/scratch/w9tY9).
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define ADXPD_EntryMono configure_idle_ADX_predictor_mono_input_count_and_output_candidate
 #define NULL ((void *)0)
 

@@ -4,7 +4,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
-   declaration here. */
+   declaration here.
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 typedef struct { int state; int x4; int x8; int pad[5]; int x20; int x24; } CtxC868;
 extern CtxC868 D_006B9640;
 extern char D_006B9680[];
@@ -13,8 +15,8 @@ extern int sceMc2CreateSocket(CtxC868 *, void *);
 
 /* Gets a memory card connection for the network settings library, which keeps the player's connection settings on a
    card. In: `a`, the card port. Out: 0, or -1 when no connection could be opened.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_002BC868.c create_mc2_socket
 int create_mc2_socket(int a) {
     int r, k;

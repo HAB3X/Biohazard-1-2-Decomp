@@ -2,13 +2,14 @@
 /* BOTH GAMES | libraries > cri > sofdec > sfdlib_0_sfd_ReportError.c */
 /* CRI Sofdec library: reporting an error.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfdlib.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 void sflib_SetErrSub(SfdErrInf *err, int code);
 
-/* Records an error on the handle, whose state becomes negative, or without a handle on the library. Returns the
-   code.
+/* Records an error. On a decoder, its state is also turned negative, which marks it as failed. With no decoder the
+   error goes on the library's own record. Out: the same code, so callers can return it straight away.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c SFLIB_SetErr

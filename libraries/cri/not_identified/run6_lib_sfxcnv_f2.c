@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > cri > not identified > run6_lib_sfxcnv_f2.c */
 /* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfxcnv.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 /* CRI SFX, sfxcnv.c: File 2's table builder. Its component modes are not File 1's (11 and 13 build the Z16 and Z32
    tables separately), so File 2 has its own body; File 1's is in the shared sfxcnv_scan2.c. */

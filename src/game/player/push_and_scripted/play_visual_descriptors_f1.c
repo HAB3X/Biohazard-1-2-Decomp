@@ -17,8 +17,8 @@ void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 /* Plays the motion D_006DC2C0 of action 0x34, then puts the actor back in action 1, standing (motion 0x2050).
    File 1 only. */
 void play_visual34_descriptor16d(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
@@ -36,7 +36,7 @@ void play_visual34_descriptor16d(DrawObjFull *o) {
         o->rootMove[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC2C0);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -64,8 +64,8 @@ void play_visual34_descriptor16d(DrawObjFull *o) {
 /* As play_visual34_descriptor16d, with the motion D_006DC2C8.
    File 1 only. */
 void play_visual34_descriptor16e(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
@@ -83,7 +83,7 @@ void play_visual34_descriptor16e(DrawObjFull *o) {
         o->rootMove[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC2C8);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -111,8 +111,8 @@ void play_visual34_descriptor16e(DrawObjFull *o) {
 /* Plays the motion D_006DC1D8 of action 0x31 and stays in it.
    File 1 only. */
 void initialize_visual31_and_loop(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
-       flag 0x10 (not known yet) */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->castsShadow = 0;
     /* If it was just told to change its animation, start this step from its beginning. */
@@ -131,7 +131,7 @@ void initialize_visual31_and_loop(DrawObjFull *o) {
         o->rootMove[2] = 0;
     case 1:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC1D8);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */

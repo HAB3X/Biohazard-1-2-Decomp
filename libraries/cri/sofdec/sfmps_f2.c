@@ -4,6 +4,7 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
 #define SFMPS_GetConcatCnt Sofdec_get_program_context_counter14_candidate
@@ -19,7 +20,8 @@
 
 SfdRecSys *sfmps_GetHd(SfdPly *hn);
 
-/* The picture record in the work record, until the stream has delivered its first picture.
+/* Gives the part of the jump record that holds the file's own rates; 0 when there is no jump record, or once play
+   has moved on to a file joined on after the first.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_GetHd
@@ -35,8 +37,9 @@ SfdRecSys *sfmps_GetHd(SfdPly *hn)  {
 
 int SFMPS_GetConcatCnt(void *sfd);
 
-/* Completes the seek record's system analysis once the first time stamp is known. The code is the shared
-   sfmps_scan2.c's; File 2 needs its own copy because the shared one is bound to the shared sfmps_GetHd.
+/* Fills in the file's part of the jump record once the first time stamp has been seen: the data rate, the track
+   counts, the first time stamps and the first tracks' numbers. It also sets the clock's offset from that first time
+   stamp.
    Games: File 2 only.
    Versions: Japanese. */
 void sfmps_UpdateOther(SfdPly *hn) {

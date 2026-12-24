@@ -4,7 +4,8 @@
    SSL_SESSION_list_remove: unlinks a session from the context's cache list, whose end links point at the context's
    head and tail fields.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD9518.c.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef struct ssl_session_st {
     unsigned char reserved_00[196];

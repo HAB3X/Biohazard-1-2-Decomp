@@ -5,11 +5,12 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 
 #include "cri/adxstm.h"
 
-/* Stops a stream and releases its file.
+/* Stops a movie file reader and lets its file go, waiting for both.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwstm.c MWSTM_Stop

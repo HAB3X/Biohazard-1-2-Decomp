@@ -3,7 +3,8 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (time_mi_import.c). time_mi_import: the inverse of
    time_mi_export: reads a UTCTime (kind 1), a GeneralizedTime (2), "YYYY:MM:DD:hh:mm:ss" (6) or raw big-endian seconds
    (3) into the time of the scratch. The fields are read with a template of ten {value, width, separator} records.
-   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
+   The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
 #define _ctype_ D_002193E8
@@ -20,11 +21,10 @@ typedef struct {
 
 long str_to_ints();
 
-/* Reads at most maxf numeric fields from s: each may start with a separator (which must be the one
- * the field prescribes, if any) and has up to `width` decimal digits. Returns the number of fields
- * read.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+/* Reads a row of numbers out of a text, each of a set width and with a set separator before it. Out: how many were
+   read.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/time_mi_import.c time_mi_scan
 long str_to_ints(s, len, f, maxf)
 char *s;

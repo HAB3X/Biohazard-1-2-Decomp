@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > open source > newlib > strtod_r.c */
 /* newlib 1.9.0 stdlib/strtod.c, from Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp,
    used with the author's permission): src/lib/strtod/strtod.c. The functions below compile to the same bytes as Outbreak's.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 typedef unsigned int size_t;
@@ -265,7 +266,8 @@ extern const double __infinity[];
 extern _CONST double tinytens[];
 extern _CONST double bigtens[];
 extern _CONST double tens[];
-/* match: tens - 9, an address the original's asm gives its own name; naming it lets the build place the
+/* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
+   machine code. tens - 9, an address the original's asm gives its own name; naming it lets the build place the
    function's jump table (symbol in config/SLPM_654.28/symbol_addrs.txt) */
 extern _CONST double D_00219560[];
 

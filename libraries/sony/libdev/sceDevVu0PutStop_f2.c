@@ -3,6 +3,7 @@
 /* Sony's device library (libdev): whether VU0 stops on the D bit.
    From King's Field IV's decomp (Voicedrew11/kfiv-decomp, MIT; its licence is in LICENSE beside this file):
    src/sce/libdev/sceDevVu0PutStop.c.
+   The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #define sceDevVu0PutStop func_00101F00
 #include "sdk/libdev/libdev_internal.h"

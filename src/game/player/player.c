@@ -1480,7 +1480,7 @@ void Char_PickEndAction(DrawObjFull *o, s32 step) {
         o->act[2] = step;
         o->act[3] = 0;
         Char_SaveStart(o); /* remember where it stands as this begins */
-        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         Char_DropHeldItems(o, 0); /* drop what it holds */
     } else {
         o->status &= ~0xA8;
@@ -1490,7 +1490,7 @@ void Char_PickEndAction(DrawObjFull *o, s32 step) {
         o->act[2] = step;
         o->act[3] = 0;
         Char_SaveStart(o); /* remember where it stands as this begins */
-        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
     }
 }
 
@@ -1963,7 +1963,7 @@ void Char_KnockDown(DrawObjFull *o) {
             Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
             break;
         default:
-            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82(o);
             if (front) {
                 Char_StartMotion(o, 0x1043, 0.0f, 10.0f);
@@ -1979,7 +1979,7 @@ void Char_KnockDown(DrawObjFull *o) {
         o->act[3] = 0;
         Char_SaveStart(o); /* remember where it stands as this begins */
     }
-    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
 }
 
 /* Char_TickTimedItems for o, unless it's ours and the map's
@@ -3464,7 +3464,7 @@ void Player_Step(DrawObjFull *o) {
                     break;
                 default:
                     if (!Char_IsActionFree(o, D_0023BF14, D_0023BF10)) {
-                        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                        Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                     }
                     break;
                 }
@@ -3908,7 +3908,7 @@ void Char_StepTurn(DrawObjFull *o) {
     case 1:
         o->act[2]++; /* on to the next piece */
         if (!(o->status & VER(0x2000, 0x800000))) {
-            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82(o);
             switch (o->motion) {
             case 0x2003:
@@ -4083,7 +4083,7 @@ void Char_StartWalkMotion(DrawObjFull *o, u8 n) {
         }
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->motionSpeed *= o->walkScale;
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, *id, frame, 30.0f);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -4104,7 +4104,7 @@ void Char_StartWalkMotion(DrawObjFull *o, u8 n) {
         Model_CopyPartParameters(o, 0);
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->motionSpeed *= o->walkScale;
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, *id, frame, 30.0f);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
@@ -4334,7 +4334,7 @@ void Char_StepRun(DrawObjFull *o) {
         o->unk_D10 = 2;
         if (o->motion != 0x2005) {
             if (o->character == 0 && o->motion != 0x2003 && start < 1.0f) {
-                /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+                /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
                 or_primary_motion_track_flags_82(o);
                 Char_StartMotion(o, 0x2005, start, -10.0f);
             } else {
@@ -4454,7 +4454,7 @@ void Char_StepScriptedOffset(Character *o) {
         o->act[2] = 0;
     }
     if (v->scaleMove == 0) {
-        o->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
+        o->moveFlags |= 8; /* for this frame: it moves as far as its animation does */
     }
     if (v->inFrames != 0) {
         Char_LerpBreathNodes(o, v->inFrames, 0);
@@ -4516,7 +4516,7 @@ void Char_StepPickUp(DrawObjFull *o) {
     if (o->status & 8) {
         cond = 3;
     }
-    o->moveFlags |= 0xC; /* for this frame: nothing can hit it, its animation moves it unscaled */
+    o->moveFlags |= 0xC; /* for this frame: nothing can hit it, it moves as far as its animation does */
     o->unk31[1] = 0xFF;
     if (o->flags & 0x400) {
         if (o->kind == gGame.playerNo) {
@@ -4530,12 +4530,12 @@ void Char_StepPickUp(DrawObjFull *o) {
                 o->act[2] = 0;
                 o->act[3] = 0;
                 Char_SaveStart(o); /* remember where it stands as this begins */
-                Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                 TAKE_ITEM_DONE(o);
                 return;
             }
             o->act[2] = 6;
-            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         }
     }
     if (Char_TakeMotionChange(o) != 0) {
@@ -4559,7 +4559,7 @@ void Char_StepPickUp(DrawObjFull *o) {
     case 2:
         o->act[2]++; /* on to the next piece */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         if ((u16)gRoomItems[o->pickUpItem].owner != 0) {
             o->pickUpHeight = 2;
@@ -4599,7 +4599,7 @@ void Char_StepPickUp(DrawObjFull *o) {
             if (own < 5) {
                 if (gPlayers[own - 1].motionKind != 0x15) {
                     o->act[2] = 6;
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                     if (is_session_offline() == 1) {
                         o->serverAnswer = 0;
                         ItemSlot_Release(o->pickUpItem, o->kind);
@@ -4610,7 +4610,7 @@ void Char_StepPickUp(DrawObjFull *o) {
                 q = (Character *)Npc_FindByModel(own - 1);
                 if (q == NULL) {
                     o->act[2] = 6;
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                     if (is_session_offline() == 1) {
                         o->serverAnswer = 0;
                         ItemSlot_Release(o->pickUpItem, o->kind);
@@ -4619,7 +4619,7 @@ void Char_StepPickUp(DrawObjFull *o) {
                 }
                 if (q->motionKind != 0x15) {
                     o->act[2] = 6;
-                    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
                     if (is_session_offline() == 1) {
                         o->serverAnswer = 0;
                         ItemSlot_Release(o->pickUpItem, o->kind);
@@ -4642,7 +4642,7 @@ void Char_StepPickUp(DrawObjFull *o) {
             if (o->timer0 == 0) {
                 clear_answer_and_send_item_message(o, 2, o->pickUpItem);
             }
-            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         }
         break;
     case 5:
@@ -4676,12 +4676,12 @@ void Char_StepPickUp(DrawObjFull *o) {
         }
         if (PICK_UP_ANSWERED(o)) {
             o->act[2]++; /* on to the next piece */
-            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         }
         break;
     case 6:
         o->act[2]++; /* on to the next piece */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, D_006E77E0[o->act[3]], D_006E76F0[(u8)o->motionGroup][cond][o->act[3]], 10.0f);
         /* fall through */
@@ -4704,7 +4704,7 @@ void Char_StepTakeInHand(DrawObjFull *o) {
     s16 *e;
     s32 n;
 
-    o->moveFlags |= 0xC; /* for this frame: nothing can hit it, its animation moves it unscaled */
+    o->moveFlags |= 0xC; /* for this frame: nothing can hit it, it moves as far as its animation does */
     if (Char_TakeMotionChange(o) != 0) {
         o->motionKind = 0; /* what others see it doing: nothing special */
         o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
@@ -4808,7 +4808,8 @@ void Char_StepDoor(DrawObjFull *o) {
     f32 m[16];
     f32 v[4];
 
-    o->moveFlags |= 0xD; /* for this frame: walls do not stop it, nothing can hit it, its animation moves it unscaled */
+    /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
+    o->moveFlags |= 0xD;
     o->flags |= 0x10000;
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o) != 0) {
@@ -4841,7 +4842,7 @@ void Char_StepDoor(DrawObjFull *o) {
         o->pos[2] = o->moveStart[2];
         o->unk92 = o->moveHeading;
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
+        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         if (o->motion == 0x201C || o->motion == 0x201B) {
             Char_StartMotion(o, D_006E78F0[o->doorAction].motion, 0.0f, -10.0f);

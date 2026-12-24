@@ -2,6 +2,7 @@
 /* FILE 1 ONLY | libraries > cri > adx > func_0013ED98_f1.c */
 /* CRI PS2RNA sound output: the pan.
    From a matched decomp.me scratch (decomp.me/scratch/ZNG8x).
+   The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 #define PS2RNA_SetOutPan set_PS2RNA_channel_pan_clamped_minus_fifteen_to_fifteen_candidate
 

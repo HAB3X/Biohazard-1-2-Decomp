@@ -3,7 +3,9 @@
 /* From Syphon Filter: The Omega Strain's decomp (zm2283145/syphon-filter-omega-strain-decomp, used with the author's permission): src/lib/func_002BB928.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
+   here, and its data stays in the game's data.
+   The words these comments use are explained in libraries/README.md.
+   Games: File 2 only. Versions: Japanese. */
 #define D_00518A08 D_0027D048
 #define _sceMcCoreChangeSocketTypeDbc2Mc func_00188758
 typedef struct { int used; int id; char pad[0x1C]; } SBB928;  /* Outbreak's socket entry is 0x24 bytes (the donor's 0x1C) */

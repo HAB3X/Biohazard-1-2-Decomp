@@ -2,6 +2,7 @@
 /* BOTH GAMES | libraries > cri > adx > adxstm_scan2.c */
 /* CRI ADX file streams (ADXSTM): letting a file go, the state, stopping and the read settings.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxstm.c.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 /* likely: these names (high; DW4's handle members and the order of its functions) */
 #define ADXSTM_IsOpenedFile get_CRI_file_stream_owned_open_file_flag

@@ -5,6 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "cri/common_11.h"
@@ -61,7 +62,7 @@ Sint32 adxt_exec_fssvr(void* object);
 // src: SF3 src/anniversary/cri/libadxe/adx_inis.c ADXT_Init
 void ADXT_Init()  {
     Bool is_thread_setup;
-    adxt_build;
+    adxt_build;   /* names the version text, so that it stays in the program; it does nothing else */
 
     if (adxt_init_cnt == 0) {
         /* Step 1. With the library's lock held, start the parts: pipes, error path, file readers, decoders, files,
@@ -87,8 +88,8 @@ void ADXT_Init()  {
         ADXRNA_EntryErrFunc(adxini_rnaerr_cbfn, NULL);
         LSC_EntryErrFunc(adxini_lscerr_cbfn, NULL);
         memset(adxt_obj, 0, sizeof(adxt_obj));
-        /* Step 3. Register the regular rounds. With the library's own jobs set up, three rounds run separately;
-           otherwise one round does all three. */
+        /* Step 3. Register the regular rounds. With the library's own background jobs set up, and the switch set by
+           ADXT_ConfigVsyncSvr on, three rounds run separately; otherwise one round does all three. */
         is_thread_setup = ADXM_IsSetupThrd();
 
         if ((is_thread_setup == 1) && (adxt_vsync_svr_flag == 1)) {

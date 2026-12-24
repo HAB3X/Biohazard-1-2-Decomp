@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2
 /* BOTH GAMES | libraries > sony > libdev > sceDevVu1GetCnd_scan.c */
 /* Sony libdev: VU1 context access.
+   The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 /* Sony SDK / C runtime code; source adapted from crashwoc-decomp-ps2 (src/sdk/sce/devvu1.c). */
 
