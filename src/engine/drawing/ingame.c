@@ -1357,7 +1357,7 @@ extern u32 flSystemRenderOperation;
 
 void open_shadow_packet(void);
 s32 draw_drop_shadow(DrawObjFull *o);
-void func_00348880(u16 a);
+void func_00348880(u32 a);
 extern u16 D_003062CC[];          /* (Scene) */
 
 void compute_shadow_normals(void *obj);
@@ -1526,20 +1526,39 @@ void open_shadow_packet(void) {
 }
 
 #ifdef NON_MATCHING /* func_00348880: first draft (ng-rest, from m2c; landed by big-noc): 325 of 326
-   instructions, 289 aligned differences (registers and order throughout) at level 3 */
+   instructions, 289 aligned differences (registers and order throughout) at level 3.
+   2026-12-24 (fb-sub): written again from the original: 326 of 326 (File 2 329 of 329), 61 words differ in each game,
+   registers in the first two blocks only (the last two blocks are the original's). What changed: alpha is 32 bits
+   wide (the original widens it with no mask); the four rectangle values are read once into locals (four lh in the
+   original, x0 and y0 before the first vertex, x1 and y1 before the second); TEX0 is the GS field layout with the
+   block number as u64 (no sign extension) and the constant fields left for the compiler to fold; the last vertex
+   says `w / 2` again (the original works out 0x800 - w / 2 a second time; with `half` it is shared); ZBUF's block
+   number is u64; File 2 tests the buffer first, through gOptions as open_shadow_packet does.
+   Left: the original loads x0 and y0 AFTER w is halved. Written that way x0 never gets a2 (best 97 words over
+   1,500 random declaration orders and climbs from the best); with the two loads before `half = w / 2` (this text)
+   x0 is in a2 and y0 in t2 as in the original, but the two loads stand before the halving's branch. */
 /* Lays the frame's shadow buffer over the picture: draws two grey sprites over the shadow area (one blend each way),
    then draws the shadow buffer (the texture at gOptionsVramBlock) as a sprite over the frame buffer on screen, blended
    by alpha, with dithering in 16-bit modes; then puts the Z buffer and the depth test back.
    Both games. */
-void func_00348880(u16 alpha) {
+void func_00348880(u32 alpha) {
     s32 w;
-    s32 tw;
     s32 psm;
+    s32 tw;
     s32 half;
-    u64 xy0;
     u64 xy1;
     u32 fbp;
+    u64 xy0;
+    s32 y0;
+    s32 x0;
+    s32 y1;
+    s32 x1;
 
+#ifdef VERSION_F2
+    if (((u16 *)&gOptions)[0x66 / 2] == 0) {
+        return;
+    }
+#endif
     w = flPs2State.width;
     tw = 10;
     if (w == 512) {
@@ -1553,12 +1572,14 @@ void func_00348880(u16 alpha) {
     PutGsReg(1, 0x46);                  /* COLCLAMP */
     PutGsReg(0x68 | ((u64)0x80 << 32), 0x42);   /* ALPHA_1 */
     PutGsReg(0x404040, 1);              /* RGBAQ */
+    x0 = D_0023BCEC;
+    y0 = D_0023BCE8;
     half = w / 2;
-    xy0 = ((0x800 - half + D_0023BCEC) * 16) | ((u64)((D_0023BCE8 + 0x720) * 16) << 16)
-          | ((u64)0x80000000 << 32);
+    xy0 = ((0x800 - half + x0) * 16) | ((u64)((y0 + 0x720) * 16) << 16) | ((u64)0x80000000 << 32);
     PutGsReg(xy0, 4);                   /* XYZF2 */
-    xy1 = ((0x800 - (half - 1) + D_0023BCE4) * 16) | ((u64)((D_0023BCE0 + 0x721) * 16) << 16)
-          | ((u64)0x80000000 << 32);
+    x1 = D_0023BCE4;
+    y1 = D_0023BCE0;
+    xy1 = ((0x800 - (half - 1) + x1) * 16) | ((u64)((y1 + 0x721) * 16) << 16) | ((u64)0x80000000 << 32);
     PutGsReg(xy1, 4);
     PutGsReg(0xA1 | ((u64)0x80 << 32), 0x42);
     PutGsReg(0xC0C0C0, 1);
@@ -1572,23 +1593,22 @@ void func_00348880(u16 alpha) {
     PutGsReg((fbp >> 5) | ((u64)(w / 64) << 16) | ((u64)psm << 24), 0x4C);     /* FRAME_1 */
     PutGsReg(0x156, 0);                 /* PRIM: a textured, blended sprite */
     /* TEX0_1 */
-    PutGsReg(gOptionsVramBlock[0] | ((u64)(w / 64) << 14) | 0xA00000 | ((u64)tw << 26) | 0x40000000
-             | ((u64)0xE << 32), 6);
+    PutGsReg((u64)gOptionsVramBlock[0] | ((u64)(w / 64) << 14) | ((u64)10 << 20) | ((u64)tw << 26) | ((u64)9 << 30)
+             | ((u64)1 << 34) | ((u64)1 << 35), 6);
     PutGsReg(0, 0x14);                  /* TEX1_1 */
     PutGsReg(0, 0x3F);                  /* TEXFLUSH */
     if (psm == 10) {
         PutGsReg(1, 0x45);              /* DTHE */
     }
     PutGsReg(0x62 | ((u64)alpha << 32), 0x42);  /* ALPHA_1 */
-    PutGsReg((D_0023BCEC * 16 + 8) | ((u64)(D_0023BCE8 * 16 + 8) << 16), 3); /* UV */
+    PutGsReg((x0 * 16 + 8) | ((u64)(y0 * 16 + 8) << 16), 3); /* UV */
     PutGsReg(xy0, 4);
-    PutGsReg((D_0023BCE4 * 16 + 8) | ((u64)(D_0023BCE0 * 16 + 8) << 16), 3);
-    PutGsReg(((0x800 - half + D_0023BCE4) * 16 + 8) | ((u64)((D_0023BCE0 + 0x720) * 16 + 8) << 16)
-             | ((u64)0x80000000 << 32), 4);
+    PutGsReg((x1 * 16 + 8) | ((u64)(y1 * 16 + 8) << 16), 3);
+    PutGsReg(((0x800 - w / 2 + x1) * 16 + 8) | ((u64)((y1 + 0x720) * 16 + 8) << 16) | ((u64)0x80000000 << 32), 4);
     if (psm == 10) {
         PutGsReg(1, 0x45);
     }
-    PutGsReg((flPs2State.zbp >> 5) | 0x30000000, 0x4E);    /* ZBUF_1 */
+    PutGsReg((u64)(flPs2State.zbp >> 5) | 0x30000000, 0x4E);    /* ZBUF_1 */
     PutGsReg(0x7000F, 0x47);            /* TEST_1 */
 }
 #endif

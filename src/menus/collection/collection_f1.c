@@ -5266,13 +5266,6 @@ MenuFont D_0055D420[179] = {
 
 void draw_collection_category_tabs(MenuState *m);
 
-#ifdef NON_MATCHING   /* 7 words: the list pointer's index and base take each other's registers in
-                         &gRecordLists[unk4][k]. Also tried gRecordLists[m->list] + k and two-step forms.
-   2026-12-23: the game has the list number in a0, the table address in v1 and k * 20 in a1; here a1, a0, v1.
-   17 spellings (pointer and integer sums in both orders, list / base / table locals, two steps): 7 to 9.
-   ng-rest: gRecordLists as `*const`, sized [8], or both: 7.
-   2026-12-24 (fb-demo): eleven more spellings (number sums both ways as the matched `(s32)gRecordLists[m->list] +
-   m->pick * (s32)sizeof(RecordEntry)` further down, k first, through a number): 7 to 109. */
 /* The pictures list's page: sixteen cells (two rows of eight) from entry unk10, each with its picture (a lock until it
    is open), its number and its price, under the list's tabs, scroll bar and blinking cursor.
    File 1 only. */
@@ -5339,7 +5332,11 @@ void draw_collection_grid_of_sixteen(MenuState *m) {
             price = gCollectionLayout[46];
             price.y += 0x48;
         }
-        e = &gRecordLists[m->list][k];
+        /* match: the entry's address in three steps, its byte offset in n (which holds the entry's number further
+           down): the offset then gets its register before the list's number and the table's address do. */
+        e = gRecordLists[m->list];
+        n = k * (s32)sizeof(RecordEntry);
+        e = (RecordEntry *)((s32)e + n);
         flag = &e->bit;
         if (test_collection_entry_available_bit(e->who, e->bit) || test_collection_entry_purchased_bit(e->who, *flag)) {
             icon.id = *flag;
@@ -5386,7 +5383,6 @@ void draw_collection_grid_of_sixteen(MenuState *m) {
         *px = left + 0x48;
     }
 }
-#endif
 
 /* The list tabs: all five dim, then the picked list's two pictures lit.
    File 1 only. */

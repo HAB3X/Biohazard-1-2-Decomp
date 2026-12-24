@@ -12464,7 +12464,7 @@ demo	005556A0	54	build_purchased_sound_collection_rows	C	554F30
 demo	00555780	129	animate_collection_modal_open_or_close	C	1B6EF0
 demo	00555990	20	draw_collection_background_and_heading	C	5578F0 1B3720
 demo	005559E0	84	draw_collection_category_tabs	C	5578F0
-demo	00555B30	473	draw_collection_grid_of_sixteen	left	5578F0 5559E0 557510 554EC0 554F30
+demo	00555B30	473	draw_collection_grid_of_sixteen	C	5578F0 5559E0 557510 554EC0 554F30
 demo	005562A0	45	draw_collection_reward_points_decimal	C	5578F0
 demo	00556360	215	draw_collection_purchase_yes_no_price	C	5578F0 1B3720 10AD00 10A8F8
 demo	005566C0	119	draw_record_page_fraction	C	5578F0
@@ -12542,7 +12542,7 @@ single	00825290	196	run_owned_item_reference_goal	C	823980 823C70 82A690 823340 
 single	008255A0	144	run_flag8_reference_nav_goal	C	823340 82A690 823090 823780 825B80 8267D0 829350 827130 826850 826BD0
 single	008257E0	48	Partner_StepWhileDown	C	823340 82A690 823090
 single	008258A0	181	run_char_reference_item_goal	C	823980 823C70 82A690 823340 826850 835C50 826BD0 823B90 823780
-single	00825B80	70	select_position_node_query_mode	left	823B90 827180 827190
+single	00825B80	70	select_position_node_query_mode	C	823B90 827180 827190
 single	00825CA0	28	roll_random_counter_times_30	C	1ADEF0
 single	00825D10	34	lookup_policy_value	C	
 single	00825DA0	2	single_actor_goal_support_no_op	C	
@@ -12768,7 +12768,7 @@ single	00834630	81	combine_item_with_partner	C	1AF540
 single	00834780	15	service_inventory_auto_actions	C	8347C0 834F00 835180 8360B0
 single	008347C0	14	service_inventory_combinations	C	834800 834A20
 single	00834800	133	combine_preferred_pairs_and_stacks	C	8360C0 834E60 836BD0
-single	00834A20	269	combine_char_specific_items	left	834E60
+single	00834A20	269	combine_char_specific_items	C	834E60
 single	00834E60	39	combine_inventory_pair	C	
 single	00834F00	159	use_status_recovery_items	C	8360C0
 single	00835180	96	use_percent_recovery_items	C	8360C0

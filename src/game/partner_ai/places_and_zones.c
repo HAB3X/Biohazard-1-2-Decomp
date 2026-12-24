@@ -612,28 +612,11 @@ s32 collect_matching_region_objects(f32 r, DrawObjFull *obj, f32 *pos, Zone **ou
     return n;
 }
 
-#ifdef NON_MATCHING   /* mode 1 and 2: the original copies the compare's register into m (two delay slots). The bytes
-                         come out exact only with a temp that holds 2, then 1, for both the compare and the store,
-                         under opt_common_subs off and opt_propagation off together: too contrived to keep. Also tried
-   without the pragmas (5 words): m = mode in cases 1 and 2, the cases first or merged, || and ?: forms of the busy
-   test. 2026-12-23, without the pragma: the compiler gives the constant 1 a register of its own once it is used four
-   times (the test, case 1 and both arms of the default); used three times or fewer, case 1 copies the test's
-   register as the game does (seen with `m++` in the default's arms: 3 words, the arms then add instead of loading 1).
-   The game also loads obj into a0 again before Partner_IsBusy, which this compiler does only with opt_common_subs
-   off. Also tried: an inline helper for the default (3 shapes), one shared `m = 1` (68 instructions), falling into
-   case 1, optimisation levels 0 to 4 and the 11 other compiler builds.
-   2026-12-23 (second pass), without the pragma: m = mode in the cases, the two cases as one, an if chain, and eight
-   inline-helper shapes for the default or for the whole first switch: 5 at best; the constant 1 always gets v1.
-   2026-12-24 (nm-4): every renaming of m and r onto mode and two new locals: 2 at best (with the pragmas).
-   2026-12-24 (fb-demo), without the pragma: the busy test as one `if (obj->unk105B != 0 || Partner_IsBusy(obj))`
-   gives the game's code but for two things (3 aligned, 68 of 70 instructions): the game keeps a second `m = 1` arm,
-   and loads obj into a0 again before the call. With three uses of the constant 1 the cases copy the compare register
-   as the game does. No gain: a K&R definition, the call without a prototype or with its argument through void *,
-   const, s32 or u32, the arms' 1 as 1U / 1L / (s8)1 / !0, five inline-helper shapes. */
-#pragma push
-#pragma opt_common_subs off
 /* The place (of the room's, for id unk1E2) at pos: by mode 2, 1 or (0) as the partner's state
    says.
+   Both games.
+   match: mode 0 has its own label beside the default (`case 0: default:`); without it the compiler keeps the
+   constant 1 in a register across the state test and does not load obj again for Partner_IsBusy.
    Both games. */
 s32 select_position_node_query_mode(DrawObjFull *obj, f32 *pos, s32 mode) {
     s32 m = 0;
@@ -646,6 +629,7 @@ s32 select_position_node_query_mode(DrawObjFull *obj, f32 *pos, s32 mode) {
     s32 r;
 
     switch (mode) {
+    case 0:
     default:
         if (obj->unk105B == 0) {
             if (Partner_IsBusy(obj)) {
@@ -682,8 +666,6 @@ s32 select_position_node_query_mode(DrawObjFull *obj, f32 *pos, s32 mode) {
     return r;
 }
 #undef PLACE_HOW
-#pragma pop
-#endif
 
 /* The place after place's first way on, along its kind 12 way; -1 when there is none.
    Both games. */

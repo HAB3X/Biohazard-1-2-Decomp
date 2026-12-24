@@ -1394,38 +1394,26 @@ void func_0054BC60(ShopWork *w, s32 k) {
 /* Sorts the unlocked items of D_00564FC0 into the seven groups (by D_00567F00's group), keeping
    sel's item picked.
    File 2 only. */
-#ifdef NON_MATCHING   /* 65 words, right length: when it adds a row the original keeps (s16)j in a register, makes the
-                         group's address and the count's address before the `i == w->sel` test, reads the count
-                         there, and works the group's address out again for the store. 2026-12-24 (nm-4): 72 ->
-                         65 with the row stored at `rows[n++]`; at 3.0b38 now, as the rest of the file
-   2026-12-24 (fb-demo): File 1's twin build_purchased_movie_groups is matched (collection_f1.c). In the found-slot
-   block the original sign-extends j in place, works out &w->groups[slot] and the address of its n before the `i ==
-   w->sel` test, reads n in that test's delay slot, works the group's address out again for the rows store and writes
-   n + 1 back through the kept address. Written as the twin (slot, c, n locals) the block has that shape with the
-   address shared (6 instructions short) and the group loop's registers moved. 80 combinations of slot local or
-   casts, c and n set three ways, six store forms, n s16 or s32: 59 at best. Declaration order changes nothing (720
-   orders).
-   2026-12-24 (fb-demo2): the found-slot block now has the original's shape and length (167; 56 aligned): slot is an
-   s32 local, the count is an s32 read through c and cast (s16) at each use (the original sign-extends it twice), and
-   the rows store indexes the groups with (s32)slot: any index of another type than the first stops MWCC sharing the
-   group's address, which the original works out twice (the real spelling is not known; with one type the address is
-   shared and the block is 6 to 10 instructions short). Without the slot local no cast form reaches 167. Left: the
-   group loop's j is in a3 (v1 in the original, where slot replaces it in place), and the outer loop's saved
-   registers (count s1, i s2, its masked copy s0; the original s2, s0, s1), as before. No change: declaration orders,
-   an int copy of i set in the loop test. */
+/* match: (1) i counts the first loop and the outer loop, k the last one, and slot holds the found group and later
+   the group count: a local's second use is numbered after the compiler's own temporaries and so takes a lower
+   register (docs/MATCHING_HABITS.md, "MWCC's register rules"); (2) c points at the group's id in the group loop and
+   at its count below; (3) the group byte goes through the local grp, set after c (the table's address is then made
+   before u->show is read); (4) the count's address is indexed with (s16)j and the rows with slot: the original
+   works the group's address out twice, which the compiler does only when the two index expressions differ. */
 void func_0054C2F0(ShopWork *w) {
     ShopUnlock *u;
     u16 count;
     u16 i;
     u16 j;
+    u16 k;
     ShopGroup *g;
-    s32 slot;
+    s16 slot;
     s16 *c;
-    s32 n;
+    s16 n;
 
-    for (j = 0; j < 7; j++) {
-        w->groups[j].id = -1;
-        w->groups[j].n = 0;
+    for (i = 0; i < 7; i++) {
+        w->groups[i].id = -1;
+        w->groups[i].n = 0;
     }
     w->group = 0;
     w->row = 0;
@@ -1436,38 +1424,43 @@ void func_0054C2F0(ShopWork *w) {
     for (i = 0; i < count; i++, u++) {
         if (Collection_IsFlagSet(2, u->id) != 0) {
             for (j = 0; j < 7; j++) {
-                if (w->groups[j].id == D_00567F00[u->show].group || w->groups[j].id == -1) {
-                    w->groups[j].id = D_00567F00[u->show].group;
+                s8 grp;
+
+                c = &w->groups[j].id;
+                grp = D_00567F00[u->show].group;
+                if (*c == grp || *c == -1) {
+                    *c = grp;
                     break;
                 }
             }
             slot = (s16)j;
             if (slot != 7) {
-                c = &w->groups[slot].n;
+                c = &w->groups[(s16)j].n;
                 n = *c;
                 if (i == w->sel) {
                     w->group = slot;
-                    w->row = (s16)n;
+                    w->row = n;
                 }
-                w->groups[(s32)slot].rows[(s16)n] = u->show;
-                *c = (s16)n + 1;
+                w->groups[slot].rows[n] = u->show;
+                *c = n + 1;
             }
         }
     }
     g = w->groups;
-    for (j = 0; j < 7; j++, g++) {
+    for (k = 0; k < 7; k++, g++) {
         if (g->id == -1) {
             break;
         }
     }
-    if ((s16)j < 4) {
+    slot = k;
+    if (slot < 4) {
         w->groupTop = 0;
-    } else if ((s16)j - w->group >= 4) {
+    } else if (slot - w->group >= 4) {
         w->groupTop = w->group;
     } else {
-        w->groupTop = (s16)j - 4;
+        w->groupTop = slot - 4;
     }
-    w->nGroups = (s16)j;
+    w->nGroups = slot;
     if (w->groups[w->group].n < 4) {
         w->rowTop = 0;
     } else if (w->groups[w->group].n - w->row >= 4) {
@@ -1476,7 +1469,6 @@ void func_0054C2F0(ShopWork *w) {
         w->rowTop = w->groups[w->group].n - 4;
     }
 }
-#endif
 
 /* The items' screen: opens, picks a group, then one of its rows, shows it, closes.
    File 2 only. */
