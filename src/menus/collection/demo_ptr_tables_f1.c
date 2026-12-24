@@ -3,40 +3,40 @@
 #include "common.h"
 #include "src/menus/collection/demo_ptr_tables_f1.h"
 
-u32 D_00558300[12] = {
+u32 gScenarioPartnerPairs[12] = {
     (u32)D_005582B0, (u32)D_005582C0, (u32)D_005582D0, (u32)D_005582E0, (u32)D_005582F0, 0x00000000U,
     (u32)D_00560158, (u32)D_00560160, (u32)D_00560168, 0x00000000U, 0x00000000U, 0x00000000U,
 };
 
-u32 D_00558410[8] = {
+u32 gDebugStartRooms[8] = {
     (u32)D_005604F8, (u32)D_00560510, (u32)D_00560530, (u32)D_00560550, (u32)D_00560568, 0x00000000U,
     0x00000000U, 0x00000000U,
 };
 
-u32 D_005595D0[8] = {
+u32 gSuspendQuestionLines[8] = {
     (u32)D_005605A0, (u32)D_005605C0, (u32)D_005605F0, (u32)D_00560620, (u32)D_00560650, (u32)D_00560670,
     0x00000000U, 0x00000000U,
 };
 
-u32 D_005595F0[12] = {
+u32 gDebugPartnerNames[12] = {
     (u32)D_00560788, (u32)D_00560798, (u32)D_005607A8, (u32)D_005607B0, (u32)D_005607B8, (u32)D_005607C0,
     (u32)D_005607D0, (u32)D_005607E0, (u32)D_005607F0, (u32)D_005607F8, 0x00000000U, 0x00000000U,
 };
 
-u32 D_00559620[4] = {
+u32 gSelectDifficultyNames[4] = {
     (u32)D_00560910, (u32)D_00560158, (u32)D_00560918, (u32)D_00560920,
 };
 
-u32 D_00559630[4] = {
+u32 gDebugSelectDifficultyNames[4] = {
     (u32)D_00560910, (u32)D_00560158, (u32)D_00560918, (u32)D_00560920,
 };
 
-u32 D_0055A5D0[8] = {
+u32 gRecordsLines[8] = {
     (u32)D_005609C8, (u32)D_005609E0, (u32)D_00560A00, (u32)D_00560A20, (u32)D_00560A38, (u32)D_00560A48,
     (u32)D_00560A50, 0x00000000U,
 };
 
-u32 D_0055AAC0[356] = {
+u32 gCutScenes[356] = {
     0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000001U, 0x00000001U, 0x01400200U,
     (u32)D_0055A810, 0x0023A5A8U, 0x00000002U, 0x00000001U, 0x01400200U, 0x0023A460U, 0x0023A5B0U,
     0x00000003U, 0x00000001U, 0x01400200U, (u32)D_0055A840, 0x0023A5B8U, 0x00000004U, 0x00000001U,
@@ -87,12 +87,12 @@ u32 D_0055AAC0[356] = {
     0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
 };
 
-u32 D_0055B050[8] = {
+u32 gOptionsLinesHdd[8] = {
     (u32)D_00560AC0, (u32)D_00560AD0, (u32)D_00560AE8, (u32)D_00560B00, (u32)D_00560B18, (u32)D_00560B28,
     (u32)D_00560B38, (u32)D_00560B48,
 };
 
-u32 D_0055B090[44] = {
+u32 gPadScreenLines[44] = {
     (u32)D_00560B50, (u32)D_00560B60, (u32)D_00560B70, (u32)D_00560B70, (u32)D_00560B80, (u32)D_00560B90,
     (u32)D_00560BA0, (u32)D_00560BB0, (u32)D_00560BC0, (u32)D_00560BD0, (u32)D_00560AD0, (u32)D_00560BE0,
     (u32)D_00560BE8, (u32)D_00560BF0, (u32)D_00560C00, (u32)D_00560C08, (u32)D_00560C10, (u32)D_00560C20,
@@ -103,31 +103,31 @@ u32 D_0055B090[44] = {
     0x00000000U, 0x00000000U,
 };
 
-u32 D_0055B140[8] = {
+u32 gPadLayoutButtonLines[8] = {
     (u32)D_0055B0D8, (u32)D_0055B0E8, (u32)D_0055B0F8, (u32)D_0055B108, (u32)D_0055B118, (u32)D_0055B128,
     0x00000000U, 0x00000000U,
 };
 
-u32 D_0055B160[12] = {
+u32 gBrightnessLines[12] = {
     (u32)D_00560B00, (u32)D_00560C70, (u32)D_00560CA0, (u32)D_00560C10, (u32)D_00560C20, 0x00000000U,
     (u32)D_00560B18, (u32)D_00560C10, (u32)D_00560C20, 0x00000000U, 0x00000000U, 0x00000000U,
 };
 
-u32 D_0055B190[12] = {
+u32 gSoundLines[12] = {
     (u32)D_00560AE8, (u32)D_00560CC0, (u32)D_00560CC8, (u32)D_00560CD0, (u32)D_00560CE0, (u32)D_00560CF0,
     (u32)D_00560D00, (u32)D_00560D08, (u32)D_00560D00, (u32)D_00560D08, (u32)D_00560C10, (u32)D_00560C20,
 };
 
-u32 D_0055B1C0[8] = {
+u32 gSaveLoadLines[8] = {
     (u32)D_00560B28, (u32)D_00560D10, (u32)D_00560D20, (u32)D_00560D30, (u32)D_00560C08, (u32)D_00560C00,
     (u32)D_00560C10, 0x00000000U,
 };
 
-u32 D_0055B1F0[4] = {
+u32 gDiscSourcePrompts[4] = {
     (u32)D_00560D50, (u32)D_00560D80, (u32)D_00560DA0, (u32)D_00560DD0,
 };
 
-u32 D_0055B7E0[156] = {
+u32 gCollectionCostumes[156] = {
     0x0001FFFFU, 0x00002710U, 0x0000003EU, 0x00000000U, 0x00000000U, 0x0002FFFFU, 0x00002710U, 0x0000003FU,
     0x00000000U, 0x00000001U, 0x0003FFFFU, 0x00002710U, 0x00000040U, 0x00000000U, 0x00000002U, 0x0004FFFFU,
     0x00002710U, 0x00000041U, 0x00000000U, 0x00000003U, 0x0005FFFFU, 0x00002710U, 0x00000042U, 0x00000000U,
@@ -151,7 +151,7 @@ u32 D_0055B7E0[156] = {
 };
 
 u32 gRecordLists[4] = {
-    (u32)D_0055B300, (u32)D_0055B7E0, (u32)D_0055BA50, (u32)D_0055BEF0,
+    (u32)gCollectionPictures, (u32)gCollectionCostumes, (u32)gCollectionMovies, (u32)gCollectionSounds,
 };
 
 u32 D_0055C090[4] = {
@@ -164,18 +164,18 @@ u32 D_0055C860[16] = {
     0x00610060U,
 };
 
-u32 D_0055CA30[20] = {
+u32 gSoundTracks[20] = {
     0x0023A788U, (u32)D_0055C7A0, (u32)D_0055C7B0, (u32)D_0055C7C0, (u32)D_0055C7D0, (u32)D_0055C7E0,
     (u32)D_0055C7F0, (u32)D_0055C810, (u32)D_0055C820, (u32)D_0055C860, (u32)D_0055C8A0, (u32)D_0055C8E0,
     (u32)D_0055C920, (u32)D_0055C960, (u32)D_0055C9A0, (u32)D_0055C9E0, (u32)D_0055CA20, 0x00000000U,
     0x00000000U, 0x00000000U,
 };
 
-u32 D_0055F900[4] = {
+u32 gSameTypeWarning[4] = {
     (u32)D_00563818, (u32)D_00563830, (u32)D_00563850, 0x00000000U,
 };
 
-u32 D_0055F930[72] = {
+u32 gMovieNames[72] = {
     (u32)D_00563870, (u32)D_005638F0, (u32)D_00563910, (u32)D_00563930, (u32)D_00563950, (u32)D_00563970,
     (u32)D_00563990, (u32)D_005639B0, (u32)D_005639D0, (u32)D_005639F0, (u32)D_00563A10, (u32)D_00563A30,
     (u32)D_00563A50, (u32)D_00563A70, (u32)D_00563A90, (u32)D_00563AB0, (u32)D_00563AD0, (u32)D_00563AF0,
@@ -210,7 +210,7 @@ u32 D_0055FAE0[4] = {
     (u32)D_00563DE8, (u32)D_00563DF0, (u32)D_00563DF8, 0x00000000U,
 };
 
-u32 D_0055FAF0[20] = {
+u32 gCollectionScreens[20] = {
     (u32)initialize_collection_menu_points, (u32)advance_collection_opening_delay,
     (u32)update_collection_catalogue, (u32)dispatch_collection_purchase_dialogue,
     (u32)run_collection_purchased_picture_viewer, (u32)run_collection_costume_information_modal,
@@ -220,14 +220,14 @@ u32 D_0055FAF0[20] = {
     (u32)D_00563E30, (u32)D_00563E38, (u32)D_00563E40,
 };
 
-u32 D_0055FB40[16] = {
+u32 gCollectionDigits[16] = {
     (u32)D_00563E48, (u32)D_00563E50, (u32)D_00563E58, (u32)D_00563E60, (u32)D_00563E68, (u32)D_00563E70,
     (u32)D_00563E78, (u32)D_00563E80, (u32)D_00563E88, (u32)D_00563E90,
     (u32)begin_collection_catalogue_ten_update, (u32)finish_collection_catalogue_delay,
     (u32)handle_collection_grid_category, 0x00000000U, 0x00000000U, 0x00000000U,
 };
 
-void (*D_0055FB80[8])() = {
+void (*gObtainSteps[8])() = {
     initialize_collection_purchase_dialogue, finish_collection_purchase_delay,
     open_collection_purchase_modal_animation, handle_collection_purchase_yes_no,
     animate_collection_points_deduction, finish_collection_insufficient_points,

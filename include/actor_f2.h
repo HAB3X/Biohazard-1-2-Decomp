@@ -163,17 +163,17 @@ typedef struct ActorF2 {
     u8 unkBCC; /* 0xBCC */
     u8 unkBCD; /* 0xBCD */
     u8 padBCE[0xBD2 - 0xBCE];
-    u16 unkBD2; /* 0xBD2 */
-    f32 unkBD4; /* 0xBD4 */
+    u16 def; /* 0xBD2: its variant: its gThingKinds[kind].defs entry (Enemy.def) */
+    f32 chaseRange; /* 0xBD4: Enemy.chaseRange; some types use it as their reach */
     f32 unkBD8; /* 0xBD8 */
     u8 padBDC[0xBE0 - 0xBDC];
     s16 unkBE0; /* 0xBE0 */
     u8 padBE2[0xBE4 - 0xBE2];
     f32 unkBE4; /* 0xBE4 */
     f32 unkBE8; /* 0xBE8 */
-    f32 unkBEC; /* 0xBEC */
+    f32 targetDist; /* 0xBEC: how far its target is (Enemy.targetDist) */
     u8 padBF0[0xBF4 - 0xBF0];
-    s16 unkBF4; /* 0xBF4 */
+    s16 targetAngle; /* 0xBF4: its target's direction from its heading (Enemy.targetAngle) */
     s16 unkBF6; /* 0xBF6 */
     u8 padBF8[0xBFC - 0xBF8];
     u8 unkBFC; /* 0xBFC */

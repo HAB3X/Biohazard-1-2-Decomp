@@ -83,7 +83,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Crow_ChooseNextMoveStep` | Chooses the crow's next step in action 1 by cycling through its table at random, and tells the other players |
 | `Crow_TakeOffOrChooseNextStepF2` | With a target, takes off (action 1, step 7), or goes on to the next move step when its interest in the target is under 250 and its timer is clear |
 | `Crow_StartActionF2` | Starts an action at a step, keeps the old pair and tells the other players |
-| `Crow_EnterStepD` | Puts the crow in step 0xD of action 1 |
+| `Crow_StartSlideToSavedPose` | Puts the crow in step 0xD of action 1 |
 | `TentacleTip_Update` | The tentacle tip's frame: keeps its old position and angles, looks at its target, answers a hit, runs the function of its current action, moves it and tells ... |
 | `TentacleTip_Init` | Sets up the tentacle tip's matrix, collision spheres, scale, visibility, and starting action (hidden in action 5 or active in action 1) |
 

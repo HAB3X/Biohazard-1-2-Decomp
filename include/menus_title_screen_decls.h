@@ -69,53 +69,55 @@ void load_scenario_movie_archive(void);
 extern f32 kGpTwoPi;          /* pi * 2 (gp) */
 extern f32 kWheelTwoPi;          /* 2 pi */
 extern f32 kPointTwo;          /* 0.2: how fast the pictures come in */
-extern s16 D_0023A438[2];       /* where the costume name goes */
-extern char *D_0023A440[2];     /* the partner choices' names */
+extern s16 gCostumeNamePlace[2];       /* where the costume name goes */
+extern char *gPartnerChoiceNames[2];     /* the partner choices' names */
 extern s16 D_0023A458[4];       /* the corner frame: x, y, w, h */
 extern s32 gDemoMusicPart;          /* which part of the demo's music is playing */
 extern s16 D_002F88CC[];
 extern u8 gBootInfoTitleCursor[];
-extern u8 D_00301D7F[];
+extern u8 gSaveUnlockFlags[];
 extern u8 D_003065C2[];         /* (Options) */
 extern u8 D_003065C3[];     /* (Options) */
 extern u8 D_0030665B[];         /* (Options) */
 extern u8 gTitleTexIds[];
 extern u8 D_00558073[];
 extern u8 D_0055807D[];
-extern u8 *D_00558300[];        /* per scenario: for each player character, the two partners the game gives */
-extern char *D_00558318[];      /* costume names */
-extern char *D_00558330[];      /* profile text, five lines per character */
-extern s16 D_005583F0[5][3];    /* the profile lines: x, y, font size */
-extern char *D_00558410[];      /* debug: file names */
-extern UiDef D_00558494;        /* an empty file */
-extern UiDef D_005584A8[];      /* the select screen's pictures */
-extern UiDef D_00558B28[];     /* the character selection pictures after D_005589C0's (select_layout_f1.c) */
+/* per scenario: for each player character, the two partners the game gives */
+extern u8 *gScenarioPartnerPairs[];
+extern char *gSelectCostumeNames[];      /* costume names */
+extern char *gCharacterProfiles[];      /* profile text, five lines per character */
+extern s16 gProfileLinePlaces[5][3];    /* the profile lines: x, y, font size */
+extern char *gDebugStartRooms[];      /* debug: file names */
+extern UiDef gEmptySaveFile;        /* an empty file */
+extern UiDef gSelectPictures[];      /* the select screen's pictures */
+/* the character selection pictures after the wheel's (select_layout_f1.c) */
+extern UiDef gCharacterPicturesAfterWheel[];
 extern s16 gCharWheelPlaces[][2];     /* the character wheel's places */
-extern s16 D_005594F2[][2];   /* gCharWheelPlaces[][1] through its own symbol */
-extern s16 D_00559520[2][5];    /* the costume arrows' places */
-extern Sprite2D D_005595B0;     /* the save data picture */
-extern char *D_005595D0[4];     /* the question's lines */
-extern char *D_005595F0[];      /* debug menu texts */
-extern char *D_00559620[];      /* the difficulty names */
-extern char *D_00559630[];      /* debug: names for gBootInfo[2], the difficulty */
+extern s16 gCharWheelPlacesY[][2];   /* gCharWheelPlaces[][1] through its own symbol */
+extern s16 gCostumeArrowPlaces[2][5];    /* the costume arrows' places */
+extern Sprite2D gSavePictureSprite;     /* the save data picture */
+extern char *gSuspendQuestionLines[4];     /* the question's lines */
+extern char *gDebugPartnerNames[];      /* debug menu texts */
+extern char *gSelectDifficultyNames[];      /* the difficulty names */
+extern char *gDebugSelectDifficultyNames[];      /* debug: names for gBootInfo[2], the difficulty */
 extern u8 D_0055A400[];        /* the puzzle window's frame (MenuText_DrawList's items) */
-extern char D_0055FC70[];       /* "demo/battle.adx" */
-extern char D_0055FC80[];       /* "demo/hint.adx" */
-extern char D_00560130[];           /* "%s%s" */
-extern char D_00560140[];           /* "data\rom\tex\etc\prize\" */
-extern char D_00560580[];           /* "data\rom\scene\pit_tex\save.tm2" */
-extern char D_005606A0[], D_005606A8[], D_005606B0[], D_005606B8[];   /* yes / no, highlighted or not */
-extern char D_00560720[];       /* no items */
-extern char D_00560740[];       /* "%3d%%" (found) */
-extern char D_00560810[], D_00560828[], D_00560830[], D_00560848[], D_00560850[], D_00560860[],
-    D_00560868[], D_00560870[], D_00560880[], D_00560890[], D_00560898[], D_005608A0[], D_005608D0[],
-    D_005608E0[];
-extern char D_00560930[], D_00560940[], D_00560950[], D_00560970[];
-extern char D_00560A58[];       /* "E3-Bio_Mix.adx" */
-extern char D_00560A70[];       /* "demo/s414000a.adx" */
-extern char D_00560A88[];       /* a voice's file name format */
-extern char D_00560AA0[];       /* a music file's */
-extern char D_00560AB8[];       /* its extension */
+extern char kBattleMusicFile[];       /* "demo/battle.adx" */
+extern char kHintMusicFile[];       /* "demo/hint.adx" */
+extern char kTwoStringsFormat[];           /* "%s%s" */
+extern char kPrizeFolder[];           /* "data\rom\tex\etc\prize\" */
+extern char kSavePictureFile[];           /* "data\rom\scene\pit_tex\save.tm2" */
+extern char kYesWord[], kSlashNoWord[], kYesSlashWord[], kNoWord[];   /* yes / no, highlighted or not */
+extern char kNoEventsText[];       /* no items */
+extern char kFoundPercentFormat[];       /* "%3d%%" (found) */
+extern char kPartnerSelectTitle[], kTriangleMark[], kToPartnerSelectText[], kCrossMark[], kToDifficultyText[],
+    kNumberFormat[], kNoNumberText[], kGoToDifficultyText[], kOnThisLineText[], kCircleMark[], kPressText[],
+    kPartnerDebugHelp[], kBackHelp[], kCursorMark[];
+extern char kDifficultySelectTitle[], kDifficultyLabel[], kDifficultyHelp[], kDifficultyButtonsHelp[];
+extern char kOpeningMusicFile[];       /* "E3-Bio_Mix.adx" */
+extern char kEndingMusicFile[];       /* "demo/s414000a.adx" */
+extern char kVoiceFileFormat[];       /* a voice's file name format */
+extern char kMusicFileFormat[];       /* a music file's */
+extern char kAdxExtension[];       /* its extension */
 extern char D_00560F68[];
 extern char D_00560F70[];
 extern char D_00560F80[];
@@ -142,7 +144,7 @@ extern char *D_00568480[];
 extern Sprite2D D_00568AB0;
 #endif
 
-extern DemoCut D_0055AAC0[];
+extern DemoCut gCutScenes[];
 
 #ifdef VERSION_F2
 void func_0054FE60(TitleWork *w);
@@ -193,27 +195,27 @@ void set_session_byte_3243CD(void);
 #ifdef VERSION_F2
 s8 func_350660(s32 n);          /* get_hits_per_100_shots */
 u8 func_350B80(s32 n);          /* get_count_per_shot */
-extern char *D_005581A0[68];
-extern UiDef D_00558430[5];     /* a save file's frame, per kind */
-extern UiDef D_005589C0[];
-extern UiDef D_00559120[];
-extern UiDef D_00559190[];
-extern s16 D_005593B0[35], D_00559400[35], D_00559450[35], D_005594A0[35];   /* wheel places */
-extern s32 D_00559540[27];
-extern u8 D_0056896A[];
-extern u8 D_0056896B[];
-extern u8 D_0056896E[];
-extern u8 D_0056896F[];
-extern Sprite2D D_00568A38;
-extern Sprite2D D_00568A4C;
-extern Sprite2D D_00568A88;
-extern Sprite2D D_00568A9C;
-extern u16 D_00568C10[5];       /* the code */
-extern char D_0056C070[];
-extern char D_0056C0B0[];
-extern char D_0056C0D0[];
-extern char D_0056C110[];
-extern u16 D_0056CA80[5];       /* the last five buttons pressed (the newest is the last one) */
+extern char *gPrizePictureFiles[68];
+extern UiDef gSaveFileFrames[5];     /* a save file's frame, per kind */
+extern UiDef gWheelPictures[];
+extern UiDef gWheelArrowPictures[];
+extern UiDef gEventListPictures[];
+extern s16 gWheelX[35], gWheelY[35], gWheelWidth[35], gWheelHeight[35];   /* wheel places */
+extern s32 gSelectTextureIds[27];
+extern u8 gStartChoiceTexIdA[];
+extern u8 gStartChoiceTexIdB[];
+extern u8 gCollectionChoiceTexIdA[];
+extern u8 gCollectionChoiceTexIdB[];
+extern Sprite2D gStartChoiceSpriteA;
+extern Sprite2D gStartChoiceSpriteB;
+extern Sprite2D gCollectionChoiceSpriteA;
+extern Sprite2D gCollectionChoiceSpriteB;
+extern u16 gButtonCode[5];       /* the code */
+extern char kTitleMusicFileF2[];
+extern char kAttractMusicFile1F2[];
+extern char kAttractMusicFile2F2[];
+extern char kOpeningMusicFileF2[];
+extern u16 gLastButtons[5];       /* the last five buttons pressed (the newest is the last one) */
 extern Sprite2D gTitleSprites[14];
 #endif
 

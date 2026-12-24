@@ -163,7 +163,7 @@ Cursor_MoveClamped = 0x0055D4B0; // type:func
 Title_RestartAtSub3 = 0x0054F1C0; // type:func
 // src: BEHAVIOUR File 2's Title_RestartAtSub1 (blind reading round 3)
 Title_RestartAtSub1F2 = 0x0054F1E0; // type:func
-// src: BEHAVIOUR watches the buttons for the code D_00568C10; 1 when entered (blind reading round 3)
+// src: BEHAVIOUR watches the buttons for the code gButtonCode; 1 when entered (blind reading round 3)
 Title_CheckButtonCode = 0x00550AD0; // type:func
 // src: BEHAVIOUR File 2's menu with 16 pictures, its two entries from their own sprites (blind reading round 3)
 Title_DrawPictureMenu = 0x00551070; // type:func
@@ -171,3 +171,17 @@ Title_DrawPictureMenu = 0x00551070; // type:func
 Title_DrawTwoEntryMenu = 0x005507B0; // type:func
 // src: BEHAVIOUR draw callback: Title_DrawPictureMenu while the sub-state is 1 or 2 (blind reading round 3)
 Title_DrawPictureMenuCb = 0x00551330; // type:func
+gStartChoiceTexIdA = 0x0056896A; // guess
+gStartChoiceTexIdB = 0x0056896B; // guess
+gCollectionChoiceTexIdA = 0x0056896E; // guess
+gCollectionChoiceTexIdB = 0x0056896F; // guess
+gStartChoiceSpriteA = 0x00568A38; // guess
+gStartChoiceSpriteB = 0x00568A4C; // guess
+gCollectionChoiceSpriteA = 0x00568A88; // guess
+gCollectionChoiceSpriteB = 0x00568A9C; // guess
+gButtonCode = 0x00568C10; // guess
+gLastButtons = 0x0056CA80; // guess
+kTitleMusicFileF2 = 0x0056C070; // guess
+kAttractMusicFile1F2 = 0x0056C0B0; // guess
+kAttractMusicFile2F2 = 0x0056C0D0; // guess
+kOpeningMusicFileF2 = 0x0056C110; // guess

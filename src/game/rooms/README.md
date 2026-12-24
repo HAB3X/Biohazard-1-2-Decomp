@@ -160,7 +160,7 @@ Drafts that do not match the game yet: `set_door_slot_pose_from_first_key`, `sta
 | `Record_AdvanceWorkTimer` | Counts a record's timer up and, once it passes its limit in seconds, sets the class's event flag and deactivates the record |
 | `EnemySet_WriteFixedSpawnPosition` | Writes the scenario's fixed position for an enemy set entry (by its byte 0x34) into it when the entry is enabled (byte 0x2E), and marks in w whether it did; ... |
 | `EnemySet_WriteFixedSpawnPositionOnce` | The same, but only the first time the entry is enabled, and without clearing the mark |
-| `run_frame_events_by_motion` | For two motions, sets the collision flag and descriptor update the actor needs, using values that depend on its action |
+| `Enemy41_PlayMotionEvents` | The animation events of enemy type 41 (not identified yet): in two of its animations its attack starts on one frame, with a sound that depends on what it is ... |
 | `initialize_and_relocate_collision_grid` | Sets up the first grid from the room's file: copies its header, empties the objects' triangles and turns the cells' offsets into pointers |
 | `initialize_and_relocate_floor_grid_b` | Sets up the second grid the same way, without emptying the objects' triangles |
 | `Epp_LookUpRespawnPoint` | Looks up one 0x14-byte entry in the room's enemy respawn point file (.epp): the table is rows of (room, variant, offset) ending at 0xFF |

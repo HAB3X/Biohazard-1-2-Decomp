@@ -207,7 +207,7 @@ void reset_scene_auxiliary_work_pools(void);
 s32 run_system_frame_step(void);   /* per-frame work */
 char *strtok(char *s, const char *delim);
 extern s8 DP_end, DP_cnt, DP_r_no, DR_NO_0;
-extern char *D_002167B0[];
+extern char *gScenarioNamesJapanese[];
 extern s16 D_002167D0[];        /* bits set at start, -1 terminated */
 extern u32 D_002167F0[];    /* blend flags of each source factor */
 extern u32 D_00216820[];    /* and of each destination factor */

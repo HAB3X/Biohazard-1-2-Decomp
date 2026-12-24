@@ -62,7 +62,7 @@ EnemyStep D_00719220[47] = {
     /* Licker */                func_005F8070,
     /* Zombie */                Zombie_Update,
     /* Dog */                   Dog_Update,
-    /* Rat */                   Enemy_RunActionByParity,
+    /* Rat */                   Rat_Update,
     /* Crow */                  func_005B5760,
     /* Giant bee */             func_006A58C0,
     /* Giant spider */          func_006ACB10,

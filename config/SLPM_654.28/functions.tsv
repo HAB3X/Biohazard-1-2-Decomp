@@ -649,9 +649,9 @@ game	00578E40	45	Enemy_PlayVariedSoundAtFrame	C	543460
 game	00578F00	40	Enemy_PlayEitherSoundAtFrame	C	543460
 game	00578FA0	116	Enemy_SpawnFloorEffectAtFrame	C	543460 5AEE40 5B95C0 5B9670
 game	00579170	50	Enemy_FireShotAtFrame	C	543460 5524F0
-game	00579240	41	set_flag_or_sound_on_frame_crossing	C	543460 5A9960
-game	005792F0	19	Enemy_SelectDoorModelAtFrame	C	543460 540260
-game	00579340	28	start_bank_sound_unless_action_3_or_4	C	543460 5A9960
+game	00579240	41	Enemy_SetAttackAtFrame	C	543460 5A9960
+game	005792F0	19	Enemy_StartDoorModelAtFrame	C	543460 540260
+game	00579340	28	Enemy_PlaySoundUnlessHurtAtFrame	C	543460 5A9960
 game	005793B0	35	Enemy_PlaySoundAtPointAtFrame	C	543460
 game	00579440	22	Enemy_GetPlayerDistance	C	
 game	005794A0	58	Enemy_MeasurePlayerDistance	C	
@@ -720,7 +720,7 @@ game	0057E3E0	224	select_actor_surface_variant_transition_from_target_geometry_c
 game	0057E760	255	GammaHunter_AlignToFloor	C	5E5B40
 game	0057EB60	123	GammaHunter_CheckWaterEdge	C	5E5B40 57D650
 game	0057ED50	48	GammaHunter_CheckSavedPose	C	
-game	0057EE10	7	GammaHunter_EnterStep8	C	
+game	0057EE10	7	GammaHunter_StartSlideToSavedPose	C	
 game	0057EE30	90	Sound_PlayMotionCrossings	C	578DB0 578E40
 game	0057EFA0	97	RegisLicker_Update	C	579AD0 579B30 5808B0 5807F0 576690 580F00 62CA30 6031B0 577870
 game	0057F130	169	RegisLicker_Init	C	5807F0 580B70
@@ -1270,7 +1270,7 @@ game	005AF890	256	spawn_category_selected_effect8f_and_seeded90_cloud_candidate	
 game	005AFC90	12	Effect_FindFirstOfKind	C	
 game	005AFCC0	37	test_actor_below_surface_type81_query	C	5E5B40
 game	005AFD60	36	Effect_SpawnWithCounter	C	620DA0
-game	005AFDF0	36	run_frame_events_by_motion	C	579240
+game	005AFDF0	36	Enemy41_PlayMotionEvents	C	579240
 game	005AFE80	120	Crow_Update	C	579A40 60EB00 5B42A0 5B41C0 576690 54D4F0 5E5B40 5B46E0 62CA30 6031B0 577870 5B4970
 game	005B0060	233	Crow_Init	left	54D4F0 5E5B40 5B4600 55C4E0 5B41C0
 game	005B0410	21	Crow_RunMoveAction	C	604750
@@ -1324,7 +1324,7 @@ game	005B48F0	31	Actor_BuildRotationFromTurns	C
 game	005B4970	63	apply_variant_e_deltas	C	5B48F0
 game	005B4A70	72	probe_variant_e_forward	C	5494C0
 game	005B4B90	42	Crow_CheckSavedPose	C	
-game	005B4C40	7	Crow_EnterStepD	C	
+game	005B4C40	7	Crow_StartSlideToSavedPose	C	
 game	005B4C60	91	TentacleTip_Update	C	579AD0 579B30 5B8050 5B7E40 576690 5B8BF0 5B8DA0 5B81D0
 game	005B4DD0	143	TentacleTip_Init	C	578820 5B7E40 5B83F0
 game	005B5010	44	TentacleTip_RunMoveAction	C	604750 5B8450 578820 5B8E70
@@ -1376,7 +1376,7 @@ game	005B8BF0	105	TentacleTip_CheckPoolFloor	C	5E5B40
 game	005B8DA0	49	TentacleTip_HideInScenario1C	C	576690 5B7D60
 game	005B8E70	23	TentacleTip_LookForItem	C	585620 5B7D60
 game	005B8ED0	48	TentacleTip_CheckSavedPose	C	
-game	005B8F90	7	TentacleTip_EnterStep9	C	
+game	005B8F90	7	TentacleTip_StartSlideToSavedPose	C	
 game	005B8FB0	87	Effect_StartOwnerEffect	C	620B70 621600 560400 620C50
 game	005B9110	8	Effect_RunOwnerEffectStep	C	
 game	005B9130	71	Effect_PlaceOnOwnerJoint	C	5B9320 6215A0 5B9250
@@ -1890,7 +1890,7 @@ game	005E43C0	247	AlphaHunter_TryStartAttack	C	60EF30 5E41A0 5E3A90 5E3AF0
 game	005E47A0	18	AlphaHunter_CountDownCooldowns	C	
 game	005E47F0	2	AlphaHunter_UnusedAction	C	
 game	005E4800	18	Char_SetPartOpacity	C	
-game	005E4850	364	request_60f710_clip_sounds	C	578DB0
+game	005E4850	364	GiantMoth_PlayMotionEvents	C	578DB0
 game	005E4E00	73	initialize_and_relocate_collision_grid	C	5E8600
 game	005E4F30	67	initialize_and_relocate_floor_grid_b	C	
 game	005E5040	106	Coll_CellQuarter	C	
@@ -1927,8 +1927,8 @@ game	005E9DA0	56	hit_cap_pk	C
 game	005E9E80	21	hit_sphr_sphr	C	
 game	005E9EE0	353	Coll_SphereCapsule	left	5E9E80
 game	005EA470	269	Char_UpdateHangingBones	left	5E9DA0 5E9EE0
-game	005EA8B0	233	func_005EA8B0	left	578DB0
-game	005EAC60	170	dispatch_actor_61c3e0_motion_primary_track_sound_crossings_candidate	C	578DB0
+game	005EA8B0	233	TentacleTip_PlayMotionEvents	left	578DB0
+game	005EAC60	170	RegisLicker_PlayMotionEvents	C	578DB0
 game	005EAF10	252	dispatch_actor_61c3e0_root_with_surface_modes_and_collision_admission_candidate	left	579AD0 5F3570 60EB00 5F0B50 5F0900 576690 5F0EF0 5F23E0 6031B0 577870 5F11F0 5F15A0 5F10B0
 game	005EB300	221	initialize_actor_61c3e0_channels_surface_basis_and_saved_activation_candidate	left	5F2050 577E00 5F3060 5E5B40 5F0900 5F2D30
 game	005EB680	59	Licker_RunMovingAction	C	604750 604000 5AD890
@@ -2392,8 +2392,8 @@ game	0061EE90	17	Char_ResumeBackAway	C	635920
 game	0061EEE0	17	Char_ResumeStep0C	C	635920
 game	0061EF30	76	Char_StartJointAction	C	635920 635120 64C620
 game	0061F060	105	Char_PickPlayerToHelp	left	634FC0
-game	0061F210	619	request_6509a0_clip_sounds	C	578DB0
-game	0061FBC0	319	request_651350_clip_sounds	C	578DB0
+game	0061F210	619	Dog_PlayMotionEvents	C	578DB0
+game	0061FBC0	319	Licker_PlayMotionEvents	C	578DB0
 game	006200C0	76	Effect_ResetPool	C	6201F0
 game	006201F0	33	Effect_FreeAllInList	C	620530
 game	00620280	76	Effect_Alloc	C	6203B0 620420 6204E0 620490
@@ -2773,8 +2773,8 @@ game	0064AAC0	173	Char_StepFaceMotions	left	64AD80
 game	0064AD80	217	blend_six_face_matrix_banks_and_rebuild_basis_candidate	left	
 game	0064B0F0	61	build_actor_matrix_from_deltas	C	
 game	0064B1F0	27	align_actor_up_and_build_matrix	C	577E00 64B0F0
-game	0064B260	371	dispatch_actor_67ce70_primary_motion_sound_variant_and_collision_crossings_candidate	C	578DB0 578E40 578F00 579240
-game	0064B830	483	Enemy_PlayMotionSounds	C	578DB0
+game	0064B260	371	GMutant_PlayMotionEvents	C	578DB0 578E40 578F00 579240
+game	0064B830	483	Enemy18_PlayMotionEvents	C	578DB0
 game	0064BFC0	53	EventFlagOwner_Set	C	
 game	0064C0A0	33	Net_SendFlagWord	C	
 game	0064C130	258	Net_RecvFlagMsg	left	540370 5403A0 540670 540C00 540620 64E940 64E600 540A30 64FDD0 540CD0 585490
@@ -3801,7 +3801,7 @@ game	0068EE40	38	QueenLeech_CanGlideToSavedPlace	C	68EEE0
 game	0068EEE0	4	QueenLeech_HasSavedPlace	C	
 game	0068EEF0	6	QueenLeech_StartGlide	C	
 game	0068EF10	109	QueenLeech_GlideToSavedSpotStep	C	68DF20 55C4E0 55C030
-game	0068F0D0	324	dispatch_motion66_68_6e_6f_c8_c9_ca_d2_d3_d4_crossing_events_candidate	C	578FA0 578E40 578DB0 579240
+game	0068F0D0	324	QueenLeech_PlayMotionEvents	C	578FA0 578E40 578DB0 579240
 game	0068F5E0	18	Reaction18_EnterStep12	C	635920 64C620
 game	0068F630	18	Reaction21_EnterAction3Step13	C	635920 64C620
 game	0068F680	2	Action1_RunStep12	C	
@@ -3839,13 +3839,13 @@ game	00690B20	50	approach_scenario29_fixed_position	C	68AE50 634380 68FEE0
 game	00690BF0	81	rotate_then_relocate_actor	C	
 game	00690D40	789	Leechman_PlayMotionEvents	C	578DB0 6919A0
 game	006919A0	51	Sound_PlayFootstep	C	543460
-game	00691A70	42	Enemy_RunActionByParity	C	62CA30
-game	00691B20	61	initialize_actor_parity_idle_motion64	C	578150 55C4E0
-game	00691C20	7	dispatch_idle_wander_secondary	C	
-game	00691C40	81	func_00691C40	C	691FB0 55C4E0 55C030
-game	00691D90	135	Actor_WanderRandomly	C	691FB0 55C4E0 55C030
+game	00691A70	42	Rat_Update	C	62CA30
+game	00691B20	61	Rat_SetUp	C	578150 55C4E0
+game	00691C20	7	Rat_RunMoveAction	C	
+game	00691C40	81	Rat_IdleStep	C	691FB0 55C4E0 55C030
+game	00691D90	135	Rat_Wander	C	691FB0 55C4E0 55C030
 game	00691FB0	20	Actor_KeepMotion	C	55BC70 55C030
-game	00692000	31	Sound_PlayMotion66	C	578DB0
+game	00692000	31	Rat_PlayMotionEvents	C	578DB0
 game	00692080	57	Npc0C_Update	C	692170 6921F0 692260 692230 692210 692220 692240 692250 639CE0 5F4BE0 58DD50 5F4C10
 game	00692170	30	initialize_room_route_reset	C	
 game	006921F0	5	Npc_SetCommandStep2	C	
@@ -4408,7 +4408,7 @@ game	006C5170	38	test_actor_6f18a0_cached_target_range	C	6C5210
 game	006C5210	30	test_actor_6f18a0_target_class_is_one	C	
 game	006C5290	11	Thanatos_StartAction4Or7	C	
 game	006C52C0	111	Thanatos_SlideToSavedSpot	C	6C4300 55C4E0 55C030
-game	006C5480	307	MotionEvents_006C5480	C	6D4640 579240 578E40
+game	006C5480	307	Thanatos_PlayMotionEvents	C	6D4640 579240 578E40
 game	006C5950	180	func_006C5950	left	
 game	006C5C20	227	Actor_PlaceFromScenarioRecord	C	5403E0 540CC0
 game	006C5FB0	111	Zone_PlaceActorAtSide	C	
@@ -12426,7 +12426,7 @@ demo	00551E50	76	build_network_play_record_page	C	54F660 54FE50 54F9A0 550080 55
 demo	00551F80	290	Records_RunScreen	C	1B6EF0 1B4360 5403B0 551D20 551E50 552410 552840
 demo	00552410	110	RecordsMenu_Draw	C	54BFF0 1B4340 1B4300 1B4370 1B4380 1B4320 1B43C0 10AE98
 demo	005525D0	154	draw_text_with_colour_tags	C	10AE98 1B43C0 1B4320 1B4380
-demo	00552840	205	func_00552840	C	54BFF0 1B4340 1B4300 1B4370 1B4380 1B4320 1B43C0 5525D0
+demo	00552840	205	RecordsPage_Draw	C	54BFF0 1B4340 1B4300 1B4370 1B4380 1B4320 1B43C0 5525D0
 demo	00552B80	5	clear_collection_menu_context	C	107D08
 demo	00552BA0	26	run_collection_menu_task	C	1B3960 552C10
 demo	00552C10	56	dispatch_collection_state	C	554E70

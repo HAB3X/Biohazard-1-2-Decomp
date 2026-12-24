@@ -467,7 +467,7 @@ Drafts that do not match the game yet: `func_0066B860`, `Script_SetPlayerRow`, `
 | `func_006D4F90` | Turns the actor round for the check and looks through the four players for one it may act on behind it; returns the player's number or -1 |
 | `Enemy_IsTargetBlocked` | Tells whether the line from the actor to the one in gThanatosTarget is blocked on grid 0 |
 | `Enemy_IsInBusyAction` | Tells whether the actor's saved action (0xCDA) is 1, 5 or 6; the two branches on its definition test the same |
-| `MotionEvents_006C5480` | Motion events of things of kind 0x2B (D_00718320): the sounds and attacks of each motion as its listed frames pass; variants other than 0 (0xBD2) use ... |
+| `Thanatos_PlayMotionEvents` | Thanatos's animation events (type 43): the sounds and attacks tied to frames of each animation |
 | `func_006D8C10` | Script command: sets two values on the door zone with the given id |
 | `func_006D97F0` | Script op: for each computer-controlled partner sets the byte at 0x10D0 to 2, 1 or 0 for args[0] of 2, 1 or anything else |
 | `Script_SetPlayerStatusFlag` | Script command: sets byte 0x32 and status 0x10000000 of one of the first three players, when it is in use |
@@ -531,7 +531,7 @@ Drafts that do not match the game yet: `func_0066B860`, `Script_SetPlayerRow`, `
 | `func_006DCF50` | Starts motion 5 on the actor and ticks it until its animation ends, then runs the next step |
 | `func_006DDFB0` | Picks a new four-step action for the actor from the table row the dice choose and arms its wait, unless the actor's state check refuses |
 | `func_006D4380` | Sends an enemy whose room another machine owns to action 5 with a random wait; returns 1 when it did |
-| `MotionActor_PlayFrameSounds` | Motion events of the other variants of things of kind 0x2B (MotionEvents_006C5480): the sounds and attacks of each motion as its listed frames pass |
+| `MotionActor_PlayFrameSounds` | The animation events of Thanatos variants other than 0 (type 43; Thanatos_PlayMotionEvents hands them here): the sounds and attacks tied to frames of each ... |
 | `CodeMenu_BuildEntries` | Builds the four entries of the code menu's table: a mark that shows the selected one and a glyph for each digit |
 | `EffectJob_SpawnAtPosition` | Starts effect 3 at the position chosen by the job's first value, then ends the job |
 

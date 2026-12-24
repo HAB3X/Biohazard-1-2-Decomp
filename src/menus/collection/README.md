@@ -33,7 +33,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Menu_ClearSubScreen` | Closes an options sub-screen and returns to the options list: clears its step, cursor and counters |
 | `step_disc_source_screen` | The options' "HDD SETTINGS" screen (only when the game is installed on the hard disk): the player picks whether the game reads its files from the DVD-ROM or ... |
 | `RecordsMenu_Draw` | Draws the records screen's first menu: its frame, the two choices (SINGLE PLAY DATA and NETWORK PLAY DATA) with the chosen one lit, the heading and the help ... |
-| `func_00552840` | Draws a records page: its frame with the tab of the page shown lit (five tabs), the scroll bar (drawn in pieces 16 dots long), the kind of play as its title, ... |
+| `RecordsPage_Draw` | Draws a records page: its frame with the tab of the page shown lit (five tabs), the scroll bar (drawn in pieces 16 dots long), the kind of play as its title, ... |
 | `clear_collection_menu_context` | Clears the COLLECTION screen's state (gCollectionMenuState) before it opens, so it starts at its first screen |
 | `begin_collection_catalogue_ten_update` | A COLLECTION step: goes to the next step with a wait of 10 frames |
 | `finish_collection_catalogue_delay` | A COLLECTION step: counts the wait down, then goes to the next step |
@@ -43,12 +43,12 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `finish_collection_purchase_close_delay` | A COLLECTION step: counts the wait down, then goes to the next step at its start |
 | `tick_collection_cursor_blink_countdown` | Counts the COLLECTION screen's timer (m->timer) down by one a frame until it reaches 0 |
 | `animate_collection_modal_open_or_close` | One frame of a COLLECTION pop-up window's cover, with a sound |
-| `MenuText_DrawList` | Draws n pictures of a screen's layout in one colour, from the options and records screens' own texture pieces (D_00559690; textures from the demo work's list) |
+| `MenuText_DrawList` | Draws n pictures of a screen's layout in one colour, from the options and records screens' own texture pieces (gOptionsFonts; textures from the demo work's ... |
 | `Options_RunScreen` | Main menu entry 4, the options screen, once a frame |
 | `step_options_menu` | The options list, once a frame: CONTROLLER SETTINGS, SOUND SETTINGS, BRIGHTNESS ADJUST, SCREEN ADJUST, SAVE/LOAD, (HDD SETTINGS,) EXIT. Up and down move; O ... |
 | `step_pad_settings_screen` | The CONTROLLER SETTINGS screen, once a frame: up and down pick a line; on line 0 left and right pick one of the six button layouts (A to F, the picture shows ... |
 | `step_sound_settings_screen` | The SOUND SETTINGS screen, once a frame, with the select music playing: up and down pick a line; left and right change it at once so the player hears it: line ... |
-| `MarkerTravel` | How far the brightness marker moves for v steps of brightness (D_00239CC4 dots a step) |
+| `MarkerTravel` | How far the brightness marker moves for v steps of brightness (gBrightnessMarkerStep dots a step) |
 | `step_brightness_screen` | The BRIGHTNESS ADJUST screen, once a frame: left and right make the picture darker or brighter, and the new brightness shows at once on a grid of colours |
 | `step_position_screen` | The SCREEN ADJUST screen, once a frame: holding a direction moves the whole picture, 1 dot sideways or 2 lines up and down a frame, at most 10 each way; the ... |
 | `step_save_data_screen` | The SAVE/LOAD screen, once a frame: up and down pick SAVE, LOAD or AUTO SAVE. O on SAVE or LOAD runs the memory card screen; on AUTO SAVE, right turns auto ... |
@@ -70,7 +70,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `format_network_play_battle` | Writes the network play BATTLE AND TEAMWORK DATA page (ItemPage of block 0) |
 | `format_network_play_special_records` | Writes the network play SPECIAL DATA page: as the single play one, but each fastest time and highest score is given twice, for free mode and for scenario mode |
 | `format_network_play_special_item` | Writes the network play SP ITEM DATA page (FoundPage of block 0) |
-| `test_collection_entry_available_bit` | Out: 1 when COLLECTION entry `bit` can be bought by save slot `who` (-1 counts as slot 0), from the save's "on sale" bits (D_00305DF4); else 0 |
+| `test_collection_entry_available_bit` | Out: 1 when COLLECTION entry `bit` can be bought by save slot `who` (-1 counts as slot 0), from the save's "on sale" bits (gCollectionOnSaleBits); else 0 |
 | `handle_collection_grid_category` | The COLLECTION's grid, one frame of the player's buttons: left and right move one cell, up and down one row of eight (the page shows 16 cells and scrolls by a ... |
 | `run_collection_purchased_soundtrack` | COLLECTION screen 7, the sound player: a window lists the music and voices the player has bought |
 | `apply_purchased_collection_unlocks` | COLLECTION screen 9, leaving: turns what the player bought into the game's unlocks |
@@ -89,11 +89,11 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `open_collection_purchase_modal_animation` | An "Obtain it?" step: opens the window (its cover goes from solid to clear), then goes to the next step |
 | `close_collection_purchase_modal` | The last "Obtain it?" step: closes the window (its cover goes from clear to solid), then back to the grid |
 | `draw_collection_catalogue_navigation` | Draws the COLLECTION grid's help line: three button pictures and their three words |
-| `update_collection_catalogue` | COLLECTION screen 2, the grid: runs its step (D_0055FB68), draws the screen, and, for an entry on sale or bought, its description, "(obtained)" when bought, ... |
+| `update_collection_catalogue` | COLLECTION screen 2, the grid: runs its step (gGridSteps), draws the screen, and, for an entry on sale or bought, its description, "(obtained)" when bought, ... |
 | `dispatch_collection_state` | The COLLECTION, one frame: counts the cursor's timer down and runs the current screen |
 | `initialize_collection_menu_points` | COLLECTION screen 0: takes the player's points from the save, starts the menu music, the message drawing and the movie, fades in, and waits 30 frames (screen 1) |
 | `advance_collection_opening_delay` | COLLECTION screen 1: draws the grid while the 30 frames of the fade in run, then goes to the grid (screen 2) |
-| `dispatch_collection_purchase_dialogue` | COLLECTION screen 3, "Obtain it?": runs its step (D_0055FB80: wait, open, the question, pay, short of points, close) and draws the grid with the window over it |
+| `dispatch_collection_purchase_dialogue` | COLLECTION screen 3, "Obtain it?": runs its step (gObtainSteps: wait, open, the question, pay, short of points, close) and draws the grid with the window over ... |
 | `animate_collection_points_deduction` | An "Obtain it?" step: the points count down by m->rate a frame (O skips to the end) to what is left after paying |
 | `handle_collection_purchase_yes_no` | An "Obtain it?" step, the question: left and right move between Yes and No |
 | `run_collection_costume_information_modal` | COLLECTION screen 5, a costume bought: opens a window with its picture and description, waits for X, closes it |

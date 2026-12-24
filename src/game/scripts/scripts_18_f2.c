@@ -75,14 +75,14 @@ void Enemy_StepReturnToPost(ActorF2 *a) {
         a->unkCC8[2] = a->unkCC8[2] / (f32)a->unkCD4;
         a->unkCD8 = a->unkCD8 / Identity_S16(a->unkCD4);
         if (a->unkCE2 != 0) {
-            if (a->unkBD2 != 0) {
+            if (a->def != 0) {
                 Enemy_StartMotionForSet(a, 4, 0, 0.0f, 10.0f);
             } else {
                 Thanatos_SetMotion(a, 4, 0, 0.0f, 10.0f);
             }
             Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         } else {
-            if (a->unkBD2 != 0) {
+            if (a->def != 0) {
                 Enemy_StartMotionForSet(a, 3, 0, 0.0f, 10.0f);
             } else {
                 Thanatos_SetMotion(a, 3, 0, 0.0f, 10.0f);

@@ -50,7 +50,6 @@ void func_0056A330(Thing *t, s32 a, s32 b);
 void func_005B29C0(Thing *t, s32 a);
 
 s32 Enemy_TakeCachedTarget(Thing *t);
-void func_006F7500(Thing *t, s32 motion, f32 start);
 
 /* A motion bank of a thing: its second byte is how many layers it drives. */
 typedef struct {
@@ -1306,7 +1305,7 @@ void func_006F3A70(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
-        func_006F7500(t, 7, 0.0f);
+        Enemy_SetMotion(t, 7, 0.0f);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
@@ -1327,7 +1326,7 @@ void func_006F4DE0(Thing *t) {
     t->rot[0] = 0;
     t->timer1 = 30 / gFrameStep;
     t->unkD0 = 4.0f;
-    func_006F7500(t, 9, 0.0f);
+    Enemy_SetMotion(t, 9, 0.0f);
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
@@ -1345,7 +1344,7 @@ void func_006F4E50(Thing *t) {
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     if (--t->timer1 < 0) {
         t->act[2]++; /* on to the next piece */
-        Crow_SetMotionCopyF2(t, 0xA, 0.0f);
+        Enemy_SetMotion(t, 0xA, 0.0f);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         request_spatial_actor_sound_bank12(t, 8, 0);
     }
@@ -1357,11 +1356,11 @@ void func_006F5A60(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
-        func_006F7500(t, 0x10, 0.0f);
+        Enemy_SetMotion(t, 0x10, 0.0f);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            func_006F7500(t, 7, 20.0f);
+            Enemy_SetMotion(t, 7, 20.0f);
             Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
             Enemy_EnterActionStep(t, 1, 8);
         }
@@ -1381,7 +1380,7 @@ void func_006F6C00(Thing *t) {
         t->visible = 1; /* drawn */
         t->timer1 = t->params[8] * 10;
         FIELD(t, u8, 0xD3F) = 0;
-        func_006F7500(t, 7, 20.0f);
+        Enemy_SetMotion(t, 7, 20.0f);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         Enemy_SetFullColour(t);
         break;

@@ -326,11 +326,11 @@ void MotionEvents_007102B0(CharActor *t, f32 speed) {
         if (t->unk540 > t->unk542 / 2) {
             Enemy_TriggerHelperAtFrame(0x8C, t, 0, 0, speed);
             Enemy_TriggerHelperAtFrame(0x8E, t, 0, 1, speed);
-            set_flag_or_sound_on_frame_crossing(0x9E, t, 0, 0xCC, speed);
+            Enemy_SetAttackAtFrame(0x9E, t, 0, 0xCC, speed);
         } else {
             Enemy_TriggerHelperAtFrame(0x8C, t, 1, 0, speed);
             Enemy_TriggerHelperAtFrame(0x8E, t, 1, 1, speed);
-            set_flag_or_sound_on_frame_crossing(0x9E, t, 0, 0x1F, speed);
+            Enemy_SetAttackAtFrame(0x9E, t, 0, 0x1F, speed);
         }
         Enemy_PlaySoundAtFrame(0x46, t, 0x35, 2, speed);
         Enemy_PlaySoundAtFrame(0x9E, t, 1, 0, speed);

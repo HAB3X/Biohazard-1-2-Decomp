@@ -130,9 +130,13 @@ void Face_UpdateMotion(void) {
     Char_StepFaceMotions();
 }
 
-/* Plays the sounds of the primary motions of the 67d440 actor family as their listed frames pass.
-   File 1 only. */
-void Enemy_PlayMotionSounds(MotionActor *t, f32 speed) {
+/* The animation events of enemy type 18 (not identified yet): the sounds tied to frames of its main animations.
+   Enemy_RunMotionEvents runs it once a frame for each such enemy.
+   In: t, the enemy; speed, how fast its animation plays. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+void Enemy18_PlayMotionEvents(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x68:
         Enemy_PlaySoundAtFrame(0, t, 8, 2, speed);

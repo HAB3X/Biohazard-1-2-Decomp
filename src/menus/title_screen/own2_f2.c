@@ -35,8 +35,8 @@ void draw_scrolling_menu_background(void) {
         flReloadTexture(1, &tex);
         flSetRenderState(RS_TEXTURE, tex);
         set_blend_mode(4, 5);
-        Sprite_DrawScrollStrip(D_0024B098, (Sprite2D *)D_00568710);
-        Sprite_DrawScrollStrip(D_0024B09C, (Sprite2D *)D_00568710);
+        Sprite_DrawScrollStrip(gMenuBgScrollX, (Sprite2D *)D_00568710);
+        Sprite_DrawScrollStrip(gMenuBgScrollY, (Sprite2D *)D_00568710);
     }
 }
 
@@ -61,8 +61,8 @@ void draw_scrolling_menu_background_part(void) {
         flReloadTexture(1, &tex);
         flSetRenderState(RS_TEXTURE, tex);
         set_blend_mode(4, 5);
-        Sprite_DrawScrollStrip(D_0024B098, (Sprite2D *)D_00568710);
-        Sprite_DrawScrollStrip(D_0024B09C, (Sprite2D *)D_00568710);
+        Sprite_DrawScrollStrip(gMenuBgScrollX, (Sprite2D *)D_00568710);
+        Sprite_DrawScrollStrip(gMenuBgScrollY, (Sprite2D *)D_00568710);
     }
 }
 

@@ -84,7 +84,7 @@ s8 notice_if_run_by_this_machine(ActorF2 *a, void *p, s32 x, s32 y, f32 range);
 void func_0070E6D0(ActorF2 *a, s32 x, s32 y);
 s32 func_0070E890(ActorF2 *a, f32 speed);
 void func_00701F10(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
-void func_006F7500(ActorF2 *a, s32 motion, f32 start);
+void Enemy_SetMotion(Thing *t, s32 motion, f32 start);
 s32 Enemy_PickTarget(ActorF2 *a, s32 range);
 void func_00708360(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 
@@ -1311,10 +1311,10 @@ void Boss_ChooseNextAction(ActorF2 *a, void *p) {
     if (!((f32)0x2CE0 - a->pos[0] <= 50.0f)) {
         a->act[0] = 1;
         a->act[1] = 0xD;
-    } else if (Npc_MayInteractWith(a, p, 0x3FFC, 0x11, a->unkBD4) != 0) {
+    } else if (Npc_MayInteractWith(a, p, 0x3FFC, 0x11, a->chaseRange) != 0) {
         a->act[0] = 2;
         a->act[1] = 5;
-    } else if (((ActorAltF2 *)a)->unkD26 <= 0 && a->unkBEC < a->unkBD8) {
+    } else if (((ActorAltF2 *)a)->unkD26 <= 0 && a->targetDist < a->unkBD8) {
         a->act[0] = 2;
         a->act[1] = 6;
     } else if (Boss_PickLineAttack(a) == 0) {
@@ -1643,7 +1643,7 @@ void Enemy_HoldTarget(ActorF2 *a) {
     }
 }
 
-/* The same steps as Enemy_SlideToSavedPos10 over 20 frames, starting motion 7 through func_006F7500.
+/* The same steps as Enemy_SlideToSavedPos10 over 20 frames, starting motion 7 through Enemy_SetMotion.
    File 2 only. */
 void Enemy_SlideToSavedPos20B(ActorF2 *a) {
     s16 n;
@@ -1658,7 +1658,7 @@ void Enemy_SlideToSavedPos20B(ActorF2 *a) {
         a->unkCC8[1] = a->unkCC8[1] / (f32)a->unkCD4;
         a->unkCC8[2] = a->unkCC8[2] / (f32)a->unkCD4;
         a->unkCD8 = a->unkCD8 / Identity_S16(a->unkCD4);
-        func_006F7500(a, 7, 20.0f);
+        Enemy_SetMotion((Thing *)a, 7, 20.0f);
         Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 1:
@@ -1688,18 +1688,18 @@ void Enemy_ThreePartMotion(ActorF2 *a) {
     switch (a->act[2]) {
     case 0:
         a->act[2]++; /* on to the next piece */
-        func_006F7500(a, 0x11, 0.0f);
+        Enemy_SetMotion((Thing *)a, 0x11, 0.0f);
         break;
     case 1:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
             a->act[2]++; /* on to the next piece */
-            func_006F7500(a, 0x14, 0.0f);
+            Enemy_SetMotion((Thing *)a, 0x14, 0.0f);
         }
         break;
     case 2:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
             a->act[2]++; /* on to the next piece */
-            func_006F7500(a, 0x17, 0.0f);
+            Enemy_SetMotion((Thing *)a, 0x17, 0.0f);
         }
         break;
     case 3:

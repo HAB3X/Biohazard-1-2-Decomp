@@ -46,7 +46,7 @@ EnemyStep D_006D7110[30] = {
     /* Licker */                dispatch_actor_61c3e0_root_with_surface_modes_and_collision_admission_candidate,
     /* Zombie */                Zombie_Update,
     /* Dog */                   Dog_Update,
-    /* Rat */                   Enemy_RunActionByParity,
+    /* Rat */                   Rat_Update,
     /* Crow */                  Crow_Update,
     /* Giant bee */             GiantBee_Update,
     /* Giant spider */          GiantSpider_Update,

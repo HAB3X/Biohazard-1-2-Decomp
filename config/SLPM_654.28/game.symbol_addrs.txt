@@ -1884,11 +1884,11 @@ Enemy_PlayEitherSoundAtFrame = 0x00578F00; // type:func
 // src: BEHAVIOUR calls Shot_Create at a point of the enemy's space (call sites: motion_change.c) (review-16)
 Enemy_FireShotAtFrame = 0x00579170; // type:func
 // src: COMMUNITY unverified community label (probable)
-set_flag_or_sound_on_frame_crossing = 0x00579240; // type:func
+Enemy_SetAttackAtFrame = 0x00579240; // type:func
 // src: BEHAVIOUR passes the enemy's door model number to the scene function when the motion crosses a frame; call sites: sound.c, sound_f2.c, motion_change.c, include/motionm.h (review-16)
-Enemy_SelectDoorModelAtFrame = 0x005792F0; // type:func
+Enemy_StartDoorModelAtFrame = 0x005792F0; // type:func
 // src: COMMUNITY unverified community label (probable)
-start_bank_sound_unless_action_3_or_4 = 0x00579340; // type:func
+Enemy_PlaySoundUnlessHurtAtFrame = 0x00579340; // type:func
 // src: BEHAVIOUR plays a sound at a point when the motion passes a frame (call sites: motion_change.c) (review-16)
 Enemy_PlaySoundAtPointAtFrame = 0x005793B0; // type:func
 // src: BEHAVIOUR same for the relation table (call sites: targeting.c) (review-16)
@@ -1977,7 +1977,7 @@ GammaHunter_CheckWaterEdge = 0x0057EB60; // type:func
 // src: BEHAVIOUR slot 23 of the per-type table (ENEMY_GAMMA_HUNTER)
 GammaHunter_CheckSavedPose = 0x0057ED50; // type:func guess
 // src: BEHAVIOUR slot 23 of the per-type table D_006DC970 (ENEMY_GAMMA_HUNTER); enters action 1 step 8
-GammaHunter_EnterStep8 = 0x0057EE10; // type:func guess
+GammaHunter_StartSlideToSavedPose = 0x0057EE10; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
 Sound_PlayMotionCrossings = 0x0057EE30; // type:func
 // src: BEHAVIOUR Runs the Regis Licker for one frame: keeps its old angles, looks at its target, answers a hit, runs the function of its current action, moves it and tells the others what it did.
@@ -2743,7 +2743,7 @@ test_actor_below_surface_type81_query = 0x005AFCC0; // type:func guess
 // src: BEHAVIOUR spawns the standard effect id on a matrix at an offset and sets its counter
 Effect_SpawnWithCounter = 0x005AFD60; // type:func
 // src: COMMUNITY unverified community label (probable)
-run_frame_events_by_motion = 0x005AFDF0; // type:func
+Enemy41_PlayMotionEvents = 0x005AFDF0; // type:func
 // src: BEHAVIOUR the crow (variant-E) enemy's per-frame steps (blind reading round 2)
 Crow_Update = 0x005AFE80; // type:func
 // src: BEHAVIOUR action 0 of the crow (step table entry 0): matrix, hit spheres (D_0023AC6C), posture (D_006F4C94), then action 4 when its set is dead, action 5 at its waiting step, else action 1 step 0 or 8 by the floor below
@@ -2798,7 +2798,7 @@ Actor_BuildRotationFromTurns = 0x005B48F0; // type:func
 // src: COMMUNITY unverified community label (probable)
 // src: COMMUNITY unverified community label (confirmed/static)
 // src: BEHAVIOUR slot 5 of the per-type table D_006DC970 (ENEMY_CROW); enters action 1 step 0xD
-Crow_EnterStepD = 0x005B4C40; // type:func guess
+Crow_StartSlideToSavedPose = 0x005B4C40; // type:func guess
 // src: BEHAVIOUR runs the tip for a frame like the other enemies' update functions (tentacle_tip_f1.c) (the community label was tick_variant_f_actor_dispatch_and_root_motion_candidate)
 TentacleTip_Update = 0x005B4C60; // type:func
 // src: COMMUNITY unverified community label (probable)
@@ -2886,7 +2886,7 @@ TentacleTip_LookForItem = 0x005B8E70; // type:func
 // src: BEHAVIOUR slot 55 of the per-type table D_006DC7E0 (ENEMY_TENTACLE_TIP)
 TentacleTip_CheckSavedPose = 0x005B8ED0; // type:func guess
 // src: BEHAVIOUR slot 55 of the per-type table D_006DC970 (ENEMY_TENTACLE_TIP); enters action 1 step 9
-TentacleTip_EnterStep9 = 0x005B8F90; // type:func guess
+TentacleTip_StartSlideToSavedPose = 0x005B8F90; // type:func guess
 // src: BEHAVIOUR starts effect 0x23 on an owner unless flag 0x40000 or no room height (effects_f1.c) (the community label was allocate_room_gated_owner_effect_type10_variant_candidate)
 Effect_StartOwnerEffect = 0x005B8FB0; // type:func
 // src: BEHAVIOUR jumps through jtbl_006D81B8 by the action number; it initialises nothing (effect_room_lights_and_followers.c) (the community label was dispatch_room_gated_effect_and_initialize_owner_node_matrix_candidate)
@@ -4601,9 +4601,9 @@ build_actor_matrix_from_deltas = 0x0064B0F0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 align_actor_up_and_build_matrix = 0x0064B1F0; // type:func
 // src: COMMUNITY unverified community label (high)
-dispatch_actor_67ce70_primary_motion_sound_variant_and_collision_crossings_candidate = 0x0064B260; // type:func
+GMutant_PlayMotionEvents = 0x0064B260; // type:func
 // src: BEHAVIOUR blind reading round 4: the reader's name says what the code does
-Enemy_PlayMotionSounds = 0x0064B830; // type:func
+Enemy18_PlayMotionEvents = 0x0064B830; // type:func
 // src: BEHAVIOUR blind reading round 4: the reader's name says what the code does
 EventFlagOwner_Set = 0x0064BFC0; // type:func
 // src: COMMUNITY unverified community label (high)
@@ -5916,7 +5916,7 @@ QueenLeech_StartGlide = 0x0068EEF0; // type:func
 // src: BEHAVIOUR Action 5. Glides to its saved position and heading in 20 frames while it plays motion 5 or 6, then goes back to its saved action.
 QueenLeech_GlideToSavedSpotStep = 0x0068EF10; // type:func
 // src: COMMUNITY unverified community label (high)
-dispatch_motion66_68_6e_6f_c8_c9_ca_d2_d3_d4_crossing_events_candidate = 0x0068F0D0; // type:func
+QueenLeech_PlayMotionEvents = 0x0068F0D0; // type:func
 // src: BEHAVIOUR Char_StartReaction runs table slot 0x18; it enters step 0x12 (numbers are hex)
 Reaction18_EnterStep12 = 0x0068F5E0; // type:func guess
 // src: BEHAVIOUR Char_StartReaction runs table slot 0x21; it enters step 0x13 (numbers are hex)
@@ -5970,16 +5970,16 @@ rotate_then_relocate_actor = 0x00690BF0; // type:func guess
 Leechman_PlayMotionEvents = 0x00690D40; // type:func
 // src: COMMUNITY unverified community label (high)
 Sound_PlayFootstep = 0x006919A0; // type:func
-// src: BEHAVIOUR runs one of two functions by the parity of the action then builds the displacement (set_route_start.c) (the community label was tick_actor_parity_primary_dispatch)
-Enemy_RunActionByParity = 0x00691A70; // type:func
+// src: BEHAVIOUR runs one of two functions by the parity of the action then builds the displacement (rat_update.c) (the community label was tick_actor_parity_primary_dispatch)
+Rat_Update = 0x00691A70; // type:func
 // src: COMMUNITY unverified community label (high)
-initialize_actor_parity_idle_motion64 = 0x00691B20; // type:func guess
+Rat_SetUp = 0x00691B20; // type:func guess
 // src: COMMUNITY unverified community label (high)
-dispatch_idle_wander_secondary = 0x00691C20; // type:func guess
+Rat_RunMoveAction = 0x00691C20; // type:func guess
 // src: COMMUNITY unverified community label (high)
 Actor_KeepMotion = 0x00691FB0; // type:func
 // src: COMMUNITY unverified community label (high)
-Sound_PlayMotion66 = 0x00692000; // type:func
+Rat_PlayMotionEvents = 0x00692000; // type:func
 // src: BEHAVIOUR update of NPC model 0x0C (set by the NPC pool by model): state handler, then common updates
 Npc0C_Update = 0x00692080; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -7000,9 +7000,10 @@ Zombie_ComeInDoorStart = 0x00675020; // type:func
 Zombie_WalkOutOfDoorStart = 0x006759F0; // type:func
 // src: BEHAVIOUR function: Like coming in by a door, but first looks up the door on the other side of the link. (C name func_00675D40; table 6E5720[0]; src/file1_only/game/enemies/zombie/zombie_7.c:342)
 Zombie_ComeInLinkedDoorStart = 0x00675D40; // type:func
-func_00691C40 = 0x00691C40; // type:func
+// src: BEHAVIOUR step 0 of the rat's action 1 (D_0023B020[0], run for enemy type 4): random idle motions 0x64/0x65, then step 1
+Rat_IdleStep = 0x00691C40; // type:func
 // src: BEHAVIOUR wanders in motion 0x66 for a random time, changing its turning speed at random and turning sharply at walls
-Actor_WanderRandomly = 0x00691D90; // type:func
+Rat_Wander = 0x00691D90; // type:func
 // src: BEHAVIOUR function: The giant bee rises, turns to its target and darts at it to strike. (C name func_00695660; table 23B04C[1]; src/file1_only/game/enemies/giant_bee/giant_bee_4.c:25)
 GiantBee_DartAttackStep = 0x00695660; // type:func
 // src: BEHAVIOUR function: Shows the giant bee again high up and sets it flying back down. (C name func_00697380; table 23B068[0]; src/both_games/game/enemies/giant_bee/giant_bee.c:554)
@@ -7403,8 +7404,8 @@ AlphaHunter_AppearAfterDelay = 0x005E1B00; // type:func
 AlphaHunter_WaitForEventFlag = 0x005E1DD0; // type:func
 // src: BEHAVIOUR casts a segment ahead at a yaw offset and reports a wall hit
 AlphaHunter_ProbeForWall = 0x005E42B0; // type:func
-request_60f710_clip_sounds = 0x005E4850; // type:func guess
-dispatch_actor_61c3e0_motion_primary_track_sound_crossings_candidate = 0x005EAC60; // type:func guess
+GiantMoth_PlayMotionEvents = 0x005E4850; // type:func guess
+RegisLicker_PlayMotionEvents = 0x005EAC60; // type:func guess
 // src: BEHAVIOUR Action 1, step 1. Walks along the route points (motion 6), steering clear of edges and walls, until its wait is over or it sees a target.
 Licker_WalkRouteStep = 0x005EB8B0; // type:func
 // src: BEHAVIOUR Action 1, step 2. Idles for a number of motion cycles, starting a random look around every one to two seconds; goes for a target when one comes near, else picks another idle when the cycles are over.
@@ -7439,8 +7440,8 @@ Crow_PlayMotionEvents = 0x00601A10; // type:func
 Enemy_PublishNetMessage = 0x006094A0; // type:func
 // src: BEHAVIOUR gives the door on the route out of the room and the pose to go through it (enemy_message_send_f1.c) (call sites: thanatos_turn_and_wait_f1.c,thanatos_f1.c) (review-15)
 Enemy_FindNextRouteDoorPose = 0x0060E5B0; // type:func guess
-request_6509a0_clip_sounds = 0x0061F210; // type:func guess
-request_651350_clip_sounds = 0x0061FBC0; // type:func guess
+Dog_PlayMotionEvents = 0x0061F210; // type:func guess
+Licker_PlayMotionEvents = 0x0061FBC0; // type:func guess
 // src: BEHAVIOUR the default update: delayed start, samples parts, ends by completion mode (effects_9_f1.c, effects_7_f2.c) (call sites: not_sorted_yet.c,enemy_frames_and_small_tasks_f2.c) (review-15)
 Effect_UpdateStandard = 0x006217F0; // type:func guess
 // src: BEHAVIOUR as the standard update plus a random roll on part 1; b32 asked for the roll name (effect_sampled_updates_f1.c)
@@ -7524,7 +7525,7 @@ MotionEvents_Set2 = 0x005BB880; // type:func
 Effect_UpdateWithSound = 0x00622A30; // type:func
 // src: BEHAVIOUR tests two spheres and writes the push; moves nothing itself
 test_sphere_overlap = 0x006BCEF0; // type:func
-MotionEvents_006C5480 = 0x006C5480; // type:func
+Thanatos_PlayMotionEvents = 0x006C5480; // type:func
 setup_file_image_packet_buffers = 0x006A5F20; // type:func guess
 draw_options_screen = 0x006B89A0; // type:func guess
 Scr_SetFlagByZone = 0x0065F3C0; // type:func guess
@@ -9608,3 +9609,4 @@ Scissortail_LeapDownAttack = 0x006263D0; // type:func
 // src: BEHAVIOUR scissortail attack step 3: grabs its target and holds on
 Scissortail_GrabTarget = 0x00626880; // type:func
 Model_ClearBonePartsForMotion = 0x005A1680; // type:func guess
+TentacleTip_PlayMotionEvents = 0x005EA8B0; // type:func guess

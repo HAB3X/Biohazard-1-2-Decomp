@@ -63,9 +63,12 @@
  */
 
 #include <stdio.h>
-#include "ssl/crypto/objects/objects_2.h"
-#include "ssl/crypto/lhash/lhash_2.h"
-#include "ssl/ssl/ssl_locl_2.h"
+/* These functions use the nethttp copy of the SSL-C headers: its connection record has the layout the game's
+   own getters show (Monster Hunter's symbols name them in address order: mode 0xB4, depth 0xB8, check function
+   0xBC, step function 0xC0, alert function 0xC4). include/ssl/ssl/ssl_2.h places these members 8 bytes later. */
+#include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
+#include "nethttp/sslc-2.1.0/crypto/lhash/lhash.h"
+#include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
 /* Gives the number of the protocol version a connection speaks.
    Games: Both games.
@@ -77,27 +80,34 @@ SSL *s;
     return (s->version);
 }
 
-// src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_access.c SSL_set_alert_info_cb
+/* Sets the program's own function a connection calls with data for the program, and the value handed to it.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+// src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_access.c SSL_set_app_data_cb
 void SSL_set_app_data_cb(s, cb, arg) SSL *s;
 void (*cb)();
 char *arg;
 {
-    s->alert_info_cb = cb;
-    s->alert_info_cb_arg = arg;
+    s->app_data_cb = cb;
+    s->app_data_cb_arg = arg;
 }
 
-// src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_access.c SSL_get_info_cb
-void (*SSL_get_alert_info_cb_arg(ssl))() SSL *ssl;
-{
-    return (ssl->info_callback);
-}
-
-/* Gives the value handed to the program's own function stored on a connection.
+/* Gives the value handed to a connection's alert function.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_access.c SSL_get_alert_info_cb_arg
-char *SSL_get_app_data_cb_arg(s)
+char *SSL_get_alert_info_cb_arg(s)
 SSL *s;
 {
     return (s->alert_info_cb_arg);
+}
+
+/* Gives the value handed to the program's own data function stored on a connection.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+// src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_access.c SSL_get_app_data_cb_arg
+char *SSL_get_app_data_cb_arg(s)
+SSL *s;
+{
+    return (s->app_data_cb_arg);
 }

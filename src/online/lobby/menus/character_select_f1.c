@@ -316,7 +316,7 @@ void CharSelect_RunChoice(NetSelectWork *s) {
         for (n = 0; n < 8; n++) {
             s->costumes[n] = 0;
             s->costume[n][0] = 1;
-            bits = gSystemSave.unk4[n];
+            bits = gSystemSave.costumeBits[n];
             for (j = 0; j < 2; j++) {
                 if (bits & (1 << j)) {
                     s->costume[n][j + 1] = 1;

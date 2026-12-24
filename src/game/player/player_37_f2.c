@@ -43,7 +43,7 @@ extern SpeedRow gEnemySpeedsColumn1[];
 
 s32 func_006511E0(Thing *t);
 void Char_SaveStart(Thing *t);
-void Crow_SetMotionCopyF2(Thing *t, s32 motion, f32 start);
+void Enemy_SetMotion(Thing *t, s32 motion, f32 start);
 void Enemy_PickNextIdleStep(Thing *t);
 
 void Actor_ApplyRootMotion(Thing *t);
@@ -562,7 +562,7 @@ void Enemy_IdleLookout(Thing *t) {
     case 0:
         t->act[2]++; /* on to the next piece */
         t->timer1 = Enemy_RandomWaitFrames();
-        Crow_SetMotionCopyF2(t, 0, 0.0f);
+        Enemy_SetMotion(t, 0, 0.0f);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
@@ -612,7 +612,7 @@ void Enemy_IdleLookout2(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
-        Crow_SetMotionCopyF2(t, 1, 0.0f);
+        Enemy_SetMotion(t, 1, 0.0f);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
@@ -660,7 +660,7 @@ void Enemy_IdleLookout3(Thing *t) {
     case 0:
         t->act[2]++; /* on to the next piece */
         t->timer1 = Enemy_RandomWaitFrames();
-        Crow_SetMotionCopyF2(t, 6, 0.0f);
+        Enemy_SetMotion(t, 6, 0.0f);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
@@ -764,7 +764,7 @@ void Enemy_LoopMotion15(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
-        Crow_SetMotionCopyF2(t, 0x15, 0.0f);
+        Enemy_SetMotion(t, 0x15, 0.0f);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
@@ -772,7 +772,7 @@ void Enemy_LoopMotion15(Thing *t) {
         break;
     case 5:
         t->act[2] = 1;
-        Crow_SetMotionCopyF2(t, 0x15, 0.0f);
+        Enemy_SetMotion(t, 0x15, 0.0f);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     }
@@ -791,7 +791,7 @@ void Enemy_AppearAndSpin(Thing *t) {
         if (gEnemySets[t->set].released != 0) {
             t->act[2]++; /* on to the next piece */
             t->visible = 1; /* drawn */
-            Crow_SetMotionCopyF2(t, 7, 20.0f);
+            Enemy_SetMotion(t, 7, 20.0f);
             Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         }
         break;
@@ -970,11 +970,14 @@ void Enemy_PlayThenFinish(Thing *t) {
     }
 }
 
-/* File 2's second copy of Crow_SetMotion, which this actor calls: changes motion only when it is playing a different
-   one; action 1 blends for five frames per game frame (the sign reversed in step 11), actions 0 and 5 start without
-   a blend.
-   File 2 only. */
-void Crow_SetMotionCopyF2(Thing *t, s32 motion, f32 start) {
+/* Starts animation "motion" for an enemy from frame "start", unless it already plays that one. In action 1 (moving
+   about) the old animation blends into the new one over five frames (step 11 uses the blend the other way round);
+   actions 0 and 5 switch at once. Many File 2 enemies use it; it is the same code as Crow_SetMotion.
+   In: t, the enemy; motion; start. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
+void Enemy_SetMotion(Thing *t, s32 motion, f32 start) {
     f32 blend = 0.0f;
 
     if (t->motion != motion) {

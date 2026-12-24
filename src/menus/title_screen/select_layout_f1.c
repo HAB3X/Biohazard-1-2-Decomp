@@ -3,10 +3,10 @@
 #include "demoui.h"
 
 /* The frame for an empty save slot. */
-UiDef D_00558494 __attribute__((aligned(4))) = { 5, 0, 0, 0, 0, 0, 256, 192, 0, 0, 256, 192 };
+UiDef gEmptySaveFile __attribute__((aligned(4))) = { 5, 0, 0, 0, 0, 0, 256, 192, 0, 0, 256, 192 };
 
 /* Pictures copied to the select screen starting at element 35. Page 0xFF ends the list. */
-UiDef D_005584A8[65] __attribute__((aligned(4))) = {
+UiDef gSelectPictures[65] __attribute__((aligned(4))) = {
     { 0, 0, 0, 0, 192, 32, 256, 32, 0, 192, 240, 32 },
     { 5, 1, 0, 0, 72, 192, 40, 40, 80, 464, 40, 40 },
     { 5, 1, 1, 0, 368, 192, 40, 40, 80, 464, 40, 40 },
@@ -74,8 +74,8 @@ UiDef D_005584A8[65] __attribute__((aligned(4))) = {
     { 0xFF },
 };
 
-/* Continuation of the character selection pictures after the 18 entries at D_005589C0. */
-UiDef D_00558B28[76] __attribute__((aligned(4))) = {
+/* Continuation of the character selection pictures after the 18 entries at gWheelPictures. */
+UiDef gCharacterPicturesAfterWheel[76] __attribute__((aligned(4))) = {
     { 7, 0, 0, 0, 288, 112, 352, 320, 0, 0, 256, 256 },
     { 5, 0, 0, 0, 56, 32, 72, 32, 128, 192, 72, 32 },
     { 5, 0, 0, 0, 128, 32, 384, 32, 200, 192, 16, 32 },

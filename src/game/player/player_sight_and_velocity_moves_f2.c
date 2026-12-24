@@ -10,7 +10,7 @@
 #include "sight_and_velocity_moves_f2_decls.h"
 #include "enums/actor_type.h"
 s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
-void func_006F7500(ActorF2 *a, s32 motion, f32 start);
+void Enemy_SetMotion(Thing *t, s32 motion, f32 start);
 s8 Actor_AdvanceMotionTracks(ActorF2 *a, f32 speed);
 void Actor_SetTrackRestartMarks(ActorF2 *a);
 
@@ -59,7 +59,7 @@ void Enemy_StepKnockedBack(ActorF2 *a) {
         /* Written this way so it rebuilds the original exactly; the game plays the same. match: adding 0x8000 in one
            step takes 1 instruction more. */
         a->rot[1] = a->rot[1] + 0x7FFF + 1;
-        func_006F7500(a, 7, 20.0f);
+        Enemy_SetMotion((Thing *)a, 7, 20.0f);
         Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         Enemy_EnterActionStep(a, 1, 8);
     }
@@ -79,7 +79,7 @@ void Enemy_StepThrown(ActorF2 *a) {
         a->rot[0] = 0;
         Vec3_Set((f32 *)&a->unkCC, 0.0f, D_2491B0, 0.0f);
         Vec3_Set(&a->unkD18, 0.0f, 0.0f, 0.0f);
-        func_006F7500(a, 12, 0.0f);
+        Enemy_SetMotion((Thing *)a, 12, 0.0f);
         Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
     }
 }

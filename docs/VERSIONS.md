@@ -185,7 +185,7 @@ Languages the repository records: the Japanese releases are in Japanese (config/
 | `FILE 1 JP/US + FILE 2 ONLY` | 1,629 |
 | `FILE 1 JP/US ONLY` | 78 |
 | `FILE 1 ONLY` | 667 |
-| `FILE 2 ONLY` | 1,138 |
+| `FILE 2 ONLY` | 1,136 |
 
 ## Code that differs by region
 

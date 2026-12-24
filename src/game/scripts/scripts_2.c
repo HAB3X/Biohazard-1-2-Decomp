@@ -119,7 +119,7 @@ extern s16 D_0070951C[];
 extern s16 D_0070958E[];
 s32 Enemy_PlayVariedSoundAtFrame(s32 frame, Thing *t, s32 sound, s32 vary,
     f32 speed);
-s32 set_flag_or_sound_on_frame_crossing(s32 frame, Thing *t, s8 mode, s32 sound, f32 speed);
+s32 Enemy_SetAttackAtFrame(s32 frame, Thing *t, s8 mode, s32 sound, f32 speed);
 
 /* Script_ClaimRequestOrRelease: room script command, three argument message adapter.
    Script command: requests or releases a timed claim slot for the local session owner.
@@ -1088,34 +1088,34 @@ void MotionActor_PlayFrameSounds(Thing *t, f32 speed) {
         Enemy_PlayVariedSoundAtFrame(0x2A, t, 0, 1, speed);
         break;
     case 0xCB:
-        set_flag_or_sound_on_frame_crossing(0x14, t, 0, 0x6E, speed);
+        Enemy_SetAttackAtFrame(0x14, t, 0, 0x6E, speed);
         Enemy_PlayVariedSoundAtFrame(0x16, t, 7, 0, speed);
         break;
     case 0x136:
         Enemy_PlayVariedSoundAtFrame(0x24, t, 3, 0, speed);
-        set_flag_or_sound_on_frame_crossing(0x3C, t, 0, 0x83, speed);
+        Enemy_SetAttackAtFrame(0x3C, t, 0, 0x83, speed);
         break;
     case 0x137:
         Enemy_PlayVariedSoundAtFrame(0, t, 2, 0, speed);
-        set_flag_or_sound_on_frame_crossing(8, t, 2, 0, speed);
+        Enemy_SetAttackAtFrame(8, t, 2, 0, speed);
         break;
     case 0x140:
         Enemy_PlayVariedSoundAtFrame(0, t, 0x33, 1, speed);
-        set_flag_or_sound_on_frame_crossing(0x32, t, 0, 0x7A, speed);
-        set_flag_or_sound_on_frame_crossing(0x32, t, 0, 0x7E, speed);
+        Enemy_SetAttackAtFrame(0x32, t, 0, 0x7A, speed);
+        Enemy_SetAttackAtFrame(0x32, t, 0, 0x7E, speed);
         Enemy_PlayVariedSoundAtFrame(0x38, t, 8, 0, speed);
         Enemy_PlayVariedSoundAtFrame(0x46, t, 0, 1, speed);
-        set_flag_or_sound_on_frame_crossing(0x48, t, 2, 0, speed);
-        set_flag_or_sound_on_frame_crossing(0x5E, t, 0, 0x7A, speed);
-        set_flag_or_sound_on_frame_crossing(0x5E, t, 0, 0x7E, speed);
+        Enemy_SetAttackAtFrame(0x48, t, 2, 0, speed);
+        Enemy_SetAttackAtFrame(0x5E, t, 0, 0x7A, speed);
+        Enemy_SetAttackAtFrame(0x5E, t, 0, 0x7E, speed);
         Enemy_PlayVariedSoundAtFrame(0x6C, t, 8, 0, speed);
         Enemy_PlayVariedSoundAtFrame(0x70, t, 0, 1, speed);
-        set_flag_or_sound_on_frame_crossing(0x7C, t, 2, 0, speed);
+        Enemy_SetAttackAtFrame(0x7C, t, 2, 0, speed);
         break;
     case 0x141:
         Enemy_PlayVariedSoundAtFrame(0, t, 0x33, 1, speed);
         Enemy_PlayVariedSoundAtFrame(0x2E, t, 8, 0, speed);
-        set_flag_or_sound_on_frame_crossing(0x5E, t, 0, 0x7C, speed);
+        Enemy_SetAttackAtFrame(0x5E, t, 0, 0x7C, speed);
         Enemy_PlayVariedSoundAtFrame(0x6C, t, 0xC, 0, speed);
         break;
     case 0x190:

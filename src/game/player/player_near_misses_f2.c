@@ -145,7 +145,7 @@ void func_00661020(BitArgs *args) {
 }
 #endif
 
-void func_006F7500(ActorF2 *a, s32 motion, f32 start);
+void Enemy_SetMotion(Thing *t, s32 motion, f32 start);
 void Actor_SetTrackRestartMarks(ActorF2 *a);
 f32 Angle_Sin16(s16 angle);
 f32 Angle_Cos16(s16 angle);
@@ -162,7 +162,7 @@ void Enemy_StepLunge(ActorF2 *a) {
     case 0:
         a->act[2]++; /* on to the next piece */
         a->unkD18 = 1.5f * (f32)gFrameStep;
-        func_006F7500(a, 0x12, 0.0f);
+        Enemy_SetMotion((Thing *)a, 0x12, 0.0f);
         break;
     case 1:
         a->pos[0] += a->unkD18 * Angle_Sin16(((ActorAltF2 *)a)->unkD24);
@@ -171,7 +171,7 @@ void Enemy_StepLunge(ActorF2 *a) {
             a->unkD18 = -1.5f * (f32)gFrameStep;
         }
         if ((s8)Actor_AdvanceMotionTracks((DrawObjFull *)a, 1.0f) > 0) {
-            func_006F7500(a, 7, 20.0f);
+            Enemy_SetMotion((Thing *)a, 7, 20.0f);
             Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
             Enemy_EnterActionStep(a, 1, 8);
         }

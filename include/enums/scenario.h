@@ -6,8 +6,8 @@
 
 /* The scenarios, by the number the game loads them by: Options.scenario (gOptions) and the number in the scenario's
    file names (r%03d.bin, r%03d.evb). Proven from the game's own tables: D_00358EE8 (SUBMAIN.BIN) pairs each
-   scenario's place in the scenario lists with this number, File 1 names its five in D_00216770 and File 2 its
-   twelve in D_0021E480. caprado's File 2 format notes list the same twelve numbers. The numbering is one for both
+   scenario's place in the scenario lists with this number, File 1 names its five in gScenarioNamesEnglish and File 2
+   its twelve in D_0021E480. caprado's File 2 format notes list the same twelve numbers. The numbering is one for both
    games: File 1's own code already switches on File 2's numbers (MotionEvents_00570310 has cases 6, 10, 15). */
 enum Scenario {
     SCENARIO_OUTBREAK = 1, /* pair table D_00358EE8 and the name list; a File 1 scenario */

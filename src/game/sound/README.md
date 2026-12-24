@@ -58,7 +58,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Crow_PlayMotionEvents` | Plays the sounds of fourteen primary motions as their listed frames pass |
 | `StaticProp_InitZoneAndQueue` | Sets up a static room prop on its first frame with a 100x100x100 type-0x86 trigger zone around its position, then queues the prop for frame work each tick |
 | `Leechman_PlayMotionEvents` | Plays the sounds of thirty-seven motions of the actor as their listed frames pass, and spatial sound 0x11 every 30 frames |
-| `Sound_PlayMotion66` | Requests the sounds of motion 0x66: one when it starts and one at its frame 12 |
+| `Rat_PlayMotionEvents` | The rat's animation events: in animation 0x66, one of three sounds at random as it starts and one of two at frame 12 |
 | `GiantBee_PlayMotionEvents` | Plays the sounds of an actor motion list as their listed frames pass; motion 0x134 depends on its health |
 | `Neptune_PlayMotionEvents` | Plays the sounds, surface effects and events of the 6ce actor's motions as their listed frames pass |
 | `GiantSpider_PlayMotionEvents` | Plays the sounds of the 6d actor's primary motions as their listed frames pass |
@@ -71,9 +71,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `repeat_npc_sound` | Finds the NPC whose model matches this effect's slot, then replays sound 5 on it every 120 frames until the NPC leaves or reaches state 7 or 4 |
 | `ModelSlot_LowerByKeys` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `request_60f710_clip_sounds` | Requests the sounds that go with the frames of the current clip of an actor of the 0x60F710 family, for the clips that have any |
-| `request_6509a0_clip_sounds` | Requests the sounds that go with the frames of the current clip of an actor of the 0x6509A0 family, for the clips that have any |
-| `request_651350_clip_sounds` | Requests the sounds that go with the frames of the current clip of an actor of the 0x651350 family, for the clips that have any, two of them only in some ... |
+| `GiantMoth_PlayMotionEvents` | The giant moth's animation events: the sounds tied to frames of each of its animations |
+| `Dog_PlayMotionEvents` | The dog's animation events: the sounds tied to frames of each of its animations |
+| `Licker_PlayMotionEvents` | The licker's animation events: the sounds tied to frames of each of its animations (two of them only while it is in motion state 0 or 1) |
 
 ### [sound_f2.c](sound_f2.c)
 
@@ -87,8 +87,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy30_PlayMotionEvents` | Motion events of things of kind 0x1E: the sounds of each motion as its listed frames pass |
 | `Enemy16_PlayMotionEvents` | Motion events of things of kind 0x10: the sounds of each motion as its listed frames pass; none while byte 0xBBB is set |
 | `Crow_PlayMotionEvents` | Motion events of things of kind 5: the sounds of each motion as its listed frames pass |
-| `Dog_PlayMotionEvents` | Motion events of things of kind 2: the sounds of each motion as its listed frames pass |
-| `Licker_PlayMotionEvents` | Motion events of things of kind 0: the sounds of each motion as its listed frames pass |
+| `Dog_PlayMotionEventsF2` | The dog's animation events (type 2, and type 65 uses it too): the sounds tied to frames of each animation |
+| `Licker_PlayMotionEventsF2` | The licker's animation events (type 0): the sounds tied to frames of each animation |
 | `GiantBee_PlayMotionEventsF2` | Motion events of things of kind 6: the sounds of each motion as its listed frames pass; motion 0x12F is silent on a floor of kind 0x81 (looked for from 500 ... |
 | `GiantSpider_PlayMotionEvents` | Motion events of things of kind 7 (D_00718320): the sounds of each motion as its listed frames pass |
 | `Enemy49_PlayMotionEvents` | Motion events of things of kind 0x31: those of kind 5, but motion 0x130 has another sound on a floor of kind 0x81 (looked for from 200 above the thing) |

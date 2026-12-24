@@ -192,7 +192,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `run_single_player_entry` | Main menu entry 0: a sub-menu with two choices, then what the choice opens |
 | `load_then_run_select_screen` | Opens the select screen: on its first frame loads its pictures (load_select_screen), then runs it each frame |
 | `draw_start_submenu` | Draws File 1's game start sub-menu: the logo and the two choices, the one under the cursor blinking and then white |
-| `Title_DrawPictureMenu` | Draws File 2's collection sub-menu: the logo and two choices with their own pictures (D_00568A88, D_00568A9C), the one under the cursor blinking and then white |
+| `Title_DrawPictureMenu` | Draws File 2's collection sub-menu: the logo and two choices with their own pictures (gCollectionChoiceSpriteA, gCollectionChoiceSpriteB), the one under the ... |
 | `Title_DrawTwoEntryMenu` | Draws File 2's game start sub-menu: the logo and two choices, each centred across the screen, the one under the cursor blinking and then white |
 | `Title_DrawPictureMenuCb` | File 2's drawing job for the collection sub-menu: draws it while the player is choosing (sub 1 or 2) |
 | `Title_DrawMenuParts` | File 2's drawing job for the game start sub-menu: draws it, and the memory card message box, while the player is choosing (sub 1 or 2) |
@@ -203,7 +203,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Title_LeaveSelectScreen` | Leaving the select screen: stops the music and frees its pictures (0x1C of them; File 2: 0x24) |
 | `draw_save_picture` | Draws the memory card picture (save.tm2) on the select screen while the card is in use, when it was loaded |
 | `build_select_lists` | Sets File 1's select screen up from the save |
-| `place_scenarios_on_wheel` | Puts the scenario pictures on the wheel, the chosen one (s->cur) in front and the others along the row from the place tables (D_005593B0 x, D_00559400 y, ... |
+| `place_scenarios_on_wheel` | Puts the scenario pictures on the wheel, the chosen one (s->cur) in front and the others along the row from the place tables (gWheelX x, gWheelY y, gWheelWidth ... |
 | `start_scenario_wheel_turn` | Starts a turn of the scenario wheel by one place (dir 1: backwards) |
 | `run_scenario_step` | Select step 8 (File 1): the player chooses a scenario on the wheel |
 | `go_to_character_step` | Goes to the select screen's character step (state 9), at its start |
@@ -214,7 +214,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `ScenarioWheel_FadeArrow` | Makes a wheel arrow pulse: it fades in, stays for 16 frames, fades out, and starts again |
 | `draw_scenario_step` | Draws the scenario step: the scenario pictures around the one in front (the picture of a scenario that is not opened yet animates), the screen's other ... |
 | `Sprite2D_DrawTexRectAtDepth` | Draws a textured rectangle at depth z, so that pictures on the select screen can sit in front of or behind each other |
-| `Title_DrawColourGrid` | Draws the brightness chart of the options' BRIGHTNESS ADJUST screen (step_brightness_screen): 8 rows of 7 colour boxes (D_0055B210, each row darker than the ... |
+| `Title_DrawColourGrid` | Draws the brightness chart of the options' BRIGHTNESS ADJUST screen (step_brightness_screen): 8 rows of 7 colour boxes (gColourGridColours, each row darker ... |
 | `draw_select_pictures` | Draws n of the select screen's pictures (elements), starting at e, skipping hidden ones |
 | `Title_HideArrowsAndHighlights` | Hides the character wheel's two arrows and the eight characters' highlights, and stops their pulsing |
 | `go_to_scenario_step` | Goes to the select screen's scenario step (state 8), at its start |
@@ -231,7 +231,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `draw_character_step` | Draws the character step: the wheel, the chosen character's big picture and profile (five lines of text), the cursor's shine, and the costume name (or the ... |
 | `run_partner_step` | Select step 10 (File 1): asks whether the player wants partners |
 | `go_to_difficulty_step` | Goes to the select screen's difficulty step (state 11), at its start |
-| `run_difficulty_step` | Select step 11 (File 1): the player chooses the difficulty: EASY and NORMAL at first, HARD and VERY HARD once unlocked (bits 4 and 8 of the byte at 0x301D83, ... |
+| `run_difficulty_step` | Select step 11 (File 1): the player chooses the difficulty: EASY and NORMAL at first, HARD and VERY HARD once unlocked (bits 4 and 8 of ... |
 | `SelectOpen` | Moves n of the select screen's boxes on by one frame: a box opening (anim 1) grows by a fifth, a box closing (anim 2) shrinks by a fifth, each between 0 and 1 |
 | `draw_partner_step` | Draws the partner step: the player's character, the boxes (opening and closing, a fifth a frame), and while the player chooses, the cursor on Yes or No with ... |
 | `draw_difficulty_step` |  |

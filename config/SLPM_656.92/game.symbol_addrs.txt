@@ -316,7 +316,7 @@ Char_Heal = 0x006340E0; // type:func guess
 nudge_actor_by_surface_offset = 0x0063E970; // type:func guess
 Item_LoadRoomFile = 0x00565E60; // type:func guess
 // src: BEHAVIOUR Plays the sounds, footsteps and attacks that go with each motion of enemy type 41 as its listed frames pass. Variant 1 has sounds of its own and no footsteps.
-Enemy41_PlayMotionEvents = 0x005B4070; // type:func
+Enemy41_PlayMotionEventsF2 = 0x005B4070; // type:func
 MotionEvents_00697BA0 = 0x00697BA0; // type:func guess
 Item_ReloadRoom = 0x00565A20; // type:func guess
 // src: BEHAVIOUR Runs the extra step that some scenarios have: the actor event record in Desperate Times, and a helper in the three elimination scenarios.
@@ -641,8 +641,8 @@ Crow_AttackSetUp = 0x005B79C0; // type:func guess
 Crow_AttackStep1 = 0x005B80E0; // type:func
 // src: BEHAVIOUR File 1's Crow_StartAction: saves the old pair, starts act/step, timers
 Crow_StartActionF2 = 0x005B9AF0; // type:func
-// src: BEHAVIOUR slot 5 of the enter-step table D_0074E790; File 1 Crow_EnterStepD; sets action 1 step 0xD
-Crow_EnterStepD = 0x005BA600; // type:func
+// src: BEHAVIOUR slot 5 of the enter-step table D_0074E790; File 1 Crow_StartSlideToSavedPose; sets action 1 step 0xD
+Crow_StartSlideToSavedPose = 0x005BA600; // type:func
 // src: BEHAVIOUR slot 55 of the enter-step table D_0074E790 (type 55 is the tentacle tip); sets action 1 step 7
 TentacleTip_EnterStep7 = 0x005BD6A0; // type:func
 // src: BEHAVIOUR slot 32 of D_0074E790; sets action 1 step 0x12; type 32 is not identified
@@ -1042,9 +1042,9 @@ Zombie_PlayMotionEvents = 0x00664A90; // type:func
 // src: BEHAVIOUR called by Zombie_PlayMotionEvents on set frames: Shot_Create when the zombie's variant is 0x1F or 0x20
 Zombie_FireVariantShotAtFrame = 0x00666F60; // type:func
 // src: BEHAVIOUR motion events of enemy kind 2 (dog): table D_00718320[ENEMY_DOG]
-Dog_PlayMotionEvents = 0x00625620; // type:func
+Dog_PlayMotionEventsF2 = 0x00625620; // type:func
 // src: BEHAVIOUR motion events of enemy kind 0 (licker): table D_00718320[ENEMY_LICKER]
-Licker_PlayMotionEvents = 0x00625FE0; // type:func
+Licker_PlayMotionEventsF2 = 0x00625FE0; // type:func
 // src: BEHAVIOUR motion events of enemy kind 13: table D_00718320[13]
 Enemy13_PlayMotionEvents = 0x005DAAA0; // type:func
 // src: BEHAVIOUR motion events of enemy kind 35: table D_00718320[35]
@@ -1182,8 +1182,8 @@ Enemy_PickBestPlayer = 0x00612410; // type:func
 Zone_Trigger = 0x005AE270; // type:func
 // src: BEHAVIOUR the same code as File 1's get_collision_header_two_bits (the door lock bits of a collision header), at File 2's addresses
 get_collision_header_two_bits = 0x005F3370; // type:func
-// src: BEHAVIOUR the same code as Crow_SetMotion (0x005B9FC0), a second copy that only the actor in player_37_f2.c and player_9_f2.c calls (twin porter: shape 1.00)
-Crow_SetMotionCopyF2 = 0x006F7500; // type:func
+// src: BEHAVIOUR starts a motion for File 2 enemies of many types (crow, the enemy steps in player_9_f2.c, player_28_f2.c, player_34_f2.c, fall_fade_wait_f2.c), only when a different one plays, with a blend picked by action
+Enemy_SetMotion = 0x006F7500; // type:func
 // src: BEHAVIOUR (submain) File 2: adds the finished game's time, tallies, bests and finds to the system save's results block
 Results_AddToSystemSave = 0x0034F0B0; // type:func guess
 // src: BEHAVIOUR takes step - 1 off the slot's count (blind reading round 2)
@@ -1364,7 +1364,7 @@ Enemy_Revive = 0x006582F0; // type:func
 Boss_ChooseNextAction = 0x00658F80; // type:func
 // src: BEHAVIOUR When the room is ours to run and the timer at 0xD28 is spent, notes which of the three z positions the enemy i (blind reading round 4)
 Boss_PickLineAttack = 0x0065AC00; // type:func
-// src: BEHAVIOUR The same steps as func_006562A0 over 20 frames, starting motion 7 through func_006F7500 (blind reading round 4)
+// src: BEHAVIOUR The same steps as func_006562A0 over 20 frames, starting motion 7 through Enemy_SetMotion (blind reading round 4)
 Enemy_SlideToSavedPos20B = 0x006F4B70; // type:func
 // src: BEHAVIOUR Action handler of a fall: plays motions 0x11, 0x14 and 0x17 in turn and then goes to action 4, step 1 when its (blind reading round 4)
 Enemy_ThreePartMotion = 0x006F6060; // type:func

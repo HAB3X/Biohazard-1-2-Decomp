@@ -738,7 +738,7 @@ u8 Thanatos_CanKeepTarget(ActorF2 *a) {
    0x6C.
    File 2 only. */
 s32 func_006C21E0(ActorF2 *a) {
-    if (a->unkBEC <= 300.0f) {
+    if (a->targetDist <= 300.0f) {
         return 0;
     }
     if (a->unk1F2 == 0xC8) {
@@ -771,17 +771,17 @@ s32 filter_kind_by_distance(ActorF2 *a, s32 kind) {
     }
     switch ((u8)kind) {
     case 1:
-        if (a->unkBEC <= 300.0f) {
+        if (a->targetDist <= 300.0f) {
             return 1;
         }
         break;
     case 2:
-        if (a->unkBEC <= 150.0f) {
+        if (a->targetDist <= 150.0f) {
             return 2;
         }
         break;
     case 3:
-        if (a->unkBEC <= 200.0f) {
+        if (a->targetDist <= 200.0f) {
             return 3;
         }
         break;
@@ -891,11 +891,14 @@ s32 Enemy_IsInBusyAction(Thing *t) {
     return 0;
 }
 
-/* Motion events of things of kind 0x2B (D_00718320): the sounds and attacks of each motion as its listed frames pass;
-   variants other than 0 (0xBD2) use MotionActor_PlayFrameSounds.
-   File 2 only. */
-void MotionEvents_006C5480(MotionActor *t, f32 speed) {
-    if (t->unkBD2 != 0) {
+/* Thanatos's animation events (type 43): the sounds and attacks tied to frames of each animation. A Thanatos of
+   another variant (unkBD2 not 0) uses MotionActor_PlayFrameSounds instead. The table D_00718320 lists it for its type.
+   In: t, Thanatos; speed, how fast its animation plays. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
+void Thanatos_PlayMotionEvents(MotionActor *t, f32 speed) {
+    if (t->def != 0) {
         MotionActor_PlayFrameSounds(t, speed);
         return;
     }
@@ -903,8 +906,8 @@ void MotionEvents_006C5480(MotionActor *t, f32 speed) {
     case 0x65:
         switch (t->unk8) {
         case 9:
-            set_flag_or_sound_on_frame_crossing(0x14, t, 0, 0x87, speed);
-            set_flag_or_sound_on_frame_crossing(0x16, t, 2, 0, speed);
+            Enemy_SetAttackAtFrame(0x14, t, 0, 0x87, speed);
+            Enemy_SetAttackAtFrame(0x16, t, 2, 0, speed);
             Enemy_PlayVariedSoundAtFrame(0x16, t, 7, 0, speed);
             break;
         }
@@ -924,14 +927,14 @@ void MotionEvents_006C5480(MotionActor *t, f32 speed) {
     case 0xCB:
         switch (t->unk8) {
         case 9:
-            set_flag_or_sound_on_frame_crossing(0x14, t, 0, 0x87, speed);
+            Enemy_SetAttackAtFrame(0x14, t, 0, 0x87, speed);
             Enemy_PlayVariedSoundAtFrame(0x16, t, 7, 0, speed);
             break;
         case 8:
-            set_flag_or_sound_on_frame_crossing(0x14, t, 0, 0x87, speed);
+            Enemy_SetAttackAtFrame(0x14, t, 0, 0x87, speed);
             /* falls through: the default arm runs as well */
         default:
-            set_flag_or_sound_on_frame_crossing(0x14, t, 0, 0x6E, speed);
+            Enemy_SetAttackAtFrame(0x14, t, 0, 0x6E, speed);
             Enemy_PlayVariedSoundAtFrame(0x16, t, 7, 0, speed);
             break;
         }
@@ -940,27 +943,27 @@ void MotionEvents_006C5480(MotionActor *t, f32 speed) {
         break;
     case 0x12C:
         Enemy_PlayVariedSoundAtFrame(4, t, 0x33, 1, speed);
-        set_flag_or_sound_on_frame_crossing(0x20, t, 0, 0x6C, speed);
+        Enemy_SetAttackAtFrame(0x20, t, 0, 0x6C, speed);
         Enemy_PlayVariedSoundAtFrame(0x22, t, 7, 0, speed);
         break;
     case 0x12D:
         Enemy_PlayVariedSoundAtFrame(4, t, 0x33, 1, speed);
         Enemy_PlayVariedSoundAtFrame(0x9A, t, 8, 0, speed);
-        set_flag_or_sound_on_frame_crossing(0xA0, t, 0, 0x79, speed);
+        Enemy_SetAttackAtFrame(0xA0, t, 0, 0x79, speed);
         break;
     case 0x136:
         Enemy_PlayVariedSoundAtFrame(0x24, t, 3, 0, speed);
         break;
     case 0x137:
-        set_flag_or_sound_on_frame_crossing(0, t, 2, 0, speed);
+        Enemy_SetAttackAtFrame(0, t, 2, 0, speed);
         Enemy_PlayVariedSoundAtFrame(0, t, 0, 1, speed);
         break;
     case 0x138:
-        set_flag_or_sound_on_frame_crossing(0, t, 0, 0x89, speed);
+        Enemy_SetAttackAtFrame(0, t, 0, 0x89, speed);
         break;
     case 0x139:
         Enemy_PlayVariedSoundAtFrame(4, t, 0x33, 1, speed);
-        set_flag_or_sound_on_frame_crossing(0x18, t, 0, 0x82, speed);
+        Enemy_SetAttackAtFrame(0x18, t, 0, 0x82, speed);
         Enemy_PlayVariedSoundAtFrame(0x1E, t, 7, 0, speed);
         break;
     case 0x190:
@@ -1089,7 +1092,7 @@ void Enemy_StepTurnAround(Thing *t) {
    func_006C21E0, but on the exact frame, so all five are reached.
    File 2 only. */
 s32 func_006D2B30(ActorF2 *a) {
-    if (a->unkBEC <= 300.0f) {
+    if (a->targetDist <= 300.0f) {
         return 0;
     }
     if (a->unk1F2 == 0xC8) {

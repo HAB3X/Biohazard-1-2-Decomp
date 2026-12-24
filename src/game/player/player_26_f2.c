@@ -655,9 +655,13 @@ s8 func_005DA960(u8 a, u8 b) {
     return -1;
 }
 
-/* Motion events of things of kind 0x14: the sounds of each motion as its listed frames pass.
-   File 2 only. */
-void dispatch_actor_61c3e0_motion_primary_track_sound_crossings_candidate(MotionActor *t, f32 speed) {
+/* The Regis Licker's animation events (type 20): the sounds tied to frames of each animation. The table D_00718320
+   lists it for its type.
+   In: t, the Regis Licker; speed, how fast its animation plays. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
+void RegisLicker_PlayMotionEvents(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x64:
         Enemy_PlaySoundAtFrame(0x32, t, 8, 2, speed);
@@ -1311,11 +1315,11 @@ void func_0065B730(MotionActor *t, f32 speed) {
     case 0xC8:
         Enemy_PlayVariedSoundAtFrame(0xA, t, 0x33, 1, speed);
         Enemy_PlaySoundAtFrame(0x36, t, 0xA, 0, speed);
-        set_flag_or_sound_on_frame_crossing(0x2C, t, 0, 0x1D, speed);
-        set_flag_or_sound_on_frame_crossing(0x56, t, 2, 0, speed);
+        Enemy_SetAttackAtFrame(0x2C, t, 0, 0x1D, speed);
+        Enemy_SetAttackAtFrame(0x56, t, 2, 0, speed);
         Enemy_PlaySoundAtFrame(0x64, t, 9, 0, speed);
-        set_flag_or_sound_on_frame_crossing(0x6A, t, 0, 0x1E, speed);
-        set_flag_or_sound_on_frame_crossing(0x8A, t, 2, 0, speed);
+        Enemy_SetAttackAtFrame(0x6A, t, 0, 0x1E, speed);
+        Enemy_SetAttackAtFrame(0x8A, t, 2, 0, speed);
         break;
     case 0xC9:
         Enemy_PlayVariedSoundAtFrame(0xA, t, 0x33, 0, speed);
@@ -1326,12 +1330,12 @@ void func_0065B730(MotionActor *t, f32 speed) {
         Enemy_PlaySoundAtFrame(0xB4, t, 0xA, 0, speed);
         Enemy_PlayEitherSoundAtFrame(0xDA, t, 0, 0xF, 1, speed);
         Enemy_PlayEitherSoundAtFrame(0x116, t, 0, 0xF, 1, speed);
-        set_flag_or_sound_on_frame_crossing(0x2A, t, 0, 0x1D, speed);
-        set_flag_or_sound_on_frame_crossing(0x48, t, 2, 0, speed);
-        set_flag_or_sound_on_frame_crossing(0x68, t, 0, 0x1E, speed);
-        set_flag_or_sound_on_frame_crossing(0x80, t, 2, 0, speed);
-        set_flag_or_sound_on_frame_crossing(0xB2, t, 0, 0x1D, speed);
-        set_flag_or_sound_on_frame_crossing(0xCC, t, 2, 0, speed);
+        Enemy_SetAttackAtFrame(0x2A, t, 0, 0x1D, speed);
+        Enemy_SetAttackAtFrame(0x48, t, 2, 0, speed);
+        Enemy_SetAttackAtFrame(0x68, t, 0, 0x1E, speed);
+        Enemy_SetAttackAtFrame(0x80, t, 2, 0, speed);
+        Enemy_SetAttackAtFrame(0xB2, t, 0, 0x1D, speed);
+        Enemy_SetAttackAtFrame(0xCC, t, 2, 0, speed);
         break;
     case 0x12C:
     case 0x12D:
@@ -1456,7 +1460,7 @@ void func_0065BE00(MotionActor *t, f32 speed) {
         break;
     case 0x106:
         Actor_VariantSoundAtFrame(0x18, t, 0xE, 0, speed);
-        set_flag_or_sound_on_frame_crossing(0x32, t, 0, 0x22, speed);
+        Enemy_SetAttackAtFrame(0x32, t, 0, 0x22, speed);
         break;
     case 0x109:
         Actor_VariantSoundAtFrame(4, t, 2, 0, speed);
@@ -1618,10 +1622,13 @@ s32 func_00663960(s32 a, s32 b) {
     return 0;
 }
 
-/* Motion events of things of kind 0x13: the sounds, attacks and hit effects of each motion as its listed frames
-   pass.
-   File 2 only. */
-void dispatch_motion66_68_6e_6f_c8_c9_ca_d2_d3_d4_crossing_events_candidate(MotionActor *t, f32 speed) {
+/* The Queen Leech's animation events (type 19): the sounds, attacks and hit effects tied to frames of each animation.
+   The table D_00718320 lists it for its type.
+   In: t, the Queen Leech; speed, how fast its animation plays. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
+void QueenLeech_PlayMotionEvents(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x66:
         if (t->unk9 == 6) {
@@ -1649,18 +1656,18 @@ void dispatch_motion66_68_6e_6f_c8_c9_ca_d2_d3_d4_crossing_events_candidate(Moti
         Enemy_SpawnFloorEffectAtFrame(0x42, (Enemy *)t, 4, 0, 0x10, speed);
         Enemy_SpawnFloorEffectAtFrame(0x48, (Enemy *)t, 4, 0, 0x10, speed);
         Enemy_SpawnFloorEffectAtFrame(0x4E, (Enemy *)t, 4, 0, 0x10, speed);
-        set_flag_or_sound_on_frame_crossing(0x44, t, 0, 0x46, speed);
+        Enemy_SetAttackAtFrame(0x44, t, 0, 0x46, speed);
         Enemy_PlayVariedSoundAtFrame(0x72, t, 0, 1, speed);
         Enemy_PlayVariedSoundAtFrame(0x86, t, 0, 1, speed);
         Enemy_PlayVariedSoundAtFrame(0xAC, t, 0, 1, speed);
         break;
     case 0xC9:
-        set_flag_or_sound_on_frame_crossing(0x12, t, 0, 0x8A, speed);
+        Enemy_SetAttackAtFrame(0x12, t, 0, 0x8A, speed);
         Enemy_PlayVariedSoundAtFrame(0x14, t, 0, 1, speed);
         Enemy_SpawnFloorEffectAtFrame(0x14, (Enemy *)t, 1, 0, 0x11, speed);
         Enemy_PlaySoundAtFrame(0x1E, t, 2, 0, speed);
         Enemy_PlayVariedSoundAtFrame(0x54, t, 0, 1, speed);
-        set_flag_or_sound_on_frame_crossing(0x4A, t, 0, 0x47, speed);
+        Enemy_SetAttackAtFrame(0x4A, t, 0, 0x47, speed);
         break;
     case 0xCA:
         Enemy_PlaySoundAtFrame(0x32, t, 5, 0, speed);

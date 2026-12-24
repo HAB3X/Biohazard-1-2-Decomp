@@ -21,7 +21,7 @@ SpriteBox gTitleSprites[14] = {
 };
 
 /* Alternate picture for title item 4. */
-SpriteBox D_00568A88 __attribute__((aligned(4))) = { 252, 300, 136, 20, 0xFFFFFFFF, 256, 456, 392, 476 };
+SpriteBox gCollectionChoiceSpriteA __attribute__((aligned(4))) = { 252, 300, 136, 20, 0xFFFFFFFF, 256, 456, 392, 476 };
 
 /* Alternate picture for title item 5. */
-SpriteBox D_00568A9C __attribute__((aligned(4))) = { 244, 320, 152, 20, 0xFFFFFFFF, 0, 472, 152, 492 };
+SpriteBox gCollectionChoiceSpriteB __attribute__((aligned(4))) = { 244, 320, 152, 20, 0xFFFFFFFF, 0, 472, 152, 492 };

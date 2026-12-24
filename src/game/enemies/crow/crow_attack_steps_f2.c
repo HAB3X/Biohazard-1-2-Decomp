@@ -281,7 +281,7 @@ void Crow_StartActionF2(Thing *t, s32 act, s32 step) {
 
 /* Puts the crow in step 0xD of action 1.
    File 2 only. */
-void Crow_EnterStepD(ActorF2 *a) {
+void Crow_StartSlideToSavedPose(ActorF2 *a) {
     a->act[0] = 1;
     a->act[1] = 0xD;
     a->act[2] = 0;

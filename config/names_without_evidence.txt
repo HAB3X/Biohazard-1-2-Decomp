@@ -167,7 +167,7 @@ KIT_RSAPublicBERMakeInfo
 KIT_RSAPublicMakeInfo
 MWo3_Init
 MotionEvents_00570310
-MotionEvents_006C5480
+Thanatos_PlayMotionEvents
 PKCSRSAFinal
 PKCSRSAInit
 PKCSRSAQuery

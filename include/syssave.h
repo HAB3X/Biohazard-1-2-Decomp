@@ -48,7 +48,10 @@ typedef struct {
     u32 fresh[5][5];        /* 0x13A8: by kind, a bit per collection entry got and not yet shown */
     u32 got[5][5];          /* 0x140C: by kind, a bit per collection entry got (unlock_collection_entry) */
 } SystemSave;
-#else
+#endif
+
+/* File 1's layout. Every File 1 file reads it as SystemSave; a step File 2 compiles but never runs (title.c's
+   run_character_step) reads it as SystemSaveF1. */
 /* One of a file block's 48 records. */
 typedef struct {
     u16 unk0;               /* 0x00 */
@@ -88,12 +91,17 @@ typedef struct {
 
 typedef struct {
     u32 value;              /* 0x0000: the points records are bought with; each game adds its score */
-    u8 unk4[0x24 - 4];      /* 0x0004: bytes of flag bits (collection_f1.c sets bits of [0x1B] and [0x1F]); a new
-                               game sets [0x18] to 1, [0x1F] |= 3 and [0x1C] to how many names it filled
-                               (init_new_game_state) */
+    u8 costumeBits[8];      /* 0x0004: per character, a bit per extra costume unlocked (bits 0 and 1) */
+    u32 extraCharacters[4]; /* 0x000C: a bit per extra character unlocked (128 bits) */
+    u8 unlockBytes[8];      /* 0x001C: unlock bytes. A new game sets [0] to 1, [7] |= 3 and [4] to how many names
+                               it filled (init_new_game_state). The COLLECTION's extras set bits 1 and 4 of [3] and
+                               bits 4 and 8 of [7]. The title screen reads bit 0 of [3] (the game start sub-menu's
+                               second choice), bit 2 of [3] (the partner question) and bits 4 and 8 of [7] (HARD and
+                               VERY HARD); gSaveUnlockFlags is [3] by its own name. */
     s32 unk24[3][10];       /* 0x0024: per D_00306645, a bit per description (decode_description_name); 3 is not proven
                                */
-    char names[48][24];     /* 0x009C: a new game prints D_002167B0[n] into names[D_00239F58[n]] (init_new_game_state);
+    char names[48][24];     /* 0x009C: a new game prints gScenarioNamesJapanese[n] into names[D_00239F58[n]]
+                               (init_new_game_state);
                                24 bytes each (its stride); 48 is the room up to itemBits, not proven */
     s32 itemBits[5][2];     /* 0x051C: per scenario, a bit per item found (Stats_GetItemsFoundPercent); 0x10 unproven */
     u8 unk544[0x69C - 0x544];
@@ -106,7 +114,9 @@ typedef struct {
     ClearRun runs[8];       /* 0x4154: per character */
     u32 unk41B4;            /* 0x41B4: the record page's money */
     u8 unk41B8[0x4234 - 0x41B8];
-} SystemSave;               /* 0x4234: what a new game clears (init_new_game_state) */
+} SystemSaveF1;             /* 0x4234: what a new game clears (init_new_game_state) */
+#ifndef VERSION_F2
+typedef SystemSaveF1 SystemSave;
 #endif
 
 extern SystemSave gSystemSave;

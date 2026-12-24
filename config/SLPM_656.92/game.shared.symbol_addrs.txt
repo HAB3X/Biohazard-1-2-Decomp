@@ -481,10 +481,10 @@ Enemy_PlayEitherSoundAtFrame = 0x0057D900; // type:func
 Enemy_SpawnFloorEffectAtFrame = 0x0057D9A0; // type:func
 // src: BEHAVIOUR calls Shot_Create at a point of the enemy's space (call sites: motion_change.c) (review-16)
 Enemy_FireShotAtFrame = 0x0057DB70; // type:func
-set_flag_or_sound_on_frame_crossing = 0x0057DC40; // type:func
+Enemy_SetAttackAtFrame = 0x0057DC40; // type:func
 // src: BEHAVIOUR passes the enemy's door model number to the scene function when the motion crosses a frame; call sites: sound.c, sound_f2.c, motion_change.c, include/motionm.h (review-16)
-Enemy_SelectDoorModelAtFrame = 0x0057DCF0; // type:func
-start_bank_sound_unless_action_3_or_4 = 0x0057DD40; // type:func
+Enemy_StartDoorModelAtFrame = 0x0057DCF0; // type:func
+Enemy_PlaySoundUnlessHurtAtFrame = 0x0057DD40; // type:func
 // src: BEHAVIOUR plays a sound at a point when the motion passes a frame (call sites: motion_change.c) (review-16)
 Enemy_PlaySoundAtPointAtFrame = 0x0057DDB0; // type:func
 Enemy_GetPlayerDistance = 0x0057DE40; // type:func
@@ -1384,7 +1384,7 @@ Face_LinkBones = 0x005F6E80; // type:func
 hit_cap_pk = 0x005F6F30; // type:func
 hit_sphr_sphr = 0x005F7010; // type:func
 Coll_SphereCapsule = 0x005F7070; // type:func
-func_005EA8B0 = 0x005F7A10; // type:func
+TentacleTip_PlayMotionEvents = 0x005F7A10; // type:func
 // src: BEHAVIOUR Action 1, step 0. Idles until the wait, counted in loops of the motion, ends, then picks an idle step; goes for a target that comes within 250.
 Licker_IdleStep = 0x005F8910; // type:func
 tick_spin_in_place = 0x005F8E20; // type:func guess
@@ -2647,20 +2647,20 @@ QueenLeech_StepJointSwing = 0x006A3500; // type:func guess
 QueenLeech_HasSavedPlace = 0x006A37F0; // type:func guess
 // src: BEHAVIOUR Action 5. Glides to its saved position and heading in 20 frames while it plays motion 5 or 6, then goes back to its saved action.
 QueenLeech_GlideToSavedSpotStep = 0x006A3820; // type:func
-dispatch_motion66_68_6e_6f_c8_c9_ca_d2_d3_d4_crossing_events_candidate = 0x006A39E0; // type:func
+QueenLeech_PlayMotionEvents = 0x006A39E0; // type:func
 Npc_AdvanceScriptPhase = 0x006A44A0; // type:func
 f2_func_006A4680 = 0x006A4680; // type:func
 idle_then_advance_script_phase = 0x006A4790; // type:func
 f2_func_006A48F0 = 0x006A48F0; // type:func
 f2_func_006A4C70 = 0x006A4C70; // type:func
-// src: BEHAVIOUR runs one of two functions by the parity of the action then builds the displacement (set_route_start.c)
-Enemy_RunActionByParity = 0x006A4EB0; // type:func
-initialize_actor_parity_idle_motion64 = 0x006A4F60; // type:func guess
-dispatch_idle_wander_secondary = 0x006A5060; // type:func guess
+// src: BEHAVIOUR runs one of two functions by the parity of the action then builds the displacement (rat_update.c)
+Rat_Update = 0x006A4EB0; // type:func
+Rat_SetUp = 0x006A4F60; // type:func guess
+Rat_RunMoveAction = 0x006A5060; // type:func guess
 // src: BEHAVIOUR wanders in motion 0x66 for a random time, changing its turning speed at random and turning sharply at walls
-Actor_WanderRandomly = 0x006A51D0; // type:func
+Rat_Wander = 0x006A51D0; // type:func
 Actor_KeepMotion = 0x006A53F0; // type:func
-Sound_PlayMotion66 = 0x006A5440; // type:func
+Rat_PlayMotionEvents = 0x006A5440; // type:func
 reset_steps_and_set_action_one = 0x006A55B0; // type:func
 admit_actor_6c_command_sequence = 0x006A56E0; // type:func guess
 // src: BEHAVIOUR idles in motion 0 and starts an approach when a target appears
@@ -4392,7 +4392,8 @@ Zombie_ReachGrabStart = 0x0067AC70; // type:func
 Zombie_SwipeStart = 0x0067C100; // type:func guess
 // src: BEHAVIOUR function: Starts a two-second delay while the zombie is out of play at a door. (C name func_00674D70; table 23AE1C[1]; src/both_games/game/enemies/zombie/zombie.c:898)
 Zombie_DoorDelayStart = 0x00683780; // type:func
-func_00691C40 = 0x006A5080; // type:func
+// src: BEHAVIOUR step 0 of the rat's action 1 (D_0023B018 row 2, run for enemy type 4): random idle motions 0x64/0x65, then step 1
+Rat_IdleStep = 0x006A5080; // type:func
 // src: BEHAVIOUR function: The giant bee rises, turns to its target and darts at it to strike. (C name func_00695660; table 23B04C[1]; src/file1_only/game/enemies/giant_bee/giant_bee_4.c:25)
 GiantBee_DartAttackStep = 0x006A7DD0; // type:func
 // src: BEHAVIOUR function: Shows the giant bee again high up and sets it flying back down. (C name func_00697380; table 23B068[0]; src/both_games/game/enemies/giant_bee/giant_bee.c:554)
@@ -4810,7 +4811,7 @@ update_swinging_turn = 0x005E4060; // type:func guess
 AlphaHunter_WaitForEventFlag = 0x005EE180; // type:func
 // src: BEHAVIOUR casts a segment ahead at a yaw offset and reports a wall hit
 AlphaHunter_ProbeForWall = 0x005F1120; // type:func
-dispatch_actor_61c3e0_motion_primary_track_sound_crossings_candidate = 0x005F7DC0; // type:func guess
+RegisLicker_PlayMotionEvents = 0x005F7DC0; // type:func guess
 // src: BEHAVIOUR Action 1, step 2. Idles for a number of motion cycles, starting a random look around every one to two seconds; goes for a target when one comes near, else picks another idle when the cycles are over.
 Licker_LookAroundStep = 0x005F8BF0; // type:func
 // src: BEHAVIOUR Action 1, step 13 (File 2: step 10). Crouches (motion 4, or 5 on the ceiling; blended in after motion 0x21) until its wait ends, then picks the next action.
@@ -4864,7 +4865,7 @@ MotionEvents_Set2 = 0x005BFF20; // type:func
 // src: BEHAVIOUR plays one sound after a delay while sampling parts (effect_drifting_fragment_and_fade_f1.c, effect_update_with_sound_f2.c)
 Effect_UpdateWithSound = 0x00628AD0; // type:func
 test_sphere_overlap = 0x006CCD60; // type:func
-MotionEvents_006C5480 = 0x006D5AB0; // type:func
+Thanatos_PlayMotionEvents = 0x006D5AB0; // type:func
 draw_options_screen = 0x006C8510; // type:func guess
 // src: BEHAVIOUR called from the menu state machine for page 4, the options screen drawn by draw_options_screen
 update_options_screen = 0x006C9870; // type:func guess

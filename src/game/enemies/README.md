@@ -13,7 +13,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [alpha_hunter/](alpha_hunter) | Alpha hunter, MA-124 (type 22) | 124 |
 | [caterpillar/](caterpillar) | Giant caterpillar (type 10) | 81 |
 | [cocoon/](cocoon) | Moth cocoon holding a victim (type 38) | 9 |
-| [common/](common) | What enemies share: distances, picking a target, getting up again | 61 |
+| [common/](common) | What enemies share: distances, picking a target, getting up again | 60 |
 | [common_update/](common_update) | Turning, timers and which machine runs an enemy online | 128 |
 | [crow/](crow) | Crow (type 5) | 90 |
 | [crowd/](crowd) | Flat zombies that fill out crowds (type 17) | 3 |
@@ -28,6 +28,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [neptune_shark/](neptune_shark) | Mutant shark Neptune (type 26) | 22 |
 | [placement/](placement) | Placing the room's enemies, and running them every frame | 22 |
 | [queen_leech/](queen_leech) | Queen leech (type 19) | 42 |
+| [rat/](rat) | Rat (type 4) | 4 |
 | [regis_licker/](regis_licker) | Regis Licker (type 20) | 42 |
 | [rusted_rods/](rusted_rods) | Cluster of rusted steel rods (type 56) | 14 |
 | [scissortail/](scissortail) | Scissortail (type 36) | 88 |
