@@ -1525,21 +1525,15 @@ void open_shadow_packet(void) {
     PutGsReg(0x70000, 0x47);            /* TEST_1 */
 }
 
-#ifdef NON_MATCHING /* func_00348880: first draft (ng-rest, from m2c; landed by big-noc): 325 of 326
-   instructions, 289 aligned differences (registers and order throughout) at level 3.
-   2026-12-24 (fb-sub): written again from the original: 326 of 326 (File 2 329 of 329), 61 words differ in each game,
-   registers in the first two blocks only (the last two blocks are the original's). What changed: alpha is 32 bits
-   wide (the original widens it with no mask); the four rectangle values are read once into locals (four lh in the
-   original, x0 and y0 before the first vertex, x1 and y1 before the second); TEX0 is the GS field layout with the
-   block number as u64 (no sign extension) and the constant fields left for the compiler to fold; the last vertex
-   says `w / 2` again (the original works out 0x800 - w / 2 a second time; with `half` it is shared); ZBUF's block
-   number is u64; File 2 tests the buffer first, through gOptions as open_shadow_packet does.
-   Left: the original loads x0 and y0 AFTER w is halved. Written that way x0 never gets a2 (best 97 words over
-   1,500 random declaration orders and climbs from the best); with the two loads before `half = w / 2` (this text)
-   x0 is in a2 and y0 in t2 as in the original, but the two loads stand before the halving's branch. */
 /* Lays the frame's shadow buffer over the picture: draws two grey sprites over the shadow area (one blend each way),
    then draws the shadow buffer (the texture at gOptionsVramBlock) as a sprite over the frame buffer on screen, blended
    by alpha, with dithering in 16-bit modes; then puts the Z buffer and the depth test back.
+   match: alpha is 32 bits wide (the original widens it with no mask). The buffer's width in blocks is a 64-bit
+   local used by FRAME and TEX0 (written `(u64)(w / 64)` in both, the compiler gives FRAME's value and the packet
+   address other registers). The rectangle's left edge is read straight from D_0023BCEC both times and its top is
+   kept in y0 from inside the first vertex's sum, whose y term comes first: as two locals read before the sum,
+   the loads come before the halving or take other registers. The last vertex says `w / 2` again (with `half` the
+   compiler shares `0x800 - half` with the first vertex; the original works it out twice).
    Both games. */
 void func_00348880(u32 alpha) {
     s32 w;
@@ -1550,9 +1544,9 @@ void func_00348880(u32 alpha) {
     u32 fbp;
     u64 xy0;
     s32 y0;
-    s32 x0;
     s32 y1;
     s32 x1;
+    s64 tbw;
 
 #ifdef VERSION_F2
     if (((u16 *)&gOptions)[0x66 / 2] == 0) {
@@ -1572,10 +1566,9 @@ void func_00348880(u32 alpha) {
     PutGsReg(1, 0x46);                  /* COLCLAMP */
     PutGsReg(0x68 | ((u64)0x80 << 32), 0x42);   /* ALPHA_1 */
     PutGsReg(0x404040, 1);              /* RGBAQ */
-    x0 = D_0023BCEC;
-    y0 = D_0023BCE8;
     half = w / 2;
-    xy0 = ((0x800 - half + x0) * 16) | ((u64)((y0 + 0x720) * 16) << 16) | ((u64)0x80000000 << 32);
+    xy0 = ((u64)(((y0 = D_0023BCE8) + 0x720) * 16) << 16) | ((0x800 - half + D_0023BCEC) * 16)
+          | ((u64)0x80000000 << 32);
     PutGsReg(xy0, 4);                   /* XYZF2 */
     x1 = D_0023BCE4;
     y1 = D_0023BCE0;
@@ -1590,10 +1583,11 @@ void func_00348880(u32 alpha) {
     } else {
         fbp = flPs2State.fbp[1];
     }
-    PutGsReg((fbp >> 5) | ((u64)(w / 64) << 16) | ((u64)psm << 24), 0x4C);     /* FRAME_1 */
+    tbw = w / 64;
+    PutGsReg((fbp >> 5) | (tbw << 16) | ((u64)psm << 24), 0x4C);     /* FRAME_1 */
     PutGsReg(0x156, 0);                 /* PRIM: a textured, blended sprite */
     /* TEX0_1 */
-    PutGsReg((u64)gOptionsVramBlock[0] | ((u64)(w / 64) << 14) | ((u64)10 << 20) | ((u64)tw << 26) | ((u64)9 << 30)
+    PutGsReg((u64)gOptionsVramBlock[0] | (tbw << 14) | ((u64)10 << 20) | ((u64)tw << 26) | ((u64)9 << 30)
              | ((u64)1 << 34) | ((u64)1 << 35), 6);
     PutGsReg(0, 0x14);                  /* TEX1_1 */
     PutGsReg(0, 0x3F);                  /* TEXFLUSH */
@@ -1601,7 +1595,7 @@ void func_00348880(u32 alpha) {
         PutGsReg(1, 0x45);              /* DTHE */
     }
     PutGsReg(0x62 | ((u64)alpha << 32), 0x42);  /* ALPHA_1 */
-    PutGsReg((x0 * 16 + 8) | ((u64)(y0 * 16 + 8) << 16), 3); /* UV */
+    PutGsReg((D_0023BCEC * 16 + 8) | ((u64)(y0 * 16 + 8) << 16), 3); /* UV */
     PutGsReg(xy0, 4);
     PutGsReg((x1 * 16 + 8) | ((u64)(y1 * 16 + 8) << 16), 3);
     PutGsReg(((0x800 - w / 2 + x1) * 16 + 8) | ((u64)((y1 + 0x720) * 16 + 8) << 16) | ((u64)0x80000000 << 32), 4);
@@ -1611,7 +1605,6 @@ void func_00348880(u32 alpha) {
     PutGsReg((u64)(flPs2State.zbp >> 5) | 0x30000000, 0x4E);    /* ZBUF_1 */
     PutGsReg(0x7000F, 0x47);            /* TEST_1 */
 }
-#endif
 
 /* One of a model's 19 drop shadow parts: its bone, and its strips of 13 points in the model's table. */
 typedef struct {
@@ -1767,41 +1760,20 @@ s32 draw_drop_shadow(DrawObjFull *o) {
     return 1;
 }
 
-#ifdef NON_MATCHING /* First draft (ng-rest, from m2c): 575 of 581 instructions, 83 aligned differences
-   at optimisation level 4 (129 at 3). Left: the cull flag D_0023BCD8 is read again after its store in the original;
-   the far value and the screen tests (`>= 0x10000` through $at) sit in other registers. D_0035D150 holds the
-   24 points in view space here. 2026-12-24 (nm-4): the screen tests as `> 0xFFFF`: 77 in both games; v declared
-   before far (a pair swap): 42; all four screen tests as `> 0xFFFF`: 36.
-   2026-12-24 (fb-demo): 575 -> 581 of 581 instructions, 28 words left. (1) The blend flag is declared an array
-   (D_0023BCD8[4], used as [0]): the compiler then reads it again after its store, as the original does at both sites
-   (a plain u8 is forwarded; a struct member or a cast gives the same reads). Its size is a guess: only the first
-   byte is used. (2) The last screen test is two ifs (`< 0` and `> 0xFFFF` each with its own return): the original
-   branches round the first return there, and only there. Left, registers only: the addresses of v[1][0], v[2][0],
-   v[2][1] sit in t5, t2, t1 (here t1, t5, t2), and at the strips' test the flag and the new value sit in a2 and v0
-   (here v0 and a3). No gain: the PRIM write before the facing test (one instruction long), the four operand orders
-   of the facing products, 150 declaration orders (27 aligned at best).
-   2026-12-24 (fb-sub): 28 -> 15 words. The strips' facing sum is worked out into a local before the PRIM write and
-   compared inside the test (`d = ...; PutGsReg(0x44, 0); if (flag != (back = d < 0))`): the flag and the new value
-   then sit in a2 and v0 as in the original. Left: only the three address registers (15 words, both games).
-   What sets them (tests in scratch/fb-sub/sv*.py): the compiler gives the eight element addresses their registers
-   from the LAST facing sum in the function (the caps loop's; the strips' one changes nothing), in the reverse of the
-   order it first loads them, and it evaluates the right operand first: `A * B - C * D` loads x2, y1, y0, y2, x1,
-   so x1 gets t1, y2 t2, y0 t3, y1 t4, x2 t5. The original has y2 t1, x2 t2, y0 t3, y1 t4, x1 t5: a load order
-   x1, y1, y0, x2, y2, which no single expression with these two products gives (it would have to read
-   `(y0 - y2) .. (x0 - x2) .. (y0 - y1) .. (x0 - x1)` from left to right). Locals for the four differences in any
-   order are put back into the one expression (same code). An inline function with six number parameters moves y0
-   last (20 or 25 words for all 720 parameter orders); a local for v[0][1] does the same (25). Not found: what the
-   original had there. */
 #include "shadow_volume.h"
 
 #pragma push
-/* match: level 4 is this draft's closest (83 aligned differences; 129 at level 3). */
 #pragma optimization_level 4
 /* Draws the shadow volume of one strip of 13 points (four on the bottom ring, four on the top ring, four side
    normals, the centre): picks the silhouette from the sides that face the light, drops each of its points onto the
    floor with the shadow matrix, and returns 0 (drawing nothing) when a point is behind the camera or off the screen.
    Else it sends the volume's sides as triangle strips and the caps as triangles, switching the blend between the
    front and back faces, and returns 1.
+   match: built at optimization level 4 (the file is at level 3). The blend flag is an array (only [0] is used; the
+   size is a guess): the compiler then reads it again after its store, as the original does. The first edge of the
+   facing test (dx, dy) is in two locals that both loops use; written inside the sum, or in locals of one loop
+   only, the compiler gives three of the points' addresses other registers. The strips' sum is worked out before
+   the PRIM write and compared inside the test. The last screen test is two ifs.
    Both games. */
 s32 func_00347D60(ShadowPoint *p) {
     s32 i;
@@ -1814,6 +1786,8 @@ s32 func_00347D60(ShadowPoint *p) {
     s8 k;
     u8 back;
     s32 d;
+    s32 dx;
+    s32 dy;
 
     far = -2;
     for (i = 0; i < 4; i++) {
@@ -1897,7 +1871,9 @@ s32 func_00347D60(ShadowPoint *p) {
         v[3][1] = D_0035CCD0[i + 1][1];
         v[3][2] = D_0035CCD0[i + 1][2];
         v[3][3] = D_0035CCD0[i + 1][3];
-        d = (v[0][0] - v[1][0]) * (v[0][1] - v[2][1]) - (v[0][1] - v[1][1]) * (v[0][0] - v[2][0]);
+        dx = v[0][0] - v[1][0];
+        dy = v[0][1] - v[1][1];
+        d = dx * (v[0][1] - v[2][1]) - dy * (v[0][0] - v[2][0]);
         PutGsReg(0x44, 0);                  /* PRIM: triangle strip */
         if (D_0023BCD8[0] != (back = d < 0)) {
             D_0023BCD8[0] = back;
@@ -1922,7 +1898,9 @@ s32 func_00347D60(ShadowPoint *p) {
             v[k][1] = D_0035CFD0[*caps][1];
             v[k][2] = D_0035CFD0[*caps++][2];
         }
-        back = (v[0][0] - v[1][0]) * (v[0][1] - v[2][1]) - (v[0][1] - v[1][1]) * (v[0][0] - v[2][0]) < 0;
+        dx = v[0][0] - v[1][0];
+        dy = v[0][1] - v[1][1];
+        back = dx * (v[0][1] - v[2][1]) - dy * (v[0][0] - v[2][0]) < 0;
         if (D_0023BCD8[0] != back) {
             D_0023BCD8[0] = back;
             if (D_0023BCD8[0] != 0) {
@@ -1940,7 +1918,6 @@ s32 func_00347D60(ShadowPoint *p) {
     return 1;
 }
 #pragma pop
-#endif
 
 /* The renderer's defaults for models.
    Both games. */

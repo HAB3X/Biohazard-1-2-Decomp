@@ -176,8 +176,10 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `Shadow_DrawQueued` | Once a frame: draws the queued drop shadows into a packet of their own and queues it |
 | `PutGsReg` | Writes one GS register (A+D data, then its number) at the end of the packet |
 | `open_shadow_packet` | Opens the shadow packet (its two tags are filled by SEND_EFFECT_PACKET): draws into the buffer at gOptionsVramBlock and clears it with a full screen sprite |
+| `func_00348880` | Lays the frame's shadow buffer over the picture: draws two grey sprites over the shadow area (one blend each way), then draws the shadow buffer (the texture at ... |
 | `compute_shadow_normals` | The drop shadow's normals: at each of a strip's first four points, the normal of the face from it to the point 4 on and the next of the four, stored 8 points on |
 | `draw_drop_shadow` | Draws o's drop shadow from its model's parts; always 1 |
+| `func_00347D60` | Draws the shadow volume of one strip of 13 points (four on the bottom ring, four on the top ring, four side normals, the centre): picks the silhouette from the ... |
 | `set_model_render_defaults` | The renderer's defaults for models |
 | `draw_online_players_and_shadows` | Draws the shadows of the players, NPCs and enemies, sends the shadow packet, then draws the online players |
 | `draw_character_and_held_item` | Draws a character (its own draw function), then what it holds |
@@ -198,8 +200,6 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `draw_own_model_object` | Draws an object that has its own model (type 10): sorted (by its third block's place, or its own) when a shown part has a render block |
 | `draw_object_model` | Draws an object's own model with its skin matrices, the parts with a render block environment mapped |
 | `draw_object_model_cb` | A drawing callback's wrapper for draw_object_model |
-
-Drafts that do not match the game yet: `func_00348880`, `func_00347D60`.
 
 ### [ingame_f2.c](ingame_f2.c)
 

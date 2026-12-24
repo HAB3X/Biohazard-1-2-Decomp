@@ -1,6 +1,6 @@
 # File 1: functions that are left
 
-374 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+369 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -420,15 +420,6 @@ Spoken lines and when they are said.
 | `SlotTask_TurnSlotMatrix` | `game` 00684600 | 201 | [draft](../../src/game/talk/speech/speech_5_f1.c#L192) | 11 words differ, all registers: the key pointer and the loop count have each other's saved register (s0 and s1) |
 | `Speech_Update` | `game` 00687420 | 405 | [draft](../../src/game/talk/speech/speech.c#L1021) | Plays speech s on channel ch (0 ours, 1 the other's): fades in each line of its text, shows it letter by letter (some letters garbled when the speaker's unkDB8 is set), holds it, fades it out, and ... |
 
-## Engine: drawing
-
-Setting up the screen and sending things to be drawn, the in-game scene among them.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `func_00348880` | `submain` 00348880 | 326 | [draft](../../src/engine/drawing/ingame.c#L1544) | Lays the frame's shadow buffer over the picture: draws two grey sprites over the shadow area (one blend each way), then draws the shadow buffer (the texture at gOptionsVramBlock) as a sprite over the ... |
-| `func_00347D60` | `submain` 00347D60 | 581 | [draft](../../src/engine/drawing/ingame.c#L1806) | Draws the shadow volume of one strip of 13 points (four on the bottom ring, four on the top ring, four side normals, the centre): picks the silhouette from the sides that face the light, drops each ... |
-
 ## Engine: models and animation
 
 3D models and how they move.
@@ -437,14 +428,6 @@ Setting up the screen and sending things to be drawn, the in-game scene among th
 |---|---|---|---|---|
 | `load_door_skeleton_matrices` | `main` 001D5DE0 | 203 | [draft](../../src/engine/models_and_animation/motionload.c#L650) | The room's door models: per skeleton root its first bone, scale number, position and matrices |
 
-## Engine: movies
-
-Playing the movies (CRI Sofdec).
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `build_movie_sprite_packet` | `submain` 003490F0 | 174 | [draft](../../src/engine/movies/movie.c#L302) | The sprite packet: the picture at (x, y), w x h on screen |
-
 ## Engine: starting up
 
 Starting the game, the options and running each frame.
@@ -452,14 +435,6 @@ Starting the game, the options and running each frame.
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
 | `RoomEnemies_CollectKinds` | `main` 001B1E70 | 308 | [draft](../../src/engine/starting_up/gamework.c#L184) | The enemy kinds (and their models) the room's enemy sets have now, for the two enemy groups: the lists before are kept in prev\*, and D\_0023BD84/5 say the group's table changed |
-
-## Menus: character select
-
-Character select: the lookups behind the select screen and the record pages.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `func_0034D9C0` | `submain` 0034D9C0 | 385 | [draft](../../src/menus/character_select/scores_stats_and_restore.c#L1024) | Fills the got list (D\_0035D370) at the end of a game from the system save: the descriptions seen in whole groups, which characters and record slots have results in each scenario, the items found, the ... |
 
 ## Menus: inventory map and files
 
@@ -496,14 +471,6 @@ The inventory screen, the item box, the map, the file reader and item messages.
 | `func_006B0A40` | `game` 006B0A40 | 1,157 | [file_list_page.c](../../src/menus/inventory_map_and_files/file_list_page.c) | Called by func\_006B1D00. Calls run\_item\_action\_handler, clear\_item\_message, move\_bounded\_byte\_cursor |
 | `func_006B1D00` | `game` 006B1D00 | 1,213 | [files_and_map.c](../../src/menus/inventory_map_and_files/files_and_map.c) | Called by update\_item\_page. Calls ItemSlot\_GetInfo, fill\_item\_cell\_text, end\_item\_selection |
 | `func_006B72D0` | `game` 006B72D0 | 1,255 | [file_reader_page_f1.c](../../src/menus/inventory_map_and_files/file_reader_page_f1.c) | Called by draw\_menu\_page. Calls send\_item\_icon\_packets, project\_integer\_world\_xz, project\_player\_to\_map\_view |
-
-## Menus: title screen
-
-The title screen, the menus before a game, the demos.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `start_character_wheel_turn` | `demo` 00545350 | 119 | [draft](../../src/menus/title_screen/title.c#L3863) | Starts a turn of the character wheel (sub 0: to the right) |
 
 ## Online: game session, keeping players in step
 

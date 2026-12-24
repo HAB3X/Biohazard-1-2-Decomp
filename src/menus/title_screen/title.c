@@ -3844,17 +3844,6 @@ void reset_character_wheel(TitleWork *w, SelectWork *s) {
 }
 #pragma pop
 
-#ifdef NON_MATCHING   /* right length, 64 words, registers only (the original has i in t1 and `to` in t6; here a2
-                         and t2), and its element index is (i + 9) from elems[128] (0x2D74), which the compiler
-                         folds to i + 137 here.
-   ng-rest (23 Dec): File 2's matched twin's shape (no `from` local, its declaration order, `to > last`): 75;
-   the element as &(&elems[128])[i + 9], &elems[128] + (i + 9), a byte offset, or a pointer stepped by i + 9: 65 or
-   worse. 2026-12-24 (nm-4): 55 with ctx set before cfx (stmtclimb.py), 46 with i declared first (a pair-swap
-   climb); rename and merge searches, comparison spellings: no gain.
-   2026-12-24 (fb-demo): the original stores in the twins' order (the from-place, the to-place, then the zero) and
-   works the element out as (i + 9) * 0x48 + s + 0x2D74; here every spelling folds it to (i + 0x89) * 0x48 + 0x974 or
-   hoists s + 0x2D74 (twelve forms). With the twins' store order 72 by position (other registers throughout); 150
-   declaration orders 65 at best. */
 /* match: level 4, as File 2's func_0055B3B0 and NETWK's init_char_carousel (the same code). */
 #pragma push
 #pragma optimization_level 4
@@ -3864,11 +3853,9 @@ void start_character_wheel_turn(TitleWork *w, SelectWork *s) {
     s32 i;
     s32 last = 7;
     s32 n;
-    s32 from;
     s32 to;
-    f32 d;
     UiElem *e;
-    f32 right = 0x28A;
+    f32 d;
 
     if (s->extraCount != 0) {
         last = 8;
@@ -3878,25 +3865,25 @@ void start_character_wheel_turn(TitleWork *w, SelectWork *s) {
     }
     for (i = 0; i < n; i++) {
         if (s->sub == 0) {
-            from = s->wheel[i];
-            to = from + 1;
+            to = s->wheel[i] + 1;
             if (last < to) {
                 to = 0;
             }
         } else {
-            from = s->wheel[i];
-            to = from - 1;
+            to = s->wheel[i] - 1;
             if (to < 0) {
                 to = last;
             }
         }
-        s->cangle[i] = 0;
+        s->cfx[i] = gCharWheelPlaces[s->wheel[i]][0];
         s->ctx[i] = gCharWheelPlaces[to][0];
-        s->cfx[i] = gCharWheelPlaces[from][0];
-        e = &s->elems[128 + (i + 9)];
+        s->cangle[i] = 0;
+        /* match: the wheel's pictures are counted from elems[128], entry i at 9: `i + 9` stays a sum of its own
+           (elems[128 + (i + 9)] folds to i + 137: two words differ) */
+        e = &s->elems[128] + (i + 9);
         if (s->sub == 0) {
             if (s->wheel[i] == last) {
-                d = (right + e->w - s->cfx[i]) + (s->ctx[i] + e->w);
+                d = (650.0f + e->w - s->cfx[i]) + (s->ctx[i] + e->w);
                 s->unk7 = 1;
             } else {
                 d = s->ctx[i] - s->cfx[i];
@@ -3904,7 +3891,7 @@ void start_character_wheel_turn(TitleWork *w, SelectWork *s) {
             s->cdx[i] = 2.0f * (d / 8.0f);
         } else {
             if (s->wheel[i] == 0) {
-                d = s->cfx[i] + ((right - s->ctx[i]) + e->w);
+                d = s->cfx[i] + ((650.0f - s->ctx[i]) + e->w);
                 s->unk7 = 1;
             } else {
                 d = s->cfx[i] - s->ctx[i];
@@ -3917,7 +3904,7 @@ void start_character_wheel_turn(TitleWork *w, SelectWork *s) {
     s->elems[152].visible = 0;
 }
 #pragma pop
-#endif
+
 
 
 /* Draws the character screen (or the item list, sel 6).

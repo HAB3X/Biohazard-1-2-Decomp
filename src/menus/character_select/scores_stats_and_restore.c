@@ -1011,15 +1011,13 @@ f32 Score_GetTimeFactor(u8 mode, u8 k) {
 }
 
 #ifndef VERSION_F2
-#ifdef NON_MATCHING   /* first draft (six-sweep s4, ng-D; landed by big-noc): 385 of 385 instructions; registers in the
-   second loop (i, okGroup, the compiler's i*20) and the third (i, j, anyAll, two address temporaries).
-   2026-12-24 (nm-4): 48 -> 19 aligned by a rename search and a declaration climb: the first loop counts with j, the
-   second with n, the first loop's word (its bits counted by i, the bit number in j; n counts the record slots
-   after it too) and keeps its flag in the first loop's ok, as if the original reused a few locals; 17 with the
-   record block's pointers set after the counts are cleared. */
 /* Fills the got list (D_0035D370) at the end of a game from the system save: the descriptions seen in whole groups,
    which characters and record slots have results in each scenario, the items found, the points held and the
    character played; then adds the documents these show.
+   match: which local does which job sets the registers here. The two group loops count with j and share ok; the
+   second's bit number is written out twice (no local); the records loop counts scenarios with i and slots with j;
+   n (the record slot's place in the list) is used for nothing else; and w, the description's bit number in the
+   first loop, is used again in the records loop to gather every count of a scenario, cut to 16 bits by hand.
    File 1 only. */
 void func_0034D9C0(void) {
     u16 scenariosAny;
@@ -1031,7 +1029,7 @@ void func_0034D9C0(void) {
     u16 anyD;
     u16 full;
     u16 anyB;
-    u16 anyAll;
+    s32 n;
     u16 *q;
     u8 ok;
     u8 all;
@@ -1039,7 +1037,7 @@ void func_0034D9C0(void) {
     SaveRecord *r0;
     SaveRecord *r1;
     s32 j;
-    s32 n;
+    s32 w;              /* a bit number, then a scenario's counts or-ed together */
     u16 any;
     u16 id;
     FoundItemGoal *e;
@@ -1052,8 +1050,8 @@ void func_0034D9C0(void) {
     for (j = 0; j < 11; j++) {
         q = D_00359E90[j];
         ok = 1;
-        for (; (n = *q) != 0xFFFF; q++) {
-            if (!(gSystemSave.unk24[0][(u16)n / 32] & (1 << (n % 32)))) {
+        for (; (w = *q) != 0xFFFF; q++) {
+            if (!(gSystemSave.unk24[0][(u16)w / 32] & (1 << (w % 32)))) {
                 ok = 0;
                 break;
             }
@@ -1061,17 +1059,16 @@ void func_0034D9C0(void) {
         D_0035D370[3 + j] = ok;
     }
     all = 1;
-    for (n = 0; n <= 12; n++) {
+    for (j = 0; j <= 12; j++) {
         ok = 1;
         for (i = 1; i <= 20; i++) {
-            j = i + n * 20 - 1;
-            if (!(gSystemSave.unk24[0][j / 32] & (1 << (j % 32)))) {
+            if (!(gSystemSave.unk24[0][(i + j * 20 - 1) / 32] & (1 << ((i + j * 20 - 1) % 32)))) {
                 ok = 0;
                 all = 0;
                 break;
             }
         }
-        D_0035D370[0xE + n] = ok;
+        D_0035D370[0xE + j] = ok;
     }
     D_0035D370[0x73] = all;
     scenariosAny = scenariosC = scenariosFull = scenariosB = scenariosD = 0;
@@ -1079,7 +1076,7 @@ void func_0034D9C0(void) {
     n = 0;
     for (i = 0; i < 5; i++) {
         r0 = &gSystemSave.file[0].record[i];
-        anyAll = anyC = anyD = full = anyB = 0;
+        w = anyC = anyD = full = anyB = 0;
         r1 = &gSystemSave.file[1].record[i];
         for (j = 0; j < 9; j++) {
             any = r0->count[j][0] | r0->count[j][1] | r0->count[j][2] | r0->count[j][3] | r1->count[j][0] |
@@ -1089,7 +1086,7 @@ void func_0034D9C0(void) {
                 full++;
                 perSlot[j]++;
             }
-            anyAll |= any;
+            w = (u16)(w | any);
             anyC |= r0->count[j][2] | r1->count[j][2];
             anyD |= r0->count[j][3] | r1->count[j][3];
             anyB |= r0->count[j][1] | r1->count[j][1];
@@ -1100,7 +1097,7 @@ void func_0034D9C0(void) {
         if (full >= 8) {
             scenariosFull++;
         }
-        if (anyAll) {
+        if (w) {
             D_0035D370[0x43 + i] = 1;
             scenariosAny++;
         }
@@ -1158,7 +1155,6 @@ void func_0034D9C0(void) {
     }
     add_found_documents_to_save();
 }
-#endif
 #endif
 
 #ifndef VERSION_F2
