@@ -13,7 +13,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Item_CopyRejectionText` | Copies the message that tells why an item cannot be used into a shared buffer (a different one for item 0x3201) and returns it |
-| `Item_GetWeaponKind` | The weapon kind of item slot i (func_00584800's answer as a signed byte) |
+| `Item_GetWeaponKind` | The weapon kind of item slot i (ItemSlot_GetWeapon's answer as a signed byte) |
 | `Char_GetHeldWeaponKind` | The weapon kind of the item in o's hand (0 none) |
 | `Char_TakeOutItem` | Takes item slot out of o's slots (Char_GetItemPlace: its place, bit 0x80 the extra ones); 1 if it wasn't there |
 | `Char_LetGoOfItem` | o lets go of item slot (out of its hand too); 1 if it didn't have it |
@@ -22,7 +22,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_GetItemRoom` | Room left in the character's four slots (an item with flag 0x20000 takes two) |
 | `Char_ExtraRoomForItem` | Room for item (slot) in character 6's extra four, or character 7's three for each of the items 0x12C-0x12E |
 | `ItemMenu_LoadActions` | Copies the 8 bytes that o's current item slot's kind (its info's unk10) has in D_006D8AB0 to D_00389748; 0 when the item has none |
-| `ItemMenu_RunSelected` | Runs o's current effect (unkC84's entry D_00389740[0]) through its handler in D_006D8B30 and tells the others when o's unkD92 got set; 1 when there is no effect |
+| `ItemMenu_RunSelected` | Runs o's current effect (unkC84's entry gItemCursor[0]) through its handler in D_006D8B30 and tells the others when o's unkD92 got set; 1 when there is no ... |
 | `func_005C2370` | Returns 1 |
 | `ItemAction_ShowText` | Shows the text of the item in slot p[0] for 120 frames; 1 |
 | `Item_UseAtSpotWithServer` | Uses \*item at a spot with the server's say: puts the item in hand away, starts action 1 sub-action 0x24 and sends the use; then waits for button 0x10 (online, ... |

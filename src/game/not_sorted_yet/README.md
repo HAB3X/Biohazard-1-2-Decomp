@@ -111,7 +111,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_ChooseNoActionInStepDA` | Step 0xDA of action 1 never chooses a new action: it always returns 0 |
 | `Char_EndSlot7Job` | Ends the character's kind-1 job in slot 7 |
 | `Char_KillAndDropItems` | Kills a character: puts it down (action 4), makes it drop what it holds and tells the other players |
-| `Char_ForwardSetModel` | Passes the character and a model number straight on to the function that sets the model |
+| `Char_ForwardSetModel` | Runs the step of a character that is hit (Char_StepStruckF2); the number is not used |
 | `func_005A39E0` | Runs one helper in two steps of a character: action 1 step 0xBA and action 4 step 9 |
 | `Char_CancelHitReactionOnEasy` | Makes a hit harmless when the character holds the charm, or when the difficulty is the lowest and a game option is off |
 | `advance_four_tracks_then_blend` | Moves the four motion tracks of an actor on by one step, blends them by the weight given and, for a character, notes whether its motion has passed its marked ... |
@@ -231,7 +231,7 @@ Drafts that do not match the game yet: `Char_FindEnemyInView`.
 | `Coll_FindNearestTriHit` | Finds the nearest two-sided triangle hit along from..to in list, writing hit, normal, and kind |
 | `Char_StepDirectionalPose` | Evaluates all four directional pose track combinations and blends primary and secondary nodes |
 
-Drafts that do not match the game yet: `Grid_ConstrainMove`, `Npc_WayStand`, `Char_GetStrideFrame`, `Zone_Trigger`.
+Drafts that do not match the game yet: `Npc_WayStand`, `Char_GetStrideFrame`, `Zone_Trigger`.
 
 ### [collision_proxies_f2.c](collision_proxies_f2.c)
 
@@ -879,7 +879,7 @@ Drafts that do not match the game yet: `Char_StepReadyWeapon`, `Shot_FlyStraight
 | `Zone_IsNearCamera` | Tells whether a position is nearer to the camera than the distance a table gives for the range (measured from 100 units above the point for ranges over 0); ... |
 | `Camera_IsPointInRangeLongReach` | The same test as Zone_IsNearCamera with a longer reach for some characters: range 3 counts as 4 when `alive` is 0 |
 | `Zone_ResetPool` | Clears the pool of 128 zones and lists each one as free |
-| `f2_func_0059F8D0` | Only passes on to func_0059D490 |
+| `f2_func_0059F8D0` | Only passes on to Char_StepStruckF2 |
 | `Char_RemoveFromPlayA` | Takes a character out of play: hides it, sets its flags, empties its health and stops it; for a player it announces that it left the room, and this machine's ... |
 | `Char_RemoveFromPlayB` | The same as Char_RemoveFromPlayA (the second of three identical copies) |
 | `Char_RemoveFromPlayQuietly` | Takes a character with no health left out of play: hides it, flags it dead and, for a player, announces that it left the room |
@@ -966,7 +966,7 @@ Drafts that do not match the game yet: `Char_StepReadyWeapon`, `Shot_FlyStraight
 | `Job_PlaySoundWhenFlagSet` | A job that waits for event flag 15 (bit 0x8000 of word 0), plays sound 56 once and ends |
 | `Job_WalkPlayerOutOfRoom` | Job: walks our player out of this room |
 
-Drafts that do not match the game yet: `Job_WatchRoomCounterWithBurstsA`, `Job_WatchRoomCounterWithBurstsB`, `Zone_StartInteractionForCharacter`, `Job_MoveRoomLift`.
+Drafts that do not match the game yet: `Job_WatchRoomCounterWithBurstsA`, `Job_WatchRoomCounterWithBurstsB`, `Job_MoveRoomLift`.
 
 ### [pose_launch_arc_f1.c](pose_launch_arc_f1.c)
 
@@ -1045,6 +1045,24 @@ Drafts that do not match the game yet: `Job_AskThenSwapCameras`, `Job_AskYesNoSe
 Drafts that do not match the game yet: `Job_AskThreeChoicesThenReply`.
 
 ### [room_model_lift.c](room_model_lift.c)
+
+### [room_puzzle_jobs_f1.c](room_puzzle_jobs_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Job_RunThreePieces` | The puzzle of the three pieces: shows each piece in its place once its event flag is set, or sets that flag and shows it when a player has just put it there |
+
+Drafts that do not match the game yet: `Job_RunDialPuzzle`.
+
+### [room_puzzle_jobs_f2.c](room_puzzle_jobs_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Job_RunCountdownPuzzle` | Runs a room's counting puzzle: a digit shows how many are left, and when none are, a sound plays, the round's event flag goes up (0x2D, then 0x2E) and its ... |
 
 ### [room_switches_and_routes.c](room_switches_and_routes.c)
 
@@ -1182,7 +1200,7 @@ Drafts that do not match the game yet: `SoundSource_BoxContainsPoint`.
 | `Zone_PlaceActorAtSide` | @bug: called elsewhere with a pointer argument while taking u8 side here |
 | `Zone_CheckLiftFloor` | Checks whether actor has reached the matching type-6 lift floor zone (upper 0 or 1) and returns 0..3 |
 
-Drafts that do not match the game yet: `Zone_LoadRoomZones`, `create_type84_proxy`, `Zone_SetFlagOnEntry`, `Zone_ShowMessageOnEntry`, `Zone_StepDoor`.
+Drafts that do not match the game yet: `Zone_LoadRoomZones`, `create_type84_proxy`, `Zone_SetFlagOnEntry`, `Zone_ShowMessageOnEntry`.
 
 ### [variant_e_motion_chain_f1.c](variant_e_motion_chain_f1.c)
 
@@ -1219,8 +1237,6 @@ Drafts that do not match the game yet: `Zone_LoadRoomZones`, `create_type84_prox
 | `DigitCode` | The two-byte character code step places after the pair's first one |
 | `CodeEntry_WriteCellsWithLetters` | Fills the four cells of the code line: the selected one in the highlight style, each with the glyph code of its digit (digits from 10 up use the second table) |
 | `Job_GiveEventToPlayer` | A job that decides which player an event belongs to and sets the event and player flags for that player; then, if another player is still in the game in room ... |
-
-Drafts that do not match the game yet: `Zone_OnDoorTouched`.
 
 ### [zone_proxy_and_fixed_pose.c](zone_proxy_and_fixed_pose.c)
 

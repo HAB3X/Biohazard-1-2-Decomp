@@ -9,7 +9,7 @@
 
 void PointToPoint(f32 *out, const f32 *a, const f32 *b);
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
-f32 Angle_Cos16(u16 a);
+f32 Angle_Cos16(s16 a);
 s32 Grid_IsAtPushSide(Character *o, u8 item);
 
 #ifdef VERSION_F1

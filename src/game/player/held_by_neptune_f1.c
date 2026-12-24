@@ -1,0 +1,178 @@
+// cc: mwcps2-3.0b38-030307 -O4 -str readonly
+/* FILE 1 ONLY | game > player > held_by_neptune_f1.c */
+/* A character in the jaws of Neptune, the shark (action 5, step 3). */
+
+#include "grabbed.h"
+#include "held_by_neptune_f1.h"
+#include "enums/actor_type.h"
+
+/* Action 5, step 3: the shark has the character: it is turned round to face it, dragged along (the shark follows the
+   character's motion) and bitten until the shark lets go or it dies.
+   File 1 only. */
+void Char_HeldByNeptune(DrawObjFull *o) {
+    Enemy *by = NULL;
+    u8 step = o->act[2];
+
+    o->moveFlags |= 0xC;
+    o->noHitTimer = 0xFF;
+    if (Char_TakeMotionChange(o)) {
+        stand_again(o, 10.0f);
+        return;
+    }
+    if (o->act[2] != 0) {
+        by = &gEnemyPool[gEnemySets[o->grabPartner].obj];
+        if (by == NULL) {
+            o->act[2] = 0xFF;
+        }
+        if (o->type == ACTOR_TYPE_PLAYER) {
+            if (by->targetIndex != o->kind) {
+                o->act[2] = 0xFF;
+            }
+        }
+        if (!Enemy_HasActionTwoFlag(by) || o->grabSignal == GRAB_ENEMY_HURT) {
+            switch (o->act[2]) {
+            case 0:
+            case 1:
+                o->act[2] = 0xFF;
+                break;
+            case 3:
+            case 4:
+                if (o->grabSignal != GRAB_KILL) {
+                    Char_KnockDown(o);
+                    return;
+                }
+                break;
+            }
+        }
+    }
+    if (o->act[2] != step) {
+        Char_SendUpdate(o, 1);
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        o->motionKind = 0xB0;
+        o->unk_D10 = 1;
+        Char_SaveStart(o);
+        o->grabTimer = 0;
+        o->grabSignal = 0;
+        o->unkB9D[2] = 0;
+        o->timer1 = gOptions.halfRate ? 5 : 10;
+        o->unk_C4E = (s16)((u16)(by->rot[1] + 0x8000) - (u16)o->rot[1]) / o->timer1;
+        by = (Enemy *)Char_Get(o->hitterType, o->hitterIndex);
+        if (by == NULL) {
+            stand_again(o, 10.0f);
+            return;
+        }
+        o->unkB24 = (DrawObjFull *)by;
+        o->grabPartner = by->set;
+        by->grabHeld = 1;
+        by->grabAnswer = GRAB_CAUGHT;
+        by->foundIndex = o->kind;
+        by->found = o;
+        by->grabKind = 4;
+        by->carryMove[0] = 0.0f;
+        by->carryMove[1] = 0.0f;
+        by->carryMove[2] = 0.0f;
+        o->timer2 = gOptions.halfRate ? 8 : 16;
+        o->rootMove[0] = 0.0f;
+        o->rootMove[1] = 0.0f;
+        o->rootMove[2] = 0.0f;
+        break;
+    case 1:
+        if (o->timer2-- == 0) {
+            o->act[2]++;
+            o->rot[1] = by->rot[1] + 0x8000;
+            or_primary_motion_track_flags_82(o);
+            Char_StartMotionRef(o, 0.0f, 10.0f, &gHeldByNeptuneMotions[(u8)o->motionGroup * 5]);
+        } else if (o->timer1 != 0) {
+            o->timer1--;
+            o->rot[1] += o->unk_C4E;
+            if (o->timer1 == 0) {
+                o->rot[1] = by->rot[1] + 0x8000;
+            }
+        }
+        break;
+    case 2:
+        Actor_AdvanceMotionTracks(o, 1.0f);
+        if (o->grabSignal == GRAB_READY || (o->motionTracks[0].event & 0x40)) {
+            o->grabSignal = 0;
+            o->act[2]++;
+            o->timer0 = 0;
+            or_primary_motion_track_flags_82(o);
+            Char_StartMotionRef(o, 0.0f, 10.0f, &gHeldByNeptuneMotions[(u8)o->motionGroup * 5 + 1]);
+            Actor_SetTrackRestartMarks(o);
+        }
+        break;
+    case 3:
+        if (Actor_AdvanceMotionTracks(o, 1.0f) == 2) {
+            Char_TakeHitByKind(o, 0x12);
+            o->act[2]++;
+        }
+        break;
+    case 4:
+        if (Actor_AdvanceMotionTracks(o, 1.0f) == 2) {
+            Char_TakeHitByKind(o, 0x13);
+        }
+        if (o->hp < 2) {
+            o->act[2] = 9;
+        } else if (o->grabSignal == GRAB_KILL) {
+            o->grabSignal = 0;
+            o->act[2]++;
+        }
+        break;
+    case 5:
+        o->act[2]++;
+        by->grabAnswer = GRAB_ESCAPED;
+        or_primary_motion_track_flags_82(o);
+        Char_StartMotionRef(o, 0.0f, -8.0f, &gHeldByNeptuneMotions[(u8)o->motionGroup * 5 + 3]);
+        break;
+    case 6:
+        if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
+            o->act[2] = 0xFF;
+        }
+        break;
+    case 7:
+        o->act[2]++;
+        or_primary_motion_track_flags_82(o);
+        Char_StartMotionRef(o, 0.0f, -8.0f, &gHeldByNeptuneMotions[(u8)o->motionGroup * 5 + 4]);
+        by->grabAnswer = GRAB_KICKED_OFF;
+        break;
+    case 8:
+        if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
+            o->act[2] = 0xFF;
+        }
+        break;
+    case 9:
+        o->act[2]++;
+        o->hp = 0;
+        by->grabAnswer = GRAB_ESCAPED;
+        or_primary_motion_track_flags_82(o);
+        Char_StartMotionRef(o, 0.0f, 10.0f, &gHeldByNeptuneMotions[(u8)o->motionGroup * 5 + 2]);
+        break;
+    case 10:
+        if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
+            o->status &= ~0x40000;
+            if (o->type == ACTOR_TYPE_NPC) {
+                Char_DropHeldItems(o, 0);
+                o->motionKind = 0xA0;
+                o->act[0] = 4;
+                o->act[1] = 0;
+                o->act[2] = 10;
+                o->act[3] = 0;
+                Char_SaveStart(o);
+                Char_SendUpdate(o, 1);
+            } else {
+                Char_PickEndAction(o, 10);
+            }
+        }
+        break;
+    case 0xFF:
+        o->noHitTimer = gOptions.halfRate ? 30 : 60;
+        stand_again(o, 10.0f);
+        return;
+    }
+    if (by != NULL) {
+        *(Vec3 *)by->carryMove = *(Vec3 *)o->lastMove;
+    }
+}

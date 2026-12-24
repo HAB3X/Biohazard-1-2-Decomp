@@ -19,7 +19,7 @@ void Zombie_PlayMotionEvents(Thing *t, f32 speed);
 void GiantBee_PlayMotionEvents(Thing *t, f32 speed);
 void Sound_PlayMotionCrossings(Thing *t, f32 speed);
 void AlphaHunter_PlayMotionEvents(Thing *t, f32 speed);
-void func_005E8620(Thing *t, f32 speed);
+void GammaHunter_PlayMotionEvents(Thing *t, f32 speed);
 void Neptune_PlayMotionEvents(Thing *t, f32 speed);
 void Leechman_PlayMotionEvents(Thing *t, f32 speed);
 void dispatch_actor_67ce70_primary_motion_sound_variant_and_collision_crossings_candidate(Thing *t, f32 speed);

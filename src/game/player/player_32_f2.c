@@ -37,7 +37,7 @@ void func_00562600(ActorF2 *a);
 void func_0056A380(ActorF2 *a);
 void func_0058D640(Thing *t);
 void Enemy_RollStepTimer(Actor *a);
-void Licker_BuildMatrixAndMoveB(Actor6c *a);
+void Scissortail_BuildMatrixAndMove(Actor6c *a);
 void *Npc_FindInUseByModel(s32 n, s32 a);
 void Char_SaveStart(ActorF2 *a);
 void Char_SendUpdate(ActorF2 *a, s32 kind);
@@ -77,15 +77,15 @@ static inline s32 RelocKey(ActorD *a) {
 
 /* Advances an item use: uses the item when the motion's event frame is crossed and moves on to the next action once
    the motion has played out and the stack is used up or the local player lets go. */
-void func_00648FB0(DrawObjFull *o, ItemSlot *it, s8 nextAct);
+void Char_LoadWhileHeld(DrawObjFull *o, ItemSlot *it, u8 nextAct);
 
 /* Advances an item use: uses the item when the motion's event frame is crossed and moves on to the next action once
    the motion has played out and the stack is used up or the local player lets go. */
-void func_006490D0(DrawObjFull *o, ItemSlot *it, s8 nextAct);
+void Char_LoadWhileHeldB(DrawObjFull *o, ItemSlot *it, u8 nextAct);
 
 /* Advances an item use: uses the item when the motion's event frame is crossed and moves on to the next action once
    the motion has played out and the stack is used up or the local player lets go. */
-void func_006491F0(DrawObjFull *o, ItemSlot *it, s8 nextAct);
+void Char_LoadWhileHeldC(DrawObjFull *o, ItemSlot *it, u8 nextAct);
 
 extern void (*D_0074EC50[])(Thing *t);
 
@@ -361,7 +361,7 @@ void func_00630E60(Actor6c *a) {
         a->pos80[2] = a->pos[2];
     }
     Quat_AlignToAxis((f32 *)a->unkD30, (f32 *)a->unkD18, a->unkBBB);
-    Licker_BuildMatrixAndMoveB(a);
+    Scissortail_BuildMatrixAndMove(a);
 }
 
 /* Puts the actor in action 1, step 0xC.
@@ -488,7 +488,7 @@ void interpolate_position_smooth(f32 *out, f32 *from, f32 *to, f32 x, f32 y) {
 
 /* The same movement with another Hermite curve (start slope 0, end slope 3).
    File 2 only. */
-void func_00639CF0(f32 *out, f32 *from, f32 *to, f32 x, f32 y) {
+void Vec3_BlendSpeedingUp(f32 *out, f32 *from, f32 *to, f32 x, f32 y) {
     f32 delta[3];
     f32 t;
     f32 scale;
@@ -556,11 +556,11 @@ void *Actor_FindByNumber(u8 id) {
    actor moves on to the next step if the item is at its maximum count, the use is done or the player lets go of
    the button.
    File 2 only. */
-void func_00648FB0(DrawObjFull *o, ItemSlot *it, s8 nextAct) {
+void Char_LoadWhileHeld(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
     UseMotionView *v = (UseMotionView *)o;
 
     if (Motion_PassesFrame(o, 1, v->eventFrame, 1.0f) != 0) {
-        switch (Char_UseItem(o, 0, it->index, o->items[o->unkC83], 1)) {
+        switch (Char_UseItem(o, 0, it->index, o->items[o->loadPlace], 1)) {
         case 3:
             o->act[3] = 0xFF;
             break;
@@ -583,11 +583,11 @@ void func_00648FB0(DrawObjFull *o, ItemSlot *it, s8 nextAct) {
    actor moves on to the next step if the item is at its maximum count, the use is done or the player lets go of
    the button.
    File 2 only. */
-void func_006490D0(DrawObjFull *o, ItemSlot *it, s8 nextAct) {
+void Char_LoadWhileHeldB(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
     UseMotionView *v = (UseMotionView *)o;
 
     if (Motion_PassesFrame(o, 1, v->eventFrame, 1.0f) != 0) {
-        switch (Char_UseItem(o, 0, it->index, o->items[o->unkC83], 1)) {
+        switch (Char_UseItem(o, 0, it->index, o->items[o->loadPlace], 1)) {
         case 3:
             o->act[3] = 0xFF;
             break;
@@ -610,11 +610,11 @@ void func_006490D0(DrawObjFull *o, ItemSlot *it, s8 nextAct) {
    actor moves on to the next step if the item is at its maximum count, the use is done or the player lets go of
    the button.
    File 2 only. */
-void func_006491F0(DrawObjFull *o, ItemSlot *it, s8 nextAct) {
+void Char_LoadWhileHeldC(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
     UseMotionView *v = (UseMotionView *)o;
 
     if (Motion_PassesFrame(o, 1, v->eventFrame, 1.0f) != 0) {
-        switch (Char_UseItem(o, 0, it->index, o->items[o->unkC83], 1)) {
+        switch (Char_UseItem(o, 0, it->index, o->items[o->loadPlace], 1)) {
         case 3:
             o->act[3] = 0xFF;
             break;

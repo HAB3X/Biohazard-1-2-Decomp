@@ -64,7 +64,7 @@ void start_enemy_set_route(EnemySet *rec, EnemySetRouteWork *place) {
         at = find_signed_byte(rec->room, seq);
         if (at >= 0) {
             build_previous_current_next_route_node((u8 *)rec, seq, at, node);
-            r = Epp_LookUpRespawnPoint(rec->room,
+            r = (RelocRecord *)Epp_LookUpRespawnPoint(rec->room,
                                                                                 gWorldState.roomVariant[rec->room],
                                                                                 rec->params[9]);
             if (r != NULL) {

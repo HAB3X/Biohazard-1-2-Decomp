@@ -118,6 +118,8 @@ Drafts that do not match the game yet: `Npc_WalkRouteToNextRoom`.
 | `Npc_StartStep8AWithoutUp` | Without up held, starts action 1, step 0x8A; returns 1 when it did |
 | `Npc_StartStep8AWithoutUpViaAdapter` | Without up held, starts action 1, step 0x8A; returns 1 when it did |
 
+### [pair_steering.c](pair_steering.c)
+
 ### [player_cancel_for_reaction.c](player_cancel_for_reaction.c)
 
 | Function | What it does |

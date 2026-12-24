@@ -430,8 +430,8 @@ void Zombie_SlideBackToSavedPlace(Thing *t) {
             t->act[1] = t->slideAct[1];
             t->act[2] = t->slideAct[2];
             t->act[3] = t->slideAct[3];
-            *(s16 *)t->unkC = t->unkCC6;
-            t->timer1 = t->unkCC8;
+            *(s16 *)t->unkC = t->slideTimer0;
+            t->timer1 = t->slideTimer1;
         }
         break;
     }
@@ -870,7 +870,7 @@ void Zombie_RespawnAtRoomPoint(Thing *t) {
     t->moveFlags |= 1;
     t->visible = 0;
     if (gEnemySetTimer[t->set] == 0xFF) {
-        r = Epp_LookUpRespawnPoint(t->room, gWorldState.roomVariant[t->room],
+        r = (RelocRecord *)Epp_LookUpRespawnPoint(t->room, gWorldState.roomVariant[t->room],
                                                                                t->params[9]);
         if (r != NULL) {
             gEnemySets[t->set].dead = 0;

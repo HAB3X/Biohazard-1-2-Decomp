@@ -49,11 +49,11 @@ void EvFlag_PutAsOurs(s32 id, s32 on);
 void Job_Clear(CodeJob *j);
 
 extern u8 gRoomCamerasCurrent[];
-extern s16 D_003AEF56[];
+extern s16 gForcedCameraTime[];
 extern struct {
     u8 used;
     u8 unk1[0x197];
-} D_003AEF84[];
+} gRoomCameraUse[];
 
 #define OUR_ACTOR (&gPlayers[gGame.playerNo])
 
@@ -139,8 +139,8 @@ void tick_four_decimal_digit_code_menu(CodeJob *j) {
         n = j->args[3];
         if (n != 0xFF) {
             if (gRoomCamerasCurrent[0] == n) {
-                D_003AEF56[0] = 0;
-                D_003AEF84[gRoomCamerasCurrent[0]].used = 0;
+                gForcedCameraTime[0] = 0;
+                gRoomCameraUse[gRoomCamerasCurrent[0]].used = 0;
             }
         }
         Actor_QueueReaction(OUR_ACTOR, 0);
@@ -227,8 +227,8 @@ void tick_four_alphanumeric_code_menu(CodeJob *j) {
         }
     case 4:
         if (gRoomCamerasCurrent[0] == j->args[3]) {
-            D_003AEF56[0] = 0;
-            D_003AEF84[gRoomCamerasCurrent[0]].used = 0;
+            gForcedCameraTime[0] = 0;
+            gRoomCameraUse[gRoomCamerasCurrent[0]].used = 0;
         }
         Actor_QueueReaction(OUR_ACTOR, 0);
         Job_Clear(j);

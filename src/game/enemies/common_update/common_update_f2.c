@@ -136,9 +136,12 @@ s32 Enemy_FollowPendingTargetF2(ActorD *a) {
     return 1;
 }
 
-/* Tells whether an enemy in action 2 has the flag its type tests. Nothing calls it, so the name is a guess.
+/* Tells whether an enemy in action 2 has the flag its type tests. A character it holds asks (held_by_zombie.c) and
+   gets free without it.
    File 2 only. */
-s32 Enemy_HasActionTwoFlag(ActorD *a) {
+u8 Enemy_HasActionTwoFlag(Enemy *t) {
+    ActorD *a = (ActorD *)t;
+
     if (a->act[0] != 2) {
         return 0;
     }
@@ -628,7 +631,7 @@ ActorF2 *Enemy_ApplyDeathMsg54(EnemySet *set) {
     a->act[1] = 0;
     a->act[2] = 0;
     a->act[3] = 0;
-    a->hitShape = D_0023A7F4[0];
+    a->hitShape = gSharedHitShapes[0];
     a->hp = -1;
     return a;
 }

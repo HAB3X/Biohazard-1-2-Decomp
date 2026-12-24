@@ -48,10 +48,10 @@ s32 update_item_prompt(DrawObjFull *o, s32 mode) {
         } else {
             play_bank_sound_default(8, 0);
         }
-        picked = o->items[D_00389740[0]];
+        picked = o->items[gItemCursor[0]];
         item = picked;
         Item_TakeConfirmed(o, picked);
-        if (item != 0 && item == o->items[D_00389740[0]]) {
+        if (item != 0 && item == o->items[gItemCursor[0]]) {
             clear_answer_and_send_item_message(o, 2, item);
         }
         clear_answer_and_send_item_message(o, 2, o->pickUpItem);

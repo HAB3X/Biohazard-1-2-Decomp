@@ -556,6 +556,23 @@ Drafts that do not match the game yet: `Zombie_SetWait`.
 | `Zombie_LieForAWhile` | Action 1, step 0x24 (lying for a while): runs the function of its current sub-step |
 | `Zombie_StartGrabPull` | Starts the zombie's grab: goes to the next sub-step and sets a one-second timer |
 
+### [zombie_motion_events_f1.c](zombie_motion_events_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Zombie_PlayMotionEvents` | The zombie's frame events: sounds (steps and the like) on frames of its motions; standing in water picks the other set |
+
+### [zombie_motion_events_f2.c](zombie_motion_events_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Zombie_PlayMotionEvents` | Plays the zombie's sounds (steps and the like) on the frames of its motions, and starts its shots there; standing in water picks the other set |
+| `Zombie_FireVariantShotAtFrame` | When the motion passes frame, a zombie of variant 0x1F or 0x20 sends out a shot of item 9 from its model's bone 21 |
+
 ### [zombie_moves_and_grab_f2.c](zombie_moves_and_grab_f2.c)
 
 **File 2 only.**

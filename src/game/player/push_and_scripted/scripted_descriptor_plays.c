@@ -13,7 +13,7 @@
 #include "game_items_inventory_decls.h"
 #include "game_player_push_and_scripted_decls.h"
 #include "scripted_descriptor_plays_decls.h"
-void Char_StartMotionRef(DrawObjFull *o, void *ref, f32 start, f32 blend);
+void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 void Player_StartYawModelTask(DrawObjFull *o, u8 a, s32 b);
 
 /* NOT USED BY FILE 2: its own is in game/player/push_and_scripted/push_and_scripted_f2.c. */
@@ -37,7 +37,7 @@ void play_descriptor_2dd_then_step_74(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006DC198, 0.0f, 20.0f);
+        Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC198);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:
@@ -73,7 +73,7 @@ void play_descriptor_2e1_then_return(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006DC1A0, 0.0f, 20.0f);
+        Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC1A0);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:
@@ -117,7 +117,7 @@ void play_descriptor2e3_turn_half_circle(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006DC1C8, 0.0f, 20.0f);
+        Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC1C8);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:
@@ -127,7 +127,7 @@ void play_descriptor2e3_turn_half_circle(DrawObjFull *o) {
         break;
     case 0xFF:
         o->rot[1] += -0x8000;
-        Char_StartMotionRef(o, D_006DC170, 0.0f, 0.0f);
+        Char_StartMotionRef(o, 0.0f, 0.0f, D_006DC170);
         o->act[0] = 1;
         o->act[1] = 0x74;
         o->act[2] = 0;
@@ -165,7 +165,7 @@ void play_visual37_descriptorf6(DrawObjFull *o) {
         case 1:
             o->act[2]++;
             or_primary_motion_track_flags_82(o);
-            Char_StartMotionRef(o, D_006DC3C0, 0.0f, 10.0f);
+            Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC3C0);
             break;
         case 2:
             if (Actor_AdvanceMotionTracks(o, D_00239DDC) == 1) {
@@ -211,7 +211,7 @@ void play_descriptor_2d6_with_task(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006DC128, 0.0f, 20.0f);
+        Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC128);
         Actor_SetTrackRestartMarks(o);
         Player_StartYawModelTask(o, o->doorModel, 3);
         break;
@@ -258,7 +258,7 @@ void initialize_resource_flag(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006DC138, 0.0f, 0.0f);
+        Char_StartMotionRef(o, 0.0f, 0.0f, D_006DC138);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:

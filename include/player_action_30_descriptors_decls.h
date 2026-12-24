@@ -3,6 +3,7 @@
 #define PLAYER_ACTION_30_DESCRIPTORS_DECLS_H
 
 #include "common.h"
+#include "ver.h"
 
 void Char_ClearStart(DrawObjFull *o);
 s16 Char_GetTurnSpeed(DrawObjFull *o);
@@ -20,10 +21,16 @@ extern s16 gClaimCounts[];
 typedef struct {
     s8 used;
     u8 room;
-    u8 unk2[0x16];
+    u8 unk2[VER(0x16, 0x14)];
     s8 x;
     s8 y;
+#ifdef VERSION_F2
+    u8 unk18[3];
+    u8 unk1B;
+    u8 unk1C[0x40 - 0x1C];
+#else
     u8 unk1A[0x3C - 0x1A];
+#endif
 } PlacedSlot;
 extern PlacedSlot gRoomObjects[32];
 

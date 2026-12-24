@@ -69,6 +69,7 @@ void Actor_QueueTagged(Actor *o) {
     }
 }
 
+/* NOT USED BY FILE 2: its own is not finished yet. */
 #ifdef NON_MATCHING   /* 202 instructions against 209, 170 differ: registers, and where the loop is set up */
 /* The nth enemy in o's view, nearest first, or NULL. It has to be up and about (0xC94 bit 0 clear), within range, at
    most 300 above and 100 below, in sight, and within half of fov of o's heading: by the direction kept in the
@@ -87,10 +88,10 @@ Thing *Char_FindEnemyInView(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range
     i = 0;
     n = 0;
     if (o->type == ACTOR_TYPE_PLAYER) {
-        list = D_003840E0[o->kind];
+        list = gEnemiesNearPlayer[o->kind];
         rel = gPlayerRelations[o->kind];
     } else {
-        list = D_00383D50[o->kind];
+        list = gEnemiesNearNpc[o->kind];
         rel = gNpcRelations[o->kind];
     }
     for (half = fov / 2; list[i] != 0xFF && i < 50; i++) {

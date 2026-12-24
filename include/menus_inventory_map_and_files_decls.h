@@ -16,7 +16,7 @@ extern s32 D_0023BFCC;
 extern u8 *D_0023BFD0;
 extern s32 D_00281DBC[];
 extern s32 D_00360010[];
-extern u8 D_00389740[];
+extern u8 gItemCursor[];
 extern u8 D_00389744[];
 extern u8 D_00389745[];
 extern u8 D_006FE508[];
@@ -29,7 +29,7 @@ extern u8 D_00720890[];
 extern s32 gImagePacketBase[];
 extern s32 D_00720B44[];
 extern u8 gItemSelecting[];
-extern u8 *D_00720B84[];
+extern u8 *gItemCellA[];
 extern s32 D_00723EB4[];
 extern s32 D_00723EB8[];
 extern s32 D_00723EBC[];
@@ -64,7 +64,6 @@ void deactivate_type_four_position_records(void);
 void decode_message_text_range(void *a, u8 *src, s32 from, s32 to);
 void draw_held_item_marker(s32 n);
 void draw_item_message(void);
-void end_item_selection(void);
 void enqueue_file_icon_packet(void);
 s32 find_floor_of_room(u8 room, s16 y);
 s32 find_npc_model_name_index(s32 id);
@@ -114,12 +113,12 @@ s32 Item_TakeConfirmed(DrawObjFull *o,
 void cycle_ui_subpage(void);
 void draw_menu_border(void);
 void func_006AD960(UiScreen *s, u8 player, s32 a);
-void func_006B1D00(void);
-void func_006B38E0(void);
+void ItemMenu_Run(void);
+void Map_RunScreen(void);
 void SuspendScreen_Run(void);
 void hide_virus_meter(void);
 extern s32 D_00281DB4[];    /* 0 when the display draws half the lines */
-extern u8 D_0048C000[];
+extern u8 gItemsCombined[];
 extern u8 D_0048C016[];
 extern UiSprite D_006FEAD0[];
 extern u32 D_006FF640[16]; /* the map's palette */
@@ -147,13 +146,13 @@ extern u8 D_007205E0[];
 extern s32 D_00720B04[];
 extern s32 D_00720B08[];
 extern s32 D_00720B18[];
-extern u8 D_00720B98[];
+extern u8 gItemPagePart[];
 extern u8 D_00720BF0[];
 extern u8 D_00723D28[];
 extern u8 D_00723EE4[];
 extern u8 D_00723F9F[];
-extern s32 gSysDispAdjX;
-extern s32 gSysDispAdjY;
+extern s32 gSysDispAdjX[];
+extern s32 gSysDispAdjY[];
 extern u8 D_00720BC9[];     /* per player: the pose icon */
 extern s8 D_00720BCD[];     /* per player: the health level */
 extern s8 D_00720BD1[];     /* per player: the virus level */
@@ -189,7 +188,7 @@ extern u8 D_0070DE00[];
 extern u8 D_0070DE08[];
 extern u8 D_00720680[];
 extern u8 D_00720770[];
-extern s8 D_00723F98[];
+extern s8 gCellListKind[];
 #endif
 
 #ifdef VERSION_F2
@@ -275,13 +274,13 @@ extern char D_0070DF40[]; /* screen Y offset up */
 #endif
 extern s8 D_00720BA4[];
 f32 Player_GetVirusPercent(void);
-extern s8 D_00723F94[];
+extern s8 gItemModelShown[];
 void Inventory_DrawVirusPercent(void);
 extern void reload_map_if_loaded(void);
 extern u32 flPs2VIF1Control[];
 void draw_menu_backdrop(void);
 extern u8 D_00720910[];
-extern SpritePic D_006FE570[];
+extern SpritePic gMenuIcons[];
 s32 Sprite2D_DrawTexRectScreen();
 
 #ifdef VERSION_F2

@@ -17,7 +17,7 @@ void func_00563A60(Obj250L *e);
 extern u8 D_0071F5AD[];
 extern u8 D_0071F5C7[];
 extern u8 D_0071F5D2[];
-void func_0059D490(void *o, u8 model);
+void Char_StepStruckF2();
 void Effect_UpdateSimple(Obj250L *e);
 void Job_FinishPose(Job *j, void *a);
 extern char D_00751880[];

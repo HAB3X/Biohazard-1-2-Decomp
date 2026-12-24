@@ -185,8 +185,8 @@ void GammaHunter_GlideToSavedSpot(Thing *t) {
             t->act[1] = t->slideAct[1];
             t->act[2] = t->slideAct[2];
             t->act[3] = t->slideAct[3];
-            t->timer0 = t->unkCC6;
-            t->timer1 = t->unkCC8;
+            t->timer0 = t->slideTimer0;
+            t->timer1 = t->slideTimer1;
         }
         break;
     }

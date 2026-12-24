@@ -199,9 +199,9 @@ char D_0070A2B0[48] = "data\\rom\\model\\demo\\r%03d\\obj%02d_%02d_%c_%02d";
 
 char D_00752450[32] = "demo\\Staffroll.adx";
 
-char D_007525C0[24] = "%s %c  %02d:%02d:%02d";
+char gPlayersPageTimeFmt[24] = "%s %c  %02d:%02d:%02d";
 
-char D_007525D8[] = "%d";
+char gPlayersPageNumberFmt[] = "%d";
 
 char D_00752640[16] = "%s    %3d\201\223";
 
@@ -244,10 +244,6 @@ char D_0070B930[32] = "data\\rom\\motion\\face\\hn%02d.mat";
 char D_0070B950[32] = "FACE MOT NUM OVER";
 
 char D_0070B970[64] = "data\\rom\\motion\\face\\r%03d\\lip%02d_%02d_%01d.bin";
-
-char D_00753730[48] = "%08x : Res09 : nboStartMove    PLID %02d %s\n";
-
-char D_00753760[16] = "BOX MASTER";
 
 char D_0070BBD0[] = "NUMBER %d";
 

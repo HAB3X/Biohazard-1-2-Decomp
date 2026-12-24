@@ -11,7 +11,7 @@
 #include "enums/item_id.h"
 #include "ctrl_bits.h"
 #include "enums/actor_type.h"
-s32 func_00581A00(u8 item, DrawObjFull *obj);
+s32 Item_UseOne(u8 item, DrawObjFull *obj);
 
 void combine_char_specific_items(DrawObjFull *obj);
 
@@ -681,7 +681,7 @@ static inline s8 DoneVal(s8 v) {
     return v;
 }
 
-/* Runs func_00581A00 on the item in hand up to n times (2: the item is used up); 1 when it did anything.
+/* Runs Item_UseOne on the item in hand up to n times (2: the item is used up); 1 when it did anything.
    File 2: nothing while flag 0x2000000 is set, and a finished item of kind 0x1C2 is dropped.
    Both games. */
 s8 repeat_item_operation_bounded(DrawObjFull *obj, s32 n) {
@@ -698,7 +698,7 @@ s8 repeat_item_operation_bounded(DrawObjFull *obj, s32 n) {
         return 0;
     }
     for (i = 0; i < n; i++) {
-        r = (s8)func_00581A00(obj->handItem, obj);
+        r = (s8)Item_UseOne(obj->handItem, obj);
         switch (r) {
         case 0:
             break;

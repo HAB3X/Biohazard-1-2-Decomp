@@ -7,7 +7,7 @@
 extern f32 D_00239DD8;
 void Actor_DieVisibleB(DrawObjFull *o);
 void Actor_DieVisible(DrawObjFull *o);
-void func_00596850(void *o);
+void Char_StepStruck(DrawObjFull *o);
 void func_0063C500(DrawObjFull *o, s32 a);
 void Actor_DieHiddenLoud(DrawObjFull *o);
 void Actor_DieHiddenLoudB(DrawObjFull *o);

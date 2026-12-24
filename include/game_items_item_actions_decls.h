@@ -11,7 +11,7 @@ void func_005C3950(void);
 s16 Item_GetWeaponKind(u8 i);
 void ItemPosition_Record(void *unused, s32 slot);
 s32 Char_DropHeldItems(DrawObjFull *o, s32 a);
-s8 Char_UseItem(DrawObjFull *o, u8 mode, u8 item, u8 other, u8 holder);
+s8 Char_UseItem(DrawObjFull *o, u8 mode, u8 item, u8 other, s16 holder);
 void show_local_player_obtained_item_text(s32 item, u8 slot);
 s32 Item_RegroupBankList(s8 index);
 

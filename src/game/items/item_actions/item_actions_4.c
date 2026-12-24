@@ -58,14 +58,14 @@ s8 ItemScreen_UseOnCharacter(s32 slot, DrawObjFull *o, DrawObjFull *p) {
         set_item_message((void *)D_0023BE94, 0x78);
         break;
     case 1:
-        if (D_00389748[D_00389740[1]] != 7) {
+        if (D_00389748[gItemCursor[1]] != 7) {
             D_0023BE94 = (s32)format_selected_item_text();
             D_0023BE90 = 0x78;
             set_item_message((void *)D_0023BE94, 0x78);
         }
         break;
     case 2:
-        if (D_00389748[D_00389740[1]] != 7) {
+        if (D_00389748[gItemCursor[1]] != 7) {
             D_0023BE94 = (s32)format_selected_item_text();
             D_0023BE90 = 0x78;
             set_item_message((void *)D_0023BE94, 0x78);

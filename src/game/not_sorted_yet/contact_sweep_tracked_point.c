@@ -40,7 +40,7 @@ s32 query_grid_a_radius_contact_with_fixed_two_by_two_neighborhood_candidate(f32
         f32 *nrm, u32 mask, s32 b, u32 *flags);
 s32 Grid_FirstTriangleHit(f32 *prev, f32 *cur, f32 *a, f32 *b, s32 c, s32 d,
         u8 *kind);
-extern u8 D_004747C1[];
+extern u8 gDoorOpen[];
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/effects_npc_walk_and_room_cells_f2.c. */
 /* Sweeps the point `ref` (on the actor's skeleton, or its own bone) from where the record last saw it to where it is
@@ -91,7 +91,7 @@ s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
         prev = *(Vec3 *)rec->last;
     }
     *(Vec3 *)rec->last = cur;
-    if (func_0054AB30((f32)(u32)p->radius, rec, &prev.x, &cur.x) == 0) {
+    if (Hit_SweepBall((f32)(u32)p->radius, (HitSweep *)rec, &prev, &cur) == 0) {
         if (rec->flags & 0x10) {
             found = 0;
             if (!(rec->info[22] & 8)) {
@@ -99,7 +99,7 @@ s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
                         &prev.x, &cur.x, rec->hitPos, nrm, 0x24002, 0, &flags) == 1) {
                     *out = ((flags & 0xFFFF0000) >> 16 & 0xF00) >> 8;
                     if (flags & 2) {
-                        if (D_004747C1[*out * 0x60] == 0) {
+                        if (gDoorOpen[*out * 0x60] == 0) {
                             ret = 1;
                         }
                     } else {
@@ -227,7 +227,7 @@ s32 Contact_SweepSegmentWithMargin(SegHit *h, SegOwner *o, SegMarginHolder *d, s
             o->unk188 = 1;
         }
     }
-    if (func_00549EA0((f32)(u32)s->margin, h, &from.x, &to.x, &stop.x) != 0) {
+    if (Hit_SweepLine((f32)(u32)s->margin, (HitSweep *)h, &from, &to, &stop) != 0) {
         h->result = 0;
         r = 0;
         *done = 1;

@@ -33,7 +33,7 @@ void Log_EventRecordWithValues();
 /* Uses up one of a carried item whose type has flag 1, as func_00586CC0 answers. Returns 0 nothing done, 1 done, 2 the
    last one is gone, 3 for func_00586CC0's answer 3; flag 0x40 marks an empty slot.
    File 2 only. */
-s8 apply_owned_resource_quantity_policy(s32 slot, s32 mode) {
+s8 Item_UseOne(s32 slot, s32 mode) {
     s32 tf;
     s16 cnt;
     s32 r = 0;
@@ -124,9 +124,9 @@ s8 Item_UseOnCharacter(s32 slot, DrawObjFull *o) {
 }
 
 /* Uses a healing item's effect on a character (File 2 only): heals (300, or the item's own amount by table; three
-   quarters of it in the mode D_0048C026 bit 3 sets), cures what the item's flags say (status bits in unkBA4) and picks
+   quarters of it in the mode gRuleBits bit 3 sets), cures what the item's flags say (status bits in unkBA4) and picks
    the notification by the effect's bits.
-   match: D_0048C026 must be a named symbol (a plain address literal lets the compiler copy the load's lui into the
+   match: gRuleBits must be a named symbol (a plain address literal lets the compiler copy the load's lui into the
    delay slot of the branch before it).
    File 2 only. */
 s32 Item_ApplyHealing(ItemSlot *it, DrawObjFull *o) {
@@ -153,7 +153,7 @@ s32 Item_ApplyHealing(ItemSlot *it, DrawObjFull *o) {
             } else {
                 amount = D_007183E8[it->itemId];
             }
-            if (D_0048C026[0] & 8) {
+            if (gRuleBits[0] & 8) {
                 amount = 0.75f * amount;
             }
             o->hp += amount;

@@ -44,7 +44,7 @@ extern s16 D_006F5EC0[][4][8];      /* hit points by type, difficulty and index 
 extern s16 D_006F4F40[][4][8];
 extern u8 D_0023AFD0[];
 extern s8 D_0048C01E[];
-void func_00696610(void);
+
 void set_bit_in_719628(s32 n);
 void clear_bit_in_719628(s32 n);
 

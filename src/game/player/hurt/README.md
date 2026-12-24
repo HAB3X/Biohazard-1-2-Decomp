@@ -30,6 +30,13 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 Drafts that do not match the game yet: `Actor_StepFall`.
 
+### [hurt_blown_away.c](hurt_blown_away.c)
+
+| Function | What it does |
+|---|---|
+| `Char_StepStruck` | A character is hit: it turns to or from the hit and staggers, or for a hard hit (strength 2) falls and slides, or crawls when there is no room behind it |
+| `Char_StepBlownAway` | A character is knocked off its feet: it turns to or from the hit, flies by gFlightDefs (its rows 2 and 3), lands and slides until it lies there |
+
 ### [hurt_die_from_attack_f2.c](hurt_die_from_attack_f2.c)
 
 **File 2 only.**
@@ -66,8 +73,8 @@ Drafts that do not match the game yet: `Actor_StepFall`.
 
 | Function | What it does |
 |---|---|
-| `hurt_three_forwards_to_ballistic` | Only passes on to func_00596850 |
-| `hurt_three_second_forwards_to_ballistic` | Only passes on to func_00596850 |
+| `hurt_three_forwards_to_ballistic` | Only passes on to Char_StepStruck |
+| `hurt_three_second_forwards_to_ballistic` | Only passes on to Char_StepStruck |
 | `Actor_DieHiddenLoud` | Takes a dead character out of the game: hidden, health 0, its status set and its movement stopped |
 | `Actor_DieHiddenLoudB` | The same again |
 | `Actor_DieHiddenLoudC` | The same again |
@@ -91,5 +98,13 @@ Drafts that do not match the game yet: `Actor_StepFall`.
 | `Char_StepShoved2` | The shove step again (0x005A19E0) |
 | `Char_StepShoved4` | A fourth copy of the shove step, with its own table of shove motions (D_00718F30); it also keeps the turn it gives bone 1 in that bone's posed rotation |
 | `Char_StepShoved3` | The shove step again (0x005A2130) |
+
+### [struck_f2.c](struck_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_StepStruckF2` | A character is hit: it turns to or from the hit and staggers, or for a hard hit (strength 2) falls and slides |
 
 Made by `tools/signs.py`.

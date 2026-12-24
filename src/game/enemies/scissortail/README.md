@@ -130,6 +130,12 @@ Drafts that do not match the game yet: `Char_FindAimTarget`.
 | `Identity_F32` | Returns v unchanged |
 | `accumulate_aligned_root_translation` | Moves the actor by its motion's root translation, turned by its rotation (and its alignment in modes 1 and 2) and scaled |
 
+### [scissortail_follow_surface.c](scissortail_follow_surface.c)
+
+| Function | What it does |
+|---|---|
+| `start_surface_turn` | Remembers what the scissortail was doing and starts turning onto another surface, at the given sub-step |
+
 ### [scissortail_reactions.c](scissortail_reactions.c)
 
 | Function | What it does |

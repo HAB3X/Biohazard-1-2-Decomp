@@ -91,7 +91,7 @@ typedef struct ContactTarget {
 } ContactTarget;
 
 extern u8 *D_003937A0[]; /* the targets that can be hit this frame */
-extern u8 D_00491366;
+extern u8 gRuleBits;
 
 s8 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 kind, s32 a, s32 *which);
 s32 func_0054B2B0(HitPacket *p, ContactTarget *t);
@@ -227,7 +227,7 @@ s32 Hit_SweepSphereOnTargets(HitPacket *p, const f32 *from, const f32 *to, f32 *
             if (best_t->type == 2 && (best_t->flagsCB0 & 0x1000)) {
                 return total;
             }
-            if ((D_00491366 & 1) && get_session_mode_byte() == 1) {
+            if ((gRuleBits & 1) && get_session_mode_byte() == 1) {
                 kind = p->rec->kind;
                 if (kind == 0xB || kind == 0xF) {
                     return total;
@@ -247,8 +247,8 @@ s32 Hit_SweepSphereOnTargets(HitPacket *p, const f32 *from, const f32 *to, f32 *
 
 #include "message.h"
 #include "batch_gameplay_step.h"
-s32 resolve_directed_angular_volume_contact_point_candidate(f32 radius, f32 arg2, f32 arg3, const f32 *center,
-        const f32 *from, s32 a2, f32 *out);
+s32 resolve_directed_angular_volume_contact_point_candidate(f32 radius, const f32 *center,
+        const f32 *from, s32 a2, f32 arg2, f32 arg3, f32 *out);
 
 /* Writes a hit into the target like record_hit_on_target does, for the sweep of an angular volume: the direction is
    from the hit shape's centre to the start of the sweep. The first group (attacks that hit every target) writes the
@@ -332,8 +332,8 @@ s32 Hit_SweepAngularVolume(HitPacket *p, const f32 *from, s32 aim, f32 openA, f3
                 if ((p->rec->flags16 & 0x20) && Coll_IsBlockedOnGrid0(from, (f32 *)pos, 0x2FFFF, 0, &which) == 1) {
                     continue;
                 }
-                if (resolve_directed_angular_volume_contact_point_candidate(shapeData->radius, openB, openA, (f32 *)pos,
-                        from, aim, hit) != 1) {
+                if (resolve_directed_angular_volume_contact_point_candidate(shapeData->radius, (f32 *)pos, from, aim,
+                        openB, openA, hit) != 1) {
                     continue;
                 }
                 d = flAbs(flvecCalcDistance(from, hit));

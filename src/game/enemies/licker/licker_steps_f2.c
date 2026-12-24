@@ -452,31 +452,4 @@ void Licker_BuildMatrixAndMove(Thing *t) {
     m[14] = t->pos[2];
 }
 
-/* The same code as Licker_BuildMatrixAndMove: the original program keeps two copies of it.
-   File 2 only. */
-void Licker_BuildMatrixAndMoveB(Thing *t) {
-    f32 *m = t->mtx;
-    f32 v[4];
-    f32 q[16];
-
-    flmatInit(m);
-    Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], m);
-    if (t->posture) {
-        flQuatCnv(&FIELD(t, f32, 0xD30), q);
-        flmatMul33_2(m, q);
-    }
-    flvecApplyMat33(v, &t->pushLocal[0], m);
-    t->pos[0] += v[0] + t->pushWorld[0];
-    t->pos[1] += v[1] + t->pushWorld[1];
-    t->pos[2] += v[2] + t->pushWorld[2];
-    t->pushLocal[2] = 0.0f;
-    t->pushLocal[1] = 0.0f;
-    t->pushLocal[0] = 0.0f;
-    t->pushWorld[2] = 0.0f;
-    t->pushWorld[1] = 0.0f;
-    t->pushWorld[0] = 0.0f;
-    m[12] = t->pos[0];
-    m[13] = t->pos[1];
-    m[14] = t->pos[2];
-}
 #pragma pop

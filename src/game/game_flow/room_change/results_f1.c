@@ -193,7 +193,7 @@ void ResultScreen_DrawFrame(void) {
     set_active_font_draw_order(-2);
     set_font_square_size(0x12);
     set_active_font_palette_index(0);
-    set_active_font_packed_rgba(D_006D9524[0]);
+    set_active_font_packed_rgba(gResultHeadingColor[0]);
     set_active_font_cursor_xy(D_0023AAA0[0], D_0023AAA0[1]);
     draw_text_at_cursor(gResultWork->lineA);
     set_active_font_cursor_xy(D_0023AAA0[2], D_0023AAA0[3]);
@@ -259,7 +259,7 @@ void GamePhase_ShowResultsOnline(void) {
         ResultScreen_Init();
         D_0023AAD0->step++;
     case 2:
-        if (func_005CFB00() != 0) {
+        if (ResultScreen_RunOnline() != 0) {
             D_0023AAD0->step++;
             D_0023AAD0->step2 = 1;
         }
@@ -345,14 +345,14 @@ void ResultScreen_DrawStatsPage(void) {
         y = pos[1];
         pos += 2;
         if (i == 5) {
-            set_active_font_packed_rgba(D_006D9520[0]);
+            set_active_font_packed_rgba(gResultTextColor[0]);
             if (D_00389694[1] == 0) {
                 set_font_square_size(0x12);
                 set_active_font_cursor_xy(x, y);
                 draw_text_at_cursor(*name);
             }
         } else if (i == 6) {
-            set_active_font_packed_rgba(D_006D9520[0]);
+            set_active_font_packed_rgba(gResultTextColor[0]);
             if (D_00389694[0] == 0) {
                 set_font_square_size(0x12);
                 set_active_font_cursor_xy(x, y);
@@ -368,7 +368,7 @@ void ResultScreen_DrawStatsPage(void) {
             draw_text_at_cursor(*name);
         }
     }
-    set_active_font_packed_rgba(D_006D9520[0]);
+    set_active_font_packed_rgba(gResultTextColor[0]);
     q = D_006DA060;
     v = 0;
     func_34CE90(D_0023BEA8);
@@ -464,7 +464,7 @@ void ResultScreen_DrawEventList(void) {
     set_active_font_draw_order(-2);
     set_active_font_palette_index(0);
     set_font_square_size(0x14);
-    set_active_font_packed_rgba(D_006D9520[0]);
+    set_active_font_packed_rgba(gResultTextColor[0]);
     pos = D_006DA2C0;
     sprintf(text, D_0070ABD0, Score_GetEventsFoundPercent() & 0xFF);
     pos += 2;
