@@ -6,7 +6,8 @@
 #include "cri/cri_cvfs.h"
 #include "cri/string_2.h"
 
-/* Clears the handles, devices and default device when the first user starts the library.
+/* Starts CRI's file layer. The first caller clears the open-file records, the device list and the usual device; later
+   callers are only counted.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsInit

@@ -29,7 +29,8 @@ typedef struct SjxList {
     SjxEntry entry[SJX_MAX_SEND];
 } SjxList;
 
-/* Puts the chunks of a list that has come from the IOP back into the joints they belong to.
+/* Runs when a message has come back from the second processor. The message lists stretches the other side has finished
+   with; each is handed back to the pipe it came from, on the line the message names.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjx.c sjx_rcvcbf
@@ -56,7 +57,7 @@ void sjx_rcvcbf(void *obj, void *buf, int size) {
     SJCRS_Unlock();
 }
 
-/* The same, with every chunk put into line 1.
+/* As sjx_rcvcbf, but every stretch is handed back onto line 1.
    Games: Both games.
    Versions: Japanese. */
 void sjx_rcvcbf_iop(void *obj, void *buf, int size) {

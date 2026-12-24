@@ -8,7 +8,8 @@
 extern char cvFsClose_1_handle_error[];
 extern char cvFsClose_2_vtbl_error[];
 
-/* Closes a file through its device and gives the handle back.
+/* Closes a file through its device and gives its record back. A missing record, or a device with no close function, is
+   reported as an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsClose

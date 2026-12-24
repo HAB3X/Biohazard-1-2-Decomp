@@ -52,7 +52,8 @@ extern char D_0021E868[];
 
 void htci_call_errfn(void *obj, const char *msg);
 
-/* The state of a file's read. Idle, after an error report, when the handle is NULL.
+/* Gives the state of a read on a file on the developer's computer. A missing file record is reported as an error and
+   counts as idle.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME 4AwyM.c htCiGetStat

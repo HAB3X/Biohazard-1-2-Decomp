@@ -91,7 +91,7 @@ Drafts that do not match the game yet: `load_files_screen_data`, `init_files_bac
 | `set_window_text_en` | set_window_text_en: puts a short text into a message window's name line |
 | `run_item_confirm_screen_a` | Handles the item confirmation screen: confirm applies the item and closes it, cancel closes it; returns 0 on cancel and 1 otherwise |
 | `run_item_confirm_screen_b` | Handles the second item confirmation screen: confirm applies the item and closes it, cancel closes it; returns 0 on cancel and 1 otherwise |
-| `run_room_item_take_request` | Steps of the item pickup choice that goes through the server: step 0 records the item and sends the request, then waits up to 600 or 1200 frames; step 1 waits ... |
+| `run_room_item_take_request` | run_room_item_take_request: picking an item up off the floor in a game where the items are shared between players, so the game must ask before it hands one over |
 | `find_next_listed_player` | Returns the next player in the menu's player list (forward when button bit 3 is held, else backward, skipping empty entries) after the selected one, or -1 when ... |
 | `draw_item_screen_item_model` | When byte 0 of the menu state is 0: picks the record at 0x1CA0 of the menu state (or gItemCellA when the local player's byte 0x54F is not 9), and if its first ... |
 
@@ -203,7 +203,7 @@ Drafts that do not match the game yet: `place_inventory_cursor`, `draw_screen_ta
 | `enqueue_file_icon_packet` | Sends the buffered file icon packet to the drawing hardware and swaps the packet buffers |
 | `reset_selected_player_if_unlisted` | Keeps the inventory screen's owner on the selected player, unless the current owner is still one of its four listed players |
 | `close_menu_if_not_usable` | Tells whether the selected player's screen must close, and closes it when it must |
-| `update_item_page` | Draws the player status screen: rebuilds its list and draws the page the screen is on |
+| `update_item_page` | update_item_page: runs the item screen (the bag the player opens during play) for one frame |
 | `move_bounded_byte_cursor` | Moves a menu cursor by the pressed direction (steps of 2 vertically, 1 horizontally) within a limit; returns 1 if it moved |
 | `move_item_cursor` | Moves the cursor over the selected player's two-column item grid with the direction buttons, stepping over both halves of a wide slot, and plays the cursor ... |
 
@@ -312,7 +312,7 @@ Drafts that do not match the game yet: `draw_screen_tab_strip`, `place_inventory
 | `remember_far_player_position` | Stores another player's room and position in the table of remembered positions with a 90-frame wait (the map shows it) |
 | `run_item_confirm_screen_a` | Item confirm screen, kind A (the item screen asks it for the first of the two kinds of confirmation; the one that also refreshes the local player's notice): ... |
 | `run_item_confirm_screen_b` | Item confirm screen, kind B: like kind A but with the helper's last argument 1 and no refresh of the local player's notice |
-| `run_room_item_take_request` | Online pickup of a room item (step 0 asks the server for the chosen item, 1 waits for the answer or the timeout, 2 and 3 let the player pick the slot to put it ... |
+| `run_room_item_take_request` | run_room_item_take_request: picking an item up off the floor in a game where the items are shared between players, so the game must ask before it hands one over |
 | `find_next_listed_player` | Returns the next player in the menu's player list after the selected one (forward when pad bit 8 is held, else backward, skipping empty entries), or -1 when ... |
 | `draw_item_screen_item_model` | While byte 0 of the work block is 0, draws the model of the selected item: the screen's extra cell when the local player's motion kind is 9, else the cell ... |
 

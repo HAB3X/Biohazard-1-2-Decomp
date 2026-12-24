@@ -3,6 +3,7 @@
    the page cycle, and draw_inventory_screen, which draws it all. */
 
 #include "common.h"
+#include "capcom/render_state.h"
 #include "map_view.h"
 #include "object.h"
 #include "ver.h"
@@ -386,7 +387,7 @@ void draw_item_atlas_icon(u32 id, s32 b, s32 n, s32 x, s32 y, s32 mode) {
     tex = rescache_lookup_current(0x2604);
     if (tex != 0) {
         flReloadTexture(1, &tex);
-        flSetRenderState(4, tex);
+        flSetRenderState(RS_TEXTURE, tex);
         if (mode == 1) {
             s.color = -1;
         } else {

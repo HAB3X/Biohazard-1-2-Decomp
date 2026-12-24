@@ -1,5 +1,9 @@
 /* FILE 1 ONLY | game > enemies > type 58 > type_58_variant_one_f1.c */
-/* Enemy type 58, not identified. Its actions and variants are explained at the top of enemy58_f1.c. */
+/* Enemy type 58, File 1: setting the object up, and variant 1 being destroyed. The top of enemy58_f1.c explains the
+   actions and variants.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -13,18 +17,24 @@
 #include "enums/act_type_58.h"
 
 
-
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void spawn_scaled_effect_by_table(f32 scale, f32 *pos, s32 a);
 void Sound_StartFromBank(Thing *t, u8 sound, s32 a);
 
-/* Action 0, setting up: its matrix, flags and timers, then its variant's own part, its shadow and collision sphere by
-   two bytes of its set; it starts destroyed (action 3) without health and whole (action 1) with it.
-   File 1 only. */
+/* Action 0: sets the object up.
+
+   When the game runs it: on the object's first frame in the room.
+   In: t, the object. params[3] picks its shadow and params[2] its shape for hits. Out: nothing; it starts in action 1
+   (whole) with health, or in action 3 (destroyed) without.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy58_Init(Thing *t) {
+    /* Its place and turn, as the grid of numbers (matrix) the drawing code uses. */
     flmatInit(t->mtx);
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
     flmatSetTrans(t->mtx, t->pos[0], t->pos[1], t->pos[2]);
+    /* Nothing can hit it yet; its "last frame" place and turn start as the current ones. */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x1707;
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
@@ -33,10 +43,10 @@ void Enemy58_Init(Thing *t) {
     t->lookBone = 0;
     memset(t->prevAct, 0, 4);
     memset(t->unkC, 0, 8);
-    if (t->unk4 >= 3) {
+    if (t->unk4 >= 3) { /* a variant over 3 counts as 3 (does nothing) */
         t->unk4 = 3;
     }
-    D_006FE380[t->unk4](t);
+    D_006FE380[t->unk4](t); /* the variant's own set-up */
     t->shadowDef = D_0023B1A0[t->params[3]];
     t->hitShape = D_006FE498[t->params[2]];
     if (t->hp <= 0) {
@@ -52,11 +62,15 @@ void Enemy58_Init(Thing *t) {
     }
 }
 
-/* Variant 1, being destroyed: an effect, a light, the sound of byte 0xBAD and its event flag, then action 3 once the
-   sound's time is over (half as many frames when gOptionsHalfRate is set). All the while it keeps the room's object
-   model 0
-   at 0 and model 1 at 1 in D_00470930.
-   File 1 only. */
+/* Variant 1 being destroyed: a burst, a flash of light and a sound; the room's "broken" model takes the place of the
+   "whole" one.
+
+   What the player sees: the object blows apart with a white flash, and its broken form is left.
+   When the game runs it: once a frame while a variant 1 object is in action 2.
+   In: t, the object. params[1] is the sound's number (0 for none). Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy58_BreakWithLight(Thing *t) {
     Vec3 pos;
     s16 half;
@@ -66,6 +80,7 @@ void Enemy58_BreakWithLight(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
+        /* Piece 0: the burst (twice the usual size) and the light, at the object's place plus the offset D_006FE4B8. */
         t->act[2]++; /* on to the next piece */
         t->hp = 0; /* no health left */
         t->visible = 0; /* not drawn */
@@ -73,6 +88,8 @@ void Enemy58_BreakWithLight(Thing *t) {
         Vec3_Add((f32 *)&pos, (f32 *)&pos, t->pos);
         spawn_scaled_effect_by_table(2.0f, (f32 *)&pos, 1);
         Light_SpawnWhiteAt((f32 *)&pos);
+        /* With a sound: start it and wait as many frames as the sound table gives (half as many at 30 frames a second).
+           */
         if (t->params[1] > 0) {
             t->parts[33] &= 0xFE;
             Sound_StartFromBank(t, t->params[1], 1);
@@ -84,6 +101,7 @@ void Enemy58_BreakWithLight(Thing *t) {
         } else {
             t->timer1 = 0;
         }
+        /* Set the object's event flag, unless it is set already, so the room's script knows it is destroyed. */
         id = t->params[9];
         if (id != 0) {
             word = &gEventFlags[id >> 5];
@@ -95,6 +113,7 @@ void Enemy58_BreakWithLight(Thing *t) {
         t->params[4] = resolve_resource_byte_id_table32(0);
         t->params[5] = resolve_resource_byte_id_table32(1);
         break;
+    /* Piece 1: when the wait is over, go to action 3 (destroyed). */
     case 1:
         if (--t->timer1 < 0) {
             t->act[0] = TYPE_58_ACT_RUN_DESTROYED_ACTION;
@@ -105,6 +124,7 @@ void Enemy58_BreakWithLight(Thing *t) {
         }
         break;
     }
+    /* Every frame: the whole model is hidden and the broken one shown. */
     if (t->params[4] != 0xFF) {
         D_00470930[t->params[4]] = 0;
     }

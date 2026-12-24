@@ -36,7 +36,7 @@ struct AdxfHandle {
 
 extern char D_0021BDD8[];
 
-/* Returns the handle's read position, or -3 without a handle.
+/* Gives an open file's read position in blocks; -3 with an error report when no file is given.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_Tell

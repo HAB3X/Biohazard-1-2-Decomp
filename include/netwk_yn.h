@@ -121,12 +121,46 @@ enum NetSettingsStep {
     NETSET_STEP_ERROR_LIST = 9      /* an error message, then the list */
 };
 
+/* The steps of the settings list (ObYnWork.step); Yn_NetcnfMenuMove explains each. */
+enum NetListStep {
+    NETLIST_STEP_START = 0,         /* the first frame: clear the notes, then step 1 at once */
+    NETLIST_STEP_LIST = 1,          /* the list of settings is in use */
+    NETLIST_STEP_PROXY_OPEN = 2,    /* opening the proxy pages */
+    NETLIST_STEP_FIND_CARDS = 3,    /* looking for memory cards in both slots */
+    NETLIST_STEP_PICK_SLOT = 4,     /* the player picks a memory card slot */
+    NETLIST_STEP_CHECK_CARD = 5,    /* checking the game's file on the card */
+    NETLIST_STEP_PROXY_USE = 6,     /* the choice "use a proxy / do not" */
+    NETLIST_STEP_PROXY_FIELDS = 7,  /* the proxy's addresses and port numbers */
+    NETLIST_STEP_ASK_SAVE = 8,      /* the question whether to save the proxy settings */
+    NETLIST_STEP_SAVING = 9,        /* saving to the memory card */
+    NETLIST_STEP_SAVED = 10,        /* the "saved" message */
+    NETLIST_STEP_KEYBOARD = 11,     /* the on-screen keyboard is up */
+    NETLIST_STEP_NUMBER = 12,       /* a port number is being changed */
+    NETLIST_STEP_MESSAGE = 13,      /* a message, then the step in backStep */
+    NETLIST_STEP_ASK_ABANDON = 14,  /* the question after cancel on a proxy page */
+    NETLIST_STEP_ERROR = 15,        /* an error message, then the list is read again */
+    NETLIST_STEP_ASK_FORMAT = 16,   /* the question whether to format the memory card */
+    NETLIST_STEP_FORMATTING = 17,   /* the format is running */
+    NETLIST_STEP_USE_ENTRY = 18,    /* checking the chosen setting, then using it */
+    NETLIST_STEP_ASK_GUIDE = 19     /* the question whether to start the disc's setup guide */
+};
+
+/* The button that shows a setting's details on the list (gMenuPad.pressed). Evidence: Yn_NetcnfMenuMove puts up
+   YN_MSG_ENTRY_DETAILS on it; Monster Hunter 2's copy of this code names the button Triangle. */
+#define NETLIST_PAD_DETAILS 0x200
+
 /* Message numbers (ObYnWork.msg) that capcom/yn.h's YnMsg does not name. Each is named for when the game shows it;
    the words themselves are on the disc.
    NO_CARD: both read_settings_list and offer_stored_settings answer "no memory card" just before it is set.
    STORED_NOT_USABLE: set when offer_stored_settings finds no setting matching last time's, or other proxy settings.
    OPENING: set once, when the screens start. */
 #define NETSET_MSG_NO_CARD 6
+/* CARD_REMOVED: set when is_card_slot_lost says the card left its slot. ASK_FORMAT: its Yes answer starts
+   Yn_McFormat; FORMATTING is shown while that runs. ASK_GUIDE: its Yes answer starts the disc's setup guide. */
+#define NETSET_MSG_CARD_REMOVED 7
+#define NETSET_MSG_ASK_FORMAT 10
+#define NETSET_MSG_FORMATTING 11
+#define NETSET_MSG_ASK_GUIDE 0x37
 #define NETSET_MSG_STORED_NOT_USABLE 0x2B
 #define NETSET_MSG_OPENING 0x38
 

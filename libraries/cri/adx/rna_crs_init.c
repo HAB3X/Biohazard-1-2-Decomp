@@ -11,7 +11,7 @@
 
 extern int D_005359A8;
 
-/* Resets the counter used by SJCRS_BeginSvr and SJCRS_EndSvr.
+/* Sets the count of the pipes' "round in progress" marker back to 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/ps2rna/obj_0015E5E0.gcc.c func_0015E788

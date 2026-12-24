@@ -8,7 +8,7 @@
 
 extern char E02080833_ADXT_GetInputSj_parameter_error[];
 
-/* The joint the decoder reads; 0 without one or, after an error report, without a handle.
+/* Gives the pipe a player's decoder takes its packed data from; 0 when there is none.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetInputSj

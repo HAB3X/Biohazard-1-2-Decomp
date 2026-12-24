@@ -9,7 +9,8 @@ void adxf_SetCmdHstry(int id, int kind, int prm0, int prm1, int prm2);
 AdxfHandle *adxf_CreateAdxFs(void);
 int adxf_SetFileInfoEx(AdxfHandle *adxf, const char *fname, void *dir);
 
-/* Opens a file; 0 when there is no free handle or no such file.
+/* Opens a file by name through the sound library. In: `fname`, `dir`, the file. Out: the open-file record, or 0 when
+   no record is free or the file is not found. The call is noted before and after in the history for developers.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_Open

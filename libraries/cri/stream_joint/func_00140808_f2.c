@@ -29,7 +29,8 @@ extern Sint32 sjrmt_sbuf[4];
 
 Sint32 DTX_CallUrpc(Sint32 fno, Sint32 *in, Sint32 nin, Sint32 *out, Sint32 nout);
 
-/* Has the IOP make a joint over the dtsize bytes at data, and returns its handle there.
+/* Asks the second processor to make a fixed-memory pipe over a block of data in its own memory, and gives its name for
+   it. In: `data`, `dtsize`, the block.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME 5zn1C.c SJMEM_CreateRmt

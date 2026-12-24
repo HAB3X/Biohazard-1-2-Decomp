@@ -5,6 +5,7 @@
    start-up's work, and starting the disc's guide. */
 
 #include "common.h"
+#include "capcom/render_state.h"
 #include "capcom/types_4.h"
 #include "netwk_yn.h"
 #include "capcom/common_9.h"
@@ -1308,21 +1309,21 @@ void to_half_width(u8 *src, u8 *dst) {
 /* Draws the current screen's picture parts: the backdrop (File 1), the parts and buttons, and the dialog over them.
    File 1 JP/US + File 2 only. */
 void draw_screen_pictures(void) {
-    flSetRenderState(0x61, 0x01000000);
-    flSetRenderState(0x5E, 0x32);
-    flSetRenderState(0x5F, 5);
-    flSetRenderState(0x60, 0);
-    flSetRenderState(0x63, BY_GAME(0x10000, 0));
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_BLEND_ON, 0x01000000);
+    flSetRenderState(RS_BLEND, 0x32);
+    flSetRenderState(RS_ALPHA_TEST, 5);
+    flSetRenderState(RS_ALPHA_REF, 0);
+    flSetRenderState(RS_TEX_FILTER, BY_GAME(0x10000, 0));
+    flSetRenderState(RS_ZWRITE, 1);
     func_005CD370();
     set_yn_state(-0x30);
 #ifndef VERSION_F2
     flReloadTexture(1, &gNetSettingsWork->unkC);
-    flSetRenderState(4, gNetSettingsWork->unkC);
+    flSetRenderState(RS_TEXTURE, gNetSettingsWork->unkC);
     yn_sprite_draw_sub(0x20, 0, -0x20);
 #endif
     flReloadTexture(1, &gNetSettingsWork->unk8);
-    flSetRenderState(4, gNetSettingsWork->unk8);
+    flSetRenderState(RS_TEXTURE, gNetSettingsWork->unk8);
     draw_settings_screen();
     draw_step_part();
     set_yn_state(-0x18);
@@ -1353,12 +1354,12 @@ void yn_sprite_draw_sub(s32 part, s32 x, s32 y) {
     draw_sprites(&D_005EB380[D_005EBC90[part].first], count, x, y, -1);
     count = D_005EBC90[part].pulseCount;
     if (count != 0) {
-        flSetRenderState(0x5E, 0x12);
+        flSetRenderState(RS_BLEND, 0x12);
         sprite = &D_005EB380[D_005EBC90[part].pulseFirst];
         frame = gNetSettingsWork->timer;
         level = 128.0f + 127.0f * flSin(D_00239EB0 * (f32)frame / 2.0f / 16.0f);
         draw_sprites(sprite, count, x, y, ((u8)(u32)level << 24) | 0xFFFFFF);
-        flSetRenderState(0x5E, 0x32);
+        flSetRenderState(RS_BLEND, 0x32);
     }
 }
 

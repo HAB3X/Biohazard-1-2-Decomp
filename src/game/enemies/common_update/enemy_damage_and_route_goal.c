@@ -59,7 +59,7 @@ s32 Enemy_ApplyHitDamage(Thing *t, void *p, s16 lim) {
     return r;
 }
 
-/* Makes a player or NPC the enemy's target from one id: bit 7 set means an NPC, otherwise a player.
+/* Makes a player or NPC the enemy's target from one id: bit 7 set is an NPC, otherwise a player.
    File 1 only. */
 void Enemy_SetTargetById(Thing *t, u8 who) {
     t->targetIndex = who & ~0x80;

@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > not sorted yet > contact_effect_spawners.c */
-/* Spawning the effects of a contact: a hit from a table, with its sound. */
+/* Hit effects: showing the effect for one kind of contact, with its sound.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -22,11 +25,18 @@
 #include "contact_effect_spawners_decls.h"
 
 
-/* Makes the hit effect D_006D7BD0 gives a contact kind (below 0x44, in File 2 0x48) at pos, following arg1 as a
-   matrix: none for -1;
-   0x2F moved up to 32 across and at a random size near 1; 0x30 with a first effect 0x37; then sets its tint and
-   plays sound 0x13 of the owner's bank where it is.
-   Both games. */
+/* Shows the effect for one kind of contact (a hit, a splash) and plays its sound.
+
+   In: owner, whose sound bank to use; arg1, a matrix (place and turn) the effect follows, or none; pos, the place,
+   added to the matrix's; kind, the kind of contact. Out: nothing. The table D_006D7BD0 gives the effect for each kind;
+   -1 is none.
+        effect 0x2F: moved up to 32 units sideways at random, at a random size from 0.84 to 1.15
+        effect 0x30: effect 0x37 is started first, at the same place
+        any other: started as it is
+   Then the effect gets the usual tint, and sound 0x13 plays at the place.
+
+   Games: Both games.
+   Versions: Japanese. File 1 knows kinds below 0x44, File 2 below 0x48. */
 void Effect_SpawnTableHitWithSound(void *owner, s32 arg1, void *pos, s32 kind) {
     f32 v[3];
     Mat44 *m = (Mat44 *)arg1;
@@ -69,6 +79,7 @@ void Effect_SpawnTableHitWithSound(void *owner, s32 arg1, void *pos, s32 kind) {
     if (e != NULL) {
         Effect_SetDefaultTint(e);
     }
+    /* Where the sound plays: the matrix's place plus pos. */
     if (m != NULL) {
         v[0] = m->m[3][0];
         v[1] = m->m[3][1];

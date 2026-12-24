@@ -43,7 +43,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Char_HasItemMatchingSelector` | Tests whether a character carries an item matching selector 0..7 across its four main slots (and Yoko's 32 extra slots when character == 6): herbs, medicines, ... |
+| `Char_HasItemMatchingSelector` | Tells whether a character carries at least one item of a given sort |
 
 ### [inventory.c](inventory.c)
 

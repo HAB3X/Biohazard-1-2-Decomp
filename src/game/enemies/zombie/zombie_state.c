@@ -330,7 +330,7 @@ void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode) {
         }
 #endif
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     }
 }
 #ifdef VERSION_F2
@@ -706,7 +706,7 @@ void Zombie_SetMotionFromFrame(Thing *t, s32 motion, s8 mode, f32 start) {
         }
 #endif
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     }
 }
 
@@ -746,7 +746,7 @@ void Zombie_SetMotion(Thing *t, s32 motion, s8 mode) {
         }
 #endif
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     }
 }
 

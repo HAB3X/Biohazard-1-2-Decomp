@@ -2,6 +2,7 @@
 /* DEMO.BIN, File 2 only: steps of its title, collection and shop screens, the unlock flags they test, and the drawing
    of their menu items. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "collection.h"
 #include "demoui.h"
 #include "actor_step.h"
@@ -322,13 +323,13 @@ void Title_DrawPictureB(void) {
     tex = rescache_lookup_current(0xB);
     if (tex != 0) {
         begin_render_pass_once();
-        flSetRenderState(0xD, 0);
-        flSetRenderState(0x5F, 5);
-        flSetRenderState(0x60, 0);
-        flSetRenderState(0x63, 0);
-        flSetRenderState(0x6C, 0);
+        flSetRenderState(RS_BLEND_OP, 0);
+        flSetRenderState(RS_ALPHA_TEST, 5);
+        flSetRenderState(RS_ALPHA_REF, 0);
+        flSetRenderState(RS_TEX_FILTER, 0);
+        flSetRenderState(RS_ZWRITE, 0);
         flReloadTexture(1, &tex);
-        flSetRenderState(4, tex);
+        flSetRenderState(RS_TEXTURE, tex);
         set_blend_mode(4, 5);
         Sprite2D_DrawTexRectScreen(&D_00568AB0);
         Sprite2D_DrawTexRectScreen(&D_00568AC4);
@@ -479,9 +480,9 @@ void MenuText_DrawList(MenuText *t, s32 n, u32 color) {
     s16 *y1;
     u32 *c;
 
-    flSetRenderState(0x5F, 5);
-    flSetRenderState(0x60, 0);
-    flSetRenderState(0x6C, 0);
+    flSetRenderState(RS_ALPHA_TEST, 5);
+    flSetRenderState(RS_ALPHA_REF, 0);
+    flSetRenderState(RS_ZWRITE, 0);
     for (i = 0, y0 = &b.r[1], x1 = &b.r[2], y1 = &b.r[3], c = &b.c[0]; i < n; i++, t++) {
         if (t->kind == 0) {
             f = &D_0056A160[t->id];
@@ -495,13 +496,13 @@ void MenuText_DrawList(MenuText *t, s32 n, u32 color) {
             }
             set_blend_mode(4, 5);
             if (t->w != f->w && t->id < 3 && t->id > 5 && t->id < 0x17 && t->id > 0x1D) {
-                flSetRenderState(0x63, 0);
+                flSetRenderState(RS_TEX_FILTER, 0);
             } else {
-                flSetRenderState(0x63, 0x10000);
+                flSetRenderState(RS_TEX_FILTER, 0x10000);
             }
-            flSetRenderState(0x6C, 0);
+            flSetRenderState(RS_ZWRITE, 0);
             flReloadTexture(1, &tex);
-            flSetRenderState(4, tex);
+            flSetRenderState(RS_TEXTURE, tex);
             sp->x = t->x;
             sp->y = t->y;
             sp->w = t->w;
@@ -555,10 +556,10 @@ void draw_collection_layout_spritesF2(MenuText2 *t, MenuFont *font, s32 n, u32 c
                 break;
             }
             set_blend_mode(4, 5);
-            flSetRenderState(0x63, 0);
-            flSetRenderState(0x6C, 0);
+            flSetRenderState(RS_TEX_FILTER, 0);
+            flSetRenderState(RS_ZWRITE, 0);
             flReloadTexture(1, &tex);
-            flSetRenderState(4, tex);
+            flSetRenderState(RS_TEXTURE, tex);
             sp->x = t->x;
             sp->y = t->y;
             sp->w = t->w;
@@ -579,7 +580,7 @@ void draw_collection_layout_spritesF2(MenuText2 *t, MenuFont *font, s32 n, u32 c
             break;
         case 1:
             set_blend_mode(4, 5);
-            flSetRenderState(0x6C, 0);
+            flSetRenderState(RS_ZWRITE, 0);
             b.r[0] = t->x;
             *y0 = t->y;
             *x1 = b.r[0] + t->w;
@@ -589,7 +590,7 @@ void draw_collection_layout_spritesF2(MenuText2 *t, MenuFont *font, s32 n, u32 c
             break;
         case 2:
             set_blend_mode(4, 1);
-            flSetRenderState(0x6C, 1);
+            flSetRenderState(RS_ZWRITE, 1);
             b.r[0] = t->x;
             *y0 = t->y;
             *x1 = b.r[0] + t->w;
@@ -599,7 +600,7 @@ void draw_collection_layout_spritesF2(MenuText2 *t, MenuFont *font, s32 n, u32 c
             break;
         }
     }
-    flSetRenderState(0x63, 0x10000);
+    flSetRenderState(RS_TEX_FILTER, 0x10000);
 }
 
 /* draw_collection_layout_spritesF2 with the font's texture ids as given (not from 0x2600).
@@ -626,10 +627,10 @@ void Layout_DrawSpritesOwnTex(MenuText2 *t, MenuFont *font, s32 n, u32 color) {
                 break;
             }
             set_blend_mode(4, 5);
-            flSetRenderState(0x6C, 0);
-            flSetRenderState(0x63, 0);
+            flSetRenderState(RS_ZWRITE, 0);
+            flSetRenderState(RS_TEX_FILTER, 0);
             flReloadTexture(1, &tex);
-            flSetRenderState(4, tex);
+            flSetRenderState(RS_TEXTURE, tex);
             sp->x = t->x;
             sp->y = t->y;
             sp->w = t->w;
@@ -650,7 +651,7 @@ void Layout_DrawSpritesOwnTex(MenuText2 *t, MenuFont *font, s32 n, u32 color) {
             break;
         case 1:
             set_blend_mode(4, 5);
-            flSetRenderState(0x6C, 0);
+            flSetRenderState(RS_ZWRITE, 0);
             b.r[0] = t->x;
             *y0 = t->y;
             *x1 = b.r[0] + t->w;
@@ -660,7 +661,7 @@ void Layout_DrawSpritesOwnTex(MenuText2 *t, MenuFont *font, s32 n, u32 color) {
             break;
         case 2:
             set_blend_mode(4, 1);
-            flSetRenderState(0x6C, 1);
+            flSetRenderState(RS_ZWRITE, 1);
             b.r[0] = t->x;
             *y0 = t->y;
             *x1 = b.r[0] + t->w;
@@ -670,5 +671,5 @@ void Layout_DrawSpritesOwnTex(MenuText2 *t, MenuFont *font, s32 n, u32 color) {
             break;
         }
     }
-    flSetRenderState(0x63, 0x10000);
+    flSetRenderState(RS_TEX_FILTER, 0x10000);
 }

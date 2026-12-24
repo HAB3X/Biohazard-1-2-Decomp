@@ -3,7 +3,7 @@
 /* CRI ADXF: bytes to sectors.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxf.c. */
 
-/* How many 2048-byte sectors that many bytes take.
+/* Works out how many 2,048-byte disc blocks a number of bytes takes, rounding up.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_CALC_BYTE2SCT

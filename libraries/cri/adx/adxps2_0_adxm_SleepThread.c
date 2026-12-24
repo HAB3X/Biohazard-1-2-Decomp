@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "sdk/libkernl/eekernel.h"
 
-/* Puts the calling thread to sleep.
+/* Puts the calling job to sleep until something wakes it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_SleepThread

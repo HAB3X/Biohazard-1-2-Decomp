@@ -11,7 +11,8 @@ extern MpvLib mpv_lib;
 void mpv_BindHnBuffers(MpvHn *hn);
 void mpv_ResetPicInf(M2vPicAtr *inf);
 
-/* Sets up a handle with the library's buffers and default conditions, without errors, user data or a picture.
+/* Sets a picture decoder up for use: points it at the shared work areas, copies the library's current settings, clears
+   its error and picture details, takes away any user-data pipes, and marks it in use.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpvlib_InitHn

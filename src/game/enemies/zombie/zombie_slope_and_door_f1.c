@@ -200,7 +200,7 @@ void Zombie_LieDowned(Thing *t) {
                 t->act[2] = 2;
             }
         }
-        Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         return;
     case 2:
         if (t->timer1 >= 0) {
@@ -232,7 +232,7 @@ void Zombie_LieDowned(Thing *t) {
                 Enemy_SetEventCode(t, 3);
             }
         }
-        Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 5:
         t->act[2] = 3;

@@ -2,6 +2,7 @@
 /* BOTH GAMES | engine > drawing > ingame.c */
 /* In-game drawing: the shadow queue, rotation matrices and the drawing of the room's models and queued effects. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "world_state.h"
 #include "options.h"
 #include "camera.h"
@@ -151,9 +152,9 @@ void Camera_SendToRenderer(void) {
         gCamera.width = 0x280;
     }
     flmatrMakeProjection(0x20, gCamera.far, gCamera.near, D_00239D44 * gCamera.fov, D_00239D48);
-    flSetRenderState(0x18, (u32)&gCamera);
+    flSetRenderState(RS_ORTHO, (u32)&gCamera);
     build_view_matrix();
-    flSetRenderState(0x16, (u32)&gViewMatrix);
+    flSetRenderState(RS_VIEW_MTX, (u32)&gViewMatrix);
 }
 
 #include "ingame_decls.h"
@@ -202,7 +203,7 @@ void Camera_SetDefaults(void) {
         gCamera.fov = D_00239D9C;
     }
     flmatrMakeProjection(0x20, gCamera.far, gCamera.near, D_00239D44 * gCamera.fov, D_00239DA0);
-    flSetRenderState(0x18, (u32)&gCamera);
+    flSetRenderState(RS_ORTHO, (u32)&gCamera);
     Camera_SendToRenderer();
 }
 
@@ -269,14 +270,14 @@ void Ingame_RenderFrame(void) {
     Camera_SendToRenderer();
     Render_GetState(0xE);
     Lights_SetMode(1);
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
     if (D_00470090.active != 0 && D_00470090.visible != 0 && disabled_feature_query_zero(0x1C) == 0) {
         Actor_DrawByKind(&D_00470090);
     }
-    flSetRenderState(0x5E, 0x32);
-    flSetRenderState(0xD, 0);
+    flSetRenderState(RS_BLEND, 0x32);
+    flSetRenderState(RS_BLEND_OP, 0);
     Lights_SetMode(2);
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
     if (D_0048BF88[0] == 0) {
         enemy = gEnemyList;
         npc = gNpcList;
@@ -299,18 +300,18 @@ void Ingame_RenderFrame(void) {
     for (i = 0; i < 8; i++) {
         draw_character_and_held_item(gPlayers[i]);
     }
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
     Npcs_Draw();
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
     Enemy_DrawAll();
-    flSetRenderState(0x5F, 5);
-    flSetRenderState(0x60, 0);
+    flSetRenderState(RS_ALPHA_TEST, 5);
+    flSetRenderState(RS_ALPHA_REF, 0);
     set_model_render_defaults();
     RoomItems_DrawAll();
     Camera_SendToRenderer();
     Shot_DrawAll();
     Actor_DrawSecondaryList();
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
     if (D_0048BF88[0] != 0) {
         p = D_00360104[0];
         if (p != NULL) {
@@ -321,10 +322,10 @@ void Ingame_RenderFrame(void) {
             }
         }
     }
-    flSetRenderState(0x6C, 1);
-    flSetRenderState(0x5E, 0x32);
-    flSetRenderState(0x5F, 5);
-    flSetRenderState(0x60, 0);
+    flSetRenderState(RS_ZWRITE, 1);
+    flSetRenderState(RS_BLEND, 0x32);
+    flSetRenderState(RS_ALPHA_TEST, 5);
+    flSetRenderState(RS_ALPHA_REF, 0);
     Lights_SetMode(1);
     Effect_QueueBothLists();
     DrawCb_RunFrame();
@@ -333,7 +334,7 @@ void Ingame_RenderFrame(void) {
         Brightness_DrawTint();
     }
     Backdrop_DrawBarsAndFade();
-    flSetRenderState(0x5E, 1);
+    flSetRenderState(RS_BLEND, 1);
 }
 
 /* Drawing one object by its type (the player, enemies, the room...). */
@@ -448,7 +449,7 @@ void Camera_SetFixedView(void) {
 
     flmatrMakeProjection(0x20, (f32)50000, 1.0f, D_00239CEC, D_00239D38);
     flmatMakeLookAt(&m, D_00358B90, D_00358B9C, D_00358BA8);
-    flSetRenderState(0x16, (u32)&m);
+    flSetRenderState(RS_VIEW_MTX, (u32)&m);
 }
 extern u8 gMaterials[][0x4C];
 void draw_sorted_part(DrawCb *cb);
@@ -478,8 +479,8 @@ void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void
 
     flmatMakeTrans(&m, 0.0f, 0.0f, 0.0f);
     flmatSetXYZ33(&m, 0.0f, 0.0f, 0.0f);
-    flSetRenderState(0x19, (u32)&m);
-    flSetRenderState(0x5E, 0x32);
+    flSetRenderState(RS_UV_MTX, (u32)&m);
+    flSetRenderState(RS_BLEND, 0x32);
     glowed = 0;
     h = Model_GetSkinWorkArea(0xFF);
     if (model->unk818 != NULL) {
@@ -562,15 +563,15 @@ void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void
         } else {
             set_model_render_defaults();
         }
-        flSetRenderState(0x67, (u32)color);
+        flSetRenderState(RS_COLOR2, (u32)color);
         if (an != NULL && an->nenv != 0) {
             if (an->env == i) {
                 set_env_map_texture_matrix_at(o->pos, &o->unk90, ((FlBone **)model->blocks)[3]->local[0]);
-                flSetRenderState(0x5E, 0x12);
+                flSetRenderState(RS_BLEND, 0x12);
             }
             if (i == an->env + an->nenv) {
                 reset_texture_matrix();
-                flSetRenderState(0x5E, 0x32);
+                flSetRenderState(RS_BLEND, 0x32);
             }
         }
         if (extra != NULL) {
@@ -734,28 +735,28 @@ extern Mat44 D_0035C7D0;
    Both games. */
 void reset_texture_matrix(void) {
     flmatInit(&D_0035C7D0);
-    flSetRenderState(0x19, (u32)&D_0035C7D0);
+    flSetRenderState(RS_UV_MTX, (u32)&D_0035C7D0);
 }
 /* Sets the render states a room part is drawn with: its blend, fog and lighting values, and a's value as the tint
    (-1 without a).
    Both games. */
 void apply_part_render_state(RoomPart *p, s32 *a) {
-    flSetRenderState(0x5E, (u32)(p->unk89 | (p->unk8A << 4)));
-    flSetRenderState(0xD, (u32)(p->unk8B << 10));
+    flSetRenderState(RS_BLEND, (u32)(p->unk89 | (p->unk8A << 4)));
+    flSetRenderState(RS_BLEND_OP, (u32)(p->unk8B << 10));
     if (p->unk8D) {
-        flSetRenderState(0x5F, 2);
-        flSetRenderState(0x60, 0xFF);
+        flSetRenderState(RS_ALPHA_TEST, 2);
+        flSetRenderState(RS_ALPHA_REF, 0xFF);
     } else {
-        flSetRenderState(0x5F, 5);
-        flSetRenderState(0x60, 0);
+        flSetRenderState(RS_ALPHA_TEST, 5);
+        flSetRenderState(RS_ALPHA_REF, 0);
     }
     if (a != NULL) {
-        flSetRenderState(0x67, (u32)*a);
+        flSetRenderState(RS_COLOR2, (u32)*a);
     } else {
-        flSetRenderState(0x67, (u32)-1);
+        flSetRenderState(RS_COLOR2, (u32)-1);
     }
-    flSetRenderState(0x63, (u32)(p->unk8C << 16));
-    flSetRenderState(0x6C, (u32)p->unk8F);
+    flSetRenderState(RS_TEX_FILTER, (u32)(p->unk8C << 16));
+    flSetRenderState(RS_ZWRITE, (u32)p->unk8F);
 }
 
 /* A room's model slot (at 0x60 in Room): texture slots and parts, as in Slot1468. */
@@ -804,7 +805,7 @@ void draw_room_parts(void *obj) {
                 m = r->partMtx[part];
             }
             flmatAddTrans2(&m, D_00470090.offset);
-            flSetRenderState(0x1A, (u32)&m);
+            flSetRenderState(RS_MTX_SLOT(0), (u32)&m);
             if (model->parts[part].unk88 != 0) {
                 apply_part_render_state(&model->parts[part], &r->unk920[part]);
             }
@@ -962,7 +963,7 @@ void draw_picture_with_texture(u8 *p, s32 tex) {
         h[0] = rescache_lookup_current(tex);
         if (h[0] != 0) {
             flReloadTexture(1, h);
-            flSetRenderState(4, h[0]);
+            flSetRenderState(RS_TEXTURE, h[0]);
             emit_float_textured_sprite(p + 8);
         }
         break;
@@ -970,7 +971,7 @@ void draw_picture_with_texture(u8 *p, s32 tex) {
         h[0] = rescache_lookup_current(tex);
         if (h[0] != 0) {
             flReloadTexture(1, h);
-            flSetRenderState(4, h[0]);
+            flSetRenderState(RS_TEXTURE, h[0]);
             if (p[0] & 0x10) {
                 project_textured_triangle_packet(p + 8);
             } else {
@@ -1332,7 +1333,7 @@ void Effect_DrawQueuedPicture(DrawCb *cb) {
     }
     }
     flmatInit(&m);
-    flSetRenderState(0x1A, (u32)&m);
+    flSetRenderState(RS_MTX_SLOT(0), (u32)&m);
     for (i = 0; i < n; i++) {
         draw_picture_with_texture((u8 *)&buf[i], pic->tex);
     }
@@ -1436,7 +1437,7 @@ void Shadow_DrawQueued(void) {
         }
         if (gGame.state == 2 || gShadowQueueCount != 0) {
             if (gGame.state != 4 || (u32)gGame.step > 1) {
-                flSetRenderState(0x63, 0x10000);
+                flSetRenderState(RS_TEX_FILTER, 0x10000);
                 D_0023BCE8 = 0x1C0;
                 D_0023BCE4 = 0;
                 D_0023BCE0 = 0;
@@ -1472,7 +1473,7 @@ void Shadow_DrawQueued(void) {
     if (gOptions.unk45 != 1) {
         return;
     }
-    flSetRenderState(0x63, 0x10000);
+    flSetRenderState(RS_TEX_FILTER, 0x10000);
     D_0023BCE8 = 0x1C0;
     D_0023BCE4 = 0;
     D_0023BCE0 = 0;
@@ -1927,13 +1928,13 @@ s32 func_00347D60(ShadowPoint *p) {
 /* The renderer's defaults for models.
    Both games. */
 void set_model_render_defaults(void) {
-    flSetRenderState(0x5E, 0x32);
-    flSetRenderState(0xD, 0);
-    flSetRenderState(0x5F, 5);
-    flSetRenderState(0x60, 0);
-    flSetRenderState(0x67, (u32)-1);
-    flSetRenderState(0x63, 0);
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_BLEND, 0x32);
+    flSetRenderState(RS_BLEND_OP, 0);
+    flSetRenderState(RS_ALPHA_TEST, 5);
+    flSetRenderState(RS_ALPHA_REF, 0);
+    flSetRenderState(RS_COLOR2, (u32)-1);
+    flSetRenderState(RS_TEX_FILTER, 0);
+    flSetRenderState(RS_ZWRITE, 1);
 }
 
 extern u8 D_0023BCBC;
@@ -1978,7 +1979,7 @@ void draw_character_and_held_item(void *obj) {
     DrawObjFull *o = obj;
     s8 *held;
 
-    flSetRenderState(0x63, 0);
+    flSetRenderState(RS_TEX_FILTER, 0);
     o->drawn = 0;
     if (!(o->active & o->visible)) {
         goto end;
@@ -2088,7 +2089,7 @@ void Character_DrawBlobShadow(DrawCb *cb) {
     reset_texture_matrix();
     t = &D_00389750;
     id = D_0038A774[Effect_FindModelIndex(5)][0];
-    flSetRenderState(0x1A, (u32)&m);
+    flSetRenderState(RS_MTX_SLOT(0), (u32)&m);
     if (((ModelPart *)D_00389750.buf)[id].group != -1 && ((ModelPart *)t->buf)[id].group != 0) {
         for (k = 0; k < ((ModelPart *)t->buf)[id].nmats; k++) {
             flSetRenderState((u8)(k + 0x3A), (u32)gMaterials[t->ids[((ModelPart *)t->buf)[id].mats[k]]]);
@@ -2098,9 +2099,9 @@ void Character_DrawBlobShadow(DrawCb *cb) {
         } else {
             set_model_render_defaults();
         }
-        flSetRenderState(0x6C, 0);
+        flSetRenderState(RS_ZWRITE, 0);
         flExecuteClay(((ModelPart *)t->buf)[id].group, 0);
-        flSetRenderState(0x6C, 1);
+        flSetRenderState(RS_ZWRITE, 1);
     }
 }
 
@@ -2153,10 +2154,10 @@ void Effect_DrawQueuedPart(DrawCb *cb) {
     def = e->def;
     md = def->model;
     flmatInit(&m);
-    flSetRenderState(0x5F, 5);
-    flSetRenderState(0x60, (u32)NULL);
+    flSetRenderState(RS_ALPHA_TEST, 5);
+    flSetRenderState(RS_ALPHA_REF, (u32)NULL);
     flmatMakeTrans(&m3, p->uv[0], p->uv[1], 0.0f);
-    flSetRenderState(0x19, (u32)&m3);
+    flSetRenderState(RS_UV_MTX, (u32)&m3);
     if (p->flags & 0x400) {
         set_blend_mode(4, 1);
     } else {
@@ -2181,18 +2182,18 @@ void Effect_DrawQueuedPart(DrawCb *cb) {
                 flSetRenderState((u8)(i + 0x3A), (u32)&mat);
             }
             Effect_BuildPartMatrix(e, p, p->flags, &m2);
-            flSetRenderState(0x1A, (u32)&m2);
+            flSetRenderState(RS_MTX_SLOT(0), (u32)&m2);
             if ((*(RoomPart **)(md + 0x808))[k].unk90[0] == 2) {
                 route_global_light_publication(e->unk238, 1);
             } else {
                 route_global_light_publication(e->unk238, 0);
             }
             if (p->flags & 0x10000) {
-                flSetRenderState(0x6C, (u32)NULL);
+                flSetRenderState(RS_ZWRITE, (u32)NULL);
                 flExecuteClay((*(RoomPart **)(md + 0x808))[k].model, 0);
-                flSetRenderState(0x6C, 1);
+                flSetRenderState(RS_ZWRITE, 1);
             } else {
-                flSetRenderState(0x6C, 1);
+                flSetRenderState(RS_ZWRITE, 1);
                 flExecuteClay((*(RoomPart **)(md + 0x808))[k].model, 0);
             }
         }
@@ -2223,7 +2224,7 @@ void set_texture_matrix_translation(f32 *pos) {
 
     flmatMakeTrans(&m, pos[0], pos[1], pos[2]);
     flmatSetXYZ33(&m, 0.0f, 0.0f, 0.0f);
-    flSetRenderState(0x19, (u32)&m);
+    flSetRenderState(RS_UV_MTX, (u32)&m);
 }
 
 /* The texture offsets (u, v) for an environment map seen on a surface at pos with normal angles rot
@@ -2272,7 +2273,7 @@ void set_env_map_texture_matrix(f32 *pos, s16 *rot) {
     u = flFraction(x + c);
     flmatMakeTrans(&m, u, flFraction(y + d), 0.0f);
     flmatSetXYZ33(&m, 0.0f, 0.0f, 0.0f);
-    flSetRenderState(0x19, (u32)&m);
+    flSetRenderState(RS_UV_MTX, (u32)&m);
 }
 
 /* Sets the texture matrix (render state 0x19) to a translation to the two offsets get_env_map_offsets gives for pos,
@@ -2286,7 +2287,7 @@ void set_env_map_texture_matrix_at(f32 *pos, s16 *rot, f32 *mat) {
     get_env_map_offsets(pos, rot, mat, &u, &v);
     flmatMakeTrans(&m, u, v, 0.0f);
     flmatSetXYZ33(&m, 0.0f, 0.0f, 0.0f);
-    flSetRenderState(0x19, (u32)&m);
+    flSetRenderState(RS_UV_MTX, (u32)&m);
 }
 
 #pragma push
@@ -2330,18 +2331,18 @@ void draw_sorted_part(DrawCb *cb) {
     } else {
         set_model_render_defaults();
     }
-    flSetRenderState(0x67, -1);
+    flSetRenderState(RS_COLOR2, -1);
     if (s->env != 0) {
-        flSetRenderState(0x5E, 0x12);
+        flSetRenderState(RS_BLEND, 0x12);
     } else {
-        flSetRenderState(0x5E, 0x32);
+        flSetRenderState(RS_BLEND, 0x32);
     }
     set_texture_matrix_translation(&s->envU);
     for (i = 0; i < ((ModelPart *)model->buf)[s->part].nmats; i++) {
         flSetRenderState((u8)(i + 0x3A), (u32)gMaterials[model->ids[((ModelPart *)model->buf)[s->part].mats[i]]]);
     }
-    flSetRenderState(0x1A, (u32)&s->m);
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_MTX_SLOT(0), (u32)&s->m);
+    flSetRenderState(RS_ZWRITE, 1);
     flExecuteClay(((ModelPart *)model->buf)[s->part].group, 0);
 }
 #pragma pop
@@ -2384,11 +2385,11 @@ void draw_sorted_skinned_part(DrawCb *cb) {
     } else {
         set_model_render_defaults();
     }
-    flSetRenderState(0x67, -1);
+    flSetRenderState(RS_COLOR2, -1);
     if (s->env != 0) {
-        flSetRenderState(0x5E, 0x12);
+        flSetRenderState(RS_BLEND, 0x12);
     } else {
-        flSetRenderState(0x5E, 0x32);
+        flSetRenderState(RS_BLEND, 0x32);
     }
     set_texture_matrix_translation(&s->envU);
     for (i = 0; i < ((ModelPart *)model->buf)[s->part].nmats; i++) {
@@ -2478,9 +2479,9 @@ void draw_object_model(void *obj) {
     sample_position_sector(pos);
     flmatMakeTrans(&mat, 0.0f, 0.0f, 0.0f);
     flmatSetXYZ33(&mat, 0.0f, 0.0f, 0.0f);
-    flSetRenderState(0x19, (u32)&mat);
-    flSetRenderState(0x5E, 0x32);
-    flSetRenderState(0x67, -1);
+    flSetRenderState(RS_UV_MTX, (u32)&mat);
+    flSetRenderState(RS_BLEND, 0x32);
+    flSetRenderState(RS_COLOR2, -1);
     h = Model_GetSkinWorkArea(0xFF);
     flSetSkinTransMatrixList(h, *m->blocks);
     *(Quad16 *)rot = *(Quad16 *)o->rot;

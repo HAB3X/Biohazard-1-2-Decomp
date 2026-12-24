@@ -62,7 +62,7 @@ struct AdxEnc {
     short outpan[2];        /* 0x2EA */
 }; /* size 0x2F0 */
 
-/* Sets how many samples to encode, for the encoder and for the header.
+/* Sets how many sound values to pack, for the packer and for the header.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_SetTotalNumSmpl

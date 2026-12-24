@@ -54,12 +54,18 @@ Sint32 adxt_exec_tsvr(void* object);
 
 Sint32 adxt_exec_fssvr(void* object);
 
+/* Starts the sound library. The game calls it once before any music or voice can play. The first caller starts every
+   part and registers the library's regular rounds; later callers are only counted.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_inis.c ADXT_Init
 void ADXT_Init()  {
     Bool is_thread_setup;
     adxt_build;
 
     if (adxt_init_cnt == 0) {
+        /* Step 1. With the library's lock held, start the parts: pipes, error path, file readers, decoders, files,
+           sound output. */
         ADXCRS_Init();
         ADXCRS_Lock();
         SJUNI_Init();
@@ -76,9 +82,13 @@ void ADXT_Init()  {
 
         LSC_Init();
         SVM_Init();
+        /* Step 2. Route the output's and the file reader's errors to the library's error path, and clear the
+           players. */
         ADXRNA_EntryErrFunc(adxini_rnaerr_cbfn, NULL);
         LSC_EntryErrFunc(adxini_lscerr_cbfn, NULL);
         memset(adxt_obj, 0, sizeof(adxt_obj));
+        /* Step 3. Register the regular rounds. With the library's own jobs set up, three rounds run separately;
+           otherwise one round does all three. */
         is_thread_setup = ADXM_IsSetupThrd();
 
         if ((is_thread_setup == 1) && (adxt_vsync_svr_flag == 1)) {
@@ -89,6 +99,7 @@ void ADXT_Init()  {
             adxt_svr_main_id = SVM_SetCbSvr(5, adxt_exec_main_nothrd, NULL);
         }
 
+        /* Step 4. Rounds are taken to run 60 times a second. */
         adxt_vsync_cnt = 0;
         ADXT_SetDefSvrFreq(60);
         ADXCRS_Unlock();

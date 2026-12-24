@@ -86,7 +86,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Thanatos_StepDoorBreakthroughF2` | Places Thanatos at its room-entry door or spawn spot, waits out the door interaction timer, plays breakthrough motion 0x12, and resets its room entry state ... |
+| `Thanatos_StepDoorBreakthroughF2` | Thanatos comes into the room |
 
 ### [thanatos_get_room_floor_band.c](thanatos_get_room_floor_band.c)
 
@@ -107,7 +107,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Thanatos_LeapIntoRoom` | Its entrance by a leap into the room |
+| `Thanatos_LeapIntoRoom` | Thanatos leaps into the room |
 
 ### [thanatos_pick_calm_action.c](thanatos_pick_calm_action.c)
 
@@ -134,7 +134,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Thanatos_ShouldLeaveForTarget` | Checks whether Thanatos has stayed on another floor band from its target for three seconds in scenarios 0x50 or 0x56, and if so picks the jump node and flags ... |
+| `Thanatos_ShouldLeaveForTarget` | Decides whether Thanatos should jump to another level of the room |
 
 ### [thanatos_strike_step_f2.c](thanatos_strike_step_f2.c)
 
@@ -142,7 +142,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Thanatos_StrikeStepF2` | Action 2, steps 0, 1 and 3: strikes at its target with the step's motion (D_0024A2C8), turned toward it first when it is out of view, setting its two strike ... |
+| `Thanatos_StrikeStepF2` | Action 2, steps 0, 1 and 3: Thanatos strikes at its target |
 
 ### [thanatos_turn_and_wait_f1.c](thanatos_turn_and_wait_f1.c)
 

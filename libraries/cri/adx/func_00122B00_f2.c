@@ -98,7 +98,7 @@ typedef ADXB_OBJ* ADXB;
 
 extern void (*ac3setsjifunc)(Sint32, SJ);
 
-/* Gives the input stream joint sj to the AC-3 part of the decoder (unkBC), when it has one.
+/* Tells an unpacker's AC-3 part which pipe its packed data comes from, when it has such a part.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME vJ0yf.c ADXB_SetAc3InSj

@@ -9,7 +9,7 @@
 
 void adxsjd_clear(AdxSjdObj *sjd);
 
-/* Tells the AHX and AC-3 decoders that no more data comes.
+/* Tells a sound decoder's AHX and AC-3 parts that no more data is coming.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_TermSupply
@@ -18,7 +18,7 @@ void ADXSJD_TermSupply(AdxSjdObj *sjd) {
     ADXB_Ac3TermSupply(sjd->adxb);
 }
 
-/* Starts a decoder: the next thing it reads is the header.
+/* Starts a sound decoder: its counts are cleared and the next thing it does is read the sound's header.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_Start
@@ -27,7 +27,7 @@ void ADXSJD_Start(AdxSjdObj *sjd) {
     sjd->stat = ADXSJD_STAT_DECHDR;
 }
 
-/* Stops a decoder.
+/* Stops a sound decoder and its unpacker.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_Stop
@@ -36,8 +36,9 @@ void ADXSJD_Stop(AdxSjdObj *sjd) {
     sjd->stat = ADXSJD_STAT_STOP;
 }
 
-/* Where the block decoder writes next: takes a free chunk from every output and gives its place in the buffer, its
-   room and how far the trap sample is, all in samples.
+/* Answers the unpacker's question "where does the next sound go": takes a stretch of free room from each channel's
+   output pipe, and gives its place in the sound memory, how much room there is (up to a set limit), and how many
+   sound values are left before the "reached this point" mark.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c adxsjd_get_wr
@@ -61,8 +62,7 @@ short *adxsjd_get_wr(void *obj, int *offset, int *room, int *until_trap) {
     return ADXB_GetPcmBuf(sjd->adxb);
 }
 
-/* Starts decoding the next piece of the stream: ends it at the footer or the last sample, waits while the output has
-   no room for a block, and otherwise hands the input to the block decoder.
+/* Gets the next stretch of packed sound ready for the unpacker. In: `sjd`, the decoder.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c adxsjd_decexec_start
@@ -77,13 +77,17 @@ void adxsjd_decexec_start(AdxSjdObj *sjd) {
 
     adxb = sjd->adxb;
     sji = sjd->sji;
+    /* Step 1. If the "reached this point" mark has been passed, call its function (this is how loops are made). */
     if (sjd->dtrpsmpl >= 0 && sjd->dtrpcnt >= sjd->dtrpsmpl && sjd->dtrpfunc != 0) {
         sjd->dtrpfunc(sjd->dtrpobj);
     }
+    /* Step 2. When set to finish on empty input and the input is empty: finished. */
     if (sjd->empty_end == 1 && sji->vtbl->getNumData(sji, 1) == 0) {
         sjd->stat = ADXSJD_STAT_DECEND;
         return;
     }
+    /* Step 3. Take the data waiting. If it is the ADX end block: finished; use the block up, and the zeros that
+       follow it. */
     sji->vtbl->getChunk(sji, 1, 0x7fffffff, &sjd->cki);
     if (ADXB_GetFormat(adxb) == ADXB_FORMAT_ADX && sjd->cki.len >= 4
         && (unsigned short)((*(unsigned short *)sjd->cki.data << 8) | ((unsigned char *)sjd->cki.data)[1]) == 0x8001) {
@@ -118,15 +122,19 @@ void adxsjd_decexec_start(AdxSjdObj *sjd) {
         }
         return;
     }
+    /* Step 4. All the sound values have been unpacked: finished. */
     if (sjd->decpos >= ADXSJD_GetTotalNumSmpl(sjd)) {
         sjd->stat = ADXSJD_STAT_DECEND;
         sji->vtbl->ungetChunk(sji, 1, &sjd->cki);
         return;
     }
+    /* Step 5. No room in the output for a whole block: try again later. */
     if (ADXSJD_GetBlkSmpl(sjd) > sjd->sjo[0]->vtbl->getNumData(sjd->sjo[0], 0) / 2) {
         sji->vtbl->ungetChunk(sji, 1, &sjd->cki);
         return;
     }
+    /* Step 6. The AHX and AC-3 parts take their data from the pipe themselves, so it goes back. Hand the data to the
+       unpacker and start it. */
     if (ADXB_GetFormat(adxb) == ADXB_FORMAT_AHX) {
         sji->vtbl->ungetChunk(sji, 1, &sjd->cki);
     }
@@ -137,8 +145,7 @@ void adxsjd_decexec_start(AdxSjdObj *sjd) {
     ADXB_Start(adxb);
 }
 
-/* Takes over what the block decoder has done: gives the used input back, shows the samples to the filter function,
-   passes them to the outputs and counts them.
+/* Collects what the unpacker produced in a round. In: `sjd`, the decoder.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c adxsjd_decexec_end
@@ -154,6 +161,7 @@ void adxsjd_decexec_end(AdxSjdObj *sjd) {
 
     adxb = sjd->adxb;
     sji = sjd->sji;
+    /* Step 1. Take the counts of bytes used and sound values made, never more values than the sound has left. */
     total = ADXB_GetTotalNumSmpl(adxb);
     bytes = ADXB_GetDecDtLen(adxb);
     n = ADXB_GetDecNumSmpl(adxb);
@@ -161,9 +169,12 @@ void adxsjd_decexec_end(AdxSjdObj *sjd) {
     if (n >= total) {
         n = total;
     }
+    /* Step 2. Hand the used input back to the input pipe as free, and keep the rest. */
     SJ_SplitChunk(&sjd->cki, bytes, &ck, &rest);
     sji->vtbl->putChunk(sji, 0, &ck);
     sji->vtbl->ungetChunk(sji, 1, &rest);
+    /* Step 3. For each channel: show the new sound to the game's filter function if one is set, pass it on down the
+       output pipe as data, and hand back the unused room. */
     for (ch = 0; ch < ADXB_GetNumChan(sjd->adxb); ch++) {
         SJ_SplitChunk(&sjd->cko[ch], n * 2, &ck, &rest);
         if (sjd->dfltfunc != 0) {
@@ -172,6 +183,7 @@ void adxsjd_decexec_end(AdxSjdObj *sjd) {
         sjd->sjo[ch]->vtbl->putChunk(sjd->sjo[ch], 1, &ck);
         sjd->sjo[ch]->vtbl->ungetChunk(sjd->sjo[ch], 0, &rest);
     }
+    /* Step 4. Add to the running totals and make the unpacker ready for the next stretch. */
     sjd->total_decsmpl += n;
     sjd->total_decdtlen += bytes;
     sjd->decpos += n;
@@ -180,7 +192,7 @@ void adxsjd_decexec_end(AdxSjdObj *sjd) {
     ADXB_Reset(adxb);
 }
 
-/* Counts what a decoder that handles the streams itself (AHX, AC-3) has done.
+/* Adds to a decoder's running totals what an AHX or AC-3 part did in a round. Those parts move the data themselves.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c adxsjd_decexec_extra
@@ -199,7 +211,7 @@ void adxsjd_decexec_extra(AdxSjdObj *sjd) {
     sjd->decpos += remaining;
 }
 
-/* How many bytes have been decoded.
+/* Gives how many bytes of packed data a sound decoder has unpacked so far.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetDecDtLen
@@ -207,7 +219,7 @@ int ADXSJD_GetDecDtLen(AdxSjdObj *sjd) {
     return sjd->total_decdtlen;
 }
 
-/* How many samples have been decoded.
+/* Gives how many sound values a decoder has unpacked so far.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetDecNumSmpl
@@ -215,7 +227,7 @@ int ADXSJD_GetDecNumSmpl(AdxSjdObj *sjd) {
     return sjd->total_decsmpl;
 }
 
-/* Sets the sample the decoder is at.
+/* Sets the sound value a decoder is taken to be at.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_SetDecPos
@@ -223,7 +235,7 @@ void ADXSJD_SetDecPos(AdxSjdObj *sjd, int value) {
     sjd->decpos = value;
 }
 
-/* The sample the decoder is at.
+/* Gives the decoding position set earlier on a sound decoder.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetDecPos
@@ -231,7 +243,7 @@ int ADXSJD_GetDecPos(AdxSjdObj *sjd) {
     return sjd->decpos;
 }
 
-/* Sets the key text of sounds without one of their own.
+/* Sets the key text used for scrambled sounds that have none of their own.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_SetDefExtString
@@ -239,7 +251,7 @@ void ADXSJD_SetDefExtString(const char *text) {
     ADXB_SetDefExtString(text);
 }
 
-/* Sets the decoder's key text. (DW4's ADXSJD_ResetDefFmt has the same code around another call.)
+/* Sets one decoder's key text for scrambled sound.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_ResetDefFmt
@@ -247,7 +259,8 @@ void ADXSJD_SetExtString(AdxSjdObj *sjd, const char *text) {
     ADXB_SetExtString(sjd->adxb, text);
 }
 
-/* Registers the function that is shown the decoded samples before they go to the output.
+/* Registers a function that is shown each stretch of unpacked sound before it goes to the output. A game can use it
+   to watch or change the sound.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_EntryFltFunc
@@ -256,7 +269,7 @@ void ADXSJD_EntryFltFunc(AdxSjdObj *sjd, void (*func)(void *context, int ch, cha
     sjd->dfltobj = context;
 }
 
-/* Registers the function that is called at the trap sample.
+/* Registers the function a decoder calls when it reaches a set point in the sound. The player uses it to loop.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_EntryTrapFunc
@@ -265,7 +278,7 @@ void ADXSJD_EntryTrapFunc(AdxSjdObj *sjd, void (*func)(void *context), void *con
     sjd->dtrpobj = context;
 }
 
-/* Sets after how many samples the trap function is called; a negative number for never.
+/* Sets after how many sound values the "reached this point" function is called; a negative number for never.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_SetTrapNumSmpl
@@ -273,7 +286,7 @@ void ADXSJD_SetTrapNumSmpl(AdxSjdObj *sjd, int value) {
     sjd->dtrpsmpl = value;
 }
 
-/* After how many samples the trap function is called.
+/* Gives after how many sound values the "reached this point" function is called.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetTrapNumSmpl
@@ -281,7 +294,7 @@ int ADXSJD_GetTrapNumSmpl(AdxSjdObj *sjd) {
     return sjd->dtrpsmpl;
 }
 
-/* Sets the count of samples towards the trap.
+/* Sets the count of sound values towards the "reached this point" mark.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_SetTrapCnt
@@ -289,7 +302,7 @@ void ADXSJD_SetTrapCnt(AdxSjdObj *sjd, int value) {
     sjd->dtrpcnt = value;
 }
 
-/* The count of samples towards the trap.
+/* Gives the count of sound values towards the "reached this point" mark.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetTrapCnt
@@ -297,7 +310,7 @@ int ADXSJD_GetTrapCnt(AdxSjdObj *sjd) {
     return sjd->dtrpcnt;
 }
 
-/* The cutoff frequency the prediction was made for.
+/* Gives the frequency setting from the sound's header.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetCof
@@ -305,7 +318,7 @@ int ADXSJD_GetCof(AdxSjdObj *sjd) {
     return ADXB_GetCof(sjd->adxb);
 }
 
-/* How many loops the header lists.
+/* Gives how many loops the sound's header lists.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetNumLoop
@@ -313,7 +326,7 @@ int ADXSJD_GetNumLoop(AdxSjdObj *sjd) {
     return ADXB_GetNumLoop(sjd->adxb);
 }
 
-/* How many samples were put before the sound to start the loop on a whole block.
+/* Gives how many silent sound values were put in front of the sound so its loop starts on a block boundary.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetLpInsNsmpl
@@ -321,7 +334,7 @@ int ADXSJD_GetLpInsNsmpl(AdxSjdObj *sjd) {
     return ADXB_GetLpInsNsmpl(sjd->adxb);
 }
 
-/* The sample the loop starts at.
+/* Gives the sound value the loop starts at.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetLpStartPos
@@ -329,7 +342,7 @@ int ADXSJD_GetLpStartPos(AdxSjdObj *sjd) {
     return ADXB_GetLpStartPos(sjd->adxb);
 }
 
-/* Where the loop starts, in bytes; 0 without a handle.
+/* Gives where the loop starts, in bytes; 0 without a decoder.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetLpStartOfst
@@ -340,7 +353,7 @@ int ADXSJD_GetLpStartOfst(AdxSjdObj *sjd) {
     return ADXB_GetLpStartOfst(sjd->adxb);
 }
 
-/* The sample the loop ends at.
+/* Gives the sound value the loop ends at.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetLpEndPos
@@ -348,7 +361,7 @@ int ADXSJD_GetLpEndPos(AdxSjdObj *sjd) {
     return ADXB_GetLpEndPos(sjd->adxb);
 }
 
-/* Where the loop ends, in bytes.
+/* Gives where the loop ends, in bytes.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetLpEndOfst
@@ -356,7 +369,7 @@ int ADXSJD_GetLpEndOfst(AdxSjdObj *sjd) {
     return ADXB_GetLpEndOfst(sjd->adxb);
 }
 
-/* The length of the header part with the data ID, the volume and the pan; 0 when there is none.
+/* Gives the length of the header's extra information block (identity, volume, positions); 0 when there is none.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetAinfLen
@@ -364,7 +377,7 @@ int ADXSJD_GetAinfLen(AdxSjdObj *sjd) {
     return ADXB_GetAinfLen(sjd->adxb);
 }
 
-/* The volume the header asks for; 0 without one or before the header has been read.
+/* Gives the volume the sound's header asks for; 0 when the header has none or has not been read yet.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetDefOutVol
@@ -375,7 +388,8 @@ short ADXSJD_GetDefOutVol(AdxSjdObj *sjd) {
     return 0;
 }
 
-/* The pan the header asks for; -128 without one or before the header has been read.
+/* Gives the left-right position the sound's header asks for, for one channel; -128 ("not set") when the header has
+   none or has not been read yet.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetDefPan
@@ -388,7 +402,7 @@ short ADXSJD_GetDefPan(AdxSjdObj *sjd, int ch) {
     return -128;
 }
 
-/* The data ID in the header; 0 without one or before the header has been read.
+/* Gives the identity text in the sound's header; 0 when the header has none or has not been read yet.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetDataId
@@ -399,7 +413,7 @@ char *ADXSJD_GetDataId(AdxSjdObj *sjd) {
     return 0;
 }
 
-/* The length of the header.
+/* Gives the length of the sound's header in bytes.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetHdrLen
@@ -407,7 +421,7 @@ int ADXSJD_GetHdrLen(AdxSjdObj *sjd) {
     return sjd->hdrlen;
 }
 
-/* The bits per sample of the data.
+/* Gives how many bits each sound value has in the packed data a decoder reads.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetFmtBps

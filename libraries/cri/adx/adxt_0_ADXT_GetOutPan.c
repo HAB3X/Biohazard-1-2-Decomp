@@ -8,7 +8,7 @@
 
 extern char E02080826_ADXT_GetOutPan_parameter_error[];
 
-/* The pan of channel ch; 0, after an error report, without a handle.
+/* Gives the left-right position of one of a player's channels; 0 with an error report when no player is given.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetOutPan

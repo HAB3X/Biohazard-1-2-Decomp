@@ -7,7 +7,7 @@
 
 float func_00145DA8(float y, float x);
 
-/* The angle of the point (x, y).
+/* Passes its value straight on to func_00145DA8 and returns the answer: in this copy, a square root.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00145A80.gcc.c func_00145E38

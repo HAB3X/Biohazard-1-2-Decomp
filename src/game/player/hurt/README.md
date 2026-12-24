@@ -14,7 +14,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Char_RunActionThree` | Runs a character's action 3 (hurt or knocked about) by its step; at its first frame our own player stops keeping its old walking direction |
+| `Char_RunActionThree` | Runs a character's hurt action (action 3): being hit, knocked down, thrown, getting up |
 
 ### [hurt.c](hurt.c)
 
@@ -42,8 +42,8 @@ Drafts that do not match the game yet: `Actor_StepFall`.
 
 | Function | What it does |
 |---|---|
-| `Char_StepStruck` | A character is hit: it turns to or from the hit and staggers, or for a hard hit (strength 2) falls and slides, or crawls when there is no room behind it |
-| `Char_StepBlownAway` | A character is knocked off its feet: it turns to or from the hit, flies by gFlightDefs (its rows 2 and 3), lands and slides until it lies there |
+| `Char_StepStruck` | A character is hit |
+| `Char_StepBlownAway` | A character is blown off its feet |
 
 ### [hurt_die_from_attack_f2.c](hurt_die_from_attack_f2.c)
 
@@ -51,11 +51,11 @@ Drafts that do not match the game yet: `Actor_StepFall`.
 
 | Function | What it does |
 |---|---|
-| `Char_DieFromAttackA` | Kills a character with an attack: turns it toward or away from the attacker, plays the motion its own table gives for that side, then drops its items and ... |
-| `Char_DieFromAttackB` | Kills a character with an attack, the same as Char_DieFromAttackA with the motion table of the second copy |
-| `Char_DieFromAttackC` | Kills a character with an attack, the same as Char_DieFromAttackA with the motion table of the third copy |
-| `Char_DieFromAttackD` | Kills a character with an attack, the same as Char_DieFromAttackA with the motion table of the fourth copy |
-| `Char_DieFromAttackE` | Kills a character with an attack, the same as Char_DieFromAttackA with the motion table of the fifth copy |
+| `Char_DieFromAttackA` | A character is killed by an attack |
+| `Char_DieFromAttackB` | A character is killed by an attack: the same as Char_DieFromAttackA, with this copy's table of death animations (D_00718F50) |
+| `Char_DieFromAttackC` | A character is killed by an attack: the same as Char_DieFromAttackA, with this copy's table of death animations (D_00718FD0) |
+| `Char_DieFromAttackD` | A character is killed by an attack: the same as Char_DieFromAttackA, with this copy's table of death animations (D_00719020) |
+| `Char_DieFromAttackE` | A character is killed by an attack: the same as Char_DieFromAttackA, with this copy's table of death animations (D_007190C0) |
 
 ### [hurt_die_without_motion.c](hurt_die_without_motion.c)
 
@@ -103,9 +103,9 @@ Drafts that do not match the game yet: `Actor_StepFall`.
 
 | Function | What it does |
 |---|---|
-| `Char_StepShoved2` | The shove step again (0x005A19E0) |
-| `Char_StepShoved4` | A fourth copy of the shove step, with its own table of shove motions (D_00718F30); it also keeps the turn it gives bone 1 in that bone's posed rotation |
-| `Char_StepShoved3` | The shove step again (0x005A2130) |
+| `Char_StepShoved2` | A character is shoved by someone, staggers and falls over: the second copy (its table is D_007190A0) |
+| `Char_StepShoved4` | The fourth copy (its table is D_00718F30) |
+| `Char_StepShoved3` | The third copy (its table is D_00719100) |
 
 ### [struck_f2.c](struck_f2.c)
 
@@ -113,6 +113,6 @@ Drafts that do not match the game yet: `Actor_StepFall`.
 
 | Function | What it does |
 |---|---|
-| `Char_StepStruckF2` | A character is hit: it turns to or from the hit and staggers, or for a hard hit (strength 2) falls and slides |
+| `Char_StepStruckF2` | A character is hit |
 
 Made by `tools/signs.py`.

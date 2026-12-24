@@ -3,6 +3,7 @@
 /* GAME.BIN: draws the map screen. */
 
 #include "common.h"
+#include "capcom/render_state.h"
 #include "ver.h"
 #include "options.h"
 #include "object.h"
@@ -20,11 +21,11 @@
 #define SET_UP_SPRITES()          \
     set_alpha_render_state_two();   \
     Loading_Request();              \
-    flSetRenderState(0xD, 0);       \
-    flSetRenderState(0x5F, 5);      \
-    flSetRenderState(0x60, 0);      \
+    flSetRenderState(RS_BLEND_OP, 0);       \
+    flSetRenderState(RS_ALPHA_TEST, 5);      \
+    flSetRenderState(RS_ALPHA_REF, 0);      \
     set_blend_mode(4, 5);           \
-    flSetRenderState(0x6C, 0)
+    flSetRenderState(RS_ZWRITE, 0)
 
 /* Makes a sprite show an icon.
    Both games. */
@@ -72,7 +73,7 @@
             icon = &gMenuIcons[gRecordIcons[rec->flags & 0x7F]];                            \
             set_blend_mode(4, 5);                                                           \
             flReloadTexture(1, &gMenu.tex[icon->page]);                                \
-            flSetRenderState(4, gMenu.tex[icon->page]);                                \
+            flSetRenderState(RS_TEXTURE, gMenu.tex[icon->page]);                                \
             SET_ICON(s, icon);                                                              \
             if (gMapDefinition->sizeStep == 2) {                                                \
                 SCALE_ICON(s, zoom);                                                        \
@@ -147,8 +148,8 @@ void Map_DrawScreen(void) {
                   gMapDefinition->floorScale * gMapDefinition->magnify);
     send_item_icon_packets();
 #ifndef VERSION_F2
-    flSetRenderState(0x63, 0x10000);
-    flSetRenderState(0x6C, 0);
+    flSetRenderState(RS_TEX_FILTER, 0x10000);
+    flSetRenderState(RS_ZWRITE, 0);
     set_blend_mode(4, 5);
 #endif
     Map_DrawDoors(gMapDefinition->floor, x, y, gMapDefinition->zoom,
@@ -161,7 +162,7 @@ void Map_DrawScreen(void) {
         sx = flPs2State.width / 640.0f;
         turn = 6.2831855f * ((gPlayers[gGame.playerNo].rot[1] + 0x4000) & 0xFFFF) / 65536.0f;
         flReloadTexture(1, &D_00723EB4[1]);
-        flSetRenderState(4, D_00723EB4[1]);
+        flSetRenderState(RS_TEXTURE, D_00723EB4[1]);
         px = x + (s32)(gMapDefinition->centreX * gMapDefinition->magnify);
         py = (s16)(y + (s32)(gMapDefinition->centreY * gMapDefinition->magnify));
         for (i = 0; i < 2; i++) {
@@ -221,7 +222,7 @@ void Map_DrawScreen(void) {
                 if (gMapDefinition->markShown[p] != 0 && MapView_ProjectPlayer(gMapDefinition, p, at) == 1) {
                     PLACE_ICON(mark[3], at);
                     flReloadTexture(1, &markTex[3]);
-                    flSetRenderState(4, markTex[3]);
+                    flSetRenderState(RS_TEXTURE, markTex[3]);
                     DRAW_IF_ON_SCREEN(mark[3]);
                 }
             } else if (MapView_ProjectPlayer(gMapDefinition, p, at) == 1) {
@@ -232,7 +233,7 @@ void Map_DrawScreen(void) {
                 at[0] *= gMapDefinition->magnify;
                 at[1] *= gMapDefinition->magnify;
                 flReloadTexture(1, &markTex[k]);
-                flSetRenderState(4, markTex[k]);
+                flSetRenderState(RS_TEXTURE, markTex[k]);
                 mark[k].x = (s16)at[0] + (s16)x;
                 mark[k].y = (s16)at[1] + (s16)y;
                 mark[k].x -= (s16)(mark[k].w / 2);
@@ -293,6 +294,6 @@ void Map_DrawScreen(void) {
         draw_text_at_cursor((char *)gMapDefinition->roomName);
     }
     draw_menu_border();
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
     set_blend_mode(4, 5);
 }

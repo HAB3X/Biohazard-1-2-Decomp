@@ -13,7 +13,7 @@ typedef struct IirFilt {
     short d1;           /* 0x0a */
 } IirFilt;
 
-/* Sets the last two samples, the newest first.
+/* Sets a rebuild worker's last two values, the newest first.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c iirflt_set_delay

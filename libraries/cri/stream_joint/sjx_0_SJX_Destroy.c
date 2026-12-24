@@ -21,7 +21,7 @@ struct SjxObj {
     int iopsjx;
 };
 
-/* Ends a link on both sides.
+/* Ends a pipe link on both sides.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjx.c SJX_Destroy

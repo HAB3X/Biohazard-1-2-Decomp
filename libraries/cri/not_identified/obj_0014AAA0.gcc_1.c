@@ -7,7 +7,7 @@
 #define func_0014AC28 ADXSJD_RestoreSnapshot
 #include "cri/adxsjd_ob.h" /* Outbreak's layout */
 
-/* Brings back the saved state of the decoder's ADXB.
+/* Saves the state of an ADX decoder's unpacker.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0014AAA0.gcc.c func_0014AC28

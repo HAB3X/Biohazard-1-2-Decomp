@@ -42,8 +42,7 @@ extern char D_0021E868[];
 
 void dvci_call_errfn(void *obj, const Char8 *msg);
 
-/* The bytes the last read brought in, once it has ended (stat 1), 0 before that. 0 too, after an error report, when the
-   handle is NULL.
+/* Says how many bytes the last read on a disc file brought, once it has finished; 0 in any other state.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME YenaW.c dvCiGetNumTr

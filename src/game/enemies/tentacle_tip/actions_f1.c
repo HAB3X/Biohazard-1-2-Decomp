@@ -249,7 +249,7 @@ void TentacleTip_DropFromCeiling(Thing *t) {
             t->act[2]++; /* on to the next piece */
             t->pos[1] = t->floorY;
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 3:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
@@ -315,7 +315,7 @@ void TentacleTip_LeapToItem(Thing *t) {
             t->act[2]++; /* on to the next piece */
             t->pos[1] = t->floorY;
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 5:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {

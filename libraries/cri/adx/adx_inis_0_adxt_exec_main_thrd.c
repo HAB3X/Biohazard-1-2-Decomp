@@ -24,6 +24,9 @@
 #include "cri/cri_mw.h"
 #include "cri/string_5.h"
 
+/* The main round in the form the round list wants: does one round for the file-queue readers. Out: 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_inis.c adxt_exec_main_thrd
 Sint32 adxt_exec_main_thrd(void* object)  {
     LSC_ExecServer();

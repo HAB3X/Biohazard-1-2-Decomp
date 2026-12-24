@@ -1,5 +1,8 @@
 /* FILE 1 ONLY | game > enemies > neptune shark > neptune_shark_pick_target_f1.c */
-/* Mutant shark Neptune (type 26), File 1: making a player that is in action 21 its target. */
+/* The mutant shark Neptune (enemy type 26), File 1: finding a player to chase.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -10,8 +13,12 @@ extern void *gNeptuneTarget;
 
 s32 Char_IsMotionKind21To24(DrawObjFull *o);
 
-/* Makes the first of the four players that is in action 21 the shark's target; returns 1 when there is one.
-   File 1 only. */
+/* Looks for a player in states 21 to 24 (probably: in the water) and makes the first one found the shark's target.
+
+   In: t, the shark. Out: 1 when there is such a player, 0 when none.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Neptune_TargetPlayerInAction21(Thing *t) {
     s16 i;
     DrawObjFull *o;

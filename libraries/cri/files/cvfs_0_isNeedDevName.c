@@ -5,7 +5,8 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_cvfs.h"
 
-/* 1 when the device takes file names with the device name in front.
+/* Asks a device whether it wants file names handed to it with the device name still in front. Out: 1 when it does; 0
+   when not, or when the device is unknown.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c isNeedDevName

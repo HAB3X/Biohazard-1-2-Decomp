@@ -170,7 +170,7 @@ s32 Enemy_FollowPendingTarget(Thing *t) {
         return 0;
     }
     Enemy_ForgetTargets(t);
-    t->unkC30 = n * (s16)(60 / gFrameStep);
+    t->targetHoldFrames = n * (s16)(60 / gFrameStep);
     FIELD(t, s16, VER(0xC32, 0xC50)) = 300 / gFrameStep;
     t->enemyFlags |= 0x20;
     p = &gPlayers[t->targetIndex];

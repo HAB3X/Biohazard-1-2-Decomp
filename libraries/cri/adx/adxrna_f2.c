@@ -12,7 +12,7 @@
 #define ADXRNA_Stop func_0012C390
 #include "cri/adxrna.h"
 
-/* Sends the output mode (mono, stereo and so on) to the sound processor.
+/* Sends the output mode (mono, stereo and so on) to the second processor.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXPS2_SendOutMode
@@ -20,7 +20,7 @@ void ADXPS2_SendOutMode(int outmode) {
     PS2RNA_RestoreIopSnd(outmode);
 }
 
-/* Switches the auxiliary (Dolby) output on.
+/* Switches the extra (Dolby) sound output on.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXPS2_StartAux
@@ -28,7 +28,7 @@ void ADXPS2_StartAux(void) {
     PS2RNA_SetupDolby();
 }
 
-/* Switches the auxiliary (Dolby) output off.
+/* Switches the extra (Dolby) sound output off.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXPS2_StopAux
@@ -36,7 +36,7 @@ void ADXPS2_StopAux(void) {
     PS2RNA_ShutdownDolby();
 }
 
-/* Sets whether a player uses the auxiliary (Dolby) output.
+/* Sets whether a player's sound goes to the extra (Dolby) output.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXPS2_SetStmType
@@ -44,7 +44,7 @@ void ADXPS2_SetStmType(AdxtObj *adxt, int sw) {
     PS2RNA_SetAuxSw(adxt->rna, sw);
 }
 
-/* Starts the output.
+/* Starts a sound output.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXRNA_Start
@@ -52,7 +52,7 @@ void ADXRNA_Start(void) {
     PS2RNA_Start();
 }
 
-/* Stops an output.
+/* Stops a sound output.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXRNA_Stop
@@ -60,7 +60,7 @@ void ADXRNA_Stop(Ps2Rna *rna) {
     PS2RNA_Stop(rna);
 }
 
-/* Passes a start sample on; PS2RNA has no such setting and only prints that.
+/* Passes a starting position on to this console's sound output, which has no such setting and only prints that.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXRNA_SetStartSmpl
@@ -68,7 +68,7 @@ void ADXRNA_SetStartSmpl(void) {
     PS2RNA_SetStartSmpl();
 }
 
-/* Sets how many channels an output plays.
+/* Sets how many channels a sound output plays.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXRNA_SetNumChan

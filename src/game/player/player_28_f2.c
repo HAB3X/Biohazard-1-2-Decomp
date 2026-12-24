@@ -102,7 +102,7 @@ void request_actor_sound_or_class1_remap(ActorD *a, s32 x);
    File 2 only. */
 void func_00561D50(Thing *t) {
     if (t->act[2] == 0) {
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->color[2] = 0xFF;
         t->color[1] = 0xFF;
         t->color[0] = 0xFF;
@@ -118,7 +118,7 @@ void func_00561D50(Thing *t) {
 void func_00561D90(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Actor_StartMotionIfNew(t, 0xF0);
         t->hasGoal = 0;
         break;
@@ -145,7 +145,7 @@ void func_00561D90(Thing *t) {
 void Enemy_StepHitReact1(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Actor_StartMotionIfNew(t, 0x12F);
         break;
     case 1:
@@ -166,7 +166,7 @@ void Enemy_StepHitReact1(Thing *t) {
 void func_00562040(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Actor_StartMotionIfNew(t, 0x130);
         break;
     case 1:
@@ -194,7 +194,7 @@ void func_005620F0(Thing *t) {
 void func_00562110(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Actor_StartMotionIfNew(t, 0x131);
         Enemy_ForgetTargets(t);
         request_spatial_actor_sound_bank12(t, 3, 0);
@@ -202,14 +202,14 @@ void func_00562110(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
         if (--t->timer1 < 0) {
             func_005625B0(t, 4, 1);
         }
-        Actor_AdvanceMotionTracks(t, 0.0f);
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 5:
         t->act[2] = 2;
@@ -223,7 +223,7 @@ void func_00562110(Thing *t) {
 void func_00562250(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Actor_StartMotionIfNew(t, 0x132);
         t->knockDown = 0;
         gEnemySets[t->set].dead = 0;
@@ -244,7 +244,7 @@ void Enemy_StartIdleOrDeath(Thing *t) {
         return;
     }
     start_motion_on_all_tracks_set_two(t, 0x64, 0.0f, 0.0f);
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
 /* Plays motion 0x96 or 0x97 with model bone 4 squashed to three quarters of its height, then returns the enemy to
@@ -253,7 +253,7 @@ void Enemy_StartIdleOrDeath(Thing *t) {
 void func_00569B70(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Actor_PlayMotionOnAllTracks(t, (t->act[3] & 1) + 0x96);
         func_0056A5D0(t, 0, 100.0f, 4.0f + t->motionTracks[0].endFrame);
         break;
@@ -279,7 +279,7 @@ void func_00569C70(Thing *t) {
 void func_00579C50(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         func_0057A6E0(t, 0x15E);
         t->grabAnswer = 0;
         t->parts[33] &= 0xFE;
@@ -302,8 +302,8 @@ void func_00579C50(Thing *t) {
    Enemy_TiltBone.
    File 2 only. */
 void func_00579FA0(Thing *t) {
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     D_00717E68[t->act[1]](t);
     Enemy_TiltBone(t, 0);
 }
@@ -313,7 +313,7 @@ void func_00579FA0(Thing *t) {
 void func_0057A140(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         func_0057A6E0(t, 0x12D);
         t->knockDown = 0;
         gEnemySets[t->set].dead = 0;
@@ -334,7 +334,7 @@ void func_0057A730(Thing *t) {
         return;
     }
     start_motion_on_all_tracks_set_two(t, 0x64, 0.0f, 0.0f);
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
 /* Starts motion id of the thing's kind on each layer of its bank, each at its start frame (layers past two use the
@@ -413,9 +413,9 @@ void func_0058B9D0(Thing *t) {
 void func_0058BA50(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Char_StartMotionIfNew(t, 0, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
@@ -435,15 +435,15 @@ void func_0058BA50(Thing *t) {
 void func_0058BCD0(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Char_StartMotionIfNew(t, 0, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (--t->timer1 <= 0) {
             func_0058D2D0(t);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -451,12 +451,12 @@ void func_0058BCD0(Thing *t) {
 /* Starts motion 8 with the actor 108 below the height at 0x184, then runs its next step when the animation ends.
    File 2 only. */
 void Enemy_StepSubmerge(Thing *t) {
-    t->noFloor = 1;
-    t->moveFlags |= 8;
-    t->noHitTimer = 0xFF;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->pos[1] = t->waterY - 108.0f;
         Char_StartMotionIfNew(t, 8, 0.0f);
         t->posture = 1;
@@ -472,12 +472,12 @@ void Enemy_StepSubmerge(Thing *t) {
 /* Starts motion 7 with the actor 108 below the height at 0x184, then runs its next step when the animation ends.
    File 2 only. */
 void func_0058C310(Thing *t) {
-    t->noFloor = 1;
-    t->moveFlags |= 8;
-    t->noHitTimer = 0xFF;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->moveFlags |= 8; /* for this frame: its animation moves it unscaled */
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->pos[1] = t->waterY - 108.0f;
         Char_StartMotionIfNew(t, 7, 0.0f);
         t->posture = 0;
@@ -495,7 +495,7 @@ void func_0058C310(Thing *t) {
    File 2 only. */
 void func_0058CFA0(Thing *t) {
     if (t->hp <= 0) {
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     }
     gEnemySets[t->set].dead |= 0x10;
     jtbl_249798[t->act[1]](t);
@@ -506,7 +506,7 @@ void func_0058CFA0(Thing *t) {
 void func_0058D000(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Char_StartMotionIfNew(t, 0xE, 0.0f);
         t->posture = 0;
         break;
@@ -531,7 +531,7 @@ void func_0058C570(Thing *t) {
 void func_0058C590(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->parts[33] &= 0xFE;
         t->parts[33] &= 0xFE;
         Char_StartMotionIfNew(t, 9, 0.0f);
@@ -541,15 +541,15 @@ void func_0058C590(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->parts[33] |= 1;
         }
         break;
     case 2:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->pos[1] = t->waterY - 158.0f;
         Char_StartMotionIfNew(t, 2, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         t->timer1 = 0x3C / gFrameStep;
         t->posture = 1;
         break;
@@ -557,7 +557,7 @@ void func_0058C590(Thing *t) {
         if (--t->timer1 < 0) {
             func_0058D2D0(t);
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][1]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][1]); /* move the animation on by one frame */
         break;
     }
 }
@@ -565,12 +565,12 @@ void func_0058C590(Thing *t) {
 /* Starts motion 0xF with the actor flagged, then moves it to action 4 when the animation ends.
    File 2 only. */
 void func_0058D080(Thing *t) {
-    t->noHitTimer = 0xFF;
-    t->moveFlags |= 4;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     t->enemyFlags |= 0x301;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Char_StartMotionIfNew(t, 0xF, 0.0f);
         t->posture = 0;
         break;
@@ -592,28 +592,28 @@ void func_0058D130(Thing *t) {
    motion 0xF's heading), marks its set dead and stands, then plays the motion on; sub-step 5 starts it again.
    File 2 only. */
 void func_0058D150(Thing *t) {
-    t->noHitTimer = 0xFF;
-    t->moveFlags |= 4;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     t->enemyFlags |= 0x301;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->hp = 0;
+        t->act[2]++; /* on to the next piece */
+        t->hp = 0; /* no health left */
         if (t->motion == 0xF) {
             t->rot[1] -= 0x416B;
         }
         Char_StartMotionIfNew(t, 0x10, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         gEnemySets[t->set].dead = 1;
         t->posture = 0;
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     case 5:
         t->act[2] = 1;
         Char_StartMotionIfNew(t, 0x10, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     }
 }
@@ -626,7 +626,7 @@ void func_0058DA60(Thing *t) {
     } else {
         Enemy_StartMotionF2(t, 0, 0.0f, 0.0f);
     }
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
 /* Plays motion 0xF to its end, then moves the actor to action 1, substate 5.
@@ -634,7 +634,7 @@ void func_0058DA60(Thing *t) {
 void func_005D6720(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Actor_ChangeMotionSlow(t, 0xF, 0.0f);
         break;
     case 1:
@@ -650,7 +650,7 @@ void func_005D6720(Thing *t) {
 void func_005D67B0(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Actor_ChangeMotionSlow(t, 0x10, 0.0f);
         break;
     case 1:
@@ -667,7 +667,7 @@ void func_005D67B0(Thing *t) {
 void func_005D6F60(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->parts[33] &= 0xFE;
         Actor_ChangeMotionSlow(t, 0x11, 0.0f);
         if ((gOptions.scenario == SCENARIO_WILD_THINGS && gOptions.room == 0xC) ||
@@ -692,7 +692,7 @@ void func_005D6F60(Thing *t) {
 void func_005D7060(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->parts[33] &= 0xFE;
         if (t->unk4 == 3 || t->unk4 == 5) {
             Actor_ChangeMotionSlow(t, 0x13, 0.0f);
@@ -718,7 +718,7 @@ void func_005D7060(Thing *t) {
 void func_005D7900(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->parts[33] &= 0xFE;
         Actor_ChangeMotionSlow(t, 0x14, 0.0f);
         break;
@@ -734,10 +734,10 @@ void func_005D7900(Thing *t) {
 /* Starts motion 0x16 with a timer and, in room 0x1B, sets event flag 0x3C when the timer ends.
    File 2 only. */
 void func_005D7B00(Thing *t) {
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->knockDown = 0;
         Actor_ChangeMotionSlow(t, 0x16, 0.0f);
         t->timer1 = 0x3C / gFrameStep;
@@ -765,7 +765,7 @@ void func_005D9E40(Thing *t) {
     } else {
         Enemy_StartMotionF2(t, 0, 0.0f, 0.0f);
     }
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
 /* Finds which of the four fixed points is closest to any visible player, within 1000 units, and puts the actor there
@@ -830,9 +830,9 @@ s32 func_005DA710(ActorD *a, s32 x) {
 void func_0062A330(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(t, t->act[3]);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         if (t->act[3] != 0) {
             t->timer1 = 1;
         }
@@ -858,9 +858,9 @@ void func_0062A330(Thing *t) {
 void func_0062A430(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(t, 7);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
@@ -882,7 +882,7 @@ void func_0062A430(Thing *t) {
 void func_0062D0A0(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(t, 0x28);
         gEnemySetTimer[t->set] = 0xFF;
         t->knockDown = 0;
@@ -915,7 +915,7 @@ void Scissortail_StartMotion8Or9(Thing *t, s8 k) {
         Scissortail_StartMotion(t, 0);
         break;
     }
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
 /* Sends our character's state (message 6) once after flag unkFCA is set, when the entry of gWeapons for what it holds
@@ -923,7 +923,7 @@ void Scissortail_StartMotion8Or9(Thing *t, s8 k) {
    File 2 only. */
 void func_00631CE0(ActorD *t) {
     if (t->type == ACTOR_TYPE_PLAYER && t->kind == gGame.playerNo && (gWeapons[t->unkCB8][0] & 8) && t->unkFCA != 0) {
-        Char_SendUpdate(t, 6);
+        Char_SendUpdate(t, 6); /* (online) tell the other players' machines (update kind 6) */
         t->unkFCA = 0;
     }
 }
@@ -1004,7 +1004,7 @@ void Char_Heal(ActorD *a, u8 mode) {
     default:
         return;
     }
-    Char_SendUpdate(a, 0xE);
+    Char_SendUpdate(a, 0xE); /* (online) tell the other players' machines (update kind 0xE) */
 }
 
 /* Works out where to stand `dist` away from the point at 0x524, along the direction at 0x530, and stores that spot and
@@ -1062,9 +1062,9 @@ s32 Char_IsAheadClear(ActorD *a) {
 void func_00654A80(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Actor_ChangeMotion(t, 0, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
@@ -1083,15 +1083,15 @@ void func_00654A80(Thing *t) {
 void func_00654FD0(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Actor_ChangeMotion(t, 0, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (--t->timer1 <= 0) {
             hand_actor_over_to_target(t);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -1101,7 +1101,7 @@ void func_00654FD0(Thing *t) {
 void func_00656BF0(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->parts[33] &= 0xFE;
         Actor_ChangeMotion(t, 0x1B, 0.0f);
         Sound_StartFromBank(t, 0xB, 1);
@@ -1121,7 +1121,7 @@ void func_00656BF0(Thing *t) {
 void func_00656E00(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->parts[33] &= 0xFE;
         Actor_ChangeMotion(t, 0x1E, 0.0f);
         Sound_StartFromBank(t, 0xCA, 1);
@@ -1141,7 +1141,7 @@ void func_00656E00(Thing *t) {
 void func_00657120(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Actor_ChangeMotion(t, 0xE, 0.0f);
         break;
     case 1:
@@ -1158,7 +1158,7 @@ void func_00657120(Thing *t) {
 void func_00657410(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Actor_ChangeMotion(t, 0xC, 0.0f);
         break;
     case 1:
@@ -1179,7 +1179,7 @@ void func_00657410(Thing *t) {
 void func_006574B0(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Actor_ChangeMotion(t, 0xD, 0.0f);
         break;
     case 1:
@@ -1199,7 +1199,7 @@ void func_006574B0(Thing *t) {
 void f2_func_00657550(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Actor_ChangeMotion(t, 0xE, 0.0f);
         break;
     case 1:
@@ -1216,7 +1216,7 @@ void f2_func_00657550(Thing *t) {
 void func_006575E0(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Actor_ChangeMotion(t, 0x10, 0.0f);
         break;
     case 1:
@@ -1237,14 +1237,14 @@ void func_006575E0(Thing *t) {
 void func_006577B0(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->motion == 0xE) {
             t->rot[1] += 0x71C7;
         } else if (t->motion == 0xF) {
             t->rot[1] += -0x8000;
         }
         Actor_ChangeMotion(t, 0x11, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
@@ -1266,26 +1266,26 @@ void func_006F20D0(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Enemy_StartMotionBlended(t, 0);
         break;
     case 1:
         if (gWorldState.flagBanks[6][2] & 0x200000) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Enemy_StartMotionBlended(t, 1);
             func_005B29C0(t, 0);
         }
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         break;
     case 3:
         v = t->color[3];
         if (v <= 7) {
             t->color[3] = 0xFF;
-            t->visible = 0;
+            t->visible = 0; /* not drawn */
             t->act[0] = 4;
             t->act[1] = 0;
             t->act[2] = 0;
@@ -1304,12 +1304,12 @@ void func_006F3A70(Thing *t) {
     t->skipRootMotion = 1;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         func_006F7500(t, 7, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (!(t->layers[0].frame < 20.0f)) {
             t->skipRootMotion = 0;
             Enemy_EnterActionStep(t, 1, 8);
@@ -1321,13 +1321,13 @@ void func_006F3A70(Thing *t) {
 /* Moves to the next phase, clears the actor's tilt, sets a countdown and a speed and starts motion 9.
    File 2 only. */
 void func_006F4DE0(Thing *t) {
-    t->act[2]++;
+    t->act[2]++; /* on to the next piece */
     t->rot[2] = 0;
     t->rot[0] = 0;
     t->timer1 = 30 / gFrameStep;
     t->unkD0 = 4.0f;
     func_006F7500(t, 9, 0.0f);
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
 /* The same step as the crow's func_005B7A30 through its own copy of Crow_SetMotion: rises by its speed, kept 20
@@ -1335,17 +1335,17 @@ void func_006F4DE0(Thing *t) {
    0xA and a cry.
    File 2 only. */
 void func_006F4E50(Thing *t) {
-    t->skipRootMotion = 1;
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
     t->pos[1] += t->unkD0;
     if (t->unk_4 != 0 && D_0047092C[0] - 20.0f <= t->pos[1]) {
         t->pos[1] = D_0047092C[0] - 20.0f;
     }
     t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnSpeed2);
-    Actor_AdvanceMotionTracks(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     if (--t->timer1 < 0) {
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Crow_SetMotionCopyF2(t, 0xA, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         request_spatial_actor_sound_bank12(t, 8, 0);
     }
 }
@@ -1355,13 +1355,13 @@ void func_006F4E50(Thing *t) {
 void func_006F5A60(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         func_006F7500(t, 0x10, 0.0f);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             func_006F7500(t, 7, 20.0f);
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
             Enemy_EnterActionStep(t, 1, 8);
         }
         break;
@@ -1371,21 +1371,21 @@ void func_006F5A60(Thing *t) {
 /* Shows the actor, sets a wait from its data and starts its motion, then moves it on when the wait ends.
    File 2 only. */
 void func_006F6C00(Thing *t) {
-    t->noFloor = 1;
-    t->noHitTimer = 0xFF;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x209;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 1;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 1; /* drawn */
         t->timer1 = t->params[8] * 10;
         FIELD(t, u8, 0xD3F) = 0;
         func_006F7500(t, 7, 20.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         Enemy_SetFullColour(t);
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             Enemy_EnterActionStep(t, 1, 8);
         }
@@ -1397,19 +1397,19 @@ void func_006F6C00(Thing *t) {
    File 2 only. */
 void func_006FE7E0(Thing *t) {
     t->moveFlags = 0xB;
-    t->noHitTimer = 0xFF;
-    t->noFloor = 1;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
         if (--t->timer1 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->act[3] = 0;
             FIELD(t, u8, 0xC48) = 0;
             func_00701FE0((ActorF2 *)t);
         }
         break;
     }
-    Actor_AdvanceMotionTracks(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
 }
 
 /* Starts motion 0x1B on the actor and ticks it until its animation ends, then runs the next step.
@@ -1439,7 +1439,7 @@ void func_007000E0(Thing *t) {
    File 2 only. */
 void func_00701AC0(Thing *t) {
     t->moveFlags = 4;
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {
     case 0:
         Enemy_RunHitReaction(t, t->kind);
@@ -1466,8 +1466,8 @@ void func_00701AC0(Thing *t) {
    File 2 only. */
 void func_00704610(Thing *t) {
     t->moveFlags = 0xB;
-    t->noHitTimer = 0xFF;
-    t->noFloor = 1;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0xFF:
     case 0:
@@ -1479,7 +1479,7 @@ void func_00704610(Thing *t) {
         }
         break;
     }
-    Actor_AdvanceMotionTracks(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
 }
 
 /* Starts motion 0x1B on the actor and ticks it until its animation ends, then runs the next step.
@@ -1537,7 +1537,7 @@ s32 Enemy_AttackIsActive(Thing *t) {
    File 2 only. */
 void func_00707F10(Thing *t) {
     t->moveFlags = 4;
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {
     case 0:
         Enemy_RunHitReaction(t, t->kind);
@@ -1588,7 +1588,7 @@ void func_00709C60(Thing *t, s32 motion, f32 start) {
         Actor_StartTrackMotionSet2((DrawObjFull *)t, func_00709D40(t, motion, i), i, start, blend);
     }
     t->motion = motion;
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
 /* The motion layer `layer` plays for func_00709C60's motion: 0x6A to 0x6D, and for motion 2 a random one of three
@@ -1630,7 +1630,7 @@ s32 func_00709D40(Thing *t, s32 motion, s32 layer) {
 void func_0070BA50(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         func_0070E6D0(t, 0, 0);
         break;
     case 1:
@@ -1651,14 +1651,14 @@ void func_0070BA50(Thing *t) {
 void func_0070C2B0(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         func_0070E6D0(t, 0, 8);
         func_0070E4B0(t, 0x29, 4, 0.0f);
         func_0070E4B0(t, 0x29, 5, 0.0f);
         break;
     case 1:
         if (func_0070E890(t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         break;
     case 2:

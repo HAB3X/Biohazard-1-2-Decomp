@@ -4,7 +4,7 @@
 
 extern int dvci_layer;
 
-/* The disc layer that dvCiSetDvdLayer sets.
+/* Gives which disc layer files are looked up on.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BC0390.c func_00BC0390

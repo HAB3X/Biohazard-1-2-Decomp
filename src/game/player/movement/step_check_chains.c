@@ -239,14 +239,14 @@ s32 Char_CheckZonesInStep39(DrawObjFull *o) {
     return 0;
 }
 
-/* Turns the character's heading (rot[1]) by 0x800 a frame while a turn button is held (8 one way, 4 the other),
-   and snaps it to the stick's heading once it is within 0x800 of it. Always returns 0.
+/* Turns the character's heading (rot[1]) by 0x800 a frame while a turn button is held (left, 4, takes it off;
+   right, 8, adds it), and snaps it to the stick's heading once it is within 0x800 of it. Always returns 0.
    Both games. */
 s32 turn_actor_yaw_to_stick_heading(DrawObjFull *o) {
-    if (o->ctrl.cur & CTRL_LEFT) {
+    if (o->ctrl.cur & CTRL_RIGHT) {
         o->rot[1] -= 0x800;
     }
-    if (o->ctrl.cur & CTRL_RIGHT) {
+    if (o->ctrl.cur & CTRL_LEFT) {
         o->rot[1] += 0x800;
     }
     if (flAbs((f32)(o->stickHeading - o->rot[1])) < 2048.0f) {
@@ -351,7 +351,7 @@ s32 Char_ChooseActionSteps0F1034(DrawObjFull *o) {
 s32 Char_CheckStepEndButton(DrawObjFull *o) {
     if (o->ctrl.pressed & CTRL_RUN) {
         o->act[3] = 0xFF;
-        Char_SendUpdate(o, 1);
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
         return 1;
     }
     return 0;
@@ -660,7 +660,7 @@ void Char_ClearJointRequest(DrawObjFull *o, DrawObjFull *who) {
             o->unkC64 = 2;
             o->unkC65 = 2;
             o->unkC66 = Char_GetNetId(who);
-            Char_SendUpdate(o, 8);
+            Char_SendUpdate(o, 8); /* (online) tell the other players' machines (update kind 8) */
             break;
         }
     }
@@ -675,7 +675,7 @@ void Char_ClearJointRequest(DrawObjFull *o, DrawObjFull *who) {
 s32 Char_TouchZonesAndAct(DrawObjFull *o) {
     Char_TouchZones(o, 0, 0);
     if (Char_DoZoneAction(o, 0)) {
-        Char_SendUpdate(o, 3);
+        Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
         return 1;
     }
     return 0;
@@ -742,7 +742,7 @@ s32 wait_for_item_action_confirmation(DrawObjFull *o) {
         case 1:
             Item_RemoveFromRoomForActor(o, 0, o->useItem);
             Char_StartAction(o, 1, 0x25);
-            Char_SendUpdate(o, 1);
+            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
             break;
         case 2:
             o->act[2] = 0xA;
@@ -774,11 +774,11 @@ s32 resume_turn_step_from_held_button(DrawObjFull *o, u8 dir) {
         return 0;
     }
     f = o->ctrl.cur;
-    if (f & CTRL_LEFT) {
+    if (f & CTRL_RIGHT) {
         Char_StartActionSub(o, 1, gWalkStepSets[dir].s[1], 1);
         return 1;
     }
-    if (f & CTRL_RIGHT) {
+    if (f & CTRL_LEFT) {
         Char_StartActionSub(o, 1, gWalkStepSets[dir].s[2], 1);
         return 1;
     }

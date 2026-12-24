@@ -475,8 +475,8 @@ void GiantBee_Attack(Thing *t) {
     D_0023B050[t->act[1]](t);
 }
 
-/* Action 3, being hurt: sets bit 0x10 of its enemy set's dead byte (meaning not known) and runs the hurt step it is
-   in.
+/* Action 3, being hurt: sets bit 0x10 of its enemy set's dead byte (not known what it is for) and runs the hurt step
+   it is in.
    Both games. */
 void GiantBee_Hurt(Thing *t) {
     gEnemySets[t->set].dead |= 0x10;
@@ -607,7 +607,7 @@ void GiantBee_FadeAwayStep(Thing *t) {
         if (--t->timer1 <= 0) {
             t->act[2]++; /* on to the next piece */
         }
-        Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 2:
         if (t->color[0] < 8) {
@@ -622,7 +622,7 @@ void GiantBee_FadeAwayStep(Thing *t) {
         t->color[2] = level;
         t->color[1] = level;
         t->color[3] = level;
-        Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 3:
         t->visible = 0; /* not drawn */
@@ -656,7 +656,7 @@ void GiantBee_Respawn(Thing *t) {
         if (--t->timer1 <= 0) {
             t->act[2]++; /* on to the next piece */
         }
-        Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 2:
         if (t->color[0] < 8) {
@@ -671,7 +671,7 @@ void GiantBee_Respawn(Thing *t) {
         t->color[2] = shade;
         t->color[1] = shade;
         t->color[3] = shade;
-        Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 3:
         t->moveFlags |= 1; /* for this frame: walls do not stop it */

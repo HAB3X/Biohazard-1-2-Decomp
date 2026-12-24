@@ -8,7 +8,7 @@
 
 extern char E02080847_ADXT_GetStatPause_parameter_error[];
 
-/* Whether the player is paused; 0, after an error report, without a handle.
+/* Says whether a player is paused; 0 with an error report when no player is given.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetStatPause

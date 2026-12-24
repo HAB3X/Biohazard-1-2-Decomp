@@ -17,12 +17,10 @@ extern unsigned int strlen(const char *);
 extern int Libc_Strcpy__as_strcpy(char *, char *);
 
 
-/* Starts memory card job 11, which takes a name and a fixed mode value, and returns at once; likely: making a
-   folder. Out: 0 when started, or an error code.
-   Games: Both games.
-   Versions: Japanese. */
 /* Starts the job of making a folder on a memory card (job 11) and returns at once. In: `a`, the card connection;
    `name`, the folder. Out: 0 when started; error codes as func_002B5270.
+   Starts memory card job 11, which takes a name and a fixed mode value, and returns at once; likely: making a
+   folder. Out: 0 when started, or an error code.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B57D0.c func_002B57D0

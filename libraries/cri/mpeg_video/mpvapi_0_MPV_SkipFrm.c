@@ -6,8 +6,9 @@
 #define mpv_ReportError MPVERR_SetCode
 #include "cri/mpv.h"
 
-/* Finds the next picture, group, sequence header or sequence end in a buffer; *ofst gets its offset,
-   or the buffer's length when there is none.
+/* Finds where the next picture, group of pictures, main header or end marker starts in a block of movie data. In:
+   `buf`, the block; `ofst`, where to put the offset (the block's length when there is none). Out: 0 when found; error
+   0xFF030305 when not; 0xFF03020A for a record that is not a valid decoder.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvapi.c MPV_SkipFrm

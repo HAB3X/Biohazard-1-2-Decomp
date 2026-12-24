@@ -11,7 +11,8 @@
 
 extern char E02080822_ADXT_GetHdrLen_parameter_error[];
 
-/* Returns the length of the stream's header, 0 before playback is prepared, or -1 without a handle.
+/* Gives the length of the sound's header; 0 before it has been read; -1 with an error report when no player is
+   given.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetHdrLen

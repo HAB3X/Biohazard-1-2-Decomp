@@ -13,8 +13,9 @@ typedef struct IirFilt {
     short d1;           /* 0x0a */
 } IirFilt;
 
-/* Decodes one sample: adds the prediction from the last two to input, limits it to 16 bits and keeps it as the
-   newest. Without a filter, gives input back.
+/* Rebuilds one sound value the way the player will: the guess from the last two rebuilt values plus the stored
+   difference, kept within the 16-bit range, and remembered as the newest. In: `state`, the worker; `input`, the
+   difference. Out: the rebuilt value.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c iirflt_put_sig

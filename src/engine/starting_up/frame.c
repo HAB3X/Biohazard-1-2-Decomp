@@ -1,6 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | engine > starting up > frame.c */
 /* The per-frame system step: set-up on the first frame, then each frame's work, flip and debug text. */
+#include "capcom/render_state.h"
 #include "capcom/ee_stdarg.h"
 #include "system.h"
 #include "options.h"
@@ -362,9 +363,9 @@ void draw_unit_axes(u32 m, f32 scale) {
     Mat44 world;
     u32 i;
 
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
     Mat_CopySlot(&world, 0);
-    flSetRenderState(0x1A, m);
+    flSetRenderState(RS_MTX_SLOT(0), m);
     for (i = 0; i < 3; i++) {
         *(Xyz *)l.v0 = *(Xyz *)D_00216930[i].v0;
         l.v0[0] *= scale;
@@ -385,7 +386,7 @@ void draw_unit_axes(u32 m, f32 scale) {
         l.color[1] |= 0x7F7F7F;
         project_and_emit_gouraud_line(&l);
     }
-    flSetRenderState(0x1A, (u32)&world);
+    flSetRenderState(RS_MTX_SLOT(0), (u32)&world);
 }
 
 /* Runs draw_unit_axes with 20.0f on each of the model's entries.

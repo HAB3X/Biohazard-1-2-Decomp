@@ -16,13 +16,11 @@ extern void func_002BC7E8(void);
 extern unsigned int strlen(const char *);
 extern void Libc_Strcpy__as_strcpy(char *, char *);
 
-/* Starts memory card job 6, which takes a file name and three values, and returns at once; likely: writing to a
-   file. Out: 0 when started, or an error code.
-   Games: Both games.
-   Versions: Japanese. */
 /* Starts the job of writing to a file on a memory card (job 6): this is how the game is saved. It returns at once. In:
    `a`, the card connection; `name`, the file; `c`, the data; `d`, where in the file to start; `e`, how many bytes.
    Out: 0 when started; error codes as func_002B5270.
+   Starts memory card job 6, which takes a file name and three values, and returns at once; likely: writing to a
+   file. Out: 0 when started, or an error code.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5490.c func_002B5490

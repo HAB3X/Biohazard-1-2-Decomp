@@ -8,7 +8,7 @@
 #endif
 #include "cri/cri_adxt.h"
 
-/* Runs the file system server once.
+/* Does one round of the sound library's file work.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxfssvr.c ADXT_ExecFsServer

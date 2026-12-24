@@ -31,6 +31,9 @@ extern Sint32 sjmem_init_cnt;
 
 extern SJMEM_OBJ sjmem_obj[SJMEM_MAX_OBJ];
 
+/* Counts one user of the fixed-memory pipes out; the last one clears all the records.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_Finish
 void SJMEM_Finish()  {
     if (--sjmem_init_cnt == 0) {

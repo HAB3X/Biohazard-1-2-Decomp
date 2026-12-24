@@ -65,7 +65,7 @@ struct AdxEnc {
 PredictFilt *pflt_create(int nsmpl);
 void pflt_destroy(PredictFilt *entry);
 
-/* Sets the number of samples in a block and makes the two filters anew for it.
+/* Sets how many sound values go in one block, and makes the two guess-and-difference workers again for that size.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_SetBlkSmpl

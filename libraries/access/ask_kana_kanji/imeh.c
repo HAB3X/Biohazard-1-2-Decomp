@@ -192,7 +192,9 @@ typedef struct SRCH {
     u8 *ent;        /* 0x0C */
 } SRCH;
 
-/* learn the chosen candidate (pos, len unused)
+/* Looks in a list of grammar entries for one with the same class and form as a new entry. If there is one, it keeps
+   the higher of the two "recently used" values. In: `p`, the list's start; `e`, the new entry, which sits at the
+   list's end. Out: 1 when found, 0 when not.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002409B0
@@ -208,7 +210,9 @@ int exist_synref(SYN *p, SYN *e) {
     return 0;
 }
 
-/* Steps through a dictionary entry to the start of its next word.
+/* Steps through a dictionary entry to the start of its next word. A word's characters are two bytes each with a first
+   byte above 0x38; the next word starts at a byte that is not. In: `p`, the place; `end`, the entry's end. Out: the
+   next word's start.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 u8 *next_wd(u8 *p, u8 *end) {
@@ -221,8 +225,8 @@ u8 *next_wd(u8 *p, u8 *end) {
     return p;
 }
 
-/* Looks a reading up in the main dictionary: finds the page that would hold it, loads the page, and searches it.
-   Out: non-zero when an entry matches, with its place in `r`.
+/* Looks a reading up in the main dictionary. In: `key`, `len0`, the reading; `r`, where to put what was found. Out: 1
+   when found, 0 when not.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00240BC0
@@ -235,10 +239,13 @@ int main_getsyn(u8 *key, int len0, SRCH *r) {
     int c;
 
     len = len0;
+    /* A reading of one or two kana is first checked against a quick index of the short readings there are. */
     if (len < 3 && chk_entry2() != 0) {
         r->off = -1;
         return 0;
     }
+    /* Find the page that would hold the reading, load it, and walk its entries (kept in order) to an entry with the
+       same letters and length. */
     page = srch_page(key);
     e = base = load_page(page);
     while (ELEN(e) != 0) {
@@ -258,6 +265,7 @@ int main_getsyn(u8 *key, int len0, SRCH *r) {
         r->off = -1;
         return 0;
     }
+    /* Report the page, the entry's place in it, and the entry. */
     r->page = page;
     r->off = e - base;
     r->ent = e;
@@ -266,8 +274,10 @@ int main_getsyn(u8 *key, int len0, SRCH *r) {
 
 int dic_get1wd(s64 id, int a, int b, u8 *out);
 
-/* Picks from a dictionary entry the one word that best suits the grammar wanted (the most recently used wins a tie)
-   and writes it out.
+/* Picks from a dictionary entry the one word that suits the grammar wanted and was used most recently, and copies it
+   out if it beats the best so far. In: `ent`, the entry; `a`, `b`, the grammar class and form wanted; `best`, the best
+   "recently used" value so far, updated; `out`, where to put the word; `tag`, a mark for which dictionary the entry is
+   from.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00240E60
@@ -284,6 +294,7 @@ void get1wd(u8 *ent, int a, int b, int *best, int out, int tag) {
     end = ent + ELEN(ent);
     p = ent + ent[2] + 3;
     hit = 0;
+    /* Walk the entry's words. Each starts with its class, its "recently used" value and sometimes a form. */
     while (p < end) {
         rt = p[1];
         rec = p;
@@ -300,12 +311,14 @@ void get1wd(u8 *ent, int a, int b, int *best, int out, int tag) {
         }
         p = next_wd(p, end);
     }
+    /* A better word was found: copy it out, tagged with its place in the entry. */
     if (old < *best) {
         set_wds(out, hit, end, tag | (hit - ent));
     }
 }
 
-/* Fills in one candidate word from a dictionary record: its tag, its grammar class and its characters.
+/* Fills in one candidate word from a dictionary record: its tag, its "recently used" value and its characters. In:
+   `w0`, the candidate; `rec`, the record; `end`, the entry's end; `tag`.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00240FB0
@@ -328,8 +341,9 @@ int tag; {
 
 int dic_getallwd(s64 id, int a, int b, int buf, int *out);
 
-/* Collects every word in a dictionary entry that suits the grammar wanted, as the list of choices the player can
-   step through.
+/* Collects every word in a dictionary entry that suits the grammar wanted: the list of choices the player steps
+   through. The list is kept in order, most recently used first. In: `ent`, the entry; `a`, `b`, the grammar class and
+   form wanted; `cnt`, `pos`, the count and size of the list so far, updated; `buf`, the list; `tag`.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00241100
@@ -343,6 +357,7 @@ void getallwd(u8 *ent, int a, int b, int *cnt, int *pos, int buf, int tag) {
 
     end = ent + ELEN(ent);
     p = ent + ent[2] + 3;
+    /* Walk the entry's words. */
     while (p < end) {
         rt = p[1];
         rec = p;
@@ -353,6 +368,8 @@ void getallwd(u8 *ent, int a, int b, int *cnt, int *pos, int buf, int tag) {
         } else {
             k = 0;
         }
+        /* A word that suits: work out the room it needs (an even number of bytes), open a gap at its place in the
+           list, and fill it in. */
         if (a == rec[0] && b == k) {
             len = getkbuflen(p, end) + 6;
             if (len & 1) {
@@ -368,7 +385,7 @@ void getallwd(u8 *ent, int a, int b, int *cnt, int *pos, int buf, int tag) {
 
 u8 *ins_wds(u8 *p, u8 *rt, int len, int total);
 
-/* The word list's records start on even addresses.
+/* Rounds an address up to an even one. Records in the candidate list start on even addresses.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 static inline u8 *EvenAddress(u8 *p) {
@@ -378,7 +395,9 @@ static inline u8 *EvenAddress(u8 *p) {
     return p;
 }
 
-/* Opens a gap of len bytes before the first word-list record whose key is not below rt, returning the gap.
+/* Opens a gap in the candidate list at the place a new candidate belongs, so the list stays in order, most recently
+   used first. In: `p`, the list; `rt`, the new candidate's "recently used" value; `len`, the gap's size; `total`, the
+   list's size. Out: the gap.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002415A0
@@ -387,6 +406,7 @@ u8 *ins_wds(u8 *p, u8 *rt, int len, int total)
     u8 *end;
 
     end = p + total;
+    /* Step past every candidate used at least as recently. */
     while (p < end) {
         if (*(u16 *)(p + 2) < (int)rt) {
             break;
@@ -396,6 +416,7 @@ u8 *ins_wds(u8 *p, u8 *rt, int len, int total)
         }
         p = EvenAddress(p);
     }
+    /* Move the rest of the list up by the gap's size. */
     if (p < end) {
         rt = end - 1;
         while (rt >= p) {
@@ -410,7 +431,8 @@ int dic_learn(u64 id, int code, u64 *list, int n);
 
 void clear_rtime(u8 *ent);
 
-/* Clears the "recently used" mark of each dictionary entry in a list, so old choices stop being preferred.
+/* Clears the "recently used" marks of the words in a list of dictionary entries, in the main dictionary and the
+   short-term list alike, so old choices stop being preferred. In: `list`, `n`, the entries' numbers.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00241630
@@ -441,7 +463,8 @@ int max_rtime(u8 *ent);
 
 u8 *next_wd(u8 *, u8 *);
 
-/* Returns the largest rtime byte among the words of a dictionary entry.
+/* Gives the highest "recently used" value among the words of a dictionary entry. A word given a higher value than this
+   becomes the entry's first choice. In: `p`, the entry.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 max_rtime(u8 *p) {

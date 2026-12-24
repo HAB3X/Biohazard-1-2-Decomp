@@ -10,7 +10,7 @@
 
 extern AdxSjdObj adxsjd_objs[ADXSJD_MAX_OBJ];
 
-/* Starts the ADX decoder library and clears the stream decoders.
+/* Starts the sound decoders: the unpackers underneath, and all decoder records cleared.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_Init
@@ -19,7 +19,7 @@ void ADXSJD_Init(void) {
     memset(adxsjd_objs, 0, sizeof(adxsjd_objs));
 }
 
-/* How many channels the sound has.
+/* Gives how many channels a decoder's sound has.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetNumChan
@@ -27,7 +27,7 @@ int ADXSJD_GetNumChan(AdxSjdObj *sjd) {
     return ADXB_GetNumChan(sjd->adxb);
 }
 
-/* The bits per decoded sample.
+/* Gives how many bits each unpacked sound value has.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetOutBps

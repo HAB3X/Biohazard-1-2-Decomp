@@ -4,6 +4,7 @@
    one item icon. combine_selected_items also lives here: it reacts to Item_Combine's answer for the slot and the
    selected storage slot. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "inventory_screens_f2.h"
 #include "ver.h"
 #include "thing.h"
@@ -90,7 +91,7 @@ void draw_item_atlas_icon(u32 id, s32 b, s32 n, s32 x, s32 y, s32 mode) {
     tex = rescache_lookup_current(0x2604);
     if (tex != 0) {
         flReloadTexture(1, &tex);
-        flSetRenderState(4, tex);
+        flSetRenderState(RS_TEXTURE, tex);
         if (mode == 1) {
             s.color = -1;
         } else {

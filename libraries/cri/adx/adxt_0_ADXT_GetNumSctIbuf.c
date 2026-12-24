@@ -8,7 +8,8 @@
 
 extern char E02080834_ADXT_GetNumSctIbuf_parameter_error[];
 
-/* How many whole sectors the input buffer holds; 0 without an input. -1, after an error report, without a handle.
+/* Gives how many whole 2,048-byte blocks of packed data are waiting in a player's input area; -1 with an error
+   report when no player is given.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetNumSctIbuf

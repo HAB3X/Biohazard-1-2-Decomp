@@ -33,7 +33,8 @@ typedef struct PredictFilt {
 void iirflt_set_coef(IirFilt *p, short k0, short k1);
 void pflt_set_coef(PredictFilt *f, short k0, short k1);
 
-/* Works out the coefficients from the cutoff frequency and the sample rate and gives them to both filters.
+/* Works out the guess weights from the frequency setting and the sampling rate, and gives them to a
+   guess-and-difference worker and its rebuild worker.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c pflt_calc_coef

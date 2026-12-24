@@ -19,8 +19,7 @@ extern char D_0021B808[];
 int adxb_get_key(AdxbObj *adx, unsigned char ver, unsigned char type, int nsmpl, unsigned short *k0,
                  unsigned short *k1, unsigned short *k2);
 
-/* Starts the expander and key parts and clears the 16 decoders. (DW4's ADXB_Finish has the same code around other
-   calls.)
+/* Starts the unpackers: the expanding workers, the key maker, and all 16 unpacker records cleared.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxb.c ADXB_Finish
@@ -30,7 +29,7 @@ void ADXB_Init(void) {
     memset(adxb_obj, 0, sizeof(adxb_obj));
 }
 
-/* Frees a decoder and its expander.
+/* Frees an unpacker and its expanding worker.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxb.c ADXB_Destroy
@@ -44,8 +43,9 @@ void ADXB_Destroy(AdxbObj *rec) {
     }
 }
 
-/* Reads an ADX or AHX header into the decoder: the format, the keys, the history, the loop and the volume and pan.
-   Returns where the data starts, 0 for a bad header and -1 for an AHX sound on a handle without an AHX decoder.
+/* Reads the header of an ADX sound (or AHX speech) and sets the unpacker up for it. In: `obj`, the unpacker; `hdr`,
+   `size`, the data. Out: the header's length; 0 when more data is needed; -1 when the sound cannot be played by this
+   unpacker.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxb.c ADXB_DecodeHeaderAdx
@@ -60,11 +60,14 @@ int ADXB_DecodeHeaderAdx(AdxbObj *obj, unsigned char *hdr, int size) {
     short k1;
     short k2;
 
+    /* Step 1. Read the basic values: bits, block size, channels, sampling rate, length. */
     obj->hdcdflag = 1;
     if (ADX_DecodeInfo(hdr, size, &hdrlen, &obj->code, &obj->bps, &obj->blklen, &obj->nch, &obj->sfreq,
                        &obj->total_nsmpl, &obj->blknsmpl) < 0) {
         return 0;
     }
+    /* Step 2 (AHX speech). The unpacker must have an AHX part. Set the fixed AHX layout, find the key, and hand it
+       to the AHX part. */
     if (obj->code >= 5) {
         if (obj->ahx == 0) {
             ADXERR_CallErrFunc2(D_0021B7E8 /* "E1060101 ADXB_DecodeHeaderAdx: " */,
@@ -94,6 +97,8 @@ int ADXB_DecodeHeaderAdx(AdxbObj *obj, unsigned char *hdr, int size) {
         if (adxb_ahx_setextfunc != 0) {
             adxb_ahx_setextfunc(obj->ahx, keys);
         }
+    /* Step 2 (ADX). Find the key and give it to the worker; read the frequency setting and the starting values and
+       give the worker its formula; read the loop points and the extra information block. */
     } else {
         if (ADX_DecodeInfoExVer(hdr, size, &ver, &flag) < 0) {
             return 0;
@@ -115,6 +120,7 @@ int ADXB_DecodeHeaderAdx(AdxbObj *obj, unsigned char *hdr, int size) {
         ADX_DecodeInfoAinf(hdr, size, &obj->ainf_len, obj->dataid, &obj->def_outvol, obj->def_pan);
         obj->fmttype = ADXB_FORMAT_ADX;
     }
+    /* Step 3. Pass the layout on to the working record and start from the beginning. */
     obj->dp.nch = obj->nch;
     obj->dp.blksize = obj->blklen;
     obj->dp.blknsmpl = obj->blknsmpl;
@@ -125,7 +131,7 @@ int ADXB_DecodeHeaderAdx(AdxbObj *obj, unsigned char *hdr, int size) {
     return hdrlen;
 }
 
-/* One server step of every decoder in use.
+/* Does one round of work for every unpacker in use.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxb.c ADXB_ExecServer

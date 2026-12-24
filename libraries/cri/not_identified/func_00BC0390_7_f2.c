@@ -4,7 +4,7 @@
 
 extern int htg_ci_dbg_out_lv;
 
-/* The debug output level that htCiSetOutputDebugLevel sets.
+/* Gives how much the developer's-computer file device prints for developers.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BC0390.c func_00BC0390

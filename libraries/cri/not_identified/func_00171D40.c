@@ -20,6 +20,13 @@ extern PathPrefix D_0021EDD0;
 
 // src: PES6 src/middleware/cri/htci/sfmpvp_ConsumePsc.c sfmpvp_ConsumePsc
 void sfmpvp_ConsumePsc(s8 *path) __asm__("htCiSetRootDir");
+
+/* Sets a starting folder text: a fixed start when the path does not begin with a slash, then the path copied over it.
+   The name suggests movie decoding, but the code is the same job as func_00170248 for another device; likely: the
+   developer's-computer device.
+   Games: Both games.
+   Versions: Japanese. */
+// src: PES6 src/middleware/cri/htci/sfmpvp_ConsumePsc.c sfmpvp_ConsumePsc
 void sfmpvp_ConsumePsc(s8 *path) {
     if (path == 0) {
         D_00387818.first = 0;

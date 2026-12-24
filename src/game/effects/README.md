@@ -173,7 +173,7 @@ Drafts that do not match the game yet: `Effect_SampleTrackPose`.
 
 | Function | What it does |
 |---|---|
-| `Effect_UpdateFogFlash` | Flashes the room's ambient colour offset and pushes the fog planes outward over 10 frames, then eases both back to the room's light settings over 90 frames and ... |
+| `Effect_UpdateFogFlash` | Runs the room flash for one frame |
 
 ### [effect_update_with_sound_f2.c](effect_update_with_sound_f2.c)
 

@@ -38,14 +38,12 @@ extern char D_0071A480[]; /* "libhttp open" */
 extern char D_0071A490[]; /* "libhttp c_wait0" */
 extern char D_0071A4A0[]; /* "libhttp c_wait1" */
 
-/* Sends the proxy a CONNECT for the client's host and reads its answer. Returns 0 when it says 200, else -1 with the
-   error set and the socket closed.
-   @bug: also returns 0 when reading the headers after the status line fails.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
 /* Asks a proxy (a go-between computer some networks require) to open a secure channel to the real server, by sending
    it a CONNECT request and reading its answer. In: `conn`, the connection. Out: 0 when the proxy said "200" (OK), -1
    otherwise, with the connection closed.
+   Sends the proxy a CONNECT for the client's host and reads its answer. Returns 0 when it says 200, else -1 with the
+   error set and the socket closed.
+   @bug: also returns 0 when reading the headers after the status line fails.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int connect_proxy(struct sceHTTPClient *conn) {

@@ -14,8 +14,8 @@ extern char D_002236C8[];
 void adxps2_err_host(void* obj, int ecode);
 void ADXPS2_SetupHostFs(ADXPS2_SPRM_HOST* sprmh) __asm__("ADXPS2_SetupHstFs");
 
-/* Adds the host PC as device "HST", makes it the default one, and sets its open mode, root folder, 64-bit sizes and
-   lock from sprmh, or the plain settings when that is 0.
+/* Sets the sound library up to read files from the developer's computer: adds that device to the file layer, makes it
+   the usual device, and applies the caller's settings (or the defaults). In: `sprmh`, the settings, or nothing.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_suht.c ADXPS2_SetupHostFs

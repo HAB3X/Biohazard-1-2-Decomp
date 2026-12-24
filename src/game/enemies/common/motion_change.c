@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > enemies > common > motion_change.c */
-/* GAME.BIN: changing an enemy's motion, with the blend time that suits the change. */
+/* What enemies share: small jobs around animations.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -17,21 +20,19 @@
 
 void *mflRetrieve(s32 handle);
 void Enemy_StartMotionOnAllTracks(Thing *t, s32 motion, f32 start, f32 blend);
-/* Starts motion from frame start: blend -5 (action 1 step 11) or 5 (action 1) per game frame,
-   none otherwise. */
-#ifdef NON_MATCHING   /* 7 words: the original also loads 5 for a last act[0] test that does nothing */
-#pragma opt_propagation off
-#pragma opt_propagation reset
-#endif
 #ifdef VERSION_F2
 #define DISTANCE_LEFT wayLeft
 #else
 #define DISTANCE_LEFT unkC40
 #endif
 
-/* Counts t's distance left down by its speed (unk4E4); at 0 the speed is cleared and act[2] becomes
-   step.
-   Both games. */
+/* Counts down the distance an enemy has left to move, by how far its animation moved it this frame.
+
+   In: t, the enemy; step, the piece to go to when the distance is used up. Out: nothing; at 0, act[2] becomes "step"
+   and the animation does not move the enemy this frame.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Actor_CountDownMoveDistance(Thing *t, s32 step) {
     t->DISTANCE_LEFT -= flAbs(t->rootMove[0]);
     if (t->DISTANCE_LEFT <= 0.0f) {
@@ -43,8 +44,10 @@ void Actor_CountDownMoveDistance(Thing *t, s32 step) {
     }
 }
 
-/* Gives each part of t's model (0x24, or 0x49 with unk54D at 1) its word from D_006D7330.
-   Both games. */
+/* Gives each part of an enemy's model its number back from the table D_006D7330 (36 parts, or 73 for form 1).
+
+   Games: Both games.
+   Versions: Japanese. */
 void Model_RestoreTrackIds(Thing *t) {
     u32 i;
     u32 n = 0x24;
@@ -63,9 +66,12 @@ void Model_RestoreTrackIds(Thing *t) {
     }
 }
 
-/* Clears the word at 0xC6 of the model parts that motion n (set n / 100, number n % 100 of
-   t's motion file) lists.
-   Both games. */
+/* Clears the number (at 0xC6) of each model part that one animation uses.
+
+   In: t, the enemy; n, the animation: set n / 100, number n % 100 of the enemy's animation file. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void func_005A1680(Thing *t, s16 n) {
     u8 *m = t->motions[0];
     s32 k = ((n / 100) * 200 + (n % 100) * m[1] - m[0]) * 2;
@@ -78,9 +84,14 @@ void func_005A1680(Thing *t, s16 n) {
     }
 }
 
-/* Keeps t in motion: starts it (blend 10, the old one noted in unk520) when layer 0 holds
-   another, else advances the motion a frame.
-   Both games. */
+/* Keeps an enemy playing one animation: starts it (blending over 10 frames) if another is playing, otherwise moves it
+   on by one frame.
+
+   In: t, the enemy; motion, the animation's number. Out: nothing; when it starts the animation, the one that was
+   playing is noted in t->motion.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Actor_KeepMotion(Thing *t, s32 motion) {
     if (motion != (u16)t->layers[0].motion) {
         t->motion = (u16)t->layers[0].motion;
@@ -94,9 +105,11 @@ void Actor_KeepMotion(Thing *t, s32 motion) {
     }
 }
 
-/* A number for the motion gRustedRodsOwner's first layer holds: 3, 4, 2 (0xD2 to 0xD4), 5 (0xCA),
-   else 0.
-   Both games. */
+/* Returns a code for the animation the Queen Leech is playing, for the rusted rods to copy: 3 for 0xD2, 4 for 0xD3, 2
+   for 0xD4, 5 for 0xCA, 0 for any other.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 RustedRods_GetOwnerMotionCode(void) {
     s32 r;
 

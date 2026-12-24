@@ -6,7 +6,8 @@ typedef struct M2vObj M2vObj;
 
 extern M2vObj *(*m2vapi_Create)(void);
 
-/* Makes an M2V decoder handle; 0 when the decoder is not installed.
+/* Makes a movie picture decoder through the decoder's registered "create" function. Out: the decoder, or 0 when no
+   decoder is installed.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BC0358.c func_00BC0358

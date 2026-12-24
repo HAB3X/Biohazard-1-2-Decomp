@@ -5,8 +5,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxf.h"
 
-/* Where file flid of archive ptid lies: the archive's name, the first sector and the number of sectors. Negative,
-   after an error report, for a bad number.
+/* Says where one file inside an AFS archive lies. In: `ptid`, the archive; `flid`, the file's number; then where to
+   put the archive's file name, the file's first block and its number of blocks. Out: 0, or a negative error for a
+   bad number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_GetFnameRange

@@ -16,7 +16,10 @@ typedef struct SYN {
 s32 exist_synref(SYN *list, SYN *ref);
 u8 *next_wd(u8 *p, u8 *end);
 
-/* Collects the dictionary record's entries into the reference list, without repeats and at most 32, keeping the
+/* Lists the grammar classes of the words in a dictionary entry, without repeats and at most 32, noting the highest
+   "recently used" value. In: `p`, the entry; `list`, the list; `count`, how many it holds already; `longest`, the
+   highest value so far, updated. Out: the new count.
+   Collects the dictionary record's entries into the reference list, without repeats and at most 32, keeping the
    longest reading length in *longest. Returns the new count.
    match: the parameter is the pointer that walks the entries, and the record's start is kept in a local of its own
    for the header reads; with one variable for both, the header bytes are read into other registers.

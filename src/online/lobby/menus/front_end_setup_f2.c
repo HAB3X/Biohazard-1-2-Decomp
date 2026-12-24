@@ -2,6 +2,7 @@
 /* NETWK.BIN, File 2: setting the online front end up and taking it down: its work, sound, palette and pictures, the
    connecting state, the way into the game start screen and the image heap. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "netwk_f2.h"
 #include "netwk_widget.h"
 #include "capcom/lbnet_proto.h"
@@ -190,7 +191,7 @@ void SoftkeyTextureSet(void) {
     tex = rescache_lookup_current(0x4100);
     if (tex != 0) {
         flReloadTexture(1, &tex);
-        flSetRenderState(4, tex);
+        flSetRenderState(RS_TEXTURE, tex);
     }
 }
 

@@ -1,16 +1,22 @@
 /* BOTH GAMES | game > enemies > severed arms > severed_arms_start_action.c */
-/* Pair of severed arms (type 59). */
+/* The pair of severed arms (enemy type 59): starting an action.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
 #include "game_enemies_severed_arms_decls.h"
 #include "enums/act_severed_arms.h"
 
-
 /* NOT USED BY FILE 2: its own is in game/enemies/severed_arms/severed_arms_let_go_f2.c. */
-/* Starts action act at step step, keeping the old pair in unkBE8, with that step's wait, and tells the others (unkC36
-   1).
-   File 1 only. */
+/* Starts an action and step from their beginning.
+
+   In: t, the arms; act, the action; step, the step. Out: nothing; the action they were in is kept in prevAct, the new
+   step's wait is set, and (online) the other players are told.
+
+   Games: File 1 only.
+   Versions: Japanese. File 2's copy is in severed_arms_let_go_f2.c. */
 void SeveredArms_StartAction(Thing *t, s32 act, s32 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -22,8 +28,10 @@ void SeveredArms_StartAction(Thing *t, s32 act, s32 step) {
     t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
-/* Starts action 4, step 0.
-   Both games. */
+/* Puts the arms in action 4 (dead), step 0.
+
+   Games: Both games.
+   Versions: Japanese. */
 void enter_action_four(Thing *t) {
     t->act[0] = 4;
     t->act[1] = 0;
@@ -31,9 +39,13 @@ void enter_action_four(Thing *t) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/severed_arms/severed_arms_f2.c. */
-/* Starts action 3 after a hit, at step 0 when the hit was of kind 0 to 2 (byte 0x140); then it returns 1. Otherwise the
-   step stays as it was.
-   File 1 only. */
+/* After a hit: puts the arms in action 3 (hurt).
+
+   In: t, the arms. hitStrength is how strong the hit was. Out: 1 when the hit was of strength 0 to 2 (the arms start
+   the hurt step 0); 0 for any other (the step number stays as it was).
+
+   Games: File 1 only.
+   Versions: Japanese. File 2's (severed_arms_f2.c) always starts step 0. */
 s32 enter_action_3_and_test_part(Thing *t) {
     s32 r = 0;
 

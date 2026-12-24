@@ -49,7 +49,7 @@ int api_funcent();
 void free_hchar();
 void init_roman();
 
-/* Empties the word being collected.
+/* Empties the word being collected from confirmed clauses.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023ED70
@@ -57,8 +57,9 @@ void clear_prevwd(void) {
     prev_yomi[0] = 0;
 }
 
-/* Puts the clause at pos, shown as candidate kh, in the word being collected: after what is there when cont is 0,
-   in its place otherwise. Drops the word when the typed text ends before len characters.
+/* Adds a clause to the word being collected from confirmed clauses: its reading and its displayed text. In: `pos`,
+   `len`, the clause; `kh`, its candidate; `cont`, 0 to add after what is there, otherwise to start afresh. A reading
+   that is not all kana empties the collection.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023ED80
@@ -82,7 +83,9 @@ void add_prevwd(int pos, int len, KH *kh, int cont) {
     meantosjis(meanbuf, tango, kouho_makedisp(pos, len, kh, meanbuf));
 }
 
-/* Makes a word record, class 0x19, of the len characters typed at pos and the text candidate kh shows for them.
+/* Makes a word record from a clause the dictionary does not know: the kana typed as the reading, and the text the
+   candidate shows as the word, with grammar class 0x19. In: `pos`, `len`, the clause; `kh`, its candidate. Out: the
+   record (one fixed record, reused each time).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023EE70
@@ -99,7 +102,9 @@ WD *raw_newwd(int pos, int len, KH *kh) {
     return &newwd_219;
 }
 
-/* Asks the input method to convert the typed kana (request 19).
+/* Asks the typing engine to convert the typed kana to words. It packs request number 0x13 and its values into a list
+   and hands the list to the engine's one entry point. The game's typing screen calls it when the player presses the
+   matching key.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023EF50
@@ -113,7 +118,9 @@ void apiask_19_Henkan(int a, int b, int c) {
     api_funcent(req);
 }
 
-/* Asks for the previous candidate (request 20).
+/* Asks the typing engine to show the previous candidate for the chosen clause. It packs request number 0x14 and its
+   values into a list and hands the list to the engine's one entry point. The game's typing screen calls it when the
+   player presses the matching key.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023EF80
@@ -126,7 +133,9 @@ void apiask_20_PrevKouho(int a, int b) {
     api_funcent(req);
 }
 
-/* Asks for the next candidate (request 21).
+/* Asks the typing engine to show the next candidate for the chosen clause. It packs request number 0x15 and its values
+   into a list and hands the list to the engine's one entry point. The game's typing screen calls it when the player
+   presses the matching key.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023EFB0
@@ -139,7 +148,9 @@ void apiask_21_NextKouho(int a, int b) {
     api_funcent(req);
 }
 
-/* Asks to accept the whole converted text (request 24).
+/* Asks the typing engine to accept the whole conversion as it stands. It packs request number 0x18 and its values into
+   a list and hands the list to the engine's one entry point. The game's typing screen calls it when the player presses
+   the matching key.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023EFE0
@@ -151,7 +162,9 @@ void apiask_24_AllKakutei(int a) {
     api_funcent(req);
 }
 
-/* Asks to accept the first clause only (request 25).
+/* Asks the typing engine to accept the first clause only. It packs request number 0x19 and its values into a list and
+   hands the list to the engine's one entry point. The game's typing screen calls it when the player presses the
+   matching key.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023F010
@@ -167,7 +180,8 @@ void apiask_25_FirstKakutei(int a, int b, int c, int d, int e) {
     api_funcent(req);
 }
 
-/* Asks to open the dictionary (request 28).
+/* Asks the typing engine to open the dictionary. It packs request number 0x1C and its values into a list and hands the
+   list to the engine's one entry point. The game's typing screen calls it when the player presses the matching key.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023F050
@@ -178,7 +192,9 @@ void apiask_28_OpenDic(void) {
     api_funcent(req);
 }
 
-/* Asks to make the chosen clause longer (request 33).
+/* Asks the typing engine to make the chosen clause one character longer. It packs request number 0x21 and its values
+   into a list and hands the list to the engine's one entry point. The game's typing screen calls it when the player
+   presses the matching key.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023F080
@@ -191,7 +207,9 @@ void apiask_33_LongerKouho(int a, int b) {
     api_funcent(req);
 }
 
-/* Asks to make the chosen clause shorter (request 34).
+/* Asks the typing engine to make the chosen clause one character shorter. It packs request number 0x22 and its values
+   into a list and hands the list to the engine's one entry point. The game's typing screen calls it when the player
+   presses the matching key.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023F0B0
@@ -204,7 +222,9 @@ void apiask_34_ShorterKouho(int a, int b) {
     api_funcent(req);
 }
 
-/* Asks to choose the previous clause (request 35).
+/* Asks the typing engine to move to the clause before. It packs request number 0x23 and its values into a list and
+   hands the list to the engine's one entry point. The game's typing screen calls it when the player presses the
+   matching key.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023F0E0
@@ -217,7 +237,9 @@ void apiask_35_PrevBunsetu(int a, int b) {
     api_funcent(req);
 }
 
-/* Asks to choose the next clause (request 36).
+/* Asks the typing engine to move to the clause after. It packs request number 0x24 and its values into a list and
+   hands the list to the engine's one entry point. The game's typing screen calls it when the player presses the
+   matching key.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023F110
@@ -230,7 +252,9 @@ void apiask_36_NextBunsetu(int a, int b) {
     api_funcent(req);
 }
 
-/* Asks to convert the first clause to katakana (request 37).
+/* Asks the typing engine to turn the first clause into katakana. It packs request number 0x25 and its values into a
+   list and hands the list to the engine's one entry point. The game's typing screen calls it when the player presses
+   the matching key.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023F140
@@ -243,7 +267,9 @@ void apiask_37_FirstHenkanToKata(int a, int b) {
     api_funcent(req);
 }
 
-/* Asks to convert the first clause to hiragana (request 38).
+/* Asks the typing engine to turn the first clause into hiragana. It packs request number 0x26 and its values into a
+   list and hands the list to the engine's one entry point. The game's typing screen calls it when the player presses
+   the matching key.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023F170
@@ -256,7 +282,8 @@ void apiask_38_FirstHenkanToHira(int a, int b) {
     api_funcent(req);
 }
 
-/* Clears everything typed: the typing buffers, all 80 characters' lists and the word being collected.
+/* Clears everything typed: the typing areas, the word and clause lists of all 80 character places, and the word being
+   collected.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023F200

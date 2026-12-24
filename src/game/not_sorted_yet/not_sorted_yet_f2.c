@@ -213,9 +213,9 @@ void Enemy_WaitLookingForTarget(Thing *t) {
     Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0xD);
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Actor_PlayOrContinueMotion(t, (t->act[3] & 1) + 0x64);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
@@ -268,14 +268,14 @@ s32 Math_PointTowardIfInReach(f32 *a, f32 *b, f32 *out, f32 r1, f32 r2) {
    File 2 only. */
 void Char_StartStepD9F2(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xD9);
-    Char_SaveStart(o);
+    Char_SaveStart(o); /* remember where it stands as this begins */
 }
 
 /* Puts the character in action 1, step 219 and saves where it started. A File 2 copy of Char_StartStepDB.
    File 2 only. */
 void Char_StartStepDBF2(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xDB);
-    Char_SaveStart(o);
+    Char_SaveStart(o); /* remember where it stands as this begins */
 }
 
 /* Puts the character in action 1, step 223 (variant 0), saves where it started and tells the other players. A File
@@ -286,7 +286,7 @@ void Char_StartStepDFSyncedF2(Thing *t) {
     t->act[1] = 0xDF;
     t->act[2] = 0;
     t->act[3] = 0;
-    Char_SaveStart((DrawObjFull *)t);
+    Char_SaveStart((DrawObjFull *)t); /* remember where it stands as this begins */
     t->act[3] = 0;
     Char_SendUpdate((DrawObjFull *)t, 3);
 }
@@ -298,7 +298,7 @@ void Char_StartStepDFSyncedVariant1(Thing *t) {
     t->act[1] = 0xDF;
     t->act[2] = 0;
     t->act[3] = 0;
-    Char_SaveStart((DrawObjFull *)t);
+    Char_SaveStart((DrawObjFull *)t); /* remember where it stands as this begins */
     t->act[3] = 1;
     Char_SendUpdate((DrawObjFull *)t, 3);
 }
@@ -317,12 +317,12 @@ s32 resolve_resource_byte_id_table16(u8 id) {
    File 2 only. */
 void Enemy_RunActionTableAndTell(Thing *t) {
     t->moveFlags = 0x17;
-    t->noFloor = 1;
+    t->noFloor = 1; /* it is not put on the floor */
     t->tellOthers = 0;
     if (t->unk4 == 0) {
         t->enemyFlags &= ~0x100;
         if (t->hp <= 0) {
-            t->enemyFlags |= 0x201;
+            t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
         } else {
             t->enemyFlags &= ~0x201;
         }
@@ -336,7 +336,7 @@ void Enemy_RunActionTableAndTell(Thing *t) {
    File 2 only. */
 void Enemy_StepOrDieByHealth(Thing *t) {
     if (t->hp <= 0) {
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     } else {
         t->noHitTimer = 0;
         func_00551560(t);
@@ -365,7 +365,7 @@ void Char_ShowAtActionStart(DrawObjFull *o) {
     switch (o->act[0]) {
     case 0:
         o->act[0]++;
-        o->visible = 1;
+        o->visible = 1; /* drawn */
         break;
     }
 }
@@ -380,7 +380,7 @@ void Effect_FollowHeldItemMuzzleF2(MirrorTask *t) {
     switch (t->state) {
     case 0:
         t->state++;
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         t->step = owner->act[1];
     case 1:
         if (FIELD(t, u8, 0x13F) != 0 || (item = gRoomItems[t->slot].obj) == NULL || (owner->contactFlags & 1) ||
@@ -401,14 +401,14 @@ void Effect_FollowHeldItemMuzzleF2(MirrorTask *t) {
    File 2 only. */
 void Char_StartStepCFAndTell(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xCF);
-    Char_SaveStart(o);
-    Char_SendUpdate(o, 3);
+    Char_SaveStart(o); /* remember where it stands as this begins */
+    Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
 /* Hides the enemy, resets a byte and marks its enemy set dead.
    File 2 only. */
 void EnemySet_HideAndMarkDead(DrawObjFull *o) {
-    o->visible = 0;
+    o->visible = 0; /* not drawn */
     o->unk31[1] = 0xFF;
     gEnemySets[o->character].dead |= 1;
 }
@@ -417,8 +417,8 @@ void EnemySet_HideAndMarkDead(DrawObjFull *o) {
    File 2 only. */
 void Char_StartStepBEAndTell(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xBE);
-    Char_SaveStart(o);
-    Char_SendUpdate(o, 3);
+    Char_SaveStart(o); /* remember where it stands as this begins */
+    Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
 /* Ends the job: a table entry that only calls Job_Clear.
@@ -481,21 +481,21 @@ void Char_StepComputerRun(DrawObjFull *o) {
         default:
             if (o->flags & 2) {
                 o->status |= 0xC0;
-                Char_DropHeldItems(o, 0);
-                o->motionKind = 0xA0;
+                Char_DropHeldItems(o, 0); /* drop what it holds */
+                o->motionKind = 0xA0; /* what others see it doing: "dying" */
                 o->act[0] = 4;
                 o->act[1] = 1;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                Char_SaveStart(o);
+                Char_SaveStart(o); /* remember where it stands as this begins */
             } else {
-                Char_DropHeldItems(o, 0);
-                o->motionKind = 0xA0;
+                Char_DropHeldItems(o, 0); /* drop what it holds */
+                o->motionKind = 0xA0; /* what others see it doing: "dying" */
                 o->act[0] = 4;
                 o->act[1] = 0;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                Char_SaveStart(o);
+                Char_SaveStart(o); /* remember where it stands as this begins */
             }
             break;
         }
@@ -893,25 +893,28 @@ void f2_func_0059F8D0(void *o, u8 model) {
    three identical copies.
    File 2 only. */
 void Char_RemoveFromPlayA(DrawObjFull *o) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+       flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->unk31[1] = 0xFF;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->visible = 0;
-        o->motionKind = 0xA0;
+        o->act[2]++; /* on to the next piece */
+        o->visible = 0; /* not drawn */
+        o->motionKind = 0xA0; /* what others see it doing: "dying" */
         o->status |= 0x400140;
-        o->unk_D10 = 1;
-        o->hp = 0;
-        Char_SaveStart(o);
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->hp = 0; /* no health left */
+        Char_SaveStart(o); /* remember where it stands as this begins */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
         if (o->type == ACTOR_TYPE_PLAYER) {
-            announce_own_player_left_room(o->kind);
+            announce_own_player_left_room(o->kind); /* tell the other players' machines it has left its room */
         }
         if (is_locally_controlled_actor(o) == 1) {
             gGame.ownCharOut = 1;
@@ -926,25 +929,28 @@ void Char_RemoveFromPlayA(DrawObjFull *o) {
 /* The same as Char_RemoveFromPlayA (the second of three identical copies).
    File 2 only. */
 void Char_RemoveFromPlayB(DrawObjFull *o) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+       flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->unk31[1] = 0xFF;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->visible = 0;
-        o->motionKind = 0xA0;
+        o->act[2]++; /* on to the next piece */
+        o->visible = 0; /* not drawn */
+        o->motionKind = 0xA0; /* what others see it doing: "dying" */
         o->status |= 0x400140;
-        o->unk_D10 = 1;
-        o->hp = 0;
-        Char_SaveStart(o);
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->hp = 0; /* no health left */
+        Char_SaveStart(o); /* remember where it stands as this begins */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
         if (o->type == ACTOR_TYPE_PLAYER) {
-            announce_own_player_left_room(o->kind);
+            announce_own_player_left_room(o->kind); /* tell the other players' machines it has left its room */
         }
         if (is_locally_controlled_actor(o) == 1) {
             gGame.ownCharOut = 1;
@@ -960,25 +966,28 @@ void Char_RemoveFromPlayB(DrawObjFull *o) {
    left the room. Unlike Char_RemoveFromPlayA it sets no game flag and plays no sound.
    File 2 only. */
 void Char_RemoveFromPlayQuietly(DrawObjFull *t) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+       flag 0x10 (not known yet) */
     t->moveFlags |= 0x1F;
     t->unk31[1] = 0xFF;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(t)) {
         t->act[2] = 0;
     }
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 0;
-        t->motionKind = 0xA0;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 0; /* not drawn */
+        t->motionKind = 0xA0; /* what others see it doing: "dying" */
         t->status |= 0x400140;
-        t->unk_D10 = 1;
-        t->hp = 0;
-        Char_SaveStart(t);
+        t->unk_D10 = 1; /* 1 while a special animation is being started */
+        t->hp = 0; /* no health left */
+        Char_SaveStart(t); /* remember where it stands as this begins */
         t->unk4E4[0] = 0;
         t->unk4E4[1] = 0;
         t->unk4E4[2] = 0;
         if (t->type == ACTOR_TYPE_PLAYER) {
-            announce_own_player_left_room(t->kind);
+            announce_own_player_left_room(t->kind); /* tell the other players' machines it has left its room */
         }
         break;
     case 1:
@@ -989,25 +998,28 @@ void Char_RemoveFromPlayQuietly(DrawObjFull *t) {
 /* The same as Char_RemoveFromPlayA (the third of three identical copies).
    File 2 only. */
 void Char_RemoveFromPlayC(DrawObjFull *o) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+       flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->unk31[1] = 0xFF;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->visible = 0;
-        o->motionKind = 0xA0;
+        o->act[2]++; /* on to the next piece */
+        o->visible = 0; /* not drawn */
+        o->motionKind = 0xA0; /* what others see it doing: "dying" */
         o->status |= 0x400140;
-        o->unk_D10 = 1;
-        o->hp = 0;
-        Char_SaveStart(o);
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        o->hp = 0; /* no health left */
+        Char_SaveStart(o); /* remember where it stands as this begins */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
         if (o->type == ACTOR_TYPE_PLAYER) {
-            announce_own_player_left_room(o->kind);
+            announce_own_player_left_room(o->kind); /* tell the other players' machines it has left its room */
         }
         if (is_locally_controlled_actor(o) == 1) {
             gGame.ownCharOut = 1;
@@ -1048,7 +1060,7 @@ void Characters_StepMoveAll(void) {
     Enemy_MoveAllOntoFloor();
 }
 
-/* Clears a character's hits for the frame and, unless it is still in its no-hit wait (255 means never), lists it
+/* Clears a character's hits for the frame and, unless it is still in its no-hit wait (255: never), lists it
    among the hit targets when it has a hit shape.
    File 2 only. */
 void Actor_ClearContactsAndQueueShape(Thing *t) {
@@ -1117,7 +1129,7 @@ void Enemy_StepWithInterest4(Thing *t) {
         TentacleTip_PickTarget(t);
     }
     if (t->act[2] == 0) {
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->color[2] = 0xFF;
         t->color[1] = 0xFF;
         t->color[0] = 0xFF;
@@ -1140,7 +1152,7 @@ void Enemy_StartRandomAction1Step(Thing *t) {
     t->act[2] = 0;
     t->act[3] = 0;
     TentacleTip_SetStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 /* Releases an effect's matrix records and returns its slot to the pool. One of four identical copies that different
@@ -1202,7 +1214,7 @@ Obj250L *Effect_SpawnSurfaceEffect(Thing *owner, s32 kind, f32 *ofs) {
    File 2 only. */
 void Char_StartStep2EVariant2(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0x2E);
-    Char_SaveStart(o);
+    Char_SaveStart(o); /* remember where it stands as this begins */
     o->act[3] = 2;
     o->unkBD0 = 1;
 }
@@ -1211,7 +1223,7 @@ void Char_StartStep2EVariant2(DrawObjFull *o) {
    File 2 only. */
 void Char_StartStep2EVariant3(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0x2E);
-    Char_SaveStart(o);
+    Char_SaveStart(o); /* remember where it stands as this begins */
     o->act[3] = 3;
     o->unkBD0 = 1;
 }
@@ -1220,7 +1232,7 @@ void Char_StartStep2EVariant3(DrawObjFull *o) {
    File 2 only. */
 void Char_StartStep2EVariant4(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0x2E);
-    Char_SaveStart(o);
+    Char_SaveStart(o); /* remember where it stands as this begins */
     o->act[3] = 4;
     o->unkBD0 = 1;
 }
@@ -1229,6 +1241,6 @@ void Char_StartStep2EVariant4(DrawObjFull *o) {
    File 2 only. */
 void Actor_EnterStepB8(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xB8);
-    Char_SaveStart(o);
-    Char_SendUpdate(o, 1);
+    Char_SaveStart(o); /* remember where it stands as this begins */
+    Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
 }

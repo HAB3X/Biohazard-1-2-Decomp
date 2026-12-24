@@ -5,6 +5,7 @@
    mask, while every caller that sees the prototypes (ingame.c, through angles_between_points.h) masks the u16 they
    return. So this file must not include that header. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "world_state.h"
 #include "options.h"
 #include "camera.h"
@@ -55,8 +56,8 @@ void Effect_Draw(void *e0) {
     def = e->def;
     md = (EffModel *)def->model;
     flmatInit(&m);
-    flSetRenderState(0x5F, 5);
-    flSetRenderState(0x60, (u32)NULL);
+    flSetRenderState(RS_ALPHA_TEST, 5);
+    flSetRenderState(RS_ALPHA_REF, (u32)NULL);
     if (e->flags & 0x200) {
         flmatMakeTrans(&m3, e->uv[0] + e->uvOfs[0], e->uv[1] + e->uvOfs[1], 0.0f);
         flmatSetXYZ33(&m3, 0.0f, 0.0f, e->uvRot);
@@ -65,7 +66,7 @@ void Effect_Draw(void *e0) {
         flmatMakeTrans(&m3, 0.0f, 0.0f, 0.0f);
         flmatSetXYZ33(&m3, 0.0f, 0.0f, 0.0f);
     }
-    flSetRenderState(0x19, (u32)&m3);
+    flSetRenderState(RS_UV_MTX, (u32)&m3);
     if (e->flags & 0x400) {
         set_blend_mode(4, 1);
     } else {
@@ -186,7 +187,7 @@ void Effect_Draw(void *e0) {
             if (e->flags & 0x4000) {
                 flmatAddTrans2(&m, D_00470910);
             }
-            flSetRenderState(0x1A, (u32)&m);
+            flSetRenderState(RS_MTX_SLOT(0), (u32)&m);
             if (md->parts[k].unk90[0] == 2) {
                 route_global_light_publication(e->unk238, 1);
             } else {
@@ -194,11 +195,11 @@ void Effect_Draw(void *e0) {
             }
             if (!(e->flags & 0x4000)) {
                 if (e->flags & 0x10000) {
-                    flSetRenderState(0x6C, (u32)NULL);
+                    flSetRenderState(RS_ZWRITE, (u32)NULL);
                     flExecuteClay(md->parts[k].model, 0);
-                    flSetRenderState(0x6C, 1);
+                    flSetRenderState(RS_ZWRITE, 1);
                 } else {
-                    flSetRenderState(0x6C, 1);
+                    flSetRenderState(RS_ZWRITE, 1);
                     flExecuteClay(md->parts[k].model, 0);
                 }
             } else {

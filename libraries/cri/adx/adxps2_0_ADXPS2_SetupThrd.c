@@ -11,8 +11,8 @@ void ADXPS2_SetupThrd(Adxps2ThreadPrm *prm) __asm__("expand_legacy_four_word_CRI
 /* the symbol lists have DW4's name ADXPS2_SetupThrd on ADXM_SetupThrd */
 void ADXM_SetupThrd(AdxmThreadPrm *tprm) __asm__("ADXPS2_SetupThrd");
 
-/* Sets up the CRI threads from four priorities: the file system thread comes one after the vertical sync thread, the
-   idle thread gets 25. Without prm, the defaults.
+/* Sets up the library's background jobs from four priorities the game gives; the file job's is placed just after the
+   screen-refresh job's. With nothing given, the defaults are used.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXPS2_SetupThrd

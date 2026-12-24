@@ -34,7 +34,9 @@ extern int adxt_def_svrfreq;
 void adxt_detach_ac3(AdxtObj *adxt);
 void ADX_SetDecodeSteAsMonoSw(int sw);
 
-/* Stops a player and frees it with everything it made: output, decoder, stream, file list and joints.
+/* Stops a sound player and frees it with everything it made: its sound output, decoder, file reader, file queue,
+   pipes and loudness meter. The game calls it when it no longer needs a player. A missing player is reported as an
+   error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_Destroy
@@ -104,7 +106,7 @@ void ADXT_Destroy(AdxtObj *adxt) {
     ADXCRS_Unlock();
 }
 
-/* Sets how often a second the server is called.
+/* Sets how many rounds a second a player takes itself to be run at. A missing player is reported as an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetSvrFreq
@@ -116,14 +118,14 @@ void ADXT_SetSvrFreq(AdxtObj *adxt, int freq) {
     adxt->svrfreq = freq;
 }
 
-/* Switches to mono output: two channels are decoded as one.
+/* Switches all sound to mono: two-channel sounds are mixed down to one as they are unpacked.
    Games: Both games.
    Versions: Japanese. */
 void ADXT_SetOutputMono(int flag) {
     ADX_SetDecodeSteAsMonoSw(flag);
 }
 
-/* Sets the key text of the handle's stream.
+/* Sets the key text for a player's scrambled sound. A missing player is reported as an error.
    Games: Both games.
    Versions: Japanese. */
 void ADXT_SetKeyString(AdxtObj *adxt, char *str) {
@@ -134,7 +136,9 @@ void ADXT_SetKeyString(AdxtObj *adxt, char *str) {
     ADXSJD_SetExtString(adxt->sjd, str);
 }
 
-/* Stops the player and plays file flid of archive ptid; the stream itself starts once the old one has stopped.
+/* Starts playing one sound from an AFS archive. This is how the game starts a piece of music or a voice line by
+   number. In: `adxt`, the player; `ptid`, the archive; `flid`, the sound's number in it. The file itself starts
+   being read at the player's next round, once whatever was playing has stopped.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_StartAfs
@@ -148,16 +152,20 @@ void ADXT_StartAfs(AdxtObj *adxt, int ptid, int flid) {
         ADXERR_CallErrFunc1(E02080811_ADXT_StartAfs_parameter_error);
         return;
     }
+    /* Step 1. Stop what is playing, and find where the sound lies in the archive. */
     ADXT_Stop(adxt);
     if (ADXF_GetFnameRangeEx(ptid, flid, adxt->fnbuf, &dir, &ofst, &nsct) != 0) {
         return;
     }
+    /* Step 2. A player with no file reader cannot play from the disc: report it and mark the player failed. */
     if (adxt->stm == 0) {
         ADXERR_ItoA2(ptid, flid, idstr, 16);
         ADXERR_CallErrFunc2(E8101202_ADXT_StartAfs_can_t_open, idstr);
         adxt->ercode = ADXT_ERR_SHRTBUF;
         adxt->stat = ADXT_STAT_ERROR;
     } else {
+        /* Step 3. Note the file and stretch, and mark the player as "reading the header" with a request to start the
+           reader. */
         adxt->fname = adxt->fnbuf;
         adxt->dir = dir;
         adxt->ofst = ofst;
@@ -169,7 +177,8 @@ void ADXT_StartAfs(AdxtObj *adxt, int ptid, int flid) {
     }
 }
 
-/* Stops the player and plays file fname; the stream itself starts once the old one has stopped.
+/* Starts playing a sound file by name. In: `adxt`, the player; `fname`. The file itself starts being read at the
+   player's next round, once whatever was playing has stopped.
    Games: Both games.
    Versions: Japanese. */
 void ADXT_StartFname(AdxtObj *adxt, char *fname) {
@@ -189,14 +198,15 @@ void ADXT_StartFname(AdxtObj *adxt, char *fname) {
     adxt->lnkflg = 0;
 }
 
-/* Plays a sound in memory whose length is not known.
+/* Starts playing a sound that is held whole in memory, when its size is not known.
    Games: Both games.
    Versions: Japanese. */
 void ADXT_StartMem(AdxtObj *adxt, char *data) {
     ADXT_StartMem2(adxt, data, 0x40000000);
 }
 
-/* Plays a sound of size bytes in memory.
+/* Starts playing a sound that is held whole in memory. Short sound effects are played this way. In: `adxt`, the
+   player; `data`, `size`, the sound. A fixed-memory pipe is made over the sound and the decoder started on it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_StartMem2
@@ -221,7 +231,8 @@ void ADXT_StartMem2(AdxtObj *adxt, char *data, int size) {
     ADXCRS_Unlock();
 }
 
-/* Plays stream no of an ACX file in memory.
+/* Starts playing one sound out of a bundle of sounds held in memory (an "ACX" file, which begins with a table of
+   where each sound starts). In: `adxt`, the player; `acx`, the bundle; `no`, the sound's number.
    Games: Both games.
    Versions: Japanese. */
 void ADXT_StartMemIdx(AdxtObj *adxt, AcxHeader *acx, int no) {
@@ -249,9 +260,9 @@ void ADXT_StartMemIdx(AdxtObj *adxt, AcxHeader *acx, int no) {
     ADXCRS_Unlock();
 }
 
-/* A handle in the first free adxt_obj slot, with its ring buffers carved from work (64-byte aligned): the output
-   buffers (0x40C0 bytes per channel), the input buffer, and the file name buffer after it.
-   Returns 0 when no slot is free or a part cannot be made; only bad arguments are reported.
+/* Makes a sound player: everything needed to play one stream of music or one voice. The game makes a handful of
+   these at start-up and reuses them. In: `maxnch`, the most channels (2 for stereo); `work`, `worksize`, memory for
+   its areas. Out: the player, or 0 when no record is free or a part could not be made.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_Create
@@ -262,12 +273,14 @@ AdxtObj *ADXT_Create(int maxnch, char *work, int worksize) {
     int i;
     int id;
 
+    /* Step 1. Start the work memory on a 64-byte boundary and check the values. */
     buf = (char *)(((int)work + 63) & ~63);
     rest = worksize - (buf - work);
     if (maxnch < 0 || work == 0 || worksize < 0) {
         ADXERR_CallErrFunc1(D_0021CB28);
         return 0;
     }
+    /* Step 2. Find a free player record. */
     for (id = 0; id < ADXT_MAX_OBJ; id++) {
         if (adxt_obj[id].used == 0) {
             break;
@@ -278,6 +291,8 @@ AdxtObj *ADXT_Create(int maxnch, char *work, int worksize) {
     }
     adxt = &adxt_obj[id];
     memset(adxt, 0, sizeof(AdxtObj));
+    /* Step 3. Divide the work memory: an area of unpacked sound for each channel, then the area for packed data from
+       the disc, then room for a file name. */
     adxt->maxnch = maxnch;
     adxt->ibuf = buf + maxnch * 0x40C0;
     adxt->obuf = buf;
@@ -287,6 +302,8 @@ AdxtObj *ADXT_Create(int maxnch, char *work, int worksize) {
     adxt->ibufxsize = 0x24;
     adxt->fnbuf = adxt->ibuf + (adxt->ibufbsize + adxt->ibufxsize);
     adxt->sji = 0;
+    /* Step 4. Make the parts in order: the input pipe, the file reader that fills it, an output pipe for each
+       channel, the decoder between them, the sound output, and the file queue. Any failure undoes everything. */
     adxt->sjf = SJRBF_Create(adxt->ibuf, adxt->ibufbsize, adxt->ibufxsize);
     if (adxt->sjf == 0) {
         goto fail;
@@ -316,6 +333,8 @@ fail: /* match: with this part at the end of the function the code differs */
         ADXT_Destroy(adxt);
         return 0;
     }
+    /* Step 5. Set the starting values: volume and positions as the sound's header asks, looping allowed, no errors,
+       automatic recovery on. */
     LSC_SetStmHndl(adxt->lsc, adxt->stm);
     adxt->svrfreq = adxt_def_svrfreq;
     adxt->outvol = 0;

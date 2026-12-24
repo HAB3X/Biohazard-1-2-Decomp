@@ -5,12 +5,10 @@
 #ifdef NON_MATCHING /* func_006C7B20: two instructions swap: this compiler schedules the masked term before the first
    shift. A do while (0) round the first shift gives the game's order, but nothing shows the original had one (the trick
    came with the Syphon Filter donor) */
-/* likely: sceInsockHtonl (low; Syphon Filter's decomp places these bytes in Sony's libinsck; hton and ntoh swap
-   the same way, so nothing here tells them apart)
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
 /* Turns a 32-bit number's four bytes end for end. Networks send numbers highest byte first and this console stores
    them lowest byte first, so numbers are turned on the way in and out. In: `x`. Out: the turned number.
+   likely: sceInsockHtonl (low; Syphon Filter's decomp places these bytes in Sony's libinsck; hton and ntoh swap
+   the same way, so nothing here tells them apart)
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_00357150.c sceInsock_bswap32

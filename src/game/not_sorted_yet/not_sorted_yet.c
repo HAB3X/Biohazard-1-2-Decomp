@@ -740,7 +740,7 @@ void Room_StartColourEffects(void) {
             u8 *q = (u8 *)p;
 
             p->active = 1;
-            p->visible = 0;
+            p->visible = 0; /* not drawn */
             p->timer0 = 0;
             p->timer1 = 0;
             p->timer2 = 0;
@@ -790,7 +790,7 @@ void RoomLight_UpdateEffect(Obj250L *p0) {
     switch (p->state) {
     case 0:
         p->state++;
-        p->visible = 0;
+        p->visible = 0; /* not drawn */
         p->flags |= 0x8000;
         p->unk1F8 = p->def->unk18;
     case 1:
@@ -800,7 +800,7 @@ void RoomLight_UpdateEffect(Obj250L *p0) {
     }
     switch (p->step) {
     case 0:
-        p->visible = 1;
+        p->visible = 1; /* drawn */
         p->step++;
         p->pos[0] = p->ofs[0];
         p->pos[1] = p->ofs[1];
@@ -896,10 +896,10 @@ void RoomLight_UpdateEffect(Obj250L *p0) {
         }
         f = camera_halfspace_ramp(l->range[0], l->range[1], w);
         if (!f) {
-            p->visible = 0;
+            p->visible = 0; /* not drawn */
             return;
         }
-        p->visible = 1;
+        p->visible = 1; /* drawn */
         p->col[3] *= f;
     }
 end:
@@ -927,7 +927,7 @@ void func_005488D0(Thing *t) {
     t->act[0] = 1;
     t->act[1] = 0;
     t->act[2] = 0;
-    t->visible = 0;
+    t->visible = 0; /* not drawn */
     t->forward[0] *= 1.0f - kPointTwo * (f32)(u32)t->unk5;
     FIELD(t, s32, 0x234) = random_number(1);
     Effect_WaitThenShow(t);
@@ -940,7 +940,7 @@ void Player_StartGrabbed(DrawObjFull *o) {
     set_status_bit_or_start_poison(o, 1);
     o->timer0 = 0x3C;
     ENTER_ACTION_ONE(o, 0xD7);
-    Char_SaveStart(o);
+    Char_SaveStart(o); /* remember where it stands as this begins */
 }
 
 /* Counts down a vibration timer and puts the actor in action 1, substate 0xD8 when its metric changes; returns 0.
@@ -956,7 +956,7 @@ s32 Player_GrabbedMash(DrawObjFull *o) {
     }
     if (metric != Player_ReduceMashCount(o)) {
         ENTER_ACTION_ONE(o, 0xD8);
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
     }
     return 0;
 }
@@ -975,7 +975,7 @@ s32 Player_GrabbedBreakFree(DrawObjFull *o) {
         if (o->motionTracks[0].event & 0x40) {
             PlayerFlag_Put(0xF, 0, o->kind);
             ENTER_ACTION_ONE(o, 0xD9);
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
         }
     }
     return 0;
@@ -1002,41 +1002,46 @@ s32 func_0054E980(void) {
 /* As Char_PlayMotionThenIdle1, for action 0x25 and the motion D_006D54C0.
    File 1 only. */
 void Char_RecoverFromGrab(DrawObjFull *o) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+       flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->unk31[1] = 0xFF;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x25;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->act[2]++;
+        o->motionKind = 0x25; /* what others see it doing: number 0x25 (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->act[2]++; /* on to the next piece */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006D54C0);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 3:
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     }
 }
@@ -1054,7 +1059,7 @@ void update_camera_adjusted_effect(Obj250L *p) {
     switch (p->act[0]) {
     case 0:
         p->act[0]++;
-        p->visible = 1;
+        p->visible = 1; /* drawn */
         p->flags |= 0x8000;
         p->unk1F8 = *(s32 *)((u8 *)p->unk1F4 + 0x18);
         p->pos.x = p->ofs[0];
@@ -1095,7 +1100,7 @@ void Weapon_StepShowAndHit(DrawObjFull *o) {
     switch (o->act[0]) {
     case 0:
         o->act[0]++;
-        o->visible = 1;
+        o->visible = 1; /* drawn */
         break;
     case 1:
         o->act[0]++;
@@ -1150,7 +1155,7 @@ s32 Char_StartAction2Step1OnControl(DrawObjFull *o) {
         o->act[1] = 1;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         return 1;
     }
     Char_StepReadyWeapon(o);
@@ -1721,7 +1726,7 @@ void Eff_StepSpinShrinkFade(Obj250L *p) {
     SpinFadeEffect *e = (SpinFadeEffect *)p;
 
     if (--e->timer <= 0) {
-        e->visible = 1;
+        e->visible = 1; /* drawn */
         e->step = 1;
         e->pos.x = (e->base.x + (f32)(random_number(1) & 0xF)) - 7.0f;
         e->pos.y = (e->base.y + (f32)(random_number(1) & 0xF)) - 7.0f;
@@ -1785,7 +1790,7 @@ void Eff_SpawnAtItemSlotOffset(ItemObj *item, s32 slot, s32 resId) {
     if ((e = Effect_AllocForId(resId)) != NULL) {
         Effect_SelectVariant(e, resId, 0);
         e->active = 1;
-        e->visible = 0;
+        e->visible = 0; /* not drawn */
 #ifdef VERSION_F2
         e->update = func_00563720;
 #else

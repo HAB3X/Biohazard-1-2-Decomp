@@ -8,6 +8,7 @@
    routines every page uses, and draw_animated_cursor draws the animated cursor. In this folder "facts" are the
    lines of the message table that the list page shows, and "notes" are the entries of newfact.dat. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "world_state.h"
 #include "game.h"
 #include "sgltext.h"
@@ -477,10 +478,10 @@ void draw_single_item_list_page(void) {
     s32 chapter;
 
     /* match: this declaration order. */
-    flSetRenderState(0x6C, 0);
+    flSetRenderState(RS_ZWRITE, 0);
     draw_single_sprites(D_0083ABB8, 1, 0x30000060, 0);
     draw_menu_backdrop_and_border();
-    flSetRenderState(0x6C, 0);
+    flSetRenderState(RS_ZWRITE, 0);
     draw_single_sprites(D_0083ABB8, 1, 0, 0);
     draw_single_sprites(D_0083A8B0, 0x16, 0xFFFFFFFF, 0);
     draw_single_sprites(&D_0083A840[gSglText->chapter], 1, 0xFFFFFFFF, 1);
@@ -520,7 +521,7 @@ void draw_single_item_list_page(void) {
         set_active_font_cursor_xy(D_0083AEC0[factPlace].x, D_0083AEC0[factPlace].y);
         draw_text_at_cursor(SpecialItem_CopyName(gWorldState.files[k]));
     }
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
 }
 
 /* Line of chapter, decoded into the work's line buffer.
@@ -558,11 +559,11 @@ void draw_results_note(void) {
     char *s;
     s32 n;
 
-    flSetRenderState(0x6C, 0);
+    flSetRenderState(RS_ZWRITE, 0);
     draw_single_sprites(D_0083ABB8, 1, 0x30000060, 0);
     draw_single_sprites(D_0083AF00, 1, 0xFFFFFFFF, 0);
     draw_menu_backdrop_and_border();
-    flSetRenderState(0x6C, 0);
+    flSetRenderState(RS_ZWRITE, 0);
     draw_single_sprites(D_0083ABB8, 1, 0, 0);
     draw_single_sprites(D_0083AF0C, 0x15, 0xFFFFFFFF, 0);
     set_active_font_draw_order(-2);
@@ -631,10 +632,10 @@ void draw_single_sprites(SglSprite *s, s32 n, u32 color, s32 opaque) {
                 } else {
                     set_blend_mode(4, 1);
                 }
-                flSetRenderState(0x63, 0x10000);
-                flSetRenderState(0x6C, 0);
+                flSetRenderState(RS_TEX_FILTER, 0x10000);
+                flSetRenderState(RS_ZWRITE, 0);
                 flReloadTexture(1, &tex);
-                flSetRenderState(4, tex);
+                flSetRenderState(RS_TEXTURE, tex);
                 qp->x = s->x;
                 qp->y = s->y;
                 qp->w = s->w;
@@ -684,10 +685,10 @@ void draw_single_sprites_one_picture(SglSprite *s, SglPicture *d, s32 n, u32 col
                 } else {
                     set_blend_mode(4, 1);
                 }
-                flSetRenderState(0x63, 0x10000);
-                flSetRenderState(0x6C, 0);
+                flSetRenderState(RS_TEX_FILTER, 0x10000);
+                flSetRenderState(RS_ZWRITE, 0);
                 flReloadTexture(1, &tex);
-                flSetRenderState(4, tex);
+                flSetRenderState(RS_TEXTURE, tex);
                 qp->x = s->x;
                 qp->y = s->y;
                 qp->w = s->w;

@@ -7,7 +7,8 @@
 
 extern void (*m2vapi_GetLinkFlg)(M2vObj *hn, int *closed_gop, int *broken_link);
 
-/* Reads whether the picture group is closed and whether its link is broken, when the M2V decoder is installed.
+/* Asks whether the current group of movie pictures stands alone and whether an edit cut it off from the group before.
+   It only passes the call on to the movie header reader, when that part is installed; otherwise it does nothing.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_DetachAhx

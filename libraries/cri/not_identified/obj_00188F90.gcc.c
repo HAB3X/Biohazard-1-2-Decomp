@@ -15,7 +15,9 @@ void func_00188418(SfdIpuStream *stream, char **first, int *firstSize, char **se
 void func_00188508(SfdIpuStream *stream, int bytes);
 int func_00189390(char *buf, int size, char *dst, int cap, char *src, int len, char *data, int dataLen);
 
-/* Copies len bytes into the free part of the ring, past the cache; returns len, or 0 when they do not fit.
+/* Copies bytes of movie data into the free part of the ring area that feeds the movie chip, writing straight to memory
+   and not through the processor's fast copy. In: `stream`, the ring; `src`, `len`. Out: `len` when copied, 0 when it
+   does not fit.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_00188F90.gcc.c func_00188FF8

@@ -6,6 +6,9 @@
 
 void SRD_SetFilesystem64(void *a, int b);
 
+/* Passes the setting for 64-bit file positions on to the disc reader.
+   Games: Both games.
+   Versions: Japanese. */
 void htCiSetFileSystem64(void *a, int b) {
     SRD_SetFilesystem64(a, b);
 }

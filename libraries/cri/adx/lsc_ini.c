@@ -26,6 +26,9 @@ void lsc_EntrySvrInt();
 
 void lsc_DeleteSvrInt();
 
+/* Starts the file queues. The first call clears all the records and the error function; every call is counted.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/lsc_ini.c LSC_Init
 void LSC_Init()  {
     Sint32 lock;
@@ -43,6 +46,9 @@ void LSC_Init()  {
     LSC_UnlockCrs(&lock);
 }
 
+/* Counts one user of the file queues out. The last one frees every queue still in use and clears the records.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/lsc_ini.c LSC_Finish
 void LSC_Finish()  {
     Sint32 temp_v0;

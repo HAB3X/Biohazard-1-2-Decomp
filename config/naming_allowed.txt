@@ -358,7 +358,6 @@ clear_actor_ba0_bit_80000
 clear_all_four_room_sound_work_records
 clear_anim_links_in_subtree
 clear_answer_and_send_item_message
-clear_bit_in_719628
 clear_chat_log
 clear_collection_menu_context
 clear_enemy_sound_state
@@ -2505,7 +2504,6 @@ set_animation_layer_flags
 set_area_marker_colour
 set_avatar_action
 set_background_colour
-set_bit_in_719628
 set_bit_in_array
 set_bits_from_byte_list
 set_blend_mode

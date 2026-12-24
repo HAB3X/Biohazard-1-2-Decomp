@@ -8,7 +8,7 @@
 #define func_0014AC28 ADXSJD_TakeSnapshot
 #include "cri/adxsjd_ob.h" /* Outbreak's layout */
 
-/* The start of the sound's header, as the decoder kept it.
+/* Gives the start of the sound's header, as an ADX decoder kept it.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0014AAA0.gcc.c func_0014AC20
@@ -16,7 +16,7 @@ char *func_0014AC20(AdxSjdObj *sjd) {
     return sjd->hdr;
 }
 
-/* Saves the state of the decoder's ADXB.
+/* Saves the state of an ADX decoder's unpacker.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0014AAA0.gcc.c func_0014AC28
@@ -24,7 +24,7 @@ void func_0014AC28(AdxSjdObj *sjd) {
     func_00141AA0(sjd->adxb);
 }
 
-/* Nothing to do: returns 0.
+/* Does nothing. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0014AAA0.gcc.c func_0012D7A8

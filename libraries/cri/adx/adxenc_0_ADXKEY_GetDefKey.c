@@ -14,7 +14,7 @@ extern const char CRI_MW[];    /* "CRI-MW" */
 int ADXKEY_Init(void);
 int ADXKEY_GenerateKey(const char *str, int len, unsigned short *k0, unsigned short *k1, unsigned short *k2);
 
-/* The key of sounds without a key text of their own, made from "CRI-MW".
+/* Gives the key used for scrambled sounds when the game set none: the one made from the text "CRI-MW". Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_GetDefKey

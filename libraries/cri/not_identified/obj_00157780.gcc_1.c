@@ -7,7 +7,7 @@
 #define func_00157A18 sfmps_DestroySub
 #include "cri/mps_ob.h" /* Outbreak's layout */
 
-/* Frees the MPS handle.
+/* Passes an error from the movie library's stream splitter on as an error of the movie player.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/cvfs/obj_00157780.gcc.c func_00157A18

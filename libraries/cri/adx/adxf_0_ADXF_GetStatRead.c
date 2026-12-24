@@ -29,7 +29,7 @@ struct AdxfHandle {
     int stm_nsct;
 };
 
-/* Whether the file's stream has a read running; 0 without a handle or a stream.
+/* Says whether an open file's disc reader has a read going on right now; 0 without a file or reader.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_GetStatRead

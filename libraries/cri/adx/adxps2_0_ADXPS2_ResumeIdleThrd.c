@@ -14,8 +14,8 @@ void adxm_WakeupThread(int threadId);
 int adxm_ResumeThread(int threadId);
 int adxm_IsSetupThrdEx(void);
 
-/* Lets the middleware idle thread go on after the vertical sync thread suspended it, and the user idle thread when
-   there is one.
+/* Lets the library's idle job carry on after the screen-refresh job put it to sleep, and the game's idle job too
+   when there is one.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXPS2_ResumeIdleThrd

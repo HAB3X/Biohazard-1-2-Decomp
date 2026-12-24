@@ -38,7 +38,7 @@ struct SjRbfObj {
 
 extern char D_0021F708[];
 
-/* Reports an error of an SJUNI joint. DW4's SJRBF_Error has the same shape.
+/* The error function a list pipe starts with: reports "SJUNI Error" through the library's error path.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrbf.c SJRBF_Error
@@ -46,7 +46,7 @@ void SJUNI_Error(void *obj, int code) {
     SJERR_CallErr(D_0021F708 /* "SJUNI Error" */);
 }
 
-/* The size of the area behind the ring that repeats its start.
+/* Gives the size of a ring pipe's spare tail, the area after the ring that repeats its start.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrbf.c SJRBF_GetXtrSize
@@ -54,7 +54,8 @@ int SJRBF_GetXtrSize(SfdSj *sj) {
     return ((SjRbfObj *)sj)->xsize;
 }
 
-/* Sets one of the counts of bytes that went through a line, taken out or put in.
+/* Sets one of a ring pipe's running counts of bytes that have passed through a line. In: `line`; `flow`, taken out or
+   put in; `cnt`, the value.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrbf.c SJRBF_SetFlowCnt
@@ -62,7 +63,7 @@ void SJRBF_SetFlowCnt(SfdSj *sj, int line, int flow, int cnt) {
     ((SjRbfObj *)sj)->flowcnt[line][flow] = cnt;
 }
 
-/* One of the counts of bytes that went through a line.
+/* Gives one of a ring pipe's running counts of bytes that have passed through a line.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrbf.c SJRBF_GetFlowCnt

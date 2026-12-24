@@ -5,7 +5,8 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/mpv.h"
 
-/* Decodes a picture from memory through a temporary memory stream joint; *used gets the bytes taken.
+/* Would decode one picture from a block of memory, by wrapping the block in a temporary pipe. In this build the
+   decoding itself always fails. In: `buf`, the block; `used`, where to put the bytes taken. Out: -1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvapi.c MPV_DecodeFrm

@@ -11,7 +11,7 @@
 
 extern char E02080818_ADXT_GetDecNumSmpl_parameter_error[];
 
-/* Returns how many samples have been decoded, or -1 without a handle.
+/* Gives how many sound values a player has unpacked so far; -1 with an error report when no player is given.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetDecNumSmpl

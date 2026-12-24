@@ -7,7 +7,8 @@
 #define func_00170540 mpvlib_AllocLc
 #include "cri/mpv_ob.h" /* Outbreak's layout */
 
-/* The picture's width and height from the sequence header.
+/* Gives a movie's picture width and height, from the movie's main header. In: `mpv`, the picture decoder; `width`,
+   `height`, where to put them.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_00170320.gcc.c func_001704B8
@@ -18,7 +19,7 @@ void func_001704B8(MpvHn *mpv, int *width, int *height) {
     *height = seq->height;
 }
 
-/* An empty function in the original.
+/* Does nothing.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_00170320.gcc.c func_00170540

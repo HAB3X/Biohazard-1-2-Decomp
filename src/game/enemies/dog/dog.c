@@ -56,7 +56,7 @@ void Dog_RunMoveAction(Thing *t) {
         Enemy_PickTarget(t, 250);
     }
     if (t->act[2] == 0) {
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->color[2] = 0xFF;
         t->color[1] = 0xFF;
         t->color[0] = 0xFF;
@@ -73,7 +73,7 @@ void Dog_RunMoveAction(Thing *t) {
 void Dog_MoveStep2(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Dog_ChangeMotion(t, 0x12, 0.0f);
         break;
     case 1:
@@ -89,9 +89,9 @@ void Dog_MoveStep2(Thing *t) {
 void Dog_MoveStep3(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Dog_ChangeMotion(t, 4, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
@@ -106,7 +106,7 @@ void Dog_MoveStep3(Thing *t) {
 void Dog_MoveStep6(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Dog_ChangeMotion(t, VER(0xD, 0xB), 0.0f);
         break;
     case 1:
@@ -123,7 +123,7 @@ void Dog_MoveStep8(Thing *t) {
     if (t->target != NULL) {
         switch (t->act[2]) {
         case 0:
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Dog_ChangeMotion(t, 0xB, 0.0f);
             break;
         case 1:
@@ -141,9 +141,9 @@ void Dog_MoveStep8(Thing *t) {
 void Dog_WatchTargetStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Dog_ChangeMotion(t, 2, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
@@ -166,9 +166,9 @@ void Dog_WatchTargetStep(Thing *t) {
 void Dog_WatchTargetLoopStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Dog_ChangeMotion(t, 3, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
@@ -203,14 +203,14 @@ void Dog_LungeAndGrabStep(Thing *t) {
     if (t->target != NULL) {
         switch (t->act[2]) {
         case 0:
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Dog_ChangeMotion(t, 0x16, 0.0f);
             t->contactFlags &= 0xFE;
             Sound_StartFromBank(t, 0x12, 1);
             break;
         case 1:
             if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
                 t->contactFlags |= 1;
             } else if (t->grabAnswer == 1) {
                 if (Enemy_TakeCandidateTarget(t)) {
@@ -219,7 +219,7 @@ void Dog_LungeAndGrabStep(Thing *t) {
             }
             break;
         case 2:
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Dog_ChangeMotion(t, 0x17, 0.0f);
             break;
         case 3:
@@ -240,7 +240,7 @@ void Dog_ThrowBackStep(Thing *t) {
     if (attacker != NULL) {
         switch (t->act[2]) {
         case 0:
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Dog_ChangeMotion(t, 0x1F, 0.0f);
             t->rot[1] = Enemy_GetBearingToPlayer(t, (s8)attacker->kind);
             break;
@@ -262,7 +262,7 @@ void Dog_ThrowBackStep(Thing *t) {
 void Dog_RecoilStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Dog_ChangeMotion(t, 0x20, 0.0f);
         break;
     case 1:
@@ -279,7 +279,7 @@ void Dog_RecoilStep(Thing *t) {
 void Dog_FallDownStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Dog_ChangeMotion(t, 0x21, 0.0f);
         break;
     case 1:
@@ -300,7 +300,7 @@ void Dog_FallDownStep(Thing *t) {
 void Dog_GetUpStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Dog_ChangeMotion(t, 0x28, 0.0f);
         gEnemySetTimer[t->set] = 0xFF;
         if (t->hp <= 0) {
@@ -326,10 +326,10 @@ void Dog_GetUpStep(Thing *t) {
 /* Action 4, step 3: goes down with motion 0x29, then lies there (step 1) or is dead (step 5).
    File 1 only. */
 void Dog_DownStep3(Thing *t) {
-    t->moveFlags |= 4;
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Dog_ChangeMotion(t, 0x29, 0.0f);
         break;
     case 1:
@@ -343,10 +343,10 @@ void Dog_DownStep3(Thing *t) {
 /* Action 4, step 4: goes down with motion 0x2A, then lies there (step 1) or is dead (step 5).
    File 1 only. */
 void Dog_DownStep4(Thing *t) {
-    t->moveFlags |= 4;
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Dog_ChangeMotion(t, 0x2A, 0.0f);
         break;
     case 1:
@@ -363,16 +363,16 @@ void Dog_FadeAwayStep(Thing *t) {
     s16 frames;
     u8 level;
 
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
-    t->moveFlags |= 4;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         frames = 60 / gFrameStep;
         *(s16 *)t->unkC = frames;
         t->timer1 = frames;
-        t->hp = 0;
+        t->hp = 0; /* no health left */
         break;
     case 1:
         if (--t->timer1 <= 0) {
@@ -386,7 +386,7 @@ void Dog_FadeAwayStep(Thing *t) {
         }
         break;
     }
-    Actor_AdvanceMotionTracks(t, 0.0f);
+    Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
 }
 
 /* Starts action 1 by choosing a step: idling (step 0) 7 times in 10, else roaming (step 1). Coming from step 1 to step
@@ -411,7 +411,7 @@ void Dog_PickIdleStep(Thing *t) {
     }
     t->act[1] = t->nextStep;
     Dog_StartStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 /* Starts action 1 at step 3; coming from motion 0x11 it starts step 2 first, which goes on to step 3.
@@ -428,7 +428,7 @@ void Dog_StartMoveStep3(Thing *t) {
         t->act[3] = 3;
     }
     Dog_StartStepTimers(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 /* Picks what follows a hit: with no health left, or its knock-down counter at 1000, the dog goes down; otherwise it
@@ -437,7 +437,7 @@ void Dog_StartMoveStep3(Thing *t) {
 void Dog_ChooseAfterHit(Thing *t) {
     if (t->hp <= 0 || t->knockDown >= 1000) {
         if (t->hp < 0) {
-            t->hp = 0;
+            t->hp = 0; /* no health left */
         }
         if (t->act[1] == 2) {
             Dog_StartAction(t, 3, 3);

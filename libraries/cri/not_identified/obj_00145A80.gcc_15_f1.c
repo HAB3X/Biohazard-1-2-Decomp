@@ -7,7 +7,7 @@
 
 int func_00145DA8(int dev, void *src, int cluster);
 
-/* Writes a cluster of the card in port dev, through the cache. The callers pass a count of 1, which is not used.
+/* Passes its value straight on to func_00145DA8 and returns the answer: in this copy, a square root.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00145A80.gcc.c func_00145E38

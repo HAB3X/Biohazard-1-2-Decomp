@@ -4,7 +4,7 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/adx/obj_0013ED80.gcc.c. */
 #define func_0013ED88 SFX_GetOutZoffset
 
-/* The sampling frequency set on the PS2RNA handle.
+/* Gives the sampling rate (sound values a second) set on a sound-output record.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_0013ED80.gcc.c get_PS2RNA_sampling_frequency
@@ -12,7 +12,8 @@ int get_PS2RNA_sampling_frequency(char *rna) {
     return *(int *)(rna + 40);
 }
 
-/* The offset added to the Z values of the SFX handle's output.
+/* Gives the number at byte 44 of a record. In the copy for the picture-conversion worker it is an offset used in its
+   output.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_0013ED80.gcc.c func_0013ED88
@@ -20,7 +21,7 @@ int func_0013ED88(char *sfx) {
     return *(int *)(sfx + 44);
 }
 
-/* The output volume set on the PS2RNA handle.
+/* Gives the volume set on a sound-output record.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_0013ED80.gcc.c get_PS2RNA_volume

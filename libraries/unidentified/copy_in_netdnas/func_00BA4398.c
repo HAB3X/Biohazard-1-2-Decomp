@@ -9,14 +9,12 @@
 #include "http/bignum.h"
 
 /* likely: bn_zexpand (high; same instructions as nethttp's bn_zexpand; name held: already a symbol of the game) */
-/* Fills a big number's unused upper words with zeros up to a wanted length, growing its storage first if it is too
-   short. (A "big number" is a whole number too large for the processor, kept as a row of 32-bit words; encryption
-   uses them.) In: `number`; `words`, the wanted length.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
 /* Makes a big number (one held as a list of 32-bit pieces, for encryption sums) at least a wanted number of pieces
    long, filling the new top pieces with zeros and growing its memory first if needed. In: `number`; `words`, the
    length wanted.
+   Fills a big number's unused upper words with zeros up to a wanted length, growing its storage first if it is too
+   short. (A "big number" is a whole number too large for the processor, kept as a row of 32-bit words; encryption
+   uses them.) In: `number`; `words`, the wanted length.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BA4398.c func_00BA4398

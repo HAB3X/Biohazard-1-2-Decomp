@@ -1,5 +1,8 @@
 /* FILE 1 ONLY | game > enemies > queen leech > queen_leech_helpers_f1.c */
-/* Queen leech (type 19), File 1: finding players, sending its action online, starting its tail swing and its glide. */
+/* The Queen Leech (enemy type 19), File 1: finding players, telling the other machines, and starting its glide.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -18,19 +21,25 @@ f32 Enemy_MeasurePlayerDistance(s32 who, s8 p);
 s32 Char2_IsInMotion41(DrawObjFull *o);
 f32 Enemy_GetPlayerDistance(Thing *t, s8 p);
 
-/* Action 1, step 6. Becomes unhittable, then runs the watching step.
-   File 1 only. */
+/* Waiting, step 6: nothing can hit the Queen Leech while it rears up and watches (QueenLeech_WatchPlayersStep).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void QueenLeech_WatchPlayersInvulnerable(Npc *n) {
     n->unk31[1] = 0xFF;
     QueenLeech_WatchPlayersStep((Thing *)n);
 }
 
-/* Which of the four players is closest to who, of those in the game and not (as character 2) in motion 0x41; 0xFF when
-   there is none.
-   File 1 only. */
-/* @bug: the status 8 test looks at the closest player so far, not at the one being tested; until one is found it reads
-   player 0xFF, far past the four players.
-   File 1 only. */
+/* Finds the player nearest to an enemy.
+
+   In: who, the enemy. Out: the player's number, 0 to 3; 0xFF when no player counts. A player counts when in the game
+   and not in state 0x41.
+
+   @bug (the original's): the "status flag 8" test looks at the nearest player found so far, not at the one being
+   tested. Until one is found it reads player number 0xFF, far past the four players.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 u8 QueenLeech_FindNearestPlayer(s32 who) {
     u8 best;
     f32 bestd;
@@ -51,9 +60,14 @@ u8 QueenLeech_FindNearestPlayer(s32 who) {
     return best;
 }
 
-/* The number (from 1) of the first player closer than limit, of those in the game, without status 8 and not (as
-   character 2) in motion 0x41; 0 when there is none, 0xFF when another player's console runs this enemy.
-   File 1 only. */
+/* Finds a player nearer than a given distance.
+
+   In: t, the Queen Leech; limit, the distance. Out: the first such player's number plus 1 (1 to 4); 0 when there is
+   none; 0xFF when another player's machine runs this enemy. A player counts when in the game, without status flag 8,
+   and not in state 0x41.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 QueenLeech_FindPlayerWithin(Thing *t, f32 limit) {
     s16 i;
     DrawObjFull *o;
@@ -72,16 +86,20 @@ s32 QueenLeech_FindPlayerWithin(Thing *t, f32 limit) {
     return 0;
 }
 
-/* In an online session, tells the other players about the queen leech's new action.
-   File 1 only. */
+/* (Online) tells the other players' machines what the Queen Leech is doing, when an action asked for that.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void QueenLeech_SendActionOnline(Thing *t) {
     if (is_session_submode_1_or_2() == 1) {
         Enemy_SendChangedMessage(t, t->tellOthers);
     }
 }
 
-/* Starts action 5 (gliding back to its saved place) at step 0.
-   File 1 only. */
+/* Puts the Queen Leech in action 5 (gliding back to its saved place), from the start.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void QueenLeech_StartGlide(Thing *t) {
     t->act[0] = QUEEN_LEECH_ACT_GLIDE_TO_SAVED_SPOT_STEP;
     t->act[1] = 0;

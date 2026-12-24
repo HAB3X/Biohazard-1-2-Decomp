@@ -24,8 +24,9 @@ Sint32 SRD_SceIoctl(Sint32 fd, Sint32 req, void *arg2);
 void SRD_SetHistory(Sint32 arg0);
 void srd_wait();
 
-/* Waits until the read has ended, asking again after each srd_wait. A failed question makes the state 9 (error, kept
-   in unk34); after 0x9000 rounds it prints a message and gives up.
+/* Waits until a read from a file on the developer's computer has ended. (Development consoles could read files from a
+   connected computer in place of the disc.) In: `srd`, the reader. It asks the file system again and again; an error
+   is stored in the reader, and after 36,864 rounds it gives up with a message.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME Dz8UX.c srd_wait_hst

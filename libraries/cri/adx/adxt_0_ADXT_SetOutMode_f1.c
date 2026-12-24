@@ -10,7 +10,7 @@
 #define ADXRNA_SetOutMode func_0012C628
 #include "cri/adxrna.h"
 
-/* Passes the output mode on to func_0012C628.
+/* Passes the output mode (mono, stereo and so on) on to the sound output.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetOutMode

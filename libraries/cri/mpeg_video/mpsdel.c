@@ -5,7 +5,9 @@
 
 #include "cri/mps.h"
 
-/* Classifies the start code 00 00 01 xx at p as one of the MPS_SC_* kinds, 0 when it is none of them.
+/* Says what kind of marker stands at a place in a movie file. Every marker is the bytes 0, 0, 1 and a kind byte. Out:
+   a code for a pack header, a system header, the end of the file, or a packet (private data, padding, sound or
+   pictures); 0 for anything else.
    Games: Both games.
    Versions: Japanese. */
 int MPSDEL_CheckDelim(unsigned char *p) {

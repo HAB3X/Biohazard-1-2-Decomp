@@ -1,6 +1,8 @@
 /* BOTH GAMES | game > player > movement > char_step_lift_zones.c */
-/* Steps 0xF, 0x10 and 0x34 on lift floors: checks forward and back against Zone_CheckLiftFloor to move between steps
-   0xF, 0x10, 0x34, 0x35 and 0x63 or run a touched zone action. */
+/* Player movement: going up and down on a "lift floor" (steps 0xF, 0x10 and 0x34 of the normal action).
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -24,10 +26,19 @@
 #include "char_step_lift_zones_decls.h"
 
 
-/* Steps 0xF, 0x10 and 0x34 on lift floors: checks forward and back against Zone_CheckLiftFloor to move between steps
-   0xF, 0x10, 0x34, 0x35 and 0x63 or run a touched zone action. Returns 1 when step 0xF or 0x10 switches directly from
-   held directions.
-   Both games. */
+/* Handles the up and down buttons while a character is on a lift floor.
+
+   What the player sees: holding forward moves the character one way along it, back the other way; letting go stops it;
+   at the ends it steps off.
+   When the game runs it: once a frame in steps 0x34 (stopped), 0xF (going forward) and 0x10 (going back).
+   In: o, the character. Out: 1 when the buttons switched step 0xF or 0x10 straight to another step; 0 otherwise.
+
+   Zone_CheckLiftFloor says what lies ahead that way: 0 nothing (stop: step 0x34), 1 more of the lift floor (keep going:
+   step 0xF forward, 0x10 back), 2 the end (forward: step 0x35; back: act on the zone touched), 3 (forward only) step
+   0x63. Steps 0xF and 0x10 look only when their piece 3 is reached.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 Char_StepLiftZones(DrawObjFull *o) {
     u32 f;
 

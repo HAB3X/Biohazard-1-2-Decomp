@@ -1074,17 +1074,6 @@ void func_0059FD00(int pos, int end)
     }
 }
 
-/* Finds the words that can start at character pos of the reading (up to end): a run of digits or letters, a bracket
-   or a half-width character is a word of its own class; plain kana or katakana runs, kanji and symbols are words
-   not in the dictionary; else the dictionary gives every word from the longest reading down. 1 when words were
-   added, 0 when nothing was (or the run reaches end in the third mode).
-   match: the first byte is kept in a plain `char` (c) and read once more as unsigned for the 0xA0 test; kind and the
-   class handed to add_dummy_chmem are bytes, as that function takes one; the dictionary answers 0 to -3 are named
-   beside default (the original's switch has a table from -3 to 2); the kanji run's last character is read as
-   kana_buf[i - 1].ch at both tests; the counts are n (unsigned, the digit and letter runs), i (the kana runs) and e
-   (the reading's length, then the loop down).
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
 /* Finds the words that could start at one place in the typed text, and files them with that place. Runs of digits,
    letters, symbols and already-converted text each count as one ready-made word; kana are looked up in the dictionary
    at every possible length.
@@ -1093,6 +1082,15 @@ void func_0059FD00(int pos, int end)
    it); -1 when the dictionary has nothing.
    Step map: 1 what kind of character starts here; 2 ready-made words; 3 the first dictionary look-up; 4 look-ups at
    every shorter length.
+   Finds the words that can start at character pos of the reading (up to end): a run of digits or letters, a bracket
+   or a half-width character is a word of its own class; plain kana or katakana runs, kanji and symbols are words
+   not in the dictionary; else the dictionary gives every word from the longest reading down. 1 when words were
+   added, 0 when nothing was (or the run reaches end in the third mode).
+   match: the first byte is kept in a plain `char` (c) and read once more as unsigned for the 0xA0 test; kind and the
+   class handed to add_dummy_chmem are bytes, as that function takes one; the dictionary answers 0 to -3 are named
+   beside default (the original's switch has a table from -3 to 2); the kanji run's last character is read as
+   kana_buf[i - 1].ch at both tests; the counts are n (unsigned, the digit and letter runs), i (the kana runs) and e
+   (the reading's length, then the loop down).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 main/ime/ime_nm.c ch_check
@@ -1351,9 +1349,6 @@ int bs_check(int pos, int end)
     return 1;
 }
 
-/* MH1's setu_match: a rank bonus (0, 0xF or 0x14) chosen by the value a (nine cases) and the byte b, added to base and extra.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
 /* Scores how well two neighbouring pieces of a sentence go together, for choosing between possible conversions. A
    bonus of 15 or 20 is given when the second piece's grammar class suits the first piece's kind. In: `a`, the first
    piece's kind (0 to 8); `b`, `c`, the second piece's grammar class and sub-class; `base`, the score so far; `extra`,
@@ -1548,11 +1543,9 @@ int setmean(u16 *out, u16 c, int kind) {
    the shift, as the original (v1 / a1); as two statements 4 words differ. pg is an int with the 16-bit narrowing
    written at both assignments, src comes from load_temp with old as its copy, and the locals are in the order pg,
    len, src, dst, old, nd. */
-/* Moves a record out of the temporary page that is being replaced into the new page's free space.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
 /* Moves an entry of the short-term word list out of a page that is about to be reused, into free space in the current
    page, and repoints the list at the new copy. In: `off`, the entry's place.
+   Moves a record out of the temporary page that is being replaced into the new page's free space.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 main/ime/ime_nm.c shift_temp
@@ -1696,13 +1689,11 @@ void kh_learn(int pos, int len, KH *kh, BS *list)
 
 /* Looks a reading up in the words learned this session. */
 // src: MH1 main/ime/ime_nm.c tmp_snssyn
-/* match: len is an s16 parameter of a K&R definition, so the original does not sign-extend it at entry.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
 /* Asks the short-term word list whether any learned word starts with the typed kana. In: `key`, `len`, the kana; `r`,
    where to put the longest word found. Out: 1 when a word was found (its length and the longest partial match go in
    `r`); 2 when the typed kana are themselves only the start of a longer word, so more typing is needed; 0 when nothing
    fits.
+   match: len is an s16 parameter of a K&R definition, so the original does not sign-extend it at entry.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 main/ime/ime_nm.c tmp_snssyn
@@ -1953,8 +1944,10 @@ extern int D_0023B7B4;
 extern u8 D_005E6C91[];         /* rmtab + 1 */
 u8 *func_005A3EC0(u16 *a, u16 *b);      /* getrda1 */
 
-/* Turns the romaji at the start of src into kana (one or two characters in out, their number in *cnt); returns how
-   many characters were used, -1 or -2 when more are needed or none matches.
+/* Turns the Latin letters at the start of what the player typed into kana: "ka" becomes one kana, "kya" two. Japanese
+   is typed on a Western keyboard this way. In: `src`, `n`, the letters typed and how many; `out`, where to put the
+   kana; `cnt`, where to put how many kana (1 or 2). Out: how many letters were used up; 0 when more letters are
+   needed; a negative number when the letters cannot form a kana.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 main/ime/ime_nm.c to_roman
@@ -1969,9 +1962,11 @@ int func_005A3A40(u16 *src, int n, u16 *out, int *cnt)
     u16 v;
     u8 *e;
 
+    /* Step 1. Sort the first letter by a table of letter kinds. */
     step = 1;
     kind = rmtype[src[0] & 0xFF] & 0xF;
     *cnt = 1;
+    /* A vowel is a kana by itself. Digits and symbols become their full-width forms. */
     if (kind < 0xA) {
         if (kind < 6) {
             p = src;
@@ -1985,6 +1980,7 @@ int func_005A3A40(u16 *src, int n, u16 *out, int *cnt)
         }
         return 1;
     }
+    /* A consonant. Some consonants can stand alone ("n") or take a voicing mark; note which. */
     v = 0;
     if (kind < 0xD) {
         if (kind == 0xC) {
@@ -1998,12 +1994,14 @@ int func_005A3A40(u16 *src, int n, u16 *out, int *cnt)
             }
         }
     }
+    /* Only one letter typed so far: wait for more. */
     if (n == 1) {
         return -(v != 0);
     }
     w = src[1];
     c = w & 0xFF;
     p = src + 1;
+    /* A doubled consonant makes the small "tsu" that doubles a sound; "nn" makes "n". */
     if ((src[0] & 0xFF) == c) {
         if (kind == 0xC) {
             return 2;
@@ -2016,6 +2014,7 @@ int func_005A3A40(u16 *src, int n, u16 *out, int *cnt)
     if (v == 1 && c == 0x27) {
         return 2;
     }
+    /* Step 2. Sort the second letter. A voicing mark after a kana that can take it changes that kana. */
     kind = rmtype[c & 0xFF] & 0xF;
     if (kind == 7 && v == 3) {
         out[0] = out[0] + 2;
@@ -2031,6 +2030,9 @@ int func_005A3A40(u16 *src, int n, u16 *out, int *cnt)
     if (v >= 2 || (kind > 5 && kind < 0xF && v == 1)) {
         return 1;
     }
+    /* Step 3. Read on to the vowel, at most four letters, and look the syllable up in the tables: first the table of
+       special spellings, then the ordinary consonant rows. The vowel picks the kana within the row. Some syllables
+       give two kana. */
     step = 2;
     for (;;) {
         if (kind < 6) {
@@ -2064,8 +2066,12 @@ got:
     }
 }
 
-/* Finds the longest stored reading that starts the key, retrying with shorter keys; 1 = found (hit in r), 0 = none, 2 = stop (page unusable or the whole key matched). */
-/* match: K&R definition with an s16 len (not extended at entry); the found block follows the retry block.
+/* Finds the longest stored reading that starts the key, retrying with shorter keys; 1 = found (hit in r), 0 =
+   none, 2 = stop (page unusable or the whole key matched). */
+/* Asks the main dictionary whether any word starts with the typed kana. In: `key`, `len`, the kana (they may be
+   shortened here); `r`, where to put the longest word found. Out: 1 when a word was found; 2 when the kana are
+   themselves only the start of a longer word, so more typing is needed; 0 when nothing fits.
+   match: K&R definition with an s16 len (not extended at entry); the found block follows the retry block.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 main/ime/ime_nm.c main_snssyn
@@ -2090,11 +2096,14 @@ SRCH *r;
     r->x06 = 0;
     r->x04 = 0;
     hit = 0;
+    /* Step 1. Find the dictionary page where these kana belong. A page that cannot be settled yet needs more typing. */
     page = srch_page(key);
     if (page_fix(page, key) == 0) {
         return 2;
     }
     maxp = 0;
+    /* Step 2. Walk the page's entries, keeping the longest whole word the kana begin with and the longest partial
+       match. */
     for (;;) {
         e = base = load_page(page);
         plen = calc_pulen(page, key);
@@ -2120,6 +2129,8 @@ SRCH *r;
             }
             e += ELEN(e);
         }
+        /* Step 3. Nothing on this page: shorten the kana to the part shared with the page's first entry and try the
+           page for that. With nothing left to shorten, give up. */
         if (best <= 0) {
             if (plen < 2) {
                 r->off = -1;
@@ -2131,6 +2142,7 @@ SRCH *r;
             more = 0;
             continue;
         }
+        /* Step 4. Report the word found. */
         r->page = page;
         r->off = hit - base;
         r->x04 = best;
@@ -2140,8 +2152,11 @@ SRCH *r;
     }
 }
 
-/* The suffix chains that can follow a word ending in class cls and form at pos, before end, as a list of their lengths
-   and last classes. Returns -1 when the text is too long for the current conversion mode.
+/* Lists the word endings (particles, verb endings and the like) that can follow a word at one place in the typed text.
+   An ending can itself be followed by more endings, so the function calls itself to build chains. In: `pos`, the
+   place; `end`, where the text ends; `cls`, `form`, the grammar class and form of what comes before (0 for nothing).
+   Out: a list of chains, each with its total length and grammar class; 0 for none; -1 when more typing is needed to
+   decide.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 main/ime/ime_nm.c pword_list
@@ -2156,17 +2171,20 @@ PWM *pword_list(int pos, int end, int cls, int form) {
     int len;
 
     list = 0;
+    /* Step 1. At the end of the text there is nothing to follow. */
     if (pos >= end) {
         if (henkan_mode < 3) {
             return 0;
         }
         return (PWM *)-1;
     }
+    /* Step 2. Take the endings found at this place earlier. Not looked up yet: cannot decide. */
     h = &hchar[pos];
     e = (u8 *)h->x00;
     if (e == (u8 *)-1) {
         return (PWM *)-1;
     }
+    /* Step 3. A punctuation mark can close a clause by itself. */
     if (e == 0 && is_kuten(kana_ustr[pos]) != 0) {
         if ((cls & 0xFF) == 0 || setu_end(cls, form) != 0) {
             n = alloc_pwmem();
@@ -2181,6 +2199,8 @@ PWM *pword_list(int pos, int end, int cls, int form) {
             return n;
         }
     }
+    /* Step 4. Each ending that can close a clause, and can follow what came before, goes on the list, unless the next
+       character is one that cannot start a clause. */
     while (e != 0) {
         if (setu_end(e[0], e[1]) != 0) {
             if ((cls & 0xFF) == 0 || goku_connect(cls, form, e[0]) != 0) {
@@ -2202,6 +2222,8 @@ PWM *pword_list(int pos, int end, int cls, int form) {
         }
         e -= (s8)e[3] * 4;
     }
+    /* Step 5. Each ending that can follow what came before is also tried as the first link of a longer chain: list
+       what can follow it, and add its length to each of those. */
     e = (u8 *)h->x00;
     while (e != 0) {
         if ((cls & 0xFF) == 0 || goku_connect(cls, form, e[0]) != 0) {
@@ -2234,8 +2256,12 @@ PWM *pword_list(int pos, int end, int cls, int form) {
     return list;
 }
 
-/* Converts the typed characters from start to end to words: cuts them into clauses, then joins clauses into phrases.
-   Mode 1 and 2 take the first clause's length from pref.
+/* Converts typed kana to words: the heart of the typing engine ("henkan" is Japanese for conversion). It cuts the text
+   into clauses, picks the likeliest reading of each, and then joins neighbouring clauses where they read better as
+   one.
+   In: `start`, `end`, the stretch of typed text; `mode`, how to convert (1 and 2: the first clause's length is given;
+   3 and up: converting as the player types, where the end of the text is not yet final); `pref`, the given length of
+   the first clause.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 main/ime/ime_nm.c henkan
@@ -2252,17 +2278,20 @@ void henkan(int start, int end, int mode, int pref) {
     s8 *mark;
 
     henkan_mode = mode;
+    /* Step 1. Throw away earlier results for this stretch that no longer hold. */
     fl_check(start, end);
     if (henkan_mode != 3 || ikkatsu_mode == 0) {
         mark = &hchar[start].x14;
         pos = start;
         second = start + pref;
+        /* Step 2. Go through the text clause by clause. Skip places already settled. */
         while (pos < end) {
             h = &hchar[pos];
             if (h->x15 > 0) {
                 pos += h->x15;
                 continue;
             }
+            /* Find the words and clauses that can start here, and at each place a clause from here could end. */
             if (h->ch == 0 && ch_check(pos, end) == 0) {
                 break;
             }
@@ -2287,6 +2316,8 @@ void henkan(int start, int end, int mode, int pref) {
                     break;
                 }
             }
+            /* Choose the clause: the length given by the caller for the first one, otherwise the best by the engine's
+               scoring. No choice possible: stop. */
             if (pos == start) {
                 if (henkan_mode == 1) {
                     bs_prefer(pos, end, pref);
@@ -2308,11 +2339,13 @@ prefer:
                     break;
                 }
             }
+            /* Settle it: tidy its candidates, pick the first candidate, note its length, and move past it. */
             unify_bsmem(pos, len);
             first_kouho(pos, len);
             h->x15 = len;
             pos += len;
         }
+        /* Step 3. Go through the clauses again and see whether each should be joined with the ones after it. */
         pos = start;
         while (pos < end) {
             first = &hchar[pos];
@@ -2328,9 +2361,12 @@ prefer:
                 if (len == 0) {
                     len = own;
                 }
+                /* No joining: mark the clause as final. */
                 if (len == own) {
                     first->x14 = 1;
                 } else {
+                    /* Joining: throw away the swallowed clauses' data and make one plain clause of the joined
+                       length. */
                     while (own < len) {
                         if (h->bs != (BS *)-1) {
                             free_bsmemlist(h->bs);

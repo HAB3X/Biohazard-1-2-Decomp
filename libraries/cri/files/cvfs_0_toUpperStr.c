@@ -6,7 +6,7 @@
 #include "cri/cri_cvfs.h"
 #include "cri/string_2.h"
 
-/* Puts the letters a to z of a text in capitals.
+/* Turns the small letters a to z of a text into capitals, in place.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c toUpperStr
@@ -24,8 +24,9 @@ void toUpperStr(char *str) {
     }
 }
 
-/* Splits "device:file" into both parts, the device in capitals. A path without a colon, or with a single letter
-   before it, is all file name and leaves devname empty.
+/* Splits a path of the form "device:file" into its two parts, the device name in capitals. A path with no colon is all
+   file name. A single letter before the colon (a PC drive letter) is not treated as a device: the whole path stays as
+   the file name. In: `devname`, `fname`, where to put the parts; `path`.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c getDevName
@@ -36,9 +37,11 @@ void getDevName(char *devname, char *fname, const char *path) {
     if (path == 0) {
         return;
     }
+    /* Copy characters up to the colon or the end. */
     for (i = 0; i < CVFS_PATH_SIZE - 7 && path[i] != ':' && path[i] != 0; i++) {
         devname[i] = path[i];
     }
+    /* No colon: it was all file name. */
     if (path[i] == 0) {
         devname[i] = 0;
         memcpy(fname, devname, strlen(devname) + 1);
@@ -47,10 +50,12 @@ void getDevName(char *devname, char *fname, const char *path) {
     }
     devname[i] = 0;
     i++;
+    /* A one-letter "device" is a drive letter: keep it in the file name. */
     if (i == 2) {
         devname[0] = 0;
         i = 0;
     }
+    /* Copy the rest as the file name. */
     for (j = i; j < CVFS_PATH_SIZE - 7 && path[j] != 0; j++) {
         fname[j - i] = path[j];
     }

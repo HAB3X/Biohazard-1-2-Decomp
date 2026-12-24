@@ -988,7 +988,7 @@ void Enemy_StepTurnToPoint(Thing *t) {
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         t->rot[1] += t->turnStep;
         /* match: a switch on the view check keeps the original's empty delay slot */
         switch (Enemy_IsInView(&t->actor, t->goalPos, 0x71C)) {
@@ -1020,7 +1020,7 @@ void Enemy_RunActionWithTimer(Thing *t) {
         n = v->timer - 1;
         v->timer = n;
         if (n > 0) {
-            t->noHitTimer = 0xFF;
+            t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
             return;
         }
         v->timer = 0;

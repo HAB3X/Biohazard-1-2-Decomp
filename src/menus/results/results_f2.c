@@ -9,6 +9,7 @@
    - draw_single_stats_page_f2 draws one stats page (time, clear rank, people, points, percentages) with the
      gResults...Fmt formats. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "sgltext.h"
 #include "options.h"
 #include "collection_f2.h"
@@ -98,10 +99,10 @@ void draw_single_item_list_page_f2(void) {
     u32 *color;
     char *text;
 
-    flSetRenderState(0x6C, 0);
+    flSetRenderState(RS_ZWRITE, 0);
     draw_single_sprites(D_0083ABB8, 1, 0x30000060, 0);
     draw_menu_backdrop_and_border();
-    flSetRenderState(0x6C, 0);
+    flSetRenderState(RS_ZWRITE, 0);
     draw_single_sprites(D_0083ABB8, 1, 0, 0);
     draw_single_sprites(D_007EE830, 0x16, 0xFFFFFFFF, 0);
     draw_single_sprites(D_007EEBB0, 2, D_0024AB30, 0);
@@ -179,7 +180,7 @@ void draw_single_item_list_page_f2(void) {
         set_active_font_cursor_xy(pos->x + w * 16 + 0xA, pos->y + 8);
         draw_text_at_cursor(func_001C1EF0(gSglText->chapter));
     }
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
 }
 
 /* match: only -O4 allocates the CSE'd work pointer's register as the original does. */
@@ -389,10 +390,24 @@ SglPos D_007EEB80[12] = {
 };
 
 
-/* Draws the stats page (File 2's draw_single_stats_page): as File 1's, with the pictures one at a time, the headings
-   and values by chapter, and the chapter's two captions.
+/* draw_single_stats_page_f2: draws the first page of the results screen, the one with the player's numbers.
+
+   What the player sees: after an offline game ends, a page with the scenario's name at the top and rows of
+   headings with a value beside each: who or what was played, the difficulty, how much was found (a percentage),
+   the rank and time, counts, and the points total at the bottom.
+   When the game runs it: every frame while that page is up (run_results_screen_f2 calls it).
+   In and out: nothing; it reads the results work (gSglText) and draws.
+
+   The parts, in order: 1 the background; 2 the boxes and small pictures; 3 the headings; 4 the nine values;
+   5 the scenario's name and caption.
+   "Chapter" below is gSglText->chapter: the scenario's place in File 2's list of twelve, 0 to 11. Scenarios 6 to 8
+   show a points row in place of two other rows, and scenarios 6 to 11 have no "facts" row, so the code tests
+   those two ranges again and again.
+   Names not yet known are kept as addresses (D_...); each is explained where it is used.
    match: the order the locals are declared in decides which registers they get.
-   File 2 only. */
+
+   Games: File 2 only.
+   Versions: Japanese. File 1's page is draw_single_stats_page (results_f1.c): the same idea with no chapter tests. */
 void draw_single_stats_page_f2(void) {
     char **head;
     char **p8;
@@ -408,25 +423,36 @@ void draw_single_stats_page_f2(void) {
     char buf[64];
     u16 id;
 
+    /* Take a copy of the rank letters (D_0024AB40), used for the rank row below. */
     copy = D_0024AB40;
-    flSetRenderState(0x6C, 0);
+    /* Part 1, the background. Depth writing off (RS_ZWRITE 0: flat pictures need no depth). Draw the background
+       picture dimmed, the menu's backdrop and border over it, then the picture again with colour 0. */
+    flSetRenderState(RS_ZWRITE, 0);
     draw_single_sprites(D_0083ABB8, 1, 0x30000060, 0);
     draw_menu_backdrop_and_border();
-    flSetRenderState(0x6C, 0);
+    flSetRenderState(RS_ZWRITE, 0);
     draw_single_sprites(D_0083ABB8, 1, 0, 0);
+    /* Part 2, the boxes and small pictures. First the page's frame: 0x16 (22) pieces at full colour (0xFFFFFFFF
+       draws a picture untinted). */
     draw_single_sprites(D_007EE830, 0x16, 0xFFFFFFFF, 0);
+    /* Then the page's 32 pictures (D_007EE940), one at a time so that some can be left out. The first eight are
+       tinted 0xFF2006C0; scenarios 6 to 8 leave out number 5. */
     for (i = 0; i < 8; i++) {
         if (i == 5 && gSglText->chapter >= 6 && gSglText->chapter <= 8) {
             continue;
         }
         draw_single_sprites(&D_007EE940[i], 1, 0xFF2006C0, 0);
     }
+    /* The other 24 are untinted; scenarios 6 to 8 leave out numbers 0x17 to 0x19 (23 to 25). */
     for (i = 8; i < 32; i++) {
         if (i >= 0x17 && i < 0x1A && gSglText->chapter >= 6 && gSglText->chapter <= 8) {
             continue;
         }
         draw_single_sprites(&D_007EE940[i], 1, 0xFFFFFFFF, 0);
     }
+    /* The blinking cursor, then one of two pictures chosen by the byte D_00491347 (what it records is not known),
+       four more fixed pictures, and two marks that are drawn only when their switch is on: D_0038AE26 (the time
+       row's mark) and D_0038AE25 (the points row's mark). The same two switches colour those rows' values below. */
     draw_animated_cursor();
     if (D_00491347[0] != 0) {
         draw_single_sprites(D_007EEACC, 1, 0xFFFFFFFF, 0);
@@ -440,12 +466,17 @@ void draw_single_stats_page_f2(void) {
     if (D_0038AE25[0] != 0) {
         draw_single_sprites(D_007EEB28, 1, 0xFFFFFFFF, 0);
     }
+    /* Part 3, the headings. Text goes in front of the pictures (draw order -2), in letters 0x14 (20) dots square, in
+       the heading colour (D_007EE7F4). head is the list of heading words in the player's language and D_007EEB50
+       the list of places on screen, one for each heading. */
     set_active_font_draw_order(-2);
     set_font_square_size(0x14);
     set_active_font_palette_index(0);
     set_active_font_packed_rgba(D_007EE7F4[0]);
     head = (char **)get_results_heading_group(0);
     pos = D_007EEB50;
+    /* The first six headings. Scenarios 6 to 8 put heading 0xD (13) where heading 4 goes; scenarios 6 to 11 skip
+       heading 5 (its place is passed over). */
     for (i = 0; i < 6; i++) {
         if (i == 4 && gSglText->chapter >= 6 && gSglText->chapter <= 8) {
             k = 0xD;
@@ -462,6 +493,8 @@ void draw_single_stats_page_f2(void) {
         set_active_font_cursor_xy(x, y);
         draw_text_at_cursor(head[k]);
     }
+    /* Headings 6 and 7 are each drawn in the heading colour, or in a second colour (D_007EE7FC) when their switch
+       is on (D_0038AE14 and D_0038AE15: bytes the game sets during play). */
     if (D_0038AE14[0] == 0) {
         set_active_font_packed_rgba(D_007EE7F4[0]);
     } else {
@@ -476,11 +509,15 @@ void draw_single_stats_page_f2(void) {
     }
     set_active_font_cursor_xy(pos[1].x, pos[1].y);
     draw_text_at_cursor(head[7]);
+    /* Heading 9 in bigger letters (0x18, 24 dots) and the value colour (D_007EE7F0). p8 is where heading 8, the
+       word for the rank row, is kept: the rank row below uses it. */
     p8 = head + 8;
     set_font_square_size(0x18);
     set_active_font_packed_rgba(D_007EE7F0[0]);
     set_active_font_cursor_xy(pos[2].x, pos[2].y);
     draw_text_at_cursor(head[9]);
+    /* Part 4, the nine values. D_007EEB80 lists where each goes. Each turn of the loop makes one value's text,
+       then draws it; the letter size and colour start the same for all and a value may change them. */
     for (j = 0, at = D_007EEB80; j < 9; j++) {
         x = at->x;
         y = at->y;
@@ -489,6 +526,9 @@ void draw_single_stats_page_f2(void) {
         set_active_font_packed_rgba(D_007EE7F0[0]);
         switch (j) {
         case 0:
+            /* Value 0, a name. When D_0047C8F8 holds a character number (it is kept one too high, so 0 can stand
+               for "none"), look that character up and show its name; 0x3E7 (999) is the answer "not found", and
+               then a fixed text (D_007F26D8) is shown. With no character number, show the scenario's name. */
             if (D_0047C8F8[0] != 0) {
                 id = find_single_picture_index((u16)((D_0047C8F8[0] & 0xFFFF) - 1));
                 if (id != 0x3E7) {
@@ -501,9 +541,12 @@ void draw_single_stats_page_f2(void) {
             }
             break;
         case 1:
+            /* Value 1, the difficulty the game was played at (labels 0xA (10) and up are the difficulty names). */
             text = get_mode_and_difficulty_label(gGameDifficulty[0] + 0xA);
             break;
         case 2:
+            /* Value 2, a percentage (func_00350C40 works it out). D_003137DD picks the form of the text: 0 writes it
+               in the wide Japanese digits, anything else in narrow ones. */
             text = buf;
             if (D_003137DD[0] == 0) {
                 sprintf(text, gResultsPercentFullWidthFmt, func_00350C40());
@@ -512,6 +555,9 @@ void draw_single_stats_page_f2(void) {
             }
             break;
         case 3:
+            /* Value 3, the rank and the time: the word for "rank", the rank's letter (D_0038AE27 picks it from the
+               copied letters), then hours, minutes and seconds. Drawn in the highlight colour (D_007EE7F8) when the
+               time row's switch is on. */
             text = buf;
             sprintf(text, gResultsTimeFmt, p8[0], copy.v[D_0038AE27[0]], gSglText->hours, gSglText->minutes,
                     gSglText->seconds);
@@ -520,6 +566,7 @@ void draw_single_stats_page_f2(void) {
             }
             break;
         case 4:
+            /* Value 4. Scenarios 6 to 8: this player's points. The others: a count (func_003505D0 works it out). */
             if (gSglText->chapter >= 6 && gSglText->chapter <= 8) {
                 text = buf;
                 sprintf(text, gResultsNumberSpaceFmt, gWorldState.points[gGamePlayerNo[0]]);
@@ -529,6 +576,8 @@ void draw_single_stats_page_f2(void) {
             }
             break;
         case 5:
+            /* Value 5, a slash ("/") in smaller letters between two numbers. Scenarios 6 to 8 show nothing here
+               (an empty text). */
             if (gSglText->chapter >= 6 && gSglText->chapter <= 8) {
                 buf[0] = 0;
                 text = buf;
@@ -539,6 +588,7 @@ void draw_single_stats_page_f2(void) {
             }
             break;
         case 6:
+            /* Value 6, how many characters were in the game. Scenarios 6 to 8 show nothing here. */
             if (gSglText->chapter >= 6 && gSglText->chapter <= 8) {
                 buf[0] = 0;
                 text = buf;
@@ -548,6 +598,7 @@ void draw_single_stats_page_f2(void) {
             }
             break;
         case 7:
+            /* Value 7, how many facts were collected (D_00490109). Scenarios 6 to 11 show nothing here. */
             if (gSglText->chapter >= 6 && gSglText->chapter <= 11) {
                 buf[0] = 0;
                 text = buf;
@@ -557,6 +608,8 @@ void draw_single_stats_page_f2(void) {
             }
             break;
         case 8:
+            /* Value 8, the points total (D_0038ADD4), in bigger letters. Drawn in the highlight colour when the
+               points row's switch is on. */
             set_font_square_size(0x18);
             text = buf;
             sprintf(text, gResultsPointsFmt, D_0038ADD4[0]);
@@ -565,12 +618,16 @@ void draw_single_stats_page_f2(void) {
             }
             break;
         }
+        /* Every value but the last is lined up by its right edge: move left 10 dots for each letter. */
         if (j != 8) {
             x -= strlen(text) * 10;
         }
         set_active_font_cursor_xy(x, y);
         draw_text_at_cursor(text);
     }
+    /* Part 5, the scenario's name in large letters (0x20, 32 dots) at the place D_0024AB38 and in the colour
+       D_0024AB3C, a space, then its caption in smaller letters just after the name (the name's width is measured to
+       find where) and 8 dots lower. func_001C1EC0 gives the name and func_001C1EF0 the caption. */
     pos = &D_0024AB38;
     if (gSglText->chapter >= 0 && gSglText->chapter <= 11) {
         s32 w;
@@ -585,5 +642,6 @@ void draw_single_stats_page_f2(void) {
         set_active_font_cursor_xy(pos->x + w * 16 + 0xA, pos->y + 8);
         draw_text_at_cursor(func_001C1EF0(gSglText->chapter));
     }
-    flSetRenderState(0x6C, 1);
+    /* Depth writing back on for whatever is drawn next. */
+    flSetRenderState(RS_ZWRITE, 1);
 }

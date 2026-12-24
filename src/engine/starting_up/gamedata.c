@@ -5,6 +5,7 @@
 #define func_341B20 MessageScreen_Start
 #endif
 #include "common.h"
+#include "capcom/render_state.h"
 #include "game.h"
 #include "options.h"
 #include "model.h"
@@ -306,7 +307,7 @@ void func_001CF590(void) {
    Both games. */
 void Movie_UseTexture(s16 *p) {
     p[1] = D_00320A34[0];
-    flSetRenderState(4, D_00320A34[0]);
+    flSetRenderState(RS_TEXTURE, D_00320A34[0]);
 }
 
 /* Forgets which resource each scene slot holds.
@@ -1136,13 +1137,13 @@ void load_model_parts(Slot1468 *m, void *model, u8 mode) {
 /* A part's render block (a mesh's 0x48 bytes, plAMOGetModelAttribute) as drawing state commands.
    Both games. */
 void write_part_render_commands(u32 *b, ModelPart *part) {
-    flSetRenderState(0x15, D_0023A0D0[b[1]]);
+    flSetRenderState(RS_MATERIAL_STATE, D_0023A0D0[b[1]]);
     if (D_0023A0D0[b[1]] == 2) {
-        flSetRenderState(2, D_00218EF0[b[2]]);
+        flSetRenderState(RS_SPECULAR, D_00218EF0[b[2]]);
         part->unk8D = 0;
         part->unk90 = b[5];
     } else {
-        flSetRenderState(2, 0);
+        flSetRenderState(RS_SPECULAR, 0);
         part->unk90 = 0;
         if (b[2] & 1) {
             part->unk8D = 1;
@@ -1150,22 +1151,22 @@ void write_part_render_commands(u32 *b, ModelPart *part) {
             part->unk8D = 0;
         }
     }
-    flSetRenderState(0x12, D_0023A0D8[b[8]]);
-    flSetRenderState(1, D_00218EC0[b[5]]);
-    flSetRenderState(0x66, D_0023A0E0[b[9]]);
-    flSetRenderState(0x62, D_0023A0E8[b[7]]);
-    flSetRenderState(0xC, D_0023A0F0[b[4]]);
-    flSetRenderState(0, D_00218F10[b[3]]);
+    flSetRenderState(RS_FOG_ON, D_0023A0D8[b[8]]);
+    flSetRenderState(RS_LIGHTING, D_00218EC0[b[5]]);
+    flSetRenderState(RS_FADE_ON, D_0023A0E0[b[9]]);
+    flSetRenderState(RS_UV_SCROLL, D_0023A0E8[b[7]]);
+    flSetRenderState(RS_SCISSOR, D_0023A0F0[b[4]]);
+    flSetRenderState(RS_CULL, D_00218F10[b[3]]);
     switch (b[10]) {
     case 6:
-        flSetRenderState(0x5D, 0x06000000);
+        flSetRenderState(RS_SHADER, 0x06000000);
         break;
     case 5:
-        flSetRenderState(0x5D, 0x05000000);
+        flSetRenderState(RS_SHADER, 0x05000000);
         break;
     default:
     case 0:
-        flSetRenderState(0x5D, 0);
+        flSetRenderState(RS_SHADER, 0);
         break;
     }
     part->unk89 = b[11];

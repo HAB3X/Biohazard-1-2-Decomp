@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 
-/* Frees every player.
+/* Frees every sound player in use.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_DestroyAll

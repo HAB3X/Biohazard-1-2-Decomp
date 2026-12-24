@@ -14,7 +14,7 @@
 
 extern void (*ahxexecfunc)(ADXB adxb);
 
-/* One decode step of an AHX stream (through the registered hook).
+/* Does one round of unpacking AHX speech, through the registered AHX function.
    Games: Both games.
    Versions: Japanese. */
 // src: SHADOWCRI src/CRI/adx_bahx.c ADXB_ExecOneAhx

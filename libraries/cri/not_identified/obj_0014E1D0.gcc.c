@@ -6,7 +6,7 @@
 #define func_0014E318 ADXSTM_GetReadFlg
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 
-/* 1 while a read of the stream is under way.
+/* Says whether a read of a sound stream from the disc is under way. Out: 1 while it is.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0014E1D0.gcc.c func_0014E318

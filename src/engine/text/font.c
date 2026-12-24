@@ -6,6 +6,7 @@
    kept in a queue of 32 that draw_queued_messages draws every frame through draw_tagged_text_runs; that function
    reads Shift JIS text with two tags: <c n> picks colour n and <p n> centres the following lines. The debug text
    printer at the end of the file uses its own 8 by 8 picture sheet. */
+#include "capcom/render_state.h"
 #include "capcom/ee_stdarg.h"
 #include "system.h"
 #include "sce.h"
@@ -1485,12 +1486,12 @@ void draw_text_no_shadow(char *s) {
         return;
     }
     if (dl->sendNow != 0) {
-        flSetRenderState(0x5F, 5);
-        flSetRenderState(0x60, 0);
+        flSetRenderState(RS_ALPHA_TEST, 5);
+        flSetRenderState(RS_ALPHA_REF, 0);
         if (dl->unkA0 != 0) {
-            flSetRenderState(0x6C, 1);
+            flSetRenderState(RS_ZWRITE, 1);
         } else {
-            flSetRenderState(0x6C, 0);
+            flSetRenderState(RS_ZWRITE, 0);
         }
         draw_text_immediately(s);
         return;

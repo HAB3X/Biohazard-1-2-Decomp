@@ -79,8 +79,9 @@ int kouho_makedisp();
 int meantosjis();
 KH *take_kouho();
 
-/* Draws the conversion's clauses into the display buffer: the chosen clause (cur_pos) in the selected style, the
-   others in the plain one; returns the number of characters.
+/* Builds the display codes for the whole conversion, clause by clause. The clause the player is working on is drawn in
+   the "selected" style (7) with its current candidate; the others in the "converted" style (6) with their first
+   candidate. Out: how many codes were written.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023E630
@@ -110,7 +111,8 @@ int disp_select(void) {
     return total;
 }
 
-/* Draws the chosen candidate of the clause at pos into buf; returns the number of characters.
+/* Builds the display codes for a clause shown as the candidate now chosen: the one picked from the list when the list
+   is open, otherwise the first. In: `pos`, `len`, the clause; `buf`, where to write. Out: how many codes were written.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023E720
@@ -130,7 +132,8 @@ u16 *buf; {
 
 int first_makedisp();
 
-/* The n characters of the conversion from arg0 on as a Shift-JIS string, in outbuf.
+/* Gives part of the conversion as ordinary text (Shift-JIS). In: `arg0`, `n`, the stretch of typed characters. Out:
+   the text, in the engine's output area.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023E920

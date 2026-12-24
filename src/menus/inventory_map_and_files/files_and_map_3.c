@@ -3,6 +3,7 @@
    screen and the position records. File 2 draws the options screen from here too. */
 
 #include "common.h"
+#include "capcom/render_state.h"
 #include "map_view.h"
 #include "ver.h"
 #include "sce.h"
@@ -609,7 +610,7 @@ void draw_options_screen(void) {
         sprintf(text, D_007552A0, value);
     }
     draw_text_at_cursor(text);
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
     set_blend_mode(4, 5);
 }
 #else
@@ -861,7 +862,7 @@ void draw_options_screen(void) {
         sprintf(text, D_0070DF40, value);
     }
     draw_text_at_cursor(text);
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
     set_blend_mode(4, 5);
 }
 #endif

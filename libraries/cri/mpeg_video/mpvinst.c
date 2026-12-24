@@ -45,7 +45,8 @@ void m2v_GetBitRate(void);
 void m2v_GetVbvBufSiz(void);
 void m2v_GetLinkFlg(void);
 
-/* Points every decoder hook at its M2V entry point and marks the decoder installed.
+/* Installs the movie header reader: points each of the picture decoder library's 19 optional entry points at the
+   reader's function for it, and marks the reader as installed.
    Games: Both games.
    Versions: Japanese. */
 void mpv_InstallHooks(void) {

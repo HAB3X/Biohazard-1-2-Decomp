@@ -99,7 +99,7 @@ extern AdxEnc adxsje_obj[8];
 int ADXKEY_Init(void);
 int ADXKEY_Finish(void);
 
-/* Starts the key part and clears the eight encoders.
+/* Starts the sound packers: the key part, and all 8 packer records cleared.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_Init
@@ -108,7 +108,8 @@ void ADXSJE_Init(void) {
     memset(adxsje_obj, 0, sizeof(adxsje_obj));
 }
 
-/* Ends the key part and clears the eight encoders.
+/* Shuts the sound packers down: the key part, and all 8 packer records. (A packer turns plain sound into ADX; the
+   game itself has no use for it.)
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_Finish
@@ -117,7 +118,7 @@ void ADXSJE_Finish(void) {
     memset(adxsje_obj, 0, sizeof(adxsje_obj));
 }
 
-/* Runs one step of every encoder in use.
+/* Does one round of work for every sound packer in use.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_ExecServer

@@ -15,8 +15,9 @@ extern int adxt_vsync_cnt;
 extern int adxt_time_mode;
 extern int adxt_time_unit;
 
-/* Drops samples that wait in the output of a paused player, runs the server once and counts the vertical sync time
-   on from there. Returns how many were dropped; 0 when the player is not paused.
+/* Throws away sound waiting in a paused player's output, and brings the player's clock up to date. Movies use it to
+   pull sound back in step with the picture. In: `adxt`; `nsmpl`, how many sound values. Out: how many were dropped;
+   0 when the player is not paused.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_DiscardSmpl

@@ -2,6 +2,7 @@
 /* BOTH GAMES | engine > starting up > options.c */
 /* Game options and sound start-up: the options block, master/BGM/SE volumes, the three ADX
    streams the game keeps for music and sound effects. */
+#include "capcom/render_state.h"
 #include "cri.h"
 #include "sce.h"
 #include "options.h"
@@ -1216,7 +1217,7 @@ s32 compute_placed_sound_volume_pan(f32 *pos, s32 *tbl, s32 *vol, s32 *pan) {
         v = tbl[0];
     } else {
         flmatInit((f32 *)&m);
-        flSetRenderState(0x1A, (u32)&m);
+        flSetRenderState(RS_MTX_SLOT(0), (u32)&m);
         flvecrRotTransPers(scr, pos);
         if (scr[0] < 0.0f) {
             scr[0] = 0.0f;

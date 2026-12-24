@@ -8,7 +8,7 @@
 extern char cvFsStopTr_1_handle_error[];
 extern char cvFsStopTr_2_vtbl_error[];
 
-/* Stops a file's running read.
+/* Stops the read in progress on an open file.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsStopTr

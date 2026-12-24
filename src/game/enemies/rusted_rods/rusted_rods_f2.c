@@ -1,5 +1,9 @@
 /* FILE 2 ONLY | game > enemies > rusted rods > rusted_rods_f2.c */
-/* Cluster of rusted steel rods (type 56), File 2: its own copies of the step runners and of hiding the rods. */
+/* The rusted steel rods (enemy type 56), File 2: its own copies of three of the rods' actions. They do the same as File
+   1's in rusted_rods.c; only the step tables are File 2's own.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -16,32 +20,44 @@
 #include "game_enemies_rusted_rods_decls.h"
 
 
-/* Runs the step of the first step table while the thing that spawned the rods is shown; otherwise hides the rods
-   and starts action 5.
-   File 2 only. */
+/* Action 1: sort 0 copies the Queen Leech.
+
+   What the player sees: the standing rods move with the Queen Leech; when it is no longer drawn, the rods vanish too.
+   When the game runs it: once a frame while the rods are in action 1.
+   In: o, the rods. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. File 1's copy is in rusted_rods.c. */
 void RustedRods_RunFirstStepTable(DrawObjFull *o) {
     if (gRustedRodsOwner->visible == 0) {
-        o->act[0] = 5;
+        o->act[0] = 5; /* the Queen Leech is hidden: action 5 (hide) */
         o->visible = 0; /* not drawn */
     } else {
-        D_00249730[o->act[1]](o);
+        D_00249730[o->act[1]](o); /* run the step in act[1] */
     }
 }
 
-/* Hides the rods.
-   File 2 only. */
+/* Action 5: the rods are not drawn.
+
+   Games: File 2 only.
+   Versions: Japanese. File 1's copy is in rusted_rods.c. */
 void RustedRods_Hide(ActorF2 *a) {
     a->visible = 0; /* not drawn */
 }
 
-/* Runs the step of the second step table while the thing that spawned the rods is shown; otherwise hides the rods
-   and starts action 5.
-   File 2 only. */
+/* Action 2: a cluster falls and strikes (RustedRods_FallAndStrike in rusted_rods.c). When the Queen Leech is no longer
+   drawn, the rods vanish.
+
+   When the game runs it: once a frame while the rods are in action 2.
+   In: o, the rods. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. File 1's copy is in rusted_rods.c. */
 void RustedRods_RunSecondStepTable(DrawObjFull *o) {
     if (gRustedRodsOwner->visible == 0) {
-        o->act[0] = 5;
+        o->act[0] = 5; /* the Queen Leech is hidden: action 5 (hide) */
         o->visible = 0; /* not drawn */
     } else {
-        D_00249734[o->act[1]](o);
+        D_00249734[o->act[1]](o); /* run the step in act[1] */
     }
 }

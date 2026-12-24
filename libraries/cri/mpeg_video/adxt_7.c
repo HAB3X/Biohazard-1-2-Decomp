@@ -7,7 +7,8 @@
 
 extern void (*m2vapi_GetPicAtr)(M2vObj *hn, M2vPicAtr *picatr);
 
-/* Copies out the header values of the picture, when the M2V decoder is installed.
+/* Copies out the details of the current movie picture: size, frame rate, kind and so on. It only passes the call on to
+   the movie header reader, when that part is installed; otherwise it does nothing.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_DetachAhx

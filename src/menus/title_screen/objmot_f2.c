@@ -2,6 +2,7 @@
 /* File 2's own demo copies of character code (GAME.BIN's object and character movement, SUBMAIN.BIN's ingame.c
    and skel.c): functions with no File 1 twin, written from those and pointed at File 2's own callees and data. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "object.h"
 #include "options.h"
 #include "game.h"
@@ -460,7 +461,7 @@ void func_00549650(void) {
     gSceneLights.b[2].w[3] = 0.3f;
     gSceneLights.b[2].w[2] = 0.3f;
     gSceneLights.b[2].w[1] = 0.3f;
-    flSetRenderState(0xE, 0xFF808080);
+    flSetRenderState(RS_COLOR, 0xFF808080);
     gSceneLights.fogColor[0] = 0;
     gSceneLights.unk31D = -1;
     gSceneLights.fogNear = 100.0f;
@@ -973,14 +974,14 @@ s32 Viewer_SetUpCharacter(DrawObjFull *o) {
     m->blocks = (u32 *)m->blockTable;
     m->unk4 = (u32 *)((Slot1468 *)&gCollectionWork->slots[o->kind])->unkA20;
     m->unk818 = ((Slot1468 *)&gCollectionWork->slots[o->kind])->unkC20;
-    flSetRenderState(0x15, 2);
-    flSetRenderState(1, 0x800);
-    flSetRenderState(0x12, 0x8000);
-    flSetRenderState(0xC, 0);
-    flSetRenderState(0x66, 1);
-    flSetRenderState(0x62, 1);
-    flSetRenderState(0, 0);
-    flSetRenderState(2, 0);
+    flSetRenderState(RS_MATERIAL_STATE, 2);
+    flSetRenderState(RS_LIGHTING, 0x800);
+    flSetRenderState(RS_FOG_ON, 0x8000);
+    flSetRenderState(RS_SCISSOR, 0);
+    flSetRenderState(RS_FADE_ON, 1);
+    flSetRenderState(RS_UV_SCROLL, 1);
+    flSetRenderState(RS_CULL, 0);
+    flSetRenderState(RS_SPECULAR, 0);
     if (gCollectionWork->unkD2 != 0) {
         return -1;
     }
@@ -1124,13 +1125,13 @@ void Viewer_DrawCharacters(void) {
     publish_secondary_scene_color();
     D_00313590[0] = 35.0f;
     Camera_SendToRenderer();
-    flSetRenderState(0x5E, 0x32);
-    flSetRenderState(0xD, 0);
-    flSetRenderState(0x5F, 5);
-    flSetRenderState(0x60, 0);
-    flSetRenderState(0x67, -1);
-    flSetRenderState(0x63, 0);
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_BLEND, 0x32);
+    flSetRenderState(RS_BLEND_OP, 0);
+    flSetRenderState(RS_ALPHA_TEST, 5);
+    flSetRenderState(RS_ALPHA_REF, 0);
+    flSetRenderState(RS_COLOR2, -1);
+    flSetRenderState(RS_TEX_FILTER, 0);
+    flSetRenderState(RS_ZWRITE, 1);
     for (i = 0, o = gCollectionWork->objs; i < gCollectionWork->unk3E; i++, o++) {
         flmatGetTrans(pos, (void *)o->model->unk82C);
         draw_viewer_model_parts(o, o->unkF4, 0, 0, -1);
@@ -1150,8 +1151,8 @@ void draw_viewer_model_parts(DrawObjFull *o, u8 *shown, s32 a, s32 b, s32 color)
 
     flmatMakeTrans((f32 *)&m, 0.0f, 0.0f, 0.0f);
     flmatSetXYZ33((f32 *)&m, 0.0f, 0.0f, 0.0f);
-    flSetRenderState(0x19, (u32)&m);
-    flSetRenderState(0x5E, 0x32);
+    flSetRenderState(RS_UV_MTX, (u32)&m);
+    flSetRenderState(RS_BLEND, 0x32);
     h = get_viewer_skin_work_area(0xFF);
     if (model->unk818 != NULL) {
         flSetSkinTransMatrixList(h, *model->blocks);
@@ -1165,13 +1166,13 @@ void draw_viewer_model_parts(DrawObjFull *o, u8 *shown, s32 a, s32 b, s32 color)
             for (k = 0; k < part->nmats; k++) {
                 flSetRenderState((u8)(k + 0x3A), (u32)gMaterials[model->ids[part->mats[k]]]);
             }
-            flSetRenderState(0x5E, 0x32);
-            flSetRenderState(0xD, 0);
-            flSetRenderState(0x5F, 5);
-            flSetRenderState(0x60, 0);
-            flSetRenderState(0x67, -1);
-            flSetRenderState(0x63, 0);
-            flSetRenderState(0x6C, 1);
+            flSetRenderState(RS_BLEND, 0x32);
+            flSetRenderState(RS_BLEND_OP, 0);
+            flSetRenderState(RS_ALPHA_TEST, 5);
+            flSetRenderState(RS_ALPHA_REF, 0);
+            flSetRenderState(RS_COLOR2, -1);
+            flSetRenderState(RS_TEX_FILTER, 0);
+            flSetRenderState(RS_ZWRITE, 1);
             if (model->unk818 != NULL) {
                 flSetMatrixList(model->unk818 + i * 0x42, h);
             }

@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > enemies > severed arms > severed_arms_update.c */
-/* GAME.BIN: a script flag test, the waiting and idle steps of several enemy kinds and how they pick a target. */
+/* The pair of severed arms (enemy type 59): their frame, and setting them up.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -15,7 +18,7 @@
 #include "game_enemies_severed_arms_decls.h"
 #include "enums/act_severed_arms.h"
 
-/* The room's start state of an actor: a nonzero byte selects the first step directly. */
+/* Where the room's script may ask for a first step: not 0 puts the arms away (action 5) at that step. */
 typedef struct {
     u8 pad0[VER(0xC2B, 0xC48)];
     u8 startStep; /* 0xC2B */
@@ -24,10 +27,16 @@ typedef struct {
 
 void SeveredArms_SetStepTimers(Thing *t);
 
-/* Runs the severed arms for one frame: they answer a hit, run their action, move by their motion and tell the other
-   players when their action changed.
-   Both games. */
+/* Runs the arms for one frame.
+
+   What the player sees: the arms wait, reach, grab or flinch, by their action.
+   When the game runs it: once a frame for each pair of arms in the room.
+   In: t, the arms. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
 void SeveredArms_Update(Thing *t) {
+    /* Keep last frame's place and turn, and start the frame's flags fresh. */
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
     *(Rot4 *)t->prevRot = *(Rot4 *)t->rot;
     t->moveFlags = 0x10;
@@ -35,38 +44,48 @@ void SeveredArms_Update(Thing *t) {
     t->skipRootMotion = 0;
     t->noHitTimer = 0;
     t->tellOthers = 0;
-    Enemy_UpdateTargetRelation(t, t->target);
-    Enemy_DecayKnockDown(t);
+    Enemy_UpdateTargetRelation(t, t->target); /* where the target is from here */
+    Enemy_DecayKnockDown(t); /* wear off any shaking from earlier blows */
+    /* Hit this frame: answer it, set the new step's wait and (online) tell the other players. */
     if (t->hitPending && SeveredArms_TakeHit(t, 0)) {
         SeveredArms_SetStepTimers(t);
         Enemy_SendChangedMessage(t, 2);
     }
     t->unkC29 = t->posture;
+    /* Dead arms: partners ignore them. */
     if (t->hp <= 0) {
         t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     } else {
         t->enemyFlags &= ~0x201;
     }
     t->enemyFlags &= ~8;
-    D_006FFED0[t->act[0]](t);
+    D_006FFED0[t->act[0]](t); /* run the current action */
     t->moveFlags |= 0x25; /* for this frame: walls do not stop it, nothing can hit it, it is carried along */
     t->noFloor = 1; /* it is not put on the floor */
     if (!t->skipRootMotion) {
-        Char_RotatedDisplacement((DrawObjFull *)t);
+        Char_RotatedDisplacement((DrawObjFull *)t); /* move by what the animation says */
     }
-    enqueue_work_pointer_with_tags2_7(t);
-    Enemy_RunKnockbacks(t, D_006FFEE8, (Knock *)t->unkD1C);
-    Enemy_SendChangedMessage(t, t->tellOthers);
+    enqueue_work_pointer_with_tags2_7(t); /* queue it for this frame's later work */
+    Enemy_RunKnockbacks(t, D_006FFEE8, (Knock *)t->unkD1C); /* shake from blows */
+    Enemy_SendChangedMessage(t, t->tellOthers); /* (online) tell the other players if the action changed */
 }
 
-/* Sets up an enemy when its room is entered: rebuilds its matrix, clears its fields and enters the
-   state its record and the room's scenario select.
-   Both games. */
+/* Action 0: sets the arms up when their room is entered.
+
+   In: t, the arms. Out: nothing; the arms start in one of four ways:
+        the arms belong to another room: put away (action 5), not drawn
+        the room's record says they are dead: dead (action 4), not drawn
+        the room's script asks for a first step: put away (action 5) at that step, not drawn
+        otherwise: waiting (action 1), with the first wait set
+
+   Games: Both games.
+   Versions: Japanese. */
 void SeveredArms_Init(Thing *t) {
     StartView *sv = (StartView *)t;
     u8 set;
     s32 start;
 
+    /* Their turn as a matrix (the grid of numbers the drawing code uses), and fresh values everywhere. */
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
     t->visible = 1; /* drawn */
     t->moveScale = 1.0f;
@@ -80,7 +99,7 @@ void SeveredArms_Init(Thing *t) {
     t->collMask = 0x20FFFF;
     t->collMask2 = 0;
     t->shadowDef = 0;
-    t->hitShape = D_0023B268;
+    t->hitShape = D_0023B268; /* the ball shape for hits */
     t->unk551 = 0;
     t->lookBone = 0;
     t->unkD2C = 0;
@@ -123,5 +142,5 @@ void SeveredArms_Init(Thing *t) {
         t->act[3] = 0;
         SeveredArms_SetStepTimers(t);
     }
-    t->tellOthers = 1; /* (online) tell the other players' machines */
+    t->tellOthers = 1; /* (online) tell the other players' machines */ /* (online) tell the other players' machines */
 }

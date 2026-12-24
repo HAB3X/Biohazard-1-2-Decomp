@@ -10,7 +10,8 @@ extern volatile int adxm_usrvsync_thid;
 extern volatile long long adxm_usrvsync_exit_request;
 extern volatile long long adxm_usrvsync_exited;
 
-/* Ends the user vertical sync thread: asks it to end, at a high priority and awake, until it has.
+/* Stops the job that runs the game's screen-refresh functions: sets its "stop" mark and keeps waking it, at a high
+   priority, until it reports it has ended.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_delete_usrvsync_thrd

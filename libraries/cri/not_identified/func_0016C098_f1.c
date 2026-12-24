@@ -21,8 +21,8 @@ extern char D_0021DF30[];
 extern s32 func_0016A8B0(s32);
 extern void func_0016A550(const char *);
 
-/* Removes a volume from a device: the device's function gets its name with command 3. Returns that function's
-   result, or -1.
+/* Removes a volume from a device (CRI's cvFsDelVolume). In: `a`, the device's name; `b`, the volume's name. Out: the
+   device's result, or -1 on an error (reported).
    Games: File 1 only.
    Versions: Japanese. */
 // src: PES6 src/middleware/cri/cri_cvfs/func_0016C098.c func_0016C098

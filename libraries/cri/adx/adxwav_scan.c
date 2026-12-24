@@ -8,7 +8,8 @@
 int ADX_DecodeInfoWav(unsigned char *buf, int len, short *hdrlen, signed char *hdrtype, signed char *fmtbps,
                     signed char *blklen, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl, short *pcmfmt);
 
-/* Reads a WAV header into the decoder, without a loop; returns where the samples start, 0 for a bad header.
+/* Reads a WAV file's header and sets the unpacker up for it, with no loop. Out: where the sound data starts, or 0
+   for a bad header.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxwav.c ADXB_DecodeHeaderWav

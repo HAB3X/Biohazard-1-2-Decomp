@@ -2665,7 +2665,7 @@ game	0063BE40	41	actor_gauge_threshold	C
 game	0063BEF0	213	Char_TakeHitByKind	left	6399E0 6BC0C0 633860 633950 5C5E00 634220
 game	0063C250	77	roll_eight_chances	C	5C5E00
 game	0063C390	89	Weapon_RollBonus	C	63C250
-game	0063C500	113	func_0063C500	C	5CA1F0 63B140 633420 55EB00 55EFF0 5A4BF0 65D140
+game	0063C500	113	Char_KnockDownF2	C	5CA1F0 63B140 633420 55EB00 55EFF0 5A4BF0 65D140
 game	0063C6D0	30	Player_PlayOffRoomSound	C	
 game	0063C750	22	Char_TickAuxiliary	C	6BBC50 58B210
 game	0063C7B0	50	Player_UpdateDyingInfection	C	5CA1F0 63B140
@@ -3766,8 +3766,8 @@ game	00692370	67	Task_ShowTimedSpeechText	C	695560 6954F0 545800
 game	00692480	212	SceneCurve_StepSlotMatrix	C	5A8ED0 545800
 game	006927D0	35	Talk_RegisterPack	C	
 game	00692860	33	Script_LookupRoomTalkByte	C	
-game	006928F0	19	set_bit_in_719628	C	
-game	00692940	20	clear_bit_in_719628	C	
+game	006928F0	19	TimerRunningBit_Set	C	
+game	00692940	20	TimerRunningBit_Clear	C	
 game	00692990	65	func_00692990	C	
 game	00692AA0	60	Talk_ResetAll	C	692C70
 game	00692B90	55	Talk_ResetKeepTable	C	692C70

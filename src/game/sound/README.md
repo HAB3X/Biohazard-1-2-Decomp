@@ -48,7 +48,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `RoomPart_SlideZWithAcks` | Task_MoveFourRoomParts' child: slides room model `model` along Z by curve D_006DA5C0[curve] (twice a pass at half rate), tells the parent, waits `wait` frames, ... |
-| `RoomPart_TurnXOnSignal` | A child task that turns room model `model` around X by curve D_006DA6E0[curve] once its parent sets curve below 3 (3 means idle) |
+| `RoomPart_TurnXOnSignal` | A child task that turns room model `model` around X by curve D_006DA6E0[curve] once its parent sets curve below 3 (3: idle) |
 | `Sound_PlayMotionCrossings` | Plays the sounds of six motions of a related actor as their listed frames pass |
 | `ModelSlot_TurnYByCurve` | Turns a bound room model slot around Y along keyframe curve D_0023AAF0[t->curve] while awake, then restores its matrix on step 2 |
 | `ModelSlot_TurnXByCurve` | Turns a bound room model slot around X along keyframe curve D_0023AAF8[t->curve] while awake, clearing both signal halfwords when the curve finishes |

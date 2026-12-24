@@ -32,7 +32,8 @@ struct AdxfHandle {
 
 void adxf_SetCmdHstry(int id, int kind, int prm0, int prm1, int prm2);
 
-/* Closes a file: stops its read, frees its stream and clears the handle.
+/* Closes a file opened through the sound library: stops a read still going on, frees its disc reader, and clears the
+   record. The call is noted before and after in the history for developers.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_Close

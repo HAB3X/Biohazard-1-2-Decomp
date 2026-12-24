@@ -10,8 +10,9 @@ extern int mpv_default_cond[MPV_COND_MAX];
 extern MpvLib mpv_lib;
 void mpvlib_AllocLc(void *p, int size);
 
-/* Clears the work area and divides it into the handles, the tables and the shared buffers, and sets the default
-   conditions.
+/* Lays out the picture decoder library's work memory, from a 64-byte boundary: the decoder records (992 bytes each),
+   then the tables, then the shared work areas. It also sets the default settings. In: `nhn`, how many decoders;
+   `work`.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpvlib_InitWork
@@ -32,7 +33,8 @@ void mpvlib_InitWork(int nhn, char *work) {
     mpv_lib.hn = (MpvHn *)base;
 }
 
-/* Sets a picture's attributes to their values before any header has been read.
+/* Puts a picture-details record back to the values it has before any header is read: sizes and counts 0, "whole
+   frame", the usual colour layout, and the three display marks unknown (-1).
    Games: Both games.
    Versions: Japanese. */
 void mpv_ResetPicInf(M2vPicAtr *inf) {

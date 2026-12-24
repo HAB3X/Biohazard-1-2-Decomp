@@ -1,23 +1,33 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* FILE 2 ONLY | game > enemies > zombie > zombie_hold_set_offset_f2.c */
-/* Holds the zombie at its enemy set's rotated D_006E5548 offset with periodic groans, and enters action 2, step 8
-   when grabAnswer 1 claims a candidate target. */
+/* The zombie, File 2: a zombie that stays at one spot and grabs whoever touches it.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "zombie_f1.h"
 
-/* Holds the zombie at its enemy set's rotated D_006E5548 offset with periodic groans, and enters action 2, step 8 when
-   grabAnswer 1 claims a candidate target.
-   File 2 plays it at the speed of its speed row, and also sets status bit 0x2000 when it takes the target.
-   File 2 only. */
+/* A zombie stays at its spot, groans now and then, and grabs a character who touches it.
+
+   What the player sees: the zombie does not walk. It groans every 6 seconds. A character who comes into its reach is
+   grabbed.
+   When the game runs it: once a frame while the zombie is in this step.
+   In: t, the zombie. Out: nothing; on a grab it goes to action 2, step 8.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zombie_HoldSetOffsetF2(Thing *t) {
     Vec3 ofs;
 
-    /* File 2 plays it at the speed of its speed row */
+    /* Play its animation at the speed of its speed row. */
     Actor_AdvanceMotionTracks((DrawObjFull *)t, VER(1.0f, gEnemySpeeds[t->speedRow][0]));
+    /* Every 360 frames of game time: one of 16 groans (sounds 0x48 to 0x57). */
     if (--t->timer2 <= 0) {
         t->timer2 = 360 / gFrameStep;
         request_spatial_actor_sound_bank12((DrawObjFull *)t, (random_number(1) % 16) + 0x48, 0);
     }
+    /* It touched someone (grabAnswer 1) who can be its target: its grab sound (0xE), enemy flag 0x2000, and the grab
+       step. */
     if (t->grabAnswer == 1) {
         if (Enemy_TakeCachedTarget(t) != 0) {
             request_spatial_actor_sound_bank12((DrawObjFull *)t, 0xE, 0);
@@ -25,6 +35,8 @@ void Zombie_HoldSetOffsetF2(Thing *t) {
             t->enemyFlags |= 0x2000;
         }
     }
+    /* Keep it at its spot: the place in the room's record of this enemy, plus a fixed offset (D_006E5548) turned the
+       way the zombie faces. */
     ofs = D_006E5548;
     flvecRotY(&ofs.x, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
     t->pos[0] = ofs.x + gEnemySets[t->set].pos[0];

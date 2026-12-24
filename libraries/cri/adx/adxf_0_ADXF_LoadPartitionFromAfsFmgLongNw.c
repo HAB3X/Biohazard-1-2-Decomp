@@ -11,8 +11,8 @@
 
 extern char adxf_ldptnw_work[8528];
 
-/* Loads the file list of an archive that is file flid of archive afsid, in the FMG long form. Starts the load and
-   does not wait; the shared scratch buffer holds the list while it loads.
+/* Starts loading the table of contents of an archive that is itself a file inside another archive, in the layout
+   with 32-bit lengths, without waiting.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_LoadPartitionFromAfsFmgLongNw

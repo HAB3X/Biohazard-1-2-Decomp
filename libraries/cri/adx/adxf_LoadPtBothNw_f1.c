@@ -77,9 +77,10 @@ Sint32 ADXF_GetFnameRangeEx(Sint32 ptid, Sint32 flid, Char8 *fname, void **dir, 
 extern void *memset(void *s, int c, size_t n);
 Sint32 adxf_ChkPrmPt(Uint32 ptid, void *ptinfo);
 
-/* Starts loading partition ptid into ptinfo, from the file fname or, when it is NULL, from file arg2 of partition
-   arg1. The file table is read through tmpbuf, tbsize bytes. 0, or an error code when an argument is wrong, another
-   load is running or the file does not open.
+/* Starts loading an AFS archive's table of contents, without waiting. The archive is either a disc file, or a file
+   inside another archive that is already loaded. In: `ptid`, the number to load it under; `arg1`, `arg2`, the outer
+   archive and the file's number in it (used when `fname` is 0); `fname`, `dir`, the disc file; `ptinfo`, memory for
+   the table; `tmpbuf`, `tbsize`, work memory; `rev`, which layout of table. Out: 0, or a negative error.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME ngNls.c adxf_LoadPtBothNw
@@ -90,6 +91,7 @@ Sint32 adxf_LoadPtBothNw(Sint32 ptid, Sint32 arg1, Sint32 arg2, Char8* fname, vo
     ADXF_PTINFO* _ptinfo = ptinfo;
     Sint32 err;
 
+    /* Step 1. Check the work memory, the number and the table memory. Only one archive can be loading at a time. */
     if (tmpbuf == NULL) {
         ADXERR_CallErrFunc1(D_0021B950 /* "E1110701:'tmpbuf' is null.(load partition)" */);
         return ADXF_ERR_PRM;
@@ -111,12 +113,14 @@ Sint32 adxf_LoadPtBothNw(Sint32 ptid, Sint32 arg1, Sint32 arg2, Char8* fname, vo
         return ADXF_ERR_FATAL;
     }
 
+    /* Step 2. Note the archive as loading and clear its table. */
     adxf_ldptnw_ptid = ptid;
     adxf_flno = 0;
     memset(_ptinfo, 0, sizeof(ADXF_PTINFO));
     adxf_ptinfo[ptid] = _ptinfo;
     _ptinfo->next = NULL;
 
+    /* Step 3. Open the archive: inside another archive, or by file name. */
     if (fname == NULL) {
         adxf_ldptnw_hn = ADXF_OpenAfs(arg1, arg2);
 
@@ -143,6 +147,8 @@ Sint32 adxf_LoadPtBothNw(Sint32 ptid, Sint32 arg1, Sint32 arg2, Char8* fname, vo
         strncpy(_ptinfo->fname, fname, ADXF_FNAME_MAX);
     }
 
+    /* Step 4. Fill in the table's first details and start reading the first piece of the archive into the work
+       memory. */
     _ptinfo->type = 0;
     _ptinfo->rev = rev;
     _ptinfo->curdir = dir;

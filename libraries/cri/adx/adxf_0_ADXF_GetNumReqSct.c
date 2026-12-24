@@ -32,7 +32,8 @@ struct AdxfHandle {
 
 extern char D_0021BE30[];
 
-/* How many sectors the read asked for and, in *ofst, where it starts; -3, after an error report, without a handle.
+/* Gives how many blocks the present read asked for and, through `ofst`, where it starts; -3 with an error report
+   when no file is given.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_GetNumReqSct

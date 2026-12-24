@@ -8,7 +8,8 @@
 
 int mpv_CallErrFn(MpvErrObj *err, int code);
 
-/* Records an error in the handle, or in the library without one, and returns the code.
+/* Records an error number for a picture decoder, or for the library when none is given, and calls the error function.
+   Out: the number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvapi.c mpv_ReportError

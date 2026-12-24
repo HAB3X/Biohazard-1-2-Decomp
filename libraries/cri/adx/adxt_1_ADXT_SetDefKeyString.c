@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 
-/* Sets the key text of sounds without one of their own.
+/* Sets the key text used for scrambled sounds that have none of their own.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetDefKeyString

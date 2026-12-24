@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 
-/* Tells the decoder that no more data comes after what the input holds.
+/* Tells a player that no more data will be added after what its input holds now.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_TermSupply

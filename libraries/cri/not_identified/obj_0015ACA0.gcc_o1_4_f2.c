@@ -5,7 +5,8 @@
 
 int func_00186EB8(int port, char *buf, int cluster);
 
-/* Puts one cluster for the card's file area into the cluster cache.
+/* Queues one block to be written to a memory card's file area, by passing straight on to func_00186EB8. In: `port`,
+   the slot; `buf`; `cluster`, the block.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/cvfs/obj_0015ACA0.gcc_o1.c func_0015ACD0

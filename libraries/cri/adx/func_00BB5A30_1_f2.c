@@ -7,7 +7,8 @@
 int ADXB_GetCof(AdxbObj *adxb);
 
 /* The cutoff frequency the prediction filter is made for. */
-/* likely: ADXSJD_GetCof (high; passes on to ADXB_GetCof, as its neighbours do)
+/* Gives the frequency setting from the sound's header.
+   likely: ADXSJD_GetCof (high; passes on to ADXB_GetCof, as its neighbours do)
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BB5A30.c func_00BB5A30

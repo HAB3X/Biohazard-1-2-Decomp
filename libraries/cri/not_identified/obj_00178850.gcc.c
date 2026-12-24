@@ -12,7 +12,8 @@
 void func_0015AB90(struct LscObj *lsc, int min);
 int func_00178D20(int *size0, int *size1, int *size2);
 
-/* Sets how little data may wait before the link stream reads on, if the player has one.
+/* Sets how little unread data a movie's file reader may hold before it reads more, if the player has such a reader.
+   In: `ply`; `min`.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_00178850.gcc.c func_00178B48
@@ -22,7 +23,7 @@ void func_00178B48(MwsfdPly *ply, int min) {
     }
 }
 
-/* How many bytes of work area Dolby Digital sound needs: the three parts together.
+/* Says how many bytes of work memory Dolby Digital sound needs: the three parts together.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_00178850.gcc.c func_00178CA8

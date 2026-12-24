@@ -31,12 +31,10 @@ extern void *(*sceHTTPLibReallocFunction)(void *, size_t);
 extern void (*sceHTTPLibFreeFunction)(void *);
 
 /* calloc through the replaceable malloc; fails on overflow of n * size. */
-/* The allocator used by xmalloc and friends (NULL = libc), then the user
- * hooks and the caller address saved by the trampolines.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
 /* Gets memory for `n` items of `size` bytes each, filled with zeros, through the function the game gave the web
    library or the C library's own. Out: the memory, or 0 when none is left or the total size is too big to count.
+   The allocator used by xmalloc and friends (NULL = libc), then the user
+ * hooks and the caller address saved by the trampolines.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttp_mem.c xcalloc

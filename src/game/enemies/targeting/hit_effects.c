@@ -1,5 +1,9 @@
 /* BOTH GAMES | game > enemies > targeting > hit_effects.c */
-/* The hit kind selects a handler. All nonzero kinds use the same one. */
+/* Enemies being hit: the function that shows a hit's effect, by the hit's kind. Kind 0 shows nothing; every other kind
+   uses Enemy_ShowHitEffect.
+
+   Games: Both games.
+   Versions: Japanese. */
 #include "enemy_hit.h"
 
 void (*gHitEffects[])(Thing *t, u8 enemyType) = {

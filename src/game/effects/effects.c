@@ -286,9 +286,9 @@ void Effect_SpawnCharacterSplashes(Obj250L *e) {
    Both games. */
 void Effect_ShowFromMask(Obj250L *p) {
     if (D_003AEF6C[0] & (1 << p->unk30)) {
-        p->visible = 1;
+        p->visible = 1; /* drawn */
     } else {
-        p->visible = 0;
+        p->visible = 0; /* not drawn */
     }
 }
 
@@ -377,7 +377,7 @@ void Eff_StepFacingParts(Obj250L *e) {
     if (e->act[0] == 0) {
         e->act[0]++;
         e->kind = 0x33;
-        e->visible = 1;
+        e->visible = 1; /* drawn */
         *(f32 *)&e->unkC0[8] = 1.0f;
         flvecApplyMat33_2((f32 *)e->unkC0, (f32 *)&e->mtxCopy);
         *(f32 *)&e->unkC0[4] = 0.0f;

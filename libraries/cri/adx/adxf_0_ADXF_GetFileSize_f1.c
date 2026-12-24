@@ -10,7 +10,7 @@
 #include "cri/cri_adxf.h"
 #include "cri/cri_cvfs.h"
 
-/* Returns a file's size, as the file system layer gives it.
+/* Gives a file's size in bytes, as the file layer reports it.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_GetFileSize

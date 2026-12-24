@@ -17,8 +17,8 @@ int flush_head();
 void flush_temp();
 void flush_pages();
 
-/* Writes the changed parts of the dictionary back and closes it: 3 when done, -3 when it is not open, -2 when the file
-   cannot be closed.
+/* Writes the changed parts of the dictionary back and closes it. Out: 3 when done, -3 when none is open, -2 when the
+   file would not close.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00240380

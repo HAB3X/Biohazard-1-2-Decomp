@@ -9,7 +9,7 @@ extern volatile int adxm_vsync_waiting;
 
 void adxm_SleepThread(void);
 
-/* Puts the main thread to sleep until ADXPS2_WakeupMainThrd wakes it.
+/* Puts the game's main job to sleep until the next screen refresh wakes it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXPS2_SleepMainThrd

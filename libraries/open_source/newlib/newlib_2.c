@@ -25,11 +25,9 @@ typedef unsigned int u32;
    byte loop's delay slot, the 8-byte loop's slot filled): 2.9 leaves both slots empty and 2.96 puts its nop before
    the branch; none of 248 flag sets per build gives the game's pair. Sony's own 2.95-line compiler built this libc; we do not have it.
    docs/KNOWN_GAPS.md. */
-/* Copies n bytes between areas that may overlap and returns dst.
-   Games: Both games.
-   Versions: Japanese. */
 /* Copies bytes from one place to another, safely even when the two areas overlap (the C library's memmove). In: `dst`,
    `src`, `n`. Out: `dst`.
+   Copies n bytes between areas that may overlap and returns dst.
    Games: Both games.
    Versions: Japanese. */
 // src: DOTR src/sdk/newlib_2.c memmove

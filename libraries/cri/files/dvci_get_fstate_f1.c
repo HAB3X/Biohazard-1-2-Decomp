@@ -32,8 +32,8 @@ extern char D_0021E988[];
 void scePrintf(Char8*, ...);
 void get_fp_from_fname(sceCdlFILE*, s8*, Sint32, Sint32);
 
-/* Finds a file's position and size in the cache (0 and 0 when it is not there). 1 for the name "DVD-ROM", the whole
-   disc.
+/* Looks a file up in the table of disc files. In: `fname`; `fp`, where to put its position and size (both 0 when the
+   table does not have it). Out: 1 for the special name "DVD-ROM", which stands for the whole disc; otherwise 0.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME Z4ZvM.c dvci_get_fstate

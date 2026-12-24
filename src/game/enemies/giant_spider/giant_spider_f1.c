@@ -77,8 +77,8 @@ void GiantSpider_WalkAboutStep(Thing *t) {
     }
 }
 
-/* Action 3, being hurt: sets bit 0x10 of its enemy set's dead byte (meaning not known) and runs the hurt step it is
-   in.
+/* Action 3, being hurt: sets bit 0x10 of its enemy set's dead byte (not known what it is for) and runs the hurt step
+   it is in.
    File 1 only. */
 void GiantSpider_Hurt(Thing *t) {
     gEnemySets[t->set].dead |= 0x10;

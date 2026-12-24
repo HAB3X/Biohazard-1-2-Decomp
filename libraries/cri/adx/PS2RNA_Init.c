@@ -54,8 +54,8 @@ void *memset(void *, int, unsigned int);
 void scePrintf(const char *fmt, ...);
 void *sceSifAllocIopHeap(unsigned int);
 
-/* Starts the library on the first call: the stream joints, the transfer to the IOP and the IOP memory for the sound
-   data. Stops for good when there is no memory.
+/* Starts the sound output part of the library: the part that carries unpacked sound across to the second processor,
+   which plays it. If memory on the second processor cannot be had, it prints a message and halts.
    Games: Both games.
    Versions: Japanese. */
 // src: DECOMPME RKO0v.c PS2RNA_Init
@@ -64,16 +64,21 @@ void PS2RNA_Init() {
 
     *ps2rna_build;         /* keeps the version text in the program */
 
+    /* Everything below runs only for the first caller. */
     if (ps2rna_init_cnt == 0) {
+        /* Step 1. Start the layers underneath: remote pipes, pipe links and message links, and the sound hardware on
+           the second processor. */
         SJRMT_Init();
         SJX_Init();
         DTX_Init();
         PS2RNA_InitIopSnd();
         ps2rna_init_psj();
+        /* Step 2. Clear this side's work memory and line it up on a 64-byte boundary. */
         memset(ps2rna_ee_work, 0, sizeof(ps2rna_ee_work));
         ps2rna_wklen = 0x880;
         ps2rna_eewk = (Sint32) (ps2rna_ee_work + 0x40) & ~0x3F;
 
+        /* Step 3. Get work memory on the second processor. */
         if (ps2rna_iopwk0 == NULL) {
             ps2rna_iopwk0 = sceSifAllocIopHeap(PS2RNA_WORK_SIZE);
 
@@ -87,6 +92,7 @@ void PS2RNA_Init() {
         /* "PS2RNA: sceSifAllocIopHeap(%d) ret=0x%08x\n" */
         scePrintf(PS2RNA_sceSifAllocIopHeap_d_ret_0x_08x, PS2RNA_WORK_SIZE, ps2rna_iopwk0);
         ps2rna_iopwk = (Sint32) (ps2rna_iopwk0 + 0x40) & ~0x3F;
+        /* Step 4. Make the message link the output uses and give it its two functions. */
         ps2rna_dtx = DTX_Create(1, ps2rna_eewk, ps2rna_iopwk, ps2rna_wklen);
 
         if (ps2rna_dtx == NULL) {
@@ -97,6 +103,7 @@ void PS2RNA_Init() {
         DTX_SetRcvCbf(ps2rna_dtx, ps2rna_rcvcbf, NULL);
         DTX_SetSndCbf(ps2rna_dtx, ps2rna_sndcbf, NULL);
 
+        /* Step 5. Get memory on the second processor for the voices (1,024 bytes each). */
         if (ps2rna_psm_wk0 == NULL) {
             ps2rna_psm_max_voice = ps2rna_max_voice;
             ps2rna_psm_wksize = (ps2rna_max_voice * 1024) + 0x40;
@@ -111,6 +118,7 @@ void PS2RNA_Init() {
             scePrintf(PS2RNA_sceSifAllocIopHeap_d_ret_0x_08x, ps2rna_psm_wksize, ps2rna_psm_wk0);
         }
 
+        /* Step 6. Tell the second processor how many voices there are and where their memory is. */
         prm.max_voice = ps2rna_psm_max_voice;
         ps2rna_psm_wk = prm.wk = (Sint32) (ps2rna_psm_wk0 + 0x3F) & ~0x3F;
         prm.wksize = ps2rna_psm_wksize;
@@ -120,7 +128,7 @@ void PS2RNA_Init() {
     ps2rna_init_cnt += 1;
 }
 
-/* Tells the IOP the output mode.
+/* Tells the second processor which sound output mode to use.
    Games: Both games.
    Versions: Japanese. */
 void PS2RNA_RestoreIopSnd(int mode) {

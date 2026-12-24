@@ -124,7 +124,8 @@ void kouho_set_num();
 int sstrtom();
 void trans_roman();
 
-/* True for the characters that are punctuation.
+/* Says whether a character is punctuation: space, "!", ",", ".", ":", ";", "?" and three Japanese marks. Out: 1 when
+   it is.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00245C20
@@ -150,8 +151,9 @@ int is_kuten(int c) {
     }
 }
 
-/* Gives the clause of len characters at pos a first candidate when it has none: the most recently learned word of the
-   clause with the highest priority, or the typed kana when there is no word.
+/* Gives a clause its first candidate, the one shown straight after conversion, if it has none yet. It is the most
+   recently used word among the clause's possible readings. A clause with no dictionary word is shown as typed. In:
+   `pos`, `len`, the clause.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00245CC0
@@ -170,11 +172,13 @@ void first_kouho(int pos, int len) {
     pri = 0;
     h = &hchar[pos];
     if (h->kh == 0) {
+        /* Step 1. No clause data: show the kana as typed. */
         b = h->bs;
         if (b == (BS *)-1) {
 none:
             h->kh = null_kouho(len);
         } else {
+            /* Step 2. Among the possible readings of this length, pick the one whose word ranks highest. */
             while (b != 0) {
                 if (b->len == len) {
                     if (b->pw == 0) {
@@ -193,6 +197,8 @@ none:
             if (best == 0) {
                 goto none;
             }
+            /* Step 3. No word behind it: show as typed. A number is written in the chosen number style; any other word
+               is fetched from the dictionary. */
             pw = best->pw;
             if (pw == 0 || pw->x00 == 0) {
                 goto none;
@@ -204,15 +210,16 @@ none:
             } else if (dic_get1wd(pw->id, pw->x02, pw->x03, (u8 *)wdsbuf) <= 0) {
                 goto none;
             }
+            /* Step 4. Make the candidate from the fetched word. */
             kh = create_kouho((u8 *)wdsbuf, pw, pw->x00, &out, &tl);
             h->kh = kh;
         }
     }
 }
 
-/* Puts the candidate list on the clause at cur_pos, starting at entry idx of its groups (the rest of an earlier
-   group carries over to the next one); from the first group again when idx is past the last. With flag 1 it first
-   makes all the candidates and, outside the function screens, draws them.
+/* Opens the candidate list on the clause the player is working on, at a given candidate. The list is shown a group at
+   a time, as many candidates as fit the window. In: `idx`, which candidate to start on; `flag`, 1 to first collect
+   every candidate and then draw the window.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00245E70
@@ -224,11 +231,14 @@ void init_kouho(int idx, int flag) {
         all_kouho();
     }
     k = hchar[cur_pos].kh;
+    /* Step 1. The window's width: 80 in the function modes, otherwise the window's own width. */
     if (func_mode > 0) {
         kwin_len = 0x50;
     } else {
         kwin_len = kwin_length(cur_pos * 0x1C, cur_pos);
     }
+    /* Step 2. Step through the groups to the one that holds candidate `idx`. Past the last group: start again at the
+       first. */
     n = inc_gun(k);
     while (idx >= n) {
         idx -= n;
@@ -240,6 +250,7 @@ void init_kouho(int idx, int flag) {
             goto done;
         }
     }
+    /* Step 3. Note the group's first candidate, the chosen one's place in the group, and the group's size. */
     top_kh = k;
     gun_nkh = idx;
     gun_num = n;
@@ -250,7 +261,8 @@ done:
 }
 
 /* Frees the candidates of each entry of list l. */
-/* @bug: only the first node of each candidate list is freed (free_khmemlist frees a whole one).
+/* Frees the candidates held by each entry of a work list. In: `l`, the list.
+   @bug: only the first node of each candidate list is freed (free_khmemlist frees a whole one).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246280
@@ -261,7 +273,8 @@ void free_kouholists(KL *l) {
     }
 }
 
-/* Makes the candidate that shows the len typed characters as they are.
+/* Makes the candidate that shows the typed characters as they are, with no dictionary word. In: `len`, how many
+   characters. Out: the candidate, or 0 when memory ran out.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002462D0
@@ -281,9 +294,10 @@ KH *null_kouho(int len) {
     return k;
 }
 
-/* Makes a candidate for the first len characters of a clause from the dictionary word at buf: its offset, learning
-   counter and, from byte 5, its text. Text that does not fit the first node goes on in more nodes. Puts the first
-   node in out and the last in tail; NULL when memory runs out.
+/* Makes a candidate from a word fetched from the dictionary. A candidate record holds only a few bytes of text, so a
+   long word runs on into further records chained to the first. In: `buf`, the fetched word; `pw`, the dictionary word
+   it came from; `len`, how many typed characters it covers; `out`, `tail`, where to put the first and last record.
+   Out: the first record, or 0 when memory ran out.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246320
@@ -296,6 +310,8 @@ KH *create_kouho(u8 *buf, PW *pw, int len, KH **out, KH **tail) {
 
     s = buf + 5;
     n = strlen(s);
+    /* Step 1. The first record: up to 4 bytes of text, the length covered, and the word's place and "recently used"
+       value. */
     if ((k = alloc_khmem()) == 0) {
         return 0;
     }
@@ -310,6 +326,8 @@ KH *create_kouho(u8 *buf, PW *pw, int len, KH **out, KH **tail) {
     k->x0E = *(u16 *)(buf + 2);
     k->next = 0;
     *out = k;
+    /* Step 2. While text is left, chain on another record holding up to 14 bytes. Flag 1 marks a record that runs on;
+       flag 2 marks a run-on record. */
     while (n > 0) {
         if ((k2 = alloc_khmem()) == 0) {
             free_khmemlist(*out);
@@ -328,8 +346,8 @@ KH *create_kouho(u8 *buf, PW *pw, int len, KH **out, KH **tail) {
     return *out;
 }
 
-/* Copies up to n bytes of text without cutting a two-byte character, ends it with a zero byte and returns how many
-   bytes it copied.
+/* Copies up to `n` bytes of text without cutting a two-byte character in half, and ends it with a 0. Out: how many
+   bytes were copied.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246460
@@ -353,7 +371,8 @@ int kstrncpy(u8 *dst, u8 *src, int n) {
     return total - n;
 }
 
-/* Makes a candidate from the len characters typed at pos themselves, written the way mode says (trans_roman).
+/* Makes a candidate from the typed characters themselves, written in a chosen form (hiragana, katakana, half-width and
+   so on; see trans_roman). In: `pos`, `len`, the characters; `mode`, the form.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246520
@@ -370,7 +389,9 @@ KH *raw_kouho(int pos, int len, int mode) {
     return create_kouho(w, 0, len, &out, &tail);
 }
 
-/* Takes the candidate with the highest priority off the lists and returns it; NULL when all are empty.
+/* Takes the best candidate still waiting on any of several lists: the one with the highest ranking at the head of its
+   list. Calling it again and again merges the lists in ranking order. In: `list`, the lists. Out: the candidate, or 0
+   when all are empty.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002466C0
@@ -397,7 +418,8 @@ KH *kh_merge_getone(KL *list) {
     return r;
 }
 
-/* Cuts candidate k off its list and returns the one after it.
+/* Cuts one candidate (with any run-on records) off the front of its list. In: `k`, the candidate. Out: the candidate
+   that came after it.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246A10
@@ -412,7 +434,7 @@ KH *kh_skip(KH *k) {
     return r;
 }
 
-/* Returns the candidate after k, past the nodes k's text goes on in.
+/* Gives the candidate after `k`, stepping over `k`'s run-on records.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246A50
@@ -423,7 +445,7 @@ KH *kh_followed(KH *k) {
     return k->next;
 }
 
-/* Returns the last node of the list k.
+/* Gives the last record of a candidate list, or 0 for an empty list.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246A90
@@ -443,7 +465,7 @@ KH *kh_endof(KH *k) {
     return k;
 }
 
-/* Returns the number of candidates in the list k.
+/* Counts the candidates in a list, a candidate with run-on records counting once.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246AD0
@@ -458,7 +480,7 @@ int kh_count(KH *k) {
     return n;
 }
 
-/* Returns the candidate n places after k.
+/* Gives the candidate `n` places after `k` in a list.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246BB0
@@ -469,8 +491,8 @@ KH *take_kouho(KH *k, int n) {
     return k;
 }
 
-/* Draws the candidate window: the count of those left, then each candidate of the group with its number, the chosen
-   one (gun_nkh) in the selected style; the rest of the window up to kwin_len is blanked.
+/* Builds the display codes for the candidate window: how many candidates are still to come, then each candidate of the
+   current group with its number (1, 2, 3 ...), the chosen one highlighted. The rest of the line is filled with spaces.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246C10

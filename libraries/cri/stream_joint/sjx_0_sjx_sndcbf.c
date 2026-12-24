@@ -32,7 +32,8 @@ typedef struct SjxList {
 
 extern SjxObj sjx_obj[SJX_MAX_OBJ];
 
-/* Fills the list to send with the waiting chunks of all links, up to 128.
+/* Fills in the next message to the second processor: a list of every stretch waiting on every linked line, up to 128,
+   each with the other side's name for the link, its line and its sequence number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjx.c sjx_sndcbf

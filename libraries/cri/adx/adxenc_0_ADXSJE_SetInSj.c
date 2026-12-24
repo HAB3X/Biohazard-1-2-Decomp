@@ -62,7 +62,7 @@ struct AdxEnc {
     short outpan[2];        /* 0x2EA */
 }; /* size 0x2F0 */
 
-/* Sets the stream joint the samples of channel ch come from.
+/* Sets the pipe one channel's plain sound comes from. In: `ch`, 0 or 1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_SetInSj

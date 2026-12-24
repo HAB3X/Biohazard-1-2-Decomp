@@ -6,7 +6,7 @@
 
 extern int adxm_usridle_mode;
 
-/* Whether ADXM_SetupThrdEx made the threads, so that there are user vertical sync and user idle threads.
+/* Says whether the jobs were set up in the fuller form, with the two extra jobs for the game's functions.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_IsSetupThrdEx

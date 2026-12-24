@@ -1,6 +1,8 @@
 /* FILE 1 ONLY | game > player > hurt > action_three_dispatch_f1.c */
-/* Runs a character's action 3 (hurt or knocked about) by its step; at its first frame our own player stops keeping
-   its old walking direction. */
+/* Characters, File 1: the "hurt" action (action 3) and the list of its steps.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -17,14 +19,39 @@
 #include "action_three_dispatch_f1_decls.h"
 
 
-/* Runs a character's action 3 (hurt or knocked about) by its step; at its first frame our own player stops keeping
-   its old walking direction. Unknown steps go back to standing (action 1).
-   File 1 only. */
+/* Runs a character's hurt action (action 3): being hit, knocked down, thrown, getting up.
+
+   When the game runs it: once a frame while the character is in action 3.
+   In: o, the character. Out: nothing.
+
+   The steps (o->act[1]) and the function for each:
+        0 to 8, 0xB to 0xF, 0x40   func_00596850 (the common "is hit" step)
+        9      Actor_StartDead             starts dying
+        0xA    Char_RestoreBaseMotion      back to its usual animation
+        0x10, 0x11  Char_StepGetUp         gets up
+        0x12   Char_StepFallAndKnockDown   falls and is knocked down
+        0x13   Char_StepDoorHit            hit by a door
+        0x14   tick_secondary_three_motion_30C
+        0x15   Actor_StepFall              falls
+        0x41   Char_StepShoved             shoved
+        0x42   Char_StepBlownAway          blown off its feet
+        0x43   Actor_StepHitTurnAway       hit, turning away
+        0x44   Actor_StepHitByOwner
+        0x45, 0x48  Actor_StepHitThenDie, Actor_StepHitThenDieB   hit, then dies
+        0x46, 0x4A  the two "thrown forwards" steps
+        0x47   Char_StepSideDrop           drops to the side
+        0x49   Actor_StepKnockdownByHitter knocked down by its attacker
+        any other number: the character is put back on its feet in the normal action
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Char_RunActionThree(DrawObjFull *o) {
+    /* Every frame: status flags 0x20000 and 0x200 and movement flag 0x4000 (not known yet). */
     o->unkBD0 = 0;
     o->status |= 0x20000;
     o->status |= 0x200;
     o->moveFlags |= 0x4000;
+    /* The first frame: flag 0x200000; the character played on this machine stops keeping its old walking direction. */
     if (o->act[2] == 0) {
         o->flags |= 0x200000;
         if (is_locally_controlled_actor(o) == 1) {
@@ -132,15 +159,16 @@ void Char_RunActionThree(DrawObjFull *o) {
         hurt_three_forwards_to_ballistic(o);
         break;
     default:
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     }
 }

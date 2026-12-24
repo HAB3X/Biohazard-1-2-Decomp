@@ -10,7 +10,8 @@ extern char D_00226190[];
 
 extern void scePrintf(const Char8 *msg, ...);
 
-/* PS2RNA_GetStartSmpl: the PS2 output cannot tell the start sample, so it only prints that. Always 0.
+/* Stands in for a sound-output call (PS2RNA_GetStartSmpl) this console's output does not have: prints that for
+   developers. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 // src: RE4CRI src/lib/adx_rnaa.c ADXRNA_GetStat

@@ -9,8 +9,8 @@
 extern char cvFsSetDefDev_1_illegal_device_name[];
 extern char cvFsSetDefDev_2_unknown_device_name[];
 
-/* Makes an added device the default one; an empty name leaves none. The name is put in capitals in the caller's
-   buffer.
+/* Chooses the usual device: the one used for paths that name none. In: `devname`, an added device's name (turned to
+   capitals in place); an empty name leaves no usual device. An unknown name is reported as an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsSetDefDev

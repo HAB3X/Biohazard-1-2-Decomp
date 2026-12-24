@@ -7,6 +7,7 @@
    The helpers the step calls are static: the compiler then knows which registers they leave alone, and the
    original's calls rely on that. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
 #include "engine_maths_decls.h"
@@ -547,7 +548,7 @@ void CharSelect_Draw(NetSelectWork *s) {
     e->v0 = s->blink;
     NetSelect_DrawPictures(s, e, 1);
     NetSelect_DrawPictures(s, &s->elem[57], 1);
-    flSetRenderState(0x6C, 0);
+    flSetRenderState(RS_ZWRITE, 0);
     if (s->sel != 2) {
         if (s->cursor == 8) {
         } else if (s->costumes[s->cursor] > 1) { /* match: written > 1; >= 2 keeps the test's result in v1 */

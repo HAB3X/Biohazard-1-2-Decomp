@@ -8,7 +8,8 @@
 
 extern int adxps2_server_busy;
 
-/* As ADXPS2_ExecServerEx, with the test for a running pass inside the critical section.
+/* Runs the sound round and the file round once, unless they are already running; the check is made with the
+   library's lock held, so two jobs cannot both start.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXPS2_ExecServerLocked

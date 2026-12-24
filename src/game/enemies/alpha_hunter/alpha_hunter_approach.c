@@ -116,10 +116,10 @@ void AlphaHunter_AppearAfterDelay(Thing *t) {
             t->unkC2B = 0;
             Enemy_SendChangedMessage(t, 0x32);
         }
-        Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         frames = t->timer1 - 1;
         t->timer1 = frames;
         if ((s16)frames <= 0) {

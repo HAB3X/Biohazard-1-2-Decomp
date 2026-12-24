@@ -14,7 +14,7 @@ extern char adxf_ldptnw_work[8528];
 
 #define ADXF_LDPTNW_TMPBUF ((void *)((int)&adxf_ldptnw_work[144] & ~0x3F))
 
-/* Starts loading a partition's file list from a file inside another partition, and does not wait for it.
+/* Starts loading the table of contents of an archive that is itself a file inside another archive, without waiting.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_LoadPartitionFromAfsNw

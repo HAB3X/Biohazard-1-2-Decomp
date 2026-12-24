@@ -10,7 +10,9 @@ float cosf(float arg);
 #define PI 3.14159265f
 #define PI_2 (PI * 2)
 
-/* Works out the two prediction coefficients, as 4.12 fixed point, from the high-pass frequency and the sample rate.
+/* Works out the two constants of the ADX unpacking formula from the frequency setting in the sound's header and its
+   sampling rate. ADX stores each sound value as its difference from a guess based on the two values before; these
+   constants are the guess's weights. The results are whole numbers scaled by 4,096.
    Games: Both games.
    Versions: Japanese. */
 // src: DECOMPME 80FgB.c ADX_GetCoefficient

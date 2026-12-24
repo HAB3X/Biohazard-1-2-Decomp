@@ -8,6 +8,7 @@
    Games: Both games.
    Versions: Japanese (File 1's European disc has no online play, so it will not have this file). */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "ctrl.h"
 #include "ctrl_bits.h"
 #include "netwk_yn.h"
@@ -79,9 +80,9 @@ s32 run_settings_screens(void) {
         /* Fetch the saved proxy settings (a proxy is a go-between computer some connections must use). */
         yn_proxy_wk_load();
         /* The caller chose how to begin (set_yn_font's value). 0: show the list for the player to pick from, with
-           the fog colour set to black. Anything else: try the settings used last time first. */
+           the background colour set to black. Anything else: try the settings used last time first. */
         if (gNetSettingsStartMode == 0) {
-            flSetRenderState(0x14, 0xFF000000);     /* drawing setting 0x14 is the fog colour (lights.c) */
+            flSetRenderState(RS_BG_COLOR, 0xFF000000);     /* the background colour: black */
             gNetSettingsStep = NETSET_STEP_READ_LIST;
         } else {
             gNetSettingsStep = NETSET_STEP_OFFER_STORED;

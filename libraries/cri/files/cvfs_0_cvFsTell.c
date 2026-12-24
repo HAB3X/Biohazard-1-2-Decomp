@@ -8,7 +8,7 @@
 extern char cvFsTell_1_handle_error[];
 extern char cvFsTell_2_vtbl_error[];
 
-/* A file's read position; 0 on an error.
+/* Gives an open file's read position, or 0 on an error (reported).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsTell

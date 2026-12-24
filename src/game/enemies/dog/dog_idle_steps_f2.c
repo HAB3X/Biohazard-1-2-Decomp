@@ -22,13 +22,13 @@ void Dog_IdleWaitStepF2(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if (t->kind == 0x41) {
             Dog_ChangeMotion(t, 2, 0.0f);
         } else {
             Dog_ChangeMotion(t, (t->act[3] & 1) + 2, 0.0f);
         }
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
@@ -56,9 +56,9 @@ void Dog_SearchIdleStepF2(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Dog_ChangeMotion(t, t->act[3], 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
@@ -72,7 +72,7 @@ void Dog_SearchIdleStepF2(Thing *t) {
         }
         break;
     case 10:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Dog_ChangeMotion(t, 0xE, 0.0f);
         break;
     case 11:

@@ -1,6 +1,8 @@
 /* BOTH GAMES | game > enemies > dog > dog_update_head_track.c */
-/* Aims the dog's upper body straight ahead (0), toward its target (1), or 34 degrees left/right (2/3), sets the
-   interpolation frame count when switching, and steps the neck and head bones. */
+/* The dog: turning its head and neck to look at something.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -15,9 +17,17 @@
 #include "vu0.h"
 
 
-/* Aims the dog's upper body straight ahead (0), toward its target (1), or 34 degrees left/right (2/3), sets the
-   interpolation frame count when switching, and steps the neck and head bones.
-   Both games. */
+/* Aims the dog's head and neck for this frame.
+
+   What the player sees: the dog looks straight ahead, at its target, or to one side, turning its head smoothly.
+   When the game runs it: once a frame from the dog's steps.
+   In: e, the dog; a, where to look: 0 straight ahead, 1 at the target, 2 and 3 about 34 degrees to one side or the
+   other. Out: nothing. A target more than an eighth of a turn off straight ahead is not looked at: the head goes
+   straight. When the kind of look changes, the time for the head to get there is set from how far it has to turn (the
+   bigger of the up-down and sideways angles; half as many frames when the game runs at 30 frames a second).
+
+   Games: Both games.
+   Versions: Japanese. */
 void Dog_UpdateHeadTrack(Thing *e, s32 a) {
     DogHeadTrackView *t = (DogHeadTrackView *)e;
     s16 ang[4] = { 0 };
@@ -55,6 +65,8 @@ void Dog_UpdateHeadTrack(Thing *e, s32 a) {
         }
         break;
     case 1:
+        /* The angles to the target: up or down, and sideways from the way the dog faces. A dog that is tilted looks
+           level. */
         if (t->e.rot[0] == 0) {
             Geom_PitchAndHeadingTo(ang, t->e.pos, target->pos);
         } else {
@@ -66,7 +78,7 @@ void Dog_UpdateHeadTrack(Thing *e, s32 a) {
         ang[1] = ang[1] - t->e.rot[1];
         ang[2] = 0;
         if (t->prevTargetSlot != t->targetSlot) {
-            Dog_StraightenUpperBody((Thing *)t);
+            Dog_StraightenUpperBody((Thing *)t); /* a new target: straighten up first */
         }
         if (t->trackActive != 1) {
             if (flAbs(ang[0]) > flAbs(ang[1])) {

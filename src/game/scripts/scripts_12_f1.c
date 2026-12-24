@@ -325,7 +325,7 @@ s32 script_op_if_any_player_out_of_game(s32 *args) {
 
 /* Scr_IfPlayerCountInRoom: room script command if player count in room.
    Op 0x153 checks the number of characters in room args[0]. For args[1] above 6, subtract
-   6 and count those out of the game. 5 means any, 6 means everyone. Room -1 tests the
+   6 and count those out of the game. 5 is "any", 6 is "everyone". Room -1 tests the
    total number of characters directly.
    File 1 only. */
 s32 Scr_IfPlayerCountInRoom(u32 *args) {
@@ -503,7 +503,7 @@ void func_006D1360(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Enemy_StartMotionForSet(t, t->act[1] == 0 ? 0x19 : 0x1A, 0, 0.0f, 10.0f);
         }
         break;
@@ -555,14 +555,14 @@ void Scr_MotionStepSpawningFloorEffects(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Enemy_StartMotionForSet(t, 0x17, 0, 0.0f, 10.0f);
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (!(t->layers[0].frame < 110.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->unkD6D[0] = 1;
             flmatInit(&m);
             bone = FIELD(t->model, f32 *, 0x8C4);
@@ -646,7 +646,7 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
         return;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Enemy_StartMotionForSet(t, 0x11, 0, 0.0f, 10.0f);
             fwd.x = 0.0f;
             fwd.z = 15.0f;
@@ -661,18 +661,18 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
         }
         return;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (!(t->layers[0].frame < 36.0f)) {
-            t->act[2]++;
-            t->noHitTimer = 0xFF;
+            t->act[2]++; /* on to the next piece */
+            t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
             t->castsShadow = 0;
         }
         break;
     case 3:
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         t->moveFlags = 1;
-        t->noHitTimer = 0xFF;
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         t->pos[1] += v->vel[1];
         v->vel[1] += v->accel[1];
         t->pos[0] += v->vel[0];
@@ -680,14 +680,14 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
         t->pos[2] += v->vel[2];
         v->vel[2] += v->accel[2];
         if (v->vel[1] < 0.0f) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         break;
     case 4:
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         t->moveFlags = 1;
-        t->noHitTimer = 0xFF;
-        t->act[2]++;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+        t->act[2]++; /* on to the next piece */
         D_0023C020 = ((RouteGoalView *)t)->goal.x - t->pos[0];
         D_0023C01C = ((RouteGoalView *)t)->goal.z - t->pos[2];
         D_0023C018 = Math_SafeSqrt(D_0023C020 * D_0023C020 + D_0023C01C * D_0023C01C);
@@ -695,11 +695,11 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
         t->timer0 = t->timer0 / gFrameStep;
         break;
     case 5:
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         t->moveFlags = 1;
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         if (--t->timer0 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->castsShadow = 1;
             Enemy_PlayVariedSoundAtFrame(t->layers[0].frame, t, 0x33, 1, 1.0f);
             if (t->act[3] < 2) {
@@ -711,16 +711,16 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
         }
         break;
     case 6:
-        t->noFloor = 1;
+        t->noFloor = 1; /* it is not put on the floor */
         t->moveFlags = 1;
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         t->pos[1] += v->vel[1];
         v->vel[1] += v->accel[1];
         if (t->pos[1] < t->floorY) {
             if (--t->timer1 <= 0) {
                 t->act[2] = 8;
             } else {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
             }
             t->pos[1] = t->floorY;
             Enemy_StartMotionForSet(t, 0x12, 0, 0.0f, 10.0f);
@@ -731,7 +731,7 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
         }
         break;
     case 7:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (!(t->layers[0].frame < 30.0f)) {
             t->act[2] = 2;
             t->act[3] = 0;
@@ -787,9 +787,9 @@ void func_006D0150(Thing *t) {
     t->targetIndex = D_0023C028->kind;
     t->unkD45 = 0;
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
-    t->visible = 1;
+    t->visible = 1; /* drawn */
     t->castsShadow = 0;
-    t->enemyFlags |= 0x201;
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     Enemy_StartMotionForSet(t, 0, 0, 0.0f, 0.0f);
     t->moveScale = 1.0f;
     t->unkC80 = 0;

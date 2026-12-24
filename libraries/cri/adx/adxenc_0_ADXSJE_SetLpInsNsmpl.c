@@ -62,7 +62,7 @@ struct AdxEnc {
     short outpan[2];        /* 0x2EA */
 }; /* size 0x2F0 */
 
-/* Sets how many silent samples go before the sound, so that the loop starts on a whole block.
+/* Sets how many silent sound values go in front of the sound, so the loop starts on a block boundary.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_SetLpInsNsmpl

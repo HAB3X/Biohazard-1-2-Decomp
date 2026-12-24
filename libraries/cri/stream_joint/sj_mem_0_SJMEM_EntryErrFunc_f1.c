@@ -23,7 +23,7 @@ typedef struct {
 
 typedef SJMEM_OBJ* SJMEM;
 
-/* Sets the function the memory stream joint calls on an error.
+/* Sets the function a fixed-memory pipe calls on an error, and a value handed to it.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_EntryErrFunc

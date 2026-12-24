@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > player > char_step_door_align_f2.c */
-/* Walks to the door spot, then eases the character onto it, facing it, before going on to the next state. */
+/* Characters, File 2: getting exactly into place before a step that needs it.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "script.h"
@@ -16,26 +19,40 @@
 #include "char_action_steps.h"
 #include "char_step_door_align_f2_decls.h"
 
-/* Walks to the door spot, then eases the character onto it, facing it, before going on to the next state.
-   File 2 starts the motions with a blend of -16 or -8, has no 0x64 case, and turns round for 0x5D only at the end,
-   starting motion 0x205F.
-   File 2 only. */
+/* A character walks to a set spot, lines itself up there, and goes on to step 0x34 of the normal action.
+
+   What the player sees: the character steps up to the spot and settles onto it, facing the right way.
+   When the game runs it: once a frame in steps 0x33 and 0x5D (and others that share it).
+   In: o, the character. standPos and standHeading are the spot. Out: nothing.
+
+   The pieces, by the number in act[2]:
+        0   note the spot; step 0x33 skips the walk
+        1   start the lining-up animation (0x205B for step 0x33, 0x205C for step 0x5D)
+        2   step 0x33: ease onto the spot and heading over 20 frames of game time while the animation plays; the
+            others just play the animation
+        3   step 0x5D turns half round and starts animation 0x205F; then all go to action 1, step 0x34
+        any other number: keep walking to the spot; then piece 1
+
+   Games: File 2 only.
+   Versions: Japanese. File 1's copy blends differently, has a case for step 0x64, and turns round at piece 1. */
 void Char_StepDoorAlignF2(DrawObjFull *o) {
     AlignFramesView *v = (AlignFramesView *)o;
     f32 n;
     s32 frames;
 
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled */
     o->moveFlags |= 0xF;
     o->unk31[1] = 0xFF;
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x1A;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->motionSpeed = 1.0f;
+        o->motionKind = 0x1A; /* what others see it doing: number 0x1A (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->moveStart[0] = o->standPos[0];
         o->moveStart[2] = o->standPos[2];
         o->moveStart[1] = o->pos[1];
@@ -54,8 +71,9 @@ void Char_StepDoorAlignF2(DrawObjFull *o) {
         }
         break;
     case 1:
-        o->act[2]++;
-        o->motionSpeed = 1.0f;
+        o->act[2]++; /* on to the next piece */
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         switch (o->act[1]) {
         case 0x33:
@@ -87,12 +105,12 @@ void Char_StepDoorAlignF2(DrawObjFull *o) {
                 }
             }
             if (Actor_AdvanceMotionTracks(o, 1.0f)) {
-                o->act[2]++;
+                o->act[2]++; /* on to the next piece */
             }
             break;
         default:
             if (Actor_AdvanceMotionTracks(o, o->motionSpeed)) {
-                o->act[2]++;
+                o->act[2]++; /* on to the next piece */
             }
         }
         break;
@@ -101,6 +119,7 @@ void Char_StepDoorAlignF2(DrawObjFull *o) {
         switch (o->act[1]) {
         case 0x5D:
             o->unk92 += -0x8000;
+            /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
             or_primary_motion_track_flags_82(o);
             Char_StartMotion(o, 0x205F, 0.0f, 0.0f);
             break;
@@ -109,7 +128,7 @@ void Char_StepDoorAlignF2(DrawObjFull *o) {
         o->act[1] = 0x34;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         break;
     }
 }

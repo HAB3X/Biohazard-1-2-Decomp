@@ -44,18 +44,20 @@ void Char_StepScriptedMotion(DrawObjFull *o) {
     s32 pending;
     ScriptedView *v = (ScriptedView *)o;
 
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, flag 0x10 (not known yet) */
     o->moveFlags |= 0x17;
     switch (v->step) {
     case 0:
         v->step++;
-        o->motionKind = 0x14;
-        o->motionSpeed = 1.0f;
+        o->motionKind = 0x14; /* what others see it doing: number 0x14 (not named yet) */
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->motions[0] = o->unkB40 == 1 ? D_0048D990 : D_004B9AF0;
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
         Motion_StartWithLayout(v->blend * Char_BlendTimeFactor(o), o, v->mode);
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 1:
         advance_motion_with_temp_track_ids(Char_MotionSpeedFactor(o), o);

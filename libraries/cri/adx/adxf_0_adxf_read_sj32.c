@@ -30,17 +30,20 @@ struct AdxfHandle {
     int stm_nsct;
 };
 
-/* Starts reading nsct sectors, or as many as the file still has, into sj. Returns how many.
+/* Starts the disc reader of an open file reading into a pipe. In: `adxf`, the file; `nsct`, how many blocks; `sj`,
+   the pipe. Out: how many blocks will come: the number asked for, or what the file has left.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c adxf_read_sj32
 int adxf_read_sj32(AdxfHandle *adxf, int nsct, SfdSj *sj) {
     int remaining;
     int count;
+    /* Step 1. Stop the reader if it is busy. */
     if (ADXSTM_GetStat(adxf->stm) != 1) {
         ADXSTM_Stop(adxf->stm);
     }
     ADXCRS_Lock();
+    /* Step 2. Cut the request down to what is left of the file. Nothing left: the read counts as finished at once. */
     remaining = adxf->fsize_sct - adxf->ofst;
     adxf->rdsct = 0;
     if (nsct < remaining) {
@@ -52,6 +55,8 @@ int adxf_read_sj32(AdxfHandle *adxf, int nsct, SfdSj *sj) {
         adxf->stat = 3;
         count = 0;
     } else {
+        /* Step 3. Set the reader up (no end-of-file trigger, this pipe, the request size), move it to the file's
+           position, and start it. */
         ADXSTM_SetEos(adxf->stm, -1);
         ADXSTM_SetSj(adxf->stm, sj);
         ADXSTM_SetReqRdSize(adxf->stm, adxf->rqrdsct);

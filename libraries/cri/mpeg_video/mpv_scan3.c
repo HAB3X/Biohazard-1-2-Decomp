@@ -22,8 +22,8 @@ void mpv_InitHw(MpvPool *pool);
 void mpvlib_InitWork(int nhn, char *work);
 int mpvlib_ChkFatal(void);
 
-/* Starts the library for up to count handles in work; hangs on a failed self-check, except for the one that gives
-   0xFF03FF05.
+/* Starts the picture decoder library. In: `count`, how many decoders; `work`, their memory. Out: 0; a failed
+   self-check halts the program, apart from the one that gives error 0xFF03FF05, which is returned.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPV_Init
@@ -32,6 +32,7 @@ int MPV_Init(int count, void *work) {
     MpvPool *pool;
 
     mpv_version_ptr = cri_mpv_version;
+    /* Step 1. Self-check. */
     result = mpvlib_ChkFatal();
     if (result != 0) {
         if (result != 0xFF03FF05) {
@@ -40,6 +41,8 @@ int MPV_Init(int count, void *work) {
         }
         return result;
     }
+    /* Step 2. Lay out the work memory, clear the error record, build the "keep in range" table, mark all decoders
+       free, and start the header reader. */
     mpvlib_ChkCacheMode();
     mpvlib_InitWork(count, (char *)MPVLIB_ConvOix((int)work));
     pool = mpv_lib.pool;
@@ -51,7 +54,7 @@ int MPV_Init(int count, void *work) {
     return 0;
 }
 
-/* Points a handle at the buffers all handles share.
+/* Points a picture decoder at the work areas all decoders share, and at the "keep in range" table.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpv_BindHnBuffers
@@ -65,8 +68,8 @@ void mpv_BindHnBuffers(MpvHn *hn) {
     hn->clampC = mpv_clamp;
 }
 
-/* Sets condition no of a handle, or without a handle the default and that of every handle in use. The callback
-   condition gets an empty function instead of 0.
+/* Sets one of a picture decoder's numbered settings. With no decoder given, the library's default and every decoder in
+   use are changed. Out: 0, or error 0xFF030202 for a record that is not a valid decoder.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPV_SetCond

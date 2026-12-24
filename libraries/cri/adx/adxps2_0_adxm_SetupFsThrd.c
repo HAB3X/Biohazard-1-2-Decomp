@@ -20,8 +20,8 @@ extern int adxm_main_init_prio;
 
 void adxm_usrvsync_proc(void *arg);
 
-/* Creates the user vertical sync thread with a 0x1000-byte stack, starts it and gives it its own priority. (DW4's
-   adxm_SetupFsThrd has the same code for the file system thread.)
+/* Makes and starts the job that runs the game's own screen-refresh functions, with 4,096 bytes of memory of its own,
+   and gives it its priority.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_SetupFsThrd

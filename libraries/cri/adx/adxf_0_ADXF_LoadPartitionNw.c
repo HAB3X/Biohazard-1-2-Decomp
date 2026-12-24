@@ -11,8 +11,8 @@
 
 extern char adxf_ldptnw_work[8528];
 
-/* Loads an archive's file list. Starts the load and does not wait; the shared scratch buffer holds the list while it
-   loads.
+/* Starts loading an AFS archive's table of contents and returns at once; ADXF_GetPtStat says when it is in. The
+   library's shared work memory holds the pieces as they arrive.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_LoadPartitionNw

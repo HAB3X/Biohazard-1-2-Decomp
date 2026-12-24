@@ -170,7 +170,7 @@ void Dog_LieDownAndTwitch(Thing *t) {
             t->act[2] = 3;
             Dog_ChangeMotion(t, 0x27, 0.0f);
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 2:
         if (--t->timer3 < 0) {
@@ -180,7 +180,7 @@ void Dog_LieDownAndTwitch(Thing *t) {
         if (gEnemySetTimer[t->set] == 0xFF) {
             Dog_StartAction(t, 4, 2);
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 3:
     case 4:

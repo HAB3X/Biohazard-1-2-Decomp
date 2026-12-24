@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "sdk/libkernl/eekernel.h"
 
-/* Wakes a thread when it is waiting.
+/* Wakes a job, if it is asleep.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_WakeupThread

@@ -22,34 +22,34 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Crow_RunMoveAction` | Action 1 of the crow, moving: looks for targets, then runs the step from the table |
-| `Crow_MoveStep0` | Action 1, step 0: stands in motion 0 until its timer runs out and then moves on to another step |
-| `Crow_MoveStep1` | Action 1, step 1: as step 0, but plays motion 1 once instead of waiting for a timer |
-| `Crow_MoveStep2` | Action 1, step 2: as step 1, with motion 2 |
-| `Crow_MoveStep6` | Action 1, step 6: as step 0, with motion 6 |
+| `Crow_RunMoveAction` | Action 1, moving about: works out how well the crow knows each player, then runs the step |
+| `Crow_MoveStep0` | Action 1, step 0: the crow stands and fidgets (motion 0) |
+| `Crow_MoveStep1` | Action 1, step 1: the same as Crow_MoveStep0 above, with motion 1, and without the first wait: it picks its next step as soon as the motion has played once |
+| `Crow_MoveStep2` | Action 1, step 2: the same as Crow_MoveStep1 above, with motion 2 |
+| `Crow_MoveStep6` | Action 1, step 6: the same as Crow_MoveStep0 above, with motion 6 |
 | `Crow_TakeOffStep` | Action 1, step 7: the crow takes off |
-| `Crow_ChaseFlyStep` | Action 1, step 8: flies after its target (or the last spot where it saw one), banking around walls and holding its height until its step timer runs out and it ... |
-| `Crow_ClimbAwayStep` | Action 1, step 10: climbs away, nose up, until it is 1500 units above its floor value, then goes to action 5, step 3 (hidden) |
-| `Crow_GlideToSentPose` | Action 1, step 13: glides over 20 frames to the pose another machine sent, then takes its position, heading, action and timers |
-| `Crow_Attack` | Action 2, attacking: runs the step from the table |
-| `Crow_DivePeckStep` | Action 2, step 0: climbs, dives at the target's upper body to peck on contact, levels out, and returns to chasing in action 1, step 8 |
-| `Crow_DiveLatchStep` | Action 2, step 1: climbs, dives at the target to latch on in action 2, step 2 when grabAnswer confirms contact, or pulls out and returns to chasing in action ... |
-| `Crow_TargetContactActor` | Takes the player or NPC that the crow's contact record names as its target; returns 0 when there is none |
-| `Crow_RunHurtAction` | Action 3, hurt: raises the hurt flag of its set and runs the step from the table |
-| `Crow_TakeOffAfterHitStep` | Action 3, step 0: plays motion 0x10, then takes to the air (action 1, step 8) with motion 7 from frame 20 |
-| `Crow_HurtAndTakeOffStep` | Action 3, steps 1 and 2: plays motions 0x18, 0x14 and 0x16 one after another, then takes to the air like step 0 |
-| `Crow_Down` | Action 4, down: marks the crow as down and out of reach and runs the step from the table |
-| `Crow_LieStep` | Action 4: lies in motion 0x15, which loops; phase 5 starts it again |
-| `Crow_Waiting` | Action 5, away: runs the step from the table |
-| `Crow_CircleStep` | Action 5, steps 0 and 1: hidden until its set starts, then flies in circles with motion 7, turning at the rate its parameters give |
-| `Crow_HideStep` | Action 5, step 3: hides the crow, takes it out of play and marks its set |
-| `Crow_ChooseAction` | Chooses what to do about its target: keeps flying (action 1, step 8) when the target is in a state it ignores, is in action 5 or is not noticed within 800 ... |
-| `Crow_ReadStepForMatch` | Reads the phase of a moving crow with a target and drops it; it does nothing |
-| `Crow_StartStepTimers` | Sets the timers that a step starts with: in action 1 a random time at step 0 and 2 to 10 seconds at step 8 |
-| `Crow_StartHurt` | Starts action 3 for a hit of strength 0 to 2: steps 0 to 2 on the ground, steps 3 to 5 in the air |
-| `Crow_StartStrongHurt` | Starts action 3 at step 6 on the ground or step 7 in the air |
-| `Crow_ShowModelParts` | Shows one of the first two model parts and hides the other, by the motion and, for three motions, the frame |
-| `Crow_MoveByMotionStep` | Moves the crow by what its motion moves it this frame, turned by its heading and scaled |
+| `Crow_ChaseFlyStep` | Action 1, step 8: the crow flies after its target |
+| `Crow_ClimbAwayStep` | Action 1, step 10: the crow climbs away and is gone |
+| `Crow_GlideToSentPose` | Action 1, step 13: the crow glides to the place another player's machine sent for it |
+| `Crow_Attack` | Action 2, attacking: runs the step, picked from a list by act[1] |
+| `Crow_DivePeckStep` | Action 2, step 0: the crow dives and pecks |
+| `Crow_DiveLatchStep` | Action 2, step 1: the crow dives and lands on its target |
+| `Crow_TargetContactActor` | Makes the person the crow has just touched its target |
+| `Crow_RunHurtAction` | Action 3, hurt: marks the crow's record as "being hurt" (bit 0x10) and runs the step, picked from a list by act[1] |
+| `Crow_TakeOffAfterHitStep` | Action 3, step 0: a hit crow flaps up and away |
+| `Crow_HurtAndTakeOffStep` | Action 3, steps 1 and 2: a harder hit |
+| `Crow_Down` | Action 4, down: the crow is dead |
+| `Crow_LieStep` | Action 4: the dead crow lies still (motion 0x15, which repeats) |
+| `Crow_Waiting` | Action 5, away: runs the step, picked from a list by act[1] |
+| `Crow_CircleStep` | Action 5, steps 0 and 1: a crow waiting out of sight, then circling in the air |
+| `Crow_HideStep` | Action 5, step 3: the crow is hidden and out of play |
+| `Crow_ChooseAction` | Chooses what a flying crow does about its target |
+| `Crow_ReadStepForMatch` | Looks at how far through its step a moving crow with a target is, and does nothing with the answer |
+| `Crow_StartStepTimers` | Sets the timers of the step the crow is starting |
+| `Crow_StartHurt` | Puts the crow in the "hurt" action for a hit it survives |
+| `Crow_StartStrongHurt` | Puts the crow in the "hurt" action at its last two steps: step 6 on the ground, step 7 in the air |
+| `Crow_ShowModelParts` | Chooses which of the crow's two body models is drawn |
+| `Crow_MoveByMotionStep` | Moves the crow by what its motion asks this frame |
 
 ### [crow_attack_and_choose_f2.c](crow_attack_and_choose_f2.c)
 

@@ -1,5 +1,9 @@
 /* FILE 1 ONLY | game > enemies > leechman > room_points_f1.c */
-/* Spawn points in The Hive. The room number selects a count and the start of an XYZ list. */
+/* The points in each room of "The Hive" where a Leech Man comes out and leaves: three numbers a point (left-right,
+   up-down, front-back). The tables at the end give, for each room, how many points it has and where its list starts.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "common.h"
 
 Vec3 D_006FBDE8[] = { { 5870.0f, 0.0f, 3080.0f } };

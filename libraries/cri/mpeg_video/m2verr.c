@@ -14,12 +14,18 @@ int m2verr_SetCodeSub(M2vErrInf *inf, int code);
 extern M2vErrInf m2verrinf;
 
 
+/* Clears the movie header reader's shared error record, the one used when an error has no reader to belong to.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2verr.c M2VERR_Init
 void M2VERR_Init(void) {
     M2VERR_InitErrInf(&m2verrinf);
 }
 
 
+/* Empties an error record: no error function, no error number.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2verr.c M2VERR_InitErrInf
 void M2VERR_InitErrInf(M2vErrInf *inf) {
     inf->func = 0;
@@ -32,6 +38,11 @@ void M2VERR_InitErrInf(M2vErrInf *inf) {
 
 // src: DW4 src/cri/m2verr.c M2V_SetErrFunc
 void M2V_SetErrFunc(M2vObj *hn, int (*func)(void *obj), void *obj) __asm__("m2v_SetErrFunc");
+
+/* Sets the function a movie header reader calls when it meets an error, and a value handed to it. A record that is not
+   a valid reader is itself an error (0xFF030203).
+   Games: Both games.
+   Versions: Japanese. */
 void M2V_SetErrFunc(M2vObj *hn, int (*func)(void *obj), void *obj) {
     M2vErrInf *inf;
 
@@ -47,6 +58,11 @@ void M2V_SetErrFunc(M2vObj *hn, int (*func)(void *obj), void *obj) {
 
 // src: DW4 src/cri/m2verr.c M2V_GetErrInf
 void M2V_GetErrInf(M2vObj *hn, M2vErrInf *inf) __asm__("m2v_GetErrInf");
+
+/* Copies out a movie header reader's error record. A record that is not a valid reader is itself an error
+   (0xFF030204).
+   Games: Both games.
+   Versions: Japanese. */
 void M2V_GetErrInf(M2vObj *hn, M2vErrInf *inf) {
     if (M2VLIB_CheckHn(hn) != 0) {
         M2VERR_SetCode(0, 0xFF030204);
@@ -56,6 +72,10 @@ void M2V_GetErrInf(M2vObj *hn, M2vErrInf *inf) {
 }
 
 
+/* Records an error number for a movie header reader, or in the shared record when no reader is given, and calls the
+   error function. Out: the number.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2verr.c M2VERR_SetCode
 int M2VERR_SetCode(M2vObj *hn, int code) {
     if (hn == 0) {
@@ -67,6 +87,10 @@ int M2VERR_SetCode(M2vObj *hn, int code) {
 }
 
 
+/* Stores an error number in an error record and, when it is not 0, calls the record's error function. Out: the
+   function's result, or 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/m2verr.c m2verr_SetCodeSub
 int m2verr_SetCodeSub(M2vErrInf *inf, int code) {
     inf->code = code;

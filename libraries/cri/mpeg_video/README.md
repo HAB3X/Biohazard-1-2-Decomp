@@ -60,7 +60,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [mpvapi_0_MPV_GetVbvBufSiz.c](mpvapi_0_MPV_GetVbvBufSiz.c) | Both games | `MPV_GetVbvBufSiz` |
 | [mpvapi_0_MPV_SkipFrm.c](mpvapi_0_MPV_SkipFrm.c) | Both games | `MPV_SkipFrm` |
 | [mpvapi_0_MPV_SkipFrmSj.c](mpvapi_0_MPV_SkipFrmSj.c) | Both games | `m2v_SkipFrm` |
-| [mpvapi_0_mpv_CallErrFn_f1.c](mpvapi_0_mpv_CallErrFn_f1.c) | File 1 only |  |
+| [mpvapi_0_mpv_CallErrFn_f1.c](mpvapi_0_mpv_CallErrFn_f1.c) | File 1 only | `mpv_CallErrFn` |
 | [mpvapi_0_mpv_InitLibErr_f1.c](mpvapi_0_mpv_InitLibErr_f1.c) | File 1 only | `mpv_InitLibErr` |
 | [mpvapi_0_mpv_ReportError.c](mpvapi_0_mpv_ReportError.c) | Both games | `MPVERR_SetCode` |
 | [mpvhdr.c](mpvhdr.c) | Both games | `mpvhdec_GetCurDelim`, `MPV_DecodePicAtr`, `MPVHDEC_GoNextDelim`, `MPV_GoNextDelimSj`, `MPV_MoveChunk` |

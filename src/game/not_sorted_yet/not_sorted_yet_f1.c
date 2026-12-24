@@ -1890,7 +1890,7 @@ extern u16 gOptionsRoom[];
 void EnemySet_ApplyToEnemy(Thing *t, EnemySet *rec) {
     if (t != NULL) {
         if (rec->room == gOptionsRoom[0]) {
-            t->visible = 0;
+            t->visible = 0; /* not drawn */
             t->hp = rec->hp;
             t->posture = rec->posture;
             memset(&t->act[0], 0, 4);

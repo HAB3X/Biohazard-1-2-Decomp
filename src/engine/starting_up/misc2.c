@@ -1,5 +1,6 @@
 /* BOTH GAMES | engine > starting up > misc2.c */
 /* Opening and closing the frame's drawing and other small engine steps. */
+#include "capcom/render_state.h"
 #include "system.h"
 #include "options.h"
 #include "engine_pictures_and_textures_decls.h"
@@ -73,7 +74,7 @@ void flSetRenderState(s32 cmd, u32 arg) {
 void set_blend_mode(s32 a, s32 b) {
     gOptions.unk40[0] = a;
     gOptions.unk40[1] = b;
-    flSetRenderState(0x5E, D_002167F0[a] | D_00216820[b]);
+    flSetRenderState(RS_BLEND, D_002167F0[a] | D_00216820[b]);
 }
 
 /* Decodes the next movie picture through whichever movie player is active.

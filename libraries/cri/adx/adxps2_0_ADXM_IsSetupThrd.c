@@ -8,7 +8,7 @@
 
 extern int adxm_setup_count;
 
-/* Whether the CRI threads have been set up.
+/* Says whether the library's own background jobs have been set up.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXM_IsSetupThrd

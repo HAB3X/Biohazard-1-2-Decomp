@@ -12,7 +12,7 @@ extern char D_0021C9A8[];
 void ADXPS2_StartAux(void) __asm__("ADXPS2_BeginDolbyDigital");
 void ADXPS2_StopAux(void) __asm__("ADXPS2_EndDolbyDigital");
 
-/* Sets up the voices of the sound processor for nste stereo and nmono mono players.
+/* Sets up the second processor's sound channels for a number of stereo and mono players. In: `nste`, `nmono`.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXPS2_SetupVoice
@@ -20,7 +20,7 @@ void ADXPS2_SetupVoice(int nste, int nmono) {
     PS2RNA_SetupVoice(nste, nmono);
 }
 
-/* How many samples of channel ch wait on the EE side to be sent.
+/* Says how many sound values of one channel are waiting on this side to be sent across to the second processor.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXPS2_GetNumDataSjtmp
@@ -29,7 +29,7 @@ unsigned int ADXPS2_GetNumDataSjtmp(AdxtObj *adxt, int ch) {
     return (unsigned int)sj->vtbl->getNumData(sj, SJ_LIN_DATA) >> 1;
 }
 
-/* How many samples the EE side of channel ch still has room for.
+/* Says how many more sound values of one channel this side has room for.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXPS2_GetNumRoomSjtmp
@@ -38,7 +38,7 @@ unsigned int ADXPS2_GetNumRoomSjtmp(AdxtObj *adxt, int ch) {
     return (unsigned int)sj->vtbl->getNumData(sj, SJ_LIN_FREE) >> 1;
 }
 
-/* How many samples of channel ch are on the IOP side.
+/* Says how many sound values of one channel are waiting on the second processor's side.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXPS2_GetNumDataSjiop
@@ -46,7 +46,7 @@ unsigned int ADXPS2_GetNumDataSjiop(AdxtObj *adxt, int ch) {
     return (unsigned int)SJRMT_GetNumData(adxt->rna->psj[ch]->sjrmt, SJ_LIN_DATA) >> 1;
 }
 
-/* How many samples the IOP side of channel ch still has room for.
+/* Says how many more sound values of one channel the second processor's side has room for.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXPS2_GetNumRoomSjiop
@@ -54,7 +54,7 @@ unsigned int ADXPS2_GetNumRoomSjiop(AdxtObj *adxt, int ch) {
     return (unsigned int)SJRMT_GetNumData(adxt->rna->psj[ch]->sjrmt, SJ_LIN_FREE) >> 1;
 }
 
-/* Sends the output mode (mono, stereo and so on) to the sound processor.
+/* Sends the output mode (mono, stereo and so on) to the second processor.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXPS2_SendOutMode
@@ -62,7 +62,7 @@ void ADXPS2_SendOutMode(int outmode) {
     PS2RNA_RestoreIopSnd(outmode);
 }
 
-/* Switches the auxiliary (Dolby) output on.
+/* Switches the extra (Dolby) sound output on.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXPS2_StartAux
@@ -70,7 +70,7 @@ void ADXPS2_StartAux(void) {
     PS2RNA_SetupDolby();
 }
 
-/* Switches the auxiliary (Dolby) output off.
+/* Switches the extra (Dolby) sound output off.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXPS2_StopAux
@@ -78,7 +78,7 @@ void ADXPS2_StopAux(void) {
     PS2RNA_ShutdownDolby();
 }
 
-/* Sets whether a player uses the auxiliary (Dolby) output.
+/* Sets whether a player's sound goes to the extra (Dolby) output.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXPS2_SetStmType
@@ -86,7 +86,7 @@ void ADXPS2_SetStmType(AdxtObj *adxt, int sw) {
     PS2RNA_SetAuxSw(adxt->rna, sw);
 }
 
-/* Starts the output library.
+/* Starts the sound output part, by starting this console's version of it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXRNA_Init
@@ -94,7 +94,7 @@ void ADXRNA_Init(void) {
     PS2RNA_Init();
 }
 
-/* Ends the output library.
+/* Shuts the sound output part down.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXRNA_Finish
@@ -102,14 +102,15 @@ void ADXRNA_Finish(void) {
     PS2RNA_Finish();
 }
 
-/* Empty: the PS2 version registers no error function.
+/* Would register an error function for the sound output; this console's version registers none.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXRNA_EntryErrFunc
 void ADXRNA_EntryErrFunc(AdxErrFunc func, void *obj) {
 }
 
-/* Makes an output for maxnch channels that reads the joints sjo.
+/* Makes a sound output that plays what arrives on the given pipes, one for each channel. In: `sjo`, the pipes;
+   `maxnch`, the most channels.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXRNA_Create
@@ -117,7 +118,7 @@ Ps2Rna *ADXRNA_Create(SfdSj **sjo, int maxnch) {
     return PS2RNA_Create(sjo, maxnch);
 }
 
-/* Stops an output and frees it.
+/* Stops a sound output and frees it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXRNA_Destroy
@@ -127,7 +128,7 @@ void ADXRNA_Destroy(Ps2Rna *rna) {
     PS2RNA_Destroy(rna);
 }
 
-/* Starts the output.
+/* Starts a sound output.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXRNA_Start
@@ -135,7 +136,7 @@ void ADXRNA_Start(void) {
     PS2RNA_Start();
 }
 
-/* Stops an output.
+/* Stops a sound output.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXRNA_Stop
@@ -143,7 +144,7 @@ void ADXRNA_Stop(Ps2Rna *rna) {
     PS2RNA_Stop(rna);
 }
 
-/* Switches the playing on or off.
+/* Switches a sound output's playing on or off.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXRNA_SetPlaySw
@@ -151,7 +152,7 @@ void ADXRNA_SetPlaySw(Ps2Rna *rna, int sw) {
     PS2RNA_SetPlaySw(rna, sw);
 }
 
-/* The time played, as a sample count and a rate.
+/* Gives how long a sound output has been playing, as a count of sound values and the number of values in a second.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXRNA_GetTime
@@ -159,7 +160,7 @@ void ADXRNA_GetTime(Ps2Rna *rna, int *ncount, int *tscale) {
     PS2RNA_GetTime(rna, ncount, tscale);
 }
 
-/* How much sound waits in the output.
+/* Says how much sound is waiting in a sound output to be heard.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXRNA_GetNumData
@@ -167,7 +168,7 @@ int ADXRNA_GetNumData(Ps2Rna *rna) {
     return PS2RNA_GetNumData(rna);
 }
 
-/* How much more sound the output has room for.
+/* Says how much more sound a sound output has room for.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXRNA_GetNumRoom
@@ -175,7 +176,7 @@ int ADXRNA_GetNumRoom(Ps2Rna *rna) {
     return PS2RNA_GetNumRoom(rna);
 }
 
-/* Not made for the PS2: prints that and stops for good.
+/* Not made for this console: prints that for developers and halts.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXRNA_GetStat
@@ -185,7 +186,7 @@ void ADXRNA_GetStat(void) {
     }
 }
 
-/* One server step of every output.
+/* Does one round of work for every sound output.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXRNA_ExecServer
@@ -193,7 +194,7 @@ void ADXRNA_ExecServer(void) {
     PS2RNA_ExecServer();
 }
 
-/* Passes a start sample on; PS2RNA has no such setting and only prints that.
+/* Passes a starting position on to this console's sound output, which has no such setting and only prints that.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXRNA_SetStartSmpl
@@ -201,7 +202,7 @@ void ADXRNA_SetStartSmpl(void) {
     PS2RNA_SetStartSmpl();
 }
 
-/* Sets how many channels an output plays.
+/* Sets how many channels a sound output plays.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXRNA_SetNumChan
@@ -209,7 +210,7 @@ void ADXRNA_SetNumChan(Ps2Rna *rna, int nch) {
     PS2RNA_SetNumChan(rna, nch);
 }
 
-/* Sets the sample rate of an output.
+/* Sets a sound output's sampling rate.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXRNA_SetSfreq

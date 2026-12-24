@@ -42,7 +42,7 @@ extern char D_0021E868[];
 
 void dvci_call_errfn(void *obj, const Char8 *msg);
 
-/* The read position in sectors. 0, after an error report, when the handle is NULL.
+/* Gives a disc file's read position in blocks; 0 without a record (reported).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME 5BGpS.c dvCiTell

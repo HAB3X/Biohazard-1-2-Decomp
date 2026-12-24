@@ -7,7 +7,8 @@
 
 extern void (*m2vapi_GetVbvBufSiz)(M2vObj *hn, int *vbv_size, int *vbv_delay, int *reserved);
 
-/* Gives the buffer size and delay the movie needs, when the M2V decoder is installed.
+/* Gives the size of the waiting area the movie asks its player to have, and the starting delay. It only passes the
+   call on to the movie header reader, when that part is installed; otherwise it does nothing.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_DetachAhx

@@ -107,12 +107,12 @@ s32 combine_items(DrawObjFull *o, u8 first, u8 second) {
         return 1;
     }
 
-    o->motionKind = 0x1C;
+    o->motionKind = 0x1C; /* what others see it doing: number 0x1C (not named yet) */
     o->act[0] = 1;
     o->act[1] = 0x40;
     o->act[2] = 0;
     o->act[3] = 0;
-    Char_SaveStart(o);
+    Char_SaveStart(o); /* remember where it stands as this begins */
     o->loadItem = first;
     o->loadWith = second;
     o->act[3] = pending;
@@ -312,7 +312,7 @@ void tick_follow_effect(Obj250L *e) {
 
     if (e->act[0] == 0) {
         e->act[0] = 1;
-        e->visible = 1;
+        e->visible = 1; /* drawn */
     }
     if (e->unk23C & 1) {
         e->mtxCopy = *(Mat44 *)e->target;
@@ -358,7 +358,7 @@ void Effect_TickFacingCamera(Obj250L *e) {
     flmatInit(&m);
     if (e->act[0] == 0) {
         e->act[0] = 1;
-        e->visible = 1;
+        e->visible = 1; /* drawn */
         e->mtxCopy = m;
         e->mtx = NULL;
         e->pos = *(Vec3 *)e->ofs;
@@ -462,7 +462,7 @@ void Npc_InitCommandStep1(Npc *n) {
             n->wayStep[0] = 0;
         }
         n->way = 0;
-        n->visible = 1;
+        n->visible = 1; /* drawn */
     }
     switch (n->unk1040[0]) {
     case 3:
@@ -482,7 +482,7 @@ void Npc_InitCommandStep1(Npc *n) {
    File 1 only. */
 void Npc_EnterCommandStep2(Npc *n) {
     n->state = 2;
-    n->visible = 1;
+    n->visible = 1; /* drawn */
     Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + 0x10A4));
 }
 
@@ -539,7 +539,7 @@ void select_motion_nine(Npc *n) {
             n->act[3] = 0;
             n->wayStep[0] = 0;
         }
-        n->visible = 1;
+        n->visible = 1; /* drawn */
         n->way = 9;
         n->findKind = 8;
         n->scriptStep[2]++;
@@ -574,7 +574,7 @@ void steer_motion_seven(Npc *n, s32 idx) {
             n->wayStep[0] = 0;
         }
         n->way = 7;
-        n->visible = 1;
+        n->visible = 1; /* drawn */
     }
     /* match: the guard is written `100.0f > distance` (c.le.s with the constant first, branch over the calls);
        `distance < 100.0f` makes c.lt.s/bc1f. */
@@ -606,7 +606,7 @@ void steer_motion_two(Npc *n) {
             n->wayStep[0] = 0;
         }
         n->way = 2;
-        n->visible = 1;
+        n->visible = 1; /* drawn */
     }
     if (100.0f > Char_GetDistance(n, &g->goal)) {
         Npc_SendActionToOthers(n, 1);
@@ -628,24 +628,28 @@ void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
    action 1). A motion change from outside also sends it back to standing.
    File 1 only. */
 void Char_UseHandItemAtDoorSpot(DrawObjFull *o) {
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
+       flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (Char_TakeMotionChange(o)) {
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x43;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
+        o->motionKind = 0x43; /* what others see it doing: number 0x43 (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
@@ -661,29 +665,31 @@ void Char_UseHandItemAtDoorSpot(DrawObjFull *o) {
         }
         break;
     case 1:
-        o->act[2]++;
-        o->motionKind = 0x43;
-        o->motionSpeed = 1.0f;
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0x43; /* what others see it doing: number 0x43 (not named yet) */
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_0023B3E8);
         set_resource_instance_high_flag(o->handItem, 0);
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
         }
         break;
     case 3:
         set_resource_instance_high_flag(o->handItem, 1);
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 20.0f);
-        Actor_SetTrackRestartMarks(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_StartMotion(o, 0x2050, 0.0f, 20.0f); /* the standing animation, blended in over 20 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     }
 }

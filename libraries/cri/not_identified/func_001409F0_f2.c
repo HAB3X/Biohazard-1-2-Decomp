@@ -34,7 +34,7 @@ extern Sint32 sjrmt_sbuf[4];
 
 Sint32 DTX_CallUrpc(Sint32 fno, Sint32 *in, Sint32 nin, Sint32 *out, Sint32 nout);
 
-/* Has the IOP put chunk ck back at the front of line id of its joint sj.
+/* Asks the second processor to put a stretch back at the front of a line of one of its pipes.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME hqU8X.c SJRMT_UngetChunk

@@ -90,8 +90,9 @@ struct AdxEnc {
 
 short pflt_get_rsig(PredictFilt *f, int i);
 
-/* Quantizes channel ch's block: the filter residuals, scaled to 16 bits, become 4-bit nibbles (4681 = 32768 / 7 per
-   step, rounded half away from zero) packed big-end first into e->sdata[ch]; recon gets the dequantized samples.
+/* Lays one channel's packed block out as bytes. For each sound value: scale its difference to full range, cut it
+   down to 4 bits (rounded, from -8 to 7), note what the player will rebuild from it, and pack the 4 bits into the
+   output bytes, two values to a byte.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_set_rsig

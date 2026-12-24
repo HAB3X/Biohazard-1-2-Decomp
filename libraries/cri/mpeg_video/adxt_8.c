@@ -7,7 +7,8 @@
 
 extern void (*m2vapi_GetBitRate)(M2vObj *hn, int *bit_rate);
 
-/* Gives the bit rate of the movie, when the M2V decoder is installed.
+/* Gives the movie's data rate. It only passes the call on to the movie header reader, when that part is installed;
+   otherwise it does nothing.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_DetachAhx

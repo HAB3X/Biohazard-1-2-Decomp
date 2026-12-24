@@ -1,15 +1,18 @@
 /* FILE 1 ONLY | game > enemies > targeting > hit_points_f1.c */
-/* Part numbers and offsets for the enemy hit effects. */
+/* Enemies being hit, File 1: where on each enemy's body a hit's effect may show.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "common.h"
 
-/* Enemy_ShowHitEffect adds a rotated offset to the position of the chosen part.
-   Each hit motion has four equally likely places for the effect. */
+/* One place for an effect: a part (bone) of the enemy's body and how far out from it. Each of the three hit animations
+   has four such places; one is picked at random. */
 typedef struct {
     u8 part;
     s8 offset;
 } HitPoint;
 
-/* The first index is the enemy type. */
+/* The places, by enemy type, then by hit animation. */
 HitPoint gEnemyHitPoints[62][3][4] = {
     { /* ENEMY_LICKER */
         { { 13, 8 }, { 14, 8 }, { 5, 8 }, { 9, 8 } },

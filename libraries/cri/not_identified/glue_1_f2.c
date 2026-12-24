@@ -4,7 +4,8 @@
    From ICO's decomp (nathanialf/ico, MIT; its licence is in LICENSE beside this file): sce/libkernl/glue.c. */
 #define sfuo_IsPrepEnd f2_func_00178840
 
-/* Always fails with -1. It stands between close and lseek.
+/* Always answers -1, failure. A stand-in among the C library's file functions, which are not connected to anything in
+   this game.
    Games: File 2 only.
    Versions: Japanese. */
 // src: ICO sce/libkernl/glue.c close
@@ -12,7 +13,7 @@ int func_001149D0(void) {
     return -1;
 }
 
-/* Whether the user output is prepared: always 1.
+/* Says the movie library's user-data output is ready: always 1.
    Games: File 2 only.
    Versions: Japanese. */
 // src: ICO sce/libkernl/glue.c getpid

@@ -20,13 +20,13 @@ void Crow_TakeOffOrChooseNextStepF2(Thing *t);
 void Crow_IdlePeckOrLook(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         if ((random_number(1) & 1) != 0) {
             Crow_SetMotion(t, 5, 0.0f);
         } else {
             Crow_SetMotion(t, 0x1B, 0.0f);
         }
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
         if (t->timer3 != 0) {
@@ -38,7 +38,7 @@ void Crow_IdlePeckOrLook(Thing *t) {
             break;
         }
         if (Enemy_PickTarget(t, 0xFA)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = Enemy_RollWaitFrames(t->waitRow);
         }
         break;
@@ -52,7 +52,7 @@ void Crow_IdlePeckOrLook(Thing *t) {
                 t->act[2] = 1;
             }
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -76,14 +76,14 @@ void Crow_DescendAndLand(Thing *t) {
     t->rot[0] = 0;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         SetVector((Vec3 *)t->accel, 0.0f, -4.5f, 0.0f);
         break;
     case 1:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, t->pos, t->accel);
         if (22.5f + Coll_GetFloorHeight(t->pos, &kind, 0xFF) >= t->pos[1]) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Crow_SetMotion(t, 8, 0.0f);
             Actor_ClearTrackRestartMarks(&t->actor);
         }
@@ -110,12 +110,12 @@ void Crow_DropAndTakeOff(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->accel[1] = kPointEight;
         t->accel[0] = 0.0f;
         t->accel[2] = 0.0f;
         Crow_SetMotion(t, 0x1A, 20.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
         t->pos[1] += crow->speedY;
@@ -124,9 +124,9 @@ void Crow_DropAndTakeOff(Thing *t) {
             t->pos[1] = crow->groundY;
         }
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Crow_SetMotion(t, 7, 20.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
     case 2:
@@ -138,7 +138,7 @@ void Crow_DropAndTakeOff(Thing *t) {
         if (crow->speedY >= 1.0f) {
             Crow_StartAction(t, 1, 8);
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -162,8 +162,8 @@ void Crow_RoamFlyStep(Thing *t) {
     default:
         return;
     case 0:
-        t->act[2]++;
-        c->noFloor = 1;
+        t->act[2]++; /* on to the next piece */
+        c->noFloor = 1; /* it is not put on the floor */
         c->climbVec[0] = 0.0f;
         c->climbVec[2] = 0.0f;
         c->climbVec[1] = 3.5f;
@@ -173,7 +173,7 @@ void Crow_RoamFlyStep(Thing *t) {
             c->avoidTimer = 0;
         }
         Crow_SetMotion(t, 7, 20.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         t->nextNode = flGetHierarchySI(t->pos, -1);
         t->node = t->nextNode;
         t->nextNode = Nav_NeighbourToward(t->goalPos, t->pos, (s8)t->node, 0, -1, t->rot[1]);
@@ -263,7 +263,7 @@ void Crow_RoamFlyStep(Thing *t) {
                 t->rot[0] = 0;
             }
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer2 <= 0) {
             t->timer2 = 180;
             if ((random_number(1) & 0xF) != 0) {
@@ -286,7 +286,7 @@ void Crow_RecoilAndFlyOff(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         crow->speedX = 1.5f * gFrameStep;
         Crow_SetMotion(t, 0x12, 0.0f);
         break;
@@ -298,7 +298,7 @@ void Crow_RecoilAndFlyOff(Thing *t) {
         }
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Crow_SetMotion(t, 7, 20.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             Crow_StartAction(t, 1, 8);
         }
         break;
@@ -314,14 +314,14 @@ void Crow_DiveAndLand(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Crow_SetMotion(t, 0x19, 0.0f);
-        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (!(t->motionTracks[0].frame < 16.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             SetVector((Vec3 *)&cw->speedX, 0.0f, -8.0f, 0.0f);
             SetVector((Vec3 *)t->accel, 0.0f, kMinusOnePointEight, 0.0f);
             t->timer1 = 30 / gFrameStep;
@@ -330,9 +330,9 @@ void Crow_DiveAndLand(Thing *t) {
     case 2:
         Vec3_Add(t->pos, t->pos, &cw->speedX);
         Vec3_Add(&cw->speedX, &cw->speedX, t->accel);
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (!(cw->groundY + 17.0f < t->pos[1])) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Crow_SetMotion(t, 0x14, 0.0f);
         } else if (--t->timer1 <= 0) {
             Crow_StartAction(t, 1, 0xB);
@@ -346,7 +346,7 @@ void Crow_DiveAndLand(Thing *t) {
             t->pos[1] = groundY;
         }
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->noFloor = 0;
             t->pos[1] = groundY;
             Crow_SetMotion(t, 0x16, 0.0f);
@@ -355,7 +355,7 @@ void Crow_DiveAndLand(Thing *t) {
     case 4:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Crow_SetMotion(t, 7, 20.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             Crow_StartAction(t, 1, 8);
         }
         break;
@@ -376,47 +376,47 @@ void Crow_WaitReleaseTakeOff(Thing *t) {
     u8 flag;
 
     t->moveFlags = 5;
-    t->noFloor = 1;
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
+    t->noFloor = 1; /* it is not put on the floor */
+    t->noHitTimer = 0xFF; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     t->enemyFlags |= 8;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 0;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 0; /* not drawn */
         Crow_SetMotion(t, 0, 0.0f);
         break;
     case 1:
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
 #ifdef VERSION_F2
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
 #endif
         if (gEnemySets[t->set].released != 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer1 = (s16)gEnemySets[t->set].startDelay * 60 / gFrameStep;
-            t->visible = 1;
+            t->visible = 1; /* drawn */
         }
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* move the animation on by one frame */
         break;
     case 2:
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         if (--t->timer1 <= 0) {
-            t->act[2]++;
-            t->visible = 1;
+            t->act[2]++; /* on to the next piece */
+            t->visible = 1; /* drawn */
             t->timer1 = 10;
             flag = t->params[5];
             if (!CrowFlagBit(gWorldState.flagBanks[6][flag >> 5], 1 << (flag & 0x1F))) {
                 EvFlag_PutAsOurs(flag, 1);
             }
             Crow_SetMotion(t, 7, 20.0f);
-            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             t->unkC2B = 0;
             Nav_GetNodePos(t->goalPos, (u8)flGetHierarchySI(t->pos, -1));
             Enemy_SendChangedMessage(t, 0x1E);
         }
         break;
     case 3:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             Crow_StartAction(t, 1, 8);
         }

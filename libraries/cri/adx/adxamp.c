@@ -35,7 +35,9 @@ AdxAmpObj adxamp_obj[ADXAMP_MAX_OBJ] = {0};
 
 void adxamp_extract(AdxAmpObj *amp);
 
-/* Clears the handles when the first user starts the library.
+/* Starts the loudness meters. (A loudness meter watches a sound as it plays and reports its peaks; a game can use it
+   to drive a volume display or a character's mouth.) The first caller clears the records; later callers are only
+   counted.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxamp.c ADXAMP_Init
@@ -46,7 +48,7 @@ void ADXAMP_Init(void) {
     adxamp_init_cnt++;
 }
 
-/* Clears the handles when the last user ends the library.
+/* Counts one user of the loudness meters out; the last one clears the records.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxamp.c ADXAMP_Finish
@@ -56,7 +58,9 @@ void ADXAMP_Finish(void) {
     }
 }
 
-/* Takes a free handle for maxnch channels: samples come from sji, records go to sjo. 0 when all 16 are taken.
+/* Makes a loudness meter. In: `maxnch`, how many channels; `sji`, the pipes the sound comes from, one for each
+   channel; `sjo`, the pipes its readings go to. Out: the meter, stopped, measuring in tenths of a second, or 0 when
+   all 16 are in use.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxamp.c ADXAMP_Create
@@ -92,7 +96,7 @@ AdxAmpObj *ADXAMP_Create(int maxnch, SfdSj **sji, SfdSj **sjo) {
     return amp;
 }
 
-/* Gives a handle back.
+/* Gives a loudness meter's record back.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxamp.c ADXAMP_Destroy
@@ -104,7 +108,7 @@ void ADXAMP_Destroy(AdxAmpObj *amp) {
     }
 }
 
-/* The handle's state (ADXAMP_STAT_*).
+/* Gives a loudness meter's state: stopped or measuring.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxamp.c ADXAMP_GetStat
@@ -112,7 +116,7 @@ int ADXAMP_GetStat(AdxAmpObj *amp) {
     return amp->stat;
 }
 
-/* Empties every input and output stream joint and starts measuring.
+/* Starts a loudness meter measuring: zeroes its counts, and empties and clears every input and output pipe.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxamp.c ADXAMP_Start
@@ -142,7 +146,7 @@ void ADXAMP_Start(AdxAmpObj *amp) {
     amp->stat = ADXAMP_STAT_EXEC;
 }
 
-/* Stops measuring.
+/* Stops a loudness meter.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxamp.c ADXAMP_Stop
@@ -150,7 +154,7 @@ void ADXAMP_Stop(AdxAmpObj *amp) {
     amp->stat = ADXAMP_STAT_STOP;
 }
 
-/* One server step of a handle.
+/* Does one round of work for a loudness meter, if it is measuring.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxamp.c ADXAMP_ExecHndl
@@ -160,7 +164,7 @@ void ADXAMP_ExecHndl(AdxAmpObj *amp) {
     }
 }
 
-/* One server step of every handle in use.
+/* Does one round of work for every loudness meter in use.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxamp.c ADXAMP_ExecServer
@@ -175,7 +179,7 @@ void ADXAMP_ExecServer(void) {
     }
 }
 
-/* How many samples of the first channel have been measured.
+/* Gives how many sound values of the first channel a loudness meter has measured.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxamp.c ADXAMP_GetExtractNumSmpl
@@ -183,7 +187,7 @@ int ADXAMP_GetExtractNumSmpl(AdxAmpObj *amp) {
     return amp->nsmpl[0];
 }
 
-/* Sets the sampling rate the frame length is counted in.
+/* Sets the sampling rate a loudness meter counts its time slices by.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxamp.c ADXAMP_SetSfreq
@@ -191,7 +195,7 @@ void ADXAMP_SetSfreq(AdxAmpObj *amp, int sfreq) {
     amp->sfreq = sfreq;
 }
 
-/* The sampling rate the frame length is counted in.
+/* Gives the sampling rate a loudness meter counts its time slices by.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxamp.c ADXAMP_GetSfreq
@@ -199,7 +203,7 @@ int ADXAMP_GetSfreq(AdxAmpObj *amp) {
     return amp->sfreq;
 }
 
-/* Sets the length of a measured frame in seconds.
+/* Sets how long each of a loudness meter's time slices is, in seconds.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxamp.c ADXAMP_SetFrmLen
@@ -207,8 +211,9 @@ void ADXAMP_SetFrmLen(AdxAmpObj *amp, float frmlen) {
     amp->frmlen = frmlen;
 }
 
-/* One frame of every channel at a time: the peak of the absolute sample values, written with the running sample
-   count, the sample rate and the frame length as a 16-byte record. Stops for good when a record has no room.
+/* Does a loudness meter's measuring: for each channel and each whole time slice of sound waiting, finds the loudest
+   sound value in the slice and writes a 16-byte reading (the peak, the running count of values, the sampling rate
+   and the slice's length) to the output pipe. The sound itself is handed on as used.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxamp.c adxamp_extract
@@ -229,13 +234,17 @@ void adxamp_extract(AdxAmpObj *amp) {
     int i;
     int k;
 
+    /* Step 1. Work out how many sound values make a slice. */
     frm = (int)(amp->sfreq * amp->frmlen);
     for (ch = 0; ch < amp->nch; ch++) {
+        /* Step 2. For each channel: how many whole slices are waiting, and how many readings there is room for. */
         navail = amp->sji[ch]->vtbl->getNumData(amp->sji[ch], 1) / 2 / frm;
         nroom = amp->sjo[ch]->vtbl->getNumData(amp->sjo[ch], 0) / 16;
         n = navail < nroom ? navail : nroom;
         for (i = 0; i < n; i++) {
             peak = 0;
+            /* Step 3. For one slice: take the sound in whatever pieces the pipe gives and keep the largest value,
+               sign aside. */
             for (got = 0; got < frm; got += count) {
                 amp->sji[ch]->vtbl->getChunk(amp->sji[ch], 1, (frm - got) * 2, &ck);
                 count = ck.len / 2;
@@ -250,6 +259,7 @@ void adxamp_extract(AdxAmpObj *amp) {
                 }
                 amp->sji[ch]->vtbl->putChunk(amp->sji[ch], 0, &ck);
             }
+            /* Step 4. Write the reading and count the slice. */
             amp->sjo[ch]->vtbl->getChunk(amp->sjo[ch], 0, 16, &rec);
             if (rec.len == 0) {
                 for (;;) {

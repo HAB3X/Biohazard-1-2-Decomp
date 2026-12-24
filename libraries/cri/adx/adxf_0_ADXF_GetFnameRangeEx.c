@@ -24,8 +24,10 @@ extern AdxfPtInfo *adxf_ptinfo[256];
 
 int adxf_ChkPrmGfr(unsigned int ptid, int flid);
 
-/* As ADXF_GetFnameRange, with the archive's folder. The list holds each file's length in sectors, in 32 bits in the
-   FMG long form (rev 1) and in 16 bits otherwise, so the start is the sum of the lengths before it.
+/* Says where one file inside an AFS archive lies, and gives the archive's folder record too. The table of contents
+   holds each file's length in blocks; a file's position is the archive's start plus the lengths of all the files
+   before it. In: `ptid`, the archive; `flid`, the file's number. Out: 0, or a negative error for a bad number (the
+   outputs are then set to "none").
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_GetFnameRangeEx
@@ -43,6 +45,7 @@ int ADXF_GetFnameRangeEx(int ptid, int flid, char *fname, void **dir, int *ofst,
         return ret;
     }
     ptinfo = adxf_ptinfo[ptid];
+    /* The table comes in two layouts: lengths of 32 bits, or of 16 bits. Add up the lengths before this file. */
     if (ptinfo->rev == 1) {
         unsigned int *tbl = &ptinfo->top;
 

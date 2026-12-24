@@ -49,8 +49,9 @@ void unify_khmem();
 int bunsetu_len();
 void khmem_raw();
 
-/* Request 33: makes the chosen clause a character longer and converts again from there. Copies the clause to a[0] and
-   the text after it to a[1]; returns its number of candidates, 0 at the end of the text.
+/* Request 33: make the clause being worked on one character longer, convert again from there, and copy out the texts.
+   The player uses it when the engine cut a word in the wrong place. In: `a`: a[0], a[1] where to put the texts. Out:
+   how many candidates the clause now has; 0 when it already reaches the end; -1 when no conversion is in progress.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00249D90
@@ -66,6 +67,8 @@ int api_khlong(int *a) {
     if (cur_pos + cur_len >= kana_len) {
         return 0;
     }
+    /* Remember the clause's first length (for learning), throw away the clauses from here on, and convert again with
+       the new length fixed. */
     save_fst_bslen(cur_pos);
     free_hchar(cur_pos, kana_len, 1);
     cur_len++;
@@ -75,7 +78,9 @@ int api_khlong(int *a) {
     return kh_count(hchar[cur_pos].kh);
 }
 
-/* Request 34: the same, a character shorter; 0 when only one is left.
+/* Request 34: make the clause being worked on one character shorter, convert again from there, and copy out the texts.
+   In: `a`: a[0], a[1] where to put the texts. Out: how many candidates the clause now has; 0 when it is only one
+   character long; -1 when no conversion is in progress.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00249E80
@@ -91,6 +96,8 @@ int api_khshort(int *a) {
     if (cur_len < 2) {
         return 0;
     }
+    /* Remember the clause's first length (for learning), throw away the clauses from here on, and convert again with
+       the new length fixed. */
     save_fst_bslen(cur_pos);
     free_hchar(cur_pos, kana_len, 1);
     cur_len--;
@@ -100,7 +107,9 @@ int api_khshort(int *a) {
     return kh_count(hchar[cur_pos].kh);
 }
 
-/* Request 35: chooses the clause before and copies it out as request 33 does; 0 at the start of the text.
+/* Request 35: move to the clause before the one being worked on, and copy out the texts. In: `a`: a[0], a[1] where to
+   put the texts. Out: how many candidates that clause has; 0 at the start of the line; -1 when no conversion is in
+   progress.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00249F60
@@ -119,7 +128,10 @@ int api_backbunsetu(int *a) {
     if (cur_pos == 0) {
         return 0;
     }
+    /* Settle the present clause on its first candidate. */
     unify_khmem(cur_pos, 0);
+    /* Clauses can only be walked forwards, so walk from the start of the line to the clause that ends where this one
+       begins. */
     pos = 0;
     while (pos < cur_pos) {
         len = bunsetu_len(pos);
@@ -135,7 +147,9 @@ int api_backbunsetu(int *a) {
     return kh_count(hchar[cur_pos].kh);
 }
 
-/* Request 36: chooses the next clause; 0 at the end of the text.
+/* Request 36: move to the clause after the one being worked on, and copy out the texts. In: `a`: a[0], a[1] where to
+   put the texts. Out: how many candidates that clause has; 0 at the end of the line; -1 when no conversion is in
+   progress.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0024A060
@@ -159,8 +173,9 @@ int api_nextbunsetu(int *a) {
     return kh_count(hchar[cur_pos].kh);
 }
 
-/* Requests 37 to 40: writes the chosen clause as it was typed, in katakana (37), hiragana (38) or the forms 3 and 4 of
-   khmem_raw, and copies it out.
+/* Requests 37 to 40: show the clause being worked on as it was typed, in a chosen form: katakana (37), hiragana (38),
+   half-width (39) or full-width (40). In: `a`: a[0], a[1] where to put the texts. Out: 0, or -1 when no conversion is
+   in progress or memory ran out.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0024A130
@@ -200,7 +215,7 @@ int api_khhenkan(int *a) {
     return 0;
 }
 
-/* A request number without a function.
+/* Stands in for request numbers that have no function. Out: -1.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0024A230

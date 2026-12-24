@@ -35,9 +35,9 @@ extern char D_0021BDB0[];
 
 void adxf_SetCmdHstry(int id, int kind, int prm0, int prm1, int prm2);
 
-/* Moves the read position by ofst sectors from the start (whence 0), from where it is (1) or from the end (2), and
-   keeps it inside the file. Stops a running read. Returns the position; -3, after an error report, for a bad
-   argument.
+/* Moves an open file's read position, counted in blocks. A read still going on is stopped first. In: `adxf`; `ofst`;
+   `whence`, what the offset counts from: 0 the start, 1 the present position, 2 the end. Out: the new position, kept
+   within the file; -3 with an error report for a missing file or a bad `whence`.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_Seek

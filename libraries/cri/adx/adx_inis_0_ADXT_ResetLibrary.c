@@ -28,6 +28,9 @@ extern Sint32 adxt_init_cnt;
 
 void ADXT_Init();
 
+/* Starts the sound library afresh as if it had never been started.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_inis.c ADXT_ResetLibrary
 void ADXT_ResetLibrary()  {
     adxt_init_cnt = 0;

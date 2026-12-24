@@ -21,6 +21,10 @@ extern void func_00121430__as_strcat(s8 *, s8 *);
 extern s32 func_001C80F0__as_strlen(s8 *);
 
 
+/* Sets the starting folder the game disc device puts in front of file names. A backslash is put in front when the
+   folder does not start with a slash, and a slash at its end is dropped. No folder leaves it empty.
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/middleware/cri/dvci/func_00170248.c func_00170248
 void func_00170248(s8 *s) {
     if (s == 0) {

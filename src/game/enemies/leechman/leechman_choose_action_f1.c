@@ -1,6 +1,11 @@
 /* FILE 1 ONLY | game > enemies > leechman > leechman_choose_action_f1.c */
-/* Leechman (type 27), File 1: picking its next action and step, starting its motions and actions, and the room and
- * attack checks they use. */
+/* The Leech Man (enemy type 27), File 1: choosing what to do next, and the small jobs that go with it (starting a
+   motion, starting an action, and two tests).
+
+   The list of the Leech Man's actions and steps, and the words used, are at the top of leechman_steps_f1.c.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -19,10 +24,11 @@
 #include "enums/act_leechman.h"
 
 
-/* The leechman's own fields, which thing.h does not have yet. */
+/* Two of the Leech Man's own fields, at the end of its record (the rest of them are in leechman_f1.c). */
 typedef struct {
-    u8 thing[VER(0xD2C, 0xD44)];
+    u8 thing[VER(0xD2C, 0xD44)]; /* everything before them */
     s16 wait;                /* 0xD2C (File 2: 0xD44): frames before it leaves its room */
+    /* frames spent waiting or chasing in this room (chaseTime in the other files) */
     s16 unkD2E;              /* 0xD2E (File 2: 0xD46) */
 } Leechman;
 
@@ -36,13 +42,21 @@ void Leechman_StartAction(Thing *t, s32 act, s32 step);
 void Leechman_SetStepTimers(Thing *t);
 s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed); /* > 0: the motion has ended */
 
-/* Starts a motion, blending into it over 40 frames except into 5 (and from it into 6), 0xF to 0x16, 0x21 and 0x22.
-   Walking (2, 3) into 0 or 0xE sets two flags of the motion layer first. A motion that is playing already plays on.
-   File 1 only. */
+/* Starts a motion (an animation) for the Leech Man.
+
+   In: t, the Leech Man; motion, the motion's number; start, the frame to start it at.
+   Out: nothing. If that motion is playing already, it is moved on by one frame instead.
+
+   How the change looks: it blends over 40 frames, except that these start at once: motion 5 (entering), 0x21 and 0x22,
+   motions 15 to 22, and motion 6 when it follows motion 5. Coming out of a walk or run (2 or 3) into standing (0) or
+   motion 14, two options are set on the first motion layer first.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Leechman_PlayMotion(Thing *t, s32 motion,
                                                                                          f32 start) {
-    f32 blend = 40.0f;
-    s16 cur = t->motion;
+    f32 blend = 40.0f; /* how many frames the change takes */
+    s16 cur = t->motion; /* the motion playing now */
 
     if (cur != motion) {
         if (motion == 5 || motion == 0x21 || motion == 0x22) {
@@ -62,21 +76,33 @@ void Leechman_PlayMotion(Thing *t, s32 motion,
     }
 }
 
-/* Idles (action 1), or leaves its room (step 11) when it should. From one idle step it picks the next: step 0, 1 and 2
-   one time in 16 each, else 3. From another step it starts at 0, with the motion that leads there from the old one, and
-   waits a minute before it leaves.
-   File 1 only. */
+/* Chooses the Leech Man's next idle step.
+
+   What the player sees: an idle Leech Man mostly wanders; now and then it stands, listens or turns instead. With
+   nothing left to do in the room, it leaves.
+   When the game runs it: when an idle step ends, and when another step finds nothing to do.
+   In: t, the Leech Man. Out: nothing; the new step is set, with its timers, and (online) the others are told.
+
+   How it chooses:
+      it should leave the room (Leechman_ShouldLeaveRoom)   step 11, walking to the leaving point
+      it was in an idle step (0 to 3)                       step 0, 1 or 2 one time in 16 each, else step 3
+      it was doing something else                           step 0, and its minimum stay of a minute starts again
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Leechman_ChooseIdleStep(Thing *t) {
+    /* Remember what it was doing; the new step starts from its first piece; the time spent on a target is cleared. */
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
     t->act[2] = 0;
     t->act[3] = 0;
     ((Leechman *)t)->unkD2E = 0;
     if ((s8)Leechman_ShouldLeaveRoom(t)) {
-        Leechman_StartAction(t, 1, 0xB);
+        Leechman_StartAction(t, 1, 11);
         return;
     }
     if (t->act[0] == 1 && t->act[1] >= 0 && t->act[1] < 4) {
+        /* A random number from 0 to 15. */
         switch (random_number(1) & 0xF) {
         case 0:
             t->nextStep = 0;
@@ -94,6 +120,8 @@ void Leechman_ChooseIdleStep(Thing *t) {
     } else {
         ((Leechman *)t)->wait = 3600 / gFrameStep;
         t->nextStep = 0;
+        /* Coming from certain motions, the standing step first plays a motion that leads into it: piece 10 after
+           motions 0xE, 0x12 and 0x16, piece 5 after the run (3). */
         switch (t->motion) {
         case 0xE:
         case 0x12:
@@ -111,15 +139,34 @@ void Leechman_ChooseIdleStep(Thing *t) {
     t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
-/* Picks the next action toward its target: an attack (action 2) when it may and the target is in reach, else going for
-   it (action 1, step 5, or 4 within 100), after a turn (step 6) when the target is behind it. Idles when it no longer
-   finds a target or an item to go for.
-   File 1 only. */
+/* Chooses what the Leech Man does about its target.
+
+   What the player sees: the Leech Man attacks someone in reach, comes after someone further off, turns round to someone
+   behind it, or loses interest and idles.
+   When the game runs it: when a step that deals with the target ends. Nothing happens without a target.
+   In: t, the Leech Man. Out: nothing; the new action and step are set, with their timers, and the others are told.
+
+   How it chooses, in this order:
+      it finds no target or item any more                     idle (Leechman_ChooseIdleStep)
+      it is going for an item (step 8)                        nothing changes
+      the target has status flag 0x20000000, is within 350
+      units, and the way to it meets a wall of kind 2         action 1, step 14
+      the target is within 100 units and can be attacked      attack: the grab (step 1) if the two are at the same
+                                                              height (within 20 units), else the swipe (step 0)
+      the target can be reached within 350 units              the swipe, if it did not just attack and its timer
+                                                              is at 0; else chase (step 5), or wait (step 4)
+                                                              within 100 units
+      otherwise                                               chase, or wait within 100 units
+   Then two changes: after motions 0xE, 0x12 and 0x16 the standing and waiting steps start at piece 10; and a chase or
+   wait towards a target more than a quarter turn to the side becomes a turn on the spot (step 6).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Leechman_ChooseAction(Thing *t) {
-    f32 hit[3];
-    f32 normal[3];
-    ActorV3 off = D_006D7008;
-    DrawObjFull *p = t->target;
+    f32 hit[3]; /* where a wall was found */
+    f32 normal[3]; /* which way that wall faces */
+    ActorV3 off = D_006D7008; /* an offset for the wall test */
+    DrawObjFull *p = t->target; /* who it is after */
 
     if (p == NULL) {
         return;
@@ -138,7 +185,7 @@ void Leechman_ChooseAction(Thing *t) {
     if ((p->status & 0x20000000) && t->targetDist <= 350.0f &&
         probe_rotated_offset_against_grid(
             t, off.v, (s16)Enemy_GetBearingToPlayer(t, p->kind), hit, normal) == 2) {
-        Leechman_StartAction(t, 1, 0xE);
+        Leechman_StartAction(t, 1, 14);
         return;
     }
     if (Leechman_CanAttackNearTarget(t)) {
@@ -176,6 +223,7 @@ void Leechman_ChooseAction(Thing *t) {
         t->act[0] = 1;
         t->act[1] = 6;
     }
+    /* An attack clears the time spent on this target. */
     if (t->act[0] == LEECHMAN_ACT_ATTACK) {
         ((Leechman *)t)->unkD2E = 0;
     }
@@ -183,8 +231,14 @@ void Leechman_ChooseAction(Thing *t) {
     t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
-/* Starts an action at a step.
-   File 1 only. */
+/* Starts an action at a step, from its first piece.
+
+   When the game runs it: whenever a step of the Leech Man decides what comes next.
+   In: t, the Leech Man; act, the action; step, the step.
+   Out: nothing; the old action and step are remembered, the new step's timers are set, and the others are told.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Leechman_StartAction(Thing *t, s32 act, s32 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -198,9 +252,16 @@ void Leechman_StartAction(Thing *t, s32 act, s32 step) {
 
 s32 test_actor_target_floor_bit_clear(Thing *t);
 
-/* Whether the leechman may not come out in a room. Only with session mode 0: not in room 0x1B, and in room 0x20 only
-   the one whose scene flag (unkBA9) is 2.
-   File 1 only. */
+/* May the Leech Man not come out in this room?
+
+   When the game runs it: when the Leech Man looks for a room to go to.
+   In: flag, the Leech Man's scene flag (from its set-up); room, the room asked about.
+   Out: 1 when the room is closed to it, 0 when it may come out there. Online, no room is closed.
+
+   Offline, room 0x1B is closed to every Leech Man, and room 0x20 to all but the one whose scene flag is 2.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Leechman_IsRoomClosed(u8 flag, u16 room) {
     if (!is_session_offline()) {
         return 0;
@@ -216,11 +277,18 @@ s32 Leechman_IsRoomClosed(u8 flag, u16 room) {
     return 0;
 }
 
-/* Whether its target is within 100, can be attacked, and both stand on ordinary floors (bit 0 of their ids clear).
-   File 1 only. */
-/* match: three early returns give the original's branch over the second one. */
+/* Can the Leech Man attack its target from where it stands?
+
+   In: t, the Leech Man.
+   Out: 1 when it has a target, both stand on ordinary floor (bit 0 of the floor's number is clear), and the target is
+   within 100 units, in the half circle in front (0x8000), and may be interacted with. Otherwise 0.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+/* match: written as three separate "return" lines. Joined into one test, the compiler lays the jumps out differently
+   from the original. */
 s32 Leechman_CanAttackNearTarget(Thing *t) {
-    DrawObjFull *target = t->target;
+    DrawObjFull *target = t->target; /* who it is after */
 
     if (target == NULL) {
         return 0;

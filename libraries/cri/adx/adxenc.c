@@ -69,7 +69,8 @@ AdxEnc adxsje_obj[8] = {0};
 int ADXKEY_Finish(void);
 PredictFilt *pflt_create(int nsmpl);
 
-/* Ends the key part and clears the 8 encoders.
+/* Shuts the sound packers down: the key part, and all 8 packer records. (A packer turns plain sound into ADX; the
+   game itself has no use for it.)
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_Finish
@@ -78,8 +79,9 @@ void ADXSJE_Finish(void) {
     memset(adxsje_obj, 0, sizeof(adxsje_obj));
 }
 
-/* Takes a free encoder for nch input streams and one output stream, with the defaults: 4-bit ADX at 44100 Hz in 18-byte
-   blocks, a cutoff of 500 and no loop. 0 when all 8 are taken.
+/* Makes a sound packer with the usual settings: 4-bit ADX at 44,100 values a second in 18-byte blocks. In: `nch`,
+   the channels; `in`, the pipes the plain sound comes from; `out`, the pipe the ADX goes to. Out: the packer, or 0
+   when all 8 are in use.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_Create
@@ -138,7 +140,7 @@ AdxEnc *ADXSJE_Create(int nch, SfdSj **in, SfdSj *out) {
     return e;
 }
 
-/* One server step of every encoder in use.
+/* Does one round of work for every sound packer in use.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_ExecServer

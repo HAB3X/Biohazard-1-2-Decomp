@@ -89,7 +89,7 @@ s32 Char_CheckNothingBeforeRun(DrawObjFull *o, s32 a) {
 
 /* NOT USED BY FILE 2: its own is in game/player/movement/action_checks_f2.c. */
 /* Starts backing away when back is held: entry 9 of step set `set`, or entry 5 (a turn) while a status flag is set
-   (File 1 0x80, File 2 0x20, in set 0; what the flag means is not settled). Returns 1 when it started.
+   (File 1 0x80, File 2 0x20, in set 0; what the flag is for is not settled). Returns 1 when it started.
    File 2 has its own copy of this function in the *_f2.c files of this folder.
    File 1 only. */
 s32 Char_CheckBackAway(DrawObjFull *o, u8 set) {
@@ -533,7 +533,7 @@ s32 Char_CheckZonesAndIdle(DrawObjFull *o) {
 }
 
 /* NOT USED BY FILE 2: its own is not finished yet. */
-/* Starts a turn from the turn buttons (8 turns left, 4 right) with the entries of step set `set`. Standing: turns
+/* Starts a turn from the turn buttons (4 turns left, 8 right) with the entries of step set `set`. Standing: turns
    while a button is held. Walking, backing away, running and the other motions: turn when a button is pressed (a
    quick turn) and keep turning while it is held (sub-step 1 set to 1). The entry depends on the motion. Returns 1
    when it started.
@@ -548,10 +548,10 @@ s32 Char_CheckTurn(DrawObjFull *o, u8 set) {
     case 0x21:
     case 0x2D:
         c = o->ctrl.cur;
-        if (c & CTRL_LEFT) {
+        if (c & CTRL_RIGHT) {
             Char_StartAction(o, 1, gWalkStepSets[set].s[1]);
             return 1;
-        } else if (c & CTRL_RIGHT) {
+        } else if (c & CTRL_LEFT) {
             Char_StartAction(o, 1, gWalkStepSets[set].s[2]);
             return 1;
         }
@@ -561,21 +561,21 @@ s32 Char_CheckTurn(DrawObjFull *o, u8 set) {
     case 0x2E:
         if (!(o->status & 0x2000)) {
             p = o->ctrl.pressed;
-            if (p & CTRL_LEFT) {
+            if (p & CTRL_RIGHT) {
                 Char_StartAction(o, 1, gWalkStepSets[set].s[4]);
                 return 1;
             }
-            if (p & CTRL_RIGHT) {
+            if (p & CTRL_LEFT) {
                 Char_StartAction(o, 1, gWalkStepSets[set].s[5]);
                 return 1;
             }
         }
         c = o->ctrl.cur;
-        if (c & CTRL_LEFT) {
+        if (c & CTRL_RIGHT) {
             Char_StartActionSub(o, 1, gWalkStepSets[set].s[4], 1);
             return 1;
         }
-        if (c & CTRL_RIGHT) {
+        if (c & CTRL_LEFT) {
             Char_StartActionSub(o, 1, gWalkStepSets[set].s[5], 1);
             return 1;
         }
@@ -585,11 +585,11 @@ s32 Char_CheckTurn(DrawObjFull *o, u8 set) {
     case 0x2F:
         if (o->status & 0x80) {
             c = o->ctrl.cur;
-            if (c & CTRL_LEFT) {
+            if (c & CTRL_RIGHT) {
                 Char_StartAction(o, 1, gWalkStepSets[set].s[4]);
                 return 1;
             }
-            if (c & CTRL_RIGHT) {
+            if (c & CTRL_LEFT) {
                 Char_StartAction(o, 1, gWalkStepSets[set].s[5]);
                 return 1;
             }
@@ -597,21 +597,21 @@ s32 Char_CheckTurn(DrawObjFull *o, u8 set) {
         }
         if (!(o->status & 0x2000)) {
             p = o->ctrl.pressed;
-            if (p & CTRL_LEFT) {
+            if (p & CTRL_RIGHT) {
                 Char_StartAction(o, 1, gWalkStepSets[set].s[11]);
                 return 1;
             }
-            if (p & CTRL_RIGHT) {
+            if (p & CTRL_LEFT) {
                 Char_StartAction(o, 1, gWalkStepSets[set].s[10]);
                 return 1;
             }
         }
         c = o->ctrl.cur;
-        if (c & CTRL_LEFT) {
+        if (c & CTRL_RIGHT) {
             Char_StartActionSub(o, 1, gWalkStepSets[set].s[11], 1);
             return 1;
         }
-        if (c & CTRL_RIGHT) {
+        if (c & CTRL_LEFT) {
             Char_StartActionSub(o, 1, gWalkStepSets[set].s[10], 1);
             return 1;
         }
@@ -620,21 +620,21 @@ s32 Char_CheckTurn(DrawObjFull *o, u8 set) {
     case 0x24:
         if (!(o->status & 0x2000)) {
             p = o->ctrl.pressed;
-            if (p & CTRL_LEFT) {
+            if (p & CTRL_RIGHT) {
                 Char_StartAction(o, 1, gWalkStepSets[set].s[7]);
                 return 1;
             }
-            if (p & CTRL_RIGHT) {
+            if (p & CTRL_LEFT) {
                 Char_StartAction(o, 1, gWalkStepSets[set].s[8]);
                 return 1;
             }
         }
         c = o->ctrl.cur;
-        if (c & CTRL_LEFT) {
+        if (c & CTRL_RIGHT) {
             Char_StartActionSub(o, 1, gWalkStepSets[set].s[7], 1);
             return 1;
         }
-        if (c & CTRL_RIGHT) {
+        if (c & CTRL_LEFT) {
             Char_StartActionSub(o, 1, gWalkStepSets[set].s[8], 1);
             return 1;
         }
@@ -642,32 +642,32 @@ s32 Char_CheckTurn(DrawObjFull *o, u8 set) {
     case 4:
         if (!(o->status & 0x2000)) {
             p = o->ctrl.pressed;
-            if (p & CTRL_LEFT) {
+            if (p & CTRL_RIGHT) {
                 Char_StartAction(o, 1, gWalkStepSets[set].s[13]);
                 return 1;
             }
-            if (p & CTRL_RIGHT) {
+            if (p & CTRL_LEFT) {
                 Char_StartAction(o, 1, gWalkStepSets[set].s[14]);
                 return 1;
             }
         }
         c = o->ctrl.cur;
-        if (c & CTRL_LEFT) {
+        if (c & CTRL_RIGHT) {
             Char_StartActionSub(o, 1, gWalkStepSets[set].s[13], 1);
             return 1;
         }
-        if (c & CTRL_RIGHT) {
+        if (c & CTRL_LEFT) {
             Char_StartActionSub(o, 1, gWalkStepSets[set].s[14], 1);
             return 1;
         }
         break;
     default:
         c = o->ctrl.cur;
-        if (c & CTRL_LEFT) {
+        if (c & CTRL_RIGHT) {
             Char_StartAction(o, 1, gWalkStepSets[set].s[1]);
             return 1;
         }
-        if (c & CTRL_RIGHT) {
+        if (c & CTRL_LEFT) {
             Char_StartAction(o, 1, gWalkStepSets[set].s[2]);
             return 1;
         }
@@ -753,7 +753,8 @@ s32 Char_CheckStandActions(DrawObjFull *o) {
 }
 
 /* Starts step 0x62 (the change of condition) when the character's condition is not the one its motion started
-   with. Not while a status flag is set (File 1 0x80, File 2 0x20; meaning not settled). Returns 1 when it started.
+   with. Not while a status flag is set (File 1 0x80, File 2 0x20; not settled what it is for). Returns 1 when it
+   started.
    Both games. */
 s32 Char_CheckConditionChange(DrawObjFull *o) {
     u8 cond;
@@ -1114,7 +1115,7 @@ s32 Char_ChooseActionTurningRunning(DrawObjFull *o) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/player/movement/action_checks_f2.c. */
-/* Forward is let go while walking: turns on the spot to the left (8) or right (4) with the entry of the floor's
+/* Forward is let go while walking: turns on the spot to the left (4) or right (8) with the entry of the floor's
    step set, unless a status flag is set (File 1 0x2000, File 2 0x800000; then a player goes through
    Char_CheckTurn). With no turn button held the move ends (sub-step 1 set to 0xFF). Returns 1 when it did either.
    File 2 has its own copy of this function in the *_f2.c files of this folder.
@@ -1145,11 +1146,11 @@ s32 Char_CheckWalkTurn(DrawObjFull *o) {
             break;
         }
         if (!(o->status & 0x2000)) {
-            if (c & CTRL_LEFT) {
+            if (c & CTRL_RIGHT) {
                 Char_StartAction(o, 1, gWalkStepSets[k].s[1]);
                 return 1;
             }
-            if (c & CTRL_RIGHT) {
+            if (c & CTRL_LEFT) {
                 Char_StartAction(o, 1, gWalkStepSets[k].s[2]);
                 return 1;
             }
@@ -1186,7 +1187,7 @@ s32 Char_CheckResumeRun(DrawObjFull *o) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/player/movement/action_checks_f2.c. */
-/* While running: when forward is let go, turns on the spot to the left (8) or right (4) with the entry of the
+/* While running: when forward is let go, turns on the spot to the left (4) or right (8) with the entry of the
    floor's step set or, with no turn held, ends the move (sub-step 1 set to 0xFF); when only run is let go, goes on
    at walking pace (step 3). Returns 1 when something started or ended.
    File 2 has its own copy of this function in the *_f2.c files of this folder.
@@ -1216,11 +1217,11 @@ s32 Char_CheckStopTurn(DrawObjFull *o) {
             k = 0;
             break;
         }
-        if (c & CTRL_LEFT) {
+        if (c & CTRL_RIGHT) {
             Char_StartAction(o, 1, gWalkStepSets[k].s[1]);
             return 1;
         }
-        if (c & CTRL_RIGHT) {
+        if (c & CTRL_LEFT) {
             Char_StartAction(o, 1, gWalkStepSets[k].s[2]);
             return 1;
         } else {
@@ -1235,16 +1236,16 @@ s32 Char_CheckStopTurn(DrawObjFull *o) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/player/movement/action_checks_f2.c. */
-/* Starts the turn on the spot (entry 1 for a pressed 8, entry 2 for a pressed 4) of step set `set`. Returns 1 when
-   a turn button was pressed.
+/* Starts the turn on the spot (entry 1 for a pressed left, 4, and entry 2 for a pressed right, 8) of step set
+   `set`. Returns 1 when a turn button was pressed.
    File 2 has its own copy of this function in the *_f2.c files of this folder.
    File 1 only. */
 s32 Char_CheckTurnPressed(DrawObjFull *o, u8 set) {
-    if (o->ctrl.pressed & CTRL_LEFT) {
+    if (o->ctrl.pressed & CTRL_RIGHT) {
         Char_StartAction(o, 1, gWalkStepSets[set].s[1]);
         return 1;
     }
-    if (o->ctrl.pressed & CTRL_RIGHT) {
+    if (o->ctrl.pressed & CTRL_LEFT) {
         Char_StartAction(o, 1, gWalkStepSets[set].s[2]);
         return 1;
     }

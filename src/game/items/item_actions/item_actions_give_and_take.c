@@ -56,7 +56,7 @@ s32 Item_PickUpFromRoom(DrawObjFull *o, u8 mode, s32 owner, s32 item) {
             } else {
                 DrawObjFull *p;
 
-                o->motionKind = 0x3E;
+                o->motionKind = 0x3E; /* what others see it doing: number 0x3E (not named yet) */
                 p = &gPlayers[(u8)owner - 1];
                 Char_LetGoOfItem(p, item);
                 Char_TidyItems(p);

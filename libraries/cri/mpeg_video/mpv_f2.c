@@ -8,7 +8,8 @@
 
 extern MpvHn *mpv_cur_hn;
 
-/* Checks a decoder handle: 0 when it is in use, else -1. Keeps it as the current one either way.
+/* Checks that a record is a picture decoder in use, and notes it as the one being worked on. Out: 0 when valid, -1
+   when not.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPVLIB_CheckHn

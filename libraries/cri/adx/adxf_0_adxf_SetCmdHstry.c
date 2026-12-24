@@ -19,8 +19,8 @@ extern AdxfLogEntry adxf_log[16];
 extern unsigned short adxf_log_cnt[16];
 extern int adxf_log_pos;
 
-/* Notes a call in the list of the last 16: the function's number id, kind 0 at its start and 1 at its end, three
-   arguments, and how often it has been called.
+/* Notes a call in the file part's history of the last 16 calls, for developers finding faults: which function,
+   whether this is its start or its end, three of its values, and how often it has been called.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c adxf_SetCmdHstry

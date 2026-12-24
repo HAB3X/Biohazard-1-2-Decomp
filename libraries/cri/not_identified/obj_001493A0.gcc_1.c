@@ -8,14 +8,14 @@
 
 void func_0015D820(void *rna, int ch, int pan);
 
-/* Nothing to start.
+/* Does nothing: this version of the sound output has no left-right balance to set.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001493A0.gcc.c func_001493A0
 void func_001493A0() {
 }
 
-/* Sets the pan of the renderer's channel ch.
+/* Sets the sound output's volume, by passing straight on to func_0015D820. In: `rna`, the output; `vol`.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001493A0.gcc.c func_001493A8

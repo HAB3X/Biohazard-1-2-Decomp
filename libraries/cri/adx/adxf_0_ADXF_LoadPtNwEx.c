@@ -8,7 +8,7 @@
 int adxf_LoadPtBothNw(int ptid, int afsid, int flid, const char *fname, void *dir, AdxfPtInfo *ptinfo,
                       void *tmpbuf, int tbsize, int fmglong);
 
-/* Starts loading an archive's file list, with a scratch buffer of the caller's.
+/* Starts loading an AFS archive's table of contents, with work memory the caller supplies.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_LoadPtNwEx

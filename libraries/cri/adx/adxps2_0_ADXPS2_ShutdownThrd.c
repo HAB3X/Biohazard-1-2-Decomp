@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adx_ps2.h"
 
-/* Ends the CRI threads.
+/* Stops the library's background jobs.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXPS2_ShutdownThrd

@@ -5,7 +5,7 @@
 
 int func_00187C50(int port);
 
-/* Sends the card in a slot request 0xC and tells whether the reply's 8 member is set; 0 when the connection is down.
+/* Passes a memory card slot straight on to func_00187C50 and returns the answer (whether card request 0xC succeeded).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/cvfs/obj_0015ACA0.gcc_o1.c func_0015ACD0

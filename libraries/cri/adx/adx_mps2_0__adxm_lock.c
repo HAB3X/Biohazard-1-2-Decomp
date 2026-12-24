@@ -45,6 +45,10 @@ extern Sint32 adxm_cur_tid;
 
 Sint32 adxm_ResumeThread(Sint32 tid);
 
+/* Takes the sound library's lock. It works by priority: the caller is raised to the lock's priority, above the
+   library's background jobs, so none of them can run until it lets go. Nested calls are counted.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_lock
 void adxm_lock()  {
     if (adxm_lock_level == 0) {

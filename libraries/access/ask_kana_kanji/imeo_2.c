@@ -106,8 +106,9 @@ void kh_append(int pos, KH **head, KH **tail, KH *k);
 KH *kh_merge_getone();
 int exist_kouho(u8 *s, int n);
 
-/* True for the characters that cannot begin a clause: the long vowel mark and, as the second byte of their EUC code,
-   the small kana, wo and n. Conversion modes 1 and 2 let every character begin one.
+/* Says whether a character cannot begin a clause: the long vowel mark, the small kana and "n", which only ever follow
+   another kana. Not applied when the clause length is given by the caller (conversion modes 1 and 2). Out: 1 when it
+   cannot.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00245B50
@@ -134,8 +135,8 @@ int not_bhead(int c) {
     return 0;
 }
 
-/* Adds every candidate for the chosen clause to its list: the words of each way to read its cur_len characters, by
-   priority.
+/* Collects every candidate for the clause the player is working on, for the candidate list. Each possible reading of
+   the clause brings its own words; all are merged into one list in ranking order.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00245FC0
@@ -152,6 +153,7 @@ void all_kouho(void) {
     if (b != (BS *)-1) {
         head = 0;
         tail = 0;
+        /* Step 1. For each possible reading of the chosen length, fetch its words and note the ranking of the first. */
         while (b != 0) {
             if (b->len == cur_len) {
                 if ((n = alloc_klmem()) == 0) {
@@ -174,13 +176,14 @@ void all_kouho(void) {
             }
             b = b->next;
         }
+        /* Step 2. Merge the lists into the clause's candidate list, and free the work list. */
         kh_mergesort(cur_pos, head);
         free_klmemlist(head);
     }
 }
 
-/* Returns a candidate for each dictionary word of clause b's first word, or the typed kana alone when there is none;
-   NULL when memory runs out.
+/* Fetches every word for one possible reading of a clause and makes a candidate from each. In: `b`, the reading. Out:
+   the candidates; the kana as typed when there is no word; 0 when memory ran out.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002460E0
@@ -194,10 +197,13 @@ KH *get_kouholist(BS *b) {
     KH *first;
 
     pw = b->pw;
+    /* No dictionary word: show as typed. */
     if (pw == 0 || pw->x00 == 0) {
 none:
         return null_kouho(b->len);
     }
+    /* A number is written in every number style; any other word is fetched from the dictionary with all its
+       alternatives. */
     if (pw->id == -1) {
         if (pw->x02 != 0x1F || dic_getallnum(kana_ustr + cur_pos, pw->x00, (u8 *)wdsbuf, &cnt) <= 0) {
             goto none;
@@ -208,6 +214,8 @@ none:
     last = 0;
     first = 0;
     p = (u8 *)wdsbuf;
+    /* Make a candidate from each fetched word and chain them. Fetched words lie one after another, each starting on an
+       even address. */
     while (cnt > 0) {
         if (create_kouho(p, pw, pw->x00, &out, &tl) == 0) {
             free_khmemlist(first);
@@ -231,7 +239,9 @@ none:
     return first;
 }
 
-/* Replaces the chosen clause's candidates with its typed characters, written the way mode says (trans_roman).
+/* Replaces the candidates of the clause the player is working on with the typed characters themselves, written in a
+   chosen form (see trans_roman). The typing screen uses it for the "make this katakana" style of keys. In: `mode`, the
+   form.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246590
@@ -243,8 +253,9 @@ void khmem_raw(int mode) {
     h->kh = raw_kouho(cur_pos, cur_len, mode);
 }
 
-/* Adds the candidates of list to the clause at pos by priority, then the typed kana; texts it already shows are left
-   out.
+/* Builds a clause's full candidate list: the candidates it already has, then every waiting candidate in ranking order,
+   then the kana as typed. A candidate that would show the same text as one already listed is dropped. In: `pos`, the
+   clause; `list`, the waiting candidates.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002465F0
@@ -267,8 +278,8 @@ void kh_mergesort(int pos, KL *list) {
     h->kh = head;
 }
 
-/* Starts the record of texts the clause at pos already shows, in wdsbuf: for each candidate from k on, a length byte
-   and its text.
+/* Starts the note of texts a clause's candidates already show, used to drop repeats: for each candidate, a length byte
+   and the text. In: `pos`, the clause; `k`, its first candidate.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246790
@@ -285,25 +296,28 @@ void kh_append_init(int pos, KH *k) {
     }
 }
 
-/* Puts candidate k at the end of the list from head to tail, or frees it when the list already shows its text. The
-   text joins the record while wdsbuf has room.
+/* Adds a candidate to the end of a clause's list, unless the list already shows the same text; then the candidate is
+   freed. In: `pos`, the clause; `head`, `tail`, the list's ends; `k`, the candidate.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246840
 void kh_append(int pos, KH **head, KH **tail, KH *k) {
     int n;
 
+    /* Step 1. Work out the text the candidate shows and look for it among the texts already listed. */
     n = meantosjis(meanbuf, outbuf, kouho_makedisp(pos, cur_len, k, meanbuf));
     if (exist_kouho(outbuf, n) != 0) {
         free_khmemlist(k);
         return;
     }
+    /* Step 2. Add the text to the note of listed texts, while there is room. */
     if (e_khstr + n + 1 <= (u8 *)(wdsbuf + 128)) {
         *e_khstr = n;
         e_khstr++;
         strncpy(e_khstr, outbuf, n);
         e_khstr += n;
     }
+    /* Step 3. Link the candidate at the end. */
     if (*head == 0) {
         *tail = k;
         *head = k;
@@ -313,7 +327,7 @@ void kh_append(int pos, KH **head, KH **tail, KH *k) {
     *tail = kh_endof(k);
 }
 
-/* True when the record of shown texts has the n bytes at s.
+/* Says whether a text is already among those a clause's candidates show. In: `s`, `n`, the text. Out: 1 when it is.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246960
@@ -332,7 +346,8 @@ int exist_kouho(u8 *s, int n) {
     return 0;
 }
 
-/* Returns the width candidate k takes in the window: its word and two columns for each typed character after it.
+/* Works out how wide a candidate is in the candidate window, in half-width columns: its word, plus two columns for
+   each typed character it leaves as kana. In: `k`, the candidate.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246B20

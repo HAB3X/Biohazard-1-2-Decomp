@@ -14,6 +14,11 @@ extern long long func_0031DE10(long long, long long);
 
 extern long long func_003B7FE0(long long, long long);
 
+/* Moves a movie's running time on by one picture, unless the movie is paused: the picture's length is worked out from
+   two values in the second record and added to the total. What func_0031DE10 and func_003B7FE0 work out is not shown
+   here. In: `a0`, the movie's time record; `a1`, the picture's timing.
+   Games: Both games.
+   Versions: Japanese. */
 // src: GODHAND src/cod/003264c8.c SFTST_GoNextFrame
 void SFTST_GoNextFrame(char *a0, char *a1)  {
     long long r, r2;

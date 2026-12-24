@@ -10,7 +10,8 @@ extern char D_002261B8[];
 
 extern void scePrintf(const Char8 *msg, ...);
 
-/* PS2RNA_IsOverflow: the PS2 output cannot tell whether it overflowed, so it only prints that. Always 0.
+/* Stands in for a sound-output call (PS2RNA_IsOverflow) this console's output does not have: prints that for
+   developers. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 // src: RE4CRI src/lib/adx_rnaa.c ADXRNA_GetStat

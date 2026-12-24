@@ -4,7 +4,8 @@
    Games: File 2 only. Versions: Japanese. */
 #include "cri/m2v.h"
 
-/* Sets the function a decoder calls on an error; an invalid handle is an error itself.
+/* Sets the function a movie header reader calls when it meets an error, and a value handed to it. A record that is not
+   a valid reader is itself an error (0xFF030203).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/m2verr.c M2V_SetErrFunc
@@ -20,7 +21,8 @@ void m2v_SetErrFunc(M2vObj *hn, int (*func)(void *obj), void *obj) {
     inf->obj = obj;
 }
 
-/* Copies a decoder's error record out; an invalid handle is an error itself.
+/* Copies out a movie header reader's error record. A record that is not a valid reader is itself an error
+   (0xFF030204).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/m2verr.c M2V_GetErrInf

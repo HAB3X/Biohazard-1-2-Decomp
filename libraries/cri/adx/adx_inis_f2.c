@@ -6,7 +6,7 @@
    Games: File 2 only. Versions: Japanese. */
 #include "cri/lsc_2.h"
 
-/* Runs one step of the LSC part, which plays files one after the other. Always 0.
+/* The main round in the form the round list wants: does one round for the file-queue readers. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_inis.c adxt_exec_main_thrd

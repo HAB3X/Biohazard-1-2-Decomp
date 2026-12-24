@@ -11,9 +11,9 @@ Sint32 htci_filesize_upper(HTS_CI handl);
 Sint32 htci_getnumtr_lower(HTS_CI handl);
 Sint32 htci_getnumtr_upper(HTS_CI handl);
 
-/* Answers a request about an open file: the upper or lower half of the 64-bit count of bytes transferred (0xC8, 0xC9)
-   or of the file size (0xCA to 0xCD), or 1 when asked whether the device has 64-bit sizes (0x12B). 0 for anything
-   else.
+/* The "anything else" function of the developer's-computer file device. In: `handl`, the file or path; `arg1`, which
+   request: 0xC8 and 0xC9 the halves of the 64-bit byte count, 0xCA to 0xCD the halves of a 64-bit file size, 0x12B "do
+   you handle 64-bit sizes" (answer 1). Out: the answer, 0 for an unknown request.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME W1ey5.c dvCiOptFn1

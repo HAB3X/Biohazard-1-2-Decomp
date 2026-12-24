@@ -1,5 +1,9 @@
 /* FILE 2 ONLY | game > enemies > targeting > targeting_f2.c */
-/* Angles, distances and choosing who to attack. */
+/* Enemies choosing a target, File 2: angles and views, picking a partner or another enemy as the target, and the list
+   of enemies in use.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "actord.h"
@@ -11,7 +15,7 @@
 #include "engine_maths_decls.h"
 #include "neptune_shark.h"
 
-/* How well an enemy knows each player, NPC and enemy: a row of ten for each kind. */
+/* An enemy's interest numbers: a row of ten for each kind of target (players, partners, enemies). */
 typedef struct ScoreTable {
     u8 pad0[0xC00];
     s16 value[16][10]; /* 0xC00 */
@@ -36,9 +40,13 @@ s32 Char_IsOutOfGame(ActorD *p, s32 a);
 f32 Enemy_MeasureNpcDistance(ActorD *t, s8 n);
 s32 Char2_IsInMotion41(ActorD *a);
 
-/* The angle, seen from above, from the enemy's heading to the direction of (x, z): positive one way round, negative the
-   other.
-   File 2 only. */
+/* Returns the angle, seen from above, between the way an actor faces and the direction of a point.
+
+   In: a, the actor; x and z, the point on the floor. Out: the angle (0x10000 is a full turn): small one way round, near
+   0x10000 the other way.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s16 Enemy_GetAngleToPoint(Actor *a, f32 x, f32 z) {
     f32 cosA;
     f32 sinA;
@@ -50,6 +58,7 @@ s16 Enemy_GetAngleToPoint(Actor *a, f32 x, f32 z) {
     f32 out[3];
     s16 angle;
 
+    /* The line to the point and the line straight ahead, both on the flat and of length 1. */
     to[0] = x - a->pos[0];
     to[1] = 0.0f;
     to[2] = z - a->pos[2];
@@ -61,6 +70,8 @@ s16 Enemy_GetAngleToPoint(Actor *a, f32 x, f32 z) {
     fwd[2] = out[2];
     flvecNormalize(to);
     flvecNormalize(fwd);
+    /* The angle between the two lines (always 0 to half a turn), then which side the point is on: for one side, count
+       the angle the other way round. */
     angle = flConvertRtoS(flArcCos(flvecInnerProduct(to, fwd)));
     rad = flConvertStoR((u16)a->rot[1]);
     cosA = flCos(rad);
@@ -71,9 +82,13 @@ s16 Enemy_GetAngleToPoint(Actor *a, f32 x, f32 z) {
     return angle;
 }
 
-/* How far to turn from one angle towards another this time: step, or a single unit once less than step is left; 0 when
-   they are equal.
-   File 2 only. */
+/* Works out one frame's turn from one angle toward another.
+
+   In: cur, the angle now; target, the angle wanted; step, the most to turn in one frame. Out: step (with the right
+   sign) while more than that is left; 1 or -1 once less is left; 0 when the angles are equal.
+
+   Games: File 2 only.
+   Versions: Japanese. File 1's is Angle_TurnStepToward. */
 s16 Enemy_GetTurnStep(s16 cur, u16 target, s16 step) {
     u16 d = target - cur;
 
@@ -93,8 +108,11 @@ s16 Enemy_GetTurnStep(s16 cur, u16 target, s16 step) {
     return step;
 }
 
-/* Whether t notices p, when t is ours to run; 0 otherwise.
-   File 2 only. */
+/* The same as Enemy_Notices (here under its address name, func_00611900), but answers 0 on a machine that does not run
+   this enemy.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 notice_if_run_by_this_machine(Thing *t, void *p, s32 a, s32 b, f32 c) {
     if ((u8)Enemy_IsRunByThisMachine(t) == 0) {
         return 0;
@@ -102,10 +120,14 @@ s8 notice_if_run_by_this_machine(Thing *t, void *p, s32 a, s32 b, f32 c) {
     return func_00611900((ActorF2 *)t, (ActorF2 *)p, a, b, c);
 }
 
-/* Looks through the ten NPCs for the nearest one that a knows well enough (0xC14 above limit) and keeps it as the best
-   target (its number in gBestTargetIndex, its distance in gBestTargetDist). A nearer one only replaces the first found
-   when a has flag 0x40 or the height between them is under 170.
-   File 2 only. */
+/* Looks for a partner (NPC) for an enemy to go for.
+
+   In: a, the enemy; limit, how much interest a partner must hold. Out: nothing; the pick is left in gBestTargetKind (1:
+   a partner), gBestTargetIndex and gBestTargetDist. The first partner with enough interest is taken. A nearer one
+   replaces it only if it is within 170 units of the enemy's height, or the enemy has flag 0x40.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_PickNpcTarget(ActorD *a, s16 limit) {
     ActorD *npc;
     s16 j;
@@ -139,9 +161,13 @@ void Enemy_PickNpcTarget(ActorD *a, s16 limit) {
     }
 }
 
-/* Takes another enemy as the best target when a knows it well enough (0xC28 above limit): kind 2 and the enemy of set
-   0xC43.
-   File 2 only. */
+/* Takes another enemy as the target, when this enemy's interest in it (unkC28) is over the limit.
+
+   In: a, the enemy; limit. Out: nothing; gBestTargetKind becomes 2 (an enemy) and gBestTargetIndex the other enemy's
+   number, read from the room's record (row a->unkC43).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_PickEnemyTarget(ActorD *a, s16 limit) {
     if (a->unkC28 > limit) {
         gBestTargetKind = 2;
@@ -149,10 +175,14 @@ void Enemy_PickEnemyTarget(ActorD *a, s16 limit) {
     }
 }
 
-/* Whether enemy a can pick player slot: 1 when they are in the same room and the player is in the game, without
-   status 8 or flag 0x10000, not in motion 10 or (as character 2) 0x41, with byte 0xBE8 clear and not fully
-   transparent; otherwise -1.
-   File 2 only. */
+/* Tells whether an enemy may pick a player as its target.
+
+   In: a, the enemy; slot, the player's number. Out: 1 when it may; -1 when not. Not when the player is in another room,
+   out of the game, has status flag 8 or flag 0x10000, is in state 0x41 or state 10, has byte 0xBE8 set, or is fully
+   see-through.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Enemy_CanTargetPlayerF2(ActorD *a, s16 slot) {
     ActorD *e = &gPlayers[slot];
 
@@ -183,8 +213,13 @@ s32 Enemy_CanTargetPlayerF2(ActorD *a, s16 slot) {
     return 1;
 }
 
-/* Lists the enemies in use: the numbers of the first ten at D_00766730, and 0xFF in the rest of its 40 bytes.
-   File 2 only. */
+/* Lists the enemies in use.
+
+   Out: nothing; the table D_00766730 gets the numbers of the first ten enemies in use; the rest of its 40 bytes are
+   0xFF (empty).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_ListActive(void) {
     ActorD *e = gEnemyList;
     s8 i;
@@ -208,9 +243,15 @@ void Enemy_ListActive(void) {
 }
 
 #ifdef NON_MATCHING   /* 34 instructions against 35, 33 differ: the address is worked out in another order */
-/* Lowers how well t knows a player, NPC or enemy, by a step that shrinks as kind's divisor grows; it goes back to 0
-   when it leaves 0 to 0x1FFF.
-   File 2 only. */
+/* Lets an enemy's interest in one player, partner or enemy fade.
+
+   In: t, the enemy's interest numbers; unused; kind picks one of eight speeds (D_0073C200); row and col say which
+   number. Out: nothing; the interest drops by 2500 divided by the speed number, plus 1, and never leaves 0 to 0x1FFF.
+
+   Not matched yet (see the note above).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_DecayInterest(ScoreTable *t, s32 unused, u8 kind, u8 row, u8 col) {
     s16 *p = &t->value[row][col];
 
@@ -221,9 +262,13 @@ void Enemy_DecayInterest(ScoreTable *t, s32 unused, u8 kind, u8 row, u8 col) {
 }
 #endif
 
-/* Whether the direction from a to the point, plus half of range, is within range: a view range wide round heading 0
-   (a's own heading is left out).
-   File 2 only. */
+/* Tells whether the direction from an actor to a point lies within a slice "range" wide, centred on heading 0 of the
+   room (the actor's own heading is not used).
+
+   Out: 1 when inside; 0 when outside.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Enemy_IsPointInHeadingRange(ActorD *a, f32 *to, u32 range) {
     s16 ang[4];
 
@@ -231,9 +276,14 @@ s32 Enemy_IsPointInHeadingRange(ActorD *a, f32 *to, u32 range) {
     return range >= (u16)((u16)ang[1] + (u16)(range >> 1));
 }
 
-/* Where the direction from `from` to `to` lies in a's view, range wide: 0xFFFF for an all-round view (0x10000),
-   0x8002 or 0x8001 in view on one side of its heading or the other, 2 or 1 out of view on those sides.
-   File 2 only. */
+/* Tells where a point lies in an actor's view.
+
+   In: a, the actor (for the way it faces); from and to, the line to judge; range, how wide the view is. Out: 0xFFFF for
+   an all-round view; 0x8002 or 0x8001 when in view on one side of straight ahead or the other; 2 or 1 when out of view
+   on those sides.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Enemy_GetViewSide(ActorD *a, f32 *from, f32 *to, u32 range) {
     s16 ang[4];
     u32 half;

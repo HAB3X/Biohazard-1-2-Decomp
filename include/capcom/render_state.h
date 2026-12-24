@@ -1,6 +1,8 @@
 #ifndef RENDER_STATE_H
 #define RENDER_STATE_H
 
+#include "common.h"
+
 /*
  * The render states: the first argument of main's Gs_SetState
  *, which keeps each in the render flags (gRenderFlags,
@@ -12,7 +14,22 @@
  * 98 -> gRenderFlags2 0x4000; 102 -> gRenderFlags2 0x20000).
  * gRenderFlags2's bits are the keys that pick a model's VU1 program
  * (Vu1_SelectProgram). States 3, 8-11, 19, 101 and 104 do nothing.
+ * Capcom's own list of the same numbers is enum _FLSETRENDERSTATE (FLRENDER_..., capcom/structs_3.h); the names
+ * marked "Capcom's" below are taken from it, because the code does not show what those states are for.
  */
+
+/* Sets render state `cmd` (an RS_ number below) to `arg`. This is the one declaration of the function for the
+   game's code; Capcom's library files use capcom/flps2render.h's. */
+void flSetRenderState(s32 cmd, u32 arg);
+
+#define RS_CULL 0                   /* Capcom's FLRENDER_CULL: which faces are left out (gRenderFlags2 0x60) */
+#define RS_LIGHTING 1               /* Capcom's FLRENDER_LIGHTING: lights on or off (gRenderFlags 0xF00) */
+#define RS_SPECULAR 2               /* Capcom's FLRENDER_SPECULAR: shine on or off (gRenderFlags 0x1C) */
+#define RS_FOG_ON 0x12              /* Capcom's FLRENDER_FOGENABLE: fog on or off (gRenderFlags2 0x8000) */
+#define RS_MATERIAL_STATE 0x15      /* Capcom's FLRENDER_MATERIAL (gRenderFlags 2) */
+#define RS_SHADER 0x5D              /* Capcom's FLRENDER_SHADER (the top byte of gRenderFlags) */
+#define RS_UV_SCROLL 0x62           /* Capcom's FLRENDER_UVSCROLL: sliding textures (gRenderFlags2 0x4000) */
+#define RS_FADE_ON 0x66             /* Capcom's FLRENDER_FADECOLORENABLE (gRenderFlags2 0x20000) */
 #define RS_TEXTURE 4                /* a texture handle: bound (Gs_SetTexture) and marked in use */
 #define RS_TEXTURE_1 5              /* 5-7: texture handles only kept (gGsStateTextures[1..3]) */
 #define RS_TEXTURE_2 6

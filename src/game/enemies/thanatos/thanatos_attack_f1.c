@@ -47,7 +47,7 @@ void Thanatos_WaitStep(Thing *t) {
             if (D_0023BFFC != 0) {
                 Thanatos_ChooseNext(t);
             } else {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
             }
         }
         break;
@@ -126,7 +126,7 @@ void Thanatos_StrikeStep(Thing *t) {
         }
         /* fall through */
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (((MotionTrack *)&t->layers[0])->event & 0x40) {
             Thanatos_ChooseNext(t);
         }

@@ -6,7 +6,7 @@
 #include "cri/cri_cvfs.h"
 #include "cri/string_2.h"
 
-/* Copies the default device's name to devname, which is left empty when none is set.
+/* Copies the usual device's name out; the copy is empty when none is set.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c getDefDev

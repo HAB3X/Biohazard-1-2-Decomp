@@ -12,7 +12,7 @@ extern volatile int adxm_mwidle_thid;
 
 void adxm_goto_svr_border(int threadId, int priority);
 
-/* Waits until the middleware idle thread is at the end of a server step.
+/* Lets the library's idle job run up to its next handover point.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_goto_mwidle_border

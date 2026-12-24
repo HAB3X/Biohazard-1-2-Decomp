@@ -2,6 +2,7 @@
 /* FILE 1 ONLY | menus > results > results_f1.c */
 /* SINGLE.BIN, File 1 only: the offline mode's stats page (the player's name, the mode, the time, the counts). */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "world_state.h"
 #include "sgltext.h"
 #include "options.h"
@@ -92,10 +93,10 @@ void draw_single_stats_page(void) {
     s32 x;
 
     copy = D_0023B9A8;                  /* the 7-byte copy is made through the register that holds copy's address */
-    flSetRenderState(0x6C, 0);
+    flSetRenderState(RS_ZWRITE, 0);
     draw_single_sprites(D_0083ABB8, 1, 0x30000060, 0);
     draw_menu_backdrop_and_border();
-    flSetRenderState(0x6C, 0);
+    flSetRenderState(RS_ZWRITE, 0);
     draw_single_sprites(D_0083ABB8, 1, 0, 0);
     draw_single_sprites(D_0083A8B0, 0x16, 0xFFFFFFFF, 0);
     draw_single_sprites(&D_0083A840[gSglText->chapter], 1, 0xFFFFFFFF, 1);
@@ -217,7 +218,7 @@ void draw_single_stats_page(void) {
         set_active_font_cursor_xy(x, y);
         draw_text_at_cursor(text);
     }
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
 }
 
 #pragma push

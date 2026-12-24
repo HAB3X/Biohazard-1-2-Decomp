@@ -60,6 +60,9 @@ typedef struct AdxBasicDecoder {
     s16 raw_format_type;
 } AdxBasicDecoder;
 
+/* Gives how many channels the sound has: 1 for mono, 2 for stereo.
+   Games: Both games.
+   Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_bsc.c fn_80045588
 s32 ADXB_GetNumChan(AdxBasicDecoder *arg0) {
     return arg0->channel_count;

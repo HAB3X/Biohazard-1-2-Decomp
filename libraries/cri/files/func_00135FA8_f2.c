@@ -75,8 +75,8 @@ extern char f2_D_00224540[];
 
 void cvFsError(const char *msg);
 
-/* The sector length of the file's device. 0, after an error report, when the handle is NULL or the device has no such
-   function.
+/* Asks an open file's device for its block size (2,048 bytes on a disc). Reads are counted in these blocks. Out: the
+   size, or 0 on an error (reported).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME DkuoU.c cvFsGetSctLen

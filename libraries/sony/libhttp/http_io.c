@@ -60,11 +60,9 @@ int sceHTTPAbort(struct sceHTTPClient *conn) {
     return 0;
 }
 
-/* @bug: with a null conn, the error is stored through it.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
 /* Closes a web connection: the secure layer, the network connection, and the jobs of the last request and the last
    open. In: `conn`. Out: 0, or -1 when no connection was given or a request is still running.
+   @bug: with a null conn, the error is stored through it.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int sceHTTPClose(struct sceHTTPClient *conn) {

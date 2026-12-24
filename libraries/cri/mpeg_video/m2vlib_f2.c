@@ -7,7 +7,7 @@
 
 extern M2vLibWork m2vlib_libwork;
 
-/* The first decoder handle in state 1 (free), or 0.
+/* Finds a movie header reader that is not in use. Out: the reader, or 0.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2vlib_SearchFreeHn

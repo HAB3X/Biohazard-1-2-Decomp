@@ -21,8 +21,8 @@ extern char D_0021DE18[];
 extern s32 func_0016A8B0(s32);
 extern void func_0016A550(const char *);
 
-/* Makes an image handle the current volume of a device: the device's function gets it with command 1. Returns that
-   function's result, or -1.
+/* Chooses which volume of a device is in use (CRI's cvFsSetCurVolume). In: `a`, the device's name; `b`, the volume.
+   Out: the device's result, or -1 on an error (reported).
    Games: File 1 only.
    Versions: Japanese. */
 // src: PES6 src/middleware/cri/cri_cvfs/func_0016BEC8.c func_0016BEC8

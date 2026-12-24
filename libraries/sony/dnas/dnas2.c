@@ -36,11 +36,9 @@ s32 func_006C0788(void);
 s32 func_006C0798(void);
 
 /* The sub code of status 5 and 8: the failed step over three bytes of the context. */
-/* match: the three byte locals and the operand order give the original registers
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
 /* Builds the detail number of a disc check error: which step failed, joined with three bytes kept in the library's
    state. In: `step`, 1 to 4. Out: the detail number.
+   match: the three byte locals and the operand order give the original registers
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 static inline u32 DnasErrSub(s32 step) {

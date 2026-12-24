@@ -3,7 +3,7 @@
 /* CRI MPV decoder: closing the M2V decoder under it. */
 void mpvhook_Finish(void);
 
-/* Closes the M2V decoder.
+/* Shuts down the movie header reader.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BD9840.c func_00BD9840

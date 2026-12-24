@@ -5,7 +5,8 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/mpv.h"
 
-/* Classifies the start code at the head of the stream joint without taking any data.
+/* Says what kind of marker is at the front of a pipe of movie data, without taking any data out. Out: the kind, 0 when
+   fewer than 4 bytes are waiting.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpvhdec_GetCurDelim
@@ -20,7 +21,9 @@ int mpvhdec_GetCurDelim(SfdSj *sj) {
     return MPV_CheckDelim((unsigned char *)ck.data);
 }
 
-/* MPV_DecodePicAtrSj on a buffer, through a temporary memory stream joint; *used gets the bytes taken.
+/* Reads a movie's headers up to the next picture from a block of memory, by wrapping the block in a temporary pipe.
+   In: `buf`, the block; `used`, where to put the bytes taken. Out: the reader's result, or -1 when no pipe could be
+   made.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c MPV_DecodePicAtr
@@ -38,8 +41,9 @@ int MPV_DecodePicAtr(MpvHn *mpv, SfdSjChunk *buf, int *used) {
     return result;
 }
 
-/* Moves a (data, remaining, offset) cursor to the next start code and returns its class; with none the
-   whole remainder is skipped and 0 returned.
+/* Moves a place in a block of movie data on to the next marker. In: `data`, `remaining`, `offset`, the place, the
+   bytes left and the running offset, all updated. Out: the marker's kind; 0 when there is none, with the place moved
+   to the block's end.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c MPVHDEC_GoNextDelim
@@ -62,8 +66,8 @@ int MPVHDEC_GoNextDelim(char **data, int *remaining, int *offset) {
     return kind;
 }
 
-/* Consumes the stream joint up to its next start code and returns that code's class (0 when the data
-   runs out; the last three bytes are kept for a start code split across chunks).
+/* Uses up the data in a pipe of movie data as far as the next marker. Out: the marker's kind, or 0 when the data ran
+   out.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c MPV_GoNextDelimSj
@@ -75,16 +79,19 @@ int MPV_GoNextDelimSj(SfdSj *sj) {
 
     for (;;) {
         sj->vtbl->getChunk(sj, 1, 0x7FFFFFFF, &ck);
+        /* Fewer than 4 bytes waiting: put them back and stop. */
         if (ck.len < 4) {
             sj->vtbl->ungetChunk(sj, 1, &ck);
             kind = 0;
             break;
         }
         p = MPV_SearchDelim(ck.data, ck.len, -1);
+        /* No marker in this stretch: use it all up but the last 3 bytes, which might be the start of a marker. */
         if (p == 0) {
             SJ_SplitChunk(&ck, ck.len - 3, &ck, &rest);
             sj->vtbl->putChunk(sj, 0, &ck);
             sj->vtbl->ungetChunk(sj, 1, &rest);
+        /* A marker: use up the data before it, leave the marker at the front, and report its kind. */
         } else {
             kind = MPV_CheckDelim((unsigned char *)p);
             SJ_SplitChunk(&ck, p - ck.data, &ck, &rest);
@@ -96,7 +103,8 @@ int MPV_GoNextDelimSj(SfdSj *sj) {
     return kind;
 }
 
-/* Moves n bytes from one side of the stream joint to the other; returns how many moved.
+/* Moves up to `n` bytes from one line of a pipe to the other: waiting data becomes used room, or the reverse. In:
+   `sj`, the pipe; `id`, the line taken from. Out: how many bytes moved.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c MPV_MoveChunk

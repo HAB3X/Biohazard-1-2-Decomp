@@ -51,6 +51,10 @@ void adxm_ShutdownVsyncThrd();
 
 void adxm_ShutdownPreProcedure();
 
+/* Counts one user of the library's background jobs out. The last one stops the four jobs, puts the game's main job
+   back to its old priority, and takes the lock functions away.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_mps2.c ADXM_ShutdownThrd
 void ADXM_ShutdownThrd()  {
     if (--adxm_init_level == 0) {

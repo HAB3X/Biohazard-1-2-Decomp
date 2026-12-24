@@ -1476,7 +1476,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
                 *(EnemyVec *)e->hitDir = dirA;
                 e->damage = (s16)damage;
                 e->hitStop = def->hitStop;
-                e->unk13D = def->hitEffect;
+                e->hurtStep = def->hitEffect;
                 e->hitMotion = 0;
                 e->hitPending = 0;
                 e->hitStrength = m->b[3] & 3;
@@ -1565,7 +1565,7 @@ void Enemy_ApplyMessage(s32 from, u8 *msg, s32 unused) {
                 *(EnemyVec *)e->hitDir = dirB;
                 e->damage = (s16)left;
                 e->hitStop = def->hitStop;
-                e->unk13D = def->hitEffect;
+                e->hurtStep = def->hitEffect;
                 e->hitMotion = 0;
                 e->hitPending = 0;
                 e->hitStrength = m->b[3] & 3;

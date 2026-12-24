@@ -1,6 +1,8 @@
 /* FILE 2 ONLY | game > items > item actions > report_item_transfer_f2.c */
-/* Counts an acquisition for statistics: when the owner is not in the excluded states, the local machine reports the
-   item taken from it and the item given to the actor. */
+/* Items changing hands, File 2: counting it for the end-of-game record.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -12,10 +14,19 @@
 #include "options.h"
 #include "report_item_transfer_f2_decls.h"
 
-/* Counts an acquisition for statistics: when the owner is not in the excluded states, the local machine reports the
-   item taken from it and the item given to the actor.
-   File 2 player records are 0x1100 bytes, it tests other status bits, and logs full character codes.
-   File 2 only. */
+/* Notes in the game's record of the play that an item changed hands.
+
+   When the game runs it: when a character receives an item.
+   In: o, the character who gets the item; owner, the number (from 1) of the player it comes from, or 0 for none; item,
+   the item's slot. Out: nothing.
+        from a player (not one in the states 0x3F0 rules out): if the receiver is played on this machine, "items given
+        to me" goes up and event 0xB is written; if the giver is played on this machine, "items taken from me" goes
+        up and event 0xA is written. Each event names the item and the other character.
+        from nobody: event 0x20, if the receiver is played on this machine.
+
+   Games: File 2 only.
+   Versions: Japanese. File 2's player records are 0x1100 bytes long and it tests status bits 0x3F0; the VER() pairs
+   keep File 1's numbers beside them. */
 void Item_ReportTransferF2(DrawObjFull *o, s32 owner, s32 item) {
     s32 index;
 

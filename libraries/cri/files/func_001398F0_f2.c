@@ -45,8 +45,9 @@ extern char D_0021E868[];
 
 void dvci_call_errfn(void *obj, const Char8 *msg);
 
-/* Moves the read position (unkC, in sectors) by offset from the start (whence 0), from where it is (1) or from the end
-   (2), kept inside the file. Returns the new position, 0 after an error report when the handle is NULL.
+/* Moves a disc file's read position, counted in 2,048-byte blocks. In: `handl`, the file; `offset`; `whence`, what the
+   offset counts from: 0 the start, 1 the present position, 2 the end. Out: the new position, kept within the file; 0
+   without a record (reported).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME vlOcl.c dvCiSeek

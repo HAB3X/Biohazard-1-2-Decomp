@@ -27,37 +27,53 @@ extern Sint32 adxt_tsvr_enter_cnt;
 
 void adxt_start_sj(ADXT adxt, SJ sj);
 
+/* Starts a sound player reading its sound from a stretch of a disc file. In: `adxt`, the player; `fname`, `dir`, the
+   file; `arg3`, where the stretch starts; `file_sct`, its size in blocks.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_tlk.c adxt_start_stm
 void adxt_start_stm(ADXT adxt, const Char8* fname, void* dir, s32 arg3, Sint32 file_sct)  {
+    /* Step 1. Set the reader's waiting-area limits and its end-of-file settings, and put it back to the start. */
     ADXSTM_SetBufSize(adxt->stm, adxt->minsct << 11, adxt->maxsct << 11);
     ADXSTM_SetEos(adxt->stm, 25);
     ADXSTM_EntryEosFunc(adxt->stm, NULL, NULL);
     ADXSTM_Seek(adxt->stm, 0);
+    /* Step 2. Drop whatever file it had and tie it to the new one. */
     ADXSTM_StopNw(adxt->stm);
     ADXSTM_ReleaseFileNw(adxt->stm);
     ADXSTM_BindFileNw(adxt->stm, fname, dir, arg3, file_sct);
+    /* Step 3. Start the reader, and start the player on the pipe the reader fills. */
     ADXSTM_Start(adxt->stm);
     adxt_start_sj(adxt, adxt->sjf);
 }
 
+/* Says how far a sound has played, as a count of sound values and the number of values in a second. The game divides
+   one by the other for the time in seconds, to keep things in step with music or a voice. In: `adxt`, the player;
+   `ncount`, `tscale`, where to put the two numbers.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_tlk.c ADXT_GetTimeSfreq2
 void ADXT_GetTimeSfreq2(ADXT adxt, Sint32* ncount, Sint32* tscale)  {
     Uint8 stat = adxt->stat;
 
+    /* While playing: the values unpacked so far, less those still waiting to be heard. */
     if ((Uint32)(stat - 3) < 2) {
         *tscale = ADXSJD_GetSfreq(adxt->sjd);
         *ncount = (ADXSJD_GetDecNumSmpl(adxt->sjd) - (ADXRNA_GetNumData(adxt->rna) + ADXT_GetNumSmplObuf(adxt, 0))) +
                   adxt->decofst;
+    /* After the end: the sound's full length. */
     } else if (adxt->stat == ADXT_STAT_PLAYEND) {
         *ncount = ADXSJD_GetTotalNumSmpl(adxt->sjd);
         *tscale = ADXSJD_GetSfreq(adxt->sjd);
         *ncount *= (16 / ADXSJD_GetOutBps(adxt->sjd));
         *ncount += adxt->decofst;
+    /* Otherwise: zero. */
     } else {
         *ncount = 0;
         *tscale = 1;
     }
 
+    /* Add the player's time offset. */
     *ncount += adxt->time_ofst;
 }
 
@@ -67,6 +83,10 @@ void ADXT_GetTimeSfreq2(ADXT adxt, Sint32* ncount, Sint32* tscale)  {
 
 Sint32 ADXT_GetNumSmplObuf(ADXT adxt, Sint32 chno);
 
+/* Does one round of work for the whole sound library: the decoders, every player in use, and the sound output. The
+   library runs it on every screen refresh. If a round is already running, it does nothing.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_tlk.c ADXT_ExecServer
 void ADXT_ExecServer()  {
     Sint32 i;
@@ -99,7 +119,8 @@ void ADXT_ExecServer()  {
 
 extern char D_0021CB78[];
 
-/* Plays from a stream joint.
+/* Starts a player on sound data that arrives through a pipe the caller supplies. Movies use this for their sound
+   track. A missing player or pipe is reported as an error.
    Games: Both games.
    Versions: Japanese. */
 void ADXT_StartSj(ADXT adxt, SJ sj) {

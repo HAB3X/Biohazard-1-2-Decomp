@@ -7,7 +7,7 @@
 
 extern AdxtHookFunc adxt_detach_mpa;
 
-/* Takes the AC-3 decoder off a player, when that part is installed.
+/* Takes the AC-3 part off a player, when that part is installed.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c adxt_detach_ac3

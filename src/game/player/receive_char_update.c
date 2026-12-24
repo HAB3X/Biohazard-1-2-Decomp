@@ -257,7 +257,7 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
         who->hitWeapon = u->hit.hitWeapon;
 #endif
         who->hitFlags = u->hit.hitFlags;
-        who->unk13D = who->act[1];
+        who->hurtStep = who->act[1];
         who->virus = Virus_PointsForLevel(who, u->hit.virusBand);
         *(Vec3 *)who->hitDir = u->hit.hitDir;
         who->partner = u->hit.partner;

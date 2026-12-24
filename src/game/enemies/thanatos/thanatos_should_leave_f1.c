@@ -1,6 +1,8 @@
 /* FILE 1 ONLY | game > enemies > thanatos > thanatos_should_leave_f1.c */
-/* Checks whether Thanatos has stayed on another floor band from its target for three seconds in scenarios 0x50 or
-   0x56, and if so picks the jump node and flags to cross over. */
+/* Thanatos, File 1: deciding to jump to another level of the room to reach its target.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -11,9 +13,16 @@
 #include "thanatos_should_leave_f1_decls.h"
 
 
-/* Checks whether Thanatos has stayed on another floor band from its target for three seconds in scenarios 0x50 or
-   0x56, and if so picks the jump node and flags to cross over.
-   File 1 only. */
+/* Decides whether Thanatos should jump to another level of the room.
+
+   What the player sees: when the character stays on another level for more than 5 seconds, Thanatos heads for a spot
+   from which it can jump across.
+   In: t, Thanatos. Out: 1 when it should go (its next route point, the jump's goal and the jump's flags are set); 0
+   when not. Only in rooms 0x50 and 0x56, and only on the machine that runs Thanatos. When no jump spot is found, one
+   second is taken off the timer, so it asks again a second later.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Thanatos_ShouldLeaveForTarget(Thing *t) {
     ThanatosApartJumpView *v = (ThanatosApartJumpView *)t;
     s8 band;
@@ -22,10 +31,11 @@ s32 Thanatos_ShouldLeaveForTarget(Thing *t) {
     if (!(Enemy_IsRunByThisMachine(t) & 0xFF)) {
         return 0;
     }
+    /* Not apart for 300 frames of game time yet. */
     if (v->timer < 300 / gFrameStep) {
         return 0;
     }
-    band = Thanatos_GetRoomFloorBand(t->room, t->pos);
+    band = Thanatos_GetRoomFloorBand(t->room, t->pos); /* which level of the room it stands on (-1: none) */
     switch (t->room) {
     case 0x50:
         if (band == -1) {
@@ -38,6 +48,7 @@ s32 Thanatos_ShouldLeaveForTarget(Thing *t) {
             return 0;
         }
         band += 3;
+        /* In room 0x50, from level 0 with the target on level 1: always use route point 0x16. */
         if (band == 3) {
             if (Thanatos_GetRoomFloorBand(gThanatosTarget->room, gThanatosTarget->pos) == 1) {
                 node = 0x16;

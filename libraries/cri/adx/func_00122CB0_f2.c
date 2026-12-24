@@ -98,7 +98,8 @@ typedef ADXB_OBJ* ADXB;
 
 extern void (*ahxsetsjifunc)(Sint32, SJ);
 
-/* Gives the input stream joint sj to the AHX part of the decoder (unkB0), when it has one.
+/* Tells an unpacker's AHX part which pipe its packed data comes from, when it has such a part. (AHX is CRI's format
+   for speech.)
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME vJ0yf.c ADXB_SetAhxInSj

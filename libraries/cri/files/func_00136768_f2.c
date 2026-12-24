@@ -75,8 +75,9 @@ extern char f2_D_00224960[];
 
 void cvFsError(const char *msg);
 
-/* Calls the first extra function of the file's device, where p0 is the request. 0, after an error report, when the
-   handle is NULL or the device has no such function.
+/* Calls a device's first "anything else" function for an open file: a catch-all for requests that have no function of
+   their own. In: `hdl`, the file; `code`, which request; `arg`, its value. Out: the device's answer, or 0 on an error
+   (reported).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME lzOnV.c cvFsOptFn1

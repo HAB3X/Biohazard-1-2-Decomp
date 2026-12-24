@@ -12,7 +12,9 @@ extern char *volatile mpslib_version_dummy; /* match: as a plain pointer its sto
 extern unsigned char D_00220228;            /* 4 in this build; anything else and MPS_Init jumps to -1 */
 void MPSGET_Init(void);
 
-/* Starts the MPEG system demultiplexer for up to nhn handles in work.
+/* Starts the part of the library that splits a movie file into its streams. (A movie file carries pictures and sound
+   mixed together in small packets; this part sorts them out.) In: `nhn`, how many movies at once; `work`, its memory.
+   Out: 0, or an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mps.c MPS_Init
@@ -20,11 +22,13 @@ int MPS_Init(int nhn, MpsWork *work) {
     int result;
 
     mpslib_version_dummy = MPS_GetVersionStr();
+    /* A self-check of the build; a mismatch halts the program. */
     if (D_00220228 != 4) {
         for (;;) {
             ((void (*)(void))-1)();
         }
     }
+    /* Set up the work memory, then the two helper parts. */
     result = mpslib_InitLibWork(nhn, work);
     if (result != 0) {
         return result;
@@ -34,7 +38,7 @@ int MPS_Init(int nhn, MpsWork *work) {
     return 0;
 }
 
-/* Clears an error record.
+/* Clears a stream splitter error record.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mps.c mpslib_InitErr
@@ -42,7 +46,7 @@ void mpslib_InitErr(MpsErr *err) {
     MPSLIB_InitErrInf(err);
 }
 
-/* Takes the error function out of an error record and clears its code.
+/* Empties an error record: no error function, no error number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mps.c MPSLIB_InitErrInf
@@ -54,7 +58,8 @@ void MPSLIB_InitErrInf(MpsErr *err) {
 
 int mpslib_SetErrSub(MpsErr *err, int code);
 
-/* Records an error in the handle, or in the library without one; returns the code.
+/* Records an error number for a stream splitter, or for the library when none is given, and calls the error function.
+   Out: the number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mps.c MPSLIB_SetErr
@@ -67,7 +72,8 @@ int MPSLIB_SetErr(MpsHn *mps, int code) {
     return code;
 }
 
-/* Records code and, when it is an error, calls the error callback; returns the callback's result.
+/* Stores an error number in an error record and, when it is not 0, calls the record's error function. Out: the
+   function's result, or 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mps.c mpslib_SetErrSub
@@ -84,7 +90,8 @@ int mpslib_SetErrSub(MpsErr *err, int code) {
 
 void mpslib_SetErrFnSub(MpsErr *err, MpsErrFn fn, void *obj);
 
-/* Sets the error callback of a handle, or the library's for a null handle.
+/* Sets the function a stream splitter calls on an error, or the library's when no splitter is given. Out: 0, or error
+   0xFF020101 for a record that is not a valid splitter.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mps.c MPS_SetErrFn
@@ -100,7 +107,7 @@ int MPS_SetErrFn(MpsHn *mps, MpsErrFn fn, void *obj) {
     return 0;
 }
 
-/* Registers an error function and its argument in an error record.
+/* Stores an error function and its value in an error record.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mps.c mpslib_SetErrFnSub
@@ -109,7 +116,8 @@ void mpslib_SetErrFnSub(MpsErr *err, MpsErrFn fn, void *obj) {
     err->obj = obj;
 }
 
-/* Copies the error record of a handle, or the library's without one.
+/* Copies out a stream splitter's error record, or the library's when no splitter is given. Out: 0, or error
+   0xFF020102.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mps.c MPS_GetErrInf
@@ -125,7 +133,8 @@ int MPS_GetErrInf(MpsHn *mps, MpsErr *out) {
     return 0;
 }
 
-/* Makes mps the current handle; -1 for a null or free handle.
+/* Checks that a record is a stream splitter in use, and notes it as the one being worked on. Out: 0 when valid, -1
+   when not.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mps.c MPSLIB_CheckHn
@@ -140,7 +149,7 @@ int MPSLIB_CheckHn(MpsHn *mps) {
 MpsHn *mpslib_SearchFreeHn(void);
 MpsHn *mpslib_InitHn(MpsHn *mps);
 
-/* Takes a free handle and sets it up; 0 when all are taken.
+/* Makes a stream splitter. Out: the splitter, set up, or 0 when all are taken.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mps.c MPS_Create
@@ -153,7 +162,8 @@ MpsHn *MPS_Create(void) {
     return 0;
 }
 
-/* Marks every field of a system header record as not read yet (-1).
+/* Marks every value of a "system header" record as not read yet (-1). The system header lists what streams a movie
+   file holds.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mps.c mpslib_InitSys
@@ -168,7 +178,7 @@ void mpslib_InitSys(MpsSysHd *sysHd) {
     sysHd->videoLockFlag = -1;
 }
 
-/* Gives a handle back.
+/* Gives a stream splitter back. Out: 0, or error 0xFF020103 for a record that is not a valid splitter.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mps.c MPS_Destroy

@@ -5,7 +5,8 @@
 #define func_0017A4E8 SFX_SetSplitField
 #define func_0017A4F0 SFX_GetSplitField
 
-/* Sets the handle's split-field switch.
+/* Stores a switch at byte 100 of a picture-conversion worker's record: whether interlaced half-pictures are handled
+   separately.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_00179DA0.gcc.c func_0017A4E8
@@ -13,7 +14,7 @@ void func_0017A4E8(char *sfx, int sw) {
     *(int *)(sfx + 100) = sw;
 }
 
-/* The handle's split-field switch.
+/* Gives the switch at byte 100 of a picture-conversion worker's record.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_00179DA0.gcc.c func_0017A4F0

@@ -13,7 +13,8 @@ extern char cvFsGetSctLen_1_handle_error[];
 
 extern char cvFsGetSctLen_2_vtbl_error[];
 
-/* Asks the file's device for its sector length; 0 without a handle or when the device has no such function.
+/* Asks an open file's device for its block size (2,048 bytes on a disc). Reads are counted in these blocks. Out: the
+   size, or 0 on an error (reported).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsGetSctLen

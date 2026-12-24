@@ -172,7 +172,7 @@ void configure_scene_actor(DrawObjFull *o, SceneActorSlot *slot, s8 owner) {
     slot->reused = 1;
 placed:
     o->active = 1;
-    o->visible = 0;
+    o->visible = 0; /* not drawn */
     o->act[0] = 6;
     o->act[3] = 0;
     o->act[2] = 0;

@@ -14,12 +14,10 @@
 
 extern char _ctype_[];
 
-/* The PS2 library's upper case, through newlib's table (open-bn's Linux build uses glibc's).
-   match: as an inline function; a macro leaves the second conversion in a branch.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
 /* Gives the capital of a small letter; any other character comes back unchanged. Used for comparing texts without
    regard to capitals.
+   The PS2 library's upper case, through newlib's table (open-bn's Linux build uses glibc's).
+   match: as an inline function; a macro leaves the second conversion in a branch.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 static __inline__ int to_upper(int c) {

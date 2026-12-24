@@ -7,7 +7,7 @@ extern char MPSLIB_version_str[];
 
 // src: DW4 src/cri/dvci.c dvCiGetRootDir
 
-/* The library's version text.
+/* Gives the version text of the part of the library that splits a movie file into its streams.
    Games: Both games.
    Versions: Japanese. */
 char *MPS_GetVersionStr(void) {

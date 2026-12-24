@@ -22,8 +22,8 @@ extern volatile Timer utytmr_sub __asm__("D_00258670");
 extern volatile Timer *volatile utytmr_ptr __asm__("utytmr_main");
 extern volatile Uint32 *utytmr_t_count[] __asm__("D_00223210");
 
-/* The timer's count extended to 64 bits: each time the 16-bit hardware count has wrapped, 0x10000 is added. A call that
-   interrupts another works on a copy of the timer, so neither spoils the other's count. 0 when no timer is in use.
+/* Reads CRI's running clock: the console's 16-bit hardware counter, widened so it never wraps. Each time the counter
+   is seen to have gone back to the start, 65,536 is added. Out: the count; 0 when no counter is in use.
    Games: Both games.
    Versions: Japanese. */
 // src: DECOMPME 3taxY.c UTY_GetTmr
@@ -36,8 +36,12 @@ Sint64 UTY_GetTmr(void) {
     }
 
     tmr = 0;
+    /* Count this call in. A call that arrives while another is half-way through (from an interruption) is told apart
+       by the count. */
     utytmr_lock++;
     if (utytmr_lock == 1) {
+        /* The ordinary case: work on a spare copy, read the counter, add 65,536 if it wrapped, and store the new
+           state. */
         utytmr_sub = utytmr_main;
         utytmr_ptr = &utytmr_sub;
         count = *utytmr_t_count[utytmr_ch] & 0xFFFF;
@@ -47,6 +51,7 @@ Sint64 UTY_GetTmr(void) {
         utytmr_main.count = count;
         tmr = count + utytmr_main.current;
         utytmr_ptr = &utytmr_main;
+    /* A call inside another: read the counter against the state the outer call is using, without storing anything. */
     } else {
         count = *utytmr_t_count[utytmr_ch] & 0xFFFF;
         tmr = count + utytmr_ptr->current;

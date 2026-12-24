@@ -296,7 +296,7 @@ void Partner_QueueAdLib(DrawObjFull *obj, u32 what) {
     }
 }
 
-/* Queues the partner's ad-lib for a situation: the number is the table's row, and SITUATION_CALL_FLAG set means ad-lib
+/* Queues the partner's ad-lib for a situation: the number is the table's row, and SITUATION_CALL_FLAG set is ad-lib
    9 in place of the table's. It calls any only by the chance (in 100) for its character and danger level. The table
    gives up to three ad-libs per level: the first is the default, and a roll of 30% moves to the next, and again to
    the one after. The ad-lib then waits the entry's delay. With the entry's lead-in (see AdLibEntry) the partner calls

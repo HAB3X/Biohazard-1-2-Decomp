@@ -363,13 +363,13 @@ s32 script_op_disarm_type33_records(u8 *args) {
     }
     for (i = 0, s = gEnemySets; i < 256; i++, s++) {
         if (s->owner == id && s->type == 0x33 && s->params[0] != 0) {
-            s->hp = 0;
+            s->hp = 0; /* no health left */
             s->params[0] = 0;
         }
     }
     for (i = 0, t = gEnemyPool; i < 50; i++, t++) {
         if (t->active != 0 && t->unkC2B == id && t->kind == 0x33 && t->params[0] != 0) {
-            t->hp = 0;
+            t->hp = 0; /* no health left */
             t->params[0] = 0;
             t->act[0] = 0;
         }
@@ -455,12 +455,12 @@ void func_006D0C00(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) != 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = 2 / gFrameStep;
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--t->timer0 <= 0) {
             t->act[0] = 5;
             t->act[1] = 0;
@@ -491,7 +491,7 @@ void func_006D11C0(Thing *t) {
             if (D_0023C030 != 0) {
                 Enemy_RecoverFromHit(t);
             } else {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
             }
         }
         break;
@@ -544,9 +544,9 @@ void func_006D34D0(Thing *t) {
 void func_006D3510(Thing *t) {
     HitView *v = (HitView *)t;
 
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->parts[33] |= 1;
-    t->enemyFlags |= 0x201;
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
     D_0023C024 = v->held;
     switch (t->act[2]) {
     case 0:
@@ -567,15 +567,15 @@ void func_006D3510(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) != 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             v->wait = 0x5A / gFrameStep;
             Enemy_StartMotionForSet(t, 0x1C, 0, 0.0f, 10.0f);
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--v->wait <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             if (t->unk4 == 0) {
                 EvFlag_PutAsOurs(0x99, 1);
                 return;
@@ -583,7 +583,7 @@ void func_006D3510(Thing *t) {
         }
         break;
     default:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }

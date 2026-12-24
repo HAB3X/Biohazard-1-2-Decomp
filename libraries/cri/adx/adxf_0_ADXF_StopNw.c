@@ -35,7 +35,8 @@ extern char D_0021BD58[];
 
 void adxf_SetCmdHstry(int id, int kind, int prm0, int prm1, int prm2);
 
-/* Asks the read to stop and does not wait; the server step notes when it has. Returns as ADXF_Stop.
+/* Asks the read on an open file to stop and returns at once; the file's regular round notes when it has. Out: as
+   ADXF_Stop.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_StopNw

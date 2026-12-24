@@ -11,7 +11,8 @@
 
 extern char E02080828_ADXT_SetLpFlg_parameter_error[];
 
-/* Switches looping on or off.
+/* Switches a player's looping on or off. With it off, a sound with a loop plays through once and ends. A missing
+   player is reported as an error.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetLpFlg

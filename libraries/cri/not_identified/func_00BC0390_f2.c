@@ -4,7 +4,7 @@
 
 extern int srd_enter_fg;
 
-/* The flag that is set while the read server runs.
+/* Says whether the disc reader's round is running right now.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BC0390.c func_00BC0390

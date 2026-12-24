@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > enemies > targeting > step_actor_heading_to_point_f2.c */
-/* GAME.BIN, File 2: action handlers and dispatchers between 0x5C0000 and 0x640000. */
+/* Enemy steering, File 2: turning toward a point now and then.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "ver.h"
 #include "actord.h"
@@ -16,10 +19,14 @@ s16 Enemy_GetTurnRate(s16 base, f32 scale, f32 offset);
 s32 Enemy_GetTurnStep(s16 cur, s16 target, s16 step);
 s32 Enemy_IsPointInHeadingRange(ActorD *a, f32 *to, u32 range);
 
-/* Counts the actor's timer down; when it runs out measures the distance to the point, takes the heading to it and
-   returns the given heading turned toward that by an amount that depends on the distance; returns 0 on the other
-   frames.
-   File 2 only. */
+/* Works out how far an enemy should turn this frame to head for a point. It only looks every few frames.
+
+   What the player sees: the enemy corrects its course in small turns, not every frame.
+   In: a, the enemy; target, the point; modifier, a base for the turn rate; range, how wide "ahead" is; delay, frames
+   between looks; turnStep, the heading to turn from. Out: the turn for this frame; 0 on frames where it does not look.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 step_actor_heading_to_point(ActorD *a, f32 *target, s16 modifier, u32 range, s8 delay, s16 turnStep) {
     Vec3 dest;
     s16 ang[4];
@@ -29,6 +36,7 @@ s32 step_actor_heading_to_point(ActorD *a, f32 *target, s16 modifier, u32 range,
     f32 dz;
 
     dest = *(Vec3 *)target;
+    /* The point is not ahead of it (unkC9F notes that), or it is against a wall: look this very frame. */
     a->unkC9F = 0;
     if (Enemy_IsPointInHeadingRange(a, &dest.x, range & 0xFFFF) == 0) {
         a->unkC9F = 1;
@@ -37,6 +45,8 @@ s32 step_actor_heading_to_point(ActorD *a, f32 *target, s16 modifier, u32 range,
     if (a->wallFlags != 0) {
         a->timer3 = 1;
     }
+    /* Time to look: measure the distance on the flat, set the wait before the next look, and get the turn rate for that
+       distance and the heading to the point (kept in unkBF4). */
     if (--a->timer3 <= 0) {
         dx = dest.x - a->pos[0];
         dz = dest.z - a->pos[2];

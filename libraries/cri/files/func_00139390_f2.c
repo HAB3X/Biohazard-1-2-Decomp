@@ -31,8 +31,8 @@ Sint32 SRD_GetStat(SRD srd);
 void SVM_LockVar();
 void SVM_UnlockVar();
 
-/* Follows the file's read: when it has ended (3) counts its sectors as read, and frees the read request when it has
-   ended, failed (9) or stopped (0).
+/* Does one round of work for an open file on the game disc: looks at how its read is getting on and updates the file's
+   state. In: `dvg_ci`, the file.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME w9xhE.c dvCiExecHndl
@@ -53,12 +53,14 @@ void dvCiExecHndl(DVG_CI dvg_ci) {
     case 8:
         break;
 
+    /* The read failed: the file is marked failed and the read request given back. */
     case 9:
         dvg_ci->unk2 = 3;
         SRD_Destroy(dvg_ci->srd);
         dvg_ci->srd = NULL;
         break;
 
+    /* The read finished: the blocks count as read, the position moves on, and the request is given back. */
     case 3:
         dvg_ci->unk14 = dvg_ci->unk10;
         dvg_ci->unk2 = 1;
@@ -67,6 +69,7 @@ void dvCiExecHndl(DVG_CI dvg_ci) {
         dvg_ci->srd = NULL;
         break;
 
+    /* The read was dropped: the file is idle again. */
     case 0:
         dvg_ci->unk2 = 0;
         SRD_Destroy(dvg_ci->srd);

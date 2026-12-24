@@ -6,7 +6,8 @@
 #define mpv_ReportError MPVERR_SetCode
 #include "cri/mpv_ob.h" /* Outbreak's layout */
 
-/* Registers a handle's error function and its argument.
+/* Sets the function a picture decoder calls on an error, and a value handed to it. A record that is not a valid
+   decoder is reported as error 0xFF030203.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvapi.c MPV_EntryErrFunc
@@ -23,7 +24,8 @@ void MPV_SetErrFunc(MpvHn *mpv, int (*fn)(void *arg), void *arg) {
 }
 
 /* Copies a handle's error record. */
-/* likely: MPV_GetErrInf (high; m2v_GetErrInf's code on the MPV handle)
+/* Copies out a picture decoder's error record. Out: 0, or error 0xFF030204.
+   likely: MPV_GetErrInf (high; m2v_GetErrInf's code on the MPV handle)
    Games: Both games.
    Versions: Japanese. */
 int MPV_copy_error_record(MpvHn *mpv, MpvErrObj *inf) {

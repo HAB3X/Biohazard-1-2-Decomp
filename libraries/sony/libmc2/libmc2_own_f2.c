@@ -1076,7 +1076,8 @@ s32 func_001831D8(s32 port, Mc2CardInfo *info) {
         if (n < 11) {
             return 0x81010086;
         }
-        /* Repair the header if an earlier, interrupted write left it half done; pass two of its numbers to the driver. */
+        /* Repair the header if an earlier, interrupted write left it half done; pass two of its numbers to the
+           driver. */
         func_00183180(port, card);
         func_00187838(port, card->unk44, card->unk40);
         func_00187D40(port);
@@ -1243,14 +1244,12 @@ s32 func_00182C38();
    *err on failure. Syphon's _CreateEntry.
    match: the parent's update is written out twice (once where a free place is found, once after a new cluster), with
    no goto: the compiler joins the two copies itself, and it moves the first copy's failure blocks to the end. */
-/* @bug: when the directory has no parent entry, the new-cluster path returns 0x81019002 itself instead of -1 with
-   *err set, as the other path does.
-   Games: File 2 only.
-   Versions: Japanese. */
 /* Puts a new entry into a folder on a memory card. It takes the first unused place; when the folder's blocks are all
    full it adds a block to the folder. Then it adds one to the entry count kept in the folder's own "." entry.
    In: `port`, the card; `entry`, the new entry; `cluster`, the folder's first block; `skip`, how many entries the
    folder has; `err`, where to put an error code. Out: the place the entry went to, or -1 with `err` set.
+   @bug: when the directory has no parent entry, the new-cluster path returns 0x81019002 itself instead of -1 with
+   *err set, as the other path does.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B8C10.c _CreateEntry
@@ -1741,7 +1740,8 @@ s32 func_001858D0(s32 port, char *path, char *data, s32 off, s32 len) {
             return 0x8101001C;
         }
     }
-    /* Step 3. A file with no block yet: take a free one, set the date, write the entry back and write everything out. */
+    /* Step 3. A file with no block yet: take a free one, set the date, write the entry back and write everything
+       out. */
     if (st.unk10 == 0xFFFFFFFF) {
         cl = func_00182D68(port, &err);
         if (err) {

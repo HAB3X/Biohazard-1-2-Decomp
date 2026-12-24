@@ -8,7 +8,8 @@
 extern MpsWork *mps_work;
 void mpslib_InitErr(MpsErr *err);
 
-/* Clears the work area, which holds the error record and nhn handles, and marks every handle as free.
+/* Lays out the stream splitters' work memory: clears it, sets up the shared error record, and marks every splitter as
+   free. In: `nhn`, how many; `work`. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mps.c mpslib_InitLibWork

@@ -134,7 +134,7 @@ void Zombie_ShrinkAndRelocate(Thing *t) {
             *(Vec3 *)t->pos = *(Vec3 *)place->pos;
             t->timer0 = 2;
         }
-        Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 6:
         if (--t->timer0 < 0) {
@@ -165,7 +165,7 @@ void Zombie_Reappear(Thing *t) {
         t->pos[2] = D_0071A048[t->set].v;
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         if (Enemy_IsRunByThisMachine(t)) {
             if (gEnemySetTimer[t->set] == 0xFF) {
                 gEnemySets[t->set].dead = 0;
@@ -205,7 +205,7 @@ void Zombie_FadeOutBody(Thing *t) {
         if (--t->timer1 <= 0) {
             t->act[2]++; /* on to the next piece */
         }
-        Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 2:
         if (t->color[0] < 8) {
@@ -220,7 +220,7 @@ void Zombie_FadeOutBody(Thing *t) {
         t->color[2] = c;
         t->color[1] = c;
         t->color[3] = c;
-        Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 3:
         t->visible = 0; /* not drawn */
@@ -360,7 +360,7 @@ void Zombie_HoldUntilReleased(Thing *t) {
         Zombie_SetMotionBlend(t, 0x3B, 0);
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         if (gEnemySets[t->set].released != 0) {
             t->act[2]++; /* on to the next piece */
             t->timer1 = (s16)gEnemySets[t->set].startDelay * 60 / gFrameStep;
@@ -368,7 +368,7 @@ void Zombie_HoldUntilReleased(Thing *t) {
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         if (--t->timer1 <= 0) {
             t->act[2]++; /* on to the next piece */
         }

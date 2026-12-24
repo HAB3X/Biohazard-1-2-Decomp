@@ -111,7 +111,7 @@ Drafts that do not match the game yet: `Char_FindAimTarget`.
 
 | Function | What it does |
 |---|---|
-| `Scissortail_ChooseTargetActionF2` | Chooses floor or wall attack/approach step from target range and bearing |
+| `Scissortail_ChooseTargetActionF2` | Chooses the scissortail's next action and step |
 
 ### [scissortail_dispatch.c](scissortail_dispatch.c)
 
@@ -148,17 +148,17 @@ Drafts that do not match the game yet: `Char_FindAimTarget`.
 
 | Function | What it does |
 |---|---|
-| `Scissortail_Init` | Action 0 of the scissortail: sets up its model matrix, collision spheres, wall or floor posture, and starting action (hidden in action 5, dead in action 4, or ... |
-| `Scissortail_TakeHit` | Answers a hit on the scissortail: notes the attacker, plays the hit effect and sound and applies the damage (a kill or a knockdown marks its enemy set) |
-| `Scissortail_PickStepVariantF2` | Picks act[3], the variant of the current action and step: at random for most, by which side its target is on for action 1 step 9, by the distance to its target ... |
-| `Scissortail_CanStepSideways` | Probes a sideways segment on the scissortail's surface; when the probe drops below its floor height or misses a supporting surface, starts a turn or retreat ... |
+| `Scissortail_Init` | Action 0: sets a scissortail up |
+| `Scissortail_TakeHit` | Answers a hit on a scissortail |
+| `Scissortail_PickStepVariantF2` | Picks the variant (act[3]) of the action and step the scissortail is starting |
+| `Scissortail_CanStepSideways` | Tests whether the scissortail can step sideways along the surface it clings to |
 
 ### [scissortail_leap_and_grab.c](scissortail_leap_and_grab.c)
 
 | Function | What it does |
 |---|---|
-| `Scissortail_LeapDownAttack` | Attack step 2, as func_00626050 from a wall or ceiling: waits out its crouch plus the motion's length, then springs off (motion 0x14) at 15.625 units a frame ... |
-| `Scissortail_GrabTarget` | Attack step 3: grabs its target |
+| `Scissortail_LeapDownAttack` | Attack, step 2: the scissortail leaps down from a wall or ceiling |
+| `Scissortail_GrabTarget` | Attack, step 3: the scissortail clings to a character it caught |
 
 ### [scissortail_reactions.c](scissortail_reactions.c)
 

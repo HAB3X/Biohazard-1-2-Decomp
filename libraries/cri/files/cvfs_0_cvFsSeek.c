@@ -8,7 +8,8 @@
 extern char cvFsSeek_1_handle_error[];
 extern char cvFsSeek_2_vtbl_error[];
 
-/* Moves a file's read position and returns the new one; 0 on an error.
+/* Moves an open file's read position. In: `hdl`; `offset`; `origin`, what the offset counts from. Out: the new
+   position, or 0 on an error (reported).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsSeek

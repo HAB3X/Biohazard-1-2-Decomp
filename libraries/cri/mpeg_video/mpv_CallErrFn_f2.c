@@ -17,7 +17,7 @@ typedef struct {
 
 typedef MWERR_OBJ *MWERR;
 
-/* Keeps the error code in the error record and, when it is not 0, calls the error function, if one is set.
+/* Stores an error number in an error record and, when it is not 0, calls the record's error function, if one is set.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME uwijn.c mpverr_SetCodeSub

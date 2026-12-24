@@ -7,7 +7,8 @@
 
 int func_0014AAE8(int adxb);
 
-/* The block length of the decoder's ADXB.
+/* Gives a detail of the sound an ADX decoder is working on, by asking its unpacker through func_0014AAE8: in this
+   copy, the sound values in one block.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_0014FAE0.gcc_o1.c func_0014FC30

@@ -16,7 +16,8 @@ extern int htci_execserver_enter_flg;
 int SVM_TestAndSet(int *flag);
 void htCiExecHndl(HtCiFile *file);
 
-/* Runs one step of every open file. Does nothing when it is called again while it runs.
+/* Does one round of work for every open file on the developer's computer (the "host" device, used in development in
+   place of the disc). If it is called again while a round is running, the second call does nothing.
    Games: File 2 only.
    Versions: Japanese. */
 // src: GODHAND src/cod/00323a00.c htCiExecServer

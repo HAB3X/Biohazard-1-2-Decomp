@@ -22,7 +22,7 @@ typedef struct HtCiFile {
 
 extern HtCiFile htg_ci_obj[13];
 
-/* A free file handle: the last free one of the 13, or 0 when all are in use.
+/* Finds a free record for an open file on the developer's computer. Out: the record, or 0 when all 13 are in use.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_alloc

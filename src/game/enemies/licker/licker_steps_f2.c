@@ -370,7 +370,7 @@ void Licker_FadeOutStep(ActorD *a) {
         }
         break;
     }
-    Actor_AdvanceMotionTracks(a, 0.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks(a, 0.0f); /* speed 0: hold the animation on its frame */
 }
 
 /* Action 5 (hidden): makes it unhittable, switches its floor handling off, on the first frame restores full colour,

@@ -42,6 +42,10 @@ void SKG_GenerateKey(void*, Sint32, Sint16*, Sint16*, Sint16*);
 #else
 #endif
 
+/* Gives how many bits each unpacked sound value has: 16 for ADX; for the other formats 4, 8 or 16 by the sound's own
+   kind.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_bsc.c ADXB_GetOutBps
 Sint32 ADXB_GetOutBps(ADXB adxb)  {
     Sint16 format;
@@ -72,16 +76,25 @@ Sint32 ADXB_GetOutBps(ADXB adxb)  {
     return 16;
 }
 
+/* Gives the length of the extra information block in the sound's header.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_bsc.c ADXB_GetAinfLen
 Sint32 ADXB_GetAinfLen(ADXB adxb)  {
     return adxb->unkC8;
 }
 
+/* Gives the volume the sound's header asks for.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_bsc.c ADXB_GetDefOutVol
 Sint16 ADXB_GetDefOutVol(ADXB adxb)  {
     return adxb->unkDC;
 }
 
+/* Gives the left-right position the sound's header asks for, for one channel.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_bsc.c ADXB_GetDefPan
 Sint16 ADXB_GetDefPan(ADXB adxb, Sint32 arg1)  {
     return adxb->unkDE[arg1];
@@ -89,14 +102,21 @@ Sint16 ADXB_GetDefPan(ADXB adxb, Sint32 arg1)  {
 
 extern char D_0021B830[];
 
+/* Finds the three key numbers for a scrambled ADX sound. In: `adxb`; `arg1`, the header's version; `arg2`, the kind of
+   scrambling; `arg3`, a number from the header; `arg4` to `arg6`, where to put the key. Out: 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_bsc.c adxb_get_key
 Sint32 adxb_get_key(ADXB adxb, Uint8 arg1, Uint8 arg2, Sint32 arg3, Sint16* arg4, Sint16* arg5, Sint16* arg6)  {
     Char8 sp[9];
 
+    /* Only version 4 and later can be scrambled; otherwise the key is all zeros. */
     if (arg1 >= 4) {
+        /* Kind 16 and up: the key is made from the header's number, written as text. */
         if (arg2 >= 0x10) {
             sprintf(sp, D_0021B830 /* "%08X" */, arg3);
             SKG_GenerateKey(sp, 8, arg4, arg5, arg6);
+        /* Kind 8 to 15: the key set by the game, or the library's default key when none was set. */
         } else if (arg2 >= 8) {
             if ((adxb->unk9C == 0) && (adxb->unk9E == 0) && (adxb->unkA0 == 0)) {
                 adxb->unk9C = adxb_def_k0;
@@ -121,11 +141,18 @@ Sint32 adxb_get_key(ADXB adxb, Uint8 arg1, Uint8 arg2, Sint32 arg3, Sint16* arg4
     return 0;
 }
 
+/* Gives a sound unpacker's state.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_bsc.c ADXB_GetStat
 Sint32 ADXB_GetStat(ADXB adxb)  {
     return adxb->stat;
 }
 
+/* Hands an unpacker the next stretch of packed data. In: `arg1`, the data; `arg2`, its length in bytes, turned into
+   whole blocks (ADX) or whole sound frames (other formats). The round's counts start from 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_bsc.c ADXB_EntryData
 void ADXB_EntryData(ADXB adxb, Sint32 arg1, Sint32 arg2)  {
     if (adxb->format == 0) {
@@ -143,6 +170,9 @@ void ADXB_EntryData(ADXB adxb, Sint32 arg1, Sint32 arg2)  {
     }
 }
 
+/* Starts a stopped unpacker on the data it was handed.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_bsc.c ADXB_Start
 void ADXB_Start(ADXB adxb)  {
     if (adxb->stat == 0) {
@@ -162,6 +192,9 @@ void ADXB_Start(ADXB adxb)  {
 
 void ADXB_ExecOneAdx(ADXB adxb);
 
+/* Does one round of unpacking, by the sound's format: ADX, AHX speech, SPSD, AIFF, AU, WAV or AC-3.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_bsc.c ADXB_ExecHndl
 void ADXB_ExecHndl(ADXB adxb)  {
     if (adxb->format == 0) {

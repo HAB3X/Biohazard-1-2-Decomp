@@ -9,7 +9,7 @@
 extern char D_0021B8E8[];
 extern char D_0021B920[];
 
-/* Checks the number and the buffer for a file list: 0, or -3 after an error report.
+/* Checks an archive number (0 to 255) and that memory for its table was given. Out: 0, or -3 after an error report.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c adxf_ChkPrmPt

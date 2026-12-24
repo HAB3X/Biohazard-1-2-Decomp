@@ -13,7 +13,7 @@ extern char cvFsGetNumTr_1_handle_error[];
 
 extern char cvFsGetNumTr_2_vtbl_error[];
 
-/* Asks the file's device how much it has transferred; 0 without a handle or when the device has no such function.
+/* Asks how many bytes of the read in progress on a file have arrived. Out: the count, or 0 on an error (reported).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsGetNumTr

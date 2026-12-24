@@ -85,7 +85,7 @@ s32 Thanatos_TakeHitB(Thing *t) {
     s8 result;
     u8 phase;
 
-    if (Enemy_IsRunByThisMachine(t) && t->unk13D == 0xB) {
+    if (Enemy_IsRunByThisMachine(t) && t->hurtStep == 0xB) {
         t->hp = 1;
     }
     Enemy_RollWaitByDifficulty(t, t->unkC2A);
@@ -123,14 +123,14 @@ s32 Thanatos_TakeHitB(Thing *t) {
         }
     }
     if (result == 1) {
-        t->noHitTimer = 0xFF;
+        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         t->act[0] = 4;
         t->act[1] = 0;
         t->act[2] = 0xFF;
         t->act[3] = 0;
         Player_CountHit(D_0023C024);
         if (t->unk4 != 0) {
-            if (t->unk13D == 0xB) {
+            if (t->hurtStep == 0xB) {
                 EvFlag_PutAsOurs(0x9C, 1);
                 EvFlag_PutAsOurs(0x9B, 1);
             } else {

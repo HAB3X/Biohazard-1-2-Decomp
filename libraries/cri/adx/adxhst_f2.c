@@ -6,7 +6,7 @@
 #define ADXPS2_IsExistFcacheHost func_00131138
 #include "cri/htci.h"
 
-/* Whether the host file list has a file of this name.
+/* Says whether the table of known files on the developer's computer has a file.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxhst.c ADXPS2_IsExistFcacheHost

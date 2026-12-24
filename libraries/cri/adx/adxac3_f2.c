@@ -9,7 +9,7 @@
 
 extern void (*adxb_ac3_setinsjfn)(void *ac3, SfdSj *sj);
 
-/* Gives the input stream joint sj to the AC-3 part of the decoder, when it has one.
+/* Tells an unpacker's AC-3 part which pipe its packed data comes from, when it has such a part.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxac3.c ADXB_Ac3TermSupply

@@ -15,7 +15,7 @@ extern char D_002260C8[];
 
 int scePrintf(const char *format, ...);
 
-/* Sets the function that is told about the joint's errors, and the object it gets.
+/* Sets the function a fixed-memory pipe calls on an error, and a value handed to it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/sj_mem.c fn_80057B48
@@ -24,7 +24,8 @@ void SJMEM_EntryErrFunc(SjMem *sj, void (*func)(void *obj, int code), void *obj)
     sj->errobj = obj;
 }
 
-/* PS2RNA_ClearBuf: the PS2 output has no such call, so it only prints that.
+/* Stands in for a sound-output call (PS2RNA_ClearBuf) that this console's output does not have: it only prints that
+   for developers.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/sj_mem.c fn_80057D60

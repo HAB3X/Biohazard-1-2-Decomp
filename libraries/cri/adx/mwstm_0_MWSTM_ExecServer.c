@@ -3,7 +3,7 @@
 /* CRI ADX: an empty call.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwstm.c. */
 
-/* Does nothing; the same empty code as DW4's MWSTM_ExecServer.
+/* Would tell a sound output the sound's length; does nothing here.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwstm.c MWSTM_ExecServer

@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 
-/* The volume the header asks for; 0 without one.
+/* Gives the volume the sound's header asks for; 0 when there is none.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetDefOutVol

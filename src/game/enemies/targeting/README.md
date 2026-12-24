@@ -16,7 +16,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_ShowHitEffect` | Shows the effect of a hit on an enemy: builds a matrix facing back along the hit direction (flat), picks the effect from the hit kind, changed for some enemy ... |
+| `Enemy_ShowHitEffect` | Shows the effect of a hit on an enemy, where the hit landed |
 
 ### [hit_effects.c](hit_effects.c)
 
@@ -30,7 +30,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_PickBestPlayer` | Picks a player target in t->unkBB6 order, or locks onto a close unflagged player when unkC32 is 0 |
+| `Enemy_PickBestPlayer` | Picks the player an enemy goes for |
 
 ### [random_waits.c](random_waits.c)
 
@@ -40,7 +40,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `start_motion_on_unmarked_tracks` | Sets up every animation layer that has no mark yet from the enemy type's motion record |
+| `start_motion_on_unmarked_tracks` | Starts an animation on every layer of an enemy that is not marked to keep what it is playing |
 
 ### [step_actor_heading_to_point_f2.c](step_actor_heading_to_point_f2.c)
 
@@ -48,7 +48,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `step_actor_heading_to_point` | Counts the actor's timer down; when it runs out measures the distance to the point, takes the heading to it and returns the given heading turned toward that by ... |
+| `step_actor_heading_to_point` | Works out how far an enemy should turn this frame to head for a point |
 
 ### [target_priorities_f1.c](target_priorities_f1.c)
 
@@ -62,19 +62,19 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `S16_ClampAbs` | v limited to -lim..lim |
-| `Enemy_Notices` | Whether t notices player or NPC p: within far, inside t's view of width range and not hidden (unless it is within 300 and has status 0x20000000) |
-| `Actor_RotateVector` | Turns v by t's angles into out |
-| `Enemy_PickTarget` | Picks t's target among those it knows well enough (interest above range): a player (targetChoice 0), a player before an NPC (1) or an NPC before a player (2); ... |
-| `Enemy_ScoreTargetInView` | Updates t's interest in target from proximity, sight cone and close range, or decays it when unseen |
-| `Enemy_ForgetTargets` | Makes t forget everyone it knows about (unkBF8, and unkC30) |
-| `Enemy_IsInView` | Whether the point to is inside t's view, range wide (0x10000: all round) |
-| `Enemy_TurnTowardPos` | How far t turns towards pos now: every `frames` calls, or at once when pos is out of its view (unkC83) or byte 0x16C is set, a step that is smaller the further ... |
-| `notice_if_run_by_this_machine` | Whether t notices p, when t is ours to run; 0 otherwise |
-| `Enemy_BearingFromTarget` | The direction from player target to t: the relation table's, turned round |
-| `Enemy_GetRandomLongWait` | One of D_006F78C0's waits at random, in game frames (at least 1) |
-| `Enemy_TableRowHasBits` | Whether entry i of D_0023AC78 has any of mask's bits |
-| `Vec_StepForward10` | Writes a step of 10 units in direction ang to out's x and z; y stays as it was |
+| `S16_ClampAbs` | Keeps a number between -lim and lim: returns v, or the nearer limit when v is outside |
+| `Enemy_Notices` | Tells whether an enemy notices a player or partner |
+| `Actor_RotateVector` | Turns a direction the way an actor faces |
+| `Enemy_PickTarget` | Picks whom an enemy goes for |
+| `Enemy_ScoreTargetInView` | Raises or lowers an enemy's interest in one possible target |
+| `Enemy_ForgetTargets` | Makes an enemy forget everyone: every interest number goes to 0 |
+| `Enemy_IsInView` | Tells whether a point is inside an actor's view |
+| `Enemy_TurnTowardPos` | Works out how far an enemy should turn this frame to face a place |
+| `notice_if_run_by_this_machine` | The same as Enemy_Notices, but answers 0 on a machine that does not run this enemy (another player's does) |
+| `Enemy_BearingFromTarget` | Returns the direction from a player to an enemy: the direction to the player, turned half a turn |
+| `Enemy_GetRandomLongWait` | Returns a random long wait, 1 to 7 seconds, in frames of game time (at least 1) |
+| `Enemy_TableRowHasBits` | Returns 1 when entry i of the table D_0023AC78 has any of mask's bits set, 0 when not |
+| `Vec_StepForward10` | Makes a step of 10 units in a direction on the flat |
 
 ### [targeting_f1.c](targeting_f1.c)
 
@@ -82,8 +82,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_GetAngleToPoint` | The angle, seen from above, from the enemy's heading to the direction of (x, z): positive one way round, negative the other |
-| `Enemy_PickNpcTarget` | Looks through the ten NPCs for the nearest one that t knows well enough (its interest in the NPC above range) and keeps it as the best target; a nearer one ... |
+| `Enemy_GetAngleToPoint` | Returns the angle, seen from above, between the way an actor faces and the direction of a point |
+| `Enemy_PickNpcTarget` | Looks for a partner (NPC) for an enemy to go for |
 
 Drafts that do not match the game yet: `Enemy_DecayInterest`.
 
@@ -93,15 +93,15 @@ Drafts that do not match the game yet: `Enemy_DecayInterest`.
 
 | Function | What it does |
 |---|---|
-| `Enemy_GetAngleToPoint` | The angle, seen from above, from the enemy's heading to the direction of (x, z): positive one way round, negative the other |
-| `Enemy_GetTurnStep` | How far to turn from one angle towards another this time: step, or a single unit once less than step is left; 0 when they are equal |
-| `notice_if_run_by_this_machine` | Whether t notices p, when t is ours to run; 0 otherwise |
-| `Enemy_PickNpcTarget` | Looks through the ten NPCs for the nearest one that a knows well enough (0xC14 above limit) and keeps it as the best target (its number in gBestTargetIndex, ... |
-| `Enemy_PickEnemyTarget` | Takes another enemy as the best target when a knows it well enough (0xC28 above limit): kind 2 and the enemy of set 0xC43 |
-| `Enemy_CanTargetPlayerF2` | Whether enemy a can pick player slot: 1 when they are in the same room and the player is in the game, without status 8 or flag 0x10000, not in motion 10 or (as ... |
-| `Enemy_ListActive` | Lists the enemies in use: the numbers of the first ten at D_00766730, and 0xFF in the rest of its 40 bytes |
-| `Enemy_IsPointInHeadingRange` | Whether the direction from a to the point, plus half of range, is within range: a view range wide round heading 0 (a's own heading is left out) |
-| `Enemy_GetViewSide` | Where the direction from `from` to `to` lies in a's view, range wide: 0xFFFF for an all-round view (0x10000), 0x8002 or 0x8001 in view on one side of its ... |
+| `Enemy_GetAngleToPoint` | Returns the angle, seen from above, between the way an actor faces and the direction of a point |
+| `Enemy_GetTurnStep` | Works out one frame's turn from one angle toward another |
+| `notice_if_run_by_this_machine` | The same as Enemy_Notices (here under its address name, func_00611900), but answers 0 on a machine that does not run this enemy |
+| `Enemy_PickNpcTarget` | Looks for a partner (NPC) for an enemy to go for |
+| `Enemy_PickEnemyTarget` | Takes another enemy as the target, when this enemy's interest in it (unkC28) is over the limit |
+| `Enemy_CanTargetPlayerF2` | Tells whether an enemy may pick a player as its target |
+| `Enemy_ListActive` | Lists the enemies in use |
+| `Enemy_IsPointInHeadingRange` | Tells whether the direction from an actor to a point lies within a slice "range" wide, centred on heading 0 of the room (the actor's own heading is not used) |
+| `Enemy_GetViewSide` | Tells where a point lies in an actor's view |
 
 Drafts that do not match the game yet: `Enemy_DecayInterest`.
 
@@ -109,15 +109,16 @@ Drafts that do not match the game yet: `Enemy_DecayInterest`.
 
 | Function | What it does |
 |---|---|
-| `enqueue_work_pointer_with_tags2_7` | Queues the enemy for this frame's later work (request 2, 7), unless bit 2 of 0x54A says not |
-| `Enemy_PickRandomWait` | One of the eight waits in row of D_006F7700 at random, in game frames (at least 1) |
-| `Vec_RotateByAngles` | Turns the vector v by three angles into out |
-| `return_geometric_target_bearing_relative` | The direction from o to t, measured now, counted from a quarter turn before o's heading: under 0x8000 is in front of it |
-| `return_cached_target_bearing_relative` | The direction of player t from o, by the relation table, counted from an eighth of a turn before o's heading: under 0x4000 is within 45 degrees of it |
-| `Effect_StartContactEffect0` | Starts contact effect 0 at pos, turned by three angles |
-| `Enemy_NoHitEffect` | No effect for hit kind zero |
-| `Enemy_CanTargetPlayer` | Whether enemy a can pick player idx: 1 when they are in the same room and the player is in the game, without status 8 and not in motion 10 or (as character 2) ... |
-| `Enemy_GetTurnRate` | How far to turn at once towards something at distance base: half of angle, less factor times a fifth of the distance (kept between 10 and 1000), at least 1 |
+| `enqueue_work_pointer_with_tags2_7` | Queues an enemy for this frame's later work (request 2, 7), unless movement flag 4 (nothing can hit it) is set |
+| `Enemy_PickRandomWait` | Returns a random short wait from one row of the table D_006F7700, in frames of game time (at least 1) |
+| `Vec_RotateByAngles` | Turns a direction by three angles |
+| `Enemy_BearingToPlayer` | Returns where a player is, seen from an enemy: the direction to the player, counted from a quarter turn before the way the enemy faces |
+| `return_geometric_target_bearing_relative` | The same answer as Enemy_BearingToPlayer, but measured afresh from the two places instead of read from the table |
+| `return_cached_target_bearing_relative` | Returns where a player is, seen from an enemy, counted from an eighth of a turn before the way the enemy faces |
+| `Effect_StartContactEffect0` | Starts the plain hit effect (kind 1) at a place, turned by three angles |
+| `Enemy_NoHitEffect` | Shows nothing: the entry for hit kind 0 in the table of hit effects |
+| `Enemy_CanTargetPlayer` | Tells whether an enemy may pick a player as its target |
+| `Enemy_GetTurnRate` | Works out how fast an enemy may turn toward something, from how far away it is: the nearer, the faster |
 
 Drafts that do not match the game yet: `Angle_TurnStepToward`.
 
@@ -125,10 +126,10 @@ Drafts that do not match the game yet: `Angle_TurnStepToward`.
 
 | Function | What it does |
 |---|---|
-| `Enemy_UpdatePlayerInterest` | Runs func_00604870, which works out how well t knows each player (unkBF8) |
-| `Enemy_RollWaitFrames` | One of kind's eight frame counts (D_006F7840) at random, in game frames (at least 1) |
-| `Enemy_RandomWaitFrames` | One of D_006F78D0's frame counts at random, in game frames (at least 1) |
-| `start_motion_on_unmarked_tracks` | Starts motion from frame start on every layer of t that isn't held (byte 0x1B of the layer), blending by blend |
+| `Enemy_UpdatePlayerInterest` | Brings an enemy's interest in each player up to date (func_00604870 does the work) |
+| `Enemy_RollWaitFrames` | Returns a random short wait from one row of D_006F7840, in frames of game time (at least 1) |
+| `Enemy_RandomWaitFrames` | Returns a random short wait from D_006F78D0 (2 to 6), in frames of game time (at least 1) |
+| `start_motion_on_unmarked_tracks` | Starts an animation on every layer of an enemy that is not marked to keep what it is playing |
 
 Drafts that do not match the game yet: `Enemy_RollWaitByDifficulty`.
 
@@ -138,7 +139,7 @@ Drafts that do not match the game yet: `Enemy_RollWaitByDifficulty`.
 
 | Function | What it does |
 |---|---|
-| `Enemy_Notices` | Tells whether thing t notices character o: o must be within farLimit and in t's view, and then either a close, flagged player or one the cached target check or ... |
+| `Enemy_Notices` | Tells whether an enemy notices a player, a partner or another enemy |
 
 ### [timer_choices.c](timer_choices.c)
 

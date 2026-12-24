@@ -24,7 +24,8 @@ extern AdxfPtInfo *adxf_ptinfo[256];
 extern char D_0021BEB8[];
 extern char D_0021BEE0[];
 
-/* Checks that archive ptid is loaded and has a file flid: 0, or -3 after an error report.
+/* Checks an archive number and a file number before a look-up: the archive must be loaded (numbers 0 to 255) and the
+   file within it. Out: 0, or -3 after an error report.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c adxf_ChkPrmGfr

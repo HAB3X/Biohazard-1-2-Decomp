@@ -36,8 +36,8 @@ struct _adx_xpdobj {
 typedef struct _adx_xpdobj ADX_XPDOBJ;
 typedef ADX_XPDOBJ *ADXPD;
 
-/* Gives an idle expander nblk blocks of mono data and the buffer to expand them into. 1 when taken, 0 when it is
-   busy.
+/* Gives an idle expanding worker blocks of one-channel data and the area to expand them into. Out: 1 when taken, 0
+   when the worker is busy.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME w9tY9.c ADXPD_EntryMono

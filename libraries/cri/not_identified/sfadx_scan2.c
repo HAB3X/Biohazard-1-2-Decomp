@@ -8,7 +8,8 @@
 
 void sfadxt_WtPause(AdxtObj *adxt, SfdTst *blk, int value);
 
-/* Queues the length of the audio, once ADXT has read it, while no length is queued.
+/* Once the sound decoder has read the sound's header, notes the sound's total length and sampling rate for the movie's
+   clock, if no length is noted yet.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_HeadDecCallBack
@@ -27,7 +28,7 @@ void sfadxt_HeadDecCallBack(SfdPly *h) {
     }
 }
 
-/* Whether the input buffer has ended.
+/* Says whether a movie's sound input has ended.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_GetTermSrc
@@ -35,7 +36,7 @@ int sfadxt_GetTermSrc(SfdPly *h) {
     return SFBUF_GetTermFlg(h, h->trn[3].bufIn);
 }
 
-/* Whether the output buffer is marked as ended.
+/* Says whether a movie's sound output is marked as ended.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_GetTermDst
@@ -43,7 +44,7 @@ int sfadxt_GetTermDst(SfdPly *h) {
     return SFBUF_GetTermFlg(h, h->trn[3].bufOut[0]);
 }
 
-/* Marks whether the output buffer has ended.
+/* Marks whether a movie's sound output has ended.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_SetTermDst
@@ -51,7 +52,7 @@ void sfadxt_SetTermDst(SfdPly *h, int value) {
     SFBUF_SetTermFlg(h, h->trn[3].bufOut[0], value);
 }
 
-/* Pauses the sound or lets it go on; sound held for the start of the movie stays held.
+/* Pauses a movie's sound or lets it carry on. Sound being held back for the start of the movie stays held.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_DoPause
@@ -64,7 +65,7 @@ void sfadxt_DoPause(SfdPly *h, int value) {
     }
 }
 
-/* The audio part of the seek record; 0 without a record or a header.
+/* Gives the sound part of a movie's saved header record; 0 when there is no record or the sound has no header.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_GetHd

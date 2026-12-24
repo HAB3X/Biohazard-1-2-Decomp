@@ -63,7 +63,7 @@ struct AdxEnc {
     short outpan[2];        /* 0x2EA */
 }; /* size 0x2F0 */
 
-/* Sets the volume, the pans and the data ID back to nothing.
+/* Takes the extra information (volume, positions, identity) out of a packer's header settings.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_ClearAinf

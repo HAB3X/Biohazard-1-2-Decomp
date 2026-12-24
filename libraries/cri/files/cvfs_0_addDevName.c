@@ -9,8 +9,8 @@
 
 extern char percent_s_colon_percent_s[];
 
-/* Makes "device:file" of fname, where the device needs its name there; without a device name the default device's
-   is used.
+/* Puts a device name in front of a file name ("device:file") when that device wants its name there. With no device
+   given, the usual device is used. In: `devname`; `fname`, the file name, rewritten in place.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c addDevName

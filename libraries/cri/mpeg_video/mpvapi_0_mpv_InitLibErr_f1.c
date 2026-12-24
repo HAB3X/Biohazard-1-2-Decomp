@@ -16,6 +16,10 @@ void scePrintf(const char *fmt, ...);
 // src: DW4 src/cri/mpvapi.c mpv_InitLibErr
 void mpv_InitLibErr(void) __asm__("PS2RNA_ClearOverflow");
 
+/* Prints one fixed line for developers. The name suggests it clears the library's error record, but this is all the
+   code does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void mpv_InitLibErr(void)  {
     scePrintf(D_0021F5E0 /* "PS2RNA_ClearOverflow: not implemented\n" */);
 }

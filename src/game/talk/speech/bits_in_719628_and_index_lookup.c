@@ -31,17 +31,17 @@
 
    Games: Both games.
    Versions: Japanese. */
-void set_bit_in_719628(s32 n) {
+void TimerRunningBit_Set(s32 n) {
     gTimerRunningBits[n / 32] |= 1 << (n % 32);
 }
 
-/* Switches flag n off. The same as set_bit_in_719628 above, but "&= ~" switches the bit off.
+/* Switches flag n off. The same as TimerRunningBit_Set above, but "&= ~" switches the bit off.
 
    In: n, the flag's number. Out: nothing.
 
    Games: Both games.
    Versions: Japanese. */
-void clear_bit_in_719628(s32 n) {
+void TimerRunningBit_Clear(s32 n) {
     gTimerRunningBits[n / 32] &= ~(1 << (n % 32));
 }
 

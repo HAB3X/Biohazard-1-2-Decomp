@@ -50,7 +50,8 @@ u8 rmtype[256] = {
     0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08,
 };
 
-/* Returns the priority of a candidate of clause b: the clause's points, or v and 1000 more when v is not 0.
+/* Gives a candidate's ranking: 1,000 plus its "recently used" value when it has one, so learned words come first;
+   otherwise its clause's score. In: `b`, the clause; `v`, the "recently used" value.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00248A80
@@ -62,7 +63,7 @@ u16 kh_priority(BS *b, int v) {
     return b->x08;
 }
 
-/* True for a digit or a letter.
+/* Says whether a character is a digit or a letter, from the table of character kinds.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00248AB0
@@ -70,7 +71,7 @@ int is_alphanum(int c) {
     return rmtype[c & 0xFF] & 0xC0;
 }
 
-/* True for a digit.
+/* Says whether a character is a digit.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00248AD0
@@ -78,7 +79,7 @@ int is_num(int c) {
     return rmtype[c & 0xFF] & 0x80;
 }
 
-/* True for a letter.
+/* Says whether a character is a letter.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00248AF0
@@ -86,7 +87,7 @@ int is_alpha(int c) {
     return rmtype[c & 0xFF] & 0x40;
 }
 
-/* True for a bracket.
+/* Says whether a character is a bracket.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00248B10

@@ -86,7 +86,8 @@ typedef ADX_BASIC *ADXB;
 Sint32 ADX_DecodeInfoSpsd(Sint8 *ibuf, Sint32 ibuflen, Sint16 *dlen, Sint8 *code, Sint8 *bps, Sint8 *blksize,
                           Sint8 *nch, Sint32 *sfreq, Sint32 *total_nsmpl, Sint32 *nsmpl_blk, Sint16 *cdc);
 
-/* Reads an SPSD stream's header into the decoder. Returns the header's length, or 0 for a bad header.
+/* Reads the header of a sound in the SPSD format (an older console's) and sets the unpacker up for it, with no loop.
+   In: `adxb`, the unpacker; `ibuf`, `ibuflen`, the data. Out: the header's length, or 0 when it cannot be read.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME kZjx1.c ADXB_DecodeHeaderSpsd
@@ -94,12 +95,15 @@ Sint32 ADXB_DecodeHeaderSpsd(ADXB adxb, Sint8 *ibuf, Sint32 ibuflen)  {
     Sint16 dlen;
     Sint32 ret;
 
+    /* Step 1. Read the header's values straight into the unpacker's record. */
     adxb->hdcdflag = 1;
     ret = ADX_DecodeInfoSpsd(ibuf, ibuflen, &dlen, &adxb->code, &adxb->bps, &adxb->blklen, &adxb->nch, &adxb->sfreq,
                              &adxb->total_nsmpl, &adxb->blknsmpl, &adxb->cdctype);
     if (ret < 0) {
         return 0;
     }
+    /* Step 2. No loop and no frequency setting; pass the layout on to the working record, and start from the
+       beginning. */
     adxb->cof = 0;
     adxb->nloop = adxb->lp_type = 0;
     adxb->lp_ins_nsmpl = adxb->lp_spos = adxb->lp_sofst = adxb->lp_epos = adxb->lp_eofst = 0;

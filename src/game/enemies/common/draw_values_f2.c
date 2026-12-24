@@ -1,10 +1,16 @@
 /* FILE 2 ONLY | game > enemies > common > draw_values_f2.c */
-/* Each enemy type selects its drawing values here. The fallback list
-   in MAIN points at D_00735030. */
+/* Enemy body spheres, File 2: for each enemy type, the list of spheres that stand for its body (centre x, y, z, then
+   radius), one per variant of the enemy.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "enemy_draw_values.h"
 
+/* The sphere of an enemy type with none of its own: radius 30 at its centre. (The list gDefaultEnemyDraw in the main
+   program points here.) */
 Vec4f D_00735030 = { { 0.0f, 0.0f, 0.0f, 30.0f } };
 
+/* The list for each enemy type, by type number. */
 Vec4f **gEnemyDrawValues[66] = {
     /*  0 */ D_00249CCC, (Vec4f **)D_00721230, D_00249CC0, D_002496F8,
     /*  4 */ gDefaultEnemyDraw, D_00249C70, D_0024A070, (Vec4f **)D_0073E250,

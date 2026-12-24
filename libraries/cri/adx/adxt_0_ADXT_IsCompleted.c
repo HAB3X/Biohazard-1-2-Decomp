@@ -8,7 +8,7 @@
 
 extern char E02080802_ADXT_IsCompleted_parameter_error[];
 
-/* Whether the sound has been played to its end. -1, after an error report, without a handle.
+/* Says whether a player's sound has been played right to its end. -1 with an error report when no player is given.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_IsCompleted

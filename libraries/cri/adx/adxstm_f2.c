@@ -13,8 +13,8 @@ extern AdxStmObj adxstmf_obj[ADXSTM_MAX_OBJ];
 
 void ADXSTMF_SetupHandleMember(AdxStmObj *stm, CvFsHandle *fd, int fofst, int fsize, SfdSj *sj);
 
-/* Takes the first free normal stream (not a real-time one) and sets it up to read part of an open file into sj. 0
-   when none is free.
+/* Takes a free file reader of the ordinary kind and sets it up. In: `fd`, an open file, or 0; `fofst`, `fsize`, the
+   stretch; `sj`, the pipe. Out: the reader, or 0 when none is free.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTMF_CreateCvfs

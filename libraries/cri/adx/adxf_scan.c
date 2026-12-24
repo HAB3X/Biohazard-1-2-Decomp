@@ -32,8 +32,8 @@ struct AdxfHandle {
 
 extern char D_0021BB38[];
 
-/* Gives a handle its file and reads the size; the sectors are counted without a last part of one. -1 without a name
-   or when the file does not open.
+/* Points an open-file record at a disc file by name and finds the file's size. Out: 0; -1 without a name (reported)
+   or when the file cannot be opened.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c adxf_SetFileInfoEx

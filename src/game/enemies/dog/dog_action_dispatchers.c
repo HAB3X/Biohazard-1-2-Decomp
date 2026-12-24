@@ -21,7 +21,7 @@
 void Dog_RunHurtAction(Thing *t) {
     gEnemySets[t->set].dead |= 0x10;
     if (t->act[2] == 0) {
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->color[2] = 0xFF;
         t->color[1] = 0xFF;
         t->color[0] = 0xFF;
@@ -34,7 +34,7 @@ void Dog_RunHurtAction(Thing *t) {
    File 1 only. */
 void Dog_RunDownAction(Thing *t) {
     if (t->act[2] == 0) {
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->color[2] = 0xFF;
         t->color[1] = 0xFF;
         t->color[0] = 0xFF;
@@ -47,7 +47,7 @@ void Dog_RunDownAction(Thing *t) {
    table.
    File 1 only. */
 void Dog_RunHiddenAction(Thing *t) {
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x301;
     if (t->act[2] == 0) {
         t->color[2] = 0xFF;
@@ -69,13 +69,13 @@ void Dog_StartDown(Thing *t);
    to action 5, step 1.
    File 1 only. */
 void Dog_WaitForSignalStep(Thing *t) {
-    t->moveFlags |= 5;
-    t->noFloor = 1;
-    t->skipRootMotion = 1;
+    t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+    t->noFloor = 1; /* it is not put on the floor */
+    t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 0;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 0; /* not drawn */
         break;
     case 1:
         if (gGame.playerNo == get_first_room_owner(t->room)) {
@@ -95,7 +95,7 @@ void Dog_WaitForSignalStep(Thing *t) {
 void Dog_Flinch(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Dog_ChangeMotion(t, t->act[3] + 0x1C, 0.0f);
         break;
     case 1:
@@ -111,11 +111,11 @@ void Dog_Flinch(Thing *t) {
    picks the step by its health and its set's flag.
    File 1 only. */
 void Dog_PlayFallMotion(Thing *t) {
-    t->enemyFlags |= 0x201;
-    t->moveFlags |= 4;
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Dog_ChangeMotion(t, VER(0x26, 0x22), 0.0f);
         break;
     case 1:
@@ -132,7 +132,7 @@ extern f32 gEnemySpeeds[][3];
    File 1 only. */
 void Dog_Attack(Thing *t) {
     if (t->act[2] == 0) {
-        t->visible = 1;
+        t->visible = 1; /* drawn */
         t->color[2] = 0xFF;
         t->color[1] = 0xFF;
         t->color[0] = 0xFF;
@@ -147,9 +147,9 @@ void Dog_Attack(Thing *t) {
 void Dog_MoveStep0(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Dog_ChangeMotion(t, t->act[3], 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
@@ -161,7 +161,7 @@ void Dog_MoveStep0(Thing *t) {
         }
         break;
     case 5:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Dog_ChangeMotion(t, 0x10, 0.0f);
         break;
     case 6:
@@ -181,9 +181,9 @@ void Dog_MoveStep7(Thing *t) {
     if (t->target != NULL) {
         switch (t->act[2]) {
         case 0:
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Dog_ChangeMotion(t, 7, 0.0f);
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
             break;
         case 1:
             if (--t->timer1 < 0) {
@@ -193,7 +193,7 @@ void Dog_MoveStep7(Thing *t) {
             } else {
                 t->rot[1] += S16_ClampAbs(t->targetAngle, 0x5B);
             }
-            Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
+            Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]); /* move the animation on by one frame */
             break;
         }
     }
@@ -206,12 +206,12 @@ void Dog_TurnToTargetStep(Thing *t) {
     if (t->target != NULL) {
         switch (t->act[2]) {
         case 0:
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Dog_ChangeMotion(t, 0x13, 0.0f);
             t->turnStep = t->targetAngle / 0x17 * gFrameStep;
             break;
         case 1:
-            Actor_AdvanceMotionTracks(t, 1.0f);
+            Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
             if (t->layers[0].frame >= 34.0f) {
                 if (t->timer0 != 0) {
                     Dog_StartAction(t, 2, t->act[3]);
@@ -232,13 +232,13 @@ extern f32 gEnemySpeedsColumn1[][3];
    tells the other machines and picks its next action.
    Both games. */
 void Dog_WakeUpStep(Thing *t) {
-    t->moveFlags |= 5;
+    t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->visible = 1;
+        t->act[2]++; /* on to the next piece */
+        t->visible = 1; /* drawn */
         Dog_ChangeMotion(t, VER(8, 7), 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         t->timer1 = t->params[0] * 60 / gFrameStep;
         break;
     case 1:
@@ -248,7 +248,7 @@ void Dog_WakeUpStep(Thing *t) {
             Enemy_SendChangedMessage(t, 0x32);
             choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[t->speedRow][0]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[t->speedRow][0]); /* move the animation on by one frame */
         break;
     }
 }
@@ -260,9 +260,9 @@ void Dog_CircleTargetStep(Thing *t) {
     if (t->target != NULL) {
         switch (t->act[2]) {
         case 0:
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             Dog_ChangeMotion(t, 6, 0.0f);
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
             if (t->act[3] != 0) {
                 t->turnStep = 0x4000;
             } else {
@@ -277,7 +277,7 @@ void Dog_CircleTargetStep(Thing *t) {
             } else {
                 t->rot[1] += S16_ClampAbs(t->targetAngle + t->turnStep, 0x5B);
             }
-            Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
+            Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]); /* move the animation on by one frame */
             break;
         }
         Dog_UpdateHeadTrack(t, 1);

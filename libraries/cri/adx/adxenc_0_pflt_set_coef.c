@@ -28,7 +28,7 @@ typedef struct PredictFilt {
     char pad140[4];
 } PredictFilt;
 
-/* Sets the two prediction coefficients.
+/* Sets a guess-and-difference worker's two guess weights.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c pflt_set_coef

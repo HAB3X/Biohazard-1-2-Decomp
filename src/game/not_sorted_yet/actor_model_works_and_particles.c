@@ -88,7 +88,7 @@ void spawn_effect_b9_burst(DrawObjFull *src, f32 *at) {
             e->kind = 0xB;
             e->unk4 = 0x80;
             e->unk5 = 3;
-            e->visible = 0;
+            e->visible = 0; /* not drawn */
             e->unkE8 = 5.0f + src->pos[1];
             e->timer0 = random_number(1) & 7;
             e->target = src;
@@ -165,7 +165,7 @@ void Effect_StartColourParticle(Obj250L *e) {
     s16 r;
 
     e->act[0] = 1;
-    e->visible = 1;
+    e->visible = 1; /* drawn */
     r = random_number(1) & 0xE;
     if (r >= e->unk240) {
         r = 0;
@@ -250,7 +250,7 @@ void init_model_bound_effect(Obj250L *e) {
     ModelBoundView *v = (ModelBoundView *)e;
     f32 speed;
 
-    e->visible = 1;
+    e->visible = 1; /* drawn */
     e->act[0] = 1;
     e->act[2] = 0;
     e->act[3] = 0;
@@ -352,7 +352,7 @@ void Effect_UpdateModelWork(Obj250L *e) {
                 e->unk214 -= e->unkF0;
                 if (e->unk214 < 0.0f) {
                     e->unk214 = 0.0f;
-                    e->visible = 0;
+                    e->visible = 0; /* not drawn */
                     e->act[0] = 3;
                 }
                 Effect_AdjustPartFade(e, -*(f32 *)&e->unk_C0);

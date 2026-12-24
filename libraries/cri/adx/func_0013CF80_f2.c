@@ -50,8 +50,8 @@ extern char D_0021F058[];
 
 void LSC_CallErrFunc(const Char8 *format, ...);
 
-/* The sectors read of the stream with the id stm_id. 0, after an error report, when the list is NULL or has no such
-   stream.
+/* Gives how many blocks have been read of the entry with a given number in a file queue. Out: the count; 0 with an
+   error report when the queue is missing or has no such entry.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME DUqSq.c LSC_GetStmRdSct

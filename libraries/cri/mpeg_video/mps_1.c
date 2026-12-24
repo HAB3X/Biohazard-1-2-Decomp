@@ -5,8 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/mps.h"
 
-/* Marks the fields of a packet header record as not read yet (-1). Written with the system header's type; DW4's
-   mpslib_InitSys has the same code.
+/* Marks every value of a packet header record as not read yet (-1).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mps.c mpslib_InitSys

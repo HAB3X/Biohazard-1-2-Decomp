@@ -8,7 +8,7 @@
 #include "cri/adxerrs.h"
 #include "cri/htci.h"
 
-/* Passes an error of the file system on to the ADX error function.
+/* Passes an error from the file layer on to the sound library's error path.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxhst.c adxps2_err_host
@@ -16,7 +16,8 @@ void adxps2_err_host(void *obj, const char *msg, int code) {
     ADXERR_CallErrFunc1(msg);
 }
 
-/* Loads the file list, so that its files open without a search; returns its size. Without prm, drops the list.
+/* Loads a list of files on the developer's computer ahead of time, so they open at once. In: `prm`, the list file's
+   name and memory for the table; nothing drops the table. Out: the bytes of the table used.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxhst.c ADXPS2_LoadFcacheHost
@@ -31,7 +32,7 @@ int ADXPS2_LoadFcacheHost(AdxFcachePrm *prm) {
     return size;
 }
 
-/* Whether the host file list has a file of this name.
+/* Says whether the table of known files on the developer's computer has a file.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxhst.c ADXPS2_IsExistFcacheHost
@@ -39,7 +40,8 @@ int ADXPS2_IsExistFcacheHost(const char *fname) {
     return htCiIsExistFcache(fname);
 }
 
-/* Sets how host files are opened and their root folder; without prm, the defaults.
+/* Sets how files on the developer's computer are opened, and their starting folder; with nothing given, the
+   defaults.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxhst.c ADXPS2_SetRdModeHost

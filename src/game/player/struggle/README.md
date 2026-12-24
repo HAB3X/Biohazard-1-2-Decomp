@@ -67,8 +67,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Struggle_RunStepF2` | Runs a character's action 5 by its step, unless a motion change is pending |
-| `Struggle_StepGrab1And2` | Runs grab steps 1 and 2 of action 5: loads the character's struggle count from D_006E7840 row 1 or 2, answers hits and button-mash exhaustion across sub-steps ... |
+| `Struggle_RunStepF2` | Runs a held character's struggle (action 5) for one frame, by its step |
+| `Struggle_StepGrab1And2` | Struggle steps 1 and 2: the character is held by the first or second kind of grab |
 
 ### [struggle_mash_steps.c](struggle_mash_steps.c)
 

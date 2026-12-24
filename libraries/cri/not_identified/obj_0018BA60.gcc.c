@@ -9,7 +9,7 @@
 #define func_0018BC38 SFD_SetSupplySj
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 
-/* Gives the decoder its supply; a bad handle is error 0xFF000139.
+/* Hands a movie decoder the details of its data supply. A record that is not a valid decoder gives error 0xFF000139.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_0018BA60.gcc.c func_0018BC38

@@ -9,7 +9,7 @@
 
 #include "cri/adx_ps2.h"
 
-/* Sets the user's vertical blank callback (server type 1, slot 0).
+/* Registers a function of the game's to run on the screen-refresh round.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXM_SetCbUsrVsync

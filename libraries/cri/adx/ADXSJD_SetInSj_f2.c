@@ -28,7 +28,7 @@ typedef ADXSJD_OBJ *ADXSJD;
 void ADXB_SetAhxInSj(ADXB adxb, SJ sj);
 void ADXB_SetAc3InSj(ADXB adxb, SJ sj);
 
-/* Sets the decoder's input stream joint and tells the AHX and AC-3 decoders about it.
+/* Sets the pipe a sound decoder takes its packed data from, and tells the AHX and AC-3 parts about it too.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME Pt3cn.c ADXSJD_SetInSj

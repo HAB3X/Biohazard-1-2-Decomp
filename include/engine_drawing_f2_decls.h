@@ -33,7 +33,7 @@ extern MotionEntry *D_0034F680[];
 void begin_render_pass_once(void);
 void Lights_SetMode(s32 mode);
 s32 Render_GetState(u8 cmd);
-void flSetRenderState(s32 cmd, u32 arg);
+#include "capcom/render_state.h" /* flSetRenderState */
 void select_top_two_eligible_lights(f32 *p, s32 group);
 void draw_actor_node_axes(DrawObjFull *obj);
 void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void *, s32), u32 color);

@@ -236,7 +236,8 @@ int inflate_blocks(inflate_blocks_statef *s, z_streamp z, int r)
                 s->sub.trees.index = i;
             }
         }
-        /* Build the two main tables (bytes and lengths; distances) from the lengths, and make a code reader for them. */
+        /* Build the two main tables (bytes and lengths; distances) from the lengths, and make a code reader for
+           them. */
         s->sub.trees.tb = Z_NULL;
         {
             uInt bl, bd;
@@ -387,7 +388,8 @@ int inflate_fast(uInt bl, uInt bd, inflate_huft *tl, inflate_huft *td, inflate_b
     md = inflate_mask[bd];
 
     /* do until not enough input or output space for fast loop */
-    /* For each code, while at least 258 bytes of room and 10 bytes of input remain: a plain byte is put straight out. */
+    /* For each code, while at least 258 bytes of room and 10 bytes of input remain: a plain byte is put straight
+       out. */
     do { /* assume called with m >= 258 && n >= 10 */
         /* get literal/length code */
         GRABBITS(20) /* max bits for literal/length code */
@@ -783,13 +785,6 @@ int inflate_blocks_statemachine(z_streamp z, int f) {
 /* If BMAX needs to be larger than 16, then h and x[] should be uLong. */
 #define BMAX 15 /* maximum bit length of any code */
 
-/* huft_build: builds the multi-level decoding tables for n code lengths b
- * (values below s are literal, the others d[]/e[]); Z_BUF_ERROR if the
- * code set is incomplete, Z_DATA_ERROR if invalid.
- * match: static and above its callers, as in zlib: inflate_trees_dynamic sets its second call up by that.
- * File 1 JP/US + File 2 only.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
 /* Builds the look-up tables the zlib unpacker reads codes with. Packed data uses short codes for common values and
    long codes for rare ones (a "Huffman" code); the stream gives only each value's code length, and this works out the
    codes and lays them out so that a code is found by using its bits as a table position. Long codes go through a first
@@ -800,6 +795,11 @@ int inflate_blocks_statemachine(z_streamp z, int f) {
    a code or the memory is too small; -5 when the code is incomplete.
    Step map: 1 count the values of each length; 2 shortest and longest; 3 check the lengths can form a code; 4 sort the
    values by length; 5 make each code and fill the table entries.
+   huft_build: builds the multi-level decoding tables for n code lengths b
+ * (values below s are literal, the others d[]/e[]); Z_BUF_ERROR if the
+ * code set is incomplete, Z_DATA_ERROR if invalid.
+ * match: static and above its callers, as in zlib: inflate_trees_dynamic sets its second call up by that.
+ * File 1 JP/US + File 2 only.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH2 src/lobby/inflate.c huft_build (mh2-decomp, CC0); zlib 1.1.4 inftrees.c
@@ -1051,14 +1051,12 @@ char D_005FB0E0[] = "incomplete distance tree";
 char D_005FB100[] = "empty distance tree with lengths";
 
 // src: MH2 0x00756DA0 (zlib inftrees.c)
-/* inflate_trees_dynamic: the literal/length and distance trees of a
- * dynamic block.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
 /* Builds the two main look-up tables of a block that brings its own codes: one for plain bytes and copy lengths, one
    for copy distances. In: `nl`, `nd`, how many codes of each sort; `c`, their lengths; `bl`, `bd`, the widths wanted,
    replaced by the widths used; `tl`, `td`, where to put the tables; `hp`, table memory; `z`, the stream. Out: 0; -3
    with a message when a set of lengths cannot form a code; -4 when memory ran out.
+   inflate_trees_dynamic: the literal/length and distance trees of a
+ * dynamic block.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH2 0x00756DA0 (zlib inftrees.c)

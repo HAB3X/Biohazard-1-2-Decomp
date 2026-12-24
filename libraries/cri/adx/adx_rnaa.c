@@ -17,20 +17,36 @@ extern struct AXRNAHandle;
 extern void AXRNA_SetOutVol(struct AXRNAHandle *, s32);
 
 // ADXRNA_ClearBuf: empty in retail (single blr).
+
+/* Does nothing in the released game.
+   Games: Both games.
+   Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_rnaa.c fn_8004ED80
 void ADXRNA_ClearBuf(void) {
 }
 
+/* Calls AXRNA_SetBitPerSmpl and nothing else. The name says "get sampling rate"; the name and the code do not agree,
+   and which is right is not known.
+   Games: Both games.
+   Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_rnaa.c fn_8004EDA4
 void ADXRNA_GetSfreq(void) {
     AXRNA_SetBitPerSmpl();
 }
 
+/* Calls AXRNA_SetOutPan and nothing else. The name says "get volume"; the name and the code do not agree, and which is
+   right is not known.
+   Games: Both games.
+   Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_rnaa.c fn_8004EDC4
 void ADXRNA_GetOutVol(void) {
     AXRNA_SetOutPan();
 }
 
+/* Passes its two values on to AXRNA_SetOutVol and nothing else. The name says "get position"; the name and the code do
+   not agree, and which is right is not known.
+   Games: Both games.
+   Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_rnaa.c fn_8004EDE4
 void ADXRNA_GetOutPan(struct AXRNAHandle *handle, s32 value) {
     AXRNA_SetOutVol(handle, value);

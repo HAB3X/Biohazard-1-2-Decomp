@@ -28,7 +28,7 @@ extern Sint32 sjrmt_sbuf[4];
 
 Sint32 DTX_CallUrpc(Sint32 fno, Sint32 *in, Sint32 nin, Sint32 *out, Sint32 nout);
 
-/* Has the IOP reset its joint sj.
+/* Asks the second processor to empty one of its pipes.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME vScwn.c SJRMT_Reset

@@ -31,6 +31,9 @@ extern Sint32 sjmem_init_cnt;
 
 SJMEM_OBJ sjmem_obj[SJMEM_MAX_OBJ] = {0};
 
+/* Starts the fixed-memory pipes. The first caller clears all the records; later callers are only counted.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_Init
 void SJMEM_Init()  {
     if (sjmem_init_cnt == 0) {

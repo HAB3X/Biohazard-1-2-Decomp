@@ -8,7 +8,9 @@
 
 extern void (*m2vapi_SetUsrSj)(M2vObj *hn, int no, struct SfdSj *sj, M2vUsrDatFn fn, void *obj);
 
-/* Sets the joint sj and the function fn for user data no, when the M2V decoder is installed.
+/* Sets the pipe that extra "user data" found in a movie's headers is sent to, and a function to call when some
+   arrives. It only passes the call on to the movie header reader, when that part is installed; otherwise it does
+   nothing. In: `no`, which level of header (movie, group or picture); `sj`; `fn`, `obj`.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_DetachAhx
@@ -18,7 +20,7 @@ void M2V_SetUsrSj(M2vObj *hn, int no, struct SfdSj *sj, M2vUsrDatFn fn, void *ob
     }
 }
 
-/* Leaves the critical section.
+/* Gives back the movie library's lock, which is the sound library's lock.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetOutMode
@@ -26,7 +28,7 @@ void SFLIB_UnlockCs(int *cs) {
     ADXM_Unlock();
 }
 
-/* Memory input element: nothing to start.
+/* Would start the movie library's "data from memory" input; there is nothing to start. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetDrctLvl

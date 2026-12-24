@@ -331,13 +331,13 @@ void Npc_WayStep48Or49(DrawObjFull *o) {
             o->act[1] = 0x48;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
         } else {
             o->act[0] = 1;
             o->act[1] = 0x49;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
         }
     case 2:
         Char_RunSecondaryAction(o);
@@ -362,7 +362,7 @@ void Npc_WayStartAiming(DrawObjFull *o) {
                 o->act[1] = 0;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                Char_SaveStart(o);
+                Char_SaveStart(o); /* remember where it stands as this begins */
             } else {
                 o->wayStep = 3;
             }
@@ -393,7 +393,7 @@ void Npc_WayAimAndFire(DrawObjFull *o) {
             o->act[1] = 0;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
         } else {
             o->wayStep = 5;
         }
@@ -432,7 +432,7 @@ void Npc_WayLowerGun(DrawObjFull *o) {
             o->act[1] = 7;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
         } else {
             o->wayStep = 4;
         }
@@ -474,14 +474,14 @@ void Npc_WayFireRepeatedly(DrawObjFull *o) {
                 o->act[1] = 0;
                 o->act[2] = 0;
                 o->act[3] = 0;
-                Char_SaveStart(o);
+                Char_SaveStart(o); /* remember where it stands as this begins */
             }
         } else if (o->act[0] == 1) {
             o->act[0] = 2;
             o->act[1] = 0;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
         } else {
             o->wayStep = 7;
         }
@@ -529,7 +529,7 @@ void Npc_WayFireRepeatedly(DrawObjFull *o) {
             o->act[1] = 7;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
         }
         break;
     case 5:

@@ -1,6 +1,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > menus > end_of_netwk_short.c */
 /* NETWK.BIN: short functions at the end of the overlay. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
 #include "netwk_browser.h"
@@ -1007,13 +1008,13 @@ s32 func_005D4A70(void) {
 void Lobby_DrawPicture(s32 tex, Sprite2D *s) {
     if (tex != 0) {
         begin_render_pass_once();
-        flSetRenderState(0xD, 0);
-        flSetRenderState(0x5F, 5);
-        flSetRenderState(0x60, 0);
-        flSetRenderState(0x63, 0);
-        flSetRenderState(0x6C, 0);
+        flSetRenderState(RS_BLEND_OP, 0);
+        flSetRenderState(RS_ALPHA_TEST, 5);
+        flSetRenderState(RS_ALPHA_REF, 0);
+        flSetRenderState(RS_TEX_FILTER, 0);
+        flSetRenderState(RS_ZWRITE, 0);
         flReloadTexture(1, &tex);
-        flSetRenderState(4, tex);
+        flSetRenderState(RS_TEXTURE, tex);
         set_blend_mode(4, 5);
         Sprite2D_DrawTexRectScreen(s);
     }

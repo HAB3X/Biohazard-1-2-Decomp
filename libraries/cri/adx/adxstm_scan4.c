@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 
-/* Sets the next sector to read, at most the end of the file; returns it.
+/* Sets the next block a file reader will read, kept within its stretch. Out: the position.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_Seek
@@ -19,7 +19,8 @@ int ADXSTM_Seek(AdxStmObj *stm, int pos) {
     return stm->curpos;
 }
 
-/* A negative sector puts the end of the stream at the end of the file.
+/* Sets the block at which a file reader calls its "end" function. A negative number puts it at the end of the
+   stretch.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_SetEos

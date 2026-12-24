@@ -20,8 +20,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Crowd_SwayFigures` | Sways every figure of the crowd along x, by a sine of its phase |
-| `Crowd_TakeFigure` | Takes the next of the 32 figures, cleared and with its type set; NULL when all are used |
+| `Crowd_SwayFigures` | Sways every figure of one crowd |
+| `Crowd_TakeFigure` | Hands out the next free figure |
 
 ### [crowd_layout_f1.c](crowd_layout_f1.c)
 

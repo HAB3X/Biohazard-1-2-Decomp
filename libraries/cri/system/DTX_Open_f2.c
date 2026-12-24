@@ -19,7 +19,8 @@ typedef DTX_OBJ *DTX;
 
 extern DTX_OBJ dtx_clnt[8];
 
-/* Returns data exchange channel id, or null when there is no such channel.
+/* Gives the message link with a given number. (A message link passes small blocks of commands and answers between the
+   two processors.) In: `id`, 0 to 7. Out: the link, or 0 for a number out of range.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME pnKT1.c DTX_Open

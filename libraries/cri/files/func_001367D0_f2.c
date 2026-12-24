@@ -75,8 +75,8 @@ extern char f2_D_002249A0[];
 
 void cvFsError(const char *msg);
 
-/* Calls the second extra function of the file's device. 0, after an error report, when the handle is NULL or the device
-   has no such function.
+/* Calls a device's second "anything else" function for an open file. In: `hdl`; `code`; `arg`. Out: the device's
+   answer, or 0 on an error (reported).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME TiPov.c cvFsOptFn2

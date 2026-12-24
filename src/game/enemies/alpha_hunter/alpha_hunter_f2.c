@@ -569,7 +569,7 @@ void AlphaHunter_LieDownPosture2F2(ActorD *a) {
         Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(a, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(a, 0.0f); /* speed 0: hold the animation on its frame */
         if (gEnemySetTimer[a->set] == 0xFF) {
             gEnemySets[a->set].dead = 0;
             a->hp = gEnemySets[a->set].maxHp;
@@ -641,7 +641,7 @@ void AlphaHunter_LieDownPosture1F2(ActorD *a) {
         Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(a, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(a, 0.0f); /* speed 0: hold the animation on its frame */
         if (gEnemySetTimer[a->set] == 0xFF) {
             gEnemySets[a->set].dead = 0;
             a->hp = gEnemySets[a->set].maxHp;
@@ -734,7 +734,7 @@ void AlphaHunter_FadeOutAndRelocate(Thing *t) {
         if ((s16)frames <= 0) {
             t->act[2]++; /* on to the next piece */
         }
-        Actor_AdvanceMotionTracks((ActorD *)t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((ActorD *)t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 2:
         if (t->color[0] < 8) {
@@ -747,7 +747,7 @@ void AlphaHunter_FadeOutAndRelocate(Thing *t) {
         }
         level = t->color[0];
         t->color[3] = t->color[1] = t->color[2] = level;
-        Actor_AdvanceMotionTracks((ActorD *)t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((ActorD *)t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 3:
         t->moveFlags |= 1; /* for this frame: walls do not stop it */
@@ -816,14 +816,14 @@ void AlphaHunter_WaitForSetThenIdle(ActorD *a) {
             a->timer1 = steps * 60 / gFrameStep;
             AlphaHunter_SendHiddenStep(a, 1);
         }
-        Actor_AdvanceMotionTracks(a, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(a, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 2:
         a->unkC9E = 1;
         if (--a->timer1 <= 0) {
             a->act[2]++; /* on to the next piece */
         }
-        Actor_AdvanceMotionTracks(a, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(a, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 3:
         a->unkCB0 &= ~8;

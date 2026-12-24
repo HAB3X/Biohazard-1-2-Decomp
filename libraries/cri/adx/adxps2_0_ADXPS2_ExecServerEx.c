@@ -8,7 +8,7 @@
 
 extern int adxps2_server_busy;
 
-/* Runs the player server and the file system server once, unless they are running already.
+/* Runs the sound round and the file round once, unless they are already running. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXPS2_ExecServerEx

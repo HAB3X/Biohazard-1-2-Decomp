@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adxrna.h"
 
-/* The time played, as a sample count and a rate.
+/* Says how far a sound has played, as a count of sound values and the sampling rate, as the sound output reports it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetTimeSfreq

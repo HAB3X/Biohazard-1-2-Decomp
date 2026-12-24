@@ -8,8 +8,9 @@ extern int skg_init_count;
 
 extern int SKG_Init(void);
 
-/* Makes the three key values: each starts at a place of its own in the table of 1024 primes and, for every character
-   of the text, moves to the place that the product with that character's prime gives.
+/* Makes the three key numbers for scrambled sound from a text. Each number starts from its own place in a table of
+   1,024 prime numbers and is stepped through the table once for each character of the text. In: `str`, `len`, the
+   text; `k0`, `k1`, `k2`, where to put the key. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/middleware/cri/adx_bau/func_00157B98.c func_00157B98

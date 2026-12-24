@@ -10,7 +10,8 @@ extern char ntmp0_4d_ntmp2_4d_sum_4d[];
 extern char niop0_4d_niop2_4d_sum_4d[];
 extern char stat_4d_ttl_4d[];
 
-/* Prints how many bytes of channel 0 wait and how many have room, on the EE side and on the IOP side.
+/* Prints, for developers, how much of channel 0's sound is waiting and how much room is left, on this side and on
+   the second processor's side.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c adxt_disp_rna_stat

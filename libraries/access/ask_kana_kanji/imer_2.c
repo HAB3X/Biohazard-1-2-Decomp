@@ -28,7 +28,7 @@ extern u8 mem[72000];
 extern void *free_univ;
 extern int first_init_5;
 
-/* Links the pool's 3000 cells into the list of free ones.
+/* Sets up the typing engine's own memory: 3,000 equal blocks, chained together as free.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002479D0
@@ -43,7 +43,7 @@ void init_univmem(void) {
     first_init_5 = 0;
 }
 
-/* Takes a cell from the pool; 0 when none is left.
+/* Takes one block from the typing engine's memory. Out: the block, or 0 when none is left.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247A90
@@ -58,7 +58,7 @@ void *alloc_mem(void) {
     return r;
 }
 
-/* Gives a cell back to the pool.
+/* Gives one block back to the typing engine's memory.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247AC0
@@ -69,7 +69,7 @@ void free_mem(void *p) {
     }
 }
 
-/* Returns a cell for an entry of a candidate list by clause, or 0 when the memory is used up.
+/* Takes a block from the engine's memory for an entry of the candidate work list. Out: the block, or 0.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247BA0
@@ -83,7 +83,7 @@ KL *alloc_klmem(void) {
     return 0;
 }
 
-/* Frees a list of candidate lists by clause (not the candidates).
+/* Frees the candidate work list itself, not the candidates it points at.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247D30

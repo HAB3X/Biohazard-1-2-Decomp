@@ -1,6 +1,9 @@
 /* FILE 2 ONLY | game > enemies > queen leech > queen_leech_players_and_glide_f2.c */
-/* Queen leech (type 19), File 2: finding a player within a distance and telling whether it can glide back to its
-   saved place. */
+/* The Queen Leech (enemy type 19), File 2: finding a player within a distance, and whether it can glide back to its
+   saved place.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -9,14 +12,18 @@
 #include "vu0.h"
 #include "enemy_ai.h"
 
-
 s32 Char_IsOutOfGame(DrawObjFull *o, s32 a);
 void Vec3_Sub();
 s32 QueenLeech_HasSavedPlace(Thing *t);
 
-/* The number (from 1) of the first player closer than limit, of those in the game, without status 8 and not (as
-   character 2) in motion 0x41; 0 when there is none, 0xFF when another player's console runs this enemy.
-   File 2 only. */
+/* Finds a player nearer than a given distance.
+
+   In: t, the Queen Leech; limit, the distance. Out: the first such player's number plus 1 (1 to 4); 0 when there is
+   none; 0xFF when another player's machine runs this enemy. A player counts when in the game, without status flag 8,
+   and not in state 0x41.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 QueenLeech_FindPlayerWithin(Thing *t, f32 limit) {
     s16 i;
     DrawObjFull *o;
@@ -35,9 +42,14 @@ s32 QueenLeech_FindPlayerWithin(Thing *t, f32 limit) {
     return 0;
 }
 
-/* When the saved action is 1, works out the way and the turn to the saved place, and whether it is more than 200 away.
-   Returns 1 when it is less than 500 away.
-   File 2 only. */
+/* Works out the way back to the Queen Leech's saved place.
+
+   In: t, the Queen Leech. Out: 1 when it has a saved place less than 500 units away; 0 when not. Also kept in its work
+   area: the line to the place, how far it must turn, and whether the place is over 200 units away (farBand 1) or not
+   (0).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 QueenLeech_CanGlideToSavedPlace(Thing *t) {
     SavedTargetThing *v = (SavedTargetThing *)t;
     f32 d;

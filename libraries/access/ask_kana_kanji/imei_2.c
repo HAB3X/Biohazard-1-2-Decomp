@@ -38,8 +38,8 @@ int delwd(u8 *p, WD *w);
 void setkbuf();
 int setkbuflen();
 
-/* Deletes word w from the dictionary's pages: 3 when done, 0 when it is not there, -3 when no dictionary is open, -6
-   when it was opened with mode 0x8000. An entry left without words goes too.
+/* Removes a word from the user dictionary. In: `w`, the word and its reading. Out: 3 when removed; 0 when it is not
+   there; -3 when no dictionary is open; -6 when it is read-only.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00241A80
@@ -54,12 +54,14 @@ int dic_delete(WD *w) {
     int none;
 
     none = 1;
+    /* Step 1. A dictionary must be open and writable. */
     if (dic_fd == -1) {
         return -3;
     }
     if (dic_rw == 0x8000) {
         return -6;
     }
+    /* Step 2. Load the page for the reading and walk to its entry. */
     strncpy(buf, w->yomi, w->len);
     buf[w->len] = 0;
     e = load_page(srch_page(buf));
@@ -80,6 +82,8 @@ int dic_delete(WD *w) {
     if (none != 0) {
         return 0;
     }
+    /* Step 3. Take the word out of the entry. If it was the entry's only word, remove the whole entry; otherwise close
+       the gap the word left. */
     r = delwd(e, w);
     if (r == 0) {
         return 0;
@@ -90,6 +94,7 @@ int dic_delete(WD *w) {
     } else {
         shiftpage(e + ELEN(e) + r, end + 2, -r);
     }
+    /* Step 4. Forget remembered places of entries and mark the page as changed. */
     init_entid_tab();
     update_nowpage();
     return 3;
@@ -97,7 +102,9 @@ int dic_delete(WD *w) {
 
 /* Takes word w out of entry p and returns the number of bytes it had: 0 when it is not there, -1 when it is the only
    word, which stays. */
-/* match: the parameter itself walks the words; with ent as the parameter the code is one instruction shorter.
+/* Takes one word out of a dictionary entry. In: `p`, the entry; `w`, the word. Out: how many bytes the word took; 0
+   when it is not in the entry; -1 when it is the entry's only word (the caller then removes the entry).
+   match: the parameter itself walks the words; with ent as the parameter the code is one instruction shorter.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int delwd(u8 *p, WD *w) {
@@ -111,6 +118,7 @@ int delwd(u8 *p, WD *w) {
     u8 *start;
     int tot;
 
+    /* Step 1. Turn the word's text into the form the dictionary stores. */
     setkbuf(w->tango, buf);
     len = setkbuflen(w->tango);
     ent = p;
@@ -118,6 +126,7 @@ int delwd(u8 *p, WD *w) {
     tot = ELEN(ent);
     end = ent + tot;
     p = ent + ent[2] + 3;
+    /* Step 2. Walk the entry's words for one with the same grammar class and the same characters. */
     while ((start = p, p < end)) {   /* match: start set in a for header or the body gives longer or other code */
         p += 2;
         if (*p < 0xC) {
@@ -131,6 +140,7 @@ int delwd(u8 *p, WD *w) {
         }
     }
     n = p - start;
+    /* Step 3. Close the gap inside the entry and write the entry's new length. */
     if (n > 0) {
         if (start == ent + ent[2] + 3 && p == end) {
             return -1;

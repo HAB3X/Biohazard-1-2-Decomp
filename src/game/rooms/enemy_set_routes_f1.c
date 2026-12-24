@@ -88,7 +88,7 @@ void start_enemy_set_route(EnemySet *rec, EnemySetRouteWork *place) {
 
 /* The gate of an enemy set walking along a route to room `to`: counts its wait down. While the wait still runs, or when
    the route has no door to `to`, answers 0. When the wait has run out it answers 1 (go on), or -1 and reloads the
-   wait when the next door's edge has one of two flags set (the code treats them as "blocked"; their meaning is not
+   wait when the next door's edge has one of two flags set (the code treats them as "blocked"; what they are for is not
    known).
    File 1 only. */
 s32 poll_enemy_set_door_gate(EnemySet *rec, EnemySetRouteWork *t, s8 to) {

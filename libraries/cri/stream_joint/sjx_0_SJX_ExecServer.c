@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/dtx.h"
 
-/* Moves the waiting data of all links.
+/* Does one round of carrying data across for all pipe links.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjx.c SJX_ExecServer

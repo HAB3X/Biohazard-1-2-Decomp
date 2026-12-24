@@ -2,6 +2,7 @@
 /* Loading a character's model and textures: textures 0x1000 + 8 * kind (0x1100 for the high
    detail ones, unk54D == 1), models in gCharacterModelSlots[kind], what they hold in D_003BB520[kind]. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "ver.h"
 #include "effect_data.h"
 #include "sce.h"
@@ -69,14 +70,14 @@ s32 load_room_collision_files(u8 room, u8 a, u8 b);
    Both games. */
 // src: PAL-SERVER 0x001CF360 GUESS (confidence: high)
 void set_model_load_render_state(void) {
-    flSetRenderState(0x15, 2);
-    flSetRenderState(1, 0x800);
-    flSetRenderState(0x12, 0x8000);
-    flSetRenderState(0xC, 0);
-    flSetRenderState(0x66, 1);
-    flSetRenderState(0x62, 1);
-    flSetRenderState(0, 0);
-    flSetRenderState(2, 0);
+    flSetRenderState(RS_MATERIAL_STATE, 2);
+    flSetRenderState(RS_LIGHTING, 0x800);
+    flSetRenderState(RS_FOG_ON, 0x8000);
+    flSetRenderState(RS_SCISSOR, 0);
+    flSetRenderState(RS_FADE_ON, 1);
+    flSetRenderState(RS_UV_SCROLL, 1);
+    flSetRenderState(RS_CULL, 0);
+    flSetRenderState(RS_SPECULAR, 0);
 }
 
 /* The character's textures.
@@ -109,14 +110,14 @@ void reserve_held_item_model_slot(DrawObjFull *obj, u8 kind) {
     D_003BB520[obj->kind][0] = 0;
     /* match: reading unkC through an s32 view of the entry; the member access compiles differently. */
     if (((s32 *)&D_003559A0[kind])[3] != 0) {
-        flSetRenderState(0x15, 2);
-        flSetRenderState(1, 0x800);
-        flSetRenderState(0x12, 0x8000);
-        flSetRenderState(0x62, 1);
-        flSetRenderState(0xC, 0);
-        flSetRenderState(0x66, 1);
-        flSetRenderState(2, 0);
-        flSetRenderState(0, 0);
+        flSetRenderState(RS_MATERIAL_STATE, 2);
+        flSetRenderState(RS_LIGHTING, 0x800);
+        flSetRenderState(RS_FOG_ON, 0x8000);
+        flSetRenderState(RS_UV_SCROLL, 1);
+        flSetRenderState(RS_SCISSOR, 0);
+        flSetRenderState(RS_FADE_ON, 1);
+        flSetRenderState(RS_SPECULAR, 0);
+        flSetRenderState(RS_CULL, 0);
         D_003BB520[obj->kind][0] = 1;
         m = (Slot1468 *)&D_003BB520[obj->kind][4];
         m->buf = record_pool_reserve(0x20, 1);
@@ -262,15 +263,15 @@ void load_scenario_effects(void) {
     s32 n;
 
     set_current_asset_registry_key(0x2000);
-    flSetRenderState(0x15, 2);
-    flSetRenderState(1, 0);
-    flSetRenderState(0x12, 0);
-    flSetRenderState(0x62, 1);
-    flSetRenderState(0xC, 0);
-    flSetRenderState(0x66, 0);
-    flSetRenderState(2, 0);
-    flSetRenderState(0x12, 0);
-    flSetRenderState(0, 0);
+    flSetRenderState(RS_MATERIAL_STATE, 2);
+    flSetRenderState(RS_LIGHTING, 0);
+    flSetRenderState(RS_FOG_ON, 0);
+    flSetRenderState(RS_UV_SCROLL, 1);
+    flSetRenderState(RS_SCISSOR, 0);
+    flSetRenderState(RS_FADE_ON, 0);
+    flSetRenderState(RS_SPECULAR, 0);
+    flSetRenderState(RS_FOG_ON, 0);
+    flSetRenderState(RS_CULL, 0);
     p = &D_00389750;
     D_00389750.buf = record_pool_reserve(0x400, 4);
     D_00389750.unk818 = NULL;
@@ -306,14 +307,14 @@ void load_slot_small_model(u8 *t, u8 slot, u16 id) {
     s32 i = slot;
 
     set_current_asset_registry_key(0x3000 + i * 8);
-    flSetRenderState(0x15, 2);
-    flSetRenderState(1, 0x800);
-    flSetRenderState(0x12, 0x8000);
-    flSetRenderState(0x62, 0);
-    flSetRenderState(0xC, 1);
-    flSetRenderState(0x66, 0);
-    flSetRenderState(2, 0);
-    flSetRenderState(0, 0);
+    flSetRenderState(RS_MATERIAL_STATE, 2);
+    flSetRenderState(RS_LIGHTING, 0x800);
+    flSetRenderState(RS_FOG_ON, 0x8000);
+    flSetRenderState(RS_UV_SCROLL, 0);
+    flSetRenderState(RS_SCISSOR, 1);
+    flSetRenderState(RS_FADE_ON, 0);
+    flSetRenderState(RS_SPECULAR, 0);
+    flSetRenderState(RS_CULL, 0);
     m = (Slot1468 *)(t + 0x70);
     m->buf = record_pool_reserve(8, 0xB);
     m->blocks = (u32 *)(t + 0x890);
@@ -342,14 +343,14 @@ void load_room_object_model(u8 room) {
     Slot1468 *m;
 
     set_current_asset_registry_key(0x2A00);
-    flSetRenderState(0x15, 2);
-    flSetRenderState(1, 0x800);
-    flSetRenderState(0x12, 0x8000);
-    flSetRenderState(0xC, 0);
-    flSetRenderState(0x66, 1);
-    flSetRenderState(0x62, 1);
-    flSetRenderState(0, 0x20);
-    flSetRenderState(2, 0);
+    flSetRenderState(RS_MATERIAL_STATE, 2);
+    flSetRenderState(RS_LIGHTING, 0x800);
+    flSetRenderState(RS_FOG_ON, 0x8000);
+    flSetRenderState(RS_SCISSOR, 0);
+    flSetRenderState(RS_FADE_ON, 1);
+    flSetRenderState(RS_UV_SCROLL, 1);
+    flSetRenderState(RS_CULL, 0x20);
+    flSetRenderState(RS_SPECULAR, 0);
     m = &D_0039A3D0;
     m->buf = record_pool_reserve(0x240, 8);
     m->unk818 = NULL;
@@ -417,13 +418,13 @@ void load_room_effects(u8 room, u8 a, u8 b) {
     Slot1468 *m;
 
     set_current_asset_registry_key(gRoomAssetBank * 0x30 + 0x2100);
-    flSetRenderState(0x15, 0);
-    flSetRenderState(1, 0);
-    flSetRenderState(0x12, 0);
-    flSetRenderState(0x62, 0);
-    flSetRenderState(0xC, 0);
-    flSetRenderState(0x66, 1);
-    flSetRenderState(2, 0);
+    flSetRenderState(RS_MATERIAL_STATE, 0);
+    flSetRenderState(RS_LIGHTING, 0);
+    flSetRenderState(RS_FOG_ON, 0);
+    flSetRenderState(RS_UV_SCROLL, 0);
+    flSetRenderState(RS_SCISSOR, 0);
+    flSetRenderState(RS_FADE_ON, 1);
+    flSetRenderState(RS_SPECULAR, 0);
     m = &D_0038E774;
     if (gOptions.useArchives == 0) {
         m->buf = record_pool_reserve(0x400, 7);
@@ -512,14 +513,14 @@ void load_held_item_model(u8 held, u8 model) {
     entry = &D_00355A40[model];
     slot[0] = 0;
     if (entry->packets != 0) {
-        flSetRenderState(0x15, 2);
-        flSetRenderState(1, 0x800);
-        flSetRenderState(0x12, 0x8000);
-        flSetRenderState(0x62, 1);
-        flSetRenderState(0xC, 0);
-        flSetRenderState(0x66, 1);
-        flSetRenderState(2, 0);
-        flSetRenderState(0, 0);
+        flSetRenderState(RS_MATERIAL_STATE, 2);
+        flSetRenderState(RS_LIGHTING, 0x800);
+        flSetRenderState(RS_FOG_ON, 0x8000);
+        flSetRenderState(RS_UV_SCROLL, 1);
+        flSetRenderState(RS_SCISSOR, 0);
+        flSetRenderState(RS_FADE_ON, 1);
+        flSetRenderState(RS_SPECULAR, 0);
+        flSetRenderState(RS_CULL, 0);
         slot[0] = 1;
         dst = (Slot1468 *)(slot + 4);
         dst->buf = record_pool_reserve(0x20, 3);
@@ -641,15 +642,15 @@ void load_file_list_screen_model(void) {
     s32 language;
 
     set_current_asset_registry_key(0x2400);
-    flSetRenderState(0x15, 2);
-    flSetRenderState(1, 0);
-    flSetRenderState(0x12, 0);
-    flSetRenderState(0x62, 1);
-    flSetRenderState(0xC, 0);
-    flSetRenderState(0x66, 0);
-    flSetRenderState(2, 0);
-    flSetRenderState(0x12, 0);
-    flSetRenderState(0, 0);
+    flSetRenderState(RS_MATERIAL_STATE, 2);
+    flSetRenderState(RS_LIGHTING, 0);
+    flSetRenderState(RS_FOG_ON, 0);
+    flSetRenderState(RS_UV_SCROLL, 1);
+    flSetRenderState(RS_SCISSOR, 0);
+    flSetRenderState(RS_FADE_ON, 0);
+    flSetRenderState(RS_SPECULAR, 0);
+    flSetRenderState(RS_FOG_ON, 0);
+    flSetRenderState(RS_CULL, 0);
     memset(model, 0, sizeof(model));
     language = gOptionsScenario[0];
     sprintf(model, D_00238310, language);
@@ -689,14 +690,14 @@ void load_object_model_with_pictures(u8 n) {
     u8 *load;
 
     set_current_asset_registry_key(0x2A00);
-    flSetRenderState(0x15, 2);
-    flSetRenderState(1, 0x800);
-    flSetRenderState(0x12, 0x8000);
-    flSetRenderState(0xC, 0);
-    flSetRenderState(0x66, 1);
-    flSetRenderState(0x62, 1);
-    flSetRenderState(0, 0x20);
-    flSetRenderState(2, 0);
+    flSetRenderState(RS_MATERIAL_STATE, 2);
+    flSetRenderState(RS_LIGHTING, 0x800);
+    flSetRenderState(RS_FOG_ON, 0x8000);
+    flSetRenderState(RS_SCISSOR, 0);
+    flSetRenderState(RS_FADE_ON, 1);
+    flSetRenderState(RS_UV_SCROLL, 1);
+    flSetRenderState(RS_CULL, 0x20);
+    flSetRenderState(RS_SPECULAR, 0);
     m = (Slot1468 *)&D_39B740;
     ((Slot1468 *)&D_39B740)->buf = record_pool_reserve(0x240, 8);
     ((Slot1468 *)&D_39B740)->unk818 = NULL;

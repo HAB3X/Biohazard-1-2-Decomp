@@ -11,14 +11,14 @@ extern int D_00525B38;         /* how often SFA was started */
 
 int func_0015E6C0(void *rna, char *info);
 
-/* An empty function in the original.
+/* Does nothing.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00149650.gcc.c func_0012C628
 void func_0012C628() {
 }
 
-/* Hands the stream's header information to the renderer; returns 0.
+/* Hands a sound's header details to the sound output. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00149650.gcc.c func_00149678
@@ -27,7 +27,7 @@ int func_00149678(void *rna, char *info) {
     return 0;
 }
 
-/* Counts one more user of SFA and returns the count.
+/* Counts one more user of a part of the movie library and returns the count.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00149650.gcc.c func_00149698

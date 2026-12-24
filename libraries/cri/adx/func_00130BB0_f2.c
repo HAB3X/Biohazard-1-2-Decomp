@@ -8,7 +8,7 @@ typedef signed int Sint32;
 
 Sint32 cvFsGetFileSize(const Sint8 *fname);
 
-/* Stores the size of the file fname in bytes. Always 1.
+/* Gives a file's size in bytes, asked by name. Out: 1.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME BdjpC.c ADXSTM_GetFsizeByte

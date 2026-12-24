@@ -7,7 +7,7 @@ typedef long int Sint64;
 
 extern Sint64 utytmr_unit;      /* ticks in a second */
 
-/* Turns timer ticks into milliseconds.
+/* Turns a count of CRI's clock into thousandths of a second.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME Ijdtu.c UTY_TmrToMsec

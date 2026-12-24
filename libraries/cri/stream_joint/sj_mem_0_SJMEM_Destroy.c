@@ -29,6 +29,9 @@ typedef SJMEM_OBJ* SJMEM;
 
 void SJMEM_Destroy(SJMEM sjmem);
 
+/* Gives a fixed-memory pipe's record back.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_Destroy
 void SJMEM_Destroy(SJMEM sjmem)  {
     if (sjmem != NULL) {

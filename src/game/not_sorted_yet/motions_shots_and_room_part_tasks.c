@@ -1221,7 +1221,7 @@ void Char_NoteMotionSource(DrawObjFull *o, u8 set) {
     case 9:
     case 10:
     case 11:
-        p = Char_Get(o->hitterType, o->hitterIndex);
+        p = Char_Get(o->hitterType, o->hitterIndex); /* who did it, from its hit record */
         if (p != NULL) {
             b = p->kind;
             a = 0xFF;
@@ -1343,7 +1343,7 @@ void *Char_GetMotionSet(DrawObjFull *o, s8 set) {
     case 9:
     case 10:
     case 11:
-        p = Char_Get(o->hitterType, o->hitterIndex);
+        p = Char_Get(o->hitterType, o->hitterIndex); /* who did it, from its hit record */
         if (p == NULL) {
             return NULL;
         }

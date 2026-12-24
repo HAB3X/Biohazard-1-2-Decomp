@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/mpv.h"
 
-/* Not supported in this build: always -1.
+/* Would decode one picture from a pipe; not supported in this build. Out: always -1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvapi.c MPV_DecPicSj

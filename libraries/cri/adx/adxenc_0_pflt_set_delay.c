@@ -28,7 +28,7 @@ typedef struct PredictFilt {
     char pad140[4];
 } PredictFilt;
 
-/* Sets the last two samples, the newest first.
+/* Sets a guess-and-difference worker's last two values, the newest first.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c pflt_set_delay

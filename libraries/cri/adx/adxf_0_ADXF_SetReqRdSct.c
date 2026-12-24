@@ -32,7 +32,8 @@ struct AdxfHandle {
 
 extern char D_0021BF08[];
 
-/* Sets how many sectors one read request takes; not while a read is running.
+/* Sets how many blocks an open file asks its disc reader for at a time. Not allowed while a read is going on
+   (reported as an error).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_SetReqRdSct

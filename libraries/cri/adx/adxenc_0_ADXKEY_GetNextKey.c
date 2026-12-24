@@ -4,7 +4,7 @@
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxenc.c. */
 #define ADXKEY_GetNextKey SKG_GetNextKey
 
-/* Steps the key value: multiplies it by *mul and adds *add.
+/* Steps a key number on for the next block: multiplies it by one number and adds another. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_GetNextKey

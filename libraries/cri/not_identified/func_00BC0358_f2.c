@@ -4,7 +4,7 @@
 
 extern char *(*mpvhook_fn_GetVersionStr)(void);
 
-/* The version text of the M2V decoder; 0 when it is not installed.
+/* Gives the movie picture decoder's version text, or 0 when no decoder is installed.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BC0358.c func_00BC0358

@@ -10,7 +10,7 @@ extern int adxf_ldptnw_ptid;
 
 void adxf_CloseLdptnwHn(void);
 
-/* Stops the loading of an archive's file list, when one is being loaded.
+/* Stops the loading of an archive's table of contents, if one is being loaded.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_StopPtLd

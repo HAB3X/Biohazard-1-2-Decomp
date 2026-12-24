@@ -87,8 +87,10 @@ const Float32 AdxQtblFloat1[256] = {
     -524288.0f, -458752.0f, -393216.0f, -327680.0f, -262144.0f, -196608.0f, -131072.0f, -65536.0f,
 };
 
-/* Decodes ADX blocks of one channel to 16-bit samples with the floating-point filter; returns the blocks done (it stops
-   at an end-code block). The byte swap of the block header is written the way the original compiled.
+/* Unpacks blocks of one-channel ADX sound into 16-bit sound values. Each block is a 2-byte scale and 32 values of 4
+   bits each. Every value is the guess from the two values before, plus the stored 4 bits times the scale. In: `ibuf`,
+   `nblk`, the packed blocks; `obuf_l`, where the sound goes; `dly_l`, the two carried-over values, updated; `k0`,
+   `k1`, the guess's weights. Out: the blocks done; fewer when the end-of-data mark is met.
    Games: Both games.
    Versions: Japanese. */
 // src: RECVX src/cri/mwlib/ee/lib/libadxe/adx_dcd3.c ADX_DecodeMonoFloat
@@ -110,6 +112,7 @@ Sint32 ADX_DecodeMonoFloat(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 *dly
 
     ibufdt = (Uint8*)ibuf;
     
+    /* Step 1. Take up the two values carried over from the block before, and the weights. */
     d0_l = dly_l[0] * 65536;
     d1_l = dly_l[1] * 65536;
     
@@ -118,6 +121,7 @@ Sint32 ADX_DecodeMonoFloat(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 *dly
     
     for (blkno2 = 0; blkno2 < nblk; blkno2++) 
     {
+        /* Step 2. For each block: read the scale. A set top bit marks the end of the data. */
         code = LOAD_BE16(ibufdt);
         
         if ((code & 0x8000)) 
@@ -129,6 +133,7 @@ Sint32 ADX_DecodeMonoFloat(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 *dly
         
         ibufdt += 2;
         
+        /* Step 3. For each byte, two values: look the 4 bits up, add the guess, and write the top 16 bits out. */
         for (sno = 0; sno < 32; sno += 2)
         {
             qsig = *ibufdt++;
@@ -157,13 +162,16 @@ Sint32 ADX_DecodeMonoFloat(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 *dly
         }
     }
     
+    /* Step 4. Keep the last two values for the next block. */
     dly_l[0] = (Sint32)d0_l >> 16;
     dly_l[1] = (Sint32)d1_l >> 16;
     
     return nblk;
 }
 
-/* The same for two channels, kept as two channels.
+/* Unpacks blocks of two-channel ADX sound into two channels of 16-bit sound values, by the same formula as
+   ADX_DecodeMonoFloat. In: `ibuf`, `nblk`, the packed blocks; output and carried-over values for left and right; `k0`,
+   `k1`, the guess's weights. Out: the blocks done; fewer when the end-of-data mark is met.
    Games: Both games.
    Versions: Japanese. */
 // src: RECVX src/cri/mwlib/ee/lib/libadxe/adx_dcd3.c ADX_DecodeSteFloatAsSte
@@ -190,6 +198,7 @@ Sint32 ADX_DecodeSteFloatAsSte(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 
     Float32 dt_l;
     Float32 dt_r;
 
+    /* Step 1. Take up the two carried-over values of each channel, and the weights. */
     d0_l = dly_l[0] * 65536;
     d1_l = dly_l[1] * 65536;
     
@@ -201,6 +210,8 @@ Sint32 ADX_DecodeSteFloatAsSte(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 
     
     ibufdt_r = (Uint8*)ibuf;
     
+    /* Step 2. The channels' blocks alternate, 18 bytes each: left, right, left, right. Read both scales; a set top bit
+       in either marks the end of the data. */
     for (blkno2 = 0; blkno2 < (nblk / 2); blkno2++) 
     {
         ibufdt = ibufdt_r;
@@ -228,6 +239,8 @@ Sint32 ADX_DecodeSteFloatAsSte(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 
         ibufdt += 2;
         ibufdt_r += 2;
         
+        /* Step 3. For each byte of each channel, two values: look the 4 bits up, add the guess, and write the top 16
+           bits out. */
         for (sno = 0; sno < 32; sno += 2)
         {
             qsig = *ibufdt++;
@@ -277,6 +290,7 @@ Sint32 ADX_DecodeSteFloatAsSte(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 
         }
     }
     
+    /* Step 4. Keep each channel's last two values for the next block. */
     dly_l[0] = (Sint32)d0_l >> 16;
     dly_l[1] = (Sint32)d1_l >> 16;
     
@@ -286,7 +300,9 @@ Sint32 ADX_DecodeSteFloatAsSte(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 
     return nblk;
 }
 
-/* The same for two channels, mixed down to one.
+/* Unpacks blocks of two-channel ADX sound and mixes the two channels into one: each output value is left plus right,
+   times 0.7. The same value is written to both outputs. In: as ADX_DecodeSteFloatAsSte. Out: the blocks done; fewer
+   when the end-of-data mark is met.
    Games: Both games.
    Versions: Japanese. */
 // src: RECVX src/cri/mwlib/ee/lib/libadxe/adx_dcd3.c ADX_DecodeSteFloatAsMono
@@ -313,6 +329,7 @@ Sint32 ADX_DecodeSteFloatAsMono(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16
     Float32 dt_l;
     Float32 dt_r;
 
+    /* Step 1. Take up the two carried-over values of each channel, and the weights. */
     d0_l = dly_l[0] * 65536;
     d1_l = dly_l[1] * 65536;
     
@@ -324,6 +341,8 @@ Sint32 ADX_DecodeSteFloatAsMono(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16
     
     ibufdt_r = (Uint8*)ibuf;
     
+    /* Step 2. The channels' blocks alternate, 18 bytes each: left, right, left, right. Read both scales; a set top bit
+       in either marks the end of the data. */
     for (blkno2 = 0; blkno2 < (nblk / 2); blkno2++) 
     {
         ibufdt = ibufdt_r;
@@ -351,6 +370,7 @@ Sint32 ADX_DecodeSteFloatAsMono(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16
         ibufdt += 2;
         ibufdt_r += 2;
         
+        /* Step 3. For each byte of each channel, two values: unpack both channels, mix, and write. */
         for (sno = 0; sno < 32; sno += 2)
         {
             qsig = *ibufdt++;
@@ -392,6 +412,7 @@ Sint32 ADX_DecodeSteFloatAsMono(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16
         }
     }
     
+    /* Step 4. Keep each channel's last two values for the next block. */
     dly_l[0] = (Sint32)d0_l >> 16;
     dly_l[1] = (Sint32)d1_l >> 16;
     

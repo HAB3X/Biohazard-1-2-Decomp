@@ -194,8 +194,8 @@ void Player_StepPairedAction(DrawObjFull *o) {
             partnerRow = selfRow = 3;
             break;
         }
-        Actor_AdvanceMotionTracks(o, 0.0f); /* move the animation on by one frame */
-        Actor_AdvanceMotionTracks(partner, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(o, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks(partner, 0.0f); /* speed 0: hold the animation on its frame */
         /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */

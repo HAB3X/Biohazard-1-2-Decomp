@@ -106,21 +106,34 @@ void htci_init_flist(void);
 
 void htci_get_finf(const char *name, HtCiFileLoc *loc);
 
+/* Says whether file positions on the developer's computer are 64-bit, by asking the disc reader.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiGetFileSystem64
 int htCiGetFileSystem64(void)  {
     return SRD_GetFilesystem64();
 }
 
+/* Passes on the setting for whether calls to the developer's computer hold the device lock.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiSetLockHost
 void htCiSetLockHost(int sw)  {
     SRD_SetLockHost(sw);
 }
 
+/* Says whether calls to the developer's computer hold the device lock.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiGetLockHost
 int htCiGetLockHost(void)  {
     return SRD_GetLockHost();
 }
 
+/* Gives the developer's-computer file device's table of file functions, for adding it to the file layer. It also puts
+   the device's starting folder and name back to their defaults.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiGetInterface
 CvFsVtbl *htCiGetInterface(void)  {
     htci_build;
@@ -129,6 +142,9 @@ CvFsVtbl *htCiGetInterface(void)  {
     return &htci_vtbl;
 }
 
+/* Waits a very short while by counting.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_wait
 void htci_wait(void)  {
     int count;
@@ -137,6 +153,9 @@ void htci_wait(void)  {
     }
 }
 
+/* Hands an error message from the developer's-computer file device to the registered error function, if there is one.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_call_errfn
 void htci_call_errfn(void *detail, const char *message)  {
     if (htci_err_func != 0) {
@@ -144,6 +163,9 @@ void htci_call_errfn(void *detail, const char *message)  {
     }
 }
 
+/* Says whether any open file on the developer's computer is being read right now. Out: 1 when one is.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_is_exec_hn
 int htci_is_exec_hn(void)  {
     int i;
@@ -155,6 +177,10 @@ int htci_is_exec_hn(void)  {
     return 0;
 }
 
+/* Asks whether the read on one file on the developer's computer is still going on. Out: 1 while it is; 0 when it has
+   ended or the question failed.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_is_exec_hn_one
 int htci_is_exec_hn_one(HtCiFile *h)  {
     int result;
@@ -169,6 +195,10 @@ int htci_is_exec_hn_one(HtCiFile *h)  {
     return ret;
 }
 
+/* When a read reaches past the end of a file on the developer's computer, fills the part of the memory beyond the
+   file's end with zeros, so no stale data is left there. In: `h`, the file; `nsct`, the blocks asked for.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_zero_padding
 void htci_zero_padding(HtCiFile *h, int nsct)  {
     unsigned long long end;
@@ -182,7 +212,8 @@ void htci_zero_padding(HtCiFile *h, int nsct)  {
 
 void htCiExecHndl(HtCiFile *h);
 
-/* Finishes the handle's read once its SRD request ends (dvCiExecHndl's shape on the host file system).
+/* Does one round of work for an open file on the developer's computer: looks at how its read is getting on and updates
+   the file's state. In: `h`, the file.
    Games: Both games.
    Versions: Japanese. */
 void htCiExecHndl(HtCiFile *h)  {
@@ -199,11 +230,13 @@ void htCiExecHndl(HtCiFile *h)  {
     case 7:
     case 8:
         break;
+    /* The read failed: the file is marked failed and the read request given back. */
     case 9:
         h->state = 3;
         SRD_Destroy(h->stm);
         h->stm = NULL;
         break;
+    /* The read finished: the blocks count as read, the position moves on, and the request is given back. */
     case 3:
         h->done = h->req;
         h->state = 1;
@@ -211,6 +244,7 @@ void htCiExecHndl(HtCiFile *h)  {
         SRD_Destroy(h->stm);
         h->stm = NULL;
         break;
+    /* The read was dropped: the file is idle again. */
     case 0:
         h->state = 0;
         SRD_Destroy(h->stm);
@@ -220,6 +254,10 @@ void htCiExecHndl(HtCiFile *h)  {
     SVM_UnlockVar();
 }
 
+/* Does one round of work for every open file on the developer's computer (the "host" device, used in development in
+   place of the disc). If it is called again while a round is running, the second call does nothing.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiExecServer
 void htCiExecServer(void)  {
     int i;
@@ -233,12 +271,19 @@ void htCiExecServer(void)  {
     }
 }
 
+/* Registers the function the developer's-computer file device reports errors to, and a value handed to it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiEntryErrFunc
 void htCiEntryErrFunc(void (*callback)(void *context, const char *message, void *detail), void *context)  {
     htci_err_func = callback;
     htci_err_obj = context;
 }
 
+/* Says whether a file exists on the developer's computer. The device's table of known files is asked first; failing
+   that, it tries to open the file. Out: 1 when it exists, 0 when not or no name is given.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiIsExistFile
 int htCiIsExistFile(const char *name)  {
     HtCiFileLoc loc;
@@ -262,6 +307,9 @@ int htCiIsExistFile(const char *name)  {
     return 1;
 }
 
+/* Gives the size of a file on the developer's computer (the low 32 bits of the 64-bit size).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiGetFileSize
 int htCiGetFileSize(const char *fname)  {
     return htCiGetFileSize64(fname);
@@ -269,6 +317,10 @@ int htCiGetFileSize(const char *fname)  {
 
 long htCiGetFileSize64(const char *fname);
 
+/* Finds the size of an open file on the developer's computer by moving to its end and reading the position. Out: the
+   size, 0 on failure.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_get_fsize_opened
 long htci_get_fsize_opened(int fd)  {
     long result;
@@ -287,6 +339,9 @@ long htci_get_fsize_opened(int fd)  {
     return result;
 }
 
+/* Finds a free record for an open file on the developer's computer. Out: the record, or 0 when all 13 are in use.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_alloc
 HtCiFile *htci_alloc(void)  {
     HtCiFile *found = 0;
@@ -305,7 +360,8 @@ extern int htg_ci_dbg_out_lv;
 void htCiStopTr(HtCiFile *h);
 void htci_free(HtCiFile *h);
 
-/* Stops any read, closes the host file unless it came from the file cache, and frees the handle.
+/* Closes a file on the developer's computer: stops a read still going on, closes the file (unless it came from the
+   table of known files, which keeps its files open), and frees the record.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiClose
@@ -329,12 +385,20 @@ void htCiClose(HtCiFile *h) {
     }
 }
 
+/* Clears an open file's record on the developer's-computer device, which frees it.
+   Games: Both games.
+   Versions: Japanese. */
 void htci_free(HtCiFile *h)  {
     memset(h, 0, sizeof(HtCiFile));
 }
 
 extern char D_0021ED30[];
 
+/* Moves the read position of a file on the developer's computer, counted in 2,048-byte blocks. In: `h`, the file;
+   `offset`; `origin`, what the offset counts from: 0 the start, 1 the present position, 2 the end. Out: the new
+   position, kept within the file; 0 without a record (reported).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiSeek
 int htCiSeek(HtCiFile *h, int offset, int origin)  {
     int position;
@@ -363,6 +427,9 @@ int htCiSeek(HtCiFile *h, int offset, int origin)  {
 
 extern char D_0021ED30[];
 
+/* Gives the read position, in blocks, of a file on the developer's computer; 0 without a record (reported).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiTell
 int htCiTell(HtCiFile *h)  {
     if (h == 0) {
@@ -378,9 +445,14 @@ extern char D_0021ED48[];
 
 extern char D_0021ED68[];
 
+/* Starts reading blocks from a file on the developer's computer. In: `h`, the file; `nsct`, how many blocks; `buf`,
+   where to put them. Out: how many blocks will be read (fewer at the end of the file); 0 when nothing was started.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiReqRd
 int htCiReqRd(HtCiFile *h, int nsct, char *buf)  {
     unsigned long nbyte;
+    /* Step 1. Check the record, the count and the memory. Only one read at a time is allowed on this device. */
     if (h == 0) {
         htci_call_errfn(h, D_0021ED30 /* "E0092712:handl is null." */);
         return 0;
@@ -399,14 +471,17 @@ int htCiReqRd(HtCiFile *h, int nsct, char *buf)  {
     if (h->state == 2) {
         return 0;
     }
+    /* Asking for no blocks counts as finished at once. */
     if (nsct == 0) {
         h->state = 1;
         return 0;
     }
+    /* Step 2. Take the disc reader's request record. */
     h->stm = SRD_Create();
     if (h->stm == 0) {
         return 0;
     }
+    /* Step 3. Work out the count, cut down to what is left of the file, and zero the memory past the file's end. */
     h->buf = buf;
     h->req = (nsct < h->nsct - h->pos) ? nsct : h->nsct - h->pos;
     nbyte = nsct << 11;
@@ -414,9 +489,12 @@ int htCiReqRd(HtCiFile *h, int nsct, char *buf)  {
         nbyte = h->size;
     }
     htci_zero_padding(h, h->req);
+    /* Step 4. Hand the request to the reader. */
     if (SRD_ReqRdHst(h->stm, h->fd, h->pos, nbyte, buf) == 0) {
         return 0;
     }
+    /* Step 5. In "wait" mode, run the read to its end here and move the position on. Otherwise mark the file as
+       reading. */
     if (htci_open_mode == 1) {
         SRD_WaitForExecServer();
         SRD_ExecServer();
@@ -435,6 +513,10 @@ int htCiReqRd(HtCiFile *h, int nsct, char *buf)  {
 
 extern char D_0021ED30[];
 
+/* Gives the state of a read on a file on the developer's computer. A missing file record is reported as an error and
+   counts as idle.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiGetStat
 int htCiGetStat(HtCiFile *h)  {
     if (h == 0) {
@@ -444,6 +526,9 @@ int htCiGetStat(HtCiFile *h)  {
     return h->state;
 }
 
+/* Gives the block size used for files on the developer's computer: always 2,048 bytes, as on the disc.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiGetSctLen
 int htCiGetSctLen(void)  {
     return 0x800;
@@ -451,6 +536,10 @@ int htCiGetSctLen(void)  {
 
 extern char D_0021ED30[];
 
+/* Says how many bytes the last read on a file on the developer's computer brought, once it has finished; 0 in any
+   other state.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiGetNumTr
 int htCiGetNumTr(HtCiFile *h)  {
     if (h == 0) {
@@ -463,11 +552,17 @@ int htCiGetNumTr(HtCiFile *h)  {
     return 0;
 }
 
+/* Gives the 64-bit size of a file on the developer's computer.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_get_filesize64
 long htci_get_filesize64(const char *fname)  {
     return htCiGetFileSize64(fname);
 }
 
+/* Gives the upper half of the 64-bit count of bytes a read brought, never more than the file's size.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_getnumtr_upper
 int htci_getnumtr_upper(h)
     HtCiFile *h;  {
@@ -475,6 +570,9 @@ int htci_getnumtr_upper(h)
     return (long long)(h->size < size ? h->size : size) >> 32;
 }
 
+/* Gives the lower half of the 64-bit count of bytes a read brought, never more than the file's size.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_getnumtr_lower
 int htci_getnumtr_lower(h)
     HtCiFile *h;  {
@@ -482,12 +580,18 @@ int htci_getnumtr_lower(h)
     return (int)((h->size < size ? h->size : size) & 0xFFFFFFFF);
 }
 
+/* Gives the upper half of a file's 64-bit size on the developer's computer.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_filesize_upper
 int htci_filesize_upper(fname)
     const char *fname;  {
     return htci_get_filesize64(fname) >> 0x20;
 }
 
+/* Gives the lower half of a file's 64-bit size on the developer's computer.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_filesize_lower
 int htci_filesize_lower(fname)
     const char *fname;  {
@@ -495,6 +599,11 @@ int htci_filesize_lower(fname)
 }
 
 /* match: old-style getter definitions called with no arguments; retail never loads a0 before these calls */
+/* The "anything else" function of the developer's-computer file device. In: `handl`, the file or path; `arg1`, which
+   request: 0xC8 and 0xC9 the halves of the 64-bit byte count, 0xCA to 0xCD the halves of a 64-bit file size, 0x12B "do
+   you handle 64-bit sizes" (answer 1). Out: the answer, 0 for an unknown request.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiOptFn1
 int htCiOptFn1(void *obj, int code)  {
     int result;
@@ -524,6 +633,10 @@ int htCiOptFn1(void *obj, int code)  {
     return result;
 }
 
+/* Says whether a path has a colon among its first 16 characters, which marks a device name in front. Out: 1 when it
+   has.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_is_inc_colon
 int htci_is_inc_colon(const char *path)  {
     unsigned int len;
@@ -542,11 +655,19 @@ int htci_is_inc_colon(const char *path)  {
 
 void htci_conv_fname(const char *name, char *out);
 
+/* Puts one character in the form file names are compared in on this device: a slash for a backslash. Capitals are left
+   alone.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_conv_cmp
 char htci_conv_cmp(char c)  {
     return ((c ^ 0x5C) != 0) ? c : 0x2F;
 }
 
+/* Says whether two characters of a file name count as the same (slash direction aside). Out: 0 when the same, -1 when
+   not.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_charicmp
 int htci_charicmp(char a, char b)  {
     int ca;
@@ -554,6 +675,9 @@ int htci_charicmp(char a, char b)  {
     return ((ca ^ htci_conv_cmp(b)) != 0) ? -1 : 0;
 }
 
+/* Says whether two file names count as the same (slash direction aside). Out: 0 when the same, -1 when not.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_stricmp
 int htci_stricmp(const char *a, const char *b)  {
     int len;
@@ -570,6 +694,10 @@ int htci_stricmp(const char *a, const char *b)  {
     return 0;
 }
 
+/* Splits a text of file names, one on each line, into the device's table of known files. In: `buf`, the table's
+   memory; `list`, the text; `n`, the most names; `nameLen`, the longest name. Out: how many names were taken.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_analysis_flist
 int htci_analysis_flist(char *buf, char *list, int n, int nameLen)  {
     int i;
@@ -580,6 +708,8 @@ int htci_analysis_flist(char *buf, char *list, int n, int nameLen)  {
     i = 0;
     count = 0;
     start = 0;
+    /* For each line: turn backslashes into slashes, trim the line end, and copy the name into the table behind the
+       room kept for each file's details. */
     while (list[i] != 0) {
         if (list[i] == '\\') {
             list[i] = '/';
@@ -605,6 +735,7 @@ int htci_analysis_flist(char *buf, char *list, int n, int nameLen)  {
         }
         i++;
     }
+    /* Note the table as the one in use, if none was. */
     if (htci_dir_table.files == 0) {
         htci_dir_table.files = (int)buf;
         htci_dir_table.nfiles = count;
@@ -614,12 +745,17 @@ int htci_analysis_flist(char *buf, char *list, int n, int nameLen)  {
     return count;
 }
 
+/* Reads a list-of-files text from the developer's computer into memory, at most its first 4,096 bytes. In: `name`, the
+   list file; `buf`, where to put it. Out: 1 when read, 0 when it cannot be opened, measured or read.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_load_flist
 int htci_load_flist(const char *name, void *buf)  {
     char path[256];
     int fd;
     long size;
     int ret;
+    /* Step 1. Make the full path and open the file. */
     memset(path, 0, 256);
     htci_conv_fname(name, path);
     SRD_SetHistory(0x6000);
@@ -628,6 +764,7 @@ int htci_load_flist(const char *name, void *buf)  {
     if (fd < 0) {
         return 0;
     }
+    /* Step 2. Find its size by moving to the end, then go back to the start. */
     SRD_SetHistory(0x6100);
     size = SRD_SceLseek(fd, 0, 2);
     SRD_SetHistory(0x6101);
@@ -640,6 +777,7 @@ int htci_load_flist(const char *name, void *buf)  {
     if (ret < 0) {
         return 0;
     }
+    /* Step 3. Read up to 4,096 bytes and close the file. */
     if (size > 4096) {
         size = 4096;
     }
@@ -666,8 +804,9 @@ int open_file_all(char *buf, int n);
 extern char D_0021EDD8[], D_0021EE00[], D_0021EE20[], D_0021EE38[];
 extern int htg_ci_dbg_out_lv;
 
-/* Opens up to 13 of the cached files by their listed names, recording each one's handle and size; the count
-   opened.
+/* Opens the files named in the device's table of known files, up to 13, and stores each one's file number and size in
+   the table, so that later opens are instant. In: `buf`, the table; `n`, how many names. Out: how many were opened.
+   Failures are printed for developers.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c open_file_all
@@ -686,6 +825,7 @@ int open_file_all(char *buf, int n) {
     if (n > 13) {
         n = 13;
     }
+    /* For each name: make its full path and open it. */
     for (i = 0; i < n; i++) {
         name = (char *)files + (htci_dir_table.nent * 8 + (htci_dir_table.namelen + 1) * i);
         htci_conv_fname(name, path);
@@ -702,6 +842,8 @@ int open_file_all(char *buf, int n) {
             failed++;
             continue;
         }
+        /* Store the file number and measure the size. Then the file is closed and opened again in the device's working
+           mode. */
         files[i].fd = fd;
         opened++;
         files[i].size = htci_get_fsize_opened(fd);
@@ -715,6 +857,7 @@ int open_file_all(char *buf, int n) {
         SRD_SceOpen(path, htci_open_mode);
         SRD_SetHistory(0x6701);
     }
+    /* Print the totals for developers. */
     if (htg_ci_dbg_out_lv == 0) {
         scePrintf(D_0021EE20, opened);
     }
@@ -729,7 +872,8 @@ int open_file_all(char *buf, int n) {
 extern char D_0021EE68[], D_0021EE90[], D_0021EEB0[];
 
 /* Closes the cached files and empties the list; 0 when there is no list. */
-/* match: defined above htci_init_flist, as in the game: the compiler treats a call to a function it has
+/* Closes every file kept open by the table of known files, and forgets the table. Out: 1, or 0 when there is no table.
+   match: defined above htci_init_flist, as in the game: the compiler treats a call to a function it has
    already compiled differently, and the last print's delay slot shows it.
    Games: Both games.
    Versions: Japanese. */
@@ -777,6 +921,10 @@ int close_file_all(void) {
 }
 
 /* match: the address sum */
+/* Finds a file by name in the table of known files. In: `out`, where to put its file number and size (both 0 when it
+   is not there); `name`; `entries`, `n`, the table.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c get_fstate
 void get_fstate(HtCiFileLoc *out, const char *name, HtCiFileLoc *entries, int n)  {
     int i;
@@ -792,11 +940,18 @@ void get_fstate(HtCiFileLoc *out, const char *name, HtCiFileLoc *entries, int n)
     out->size = 0;
 }
 
+/* Forgets the developer's-computer device's table of known files.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_init_flist
 void htci_init_flist(void)  {
     memset(&htci_dir_table, 0, sizeof(HtCiTable));
 }
 
+/* Looks a file up in the table of known files, if there is one. In: `name`; `loc`, where to put its file number and
+   size (both 0 when unknown).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_get_finf
 void htci_get_finf(const char *name, HtCiFileLoc *loc)  {
     loc->fd = 0;
@@ -806,6 +961,9 @@ void htci_get_finf(const char *name, HtCiFileLoc *loc)  {
     }
 }
 
+/* Says whether the table of known files has a file. Out: 1 when it has.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiIsExistFcache
 int htCiIsExistFcache(const char *name)  {
     HtCiFileLoc loc;
@@ -814,6 +972,10 @@ int htCiIsExistFcache(const char *name)  {
 }
 
 /* match: retail tests mode 0 separately before mode 1, which an if/else does not emit. */
+/* Sets how files on the developer's computer are opened: mode 1 as given; anything else the device's usual mode
+   (0x8001, which lets reads run without waiting).
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiSetOpenMode
 void htCiSetOpenMode(int mode)  {
     switch (mode) {
@@ -831,6 +993,9 @@ void htCiSetOpenMode(int mode)  {
 
 void htCiSetRootDir(const char *path);
 
+/* Gives the starting folder put in front of file names on the developer's computer.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiGetRootDir
 char *htCiGetRootDir(void)  {
     return htci_root_dir;
@@ -838,11 +1003,17 @@ char *htCiGetRootDir(void)  {
 
 void htCiSetAccessName(const char *prefix);
 
+/* Gives the device name put in front of file names on the developer's computer, such as "host:".
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiGetAccessName
 char *htCiGetAccessName(void)  {
     return htci_prefix;
 }
 
+/* Gives the mode files on the developer's computer are opened in.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_get_opmode
 int htci_get_opmode(void)  {
     return htci_open_mode;
@@ -855,7 +1026,8 @@ extern char htci_prefix[40];
 extern char D_0021ED90[], D_0021EDA8[];
 extern int htg_ci_dbg_out_lv;
 
-/* Stops the handle's read, waiting (up to a timeout) for it to finish (dvCiStopTr's shape).
+/* Stops the read in progress on a file on the developer's computer and waits until it has really stopped, giving up
+   with a message after a long count. In: `h`, the file. The file is idle afterwards.
    Games: Both games.
    Versions: Japanese. */
 void htCiStopTr(HtCiFile *h)  {
@@ -891,8 +1063,9 @@ void htCiStopTr(HtCiFile *h)  {
     h->done = 0;
 }
 
-/* Reads the file list flist and fills the file cache in fcbuf (dvCiLoadFcache's shape); the bytes used.
-   Both games.
+/* Loads a list of files on the developer's computer ahead of time and opens them all, so that opening one later is
+   instant. In: `flist`, the list file's name; `fcbuf`, `fcsize`, memory for the table; `maxflen`, the longest name.
+   Out: the bytes of the table used; 0 when anything is missing or the list cannot be read.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiLoadFcache
@@ -901,11 +1074,13 @@ int htCiLoadFcache(const char *flist, void *fcbuf, unsigned int fcsize, int maxf
     int found;
     int stride;
 
+    /* Step 1. Close the files of any earlier table. */
     memset(htg_rbuf, 0, sizeof(htg_rbuf));
     if (htci_dir_table.files == 0) {
         htci_init_flist();
     }
     close_file_all();
+    /* Step 2. Check the three things needed are there. */
     if (flist == 0) {
         return 0;
     }
@@ -921,6 +1096,7 @@ int htCiLoadFcache(const char *flist, void *fcbuf, unsigned int fcsize, int maxf
         }
         return 0;
     }
+    /* Step 3. Read the list file. */
     memset(fcbuf, 0, fcsize);
     if (htci_load_flist(flist, htg_rbuf) == 0) {
         if (htg_ci_dbg_out_lv == 0) {
@@ -929,6 +1105,7 @@ int htCiLoadFcache(const char *flist, void *fcbuf, unsigned int fcsize, int maxf
         htci_call_errfn(0, D_0021EF50);
         return 0;
     }
+    /* Step 4. Turn its text into table entries and open each file. */
     n = htci_analysis_flist(fcbuf, htg_rbuf, fcsize / (maxflen + 9), maxflen);
     stride = maxflen + 1;
     found = open_file_all(fcbuf, n);
@@ -939,7 +1116,8 @@ extern char D_0021EAD8[], D_0021EB08[], D_0021EB28[], D_0021EB50[]; /* the error
 extern char D_0021EB88[], D_0021EBB0[], D_0021EBE8[], D_0021EC18[];
 extern int htg_ci_dbg_out_lv;
 
-/* The size of the host file fname: from the cached list, else by opening it and seeking to its end.
+/* Gives the size of a file on the developer's computer as a 64-bit number: from the table of known files, or by
+   opening the file and moving to its end. In: `fname`. Out: the size; 0 on any failure (reported as an error).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiGetFileSize64
@@ -952,7 +1130,9 @@ long htCiGetFileSize64(const char *fname) {
         htci_call_errfn(0, D_0021EAD8);
         return 0;
     }
+    /* Step 1. Ask the table. */
     htci_get_finf(fname, &loc);
+    /* Step 2. Not known: open the file. Two special results from the open count as failures. */
     if (loc.size == 0) {
         htci_conv_fname(fname, htci_path);
         SRD_SetHistory(0x4400);
@@ -979,6 +1159,7 @@ long htCiGetFileSize64(const char *fname) {
             htci_call_errfn(0, D_0021EB88);
             return 0;
         }
+        /* Step 3. Move to the end; the position there is the size. */
         SRD_SetHistory(0x4600);
         SRD_SceLseek(fd, 0, 0);
         SRD_SetHistory(0x4601);
@@ -992,6 +1173,7 @@ long htCiGetFileSize64(const char *fname) {
             SRD_SetHistory(0x4501);
             return 0;
         }
+        /* Step 4. Close the file. */
         SRD_SetHistory(0x5000);
         fd = SRD_SceClose(fd);
         SRD_SetHistory(0x5001);
@@ -1007,8 +1189,9 @@ long htCiGetFileSize64(const char *fname) {
 
 extern char D_0021EC48[], D_0021EC70[], D_0021EC98[], D_0021ECC8[], D_0021ECF0[];
 
-/* Opens a file for the cache: the cached copy when the file list has it, else the file on the disc. Zero (with
-   the error callback told) when the name is missing, the mode is not read, no handle is free or the open fails.
+/* Opens a file on the developer's computer for reading. A file in the table of known files is already open and is
+   simply taken from there. In: `fname`; `rw`, must be 0 (read). Out: the open-file record, or 0 on an error
+   (reported).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiOpen
@@ -1017,6 +1200,7 @@ HtCiFile *htCiOpen(const char *fname, void *atr, int rw)  {
     HtCiFile *h;
 
     memset(&loc, 0, sizeof(loc));
+    /* Step 1. Check the name and that reading is asked for, and take a free record. */
     if (fname == 0) {
         htci_call_errfn(0, D_0021EC48);
         return 0;
@@ -1030,7 +1214,9 @@ HtCiFile *htCiOpen(const char *fname, void *atr, int rw)  {
         htci_call_errfn(0, D_0021EC98);
         return 0;
     }
+    /* Step 2. Ask the table of known files. */
     htci_get_finf(fname, &loc);
+    /* Step 3. Not known: find the file's size and open it. */
     if (loc.size == 0) {
         htci_conv_fname(fname, htci_path);
         if (htg_ci_dbg_out_lv == 0) {
@@ -1049,11 +1235,13 @@ HtCiFile *htCiOpen(const char *fname, void *atr, int rw)  {
             return 0;
         }
         h->cached = 0;
+    /* Known: use the table's file number and size. */
     } else {
         h->cached = 1;
         h->fd = loc.fd;
         h->size = loc.size;
     }
+    /* Step 4. Fill in the record: position at the start, the size in 2,048-byte blocks, nothing being read. */
     h->pos = 0;
     h->buf = 0;
     h->req = 0;

@@ -6,7 +6,8 @@
 #define mpv_ReportError MPVERR_SetCode
 #include "cri/mpv_ob.h" /* Outbreak's layout */
 
-/* The group-of-pictures flags "closed" and "broken link".
+/* Gives two marks of the current group of pictures: "stands alone" and "cut off by an edit". Out: 0, or error
+   0xFF03020E.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvapi.c MPV_GetLinkFlg

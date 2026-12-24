@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 
-/* Sets what the player does after an error (AdxtRmode).
+/* Sets what a player does by itself after an error: nothing, stop, or try to carry on.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetAutoRcvr

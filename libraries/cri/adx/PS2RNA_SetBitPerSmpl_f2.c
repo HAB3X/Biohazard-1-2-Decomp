@@ -13,7 +13,8 @@ void scePrintf(const char *fmt, ...);
 
 extern char D_0021F560[];
 
-/* Takes only 16 bits per sample; anything else is reported and changes nothing.
+/* Would set how many bits each sound value has. This output handles only 16; anything else is reported for developers
+   as not supported.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME sK107.c PS2RNA_SetBitPerSmpl

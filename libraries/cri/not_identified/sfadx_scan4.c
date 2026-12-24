@@ -34,7 +34,8 @@ void SFADXT_SetOutVol(SfdPly *hn, int vol);
 int SFADXT_GetOutVol(SfdPly *hn);
 void SFADXT_SetSpeed(SfdPly *h, int speed);
 
-/* Runs the current step on the data in the input buffer; *out is how much there was before.
+/* Hands the data waiting in a movie's sound input area to the current handling step, and moves the read point past
+   what was used. In: `h`, the movie; `out`, where to put how much was waiting. Out: 0, or an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_SupplyData
@@ -60,8 +61,9 @@ int sfadxt_SupplyData(SfdPly *h, int *out) {
     return 0;
 }
 
-/* Marks the audio as ended when ADXT is done, when it has failed and condition 26 asks for errors to count, or when the
-   input ended without any audio. Reports ADXT's error as Sofdec's.
+/* Decides whether a movie's sound has ended: when the sound decoder says it is done, when it has failed (if the movie
+   is set to count that), or when the input has ended with nothing more waiting. In: `h`, the movie; `flag`, how much
+   input was waiting this round.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_ChkTermFlg
@@ -71,6 +73,8 @@ void sfadxt_ChkTermFlg(SfdPly *h, int flag) {
     SfdTst *blk = &h->tim.tst;
     int st;
     int err;
+    /* Step 1. Take the decoder's state and error. An error is turned into one of the movie library's error numbers, if
+       setting 26 says errors count. */
     st = ADXT_GetStat(adxt);
     err = ADXT_GetErrCode(adxt);
     if (err != 0) {
@@ -92,12 +96,15 @@ void sfadxt_ChkTermFlg(SfdPly *h, int flag) {
         SFLIB_SetErr(h, 0xFF000C07);
         break;
     }
+    /* Step 2. A decoder that is finishing no longer has its timing adjusted. */
     if (st == 4 || st == 5) {
         SFTST_SetAdjFlg(blk, 0);
     }
+    /* Step 3. Finished or failed: mark the sound as ended. */
     if (st == 5 || err != 0) {
         sfadxt_SetTermDst(h, 1);
     }
+    /* Step 4. Input ended and nothing waiting: ended too. */
     if (sfadxt_GetTermSrc(h) != 1 || flag != 0) {
         return;
     }
@@ -107,8 +114,9 @@ void sfadxt_ChkTermFlg(SfdPly *h, int flag) {
     sfadxt_SetTermDst(h, 1);
 }
 
-/* Clears the audio's work, takes the buffer settings and sets the clock's limits from conditions 61 to 66 and 72.
-   Reports an error without buffers.
+/* Sets up a movie's sound record: takes the buffer settings, clears the state, and sets the limits of the clock that
+   keeps picture and sound together from the movie's settings 61 to 66 and 72. Out: 0, or error 0xFF000C06 when no
+   buffers were given.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_InitInf
@@ -149,7 +157,8 @@ int sfadxt_InitInf(SfdPly *h, SfdAdxCtx *ctx) {
     return 0;
 }
 
-/* Audio element: ends the movie's audio; on a reset the ADXT handle is kept for the next player.
+/* Ends a movie's sound. When the player is only being reset, the sound decoder is kept for the next movie and only
+   stopped. Out: 0, or an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c SFADXT_Destroy
@@ -172,8 +181,9 @@ int SFADXT_Destroy(SfdPly *h) {
     return ret;
 }
 
-/* Audio element: starts the movie's audio with the ADXT handle, its stream joint and the pan, volume and speed
-   functions the player calls.
+/* Starts a movie's sound: sets up its record, makes the sound decoder and the pipe that feeds it, and registers the
+   functions for volume, left-right position and speed. Out: 0; 0xFF000C04 when the decoder could not be made;
+   0xFF000C05 when the pipe could not.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c SFADXT_Create
@@ -185,6 +195,7 @@ int SFADXT_Create(SfdPly *h) {
     SfdSj *sj;
     int ret;
 
+    /* Nothing to do when the movie has no sound. */
     if (SFSET_GetCond(h, SFD_COND_AUDIO) == 0) {
         return 0;
     }
@@ -193,6 +204,7 @@ int SFADXT_Create(SfdPly *h) {
     if (ret != 0) {
         return ret;
     }
+    /* Make the sound decoder, then the ring pipe that feeds it. */
     adxt = sfadxt_CreateEx(cfg);
     if (adxt == 0) {
         return SFLIB_SetErr(h, 0xFF000C04);
@@ -203,6 +215,7 @@ int SFADXT_Create(SfdPly *h) {
     }
     ctx->adxt = adxt;
     ctx->sj = sj;
+    /* Register the volume, position and speed functions for the rest of the library. */
     iface = &h->aoap;
     h->trn[7].hn.aoap = iface;
     iface->rna = (int)((AdxtObj *)adxt)->rna;
@@ -211,6 +224,7 @@ int SFADXT_Create(SfdPly *h) {
     iface->setOutVol = SFADXT_SetOutVol;
     iface->getOutVol = SFADXT_GetOutVol;
     iface->setSpeed = SFADXT_SetSpeed;
+    /* Start the decoder on the pipe, held until the movie starts. */
     ADXT_StartSj(adxt, sj);
     sfadxt_WaitStart(h, 1);
     sfadxt_SetTimeFn(h);

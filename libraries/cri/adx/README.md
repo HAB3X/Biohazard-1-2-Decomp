@@ -62,7 +62,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [adx_mps2_0_adxm_ShutdownMwIdleThrd.c](adx_mps2_0_adxm_ShutdownMwIdleThrd.c) | Both games | `adxm_ShutdownMwIdleThrd` |
 | [adx_mps2_0_adxm_ShutdownVsyncThrd.c](adx_mps2_0_adxm_ShutdownVsyncThrd.c) | Both games | `adxm_ShutdownVsyncThrd` |
 | [adx_mps2_0_adxm_goto_mwidle_border.c](adx_mps2_0_adxm_goto_mwidle_border.c) | Both games | `adxm_goto_mwidle_border` |
-| [adx_mps2_0_adxm_goto_svr_border.c](adx_mps2_0_adxm_goto_svr_border.c) | Both games |  |
+| [adx_mps2_0_adxm_goto_svr_border.c](adx_mps2_0_adxm_goto_svr_border.c) | Both games | `adxm_goto_svr_border` |
 | [adx_mps2_0_adxm_safe_proc.c](adx_mps2_0_adxm_safe_proc.c) | Both games | `adxm_safe_proc` |
 | [adx_mps2_0_adxm_safe_trap.c](adx_mps2_0_adxm_safe_trap.c) | Both games | `adxm_safe_trap` |
 | [adx_mps2_0_adxm_vsync_proc.c](adx_mps2_0_adxm_vsync_proc.c) | Both games | `adxm_vsync_proc` |
@@ -171,7 +171,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [adxenc_0_pflt_set_rsig_q.c](adxenc_0_pflt_set_rsig_q.c) | Both games | `pflt_set_rsig_q` |
 | [adxenc_1.c](adxenc_1.c) | Both games | `ADXKEY_EntryErrFunc`, `ADXKEY_CallErrFunc`, `ADXKEY_Init`, `ADXKEY_Finish`, `ADXKEY_GenerateKey` and 2 more |
 | [adxenc_1_scan.c](adxenc_1_scan.c) | Both games | `pflt_calc_gain` |
-| [adxenc_2.c](adxenc_2.c) | Both games | `iirflt_get_delay`, `pflt_put_sig`, `adxsje_get_pcm_data`, `adxsje_calc_rsig`, `adxsje_encode_blk` and 6 more |
+| [adxenc_2.c](adxenc_2.c) | Both games | `iirflt_get_delay`, `pflt_put_sig`, `adxsje_get_pcm_data`, `adxsje_calc_rsig`, `adxsje_encode_blk` and 7 more |
 | [adxenc_3_f2.c](adxenc_3_f2.c) | File 2 only | `iirflt_init`, `iirflt_destroy`, `ADXSJE_SetExtString` |
 | [adxenc_scan.c](adxenc_scan.c) | Both games | `ADXSJE_Init` |
 | [adxenc_scan2.c](adxenc_scan2.c) | Both games | `adxsje_set_rsig` |

@@ -28,7 +28,7 @@ typedef struct PredictFilt {
     char pad140[4];
 } PredictFilt;
 
-/* Stores residual i of the block in 4 bits.
+/* Stores the 4-bit form of the difference for sound value `i` of the block.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c pflt_set_rsig_q

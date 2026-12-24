@@ -8,7 +8,7 @@ typedef void *ADXSTM;
 
 Sint32 ADXSTM_Tell(ADXSTM stm);
 
-/* Stores the stream's read position in sectors. Always 1.
+/* Gives a file reader's position in blocks. Out: 1.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME BdjpC.c ADXSTM_GetFsizeByte

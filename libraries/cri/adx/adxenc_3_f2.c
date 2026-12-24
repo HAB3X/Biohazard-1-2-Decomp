@@ -100,7 +100,7 @@ extern IirFilt adxsje_iirflt_obj[16];
 
 int ADXKEY_GenerateKey(const char *str, int len, unsigned short *k0, unsigned short *k1, unsigned short *k2);
 
-/* Clears the 16 filter entries.
+/* Clears all 16 rebuild workers.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c iirflt_init
@@ -108,7 +108,7 @@ void iirflt_init(void) {
     memset(adxsje_iirflt_obj, 0, sizeof(adxsje_iirflt_obj));
 }
 
-/* Frees a filter entry.
+/* Frees a rebuild worker by clearing it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c iirflt_destroy
@@ -119,7 +119,7 @@ void iirflt_destroy(IirFilt *entry) {
     }
 }
 
-/* Sets the encoder's key: ADXKEY_GenerateKey turns the text into the three key values.
+/* Sets the key a packer scrambles its sound with, made from a text.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_SetExtString

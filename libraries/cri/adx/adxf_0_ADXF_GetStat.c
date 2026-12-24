@@ -32,7 +32,8 @@ struct AdxfHandle {
 
 extern char D_0021BE90[];
 
-/* The file's state; -3, after an error report, without a handle.
+/* Gives an open file's state: stopped, reading, read finished or failed; -3 with an error report when no file is
+   given.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_GetStat

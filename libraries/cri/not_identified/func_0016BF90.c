@@ -81,6 +81,10 @@ const char D_0021DEB8[] = "cvFsAddVolumeEx #3:device not found";
 extern void func_0016A550(const char *msg);
 extern CvFsVtbl *func_0016A8B0(const char *devname);
 
+/* Adds a volume to a device (CRI's cvFsAddVolume, by its error texts). In: `devname`; `volume`, the volume's name;
+   `image`, the volume; `option`. Out: the device's result, or -1 on an error (reported).
+   Games: Both games.
+   Versions: Japanese. */
 // src: PES6 src/middleware/cri/cri_cvfs/func_0016BF90.c func_0016BF90
 int func_0016BF90(const char *devname, const char *volume, void *image, int option) {
     CvFsOptPrm arg;

@@ -171,7 +171,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `AlphaHunter_StepDoor` | Action 7, step 0: places the alpha hunter at its room door, plays the door-opening or waiting motion for that door kind, and enters idle or roam once inside |
+| `AlphaHunter_StepDoor` | Action 7, step 0: the alpha hunter stands at its door and comes in when the door allows |
 
 ### [alpha_hunter_step_linked_door_f1.c](alpha_hunter_step_linked_door_f1.c)
 
@@ -179,7 +179,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `AlphaHunter_StepLinkedDoor` | Action 7, step 3: resolves the linked door or trigger-zone endpoint for the hunter's set, steps through the door sequence while reporting periodic updates, and ... |
+| `AlphaHunter_StepLinkedDoor` | Action 7, step 3: the alpha hunter comes in by a linked door |
 
 ### [alpha_hunter_steps.c](alpha_hunter_steps.c)
 

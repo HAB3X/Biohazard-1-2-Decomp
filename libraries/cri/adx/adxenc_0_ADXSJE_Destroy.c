@@ -66,7 +66,7 @@ struct AdxEnc {
 
 void pflt_destroy(PredictFilt *entry);
 
-/* Frees an encoder and its two filters.
+/* Frees a sound packer and its two guess-and-difference workers, with the library's lock held.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_Destroy

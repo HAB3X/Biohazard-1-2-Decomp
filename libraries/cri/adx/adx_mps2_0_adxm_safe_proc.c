@@ -33,6 +33,10 @@ extern Sint64 volatile adxm_safe_exit;
 
 void adxm_safe_trap();
 
+/* The whole life of the library's guard job. It runs at a low priority and only counts; its being there keeps the
+   system from having nothing to run while the lock is held. It ends when told to.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_safe_proc
 void adxm_safe_proc()  {
     while (adxm_safe_loop == 0) {

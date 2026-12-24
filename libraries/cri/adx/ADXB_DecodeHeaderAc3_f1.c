@@ -93,8 +93,9 @@ typedef struct {
 
 typedef ADXB_OBJ* ADXB;
 
-/* Sets the decoder up for AC-3 data, which has no header to read: 16 bits, 48,000 Hz, blocks of 0x7F bytes and 0x600
-   samples. 0 when the decoder has no AC-3 part (unkBC), else 1.
+/* Sets a sound unpacker up for Dolby Digital (AC-3) sound, which has no header of CRI's to read: 16-bit sound at
+   48,000 values a second, with no known length. (The "unpacker", ADXB, is the part of CRI's sound library that turns
+   packed sound data into plain sound values.) Out: 1, or 0 when this unpacker has no AC-3 part.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME vJ0yf.c ADXB_DecodeHeaderAc3

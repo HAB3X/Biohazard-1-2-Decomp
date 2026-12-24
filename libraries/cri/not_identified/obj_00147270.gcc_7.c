@@ -3,7 +3,7 @@
 /* CRI Sofdec player (MWSFD): an empty function.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/adx/obj_00147270.gcc.c. */
 
-/* An empty function in the original.
+/* Does nothing.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00147270.gcc.c movie_return_only_entry_160AD8_candidate

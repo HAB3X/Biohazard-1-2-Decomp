@@ -94,7 +94,7 @@ s32 Enemy_SwitchTargetToAttacker(Thing *t, u8 chance) {
         t->targetIsNpc = 1;
     }
     t->interest[(u8)t->targetIsNpc][t->targetIndex] = 0x1FFF;
-    t->unkC30 = (s16)D_006F7B20[t->kind] * (s16)(60 / gFrameStep);
+    t->targetHoldFrames = (s16)D_006F7B20[t->kind] * (s16)(60 / gFrameStep);
     FIELD(t, s16, VER(0xC32, 0xC50)) = 300 / gFrameStep;
     return 1;
 }

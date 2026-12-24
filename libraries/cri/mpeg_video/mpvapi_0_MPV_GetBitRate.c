@@ -6,7 +6,7 @@
 #define mpv_ReportError MPVERR_SetCode
 #include "cri/mpv_ob.h" /* Outbreak's layout */
 
-/* The stream's bit rate in units of 400 bits a second, as the header gives it.
+/* Gives the movie's data rate as the header states it, in units of 400 bits a second. Out: 0, or error 0xFF03020D.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvapi.c MPV_GetBitRate
@@ -18,7 +18,7 @@ int MPV_GetBitRate(MpvHn *mpv, int *bitRate) {
     return 0;
 }
 
-/* Copies the stream's picture attributes (84 bytes) to the caller.
+/* Copies out the details of the current picture (84 bytes). Out: 0, or error 0xFF03020C.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvapi.c MPV_GetPicInf

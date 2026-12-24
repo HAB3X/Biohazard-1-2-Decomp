@@ -132,9 +132,9 @@ void Enemy_StepIdle(ActorD *a) {
 
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Actor_ChangeMotionSlow(a, 0, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         if (a->unk4 == 4) {
             a->act[2] = 2;
         }
@@ -177,9 +177,9 @@ void Enemy_StepFollowRoute(ActorD *a) {
 
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Actor_ChangeMotionSlow(a, 3, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         if (gNavNodeCount > 0) {
             if (a->unkBFC != 1 || a->unkBFD != 1) {
                 Enemy_UpdateRouteGoal(a, 0, a->unkBB5);
@@ -199,7 +199,7 @@ void Enemy_StepFollowRoute(ActorD *a) {
             Enemy_UpdateRouteGoal(a, 1, a->unkBB5);
             a->rot[1] += S16_ClampAbs(Geom_HeadingTo(a->pos, a->unkC60) - a->rot[1], a->unkBF6);
         }
-        Actor_AdvanceMotionTracks(a, gEnemySpeeds[a->unkBB8.byte[1]][0]);
+        Actor_AdvanceMotionTracks(a, gEnemySpeeds[a->unkBB8.byte[1]][0]); /* move the animation on by one frame */
         break;
     }
 }
@@ -213,9 +213,9 @@ void func_0058BB30(ActorD *a) {
 
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Char_StartMotionIfNew((DrawObjFull *)a, 1, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         if (gNavNodeCount > 0) {
             if (a->unkBFC != 1 || a->unkBFD != 1) {
                 Enemy_UpdateRouteGoal(a, 0, a->unkBB5);
@@ -238,7 +238,7 @@ void func_0058BB30(ActorD *a) {
             Enemy_UpdateRouteGoal(a, 1, a->unkBB5);
             a->rot[1] += S16_ClampAbs(Geom_HeadingTo(a->pos, a->unkC60) - a->rot[1], a->unkBF6);
         }
-        Actor_AdvanceMotionTracks(a, gEnemySpeeds[a->unkBB8.byte[1]][0]);
+        Actor_AdvanceMotionTracks(a, gEnemySpeeds[a->unkBB8.byte[1]][0]); /* move the animation on by one frame */
         break;
     }
 }
@@ -250,7 +250,7 @@ void func_0058BB30(ActorD *a) {
 void Enemy_StepTurnToFace(ActorD *a) {
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         if (a->unkBF4 > 0) {
             a->unk9A = (gFrameStep << 14) / 154;
             Actor_ChangeMotionSlow(a, 8, 0.0f);
@@ -258,7 +258,7 @@ void Enemy_StepTurnToFace(ActorD *a) {
             a->unk9A = -(gFrameStep << 14) / 154;
             Actor_ChangeMotionSlow(a, 7, 0.0f);
         }
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 1:
         a->rot[1] += a->unk9A;
@@ -280,15 +280,15 @@ void func_005D6240(ActorD *a) {
     }
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Actor_ChangeMotionSlow(a, 0, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 1:
         if (!(D_0048FFF8[0] & 0x40000000)) {
             Actor_SetAction(a, 1, 0xB);
         }
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -299,15 +299,16 @@ void func_005D6240(ActorD *a) {
 void func_005D6320(ActorD *a) {
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(a);
         Actor_ChangeMotionSlow(a, 0xC, 0.0f);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             Actor_ChangeMotionSlow(a, 4, 0.0f);
-            Actor_SetTrackRestartMarks(a);
+            Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
             a->unk9A = 0x24;
         }
         break;
@@ -333,17 +334,17 @@ void func_005D6BB0(ActorD *a) {
     a->unkC9E = 1;
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         s->timer = 0x14;
         s->step[0] = s->step[0] / (f32)s->timer;
         s->step[1] = s->step[1] / (f32)s->timer;
         s->step[2] = s->step[2] / (f32)s->timer;
         s->yawStep /= s->timer;
         Actor_ChangeMotionSlow(a, 3, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         Vec3_Add(a->pos, s->step, a->pos);
         a->rot[1] += s->yawStep;
         left = s->timer - 1;
@@ -367,12 +368,12 @@ void func_005D6BB0(ActorD *a) {
    File 2 only. */
 void func_005D6D30(ActorD *a) {
     if (a->act[2] == 0) {
-        a->visible = 1;
+        a->visible = 1; /* drawn */
         a->unkCE7 = 0xFF;
     }
     D_0071C450[a->act[1]](a);
     if (a->room != gEnemySets[a->set].room) {
-        a->visible = 0;
+        a->visible = 0; /* not drawn */
         a->act[0] = 5;
         a->act[1] = 6;
         a->act[3] = 0;
@@ -388,13 +389,13 @@ void func_005D79A0(ActorD *a) {
 
     gEnemySets[id].dead |= 0x10;
     if (a->act[2] == 0) {
-        a->visible = 1;
+        a->visible = 1; /* drawn */
         a->unkCE7 = 0xFF;
         a->contactFlags |= 1;
     }
     D_249AD0[a->act[1]](a, id);
     if (a->room != gEnemySets[a->set].room) {
-        a->visible = 0;
+        a->visible = 0; /* not drawn */
         a->act[0] = 5;
         a->act[1] = 6;
         a->act[3] = 0;
@@ -406,16 +407,16 @@ void func_005D79A0(ActorD *a) {
    0x115.
    File 2 only. */
 void func_005D7BF0(ActorD *a) {
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->unkCB0 |= 0x301;
     if (a->act[2] == 0) {
-        a->visible = 1;
+        a->visible = 1; /* drawn */
         a->unkCE7 = 0xFF;
         a->contactFlags |= 1;
     }
     D_249AD8[a->act[1]](a);
     if (a->room != gEnemySets[a->set].room) {
-        a->visible = 0;
+        a->visible = 0; /* not drawn */
         a->act[0] = 5;
         a->act[1] = 6;
         a->act[3] = 0;
@@ -549,7 +550,7 @@ void Actor_ChangeMotionSlow(ActorD *a, s32 motion, f32 start) {
         Enemy_StartMotionF2(a, motion, start, blend);
         return;
     }
-    Actor_AdvanceMotionTracks(a, 1.0f);
+    Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
 }
 
 /* Moves an enemy that is ours to run along its room route: its set's route position is looked up from the room (in room
@@ -612,19 +613,19 @@ s8 EnemySet_NextRouteRoom(EnemySet *set) {
    File 2 only. */
 void func_0060FFA0(ActorD *a) {
     a->moveFlags = 0x17;
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->unkBBC.byte[1] = 0;
     a->unkCB0 |= 0x301;
     switch (a->act[0]) {
     case 0:
         a->act[0]++;
-        a->visible = 1;
+        a->visible = 1; /* drawn */
         a->unk54F = 0;
         start_motion_on_all_tracks_set_two(a, 0x64, 0.0f, 0.0f);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     default:
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -636,16 +637,17 @@ s32 Char_WakeOnButton(ActorD *a) {
     if (a->unkCEA & 0x80) {
         if (a->unkF90 & 0xF3F) {
             a->unkCEA |= 0x20;
-            a->motionKind = 0;
+            a->motionKind = 0; /* what others see it doing: nothing special */
             a->unk544 &= ~1;
+            /* Back to action 1 (moving about normally), standing. */
             a->act[0] = 1;
             a->act[1] = 0;
             a->act[2] = 1;
             a->act[3] = 0;
-            Char_SaveStart(a);
-            Char_StartMotion(a, 0x2050, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(a);
-            Char_SendUpdate(a, 1);
+            Char_SaveStart(a); /* remember where it stands as this begins */
+            Char_StartMotion(a, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+            Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
+            Char_SendUpdate(a, 1); /* (online) tell the other players' machines (update kind 1) */
             Char_RunAction(a);
             return 1;
         }
@@ -662,7 +664,7 @@ void func_0062A6D0(ActorD *a) {
 
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         if (a->act[3] != 0) {
             a->unk9A = gFrameStep * 0xB6;
             Scissortail_StartMotion(a, 0x11);
@@ -670,7 +672,7 @@ void func_0062A6D0(ActorD *a) {
             a->unk9A = gFrameStep * -0xB6;
             Scissortail_StartMotion(a, 0x10);
         }
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 1:
         a->rot[1] += a->unk9A;
@@ -681,7 +683,7 @@ void func_0062A6D0(ActorD *a) {
         } else if (Enemy_LookForTarget(a) != 0) {
             Scissortail_ReactToTarget(a);
         }
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     case 0xA:
     case 0xB:
@@ -696,14 +698,14 @@ void func_0062A6D0(ActorD *a) {
 void func_0062D320(ActorD *a) {
     s16 left;
 
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->unkCB0 |= 0x201;
-    a->moveFlags |= 4;
+    a->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(a, 0x27);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         Enemy_ForgetTargets(a);
         break;
     case 1:
@@ -712,12 +714,12 @@ void func_0062D320(ActorD *a) {
         if (left < 0) {
             Scissortail_SetAction(a, 4, 1);
         }
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     case 5:
         a->act[2] = 1;
         Scissortail_StartMotion(a, 0x27);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     }
 }
@@ -731,12 +733,12 @@ void Scissortail_StepFadeOut(ActorD *a) {
     s32 q;
     s32 slot;
 
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->unkCB0 |= 0x201;
-    a->moveFlags |= 4;
+    a->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         q = 0x3C / gFrameStep;
         a->timer0 = q;
         a->timer1 = q;
@@ -759,7 +761,7 @@ void Scissortail_StepFadeOut(ActorD *a) {
         }
         break;
     }
-    Actor_AdvanceMotionTracks(a, 0.0f);
+    Actor_AdvanceMotionTracks(a, 0.0f); /* move the animation on by one frame */
 }
 
 /* Saves the actor's action and step and restarts it in action 1: steps 0 to 3 are followed by a new one of them at
@@ -875,8 +877,8 @@ void func_00630260(ActorD *a) {
                 return;
             }
         }
-        a->visible = 0;
-        a->noHitTimer = 0xFF;
+        a->visible = 0; /* not drawn */
+        a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         if (gGamePlayerNo[0] == get_first_room_owner(a->room)) {
             left = a->timer3 - 1;
             a->timer3 = left;
@@ -905,7 +907,7 @@ void func_00630BD0(ActorD *a) {
         motion = a->act[3];
         Enemy_StartMotionF2(a, (s16)motion, 0.0f, 0.0f);
     }
-    Actor_SetTrackRestartMarks(a);
+    Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
 }
 
 /* Copies the position of bone `idx` of the actor's model into `out`, or the actor's own position when it has no model
@@ -1061,16 +1063,16 @@ void kill_player_actor(s32 restore) {
         state = p->motionKind;
     }
     p->unkBB8.word |= 0x10000;
-    p->hp = 0;
+    p->hp = 0; /* no health left */
     p->unkBB8.word |= 0x140;
     p->unkD96 = 0;
-    Char_DropHeldItems(p, 0);
-    p->motionKind = 0xA0;
+    Char_DropHeldItems(p, 0); /* drop what it holds */
+    p->motionKind = 0xA0; /* what others see it doing: "dying" */
     p->act[0] = 4;
     p->act[1] = 7;
     p->act[2] = 0;
     p->act[3] = 0;
-    Char_SaveStart(p);
+    Char_SaveStart(p); /* remember where it stands as this begins */
     p->unkBB8.word |= 0x400000;
     Char_SendOwnUpdate((DrawObjFull *)p, 1);
     if (p->unkD96 != 0) {
@@ -1142,12 +1144,12 @@ s32 func_0063D680(ActorD *a) {
     if (Char_ItemActionBlocked(a, 7)) {
         return 1;
     }
-    a->motionKind = 0x3F;
+    a->motionKind = 0x3F; /* what others see it doing: number 0x3F (not named yet) */
     a->act[0] = 1;
     a->act[1] = 0xB8;
     a->act[2] = 0;
     a->act[3] = 0;
-    Char_SaveStart(a);
+    Char_SaveStart(a); /* remember where it stands as this begins */
     return 0;
 }
 
@@ -1165,7 +1167,7 @@ void Player_LeaveRoomTemporarily(ActorD *a) {
     if (is_locally_controlled_actor(a)) {
         a->unkBB8.word |= 0x200;
         a->unkBBC.word |= 0x20000000;
-        announce_own_player_left_room(a->kind);
+        announce_own_player_left_room(a->kind); /* tell the other players' machines it has left its room */
         savedFlags = a->unkBB8.word;
         savedAct0 = a->act[0];
         savedAct1 = a->act[1];
@@ -1177,10 +1179,10 @@ void Player_LeaveRoomTemporarily(ActorD *a) {
         a->act[1] = 0x30;
         a->act[2] = 0;
         a->act[3] = 0;
-        Char_SaveStart(a);
+        Char_SaveStart(a); /* remember where it stands as this begins */
         Char_SendOwnUpdate((DrawObjFull *)a, 1);
         a->unkD96 = 0;
-        Char_DropHeldItems(a, 0);
+        Char_DropHeldItems(a, 0); /* drop what it holds */
         if (a->unkD96 != 0) {
             Char_SendOwnUpdate((DrawObjFull *)a, 7);
             a->unkD96 = 0;
@@ -1371,8 +1373,8 @@ void Claim_TakeOrRelease(s32 slot, s32 set, s16 time, u8 owner) {
 /* Hides the actor and sets its byte 0x32 to 0xFF.
    File 2 only. */
 void Actor_Hide(ActorF2 *a) {
-    a->visible = 0;
-    a->noHitTimer = 0xFF;
+    a->visible = 0; /* not drawn */
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
 }
 
 /* Runs the handler for the actor's current substate.
@@ -1422,9 +1424,9 @@ void func_006FE170(Thing *t) {
 /* Hides the actor: its flags at 0x546 become 0xF, its bytes 0x32 and 0xC55 0xFF and 0.
    File 2 only. */
 void func_006FE870(ActorF2 *a) {
-    a->visible = 0;
+    a->visible = 0; /* not drawn */
     a->moveFlags = 0xF;
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->unkC55 = 0;
 }
 
@@ -1472,9 +1474,9 @@ void func_00703560(Npc *n) {
 /* Hides the actor: its flags at 0x546 become 0xF, its bytes 0x32 and 0xC55 0xFF and 0.
    File 2 only. */
 void func_007046A0(ActorF2 *a) {
-    a->visible = 0;
+    a->visible = 0; /* not drawn */
     a->moveFlags = 0xF;
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->unkC55 = 0;
 }
 
@@ -1497,7 +1499,7 @@ void func_00708D80(ActorF2 *a) {
 /* Hides the actor.
    File 2 only. */
 void func_00709BF0(ActorF2 *a) {
-    a->visible = 0;
+    a->visible = 0; /* not drawn */
 }
 
 /* Sets bit 4 of byte 0x45 of the actor's enemy set.

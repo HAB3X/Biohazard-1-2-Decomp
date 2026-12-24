@@ -8,7 +8,8 @@ typedef double Float64;
 
 Float64 floor(Float64);
 
-/* value * factor / divident, rounded to the nearest; the largest or smallest number, by sign, when divident is 0.
+/* Works out value times factor divided by divident, rounded to the nearest whole number. Dividing by 0 gives the
+   largest or the smallest number there is, by the sign the answer would have.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME IeX9K.c UTY_MulDivRound

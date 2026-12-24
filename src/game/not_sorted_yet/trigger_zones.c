@@ -593,7 +593,7 @@ void Zone_RunKindCallback(Aot *a) {
 }
 
 /* A zone of kind 3 that a character steps into: sets an event flag or a player flag that the zone names, and
-   optionally shows a message, for the characters it is meant for.
+   optionally shows a message, for the characters it is intended for.
    Both games. */
 #ifdef NON_MATCHING   /* registers: z and o swapped (s1/s2) */
 void Zone_SetFlagOnEntry(ZoneSnd *z) {

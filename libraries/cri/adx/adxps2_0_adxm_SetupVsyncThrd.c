@@ -19,7 +19,8 @@ extern int adxm_main_init_prio;
 
 void adxm_vsync_proc(void *arg);
 
-/* Creates the vertical sync thread with a 0x1000-byte stack, starts it and gives it its own priority.
+/* Makes and starts the library's screen-refresh job, with 4,096 bytes of memory of its own, and gives it its
+   priority.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_SetupVsyncThrd

@@ -64,7 +64,7 @@ void func_007039B0(void *arg0);
 void Enemy_StartMotion1(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Actor_ChangeMotionSlow(t, 1, 0.0f);
         break;
     case 1:
@@ -80,15 +80,15 @@ void Enemy_StartMotion1(Thing *t) {
 void Enemy_WaitThenFinish(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Actor_ChangeMotionSlow(t, 0, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (--t->timer1 < 0) {
             func_005D8CF0(t);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -98,7 +98,8 @@ void Enemy_WaitThenFinish(Thing *t) {
 void Enemy_StartMotionC(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(t);
         Actor_ChangeMotionSlow(t, 0xC, 0.0f);
         break;
@@ -115,7 +116,7 @@ void Enemy_StartMotionC(Thing *t) {
 void Enemy_GetUpFromKnockdown(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->knockDown = 0;
         Actor_ChangeMotionSlow(t, 0x15, 0.0f);
         break;
@@ -179,9 +180,9 @@ void Enemy_FlyChaseA(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(t, 8);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         if (gNavNodeCount > 0) {
             if (t->prevAct[0] != 1 || t->prevAct[1] != 6) {
                 Enemy_UpdateChaseGoal(t, 0);
@@ -207,7 +208,7 @@ void Enemy_FlyChaseA(Thing *t) {
             }
             func_0062FA30(t);
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
         break;
     case 0xA:
     case 0xB:
@@ -225,9 +226,9 @@ void Enemy_FlyChaseB(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(t, 9);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         if (gNavNodeCount > 0) {
             if (t->prevAct[0] != 1 || t->prevAct[1] != 7) {
                 Enemy_UpdateChaseGoal(t, 0);
@@ -253,7 +254,7 @@ void Enemy_FlyChaseB(Thing *t) {
             }
             func_0062FA30(t);
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[t->speedRow].speed);
+        Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[t->speedRow].speed); /* move the animation on by one frame */
         break;
     case 0xA:
     case 0xB:
@@ -266,8 +267,8 @@ void Enemy_FlyChaseB(Thing *t) {
    colour.
    File 2 only. */
 void Actor_UpdateInvulnerable(ActorD *a) {
-    a->moveFlags |= 5;
-    a->noHitTimer = 0xFF;
+    a->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->unkCB0 |= 0x301;
     if (a->act[2] == 0) {
         a->unkCE6 = 0xFF;
@@ -381,12 +382,12 @@ s32 func_00652820(s32 who) {
     }
     Enemy_CopyPoseAndAdvanceStep(a, b);
     func_006511E0(a);
-    a->visible = 0;
+    a->visible = 0; /* not drawn */
     a->act[0] = 7;
     a->act[1] = 0;
     a->act[2] = 0;
     a->act[3] = 0;
-    Char_SaveStart(a);
+    Char_SaveStart(a); /* remember where it stands as this begins */
     return 0;
 }
 
@@ -394,12 +395,12 @@ s32 func_00652820(s32 who) {
    counters.
    File 2 only. */
 void Zombie_StartIdle(Thing *t) {
-    t->act[2]++;
+    t->act[2]++; /* on to the next piece */
     if (t->prevAct[0] != 1 || (t->prevAct[1] != 0 && t->prevAct[1] != 6)) {
         FIELD(t, u8, 0xC56) = Enemy_PickIdleMotion(t);
     }
     Zombie_SetMotionBlend(t, FIELD(t, u8, 0xC56), 0);
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     t->unkC37 = 0;
     t->timer2 = 0;
 }
@@ -407,9 +408,9 @@ void Zombie_StartIdle(Thing *t) {
 /* Moves to the next phase and starts motion 0x13.
    File 2 only. */
 void Zombie_StartMotion13(Thing *t) {
-    t->act[2]++;
+    t->act[2]++; /* on to the next piece */
     Zombie_SetMotionBlend(t, 0x13, 0);
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
 /* Plays motion 0x13 and waits for the target to be near, then counts down a wait and moves the actor to action 4.
@@ -418,29 +419,29 @@ void Zombie_WaitUntilNear(Thing *t) {
     f32 reach;
 
     t->moveFlags = 5;
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x209;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Zombie_SetMotionBlend(t, 0x13, 0);
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 0.0f);
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         if (t->enemyFlags & 0x800) {
             reach = 100.0f * (f32)(u32)t->params[5];
             if (reach < 100.0f) {
                 reach = 100.0f;
             }
             if (t->targetDist <= reach) {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
                 t->timer1 = t->params[6] * 60 / gFrameStep;
                 Enemy_ClearAndSendEvent(t, 0);
             }
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 0.0f);
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         if (--t->timer1 <= 0) {
             Enemy_EnterAction(t, 4, 3);
         }
@@ -454,29 +455,29 @@ void Zombie_WaitUntilNear2(Thing *t) {
     f32 reach;
 
     t->moveFlags = 5;
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x209;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Zombie_SetMotionBlend(t, 0x12, 0);
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 0.0f);
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         if (t->enemyFlags & 0x800) {
             reach = 100.0f * (f32)(u32)t->params[5];
             if (reach < 100.0f) {
                 reach = 100.0f;
             }
             if (t->targetDist <= reach) {
-                t->act[2]++;
+                t->act[2]++; /* on to the next piece */
                 t->timer1 = t->params[6] * 60 / gFrameStep;
                 Enemy_ClearAndSendEvent(t, 0);
             }
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 0.0f);
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         if (--t->timer1 <= 0) {
             Enemy_EnterAction(t, 4, 1);
         }
@@ -487,19 +488,19 @@ void Zombie_WaitUntilNear2(Thing *t) {
 /* Moves to the next phase and starts motion 0x13.
    File 2 only. */
 void Zombie_StartMotion13B(Thing *t) {
-    t->act[2]++;
+    t->act[2]++; /* on to the next piece */
     Zombie_SetMotionBlend(t, 0x13, 0);
-    Actor_SetTrackRestartMarks(t);
+    Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
 /* When the animation reaches its end, moves to the next phase and starts motion 0x29 with a count of 4.
    File 2 only. */
 void Zombie_ThenMotion29(Thing *t) {
     if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer1 = 4;
         Zombie_SetMotionBlend(t, 0x29, 0);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     }
 }
 
@@ -515,7 +516,7 @@ void Enemy_StartMotionBlended(Thing *t, s32 motion) {
         Enemy_StartMotionLayers(t, motion, 0.0f, blend);
         return;
     }
-    Actor_AdvanceMotionTracks(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
 }
 
 /* Wild Things' enemy-set operation: runs a route record of kind x 0 or 1; y 0 starts it, y 1 moves it on (as
@@ -557,10 +558,10 @@ void Enemy_IdleLookout(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer1 = Enemy_RandomWaitFrames();
         Crow_SetMotionCopyF2(t, 0, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (t->timer3 != 0) {
@@ -576,7 +577,7 @@ void Enemy_IdleLookout(Thing *t) {
             break;
         }
         if (Enemy_PickTarget(t, 0xFA)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = Enemy_RollWaitFrames(t->waitRow);
         }
         break;
@@ -594,7 +595,7 @@ void Enemy_IdleLookout(Thing *t) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -608,9 +609,9 @@ void Enemy_IdleLookout2(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Crow_SetMotionCopyF2(t, 1, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (t->timer3 != 0) {
@@ -622,7 +623,7 @@ void Enemy_IdleLookout2(Thing *t) {
             break;
         }
         if (Enemy_PickTarget(t, 0xFA)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = Enemy_RollWaitFrames(t->waitRow);
         }
         break;
@@ -640,7 +641,7 @@ void Enemy_IdleLookout2(Thing *t) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -655,10 +656,10 @@ void Enemy_IdleLookout3(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer1 = Enemy_RandomWaitFrames();
         Crow_SetMotionCopyF2(t, 6, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (t->timer3 != 0) {
@@ -674,7 +675,7 @@ void Enemy_IdleLookout3(Thing *t) {
             break;
         }
         if (Enemy_PickTarget(t, 0xFA)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = Enemy_RollWaitFrames(t->waitRow);
         }
         break;
@@ -692,7 +693,7 @@ void Enemy_IdleLookout3(Thing *t) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -704,14 +705,14 @@ void Enemy_FloatUp(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->noFloor = 1;
+        t->act[2]++; /* on to the next piece */
+        t->noFloor = 1; /* it is not put on the floor */
         t->unkCC = 0.0f;
         t->unkD4 = 0.0f;
         t->unkD0 = 2.5f;
         break;
     case 1:
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         if (!(t->pos[1] < (f32)0x5DC + t->pushB.unk6)) {
             t->act[0] = 5;
             t->act[1] = 3;
@@ -749,7 +750,7 @@ void Enemy_FloatUp(Thing *t) {
                 t->rot[2] = 0;
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -759,17 +760,17 @@ void Enemy_FloatUp(Thing *t) {
 void Enemy_LoopMotion15(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Crow_SetMotionCopyF2(t, 0x15, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     case 5:
         t->act[2] = 1;
         Crow_SetMotionCopyF2(t, 0x15, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     }
 }
@@ -778,21 +779,21 @@ void Enemy_LoopMotion15(Thing *t) {
    File 2 only. */
 void Enemy_AppearAndSpin(Thing *t) {
     t->moveFlags = 5;
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x201;
-    t->noFloor = 1;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
+    t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
     case 0:
-        t->visible = 0;
+        t->visible = 0; /* not drawn */
         if (gEnemySets[t->set].released != 0) {
-            t->act[2]++;
-            t->visible = 1;
+            t->act[2]++; /* on to the next piece */
+            t->visible = 1; /* drawn */
             Crow_SetMotionCopyF2(t, 7, 20.0f);
-            Actor_SetTrackRestartMarks(t);
+            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         t->rot[1] += (s16)((s8)t->params[5] << 8);
         break;
     }
@@ -831,7 +832,7 @@ void Enemy_PickNextIdleStep(Thing *t) {
     t->act[0] = 1;
     t->act[1] = t->nextStep;
     Enemy_InitStepTimer(t);
-    t->tellOthers = 1;
+    t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
 /* Reads the enemy's step when it has a target and is in action 1; nothing uses it.
@@ -953,7 +954,7 @@ void func_007039B0(void *arg0) {
 void Enemy_PlayThenFinish(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         func_0070E6D0(t, 0, 0);
         break;
     case 1:

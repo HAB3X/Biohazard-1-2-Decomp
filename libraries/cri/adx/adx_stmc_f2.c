@@ -8,7 +8,7 @@
 
 extern Sint32 adxstm_sj_internal_error_cnt;
 
-/* Counts an error in the stream joint.
+/* Counts an error in a file reader's pipe. A developers' counter.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_stmc.c adxstm_sj_internal_error

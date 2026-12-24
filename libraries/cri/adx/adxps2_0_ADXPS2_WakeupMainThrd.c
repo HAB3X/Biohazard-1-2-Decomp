@@ -10,7 +10,7 @@
 extern volatile int adxm_vsync_waiting;
 extern volatile int adxm_main_thid;
 
-/* Wakes the main thread when it sleeps in ADXPS2_SleepMainThrd.
+/* Wakes the game's main job if it is asleep waiting for the screen refresh.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXPS2_WakeupMainThrd

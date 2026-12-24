@@ -6,7 +6,7 @@
 #define get_PS2RNA_sampling_frequency SFX_GetOutZscale
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 
-/* The factor applied to the Z values of the handle's output.
+/* Gives the sampling rate (sound values a second) set on a sound-output record.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_0013ED80.gcc.c get_PS2RNA_sampling_frequency

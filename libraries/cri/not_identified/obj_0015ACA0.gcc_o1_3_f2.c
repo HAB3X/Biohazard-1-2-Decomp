@@ -5,7 +5,8 @@
 
 int func_00187250(int port, char *buf, int cluster);
 
-/* Reads one cluster of the card's file area into buf, from the cluster cache when it is there.
+/* Reads one block of a memory card's file area, by passing straight on to func_00187250. In: `port`, the slot; `buf`;
+   `cluster`, the block.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/cvfs/obj_0015ACA0.gcc_o1.c func_0015ACD0

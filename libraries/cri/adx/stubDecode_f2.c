@@ -6,7 +6,8 @@
 #define NetISetBufferSize func_00124188
 #define stubDecode func_00124180
 
-/* ADXKEY_NopFunc in Outbreak, of the ADX library: does nothing and returns 0.
+/* Does nothing and answers 0. By its place in the program this is the sound library's ADXKEY_NopFunc; the name here
+   is a guess from another game.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/medius/medius_7.c stubDecode
@@ -17,7 +18,8 @@ int stubDecode(void) {
 extern int D_0048C49C;
 extern int D_0048C4A0;
 
-/* Sets the function that func_001241A0 calls and the object it passes to it; of the ADX library's key code.
+/* Stores the sound key part's error function and the value handed to it. Out: 0. By its place in the program this is
+   ADXKEY_EntryErrFunc; the name here is a guess from another game and does not fit.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/medius/medius_7.c NetISetBufferSize

@@ -38,7 +38,7 @@ void GMutant_ChooseNext(Thing *t) {
     t->collMask = 0x20FFFF;
     t->collMask2 = 0;
     FIELD(t, u8, VER(0xD2B, 0xD43)) = 0;
-    if (t->unkC30 != 0) {
+    if (t->targetHoldFrames != 0) {
         GMutant_StartFollowPattern(t);
         return;
     }

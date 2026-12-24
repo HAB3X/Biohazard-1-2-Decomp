@@ -77,7 +77,8 @@ int meantosjis();
 KH *take_kouho();
 int disp_select(void);
 
-/* Draws the first candidate of the clause at pos into buf; returns the number of characters.
+/* Builds the display codes for a clause shown as its first candidate (the engine's best guess). In: `pos`, `len`, the
+   clause; `buf`, where to write. Out: how many codes were written.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023E7D0
@@ -88,7 +89,8 @@ u16 *buf; {
     return kouho_makedisp(pos, len, hchar[pos].kh, buf);
 }
 
-/* Keeps one candidate of the clause at pos, the chosen one when flag is 1, and frees the others.
+/* Keeps only one candidate for the clause at `pos` and frees the others, once the player has confirmed it. In: `pos`;
+   `flag`, 1 to keep the candidate the player picked from the list, otherwise the first one stays.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 (mh1-xbox src/main/ime/ime_nm.c)
@@ -102,6 +104,7 @@ void unify_khmem(int pos, int flag) {
     pk = (KH **)((u8 *)&hchar[0].kh + pos * 28);
     k = *pk;
     if (k != 0) {
+        /* The player picked from the list: free the candidates in front of the picked one. */
         if (flag == 1 && (sel_job == 1 || func_mode >= 3)) {
             top = take_kouho(top_kh, gun_nkh);
             while (k != 0) {
@@ -114,11 +117,13 @@ void unify_khmem(int pos, int flag) {
             }
             *pk = k;
         }
+        /* Free everything after the one kept. */
         free_khmemlist(kh_skip(k));
     }
 }
 
-/* The whole conversion as a Shift-JIS string, in outbuf.
+/* Gives the whole conversion as it now stands as ordinary text (Shift-JIS), for the game to show or keep. Out: the
+   text, in the engine's output area.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023E8E0

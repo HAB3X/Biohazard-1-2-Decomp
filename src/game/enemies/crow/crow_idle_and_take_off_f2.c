@@ -47,10 +47,10 @@ void Crow_MoveStep0F2(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer1 = Enemy_RandomWaitFrames();
         Crow_SetMotion(t, 0, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (t->timer3 != 0) {
@@ -66,7 +66,7 @@ void Crow_MoveStep0F2(Thing *t) {
             break;
         }
         if (Enemy_PickTarget(t, 0xFA)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = Enemy_RollWaitFrames(t->waitRow);
         }
         break;
@@ -84,7 +84,7 @@ void Crow_MoveStep0F2(Thing *t) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -96,9 +96,9 @@ void Crow_MoveStep1F2(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Crow_SetMotion(t, 1, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (t->timer3 != 0) {
@@ -110,7 +110,7 @@ void Crow_MoveStep1F2(Thing *t) {
             break;
         }
         if (Enemy_PickTarget(t, 0xFA)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = Enemy_RollWaitFrames(t->waitRow);
         }
         break;
@@ -128,7 +128,7 @@ void Crow_MoveStep1F2(Thing *t) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -140,9 +140,9 @@ void Crow_MoveStep2F2(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Crow_SetMotion(t, 2, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (t->timer3 != 0) {
@@ -154,7 +154,7 @@ void Crow_MoveStep2F2(Thing *t) {
             break;
         }
         if (Enemy_PickTarget(t, 0xFA)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = Enemy_RollWaitFrames(t->waitRow);
         }
         break;
@@ -172,7 +172,7 @@ void Crow_MoveStep2F2(Thing *t) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -184,10 +184,10 @@ void Crow_MoveStep6F2(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->timer1 = Enemy_RandomWaitFrames();
         Crow_SetMotion(t, 6, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
         if (t->timer3 != 0) {
@@ -203,7 +203,7 @@ void Crow_MoveStep6F2(Thing *t) {
             break;
         }
         if (Enemy_PickTarget(t, 0xFA)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = Enemy_RollWaitFrames(t->waitRow);
         }
         break;
@@ -221,7 +221,7 @@ void Crow_MoveStep6F2(Thing *t) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -233,12 +233,12 @@ void Crow_TakeOffStepF2(Thing *t) {
     t->skipRootMotion = 1;
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Crow_SetMotion(t, 7, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (!(t->layers[0].frame < 20.0f)) {
             t->skipRootMotion = 0;
             Crow_StartActionF2(t, 1, 8);
@@ -255,14 +255,14 @@ void Crow_ClimbAwayStepF2(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        t->act[2]++;
-        t->noFloor = 1;
+        t->act[2]++; /* on to the next piece */
+        t->noFloor = 1; /* it is not put on the floor */
         t->unkCC = 0.0f;
         t->unkD4 = 0.0f;
         t->unkD0 = 2.5f;
         break;
     case 1:
-        t->skipRootMotion = 1;
+        t->skipRootMotion = 1; /* its animation does not move it this frame */
         if (!(t->pos[1] < (f32)0x5DC + t->pushB.unk6)) {
             t->act[0] = 5;
             t->act[1] = 3;
@@ -272,7 +272,7 @@ void Crow_ClimbAwayStepF2(Thing *t) {
         }
         Crow_MoveByMotionStepF2(t);
         /* @bug: the sum of the limit 0x6A4 and the height offset is tested for non-zero, so it is always true and the
-           else branch never runs; a comparison of the crow's height with that sum was probably meant.
+           else branch never runs; a comparison of the crow's height with that sum was probably intended.
            match: the implicit test gives the compare operand order of the original. */
         if ((f32)0x6A4 + t->pushB.unk6) {
             t->pos[1] += t->unkD0;
@@ -302,7 +302,7 @@ void Crow_ClimbAwayStepF2(Thing *t) {
                 t->rot[2] = 0;
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }

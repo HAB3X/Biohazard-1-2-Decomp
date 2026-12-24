@@ -98,7 +98,7 @@ extern void (*D_00750150[])(ActorF2 *);
    its 0x115 flag.
    File 2 only. */
 void Boss_UpdateTable1(ActorD *a) {
-    a->noHitTimer = 0xFF;
+    a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     if (a->act[2] == 0) {
         a->unkCE7 = 0xFF;
         a->contactFlags |= 1;
@@ -112,12 +112,12 @@ void Boss_UpdateTable1(ActorD *a) {
 void hold_actor_hidden_until_scene_ready(ActorD *a) {
     u32 flags;
 
-    a->moveFlags |= 5;
+    a->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
     a->unkCB0 |= 0x301;
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
-        a->visible = 0;
+        a->act[2]++; /* on to the next piece */
+        a->visible = 0; /* not drawn */
         break;
     case 1:
         flags = gWorldState.flagBanks[6][1];
@@ -153,7 +153,7 @@ void update_pose_following_effect(RenderWork *rw) {
 
     if (rw->state == 0) {
         rw->state++;
-        rw->visible = 0;
+        rw->visible = 0; /* not drawn */
         rw->unkC = 0x3C;
         rw->unk1F8 = (s32)rw->unk1F4->data;
         rw->unkBC = 0.5f;
@@ -167,10 +167,10 @@ void update_pose_following_effect(RenderWork *rw) {
     src = rw->unk28;
     target = rw->unk24;
     if (src->act[0] != 1 || (src->act[1] != 0xB6 && src->act[1] != 0x40) || src->unk212 != 0x125) {
-        rw->visible = 0;
+        rw->visible = 0; /* not drawn */
         rw->unkE = -1;
     } else {
-        rw->visible = 1;
+        rw->visible = 1; /* drawn */
         *(Vec3 *)rw->ofs = *(Vec3 *)target->unk200;
     }
     list = rw->list;
@@ -196,7 +196,7 @@ void Scissortail_AttackTarget(ActorD *a) {
     if (a->target != NULL) {
         switch (a->act[2]) {
         case 0:
-            a->act[2]++;
+            a->act[2]++; /* on to the next piece */
             a->contactFlags &= 0xFE;
             Scissortail_StartMotion(a, 0x12);
             Sound_StartFromBank(a, 0x17, 1);
@@ -215,11 +215,11 @@ void Scissortail_AttackTarget(ActorD *a) {
    File 2 only. */
 void Boss_UpdateTable2(ActorD *a) {
     if (a->hp <= 0) {
-        a->noHitTimer = 0xFF;
+        a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     }
     gEnemySets[a->set].dead |= 0x10;
     if (a->act[2] == 0) {
-        a->visible = 1;
+        a->visible = 1; /* drawn */
         a->unkCE6 = 0xFF;
         a->unkCE5 = 0xFF;
         a->unkCE4 = 0xFF;
@@ -234,7 +234,7 @@ void Boss_UpdateTable2(ActorD *a) {
 void play_category_motion_then_follow_up(ActorD *a) {
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(a, a->act[3] + 0x1C);
         break;
     case 1:
@@ -250,7 +250,7 @@ void play_category_motion_then_follow_up(ActorD *a) {
 void Scissortail_RecoilThenFall(ActorD *a) {
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         Scissortail_StartMotion(a, 0x21);
         break;
     case 1:
@@ -266,10 +266,10 @@ void Scissortail_RecoilThenFall(ActorD *a) {
    File 2 only. */
 void Boss_UpdateTable3(ActorD *a) {
     if (a->hp <= 0) {
-        a->noHitTimer = 0xFF;
+        a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     }
     if (a->act[2] == 0) {
-        a->visible = 1;
+        a->visible = 1; /* drawn */
         a->unkBB8.byte[3] = 0;
         a->unkCE6 = 0xFF;
         a->unkCE5 = 0xFF;
@@ -286,12 +286,12 @@ void Boss_UpdateTable3(ActorD *a) {
 void run_reaction_motion_steps(ActorD *a) {
     switch (a->act[2]) {
     case 0:
-        a->act[2]++;
+        a->act[2]++; /* on to the next piece */
         if (a->motion == 0x23 || a->motion == 0x24) {
             a->rot[1] += 0xE39;
         }
         Scissortail_StartMotion(a, 0x25);
-        Actor_SetTrackRestartMarks(a);
+        Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         if (a->hp <= 0) {
             a->act[2] = 2;
         }
@@ -304,7 +304,7 @@ void run_reaction_motion_steps(ActorD *a) {
                 Scissortail_SetAction(a, 4, 2);
             }
         }
-        Actor_AdvanceMotionTracks(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
@@ -319,27 +319,27 @@ void run_reaction_motion_steps(ActorD *a) {
    File 2 only. */
 void Char_PickEndAction(DrawObjFull *o, s32 step) {
     if ((o->status & 0x200000) || (o->hitFlags & 8)) {
-        o->hp = 0;
+        o->hp = 0; /* no health left */
         o->status |= 0x210000;
-        Char_DropHeldItems(o, 0);
-        o->motionKind = 0xA0;
+        Char_DropHeldItems(o, 0); /* drop what it holds */
+        o->motionKind = 0xA0; /* what others see it doing: "dying" */
         o->act[0] = 4;
         o->act[1] = 0;
         o->act[2] = step;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_SendUpdate(o, 1);
-        Char_DropHeldItems(o, 0);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
+        Char_DropHeldItems(o, 0); /* drop what it holds */
     } else {
-        o->hp = 0;
+        o->hp = 0; /* no health left */
         o->status &= ~0x68;
         o->status |= 0x8;
         o->act[0] = 1;
         o->act[1] = 0x60;
         o->act[2] = step;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_SendUpdate(o, 1);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
     }
 }
 
@@ -459,7 +459,7 @@ void Enemy_Update(ActorF2 *a) {
         Enemy_PickTarget(a, 0xFA);
     }
     if (a->act[2] == 0) {
-        a->visible = 1;
+        a->visible = 1; /* drawn */
         a->castsShadow = 1;
         a->unkCE7 = 0xFF;
         if (a->unk5 != 2 && a->act[1] < 0xA) {
@@ -554,7 +554,7 @@ void Job_PlacePlayerAtProxy(ProxyJob *job) {
    File 2 only. */
 void Npc_InitActor(ActorF2 *a) {
     Mtx_SetAngles(a->rot[0], a->rot[1], a->rot[2], (Mat44 *)a->mtx);
-    a->visible = 1;
+    a->visible = 1; /* drawn */
     a->unkC9C = 0;
     a->motion = -1;
     a->shadowDef = 0;
@@ -567,7 +567,7 @@ void Npc_InitActor(ActorF2 *a) {
         a->act[1] = 0;
         a->act[2] = 0;
         a->act[3] = 0;
-        a->visible = 0;
+        a->visible = 0; /* not drawn */
         return;
     }
     a->act[0] = 1;
@@ -580,7 +580,7 @@ void Npc_InitActor(ActorF2 *a) {
    level pitch over that time.
    File 2 only. */
 void Actor_BeginSlide(ActorF2 *a) {
-    a->act[2]++;
+    a->act[2]++; /* on to the next piece */
     a->contactFlags |= 1;
     a->timer1 = 0xA / gFrameStep;
     Vec3_Scale(((ActorAltF2 *)a)->accel, &a->unkD18, 1.0f / (f32)(a->timer1 + 1));
@@ -640,7 +640,7 @@ void func_006F6F10(Thing *t) {
             }
         }
         Enemy_InitStepTimer(t);
-        t->tellOthers = 1;
+        t->tellOthers = 1; /* (online) tell the other players' machines */
     }
 }
 
@@ -658,7 +658,7 @@ void Enemy_EnterActionStep(Thing *t, s32 act, s32 step) {
     if ((u8)act == 10) {
         t->tellOthers = 0x20;
     } else {
-        t->tellOthers = 1;
+        t->tellOthers = 1; /* (online) tell the other players' machines */
     }
 }
 
@@ -919,7 +919,7 @@ void Actor_PlayThenHide(ActorF2 *a) {
         func_00709E40(a, 1.0f);
         break;
     default:
-        a->visible = 0;
+        a->visible = 0; /* not drawn */
         break;
     }
 }

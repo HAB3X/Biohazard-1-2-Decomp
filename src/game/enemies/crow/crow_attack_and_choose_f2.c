@@ -86,18 +86,18 @@ void Crow_AttackF2(Thing *t) {
    starts motion 0xC and goes to the next sub-step.
    File 2 only. */
 void Crow_AttackSpinFall(TurnView *t) {
-    Actor_AdvanceMotionTracks(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     Vec3_Add(t->pos, t->pos, t->velocity);
     Vec3_Add(t->velocity, t->velocity, t->accel);
     func_005B8020((ActorF2 *)t);
     t->rot[0] = t->rot[0] + t->rotVel[0];
     if (--t->timer <= 0) {
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         t->rot[0] = 0;
         SetVector((Vec3 *)t->accel, 0.0f, D_00239D7C, 0.0f);
         SetVector((Vec3 *)t->velocity, 0.0f, 0.0f, 0.0f);
         Crow_SetMotion(t, 0xC, 0.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     }
 }
 
@@ -111,7 +111,7 @@ void Crow_AttackTurnAway(TurnView *t) {
     if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
         t->rot[1] = t->rot[1] + 0x8000;
         Crow_SetMotion(t, 7, 20.0f);
-        Actor_SetTrackRestartMarks(t);
+        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         Crow_StartActionF2(t, 1, 8);
     }
 }
@@ -179,7 +179,7 @@ void Crow_ChooseActionF2(Thing *t) {
             }
         }
         Crow_StartStepTimersF2(t);
-        t->tellOthers = 1;
+        t->tellOthers = 1; /* (online) tell the other players' machines */
     }
 }
 

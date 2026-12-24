@@ -114,8 +114,8 @@ int tmpoffset();
 s32 isnum(u8 *s);
 int tmp_touroku(u8 *key, WD *w, int rt);
 
-/* Learns word w in the temporary dictionary with learning counter 1; classes 0x28 and 0x29 become 0x27. Returns 3, or
-   -3 when no dictionary is open.
+/* Stores a word in the short-term word list with a "recently used" value of 1. Plain classes 0x28 and 0x29 are stored
+   as class 0x27. In: `w`, the word. Out: 3 (also when learning is off), or -3 when no dictionary is open.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00241DF0
@@ -137,8 +137,9 @@ int dic_tmptouroku(WD *w) {
     return 3;
 }
 
-/* Learns word w in the temporary dictionary as the most recent one of the n entry handles in list; a reading of digits
-   only gets the number class 0x1F. Returns 3, or -3 when no dictionary is open.
+/* Stores a word the dictionary did not know in the short-term word list, as the most recent choice among the entries
+   that were on offer. A reading made only of digits is stored as a number (class 0x1F). In: `w`, the word; `list`,
+   `n`, the entries on offer. Out: 3, or -3 when no dictionary is open.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00241E90
@@ -157,6 +158,7 @@ int dic_newlearn(WD *w, u64 *list, int n) {
     if (isnum(buf) != 0) {
         w->x07 = 0x1F;
     }
+    /* Take the next "recently used" value above the highest on offer, starting again at 1 when the values reach 255. */
     rt = get_maxtime(list, n);
     rt++;
     if (rt == 0xFF) {
@@ -168,7 +170,7 @@ int dic_newlearn(WD *w, u64 *list, int n) {
     return 3;
 }
 
-/* True when the text s holds only digits.
+/* Says whether a text holds only the digits 0 to 9. Out: 1 when it does.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 isnum(u8 *s) {
@@ -182,7 +184,7 @@ s32 isnum(u8 *s) {
     return 1;
 }
 
-/* Returns whether learning is on.
+/* Says whether the typing engine's learning is switched on.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00242000
@@ -190,8 +192,8 @@ int dic_getgaku(void) {
     return gaku_mode;
 }
 
-/* Writes the number in the len digits at s to out in the style last chosen, or in style 0 when that one cannot hold
-   it. Returns 1, or -3 when no dictionary is open.
+/* Writes a typed number in the way of writing last chosen by the player, or digit by digit when that way cannot write
+   it. In: `s`, `len`, the digits; `out`, where to put the candidate. Out: 1, or -3 when no dictionary is open.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00242010
@@ -208,7 +210,11 @@ int dic_get1num(u8 *s, int len, u8 *out) {
 /* Writes the number in the n digits at s to out as a dictionary word, with two-byte characters: digit by digit in
    style 0 or 1, with the signs for tens, hundreds, thousands and each four digits in styles 2 and 3 (13 digits at
    most). Returns the byte after the text, NULL when the number does not fit or nothing is written. */
-/* match: an old-style definition; with a prototype the callers extend n to 16 bits themselves.
+/* Writes a typed number as a candidate in one of four ways. Ways 0 and 1 write it digit by digit in two sets of
+   full-width digits. Ways 2 and 3 write it the Japanese way in kanji, with the words for ten, hundred, thousand, and a
+   larger unit every four digits; they handle up to 13 digits. In: `s`, `n`, the digits; `out`, where to write; `kind`,
+   the way. Out: the place just after the candidate, or 0 when the number cannot be written this way.
+   match: an old-style definition; with a prototype the callers extend n to 16 bits themselves.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 u8 *set_num(s, n, out, kind)
@@ -230,11 +236,13 @@ int kind;
     if (kind >= 2 && n > 13) {
         return 0;
     }
+    /* Step 1. The candidate's header: the way used. */
     *(s16 *)out = kind;
     *(s16 *)(out + 2) = 0;
     out[4] = 0;
     p = out + 5;
     q = p;
+    /* Step 2. For each digit: in ways 0 and 1, write its full-width form. */
     for (i = 0; i < n; i++) {
         d = s[i] - 0x30;
         if (kind < 2) {
@@ -242,6 +250,9 @@ int kind;
             p[1] = num_chars[kind][d * 2 + 1];
             p += 2;
         } else {
+            /* In ways 2 and 3: write the digit's kanji unless it is 0, or a 1 in front of ten or hundred where way 2
+               leaves it out. Then write the unit for its position, leaving out the unit of a group that is all
+               zeros. */
             r = n - i - 1;
             g = r % 4;
             if (d != 0 && (kind != 2 || d != 1 || (u32)(g - 1) > 1)) {
@@ -268,6 +279,7 @@ int kind;
             }
         }
     }
+    /* Step 3. Nothing written: this way cannot write the number. */
     if (p == out + 5) {
         return 0;
     }
@@ -275,8 +287,9 @@ int kind;
     return p + 1;
 }
 
-/* Writes the number in the len digits at s to out in every style, the last chosen one first, and the count to cnt.
-   Returns 1, or -3 when no dictionary is open.
+/* Writes a typed number in every way it can be written, the way last chosen first: the choices the player steps
+   through. In: `s`, `len`, the digits; `out`, where to put the candidates; `cnt`, where to put how many. Out: 1, or -3
+   when no dictionary is open.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002422C0
@@ -305,7 +318,7 @@ int dic_getallnum(u8 *s, int len, u8 *out, int *cnt) {
     return 1;
 }
 
-/* The dictionary's file functions: each passes its arguments on to the dictionary in memory.
+/* The dictionary's "open" step: passes straight on to the in-memory dictionary.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00242420
@@ -345,7 +358,7 @@ int d_seek(int fd, int pos, int whence) {
     return FAskRom_Seek(fd, pos, whence);
 }
 
-/* Sets the name of the dictionary open_dic opens.
+/* Remembers the name of the dictionary that open_dic will open.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00242470
@@ -353,7 +366,7 @@ void set_dicname(u8 *name) {
     strcpy(mydicname, name);
 }
 
-/* Opens the dictionary; -1 when it cannot.
+/* Opens the dictionary and keeps its file number. Out: 0, or -1 when it cannot be opened.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00242480
@@ -369,7 +382,7 @@ int open_dic(void) {
     return 0;
 }
 
-/* Closes the dictionary; -1 when that fails.
+/* Closes the dictionary and forgets its file number. Out: 0, or -1 when closing fails.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002424D0
@@ -383,7 +396,9 @@ int close_dic(void) {
 }
 
 /* Moves to byte pos of the dictionary, opening it again once when that fails; -1 when it still fails. */
-/* match: an old-style definition; with a prototype write_page and read_page cut the offset to 32 bits.
+/* Moves to a byte position in the dictionary. If that fails it opens the dictionary again and tries once more. Out: 0,
+   or -1 when it still fails.
+   match: an old-style definition; with a prototype write_page and read_page cut the offset to 32 bits.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00242510
@@ -401,7 +416,7 @@ int pos;
     return 0;
 }
 
-/* Empties the page cache and the entry handles.
+/* Empties the store of dictionary pages held in memory and the table of remembered entries.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002425A0
@@ -410,8 +425,9 @@ void init_page(void) {
     init_entid_tab();
 }
 
-/* Reads the dictionary's header and takes from it the number of pages, the temporary page being filled and the number
-   style; -1 when it cannot be read or does not start with the dictionary's title.
+/* Reads the dictionary's 1,024-byte header and takes its settings from it: the number of pages, which page of the
+   short-term list is being filled, and the way of writing numbers. Out: 0, or -1 when the header cannot be read or
+   does not start with the dictionary's title.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002425D0
@@ -436,8 +452,8 @@ int read_head(void) {
     return 0;
 }
 
-/* Writes the dictionary's header when the temporary page, the number style or the short readings changed; -1 when it
-   cannot.
+/* Writes the dictionary's header back when a setting kept in it has changed: the short-term page being filled, the way
+   of writing numbers, or the quick index of short readings. Out: 0, or -1 when it cannot be written.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 (mh1-xbox src/main/ime/ime_nm.c)
@@ -463,7 +479,8 @@ int flush_head(void) {
     return 0;
 }
 
-/* Reads the index: the first four bytes of each page's first reading.
+/* Reads the dictionary's index: 4,096 bytes at position 0x400 holding the first four bytes of each page's first
+   reading. Out: 0, or -1.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002427F0
@@ -477,8 +494,9 @@ int read_index(void) {
     return 0;
 }
 
-/* True when the table of short readings has no mark for the one or two characters of key, so the dictionary need not
-   be searched; 0 for characters the table does not cover.
+/* Says whether a reading of one or two kana is certainly not in the dictionary, from a quick index with one bit for
+   each such reading. It saves loading a page for nothing. In: `key`, `len`, the reading. Out: 1 when certainly absent,
+   0 when it may be there.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00242850
@@ -506,7 +524,8 @@ int chk_entry2(u8 *key, int len) {
     return 1;
 }
 
-/* Marks the one or two characters of key in the table of short readings.
+/* Marks a reading of one or two kana as present in the quick index of short readings, and notes that the index must be
+   saved. In: `key`, `len`.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00242900
@@ -531,7 +550,8 @@ void set_entry2(u8 *key, int len) {
     }
 }
 
-/* Returns the dictionary page a reading belongs on: a binary search of the index.
+/* Finds the dictionary page a reading belongs on, by halving through the index of each page's first reading. In:
+   `key`, the reading. Out: the page number.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 (mh1-xbox src/main/ime/ime_nm.c)
@@ -561,7 +581,7 @@ int srch_page(u8 *key) {
     return lo;
 }
 
-/* Empties the cache of ten dictionary pages and links them in order.
+/* Empties the store of ten dictionary pages held in memory and links the ten slots into one chain.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00242B90
@@ -580,7 +600,9 @@ void init_page_tab(void) {
 }
 
 /* Writes a cached page back to the dictionary; -1 when it cannot. */
-/* match: the s64 casts here and in read_page give the 64-bit shift.
+/* Writes one held page back to its place in the dictionary (pages are 1,024 bytes, starting at position 0x3400). Out:
+   0, or -1.
+   match: the s64 casts here and in read_page give the 64-bit shift.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00242C90
@@ -594,7 +616,8 @@ int write_page(PAGE *p) {
     return 0;
 }
 
-/* Reads a cached page from the dictionary; -1 when the place cannot be reached. A failed read is not reported.
+/* Reads one page from its place in the dictionary into a held slot. Out: 0, or -1 when the place cannot be reached. A
+   failed read is not reported.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00242D00
@@ -606,8 +629,9 @@ int read_page(PAGE *p) {
     return 0;
 }
 
-/* Returns the data of dictionary page id and moves it to the front of the cache; a page not there yet replaces the
-   one used longest ago, which is written back first when it changed.
+/* Gives the contents of a dictionary page, from the ten pages held in memory when it is among them. The chain of held
+   pages is kept in order of use, so the page used longest ago is the one replaced. In: `id`, the page number. Out: the
+   page's data.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00242D60
@@ -617,6 +641,7 @@ u8 *load_page(int id) {
 
     prev = 0;
     p = page_top;
+    /* Step 1. Look along the chain. Found: move it to the front and return it. */
     for (;;) {
         if (p->id == id) {
             if (prev != 0) {
@@ -632,6 +657,8 @@ u8 *load_page(int id) {
         prev = p;
         p = p->next;
     }
+    /* Step 2. Not held: take the last slot in the chain, write its old page back if it was changed, read the wanted
+       page into it, and move it to the front. */
     prev->next = 0;
     p->next = page_top;
     page_top = p;
@@ -644,7 +671,7 @@ u8 *load_page(int id) {
     return p->data;
 }
 
-/* Marks the page used last as changed.
+/* Marks the dictionary page used last as changed, so it is written back later.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00242E20
@@ -652,7 +679,7 @@ void update_nowpage(void) {
     page_top->dirty = 1;
 }
 
-/* Writes every changed page of the cache back to the dictionary; the pages keep their mark.
+/* Writes every changed page held in memory back to the dictionary. The pages keep their "changed" mark.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00242E30
@@ -666,7 +693,7 @@ void flush_pages(void) {
     }
 }
 
-/* Frees all 128 entry handles.
+/* Frees all 128 numbers used for remembering entries found in the dictionary.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void init_entid_tab(void) {
@@ -677,8 +704,9 @@ void init_entid_tab(void) {
     }
 }
 
-/* Returns a handle for the entry at offset b of page a and offset c of the temporary pages: the one it has, used once
-   more, or a free one with learning counter rt; -1 when none is free.
+/* Remembers where an entry was found, and gives a number to fetch it by later. An entry already remembered gets one
+   more use of the number it has. In: `a`, `b`, the page and place in the main dictionary; `c`, the place in the
+   short-term list; `rt`, its "recently used" value. Out: the number (0 to 127), or -1 when all are in use.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00243400 (set_entid_tab)
@@ -709,7 +737,7 @@ int set_entid_tab(int a, int b, int c, int rt) {
     return free;
 }
 
-/* Loads the temporary pages, or starts with empty ones when they cannot be read.
+/* Loads the short-term word list from the dictionary file, or starts with an empty one when it cannot be read.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002431D0
@@ -722,7 +750,7 @@ void init_temp(void) {
     temp_updated = 0;
 }
 
-/* Writes the temporary pages back when they changed.
+/* Writes the short-term word list back to the dictionary file when it has changed.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00243220
@@ -732,7 +760,7 @@ void flush_temp(void) {
     }
 }
 
-/* Puts all 512 record nodes on the free list.
+/* Puts all 512 list nodes of the short-term word list on the free chain.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00243250
@@ -746,7 +774,7 @@ void init_node_tab(void) {
     freelist = node_tab;
 }
 
-/* Empties the 80 hash lists.
+/* Empties the 80 slots of the short-term word list's hash table.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void init_hash_tab(void) {
@@ -757,7 +785,7 @@ void init_hash_tab(void) {
     }
 }
 
-/* Empties the eight temporary pages and starts filling the first.
+/* Empties the eight pages of the short-term word list and starts filling the first.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00243360
@@ -775,7 +803,8 @@ void reset_temp(void) {
     temp_page = 0;
 }
 
-/* Takes a record node off the free list, emptying the oldest temporary page when none is left.
+/* Takes a list node off the free chain. When none is left, the oldest page of the short-term list is emptied first,
+   which frees its nodes. Out: the node.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00243430
@@ -790,7 +819,7 @@ NODE *alloc_node(void) {
     return n;
 }
 
-/* Puts a record node back on the free list.
+/* Puts a list node back on the free chain.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00243470
@@ -799,8 +828,9 @@ void free_node(NODE *n) {
     freelist = n;
 }
 
-/* Takes len bytes of the temporary page being filled, going on to the next page when they do not fit, and ends the
-   page after them.
+/* Takes room for an entry in the page of the short-term list that is being filled. When it does not fit, the next page
+   (the oldest) is emptied and used. In: `len`, the entry's size. Out: where to write it. The end of the page's entries
+   is marked after it.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00243480
@@ -817,8 +847,8 @@ u8 *alloc_record(int len) {
     return r;
 }
 
-/* Ends the temporary page being filled and starts the next one, the oldest: its records leave the hash lists and the
-   entry handles.
+/* Moves the short-term word list on to its next page. The eight pages are used in a ring, so the next page holds the
+   oldest learned words; these are forgotten to make room.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002435F0
@@ -829,13 +859,16 @@ void page_gc(void) {
     s16 klen;
     u8 key[0x50];
 
+    /* Step 1. Mark the end of the page that was being filled. */
     *temp_top = 0;
     temp_top++;
     *temp_top = 0;
+    /* Step 2. Step to the next page of the ring. */
     temp_page = (temp_page + 1) % 8;
     temp_top = temp_pages[temp_page];
     p = temp_top;
     temp_end = p + 0x400;
+    /* Step 3. For each entry in it, take its node out of the hash table and free the node. */
     while (ELEN(p) != 0) {
         klen = p[2];
         if (klen != 0) {
@@ -850,10 +883,11 @@ void page_gc(void) {
         }
         p += ELEN(p);
     }
+    /* Step 4. Make remembered entries forget their places in this page. */
     clear_entid_tmpall(temp_page);
 }
 
-/* Writes the eight temporary pages to the dictionary; -1 when it cannot.
+/* Writes the eight pages of the short-term word list to the dictionary file, at position 0x1400. Out: 0, or -1.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00243920
@@ -868,7 +902,9 @@ int write_temp(void) {
 }
 
 /* Writes word w with reading key to the temporary pages, in place of the record the reading had. */
-/* @bug: when the reading belongs at the end of its list, srch_node gives no node and nd->rec is read from address 0.
+/* Stores a word in the short-term word list, replacing the entry its reading had before. In: `key`, the reading; `w`,
+   the word; `rt`, its "recently used" value. Out: 0.
+   @bug: when the reading belongs at the end of its list, srch_node gives no node and nd->rec is read from address 0.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00243BB0
@@ -880,7 +916,9 @@ int tmp_touroku(u8 *key, WD *w, int rt) {
     int need;
     int len;
 
+    /* Step 1. The list has changed and must be saved. */
     temp_updated = 1;
+    /* Step 2. If the reading is already there: blank the old entry, unlink its node and free it. */
     link = srch_node(key, w->len, &nd);
     len = w->len;
     rec = nd->rec;
@@ -890,9 +928,11 @@ int tmp_touroku(u8 *key, WD *w, int rt) {
         clear_entid_tmp(tmpoffset(nd->rec));
         free_node(nd);
     }
+    /* Step 3. Get a node and room for the new entry, and write the entry. */
     n = alloc_node();
     rec = alloc_record(need = newwdlen(w));   /* match: as two statements one instruction differs */
     set_record(rec, need, w, rt);
+    /* Step 4. Link the node into the hash table at its sorted place. */
     link = srch_node(key, w->len, &nd);
     n->rec = rec;
     n->next = nd;

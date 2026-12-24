@@ -451,7 +451,7 @@ void draw_menu_page_five(void) {
     s32 n = count_sprites(D_006FF560);
 
     draw_ui_sprites(D_006FF560, n, -1);
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
     set_blend_mode(4, 5);
 }
 

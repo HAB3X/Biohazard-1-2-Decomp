@@ -63,16 +63,16 @@ void run_browser_draw_callbacks(void) {
     s32 n;
 
     begin_render_pass_once();
-    flSetRenderState(0xD, 0);
-    flSetRenderState(0x5F, 4);
-    flSetRenderState(0x60, 0);
-    flSetRenderState(0x5E, 0x32);
-    flSetRenderState(0x63, 0x10000);
-    flSetRenderState(0x6C, 0);
+    flSetRenderState(RS_BLEND_OP, 0);
+    flSetRenderState(RS_ALPHA_TEST, 4);
+    flSetRenderState(RS_ALPHA_REF, 0);
+    flSetRenderState(RS_BLEND, 0x32);
+    flSetRenderState(RS_TEX_FILTER, 0x10000);
+    flSetRenderState(RS_ZWRITE, 0);
     for (n = gDrawCallbackCount, fn = gDrawCallbacks; n != 0; n--, fn++) {
         (*fn)();
     }
-    flSetRenderState(0x6C, 1);
+    flSetRenderState(RS_ZWRITE, 1);
 }
 
 /*

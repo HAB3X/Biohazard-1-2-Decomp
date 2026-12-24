@@ -9,7 +9,9 @@
 extern char E02080839_ADXT_SetReloadSct_parameter_error[];
 extern char E02080838_ADXT_SetReloadTime_parameter_error[];
 
-/* Sets below how much sound the player reads more: time seconds of nch channels at sfreq, at most the whole buffer.
+/* Sets how low a player lets its stock of packed sound fall before reading more from the disc, given as seconds of
+   sound. In: `adxt`; `time`; `nch`, `sfreq`, the sound's channels and sampling rate. The limit is the whole input
+   area at most. A missing player is reported as an error.
    Games: Both games.
    Versions: Japanese. */
 void ADXT_SetReloadTime(AdxtObj *adxt, float time, int nch, int sfreq) {
@@ -23,7 +25,8 @@ void ADXT_SetReloadTime(AdxtObj *adxt, float time, int nch, int sfreq) {
     adxt->minsct = nsct < adxt->maxsct ? nsct : adxt->maxsct;
 }
 
-/* Sets below how many sectors the player reads more.
+/* Sets how low a player lets its stock of packed sound fall before reading more, in 2,048-byte blocks. A missing
+   player is reported as an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetReloadSct

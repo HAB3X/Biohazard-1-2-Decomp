@@ -19,6 +19,10 @@ extern char adxf_ldptnw_work[8528];
 // src: DW4 src/cri/adxf.c ADXF_LoadPartitionFmgLongNw
 int ADXF_LoadPartitionFmgLongNw(int ptid, const char *fname, void *dir, AdxfPtInfo *ptinfo) __asm__("ADXF_LoadPartitionNw");
 
+/* Starts loading an AFS archive's table of contents in the layout with 32-bit lengths, without waiting, using the
+   library's shared work memory.
+   Games: File 1 only.
+   Versions: Japanese. */
 int ADXF_LoadPartitionFmgLongNw(int ptid, const char *fname, void *dir, AdxfPtInfo *ptinfo)  {
     return ADXF_LoadPtFmgLongNwEx(ptid, fname, dir, ptinfo, ADXF_LDPTNW_TMPBUF, 0x800);
 }

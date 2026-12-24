@@ -1,6 +1,10 @@
 /* FILE 2 ONLY | game > enemies > common > motion_events_unidentified_enemy_f2.c */
-/* The sounds, attacks and camera shakes of enemy type 32 (not identified yet), one list per motion. The enemy's
-   motion step reaches it through its type's row of the motion-event table (see motion_events.c). */
+/* The animation events of enemy type 32 (not identified yet; a heavy enemy, by its footsteps that shake the camera),
+   File 2: its sounds, footsteps and attacks, one list per animation. Enemy_RunMotionEvents reaches it through its
+   type's row of the table in motion_events_f2.c.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -9,9 +13,23 @@
 
 void Actor_TriggerOnMotionFrame(s32 frame, void *t, s32 bit, f32 speed);
 
-/* Plays the sounds, attacks and camera shakes of enemy type 32's motions as the listed frames of each pass. Enemy
- * type 32 has no name yet. File 2 only.
- * File 2 only. */
+/* Plays the sounds, camera shakes and attacks of enemy type 32's animations.
+
+   What the player sees and hears: the enemy's footsteps, growls and blows land on the right frames of each animation.
+   When the game runs it: once a frame for each such enemy that is drawn.
+   In: t, the enemy; speed, how fast its animation is playing. Out: nothing.
+
+   How to read the list: the switch picks the animation being played (0x64, 0x65 and so on). Each line under it names a
+   frame of that animation and what happens when the animation passes it:
+        Enemy_PlaySoundAtFrame(frame, t, sound, n, speed)      a sound; n over 1 picks one of n sounds at random.
+            Sounds 0 and 1 go with every step it takes; 0x35 to 0x37 are its voice.
+        Actor_TriggerOnMotionFrame(frame, t, bit, speed)       sets one of its trigger bits (0 to 3); the same
+            frames as the step sounds, so most likely the camera shake of a footstep (a guess)
+        set_flag_or_sound_on_frame_crossing(frame, t, 0, n, speed)   its attack starts to hurt, with hit record n
+   The variant with unk4 equal to 1 leaves out the voice in animation 0x64 and uses trigger bit 3 in animation 0xCE.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy32_PlayMotionEvents(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x64:

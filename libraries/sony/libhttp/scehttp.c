@@ -754,7 +754,17 @@ static __inline__ int http_xdigit_val(unsigned char c) {
     }
     return v;
 }
-/* Reads the response: the status line and headers, Connection and Keep-Alive, then the body with a known length,
+/* Reads the server's whole reply to a web request: the first line and headers, then the body. The body goes into
+   memory, or straight to a file or to the game's own function when the game asked for that. This is the stretch the
+   player sees as a lobby page loading.
+   A body comes in one of three forms: a stated length; "chunked", in pieces that each begin with their own length; or
+   no length at all, ending when the server closes the connection.
+   In: `conn`, the connection. Out: 0 when the reply was read, -1 on error, time-out or cancel.
+   Step map:
+   1 set up; 2 headers; 3 how long the server keeps the connection;
+   4 is there a body; 5 which form; 6 a body of stated or unknown length;
+   7 a chunked body; 8 the rest of an unchunked body; 9 finish.
+   Reads the response: the status line and headers, Connection and Keep-Alive, then the body with a known length,
    up to the close, or chunked (handing each chunk to chunk_cb). The body goes to memory, or to out_fd through
    write_fn when out_fd is not -1. Returns 0, or -1 with the error set.
    match: the two read_headers failures free the buffer, clean up and return in place, like the aborted exits
@@ -765,16 +775,6 @@ static __inline__ int http_xdigit_val(unsigned char c) {
    differ. Other pairs of failure sites written out give the same code (9 of the 33 pairs that reach 485); these
    two are the ones that stand beside exits already written out. Proof: api-run/rewrite/reports/nm-3.md and
    fb-net.md.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
-/* Reads the server's whole reply to a web request: the first line and headers, then the body. The body goes into
-   memory, or straight to a file or to the game's own function when the game asked for that. This is the stretch the
-   player sees as a lobby page loading.
-   A body comes in one of three forms: a stated length; "chunked", in pieces that each begin with their own length; or
-   no length at all, ending when the server closes the connection.
-   In: `conn`, the connection. Out: 0 when the reply was read, -1 on error, time-out or cancel.
-   Step map: 1 set up; 2 headers; 3 how long the server keeps the connection; 4 is there a body; 5 which form; 6 a body
-   of stated or unknown length; 7 a chunked body; 8 the rest of an unchunked body; 9 finish.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c http_read_response

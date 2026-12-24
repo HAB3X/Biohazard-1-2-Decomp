@@ -1,6 +1,8 @@
 /* FILE 2 ONLY | game > enemies > common > fall_fade_wait_f2.c */
-/* GAME.BIN, File 2: action handlers of enemies that fall, fade out, wait or start an attack, between 0x654000 and
-   0x6F8000. */
+/* Three enemy actions, File 2: a fall, a fade-out, and idling with a random animation.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "ver.h"
 #include "actor_f2.h"
@@ -17,10 +19,19 @@ s32 Enemy_PickTarget(ActorF2 *a, s32 range);
 void Enemy_GoAfterTarget(ActorF2 *a);
 void Enemy_PickNextIdleStep(ActorF2 *a);
 
-/* Action handler of a fall: step 0 starts motion 0x1A and takes the fall's acceleration from D_249198; steps 1 and 2
-   add the fall speed (0xD1C) to the actor's height, down to the floor at 0xD28. Step 1 starts motion 7 when the
-   animation ends and step 2 goes to action 1 step 8 once the speed reaches 1.
-   File 2 only. */
+/* An enemy falls to the floor.
+
+   What the player sees: the enemy falls, speeding up, lands and gets up.
+   When the game runs it: once a frame while the enemy is in this action.
+   In: a, the enemy. Out: nothing; at the end it goes to action 1, step 8.
+
+   The pieces, by the number in act[2]:
+        0  start the falling animation (0x1A) and take the fall's speed-up from D_249198
+        1  fall, never below the floor; when the animation ends, start animation 7
+        2  the same; once the fall speed has reached 1, go to action 1, step 8
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_RunFallAction(ActorF2 *a) {
     f32 lim;
 
@@ -34,6 +45,7 @@ void Enemy_RunFallAction(ActorF2 *a) {
         Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 1:
+        /* Add the fall speed to its height and the speed-up to the fall speed; stop at the floor. */
         a->pos[1] = a->pos[1] + a->unkD1C;
         a->unkD1C = a->unkD1C + a->unkD0;
         lim = a->unkD20[2];
@@ -61,20 +73,28 @@ void Enemy_RunFallAction(ActorF2 *a) {
     }
 }
 
-/* Fade-out action handler: step 0 clears the health and sets a timer of 60 ticks (over gFrameStep), step 1 fades the
-   actor's alpha while it runs and then sets its set's byte 0x2A to 4 and goes to action 5 step 3, or, unless byte 0xC55
-   is set and the variant byte at 5 is 1, to 1 and step 0.
-   File 2 only. */
+/* An enemy fades out.
+
+   What the player sees: over one second the enemy becomes see-through and is gone.
+   When the game runs it: once a frame while the enemy is in this action.
+   In: a, the enemy. Out: nothing; at the end the room's record of this enemy gets a new "hidden step", the other
+   players are told (message 0x32), and the enemy goes to action 5: step 3 with hidden step 4 for variant 1 with unkC55
+   set; step 0 with hidden step 1 for the rest.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_RunFadeOutAction(ActorF2 *a) {
     s16 left;
     s32 time;
     s32 slot;
 
+    /* Every frame: nothing can hit it, and partners ignore it. */
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->moveFlags |= 4; /* for this frame: nothing can hit it */
     a->enemyFlags |= 0x301;
     switch (a->act[2]) {
     case 0:
+        /* Piece 0: no health; one second (60 frames of game time) for the fade. */
         a->act[2]++; /* on to the next piece */
         a->hp = 0; /* no health left */
         time = 0x3C / gFrameStep;
@@ -100,6 +120,7 @@ void Enemy_RunFadeOutAction(ActorF2 *a) {
                 Enemy_ChangeAction(a, 5, 0);
             }
         } else {
+            /* how see-through it is: from solid (255) down to 0 as the time runs out */
             a->unkCE7 = (a->timer1 * 0xFF) / a->timer3;
         }
         break;
@@ -107,8 +128,19 @@ void Enemy_RunFadeOutAction(ActorF2 *a) {
     Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
 }
 
-/* The idle steps of Crow_IdleLookout (player_9_f2.c) with motion 5 or 0x1B at random.
-   File 2 only. */
+/* An enemy idles, playing one of two animations (5 or 0x1B) picked at random, until it finds a target.
+
+   When the game runs it: once a frame while the enemy is in this step.
+   In: a, the enemy. Out: nothing.
+
+   The pieces, by the number in act[2]:
+        0  start the animation
+        1  play it. With timer3 set, go after the target at once. When the animation ends, pick the next idle step.
+           When a target is found, wait a short random time (piece 2)
+        2  after the wait: go after the target if there still is one; else back to piece 1
+
+   Games: File 2 only.
+   Versions: Japanese. The same pieces as Crow_IdleLookout (player_9_f2.c). */
 void Enemy_IdleRandomMotion(ActorF2 *a) {
     s16 left;
 

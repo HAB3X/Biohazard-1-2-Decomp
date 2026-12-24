@@ -12,13 +12,13 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `RustedRods_Update` | When the thing that spawned the rods is a thing of the right kind, sets the rods' flags, runs the handler for their current action and passes the event on to ... |
-| `RustedRods_SetUpFromParent` | Sets up a rod spawned from another thing: it is shown with the shared motion setup, or hidden, turned to its own angles, given random variant numbers and the ... |
-| `RustedRods_RunFirstStepTable` | Runs the step of the first step table while the thing that spawned the rods is shown; otherwise hides the rods and starts action 5 |
-| `RustedRods_SyncMotion` | Enters action 4 when Queen Leech does, or switches to and advances the rod motion matching Queen Leech's frame |
-| `RustedRods_Hide` | Hides the rods |
-| `RustedRods_RunSecondStepTable` | Runs the step of the second step table while the thing that spawned the rods is shown; otherwise hides the rods and starts action 5 |
-| `RustedRods_FallAndStrike` | Counts down, drops a visible rod cluster with hit collision 0x48 and landing sound while Queen Leech stays in phase 1, then hides it again in action 3 |
+| `RustedRods_Update` | Runs one cluster of rods for one frame |
+| `RustedRods_SetUpFromParent` | Action 0: sets a new cluster of rods up, by its sort |
+| `RustedRods_RunFirstStepTable` | Action 1: sort 0 copies the Queen Leech |
+| `RustedRods_SyncMotion` | The rods play the animation that goes with the Queen Leech's |
+| `RustedRods_Hide` | Action 5: the rods are not drawn |
+| `RustedRods_RunSecondStepTable` | Action 2: a cluster falls and strikes |
+| `RustedRods_FallAndStrike` | A cluster of rods waits, falls, hits and is put away again |
 
 ### [rusted_rods_f1.c](rusted_rods_f1.c)
 
@@ -26,7 +26,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `RustedRods_SpawnLandingEffect` | In step 1 counts the timer down; when it runs out, starts the effect for floor kind 0x81 120 units ahead of the rods and goes on to step 2 |
+| `RustedRods_SpawnLandingEffect` | Starts the effect on the floor where falling rods land |
 
 ### [rusted_rods_f2.c](rusted_rods_f2.c)
 
@@ -34,22 +34,22 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `RustedRods_RunFirstStepTable` | Runs the step of the first step table while the thing that spawned the rods is shown; otherwise hides the rods and starts action 5 |
-| `RustedRods_Hide` | Hides the rods |
-| `RustedRods_RunSecondStepTable` | Runs the step of the second step table while the thing that spawned the rods is shown; otherwise hides the rods and starts action 5 |
+| `RustedRods_RunFirstStepTable` | Action 1: sort 0 copies the Queen Leech |
+| `RustedRods_Hide` | Action 5: the rods are not drawn |
+| `RustedRods_RunSecondStepTable` | Action 2: a cluster falls and strikes (RustedRods_FallAndStrike in rusted_rods.c) |
 
 ### [rusted_rods_hold_motion.c](rusted_rods_hold_motion.c)
 
 | Function | What it does |
 |---|---|
-| `RustedRods_PlayHoldMotionStep` | While the thing that spawned the rods is shown, plays motion 2 at its speed; otherwise hides the rods and starts action 5 |
+| `RustedRods_PlayHoldMotionStep` | Action 4: the rods play animation 2 for as long as the Queen Leech is drawn |
 
 ### [rusted_rods_send_action.c](rusted_rods_send_action.c)
 
 | Function | What it does |
 |---|---|
-| `RustedRods_StartDropAhead` | Places a waiting rod cluster ahead of Queen Leech during phase 2, spawns surface effect 89 and sound 15, and starts action 2 |
-| `RustedRods_SendActionOnline` | In an online session, tells the other players about the rods' new action |
+| `RustedRods_StartDropAhead` | Action 3: a hidden cluster waits for the Queen Leech to call for rods, then takes its place ahead of it |
+| `RustedRods_SendActionOnline` | (Online) tells the other players' machines what the rods are doing, when an action asked for that |
 
 ### [step_tables_f1.c](step_tables_f1.c)
 

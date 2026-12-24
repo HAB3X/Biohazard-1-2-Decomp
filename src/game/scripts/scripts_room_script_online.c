@@ -543,9 +543,9 @@ s32 script_op_1a9_deactivate_single_actor(u32 *args) {
         return 0;
     }
     p->status |= 0x5E0;
-    Char_DropHeldItems(p, 0);
+    Char_DropHeldItems(p, 0); /* drop what it holds */
     p->active = 0;
-    p->visible = 0;
+    p->visible = 0; /* not drawn */
     return 0;
 }
 
@@ -616,9 +616,9 @@ s32 script_op_1ab_deactivate_selected_single(u32 *args) {
         }
     }
     if (hit != 0) {
-        Char_DropHeldItems(p, 0);
+        Char_DropHeldItems(p, 0); /* drop what it holds */
         p->active = 0;
-        p->visible = 0;
+        p->visible = 0; /* not drawn */
     }
     return 0;
 }

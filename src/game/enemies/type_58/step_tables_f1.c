@@ -1,16 +1,19 @@
 /* FILE 1 ONLY | game > enemies > type 58 > step_tables_f1.c */
-/* The selected variant determines how the actor is set up and responds to hits. */
+/* Enemy type 58, File 1: its table of actions, and one table per action with a function for each of the four variants.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "type_58_steps.h"
 
-/* Actions. */
+/* The actions, by the number in act[0]. */
 EnemyStep D_006FE370[4] = {
-    Enemy58_Init,
-    Enemy58_RunIntactAction,
-    Enemy58_RunDestroyAction,
-    Enemy58_RunDestroyedAction,
+    Enemy58_Init, /* 0: set up */
+    Enemy58_RunIntactAction, /* 1: whole */
+    Enemy58_RunDestroyAction, /* 2: being destroyed */
+    Enemy58_RunDestroyedAction, /* 3: destroyed */
 };
 
-/* Initialization by variant. */
+/* Setting up, by variant. */
 EnemyStep D_006FE380[4] = {
     Enemy58_InitRespawning,
     Enemy58_InitHidden,
@@ -18,7 +21,7 @@ EnemyStep D_006FE380[4] = {
     Enemy_HideAndZeroHealth,
 };
 
-/* Intact behavior by variant. */
+/* While whole, by variant. */
 EnemyStep D_006FE390[4] = {
     actor_6d75d0_variant_callback_original,
     Enemy58_ShowIntactModel,
@@ -26,7 +29,7 @@ EnemyStep D_006FE390[4] = {
     actor_6d75d0_variant_callback_original,
 };
 
-/* Hit response by variant. */
+/* Answering a hit, by variant. */
 EnemyStep D_006FE3A0[4] = {
     Enemy58_TakeHit,
     Enemy58_TakeHit,
@@ -34,7 +37,7 @@ EnemyStep D_006FE3A0[4] = {
     actor_6d75d0_variant_callback_original,
 };
 
-/* Destruction. */
+/* Being destroyed, by variant. */
 EnemyStep jtbl_006FE3B0[4] = {
     Enemy58_DestroyStep,
     Enemy58_BreakWithLight,
@@ -42,7 +45,7 @@ EnemyStep jtbl_006FE3B0[4] = {
     actor_6d75d0_variant_callback_original,
 };
 
-/* Recovery. */
+/* Once destroyed, by variant. */
 EnemyStep jtbl_006FE3C0[4] = {
     Enemy58_RestoreStep,
     Enemy58_ShowBrokenModel,

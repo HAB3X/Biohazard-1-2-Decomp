@@ -27,12 +27,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [licker/](licker) | Licker (type 0) | 130 |
 | [neptune_shark/](neptune_shark) | Mutant shark Neptune (type 26) | 22 |
 | [placement/](placement) | Placing the room's enemies, and running them every frame | 22 |
-| [queen_leech/](queen_leech) | Queen leech (type 19) | 41 |
+| [queen_leech/](queen_leech) | Queen leech (type 19) | 42 |
 | [regis_licker/](regis_licker) | Regis Licker (type 20) | 40 |
 | [rusted_rods/](rusted_rods) | Cluster of rusted steel rods (type 56) | 14 |
 | [scissortail/](scissortail) | Scissortail (type 36) | 86 |
 | [severed_arms/](severed_arms) | Pair of severed arms (type 59) | 39 |
-| [targeting/](targeting) | Angles, distances and choosing who to attack | 42 |
+| [targeting/](targeting) | Angles, distances and choosing who to attack | 43 |
 | [tentacle_tip/](tentacle_tip) | Severed tentacle tip (type 55) | 57 |
 | [thanatos/](thanatos) | Thanatos Tyrant (type 43) | 60 |
 | [type_30/](type_30) | Enemy type 30, not identified | 63 |

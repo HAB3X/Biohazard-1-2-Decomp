@@ -1,6 +1,8 @@
 /* BOTH GAMES | game > player > char_slide_into_spot.c */
-/* Motion kind 0x30 at a spot 10 ahead of it: walks there (unless within 40), then slides into place on motion
-   D_006D5950. */
+/* Characters: walking to a spot, settling onto it with one long animation, and going on to a following step.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -17,36 +19,48 @@
 #include "char_slide_into_spot_decls.h"
 
 
-/* Motion kind 0x30 at a spot 10 ahead of it: walks there (unless within 40), then slides into place on motion
-   D_006D5950. Past frame 130 of it, step 2 goes on to action one state 0xC1, step 3 to 0xBF and step 4 to 0xC0
-   (the last two telling the others).
-   File 2 starts the slide with a blend of -16 or -8, by the byte at 0xBB2, and reads
-   its own copy of 2 pi.
-   Both games. */
+/* A character walks to a spot, settles onto it while one animation plays, and at frame 130 of that animation goes on to
+   another step.
+
+   What the player sees: the character steps into place and carries out one long move there (the animation D_006D5950).
+   When the game runs it: once a frame while the character is in this step.
+   In: o, the character. standPos and standHeading give the spot (the character goes 10 units to one side of it).
+   Out: nothing. A change of animation ordered from outside ends the step at once, standing.
+
+   The pieces, by the number in act[2]:
+        0         note the spot; within 40 units of it, skip the walk
+        (others)  walk to the spot
+        1         start the animation and work out where it will carry the character
+        2, 3, 4   ease onto that place and heading over 20 frames of game time. At frame 130: piece 2 goes to
+                  action 1, step 0xC1; piece 3 to step 0xBF; piece 4 to step 0xC0 (3 and 4 tell the other players)
+
+   Games: Both games.
+   Versions: Japanese. File 2 blends into the animation by character type, and has its own copy of two pi. */
 void Char_SlideIntoSpotThenEndAction(DrawObjFull *o) {
     f32 w[3];
     f32 v[3];
     f32 nf;
 
-    o->moveFlags |= 0x1F;
+    o->moveFlags |= 0x1F; /* for this frame: nothing stops, moves or hits it */
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x30;
+        o->motionKind = 0x30; /* what others see it doing: number 0x30 (not named yet) */
         o->unkD10[0] = 1;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
@@ -74,7 +88,8 @@ void Char_SlideIntoSpotThenEndAction(DrawObjFull *o) {
         }
         break;
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, VER(10.0f, *((u8 *)o + 0xBB2) == 2 ? -16.0f : -8.0f), (MotRef *)D_006D5950);
         *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
@@ -105,9 +120,9 @@ void Char_SlideIntoSpotThenEndAction(DrawObjFull *o) {
             o->act[1] = 0xC1;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
         }
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         break;
     case 3:
         if (o->timer3 != 0) {
@@ -128,11 +143,11 @@ void Char_SlideIntoSpotThenEndAction(DrawObjFull *o) {
             o->act[1] = 0xBF;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_SendUpdate(o, 1);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
             break;
         }
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         break;
     case 4:
         if (o->timer3 != 0) {
@@ -153,11 +168,11 @@ void Char_SlideIntoSpotThenEndAction(DrawObjFull *o) {
             o->act[1] = 0xC0;
             o->act[2] = 0;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_SendUpdate(o, 1);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_SendUpdate(o, 1); /* (online) tell the other players' machines (update kind 1) */
             break;
         }
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         break;
     }
 }

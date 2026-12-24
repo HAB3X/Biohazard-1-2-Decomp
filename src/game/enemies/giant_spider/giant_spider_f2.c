@@ -85,8 +85,8 @@ void GiantSpider_TurnToTargetStep(Thing *t) {
     }
 }
 
-/* Action 3, being hurt: sets bit 0x10 of its enemy set's dead byte (meaning not known) and runs the hurt step it is in;
-   without health it cannot be hit (noHitTimer 0xFF).
+/* Action 3, being hurt: sets bit 0x10 of its enemy set's dead byte (not known what it is for) and runs the hurt step
+   it is in; without health it cannot be hit (noHitTimer 0xFF).
    File 2 only. */
 void GiantSpider_Hurt(Thing *t) {
     if (t->hp <= 0) {

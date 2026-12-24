@@ -41,7 +41,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GiantBee_FlyToPointHeightStep` | Action 1, step 13: flies up or down, 8 units a frame, to 150 units above the height of the point the bees of type 1 hover near, then plays one more motion and ... |
 | `GiantBee_HoverNearPointStep` | Action 1, step 14: hovers near the point this type of bee stays by: turns toward it, keeps 200 to 250 units above its height, and when the wait runs out ... |
 | `GiantBee_Attack` | Action 2, attacking: runs the attack step the bee is in |
-| `GiantBee_Hurt` | Action 3, being hurt: sets bit 0x10 of its enemy set's dead byte (meaning not known) and runs the hurt step it is in |
+| `GiantBee_Hurt` | Action 3, being hurt: sets bit 0x10 of its enemy set's dead byte (not known what it is for) and runs the hurt step it is in |
 | `GiantBee_FallAndLandStep` | Plays its fall motion and then its landing motion, then goes to action 3, step 6 |
 | `GiantBee_FallAndLandStepCopy` | An exact second copy of the fall-and-land step, reached from another entry of the original's step tables |
 | `GiantBee_FlinchInAirStep` | Flinches in the air without sinking below the floor of the room, then flies on (action 1, step 4) |
@@ -80,9 +80,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GiantBee_SinkToFloor` | The giant bee sinks to the floor and lands, or waits briefly when there is no floor below it |
 | `GiantBee_FallFromWallStep` | Action 3, step 7: is hit on a wall: lets go of it (motion 0x11), drops to the floor and lands (motion 0x13), then goes to action 4: step 1 alive, else step 0, ... |
 | `GiantBee_FallFromCeilingStep` | Action 3, step 8: is hit on the ceiling: lets go (motion 4), turns over, drops to the floor and lands (motion 0x13), then goes to action 4 as after step 7 |
-| `GiantBee_DieOnFloorStep` | Action 3, step 9: dies on the floor: plays motions 0x12, 0x13 and 0x16, then goes to action 4, step 0, or step 2 when unk43[1] of its enemy set is 1 (meaning ... |
+| `GiantBee_DieOnFloorStep` | Action 3, step 9: dies on the floor: plays motions 0x12, 0x13 and 0x16, then goes to action 4, step 0, or step 2 when unk43[1] of its enemy set is 1 (not known ... |
 | `GiantBee_GetUpStep` | Action 4, step 1: gets up with one motion, then picks an idle action |
-| `GiantBee_Hidden` | Action 5, hidden until its set releases it: runs the step it is in, then sets bit 0x100 of its enemy flags (meaning not known) |
+| `GiantBee_Hidden` | Action 5, hidden until its set releases it: runs the step it is in, then sets bit 0x100 of its enemy flags (not known what it is for) |
 | `GiantBee_StayHidden` | Action 5, steps 0 and 1 |
 | `GiantBee_AppearOnWallNowStep` | Action 5, step 3: stays hidden until its set releases it, then appears on the nearest wall and goes to action 1, step 10; with no wall near, to action 1, step 0 |
 | `GiantBee_AppearOnWallStep` | Action 5, step 4: stays hidden until its set releases it and the set's wait is over, then appears on the nearest wall and goes to action 1, step 12; with no ... |
@@ -101,9 +101,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GiantBee_SinkToFloor` | The giant bee sinks to the floor and lands, or waits briefly when there is no floor below it; File 2 also notes the floor it lands on, for the landing sound |
 | `GiantBee_NoteWaterBelow` | Remembers the height of the water below a falling bee, and whether there is any, for the landing sound |
 | `GiantBee_PlaySplashSound` | Plays a sound once when the falling bee reaches the water level found by GiantBee_NoteWaterBelow |
-| `GiantBee_DieOnFloorStep` | Action 3, step 9: dies on the floor: plays motions 0x12, 0x13 and 0x16, then goes to action 4, step 0, or step 2 when unk43[1] of its enemy set is 1 (meaning ... |
+| `GiantBee_DieOnFloorStep` | Action 3, step 9: dies on the floor: plays motions 0x12, 0x13 and 0x16, then goes to action 4, step 0, or step 2 when unk43[1] of its enemy set is 1 (not known ... |
 | `GiantBee_GetUpStep` | Action 4, step 1: gets up with motion 0x15, then picks an idle action |
-| `GiantBee_Hidden` | Action 5, hidden until its set releases it: runs the step it is in, then sets bit 0x100 of its enemy flags (meaning not known) |
+| `GiantBee_Hidden` | Action 5, hidden until its set releases it: runs the step it is in, then sets bit 0x100 of its enemy flags (not known what it is for) |
 | `GiantBee_StayHidden` | Action 5, steps 0 and 1 |
 | `GiantBee_AppearOnWallStep` | Action 5, step 4: hidden until its set may start and the set's wait is over |
 | `GiantBee_StartApproach` | Starts the way to its target: action 1, step 3 from a wall, otherwise step 2; idles instead when the target holds too little of its interest |

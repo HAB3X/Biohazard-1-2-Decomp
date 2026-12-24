@@ -9,17 +9,8 @@
 
 /* cygnus-2.96 matched TU. */
 
-/* MWSFSVR_CheckForceSvrBdr -- DEAD-HEAD BOUNDARY DEFECT.
- * The declared span starts 8 B too early; the TRUE entry is 0x00348CB8.
- * This body is BYTE-EXACT over 0x00348CB8..end under cygnus-2.96 + c_flags_drop -freorder-blocks.
- * score_candidate against the DECLARED span reports a LEN miss of 2 words.
- * Land it only after the boundary moves:
- *   config/symbol_addrs.txt  +  MWSFSVR_CheckForceSvrBdr = 0x00348CB8; // type:func
- *   scripts/resplat.sh
- * The function then carries the name MWSFSVR_CheckForceSvrBdr. AFTER the resplat, rename it:
- *   sed -i 's/MWSFSVR_CheckForceSvrBdr/MWSFSVR_CheckForceSvrBdr/g' <this file>
- * The name is left as MWSFSVR_CheckForceSvrBdr here so the body stays verifiable against
- * today's monolith.
+/* Runs the movie library's forced round (mwsfsvr_ExecForceSvrBdr) when the switch at entry 0x18 of the record is 1.
+   Out: that round's result, or 1 when the switch is off.
    Games: Both games.
    Versions: Japanese. */
 // src: GODHAND src/cod/00348cb8.c MWSFSVR_CheckForceSvrBdr

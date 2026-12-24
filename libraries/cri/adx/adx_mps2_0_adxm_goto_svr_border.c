@@ -44,6 +44,11 @@ extern char D_0021C138[];
    neighbour adxm_goto_mwidle_border tail-calls, so the setting is this function's, not the original file's. A plain
    call, a cast call with return, a return at the end, -g, -g3 and -freorder-blocks do not help; a dead store after the
    last call also matches but is a trick. */
+/* Lets one of the library's background jobs run until it reaches its next handover point, then puts it back to sleep.
+   In: `tid`, the job; `priority`, the priority to leave it with. If the job never gets there, an internal error is
+   reported.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_goto_svr_border
 void adxm_goto_svr_border(Sint32 tid, Sint32 priority)  {
     Sint32 var_s0;

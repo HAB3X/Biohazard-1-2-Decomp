@@ -13,7 +13,7 @@
 #define func_00149998 ADXSJD_SetMaxDecSmpl
 #include "cri/adxsjd_ob.h" /* Outbreak's layout */
 
-/* The decoder's state (ADXSJD_STAT_*).
+/* Gives a sound decoder's state: stopped, reading the header, unpacking or finished.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001498E0.gcc.c func_00149940
@@ -21,7 +21,7 @@ char func_00149940(AdxSjdObj *sjd) {
     return sjd->stat;
 }
 
-/* Sets the stream joint the decoder reads from, also in its AHX and AC-3 parts.
+/* Sets the pipe a sound decoder takes its packed data from, in its AHX and AC-3 parts too.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001498E0.gcc.c func_00149948
@@ -31,7 +31,7 @@ void func_00149948(AdxSjdObj *sjd, SfdSj *sji) {
     func_0013F870(sjd->adxb, sji);
 }
 
-/* Sets the stream joint that gets the samples of channel ch.
+/* Sets the pipe that receives one channel's unpacked sound.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001498E0.gcc.c func_00149988
@@ -39,7 +39,7 @@ void func_00149988(AdxSjdObj *sjd, int ch, SfdSj *sjo) {
     sjd->sjo[ch] = sjo;
 }
 
-/* Limits how many samples one step decodes, also in the AHX and AC-3 parts.
+/* Sets the most sound values a decoder unpacks in one round, in its AHX and AC-3 parts too.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001498E0.gcc.c func_00149998

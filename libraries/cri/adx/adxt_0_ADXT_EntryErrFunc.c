@@ -6,7 +6,7 @@
 #include "cri/cri_adxt.h"
 #include "cri/adxerrs.h"
 
-/* Registers the function errors go to.
+/* Registers the game's function for sound library errors.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_EntryErrFunc

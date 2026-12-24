@@ -6,7 +6,7 @@
 #define iWakeupThread interrupt_wakeup_thread_or_defer_current_thread_candidate
 #include "sdk/libkernl/eekernel.h"
 
-/* Wakes a thread when it is waiting; for interrupt handlers.
+/* Wakes a job, if it is asleep; the form for use inside a signal handler.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_iWakeupThread

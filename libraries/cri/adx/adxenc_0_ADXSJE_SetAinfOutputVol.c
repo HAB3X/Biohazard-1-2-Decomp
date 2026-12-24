@@ -62,7 +62,7 @@ struct AdxEnc {
     short outpan[2];        /* 0x2EA */
 }; /* size 0x2F0 */
 
-/* Sets the default volume; the first such value adds a 36-byte part to the header.
+/* Sets the volume the header asks for. The first such setting adds a 36-byte extra information block to the header.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_SetAinfOutputVol

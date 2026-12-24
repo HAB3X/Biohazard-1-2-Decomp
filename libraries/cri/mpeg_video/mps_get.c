@@ -50,6 +50,9 @@ typedef struct {
     MpsPketHd pket;
 } MpsPketModule;
 
+/* Copies out the last system header a stream splitter read. Out: 0, or error 0xFF020202.
+   Games: Both games.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/mps_get.c fn_12_68D4
 int MPS_GetLastSysHd(fn_12_68D4_MovieModule *module, fn_12_68D4_MovieValues *result) {
     if (fn_12_6C78( (u32)(fn_12_68D4_MovieModule *)(module))) {
@@ -59,6 +62,9 @@ int MPS_GetLastSysHd(fn_12_68D4_MovieModule *module, fn_12_68D4_MovieValues *res
     return 0;
 }
 
+/* Copies out one of the system headers a stream splitter keeps. In: `index`, which one. Out: 0, or error 0xFF020202.
+   Games: Both games.
+   Versions: Japanese. */
 // src: FZERO src/rel/movie_module/mps_get.c fn_12_696C
 int MPS_GetSysHd(fn_12_696C_MovieModule *module, fn_12_696C_MovieValues *result, int index) {
     if (fn_12_6C78( (u32)(fn_12_696C_MovieModule *)(module))) {
@@ -68,7 +74,7 @@ int MPS_GetSysHd(fn_12_696C_MovieModule *module, fn_12_696C_MovieValues *result,
     return 0;
 }
 
-/* The last packet header read (MPS_GetLastSysHd's shape at 0xA0).
+/* Copies out the last packet header a stream splitter read. Out: 0, or error 0xFF020203.
    Games: Both games.
    Versions: Japanese. */
 int MPS_GetPketHd(MpsPketModule *module, MpsPketHd *result) {

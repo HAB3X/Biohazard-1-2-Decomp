@@ -17,7 +17,8 @@
 int func_00180560(void *sfd, int id, void *sj, void *cb, void *cbObj);
 void func_00176D70(void *obj, char *msg);
 
-/* Sends one element of the player's movie, named by its stream ID, to a stream joint.
+/* Routes one part of a movie's data (one sound track, say), named by its stream number, into a pipe of the caller's.
+   In: `ply`, the player; `id`, the stream number; `sj`, the pipe; `cb`, `cbObj`, a function to call and its value.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_00176C80.gcc.c Mwsfd_forward_to_sfd
@@ -25,7 +26,7 @@ int Mwsfd_forward_to_sfd(MwsfdPly *ply, int id, void *sj, void *cb, void *cbObj)
     return func_00180560(ply->sfd, id, sj, cb, cbObj);
 }
 
-/* Starts SFX and sends its errors to the player library.
+/* Starts the picture-conversion part of the movie library and routes its errors to the movie player library.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_00176C80.gcc.c func_00176D48
@@ -34,7 +35,7 @@ void func_00176D48(void) {
     func_00192E78(func_00176D70, 0);
 }
 
-/* Reports an error of SFX as an error of the player library.
+/* Passes an error from the picture-conversion part on as an error of the movie player library.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_00176C80.gcc.c func_00176D70
@@ -42,7 +43,7 @@ void func_00176D70(void *obj, char *msg) {
     func_001798E8(msg);
 }
 
-/* Ends SFX.
+/* Shuts down the picture-conversion part of the movie library.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_00176C80.gcc.c func_00176D88

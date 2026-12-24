@@ -302,12 +302,9 @@ typedef struct Enemy {
     u8 toldOthers;                   /* 0xC2C / 0xC4A: (online) */
     u8 unkC2D;
     s16 knockDown;                   /* 0xC2E / 0xC4C: builds up with hits; 1000 knocks it down */
-    union {
-        /* 0xC30 / 0xC4E: frames it keeps the target it has before it may pick another (Enemy_ForgetTargets clears
-           it; Enemy_HoldTargetForRandomFrames rolls it) */
-        s16 targetHoldFrames;
-        s16 unkC30;                  /* the same under its old name, until every file uses targetHoldFrames */
-    };
+    /* 0xC30 / 0xC4E: frames it keeps the target it has before it may pick another (Enemy_ForgetTargets clears it;
+       Enemy_HoldTargetForRandomFrames rolls it) */
+    s16 targetHoldFrames;
 #ifdef VERSION_F1
     s16 unkC32;                      /* 0xC32 (File 1 only) */
 #else

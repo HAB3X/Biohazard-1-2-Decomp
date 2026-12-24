@@ -35,11 +35,9 @@ Item* scePad2GetSide(int idx) {
 /* merge_units: end func_0026B890 */
 
 /* merge_units: begin func_0026B8F8 */
-/* Processes the slot's item block and returns whichever of its first two items has higher priority.
-   Games: Both games.
-   Versions: Japanese. */
 /* Picks the newer of a connection's two stored readings, as scePad2GetSide does. In: `idx`, the connection. Out: the
    newer reading.
+   Processes the slot's item block and returns whichever of its first two items has higher priority.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B890.c scePad2GetSide2

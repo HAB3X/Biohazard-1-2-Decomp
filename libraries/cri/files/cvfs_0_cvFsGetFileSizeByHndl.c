@@ -7,7 +7,8 @@
 
 extern char cvFsGetFileSizeByHndl_1_illegal_file_handle[];
 
-/* The size of an open file: -1 without a handle, 0x7FFFFFFF when the device cannot tell.
+/* Asks how big an open file is. Out: the size; -1 without a record (reported); 0x7FFFFFFF, the largest number, when
+   the device cannot say.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsGetFileSizeByHndl

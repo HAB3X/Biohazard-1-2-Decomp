@@ -2,6 +2,7 @@
 /* More of File 2's own functions of the engine section (no File 1 twin). The symbol list marks the names that are
    guesses; a function whose role is unknown keeps its address name. */
 #include "common.h"
+#include "capcom/render_state.h"
 #include "mcjob.h"
 #include "model.h"
 #include "options.h"
@@ -169,10 +170,10 @@ void draw_fade_overlay(void) {
     if (disabled_feature_query_zero(0x58) == 0 && gLevelFade.wait != 0) {
         a = (u32)(255.0f * f->level);
         if (a != 0) {
-            flSetRenderState(0x6C, 0);
-            flSetRenderState(0xD, 0);
-            flSetRenderState(0x5F, 5);
-            flSetRenderState(0x60, 0);
+            flSetRenderState(RS_ZWRITE, 0);
+            flSetRenderState(RS_BLEND_OP, 0);
+            flSetRenderState(RS_ALPHA_TEST, 5);
+            flSetRenderState(RS_ALPHA_REF, 0);
             f->rect.color = (f->color & 0xFFFFFF) | ((a & 0xFF) << 24);
             set_blend_mode(4, 5);
             Sprite2D_DrawRectScreen(&gLevelFade.rect);
@@ -204,10 +205,10 @@ void draw_brightness_overlay(void) {
         r.y1 = 448;
         r.x0 = 0;
         r.color = c | ((c << 8) | ((v << 24) | (c << 16)));
-        flSetRenderState(0xD, 0);
-        flSetRenderState(0x5F, 5);
-        flSetRenderState(0x60, 0);
-        flSetRenderState(0x6C, 0);
+        flSetRenderState(RS_BLEND_OP, 0);
+        flSetRenderState(RS_ALPHA_TEST, 5);
+        flSetRenderState(RS_ALPHA_REF, 0);
+        flSetRenderState(RS_ZWRITE, 0);
         set_blend_mode(4, 5);
         Sprite2D_DrawRectScreen(&r);
     }
@@ -223,9 +224,9 @@ void draw_screen_effects_f2(void) {
     D_0024AD78 = 0;
     set_alpha_render_state_two();
     Loading_Request();
-    flSetRenderState(0xD, 0);
-    flSetRenderState(0x5F, 5);
-    flSetRenderState(0x60, 0);
+    flSetRenderState(RS_BLEND_OP, 0);
+    flSetRenderState(RS_ALPHA_TEST, 5);
+    flSetRenderState(RS_ALPHA_REF, 0);
     set_blend_mode(4, 5);
     if (D_0024AD78 == 0) {
         Render_ApplyState(0x6C, 1);

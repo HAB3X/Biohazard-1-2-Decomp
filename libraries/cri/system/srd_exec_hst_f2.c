@@ -40,8 +40,8 @@ Sint32 SRD_SceIoctl(Sint32 fd, Sint32 req, void *arg2);
 void srd_wait_hst(SRD srd);
 Sint64 SRD_SceLseek(Sint32 fd, Sint64 offset, Sint32 whence);
 
-/* Runs a read's state: a stop request (unk4) ends it; state 1 seeks and starts the read, state 2 waits until it has
-   ended (3); 9 is an error, kept in unk34.
+/* Does one round of work on a read from a file on the developer's computer. This copy is written with switch
+   statements; the steps are the same as in the other copy. In: `srd`, the request record.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME gP4sD.c srd_exec_hst
@@ -49,6 +49,7 @@ void srd_exec_hst(SRD srd) {
     s32 executing;
     s64 offset;
 
+    /* Step 1. Asked to give up: a read in flight is waited out; any other request is simply dropped. */
     if (srd->unk4 == 1) {
         switch (srd->unk2) {
         case 0:
@@ -75,6 +76,7 @@ void srd_exec_hst(SRD srd) {
         srd->unk4 = 0;
     }
 
+    /* Step 2. A request waiting to start: move to the place in the file (blocks of 2,048 bytes) and start the read. */
     switch (srd->unk2) {
     case 1:
         SRD_SetHistory(0x2000);
@@ -101,6 +103,7 @@ void srd_exec_hst(SRD srd) {
         break;
     }
 
+    /* Step 3. A read in flight: ask the file's device whether it has finished, and mark the request done or failed. */
     switch (srd->unk2) {
     case 2:
         SRD_SetHistory(0x2200);

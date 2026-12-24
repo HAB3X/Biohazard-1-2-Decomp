@@ -58,6 +58,9 @@ void adxm_ShutdownMwIdleThrd();
 #else
 #endif
 
+/* Stops the library's idle job: sets its "stop" mark and keeps waking it until it reports it has ended.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_ShutdownMwIdleThrd
 void adxm_ShutdownMwIdleThrd()  {
     while (adxm_mwidle_exit == 0) {

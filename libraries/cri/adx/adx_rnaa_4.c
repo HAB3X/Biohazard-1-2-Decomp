@@ -5,6 +5,10 @@
 #include "cri/types_3.h"
 
 // sflib_InitCs: empty in retail (single blr).
+
+/* Does nothing in the released game.
+   Games: Both games.
+   Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_rnaa.c fn_8004ED80
 void sflib_InitCs(void) {
 }

@@ -35,7 +35,8 @@
 extern char mpv_tag_idcprec[]; /* "IDCPREC" */
 extern char mpv_tag_stccode[]; /* "STCCODE" */
 
-/* Sets the stream joint that takes the user data of header level index, and the function called after each piece.
+/* Sets, for one level of header, the pipe that user data found there is sent to and a function to call after. In:
+   `mpv`, the picture decoder; `index`, the level; `sj`; `fn`, `obj`.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c MPV_SetUsrSj
@@ -47,7 +48,8 @@ void MPV_SetUsrSj(MpvHn *mpv, int index, SfdSj *sj, M2vUsrDatFn fn, void *obj) {
     ent->obj = obj;
 }
 
-/* Gives the picture user data buffer and how many bytes it holds; either pointer may be 0.
+/* Gives the memory for picture user data and how many bytes it holds now. Either place to put an answer may be left
+   out.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c MPV_GetPicUsr
@@ -71,7 +73,9 @@ int mpv_DecPicHdr(MpvHn *mpv, SfdSj *sj);
 int mpvhdec_DecEscSj(MpvHn *mpv, SfdSj *sj, int type);
 int mpvhdec_DecUdscSj(MpvHn *mpv, SfdSj *sj, int type);
 
-/* Decodes the headers at the head of the stream joint, start code by start code, up to the first slice.
+/* Reads a movie's headers from a pipe up to where the next picture's own data begins. An MPEG-2 movie is handed to the
+   installed header reader; an MPEG-1 movie is read here. In: `mpv`, the picture decoder; `sj`, the pipe. Out: 0, or an
+   error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c MPV_DecodePicAtrSj
@@ -85,6 +89,7 @@ int MPV_DecodePicAtrSj(MpvHn *mpv, SfdSj *sj) {
     if (MPVLIB_CheckHn(mpv) != 0) {
         return mpv_ReportError(0, 0xFF03020C);
     }
+    /* Step 1. Look at the front of the data and decide which format the movie is in. */
     mpv->picusr.len = 0;
     sj->vtbl->getChunk(sj, 1, 0x7FFFFFFF, &ck);
     sj->vtbl->ungetChunk(sj, 1, &ck);
@@ -94,6 +99,8 @@ int MPV_DecodePicAtrSj(MpvHn *mpv, SfdSj *sj) {
         return mpv_StartLower(mpv, sj);
     }
     type = 0;
+    /* Step 2. For each marker: stop at picture data; otherwise read the header of that kind (main header, group,
+       picture, extension or user data). */
     for (;;) {
         err = mpvhdec_RecoverSj(mpv, -1, sj);
         if (err != 0) {
@@ -127,8 +134,8 @@ int MPV_DecodePicAtrSj(MpvHn *mpv, SfdSj *sj) {
     return 0;
 }
 
-/* Decides once whether the stream is MPEG-1 (1) or MPEG-2 (2): MPEG-2 when the sequence header is
-   followed by an extension.
+/* Decides, once for each movie, whether it is in the older MPEG-1 format (1) or MPEG-2 (2): it is MPEG-2 when an
+   extension follows straight after the main header. Out: the format, 0 while there is not enough data to tell.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpvhdec_GetCodec
@@ -159,9 +166,8 @@ int mpvhdec_GetCodec(MpvHn *mpv, SfdSjChunk *buf) {
 
 int mpvhdec_DecSeqUdsc(MpvHn *mpv, char *buf, int size);
 
-/* Copies the user data in data[0..len) into the stream joint registered for the current level, calls
-   that level's callback, and keeps the CRI tags. Returns the tag scan's result, or -1 when the data holds no
-   complete start-code-terminated block.
+/* Handles one block of user data from an MPEG-1 movie's headers. In: `mpv`, the picture decoder; `data`, `len`, the
+   block. Out: 0; -1 when the block's end was not found in the data; or an error from reading CRI's own tags.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpvhdec_AnalyUd
@@ -175,6 +181,7 @@ int mpvhdec_AnalyUd(MpvHn *mpv, char *data, int len) {
     SfdSj *sj;
     int n;
 
+    /* Step 1. Find where the block ends: at the next marker. */
     for (i = 4; i < len - 3; i++) {
         if (MPV_CheckDelim((unsigned char *)(data + i)) != 0) {
             break;
@@ -184,9 +191,12 @@ int mpvhdec_AnalyUd(MpvHn *mpv, char *data, int len) {
     if (i != len - 3) {
         incomplete = 0;
     }
+    /* Step 2. User data at the top level may carry CRI's own settings: read them. */
     if (level == MPV_UDLVL_SEQ) {
         result = mpvhdec_DecSeqUdsc(mpv, data, i);
     }
+    /* Step 3. Copy the block into the pipe set for this header level (in two pieces when the pipe's room is split) and
+       call the registered function. */
     sj = mpv->bufEnt[level].sj;
     if (sj != 0) {
         sj->vtbl->getChunk(sj, 0, i, &ck);
@@ -201,6 +211,7 @@ int mpvhdec_AnalyUd(MpvHn *mpv, char *data, int len) {
             mpv->bufEnt[level].fn(mpv->bufEnt[level].obj, level);
         }
     }
+    /* Step 4. A picture's user data is also copied into the picture's own memory. */
     if (level == 3) {
         if (mpv->picusr.buf != 0) {
             n = mpv->picusr.size;
@@ -217,7 +228,8 @@ int mpvhdec_AnalyUd(MpvHn *mpv, char *data, int len) {
     return incomplete;
 }
 
-/* Reads the CRI tags in user data: "IDCPREC" sets the IDCT precision, "STCCODE" the time code.
+/* Looks through a block of top-level user data for two settings CRI's movie tools leave there as text: "IDCPREC", a
+   precision switch, and "STCCODE", three numbers of a time code. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpv_ScanUsrTags
@@ -245,8 +257,9 @@ int mpvhdec_DecSeqUdsc(MpvHn *mpv, char *buf, int size) {
     return 0;
 }
 
-/* Skips to the next start code in mask; a pending skip request drops one picture first. Returns 0, or
-   -2 / -3 when none is found.
+/* Moves on through a pipe of movie data to the next marker of a wanted kind. If the game has asked for a picture to be
+   skipped, that request is counted first. In: `mpv`, the picture decoder; `mask`, the kinds wanted; `sj`, the pipe.
+   Out: 0 when a marker was reached; -2 or -3 when the data ran out, by one of the decoder's settings.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpvhdec_RecoverSj
@@ -279,8 +292,7 @@ int mpvhdec_RecoverSj(MpvHn *mpv, int mask, SfdSj *sj) {
     return result;
 }
 
-/* Takes the extension start code and its data off the stream joint's input; the bit position inside the last byte
-   is left in the handle.
+/* Steps over one header extension in an MPEG-1 movie without reading it, and moves on to the next marker. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpvhdec_DecEscSj
@@ -309,7 +321,8 @@ int mpvhdec_DecEscSj(MpvHn *mpv, SfdSj *sj, int type) {
     return 0;
 }
 
-/* Takes the user data off the stream joint's input, passing it to mpvhdec_AnalyUd first.
+/* Takes one block of user data off a pipe of movie data, after handing it to mpvhdec_AnalyUd, and moves on to the next
+   marker. Out: mpvhdec_AnalyUd's result.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpvhdec_DecUdscSj
@@ -342,9 +355,8 @@ int mpvhdec_DecUdscSj(MpvHn *mpv, SfdSj *sj, int type) {
 
 void mpv_GetLowerInf(MpvHn *hn);
 
-/* Hands the handle's four user-data sinks and the picture user buffer to the lower decoder, decodes one picture
-   attribute record and publishes the lower decoder's picture data; -1 without a lower decoder. The retail code
-   does not check the lower decoder's result (the donor returns -2 then).
+/* Has the installed movie header reader read an MPEG-2 movie's headers up to the next picture, and copies what it
+   found into the picture decoder's record. Out: 0, or -1 when no reader is installed.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpv_StartLower
@@ -353,11 +365,13 @@ int MPVM2V_DecodePicAtr(MpvHn *hn, SfdSj *sj) {
     int i;
 
     if (mpvhook_IsInstalled() != 0) {
+        /* Pass the user-data pipes and the picture user-data memory down to the reader. */
         for (i = 0, ent = hn->bufEnt; i < 4; i++) {
             mpvhook_SetUsrSj(hn->lower, i, ent->sj, ent->fn, ent->obj);
             ent++;
         }
         mpvhook_SetPicUsrBuf(hn->lower, hn->picusr.buf, hn->picusr.size);
+        /* Read the headers, then fetch the results. */
         mpvhook_DecodePicAtr(hn->lower, sj);
         mpvhook_GetPicUsr(hn->lower, 0, &hn->picusr.len);
         mpv_GetLowerInf(hn);
@@ -366,8 +380,8 @@ int MPVM2V_DecodePicAtr(MpvHn *hn, SfdSj *sj) {
     return -1;
 }
 
-/* Copies the lower decoder's picture attributes, bit rate, VBV buffer size (in 2048-byte units) and delay and the
-   GOP's closed and broken-link flags into the handle.
+/* Copies what the movie header reader found into the picture decoder's record: the picture's details, the data rate,
+   the waiting-area size (in units of 2,048 bytes) and delay, and the group's two marks.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpv_GetLowerInf
@@ -410,8 +424,8 @@ void mpv_GetLowerInf(MpvHn *hn) {
     hn->brokenLink = brokenLink;
 }
 
-/* Reads a group of pictures header: counts it, takes the time code into the picture attributes and the
-   closed GOP and broken link flags into the handle, and gives the rest of the chunk back.
+/* Reads the header of a group of pictures in an MPEG-1 movie: its time code and the two marks "stands alone" and "cut
+   off by an edit". The header is then handed back to the pipe as used. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpvhdec_DecGscSj
@@ -449,9 +463,9 @@ int mpvhdec_DecGscSj(MpvHn *mpv, SfdSj *sj) {
     return 0;
 }
 
-/* Reads a sequence header: counts it, takes the picture size and frame rate into the picture attributes and the
-   aspect ratio, bit rate, VBV buffer size and constrained parameters flag into the handle, skips any quantiser
-   matrices, works out the size in macroblocks and gives the rest of the chunk back.
+/* Reads the main header of an MPEG-1 movie: picture size, shape code, frame rate, data rate and waiting-area size.
+   Detail tables are read past. The size in 16-by-16 blocks is worked out. The header is then handed back to the pipe
+   as used. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpv_DecSeqHdr
@@ -503,9 +517,8 @@ int mpv_DecSeqHdr(MpvHn *mpv, SfdSj *sj) {
     return 0;
 }
 
-/* Reads a picture header: the temporal reference and coding type into the picture attributes, the VBV delay
-   and, for P and B pictures, the forward and backward motion vector ranges into the handle. It skips any extra
-   information and returns -3 if that runs past the chunk, else gives the rest of the chunk back.
+/* Reads a picture's header in an MPEG-1 movie: its number in display order, its kind, the delay, and for pictures
+   built from others the ranges of movement. Out: 0, or -3 when the header runs past the data in hand.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpv_DecPicHdr
@@ -527,11 +540,13 @@ int mpv_DecPicHdr(MpvHn *mpv, SfdSj *sj) {
     sj->vtbl->getChunk(sj, 1, 0x7FFFFFFF, ck);
     BITS_INIT_HDR(ck->data, cur, nxt, bit, rp);
     BITS_GET32(val, cur, nxt, bit, rp);
+    /* Step 1. The picture's number, kind and delay. */
     BITS_GET(inf->temporal_reference, 10, cur, nxt, bit, rp);
     BITS_GET(val, 3, cur, nxt, bit, rp);
     inf->picture_coding_type = val;
     BITS_GET(mpv->vbvDelay, 16, cur, nxt, bit, rp);
     type = inf->picture_coding_type;
+    /* Step 2. The movement range from the earlier picture, and for B pictures from the later one too. */
     if (type == 2 || type == 3) {
         range = &mpv->fwd;
         BITS_GET1(range->fullPel, cur, nxt, bit, rp);
@@ -549,6 +564,7 @@ int mpv_DecPicHdr(MpvHn *mpv, SfdSj *sj) {
         range->f = 1 << rSize;
     }
     mpv->mcFunc[0] = mpv->mcFunc[2];
+    /* Step 3. Skip optional extra bytes. */
     for (;;) {
         val = cur >> 31;
         if (val == 0) {
@@ -561,6 +577,7 @@ int mpv_DecPicHdr(MpvHn *mpv, SfdSj *sj) {
             return -3;
         }
     }
+    /* Step 4. Hand the header back to the pipe as used. */
     mpv->bitOfs = bit & 7;
     end = rp + ((bit - (bit & 7) + 7) >> 3) - 8;
     SJ_SplitChunk(ck, end - mpv->chunk.data, ck, &rest);

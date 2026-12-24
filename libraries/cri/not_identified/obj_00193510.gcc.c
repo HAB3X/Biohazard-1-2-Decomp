@@ -7,7 +7,7 @@
 
 void func_001623D0(void);
 
-/* Ends the SUD library.
+/* Shuts down the movie library's user-data part.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_00193510.gcc.c func_00193618

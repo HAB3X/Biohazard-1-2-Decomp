@@ -1,18 +1,25 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* FILE 1 ONLY | game > enemies > neptune shark > neptune_shark_start_motions_f1.c */
-/* Mutant shark Neptune (type 26): starting its motions. */
+/* The mutant shark Neptune (enemy type 26), File 1: starting its animations.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
 #include "gamma_hunter_f1.h"
 #include "neptune_shark.h"
 
-
 void start_motion_on_unmarked_tracks(Thing *t, s16 motion,
                                                                                          u32 blend, f32 start);
 
-/* Starts a motion. What is left of a loop over the motion layers does nothing.
-   File 1 only. */
+/* Starts one of the shark's animations from its beginning.
+
+   In: t, the shark; motion, the animation's number; blend, over how many frames to blend into it; start, the frame to
+   start at. Out: nothing. The loop at the top is left over from the original and does nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void start_motion_and_activate_banks(Thing *t, s32 motion, u32 blend, f32 start) {
     for (gNeptuneLoop = 0; gNeptuneLoop < t->anims->per; gNeptuneLoop++) {
     }

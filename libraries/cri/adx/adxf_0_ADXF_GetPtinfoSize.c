@@ -21,7 +21,7 @@ struct AdxfPtInfo {
 
 extern AdxfPtInfo *adxf_ptinfo[256];
 
-/* The size of the list loaded under the number ptid.
+/* Gives the size in bytes of the table of contents loaded under a given archive number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_GetPtinfoSize

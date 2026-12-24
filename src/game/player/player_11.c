@@ -131,12 +131,12 @@ s32 admit_item_action_24_and_put_away_hand(DrawObjFull *o, s32 slot) {
         o->handItem = 0;
         o->weaponKind = 0;
     }
-    o->motionKind = 0x15;
+    o->motionKind = 0x15; /* what others see it doing: number 0x15 (not named yet) */
     o->act[0] = 1;
     o->act[1] = 0x24;
     o->act[2] = 0;
     o->act[3] = 0;
-    Char_SaveStart(o);
+    Char_SaveStart(o); /* remember where it stands as this begins */
     clear_answer_and_send_item_message(o, 2, slot);
     return 0;
 }
@@ -146,7 +146,8 @@ s32 admit_item_action_24_and_put_away_hand(DrawObjFull *o, s32 slot) {
    Both games. */
 void Char_StepStand(DrawObjFull *o) {
     o->flags |= 0x100;
-    o->actionFlags &= ~1;
+    o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
@@ -160,35 +161,35 @@ void Char_StepStand(DrawObjFull *o) {
     default:
         return;
     case 0:
-        o->act[2]++;
-        o->motionKind = 0;
+        o->act[2]++; /* on to the next piece */
+        o->motionKind = 0; /* what others see it doing: nothing special */
         o->unk_D10 = 0;
         Char_ClearStart(o);
         o->vel[0] = 0;
         o->vel[1] = 0;
         o->vel[2] = 0;
-        o->motionSpeed = 1.0f;
-        Char_StartMotion(o, 0x2050, 0.0f, 0.0f);
-        Actor_SetTrackRestartMarks(o);
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
+        Char_StartMotion(o, 0x2050, 0.0f, 0.0f); /* the standing animation, blended in over 0 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return;
     case 1:
         o->act[2] = 0xA;
-        o->motionKind = 0;
+        o->motionKind = 0; /* what others see it doing: nothing special */
         o->unk_D10 = 0;
         Char_ClearStart(o);
-        o->motionSpeed = 1.0f;
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
     case 0xA:
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
-            o->act[2]++;
+            o->act[2]++; /* on to the next piece */
             if (o->motion != 0x2001) {
                 Char_StartMotion(o, 0x2051, 0.0f, 8.0f);
-                Actor_SetTrackRestartMarks(o);
+                Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
                 return;
             }
         }
         break;
     case 0xB:
-        Actor_AdvanceMotionTracks(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         break;
     }
 
@@ -202,15 +203,16 @@ void actor_action_one_states_09_0a_0b(DrawObjFull *o) {
 
     o->flags |= 0x100;
     if (Char_TakeMotionChange(o)) {
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return;
     }
     switch (o->act[1]) {
@@ -234,8 +236,9 @@ void actor_action_one_states_09_0a_0b(DrawObjFull *o) {
     Char_StartWalkMotion(o, 1);
     switch (o->act[2]) {
     case 0:
-        o->act[2]++;
-        o->motionSpeed = 1.0f;
+        o->act[2]++; /* on to the next piece */
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         switch (o->motion) {
         case 0x2004:
@@ -245,12 +248,12 @@ void actor_action_one_states_09_0a_0b(DrawObjFull *o) {
             break;
         }
         o->motionKind = 2;
-        o->unk_D10 = 1;
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
         break;
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
         o->motionKind = 2;
-        o->unk_D10 = 1;
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
         switch (o->act[1]) {
         case 9:
         case 0xA:
@@ -263,36 +266,37 @@ void actor_action_one_states_09_0a_0b(DrawObjFull *o) {
                 Char_StartMotion(o, 0x2004, 0.0f, 10.0f);
             }
         }
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
 #else
-        o->motionSpeed = 1.0f;
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
         if (floorAhead != 1) {
             if (o->motion != 0x2009 && o->motion != 0x2004) {
                 Char_StartMotion(o, 0x2004, 0.0f, 10.0f);
             }
         }
         o->motionSpeed *= o->walkScale;
-        Actor_SetTrackRestartMarks(o);
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
 #endif
     case 2:
 #ifdef VERSION_F2
-        o->motionSpeed = 1.0f;
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->motionSpeed *= o->walkScale;
 #endif
         Char_StepWalkTrack(o);
-        Actor_AdvanceMotionTracks(o, o->motionSpeed);
+        Actor_AdvanceMotionTracks(o, o->motionSpeed); /* move the animation on by one frame */
         break;
     default:
     case 0xFF:
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     }
 }
@@ -304,17 +308,19 @@ void Char_StepDoorAlign(DrawObjFull *o) {
     f32 n;
     s32 frames;
 
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled */
     o->moveFlags |= 0xF;
-    o->noHitTimer = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x1A;
-        o->unk_D10 = 1;
-        Char_SaveStart(o);
-        o->motionSpeed = 1.0f;
+        o->motionKind = 0x1A; /* what others see it doing: number 0x1A (not named yet) */
+        o->unk_D10 = 1; /* 1 while a special animation is being started */
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->moveStart[0] = o->standPos[0];
         o->moveStart[2] = o->standPos[2];
         o->moveStart[1] = o->pos[1];
@@ -333,8 +339,9 @@ void Char_StepDoorAlign(DrawObjFull *o) {
         }
         break;
     case 1:
-        o->act[2]++;
-        o->motionSpeed = 1.0f;
+        o->act[2]++; /* on to the next piece */
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         switch (o->act[1]) {
         case 0x33:
@@ -362,6 +369,7 @@ void Char_StepDoorAlign(DrawObjFull *o) {
                 v->alignFrames--;
                 interpolate_position_smooth(o->pos, o->moveSum, o->moveStart, n - v->alignFrames, n);
                 Angle_Ease(&o->rot[1], (s16 *)o->unkC4E, &o->moveHeading, n - v->alignFrames, n);
+                /* The animation must not move it this frame. */
                 o->rootMove[0] = 0;
                 o->rootMove[1] = 0;
                 o->rootMove[2] = 0;
@@ -371,12 +379,12 @@ void Char_StepDoorAlign(DrawObjFull *o) {
                 }
             }
             if (Actor_AdvanceMotionTracks(o, 1.0f)) {
-                o->act[2]++;
+                o->act[2]++; /* on to the next piece */
             }
             break;
         default:
             if (Actor_AdvanceMotionTracks(o, o->motionSpeed)) {
-                o->act[2]++;
+                o->act[2]++; /* on to the next piece */
             }
         }
         break;
@@ -385,7 +393,7 @@ void Char_StepDoorAlign(DrawObjFull *o) {
         o->act[1] = 0x34;
         o->act[2] = 0;
         o->act[3] = 0;
-        Char_SaveStart(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
         break;
     }
 }
@@ -396,46 +404,50 @@ void Char_StepDoorAlign(DrawObjFull *o) {
    File 1 only. */
 void Player_Action2Steps0FAnd10(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
-        o->motionKind = 0;
-        o->actionFlags &= ~1;
+        o->motionKind = 0; /* what others see it doing: nothing special */
+        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
-        Char_SaveStart(o);
-        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        Actor_SetTrackRestartMarks(o);
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x80;
+        o->motionKind = 0x80; /* what others see it doing: number 0x80 (not named yet) */
         FIELD(o, u8, 0xD10) = 1;
-        Char_SaveStart(o);
-        o->motionSpeed = 1.0f;
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->motionSpeed = 1.0f; /* animations play at normal speed */
         FIELD(o, u8, 0xD32) = 1;
-        Char_SaveStart(o);
-        o->act[2]++;
+        Char_SaveStart(o); /* remember where it stands as this begins */
+        o->act[2]++; /* on to the next piece */
+        /* The animation must not move it this frame. */
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
         o->aimPitch = 0;
     case 1:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC4A8);
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
-            o->motionKind = 0;
-            o->actionFlags &= ~1;
+            o->motionKind = 0; /* what others see it doing: nothing special */
+            o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+            /* Back to action 1 (moving about normally), standing. */
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         }
         if (o->touched != 0) {
             (*(u8 *)((s32)o + 0x116)) = 0;
@@ -444,21 +456,23 @@ void Player_Action2Steps0FAnd10(DrawObjFull *o) {
         }
         break;
     case 3:
-        o->act[2]++;
+        o->act[2]++; /* on to the next piece */
+        /* set two options on the first animation layer (bits 2 and 0x80; not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x3089, 0.0f, 10.0f);
         break;
     case 4:
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
-            o->motionKind = 0;
-            o->actionFlags &= ~1;
+            o->motionKind = 0; /* what others see it doing: nothing special */
+            o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+            /* Back to action 1 (moving about normally), standing. */
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
-            Char_SaveStart(o);
-            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            Actor_SetTrackRestartMarks(o);
+            Char_SaveStart(o); /* remember where it stands as this begins */
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         }
         break;
     }

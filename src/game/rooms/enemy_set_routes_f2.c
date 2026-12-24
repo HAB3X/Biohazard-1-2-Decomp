@@ -21,7 +21,7 @@
 
 /* Puts an enemy set in `room`. Only in an online session (submode 1 or 2) and for a set that is not scripted: it takes
    a route point for the move from its old room (or keeps its own position), sends the set's number, the room, `kind`
-   (a code the caller passes; its meaning is not known) and the position to the other players in a message of type
+   (a code the caller passes; what it is for is not known) and the position to the other players in a message of type
    0x33, stores them in the set, and refreshes the enemy the set is linked to.
    File 2 only. */
 void EnemySet_MoveToRoomOnline(EnemySet *rec, s32 room, s32 kind) {
@@ -128,7 +128,7 @@ void start_enemy_set_route(EnemySet *rec, EnemySetRouteWork *place) {
 
 /* The gate of an enemy set walking along a route to room `to`: counts its wait down. While the wait still runs, or when
    the route has no door to `to`, answers 0. When the wait has run out it answers 1 (go on), or -1 and reloads the
-   wait when the next door's edge has one of two flags set (the code treats them as "blocked"; their meaning is not
+   wait when the next door's edge has one of two flags set (the code treats them as "blocked"; what they are for is not
    known).
    File 2 only. */
 s32 poll_enemy_set_door_gate(EnemySet *rec, EnemySetRouteWork *t, s8 to) {

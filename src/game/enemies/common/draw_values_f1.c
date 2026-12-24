@@ -1,17 +1,23 @@
 /* FILE 1 ONLY | game > enemies > common > draw_values_f1.c */
-/* Each enemy type selects its drawing values here. The fallback list
-   in MAIN points at D_006F4C70. */
+/* Enemy body spheres, File 1: for each enemy type, the list of spheres that stand for its body (centre x, y, z, then
+   radius), one per variant of the enemy.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "enemy_draw_values.h"
 
+/* The sphere of an enemy type with none of its own: radius 30 at its centre. (The list gDefaultEnemyDraw in the main
+   program points here.) */
 Vec4f D_006F4C70 = { { 0.0f, 0.0f, 0.0f, 30.0f } };
 
-/* Scissortail uses the same vector for its first two variants. */
+/* The scissortail's spheres; its first two variants share one. */
 Vec4f D_006DE970 = { { 0.0f,  90.0f,  0.0f, 85.0f } };
 Vec4f D_006DE980 = { { 0.0f, 100.0f,  0.0f, 95.0f } };
 Vec4f D_006DE990 = { { 0.0f,   0.0f, 20.0f, 65.0f } };
 
 Vec4f *D_006DE9A0[] = { &D_006DE970, &D_006DE970, &D_006DE980, &D_006DE990 };
 
+/* The list for each enemy type, by type number. */
 Vec4f **gEnemyDrawValues[61] = {
     /*  0 */ D_0023ACAC, (Vec4f **)D_006E04D0, D_0023ACA0, D_0023A7E0,
     /*  4 */ gDefaultEnemyDraw, D_0023AC70, D_0023B098, D_0023B0F0,

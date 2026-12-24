@@ -8,7 +8,7 @@
      step 3  Zombie_GoToTargetProbeAhead    keeps walking while a probe straight ahead answers 2, then starts motion
              0x34.
    Each step hands the zombie on to another action when its target is gone or no longer has status flag 0x800 (the flag
-   is guessed to mean the target is waiting; its meaning is not known). What the probe looks for is a guess too: the
+   is guessed to mean the target is waiting; what it is for is not known). What the probe looks for is a guess too: the
    surface it hits behaves like a door with a lock state, but no caller or data shows a door (unknowns.tsv). File 1's
    version of step 3 is Zombie_GoToTargetNodeProbe in zombie_chase_and_grab_hold_f1.c. */
 

@@ -33,7 +33,7 @@ struct AdxfHandle {
 
 extern AdxfHandle adxf_obj[ADXF_HANDLE_COUNT];
 
-/* Closes every open file.
+/* Closes every file opened through the sound library.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_CloseAll

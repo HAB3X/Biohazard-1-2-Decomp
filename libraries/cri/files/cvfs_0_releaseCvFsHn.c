@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_cvfs.h"
 
-/* Gives a file handle back.
+/* Gives an open-file record back.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c releaseCvFsHn

@@ -254,7 +254,7 @@ void Effect_SpawnBurst72To75(DrawObjFull *t) {
         if ((e = Effect_AllocForId(0x75)) != NULL) {
             Effect_SelectVariant(e, 0x75, 0);
             e->active = 1;
-            e->visible = 0;
+            e->visible = 0; /* not drawn */
             e->update = func_00547F30;
             e->draw = D_00341EB0;
             e->kind = 0x13;
@@ -278,7 +278,7 @@ void Effect_NewFollowing1A(DrawObjFull *o) {
     if ((p = Effect_AllocForId(0x12)) != NULL) {
         p->active = 1;
         p->unk2 = 6;
-        p->visible = 0;
+        p->visible = 0; /* not drawn */
         p->unk30 = 0;
         p->id = 0x12;
         p->unk1F4 = D_00363950;

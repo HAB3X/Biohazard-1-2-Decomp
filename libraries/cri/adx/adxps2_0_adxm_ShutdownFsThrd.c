@@ -10,7 +10,8 @@ extern volatile int adxm_fs_thid;
 extern volatile long long adxm_fs_exit_request;
 extern volatile long long adxm_fs_exited;
 
-/* Ends the file system thread: asks it to end, at a high priority and awake, until it has.
+/* Stops the library's file job: sets its "stop" mark and keeps waking it, at a high priority, until it reports it
+   has ended.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_ShutdownFsThrd

@@ -1,5 +1,8 @@
 /* FILE 1 ONLY | game > enemies > common update > enemy_saves_action_in_set_f1.c */
-/* Returns 1 when an enemy's current attack action and step should be written back to its enemy set. */
+/* Enemies, File 1: is an enemy in the middle of an attack that the room's record should remember?
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -8,8 +11,14 @@
 #include "enemy_update.h"
 
 
-/* Returns 1 when an enemy's current attack action and step should be written back to its enemy set.
-   File 1 only. */
+/* Tells whether an enemy's present attack should be written into the room's record of it.
+
+   In: t, the enemy. Out: 1 when it is in action 2 (attack) at one of the steps and pieces listed for its type; 0 when
+   not. The Neptune shark (type 0x1A) answers with its own flag instead. The list is by enemy type: for example the
+   zombie (type 1) in attack steps 0, 1, 2 and 8.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Enemy_HasActionTwoFlag(EnemyActionSaveView *t) {
     if (t->e.act[0] != 2) {
         return 0;

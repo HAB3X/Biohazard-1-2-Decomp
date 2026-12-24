@@ -5,8 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adxrna.h"
 
-/* Drops up to nsmpl samples that wait in the output; returns how many. (DW4's ADXT_GetOutMode has the same code
-   around another call.)
+/* Throws away up to `nsmpl` sound values waiting in a sound output. Out: how many were dropped.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetOutMode

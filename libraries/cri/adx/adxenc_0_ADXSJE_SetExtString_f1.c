@@ -103,7 +103,7 @@ struct AdxEnc {
 
 int ADXKEY_GenerateKey(const char *str, int len, unsigned short *k0, unsigned short *k1, unsigned short *k2);
 
-/* Sets the encoder's key: ADXKEY_GenerateKey turns the text into the three key values.
+/* Sets the key a packer scrambles its sound with, made from a text.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_SetExtString

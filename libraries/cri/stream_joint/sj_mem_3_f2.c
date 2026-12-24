@@ -7,7 +7,8 @@ extern char D_00226230[];
 
 int scePrintf(const char *format, ...);
 
-/* PS2RNA_SetTotalNumSmpl: the PS2 output has no such call, so it only prints that.
+/* Stands in for a sound-output call (PS2RNA_SetTotalNumSmpl) that this console's output does not have: it only prints
+   that for developers.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/sj_mem.c fn_80057D60

@@ -64,8 +64,8 @@ struct AdxEnc {
 
 int adxsje_write68(void *src, int size, int n, SfdSj *sj);
 
-/* Writes the end code 0x8001, its length and zeros: one block, or with a loop up to a whole 2048-byte sector.
-   Returns the bytes written, 0 when the output has no room.
+/* Writes the block that ends an ADX sound: the mark 0x8001, its length, and zeros. With a loop the zeros run on to
+   the next 2,048-byte boundary. Out: the bytes written, or 0 when the output pipe has no room yet.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_write_end_code

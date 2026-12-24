@@ -12,8 +12,8 @@
 value	name	games	confidence	evidence
 0x1	CTRL_FORWARD	both	good	include/ctrl_bits.h: the bit the walking checks test for forward
 0x2	CTRL_BACK	both	good	include/ctrl_bits.h: the bit the walking checks test for back
-0x4	CTRL_RIGHT	both	lead	include/ctrl_bits.h follows walk_step_sets.h (entry 2 turns right and starts with bit 4) but the on-screen keyboard has left and right the other way round: a weak guess
-0x8	CTRL_LEFT	both	lead	include/ctrl_bits.h follows walk_step_sets.h (entry 1 turns left and starts with bit 8): a weak guess, as for CTRL_RIGHT
+0x4	CTRL_LEFT	both	lead	include/ctrl_bits.h: gStickDirectionBits (padread.c) gives 4 for a stick pushed left, and File 2's keyboard fallback pairs 0x4 with the Left Arrow key
+0x8	CTRL_RIGHT	both	lead	include/ctrl_bits.h: gStickDirectionBits (padread.c) gives 8 for a stick pushed right, and File 2's keyboard fallback pairs 0x8 with the Right Arrow key
 0x10	CTRL_RUN	both	good	include/ctrl_bits.h: the run bit of the walking checks; the partners set it to run (partner_ai/walking.c)
 0x20	CTRL_CONFIRM	both	good	include/ctrl_bits.h: the action button, confirm at a door, zone or item
 0x40	CTRL_AIM_FREE	both	good	include/ctrl_bits.h: aim at nothing in particular

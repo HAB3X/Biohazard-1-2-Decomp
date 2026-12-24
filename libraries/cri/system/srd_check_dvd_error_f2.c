@@ -27,8 +27,9 @@ void scePrintf(const char *fmt, ...);
 void SRD_SetHistory(Sint32 arg0);
 s32 sceCdGetError();
 
-/* While a disc read runs, asks the drive for its error, under the resource lock when that is switched on. 1 when
-   there is one, which is kept in unk34.
+/* While a disc read is going on, asks the drive whether it has hit an error. A player would see such an error as the
+   game stalling on a scratched disc. In: `srd`, the request record. Out: 1 when the drive reports an error (stored in
+   the record and printed for developers), 0 otherwise or when the check is switched off.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME y8to5.c srd_check_dvd_error

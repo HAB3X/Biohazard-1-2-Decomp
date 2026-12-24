@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > enemies > thanatos > thanatos_leap_into_room.c */
-/* Thanatos leaping into a room. */
+/* Thanatos: its entrance, leaping into the room.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -12,30 +15,46 @@
 #include "thanatos_leap_into_room_decls.h"
 #include "enums/scenario.h"
 
-/* Its entrance by a leap into the room. It waits out its timer (at once when bit 31 of D_0048ADA0 is set), shows
-   itself with motion 0x11, marks its enemy set released, sets event flag 0x9F and aims at (4800, 0, 8700). Then it
-   leaps 22 ahead and 32 up, falling 2 a frame (D_00707B70 to D_00707B7C; the first values set are overwritten), lands
-   on its floor with motion 0xF and effect 0x81, and picks its next action once the motion and a short wait are over.
-   Meanwhile it sets event flag 0x42 after 6 frames and player flag 0x50 30 frames after that.
-   File 2 keeps its goal and fall speed 0x1C further on, and leaves flag 0x50 alone in scenarios 0x15 to 0x17.
-   Both games. */
+/* Thanatos leaps into the room.
+
+   What the player sees: after a wait Thanatos appears, crouches, leaps forward and up, lands with a burst on the floor
+   and, after a moment, comes for the players.
+   When the game runs it: once a frame while Thanatos is in this step.
+   In: t, Thanatos. Out: nothing.
+
+   The pieces, by the number in act[2]:
+        0     wait (no wait when bit 31 of D_0048ADA0 is set); then show it with animation 0x11, mark it "released"
+              in the room's record, set event flag 0x9F, aim it at the point (4800, 0, 8700), tell the others
+        1     50 frames of game time more; then start the side count below
+        2     set the leap's speeds, from D_00707B70 to D_00707B7C (the fixed numbers written first are overwritten
+              at once, as in the original)
+        3     rise, until the upward speed runs out
+        4     fall to the floor; then the landing animation (0xF)
+        5, 6  effect 0x81 at its feet; play the landing to its end
+        7     20 frames more; then forget its targets and choose what to do
+   Beside them, act[3] counts: 6 frames after the leap starts it sets event flag 0x42, and 30 frames later player flag
+   0x50.
+
+   Games: Both games.
+   Versions: Japanese. File 2 leaves player flag 0x50 alone in the three "showdown" scenarios. */
 void Thanatos_LeapIntoRoom(Thing *t) {
     ThanatosLeapView *v = (ThanatosLeapView *)t;
     Mat44 m;
     Vec3 out;
     Vec3 dir;
 
-    Enemy_SendScenarioMessageOnce(t, 0);
+    Enemy_SendScenarioMessageOnce(t, 0); /* (online) send the scenario's message for this, once */
+    /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled */
     t->moveFlags = 0xF;
-    t->noHitTimer = 0xFF;
+    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {
     case 0:
         if (D_0048ADA0[0] & 0x80000000) {
             t->timer0 = 1;
         }
         if (--t->timer0 <= 0) {
-            t->act[2]++;
-            t->visible = 1;
+            t->act[2]++; /* on to the next piece */
+            t->visible = 1; /* drawn */
             t->castsShadow = 1;
             Thanatos_SetMotion(t, 0x11, 0, 0.0f, 0.0f);
             Actor_ClearTrackRestartMarks((Actor *)t);
@@ -51,7 +70,7 @@ void Thanatos_LeapIntoRoom(Thing *t) {
         break;
     case 1:
         if (--t->timer0 <= 0) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->act[3] = 1;
             t->timer1 = 6 / gFrameStep;
         }
@@ -79,8 +98,8 @@ void Thanatos_LeapIntoRoom(Thing *t) {
         v->accel[2] = D_00707B7C[0];
         break;
     case 3:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
-        t->noFloor = 1;
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
+        t->noFloor = 1; /* it is not put on the floor */
         t->moveFlags = 1;
         t->pos[1] += v->vel[1];
         v->vel[1] += v->accel[1];
@@ -89,30 +108,30 @@ void Thanatos_LeapIntoRoom(Thing *t) {
         t->pos[2] += v->vel[2];
         v->vel[2] += v->accel[2];
         if (v->vel[1] < 0.0f) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
         }
         break;
     case 4:
-        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
-        t->noFloor = 1;
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
+        t->noFloor = 1; /* it is not put on the floor */
         t->moveFlags = 1;
         t->pos[1] += v->vel[1];
         v->vel[1] += v->accel[1];
         t->pos[2] += v->vel[2];
         if (t->pos[1] < t->floorY) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->pos[1] = t->floorY;
             Thanatos_SetMotion(t, 0xF, 0, 0.0f, 10.0f);
             Actor_ClearTrackRestartMarks((Actor *)t);
         }
         break;
     case 5:
-        t->act[2]++;
+        t->act[2]++; /* on to the next piece */
         Effect_SpawnWithCounter(0x81, (Mat44 *)t->mtx, NULL, 0);
-        /* fall through */
+        /* No "break": piece 6 follows at once. */
     case 6:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
-            t->act[2]++;
+            t->act[2]++; /* on to the next piece */
             t->timer0 = 0x14 / gFrameStep;
         }
         break;
@@ -123,6 +142,7 @@ void Thanatos_LeapIntoRoom(Thing *t) {
         }
         break;
     }
+    /* The side count for the two flags. */
     switch (t->act[3]) {
     case 0:
         break;

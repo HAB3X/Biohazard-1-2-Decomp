@@ -1,8 +1,8 @@
 /* BOTH GAMES | game > player > char_load_face_motion.c */
-/* Loads the face motion of a message scene's character: its face matrix file (hpNN.mat by character for a player,
-   hnNN.mat by its model for anyone else) into the next 0xC00-byte bank when no loaded one has this owner and kind
-   (the test sets the flag when any entry differs), then the lip file of this scenario, room, cut and face into the
-   next of the 32 motion banks, the next bank starting where this one ends. */
+/* Talking scenes: loading a character's face animation (the mouth moving with the speech).
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -31,12 +31,18 @@
 #include "enums/actor_type.h"
 
 
-/* Loads the face motion of a message scene's character: its face matrix file (hpNN.mat by character for a player,
-   hnNN.mat by its model for anyone else) into the next 0xC00-byte bank when no loaded one has this owner and kind
-   (the test sets the flag when any entry differs), then the lip file of this scenario, room, cut and face into the
-   next of the 32 motion banks, the next bank starting where this one ends. Only for characters with byte 0x54D set.
-   File 2 reads the three fields at its own offsets.
-   Both games. */
+/* Loads the face animation of one character for one line of a talking scene.
+
+   When the game runs it: when a scene with speech is set up.
+   In: o, the character; room and cut, which scene; kind, which face set. Out: nothing. Only for characters drawn with
+   the detailed model (form 1). Two files are read:
+        the face's own file (named by character number for a player, by model number for anyone else), into the
+        next 0xC00-byte slot, unless this character and kind are loaded already
+        the lip file for this scenario, room, cut and face, into the next of 32 slots; each slot starts where
+        the one before ends
+
+   Games: Both games.
+   Versions: Japanese. */
 void Char_LoadFaceMotion(DrawObjFull *o, u16 room, u16 cut, u16 kind) {
     s32 face;
     u8 add = 0;
@@ -44,6 +50,8 @@ void Char_LoadFaceMotion(DrawObjFull *o, u16 room, u16 cut, u16 kind) {
     s32 size;
     s32 p;
 
+    /* Is this character's face (of this kind) loaded already? (As written, any other entry in the list also counts as
+       "not loaded".) */
     if (D_0023BF1C != 0) {
         for (i = 0; i < D_0023BF1C; i++) {
             if (D_0070F770[i].owner != o) {
@@ -79,6 +87,7 @@ void Char_LoadFaceMotion(DrawObjFull *o, u16 room, u16 cut, u16 kind) {
         D_0070F770[D_0023BF1C].kind = kind;
         D_0023BF1C++;
     }
+    /* All 32 lip slots are in use: print a warning (the load below goes ahead all the same). */
     if (D_0023BF18 >= 32) {
         cScriptBase_sm_printf(D_0070B950);
     }

@@ -343,7 +343,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Yn_NetcnfMenuMove` | One frame of the settings list screen |
+| `Yn_NetcnfMenuMove` | Yn_NetcnfMenuMove: the list of connection settings, one frame at a time |
 
 ### [settings_memory_card.c](settings_memory_card.c)
 

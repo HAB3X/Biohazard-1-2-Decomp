@@ -81,7 +81,7 @@ void Zombie_Reappear(Thing *t) {
         t->pos[2] = D_0071A048[t->set].v;
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         if (Enemy_IsRunByThisMachine(t)) {
             if (gEnemySetTimer[t->set] == 0xFF) {
                 gEnemySets[t->set].dead = 0;
@@ -121,7 +121,7 @@ void Zombie_FadeOutBody(Thing *t) {
         if (--t->timer1 <= 0) {
             t->act[2]++; /* on to the next piece */
         }
-        Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 2:
         if (t->color[0] < 8) {
@@ -136,7 +136,7 @@ void Zombie_FadeOutBody(Thing *t) {
         t->color[2] = c;
         t->color[1] = c;
         t->color[3] = c;
-        Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 3:
         t->visible = 0; /* not drawn */
@@ -661,7 +661,7 @@ void Zombie_FadeOutAfterMotions(Thing *t) {
         t->color[2] = shade;
         t->color[1] = shade;
         t->color[3] = shade;
-        Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 5:
         t->visible = 0; /* not drawn */

@@ -8,7 +8,8 @@
 
 extern char E02080820_ADXT_GetNumChan_parameter_error[];
 
-/* How many channels the sound has; 0 before its header has been read. -1, after an error report, without a handle.
+/* Gives how many channels a player's sound has; 0 before the header has been read; -1 with an error report when no
+   player is given.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetNumChan

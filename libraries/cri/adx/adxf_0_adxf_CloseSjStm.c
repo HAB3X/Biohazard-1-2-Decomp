@@ -32,7 +32,7 @@ struct AdxfHandle {
 
 extern int adxf_dcache_sw;
 
-/* Frees the stream joint ADXF_ReadNw32 made; a joint of the caller's stays.
+/* Frees the temporary pipe a memory read made. A pipe the caller supplied is left alone.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c adxf_CloseSjStm

@@ -28,7 +28,7 @@ typedef struct PredictFilt {
     char pad140[4];
 } PredictFilt;
 
-/* Residual i of the block in 4 bits; 0 without a filter.
+/* Gives the difference for sound value `i` of the block cut down to 4 bits; 0 without a worker.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c pflt_get_rsig_q

@@ -13,7 +13,9 @@
 
 extern MpsWork *mps_work;
 
-/* matching construct: hand search — returns the validation result on the success path (keeps it live in v0,
+/* Copies out the last "pack" header a stream splitter read: the header that carries the file's clock and data rate.
+   Out: 0; a record that is not a valid splitter is reported as error 0xFF020201.
+   matching construct: hand search — returns the validation result on the success path (keeps it live in v0,
    so the copy uses v1/a0); the error path returns no value, as in the implicit-int original
    Games: Both games.
    Versions: Japanese. */
@@ -32,6 +34,9 @@ int MPS_GetPackHd(MpsHn *mps, MpsPackHd *out)  {
 
 int MPS_Destroy(MpsHn *mps);
 
+/* Shuts the stream-splitting part down: gives back every splitter still in use, then ends the two helper parts.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mps.c MPS_Finish
 void MPS_Finish(void)  {
     MpsWork *work = mps_work;
@@ -54,6 +59,9 @@ int MPSLIB_CheckHn(MpsHn *mps);
 
 MpsHn *mpslib_SearchFreeHn(void);
 
+/* Finds a stream splitter that is not in use. Out: the splitter, or 0.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/cri/mps.c mpslib_SearchFreeHn
 MpsHn *mpslib_SearchFreeHn(void)  {
     int nhn = mps_work->nhn;
@@ -70,6 +78,9 @@ MpsHn *mpslib_SearchFreeHn(void)  {
 
 int MPS_Destroy(MpsHn *mps);
 
+/* Marks the three values of a pack header record as not read yet (-1).
+   Games: Both games.
+   Versions: Japanese. */
 void mpslib_InitPack(int *pack) {
     pack[0] = -1;
     pack[1] = -1;
@@ -81,6 +92,9 @@ void MPSLIB_InitErrInf(void *inf);
 void mpslib_InitSys(void *sys);
 void mpslib_InitPket(void *pket);
 
+/* Sets a stream splitter up for use: clears it, marks it in use, and marks all its header records as not read yet.
+   Games: Both games.
+   Versions: Japanese. */
 int *mpslib_InitHn(int *hn) {
     UTY_MemsetDword(hn, 0, 0x30);
     hn[0] = 2;
@@ -100,8 +114,9 @@ void mpsdec_DecPackHd(MpsPackHd *out, unsigned char *p, int *len);
 void mpsdec_DecSysHd(MpsSysHd *out, unsigned char *p, int *len);
 void mpsdec_DecPketHd(MpsPesInf *out, unsigned char *p, int *len, int mode);
 
-/* Decodes the header at p by its start code kind (left in *kind, the bytes taken in *len); 1 for a pack or
-   system header, 0 for a packet or no header.
+/* Reads the header at a place in a movie file, whichever kind its marker says it is. In: `mps`, the splitter; `p`, the
+   place; `len`, where to put how many bytes the header took; `kind`, where to put the marker's kind. Out: 1 for a pack
+   or system header, 0 for a packet header or anything else.
    Games: Both games.
    Versions: Japanese. */
 int mpsdec_DecOneHd(MpsHn *mps, unsigned char *p, int unused, int *len, int *kind) {
@@ -128,8 +143,9 @@ int mpsdec_DecOneHd(MpsHn *mps, unsigned char *p, int unused, int *len, int *kin
     return ret;
 }
 
-/* Reads a pack header: the stream is MPEG-1 when its first two bits are 0; the 33-bit clock reference is kept as bits
-   32 to 2 in the second word.
+/* Reads a "pack" header of a movie file: the file's clock at this point (a 33-bit count, of which bits 32 to 1 are
+   kept) and the data rate. It also notes whether the file is in the older MPEG-1 layout. In: `out`, where to put the
+   values; `p`, the header; `len`, where to put its length (12).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpsdmx.c mpsdmx_ParsePack
@@ -156,7 +172,9 @@ void mpsdec_DecPackHd(MpsPackHd *out, unsigned char *p, int *len) {
     *len = 12;
 }
 
-/* Reads a system header: its bounds and flags; the per-stream entries are skipped.
+/* Reads a "system header" of a movie file: limits on its data rate and on how many sound and picture streams it has,
+   and four yes-or-no marks. The entries for individual streams are skipped. In: `out`; `p`, the header; `len`, where
+   to put its length.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpsdmx.c mpsdmx_ParseSysHd
@@ -192,8 +210,9 @@ void mpsdec_DecSysHd(MpsSysHd *out, unsigned char *p, int *len) {
     }
 }
 
-/* Reads a PES packet header: stream id and kind, length, P-STD buffer size and the time stamps. mode 2 reads a 16-bit
-   length, any other value a 32-bit one.
+/* Reads the header of one packet of a movie file: which stream it belongs to, how long it is, and its time stamps. In:
+   `pes`, where to put the values; `pos`, the header; `len`, where to put the header's length; `pesSw`, 2 when the
+   length field is 16 bits wide, otherwise 32.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpsdmx.c mpsdmx_ParsePes
@@ -206,6 +225,8 @@ void mpsdec_DecPketHd(MpsPesInf *pes, unsigned char *pos, int *len, int pesSw) {
     int headerBase;
     unsigned char *end;
 
+    /* Step 1. The stream number says what the packet carries: pictures (0xE0 to 0xEF), sound (0xC0 to 0xDF), private
+       data, or padding. */
     BITS_INIT(pos + 3, cur, nxt, bit, rp);
     BITS_GET(streamId, 8, cur, nxt, bit, rp);
     pes->streamId = streamId;
@@ -230,6 +251,7 @@ void mpsdec_DecPketHd(MpsPesInf *pes, unsigned char *pos, int *len, int pesSw) {
     }
     pes->streamKind = streamKind;
     pes->streamNo = streamNo;
+    /* Step 2. The packet's length. */
     if (pesSw == 2) {
         BITS_GET(pes->packetLength, 16, cur, nxt, bit, rp);
         headerBase = 6;
@@ -237,11 +259,13 @@ void mpsdec_DecPketHd(MpsPesInf *pes, unsigned char *pos, int *len, int pesSw) {
         BITS_GET32(pes->packetLength, cur, nxt, bit, rp);
         headerBase = 8;
     }
+    /* Padding and one kind of private packet have no more header. */
     if (streamId - 0xBE < 2) {
         *len = headerBase;
         pes->dataSize = pes->packetLength;
         return;
     }
+    /* Step 3. Skip filler bytes; then an optional note of the waiting-area size the stream needs. */
     for (;;) {
         BITS_PEEK(peek, 8, cur, nxt, bit);
         if (peek != 0xFF) {
@@ -260,6 +284,8 @@ void mpsdec_DecPketHd(MpsPesInf *pes, unsigned char *pos, int *len, int pesSw) {
         }
         pes->stdBufferSize = bufferSizeBound;
     }
+    /* Step 4. The time stamps: when to show (and, if given, when to decode) what the packet starts. Without stamps
+       both are -1. */
     BITS_PEEK(peek, 4, cur, nxt, bit);
     if (peek == 2) {
         BITS_SKIP(4, cur, nxt, bit, rp);
@@ -293,12 +319,15 @@ void mpsdec_DecPketHd(MpsPesInf *pes, unsigned char *pos, int *len, int pesSw) {
         pes->pts = -1;
         pes->dts = -1;
     }
+    /* Step 5. Work out the header's length and how much data follows it. */
     end = (unsigned char *)rp + ((bit + 7) >> 3) - 8;
     *len = end - pos;
     pes->dataSize = pes->packetLength + headerBase - *len;
 }
 
-/* Decodes a chunk of a system stream: its headers in turn, remembering the last system header of its kind.
+/* Reads the headers at the front of a stretch of movie-file data, one after another, and stops at the first packet.
+   In: `mps`, the splitter; `pos`, `n`, the data; `len`, where to put how many bytes of headers were read; `flags`,
+   where to put which kinds were seen. Out: 0, or error 0xFF020301 for a record that is not a valid splitter.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpsdmx.c MPS_DecHd and mpsdmx_Decode
@@ -314,6 +343,7 @@ int MPS_DecHd(MpsHn *mps, unsigned char *pos, int n, int *len, MpsScKind *flags)
     if (MPSLIB_CheckHn(mps) != 0) {
         return MPSLIB_SetErr(0, 0xFF020301);
     }
+    /* Read headers while pack or system headers keep coming. */
     while (n >= 4) {
         more = mpsdec_DecOneHd(mps, pos, n, &size, &kinds);
         pos += size;
@@ -324,6 +354,7 @@ int MPS_DecHd(MpsHn *mps, unsigned char *pos, int n, int *len, MpsScKind *flags)
             break;
         }
     }
+    /* A system header that was seen is also filed by what it describes: sound, pictures only, or neither. */
     if (*flags & MPS_SC_SYSHDR) {
         sysHd = &mps->sysHd;
         kind = 0;

@@ -5,7 +5,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adxdcd.h"
 
-/* Reads the bits per sample, the channels, the sample rate and the sample count from an ADX header.
+/* Reads the bits, channels, sampling rate and length from an ADX header. Out: 0, or the header reader's error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_GetInfo

@@ -70,7 +70,7 @@ extern s32 D_00318334[];
 extern s32 D_00325930[];
 extern s32 D_490C24[];
 void f2_func_001B2B50(u8 group);
-void flSetRenderState(s32 cmd, u32 arg);
+#include "capcom/render_state.h" /* flSetRenderState */
 void set_frame_wait(s32);
 void flSndAllStop(void);
 void stop_three_stream_channels(void);

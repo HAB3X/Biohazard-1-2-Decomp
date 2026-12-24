@@ -10,7 +10,8 @@ extern int sjx_init_cnt;
 extern int sjx_iopheap;
 extern DtxObj *sjx_dtx;
 
-/* Closes the exchange after the last use and frees its memory on the IOP.
+/* Counts one user of the pipe links out. The last one ends the message link they use, frees its memory on the second
+   processor, and shuts the message links down.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjx.c SJX_Finish

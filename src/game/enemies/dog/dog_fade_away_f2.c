@@ -49,5 +49,5 @@ void Dog_FadeAwayStepF2(ActorD *a) {
         }
         break;
     }
-    Actor_AdvanceMotionTracks(a, 0.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks(a, 0.0f); /* speed 0: hold the animation on its frame */
 }

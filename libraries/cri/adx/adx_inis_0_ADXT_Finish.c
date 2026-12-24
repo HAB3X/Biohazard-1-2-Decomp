@@ -30,6 +30,10 @@ extern Sint32 adxt_svr_main_id;
 
 extern Sint32 adxt_svr_fs_id;
 
+/* Counts one user of the sound library out. The last one shuts every part down in order and takes the library's
+   regular rounds off the list.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_inis.c ADXT_Finish
 void ADXT_Finish()  {
     if (--adxt_init_cnt == 0) {

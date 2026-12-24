@@ -1,6 +1,11 @@
 /* FILE 1 ONLY | game > enemies > leechman > leechman_leave_room_f1.c */
-/* Leechman (type 27), File 1: the room's points where it comes out and leaves, the steps that turn it while idle,
- * make it leave its room and grab, and the timers each step starts with. */
+/* The Leech Man (enemy type 27), File 1: turning while idle, leaving its room, reaching to grab, the timers each step
+   starts with, and the room's points where it comes out and leaves.
+
+   The list of its actions and steps, and the words used, are at the top of leechman_steps_f1.c.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -24,12 +29,12 @@
 #include "partner_ai_file2.h"
 #include "enums/act_leechman.h"
 
-/* A leechman at a room point (from 0xD0C; File 2: 0xD24). */
+/* Two of the Leech Man's own fields, as the leaving step uses them. */
 typedef struct {
     u8 pad0[VER(0xD0C, 0xD24)];
-    f32 point[3];
+    f32 point[3]; /* the room point it leaves by */
     u8 padD18[0xD2E - 0xD18];
-    s16 unkD2E;
+    s16 unkD2E; /* frames spent waiting or chasing in this room */
 } LeaveRoomPointView;
 s8 Leechman_FindNearestRoomPoint(DrawObjFull *o, f32 *point);
 void EnemySet_RecordRoomChangeAndTell(DrawObjFull *o, s32 a, s32 b);
@@ -44,27 +49,38 @@ s32 Leechman_FindTargetOrItem(DrawObjFull *o);
 void Leechman_ChooseIdleStep(DrawObjFull *o);
 void Leechman_NoticeTarget(DrawObjFull *o);
 
+/* Eight waits, in frames, for the standing step; Leechman_SetStepTimers picks one at random. */
 Delays8 D_006D7020 = { { 1, 1, 1, 1, 1, 1, 2, 2 } };
 s16 Enemy_RollWaitByDifficulty(Thing *t, u8 p);
 void Leechman_RollTurnSide(Actor *t);
 
-/* Action 1, step 2: turns on the spot while idle, 1.5 degrees a frame, until its wait runs out (then it picks an
-   idle step) or it finds a target or an item to go for.
-   File 1 only. */
+/* Action 1, step 2: the Leech Man turns on the spot while idle.
+
+   What the player sees: the Leech Man slowly turns round, to the left or the right, until it gets bored or notices
+   someone or an item.
+   When the game runs it: once a frame while the Leech Man is in action 1, step 2.
+   In: o, the Leech Man. act[3] says which way (Leechman_RollTurnSide rolled it). Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Leechman_TurnWhileIdleStep(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
+        /* Piece 0: the turn for each frame is 273 a tick (about 1.5 degrees), one way with motion 8, the other way with
+           motion 7. */
         if (o->act[3] != 0) {
-            ((Thing *)o)->turnStep = gFrameStep * 0x111;
+            ((Thing *)o)->turnStep = gFrameStep * 273;
             Leechman_PlayMotion(o, 8, 0.0f);
         } else {
-            ((Thing *)o)->turnStep = gFrameStep * -0x111;
+            ((Thing *)o)->turnStep = gFrameStep * -273;
             Leechman_PlayMotion(o, 7, 0.0f);
         }
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 1:
+        /* Piece 1: turn. When the wait is over, pick another idle step; otherwise look for a target or an item, and
+           react to one found. */
         o->unk92 += ((Thing *)o)->turnStep;
         if (--o->timer1 < 0) {
             Leechman_ChooseIdleStep(o);
@@ -76,31 +92,42 @@ void Leechman_TurnWhileIdleStep(DrawObjFull *o) {
     }
 }
 
-/* Action 1, step 12: leaves its room: moves to the room's nearest leechman point, plays one motion, tells the other
-   players it has moved to room 0x23 and goes to action 5, step 0.
-   File 1 only. */
+/* Action 1, step 12: the Leech Man leaves its room.
+
+   What the player sees: at one of the room's Leech Man points, the Leech Man plays its leaving motion and is gone; the
+   room's effect at that point plays as it goes.
+   When the game runs it: once a frame while the Leech Man is in action 1, step 12.
+   In: o, the Leech Man. Out: nothing; at the end it is hidden (action 5, step 0) and its record says it has moved to
+   room 0x23.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Leechman_LeaveRoomStep(DrawObjFull *o) {
-    Thing *t = (Thing *)o;
-    LeaveRoomPointView *v = (LeaveRoomPointView *)o;
+    Thing *t = (Thing *)o; /* the same Leech Man, as an enemy record */
+    LeaveRoomPointView *v = (LeaveRoomPointView *)o; /* and seen as its own two fields */
 
     o->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
     t->noFloor = 1; /* it is not put on the floor */
-    o->unk31[1] = 0xFF;
+    o->unk31[1] = 0xFF; /* nothing can hit it (0xFF never counts down) */
     t->enemyFlags |= 0x201; /* partners ignore it (0x200); flag 1 is not known yet */
-    t->unkC37 = 0;
+    t->unkC37 = 0; /* the byte of notes about the attack is cleared */
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
+        /* Piece 0: start the leaving motion (6), and put the Leech Man exactly on the nearest of the room's points. */
         Leechman_PlayMotion(o, 6, 0.0f);
         o->act[3] = Leechman_FindNearestRoomPoint(o, v->point);
         *(Vec3 *)o->pos = *(Vec3 *)v->point;
         break;
     case 1:
+        /* Piece 1: when the motion ends: clear the time spent here, write "moved to room 0x23" into its record and tell
+           the other players' machines (message 0x33), and hide (action 5, step 0). */
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             v->unkD2E = 0;
             EnemySet_RecordRoomChangeAndTell(o, 0x23, 0x33);
             Leechman_StartAction(o, 5, 0);
         }
+        /* At frame 64 of the motion, start the room's effect for that point. */
         if (Motion_PassesFrame(o, 0, 64.0f, 1.0f) != 0) {
             Room_StartPairCurveOnce((s8)o->room, (s8)o->act[3]);
         }
@@ -108,28 +135,40 @@ void Leechman_LeaveRoomStep(DrawObjFull *o) {
     }
 }
 
-/* Action 2, step 1: reaches for its target with one motion, turning toward it; when the motion ends it chooses its
-   next action, and when the target answers the grab it takes the target and goes to action 2, step 2 or 3.
-   File 1 only. */
+/* Action 2, step 1: the Leech Man reaches out to grab its target.
+
+   What the player sees: the Leech Man lunges with a sound, turning towards you. If it gets hold, the grab begins; if it
+   misses, it chooses what to do next.
+   When the game runs it: once a frame while the Leech Man is in action 2, step 1. Nothing happens without a target.
+   In: o, the Leech Man. Out: nothing; on a catch it goes to step 2 or 3 (the two grabs in leechman_grabs_f1.c).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Leechman_GrabAttackStep(DrawObjFull *o) {
-    Thing *t = (Thing *)o;
+    Thing *t = (Thing *)o; /* the same Leech Man, as an enemy record */
 
     if (o->unk24 != 0) {
         switch (o->act[2]) {
         case 0:
             o->act[2]++; /* on to the next piece */
+            /* Piece 0: start the reaching motion (0xE); no answer from a victim yet; contact flag 1 off, so touching
+               someone counts; sound 0x4C. */
             Leechman_PlayMotion(o, 0xE, 0.0f);
             t->grabAnswer = 0;
             o->unkF4[0x21] &= 0xFE;
             Sound_StartFromBank(o, 0x4C, 1);
             break;
         case 1:
+            /* Piece 1: turn towards the target, at most turnSpeed2 a frame. */
             o->unk92 += S16_ClampAbs(t->targetAngle, t->turnSpeed2);
+            /* The motion ended without a catch: contact flag back on, and choose the next action. */
             if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
                 o->unkF4[0x21] |= 1;
                 Leechman_ChooseAction(o);
                 break;
             }
+            /* The victim answered "caught" (1) and can be taken as the target: a sound, then the grab: step 2 when
+               hitWhere is 0, else step 3. */
             if (t->grabAnswer == 1 && Enemy_TakeCandidateTarget(o) != 0) {
                 request_spatial_actor_sound_bank12(o, 0xE, 0);
                 if (t->hitWhere == 0) {
@@ -143,11 +182,24 @@ void Leechman_GrabAttackStep(DrawObjFull *o) {
     }
 }
 
-/* Sets the timers an enemy starts its action and step with: action 1 by step (step 0 from D_006D7020), action 4's
-   even steps below 8 by the difficulty; then picks the motion variant.
-   File 1 only. */
+/* Sets the timers of the step the Leech Man is starting.
+
+   What the player sees: the Leech Man spends a random time in each calm step, so it does not act like clockwork.
+   When the game runs it: every time the Leech Man starts a step.
+   In: t, the Leech Man. Out: nothing; its timer is set, and for the idle turn the side is rolled.
+
+   The waits (60 ticks are one second):
+      action 1, step 0 (standing)             one of the eight values in D_006D7020
+      steps 2, 4 and 7 (turn, wait, lunge)    30 to 89 ticks
+      step 5 (chase)                          120 to 299 ticks
+      step 3 (walk about)                     300 to 599 ticks
+      action 4, even steps (lying)            a wait that depends on the difficulty
+      anything else                           none
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Leechman_SetStepTimers(Thing *t) {
-    Delays8 tbl;
+    Delays8 tbl; /* a copy of the table of standing waits */
 
     t->timer1 = 0;
     switch (t->act[0]) {
@@ -160,13 +212,13 @@ void Leechman_SetStepTimers(Thing *t) {
         case 2:
         case 4:
         case 7:
-            t->timer1 = (random_number(1) % 0x3C + 0x1E) / gFrameStep;
+            t->timer1 = (random_number(1) % 60 + 30) / gFrameStep;
             break;
         case 5:
-            t->timer1 = (random_number(1) % 0xB4 + 0x78) / gFrameStep;
+            t->timer1 = (random_number(1) % 180 + 120) / gFrameStep;
             break;
         case 3:
-            t->timer1 = (random_number(1) % 0x12C + 0x12C) / gFrameStep;
+            t->timer1 = (random_number(1) % 300 + 300) / gFrameStep;
             break;
         }
         break;
@@ -179,19 +231,26 @@ void Leechman_SetStepTimers(Thing *t) {
         }
         break;
     }
-    Leechman_RollTurnSide(&t->actor);
+    Leechman_RollTurnSide(&t->actor); /* for the idle turn (step 2), roll which way */
 }
 
-/* Finds the room's leechman point nearest to the leechman, within 10000 units, copies it to `out` and returns its
-   number; returns -1 for a room that is closed or has no points, or when none is near enough.
-   File 1 only. */
-s8 Leechman_FindNearestRoomPoint(DrawObjFull *o, f32 *out) {
-    f32 dist;
-    f32 nearest = 10000;
-    s32 i;
-    s32 best = -1;
-    f32 *points;
+/* Finds the room's Leech Man point nearest to the Leech Man.
 
+   In: o, the Leech Man; out, where to put the point's three numbers.
+   Out: the point's number, and the point in "out"; or -1 when the room is closed to this Leech Man, has no points, or
+   none is within 10000 units.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+s8 Leechman_FindNearestRoomPoint(DrawObjFull *o, f32 *out) {
+    f32 dist; /* the distance to one point */
+    f32 nearest = 10000; /* the nearest so far */
+    s32 i;
+    s32 best = -1; /* its number */
+    f32 *points; /* the room's points, three numbers each */
+
+    /* Closed rooms have no point for it. (The Leech Man's scene flag is read here as the second byte of another field;
+       the two share that place in memory.) */
     if ((s8)Leechman_IsRoomClosed(*((u8 *)&o->motionSpeed + 1), o->room) != 0) {
         return -1;
     }
@@ -199,6 +258,7 @@ s8 Leechman_FindNearestRoomPoint(DrawObjFull *o, f32 *out) {
     if (points == NULL) {
         return -1;
     }
+    /* Try every point of the room and keep the nearest. */
     for (i = 0; i < gRoomLeechmanPointCounts[o->room]; i++) {
         dist = flvecCalcDistance(o->pos, points + i * 3);
         if (dist < nearest) {
@@ -214,7 +274,8 @@ s8 Leechman_FindNearestRoomPoint(DrawObjFull *o, f32 *out) {
 
 extern s8 gCharacterCount; /* how many players are in the game */
 
-/* match: a macro, not a function: the original writes the search out in each case */
+/* The search for the nearest point to a place, written out where it is used. match: a macro and not a function: the
+   original has the search written out in each case. */
 #define KEEP_NEAREST_POINT(from)                                                                                       \
     for (k = 0; k < gRoomLeechmanPointCounts[at]; k++) { \
         f32 dist = flvecCalcDistance(from, points + k * 3);                                                            \
@@ -225,18 +286,28 @@ extern s8 gCharacterCount; /* how many players are in the game */
         }                                                                                                              \
     }
 
-/* Picks the point of a room where a leechman comes out: nearest to a certain item (modes 0 and 1), to a player (2
-   and 3), or at random; returns its number, or 255 when the room has none.
-   File 1 only. */
+/* Picks the point of a room where a Leech Man comes out.
+
+   What the player sees: the Leech Man turns up near what drew it: an item, or a player.
+   When the game runs it: when a Leech Man is sent into a room.
+   In: room, the room; mode, what to come out near:
+        0, 1    the point nearest to an item of type 0x3200 lying in the room (unowned)
+        2       the point nearest to a player in the room who has status flag 2 (listed as "poisoned")
+        3       the point nearest to any player in the room
+        other   any point, at random
+   Out: the point's number, or 255 when the room has no points or nothing of the kind asked for is there.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 u8 Leechman_PickSpawnPoint(s32 room, s8 mode) {
-    u8 best = 0xFF;
-    f32 bestDist = 10000;
-    f32 *points;
-    s32 at = (u8)room;
+    u8 best = 0xFF; /* the answer: 255 until a point is found */
+    f32 bestDist = 10000; /* the nearest distance so far */
+    f32 *points; /* the room's points */
+    s32 at = (u8)room; /* the room, as a plain number */
     s8 k;
     s32 i;
-    ItemSlot *it;
-    DrawObjFull *p;
+    ItemSlot *it; /* an item */
+    DrawObjFull *p; /* a player */
 
     points = gLeechmanRoomPoints[at];
     if (points == NULL) {
@@ -245,6 +316,7 @@ u8 Leechman_PickSpawnPoint(s32 room, s8 mode) {
     switch (mode) {
     case 0:
     case 1:
+        /* Go through all 256 items in play. */
         for (it = gRoomItems, i = 0; i < 256; i++, it++) {
             if (it->active != 0 && it->owner == 0 && (it->flags & 1) && (u8)it->room == (u8)room &&
                 it->itemId == 0x3200) {

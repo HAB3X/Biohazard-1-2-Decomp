@@ -11,7 +11,8 @@
 
 extern char E02080821_ADXT_GetFmtBps_parameter_error[];
 
-/* Returns the stream's bits per sample, 0 before playback is prepared, or -1 without a handle.
+/* Gives how many bits each sound value has in the packed sound; 0 before the header has been read; -1 with an error
+   report when no player is given.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetFmtBps

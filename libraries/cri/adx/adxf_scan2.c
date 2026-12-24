@@ -32,8 +32,9 @@ struct AdxfHandle {
 
 extern char D_0021BE00[];
 
-/* The file's size in whole sectors; opens the file first when the size is not known yet. -3, after an error report,
-   without a handle, and -5 when the size cannot be found.
+/* Gives an open file's size in whole 2,048-byte blocks. When the size is not known yet, the file is opened first to
+   find it. Out: the size; -3 without a file (reported); -5 when the file cannot be opened or the size is not
+   believable.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_GetFsizeSct
@@ -58,7 +59,7 @@ int ADXF_GetFsizeSct(AdxfHandle *adxf) {
     return sct;
 }
 
-/* The file's size in bytes, as whole sectors.
+/* Gives an open file's size in bytes, as whole blocks times 2,048.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_GetFsizeByte

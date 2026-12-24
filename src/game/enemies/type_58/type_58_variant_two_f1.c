@@ -1,5 +1,8 @@
 /* FILE 1 ONLY | game > enemies > type 58 > type_58_variant_two_f1.c */
-/* GAME.BIN (File 1 only): actor state steps and script helpers from 0x656F60 to 0x6C4DB0. */
+/* Enemy type 58, File 1: variant 2 being destroyed. The top of enemy58_f1.c explains the actions and variants.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -13,10 +16,15 @@
 void spawn_scaled_effect_by_table(f32 scale, f32 *pos, s32 a);
 void Sound_StartFromBank(Thing *t, u8 sound, s32 a);
 
+/* Variant 2 being destroyed: a burst, a flash of light and a sound; then it is gone.
 
-/* Variant two of the 0x6D75D0 actor: on entry spawns its death effect and light, arms the timer of its contact
-   descriptor and sets the event flag; then counts down and returns to state 3.
-   File 1 only. */
+   What the player sees: the object blows apart with a white flash and is not drawn again.
+   When the game runs it: once a frame while a variant 2 object is in action 2.
+   In: t, the object. params[1] is the sound's number (0 for none). Out: nothing.
+   How it differs from Enemy58_BreakWithLight (variant 1): no room models to swap, and its own offset for the burst.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy58_BreakWithLightB(Thing *t) {
     Vec3 pos;
     u8 id;
@@ -25,6 +33,7 @@ void Enemy58_BreakWithLightB(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
+        /* Piece 0: the burst (twice the usual size) and the light, at the object's place plus the offset D_006FE4C8. */
         t->act[2]++; /* on to the next piece */
         t->hp = 0; /* no health left */
         t->visible = 0; /* not drawn */
@@ -32,6 +41,8 @@ void Enemy58_BreakWithLightB(Thing *t) {
         Vec3_Add(&pos.x, &pos.x, t->pos);
         spawn_scaled_effect_by_table(2.0f, &pos.x, 1);
         Light_SpawnWhiteAt(&pos.x);
+        /* With a sound: start it and wait as many frames as the sound table gives (half as many at 30 frames a second).
+           */
         if (t->params[1] > 0) {
             t->parts[33] &= 0xFE;
             Sound_StartFromBank(t, t->params[1], 1);
@@ -42,6 +53,7 @@ void Enemy58_BreakWithLightB(Thing *t) {
         } else {
             t->timer1 = 0;
         }
+        /* Set the object's event flag, unless it is set already, so the room's script knows it is destroyed. */
         id = t->params[9];
         if (id != 0) {
             word = &gEventFlags[id >> 5];
@@ -51,6 +63,7 @@ void Enemy58_BreakWithLightB(Thing *t) {
             }
         }
         break;
+    /* Piece 1: when the wait is over, go to action 3 (destroyed). */
     case 1:
         if (--t->timer1 < 0) {
             t->act[0] = TYPE_58_ACT_RUN_DESTROYED_ACTION;
