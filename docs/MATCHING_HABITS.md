@@ -430,6 +430,35 @@ When forms stop helping, read the compiler's own trace before you try more of th
   scratch copy shows the order the instructions were made in. Five rows that had been "registers only" for days
   matched this way on 2026-12-24 (draw_collection_grid_of_sixteen, func_0055DF80, combine_char_specific_items in
   both games). *MWCC.*
+- **Ask the model which numbers the original had.** A small model of the colouring (liveness, overlaps, copy
+  merging, the scans with 25 registers, the colours), run on the trace's instructions, gives the same register as
+  the compiler for every value. With it you can ask "what if this value had another number": give the values you
+  care about every order, and keep the orders that produce the original's registers. The answer is a list of
+  facts about the original source ("the address is numbered below the value", "this pointer is numbered after
+  the cases' own values"), and each fact names a form: declared earlier or later, a local or the compiler's own
+  temporary, shared in the first optimiser pass or the second. Three rows nobody had closed in four runs matched
+  this way on 2026-12-24 (func_005638A0, start_character_wheel_turn, func_00562A20). *MWCC.*
+- **Level 4 runs the optimiser's sharing pass twice, and that renumbers values.** At `optimization_level 4` the
+  values shared in the first pass that are plain reads of a global (a work pointer) are put back and shared again
+  in the second pass, so they are numbered AFTER every address and value shared in the first. A pointer read at the
+  top of a function and used in several cases then takes a late scratch register (a2) where level 3 gives it v1,
+  and the pointer of each small block is coloured before the block's own addresses. Signs that a level 3 draft
+  wants level 4: the pointer read first is in the wrong register and every test's register follows it; the base
+  pointer and a field's address in one block swap (a0 / a1). A draft can score WORSE at level 4 until its other
+  forms are right, so try level 4 again whenever a "registers only" row is stuck. *MWCC.*
+- **A value shared across a join is the optimiser's; one shared down a straight path may be the back end's.** The
+  back end shares a repeated load only along blocks with one way in; where two paths meet (a case entered by the
+  switch and by falling in from the case above) only the optimiser can know the value is still there. Use this
+  to tell which kind of value the original had: it decides its number. *MWCC.*
+- **The cheaper operand of a float `+` goes first, and a literal is cheaper than a local.** The front end swaps
+  the operands of `+` when the left one costs more (a literal costs 0, a variable or a read 1, an operator the
+  larger of its operands, or one more when they are equal). `(right - *tx) + e->w` with a float local `right`
+  becomes `e->w + (right - *tx)`; with the literal `650.0f` it stays. MWCC loads a whole-number float literal as
+  `li; mtc1; cvt.s.w`, which looks like a converted int local and is not one. *MWCC.*
+- **The dearer operand of `-` is worked out first.** For `a - b` the code generator makes b first when b costs
+  more than a + 2 (a call inside b does it), and loads a constant a after it:
+  `(0x68 - measure(msg[i]) * 9) / 2` in one statement makes the product before it loads 0x68; with the call's
+  result in a local first, 0x68 is loaded first and the two scratch registers swap. *MWCC.*
 
 ## When to stop
 

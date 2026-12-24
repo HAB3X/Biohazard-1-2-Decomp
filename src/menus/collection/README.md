@@ -308,6 +308,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `SetScroll` | A scroll bar's knob (len long) and step for n entries, rows shown (most without scrolling) |
 | `fill_picked_list` | Fills the picked list (kind) and sets its scroll bar |
 | `Records_RunScreenF2` | The records menu: back, or one of the two lists (0x20), picked with 1 and 2 |
+| `func_00562A20` | A records list's controls, by the page it is on (RW->unk6): pages 0 to 2 are the lists (left and right change the page, up and down scroll or move the cursor, ... |
 | `draw_records_menu` | The records menu drawn: its boxes, the picked line lit, title and prompts |
 | `func_00563450` | The records list's last page drawn: its boxes, the title, the two prompts, six lines of the list from the top shown, the picked entry's text and the scroll knob |
 | `func_005638A0` | The record lists drawn: the frame, the tabs with the picked one lit, the scroll bar, the title, the prompts for the page, then the page's lines (the character ... |
@@ -315,7 +316,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `step_main_menu_list` | Runs the main menu's list screen for one frame: the entries slide in one by one, up and down move the cursor, and a button slides them out and picks the next ... |
 | `run_select_step_15F2` | Select step 15: the wheel of the extra entries (eight places, each with a row of opened entries): turns it, moves along the row, and on confirm takes the ... |
 
-Drafts that do not match the game yet: `build_extra_item_lists`, `func_00562A20`.
+Drafts that do not match the game yet: `build_extra_item_lists`.
 
 ### [listscreen_f2.c](listscreen_f2.c)
 
