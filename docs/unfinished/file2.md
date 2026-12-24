@@ -1092,8 +1092,8 @@ Setting up the screen and sending things to be drawn, the in-game scene among th
 | `flPS2DmaInterrupt` | `main` 0018CFF0 | 191 | [draft](../../src/engine/drawing/dmaq.c#L245) | The DMA-end interrupt of the queue's channel: once the packet just sent has finished, sends the next queued entry |
 | `func_00348880` | `submain` 0034BCD0 | 329 | [draft](../../src/engine/drawing/ingame.c#L1542) | Lays the frame's shadow buffer over the picture: draws two grey sprites over the shadow area (one blend each way), then draws the shadow buffer (the texture at gOptionsVramBlock) as a sprite over the ... |
 | `Model_DrawParts` | `submain` 00346970 | 520 | [draft](../../src/engine/drawing/ingame.c#L472) | Draws a model: each shown part with its materials and render state, or queued for sorted drawing (anim's alpha and glow parts), the env-mapped ones with their matrix; extra(obj, part) after each |
-| `Effect_Draw` | `submain` 00345AC0 | 570 | [draft](../../src/engine/drawing/ingame.c#L2157) | Draws an effect: its model part (from its def's model, by frame unless flag 0x4000) with its colour, texture scroll (0x200) and matrix: its own or the one it follows, facing the camera for 0x800 ... |
-| `func_00347D60` | `submain` 0034B190 | 581 | [draft](../../src/engine/drawing/ingame.c#L1773) | Draws the shadow volume of one strip of 13 points (four on the bottom ring, four on the top ring, four side normals, the centre): picks the silhouette from the sides that face the light, drops each ... |
+| `Effect_Draw` | `submain` 00345AC0 | 570 | [draft](../../src/engine/drawing/ingame.c#L2158) | Draws an effect: its model part (from its def's model, by frame unless flag 0x4000) with its colour, texture scroll (0x200) and matrix: its own or the one it follows, facing the camera for 0x800 ... |
+| `func_00347D60` | `submain` 0034B190 | 581 | [draft](../../src/engine/drawing/ingame.c#L1774) | Draws the shadow volume of one strip of 13 points (four on the bottom ring, four on the top ring, four side normals, the centre): picks the silhouette from the sides that face the light, drops each ... |
 
 ## Engine: files and disc
 
@@ -1156,9 +1156,9 @@ The Collection menu, its list screens and unlock flags.
 | `func_0054C2F0` | `demo` 0054C2F0 | 167 | [draft](../../src/menus/collection/listscreen_f2.c#L1401) | Sorts the unlocked items of D\_00564FC0 into the seven groups (by D\_00567F00's group), keeping sel's item picked |
 | `build_extra_item_lists` | `demo` 00552340 | 187 | [draft](../../src/menus/collection/lists_f2.c#L501) | Fills each file's second item list: for files 1 to 11 the opened ones of its own twenty messages (from id 0xA0), then for files 1 to 5 every opened message of the first 160 that the file's table ... |
 | `func_0055DF80` | `demo` 0055DF80 | 227 | [draft](../../src/menus/collection/lists_f2.c#L3621) | The sound screen: its boxes (the picked line's lit), the two volume bars (lit up to each volume), the last two boxes, then the lines (mono or stereo, as sound says) |
-| `func_00563450` | `demo` 00563450 | 273 | [draft](../../src/menus/collection/lists_f2.c#L5700) | The records list's last page drawn: its boxes, the title, the two prompts, six lines of the list from the top shown, the picked entry's text and the scroll knob |
+| `func_00563450` | `demo` 00563450 | 273 | [draft](../../src/menus/collection/lists_f2.c#L5701) | The records list's last page drawn: its boxes, the title, the two prompts, six lines of the list from the top shown, the picked entry's text and the scroll knob |
 | `func_00562A20` | `demo` 00562A20 | 373 | [draft](../../src/menus/collection/lists_f2.c#L5468) | A records list's controls, by the page it is on (RW->unk6): pages 0 to 2 are the lists (left and right change the page, up and down scroll or move the cursor, the confirm button opens the picked ... |
-| `func_005638A0` | `demo` 005638A0 | 679 | [draft](../../src/menus/collection/lists_f2.c#L5809) | The record lists drawn: the frame, the tabs with the picked one lit, the scroll bar, the title, the prompts for the page, then the page's lines (the character list as pictures, the other pages as ... |
+| `func_005638A0` | `demo` 005638A0 | 679 | [draft](../../src/menus/collection/lists_f2.c#L5810) | The record lists drawn: the frame, the tabs with the picked one lit, the scroll bar, the title, the prompts for the page, then the page's lines (the character list as pictures, the other pages as ... |
 
 ## Menus: in game
 

@@ -1758,7 +1758,8 @@ s32 draw_drop_shadow(DrawObjFull *o) {
 #ifdef NON_MATCHING /* First draft (ng-rest, from m2c): 575 of 581 instructions, 83 aligned differences
    at optimisation level 4 (129 at 3). Left: the cull flag D_0023BCD8 is read again after its store in the original;
    the far value and the screen tests (`>= 0x10000` through $at) sit in other registers. D_0035D150 holds the
-   24 points in view space here. 2026-12-24 (nm-4): the screen tests as `> 0xFFFF`: 77 in both games. */
+   24 points in view space here. 2026-12-24 (nm-4): the screen tests as `> 0xFFFF`: 77 in both games; v declared
+   before far (a pair swap): 42; all four screen tests as `> 0xFFFF`: 36. */
 #include "shadow_volume.h"
 
 #pragma push
@@ -1773,11 +1774,11 @@ s32 draw_drop_shadow(DrawObjFull *o) {
 s32 func_00347D60(ShadowPoint *p) {
     s32 i;
     s32 bits;
-    s32 far;
+    s32 v[4][4];
     u32 n;
     s8 *list;
     s8 *caps;
-    s32 v[4][4];
+    s32 far;
     s8 k;
     u8 back;
 
@@ -1836,10 +1837,10 @@ s32 func_00347D60(ShadowPoint *p) {
         if (D_0035CFD0[i][1] < 0 || D_0035CFD0[i][1] > 0xFFFF) {
             return 0;
         }
-        if (D_0035CCD0[i][0] < 0 || D_0035CCD0[i][0] >= 0x10000) {
+        if (D_0035CCD0[i][0] < 0 || D_0035CCD0[i][0] > 0xFFFF) {
             return 0;
         }
-        if (D_0035CCD0[i][1] < 0 || D_0035CCD0[i][1] >= 0x10000) {
+        if (D_0035CCD0[i][1] < 0 || D_0035CCD0[i][1] > 0xFFFF) {
             return 0;
         }
     }
@@ -2155,10 +2156,11 @@ void Effect_Draw(void *e0);
    camera for 0x800 (upright for 0x1000), in the room's space for 0x4000.
    Both games. */
 void Effect_Draw(void *e0) {
+    f32 v[4];
     Mat44 m;
     Mat44 m2;
     EffDraw *e = e0;
-    EffDef *def;
+    f32 p[3];
     RoomPart *pt;
     s16 k;
     s32 i;
@@ -2168,11 +2170,11 @@ void Effect_Draw(void *e0) {
     u16 b;
     Mat44 m3;
     EffMat mat;
-    f32 v[4];
+    f32 zero;
     f32 cam[3];
     f32 w[3];
     f32 d[3];
-    f32 p[3];
+    EffDef *def;
 
     Lights_SetMode(1);
     reset_texture_matrix();
@@ -2182,12 +2184,14 @@ void Effect_Draw(void *e0) {
     flSetRenderState(0x5F, 5);
     flSetRenderState(0x60, (u32)NULL);
     if (e->flags & 0x200) {
-        flmatMakeTrans(&m3, e->uv[0] + e->uvOfs[0], e->uv[1] + e->uvOfs[1], 0.0f);
-        flmatSetXYZ33(&m3, 0.0f, 0.0f, e->uvRot);
+        zero = 0.0f;
+        flmatMakeTrans(&m3, e->uv[0] + e->uvOfs[0], e->uv[1] + e->uvOfs[1], zero);
+        flmatSetXYZ33(&m3, zero, zero, e->uvRot);
         flmatScaleFactor33(&m3, e->uvScale[0], e->uvScale[1], 1.0f);
     } else {
-        flmatMakeTrans(&m3, 0.0f, 0.0f, 0.0f);
-        flmatSetXYZ33(&m3, 0.0f, 0.0f, 0.0f);
+        zero = 0.0f;
+        flmatMakeTrans(&m3, zero, zero, zero);
+        flmatSetXYZ33(&m3, zero, zero, zero);
     }
     flSetRenderState(0x19, (u32)&m3);
     if (e->flags & 0x400) {
@@ -2240,7 +2244,7 @@ void Effect_Draw(void *e0) {
             if (e->flags & 0x1000) {
                 flmatGetTrans(p, e->mtx);
                 flmatCopy(&m2, e->mtx);
-                flmatSetTrans(&m2, 0.0f, 0.0f, 0.0f);
+                flmatSetTrans(&m2, zero, zero, zero);
             } else {
                 if (e->mtx != NULL) {
                     flmatGetTrans(p, e->mtx);
@@ -2257,7 +2261,7 @@ void Effect_Draw(void *e0) {
         } else if (e->mtx != NULL) {
             flmatCopy(&m2, e->mtx);
             flmatGetTrans(p, &m2);
-            flmatSetTrans(&m2, 0.0f, 0.0f, 0.0f);
+            flmatSetTrans(&m2, zero, zero, zero);
         } else {
             flmatInit(&m2);
         }
@@ -2274,9 +2278,9 @@ void Effect_Draw(void *e0) {
             d[0] = gCameraPos[0] - v[0];
             d[2] = gCameraPos[2] - v[2];
             flvecApplyMat33(w, d, (f32 *)&m3);
-            d[2] = 0.0f;
-            d[1] = 0.0f;
-            d[0] = 0.0f;
+            d[2] = zero;
+            d[1] = zero;
+            d[0] = zero;
             a = get_yaw_between_points(d, w);
             flmatInit(&m3);
             flmatRotY33(&m3, flConvertStoR(a));
