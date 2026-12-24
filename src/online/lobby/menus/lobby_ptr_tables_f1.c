@@ -1386,9 +1386,9 @@ u32 D_005ED630[4] = {
    CallBack_Event_Login's switch table, which its C now makes.) */
 u8 D_005F2A38[8] = "END";
 
-u32 D_005F2E00[8] = {
-    0x005558BCU, 0x005558D4U, 0x005558F4U, 0x00555914U, 0x0055592CU, 0x00555948U, 0x2A2A2A2AU, 0x00002A2AU,
-};
+/* The id cnlbse.c gives the fourth login user. (The six words before it are palette_ng_sub's switch table, which
+   its C now makes.) */
+char D_005F2E18[8] = "******";
 
 u32 D_005F5240[8] = {
     0x50824F82U, 0x52825182U, 0x54825382U, 0x56825582U, 0x58825782U, 0x00000000U, 0x00000000U, 0x00000000U,

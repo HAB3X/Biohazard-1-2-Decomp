@@ -456,7 +456,8 @@ void draw_sorted_part(DrawCb *cb);
 void draw_sorted_skinned_part(DrawCb *cb);
 
 #ifdef NON_MATCHING   /* register allocation; logic follows the asm (172 aligned differences at level 4, 133 after a
-   declaration climb; big-noc) */
+   declaration climb; big-noc). 2026-12-24 (nm-4): 133 -> 124 with the part-range tests written `lo <= i && i < hi`
+   (`i >= lo` puts the compare in a register; the original branches on $at as this form does) */
 #include "ingame_decls.h"
 #pragma push
 /* match: level 4 is this draft's closest (172 aligned differences before the climb; 195 at the file's level 3) */
@@ -493,7 +494,7 @@ void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void
         if (part->group == -1 || part->group == 0 || shown[i] == 0) {
             continue;
         }
-        if (anim != NULL && i >= anim->alpha && i < anim->alpha + anim->nalpha) {
+        if (anim != NULL && anim->alpha <= i && i < anim->alpha + anim->nalpha) {
             if (D_0023BCC8 >= 0x100) {
                 continue;
             }
@@ -509,7 +510,7 @@ void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void
             SORTED.m.m[3][1] = pos[1];
             SORTED.m.m[3][2] = pos[2];
             pos[3] = 1.0f;
-            if (i >= anim->env && i < anim->env + anim->nenv) {
+            if (anim->env <= i && i < anim->env + anim->nenv) {
                 SORTED.env = 1;
                 get_env_map_offsets(o->pos, &o->unk90, ((FlBone **)model->blocks)[3]->local[0], &SORTED.envU,
                               &SORTED.envV);
@@ -523,7 +524,7 @@ void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void
             D_0023BCC8++;
             continue;
         }
-        if (anim != NULL && i >= anim->glow && i < anim->glow + anim->nglow) {
+        if (anim != NULL && anim->glow <= i && i < anim->glow + anim->nglow) {
             if (D_0023BCC8 >= 0x100) {
                 continue;
             }
@@ -538,7 +539,7 @@ void Model_DrawParts(void *obj, u8 *shown, MotionEntry *anim, void (*extra)(void
             pos[2] += b->world[3][2];
             pos[3] = 1.0f;
             SORTED.glow = D_0023BCC0;
-            if (i >= anim->env && i < anim->env + anim->nenv) {
+            if (anim->env <= i && i < anim->env + anim->nenv) {
                 SORTED.env = 1;
                 get_env_map_offsets(o->pos, &o->unk90, ((FlBone **)model->blocks)[3]->local[0], &SORTED.envU,
                               &SORTED.envV);
@@ -1753,7 +1754,7 @@ s32 draw_drop_shadow(DrawObjFull *o) {
 #ifdef NON_MATCHING /* First draft (ng-rest, from m2c): 575 of 581 instructions, 83 aligned differences
    at optimisation level 4 (129 at 3). Left: the cull flag D_0023BCD8 is read again after its store in the original;
    the far value and the screen tests (`>= 0x10000` through $at) sit in other registers. D_0035D150 holds the
-   24 points in view space here. */
+   24 points in view space here. 2026-12-24 (nm-4): the screen tests as `> 0xFFFF`: 77 in both games. */
 #include "shadow_volume.h"
 
 #pragma push
@@ -1825,10 +1826,10 @@ s32 func_00347D60(ShadowPoint *p) {
     for (i = 0; i < n; i++) {
         sceVu0RotTransPers(D_0035CFD0[i], (f32 (*)[4])D_0023BD00, ((f32 (*)[4])D_0035D150)[i], 1);
         sceVu0RotTransPers(D_0035CCD0[i], (f32 (*)[4])D_0023BD00, D_0035CE50[i], 1);
-        if (D_0035CFD0[i][0] < 0 || D_0035CFD0[i][0] >= 0x10000) {
+        if (D_0035CFD0[i][0] < 0 || D_0035CFD0[i][0] > 0xFFFF) {
             return 0;
         }
-        if (D_0035CFD0[i][1] < 0 || D_0035CFD0[i][1] >= 0x10000) {
+        if (D_0035CFD0[i][1] < 0 || D_0035CFD0[i][1] > 0xFFFF) {
             return 0;
         }
         if (D_0035CCD0[i][0] < 0 || D_0035CCD0[i][0] >= 0x10000) {

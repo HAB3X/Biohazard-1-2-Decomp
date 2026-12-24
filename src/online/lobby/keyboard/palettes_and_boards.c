@@ -41,17 +41,11 @@ static s8 sk_zen_han_check(u8 board) {
     return -1;
 }
 
-/* 22 aligned differences in File 1, 3 in File 2 (77 and 97 before; nm-3, 24 Dec). File 2's 3: the innermost test
-   (the original branches away on a barred d and falls into d's store; written that way, `if (!(barred & d)) {...}
-   return 1;`, the early return and four delay slots change: 16). File 1: registers of the case values (the original
-   has a t3, b t0, c t2, d a3, the mask t1). What moved it: a K&R definition with pal a u8, as palette_ng_sub2 is
-   written (File 2 sets pal to 10 with daddiu, the sign of a byte variable); each case's assignments in the order the
-   original makes them (katakana's d = b first, hiragana's a last, the default's b = d = a = c); the barred tests
-   nested, each leaf storing and returning on its own (the original's store blocks sit after the tests in reverse
-   order); the default value set at the default label, which FREE and PHRASES jump to (the original's range-check
-   delay slot is the default's first instruction); File 2's own cases (c set before the switch; its letters palette
-   opens on another set). Declaration orders: all 120 scored in both games (File 1 alone is 22 with d, a, c, b too). */
-#ifdef NON_MATCHING
+/* match: a K&R definition with pal a u8, as palette_ng_sub2 is written (File 2 sets pal to 10 with daddiu, the sign
+   of a byte variable); each case's assignments in the order the original makes them; the barred tests nested, each
+   leaf storing and returning on its own; the default value set at the default label, which FREE and PHRASES jump to;
+   File 2's own cases. The last barred test jumps to one `return 1` after the stores (the original branches straight
+   to the epilogue on a barred d and falls into d's store); the locals in the order b, d, a, c (nm-3 and nm-3b). */
 /* Switches to palette pal (KBD_MODE_*) if the input mode allows one of its boards: the palette's own, then those
    tied to it (pal | 8, pal + 5, pal + 13 or the digit board); *palette gets pal and *board that board, and 0 comes
    back. 0 at once when pal is already shown; 1 when no board is allowed. The free-key and phrase palettes also need
@@ -64,8 +58,8 @@ u8 *board; {
     u8 dummy;
     u8 b;
     u8 d;
-    u8 c;
     u8 a;
+    u8 c;
 
     if (palette == 0) {
         palette = &dummy;
@@ -134,7 +128,7 @@ u8 *board; {
             if (lpSKey->barredBoards & (1 << b)) {
                 if (lpSKey->barredBoards & (1 << c)) {
                     if (lpSKey->barredBoards & (1 << d)) {
-                        return 1;
+                        goto barred;
                     }
                     *palette = pal;
                     *board = d;
@@ -155,8 +149,9 @@ u8 *board; {
     *palette = pal;
     *board = pal;
     return 0;
+barred:
+    return 1;
 }
-#endif
 
 /* match: an old-style definition, as Capcom's callers pass it different kinds of value. */
 /* A palette key's switch: for a palette (KBD_MODE_*, 0 to 5) it makes the switch through palette_ng_sub, writing

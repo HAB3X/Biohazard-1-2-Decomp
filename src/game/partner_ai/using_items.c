@@ -188,7 +188,8 @@ void combine_preferred_pairs_and_stacks(DrawObjFull *obj) {
    Both games. */
 #ifdef NON_MATCHING   /* not matching yet: registers and loop layout. 2026-12-24 (nm-4): a declaration climb on both
                          games' sum: File 1 161 -> 131 aligned, File 2 238 -> 181 (File 1 alone reaches 77 with
-                         y, a, b, ids, j, i, x, ok, id, but File 2 then 254; File 2 has 35 more instructions) */
+                         y, a, b, ids, j, i, x, ok, id, but File 2 then 254; File 2 has 35 more instructions); the
+                         extra-slot loops as `i <= 8`: 127 and 177 */
 void combine_char_specific_items(DrawObjFull *obj) {
     u8 b = 0;
     ItemIds6 ids;
@@ -276,14 +277,14 @@ void combine_char_specific_items(DrawObjFull *obj) {
         }
     }
     if (obj->character == CHARACTER_CINDY && obj->extraItems[0x1C] == 0) {
-        for (i = 0; i < 9; i++) {
+        for (i = 0; i <= 8; i++) {
             x = obj->extraItems[i + 1];
             if (x != 0 && gRoomItems[x].itemId == 0x12C) {
                 a = x;
                 break;
             }
         }
-        for (i = 0; i < 9; i++) {
+        for (i = 0; i <= 8; i++) {
             x = obj->extraItems[i + 0x13];
             if (x != 0 && gRoomItems[x].itemId == 0x12E) {
                 b = x;

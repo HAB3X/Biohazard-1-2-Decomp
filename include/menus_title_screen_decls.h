@@ -89,7 +89,7 @@ extern s16 D_005583F0[5][3];    /* the profile lines: x, y, font size */
 extern char *D_00558410[];      /* debug: file names */
 extern UiDef D_00558494;        /* an empty file */
 extern UiDef D_005584A8[];      /* the select screen's pictures */
-extern s32 D_00558B28;
+extern UiDef D_00558B28[];     /* the character selection pictures after D_005589C0's (select_layout_f1.c) */
 extern s16 gCharWheelPlaces[][2];     /* the character wheel's places */
 extern s16 D_005594F2[][2];   /* gCharWheelPlaces[][1] through its own symbol */
 extern s16 D_00559520[2][5];    /* the costume arrows' places */

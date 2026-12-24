@@ -1252,7 +1252,7 @@ extern u32 D_005EBE50[];
 extern u32 D_005EC000[];
 extern u32 gNetSettingsMsgLines[];
 extern u32 D_005ECA20[];
-extern u32 D_005F16E0[];
+extern char D_005F2E18[];
 extern u32 D_005F19D0[];
 extern u32 D_005F2B30[];
 extern u32 D_005F4040[];

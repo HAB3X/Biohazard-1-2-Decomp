@@ -1,6 +1,6 @@
 # What is left to do
 
-**1,509 functions are unfinished: 414 in File 1 and 1,095 in File 2.** 363 of them have C to start from: a draft, or the other game's version. A function both games use counts once for each.
+**1,494 functions are unfinished: 406 in File 1 and 1,088 in File 2.** 348 of them have C to start from: a draft, or the other game's version. A function both games use counts once for each.
 
 **The game's own code is open to everyone.** Pick anything below, open an issue that names it so that nobody does it
 twice, and follow [Decompiling a function](DECOMPILING.md).
@@ -17,9 +17,9 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Program | Left in File 1 | Left in File 2 |
 |---|---|---|
 | GAME.BIN (`game`) | 361 of 4,558 | 1,034 of 5,253 |
-| the main executable (`main`) | 23 of 5,171 | 24 of 5,264 |
-| NETWK.BIN (`netwk`) | 11 of 2,385 | 12 of 2,395 |
-| DEMO.BIN (`demo`) | 5 of 171 | 9 of 311 |
+| the main executable (`main`) | 18 of 5,171 | 19 of 5,264 |
+| NETWK.BIN (`netwk`) | 9 of 2,385 | 10 of 2,395 |
+| DEMO.BIN (`demo`) | 4 of 171 | 9 of 311 |
 | SINGLE.BIN (`single`) | 2 of 328 | 2 of 347 |
 | SUBMAIN.BIN (`submain`) | 8 of 189 | 8 of 190 |
 | NETAQ.BIN (`netaq`) | 0 of 67 | 1 of 71 |
@@ -58,25 +58,25 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Menus: collection | [2](unfinished/file1.md#menus-collection) | [7](unfinished/file2.md#menus-collection) | 9 | 273 | 33% |
 | Menus: in game | 0 | [4](unfinished/file2.md#menus-in-game) | 0 | 5 | 0% |
 | Menus: inventory map and files | [29](unfinished/file1.md#menus-inventory-map-and-files) | [49](unfinished/file2.md#menus-inventory-map-and-files) | 25 | 219 | 34% |
-| Menus: title screen | [3](unfinished/file1.md#menus-title-screen) | [2](unfinished/file2.md#menus-title-screen) | 5 | 185 | 49% |
+| Menus: title screen | [2](unfinished/file1.md#menus-title-screen) | [2](unfinished/file2.md#menus-title-screen) | 4 | 186 | 49% |
 | Online: connection | [1](unfinished/file1.md#online-connection) | [1](unfinished/file2.md#online-connection) | 1 | 311 | 95% |
 | Online: disc check | 0 | [1](unfinished/file2.md#online-disc-check) | 1 | 8 | 0% |
 | Online: game session | 0 | [1](unfinished/file2.md#online-game-session) | 1 | 81 | 46% |
 | Online: game session, keeping players in step | [2](unfinished/file1.md#online-game-session-keeping-players-in-step) | [12](unfinished/file2.md#online-game-session-keeping-players-in-step) | 2 | 53 | 28% |
 | Online: lobby, chat | [1](unfinished/file1.md#online-lobby-chat) | [1](unfinished/file2.md#online-lobby-chat) | 2 | 24 | 54% |
 | Online: lobby, friends and mail | 0 | [1](unfinished/file2.md#online-lobby-friends-and-mail) | 1 | 159 | 31% |
-| Online: lobby, keyboard | [2](unfinished/file1.md#online-lobby-keyboard) | [2](unfinished/file2.md#online-lobby-keyboard) | 4 | 119 | 96% |
+| Online: lobby, keyboard | [1](unfinished/file1.md#online-lobby-keyboard) | [1](unfinished/file2.md#online-lobby-keyboard) | 2 | 120 | 96% |
 | Online: lobby, menus | [2](unfinished/file1.md#online-lobby-menus) | [1](unfinished/file2.md#online-lobby-menus) | 3 | 444 | 46% |
 | Online: lobby, rooms and floors | [1](unfinished/file1.md#online-lobby-rooms-and-floors) | [2](unfinished/file2.md#online-lobby-rooms-and-floors) | 3 | 315 | 23% |
 | Online: lobby, web pages | [1](unfinished/file1.md#online-lobby-web-pages) | [1](unfinished/file2.md#online-lobby-web-pages) | 2 | 609 | 94% |
 | Online: secure web | [1](unfinished/file1.md#online-secure-web) | [1](unfinished/file2.md#online-secure-web) | 2 | 31 | 65% |
 
-Another 38 are in library code by Sony, CRI and others, at the end of each game's page: [File 1](unfinished/file1.md), [File 2](unfinished/file2.md). They matter less. Nobody needs them
+Another 26 are in library code by Sony, CRI and others, at the end of each game's page: [File 1](unfinished/file1.md), [File 2](unfinished/file2.md). They matter less. Nobody needs them
 to understand the game.
 
 A shared function that both games build counts once under *Finished C*.
 
-Over the whole game: 6,191 of the games' own 12,191 finished functions are readable (50.8%).
+Over the whole game: 6,192 of the games' own 12,193 finished functions are readable (50.8%).
 
 To search this list on your own computer, without a disc: `python3 -I tools/todo.py enemies`.
 

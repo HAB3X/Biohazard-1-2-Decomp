@@ -20,7 +20,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | [imed.c](imed.c) | Both games | `clear_prevwd`, `add_prevwd`, `raw_newwd`, `apiask_19_Henkan`, `apiask_20_PrevKouho` and 11 more |
 | [imed_2.c](imed_2.c) | Both games | `nwin_length`, `init_roman` |
 | [imee.c](imee.c) | Both games | `into_editing` |
-| [imef.c](imef.c) | Both games | `FAskRom_Close`, `to_zenkaku_spec`, `ext_jis`, `can_daku`, `can_handaku` and 5 more |
+| [imef.c](imef.c) | Both games | `FAskRom_Close`, `to_zenkaku_spec`, `ext_jis`, `can_daku`, `can_handaku` and 6 more |
 | [imeg.c](imeg.c) | Both games | `dic_close` |
 | [imeh.c](imeh.c) | Both games | `exist_synref`, `next_wd`, `main_getsyn`, `get1wd`, `getallwd` and 4 more |
 | [imeh_2.c](imeh_2.c) | Both games | `dic_getsyn`, `dic_get1wd`, `dic_getallwd`, `dic_learn`, `clear_rtime` |
