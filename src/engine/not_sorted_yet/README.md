@@ -46,9 +46,8 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `CountShots` | The player's shots over the sixteen stages |
 | `get_count_per_shot` | The player's unk920 count per shot, at most 100 |
 | `Score_GetTimeFactorF2` | The factor of the time played (frames) for mode and k, File 2's way: k picks a row of band times (rows 12-14, 0x18 bytes each, instead for k 2, 3 and 5 after ... |
+| `func_003512D0` | Goes through every unlock list's entries (D_0035DA40: a mode word, then a condition per word: kind, a, b in its bytes; kind 0xFF ends) and sets the save's ... |
 | `unlock_collection_entry` | Unlocks the collection entry func_7D4ED0 names (kind and number): sets its got bit and, if new, its fresh bit, then the flags that kind 1 (items, with unlock ... |
-
-Drafts that do not match the game yet: `func_003512D0`.
 
 ### [helpers_stubs_f2.c](helpers_stubs_f2.c)
 

@@ -13950,7 +13950,7 @@ submain	00350CE0	53	Stats_GetItemsFoundPercent	C
 submain	00350DC0	141	Score_GetTimeFactorF2	C	
 submain	00351000	151	Records_CopyLogF2	C	107C70 351260
 submain	00351260	26	does_object_match_char_id	C	
-submain	003512D0	545	func_003512D0	left	
+submain	003512D0	545	func_003512D0	C	
 submain	00351B60	228	unlock_collection_entry	C	
 submain	00351EF0	5	SuspendedGame_Clear	C	107C70
 submain	00351F10	549	capture_game_state	C	107C70 107AB8
