@@ -53,7 +53,7 @@ static inline s32 IsBitSet(u32 word, s32 bit) {
 }
 
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
-void prepare_actor_61c3e0_goal_distance_scale_and_pitch_blended_action_candidate(DrawObjFull *o, void *goal);
+void Licker_StartReach(DrawObjFull *o, void *goal);
 void Licker_PickIdleStep(DrawObjFull *o, s32 a);
 void Licker_ChangeAction(DrawObjFull *t, s32 a, s32 b);
 
@@ -79,7 +79,7 @@ void Licker_ReachForGoalStep(DrawObjFull *o) {
     case 0:
         o->act[2]++; /* on to the next piece */
         t->pickup = o->act[3];
-        prepare_actor_61c3e0_goal_distance_scale_and_pitch_blended_action_candidate(
+        Licker_StartReach(
             o, D_006DBCB0 + (t->pickup - 0x85) * 0xC);
         break;
     case 1:

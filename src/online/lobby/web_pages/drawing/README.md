@@ -153,23 +153,23 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `BsDrawTriangle` | Draws a flat triangle in color, untextured |
-| `run_browser_draw_callbacks` | Sets the render state the browser draws with and runs each of its gDrawCallbackCount draw callbacks |
-| `Draw_RectClipped` | Draws a filled rectangle in color from its top left to its bottom right corner, each corner first clamped to the 640 x 448 screen |
-| `Draw_TriClipped` | Draws a filled triangle in color through the three points, unless it is off the screen: nothing is drawn when the third point is left of or above the screen, ... |
-| `Page_DrawMark` | Draws one small mark from the browser's first texture at (x, y): the pointer (PAGE_WIDGET_POINTER, or _POINTER_ACTIVE over something it can act on; both 3 ... |
-| `Page_DrawWidget` | Draws a browser widget of the given kind (enum PageWidget) at (x, y), w by h, from the browser's textures, tinted by color (0: untinted): the status bar, a ... |
-| `Page_DrawImage` | Draws page texture id whole at x, y, w by h |
-| `drawDialogMenu` | Draws the dialog frame: four 32 pixel corners and the stretched edges and middle between them |
-| `Draw_VLineClipped` | Clips the rectangle to the screen and, unless it is off it, draws it one pixel wider and taller: a vertical line |
-| `Draw_HLineClipped` | Clips the rectangle from (x0, y0) to (x1, y1) to the screen (chopLine) and, unless it is off the screen, draws it in color one pixel taller |
-| `Page_DrawFrame` | Draws a frame thickness pixels thick in color around the rectangle from (x0, y0) to (x1, y1), clipped to the page view: the corners are kept inside the page's ... |
-| `Page_DrawThinFrame` | Draws a one-pixel frame in color around the rectangle from (x0, y0) to (x1, y1), its corners kept inside the page's margins |
-| `chopLine` | Clips the rectangle with corners (\*x0, \*y0) and (\*x1, \*y1) to the 640 x 448 screen in place and returns 1, or returns 0 when it lies wholly off the screen (its ... |
-| `drawScreenFilter` | Darkens the whole screen with a half-transparent black rectangle |
+| `BsDrawTriangle` | Draws a flat triangle of one colour (no picture) through three points |
+| `run_browser_draw_callbacks` | Draws the browser each frame: sets the drawing settings it uses (see-through blending on, no depth), runs each of its gDrawCallbackCount drawing functions in ... |
+| `Draw_RectClipped` | Draws a filled rectangle of one colour from its top left to its bottom right corner, each corner first kept on the 640 by 448 screen |
+| `Draw_TriClipped` | Draws a filled triangle of one colour through three points, unless it is off the screen: nothing is drawn when the third point is left of or above the screen, ... |
+| `Page_DrawMark` | Draws one small mark from the browser's first picture at (x, y): the pointer (its active look when over something it can act on; both 3 pixels up and left of ... |
+| `Page_DrawWidget` | Draws one piece of the browser's look at (x, y), w wide and h high, cut from the browser's pictures and tinted by color (0: no tint): the status bar, a text ... |
+| `Page_DrawImage` | Draws a loaded page picture whole at (x, y), stretched to w by h |
+| `drawDialogMenu` | Draws a dialog box's frame: four 32-pixel corners, with the edges and the middle stretched between them |
+| `Draw_VLineClipped` | Draws a vertical line one pixel wide: keeps the rectangle on the screen (chopLine) and, unless it is off it, draws it one pixel wider and taller |
+| `Draw_HLineClipped` | Draws a horizontal line one pixel high: keeps the rectangle from (x0, y0) to (x1, y1) on the screen (chopLine) and, unless it is off it, draws it one pixel ... |
+| `Page_DrawFrame` | Draws a frame, thickness pixels thick, around a rectangle, kept inside the page view (the page's margins and its 584 by 380 view); nothing is drawn when the ... |
+| `Page_DrawThinFrame` | Draws a one-pixel frame around a rectangle, its corners kept inside the page's margins |
+| `chopLine` | Keeps a rectangle (its corners at \*x0, \*y0 and \*x1, \*y1) on the 640 by 448 screen, moving its edges in place |
+| `drawScreenFilter` | Darkens the whole screen with a half see-through black rectangle, to dim the page behind a dialog (draw_page_frame_and_fade calls it) |
 | `Page_DrawObjBack` | Draws a page object's background, before the objects themselves (DlgPage_Draw calls it for each object, last to first), when it lies on the page view: a ... |
-| `Page_DrawObj` | Draws one page object if it lies on the page view (text may start up to 40 pixels above it) and sets its visible byte to say so |
-| `Page_DrawDropList` | Draws the open drop-down list of the select object at listObjIdx: it places the scroll thumb from listTop (clamping both at the ends), draws the box above or ... |
+| `Page_DrawObj` | Draws one page object when it lies on the page view (text may start up to 40 pixels above it), and notes whether it was drawn (visible) |
+| `Page_DrawDropList` | Draws an open drop-down list (the select object at listObjIdx) while the player picks from it |
 
 ### [text_colours.c](text_colours.c)
 

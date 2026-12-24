@@ -53,7 +53,7 @@ void Quat_FromDirections(f32 *a, f32 *b, f32 *out);
 void Char_StartMotionOnTrack(f32 start, DrawObjFull *o, s32 motion, s32 track, s32 d);
 void Actor_BlendTracks(DrawObjFull *o, u16 a, f32 w0, f32 w1);
 /* match: empty parameter list lets callers pass DrawObjFull * or Thing * while definition takes LickerLeapView *. */
-void prepare_actor_61c3e0_goal_distance_scale_and_pitch_blended_action_candidate();
+void Licker_StartReach();
 void Licker_StepOntoWallAhead(LickerLeapView *t);
 
 #endif

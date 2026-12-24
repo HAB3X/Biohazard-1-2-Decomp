@@ -79,7 +79,7 @@ s32 Crow_TakeHit(Thing *t) {
         Crow_StartHurt(t, t->hitStrength);
     }
     if (killed == 1) {
-        Enemy_StartReactionTimerAtStep(t, gEnemySets[t->set].staysDead == 1);
+        Enemy_StartReactionTimerAtStep(t, gEnemySets[t->set].respawn == 1);
         gEnemySets[t->set].dead = 1;
     }
     return 1;

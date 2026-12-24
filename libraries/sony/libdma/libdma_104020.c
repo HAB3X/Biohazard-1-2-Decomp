@@ -29,6 +29,7 @@ S4020* sceDmaGetEnv(S4020* d) {
 int sceDmaPutStallAddr(int a0) {
     int tmp0;
 
+    /* 268492896 is 0x1000E060, the DMA controller's stall address: keep the old one, write the new one. */
     tmp0 = *(int*)(char*)268492896;
     *(int*)((char*)268492896) = a0;
     return tmp0;

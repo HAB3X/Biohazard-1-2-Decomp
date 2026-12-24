@@ -61,9 +61,9 @@ extern EnemySet gEnemySets[];
 extern u8 gEnemySetTimer[];
 extern u8 gEnemyMessageLengths[];
 extern s32 gSharedHitShapes[];
-extern EnemyHitDef gHitDefsMain[];
-extern EnemyHitDef gHitDefsSecond[];
-extern EnemyHitDef gHitDefsThird[];
+extern EnemyHitDef gSoundDefsMain[];
+extern EnemyHitDef gSoundDefsSecond[];
+extern EnemyHitDef gSoundDefsThird[];
 extern DrawObjFull gPlayers[];
 extern Npc gNpcPool[];
 

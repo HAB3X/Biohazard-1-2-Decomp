@@ -1,5 +1,9 @@
 /* FILE 1 ONLY | game > sound > sound_f1.c */
-/* Sound. */
+/* File 1's sound lists for the giant moth, the dog, the licker and others (how to read them: the top of sound.c),
+   a scenario's repeating sound, and a task that lowers a part of the room.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -52,9 +56,21 @@ typedef struct {
 } ClipView;
 
 
-/* Finds the NPC whose model matches this effect's slot, then replays sound 5 on it every 120 frames until the NPC
-   leaves or reaches state 7 or 4.
-   File 1 only. */
+/* A sound task of the scenario "Outbreak" (its first in scenario_callbacks_f1.c): finds the computer-run person
+   whose model is the one this task names and has that person make sound 5 every two seconds.
+
+   What the player hears: the person repeats the same sound every 120 frames, until the person is
+   gone or reaches state 7 or 4.
+   When the game runs it: once a frame while the task lives; a room script starts it.
+   In: e, the task; e->unk4 picks the model from the four in D_23AAE0. Out: nothing.
+
+   The steps, by the number in e->act[0]:
+        0  look for the person (none yet: look again next frame)
+        1  count down; at 0 play sound 5 from the person and start the two seconds again
+        2  end the task
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void repeat_npc_sound(Obj250L *e) {
     Npc *npc;
 
@@ -63,6 +79,7 @@ void repeat_npc_sound(Obj250L *e) {
         e->timer0 = 0;
         e->timer1 = 0;
         e->unk4 = 0;
+        /* the first active person with the model */
         for (npc = gNpcList; npc != NULL; npc = npc->next) {
             if (npc->active != 0 && npc->npcModel == D_23AAE0[e->unk4]) {
                 e->act[0]++;
@@ -73,28 +90,40 @@ void repeat_npc_sound(Obj250L *e) {
         return;
     case 1:
         npc = e->target;
+        /* gone, or in state 7 or 4: stop */
         if (npc->active == 0 || npc->state == 7 || npc->state == 4) {
             e->act[0] = 2;
             break;
         }
         if (--e->timer0 < 0) {
-            e->timer0 = 0x78;
+            e->timer0 = 0x78; /* 120 frames: two seconds */
             request_class1_actor_sound(&npc->actor, 5, 2);
         }
         break;
     case 2:
-        Task_Free(e);
+        Task_Free(e); /* end this task */
         break;
     }
 }
 
 #pragma push
 #pragma opt_loop_invariants off
-/* Lowers a bound model slot along the keyed heights while the task is awake; at the last key it raises its event flag
-   and sounds 0x82, a step later it writes the matrix back and ends.
-   File 1 only. */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original reads the step
+/* A child task that lowers one part of the room's model along a recorded path of heights while it is awake; at
+   the path's end it raises its event flag and plays sound 0x82, then lets the part go and ends.
+
+   What the player sees: a piece of the room sinks, and a sound plays as it stops.
+   When the game runs it: once a frame while the task lives (two path steps a frame at 30 frames a second); a room
+   counter task starts it.
+   In: t, the task: slot, the room part; awake, 1 while it should move; flagId, the event flag. Out: nothing.
+
+   The steps, by the number in t->step:
+        0  copy the part's pose and make the part follow the copy (runs on into step 1)
+        1  while awake, lower it along the path D_0023AB08
+        2  keep the lowered pose as the part's own and end the task
+
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the original reads the step
    limit again on every pass, so loop-invariant motion is off.
+
    Games: File 1 only.
    Versions: Japanese. */
 void ModelSlot_LowerByKeys(DropTask *t) {

@@ -143,7 +143,8 @@ void _sceCd_cbLoop(void *arg) {
 int sceCdInitEeCB(int cb_prio, void *stack_addr, int stack_size) {
     int ret = 1;
 
-    /* Not running yet: describe the job and start it. */
+    /* Not running yet: describe the job and start it. (The game's own job's details are read into my_th_info, but
+       nothing here uses them.) A gpReg of 0 leaves the job's data-finding setting to the system. */
     if (cb_thid == 0) {
         my_thid = GetThreadId();
         ReferThreadStatus(my_thid, &my_th_info);
@@ -226,6 +227,7 @@ int PowerOffCB(void)  {
         EIntr();
     }
     Init_seq = 0;
+    /* Mark the short-command line as connected. */
     _icmd_bind = 1;
     return 1;
 }
@@ -262,7 +264,8 @@ int sceCdNcmdDiskReady(void)  {
         SignalSema(_sceCd_ncmd_semid);
         return 0;
     }
-    /* Step 3. Read the answer and let go of the lock. */
+    /* Step 3. Read the answer straight from memory (UNCACHED_WORD skips the processor's copy, which may be old) and
+       let go of the lock. */
     ret = UNCACHED_WORD(_sceCd_ncmdrdata);
     SignalSema(_sceCd_ncmd_semid);
     return ret;
@@ -278,7 +281,8 @@ extern char D_002191D8[];
    Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdSync
 int sceCdSync(int mode)  {
-    /* Waiting form: look every 4,000 millionths of a second until the drive is free. */
+    /* Waiting form: look every 4,000 millionths of a second until both the "a finish is being reported" mark is clear
+       and the request to the second processor (sceSifCheckStatRpc) is done. */
     if (mode == 0) {
         if (SCE_CD_debug > 0) {
             scePrintf(D_002191D8 /* "N cmd wait\n" */);
@@ -318,8 +322,8 @@ int sceCdSyncS(int mode)  {
 }
 
 /* Hands another Sony library one of the disc library's inner parts, picked by a code number: the lock, the send area,
-   the answer area or the connection, for the read-and-seek line (codes 0x8001 to 0x8004) or the short-command line
-   (0x8011 to 0x8014).
+   the answer area or the connection, for the line that carries reads and seeks (a seek moves the drive's head to a
+   place on the disc; codes 0x8001 to 0x8004) or for the line of short commands (0x8011 to 0x8014).
    In: `cmd`, the code; `result`, where to put the part (0 for an unknown code). Out: 1.
    Games: Both games.
    Versions: Japanese. */

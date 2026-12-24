@@ -93,7 +93,7 @@ CharStep jtbl_006DED10[226] = {
     /* 0x40 to 0x4F */
     Char_StepCombineItems,
     func_0060BE10,
-    Char_WalkThroughDoorForActions42And65,
+    Char_WalkOutThroughDoor,
     actor_action_one_states43_66_offset_motion2021_recovery_candidate,
     Char_GoThroughDoor,
     (CharStep)Player_LiftArrive,
@@ -130,7 +130,7 @@ CharStep jtbl_006DED10[226] = {
     (CharStep)Char_PlayConditionMotion,
     f2_func_006482D0,
     Char_GoToDoorAndTurnAround,
-    Char_WalkThroughDoorForActions42And65,
+    Char_WalkOutThroughDoor,
     actor_action_one_states43_66_offset_motion2021_recovery_candidate,
     actor_action_one_state67_align_wait_and_consume_root_distance_candidate,
     func_00646710,

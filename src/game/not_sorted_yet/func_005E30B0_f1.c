@@ -150,7 +150,7 @@ s32 AlphaHunter_TakeHit(Thing *t) {
         AlphaHunter_StartHurt(t);
     }
     if ((u8)resp == 1) {
-        if (gEnemySets[t->set].staysDead == 1) {
+        if (gEnemySets[t->set].respawn == 1) {
             sub = 4;
         } else if (t->posture == 1) {
             sub = 2;

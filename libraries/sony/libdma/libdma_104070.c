@@ -28,10 +28,10 @@ void sceDmaSend(DmaChan *d, void *tag)  {
     if (d->tadr != 0xFFFFFFFF) d->tadr = a;
     c = d->chcr;
     d->qwc = 0;
+    /* Control word: mode 1 (chain: the data carries tags saying what to copy next), from memory (bit 0), start
+       (bit 8). */
     d->chcr = (c & ~0xC) | 0x105;
 }
-
-/* merge_units: end func_00104070 */
 
 /* Starts a fast memory copy of one plain block to a chip. In: `d`, the channel; `addr`, the block; `qwc`, its size in
    16-byte units.
@@ -47,10 +47,9 @@ void sceDmaSendN(DmaChan *d, void *addr, int qwc)  {
     if (d->madr != 0xFFFFFFFF) d->madr = a;
     c = d->chcr;
     d->qwc = qwc;
+    /* Control word: mode 0 (one plain block), from memory (bit 0), start (bit 8). */
     d->chcr = (c & ~0xC) | 0x101;
 }
-
-/* merge_units: end func_001040D8 */
 
 /* Starts a fast memory copy to a chip in "interleave" form, where the data is sent in stripes with gaps between. In:
    `d`, the channel; `addr`, the block; `qwc`, its size in 16-byte units.
@@ -66,6 +65,7 @@ void sceDmaSendI(DmaChan *d, void *addr, int qwc)  {
     if (d->madr != 0xFFFFFFFF) d->madr = a;
     c = d->chcr;
     d->qwc = qwc;
+    /* Control word: mode 2 (interleaved: pieces with gaps between them), from memory (bit 0), start (bit 8). */
     d->chcr = (c & ~0xC) | 0x109;
 }
 

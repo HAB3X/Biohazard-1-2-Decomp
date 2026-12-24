@@ -487,9 +487,9 @@ s32 AccountFolder_RunMenu(s8 *screen, s8 *state) {
     (*(s16 *)(state + 0x14))++;
     switch (m->step) {
     case 0:
-        cursor_nav_byte((s8 *)&m->unk7[0], (u8)(gAccountCount - 1), 1);
+        cursor_nav_byte((s8 *)&m->row, (u8)(gAccountCount - 1), 1);
         if (input_pressed(0x20) != 0) {
-            if (atoi(gAccountTexts + (s8)m->unk7[0] * 0x21 + 0x266C) != 0) {
+            if (atoi(gAccountTexts + (s8)m->row * 0x21 + 0x266C) != 0) {
                 m->step++;
                 D_008B90A3[0] = 0;
                 request_bank12_sound_by_event(1);

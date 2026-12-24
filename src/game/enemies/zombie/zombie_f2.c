@@ -516,13 +516,13 @@ void dispatch_step_5E68A0(ActorD *a) {
     jtbl_0071CCE0[a->act[1]](a);
 }
 
-/* Action 4, step 1, sub-step 4: plays its motion until its wait runs out, then starts step 4 when byte 0x44 of its
-   enemy set is 1, else step 5.
+/* Action 4, step 1, sub-step 4: plays its motion until its wait runs out, then starts step 4 when its enemy set's
+   respawn byte is 1 (it comes back), else step 5.
    File 2 only. */
 void Zombie_DownedWait(ActorD *a) {
     Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
     if (--a->timer1 <= 0) {
-        if (gEnemySets[a->set].unk43[1] == 1) {
+        if (gEnemySets[a->set].respawn == 1) {
             Enemy45_SetStep(a, 4, 4);
         } else {
             Enemy45_SetStep(a, 4, 5);
@@ -840,13 +840,14 @@ s32 Enemy45_IsStrongerHit(ActorD *a) {
 }
 #endif
 
-/* Whether it is dead and byte 0x44 of its enemy set is 1.
+/* 1 when the zombie has no health left and its enemy set's respawn byte is 1: it will fade out and come back at a
+   respawn point instead of lying where it fell.
    File 2 only. */
-s32 Zombie_IsDeadAndFlagged(ActorF2 *a) {
+s32 Zombie_IsDeadToRespawnF2(ActorF2 *a) {
     if (a->hp > 0) {
         return 0;
     }
-    return gEnemySets[a->set].unk43[1] == 1;
+    return gEnemySets[a->set].respawn == 1;
 }
 
 /* When the saved action is 1, at step 0 to 5, works out the way and the turn to the saved place, and whether it is

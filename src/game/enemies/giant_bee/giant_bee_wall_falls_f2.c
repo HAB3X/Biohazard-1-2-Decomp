@@ -17,7 +17,7 @@
 
 /* Action 3, step 7: the bee is hit on a wall. It lets go (motion 0x11), falls (motion 0x10 from frame 18), lands on
    the floor (motion 0x13), then goes to action 4: step 1 (get up) when alive; when dead, step 2 (respawn) when
-   unk43[1] of its enemy set is 1, else step 0 (fade away). A splash plays if it falls into water.
+   its enemy set's respawn byte is 1, else step 0 (fade away). A splash plays if it falls into water.
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
 
@@ -66,7 +66,7 @@ void GiantBee_FallFromWallStep(Thing *t) {
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             if (t->hp > 0) {
                 GiantBee_StartAction(t, 4, 1);
-            } else if (gEnemySets[t->set].unk43[1] == 1) {
+            } else if (gEnemySets[t->set].respawn == 1) {
                 GiantBee_StartAction(t, 4, 2);
             } else {
                 GiantBee_StartAction(t, 4, 0);
@@ -119,7 +119,7 @@ void GiantBee_FallFromCeilingStep(Thing *t) {
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             if (t->hp > 0) {
                 GiantBee_StartAction(t, 4, 1);
-            } else if (gEnemySets[t->set].unk43[1] == 1) {
+            } else if (gEnemySets[t->set].respawn == 1) {
                 GiantBee_StartAction(t, 4, 2);
             } else {
                 GiantBee_StartAction(t, 4, 0);

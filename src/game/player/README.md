@@ -159,8 +159,8 @@ Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 | Function | What it does |
 |---|---|
 | `Char_AlignToSavedGoalF2` | Normal action, steps 0xCE and 0xCF: a character walks to a spot, plays one animation, turns a quarter turn into a second one, and goes on to step 0xCD. What ... |
-| `Curve_SetOwnerMatrixF2` | Places an object from six animation curves: three for where it is (x, y, z) and three for how it is turned |
-| `Char_WalkThroughDoorForActions42And65` | Normal action, steps 0x42 and 0x65: a character walks out through a door |
+| `Curve_SetOwnerMatrixF2` | Places an object on a set path: six recorded lines of numbers over time (curves) give where it is (left-right, up-down, front-back) and how it is turned, frame ... |
+| `Char_WalkOutThroughDoor` | Normal action, steps 0x42 and 0x65: a character walks out through a door |
 | `Char_SendOwnUpdate` | (Online) tells the other players' machines what our own character is doing |
 
 ### [nearness_lists.c](nearness_lists.c)
@@ -942,7 +942,7 @@ Drafts that do not match the game yet: `Scissortail_ReactToHit`, `interpolate_po
 | `Enemy_SlideToSavedPos20` | The same steps as Enemy_SlideToSavedPos10 over 20 frames, starting motion 3 when byte 0xCE2 says the place is far and motion 2 when it is near |
 | `Enemy_HoldTarget` | The same grab step as Zombie_SecondGrabHold, for the grab that Zombie_FirstGrabConnect (zombie/substeps_f2.c) starts |
 | `Enemy_SlideToSavedPos20B` | The same steps as Enemy_SlideToSavedPos10 over 20 frames, starting motion 7 through Enemy_SetMotion |
-| `Enemy_ThreePartMotion` | Action handler of a fall: plays motions 0x11, 0x14 and 0x17 in turn and then goes to action 4, step 1 when its set's byte 0x44 is 1 and step 0 otherwise |
+| `Enemy_ThreePartMotion` | Action handler of a fall: plays motions 0x11, 0x14 and 0x17 in turn and then goes to action 4, step 1 when its set's respawn byte is 1 (it comes back) and step ... |
 | `Enemy_UpdateBrain` | Runs the handler for the actor's current step, unless byte 0xD6B is 0 and it can pick a target: then func_00702300 may start the next action when func_006FEF60 ... |
 | `Enemy_FindPlayerInSight` | Looks behind the actor: takes the position of the player at D_24B2C4 as its goal (0xC60) and returns the number of the first of the four players that the ... |
 | `Enemy_SlideToSavedPos10B` | The same steps as Enemy_SlideToSavedPos10, starting motion 5 through func_00701F10 |

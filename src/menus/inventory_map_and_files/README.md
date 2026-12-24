@@ -41,36 +41,36 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `on_text_window_ended` | An empty hook the original calls when a text window ends (clear_text_window and the message subtitle code call it) |
-| `Map_LoadFile` | Loads the room's map file into buf: its size, or 0 if it is missing or over 0x78000 bytes |
-| `open_map_view` | Opens the map: loads its file (once per room), reads its header, and sets up the floors with the one we are on shown |
-| `list_room_map_parts` | The map parts (byte 1 of each) of the floor room is on that belong to this scenario's variant of it, for the rooms with such parts |
-| `copy_up_to_sixteen_map_view_identifier` | The floors' levels, at most 16 |
-| `read_selected_map_view_float_scale` | Floor n's scale |
-| `append_palette_uploads` | Appends one upload packet for each palette of the map or of the files screen background and returns the next free byte |
-| `append_map_psm4_texture_upload_reference` | And its texture |
-| `set_files_background_draw_list` | Remembers where the files screen background's draw list starts (0x50 bytes into the background) |
-| `find_npc_model_name_index` | The index of id in gNpcIdRecords; -1 when it is not there |
-| `MapData_SaveSnapshot` | Clears a 0x800-byte record and fills it with a snapshot of the three inventory menu data blocks, the first capped at 0x5C0 bytes |
-| `reload_map_if_loaded` | Reloads the map, when there is one |
-| `String_CopyInverted` | Copies src to dst with every byte inverted (at most its length), then a 0 |
-| `load_loading_message` | Points the load message area (D_0023BFC8) at the room's dlmsg%03d.dat (1 to 0x2000 bytes, from the disc or the scenario archive) in mode 0, or at the room's ... |
-| `clear_text_window` | Clears the text window |
-| `copy_controller_to_menu_input` | copy_controller_to_menu_input: copy controller to menu state |
-| `reset_ui_state_for_previous_subpage` | In modes 0 to 2 (D_00723F9F): clears the first four bytes and byte 0x33B4 of the menu state (gMenu) |
-| `func_006AC490` | Whether a menu page is open: never while gGame.unk63 is 0, and the page with state 2 only when gGame.unk1E is set |
-| `Menu_IsOptionsPageOpen` | Whether the options screen is the open menu page |
+| `on_text_window_ended` | An empty function the original calls when a text window ends (clear_text_window and the subtitle code call it) |
+| `Map_LoadFile` | Reads the room's map file into buf, from the disc folder or the scenario archive |
+| `open_map_view` | Opens the map when the player looks at it: loads the map file (once per room), reads its header, notes which floors the player may see, and starts on the floor ... |
+| `list_room_map_parts` | Lists the map parts (byte 1 of each) on the floor of the room that belong to the room the player is in, for the five scenarios whose rooms have such parts |
+| `copy_up_to_sixteen_map_view_identifier` | Copies each floor's level number into out (at most 16) |
+| `read_selected_map_view_float_scale` | Gives floor n's map scale |
+| `append_palette_uploads` | Adds one upload packet for each palette of the map or of the files background |
+| `append_map_psm4_texture_upload_reference` | Adds the upload packet for the map's picture |
+| `set_files_background_draw_list` | Remembers where the files background's draw list starts (0x50 bytes into the background) |
+| `find_npc_model_name_index` | Finds a character id in gNpcIdRecords |
+| `MapData_SaveSnapshot` | Saves the in-game menu's data for a restore: clears a 0x800-byte record and copies three blocks into it (the first cut to 0x5C0 bytes) |
+| `reload_map_if_loaded` | Loads the map again when one is open |
+| `String_CopyInverted` | Copies text with every byte flipped (each bit turned over), then an end mark |
+| `load_loading_message` | Sets up the text window for a room |
+| `clear_text_window` | Clears the text window: no text, no area, and the message closed |
+| `copy_controller_to_menu_input` | Copies the pad (held buttons, repeats, both sticks) into the menu's state each frame, first swapping the two buttons the chosen button layout ... |
+| `reset_ui_state_for_previous_subpage` | On the item, special item and file pages (D_00723F9F 0 to 2), clears the menu state's first four bytes and byte 0x33B4 |
+| `func_006AC490` | Says whether a menu page is open (1) or not (0) |
+| `Menu_IsOptionsPageOpen` | Says whether the options page is the open page |
 | `hide_virus_meter` | hide_virus_meter: takes the virus meter off the screen |
-| `update_virus_meter` | Each frame: shows the virus meter when the virus percent reaches 95 or one of the marks of D_006FFCB0 (when nothing holds the virus back), and hides it again ... |
-| `close_status_menu` | Closes the open item menu page: frees the picked-up item, clears the screen flag and resets the shared menu state |
-| `get_item_cell_text` | fill_item_cell_text into D_007205E0; returns that buffer's part at 0x54 |
-| `count_row_entries_in_use` | How many of row n's first four entries of D_006FFC30 are in use (not -1) |
-| `start_item_selection` | Clears gItemPagePart and sets gItemSelecting |
-| `selected_cell_differs` | Whether gItemCellA's record differs from (a, b, c): its bytes 0 and 1 and its word at 2 |
-| `draw_held_item_marker` | Draws a 40 by 16 sprite at the position the table gives for entry n |
-| `format_selected_item_text` | The text for gUiScreen's selectedRecord (formatted from its string at 8, or D_0070DDE8 when there is none) in D_007204E0; clears unk3073 |
-| `count_found_files` | Counts how many of the room's files the player has found: the first byte of the file texts (D_0023BFB4) is the number of files, and the count of that many ... |
-| `draw_menu_backdrop` | Draws the menu backdrop: a full-screen colour and the scrolling background, then queues the Loading request, each with its render states |
+| `update_virus_meter` | Shows the virus meter by itself each frame during play: when the virus percent reaches 95, or one of the marks of D_006FFCB0 (unless something holds the virus ... |
+| `close_status_menu` | Closes the open page of the in-game menu: frees the item picked up, takes the shown item away and resets the menu |
+| `get_item_cell_text` | Fills the item cell text for item a into D_007205E0 |
+| `count_row_entries_in_use` | Counts how many of row n's four entries of D_006FFC30 are in use (not -1) |
+| `start_item_selection` | Starts picking an item: back to the page's first part, with picking switched on |
+| `selected_cell_differs` | Says whether the picked item cell (gItemCellA) differs from (a, b, c): its bytes 0 and 1 and its word at 2 |
+| `draw_held_item_marker` | Draws the 40 by 16 marker at the place the table gives for item cell n |
+| `format_selected_item_text` | Writes the picked record's text into D_007204E0 (its name, or D_0070DDE8 when none is picked) and gives it |
+| `count_found_files` | Counts how many of the room's files the player has found |
+| `draw_menu_backdrop` | Draws the menu's backdrop: a full-screen colour and the scrolling background, then Loading_Request (empty), each with its drawing settings |
 
 Drafts that do not match the game yet: `load_files_screen_data`, `init_files_background`, `initialize_map_texture_three_palettes`, `find_floor_of_room`, `gameplay_ui_update_dispatch`.
 
@@ -224,10 +224,12 @@ Drafts that do not match the game yet: `append_item_icon_sprite`.
 
 | Function | What it does |
 |---|---|
-| `end_item_selection` | Ends the inventory screen's selection mode |
-| `reset_selected_player_if_unlisted` | Keeps the inventory screen's owner on the selected player, unless the current owner is still one of its four listed players |
-| `takes_two_cells` | takes_two_cells: whether an item is a wide one |
-| `ItemMenu_Run` | Runs the item page of the in-game menu, a frame: the cursor over the carried items and over the bag, and the actions of the item chosen |
+| `end_item_selection` | Ends the picking of an item on the item screen |
+| `find_free_extra_item_slot` | Finds the first empty slot of one group of a character's extra items (their bag) |
+| `ItemMenu_RunBox` | Runs the box of actions on an item for one frame, while it is open on the item page: the list of what can be done with the item (gItemActionLists), and then, ... |
+| `reset_selected_player_if_unlisted` | Keeps the item screen on the player picked, unless the character shown is still one of its four listed players |
+| `takes_two_cells` | Says whether an item is a wide one, drawn across two cells side by side: the top bit (0x80) of a cell's first byte (present) |
+| `ItemMenu_Run` | Runs the item page of the in-game menu for one frame: the cursor over the carried items and over the bag, and the box of actions of the item chosen ... |
 
 ### [item_message_files_f1.c](item_message_files_f1.c)
 

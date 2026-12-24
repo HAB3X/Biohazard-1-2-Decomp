@@ -192,13 +192,13 @@ s32 func_006AF0B0(s8 *step, s16 *time, s16 *progress, s32 install) {
             if (*progress < 80) {
                 *progress += 10;
             }
-            if (status.unk0 == 5) {
+            if (status.code == 5) {
                 memcpy(D_00750080, &status, sizeof(status));
                 *step = 0x64;
                 break;
             }
-            if (status.unk0 == 6 || status.unk0 == 7) {
-                D_24B4F0 = status.unk4;
+            if (status.code == 6 || status.code == 7) {
+                D_24B4F0 = status.subCode;
                 *step = 0x63;
                 break;
             }
@@ -212,7 +212,7 @@ s32 func_006AF0B0(s8 *step, s16 *time, s16 *progress, s32 install) {
     case 90:
         memset(&status, 0, sizeof(status));
         D_24B4F0 = sceDNAS2GetStatus(&status);
-        if (status.unk0 == 2) {
+        if (status.code == 2) {
             D_24B4F0 = 0x7F;
             *step = 0x63;
         }

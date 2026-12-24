@@ -30,6 +30,5 @@ typedef struct {
 extern f32 D_00239E30;
 s32 Grid_ShortenSegment(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
 void Enemy_ForgetTargets(Thing *t);
-void probe_actor_61c3e0_surface_basis_boundaries_and_three_segment_continuation_candidate(Thing *t);
 
 #endif

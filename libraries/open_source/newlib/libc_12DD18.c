@@ -49,10 +49,6 @@ int Libc_Vsprintf(char *str, const char *fmt, va_list ap)  {
   return ret;
 }
 
-/* merge_units: end func_0012EAA8 */
-
-/* merge_units: begin func_0012EB00 */
-
 /* As vsprintf, for a given working record of the C library. In: `ptr`, the record; `str`; `fmt`; `ap`. Out: how many
    characters were written.
    Games: Both games.

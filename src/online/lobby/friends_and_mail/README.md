@@ -152,7 +152,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `MessageEntry_Choose` | The message screen's three-way choice: send (entry 0), type the text (entry 1), or go back (entry 2) |
 | `apply_saved_member_selection` | The saved member list's step 2: after the wait, does what the row's menu chose |
 | `service_member_lookup_modal` | Runs the user search each frame while it is open |
-| `dispatch_member_lookup_phases` | Runs the user search's current phase (state[0]): 0 set up, 1 the menu, 2 the saved member list, 3 the ID keyboard, 4 the message, 5 the search, 6 the join |
+| `dispatch_member_lookup_phases` | Runs the user search's current phase (m->screen): 0 set up, 1 the menu, 2 the saved member list, 3 the ID keyboard, 4 the message, 5 the search, 6 the join |
 
 ### [message_dialogs_f2.c](message_dialogs_f2.c)
 

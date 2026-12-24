@@ -141,7 +141,7 @@ void GiantBee_SinkToFloor(Thing *t) {
 
 /* Action 3, step 7: the bee is hit on a wall. It lets go (motion 0x11), falls (motion 0x10 from frame 18), lands on
    the floor (motion 0x13), then goes to action 4: step 1 (get up) when alive; when dead, step 2 (respawn) when
-   unk43[1] of its enemy set is 1, else step 0 (fade away).
+   its enemy set's respawn byte is 1, else step 0 (fade away).
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
 
@@ -187,7 +187,7 @@ void GiantBee_FallFromWallStep(Thing *t) {
                 GiantBee_StartAction(t, 4, 1);
                 break;
             }
-            if (gEnemySets[t->set].unk43[1] == 1) {
+            if (gEnemySets[t->set].respawn == 1) {
                 GiantBee_StartAction(t, 4, 2);
                 break;
             }
@@ -239,7 +239,7 @@ void GiantBee_FallFromCeilingStep(Thing *t) {
                 GiantBee_StartAction(t, 4, 1);
                 break;
             }
-            if (gEnemySets[t->set].unk43[1] == 1) {
+            if (gEnemySets[t->set].respawn == 1) {
                 GiantBee_StartAction(t, 4, 2);
                 break;
             }
@@ -250,7 +250,7 @@ void GiantBee_FallFromCeilingStep(Thing *t) {
 }
 
 /* Action 3, step 9: the bee dies on the floor. It plays motions 0x12, 0x13 and 0x16 in turn, then goes to action 4:
-   step 2 (respawn) when unk43[1] of its enemy set is 1, else step 0 (fade away). Nothing can hit it, players' aim
+   step 2 (respawn) when its enemy set's respawn byte is 1, else step 0 (fade away). Nothing can hit it, players' aim
    skips it, and its animation does not move it.
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
@@ -284,7 +284,7 @@ void GiantBee_DieOnFloorStep(Thing *t) {
         break;
     case 3:
         if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
-            if (gEnemySets[t->set].unk43[1] == 1) {
+            if (gEnemySets[t->set].respawn == 1) {
                 GiantBee_StartAction(t, 4, 2);
                 break;
             }

@@ -399,14 +399,14 @@ s32 Zombie_HasFinishedActionFourMotion(Thing *t) {
     return 0;
 }
 
-/* Tells whether the zombie is out of health and its enemy set's status is 1: used to tell a zombie that dies lying
-   down from one that gets up.
+/* 1 when the zombie has no health left and its enemy set's respawn byte is 1: it will fade out and come back at a
+   respawn point (action 4, step 0xA or 0xB) instead of lying where it fell.
    File 1 only. */
-s32 Enemy_HasNoHealthAndSetFlagged(Thing *t) {
+s32 Zombie_IsDeadToRespawn(Thing *t) {
     if (FIELD(t, s16, 0x544) > 0) {
         return 0;
     }
-    return gEnemySets[t->set].staysDead == 1;
+    return gEnemySets[t->set].respawn == 1;
 }
 
 /* Puts the enemy's colour back to opaque white (all four colour bytes 255).

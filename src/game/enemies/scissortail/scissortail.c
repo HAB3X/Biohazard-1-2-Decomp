@@ -308,7 +308,7 @@ void Scissortail_FallDead(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            if (gEnemySets[t->set].unk43[1] == 1) {
+            if (gEnemySets[t->set].respawn == 1) {
                 Scissortail_SetAction(t, 4, 4);
             } else {
                 Scissortail_SetAction(t, 4, 3);

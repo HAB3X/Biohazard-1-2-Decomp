@@ -1415,7 +1415,8 @@ Licker_ApplyMotionMovement = 0x005FD210; // type:func
 Licker_ProbeSurfaces = 0x005FE370; // type:func
 // src: BEHAVIOUR Starts a fall: stores the fall speed and the gravity for one frame, and sets timer1 to the number of frames the fall of the given height takes.
 Licker_StartFall = 0x005FE980; // type:func
-prepare_actor_61c3e0_goal_distance_scale_and_pitch_blended_action_candidate = 0x005FEB20; // type:func
+// src: BEHAVIOUR starts a Licker's reach toward a goal point: both reach steps (Licker_ReachForGoalStep, Licker_ReachForTargetStep) call it first with the point (rp-C8)
+Licker_StartReach = 0x005FEB20; // type:func
 // src: BEHAVIOUR Plays one frame of the licker's motion with two layers: both advance, layer 0 is mixed in by its blend position, and the model's root movement is used up. Returns layer 0's result.
 Licker_TickBlendedMotion = 0x005FEEB0; // type:func
 // src: BEHAVIOUR Stages 10 to 13 of act[2] that several steps share: motion 0x15 leaves the resting crouch, and motion 0x16 (0x17 on the ceiling) takes it up again, then the step itself starts.
@@ -1760,7 +1761,8 @@ roll_periodic_reduction = 0x00636A10; // type:func
 Char_SetFormAndCostume = 0x006370C0; // type:func
 Char_TouchZones = 0x006370E0; // type:func
 Char_Get = 0x006372C0; // type:func
-emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate = 0x00637370; // type:func
+// src: BEHAVIOUR the hit effect on a random part of a hurt character's body (rp-C8)
+Effect_HitOnRandomBodyPart = 0x00637370; // type:func
 get_actor_d90_unsigned_halfword = 0x00637960; // type:func
 Char_GetStepTo = 0x00637970; // type:func
 Char_GetTurnStepTo = 0x00637B50; // type:func
@@ -2479,8 +2481,8 @@ Zombie_IsInHitStep = 0x00687DA0; // type:func
 Zombie_IsInDownedStep = 0x00687E30; // type:func
 // src: BEHAVIOUR tells whether the actor is in action 4 and has played its motion past frame 90
 Zombie_HasFinishedActionFourMotion = 0x00687E90; // type:func
-// src: BEHAVIOUR out of health and byte 0x44 of its enemy set is 1 (a second copy)
-Zombie_IsDeadAndFlaggedB = 0x00688010; // type:func
+// src: BEHAVIOUR a second copy of Zombie_IsDeadToRespawnF2 (rp-C8)
+Zombie_IsDeadToRespawnB = 0x00688010; // type:func
 // src: BEHAVIOUR in neither the listed action 3 steps nor action 4 steps 0, 2, 7 to 11
 Zombie_IsNotInHitOrDownStep = 0x00688080; // type:func
 Enemy_StartAction1ByOnline = 0x006882F0; // type:func
@@ -3293,7 +3295,8 @@ gRustedRodsActions = 0x00717C70;
 gRustedRodsDropDistances = 0x00717C90;
 D_006D5C00 = 0x00717D00;
 D_006D5F20 = 0x00717E20;
-gHitDefsThird = 0x00717F20;
+// src: BEHAVIOUR sound table 2 of Sound_StartFromBank (rp-C8)
+gSoundDefsThird = 0x00717F20;
 D_006D6120 = 0x007181A0;
 D_006D61E0 = 0x007182D0;
 D_006D61F0 = 0x007182E0;
@@ -3458,7 +3461,8 @@ D_006E06A1 = 0x007213F1;
 gGMutantScaleDelays = 0x00721420;
 D_006E0710 = 0x00721460;
 D_006E0730 = 0x00721480;
-gHitDefsSecond = 0x007214A0;
+// src: BEHAVIOUR sound table 1 of Sound_StartFromBank (rp-C8)
+gSoundDefsSecond = 0x007214A0;
 D_006E2090 = 0x00723B70;
 D_006E2484 = 0x00724134;
 gScriptBuiltInRoutine = 0x007251C0;
@@ -3524,7 +3528,8 @@ D_006E78F0 = 0x00729070;
 D_006E78F4 = 0x00729074;
 D_006E78FC = 0x0072907C;
 D_006E7C10 = 0x007293C0;
-gHitDefsMain = 0x00729490;
+// src: BEHAVIOUR sound table 0: Sound_StartFromBank's table 0 (bank and sound number per sound id); 512 rows of 32 bytes (rp-C8)
+gSoundDefsMain = 0x00729490;
 D_006EBFA0 = 0x0072D800;
 D_006EC0C8 = 0x0072D958;
 D_006EC0D8 = 0x0072D968;
@@ -5812,8 +5817,8 @@ D_0023AC38 = 0x00249C28;
 D_0023AC3C = 0x00249C2C;
 D_0023AC40 = 0x00249C30;
 
-// src: BEHAVIOUR File 2 twin of StaticProp_InitZoneAndQueue creating a type-0x86 quad zone and queueing work
-StaticProp_InitZoneAndQueue = 0x0060FDE0; // type:func
+// src: BEHAVIOUR the typewriter's update: the Typewriter row of the update-slot table (rp-C8)
+Typewriter_Update = 0x0060FDE0; // type:func
 D_0023AFC8 = 0x00249F90;
 Crow_IdlePeckOrLook = 0x005B6340; // type:func
 Crow_DiveAndLand = 0x005B88A0; // type:func
@@ -5887,8 +5892,8 @@ Thanatos_PickCalmAction = 0x006D4A40; // type:func
 gThanatosRandom = 0x0024B268;
 D_0023B2F0 = 0x0024A2F8;
 D_006D6ED0 = 0x00719040;
-// src: BEHAVIOUR blind reading round 4: ours is a long candidate name or bare address name; reader name says what it does
-Actor_StepKnockdownByHitter = 0x005A1770; // type:func
+// src: BEHAVIOUR hurt step 0x49: turns to or from whoever hit it, reels and is knocked flat (rp-C8)
+Char_StepKnockedDownByHitter = 0x005A1770; // type:func
 Char_BlendTwoMotions = 0x005A5520; // type:func
 Thanatos_PickAttack = 0x006D4CB0; // type:func
 D_00707C23 = 0x0074C9A3;
@@ -6064,8 +6069,8 @@ func_006BFE80 = 0x006CFE00; // type:func
 func_006C0220 = 0x006D01E0; // type:func
 // src: BEHAVIOUR action one step 0x12: walks to its spot, slides into it on the first of three motions, walks on its walk-on distance on the second, plays the third and stands
 Char_WalkToSpotThenPlayThreeMotions = 0x006A3FA0; // type:func
-// src: BEHAVIOUR actions 0x42 and 0x65 at a door: walks to the door spot, then on through it for its walk-on distance; at a door fades out and changes rooms, elsewhere starts action 0x7E
-Char_WalkThroughDoorForActions42And65 = 0x00646040; // type:func
+// src: BEHAVIOUR normal-action steps 0x42 and 0x65: walk to a door, through it and fade out as the room changes (rp-C8)
+Char_WalkOutThroughDoor = 0x00646040; // type:func
 actor_action_two_secondary_resource_animation_candidate = 0x0064D5C0; // type:func
 // src: BEHAVIOUR thanatos entrance: leaps into the room and lands
 Thanatos_LeapIntoRoom = 0x006CF0E0; // type:func

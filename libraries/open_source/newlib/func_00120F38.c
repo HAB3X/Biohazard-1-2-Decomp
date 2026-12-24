@@ -34,9 +34,6 @@ int isinf(double x)  {
 	return 1 - (int)((unsigned int)(hx|(-hx))>>31);
 }
 
-/* merge_units: end isinf */
-
-/* merge_units: begin func_00120F80 */
 // src: SYPHON src/lib/libgcc/libgcc_3.c Double_IsNaN
 int Double_IsNaN(double x) __asm__("isnan");
 
@@ -132,10 +129,6 @@ float Libc_Atanf(float x)  {
 #undef huge /* merge_units */
 #define huge 1.0e30f
 
-/* merge_units: end func_00121570 */
-
-/* merge_units: begin copysignf */
-
 /* Gives the first number with the sign of the second. It does what the C library's copysignf does. In: `x`, `y`.
    Games: Both games; File 2 also has its own copy in func_00120F38_f2.c.
    Versions: Japanese. */
@@ -180,10 +173,6 @@ float Libc_Cosf(float x)  {
     }
 }
 
-/* merge_units: end libgcc_121688 */
-
-/* merge_units: begin func_00121760 */
-
 /* Gives a single-precision number without its sign (the C library's fabsf), by clearing the sign bit in its stored
    form.
    Games: Both games; File 2 also has its own copy in func_00120F38_f2.c.
@@ -196,9 +185,6 @@ float Libc_Fabsf(float x)  {
 	return x;
 }
 
-/* merge_units: end func_00121760 */
-
-/* merge_units: begin func_00121788 */
 // src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Floorf
 float Libc_Floorf(float x) __asm__("floorf");
 

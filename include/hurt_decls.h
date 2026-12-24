@@ -9,7 +9,7 @@ s32 Char_DropHeldItems(DrawObjFull *o, s32 a);
 void Char_SendUpdate(DrawObjFull *o, u8 kind);
 void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);
 void request_random_actor_sound_variant(DrawObjFull *o);
-void emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(DrawObjFull *o);
+void Effect_HitOnRandomBodyPart(DrawObjFull *o);
 extern u8 D_006D6E90[];
 #ifdef VERSION_F2
 extern u8 D_007190E0[]; /* Char_StepShovedRandomSide's motions, as D_006D6E90 is Char_StepShoved's */

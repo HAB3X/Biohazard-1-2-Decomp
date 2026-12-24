@@ -139,7 +139,9 @@ typedef struct {
     union {
         struct {
             u8 unk43a;
-            u8 staysDead; /* 0x44: 1: once dead it stays dead */
+            u8 respawn;   /* 0x44: after it dies: 1 it fades out and later comes back at one of the room's respawn
+                             points; 2 (two of File 2's respawn steps) it never comes back;
+                             otherwise it fades away */
         };
         u8 unk43[2];
     };

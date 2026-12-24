@@ -94,7 +94,7 @@ void Enemy_RunMotionEvents(Thing *t, f32 speed) {
             GiantMoth_PlayMotionEvents(&t->actor, speed);
             break;
         case ENEMY_CATERPILLAR:
-            Sound_PlayMotionCrossings(t, speed);
+            Caterpillar_PlayMotionEvents(t, speed);
             break;
         case 0x12: /* type 18, not identified yet */
             Enemy18_PlayMotionEvents(t, speed);

@@ -118,16 +118,16 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `Render_ApplyState` | Applies render state command cmd with value arg to the renderer's state and draw packets |
-| `Render_GetState` | Reads back a piece of the renderer's state (the commands of Render_ApplyState) |
-| `Render_SetClearColour` | Sets the colour the frame is cleared to (0xAARRGGBB) |
-| `Render_GetClearColour` | Returns the screen clear colour |
-| `flPS2SendRenderState_SCISSOR` | Clips drawing to the rectangle (context 0 or 1, 2 for both) |
-| `flPS2SendRenderState_ZBUF` | Depth writes on or off (flag 0x8000) |
-| `flPS2SendRenderState_TEST` | The alpha and depth test, from the flags RF_ATEST_MASK (alpha function) and RF_ZTEST_MASK (depth function) and the alpha reference |
-| `flPS2SendRenderState_ALPHA` | The blend equation from flags 0xC00 (operation), 0xF0 (destination) and 0xF (source); without flag 0x1000000, blending is off |
-| `flPS2SendRenderState_FOGCOL` | Sends the fog colour (0xRRGGBB) |
-| `SetFilterMode` | Sets the texture filter mode (an index into filter_mode_265), applying it only when it changes |
+| `Render_ApplyState` | Changes one drawing setting: cmd says which, arg is the new value |
+| `Render_GetState` | Reads back one drawing setting (the commands of Render_ApplyState) |
+| `Render_SetClearColour` | Sets the colour the screen is cleared to each frame (0xAARRGGBB: see-through, red, green, blue) |
+| `Render_GetClearColour` | Gives the colour the screen is cleared to |
+| `flPS2SendRenderState_SCISSOR` | Clips drawing to a rectangle on the screen (x, y, width, height), kept inside the screen, for context 0, 1 or 2 (both) |
+| `flPS2SendRenderState_ZBUF` | Turns depth writing on or off (flag 0x8000) for context 0, 1 or 2 (both): whether what is drawn records how far away it is, so that things behind it are hidden |
+| `flPS2SendRenderState_TEST` | Sends the alpha test and the depth test to the chip for context 0, 1 or 2 (both) |
+| `flPS2SendRenderState_ALPHA` | Sends how see-through drawing blends with what is already on screen, for context 0, 1 or 2 (both) |
+| `flPS2SendRenderState_FOGCOL` | Sends the fog's colour (0xRRGGBB) to the chip: a header, then the FOGCOL register write, queued for the chip |
+| `SetFilterMode` | Sets how pictures are smoothed (an index into filter_mode_265), applying it only when it changes |
 
 ### [gs_setup.c](gs_setup.c)
 

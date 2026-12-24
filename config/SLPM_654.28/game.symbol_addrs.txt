@@ -1978,8 +1978,8 @@ GammaHunter_CheckWaterEdge = 0x0057EB60; // type:func
 GammaHunter_CheckSavedPose = 0x0057ED50; // type:func guess
 // src: BEHAVIOUR slot 23 of the per-type table D_006DC970 (ENEMY_GAMMA_HUNTER); enters action 1 step 8
 GammaHunter_StartSlideToSavedPose = 0x0057EE10; // type:func guess
-// src: COMMUNITY unverified community label (confirmed)
-Sound_PlayMotionCrossings = 0x0057EE30; // type:func
+// src: BEHAVIOUR the giant caterpillar's sound list: Enemy_RunMotionEvents calls it for ENEMY_CATERPILLAR (rp-C8)
+Caterpillar_PlayMotionEvents = 0x0057EE30; // type:func
 // src: BEHAVIOUR Runs the Regis Licker for one frame: keeps its old angles, looks at its target, answers a hit, runs the function of its current action, moves it and tells the others what it did.
 RegisLicker_Update = 0x0057EFA0; // type:func
 // src: BEHAVIOUR Sets the Regis Licker up: its matrix, shadow and draw flags, then its first action: lying dead, waiting as long as its set says, or standing. In room 0x23 of scenario 2 it also gets a fixed height.
@@ -2377,8 +2377,8 @@ Char_RunActionThree = 0x005961F0; // type:func
 Actor_RunDeadAction = 0x00596660; // type:func
 // src: BEHAVIOUR blind reading round 4: ours is a long candidate name or bare address name; reader name says what it does
 Actor_StartDead = 0x00597310; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-Char_RestoreBaseMotion = 0x005973C0; // type:func
+// src: BEHAVIOUR restores health, clears bleeding and poison, and stands the character in its normal pose (hurt step 0xA) (rp-C8)
+Char_HealAndStand = 0x005973C0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 Char_StepGetUp = 0x00597440; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
@@ -2401,8 +2401,8 @@ Char_HurtStepToStruck2 = 0x00598B30; // type:func
 Char_StepSideDrop = 0x00598B40; // type:func guess
 // src: BEHAVIOUR blind reading round 4: ours is a long candidate name or bare address name; reader name says what it does
 Actor_StepHitThenDieB = 0x005998D0; // type:func
-// src: BEHAVIOUR blind reading round 4: ours is a long candidate name or bare address name; reader name says what it does
-Actor_StepKnockdownByHitter = 0x00599B10; // type:func
+// src: BEHAVIOUR hurt step 0x49: turns to or from whoever hit it, reels and is knocked flat (rp-C8)
+Char_StepKnockedDownByHitter = 0x00599B10; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 tick_action_four_zero_health_motion_then_gauge_dependent_recovery_or_terminal_state_candidate = 0x00599D80; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -3607,8 +3607,8 @@ Licker_PitchToSlope = 0x005F23E0; // type:func guess
 Licker_StartEventAction = 0x005F2650; // type:func
 // src: BEHAVIOUR starts a licker motion with the blend that fits it
 Licker_SetMotion = 0x005F2810; // type:func
-// src: COMMUNITY unverified community label (high)
-prepare_actor_61c3e0_goal_distance_scale_and_pitch_blended_action_candidate = 0x005F28F0; // type:func
+// src: BEHAVIOUR starts a Licker's reach toward a goal point: both reach steps (Licker_ReachForGoalStep, Licker_ReachForTargetStep) call it first with the point (rp-C8)
+Licker_StartReach = 0x005F28F0; // type:func
 // src: BEHAVIOUR Plays one frame of the licker's motion with two layers: both advance, layer 0 is mixed in by its blend position, and the model's root movement is used up. Returns layer 0's result.
 Licker_TickBlendedMotion = 0x005F2C80; // type:func
 // src: BEHAVIOUR Starts the motion of a licker that has just been set up: lying down in action 4 (0x2C in step 3, else 0x30), else motion 0.
@@ -3842,8 +3842,8 @@ Char_GoToDoorAndTurnAround = 0x005FE350; // type:func guess
 play_visual36_descriptors125_126 = 0x005FE530; // type:func guess
 // src: COMMUNITY unverified community label (high)
 play_visual37_descriptorf6 = 0x005FE740; // type:func guess
-// src: BEHAVIOUR like Char_WalkToSpotThenSlideWithDoorMotion, for actions 0x13 and 0x47
-Char_WalkToSpotThenSlideActions13And47 = 0x005FE8F0; // type:func
+// src: BEHAVIOUR normal-action steps 0x13 and 0x47: walk to a spot, ease onto it and play one long animation (rp-C8)
+Char_WalkToSpotThenPlayLongMotion = 0x005FE8F0; // type:func
 // src: BEHAVIOUR falls in the motion for its condition, lies face up or down for 60 frames, reports who knocked it down and gets up
 Char_FallDownLieAndGetUp = 0x005FF150; // type:func
 // src: COMMUNITY unverified community label (high)
@@ -3873,9 +3873,8 @@ Char_LevelGunAndPlay = 0x00600F70; // type:func guess
 compose_related_actor_pair_node0d_pose_correction_from_timer_candidate = 0x006012C0; // type:func
 // src: COMMUNITY unverified community label (high)
 count_other_actors_in_motion_8 = 0x00601980; // type:func
-// src: COMMUNITY unverified community label (high)
-// src: BEHAVIOUR D_006D7110[29] static room prop handler creating a type-0x86 quad zone and queueing work
-StaticProp_InitZoneAndQueue = 0x00601D10; // type:func
+// src: BEHAVIOUR the typewriter's update: the Typewriter row of the update-slot table (rp-C8)
+Typewriter_Update = 0x00601D10; // type:func
 // src: COMMUNITY unverified community label (high)
 start_motion_0x64_then_advance = 0x00601ED0; // type:func
 // src: COMMUNITY unverified community label (high)
@@ -4344,8 +4343,8 @@ roll_periodic_reduction = 0x00631110; // type:func
 // src: COMMUNITY unverified community label (high)
 // src: COMMUNITY unverified community label (high)
 Char_SetFormAndCostume = 0x00631740; // type:func
-// src: COMMUNITY unverified community label (high)
-emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate = 0x006319F0; // type:func
+// src: BEHAVIOUR the hit effect on a random part of a hurt character's body (rp-C8)
+Effect_HitOnRandomBodyPart = 0x006319F0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 get_actor_d90_unsigned_halfword = 0x00631F50; // type:func
 // src: COMMUNITY unverified community label (high)
@@ -5581,8 +5580,8 @@ Zombie_IsInDownedStep = 0x0067A650; // type:func
 // src: COMMUNITY unverified community label (high)
 // src: BEHAVIOUR tells whether the actor is in action 4 and has played its motion past frame 90
 Zombie_HasFinishedActionFourMotion = 0x0067A6B0; // type:func
-// src: BEHAVIOUR out of health and its enemy set's status is 1
-Enemy_HasNoHealthAndSetFlagged = 0x0067A830; // type:func
+// src: BEHAVIOUR 1 when the zombie has no health left and its enemy set's respawn byte is 1 (it will fade out and come back) (rp-C8)
+Zombie_IsDeadToRespawn = 0x0067A830; // type:func
 // src: BEHAVIOUR four stores of 0xFF into its colour bytes
 Enemy_ResetColour = 0x0067A880; // type:func
 // src: BEHAVIOUR in neither the listed action 3 steps nor action 4 steps 0, 2, 7 to 11
@@ -9480,12 +9479,12 @@ ItemSlot_GetWeapon = 0x00584800; // type:func
 gEnemyMessageLengths = 0x006DC780;
 // src: BEHAVIOUR the hit shapes of the game program that any thing may take; entry 0 goes to enemies that start hidden or are out
 gSharedHitShapes = 0x0023A7F4;
-// src: BEHAVIOUR the first of the three tables of effect entries: a hit by message takes its stop, kind and flags from it
-gHitDefsMain = 0x006E7C90;
-// src: BEHAVIOUR the second of the three tables of effect entries (see gHitDefsMain)
-gHitDefsSecond = 0x006E0750;
-// src: BEHAVIOUR the third of the three tables of effect entries (see gHitDefsMain)
-gHitDefsThird = 0x006D6010;
+// src: BEHAVIOUR sound table 0: Sound_StartFromBank's table 0 (bank and sound number per sound id); 512 rows of 32 bytes (rp-C8)
+gSoundDefsMain = 0x006E7C90;
+// src: BEHAVIOUR sound table 1 of Sound_StartFromBank (rp-C8)
+gSoundDefsSecond = 0x006E0750;
+// src: BEHAVIOUR sound table 2 of Sound_StartFromBank (rp-C8)
+gSoundDefsThird = 0x006D6010;
 // src: BEHAVIOUR frames the forced room camera still has (Camera_ForceRoomCamera sets it)
 gForcedCameraTime = 0x003AEF56;
 // src: BEHAVIOUR for each room camera whether it is in use (Camera_ForceRoomCamera marks it)
@@ -9576,12 +9575,12 @@ Thanatos_ShouldLeaveForTarget = 0x006C4EE0; // type:func
 ColorProg_TickGlobal = 0x00547680; // type:func
 // src: BEHAVIOUR advances a falling effect along its rotated local velocity until it hits the floor, spawning impact effects or sampling child tracks
 Effect_UpdateRoomMotionTrack = 0x005489B0; // type:func
-// src: BEHAVIOUR like Char_WalkToSpotThenSlideWithMotion, for actions 0x3B and 0x14 (motion kind 0xB)
-Char_WalkToSpotThenSlideWithDoorMotion = 0x005FED60; // type:func
+// src: BEHAVIOUR normal-action steps 0x14 and 0x3B: as Char_WalkToSpotThenPlayLongMotion, with no shadow (rp-C8)
+Char_WalkToSpotPlayLongMotionNoShadow = 0x005FED60; // type:func
 // src: BEHAVIOUR walks on through a doorway for the walk-on distance, pulling the model root back; action 0x68 first plays the door model program and motion 0x2051
 Char_WalkOnThroughDoorway = 0x0063FED0; // type:func
-// src: BEHAVIOUR actions 0x42 and 0x65 at a door: walks to the door spot, then on through it for its walk-on distance; at a door fades out and changes rooms, elsewhere starts action 0x7E
-Char_WalkThroughDoorForActions42And65 = 0x0063F820; // type:func
+// src: BEHAVIOUR normal-action steps 0x42 and 0x65: walk to a door, through it and fade out as the room changes (rp-C8)
+Char_WalkOutThroughDoor = 0x0063F820; // type:func
 // src: BEHAVIOUR licker hit reaction: damage, let go, flinch, fall off its surface or knockback
 Licker_TakeHit = 0x005F0B50; // type:func
 // src: BEHAVIOUR thanatos entrance: leaps into the room and lands

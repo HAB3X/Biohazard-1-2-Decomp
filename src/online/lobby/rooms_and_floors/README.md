@@ -461,22 +461,22 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `alloc_room_browser_rows` | The five-row room list's widgets: the frame, then for each row its three texts, its marker and its cursor (update_room_scenario_icon); the page's table widgets ... |
-| `RoomList_DrawRow` | One row of the area list (channel 0), or its highlight (channel 1) |
-| `update_room_scenario_icon` | The small picture beside a room's name in the five-row list, chosen by the room's scenario bits; shown while the room is open (state 3, or 3 and above in File ... |
-| `RoomList_RowMarkerWidgetCb` | RoomList_RowMarkerWidgetCb: room list row marker widget callback |
-| `consume_room_browse_results` | The plaza list's answer (cnLBS_Read_RoomAllocation): while it runs (val 2), moves the progress gauge; done (val 0), reads every plaza's entry into PlazaInfo; ... |
-| `spawn_room_entry_widgets` | Builds the room entry dialog's widgets for a page kind from 0 to 3: the frames and pulsing arrows of its entry fields, or for kind 3 the three buttons; then ... |
+| `alloc_room_browser_rows` | Builds the area list's widgets when the list opens: the frame, then for each of the five rows its three pieces (see below), its marker and its scenario ... |
+| `RoomList_DrawRow` | Draws one row of the area list (channel 0), or its highlight (channel 1) |
+| `update_room_scenario_icon` | The small picture beside an area's name in the list, picked by the area's scenario bits |
+| `RoomList_RowMarkerWidgetCb` | Shows a row's marker when that row of the area list has its flag set, at the row's place |
+| `consume_room_browse_results` | Takes the server's answer to the area list request (cnLBS_Read_RoomAllocation) |
+| `spawn_room_entry_widgets` | Builds the room entry dialog's widgets for one page (kind 0 to 3): the frames and pulsing arrows of its fields, or for kind 3 the three buttons; then the ... |
 | `show_widget_and_reset_slide` | Shows the widget and resets its two slide values |
 | `place_scenario_icon_in_config` | Places a small picture after the chosen name on the room settings page; hidden when no name is chosen |
-| `draw_room_entry_page` | Draws the room entry dialog's page: the room name and password (with blanks while empty), the rule and each choice for the rooms found, the chosen character ... |
-| `place_room_config_field_frames` | The room entry dialog's frames (kind 0: the questions; 2: the texts), lit ones cycling their colour; 1: the chosen scenario's picture |
+| `draw_room_entry_page` | Draws the room entry dialog's page each frame: the room name and password (with blanks while empty), the rule and each choice for the rooms looked for, the ... |
+| `place_room_config_field_frames` | The room entry dialog's frames: kind 0 the questions, kind 2 the texts (the lit one's colour pulses); kind 1 the chosen scenario's picture |
 | `RoomEntry_PulseArrows` | The two arrows beside the room entry dialog's current line, fading in and out |
 | `MemberIcon_Show` | Shows the picture of the character a member picked (a fixed picture for an extra character), or hides it when the slot is empty |
-| `RoomSummary_DrawTexts` | The room summary's texts, by the widget's kind |
+| `RoomSummary_DrawTexts` | Draws the room summary's texts, by the widget's kind |
 | `place_scenario_icon_in_summary` | Places a small picture after the chosen name on the room summary page; hidden when no name is chosen |
 | `CharChoice_Build` | Lists the characters a player can pick for a room: the eight characters, each followed by its unlocked costumes (up to two), then the unlocked extra characters |
-| `lookup_id_to_index` | Returns the position of an id in the character table (ids are stored plus 1), or -1 when it is not listed |
+| `lookup_id_to_index` | Finds a character id in the character table (ids are kept plus 1) |
 
 ### [room_list_and_entry_widgets_f1.c](room_list_and_entry_widgets_f1.c)
 

@@ -1,13 +1,20 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > drawing > shapes.c */
-/* NETWK.BIN: draws the shapes pages are made of: rectangles, lines, triangles, frames and pieces of pictures.
+/* NETWK.BIN: draws the online lobby's web pages (the news, rankings and help pages the game shows from the server). A
+   page is a list of objects (text, links, buttons, text boxes, images, tables and cells), each with its place on the
+   page. The page view is the part of the page on screen; scrolling moves the page under it. This file draws the shapes
+   the pages are made of: rectangles, lines, triangles, frames and pieces of the browser's pictures (its "textures": the
+   pointer, buttons, boxes and scroll bars are cut from them), and then each page object.
 
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/browser_draw.c, src/lobby/browser_prims.c.
 
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
    LICENSES/borrowed-mh1.txt): src/lobby/f/lb_dr.c.
 
-   Some names are still listed by address or under another name; a #define gives each the name used here. */
+   Some names are still listed by address or under another name; a #define gives each the name used here.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release (it has no online play). */
 
 #include "capcom/common_9.h"
 #include "capcom/net_mode.h"
@@ -37,9 +44,10 @@
 extern void (*gDrawCallbacks[])(void);
 s32 chopLine(f32 *, f32 *, f32 *, f32 *);
 
-/* BsDrawTriangle: lobby web browser, draw triangle.
-   Draws a flat triangle in color, untextured.
-   File 1 JP/US + File 2 only. */
+/* BsDrawTriangle: Bs stands for lobby web browser.
+   Draws a flat triangle of one colour (no picture) through three points.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00730030
 // src: MH1 0x005E5D50
 void BsDrawTriangle(u32 color, f32 x0, f32 y0, f32 x1, f32 y1, f32 x2, f32 y2) {
@@ -56,8 +64,10 @@ void BsDrawTriangle(u32 color, f32 x0, f32 y0, f32 x1, f32 y1, f32 x2, f32 y2) {
     Prim_Tri(&tri);
 }
 
-/* Sets the render state the browser draws with and runs each of its gDrawCallbackCount draw callbacks.
-   File 1 JP/US + File 2 only. */
+/* Draws the browser each frame: sets the drawing settings it uses (see-through blending on, no depth), runs each of its
+   gDrawCallbackCount drawing functions in turn, then turns depth writing back on.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void run_browser_draw_callbacks(void) {
     void (**fn)(void);
     s32 n;
@@ -75,16 +85,15 @@ void run_browser_draw_callbacks(void) {
     flSetRenderState(RS_ZWRITE, 1);
 }
 
-/*
- * Draws a filled rectangle in color from its top left to its bottom right
- * corner, each corner first clamped to the 640 x 448 screen. The colour is the
- * first parameter, as in the line draws: only in this order do the callers
- * set up their arguments as the game's code does.
- *
- * @bug: the top edge is clamped to 640, not to 448 as the bottom edge is, so a
- * rectangle that starts below the screen is not pulled back onto it.
- * File 1 JP/US + File 2 only.
- */
+/* Draws a filled rectangle of one colour from its top left to its bottom right corner, each corner first kept on the
+   640 by 448 screen. The colour comes first, as in the line functions: only in this order do the callers set their
+   values up as the game's code does.
+
+   @bug the top edge is kept above 640, not 448 as the bottom edge is, so a rectangle that starts below the screen is
+   not pulled back onto it.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00725360
 // src: MH1 0x005DBA80
 void Draw_RectClipped(s32 color, f32 left, f32 top, f32 right, f32 bottom) {
@@ -124,13 +133,11 @@ void Draw_RectClipped(s32 color, f32 left, f32 top, f32 right, f32 bottom) {
     Prim_DrawRect(color, x1, y1, x2, y2);
 }
 
-/*
- * Draws a filled triangle in color through the three points, unless it is
- * off the screen: nothing is drawn when the third point is left of or
- * above the screen, or the first point right of or below it. The points
- * are not clamped. Page_DrawObjBack draws a cell border's corners with it.
- * File 1 JP/US + File 2 only.
- */
+/* Draws a filled triangle of one colour through three points, unless it is off the screen: nothing is drawn when the
+   third point is left of or above the screen, or the first point right of or below it. The points are not moved onto
+   the screen. Page_DrawObjBack draws a cell border's corners with it.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00725450
 // src: MH1 0x005DBB70
 void Draw_TriClipped(s32 color, f32 x0, f32 y0, f32 x1, f32 y1, f32 x2, f32 y2) {
@@ -149,13 +156,11 @@ void Draw_TriClipped(s32 color, f32 x0, f32 y0, f32 x1, f32 y1, f32 x2, f32 y2) 
     BsDrawTriangle(color, x0, y0, x1, y1, x2, y2);
 }
 
-/*
- * Draws one small mark from the browser's first texture at (x, y): the
- * pointer (PAGE_WIDGET_POINTER, or _POINTER_ACTIVE over something it can
- * act on; both 3 pixels up and left of the point), a radio button or a
- * check box, off or on. Other kinds draw nothing.
- * File 1 JP/US + File 2 only.
- */
+/* Draws one small mark from the browser's first picture at (x, y): the pointer (its active look when over something it
+   can act on; both 3 pixels up and left of the point), a round option button (radio button) or a tick box, off or on.
+   Other kinds draw nothing.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007254C0
 void Page_DrawMark(u8 kind, f32 x, f32 y) {
     switch (kind) {
@@ -180,14 +185,19 @@ void Page_DrawMark(u8 kind, f32 x, f32 y) {
     }
 }
 
-/* Draws a browser widget of the given kind (enum PageWidget) at (x, y), w by h, from the browser's textures, tinted by
-   color (0: untinted): the status bar, a text box, a button, the scroll arrows, tracks and thumbs (the thumbs in three
-   pieces when long enough), a closed drop-down list, and the highlights of image buttons. Nothing is drawn above the
-   screen's top by 32 or more, or below its bottom. The pointer's kinds draw nothing here (Page_DrawMark draws them);
-   most kinds use only one of w and h, or neither. File 2 moved two of the image-button highlights' pieces.
-   File 1 JP/US + File 2 only. */
+/* Draws one piece of the browser's look at (x, y), w wide and h high, cut from the browser's pictures and tinted by
+   color (0: no tint): the status bar, a text box, a button (up or pressed), the scroll arrows, tracks and thumbs (the
+   part you drag; drawn in three pieces when long enough), a closed drop-down list, and the image buttons' highlights.
+   Nothing is drawn 32 or more pixels above the screen or below its bottom. The pointer draws nothing here
+   (Page_DrawMark draws it). Most kinds use only one of w and h, or neither.
+
+   How the games differ: File 2 moved two of the image-button highlights' pieces.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 Page_DrawWidget (mh2-decomp, CC0): src/lobby/browser_draw.c, with Outbreak's highlights and screen test
 void Page_DrawWidget(u8 kind, f32 x, f32 y, f32 w, f32 h, s32 color) {
+    /* Off the screen: nothing to draw. */
     if (y < -32.0f || !(y <= 448.0f)) {
         return;
     }
@@ -196,6 +206,7 @@ void Page_DrawWidget(u8 kind, f32 x, f32 y, f32 w, f32 h, s32 color) {
     }
     switch (kind) {
     case PAGE_WIDGET_IMGBTN_1:
+        /* The image buttons' highlights. */
 #ifdef VERSION_F2
         Prim_DrawSprite(color, PageTex_Get(0), x - 2.0f, y - 1.0f, 22, 29, 42, 32, 65, 65);
 #else
@@ -221,6 +232,7 @@ void Page_DrawWidget(u8 kind, f32 x, f32 y, f32 w, f32 h, s32 color) {
         Prim_DrawSprite(color, PageTex_Get(1), x, y, 221, 30, 0, 0, 221, 30);
         break;
     case PAGE_WIDGET_BUTTON_PRESSED:
+        /* Buttons, the text box and the status bar: a left end, a right end and a stretched middle. */
         Prim_DrawSprite(color, PageTex_Get(0), x, y, 20, 20, 0, 64, 32, 96);
         Prim_DrawSprite(color, PageTex_Get(0), x + w - 20.0f, y, 20, 20, 32, 64, 64, 96);
         Prim_DrawSprite(color, PageTex_Get(0), 16.0f + x, y, w - 32.0f, 20, 16, 64, 32, 96);
@@ -241,6 +253,7 @@ void Page_DrawWidget(u8 kind, f32 x, f32 y, f32 w, f32 h, s32 color) {
         Prim_DrawSprite(color, PageTex_Get(0), x - 1.0f, y, w - 1.0f, 20, 16, 160, 32, 192);
         break;
     case PAGE_WIDGET_ARROW_UP:
+        /* The scroll arrows; pressed, the same picture turned round. */
         Prim_DrawSprite(color, PageTex_Get(0), x, y, 16, h, 224, 64, 256, 96);
         break;
     case PAGE_WIDGET_ARROW_DOWN:
@@ -265,6 +278,7 @@ void Page_DrawWidget(u8 kind, f32 x, f32 y, f32 w, f32 h, s32 color) {
         Prim_DrawSprite(color, PageTex_Get(0), x, y, 16, h, 256, 160, 224, 128);
         break;
     case PAGE_WIDGET_SELECT:
+        /* A closed drop-down list: a text box with a down arrow at its right. */
         Page_DrawWidget(PAGE_WIDGET_TEXT_BOX, x, y, w, h, 0);
         Page_DrawWidget(PAGE_WIDGET_ARROW_DOWN, x + w - 16.0f, 1.0f + y, 16.0f, h, 0);
         break;
@@ -273,6 +287,7 @@ void Page_DrawWidget(u8 kind, f32 x, f32 y, f32 w, f32 h, s32 color) {
         Page_DrawWidget(PAGE_WIDGET_ARROW_DOWN_PRESSED, x + w - 16.0f, 1.0f + y, 16.0f, h, 0);
         break;
     case PAGE_WIDGET_VTHUMB:
+        /* The scroll bars' thumbs and tracks; a long thumb as two ends and a stretched middle. */
         if (h < 32.0f) {
             Prim_DrawSprite(color, PageTex_Get(0), x, y, w, h, 96, 64, 128, 96);
             break;
@@ -302,15 +317,17 @@ void Page_DrawWidget(u8 kind, f32 x, f32 y, f32 w, f32 h, s32 color) {
     }
 }
 
-/* Draws page texture id whole at x, y, w by h.
-   File 1 JP/US + File 2 only. */
+/* Draws a loaded page picture whole at (x, y), stretched to w by h.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Page_DrawImage(u16 texSlot, f32 x, f32 y, f32 w, f32 h, s32 srcW, s32 srcH) {
     Prim_DrawSprite(-1, gBrowserWork->texHandle[texSlot], x, y, w, h, 0, 0, gBrowserWork->texWidth[texSlot],
                     gBrowserWork->texHeight[texSlot]);
 }
 
-/* Draws the dialog frame: four 32 pixel corners and the stretched edges and middle between them.
-   File 1 JP/US + File 2 only. */
+/* Draws a dialog box's frame: four 32-pixel corners, with the edges and the middle stretched between them.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void drawDialogMenu(f32 x0, f32 y0, f32 x1, f32 y1) {
     f32 w = x1 - x0 - 64.0f;
     f32 h = y1 - y0 - 64.0f;
@@ -328,21 +345,20 @@ void drawDialogMenu(f32 x0, f32 y0, f32 x1, f32 y1) {
     Prim_DrawSprite(-1, PageTex_Get(0), x1 - 32.0f, y1 - 32.0f, 32, 32, 34, 34, 2, 2);
 }
 
-/* Clips the rectangle to the screen and, unless it is off it, draws it one pixel wider and taller: a vertical line.
-   File 1 JP/US + File 2 only. */
+/* Draws a vertical line one pixel wide: keeps the rectangle on the screen (chopLine) and, unless it is off it, draws it
+   one pixel wider and taller.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Draw_VLineClipped(u32 color, f32 x0, f32 y0, f32 x1, f32 y1) {
     if (chopLine(&x0, &y0, &x1, &y1) != 0) {
         Prim_DrawRect(color, x0, y0, 1.0f + x1, 1.0f + y1);
     }
 }
 
-/*
- * Clips the rectangle from (x0, y0) to (x1, y1) to the screen
- * (chopLine) and, unless it is off the screen, draws it in color
- * one pixel taller. Every caller passes the same y twice, so it draws a
- * horizontal line one pixel high.
- * File 1 JP/US + File 2 only.
- */
+/* Draws a horizontal line one pixel high: keeps the rectangle from (x0, y0) to (x1, y1) on the screen (chopLine) and,
+   unless it is off it, draws it one pixel taller. Every caller passes the same y twice.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00726550
 // src: MH1 0x005DCEF0
 void Draw_HLineClipped(s32 color, f32 x0, f32 y0, f32 x1, f32 y1) {
@@ -351,21 +367,18 @@ void Draw_HLineClipped(s32 color, f32 x0, f32 y0, f32 x1, f32 y1) {
     }
 }
 
-/*
- * Draws a frame thickness pixels thick in color around the rectangle from
- * (x0, y0) to (x1, y1), clipped to the page view: the corners are kept
- * inside the page's margins and its 584 by 380 view, and nothing is
- * drawn when the top left corner lies right of or below the view. The
- * focus draws frame the focused object with it. Both branches of the
- * style test are the same; the test stays as the game's code has it.
- * File 1 JP/US + File 2 only.
- */
+/* Draws a frame, thickness pixels thick, around a rectangle, kept inside the page view (the page's margins and its 584
+   by 380 view); nothing is drawn when the top left corner is right of or below the view. It frames the object the
+   cursor is on. Both branches of the style test are the same; the test stays as the game's code has it.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007265C0
 void Page_DrawFrame(s32 color, s32 thickness, f32 x0, f32 y0, f32 x1, f32 y1) {
     BrowserState *pageState = gBrowserState;
     s16 left = pageState->marginLeft;
     s16 top;
 
+    /* Keep the corners inside the margins. */
     if (x0 < left) {
         x0 = left;
     }
@@ -406,19 +419,17 @@ void Page_DrawFrame(s32 color, s32 thickness, f32 x0, f32 y0, f32 x1, f32 y1) {
             y1 = (s16)(top + PAGE_VIEW_H);
         }
     }
+    /* The four sides: top, right, bottom, left. */
     Prim_DrawRect(color, x0, y0, x1, y0 + thickness);
     Prim_DrawRect(color, x1 - thickness, y0, x1, y1);
     Prim_DrawRect(color, x0, y1 - thickness, x1, y1);
     Prim_DrawRect(color, x0, y0, x0 + thickness, y1);
 }
 
-/*
- * Draws a one-pixel frame in color around the rectangle from (x0, y0) to
- * (x1, y1), its corners kept inside the page's margins. It frames the
- * drop-down list, an image not yet loaded and the choice in the browser's
- * menu box.
- * File 1 JP/US + File 2 only.
- */
+/* Draws a one-pixel frame around a rectangle, its corners kept inside the page's margins. It frames the drop-down list,
+   an image not yet loaded and the choice in the browser's menu box.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007268C0
 void Page_DrawThinFrame(s32 color, f32 x0, f32 y0, f32 x1, f32 y1) {
     BrowserState *pageState = gBrowserState;
@@ -441,14 +452,10 @@ void Page_DrawThinFrame(s32 color, f32 x0, f32 y0, f32 x1, f32 y1) {
     Prim_DrawRect(color, x0, y0, 1.0f + x0, y1);
 }
 
-/*
- * Clips the rectangle with corners (*x0, *y0) and (*x1, *y1) to the 640 x 448
- * screen in place and returns 1, or returns 0 when it lies wholly off the
- * screen (its left edge right of the screen, its right edge left of it,
- * and so for the top and bottom). The left and top edges are clamped to
- * 0, the right to 640 and the bottom to 448. The line draws call it.
- * File 1 JP/US + File 2 only.
- */
+/* Keeps a rectangle (its corners at *x0, *y0 and *x1, *y1) on the 640 by 448 screen, moving its edges in place. Out: 1,
+   or 0 when it lies wholly off the screen. The line functions call it.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072AAF0
 // src: MH1 0x005E0ED0
 s32 chopLine(f32 *x0, f32 *y0, f32 *x1, f32 *y1) {
@@ -486,28 +493,26 @@ s32 chopLine(f32 *x0, f32 *y0, f32 *x1, f32 *y1) {
     return 1;
 }
 
-/*
- * Darkens the whole screen with a half-transparent black rectangle.
- * draw_page_frame_and_fade, which draws the frame, calls it to dim the page behind a dialog.
- * File 1 JP/US + File 2 only.
- */
+/* Darkens the whole screen with a half see-through black rectangle, to dim the page behind a dialog
+   (draw_page_frame_and_fade calls it).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072A590
 // src: MH1 0x005E09D0
 void drawScreenFilter(void) {
     Draw_RectClipped(BROWSER_DIM, 0.0f, 0.0f, 640.0f, 448.0f);
 }
 
-/*
- * Draws a page object's background, before the objects themselves
- * (DlgPage_Draw calls it for each object, last to first), when it lies on
- * the page view: a table's colour and, with a border, a one-pixel bevel;
- * a cell's fill, or its border (a bevel of light and dark edges, or one
- * colour); a loaded table or cell background image, tiled. The light
- * edges are grey on a white page. The scroll x is declared before the
- * kind, and the colour local serves only the test and the first
- * rectangle: only so does the compiler assign registers as the game did.
- * File 1 JP/US + File 2 only.
- */
+/* Draws a page object's background, before the objects themselves (DlgPage_Draw calls it for each object, last to
+   first), when it lies on the page view: a table's colour and, with a border, a one-pixel raised edge (a bevel: light
+   on two sides, dark on the other two); a cell's fill, or its border (a bevel, or one colour); a loaded background
+   picture of a table or cell, repeated across it. The light edges are grey on a white page.
+
+   match: the scroll x is declared before the kind, and the colour local serves only the test and the first rectangle:
+   only so does the compiler assign registers as the game did.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00726C30
 void Page_DrawObjBack(BrowserObj *pageObj) {
     f32 innerY;
@@ -523,6 +528,7 @@ void Page_DrawObjBack(BrowserObj *pageObj) {
     s32 color; /* the test and the first rectangle; the others read pageObj->color again, as the game does */
     BrowserState *pageState;
 
+    /* Only tables, cells and loaded cell backgrounds have a background. */
     kind = pageObj->kind;
     switch (kind) {
     case PAGE_OBJ_CELL:
@@ -536,6 +542,7 @@ void Page_DrawObjBack(BrowserObj *pageObj) {
     default:
         return;
     }
+    /* Skip it when it is off the page view; else turn its place into a place on screen. */
     pageState = gBrowserState;
     scrollX = pageState->x;
     x = pageObj->x;
@@ -558,11 +565,13 @@ void Page_DrawObjBack(BrowserObj *pageObj) {
     y1 = y0 + pageObj->h;
     switch (kind) {
     case PAGE_OBJ_IMAGE:
+        /* A background picture: repeat it across the object. */
         Page_TileImage(pageObj, pageObj->tex);
         return;
     case PAGE_OBJ_CELL:
         switch (pageObj->sub) {
         case PAGE_CELL_BORDER:
+            /* A cell's border: no colour gives a bevel (corners cut with triangles), else one colour. */
             if (pageObj->field == 0) {
                 return;
             }
@@ -594,6 +603,7 @@ void Page_DrawObjBack(BrowserObj *pageObj) {
             }
             return;
         case PAGE_CELL_FILL:
+            /* A cell's fill colour. */
             if (pageObj->color >= 0) {
                 Draw_RectClipped(pageObj->color | 0xFF000000, x0, y0, x1, y1);
                 return;
@@ -602,6 +612,7 @@ void Page_DrawObjBack(BrowserObj *pageObj) {
         }
         break;
     case PAGE_OBJ_TABLE:
+        /* A table: its colour, then its bevel when it has a border. */
         if (pageObj->color >= 0) {
             Draw_RectClipped(pageObj->color | 0xFF000000, x0, y0, x1, y1);
         }
@@ -628,12 +639,13 @@ void Page_DrawObjBack(BrowserObj *pageObj) {
     }
 }
 
-/* Draws one page object if it lies on the page view (text may start up to 40 pixels above it) and sets its visible byte
-   to say so. By kind: text; links and underlined text (underlined with PAGE_STYLE_UNDERLINE_LINKS); struck-out text;
-   buttons (drawn pressed until the press timer ends); text and password boxes (the value cut to the box, or asterisks);
-   the closed drop-down list; rules; radio buttons and check boxes; images (the texture, or a frame with the image's
-   text while it isn't loaded). Page_DrawObjBack draws tables and cells. Widget texts are drawn in the default colour.
-   File 1 JP/US + File 2 only. */
+/* Draws one page object when it lies on the page view (text may start up to 40 pixels above it), and notes whether it
+   was drawn (visible). By kind: text; links and underlined text (links underlined when the page asks); struck-out text;
+   buttons (drawn pressed until the press timer ends); text and password boxes (the text cut to the box, or asterisks);
+   the closed drop-down list; lines across the page (rules); option buttons and tick boxes; pictures (the picture, or a
+   frame with its text while it is not loaded). Page_DrawObjBack draws tables and cells.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00727440
 void Page_DrawObj(BrowserObj *pageObj) {
     f32 x0;
@@ -647,6 +659,7 @@ void Page_DrawObj(BrowserObj *pageObj) {
     s32 selectState;
     char buf[640];
 
+    /* Skip objects off the page view (tables and cells are drawn by Page_DrawObjBack). */
     pageObj->visible = 0;
     switch (pageObj->kind) {
     case PAGE_OBJ_IMAGE:
@@ -693,6 +706,7 @@ void Page_DrawObj(BrowserObj *pageObj) {
         break;
     }
     }
+    /* On the view: note it, and turn its place into a place on screen. */
     pageObj->visible = 1;
     x0 = pageObj->x - (f32)gBrowserState->x;
     y0 = pageObj->y - (f32)gBrowserState->y;
@@ -703,6 +717,7 @@ void Page_DrawObj(BrowserObj *pageObj) {
         Page_DrawTextLine(pageObj->palette, pageObj->color, pageObj->field, pageObj->size, x0, y0, pageObj->s1);
         break;
     case PAGE_OBJ_LINK:
+        /* A link: its text, underlined when the page asks. */
     case PAGE_OBJ_UNDERLINED:
         Page_DrawTextLine(pageObj->palette, pageObj->color, pageObj->field, pageObj->size, x0, y0, pageObj->s2);
         if ((gBrowserState->style & PAGE_STYLE_UNDERLINE_LINKS) >> 7) {
@@ -710,6 +725,7 @@ void Page_DrawObj(BrowserObj *pageObj) {
         }
         break;
     case PAGE_OBJ_SUBMIT:
+        /* A button, up or pressed; a one-letter label sits further in. */
     case PAGE_OBJ_RESET:
     case PAGE_OBJ_BUTTON:
         if (gBrowserWork->pressTimer == 0) {
@@ -733,6 +749,7 @@ void Page_DrawObj(BrowserObj *pageObj) {
         }
         break;
     case PAGE_OBJ_TEXT_INPUT:
+        /* A text box: its text, cut to what fits. */
         Page_DrawWidget(PAGE_WIDGET_TEXT_BOX, x0, y0, pageObj->w, pageObj->h, 0);
         if (strlen(pageObj->s2) == 0) {
             break;
@@ -749,12 +766,14 @@ void Page_DrawObj(BrowserObj *pageObj) {
         }
         break;
     case PAGE_OBJ_PASSWORD:
+        /* A password box: asterisks for any text. */
         Page_DrawWidget(PAGE_WIDGET_TEXT_BOX, x0, y0, pageObj->w, pageObj->h, 0);
         if (strlen(pageObj->s2) != 0) {
             Page_DrawTextLine(pageObj->palette, -1, pageObj->field, pageObj->size, 4.0f + x0, 3.0f + y0, "********");
         }
         break;
     case PAGE_OBJ_SELECT:
+        /* A closed drop-down list with its chosen text; pressed until the press timer ends. */
         selectState = pageObj->active;
         if ((u32)(selectState - PAGE_SELECT_CLOSED) < 2) {
             if (selectState == PAGE_SELECT_CLOSED) {
@@ -769,6 +788,7 @@ void Page_DrawObj(BrowserObj *pageObj) {
         }
         break;
     case PAGE_OBJ_RULE:
+        /* A line across the page: a dot, one line, or a black line over a light one. */
         switch ((s16)pageObj->h) {
         case 2:
             if ((s16)pageObj->w == 2) {
@@ -814,6 +834,7 @@ void Page_DrawObj(BrowserObj *pageObj) {
         }
         break;
     case PAGE_OBJ_IMAGE:
+        /* A picture; not loaded yet: a frame with its text. */
         if (pageObj->sub == PAGE_IMG_LOADED && gBrowserWork->texHandle[pageObj->tex] != 0) {
             if (*(u8 *)pageObj->s2 != 0) {
                 Page_DrawImage(pageObj->tex, x0, y0, pageObj->w, pageObj->h, gBrowserWork->texWidth[pageObj->tex],
@@ -830,6 +851,7 @@ void Page_DrawObj(BrowserObj *pageObj) {
         }
         break;
     case PAGE_OBJ_STRUCK:
+        /* Struck-out text: a line through the middle. */
         Page_DrawTextLine(pageObj->palette, pageObj->color, pageObj->field, pageObj->size, x0, y0, pageObj->s2);
         strikeY = y1 - (f32)(pageObj->size / 2);
         Draw_RectClipped(pageObj->color | 0xFF000000, x0, strikeY - 1.0f, x1, 2.0f + strikeY);
@@ -857,12 +879,16 @@ void Page_DrawObj(BrowserObj *pageObj) {
 #endif
 /* match: the drop-down list compiles to the game's code only at the compiler's optimization level 4 */
 #pragma optimization_level 4
-/* Draws the open drop-down list of the select object at listObjIdx: it places the scroll thumb from listTop (clamping
-   both at the ends), draws the box above or below the field (listUp), a blue bar on the row under the pointer, a
-   scroll bar when there are over 10 options, and up to 10 options from listTop, the chosen one on a green bar.
-   File 2 counts the pointer as over the list up to its right edge when the list has no scroll bar, and counts a row's
-   edge as part of the row.
-   File 1 JP/US + File 2 only. */
+/* Draws an open drop-down list (the select object at listObjIdx) while the player picks from it. It places the scroll
+   thumb from listTop (keeping both at the ends), draws the box above or below the field (listUp), a blue bar on the row
+   under the pointer, a scroll bar when there are over 10 options, and up to 10 options from listTop, the chosen one on
+   a green bar.
+
+   How the games differ: File 2 counts the pointer as over the list up to its right edge when the list has no scroll
+   bar, and counts a row's edge as part of the row.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00727F20
 void Page_DrawDropList(s32 listObjIdx) {
     BrowserObj *selectObj;
@@ -879,6 +905,7 @@ void Page_DrawDropList(s32 listObjIdx) {
     s16 pointerY;
     s32 optionCount;
 
+    /* Find the select object being picked from and its options after it. */
     for (i = 0; i < PAGE_OBJ_COUNT; i++) {
         if (PAGE_OBJ(i) == NULL || PAGE_OBJ(i)->active == 0) {
             break;
@@ -894,6 +921,7 @@ void Page_DrawDropList(s32 listObjIdx) {
                     break;
                 }
             }
+            /* Place the scroll thumb by the first option shown, kept on the track. */
             gBrowserSub->thumbTop = (gBrowserSub->listTop - 1) * 144 / gBrowserSub->listCount + 18;
             gBrowserSub->thumbBottom = 1440 / gBrowserSub->listCount + gBrowserSub->thumbTop;
             gBrowserSub->thumbLen = gBrowserSub->thumbBottom - gBrowserSub->thumbTop;
@@ -912,10 +940,12 @@ void Page_DrawDropList(s32 listObjIdx) {
                     gBrowserSub->listTop = gBrowserSub->listCount - 9;
                 }
             }
+            /* The field's place on screen. */
             selectObj = PAGE_OBJ(i);
             x0 = selectObj->x - (f32)gBrowserState->x;
             y0 = selectObj->y - (f32)gBrowserState->y;
             x1 = x0 + selectObj->w;
+            /* The list opens upward: its box, the bar under the pointer, its scroll bar. */
             if (gBrowserSub->listUp != 0) {
                 Draw_RectClipped(-1, x0, y0, x1, y0 - (f32)(PAGE_OBJ(j - 1)->tex * DROPLIST_ROW_H));
                 Page_DrawThinFrame(BROWSER_BLACK, x0, y0, x1, y0 - (f32)(PAGE_OBJ(j - 1)->tex * DROPLIST_ROW_H));
@@ -957,6 +987,7 @@ void Page_DrawDropList(s32 listObjIdx) {
                                     (f32)(gBrowserSub->thumbBottom - gBrowserSub->thumbTop), 0);
                 }
             } else {
+                /* The list opens downward: the same below the field. */
                 Draw_RectClipped(-1, x0, 20.0f + y0, x1, (20.0f + y0) + (f32)(PAGE_OBJ(j - 1)->tex * DROPLIST_ROW_H));
                 Page_DrawThinFrame(BROWSER_BLACK, x0, 4.0f + (16.0f + y0), x1,
                                    (20.0f + y0) + (f32)(PAGE_OBJ(j - 1)->tex * DROPLIST_ROW_H));
@@ -965,6 +996,7 @@ void Page_DrawDropList(s32 listObjIdx) {
                     if (!((f32)gBrowserSub->cursorY <= (20.0f + y0))) {
                         rowCount = PAGE_OBJ(j - 1)->tex;
                         if ((f32)gBrowserSub->cursorY < (20.0f + y0) + (f32)(rowCount * DROPLIST_ROW_H)) {
+                            /* The options, from the first shown, at most 10; the chosen one on a green bar. */
                             for (k = 0; k < PAGE_OBJ(j - 1)->tex; k++) {
                                 if (PAST_EDGE((f32)gBrowserSub->cursorY, (20.0f + y0) + (f32)(k * DROPLIST_ROW_H)) &&
                                     (f32)gBrowserSub->cursorY < (20.0f + y0) + (f32)((k + 1) * DROPLIST_ROW_H)) {

@@ -25,8 +25,9 @@
 /* A character is hit.
 
    What the player sees: the character flinches toward or away from the blow. A light hit is a stagger; a hard hit
-   (strength 2) throws it down and it slides along the floor. With a wall right behind it, it staggers on the spot, or
-   slumps down against the wall if the wall can be leaned on. In deep water it has its own two animations.
+   (strength 2) throws it down and it slides along the floor. With a wall within 60 units on the side it is knocked
+   to, it staggers on the spot, or slumps down against the wall if the wall can be leaned on. In deep water it has
+   its own two animations.
    When the game runs it: once a frame while the character is in this step of the hurt action.
    In: o, the character. Out: nothing.
 
@@ -71,7 +72,7 @@ void Char_StepStruckF2(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        o->motionKind = 0x90; /* what others see it doing: 0x90, "being shoved or knocked over" */
+        o->motionKind = 0x90; /* what others see it doing: being shoved or knocked over (0x90) */
         o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         /* A hit of strength 0: safe from hits for 10 frames of game time only. */
@@ -84,15 +85,16 @@ void Char_StepStruckF2(DrawObjFull *o) {
         } else {
             request_random_actor_sound_variant(o); /* one of two sounds, at random */
             /* the hit effect on a random part of the body */
-            emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
+            Effect_HitOnRandomBodyPart(o);
         }
-        /* Which way is it knocked? Hurt step 0xC: forwards or backwards at random, and no wall test. */
+        /* Which way is it knocked? Hurt step 0xC (a hit that names no direction): forwards or backwards at random,
+           and no wall test. */
         if (o->hurtStep == 0xC) {
             o->act[3] = random_number(1) & 1;
             blocked = 0;
         } else {
-            /* Otherwise find who hit it. For a shot (hitter type 9) that is the shot's owner; hurt step 0x55 has
-               nobody. */
+            /* Otherwise find who hit it. For a shot (hitter type 9) that is the shot's owner; a shot with hurt step
+               0x55 counts as nobody's. Both owner branches below make the same call; the original has them twice. */
             switch (o->hitterType) {
             case 9:
                 if (o->hurtStep == 0x55) {
@@ -113,12 +115,15 @@ void Char_StepStruckF2(DrawObjFull *o) {
                 by = Char_Get(o->hitterType, o->hitterIndex); /* who did it, from its hit record */
                 break;
             }
-            /* Nobody to blame: use the hit's own direction, turned round; if that points up or down, use the way the
-               character faces (at random for a light hit, straight back for a hard one). */
+            /* Nobody to blame: use the hit's own direction, turned round. If that points up or down (or this is hurt
+               step 0xC), use the way the character faces instead: for a hard hit straight back; for a light hit each
+               of the three parts (left-right, up-down, front-back) is flipped or not at random, so the direction can
+               end up neither straight forwards nor straight back. */
             if (by == NULL || by->active == 0) {
                 dir = *(Vec3 *)o->hitDir;
-                /* Written this way so it rebuilds the original exactly; the game plays the same. match: y as the
-                   vector's second number, or its address is kept */
+                /* The up-down part is read as the second number of the three. Written this way so it rebuilds the
+                   original exactly; the game plays the same. match: y as the vector's second number, or its address
+                   is kept */
                 if (!(flAbs(((f32 *)&dir)[1]) < 1.0f) || o->hurtStep == 0xC) {
                     if (o->hitStrength == 0) {
                         dir.x = o->forward[0] * (random_number(1) ? -1.0f : 1.0f);
@@ -134,8 +139,8 @@ void Char_StepStruckF2(DrawObjFull *o) {
                     dir.y *= -1.0f;
                     dir.z *= -1.0f;
                 }
-            /* Somebody: the line from them to the character; or, when the hit names an angle (unk14C), the attacker's
-               heading turned by it. */
+            /* Somebody: the line from them to the character; or, when the hit carries a turn of its own (byte 0x14C,
+               in 256ths of a full turn), the attacker's heading turned by that much. */
             } else if (o->unk14C == 0) {
                 dir.x = o->pos[0] - by->pos[0];
                 dir.y = o->pos[1] - by->pos[1];
@@ -154,7 +159,10 @@ void Char_StepStruckF2(DrawObjFull *o) {
             if (o->act[3] == 0) {
                 o->rot[1] += 0x8000;
             }
-            /* Is there a wall 60 units that way? "blocked" becomes 1 for a wall, 2 for a wall it can slump against. */
+            /* Is there a wall 60 units that way? "blocked" becomes 1 for a wall, 2 for a wall it can slump against.
+               The probe answers with the marks of the wall it met (0 for none). The character's own motion list must
+               also have an entry 0x1FF for a plain wall to count. A wall with mark 0x9000 in its lower half and 0x800
+               in its upper half is one it can slump against. */
             hit = Char_ProbeAhead(o, 0x1FFFF, 0, o->act[3] ? 60.0f : -60.0f);
             blocked = hit != 0;
             if (blocked) {
@@ -196,8 +204,12 @@ void Char_StepStruckF2(DrawObjFull *o) {
                 if (o->act[1] == 0x4A) {
                     o->act[3] = random_number(1) & 1;
                 }
+                /* In hurt step 0x4A the side is picked at random again. Then the hit animation for this hit and
+                   side, kept in byte 0xC32 too. */
                 o->unk_C32 = select_hit_response_motion(o, o->act[3] != 0);
                 motion = o->unk_C32;
+                /* A light hit outside step 0x40: first start animation 0x2051 as if the character were fine, then
+                   put its real condition back. */
                 if (o->act[1] != 0x40 && o->hitStrength == 0) {
                     condition = o->condition;
                     o->condition = CONDITION_FINE;
@@ -211,7 +223,8 @@ void Char_StepStruckF2(DrawObjFull *o) {
                 }
             }
         } else {
-            /* A wall to slump against: stand 50 units out from it, back or front to the wall, and go to piece 10. */
+            /* A wall to slump against: stand 50 units out from where the probe met it, back or front to the wall, and
+               go to piece 10. */
             o->act[2] = 10;
             o->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it */
             zero[0] = 0.0f;
@@ -227,13 +240,14 @@ void Char_StepStruckF2(DrawObjFull *o) {
         }
         break;
     case 1:
-        /* Piece 1: play the stagger to its mark. */
+        /* Piece 1: play the stagger until the second animation layer reaches its frame with mark 0x40. */
         Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         if (o->motionTracks[1].event & 0x40) {
             o->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
+        /* Piece 2: stand up again. */
         o->motionKind = 0; /* what others see it doing: nothing special */
         o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
         /* Back to action 1 (moving about normally), standing. */
@@ -274,14 +288,15 @@ void Char_StepStruckF2(DrawObjFull *o) {
                 o->accel[2] = 0.0f;
             }
         }
-        /* Has it reached the floor (or the water's surface, with status flag 0x1000000)? Then, once the animation is
-           far enough, on to piece 5. */
+        /* Has it reached the floor? Then, once the animation is past frame unk8, on to piece 5. On one of the room's
+           moving objects (status mark 0x1000000) the floor is that object's height: D_00397214[0] plus the
+           object's own rise (func_0068B270 of object number unkCB0). */
         floor = Coll_GetFloorHeight(o->pos, &kind, 0xFF) - 0.1f;
         if (o->status & 0x1000000) {
             floor = D_00397214[0] + func_0068B270(o->unkCB0);
         }
         if (o->pos[1] + o->vel[1] < floor) {
-            o->moveFlags &= ~2;
+            o->moveFlags &= ~2; /* it need not stay on its floor */
             if (!(o->motionTracks[0].frame < o->motionTracks[0].unk8)) {
                 o->act[2]++; /* on to the next piece */
                 break;
@@ -310,6 +325,7 @@ void Char_StepStruckF2(DrawObjFull *o) {
                 o->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it */
                 /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
                 or_primary_motion_track_flags_82(o);
+                /* the slump: row 12 or 11 of the characters' shared animation list D_006D57D0 */
                 Char_StartMotionRef(o, 0.0f, 10.0f, (MotRef *)&D_006D57D0[(o->act[3] ? 12 : 11) * 8]);
                 break;
             }
@@ -326,6 +342,7 @@ void Char_StepStruckF2(DrawObjFull *o) {
         o->vel[2] -= o->accel[2];
         o->pushLocal[2] = o->vel[2] * (o->act[3] ? 1.0f : -1.0f);
         o->timer0--;
+        /* Tilt from upright (0) to flat (1) over the animation's length; dust where it lands. */
         o->actionFlags |= 1;
         o->tilt = 0.0f;
         o->tiltStep = 1.0f / FRAMES(o->motionTracks[0].endFrame);
@@ -336,6 +353,7 @@ void Char_StepStruckF2(DrawObjFull *o) {
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
             o->act[2] = 0xFF;
         }
+        /* Slow down a little each frame; on the slide's last frame stop dead. */
         if (o->timer0 != 0) {
             o->vel[2] -= --o->timer0 != 0 ? o->accel[2] : o->vel[2];
             o->pushLocal[2] = o->vel[2] * (o->act[3] ? 1.0f : -1.0f);
@@ -347,6 +365,7 @@ void Char_StepStruckF2(DrawObjFull *o) {
         o->moveFlags |= 7; /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
+        /* the slump: row 11 or 12 of the characters' shared animation list D_006D57D0 */
         Char_StartMotionRef(o, 0.0f, 10.0f, (MotRef *)&D_006D57D0[(o->act[3] == 0 ? 11 : 12) * 8]);
         break;
     case 11:
@@ -365,7 +384,7 @@ void Char_StepStruckF2(DrawObjFull *o) {
         Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
         break;
     case 0xFF:
-        Char_KnockDownF2(o, 0);
+        Char_KnockDownF2(o, 0); /* lie knocked down */
         break;
     }
     /* The push from all this is never more than 10 units a frame, either way. */
@@ -374,8 +393,8 @@ void Char_StepStruckF2(DrawObjFull *o) {
     }
     if (o->pushLocal[2] < -10.0f) {
         o->pushLocal[2] = -10.0f;
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: an early return
-           keeps the slots after the branches above empty. */
+        /* The return here changes nothing in the game. Written this way so it rebuilds the original exactly; the
+           game plays the same. match: an early return keeps the slots after the branches above empty. */
         return;
     }
 }

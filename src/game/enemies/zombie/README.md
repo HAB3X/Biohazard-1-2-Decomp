@@ -247,7 +247,7 @@ Drafts that do not match the game yet: `Zombie_WaitForEventThenLeave`.
 | `Zombie_TurnAndRecoil` | Action 3, step 0: turns to whoever hit it and plays motion 0xA; then it dies (action 4, step 0) when it has no health left, goes for a target it can reach, or ... |
 | `Enemy45_HurtSecondSlot` | Action 3, step 2: the same as step 1 |
 | `dispatch_step_5E68A0` | Action 4, dying or down: runs the function of its current step |
-| `Zombie_DownedWait` | Action 4, step 1, sub-step 4: plays its motion until its wait runs out, then starts step 4 when byte 0x44 of its enemy set is 1, else step 5 |
+| `Zombie_DownedWait` | Action 4, step 1, sub-step 4: plays its motion until its wait runs out, then starts step 4 when its enemy set's respawn byte is 1 (it comes back), else step 5 |
 | `Enemy45_StayDownHidden` | Action 4, step 5: stays hidden |
 | `Enemy45_StayHidden` | Action 5, steps 0 and 1: stays hidden and out of play |
 | `Zombie_WaitToComeOutOfDoor` | Action 5, step 2: hidden in motion 0, having taken its enemy set's byte 0x43 as the door to come out of (byte 0x24), until the set may start (byte 0x2E); then ... |
@@ -263,7 +263,7 @@ Drafts that do not match the game yet: `Zombie_WaitForEventThenLeave`.
 | `Enemy45_SetStepTimers` | Sets how long the step it is starting waits: at random 60 to 150 frames for action 1 step 1 and 30 or 60 for step 2; step 6 takes the heading to turn to ... |
 | `Enemy45_StartHurt` | Starts action 3 after a hit: step 0 for a hit of kind 0 (byte 0x140), step 1 for kinds 1 and 2 |
 | `Enemy45_MoveThroughDoor` | Sends it through door x into another room: moves its set on along its route, takes the point of route node `node` there, stores where it comes out, with one of ... |
-| `Zombie_IsDeadAndFlagged` | Whether it is dead and byte 0x44 of its enemy set is 1 |
+| `Zombie_IsDeadToRespawnF2` | 1 when the zombie has no health left and its enemy set's respawn byte is 1: it will fade out and come back at a respawn point instead of lying where it fell |
 | `Zombie_CanApproachSavedSpot` | When the saved action is 1, at step 0 to 5, works out the way and the turn to the saved place, and whether it is more than 200 away |
 | `Enemy45_StartSlideToSavedPlace` | Starts action 1, step 8: sliding to the saved place |
 | `Zombie_UpdateHeadLook` | With track set, keeps its head turned to its target while that is within 2000 and less than 0x6000 to either side; otherwise turns it back to the front |
@@ -480,7 +480,7 @@ Drafts that do not match the game yet: `Identity_F32`, `Zombie_ChooseStepByHomeD
 | `Zombie_PickStagger` | Picks the actor's next substate at random from one of two lists and plays a sound |
 | `Zombie_EnterHitReactionByKind` | Starts the hit reaction (action 3) after a hit, at the step that suits its kind and how hard it was hit; returns 1 for a hit on a kind 2 zombie, which also ... |
 | `Zombie_IsInHitStep` | Whether the actor is in action 3 at step 2, 3, 4, 5, 7 or 9 (File 2 numbers its steps one higher from step 5 on) |
-| `Zombie_IsDeadAndFlaggedB` | Tells whether the actor is out of health and its enemy set's byte 0x44 is 1 |
+| `Zombie_IsDeadToRespawnB` | 1 when the zombie has no health left and its enemy set's respawn byte is 1: it will fade out and come back at a respawn point instead of lying where it fell |
 | `reset_four_target_bytes_to_ff` | Sets the actor's four bytes at 0xCE4 to 0xFF |
 | `Zombie_IsNotInHitOrDownStep` | Whether the actor is neither in one of those action 3 steps nor in action 4 at step 0, 2 or 7 to 11 |
 | `Zombie_StartStep25` | Puts the actor in action 1, step 0x25 |
@@ -797,7 +797,7 @@ Drafts that do not match the game yet: `Zombie_SetWait`.
 | `Zombie_SetMotionBlend` | Starts a motion, blending into it over a time chosen by its action and the motions it goes between; the same motion just runs on |
 | `Enemy_ClearAndSendEvent` | Clears the enemy's event bytes and records its state change: code 0x32 when the flag is 0, or, after setting its goal position from the node under it, code 0x1E |
 | `Zombie_HasFinishedActionFourMotion` | Tells whether the zombie is in its down action (action 4) and has played its motion past frame 90 |
-| `Enemy_HasNoHealthAndSetFlagged` | Tells whether the zombie is out of health and its enemy set's status is 1: used to tell a zombie that dies lying down from one that gets up |
+| `Zombie_IsDeadToRespawn` | 1 when the zombie has no health left and its enemy set's respawn byte is 1: it will fade out and come back at a respawn point (action 4, step 0xA or 0xB) ... |
 | `Enemy_ResetColour` | Puts the enemy's colour back to opaque white (all four colour bytes 255) |
 | `Enemy_SaveOldActionAndEnd` | Like the function above that ends an action, but keeps the zombie's old action first so it can come back to it |
 | `Zombie_ChooseActionByTargetHeight` | The zombie starts the action that suits where its target is (higher, level or lower) when the target is in range, and returns 1 when it started one |

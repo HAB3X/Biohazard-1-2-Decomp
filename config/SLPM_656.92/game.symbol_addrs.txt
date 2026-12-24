@@ -1242,8 +1242,8 @@ Zombie_NextPhaseMotion29 = 0x0067A200; // type:func
 Zombie_NextPhaseMotion25 = 0x0067A8F0; // type:func
 // src: BEHAVIOUR plays motion 0x3F, then ends its action
 Zombie_PlayMotion3FThenEnd = 0x0067CD10; // type:func
-// src: BEHAVIOUR out of health and byte 0x44 of its enemy set is 1
-Zombie_IsDeadAndFlagged = 0x005E9AC0; // type:func
+// src: BEHAVIOUR 1 when the zombie has no health left and its enemy set's respawn byte is 1 (rp-C8)
+Zombie_IsDeadToRespawnF2 = 0x005E9AC0; // type:func
 // src: BEHAVIOUR puts it in action 1 step 0x25
 Zombie_StartStep25 = 0x006883F0; // type:func
 // src: BEHAVIOUR action 4 step 1 sub-step 4: plays its motion until its wait ends

@@ -964,13 +964,14 @@ static s32 Zombie_IsInHitStep(Thing *t) {
     return t->act[1] == 9;
 }
 
-/* Tells whether the actor is out of health and its enemy set's byte 0x44 is 1.
+/* 1 when the zombie has no health left and its enemy set's respawn byte is 1: it will fade out and come back at a
+   respawn point instead of lying where it fell. A second copy of Zombie_IsDeadToRespawnF2.
    File 2 only. */
-s32 Zombie_IsDeadAndFlaggedB(Thing *t) {
+s32 Zombie_IsDeadToRespawnB(Thing *t) {
     if (t->hp > 0) {
         return 0;
     }
-    return gEnemySets[t->set].staysDead == 1;
+    return gEnemySets[t->set].respawn == 1;
 }
 
 /* Sets the actor's four bytes at 0xCE4 to 0xFF.

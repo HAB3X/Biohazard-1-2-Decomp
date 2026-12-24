@@ -27,32 +27,9 @@
 #include "char_walk_to_spot_steps_decls.h"
 #include "enums/condition.h"
 
-/* Looks up the floor under another place for a character, without moving the character.
-
-   Games: Both games.
-   Versions: Japanese. */
-static inline void Char_FloorUnder(DrawObjFull *o, f32 *at) {
-    Vec3 keep;
-
-    keep = *(Vec3 *)o->pos;
-    *(Vec3 *)o->pos = *(Vec3 *)at;
-    o->pos[1] = keep.y;
-    Char_UpdateFloor(o);
-    *(Vec3 *)o->pos = keep;
-}
-
-/* Adds two sets of three numbers: d = a + b.
-
-   Games: Both games.
-   Versions: Japanese. */
-static inline void Vec_AddTo(f32 *d, f32 *a, f32 *b) {
-    d[0] = a[0] + b[0];
-    d[1] = a[1] + b[1];
-    d[2] = a[2] + b[2];
-}
-
 #ifdef VERSION_F1
-/* Normal action, steps 0x13 and 0x47: the character walks to its spot and plays one long animation there.
+/* Normal action, steps 0x13 and 0x47: the character walks to its spot and plays one long animation there (a
+   scripted move; which scenes use these two steps is not known yet).
 
    What the player sees: the character steps into place and carries out the move for this step.
    When the game runs it: once a frame while the character is in step 0x13 or 0x47.
@@ -64,24 +41,24 @@ static inline void Vec_AddTo(f32 *d, f32 *a, f32 *b) {
         1         start the step's animation and work out where it will carry the character
         2         ease onto that place and heading over 20 frames while the animation plays. Step 0x47 goes on to
                   piece 3 at frame 250
-        3         step 0x47 only: play on, with the hit timer at 0xFF too
+        3         step 0x47 only: play on to the end
         0xFF      stand
-   Two guards against hits: both steps set movement flag 4 ("nothing can hit it") on every frame; step 0x13 also keeps
-   its hit timer (unk31[1], the byte other files call noHitTimer) at 0xFF all through, step 0x47 only from piece 3.
-   Which hits each guard stops is not known yet.
+   Two guards against hits: movement flag 4 ("nothing can hit it") on every frame of both steps, and the hit timer
+   (noHitTimer) held at 0xFF, which never counts down. Step 0x13 holds the timer all through, step 0x47 only from
+   piece 3. Which hits each guard stops is not known yet.
 
    Games: File 1 only.
    Versions: Japanese. */
-void Char_WalkToSpotThenSlideActions13And47(DrawObjFull *o) {
-    f32 v[3];
-    f32 nf;
+void Char_WalkToSpotThenPlayLongMotion(DrawObjFull *o) {
+    f32 v[3]; /* how far the animation carries the character, then turned to its heading */
+    f32 nf; /* how many frames the easing takes */
 
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does */
     o->moveFlags |= 0xF;
-    o->status |= 0x800000;
+    o->status |= 0x800000; /* status mark 0x800000 (what it does is not known yet) */
     if (o->act[1] != 0x47) {
-        o->unk31[1] = 0xFF;
+        o->noHitTimer = NO_HIT_FOREVER; /* step 0x13: the hit timer never counts down */
     }
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
@@ -89,18 +66,22 @@ void Char_WalkToSpotThenSlideActions13And47(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0xB; /* what others see it doing: number 0xB (not named yet) */
-        o->unkD10[0] = 1;
+        /* Piece 0: get ready; close enough already, start at piece 1, else start walking. */
+        o->motionKind = 0xB; /* what others see it doing: 0xB, the code of these walk-to-a-spot moves */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->motionPassed = 0;
         if (flvecCalcDistance(o->moveStart, o->pos) <= 40.0f) {
             o->act[2] = 1;
-            o->unk4E4[0] = 0;
-            o->unk4E4[1] = 0;
-            o->unk4E4[2] = 0;
+            /* the animation must not move it this frame */
+            o->rootMove[0] = 0;
+            o->rootMove[1] = 0;
+            o->rootMove[2] = 0;
             /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82(o);
+            /* With flag 2 of flags on, start the step's animation now (piece 1 starts it again). The two steps'
+               animations are the two entries of D_006DC3E0. */
             if (o->flags & 2) {
                 switch (o->act[1]) {
                 case 0x13:
@@ -113,16 +94,18 @@ void Char_WalkToSpotThenSlideActions13And47(DrawObjFull *o) {
             }
             break;
         }
-        Char_StepToDoorSpot(o, 0);
+        Char_StepToDoorSpot(o, 0); /* first step of the walk; it sets act[2] to its own numbers (0xF0 and up) */
         break;
     default:
+        /* On the way: keep walking; the call answers 1 once the character is on the spot. */
         if (Char_StepToDoorSpot(o, 0)) {
             o->act[2] = 1;
         }
         break;
     case 1:
+        /* Piece 1: on the spot; start the step's animation. */
         o->act[2]++; /* on to the next piece */
-        o->motionKind = 0xB; /* what others see it doing: number 0xB (not named yet) */
+        o->motionKind = 0xB; /* what others see it doing: 0xB, the code of these walk-to-a-spot moves */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
@@ -134,29 +117,36 @@ void Char_WalkToSpotThenSlideActions13And47(DrawObjFull *o) {
             Char_StartMotionRef(o, 0.0f, 10.0f, (MotRef *)&D_006DC3E0[2]);
             break;
         }
+        /* Note where it starts (moveSum) and its heading (unk_C4E), and ease over 20 frames of game time. Work out
+           how far the animation's base bone moves by frame 20, turned to the heading it must end on (D_00239D30
+           holds two pi, which turns the game's 0-65535 angle into the maths unit). */
         *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
         o->unk_C4E = o->rot[1];
         o->timer3 = gOptions.halfRate ? 10 : 20;
         flCalcTransVelocity(0.0f, 20.0f, v, ((void **)((Slot1468 *)o->model)->blockTable)[1]);
         flvecRotY(v, D_00239D30 * (f32)(s32)(u16)o->moveHeading / 65536.0f);
+        /* The place to ease onto: the spot plus that move. */
         o->standPos[0] = o->moveStart[0] + v[0];
         o->standPos[1] = o->moveStart[1] + v[1];
         o->standPos[2] = o->moveStart[2] + v[2];
         break;
     case 2:
+        /* Piece 2: each frame move a little nearer the place and heading (smoothly, from where it started), with
+           the animation's own move held at zero; on the last frame set them exactly. */
         if (o->timer3 != 0) {
             nf = gOptions.halfRate ? 10 : 20;
             o->timer3--;
             interpolate_position_smooth(o->pos, o->moveSum, o->standPos, nf - (f32)o->timer3, nf);
             Angle_Ease(&o->rot[1], &o->unk_C4E, &o->moveHeading, nf - (f32)o->timer3, nf);
-            o->unk4E4[0] = 0;
-            o->unk4E4[1] = 0;
-            o->unk4E4[2] = 0;
+            o->rootMove[0] = 0;
+            o->rootMove[1] = 0;
+            o->rootMove[2] = 0;
             if (o->timer3 == 0) {
                 *(Vec3 *)o->pos = *(Vec3 *)o->standPos;
                 o->rot[1] = o->moveHeading;
             }
         }
+        /* Step 0x47 goes on to piece 3 as the animation passes frame 250; the end of the animation finishes. */
         if (o->act[1] == 0x47 && Motion_PassesFrame(o, 0, 250.0f, 1.0f)) {
             o->act[2]++; /* on to the next piece */
         }
@@ -165,12 +155,14 @@ void Char_WalkToSpotThenSlideActions13And47(DrawObjFull *o) {
         }
         break;
     case 3:
-        o->unk31[1] = 0xFF;
+        /* Piece 3 (step 0x47): play on to the end, the hit timer now held too. */
+        o->noHitTimer = NO_HIT_FOREVER; /* the hit timer never counts down */
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
             o->act[2] = 0xFF;
         }
         break;
     case 0xFF:
+        /* Finished: stand. */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         o->motionKind = 0; /* what others see it doing: nothing special */
@@ -189,44 +181,47 @@ void Char_WalkToSpotThenSlideActions13And47(DrawObjFull *o) {
 #endif
 
 #ifdef VERSION_F1
-/* Normal action, steps 0x14 and 0x3B: the character walks to its spot and plays one long animation there, with no
-   shadow.
+/* Normal action, steps 0x14 and 0x3B: as steps 0x13 and 0x47 (the function above), but the character casts no
+   shadow, holds its hit timer all through, and takes its animations from D_006DC3F0.
 
    What the player sees: the character steps into place and carries out the move for this step.
    When the game runs it: once a frame while the character is in step 0x14 or 0x3B.
    In: o, the character. moveStart is the spot. Out: nothing; at the end it stands. The pieces are those of
-   Char_WalkToSpotThenSlideActions13And47, without piece 3.
+   Char_WalkToSpotThenPlayLongMotion, without piece 3.
 
    Games: File 1 only.
    Versions: Japanese. */
-void Char_WalkToSpotThenSlideWithDoorMotion(DrawObjFull *o) {
+void Char_WalkToSpotPlayLongMotionNoShadow(DrawObjFull *o) {
     f32 v[3];
     f32 nf;
 
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does */
     o->moveFlags |= 0xF;
-    o->status |= 0x800000;
-    o->unk31[1] = 0xFF;
-    o->castsShadow = 0;
+    o->status |= 0x800000; /* status mark 0x800000 (what it does is not known yet) */
+    o->noHitTimer = NO_HIT_FOREVER; /* the hit timer never counts down */
+    o->castsShadow = 0; /* no shadow under it */
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0xB; /* what others see it doing: number 0xB (not named yet) */
-        o->unkD10[0] = 1;
+        /* Piece 0: as in the function above. */
+        o->motionKind = 0xB; /* what others see it doing: 0xB, the code of these walk-to-a-spot moves */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->motionPassed = 0;
         if (flvecCalcDistance(o->moveStart, o->pos) <= 40.0f) {
             o->act[2] = 1;
-            o->unk4E4[0] = 0;
-            o->unk4E4[1] = 0;
-            o->unk4E4[2] = 0;
+            /* the animation must not move it this frame */
+            o->rootMove[0] = 0;
+            o->rootMove[1] = 0;
+            o->rootMove[2] = 0;
             /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82(o);
+            /* With flag 2 of flags on, start the step's animation now (piece 1 starts it again). */
             if (o->flags & 2) {
                 switch (o->act[1]) {
                 case 0x14:
@@ -239,16 +234,18 @@ void Char_WalkToSpotThenSlideWithDoorMotion(DrawObjFull *o) {
             }
             break;
         }
-        Char_StepToDoorSpot(o, 0);
+        Char_StepToDoorSpot(o, 0); /* first step of the walk; it sets act[2] to its own numbers (0xF0 and up) */
         break;
     default:
+        /* On the way: keep walking; the call answers 1 once the character is on the spot. */
         if (Char_StepToDoorSpot(o, 0)) {
             o->act[2] = 1;
         }
         break;
     case 1:
+        /* Piece 1: on the spot; start the step's animation. */
         o->act[2]++; /* on to the next piece */
-        o->motionKind = 0xB; /* what others see it doing: number 0xB (not named yet) */
+        o->motionKind = 0xB; /* what others see it doing: 0xB, the code of these walk-to-a-spot moves */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
@@ -260,24 +257,30 @@ void Char_WalkToSpotThenSlideWithDoorMotion(DrawObjFull *o) {
             Char_StartMotionRef(o, 0.0f, 10.0f, (MotRef *)&D_006DC3F0[2]);
             break;
         }
+        /* Note where it starts (moveSum) and its heading (unk_C4E), and ease over 20 frames of game time. Work out
+           how far the animation's base bone moves by frame 20, turned to the heading it must end on (D_00239D30
+           holds two pi, which turns the game's 0-65535 angle into the maths unit). */
         *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
         o->unk_C4E = o->rot[1];
         o->timer3 = gOptions.halfRate ? 10 : 20;
         flCalcTransVelocity(0.0f, 20.0f, v, ((void **)((Slot1468 *)o->model)->blockTable)[1]);
         flvecRotY(v, D_00239D30 * (f32)(s32)(u16)o->moveHeading / 65536.0f);
+        /* The place to ease onto: the spot plus that move. */
         o->standPos[0] = o->moveStart[0] + v[0];
         o->standPos[1] = o->moveStart[1] + v[1];
         o->standPos[2] = o->moveStart[2] + v[2];
         break;
     case 2:
+        /* Piece 2: each frame move a little nearer the place and heading (smoothly, from where it started), with
+           the animation's own move held at zero; on the last frame set them exactly. */
         if (o->timer3 != 0) {
             nf = gOptions.halfRate ? 10 : 20;
             o->timer3--;
             interpolate_position_smooth(o->pos, o->moveSum, o->standPos, nf - (f32)o->timer3, nf);
             Angle_Ease(&o->rot[1], &o->unk_C4E, &o->moveHeading, nf - (f32)o->timer3, nf);
-            o->unk4E4[0] = 0;
-            o->unk4E4[1] = 0;
-            o->unk4E4[2] = 0;
+            o->rootMove[0] = 0;
+            o->rootMove[1] = 0;
+            o->rootMove[2] = 0;
             if (o->timer3 == 0) {
                 *(Vec3 *)o->pos = *(Vec3 *)o->standPos;
                 o->rot[1] = o->moveHeading;
@@ -288,6 +291,7 @@ void Char_WalkToSpotThenSlideWithDoorMotion(DrawObjFull *o) {
         }
         break;
     case 0xFF:
+        /* Finished: stand. */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         o->motionKind = 0; /* what others see it doing: nothing special */
@@ -308,17 +312,22 @@ void Char_WalkToSpotThenSlideWithDoorMotion(DrawObjFull *o) {
 #ifdef VERSION_F1
 /* A character falls down, lies there, and gets up.
 
-   What the player sees: the character collapses, lies on its back or its front for a second, and gets to its feet.
+   What the player sees: the character collapses, lies in one of its two lying poses for a second, and gets to its
+   feet.
    When the game runs it: once a frame while the character is in this step.
    In: o, the character. Out: nothing; at the end it stands.
 
    The pieces, by the number in act[2]:
-        0 to 2  fall, with the animation for its condition (skipped when it is already lying)
-        10      note in the record of the play who knocked it down (for the character played on this machine); lie
-                face up (0x1043) or face down (0x1044), by which side its waist is on
-        11      lie for 60 frames of game time
-        13      get up, turning round first if it lay face down
+        0, 1    fall, with the animation for its condition (skipped when it is already lying); 0 runs on into 1
+        2       play the fall, then lie in pose 0x1043
+        10      note in the play's record which enemy knocked it down (for the character played on this machine);
+                lie in pose 0x1043 or 0x1044, by which side its waist (bone 21) is on
+        11      lie for one second (60 frames of game time)
+        12      play the lying animation to its end
+        13      get up, turning round first from pose 0x1044
+        14      play the get-up animation
         0xFF    stand
+   A change of animation ordered from outside sends it straight to piece 10.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -326,23 +335,29 @@ void Char_FallDownLieAndGetUp(DrawObjFull *o) {
     Thing *e;
 
     o->moveFlags |= 0x18; /* for this frame: it moves as far as its animation does, flag 0x10 (not known yet) */
-    o->unk31[1] = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER; /* the hit timer never counts down */
+    /* If it was just told to change its animation, lie down at once (piece 10). */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 10;
     }
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
-        o->motionKind = 0x28; /* what others see it doing: number 0x28 (not named yet) */
-        o->unkD10[0] = 1;
+        o->motionKind = 0x28; /* what others see it doing: lying down for a while (0x28) */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
+        /* status marks 0x80, 0x20 and 8 off, 0x10 and 8 on (what they do here is not known yet) */
         o->status &= ~0xA8;
         o->status |= 0x18;
-        o->unk4E4[0] = 0;
-        o->unk4E4[1] = 0;
-        o->unk4E4[2] = 0;
+        /* the animation must not move it this frame */
+        o->rootMove[0] = 0;
+        o->rootMove[1] = 0;
+        o->rootMove[2] = 0;
         Player_SetHealthClass(o); /* work out fine / caution / danger from its health */
+        /* No "break": the game goes straight on into piece 1 in the same frame. */
     case 1:
+        /* Piece 1: already in a lying pose, go to piece 10. Otherwise the fall for its condition last frame:
+           fine or caution 0x1024, danger 0x1025, condition 3 (set while status mark 8 is on; no name yet) 0x1026. */
         o->act[2]++; /* on to the next piece */
         switch (o->motion) {
         case 0x1043:
@@ -366,11 +381,13 @@ void Char_FallDownLieAndGetUp(DrawObjFull *o) {
             }
             break;
         }
+        /* Tilt from upright (0) to flat (1) evenly over the fall (half as many frames at 30 frames a second). */
         o->actionFlags |= 1;
         o->tilt = 0.0f;
         o->tiltStep = 1.0f / (gOptions.halfRate ? o->motionTracks[0].endFrame / 2.0f : o->motionTracks[0].endFrame);
         break;
     case 2:
+        /* Piece 2: play the fall; at its end lie in pose 0x1043 and go to piece 10. */
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
             o->act[2] = 10;
             /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
@@ -380,11 +397,15 @@ void Char_FallDownLieAndGetUp(DrawObjFull *o) {
         }
         break;
     case 10:
+        /* Piece 10: lie down for a second. */
         o->act[2]++; /* on to the next piece */
-        o->motionKind = 0x28; /* what others see it doing: number 0x28 (not named yet) */
-        o->status &= ~0xA8;
+        o->motionKind = 0x28; /* what others see it doing: lying down for a while (0x28) */
+        o->status &= ~0xA8; /* the same status marks as in piece 0 */
         o->status |= 0x18;
-        o->timer0 = gOptions.halfRate ? 30 : 60;
+        o->timer0 = gOptions.halfRate ? 30 : 60; /* one second */
+        /* The character played on this machine: if an enemy (hitter type 2) knocked it down, or owns what did, add
+           event 0xD to the play's record with that enemy's kind and its def. D_0071A031 turns a hitter number into a
+           place in the enemy list. */
         if (is_locally_controlled_actor(o) == 1) {
             e = NULL;
             if (o->hitterType == 2) {
@@ -405,6 +426,8 @@ void Char_FallDownLieAndGetUp(DrawObjFull *o) {
             Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
             break;
         default:
+            /* Not lying yet: lie in pose 0x1043 when its waist (bone 21) lies within a quarter turn ahead of it,
+               else 0x1044. */
             /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
             or_primary_motion_track_flags_82(o);
             if ((u16)((s16)Geom_HeadingTo(o->pos, ((FlBone **)((Slot1468 *)o->model)->blockTable)[21]->world[3]) -
@@ -418,6 +441,7 @@ void Char_FallDownLieAndGetUp(DrawObjFull *o) {
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 11:
+        /* Piece 11: count the second down. */
         if (o->timer0 == 0) {
             o->act[2]++; /* on to the next piece */
         } else {
@@ -426,11 +450,14 @@ void Char_FallDownLieAndGetUp(DrawObjFull *o) {
         Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         break;
     case 12:
+        /* Piece 12: play the lying animation to its end. */
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             o->act[2]++; /* on to the next piece */
         }
         break;
     case 13:
+        /* Piece 13: get up, with the first get-up animation of D_006DC400 (waist ahead), or turn round half a
+           turn and use the second with no blend. */
         o->act[2]++; /* on to the next piece */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
@@ -444,11 +471,13 @@ void Char_FallDownLieAndGetUp(DrawObjFull *o) {
         Player_SetHealthClass(o); /* work out fine / caution / danger from its health */
         break;
     case 14:
+        /* Piece 14: play the get-up animation. */
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             o->act[2] = 0xFF;
         }
         break;
     case 0xFF:
+        /* Finished: stand. */
         o->motionKind = 0; /* what others see it doing: nothing special */
         o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
         /* Back to action 1 (moving about normally), standing. */
@@ -468,10 +497,18 @@ void Char_FallDownLieAndGetUp(DrawObjFull *o) {
 /* Normal action, steps 0x35, 0x5E and 0x63: the character climbs up or down to the level of a door spot, then plays the
    step's animation.
 
-   What the player sees: the character climbs (one rung-length of 50 units for each round of the climbing animation)
-   until it is level with where it is going, then steps off.
+   What the player sees: at a ladder-like door (door action 0xE) the character climbs, 50 units for each round of the
+   climbing animation (0x205E down, 0x205D up), until it is level with where it is going; then it plays the step's
+   animation and steps off. At other doors it skips the climb.
    When the game runs it: once a frame while the character is in one of these steps.
    In: o, the character. Out: nothing; at the end it stands, or (step 0x63) goes on to step 0x74.
+
+   The pieces, by the number in act[2]:
+        0     get ready; door action 0xE with height to climb: start climbing (piece 1), else piece 2
+        1     climb, one round per 50 units
+        2     start the step's own animation (0x2060, 0x2061, or D_006DC1B8 for step 0x63)
+        3     play it
+        0xFF  one second of safety, then stand (or step 0x74)
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -481,7 +518,7 @@ void Char_ClimbToDoorLevelThenPlayAction(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does */
     o->moveFlags |= 0xF;
-    o->unk31[1] = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER; /* the hit timer never counts down */
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
@@ -489,19 +526,22 @@ void Char_ClimbToDoorLevelThenPlayAction(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
+        /* Piece 0: get ready. Piece 2 comes next unless a climb is started below. */
         o->act[2] = 2;
-        /* What others see it doing: 0x1A, "going through a door or a lift, or dropping to another place". */
+        /* What others see it doing: moving to another place (0x1A: a door, a lift or a drop). */
         o->motionKind = 0x1A;
-        o->unkD10[0] = 1;
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        o->unk4E4[0] = 0;
-        o->unk4E4[1] = 0;
-        o->unk4E4[2] = 0;
+        o->rootMove[0] = 0;
+        o->rootMove[1] = 0;
+        o->rootMove[2] = 0;
         o->moveStart[0] = o->standPos[0];
         o->moveStart[2] = o->standPos[2];
         o->moveStart[1] = o->standPos[1];
         o->moveHeading = o->standHeading;
+        /* Door action 0xE: count the rounds of climbing to the spot's height (plus 50), rounding to the nearest.
+           None: piece 2. */
         if (o->doorAction == 0xE) {
             dy = (o->moveStart[1] + 50.0f) - o->pos[1];
             o->timer0 = (u32)((flAbs(dy) + 20.0f) / 50.0f);
@@ -528,6 +568,7 @@ void Char_ClimbToDoorLevelThenPlayAction(DrawObjFull *o) {
         }
         break;
     case 1:
+        /* Piece 1: each time the climbing animation ends a round, one fewer to go. */
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) == 1) {
             if (--o->timer0 == 0) {
                 o->act[2]++; /* on to the next piece */
@@ -535,6 +576,7 @@ void Char_ClimbToDoorLevelThenPlayAction(DrawObjFull *o) {
         }
         break;
     case 2:
+        /* Piece 2: start the step's own animation (step 0x5E first sets its height 50 above the spot). */
         o->act[2]++; /* on to the next piece */
         if (o->act[1] == 0x5E) {
             o->pos[1] = o->moveStart[1] + 50.0f;
@@ -555,17 +597,20 @@ void Char_ClimbToDoorLevelThenPlayAction(DrawObjFull *o) {
         }
         break;
     case 3:
+        /* Piece 3: play it to its end. */
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed)) {
             o->act[2] = 0xFF;
         }
         break;
     case 0xFF:
-        o->unk31[1] = gOptions.halfRate ? 30 : 60;
+        /* Finished: one second in which it cannot be hit; steps 0x35 and 0x5E stand, step 0x63 goes on to step
+           0x74. */
+        o->noHitTimer = gOptions.halfRate ? 30 : 60;
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
-        o->unk4E4[0] = 0;
-        o->unk4E4[1] = 0;
-        o->unk4E4[2] = 0;
+        o->rootMove[0] = 0;
+        o->rootMove[1] = 0;
+        o->rootMove[2] = 0;
         switch (o->act[1]) {
         case 0x35:
             o->motionKind = 0; /* what others see it doing: nothing special */
@@ -613,8 +658,18 @@ void Char_ClimbToDoorLevelThenPlayAction(DrawObjFull *o) {
    action 1, standing, at piece 1; but nothing returns there, so the switch below runs piece 1 of this step at once and
    starts the first animation over the standing one. @bug (in the original game): the stand does not stick.
 
-   How the games differ: File 2 also sets flag 0x10000, blends the first animation by character type, has its own copy
-   of two pi, and at the end runs Scenario_RunSpecialStep where File 1 finishes a job with an object.
+   The pieces, by the number in act[2]:
+        0        get ready; within 40 units of the spot go to piece 1, else start walking
+        (others) walk to the spot
+        1, 2     the first animation, easing onto the spot over 20 frames
+        3, 4     the second, until it has walked walkOn units
+        5        the second to its end
+        6, 7     the third
+        8, 0xFF  stand (piece 8 is never set; it shares the finish)
+
+   How the games differ: File 2 also sets mark 0x10000 of flags, blends the first animation in by condition
+   (a blend of -16 in danger, else -8), reads two pi from its own stored copy, and at the end runs
+   Scenario_RunSpecialStep where File 1 finishes a job with an object.
 
    Games: Both games.
    Versions: Japanese. */
@@ -625,10 +680,11 @@ void Char_WalkToSpotThenPlayThreeMotions(DrawObjFull *o) {
     /* for this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does, flag 0x10 (not
        known yet) */
     o->moveFlags |= 0x1D;
-    o->unk31[1] = 0xFF;
+    o->noHitTimer = NO_HIT_FOREVER; /* the hit timer never counts down */
 #ifdef VERSION_F2
     o->flags |= 0x10000;
 #endif
+    /* A change of animation ordered from outside: stand (see the @bug above). */
     if (Char_TakeMotionChange(o)) {
         o->motionKind = 0; /* what others see it doing: nothing special */
         o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
@@ -643,12 +699,13 @@ void Char_WalkToSpotThenPlayThreeMotions(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 7; /* what others see it doing: number 7 (not named yet) */
-        o->unkD10[0] = 1;
+        /* Piece 0: get ready; note the spot and heading from standPos and standHeading. */
+        o->motionKind = 7; /* what others see it doing: 7, the code of this three-animation move */
+        o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
-        o->unk4E4[0] = 0;
-        o->unk4E4[1] = 0;
-        o->unk4E4[2] = 0;
+        o->rootMove[0] = 0;
+        o->rootMove[1] = 0;
+        o->rootMove[2] = 0;
         o->moveStart[0] = o->standPos[0];
         o->moveStart[2] = o->standPos[2];
         o->moveStart[1] = o->pos[1];
@@ -657,20 +714,23 @@ void Char_WalkToSpotThenPlayThreeMotions(DrawObjFull *o) {
             o->act[2] = 1;
             break;
         }
-        Char_StepToDoorSpot(o, 0);
+        Char_StepToDoorSpot(o, 0); /* first step of the walk; it sets act[2] to its own numbers (0xF0 and up) */
         break;
     default:
+        /* On the way: keep walking; the call answers 1 once the character is on the spot. */
         if (Char_StepToDoorSpot(o, 0)) {
             o->act[2] = 1;
         }
         break;
     case 1:
+        /* Piece 1: on the spot; start the first animation and work out where it carries the character. */
         o->act[2]++; /* on to the next piece */
-        o->motionKind = 7;
+        o->motionKind = 7; /* what others see it doing: 7, as above */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, 0.0f, VER(10.0f, *((u8 *)o + 0xBB2) == 2 ? -16.0f : -8.0f), (MotRef *)D_006FBAD0);
+        Char_StartMotionRef(o, 0.0f, VER(10.0f, o->condition == CONDITION_DANGER ? -16.0f : -8.0f),
+                            (MotRef *)D_006FBAD0);
         *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
         o->unk_C4E = o->rot[1];
         o->timer3 = gOptions.halfRate ? 10 : 20;
@@ -681,14 +741,16 @@ void Char_WalkToSpotThenPlayThreeMotions(DrawObjFull *o) {
         ((Vec3 *)o->moveStart)->z += ((Vec3 *)v)->z;
         break;
     case 2:
+        /* Piece 2: each frame move a little nearer the place and heading (smoothly, from where it started), with
+           the animation's own move held at zero; on the last frame set them exactly. */
         if (o->timer3 != 0) {
             nf = gOptions.halfRate ? 10 : 20;
             o->timer3--;
             interpolate_position_smooth(o->pos, o->moveSum, o->moveStart, nf - (f32)o->timer3, nf);
             Angle_Ease(&o->rot[1], &o->unk_C4E, &o->moveHeading, nf - (f32)o->timer3, nf);
-            o->unk4E4[0] = 0;
-            o->unk4E4[1] = 0;
-            o->unk4E4[2] = 0;
+            o->rootMove[0] = 0;
+            o->rootMove[1] = 0;
+            o->rootMove[2] = 0;
             if (o->timer3 == 0) {
                 *(Vec3 *)o->pos = *(Vec3 *)o->moveStart;
                 o->rot[1] = o->moveHeading;
@@ -699,6 +761,7 @@ void Char_WalkToSpotThenPlayThreeMotions(DrawObjFull *o) {
         }
         break;
     case 3:
+        /* Piece 3: the second animation; it walks walkOn units (moveSum[2] counts them down in piece 4). */
         o->act[2]++; /* on to the next piece */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
@@ -707,6 +770,7 @@ void Char_WalkToSpotThenPlayThreeMotions(DrawObjFull *o) {
         o->moveSum[2] = flAbs(o->walkOn);
         break;
     case 4:
+        /* Piece 4: walk on until the distance is used up. */
         Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         o->moveSum[2] -= flAbs(o->rootMove[2]);
         if (o->moveSum[2] <= 0.0f) {
@@ -714,11 +778,13 @@ void Char_WalkToSpotThenPlayThreeMotions(DrawObjFull *o) {
         }
         break;
     case 5:
+        /* Piece 5: play the second animation to its end. */
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             o->act[2]++; /* on to the next piece */
         }
         break;
     case 6:
+        /* Pieces 6 and 7: the third animation, to its end. */
         o->act[2]++; /* on to the next piece */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
@@ -731,8 +797,9 @@ void Char_WalkToSpotThenPlayThreeMotions(DrawObjFull *o) {
         break;
     case 8:
     case 0xFF:
-        VER_LABEL(PoseJob_FinishForPlayer, Scenario_RunSpecialStep)(o); /* File 2 calls its own copy */
-        o->motionKind = 0;
+        /* Finished: File 1 finishes its job with an object, File 2 runs Scenario_RunSpecialStep; then stand. */
+        VER_LABEL(PoseJob_FinishForPlayer, Scenario_RunSpecialStep)(o);
+        o->motionKind = 0; /* what others see it doing: nothing special */
         o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
         /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;

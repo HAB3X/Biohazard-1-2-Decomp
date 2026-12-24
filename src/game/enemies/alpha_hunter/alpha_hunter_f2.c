@@ -538,7 +538,7 @@ void AlphaHunter_KnockedDownF2(ActorD *a) {
     case 2:
         a->moveFlags = 4;
         if (Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
-            if (gEnemySets[a->set].unk43[1] == 1) {
+            if (gEnemySets[a->set].respawn == 1) {
                 AlphaHunter_ChangeAction(a, 4, 4);
                 break;
             }

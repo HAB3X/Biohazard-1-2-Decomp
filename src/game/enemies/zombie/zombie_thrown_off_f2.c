@@ -32,7 +32,7 @@ void Actor_StartFollowEffect(ActorF2 *a, s32 n);
 void Enemy_ClearAndSendEvent(ActorF2 *a, s32 found);
 void Zombie_SetMotion();
 void Enemy_SaveOldActionAndEnd(ActorF2 *a);
-s32 Zombie_IsDeadAndFlaggedB(ActorF2 *a);
+s32 Zombie_IsDeadToRespawnB(ActorF2 *a);
 
 /* Tells whether event flag id is set in the global event-flag table (a bit array of 32 flags per word).
    File 2 only. */
@@ -47,7 +47,7 @@ void Zombie_PickStagger();
 void Zone_Trigger(f32 radius, f32 *pos, ActorF2 *o, s32 kind);
 
 /* Action handler for a hit reaction: step 0 starts motion 0x2C (when the timer at 0xE is set) or 0x21; step 1 runs the
-   animation and, when it ends, enters action 4 step 1 (health left), 0xA (Zombie_IsDeadAndFlaggedB true) or 0; when
+   animation and, when it ends, enters action 4 step 1 (health left), 0xA (Zombie_IsDeadToRespawnB true) or 0; when
    the motion
    reaches the frame in 0x10 the actor loses 500 health, down to 1, and the effect starts.
    File 2 only. */
@@ -75,7 +75,7 @@ void Zombie_ThrownOff(ActorF2 *a) {
             a->enemyFlags &= ~0x2000;
             if (a->hp > 0) {
                 Enemy_EnterAction(a, 4, 1);
-            } else if (Zombie_IsDeadAndFlaggedB(a) != 0) {
+            } else if (Zombie_IsDeadToRespawnB(a) != 0) {
                 Enemy_EnterAction(a, 4, 0xA);
             } else {
                 Enemy_EnterAction(a, 4, 0);

@@ -99,7 +99,8 @@ void SoftKeyboard_exit(void);
 /* Waits out the chosen room: when its scenario (attribute bits 20-23) is not ours, says so and goes back to the
    list. */
 extern u8 D_00306645[];
-extern u8 D_003065A1[];
+extern u8 gHardDiskState[]; /* not 0: a hard disk is there (the title menu adds its install entry); 2: the game
+                               runs installed on it */
 s32 wait_request_or_leave();
 void Room_RequestLeave(void (*)());
 void create_modal_for_tagged_text();
@@ -172,15 +173,20 @@ void select_preview_icon();
 extern s8 D_006A72B0[];
 extern s16 D_005E9AD0[];
 extern s8 gMemberLineCount[];
-/* a friend screen's menu state */
+/* A lobby screen's own state (the friend, mail and member search screens): which phase it is in, the step of that
+   phase and the step within it, the cursors, and a frame counter for waits. */
 typedef struct {
-    s8 screen;                      /* 0x00 */
-    s8 step;                        /* 0x01 */
-    s8 sub;                         /* 0x02 */
-    u8 unk3[3];
+    s8 screen;                      /* 0x00: the phase (member search: 0 start, 1 menu, 2 saved names, ... 6 join) */
+    s8 step;                        /* 0x01: the phase's step */
+    s8 sub;                         /* 0x02: the step within it */
+    u8 unk3;                        /* 0x03: cleared when the member search's saved names leave for a phase */
+    u8 unk4;
+    s8 rowCount;                    /* 0x05: how many rows a list has (the member search's saved names) */
     s8 cursor;                      /* 0x06 */
-    u8 unk7[3 + BY_GAME(0, 1)];
-    s8 unkA;                        /* 0x0A: a yes/no cursor */
+    s8 row;                         /* 0x07: a list's row: the first row shown (saved names), the account (mail) */
+    s8 choice;                      /* 0x08: a second cursor (saved names: what to do with the name) */
+    u8 unk9[1 + BY_GAME(0, 1)];
+    s8 unkA;                        /* 0x0A in File 1, 0x0B in File 2: a yes/no cursor */
     u8 unkB;
     u8 unkC;
     u8 unkD[0x18 - 0xD - BY_GAME(0, 1)];
@@ -196,13 +202,13 @@ s32 input_confirm_pressed(void);
 s32 input_cancel_pressed(void);
 extern u8 gNetUsbMods[], gNetUsbKey[], ClassInfo_by39[], gLobbyArea[], gLobbyFloor[];
 extern s8 gNetFrontAwaitedRequest[], D_0062EB02[];
-extern u8 D_0062F1D6[];
+extern u8 gLobbyListOpen[];
 extern u16 gMemberFoundLevel[], gMemberFoundArea[];
 void enter_screen_mode(s32);
 void cnLBS_Get_ServerMessage(void *);
 extern u16 gMemberFoundFloor[];
 extern s8 gNetFrontStep[], gNetFrontStep2[];
-extern u8 D_0062F1DF[], gMemberFoundMessage[];
+extern u8 gMemberFoundPlaceKind[], gMemberFoundMessage[];
 void init_joined_room_frontend_plain(void);
 extern s16 D_005E9C20[], D_005E9C1C[];
 /* The friend list's cursor widgets (w->unk3 0: the arrow, 1: the lit arrow, 2 and up: the row marks), while the list

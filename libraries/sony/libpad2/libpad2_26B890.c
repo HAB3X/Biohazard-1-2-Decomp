@@ -13,7 +13,6 @@ typedef struct { char pad[0x10]; Item* items; char pad14[0x334 - 0x14]; } Slot;
 extern Slot pad2_info[];
 extern void SyncDCache(Item* a, Item* b);
 
-
 /* Picks the newer of a connection's two stored readings. The second processor writes readings into two halves of the
    memory in turn, each with a running count. In: `idx`, the connection. Out: the newer reading.
    Games: Both games.
@@ -29,10 +28,6 @@ Item* scePad2GetSide(int idx) {
     return pair[pair[0]->priority < pair[1]->priority];
 }
 
-
-/* merge_units: end func_0026B890 */
-
-/* merge_units: begin func_0026B8F8 */
 /* Picks the newer of a connection's two stored readings, as scePad2GetSide does. In: `idx`, the connection. Out: the
    newer reading.
    Games: Both games.

@@ -41,7 +41,8 @@ extern unsigned long long *sceGsGetGParam(void);
 #define sceGsGetGParam() ((unsigned long long *)sceGsGetGParam()) /* merge_units */
 
 /* Works out where the depth buffer can start in the graphics chip's memory: just after the screen pictures. In:
-   `mode`, the colour format; `width`, `height`, the picture's size. Out: the start, in the chip's 2,048-dot blocks.
+   `mode`, the colour format; `width`, `height`, the picture's size. Out: the start, in the chip's 8 KB pages
+   (2,048 words each).
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_102EB8.c sceGszbufaddr

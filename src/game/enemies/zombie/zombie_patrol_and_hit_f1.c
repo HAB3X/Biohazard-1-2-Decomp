@@ -82,7 +82,7 @@ typedef struct {
 void request_spatial_actor_sound_bank12(Thing *t, s32 id, s32 a);
 s32 Enemy_TurnYawLimited(Actor *t, s16 turn, s16 step);
 void Zombie_SetMotionFromFrame(Thing *t, s32 motion, s8 mode, f32 frame);
-s32 Enemy_HasNoHealthAndSetFlagged(Thing *t);
+s32 Zombie_IsDeadToRespawn(Thing *t);
 void Zombie_AlignPoseToSlope(Thing *t, s8 reverse);
 void Zombie_SetWait();
 void Enemy_SetEventCode(Thing *t, s32 a);
@@ -422,7 +422,7 @@ void Zombie_RecoverFromHit(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            if (Enemy_HasNoHealthAndSetFlagged(t) != 0) {
+            if (Zombie_IsDeadToRespawn(t) != 0) {
                 Enemy_EnterAction(t, 4, 0xB);
                 break;
             }
@@ -460,7 +460,7 @@ void Zombie_ReactByHitSide(Thing *t) {
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            if (Enemy_HasNoHealthAndSetFlagged(t) != 0) {
+            if (Zombie_IsDeadToRespawn(t) != 0) {
                 Enemy_EnterAction(t, 4, 0xB);
                 break;
             }

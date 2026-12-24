@@ -104,7 +104,7 @@ void actor_action_one_state3a_contact_bounded_root_compensation_candidate(DrawOb
 void play_visual_42_then_return(ActorD *a);
 void func_0060E6C0(DrawObjFull *o);
 void Char_StepCombineItems(DrawObjFull *o);
-void Char_WalkThroughDoorForActions42And65(DrawObjFull *o);
+void Char_WalkOutThroughDoor(DrawObjFull *o);
 void actor_action_one_states43_66_offset_motion2021_recovery_candidate(DrawObjFull *o);
 void Char_GoThroughDoor(DrawObjFull *o);
 void Player_LiftArrive(ActorF2 *a);

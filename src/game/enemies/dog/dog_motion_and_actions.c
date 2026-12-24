@@ -47,7 +47,7 @@ void Dog_ChangeMotion(Thing *t, s32 motion, f32 start) {
 /* Goes to action 4: step 5 when the dog is dead and its set says so, else step 1.
    Both games. */
 void Dog_StartDown(Thing *t) {
-    if (t->hp <= 0 && gEnemySets[t->set].unk43[1] == 1) {
+    if (t->hp <= 0 && gEnemySets[t->set].respawn == 1) {
         Dog_StartAction(t, 4, 5);
     } else {
         Dog_StartAction(t, 4, 1);

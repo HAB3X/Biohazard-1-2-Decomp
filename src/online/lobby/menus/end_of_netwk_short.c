@@ -200,8 +200,8 @@ void QuickEntry_MakeRoom(u8 *b) {
         /* Step 7: set the room's settings. */
         start_request_timeout();
         w->awaitedRequest = 0xE;
-        attr = w->unkC | (D_003065A1[0] == 2 ? 0x20000 : 0x10000);
-        if (D_003065A1[0] == 2) {
+        attr = w->unkC | (gHardDiskState[0] == 2 ? 0x20000 : 0x10000);
+        if (gHardDiskState[0] == 2) {
             attr |= 0x20000;
         }
         attr |= D_00306645[0] << 20;
@@ -330,8 +330,8 @@ void QuickEntry_MakeRoom(u8 *b) {
         /* Step 9: set the room's settings. */
         start_request_timeout();
         w->awaitedRequest = 0xD;
-        attr = w->unkC | (D_003065A1[0] == 2 ? 0x20000 : 0x10000);
-        if (D_003065A1[0] == 2) {
+        attr = w->unkC | (gHardDiskState[0] == 2 ? 0x20000 : 0x10000);
+        if (gHardDiskState[0] == 2) {
             attr |= 0x20000;
         }
         attr |= D_00306645[0] << 20;

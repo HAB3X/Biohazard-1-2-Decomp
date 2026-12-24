@@ -127,8 +127,8 @@ void init_title_task(Task *t) {
     /* The title work lives in the screen work memory. Clear it so nothing is left from the last visit. */
     gTitleWork = (TitleWork *)gScreenWorkMem[0];
     memset(gTitleWork, 0, sizeof(TitleWork));
-    /* The main menu has 5 entries, or 6 when D_003065A1 is set: the sixth is the hard disk install. */
-    if (D_003065A1[0] == 0) {
+    /* The main menu has 5 entries, or 6 when gHardDiskState is set: the sixth is the hard disk install. */
+    if (gHardDiskState[0] == 0) {
         gTitleWork->entryCount = 5;
     } else {
         gTitleWork->entryCount = 6;

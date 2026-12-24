@@ -8277,11 +8277,11 @@ gKeyboardShown = 0x0024B4D4;
 gNetSettingsStartMode = 0x0024B4D8;
 gNetSettingsStep = 0x0024B4DC;
 D_0023C234 = 0x0024B4E0;
-D_0023C248 = 0x0024B4F4;
-D_0023C24C = 0x0024B4F8;
-D_0023C250 = 0x0024B4FC;
-D_0023C254 = 0x0024B500;
-D_0023C258 = 0x0024B504;
+gHttpLobbyTransfer = 0x0024B4F4;
+gHttpTypeHeader = 0x0024B4F8;
+gHttpLengthHeader = 0x0024B4FC;
+gHttpCacheControlHeader = 0x0024B500;
+gHttpPragmaHeader = 0x0024B504;
 // src: BEHAVIOUR func_00820200 keeps the largest value of the frame's byte count (unk28) in it and prints it as the third number of the SIZE line
 gSingleLargestFrameSize = 0x0024B510;
 // src: BEHAVIOUR func_00820200 adds 1.0 to it each frame while the session runs and stores it in frames2
@@ -9046,7 +9046,7 @@ D_0030659A = 0x003137AA;
 // src: BEHAVIOUR Options+0x0C: 1 halves frame counts (30 frames a second)
 gOptionsHalfRate = 0x003137AC;
 D_0030659D = 0x003137AD;
-D_003065A1 = 0x003137B1;
+gHardDiskState = 0x003137B1;
 D_003065A3 = 0x003137B3;
 D_003065A5 = 0x003137B5;
 D_003065A6 = 0x003137B6;

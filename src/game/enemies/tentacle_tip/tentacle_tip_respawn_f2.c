@@ -46,7 +46,7 @@ void TentacleTip_RespawnF2(Thing *t) {
         t->scale[2] = f;
         t->scale[1] = f;
         t->scale[0] = f;
-        if (gEnemySets[t->set].staysDead == 2) {
+        if (gEnemySets[t->set].respawn == 2) {
             t->act[2] = 0xFF;
         }
         break;

@@ -48,7 +48,7 @@ void reset_four_target_bytes_to_ff(ActorF2 *a);
 s32 Char_StartDoorOrPose(s32 mode, s32 id, ActorF2 *a);
 void create_three_model_works();
 void Enemy_SaveOldActionAndEnd(ActorF2 *a);
-s32 Zombie_IsDeadAndFlaggedB(ActorF2 *a);
+s32 Zombie_IsDeadToRespawnB(ActorF2 *a);
 void func_00687210(ActorF2 *a, s32 x, s32 y);
 
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: an identity inline, for the
@@ -701,7 +701,7 @@ void Zombie_CollapseWithShift(ActorF2 *a) {
 }
 
 /* Action handler of a fall: clears flag 8 of the enemy's set. Step 0 starts motion 0x11 from frame 16; step 1 plays it
-   and goes to state 4, step 0xB when Zombie_IsDeadAndFlaggedB says so and step 2 otherwise, and runs func_00687210
+   and goes to state 4, step 0xB when Zombie_IsDeadToRespawnB says so and step 2 otherwise, and runs func_00687210
    after frame
    100 when byte 0xD5D is set. Without health it also sets flags 0x201 at 0xCB0 and byte 0x32.
    File 2 only. */
@@ -721,7 +721,7 @@ void Zombie_FallAction(ActorF2 *a) {
         break;
     case 1:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
-            if (Zombie_IsDeadAndFlaggedB(a) != 0) {
+            if (Zombie_IsDeadToRespawnB(a) != 0) {
                 Enemy_EnterAction(a, 4, 0xB);
             } else {
                 Enemy_EnterAction(a, 4, 2);
@@ -751,7 +751,7 @@ void Zombie_FallActionFromStart(ActorF2 *a) {
         break;
     case 1:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
-            if (Zombie_IsDeadAndFlaggedB(a) != 0) {
+            if (Zombie_IsDeadToRespawnB(a) != 0) {
                 Enemy_EnterAction(a, 4, 0xB);
             } else {
                 Enemy_EnterAction(a, 4, 2);

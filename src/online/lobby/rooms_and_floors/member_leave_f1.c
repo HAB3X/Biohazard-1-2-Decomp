@@ -112,7 +112,7 @@ void Room_TakeJoiner(void) {
     }
     if (D_008B90A3[0] == 0) {
         if (D_0062EB7E[0] != 0) {
-            roster |= D_003065A1[0] == 2 ? 0x20000 : 0x10000;
+            roster |= gHardDiskState[0] == 2 ? 0x20000 : 0x10000;
             roster |= D_00306645[0] << 20;
             cnLBS_Set_RoomProperty(roster, 0);
         }
@@ -178,7 +178,7 @@ void Room_RemoveLeaver(void) {
                     roster |= (((NetMiniData *)VIEW->rec[i].info)->id & 0xF) << (i * 4);
                 }
             }
-            roster |= D_003065A1[0] == 2 ? 0x20000 : 0x10000;
+            roster |= gHardDiskState[0] == 2 ? 0x20000 : 0x10000;
             roster |= D_00306645[0] << 20;
             cnLBS_Set_RoomProperty(roster, 0);
         }

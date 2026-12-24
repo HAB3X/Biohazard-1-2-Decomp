@@ -72,8 +72,8 @@ void sceGsSetDefDispEnv(struct sceGsDispEnv *output, s16 pixel_storage_format, s
         kernel_vertical = 0;
         kernel_horizontal = 0;
     }
-    /* Step 2. Common values: both display circuits on, and the scan type (interlaced by field, interlaced by frame, or
-       not interlaced). */
+    /* Step 2. Common values: the display setting 0x66 (only the second display circuit on: bit 1 set; bit 0, the
+       first circuit, clear), and the scan type (interlaced by field, interlaced by frame, or not interlaced). */
     display_mode = video_mode_state->wMode;
     interlace = video_mode_state->nSInterlace;
     output->pmode = 0x66;

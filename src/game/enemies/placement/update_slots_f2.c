@@ -100,7 +100,7 @@ EnemyStep D_00719220[47] = {
     /* Type 58 */               Enemy_RunActionAndRestorePos,
     /* Severed arms */          SeveredArms_Update,
     /* Type 60 */               Enemy60_Update,
-    /* Typewriter */            StaticProp_InitZoneAndQueue,
+    /* Typewriter */            Typewriter_Update,
     /* Type 62 */               (EnemyStep)Enemy_RunFrameSavingPlace,
     /* Type 63 */               Actor_UpdateByTable,
     /* Type 64 */               func_006541C0,

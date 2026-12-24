@@ -33,9 +33,6 @@ extern DFtype SoftFloat_PackDouble(fp_number_type* src);
 #endif /* merge_units */
 #undef SoftFloat_DoubleCompare /* merge_units */
 
-/* merge_units: end func_0011C750 */
-
-/* merge_units: begin func_0011C7A0 */
 // src: SYPHON src/lib/libgcc/libgcc_2.c SoftFloat_IntToDouble
 DFtype SoftFloat_IntToDouble(int arg_a) __asm__("litodp");
 

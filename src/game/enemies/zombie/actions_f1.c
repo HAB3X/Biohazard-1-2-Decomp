@@ -86,7 +86,7 @@ void Zombie_StandUp(Thing *t) {
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->posture == 2) {
-                if (Enemy_HasNoHealthAndSetFlagged(t) != 0) {
+                if (Zombie_IsDeadToRespawn(t) != 0) {
                     Enemy_EnterAction(
                         t, 4, 0xA);
                 } else {
@@ -94,7 +94,7 @@ void Zombie_StandUp(Thing *t) {
                         t, 4, 0);
                 }
             } else {
-                if (Enemy_HasNoHealthAndSetFlagged(t) != 0) {
+                if (Zombie_IsDeadToRespawn(t) != 0) {
                     Enemy_EnterAction(
                         t, 4, 0xB);
                 } else {

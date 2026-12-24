@@ -379,12 +379,12 @@ void AlphaHunter_RecoverFromHit(Thing *t) {
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             if (t->hp <= 0) {
                 if (*(s16 *)t->unk10 != 0) {
-                    if (gEnemySets[t->set].unk43[1] == 1) {
+                    if (gEnemySets[t->set].respawn == 1) {
                         AlphaHunter_ChangeAction(t, 4, 4);
                     } else {
                         AlphaHunter_ChangeAction(t, 4, 2);
                     }
-                } else if (gEnemySets[t->set].unk43[1] == 1) {
+                } else if (gEnemySets[t->set].respawn == 1) {
                     AlphaHunter_ChangeAction(t, 4, 4);
                 } else {
                     AlphaHunter_ChangeAction(t, 4, 0);
