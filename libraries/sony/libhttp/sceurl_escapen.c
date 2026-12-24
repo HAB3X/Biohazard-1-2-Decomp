@@ -19,7 +19,8 @@ int url_escaped_len_n(const unsigned char *s, int n);
 extern const char *D_00715104;
 
 /* Copies the first `n` characters of a text, writing each character not allowed in a web address as "%" and two
-   hexadecimal digits. Out: the new text, or 0 when there is no memory.
+   hexadecimal digits. Form data sent to a server is written this way. In: `s`, `n`. Out: the copy in newly got memory,
+   or 0 when memory ran out.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/sceurl.c sceURLLibEscapeN

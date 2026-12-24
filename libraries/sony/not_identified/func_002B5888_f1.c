@@ -15,11 +15,14 @@ extern int test_libmc2_handle_has_device_record(int);
 extern void func_002BC7E8(void);
 extern unsigned int strlen(const char *);
 
-/* Queues a change of the card's current directory (command 0xC); c receives the new path.
+/* Starts the job of changing the folder that later card commands work in (job 12) and returns at once. In: `a`, the
+   card connection; `name`, the folder; `c`, where its full path goes. Out: 0 when started; error codes as
+   func_002B5270.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5888.c func_002B5888
 int func_002B5888(int a, char *name, int c) {
+    /* The checks; then write the job down and wake the worker. */
     if (D_00211F90 == 0) return 0x81018001;
     if (!test_libmc2_handle_has_device_record(a)) return 0x81018002;
     if (D_0025BA00.op) return 0x81010010;

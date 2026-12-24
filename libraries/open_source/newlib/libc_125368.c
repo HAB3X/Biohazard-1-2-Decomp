@@ -21,9 +21,12 @@ extern void Newlib_MallocUnlock(int);
 // src: SYPHON src/lib/libc/libc_125368.c Libc_Malloc
 int Libc_Malloc(int a) __asm__("malloc");
 
-/* Gets a block of memory from the heap (the C library's malloc), holding the heap's lock while it does.
+/* Gets a block of memory from the C library's pool (malloc), holding the pool's lock while it does. The game's own
+   code gets most of its working memory through this. In: `a`, the size in bytes. Out: the block, or 0 when there is
+   none.
    Games: Both games.
    Versions: Japanese. */
+// src: SYPHON src/lib/libc/libc_125368.c Libc_Malloc
 int Libc_Malloc(int a)  {
     int r;
     Newlib_MallocLock(D_00489738);
@@ -37,7 +40,8 @@ extern void _free_r(int, int);
 // src: SYPHON src/lib/libc/libc_125368.c Libc_Free
 void Libc_Free(int a) __asm__("free");
 
-/* Gives a block of memory back to the heap (the C library's free), holding the heap's lock while it does.
+/* Gives a block of memory back to the C library's pool (free), holding the pool's lock while it does. In: `a`, the
+   block.
    Games: Both games.
    Versions: Japanese. */
 void Libc_Free(int a)  {

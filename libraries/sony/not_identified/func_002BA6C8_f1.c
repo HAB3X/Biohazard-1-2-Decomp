@@ -10,7 +10,9 @@ extern int _sceMcFatSearchFile(int, char *, unsigned short *, int *, int *);
 extern int _SetEntryByPos(int, unsigned short *, int, int);
 extern int flush_libmc2_cluster_cache(int);
 
-/* Changes the mode bits of a directory, keeping those the library owns.
+/* Changes a folder's mode bits (such as "may not be copied") on a memory card. Card job 13. In: `idx`, the card;
+   `path`, the folder; `mode`, the new bits. Out: 0 when done. 0x81010014 when the path is not a folder. 0x8101006F on
+   a card error.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_00186288.c func_00186288
@@ -19,12 +21,15 @@ int func_00186288(int idx, int path, unsigned short mode) {
     unsigned short st[0x100];
     int x, y;
     int r;
+    /* Step 1. Check the name and find the entry. It must be a folder. */
     r = func_00183D48(idx, path, name);
     if (r) return r;
     r = _sceMcFatSearchFile(idx, name, st, &x, &y);
     if (r != 0x81010011) return r;
     if (!(st[0] & 0x20)) return 0x81010014;
+    /* Step 2. Swap in the changeable mode bits, leaving the others. */
     st[0] = (st[0] & 0xE7F0) | (mode & 0x180F);
+    /* Step 3. Write the entry back, then write everything held in memory to the card. */
     r = _SetEntryByPos(idx, st, x, y);
     if (r) return r;
     return flush_libmc2_cluster_cache(idx) ? 0 : 0x8101006F;

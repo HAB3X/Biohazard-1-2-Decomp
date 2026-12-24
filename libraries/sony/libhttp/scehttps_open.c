@@ -70,9 +70,11 @@ extern char D_0071AC20[];
 
 extern char D_0071AC30[];
 
-/* Opens the secure (SSL) layer on a web connection that is already connected: sets up the SSL records, loads the
-   certificates, performs the handshake with the server and checks the server's certificate. The lobby's login pages
-   go through this. Out: 0 when the secure link is up, or a negative error (and everything is closed again).
+/* Opens the secure (SSL) layer on a web connection whose network connection is already open, and carries out the
+   opening exchange with the server, in which the two sides agree on secret keys and the server proves who it is.
+   In: `c`, the connection. Out: 0 when the secure layer is up; -1 on failure, with the secure layer closed and the
+   connection's SSL error set (-2001 for a failed exchange, -2003 for a set-up fault, or the certificate check's own
+   number).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttps.c sceHTTPSOpen
@@ -82,6 +84,8 @@ int sceHTTPSOpen(struct sceHTTPClient *c) {
     BIO *bio;
 
     done = 0;
+    /* Step 1. Make the SSL settings record for the chosen protocol version, with the library's workarounds for faulty
+       servers switched on. */
     c->ssl_ctx = SSL_CTX_new(g_https_method);
     if (c->ssl_ctx == 0) {
         scePrintf(D_0071AAD8 /* "SSL_CTX_new() failed\n" */);
@@ -90,6 +94,7 @@ int sceHTTPSOpen(struct sceHTTPClient *c) {
     }
     SSL_CTX_ctrl(c->ssl_ctx, SSL_CTRL_OPTIONS, 0xffff, NULL);
 
+    /* Step 2. Give it the game's own certificate, from a file or from memory, if the game has one. */
     if (g_https_mode == 2 && g_https_certfile[0] != 0) {
         scePrintf(D_0071AAF0 /* "cert file = %s\n" */, g_https_certfile);
         if (SSL_CTX_use_certificate_file(c->ssl_ctx, g_https_certfile, 1) == 0) {
@@ -105,6 +110,7 @@ int sceHTTPSOpen(struct sceHTTPClient *c) {
         }
     }
 
+    /* Step 3. And the private key that goes with it. */
     if (g_https_mode == 2 && g_https_keyfile[0] != 0) {
         scePrintf(D_0071AB40 /* "key file = %s\n" */, g_https_keyfile);
         if (SSL_CTX_use_PrivateKey_file(c->ssl_ctx, g_https_keyfile, 1) == 0) {
@@ -120,6 +126,8 @@ int sceHTTPSOpen(struct sceHTTPClient *c) {
         }
     }
 
+    /* Step 4. Decide whether the server's certificate is checked. When it is, the library's own checking function is
+       used. */
     if (c->ssl_flags & 1) {
         SSL_CTX_set_verify(c->ssl_ctx, 5, 0);
         SSL_CTX_set_app_verify_cb(c->ssl_ctx, ssl_verify_cb, (char *)c);
@@ -128,6 +136,7 @@ int sceHTTPSOpen(struct sceHTTPClient *c) {
     }
     SSL_CTX_ctrl(c->ssl_ctx, SSL_CTRL_OPTIONS, 0x40000, NULL);
 
+    /* Step 5. Make the SSL record for this connection, register the trace functions, and set it to act as the client. */
     c->ssl = SSL_new(c->ssl_ctx);
     if (c->ssl == 0) {
         scePrintf(D_0071AB90 /* "SSL_new() failed\n" */);
@@ -138,6 +147,7 @@ int sceHTTPSOpen(struct sceHTTPClient *c) {
     SSL_set_alert_info_cb(c->ssl, ssl_alert_cb, 0);
     SSL_set_connect_state(c->ssl);
 
+    /* Step 6. Tie it to the network connection. */
     bio = BIO_new_socket(c->sock, 0);
     if (bio == 0) {
         scePrintf(D_0071ABA8 /* "BIO_new_socket() failed.\n" */);
@@ -150,6 +160,7 @@ int sceHTTPSOpen(struct sceHTTPClient *c) {
     if (c->ssl_flags & 0x40) {
         scePrintf(D_0071ABC8 /* "SSL Handshake Start!!\n" */);
     }
+    /* Step 7. The opening exchange, repeated until it completes. A failure in it ends here; so does any other error. */
     c->ssl_errnum = -2001;
 
     do {
@@ -182,12 +193,14 @@ int sceHTTPSOpen(struct sceHTTPClient *c) {
         }
     } while (done == 0);
 
+    /* Step 8. Done: clear the error. */
     c->ssl_errnum = 0;
     if (c->ssl_flags & 0x40) {
         scePrintf(D_0071AC30 /* "SSL Handshake Completed!!\n" */);
     }
     return 0;
 
+/* A failure closes the secure layer and stores the error number. */
 closeFail:
     sceHTTPSClose(c);
     c->ssl_errnum = ret;

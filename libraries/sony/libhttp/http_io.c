@@ -25,8 +25,9 @@ int sceHTTPLibCleanUpThreads(struct sceHTTPClient *conn);
 
 int sceHTTPLibLaunchThreads(struct sceHTTPClient *conn, int stack, int prio);
 
-/* Stops a connection's helper threads and starts them again, which is only allowed while no request is under way.
-   Out: the result of starting them, or -1 when a request is running.
+/* Stops a web connection's helper jobs and starts fresh ones, as needed when their size or priority is changed. Only
+   allowed while no request is under way. In: `conn`. Out: the result of starting them, or -1 when a request is
+   running.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int sceHTTPLibRestartThreads(struct sceHTTPClient *conn) {
@@ -38,14 +39,17 @@ int sceHTTPLibRestartThreads(struct sceHTTPClient *conn) {
     return sceHTTPLibLaunchThreads(conn, conn->thread_stack, conn->thread_prio);
 }
 
-/* Cancels a web request. The lobby calls it when the player backs out while a page is loading. It marks the
-   connection as cancelled, breaks off any send or receive, and stops a server-name lookup if one is running. Out: 0.
+/* Cancels a web request. The lobby calls it when the player backs out while a page is loading. In: `conn`, the
+   connection. Out: 0.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int sceHTTPAbort(struct sceHTTPClient *conn) {
+    /* Already cancelled: nothing more to do. */
     if (conn->abort_flag != 0) {
         return 0;
     }
+    /* Raise the "cancelled" mark. If a request job is running, break off its send or receive, and its server-name
+       look-up if that is what it is doing. */
     conn->abort_flag = 1;
     if (conn->request_id != -1) {
         sceHTTPLibAbortIO(conn);
@@ -59,15 +63,21 @@ int sceHTTPAbort(struct sceHTTPClient *conn) {
 /* @bug: with a null conn, the error is stored through it.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
+/* Closes a web connection: the secure layer, the network connection, and the jobs of the last request and the last
+   open. In: `conn`. Out: 0, or -1 when no connection was given or a request is still running.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 int sceHTTPClose(struct sceHTTPClient *conn) {
     if (conn == 0) {
         HTTP_SET_ERROR(conn, -1004);
         return -1;
     }
+    /* Step 1. Refuse while a request is running. */
     if (conn->request_busy != 0) {
         HTTP_SET_ERROR(conn, -1013);
         return -1;
     }
+    /* Step 2. Close the secure layer and then the network connection. */
     conn->sock_flags = 0;
     conn->sock_state = 5;
     sceHTTPSClose(conn);
@@ -77,6 +87,7 @@ int sceHTTPClose(struct sceHTTPClient *conn) {
     }
     conn->sock_state = 1;
     conn->sock = -1;
+    /* Step 3. Stop and delete the request job and free its memory. */
     if (conn->request_id != -1) {
         sceNetGlueThreadTerminate(conn->request_id);
         TerminateThread(conn->request_id);
@@ -85,6 +96,7 @@ int sceHTTPClose(struct sceHTTPClient *conn) {
         conn->request_id = -1;
         conn->redirect_flag = 0;
     }
+    /* Step 4. The same for the job that opened the connection. */
     if (conn->open_thread != -1) {
         sceNetGlueThreadTerminate(conn->open_thread);
         TerminateThread(conn->open_thread);
@@ -92,6 +104,7 @@ int sceHTTPClose(struct sceHTTPClient *conn) {
         xfree(conn->open_stack);
         conn->open_thread = -1;
     }
+    /* Step 5. Clear the "cancelled" and "busy" marks. */
     conn->abort_flag = 0;
     conn->request_busy = 0;
     return 0;

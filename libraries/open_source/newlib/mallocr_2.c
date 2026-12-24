@@ -87,7 +87,9 @@ extern struct mallinfo D_0046AE00;
 #define top (bin_at(0)->fd)            /* The topmost chunk */
 #define initial_top ((mchunkptr) (bin_at(0)))
 
-/* Asks the system for more memory to add to the top of the heap when no free block is big enough.
+/* Asks the system for more memory to add to the unused top of the C library's pool, when no free block is big enough
+   for a request. In: the library's working record; `nb`, the size needed. Nothing is returned; the caller looks at the
+   top again.
    Games: Both games.
    Versions: Japanese. */
 // src: KH1 src/sdk/libc/mallocr.c malloc_extend_top
@@ -104,6 +106,7 @@ void malloc_extend_top(RARG INTERNAL_SIZE_T nb)  {
 
     /* Pad request with top_pad plus minimal overhead */
 
+    /* Step 1. Ask for the size needed plus some spare, rounded up to whole pages. */
     INTERNAL_SIZE_T sbrk_size = nb + top_pad + MINSIZE;
     unsigned long pagesz = malloc_getpagesize;
 
@@ -117,14 +120,18 @@ void malloc_extend_top(RARG INTERNAL_SIZE_T nb)  {
     brk = (char *) (MORECORE(sbrk_size));
 
     /* Fail if sbrk failed or if a foreign sbrk call killed our space */
+    /* Step 2. The system refused, or the memory is not where it should be: give up. */
     if (brk == (char *) (MORECORE_FAILURE) || (brk < old_end && old_top != initial_top))
         return;
 
     sbrked_mem += sbrk_size;
 
+    /* Step 3. The new memory follows straight on from the old top: just make the top bigger. */
     if (brk == old_end) { /* can just add bytes to current top */
         top_size = sbrk_size + old_top_size;
         set_head(top, top_size | PREV_INUSE);
+    /* Step 4. Otherwise the new memory starts a new top. Line its start up, ask for a little more so that it ends on a
+       page boundary, and set its size. */
     } else {
         if (sbrk_base == (char *) (-1)) /* First time through. Record base */
             sbrk_base = brk;
@@ -153,6 +160,8 @@ void malloc_extend_top(RARG INTERNAL_SIZE_T nb)  {
         top_size = new_brk - brk + correction;
         set_head(top, top_size | PREV_INUSE);
 
+        /* Step 5. The old top is now cut off from the new one. Put two small marker blocks at its end, so that it is
+           never joined across the gap, and free what is left of it. */
         if (old_top != initial_top) {
             /* There must have been an intervening foreign sbrk call. */
             /* A double fence post is necessary to prevent consolidation */
@@ -174,6 +183,7 @@ void malloc_extend_top(RARG INTERNAL_SIZE_T nb)  {
         }
     }
 
+    /* Step 6. Keep the records of the most memory ever taken. */
     if ((unsigned long) sbrked_mem > (unsigned long) max_sbrked_mem)
         max_sbrked_mem = sbrked_mem;
     if ((unsigned long) (sbrked_mem) > (unsigned long) max_total_mem)

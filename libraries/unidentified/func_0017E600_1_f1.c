@@ -18,7 +18,8 @@ M2C_UNK func_00180580();
 M2C_UNK func_00180C50();
 M2C_UNK func_00180FA0();
 
-/* Frees the motion stores of every kind: global, character, extra, paired and scene.
+/* Frees the stored animation data of every kind (shared, for each character, extra, for the scene) by calling each
+   store's own clean-up in turn.
    Games: File 1 only.
    Versions: Japanese. */
 // src: PES6 src/game/filesystem/unit_0017E110/func_0017E600.c func_0017E600

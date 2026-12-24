@@ -9,6 +9,10 @@
    the same way, so nothing here tells them apart)
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
+/* Turns a 32-bit number's four bytes end for end. Networks send numbers highest byte first and this console stores
+   them lowest byte first, so numbers are turned on the way in and out. In: `x`. Out: the turned number.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_00357150.c sceInsock_bswap32
 unsigned int func_006C7B20(unsigned int x) {
     unsigned int r, t;

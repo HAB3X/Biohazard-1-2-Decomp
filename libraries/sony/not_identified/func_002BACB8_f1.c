@@ -10,7 +10,8 @@ extern char D_00211FC2[];
 
 extern int func_00187E68(int a, int b, int c, int d);
 
-/* Reads clusters: turns them into pages with the superblock's pages per cluster.
+/* Reads a run of blocks (clusters) from a card. A block is several of the card's pages; this turns block numbers into
+   page numbers. In: the card, where to put the data, the first block, how many. Out: the read's result.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/scale_libmc2_cluster_read_to_pages.c scale_libmc2_cluster_read_to_pages

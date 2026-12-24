@@ -18,8 +18,12 @@ extern int func_00183D48(int, char *, char *);
 extern int _GetEntryByPos(int, MC2Dirent *, int, int);
 extern int _SearchEntry(int, MC2Dirent *, int *, char *, int, int);
 
-/* Follows a path from the root directory. 0x81010011 is found: *st gets the entry, *x the cluster of its
-   directory and *y its place there.
+/* Finds a file or folder on a memory card by its full path, walking down from the top folder one name at a time.
+   In: `idx`, the card; `path`; `st`, where to put the entry found; `x`, `y`, where to put the folder that holds it and
+   its place in that folder.
+   Out: 0x81010011 when found. 0x81010002 when the last name does not exist (`st` then gets the folder it would be in).
+   0x81019FFF when a folder on the way does not exist. 0x8101000D when a name on the way is a protected entry.
+   0x81019002 when the card's top folder is damaged.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B84E0.c _sceMcFatSearchFile
@@ -35,17 +39,21 @@ int _sceMcFatSearchFile(int idx, char *path, MC2Dirent *st, int *x, int *y) {
     int last;
     int r;
 
+    /* Step 1. Turn the path into a full one, starting from the top. */
     r = func_00183D48(idx, path, f);
     if (r) return r;
     last = 0;
+    /* Step 2. Read the top folder's first entry and check it is the standard ".". */
     r = _GetEntryByPos(idx, &buf, sb->f3C, 0);
     if (r) return r;
     if (strlen(buf.name) >= 0x20) return 0x81019002;
     if (strcmp(buf.name, D_00223430)) return 0x81019002;
+    /* Step 3. The path is just "/": the answer is the top folder itself. */
     if (strcmp(f, D_00223448) == 0) {
         *st = buf;
         return 0x81010011;
     }
+    /* Step 4. Cut the path at each "/" and look each name up in the folder found so far. */
     p = _strtok(f + 1, D_00223448);
     for (;;) {
         Libc_Strcpy__as_strcpy(name, p);
@@ -57,6 +65,7 @@ int _sceMcFatSearchFile(int idx, char *path, MC2Dirent *st, int *x, int *y) {
         if (last == 1) goto done;
         if (r) return r == 0x81010002 ? 0x81019FFF : r;
     }
+/* Step 5. The last name: found, not there, or an error. */
 done:
     if (r == 0) {
         if (st) *st = buf;

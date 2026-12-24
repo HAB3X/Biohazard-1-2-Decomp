@@ -18,7 +18,9 @@
 #include "libc/reent_2.h"
 
 
-/* Cuts a text into pieces at separator characters, one piece per call, keeping its place inside the library.
+/* Splits a text into pieces at any of the given separator characters, one piece for each call (the C library's
+   strtok). In: `s`, the text on the first call and 0 on later calls; `delim`, the separators. Out: the next piece, or
+   0 when there are no more.
    Games: Both games.
    Versions: Japanese. */
 // src: ICO sce/libc/string/strtok.c strtok

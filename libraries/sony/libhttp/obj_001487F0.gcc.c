@@ -7,7 +7,7 @@ extern void *last_mfunc_ra;
 
 void xfree();
 
-/* Gives the address of the code that last called the web library's memory functions. A debugging aid for finding who
+/* Gives the address of the code that last called the web library's memory functions. A developers' aid for finding who
    asked for memory.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */

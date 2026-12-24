@@ -8,7 +8,9 @@
 
 extern int _sceMcFatReadFatData(int idx, int n, int *err);
 
-/* Returns a cluster's FAT entry: the link to the next cluster. A free cluster (0x7FFFFFFF) is an error here.
+/* Gives the block that follows a given block in a file's chain on the card. In: `idx`, the card; `cl`, the block;
+   `err`, where to put an error code. Out: the next block. A block marked "free" should never be in a chain, so that
+   gives error 0x81019002.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6D20.c _sceMcFatGetNextClust

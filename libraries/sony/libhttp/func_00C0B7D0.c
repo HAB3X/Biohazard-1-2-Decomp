@@ -13,7 +13,7 @@ extern void (*sceHTTPLibFreeFunction)(void *buffer);
 
 extern void free(void *buffer);
 
-/* Frees a block of memory through the function the game gave the web library, or through the ordinary free when it
+/* Frees a block of memory through the function the game gave the web library, or through the C library's own when it
    gave none. In: `buffer`, the block.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */

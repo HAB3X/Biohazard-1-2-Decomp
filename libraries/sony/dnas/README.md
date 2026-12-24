@@ -16,7 +16,7 @@ Built into NETDNAS.BIN, the disc check installer (File 2). A file whose name end
 
 | File | Game | Functions |
 |---|---|---|
-| [dnas2.c](dnas2.c) | Both games | `func_006C0080`, `func_006C0130`, `_sce_dnas2_symbol15`, `_sce_dnas2_symbol20`, `_sce_dnas2_symbol19` and 11 more |
+| [dnas2.c](dnas2.c) | Both games | `DnasErrSub`, `func_006C0080`, `func_006C0130`, `_sce_dnas2_symbol15`, `_sce_dnas2_symbol20` and 12 more |
 | [dnas2_api.c](dnas2_api.c) | Both games | `sceDNAS2AuthInstall`, `sceDNAS2AuthDataDownload`, `sceDNAS2AuthDataDownload2`, `func_006C1F38`, `sceDNAS2Shutdown` and 7 more |
 | [dnas_extra_tables_f1.c](dnas_extra_tables_f1.c) | File 1 only |  |
 | [dnas_extra_tables_f2.c](dnas_extra_tables_f2.c) | File 2 only |  |

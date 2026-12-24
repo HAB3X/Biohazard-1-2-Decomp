@@ -13,15 +13,19 @@ extern int D_00506B68;
 extern int WaitSema(int);
 extern int PollSema(int);
 
-/* Waits for the pending command (poll 0) or looks whether it has ended. Returns 1 when it has, 0 when not and -1
-   when nothing is pending; *op gets the command, *res its result.
+/* Waits for the card job that was started, or checks whether it has finished. In: `poll`, 0 to wait, anything else to
+   check; `op`, where to put the job's number; `res`, where to put its result. Out: 1 when the job has finished, 0 when
+   it is still running, -1 when no job was started.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5EA8.c sceMc2Sync2
 int sceMc2Sync2(int poll, int *op, int *res) {
     RQ *r = &D_00506640;
+    /* Step 1. No job out. */
     if (r->op == 0) return -1;
     if (op) *op = r->op;
+    /* Step 2. Waiting form: sleep until the worker frees the "done" lock. Checking form: try the lock; still held, not
+       done. */
     if (poll == 0) {
         WaitSema(D_00506B68);
         if (res) *res = r->x8;
@@ -29,6 +33,7 @@ int sceMc2Sync2(int poll, int *op, int *res) {
         if (PollSema(D_00506B68) < 0) return 0;
         if (res) *res = r->x8;
     }
+    /* Step 3. Done: mark the library free for the next job. */
     if (op) *op = r->op;
     r->op = 0;
     return 1;

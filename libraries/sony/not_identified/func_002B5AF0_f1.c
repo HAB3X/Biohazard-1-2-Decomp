@@ -15,11 +15,13 @@ extern int test_libmc2_handle_has_device_record(int);
 extern void func_002BC7E8(void);
 extern unsigned int strlen(const char *);
 
-/* Queues the count of a directory's free entries (command 0xF).
+/* Starts memory card job 15, which takes a folder's name, and returns at once. In: `a`, the card connection; `name`,
+   the folder. Out: 0 when started; error codes as func_002B5270.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5AF0.c func_002B5AF0
 int func_002B5AF0(int a, char *name) {
+    /* The checks; then write the job down and wake the worker. */
     if (D_00211F90 == 0) return 0x81018001;
     if (!test_libmc2_handle_has_device_record(a)) return 0x81018002;
     if (D_0025BA00.op) return 0x81010010;

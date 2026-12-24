@@ -39,6 +39,7 @@ DFtype Libgcc_Floatdidf(DItype u) __asm__("__floatdidf");
 DFtype Libgcc_Floatdidf(DItype u)  {
   DFtype d;
 
+  /* Convert the high half, scale it up by 2 to the power 32 (in two steps of 65,536), and add the low half. */
   d = (SItype) (u >> WORD_SIZE);
   d *= HIGH_HALFWORD_COEFF;
   d *= HIGH_HALFWORD_COEFF;

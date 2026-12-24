@@ -16,7 +16,8 @@
 #include "http/httpmd5.h"
 #include "http/scebase64.h"
 
-/* Writes 16 bytes as 32 lowercase hex digits, without a NUL.
+/* Writes a 16-byte MD5 fingerprint as 32 hexadecimal digits in small letters, the form web logins send. No end mark is
+   added. In: `in`, the bytes; `out`, where to write.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c http_hex32
@@ -41,9 +42,10 @@ extern const char *digestMethod[8];
    (algorithm 2) MD5(HA1 ":" nonce ":" cnonce), hashing the binary HA1. */
 extern char D_0071A730[];
 
-/* Works out the first half of a "digest" login answer: the MD5 fingerprint of the user name, the site's realm and
-   the password, written as 32 hexadecimal characters. Digest login proves the password to the server without sending
-   it. Out: 0, or -1 when something is missing.
+/* Works out the first half of a "digest" login answer: the MD5 fingerprint of the user name, the site's realm and the
+   password, joined by colons. This is how the password is proved to the server without being sent.
+   In: `au`, the login details; `out`, where to write the 32 hexadecimal digits. Out: 0, or -1 when a detail is
+   missing.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c digest_ha1
@@ -51,6 +53,7 @@ int digest_skey(struct sceHTTPDigest *au, char *out) {
     MD5_CTX ctx;
     unsigned char digest[16];
 
+    /* Step 1. The user name, the password and the realm must all be there. */
     if (au == 0) {
         goto bad;
     }
@@ -66,6 +69,7 @@ int digest_skey(struct sceHTTPDigest *au, char *out) {
     if (au->realm == 0) {
         goto bad;
     }
+    /* Step 2. Fingerprint "name:realm:password". */
     MD5Init(&ctx);
     MD5Update(&ctx, au->username, strlen(au->username));
     MD5Update(&ctx, D_0071A730 /* ":" */, 1);
@@ -73,6 +77,8 @@ int digest_skey(struct sceHTTPDigest *au, char *out) {
     MD5Update(&ctx, D_0071A730 /* ":" */, 1);
     MD5Update(&ctx, au->password, strlen(au->password));
     MD5Final(digest, &ctx);
+    /* Step 3. One variant of the scheme fingerprints that result again, with the server's and the client's one-time
+       values. */
     if (au->algorithm == 2) {
         if (au->nonce == 0) {
             goto bad;
@@ -89,11 +95,14 @@ int digest_skey(struct sceHTTPDigest *au, char *out) {
         MD5Update(&ctx, au->cnonce, strlen(au->cnonce));
         MD5Final(digest, &ctx);
     }
+    /* Step 4. Write the result as hexadecimal digits. */
     cvthex(digest, out);
     return 0;
 }
 
-/* Writes the MD5 of data in hex.
+/* Writes the MD5 fingerprint of a block of data as 32 hexadecimal digits. A digest login can use it to vouch for the
+   request's body. In: `data`, `len`, the data; `out`, where to write. Out: 0, or -1 when the data or the place to
+   write is missing.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c http_md5_hex
@@ -122,9 +131,12 @@ extern char D_0071A7B8[];
 
 extern char D_0071A7C0[];
 
-/* Works out the final answer of a digest login: the MD5 fingerprint of the first half, the server's one-time value
-   (nonce), the request counter and the second half. In: `au`, the login details; `ha1`, `ha2`, the two halves;
-   `out`, where to write the 32 characters. Out: 0, or -1 when something is missing.
+/* Works out the final answer of a "digest" login: one MD5 fingerprint that ties together the password's fingerprint,
+   the server's one-time value and the request being made. The server makes the same sum and lets the request through
+   when the two agree.
+   In: `au`, the login details; `ha1`, the first half (from digest_skey); `ha2`, the body's fingerprint, for the
+   variant that vouches for the body; `out`, where to write the 32 digits; `flags`, non-zero to leave the method's name
+   out. Out: 0, or -1 when a detail is missing.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c digest_response
@@ -136,6 +148,7 @@ int digest_response(struct sceHTTPDigest *au, char *ha1, char *ha2, char *out, i
     char ncbuf[9];
     const char *qop;
 
+    /* Step 1. Check the details are there and the method is one of the eight known. */
     if (au == 0) {
         goto bad;
     }
@@ -154,6 +167,7 @@ int digest_response(struct sceHTTPDigest *au, char *ha1, char *ha2, char *out, i
     if (au->method >= 8) {
         goto bad;
     }
+    /* Step 2. Fingerprint the request: "METHOD:address", with the body's fingerprint added for that variant. */
     MD5Init(&ctx);
     if (flags == 0) {
         MD5Update(&ctx, digestMethod[au->method], strlen(digestMethod[au->method]));
@@ -169,6 +183,9 @@ int digest_response(struct sceHTTPDigest *au, char *ha1, char *ha2, char *out, i
     }
     MD5Final(digest, &ctx);
     cvthex(digest, hexa2);
+    /* Step 3. Fingerprint the whole: the first half, the server's one-time value, then (when the server asked for the
+       stronger form) the request count, the client's one-time value and the form's name, and last the request's
+       fingerprint from step 2. */
     MD5Init(&ctx);
     MD5Update(&ctx, ha1, 32);
     MD5Update(&ctx, D_0071A730 /* ":" */, 1);
@@ -189,12 +206,14 @@ int digest_response(struct sceHTTPDigest *au, char *ha1, char *ha2, char *out, i
         MD5Update(&ctx, D_0071A730 /* ":" */, 1);
     }
     MD5Update(&ctx, hexa2, 32);
+    /* Step 4. Write the result as hexadecimal digits. */
     MD5Final(resp, &ctx);
     cvthex(resp, out);
     return 0;
 }
 
-/* Copies auth into a new node appended to list. Returns the node, or 0.
+/* Adds a copy of one set of login details to the end of a list. In: `list`, the list (0 to start one); `data`, the
+   details. Out: the new entry, or 0 when memory ran out.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c http_append_auth
@@ -216,8 +235,8 @@ struct sceHTTPAuthList *addlist(struct sceHTTPAuthList *list, const struct sceHT
     return n;
 }
 
-/* Appends item to a NULL-terminated array, growing it to the next power of
-   two. Returns the array, or 0.
+/* Adds one item to a list that ends with a 0 entry, growing the list's memory when needed. In: `list` (0 to start
+   one); `item`. Out: the list, which may have moved, or 0 when memory ran out.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c http_ptr_array_add
@@ -228,6 +247,7 @@ void **addvec(void **list, void *item) {
     int need;
     int cap;
 
+    /* A new list: room for the item and the end mark. */
     if (list == 0) {
         list = (void **)xmalloc(8);
         if (list == 0) {
@@ -236,6 +256,7 @@ void **addvec(void **list, void *item) {
         list[0] = item;
         list[1] = 0;
     } else {
+        /* Count the items; make room for the next power of two; add the item and the end mark. */
         n = 0;
         if (*list != 0) {
             p = list;
@@ -266,7 +287,8 @@ void http_free_auth_data(void *data);
 extern char D_0071A7C8[];
 
 /* Picks the realm (the name of the protected area, shown in a login prompt) out of the server's request for a login.
-   Out through `out`: a copy of the realm. Returns 0, or -1 when the text is badly formed.
+   The text must read: realm="some name". In: `str`, the text; `out`, where to put a copy of the name. Out: 0, or -1
+   when the text does not have that form.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c http_parse_realm
@@ -289,6 +311,7 @@ int http_parse_realm(char *str, char **out) {
 bad:
     return -1;
 body:
+    /* Step 1. The first word must be "realm". */
     end = str + strlen(str);
     str = sceHTTPLibSkipWS(str);
     tok = sceHTTPLibSkipToken(str);
@@ -306,6 +329,7 @@ body:
     }
     *tok = c;
 
+    /* Step 2. An equals sign and an opening quote must follow. */
     p = sceHTTPLibSkipWS(tok);
     if (*p != '=') {
         return -1;
@@ -315,6 +339,7 @@ body:
         return -1;
     }
 
+    /* Step 3. The name runs to the last quote in the text. */
     quote = '"';
     q = end;
     if (q >= p) {
@@ -332,6 +357,7 @@ found:
         goto bad;
     }
 
+    /* Step 4. Copy it out. */
     val = sceHTTPLibStrnsave(p, tok - p);
     if (val == 0) {
         goto bad;
@@ -360,7 +386,8 @@ extern char D_0071A820[];
 
 extern char D_0071A828[];
 
-/* The last c in s..e, or 0.
+/* Finds the last place a character appears in a stretch of text, searching backwards. In: `s`, `e`, the stretch's
+   first and last character; `c`, the character. Out: where it is, or 0.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c http_rfind
@@ -373,8 +400,12 @@ static __inline__ char *http_rfind(char *s, char *e, int c) {
     return 0;
 }
 
-/* Parses the parameters of a Digest challenge (realm, nonce, opaque, stale, algorithm, qop, domain); only the first
-   occurrence of each counts, unknown ones are skipped. Returns 0, or -1 freeing what was copied.
+/* Reads the details of a server's request for a "digest" login. They come as a list of name=value items with commas
+   between. Only the first of each name counts.
+   In: `p`, the text; then where to put each detail. Out: 0 when read, -1 when the text does not have the right form or
+   memory ran out (everything copied so far is freed).
+   Step map: 1 start empty; 2 for each item, pick out its name; 3 read the value by name; 4 next item; 5 hand back the
+   results.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c http_parse_digest_body (with the PS2 library's order of the first zeroings)
@@ -389,6 +420,7 @@ int parse(char *p, char **realm_out, char **nonce_out, char **opaque_out, void *
     int stale, algorithm;
     char *v;
 
+    /* Step 1. Nothing found yet. */
     if (p == 0 || *p == 0) {
         return -1;
     }
@@ -400,6 +432,7 @@ int parse(char *p, char **realm_out, char **nonce_out, char **opaque_out, void *
     algorithm = 0;
     stale = 0;
     end = p + strlen(p);
+    /* Step 2. Pick out the item's name and note where the next item starts. */
     while (*p != 0) {
         p = sceHTTPLibSkipWS(p);
         q = sceHTTPLibSkipToken(p);
@@ -410,6 +443,7 @@ int parse(char *p, char **realm_out, char **nonce_out, char **opaque_out, void *
         *q = 0;
         t = strchr(q + 1, ',');
         semi = t ? t : end;
+        /* Step 3. "realm": the protected area's name, in quotes. */
         if (sceHTTPLibStrcasecmp(p, D_0071A7C8 /* "realm" */) == 0 && realm == 0) {
             *q = c;
             p = sceHTTPLibSkipWS(q);
@@ -429,6 +463,7 @@ int parse(char *p, char **realm_out, char **nonce_out, char **opaque_out, void *
                 goto next;
             }
             goto fail;
+        /* "nonce": the server's one-time value, in quotes. */
         } else if (sceHTTPLibStrcasecmp(p, D_0071A7D0 /* "nonce" */) == 0 && nonce == 0) {
             *q = c;
             p = sceHTTPLibSkipWS(q);
@@ -448,6 +483,7 @@ int parse(char *p, char **realm_out, char **nonce_out, char **opaque_out, void *
                 goto next;
             }
             goto fail;
+        /* "opaque": a value to send back unchanged, in quotes. */
         } else if (sceHTTPLibStrcasecmp(p, D_0071A7D8 /* "opaque" */) == 0 && opaque == 0) {
             *q = c;
             p = sceHTTPLibSkipWS(q);
@@ -467,6 +503,7 @@ int parse(char *p, char **realm_out, char **nonce_out, char **opaque_out, void *
                 goto next;
             }
             goto fail;
+        /* "stale": true (the last one-time value was too old; try again with this one) or false. */
         } else if (sceHTTPLibStrcasecmp(p, D_0071A7E0 /* "stale" */) == 0 && stale == 0) {
             *q = c;
             p = sceHTTPLibSkipWS(q);
@@ -488,6 +525,7 @@ int parse(char *p, char **realm_out, char **nonce_out, char **opaque_out, void *
                 stale = 0;
             }
             *q = c;
+        /* "algorithm": MD5, or MD5-sess (the variant with a second fingerprint). */
         } else if (sceHTTPLibStrcasecmp(p, D_0071A7F8 /* "algorithm" */) == 0 && algorithm == 0) {
             *q = c;
             p = sceHTTPLibSkipWS(q);
@@ -509,6 +547,8 @@ int parse(char *p, char **realm_out, char **nonce_out, char **opaque_out, void *
                 algorithm = 0;
             }
             *q = c;
+        /* "qop": the forms of protection the server offers, in quotes with commas between: "auth" and "auth-int"
+           (which also vouches for the body). */
         } else if (sceHTTPLibStrcasecmp(p, D_0071A820 /* "qop" */) == 0 && qop == 0) {
             *q = c;
             p = sceHTTPLibSkipWS(q);
@@ -541,6 +581,7 @@ int parse(char *p, char **realm_out, char **nonce_out, char **opaque_out, void *
             }
             t = strchr(q + 1, ',');
             semi = t ? t : end;
+        /* "domain": the addresses the login covers, in quotes with spaces between. Each is copied into a list. */
         } else if (sceHTTPLibStrcasecmp(p, D_0071A828 /* "domain" */) == 0 && domain == 0) {
             *q = c;
             p = sceHTTPLibSkipWS(q);
@@ -578,9 +619,11 @@ int parse(char *p, char **realm_out, char **nonce_out, char **opaque_out, void *
                 p = sceHTTPLibSkipWS(e);
             } while (*p != '"');
         }
+/* Step 4. Move to the next item. */
 next:
         p = semi + (*semi == ',');
     }
+    /* Step 5. Hand back what was found. */
     *realm_out = realm;
     *nonce_out = nonce;
     *opaque_out = opaque;
@@ -590,6 +633,7 @@ next:
     *qop_out = qop;
     return 0;
 
+/* A failure frees everything copied so far. */
 fail:
     if (realm != 0) {
         xfree(realm);
@@ -611,7 +655,7 @@ extern char D_0071A840[];
 extern char D_0071A848[];
 extern char D_0071A850[];
 
-/* The value of a lowercase hex digit, -1 if c is not one.
+/* Gives the value, 0 to 15, of a hexadecimal digit written with small letters, or -1 when the character is not one.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 static __inline__ int http_hexval(unsigned char c) {
@@ -625,8 +669,10 @@ static __inline__ int http_hexval(unsigned char c) {
 }
 
 
-/* Parses the parameters of an Authentication-Info header (nextnonce, cnonce, rspauth, qop, nc). Returns 0, or -1
-   freeing what was copied.
+/* Reads the details a server sends back after a successful "digest" login (the Authentication-Info header). They come
+   as name=value items with commas between.
+   In: `p`, the text; then where to put each detail. Out: 0 when read, -1 when the text does not have the right form or
+   memory ran out (everything copied so far is freed).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c http_parse_authinfo_value
@@ -640,6 +686,7 @@ int parsei(char *p, char **nextnonce_out, char **rspauth_out, char **cnonce_out,
     int nc;
     int i, d;
 
+    /* Step 1. Nothing found yet. */
     if (p == 0 || *p == 0) {
         return -1;
     }
@@ -649,6 +696,7 @@ int parsei(char *p, char **nextnonce_out, char **rspauth_out, char **cnonce_out,
     qop = 0;
     nc = 0;
     end = p + strlen(p);
+    /* Step 2. For each item, pick out its name and note where the next item starts. */
     while (*p != 0) {
         p = sceHTTPLibSkipWS(p);
         q = sceHTTPLibSkipToken(p);
@@ -659,6 +707,7 @@ int parsei(char *p, char **nextnonce_out, char **rspauth_out, char **cnonce_out,
         *q = 0;
         t = strchr(q + 1, ',');
         semi = t ? t : end;
+        /* "nextnonce": the one-time value to use for the next request, in quotes. */
         if (sceHTTPLibStrcasecmp(p, D_0071A830 /* "nextnonce" */) == 0 && nextnonce == 0) {
             *q = c;
             p = sceHTTPLibSkipWS(q);
@@ -678,6 +727,7 @@ int parsei(char *p, char **nextnonce_out, char **rspauth_out, char **cnonce_out,
                 goto next;
             }
             goto fail;
+        /* "cnonce": the client's one-time value, sent back, in quotes. */
         } else if (sceHTTPLibStrcasecmp(p, D_0071A840 /* "cnonce" */) == 0 && cnonce == 0) {
             *q = c;
             p = sceHTTPLibSkipWS(q);
@@ -697,6 +747,7 @@ int parsei(char *p, char **nextnonce_out, char **rspauth_out, char **cnonce_out,
                 goto next;
             }
             goto fail;
+        /* "rspauth": the server's own proof that it knows the password, in quotes. */
         } else if (sceHTTPLibStrcasecmp(p, D_0071A848 /* "rspauth" */) == 0 && rspauth == 0) {
             *q = c;
             p = sceHTTPLibSkipWS(q);
@@ -716,6 +767,7 @@ int parsei(char *p, char **nextnonce_out, char **rspauth_out, char **cnonce_out,
                 goto next;
             }
             goto fail;
+        /* "qop": the form of protection used, "auth" or "auth-int". */
         } else if (sceHTTPLibStrcasecmp(p, D_0071A820 /* "qop" */) == 0 && qop == 0) {
             *q = c;
             p = sceHTTPLibSkipWS(q);
@@ -737,6 +789,7 @@ int parsei(char *p, char **nextnonce_out, char **rspauth_out, char **cnonce_out,
                 qop = 0;
             }
             *q = c;
+        /* "nc": the request count, as exactly eight hexadecimal digits. */
         } else if (sceHTTPLibStrcasecmp(p, D_0071A850 /* "nc" */) == 0) {
             *q = c;
             p = sceHTTPLibSkipWS(q);
@@ -761,9 +814,11 @@ int parsei(char *p, char **nextnonce_out, char **rspauth_out, char **cnonce_out,
             }
             *q = c;
         }
+/* Step 3. Move to the next item. */
 next:
         p = semi + (*semi == ',');
     }
+    /* Step 4. Hand back what was found. */
     *nextnonce_out = nextnonce;
     *cnonce_out = cnonce;
     *rspauth_out = rspauth;
@@ -771,6 +826,7 @@ next:
     *qop_out = qop;
     return 0;
 
+/* A failure frees everything copied so far. */
 fail:
     if (nextnonce != 0) {
         xfree(nextnonce);
@@ -811,7 +867,8 @@ int sceHTTPFreeAuthList(struct sceHTTPAuthList *node) {
     return 0;
 }
 
-/* Frees an auth info; returns -1 if p is NULL.
+/* Frees the record of what a server sent back after a login, with the texts it holds. Out: 0, or -1 when no record is
+   given.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c sceHTTPFreeAuthInfo

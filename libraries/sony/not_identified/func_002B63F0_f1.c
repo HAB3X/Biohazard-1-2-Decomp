@@ -6,7 +6,8 @@
    Everything else of the file is a
    declaration here. */
 
-/* Returns whether a path has no '?', no '*' and no control characters.
+/* Checks that a file name uses only characters a memory card allows: no "?", no "*" and no control characters. Out: 1
+   when fine, 0 when not.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B63F0.c isCorrFname

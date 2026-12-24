@@ -15,7 +15,9 @@ extern Info D_0048BD90[];
 extern void *memcpy(void *, const void *, unsigned int);
 extern int func_002BACB8(int, char *, int, int);
 
-/* Reads one cluster, from the write cache when it is there.
+/* Reads one block (1,024 bytes) from a memory card: from the copy held in memory when the block is among those waiting
+   to be written, otherwise from the card. In: `i`, the card slot; `dst`, where to put it; `blk`, the block. Out: 1, or
+   the card read's result.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BB188.c func_002BB188

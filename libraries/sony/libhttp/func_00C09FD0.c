@@ -17,8 +17,13 @@ extern s32 TerminateThread(s32 thread), DeleteThread(s32 thread), DeleteSema(s32
 /* @bug: after deleting semaphore 3 it writes -1 to slot 2 again, so slot 3 keeps the deleted semaphore's identifier.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
+/* Stops and removes a web connection's two helper jobs and deletes its four locks. In: `client`, the connection. Out:
+   0.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00C09FD0.c func_00C09FD0
 s32 sceHTTPLibCleanUpThreads(HttpClient *client) {
+    /* Step 1. Each helper job: tell the network layer, stop it, delete it and free its memory. */
     if (client->worker[1] != -1) {
         sceNetGlueThreadTerminate(client->worker[1]);
         TerminateThread(client->worker[1]);
@@ -33,6 +38,7 @@ s32 sceHTTPLibCleanUpThreads(HttpClient *client) {
         xfree(client->stack[0]);
     }
     client->worker[0] = -1;
+    /* Step 2. Delete each lock that exists. */
     if (client->semaphore[0] != -1) {
         DeleteSema(client->semaphore[0]);
     }

@@ -71,10 +71,13 @@ extern int Math_RemPio2Kernel(float *x, float *y, int e0, int nx, int prec, cons
 // src: SYPHON src/lib/libgcc/libgcc_11E950.c Math_RemPio2
 int Math_RemPio2(float x, float *y) __asm__("__ieee754_rem_pio2f");
 
-/* Reduces an angle to within a quarter turn either side of zero and says which quarter it was in, the first step of
-   working out a sine or cosine. It is newlib's __ieee754_rem_pio2f.
+/* Reduces an angle to within a quarter turn either side of zero and says which quarter it was in: the first step of
+   working out a sine or cosine. newlib's __ieee754_rem_pio2f. In: `x`, the angle in radians; `y`, where to put the
+   reduced angle, as a main part and a small correction. Out: the number of quarter turns taken off (negative for a
+   negative angle).
    Games: Both games.
    Versions: Japanese. */
+// src: SYPHON src/lib/libgcc/libgcc_11E950.c Math_RemPio2
 int Math_RemPio2(float x, float *y)  {
 	float z,w,t,r,fn;
 	float tx[3];
@@ -83,8 +86,11 @@ int Math_RemPio2(float x, float *y)  {
 
 	GET_FLOAT_WORD(hx,x);
 	ix = hx&0x7fffffff;
+	/* Already within a quarter turn: nothing to do. */
 	if(ix<=0x3f490fd8)
 	    {y[0] = x; y[1] = 0; return 0;}
+	/* Up to three quarters of a turn: take off one quarter turn, using pi/2 held in two pieces for accuracy (three when
+	   the angle is very close to a quarter turn). */
 	if(ix<0x4016cbe4) {
 	    if(hx>0) {
 		z = x - pio2_1;
@@ -110,6 +116,8 @@ int Math_RemPio2(float x, float *y)  {
 		return -1;
 	    }
 	}
+	/* Up to about 128 quarter turns: work out how many quarter turns fit, and take them off, using more pieces of pi/2
+	   when the answer would lose too many digits. */
 	if(ix<=0x43490f80) {
 	    t  = Libc_Fabsf(x);
 	    n  = (int) (t*invpio2+half);
@@ -145,6 +153,8 @@ int Math_RemPio2(float x, float *y)  {
 	    if(hx<0) 	{y[0] = -y[0]; y[1] = -y[1]; return -n;}
 	    else	 return n;
 	}
+	/* A very large angle: cut it into three chunks of 8 bits and hand them to the full routine, which uses many more
+	   digits of pi. */
 	e0 	= (int)((ix>>23)-134);
 	SET_FLOAT_WORD(z, ix - ((int)e0<<23));
 	for(i=0;i<2;i++) {

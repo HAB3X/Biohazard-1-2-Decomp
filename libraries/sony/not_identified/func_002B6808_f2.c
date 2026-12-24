@@ -21,8 +21,9 @@ extern char D_004AC1B8[];
 typedef struct { char cwd[0x898]; } MC2Port;
 extern MC2Port D_00513490[];
 
-/* Builds the full path of path from the card's current directory, resolving "." and ".."; returns 0 when path is
-   too long or goes above the root.
+/* Turns a file name into a full path on the card, starting from the current folder and working out "." (here) and ".."
+   (up one). In: `idx`, the card; `path`, the name as given; `out`, where the full path goes. Out: 1, or 0 when the
+   name is 128 characters or more or climbs above the top folder.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6808.c _make_path
@@ -31,6 +32,7 @@ int _make_path(int idx, char *path, char *out) {
     if (strlen(path) >= 0x80) {
         return 0;
     }
+    /* Step 1. Start from the current folder, or from the top when the name begins with "/". */
     Libc_Strcpy(out, D_00513490[idx].cwd);
     if (*path == '/') {
         strcpy(out, "/");
@@ -38,6 +40,8 @@ int _make_path(int idx, char *path, char *out) {
     } else {
         tok = _strtok(path, "/");
     }
+    /* Step 2. Take the name one piece at a time. "." changes nothing; ".." removes the last folder; anything else is
+       added with a "/" after it. */
     while (tok) {
         if (strcmp(tok, D_004AC1B0) == 0) {
             tok = _strtok(0, "/");
@@ -56,6 +60,7 @@ int _make_path(int idx, char *path, char *out) {
             tok = _strtok(0, "/");
         }
     }
+    /* Step 3. Take off the last "/", unless the path is just "/". */
     if (strcmp(out, "/") != 0) {
         *strrchr(out, '/') = 0;
     }

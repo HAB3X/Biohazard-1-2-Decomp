@@ -16,8 +16,8 @@ extern unsigned int _fieldCounts[16];
 
 extern char D_0021FC40[];
 
-/* Checks that the game's picture memory is big enough for the picture about to be output, and reports an error if
-   not. Out: 1 when it fits.
+/* Checks that the game's picture memory is big enough for the picture about to be handed out, and reports an error
+   when it is not. In: `dec`, the decoder; `picture`. Out: 1 when it fits.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/output.c _checkImageBuffer
@@ -25,6 +25,7 @@ int _checkImageBuffer(_sceMpegDecoder *dec, _sceMpegPicture *picture) {
     char message[256];
     int fits;
 
+    /* Room given as a width and height: both must be big enough. Room given as a count of blocks: the count must be. */
     if (dec->image_height) {
         fits = dec->image_width >= picture->width && dec->image_height >= picture->height;
     } else {
@@ -38,7 +39,9 @@ int _checkImageBuffer(_sceMpegDecoder *dec, _sceMpegPicture *picture) {
 }
 
 
-/* Copies a raw 8-bit picture to the image buffer through the scratchpad, one macroblock column at a time.
+/* Copies a decoded picture to the game's memory as it is stored (brightness and colour, not yet screen colours). Each
+   column of blocks goes through the processor's fast scratch memory: one fast copy in, one out.
+   In: `dec`, the decoder; `picture`.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/output.c _cpr8
@@ -50,6 +53,8 @@ void _cpr8(_sceMpegDecoder *dec, _sceMpegPicture *picture) {
     int srcstep, dststep, qwc;
     int f, i, intr;
 
+    /* Step 1. Work out the size of one column of blocks and how far apart the columns go in the game's memory. A pair
+       of interlaced halves is copied in two passes. */
     if (dec->picture_structure == MPEG_FRAME_PICTURE || dec->image_height == 0) {
         srcstep = picture->mb_height * 384;
         qwc = srcstep >> 4;
@@ -65,6 +70,8 @@ void _cpr8(_sceMpegDecoder *dec, _sceMpegPicture *picture) {
         fields = 2;
         qwc = srcstep >> 4;
     }
+    /* Step 2. For each pass and each column: copy the column into the scratch memory and wait; copy it out to the
+       game's memory and wait. */
     for (f = 0; f < fields; f++) {
         out = dst;
         for (i = 0; i < picture->mb_width; i++) {
@@ -95,8 +102,8 @@ void _cpr8(_sceMpegDecoder *dec, _sceMpegPicture *picture) {
 }
 
 
-/* Marks the current picture as finished and the decoder as stopped, and on the first picture remembers its frame
-   number.
+/* Marks the picture as handed out. On the movie's first picture it also remembers the frame number, so later frames
+   can be counted from it. In: `dec`, the decoder.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/output.c _endPicture
@@ -111,20 +118,20 @@ void _endPicture(_sceMpegDecoder *dec) {
 void _pictureTimeStamp(_sceMpegDecoder *dec, _sceMpegPicture *picture, long *pts, long *dts, long *flags);
 
 
-/* Hands a finished picture to the game: it fills in the picture's time stamps and display size, converts the picture
-   into the game's memory in the colour format the game asked for, and tells the game a picture is ready. In: `dec`,
-   the decoder; `picture`, the picture; `frameNo`, its number.
+/* Hands a finished whole-frame picture to the game. In: `dec`, the decoder; `picture`; `frameNo`, its number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/output.c _outputFrame
 void _outputFrame(_sceMpegDecoder *dec, _sceMpegPicture *picture, int frameNo) {
     sceMpeg *mp;
 
+    /* Step 1. Work out the picture's time stamps and details, and how many TV fields it lasts. */
     mp = dec->mp;
     _pictureTimeStamp(dec, picture, &mp->pts, &mp->dts, (long *)&mp->flags);
     mp = dec->mp;
     dec->last_pts = mp->pts;
     dec->field_count = _fieldCounts[(int)((long)mp->flags >> 5) & 0xF];
+    /* Step 2. Report the size and screen shifts at which it should be shown. */
     dec->disp_width = picture->disp_width;
     dec->disp_height = picture->disp_height;
     dec->center_offsets[0] = picture->center_offsets[0];
@@ -133,6 +140,8 @@ void _outputFrame(_sceMpegDecoder *dec, _sceMpegPicture *picture, int frameNo) {
     dec->center_offsets[3] = picture->center_offsets[3];
     dec->center_offsets[4] = picture->center_offsets[4];
     dec->center_offsets[5] = picture->center_offsets[5];
+    /* Step 3. If it fits the game's memory and was really decoded, put it there: in screen colours, or as stored. Then
+       mark it handed out. */
     if (_checkImageBuffer(dec, picture) && picture->decoded == 1) {
         if (dec->rgb32) {
             _cscStoreImage(dec, picture);
@@ -144,8 +153,8 @@ void _outputFrame(_sceMpegDecoder *dec, _sceMpegPicture *picture, int frameNo) {
 }
 
 
-/* A field pair goes out as one frame: the first field's stamps in pts/dts/flags, the second's in
- * pts2nd/dts2nd/flags2nd, each centre offset from the field that carries it.
+/* Hands a finished frame made of two interlaced halves to the game, as one picture. In: `dec`, the decoder; `top`,
+   `bottom`, the two halves; `frameNo`, its number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/output.c _outputFieldPair
@@ -154,6 +163,7 @@ void _outputFieldPair(_sceMpegDecoder *dec, _sceMpegPicture *top, _sceMpegPictur
     _sceMpegPicture *second;
     int topFirst = 0;
 
+    /* Step 1. Which half comes first in time. */
     if (dec->picture_structure == MPEG_BOTTOM_FIELD) {
         first = top;
         second = bottom;
@@ -162,12 +172,14 @@ void _outputFieldPair(_sceMpegDecoder *dec, _sceMpegPicture *top, _sceMpegPictur
         first = bottom;
         second = top;
     }
+    /* Step 2. Time stamps for each half. */
     _pictureTimeStamp(dec, first, &dec->mp->pts, &dec->mp->dts, (long *)&dec->mp->flags);
     dec->last_pts = dec->mp->pts;
     dec->field_count = 1;
     _pictureTimeStamp(dec, second, &dec->mp->pts2nd, &dec->mp->dts2nd, (long *)&dec->mp->flags2nd);
     dec->last_pts = dec->mp->pts2nd;
     dec->field_count = 1;
+    /* Step 3. Report the size and screen shifts at which it should be shown. */
     dec->disp_width = first->disp_width;
     dec->mp->flags |= topFirst;
     dec->mp->flags2nd |= topFirst;
@@ -176,6 +188,8 @@ void _outputFieldPair(_sceMpegDecoder *dec, _sceMpegPicture *top, _sceMpegPictur
     dec->center_offsets[1] = second->center_offsets[1];
     dec->center_offsets[3] = first->center_offsets[3];
     dec->center_offsets[4] = second->center_offsets[4];
+    /* Step 4. If it fits and both halves were decoded, put the frame in the game's memory (the two halves lie
+       interleaved, so it is copied as one picture of double height) and mark it handed out. */
     if (_checkImageBuffer(dec, top) && top->decoded == 1 && bottom->decoded == 1) {
         top->mb_height *= 2;
         if (dec->rgb32) {

@@ -9,7 +9,8 @@ typedef struct { int a; int b; int pad; int c; int d[0x800]; } R;
 extern R D_00269580[];
 extern int scale_libmc2_cluster_write_to_pages(int, int *, int, int);
 
-/* Writes the card's cached clusters and empties the cache, also when the write fails.
+/* Writes out the blocks waiting in a card's "waiting to be written" store, if any, and marks the store empty (also
+   when the write fails). In: `i`, the card. Out: 1 when nothing was waiting; otherwise the write's result.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/flush_libmc2_cluster_cache.c flush_libmc2_cluster_cache

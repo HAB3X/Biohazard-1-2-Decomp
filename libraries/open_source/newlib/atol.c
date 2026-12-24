@@ -17,7 +17,7 @@
 
 extern int strtol(int, int, int);
 
-/* Reads a whole number written as text, in base ten (the C library's atol).
+/* Reads a whole number written as text in base ten (the C library's atol).
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_6.c atol
@@ -27,7 +27,11 @@ int atol(int a0)  {
 
 /* merge_units: end func_00121C10 */
 
-/* merge_units: begin fabs
+/* merge_units: begin fabs */
+
+/* Finds an item in a sorted list by halving: look at the middle, and carry on in the half that must hold the item (the
+   C library's bsearch). In: `key`, what to find; `base`, `nmemb`, `size`, the list, its length and the size of one
+   item; `compar`, the function that compares two items. Out: the item, or 0 when it is not in the list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_6.c Libc_Bsearch
@@ -63,7 +67,8 @@ void* Newlib_CallocR(void* reent, unsigned int n, unsigned int elem_size) __asm_
 
 extern void* Newlib_CallocR(void* reent, unsigned int n, unsigned int elem_size);
 
-/* Gets a block of memory for `n` items of `size` bytes each, filled with zeros (the C library's calloc).
+/* Gets a block of memory for `n` items of `size` bytes each, filled with zeros (the C library's calloc). The memory
+   pool is locked for the duration. Out: the block, or 0.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_6.c Libc_Calloc
@@ -96,8 +101,8 @@ do { \
   } else memset((charp), 0, mzsz); \
 } while(0)
 
-/* The worker behind calloc: gets the memory, then clears it, skipping the clearing when the memory is fresh from the
-   system and already zero (newlib's _calloc_r).
+/* The worker behind calloc: gets the memory, then fills the whole block with zeros. In: `reent`, the C library's
+   working record; `n`, `elem_size`. Out: the block, or 0.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_6.c Newlib_CallocR
@@ -124,7 +129,8 @@ extern struct reent_00121E20 { int _errno; };
 // src: SYPHON src/lib/libgcc/libgcc_6.c Newlib_CloseR
 int Newlib_CloseR(struct reent_00121E20* ptr, int fd) __asm__("_close_r");
 
-/* Closes a file for the C library and stores the system's error number if it failed (newlib's _close_r).
+/* Closes a file for the C library, and stores the system's error number in the library's working record if it failed
+   (newlib's _close_r). In: `ptr`, the working record; `fd`, the file. Out: 0, or -1.
    Games: Both games.
    Versions: Japanese. */
 int Newlib_CloseR(struct reent_00121E20* ptr, int fd)  {
@@ -150,8 +156,9 @@ extern int Newlib_Mcmp(_Bigint *a, _Bigint *b);
 #define Storeinc(a,b,c) (((unsigned short *)a)[0] = (unsigned short)c, ((unsigned short *)a)[1] = (unsigned short)b, a++)
 #define Sign_Extend(a,b)
 
-/* One step of the long division the C library uses to print decimal numbers exactly: works out one digit of big
-   number b divided by big number S and leaves the remainder in b (newlib's quorem).
+/* One step of the long division the C library uses to print decimal numbers exactly. It works out one digit: how many
+   times the big number `S` goes into the big number `b`, and leaves the remainder in `b`. Both are held as lists of
+   32-bit pieces. Out: the digit.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_6.c Newlib_Quorem
@@ -163,6 +170,7 @@ int Newlib_Quorem(_Bigint *b, _Bigint *S)  {
     __Long z;
     __ULong si, zs;
 
+    /* Step 1. `b` shorter than `S`: the digit is 0. */
     n = S->_wds;
     if (b->_wds < n)
         return 0;
@@ -170,7 +178,10 @@ int Newlib_Quorem(_Bigint *b, _Bigint *S)  {
     sxe = sx + --n;
     bx = b->_x;
     bxe = bx + n;
+    /* Step 2. Guess the digit from the top pieces. The guess is right or one too small. */
     q = *bxe / (*sxe + 1);
+    /* Step 3. Take the guess times `S` off `b`, piece by piece in 16-bit halves, carrying and borrowing as on paper.
+       Drop top pieces that became zero. */
     if (q) {
         borrow = 0;
         carry = 0;
@@ -194,6 +205,7 @@ int Newlib_Quorem(_Bigint *b, _Bigint *S)  {
             b->_wds = n;
         }
     }
+    /* Step 4. If `b` is still not smaller than `S`, the guess was one too small: add one and take `S` off once more. */
     if (Newlib_Mcmp (b, S) >= 0) {
         q++;
         borrow = 0;

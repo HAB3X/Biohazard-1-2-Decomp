@@ -23,8 +23,9 @@ M2C_UNK func_00180FA0();
 #ifdef VERSION_F2
 void release_all_motion_resources(void);
 #endif
-/* Frees the loaded models and the stored animation data, by calling each part's own clean-up in turn. File 2 has a
-   different list of parts from File 1.
+/* Frees the loaded character models and the stored animation data, by calling each part's own clean-up in turn.
+   likely: run when a scenario ends. File 2 frees its animation lists through one routine of its own, where File 1
+   calls two.
    Games: Both games. The two games' code differs inside this function, at the #if lines.
    Versions: Japanese. */
 // src: PES6 src/game/filesystem/unit_0017E110/func_0017E600.c func_0017E600

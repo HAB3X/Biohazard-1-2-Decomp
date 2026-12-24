@@ -18,7 +18,9 @@ extern int _sceMcFatSearchFile(int, char *, unsigned short *, int *, int *);
 extern int _SetEntryByPos(int, unsigned short *, int, int);
 extern int flush_libmc2_cluster_cache(int);
 
-/* Renames a file or directory; the new name must not exist yet.
+/* Renames a file or folder on a memory card. In: `idx`, the card; `path`, the entry; `newname`, the new name, with no
+   "/" in it. Out: 0 when renamed. 0x81010016 bad name. 0x8101005B name too long. 0x81010011 when the new name is
+   already in use. 0x8101006F on a card error.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BA790.c _sceMcFatRename
@@ -28,20 +30,26 @@ int _sceMcFatRename(int idx, char *path, char *newname) {
     char buf[0x80];
     int x, y;
     int r;
+    /* Step 1. The card must be plugged in and its header read. */
     if (!test_libmc2_dbc_connection_ready(idx)) return 0x81010013;
     if (D_002688D4[idx].x == 0) return 0x8101006F;
+    /* Step 2. Turn the path into a full one, and build the full path the entry would have under its new name. */
     if (!_make_path(idx, path, name)) return 0x81010016;
     if (strchr(newname, '/')) return 0x81010016;
     Libc_Strcpy__as_strcpy(buf, name);
     Libc_Strcpy__as_strcpy(strrchr(buf, '/') + 1, newname);
+    /* Step 3. Both names must use allowed characters and be short enough. */
     if (!isCorrFname(path)) return 0x81010016;
     if (!isCorrFname(newname)) return 0x81010016;
     if (!isCorrNameSize(path)) return 0x8101005B;
     if (!isCorrNameSize(newname)) return 0x8101005B;
+    /* Step 4. The new name must not exist yet, and the old one must. */
     r = _sceMcFatSearchFile(idx, buf, st, &x, &y);
     if (r != 0x81010002) return r;
     r = _sceMcFatSearchFile(idx, name, st, &x, &y);
     if (r != 0x81010011) return r;
+    /* Step 5. Put the new name in the entry, write the entry back to its folder, and write everything held in memory
+       to the card. */
     Libc_Strcpy__as_strcpy((char *)st + 0x40, newname);
     r = _SetEntryByPos(idx, st, x, y);
     if (r) return r;

@@ -105,7 +105,9 @@ static const unsigned char __clz_tab[256] = {
         (r) = __r0;                                                                                \
     } while (0)
 
-/* Divides one 64-bit whole number by another and also gives the remainder. The work is done in 32-bit halves.
+/* Divides one unsigned 64-bit whole number by another and also gives the remainder. The processor's own divide handles
+   32 bits, so the work is done in 32-bit halves. This is the compiler's standard routine. In: `n`, the number; `d`,
+   what to divide by; `rp`, where to put the remainder (0 to skip it). Out: the quotient.
    Games: Both games.
    Versions: Japanese. */
 static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
@@ -116,6 +118,7 @@ static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
     USItype q0, q1;
     USItype b, bm;
 
+    /* Step 1. Split both numbers into high and low halves. */
     nn.ll = n;
     dd.ll = d;
 
@@ -124,7 +127,10 @@ static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
     n0 = nn.s.low;
     n1 = nn.s.high;
 
+    /* Case A. The divisor fits in 32 bits. */
     if (d1 == 0) {
+        /* A1. The answer fits in 32 bits too: shift both so the divisor's top bit is set (the divide step needs that),
+           then one divide step. */
         if (d0 > n1) {
             /* 0q = nn / 0D */
 
@@ -143,6 +149,7 @@ static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
             q1 = 0;
 
             /* Remainder in n0 >> bm.  */
+        /* A2. The answer needs both halves: two divide steps, high half first. */
         } else {
             /* qq = NN / 0d */
 
@@ -181,12 +188,15 @@ static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
             /* Remainder in n0 >> bm.  */
         }
 
+        /* The remainder is shifted back down. */
         if (rp != 0) {
             rr.s.low = n0 >> bm;
             rr.s.high = 0;
             *rp = rr.ll;
         }
+    /* Case B. The divisor needs more than 32 bits. */
     } else {
+        /* B1. It is bigger than the number: the answer is 0 and the remainder is the number itself. */
         if (d1 > n1) {
             /* 00 = nn / DD */
 
@@ -199,6 +209,8 @@ static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
                 rr.s.high = n1;
                 *rp = rr.ll;
             }
+        /* B2. Otherwise the answer fits in 32 bits. With no shift needed it is 0 or 1. Otherwise: shift, one divide
+           step by the divisor's high half, then correct the guess by one if it was too big. */
         } else {
             /* 0q = NN / dd */
 
@@ -258,6 +270,7 @@ static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
         }
     }
 
+    /* Step 2. Put the two halves of the answer together. */
     ww.s.low = q0;
     ww.s.high = q1;
     return ww.ll;

@@ -20,8 +20,13 @@ extern void Libc_Strcpy__as_strcpy(char *, char *);
    or an error code.
    Games: Both games.
    Versions: Japanese. */
+/* Starts the job of deleting a file from a memory card (job 8) and returns at once. In: `a`, the card connection;
+   `name`, the file. Out: 0 when started; error codes as func_002B5270.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5628.c func_002B5628
 int func_002B5628(int a, char *name) {
+    /* The checks; then write the job down and wake the worker. */
     if (D_00211F90 == 0) return 0x81018001;
     if (!test_libmc2_handle_has_device_record()) return 0x81018002;
     if (D_0025BA00.op) return 0x81010010;

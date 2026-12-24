@@ -9,7 +9,8 @@
 extern int D_00506B60;
 extern void ChangeThreadPriority(int h, int n);
 
-/* Changes the priority of the library's worker thread.
+/* Changes how urgent the memory card library's worker job is compared with the game's other jobs. In: `n`, the new
+   priority, above 0. Out: 0, or 0x81010016 for a bad priority.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5070.c sceMc2ChangeThreadPriority

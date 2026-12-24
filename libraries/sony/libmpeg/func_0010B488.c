@@ -8,8 +8,8 @@ typedef struct { int (*func)(void *, int *, void *); void *arg; void *gp; } CbB4
 typedef struct { int f0; int f4; int f8; CbB488 cb[1]; } CbTblB488;
 typedef struct { char pad[0x40]; CbTblB488 *tbl; } ObjB488;
 
-/* Switches the processor's data base register ($gp) to a given value and returns the old one. It is needed around a
-   call into the game's code from the library. Assembly, because C cannot move that register.
+/* Switches the data base register ($gp) to a given value and returns the old one. Needed around a call from the
+   library into the game's code. Assembly, because C cannot move that register.
    Games: Both games.
    Versions: Japanese. */
 static __inline__ void *ChangeGP_B488(void *gp) {
@@ -29,9 +29,8 @@ static __inline__ void SetGP_B488(void *gp) {
 // src: SYPHON src/lib/libmpeg/func_0010B488.c _dispatchMpegCallback
 int _dispatchMpegCallback(ObjB488 *o, int *id) __asm__("_sceMpegDispatchMpegCallback");
 
-/* Calls the function the game registered for one kind of movie event (out of data, a picture is ready, an error and
-   so on), if it registered one. In: `o`, the movie; `id`, the event. Out: what the game's function returned, 0 when
-   there is none.
+/* Calls the function the game registered for one kind of movie event: out of data, a picture is ready, an error and so
+   on. In: `o`, the movie; `id`, the event. Out: what the game's function returned; 0 when none is registered.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libmpeg/func_0010B488.c _dispatchMpegCallback
@@ -40,6 +39,8 @@ int _dispatchMpegCallback(ObjB488 *o, int *id) {
     if (o != 0) {
         CbTblB488 *t = o->tbl;
         if (t != 0) {
+            /* Look the function up by the event's number. If there is one, call it with the game's data base register
+               in place. */
             int (*f)(void *, int *, void *) = t->cb[*id].func;
             if (f != 0) {
                 void *save = ChangeGP_B488(t->cb[*id].gp);

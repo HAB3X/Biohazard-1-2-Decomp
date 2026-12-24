@@ -13,8 +13,8 @@
 #include <unistd.h>
 #include "http/scehttp_2.h"
 
-/* Frees the response (header list, buffers) and clears the counters; with
-   full also the thread-specific timer/abort values and sent.
+/* Empties the reply record of a web connection: frees the headers, the status words and the body, and zeroes the
+   counts. In: `conn`. Out: 0.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c http_cleanup_response_impl

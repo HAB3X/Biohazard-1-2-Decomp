@@ -11,9 +11,9 @@
 
 extern const char *g_base64Table;
 
-/* Turns bytes into base64 text, a way of writing any data with only letters, digits, "+" and "/", four characters
-   for every three bytes. Web logins send the user name and password this way. In: `src`, `len`, the bytes; `dst`,
-   where to write the text. Out: the text's length.
+/* Turns bytes into base64 text: a way of writing any data with only letters, digits, "+" and "/", four characters for
+   every three bytes. Web logins send the user name and password this way. In: `src`, `len`, the bytes; `dst`, where to
+   write the text. Out: the text's length.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scebase64.c sceBASE64Encoder
@@ -22,6 +22,7 @@ int sceBASE64Encoder(unsigned char *src, char *dst, int len) {
     int chunk = 0;
     int one;
 
+    /* Step 1. Each full group of three bytes becomes four characters, six bits to a character. */
     while (len >= 3) {
         chunk = (src[0] << 16) | (src[1] << 8) | src[2];
 
@@ -34,6 +35,7 @@ int sceBASE64Encoder(unsigned char *src, char *dst, int len) {
         dst += 4;
     }
 
+    /* Step 2. One or two bytes left over also become four characters, with "=" filling the places that have no data. */
     one = len < 2;
     if (len > 0) {
         chunk = src[0] << 16;
@@ -76,7 +78,8 @@ signed char g_base64DecodeTable[256] = {
 };
 
 /* Turns one line of base64 text (at most 76 characters) back into bytes. In: `src`, `len`, the text; `dst`, where to
-   put the bytes. Out: how many bytes, or -1 when the text holds a character that is not base64.
+   put the bytes. Out: how many bytes; -1 when the text holds a character that is not base64, or does not end in a full
+   group of four.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scebase64.c sceBASE64LineDecoder
@@ -91,6 +94,8 @@ int sceBASE64LineDecoder(const char *src, char *dst, int len) {
         len = 76;
     }
 
+    /* Step 1. Each group of four characters, but the last, becomes three bytes. Each character is looked up for its
+       six bits; a character not in the table is an error. */
     while (len >= 5) {
         b = g_base64DecodeTable[p[0]];
         if (b == -1) {
@@ -124,6 +129,8 @@ int sceBASE64LineDecoder(const char *src, char *dst, int len) {
         outLen += 3;
     }
 
+    /* Step 2. The last group must be four characters. It may end in one or two "=", which stand for missing bytes:
+       then only two bytes or one byte come out. */
     if (len != 4) {
         return -1;
     }

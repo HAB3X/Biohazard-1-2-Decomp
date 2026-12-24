@@ -14,8 +14,8 @@
 // src: DW4 src/newlib/calloc.c calloc
 void *calloc(unsigned int n, unsigned int size) __asm__("memalign");
 
-/* Gets a block of memory for `n` items of `size` bytes each, filled with zeros. Out: the block, or 0 when there is
-   no memory.
+/* Gets a block of memory for `n` items of `size` bytes each, filled with zeros (the C library's calloc). The memory
+   pool is locked for the duration, so two jobs cannot change it at once. Out: the block, or 0 when there is no memory.
    Games: Both games.
    Versions: Japanese. */
 void *calloc(unsigned int n, unsigned int size) {

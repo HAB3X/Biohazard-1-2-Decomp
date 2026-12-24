@@ -41,9 +41,9 @@ extern char D_0071A888[];
 
 extern char D_0071A890[];
 
-/* Reads the login requests in a server's reply (the WWW-Authenticate and Proxy-Authenticate headers) into a list,
-   one entry per request, with its kind (basic or digest), realm, nonce and options. Out: the list, or 0 when there
-   are none or on error.
+/* Reads the login requests in a server's reply (the WWW-Authenticate and Proxy-Authenticate headers) into a list, one
+   entry for each. The lobby would use the list to decide how to log in. In: `resp`, the reply. Out: the list (0 when
+   the reply asks for no login), or 0 on a header it cannot read.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c sceHTTPParseAuth
@@ -69,10 +69,12 @@ struct sceHTTPAuthList *sceHTTPParseAuth(struct sceHTTPResponse *resp) {
         goto done;
     }
 
+    /* Look at each header of the reply. */
     while (h != 0) {
         if (sceHTTPLibStrcasecmp(h->name, D_0071A858 /* "WWW-Authenticate" */) == 0 ||
             sceHTTPLibStrcasecmp(h->name, D_0071A870 /* "Proxy-Authenticate" */) == 0) {
             proxy = sceHTTPLibStrcasecmp(h->name, D_0071A870 /* "Proxy-Authenticate" */) == 0;
+            /* A "Basic" request carries only the realm. */
             if (sceHTTPLibStrcasesub(h->value, D_0071A888 /* "Basic" */) == 0) {
                 memset(&auth, 0, sizeof(auth));
                 auth.type = 0;
@@ -85,6 +87,7 @@ struct sceHTTPAuthList *sceHTTPParseAuth(struct sceHTTPResponse *resp) {
                     goto fail;
                 }
                 list = newlist;
+            /* A "Digest" request carries the realm, the one-time value and the other details. */
             } else if (sceHTTPLibStrcasesub(h->value, D_0071A890 /* "Digest" */) == 0) {
                 if (http_parse_digest_body(h->value + 6, &realm, &nonce, &opaque, &domain, &stale, &algorithm, &qop) !=
                     0) {
@@ -110,6 +113,7 @@ struct sceHTTPAuthList *sceHTTPParseAuth(struct sceHTTPResponse *resp) {
     }
 done:
     return list;
+/* A failure frees the list built so far. */
 fail:
     if (list != 0) {
         sceHTTPFreeAuthList(list);
@@ -122,7 +126,8 @@ extern char D_0071A958[];       /* "Proxy-Authenticate-Info" */
 
 int parsei(char *p, char **nextnonce_out, char **rspauth_out, char **cnonce_out, int *nc_out, int *qop_out);
 
-/* The first Authentication-Info or Proxy-Authenticate-Info header of resp as a structure, or 0.
+/* Reads what a server sent back after a login (the first Authentication-Info header, or the proxy's version of it)
+   into a record. In: `resp`, the reply. Out: the record, or 0 when there is none or it cannot be read.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c sceHTTPParseAuthInfo
@@ -178,6 +183,12 @@ fail:
    passes.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
+/* Checks the server's own proof, sent back after a "digest" login, that it too knows the password. In: `conn`; `info`,
+   what the server sent back; `au`, the login details used; `flags`, bit 0 set to check the proof itself.
+   Out: 1 when the reply is accepted; 0 when it is not; -1 when something needed is missing.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
+// src: OPENBN src/http/scehttpauth.c sceHTTPVerifyAuthInfo
 int sceHTTPVerifyAuthInfo(struct sceHTTPClient *conn, struct sceHTTPAuthInfo *info, struct sceHTTPDigest *au,
                           int flags) {
     char ha1[32];
@@ -187,18 +198,23 @@ int sceHTTPVerifyAuthInfo(struct sceHTTPClient *conn, struct sceHTTPAuthInfo *in
     if (conn == 0 || info == 0 || au == 0) {
         goto fail;
     }
+    /* The server sent no protection details: nothing to check against, so not accepted. */
     if ((info->qop & 3) == 0) {
         return 0;
     }
+    /* The request count and the client's one-time value should be the ones that were sent (see the bug note). */
     if (info->nc != au->nc && strcmp(info->cnonce, au->cnonce) != 0) {
         return 0;
     }
+    /* Not asked to check the proof: accept. */
     if ((flags & 1) == 0) {
         return 1;
     }
+    /* The body-vouching form cannot be checked when the body went to a file or was not kept: accept. */
     if (info->qop == 2 && (conn->out_fd != -1 || au->entity == 0)) {
         return 1;
     }
+    /* Work out what the proof should be, and compare. */
     digest_ha1(au, ha1);
     if (info->qop == 2) {
         http_md5_hex(au->entity, au->entity_len, ha2);

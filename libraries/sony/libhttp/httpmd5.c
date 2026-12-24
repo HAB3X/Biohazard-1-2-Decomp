@@ -23,17 +23,19 @@ unsigned char PADDING[64] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
-/* Adds more data to an MD5 checksum in progress. MD5 turns any amount of data into a 16-byte fingerprint; the web
-   library uses it to prove a password to a server without sending the password itself. In: `context`, the checksum
-   so far; `input`, `inputLen`, the data.
+/* Adds more data to an MD5 checksum in progress. (MD5 turns any amount of data into a 16-byte fingerprint; the web
+   library uses it to prove a password to a server without sending the password.) In: `context`, the checksum so far;
+   `input`, `inputLen`, the data.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/httpmd5.c MD5Update
 void MD5Update(MD5_CTX *context, const unsigned char *input, unsigned int inputLen) {
     unsigned int i, index, partLen;
 
+    /* Step 1. How many bytes are waiting from last time, short of a full block of 64. */
     index = (unsigned int)((context->count[0] >> 3) & 0x3F);
 
+    /* Step 2. Add the new length, in bits, to the running count. */
     if ((context->count[0] += ((unsigned int)inputLen << 3)) < ((unsigned int)inputLen << 3)) {
         context->count[1]++;
     }
@@ -41,6 +43,8 @@ void MD5Update(MD5_CTX *context, const unsigned char *input, unsigned int inputL
 
     partLen = 64 - index;
 
+    /* Step 3. If the waiting bytes and the new data fill a block: finish that block, mix it in, and mix in every
+       further whole block straight from the data. */
     if (inputLen >= partLen) {
         MD5_memcpy(&context->buffer[index], input, partLen);
         MD5Transform(context->state, context->buffer);
@@ -54,11 +58,12 @@ void MD5Update(MD5_CTX *context, const unsigned char *input, unsigned int inputL
         i = 0;
     }
 
+    /* Step 4. Keep whatever is left over for next time. */
     MD5_memcpy(&context->buffer[index], &input[i], inputLen - i);
 }
 
-/* Finishes an MD5 checksum: adds the standard padding and the data's length, writes the 16-byte fingerprint, and
-   wipes the working record. In: `context`. Out: `digest`.
+/* Finishes an MD5 checksum and writes the 16-byte fingerprint. In: `context`, the checksum's working record, wiped
+   afterwards. Out through `digest`: the fingerprint.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/httpmd5.c MD5Final
@@ -66,14 +71,18 @@ void MD5Final(unsigned char digest[16], MD5_CTX *context) {
     unsigned char bits[8];
     unsigned int index, padLen;
 
+    /* Step 1. Note the data's total length in bits. */
     Encode(bits, context->count, 8);
 
+    /* Step 2. Add the standard padding: enough to leave room for the length at the end of a block. */
     index = (unsigned int)((context->count[0] >> 3) & 0x3f);
     padLen = (index < 56) ? (56 - index) : (120 - index);
     MD5Update(context, PADDING, padLen);
 
+    /* Step 3. Add the length, which completes the last block. */
     MD5Update(context, bits, 8);
 
+    /* Step 4. Write out the fingerprint and wipe the working record. */
     Encode(digest, context->state, 16);
 
     MD5_memset((unsigned char *)context, 0, sizeof(*context));
@@ -125,15 +134,19 @@ void MD5Final(unsigned char digest[16], MD5_CTX *context) {
     (a) += (b); \
   }
 
-/* Runs the 64 MD5 steps on one 64-byte block.
+/* Mixes one 64-byte block of data into an MD5 checksum. This is the method's fixed recipe: 64 small scrambling steps
+   in four rounds of 16, each using one of the block's 16 numbers and a constant. In: `state`, the checksum's four
+   running numbers; `block`, the data.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/httpmd5.c MD5Transform
 void MD5Transform(unsigned int *state, const unsigned char *block) {
     unsigned int a = state[0], b = state[1], c = state[2], d = state[3], x[16];
 
+    /* Step 1. Read the block as 16 numbers. */
     Decode(x, block, 64);
 
+    /* Step 2. The four rounds. Each round uses its own scrambling rule and takes the block's numbers in its own order. */
     /* Round 1 */
     FF(a, b, c, d, x[0], S11, 0xd76aa478); /* 1 */
     FF(d, a, b, c, x[1], S12, 0xe8c7b756); /* 2 */
@@ -205,16 +218,19 @@ void MD5Transform(unsigned int *state, const unsigned char *block) {
     II(d, a, b, c, x[11], S42, 0xbd3af235); /* 62 */
     II(c, d, a, b, x[2], S43, 0x2ad7d2bb); /* 63 */
     II(b, c, d, a, x[9], S44, 0xeb86d391); /* 64 */
+    /* Step 3. Add the result to the running numbers. */
     state[0] += a;
     state[1] += b;
     state[2] += c;
     state[3] += d;
 
+    /* Step 4. Wipe the working copy of the data. */
     /* Zeroize sensitive information. */
     MD5_memset((unsigned char *)x, 0, sizeof(x));
 }
 
-/* Encodes 32-bit words as little-endian bytes.
+/* Writes 32-bit numbers out as bytes, lowest byte first, the order MD5 lays down. In: `output`, where to write;
+   `input`, the numbers; `len`, how many bytes.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/httpmd5.c Encode
@@ -229,7 +245,8 @@ void Encode(unsigned char *output, unsigned int *input, unsigned int len) {
     }
 }
 
-/* Decodes little-endian bytes into 32-bit words.
+/* Reads bytes as 32-bit numbers, lowest byte first, the order MD5 lays down. In: `output`, the numbers; `input`, the
+   bytes; `len`, how many bytes.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/httpmd5.c Decode
@@ -254,8 +271,7 @@ void MD5_memcpy(unsigned char *output, const unsigned char *input, unsigned int 
     }
 }
 
-/* Fills bytes with one value, one at a time. The MD5 code brings its own so that it does not depend on the C
-   library.
+/* Fills bytes with one value, one at a time. The MD5 code brings its own so that it does not depend on the C library.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/httpmd5.c MD5_memset

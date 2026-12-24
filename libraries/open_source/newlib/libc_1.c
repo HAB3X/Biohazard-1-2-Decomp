@@ -5,7 +5,7 @@
 
 #include "libgcc/types_7.h"
 
-/* Does nothing: the environment list needs no lock on this system.
+/* Does nothing: the list of settings needs no lock on this system.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc.c Newlib_EnvUnlock

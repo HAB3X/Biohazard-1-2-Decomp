@@ -33,21 +33,23 @@ long maketime(int year, int month, int day, int hour, int min, int sec);
 
 #define BCD(x) (((x) >> 4) * 10 + ((x) & 0xf))
 
-/* Gives the current time in seconds, for the dates in web headers and cookies. Reading the console's clock is slow,
-   so it reads it once and then counts on from there with a timer; the clock is read again only when the timer says
-   the stored time is stale. Out: the time, or -1 when the clock could not be read.
+/* Gives the current date and time in seconds, for the dates in web headers and cookies. Reading the console's clock is
+   slow, so the last reading is kept and the clock is read again at most every half second. Out: the time, or -1 when
+   the clock could not be read.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 long sceHTTPLibGetTime(void) {
     CdClock now;
     int intr, id;
 
+    /* Step 1. Is the kept reading stale? (An alarm sets the "stale" mark every half second.) */
     intr = DIntr();
     if (D_00715174) {
         D_00715174 = 0;
         if (intr) {
             EIntr();
         }
+        /* Step 2. Stale: read the clock, store the reading with interruptions off, and set the half-second alarm. */
         if (!sceCdReadClock(&now)) {
             return -1;
         }
@@ -66,6 +68,8 @@ long sceHTTPLibGetTime(void) {
             EIntr();
         }
     }
+    /* Step 3. Turn the kept reading (year, month, day, hour, minute, second, each in the clock's coded form) into
+       seconds. */
     return maketime(BCD(D_0071FC80.b[7]) + 2000, BCD(D_0071FC80.b[6]), BCD(D_0071FC80.b[5]), BCD(D_0071FC80.b[3]),
                     BCD(D_0071FC80.b[2]), BCD(D_0071FC80.b[1]));
 }

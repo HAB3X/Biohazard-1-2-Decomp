@@ -10,8 +10,8 @@
 
 extern s32 sceHTTPLibStrcasecmp(const char *left, const char *right);
 
-/* Finds a header by name in a list of web headers (the "Name: value" lines sent with every web request and reply),
-   ignoring capitals. In: `header`, the list; `name`, the name wanted. Out: the header, or 0 when it is not there.
+/* Finds a header by name in a list of web headers, ignoring capitals. (Headers are the "Name: value" lines sent with
+   every web request and reply.) In: `header`, the list; `name`. Out: the header, or 0 when it is not there.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00C04570.c func_00C04570

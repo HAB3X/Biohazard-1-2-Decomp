@@ -17,8 +17,8 @@ typedef union { float value; unsigned int word; } ieee_float_shape_type;
 // src: SYPHON src/lib/libgcc/libgcc_11FBF8.c Math_CosKernel
 float Math_CosKernel(float x, float y) __asm__("__kernel_cosf");
 
-/* Works out the cosine of a small angle (within an eighth of a turn) with a short polynomial. newlib's
-   __kernel_cosf.
+/* Works out the cosine of a small angle (within an eighth of a turn) from a short series of powers of the angle.
+   newlib's __kernel_cosf. In: `x`, the angle; `y`, its small correction. Out: the cosine.
    Games: Both games.
    Versions: Japanese. */
 float Math_CosKernel(float x, float y)  {
@@ -34,11 +34,14 @@ float Math_CosKernel(float x, float y)  {
 	int ix;
 	GET_FLOAT_WORD(ix,x);
 	ix &= 0x7fffffff;
+	/* A tiny angle: the cosine is 1. */
 	if(ix<0x32000000) {
 	    if(((int)x)==0) return one;
 	}
+	/* The series, in the angle squared. */
 	z  = x*x;
 	r  = z*(C1+z*(C2+z*(C3+z*(C4+z*(C5+z*C6)))));
+	/* Put the result together in the order that loses the fewest digits: one way for small angles, another for larger. */
 	if(ix < 0x3e99999a)
 	    return one - ((float)0.5*z - (z*r - x*y));
 	else {
@@ -59,9 +62,12 @@ float Math_CosKernel(float x, float y)  {
 // src: SYPHON src/lib/libgcc/libgcc_11FBF8.c Math_SinKernel
 float Math_SinKernel(float x, float y, int iy) __asm__("__kernel_sinf");
 
-/* Works out the sine of a small angle (within an eighth of a turn) with a short polynomial. newlib's __kernel_sinf.
+/* Works out the sine of a small angle (within an eighth of a turn) from a short series of powers of the angle.
+   newlib's __kernel_sinf. In: `x`, the angle; `y`, its small correction; `iy`, 0 when there is no correction. Out: the
+   sine.
    Games: Both games.
    Versions: Japanese. */
+// src: SYPHON src/lib/libgcc/libgcc_11FBF8.c Math_SinKernel
 float Math_SinKernel(float x, float y, int iy)  {
 	const float
 half =  5.0000000000e-01,
@@ -75,8 +81,10 @@ S6  =  1.5896910177e-10;
 	int ix;
 	GET_FLOAT_WORD(ix,x);
 	ix &= 0x7fffffff;
+	/* A tiny angle: the sine is the angle itself. */
 	if(ix<0x32000000)
 	   {if((int)x==0) return x;}
+	/* The series, in the angle squared. The correction, when there is one, is folded in so no digits are lost. */
 	z	=  x*x;
 	v	=  z*x;
 	r	=  S2+z*(S3+z*(S4+z*(S5+z*S6)));

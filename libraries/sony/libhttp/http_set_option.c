@@ -12,10 +12,10 @@
 
 int sceHTTPLibRestartThreads(struct sceHTTPClient *conn);
 
-/* Changes one setting of a web connection before a request is sent: the browser name, the method (GET or POST), the
-   address, a proxy, extra headers, the body to send, timeouts, the memory to receive into, and the secure (SSL)
-   settings. Text values are copied, and the old value is freed. In: `conn`; `option`, which setting; then its value
-   or values. Out: 0, or -1 on error (unknown setting, no memory, bad value).
+/* Changes one setting of a web connection before a request is sent. The lobby's web pages call it several times for
+   each request: the address, the method, the body and so on. Text and addresses are copied, and the old copies freed.
+   In: `conn`; `option`, which setting; then its value or values. Out: 0 when set, -1 on a bad value, no memory or an
+   unknown setting.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int sceHTTPSetOption(struct sceHTTPClient *conn, int option, ...) {
@@ -23,7 +23,9 @@ int sceHTTPSetOption(struct sceHTTPClient *conn, int option, ...) {
     int ret;
 
     va_start(ap, option);
+    /* One case for each setting. */
     switch (option) {
+    /* The browser name sent to the server. */
     case SCE_HTTP_OPT_USER_AGENT: {
         char *agent = sceHTTPLibStrsave(va_arg(ap, char *));
 
@@ -39,6 +41,7 @@ int sceHTTPSetOption(struct sceHTTPClient *conn, int option, ...) {
         ret = 0;
         break;
     }
+    /* The protocol version: 0 for HTTP/1.0, 1 for HTTP/1.1. */
     case SCE_HTTP_OPT_HTTP11: {
         unsigned int v = va_arg(ap, int);
 
@@ -51,6 +54,7 @@ int sceHTTPSetOption(struct sceHTTPClient *conn, int option, ...) {
         ret = 0;
         break;
     }
+    /* The method: GET to fetch a page, POST to send a form, and so on. */
     case SCE_HTTP_OPT_METHOD: {
         unsigned int v = va_arg(ap, int);
 
@@ -63,6 +67,7 @@ int sceHTTPSetOption(struct sceHTTPClient *conn, int option, ...) {
         ret = 0;
         break;
     }
+    /* The address to ask for. */
     case SCE_HTTP_OPT_URI: {
         void *src = va_arg(ap, void *);
         struct sceHTTPParsedURI *uri;
@@ -84,6 +89,7 @@ int sceHTTPSetOption(struct sceHTTPClient *conn, int option, ...) {
         ret = 0;
         break;
     }
+    /* The proxy to go through. */
     case SCE_HTTP_OPT_PROXY: {
         void *src = va_arg(ap, void *);
         struct sceHTTPParsedURI *uri;
@@ -105,6 +111,7 @@ int sceHTTPSetOption(struct sceHTTPClient *conn, int option, ...) {
         ret = 0;
         break;
     }
+    /* Extra headers. Three ways: add to the list; replace the list; or replace only the headers of the same names. */
     case SCE_HTTP_OPT_HEADERS: {
         struct sceHTTPHeaderList *list = va_arg(ap, struct sceHTTPHeaderList *);
         int mode = va_arg(ap, int);
@@ -129,6 +136,8 @@ int sceHTTPSetOption(struct sceHTTPClient *conn, int option, ...) {
         ret = 0;
         break;
     }
+    /* The body to send. Three ways: use the caller's memory as it is; copy it with unsafe characters written as %xx;
+       or copy it unchanged. */
     case SCE_HTTP_OPT_POST_DATA: {
         void *data = va_arg(ap, void *);
         int len = va_arg(ap, int);
@@ -169,6 +178,7 @@ int sceHTTPSetOption(struct sceHTTPClient *conn, int option, ...) {
         ret = 0;
         break;
     }
+    /* The three time limits: for connecting, for the whole request, and for each send or receive. */
     case SCE_HTTP_OPT_CONNECT_TIMEOUT:
         conn->connect_timeout = va_arg(ap, int);
         ret = 0;
@@ -181,6 +191,7 @@ int sceHTTPSetOption(struct sceHTTPClient *conn, int option, ...) {
         conn->transfer_timeout = va_arg(ap, int);
         ret = 0;
         break;
+    /* Whether requests and opens wait, or run on a job of their own. */
     case SCE_HTTP_OPT_REQUEST_ASYNC:
         conn->request_async = va_arg(ap, int) == 0;
         ret = 0;
@@ -189,6 +200,8 @@ int sceHTTPSetOption(struct sceHTTPClient *conn, int option, ...) {
         conn->open_async = va_arg(ap, int) == 0;
         ret = 0;
         break;
+    /* The game's functions to call when a request finishes, when a piece of the reply arrives, and when the connection
+       opens. The caller's data base register is saved with each. */
     case SCE_HTTP_OPT_REQUEST_CB: {
         http_request_cb cb = va_arg(ap, http_request_cb);
         int arg = va_arg(ap, int);
@@ -219,6 +232,8 @@ int sceHTTPSetOption(struct sceHTTPClient *conn, int option, ...) {
         ret = 0;
         break;
     }
+    /* The helper jobs' memory size (at least 4,096 bytes) and priority (1 to 127). The jobs are restarted with the new
+       values. */
     case SCE_HTTP_OPT_THREAD: {
         int stack = va_arg(ap, int);
         int prio = va_arg(ap, int);
@@ -245,10 +260,12 @@ int sceHTTPSetOption(struct sceHTTPClient *conn, int option, ...) {
         ret = sceHTTPLibRestartThreads(conn) < 0 ? -1 : 0;
         break;
     }
+    /* The SSL switches. */
     case SCE_HTTP_OPT_SSL_FLAGS:
         conn->ssl_flags = va_arg(ap, int);
         ret = 0;
         break;
+    /* The game's function for upload progress. */
     case SCE_HTTP_OPT_PROGRESS_CB: {
         http_progress_cb cb = va_arg(ap, http_progress_cb);
         int arg = va_arg(ap, int);
@@ -259,6 +276,7 @@ int sceHTTPSetOption(struct sceHTTPClient *conn, int option, ...) {
         ret = 0;
         break;
     }
+    /* The block size for sending and receiving, at least 512 bytes. */
     case SCE_HTTP_OPT_BLOCK_SIZE: {
         unsigned int v = va_arg(ap, int);
 
@@ -271,6 +289,8 @@ int sceHTTPSetOption(struct sceHTTPClient *conn, int option, ...) {
         ret = 0;
         break;
     }
+    /* Where received data is written: a file number, or the game's own write function (with or without an extra
+       value). */
     case SCE_HTTP_OPT_OUT_FD:
         conn->out_fd = va_arg(ap, int);
         ret = 0;
@@ -303,6 +323,7 @@ int sceHTTPSetOption(struct sceHTTPClient *conn, int option, ...) {
         ret = 0;
         break;
     }
+    /* Remove a header by name; or choose which standard headers the library adds by itself. */
     case SCE_HTTP_OPT_DEL_HEADER:
         conn->headers = sceHTTPLibDelHeaderByName(conn->headers, va_arg(ap, char *));
         ret = 0;

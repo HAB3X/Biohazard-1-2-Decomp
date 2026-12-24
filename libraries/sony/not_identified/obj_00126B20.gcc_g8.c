@@ -12,7 +12,8 @@ extern int D_01DFC7EC[];
 
 int func_0010E498(int fd, struct stat *st);
 
-/* Reads a file's status; an error also goes into the caller's reent structure, which starts with its errno.
+/* Gets a file's details for the C library and stores the system's error number if it failed. The body is newlib's
+   _fstat_r. In: `reent`, the library's state; `fd`, the file; `st`, where to put the details. Out: 0, or -1.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_00126B20.gcc_g8.c func_00126F88

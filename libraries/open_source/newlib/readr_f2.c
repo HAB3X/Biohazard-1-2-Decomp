@@ -14,7 +14,8 @@ typedef long _ssize_t;
 
 extern int read(int fd, void *buf, size_t cnt);
 
-/* Reads from a file for newlib and stores the error code, if any, in its reentrancy data.
+/* Reads from a file for the C library, and stores the system's error number in the library's working record if it
+   failed. Out: the bytes read, or -1.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/libc/readr.c _read_r

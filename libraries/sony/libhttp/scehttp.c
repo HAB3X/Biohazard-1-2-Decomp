@@ -70,7 +70,8 @@ unsigned char g_http_char_class[256] = {
 
 long http_time_elapsed(struct sceHTTPClient *conn);
 
-/* Returns 1 if p is a non-empty RFC 2616 token.
+/* Says whether a text is a proper web header name: not empty, and made only of the characters allowed in one. Out: 1
+   when it is.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c http_is_token
@@ -94,8 +95,8 @@ int istoken(const char *p) {
     return 1;
 }
 
-/* Moves past a word in a web header: it steps over characters that are allowed in a header word and stops at the
-   first that is not. In: `p`, the text. Out: where it stopped.
+/* Moves past a word in a web header: steps over the characters allowed in a header word and stops at the first that is
+   not. In: `p`, the text. Out: where it stopped.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c sceHTTPLibSkipToken
@@ -159,8 +160,9 @@ extern char D_0071A120[];
 
 extern char D_0071A158[];
 
-/* Removes from a request the headers the library adds by itself (Host, Accept, Pragma and so on), so they can be
-   written afresh. In: `conn`; `mask`, one bit for each header to remove.
+/* Removes from a request the headers the library added by itself, so that the next request starts clean. In: `conn`;
+   `mask`, one bit for each header that was added: Host, Accept, Accept-Charset, Accept-Encoding, Pragma with
+   Cache-Control, User-Agent, Content-Type, Content-Length.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c http_del_std_headers
@@ -192,10 +194,8 @@ void delete_auto_headers(struct sceHTTPClient *conn, unsigned int mask) {
     }
 }
 
-/* Sends the text of a web request's first lines to the server, within what is left of the connection's time limit.
-   In: `conn`; `buf`, the text. Out: 0 when all of it went, below 0 on error or timeout.
-   Detail: Sends a whole string within the remaining timeout. Returns 0, or -1 with client_error SCE_HTTP_ERR_TIMEOUT
-   (timeout) or SCE_HTTP_ERR_IO (short send).
+/* Sends the text of a web request (its first line and headers) to the server, within what is left of the connection's
+   time limit. In: `conn`; `buf`, the text. Out: 0 when all of it went, -1 on error or time-out.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c http_send_string
@@ -206,6 +206,7 @@ int send_request(struct sceHTTPClient *conn, const char *buf) {
     int remaining;
     int r;
 
+    /* Step 1. Work out the time left. None: it is a time-out. */
     if (conn->timeout != -1) {
         remaining = conn->timeout - http_time_elapsed(conn);
         if (remaining <= 0) {
@@ -215,6 +216,7 @@ int send_request(struct sceHTTPClient *conn, const char *buf) {
     } else {
         remaining = -1;
     }
+    /* Step 2. Send. Anything less than the whole text is an error. */
     r = sceHTTPLibSend(conn, buf, len, remaining, 0);
     if (r < 0) {
         return r;
@@ -228,10 +230,8 @@ int send_request(struct sceHTTPClient *conn, const char *buf) {
 
 int http_send_progress(struct sceHTTPClient *conn, const void *buf, int len);
 
-/* Sends the body of a web request (for example a filled-in login form) to the server, in blocks with progress
-   reports when the game asked for them, and within what is left of the time limit. In: `conn`; `buf`, `len`, the
-   body. Out: 0 when sent, below 0 on error or timeout.
-   Detail: Sends len bytes within the remaining timeout, through http_send_progress when block_size is not -1.
+/* Sends the body of a web request, such as a filled-in login form, to the server. In: `conn`; `buf`, `len`, the body.
+   Out: 0 when all of it went, -1 on error or time-out.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c http_send_block
@@ -241,6 +241,8 @@ int send_body(struct sceHTTPClient *conn, const void *buf, int len) {
     int remaining;
     int r;
 
+    /* With a block size set, send block by block (with progress reports). Otherwise send in one go within the time
+       left. */
     if (conn->block_size != -1) {
         r = http_send_progress(conn, buf, len);
     } else {
@@ -259,6 +261,7 @@ int send_body(struct sceHTTPClient *conn, const void *buf, int len) {
             conn->sent = r;
         }
     }
+    /* Anything less than the whole body is an error. */
     if (r < 0) {
         return r;
     }
@@ -279,8 +282,9 @@ extern char D_0071A1D0[];
 extern char D_0071A1E8[];
 
 /* Takes in one line of the server's reply. The first line gives the protocol version and the status number (200 for
-   "OK", 404 for "not found"); each later line is a "Name: value" header, added to the reply's list. In: `conn`;
-   `line`, `len`, the line; `status_line`, 1 for the first line. Out: 0, or -1 on a bad line or no memory.
+   "OK", 404 for "not found"); each later line is a "Name: value" header.
+   In: `conn`; `line`, `len`, the line; `status_line`, 1 for the first line. Out: 0 when taken in; a negative number
+   for a line that does not have the right form, or when memory ran out.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c http_parse_resp_line
@@ -298,6 +302,8 @@ int process_header(struct sceHTTPClient *conn, char *line, unsigned int len, int
     char *value;
     struct sceHTTPHeaderList *node;
 
+    /* The first line: read the two version numbers, the status number and the words after it. A line that starts
+       "HTTPS" is read in the same way and noted. */
     if (status_line) {
         fmt = D_0071A1D0 /* "HTTP/%d.%d %d %s" */;
         buf = xmalloc(len);
@@ -323,6 +329,8 @@ int process_header(struct sceHTTPClient *conn, char *line, unsigned int len, int
         return 0;
     }
 
+    /* A header line: split it at the colon. The name must be a proper header name; spaces before the colon and after
+       it are dropped. */
     p = strchr(line, ':');
     if (p == 0) {
         HTTP_SET_ERROR(conn, SCE_HTTP_ERR_INVALID);
@@ -343,6 +351,7 @@ int process_header(struct sceHTTPClient *conn, char *line, unsigned int len, int
         return -1;
     }
     value = sceHTTPLibSkipWS(p + 1);
+    /* Add the header to the reply's list. */
     node = sceHTTPAddHeaderList(conn->response.headers, line, value);
     if (node == 0) {
         HTTP_SET_ERROR(conn, SCE_HTTP_ERR_NOMEM);
@@ -358,9 +367,11 @@ extern const char crlf[3];
 int io_interrupted(struct sceHTTPClient *conn);
 int getline(char **pbuf, int len, const char *data, int datalen, int *consumed, int cont);
 
-/* Reads the status line and the header lines of the response, receiving more data as needed within the timeout; a
-   line starting with a space or tab continues the previous header. Stops at the empty line. Returns the size of the
-   last receive, or -1 with the error set.
+/* Reads the first line and all the header lines of the server's reply, receiving more data from the network whenever
+   it runs out. A line that starts with a space carries on the header before it.
+   In: `conn`; `buf`, `bufsize`, the receive area; `avail`, how much unread data it already holds; `pdata`, `pline`,
+   `plinelen`, where to report what is left over after the headers; `status_line`, 1 when the first line has not been
+   read yet. Out: the size of the last receive, or -1 on failure.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c http_read_header_lines
@@ -388,6 +399,7 @@ int read_headers(struct sceHTTPClient *conn, char *buf, int bufsize, int avail, 
     line = 0;
     cr = crlf[0];
 
+    /* Step 1. If no unread data is left, receive more, within the time left. No more data coming ends the loop. */
     for (;;) {
         if (avail == 0) {
             data = buf;
@@ -408,11 +420,13 @@ int read_headers(struct sceHTTPClient *conn, char *buf, int bufsize, int avail, 
         } else {
             data = *pdata;
         }
+        /* Step 2. Take whole lines out of the data one at a time. */
         while ((r = getline(&line, len, data, avail, &consumed, cont)) == 1) {
             len += consumed;
             if (status_line != 0) {
                 goto parse;
             }
+            /* A line that starts with a space or tab is joined onto the last header's value. */
             blank = (line[0] == ' ' || line[0] == '\t');
             if (!blank) {
                 goto parse;
@@ -435,6 +449,7 @@ int read_headers(struct sceHTTPClient *conn, char *buf, int bufsize, int avail, 
                 node->value = nv;
             }
             goto after;
+        /* Any other line is a new header (or the first line): take it in. */
         parse:
             rc = process_header(conn, line, len, status_line);
         after:
@@ -449,12 +464,14 @@ int read_headers(struct sceHTTPClient *conn, char *buf, int bufsize, int avail, 
             data += consumed;
             avail -= consumed;
         }
+        /* Step 3. An empty line ends the headers. */
         if (r == 2) {
             xfree(line);
             line = 0;
             data += consumed;
             break;
         }
+        /* A line cut off by the end of the data: keep the piece and receive more. */
         if (r != 3) {
             HTTP_SET_ERROR(conn, SCE_HTTP_ERR_NOMEM);
             goto free_line;
@@ -463,12 +480,14 @@ int read_headers(struct sceHTTPClient *conn, char *buf, int bufsize, int avail, 
         cont = (buf[n - 1] == cr);
         len += consumed;
     }
+    /* Step 4. No status number was ever read: the reply is not a web reply. */
     if (conn->response.status_code == 0) {
         if (io_interrupted(conn) == 0 && conn->client_error == 0) {
             HTTP_SET_ERROR(conn, SCE_HTTP_ERR_INVALID);
         }
         goto free_line;
     }
+    /* Step 5. Report where the reply's body starts. */
     *pdata = data;
     *pline = line;
     *plinelen = len;
@@ -489,8 +508,10 @@ extern char D_0071A260[];
 
 extern char D_0071A268[];
 
-/* Reads the server's "Keep-Alive" header, which says how long it will hold the connection open (`timeout`, in
-   seconds) and for how many more requests (`max`). Out: 0 when read, -1 when the header is missing or badly formed.
+/* Reads the server's "Keep-Alive" header, which says how long it will hold the connection open (`timeout`, in seconds)
+   and for how many more requests (`max`). In: `value`, the header's text, such as "timeout=5, max=100"; `out_timeout`,
+   `out_max`, where to put the two numbers (0 for one that is not given). Out: 0 when read, -1 when the text does not
+   have the right form.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c http_parse_keepalive
@@ -502,6 +523,7 @@ int parse_keep_alive(char *value, int *out_timeout, int *out_max) {
     int max;
     int timeout;
 
+    /* Step 1. An empty header is an error. */
     if (value == 0) {
         goto bad;
     }
@@ -511,6 +533,7 @@ int parse_keep_alive(char *value, int *out_timeout, int *out_max) {
     max = 0;
     timeout = 0;
     end = value + strlen(value);
+    /* Step 2. For each item between commas: pick out its name, and note where the next item starts. */
     while (*value != 0) {
         value = sceHTTPLibSkipWS(value);
         tok = sceHTTPLibSkipToken(value);
@@ -526,6 +549,7 @@ int parse_keep_alive(char *value, int *out_timeout, int *out_max) {
         if (next == 0) {
             next = end;
         }
+        /* "timeout": an equals sign must follow, then digits only. */
         if (sceHTTPLibStrcasecmp(value, D_0071A260 /* "timeout" */) == 0 && timeout == 0) {
             *tok = save;
             value = sceHTTPLibSkipWS(tok);
@@ -546,6 +570,7 @@ int parse_keep_alive(char *value, int *out_timeout, int *out_max) {
                 goto bad;
             }
             *tok = save;
+        /* "max": the same. */
         } else if (sceHTTPLibStrcasecmp(value, D_0071A268 /* "max" */) == 0 && max == 0) {
             *tok = save;
             value = sceHTTPLibSkipWS(tok);
@@ -567,6 +592,7 @@ int parse_keep_alive(char *value, int *out_timeout, int *out_max) {
             }
             *tok = save;
         }
+        /* Step 3. Move to the next item. */
         value = next + (*next == ',');
     }
     *out_timeout = timeout;
@@ -585,8 +611,9 @@ bad:
         SET_GP(gp); \
     }
 
-/* Calls progress_cb for each block boundary *pnext that the received total has passed (not on a PUT), then moves
-   *pnext past the total.
+/* Tells the game how much of the reply has arrived, once for each block boundary the total has passed. The lobby can
+   use it to draw a loading bar. Uploads report their own progress elsewhere. In: `conn`; `pnext`, the next boundary to
+   report, moved on here.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c http_notify_progress (with the global pointer switch of the PS2 library)
@@ -613,9 +640,10 @@ static __inline__ void http_notify_progress(struct sceHTTPClient *conn, long lon
     }
 }
 
-/* Receives up to len bytes in blocks of block_size within the transfer timeout, adding to response.length and
-   reporting progress at each block. Sets response.timed_out on a timeout. Returns the bytes read, or the failing
-   receive's result.
+/* Receives part of the body of the server's reply, a block at a time, within the time limit, reporting progress to the
+   game after each block. In: `conn`; `buf`, `len`, where to put the data and how much; `flags`, options for the
+   receive; `pnext`, the next progress boundary. Out: the bytes received (fewer when the server closed the connection
+   or time ran out), or a negative number on error.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c http_recv_progress
@@ -630,6 +658,7 @@ int hashed_recv(struct sceHTTPClient *conn, void *buf, int len, int flags, long 
         if (remaining <= 0) {
             break;
         }
+        /* Step 1. Work out the time left. None: mark the reply as timed out and stop. */
         if (conn->transfer_timeout != -1) {
             timeout = conn->transfer_timeout - http_time_elapsed(conn);
             if (timeout <= 0) {
@@ -639,6 +668,7 @@ int hashed_recv(struct sceHTTPClient *conn, void *buf, int len, int flags, long 
         } else {
             timeout = -1;
         }
+        /* Step 2. Receive one block, or what is left if that is less. */
         n = remaining;
         if (conn->block_size != -1) {
             n = conn->block_size < remaining ? conn->block_size : remaining;
@@ -650,6 +680,7 @@ int hashed_recv(struct sceHTTPClient *conn, void *buf, int len, int flags, long 
         if (r == 0) {
             break;
         }
+        /* Step 3. Count it and report progress. */
         remaining -= r;
         buf = (char *)buf + r;
         x->length += r;
@@ -736,6 +767,16 @@ static __inline__ int http_xdigit_val(unsigned char c) {
    fb-net.md.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
+/* Reads the server's whole reply to a web request: the first line and headers, then the body. The body goes into
+   memory, or straight to a file or to the game's own function when the game asked for that. This is the stretch the
+   player sees as a lobby page loading.
+   A body comes in one of three forms: a stated length; "chunked", in pieces that each begin with their own length; or
+   no length at all, ending when the server closes the connection.
+   In: `conn`, the connection. Out: 0 when the reply was read, -1 on error, time-out or cancel.
+   Step map: 1 set up; 2 headers; 3 how long the server keeps the connection; 4 is there a body; 5 which form; 6 a body
+   of stated or unknown length; 7 a chunked body; 8 the rest of an unchunked body; 9 finish.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c http_read_response
 int read_response(struct sceHTTPClient *conn) {
     char *data;
@@ -767,6 +808,7 @@ int read_response(struct sceHTTPClient *conn) {
     int cont;
     int tmo;
 
+    /* Step 1. Get a receive area: the connection's block size, at least 512 bytes and at most 32,768. */
     next = 0;
     chunked = 0;
     bufsize = conn->block_size > 511 ? conn->block_size : 512;
@@ -780,6 +822,7 @@ int read_response(struct sceHTTPClient *conn) {
         HTTP_SET_ERROR(conn, SCE_HTTP_ERR_NOMEM);
         return -1;
     }
+    /* Step 2. Read the first line and the headers. A cancel or time-out during them ends here. */
     rc = read_headers(conn, buf, bufsize, 0, &data, &line, &linelen, 1);
     if (rc < 0) {
         xfree(buf);
@@ -794,6 +837,7 @@ int read_response(struct sceHTTPClient *conn) {
         HTTP_SET_ERROR(conn, SCE_HTTP_ERR_ABORTED);
         return -1;
     }
+    /* Data left over in a form the headers reader could not use is kept as the body. */
     if (line != 0) {
         remaining = 0;
         body = line;
@@ -801,6 +845,8 @@ int read_response(struct sceHTTPClient *conn) {
         clen = remaining;
         goto done;
     }
+    /* Step 3. Stamp the reply with the time. Then see how long the server will keep the connection: "close" marks it
+       to be closed; "keep-alive" reads the server's limits; HTTP/1.1 with no word keeps it open without limit. */
     resp->date = sceHTTPLibGetTime();
     conn->ka_timeout = 0;
     conn->ka_max = 0;
@@ -823,6 +869,8 @@ ka_default:
         conn->ka_timeout = -1;
         conn->ka_max = -1;
     }
+    /* Step 4. Some replies have no body: the answer to a HEAD request, certain status numbers, and a stated length of
+       0. */
     if (conn->method == SCE_HTTP_METHOD_HEAD) {
         goto out;
     }
@@ -833,6 +881,7 @@ ka_default:
     if (clen == 0) {
         goto out;
     }
+/* Step 5. A "Transfer-Encoding: chunked" header says the body comes in pieces. */
 te:
     h = search(resp->headers, D_0071A288 /* "Transfer-Encoding" */);
     if (h != 0) {
@@ -842,18 +891,22 @@ te:
         chunked = 1;
         clen = 0;
     }
+    /* A stated length over the game's size limit is refused. */
     if (fd != -1 && clen > (unsigned int)conn->max_body) {
         HTTP_SET_ERROR(conn, SCE_HTTP_ERR_NOMEM);
         goto fail;
     }
+    /* Start the timer for the body and report progress of 0. */
     lap_start(conn);
     body_len = 0;
     resp->content_length = chunked == 0 ? clen : -1;
     resp->length = body_len;
     http_notify_progress(conn, &next);
     body = 0;
+    /* The receive area may already hold the start of the body, which arrived with the headers. */
     alloc = clen > 0 ? clen : bufsize;
     avail = rc - (data - buf);
+    /* Step 6. Not chunked. Get memory for the body, unless it goes to a file. */
     if (chunked == 0) {
         if (fd == -1) {
             body = (char *)xmalloc(alloc);
@@ -864,6 +917,7 @@ te:
         } else {
             body = 0;
         }
+        /* The whole body already arrived with the headers: store it and finish. */
         if (clen > 0 && avail >= clen) {
             body_len = clen;
             if (fd != -1) {
@@ -877,6 +931,7 @@ te:
             remaining = clen - avail;
             goto done;
         }
+        /* Part of it arrived: store that part. */
         if (avail > 0) {
             body_len = avail;
             resp->length = body_len;
@@ -890,6 +945,7 @@ te:
                 memcpy(body, data, avail);
             }
         }
+        /* Work out how much is still to come: the stated length, or up to the size limit, or unknown (-1). */
         if (conn->max_body != -1) {
             remaining = clen > 0 ? clen : (unsigned int)conn->max_body;
             remaining -= avail;
@@ -899,6 +955,8 @@ te:
             remaining = -1;
         }
     } else {
+        /* Step 7. Chunked. For each piece, first read the line that gives its size, receiving more data whenever the
+           line is cut off. */
         remaining = 0;
 next_chunk:
         line = 0;
@@ -945,11 +1003,13 @@ next_chunk:
             }
         }
         avail -= consumed;
+        /* The size is a hexadecimal number; anything after a ";" is ignored. */
         p = strchr(line, ';');
         if (p != 0) {
             *p = 0;
         }
         p = sceHTTPLibSkipWS(line);
+        /* A size of 0 ends the body. Trailing header lines may follow: read them. */
         if (*p == '0') {
             xfree(line);
             rc = read_headers(conn, buf, bufsize, avail, &data, &line, &linelen, 0);
@@ -979,9 +1039,11 @@ next_chunk:
             resp->timed_out = 1;
             goto done;
         }
+        /* A piece that would take the body over the size limit stops the reading. */
         if ((unsigned int)conn->max_body < body_len + size && conn->max_body != -1) {
             goto too_big;
         }
+        /* Get the piece: from the data in hand, or by receiving the rest of it. */
         chunk = (char *)xmalloc(size + 2);
         if (chunk == 0) {
             HTTP_SET_ERROR(conn, SCE_HTTP_ERR_NOMEM);
@@ -1010,6 +1072,8 @@ too_big:
             memcpy(chunk, data, size + 2);
             data += size + 2;
         }
+        /* Hand the piece to the game's function if it set one; otherwise add it to the body in memory, or write it to
+           the file. Then go on to the next piece. */
         if (conn->chunk_cb != 0) {
             CHUNK_CB(conn, chunk, size)
             goto next_chunk;
@@ -1042,6 +1106,7 @@ too_big:
         xfree(chunk);
         goto next_chunk;
     }
+    /* Step 8. Not chunked: receive until the stated length is reached or the server closes the connection. */
     while (remaining > 0 || remaining == -1) {
         space = remaining != -1 && remaining < bufsize - avail ? remaining : bufsize - avail;
         rc = hashed_recv(conn, buf, space, 1, &next);
@@ -1052,6 +1117,7 @@ too_big:
         if (rc <= 0) {
             break;
         }
+        /* The body's memory is full. With a stated length, store what fits and stop. Without one, double the memory. */
         if (alloc < body_len + rc) {
             space = alloc - body_len;
             if (clen > 0) {
@@ -1081,6 +1147,7 @@ too_big:
                 body = nb;
             }
         }
+        /* Store what arrived (file or memory), count it and report progress. */
         if (fd != -1) {
             if (rc != WRITE_FN(conn, fd, buf, rc)) {
                 HTTP_SET_ERROR(conn, SCE_HTTP_ERR_WRITE);
@@ -1096,9 +1163,11 @@ too_big:
             remaining -= rc;
         }
     }
+    /* A cancel or time-out is noted. */
     if (io_interrupted(conn)) {
         resp->timed_out = 1;
     }
+/* Step 9. A body shorter than its stated length is an error. */
 done:
     if (clen > 0 && remaining > 0 && rc >= 0 && resp->timed_out == 0) {
         HTTP_SET_ERROR(conn, SCE_HTTP_ERR_LENGTH);
@@ -1108,10 +1177,12 @@ done:
         HTTP_SET_ERROR(conn, SCE_HTTP_ERR_LENGTH);
         rc = -1;
     }
+    /* Hand the body to the reply record and make the last progress report. */
     resp->body = body;
     resp->length = body_len;
     http_notify_progress(conn, &next);
 out:
+    /* Free the receive area. A reply marked as timed out returns the right error: cancelled or timed out. */
     xfree(buf);
     if (resp->timed_out) {
         if (io_aborted(conn)) {
@@ -1122,6 +1193,7 @@ out:
         return -1;
     }
     return rc < 0 ? -1 : 0;
+/* A failure frees everything read so far. */
 line_fail:
     xfree(line);
 fail:
@@ -1130,8 +1202,8 @@ fail:
     return -1;
 }
 
-/* Sets the stack size and priority (1..127) of the three internal
-   threads.
+/* Sets the memory size and the priority that every new web connection's helper jobs will get. In: `stack_size`;
+   `prio`, 1 to 127. Out: 0, or -1 for a priority out of range.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c sceHTTPSetDefaultThreadValue
@@ -1148,7 +1220,8 @@ int sceHTTPSetDefaultThreadValue(int stack_size, int prio) {
     return 0;
 }
 
-/* Cancels a request that was started without waiting. Out: 0, or -1 when no such request is running.
+/* Cancels a request that was started on a job of its own. In: `conn`. Out: 0, or -1 when the connection is set to wait
+   for its requests.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c sceHTTPAbortRequest
@@ -1157,6 +1230,7 @@ int sceHTTPAbortRequest(struct sceHTTPClient *conn) {
         HTTP_SET_ERROR(conn, -1004);
         return -1;
     }
+    /* Raise the "cancelled" mark and break off the send or receive in progress. */
     conn->abort_flag = 1;
     if (conn->request_id != -1) {
         sceHTTPLibAbortIO(conn);
@@ -1164,7 +1238,8 @@ int sceHTTPAbortRequest(struct sceHTTPClient *conn) {
     return 0;
 }
 
-/* The PS2 library tests the method for PUT first (open-bn's Linux build tests it the other way round).
+/* Says how many bytes have moved so far, for a progress display: bytes sent for an upload (PUT), bytes of the reply
+   received otherwise.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c sceHTTPGetTransferedBytes
@@ -1187,12 +1262,13 @@ long long sceHTTPGetPostedBytes(struct sceHTTPClient *conn) {
     return (unsigned int)-1;
 }
 
-/* Creates the semaphore that guards the list of clients and starts the I/O threads.
+/* Starts the web library. The game calls it once before the lobby's first web request. Out: 0, or -1 on failure.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int sceHTTPInit(void) {
     struct SemaParam sema;
 
+    /* Make the lock that guards the library's list of connections: free, one holder at a time. */
     sema.initCount = 1;
     sema.maxCount = 1;
     sema.option = (unsigned int)D_0071A2E0;
@@ -1200,11 +1276,12 @@ int sceHTTPInit(void) {
     if (sceHTTPLibCListSema == -1) {
         return -1;
     }
+    /* Start the network layer. */
     return sceHTTPLibInitIO() ? -1 : 0;
 }
 
-/* Shuts the whole web library down: stops its clock timer, deletes its lock, and closes its network and memory
-   layers. Out: 0, or -1 when a step failed.
+/* Shuts the whole web library down: cancels its clock alarm, deletes its lock, and closes its network and memory
+   layers. Out: 0, or -1 when any of these fails.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int sceHTTPTerminate(void) {

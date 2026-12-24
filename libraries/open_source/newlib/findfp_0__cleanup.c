@@ -13,7 +13,7 @@
 
 void _cleanup_r(struct _reent *ptr);
 
-/* Writes out everything the C library's files are still holding, at program exit.
+/* Writes out everything the C library's files are still holding. Runs when the program ends.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/findfp.c _cleanup

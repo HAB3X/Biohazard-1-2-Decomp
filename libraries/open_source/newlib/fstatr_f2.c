@@ -16,9 +16,12 @@ extern int fstat(int fd, struct stat *pstat);
 // src: SOCOM2 src/lib/libc/fstatr.c _fstat_r
 int _fstat_r(struct _reent *ptr, int fd, struct stat *pstat) __asm__("Newlib_FstatR");
 
-/* Gets a file's details for the C library and stores the system's error number if it failed.
+/* Gets a file's details (size, kind) for the C library, and stores the system's error number in the library's working
+   record if it failed. In: `ptr`, the working record; `fd`, the file; `pstat`, where to put the details. Out: 0, or
+   -1.
    Games: File 2 only.
    Versions: Japanese. */
+// src: SOCOM2 src/lib/libc/fstatr.c _fstat_r
 int _fstat_r(struct _reent *ptr, int fd, struct stat *pstat)  {
 	int ret;
 

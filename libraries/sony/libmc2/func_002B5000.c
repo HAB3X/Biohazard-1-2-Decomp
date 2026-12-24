@@ -11,8 +11,9 @@ extern int sceDbcSearchPortSpecific(void *);
 extern int _sceMcCoreChangeSocketTypeDbc2Mc(int);
 typedef struct { int x0; int x4; int a; int b; char pad[0x20]; } Q2B5000;
 
-/* Finds the connection that is already open for a port and slot, and makes it usable as a memory card connection.
-   In: `a`, `b`, the port and slot. Out: the connection's number, or an error code when there is none.
+/* Finds the connection already open on a port and slot, and makes it usable for memory card work. In: `a`, `b`, the
+   port and slot. Out: the connection's number. 0x81018001 library not started. 0x81010010 a card job is running.
+   0x81018002 nothing open there.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5000.c sceMc2SearchSocket

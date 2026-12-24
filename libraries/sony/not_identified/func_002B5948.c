@@ -21,8 +21,13 @@ extern void Libc_Strcpy__as_strcpy(char *, char *);
    mode bits. Out: 0 when started, or an error code.
    Games: Both games.
    Versions: Japanese. */
+/* Starts the job of changing an entry's mode bits on a memory card (job 13) and returns at once. In: `a`, the card
+   connection; `name`, the entry; `c`, the new bits. Out: 0 when started; error codes as func_002B5270.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5948.c func_002B5948
 int func_002B5948(int a, char *name, unsigned short c) {
+    /* The checks; then write the job down and wake the worker. */
     if (D_00211F90 == 0) return 0x81018001;
     if (!test_libmc2_handle_has_device_record()) return 0x81018002;
     if (D_0025BA00.op) return 0x81010010;

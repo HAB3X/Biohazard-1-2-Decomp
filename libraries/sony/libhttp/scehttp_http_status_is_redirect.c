@@ -12,7 +12,8 @@
 #include <unistd.h>
 #include "http/scehttp_2.h"
 
-/* Returns 1 if the response is a redirect to follow.
+/* Is meant to say whether the reply is a redirect to follow (status 300, 301, 302, 303, 305 or 307). Because of the
+   bug noted inside, it always answers 0, so the library never follows a redirect by itself. In: `conn`. Out: 0.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c http_status_is_redirect

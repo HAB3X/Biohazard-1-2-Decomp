@@ -43,7 +43,8 @@ s32 func_006CB868(s32 err);
 s32 func_006FDCB8(s32 fd, void *buf, s32 len);
 s32 func_006FDCF8(s32 fd, void *buf, s32 len, s32 flags);
 
-/* Timer alarm handler: wakes the thread waiting on the semaphore and forgets the alarm.
+/* Runs when the disc check's network time limit runs out. Wakes the job that handles the stall, and notes that the
+   alarm is used up. Out: 0, so the alarm does not ring again.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006CA308(void) {
@@ -52,7 +53,8 @@ s32 func_006CA308(void) {
     return 0;
 }
 
-/* Starts the stall timer unless there is none or the library is shutting down; returns the alarm id, or -1.
+/* Starts the time limit on a disc check network call, if a limit is set, none is running and the request has not been
+   cancelled. Out: the alarm's ticket, or -1 when none was started.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006CA340(void) {
@@ -66,7 +68,7 @@ s32 func_006CA340(void) {
     return -1;
 }
 
-/* Stops the stall timer when it runs.
+/* Cancels the time limit on a disc check network call, if one is running.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void func_006CA3B8(void) {
@@ -79,7 +81,8 @@ void func_006CA3B8(void) {
     }
 }
 
-/* Creates a semaphore with the given first and highest count.
+/* Makes a lock with a given starting count and highest count. In: `initCount`, `maxCount`. Out: the lock's number, or
+   a negative error.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006CA3F8(s32 initCount, s32 maxCount) {
@@ -87,6 +90,7 @@ s32 func_006CA3F8(s32 initCount, s32 maxCount) {
     u8 *p = (u8 *)&param;
     u32 i;
 
+    /* Clear the description first, so every unused setting is zero. */
     for (i = 0; i < 0x18; i++) {
         p[i] = 0;
     }
@@ -95,13 +99,16 @@ s32 func_006CA3F8(s32 initCount, s32 maxCount) {
     return CreateSema(&param);
 }
 
-/* Receives len bytes over the SSL channel; returns the bytes received, fewer when the channel ends, or a DNAS error.
+/* Receives an exact number of bytes from Sony's server over the secure (SSL) connection, reading again until all have
+   come. In: `fd`, the connection; `buf`, where to put them; `len`, how many. Out: how many came (fewer when the server
+   closed the connection), or a negative disc check error.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006CB408(s32 fd, u8 *buf, s32 len) {
     s32 rem = len;
     s32 n;
 
+    /* Keep reading until the count is reached or the connection ends. */
     while (rem > 0) {
         n = func_006FDCB8(fd, buf, rem);
         if (n < 0) {
@@ -119,13 +126,15 @@ s32 func_006CB408(s32 fd, u8 *buf, s32 len) {
     return len - rem;
 }
 
-/* The same over the plain socket.
+/* Receives an exact number of bytes over a plain (not secure) network connection, reading again until all have come.
+   In: `fd`, the connection; `buf`; `len`. Out: how many came, or a negative disc check error.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006CB4C0(s32 fd, u8 *buf, s32 len) {
     s32 rem = len;
     s32 n;
 
+    /* Keep reading until the count is reached or the connection ends. */
     while (rem > 0) {
         n = sceNetGlueRecv(fd, buf, rem, 0);
         if (n < 0) {
@@ -140,13 +149,16 @@ s32 func_006CB4C0(s32 fd, u8 *buf, s32 len) {
     return len - rem;
 }
 
-/* Sends buf over the SSL channel or the plain socket, with the stall timer running.
+/* Sends bytes to Sony's server, over the secure connection when one is in use and the plain one otherwise, with a time
+   limit running. In: `buf`, `len`, the bytes. Out: how many went, or a negative disc check error.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006CB320(u8 *buf, s32 len) {
+    /* Start the time limit. */
     s32 timer = func_006CA340();
     s32 result;
 
+    /* Send, and turn any network failure into one of the disc check's own error numbers. */
     if (D_00754908 != 0) {
         result = func_006FDCF8(D_00754910, buf, len, 0);
         if (result < 0) {
@@ -162,13 +174,15 @@ s32 func_006CB320(u8 *buf, s32 len) {
             result = func_006CB868(*__sceNetGlueErrnoLoc());
         }
     }
+    /* Cancel the time limit. */
     if (timer >= 0) {
         func_006CA3B8();
     }
     return result;
 }
 
-/* Receives len bytes over the SSL channel or the plain socket, with the stall timer running.
+/* Receives an exact number of bytes from Sony's server, over the secure connection when one is in use and the plain
+   one otherwise, with a time limit running. In: `buf`, `len`. Out: how many came, or a negative disc check error.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006CB560(u8 *buf, s32 len) {
@@ -186,7 +200,7 @@ s32 func_006CB560(u8 *buf, s32 len) {
     return result;
 }
 
-/* Keeps a host name and port in D_007EA3D0 and D_007EA5D0.
+/* Remembers the name and port of the server (or proxy) the disc check should connect to. In: `host`, `port`. Out: 0.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006CB978(const char *host, u16 port) {

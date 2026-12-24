@@ -17,7 +17,8 @@
 #include "other/eesyscall.h"
 #include "other/eesyscall.h"
 
-/* Makes kernel system call 0x56 and returns. What that call does on this console is not known here.
+/* Asks the console's system software for its service number 0x56 (86) and returns. What that service does is not shown
+   here.
    Games: Both games.
    Versions: Japanese. */
 // src: GODHAND src/cod/003b66c0.c func_003B7C08

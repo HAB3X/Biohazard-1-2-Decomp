@@ -14,8 +14,8 @@ extern Allocator lmalloc;
 
 extern u64 lmalloc_terminate(void);
 
-/* Shuts down the web library's own memory allocator, if that is the one in use. Out: its result, or 0 when the game
-   supplied the allocator.
+/* Shuts down the web library's own memory pool, if that is the one in use. Out: its result, or 0 when the game
+   supplied the memory functions.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00C0C3E8.c func_00C0C3E8

@@ -8,7 +8,7 @@
 extern int D_0026DDC0[];
 extern void DeleteSema(int);
 
-/* Deletes the core layer's two semaphores.
+/* Shuts down the lowest layer of the memory card library by deleting its two locks. Out: 1.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BB738.c _sceMcCoreEnd

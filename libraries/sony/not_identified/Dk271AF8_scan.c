@@ -8,8 +8,8 @@
 
 #define HWREG(a) (*(volatile u32 *)(a))
 
-/* Sets which error reports VIF0 masks (ERR bits 0 to 2: the interrupt bit, tag mismatch, bad code); returns the
-   value.
+/* Sets which of VIF0's three kinds of fault it carries on past. (VIF0 is the unit that unpacks data for the first
+   vector unit.) In: three on/off switches. Out: the value written.
    Games: Both games.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272728
@@ -20,8 +20,8 @@ u32 write_VIF0_ERR(u32 mii, u32 me0, u32 me1) {
     return v;
 }
 
-/* Sets which error reports VIF1 masks (ERR bits 0 to 2: the interrupt bit, tag mismatch, bad code); returns the
-   value.
+/* Sets which of VIF1's three kinds of fault it carries on past. (VIF1 is the unit that unpacks drawing data.) In:
+   three on/off switches. Out: the value written.
    Games: Both games.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272A58

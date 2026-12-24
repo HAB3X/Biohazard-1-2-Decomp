@@ -13,7 +13,7 @@ extern s32 func_006D8C80;   /* (data) how many use the semaphore */
 extern s32 D_006E0A98;
 extern s32 DeleteSema(s32 id);
 
-/* Ends one use of the semaphore and deletes it with the last.
+/* Counts one user fewer of a shared lock in the disc check library, and deletes the lock when the last user is gone.
    Games: File 2 only.
    Versions: Japanese. */
 void func_006B10B0(void) {
@@ -23,7 +23,9 @@ void func_006B10B0(void) {
     }
 }
 
-/* Reboots the IOP with the image img when func_006D7380 returns 1 for it.
+/* Restarts the second processor from a given file of system programs, if func_006D7380 accepts the file. (The disc
+   check, "DNAS", is Sony's test that the game disc is genuine before the console may go online.) In: `img`, the file.
+   Out: the restart's result, or 0 when it was not done.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_006D6A78(const char *img) {

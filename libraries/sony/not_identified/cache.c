@@ -7,8 +7,8 @@
 
 typedef unsigned int u_int;
 
-/* Goes through the processor's whole data cache and writes out to memory every cached line whose address lies in the
-   given range. The inner worker of SyncDCache.
+/* Writes out to real memory every line of the processor's fast copy (its data cache) whose address lies in a given
+   range. The worker behind SyncDCache. In: `start`, `end`, the range, already rounded to 64-byte lines.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/cache.c _sceSDC
@@ -16,6 +16,8 @@ void _sceSDC(u_int start, u_int end)  {
 	int i;
 	u_int tag;
 
+	/* The cache has 64 rows of two lines each. For each row, read which address each of its two lines holds; when that
+	   address is in the range, write the line out. These steps need instructions C cannot write. */
 	for (i = 0; i < 4096; i += 64) {
 		asm volatile ("sync\n\tcache 0x10, 0(%0)\n\tsync" : : "r" (i));
 		asm volatile ("mfc0 %0, $28" : "=r" (tag));
@@ -31,8 +33,8 @@ void _sceSDC(u_int start, u_int end)  {
 	}
 }
 
-/* Goes through the processor's whole data cache and throws away every cached line whose address lies in the given
-   range. The inner worker of InvalidDCache.
+/* Throws away every line of the processor's fast copy (its data cache) whose address lies in a given range. The worker
+   behind InvalidDCache. In: `start`, `end`, the range, already rounded to 64-byte lines.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/cache.c _sceIDC
@@ -40,6 +42,8 @@ void _sceIDC(u_int start, u_int end)  {
 	int i;
 	u_int tag;
 
+	/* The cache has 64 rows of two lines each. For each row, read which address each of its two lines holds; when that
+	   address is in the range, mark the line as empty. */
 	for (i = 0; i < 4096; i += 64) {
 		asm volatile ("sync\n\tcache 0x10, 0(%0)\n\tsync" : : "r" (i));
 		asm volatile ("mfc0 %0, $28" : "=r" (tag));

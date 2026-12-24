@@ -10,7 +10,8 @@
 #include "libc/newlib_env.h"
 
 
-/* Looks up a named setting in the program's environment list.
+/* Looks up a named setting in the program's list of settings (its "environment"). In: `name`; `offset`, where to put
+   the setting's place in the list. Out: the setting's value, or 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/getenv.c _findenv
@@ -19,7 +20,7 @@ char *_findenv(const char *name, int *offset) {
 }
 
 
-/* Gives the value of a named setting from the program's environment list, or 0 when there is none (the C library's
+/* Gives the value of a named setting from the program's list of settings, or 0 when there is none (the C library's
    getenv).
    Games: Both games.
    Versions: Japanese. */

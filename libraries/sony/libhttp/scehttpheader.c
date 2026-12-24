@@ -5,8 +5,8 @@
 
 #include "http/scehttp_2.h"
 
-/* Appends a new node with copies of name and value at the tail of list
-   (list may be NULL). Returns the new node, not the head.
+/* Adds one "Name: value" header to the end of a list of web headers, keeping its own copies of both texts. In: `list`
+   (0 to start a list); `name`; `value`. Out: the new entry, or 0 when a text is missing or memory ran out.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpheader.c sceHTTPAddHeaderList
@@ -19,10 +19,12 @@ struct sceHTTPHeaderList *sceHTTPAddHeaderList(struct sceHTTPHeaderList *list, c
         return 0;
     }
 
+    /* Step 1. Find the list's last entry. */
     while (list != 0 && list->next != 0) {
         list = list->next;
     }
 
+    /* Step 2. Copy the name and the value. A failure frees what was copied. */
     name_dup = sceHTTPLibStrsave(name);
     if (name_dup == 0) {
         return 0;
@@ -33,6 +35,7 @@ struct sceHTTPHeaderList *sceHTTPAddHeaderList(struct sceHTTPHeaderList *list, c
         return 0;
     }
 
+    /* Step 3. Make the entry and link it after the last one. */
     node = xmalloc(sizeof(struct sceHTTPHeaderList));
     if (node == 0) {
         xfree(name_dup);
@@ -49,7 +52,8 @@ struct sceHTTPHeaderList *sceHTTPAddHeaderList(struct sceHTTPHeaderList *list, c
     return node;
 }
 
-/* Returns a copy of list, or 0 if an allocation fails.
+/* Makes a full, separate copy of a list of web headers. Out: the copy, or 0 when memory ran out (the part copied is
+   freed) or the list is empty.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpheader.c sceHTTPLibCloneHeaderList
@@ -71,7 +75,8 @@ struct sceHTTPHeaderList *sceHTTPLibCloneHeaderList(struct sceHTTPHeaderList *li
     return newlist;
 }
 
-/* Appends list2 to list1 and returns the head.
+/* Joins one list of web headers onto the end of another. In: `list1`, `list2`; either may be 0. Out: the first entry
+   of the joined list.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpheader.c sceHTTPLibCatHeaderList

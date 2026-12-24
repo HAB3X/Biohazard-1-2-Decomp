@@ -26,7 +26,8 @@ signed char enlen[256] = {
 
 /* the length of each byte once encoded in a URL */
 
-/* The length n bytes at s take once encoded.
+/* Works out how long a stretch of text becomes once every character not allowed in a web address is written as "%" and
+   two digits. In: `s`, `n`, the text and its length. Out: the new length.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int url_encoded_lenN(const unsigned char *s, unsigned int n) {
@@ -38,7 +39,7 @@ int url_encoded_lenN(const unsigned char *s, unsigned int n) {
     return len;
 }
 
-/* Frees a null-ended vector of pointers, and the vector.
+/* Frees a list of texts that ends with a 0 entry: each text, then the list itself. In: `v`, the list.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void freevec(void **v) {

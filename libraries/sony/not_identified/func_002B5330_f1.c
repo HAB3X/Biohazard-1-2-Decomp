@@ -12,8 +12,8 @@ extern R2B5330 D_0025BA00;
 extern int test_libmc2_handle_has_device_record(int);
 extern void func_002BC7E8(void);
 
-/* Queues command 0x64 for the worker thread; an error when the library is not started, the card has no socket or a
-   command is pending.
+/* Starts memory card job 100 and returns at once. The worker does nothing for that number, so this only wakes it and
+   lets it report "done". In: `a`, the card connection. Out: 0 when started; error codes as func_002B50E0.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/queue_libmc2_opcode_0x64.c queue_libmc2_opcode_0x64

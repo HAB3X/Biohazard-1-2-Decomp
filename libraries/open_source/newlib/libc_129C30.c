@@ -9,7 +9,8 @@
 
 #include "libgcc/types_7.h"
 
-/* Finds the last place a character appears in a text. Out: that place, or 0 when it does not appear.
+/* Finds the last place a character appears in a text (the C library's strrchr). In: `s`, the text; `i`, the character.
+   Out: that place, or 0 when it does not appear. Looking for the end mark gives the end of the text.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_129C30.c strrchr
@@ -29,15 +30,20 @@ char* strrchr(const char* s, int i) {
 
 /* merge_units: end func_00129C30 */
 
-/* merge_units: begin func_00129C80
+/* merge_units: begin func_00129C80 */
+
+/* Finds the first place one text appears inside another (the C library's strstr). In: `searchee`, the text to look in;
+   `lookfor`, the text to find. Out: that place, or 0 when it does not appear.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_129C30.c strstr
 char* strstr(const char* searchee, const char* lookfor) {
+    /* An empty text holds only an empty text. */
     if (*searchee == 0) {
         if (*lookfor) return (char*)0;
         return (char*)searchee;
     }
+    /* Try each starting place in turn, comparing character by character. */
     while (*searchee) {
         unsigned int i;
         i = 0;

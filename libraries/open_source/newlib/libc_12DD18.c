@@ -32,13 +32,16 @@ extern int vfprintf(FILE_X* fp, const char* fmt, va_list ap);
 // src: SYPHON src/lib/libc/libc_12DD18.c Libc_Vsprintf
 int Libc_Vsprintf(char *str, const char *fmt, va_list ap) __asm__("vsprintf");
 
-/* Writes formatted text into memory from a ready-made list of values (the C library's vsprintf).
+/* Writes formatted text into memory, taking the values from a ready-made list (the C library's vsprintf). In: `str`,
+   where to write; `fmt`, the text with places for values; `ap`, the values. Out: how many characters were written.
    Games: Both games.
    Versions: Japanese. */
 int Libc_Vsprintf(char *str, const char *fmt, va_list ap)  {
   int ret;
   FILE_X f;
 
+  /* Dress the memory up as a file of practically endless size that is open for writing, and let the file printing
+     routine do the work. Then add the end mark. */
   f._flags = 0x0008 | 0x0200;
   f._bf_base = f._p = (unsigned char *) str;
   f._bf_size = f._w = 0x7FFFFFFF;
@@ -50,7 +53,10 @@ int Libc_Vsprintf(char *str, const char *fmt, va_list ap)  {
 
 /* merge_units: end func_0012EAA8 */
 
-/* merge_units: begin func_0012EB00
+/* merge_units: begin func_0012EB00 */
+
+/* As vsprintf, for a given working record of the C library. In: `ptr`, the record; `str`; `fmt`; `ap`. Out: how many
+   characters were written.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_12DD18.c vsprintf_r
@@ -58,6 +64,8 @@ int vsprintf_r(reent_X *ptr, char *str, const char *fmt, va_list ap)  {
   int ret;
   FILE_X f;
 
+  /* Dress the memory up as a file of practically endless size that is open for writing, and let the file printing
+     routine do the work. Then add the end mark. */
   f._flags = 0x0008 | 0x0200;
   f._bf_base = f._p = (unsigned char *) str;
   f._bf_size = f._w = 0x7FFFFFFF;
@@ -76,7 +84,8 @@ extern struct reent_0012EB58 { int _errno; };
 // src: SYPHON src/lib/libc/libc_12DD18.c Newlib_WriteR
 long Newlib_WriteR(struct reent_0012EB58* ptr, int fd, void* buf, unsigned int cnt) __asm__("_write_r");
 
-/* Writes to a file for the C library and stores the system's error number if it failed (newlib's _write_r).
+/* Writes to a file for the C library, and stores the system's error number in the library's working record if it
+   failed (newlib's _write_r). Out: the bytes written, or -1.
    Games: Both games.
    Versions: Japanese. */
 long Newlib_WriteR(struct reent_0012EB58* ptr, int fd, void* buf, unsigned int cnt)  {
@@ -89,13 +98,13 @@ long Newlib_WriteR(struct reent_0012EB58* ptr, int fd, void* buf, unsigned int c
 
 extern void Newlib_Smakebuf(FILE_X* fp);
 
-/* Gets a file ready for writing: checks it may be written, switches it from reading if need be, and gives it holding
-   memory.
+/* Gets a file ready for writing (newlib's __swsetup). In: `fp`. Out: 0, or -1 when the file may not be written.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_12DD18.c __swsetup
 int __swsetup(register FILE_X * fp)  {
   CHECK_INIT (fp);
+  /* A file not yet in writing state: it must be open for both reading and writing. Anything read ahead is thrown away. */
   if ((fp->_flags & 0x0008) == 0)
     {
       if ((fp->_flags & 0x0010) == 0)
@@ -110,8 +119,11 @@ int __swsetup(register FILE_X * fp)  {
 	}
       fp->_flags |= 0x0008;
     }
+  /* Give it holding memory on first use. */
   if (fp->_bf_base == 0)
     Newlib_Smakebuf (fp);
+  /* Set how much may be written before the memory is sent to the disc: nothing for a file with no holding, the whole
+     memory otherwise. A file written a line at a time is sent at each line end. */
   if (fp->_flags & 0x0001)
     {
       fp->_w = 0;

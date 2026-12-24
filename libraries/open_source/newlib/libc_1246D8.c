@@ -21,7 +21,8 @@ extern int fflush(FILE_X* fp);
 #define CHECK_INIT(fp) do { if ((fp)->_data == 0) (fp)->_data = D_00489738; if (!(fp)->_data->__sdidinit) __sinit ((fp)->_data); } while (0)
 #define HASUB(fp) ((fp)->_ub_base != 0)
 
-/* Gives the current read/write position in a file (the C library's ftell).
+/* Gives the current read/write position in a file (the C library's ftell). In: `fp`. Out: the position in bytes from
+   the start, or -1 on failure.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_1246D8.c Libc_Ftell
@@ -30,12 +31,14 @@ long Libc_Ftell(register FILE_X * fp)  {
 
   CHECK_INIT (fp);
 
+  /* A file that cannot seek gives error 29. */
   if (fp->_seek == 0)
     {
       fp->_data->_errno = 29;
       return -1L;
     }
 
+  /* Send pending writes, then take the system's position (a remembered one when there is one). */
   fflush (fp);
   if (fp->_flags & 0x1000)
     pos = fp->_offset;
@@ -45,6 +48,8 @@ long Libc_Ftell(register FILE_X * fp)  {
       if (pos == -1L)
 	return pos;
     }
+  /* Correct it: when reading, the system is ahead by what is read but not yet used; when writing, behind by what is
+     waiting to be written. */
   if (fp->_flags & 0x0004)
     {
       pos -= fp->_r;
@@ -81,8 +86,8 @@ typedef struct G00124BC0 { struct G00124BC0 *_next; int _niobs; F00124BC0 *_iobs
 // src: SYPHON src/lib/libc/libc_1246D8.c Newlib_Fwalk
 int Newlib_Fwalk(char *ptr, int (*function)(F00124BC0 *)) __asm__("_fwalk");
 
-/* Calls a function on every open file of the C library (newlib's _fwalk). It is how all files are written out at
-   exit.
+/* Calls a function on every open file of the C library (newlib's _fwalk). It is how all files are written out when the
+   program ends. In: `ptr`, the library's working record; `function`. Out: all the function's results combined.
    Games: Both games.
    Versions: Japanese. */
 int Newlib_Fwalk(char *ptr, int (*function)(F00124BC0 *))  {

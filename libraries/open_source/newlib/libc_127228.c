@@ -15,7 +15,8 @@ extern int Libc_Open(int fd, void* buf, unsigned int cnt);
 
 extern struct reent_00127298 { int _errno; };
 
-/* Opens a file for the C library and stores the system's error number if it failed (newlib's _open_r).
+/* Opens a file for the C library, and stores the system's error number in the library's working record if it failed
+   (newlib's _open_r). Out: the file number, or -1.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_127228.c Newlib_OpenR

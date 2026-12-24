@@ -37,6 +37,8 @@ SFtype SoftFloat_S64ToFloat(DItype u) __asm__("__floatdisf");
 SFtype SoftFloat_S64ToFloat(DItype u)  {
   DFtype f;
 
+  /* A number too big for a double to hold exactly would be rounded twice, once on the way to double and once to
+     single. So when low bits would be lost, one marker bit is set in their place first. */
   if (DF_SIZE < DI_SIZE && DF_SIZE > (DI_SIZE - DF_SIZE + SF_SIZE))
     {
 #define REP_BIT ((UDItype) 1 << (DI_SIZE - DF_SIZE))
@@ -47,6 +49,7 @@ SFtype SoftFloat_S64ToFloat(DItype u)  {
             u |= REP_BIT;
         }
     }
+  /* Convert the high half, scale it up by 2 to the power 32, add the low half, and round to single. */
   f = (SItype) (u >> WORD_SIZE);
   f *= HIGH_HALFWORD_COEFF;
   f *= HIGH_HALFWORD_COEFF;
@@ -57,7 +60,7 @@ SFtype SoftFloat_S64ToFloat(DItype u)  {
 
 __asm__(".set nomove");
 
-/* Turns a double-precision decimal number into an unsigned 64-bit whole number.
+/* Turns a double-precision decimal number into an unsigned 64-bit whole number. A negative number gives 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/libgcc/libgcc2.c __fixunsdfdi
@@ -69,9 +72,11 @@ UDItype __fixunsdfdi(DFtype a) {
         return 0;
     }
 
+    /* Step 1. The high half: divide by 2 to the power 32 and take the whole part. */
     b = (a / HIGH_WORD_COEFF);
     v = (USItype)b;
     v <<= WORD_SIZE;
+    /* Step 2. Take the high half's value off; what is left is the low half, which may come out slightly negative. */
     a -= (DFtype)v;
     if (a < 0) {
         v -= (USItype)(-a);

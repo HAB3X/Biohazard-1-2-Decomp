@@ -42,6 +42,13 @@ extern unsigned int _sceMcFatGetNextClust(int, unsigned int, int *);
    read.
    Games: File 2 only.
    Versions: Japanese. */
+/* Looks for a name in one folder of a memory card, reading the folder a block at a time.
+   In: `idx`, the card; `out`, where to put the entry found; `pos`, where to put its place in the folder; `name`; `cl`,
+   the folder's first block; `n`, how many entries the folder has.
+   Out: 0 when found. 0x81010002 when it is not there. 0x81019002 when the folder is damaged. 0x8101006F on a card
+   error.
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: SYPHON src/lib/func_002B8260.c _SearchEntry
 int _SearchEntry(int idx, MC2Dirent *out, int *pos, char *name, unsigned int cl, int n) {
     MC2Dirent buf[2];
@@ -50,6 +57,7 @@ int _SearchEntry(int idx, MC2Dirent *out, int *pos, char *name, unsigned int cl,
     int k = 0;
     MC2Dirent *e;
     int i;
+    /* Read the folder block by block. */
     for (;;) {
         if (!func_002BB2D0(idx, buf, cl, 1)) {
             return 0x8101006F;

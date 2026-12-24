@@ -14,7 +14,8 @@ extern int strcmp(const char *, const char *);
 extern char D_00229F60[];
 extern char D_00229F68[];
 
-/* Returns whether the last part of a path is shorter than 32 characters and is neither "." nor "..".
+/* Checks that the last part of a memory card path (the file's own name) is usable: under 32 characters, and neither
+   "." nor "..". In: `path`. Out: 1 when usable, 0 when not.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6448.c func_002B6448

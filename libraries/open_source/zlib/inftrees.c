@@ -159,7 +159,8 @@ HuffEntry fixed_td[32] = {
     { 0x552U, 13U }, { 0x55AU, 3073U }, { 0x556U, 193U }, { 0x5C0U, 24577U },
 };
 
-/* Hands out the fixed tables for lengths and distances and how many bits each looks up at once.
+/* Hands out the standard, ready-made look-up tables for blocks packed with zlib's fixed codes, and the width each is
+   looked up with. Out: 0.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x005ED350

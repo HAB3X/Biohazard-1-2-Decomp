@@ -31,9 +31,12 @@ void malloc_extend_top(struct _reent *, INTERNAL_SIZE_T);
 
 void malloc_extend_top(RARG INTERNAL_SIZE_T nb);
 
-/* The heap's main routine: finds a free block of memory big enough for a request. It looks first among blocks of
-   exactly the right size, then among larger ones (cutting off what is not needed), and last asks the system for
-   more.
+/* The main routine of the C library's memory pool (the worker behind malloc): finds a free block big enough for a
+   request. Free blocks are kept in lists by size ("bins"), so a block of the right size is found without searching
+   everything.
+   In: the library's working record; `bytes`, the size wanted. Out: the block, or 0 when there is no memory.
+   Step map: 1 a free block of exactly the right size; 2 the piece left over from the last split; 3 the smallest bigger
+   block, split in two; 4 the unused top of the pool, grown from the system if need be.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/mallocr.c _malloc_r
@@ -58,6 +61,8 @@ void *_malloc_r(RARG size_t bytes)  {
 
   /* Check for exact match in a bin */
 
+  /* Step 1. Look in the list for the request's own size. A small request takes any block there. A large one walks its
+     list: an exact fit is taken; a block that is too big ends the walk. */
   if (is_small_request(nb))  /* Faster version for small requests */
   {
     idx = smallbin_index(nb); 
@@ -112,6 +117,8 @@ void *_malloc_r(RARG size_t bytes)  {
 
   /* Try to use the last split-off remainder */
 
+  /* Step 2. Try the piece left over from the last split: split it again if it is big enough, take it whole if it just
+     fits, otherwise file it in its list. */
   if ( (victim = last_remainder->fd) != last_remainder)
   {
     victim_size = chunksize(victim);
@@ -149,6 +156,9 @@ void *_malloc_r(RARG size_t bytes)  {
      search for best fitting chunk by scanning bins in blockwidth units.
   */
 
+  /* Step 3. Go through the lists of bigger blocks, smallest first, skipping groups of lists known to be empty. The
+     first block found is split (the rest becomes the new leftover piece), or taken whole when the rest would be too
+     small to stand alone. */
   if ( (block = idx2binblock(idx)) <= binblocks)  
   {
 
@@ -246,6 +256,8 @@ void *_malloc_r(RARG size_t bytes)  {
   /* Try to use top chunk */
 
   /* Require that there be a remainder, ensuring top always exists  */
+  /* Step 4. Nothing free fits: cut the block from the unused top of the pool, first asking the system for more memory
+     if the top is too small. */
   remainder_size = long_sub_size_t(chunksize(top), nb);
   if (chunksize(top) < nb || remainder_size < (long)MINSIZE)
   {

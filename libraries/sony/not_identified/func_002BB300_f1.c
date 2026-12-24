@@ -8,7 +8,8 @@
 
 extern const int dat_0048BE60[][0x61]; /* the bad block list, one superblock (0x184 bytes) after the other */
 
-/* Returns whether a block is in the card's bad block list (superblock offset 0xD0).
+/* Says whether an erase-block is on the card's list of 32 bad blocks, kept in the card's header. In: `i`, the card;
+   `blk`, the block. Out: 1 when it is bad, 0 when not.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_00186EC0.c func_00186EC0

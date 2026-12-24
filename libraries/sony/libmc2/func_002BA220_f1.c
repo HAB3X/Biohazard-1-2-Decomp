@@ -31,8 +31,12 @@ extern int func_002BB2D0(int, void *, int, int);
 extern int isWildFit(char *, char *);
 extern int _sceMcFatGetNextClust(int, int, int *);
 
-/* Lists the entries of a directory whose names fit the pattern at the end of path, from entry start on. With max 0 or
-   less they are only counted; *count gets the number.
+/* Lists the entries of a folder on a memory card whose names fit a pattern. This is the worker behind the save
+   screens' list of saves.
+   In: `dev`, the card; `path`, the folder and a pattern such as "/BISLPM-65428*"; `start`, how many entries to skip;
+   `max`, the most to return (0 to count only); `out`, where the list goes; `count`, where to put how many were found.
+   Out: 0 when listed. 0x81010013 nothing plugged in. 0x8101006F card not readable. 0x81010016 bad path. 0x81010014 not
+   a folder. 0x81019002 the folder is damaged.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BA220.c _sceMcFatGetDir
@@ -46,12 +50,15 @@ int _sceMcFatGetDir(int dev, char *path, int start, int max, MCDirOut *out, int 
     int done = 0;
     int n, i, cl;
 
+    /* Step 1. The card must be plugged in and its header read. */
     if (!test_libmc2_dbc_connection_ready(dev)) return 0x81010013;
     if (D_002688D4[dev].x == 0) return 0x8101006F;
+    /* Step 2. Split the path into the folder and the pattern after the last "/". */
     if (!_make_path(dev, path, buf) || !strcmp(buf, D_00223448)) return 0x81010016;
     Libc_Strcpy__as_strcpy(dir, buf);
     *strrchr(dir, '/') = 0;
     Libc_Strcpy__as_strcpy(pat, dir + strlen(dir) + 1);
+    /* Step 3. Find the folder (the top folder when the folder part is empty). It must be a folder. */
     if (strlen(dir) == 0) {
         err = _sceMcFatSearchFile(dev, D_00223448, &st, 0, 0);
         if (err != 0x81010011) return err;
@@ -60,6 +67,7 @@ int _sceMcFatGetDir(int dev, char *path, int start, int max, MCDirOut *out, int 
         if (err != 0x81010011) return err;
     }
     if (!(st.mode & 0x20)) return 0x81010014;
+    /* Step 4. Its first two entries must be the standard "." and "..". */
     err = _GetEntryByPos(dev, &ent, st.f10, 0);
     if (err) {
         if (err == 0x81010002) err = 0x81019002;
@@ -74,11 +82,14 @@ int _sceMcFatGetDir(int dev, char *path, int start, int max, MCDirOut *out, int 
     }
     if (!(ent.mode & 0x8000)) return 0x81019002;
     if (strcmp(ent.name, D_00223438)) return 0x81019002;
+    /* Step 5. Nothing beyond the entries to skip: none found. */
     n = 0;
     if (start + 2 >= st.f4) {
         if (count) *count = 0;
         return 0;
     }
+    /* Step 6. Walk the folder's chain of blocks, two entries to a block. Each entry that is in use, not hidden, and
+       fits the pattern is copied to the list and counted. Stop at the most asked for or at the chain's end. */
     cl = st.f10;
     start += 2;
     do {
@@ -113,6 +124,7 @@ int _sceMcFatGetDir(int dev, char *path, int start, int max, MCDirOut *out, int 
         if (start) start -= 2;
         cl &= 0x7FFFFFFF;
     } while (!done);
+    /* Step 7. Report the count. */
     if (count) *count = n;
     return 0;
 }

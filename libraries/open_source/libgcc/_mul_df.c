@@ -27,8 +27,8 @@ extern void sdfUnpackDouble(const double *x, fp_number_type_df *u);
 
 extern const fp_number_type_df libgccDfInvalidResult;
 
-/* Says whether an unpacked decimal number is "not a number" (the result of a sum with no answer, such as 0 divided
-   by 0).
+/* Says whether an unpacked decimal number is "not a number": the result of a sum with no answer, such as 0 divided by
+   0.
    Games: Both games.
    Versions: Japanese. */
 static inline s32 dfIsNaN(const fp_number_type_df *number)  {
@@ -49,8 +49,8 @@ static inline s32 dfIsInfinity(const fp_number_type_df *number)  {
     return number->class == 4;
 }
 
-/* Multiplies two unpacked double-precision numbers: handles the special cases, multiplies the digits, and adds the
-   exponents.
+/* Multiplies two unpacked double-precision numbers. In: `left`, `right`; `result`, room for the answer. Out: the
+   answer (one of the three records, or a fixed "not a number" value).
    Games: Both games.
    Versions: Japanese. */
 static inline const fp_number_type_df *dfMultiplyParts(fp_number_type_df *left,
@@ -68,6 +68,8 @@ static inline const fp_number_type_df *dfMultiplyParts(fp_number_type_df *left,
     u64 high;
     u64 highProduct;
 
+    /* Step 1. Special cases, each with the sign worked out: "not a number" stays so; infinity times zero has no
+       answer; infinity times anything else is infinity; zero times anything is zero. */
     if (dfIsNaN(left)) {
         left->sign = left->sign != right->sign;
         return left;
@@ -99,6 +101,9 @@ static inline const fp_number_type_df *dfMultiplyParts(fp_number_type_df *left,
         return right;
     }
 
+    /* Step 2. Multiply the two sets of 64-bit digits into a 128-bit product. The processor multiplies 32 bits at a
+       time, so each number is cut in two halves and the four part-products are added up with their carries, as in long
+       multiplication on paper. */
     leftLow = (u64)left->fraction & 0xFFFFFFFFULL;
     leftHigh = (u64)left->fraction >> 32;
     rightLow = (u64)right->fraction & 0xFFFFFFFFULL;
@@ -125,9 +130,12 @@ static inline const fp_number_type_df *dfMultiplyParts(fp_number_type_df *left,
         low = lowerAccum;
     }
 
+    /* Step 3. Multiplying adds the exponents. The sign is negative when the two signs differ. */
     result->normal_exp = left->normal_exp + right->normal_exp;
     result->sign = left->sign != right->sign;
     result->normal_exp += 4;
+    /* Step 4. Shift the product until its top bit sits where the format expects it, adjusting the exponent to keep the
+       value the same. */
     while (high > (~(u64)0 >> 3)) {
         result->normal_exp++;
         if (high & 1) {

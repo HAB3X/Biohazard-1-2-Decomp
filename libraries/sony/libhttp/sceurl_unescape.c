@@ -15,7 +15,7 @@ extern const char *D_00715100;
 
 int url_encoded_len(const unsigned char *s);
 
-/* Says whether a character is a hexadecimal digit.
+/* Says whether a character is a hexadecimal digit. Out: 1 when it is.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 static __inline__ int url_ishex(int c) {
@@ -27,8 +27,9 @@ static __inline__ int url_ishex(int c) {
     return ok;
 }
 
-/* Returns the decoded length of s, or -1 if a %XX sequence is incomplete or
- * a byte is not allowed unescaped.
+/* Checks a text written the web-address way and says how much room to allow for its plain form. In: `s`, the text.
+   Out: the room to allow, or -1 when a "%" is not followed by two hexadecimal digits or the text holds a character
+   that should have been written as "%xx".
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/sceurl.c url_unescape_len
@@ -52,7 +53,7 @@ int url_decoded_len(const unsigned char *s) {
     return len;
 }
 
-/* Gives the value, 0 to 15, of a hexadecimal digit, or -1.
+/* Gives the value, 0 to 15, of a hexadecimal digit, or -1 when the character is not one.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 static __inline__ int url_hexval(unsigned char c) {
@@ -68,8 +69,9 @@ static __inline__ int url_hexval(unsigned char c) {
     return -1;
 }
 
-/* Decodes the %XX sequences of s into a new buffer. Returns 0 if an escape
- * is malformed or allocation fails.
+/* Turns a text written the web-address way back into plain text: each "%" and two hexadecimal digits becomes the one
+   character they stand for. In: `escaped`, the text. Out: the plain text in newly got memory, or 0 when the text is
+   not well formed or memory ran out.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/sceurl.c sceURLUnescape
@@ -80,6 +82,7 @@ char *sceURLUnescape(const char *escaped) {
     char *dst;
     unsigned char c;
 
+    /* Step 1. Check the text and get room for the result. */
     len = url_decoded_len(str);
     if (len < 0) {
         return 0;
@@ -90,6 +93,7 @@ char *sceURLUnescape(const char *escaped) {
         return 0;
     }
 
+    /* Step 2. Copy, turning each "%xx" into one character. */
     dst = out;
     c = *str;
     if (c != 0) {
@@ -109,13 +113,14 @@ char *sceURLUnescape(const char *escaped) {
     return out;
 }
 
-/* Copies a text, writing each character not allowed in a web address as "%" and two hexadecimal digits (a space
-   becomes "%20"). Out: the new text, or 0 when there is no memory.
+/* Copies a whole text, writing each character not allowed in a web address as "%" and two hexadecimal digits. In:
+   `str`, the text. Out: the copy in newly got memory, or 0 when memory ran out.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/sceurl.c sceURLEscape
 char *sceURLEscape(const char *str) {
     const unsigned char *s = (const unsigned char *)str;
+    /* Step 1. Work out the new length and get room for it. */
     int len = url_encoded_len(s);
     char *buf = xmalloc(len + 1);
     char *out;
@@ -124,6 +129,7 @@ char *sceURLEscape(const char *str) {
         return 0;
     }
     out = buf;
+    /* Step 2. Copy, writing the characters that are not allowed as "%xx". */
     if (*s != 0) {
         do {
             if (g_urlCharClass[*s] == 3) {

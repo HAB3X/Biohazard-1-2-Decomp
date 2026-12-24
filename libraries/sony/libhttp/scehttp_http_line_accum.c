@@ -16,10 +16,12 @@
 
 extern const char http_crlf[3];
 
-/* Appends data to the line in *pbuf up to the first "\r\n" or bare "\n",
-   and stores in *consumed the bytes of data used. Returns 3 if the line is
-   not complete, 1 for a non-empty line, 2 for an empty one, -1 if out of
-   memory. cont: the previous block ended with '\r'.
+/* Takes one line out of received data and adds it to the line being built. A line ends at a carriage return and line
+   feed together, or at a line feed alone. In: `pbuf`, the line so far (0 to start one); `len`, its length; `data`,
+   `datalen`, the received data; `consumed`, where to put how much data was used; `cont`, set when the last data ended
+   on a carriage return.
+   Out: 1 for a complete line; 2 for a complete, empty line; 3 when the data ran out before the line's end (call again
+   with more); -1 when memory ran out.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttp.c http_line_accum
@@ -30,12 +32,14 @@ int getline(char **pbuf, int len, const char *data, int datalen, int *consumed, 
     int n;
     int start = len;
 
+    /* The line's end was split across two receives: this data starts with the line feed. */
     if (*pbuf != 0 && cont != 0 && data[0] == http_crlf[1]) {
         *consumed = 1;
         len--;
         goto grow;
     }
 
+    /* Look for the line's end in the data. */
     end = data + datalen;
     for (p = data; p < end; p++) {
         if (*p == http_crlf[0]) {
@@ -50,6 +54,7 @@ int getline(char **pbuf, int len, const char *data, int datalen, int *consumed, 
         len++;
     }
 
+    /* Not found: add all the data to the line and ask for more. */
     if (*pbuf != 0) {
         nb = xrealloc(*pbuf, len);
     } else {
@@ -63,6 +68,7 @@ int getline(char **pbuf, int len, const char *data, int datalen, int *consumed, 
     *consumed = datalen;
     return 3;
 
+/* Found: add the data up to the line's end, and finish the line with a 0. */
 grow:
     if (*pbuf != 0) {
         nb = xrealloc(*pbuf, len + 1);

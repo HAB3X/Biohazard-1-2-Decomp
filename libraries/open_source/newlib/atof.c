@@ -11,7 +11,7 @@
 
 extern int strtod(int, int);
 
-/* Reads a decimal number written as text (the C library's atof).
+/* Reads a decimal number written as text, such as "3.5" (the C library's atof).
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_5.c atof
@@ -21,7 +21,7 @@ int atof(int a0)  {
 
 extern long strtol(const char* s, char** end, int base);
 
-/* atoi: strtol(s, NULL, 10).
+/* Reads a whole number written as text in base ten, such as "42" (the C library's atoi).
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_5.c atoi

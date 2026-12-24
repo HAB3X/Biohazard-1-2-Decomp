@@ -6,21 +6,22 @@
    (Monster Hunter's symbols). */
 #include "http/scehttp_2.h"
 
-/* Resets a web connection's timer to zero. The timer measures how long a request has taken, for timeouts.
+/* Sets a web connection's timer to zero. The timer measures how long a request has taken, for time limits.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void lap_start(struct sceHTTPClient *conn) {
     conn->start_time = 0;
 }
 
-/* Gives a web connection's timer value.
+/* Gives a web connection's timer reading.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int laptime(struct sceHTTPClient *conn) {
     return conn->start_time;
 }
 
-/* An alarm ended the transfer, or it was aborted.
+/* Says whether the connection's last send or receive was ended early: by its time limit, or broken off on purpose.
+   Out: non-zero when it was.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int io_interrupted(struct sceHTTPClient *conn) {
@@ -34,14 +35,15 @@ int io_aborted(struct sceHTTPClient *conn) {
     return conn->sock_flags & 0x8;
 }
 
-/* Gives the server's reply held in a web connection (status, headers, body).
+/* Gives the server's reply held in a web connection: its status, headers and body.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 struct sceHTTPResponse *sceHTTPGetResponse(struct sceHTTPClient *conn) {
     return &conn->response;
 }
 
-/* Gives the web library's own error number for a connection's last request (timeout, no memory and so on).
+/* Gives the web library's own error number for a connection's last request: time limit passed, out of memory and so
+   on.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int sceHTTPGetClientError(struct sceHTTPClient *conn) {

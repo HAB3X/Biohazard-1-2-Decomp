@@ -23,23 +23,29 @@ extern int scePrintf(const char *, ...);
 
 extern char D_002234A8[];
 
-/* Sends command 6 with the card's geometry; returns the answer's result, or 0 when the geometry is not known.
+/* Tells the card driver the card's measurements (card command 6), so it lays the card out the same way the library
+   does. In: `i`, the card connection. Out: the driver's answer, or 0 when no card answers or the measurements are not
+   known.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BBE18.c _sceMcCoreWriteBack
 int _sceMcCoreWriteBack(int i) {
     LBBBB0 l;
+    /* Step 1. Nothing plugged in: give up. Measurements not read yet: print a message for developers and give up. */
     if (sceDbcGetConnection(D_0026DDC8[i].sock) == 3) return 0;
     if (D_0026DDC8[i].s.x8 == 0 || D_0026DDC8[i].s.xC == 0) {
         scePrintf(D_002234A8 /* "** PANIC!\n" */);
         return 0;
     }
+    /* Step 2. Fill in the request: page size, pages in an erase-block, page count, and the numbers of the last two
+       erase-blocks. */
     D_0026DE00.x8 = D_0026DDC8[i].s.x8;
     D_0026DE00.xC = D_0026DDC8[i].s.xC;
     D_0026DE00.x10 = D_0026DDC8[i].s.x10;
     D_0026DE00.x14 = D_0026DDC8[i].s.x10 / D_0026DDC8[i].s.xC - 1;
     D_0026DE00.x18 = D_0026DDC8[i].s.x10 / D_0026DDC8[i].s.xC - 2;
     D_0026DE00.x24 = D_0026DDC8[i].s.x14;
+    /* Step 3. Send it, trying until it is taken, and wait for the answer. */
     l.a = 0x2080;
     memset(D_0026FE80, 0, 0x100);
     D_002122A4 = 6;

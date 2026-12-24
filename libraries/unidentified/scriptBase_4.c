@@ -14,7 +14,7 @@ extern char D_00554F28[];
 
 int cScriptBase_getClass(int a0);
 
-/* An empty marker left where two of the donor's source files were joined into this one. It compiles to nothing.
+/* An empty marker left where two source files were joined into this one. It compiles to nothing.
    Games: Both games.
    Versions: Japanese. */
 static inline void merge_flush_func_003D7590(void) {}
@@ -28,7 +28,7 @@ extern PtrVec* D_00554F30;
 
 int cScriptBase_getEnum(int id);
 
-/* An empty marker left where two of the donor's source files were joined into this one. It compiles to nothing.
+/* An empty marker left where two source files were joined into this one. It compiles to nothing.
    Games: Both games.
    Versions: Japanese. */
 static inline void merge_flush_func_003D75C0(void) {}
@@ -46,7 +46,7 @@ void* memcpy(void* d, const void* s, int n);
 void* SD_Alloc(int n);
 extern "C" char* cScriptBase_myStrdup(char* s);
 
-/* An empty marker left where two of the donor's source files were joined into this one. It compiles to nothing.
+/* An empty marker left where two source files were joined into this one. It compiles to nothing.
    Games: Both games.
    Versions: Japanese. */
 static inline void merge_flush_func_003D75E0(void) {}
@@ -72,8 +72,8 @@ extern int D_00554F20;
 }
 int* At(V76D0* v, unsigned int i);
 
-/* Gets memory from the script library's memory manager, noting the source line that asked. A helper that exists to
-   reproduce the original's inlined code.
+/* Gets memory from the script library's memory manager, noting the source line that asked. A small helper that exists
+   to reproduce code the original compiler had folded in.
    Games: Both games.
    Versions: Japanese. */
 static inline void* SD_Alloc_003D76D0(int n, int line) {
@@ -82,7 +82,7 @@ static inline void* SD_Alloc_003D76D0(int n, int line) {
 }
 extern "C" void cScriptBase_addGameFunc(char* name, int a, int x4, int n, int* src, signed char f);
 #undef std_vector_FuncDefPtr_push_back /* merge_units */
-/* An empty marker left where two of the donor's source files were joined into this one. It compiles to nothing.
+/* An empty marker left where two source files were joined into this one. It compiles to nothing.
    Games: Both games.
    Versions: Japanese. */
 static inline void merge_flush_func_003D76D0(void) {}
@@ -94,7 +94,7 @@ extern int std_vector_pod_int_insert(PtrVec* v, int* pos, int n, int value);
 
 int std_vector_FuncDefPtr_push_back(PtrVec* v, int value);
 
-/* An empty marker left where two of the donor's source files were joined into this one. It compiles to nothing.
+/* An empty marker left where two source files were joined into this one. It compiles to nothing.
    Games: Both games.
    Versions: Japanese. */
 static inline void merge_flush_func_003D7910(void) {}
@@ -103,14 +103,15 @@ static inline void merge_flush_func_003D7910(void) {}
 #pragma push /* merge_units */
 
 
-/* Variadic no-op (debug print stub).
+/* Does nothing: the script library's developers' print, emptied in the released game. It takes any number of values
+   and ignores them.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/Libs/SFOLib/Source/scriptBase_4.c cScriptBase_sm_printf
 void cScriptBase_sm_printf(int fmt, ...) {
 }
 
-/* An empty marker left where two of the donor's source files were joined into this one. It compiles to nothing.
+/* An empty marker left where two source files were joined into this one. It compiles to nothing.
    Games: Both games.
    Versions: Japanese. */
 static inline void merge_flush_func_003D7930(void) {}
@@ -154,8 +155,8 @@ void std_vector_deleter_EnumField_dtor(void* p, int f);
 }
 struct G_3D7960 { char c; G_3D7960() { cTimerDisable_ctor(this); } __declspec(weak) __declspec(ALLOC_GUARD_DTOR) ~G_3D7960() { cTimerDisable_dtor(this, -1); } };
 
-/* Destroys a list object if there is one. Innermost of three nested helpers that reproduce the original's inlined
-   code.
+/* Destroys a list object if there is one. The innermost of three nested helpers that reproduce code the original
+   compiler had folded in.
    Games: Both games.
    Versions: Japanese. */
 static inline void M3_3D7960(void* p) { if (p) std_vector_deleter_EnumField_dtor(p, 0); }
@@ -175,22 +176,22 @@ static inline void M1_3D7960(void* p) { if (p) M2_3D7960(p); }
    Versions: Japanese. */
 static inline void FreeP_3D7960(void* p, int line) { AllocGuard g; cMemMan_Deallocate(0, p, D_004BD3B0, line); }
 
-/* Cleans up one kind of script record: frees its buffer and destroys its list.
+/* Cleans up one kind of script record: frees its memory and destroys its list.
    Games: Both games.
    Versions: Japanese. */
 static inline void DtorA_3D7960(A_3D7960* a) { FreeP_3D7960(a->buf, 0x1D8); M1_3D7960(a->m4); }
 
-/* Cleans up another kind of script record: frees its buffer and, if it has one, its second block.
+/* Cleans up another kind of script record: frees its memory and, if it has one, its second block.
    Games: Both games.
    Versions: Japanese. */
 static inline void DtorC_3D7960(C_3D7960* c) { FreeP_3D7960(c->buf, 0x1F9); if (c->p14) FreeP_3D7960(c->p14, 0x1FC); }
 
-/* Cleans up and frees a record of the first kind.
+/* Cleans up and frees a script record of the first kind.
    Games: Both games.
    Versions: Japanese. */
 static inline void DelA_3D7960(A_3D7960* a) { AllocGuard g; if (a) DtorA_3D7960(a); cMemMan_Deallocate(0, a, D_004BD3B0, 0xF2); }
 
-/* Cleans up and frees a record of the second kind.
+/* Cleans up and frees a script record of the second kind.
    Games: Both games.
    Versions: Japanese. */
 static inline void DelC_3D7960(C_3D7960* c) { AllocGuard g; if (c) DtorC_3D7960(c); cMemMan_Deallocate(0, c, D_004BD3B0, 0xFE); }
@@ -205,7 +206,7 @@ static inline void DelB0_3D7960(void* b) { G_3D7960 g; FuncDef_dtor(b, -1); cMem
    Versions: Japanese. */
 static inline void DelD0_3D7960(void* d) { G_3D7960 g; ClassDef_dtor(d, -1); cMemMan_Deallocate(0, d, D_004BD3B0, 0x104); }
 
-/* Passes a function definition on to DelB0_3D7960 (a nesting level the original's inlining had).
+/* Passes a function definition on to DelB0_3D7960 (a level of nesting the original's folded-in code had).
    Games: Both games.
    Versions: Japanese. */
 static inline void DelB1_3D7960(void* b) { DelB0_3D7960(b); }
@@ -220,7 +221,7 @@ static inline void DelB2_3D7960(void* b) { DelB1_3D7960(b); }
    Versions: Japanese. */
 static inline void DelB_3D7960(void* b) { DelB2_3D7960(b); }
 
-/* Passes a class definition on to DelD0_3D7960 (a nesting level the original's inlining had).
+/* Passes a class definition on to DelD0_3D7960 (a level of nesting the original's folded-in code had).
    Games: Both games.
    Versions: Japanese. */
 static inline void DelD1_3D7960(void* d) { DelD0_3D7960(d); }
@@ -238,7 +239,7 @@ extern "C" void cScriptBase_FreeScriptSyms(void);
 #undef D_00554F20 /* merge_units */
 #undef D_00554F28 /* merge_units */
 #undef D_00554F30 /* merge_units */
-/* An empty marker left where two of the donor's source files were joined into this one. It compiles to nothing.
+/* An empty marker left where two source files were joined into this one. It compiles to nothing.
    Games: Both games.
    Versions: Japanese. */
 static inline void merge_flush_func_003D7960(void) {}
@@ -275,7 +276,7 @@ void cScriptBase_SetGameSymsAdded(void);
 #undef D_00554F20 /* merge_units */
 #undef D_00554F28 /* merge_units */
 #undef D_00554F30 /* merge_units */
-/* An empty marker left where two of the donor's source files were joined into this one. It compiles to nothing.
+/* An empty marker left where two source files were joined into this one. It compiles to nothing.
    Games: Both games.
    Versions: Japanese. */
 static inline void merge_flush_func_003D7E30(void) {}
@@ -385,7 +386,7 @@ extern char * D_00554F30;
 }
 extern "C" void cScriptBase_checkInitTypes(void);
 
-/* An empty marker left where two of the donor's source files were joined into this one. It compiles to nothing.
+/* An empty marker left where two source files were joined into this one. It compiles to nothing.
    Games: Both games.
    Versions: Japanese. */
 static inline void merge_flush_func_003D7E90(void) {}
@@ -408,7 +409,7 @@ static inline void merge_flush_func_003D7E90(void) {}
 #pragma push /* merge_units */
 #pragma cplusplus on
 
-/* An empty marker left where two of the donor's source files were joined into this one. It compiles to nothing.
+/* An empty marker left where two source files were joined into this one. It compiles to nothing.
    Games: Both games.
    Versions: Japanese. */
 static inline void merge_flush_func_003D8160(void) {}
@@ -417,7 +418,7 @@ static inline void merge_flush_func_003D8160(void) {}
 #pragma push /* merge_units */
 #pragma cplusplus on
 
-/* An empty marker left where two of the donor's source files were joined into this one. It compiles to nothing.
+/* An empty marker left where two source files were joined into this one. It compiles to nothing.
    Games: Both games.
    Versions: Japanese. */
 static inline void merge_flush_func_003D8250(void) {}
@@ -434,7 +435,7 @@ int std_vector_FuncDefPtr_reserve(int a0, int a1);
 
 Rel* std_vector_FuncDefPtr_ctor(Rel* r);
 
-/* An empty marker left where two of the donor's source files were joined into this one. It compiles to nothing.
+/* An empty marker left where two source files were joined into this one. It compiles to nothing.
    Games: Both games.
    Versions: Japanese. */
 static inline void merge_flush_func_003D8340(void) {}
@@ -443,7 +444,7 @@ static inline void merge_flush_func_003D8340(void) {}
 #pragma push /* merge_units */
 #pragma cplusplus on
 
-/* An empty marker left where two of the donor's source files were joined into this one. It compiles to nothing.
+/* An empty marker left where two source files were joined into this one. It compiles to nothing.
    Games: Both games.
    Versions: Japanese. */
 static inline void merge_flush_func_003D83A0(void) {}
@@ -458,7 +459,7 @@ int std_vector_ClassDefPtr_reserve(int a0, int a1);
 
 Rel* std_vector_ClassDefPtr_ctor(Rel* r);
 
-/* An empty marker left where two of the donor's source files were joined into this one. It compiles to nothing.
+/* An empty marker left where two source files were joined into this one. It compiles to nothing.
    Games: Both games.
    Versions: Japanese. */
 static inline void merge_flush_func_003D8490(void) {}
@@ -498,7 +499,7 @@ int cScriptBase_registerFunc_int_intPintPint_intP_charP_etc(int id, int a1, int 
 #undef D_00554F28 /* merge_units */
 #undef cMemMan_Allocate /* merge_units */
 #undef cScriptBase_addGameFunc /* merge_units */
-/* An empty marker left where two of the donor's source files were joined into this one. It compiles to nothing.
+/* An empty marker left where two source files were joined into this one. It compiles to nothing.
    Games: Both games.
    Versions: Japanese. */
 static inline void merge_flush_func_003D84F0(void) {}
@@ -508,7 +509,7 @@ static inline void merge_flush_func_003D84F0(void) {}
 
 int std_vector_MemberFuncPtr_push_back(PtrVec* v, int value);
 
-/* An empty marker left where two of the donor's source files were joined into this one. It compiles to nothing.
+/* An empty marker left where two source files were joined into this one. It compiles to nothing.
    Games: Both games.
    Versions: Japanese. */
 static inline void merge_flush_func_003D8720(void) {}
@@ -532,7 +533,7 @@ extern char D_004BD3C8[];
 
 int cScriptBase_registerFunc_intPintPint_intP_charP_int_etc(int a0, int a1, const char* name, int count, ...);
 
-/* An empty marker left where two of the donor's source files were joined into this one. It compiles to nothing.
+/* An empty marker left where two source files were joined into this one. It compiles to nothing.
    Games: Both games.
    Versions: Japanese. */
 static inline void merge_flush_func_003D8740(void) {}
@@ -562,7 +563,7 @@ void std_vector_FieldDefPtr_push_back(void*, Pt2_NEnt**);
 }
 extern "C" void cScriptBase_registerField(int type, char* name, int a, int b);
 
-/* An empty marker left where two of the donor's source files were joined into this one. It compiles to nothing.
+/* An empty marker left where two source files were joined into this one. It compiles to nothing.
    Games: Both games.
    Versions: Japanese. */
 static inline void merge_flush_func_003D88E0(void) {}

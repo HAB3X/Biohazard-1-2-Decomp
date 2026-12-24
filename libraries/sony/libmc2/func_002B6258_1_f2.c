@@ -21,11 +21,13 @@ extern int sceMc2MkdirAsync(int a, int b, int c, int d);
 extern int func_00181710(int a, int b, int c, int d);
 extern int sceMc2GetDirAsync(int a, int b, int c, int d);
 
-/* Runs sceMc2GetInfoAsync and waits for its result.
+/* Asks a memory card about itself (is one in, its kind, formatted or not, free room) and waits for the answer. Out: 0,
+   or an error code.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int sceMc2GetInfo(int a, int b, int c, int d)  {
+    /* Start the job; if it started, wait for its result. */
     int r = sceMc2GetInfoAsync(a, b, c, d);
     if (r != 0)
         return r;
@@ -33,11 +35,12 @@ int sceMc2GetInfo(int a, int b, int c, int d)  {
     return r;
 }
 
-/* sceMc2Format: runs sceMc2FormatAsync and waits for its result.
+/* Formats a memory card and waits until it is done. File 2's copy of sceMc2Format. Out: 0, or an error code.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int func_00181E68(int a, int b, int c, int d)  {
+    /* Start the job; if it started, wait for its result. */
     int r = sceMc2FormatAsync(a, b, c, d);
     if (r != 0)
         return r;
@@ -45,11 +48,13 @@ int func_00181E68(int a, int b, int c, int d)  {
     return r;
 }
 
-/* sceMc2Unformat: runs sceMc2UnformatAsync and waits for its result.
+/* Wipes a memory card's formatting and waits until it is done. File 2's copy of sceMc2Unformat. Out: 0, or an error
+   code.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int func_00181EA8(int a, int b, int c, int d)  {
+    /* Start the job; if it started, wait for its result. */
     int r = sceMc2UnformatAsync(a, b, c, d);
     if (r != 0)
         return r;
@@ -57,11 +62,12 @@ int func_00181EA8(int a, int b, int c, int d)  {
     return r;
 }
 
-/* Runs sceMc2ReadFileAsync and waits for its result.
+/* Reads data from a file on the memory card and waits until it is done. Out: 0, or an error code.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int sceMc2ReadFile(int a, int b, int c, int d)  {
+    /* Start the job; if it started, wait for its result. */
     int r = sceMc2ReadFileAsync(a, b, c, d);
     if (r != 0)
         return r;
@@ -69,11 +75,13 @@ int sceMc2ReadFile(int a, int b, int c, int d)  {
     return r;
 }
 
-/* sceMc2WriteFile: runs sceMc2WriteFileAsync and waits for its result.
+/* Writes data to a file on the memory card and waits until it is done. File 2's copy of sceMc2WriteFile. Out: 0, or an
+   error code.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int func_00181F28(int a, int b, int c, int d)  {
+    /* Start the job; if it started, wait for its result. */
     int r = sceMc2WriteFileAsync(a, b, c, d);
     if (r != 0)
         return r;
@@ -81,11 +89,13 @@ int func_00181F28(int a, int b, int c, int d)  {
     return r;
 }
 
-/* sceMc2CreateFile: runs sceMc2CreateFileAsync and waits for its result.
+/* Creates a file on the memory card and waits until it is done. File 2's copy of sceMc2CreateFile. Out: 0, or an error
+   code.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int func_00181F68(int a, int b, int c, int d)  {
+    /* Start the job; if it started, wait for its result. */
     int r = sceMc2CreateFileAsync(a, b, c, d);
     if (r != 0)
         return r;
@@ -93,11 +103,13 @@ int func_00181F68(int a, int b, int c, int d)  {
     return r;
 }
 
-/* sceMc2Delete: runs sceMc2DeleteAsync and waits for its result.
+/* Deletes a file from the memory card and waits until it is done. File 2's copy of sceMc2Delete. Out: 0, or an error
+   code.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int func_00181FA8(int a, int b, int c, int d)  {
+    /* Start the job; if it started, wait for its result. */
     int r = sceMc2DeleteAsync(a, b, c, d);
     if (r != 0)
         return r;
@@ -105,11 +117,13 @@ int func_00181FA8(int a, int b, int c, int d)  {
     return r;
 }
 
-/* sceMc2Rename: runs sceMc2RenameAsync and waits for its result.
+/* Renames a file on the memory card and waits until it is done. File 2's copy of sceMc2Rename. Out: 0, or an error
+   code.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int func_00181FE8(int a, int b, int c, int d)  {
+    /* Start the job; if it started, wait for its result. */
     int r = func_00181910(a, b, c, d);
     if (r != 0)
         return r;
@@ -117,11 +131,13 @@ int func_00181FE8(int a, int b, int c, int d)  {
     return r;
 }
 
-/* sceMc2Mkdir: runs sceMc2MkdirAsync and waits for its result.
+/* Makes a folder on the memory card and waits until it is done. File 2's copy of sceMc2Mkdir. Out: 0, or an error
+   code.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int func_00182028(int a, int b, int c, int d)  {
+    /* Start the job; if it started, wait for its result. */
     int r = sceMc2MkdirAsync(a, b, c, d);
     if (r != 0)
         return r;
@@ -129,11 +145,13 @@ int func_00182028(int a, int b, int c, int d)  {
     return r;
 }
 
-/* sceMc2Chdir: runs sceMc2ChdirAsync and waits for its result.
+/* Changes the folder that later card commands work in, and waits until it is done. File 2's copy of sceMc2Chdir. Out:
+   0, or an error code.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int func_00182068(int a, int b, int c, int d)  {
+    /* Start the job; if it started, wait for its result. */
     int r = func_00181710(a, b, c, d);
     if (r != 0)
         return r;
@@ -141,11 +159,12 @@ int func_00182068(int a, int b, int c, int d)  {
     return r;
 }
 
-/* Runs sceMc2GetDirAsync and waits for its result.
+/* Lists the files in a folder of the memory card and waits for the list. Out: 0, or an error code.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int sceMc2GetDir(int a, int b, int c, int d)  {
+    /* Start the job; if it started, wait for its result. */
     int r = sceMc2GetDirAsync(a, b, c, d);
     if (r != 0)
         return r;

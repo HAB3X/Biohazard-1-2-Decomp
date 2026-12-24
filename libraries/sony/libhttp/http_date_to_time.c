@@ -6,7 +6,9 @@ int asctime_date2time(const char *str, int len, long long *out);
 
 long long rfc_date2time(const char *str, int len, long long *out);
 
-/* Reads an HTTP date: asctime's form has a space after the three letters of the day.
+/* Turns a date from a web header into a count of seconds. Two ways of writing dates are accepted; they are told apart
+   by whether a space follows the three letters of the weekday. In: `str`, `len`, the text; `out`, where to put the
+   seconds. Out: 0, or -1 when the text is not a date.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpdate.c sceHTTPLibDateToTime

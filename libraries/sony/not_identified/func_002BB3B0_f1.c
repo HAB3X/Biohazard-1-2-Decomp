@@ -9,7 +9,9 @@ typedef struct { int a; int b; int c; } G;
 extern int D_0026D5C0[];
 extern int _sceMcCoreReadPage2(int, int *, int, int, int);
 
-/* Lists up to 32 blocks whose pages hold something other than all ones; returns 0 when a read fails.
+/* Looks over a card for erase-blocks that are not blank, from the second on, and lists up to 32 of them. A blank block
+   reads as all ones. Formatting uses the list as the card's bad blocks. In: `idx`, the card; `g`, its measurements;
+   `out`, where the list goes. Out: 1, or 0 when a read failed.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_00186F70.c func_00186F70
@@ -17,7 +19,10 @@ int func_00186F70(int idx, G *g, int *out) {
     int *buf = D_0026D5C0;
     int cnt = 0;
     int k;
+    /* How many erase-blocks the card has. */
     int n = g->c / g->b;
+    /* For each block: read its pages two at a time and look for any value other than all ones. A block with something
+       in it goes on the list. Stop at 32. */
     for (k = 1; k < n; k++) {
         int j;
         int found;

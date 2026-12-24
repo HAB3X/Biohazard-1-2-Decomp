@@ -7,7 +7,9 @@
 
 void *alloc_mem(void);
 
-/* Takes a block from the engine's memory; 0 when none is free.
+/* Takes a block from the typing engine's own memory. (The typing engine, by the company ACCESS, turns typed Japanese
+   kana into kanji words; the game uses it where the player types text, such as chat and names.) Out: the block, or 0
+   when none is free.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void *alloc_base_from_comp_pool(void) {
@@ -19,7 +21,8 @@ void *alloc_base_from_comp_pool(void) {
     return 0;
 }
 
-/* The same.
+/* Takes a block from the typing engine's own memory, exactly as alloc_base_from_comp_pool does. Out: the block, or 0
+   when none is free.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void *alloc_temp_suffix_path(void) {

@@ -6,7 +6,7 @@
    (Monster Hunter's symbols). */
 #include "http/scehttp_2.h"
 
-/* Sets a connection's secure (SSL) settings to the library's defaults. Out: 0.
+/* Sets a connection's secure (SSL) switches to the library's defaults. Out: 0.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int sceHTTPSSetDefaultOption(struct sceHTTPClient *conn) {
@@ -22,14 +22,15 @@ int sceHTTPSClearErrnum(struct sceHTTPClient *conn) {
     return 0;
 }
 
-/* Gives a connection's stored SSL error number.
+/* Gives a connection's stored SSL error number. The lobby reads it to tell the player why a secure page would not
+   load.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int sceHTTPGetSSLError(struct sceHTTPClient *conn) {
     return conn->ssl_errnum;
 }
 
-/* Does nothing. It is where a debugging trace was switched off in the released library.
+/* Does nothing. It is where a developers' trace was switched off in the released library.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void flowpoint_output(void) {

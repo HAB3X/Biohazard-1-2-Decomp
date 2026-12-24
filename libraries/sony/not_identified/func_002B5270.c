@@ -16,13 +16,15 @@ extern void func_002BC7E8(void);
 extern unsigned int strlen(const char *);
 extern void Libc_Strcpy__as_strcpy(char *, char *);
 
-/* Starts memory card job 14, which takes a file or folder name and one value, and returns at once. What the job does
-   is not known. Out: 0 when started, or an error code (the name must be under 128 characters).
+/* Starts the job of looking up one file's details on a memory card (job 14) and returns at once. In: `a`, the card
+   connection; `name`, the file; `c`, where the details go. Out: 0 when started; 0x8101005B for a name of 128
+   characters or more; other codes as func_002B50E0.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5270.c func_002B5270
 int func_002B5270(int a, char *name, int c) {
     char tmp[0x200];
+    /* The checks; then write the job down and wake the worker. */
     if (D_00211F90 == 0) return 0x81018001;
     if (!test_libmc2_handle_has_device_record()) return 0x81018002;
     if (D_0025BA00.op) return 0x81010010;

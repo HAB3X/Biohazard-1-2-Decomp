@@ -21,8 +21,9 @@ uInt D_005FAB70[19] = {
 };
 #define border D_005FAB70
 
-/* inflate_blocks_new: allocates the block state, its huft space and the
- * window (w bytes); c is the check function (adler32, or NULL for raw).
+/* Makes a block reader for unpacking zlib-compressed data: its record, room for its code tables, and its output
+   window. In: `z`, the stream (for its memory functions); `c`, the checksum function (0 for none); `w`, the window's
+   size in bytes. Out: the reader, or 0 when memory ran out (anything got is freed).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH2 0x00753C10
@@ -50,8 +51,13 @@ inflate_blocks_statef *inflate_blocks_new(z_streamp z, check_func c, uInt w) {
     return s;
 }
 
-/* inflate_blocks: decodes deflate blocks (stored, fixed, dynamic) into the
- * window; r is the result so far, returned through inflate_flush.
+/* Unpacks zlib-compressed data block by block. Each block starts with a 3-bit header saying whether it is the last and
+   which of three kinds it is: stored as it is, packed with the standard code tables, or packed with tables of its own
+   that come first.
+   The work can stop at any point, when input runs out or the output is full, and carry on at the next call; `mode`
+   remembers the place.
+   In: `s`, the reader; `z`, the stream; `r`, the result so far. Out: 0 to carry on, 1 when the last block is done, a
+   negative number on bad data or lack of memory.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH2 src/lobby/inflate.c inflate_blocks
@@ -71,6 +77,7 @@ int inflate_blocks(inflate_blocks_statef *s, z_streamp z, int r)
     /* process input based on current state */
     while (1) switch (s->mode)
     {
+    /* TYPE. Read the block's header and branch on its kind. An unknown kind is bad data. */
     case TYPE:
         NEEDBITS(3)
         t = (uInt)b & 7;
@@ -111,6 +118,7 @@ int inflate_blocks(inflate_blocks_statef *s, z_streamp z, int r)
             LEAVE
         }
         break;
+    /* LENS. A stored block: read its length, which is written twice (once inverted) as a check. */
     case LENS:
         NEEDBITS(32)
         if ((((~b) >> 16) & 0xffff) != (b & 0xffff))
@@ -124,6 +132,7 @@ int inflate_blocks(inflate_blocks_statef *s, z_streamp z, int r)
         b = k = 0; /* dump bits */
         s->mode = s->sub.left ? STORED : (s->last ? DRY : TYPE);
         break;
+    /* STORED. Copy the stored bytes straight to the output, as many as input and room allow. */
     case STORED:
         if (n == 0)
             LEAVE
@@ -138,6 +147,7 @@ int inflate_blocks(inflate_blocks_statef *s, z_streamp z, int r)
             break;
         s->mode = s->last ? DRY : TYPE;
         break;
+    /* TABLE. A block with its own tables: read how many codes of each sort it has, and get room for their lengths. */
     case TABLE:
         NEEDBITS(14)
         s->sub.trees.table = t = (uInt)b & 0x3fff;
@@ -157,6 +167,7 @@ int inflate_blocks(inflate_blocks_statef *s, z_streamp z, int r)
         DUMPBITS(14)
         s->sub.trees.index = 0;
         s->mode = BTREE;
+    /* BTREE. Read the short table that the main tables are themselves packed with, and build it. */
     case BTREE:
         while (s->sub.trees.index < 4 + (s->sub.trees.table >> 10))
         {
@@ -180,6 +191,8 @@ int inflate_blocks(inflate_blocks_statef *s, z_streamp z, int r)
         }
         s->sub.trees.index = 0;
         s->mode = DTREE;
+    /* DTREE. Read the lengths of the main codes with that short table. Three special codes say "repeat the last
+       length" or "a run of zeros". */
     case DTREE:
         while (t = s->sub.trees.table,
                s->sub.trees.index < 258 + (t & 0x1f) + ((t >> 5) & 0x1f))
@@ -223,6 +236,7 @@ int inflate_blocks(inflate_blocks_statef *s, z_streamp z, int r)
                 s->sub.trees.index = i;
             }
         }
+        /* Build the two main tables (bytes and lengths; distances) from the lengths, and make a code reader for them. */
         s->sub.trees.tb = Z_NULL;
         {
             uInt bl, bd;
@@ -254,6 +268,7 @@ int inflate_blocks(inflate_blocks_statef *s, z_streamp z, int r)
         }
         ZFREE(z, s->sub.trees.blens);
         s->mode = CODES;
+    /* CODES. Unpack the block's body. When it ends, go back for the next block, unless this was the last. */
     case CODES:
         UPDATE
         if ((r = inflate_codes(s, z, r)) != Z_STREAM_END)
@@ -267,11 +282,13 @@ int inflate_blocks(inflate_blocks_statef *s, z_streamp z, int r)
             break;
         }
         s->mode = DRY;
+    /* DRY. Push out what is left in the window. */
     case DRY:
         FLUSH
         if (s->read != s->write)
             LEAVE
         s->mode = DONE;
+    /* DONE, BAD and anything else: report the end, bad data, or a fault. */
     case DONE:
         r = Z_STREAM_END;
         LEAVE
@@ -284,7 +301,8 @@ int inflate_blocks(inflate_blocks_statef *s, z_streamp z, int r)
     }
 }
 
-/* inflate_blocks_free: frees the window, the huft space and the state.
+/* Frees a block reader of the zlib unpacker: what the current block holds, the output window, the room for code tables
+   and the record. Out: 0.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH2 0x00754C80
@@ -298,7 +316,9 @@ int inflate_blocks_free(inflate_blocks_statef *s, z_streamp z) {
 
 /* ---- infcodes.c ---- */
 
-/* inflate_codes_new: a codes state for the trees tl/td (bl/bd bits).
+/* Makes a code reader for one block of zlib-compressed data, set to the block's two code tables. In: `bl`, `bd`, how
+   many bits each table is looked up with; `tl`, `td`, the tables (bytes and lengths; distances); `z`, the stream. Out:
+   the reader, or 0 when memory ran out.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH2 0x00754CF0
@@ -317,7 +337,7 @@ inflate_codes_statef *inflate_codes_new(uInt bl, uInt bd, inflate_huft *tl, infl
     return c;
 }
 
-/* inflate_codes_free
+/* Frees a code reader of the zlib unpacker.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH2 0x007557F0
@@ -336,7 +356,9 @@ char D_005FACF0[] = "invalid distance code";
 char D_005FAD10[] = "invalid literal/length code";
 
 /* The fast path of zlib's unpacking, used while plenty of input and output room remain: the same decoding as
-   inflate_codes without the checks at every step.
+   inflate_codes, but without checking for room at every step and without being able to stop half way.
+   In: `bl`, `bd`, `tl`, `td`, the two code tables and their look-up widths; `s`, the block reader; `z`, the stream.
+   Out: 0 when input or room ran low (inflate_codes carries on); 1 at the end of the block; -3 on bad data.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH2 0x00755810
@@ -360,10 +382,12 @@ int inflate_fast(uInt bl, uInt bd, inflate_huft *tl, inflate_huft *td, inflate_b
     LOAD
 
     /* initialize masks */
+    /* The bit masks for looking codes up in the two tables. */
     ml = inflate_mask[bl];
     md = inflate_mask[bd];
 
     /* do until not enough input or output space for fast loop */
+    /* For each code, while at least 258 bytes of room and 10 bytes of input remain: a plain byte is put straight out. */
     do { /* assume called with m >= 258 && n >= 10 */
         /* get literal/length code */
         GRABBITS(20) /* max bits for literal/length code */
@@ -374,6 +398,9 @@ int inflate_fast(uInt bl, uInt bd, inflate_huft *tl, inflate_huft *td, inflate_b
             m--;
             continue;
         }
+        /* Otherwise it is a copy. Read the length and its extra bits, then the distance and its extra bits, and copy
+           that many bytes from that far back, wrapping round at the window's edge. A code that points to a further
+           table is followed there. The end-of-block code and bad codes return. */
         do {
             DUMPBITS(t->bits)
             if (e & 16)
@@ -490,7 +517,8 @@ int inflate_fast(uInt bl, uInt bd, inflate_huft *tl, inflate_huft *td, inflate_b
 
 /* ---- inflate.c ---- */
 
-/* inflateReset
+/* Puts a zlib unpacking session back to the start, keeping its memory, so another stream can be unpacked. In: `z`, the
+   stream. Out: 0, or -2 when there is no session.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH2 0x00755DD0
@@ -505,7 +533,7 @@ int inflateReset(z_streamp z) {
     return Z_OK;
 }
 
-/* inflateEnd
+/* Ends a zlib unpacking session and frees its memory. In: `z`, the stream. Out: 0, or -2 when there is no session.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH2 0x00755E40
@@ -521,19 +549,23 @@ int inflateEnd(z_streamp z) {
     return Z_OK;
 }
 
-/* Starts a zlib unpacking session: checks the library version, gets the working memory and sets the window size (how
-   far back copies may reach).
+/* Starts a zlib unpacking session. In: `z`, the stream record; `w`, the window size as a power of two, 8 to 15 (how
+   far back copies may reach; negative for data with no zlib header or checksum); `version`, `stream_size`, the
+   caller's idea of the library, checked first. Out: 0; -6 for a different library version; -2 for a bad window size or
+   no record; -4 when memory ran out.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH2 0x00755EC0 (the code of inflateInit2_)
 int inflateInit2_(z_streamp z, int w, const char *version, int stream_size)
 {
+    /* Step 1. The caller must have been built for this version of the library. */
     if (version == Z_NULL || version[0] != ZLIB_VERSION[0] ||
         stream_size != sizeof(z_stream)) {
         return Z_VERSION_ERROR;
     }
 
     /* initialize state */
+    /* Step 2. Fill in the default memory functions if the caller gave none, and get the session's record. */
     if (z == Z_NULL) {
         return Z_STREAM_ERROR;
     }
@@ -552,6 +584,7 @@ int inflateInit2_(z_streamp z, int w, const char *version, int stream_size)
     z->state->blocks = Z_NULL;
 
     /* handle undocumented nowrap option (no zlib header or check) */
+    /* Step 3. A negative window size selects bare data, with no header or checksum. */
     z->state->nowrap = 0;
     if (w < 0)
     {
@@ -560,6 +593,7 @@ int inflateInit2_(z_streamp z, int w, const char *version, int stream_size)
     }
 
     /* set window size */
+    /* Step 4. Check and keep the window size. */
     if (w < 8 || w > 15)
     {
         inflateEnd(z);
@@ -568,6 +602,7 @@ int inflateInit2_(z_streamp z, int w, const char *version, int stream_size)
     z->state->wbits = (uInt)w;
 
     /* create inflate_blocks state */
+    /* Step 5. Make the block reader with a window of that size, and reset the session. */
     if ((z->state->blocks =
          inflate_blocks_new(z, z->state->nowrap ? Z_NULL : adler32, (uInt)1 << w))
         == Z_NULL)
@@ -581,7 +616,8 @@ int inflateInit2_(z_streamp z, int w, const char *version, int stream_size)
     return Z_OK;
 }
 
-/* inflateInit_
+/* Starts a zlib unpacking session with the standard window size. In: `z`, the stream record; `version`, `stream_size`,
+   checked as in inflateInit2_. Out: as inflateInit2_.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH2 0x00756040
@@ -605,9 +641,12 @@ char D_005FAD80[] = "incorrect header check";
 char D_005FADA0[] = "need dictionary";
 char D_005FADB0[] = "incorrect data check";
 
-/* Unpacks zlib's compressed blocks one after another: reads each block's kind (stored as is, fixed codes or its own
-   codes), builds its code tables, and unpacks its body. It stops when input or output room runs out and carries on
-   at the next call.
+/* Unpacks as much zlib-compressed data as the input and output room allow. zlib's own name for it is inflate. A zlib
+   stream is a 2-byte header, the packed blocks, and a 4-byte checksum of the unpacked data; this walks through those
+   parts and can stop and carry on at any byte.
+   In: `z`, the stream, with its input and output areas; `f`, 4 when the caller will supply no more input. Out: 0 while
+   there is more to do; 1 when the stream is complete and its checksum is right; 2 when the data needs a preset
+   dictionary; -3 on bad data; -5 when no progress was possible; -2 for a missing stream.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: zlib-1.1.4 inflate.c
@@ -621,6 +660,7 @@ int inflate_blocks_statemachine(z_streamp z, int f) {
   r = Z_BUF_ERROR;
   while (1) switch (z->state->mode)
   {
+    /* METHOD. The first header byte: the method must be "deflate" and the window size no bigger than the session's. */
     case METHOD:
       NEEDBYTE
       if (((z->state->sub.method = NEXTBYTE) & 0xf) != Z_DEFLATED)
@@ -638,6 +678,8 @@ int inflate_blocks_statemachine(z_streamp z, int f) {
         break;
       }
       z->state->mode = FLAG;
+    /* FLAG. The second header byte: the two bytes together must divide by 31. One bit says a preset dictionary is
+       needed. */
     case FLAG:
       NEEDBYTE
       b = NEXTBYTE;
@@ -654,6 +696,8 @@ int inflate_blocks_statemachine(z_streamp z, int f) {
         break;
       }
       z->state->mode = DICT4;
+    /* DICT4 to DICT0. Read the dictionary's 4-byte checksum and ask the caller for the dictionary. This build has no
+       way to supply one, so carrying on is an error. */
     case DICT4:
       NEEDBYTE
       z->state->sub.check.need = (uLong)NEXTBYTE << 24;
@@ -677,6 +721,7 @@ int inflate_blocks_statemachine(z_streamp z, int f) {
       z->msg = (char *)D_005FADA0 /* "need dictionary" */;
       z->state->sub.marker = 0;       /* can try inflateSync */
       return Z_STREAM_ERROR;
+    /* BLOCKS. Unpack the blocks. When the last is done, take the checksum of what came out. */
     case BLOCKS:
       r = inflate_blocks(z->state->blocks, z, r);
       if (r == Z_DATA_ERROR)
@@ -697,6 +742,7 @@ int inflate_blocks_statemachine(z_streamp z, int f) {
         break;
       }
       z->state->mode = CHECK4;
+    /* CHECK4 to CHECK1. Read the stream's 4-byte checksum and compare it with the one worked out. */
     case CHECK4:
       NEEDBYTE
       z->state->sub.check.need = (uLong)NEXTBYTE << 24;
@@ -721,6 +767,7 @@ int inflate_blocks_statemachine(z_streamp z, int f) {
         break;
       }
       z->state->mode = I_DONE;
+    /* I_DONE, I_BAD and anything else: report the end, bad data, or a fault. */
     case I_DONE:
       return Z_STREAM_END;
     case I_BAD:
@@ -741,6 +788,18 @@ int inflate_blocks_statemachine(z_streamp z, int f) {
  * code set is incomplete, Z_DATA_ERROR if invalid.
  * match: static and above its callers, as in zlib: inflate_trees_dynamic sets its second call up by that.
  * File 1 JP/US + File 2 only.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
+/* Builds the look-up tables the zlib unpacker reads codes with. Packed data uses short codes for common values and
+   long codes for rare ones (a "Huffman" code); the stream gives only each value's code length, and this works out the
+   codes and lays them out so that a code is found by using its bits as a table position. Long codes go through a first
+   table to a second.
+   In: `b`, `n`, the code length of each value; `s`, how many values are plain (the rest are looked up in `d` and `e`
+   for a base and extra bits); `t`, where to put the first table; `m`, the widest table wanted, replaced by the width
+   used; `hp`, `hn`, the table memory and how much is used; `v`, working room. Out: 0; -3 when the lengths cannot form
+   a code or the memory is too small; -5 when the code is incomplete.
+   Step map: 1 count the values of each length; 2 shortest and longest; 3 check the lengths can form a code; 4 sort the
+   values by length; 5 make each code and fill the table entries.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH2 src/lobby/inflate.c huft_build (mh2-decomp, CC0); zlib 1.1.4 inftrees.c
@@ -768,6 +827,7 @@ local int huft_build(uIntf *b, uInt n, uInt s, const uIntf *d, const uIntf *e,
     uInt z;                 /* number of entries in current table */
 
     /* Generate counts for each bit length */
+    /* Step 1. Count how many values have each code length. All zero: there is no code at all. */
     p = c;
 #define C0 *p++ = 0;
 #define C2 C0 C0 C0 C0
@@ -788,6 +848,7 @@ local int huft_build(uIntf *b, uInt n, uInt s, const uIntf *d, const uIntf *e,
     }
 
     /* Find minimum and maximum length, bound *m by those */
+    /* Step 2. Find the shortest and longest code, and keep the table width between them. */
     l = *m;
     for (j = 1; j <= BMAX; j++)
         if (c[j])
@@ -804,6 +865,7 @@ local int huft_build(uIntf *b, uInt n, uInt s, const uIntf *d, const uIntf *e,
     *m = l;
 
     /* Adjust last length count to fill out codes, if needed */
+    /* Step 3. Each extra bit doubles the codes available; using more than there are is an error. */
     for (y = 1 << j; j < i; j++, y <<= 1)
         if ((y -= c[j]) < 0)
             return Z_DATA_ERROR;
@@ -812,6 +874,7 @@ local int huft_build(uIntf *b, uInt n, uInt s, const uIntf *d, const uIntf *e,
     c[i] += y;
 
     /* Generate starting offsets into the value table for each length */
+    /* Step 4. Work out where each length's values start, then list the values in order of code length. */
     x[1] = j = 0;
     p = c + 1;  xp = x + 2;
     while (--i) { /* note that i == g from above */
@@ -827,6 +890,9 @@ local int huft_build(uIntf *b, uInt n, uInt s, const uIntf *d, const uIntf *e,
     n = x[g]; /* set n to length of v */
 
     /* Generate the Huffman codes and for each, make the table entries */
+    /* Step 5. Hand out the codes in order, shortest first. For each: start a new sub-table when the code is longer
+       than the tables so far cover; fill every position that begins with this code; step to the next code; and drop
+       back to an earlier table when a sub-table is finished. */
     x[0] = i = 0;                  /* first Huffman code is zero */
     p = v;                         /* grab values in bit order */
     h = -1;                        /* no tables yet--level -1 */
@@ -922,6 +988,7 @@ local int huft_build(uIntf *b, uInt n, uInt s, const uIntf *d, const uIntf *e,
     }
 
     /* Return Z_BUF_ERROR if we were given an incomplete table */
+    /* A code with gaps is reported, unless it has just one length. */
     return y != 0 && g != 1 ? Z_BUF_ERROR : Z_OK;
 }
 
@@ -930,8 +997,9 @@ local int huft_build(uIntf *b, uInt n, uInt s, const uIntf *d, const uIntf *e,
 char D_005FB010[] = "oversubscribed dynamic bit lengths tree";
 char D_005FB040[] = "incomplete dynamic bit lengths tree";
 
-/* Builds the small decoding table for the code lengths at the start of a block with its own codes. Out: 0, or an
-   error when the lengths do not form a valid code.
+/* Builds the small look-up table for the code lengths at the start of a block that brings its own codes. In: `c`, the
+   19 lengths; `bb`, the width wanted, replaced by the width used; `tb`, where to put the table; `hp`, table memory;
+   `z`, the stream. Out: 0; -3 with a message when the lengths cannot form a code; -4 when memory ran out.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH2 0x00756C90
@@ -987,6 +1055,13 @@ char D_005FB100[] = "empty distance tree with lengths";
  * dynamic block.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
+/* Builds the two main look-up tables of a block that brings its own codes: one for plain bytes and copy lengths, one
+   for copy distances. In: `nl`, `nd`, how many codes of each sort; `c`, their lengths; `bl`, `bd`, the widths wanted,
+   replaced by the widths used; `tl`, `td`, where to put the tables; `hp`, table memory; `z`, the stream. Out: 0; -3
+   with a message when a set of lengths cannot form a code; -4 when memory ran out.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
+// src: MH2 0x00756DA0 (zlib inftrees.c)
 int inflate_trees_dynamic(uInt nl, uInt nd, uIntf *c, uIntf *bl, uIntf *bd, inflate_huft **tl,
                   inflate_huft **td, inflate_huft *hp, z_streamp z)
 {

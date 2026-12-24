@@ -15,9 +15,13 @@
 #define Assert(c, m)
 #endif
 
-/* Unpacks the main body of a block of zlib-compressed data: reads each code and either outputs one byte or copies a
-   run of bytes from earlier in the output. It can stop when input runs out and carry on later. The lobby uses zlib
-   to unpack data sent by the server.
+/* Unpacks the main body of a block of zlib-compressed data. The body is a run of codes; each one is either a single
+   byte to put out, or "copy this many bytes from this far back in what has already been put out". Repeats are what the
+   squeezing takes out, and this puts them back.
+   The work can stop at any point, when input runs out or the output is full, and carry on from the same place at the
+   next call; `mode` remembers the place.
+   In: `s`, the block reader; `z`, the stream; `r`, the result so far. Out: 0 to carry on, 1 at the end of the block, a
+   negative number on bad data.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: zlib-1.1.4 infcodes.c
@@ -40,6 +44,8 @@ int inflate_codes(inflate_blocks_statef *s, z_streamp z, int r) {
   /* process input and output based on current state */
   while (1) switch (c->mode)
   {             /* waiting for "i:"=input, "o:"=output, "x:"=nothing */
+    /* START. With plenty of input and output room, hand over to the fast routine. Otherwise get ready to read one
+       code. */
     case START:         /* x: set up for LEN */
 #ifndef SLOW
       if (m >= 258 && n >= 10)
@@ -57,6 +63,8 @@ int inflate_codes(inflate_blocks_statef *s, z_streamp z, int r) {
       c->sub.code.need = c->lbits;
       c->sub.code.tree = c->ltree;
       c->mode = LEN;
+    /* LEN. Read a code from the first table. It is a plain byte, a copy length, a pointer to a further table, or the
+       end-of-block mark. */
     case LEN:           /* i: get length/literal/eob next */
       j = c->sub.code.need;
       NEEDBITS(j)
@@ -96,6 +104,7 @@ int inflate_codes(inflate_blocks_statef *s, z_streamp z, int r) {
       r = Z_DATA_ERROR;
       LEAVE
     case LENEXT:        /* i: getting length extra (have base) */
+      /* LENEXT. Some lengths carry extra bits: add them. Next comes the distance. */
       j = c->sub.copy.get;
       NEEDBITS(j)
       c->len += (uInt)b & inflate_mask[j];
@@ -104,6 +113,7 @@ int inflate_codes(inflate_blocks_statef *s, z_streamp z, int r) {
       c->sub.code.tree = c->dtree;
       Tracevv((stderr, "inflate:         length %u\n", c->len));
       c->mode = DIST;
+    /* DIST. Read a code from the second table: how far back the copy starts. */
     case DIST:          /* i: get distance next */
       j = c->sub.code.need;
       NEEDBITS(j)
@@ -128,12 +138,15 @@ int inflate_codes(inflate_blocks_statef *s, z_streamp z, int r) {
       r = Z_DATA_ERROR;
       LEAVE
     case DISTEXT:       /* i: getting distance extra */
+      /* DISTEXT. Some distances carry extra bits: add them. */
       j = c->sub.copy.get;
       NEEDBITS(j)
       c->sub.copy.dist += (uInt)b & inflate_mask[j];
       DUMPBITS(j)
       Tracevv((stderr, "inflate:         distance %u\n", c->sub.copy.dist));
       c->mode = COPY;
+    /* COPY. Copy the bytes from that far back in the output window to its end, wrapping round when the window's edge
+       is reached. */
     case COPY:          /* o: copying bytes in window, waiting for space */
       f = q - c->sub.copy.dist;
       while (f < s->window)             /* modulo window size-"while" instead */
@@ -148,11 +161,13 @@ int inflate_codes(inflate_blocks_statef *s, z_streamp z, int r) {
       }
       c->mode = START;
       break;
+    /* LIT. Put out the one plain byte. */
     case LIT:           /* o: got literal, waiting for output space */
       NEEDOUT
       OUTBYTE(c->sub.lit)
       c->mode = START;
       break;
+    /* WASH. End of block: give back a whole byte that was read but not used, and push out what is in the window. */
     case WASH:          /* o: got eob, possibly more output */
       if (k > 7)        /* return unused byte, if any */
       {
@@ -165,6 +180,7 @@ int inflate_codes(inflate_blocks_statef *s, z_streamp z, int r) {
       if (s->read != s->write)
         LEAVE
       c->mode = END;
+    /* END, BADCODE and anything else: report the end, bad data, or a fault. */
     case END:
       r = Z_STREAM_END;
       LEAVE

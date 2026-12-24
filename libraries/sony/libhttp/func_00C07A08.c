@@ -12,7 +12,7 @@ extern s32 sceHTTPLibStrcasesub(s32, s32);
 extern char D_0071A338[];
 
 /* Says whether a web address is a full one (starting with "http:") and not one relative to the current page. In:
-   `uri`, the address text. Out: 1 when full, 0 when not or when there is none.
+   `uri`, the address text. Out: 1 when full; 0 when not, or when none was given.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00C07A08.c func_00C07A08

@@ -46,8 +46,9 @@ extern char D_0071A9A0[];
 
 extern char D_0071A9C8[];
 
-/* Starts the SSL library for secure connections: gives it the memory functions to use, loads its error messages and
-   picks the protocol version. In: `mode`, which version of SSL or TLS to speak. Out: 0, or the SSL library's error.
+/* Starts the SSL library for secure connections: gives it the memory functions to use, loads its error messages, and
+   picks the protocol version. In: `mode`, 0 for "any version the server accepts", 1 for SSL 2, 2 for SSL 3, 3 for TLS
+   1. Out: 0, or a negative number on failure or an unknown mode.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttps.c https_ssl_setup
@@ -56,16 +57,19 @@ extern char D_0071A9C8[];
 int https_init_common(int mode) {
     int ret;
 
+    /* Step 1. The memory functions: the game's if it supplied them, otherwise the library's own. */
     g_https_alloc = sceHTTPLibMallocFunction ? sceHTTPLibMallocFunction : xmalloc;
     g_https_realloc = sceHTTPLibReallocFunction ? sceHTTPLibReallocFunction : xrealloc;
     g_https_free = sceHTTPLibFreeFunction ? sceHTTPLibFreeFunction : xfree;
     R_set_mem_functions((R_MallocFunc)g_https_alloc, (R_ReallocFunc)g_https_realloc, g_https_free);
+    /* Step 2. Start the SSL library. */
     SSL_load_error_strings();
     ret = SSL_library_init();
     if (ret < 0) {
         scePrintf(D_0071A9A0 /* "SSL_library_init() failed. err = 0x%x\n" */, ERR_get_error());
         return ret;
     }
+    /* Step 3. Pick the protocol version. */
     switch (mode) {
     case 0:
         g_https_method = SSLv23_client_method();
@@ -98,8 +102,10 @@ extern char D_0071B008[];
 
 extern char D_0071B028[];
 
-/* Writes a certificate's date out in full. Certificates store dates either with a two-digit year or with four; a
-   two-digit year of 50 or more is taken as 19xx and one below as 20xx. Out: 0, or -1 for a date of the wrong length.
+/* Writes a certificate's date out in full, as fourteen digits: year, month, day, hour, minute, second. Certificates
+   store dates with a two-digit year or with four. A two-digit year of 50 or more is read as 19xx, and under 50 as
+   20xx. In: `out`, where to write; `type`, 23 for the two-digit form; `data`, `len`, the stored date. Out: 0, or -1
+   when the stored date has the wrong length.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttps.c https_asn1_time_to_str
@@ -142,9 +148,12 @@ extern char D_0071B078[];
 extern char D_0071B080[];
 extern char D_0071B088[];
 
-/* Checks the validity dates of the received certificates against the clock (flags 0x10 not-before, 0x08 not-after;
-   0x20 takes the dates of the matching loaded CA instead). Returns 0, 10 when out of date (*err -2005 not yet
-   valid, -2004 expired), or -1 (*err -2003).
+/* Checks that the certificates a server presented are in date, against the console's clock. A player whose console
+   clock is badly wrong can fail here.
+   In: `certs`, `ncert`, the certificates; `flags`, which checks to make (bit 0x10: not before its start date; bit
+   0x08: not after its end date; bit 0x20: use the library's own copy of a certificate when it holds one of the same
+   name); `err`, where to put the error number. Out: 0 when all are in date; 10 when one is not (`err` -2005 for not
+   yet valid, -2004 for expired); -1 when the clock or a date could not be read (`err` -2003).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttps.c https_check_expiration, with the PS2 clock in place of time()
@@ -162,11 +171,13 @@ int verify_cert_expiration(X509 **certs, int ncert, int flags, int *err) {
     int local = 0;
     int ret;
 
+    /* Step 1. Neither date check is asked for: accept. */
     if (!(flags & 0x18)) {
 
         return 0;
 
     }
+    /* Step 2. Read the console's clock and turn it to world time (GMT). */
     if (sceCdReadClock(&clock) == 0) {
         ret = -1;
         *err = -2003;
@@ -178,6 +189,8 @@ int verify_cert_expiration(X509 **certs, int ncert, int flags, int *err) {
         goto out;
     }
     sceScfGetGMTfromRTC(&clock);
+    /* Step 3. Write the time as fourteen digits, the same form as the certificates' dates, so the two can be compared
+       as text. */
     now[0] = '2';
     now[1] = '0';
     now[2] = '0' + (bcd_to_int(&clock.year) + 2000) % 100 / 10;
@@ -196,6 +209,7 @@ int verify_cert_expiration(X509 **certs, int ncert, int flags, int *err) {
     for (i = 0; i < 14; i++) {
     }
 
+    /* Step 4. For each certificate: see whether the library holds its own copy. */
     for (i = 0; i < ncert; i++) {
         if (flags & 0x20) {
             j = 0;
@@ -209,6 +223,7 @@ int verify_cert_expiration(X509 **certs, int ncert, int flags, int *err) {
                 local = 1;
             }
         }
+        /* The start date, from the library's copy or the server's. Now must not be earlier. */
         if (flags & 0x10) {
             if (local > 0) {
                 at = X509_get_notBefore(x509_list[j]);
@@ -237,6 +252,7 @@ int verify_cert_expiration(X509 **certs, int ncert, int flags, int *err) {
                 goto out;
             }
         }
+        /* The end date, in the same way. Now must not be later. */
         if (flags & 0x08) {
             if (local > 0) {
                 at = X509_get_notAfter(x509_list[j]);
@@ -271,7 +287,7 @@ out:
     return ret;
 }
 
-/* Does nothing useful: two empty loops left where debug output was removed.
+/* Does nothing useful: two empty loops left where developers' output was taken out.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttps.c https_busy_wait
@@ -312,8 +328,8 @@ extern char D_0071B270[];
 
 extern char D_0071B290[];
 
-/* Prints a certificate's details (version, valid dates, key size, serial number, who issued it and to whom) to the
-   debug console. The player never sees it.
+/* Prints a certificate's details for developers: version, the dates it is valid between, key size, serial number, who
+   issued it and to whom. A player never sees it. In: `x`, the certificate.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttps.c https_dump_cert
@@ -351,7 +367,8 @@ extern char D_0071B2C8[];
 
 extern char D_0071B2D0[];
 
-/* Prints a certificate's owner or issuer name to the debug console, as one line and then part by part.
+/* Prints the name in a certificate (its owner's or its issuer's) for developers: first on one line, then part by part
+   (country, organisation and so on). In: `name`.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttps.c https_dump_name

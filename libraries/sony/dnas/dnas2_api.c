@@ -64,7 +64,9 @@ u16 func_006C7B48(s32 arg0);
         return ret;                                      \
     }
 
-/* Asks the request thread for an install.
+/* Asks the disc check's worker to start an "install" check and returns at once. sceDNAS2GetStatus reports how it goes.
+   Out: 0 when the request was taken. -8 when the library is not started. -3 when the worker is busy. A network check
+   may refuse it with another negative number.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 sceDNAS2AuthInstall(void) {
@@ -72,6 +74,7 @@ s32 sceDNAS2AuthInstall(void) {
     DnasStatus *status = &work->unk10700;
     s32 ret;
 
+    /* Step 1. The library must be started, the network up, and the worker idle. */
     if (D_0074412C == 0) {
         return -8;
     }
@@ -79,10 +82,12 @@ s32 sceDNAS2AuthInstall(void) {
     if (_sce_dnas2_symbol20() == 0) {
         return -3;
     }
+    /* Step 2. Note which kind of check this is. */
     work->unk10688_11 = 2;
     work->unk10688_8 = 0;
     DNAS_SET_NET_MODE();
     work->unk106E0 = 1;
+    /* Step 3. Set the status the game reads to "started", and wake the worker. */
     WaitSema(_sce_dnas2_symbol110.unk106C8);
     status->unk0 = 3;
     status->unk8 = 1;
@@ -91,7 +96,9 @@ s32 sceDNAS2AuthInstall(void) {
     return 0;
 }
 
-/* Asks for the download of the data the word at arg0 names (at most 0xFFFF).
+/* Asks the disc check's worker to start a check that also downloads a small piece of data from Sony's server, and
+   returns at once. In: `arg0`, a record whose first number is the data's size, at most 65,535. Out: 0 when taken. -8
+   library not started. -3 worker busy. -4 size too big.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 sceDNAS2AuthDataDownload(u32 *arg0) {
@@ -99,6 +106,7 @@ s32 sceDNAS2AuthDataDownload(u32 *arg0) {
     DnasStatus *status = &work->unk10700;
     s32 ret;
 
+    /* Step 1. The library must be started, the network up, the worker idle and the size in range. */
     if (D_0074412C == 0) {
         return -8;
     }
@@ -109,11 +117,13 @@ s32 sceDNAS2AuthDataDownload(u32 *arg0) {
     if (*arg0 > 0xFFFF) {
         return -4;
     }
+    /* Step 2. Note which kind of check this is and where the data goes. */
     work->unk10688_11 = 4;
     work->unk10690 = arg0;
     work->unk10688_8 = 2;
     DNAS_SET_NET_MODE();
     work->unk106E0 = 1;
+    /* Step 3. Set the status to "started", and wake the worker. */
     WaitSema(_sce_dnas2_symbol110.unk106C8);
     status->unk0 = 4;
     status->unk8 = 1;
@@ -123,7 +133,9 @@ s32 sceDNAS2AuthDataDownload(u32 *arg0) {
     return 0;
 }
 
-/* The same, also taken while the thread waits in the middle of a request.
+/* As sceDNAS2AuthDataDownload, but it can also be called while the worker is paused in the middle of a check, to hand
+   it the next piece. In: `arg0`, the data record; `arg1`, whether this is the last piece. Out: 0 when taken. -8
+   library not started. -3 worker neither idle nor paused. -4 size too big.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 sceDNAS2AuthDataDownload2(u32 *arg0, s32 arg1) {
@@ -135,6 +147,7 @@ s32 sceDNAS2AuthDataDownload2(u32 *arg0, s32 arg1) {
         return -8;
     }
     DNAS_CHECK_NET();
+    /* The worker is idle: start a new check. */
     if (_sce_dnas2_symbol20() > 0) {
         if (*arg0 > 0xFFFF) {
             return -4;
@@ -150,6 +163,7 @@ s32 sceDNAS2AuthDataDownload2(u32 *arg0, s32 arg1) {
         SignalSema(_sce_dnas2_symbol110.unk106C8);
         _sce_dnas2_symbol22();
         _sce_dnas2_symbol12();
+    /* The worker is paused in a check: give it this piece and let it carry on. */
     } else if (_sce_dnas2_symbol19() > 0) {
         if (*arg0 > 0xFFFF) {
             return -4;
@@ -168,7 +182,8 @@ s32 sceDNAS2AuthDataDownload2(u32 *arg0, s32 arg1) {
     return 0;
 }
 
-/* Asks for request 9 on `arg0`.
+/* Asks the disc check's worker to start its request of kind 9 with one value, and returns at once. What kind 9 checks
+   is not shown here. In: `arg0`, the value. Out: 0 when taken. -8 library not started. -3 worker busy.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006C1F38(s32 arg0) {
@@ -176,6 +191,7 @@ s32 func_006C1F38(s32 arg0) {
     DnasStatus *status = &work->unk10700;
     s32 ret;
 
+    /* Step 1. The library must be started, the network up, and the worker idle. */
     if (D_0074412C == 0) {
         return -8;
     }
@@ -183,11 +199,13 @@ s32 func_006C1F38(s32 arg0) {
     if (_sce_dnas2_symbol20() == 0) {
         return -3;
     }
+    /* Step 2. Note the kind of check and the value. */
     work->unk10688_11 = 1;
     work->unk10694 = arg0;
     work->unk10688_8 = 0;
     DNAS_SET_NET_MODE();
     work->unk106E0 = 1;
+    /* Step 3. Set the status to "started", and wake the worker. */
     WaitSema(_sce_dnas2_symbol110.unk106C8);
     status->unk0 = 9;
     status->unk8 = 1;
@@ -197,7 +215,11 @@ s32 func_006C1F38(s32 arg0) {
     return 0;
 }
 
-/* Ends the request thread, deletes the semaphores and overwrites the context with random bytes.
+/* Shuts the disc check library down. The game calls it once the check is over. It stops the worker, deletes the
+   library's jobs and locks, and overwrites all of its working memory with random bytes so nothing secret is left
+   behind.
+   Out: 0 when shut down (or not started). -3 when the worker is in the middle of something. Another number when a lock
+   would not delete.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 sceDNAS2Shutdown(void) {
@@ -205,14 +227,17 @@ s32 sceDNAS2Shutdown(void) {
     u32 i;
     s32 ret;
 
+    /* Step 1. Stop the network layer's timer. */
     func_0072A320();
     if (D_0074412C != 0) {
         if (_sce_dnas2_symbol110.unk106F0 <= 0) {
+            /* Step 2. Wait for the worker to be between stages. It must be idle or paused. */
             WaitSema(_sce_dnas2_symbol110.unk106D4);
             SignalSema(_sce_dnas2_symbol110.unk106D4);
             if (_sce_dnas2_symbol20() == 0) {
                 return -3;
             }
+            /* Step 3. Raise the "shut down" mark, wake the worker, and wait for it to say it has finished. */
             _sce_dnas2_symbol110.unk106F0 = 1;
             if (_sce_dnas2_symbol20() > 0) {
                 _sce_dnas2_symbol22();
@@ -220,6 +245,7 @@ s32 sceDNAS2Shutdown(void) {
                 _sce_dnas2_symbol12();
             }
             WaitSema(_sce_dnas2_symbol110.unk106CC);
+            /* Step 4. Stop and delete the helper job, if there is one, and the worker. */
             if (_sce_dnas2_symbol110.unk410 != 0) {
                 TerminateThread(_sce_dnas2_symbol110.unk41C);
                 sceNetGlueThreadTerminate(_sce_dnas2_symbol110.unk41C);
@@ -230,6 +256,7 @@ s32 sceDNAS2Shutdown(void) {
             }
             TerminateThread(_sce_dnas2_symbol110.unk418);
             DeleteThread(_sce_dnas2_symbol110.unk418);
+            /* Step 5. Delete the seven locks. */
             ret = DeleteSema(_sce_dnas2_symbol110.unk106BC);
             if (ret != _sce_dnas2_symbol110.unk106BC) {
                 return ret;
@@ -258,6 +285,8 @@ s32 sceDNAS2Shutdown(void) {
             if (ret != _sce_dnas2_symbol110.unk106D4) {
                 return ret;
             }
+            /* Step 6. Free the network work memory, overwrite the library's state with random bytes, and mark the
+               library as not started. */
             if (_sce_dnas2_symbol110.unk420 != 0) {
                 func_006C9CE8(_sce_dnas2_symbol110.unk420);
             }
@@ -272,7 +301,8 @@ s32 sceDNAS2Shutdown(void) {
     return 0;
 }
 
-/* Asks the running request to stop.
+/* Cancels the disc check in progress. The game calls it when the player backs out of the "checking" screen. Out: 0
+   when the cancel was noted. -8 library not started. -6 when the worker could not be reached.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 sceDNAS2Abort(void) {
@@ -282,6 +312,8 @@ s32 sceDNAS2Abort(void) {
     if (D_0074412C == 0) {
         return -8;
     }
+    /* The worker is idle or paused: check it is really asleep, then raise the "cancel" mark for it to find when it
+       wakes. */
     if (_sce_dnas2_symbol20() > 0 || _sce_dnas2_symbol19() > 0) {
         ret = ReferThreadStatus(_sce_dnas2_symbol110.unk418, &info);
         if (ret < 0) {
@@ -293,6 +325,7 @@ s32 sceDNAS2Abort(void) {
         WaitSema(_sce_dnas2_symbol110.unk106C8);
         _sce_dnas2_symbol110.unk106F4 = 1;
         SignalSema(_sce_dnas2_symbol110.unk106C8);
+    /* The worker is busy with the network: raise the mark, and break off the network call it is waiting in. */
     } else {
         WaitSema(_sce_dnas2_symbol110.unk106C8);
         _sce_dnas2_symbol110.unk106F4 = 1;
@@ -306,7 +339,9 @@ s32 sceDNAS2Abort(void) {
     return 0;
 }
 
-/* Copies the status record out, leaving the caller's unkC alone.
+/* Gives the game the disc check's status: what it is doing, how far it has got, and any error. The game reads it every
+   frame while the "checking" screen shows. In: `status`, where to put it. Out: 0, or -8 when the library is not
+   started.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 sceDNAS2GetStatus(DnasStatus *status) {
@@ -318,6 +353,7 @@ s32 sceDNAS2GetStatus(DnasStatus *status) {
     if (D_0074412C == 0) {
         return -8;
     }
+    /* Copy the 16-byte status, keeping the caller's own last number. */
     src = (u8 *)&D_00754830;
     for (i = 0; i < 0x10; i++) {
         ((u8 *)status)[i] = src[i];
@@ -326,7 +362,9 @@ s32 sceDNAS2GetStatus(DnasStatus *status) {
     return 0;
 }
 
-/* Sets or clears the proxy.
+/* Sets the proxy the disc check should go through to reach Sony's server, or clears it. (A proxy is a go-between
+   computer some networks require.) In: `mode`, 1 to set, anything else to clear; `host`, its name; `port`. Out: 0. -8
+   library not started. -5 name too long.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 sceDNAS2SetProxy(s32 mode, const char *host, u16 port) {
@@ -346,7 +384,8 @@ s32 sceDNAS2SetProxy(s32 mode, const char *host, u16 port) {
     return 0;
 }
 
-/* Copies the proxy settings out.
+/* Reports the proxy the disc check is set to use. In: where to put the on/off mode, the name (up to `size` characters)
+   and the port. Out: 0, or -8 when the library is not started.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 sceDNAS2GetProxy(s32 *mode, char *host, u32 size, u16 *port) {
@@ -363,7 +402,8 @@ s32 sceDNAS2GetProxy(s32 *mode, char *host, u32 size, u16 *port) {
     return 0;
 }
 
-/* Asks for the check of recorded data.
+/* Asks the disc check's worker to start a check of recorded data, and returns at once. In: `arg0`, the data. Out: 0
+   when taken. -8 library not started. -3 worker busy.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 sceDNAS2AuthRecordData(s32 arg0) {
@@ -371,6 +411,7 @@ s32 sceDNAS2AuthRecordData(s32 arg0) {
     DnasStatus *status = &work->unk10700;
     s32 ret;
 
+    /* Step 1. The library must be started, the network up, and the worker idle. */
     if (D_0074412C == 0) {
         return -8;
     }
@@ -378,11 +419,13 @@ s32 sceDNAS2AuthRecordData(s32 arg0) {
     if (_sce_dnas2_symbol20() == 0) {
         return -3;
     }
+    /* Step 2. Note the kind of check and the data. */
     work->unk1068C = arg0;
     work->unk10688_11 = 5;
     work->unk10688_8 = 0;
     DNAS_SET_NET_MODE();
     work->unk106E0 = 1;
+    /* Step 3. Set the status to "started", and wake the worker. */
     WaitSema(_sce_dnas2_symbol110.unk106C8);
     status->unk0 = 3;
     status->unk8 = 1;
@@ -392,7 +435,8 @@ s32 sceDNAS2AuthRecordData(s32 arg0) {
     return 0;
 }
 
-/* Asks for the check made before going on line.
+/* Asks the disc check's worker to start the check made before going online, and returns at once. This is the one the
+   player waits on before the online lobby opens. Out: 0 when taken. -8 library not started. -3 worker busy.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 sceDNAS2AuthNetStart(void) {
@@ -400,6 +444,7 @@ s32 sceDNAS2AuthNetStart(void) {
     DnasStatus *status = &work->unk10700;
     s32 ret;
 
+    /* Step 1. The library must be started, the network up, and the worker idle. */
     if (D_0074412C == 0) {
         return -8;
     }
@@ -407,10 +452,12 @@ s32 sceDNAS2AuthNetStart(void) {
     if (_sce_dnas2_symbol20() == 0) {
         return -3;
     }
+    /* Step 2. Note the kind of check. */
     work->unk10688_11 = 3;
     work->unk10688_8 = 0;
     DNAS_SET_NET_MODE();
     work->unk106E0 = 1;
+    /* Step 3. Set the status to "started", and wake the worker. */
     WaitSema(_sce_dnas2_symbol110.unk106C8);
     status->unk0 = 11;
     status->unk8 = 1;
@@ -419,7 +466,8 @@ s32 sceDNAS2AuthNetStart(void) {
     return 0;
 }
 
-/* Writes the two halves func_006C7B48 gives for 2 and 5; returns their size.
+/* Writes two 16-bit numbers that func_006C7B48 gives for the values 2 and 5 into a message. In: `out`, where to write.
+   Out: 4, the bytes written.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006C29C8(u16 *out) {

@@ -9,7 +9,8 @@ typedef struct { unsigned char b[16]; } K2BB970;
 typedef struct { K2BB970 k; unsigned char pad[12]; } E2BB970;
 extern E2BB970 D_0026DDD0[];
 
-/* Stores a card's geometry (four words) in its socket entry.
+/* Stores a card's measurements (page size, pages in an erase-block, page count) in its connection record. In: `i`, the
+   connection; `k`, the measurements. Out: 1.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/store_libmc2_device_geometry.c store_libmc2_device_geometry

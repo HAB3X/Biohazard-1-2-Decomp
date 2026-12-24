@@ -22,7 +22,8 @@ typedef union {
         (d) = sf_u.value; \
     } while (0)
 
-/* Splits x into its whole part, stored in *iptr, and its fraction, which is returned; both keep x's sign.
+/* Splits a decimal number into its whole part and its fraction; both keep the number's sign (the C library's modff).
+   In: `x`; `iptr`, where to put the whole part. Out: the fraction.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/runtime/libm/func_0011D310.c func_0011D310
@@ -31,6 +32,7 @@ float modff(float x, float *iptr) {
     int j0;
     unsigned int i;
 
+    /* Read the number's stored bits and its exponent, then branch on how big the number is. */
     GET_FLOAT_WORD(i0, x);
     j0 = ((i0 >> 23) & 0xff) - 0x7f; /* the exponent */
     if (j0 < 23) {

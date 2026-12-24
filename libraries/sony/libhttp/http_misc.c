@@ -13,11 +13,15 @@ void lock_terminate(void);
 extern int date_timer; /* the alarm sceHTTPLibGetTime sets, -1 without one */
 extern int memlock;    /* the semaphore of libhttp's allocator, -1 without one */
 
+/* Frees the server's reply held in a web connection: its headers and its body. In: `conn`. Out: the result of the
+   clean-up.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 int sceHTTPCleanUpResponse(struct sceHTTPClient *conn) {
     return cleanup_response(conn, 1);
 }
 
-/* Gives the network error number from a connection's last socket call, or -1 when no connection is given.
+/* Gives the network's error number from a connection's last network call, or -1 when no connection is given.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int sceHTTPGetSocketError(struct sceHTTPClient *conn) {
@@ -27,7 +31,7 @@ int sceHTTPGetSocketError(struct sceHTTPClient *conn) {
     return conn->socket_error;
 }
 
-/* Gives the error number from the last lookup of a server's name, or -1 when no connection is given.
+/* Gives the error number from the last look-up of a server's name, or -1 when no connection is given.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int sceHTTPGetResolveError(struct sceHTTPClient *conn) {
@@ -37,7 +41,7 @@ int sceHTTPGetResolveError(struct sceHTTPClient *conn) {
     return conn->resolve_error;
 }
 
-/* Stops the timer that sceHTTPLibGetTime uses to keep the time, if it is running.
+/* Cancels the half-second alarm that sceHTTPLibGetTime uses, if it is set.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void sceHTTPLibReleaseDateTimer(void) {
@@ -46,7 +50,7 @@ void sceHTTPLibReleaseDateTimer(void) {
     }
 }
 
-/* Shuts down the web library's own memory allocator by deleting its lock. Out: 0.
+/* Shuts down the web library's own memory pool by deleting its lock. Out: 0.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int lmalloc_terminate(void) {
@@ -54,7 +58,7 @@ int lmalloc_terminate(void) {
     return 0;
 }
 
-/* Deletes the lock that keeps the web library's memory allocator to one user at a time, if it was made.
+/* Deletes the lock that keeps the web library's memory pool to one user at a time, if it was made.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void lock_terminate(void) {

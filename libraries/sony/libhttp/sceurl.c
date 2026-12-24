@@ -14,7 +14,8 @@ extern char g_urlCharClass[256];
 
 /* clang-format on */
 
-/* Returns the length of s once percent-encoded.
+/* Works out how long a text becomes once every character not allowed in a web address is written as "%" and two
+   digits. In: `s`, the text. Out: the new length.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/sceurl.c url_escaped_len

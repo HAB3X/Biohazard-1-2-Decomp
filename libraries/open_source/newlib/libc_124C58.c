@@ -9,8 +9,8 @@ extern struct siov_00124C58 { const void* iov_base; unsigned int iov_len; };
 extern struct suio_00124C58 { struct siov_00124C58* uio_iov; int uio_iovcnt; int uio_resid; };
 extern int __sfvwrite(void* fp, struct suio_00124C58* uio);
 
-/* Writes a number of items of a given size from memory to a file (the C library's fwrite). Out: how many whole items
-   were written.
+/* Writes a number of items of a given size from memory to a file (the C library's fwrite). In: `buf`, the data;
+   `size`, `count`; `fp`, the file. Out: how many whole items were written.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_124C58.c Libc_Fwrite

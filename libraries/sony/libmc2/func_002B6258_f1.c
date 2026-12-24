@@ -9,11 +9,13 @@
 extern void sceMc2Sync2(int a, int b, int* result);
 extern int func_002B5948(int a, int b, unsigned short c, int d);
 
-/* Runs sceMc2ChmodAsync and waits for its result.
+/* Changes a file's mode bits (such as "may not be copied") on the memory card and waits until it is done. Out: 0, or
+   an error code.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
 int sceMc2Chmod(int a, int b, int c, int d) {
+    /* Start the job; if it started, wait for its result. */
     int r = func_002B5948(a, b, c, d);
     if (r != 0)
         return r;

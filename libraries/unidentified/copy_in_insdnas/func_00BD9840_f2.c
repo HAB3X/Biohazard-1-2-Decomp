@@ -7,8 +7,8 @@
 
 extern void func_006D1928(EVP_PKEY *key);
 
-/* Passes a public or private key object straight on to func_006D1928 (in the disc check installer's copy of the
-   encryption library).
+/* Passes a public or private key record straight on to func_006D1928, in the disc check installer's copy of the
+   encryption library. What that function does with it is not shown here.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BD9840.c func_00BD9840

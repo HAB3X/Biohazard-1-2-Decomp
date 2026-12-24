@@ -9,7 +9,8 @@
 #include "libc/newlib_stdio.h"
 
 
-/* Writes formatted text to the standard output, for one library state.
+/* Writes formatted text to the standard output, for a given working record of the C library. Out: how many characters
+   were written.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/printf.c _printf_r
@@ -24,8 +25,8 @@ int _printf_r(struct _reent *ptr, const char *fmt, ...) {
 }
 
 
-/* Writes formatted text to the standard output, which on this console is the developer's debug console. The player
-   never sees it.
+/* Writes formatted text to the standard output, which on this console is the developers' console. A player never sees
+   it. In: `fmt`, the text with places for values; then the values. Out: how many characters were written.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/printf.c printf

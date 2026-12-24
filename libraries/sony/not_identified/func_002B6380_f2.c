@@ -9,7 +9,8 @@ extern char *strchr(const char *, int);
 extern char *strrchr(const char *, int);
 extern unsigned int strlen(const char *);
 
-/* Returns whether the last part of a path is shorter than 32 characters.
+/* Checks that a file name is short enough for a memory card: the part after the last "/" must be under 32 characters.
+   Out: 1 when fine, 0 when too long.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6380.c isCorrNameSize

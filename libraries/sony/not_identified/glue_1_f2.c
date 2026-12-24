@@ -9,7 +9,8 @@
 
 extern int *__errno(void);
 
-/* unlink in Outbreak: deleting a file through the C library always fails; sets errno to 5 (EIO) and returns -1.
+/* The C library's "open a file". Not supported through this route on the console: it always fails with -1 and sets the
+   error number to "input/output error". The game opens files with sceOpen.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/glue.c open

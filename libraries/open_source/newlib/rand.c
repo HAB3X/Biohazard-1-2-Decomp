@@ -9,7 +9,8 @@
 
 #include "libc/newlib_reent.h"
 
-/* Sets the starting point of the C library's random number sequence.
+/* Sets the starting point of the C library's random number sequence. The same starting point always gives the same
+   sequence. In: `seed`.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/rand.c srand

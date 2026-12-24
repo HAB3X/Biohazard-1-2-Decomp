@@ -44,9 +44,11 @@ const char D_0071B160[] = "Could not match cert's commonName to it's hostname.\n
 
 const char D_0071B198[] = "X509 verification failed.\n";
 
-/* Checks the chain of certificates a server sent: each must be signed by the next, the dates must be current, and
-   the last must be signed by an authority the game trusts. Which checks run depends on the connection's settings.
-   Out: 1 when the chain is accepted, 0 when not (the reason is stored in the connection).
+/* Decides whether to trust the server at the other end of a secure connection. The SSL library calls it with the
+   certificates the server sent. This is what stops the game talking to a server that only pretends to be the lobby.
+   In: `certs`, `ncert`, the server's certificates; `conn`, the connection; `out`, where to put a reason number. Out: 1
+   to trust, 0 to refuse; on refusal the connection's SSL error says why (-2006 no trusted authority signed it, -2007
+   the name is not the server's, -2001 the signature is wrong, or a date error).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int ssl_verify_cb(void *unused, X509 **certs, int ncert, struct sceHTTPClient *conn, long *out) {
@@ -57,6 +59,7 @@ int ssl_verify_cb(void *unused, X509 **certs, int ncert, struct sceHTTPClient *c
     EVP_PKEY *pkey;
     int r;
 
+    /* Step 1. No certificate at all: refuse. */
     if (ncert > 0) {
     } else {
         scePrintf(D_0071B0B8 /* "No Certificate!!\n" */);
@@ -64,6 +67,7 @@ int ssl_verify_cb(void *unused, X509 **certs, int ncert, struct sceHTTPClient *c
         goto out;
     }
 
+    /* Step 2. Print the certificates for developers when the trace switch is on. */
     if (conn->ssl_flags & 0x40) {
         i = 0;
         if (ncert > 0) {
@@ -75,6 +79,7 @@ int ssl_verify_cb(void *unused, X509 **certs, int ncert, struct sceHTTPClient *c
         }
     }
 
+    /* Step 3. Check the dates, when asked to. */
     if (conn->ssl_flags & 0x18) {
         r = verify_cert_expiration(certs, ncert, conn->ssl_flags, &err);
         if (r == -1) {
@@ -88,6 +93,8 @@ int ssl_verify_cb(void *unused, X509 **certs, int ncert, struct sceHTTPClient *c
         }
     }
 
+    /* Step 4. Find a trusted authority whose name is the issuer named in one of the certificates. When asked to, also
+       check that the first certificate was issued to the very server being connected to. */
     for (i = 0; i < ncert; i++) {
         issuer = X509_get_issuer_name(certs[i]);
         for (j = 0; j < ca_num; j++) {
@@ -104,10 +111,12 @@ int ssl_verify_cb(void *unused, X509 **certs, int ncert, struct sceHTTPClient *c
             }
         }
     }
+    /* No trusted authority issued any of them: refuse. */
     scePrintf(D_0071B128 /* "Could not match client certificate to Server CA!!\n" */);
     err = -2006;
     goto out;
 verify:
+    /* Step 5. Check that the authority's key really made the certificate's signature. */
     if (X509_verify(certs[i], pkey) != 0) {
         return 1;
     }

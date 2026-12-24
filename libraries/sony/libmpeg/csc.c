@@ -41,7 +41,8 @@ typedef struct {
 #define IPU_CTRL_ECD 0x4000
 #define IPU_CTRL_RST 0x40000000
 
-/* Clears `size` bytes at `addr` in the scratchpad with an IPU-to-memory transfer.
+/* Starts a fast memory copy of the movie chip's output into the processor's fast scratch memory. In: `addr`, where in
+   that memory; `size`, how many bytes.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/csc.c receiveDataFromIPU
@@ -55,8 +56,9 @@ void receiveDataFromIPU(unsigned int addr, int size)  {
     }
 }
 
-/* Converts `count` macroblocks to RGB32 at `addr` in one transfer, running the background callback
- * while the IPU works.
+/* Turns a decoded movie picture into colours the screen can show, in one go. (A movie stores brightness and colour
+   separately; the screen wants red, green and blue.) Used for pictures of fewer than 1,024 blocks. In: `dec`, the
+   decoder; `addr`, where the finished picture goes; `count`, how many blocks.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/csc.c _doCSC
@@ -64,7 +66,9 @@ void _doCSC(_sceMpegDecoder *dec, unsigned int addr, int count)  {
     sceMpegCbData cbdata;
     int intr;
 
+    /* Step 1. Wait for the movie chip to be free. */
     while (*(volatile int *)0x10002010 < 0);
+    /* Step 2. Start the copy that carries the chip's output to the picture's memory. */
     intr = DIntr();
     *(volatile unsigned int *)0x1000B010 = addr & 0x0FFFFFFF;
     *(volatile unsigned int *)0x1000B020 = count << 6;
@@ -72,9 +76,12 @@ void _doCSC(_sceMpegDecoder *dec, unsigned int addr, int count)  {
     if (intr) {
         EIntr();
     }
+    /* Step 3. Tell the chip to convert that many blocks. */
     _ipuCommand(dec, count | 0x70000000);
+    /* Step 4. Give the game a turn to do other work while the chip is busy. */
     cbdata.type = sceMpegCbBackground;
     _sceMpegDispatchMpegCallback(dec->mp, &cbdata);
+    /* Step 5. Wait for the copy and the chip to finish. */
     while ((*(volatile unsigned int *)0x1000B000 >> 8) & 1);
     while (*(volatile int *)0x10002010 < 0);
 }
@@ -84,10 +91,10 @@ int _ch3dmaCSC(int channel, CscDmaState *state);
 /* Converts more than 1023 macroblocks: channel 3 is started on the first 1023 and its handler sends the rest. */
 extern char D_0021FC70[];
 
-/* Turns unpacked movie pictures into colours the screen can show (colour space conversion, "CSC"), using the IPU,
-   the console's movie chip. The picture goes through in chunks; a small handler feeds the next chunk each time one
-   is done, while this waits. In: `dec`, the movie decoder; `addr`, where the converted picture goes; `count`, how
-   many 16-by-16 blocks.
+/* Turns a decoded movie picture into colours the screen can show, for pictures of 1,024 blocks or more. The chip
+   converts at most 1,023 blocks at a time, so the picture goes through in pieces; a small handler (_ch3dmaCSC) starts
+   each next piece while this waits.
+   In: `dec`, the decoder; `addr`, where the finished picture goes; `count`, how many blocks.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/csc.c _doCSC2
@@ -98,15 +105,18 @@ void _doCSC2(_sceMpegDecoder *dec, unsigned int addr, int count)  {
     int intr;
     unsigned int qwc = 1023 * 64; /* matching construct: decomp-permuter — the first chunk's size set up before the wait */
 
+    /* Step 1. Work out how many pieces there are and set up the progress record. */
     state.total = count / 1023 + 1;
     state.done = 0;
     state.count = 0;
     state.remain = count;
     state.addr = (addr + 0xFFC00) & 0x0FFFFFFF;
+    /* Step 2. Wait for the chip, then register the handler for "a piece has left the chip". */
     while (IPU_CTRL < 0);
     handler = AddDmacHandler2(3, _ch3dmaCSC, 0, &state);
     D_STAT = 8;
     EnableDmac(3);
+    /* Step 3. Start the first piece: the copy, then the convert command. */
     intr = DIntr();
     D3_MADR = addr & 0x0FFFFFFF;
     D3_QWC = qwc;
@@ -115,9 +125,11 @@ void _doCSC2(_sceMpegDecoder *dec, unsigned int addr, int count)  {
         EIntr();
     }
     IPU_CMD = 0x700003FF;
+    /* Step 4. Give the game a turn to do other work, then wait until every piece is done. */
     cbdata.type = sceMpegCbBackground;
     _sceMpegDispatchMpegCallback(dec->mp, &cbdata);
     while (state.count < state.total);
+    /* Step 5. Report a handler fault, wait for the chip, and remove the handler. */
     if (state.done) {
         _sceMpegError(dec, D_0021FC70 /* "CSC handler error\n" */);
     }
@@ -128,8 +140,9 @@ void _doCSC2(_sceMpegDecoder *dec, unsigned int addr, int count)  {
 
 int _ch4dma(int channel, DmaChunk *chunk);
 
-/* Converts a decoded picture to RGB32 in the image buffer: channel 4 feeds the picture to the IPU while
- * the conversion drains it, the handler sending what is left past one transfer's 0xFFFF quadwords.
+/* Puts a decoded movie picture into the game's picture memory in screen colours. It feeds the picture's brightness and
+   colour data to the movie chip and collects the converted result.
+   In: `dec`, the decoder; `picture`, the decoded picture.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/csc.c _cscStoreImage
@@ -140,14 +153,18 @@ void _cscStoreImage(_sceMpegDecoder *dec, _sceMpegPicture *picture)  {
     int handler;
     int intr;
 
+    /* Step 1. Ask the game to pause the flow of movie data into the chip, since the chip is needed for the conversion. */
     cbdata.type = sceMpegCbStopDMA;
     _sceMpegDispatchMpegCallback(dec->mp, &cbdata);
+    /* Step 2. Reset the chip if it is showing an error, and clear its input. */
     if (IPU_CTRL & IPU_CTRL_ECD) {
         IPU_CTRL = IPU_CTRL_RST;
     }
     while (IPU_CTRL < 0);
     _ipuCommand(dec, 0);
     while (IPU_CTRL < 0);
+    /* Step 3. Feed the picture to the chip. One copy carries at most about a megabyte; a bigger picture is fed in
+       pieces by a handler (_ch4dma). */
     chunk.addr = (unsigned int)picture->base & 0x0FFFFFFF;
     chunk.qwc = count * 24;
     if (chunk.qwc > 0xFFFF) {
@@ -163,6 +180,7 @@ void _cscStoreImage(_sceMpegDecoder *dec, _sceMpegPicture *picture)  {
         }
         chunk.addr = (chunk.addr + 0xFFFF0) & 0x0FFFFFFF;
         chunk.qwc -= 0xFFFF;
+        /* Step 4. Convert, by the one-go routine or the piece-by-piece one, depending on the picture's size. */
         if (count < 1024) {
             _doCSC(dec, dec->image_buff, count);
         } else {
@@ -185,6 +203,7 @@ void _cscStoreImage(_sceMpegDecoder *dec, _sceMpegPicture *picture)  {
             _doCSC2(dec, dec->image_buff, count);
         }
     }
+    /* Step 5. Ask the game to restart the flow of movie data. */
     cbdata.type = sceMpegCbRestartDMA;
     _sceMpegDispatchMpegCallback(dec->mp, &cbdata);
 }

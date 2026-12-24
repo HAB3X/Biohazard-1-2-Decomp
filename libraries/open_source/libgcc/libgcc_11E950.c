@@ -16,7 +16,10 @@ typedef union { float value; unsigned int word; } ieee_float_shape_type;
 
 /* merge_units: end func_0011E950 */
 
-/* merge_units: begin func_0011ED00
+/* merge_units: begin func_0011ED00 */
+
+/* Works out a square root, digit by digit in whole-number arithmetic. newlib's __ieee754_sqrtf. In: `x`. Out: its
+   square root; a very small `x` comes back unchanged; a negative `x` gives "not a number".
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_11E950.c Math_Sqrtf
@@ -26,12 +29,15 @@ float Math_Sqrtf(float x)  {
 	unsigned int r,hx;
 	int ix,s,q,m,t,i;
 
+	/* Step 1. Read the number's stored bits. */
 	GET_FLOAT_WORD(ix,x);
 	hx = ix&0x7fffffff;
 
 	if(hx < 0x00800000L) return x;
 	if(ix<0) return (x-x)/(x-x);
 
+	/* Step 2. Take out the exponent and halve it (the root of 2 to the power 2n is 2 to the power n). An odd exponent
+	   doubles the digits first. */
 	m = (ix>>23);
 	if(0) {
 	    for(i=0;(ix&0x00800000L)==0;i++) ix<<=1;
@@ -43,6 +49,8 @@ float Math_Sqrtf(float x)  {
 	    ix += ix;
 	m >>= 1;
 
+	/* Step 3. Find the root of the digits one bit at a time, from the top: try setting the bit, and keep it if the square
+	   still fits. */
 	ix += ix;
 	q = s = 0;
 	r = 0x01000000L;
@@ -58,6 +66,7 @@ float Math_Sqrtf(float x)  {
 	    r>>=1;
 	}
 
+	/* Step 4. Round to the nearest value, following the processor's rounding setting. */
 	if(ix!=0) {
 	    z = one-tiny;
 	    if (z>=one) {
@@ -68,6 +77,7 @@ float Math_Sqrtf(float x)  {
 		    q += (q&1);
 	    }
 	}
+	/* Step 5. Put the root's digits and the halved exponent back together. */
 	ix = (q>>1)+0x3f000000L;
 	ix += (m <<23);
 	SET_FLOAT_WORD(z,ix);

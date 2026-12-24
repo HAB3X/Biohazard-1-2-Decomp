@@ -10,7 +10,7 @@ Built into the main executable, NETWK.BIN, NETHTTP.BIN, NETDNAS.BIN, the disc ch
 
 | Folder | What it is | Functions in C |
 |---|---|---|
-| [dnas/](dnas) | Sony's online disc check (DNAS) | 54 |
+| [dnas/](dnas) | Sony's online disc check (DNAS) | 55 |
 | [libcdvd/](libcdvd) | The disc drive | 35 |
 | [libdbc/](libdbc) | Controller ports | 26 |
 | [libdev/](libdev) | The vector units' debug access | 50 |

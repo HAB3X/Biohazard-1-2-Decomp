@@ -27,9 +27,9 @@ extern void func_006E9110(void *context);
 extern s32 func_006E91E8(void *context, void *buffer, s32 length, s32 mode);
 extern s32 func_006E9F40(void *context, void *operation);
 
-/* Runs one whole encryption-library operation in a single call: sets up a working record (its own, on the stack,
-   when the caller gives none), applies the options, feeds in the data, finishes, and clears up. Out: 0, or the first
-   step's error.
+/* Runs one whole encryption-library operation in a single call. In: `supplied`, a working record to use (0 to use a
+   temporary one); `options`, settings to apply (0 for none); `operation`, the operation; `buffer`, `length`, the data;
+   `mode`. Out: 0, or the first step's error.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BBA0A0.c func_00BBA0A0
@@ -37,6 +37,7 @@ s32 func_006EA090(u8 *supplied, void *options, void *operation, void *buffer, s3
     s32 result;
     u8 *context;
     u8 local[240];
+    /* Step 1. Set up the working record: a temporary one here, or the caller's, reset. */
     if (supplied == 0) {
         func_006E8D98(local);
         func_006E8DC8(local, D_006E8B78);
@@ -45,10 +46,13 @@ s32 func_006EA090(u8 *supplied, void *options, void *operation, void *buffer, s3
         func_006E9110(supplied);
         context = supplied;
     }
+    /* Step 2. Apply the options, feed in the data, then run the operation. Each step runs only if the one before
+       worked. */
     if (((options == 0) || ((result = func_006E8DD8(context, options)) == 0)) &&
         ((result = func_006E91E8(context, buffer, length, mode)) == 0)) {
         result = func_006E9F40(context, operation);
     }
+    /* Step 3. Clean up the temporary record. */
     if (supplied == 0) {
         func_006E9088(local);
     }

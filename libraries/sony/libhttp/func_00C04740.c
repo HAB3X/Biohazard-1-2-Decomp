@@ -14,15 +14,18 @@
 
 extern s32 sceHTTPCleanUpResponse(HttpClient *client);
 
-/* Ends a web connection record and frees everything it holds: addresses, headers, the reply and its memory. The
-   lobby's web pages (login, news) call it when they are done with a request. In: `client`, the record. Out: 0.
+/* Ends a web connection record and frees everything it holds. The lobby's web pages (login, news) call it when they
+   have finished with a request. In: `client`, the record. Out: 0.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00C04740.c func_00C04740
 s32 sceHTTPDestroy(HttpClient *client) {
+    /* Step 1. Stop its helper jobs and close its network connection. */
     sceHTTPLibCleanUp(client);
     client->active = 0;
     client->state = 0;
+    /* Step 2. Free its addresses, its headers, its receive memory (unless the game supplied that), the server's reply
+       and any other memory it got. */
     sceHTTPFreeURI(client->addresses);
     client->addresses = 0;
     sceHTTPFreeURI(client->proxyAddresses);
@@ -38,6 +41,7 @@ s32 sceHTTPDestroy(HttpClient *client) {
     if (client->allocation) {
         xfree(client->allocation);
     }
+    /* Step 3. Free the record itself. */
     xfree(client);
     return 0;
 }

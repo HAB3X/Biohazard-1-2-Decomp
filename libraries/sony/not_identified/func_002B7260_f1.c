@@ -7,7 +7,8 @@
    declaration here. */
 extern int _sceMcFatGetNextClust(int ctx, int id, int* status);
 
-/* Returns how many clusters a chain has, 0 for an empty one; a link without its "in use" bit is an error.
+/* Counts how many blocks a file's chain has. In: `ctx`, the card; `id`, the chain's first block. Out: the count (0 for
+   a file with no block); 0x81019002 when the chain is broken; another error code from the card.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B7260.c _fat_chain_trace
@@ -15,6 +16,7 @@ int _fat_chain_trace(int ctx, int id) {
     int status; int depth = 1; int cl; int more;
     if (id == -1) return 0;
     cl = id;
+    /* Follow the chain. The end mark finishes the count. A link without its "in use" bit is damage. */
     for (;;) {
         cl = _sceMcFatGetNextClust(ctx, cl, &status);
         if (status) return status;

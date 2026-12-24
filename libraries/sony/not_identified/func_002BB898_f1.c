@@ -8,7 +8,8 @@
 typedef struct { int a; int pad[6]; } EB898;
 extern EB898 D_0026DDC8[];
 
-/* Returns whether a socket entry is in use.
+/* Says whether one of the memory card library's two connection records is in use. In: `i`, 0 or 1. Out: 1 when in use;
+   0 when free or the number is out of range.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/test_libmc2_handle_has_device_record.c test_libmc2_handle_has_device_record

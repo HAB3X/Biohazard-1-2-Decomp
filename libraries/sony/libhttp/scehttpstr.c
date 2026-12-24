@@ -18,11 +18,16 @@ extern char _ctype_[];
    match: as an inline function; a macro leaves the second conversion in a branch.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
+/* Gives the capital of a small letter; any other character comes back unchanged. Used for comparing texts without
+   regard to capitals.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. */
 static __inline__ int to_upper(int c) {
     return ((_ctype_ + 1)[c] & _L) ? c - 0x20 : c;
 }
 
-/* strdup with xmalloc; 0 for a NULL s.
+/* Makes a copy of a text in newly got memory. Out: the copy (the caller frees it), or 0 when no text was given or
+   memory ran out.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrsave
@@ -40,7 +45,8 @@ char *sceHTTPLibStrsave(const char *s) {
     return buf;
 }
 
-/* Returns a copy of at most n bytes of s, NUL-terminated.
+/* Makes a copy of the first `n` characters of a text (or all of it when it is shorter) in newly got memory, with an
+   end mark. Out: the copy, or 0 when no text was given or memory ran out.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrnsave
@@ -70,8 +76,9 @@ char *sceHTTPLibStrnsave(const char *s, unsigned int n) {
     return buf;
 }
 
-/* Appends s1 to s0, reallocating s0 (or copying s1 if s0 is NULL).
- * Returns s0 unchanged if s1 is NULL, empty or s0 itself, 0 on failure.
+/* Adds one text onto the end of another, growing the first one's memory to fit. In: `s0`, the first text (0 to start
+   with a copy of the second); `s1`, the text to add. Out: the joined text, which may have moved; `s0` unchanged when
+   there is nothing to add; 0 when memory ran out.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrcatsave
@@ -100,8 +107,8 @@ char *sceHTTPLibStrcatsave(char *s0, const char *s1) {
     return s0;
 }
 
-/* Returns a new string made of s followed by the NULL-terminated list of
- * arguments, and frees s.
+/* Joins any number of texts into one new text. In: `s`, the first text (may be 0; it is freed), then the others, ended
+   by 0. Out: the new text, or 0 when memory ran out.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibVStrcat
@@ -112,6 +119,7 @@ char *sceHTTPLibVStrcat(char *s, ...) {
     char *r;
     char *q;
 
+    /* Step 1. Start with a copy of the first text. */
     r = s;
     va_start(ap, s);
     first = r;
@@ -123,6 +131,7 @@ char *sceHTTPLibVStrcat(char *s, ...) {
             return 0;
         }
     }
+    /* Step 2. Add each further text in turn. A failure frees what was built. */
     while ((q = va_arg(ap, char *)) != 0) {
         r = sceHTTPLibStrcatsave(acc, q);
         if (r == 0) {
@@ -132,13 +141,15 @@ char *sceHTTPLibVStrcat(char *s, ...) {
         acc = r;
     }
     va_end(ap);
+    /* Step 3. Free the first text, now that it has been copied. */
     if (r != 0 && first != 0) {
         xfree(first);  /* @bug: with no varargs this frees and returns s */
     }
     return r;
 }
 
-/* Compares two texts ignoring capitals. Out: 0 when equal, otherwise the difference at the first place they differ.
+/* Compares two texts ignoring capitals. Out: 0 when equal, otherwise the difference between the first two characters
+   that differ.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrcasecmp
@@ -163,7 +174,8 @@ int sceHTTPLibStrcasecmp(const char *s1, const char *s2) {
     }
 }
 
-/* Compares s1 with the prefix s2, ignoring case; 0 if s1 starts with s2.
+/* Says whether one text starts with another, ignoring capitals. In: `s1`, the text; `s2`, the start to look for. Out:
+   0 when it does, otherwise the difference at the first place they differ.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrcasesub
@@ -187,7 +199,8 @@ int sceHTTPLibStrcasesub(const char *s1, const char *s2) {
     return 0;
 }
 
-/* Compares s1 with the prefix s2; 0 if s1 starts with s2.
+/* Says whether one text starts with another, capitals counting. In: `s1`, the text; `s2`, the start to look for. Out:
+   0 when it does, otherwise the difference at the first place they differ.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrsub
@@ -211,7 +224,8 @@ int sceHTTPLibStrsub(const char *s1, const char *s2) {
     return 0;
 }
 
-/* Parses a decimal number into a 64-bit value and stores the end in *end.
+/* Reads a number written in decimal digits, of any size up to 64 bits. In: `p`, the text; `end`, where to put the
+   place the digits stopped. Out: the number, 0 when there are no digits.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrtodi

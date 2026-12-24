@@ -10,7 +10,9 @@
 #include "libc/newlib_syscalls.h"
 
 
-/* The C library's standard "read" step for a file: reads from the system and moves the file's position on.
+/* The C library's standard "read" step for a file: reads from the system and moves the file's remembered position on.
+   A failed read makes the remembered position untrusted. In: `cookie`, the file; `buf`, `n`. Out: the bytes read, or
+   -1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/stdio.c __sread
@@ -28,7 +30,8 @@ int __sread(void *cookie, char *buf, int n) {
 }
 
 
-/* The C library's standard "write" step for a file; for a file opened to append it first moves to the end.
+/* The C library's standard "write" step for a file. A file opened to add to is first moved to its end. The remembered
+   position is no longer trusted afterwards. In: `cookie`, the file; `buf`, `n`. Out: the bytes written, or -1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/stdio.c __swrite
@@ -45,7 +48,8 @@ int __swrite(void *cookie, const char *buf, int n) {
 long _lseek_r(struct _reent *ptr, int fd, long offset, int whence);
 
 
-/* The C library's standard "move" step for a file; it also remembers the new position.
+/* The C library's standard "move" step for a file; it also remembers the new position. In: `cookie`, the file;
+   `offset`; `whence`, what the offset counts from. Out: the new position, or -1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/stdio.c __sseek
@@ -64,7 +68,7 @@ long __sseek(void *cookie, long offset, int whence) {
 }
 
 
-/* The C library's standard "close" step for a file.
+/* The C library's standard "close" step for a file. Out: 0, or -1.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/stdio.c __sclose

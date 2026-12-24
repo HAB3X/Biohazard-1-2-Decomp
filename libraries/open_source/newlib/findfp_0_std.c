@@ -14,7 +14,8 @@
 void std(FILE *, int, int, struct _reent *);
 
 /* Sets one of the C library's standard files to its starting state: empty, with the given mode and file number, and
-   the read, write, seek and close steps to use.
+   the library's own read, write, seek and close functions. In: `ptr`, the file record; `flags`, the mode; `file`, the
+   file number; `data`, the library's working record.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/findfp.c std

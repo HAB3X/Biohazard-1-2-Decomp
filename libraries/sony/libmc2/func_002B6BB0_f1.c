@@ -17,14 +17,19 @@ int __attribute__((weak, section(".discard.stub"))) _sceMcFatFlushFatCache(int i
 extern int func_002BAD00(int, void *, int, int);
 extern int func_002BACB8(int, void *, int, int);
 
-/* Reads one FAT entry through the FAT cluster cache.
+/* Reads one entry of the card's "which block follows which" table. The table is read from the card a piece at a time,
+   and the last piece is kept in memory.
+   In: `idx`, the card; `n`, the entry; `err`, where to put an error code (0 for none). Out: the entry's value.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6BB0.c _sceMcFatReadFatData
 int _sceMcFatReadFatData(int idx, int n, int *err) {
+    /* Step 1. Which piece of the table holds this entry, and where in the piece. */
     int lo = n % 256;
     int sec = func_002B6A00(idx, n, err);
     if (*err) return 0;
+    /* Step 2. If a different piece is in memory, write that one back if it was changed, then read the right one from
+       the card. A failed read or write gives error 0x8101006F. */
     if (D_00512C88[idx].f800 != sec) {
         if (!_sceMcFatFlushFatCache(idx)) {
             *err = 0x8101006F;
@@ -42,6 +47,7 @@ int _sceMcFatReadFatData(int idx, int n, int *err) {
         }
         D_00512C88[idx].f800 = sec;
     }
+    /* Step 3. Take the entry from the piece in memory. */
     sec = D_00512C88[idx].buf2[lo];
     *err = 0;
     return sec;

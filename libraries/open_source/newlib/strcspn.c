@@ -7,6 +7,11 @@
    declaration here.
    Games: Both games. Versions: Japanese. */
 
+/* Counts how many characters at the start of a text are none of a given set (the C library's strcspn). In: `string`,
+   the text; `reject`, the set. Out: the count, which is the place of the first character from the set, or the text's
+   length when there is none.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/strcspn.c strcspn
 unsigned int strcspn(const char *string, const char *reject) {
     const char *start = string;

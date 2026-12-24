@@ -11,7 +11,8 @@
 
 /* clang-format on */
 
-/* Returns 0..6 for an abbreviated weekday name (Sun = 0), -1 if none.
+/* Turns a weekday's three-letter English name ("Sun", "Mon" ...) into a number. Out: 0 for Sunday to 6 for Saturday,
+   or -1 when it is not a weekday's name.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpdate.c http_parse_weekday

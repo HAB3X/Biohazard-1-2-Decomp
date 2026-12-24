@@ -21,7 +21,8 @@ extern void* memcpy(void*, const void*, unsigned int);
 
 extern int __srefill(FILE_X* fp);
 
-/* Reads a number of items of a given size from a file into memory. Out: how many whole items were read.
+/* Reads a number of items of a given size from a file into memory (the C library's fread). In: `buf`, where to put
+   them; `size`, `count`; `fp`, the file. Out: how many whole items were read.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_123BE8.c fread
@@ -31,12 +32,15 @@ unsigned int fread(void *buf, unsigned int size, unsigned int count, FILE_X * fp
   register int r;
   unsigned int total;
 
+  /* Nothing asked for: nothing read. */
   if ((resid = count * size) == 0)
     return 0;
   if (fp->_r < 0)
     fp->_r = 0;
   total = resid;
   p = buf;
+  /* While more is wanted than the file's read-ahead holds: take all of it and refill. When the file runs out, report
+     the whole items read so far. */
   while (resid > (r = fp->_r))
     {
       (void) memcpy ((void *) p, (void *) fp->_p, (unsigned int) r);
@@ -48,6 +52,7 @@ unsigned int fread(void *buf, unsigned int size, unsigned int count, FILE_X * fp
 	  return (total - resid) / size;
 	}
     }
+  /* The rest is in the read-ahead: take it. */
   (void) memcpy ((void *) p, (void *) fp->_p, resid);
   fp->_r -= resid;
   fp->_p += resid;
@@ -139,7 +144,9 @@ extern int Newlib_MallocTrimR(void *, unsigned int);
   } \
 }
 
-/* Gives a block of memory back to the heap, joining it with free blocks beside it so they can be reused as one.
+/* Gives a block of memory back to the C library's pool (the worker behind free). Free blocks next to it are joined
+   with it, so that the space can be used again as one larger block. In: `reent_ptr`, the library's working record;
+   `mem`, the block (0 does nothing).
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_123BE8.c _free_r
@@ -158,6 +165,7 @@ void _free_r(void *reent_ptr, void *mem)  {
     if (mem == 0)
         return;
 
+    /* Step 1. Lock the pool. Find the block's header, its size and the block after it. */
     Newlib_MallocLock(reent_ptr);
 
     p = mem2chunk(mem);
@@ -167,6 +175,8 @@ void _free_r(void *reent_ptr, void *mem)  {
     next = chunk_at_offset(p, sz);
     nextsz = chunksize(next);
 
+    /* Step 2. The block touches the unused top of the pool: join it to the top (and the free block before it, if any).
+       If the top is now large, give memory back to the system. */
     if (next == top) {
         sz += nextsz;
         if (!(hd & PREV_INUSE)) {
@@ -183,10 +193,12 @@ void _free_r(void *reent_ptr, void *mem)  {
         return;
     }
 
+    /* Step 3. Otherwise mark the block as free in the next block's header. */
     set_head(next, nextsz);
 
     islr = 0;
 
+    /* Step 4. Join with the block before, if that is free. */
     if (!(hd & PREV_INUSE)) {
         prevsz = p->prev_size;
         p = chunk_at_offset(p, -prevsz);
@@ -197,6 +209,7 @@ void _free_r(void *reent_ptr, void *mem)  {
             unlink(p, bck, fwd);
     }
 
+    /* Step 5. Join with the block after, if that is free. */
     if (!(inuse_bit_at_offset(next, nextsz))) {
         sz += nextsz;
         if (!islr && next->fd == last_remainder) {
@@ -206,6 +219,7 @@ void _free_r(void *reent_ptr, void *mem)  {
             unlink(next, bck, fwd);
     }
 
+    /* Step 6. Write the joined block's size at both ends and file it in the list of free blocks for its size. Unlock. */
     set_head(p, sz | PREV_INUSE);
     set_foot(p, sz);
     if (!islr)

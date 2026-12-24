@@ -8,8 +8,11 @@
 #define ZLIB_INTERNAL
 #include "capcom/zlib.h"
 
-/* inflate_flush: copies as much as possible from the sliding window to
- * the output area.
+/* Moves unpacked bytes from the unpacker's window to the caller's output area, as many as fit, and adds them to the
+   running checksum. The window is a ring, so the bytes may lie in two stretches: up to the window's end, then from its
+   start.
+   In: `s`, the block reader; `z`, the stream; `r`, the result so far. Out: `r`, with "no progress" (-5) turned to 0
+   when something was moved.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH2 0x00757010
@@ -19,6 +22,7 @@ int inflate_flush(inflate_blocks_statef *s, z_streamp z, int r) {
     Bytef *q;
 
     /* local copies of source and destination pointers */
+    /* Step 1. The first stretch: from the read point to the write point, or to the window's end when the data wraps. */
     p = z->next_out;
     q = s->read;
 
@@ -46,6 +50,7 @@ int inflate_flush(inflate_blocks_statef *s, z_streamp z, int r) {
     q += n;
 
     /* see if more to copy at beginning of window */
+    /* Step 2. At the window's end, wrap to its start and move the second stretch in the same way. */
     if (q == s->end) {
         /* wrap pointers */
         q = s->window;
@@ -78,6 +83,7 @@ int inflate_flush(inflate_blocks_statef *s, z_streamp z, int r) {
     }
 
     /* update pointers */
+    /* Step 3. Note how far the output and the read point have got. */
     z->next_out = p;
     s->read = q;
 
@@ -93,7 +99,11 @@ int inflate_flush(inflate_blocks_statef *s, z_streamp z, int r) {
 #define DO8(buf,i)  DO4(buf,i); DO4(buf,i+4);
 #define DO16(buf)   DO8(buf,0); DO8(buf,8);
 
-/* adler32: the check value of len bytes at buf, added to the one so far; 1, the start value, without a buffer.
+/* Works out zlib's checksum (called Adler-32) of a block of data, or adds a block to a checksum in progress. The
+   checksum is two running sums kept under 65,521: one of the bytes, and one of that first sum after every byte. The
+   unpacker compares it with the one stored in the stream to be sure the data came out right.
+   In: `adler`, the checksum so far (1 to start); `buf`, `len`, the data. Out: the new checksum; 1 when no data is
+   given.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH2 0x007539B0 (the code of adler32)
@@ -106,6 +116,8 @@ uLong adler32(uLong adler, const Bytef *buf, uInt len) {
         return 1L;
     }
 
+    /* Add the bytes in runs short enough that the sums cannot overflow, 16 bytes at a time for speed, then bring both
+       sums back under 65,521. */
     while (len > 0) {
         k = len < NMAX ? len : NMAX;
         len -= k;
@@ -123,5 +135,6 @@ uLong adler32(uLong adler, const Bytef *buf, uInt len) {
         s1 %= BASE;
         s2 %= BASE;
     }
+    /* Join the two sums into one number. */
     return (s2 << 16) | s1;
 }

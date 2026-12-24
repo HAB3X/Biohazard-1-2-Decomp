@@ -56,8 +56,13 @@ unsigned long strtoul();
 long atol(const char *s);
 double atof(const char *s);
 
-/* Reads fields from fp as the format text asks and stores them through the pointers in ap0. Returns how many were
-   stored, or -1 when the input ends before the first.
+/* Reads values out of a file's text following a pattern, such as "%d %s" for a whole number and then a word. It is the
+   worker behind the C library's scanf family (newlib's __svfscanf).
+   In: `fp`, the file; `fmt0`, the pattern; `ap0`, the places to store the values. Out: how many values were stored; -1
+   when the input ran out before any was.
+   Step map: 1 read the next pattern character; 2 read a "%" item's options and kind; 3 skip blanks in the input; 4
+   read the value by kind (characters, a set of characters, a word, a whole number, a decimal number); 5 the two ways
+   of stopping early.
    Games: Both games.
    Versions: Japanese. */
 // src: DOTR src/sdk/newlib_8.c func_0019F6E8
@@ -89,10 +94,12 @@ int func_0019F6E8(FILE *fp, const char *fmt0, void *ap0) {
   nread = 0;
   for (;;)
     {
+      /* Step 1. The next pattern character. The pattern's end finishes the job. */
       wc = *fmt;
       fmt += nbytes;
       if (wc == 0)
         return nassigned;
+      /* A blank in the pattern matches any run of blanks in the input. */
       if (nbytes == 1 && ((_ctype_+1)[(unsigned)(wc)]&010))
         {
           for (;;)
@@ -105,8 +112,13 @@ int func_0019F6E8(FILE *fp, const char *fmt0, void *ap0) {
             }
           continue;
         }
+      /* Any other character but "%" must appear in the input as it is. */
       if (wc != '%')
         goto literal;
+      /* Step 2. A "%" item. Read its options: "*" (read but do not store), "l", "L" and "h" (the size of the place to
+         store into) and a width in digits. Then its kind: d, i, o, u, x for whole numbers in various bases; e, f, g
+         for decimal numbers; s for a word; "[" for a set of allowed characters; c for raw characters; p for an
+         address; n to store how many characters have been read so far. */
       width = 0;
       flags = 0;
     again:
@@ -236,6 +248,7 @@ int func_0019F6E8(FILE *fp, const char *fmt0, void *ap0) {
           base = 10;
           break;
         }
+      /* Step 3. Make sure there is input. Every kind but raw characters and sets skips blanks first. */
       if ((fp->_r <= 0 && __srefill(fp)))
         goto input_failure;
       if ((flags & 0x20) == 0)
@@ -252,6 +265,7 @@ int func_0019F6E8(FILE *fp, const char *fmt0, void *ap0) {
         }
       switch (c)
         {
+        /* Step 4, kind c. Raw characters: exactly `width` of them (1 if not given). */
         case 0:
           if (width == 0)
             width = 1;
@@ -291,6 +305,7 @@ int func_0019F6E8(FILE *fp, const char *fmt0, void *ap0) {
               nassigned++;
             }
           break;
+        /* Kind "[". Characters for as long as they belong to the set. None at all is a mismatch. */
         case 1:
           if (width == 0)
             width = ~0;
@@ -336,6 +351,7 @@ int func_0019F6E8(FILE *fp, const char *fmt0, void *ap0) {
             }
           nread += n;
           break;
+        /* Kind s. A word: characters up to the next blank. */
         case 2:
           if (width == 0)
             width = ~0;
@@ -369,6 +385,8 @@ int func_0019F6E8(FILE *fp, const char *fmt0, void *ap0) {
               nassigned++;
             }
           continue;
+        /* Whole numbers. Collect the characters that can belong to a number in this base (a sign first, "0x" in front
+           for base 16), then turn them into a number with strtol or strtoul and store it at the size asked for. */
         case 3:
           if (--width > sizeof (buf) - 2)
             width = sizeof (buf) - 2;
@@ -488,6 +506,9 @@ int func_0019F6E8(FILE *fp, const char *fmt0, void *ap0) {
             }
           nread += p - buf;
           break;
+        /* Decimal numbers. Collect a sign, digits, one decimal point and one exponent part. Leading zeros are counted
+           and dropped, with the exponent corrected to match, so that a long run of zeros cannot overflow the
+           collecting area. Then atof turns the text into a number. */
         case 4:
         {
           long leading_zeroes;
@@ -632,6 +653,8 @@ int func_0019F6E8(FILE *fp, const char *fmt0, void *ap0) {
         }
         }
     }
+/* Step 5. Input ran out: the count so far, or -1 when nothing was stored. A character that did not fit the pattern:
+   the count so far. */
 input_failure:
   return nassigned ? nassigned : -1;
 match_failure:

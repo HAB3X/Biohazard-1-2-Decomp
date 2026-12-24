@@ -31,7 +31,9 @@ extern int _sceMcFatFlushFatCache(int);
 extern int func_002BAD48(int);
 extern int func_00183FA0(int);
 
-/* Deletes a file or an empty directory: marks its entry unused and frees its clusters.
+/* Deletes a file, or an empty folder, from a memory card. This is the worker behind "delete save".
+   In: `dev`, the card; `path`. Out: 0 when deleted. 0x8101000D when the entry may not be written. 0x8101005A when a
+   folder is not empty. 0x8101006F on a card error. Other codes from the search.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B9F10.c func_002B9F10
@@ -43,10 +45,12 @@ int func_002B9F10(int dev, char *path) {
     int cnt;
     int err;
     unsigned int cur, cl;
+    /* Step 1. The card must be usable. */
     err = func_00183FA0(dev);
     if (err) {
         return err;
     }
+    /* Step 2. Turn the path into a full one and find the entry. */
     err = func_002B8188(dev, path, full);
     if (err) {
         return err;
@@ -55,9 +59,11 @@ int func_002B9F10(int dev, char *path) {
     if (err != 0x81010011) {
         return err;
     }
+    /* Step 3. An entry that may not be written cannot be deleted. */
     if (!(st.mode & 2)) {
         return 0x8101000D;
     }
+    /* Step 4. A folder must be empty: listing it must show only "." and "..". */
     if (st.mode & 0x20) {
         Libc_Strcpy(tmp, full);
         Libc_Strcat(tmp, D_004AC220);
@@ -69,6 +75,7 @@ int func_002B9F10(int dev, char *path) {
             return 0x8101005A;
         }
     }
+    /* Step 5. Mark the entry as unused in its folder and write that out. */
     st.mode ^= 0x8000;
     err = _SetEntryByPos(dev, &st, parent, index);
     if (err) {
@@ -77,6 +84,7 @@ int func_002B9F10(int dev, char *path) {
     if (!func_002BAD48(dev)) {
         return 0x8101006F;
     }
+    /* Step 6. Free the file's blocks: walk its chain, clearing the "in use" bit of each block, until the chain's end. */
     if (st.cl == 0xFFFFFFFF) {
         return 0;
     }
@@ -102,6 +110,8 @@ int func_002B9F10(int dev, char *path) {
         }
         cl &= 0x7FFFFFFF;
     }
+    /* Step 7. Write the table and the data held in memory back to the card, and note that free blocks may now start
+       lower. */
     if (!_sceMcFatFlushFatCache(dev)) {
         return 0x8101006F;
     }
