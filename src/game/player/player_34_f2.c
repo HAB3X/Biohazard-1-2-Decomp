@@ -1168,11 +1168,11 @@ void Boss_DeathUnderbelly(ActorF2 *a) {
     }
 }
 
-/* Action handler: step 0 shows the actor, restores its full health, sends the action record and, when func_0065A7E0
-   accepts, starts motion 0xA, otherwise it skips to step 0xFF; step 1 waits for the animation, drops the actor 150
-   units (times its scale) and starts motion 2; step 2 starts motion 0xB when the actor has fallen to within 116 units
-   (times its scale) of the floor; step 3 sends the record and hands over to Enemy_PickNextAction; every call copies the
-   position into the matrix.
+/* Action handler: step 0 shows the actor, restores its full health, sends the action record and, when
+   Enemy18_ClingToWall accepts, starts motion 0xA, otherwise it skips to step 0xFF; step 1 waits for the animation,
+   drops the actor 150 units (times its scale) and starts motion 2; step 2 starts motion 0xB when the actor has fallen
+   to within 116 units (times its scale) of the floor; step 3 sends the record and hands over to Enemy_PickNextAction;
+   every call copies the position into the matrix.
    File 2 only. */
 void Enemy_Revive(ActorF2 *a) {
 
@@ -1186,7 +1186,7 @@ void Enemy_Revive(ActorF2 *a) {
         Enemy_SendChangedMessage(a, 8);
         Enemy_ChangeShape(a, 0);
         ((ActorAltF2 *)a)->unkBBB = 0;
-        if ((s8)func_0065A7E0(a) != 0) {
+        if ((s8)Enemy18_ClingToWall(a) != 0) {
             Actor_ChangeMotion(a, 0xA, 0.0f);
             a->unkC48 = 0;
             gEnemySets[a->set].hiddenStep = 0;

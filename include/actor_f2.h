@@ -180,7 +180,7 @@ typedef struct ActorF2 {
     u8 padBCB;
     u8 unkBCC; /* 0xBCC */
     u8 unkBCD; /* 0xBCD */
-    u8 padBCE[0xBD2 - 0xBCE];
+    u8 unkBCE[4]; /* 0xBCE: players, by how much it wants them */
     u16 unkBD2; /* 0xBD2 */
     f32 unkBD4; /* 0xBD4 */
     f32 unkBD8; /* 0xBD8 */
@@ -592,7 +592,9 @@ typedef struct {
     u8 room; /* 0x01 */
     u8 unk2; /* 0x02 */
     u8 index; /* 0x03: the record's own position in the table */
-    u8 pad4[0x12];
+    u8 pad4[4];
+    Vec3 at; /* 0x08: where it is as it is pushed */
+    u8 pad14[2];
     s8 unk16; /* 0x16 */
     s8 unk17; /* 0x17 */
     u8 unk18; /* 0x18 */

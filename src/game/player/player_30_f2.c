@@ -978,7 +978,7 @@ void choose_actor_gauge_flag(ActorD *a) {
     a->unkBBC.word |= 0x800000;
 }
 
-/* Runs func_0063A470 against every player other than the actor itself and returns the last non-zero result.
+/* Runs Char_TakeIfNearer against every player other than the actor itself and returns the last non-zero result.
    File 2 only. */
 s32 func_0063A6B0(ActorD *a, s32 x, f32 range) {
     f32 r = range;
@@ -989,7 +989,7 @@ s32 func_0063A6B0(ActorD *a, s32 x, f32 range) {
         ActorD *e = &gPlayers[i];
 
         if (a->kind != e->kind) {
-            s32 hit = func_0063A470(a, e, &r, x);
+            s32 hit = (s32)Char_TakeIfNearer((DrawObjFull *)a, (DrawObjFull *)e, &r, x);
 
             if (hit != 0) {
                 result = hit;
@@ -999,8 +999,8 @@ s32 func_0063A6B0(ActorD *a, s32 x, f32 range) {
     return result;
 }
 
-/* Runs func_0063A470 against every actor of another kind in the table and every actor of the linked list, and returns
-   the last non-zero result.
+/* Runs Char_TakeIfNearer against every actor of another kind in the table and every actor of the linked list, and
+   returns the last non-zero result.
    File 2 only. */
 s32 func_0063A750(ActorD *a, s32 x, f32 range) {
     f32 r = range;
@@ -1011,7 +1011,7 @@ s32 func_0063A750(ActorD *a, s32 x, f32 range) {
     for (i = 0; i < gCharacterCount; i++) {
         e = &gPlayers[i];
         if (a->kind != e->kind) {
-            s32 hit = func_0063A470(a, e, &r, x);
+            s32 hit = (s32)Char_TakeIfNearer((DrawObjFull *)a, (DrawObjFull *)e, &r, x);
 
             if (hit != 0) {
                 result = hit;
@@ -1019,7 +1019,7 @@ s32 func_0063A750(ActorD *a, s32 x, f32 range) {
         }
     }
     for (e = gNpcList; e != NULL; e = e->next) {
-        s32 hit = func_0063A470(a, e, &r, x);
+        s32 hit = (s32)Char_TakeIfNearer((DrawObjFull *)a, (DrawObjFull *)e, &r, x);
 
         if (hit != 0) {
             result = hit;

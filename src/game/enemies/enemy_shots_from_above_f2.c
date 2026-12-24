@@ -9,6 +9,7 @@
 /* On the machine that runs the room, picks three nav points to fire at and, one time in three, a player who is in the
    room.
    File 2 only. */
+/* match: Char_IsOutOfGame has no prototype here: the original takes its result as a full int. */
 void Enemy_PickShotSpots(ActorF2 *o) {
     s32 who[4];
     u32 i;

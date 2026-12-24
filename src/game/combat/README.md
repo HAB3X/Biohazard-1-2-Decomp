@@ -49,4 +49,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Hit_SweepAngle` | Hits the targets in a part of a ball: within a distance and two opening angles of a direction |
 | `Hit_SweepLine` | Follows a line, or a ball along it when the radius is above 0, and hits what it meets first: in each target when the attack hits all, else in the nearest |
 
+### [shot_may_hit_f2.c](shot_may_hit_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Shot_MayHit` | Whether a shot may hit a character: not who fired it or who owns that one, and only the kinds its mask has |
+
 Made by `tools/signs.py`.

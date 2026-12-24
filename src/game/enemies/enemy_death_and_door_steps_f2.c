@@ -235,7 +235,7 @@ void Enemy_StepHurtMotion(ActorF2 *o) {
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(o, 1.0f) != 0) {
-            if (func_006DAB90(o) != 0) {
+            if (Thanatos_TryStrikePlayer(o) != 0) {
                 return;
             }
             Enemy_RecoverFromHit(o);

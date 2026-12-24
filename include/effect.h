@@ -81,7 +81,13 @@ typedef struct Obj250L {
     u8 unkF8[28];
     s16 partIds[16];    /* 0x114 */
     void *parts[16];    /* 0x134 */
-    u8 unk174[0x1E4 - 0x174];
+    union {
+        u8 unk174[0x1E4 - 0x174];
+        struct {
+            u8 pad174[0x24];
+            f32 shown;               /* 0x198: how much of it shows, from 0 to 1 */
+        };
+    };
     f32 unk1E4[3];      /* 0x1E4: where it is drawn (Effect_QueuePictureDraw) */
     Mat44 *mtx;         /* 0x1F0: follows this matrix (pos is then an offset) */
     void *unk1F4;       /* 0x1F4 */

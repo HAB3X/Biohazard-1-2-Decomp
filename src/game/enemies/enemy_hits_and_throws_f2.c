@@ -75,7 +75,7 @@ s32 Enemy16_TakeHit(ActorF2 *o) {
 /* Takes a hit: who did it, from which of eight sides, and the damage, a fifth of it but for a hit of kind 4. Goes to
    its death, to an attack or to a knockback. Returns 0 when the hit does nothing or kills it.
    File 2 only. */
-s32 Boss_TakeHit(ActorF2 *o) {
+s32 Thanatos_TakeHitB(ActorF2 *o) {
     s16 ang[4];
 
     Enemy_RollWaitByDifficulty((Thing *)o, o->unkC47);
@@ -130,6 +130,7 @@ s32 Boss_TakeHit(ActorF2 *o) {
 
 /* Is thrown away from its attacker at 10 units a frame, falling, then lies down where it lands.
    File 2 only. */
+/* match: Enemy_GetBearingToPlayer has no prototype here: the original takes its result as a full int. */
 void Dog_StepThrownBack(ActorF2 *o) {
     Vec3 way;
     f32 len;
@@ -185,7 +186,7 @@ void Dog_StepThrownBack(ActorF2 *o) {
 
 /* Waits, unseen, until its set is let out, then drops from above, lands with a shake and dust, and begins.
    File 2 only. */
-void Enemy43_StepDropIn(ActorF2 *o) {
+void Enemy41_StepDropInB(ActorF2 *o) {
     o->moveFlags = 0xB;
     o->noHitTimer = 0xFF;
     o->noFloor = 1;

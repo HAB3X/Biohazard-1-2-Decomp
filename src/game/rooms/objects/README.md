@@ -249,6 +249,16 @@ Drafts that do not match the game yet: `Grid_GetPushStatus`.
 
 **File 1 only.**
 
+### [room_model_push_and_sway_f2.c](room_model_push_and_sway_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `RoomModel_UpdatePushed` | Updates the model of a thing: starts it moving when a push begins, with its place in the grid and the message for the others, and keeps the thing where the ... |
+| `RoomModel_StepPushed` | Moves a thing by 50 units the way it is pushed: faster for a strong character, and faster still for two |
+| `ModelTask_MoveByKeys` | Moves a model of the room up and down by a table of keys, two keys' frames at a time at the half frame rate, with a sound at both ends |
+
 ### [test_grid_slot_edge_free_f2.c](test_grid_slot_edge_free_f2.c)
 
 **File 2 only.**

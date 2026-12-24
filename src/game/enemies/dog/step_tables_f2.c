@@ -4,7 +4,7 @@
 
 /* Actions. */
 EnemyStep D_006DA8A0[6] = {
-    func_005DAD30,
+    Dog_StartF2,
     Dog_RunMoveActionF2,
     func_005DBEC0,
     (EnemyStep)Dog_RunHurtActionF2,

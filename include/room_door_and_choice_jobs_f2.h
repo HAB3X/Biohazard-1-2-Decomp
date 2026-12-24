@@ -69,7 +69,7 @@ void RoomPart_TurnByTimer();
 void Prompt_StartChoice();
 s8 Prompt_StepChoice();
 void Prompt_ShowMessageAndConfirm();
-void func_005B2C80(f32 *pos, s16 life, s32 a, s32 b, f32 scale);
+void func_005B2C80(f32 *pos, f32 scale, s32 turn, s32 kind, s32 on);
 
 void Job_ShowDoorDamage(Job *j);
 void Job_AskToSetFlag(Job *j);

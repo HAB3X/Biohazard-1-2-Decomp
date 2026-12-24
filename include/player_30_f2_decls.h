@@ -50,4 +50,6 @@ extern Times16 D_0074EF10;
 extern s32 gScriptCounters[];
 s32 is_session_offline(void);
 
+DrawObjFull *Char_TakeIfNearer(DrawObjFull *o, DrawObjFull *p, f32 *best, s32 how);
+
 #endif

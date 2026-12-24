@@ -53,7 +53,7 @@ extern u8 D_007173A0[];
 void Enemy_ForgetTargets();
 void spawn_linked_effects_72_73_74(DrawObjFull *o);
 extern u8 D_0071F5A2[];
-void func_005B2C80(f32 *pos, s16 life, s32 a, s32 b, f32 scale);
+void func_005B2C80(f32 *pos, f32 scale, s32 turn, s32 kind, s32 on);
 extern u8 D_0071F5C1[];
 extern u8 D_0071F602[];
 extern u8 D_0071F581[];

@@ -49,7 +49,6 @@ void func_00631EE0(ActorD *a, u8 item);
 extern f32 D_0071C4A0[];
 s16 S16_ClampAbs(s16 v, s16 limit);
 void Enemy32_ChooseNearStep();
-s32 func_0063A470(ActorD *a, ActorD *e, f32 *p, s32 x);
 void PlayerFlag_Put(u32 n, s32 on, u8 player);
 extern u8 gRoomGrid[];
 extern s8 D_004912C8[];

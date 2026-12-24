@@ -14,7 +14,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [caterpillar/](caterpillar) | Giant caterpillar (type 10) | 78 |
 | [cocoon/](cocoon) | Moth cocoon holding a victim (type 38) | 9 |
 | [common/](common) | What enemies share: distances, picking a target, getting up again | 61 |
-| [common_update/](common_update) | Turning, timers and which machine runs an enemy online | 143 |
+| [common_update/](common_update) | Turning, timers and which machine runs an enemy online | 146 |
 | [crow/](crow) | Crow (type 5) | 83 |
 | [crowd/](crowd) | Flat zombies that fill out crowds (type 17) | 3 |
 | [dog/](dog) | Cerberus, the zombie dog (type 2) | 95 |
@@ -34,7 +34,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [severed_arms/](severed_arms) | Pair of severed arms (type 59) | 39 |
 | [targeting/](targeting) | Angles, distances and choosing who to attack | 47 |
 | [tentacle_tip/](tentacle_tip) | Severed tentacle tip (type 55) | 56 |
-| [thanatos/](thanatos) | Thanatos Tyrant (type 43) | 56 |
+| [thanatos/](thanatos) | Thanatos Tyrant (type 43) | 58 |
 | [type_30/](type_30) | Enemy type 30, not identified | 63 |
 | [type_58/](type_58) | Enemy type 58, not identified | 17 |
 | [type_60/](type_60) | Enemy type 60, not identified | 13 |
@@ -204,11 +204,23 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Enemy16_TakeHit` | Takes a hit: who did it, from which side, its effect and sound, and the damage |
-| `Boss_TakeHit` | Takes a hit: who did it, from which of eight sides, and the damage, a fifth of it but for a hit of kind 4 |
-| `Dog_StepThrownBack` | Is thrown away from its attacker at 10 units a frame, falling, then lies down where it lands |
-| `Enemy43_StepDropIn` | Waits, unseen, until its set is let out, then drops from above, lands with a shake and dust, and begins |
+| `Thanatos_TakeHitB` | Takes a hit: who did it, from which of eight sides, and the damage, a fifth of it but for a hit of kind 4 |
+| `Enemy41_StepDropInB` | Waits, unseen, until its set is let out, then drops from above, lands with a shake and dust, and begins |
 | `Enemy41_StepComeThroughDoor` | Comes in through the door its set names, or through one it breaks first, then goes on |
 | `Enemy13_Start` | Sets up enemy type 13: its shapes and marks, and its first step, or its death when its set was already dead |
+
+### [enemy_lunge_and_come_back_f2.c](enemy_lunge_and_come_back_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy_StartLurking` | Sets up an enemy that waits for a player to come near: its marks, how far it hears, which of three places it is at in two rooms, and its waiting motion |
+| `Enemy_StepLungeOut` | Lunges out from where it waits, with sounds and, in two rooms, a splash where it comes out; goes back to waiting when its motion ends |
+| `Crow_StepFadeAndReturn` | Is dead: fades out, waits until its set's time is up, and comes back at a point of the room with full health |
+| `Enemy49_StepFadeAndReturn` | Crow_StepFadeAndReturn of enemy type 49 |
+| `Scissortail_StepFlyBack` | Comes back: flies in for one motion with full health, lands, and goes for its target |
+| `Dog_StartF2` | Sets up a dog or a hyena: its shapes, wider in two rooms, its marks, and its first step, or its death when its set was dead |
 
 ### [enemy_shots_from_above_f2.c](enemy_shots_from_above_f2.c)
 
@@ -216,7 +228,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_PickShotSpots` | On the machine that runs the room, picks three nav points to fire at and, one time in three, a player who is in the room |
 | `Enemy_FireAtShotSpots` | Every 10 frames fires at the next of its three spots; when a player was picked the last two go to where the player stood |
 | `Task_HoldPartsAtChest` | Keeps the ends of an enemy's arm at its target's chest while it holds on, then lets go and ends |
 
@@ -249,6 +260,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Thanatos_StepStand` | Stands in the motion of its step until its time is up, then roars, dodges or attacks |
 | `Licker_SetStepTimers` | Sets how long the licker's step lasts, from a random number and, when it lies, from the difficulty, and picks its variant |
 
+### [enemy_type_18_cling_to_wall_f2.c](enemy_type_18_cling_to_wall_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Identity_F32` | Its value as it is: the original adds two of the three sums in the other order |
+| `Enemy18_ClingToWall` | Looks for a wall ahead of it and hangs on it: turned to the wall, leaning as the wall does, moved by what pushes it |
+
 ### [enemy_type_18_jump_f2.c](enemy_type_18_jump_f2.c)
 
 **File 2 only.**
@@ -276,6 +296,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy32_StepTurnToRoute` | Turns to the first point of its route, or to its target (variants 3 and 5), then goes on |
 | `Enemy32_ChooseNearStep` | Chooses its next step by where the target is: over the edge, behind it or near; a flag of the scenario sends it away |
 | `Enemy32_StepWalkToSpot` | Walks to its spot for at most 10 seconds and tells the others; a target in reach on the way is gone for |
+
+### [enemy_type_41_take_hit_f2.c](enemy_type_41_take_hit_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy41_TakeHit` | Takes a hit: who did it, from which of eight sides, its effect and the damage |
+| `Enemy41_TakeHitB` | Enemy41_TakeHit of the other copy, which sets one of two event flags when it dies, by its kind |
 
 ### [enemy_type_44_spot_and_turn_f2.c](enemy_type_44_spot_and_turn_f2.c)
 

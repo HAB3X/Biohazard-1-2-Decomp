@@ -119,6 +119,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `pick_random_available_motion` | Picks at random one of the ids in a list (ended by 0xFFFF) out of the first 16 that a motion lookup accepts for the enemy; 0 when it accepts none |
 | `Enemy_TickEverySecond` | Counts frames for an enemy that this machine runs and returns 1 once a second, 0 otherwise |
 
+### [enemy_goal_and_tilt_messages_f2.c](enemy_goal_and_tilt_messages_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `EnemyMsg_ApplyStepOneInterest` | Applies a message with an enemy's step, both timers, its place and one interest; an enemy of type 32 that is coming out in room 7 is left alone |
+| `EnemyMsg_ApplyStepAndTiltB` | Applies a message with an enemy's step, its place, how it leans and both of its interests |
+| `EnemyMsg_ApplyStepAndGoal` | Applies a message with an enemy's step, its timer, its place and the point it goes to, and what types 33, 41 and 43 add |
+
 ### [enemy_handlers_f1.c](enemy_handlers_f1.c)
 
 **File 1 only.**

@@ -32,7 +32,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `set_way` | Gives the character a way to go, from its first step, unless it is being moved by a script |
-| `Npc_StepFollowPlayer` | Follows its player: walks when more than 100 units away, stands when nearer, and gives up beyond 300 |
 
 ### [npc_small_f2.c](npc_small_f2.c)
 
@@ -76,6 +75,14 @@ Drafts that do not match the game yet: `func_006A0AB0`.
 | `Npc_SetUpFromTable` | Sets up an extra character from its row: health, virus, speed, damage and size |
 | `Npc_UpdateTalkAndLife` | Runs a character's conversation turn while it lives, starting the line its record gives it; when it is dying or dead, notes that and tells the others |
 | `Talk_AnswerOrStart` | Answers who spoke to the character, or for a player starts the first line whose conditions are met |
+
+### [npc_way_to_player_f2.c](npc_way_to_player_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `set_way` | Gives the character a way to go, from its first step, unless it is being moved by a script |
 
 ### [other_characters_f2.c](other_characters_f2.c)
 

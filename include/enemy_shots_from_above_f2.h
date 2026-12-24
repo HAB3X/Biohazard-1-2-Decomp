@@ -28,11 +28,6 @@ typedef struct {
     BonePlace *parts[1];
 } ModelPartsHere;
 
-typedef struct {
-    u8 unk0[0x824];
-    BonePlace *parts[1];
-} ModelPartsNext;
-
 extern DrawObjFull gPlayers[];
 extern u16 gOptionsScenario[];
 extern f32 D_0024928C;

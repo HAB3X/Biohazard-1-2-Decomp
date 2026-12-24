@@ -8,7 +8,7 @@ CharStep jtbl_006DECD0[14] = {
     Char_RunKindStep,
     func_0064D5C0,
     func_0059CC00,
-    func_0059D250,
+    Char_RunDeathAction,
     (CharStep)Actor_RunActionFiveF2,
     Char_StepAction6,
     (CharStep)func_00652CA0,
@@ -126,7 +126,7 @@ CharStep jtbl_006DED10[226] = {
     actor_action_one_state5f_anchor_motion_and_model_root_compensation_candidate,
     /* 0x60 to 0x6F */
     func_0060C370,
-    func_0060CA90,
+    Char_StepWalkOnFromSpot,
     (CharStep)Char_PlayConditionMotion,
     f2_func_006482D0,
     Char_GoToDoorAndTurnAround,
@@ -208,7 +208,7 @@ CharStep jtbl_006DED10[226] = {
     func_006098B0,
     func_00609F20,
     Char_HoldAtGrid,
-    func_0060A420,
+    Char_StepTakeHoldToPush,
     /* 0xB0 to 0xBF */
     func_0060A650,
     func_0060A960,

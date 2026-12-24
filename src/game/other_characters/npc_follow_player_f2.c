@@ -23,6 +23,7 @@ static inline void set_way(Npc *n, s32 way) {
 
 /* Follows its player: walks when more than 100 units away, stands when nearer, and gives up beyond 300.
    File 2 only. */
+/* match: Npc_GetFollowedPlayer has no prototype here: the original takes its result as a full int. */
 void Npc_StepFollowPlayer(Npc *n) {
     DrawObjFull *p;
     f32 d;
@@ -60,7 +61,7 @@ void Npc_StepFollowPlayer(Npc *n) {
     if (d > 100.0f) {
         set_way(n, 1);
         if (n->followWait == 0) {
-            func_006F9420(n, p);
+            Npc_FindWayToPlayer(n, p);
         }
     } else {
         set_way(n, 0);

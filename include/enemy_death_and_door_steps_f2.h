@@ -38,7 +38,7 @@ s32 get_first_room_owner();
 void GammaHunter_AlignToFloor();
 void Enemy_StartMotionForSet(Thing *, s32, u8, f32, f32);
 void Enemy_RecoverFromHit();
-s32 func_006DAB90();
+s32 Thanatos_TryStrikePlayer();
 void Scissortail_StartMotion();
 void Scissortail_SetAction();
 u8 *Epp_LookUpRespawnPoint();

@@ -94,7 +94,7 @@ extern u8 *D_003937A0[]; /* the targets that can be hit this frame */
 extern u8 gRuleBits;
 
 s8 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 kind, s32 a, s32 *which);
-s32 func_0054B2B0(HitPacket *p, ContactTarget *t);
+s32 Shot_MayHit();
 f32 func_0054C600(ContactTarget *t, HitPacket *p, u8 *kind);
 s32 find_segment_sphere_boundary_point_with_additional_admission_margin_candidate(f32 r, const f32 *from,
         const f32 *to, const f32 *center, f32 *out, f32 margin);
@@ -170,7 +170,7 @@ s32 Hit_SweepSphereOnTargets(HitPacket *p, const f32 *from, const f32 *to, f32 *
 
     for (i = 0; i < D_0023BE08; i++) {
         t = (ContactTarget *)D_003937A0[i];
-        if (func_0054B2B0(p, t) != 0) {
+        if (Shot_MayHit(p, t) != 0) {
             bestDist = 0.0f;
             groupCount = 0;
             shapeData = t->shapeData;
@@ -321,7 +321,7 @@ s32 Hit_SweepAngularVolume(HitPacket *p, const f32 *from, s32 aim, f32 openA, f3
 
     for (i = 0; i < D_0023BE08; i++) {
         t = (ContactTarget *)D_003937A0[i];
-        if (func_0054B2B0(p, t) != 0) {
+        if (Shot_MayHit(p, t) != 0) {
             shapeData = t->shapeData;
             recorded = 0;
             pos = t->shapePos;

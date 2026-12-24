@@ -23,7 +23,7 @@ void Job_ShowDoorDamage(Job *j) {
     if (D_004776E0[j->args[1]][j->args[2]] <= 0) {
         EvFlag_PutAsOurs(j->args[0], 1);
         if (gOptionsRoom[0] == 45) {
-            func_005B2C80(&dust.x, 0, 3, 1, 1.0f);
+            func_005B2C80(&dust.x, 1.0f, 0, 3, 1);
         }
     } else if (gOptionsRoom[0] == 16 || gOptionsRoom[0] == 45) {
         if (j->step == 0) {
@@ -38,7 +38,7 @@ void Job_ShowDoorDamage(Job *j) {
                 break;
             case 45:
                 request_bank2_sound_remapped(&crack, 0x76);
-                func_005B2C80(&dust.x, 0, 3, 0, 1.0f);
+                func_005B2C80(&dust.x, 1.0f, 0, 3, 0);
                 break;
             }
         }

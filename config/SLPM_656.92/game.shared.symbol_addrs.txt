@@ -2465,7 +2465,6 @@ Grid_FindById = 0x006897A0; // type:func
 Grid_EnableById = 0x00689800; // type:func
 Grid_Disable = 0x00689880; // type:func guess
 Grid_BuildBlockedGrid = 0x00689E90; // type:func
-f2_func_0068A170 = 0x0068A170; // type:func
 Grid_AddAllCollision = 0x0068A3B0; // type:func
 Grid_AddCollision = 0x0068A430; // type:func
 // src: BEHAVIOUR Returns 1 when the grid column before the room object is inside the grid and free in every row it covers, othe (blind reading round 4)

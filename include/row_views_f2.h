@@ -101,4 +101,9 @@ typedef struct {
     u16 left;
 } CameraWaitWork;
 
+typedef struct {
+    u8 unk0[0x824];
+    BonePlace *parts[1];
+} ModelPartsNext;
+
 #endif

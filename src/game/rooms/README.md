@@ -12,7 +12,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|---|
 | [collision/](collision) | Floor heights, walls and triangles of the room | 18 |
 | [lights/](lights) | Room lighting and fog | 49 |
-| [objects/](objects) | Objects in the room, the grid they stand on, and pushing them | 106 |
+| [objects/](objects) | Objects in the room, the grid they stand on, and pushing them | 109 |
 
 ## Files here
 
@@ -201,6 +201,23 @@ Drafts that do not match the game yet: `set_door_slot_pose_from_first_key`, `sta
 | `Job_KeepDoorWhole` | Keeps a door's health at 1000 and shakes its model at each blow, until the scenario's flag breaks it |
 | `Job_UseItemAtSpot` | Uses an item at a spot: the player who claims it loses the item and sets the flags |
 | `Job_FlagActionInZone` | Sets a flag when a player does action 0x2C in a zone, for 90 frames each; it clears another flag as long |
+
+### [room_model_and_choice_jobs_f2.c](room_model_and_choice_jobs_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `EvFlag_IsSet` | Whether event flag n is set |
+| `Job_ShowDoorBlows` | Shows the blows a door takes: a sound and dust at each one, others when it breaks, and then its flag |
+| `Job_ShowDoorBlowsB` | Job_ShowDoorBlows for doors with a table of their own for the dust |
+| `Job_RaiseModelWithPrompt` | Shows a camera and a prompt, raises a model of the room and waits a second |
+| `Job_RaiseModelWithCamera` | Shows a camera for a second while a model of the room rises, then sets a flag of the player |
+| `Job_TurnTwoModelsUntilRoll` | Turns two models of the room a step each time a flag of the scenario comes, until the number it rolled is reached; then sets its event flag |
+| `Job_ShowCameraWithTwoSounds` | Shows a camera with two sounds, 20 frames apart, and three seconds later a prompt |
+| `Job_ShowCameraForASecond` | Shows a camera for a second, with a prompt until its flag is set |
+| `Job_AskWithCameraOnce` | Asks the player with a camera of the room on, and for a yes sets a flag that was not set, with a sound |
+| `Job_AskWithCameraAndLine` | Asks the player with a camera of the room on, and for a yes sets two flags of the player, with a line or a sound |
 
 ### [room_switch_tables_f1.c](room_switch_tables_f1.c)
 

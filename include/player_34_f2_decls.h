@@ -10,7 +10,7 @@ extern EnemySet gEnemySets[];
 void Enemy_ChangeShape(ActorF2 *o, u8 shape);
 void Player_RoomStartOwn();
 void func_0063FE30(ActorF2 *a);
-s32 func_0065A7E0(ActorF2 *a);
+s32 Enemy18_ClingToWall();
 extern ActorF2 *gEnemyList;
 void Zombie_SetMotionBlend();
 /* match: no prototype, the callers pass two or three of its arguments. */

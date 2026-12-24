@@ -69,6 +69,20 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_GetSideOfRange` | Which side of the range ahead of t (width wide) the character is on: 0 inside it, 1 past its positive end, 0xFF past its negative end |
 | `Char_StepStandingReady` | A character standing ready: a player first looks for something to do in its zones |
 
+### [char_death_and_door_walk_f2.c](char_death_and_door_walk_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `stand_again` | Stands the character up again: action 1, step 0, with its standing motion |
+| `start_step` | Starts a step of an action |
+| `Char_RunDeathAction` | Runs action 4, dying or leaving the game: lets go of everything, notes it for the end screen, and runs its step |
+| `Char_StepWalkOnFromSpot` | Motion kinds 0x38 and 0x40: goes to its spot, waits as long as the door asks, then walks on for so many units |
+| `Char_StepTakeHoldToPush` | Motion kind 8: takes hold of a thing of the room to push it, while the thing is still there |
+| `Char_CheckTakeItemStep` | Step 0x24's check: turns by the stick and, on the button, takes the item; online it asks the server and waits for the answer |
+| `Char_TakeIfNearer` | Whether p is nearer than `best` in the same room and fit for what is asked (`how`): then its distance becomes `best`. Returns p, or NULL |
+
 ### [char_falls_and_wall_steps_f2.c](char_falls_and_wall_steps_f2.c)
 
 **File 2 only.**
@@ -846,8 +860,8 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `Actor_GetPartPosition` | Copies the position of bone `idx` of the actor's model into `out`, or the actor's own position when it has no model or no bones |
 | `ready_held_item_use` | In action 5 with flag 0x800000 set, lets a player use the item in hand (an offline partner counts as holding the buttons 0x440): when the weapon's flags at ... |
 | `choose_actor_gauge_flag` | Sets or clears flag 0x800000 of a player |
-| `func_0063A6B0` | Runs func_0063A470 against every player other than the actor itself and returns the last non-zero result |
-| `func_0063A750` | Runs func_0063A470 against every actor of another kind in the table and every actor of the linked list, and returns the last non-zero result |
+| `func_0063A6B0` | Runs Char_TakeIfNearer against every player other than the actor itself and returns the last non-zero result |
+| `func_0063A750` | Runs Char_TakeIfNearer against every actor of another kind in the table and every actor of the linked list, and returns the last non-zero result |
 | `kill_player_actor` | Kills our own player (the first one offline): drops what they hold, sets action 4 step 7 with the dead status flags and sends that state |
 | `Virus_GetPercent` | The actor's virus count as a percentage of what its character can take |
 | `actor_gauge_threshold` | The virus count that is `percent` of what the player's character can take, plus 5 |
@@ -975,7 +989,7 @@ Drafts that do not match the game yet: `Scissortail_ReactToHit`, `interpolate_po
 | `Enemy_UpdateClassC` | The same state dispatcher for the state with the handlers at D_007201B0; it sets byte 0x32 to 0xFF once the health is gone and only sizes the enemy in steps 0 ... |
 | `Enemy_DeathCollapse` | Action handler of a dead enemy: step 0 clears its health and starts motion 0x13, turning it round when it came from motion 0x18; step 1 starts motion 0x14 ... |
 | `Boss_DeathUnderbelly` | Action handler: step 0 clears the actor's health, marks its enemy set and, in room 0xA variant 0x20, puts the actor at its fixed spot and raises event flag ... |
-| `Enemy_Revive` | Action handler: step 0 shows the actor, restores its full health, sends the action record and, when func_0065A7E0 accepts, starts motion 0xA, otherwise it ... |
+| `Enemy_Revive` | Action handler: step 0 shows the actor, restores its full health, sends the action record and, when Enemy18_ClingToWall accepts, starts motion 0xA, otherwise ... |
 | `Enemy_PickNextAction` | Picks the enemy's next action: remembers the current action and step, clears the phases, runs the chooser for its variant (byte 5) and arms its timers |
 | `Boss_ChooseNextAction` | Picks the enemy's next state: 1 step 0xD while it is more than 50 short of the x limit 11488, 2 step 5 when the player passes the interaction test, 2 step 6 ... |
 | `Enemy_OnHit` | Starts the answer to a hit: remembers the player the enemy holds, passes a pending 1 at 0xB36 on to that player as 6, works out which side the player is on, ... |

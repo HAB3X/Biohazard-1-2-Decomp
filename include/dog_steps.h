@@ -66,7 +66,7 @@ void Dog_HiddenReturnStep(Thing *t);
 #else
 
 /* Actions. */
-void func_005DAD30(Thing *t);
+void Dog_StartF2();
 void Dog_RunMoveActionF2(Thing *t);
 void func_005DBEC0(Thing *t);
 void Dog_RunHurtActionF2(ActorD *a);

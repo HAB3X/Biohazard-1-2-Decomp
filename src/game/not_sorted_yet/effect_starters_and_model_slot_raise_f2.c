@@ -277,7 +277,7 @@ void Effect_SpawnFromRequest(EffectRequest *req) {
     f32 at[3];
     Obj250L *fx;
     s32 kind = req->kind;
-    s16 life;
+    s32 life;
 
     at[0] = req->pos[0];
     at[1] = req->pos[1];
@@ -285,7 +285,7 @@ void Effect_SpawnFromRequest(EffectRequest *req) {
     life = req->life;
     switch (kind) {
     case 0:
-        func_005B2C80(at, life, 1, 1, 1.0f);
+        func_005B2C80(at, 1.0f, life, 1, 1);
         break;
     case 1:
         Effect_Spawn(NULL, at, D_0071F5C1[0], 0x81, 0, 0x1A193,

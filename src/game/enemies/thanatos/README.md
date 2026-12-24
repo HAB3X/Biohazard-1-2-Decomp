@@ -114,6 +114,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Thanatos_SetMotion` | Starts motion from frame start, blending by blend, with each layer's motion bank as variation set has it |
 
+### [thanatos_strike_and_die_f2.c](thanatos_strike_and_die_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Thanatos_TryStrikePlayer` | Sometimes goes for a player at once: its target when that one stands over 100 units above or below it, else the first in its list it can go for, less often ... |
+| `Thanatos_StepDieB` | Dies: marks its set, plays its fall, turned round when it was in the middle of a turn, then its last motion; after a second and a half it sets the event flag ... |
+
 ### [thanatos_turn_and_wait_f1.c](thanatos_turn_and_wait_f1.c)
 
 **File 1 only.**

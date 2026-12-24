@@ -55,9 +55,9 @@ void Nav_GetNodePos();
 void Enemy_ResetShapesAndDecide();
 
 s32 Enemy16_TakeHit(ActorF2 *o);
-s32 Boss_TakeHit(ActorF2 *o);
+s32 Thanatos_TakeHitB(ActorF2 *o);
 void Dog_StepThrownBack(ActorF2 *o);
-void Enemy43_StepDropIn(ActorF2 *o);
+void Enemy41_StepDropInB(ActorF2 *o);
 void Enemy41_StepComeThroughDoor(ActorF2 *o);
 void Enemy13_Start(ActorF2 *o);
 

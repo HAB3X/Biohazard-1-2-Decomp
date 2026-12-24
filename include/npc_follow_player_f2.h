@@ -14,7 +14,7 @@ s32 func_006F9940();
 f32 Char_GetDistance();
 void Npc_StopFollowing();
 s32 func_006F99C0();
-void func_006F9420();
+void Npc_FindWayToPlayer();
 
 void Npc_StepFollowPlayer(Npc *n);
 
