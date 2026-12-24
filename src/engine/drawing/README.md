@@ -43,6 +43,12 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `DrawList_SendFrame` | Sends the frame's draw lists |
 | `Text_WidenToDoubleByte` | Copies Shift-JIS text to dst, turning each single-byte character into its double-byte form (gDoubleByteForms) and copying double-byte characters as they are, ... |
 
+### [effect_draw.c](effect_draw.c)
+
+| Function | What it does |
+|---|---|
+| `Effect_Draw` | Draws an effect: its model part (from its def's model, by frame unless flag 0x4000) with its colour, texture scroll (0x200) and matrix: its own or the one it ... |
+
 ### [fade.c](fade.c)
 
 | Function | What it does |
@@ -192,7 +198,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `draw_object_model` | Draws an object's own model with its skin matrices, the parts with a render block environment mapped |
 | `draw_object_model_cb` | A drawing callback's wrapper for draw_object_model |
 
-Drafts that do not match the game yet: `Camera_SetDefaults`, `func_00348880`, `func_00347D60`, `Effect_Draw`.
+Drafts that do not match the game yet: `Camera_SetDefaults`, `func_00348880`, `func_00347D60`.
 
 ### [ingame_f2.c](ingame_f2.c)
 

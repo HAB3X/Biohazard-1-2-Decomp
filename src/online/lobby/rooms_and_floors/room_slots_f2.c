@@ -93,14 +93,12 @@ void RoomSlots_DrawBlinkMark(NetWidget *w) {
     }
 }
 
-#ifdef NON_MATCHING   /* 6 words, registers only: the original holds the 1 in v1 and i * 2 in a1, here the other way.
-   Also tried: all 24 orders of the four stores, a cast view of pics, declaration orders.
-   2026-12-23: chained stores of the 1 (both orders), a byte view of pics, a pic local, (&pics)->: 6 each.
-   ng-rest: one counter (i) for both loops, the row read before the picture, the task stored first: 6, 14, 8 */
 void RoomSlots_DrawSlot(NetWidget *w);
 void RoomSlots_DrawCount(NetWidget *w);
 
 /* Opens the room screen's three slot widgets and then its two count widgets, once per visit.
+   match: the picture's place in the list is worked out in its own step (`pic = i * 2`) and the same local then
+   takes the picture's number: the original keeps both in one register (a1) and the address in another.
    File 2 only. */
 void RoomSlots_Build(void) {
     F2SlotPics pics = f2_D_0024AB18;
@@ -108,6 +106,7 @@ void RoomSlots_Build(void) {
     s32 j;
     NetWidget *w;
     u16 *row;
+    s32 pic;
 
     if (D_0062EE35[0] == 0) {
         D_0062EE35[0] = 1;
@@ -119,7 +118,9 @@ void RoomSlots_Build(void) {
             w->inUse = 1;
             w->drawn = 1;
             w->task = RoomSlots_DrawSlot;
-            w->pic = pics.unk[i];
+            pic = i * 2;
+            pic = *(u16 *)((u8 *)pics.unk + pic);
+            w->pic = pic;
             row = f2_D_005EBF90[i];
             w->x = row[0];
             w->y = row[1];
@@ -137,8 +138,6 @@ void RoomSlots_Build(void) {
         }
     }
 }
-
-#endif
 
 /* Widget task of one of the three slots; the third slot blinks and moves to the chosen row.
    File 2 only. */

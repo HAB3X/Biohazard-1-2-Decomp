@@ -10879,7 +10879,7 @@ netwk	00572D30	352	DlgInput_Draw	C	576240 1B5F00 572B30 1B5F20 56C9C0 56C930 56C
 netwk	005732B0	2	BsCursorTrans	C	576340
 netwk	005732C0	46	DlgPointer_Create	C	576160
 netwk	00573380	22	DlgPointer_Update	C	
-netwk	005733E0	500	DlgPointer_Draw	left	576240 57ABD0 577E20 10ABB8 576900
+netwk	005733E0	500	DlgPointer_Draw	C	576240 57ABD0 577E20 10ABB8 576900
 netwk	00573BB0	2	BsDialogTrans	C	576340
 netwk	00573BC0	40	DlgBox_Create	C	576160
 netwk	00573C60	122	DlgBox_Update	C	
@@ -11678,7 +11678,7 @@ netwk	005A8490	111	ChatLog_SetLineColour	C	542D50 10ABB8
 netwk	005A8650	274	ChatWindow_DrawRows	C	542D70 5A7FF0 5A80E0 5A8490 542BF0 542D50 10AE98
 netwk	005A8AA0	32	alloc_chat_row_marker_cbs	C	548050
 netwk	005A8B20	49	update_chat_row_markers	C	5432C0
-netwk	005A8BF0	117	mask_dictionary_terms	left	10AE98 10B548
+netwk	005A8BF0	117	mask_dictionary_terms	C	10AE98 10B548
 netwk	005A8DD0	19	Text_CensorEntry	C	107D08 5A8BF0
 netwk	005A8E20	38	Chat_CanSend	C	10AE98 5A8BF0
 netwk	005A8EC0	41	enter_screen_mode	C	555780 547940 5BC4A0 5BC460

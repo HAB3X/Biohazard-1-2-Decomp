@@ -1,6 +1,6 @@
 # File 1: functions that are left
 
-382 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+380 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -435,10 +435,17 @@ Setting up the screen and sending things to be drawn, the in-game scene among th
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `Camera_SetDefaults` | `submain` 00345480 | 103 | [draft](../../src/engine/drawing/ingame.c#L174) | The camera's defaults |
-| `func_00348880` | `submain` 00348880 | 326 | [draft](../../src/engine/drawing/ingame.c#L1546) | Lays the frame's shadow buffer over the picture: draws two grey sprites over the shadow area (one blend each way), then draws the shadow buffer (the texture at gOptionsVramBlock) as a sprite over the ... |
-| `Effect_Draw` | `submain` 00342740 | 570 | [draft](../../src/engine/drawing/ingame.c#L2173) | Draws an effect: its model part (from its def's model, by frame unless flag 0x4000) with its colour, texture scroll (0x200) and matrix: its own or the one it follows, facing the camera for 0x800 ... |
-| `func_00347D60` | `submain` 00347D60 | 581 | [draft](../../src/engine/drawing/ingame.c#L1786) | Draws the shadow volume of one strip of 13 points (four on the bottom ring, four on the top ring, four side normals, the centre): picks the silhouette from the sides that face the light, drops each ... |
+| `Camera_SetDefaults` | `submain` 00345480 | 103 | [draft](../../src/engine/drawing/ingame.c#L175) | The camera's defaults |
+| `func_00348880` | `submain` 00348880 | 326 | [draft](../../src/engine/drawing/ingame.c#L1547) | Lays the frame's shadow buffer over the picture: draws two grey sprites over the shadow area (one blend each way), then draws the shadow buffer (the texture at gOptionsVramBlock) as a sprite over the ... |
+| `func_00347D60` | `submain` 00347D60 | 581 | [draft](../../src/engine/drawing/ingame.c#L1787) | Draws the shadow volume of one strip of 13 points (four on the bottom ring, four on the top ring, four side normals, the centre): picks the silhouette from the sides that face the light, drops each ... |
+
+## Engine: maths
+
+Angles, vectors and matrices.
+
+| Function | Address | Instructions | Goes in | What it seems to do |
+|---|---|---|---|---|
+| `Effect_Draw` | `submain` 00342740 | 570 | [geom.c](../../src/engine/maths/geom.c) | Its name says: Effect Draw |
 
 ## Engine: models and animation
 
@@ -532,22 +539,6 @@ Telling the other players of an online game what happens here, and acting on wha
 |---|---|---|---|---|
 | `Char_PickPlayerToHelp` | `game` 0061F060 | 105 | [draft](../../src/online/game_session/keeping_players_in_step/online.c#L146) | Picks a player within 100 units that this player can help: one standing, walking or in motion kind 3 that is in danger or dying |
 | `decode_inbound_actor_snapshot_events_and_apply_resolved_entity_updates_candidate` | `game` 00609590 | 4,152 | [enemy_message_send_f1.c](../../src/online/game_session/keeping_players_in_step/enemy_message_send_f1.c) | Its name says: decode inbound actor snapshot events and apply resolved entity updates |
-
-## Online: lobby, chat
-
-Chat.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `mask_dictionary_terms` | `netwk` 005A8BF0 | 117 | [draft](../../src/online/lobby/chat/chat_window.c#L231) | Scans the text for each word in the banned-word list and replaces every match that stands at the start of the text or between the listed separator characters with full-width asterisks |
-
-## Online: lobby, web pages
-
-The small web browser that shows the lobby's pages.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `DlgPointer_Draw` | `netwk` 005733E0 | 500 | [draft](../../src/online/lobby/web_pages/drawing/bars_menu_and_pointer.c#L444) | Draws the pointer, or the focus |
 
 ## Libraries: engine
 
