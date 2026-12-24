@@ -5463,10 +5463,17 @@ void Records_RunScreenF2(void *p, u16 pad, u16 hold) {
 #ifdef NON_MATCHING   /* first draft (six-sweep s4; landed by big-noc): 384 instructions for 373; the two "fill again"
    tails are written with two labels. Left: the original fills branch delay slots with the next call's argument and
    keeps the pad in a1/a2 through cases 3 to 5. 2026-12-24 (nm-4): a declaration climb, 122 -> 119 aligned; level 4
-   111; the cursor read after the top in the up-key block 107 */
-#pragma push
-/* match: level 4 is this draft's closest (119 -> 111 aligned; several of this file's screens are built so) */
-#pragma optimization_level 4
+   111; the cursor read after the top in the up-key block 107
+   2026-12-24 (fb-demo2): the draft's 11 extra instructions were dead copies MWCC leaves when a `return;` stands just
+   before a goto label (it then copies a branch target's first instruction into the delay slot and keeps the
+   original): with `break;` before the two labels there are none; 372 instructions for 373, 90 aligned, level 3 (the
+   level 4 pragma is gone). Testing and stepping the members themselves in page 5's up-key block (`if (RW->unk1F0 !=
+   0) RW->unk1F0--;`) is 85 aligned. Left: one register choice. The original keeps the work pointer read at the top
+   in a2 and the page number in v1 (ours: v1 and a0, and so every test's register after it). MWCC colours a temporary
+   with 23 or more neighbours first (it takes v1) and one with fewer last (a2); ours has about 28 (every pad test and
+   key value of pages 0, 3, 4 and 5 lies inside its life). Stubbing page 5's key block (so the pointer is not used
+   there) gives the original's registers in the first 190 instructions. Not found: the source form in which the
+   original's pointer has fewer neighbours. */
 /* A records list's controls, by the page it is on (RW->unk6): pages 0 to 2 are the lists (left and right change the
    page, up and down scroll or move the cursor, the confirm button opens the picked character's pages), pages 3 and 4
    are a character's records and entries, page 5 the entries' own list. Cancel goes back a level.
@@ -5549,7 +5556,7 @@ void func_00562A20(void *p, u16 pad, u16 hold, s32 how) {
                 return;
             }
         }
-        return;
+        break;
         }
     refill:
         fill_picked_list(RW, RW->unk6, how);
@@ -5600,7 +5607,7 @@ void func_00562A20(void *p, u16 pad, u16 hold, s32 how) {
             RW->unk8++;
             return;
         }
-        return;
+        break;
     refill2:
         fill_picked_list(RW, RW->unk6, how);
         RW->unk8 = 0;
@@ -5651,7 +5658,6 @@ void func_00562A20(void *p, u16 pad, u16 hold, s32 how) {
         break;
     }
 }
-#pragma pop
 #endif
 
 /* The records menu drawn: its boxes, the picked line lit, title and prompts.

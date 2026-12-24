@@ -1033,22 +1033,13 @@ s32 func_00187390();
 s32 func_001873B0();
 s32 func_00182C38();
 
-#ifdef NON_MATCHING /* 12 differ: the original branches likely to the shared "*err = 0" tail for skip, keeps the
-                       0x81010017 store and the second write's failure out of the shared tails (see six-2.md).
-   Draft note (nm-1b, 2026-12-24): Syphon's exact _CreateEntry with this file's names is 113 aligned; with count
-   declared before root, `*err = r; if (r) return -1;` twice in the update and no_parent inline it is 13 aligned and
-   every word is the game's but two places: the skip test (the game's bnel steals `*err = 0`) and the no_parent block,
-   which the game puts at the end before the shared 0x8101006F tail. That end order ([no_parent][*err = 0x8101006F]
-   [return -1]) is what loop.c's find_and_verify_loops gives when it moves no_parent's block and the second write's
-   failure block out of the loop after a barrier at function depth; here there is no such barrier (the loop never
-   exits), so nothing moves. Tried: no_parent as a goto to the end (11), plus a `fail: return -1;` label after it
-   reached by the *err tests and/or the update tests (71-77: the barrier appears, but loop.c then also moves the
-   0x81010017 block, which the game keeps inline, and the 0x8101006F constant is no longer kept in s7), the three
-   0x8101006F failures as gotos to an io_error label at the end, any subset (77+). gen: scratch/nm-1b/g_ce.py. */
-
 /* Puts entry into the first unused place among a directory's entries (after the first skip of them), adding a
    cluster to the directory when it is full, and raises the count of its parent's entry; returns the place, -1 with
-   *err on failure. Syphon's _CreateEntry. */
+   *err on failure. Syphon's _CreateEntry.
+   match: the parent's update is written out twice (once where a free place is found, once after a new cluster), with
+   no goto: the compiler joins the two copies itself, and it moves the first copy's failure blocks to the end. */
+/* @bug: when the directory has no parent entry, the new-cluster path returns 0x81019002 itself instead of -1 with
+   *err set, as the other path does. */
 // src: SYPHON src/lib/func_002B8C10.c _CreateEntry
 s32 func_00184A48(s32 port, Mc2Dirent *entry, u32 cluster, s32 skip, s32 *err) {
     Mc2Dirent buf;
@@ -1058,7 +1049,6 @@ s32 func_00184A48(s32 port, Mc2Dirent *entry, u32 cluster, s32 skip, s32 *err) {
     s32 i;
     u32 old;
     s32 r;
-    s32 pcl;
     Mc2Dirent *p;
 
     parent.unk10 = -1;
@@ -1079,14 +1069,25 @@ s32 func_00184A48(s32 port, Mc2Dirent *entry, u32 cluster, s32 skip, s32 *err) {
                     *err = 0x8101006F;
                     return -1;
                 }
-                if (skip) {
-                    goto success;
+                if (skip == 0) {
+                    if (parent.unk10 == -1) {
+                        *err = 0x81019002;
+                        return -1;
+                    }
+                    r = func_00182F70(port, &buf, parent.unk10, parent.unk14);
+                    *err = r;
+                    if (r) {
+                        return -1;
+                    }
+                    buf.size++;
+                    r = func_00184770(port, &buf, parent.unk10, parent.unk14);
+                    *err = r;
+                    if (r) {
+                        return -1;
+                    }
                 }
-                pcl = parent.unk10;
-                if (pcl == -1) {
-                    goto no_parent;
-                }
-                goto update;
+                *err = 0;
+                return count;
             }
             skip -= skip > 0;
         }
@@ -1122,9 +1123,7 @@ s32 func_00184A48(s32 port, Mc2Dirent *entry, u32 cluster, s32 skip, s32 *err) {
             if (parent.unk10 == -1) {
                 return 0x81019002;
             }
-            pcl = parent.unk10;
-        update:
-            r = func_00182F70(port, &buf, pcl, parent.unk14);
+            r = func_00182F70(port, &buf, parent.unk10, parent.unk14);
             *err = r;
             if (r) {
                 return -1;
@@ -1135,17 +1134,12 @@ s32 func_00184A48(s32 port, Mc2Dirent *entry, u32 cluster, s32 skip, s32 *err) {
             if (r) {
                 return -1;
             }
-        success:
             *err = 0;
             return count;
         }
         cluster &= 0x7FFFFFFF;
     }
-no_parent:
-    *err = 0x81019002;
-    return -1;
 }
-#endif
 
 /* Sets the modified time of the directory whose dot entry is at position pos to the time in clock (the BCD
    second, minute, hour, day, month and year of the console's clock: bytes 1 to 3 and 5 to 7). The dot entry gives

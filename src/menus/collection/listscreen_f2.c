@@ -1404,13 +1404,24 @@ void func_0054BC60(ShopWork *w, s32 k) {
    n + 1 back through the kept address. Written as the twin (slot, c, n locals) the block has that shape with the
    address shared (6 instructions short) and the group loop's registers moved. 80 combinations of slot local or
    casts, c and n set three ways, six store forms, n s16 or s32: 59 at best. Declaration order changes nothing (720
-   orders). */
+   orders).
+   2026-12-24 (fb-demo2): the found-slot block now has the original's shape and length (167; 56 aligned): slot is an
+   s32 local, the count is an s32 read through c and cast (s16) at each use (the original sign-extends it twice), and
+   the rows store indexes the groups with (s32)slot: any index of another type than the first stops MWCC sharing the
+   group's address, which the original works out twice (the real spelling is not known; with one type the address is
+   shared and the block is 6 to 10 instructions short). Without the slot local no cast form reaches 167. Left: the
+   group loop's j is in a3 (v1 in the original, where slot replaces it in place), and the outer loop's saved
+   registers (count s1, i s2, its masked copy s0; the original s2, s0, s1), as before. No change: declaration orders,
+   an int copy of i set in the loop test. */
 void func_0054C2F0(ShopWork *w) {
     ShopUnlock *u;
     u16 count;
     u16 i;
     u16 j;
     ShopGroup *g;
+    s32 slot;
+    s16 *c;
+    s32 n;
 
     for (j = 0; j < 7; j++) {
         w->groups[j].id = -1;
@@ -1430,12 +1441,16 @@ void func_0054C2F0(ShopWork *w) {
                     break;
                 }
             }
-            if ((s16)j != 7) {
+            slot = (s16)j;
+            if (slot != 7) {
+                c = &w->groups[slot].n;
+                n = *c;
                 if (i == w->sel) {
-                    w->group = (s16)j;
-                    w->row = w->groups[(s16)j].n;
+                    w->group = slot;
+                    w->row = (s16)n;
                 }
-                w->groups[(s16)j].rows[w->groups[(s16)j].n++] = u->show;
+                w->groups[(s32)slot].rows[(s16)n] = u->show;
+                *c = (s16)n + 1;
             }
         }
     }
