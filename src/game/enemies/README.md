@@ -28,7 +28,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [neptune_shark/](neptune_shark) | Mutant shark Neptune (type 26) | 22 |
 | [placement/](placement) | Placing the room's enemies, and running them every frame | 22 |
 | [queen_leech/](queen_leech) | Queen leech (type 19) | 42 |
-| [regis_licker/](regis_licker) | Regis Licker (type 20) | 40 |
+| [regis_licker/](regis_licker) | Regis Licker (type 20) | 42 |
 | [rusted_rods/](rusted_rods) | Cluster of rusted steel rods (type 56) | 14 |
 | [scissortail/](scissortail) | Scissortail (type 36) | 86 |
 | [severed_arms/](severed_arms) | Pair of severed arms (type 59) | 39 |
@@ -48,13 +48,13 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `start_motion_0x64_then_advance` | Runs the enemy for a frame: the first time it appears in motion 0x64, after that the motion runs on |
+| `start_motion_0x64_then_advance` | Runs the do-nothing enemy for one frame: on its first frame it is shown and starts animation 0x64; after that the animation just plays on |
 
 ### [enemies.c](enemies.c)
 
 | Function | What it does |
 |---|---|
-| `QueenLeech_AttachAtBone` | When the current actor is a thing of kind 0x13, puts o at its bone 17, with that bone's matrix |
+| `QueenLeech_AttachAtBone` | Puts an object on bone 17 of the Queen Leech, turned as the bone is |
 
 ### [enemies_f2.c](enemies_f2.c)
 
@@ -62,11 +62,11 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_ApplyTiltAndMoveByType` | Runs the step of its own that an enemy of kind 0, 6, 7 or 0x24 has |
-| `Enemy_HideByType` | Hides the enemy and sets one of its unnamed state bytes by its kind (unknowns.tsv) |
-| `EnemySet_ApplyToEnemy` | Loads an enemy set entry's state into its enemy when the entry is in the current room (health, posture and the action its type starts in); otherwise hides the ... |
-| `Enemy_RunStepWhileTargetInMotionB0` | Runs the handler of the enemy's current step while its target stays in state 0xB0; when the target leaves that state during steps 2 to 5, gives up and goes on ... |
-| `Enemy_IsInListedTypes` | Tells whether byte 2 of an enemy set (the enemy type) is one of the eleven kinds listed |
+| `Enemy_ApplyTiltAndMoveByType` | Runs the "tilt to the surface and move" function of an enemy that walks on walls: the licker, the giant bee, the giant spider or the scissortail |
+| `Enemy_HideByType` | Hides an enemy and writes its type's "hidden step" number (byte 0xC48), so that its own code knows how to bring it back: zombie 0x11; alpha hunter, Leech Man ... |
+| `EnemySet_ApplyToEnemy` | Brings an enemy up to date from the room's record of it, when a player comes into a room |
+| `Enemy_RunStepWhileTargetInMotionB0` | A grab step shared by several enemies: runs the current piece while the victim stays in its "being held" state (0xB0) |
+| `Enemy_IsInListedTypes` | Returns 1 when the enemy in row idx of the room's record is one of eleven listed types (4, 0x11, 0x22, 0x25, 0x2E, 0x35, 0x36, 0x39, 0x3A, 0x3C, 0x3D), 0 when ... |
 
 ### [knockback_pairs.c](knockback_pairs.c)
 
@@ -84,8 +84,8 @@ Low-detail zombie (type 37).
 
 | Function | What it does |
 |---|---|
-| `CrowdProp_DrawSwayGroup` | Draws the swaying props belonging to t's crowd slice under a fixed directional light |
-| `LowZombie_DrawCrowd` | Evaluates the six bone rotation and translation curves for each low-detail zombie in t's slice and draws it |
+| `CrowdProp_DrawSwayGroup` | Draws every swaying figure of one crowd |
+| `LowZombie_DrawCrowd` | Draws every simple zombie of one crowd |
 
 ### [low_detail_zombie_f1.c](low_detail_zombie_f1.c)
 
@@ -93,8 +93,8 @@ Low-detail zombie (type 37).
 
 | Function | What it does |
 |---|---|
-| `Crowd_TakeRecord` | Takes the next of the crowd's 32 records, clears it and puts an id in it |
-| `Crowd_PickRandomPointAhead` | Sets out to a random distance, 0.3 to 0.99 of radius, in the direction heading |
-| `LowZombie_UpdateCrowd` | Allocates and places the group's low-detail zombies on its first frame, then steps their curves and wandering |
+| `Crowd_TakeRecord` | Takes the next free record of the 32 that the simple zombies share, clears it and writes its type in |
+| `Crowd_PickRandomPointAhead` | Picks a random point ahead: 0.3 to 0.99 of "radius" away, in the direction "heading". In: heading; radius |
+| `LowZombie_UpdateCrowd` | Runs one crowd of simple zombies for one frame |
 
 Made by `tools/signs.py`.

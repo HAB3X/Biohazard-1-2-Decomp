@@ -1,5 +1,8 @@
 /* FILE 1 ONLY | game > enemies > regis licker > regis_licker_pull_held_victim_f1.c */
-/* Regis Licker (type 20). */
+/* The Regis Licker (enemy type 20), File 1: catching a victim with its tongue and pulling them in.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -20,9 +23,22 @@
 
 
 
-/* Action 2, step 1: shoots its tongue toward the target's bone with motion 5, rotates the head bone toward the goal
-   and switches to step 2 if the target is snared.
-   File 1 only. */
+/* Action 2, step 1: the Regis Licker shoots its tongue at its target.
+
+   What the player sees: the licker's head turns to the character and its tongue shoots out and back. A character it
+   touches is caught.
+   When the game runs it: once a frame while the licker is in action 2, step 1.
+   In: t, the licker. Out: nothing. Without a target, nothing happens.
+
+   The pieces, by the number in act[2]:
+        0  start the tongue animation (5); aim at one bone of the target; work out how long the tongue must stretch
+           (up to 300 units); its tongue can catch now (hit record 0x3F)
+        1  play it. Caught someone it can take: step 2 (the pull). The animation ended first: choose the next
+           action. Each frame the head bone is turned at the aim point and the tongue bone is stretched: out until
+           frame 36, then back
+
+   Games: File 1 only.
+   Versions: Japanese. File 2's copy is RegisLicker_TongueSnareF2. */
 void RegisLicker_TongueSnare(Thing *t) {
     RegisVec3 baseAxis = D_006D64F0;
     f32 dir[3];
@@ -41,6 +57,7 @@ void RegisLicker_TongueSnare(Thing *t) {
         RegisLicker_StartMotion(t, 5, 0.0f);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         *(RegisVec3 *)t->goalPos = *(RegisVec3 *)((RegisBones *)target->model)->targetBone->world[3];
+        /* After frame 40 the aim point drifts back toward the licker at this speed. */
         t->vel[0] = (t->pos[0] - t->goalPos[0]) / 38.0f * gFrameStep;
         t->vel[1] = 0.0f;
         t->vel[2] = (t->pos[2] - t->goalPos[2]) / 38.0f * gFrameStep;
@@ -60,6 +77,7 @@ void RegisLicker_TongueSnare(Thing *t) {
         } else if (t->grabAnswer == 1 && Enemy_TakeCandidateTarget(t) != 0) {
             RegisLicker_SetAction(t, 2, 2);
         }
+        /* Turn the head bone to point at the aim point. */
         headPos = *(RegisVec3 *)((RegisBones *)t->model)->headBone->world[3];
         PointToPoint(dir, t->goalPos, headPos.v);
         if (dir[0] != 0.0f || dir[1] != 0.0f || dir[2] != 0.0f) {
@@ -72,6 +90,7 @@ void RegisLicker_TongueSnare(Thing *t) {
         if (!(t->motionTracks[0].frame < 40.0f)) {
             Vec3_Add(t->goalPos, t->goalPos, t->vel);
         }
+        /* Stretch the tongue bone along its length. */
         if (t->unkC40 != 1.0f) {
             f32 s;
             f32 f = t->motionTracks[0].frame;
@@ -88,9 +107,24 @@ void RegisLicker_TongueSnare(Thing *t) {
     }
 }
 
-/* Action 2, step 2: holds the snared victim in motion 6 while scaling its tongue, then finishes the pull in
-   motion 7.
-   File 1 only. */
+/* Action 2, step 2: the Regis Licker holds a caught victim and pulls them in.
+
+   What the player sees: the licker holds the character on its tongue; when the character breaks free or the hold runs
+   out, the tongue lets go and snaps back.
+   When the game runs it: once a frame while the licker is in action 2, step 2.
+   In: t, the licker. Out: nothing.
+
+   The pieces, by the number in act[2]:
+        0  start the holding animation (6), to be played 4 times
+        1  hold. The victim broke free (answer 4) or is no longer in its "being held" state: let go (animation 7).
+           The 4 plays are used up: let go and tell the victim (answer 0x63). The tongue is kept as long as the gap
+           between the licker's head and the victim. At frame 10 a small task starts that keeps the victim on the
+           tongue's end
+        2  the tongue shrinks back as the letting-go animation plays; then choose the next action, or die if it has
+           no health left
+
+   Games: File 1 only.
+   Versions: Japanese. In room 0x23 of scenario 2 the licker also turns toward heading 0 while it holds. */
 void RegisLicker_PullHeldVictim(Thing *t) {
     Thing *target = t->target;
     s16 diff;

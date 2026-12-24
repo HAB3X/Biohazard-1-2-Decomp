@@ -1,6 +1,9 @@
 /* FILE 1 ONLY | game > enemies > tentacle tip > tentacle_tip_hide_and_glide_f1.c */
-/* GAME.BIN: what interrupts and dispatches the players' actions, enemies that hide or take over a pose from another
-   player, enemy routes between rooms, two waiting screens, effects and loading. */
+/* The tentacle tip (enemy type 55), File 1: hiding it at one point of a scenario, and gliding to a pose another
+   player's machine sent.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -18,7 +21,7 @@
 #include "giant_spider_f1_decls.h"
 #include "enums/scenario.h"
 
-/* The pose and action an enemy glides to (as Thing has them for File 1). */
+/* The glide: where it ends, how far to move in each of its 20 frames, and the action and timers to take up after. */
 typedef struct {
     u8 pad0[VER(0xCA4, 0xCBC)];
     f32 savedPos[3];    /* 0xCA4 */
@@ -35,8 +38,13 @@ void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 void Variant_KeepOrPickMotion(Thing *t, s32 id, f32 blend);
 void TentacleTip_StartActionSavingOld(Thing *t, s32 a, s32 b);
 
-/* In scenario 0x1C, room 0x21, at stage 6 of the timer, hides the enemy (action 5 step 0xA) and tells the others.
-   File 1 only. */
+/* Hides the tentacle tip when, in "The Hive", room 0x21, the room's camera number 6 is in use.
+
+   Out: nothing; it is not drawn, its hidden step becomes 0xB (also in the room's record), the other players are told
+   (message 0x32), and it goes to action 5, step 10. Nothing happens if it is hidden already.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void TentacleTip_HideInScenario1C(Thing *t) {
     if (t->visible != 0) {
         if (t->act[0] == 5 && t->act[1] == 0xA) {
@@ -52,17 +60,25 @@ void TentacleTip_HideInScenario1C(Thing *t) {
     }
 }
 
-/* Glides an enemy to the pose another player sent over 20 frames, walking with motion 1 (2 when it is more than 200
-   away), then takes over the action and timers sent with it.
-   File 1 only. */
+/* Move, step 9: the tentacle tip glides to the place and heading another player's machine sent.
+
+   What the player sees: over 20 frames it slides to where the other machine says it is, walking (animation 1, or 2 from
+   more than 200 units away).
+   When the game runs it: once a frame while it is in action 1, step 9.
+   In: t, the tentacle tip. Out: nothing; at the end it is exactly at the sent place, in the action, step and timers
+   sent with it.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void TentacleTip_GlideToSentPose(Thing *t) {
     ActorLerp *l = (ActorLerp *)t;
 
-    t->moveFlags = 5;
+    t->moveFlags = 5; /* walls do not stop it and nothing can hit it */
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
+        /* Piece 0: cut the whole move and turn into 20 equal parts, and start walking. */
         l->count = 0x14;
         l->delta[0] /= l->count;
         l->delta[1] /= l->count;
@@ -77,6 +93,8 @@ void TentacleTip_GlideToSentPose(Thing *t) {
         }
         break;
     case 1:
+        /* Piece 1: one part of the move and turn each frame; after the last, snap to the sent place and take up the
+           sent action. */
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, l->delta, t->pos);
         t->rot[1] = t->rot[1] + l->turn;

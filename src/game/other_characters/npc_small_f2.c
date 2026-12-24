@@ -1,6 +1,8 @@
 /* FILE 2 ONLY | game > other characters > npc_small_f2.c */
-/* GAME.BIN, File 2 only: small functions of File 2's own code (no File 1 twin): room objects, the NPCs' per-frame
-   updates, messages that carry the state of an enemy set's actor, and actions an actor is put into. */
+/* Story characters run by the computer (NPCs), File 2: the per-frame update of two kinds of NPC, and small helpers.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "actor_f2.h"
@@ -12,7 +14,7 @@
 #include "options.h"
 #include "game_player_commands_decls.h"
 
-/* An NPC's conversation turn (NpcCycle), at 0x10C0. */
+/* An NPC's turn in a conversation: its record sits at 0x10C0 in the NPC's work area. */
 typedef struct NpcCycle NpcCycle;
 #define NPC_CYCLE(n) ((NpcCycle *)((u8 *)(n) + 0x10C0))
 s32 Npc_GetLifeStatus(Npc *n);
@@ -40,9 +42,16 @@ void func_00713CC0(Npc *n);
 void func_00713CE0(Npc *n);
 void func_00713CF0(Npc *n);
 
-/* State 2 of an NPC: runs its commands and its conversation turn while it lives; dying, it goes to state 3, dead, to
-   state 4 with no health. Either change is sent.
-   File 2 only. */
+/* State 2 of the first kind of NPC: alive.
+
+   In: n, the NPC. Out: nothing.
+        well: run its own step and its turn in the conversation
+        dying: go to state 3
+        dead: go to state 4, with no health, and queue the message that says so
+   A change of state is sent to the other players.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006A0A10(Npc *n) {
     s32 life = Npc_GetLifeStatus(n);
 
@@ -61,8 +70,11 @@ void func_006A0A10(Npc *n) {
     Npc_SendActionToOthers(n, 0);
 }
 
-/* Per-frame update of an NPC: the handler of its state, its common resources and pose, then the messages about it.
-   File 2 only. */
+/* Runs the second kind of NPC for one frame: the function for its state, then the parts every NPC shares (its reduced
+   character step, any queued scene message, the regular messages to the other players).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00712D10(Npc *n) {
     switch (n->state) {
     case 0:
@@ -96,8 +108,11 @@ void func_00712D10(Npc *n) {
     actor_command_post_update_original_noop(n);
 }
 
-/* Per-frame update of an NPC: the handler of its state, its common resources and pose, then the messages about it.
-   File 2 only. */
+/* Runs the third kind of NPC for one frame: the function for its state, then the parts every NPC shares. The same shape
+   as func_00712D10, with the third kind's state functions.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00713AC0(Npc *n) {
     switch (n->state) {
     case 0:
@@ -131,8 +146,11 @@ void func_00713AC0(Npc *n) {
     actor_command_post_update_original_noop(n);
 }
 
-/* Clears the actor's bytes 0xFEC, 0xFEE and 0xFEF and adds one to its counter at 0x1168.
-   File 2 only. */
+/* Moves the third kind of NPC on to its next step: adds one to its step counter (0x1168) and clears three of its step
+   bytes.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00713EA0(ActorF2 *a) {
     a->unkFEC = 0;
     a->unk1168++;

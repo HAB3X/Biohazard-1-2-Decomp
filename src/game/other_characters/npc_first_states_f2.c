@@ -1,6 +1,12 @@
 /* FILE 2 ONLY | game > other characters > npc_first_states_f2.c */
-/* GAME.BIN (File 2 only): the first states of one non-player character kind (the third of its unit, which clears
-   the transition bytes in func_00713EA0 further down). */
+/* Story characters run by the computer (NPCs), File 2: the first states of the third kind of NPC in this folder.
+
+   An NPC here has a "state" (the byte at 0xFEB): 0 set up, 1 and 7 kind-specific, 2 alive and following its commands, 3
+   dying, 4 dead, 5 going back to its saved place, 6 walking to the end of its route and into the next room. Each of the
+   three kinds of NPC has its own function per state.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "actor_f2.h"
@@ -10,8 +16,13 @@ s32 Npc_SendActionToOthers(ActorF2 *t, s32 a);
 
 extern NpcRecord gNpcRecords[];
 
-/* Sets up the actor's record and returns it to state 0; the first transition's length depends on its mode.
-   File 2 only. */
+/* State 0 of the third kind of NPC: sets it up.
+
+   In: a, the NPC. Out: nothing; its record is marked (flags 9), its action and state bytes are cleared, and its step
+   counter (0x1168) starts at 0, 20 or 40 by its mode (the word at 0x105C: 3, 6 or 9).
+
+   Games: File 2 only.
+   Versions: Japanese. The same as func_006A08C0, the first kind's. */
 void func_00713BB0(ActorF2 *a) {
     NpcRecord *r;
 
@@ -43,12 +54,22 @@ void func_00713BB0(ActorF2 *a) {
     }
 }
 
-/* Waits for global flag 0x40 to start the actor's single transition (pose 0x65E), then hides the actor once the
-   flag 0x10 it set is seen.
-   File 2 only. */
+/* The third kind of NPC waits for a signal, plays one scene, and is then hidden.
+
+   What the player sees: the character stands until the story reaches a point, plays its one move (pose 0x65E), and is
+   gone.
+   When the game runs it: once a frame while the NPC is alive (from run_npc_commands_while_alive).
+   In: a, the NPC. Out: nothing.
+        step 0: when the game's flag word D_0048FE78 has bit 0x40, start the move, set bit 0x10 there, and (online)
+                tell the other players; once bit 0x10 is seen set at the start of a frame, the NPC is not drawn
+        step 1: when the move is over (0xFE8 back to 0), the NPC is not drawn
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00713D80(ActorF2 *a) {
     u32 flags;
 
+    /* Every frame: status flags 0x4000 and 0x10000000 (not known yet), and it keeps its floor. */
     a->unkBB8 |= 0x4000;
     a->unkBB8 |= 0x10000000;
     a->moveFlags = (u16)a->moveFlags | 2;

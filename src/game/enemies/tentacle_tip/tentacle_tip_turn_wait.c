@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > enemies > tentacle tip > tentacle_tip_turn_wait.c */
-/* GAME.BIN: actor turns and waits, effects and shots an actor makes, room points and the release of the NPC models. */
+/* The tentacle tip (enemy type 55): turning on the spot.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -19,10 +22,16 @@ void Enemy_StartRandomAction1Step(DrawObjFull *o);
 void TentacleTip_ChooseAction(DrawObjFull *o);
 void Variant_KeepOrPickMotion(DrawObjFull *o, s32 motion, f32 start);
 
-/* A variant F actor turning on the spot: it starts the left or right turn motion (by act[3]) and turns 364 (2
-   degrees) per 60th of a second until its wait runs out, then picks its next state; when it finds a target it reacts
-   to that one instead.
-   Both games. */
+/* Move, step 2: the tentacle tip turns on the spot.
+
+   What the player sees: it turns left or right, 2 degrees for each frame of game time, until its wait runs out.
+   When the game runs it: once a frame while it is in action 1, step 2.
+   In: o, the tentacle tip. act[3] says which way (not 0: animation 4 and one way; 0: animation 3 and the other).
+   Out: nothing; when the wait runs out it starts one of the move steps at random; if it finds a target first, it
+   chooses its action for that target.
+
+   Games: Both games.
+   Versions: Japanese. */
 void TentacleTip_TurnInPlace(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:

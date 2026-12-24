@@ -14,19 +14,19 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `RoomCam_Load` | Sets the room's cameras up from f |
-| `RoomCam_BuildZoneEdges` | Works out end which of c: its four corners (on the ground), and from them the edges |
-| `UnitNormalVectorCCW` | The unit normal of triangle b a p (as SUBMAIN's func_00340630) |
-| `Plane_IsInFront` | Whether p is in front of the plane through q with normal n |
-| `RoomCam_SetFixed` | Sets the camera for a fixed room camera c (type 1): its eye at the second pair's first point, its angles, roll and field of view, and what it looks at: ... |
-| `RoomCam_PlayerRatio` | How far our player is from camera c's end which (0 or 1) toward the other side: 0-1 |
-| `RoomCam_PointRatio` | For point (x, z): its distance in from end which's first edge over the sum of that and its distance in from the second (each along its edge direction) |
-| `RoomCam_BlendPoint` | The point at t:u between camera c's points pair (out) |
-| `RoomCam_SetRail` | Sets the camera for room camera c (types 2-9): its eye along its first pair of points (or fixed), its roll and field of view blended the same way, and what it ... |
-| `RoomCam_PathStep` | Camera c's path (cameras chained by next) n steps on |
-| `RoomCam_SetPath` | Sets the camera for a path camera c (type 8): our player's place along the path (eased by a sixth a frame while the path stays the same) picks the camera along ... |
-| `MsgCam_UpdateKeys` | Each frame of a message: the camera between its keys |
-| `MsgCam_UpdateCut` | Each frame of a message: the cut's channels at their time, then the camera from them |
+| `RoomCam_Load` | Sets up the room's cameras from the room's camera file |
+| `RoomCam_BuildZoneEdges` | Works out one end of a camera's zone: two of its corners on the floor, and the direction of each of the two edges there |
+| `UnitNormalVectorCCW` | Works out which way a triangle faces: a direction of length 1 at right angles to it |
+| `Plane_IsInFront` | Returns 1 when point p is on the front side of the flat surface through q that faces direction n; 0 when not |
+| `RoomCam_SetFixed` | Points the game's camera for a fixed room camera (type 1) |
+| `RoomCam_PlayerRatio` | Returns how far our player is from one end of a camera's zone to the other: 0 at that end, 1 at the far side |
+| `RoomCam_PointRatio` | Returns how far a point on the floor is across one end of a camera's zone: its distance in from the first edge, divided by the sum of that and its distance in ... |
+| `RoomCam_BlendPoint` | Finds the point between a camera's two points of one pair, in the proportion t to u |
+| `RoomCam_SetRail` | Points the game's camera for a rail camera (types 2 to 7 and 9) |
+| `RoomCam_PathStep` | Returns the camera n places further along a path |
+| `RoomCam_SetPath` | Points the game's camera for a path camera (type 8) |
+| `MsgCam_UpdateKeys` | Moves the camera through a message scene, from key frames |
+| `MsgCam_UpdateCut` | Moves the camera through a "cut": a camera move stored as twelve curves |
 
 Drafts that do not match the game yet: `RoomCam_IsPlayerInside`, `RoomCam_ChooseAndUpdate`.
 

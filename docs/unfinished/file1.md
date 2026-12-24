@@ -12,8 +12,8 @@ The camera: the room's fixed cameras, rails and paths, which one is in use, and 
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `RoomCam_ChooseAndUpdate` | `game` 0058E7B0 | 228 | [draft](../../src/game/camera/room_cameras.c#L559) | Once a frame: picks the camera (the one held by unk6, else the highest-priority one whose zone our player is in, keeping the current one among equals); a new camera waits up to 8 frames when it ranks ... |
-| `RoomCam_IsPlayerInside` | `game` 0058F720 | 418 | [draft](../../src/game/camera/room_cameras.c#L283) | Whether our player (10 up) is inside camera c's zone (eight corners) |
+| `RoomCam_ChooseAndUpdate` | `game` 0058E7B0 | 228 | [draft](../../src/game/camera/room_cameras.c#L644) | Chooses the room camera for this frame and points the game's camera with it |
+| `RoomCam_IsPlayerInside` | `game` 0058F720 | 418 | [draft](../../src/game/camera/room_cameras.c#L324) | Tells whether our player's character stands inside a camera's zone |
 
 ## Game: combat
 
@@ -51,7 +51,7 @@ One folder or file per enemy, and what they share.
 | `Enemy_RollWaitByDifficulty` | `game` 00603260 | 77 | [draft](../../src/game/enemies/targeting/targeting_interest_and_waits.c#L70) | Returns a random wait after a hit, in frames of game time (at least 1) |
 | `Thanatos_CompareFloorWithDoor` | `game` 006C0BE0 | 89 | [draft](../../src/game/enemies/thanatos/thanatos_turn_and_wait_f1.c#L143) | Compares where it stands with the door it is heading for, by Thanatos\_GetRoomFloorBand's number for a place in the room |
 | `Crowd_Update` | `game` 00662EB0 | 105 | [draft](../../src/game/enemies/crowd/crowd_update_f1.c#L32) | Runs one crowd for one frame |
-| `Enemy_UpdateAll` | `game` 006897A0 | 117 | [draft](../../src/game/enemies/placement/placement.c#L472) | Runs every enemy of the room for one frame: its step function, its move and its hit, in list order |
+| `Enemy_UpdateAll` | `game` 006897A0 | 117 | [draft](../../src/game/enemies/placement/placement.c#L525) | Runs every enemy in the room for one frame |
 | `func_00663560` | `game` 00663560 | 125 | [low_detail_zombie.c](../../src/game/enemies/low_detail_zombie.c) | Called by Room\_UpdateDoorsAndSwitches |
 | `find_nearest_route_point_index_for_neighbor_filters_candidate` | `game` 005CD380 | 128 | [zombie.c](../../src/game/enemies/zombie/zombie.c) | Its name says: find nearest route point index for neighbor filters |
 | `Zombie_WalkRouteToNextDoor` | `game` 0066A080 | 173 | [zombie_hidden_waits_f1.c](../../src/game/enemies/zombie/zombie_hidden_waits_f1.c) | Its name says: Zombie WalkRouteToNextDoor |
@@ -82,7 +82,7 @@ One folder or file per enemy, and what they share.
 | `choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate` | `game` 005D8060 | 315 | [actions_f1.c](../../src/game/enemies/dog/actions_f1.c) | Its name says: choose actor 6055e0 next action with policy cached target and turn interposition |
 | `Thanatos_ChaseWalkStep` | `game` 006C15C0 | 320 | [thanatos_count_apart_frames.c](../../src/game/enemies/thanatos/thanatos_count_apart_frames.c) | Its name says: Thanatos ChaseWalkStep |
 | `Enemy_ShowHitEffect` | `game` 006039D0 | 368 | [targeting.c](../../src/game/enemies/targeting/targeting.c) | As in the other game: Shows the effect of a hit on an enemy, where the hit landed |
-| `Placement_LoadEnemyList` | `game` 00688640 | 369 | [draft](../../src/game/enemies/placement/placement_enemy_list.c#L125) | Loads the scenario's list of enemies from the disc (e%03d.emd, or sgl\_e%03d.emd offline) and copies the enemies of this difficulty and game variant into the table of enemy sets, noting where each ... |
+| `Placement_LoadEnemyList` | `game` 00688640 | 369 | [draft](../../src/game/enemies/placement/placement_enemy_list.c#L140) | Loads the scenario's list of enemies and fills the room's record from it |
 | `func_006C0220` | `game` 006C0220 | 391 | [thanatos_turn_and_wait_f1.c](../../src/game/enemies/thanatos/thanatos_turn_and_wait_f1.c) | Calls Coll\_IsBlockedOnGrid0, Nav\_NextPoint, Thanatos\_ChooseNext |
 | `Thanatos_ChaseRunStep` | `game` 006C1AC0 | 456 | [thanatos_count_apart_frames.c](../../src/game/enemies/thanatos/thanatos_count_apart_frames.c) | Its name says: Thanatos ChaseRunStep |
 
@@ -120,7 +120,7 @@ Items in the room and in the inventory.
 | `Item_CombineRoomAndHeld` | `game` 005C4400 | 204 | [draft](../../src/game/items/item_actions/item_actions_take_confirmed.c#L159) | Combines the room item `item` with the carried item `held`. `mode` 0 is our own character's request and 1 another player's |
 | `swap_owned_resource_contents_with_peer_claims_and_authority_reporting_candidate` | `game` 005C4B00 | 248 | [item_actions_give_and_take.c](../../src/game/items/item_actions/item_actions_give_and_take.c) | Its name says: swap owned resource contents with peer claims and authority reporting |
 | `handle_selected_resource_pair_immediate_recipe_or_deferred_action_and_cleanup_candidate` | `game` 005C3150 | 281 | [item_pair_action_f1.c](../../src/game/items/inventory/item_pair_action_f1.c) | Its name says: handle selected resource pair immediate recipe or deferred action and cleanup |
-| `Item_StepWeaponParts` | `game` 00682230 | 281 | [draft](../../src/game/items/items_2.c#L30) | regalloc; the original reads v[1..3] through address registers and doesn't fold w - 1 into the address |
+| `Item_StepWeaponParts` | `game` 00682230 | 281 | [draft](../../src/game/items/items_2.c#L40) | Not matched yet: the original reads v[1..3] through address registers and does not fold w - 1 into the address |
 | `pickup_confirmation_ui_service` | `game` 005C3C70 | 329 | [item_actions.c](../../src/game/items/item_actions/item_actions.c) | Its name says: pickup confirmation ui service |
 | `consume_actor_content_one_nine_eight_with_parameterized_instance_paths_candidate` | `game` 005C5560 | 329 | [item_actions.c](../../src/game/items/item_actions/item_actions.c) | Its name says: consume actor content one nine eight with parameterized instance paths |
 | `Char_ThrowHeldItem` | `game` 005C4FB0 | 363 | [item_actions.c](../../src/game/items/item_actions/item_actions.c) | Its name says: Char ThrowHeldItem |

@@ -1,7 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O4,s -str readonly
 /* BOTH GAMES | game > enemies > placement > placement_script_flags.c */
-/* The script flags that the room's messages switch on and off. */
-/* The script flags that the room's messages switch on and off. */
+/* The on/off flags (gTimerRunningBits) that the room's message file switches when a scene starts.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "options.h"
@@ -12,9 +14,13 @@
 
 void Room_ApplyScriptFlagRow(s32 mode, s32 n);
 
-/* Goes through row n of the table the room's messages start with: eight script flags, each switched on (bit 15
-   set), off, or left (0xFFFF). Mode 2 does nothing.
-   Both games. */
+/* Switches up to eight flags, as one row of the table at the start of the room's message file says.
+
+   In: mode, 2 to do nothing (0 and 1 do the same); n, the row. Out: nothing. Each of the row's eight entries is a flag
+   number: with bit 15 set the flag is switched on, without it off; 0xFFFF is "no flag".
+
+   Games: Both games.
+   Versions: Japanese. */
 void Room_ApplyScriptFlagRow(s32 mode, s32 n) {
     u16 *p;
     s32 i;
@@ -45,8 +51,10 @@ void Room_ApplyScriptFlagRow(s32 mode, s32 n) {
     }
 }
 
-/* Switches script flag n on or off.
-   Both games. */
+/* Switches flag n on (on not 0) or off.
+
+   Games: Both games.
+   Versions: Japanese. */
 void set_or_clear_auxiliary_spk_bit(s32 n, s32 on) {
     if (on) {
         TimerRunningBit_Set(n);

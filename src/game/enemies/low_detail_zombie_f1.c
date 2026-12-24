@@ -1,11 +1,18 @@
 // cc: mwcps2-3.0b38-030307 -O4,s -str readonly
 /* FILE 1 ONLY | game > enemies > low_detail_zombie_f1.c */
-/* Low-detail zombie (type 37). */
+/* Far-off crowds, File 1: setting up and running the simple walking zombies (enemy type 37).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "low_detail_zombie.h"
 
-/* Takes the next of the crowd's 32 records, clears it and puts an id in it. Returns NULL when all are in use.
-   File 1 only. */
+/* Takes the next free record of the 32 that the simple zombies share, clears it and writes its type in.
+
+   In: id, the type. Out: the record; NULL when all 32 are in use.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s8 *Crowd_TakeRecord(s8 id) {
     s8 *e;
 
@@ -19,8 +26,13 @@ s8 *Crowd_TakeRecord(s8 id) {
     return e;
 }
 
-/* Sets out to a random distance, 0.3 to 0.99 of radius, in the direction heading.
-   File 1 only. */
+/* Picks a random point ahead: 0.3 to 0.99 of "radius" away, in the direction "heading".
+
+   In: heading; radius. Out: out, the point, measured from the starting place. @bug (the original's): the height of the
+   point is never set, so it is whatever was in memory.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Crowd_PickRandomPointAhead(s32 heading, f32 *out, f32 radius) {
     f32 v[3]; /* @bug: v[1] is never set, so out gets whatever was on the stack. */
     f32 m[16];
@@ -32,8 +44,18 @@ void Crowd_PickRandomPointAhead(s32 heading, f32 *out, f32 radius) {
     flvecApplyMat33(out, v, m);
 }
 
-/* Allocates and places the group's low-detail zombies on its first frame, then steps their curves and wandering.
-   File 1 only. */
+/* Runs one crowd of simple zombies for one frame.
+
+   What the player sees: far-off zombies standing and wandering a little way from their places.
+   When the game runs it: once a frame for each such crowd.
+   In: t, the crowd enemy. Out: nothing.
+        first frame: take one record per zombie (the count is by crowd type); give each its place and heading from
+        the table D_006E3FF0, a random way of behaving (0 to 4), a random starting frame on each animation curve, a
+        wait of 300 to 480 frames, and a point up to 250 units from home to wander to
+        after that: tick_six_node_curve_phases_and_random_heading_wander moves their animation and their wandering on
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void LowZombie_UpdateCrowd(Enemy *t) {
     s8 i;
     s8 n;

@@ -1,7 +1,9 @@
 /* BOTH GAMES | game > enemies > regis licker > regis_licker_actions.c */
-/* Regis Licker (type 20): starting an action (RegisLicker_SetAction) and a motion (RegisLicker_StartMotion), the
-   timers a step
-   starts with, and what happens after a hit. */
+/* The Regis Licker (enemy type 20): starting an action and an animation, the waits a step starts with, going on after a
+   hit, and its three-slash attack.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -11,8 +13,13 @@
 #include "enums/act_regis_licker.h"
 
 
-/* Starts an action at a step: remembers the old action, sets the step's timers and tells the others.
-   Both games. */
+/* Starts an action and step from their beginning.
+
+   In: t, the licker; act, the action; step, the step. Out: nothing; the action it was in is kept in prevAct, the new
+   step's wait is set, and (online) the other players are told.
+
+   Games: Both games.
+   Versions: Japanese. */
 void RegisLicker_SetAction(Thing *t, s32 act, s32 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -25,9 +32,15 @@ void RegisLicker_SetAction(Thing *t, s32 act, s32 step) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/regis_licker/regis_licker_actions_f2.c. */
-/* Starts a motion from a frame, blending -16 into motion 6 and 10 frames in action 1; a motion that is playing
-   already plays on.
-   File 1 only. */
+/* Plays one of the Regis Licker's animations: starts it if it is not the one playing, otherwise moves it on by one
+   frame.
+
+   In: t, the licker; motion, the animation's number; start, the frame to start at. Out: nothing. The holding animation
+   (6) starts 16 frames back; while idling (action 1) a new animation blends in over 10 frames; otherwise it starts at
+   once.
+
+   Games: File 1 only.
+   Versions: Japanese. File 2's copy is in regis_licker_actions_f2.c. */
 void RegisLicker_StartMotion(Thing *t, s32 motion, f32 start) {
     f32 blend = 0.0f;
     s16 cur = t->motion;
@@ -44,9 +57,11 @@ void RegisLicker_StartMotion(Thing *t, s32 motion, f32 start) {
     }
 }
 
-/* Sets what a step starts with: a wait of one second (60 frames) when it goes from attacking back to idling, and a
-   random variant (0 to 2) for the reaction step.
-   Both games. */
+/* Sets what a new step starts with: a wait of one second when the licker goes from the aimed slash back to idling, and
+   one of three variants at random for the first hurt step.
+
+   Games: Both games.
+   Versions: Japanese. */
 void RegisLicker_SetStepTimers(Thing *t) {
     t->timer1 = 0;
     if (t->act[0] == REGIS_LICKER_ACT_RUN_IDLE_ACTION && t->act[1] == 0 && t->prevAct[0] == 2 && t->prevAct[1] == 0) {
@@ -57,8 +72,11 @@ void RegisLicker_SetStepTimers(Thing *t) {
     }
 }
 
-/* Goes on after a hit: with no health left it starts dying (action 4, step 0), otherwise it picks what to do next.
-   Both games. */
+/* Sends the Regis Licker on after a hit: with no health left it starts to die (action 4, step 0); otherwise it chooses
+   its next action.
+
+   Games: Both games.
+   Versions: Japanese. */
 void RegisLicker_AfterHitStep(Thing *t) {
     if (t->hp <= 0) {
         if (t->hp < 0) {
@@ -71,9 +89,11 @@ void RegisLicker_AfterHitStep(Thing *t) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/regis_licker/regis_licker_actions_f2.c. */
-/* Starts the motion of a Regis Licker that has just been set up: lying dead (motion 0x11) in action 4, else motion
-   0.
-   File 1 only. */
+/* Starts the first animation of a Regis Licker that has just been set up: lying dead (0x11) if it starts dead (action
+   4), else its resting animation (0).
+
+   Games: File 1 only.
+   Versions: Japanese. File 2's copy is in regis_licker_actions_f2.c. */
 void RegisLicker_StartFirstMotion(Thing *t) {
     if (t->act[0] == 4) {
         Enemy_StartMotion(t, 0x11, 0.0f, 0.0f);
@@ -84,8 +104,17 @@ void RegisLicker_StartFirstMotion(Thing *t) {
     }
 }
 
-/* Action 2, step 3: chains motions 8, 9 and 10 with paired hit descriptors (0x58/0x84, then 0x59/0x85).
-   Both games. */
+/* Attack, step 3: three slashes in a row.
+
+   What the player sees: the licker winds up (animation 8, played twice), slashes (9, twice), and slashes again (10).
+   When the game runs it: once a frame while it is in action 2, step 3.
+   In: t, the licker. Out: nothing; after the last slash it chooses its next action. Nothing can hit it meanwhile.
+
+   The pieces, by the number in act[2]: 0 and 1 the wind-up; 2 and 3 the first slashes, which can hurt (hit records 0x58
+   and 0x84); 4 and 5 the last slash (hit records 0x59 and 0x85).
+
+   Games: Both games.
+   Versions: Japanese. */
 void RegisLicker_TripleSlash(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {

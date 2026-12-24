@@ -2,7 +2,7 @@
 
 The C keeps these bugs, because it has to rebuild the original games byte for byte. Each is marked in the code with an `@bug:` comment, and this page lists them all. `python3 -I tools/bugs.py --write` makes it again; please don't edit it by hand.
 
-147 bugs are marked so far.
+148 bugs are marked so far.
 
 | Where | Function | Game | What goes wrong |
 |---|---|---|---|
@@ -54,7 +54,8 @@ The C keeps these bugs, because it has to rebuild the original games byte for by
 | [`game/enemies/giant_spider/giant_spider_f2.c:255`](../src/game/enemies/giant_spider/giant_spider_f2.c#L255) | `GiantSpider_SnapToWall` | File 2 | not scaled by 100 as x and z are |
 | [`game/enemies/leechman/leechman_find_target_f1.c:191`](../src/game/enemies/leechman/leechman_find_target_f1.c#L191) | `Leechman_ChooseItemOrPlayer` | File 1 | (in the original game): k can hold -128 to 127, so it is never equal to 0xFF (255), and this test always passes. A remembered "nobody" (-1) would then look at player number -1, which is other memory. |
 | [`game/enemies/licker/reactions.c:38`](../src/game/enemies/licker/reactions.c#L38) | `Licker_TurnToSurface` | both | (in the original game): if alignStep is neither 0 nor 1, yawDiff is never given a value and holds whatever was in memory. Whether that ever happens in play is not known. |
-| [`game/enemies/low_detail_zombie_f1.c:25`](../src/game/enemies/low_detail_zombie_f1.c#L25) | `Crowd_PickRandomPointAhead` | File 1 | v[1] is never set, so out gets whatever was on the stack. |
+| [`game/enemies/low_detail_zombie_f1.c:31`](../src/game/enemies/low_detail_zombie_f1.c#L31) | `Crowd_PickRandomPointAhead` | File 1 | (the original's): the height of the point is never set, so it is whatever was in memory. Games: File 1 only. Versions: Japanese. |
+| [`game/enemies/low_detail_zombie_f1.c:37`](../src/game/enemies/low_detail_zombie_f1.c#L37) | `Crowd_PickRandomPointAhead` | File 1 | v[1] is never set, so out gets whatever was on the stack. |
 | [`game/enemies/queen_leech/queen_leech_helpers_f1.c:38`](../src/game/enemies/queen_leech/queen_leech_helpers_f1.c#L38) | `QueenLeech_FindNearestPlayer` | File 1 | (the original's): the "status flag 8" test looks at the nearest player found so far, not at the one being tested. Until one is found it reads player number 0xFF, far past the four players. Games: File 1 only. Versions: Japanese. |
 | [`game/enemies/queen_leech/queen_leech_helpers_f2.c:77`](../src/game/enemies/queen_leech/queen_leech_helpers_f2.c#L77) | `QueenLeech_FindNearestPlayer` | File 2 | (the original's): the "status flag 8" test looks at the nearest player found so far, not at the one being tested. Until one is found it reads player number 0xFF, far past the four players. |
 | [`game/enemies/tentacle_tip/shared_actions.c:362`](../src/game/enemies/tentacle_tip/shared_actions.c#L362) | `TentacleTip_PickAttachNode` | both | checks t->act[1] == 1 instead of other->act[1] == 1 when scanning other tentacle tips. |

@@ -1,6 +1,8 @@
 /* BOTH GAMES | game > enemies > regis licker > regis_licker_update.c */
-/* Regis Licker (type 20): its frame update (RegisLicker_Update, both games) and, in File 1, its two ways of dying in
-   action 4. */
+/* The Regis Licker (enemy type 20): its frame, and two ways it goes down when it dies.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -23,21 +25,29 @@ void Enemy_SendChangedMessage(Thing *t, s32 se);
 void Actor_SetTrackRestartMarks(Thing *t);
 s32 Actor_AdvanceMotionTracks(void *t, f32 speed);
 s16 Enemy_GetTargetAngle(Thing *t, ActorHead *target);
-#ifdef VERSION_F2
-#endif
 void Char_RotatedDisplacement(Thing *t);
 void Enemy_RunKnockbacks(Thing *t, u8 *a, u8 *b);
 
 #ifdef VERSION_F1
-/* match: the AND through a helper loads the table word and the bit in the original's order.
-   File 1 only. */
+/* Returns the bits of "set" that are also in "mask".
+
+   match: the AND through a helper loads the table word and the bit in the original's order.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline u32 MaskedBits(u32 set, u32 mask) {
     return set & mask;
 }
 
-/* Action 4, step 0. Plays motion 0x14, then holds motion 0x11 (lying dead). In room 0x23 of scenario 2 the second
-   sets the enemy's event flag.
-   File 1 only. */
+/* Down, step 0: the Regis Licker collapses.
+
+   What the player sees: it plays its dying animation (0x14) to the end, then lies dead (0x11).
+   When the game runs it: once a frame while it is in action 4, step 0.
+   In: t, the licker. Out: nothing. In room 0x23 of scenario 2, lying dead also sets the event flag whose number is in
+   the licker's params[0] (unless it is set already), so the room's script knows.
+
+   Games: File 1 only.
+   Versions: Japanese. File 2's copy is in regis_licker_actions_f2.c. */
 void RegisLicker_CollapseStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -68,25 +78,33 @@ void RegisLicker_CollapseStep(Thing *t) {
 }
 #endif
 
-/* Runs the Regis Licker for one frame: keeps its old angles, looks at its target, answers a hit, runs the function
-   of its current action, moves it and tells the others what it did. File 2 also clears flag 0x2000 at the start and
-   has no session check at the end.
-   Both games. */
+/* Runs the Regis Licker for one frame.
+
+   What the player sees: the licker rests, turns, lashes, holds a victim, flinches or dies, by its action.
+   When the game runs it: once a frame while it is in the room.
+   In: t, the licker. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. File 2 also clears enemy flag 0x2000 (set while a grab lasts) at the start. */
 void RegisLicker_Update(Thing *t) {
     s32 r;
     void *target;
 
+    /* Keep last frame's turn; start the frame's flags fresh: walls do not stop it, nothing can hit it, it is not put on
+       the floor. */
     *(Angles4 *)t->prevRot = *(Angles4 *)t->rot;
     t->moveFlags = 0x17;
     t->noFloor = 1; /* it is not put on the floor */
     t->noHitTimer = 0;
     t->tellOthers = 0;
     t->enemyFlags &= ~VER(0x100, 0x2100);
+    /* How far and which way its target is. */
     target = t->target;
     if (target != 0) {
         t->targetDist = Enemy_MeasureTargetDistance(t, target);
         t->targetAngle = Enemy_GetTargetAngle(t, target);
     }
+    /* Hit this frame: answer it; (online) tell the other players. */
     if (t->hitPending != 0) {
         r = RegisLicker_TakeHit(t);
         if (r != 0) {
@@ -96,22 +114,23 @@ void RegisLicker_Update(Thing *t) {
             Enemy_SendChangedMessage(t, 2);
         }
     }
+    /* A dead licker: partners ignore it. */
     if (t->hp <= 0) {
         t->enemyFlags |= 0x301;
     } else {
         t->enemyFlags &= ~0x301;
     }
     t->unkC29 = t->posture;
-    /* File 2's Regis Licker has its own close-snare check. */
+    /* A target right under it gets the tongue at once; otherwise run the current action. */
     if (RegisLicker_TryCloseSnare(t) == 0) {
         D_006D6490[t->act[0]](t);
     }
     if (t->skipRootMotion == 0) {
-        Char_RotatedDisplacement(t);
+        Char_RotatedDisplacement(t); /* move by what the animation says */
     }
-    enqueue_work_pointer_with_tags2_7(t);
-    Enemy_RunKnockbacks(t, (u8 *)D_006D64E0, t->unkCD8);
-    Enemy_SendChangedMessage(t, t->tellOthers);
+    enqueue_work_pointer_with_tags2_7(t); /* queue it for this frame's later work */
+    Enemy_RunKnockbacks(t, (u8 *)D_006D64E0, t->unkCD8); /* shake from blows */
+    Enemy_SendChangedMessage(t, t->tellOthers); /* (online) tell the other players if the action changed */
 #ifndef VERSION_F2
     if (is_session_submode_1_or_2() == 1) {   /* match: the compare stays with nothing left to skip */
         return;
@@ -119,9 +138,14 @@ void RegisLicker_Update(Thing *t) {
 #endif
 }
 
-/* Action 4, step 0. Falls: plays motions 0x12, 0x13 and 0x10 in turn (the last one on the floor), then starts
-   action 4, step 1. In File 1, in room 0x23 of scenario 2 it first sets event flag 0x12E.
-   Both games. */
+/* Down, step 0 (the other way of dying): the Regis Licker falls from where it hangs.
+
+   What the player sees: it loses its grip (animation 0x12), falls (0x13), and hits the floor (0x10).
+   When the game runs it: once a frame while it is in this step.
+   In: t, the licker. Out: nothing; after the last animation it goes to action 4, step 1 (lying dead).
+
+   Games: Both games.
+   Versions: Japanese. File 1, in room 0x23 of scenario 2, first sets event flag 0x12E (unless it is set). */
 void RegisLicker_FallToFloorStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -149,7 +173,7 @@ void RegisLicker_FallToFloorStep(Thing *t) {
         break;
     case 4:
         t->act[2]++; /* on to the next piece */
-        t->pos[1] = t->floorY;
+        t->pos[1] = t->floorY; /* on the floor now */
         RegisLicker_StartMotion(t, 0x10, 0.0f);
         break;
     case 5:

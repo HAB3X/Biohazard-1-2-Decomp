@@ -1,5 +1,10 @@
 /* BOTH GAMES | game > enemies > tentacle tip > attach_nodes.c */
-/* The first six nodes follow one bone. The last four follow the midpoint of two limb bones. */
+/* The tentacle tip (enemy type 55): ten points on its body that other things are fixed to. Each is a bone of its
+   skeleton and an offset from it. The first six follow one bone each; the last four follow the point half way between
+   two limb bones (the pairs are in gTentaclePairBones).
+
+   Games: Both games.
+   Versions: Japanese. */
 #include "tentacle_tip.h"
 
 TentacleAttachNode gTentacleAttachNodes[10] = {

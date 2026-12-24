@@ -1,6 +1,9 @@
 /* FILE 2 ONLY | game > other characters > run_npc_commands_while_alive_f2.c */
-/* File 2's own functions (no File 1 twin), first drafted with m2c, matching. Names and types are placeholders until
-   someone works out what they do. */
+/* Story characters run by the computer (NPCs), File 2: the "alive" state of the third kind of NPC. The function still
+   reads the NPC as raw bytes (0xFEB its state, 0x540 its health, 0xFD1 its record's number).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "gamedecl.h"
@@ -12,8 +15,16 @@ s32 Npc_SendActionToOthers(u8 *, s32);
 s32 func_00713D80(u8 *);
 void run_npc_commands_while_alive(u8 *arg0);
 
-/* Runs the NPC's command sequence while it lives; when it is hurt or dead, sets its state and sends the change.
-   File 2 only. */
+/* State 2 of the third kind of NPC: alive.
+
+   In: arg0, the NPC. Out: nothing.
+        well: run its own step (func_00713D80) and its turn in the conversation
+        dying: go to state 3
+        dead: go to state 4 with no health, and queue the message that says so
+   A change of state is sent to the other players.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void run_npc_commands_while_alive(u8 *arg0) {
     s32 life;
 
