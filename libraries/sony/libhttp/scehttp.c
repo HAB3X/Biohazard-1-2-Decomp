@@ -621,14 +621,6 @@ int hashed_recv(struct sceHTTPClient *conn, void *buf, int len, int flags, long 
     return len - remaining;
 }
 
-#ifdef NON_MATCHING /* 25 words differ (31 before, nm-3b 24 Dec): two gcse temporaries (resp's copy and &next) take
-                       each other's stack slots (sp+0x64/0x68). Cause (nm-3, proved): PRE makes its temporaries in
-                       hash-bucket order, and the bucket count is half the function's insn count at gcse time; the
-                       original had about 4 insns fewer there (477 buckets; this text gives 479). Sending one
-                       NOMEM or WRITE failure to another's copy through a label gives 477 and the right slots, but
-                       then that site's own code differs (4 left), so the real difference is elsewhere. What moved
-                       it here: the CR byte read as crlf[0] in the loop (no cr local), `line = 0` first in the chunk
-                       line's set-up, http_xdigit_val's value in one local (479 buckets, 481 before) */
 extern char D_0071A170[];
 extern char D_0071A180[];
 extern char D_0071A270[];
@@ -690,7 +682,15 @@ static __inline__ int http_xdigit_val(unsigned char c) {
 }
 /* Reads the response: the status line and headers, Connection and Keep-Alive, then the body with a known length,
    up to the close, or chunked (handing each chunk to chunk_cb). The body goes to memory, or to out_fd through
-   write_fn when out_fd is not -1. Returns 0, or -1 with the error set. */
+   write_fn when out_fd is not -1. Returns 0, or -1 with the error set.
+   match: the two read_headers failures free the buffer, clean up and return in place, like the aborted exits
+   beside them, instead of jumping to `fail`. The compiler joins the copies again, so the code is the same either
+   way, but the function is then 10 instructions longer when the compiler's gcse pass runs, and that pass sizes its
+   table from the instruction count (485 buckets, not 479), which decides the order of two of its temporaries on
+   the stack (sp+0x64 and sp+0x68: the response's address and &next). With every failure through `fail`, 25 words
+   differ. Other pairs of failure sites written out give the same code (9 of the 33 pairs that reach 485); these
+   two are the ones that stand beside exits already written out. Proof: api-run/rewrite/reports/nm-3.md and
+   fb-net.md. */
 // src: OPENBN src/http/scehttp.c http_read_response
 int read_response(struct sceHTTPClient *conn) {
     char *data;
@@ -737,7 +737,9 @@ int read_response(struct sceHTTPClient *conn) {
     }
     rc = read_headers(conn, buf, bufsize, 0, &data, &line, &linelen, 1);
     if (rc < 0) {
-        goto fail;
+        xfree(buf);
+        sceHTTPCleanUpResponse(conn);
+        return -1;
     }
     if (io_interrupted(conn)) {
         if (line != 0) {
@@ -907,7 +909,9 @@ next_chunk:
             xfree(line);
             rc = read_headers(conn, buf, bufsize, avail, &data, &line, &linelen, 0);
             if (rc < 0) {
-                goto fail;
+                xfree(buf);
+                sceHTTPCleanUpResponse(conn);
+                return -1;
             }
             if (io_interrupted(conn)) {
                 if (line != 0) {
@@ -1080,7 +1084,6 @@ fail:
     sceHTTPCleanUpResponse(conn);
     return -1;
 }
-#endif
 
 /* Sets the stack size and priority (1..127) of the three internal
    threads. */
