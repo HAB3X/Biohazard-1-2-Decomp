@@ -22,7 +22,8 @@ struct ssl_session_st {
 
 extern char D_007793C8[]; /* "./ssl/../ssl/ssl_sess.c" */
 
-/* likely: SSL_CTX_remove_session (high; ref/sslc-2.1.0's ssl_sess.c function: the context lock around the removal
+/* Takes a session out of the store of saved sessions, with the library's lock held. Out: 1 when it was there.
+   likely: SSL_CTX_remove_session (high; ref/sslc-2.1.0's ssl_sess.c function: the context lock around the removal
    that func_00708928 calls without it)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

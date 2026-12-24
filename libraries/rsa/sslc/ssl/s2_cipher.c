@@ -65,6 +65,9 @@
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
+/* SSL 2: scrambles a record about to be sent, or unscrambles one just received, in place.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_cipher.c ssl2_enc
 void ssl2_enc(s, send) SSL *s;
 int send;

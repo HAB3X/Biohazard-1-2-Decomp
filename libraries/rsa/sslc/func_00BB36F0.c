@@ -80,6 +80,9 @@ extern void lh_free(LHASH *hash);
 
 extern char D_0071C1B0[];
 
+/* Takes a job's error list out of the table of lists and frees it (the running job when 0 is given).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB36F0.c func_00BB36F0
 void ERR_remove_state(unsigned long pid) {
     ErrorTables *tables = get_common_global();

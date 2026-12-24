@@ -10,6 +10,9 @@
 
 extern s32 CRYPTO_set_ex_data(void *, s32, s8 *);
 
+/* Stores a value in an extra-data slot of a session.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD87D8.c func_00BD87D8
 s32 SSL_SESSION_set_ex_data(s32 session, s32 index, s8 *value) {
     return CRYPTO_set_ex_data((session + 0xBC), index, value);

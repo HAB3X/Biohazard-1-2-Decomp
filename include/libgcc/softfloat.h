@@ -1,3 +1,6 @@
+/* Declarations for the compiler's helper library (libgcc): arithmetic the processor cannot do in one step.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 #ifndef DW4_SOFTFLOAT_H
 #define DW4_SOFTFLOAT_H
 

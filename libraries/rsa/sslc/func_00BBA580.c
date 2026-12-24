@@ -110,6 +110,10 @@ typedef struct evp_pkey_st {
     STACK *attributes;
 } EVP_PKEY;
 
+/* Makes an empty key record: a holder that can carry an RSA, DSA or Diffie-Hellman key. Out: the record, or nothing
+   with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBA580.c func_00BBA580
 EVP_PKEY *EVP_PKEY_new() {
     EVP_PKEY *ret;

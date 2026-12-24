@@ -70,7 +70,9 @@
 #include "ssl/crypto/evp/evp_2.h"
 #include "ssl/crypto/x509/x509_2.h"
 
-/* @bug: a len of 0 gives a copy length of -1. SSLeay does the same.
+/* Copies the text of one part of a certificate name (such as the common name) into the caller's memory. Out: its
+   length, or -1 when the name has no such part.
+   @bug: a len of 0 gives a copy length of -1. SSLeay does the same.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509name.c X509_NAME_get_text_by_OBJ

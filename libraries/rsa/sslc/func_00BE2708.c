@@ -76,6 +76,10 @@ typedef struct X509_pubkey_st {
     struct evp_pkey_st *pkey;
 } X509_PUBKEY;
 
+/* Gives the key record for a certificate's public-key part, unpacking the key bits (and a DSA key's shared numbers)
+   on first use and keeping the result. Out: the key, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE2708.c func_00BE2708
 EVP_PKEY *X509_PUBKEY_get(X509_PUBKEY *key) {
     EVP_PKEY *ret = (void *)0;

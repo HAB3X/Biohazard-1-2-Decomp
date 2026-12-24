@@ -17,7 +17,8 @@
 
 extern void D_00710FA8(X509_EXTENSION *a); /* likely X509_EXTENSION_free */
 
-/* likely: X509_REVOKED_free (high; SSLeay's x_crl.c function over X509_REVOKED)
+/* Frees one entry of a list of withdrawn certificates: its serial number, date and extras.
+   likely: X509_REVOKED_free (high; SSLeay's x_crl.c function over X509_REVOKED)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE1B78.c func_00BE1B78

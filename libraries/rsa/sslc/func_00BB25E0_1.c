@@ -12,6 +12,9 @@ extern int i2d_X509_EXTENSION(X509_EXTENSION *a, unsigned char **pp);
 
 extern X509_EXTENSION *d2i_X509_EXTENSION(X509_EXTENSION **a, unsigned char **pp, long length);
 
+/* Copies a certificate extra by packing and unpacking it.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/X509_NAME_ENTRY_dup.c X509_NAME_ENTRY_dup
 X509_EXTENSION *X509_EXTENSION_dup(X509_EXTENSION *extension) {
     return (X509_EXTENSION *)ASN1_dup((int (*)())i2d_X509_EXTENSION, (char *(*)())d2i_X509_EXTENSION,

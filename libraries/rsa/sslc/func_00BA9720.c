@@ -9,6 +9,10 @@
 #define func_0010A978 sceClose
 #include "http/bio_io.h"
 
+/* Closes the console file of a channel, when the channel was told to, and marks it not open. Out: 1; 0 for no
+   channel.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA9720.c func_00BA9720
 int scefd_free(BIO *bio) {
     if (!bio) {

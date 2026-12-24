@@ -79,7 +79,8 @@ extern char D_0071D3C0[];
 
 extern char D_0071D3C8[];
 
-/* SSL-C: the EVP_ENCODE_CTX is allocated (EVP_ENCODE_CTX_new) and freed on both paths.
+/* Reads one text-armoured block from a data channel: the "-----BEGIN name-----" line, any heading lines, the base-64
+   body, and the matching END line. Out: 1 with the name, headings and bytes handed back, or 0 with an error noted.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/pem/pem_lib_readbio.c PEM_read_bio

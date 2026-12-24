@@ -65,6 +65,9 @@
  */
 #include "http/bignum.h"
 
+/* Trims leading zero pieces from a big number's length.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA4428.c func_00BA4428
 void bn_fix_top(BIGNUM *number) {
     unsigned long *limb;

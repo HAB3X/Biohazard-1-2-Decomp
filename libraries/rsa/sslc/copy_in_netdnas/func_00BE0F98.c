@@ -29,7 +29,9 @@ extern int D_0070FB18(X509_REVOKED *a, unsigned char **pp);              /* like
 extern int D_00710BB8(X509_REVOKED **a, X509_REVOKED **b);               /* orders revoked entries */
 
 /* @bug: a->revoked is read for the sort before the later code checks it for null. */
-/* likely: i2d_X509_CRL_INFO (high; SSLeay's x_crl.c function: same member order, sort and tags)
+/* Packs the main body of a list of withdrawn certificates. With no output given it only works out the length. Out:
+   the length.
+   likely: i2d_X509_CRL_INFO (high; SSLeay's x_crl.c function: same member order, sort and tags)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE0F98.c func_00BE0F98

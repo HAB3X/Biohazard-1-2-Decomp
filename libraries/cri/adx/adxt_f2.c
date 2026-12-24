@@ -61,7 +61,7 @@ int ADXT_GetFmtBps(AdxtObj *adxt) {
     return 0;
 }
 
-/* Gives a player's left-right balance; 0 with an error report when no player is given.
+/* Gives a sound player's left-right balance; 0 with an error report when no player is given.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetOutBalance
@@ -73,7 +73,7 @@ int ADXT_GetOutBalance(AdxtObj *adxt) {
     return adxt->outbalance;
 }
 
-/* Gives a player's volume; 0 with an error report when no player is given.
+/* Gives a sound player's volume; 0 with an error report when no player is given.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetOutVol
@@ -85,7 +85,7 @@ int ADXT_GetOutVol(AdxtObj *adxt) {
     return adxt->outvol;
 }
 
-/* Gives how many times a player's sound has looped; -1 with an error report when no player is given.
+/* Gives how many times a sound player's sound has looped; -1 with an error report when no player is given.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetLpCnt
@@ -97,7 +97,7 @@ int ADXT_GetLpCnt(AdxtObj *adxt) {
     return adxt->lpcnt;
 }
 
-/* Switches a player's looping on or off. With it off, a sound with a loop plays through once and ends. A missing
+/* Switches a sound player's looping on or off. With it off, a sound with a loop plays through once and ends. A missing
    player is reported as an error.
    Games: File 2 only.
    Versions: Japanese. */
@@ -110,7 +110,7 @@ void ADXT_SetLpFlg(AdxtObj *adxt, int flg) {
     adxt->lpflg = flg;
 }
 
-/* Gives how many sound values a player has unpacked so far; -1 with an error report when no player is given.
+/* Gives how many sound values a sound player has unpacked so far; -1 with an error report when no player is given.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetDecNumSmpl
@@ -122,7 +122,7 @@ int ADXT_GetDecNumSmpl(AdxtObj *adxt) {
     return ADXSJD_GetDecNumSmpl(adxt->sjd);
 }
 
-/* Sets the key text for a player's scrambled sound. A missing player is reported as an error.
+/* Sets the key text for a sound player's scrambled sound. A missing player is reported as an error.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetKeyString

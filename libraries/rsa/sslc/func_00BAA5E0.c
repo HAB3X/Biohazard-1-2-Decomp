@@ -22,6 +22,10 @@ typedef struct buf_mem_st {
     int max;
 } BUF_MEM;
 
+/* Sets the used length of a growing memory area, getting more memory when needed (with a third as much again to
+   spare). Out: the length, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAA5E0.c func_00BAA5E0
 int BUF_MEM_grow(BUF_MEM *str, int len) {
     char *ret;

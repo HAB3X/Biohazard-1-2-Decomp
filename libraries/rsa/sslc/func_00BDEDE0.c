@@ -27,6 +27,9 @@ typedef struct x509_extension_method_st {
 
 extern STACK *extensions;
 
+/* Finds the handling record for a certificate extra by its number. Out: the record, or nothing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDEDE0.c func_00BDEDE0
 X509_EXTENSION_METHOD *find_by_nid(int nid) {
     X509_EXTENSION_METHOD x;

@@ -70,6 +70,9 @@
 #define func_00BA45C8 bn_expand2
 #include "http/bignum.h"
 
+/* Subtracts one big number from another, ignoring signs; the first must not be the smaller. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA3490.c func_00BA3490
 int BN_usub(BIGNUM *result, const BIGNUM *a, const BIGNUM *b) {
     int max, min, i, borrow;

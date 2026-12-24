@@ -32,6 +32,10 @@ extern void lh_free(void *);
 
 extern void SSLCERT_STORE_free(void *);
 
+/* Lets go of a secure-connection settings record: counts one user out and, when nobody is left, frees its saved
+   sessions, certificate store, lists and keys.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCE720.c func_00BCE720
 void SSL_CTX_free(SSL_CTX *ctx) {
     STACK *methods = get_sslc_global()->contextMethods;

@@ -12,6 +12,9 @@ int memcmp_call(const void *, const void *, size_t) __asm__("memcmp");
 
 extern int memcmp_call(const void *, const void *, size_t);
 
+/* Compares two string records: by length, then bytes, then kind. Out: 0 when equal.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9F6E0.c func_00B9F6E0
 int ASN1_STRING_cmp(ASN1_STRING *a, ASN1_STRING *b) {
     int i;

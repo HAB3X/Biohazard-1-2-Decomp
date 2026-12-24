@@ -10,6 +10,10 @@ extern unsigned long bn_mul_add_words(unsigned long *rp, unsigned long *ap, int 
 
 extern unsigned long bn_mul_words(unsigned long *rp, unsigned long *ap, int num, unsigned long w);
 
+/* Multiplies two rows of digits the schoolbook way: each digit of one times the whole of the other, added in at its
+   place.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA5810.c func_00BA5810
 void bn_mul_normal(unsigned long *r, unsigned long *a, int na, unsigned long *b, int nb) {
     unsigned long *rr;

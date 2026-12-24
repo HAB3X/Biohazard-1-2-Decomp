@@ -1,3 +1,7 @@
+/* Declarations for Sony's web pages library (libhttp): the names, record layouts and function lists that the code in
+   libraries/sony/libhttp shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* Types adapted from SSLeay 0.9.1b. Copyright (C) 1995-1998 Eric Young
  * (eay@cryptsoft.com). See LICENSES/SSLeay.txt and THIRD_PARTY.md. */
 #ifndef PES6_HTTPS_SSLEAY_091B_TYPES_H

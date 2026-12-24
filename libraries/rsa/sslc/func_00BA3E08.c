@@ -10,6 +10,9 @@
 
 extern int BN_div(BIGNUM *dv, BIGNUM *rm, BIGNUM *num, BIGNUM *divisor, BN_CTX *ctx);
 
+/* Works out the remainder of one big number divided by another. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA3E08.c func_00BA3E08
 int BN_mod(BIGNUM *rem, BIGNUM *m, BIGNUM *d, BN_CTX *ctx) {
     return BN_div((void *)0, rem, m, d, ctx);

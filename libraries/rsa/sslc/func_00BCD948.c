@@ -44,6 +44,10 @@ extern void EVP_MD_CTX_free(void *);
 
 extern void SSL_CTX_free(SSL_CTX *);
 
+/* Lets go of a secure connection: counts one user out and, when nobody is left, frees its channels, session, cipher
+   lists, certificates and version state.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCD948.c func_00BCD948
 void SSL_free(SSL *s) {
     STACK *methods = get_sslc_global()->connectionMethods;

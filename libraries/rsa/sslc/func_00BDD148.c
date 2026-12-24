@@ -14,6 +14,10 @@ typedef struct {
 
 extern s32 i2t_ASN1_OBJECT_ex(char *dest, s32 size, void *object);
 
+/* Writes which part of a name an entry is, as dotted numbers, into the caller's memory. Out: that memory, or 0 on
+   failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDD148.c func_00BDD148
 char *X509_NAME_ENTRY_get_oid_buf(NameEntry *entry, char *dest, s32 size) {
     dest[0] = 0;

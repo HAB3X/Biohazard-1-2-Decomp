@@ -20,6 +20,10 @@ extern s32 pk_rsa_public_decrypt_sslc(CryptoKey *key, s32 mode, u8 *output, u32 
 
 extern int memcmp(const void *, const void *, u32);
 
+/* Checks an RSA signature: undoes it with the public key and compares the end of the result with the expected bytes.
+   Out: 0 when the step ran (whether it fits goes in `matches`), or an error number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBEF18.c func_00BBEF18
 s32 pk_rsa_verify(CryptoKey *key, s32 unused, const u8 *input, u32 *matches, u32 inputSize, const u8 *suffix,
                   u32 suffixSize, s32 options) {

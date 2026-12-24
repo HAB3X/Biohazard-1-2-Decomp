@@ -10,6 +10,9 @@
 
 extern size_t fread(void *, size_t _size, size_t _n, FILE *);
 
+/* Reads bytes from a file channel's file. Out: the number read.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA9368.c func_00BA9368
 int file_read(BIO *b, char *out, int outl) {
     int ret = 0;

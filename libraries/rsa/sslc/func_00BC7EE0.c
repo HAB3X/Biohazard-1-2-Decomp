@@ -8,6 +8,9 @@
 
 #include "http/ssleay_091b_types.h"
 
+/* Writes a cipher choice's 3-byte code. Out: 3, the code's length.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC7EE0.c func_00BC7EE0
 int ssl23_put_cipher_by_char(SSL_CIPHER *c, unsigned char *p) {
     long l;

@@ -19,7 +19,9 @@ const char D_0071AFE8[] = "<UNKNOWN>";
 
 const char D_0071AFF8[] = "commonName";
 
-/* @bug: the name is compared with strcmp, ignoring its stored length, so a name with an embedded zero byte matches
+/* Checks that a certificate was issued to the server the game meant to reach: finds the "commonName" part of its
+   owner's name and compares it with the expected name. Out: 0 when they are the same, another value when not.
+   @bug: the name is compared with strcmp, ignoring its stored length, so a name with an embedded zero byte matches
    its prefix.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

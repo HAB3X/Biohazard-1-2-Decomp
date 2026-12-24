@@ -1,3 +1,7 @@
+/* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
+   lists that the code in libraries/cri shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* include/cri/globals_2.h - game globals whose data is still split asm.
  *
  * Each of these is read by C units but has no owning C unit yet: its bytes

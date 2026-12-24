@@ -12,6 +12,10 @@ extern int CRYPTO_set_ex_data(CRYPTO_EX_DATA *ad, int idx, char *val);
 
 extern char *CRYPTO_get_ex_data(CRYPTO_EX_DATA *ad, int idx);
 
+/* Copies a record's extra-data values to another record, letting each slot's own copying function adjust its value.
+   Out: 1.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB4EE0.c func_00BB4EE0
 int CRYPTO_dup_ex_data(STACK *meth, CRYPTO_EX_DATA *to, CRYPTO_EX_DATA *from) {
     int i;

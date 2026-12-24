@@ -12,6 +12,9 @@
 #include "http/hmac_state.h"
 
 /* likely: HMAC_free (high; same instructions as nethttp's HMAC_free; name held: already a symbol of the game) */
+/* Frees a keyed-fingerprint record's working parts.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB5708.c func_00BB5708
 void func_006E56F8(HmacContext *ctx) {
     if (ctx->working) {

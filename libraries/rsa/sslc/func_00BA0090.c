@@ -20,6 +20,9 @@ M2C_UNK ASN1_STRING_free(s32);
 
 M2C_UNK R_free(void *);
 
+/* Frees one part of a certificate name.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA0090.c func_00BA0090
 void X509_NAME_ENTRY_free(void *entry) {
     if (entry != NULL) {

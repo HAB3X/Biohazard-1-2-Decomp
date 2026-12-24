@@ -87,7 +87,8 @@ void ADXSJD_TermSupply(void*);
 s32 ADXSTM_GetStat(void*);
 
 /* Tells a sound player's decoder that no more data is coming, at the right moment: for sound read from a file, once
-   the file has been read to its end; for sound played from memory, at once. In: `adxt`, the player. (The player, ADXT,
+   the file has been read to its end; for sound played from memory, at once. In: `adxt`, the sound player. (The
+      sound player, ADXT,
    is what the game uses to play one piece of music or one voice line.)
    Games: File 1 only.
    Versions: Japanese. */

@@ -29,7 +29,9 @@ extern EVP_CIPHER *D_00758A60[7];       /* ciphers by index; filled in at run ti
 extern EVP_MD *D_00758A80[2];           /* digests by index; filled in at run time */
 
 /* The two range checks let one index past each table through; the switches never produce it. */
-/* likely: ssl_cipher_get_evp (high; SSLeay's ssl_ciph.c function: same algorithm masks and null-cipher case)
+/* Finds the scrambling method and the fingerprint method that a cipher choice of a secure connection stands for.
+   Out: 1 when both are available, 0 when not.
+   likely: ssl_cipher_get_evp (high; SSLeay's ssl_ciph.c function: same algorithm masks and null-cipher case)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD73A8.c func_00BD73A8

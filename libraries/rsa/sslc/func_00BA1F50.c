@@ -31,6 +31,11 @@ extern int BIO_read(BIO *b, char *data, int len);
 
 extern void BIO_copy_next_retry(BIO *b);
 
+/* Reads through a holding channel: hands out what is held first; a big request then goes straight to the channel
+   behind, a small one refills the holding area. Out: the bytes read, or the channel behind's answer when nothing was
+   read.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA1F50.c func_00BA1F50
 int buffer_read(BIO *b, char *out, int outl) {
     int i;

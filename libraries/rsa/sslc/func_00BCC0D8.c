@@ -20,6 +20,9 @@ typedef struct {
 
 extern void EVP_DigestUpdate(void *, const void *, u32);
 
+/* Feeds a message of the opening exchange into both running fingerprints.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCC0D8.c func_00BCC0D8
 void ssl3_finish_mac(SSL *s, const void *message, u32 length) {
     EVP_DigestUpdate(s->s3->md5, message, length);

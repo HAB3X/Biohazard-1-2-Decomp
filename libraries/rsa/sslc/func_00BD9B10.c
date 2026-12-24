@@ -12,6 +12,10 @@ typedef unsigned int size_t;
 
 extern void *R_realloc(void *__r, size_t __size, size_t oldBytes);
 
+/* Puts an entry into a list at a given place, doubling the list's room when it is full. Out: the list's new length,
+   or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD9B10.c func_00BD9B10
 int sk_insert(STACK *st, char *data, int loc) {
     char **s;

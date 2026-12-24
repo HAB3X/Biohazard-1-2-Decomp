@@ -39,6 +39,10 @@ typedef struct cert_st {
     unsigned char reserved_08[88];
 } CERT;
 
+/* Scrambles a block with the RSA public key of the other side's certificate. Out: the result's length, or -1 with an
+   error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC9B70.c func_00BC9B70
 int ssl_rsa_public_encrypt(CERT *c, int len, unsigned char *from, unsigned char *to, int padding) {
     EVP_PKEY *pkey = (void *)0;

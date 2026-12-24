@@ -68,6 +68,11 @@
 #ifndef NOPROTO
 #else
 #endif
+/* SSL 3: writes application data. Right after the opening exchange, when its last messages are still in the holding
+   channel, the data goes into that channel too and all is flushed together. Out: the bytes written; 0 or less when
+   it could not go.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 #line 467 /* the line number is part of the binary */
 #line 683 /* the line number is part of the binary */
 #line 729 /* the line number is part of the binary */

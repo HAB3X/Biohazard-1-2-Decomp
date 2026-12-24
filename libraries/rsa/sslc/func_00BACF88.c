@@ -13,7 +13,10 @@
 
 extern RcomApiFunction D_00720514[];
 
-/* @bug: SSLCERT_normal_setup passes X509_get_version for slot 56, which SSLCERT_set_field ignores, so this always
+/* Gives a certificate's format version. The secure-connection layer does all its certificate work through a table of
+   installed functions, so the certificate code can be swapped; this one calls the table's entry for the job. Out:
+   the entry's answer, or 0 when none is installed.
+   @bug: SSLCERT_normal_setup passes X509_get_version for slot 56, which SSLCERT_set_field ignores, so this always
    fails.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

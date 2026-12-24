@@ -15,7 +15,9 @@ extern void *func_006F5F20(s32 argument);
 extern s32 func_006F0D80(const void *source); /* R_rand_set_default */
 extern s32 func_0070B020(void);               /* SSL_enable_time */
 
-/* likely: SSL_library_init (high; same instructions as nethttp's SSL_library_init; name held: already a symbol of
+/* Starts the secure-connection library: registers its scrambling and fingerprint methods and its error texts. The
+   game calls it once before its first secure connection. Out: 1.
+   likely: SSL_library_init (high; same instructions as nethttp's SSL_library_init; name held: already a symbol of
    the game)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

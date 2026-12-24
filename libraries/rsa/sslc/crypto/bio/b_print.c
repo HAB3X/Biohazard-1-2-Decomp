@@ -78,7 +78,8 @@ extern char D_0071B3A8[];
 #undef __FILE__
 #define __FILE__ D_0071B3A8
 
-/* @bug: vsprintf writes into the 1024 byte buffer without a limit. SSLeay does the same.
+/* Writes formatted text to a data channel, as printf does to the screen. Out: the number of bytes written.
+   @bug: vsprintf writes into the 1024 byte buffer without a limit. SSLeay does the same.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/b_print.c BIO_printf

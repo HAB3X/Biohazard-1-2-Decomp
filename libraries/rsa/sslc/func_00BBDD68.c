@@ -12,6 +12,9 @@
 #include "http/types_5.h"
 #include "http/key_object.h"
 
+/* Frees a public-key working record, letting its set of methods tidy up first.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBDD68.c func_00BBDD68
 void PK_CTX_free(KeyObject *key) {
     const KeyMethods *methods = key->methods;

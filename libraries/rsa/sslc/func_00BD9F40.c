@@ -10,6 +10,9 @@
 
 extern void *memset(void *, int, size_t);
 
+/* Empties a list without freeing its entries.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD9F40.c func_00BD9F40
 void sk_zero(STACK *st) {
     if (st == 0) {

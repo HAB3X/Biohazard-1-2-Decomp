@@ -9,6 +9,9 @@
 #include "nethttp/sslc/mem.h"
 #include "http/ssleay_091b_types.h"
 
+/* Frees a look-up table and its links (not the entries themselves).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB6148.c func_00BB6148
 void lh_free(LHASH *lh) {
     unsigned int i;

@@ -14,6 +14,10 @@ extern LHASH *D_00716FC0;
 
 extern int OBJ_NAME_init();
 
+/* Looks a name up in the table of named methods, following nicknames to the real entry (up to 10 steps). Out: the
+   entry's data, or nothing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB7948.c func_00BB7948
 char *OBJ_NAME_get(char *name, int type) {
     OBJ_NAME on;

@@ -8,6 +8,9 @@
 
 #include "http/types_5.h"
 
+/* Stand-in for a key-agreement method this build leaves out. Out: the "not supported" error number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAE2D8.c func_00BAE2D8
 s32 crypto_sslc_ecdh_get_info(void) {
     return 0x2722;

@@ -14,6 +14,10 @@ extern SSL_METHOD *SSLv3_client_method(void);
 
 extern SSL_METHOD *TLSv1_client_method(void);
 
+/* Gives the function table a connection uses to speak a given protocol version as the client, from the "any version"
+   table: 2 for SSL 2, 0x300 for SSL 3, 0x301 for TLS 1. Out: the table, or nothing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC7210.c func_00BC7210
 SSL_METHOD *ssl23_get_client_method(int ver) {
     if (ver == 0x0002) {

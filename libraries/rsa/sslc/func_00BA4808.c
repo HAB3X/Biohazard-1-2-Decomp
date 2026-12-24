@@ -68,6 +68,9 @@
 #define func_00BA45C8 bn_expand2
 #include "http/bignum.h"
 
+/* Sets a big number to one ordinary number. Out: 1, or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA4808.c func_00BA4808
 int BN_set_word(BIGNUM *number, unsigned long word) {
     int i, n;

@@ -16,6 +16,10 @@ M2C_UNK R_free(s32);
 
 extern char D_0071D260[];
 
+/* Lets go of a key record: counts one user out (with the library's lock held) and frees the key and the record when
+   nobody is left.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBA788.c func_00BBA788
 void EVP_PKEY_free(s32 key) {
     if (key != 0) {

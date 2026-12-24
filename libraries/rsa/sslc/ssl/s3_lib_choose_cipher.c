@@ -67,6 +67,10 @@
 #ifndef NOPROTO
 #else
 #endif
+/* Picks the cipher for a connection: the first choice in the preferred list that is also in the other list and that
+   this side has the right certificate or temporary key for. Out: the choice, or nothing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 #line 467 /* the line number is part of the binary */
 #line 683 /* the line number is part of the binary */
 #line 729 /* the line number is part of the binary */

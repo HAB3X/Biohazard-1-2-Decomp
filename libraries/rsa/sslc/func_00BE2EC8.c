@@ -27,6 +27,10 @@ extern int i2d_X509_ALGOR(X509_ALGOR *, unsigned char **);
 
 extern int i2d_ASN1_BIT_STRING(ASN1_BIT_STRING *, unsigned char **);
 
+/* Packs a whole certificate: main body, signing method and signature. With no output given it only works out the
+   length. Out: the length.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE2EC8.c func_00BE2EC8
 int i2d_X509(X509 *a, unsigned char **pp) {
     int r = 0;

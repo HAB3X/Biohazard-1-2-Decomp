@@ -6,7 +6,8 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 
-/* Would give a player's filter settings; this version has no filter and does nothing.
+/* Would give a sound player's filter settings; this version has no filter and does nothing.
+   The source tag below names a different function: the donor's function whose code is the same as this one's.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetSurround

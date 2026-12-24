@@ -17,6 +17,9 @@ extern void DH_free(DH *key);
 extern void SSLCERT_NAME_free(struct X509_name_st *name);
 extern void sk_pop_free(STACK *stack, void (*freeEntry)());
 
+/* Frees what a connection holds only during the opening exchange: the key block and the temporary keys.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCC458.c func_00BCC458
 void ssl3_tmp_free(SSL *ssl) {
     ssl3_cleanup_key_block(ssl);

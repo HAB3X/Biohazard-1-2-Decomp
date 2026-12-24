@@ -71,7 +71,9 @@ extern void func_006E3A00(void);                            /* ERR_clear_error *
 extern unsigned long func_006E3A58(void);                   /* ERR_peek_error */
 extern unsigned long func_006E3A28(void);                   /* ERR_get_error */
 
-/* likely: ASN1_d2i_bio (high; same instructions as nethttp's ASN1_d2i_bio; name held: already a symbol of the game)
+/* Reads a whole packed record from a data channel: gathers the bytes into memory (reading on until the item's stated
+   length is in), then hands them to the given unpacking function. Out: the unpacked record, or 0 on failure.
+   likely: ASN1_d2i_bio (high; same instructions as nethttp's ASN1_d2i_bio; name held: already a symbol of the game)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9D700.c func_00B9D700

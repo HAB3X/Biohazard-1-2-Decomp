@@ -22,6 +22,9 @@ extern int RSA_private_encrypt(int flen, unsigned char *from, unsigned char *to,
 
 extern int i2d_ASN1_OCTET_STRING(ASN1_STRING *a, unsigned char **pp);
 
+/* Signs a fingerprint with an RSA private key, packed as a plain byte string. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD56E8.c func_00BD56E8
 int rsa_sign_ASN1_OCTET_STRING_cb(int type, unsigned char *m, unsigned int m_len, unsigned char *sigret,
                                   unsigned int *siglen, RSA *rsa) {

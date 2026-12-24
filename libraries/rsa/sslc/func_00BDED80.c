@@ -12,6 +12,10 @@ extern int OBJ_obj2nid(ASN1_OBJECT *o);
 
 extern int X509v3_pack_type_by_NID(int nid);
 
+/* Gives how the contents of a certificate extra of a given name are wrapped. Out: the way; 1 when the extra is not
+   known.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDED80.c func_00BDED80
 int X509v3_pack_type_by_OBJ(ASN1_OBJECT *obj) {
     int nid;

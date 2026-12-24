@@ -244,8 +244,10 @@ int PS2RNA_GetSjiop(char *rna, int n) {
 
 extern char D_0021F430[], D_0021F458[], D_0021F480[]; /* the three error messages */
 
-/* Makes a sound output: the part that carries a player's unpacked sound across to the second processor, which plays
-   it. In: `sjo`, the player's output pipes, one for each channel; `maxnch`, the most channels. Out: the output, or 0
+/* Makes a sound output: the part that carries a sound player's unpacked sound across to the second processor, which
+   plays
+   it. In: `sjo`, the sound player's output pipes, one for each channel; `maxnch`, the most channels. Out: the
+      output, or 0
    when no record is free or a part could not be made.
    Games: Both games.
    Versions: Japanese. */
@@ -310,7 +312,8 @@ ADXRNA PS2RNA_Create(SJ* sjo, Sint32 maxnch) {
         return NULL;
     }
 
-    /* Step 4. Make a transfer for each channel, from the player's pipe to the link. On failure undo everything. */
+    /* Step 4. Make a transfer for each channel, from the sound player's pipe to the link. On failure undo
+       everything. */
     for (i = 0; i < maxnch; i++) {
         rna->dtr[i] = DTR_Create(sjo[i], rna->psj[i]->unk8);
 

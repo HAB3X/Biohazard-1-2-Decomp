@@ -66,6 +66,9 @@
 #include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
 #include "nethttp/sslc-2.1.0/crypto/evp/evp.h"
 
+/* Makes an empty fingerprint working record. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_md.c EVP_MD_CTX_new
 #line 71
 

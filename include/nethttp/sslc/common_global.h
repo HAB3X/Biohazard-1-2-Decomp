@@ -1,3 +1,7 @@
+/* Declarations for the web and secure-connection code in the game's network programs: the names, record layouts and
+   function lists that its files share.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* NETHTTP.BIN: RCOM's global data, which get_common_global returns. Only the members this overlay's C reaches; those
    named are named by the functions that read and set them. */
 #ifndef NETHTTP_SSLC_COMMON_GLOBAL_H

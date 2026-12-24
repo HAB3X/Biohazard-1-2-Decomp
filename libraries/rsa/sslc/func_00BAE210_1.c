@@ -11,6 +11,9 @@
 #include "http/types_5.h"
 #include "http/key_object.h"
 
+/* Makes the working record for RSA steps. Out: 0, or the "no memory" error number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAE210.c func_00BAE210
 s32 crypto_sslc_rsa_ctx_init(KeyOwner *owner) {
     KeyObject *key = PK_CTX_new();

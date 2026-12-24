@@ -18,6 +18,10 @@ extern X509_LOOKUP_METHOD *X509_LOOKUP_file(void);
 
 extern int X509_LOOKUP_ctrl(X509_LOOKUP *ctx, int cmd, char *argc, long argl, char **ret);
 
+/* Points a store at the standard file and the standard folder of trusted certificates. Out: 1, or 0 when a look-up
+   cannot be added.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDE028.c func_00BDE028
 int X509_STORE_set_default_paths(X509_STORE *ctx) {
     X509_LOOKUP *lookup;

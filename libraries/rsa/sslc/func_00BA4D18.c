@@ -69,6 +69,9 @@
 #define func_00BA4428 bn_fix_top
 #include "http/bignum.h"
 
+/* Cuts a big number down to its lowest `bits` bits. Out: 1; 0 when it is already shorter.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA4D18.c func_00BA4D18
 int BN_mask_bits(BIGNUM *number, int bits) {
     int word = bits / BN_BITS2;

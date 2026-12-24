@@ -12,6 +12,9 @@ extern int i2d_DSAparams(DSA *a, unsigned char **pp);
 
 extern DSA *d2i_DSAparams(DSA **a, unsigned char **pp, long length);
 
+/* Copies a DSA key's shared numbers by packing and unpacking them.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/X509_NAME_ENTRY_dup.c X509_NAME_ENTRY_dup
 DSA *do_DSAparams_dup(DSA *params) {
     return (DSA *)ASN1_dup((int (*)())i2d_DSAparams, (char *(*)())d2i_DSAparams, (char *)params);

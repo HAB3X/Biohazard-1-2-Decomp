@@ -67,6 +67,10 @@
 #include "ssl/crypto/hmac/hmac_2.h"
 #include "ssl/ssl/ssl_locl_2.h"
 
+/* TLS: turns the library's general alert number into the number TLS sends; -1 for an alert TLS does not send ("no
+   certificate").
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_alert_code
 int tls1_alert_code(code)
 int code;

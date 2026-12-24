@@ -48,6 +48,9 @@ typedef struct bio_st {
 
 extern int BIO_set(BIO *bio, BIO_METHOD *method);
 
+/* Makes a data channel of a given kind. Out: the channel, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA29D8.c func_00BA29D8
 BIO *BIO_new(BIO_METHOD *method) {
     BIO *ret = (void *)0;

@@ -12,6 +12,9 @@ extern void BIO_free(s32);
 
 s32 BIO_pop(s32);
 
+/* Takes the holding channel away from a connection's write channel and frees it.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCF1A8.c func_00BCF1A8
 void ssl_free_wbio_buffer(void *ssl) {
     s32 bbio;

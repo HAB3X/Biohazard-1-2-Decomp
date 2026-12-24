@@ -16,6 +16,10 @@ extern char D_0071F308[];
 
 extern char D_0071F4B0[];
 
+/* Gives the name of the protocol version a cipher choice belongs to: "TLSv1/SSLv3", "SSLv2", "unknown", or "(NONE)"
+   for no choice.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD8670.c func_00BD8670
 char *SSL_CIPHER_get_version(SSL_CIPHER *c) {
     int i;

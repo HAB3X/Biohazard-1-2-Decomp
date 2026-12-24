@@ -26,7 +26,7 @@ extern char D_0021BF70[];
 
 extern char D_0021BFA0[];
 
-/* Adds a sound file by name to a player's queue of files to play one after another without a gap. In: `adxt`, the
+/* Adds a sound file by name to a sound player's queue of files to play one after another without a gap. In: `adxt`, the
    player; `fname`. A missing player, or a full queue, is reported as an error.
    Games: Both games.
    Versions: Japanese. */
@@ -50,8 +50,9 @@ extern char D_0021BFC0[];
 
 extern char D_0021BFF0[];
 
-/* Adds a sound from an AFS archive to a player's queue of files to play one after another without a gap. In: `adxt`,
-   the player; `patid`, the archive; `fid`, the sound's number in it. A missing player, or a number that cannot be
+/* Adds a sound from an AFS archive to a sound player's queue of files to play one after another without a gap. In:
+   `adxt`,
+   the sound player; `patid`, the archive; `fid`, the sound's number in it. A missing player, or a number that cannot be
    found, is reported as an error.
    Games: Both games.
    Versions: Japanese. */
@@ -82,7 +83,8 @@ void ADXT_StartSeamless(ADXT adxt);
 
 extern char D_0021C048[];
 
-/* Sets whether a player's queue of files starts again from the first when it reaches the end. In: `adxt`; `flg`, 1 to
+/* Sets whether a sound player's queue of files starts again from the first when it reaches the end. In: `adxt`;
+   `flg`, 1 to
    loop.
    Games: Both games.
    Versions: Japanese. */
@@ -98,7 +100,8 @@ void ADXT_SetSeamlessLp(ADXT adxt, Sint32 flg)  {
 
 extern char D_0021C078[];
 
-/* Plays one sound file in an endless, gapless loop: the usual way background music is played. In: `adxt`, the player;
+/* Plays one sound file in an endless, gapless loop: the usual way background music is played. In: `adxt`, the sound
+   player;
    `fname`, the file. A missing player or name is reported as an error.
    Games: Both games.
    Versions: Japanese. */
@@ -129,7 +132,7 @@ void ADXT_ReleaseSeamless(ADXT adxt)  {
 
 extern char D_0021C0A8[];
 
-/* Gives how many files are waiting in a player's gapless queue; -1 with an error report when no player is given.
+/* Gives how many files are waiting in a sound player's gapless queue; -1 with an error report when no player is given.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_lsc.c ADXT_GetNumFiles
@@ -144,7 +147,7 @@ Sint32 ADXT_GetNumFiles(ADXT adxt)  {
 
 extern char D_0021C0D8[];
 
-/* Empties a player's gapless queue. Only done while the player is stopped.
+/* Empties a sound player's gapless queue. Only done while the sound player is stopped.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_lsc.c ADXT_ResetEntry

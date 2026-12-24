@@ -65,12 +65,7 @@
 #include "ssl/crypto/rc4/rc4.h"
 #include "ssl/crypto/rc4/rc4_locl.h"
 
-/* RC4 as implemented from a posting from
- * Newsgroups: sci.crypt
- * From: sterndark@netcom.com (David Sterndark)
- * Subject: RC4 Algorithm revealed.
- * Message-ID: <sternCvKL4B.Hyy@netcom.com>
- * Date: Wed, 14 Sep 1994 06:35:31 GMT
+/* Prepares an RC4 key: shuffles the 256 numbers of its table by the key bytes.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rc4/rc4_skey.c RC4_set_key
@@ -106,6 +101,9 @@ unsigned char *data;
 /* SSL-C: a fixed options string. */
 extern char D_0071D798[];
 
+/* Gives a short text that says how this RC4 was built.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rc4/rc4_skey.c RC4_options
 char *RC4_options() {
     return (D_0071D798 /* "rc4(i f)" */);

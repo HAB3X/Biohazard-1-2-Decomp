@@ -12,6 +12,9 @@ extern void ERR_put_error(s32, s32, s32, s32, s32);
 
 void *R_malloc(M2C_UNK);
 
+/* Makes an empty method-name record. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9E8D0.c func_00B9E8D0
 void *ASN1_OBJECT_new(void) {
     ASN1_OBJECT *object;

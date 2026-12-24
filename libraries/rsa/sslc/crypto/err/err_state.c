@@ -72,6 +72,9 @@
 #ifndef NO_ERR
 #endif
 
+/* Frees a job's error list and the extra texts in it.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/err/err_state.c ERR_STATE_free
 #line 77
 

@@ -12,6 +12,10 @@ s32 OBJ_nid2obj(s32);
 
 s32 X509v3_get_ext_by_OBJ(s32, s32, s32);
 
+/* Finds the certificate extra with a given method number, searching after a given place. Out: its place; -1 when
+   there is none; -2 for an unknown number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDE778.c func_00BDE778
 s32 X509v3_get_ext_by_NID(s32 extensions, s32 nid, s32 lastPosition) {
     s32 object;

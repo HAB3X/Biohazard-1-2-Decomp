@@ -67,6 +67,10 @@
 #ifndef NO_PROTO
 #else
 #endif
+/* SSL 3: turns the library's general alert number into the number SSL 3 sends (SSL 3 has fewer alerts than TLS, so
+   several share one); -1 for an alert SSL 3 does not send.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 #line 145 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_enc.c ssl3_alert_code

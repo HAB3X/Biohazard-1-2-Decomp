@@ -68,6 +68,9 @@
 
 /* likely: ERR_set_error_data (high; same instructions as nethttp's ERR_set_error_data; name held: already a symbol
    of the game) */
+/* Attaches an extra text to the newest error in the list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB39C0.c func_00BB39C0
 void func_006E3E88(char *data, int flags) {
     ERR_STATE *state = func_006E3CB0();

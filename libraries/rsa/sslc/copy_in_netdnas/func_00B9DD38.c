@@ -67,6 +67,10 @@ extern void *memcpy(void *dest, const void *source, size_t size);
 
 /* likely: d2i_ASN1_INTEGER (high; same instructions as nethttp's d2i_ASN1_INTEGER; name held: already a symbol of
    the game) */
+/* Reads one packed whole number into a string record, making the record if none is given; a negative number is
+   turned into its positive form and marked. Out: the record, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9DD38.c func_00B9DD38
 ASN1_STRING *func_006CE8A8(ASN1_STRING **out, unsigned char **input, long length) {
     ASN1_STRING *ret = 0;

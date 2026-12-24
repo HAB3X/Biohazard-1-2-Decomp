@@ -32,6 +32,9 @@ extern int free_type;
 
 extern void names_lh_free(OBJ_NAME *onp, int type);
 
+/* Empties the table of named methods of one kind of name, or of all kinds (then the table itself goes too).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB7C28.c func_00BB7C28
 void OBJ_NAME_cleanup(int type) {
     unsigned long down_load;

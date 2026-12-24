@@ -8,6 +8,9 @@
 
 #include "http/ssleay_091b_types.h"
 
+/* Calls a function on every entry of a look-up table, with one extra value.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB63D8.c func_00BB63D8
 void lh_doall_arg(LHASH *lh, void (*func)(), char *arg) {
     int i;

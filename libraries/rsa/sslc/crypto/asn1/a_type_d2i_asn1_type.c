@@ -23,6 +23,10 @@ void ASN1_TYPE_component_free();
 
 #endif
 
+/* Reads one packed item of whatever kind it turns out to be into an any-kind holder, using the reader for that kind;
+   sets and sequences are kept whole, as bytes. Out: the holder, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/a_type.c d2i_ASN1_TYPE
 #line 91
 

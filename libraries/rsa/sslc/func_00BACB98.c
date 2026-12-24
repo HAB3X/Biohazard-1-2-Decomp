@@ -13,6 +13,11 @@
 
 extern RcomApiFunction D_007204D8[];
 
+/* Gives the reason a chain check failed. The secure-connection layer does all its certificate work through a table
+   of installed functions, so the certificate code can be swapped; this one calls the table's entry for the job. Out:
+   the entry's answer, or 0 when none is installed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BACB98.c func_00BACB98
 s32 SSLCERT_STORE_CTX_get_error(X509_STORE_CTX *ctx) {
     typedef s32 (*Operation)(X509_STORE_CTX *ctx);

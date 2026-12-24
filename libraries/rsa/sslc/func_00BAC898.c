@@ -14,6 +14,11 @@
 
 extern RcomApiFunction D_007204B0[];
 
+/* Points a store at the standard file and folder of trusted certificates. The secure-connection layer does all its
+   certificate work through a table of installed functions, so the certificate code can be swapped; this one calls
+   the table's entry for the job. Out: the entry's answer, or 0 when none is installed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAC898.c func_00BAC898
 s32 SSLCERT_STORE_set_default_paths(X509_STORE *store) {
     typedef s32 (*Operation)(X509_STORE *store);

@@ -85,7 +85,8 @@ typedef struct timeout_param_st {
     LHASH *cache;
 } TIMEOUT_PARAM;
 
-/* Removes one cached session that expired before the flush time.
+/* Removes one saved session from the store when it has grown too old, and tells the program's own function about it.
+   Called for every session when the store is cleared out.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_sess.c timeout

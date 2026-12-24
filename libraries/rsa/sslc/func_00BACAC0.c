@@ -14,6 +14,11 @@
 
 extern RcomApiFunction D_007204CC[];
 
+/* Drops the reserved extra-data slots of chain-checking records. The secure-connection layer does all its
+   certificate work through a table of installed functions, so the certificate code can be swapped; this one calls
+   the table's entry for the job. Out: the entry's answer, or 0 when none is installed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BACAC0.c func_00BACAC0
 s32 SSLCERT_STORE_CTX_cleanup_ex_data(void) {
     typedef s32 (*Operation)(void);

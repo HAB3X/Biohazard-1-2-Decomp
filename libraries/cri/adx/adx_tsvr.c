@@ -148,7 +148,7 @@ extern void fn_800416F0(void *, s32);
 void adxt_trap_entry(void *object);
 
 /* Runs when a looping sound reaches the end of its loop. It sends the decoder back to the loop's start, so the music
-   carries on without a gap. In: `object`, the player.
+   carries on without a gap. In: `object`, the sound player.
    Games: Both games.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_tsvr.c fn_8004DE70

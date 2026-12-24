@@ -7,6 +7,9 @@
 
 extern char D_007167B8[];
 
+/* Gives the method record for three-key triple DES with chaining.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/cvfs/obj_001530E0.gcc.c func_001530E0
 void *EVP_des_ede3_cbc(void) {
     return D_007167B8;

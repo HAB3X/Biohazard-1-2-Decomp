@@ -17,6 +17,9 @@ typedef struct added_obj_st {
     ASN1_OBJECT *obj;
 } ADDED_OBJ;
 
+/* Last pass of emptying the table of added names: frees a name once all four of its entries have been seen.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB7F30.c func_00BB7F30
 void cleanup3(ADDED_OBJ *a) {
     if ((--a->obj->nid) == 0) {

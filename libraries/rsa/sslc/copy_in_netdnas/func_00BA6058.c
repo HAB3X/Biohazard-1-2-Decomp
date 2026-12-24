@@ -68,6 +68,9 @@
 #include "http/bignum.h"
 
 /* likely: BN_sub_word (high; same instructions as nethttp's BN_sub_word; name held: already a symbol of the game) */
+/* Subtracts one ordinary number from a big number, borrowing upwards. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA6058.c func_00BA6058
 int func_006D69F0(BIGNUM *number, unsigned long word) {
     unsigned long first;

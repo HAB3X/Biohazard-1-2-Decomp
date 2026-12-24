@@ -12,6 +12,9 @@ extern int EVP_PKEY_type(int type);
 
 extern void EVP_PKEY_free_it(EVP_PKEY *x);
 
+/* Puts a key of a given kind into a key record, freeing any key it held. Out: 1; 0 for no record.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBA600.c func_00BBA600
 int EVP_PKEY_assign(EVP_PKEY *pkey, int type, char *key) {
     if (pkey == 0) {

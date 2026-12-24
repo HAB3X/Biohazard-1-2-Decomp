@@ -8,6 +8,9 @@
 
 #include "http/ssleay_091b_types.h"
 
+/* Says whether one bit of a big number is set.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA4CC0.c func_00BA4CC0
 int BN_is_bit_set(BIGNUM *a, int n) {
     int i;

@@ -89,6 +89,11 @@ int ssl3_set_tmp_dh();
 
 int ssl3_set_tmp_rsa();
 
+/* SSL 3: the settings record's control function: ask whether a temporary RSA key is needed, set the temporary RSA or
+   Diffie-Hellman key or the function that makes one, and add an extra certificate to send. Out: 1, or 0 with an
+   error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 #line 729 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_ctx_ctrl

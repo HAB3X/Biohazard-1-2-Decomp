@@ -6,7 +6,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 
-/* Tells a player that no more data will be added after what its input holds now.
+/* Tells a sound player that no more data will be added after what its input holds now.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_TermSupply

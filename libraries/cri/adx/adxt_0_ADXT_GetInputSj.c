@@ -9,7 +9,7 @@
 
 extern char E02080833_ADXT_GetInputSj_parameter_error[];
 
-/* Gives the pipe a player's decoder takes its packed data from; 0 when there is none.
+/* Gives the pipe a sound player's decoder takes its packed data from; 0 when there is none.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetInputSj

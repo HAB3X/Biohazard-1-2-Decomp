@@ -13,6 +13,9 @@ typedef struct {
     /* 0x0C */ int iv_len;
 } EVP_CIPHER;
 
+/* Gives how long a starting value a scrambling method wants, in bytes.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DW4 src/cri/adxt.c ADXT_GetRna
 int EVP_CIPHER_iv_length(const EVP_CIPHER *cipher) {
     return cipher->iv_len;

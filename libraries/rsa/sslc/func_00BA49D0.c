@@ -67,6 +67,9 @@
 
 extern int BN_num_bits(const BIGNUM *n);
 
+/* Writes a big number out as bytes, highest byte first. Out: the number of bytes.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA49D0.c func_00BA49D0
 int BN_bn2bin(const BIGNUM *number, unsigned char *out) {
     int length, i;

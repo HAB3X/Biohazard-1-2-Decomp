@@ -68,6 +68,9 @@
 #include "ssl/crypto/hmac/hmac_2.h"
 #include "ssl/crypto/err/err_2.h"
 
+/* Copies a keyed fingerprint in mid-work into another record. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/hmac/hmac.c HMAC_copy
 int HMAC_copy(dst, src)
 HMAC_CTX *dst;

@@ -72,6 +72,10 @@
 #include "http/hmac_state.h"
 
 /* likely: ASN1_digest (high; same instructions as nethttp's ASN1_digest; name held: already a symbol of the game) */
+/* Works out the fingerprint of a record: packs the record with the given function, runs the bytes through the
+   fingerprint method, and frees the packed copy. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9D9A0.c func_00B9D9A0
 int func_006CE510(int (*encode)(char *, unsigned char **), const EVP_MD *method, char *data, unsigned char *digest,
                   unsigned int *digestLength) {

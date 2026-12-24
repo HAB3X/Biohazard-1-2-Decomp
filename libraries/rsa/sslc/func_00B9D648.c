@@ -19,6 +19,9 @@ extern s32 *BIO_s_file(void);
 
 M2C_UNK ERR_put_error(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
 
+/* Reads a whole packed record from an open file, through a file channel. Out: the unpacked record, or 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9D648.c func_00B9D648
 s32 ASN1_d2i_fp(s32 newItem, s32 decode, s32 fp, s32 item) {
     s32 result;

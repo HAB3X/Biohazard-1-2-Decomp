@@ -22,6 +22,10 @@ extern int ssl3_connect(struct ssl_st *);
 
 extern SSL_METHOD *tls1_get_client_method(int version);
 
+/* Gives the function table a connection uses to speak TLS version 1 as the client. The table is filled in on first
+   use.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC7270.c func_00BC7270
 SSL_METHOD *TLSv1_client_method(void) {
     if (D_007199B8) {

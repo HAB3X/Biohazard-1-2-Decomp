@@ -44,6 +44,9 @@ extern X509_ALGOR *X509_ALGOR_new(void);
 
 extern X509_CRL_INFO *X509_CRL_INFO_new();
 
+/* Makes an empty list of withdrawn certificates. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE1AE8.c func_00BE1AE8
 X509_CRL *X509_CRL_new() {
     X509_CRL *ret = (void *)0;

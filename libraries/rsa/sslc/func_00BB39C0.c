@@ -68,7 +68,8 @@
 #define func_00BB37E8 ERR_get_state
 #include "http/error_state.h"
 
-/* @bug: when top is 0 the text goes to the last slot while its flags go to slot 0. SSLeay does the same.
+/* Attaches an extra text to the newest error in the list.
+   @bug: when top is 0 the text goes to the last slot while its flags go to slot 0. SSLeay does the same.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB39C0.c func_00BB39C0

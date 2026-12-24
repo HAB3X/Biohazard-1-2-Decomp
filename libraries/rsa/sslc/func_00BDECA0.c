@@ -10,6 +10,9 @@
 
 extern int ASN1_STRING_set(ASN1_STRING *str, unsigned char *data, int len);
 
+/* Sets the contents of a certificate extra. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDECA0.c func_00BDECA0
 int X509_EXTENSION_set_data(X509_EXTENSION *ex, ASN1_STRING *data) {
     int i;

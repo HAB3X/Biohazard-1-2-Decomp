@@ -11,11 +11,17 @@ typedef struct {
     /* 0x2C */ int shutdown;
 } SSL;
 
+/* Sets a connection's closing marks: whether this side has sent, and whether it has received, the closing message.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/misc/obj_00193240.gcc.c func_00193328
 void SSL_set_shutdown(SSL *s, int mode) {
     s->shutdown = mode;
 }
 
+/* Gives a connection's closing marks.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/misc/obj_00193240.gcc.c func_00193330
 int SSL_get_shutdown(const SSL *s) {
     return s->shutdown;

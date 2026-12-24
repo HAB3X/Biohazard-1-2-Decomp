@@ -78,6 +78,11 @@ int ssl3_send_client_key_exchange(SSL *s);
 int ssl3_send_client_key_exchange();
 
 #endif
+/* SSL 3: sends the client's key message. With RSA it makes 48 secret bytes, scrambles them with the server's public
+   key and sends them; with Diffie-Hellman it sends its public number. Both sides then work the session's master
+   secret out from the shared secret.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 #line 672 /* the line number is part of the binary */
 #line 820 /* the line number is part of the binary */
 

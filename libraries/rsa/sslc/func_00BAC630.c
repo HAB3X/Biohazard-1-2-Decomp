@@ -11,7 +11,9 @@
 
 extern RcomApiFunction D_00720498[];
 
-/* X509_NAME_get_entry, provider slot 25.
+/* Gives one part of a certificate name by its place. The secure-connection layer does all its certificate work
+   through a table of installed functions, so the certificate code can be swapped; this one calls the table's entry
+   for the job. Out: the entry's answer, or 0 when none is installed.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAC630.c func_00BAC630

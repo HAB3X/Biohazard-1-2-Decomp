@@ -32,6 +32,10 @@ typedef struct X509_name_st {
 
 extern int i2d_X509_NAME_ENTRY(X509_NAME_ENTRY *a, unsigned char **pp);
 
+/* Packs all the parts of a certificate name afresh into the copy kept with the name. Out: the length, or -1 when
+   memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9FAC8.c func_00B9FAC8
 int i2d_X509_NAME_entries(X509_NAME *a) {
     X509_NAME_ENTRY *ne;

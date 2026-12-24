@@ -1,3 +1,7 @@
+/* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
+   libraries/sony shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* eekernel.h - the EE kernel calls and parameter blocks the engine's C files use (Sony eekernel.h). */
 #ifndef DW4_EEKERNEL_H
 #define DW4_EEKERNEL_H

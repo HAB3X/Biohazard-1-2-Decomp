@@ -65,7 +65,8 @@
 
 extern int func_006D4C00(const BIGNUM *number); /* BN_num_bits */
 
-/* likely: BN_bn2bin (high; same instructions as nethttp's BN_bn2bin; name held: already a symbol of the game)
+/* Writes a big number out as bytes, highest byte first. Out: the number of bytes.
+   likely: BN_bn2bin (high; same instructions as nethttp's BN_bn2bin; name held: already a symbol of the game)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA49D0.c func_00BA49D0

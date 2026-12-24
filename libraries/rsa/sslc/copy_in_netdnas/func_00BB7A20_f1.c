@@ -13,7 +13,9 @@ extern STACK *D_007566A0; /* each type's release routine, by type */
 extern int func_006E7678(); /* likely OBJ_NAME_init */
 
 /* @bug: the new entry is not freed when the table's insert fails. */
-/* likely: OBJ_NAME_add (high; SSLeay's o_names.c function: same alias bit, insert and release of the old entry)
+/* Adds a name to the library's table of named methods, replacing an older entry of the same name and kind. Out: 1,
+   or 0 on failure.
+   likely: OBJ_NAME_add (high; SSLeay's o_names.c function: same alias bit, insert and release of the old entry)
    Games: File 1 only.
    Versions: Japanese; the USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB7A20.c func_00BB7A20

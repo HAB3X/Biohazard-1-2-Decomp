@@ -72,7 +72,8 @@
 extern void func_006D61A8(unsigned long *out, unsigned long *a, int aWords, unsigned long *b,
                           int bWords); /* bn_mul_normal */
 
-/* likely: BN_mul (high; same instructions as nethttp's BN_mul; name held: already a symbol of the game)
+/* Multiplies two big numbers. Out: 1, or 0 when memory runs out.
+   likely: BN_mul (high; same instructions as nethttp's BN_mul; name held: already a symbol of the game)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA56E8.c func_00BA56E8

@@ -29,6 +29,10 @@ extern s32 D_0071994C;
 
 extern char D_0071F558[];
 
+/* Lets go of a session: counts one user out and, when nobody is left, wipes its secrets and frees its certificates
+   and the record.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD8F78.c func_00BD8F78
 void SSL_SESSION_free(void *session) {
     s32 startTime;

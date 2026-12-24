@@ -17,6 +17,9 @@ extern char D_0071B308[];
 
 extern char D_0071B318[];
 
+/* Attaches "address=... offset=..." to the newest error, to show where in the packed data reading failed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9F740.c func_00B9F740
 void asn1_add_error(unsigned char *address, int offset) {
     char buf1[16];

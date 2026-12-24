@@ -68,6 +68,11 @@
 #ifndef NO_PROTO
 #else
 #endif
+/* SSL 3: switches one direction (reading or writing) to the new keys: cuts the check key, the scrambling key and the
+   starting value for it out of the key block, with the extra shortening step for export ciphers. Out: 1, or 0 with
+   an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 #line 145 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_enc.c ssl3_change_cipher_state

@@ -12,6 +12,9 @@ extern s32 OP_rsa_pkcs1_private_key_decode(void);
 
 s32 OP_decode(M2C_UNK, s32, s32, s32, s32, s32);
 
+/* Reads a packed RSA private key, by running the unpacking script for it.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBF920.c func_00BBF920
 s32 PK_decode_rsa_private_key(s32 key, s32 buffer, s32 length, s32 mode) {
     return OP_decode(0, OP_rsa_pkcs1_private_key_decode(), key, buffer, length, mode);

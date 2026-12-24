@@ -12,7 +12,9 @@
 extern unsigned char D_00756058[128];
 
 /* @bug: the first character is read even when n is zero or less. */
-/* likely: EVP_DecodeBlock (high; SSLeay's encode.c function with the same character table)
+/* Turns a block of base-64 text back into bytes, four characters to three bytes. Out: the number of bytes, or -1 on
+   bad text.
+   likely: EVP_DecodeBlock (high; SSLeay's encode.c function with the same character table)
    Games: File 1 only.
    Versions: Japanese; the USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB3090.c func_00BB3090

@@ -127,6 +127,10 @@ extern int des_check_parity(des_cblock *key);
 
 extern int des_is_weak_key(des_cblock *key);
 
+/* Prepares a DES key: checks it when checking is on (-1 for bad parity, -2 for a weak key), then works out the 16
+   round keys. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD4F90.c func_00BD4F90
 int des_set_key(des_cblock *key, des_key_schedule schedule) {
     extern int D_00719300[16];

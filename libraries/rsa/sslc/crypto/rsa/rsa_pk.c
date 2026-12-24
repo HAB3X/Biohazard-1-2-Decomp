@@ -15,7 +15,8 @@
 
 /* SSL-C: the RSA of the fork keeps its key as an R_EITEMS list and its method as a PK_METH;
  * pk_ctx is created on first use, under the lock. */
-/* ---- costruttore/distruttore reali ----
+/* Gives an RSA key record's option marks; 0 for no record.
+   ---- costruttore/distruttore reali ----
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_pk.c RSA_flags
@@ -23,6 +24,9 @@ int RSA_flags(RSA *r) {
     return (r != 0) ? r->flags : 0;
 }
 
+/* Gives the working record an RSA key does its sums through, making it on first use with the library's lock held.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_pk.c rsa_get_pk_ctx
 void *rsa_get_pk_ctx(RSA *rsa) {
     void *ctx = 0;

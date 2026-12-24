@@ -77,6 +77,11 @@
 
 extern int EVP_VerifyFinal(RcomEvpDigest *ctx, unsigned char *signature, unsigned int size, EVP_PKEY *key);
 
+/* Checks the signature on a packed record: finds the fingerprint method the signature names, packs the record,
+   fingerprints the bytes, and checks the signature against that with the signer's public key. Out: 1 when good, 0 or
+   less when not.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA0C08.c func_00BA0C08
 int ASN1_verify(int (*encode)(char *, unsigned char **), X509_ALGOR *algorithm, ASN1_STRING *signature, char *data,
                 EVP_PKEY *key) {

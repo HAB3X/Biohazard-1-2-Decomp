@@ -10,7 +10,8 @@
 #define func_00BA45C8 bn_expand2
 #include "http/bignum.h"
 
-/* @bug: bn_expand2's failure is not checked, so after a failed allocation the zeros are written past the old words.
+/* Makes a big number at least `words` pieces long, filling the new pieces with zeros.
+   @bug: bn_expand2's failure is not checked, so after a failed allocation the zeros are written past the old words.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA4398.c func_00BA4398

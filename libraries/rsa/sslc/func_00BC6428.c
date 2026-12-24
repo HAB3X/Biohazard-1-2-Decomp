@@ -29,6 +29,10 @@ extern enum {
     BYTE_SOURCE_RESEED = 16
 };
 
+/* The control function of the library's random-number source that is built on fingerprint sums: start it, wipe it,
+   stir bytes in, and answer questions about it. Out: 0, or 1 for an unknown command.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC6428.c func_00BC6428
 s32 md_ctrl(HttpsByteSource *source, s32 operation, void *argument) {
     PalRandomState *state;

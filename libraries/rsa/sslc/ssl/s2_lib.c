@@ -77,11 +77,17 @@ long ssl2_default_timeout();
 
 #endif
 
+/* Gives how long an SSL 2 session stays usable: 300 seconds.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_lib.c ssl2_default_timeout
 long ssl2_default_timeout() {
     return (300);
 }
 
+/* SSL 2: says how many unscrambled bytes are waiting to be read.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_lib.c ssl2_pending
 int ssl2_pending(s)
 SSL *s;
@@ -89,6 +95,9 @@ SSL *s;
     return (s->s2->ract_data_length);
 }
 
+/* SSL 2: closing a connection. SSL 2 has no closing message, so it only marks both directions closed. Out: 1.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_lib.c ssl2_shutdown
 int ssl2_shutdown(s)
 SSL *s;

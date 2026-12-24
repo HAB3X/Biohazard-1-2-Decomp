@@ -69,6 +69,9 @@
 #include "nethttp/sslc-2.1.0/crypto/x509/x509.h"
 #ifndef NO_STDIO
 
+/* Tells a certificate store where its trusted certificates are: a file, a folder, or both. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_d2.c X509_STORE_load_locations
 #line 87
 

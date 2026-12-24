@@ -10,6 +10,10 @@
 #include "nethttp/sslc-2.1.0/crypto/asn1/asn1.h"
 #include "nethttp/sslc-2.1.0/crypto/dsa/dsa.h"
 #include "rcom/r_rand.h"
+/* Signs a fingerprint with a DSA private key and packs the two numbers of the signature. Out: 1, or 0 with an error
+   noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 #line 30  /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/crypto/dsa/dsa_sign_cb.c dsa_sign_cb

@@ -8,6 +8,7 @@
 #include "cri/adxrna.h"
 
 /* Gives a sound output's left-right balance, which is always 0: this console's output has none.
+   The source tag below names a different function: the donor's function whose code is the same as this one's.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetDrctLvl
@@ -16,6 +17,7 @@ int ADXRNA_GetOutBalance(Ps2Rna *rna) {
 }
 
 /* Gives how many bits each sound value has in the sound output.
+   The source tag below names a different function: the donor's function whose code is the same as this one's.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetDrctLvl

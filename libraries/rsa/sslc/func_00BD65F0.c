@@ -19,6 +19,10 @@ typedef struct SHAstate_st {
     void (*block)(struct SHAstate_st *, unsigned long *, int);
 } SHA_CTX;
 
+/* Finishes a SHA-1 sum: adds the closing filling and the length, writes the 20-byte fingerprint and wipes the
+   record.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD65F0.c func_00BD65F0
 void SHA1_Final(unsigned char *md, SHA_CTX *c) {
     register int i;

@@ -13,7 +13,9 @@ extern void ASN1_put_object(unsigned char **pp, int constructed, int length, int
 
 extern int ASN1_object_size(int constructed, int length, int tag);
 
-/* @bug: a negative value is negated byte by byte, one added to each, so more than one byte encodes wrongly (as
+/* Packs a whole number, adding a leading zero byte when its top bit would otherwise make it read as negative. With
+   no output given it only works out the length. Out: the length.
+   @bug: a negative value is negated byte by byte, one added to each, so more than one byte encodes wrongly (as
    SSLeay 0.9.1b does).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

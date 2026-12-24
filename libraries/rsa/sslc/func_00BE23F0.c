@@ -39,6 +39,9 @@ typedef struct X509_pubkey_st {
 
 extern X509_ALGOR *X509_ALGOR_new(void);
 
+/* Makes an empty public-key part of a certificate. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE23F0.c func_00BE23F0
 X509_PUBKEY *X509_PUBKEY_new() {
     X509_PUBKEY *ret = (void *)0;

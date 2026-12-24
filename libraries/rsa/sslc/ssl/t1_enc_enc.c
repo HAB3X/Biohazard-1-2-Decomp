@@ -66,6 +66,11 @@
 #include "nethttp/sslc-2.1.0/crypto/hmac/hmac.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
+/* TLS: scrambles a record about to be sent (adding filling whose every byte gives the filling's length) or
+   unscrambles one just received (checking and removing the filling). Out: 1, or 0 for bad filling (an alert is
+   sent).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_enc
 #line 393
 

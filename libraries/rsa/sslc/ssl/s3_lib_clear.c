@@ -76,6 +76,10 @@ void ssl3_cleanup_tmp(SSL *s);
 void ssl3_cleanup_tmp();
 
 #endif
+/* SSL 3: resets a connection's SSL 3 state for a new connection, keeping its read and write areas and fingerprint
+   records.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 #line 467 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_clear

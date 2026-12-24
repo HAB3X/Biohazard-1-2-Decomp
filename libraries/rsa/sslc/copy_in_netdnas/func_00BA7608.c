@@ -23,7 +23,9 @@ extern int func_006D5B60(BIGNUM *r, BIGNUM *a, BIGNUM *b, BN_MONT_CTX *mont, BN_
 extern int func_006D5D68(BIGNUM *r, BIGNUM *a, BN_MONT_CTX *mont, BN_CTX *ctx);            /* BN_from_montgomery */
 extern int func_006D9600(BN_MONT_CTX *mont, BIGNUM *modulus, BN_CTX *ctx);                 /* BN_MONT_CTX_set_word */
 
-/* likely: BN_mod_exp2_mont (high; same instructions as nethttp's BN_mod_exp2_mont; name held: already a symbol of
+/* Works out two power sums multiplied together in one go: `a1` to the power `p1` times `a2` to the power `p2`,
+   remainder taken by `m`. Doing them together costs little more than doing one. Out: 1, or 0 on failure.
+   likely: BN_mod_exp2_mont (high; same instructions as nethttp's BN_mod_exp2_mont; name held: already a symbol of
    the game)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

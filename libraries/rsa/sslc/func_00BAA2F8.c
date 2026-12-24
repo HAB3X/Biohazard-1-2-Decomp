@@ -13,6 +13,10 @@
 #define func_00C043E8 __sceNetGlueErrnoLoc
 #include "http/bio_io.h"
 
+/* Writes bytes to the network through a channel, and marks "try again" when the line was not ready. Out: the number
+   written.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAA2F8.c func_00BAA2F8
 int sock_write(BIO *bio, const char *buffer, int length) {
     int result = 0;

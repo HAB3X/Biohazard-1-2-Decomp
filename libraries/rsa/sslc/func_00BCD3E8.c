@@ -49,6 +49,10 @@ typedef struct cert_st {
     int references;
 } CERT;
 
+/* Lets go of a record of a side's own certificates and keys: counts one user out and frees everything when nobody is
+   left.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCD3E8.c func_00BCD3E8
 void ssl_cert_free(CERT *c) {
     int i;

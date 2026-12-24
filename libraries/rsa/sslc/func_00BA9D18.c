@@ -10,6 +10,9 @@
 
 extern void BUF_MEM_free(BUF_MEM *a);
 
+/* Frees a memory channel's memory area, when the channel was told to. Out: 1; 0 for no channel.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA9D18.c func_00BA9D18
 int mem_free(BIO *a) {
     if (a == 0) {

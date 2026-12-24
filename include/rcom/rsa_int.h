@@ -1,3 +1,7 @@
+/* Declarations for RSA's encryption and certificate library (RCOM): the names, record layouts and function lists
+   that the code in libraries/rsa shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /*
  * The RSA object of the RCOM fork of SSL-C (RSA_new/RSA_free and the d2i/i2d wrappers): the key is
  * an R_EITEMS list, the operations go through a PK_CTX. It is the body of the opaque `struct rsa_st`

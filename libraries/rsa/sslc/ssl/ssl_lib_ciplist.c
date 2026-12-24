@@ -67,6 +67,9 @@
 #include "ssl/crypto/lhash/lhash_2.h"
 #include "ssl/ssl/ssl_locl_2.h"
 
+/* Writes a list of cipher choices as the codes that go on the line. Out: the number of bytes written; 0 for no list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_ciplist.c ssl_cipher_list_to_bytes
 int ssl_cipher_list_to_bytes(s, sk, p)
 SSL *s;

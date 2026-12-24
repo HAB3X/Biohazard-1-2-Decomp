@@ -18,6 +18,9 @@ extern void ssl_cert_free(Cert *);
 
 extern int ssl_set_cert(Cert *, CertInput *);
 
+/* Gives a connection the certificate it shows to the other side. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCF310.c func_00BCF310
 int SSL_use_certificate(SSL *ssl, CertInput *x) {
     Cert *c;

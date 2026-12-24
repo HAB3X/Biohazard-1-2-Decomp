@@ -84,7 +84,9 @@ typedef struct asn1_ctx_st {
 
 extern int asn1_collate_primative(ASN1_STRING *string, ASN1_CTX *ctx);
 
-/* @bug: when the new buffer cannot be allocated, the string keeps the pointer already freed.
+/* Reads a packed byte or text value of one expected kind into a string record, making the record if none is given,
+   and moves the read position past it. Out: the record, or nothing with an error noted.
+   @bug: when the new buffer cannot be allocated, the string keeps the pointer already freed.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9D240.c func_00B9D240

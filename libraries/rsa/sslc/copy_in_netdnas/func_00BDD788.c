@@ -24,7 +24,9 @@ extern void func_0070CD30(X509_OBJECT *object); /* likely X509_OBJECT_up_ref_cou
 extern char D_00779728[];                       /* "./crypto/x509/../../crypto/x509/x509_st.c" */
 
 /* The errors are X.509 library 0xB, function 0xE8: reason 0x21 (no memory) and 0x9B (already in the store). */
-/* likely: X509_STORE_add_cert (high; lock lines 0x48 and 0x57 and both error codes as in ref/sslc-2.1.0)
+/* Adds a certificate to a certificate store. Out: 1; 0 when memory runs out or the certificate is already there
+   (both noted as errors).
+   likely: X509_STORE_add_cert (high; lock lines 0x48 and 0x57 and both error codes as in ref/sslc-2.1.0)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDD788.c func_00BDD788

@@ -67,6 +67,9 @@ typedef struct bignum_st {
     int top;
 } BIGNUM;
 
+/* Works out the remainder of a big number divided by one 64-bit number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 unsigned long BN_mod_word(BIGNUM *a, unsigned long w) {
     unsigned long ret = 0;
     int i;

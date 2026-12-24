@@ -21,6 +21,10 @@ typedef struct asn1_ctx_st {
 
 extern int ASN1_get_object(unsigned char **pp, long *plength, int *ptag, int *pclass, long omax);
 
+/* Begins the reading of a sequence: reads its head, checks the kind, and works out how much is inside. Out: 1, or 0
+   with the fault recorded.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9F450.c func_00B9F450
 int asn1_GetSequence(ASN1_CTX *c, long *length) {
     unsigned char *q;

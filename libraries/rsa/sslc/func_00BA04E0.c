@@ -23,6 +23,10 @@ extern int i2d_ASN1_bytes(ASN1_STRING *a, unsigned char **pp, int tag, int xclas
 
 extern void ASN1_put_object(unsigned char **pp, int constructed, int length, int tag, int xclass);
 
+/* Packs an any-kind holder's value with the writer for the kind it holds. With no output given it only works out the
+   length. Out: the length.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA04E0.c func_00BA04E0
 int i2d_ASN1_TYPE(ASN1_TYPE *a, unsigned char **pp) {
     int r = 0;

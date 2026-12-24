@@ -11,6 +11,9 @@
 #include "nethttp/sslc-2.1.0/crypto/evp/evp.h"
 
 /* match: the cipher's result is not used */
+/* Feeds data in for scrambling: whole blocks come out, and a part block waits for more.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_encrypt_update.c EVP_EncryptUpdate
 void EVP_EncryptUpdate(ctx, out, outl, in, inl) EVP_CIPHER_CTX *ctx;
 unsigned char *out;

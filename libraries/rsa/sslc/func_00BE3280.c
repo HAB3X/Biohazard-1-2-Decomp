@@ -20,6 +20,10 @@ M2C_UNK X509_CINF_free(s32);
 
 extern char D_0071FAF0[];
 
+/* Lets go of a certificate: counts one user out (with the library's lock held) and frees its parts and the record
+   when nobody is left.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE3280.c func_00BE3280
 void X509_free(void *cert) {
     void *extra;

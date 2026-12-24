@@ -1,3 +1,7 @@
+/* Declarations for RSA's encryption and certificate library (RCOM): the names, record layouts and function lists
+   that the code in libraries/rsa shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* rcom-1.1.0/rc6.h -- RC6 (Rivest/Robshaw/Sidney/Yin 1998), RSA RCOM fork.
  * Reconstructed from the asm.
  *

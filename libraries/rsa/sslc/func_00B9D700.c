@@ -89,6 +89,10 @@ extern unsigned long ERR_peek_error(void);
 
 extern unsigned long ERR_get_error(void);
 
+/* Reads a whole packed record from a data channel: gathers bytes into memory until the item's stated length is in,
+   then hands them to the given unpacking function. Out: the unpacked record, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9D700.c func_00B9D700
 char *ASN1_d2i_bio(char *(*create)(void), char *(*decode)(unsigned char **, unsigned char **, long), BIO *input,
                    unsigned char **out) {

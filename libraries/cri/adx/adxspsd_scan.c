@@ -21,8 +21,8 @@ int ADX_DecodeInfoSpsd(AdxbSpsdHeader *hdr, int size, short *hdrlen, signed char
                        signed char *blklen, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl,
                        short *pcm_fmt);
 
-/* Reads the header of a sound in the SPSD format (an older console's) and sets the unpacker up for it, with no loop.
-   In: `adxb`, the unpacker; `ibuf`, `ibuflen`, the data. Out: the header's length, or 0 when it cannot be read.
+/* Reads the header of a sound in the SPSD format and sets the unpacker up for it, with no loop.
+   In: `adxb`, the unpacker; the data and its length. Out: the header's length, or 0 when it cannot be read.
    Games: Both games; File 2 also has its own copy in ADXB_DecodeHeaderSpsd_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxspsd.c ADXB_DecodeHeaderSpsd

@@ -67,6 +67,9 @@
 #include "nethttp/sslc-2.1.0/crypto/lhash/lhash.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
+/* Frees a connection's scrambling records for both directions.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_version.c ssl_clear_cipher_ctx
 void ssl_clear_cipher_ctx(s) SSL *s;
 {

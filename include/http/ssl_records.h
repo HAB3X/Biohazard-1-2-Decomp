@@ -1,3 +1,7 @@
+/* Declarations for Sony's web pages library (libhttp): the names, record layouts and function lists that the code in
+   libraries/sony/libhttp shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* NETHTTP.BIN: the SSL-C records several of the HTTPS library's files use: names, certificates, revocation lists, the
    certificate store and its lookups, and the SSL context, connection and session. Layouts as in SSLeay 0.9.1b, whose
    ssleay_091b_types.h holds the smaller records. */

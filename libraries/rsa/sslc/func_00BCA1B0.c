@@ -10,6 +10,9 @@
 
 extern void *memset(void *, int, u32);
 
+/* Resets a connection's SSL 2 state for a new connection, keeping its read and write areas.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCA1B0.c func_00BCA1B0
 void ssl2_clear(SSL *ssl) {
     SSL2_CTX *state = ssl->s2;

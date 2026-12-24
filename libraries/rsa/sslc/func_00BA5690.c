@@ -23,6 +23,10 @@ M2C_UNK BN_free(s32);
 
 M2C_UNK R_free(void *);
 
+/* Frees the big numbers a Montgomery speed-up record holds, and the record itself when it was made with fresh
+   memory.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA5690.c func_00BA5690
 void BN_MONT_CTX_free(void *mont) {
     BN_free(mont + 0xC);

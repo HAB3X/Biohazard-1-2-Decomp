@@ -67,6 +67,9 @@
 #include "http/bignum.h"
 
 /* likely: BN_get_word (high; same instructions as nethttp's BN_get_word; name held: already a symbol of the game) */
+/* Gives a big number as an ordinary number when it fits; all ones when it does not.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA4778.c func_00BA4778
 unsigned long func_006D5110(const BIGNUM *number) {
     unsigned long result = 0;

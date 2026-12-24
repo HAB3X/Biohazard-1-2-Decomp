@@ -49,6 +49,10 @@ typedef struct X509_crl_st {
     ASN1_STRING *signature;
 } X509_CRL;
 
+/* Packs a whole list of withdrawn certificates: main body, signing method and signature. With no output given it
+   only works out the length. Out: the length.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE16D0.c func_00BE16D0
 int i2d_X509_CRL(X509_CRL *a, unsigned char **pp) {
     int r = 0;

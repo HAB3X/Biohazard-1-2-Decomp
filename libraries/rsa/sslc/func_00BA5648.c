@@ -21,6 +21,9 @@ typedef struct {
 
 extern void BN_init(s32);
 
+/* Clears a Montgomery speed-up record.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA5648.c func_00BA5648
 void BN_MONT_CTX_init(s32 mont) {
     ((MontCtx *)mont)->ri = 0;

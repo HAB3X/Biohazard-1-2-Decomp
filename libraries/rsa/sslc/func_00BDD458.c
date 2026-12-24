@@ -17,6 +17,9 @@ M2C_UNK R_free(void *);
 
 M2C_UNK X509_free(s32);
 
+/* Frees one entry while a certificate store is being emptied: the certificate inside it, then the entry.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDD458.c func_00BDD458
 void cleanup(void *object) {
     if (((StoreObject *)object)->type == 1) {

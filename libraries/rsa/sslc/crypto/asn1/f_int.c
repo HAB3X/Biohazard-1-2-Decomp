@@ -65,6 +65,10 @@
 #include "ssl/crypto/cryptlib.h"
 #include "ssl/crypto/buffer/buffer.h"
 #include "nethttp/sslc-2.1.0/crypto/x509/x509.h"
+/* Reads a whole number written as hexadecimal text, possibly over several lines ending in a backslash, from a data
+   channel into a number record. Out: 1, or 0 on bad text.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 #line 53 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/f_int.c a2i_ASN1_INTEGER

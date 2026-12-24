@@ -16,6 +16,9 @@ typedef struct {
 
 extern void EVP_CIPHER_CTX_cleanup(s32 *);
 
+/* Empties and frees a scrambling working record.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB42C0.c func_00BB42C0
 void EVP_CIPHER_CTX_free(void *ctx) {
     void *cipherData;

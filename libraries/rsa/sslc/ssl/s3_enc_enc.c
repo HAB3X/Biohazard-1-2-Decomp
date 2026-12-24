@@ -67,6 +67,10 @@
 #ifndef NO_PROTO
 #else
 #endif
+/* SSL 3: scrambles a record about to be sent (adding the filling a block cipher needs) or unscrambles one just
+   received (checking and removing the filling). Out: 1, or 0 for bad filling (an alert is sent).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 #line 145 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_enc.c ssl3_enc

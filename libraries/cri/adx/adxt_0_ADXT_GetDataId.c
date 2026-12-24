@@ -6,7 +6,7 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 
-/* Gives the identity text in a player's sound header; 0 when there is none.
+/* Gives the identity text in a sound player's sound header; 0 when there is none.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetDataId

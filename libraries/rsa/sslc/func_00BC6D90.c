@@ -12,7 +12,8 @@
 #define func_00BC67C8 RSA_new
 #include "http/rsa_encoding.h"
 
-/* @bug: *input is not advanced past the key, unlike SSLeay's d2i functions.
+/* Reads a packed RSA public key into an RSA record, making it if none is given. Out: the record, or 0.
+   @bug: *input is not advanced past the key, unlike SSLeay's d2i functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC6D90.c func_00BC6D90

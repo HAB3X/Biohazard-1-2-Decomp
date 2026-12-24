@@ -13,6 +13,11 @@
 
 extern RcomApiFunction D_007204F4[];
 
+/* Checks that a private key belongs to a certificate. The secure-connection layer does all its certificate work
+   through a table of installed functions, so the certificate code can be swapped; this one calls the table's entry
+   for the job. Out: the entry's answer, or 0 when none is installed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BACD48.c func_00BACD48
 s32 SSLCERT_check_private_key(X509 *cert, EVP_PKEY *key) {
     typedef s32 (*Operation)(X509 *cert, EVP_PKEY *key);

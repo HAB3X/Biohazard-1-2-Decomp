@@ -79,7 +79,7 @@ void ADXPS2_StopAux(void) {
     PS2RNA_ShutdownDolby();
 }
 
-/* Sets whether a player's sound goes to the extra (Dolby) output.
+/* Sets whether a sound player's sound goes to the extra (Dolby) output.
    Games: Both games; File 2 also has its own copy in adxrna_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXPS2_SetStmType
@@ -129,7 +129,7 @@ void ADXRNA_Destroy(Ps2Rna *rna) {
     PS2RNA_Destroy(rna);
 }
 
-/* Starts a sound output.
+/* Starts the whole sound output part (it takes no single output).
    Games: Both games; File 2 also has its own copy in adxrna_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXRNA_Start
@@ -195,7 +195,8 @@ void ADXRNA_ExecServer(void) {
     PS2RNA_ExecServer();
 }
 
-/* Passes a starting position on to this console's sound output, which has no such setting and only prints that.
+/* Calls this console's sound output for "set the starting position". No position is taken or passed; the console's
+   output has no such setting and only prints that.
    Games: Both games; File 2 also has its own copy in adxrna_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXRNA_SetStartSmpl

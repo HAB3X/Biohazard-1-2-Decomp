@@ -10,6 +10,10 @@
 
 extern s32 ssl3_handshake_mac(void *, const void *, const void *, s32, u8 *);
 
+/* Works out the fingerprint for a closing message: the MD5 part followed by the SHA-1 part. Out: the total length,
+   or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCBAF8.c func_00BCBAF8
 s32 ssl3_final_finish_mac(void *ssl, const void *first, const void *second, const void *data, s32 size, u8 *out) {
     s32 a, b;

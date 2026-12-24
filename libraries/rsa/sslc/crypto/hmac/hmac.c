@@ -68,8 +68,8 @@
 #include "ssl/crypto/hmac/hmac_2.h"
 #include "ssl/crypto/err/err_2.h"
 
-/* SSL-C: HMAC_new, HMAC_free, HMAC_digest and HMAC_copy; md_ctx, i_ctx and o_ctx are allocated, and
- * HMAC_Init and HMAC_Final return an int. The allocator is R_malloc/R_free.
+/* Gives the fingerprint method a keyed-fingerprint record uses. (A keyed fingerprint, HMAC, proves both that data is
+   unchanged and that its sender knew a secret key.)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/hmac/hmac.c HMAC_digest
@@ -79,7 +79,9 @@ HMAC_CTX *ctx;
     return (ctx->md);
 }
 
-/* @bug: a key longer than the digest's block is hashed into ctx->key without clearing the bytes after the digest, so
+/* Starts a keyed fingerprint with a key and a method: a key longer than one block is first fingerprinted itself,
+   then the inner and outer starting states are made from it. Out: 1, or 0 on failure.
+   @bug: a key longer than the digest's block is hashed into ctx->key without clearing the bytes after the digest, so
    the pads take stale bytes.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
@@ -138,6 +140,9 @@ EVP_MD *md;
     return 1;
 }
 
+/* Feeds more data into a keyed fingerprint.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/hmac/hmac.c HMAC_Update
 void HMAC_Update(ctx, data, len) HMAC_CTX *ctx;
 unsigned char *data;
@@ -146,6 +151,9 @@ int len;
     EVP_DigestUpdate(ctx->md_ctx, data, len);
 }
 
+/* Finishes a keyed fingerprint: closes the inner sum and runs it through the outer one. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/hmac/hmac.c HMAC_Final
 int HMAC_Final(ctx, md, len)
 HMAC_CTX *ctx;

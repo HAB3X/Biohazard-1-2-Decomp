@@ -37,6 +37,10 @@ extern int EVP_read_pw_string(char *buf, int length, char *prompt, int verify);
 
 extern char *EVP_get_pw_prompt(void);
 
+/* The stock way of asking for the password of a scrambled key file: asks until at least 4 characters are given. Out:
+   the password's length, or -1 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBAC38.c pem_pwd_def_cb
 int pem_pwd_def_cb(char *buf, int num, int w) {
     int i;

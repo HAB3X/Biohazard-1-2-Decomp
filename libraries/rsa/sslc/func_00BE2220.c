@@ -50,6 +50,10 @@ extern X509_PUBKEY *X509_PUBKEY_new();
 
 extern void X509_PUBKEY_free(X509_PUBKEY *a);
 
+/* Reads a certificate's packed public-key part (the method and the key bits), making the record if none is given,
+   and moves the read position past it. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE2220.c func_00BE2220
 X509_PUBKEY *d2i_X509_PUBKEY(X509_PUBKEY **a, unsigned char **pp, long length) {
     ASN1_CTX c;

@@ -38,10 +38,9 @@ extern char D_0071BA30[];
 
 /* "\n" */
 
-/* The BIO's control call: seek, tell, set or get the descriptor, open a file by BIO_FP_* flags or by name and mode,
-   and the close flag. An unknown command returns 0.
-   File name and mode: the descriptor is first set from the name's first word, then replaced by sceOpen's result;
-   BIO_C_RCOM_SET_FILENAME_MODE opens with flags it never sets.
+/* The control function of the library's file channel on this console: move in the file, say where it is, set or get
+   the file number, open a file by name and mode, and set whether closing the channel closes the file. Out: the
+   command's answer; 0 for an unknown command.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_file.c file_ctrl, moved onto sceOpen (the game's strings name the flags)
@@ -149,8 +148,8 @@ long scefd_ctrl(BIO *b, int cmd, long num, char *ptr) {
     return (ret);
 }
 
-/* Reads the next line, newline included, and leaves the file position after it. Returns its length, 0 on
-   failure.
+/* Reads the next line of a file, line end included, and leaves the file position just after it. Out: the line's
+   length, or 0 on failure.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int scefd_gets(struct ScefdBio *bio, char *buf, int size) {

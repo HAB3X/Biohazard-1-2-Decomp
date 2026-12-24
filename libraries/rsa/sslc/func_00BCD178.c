@@ -23,6 +23,10 @@ extern s32 SSL_feature_reset(void);
 
 extern void SSL_enable_time(void);
 
+/* Starts the secure-connection library: registers its scrambling and fingerprint methods and its error texts. The
+   game calls it once before its first secure connection. Out: 1.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCD178.c func_00BCD178
 s32 SSL_library_init(void) {
     SSL_feature_reset();

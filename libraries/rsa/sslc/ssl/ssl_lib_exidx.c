@@ -68,6 +68,10 @@
 #include "ssl/crypto/lhash/lhash_2.h"
 #include "ssl/ssl/ssl_locl_2.h"
 
+/* Gives a connection's certificate-checking mode (whether the other side must show a certificate). The name says
+   "callback", but the code gives the mode.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_get_verify_mode
 int SSL_get_verify_cb(s)
 SSL *s;
@@ -75,6 +79,10 @@ SSL *s;
     return (s->verify_mode);
 }
 
+/* Gives how long a chain of certificates a connection accepts. The name says "info callback", but the code gives the
+   depth.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_get_verify_depth
 int SSL_get_info_cb(s)
 SSL *s;
@@ -88,6 +96,9 @@ int (*SSL_get_alert_info_cb(s))() SSL *s;
     return (s->verify_callback);
 }
 
+/* Gives a settings record's certificate-checking mode.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_CTX_get_verify_mode
 int SSL_CTX_get_verify_mode(ctx)
 SSL_CTX *ctx;
@@ -95,6 +106,9 @@ SSL_CTX *ctx;
     return (ctx->default_verify_mode);
 }
 
+/* Gives how long a chain of certificates a settings record accepts.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_CTX_get_verify_depth
 int SSL_CTX_get_verify_depth(ctx)
 SSL_CTX *ctx;
@@ -109,6 +123,9 @@ int (*SSL_CTX_get_verify_cb(ctx))() SSL_CTX *ctx;
     return (ctx->default_verify_callback);
 }
 
+/* Sets whether a connection reads as much as it can from the line at once, not just the record it needs.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_set_read_ahead
 void SSL_set_read_ahead(s, yes) SSL *s;
 int yes;
@@ -116,6 +133,9 @@ int yes;
     s->read_ahead = yes;
 }
 
+/* Says whether a connection reads ahead.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_get_read_ahead
 int SSL_get_read_ahead(s)
 SSL *s;

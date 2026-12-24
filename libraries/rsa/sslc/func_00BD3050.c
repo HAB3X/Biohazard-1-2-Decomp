@@ -64,6 +64,10 @@ extern void ssl3_send_alert(SSL *, int, int);
 
 extern unsigned long ssl3_output_cert_chain(SSL *, X509 *);
 
+/* SSL 3: answers the server's request for a certificate. It asks the program's own function for one when none is
+   set, and sends it; with none to give it sends a warning (SSL 3) or an empty list (TLS).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD3050.c func_00BD3050
 int ssl3_send_client_certificate(SSL *s) {
     X509 *x509 = (void *)0;

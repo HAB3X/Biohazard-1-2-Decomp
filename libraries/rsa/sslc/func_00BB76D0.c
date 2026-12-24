@@ -17,7 +17,9 @@ extern STACK *names_cmp;
 extern STACK *names_hash;
 extern STACK *D_00716FD0;
 
-/* @bug: the defaults are pushed the wrong way round, strcmp as the hash and lh_strhash as the compare. SSLeay does
+/* Registers a new kind of name for the table of named methods, with its own look-up, comparing and freeing
+   functions. Out: the kind's number, or 0 on failure.
+   @bug: the defaults are pushed the wrong way round, strcmp as the hash and lh_strhash as the compare. SSLeay does
    the same.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

@@ -75,6 +75,11 @@ int tls1_generate_key_block();
    the same.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
+/* TLS: finds the scrambling and fingerprint methods of the agreed cipher, works out how much key material they need,
+   and makes it. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+// src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_setup_key_block
 int tls1_setup_key_block(s)
 SSL *s;
 {
@@ -159,6 +164,10 @@ err2:
     return (0);
 }
 
+/* TLS: works out the check fingerprint of one record as a keyed fingerprint over the record's running number, kind,
+   version, length and data. Out: the fingerprint's length, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_mac
 int tls1_mac(ssl, md, send)
 SSL *ssl;

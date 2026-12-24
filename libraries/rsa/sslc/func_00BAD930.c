@@ -12,6 +12,9 @@ extern void *R_rand_get_default(void);
 
 extern u32 R_rand_bytes(void *, u32, u32);
 
+/* Fetches random bytes from the library's source of random numbers. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAD930.c func_00BAD930
 s32 crypto_sslc_random_gen_rand(void *context, u32 first, u32 second, u32 *out) {
     *out = R_rand_bytes(R_rand_get_default(), second, first);

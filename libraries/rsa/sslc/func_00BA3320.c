@@ -11,6 +11,9 @@ extern unsigned long bn_add_words(unsigned long *rp, unsigned long *ap, unsigned
 
 extern BIGNUM *bn_expand2(BIGNUM *b, int bits);
 
+/* Adds two big numbers, ignoring signs. Out: 1, or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA3320.c func_00BA3320
 int BN_uadd(BIGNUM *r, BIGNUM *a, BIGNUM *b) {
     register int i;

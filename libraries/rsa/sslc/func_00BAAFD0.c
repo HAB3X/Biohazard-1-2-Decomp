@@ -39,6 +39,10 @@ extern X509 *d2i_X509_bio(BIO *bp, X509 *x509);
 
 extern void X509_free(X509 *a);
 
+/* Loads every certificate in a file into a store. The file may be text-armoured (many certificates) or plain packed
+   bytes (one). Out: how many were loaded; 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAAFD0.c func_00BAAFD0
 int X509_load_cert_file(X509_LOOKUP *ctx, char *file, int type) {
     int ret = 0;

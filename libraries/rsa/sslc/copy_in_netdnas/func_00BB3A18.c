@@ -81,6 +81,9 @@ typedef char *va_list;
 
 /* likely: ERR_add_error_data (high; same instructions as nethttp's ERR_add_error_data; name held: already a symbol
    of the game) */
+/* Joins several texts into one and attaches it to the newest error in the list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB3A18.c func_00BB3A18
 void func_006E3EE0(int count, ...) {
     va_list args;

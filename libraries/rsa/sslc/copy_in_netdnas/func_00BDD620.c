@@ -8,7 +8,8 @@
 
 extern void func_00712118(X509 *x); /* likely X509_up_ref */
 
-/* likely: X509_OBJECT_up_ref_count (high; byte-identical siblings in nethttp, told apart by their order and spacing,
+/* Counts one more user of the certificate inside a store entry.
+   likely: X509_OBJECT_up_ref_count (high; byte-identical siblings in nethttp, told apart by their order and spacing,
    which are the same here; name held: already a symbol of the game)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

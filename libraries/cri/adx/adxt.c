@@ -1,6 +1,6 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxt.c */
-/* CRI ADX player: making and freeing a player, and what it plays.
+/* CRI ADX player: making and freeing a sound player, and what it plays.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxt.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
@@ -36,7 +36,8 @@ void adxt_detach_ac3(AdxtObj *adxt);
 void ADX_SetDecodeSteAsMonoSw(int sw);
 
 /* Stops a sound player and frees it with everything it made: its sound output, decoder, file reader, file queue,
-   pipes and loudness meter. The game calls it when it no longer needs a player. A missing player is reported as an
+   pipes and loudness meter. The game calls it when it no longer needs a sound player. A missing player is reported
+      as an
    error.
    Games: Both games.
    Versions: Japanese. */
@@ -107,7 +108,7 @@ void ADXT_Destroy(AdxtObj *adxt) {
     ADXCRS_Unlock();
 }
 
-/* Sets how many rounds a second a player takes itself to be run at. A missing player is reported as an error.
+/* Sets how many rounds a second a sound player takes itself to be run at. A missing player is reported as an error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetSvrFreq
@@ -119,14 +120,15 @@ void ADXT_SetSvrFreq(AdxtObj *adxt, int freq) {
     adxt->svrfreq = freq;
 }
 
-/* Switches all sound to mono: two-channel sounds are mixed down to one as they are unpacked.
+/* Switches mono for all sound on or off (`flag`): when on, two-channel sounds are mixed down to one as they are
+   unpacked.
    Games: Both games.
    Versions: Japanese. */
 void ADXT_SetOutputMono(int flag) {
     ADX_SetDecodeSteAsMonoSw(flag);
 }
 
-/* Sets the key text for a player's scrambled sound. A missing player is reported as an error.
+/* Sets the key text for a sound player's scrambled sound. A missing player is reported as an error.
    Games: Both games; File 1 also has its own copy in adxt_0_ADXT_SetKeyString_f1.c.
    Versions: Japanese. */
 void ADXT_SetKeyString(AdxtObj *adxt, char *str) {
@@ -138,8 +140,8 @@ void ADXT_SetKeyString(AdxtObj *adxt, char *str) {
 }
 
 /* Starts playing one sound from an AFS archive. This is how the game starts a piece of music or a voice line by
-   number. In: `adxt`, the player; `ptid`, the archive; `flid`, the sound's number in it. The file itself starts
-   being read at the player's next round, once whatever was playing has stopped.
+   number. In: `adxt`, the sound player; `ptid`, the archive; `flid`, the sound's number in it. The file itself starts
+   being read at the sound player's next round, once whatever was playing has stopped.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_StartAfs
@@ -158,14 +160,16 @@ void ADXT_StartAfs(AdxtObj *adxt, int ptid, int flid) {
     if (ADXF_GetFnameRangeEx(ptid, flid, adxt->fnbuf, &dir, &ofst, &nsct) != 0) {
         return;
     }
-    /* Step 2. A player with no file reader cannot play from the disc: report it and mark the player failed. */
+    /* Step 2. A sound player with no file reader cannot play from the disc: report it and mark the sound player
+       failed. */
     if (adxt->stm == 0) {
         ADXERR_ItoA2(ptid, flid, idstr, 16);
         ADXERR_CallErrFunc2(E8101202_ADXT_StartAfs_can_t_open, idstr);
         adxt->ercode = ADXT_ERR_SHRTBUF;
         adxt->stat = ADXT_STAT_ERROR;
     } else {
-        /* Step 3. Note the file and stretch, and mark the player as "reading the header" with a request to start the
+        /* Step 3. Note the file and stretch, and mark the sound player as "reading the header" with a request to
+           start the
            reader. */
         adxt->fname = adxt->fnbuf;
         adxt->dir = dir;
@@ -178,7 +182,7 @@ void ADXT_StartAfs(AdxtObj *adxt, int ptid, int flid) {
     }
 }
 
-/* Starts playing a sound file by name. In: `adxt`, the player; `fname`. The file itself starts being read at the
+/* Starts playing a sound file by name. In: `adxt`, the sound player; `fname`. The file itself starts being read at the
    player's next round, once whatever was playing has stopped.
    Games: Both games.
    Versions: Japanese. */
@@ -233,7 +237,7 @@ void ADXT_StartMem2(AdxtObj *adxt, char *data, int size) {
 }
 
 /* Starts playing one sound out of a bundle of sounds held in memory (an "ACX" file, which begins with a table of
-   where each sound starts). In: `adxt`, the player; `acx`, the bundle; `no`, the sound's number.
+   where each sound starts). In: `adxt`, the sound player; `acx`, the bundle; `no`, the sound's number.
    Games: Both games; File 2 also has its own copy in adxt_3_f2.c.
    Versions: Japanese. */
 void ADXT_StartMemIdx(AdxtObj *adxt, AcxHeader *acx, int no) {
@@ -263,7 +267,7 @@ void ADXT_StartMemIdx(AdxtObj *adxt, AcxHeader *acx, int no) {
 
 /* Makes a sound player: everything needed to play one stream of music or one voice. The game makes a handful of
    these at start-up and reuses them. In: `maxnch`, the most channels (2 for stereo); `work`, `worksize`, memory for
-   its areas. Out: the player, or 0 when no record is free or a part could not be made.
+   its areas. Out: the sound player, or 0 when no record is free or a part could not be made.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_Create

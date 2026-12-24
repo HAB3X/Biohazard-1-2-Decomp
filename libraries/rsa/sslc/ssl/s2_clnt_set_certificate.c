@@ -74,7 +74,8 @@
 #endif
 #line 799 /* the line number is part of the binary */
 
-/* loads in the certificate from the server
+/* SSL 2: takes in the certificate the server sent: unpacks it, checks it against the trusted store, and keeps it
+   (and its public key) for the session. Out: 1 when accepted; 0 or less with an error noted.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_clnt.c ssl2_set_certificate

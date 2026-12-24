@@ -9,7 +9,8 @@
 extern s32 func_006EFE08(void *eitems, u32 group, s32 key, u32 type, void *value, u32 length,
                          u32 flags); /* R_EITEMS_add */
 
-/* likely: DH_set (high; same instructions as nethttp's DH_set; name held: already a symbol of the game)
+/* Adds one named value to a Diffie-Hellman key record's list.
+   likely: DH_set (high; same instructions as nethttp's DH_set; name held: already a symbol of the game)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB1B18.c func_00BB1B18

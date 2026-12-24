@@ -19,6 +19,9 @@ extern void BIO_set_flags(void *, s32);
 
 extern s32 BIO_get_retry_flags(void *);
 
+/* Copies the "try again" marks and reason from the next channel in the chain to this one.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA3208.c func_00BA3208
 void BIO_copy_next_retry(s32 bio) {
     BIO_set_flags((void *)bio, BIO_get_retry_flags(((BioRetry *)bio)->next_bio));

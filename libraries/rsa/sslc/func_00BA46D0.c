@@ -68,6 +68,9 @@ extern BIGNUM *bn_expand2(BIGNUM *number, int words);
 
 extern void *memcpy(void *dst, const void *src, unsigned int length);
 
+/* Copies one big number into another. Out: the destination, or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA46D0.c func_00BA46D0
 BIGNUM *BN_copy(BIGNUM *to, const BIGNUM *from) {
     if (to == from) {

@@ -15,6 +15,9 @@ void *D_00716AE0[18] = {
     0, (void *)0x40, (void *)0x60, 0, 0, 0,
 };
 
+/* Gives the method record for the MD5 fingerprint by itself (no signing).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/cvfs/obj_001530E0.gcc.c func_001530E0
 void *EVP_md5_digest(void) {
     return D_00716AE0;

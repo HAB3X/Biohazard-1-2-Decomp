@@ -14,6 +14,9 @@ extern void DSA_free(DSA *r);
 
 extern void DH_free(DH *dh);
 
+/* Frees the key inside a key record, with the function for its kind.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBA7F0.c func_00BBA7F0
 void EVP_PKEY_free_it(EVP_PKEY *x) {
     switch (x->type) {

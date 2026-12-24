@@ -21,6 +21,9 @@ typedef struct ssl_ctx_st {
 
 extern void SSL_SESSION_list_remove(SSL_CTX *ctx, SSL_SESSION *s);
 
+/* Puts a session at the newest end of the store's chain of sessions, taking it out first when it is already there.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD9590.c func_00BD9590
 void SSL_SESSION_list_add(SSL_CTX *ctx, SSL_SESSION *s) {
     if ((s->next != ((void *)0)) && (s->prev != ((void *)0))) {

@@ -65,7 +65,8 @@
 
 extern void func_006F0A40(void *block); /* R_free */
 
-/* likely: X509_LOOKUP_free (high; same instructions as nethttp's X509_LOOKUP_free; name held: already a symbol of
+/* Frees a certificate look-up record, through its way's own "free" function.
+   likely: X509_LOOKUP_free (high; same instructions as nethttp's X509_LOOKUP_free; name held: already a symbol of
    the game)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

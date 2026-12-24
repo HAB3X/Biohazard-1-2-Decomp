@@ -14,6 +14,10 @@ s32 OBJ_nid2obj(s32);
 
 s32 X509_NAME_ENTRY_create_by_OBJ(s32, s32, s32, s32, s32);
 
+/* Makes one part of a certificate name from a number, a text kind and the text. Out: the part, or 0 with an error
+   noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDFBC0.c func_00BDFBC0
 s32 X509_NAME_ENTRY_create_by_NID(s32 entry, s32 nid, s32 type, s32 bytes, s32 length) {
     s32 object;

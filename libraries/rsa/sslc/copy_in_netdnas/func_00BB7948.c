@@ -18,7 +18,9 @@ extern LHASH *D_00756690;                           /* the name table */
 extern char *func_006E6368(LHASH *lh, char *data);  /* likely lh_retrieve */
 extern int func_006E7678();                         /* likely OBJ_NAME_init */
 
-/* likely: OBJ_NAME_get (high; SSLeay's o_names.c function: same alias bit and ten-step limit)
+/* Looks a name up in the library's table of named methods, following nicknames to the real entry (up to 10 steps).
+   Out: the entry's data, or 0 when there is none.
+   likely: OBJ_NAME_get (high; SSLeay's o_names.c function: same alias bit and ten-step limit)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB7948.c func_00BB7948

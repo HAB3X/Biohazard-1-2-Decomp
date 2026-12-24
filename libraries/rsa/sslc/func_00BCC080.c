@@ -10,6 +10,9 @@
 
 s32 EVP_DigestInit(s32, s32);
 
+/* Starts the two running fingerprints (MD5 and SHA-1) of the opening exchange. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCC080.c func_00BCC080
 s32 ssl3_init_finished_mac(void *ssl) {
     if (EVP_DigestInit(((SslcConn *)ssl)->s3->finish_dgst1, ((SslcConn *)ssl)->ctx->md5) == 0) {

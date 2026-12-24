@@ -14,6 +14,10 @@ extern void ASN1_put_object(unsigned char **pp, int constructed, int length, int
 
 extern int ASN1_object_size(int constructed, int length, int tag);
 
+/* Packs a certificate's validity record: its "not before" and "not after" dates. With no output given it only works
+   out the length. Out: the length.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE2B70.c func_00BE2B70
 int i2d_X509_VAL(X509_VAL *a, unsigned char **pp) {
     int r = 0;

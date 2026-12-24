@@ -16,6 +16,9 @@
 /* match: the calls go through labels so that gcc cannot use its built-in functions */
 void *memset_call(void *, s32, u32) __asm__("memset");
 
+/* Clears a scrambling working record and gets it the memory its method needs. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 s32 EVP_CIPHER_CTX_init(CipherState *ctx) {
     ctx->used = 0;
     ctx->encrypt = 1;

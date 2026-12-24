@@ -13,6 +13,10 @@
 #define func_00BD7168 SIO_fd_should_retry
 #include "http/bio_io.h"
 
+/* Reads bytes from a console file through its channel, and marks "try again" when the read should be repeated. Out:
+   the number read.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA9778.c func_00BA9778
 int scefd_read(BIO *bio, char *buffer, int length) {
     int result = 0;

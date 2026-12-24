@@ -21,6 +21,9 @@ typedef struct ssl3_ctx_st {
     unsigned char reserved_118[584];
 } SSL3_CTX;
 
+/* Asks for the keys of a running connection to be agreed afresh. Out: 1; 0 when the connection may not do so.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCD098.c func_00BCD098
 int ssl3_renegotiate(SSL *s) {
     if (s->handshake_func == ((void *)0)) {

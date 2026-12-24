@@ -1,3 +1,6 @@
+/* Declarations for the C library: the standard names, record layouts and function lists that C programs share.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* fdlibm's EXTRACT_WORDS family: the two 32-bit halves of a double, and a float's word. */
 #ifndef IEEE_WORDS_H
 #define IEEE_WORDS_H

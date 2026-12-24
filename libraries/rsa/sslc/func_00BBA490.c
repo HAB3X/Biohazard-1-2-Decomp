@@ -8,6 +8,10 @@
 
 #include "http/ssleay_091b_types.h"
 
+/* Says whether a DSA key lacks any of its three shared numbers. Out: 1 when some are missing, 0 when not (or for
+   another kind of key).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBA490.c func_00BBA490
 int EVP_PKEY_missing_parameters(EVP_PKEY *pkey) {
     if (pkey->type == 116) {

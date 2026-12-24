@@ -22,6 +22,9 @@ extern CERT *ssl_cert_new(void);
 
 extern int ssl_set_pkey(CERT *c, EVP_PKEY *pkey);
 
+/* Gives a settings record the private key that goes with its certificate. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCF9C8.c func_00BCF9C8
 int SSL_CTX_use_PrivateKey(SSL_CTX *ctx, EVP_PKEY *pkey) {
     CERT *c;

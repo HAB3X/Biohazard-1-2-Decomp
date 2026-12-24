@@ -49,6 +49,10 @@ extern X509_ALGOR *X509_ALGOR_new();
 
 extern void X509_ALGOR_free(X509_ALGOR *a);
 
+/* Reads a packed method record, making the record if none is given, and moves the read position past it. Out: the
+   record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE0020.c func_00BE0020
 X509_ALGOR *d2i_X509_ALGOR(X509_ALGOR **a, unsigned char **pp, long length) {
     ASN1_CTX c;

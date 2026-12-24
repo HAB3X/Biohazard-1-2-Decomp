@@ -33,6 +33,9 @@ extern const Tables *get_common_global(void);
               tables->sbox[5][(t >> 18L) & 0x3f] ^ tables->sbox[7][(t >> 26L) & 0x3f];             \
     }
 
+/* The 16 rounds of DES on one block without the opening and closing shuffles, for use inside triple DES.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAFBF0.c func_00BAFBF0
 void des_encrypt2(DES_LONG *data, const DES_LONG *ks, int enc) {
     register DES_LONG l, r, u, t;

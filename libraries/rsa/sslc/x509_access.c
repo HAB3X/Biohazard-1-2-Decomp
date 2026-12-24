@@ -38,33 +38,51 @@ typedef struct {
 
 extern char D_00719AE0[];
 
-/* X509's ASN.1 methods
+/* Gives the name of the authority that signed a certificate.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void *X509_get_issuer_name(X509 *x) {
     return x->cert_info->issuer;
 }
 
+/* Gives the name of a certificate's owner.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *X509_get_subject_name(X509 *x) {
     return x->cert_info->subject;
 }
 
+/* Gives a certificate's serial number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *X509_get_serialNumber(X509 *x) {
     return x->cert_info->serialNumber;
 }
 
+/* Gives the date a certificate starts to be valid.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *X509_get_notBefore(X509 *x) {
     return x->cert_info->validity->notBefore;
 }
 
+/* Gives the date a certificate stops being valid.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *X509_get_notAfter(X509 *x) {
     return x->cert_info->validity->notAfter;
 }
 
+/* Gives the bytes of the text of one part of a certificate name.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *X509_NAME_ENTRY_get_data_ptr(X509_NAME_ENTRY *ne) {
     return ne->value->data;
 }
 
+/* Gives the table of the certificate's packing functions.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *X509_asn1_meth(void) {
     return D_00719AE0;
 }

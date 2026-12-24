@@ -43,6 +43,9 @@ typedef struct bio_st {
     CRYPTO_EX_DATA ex_data;
 } BIO;
 
+/* Reads one line from a data channel. Out: its length; -2 when the channel cannot do this or is not set up.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA2E98.c func_00BA2E98
 int BIO_gets(BIO *b, char *in, int inl) {
     int i;

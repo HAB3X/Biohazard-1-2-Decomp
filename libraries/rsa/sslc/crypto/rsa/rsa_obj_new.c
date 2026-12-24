@@ -13,6 +13,10 @@
 #include "rcom/rsa_int.h"
 #include "rcom/r_rand.h"
 
+/* Makes an empty RSA key record that works through a given set of methods. Out: the record, or 0 with an error
+   noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj_new.c RSA_new_meth
 #line 15
 

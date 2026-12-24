@@ -24,6 +24,10 @@ typedef struct ssl_st {
     unsigned char reserved_30[152];
 } SSL;
 
+/* Writes application data to a secure connection, through its version's function. Out: the bytes written; -1 with an
+   error noted when this side has already closed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCDD40.c func_00BCDD40
 int SSL_write(SSL *s, char *buf, int num) {
     if (s->shutdown & 1) {

@@ -12,6 +12,9 @@ extern X509_NAME *X509_get_subject_name(X509 *a);
 
 extern int X509_NAME_cmp(X509_NAME *a, X509_NAME *b);
 
+/* Finds the certificate with a given owner's name in a list. Out: the certificate, or nothing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDCDB0.c func_00BDCDB0
 X509 *X509_find_by_subject(STACK *sk, X509_NAME *name) {
     X509 *x509;

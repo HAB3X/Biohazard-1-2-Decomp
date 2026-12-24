@@ -12,6 +12,9 @@
 
 /* likely: EVP_OBJ_get_cipherbynid (high; byte-identical siblings in nethttp, told apart by their order and spacing,
    which are the same here; name held: already a symbol of the game) */
+/* Finds a fingerprint method by its number, through the method's name.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB4BE8.c func_00BB4BE8
 const EVP_CIPHER *func_006E50B0(int nid) {
     return func_006E4F98(func_006E8210(nid));

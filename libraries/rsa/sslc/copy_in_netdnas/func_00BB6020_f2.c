@@ -12,7 +12,9 @@ extern unsigned long D_006D5F40(char *text); /* likely lh_strhash */
 extern void *func_006E0128(size_t size); /* likely Malloc */
 extern void func_006E0178(void *memory); /* likely Free */
 
-/* likely: lh_new (high; SSLeay's lhash.c function: every LHASH member set in order)
+/* Makes an empty look-up table of the library's general kind, with the caller's two functions: one that works out a
+   short number from an entry and one that compares two entries. Out: the table, or 0 when memory runs out.
+   likely: lh_new (high; SSLeay's lhash.c function: every LHASH member set in order)
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BB6020.c func_00BB6020

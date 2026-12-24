@@ -10,6 +10,10 @@
 
 extern s32 SSL_state(void *);
 
+/* Closes a secure connection politely, by its version's closing message. Out: 1 when done or when there is nothing
+   to close.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCDDA0.c func_00BCDDA0
 u32 SSL_shutdown(s32 ssl) {
     if (ssl != 0) {

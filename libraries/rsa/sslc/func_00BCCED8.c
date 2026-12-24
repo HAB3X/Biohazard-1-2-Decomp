@@ -31,6 +31,10 @@ extern int ssl3_read_bytes(SSL *s, int type, char *buf, int len);
 
 extern int ssl3_renegotiate_check(SSL *s);
 
+/* Reads application data from an SSL 3 or TLS connection. Out: the bytes read; 0 or less when nothing came or on an
+   error.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCCED8.c func_00BCCED8
 int ssl3_read(SSL *s, char *buf, int len) {
     int ret;

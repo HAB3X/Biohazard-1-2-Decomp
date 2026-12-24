@@ -16,6 +16,10 @@ typedef struct X509_name_st X509_NAME;
 
 extern int i2d_X509_NAME(X509_NAME *a, unsigned char **pp);
 
+/* Works out the look-up number of a certificate name: the first four bytes of the MD5 fingerprint of its packed
+   form.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDCCF0.c func_00BDCCF0
 unsigned long X509_NAME_hash(X509_NAME *x) {
     unsigned long ret = 0;

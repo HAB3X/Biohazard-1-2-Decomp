@@ -59,6 +59,11 @@ extern ASN1_STRING *X509_get_notBefore(X509 *);
 
 extern ASN1_STRING *X509_get_notAfter(X509 *);
 
+/* Walks a finished chain from the top down and checks each certificate: its signature by the one above, and its
+   dates against the clock. Each fault goes to the checker's callback, which may wave it through. Out: 1 when the
+   chain holds, 0 when not.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDF458.c func_00BDF458
 int internal_verify(X509_STORE_CTX *ctx) {
     int i;

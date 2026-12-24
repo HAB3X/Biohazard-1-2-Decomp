@@ -8,6 +8,9 @@
 #include "http/m2c.h"
 #include "nethttp/sslc/common_global.h"
 
+/* Installs the function that gives a DSA signature's size.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB24B8.c func_00BB24B8
 void DSA_set_default_method_size_cb(s32 callback) {
     get_common_global()->dsa_size = (int (*)())callback;

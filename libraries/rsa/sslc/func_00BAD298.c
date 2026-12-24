@@ -12,6 +12,9 @@
 
 extern int HMAC_Final(HmacContext *ctx, u8 *output, unsigned int *size);
 
+/* Finishes the fingerprint sum on a working record and writes the result. Out: 0, or an error number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAD298.c func_00BAD298
 s32 crypto_sslc_digest_final(RcomDigest *ctx, u8 *output, unsigned int *size) {
     s32 result = 0;

@@ -15,7 +15,8 @@
 extern int memcmp(const void *a, const void *b, size_t length);
 extern des_cblock D_00758990[16];                                      /* the weak keys: 0101..01, FEFE..FE, ... */
 
-/* likely: des_is_weak_key (high; SSLeay's set_key.c function over the table of weak DES keys)
+/* Says whether a DES key is one of the 16 known weak keys. Out: 1 when it is.
+   likely: des_is_weak_key (high; SSLeay's set_key.c function over the table of weak DES keys)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD4F20.c func_00BD4F20

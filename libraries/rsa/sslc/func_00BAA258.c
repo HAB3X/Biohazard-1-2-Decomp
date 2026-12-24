@@ -13,6 +13,10 @@
 #define func_00C043E8 __sceNetGlueErrnoLoc
 #include "http/bio_io.h"
 
+/* Reads bytes from the network through a channel, and marks "try again" when nothing was ready yet. Out: the number
+   read.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAA258.c func_00BAA258
 int sock_read(BIO *bio, char *buffer, int length) {
     int result = 0;

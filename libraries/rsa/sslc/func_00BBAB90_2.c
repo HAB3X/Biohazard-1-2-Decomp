@@ -14,6 +14,9 @@ extern X509 *d2i_PrivateKey(X509 **a, unsigned char **pp, long length);
 
 extern char D_0071D298[];
 
+/* Reads a text-armoured private key from a data channel. Out: the key, or nothing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBAB90.c func_00BBAB90
 X509 *PEM_read_bio_PrivateKey(BIO *input, X509 **x, int (*cb)()) {
     return (X509 *)PEM_ASN1_read_bio((char *(*)())d2i_PrivateKey, D_0071D298 /* "PRIVATE KEY" */, input, (char **)x,

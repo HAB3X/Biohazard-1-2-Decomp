@@ -67,6 +67,9 @@
 #include "ssl/crypto/evp/evp_2.h"
 #include "ssl/crypto/objects/objects_2.h"
 
+/* Gives the key length a scrambling record uses: its own when set, otherwise the method's.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_lib.c EVP_CIPHER_CTX_key_length
 int EVP_CIPHER_CTX_key_length(ctx)
 EVP_CIPHER_CTX *ctx;

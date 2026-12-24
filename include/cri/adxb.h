@@ -1,3 +1,7 @@
+/* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
+   lists that the code in libraries/cri shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* CRI ADXB: the ADX decoder handle shared by the ADX, SPSD, WAV and AC-3 header readers. */
 #ifndef DW4_CRI_ADXB_H
 #define DW4_CRI_ADXB_H

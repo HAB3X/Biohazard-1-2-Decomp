@@ -138,6 +138,10 @@ extern void asn1_add_error(unsigned char *start, int offset);
     } \
 }
 
+/* Reads the packed main body of a certificate, making the record if none is given, and moves the read position past
+   it. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE0570.c func_00BE0570
 X509_CINF *d2i_X509_CINF(X509_CINF **out, unsigned char **input, long length) {
     int version = 0;

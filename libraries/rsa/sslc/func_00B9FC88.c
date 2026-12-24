@@ -54,6 +54,10 @@ extern void X509_NAME_free(X509_NAME *a);
 
 extern void X509_NAME_ENTRY_free(X509_NAME_ENTRY *a);
 
+/* Reads a packed certificate name (country, organisation, common name and so on) part by part, making the record if
+   none is given, and moves the read position past it. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9FC88.c func_00B9FC88
 X509_NAME *d2i_X509_NAME(X509_NAME **a, unsigned char **pp, long length) {
     int set = 0;

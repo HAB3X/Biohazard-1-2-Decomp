@@ -49,6 +49,10 @@ extern char D_0071DF08[];
 
 extern char D_0071DF10[];
 
+/* Registers the scrambling and fingerprint methods secure connections use (DES, triple DES, RC4, RC2, MD5, SHA-1 and
+   so on) and their nicknames. Out: 1.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCD1C8.c func_00BCD1C8
 s32 SSL_library_evp_setup(void) {
     EVP_OBJ_add_cipher(EVP_des_cbc());

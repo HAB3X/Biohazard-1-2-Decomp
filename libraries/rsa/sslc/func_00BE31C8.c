@@ -103,6 +103,10 @@ extern X509_CINF *X509_CINF_new(void);
 
 extern X509_ALGOR *X509_ALGOR_new(void);
 
+/* Makes an empty certificate record with its three parts, counted as having one user. Out: the record, or 0 with an
+   error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE31C8.c func_00BE31C8
 X509 *X509_new(void) {
     X509 *cert;

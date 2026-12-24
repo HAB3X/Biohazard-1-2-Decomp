@@ -33,6 +33,10 @@ extern X509_LOOKUP *X509_LOOKUP_new(X509_LOOKUP_METHOD *method);
 
 extern void X509_LOOKUP_free(X509_LOOKUP *ctx);
 
+/* Gives a store one more way of finding certificates, unless it has that way already. Out: the look-up record, or
+   nothing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDD580.c func_00BDD580
 X509_LOOKUP *X509_STORE_add_lookup(X509_STORE *v, X509_LOOKUP_METHOD *m) {
     int i;

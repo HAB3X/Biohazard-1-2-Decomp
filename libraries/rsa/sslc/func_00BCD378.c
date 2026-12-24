@@ -22,6 +22,9 @@ M2C_UNK ERR_put_error(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
 
 void *R_malloc(M2C_UNK);
 
+/* Makes an empty record of a side's own certificates and keys. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCD378.c func_00BCD378
 void *ssl_cert_new(void) {
     void *cert;

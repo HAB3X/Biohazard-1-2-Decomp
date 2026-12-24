@@ -69,8 +69,8 @@
 #ifdef undef
 #endif
 
-/* SSL-C: tmp_ctx is allocated (EVP_MD_CTX_new, EVP_MD_CTX_copy) and freed right after the check of
- * ctx->digest->sign.
+/* Finishes a signature: takes the fingerprint of everything fed in (on a copy, so feeding can go on), checks the key
+   is of a kind the method signs with, and signs. Out: 1, or 0 with an error noted.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/p_sign.c EVP_SignFinal

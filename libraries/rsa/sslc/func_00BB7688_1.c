@@ -59,6 +59,9 @@ extern unsigned long add_hash(ADDED_OBJ *ca);
 
 extern int add_cmp(ADDED_OBJ *ca, ADDED_OBJ *cb);
 
+/* Makes the table of added method names on first use. Out: 1 when the table exists.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB7688.c func_00BB7688
 int init_added(void) {
     if (added != ((void *)0)) {

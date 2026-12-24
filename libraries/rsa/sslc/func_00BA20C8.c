@@ -32,7 +32,9 @@ extern int BIO_write(BIO *b, char *data, int len);
 
 extern void BIO_copy_next_retry(BIO *b);
 
-/* @bug: new bytes are copied to obuf[obuf_len] although the pending ones start at obuf_off, so with an offset they
+/* Writes through a holding channel: small writes gather in the holding area; when it fills it is sent on, and big
+   writes go straight to the channel behind. Out: the bytes taken.
+   @bug: new bytes are copied to obuf[obuf_len] although the pending ones start at obuf_off, so with an offset they
    overwrite bytes not yet written (as SSLeay 0.9.1b does).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

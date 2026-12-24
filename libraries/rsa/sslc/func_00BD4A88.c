@@ -77,6 +77,10 @@ typedef struct {
 
 extern s32 ssl3_write_bytes(HttpsHandshake *state, s32 type, const void *buffer, s32 length);
 
+/* SSL 3: sends what is left of the message being built. Out: 1 when all of it went, -1 on an error, 0 when more is
+   left.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD4A88.c func_00BD4A88
 s32 ssl3_do_write(HttpsHandshake *state, s32 type) {
     s32 written = ssl3_write_bytes(state, type, state->initBuffer->data + state->offset, state->remaining);

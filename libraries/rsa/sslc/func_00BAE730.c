@@ -35,6 +35,10 @@ extern EVP_PKEY *EVP_PKEY_new(void);
 
 extern void EVP_PKEY_free(EVP_PKEY *pkey);
 
+/* Reads a packed private key of a stated kind (RSA or DSA) into a key record, making it if none is given. Out: the
+   record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAE730.c func_00BAE730
 EVP_PKEY *d2i_PrivateKey(int type, EVP_PKEY **a, unsigned char **pp, long length) {
     EVP_PKEY *ret;

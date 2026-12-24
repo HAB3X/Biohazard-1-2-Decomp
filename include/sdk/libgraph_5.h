@@ -1,3 +1,7 @@
+/* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
+   libraries/sony shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* libgraph's types, as its units use them (Sony's SDK 2.7, MAIN 0x1A13D0-0x1A3058): the global
  * parameters sceGsGetGParam returns, the GS's privileged registers (64-bit, uncached at
  * 0x12000000) and the register-pair blocks the sceGsSetDef* functions fill. A GS register's

@@ -16,6 +16,9 @@ typedef struct {
 
 extern void *X509_get_notAfter(void *);
 
+/* Gives the text of the date a certificate stops being valid.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDCE98.c func_00BDCE98
 s32 X509_get_notAfter_str(void *cert) {
     return ((Asn1Str *)X509_get_notAfter(cert))->data;

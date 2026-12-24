@@ -10,6 +10,9 @@
 
 extern void *memset(void *, int, size_t);
 
+/* Starts an MD2 fingerprint sum.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB6958.c func_00BB6958
 void MD2_Init(MD2_CTX *c) {
     c->num = 0;

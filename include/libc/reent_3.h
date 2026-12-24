@@ -1,3 +1,6 @@
+/* Declarations for the C library: the standard names, record layouts and function lists that C programs share.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* newlib's struct _reent and FILE, as SLPS_251.98's libc was built with
  * them (offsets checked against the code: docs/sdk.md). _impure_ptr is
  * D_0046A9C8. sdk segment. */

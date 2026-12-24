@@ -40,7 +40,10 @@ extern void BIO_copy_next_retry(BIO *b);
 
 extern void BIO_clear_retry_flags(BIO *);
 
-/* @bug: counting the buffered lines scans from ibuf_off up to ibuf_len, not for ibuf_len bytes from ibuf_off.
+/* The holding channel's control function: reset, ask how much is waiting to be read or written, count held lines,
+   resize the holding areas, flush what is held, and copy the set-up to another channel. Unknown commands go to the
+   channel behind. Out: the command's answer.
+   @bug: counting the buffered lines scans from ibuf_off up to ibuf_len, not for ibuf_len bytes from ibuf_off.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA22B0.c func_00BA22B0

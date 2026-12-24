@@ -1,3 +1,7 @@
+/* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
+   lists that the code in libraries/cri shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* CRI LSC (link stream controller): plays a queue of file ranges into one SJ stream; src/cri/lsc.c. */
 #ifndef DW4_CRI_LSC_H
 #define DW4_CRI_LSC_H

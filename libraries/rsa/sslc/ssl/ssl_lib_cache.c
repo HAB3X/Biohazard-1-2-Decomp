@@ -67,6 +67,10 @@
 #include "nethttp/sslc-2.1.0/crypto/lhash/lhash.h"
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
+/* Works out, from the certificates and temporary keys a side has, which kinds of key agreement and authentication it
+   can offer, in full and in export strength, and keeps the answer as marks.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_cache.c ssl_set_cert_masks
 void ssl_set_cert_masks(c) CERT *c;
 {
@@ -162,6 +166,10 @@ extern char D_0071E0F8[];
 /* match: the original's __FILE__ string stays in the game's data. */
 #undef __FILE__
 #define __FILE__ D_0071E0F8
+/* After an opening exchange: puts the new session in the store of saved sessions when the settings allow, tells the
+   program's own function about it, and every 255 connections clears out sessions that are too old.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_cache.c ssl_update_cache
 void ssl_update_cache(s, mode) SSL *s;
 int mode;

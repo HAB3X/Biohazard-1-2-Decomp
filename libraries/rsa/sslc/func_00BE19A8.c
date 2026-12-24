@@ -22,6 +22,9 @@ typedef struct X509_revoked_st {
     int sequence;
 } X509_REVOKED;
 
+/* Makes an empty entry for a list of withdrawn certificates. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE19A8.c func_00BE19A8
 X509_REVOKED *X509_REVOKED_new() {
     X509_REVOKED *ret = (void *)0;

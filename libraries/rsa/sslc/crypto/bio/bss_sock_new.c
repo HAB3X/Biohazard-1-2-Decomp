@@ -78,6 +78,9 @@ int sock_new();
 
 #endif
 
+/* Sets a new network channel up as not yet connected.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_sock.c sock_new
 int sock_new(bi)
 

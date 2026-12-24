@@ -23,6 +23,9 @@ s32 R_realloc(s32, s32, M2C_UNK);
 
 void *sk_new(s32);
 
+/* Makes a copy of a list (the list itself; the entries are shared). Out: the copy, or nothing when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD99D8.c func_00BD99D8
 void *sk_dup(void *stack) {
     s32 data;

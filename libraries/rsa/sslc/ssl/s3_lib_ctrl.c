@@ -67,6 +67,11 @@
 #ifndef NOPROTO
 #else
 #endif
+/* SSL 3: the connection's control function: ask about or clear the fresh-key-agreement counters, ask whether a
+   temporary RSA key is needed, and set the connection's temporary RSA or Diffie-Hellman key. Out: the command's
+   answer.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 #line 467 /* the line number is part of the binary */
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_ctrl

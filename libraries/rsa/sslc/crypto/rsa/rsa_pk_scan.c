@@ -11,6 +11,9 @@
 #include "ssl/crypto/rsa/rsa_2.h"
 #include "rcom/rsa_int.h"
 
+/* Makes a full copy of an RSA key record. Out: the copy, or 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_pk.c RSA_dup
 #line 18
 

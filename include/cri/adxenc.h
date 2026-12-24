@@ -1,3 +1,7 @@
+/* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
+   lists that the code in libraries/cri shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* CRI ADXSJE: the ADX encoder, which encodes PCM from one input SJ per channel into ADX in an output SJ;
  * src/cri/adxenc.c. */
 #ifndef DW4_CRI_ADXENC_H

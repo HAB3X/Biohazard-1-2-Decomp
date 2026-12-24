@@ -15,6 +15,10 @@
 #include "ssl/crypto/bio/bio.h"
 #include "ssl/crypto/stack/stack_2.h"
 
+/* Sets marks on a data channel. A data channel carries marks that tell its user why a read or write did not finish
+   and whether to try again.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bio_acc.c BIO_set_flags
 void BIO_set_flags(b, f) BIO *b;
 int f;
@@ -22,6 +26,9 @@ int f;
     b->flags |= (f);
 }
 
+/* Gives a data channel's marks.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bio_acc.c BIO_get_flags
 int BIO_get_flags(b)
 BIO *b;
@@ -29,24 +36,36 @@ BIO *b;
     return (b->flags);
 }
 
+/* Marks a data channel: stopped for a special reason, try again.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bio_acc.c BIO_set_retry_special
 void BIO_set_retry_special(b) BIO *b;
 {
     b->flags |= (BIO_FLAGS_IO_SPECIAL | BIO_FLAGS_SHOULD_RETRY);
 }
 
+/* Marks a data channel: a read did not finish, try again.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bio_acc.c BIO_set_retry_read
 void BIO_set_retry_read(b) BIO *b;
 {
     b->flags |= (BIO_FLAGS_READ | BIO_FLAGS_SHOULD_RETRY);
 }
 
+/* Marks a data channel: a write did not finish, try again.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bio_acc.c BIO_set_retry_write
 void BIO_set_retry_write(b) BIO *b;
 {
     b->flags |= (BIO_FLAGS_WRITE | BIO_FLAGS_SHOULD_RETRY);
 }
 
+/* Clears marks on a data channel.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bio_acc.c BIO_clear_flags
 void BIO_clear_flags(b, f) BIO *b;
 int f;
@@ -54,12 +73,18 @@ int f;
     b->flags &= ~(f);
 }
 
+/* Clears a data channel's "try again" marks.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bio_acc.c BIO_clear_retry_flags
 void BIO_clear_retry_flags(b) BIO *b;
 {
     b->flags &= ~(BIO_FLAGS_RWS | BIO_FLAGS_SHOULD_RETRY);
 }
 
+/* Gives a data channel's "try again" marks.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bio_acc.c BIO_get_retry_flags
 int BIO_get_retry_flags(b)
 BIO *b;
@@ -67,6 +92,9 @@ BIO *b;
     return (b->flags & (BIO_FLAGS_RWS | BIO_FLAGS_SHOULD_RETRY));
 }
 
+/* Says whether a data channel is waiting to read before it can go on.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bio_acc.c BIO_should_read
 int BIO_should_read(a)
 BIO *a;
@@ -74,6 +102,9 @@ BIO *a;
     return (a->flags & BIO_FLAGS_READ);
 }
 
+/* Says whether a data channel is waiting to write before it can go on.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bio_acc.c BIO_should_write
 int BIO_should_write(a)
 BIO *a;
@@ -81,6 +112,9 @@ BIO *a;
     return (a->flags & BIO_FLAGS_WRITE);
 }
 
+/* Says whether a data channel stopped for a special reason (such as a connection still being made).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bio_acc.c BIO_should_io_special
 int BIO_should_io_special(a)
 BIO *a;
@@ -88,6 +122,9 @@ BIO *a;
     return (a->flags & BIO_FLAGS_IO_SPECIAL);
 }
 
+/* Gives which of the three reasons (read, write, special) a data channel stopped for.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bio_acc.c BIO_retry_type
 int BIO_retry_type(a)
 BIO *a;
@@ -95,6 +132,9 @@ BIO *a;
     return (a->flags & BIO_FLAGS_RWS);
 }
 
+/* Says whether the last read or write on a data channel should be tried again.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bio_acc.c BIO_should_retry
 int BIO_should_retry(a)
 BIO *a;
@@ -111,6 +151,9 @@ char *arg;
     b->cb_arg = arg;
 }
 
+/* Gives the name of a data channel's kind.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bio_acc.c BIO_method_name
 char *BIO_method_name(b)
 BIO *b;
@@ -118,6 +161,9 @@ BIO *b;
     return (b->method->name);
 }
 
+/* Gives the number of a data channel's kind.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bio_acc.c BIO_method_type
 int BIO_method_type(b)
 BIO *b;

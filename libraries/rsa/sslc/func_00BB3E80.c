@@ -11,6 +11,10 @@
 #define func_00BB3E80 EVP_DecryptInit
 #include "http/evp_cipher_state.h"
 
+/* Starts unscrambling: sets the method (when given) and hands it the key and starting value. Out: 1, or 0 on
+   failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB3E80.c func_00BB3E80
 s32 EVP_DecryptInit(CipherState *ctx, const PalCipher *cipher, const u8 *key, const u8 *iv) {
     if (cipher && !EVP_CIPHER_CTX_set_cipher(ctx, cipher)) {

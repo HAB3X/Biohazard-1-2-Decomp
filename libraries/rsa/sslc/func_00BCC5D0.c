@@ -17,7 +17,9 @@ extern void DH_free(TemporaryKey *key);
 
 extern void ERR_put_error(s32, s32, s32, const char *, s32);
 
-/* @bug: when DH_generate_key fails, the duplicate made just before is not freed.
+/* Gives a slot its own copy of a Diffie-Hellman key with a freshly made secret; any key the slot held is freed. Out:
+   1, or 0 with an error noted.
+   @bug: when DH_generate_key fails, the duplicate made just before is not freed.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCC5D0.c func_00BCC5D0

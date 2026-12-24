@@ -8,6 +8,9 @@
 
 #include "http/ssl_records.h"
 
+/* Works out the look-up number of a session from the first four bytes of its identity.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCE3E0.c func_00BCE3E0
 unsigned long SSL_SESSION_hash(SSL_SESSION *a) {
     unsigned long l;

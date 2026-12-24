@@ -12,6 +12,10 @@ extern void ssl_clear_internal(s32, s32);
 
 extern s32 SSL_state(void *);
 
+/* Runs the opening exchange as the client side, starting afresh when the connection is not already in one. This is
+   what the game calls to open a secure connection.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCDC78.c func_00BCDC78
 void SSL_connect(s32 ssl) {
     if (!(SSL_state((void *)ssl) & 0x3000) || (SSL_state((void *)ssl) & 0x4000)) {

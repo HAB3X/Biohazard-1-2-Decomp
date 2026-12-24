@@ -97,6 +97,11 @@ extern struct bio_file_open {
     char *mode;
 };
 
+/* The file channel's control function: move in the file, say where it is, ask whether the end is reached, attach an
+   open file, open a file by name and mode, flush, and set whether closing the channel closes the file. Out: the
+   command's answer.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_file.c file_ctrl
 #line 229
 

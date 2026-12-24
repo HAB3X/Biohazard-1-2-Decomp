@@ -15,6 +15,9 @@ extern void EVP_PKEY_free(EVP_PKEY *pkey);
 
 extern void X509_ALGOR_free(X509_ALGOR *a);
 
+/* Frees the public-key part of a certificate and the key record made from it.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE2470.c func_00BE2470
 void X509_PUBKEY_free(X509_PUBKEY *a) {
     if (a == 0) {

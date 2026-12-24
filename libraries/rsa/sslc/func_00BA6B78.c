@@ -64,6 +64,9 @@
  * [including the GNU Public Licence.]
  */
 
+/* Adds two rows of digits of the same length. Out: the carry left over (0 or 1).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA6B78.c func_00BA6B78
 unsigned long bn_add_words(unsigned long *r, unsigned long *a, unsigned long *b, int n) {
     unsigned long c, l, t;

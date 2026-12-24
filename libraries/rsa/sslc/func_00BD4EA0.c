@@ -27,6 +27,9 @@ const unsigned char odd_parity[256] = {
     0xF1, 0xF1, 0xF2, 0xF2, 0xF4, 0xF4, 0xF7, 0xF7, 0xF8, 0xF8, 0xFB, 0xFB, 0xFD, 0xFD, 0xFE, 0xFE,
 };
 
+/* Sets the spare bit of each byte of a DES key so that every byte has an odd number of 1 bits, as the standard asks.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD4EA0.c func_00BD4EA0
 void des_set_odd_parity(des_cblock *key) {
     int i;

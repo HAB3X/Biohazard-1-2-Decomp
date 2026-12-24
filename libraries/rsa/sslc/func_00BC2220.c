@@ -54,6 +54,9 @@
         d += schedule[c & 63];                                                                     \
     }
 
+/* The heart of RC2: scrambles one 8-byte block in 16 mixing rounds with two mashing rounds between.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC2220.c func_00BC2220
 void RC2_encrypt(u64 *block, const u16 *key) {
     u16 t;

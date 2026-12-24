@@ -12,6 +12,9 @@ typedef struct {
 
 extern int strcmp(const char *, const char *);
 
+/* Compares two method names by long name, for searching.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/ln_cmp.c ln_cmp
 int ln_cmp(ASN1_OBJECT **ap, ASN1_OBJECT **bp) {
     return strcmp((*ap)->ln, (*bp)->ln);

@@ -11,6 +11,10 @@
 #define func_00BB3E80 EVP_DecryptInit
 #include "http/evp_cipher_state.h"
 
+/* Starts scrambling or unscrambling, by the direction asked (a negative direction keeps the record's own). Out: 1,
+   or 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB3DC0.c func_00BB3DC0
 s32 EVP_CipherInit(CipherState *ctx, const PalCipher *cipher, const u8 *key, const u8 *iv, s32 encrypt) {
     if (encrypt < 0) {

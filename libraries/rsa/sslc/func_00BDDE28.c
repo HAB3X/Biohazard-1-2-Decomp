@@ -13,7 +13,7 @@ extern X509 *X509_new(void);
 extern X509 *d2i_X509(X509 **a, unsigned char **pp, long length);
 char *ASN1_d2i_bio();
 
-/* Reads a certificate from a BIO. Named for what it hands to ASN1_d2i_bio: X509_new and d2i_X509.
+/* Reads a packed certificate from a data channel. Out: the certificate, or nothing.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDDE28.c func_00BDDE28

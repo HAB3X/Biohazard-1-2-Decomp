@@ -16,6 +16,9 @@ extern s32 D_00719ABC[];
 
 extern void CRYPTO_EX_DATA_FUNCS_free(void *);
 
+/* Drops the reserved extra-data slots of chain-checking records. Out: 1.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDDA10.c func_00BDDA10
 s32 X509_STORE_CTX_cleanup_ex_data(void) {
     if (D_00719AB8 != 0) {

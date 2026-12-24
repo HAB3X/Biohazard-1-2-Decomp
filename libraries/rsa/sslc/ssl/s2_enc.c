@@ -64,6 +64,10 @@
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
+/* SSL 2: sets the two scrambling records (reading and writing) up with keys cut from the session's key material.
+   Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_enc.c ssl2_enc_init
 #line 63
 

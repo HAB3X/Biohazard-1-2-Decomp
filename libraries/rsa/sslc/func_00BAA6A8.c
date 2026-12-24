@@ -13,6 +13,9 @@ extern s32 BUF_MEM_grow(BUF_MEM *buffer, s32 length);
 
 extern void *memcpy(void *, const void *, u32);
 
+/* Adds bytes to the end of a growing memory area. Out: the new length, or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAA6A8.c func_00BAA6A8
 s32 BUF_MEM_append(BUF_MEM *buffer, const void *data, u32 size) {
     s32 previous = buffer->length;

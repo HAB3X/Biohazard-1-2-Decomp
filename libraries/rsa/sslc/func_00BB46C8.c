@@ -70,7 +70,9 @@
 #define func_00BC0A88 R_free
 #include "http/hmac_state.h"
 
-/* @bug: when the context already has a digest and method is null, method->ctx_size is read through the null pointer,
+/* Ties a fingerprint working record to a method, wiping the old state and getting memory for the new. Out: 1, or 0
+   with an error noted.
+   @bug: when the context already has a digest and method is null, method->ctx_size is read through the null pointer,
    although the code below allows a null method.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

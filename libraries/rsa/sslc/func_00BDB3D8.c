@@ -10,6 +10,9 @@
 
 extern void ssl3_clear(SSL *s);
 
+/* Resets a connection's state for a new TLS 1 connection.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDB3D8.c func_00BDB3D8
 void tls1_clear(SSL *s) {
     ssl3_clear(s);

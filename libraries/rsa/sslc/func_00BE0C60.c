@@ -18,6 +18,10 @@ extern int ASN1_object_size(int constructed, int length, int tag);
 
 extern int i2d_X509_EXTENSION(X509_EXTENSION *a, unsigned char **pp);
 
+/* Packs one entry of a list of withdrawn certificates (serial number, date, extras). With no output given it only
+   works out the length. Out: the length.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE0C60.c func_00BE0C60
 int i2d_X509_REVOKED(X509_REVOKED *a, unsigned char **pp) {
     int r = 0;

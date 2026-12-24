@@ -55,7 +55,9 @@ extern X509_NAME *X509_NAME_new(void);
 
 extern int X509_REVOKED_cmp(X509_REVOKED **a, X509_REVOKED **b);
 
-/* @bug: when a later allocation fails, what was already allocated, the object too, is never freed.
+/* Makes an empty record for the main body of a list of withdrawn certificates. Out: the record, or nothing with an
+   error noted.
+   @bug: when a later allocation fails, what was already allocated, the object too, is never freed.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE1A28.c func_00BE1A28

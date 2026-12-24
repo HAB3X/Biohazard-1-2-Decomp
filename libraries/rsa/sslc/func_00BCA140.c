@@ -15,6 +15,9 @@ extern s32 memset_call(s32 *, s32, s32);
 
 M2C_UNK R_free(s32 *);
 
+/* Frees a connection's SSL 2 state: its read and write areas and the state record.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCA140.c func_00BCA140
 void ssl2_free(void *ssl) {
     s32 *buffer30;

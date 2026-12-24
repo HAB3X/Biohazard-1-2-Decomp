@@ -12,6 +12,9 @@ extern void sk_free(STACK *);
 
 extern char *CRYPTO_get_ex_data(CRYPTO_EX_DATA *ad, int idx);
 
+/* Frees a record's extra-data values, calling each slot's own freeing function.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB4FC0.c func_00BB4FC0
 void CRYPTO_free_ex_data(STACK *meth, char *obj, CRYPTO_EX_DATA *ad) {
     CRYPTO_EX_DATA_FUNCS *m;

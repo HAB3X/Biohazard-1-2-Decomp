@@ -1,3 +1,7 @@
+/* Declarations for CRI's sound and movie library (ADX sound, Sofdec movies): the names, record layouts and function
+   lists that the code in libraries/cri shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* The MWSFD player handle (MWPLY): one 696-byte entry of the player table in the MWSFD work area. */
 #ifndef DW4_CRI_MWPLY_H
 #define DW4_CRI_MWPLY_H

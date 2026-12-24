@@ -70,6 +70,9 @@
 #define func_00BC0A38 R_malloc
 #include "http/hmac_state.h"
 
+/* Makes an empty keyed-fingerprint record with its three working parts. Out: the record, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB5638.c func_00BB5638
 HmacContext *HMAC_new(void) {
     HmacContext *ctx = R_malloc(sizeof(*ctx));

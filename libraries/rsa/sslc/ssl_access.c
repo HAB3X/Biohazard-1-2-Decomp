@@ -54,70 +54,115 @@ typedef struct {
 
 extern char D_00719950[];
 
-/* SSL-C's globals
+/* Gives the number of SSL 2 cipher choices the library knows: 8.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int ssl2_num_ciphers(void) {
     return 8;
 }
 
+/* Gives a connection's certificate-checking mode (whether the other side must show a certificate).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int SSL_get_verify_mode(SSL *s) {
     return s->verify_mode;
 }
 
+/* Gives how long a chain of certificates a connection accepts.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int SSL_get_verify_depth(SSL *s) {
     return s->verify_depth;
 }
 
+/* Sets a connection's certificate-checking mode and the program's function that may overrule each step of the check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void SSL_set_verify(SSL *s, int mode, int (*cb)()) {
     s->verify_mode = mode;
     s->verify_cb = cb;
 }
 
+/* Sets how long a chain of certificates a connection accepts.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void SSL_set_verify_depth(SSL *s, int depth) {
     s->verify_depth = depth;
 }
 
+/* Gives the settings record a connection was made from.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 SSL_CTX *SSL_get_SSL_CTX(SSL *s) {
     return s->ctx;
 }
 
+/* Sets the function a connection tells about each step of its opening exchange.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void SSL_set_info_cb(SSL *s, void (*cb)()) {
     s->info_cb = cb;
 }
 
+/* Sets the function a connection tells about each alert, and the value handed to it.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void SSL_set_alert_info_cb(SSL *s, void (*cb)(), char *arg) {
     s->alert_info_cb = cb;
     s->alert_info_arg = arg;
 }
 
+/* Sets the stored result of a connection's certificate check.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void SSL_set_verify_result(SSL *s, long r) {
     s->verify_result = r;
 }
 
+/* Gives the result of a connection's certificate check: 0 when the chain held, otherwise the reason it failed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 long SSL_get_verify_result(SSL *s) {
     return s->verify_result;
 }
 
+/* Loading the texts of the library's error messages: this build leaves them out, so it does nothing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void SSL_load_error_strings(void) {
 }
 
+/* Gives a connection's session.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *SSL_get_session(SSL *s) {
     return s->session;
 }
 
+/* Gives where a session keeps its master secret.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 unsigned char *SSL_SESSION_get_master_key(SSL_SESSION *s) {
     return s->master_key;
 }
 
+/* Gives the length of a session's identity number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 int SSL_SESSION_get_session_id_length(SSL_SESSION *s) {
     return s->session_id_length;
 }
 
+/* Gives the secure-connection layer's block of shared settings.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *get_sslc_global(void) {
     return D_00719950;
 }
 
+/* A do-nothing function for places that need one: gives back the value it is given.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 void *null_cb(void *x) {
     return x;
 }

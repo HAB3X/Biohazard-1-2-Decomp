@@ -7,6 +7,9 @@
 
 #include "http/rcom_digest.h"
 
+/* Feeds more data into a fingerprint sum.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB1F50.c func_00BB1F50
 void EVP_DigestUpdate(RcomEvpDigest *context, const void *data, u32 size) {
     context->method->update(context->state, data, (u64)size);

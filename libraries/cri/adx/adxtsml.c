@@ -10,7 +10,7 @@
 
 extern char D_0021C018[];
 
-/* Starts playing the files in a player's queue one after another with no gap between them. A missing player is
+/* Starts playing the files in a sound player's queue one after another with no gap between them. A missing player is
    reported as an error.
    Games: Both games.
    Versions: Japanese. */

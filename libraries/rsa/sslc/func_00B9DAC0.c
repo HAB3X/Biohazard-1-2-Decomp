@@ -10,6 +10,9 @@
 
 typedef unsigned int size_t;
 
+/* Copies a record by packing it and unpacking the bytes again. Out: the copy, or nothing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9DAC0.c func_00B9DAC0
 char *ASN1_dup(int (*i2d)(), char *(*d2i)(), char *x) {
     unsigned char *b;

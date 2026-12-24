@@ -10,6 +10,9 @@
 
 s32 X509_PUBKEY_get(s32);
 
+/* Gives the public key inside a certificate. Out: the key record, or 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDCE40.c func_00BDCE40
 s32 X509_get_pubkey(void *cert) {
     void *info;

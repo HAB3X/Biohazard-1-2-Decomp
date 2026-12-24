@@ -10,6 +10,10 @@
 #define func_00BB3E00 EVP_EncryptInit
 #include "http/cipher_adapter.h"
 
+/* Starts scrambling on a working record with a key and starting value. Out: 0; 10023 for a key of the wrong length;
+   10001 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAD690.c func_00BAD690
 s32 crypto_sslc_encrypt_init(RcomCipher *context, const CipherBytes *key, const CipherBytes *iv) {
     const u8 *bytes = key ? key->bytes : 0;

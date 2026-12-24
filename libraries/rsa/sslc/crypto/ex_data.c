@@ -68,7 +68,7 @@
 #include "ssl/crypto/lhash/lhash_2.h"
 #include "ssl/crypto/cryptlib.h"
 
-/* SSL-C: frees a CRYPTO_EX_DATA_FUNCS.
+/* Frees a record of the functions that look after an extra-data slot.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/ex_data.c CRYPTO_EX_DATA_FUNCS_free

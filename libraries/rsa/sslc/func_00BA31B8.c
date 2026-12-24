@@ -9,6 +9,9 @@
 
 extern int BIO_free(BIO *a);
 
+/* Frees a whole chain of channels, stopping at one that still has other users.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA31B8.c func_00BA31B8
 void BIO_free_all(BIO *bio) {
     BIO *b;

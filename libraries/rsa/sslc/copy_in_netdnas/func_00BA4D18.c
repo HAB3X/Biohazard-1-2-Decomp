@@ -67,6 +67,9 @@
 #include "http/bignum.h"
 
 /* likely: BN_mask_bits (high; same instructions as nethttp's BN_mask_bits; name held: already a symbol of the game) */
+/* Cuts a big number down to its lowest `bits` bits. Out: 1; 0 when it is already shorter.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA4D18.c func_00BA4D18
 int func_006D56B0(BIGNUM *number, int bits) {
     int word = bits / BN_BITS2;

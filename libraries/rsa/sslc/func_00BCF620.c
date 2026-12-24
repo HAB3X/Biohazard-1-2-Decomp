@@ -22,6 +22,9 @@ extern CERT *ssl_cert_new(void);
 
 extern int ssl_set_cert(CERT *c, X509 *cert);
 
+/* Gives a settings record the certificate its connections show. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCF620.c func_00BCF620
 int SSL_CTX_use_certificate(SSL_CTX *ctx, X509 *cert) {
     CERT *c;

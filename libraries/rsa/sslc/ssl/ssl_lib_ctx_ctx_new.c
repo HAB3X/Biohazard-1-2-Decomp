@@ -75,6 +75,12 @@ extern struct SslCtxGlobal {
 
 struct SslCtxGlobal *get_sslc_global(void);
 
+/* Makes a secure-connection settings record for a given version table: default options and limits, an empty store of
+   saved sessions, an empty store of trusted certificates, the default cipher list and the three fingerprint methods
+   the protocols need. The game makes one before it opens connections. Out: the record, or nothing with an error
+   noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_ctx.c SSL_CTX_new
 #line 78
 

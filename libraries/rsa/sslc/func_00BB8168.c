@@ -22,6 +22,10 @@ typedef struct added_obj_st {
 
 extern LHASH *added;
 
+/* Finds a method-name record by its number: in the built-in table first, then among the added names. Out: the
+   record, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB8168.c func_00BB8168
 ASN1_OBJECT *OBJ_nid2obj(int n) {
     ADDED_OBJ ad;

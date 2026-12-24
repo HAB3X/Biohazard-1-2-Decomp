@@ -12,6 +12,9 @@
 #include "http/types_5.h"
 #include "http/key_object.h"
 
+/* Makes an empty working record for public-key sums. Out: the record, or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBDD20.c func_00BBDD20
 KeyObject *PK_CTX_new(void) {
     KeyObject *key = R_malloc(sizeof(KeyObject));

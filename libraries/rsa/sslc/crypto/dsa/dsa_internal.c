@@ -13,9 +13,11 @@
 // src: OPENBN ref/sslc-2.1.0/crypto/dsa/dsa_internal.c DSA_new_internal
 #line 15
 
-/* @bug: the allocation is not checked.
+/* Makes an empty DSA key record. (DSA is a method for signing.)
+   @bug: the allocation is not checked.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
+// src: OPENBN ref/sslc-2.1.0/crypto/dsa/dsa_internal.c DSA_new_internal
 DSA *DSA_new_internal(void) {
     DSA *ret;
 

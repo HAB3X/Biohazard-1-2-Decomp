@@ -69,6 +69,9 @@
 #include "ssl/crypto/bio/bio.h"
 #include "ssl/crypto/stack/stack_2.h"
 
+/* Sends a command to a data channel with two whole numbers as its values.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bio_lib_int_ctrl.c BIO_int_ctrl
 long BIO_int_ctrl(b, cmd, larg, iarg)
 BIO *b;

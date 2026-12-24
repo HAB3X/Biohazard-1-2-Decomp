@@ -74,6 +74,10 @@ extern ASN1_OBJECT *ASN1_OBJECT_new(void);
 
 extern void ASN1_OBJECT_free(ASN1_OBJECT *object);
 
+/* Reads a packed method name into a name record, making the record if none is given, and moves the read position
+   past it. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9E720.c func_00B9E720
 ASN1_OBJECT *d2i_ASN1_OBJECT(ASN1_OBJECT **out, unsigned char **input, long length) {
     ASN1_OBJECT *ret = 0;

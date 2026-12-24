@@ -1,3 +1,7 @@
+/* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
+   libraries/sony shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* libcdvd's EE side (MAIN 0x18DB90-0x18FB50): Sony's SDK -- the types, calls and the demo's globals
  * (data.txt) its objects share. The callback numbers, semaphore ids, the busy flag and the callback
  * thread's cleared word are volatile (the target never reorders them nor puts them in delay slots). */

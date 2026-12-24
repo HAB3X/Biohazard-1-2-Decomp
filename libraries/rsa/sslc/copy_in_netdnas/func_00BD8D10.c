@@ -57,7 +57,10 @@ extern char D_007793C8[];                                                    /* 
 
 /* Commands 0x14 and 0x2B of func_006FDF00 are SSLeay's session count and cache size limit. */
 /* @bug: if the cache were over its limit with no oldest session, nothing would change and the loop would not end. */
-/* likely: SSL_CTX_add_session (high; ssl_sess.c lines 0x119 and 0x11B as in ref/sslc-2.1.0: reference, insert, evict
+/* Adds a session to the settings record's store of saved sessions, so a later connection can pick it up. An older
+   session with the same identity is replaced, and the oldest are dropped when the store is over its limit. Out: 1
+   when added.
+   likely: SSL_CTX_add_session (high; ssl_sess.c lines 0x119 and 0x11B as in ref/sslc-2.1.0: reference, insert, evict
    while over the limit)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

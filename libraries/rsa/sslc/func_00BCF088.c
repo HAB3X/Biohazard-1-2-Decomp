@@ -34,6 +34,10 @@ extern struct ssl_st {
     unsigned char reserved_18[216];
 };
 
+/* Puts a holding channel before a connection's write channel, so the small messages of the opening exchange go out
+   together. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCF088.c func_00BCF088
 int ssl_init_wbio_buffer(SSL *s, int push) {
     BIO *bbio;

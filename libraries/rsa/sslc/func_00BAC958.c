@@ -13,6 +13,11 @@
 
 extern RcomApiFunction D_007204B8[];
 
+/* Makes an empty working record for checking one chain of certificates. The secure-connection layer does all its
+   certificate work through a table of installed functions, so the certificate code can be swapped; this one calls
+   the table's entry for the job. Out: the entry's answer, or 0 when none is installed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAC958.c func_00BAC958
 X509_STORE_CTX *SSLCERT_STORE_CTX_new(void) {
     typedef X509_STORE_CTX *(*Operation)(void);

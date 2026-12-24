@@ -37,7 +37,8 @@ extern char D_0071D260[];
 #undef __FILE__
 #define __FILE__ D_0071D260
 /* EVPerr(EVP_F_D2I_PKEY,EVP_R_UNSUPPORTED_CIPHER); */
-/* EVPerr(EVP_F_D2I_PKEY,EVP_R_IV_TOO_LARGE);
+/* Counts one more user of a key record, with the library's lock held.
+   EVPerr(EVP_F_D2I_PKEY,EVP_R_IV_TOO_LARGE);
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/p_lib.c EVP_PKEY_reference_inc
@@ -47,6 +48,9 @@ void EVP_PKEY_reference_inc(pkey) EVP_PKEY *pkey;
     CRYPTO_add(&pkey->references, 1, CRYPTO_LOCK_EVP_PKEY);
 }
 
+/* Gives the basic kind of key a key record holds (RSA, DSA or Diffie-Hellman).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/p_lib.c EVP_PKEY_key_type
 int EVP_PKEY_key_type(pkey)
 EVP_PKEY *pkey;
@@ -54,6 +58,9 @@ EVP_PKEY *pkey;
     return (EVP_PKEY_type(pkey->type));
 }
 
+/* Gives how many primes an RSA key is built from; 0 for other keys.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/p_lib.c EVP_PKEY_get_num_primes
 int EVP_PKEY_get_num_primes(pkey)
 EVP_PKEY *pkey;
@@ -67,6 +74,9 @@ EVP_PKEY *pkey;
     return (num);
 }
 
+/* Gives the kind a key record was stored under.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/p_lib.c EVP_PKEY_save_type
 int EVP_PKEY_save_type(pkey)
 EVP_PKEY *pkey;

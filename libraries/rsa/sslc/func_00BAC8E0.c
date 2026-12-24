@@ -10,6 +10,11 @@
 
 extern RcomApiFunction D_007204B4[];
 
+/* Sets the function a store calls at each step of checking a chain. The secure-connection layer does all its
+   certificate work through a table of installed functions, so the certificate code can be swapped; this one calls
+   the table's entry for the job. Out: the entry's answer, or 0 when none is installed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAC8E0.c func_00BAC8E0
 s32 SSLCERT_STORE_set_verify_cb(void *context, s32 value) {
     typedef s32 (*SetValue)(void *, s32);

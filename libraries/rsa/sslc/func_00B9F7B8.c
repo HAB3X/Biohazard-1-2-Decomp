@@ -18,6 +18,10 @@ typedef struct X509_name_entry_st {
     unsigned char reserved_000c[4];
 } X509_NAME_ENTRY;
 
+/* Packs one part of a certificate name (which part, and its text). With no output given it only works out the
+   length. Out: the length.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9F7B8.c func_00B9F7B8
 int i2d_X509_NAME_ENTRY(X509_NAME_ENTRY *a, unsigned char **pp) {
     int r = 0;

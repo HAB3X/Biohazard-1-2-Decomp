@@ -24,6 +24,10 @@ typedef struct X509_name_st {
 
 extern int i2d_X509_NAME_entries(X509_NAME *a);
 
+/* Packs a certificate name, using the packed copy kept with it when the name has not changed. With no output given
+   it only works out the length. Out: the length.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9FA40.c func_00B9FA40
 int i2d_X509_NAME(X509_NAME *a, unsigned char **pp) {
     int ret;

@@ -11,6 +11,9 @@ typedef unsigned int size_t;
 
 extern void *memcpy(void *, const void *, size_t);
 
+/* Packs a method name. With no output given it only works out the length. Out: the length.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9E008.c func_00B9E008
 int i2d_ASN1_OBJECT(ASN1_OBJECT *a, unsigned char **pp) {
     unsigned char *p;

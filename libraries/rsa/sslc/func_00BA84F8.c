@@ -19,6 +19,9 @@ M2C_UNK BN_MONT_CTX_free(s32);
 
 M2C_UNK R_free(void *);
 
+/* Frees the working memory of the one-digit form of the Montgomery speed-up. Out: 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA84F8.c func_00BA84F8
 s32 bn_mont_ctx_free_word(BnMontWord *ctx) {
     void *buffer14;

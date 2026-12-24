@@ -12,6 +12,11 @@
 
 char *R_malloc(unsigned int num);
 
+/* Sets a data-channel record up for a given kind of channel: clears it, counts one user, and calls the kind's "make"
+   function. Out: 1, or 0 on failure. (A "BIO" is the library's general data channel: a file, a network line or
+   memory, all used the same way.)
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bio_lib.c BIO_set
 int BIO_set(BIO *bio, BIO_METHOD *method) {
     STACK *ex_meth = get_common_global()->bio_ex_meth;

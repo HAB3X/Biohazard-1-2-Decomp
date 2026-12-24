@@ -18,6 +18,9 @@ M2C_UNK EVP_MD_CTX_free(s32);
 
 M2C_UNK R_free(s32 *);
 
+/* Frees a connection's SSL 3 state: its read and write areas, temporary keys, fingerprints and the state record.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCC268.c func_00BCC268
 void ssl3_free(SSL *ssl) {
     s32 *bufferC8;

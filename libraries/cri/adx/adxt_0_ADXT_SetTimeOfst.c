@@ -8,7 +8,7 @@
 #define ADXT_SetLnkSw set_ADXT_seamless_next_header_scan_flag
 #include "cri/cri_adxt.h"
 
-/* Sets a number that is added to a player's reported playing time.
+/* Sets a number that is added to a sound player's reported playing time.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetTimeOfst
@@ -16,7 +16,7 @@ void ADXT_SetTimeOfst(AdxtObj *adxt, int ofst) {
     adxt->time_ofst = ofst;
 }
 
-/* Sets a player's "play files end to end without a gap" switch.
+/* Sets a sound player's "play files end to end without a gap" switch.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetLnkSw

@@ -18,6 +18,10 @@ extern void ASN1_put_object(unsigned char **pp, int constructed, int length, int
 
 extern int ASN1_object_size(int constructed, int length, int tag);
 
+/* Packs a certificate extra: its name, the "must be understood" mark when set, and its contents. With no output
+   given it only works out the length. Out: the length.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE1D18.c func_00BE1D18
 int i2d_X509_EXTENSION(X509_EXTENSION *a, unsigned char **pp) {
     int k = 0;

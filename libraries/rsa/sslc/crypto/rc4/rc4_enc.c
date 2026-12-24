@@ -65,6 +65,9 @@
 #include "ssl/crypto/rc4/rc4.h"
 #include "ssl/crypto/rc4/rc4_locl.h"
 
+/* Scrambles or unscrambles data with RC4: each byte is mixed with the next byte of a stream made from the key.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rc4/rc4_enc.c RC4
 void RC4(key, len, indata, outdata) RC4_KEY *key;
 unsigned long len;

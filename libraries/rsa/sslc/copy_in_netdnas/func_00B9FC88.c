@@ -37,7 +37,9 @@ extern int func_006DAAA8(BUF_MEM *buffer, int length);             /* BUF_MEM_gr
 extern void *memcpy(void *to, const void *from, size_t length);
 
 /* The error report is ASN.1 library 0xD, function 0xA7; c.line records the failing step, as SSLeay's macros do. */
-/* likely: d2i_X509_NAME (high; SSLeay's x_name.c function: same ASN.1 steps, SET numbering and line numbers)
+/* Reads a packed name (as in a certificate: country, organisation, common name and so on) into a name record, part
+   by part. Out: the record, or nothing with an error noted.
+   likely: d2i_X509_NAME (high; SSLeay's x_name.c function: same ASN.1 steps, SET numbering and line numbers)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9FC88.c func_00B9FC88

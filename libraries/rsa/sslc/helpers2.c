@@ -8,7 +8,8 @@
 
 void iSignalSema(int sema);
 
-/* The alarm that ends a connection attempt that takes too long.
+/* The alarm that ends a web connection attempt that takes too long: marks the connection as timed out and wakes the
+   waiting job.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int calarm_handler(int id, unsigned short time, int a, struct sceHTTPClient *conn) {

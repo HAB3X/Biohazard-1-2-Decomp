@@ -7,7 +7,7 @@
 
 #include "http/types_5.h"
 
-/* Returns the cipher of an encryption context.
+/* Gives the scrambling method a working record uses.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BB4628.c func_00BB4628

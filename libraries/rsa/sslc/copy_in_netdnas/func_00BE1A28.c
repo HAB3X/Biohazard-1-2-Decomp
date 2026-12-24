@@ -23,7 +23,9 @@ extern X509_ALGOR *func_0070F0D0(void);                     /* likely X509_ALGOR
 extern int D_00710B90(X509_REVOKED **a, X509_REVOKED **b);  /* orders revoked entries */
 
 /* @bug: when a later allocation fails, the object and the members made so far are not freed. */
-/* likely: X509_CRL_INFO_new (high; SSLeay's x_crl.c function; the error is ASN.1 library 0xD, function 0xCD)
+/* Makes an empty record for the main body of a list of withdrawn certificates. Out: the record, or nothing when
+   memory runs out.
+   likely: X509_CRL_INFO_new (high; SSLeay's x_crl.c function; the error is ASN.1 library 0xD, function 0xCD)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE1A28.c func_00BE1A28

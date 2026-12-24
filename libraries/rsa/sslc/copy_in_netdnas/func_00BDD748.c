@@ -65,7 +65,8 @@
 
 extern char *func_006E6368(LHASH *table, char *key); /* lh_retrieve */
 
-/* likely: X509_OBJECT_retrieve_by_subject (high; same instructions as nethttp's X509_OBJECT_retrieve_by_subject;
+/* Finds an entry in a certificate store's table by its kind and its owner's name. Out: the entry, or nothing.
+   likely: X509_OBJECT_retrieve_by_subject (high; same instructions as nethttp's X509_OBJECT_retrieve_by_subject;
    name held: already a symbol of the game)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

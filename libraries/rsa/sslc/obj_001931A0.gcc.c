@@ -12,21 +12,33 @@ typedef struct {
     /* 0x08 */ char *cb_arg;
 } BIO;
 
+/* Sets the watcher function a data channel tells about each read, write and command.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/misc/obj_001931A0.gcc.c func_001931A0
 void BIO_set_cb(BIO *bio, long (*cb)()) {
     bio->callback = cb;
 }
 
+/* Gives a data channel's watcher function.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/misc/obj_001931A0.gcc.c func_001931A8
 void *BIO_get_cb(BIO *bio) {
     return bio->callback;
 }
 
+/* Sets the value handed to a data channel's watcher function.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/misc/obj_001931A0.gcc.c func_001931B0
 void BIO_set_cb_arg(BIO *bio, char *arg) {
     bio->cb_arg = arg;
 }
 
+/* Gives the value handed to a data channel's watcher function.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/misc/obj_001931A0.gcc.c func_001931B8
 char *BIO_get_cb_arg(BIO *bio) {
     return bio->cb_arg;

@@ -86,8 +86,8 @@ typedef ADX_BASIC *ADXB;
 Sint32 ADX_DecodeInfoSpsd(Sint8 *ibuf, Sint32 ibuflen, Sint16 *dlen, Sint8 *code, Sint8 *bps, Sint8 *blksize,
                           Sint8 *nch, Sint32 *sfreq, Sint32 *total_nsmpl, Sint32 *nsmpl_blk, Sint16 *cdc);
 
-/* Reads the header of a sound in the SPSD format (an older console's) and sets the unpacker up for it, with no loop.
-   In: `adxb`, the unpacker; `ibuf`, `ibuflen`, the data. Out: the header's length, or 0 when it cannot be read.
+/* Reads the header of a sound in the SPSD format and sets the unpacker up for it, with no loop.
+   In: `adxb`, the unpacker; the data and its length. Out: the header's length, or 0 when it cannot be read.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME kZjx1.c ADXB_DecodeHeaderSpsd

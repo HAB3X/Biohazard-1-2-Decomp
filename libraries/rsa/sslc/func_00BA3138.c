@@ -9,6 +9,9 @@
 
 extern long BIO_ctrl(BIO *b, int cmd, long larg, char *parg);
 
+/* Takes a channel out of its chain, joining its neighbours. Out: the channel that came after it.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA3138.c func_00BA3138
 BIO *BIO_pop(BIO *b) {
     BIO *ret;

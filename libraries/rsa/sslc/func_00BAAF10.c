@@ -19,6 +19,10 @@ extern char *X509_get_default_cert_file_env(void);
 
 extern int X509_load_cert_file(X509_LOOKUP *ctx, char *file, int type);
 
+/* The file look-up's control function: loads trusted certificates from a named file, or from the standard file when
+   asked for the default. Out: 1 when something was loaded, 0 when not.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAAF10.c func_00BAAF10
 int by_file_ctrl(X509_LOOKUP *ctx, int cmd, char *argp, long argl, char **ret) {
     int ok = 0;

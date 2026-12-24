@@ -1,3 +1,6 @@
+/* Declarations that come with the compiler: number limits and the like.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games (no C file includes it by name; kept for reference). Versions: Japanese. */
 #if (!defined(_STDDEF_H) && !defined(_STDDEF_H_) && !defined(_ANSI_STDDEF_H) \
      && !defined(__STDDEF_H__)) \
     || defined(__need_wchar_t) || defined(__need_size_t) \

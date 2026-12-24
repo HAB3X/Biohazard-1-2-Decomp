@@ -56,7 +56,9 @@ extern int asn1_Finish(ASN1_CTX *c);
 
 extern int asn1_GetSequence(ASN1_CTX *c, long *length);
 
-/* @bug: in the sequence form the public key is decoded into ret->p's number, not ret->pub_key's; decoding into a key
+/* Reads a packed DSA public key into a DSA record: either the public number alone or, in the longer form, with the
+   three shared numbers. Out: the record, or nothing with an error noted.
+   @bug: in the sequence form the public key is decoded into ret->p's number, not ret->pub_key's; decoding into a key
    that already has p leaves both members pointing at one number holding p.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

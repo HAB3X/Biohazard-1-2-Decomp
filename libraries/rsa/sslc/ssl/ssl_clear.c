@@ -10,6 +10,9 @@
 #include "ssl/crypto/lhash/lhash_2.h"
 #include "ssl/ssl/ssl_locl_2.h"
 
+/* Resets a secure connection so it can be used for a new connection. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_clear.c SSL_clear
 int SSL_clear(s)
 SSL *s;

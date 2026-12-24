@@ -38,6 +38,10 @@ extern struct ssl_ctx_st {
 
 extern int SSL_CTX_use_PrivateKey(SSL_CTX *ctx, EVP_PKEY *pkey);
 
+/* Loads a settings record's private key from a file, text-armoured or plain packed. Out: 1, or 0 with an error
+   noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCFA50.c func_00BCFA50
 int SSL_CTX_use_PrivateKey_file(SSL_CTX *ctx, const char *file, int type) {
     int j;

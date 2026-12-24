@@ -13,6 +13,9 @@
 
 extern void *memset(void *, int, unsigned int);
 
+/* Wipes and frees the block of key material a connection made its keys from.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCB8C8.c func_00BCB8C8
 void ssl3_cleanup_key_block(SSL *ssl) {
     if (ssl->s3->keyBlock) {

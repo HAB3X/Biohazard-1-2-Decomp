@@ -14,8 +14,7 @@
 #include "ssl/crypto/cryptlib.h"
 #include "ssl/crypto/asn1/asn1_2.h"
 
-/* ASN1err(ASN1_F_D2I_ASN1_BOOLEAN,ASN1_R_EXPECTING_A_BOOLEAN);
- * ASN1err(ASN1_F_D2I_ASN1_BOOLEAN,ASN1_R_BOOLEAN_IS_WRONG_LENGTH);
+/* Packs a yes/no value as a packed item (one byte: 0 for no, 255 for yes). Out: the length.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/a_bool.c i2d_ASN1_BOOLEAN

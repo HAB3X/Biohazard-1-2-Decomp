@@ -65,7 +65,8 @@
 #include <stdio.h>
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
-/* SSL-C: there is no separate EVP_MD_CTX: the read or write hash is the digest context.
+/* SSL 2: works out the check fingerprint of one record: the secret key, the record's data and filling, and the
+   record's running number. A record whose fingerprint does not fit was tampered with.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_mac.c ssl2_mac

@@ -10,6 +10,9 @@
 
 extern char *CRYPTO_get_ex_data(CRYPTO_EX_DATA *ad, int idx);
 
+/* Starts a record's extra-data values, calling each slot's own starting function.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB5098.c func_00BB5098
 void CRYPTO_new_ex_data(STACK *meth, char *obj, CRYPTO_EX_DATA *ad) {
     CRYPTO_EX_DATA_FUNCS *m;

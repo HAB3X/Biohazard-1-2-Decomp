@@ -9,6 +9,9 @@
 
 extern ASN1_OBJECT *OBJ_dup(ASN1_OBJECT *o);
 
+/* Makes a method-name record from a number, packed bytes, a short name and a long name.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9E9E0.c func_00B9E9E0
 ASN1_OBJECT *ASN1_OBJECT_create(int nid, unsigned char *data, int len, char *sn, char *ln) {
     ASN1_OBJECT o;

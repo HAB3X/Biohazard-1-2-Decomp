@@ -16,6 +16,9 @@ extern char D_0071E120[];
 
 extern char D_0071E128[];
 
+/* Gives the name of the version a connection speaks: "TLSv1", "SSLv3", "SSLv2" or "unknown".
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCEF98.c func_00BCEF98
 char *SSL_get_version(SSL *s) {
     if (s->version == 0x0301) {

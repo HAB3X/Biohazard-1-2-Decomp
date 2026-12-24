@@ -83,11 +83,18 @@ int buffer_new();
 
 extern BIO_METHOD methods_buffer;
 
+/* Gives the function table of the holding channel: a channel that sits before another and gathers reads and writes
+   into bigger pieces.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bf_buff.c BIO_f_buffer
 BIO_METHOD *BIO_f_buffer() {
     return (&methods_buffer);
 }
 
+/* Sets a new holding channel up with its two 4,096-byte holding areas. Out: 1, or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bf_buff.c buffer_new
 int buffer_new(bi)
 BIO *bi;

@@ -10,7 +10,8 @@
 
 extern char E02080831_ADXT_IsReadyPlayStart_parameter_error[];
 
-/* Says whether a player that was told to wait before starting is now ready to start. Used to start sound and picture
+/* Says whether a sound player that was told to wait before starting is now ready to start. Used to start sound and
+   picture
    at the same instant. -1 with an error report when no player is given.
    Games: File 2 only.
    Versions: Japanese. */

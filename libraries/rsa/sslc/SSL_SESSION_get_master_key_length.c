@@ -21,26 +21,41 @@ typedef struct {
     /* 0x94 */ void *peer;
 } SSL_SESSION;
 
+/* Gives the length of a session's master secret, the shared secret both sides worked out when they connected.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DW4 src/cri/adxb.c ADXB_GetBlkSmpl
 int SSL_SESSION_get_master_key_length(const SSL_SESSION *s) {
     return s->master_key_length;
 }
 
+/* Gives the size of the blocks a fingerprint method works in, in bytes.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DW4 src/cri/adxb.c ADXB_GetLpEndOfst
 int EVP_MD_block_size(const EVP_MD *md) {
     return md->block_size;
 }
 
+/* Gives the kind of key a fingerprint method is signed with.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DW4 src/cri/adxb.c ADXB_GetStat
 int EVP_MD_pkey_type(const EVP_MD *md) {
     return md->pkey_type;
 }
 
+/* Gives the certificate the other side showed in a session.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DW4 src/cri/adxb.c ADXB_GetDecDtLen
 void *SSL_SESSION_get_peer_certificate(const SSL_SESSION *s) {
     return s->peer;
 }
 
+/* Gives the length of the fingerprint a method makes, in bytes (16 for MD5, 20 for SHA-1).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DW4 src/cri/adxb.c ADXB_GetAdxpd
 int EVP_MD_size(const EVP_MD *md) {
     return md->md_size;

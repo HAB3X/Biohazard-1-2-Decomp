@@ -10,6 +10,9 @@
 
 extern const unsigned char odd_parity[256];
 
+/* Checks that every byte of a DES key has an odd number of 1 bits. Out: 1 when so.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD4ED8.c func_00BD4ED8
 int des_check_parity(des_cblock *key) {
     int i;

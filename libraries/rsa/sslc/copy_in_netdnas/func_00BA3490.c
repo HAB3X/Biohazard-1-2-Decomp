@@ -68,6 +68,9 @@
 #include "http/bignum.h"
 
 /* likely: BN_usub (high; same instructions as nethttp's BN_usub; name held: already a symbol of the game) */
+/* Subtracts one big number from another, ignoring signs; the first must not be the smaller. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA3490.c func_00BA3490
 int func_006D3E28(BIGNUM *result, const BIGNUM *a, const BIGNUM *b) {
     int max, min, i, borrow;

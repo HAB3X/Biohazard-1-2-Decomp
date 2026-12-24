@@ -236,7 +236,7 @@ void ADXSJD_SetDecPos(AdxSjdObj *sjd, int value) {
     sjd->decpos = value;
 }
 
-/* Gives the decoding position set earlier on a sound decoder.
+/* Gives a sound decoder's current position in the sound. It can be set, and it moves on as sound is unpacked.
    Games: Both games; File 2 also has its own copy in adx_bsc_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetDecPos
@@ -253,6 +253,7 @@ void ADXSJD_SetDefExtString(const char *text) {
 }
 
 /* Sets one decoder's key text for scrambled sound.
+   The source tag below names a different function: the donor's function whose code is the same as this one's.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_ResetDefFmt
@@ -270,7 +271,7 @@ void ADXSJD_EntryFltFunc(AdxSjdObj *sjd, void (*func)(void *context, int ch, cha
     sjd->dfltobj = context;
 }
 
-/* Registers the function a decoder calls when it reaches a set point in the sound. The player uses it to loop.
+/* Registers the function a decoder calls when it reaches a set point in the sound. The sound player uses it to loop.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_EntryTrapFunc

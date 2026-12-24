@@ -14,6 +14,9 @@ extern SSL_CIPHER *ssl3_get_cipher_by_char(unsigned char *p);
 
 extern int ssl3_num_ciphers(void);
 
+/* Finds a cipher choice from its 3-byte code on the line, looking in SSL 3's list and then SSL 2's.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC7E78.c func_00BC7E78
 SSL_CIPHER *ssl23_get_cipher_by_char(unsigned char *p) {
     SSL_CIPHER c;

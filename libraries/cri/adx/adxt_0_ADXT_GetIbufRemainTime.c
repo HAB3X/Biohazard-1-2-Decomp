@@ -9,7 +9,7 @@
 
 extern char E02080835_ADXT_GetIbufRemainTime_parameter_error[];
 
-/* Says how many seconds of sound are waiting, still packed, in a player's input area. A game can use it to see
+/* Says how many seconds of sound are waiting, still packed, in a sound player's input area. A game can use it to see
    whether the disc is keeping up. -1 with an error report when no player is given.
    Games: Both games.
    Versions: Japanese. */

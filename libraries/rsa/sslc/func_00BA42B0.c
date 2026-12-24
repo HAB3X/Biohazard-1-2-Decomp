@@ -11,6 +11,9 @@
 
 extern void *memset(void *, int, size_t);
 
+/* Wipes a big number's digits to zero, then frees it. Used for secrets.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA42B0.c func_00BA42B0
 void BN_clear_free(BIGNUM *a) {
     int i;

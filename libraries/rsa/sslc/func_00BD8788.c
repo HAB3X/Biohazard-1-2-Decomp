@@ -15,6 +15,9 @@ extern int D_00719948;
 
 extern STACK *D_0071994C;
 
+/* Reserves a new extra-data slot on session records. Out: the slot's number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD8788.c func_00BD8788
 int SSL_SESSION_get_ex_new_index(long argl, char *argp, int (*new_func)(), int (*dup_func)(), void (*free_func)()) {
     D_00719948++;

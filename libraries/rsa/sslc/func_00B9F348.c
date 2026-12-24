@@ -5,6 +5,9 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
+/* Works out how many bytes a packed item takes in all: head, length field and contents.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9F348.c func_00B9F348
 int ASN1_object_size(int constructed, int length, int tag) {
     int ret;

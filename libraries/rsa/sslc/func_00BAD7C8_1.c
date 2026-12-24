@@ -9,6 +9,9 @@
 
 extern void *memcpy(void *dst, const void *src, u32 size);
 
+/* The "no scrambling" method, other direction: copies the data across. Out: 0, or an error number.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAD7C8.c func_00BAD7C8
 s32 crypto_sslc_null_cipher_decrypt(void *context, const void *input, u32 size, void *out, u32 *outSize) {
     s32 result;

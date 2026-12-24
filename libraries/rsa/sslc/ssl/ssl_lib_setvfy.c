@@ -81,6 +81,9 @@ int (*cb)();
     }
 }
 
+/* Sets how long a chain of certificates a settings record accepts.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_setvfy.c SSL_CTX_set_verify_depth
 void SSL_CTX_set_verify_depth(ctx, depth) SSL_CTX *ctx;
 int depth;

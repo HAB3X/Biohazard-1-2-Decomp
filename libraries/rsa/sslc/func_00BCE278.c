@@ -31,6 +31,10 @@ typedef struct ssl_st {
     unsigned char reserved_0c[188];
 } SSL;
 
+/* Turns the cipher codes received on the line into a list of the cipher choices they stand for, skipping unknown
+   codes. Out: the list, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCE278.c func_00BCE278
 STACK *ssl_bytes_to_cipher_list(SSL *s, unsigned char *p, int num, STACK **skp) {
     SSL_CIPHER *c;

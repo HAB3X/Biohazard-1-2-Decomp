@@ -67,6 +67,10 @@
 #include "nethttp/sslc/mem.h"
 #include "http/certificate_store.h"
 
+/* Makes a certificate look-up record for a given way of looking up (file or folder). Out: the record, or nothing
+   with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDD190.c func_00BDD190
 X509_LOOKUP *X509_LOOKUP_new(X509_LOOKUP_METHOD *method) {
     X509_LOOKUP *lookup = R_malloc(sizeof(*lookup));

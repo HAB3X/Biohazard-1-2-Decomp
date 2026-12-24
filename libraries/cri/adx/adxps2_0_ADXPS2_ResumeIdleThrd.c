@@ -15,7 +15,7 @@ void adxm_WakeupThread(int threadId);
 int adxm_ResumeThread(int threadId);
 int adxm_IsSetupThrdEx(void);
 
-/* Lets the library's idle job carry on after the screen-refresh job put it to sleep, and the game's idle job too
+/* Lets the library's idle job carry on after the screen-refresh job put it on hold, and the game's idle job too
    when there is one.
    Games: Both games.
    Versions: Japanese. */

@@ -28,7 +28,9 @@ extern int func_006E7EA0();                        /* likely init_added */
 extern ASN1_OBJECT *func_006E89B8(ASN1_OBJECT *o); /* likely OBJ_dup */
 
 /* @bug: when func_006E89B8 fails, the error path frees the four entries of ao before any has been set. */
-/* likely: OBJ_add_object (high; SSLeay's obj_dat.c function, including that error path)
+/* Adds a new method name to the library's table of names, so it can be found by number, by short name, by long name
+   and by its packed form. Out: the name's number, or 0 on failure.
+   likely: OBJ_add_object (high; SSLeay's obj_dat.c function, including that error path)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB7FF0.c func_00BB7FF0

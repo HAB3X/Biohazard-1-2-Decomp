@@ -1,3 +1,7 @@
+/* Declarations for RSA's secure-connection library (SSL-C, which grew out of SSLeay): the names, record layouts and
+   function lists that the code in libraries/rsa shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games (no C file includes it by name; kept for reference). Versions: Japanese. */
 /* crypto/md5/md5_locl.h */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.

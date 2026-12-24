@@ -86,6 +86,10 @@ extern char *R_malloc(int bytes);
 
 extern char D_0071C1C8[];
 
+/* Gives the running job's error list, making and filing one on first use. When memory runs out it gives a shared
+   spare list.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB37E8.c func_00BB37E8
 ERR_STATE *ERR_get_state(void) {
     ErrorTables *tables = get_common_global();

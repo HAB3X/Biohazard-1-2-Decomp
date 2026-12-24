@@ -22,6 +22,9 @@ typedef struct X509_name_st {
     unsigned char reserved_0008[16];
 } X509_NAME;
 
+/* Gives the part of a certificate name at a given place. Out: the part, or nothing for a bad place.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDF8E0.c func_00BDF8E0
 X509_NAME_ENTRY *X509_NAME_get_entry(X509_NAME *name, int loc) {
     if (((name == ((void *)0)) || (name->entries->num <= loc)) || (loc < 0)) {

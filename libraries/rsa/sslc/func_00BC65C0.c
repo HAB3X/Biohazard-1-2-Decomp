@@ -24,6 +24,9 @@ extern s32 rsa_verify_ASN1_OCTET_STRING_cb(s32, const u8 *, u32, const u8 *, u32
 
 extern void RSA_set_ASN1_OCTET_verify_cb(PalVerifyMethod);
 
+/* Installs the RSA signing and checking functions, so secure connections can use RSA. Out: 1.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC65C0.c func_00BC65C0
 s32 SSL_enable_RSA(void) {
     RSA_set_sign_cb(rsa_sign_cb);

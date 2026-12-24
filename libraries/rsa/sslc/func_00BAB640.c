@@ -29,6 +29,10 @@ typedef struct {
     /* 0x10 */ s32 data;
 } EntryInfo;
 
+/* Gives the two halves of one part of a certificate name: which part it is, and its text. Out: 1, or 0 when the part
+   is missing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAB640.c func_00BAB640
 s32 sslcert_name_entry_get_info(void *entry, void *objectInfo, void *valueInfo) {
     s32 found;

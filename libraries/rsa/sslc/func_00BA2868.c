@@ -51,6 +51,9 @@ typedef struct bio_st {
 
 extern int BIO_write(BIO *b, char *data, int len);
 
+/* Writes a text through a holding channel.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA2868.c func_00BA2868
 int buffer_puts(BIO *b, char *str) {
     return BIO_write(b, str, strlen_call(str));

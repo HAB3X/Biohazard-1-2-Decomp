@@ -14,6 +14,10 @@ extern X509 *d2i_X509(X509 **a, unsigned char **pp, long length);
 
 extern char D_0071D278[];
 
+/* Reads a text-armoured certificate ("-----BEGIN CERTIFICATE-----") from a data channel. Out: the certificate, or
+   nothing.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBAB90.c func_00BBAB90
 X509 *PEM_read_bio_X509(BIO *input, X509 **x, int (*cb)()) {
     return (X509 *)PEM_ASN1_read_bio((char *(*)())d2i_X509, D_0071D278 /* "CERTIFICATE" */, input, (char **)x, cb);

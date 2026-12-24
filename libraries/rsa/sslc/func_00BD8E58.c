@@ -14,6 +14,10 @@ s32 ssl_ctx_remove_session_nolock(s32, void *);
 
 extern char D_0071F558[];
 
+/* Takes a session out of the store of saved sessions, with the library's lock held, and lets go of it. Out: 1 when
+   it was there.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD8E58.c func_00BD8E58
 s32 SSL_CTX_remove_session(s32 ctx, void *session) {
     s32 removed;

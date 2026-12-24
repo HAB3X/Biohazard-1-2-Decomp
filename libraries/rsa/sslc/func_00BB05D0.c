@@ -11,6 +11,10 @@
 
 extern void des_encrypt2(unsigned long *data, des_key_schedule ks, int enc);
 
+/* Scrambles one block with triple DES: scramble with the first key, unscramble with the second, scramble with the
+   third.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB05D0.c func_00BB05D0
 void des_encrypt3(unsigned long *data, des_key_schedule ks1, des_key_schedule ks2, des_key_schedule ks3) {
     register unsigned long l;

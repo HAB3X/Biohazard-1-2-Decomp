@@ -115,7 +115,10 @@ int ssl3_check_cert_and_algorithm();
 
 #endif
 
-/* SSL-C: no time()/RAND_seed: the entropy goes to R_rand_add_entropy.
+/* Runs the client's side of the SSL 3 / TLS opening exchange as a chain of steps: greeting, server's greeting,
+   server's certificate, key agreement, certificate request, the client's key message, the switch to the new keys and
+   the two closing messages. It picks up where it stopped whenever data was not ready. Out: 1 when the connection is
+   open; 0 or less while more data is needed or on an error.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_connect
@@ -509,6 +512,10 @@ end:
     return (ret);
 }
 
+/* SSL 3: builds and sends the client's greeting: version, 32 fresh random bytes (the first ones hold the time), the
+   identity of a session to pick up, the cipher choices offered, and "no compression".
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_client_hello
 #line 494
 
@@ -596,6 +603,12 @@ err:
     return (-1);
 }
 
+/* SSL 3: reads the server's greeting: checks the version, takes the server's random bytes and the session identity
+   (the same identity as ours picks the old session up; a new one starts a fresh session), and checks the cipher the
+   server picked is one we offered. Out: 1 when done; 0 or less while more data is needed or on an error (an alert
+   goes to the server first).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_get_server_hello
 #line 582
 
@@ -732,7 +745,8 @@ int ssl3_get_server_done();
 
 int ssl3_send_client_key_exchange();
 
-/* SSL-C: the return value of cert_verify_mac is checked.
+/* SSL 3: sends proof that the client holds the private key of the certificate it sent: a signature over the
+   fingerprints of the exchange so far.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_send_client_verify

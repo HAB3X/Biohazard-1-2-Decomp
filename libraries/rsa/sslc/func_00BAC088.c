@@ -13,6 +13,11 @@
 
 extern RcomApiFunction D_00720458[];
 
+/* Compares the owners' names of two certificates. The secure-connection layer does all its certificate work through
+   a table of installed functions, so the certificate code can be swapped; this one calls the table's entry for the
+   job. Out: the entry's answer, or 0 when none is installed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAC088.c func_00BAC088
 s32 SSLCERT_subject_name_cmp(X509 *a, X509 *b) {
     typedef s32 (*Operation)(X509 *a, X509 *b);

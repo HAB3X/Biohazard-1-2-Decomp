@@ -21,7 +21,9 @@ extern void func_0070F138(void *algorithm); /* likely X509_ALGOR_free */
 extern void func_0070FA88(void *info);      /* likely X509_CINF_free */
 extern char D_007798C0[];              /* "./crypto/asn1/../../crypto/asn1/x_x509.c" */
 
-/* likely: X509_free (high; x_x509.c line 0x6B under the X.509 lock, freeing the same four parts as ref/sslc-2.1.0)
+/* Lets go of a certificate record: counts one user out (with the library's lock held) and frees the certificate when
+   nobody is left.
+   likely: X509_free (high; x_x509.c line 0x6B under the X.509 lock, freeing the same four parts as ref/sslc-2.1.0)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE3280.c func_00BE3280

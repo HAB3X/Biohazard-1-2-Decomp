@@ -25,7 +25,8 @@ typedef struct X509_name_st {
     unsigned char reserved_0010[8];
 } X509_NAME;
 
-/* @bug: when BUF_MEM_new fails, the name and its stack are never freed.
+/* Makes an empty certificate-name record. Out: the record, or nothing with an error noted.
+   @bug: when BUF_MEM_new fails, the name and its stack are never freed.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9FF40.c func_00B9FF40

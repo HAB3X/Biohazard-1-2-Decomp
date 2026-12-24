@@ -39,6 +39,10 @@ extern X509 *d2i_X509_CRL_bio(BIO *bp, X509 *x509);
 
 extern void X509_CRL_free(X509 *a);
 
+/* Loads every list of withdrawn certificates in a file into a store, text-armoured or plain. Out: how many were
+   loaded; 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAB1A8.c func_00BAB1A8
 int X509_load_crl_file(X509_LOOKUP *ctx, char *file, int type) {
     int ret = 0;

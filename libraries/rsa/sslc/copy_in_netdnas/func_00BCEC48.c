@@ -65,6 +65,10 @@
 
 /* likely: SSL_set_ssl_method (high; same instructions as nethttp's SSL_set_ssl_method; name held: already a symbol
    of the game) */
+/* Changes the protocol version a secure connection speaks: the same version only swaps the function table; a
+   different one shuts the old version's state down and starts the new. Out: 1, or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCEC48.c func_00BCEC48
 int func_006FEC00(SSL *ssl, SSL_METHOD *method) {
     int result = 1;

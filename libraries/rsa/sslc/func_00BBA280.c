@@ -32,6 +32,9 @@ typedef struct evp_pkey_st {
 
 extern int RSA_size(RSA *);
 
+/* Gives a key's strength in bits: the modulus for RSA, the number p for DSA; 0 for other kinds.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBA280.c func_00BBA280
 int EVP_PKEY_bits(EVP_PKEY *pkey) {
     if (pkey->type == 6) {

@@ -10,6 +10,9 @@
 
 extern SSL_METHOD *SSLv3_client_method();
 
+/* Gives the SSL 3 client table for version 0x300, nothing for other versions.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD0B28.c func_00BD0B28
 SSL_METHOD *ssl3_get_client_method(int ver) {
     if (ver == 0x0300) {

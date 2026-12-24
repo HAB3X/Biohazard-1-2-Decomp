@@ -89,6 +89,10 @@ extern void X509_REVOKED_free(X509_REVOKED *a);
 
 extern void X509_CRL_INFO_free(X509_CRL_INFO *a);
 
+/* Reads the packed main body of a list of withdrawn certificates, making the record if none is given, and moves the
+   read position past it. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE1210.c func_00BE1210
 X509_CRL_INFO *d2i_X509_CRL_INFO(X509_CRL_INFO **a, unsigned char **pp, long length) {
     int i;

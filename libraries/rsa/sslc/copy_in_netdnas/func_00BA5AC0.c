@@ -70,7 +70,8 @@
 extern void func_006D65E8(unsigned long *out, unsigned long *in, int words,
                           unsigned long *temporary); /* bn_sqr_normal */
 
-/* likely: BN_sqr (high; same instructions as nethttp's BN_sqr; name held: already a symbol of the game)
+/* Squares a big number. Out: 1, or 0 when memory runs out.
+   likely: BN_sqr (high; same instructions as nethttp's BN_sqr; name held: already a symbol of the game)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA5AC0.c func_00BA5AC0

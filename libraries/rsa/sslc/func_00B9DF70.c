@@ -9,6 +9,10 @@
 #define V_ASN1_INTEGER 2
 #define V_ASN1_NEG_INTEGER 0x102
 
+/* Gives a packed whole number as an ordinary number. Out: the number; 0 for none; all ones in 32 bits when it is too
+   big to fit.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9DF70.c func_00B9DF70
 long ASN1_INTEGER_get(const ASN1_STRING *value) {
     int negative = 0;

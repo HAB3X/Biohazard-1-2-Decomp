@@ -10,16 +10,25 @@ void EVP_PKEY_reference_inc(unsigned int pkey);
 int EVP_PKEY_assign(void);
 
 /* match: the arguments pass through untouched; the types are the donor's, which give these bytes */
+/* Makes an empty key record (the secure-connection layer's name for EVP_PKEY_new).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_IsExistFileDvd
 int SSL_EVP_PKEY_new(const char *arg) {
     return (int)EVP_PKEY_new(arg);
 }
 
+/* Counts one more user of a key record.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_SetDvdLayer
 void SSL_EVP_PKEY_reference_inc(unsigned int pkey) {
     EVP_PKEY_reference_inc(pkey);
 }
 
+/* Puts a key into a key record (the secure-connection layer's name for EVP_PKEY_assign).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DW4 src/cri/adxdvd.c ADXPS2_GetDvdLayer
 int SSL_EVP_PKEY_assign(void) {
     return EVP_PKEY_assign();

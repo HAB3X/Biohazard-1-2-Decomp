@@ -10,7 +10,8 @@
 
 M2C_UNK EVP_EncryptUpdate(s32, s32, s32, s32, s32);
 
-/* decrypting uses the same update: the context's cipher already holds the direction
+/* Unscrambles a piece of data on a working record (the same call as scrambling; the record knows the direction).
+   Out: 0.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAD6F0.c func_00BAD6F0

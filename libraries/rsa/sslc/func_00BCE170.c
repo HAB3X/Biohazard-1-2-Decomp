@@ -8,6 +8,9 @@
 #include "http/m2c.h"
 #include "nethttp/sslc/ssl_obj.h"
 
+/* Gives the list of cipher choices a connection may offer: its own, or its settings record's.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCE170.c func_00BCE170
 s32 SSL_get_ciphers(void *ssl) {
     s32 ciphers;

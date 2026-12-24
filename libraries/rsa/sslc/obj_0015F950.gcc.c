@@ -12,11 +12,17 @@ typedef struct {
     /* 0x24 */ int error;
 } X509_STORE_CTX;
 
+/* Gives how far up the chain the check failed (0 is the certificate being checked).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/sj/obj_0015F950.gcc.c func_0015FC70
 int X509_STORE_CTX_get_error_depth(const X509_STORE_CTX *ctx) {
     return ctx->error_depth;
 }
 
+/* Gives the reason a chain check failed.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/sj/obj_0015F950.gcc.c func_0015FC78
 int X509_STORE_CTX_get_error(const X509_STORE_CTX *ctx) {
     return ctx->error;

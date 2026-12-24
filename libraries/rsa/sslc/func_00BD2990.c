@@ -14,7 +14,9 @@ extern void ssl3_send_alert(SSL *s, int level, int desc);
 
 extern long ssl3_get_message(SSL *s, int st1, int stn, int mt, long max, int *ok);
 
-/* @bug: a message with a body sends a fatal decode alert but still returns success. SSLeay does the same.
+/* SSL 3: reads the server's "I have sent everything" message of the opening exchange. Out: 1 when it came; 0 or less
+   while more data is needed.
+   @bug: a message with a body sends a fatal decode alert but still returns success. SSLeay does the same.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD2990.c func_00BD2990

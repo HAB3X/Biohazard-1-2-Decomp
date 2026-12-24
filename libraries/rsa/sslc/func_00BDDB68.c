@@ -16,6 +16,9 @@ typedef struct {
 
 extern void X509_STORE_CTX_cleanup(StoreContext *);
 
+/* Empties and frees a chain-checking record.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDDB68.c func_00BDDB68
 void X509_STORE_CTX_free(StoreContext *context) {
     if (context->chain != 0) {

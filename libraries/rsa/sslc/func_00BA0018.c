@@ -38,7 +38,8 @@ typedef struct X509_name_entry_st {
     int size;
 } X509_NAME_ENTRY;
 
-/* @bug: when ASN1_STRING_new fails, the entry is never freed.
+/* Makes an empty record for one part of a certificate name. Out: the record, or nothing with an error noted.
+   @bug: when ASN1_STRING_new fails, the entry is never freed.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA0018.c func_00BA0018

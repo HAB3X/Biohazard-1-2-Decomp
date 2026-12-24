@@ -71,6 +71,10 @@
 #define func_00BA45C8 bn_expand2
 #include "http/bignum.h"
 
+/* Reads a number stored as bytes, highest byte first, into a big number, making one if none is given. Out: the big
+   number, or 0 when memory runs out.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA4890.c func_00BA4890
 BIGNUM *BN_bin2bn(const unsigned char *source, int length, BIGNUM *result) {
     unsigned int i, offset, remaining;

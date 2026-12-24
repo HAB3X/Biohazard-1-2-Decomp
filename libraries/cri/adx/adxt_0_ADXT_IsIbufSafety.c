@@ -9,7 +9,8 @@
 
 extern char E02080836_ADXT_IsIbufSafety_parameter_error[];
 
-/* Says whether a player's input area holds enough packed sound that it need not read more yet. Out: 1 when it does;
+/* Says whether a sound player's input area holds enough packed sound that it need not read more yet. Out: 1 when it
+   does;
    0 when not, or there is no input; -1 with an error report when no player is given.
    Games: Both games.
    Versions: Japanese. */

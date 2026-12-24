@@ -13,6 +13,9 @@ int memcmp_call(const void *, const void *, size_t) __asm__("memcmp");
 
 extern int memcmp_call(const void *, const void *, size_t);
 
+/* Compares two method names by their packed form: shorter first, then byte by byte.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB8530.c func_00BB8530
 int obj_cmp(ASN1_OBJECT **ap, ASN1_OBJECT **bp) {
     int j;

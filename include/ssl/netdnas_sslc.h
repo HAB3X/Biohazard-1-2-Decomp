@@ -1,3 +1,7 @@
+/* Declarations for RSA's secure-connection library (SSL-C, which grew out of SSLeay): the names, record layouts and
+   function lists that the code in libraries/rsa shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* netdnas: declarations shared by the overlay's SSL code. The overlay carries RSA's SSL-C 2.1.0 and its crypto half
    RCOM 1.1.0 (its own version strings, such as "X509 part of SSL-C 2.1.0 06-Mar-2001" and "MD5 part of RCOM 1.1.0
    06-Mar-2001"), both derived from SSLeay. Types shared with SSLeay come from the SSLeay 0.9.1b header; the layouts

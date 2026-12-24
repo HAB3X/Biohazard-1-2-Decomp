@@ -13,6 +13,9 @@ extern void sk_free(STACK *);
 
 extern STACK *extensions;
 
+/* Frees the list of handling records for certificate extras.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/X509v3_cleanup_extensions.c X509v3_cleanup_extensions
 void X509v3_cleanup_extensions(void) {
     int i;

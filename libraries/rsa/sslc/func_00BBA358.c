@@ -36,6 +36,9 @@ typedef struct evp_pkey_st {
 
 extern int EVP_PKEY_missing_parameters(EVP_PKEY *pkey);
 
+/* Copies the shared numbers of one DSA key into another of the same kind. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBA358.c func_00BBA358
 int EVP_PKEY_copy_parameters(EVP_PKEY *to, EVP_PKEY *from) {
     if (to->type != from->type) {

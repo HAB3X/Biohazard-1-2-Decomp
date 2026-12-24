@@ -9,6 +9,9 @@
 #include "ssl/ssl/ssl_locl_2.h"
 #define SSL_EVP_GATED_TYPE 116
 
+/* Gives a key's strength in bits; 0 for a DSA key when DSA is switched off.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_evp.c SSL_EVP_PKEY_bits
 int SSL_EVP_PKEY_bits(EVP_PKEY *pkey) {
     if (pkey->type == SSL_EVP_GATED_TYPE) {
@@ -21,6 +24,9 @@ zero:
     return 0;
 }
 
+/* Says whether a DSA key lacks shared numbers, when DSA is switched on. Out: 1 when some are missing; otherwise 0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_evp.c SSL_EVP_PKEY_missing_parameters
 int SSL_EVP_PKEY_missing_parameters(EVP_PKEY *pkey) {
     if (SSL_feature_test(2) != 0) {
@@ -29,12 +35,17 @@ int SSL_EVP_PKEY_missing_parameters(EVP_PKEY *pkey) {
     return 0;
 }
 
+/* Gives the basic kind of key a key record holds.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_evp.c SSL_EVP_PKEY_key_type
 int SSL_EVP_PKEY_key_type(int type) {
     return EVP_PKEY_key_type((EVP_PKEY *)type);
 }
 
-/* @bug: the export flag compares SSL_EVP_PKEY_size, which is bytes, with 512, so keys up to 4096 bits are marked
+/* Works out what a certificate's key can be used for, as a set of marks: the kind of key (RSA, DSA, Diffie-Hellman),
+   signing or scrambling, the kind of key it was signed with, and export strength. Out: the marks; 0 for no key.
+   @bug: the export flag compares SSL_EVP_PKEY_size, which is bytes, with 512, so keys up to 4096 bits are marked
    export strength. SSLeay does the same.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
@@ -83,6 +94,10 @@ EVP_PKEY *pkey;
     return (ret);
 }
 
+/* Works out what a certificate's key can be used for, taking the key from the certificate when none is given. Out:
+   the marks; 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_evp.c SSL_X509_certificate_type
 int SSL_X509_certificate_type(x, pkey)
 X509 *x;

@@ -5,6 +5,10 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
+/* A step this build has no work for; it is there because the table of functions for the method needs an entry. Out:
+   0.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/adx/obj_001504F0.gcc.c func_00150540
 int ssl2_ctx_ctrl(void) {
     return 0;

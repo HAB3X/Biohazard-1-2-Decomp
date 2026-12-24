@@ -25,6 +25,10 @@ typedef struct X509_name_entry_st {
     unsigned char reserved_000c[4];
 } X509_NAME_ENTRY;
 
+/* Sets the text of one part of a certificate name; with no text kind given it picks the narrowest that fits. Out: 1,
+   or 0 on failure.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDFDA8.c func_00BDFDA8
 int X509_NAME_ENTRY_set_data(X509_NAME_ENTRY *ne, int type, unsigned char *bytes, int len) {
     int i;

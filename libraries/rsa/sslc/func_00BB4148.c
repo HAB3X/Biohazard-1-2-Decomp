@@ -25,7 +25,9 @@ typedef struct evp_cipher_ctx_st {
 
 extern void EVP_EncryptUpdate(EVP_CIPHER_CTX *ctx, unsigned char *out, int *outl, unsigned char *in, int inl);
 
-/* @bug: a final padding byte of 0 passes the checks and the whole block is returned. SSLeay does the same.
+/* Finishes unscrambling: checks the filling at the end of the last block and writes out the real bytes before it.
+   Out: 1, or 0 with an error noted for a bad ending.
+   @bug: a final padding byte of 0 passes the checks and the whole block is returned. SSLeay does the same.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB4148.c func_00BB4148

@@ -8,7 +8,8 @@
 
 extern void func_006D4E18(BIGNUM *number); /* BN_init */
 
-/* likely: BN_MONT_CTX_init (high; same instructions as nethttp's BN_MONT_CTX_init; name held: already a symbol of
+/* Clears a Montgomery speed-up record.
+   likely: BN_MONT_CTX_init (high; same instructions as nethttp's BN_MONT_CTX_init; name held: already a symbol of
    the game)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

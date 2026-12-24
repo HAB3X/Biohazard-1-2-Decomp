@@ -63,7 +63,8 @@ void adxm_ShutdownVsyncThrd();
 
 void adxm_ShutdownMwIdleThrd();
 
-/* Stops the library's screen-refresh job: sets its "stop" mark and keeps waking it until it reports it has ended.
+/* Stops the library's screen-refresh job: sets its "stop" mark, raises it to the highest priority and keeps waking
+   it until it reports it has ended.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_ShutdownVsyncThrd

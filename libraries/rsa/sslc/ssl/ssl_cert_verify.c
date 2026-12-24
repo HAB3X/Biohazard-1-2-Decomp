@@ -69,7 +69,8 @@
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 #line 129 /* the line number is part of the binary */
 
-/* SSL-C: no X509_STORE_CTX on the stack: the verification goes through the SSLCERT_ functions
+/* Checks the chain of certificates the other side sent against the trusted store, through the certificate function
+   table. Out: 1 when it holds; 0 or less when not (the reason is kept on the connection).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_cert_verify.c ssl_verify_cert_chain

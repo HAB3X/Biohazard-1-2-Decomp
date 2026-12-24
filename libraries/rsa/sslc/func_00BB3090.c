@@ -8,7 +8,9 @@
 
 extern unsigned char D_00716980[128];
 
-/* @bug: the leading blanks are skipped with the byte read before n is tested, so n <= 0 still reads f[0].
+/* Turns a block of base-64 text back into bytes, four characters to three bytes. Out: the number of bytes, or -1 on
+   bad text.
+   @bug: the leading blanks are skipped with the byte read before n is tested, so n <= 0 still reads f[0].
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB3090.c func_00BB3090

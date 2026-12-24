@@ -90,7 +90,9 @@ const unsigned char key_table[256] = {
 
 extern unsigned char rc2_default_key[1];
 
-/* @bug: bits above 1024 are not capped, which indexes before the buffer, and a length of 0 reads the byte before it.
+/* Prepares an RC2 key: stretches the key bytes through a fixed table to 128 bytes, cuts them to the wanted strength,
+   and packs them into 64 numbers.
+   @bug: bits above 1024 are not capped, which indexes before the buffer, and a length of 0 reads the byte before it.
    SSLeay caps the bits.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

@@ -15,6 +15,9 @@ typedef struct {
     /* 0x14 */ s32 unk_14;
 } Digest;
 
+/* Answers a question about a fingerprint record. Out: 0, or an error number for an unknown question.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAE190.c func_00BAE190
 s32 crypto_sslc_digest_get_info(void *ctx, s32 id, s32 *value) {
     s32 status;

@@ -19,6 +19,9 @@ M2C_UNK ASN1_OBJECT_free(s32);
 
 s32 OBJ_dup(s32);
 
+/* Sets which part of a name an entry is. Out: 1, or 0 with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDFD38.c func_00BDFD38
 s32 X509_NAME_ENTRY_set_object(void *entry, s32 object) {
     s32 copy;

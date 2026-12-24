@@ -15,10 +15,13 @@
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj_verify.c RSA_verify
 #line 14
 
-/* @bug: only the last m_len bytes of the decrypted block are compared; the type argument and the algorithm
+/* Checks an RSA signature against a fingerprint: undoes the signature with the public key and compares. Out: 1 when
+   it fits, 0 when not.
+   @bug: only the last m_len bytes of the decrypted block are compared; the type argument and the algorithm
    identifier before the digest are never checked.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
+// src: OPENBN ref/sslc-2.1.0/crypto/rsa/rsa_obj_verify.c RSA_verify
 int RSA_verify(int type, unsigned char *m, unsigned int m_len, unsigned char *sigbuf, unsigned int siglen, RSA *rsa) {
     int result = 0;
     int itemLen2;

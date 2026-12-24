@@ -15,6 +15,9 @@ extern char *Libc_Fgets(char *, int, FILE *);
 
 extern size_t strlen_call(const char *);
 
+/* Reads one line from a file channel's file. Out: its length.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA9660.c func_00BA9660
 int file_gets(BIO *bp, char *buf, int size) {
     int ret = 0;

@@ -70,6 +70,9 @@
 #include "ssl/crypto/bio/bss_file.c"
 #endif
 
+/* Gives how long a session of this connection's version stays usable, in seconds.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_io.c SSL_get_default_timeout
 long SSL_get_default_timeout(s)
 SSL *s;

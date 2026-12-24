@@ -15,6 +15,10 @@ typedef struct {
     /* 0x10 */ s32 save_parameters;
 } EvpPkey;
 
+/* Sets whether a DSA key writes its shared numbers out with its public key (a negative mode only asks). Out: the
+   earlier setting; 0 for other kinds of key.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBA328.c func_00BBA328
 s32 EVP_PKEY_save_parameters(void *pkey, s32 mode) {
     s32 previous;

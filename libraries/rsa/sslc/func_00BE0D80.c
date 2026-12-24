@@ -56,6 +56,10 @@ extern X509_REVOKED *X509_REVOKED_new();
 
 extern void X509_REVOKED_free(X509_REVOKED *a);
 
+/* Reads one packed entry of a list of withdrawn certificates, making the record if none is given, and moves the read
+   position past it. Out: the record, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE0D80.c func_00BE0D80
 X509_REVOKED *d2i_X509_REVOKED(X509_REVOKED **a, unsigned char **pp, long length) {
     ASN1_CTX c;

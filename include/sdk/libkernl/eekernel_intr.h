@@ -1,3 +1,7 @@
+/* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
+   libraries/sony shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* eekernel_intr.h - Sony eekernel.h's EI() and DI() macros, its exact text (SDK 3.0.3 eekernel.h).
  * Kept apart from eekernel.h so its asm statements sit in one small header of their own. */
 #ifndef DW4_EEKERNEL_INTR_H

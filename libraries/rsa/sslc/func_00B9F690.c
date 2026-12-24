@@ -8,6 +8,9 @@
 #include "nethttp/sslc/mem.h"
 #include "http/ssleay_091b_types.h"
 
+/* Frees a string record and its bytes.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9F690.c func_00B9F690
 void ASN1_STRING_free(ASN1_STRING *a) {
     if (a == 0) {

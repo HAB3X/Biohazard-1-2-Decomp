@@ -19,7 +19,9 @@ extern void func_006EDD20(void *context); /* likely PK_CTX_free */
 extern void func_006EFD58(void *items);   /* likely R_EITEMS_free */
 extern char D_00777618[]; /* "./pubkey/rsa/../../pubkey/rsa/rsa_pk.c" */
 
-/* likely: RSA_free (high; rsa_pk.c line 0xDB under the RSA lock, as RSA_free in ref/sslc-2.1.0 (open-bn's
+/* Lets go of an RSA key record. Counts one user of the record out (with the library's lock held) and frees the
+   record when nobody is left.
+   likely: RSA_free (high; rsa_pk.c line 0xDB under the RSA lock, as RSA_free in ref/sslc-2.1.0 (open-bn's
    reconstruction), and func_006FD3A0 frees its temporary RSA keys with it)
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

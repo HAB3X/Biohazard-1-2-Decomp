@@ -1,3 +1,7 @@
+/* Declarations for Sony's PlayStation 2 libraries: the names, record layouts and function lists that the code in
+   libraries/sony shares.
+   Nothing in this file runs by itself. The words these comments use are explained in libraries/README.md.
+   Games: Both games. Versions: Japanese. */
 /* Enumerations from batzpup's Ghidra project of this game (his export of 18 October 2026), with a prefix on
    each constant. Values are his; nothing in the build depends on them yet. */
 #ifndef ENUMS_H

@@ -226,6 +226,11 @@ void load_ciphers();
 
 void ll_append_tail();
 
+/* Builds a connection's list of cipher choices from a rule text such as "ALL:!EXPORT": starts from every choice the
+   library can use, then applies each rule in turn (add, remove, move to the end, delete for good). It also makes the
+   copy sorted by identity. Out: the list, or nothing with an error noted.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c ssl_create_cipher_list
 #line 309
 

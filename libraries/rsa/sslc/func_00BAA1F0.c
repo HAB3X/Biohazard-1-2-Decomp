@@ -10,6 +10,10 @@
 #define func_00C04228 sceNetGlueShutdown
 #include "http/bio_io.h"
 
+/* Closes a network channel's connection, when the channel was told to, and marks it not connected. Out: 1; 0 for no
+   channel.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAA1F0.c func_00BAA1F0
 int sock_free(BIO *bio) {
     if (!bio) {
