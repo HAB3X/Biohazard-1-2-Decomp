@@ -273,10 +273,10 @@ s32 MenuPage_GetIndex(void) {
     return gOpenMenuPage[0] - 1;
 }
 
-/* Stores in D_00723F98 the byte at offset 0x10 of the item info for an inventory slot (0 when the slot is empty);
+/* Stores in gCellListKind the byte at offset 0x10 of the item info for an inventory slot (0 when the slot is empty);
    base == NULL selects the current inventory's slot, else a slot at +0x1D38 of the global base.
    File 1 only. */
-s32 func_006AEE70(s32 idx, u8 *base) {
+s32 ItemMenu_GetCellListKind(s32 idx, u8 *base) {
     InvCell *slot;
     s32 v;
 
@@ -291,7 +291,7 @@ s32 func_006AEE70(s32 idx, u8 *base) {
     } else {
         v = (s8)ItemSlot_GetInfo(slot->id, base)[0x10];
     }
-    D_00723F98[0] = v;
+    gCellListKind[0] = v;
     return v;
 }
 
@@ -300,7 +300,7 @@ s32 func_006AEE70(s32 idx, u8 *base) {
    0x199 are always shown.
    File 1 only. */
 s32 item_shows_count(s32 flags, s32 id) {
-    if (!(D_0048C026[0] & 1)) {
+    if (!(gRuleBits[0] & 1)) {
         if (((flags & 1) && (id < 0x64 || (u32)(id - 0x190) <= 1)) || (flags & 0xC02)) {
             return 1;
         }

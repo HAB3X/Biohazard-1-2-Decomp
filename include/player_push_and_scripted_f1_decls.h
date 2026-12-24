@@ -9,8 +9,8 @@ extern u8 D_006DC2C0[];
 extern u8 D_006DC2C8[];
 void func_00601530(DrawObjFull *o);
 void compose_related_actor_pair_node0d_pose_correction_from_timer_candidate(DrawObjFull *o);
-extern u8 D_006DC2D0[];
-extern u8 D_006DC320[];
+extern u8 gShoulderCarrierMotions[];
+extern u8 gShoulderPartnerMotions[];
 extern u8 D_006DC4A0[];
 extern s16 D_006E77E0[];
 

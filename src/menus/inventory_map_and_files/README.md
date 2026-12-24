@@ -63,7 +63,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `load_loading_message` | Points the load message area (D_0023BFC8) at the room's dlmsg%03d.dat (1 to 0x2000 bytes, from the disc or the scenario archive) in mode 0, or at the room's ... |
 | `clear_text_window` | Clears the text window |
 | `copy_controller_to_menu_input` | copy_controller_to_menu_input: copy controller to menu state |
-| `reset_ui_state_for_previous_subpage` | In modes 0 to 2 (D_00723F9F): clears the first four bytes and byte 0x33B4 of the menu state (D_00720BE0) |
+| `reset_ui_state_for_previous_subpage` | In modes 0 to 2 (D_00723F9F): clears the first four bytes and byte 0x33B4 of the menu state (gMenu) |
 | `func_006AC490` | Whether a menu page is open: never while gGame.unk63 is 0, and the page with state 2 only when gGame.unk1E is set |
 | `Menu_IsOptionsPageOpen` | Whether the options screen is the open menu page |
 | `hide_virus_meter` | Hides the virus meter: unregisters its draw callback and clears its two state flags |
@@ -71,8 +71,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `close_status_menu` | Closes the open item menu page: frees the picked-up item, clears the screen flag and resets the shared menu state |
 | `get_item_cell_text` | fill_item_cell_text into D_007205E0; returns that buffer's part at 0x54 |
 | `count_row_entries_in_use` | How many of row n's first four entries of D_006FFC30 are in use (not -1) |
-| `start_item_selection` | Clears D_00720B98 and sets gItemSelecting |
-| `selected_cell_differs` | Whether D_00720B84's record differs from (a, b, c): its bytes 0 and 1 and its word at 2 |
+| `start_item_selection` | Clears gItemPagePart and sets gItemSelecting |
+| `selected_cell_differs` | Whether gItemCellA's record differs from (a, b, c): its bytes 0 and 1 and its word at 2 |
 | `draw_held_item_marker` | Draws a 40 by 16 sprite at the position the table gives for entry n |
 | `format_selected_item_text` | The text for gUiScreen's selectedRecord (formatted from its string at 8, or D_0070DDE8 when there is none) in D_007204E0; clears unk3073 |
 | `count_found_files` | Counts how many of the room's files the player has found: the first byte of the file texts (D_0023BFB4) is the number of files, and the count of that many ... |
@@ -86,7 +86,6 @@ Drafts that do not match the game yet: `load_files_screen_data`, `init_files_bac
 
 | Function | What it does |
 |---|---|
-| `U8Val` | Returns v |
 | `load_menu_icon_images` | Loads the menu's two icon pictures (D_0070D9E0 for the item icons, D_0070DA10 for the file icons) into the memory at D_00306620 the first time and sets up ... |
 | `append_item_icon_clut_upload_reference` | Appends upload packets for an item icon's palettes, one 16 by 16 block each, and returns the next packet |
 | `append_file_clut_upload_reference` | Appends upload packets for a file's palettes, one 16 by 16 block each, and returns the next packet |
@@ -100,7 +99,7 @@ Drafts that do not match the game yet: `load_files_screen_data`, `init_files_bac
 | `run_item_confirm_screen_b` | Handles the second item confirmation screen: confirm applies the item and closes it, cancel closes it; returns 0 on cancel and 1 otherwise |
 | `run_room_item_take_request` | Steps of the item pickup choice that goes through the server: step 0 records the item and sends the request, then waits up to 600 or 1200 frames; step 1 waits ... |
 | `find_next_listed_player` | Returns the next player in the menu's player list (forward when button bit 3 is held, else backward, skipping empty entries) after the selected one, or -1 when ... |
-| `draw_item_screen_item_model` | When byte 0 of the menu state is 0: picks the record at 0x1CA0 of the menu state (or D_00720B84 when the local player's byte 0x54F is not 9), and if its first ... |
+| `draw_item_screen_item_model` | When byte 0 of the menu state is 0: picks the record at 0x1CA0 of the menu state (or gItemCellA when the local player's byte 0x54F is not 9), and if its first ... |
 
 Drafts that do not match the game yet: `func_006AAE20`.
 
@@ -155,7 +154,6 @@ Drafts that do not match the game yet: `func_006AAE20`.
 | `load_door_records` | Loads the scenario's door file (door%03d.dat, by gOptions.scenario) into gOptions.door and makes its offsets pointers |
 | `reset_item_screen_marks` | Clears three bytes and three halfwords of the screen state; when `reset` is 0 it first turns byte 0x303B of gUiScreen from 3 into 2 and anything else into 0 |
 | `show_obtained_file` | Calls func_006AE420 in mode 3 for our player, with the argument in the upper half |
-| `end_item_selection` | Ends the inventory screen's selection mode |
 | `reset_item_screen_state` | Resets the inventory screen's state and plays a menu sound |
 | `draw_local_extra_storage_icon` | Draws the icon of the first extra storage cell when the character is ours and no selection is being made |
 | `is_item_page_ready` | Tells whether the inventory screen is in its main mode with all its flags set |
@@ -225,8 +223,18 @@ Drafts that do not match the game yet: `append_item_icon_sprite`.
 | `set_item_icon_palette` | Sets the palette choice for item message packets |
 | `set_item_icon_color` | Sets the colour word for item message packets |
 | `get_item_icon_row` | Returns the address of row y of a texture's pixels |
-| `Identity` | Returns its argument unchanged |
 | `append_consecutive_item_icon_uploads` | Adds the packets for a run of item icons to the item message, one after the other |
+| `Map_DrawFloor` | Draws floor `floor` of the map at (x, y), its rooms' sizes times `scale` (`size` is not used): the rooms seen, the one we are in lit, and the others when the ... |
+
+### [item_menu_control.c](item_menu_control.c)
+
+| Function | What it does |
+|---|---|
+| `end_item_selection` | Ends the inventory screen's selection mode |
+| `ItemMenu_RunBox` | Runs the item box, a frame: a bag's items with the actions for each (gItemActionLists), and the carried items one is combined with, swapped with, stored from ... |
+| `reset_selected_player_if_unlisted` | Keeps the inventory screen's owner on the selected player, unless the current owner is still one of its four listed players |
+| `takes_two_cells` | Whether what is in a cell takes the next one as well |
+| `ItemMenu_Run` | Runs the item page of the in-game menu, a frame: the cursor over the carried items and over the bag, and the actions of the item chosen |
 
 ### [item_message_files_f1.c](item_message_files_f1.c)
 
@@ -242,7 +250,7 @@ Drafts that do not match the game yet: `append_item_icon_sprite`.
 | `remember_far_player_position` | Records another player's room, position and a 90-frame wait for the map display |
 | `func_006AE3D0` | Clears 0x174 bytes of an object and marks it as in use |
 | `MenuPage_GetIndex` | Returns a counter minus one |
-| `func_006AEE70` | Stores in D_00723F98 the byte at offset 0x10 of the item info for an inventory slot (0 when the slot is empty); base == NULL selects the current inventory's ... |
+| `ItemMenu_GetCellListKind` | Stores in gCellListKind the byte at offset 0x10 of the item info for an inventory slot (0 when the slot is empty); base == NULL selects the current inventory's ... |
 | `item_shows_count` | Decides from the mode flags and the content id whether an inventory entry's detail is shown: the low ids and a few special ones follow the flags, some id ... |
 | `draw_menu_backdrop_and_border` | Draws the interface background and its four 16-pixel border rectangles |
 | `empty_context_callback` | (empty) |
@@ -307,7 +315,6 @@ Drafts that do not match the game yet: `draw_screen_tab_strip`, `place_inventory
 
 | Function | What it does |
 |---|---|
-| `U8Val` | Returns v |
 | `bounce_spark_in_box` | Keeps spark i of the files background inside its box: a spark that reaches an edge is put back on it and turns round on that axis |
 | `remember_far_player_position` | Stores another player's room and position in the table of remembered positions with a 90-frame wait (the map shows it) |
 | `run_item_confirm_screen_a` | Item confirm screen, kind A (the item screen asks it for the first of the two kinds of confirmation; the one that also refreshes the local player's notice): ... |
@@ -316,11 +323,11 @@ Drafts that do not match the game yet: `draw_screen_tab_strip`, `place_inventory
 | `find_next_listed_player` | Returns the next player in the menu's player list after the selected one (forward when pad bit 8 is held, else backward, skipping empty entries), or -1 when ... |
 | `draw_item_screen_item_model` | While byte 0 of the work block is 0, draws the model of the selected item: the screen's extra cell when the local player's motion kind is 9, else the cell ... |
 
-### [item_screen_control_f2.c](item_screen_control_f2.c)
+### [item_screen_control.c](item_screen_control.c)
 
-**File 2 only.**
-
-Drafts that do not match the game yet: `store_item_in_free_slot`, `update_item_screen`, `end_item_command`, `update_item_box_screen`.
+| Function | What it does |
+|---|---|
+| `ItemMenu_RunScreen` | Runs the item screen over a character's items, a frame: the cursor, and the step the screen is at (gUiScreen->step) |
 
 ### [item_screen_icons_f1.c](item_screen_icons_f1.c)
 
@@ -330,7 +337,7 @@ Drafts that do not match the game yet: `store_item_in_free_slot`, `update_item_s
 |---|---|
 | `setup_image_packet_buffers` | Lays out the map screen's picture upload buffer from `base`: two GS packet lists (one per display buffer) that upload the picture's colour tables, whose alpha ... |
 | `setup_file_image_packet_buffers` | The same for the file screen's picture: its sizes, the halved palette alpha and the two packet lists; returns the first free address after the buffer, aligned ... |
-| `project_player_to_map_view` | Puts player's place on the view's map in out (x, y); 0 when no map is loaded or the map is not placed |
+| `MapView_ProjectPlayer` | Puts player's place on the view's map in out (x, y); 0 when no map is loaded or the map is not placed |
 | `cycle_ui_subpage` | Steps the current sub-page forward (input 1) or back (input 2) with wrap-around over 0..2: remembers the old page, resets the state of the page it leaves, ... |
 | `show_local_player_obtained_item_text` | Shows the "obtained &lt;item>" line, centred, when the item went to the local player |
 | `draw_item_atlas_icon` | Draws one icon of the item atlas (five icons per row, 0x30 pixels each) from the icon id, n cells wide, at (x, y); mode 1 draws it fully opaque white, any ... |
@@ -357,6 +364,25 @@ Drafts that do not match the game yet: `store_item_in_free_slot`, `update_item_s
 | Function | What it does |
 |---|---|
 | `draw_menu_page` | Every frame while the menu is open: draws the backdrop (not on page 5), loads the four textures (resources 0x2600 to 0x2603) and, once all are there, draws the ... |
+
+### [map_doors_draw.c](map_doors_draw.c)
+
+| Function | What it does |
+|---|---|
+| `Map_DrawDoors` | Draws the doors of the rooms seen on floor `floor` of the map, whose corner is at (x, y), its size times `scale` (`size` is not used) |
+
+### [map_screen_control.c](map_screen_control.c)
+
+| Function | What it does |
+|---|---|
+| `stick_speed` | How fast a stick moves the map |
+| `Map_RunScreen` | Runs the map screen, a frame: the buttons change the floor or the level and close it, one stick changes its size and the other moves it, not further than its ... |
+
+### [map_screen_draw.c](map_screen_draw.c)
+
+| Function | What it does |
+|---|---|
+| `Map_DrawScreen` | Draws the map screen, a frame: the lines through its middle, the floor shown with its doors and the icons on it, our player's arrow when it is on that floor, ... |
 
 ### [map_screen_loading_f2.c](map_screen_loading_f2.c)
 
@@ -399,7 +425,7 @@ Drafts that do not match the game yet: `load_door_records_f2`, `setup_file_image
 | `register_menu_draw` | Once: MenuPage_SetShown 1 and the per-frame hook draw_menu_page |
 | `draw_ui_sprites` | Draws n sprites in color |
 | `run_item_action_handler` | Runs handler i for o; an item event it left (unkD92) is passed on (Char_SendUpdate 7) and cleared |
-| `mark_own_items_changed` | For our own player: item event 0x80 and D_0048C000 set |
+| `mark_own_items_changed` | For our own player: item event 0x80 and gItemsCombined set |
 | `clear_position_records` | Clears the pool of 64 position records |
 | `set_item_message` | Keeps v (scaled down by gOptions.unkC) and 0x80 bytes of text from src, ending it with 0 |
 | `find_room_message_block` | The record of D_0023BFC4's four whose first byte is id; NULL when none (or no records) |

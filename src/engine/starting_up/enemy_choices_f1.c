@@ -17,7 +17,7 @@ f32 D_0023ACB8[2] = { 300.0f, 700.0f };
 
 /* Paired actions use a frame delay, an attachment bone and a vertical offset. */
 f32 D_0023AC8C = 10.0f;
-s32 D_0023AC90 = 20;
+s32 gHoldBone = 20;
 f32 D_0023AC94 = -50.0f;
 
 /* Char_StepFire waits this many frames between volleys. */

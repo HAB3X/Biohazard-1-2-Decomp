@@ -3,6 +3,7 @@
    screen and the position records. File 2 draws the options screen from here too. */
 
 #include "common.h"
+#include "map_view.h"
 #include "ver.h"
 #include "sce.h"
 #include "options.h"
@@ -40,15 +41,6 @@ typedef struct {
     u8 unk0[0x78];
     FilesAndMapMapInfo *maps; /* 0x78 */
 } FilesAndMapMapScreen;
-
-/* The map view: the map it shows, that map's scale and the zoom. */
-typedef struct {
-    u8 unk0[0x14];
-    u8 map;    /* 0x14 */
-    u8 unk15[0x1C - 0x15];
-    f32 scale; /* 0x1C */
-    f32 zoom;  /* 0x20 */
-} FilesAndMapMapView;
 
 extern FilesAndMapMapScreen gMapScreen;
 
@@ -109,7 +101,8 @@ void fill_item_cell_text(u8 *a, StorageCell *out);
 /* One 2D UI sprite (12 bytes): a picture of the UI atlas, or (kind not 0) a plain box. */
 
 /* An array so that the compiler addresses it as ordinary data, not as small data. */
-extern OptionsMenu D_00720BE0[];
+extern OptionsMenu gMenu[];
+extern Ctrl gMenuPad;
 
 #ifdef VERSION_F2
 #else
@@ -120,7 +113,7 @@ void draw_ui_sprites(UiSprite *list, s32 count, u32 color);
 /* Turns a world position into the map view's units, from the scale and origin of the map it shows; returns 0 when the
    map screen is off or that map has no origin.
    Both games. */
-s32 project_integer_world_xz(FilesAndMapMapView *view, s32 x, s32 z, f32 *out) {
+s32 project_integer_world_xz(MapView *view, s32 x, s32 z, f32 *out) {
     FilesAndMapMapScreen *screen = &gMapScreen;
     FilesAndMapMapInfo *map;
     s16 originX;
@@ -129,16 +122,16 @@ s32 project_integer_world_xz(FilesAndMapMapView *view, s32 x, s32 z, f32 *out) {
     if (D_00720B18[0] == 0) {
         return 0;
     }
-    i = view->map;
+    i = view->floor;
     map = screen->maps;
     map += i;
-    view->scale = (f32)map->scale;
+    view->zoom = (f32)map->scale;
     originX = map->originX;
     if (originX == -1 && map->unk4C == -1 && map->originZ == -1) {
         return 0;
     }
-    out[0] = view->zoom * (view->scale * (((f32)x - (f32)originX) / 100.0f));
-    out[1] = view->zoom * (view->scale * (((f32)z - (f32)map->originZ) / 100.0f));
+    out[0] = view->floorScale * (view->zoom * (((f32)x - (f32)originX) / 100.0f));
+    out[1] = view->floorScale * (view->zoom * (((f32)z - (f32)map->originZ) / 100.0f));
     return 1;
 }
 
@@ -418,7 +411,7 @@ void draw_options_screen(void) {
     set_active_font_draw_order(-2);
     set_font_square_size(0x14);
     set_active_font_palette_index(0);
-    if ((D_00720BE0->row == 9 && D_00720BE0->phase != 0) || D_00720BE0->row == 0xB) {
+    if ((gMenu->row == 9 && gMenu->phase != 0) || gMenu->row == 0xB) {
         if (get_session_mode_byte() == 1) {
             frame = D_00740160;
         } else {
@@ -443,7 +436,7 @@ void draw_options_screen(void) {
             }
             if (line == 2) {
                 set_active_font_cursor_xy(0x136, y);
-                if (D_00720BE0->choice != 0) {
+                if (gMenu->choice != 0) {
                     set_active_font_packed_rgba(0x80808080);
                     draw_text_at_cursor(get_plain_yes_no_label_unchecked(0));
                     draw_text_at_cursor(D_0070DDB0);
@@ -488,32 +481,32 @@ void draw_options_screen(void) {
         lit = 0;
         switch (row) {
         case 0:
-            if (D_00720BE0->row < 2) {
+            if (gMenu->row < 2) {
                 lit = 1;
             }
             break;
         case 1:
-            if (D_00720BE0->row >= 2 && D_00720BE0->row < 5) {
+            if (gMenu->row >= 2 && gMenu->row < 5) {
                 lit = 1;
             }
             break;
         case 2:
-            if (D_00720BE0->row == 5) {
+            if (gMenu->row == 5) {
                 lit = 1;
             }
             break;
         case 3:
-            if (D_00720BE0->row >= 6 && D_00720BE0->row < 8) {
+            if (gMenu->row >= 6 && gMenu->row < 8) {
                 lit = 1;
             }
             break;
         case 4:
-            if (D_00720BE0->row == 8) {
+            if (gMenu->row == 8) {
                 lit = 1;
             }
             break;
         case 5:
-            if (D_00720BE0->row == 9) {
+            if (gMenu->row == 9) {
                 lit = 1;
             }
             if (get_session_mode_byte() == 1) {
@@ -522,7 +515,7 @@ void draw_options_screen(void) {
             break;
         case 6:
             label = 7;
-            if (D_00720BE0->row == 0xA) {
+            if (gMenu->row == 0xA) {
                 lit = 1;
             }
             break;
@@ -537,7 +530,7 @@ void draw_options_screen(void) {
     }
     layoutPos = D_007402E0;
     set_active_font_cursor_xy(D_007402E0[0], D_007402E2[0]);
-    if (D_00720BE0->row == 0) {
+    if (gMenu->row == 0) {
         set_active_font_packed_rgba(0x80808080);
     } else {
         set_active_font_packed_rgba(0x80404040);
@@ -556,7 +549,7 @@ void draw_options_screen(void) {
     set_active_font_cursor_xy(layoutPos[6], layoutPos[7]);
     draw_text_at_cursor(get_button_hint_text()[buttons[2]]);
     set_active_font_cursor_xy(layoutPos[8], layoutPos[9]);
-    if (D_00720BE0->row == 1) {
+    if (gMenu->row == 1) {
         set_active_font_packed_rgba(0x80808080);
     } else {
         set_active_font_packed_rgba(0x80404040);
@@ -570,7 +563,7 @@ void draw_options_screen(void) {
     }
     valuePos = D_00740300;
     set_active_font_cursor_xy(D_00740300[0], D_00740302[0]);
-    if (D_00720BE0->row == 3) {
+    if (gMenu->row == 3) {
         set_active_font_packed_rgba(0x80808080);
     } else {
         set_active_font_packed_rgba(0x80404040);
@@ -580,7 +573,7 @@ void draw_options_screen(void) {
     sprintf(text, D_00755260, gOptions.bgmVol);
     draw_text_at_cursor(text);
     set_active_font_cursor_xy(valuePos[4], valuePos[5]);
-    if (D_00720BE0->row == 4) {
+    if (gMenu->row == 4) {
         set_active_font_packed_rgba(0x80808080);
     } else {
         set_active_font_packed_rgba(0x80404040);
@@ -589,7 +582,7 @@ void draw_options_screen(void) {
     set_active_font_cursor_xy(valuePos[6], valuePos[7]);
     sprintf(text, D_00755260, gOptions.seVol);
     draw_text_at_cursor(text);
-    if (D_00720BE0->row == 5) {
+    if (gMenu->row == 5) {
         set_active_font_packed_rgba(0x80808080);
     } else {
         set_active_font_packed_rgba(0x80404040);
@@ -604,7 +597,7 @@ void draw_options_screen(void) {
         sprintf(text, D_00755260, value / 2);
     }
     draw_text_at_cursor(text);
-    if (D_00720BE0->row == 6) {
+    if (gMenu->row == 6) {
         set_active_font_packed_rgba(0x80808080);
     } else {
         set_active_font_packed_rgba(0x80404040);
@@ -618,7 +611,7 @@ void draw_options_screen(void) {
         sprintf(text, D_00755288, gOptions.adjustX);
     }
     draw_text_at_cursor(text);
-    if (D_00720BE0->row == 7) {
+    if (gMenu->row == 7) {
         set_active_font_packed_rgba(0x80808080);
     } else {
         set_active_font_packed_rgba(0x80404040);
@@ -661,7 +654,7 @@ void draw_options_screen(void) {
     set_active_font_draw_order(-2);
     set_font_square_size(0x14);
     set_active_font_palette_index(0);
-    if ((D_00720BE0->row == 9 && D_00720BE0->phase != 0) || D_00720BE0->row == 0xB) {
+    if ((gMenu->row == 9 && gMenu->phase != 0) || gMenu->row == 0xB) {
         if (get_session_mode_byte() == 1) {
             frame = D_006FF350;
         } else {
@@ -686,7 +679,7 @@ void draw_options_screen(void) {
             if (line == 4) {
                 x += 0xA0;
                 set_active_font_cursor_xy(x, y);
-                if (D_00720BE0->choice != 0) {
+                if (gMenu->choice != 0) {
                     set_active_font_packed_rgba(0x80808080);
                     strcpy(text, D_006FFE90[line]);
                     *split5 = 0;
@@ -731,32 +724,32 @@ void draw_options_screen(void) {
         lit = 0;
         switch (row) {
         case 0:
-            if (D_00720BE0->row < 2) {
+            if (gMenu->row < 2) {
                 lit = 1;
             }
             break;
         case 1:
-            if (D_00720BE0->row >= 2 && D_00720BE0->row < 5) {
+            if (gMenu->row >= 2 && gMenu->row < 5) {
                 lit = 1;
             }
             break;
         case 2:
-            if (D_00720BE0->row == 5) {
+            if (gMenu->row == 5) {
                 lit = 1;
             }
             break;
         case 3:
-            if (D_00720BE0->row >= 6 && D_00720BE0->row < 8) {
+            if (gMenu->row >= 6 && gMenu->row < 8) {
                 lit = 1;
             }
             break;
         case 4:
-            if (D_00720BE0->row == 8) {
+            if (gMenu->row == 8) {
                 lit = 1;
             }
             break;
         case 5:
-            if (D_00720BE0->row == 9) {
+            if (gMenu->row == 9) {
                 lit = 1;
             }
             if (get_session_mode_byte() == 1) {
@@ -765,7 +758,7 @@ void draw_options_screen(void) {
             break;
         case 6:
             label = 7;
-            if (D_00720BE0->row == 0xA) {
+            if (gMenu->row == 0xA) {
                 lit = 1;
             }
             break;
@@ -780,7 +773,7 @@ void draw_options_screen(void) {
     }
     layoutPos = D_006FF4F0;
     set_active_font_cursor_xy(D_006FF4F0[0], D_006FF4F2[0]);
-    if (D_00720BE0->row == 0) {
+    if (gMenu->row == 0) {
         set_active_font_packed_rgba(0x80808080);
     } else {
         set_active_font_packed_rgba(0x80404040);
@@ -797,7 +790,7 @@ void draw_options_screen(void) {
     set_active_font_cursor_xy(layoutPos[6], layoutPos[7]);
     draw_text_at_cursor(D_006FF530[buttons[2]]);
     set_active_font_cursor_xy(layoutPos[8], layoutPos[9]);
-    if (D_00720BE0->row == 1) {
+    if (gMenu->row == 1) {
         set_active_font_packed_rgba(0x80808080);
     } else {
         set_active_font_packed_rgba(0x80404040);
@@ -811,7 +804,7 @@ void draw_options_screen(void) {
     }
     valuePos = D_006FF510;
     set_active_font_cursor_xy(D_006FF510[0], D_006FF512[0]);
-    if (D_00720BE0->row == 2) {
+    if (gMenu->row == 2) {
         set_active_font_packed_rgba(0x80808080);
     } else {
         set_active_font_packed_rgba(0x80404040);
@@ -822,7 +815,7 @@ void draw_options_screen(void) {
         draw_text_at_cursor(D_0070DED0);
     }
     set_active_font_cursor_xy(valuePos[2], valuePos[3]);
-    if (D_00720BE0->row == 3) {
+    if (gMenu->row == 3) {
         set_active_font_packed_rgba(0x80808080);
     } else {
         set_active_font_packed_rgba(0x80404040);
@@ -832,7 +825,7 @@ void draw_options_screen(void) {
     sprintf(text, D_0070DEF0, gOptions.bgmVol);
     draw_text_at_cursor(text);
     set_active_font_cursor_xy(valuePos[6], valuePos[7]);
-    if (D_00720BE0->row == 4) {
+    if (gMenu->row == 4) {
         set_active_font_packed_rgba(0x80808080);
     } else {
         set_active_font_packed_rgba(0x80404040);
@@ -841,7 +834,7 @@ void draw_options_screen(void) {
     set_active_font_cursor_xy(valuePos[8], valuePos[9]);
     sprintf(text, D_0070DEF0, gOptions.seVol);
     draw_text_at_cursor(text);
-    if (D_00720BE0->row == 5) {
+    if (gMenu->row == 5) {
         set_active_font_packed_rgba(0x80808080);
     } else {
         set_active_font_packed_rgba(0x80404040);
@@ -856,7 +849,7 @@ void draw_options_screen(void) {
         sprintf(text, D_0070DEF0, value / 2);
     }
     draw_text_at_cursor(text);
-    if (D_00720BE0->row == 6) {
+    if (gMenu->row == 6) {
         set_active_font_packed_rgba(0x80808080);
     } else {
         set_active_font_packed_rgba(0x80404040);
@@ -870,7 +863,7 @@ void draw_options_screen(void) {
         sprintf(text, D_0070DF28, gOptions.adjustX);
     }
     draw_text_at_cursor(text);
-    if (D_00720BE0->row == 7) {
+    if (gMenu->row == 7) {
         set_active_font_packed_rgba(0x80808080);
     } else {
         set_active_font_packed_rgba(0x80404040);
@@ -932,12 +925,12 @@ void update_options_screen(void) {
     s32 phase;
     s32 before;
 
-    menu = D_00720BE0;
+    menu = gMenu;
     /* match: buttons is built before pressed is read into its own variable. */
     buttons = (u16)gMenuPad.repeat | (u16)gMenuPad.pressed;
     pressed = gMenuPad.pressed;
     action = D_0048C020[0];
-    switch (D_00720BE0->step) {
+    switch (gMenu->step) {
     case 0:
         hide_virus_meter();
         menu->step++;
@@ -1221,9 +1214,9 @@ void SuspendScreen_Run(void) {
     u32 buttons;
 
     pad = &gMenuPad;
-    menu = (SuspendMenu *)D_00720BE0;
+    menu = (SuspendMenu *)gMenu;
     action = D_0048C020[0];
-    switch (D_00720BE0->step) {
+    switch (gMenu->step) {
     case 0:
         hide_virus_meter();
         register_menu_draw();

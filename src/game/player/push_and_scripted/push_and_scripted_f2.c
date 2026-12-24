@@ -27,7 +27,7 @@ s32 Char_CheckZonesAndIdle(ActorD *a);
 void Char_DropHeldItems(ActorD *a, s32 x);
 void Char_RunAction(ActorD *a);
 void Char_SaveStart(ActorD *a);
-void Char_StartMotionRef(ActorD *a, void *ref, f32 start, f32 blend);
+void Char_StartMotionRef(ActorD *a, f32 start, f32 blend, void *ref);
 s32 Char_TakeMotionChange(ActorD *a);
 void Actor_SetTrackRestartMarks(ActorD *a);
 void or_primary_motion_track_flags_82(ActorD *a);
@@ -215,7 +215,7 @@ void func_00605820(ActorD *a) {
     case 1:
         a->act[2]++;
         or_primary_motion_track_flags_82(a);
-        Char_StartMotionRef(a, D_0071DC78, 0.0f, 0.0f);
+        Char_StartMotionRef(a, 0.0f, 0.0f, D_0071DC78);
         Actor_SetTrackRestartMarks(a);
         return;
     case 2:
@@ -246,7 +246,7 @@ void play_descriptor_2d6_with_task(ActorD *a) {
     case 1:
         a->act[2]++;
         or_primary_motion_track_flags_82(a);
-        Char_StartMotionRef(a, D_006DC128, 0.0f, 20.0f);
+        Char_StartMotionRef(a, 0.0f, 20.0f, D_006DC128);
         Actor_SetTrackRestartMarks(a);
         Player_StartYawModelTask(a, a->doorModel, 3);
         break;
@@ -303,10 +303,10 @@ void Char_SteerWhileTurningInPlace(ActorD *a) {
         if (a->motion != 0x2DE) {
             switch (a->act[1]) {
             case 0x75:
-                Char_StartMotionRef(a, D_006DC188, 0.0f, 20.0f);
+                Char_StartMotionRef(a, 0.0f, 20.0f, D_006DC188);
                 break;
             case 0x76:
-                Char_StartMotionRef(a, D_006DC188, 0.0f, 20.0f);
+                Char_StartMotionRef(a, 0.0f, 20.0f, D_006DC188);
                 break;
             }
             Actor_SetTrackRestartMarks(a);
@@ -351,7 +351,7 @@ void steer_states77_78_79(ActorD *a) {
         a->unkD14 = 1;
         Char_ClearStart(a);
         if (a->motion != 0x2DE) {
-            Char_StartMotionRef(a, D_006DC188, 0.0f, 20.0f);
+            Char_StartMotionRef(a, 0.0f, 20.0f, D_006DC188);
             Actor_SetTrackRestartMarks(a);
         }
     case 2:
@@ -393,7 +393,7 @@ void steer_states7a_7b_7c(ActorD *a) {
         a->unkD14 = 1;
         Char_ClearStart(a);
         if (a->motion != 0x2DF) {
-            Char_StartMotionRef(a, D_006DC190, 0.0f, 20.0f);
+            Char_StartMotionRef(a, 0.0f, 20.0f, D_006DC190);
             Actor_SetTrackRestartMarks(a);
         }
     case 2:
@@ -422,7 +422,7 @@ void play_descriptor_2dd_then_step_74(ActorD *a) {
     case 1:
         a->act[2]++;
         or_primary_motion_track_flags_82(a);
-        Char_StartMotionRef(a, D_006DC198, 0.0f, 20.0f);
+        Char_StartMotionRef(a, 0.0f, 20.0f, D_006DC198);
         Actor_SetTrackRestartMarks(a);
         break;
     case 2:
@@ -458,7 +458,7 @@ void play_descriptor_2e1_then_return(ActorD *a) {
     case 1:
         a->act[2]++;
         or_primary_motion_track_flags_82(a);
-        Char_StartMotionRef(a, D_006DC1A0, 0.0f, 20.0f);
+        Char_StartMotionRef(a, 0.0f, 20.0f, D_006DC1A0);
         Actor_SetTrackRestartMarks(a);
         break;
     case 2:
@@ -501,7 +501,7 @@ void play_descriptor2e3_turn_half_circle(ActorD *a) {
     case 1:
         a->act[2]++;
         or_primary_motion_track_flags_82(a);
-        Char_StartMotionRef(a, D_006DC1C8, 0.0f, 20.0f);
+        Char_StartMotionRef(a, 0.0f, 20.0f, D_006DC1C8);
         Actor_SetTrackRestartMarks(a);
         break;
     case 2:
@@ -511,7 +511,7 @@ void play_descriptor2e3_turn_half_circle(ActorD *a) {
         break;
     case 0xFF:
         a->rot[1] += 0x8000;
-        Char_StartMotionRef(a, D_006DC170, 0.0f, 0.0f);
+        Char_StartMotionRef(a, 0.0f, 0.0f, D_006DC170);
         a->act[0] = 1;
         a->act[1] = 0x74;
         a->act[2] = 0;
@@ -549,7 +549,7 @@ void play_visual37_descriptorf6(ActorD *a) {
     case 1:
         a->act[2]++;
         or_primary_motion_track_flags_82(a);
-        Char_StartMotionRef(a, D_006DC3C0, 0.0f, 10.0f);
+        Char_StartMotionRef(a, 0.0f, 10.0f, D_006DC3C0);
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(a, D_249228) == 1) {
@@ -596,7 +596,7 @@ void play_visual_42_then_return(ActorD *a) {
     case 1:
         a->act[2]++;
         a->unkBC0 = 1.0f;
-        Char_StartMotionRef(a, &D_0023AC58, 0.0f, 10.0f);
+        Char_StartMotionRef(a, 0.0f, 10.0f, &D_0023AC58);
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(a, 1.0f) == 1) {

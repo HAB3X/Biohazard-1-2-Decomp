@@ -30,7 +30,4 @@ extern u8 D_4747C1[];
 
 void pull_point_into_positive_xz(const f32 *a, f32 *b);
 
-
-s32 func_00549EA0(f32 z, SegHit *h, f32 *a, f32 *b, f32 *out);
-
 #endif

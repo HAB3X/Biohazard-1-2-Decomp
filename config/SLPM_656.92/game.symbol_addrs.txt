@@ -26,8 +26,6 @@ resolve_resource_byte_id_table16 = 0x00550750; // type:func guess
 start_motion_on_all_tracks_set_two = 0x0055E740; // type:func
 // src: COMMUNITY unverified community label (probable)
 set_first_matching_record2e = 0x0057D660; // type:func guess
-// src: COMMUNITY unverified community label (high)
-apply_owned_resource_quantity_policy = 0x00586500; // type:func guess
 // src: BEHAVIOUR sets step 1, clears its counters, gives the character reaction 5
 InteractionJob_BeginAtStep1 = 0x0058FE70; // type:func
 // src: COMMUNITY unverified community label (probable)
@@ -421,6 +419,7 @@ Effect_UpdateFalling = 0x0055FD20; // type:func
 Effect_WaitThenFall = 0x0055FCE0; // type:func
 // src: BEHAVIOUR File 2's copy of the same two calls (pool_f2.c)
 Effect_QueueBothListsF2 = 0x00626B80; // type:func
+// src: BEHAVIOUR File 2 twin of the same name
 Enemy_HasActionTwoFlag = 0x00614DD0; // type:func guess
 Actor_TriggerOnMotionFrame = 0x00617370; // type:func guess
 // src: BEHAVIOUR File 2 copy of Actor_RunActionFive
@@ -963,12 +962,18 @@ D_006D64F0 = 0x00718620;
 
 // Paired actor positioning. Each step uses a local XYZ offset.
 // File 2 inserts two more offsets before the rotated joint offsets.
-D_006DD8A8 = 0x0071EA80;
-D_006DD8B8 = 0x0071EA90;
-D_006DD8C8 = 0x0071EAC0;
-D_006DD8D8 = 0x0071EAD0;
-D_006DD8E8 = 0x0071EAE0;
-D_006DD8F8 = 0x0071EAF0;
+// src: BEHAVIOUR where Char_HeldByLeechman puts the character from the enemy when it is caught
+gLeechmanCatchOffset = 0x0071EA80;
+// src: BEHAVIOUR where Char_HeldByLeechman puts the character from the enemy when it falls
+gLeechmanFallOffset = 0x0071EA90;
+// src: BEHAVIOUR where Char_HeldInJaws puts the character from the jaw bone when it is caught
+gJawsCatchOffset = 0x0071EAC0;
+// src: BEHAVIOUR where Char_HeldInJaws keeps the character from the jaw bone
+gJawsHoldOffset = 0x0071EAD0;
+// src: BEHAVIOUR where Char_HeldInLeapingJaws puts the character from the jaw bone when it is caught
+gLeapingJawsCatchOffset = 0x0071EAE0;
+// src: BEHAVIOUR where Char_HeldInLeapingJaws keeps the character from the jaw bone
+gLeapingJawsHoldOffset = 0x0071EAF0;
 D_006DD910 = 0x0071EB10;
 
 // Results scene. Both games draw the same three lists of 22, 2 and 10 sprites.
@@ -1026,6 +1031,16 @@ AlphaHunter_PlayMotionEventsF2 = 0x005E05A0; // type:func
 Enemy12_PlayMotionEvents = 0x00557F30; // type:func
 // src: BEHAVIOUR motion events of enemy kind 16: table D_00718320[16]
 Enemy16_PlayMotionEvents = 0x00601050; // type:func
+// src: TWIN File 1's Char_StepPickUp (0x0063B470): action 1/0x16, with the virus limit added
+Char_StepPickUp = 0x00641F50; // type:func
+// in SINGLE.BIN; see single.shared.symbol_addrs.txt
+apply_inventory_admission = 0x007E4BB0; // type:func guess
+// src: TWIN File 1's (0x005C3C70), called at the same step of Char_StepPickUp; here it takes the character only
+pickup_confirmation_ui_service = 0x005C8600; // type:func
+// src: BEHAVIOUR motion events of enemy kind 1 (zombie): table D_00718320[ENEMY_ZOMBIE]; File 1's twin is 0x00653870
+Zombie_PlayMotionEvents = 0x00664A90; // type:func
+// src: BEHAVIOUR called by Zombie_PlayMotionEvents on set frames: Shot_Create when the zombie's variant is 0x1F or 0x20
+Zombie_FireVariantShotAtFrame = 0x00666F60; // type:func
 // src: BEHAVIOUR motion events of enemy kind 2 (dog): table D_00718320[ENEMY_DOG]
 Dog_PlayMotionEvents = 0x00625620; // type:func
 // src: BEHAVIOUR motion events of enemy kind 0 (licker): table D_00718320[ENEMY_LICKER]
@@ -1183,8 +1198,8 @@ Enemy_RunFallAction = 0x006F4440; // type:func
 Enemy_RunFadeOutAction = 0x00657BE0; // type:func
 // src: BEHAVIOUR the idle steps of Crow_IdleLookout with motion 5 or 0x1B at random
 Enemy_IdleRandomMotion = 0x006F3760; // type:func
-// src: BEHAVIOUR the same code as Licker_BuildMatrixAndMove: the original keeps two copies
-Licker_BuildMatrixAndMoveB = 0x0062ECA0; // type:func
+// src: TWIN File 1's Scissortail_BuildMatrixAndMove (0x00629B30): the same code as Licker_BuildMatrixAndMove
+Scissortail_BuildMatrixAndMove = 0x0062ECA0; // type:func
 // src: BEHAVIOUR Room_FinishLoading calls it where File 1 calls Placement_CreateRoomEnemies; runs func_00696610, then lists the active enemies
 Placement_SetUpRoomEnemies = 0x006965E0; // type:func
 // src: BEHAVIOUR the holding step of Zombie_GrabHold for the grab Zombie_SecondGrabConnect starts
@@ -1917,7 +1932,364 @@ Char_StepShoved4 = 0x0059FBD0; // type:func
 GamePhase_PlayMessage = 0x005CF640; // type:func
 // src: COMMUNITY unverified community label (high)
 Licker_PitchToSlopeF2 = 0x005FE700; // type:func
+// src: BEHAVIOUR the walls a sweep touched this time (three corners and a normal each), read by Coll_ResolveHits
+gTouchedWalls = 0x00756A40;
+Vec3_ZeroTinyParts = 0x00343810; // type:func
+// src: TWIN File 1's Scissortail_FollowSurfaceEdge (0x00629F70): only the first test and the turning step differ
+Scissortail_FollowSurfaceEdge = 0x0062F100; // type:func
+// src: TWIN File 1's Licker_FollowSurfaceEdge (0x005F15A0): a test added at the start, another turning step
+Licker_FollowSurfaceEdge = 0x005FD890; // type:func
+// src: TWIN File 1's Char_HeldInJaws (0x00615CC0)
+Char_HeldInJaws = 0x0061C8B0; // type:func
+// src: TWIN File 1's Char_HeldInLeapingJaws (0x006168B0)
+Char_HeldInLeapingJaws = 0x0061D4A0; // type:func
+// src: TWIN File 1's Char_HeldByDog (0x00618750)
+Char_HeldByDog = 0x0061E660; // type:func
+// src: TWIN File 1's Char_HeldByZombie (0x0060FBA0)
+Char_HeldByZombie = 0x00617CA0; // type:func
+// src: TWIN File 1's Char_HeldByLeechman (0x006110B0)
+Char_HeldByLeechman = 0x00619180; // type:func
+// src: TWIN File 1's Char_HeldAtBone (0x00612710)
+Char_HeldAtBone = 0x0061A7E0; // type:func
+// src: TWIN File 1's Char_ShoulderPartner (0x005FB660)
+Char_ShoulderPartner = 0x00608450; // type:func
+// src: TWIN File 1's Char_StepBlownAway (0x005990B0)
+Char_StepBlownAway = 0x005A0960; // type:func
+// src: BEHAVIOUR motions of Char_HeldAtBone, four for each motion group
+gHeldAtBoneMotions = 0x0071E7A0;
+// src: BEHAVIOUR motions of Char_HeldByDog, six for each motion group
+gHeldByDogMotions = 0x0071E960;
+// src: BEHAVIOUR motions of Char_HeldInJaws, six for each motion group
+gHeldInJawsMotions = 0x0071E880;
+// src: BEHAVIOUR motions of Char_HeldInLeapingJaws, six for each motion group
+gHeldInLeapingJawsMotions = 0x0071E8E0;
+// src: BEHAVIOUR motions of Char_HeldByLeechman, held from the front
+gLeechmanFrontMotions = 0x0071E6D0;
+// src: BEHAVIOUR motions of Char_HeldByLeechman, held from behind
+gLeechmanBehindMotions = 0x0071E710;
+// src: BEHAVIOUR read by Char_HeldByZombie: how many bites, then 0 or 1 for which bite motion
+gZombieBiteOrder = 0x0071E540;
+// src: BEHAVIOUR motions of Char_HeldByZombie, held from the front
+gZombieFrontMotions = 0x0071E590;
+// src: BEHAVIOUR motions of Char_HeldByZombie, held from behind
+gZombieBehindMotions = 0x0071E5F0;
+// src: BEHAVIOUR motions of Char_HeldByZombie on the floor
+gZombieFloorMotions = 0x0071E650;
+// src: BEHAVIOUR the motion a character starts in Char_HeldByZombie when it pushes the zombie off
+gKickOffMotions = 0x0071DFA0;
+// src: BEHAVIOUR rows of FlightDef read by Char_StepStruck and Char_StepBlownAway: how a character flies
+gFlightDefs = 0x00718E80;
+// src: BEHAVIOUR the vector Char_StepBlownAway turns by the heading of the hit
+gBlownDirection = 0x00719140;
+// src: BEHAVIOUR motions of the one who carries in Char_ShoulderPartner
+gShoulderCarrierMotions = 0x0071DE00;
+// src: BEHAVIOUR motions of the partner in Char_ShoulderPartner
+gShoulderPartnerMotions = 0x0071DE40;
+// src: BEHAVIOUR where the two of Char_ShoulderPartner stand from each other
+gShoulderOffset = 0x0071E0A0;
+// src: BEHAVIOUR which motion the carrier of Char_ShoulderPartner starts, by whether the partner is down
+gShoulderCarrierFirst = 0x00249C60;
+// src: BEHAVIOUR which motion the partner of Char_ShoulderPartner starts, by whether it is down
+gShoulderPartnerFirst = 0x00249C64;
+// src: BEHAVIOUR File 1 twin of the same name: hits a character by the kind of attack
+Char_TakeHitByKind = 0x0063BEF0; // type:func
+// src: BEHAVIOUR the forward vector Zone_StartInteractionForCharacter turns by the character's heading
+gZoneFacingForward = 0x00718E60;
+// src: BEHAVIOUR where a character stands from a zone of kind 2, by motion group
+gZoneKind2Offsets = 0x00719730;
+// src: BEHAVIOUR where a character stands from a zone of kind 14
+gZoneKind14Offset = 0x00719760;
+// src: BEHAVIOUR where a character stands from a zone of kind 13
+gZoneKind13Offset = 0x00719780;
+// src: BEHAVIOUR where a character stands from a zone of kind 26 or 27: two rows by motion group for each
+gZoneKind26Offsets = 0x007197A0;
+// src: BEHAVIOUR where a character stands from a zone of kind 31
+gZoneKind31Offset = 0x007197D0;
+// src: BEHAVIOUR where a character stands from a zone of kind 34
+gZoneKind34Offset = 0x007197E0;
+// src: BEHAVIOUR the job a zone of kind 3 starts is the first
+gZoneKind3Jobs = 0x00718810;
+// src: TWIN File 1's Zone_StartInteractionForCharacter (0x005947C0)
+Zone_StartInteractionForCharacter = 0x0059B180; // type:func
+// src: TWIN File 1's Zone_OnDoorTouched (0x005929E0)
+Zone_OnDoorTouched = 0x00599220; // type:func
+// src: TWIN File 1's Zone_StepDoor (0x00591160)
+Zone_StepDoor = 0x005979B0; // type:func
+// src: BEHAVIOUR where an enemy stands on the other side (Zone_StepDoor)
+gDoorEnemyOffsets = 0x00719550;
+// src: BEHAVIOUR byte 1 of a door's 0x60-byte record in the room: 0 shut, 1 and 2 stop a zone (Zone_StepDoor)
+gDoorOpen = 0x004747C1;
+// src: BEHAVIOUR an s16 every 0x60 bytes, by door: not 0 picks door action 0x33 in Zone_StepDoor; broken down is a guess
+gDoorBroken = 0x00479736;
+// src: BEHAVIOUR sounds of GammaHunter_PlayMotionEvents: on the ground, in water
+gGammaHunterStepSounds = 0x00249B68;
+// src: BEHAVIOUR sounds of GammaHunter_PlayMotionEvents in motion 0x97: on the ground, in water
+gGammaHunterStepSoundsB = 0x00249B70;
+// src: BEHAVIOUR sounds of GammaHunter_PlayMotionEvents in motion 0x9F: on the ground, in water
+gGammaHunterStepSoundsC = 0x00249B78;
+// src: BEHAVIOUR sounds of GammaHunter_PlayMotionEvents in motions 0x131 to 0x164: on the ground, in water
+gGammaHunterFallSounds = 0x00249B80;
+// src: BEHAVIOUR sounds of GammaHunter_PlayMotionEvents in motion 0x9E: on the ground, in water
+gGammaHunterCrySounds = 0x00249B88;
+// src: TWIN File 1's GammaHunter_PlayMotionEvents (0x005E8620)
+GammaHunter_PlayMotionEvents = 0x005F56B0; // type:func
+// src: BEHAVIOUR the colour of the headings on the results pages
+gResultHeadingColor = 0x0071B674;
+// src: BEHAVIOUR the colour of the values on the results pages
+gResultTextColor = 0x0071B670;
+// src: BEHAVIOUR the colour of a new record on the results pages
+gResultRecordColor = 0x0071B678;
+// src: BEHAVIOUR sprites of ResultScreen_DrawPlayersDifficulty: the bars behind the rows
+gPlayersModePageRows = 0x0071BAB0;
+// src: BEHAVIOUR sprites of ResultScreen_DrawPlayersDifficulty: the frames of the rows
+gPlayersModePageBoxes = 0x0071BAF8;
+// src: BEHAVIOUR sprite of the players' pages while byte 0xA7 of gGame is set
+gPlayersPageMarkOn = 0x0071B830;
+// src: BEHAVIOUR sprite of the players' pages while byte 0xA7 of gGame is clear
+gPlayersPageMarkOff = 0x0071B83C;
+// src: BEHAVIOUR two sprites of the players' pages
+gPlayersPageLabels = 0x0071B848;
+// src: BEHAVIOUR the second sprite of gPlayersListRows: the heading's bar
+gPlayersListHeading = 0x0071B8CC;
+// src: BEHAVIOUR sprites of the list of players: the frames
+gPlayersListBoxes = 0x0071B920;
+// src: BEHAVIOUR the button below the list of players while the cursor is not on it
+gPlayersPageButton = 0x0071BA10;
+// src: BEHAVIOUR the record mark beside the time in ResultScreen_DrawPlayersDifficulty
+gPlayersModePageTimeRecord = 0x0071B890;
+// src: BEHAVIOUR the record mark beside the points in ResultScreen_DrawPlayersDifficulty
+gPlayersModePagePointsRecord = 0x0071B89C;
+// src: BEHAVIOUR where the texts of ResultScreen_DrawPlayersDifficulty go
+gPlayersModePageTextPos = 0x0071BBF0; // size:0x38
+// src: BEHAVIOUR where the texts of the list of players go, six for each
+gPlayersListTextPos = 0x0071BA60;
+// src: BEHAVIOUR the letters of the time's rank in ResultScreen_DrawPlayersDifficulty
+gPlayersModePageRanks = 0x00249AB8;
+// src: BEHAVIOUR where the line about room in the address book goes
+gPlayersListRoomX = 0x00249AA8;
+// src: BEHAVIOUR where the line about room in the address book goes
+gPlayersListRoomY = 0x00249AAA;
+// src: BEHAVIOUR format of the share of events found
+gPlayersPagePercentFmt = 0x007525B8;
+// src: BEHAVIOUR format of the share of events found, with full-width signs
+gPlayersPagePercentWideFmt = 0x007525B0;
+// src: BEHAVIOUR format of the rank and the time
+gPlayersPageTimeFmt = 0x007525C0;
+// src: BEHAVIOUR format of the facts collected
+gPlayersPageNumberFmt = 0x007525D8;
+// src: BEHAVIOUR format of the points
+gPlayersModePagePointsFmt = 0x007525E8;
+// src: BEHAVIOUR says how many more players the address book holds
+gPlayersListRoomFmt = 0x007525E0;
+// src: TWIN File 1's ResultScreen_RunOnline (0x005CFB00)
+ResultScreen_RunOnline = 0x005D0FE0; // type:func
+// src: TWIN File 1's ResultScreen_DrawPlayersDifficulty (0x005D0D10)
+ResultScreen_DrawPlayersDifficulty = 0x005D1D60; // type:func
+// src: TWIN File 1's ResultScreen_DrawFrame (0x005D2DB0)
+ResultScreen_DrawFrame = 0x005D1BA0; // type:func
+// src: BEHAVIOUR in NETAQ.BIN; called by ResultScreen_RunOnline and its pages
+MatchPlayer_GetNamesByCode = 0x007D6A40; // type:func
+// src: BEHAVIOUR in NETAQ.BIN; called by ResultScreen_RunOnline and its pages
+count_free_name_rows = 0x007D6D60; // type:func
+// src: BEHAVIOUR in NETAQ.BIN; called by ResultScreen_RunOnline and its pages
+lookup_session_name = 0x007D6DA0; // type:func
+// src: BEHAVIOUR in NETAQ.BIN; called by ResultScreen_RunOnline and its pages
+MatchPlayer_SetFlag = 0x007D6E40; // type:func
+// src: BEHAVIOUR in SUBMAIN.BIN; called by ResultScreen_RunOnline and its pages
+can_show_player = 0x00350710; // type:func
+// src: BEHAVIOUR in the main program; called by ResultScreen_RunOnline and its pages
+get_result_page_words = 0x001C1AA0; // type:func
+// src: BEHAVIOUR in SUBMAIN.BIN; called by ResultScreen_RunOnline and its pages
+Score_FindResultPage = 0x0034E4B0; // type:func
+// src: TWIN File 1's Door_ChooseSoundCode: the sound code of a door by its model's kind; here from the scenario's table
+Door_ChooseSoundCode = 0x00543FD0; // type:func
+// src: BEHAVIOUR in SUBMAIN.BIN; its name there
+Score_GetEventsFoundPercent = 0x00350C40; // type:func
+// src: TWIN File 1's Char_SlideToDoorSpot: Char_StepToDoorSpot calls it for how 1
+Char_SlideToDoorSpot = 0x006427B0; // type:func
+// src: BEHAVIOUR motions of Char_HeldAndDragged, three for each motion group
+gHeldAndDraggedMotions = 0x0071E7E0;
+// src: BEHAVIOUR Char_HeldAndDragged draws the character here
+gHeldAndDraggedSpot = 0x0071EAA0;
+// src: BEHAVIOUR Char_HeldAndDragged puts a dying character here
+gHeldAndDraggedDeathSpot = 0x0071EAB0;
+// src: BEHAVIOUR motions of Char_HeldAndTakenAway, four for each motion group
+gHeldAndTakenMotions = 0x0071E9C0;
+// src: BEHAVIOUR Char_HeldAndTakenAway draws the character here before hiding it
+gTakenAwaySpot = 0x0071EB00;
+// src: BEHAVIOUR action 5, step 13: a held character is drawn to a spot before the enemy
+Char_HeldAndDragged = 0x0061AF90; // type:func
+// src: BEHAVIOUR action 5, step 22: a held character is hurt, then drawn in and hidden
+Char_HeldAndTakenAway = 0x0061EE60; // type:func
+// src: BEHAVIOUR moves a point from one place to another along a Hermite curve of start slope 0 and end slope 3
+Vec3_BlendSpeedingUp = 0x00639CF0; // type:func
+// src: BEHAVIOUR the room map file: Map_DrawFloor and list_room_map_parts add its offsets to it, as File 1 does with gOptions.mapBuf
+gMapFile = 0x0076A700;
+// src: BEHAVIOUR draws the rooms of a floor of gMapScreen.floors
+Map_DrawFloor = 0x006B6B00; // type:func
+// src: BEHAVIOUR Map_DrawScreen draws this list of sprites
+gMapSprites = 0x0073FC20;
+// src: BEHAVIOUR Map_DrawScreen draws this list when the map has several floors
+gMapFloorSprites = 0x0073FE00;
+// src: BEHAVIOUR Map_DrawScreen puts one of these in place of sprite 24, by the button setting
+gMapButtonIcons = 0x00740C48;
+// src: BEHAVIOUR Map_DrawScreen puts one of these in place of sprite 23, by the button setting
+gMapFloorButtonIcons = 0x00740C58;
+// src: BEHAVIOUR the two triangles Map_DrawScreen turns by our player's heading
+gMapArrow = 0x00740C70;
+// src: BEHAVIOUR Map_DrawScreen: the picture of each kind of position record
+gRecordIcons = 0x0024A238;
+// src: BEHAVIOUR page 2 of the menu: draws the floor shown (Map_DrawFloor, Map_DrawDoors), the players on it and the names
+Map_DrawScreen = 0x006C6DD0; // type:func
+// src: BEHAVIOUR draws the doors of the rooms seen, from the lists of get_or_mark_marker_group
+Map_DrawDoors = 0x006B74F0; // type:func
+// src: BEHAVIOUR page 2 of the menu: changes the floor, size and place of gMapDefinition by gMenu's buttons and sticks
+Map_RunScreen = 0x006C33A0; // type:func
+// src: TWIN built from the same source
+center_map_view_on_player = 0x006B6490; // type:func
+// src: BEHAVIOUR ItemMenu_RunScreen: the answer (0 or 1) of a question
+gItemChoice = 0x007671F2;
+// src: BEHAVIOUR moves gItemCursor and runs the step of the item screen (gUiScreen->step)
+ItemMenu_RunScreen = 0x006BF640; // type:func
+// src: BEHAVIOUR ItemMenu_RunBox keeps it in unk3071 before a swap, a store or a move
+gBoxShownRow = 0x0076A60C;
+// src: BEHAVIOUR per list of actions its actions, ended by 0xFF
+gItemActionLists = 0x0073F330;
+// src: BEHAVIOUR ItemMenu_RunBox sets it after combine_selected_items
+gItemsCombined = 0x00491340;
+// src: BEHAVIOUR runs the step of the item box (gUiScreen->step): actions, combining, swapping, storing
+ItemMenu_RunBox = 0x006C0520; // type:func
+// src: BEHAVIOUR fills gCharRelations, gPlayerRelations and gNpcRelations and the lists sorted by distance
+Rel_UpdateAll = 0x006B3800; // type:func
+// src: BEHAVIOUR Rel_UpdateAll lists each enemy's players in it, nearest first
+gPlayersNearEnemy = 0x003856D0;
+// src: BEHAVIOUR Rel_UpdateAll lists each NPC's enemies in it, nearest first
+gEnemiesNearNpc = 0x003854D0;
+// src: BEHAVIOUR Rel_UpdateAll lists each enemy's NPCs in it, nearest first
+gNpcsNearEnemy = 0x003852D0;
+// src: BEHAVIOUR Rel_UpdateAll lists each player's NPCs in it, nearest first
+gNpcsNearPlayer = 0x00385280;
+// src: BEHAVIOUR Rel_UpdateAll lists each NPC's players in it, nearest first
+gPlayersNearNpc = 0x00385230;
+// src: BEHAVIOUR Rel_UpdateAll fills it: how each player stands to each NPC
+gPlayerNpcRelations = 0x003859F0;
+// src: BEHAVIOUR Rel_UpdateAll lists each player's enemies in it, nearest first
+gEnemiesNearPlayer = 0x00385860;
+// src: BEHAVIOUR relation.h: Relation [8][8], how each character stands to each other one (distance, angle); beside gPlayerRelations for things (read-names)
+gCharRelations = 0x00387890;
+// src: BEHAVIOUR enemy type 22 comes in by its set's door: Char_StartDoorOrPose, Switch_GetStatus, then a step a frame through it
+AlphaHunter_ComeThroughDoor = 0x005EF370; // type:func
+// src: BEHAVIOUR enemy type 10 goes from route node to node (Nav_NeighbourToward), turning on the spot between them
+Caterpillar_CrawlFarAlongRoute = 0x0069BB50; // type:func
+// src: BEHAVIOUR enemy type 10: compares the floor at two points of its body and sets its pitch and bends
+Caterpillar_TiltToFloor = 0x0069FE70; // type:func
+// src: BEHAVIOUR AlphaHunter_ComeThroughDoor turns it to the door's heading and adds it to the spot before the door
+gHunterDoorWaitOffset = 0x0071CFA0;
+// src: BEHAVIOUR AlphaHunter_ComeThroughDoor turns it to the hunter's heading and moves it by it each frame
+gHunterDoorStep = 0x0071CFB0;
+// src: BEHAVIOUR Caterpillar_TiltToFloor turns a point with the caterpillar into it
+gCaterpillarTurnedPoint = 0x00766758;
+// src: BEHAVIOUR Caterpillar_CrawlFarAlongRoute compares the motion with it before it starts motion 2
+gCaterpillarCrawlMotion = 0x0073C530;
+// src: BEHAVIOUR the player upper body step in File 1 place of Char_StepStyleShot: fires by hold style, with closing motions of its own
+Char_StepStyleShotF2 = 0x0064E5B0; // type:func
+// src: BEHAVIOUR Caterpillar_ChaseTarget compares the motion with it before it starts motion 3
+gCaterpillarChaseMotion = 0x0073C536;
+// src: BEHAVIOUR step 2 of the caterpillar movement action: crawls after its target, straight or by its route, and turns round when it is behind
+Caterpillar_ChaseTarget = 0x0069A390; // type:func
+// src: BEHAVIOUR File 2 own version of File 1 Placement_CreateRoomEnemies: makes the enemies of the room entered from its sets and loads their sounds
+Placement_CreateRoomEnemies = 0x00696610; // type:func
+// src: BEHAVIOUR called on each new enemy right after Enemy_SetUpFromSet, where File 1 calls its Enemy_LoadTargetPriorities
+Enemy_LoadTargetPriorities = 0x00697200; // type:func
+// src: TWIN Placement_CreateRoomEnemies reads it by enemy type as File 1's reads D_006D7040
+D_006D7040 = 0x00719150;
+// src: TWIN Placement_CreateRoomEnemies reads it by D_006D7040's row as File 1's reads D_006D7110
+D_006D7110 = 0x00719220;
+// src: TWIN Placement_CreateRoomEnemies reads it by room as File 1's reads D_00720030
+D_00720030 = 0x00766630;
+// src: TWIN Placement_CreateRoomEnemies reads it by room as File 1's reads D_007200B0
+D_007200B0 = 0x007666B0;
+// src: TWIN Placement_CreateRoomEnemies clears it first, as File 1's clears D_0023BF80
+D_0023BF80 = 0x0024B1D4;
+// src: TWIN Char_StepStyleShotF2 sets it where File 1's Char_StepStyleShot sets D_00389695
+D_00389695 = 0x0038AE15;
+// src: TWIN Char_StepStyleShotF2 counts in it where File 1's Char_StepStyleShot counts in D_00389658
+D_00389658 = 0x0038ADD8;
+// src: TWIN Char_StepStyleShotF2 takes its motions from it as File 1's Char_StepStyleShot from D_006F17BA
+D_006F17BA = 0x0073285A;
+// src: BEHAVIOUR picks the walking step that fits how the character is moved to a place
+Char_ChoosePushStep = 0x00637BE0; // type:func
+// src: BEHAVIOUR 0.6, a constant of the main program that Char_ChoosePushStep compares a speed with
+D_002492A4 = 0x002492A4;
+// src: TWIN SUBMAIN.BIN's function, which Char_ChoosePushStep calls as File 1's does
+get_shorter_turn_direction = 0x0034A1E0;
+// src: BEHAVIOUR File 2 own version of Char_StepStruck: a hit character turns, staggers or falls and slides, or leans down a wall
+Char_StepStruckF2 = 0x0059D490; // type:func
+// src: TWIN Char_StepStruckF2 starts from it as File 1's Char_StepStruck starts from gStruckDirection
+gStruckDirection = 0x00719120;
+// src: BEHAVIOUR what a character with a partner on its shoulder does by the controls
+Char_SteerPair = 0x00602AD0; // type:func
+// src: BEHAVIOUR loads the weapon in hand from what the character carries, by the kind of weapon
+Char_StepReload = 0x00649310; // type:func
+// src: BEHAVIOUR loads one item with another, both picked on the item screen
+Char_StepCombineItems = 0x0064A8A0; // type:func
+// src: TWIN File 2 copy of advance_item_use_phase_a: loads the item in hand while the button is held, once each time the motion comes round
+Char_LoadWhileHeld = 0x00648FB0; // type:func
+// src: TWIN File 2 copy of advance_item_use_motion_b: the same for other parts of Char_StepReload
+Char_LoadWhileHeldB = 0x006490D0; // type:func
+// src: TWIN File 2 copy of advance_item_use_motion_c: the same for other parts of Char_StepReload
+Char_LoadWhileHeldC = 0x006491F0; // type:func
+// src: TWIN f1 Char_ReceiveUpdate
+Char_ReceiveUpdate = 0x0065DE20; // type:func
+// src: BEHAVIOUR takes n rounds from a weapon's slot, and marks it empty (flag 0x40) when none are left
+ItemSlot_UseUpShots = 0x00586650; // type:func
+// src: TWIN f1 Char_ThrowHeldItem
+Char_ThrowHeldItem = 0x005C9740; // type:func
+// src: TWIN f1 classify_actor_action_A2
+classify_actor_action_A2 = 0x00661080; // type:func
+// src: TWIN f1 Item_UseOne
+Item_UseOne = 0x00586500; // type:func
+// src: BEHAVIOUR the numbers of the walls that pushed this time
+gPushingWalls = 0x0024B120;
+// src: BEHAVIOUR runs the puzzle that shows how many are left on a digit and lights lamps, twice
+Job_RunCountdownPuzzle = 0x006E1880; // type:func
+// src: BEHAVIOUR returns the sum of the four players' 16-bit counters at 0x1318 of the scene data
+PlayerSet_SumCounters = 0x0058B600; // type:func
+// src: TWIN f1 Enemy_WriteMessage
+Enemy_WriteMessage = 0x006E7E20; // type:func
+// src: TWIN f1 Enemy_ApplyMessage
+Enemy_ApplyMessage = 0x006E84A0; // type:func
+// src: BEHAVIOUR the point of the room that a head looks at in mode 2 (Char_UpdateHeadLook), 170 above it
+gRoomLookPoint = 0x0047CE68;
+// src: TWIN f1 Char_TurnHead
+Char_TurnHead = 0x00634F40; // type:func
+// src: TWIN f1 Char_FindEnemyInView
+Char_FindEnemyInView = 0x006328D0; // type:func
+// src: TWIN f1 ItemMenu_Run
+ItemMenu_Run = 0x006C17D0; // type:func
+// src: TWIN f1 ItemMenu_FillCells
+ItemMenu_FillCells = 0x006BDB50; // type:func
+// src: TWIN f1 ItemMenu_GetCellListKind
+ItemMenu_GetCellListKind = 0x006BE890; // type:func
+// src: BEHAVIOUR ItemMenu_Run: the kind of the list of actions that is open for the item chosen
+gItemListKind = 0x00767255;
+// src: BEHAVIOUR ItemMenu_Run clears 0x5C bytes from here when the item page starts: what is selected on it
+gItemSelection = 0x007671F0;
+// src: BEHAVIOUR ItemMenu_Run: how many rows of the bag the cursor may take (count_row_entries_in_use)
+gBagRowCount = 0x0076720F;
+// src: BEHAVIOUR ItemMenu_Run: how many rows each character's bag has
+gBagSizes = 0x0024A230;
+// src: BEHAVIOUR ItemMenu_FillCells and ItemMenu_Run: per player, 1 gives the short list of actions (0x10)
+gPlayerItemsHidden = 0x00767245;
+// src: BEHAVIOUR the kind of action list of the cell last asked about (ItemMenu_GetCellListKind)
+gCellListKind = 0x0076A608;
 D_249148 = 0x00249148;
 D_24923C = 0x0024923C;
 // src: TWIN SUBMAIN's RoomItem_DrawF2, which the item screen calls (as File 1's game list names RoomItem_Draw)
 RoomItem_DrawF2 = 0x00345770; // type:func
+// src: BEHAVIOUR the caterpillar's target, which Caterpillar_ChaseTarget goes after
+gCaterpillarTarget = 0x0024B1F4;
+// src: BEHAVIOUR how far the caterpillar is from the point it goes to; within 50 it picks the next one
+gCaterpillarGoalDistance = 0x0024B1E4;
+// src: BEHAVIOUR four lengths of a wait, one picked at random for the caterpillar's timer1
+gCaterpillarWaits = 0x00249FD0;

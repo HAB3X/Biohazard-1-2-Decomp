@@ -20,7 +20,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | [movies/](movies) | Playing the movies (CRI Sofdec) | 48 |
 | [not_sorted_yet/](not_sorted_yet) | Code whose place nobody has worked out yet | 194 |
 | [pictures_and_textures/](pictures_and_textures) | Pictures, textures and video memory | 80 |
-| [sound/](sound) | Sound effects and music | 109 |
+| [sound/](sound) | Sound effects and music | 108 |
 | [starting_up/](starting_up) | Starting the game, the options and running each frame | 316 |
 | [text/](text) | Fonts and writing text on the screen | 107 |
 

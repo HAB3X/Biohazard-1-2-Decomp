@@ -44,7 +44,7 @@ typedef struct {
    s16 locals
    File 1 only. */
 #ifdef NON_MATCHING
-void place_inventory_cursor(s32 entry, u8 *outEntry, u8 player, s32 which, s32 second) {
+void place_inventory_cursor(u8 entry, u8 *outEntry, s32 player, s32 which, s32 second) {
     ItemMenu *menu;
     ItemMenuRow *row;
     s16 before = 0;

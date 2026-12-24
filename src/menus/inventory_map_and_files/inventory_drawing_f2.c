@@ -35,9 +35,9 @@ extern UiSprite D_006FEA80[];
 extern UiSprite D_006FE9F0[];
 extern UiSprite D_006FEAD0[];
 extern UiSprite D_006FEDE0[];
-extern AtlasEntry D_006FE570[];
+extern AtlasEntry gMenuIcons[];
 extern u8 D_00720B80[];
-extern u8 D_00723F94[];
+extern u8 gItemModelShown[];
 extern s16 D_0023B208;
 s32 item_shows_count(s32 flags, u16 content);
 void draw_held_item_marker(s32 n);
@@ -193,7 +193,7 @@ void draw_inventory_screen(void) {
             s = *p++;
             if (i == 3 || i == 4) {
                 s.id += D_00720B80[gGamePlayerNo[0] + 0x49];
-                e = &D_006FE570[s.id];
+                e = &gMenuIcons[s.id];
                 *pw = e->w;
                 *ph = e->h;
                 draw_ui_sprites(&s, 1, 0x80FFFFFF);
@@ -222,7 +222,7 @@ void draw_inventory_screen(void) {
         func_006B4C70();
         draw_item_message();
         Inventory_DrawVirusPercent();
-        if (D_00723F94[0] != 0) {
+        if (gItemModelShown[0] != 0) {
             draw_item_screen_item_model();
         }
     }

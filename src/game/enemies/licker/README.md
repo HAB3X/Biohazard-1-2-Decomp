@@ -94,6 +94,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Licker_FallFromSurfaceStep` | Action 3, step 4 |
 
+### [licker_follow_surface.c](licker_follow_surface.c)
+
+| Function | What it does |
+|---|---|
+| `start_surface_turn` | Remembers what the licker was doing and starts turning onto another surface, at the given sub-step |
+| `face_along` | Turns the licker along the line between two points; when it crawls sideways, a quarter turn off it |
+| `Licker_FollowSurfaceEdge` | Follows the surface the licker clings to round a corner, or goes back to the last place that held it |
+
 ### [licker_goal_and_heading_f1.c](licker_goal_and_heading_f1.c)
 
 **File 1 only.**
@@ -262,7 +270,6 @@ Drafts that do not match the game yet: `Licker_KnockedOffSurfaceStep`.
 | `Licker_HiddenStepEmptyThree` | Action 5, step 3 (File 2): does nothing |
 | `Licker_HideStep` | Action 5, step 5 |
 | `Licker_BuildMatrixAndMove` | Builds the licker's matrix from its rotation (and the tilt of the wall or ceiling it holds), moves it by its own movement and the outside push stored for this ... |
-| `Licker_BuildMatrixAndMoveB` | The same code as Licker_BuildMatrixAndMove: the original program keeps two copies of it |
 
 ### [licker_turn_and_hidden_steps.c](licker_turn_and_hidden_steps.c)
 

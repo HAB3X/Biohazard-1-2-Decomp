@@ -995,8 +995,8 @@ s32 single_task_step_request_823040_and_wait(DrawObjFull *obj) {
     return 0;
 }
 
-/* Sub-step: watch the enemy that D_003840E0 lists for the lead player's kind and attack it (step 6) once, or five
-   times when the weapon has flag 8.
+/* Sub-step: watch the enemy that gEnemiesNearPlayer lists for the lead player's kind and attack it (step 6) once, or
+   five times when the weapon has flag 8.
    Both games. */
 s32 task_step_reference_target_action6(DrawObjFull *obj) {
     u8 n;
@@ -1004,7 +1004,7 @@ s32 task_step_reference_target_action6(DrawObjFull *obj) {
     switch (obj->thinkStep[3]) {
     case 0:
         obj->thinkStep[3]++;
-        n = D_003840E0[gPlayers[0].kind][0];
+        n = gEnemiesNearPlayer[gPlayers[0].kind][0];
         if (n == 0xFF) {
             obj->thinkStep[3] = 0xFF;
             break;

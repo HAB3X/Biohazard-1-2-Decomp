@@ -97,7 +97,7 @@ void ResultScreen_Update(void) {
         if (w->mode == 1) {
             switch (w->step) {
             case 0:
-                func_005D1D60();
+                ResultScreen_DrawPlayersDifficulty();
                 return;
             case 1:
                 func_005D2710();
@@ -204,7 +204,7 @@ void GamePhase_ShowResultsOnline(void) {
         ResultScreen_Init();
         D_0023AAD0->step++;
     case 2:
-        if (func_005D0FE0() != 0) {
+        if (ResultScreen_RunOnline() != 0) {
             D_0023AAD0->step++;
             D_0023AAD0->step2 = 1;
         }

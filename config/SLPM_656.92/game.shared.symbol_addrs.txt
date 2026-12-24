@@ -621,7 +621,7 @@ ItemSlot_FindOwned = 0x005892E0; // type:func
 ItemSlot_ChangeItem = 0x005894D0; // type:func
 ItemSlot_SetItem = 0x00589570; // type:func
 func_00584790 = 0x005895C0; // type:func
-func_00584800 = 0x00589630; // type:func
+ItemSlot_GetWeapon = 0x00589630; // type:func
 get_resource_template_signed_byte = 0x005896A0; // type:func guess
 ItemSlot_GetFullCount = 0x00589750; // type:func
 // src: BEHAVIOUR blind reading round 4: reader name says what the code returns; ours spells offsets
@@ -1188,7 +1188,7 @@ ResultScreen_DecodeLine = 0x005D31D0; // type:func
 NpcRecord_FindIndex = 0x005D3250; // type:func
 // src: BEHAVIOUR draws the 0x20 by 0x19 cursor picture and two sprites and steps cursorFrame
 ResultScreen_DrawCursor = 0x005D32B0; // type:func
-// src: BEHAVIOUR draws a 0x20 square picture of D_006D98F0 and steps cursorFrame
+// src: BEHAVIOUR draws a 0x20 square picture of gPlayersListRows and steps cursorFrame
 ResultScreen_DrawPictureCursor = 0x005D3340; // type:func
 // src: BEHAVIOUR counts the first three entries whose bit is set in entryBits and whose state is not 2
 ResultScreen_CountEntries = 0x005D33D0; // type:func
@@ -1983,7 +1983,8 @@ GMutant_ChooseNext = 0x00669920; // type:func
 GMutant_MoveByMotionStep = 0x00669A30; // type:func
 // src: BEHAVIOUR body: starts a motion with one variation's motion banks
 GMutant_SetMotion = 0x00669B60; // type:func
-func_00658830 = 0x00669C30; // type:func
+// src: BEHAVIOUR runs one joint's scale tracks (D_006DF170) by a frame and scales its bone; run for each of the 22 joints
+GMutant_SwellJoint = 0x00669C30; // type:func
 func_00659040 = 0x0066A440; // type:func
 // src: BEHAVIOUR steps through the eight motions of a stagger
 GMutant_NextStaggerMotion = 0x0066A810; // type:func
@@ -2821,7 +2822,6 @@ initialize_record_route_from_integer_xyz = 0x006B2920; // type:func guess
 // src: BEHAVIOUR BEHAVIOUR: steps the route cursor, picks the next route point and writes the set's wait and new room; sends the move to the other players
 advance_enemy_set_route = 0x006B2C70; // type:func guess
 build_previous_current_next_route_node = 0x006B2DC0; // type:func guess
-rebuild_target_distance_bearing_admission_caches_and_sorted_lists_candidate = 0x006B3800; // type:func
 Rel_SortByDistance = 0x006B4330; // type:func
 // src: BEHAVIOUR state 0 of the NPC model 0x67 update (player_npc_pool.c assigns it to n->update for that model)
 Npc67_Init = 0x006B44A0; // type:func guess
@@ -2912,7 +2912,7 @@ clear_text_window = 0x006BB2D0; // type:func
 set_window_text_jp = 0x006BB400; // type:func
 func_006ABD70 = 0x006BB550; // type:func
 draw_message_subtitle = 0x006BB7E0; // type:func guess
-// src: BEHAVIOUR clears the menu state D_00720BE0 and points gUiScreen and gMapDefinition at their areas; callers are game setup and message data
+// src: BEHAVIOUR clears the menu state gMenu and points gUiScreen and gMapDefinition at their areas; callers are game setup and message data
 init_in_game_menu = 0x006BBAC0; // type:func
 reset_ui_state_for_previous_subpage = 0x006BBB30; // type:func
 cycle_ui_subpage = 0x006BBB80; // type:func guess
@@ -2954,7 +2954,7 @@ move_bounded_byte_cursor = 0x006BEB40; // type:func guess
 move_item_cursor = 0x006BEC00; // type:func
 // src: BEHAVIOUR counts the entries other than -1 among the four after the first of row n of D_006FFC30
 count_row_entries_in_use = 0x006BEED0; // type:func guess
-// src: BEHAVIOUR sets gItemSelecting (and clears D_00720B98), the selection mode flag draw_item_counts tests
+// src: BEHAVIOUR sets gItemSelecting (and clears gItemPagePart), the selection mode flag draw_item_counts tests
 start_item_selection = 0x006BEF20; // type:func guess
 // src: BEHAVIOUR clears gItemSelecting, which draw_item_counts tests as 'selection mode on'
 end_item_selection = 0x006BEF40; // type:func
@@ -2963,9 +2963,8 @@ update_item_prompt = 0x006BF4F0; // type:func
 find_free_extra_item_slot = 0x006C0470; // type:func guess
 // src: BEHAVIOUR clears seven bytes of the item screen state and plays menu sound 2
 reset_item_screen_state = 0x006C1730; // type:func
-// src: BEHAVIOUR compares byte 0, byte 1 and the halfword at 2 of the cell D_00720B84 points at with its arguments (used flag, item id, content id)
+// src: BEHAVIOUR compares byte 0, byte 1 and the halfword at 2 of the cell gItemCellA points at with its arguments (used flag, item id, content id)
 selected_cell_differs = 0x006C1780; // type:func
-func_006B1D00 = 0x006C17D0; // type:func
 // src: BEHAVIOUR calls Item_Combine on the slot and the selected storage slot and reacts to its result
 combine_selected_items = 0x006C2AC0; // type:func
 // src: BEHAVIOUR walks the four listed players forward or backward from the selected one and returns the next in use
@@ -2991,7 +2990,7 @@ draw_held_item_marker = 0x006C4FC0; // type:func
 draw_item_counts = 0x006C5030; // type:func
 // src: BEHAVIOUR draws one button per action of an 0xFF-ended list with the action's label text
 draw_item_action_buttons = 0x006C52C0; // type:func
-// src: BEHAVIOUR draws the item message text D_00720BE0.text for as long as its timer runs, then clears it
+// src: BEHAVIOUR draws the item message text gMenu.text for as long as its timer runs, then clears it
 draw_item_message = 0x006C54F0; // type:func guess
 // src: BEHAVIOUR formats the string of the selected cell (unk3040 + 8) or D_0070DDE8 into D_007204E0; no caller found
 format_selected_item_text = 0x006C5570; // type:func
@@ -3012,7 +3011,6 @@ count_found_files = 0x006C67B0; // type:func
 draw_item_screen_item_model = 0x006C6A10; // type:func
 // src: BEHAVIOUR descriptions of both versions: draws the selected (File 2: local) player's virus percentage as sprite digits unless flag 0x1000 is set
 Inventory_DrawVirusPercent = 0x006C6B20; // type:func
-func_006B72D0 = 0x006C6DD0; // type:func
 // src: BEHAVIOUR names and descriptions come from SpecialItem_CopyName and func_006ABA20, which read the special item messages D_0023BFD0 (spitem.dat)
 draw_special_item_list_page = 0x006C81E0; // type:func
 draw_menu_page_five = 0x006C8DE0; // type:func
@@ -3024,7 +3022,7 @@ draw_menu_page = 0x006C8FA0; // type:func guess
 register_menu_draw = 0x006C9110; // type:func guess
 // src: BEHAVIOUR the matching unregister: clears gMenuDrawRegistered and unregisters draw_menu_page
 unregister_menu_draw = 0x006C9160; // type:func
-// src: BEHAVIOUR draws n Sprite2 entries: a picture of the atlas D_006FE570, or a plain box when kind is not 0
+// src: BEHAVIOUR draws n Sprite2 entries: a picture of the atlas gMenuIcons, or a plain box when kind is not 0
 draw_ui_sprites = 0x006C91A0; // type:func
 // src: BEHAVIOUR the record of the room's message file D_0023BFC4 whose first byte is the id (four records of 0x1084 bytes)
 find_room_message_block = 0x006C93B0; // type:func
@@ -3211,7 +3209,6 @@ MotionActor_PlayFrameSounds = 0x006DEAD0; // type:func guess
 CodeInput_EditDigits = 0x006DFD40; // type:func
 // src: BEHAVIOUR callback task turning a bound room model slot around Y along D_0023AAF0 keyframes
 ModelSlot_TurnYByCurve = 0x006E5E70; // type:func
-construct_actor_state_message_by_opcode_and_update_snapshot_candidate = 0x006E7E20; // type:func
 append_low_order_integer_bits = 0x006EFF90; // type:func guess
 read_low_order_integer_bits = 0x006F00C0; // type:func guess
 encode_float_xyz = 0x006F01D0; // type:func guess
@@ -3272,7 +3269,7 @@ D_006D5B70 = 0x00717C70;
 D_006D5B90 = 0x00717C90;
 D_006D5C00 = 0x00717D00;
 D_006D5F20 = 0x00717E20;
-D_006D6010 = 0x00717F20;
+gHitDefsThird = 0x00717F20;
 D_006D6120 = 0x007181A0;
 D_006D61E0 = 0x007182D0;
 D_006D61F0 = 0x007182E0;
@@ -3311,8 +3308,8 @@ D_006D7560 = 0x00719430;
 D_006D7580 = 0x00719450;
 D_006D75A0 = 0x00719470;
 D_006D75D0 = 0x007194A0;
-D_006D7600 = 0x007194F0;
-D_006D7630 = 0x00719520;
+gDoorStandOffsets = 0x007194F0;
+gDoorWalkOffsets = 0x00719520;
 D_006D7720 = 0x00719640;
 D_006D7780 = 0x007196A0;
 D_006D77A0 = 0x007196C0;
@@ -3338,7 +3335,7 @@ D_006D8B30 = 0x0071ACE0;
 D_006D8EB0 = 0x0071B000;
 D_006D8F60 = 0x0071B0B0;
 D_006D8F80 = 0x0071B0D0;
-D_006D98F0 = 0x0071B8C0;
+gPlayersListRows = 0x0071B8C0;
 D_006D9A60 = 0x0071BA30;
 D_006D9A78 = 0x0071BA48;
 D_006DA8A0 = 0x0071C570;
@@ -3430,12 +3427,14 @@ D_006E0550 = 0x007212B0;
 D_006E0570 = 0x007212D0;
 D_006E0580 = 0x007212E0;
 D_006E0670 = 0x007213D0;
-D_006E06A0 = 0x007213F0;
+// src: BEHAVIOUR each scaled joint's track group and bone, read by GMutant_SwellJoint
+gGMutantScaleJoints = 0x007213F0;
 D_006E06A1 = 0x007213F1;
-D_006E06D0 = 0x00721420;
+// src: BEHAVIOUR the frames each joint waits before it starts to swell
+gGMutantScaleDelays = 0x00721420;
 D_006E0710 = 0x00721460;
 D_006E0730 = 0x00721480;
-D_006E0750 = 0x007214A0;
+gHitDefsSecond = 0x007214A0;
 D_006E2090 = 0x00723B70;
 D_006E2484 = 0x00724134;
 gScriptBuiltInRoutine = 0x007251C0;
@@ -3501,7 +3500,7 @@ D_006E78F0 = 0x00729070;
 D_006E78F4 = 0x00729074;
 D_006E78FC = 0x0072907C;
 D_006E7C10 = 0x007293C0;
-D_006E7C90 = 0x00729490;
+gHitDefsMain = 0x00729490;
 D_006EBFA0 = 0x0072D800;
 D_006EC0C8 = 0x0072D958;
 D_006EC0D8 = 0x0072D968;
@@ -3577,7 +3576,7 @@ D_006FE340 = 0x0073F100;
 D_006FE4E0 = 0x0073F2F0;
 D_006FE508 = 0x0073F318;
 D_006FE509 = 0x0073F319;
-D_006FE570 = 0x0073F380;
+gMenuIcons = 0x0073F380;
 D_006FE9F0 = 0x0073F800;
 D_006FEA80 = 0x0073F890;
 D_006FEAD0 = 0x0073F8E0;
@@ -3631,7 +3630,7 @@ D_00709522 = 0x0074DD82;
 D_00709540 = 0x0074DDA0;
 D_0070956A = 0x0074DDCA;
 D_0070958E = 0x0074DDEE;
-D_006DC780 = 0x0074E5A0;
+gEnemyMessageLengths = 0x0074E5A0;
 jtbl_00709680 = 0x00751280;
 jtbl_007096A0 = 0x007512A0;
 jtbl_00709770 = 0x00751410;
@@ -3733,11 +3732,11 @@ D_0070E538 = 0x00755C28;
 gObjectTriList = 0x00755DC0;
 // src: BEHAVIOUR the objects' triangles themselves: Coll_AddObjectTriangle writes entry gObjectTriCount, Coll_SweepSphereContacts reads them (read-names)
 gObjectTris = 0x00755E80;
-D_0070EE50 = 0x00756900;
-D_0070EE60 = 0x00756910;
-D_0070EE70 = 0x00756920;
-D_0070EED0 = 0x00756980;
-D_0070EF30 = 0x007569E0;
+gWallTouchIsEdge = 0x00756900;
+gWallTouchSide = 0x00756910;
+gWallTouchOnPlane = 0x00756920;
+gWallTouchPoint = 0x00756980;
+gWallTouchFrom = 0x007569E0;
 D_0070EF34 = 0x007569E4;
 D_0070EF38 = 0x007569E8;
 D_0070EFB8 = 0x00756A68;
@@ -3760,7 +3759,8 @@ D_0070F8B0 = 0x00757370;
 D_0070F8B4 = 0x00757374;
 // src: BEHAVIOUR player_3.c declares RoomActor[0x40]; Room_RegisterActor and the unregister and test functions walk it
 gRoomEntityRegistry = 0x007574B8;
-D_00710100 = 0x00757BC0;
+// src: BEHAVIOUR the 22 joints' scale state that GMutant_SwellJoint moves on
+gGMutantJointScales = 0x00757BC0;
 D_00710106 = 0x00757BC6;
 D_00710107 = 0x00757BC7;
 D_00710108 = 0x00757BC8;
@@ -3872,17 +3872,17 @@ D_00720B44 = 0x007671B4;
 D_00720B80 = 0x007671F0;
 // src: BEHAVIOUR start_item_selection sets it and end_item_selection clears it; draw_item_counts tests it as selection mode on (read-names)
 gItemSelecting = 0x007671F1;
-D_00720B84 = 0x007671F4;
-D_00720B88 = 0x007671F8;
-D_00720B8C = 0x007671FC;
-D_00720B92 = 0x00767202;
-D_00720B98 = 0x00767208;
-D_00720BA0 = 0x00767210;
-D_00720BA1 = 0x00767211;
-D_00720BA2 = 0x00767212;
-D_00720BA3 = 0x00767213;
+gItemCellA = 0x007671F4;
+gItemCellB = 0x007671F8;
+gItemRequestRow = 0x007671FC;
+gBoxTargetRow = 0x00767202;
+gItemPagePart = 0x00767208;
+gItemPopupOpen = 0x00767210;
+gItemPopupKind = 0x00767211;
+gBoxPickEnded = 0x00767212;
+gItemMessageShown = 0x00767213;
 D_00720BA4 = 0x00767214;
-D_00720BE0 = 0x00767250;
+gMenu = 0x00767250;
 D_00720BE1 = 0x00767251;
 D_00720BE2 = 0x00767252;
 // src: BEHAVIOUR files_and_map.c comment: the menu page that is open (4: the options screen); QuestNet_IsRunning compares it with 4
@@ -3899,7 +3899,7 @@ D_00723EC4 = 0x0076A534;
 D_00723EE0 = 0x0076A550;
 D_00723EE4 = 0x0076A554;
 D_00723F63 = 0x0076A5D3;
-D_00723F94 = 0x0076A604;
+gItemModelShown = 0x0076A604;
 // src: BEHAVIOUR register_menu_draw sets it to 1 when it registers draw_menu_page, unregister_menu_draw clears it (read-names)
 gMenuDrawRegistered = 0x0076A605;
 D_00723F96 = 0x0076A606;
@@ -4088,7 +4088,7 @@ D_00387672 = 0x00388DF2;
 D_0038768C = 0x00388E0C;
 D_00387770 = 0x00388EF0;
 D_00387890 = 0x00389120;
-D_00389740 = 0x0038AE30;
+gItemCursor = 0x0038AE30;
 D_00389748 = 0x0038AE38;
 D_00389749 = 0x0038AE39;
 D_00389750 = 0x0038AE40;
@@ -4125,7 +4125,7 @@ D_003ACD80 = 0x003B11B0;
 gRoomLightSets = 0x003B17B0;
 // src: BEHAVIOUR RoomCams: the room camera work
 gRoomCameras = 0x003B31D0;
-D_003AEF84 = 0x003B3200;
+gRoomCameraUse = 0x003B3200;
 D_003B8490 = 0x003BC500;
 D_003B9490 = 0x003BD500;
 D_003BB520 = 0x003BF590;
@@ -4148,7 +4148,7 @@ D_00472BC8 = 0x00477318;
 D_00472D00 = 0x00477450;
 D_00472D10 = 0x00477460;
 D_00472F10 = 0x00477660;
-D_004747C1 = 0x00479721;
+gDoorOpen = 0x00479721;
 D_004747C2 = 0x00479722;
 D_00476DC5 = 0x0047BD25;
 // src: BEHAVIOUR the player structs, indexed by player number
@@ -4258,7 +4258,7 @@ D_00386A50 = 0x003881D0;
 // src: BEHAVIOUR declared CollGrids; Coll_Grid0CellsOnSegment reads g[0] cell sizes and counts from it
 gCollGrids = 0x00394F98;
 D_003938E8 = 0x00394FD8;
-D_003AEF56 = 0x003B31D6;
+gForcedCameraTime = 0x003B31D6;
 D_003AEF6C = 0x003B31EC;
 D_003AEF75 = 0x003B31F5;
 D_00470924 = 0x00475074;
@@ -4602,7 +4602,7 @@ D_0048BF50 = 0x00491290;
 D_00389660 = 0x0038ADE0;
 D_00389696 = 0x0038AE16;
 D_0048AEA9 = 0x00490109;
-D_0048C026 = 0x00491366;
+gRuleBits = 0x00491366;
 D_00239DC8 = 0x00249248;
 D_0023BF44 = 0x0024B1A0;
 // src: BEHAVIOUR Enemy_PickTarget sets it to 0 before the search; the player, NPC and enemy searches write 0, 1 or 2 beside the index they keep
@@ -4688,7 +4688,7 @@ snap_actor_to_support = 0x00630870; // type:func guess
 choose_actor_gauge_flag = 0x00636AC0; // type:func guess
 actor_gauge_threshold = 0x0063BE40; // type:func guess
 reset_player_frame_and_step = 0x0063EF80; // type:func guess
-D_0023A7F4 = 0x0024970C;
+gSharedHitShapes = 0x0024970C;
 // src: BEHAVIOUR clears the timers and arms the wait for step 1
 GiantSpider_SetStepTimers = 0x006AF6F0; // type:func
 // src: BEHAVIOUR sets type 60 up when its room is entered
@@ -5715,10 +5715,6 @@ run_item_confirm_screen_b = 0x006BF0C0; // type:func
 run_room_item_take_request = 0x006BF200; // type:func
 // src: BEHAVIOUR returns two bytes of the file screen state while a file is open on page 2 of the item page, else -1; a script condition reads it
 get_open_file_page = 0x006BBD10; // type:func
-// src: BEHAVIOUR steps the item screen's menu stack; the callers are the item screen task
-update_item_screen = 0x006BF640; // type:func
-// src: BEHAVIOUR BOXSTEP_ steps over a storage box
-update_item_box_screen = 0x006C0520; // type:func
 // src: BEHAVIOUR EnemySet_RunScenarioOp (player_38_f2.c) calls it for scenario 10 (UNDERBELLY); same body as func_0070ADD0
 run_underbelly_enemy_set_operation = 0x0070AD40; // type:func
 // src: BEHAVIOUR EnemySet_RunScenarioOp (player_38_f2.c) calls it for scenario 15 (DESPERATE_TIMES); same body as func_0070AD40
@@ -5777,7 +5773,7 @@ copy_map_room_name = 0x006BB4C0; // type:func
 Char_PlayVoiceStream = 0x006BC750; // type:func
 // src: BEHAVIOUR finds the first <xy> tag equal to the tag, copies the text after it to out and ends the text there
 split_text_at_tag = 0x006BC7B0; // type:func
-// src: BEHAVIOUR File 2 twin: copies the local player's buttons, repeats and sticks into D_00720BE0
+// src: BEHAVIOUR File 2 twin: copies the local player's buttons, repeats and sticks into gMenu
 copy_controller_to_menu_input_f2 = 0x006BBA00; // type:func
 // src: BEHAVIOUR File 2 twin of clear_position_records: memset of the position records
 clear_position_records_f2 = 0x006C9550; // type:func

@@ -65,7 +65,7 @@ void func_7DC7A0(DrawObjFull *o);
 extern u16 D_0038AE12[];
 #endif
 #ifdef VERSION_F2
-Thing *func_006328D0(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range);
+Thing *Char_FindEnemyInView(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range);
 #endif
 typedef struct {
     u16 bones;

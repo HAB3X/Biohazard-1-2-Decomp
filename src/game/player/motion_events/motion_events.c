@@ -165,7 +165,7 @@ void create_class_two_actor_callback(s32 frame, DrawObjFull *o, f32 speed) {
 /* Plays the sound for what a door does (kind 0 or 1) and its model, at its bone 15.
    File 2 only. */
 void Door_PlayDoorSound(DrawObjFull *o, s32 kind) {
-    request_bank1_sound_no_owner(BONE_15_POS(o), func_00543FD0((u8)o->doorModel, kind));
+    request_bank1_sound_no_owner(BONE_15_POS(o), Door_ChooseSoundCode((u8)o->doorModel, kind));
 }
 #else
 /* Plays the sound for what a door does (kind 0 or 1) and its model (8 higher for those D_00472F10 says), at its

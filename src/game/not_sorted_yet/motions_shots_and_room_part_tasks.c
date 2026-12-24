@@ -69,20 +69,6 @@ typedef struct {
     u32 w[8];
 } MotState;
 
-/* A motion reference unpacked (Char_UnpackMotionRef). */
-typedef struct {
-    s8 set;             /* 0x0: which of the character's motion sets */
-    u8 unk1;
-    s8 unk2;            /* 0x2: (nonzero) Char_OrMotionTrackEvents */
-    s8 unk3;            /* 0x3: its D_006E7C30 entry */
-    s8 unk4;            /* 0x4: its D_006E7C50 entry (the move per frame) */
-    u8 unk5;            /* 0x5 */
-    u8 unk6;            /* 0x6 */
-    u8 pad7;
-    s16 frame1;         /* 0x8: layer 1's (and 2-4's) motion */
-    s16 frame0;         /* 0xA: layer 0's */
-} MotInfo;              /* 0xC */
-
 /* A move: its distance and its length in frames. */
 typedef struct {
     f32 v[4];
@@ -382,7 +368,7 @@ u8 Room_FindModelIndex(u8 v) {
    model for weapons that need it), with the weapon's sound. Only for characters in the room on screen.
    Both games. */
 void Shot_Fire(DrawObjFull *o, Mat44 *m, f32 *pos, u8 item) {
-    s8 w = func_00584800(item);
+    s8 w = ItemSlot_GetWeapon(item);
     Shot *s;
     ItemActorRef *h;
     u32 f;
@@ -1532,7 +1518,7 @@ void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b) {
 /* Starts motion reference m on a character and records its id (the reference's last number) as the character's
    current motion.
    Both games. */
-void Char_StartMotionRef(DrawObjFull *o, MotRef *m, f32 a, f32 b) {
+void Char_StartMotionRef(DrawObjFull *o, f32 a, f32 b, MotRef *m) {
     o->motion = ((u16 *)m->v)[3];
     APPLY_MOTION(o, m, a, b);
 }

@@ -30,7 +30,7 @@
     (o)->act[1] = (kind); \
     (o)->act[2] = 0; \
     (o)->act[3] = 0
-void Char_StartMotionRef(DrawObjFull *o, void *ref, f32 start, f32 blend);
+void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 void memset(void *dst, int c, u32 n);
 s32 Char_ChangeHealth(DrawObjFull *o, s32 delta, s32 mode);
 
@@ -86,7 +86,7 @@ void Char_PlayHoldMotion1(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006D5928, 0.0f, 10.0f);
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_006D5928);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:
@@ -115,7 +115,7 @@ void Char_PlayHoldMotion2(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006D5930, 0.0f, 10.0f);
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_006D5930);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:
@@ -144,7 +144,7 @@ void Char_PlayMotionThenIdle1(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006D5938, 0.0f, 10.0f);
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_006D5938);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:
@@ -186,7 +186,7 @@ void Char_PlayMotionThenIdle2(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006D5940, 0.0f, 10.0f);
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_006D5940);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:

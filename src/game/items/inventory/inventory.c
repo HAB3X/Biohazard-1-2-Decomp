@@ -368,7 +368,7 @@ s32 use_resource_instance(s32 slot, void *a, void *b) {
     if (it->active == 0) {
         return 0;
     }
-    if (is_session_offline() == 1 && (D_0048C026[0] & 1) != 0) {
+    if (is_session_offline() == 1 && (gRuleBits[0] & 1) != 0) {
         configure_resource_instance_use_vectors(slot, a, b);
         return 2;
     }

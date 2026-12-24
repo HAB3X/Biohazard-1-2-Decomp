@@ -369,16 +369,16 @@ void Job_StepPromptWait(Job *j) {
     case 3:
         PlayerFlag_Put(j->args[1], 1, j->player);
         if (gRoomCamerasCurrent[0] == j->args[2]) {
-            D_003AEF56[0] = 0;
-            D_003AEF84[gRoomCamerasCurrent[0]].used = 0;
+            gForcedCameraTime[0] = 0;
+            gRoomCameraUse[gRoomCamerasCurrent[0]].used = 0;
         }
         PlayerFlag_Put(j->args[0], 0, j->player);
         Job_Clear(j);
         break;
     case 4:
         if (gRoomCamerasCurrent[0] == j->args[2]) {
-            D_003AEF56[0] = 0;
-            D_003AEF84[gRoomCamerasCurrent[0]].used = 0;
+            gForcedCameraTime[0] = 0;
+            gRoomCameraUse[gRoomCamerasCurrent[0]].used = 0;
         }
         PlayerFlag_Put(j->args[0], 1, j->player);
         Job_Clear(j);

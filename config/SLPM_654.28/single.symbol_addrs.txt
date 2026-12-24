@@ -671,7 +671,7 @@ Char_LetGoOfItem = 0x005C1430; // type:func
 // called here, defined in game
 Char_ExtraRoomForItem = 0x005C1CD0; // type:func
 // called here, defined in game
-decode_inbound_actor_snapshot_events_and_apply_resolved_entity_updates_candidate = 0x00609590; // type:func
+Enemy_ApplyMessage = 0x00609590; // type:func
 // called here, defined in game
 // src: BEHAVIOUR the current player target scores against its class threshold (call sites: fighting_plans.c) (review-17)
 Enemy_IsInterestedInPlayerTarget = 0x0060F2D0; // type:func
@@ -823,6 +823,12 @@ gOfflineGameplaySlots = 0x0084DFD0;
 gItemsGivenCount = 0x00389690;
 // src: BEHAVIOUR 12-byte records by NPC model id, ended by id 999: NpcRecord_FindIndex and find_npc_model_name_index search it, initialize_custom_actor reads it (read-names)
 gNpcIdRecords = 0x00358F00;
+// src: BEHAVIOUR Rel_UpdateAll lists each player's enemies in it, nearest first
+gEnemiesNearPlayer = 0x003840E0;
+// src: BEHAVIOUR uses up one of an item slot whose type has flag 1
+Item_UseOne = 0x00581A00;
+// src: BEHAVIOUR the weapon number of what lies in an item slot (its type, byte 0xF)
+ItemSlot_GetWeapon = 0x00584800;
 // src: BEHAVIOUR the scenario's world state (include/world_state.h WorldState, one layout per game, sized 0x1254 / 0x1324): flag banks, claims, the players' places, room variants and states, the enemy groups' areas, types and models, who set each event flag, the files found; clear_two_scene_state_blocks clears it with gGame, the suspend save keeps its first 0xC0 bytes (layouts2)
 gWorldState = 0x0048AC10;
 // src: BEHAVIOUR gGame + 0xA7 (GameState.ownCharOut) read as one byte: the hurt steps set it when our character collapses, the results check it (read-names)

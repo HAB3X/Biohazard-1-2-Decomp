@@ -338,7 +338,7 @@ void Enemy_HiddenWaitForRespawn(ActorF2 *a) {
         break;
     case 1:
         if (gGamePlayerNo[0] == get_first_room_owner(a->room) && gEnemySetTimer[a->set] == 0xFF) {
-            r = Epp_LookUpRespawnPoint(gOptionsRoom[0], gOptionsRoom[1],
+            r = (RelocRecord *)Epp_LookUpRespawnPoint(gOptionsRoom[0], gOptionsRoom[1],
                                                                                    a->unkBCD);
             if (r != NULL) {
                 a->pos[0] = r->pos[0];

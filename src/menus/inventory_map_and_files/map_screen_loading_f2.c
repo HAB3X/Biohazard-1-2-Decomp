@@ -23,7 +23,7 @@
 
 extern DoorData gMapData;
 extern u8 D_007209B0[0xE8];
-extern s32 D_0076A700[];
+extern s32 gMapFile[];
 
 extern u8 *D_0023BFB4;
 extern u8 *gMapDefinition;
@@ -41,7 +41,7 @@ typedef struct {
 
 /* The item screen's current and previous sub-page. */
 
-extern SubpageView D_00720BE0;
+extern SubpageView gMenu;
 extern u8 D_00723FA0[];
 void append_consecutive_item_icon_uploads(s32 id, s32 b, s32 n, s32 x, s32 y, s32 mode);
 void reset_ui_state_for_previous_subpage(void);
@@ -176,7 +176,7 @@ void select_loading_message_pack(s32 mode) {
         } else if (D_0076A6C0[0] == 0) {
             D_0023BFC8 = 0;
         } else {
-            D_0023BFC8 = D_0076A700[0];
+            D_0023BFC8 = gMapFile[0];
         }
     }
 }
@@ -186,7 +186,7 @@ void select_loading_message_pack(s32 mode) {
    unk33C0.
    File 2 only. */
 void cycle_ui_subpage(void) {
-    SubpageView *v = &D_00720BE0;
+    SubpageView *v = &gMenu;
 
     switch (D_00723FA0[0]) {
     case 0:

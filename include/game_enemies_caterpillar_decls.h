@@ -34,7 +34,7 @@ extern s16 D_0073C524[];
 extern u8 D_0073C928[];
 extern f32 D_00239E4C;
 extern s8 D_24B1FC;
-extern s16 D_0073C536[];
+extern s16 gCaterpillarChaseMotion[];
 extern void (*jtbl_0073C660[])(Thing *);
 
 #endif

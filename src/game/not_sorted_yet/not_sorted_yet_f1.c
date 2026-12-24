@@ -23,6 +23,7 @@
 #include "game_enemies_type_58_decls.h"
 #include "alpha_hunter_actions.h"
 #include "not_sorted_yet_f1_decls.h"
+#include "contact_damage_f1.h"
 #include "enums/condition.h"
 #include "enums/character.h"
 #include "ctrl_bits.h"
@@ -43,7 +44,7 @@ typedef struct DoorTrigger {
     s32 room2;                  /* 0x44: the room on the other side */
     s32 id2;                    /* 0x48: its switch there */
     s32 model;                  /* 0x4C: whose matrix (D_00470090) */
-    s32 shape;                  /* 0x50: its entry in D_0023A8F0, D_006D7600 */
+    s32 shape;                  /* 0x50: its entry in D_0023A8F0, gDoorStandOffsets */
     s32 type;                   /* 0x54 */
     s32 yaw;                    /* 0x58 */
     u8 pad5C[4];
@@ -71,9 +72,9 @@ typedef struct {
 
 extern DoorTrigger *gZoneList;
 extern u8 D_00470090[];
-extern u8 D_004747C1[];
-extern f32 D_006D7600[][3];
-extern f32 D_006D7630[][3];
+extern u8 gDoorOpen[];
+extern f32 gDoorStandOffsets[][3];
+extern f32 gDoorWalkOffsets[][3];
 void RoomCamera_SetOverride(s8 s);
 
 #define DOOR_MATRIX(d) ((f32 *)(D_00470090 + ((d)->model << 6) + 0xB20))
@@ -121,7 +122,7 @@ void func_00550220(u8 opener, s32 doorId, DoorActor *a) {
     switch (a->type) {
     case 0:
         if (D_0048BFC4[0] != 0) {
-            flvecApplyMat33(offset, D_006D7600[door->type], DOOR_MATRIX(door));
+            flvecApplyMat33(offset, gDoorStandOffsets[door->type], DOOR_MATRIX(door));
             break;
         }
         a->doorModel = door->model;
@@ -167,15 +168,15 @@ void func_00550220(u8 opener, s32 doorId, DoorActor *a) {
             break;
         }
         if (a->motion == 0x1A || a->motion == 0x29) {
-            flvecApplyMat33(offset, D_006D7630[door->shape], DOOR_MATRIX(door));
+            flvecApplyMat33(offset, gDoorWalkOffsets[door->shape], DOOR_MATRIX(door));
         } else {
-            flvecApplyMat33(offset, D_006D7600[door->shape], DOOR_MATRIX(door));
+            flvecApplyMat33(offset, gDoorStandOffsets[door->shape], DOOR_MATRIX(door));
         }
         break;
     case 1:
         a->doorModel = door->model;
         a->motion = D_0023A8F0[door->shape] + 1;
-        flvecApplyMat33(offset, D_006D7600[door->shape], DOOR_MATRIX(door));
+        flvecApplyMat33(offset, gDoorStandOffsets[door->shape], DOOR_MATRIX(door));
         break;
     case 2:
         if (a->character != 1 && a->character != 0x29 && a->character != 0x16 && a->character != 0x2B) {
@@ -184,7 +185,7 @@ void func_00550220(u8 opener, s32 doorId, DoorActor *a) {
         a->doorModel = door->model;
         switch (door->state) {
         case 0:
-            if (D_004747C1[door->id * 0x60] != 0 || opener == 5
+            if (gDoorOpen[door->id * 0x60] != 0 || opener == 5
                 || IsFlagged(gWorldState.rooms[gOptionsScenario[1]][2], 1 << door->id)) {
                 a->motion = 7;
                 a->reach = DOOR_REACH;
@@ -206,7 +207,7 @@ void func_00550220(u8 opener, s32 doorId, DoorActor *a) {
         /* match: the offset call for D_006D76C0 is written in both branches, as the original has it twice */
         if (a->character == 0x2B) {
             if (a->motion == 0x1A || a->motion == 0x29) {
-                flvecApplyMat33(offset, D_006D7630[door->shape], DOOR_MATRIX(door));
+                flvecApplyMat33(offset, gDoorWalkOffsets[door->shape], DOOR_MATRIX(door));
             } else {
                 flvecApplyMat33(offset, D_006D76C0[door->shape], DOOR_MATRIX(door));
             }
@@ -399,29 +400,6 @@ void Model_ClearSlotFlag(u8 n);
 static inline f32 Offset(f32 base, f32 by) {
     return base + by;
 }
-
-/* An attacker or victim as the contact value code reads it. */
-typedef struct {
-    u8 pad0[2];
-    u8 type;                /* 0x002 */
-    u8 kind;                /* 0x003 */
-    u8 pad4[0x38 - 4];
-    f32 pos[3];             /* 0x038 */
-    u8 pad44[0xB98 - 0x44];
-    u8 character;           /* 0xB98 */
-    u8 padB99[0xBC4 - 0xB99];
-    f32 damageScale;        /* 0xBC4 */
-} ContactActor;
-
-/* One hit record: its kind code (200 and up carry their own power) and what class of reaction it asks for. */
-typedef struct {
-    u8 pad0[2];
-    s16 power;              /* 0x02 */
-    u8 pad4[0x11 - 4];
-    u8 reaction;            /* 0x11 */
-    u8 pad12;
-    u8 code;                /* 0x13 */
-} ContactRecord;
 
 extern s16 D_00700090[];        /* per hit code: its base percentage */
 
@@ -902,7 +880,7 @@ void EnemySet_RecordRoomChangeAndTell(Thing *t, s32 room, s8 kind) {
 
     if (is_session_submode_1_or_2() != 0 && t->scripted != 1) {
         gNetMsg[0] = kind;
-        gNetMsg[1] = D_006DC780[kind];
+        gNetMsg[1] = gEnemyMessageLengths[kind];
         gNetMsg[3] = t->set;
         rec = &gEnemySets[t->set];
         pos[0] = rec->pos[0];

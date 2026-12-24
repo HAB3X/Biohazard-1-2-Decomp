@@ -4,6 +4,7 @@
 #include "common.h"
 #include "object.h"
 #include "game.h"
+#include "map_view.h"
 #include "caterpillar_init_f1.h"
 #include "menus_inventory_map_and_files_decls.h"
 
@@ -26,75 +27,49 @@ typedef struct {
     MapViewDef *defs;       /* 0x78 */
 } MapViewData;
 
-typedef struct {
-    u8 unk0[0x14];
-    u8 map;             /* 0x14 */
-    u8 unk15;
-    s16 centreX;        /* 0x16 */
-    s16 centreY;        /* 0x18 */
-    u8 unk1A[2];
-    f32 size;           /* 0x1C */
-    f32 scale;          /* 0x20 */
-    s16 originX;        /* 0x24 */
-    s16 originY;        /* 0x26 */
-    s16 unk28;
-    s16 unk2A;
-    u8 unk2C[0x3C];
-#ifdef VERSION_F2
-    s16 unk68;          /* 0x68 */
-    s16 unk6A;          /* 0x6A */
-#else
-    s32 unk68;          /* 0x68 */
-#endif
-} MapViewScreen;
-
 extern MapViewData gMapScreen;
-
-#ifdef VERSION_F2
-#define center_map_view_on_player func_006B6490
-#endif
 
 /* Sets the view's scale from its map and centres it on our player.
    Both games. */
-void center_map_view_on_player(MapViewScreen *view) {
+void center_map_view_on_player(MapView *view) {
     MapViewDef *def;
     MapViewData *map = &gMapScreen;
 
     if (gMapScreen.defs != NULL) {
         def = map->defs;
-        def += view->map;
-        view->scale = read_selected_map_view_float_scale(view->map);
-        view->size = def->size;
+        def += view->floor;
+        view->floorScale = read_selected_map_view_float_scale(view->floor);
+        view->zoom = def->size;
         if (def->left == -1 && def->unk4C == -1 && def->top == -1) {
-            view->originX = 0;
-            view->originY = 0;
-            view->unk28 = 0;
-            view->unk2A = 0;
+            view->scroll[0] = 0;
+            view->scroll[1] = 0;
+            view->scroll[2] = 0;
+            view->scroll[3] = 0;
             view->centreX = 0x140;
             view->centreY = 0xE0;
         } else {
-            view->originX = view->scale * (def->left / 100.0f * view->size);
-            view->originY = view->scale * (def->top / 100.0f * view->size);
-            view->unk28 = 0;
-            view->unk2A = 0;
-            view->centreX = view->scale * (view->size * ((gPlayers[gGame.playerNo].pos[0]
+            view->scroll[0] = view->floorScale * (def->left / 100.0f * view->zoom);
+            view->scroll[1] = view->floorScale * (def->top / 100.0f * view->zoom);
+            view->scroll[2] = 0;
+            view->scroll[3] = 0;
+            view->centreX = view->floorScale * (view->zoom * ((gPlayers[gGame.playerNo].pos[0]
                     - def->left) / 100.0f));
-            view->centreY = view->scale * (view->size * ((gPlayers[gGame.playerNo].pos[2] - def->top) / 100.0f));
+            view->centreY = view->floorScale * (view->zoom * ((gPlayers[gGame.playerNo].pos[2] - def->top) / 100.0f));
         }
 #ifdef VERSION_F2
-        view->unk68 = def->unk40;
+        view->shownGroup = def->unk40;
         view->unk6A = def->unk43;
 #else
-        view->unk68 = def->unk40;
+        view->shownGroup = def->unk40;
 #endif
     }
 }
 
 #ifdef VERSION_F2
 /* Puts player's place on the view's map in out (x, y); 0 when no map is loaded or the map is not placed. File 1's
-   project_player_to_map_view.
+   MapView_ProjectPlayer.
    File 2 only. */
-s32 MapView_ProjectPlayer(MapViewScreen *view, s32 player, f32 *out) {
+s32 MapView_ProjectPlayer(MapView *view, s32 player, f32 *out) {
     MapViewData *map = &gMapScreen;
     MapViewDef *def;
     s16 left;
@@ -103,14 +78,14 @@ s32 MapView_ProjectPlayer(MapViewScreen *view, s32 player, f32 *out) {
         return 0;
     }
     def = map->defs;
-    def += view->map;
-    view->size = def->size;
+    def += view->floor;
+    view->zoom = def->size;
     left = def->left;
     if (left == -1 && def->unk4C == -1 && def->top == -1) {
         return 0;
     }
-    out[0] = view->scale * (view->size * ((gPlayers[player].pos[0] - left) / 100.0f));
-    out[1] = view->scale * (view->size * ((gPlayers[player].pos[2] - def->top) / 100.0f));
+    out[0] = view->floorScale * (view->zoom * ((gPlayers[player].pos[0] - left) / 100.0f));
+    out[1] = view->floorScale * (view->zoom * ((gPlayers[player].pos[2] - def->top) / 100.0f));
     return 1;
 }
 #endif

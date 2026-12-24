@@ -13,7 +13,7 @@ void Npcs_Draw(void);
 void *Char_Get(u8 type, u8 n);
 extern u32 D_0023ACC0; /* how long it keeps looking at someone: the random part */
 extern u32 D_0023ACC4; /* and the fixed part */
-extern f32 D_00477EE8[3]; /* a point in the room (mode 2 looks 170 above it) */
+extern f32 gRoomLookPoint[3]; /* a point in the room (mode 2 looks 170 above it) */
 extern u16 D_00389692[];
 extern u8 D_003065A8[];
 /* The character's expression (its face's motion table, by kind or NPC model). */
@@ -71,11 +71,15 @@ void Virus_SendThresholdMessages(DrawObjFull *o, u32 from, u32 to);
 s8 Item_UseOnCharacter(s32 slot, DrawObjFull *o);   /* (picking_up_items.c declares its own, with a u8 slot) */
 s32 adjust_virus_gauge_with_gates(DrawObjFull *o, u16 amount, s8 mode);
 s32 Char_IsStandingStep(DrawObjFull *o);
-void select_actor_numeric_locomotion_substate_from_target_delta_candidate(DrawObjFull *o);
+void Char_ChoosePushStep(DrawObjFull *o);
 void clear_actor_ba0_bit_80000(DrawObjFull *o);
 void clear_nonnull_class_zero_actor_d28_word(DrawObjFull *o);
 Npc *Npc_FindByModel(s32 id);
+#ifdef VERSION_F2
+s32 pickup_confirmation_ui_service(DrawObjFull *o);
+#else
 s32 pickup_confirmation_ui_service(DrawObjFull *o, s32 a);
+#endif
 void Player_StartOwnMotion(DrawObjFull *o, s32 motion, u16 layer, f32 start, f32 blend);
 u8 Char_IsFloorKind1Ahead(DrawObjFull *o, f32 *out);
 void Char_StartWalkMotion(DrawObjFull *o, u8 n);
@@ -133,6 +137,7 @@ extern u8 D_003967D2[][0x3C];
 extern u8 D_003967F8[][0x3C];
 extern s32 D_0023BE10; /* start points */
 void Char_PickEndAction(DrawObjFull *p, s32 a);
+s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
 void Player_UpdateStatusEffects(DrawObjFull *p);
 void Player_StepHeldStill(DrawObjFull *p);
 s32 Char_StepNetPush(DrawObjFull *p);

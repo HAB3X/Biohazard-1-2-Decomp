@@ -52,7 +52,7 @@ extern u16 gOptionsScenario[];   /* the scenario */
 extern u32 D_0048FFF4[];   /* the global event flags */
 extern u8 D_00341EB0[];   /* the things' draw function */
 extern u8 D_0036397C[];
-extern u8 D_00389740[0x10];
+extern u8 gItemCursor[0x10];
 extern s32 D_003AEF6C[];
 extern u8 D_00476DC5[];   /* per player */
 extern s32 gScriptGlobalMask[];
@@ -141,7 +141,7 @@ void func_00566D90(void);
 void ItemSlot_ClearAllReservations(void);
 void ItemSlot_PutAway(u8 slot);
 void ItemSlot_UseUp(u8 slot);
-s8 func_00584800(u8 item);
+s8 ItemSlot_GetWeapon(u8 item);
 void Job_Unhook(s32 i);
 void RoomCamera_UpdateOverride(void);
 void RoomCam_ChooseAndUpdate(void);
@@ -186,7 +186,7 @@ void Enemy_EmptyPool(void);
 void Placement_LoadEnemyList(void);
 void Placement_CreateRoomEnemies(void);
 void Enemy_UpdateAll(void);
-void rebuild_target_distance_bearing_admission_caches_and_sorted_lists_candidate(void);
+void Rel_UpdateAll(void);
 void MenuPage_SetShown(s32 a);
 void load_door_records(void);
 void load_item_message_files(s32 a);

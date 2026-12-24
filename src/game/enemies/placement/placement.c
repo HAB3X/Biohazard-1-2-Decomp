@@ -30,7 +30,7 @@
 #include "enums/enemy_type.h"
 #include "enums/actor_type.h"
 
-#define BIT(a, n) ((a)[(n) >> 5] & (1 << ((n) & 0x1F)))
+#define BIT(a, n) ((a)[(u32)(n) >> 5] & (1 << ((n) & 0x1F)))
 
 extern Thing *D_00386AD0[0x32]; /* the free ones */
 extern Thing *gEnemyList; /* the list */
@@ -104,22 +104,23 @@ u8 Session_IsOfflineGame(void) {
     return is_session_offline() == 1;
 }
 
+/* NOT USED BY FILE 2: its own is in game/enemies/placement/placement_create_f2.c. */
 /* Creates the enemies of the room the players have entered from its enemy sets, loading their assets and sounds,
    and the enemies other players' consoles have admitted.
    File 1 only. */
-#ifdef NON_MATCHING /* 194 of 617 instructions differ: the counters and the set are in other registers */
 void Placement_CreateRoomEnemies(void) {
+    Thing *t;
     u8 seen[256];
     u8 types[8];
+    s32 j;
     EnemySet *e;
-    Thing *t;
     s8 slot = 0;
     u8 group;
     s8 i;
-    s32 j;
     s32 n;
     s32 has;
     s8 k;
+    s8 count;
 
     if (gGame.msgPlaying != 0) {
         return;
@@ -154,8 +155,7 @@ void Placement_CreateRoomEnemies(void) {
         if (e->always != 0) {
             continue;
         }
-        t = Enemy_Alloc(1);
-        if (t == NULL) {
+        if ((t = Enemy_Alloc(1)) == NULL) {
             return;
         }
         t->active = 1;
@@ -239,8 +239,7 @@ void Placement_CreateRoomEnemies(void) {
         if (test_scene_record_in_active_group(e) == 0) {
             continue;
         }
-        t = Enemy_Alloc(1);
-        if (t == NULL) {
+        if ((t = Enemy_Alloc(1)) == NULL) {
             return;
         }
         t->active = 1;
@@ -281,7 +280,7 @@ void Placement_CreateRoomEnemies(void) {
                 t->variant = seen[t->kind];
             }
         }
-        if (e->room == gOptions.room) {
+        if (gOptions.room == e->room) {
             e->unk6 = 1;
         } else {
             Enemy_HideAndSetResetCode(t);
@@ -309,38 +308,38 @@ void Placement_CreateRoomEnemies(void) {
         switch (seen[j]) {
         case 0:
             break;
+        case 2:
+        case 3:
+            has |= 4;
+            break;
         case 0x59:
             has |= 2;
-            break;
-        case 3:
-        case 2:
-            has |= 4;
             break;
         default:
             has |= 1;
             break;
         }
     }
-    for (k = 0, j = 0; j < 256; j++) {
+    for (j = 0, count = 0; j < 256; j++) {
         if (seen[j] != 0) {
             if (j == 1) {
                 if (has & 2) {
-                    types[k] = 2;
+                    types[count] = 2;
                 } else if (has & 1) {
-                    types[k] = 3;
+                    types[count] = 3;
                 } else {
-                    types[k] = 4;
+                    types[count] = 4;
                 }
             } else {
-                types[k] = seen[j];
+                types[count] = seen[j];
             }
-            k++;
+            count++;
         }
     }
     load_enemy_type_sounds(types);
 }
-#endif
 
+/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Copies the four numbers that say which players an enemy prefers to target from the table, by its enemy set's row
    and its choice.
    File 1 only. */

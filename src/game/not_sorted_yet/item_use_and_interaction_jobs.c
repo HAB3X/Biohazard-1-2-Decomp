@@ -155,8 +155,8 @@ extern ActionWeaponRow gWeapons[];
 extern u8 gEffectMasks[];
 extern u8 gMaterials[];
 extern u8 gRoomCamerasCurrent[];
-extern s16 D_003AEF56[];
-extern u8 D_003AEF84[][0x198];
+extern s16 gForcedCameraTime[];
+extern u8 gRoomCameraUse[][0x198];
 extern Thing *gEnemyList;
 s32 Char_StepReadyWeapon(DrawObjFull *o);
 void Effect_SpawnThreeAtSpot(f32 *pos, s32 yaw, s32 a);
@@ -1083,8 +1083,8 @@ void CameraJob_Finish(Job *job) {
 
     if (id != 0xFF) {
         if (gRoomCamerasCurrent[0] == id) {
-            D_003AEF56[0] = 0;
-            D_003AEF84[gRoomCamerasCurrent[0]][0] = 0;
+            gForcedCameraTime[0] = 0;
+            gRoomCameraUse[gRoomCamerasCurrent[0]][0] = 0;
         }
     }
     Actor_QueueReaction(&gPlayers[gGame.playerNo], 0);

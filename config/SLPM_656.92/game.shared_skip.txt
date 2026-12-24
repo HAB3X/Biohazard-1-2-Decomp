@@ -216,3 +216,11 @@ GammaHunter_UpdateWaterFloor  # File 2 builds its own copy, in gamma_hunter_resu
 GammaHunter_GrabSwallowFront  # File 2 builds its own copy, in grab_attack_steps.c
 GammaHunter_GrabSwallowJump  # File 2 builds its own copy, in grab_attack_steps.c
 GammaHunter_StepSwallowPull  # File 2 builds its own copy, in gamma_hunter.c
+Char_UpdateHeadLook  # File 2 builds its own copy, in player_head_look_f2.c
+Char_TurnHead  # File 2's is 190 instructions; not decompiled yet
+Char_TakeHitByKind  # File 2's doubles both amounts on its hardest setting and keeps the infection meter away in one mode; not decompiled yet
+Char_SlideToDoorSpot  # File 2's own copy differs; not decompiled yet
+Placement_CreateRoomEnemies  # File 2's own copy differs: placement_create_f2.c
+Enemy_LoadTargetPriorities  # File 2's own copy differs; not decompiled yet
+Item_UseOne  # File 2's own copy differs: inventory_10_f2.c
+Char_FindEnemyInView  # File 2's is 216 instructions; not decompiled yet
