@@ -85,8 +85,8 @@ void AlphaHunter_PlayMotionEventsF2(MotionActor *t, f32 speed) {
         if (t->unk8 == 7) {
             if (t->unk9 == 0 || t->unk9 == 3) {
                 if (t->unkA == 8) {
-                    set_flag_or_sound_on_frame_crossing(0x18, t, 0, 0x86, speed);
-                    set_flag_or_sound_on_frame_crossing(0x44, t, 2, 0, speed);
+                    Enemy_SetAttackAtFrame(0x18, t, 0, 0x86, speed);
+                    Enemy_SetAttackAtFrame(0x44, t, 2, 0, speed);
                 }
             }
         }
@@ -130,9 +130,9 @@ void AlphaHunter_PlayMotionEventsF2(MotionActor *t, f32 speed) {
         Enemy_PlaySoundAtFrame(0x10, t, 8, 0, speed);
         Enemy_PlaySoundAtFrame(0x32, t, 0xA, 0, speed);
         if (t->unkC42 == 2) {
-            set_flag_or_sound_on_frame_crossing(0x2E, t, 0, 0x9E, speed);
+            Enemy_SetAttackAtFrame(0x2E, t, 0, 0x9E, speed);
         } else {
-            set_flag_or_sound_on_frame_crossing(0x2E, t, 0, 0x67, speed);
+            Enemy_SetAttackAtFrame(0x2E, t, 0, 0x67, speed);
         }
         break;
     case 0x12F:
@@ -140,14 +140,14 @@ void AlphaHunter_PlayMotionEventsF2(MotionActor *t, f32 speed) {
         break;
     case 0x136:
         if (t->unk8 == 7) {
-            set_flag_or_sound_on_frame_crossing(0x18, t, 0, 0x86, speed);
-            set_flag_or_sound_on_frame_crossing(0x1A, t, 2, 0, speed);
+            Enemy_SetAttackAtFrame(0x18, t, 0, 0x86, speed);
+            Enemy_SetAttackAtFrame(0x1A, t, 2, 0, speed);
         } else {
             Enemy_PlaySoundAtFrame(8, t, 0xA, 0, speed);
             if (t->unkC42 == 2) {
-                set_flag_or_sound_on_frame_crossing(6, t, 0, 0x9A, speed);
+                Enemy_SetAttackAtFrame(6, t, 0, 0x9A, speed);
             } else {
-                set_flag_or_sound_on_frame_crossing(6, t, 0, 0x63, speed);
+                Enemy_SetAttackAtFrame(6, t, 0, 0x63, speed);
             }
         }
         break;
@@ -155,9 +155,9 @@ void AlphaHunter_PlayMotionEventsF2(MotionActor *t, f32 speed) {
         Enemy_PlaySoundAtFrame(0x1C, t, 0xA, 0, speed);
         Enemy_PlaySoundAtFrame(0x20, t, 0x12, 0, speed);
         if (t->unkC42 == 2) {
-            set_flag_or_sound_on_frame_crossing(0x16, t, 0, 0x9D, speed);
+            Enemy_SetAttackAtFrame(0x16, t, 0, 0x9D, speed);
         } else {
-            set_flag_or_sound_on_frame_crossing(0x16, t, 0, 0x66, speed);
+            Enemy_SetAttackAtFrame(0x16, t, 0, 0x66, speed);
         }
         break;
     case 0x138:
@@ -168,9 +168,9 @@ void AlphaHunter_PlayMotionEventsF2(MotionActor *t, f32 speed) {
         Enemy_PlaySoundAtFrame(0xD6, t, 0, 0, speed);
         Enemy_PlaySoundAtFrame(0x16, t, 0x13, 0, speed);
         if (t->unkC42 == 2) {
-            set_flag_or_sound_on_frame_crossing(0x9C, t, 0, 0x9C, speed);
+            Enemy_SetAttackAtFrame(0x9C, t, 0, 0x9C, speed);
         } else {
-            set_flag_or_sound_on_frame_crossing(0x9C, t, 0, 0x65, speed);
+            Enemy_SetAttackAtFrame(0x9C, t, 0, 0x65, speed);
         }
         break;
     case 0x139:
@@ -178,12 +178,12 @@ void AlphaHunter_PlayMotionEventsF2(MotionActor *t, f32 speed) {
         Enemy_PlaySoundAtFrame(0x1C, t, 0, 0, speed);
         Enemy_PlaySoundAtFrame(0x34, t, 0, 0, speed);
         if (t->unk8 == 7) {
-            set_flag_or_sound_on_frame_crossing(0x14, t, 0, 0xB8, speed);
+            Enemy_SetAttackAtFrame(0x14, t, 0, 0xB8, speed);
         } else {
             if (t->unkC42 == 2) {
-                set_flag_or_sound_on_frame_crossing(0x14, t, 0, 0x9B, speed);
+                Enemy_SetAttackAtFrame(0x14, t, 0, 0x9B, speed);
             } else {
-                set_flag_or_sound_on_frame_crossing(0x14, t, 0, 0x64, speed);
+                Enemy_SetAttackAtFrame(0x14, t, 0, 0x64, speed);
             }
         }
         break;
@@ -191,15 +191,15 @@ void AlphaHunter_PlayMotionEventsF2(MotionActor *t, f32 speed) {
         Enemy_PlaySoundAtFrame(0x1C, t, 0xA, 0, speed);
         Enemy_PlaySoundAtFrame(0x1A, t, 0, 0, speed);
         if (t->unkC42 == 2) {
-            set_flag_or_sound_on_frame_crossing(0x1A, t, 0, 0x9F, speed);
+            Enemy_SetAttackAtFrame(0x1A, t, 0, 0x9F, speed);
         } else {
-            set_flag_or_sound_on_frame_crossing(0x1A, t, 0, 0x7F, speed);
+            Enemy_SetAttackAtFrame(0x1A, t, 0, 0x7F, speed);
         }
         break;
     case 0x190:
         Enemy_PlaySoundAtFrame(0xA, t, 6, 0, speed);
         if (t->unk8 == 7) {
-            Enemy_SelectDoorModelAtFrame(0x28, t, speed);
+            Enemy_StartDoorModelAtFrame(0x28, t, speed);
         }
         break;
     case 0x191:
@@ -424,9 +424,13 @@ void Crow_PlayMotionEvents(MotionActor *t, f32 speed) {
     }
 }
 
-/* Motion events of things of kind 2: the sounds of each motion as its listed frames pass.
-   File 2 only. */
-void Dog_PlayMotionEvents(MotionActor *t, f32 speed) {
+/* The dog's animation events (type 2, and type 65 uses it too): the sounds tied to frames of each animation. The
+   table D_00718320 lists it for its type.
+   In: t, the dog; speed, how fast its animation plays. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
+void Dog_PlayMotionEventsF2(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x64:
         Enemy_PlaySoundAtFrame(0x16, t, 0, 0, speed);
@@ -572,9 +576,13 @@ void Dog_PlayMotionEvents(MotionActor *t, f32 speed) {
     }
 }
 
-/* Motion events of things of kind 0: the sounds of each motion as its listed frames pass.
-   File 2 only. */
-void Licker_PlayMotionEvents(MotionActor *t, f32 speed) {
+/* The licker's animation events (type 0): the sounds tied to frames of each animation. The table D_00718320 lists it
+   for its type.
+   In: t, the licker; speed, how fast its animation plays. Out: nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
+void Licker_PlayMotionEventsF2(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x64:
     case 0x65:

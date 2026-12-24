@@ -545,7 +545,7 @@ void Caterpillar_Die(ActorF2 *a) {
     }
     if (--a->timer1 <= 0) {
         a->timer1 = 0x7530;
-        if (a->unkBD2 == 0) {
+        if (a->def == 0) {
             EvFlag_PutAsOurs(0x3D, 1);
         }
     }
@@ -641,7 +641,7 @@ s32 Caterpillar_FindPlayerToCatch(ActorF2 *a) {
     if (!(Caterpillar_IsRoomOwner(a) & 0xFF)) {
         return 0;
     }
-    if (!(a->unkBEC < 200.0f)) {
+    if (!(a->targetDist < 200.0f)) {
         return 0;
     }
     for (gCaterpillarLoop = 0; gCaterpillarLoop < 4; gCaterpillarLoop++, p += 0x1100) {
@@ -690,7 +690,7 @@ s32 Caterpillar_TryCloseAttack(ActorF2 *a) {
     if (!(Caterpillar_IsRoomOwner(a) & 0xFF)) {
         return 0;
     }
-    if (!(a->unkBEC <= 200.0f)) {
+    if (!(a->targetDist <= 200.0f)) {
         return 0;
     }
     if (a->unkD7C != 0) {

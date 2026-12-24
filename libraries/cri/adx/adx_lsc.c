@@ -39,9 +39,8 @@ void ADXT_EntryFname(ADXT adxt, Char8* fname)  {
         return;
     }
 
-    /* The file name is not written again in this call, as in the original; it is still in place from this function's
-       own caller, and LSC_EntryFname reads it there. */
-    if (LSC_EntryFname(lsc) < 0) {
+    /* Queue the file. A negative answer is a full queue. */
+    if (LSC_EntryFname(lsc, fname) < 0) {
         ADXERR_CallErrFunc2(D_0021BFA0 /* "E0010601:Can't entry file " */, fname);
     }
 }

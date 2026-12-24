@@ -64,36 +64,38 @@
  */
 
 #include <stdio.h>
-#include "ssl/crypto/objects/objects_2.h"
-#include "ssl/crypto/lhash/lhash_2.h"
-#include "ssl/ssl/ssl_locl_2.h"
+/* These getters use the nethttp copy of the SSL-C headers: its connection record has the layout the game's
+   own getters show (Monster Hunter's symbols name them in address order: mode 0xB4, depth 0xB8, check function
+   0xBC, step function 0xC0, alert function 0xC4). include/ssl/ssl/ssl_2.h places these members 8 bytes later. */
+#include "nethttp/sslc-2.1.0/crypto/objects/objects.h"
+#include "nethttp/sslc-2.1.0/crypto/lhash/lhash.h"
+#include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
-/* Gives a connection's certificate-checking mode (whether the other side must show a certificate). The name says
-   "callback", but the code gives the mode.
+/* Gives the program's own function that may overrule each step of a connection's certificate check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
-// src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_get_verify_mode
-int SSL_get_verify_cb(s)
-SSL *s;
-{
-    return (s->verify_mode);
-}
-
-/* Gives how long a chain of certificates a connection accepts. The name says "info callback", but the code gives the
-   depth.
-   Games: Both games.
-   Versions: Japanese; File 1's USA release also has it. */
-// src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_get_verify_depth
-int SSL_get_info_cb(s)
-SSL *s;
-{
-    return (s->verify_depth);
-}
-
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_exidx.c SSL_get_verify_cb
-int (*SSL_get_alert_info_cb(s))() SSL *s;
+int (*SSL_get_verify_cb(s))() SSL *s;
 {
     return (s->verify_callback);
+}
+
+/* Gives the function a connection tells about each step of its opening exchange.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+// src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_access.c SSL_get_info_cb
+void (*SSL_get_info_cb(s))() SSL *s;
+{
+    return (s->info_callback);
+}
+
+/* Gives the function a connection tells about each alert (a warning or error message from the other side).
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
+// src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_access.c SSL_get_alert_info_cb
+void (*SSL_get_alert_info_cb(s))() SSL *s;
+{
+    return (s->alert_info_cb);
 }
 
 /* Gives a settings record's certificate-checking mode.

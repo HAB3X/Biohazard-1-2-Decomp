@@ -705,7 +705,7 @@ void f2_func_0065B660(void *obj) {
     ActorF2 *a = obj;
     Material *mat = &gMaterials[((Slot1468 *)a->model)->ids[0]];
 
-    if (a->unkBD2 == 0 && a->unk4 == 1) {
+    if (a->def == 0 && a->unk4 == 1) {
         ThingVec4 col = D_007202F0;
         *(ThingVec4 *)mat->col1 = D_007202E0;
         *(ThingVec4 *)mat->col2 = col;
@@ -803,30 +803,30 @@ void MotionEvents_00697BA0(MotionActor *t, f32 speed) {
     case 0xC8:
         Enemy_PlayVariedSoundAtFrame(6, t, 9, 1, speed);
         Enemy_PlaySoundAtFrame(0x14, t, 8, 0, speed);
-        set_flag_or_sound_on_frame_crossing(0x16, t, 0, (u8)(t->unkBD2 + 0x8B), speed);
+        Enemy_SetAttackAtFrame(0x16, t, 0, (u8)(t->def + 0x8B), speed);
         Enemy_PlaySoundAtFrame(0x1A, t, 0xF, 0, speed);
         break;
     case 0xCD:
         Enemy_PlayVariedSoundAtFrame(6, t, 9, 1, speed);
         Enemy_PlaySoundAtFrame(0x14, t, 8, 0, speed);
-        set_flag_or_sound_on_frame_crossing(0x16, t, 0, (u8)(t->unkBD2 + 0x95), speed);
+        Enemy_SetAttackAtFrame(0x16, t, 0, (u8)(t->def + 0x95), speed);
         Enemy_PlaySoundAtFrame(0x1A, t, 0xF, 0, speed);
         break;
     case 0xC9:
         Enemy_PlaySoundAtFrame(0x22, t, 9, 0, speed);
         break;
     case 0xCA:
-        if (t->unkBD2 == 0) {
+        if (t->def == 0) {
             if (t->unk9 == 3) {
-                set_flag_or_sound_on_frame_crossing(0x18, t, 0, 0x8E, speed);
+                Enemy_SetAttackAtFrame(0x18, t, 0, 0x8E, speed);
             } else {
-                set_flag_or_sound_on_frame_crossing(0x18, t, 0, 0x8D, speed);
+                Enemy_SetAttackAtFrame(0x18, t, 0, 0x8D, speed);
             }
         } else {
             if (t->unk9 == 3) {
-                set_flag_or_sound_on_frame_crossing(0x18, t, 0, 0x90, speed);
+                Enemy_SetAttackAtFrame(0x18, t, 0, 0x90, speed);
             } else {
-                set_flag_or_sound_on_frame_crossing(0x18, t, 0, 0x8F, speed);
+                Enemy_SetAttackAtFrame(0x18, t, 0, 0x8F, speed);
             }
         }
         Enemy_PlayVariedSoundAtFrame(6, t, 9, 1, speed);
@@ -840,35 +840,35 @@ void MotionEvents_00697BA0(MotionActor *t, f32 speed) {
         Enemy_PlaySoundAtFrame(0x2C, t, 0x12, 0, speed);
         break;
     case 0xCF:
-        if (t->unkBD2 == 0) {
-            set_flag_or_sound_on_frame_crossing(8, t, 0, 0xC5, speed);
-            set_flag_or_sound_on_frame_crossing(8, t, 0, 0xC1, speed);
-            set_flag_or_sound_on_frame_crossing(8, t, 0, 0xC2, speed);
+        if (t->def == 0) {
+            Enemy_SetAttackAtFrame(8, t, 0, 0xC5, speed);
+            Enemy_SetAttackAtFrame(8, t, 0, 0xC1, speed);
+            Enemy_SetAttackAtFrame(8, t, 0, 0xC2, speed);
         } else {
-            set_flag_or_sound_on_frame_crossing(8, t, 0, 0xC6, speed);
-            set_flag_or_sound_on_frame_crossing(8, t, 0, 0xC3, speed);
-            set_flag_or_sound_on_frame_crossing(8, t, 0, 0xC4, speed);
+            Enemy_SetAttackAtFrame(8, t, 0, 0xC6, speed);
+            Enemy_SetAttackAtFrame(8, t, 0, 0xC3, speed);
+            Enemy_SetAttackAtFrame(8, t, 0, 0xC4, speed);
         }
         Enemy_PlaySoundAtFrame(2, t, 9, 0, speed);
         Enemy_PlaySoundAtFrame(2, t, 0xF, 0, speed);
         Enemy_PlayVariedSoundAtFrame(0x24, t, 0, 1, speed);
         break;
     case 0xD0:
-        if (t->unkBD2 == 0) {
-            set_flag_or_sound_on_frame_crossing(8, t, 0, 0xC5, speed);
-            set_flag_or_sound_on_frame_crossing(8, t, 0, 0xC1, speed);
-            set_flag_or_sound_on_frame_crossing(8, t, 0, 0xC2, speed);
+        if (t->def == 0) {
+            Enemy_SetAttackAtFrame(8, t, 0, 0xC5, speed);
+            Enemy_SetAttackAtFrame(8, t, 0, 0xC1, speed);
+            Enemy_SetAttackAtFrame(8, t, 0, 0xC2, speed);
         } else {
-            set_flag_or_sound_on_frame_crossing(8, t, 0, 0xC6, speed);
-            set_flag_or_sound_on_frame_crossing(8, t, 0, 0xC3, speed);
-            set_flag_or_sound_on_frame_crossing(8, t, 0, 0xC4, speed);
+            Enemy_SetAttackAtFrame(8, t, 0, 0xC6, speed);
+            Enemy_SetAttackAtFrame(8, t, 0, 0xC3, speed);
+            Enemy_SetAttackAtFrame(8, t, 0, 0xC4, speed);
         }
         Enemy_PlaySoundAtFrame(2, t, 9, 0, speed);
         Enemy_PlaySoundAtFrame(2, t, 0xF, 0, speed);
         Enemy_PlayVariedSoundAtFrame(0x24, t, 0, 1, speed);
         break;
     case 0xCC:
-        set_flag_or_sound_on_frame_crossing(0x1A, t, 0, 0x97, speed);
+        Enemy_SetAttackAtFrame(0x1A, t, 0, 0x97, speed);
         Enemy_PlayVariedSoundAtFrame(6, t, 9, 1, speed);
         Enemy_PlaySoundAtFrame(8, t, 3, 0, speed);
         /* falls through into the next motion's events */

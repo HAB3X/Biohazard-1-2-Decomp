@@ -236,10 +236,10 @@ void init_new_game_state(void) {
     u8 slot;
 
     memset(&gSystemSave, 0, sizeof(SystemSave));
-    gSystemSave.unk4[0x18] = 1;
+    gSystemSave.unlockBytes[0] = 1;
     gSystemSave.file[1].unk1CC8[0] |= 1;
     gSystemSave.file[0].unk1CC8[0] |= 1;
-    gSystemSave.unk4[0x1F] |= 3;
+    gSystemSave.unlockBytes[7] |= 3;
     /* match: the test reads the bit as an int (the cast) and the body reads it again; with `(bit = D[i]) != -1` the
        table and the bit swap registers, and without the cast the body's read is sign-extended again */
     for (i = 0; (s32)D_002167D0[i] != -1; i++) {
@@ -247,9 +247,9 @@ void init_new_game_state(void) {
         gSystemSave.unk4094[bit >> 5] |= 1 << (bit & 0x1F);
     }
     for (n = 0; (slot = D_00239F58[n]) != 0xFF; n++) {
-        sprintf(gSystemSave.names[slot], D_00231C70, D_002167B0[n]);
+        sprintf(gSystemSave.names[slot], D_00231C70, gScenarioNamesJapanese[n]);
     }
-    gSystemSave.unk4[0x1C] = n;
+    gSystemSave.unlockBytes[4] = n;
 }
 #endif
 

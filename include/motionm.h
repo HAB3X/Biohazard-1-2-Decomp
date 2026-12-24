@@ -31,7 +31,7 @@ typedef struct {
     u8 unkBBB; /* 0xBBB */
     u32 unkBBC; /* 0xBBC */
     u8 padBC0[0xBD2 - 0xBC0];
-    u16 unkBD2; /* 0xBD2 */
+    u16 def; /* 0xBD2: its variant (Enemy.def) */
     u8 padBD4[0xC42 - 0xBD4];
     u8 unkC42; /* 0xC42 */
     u8 padC43[0xCE9 - 0xC43];
@@ -39,11 +39,11 @@ typedef struct {
 } MotionActor;
 
 void Enemy_PlaySoundAtFrame(s32 key, void *t, s32 a, s32 b, f32 speed);
-s32 set_flag_or_sound_on_frame_crossing(s32 frame, void *t, s8 mode, s32 sound, f32 speed);
+s32 Enemy_SetAttackAtFrame(s32 frame, void *t, s8 mode, s32 sound, f32 speed);
 s32 Enemy_PlayVariedSoundAtFrame(s32 frame, void *t, s32 sound, s32 vary, f32 speed);
 void Enemy_PlayEitherSoundAtFrame(s32 frame, void *t, s32 sound2, s32 sound, s32 alt, f32 speed);
 
-void Enemy_SelectDoorModelAtFrame(s32 frame, void *t, f32 speed);
+void Enemy_StartDoorModelAtFrame(s32 frame, void *t, f32 speed);
 
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 

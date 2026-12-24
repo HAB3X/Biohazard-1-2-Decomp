@@ -2526,13 +2526,13 @@ void Options_RunScreen(OptionTask *w) {
     u16 held = w->held;
 
     /* The background scrolls: two offsets move on each frame, round 512. */
-    D_0024B098 += D_00249198;
-    if (D_0024B098 >= 512.0f) {
-        D_0024B098 -= 512.0f;
+    gMenuBgScrollX += D_00249198;
+    if (gMenuBgScrollX >= 512.0f) {
+        gMenuBgScrollX -= 512.0f;
     }
-    D_0024B09C += D_002491EC;
-    if (D_0024B09C >= 512.0f) {
-        D_0024B09C -= 512.0f;
+    gMenuBgScrollY += D_002491EC;
+    if (gMenuBgScrollY >= 512.0f) {
+        gMenuBgScrollY -= 512.0f;
     }
     switch (w->sub) {
     default:
@@ -2604,13 +2604,13 @@ void HddInstall_RunScreen(PageTask *w) {
     u16 pressed = w->pressed;
 
     /* The background scrolls: two offsets move on each frame, round 512. */
-    D_0024B098 += D_00249198;
-    if (D_0024B098 >= 512.0f) {
-        D_0024B098 -= 512.0f;
+    gMenuBgScrollX += D_00249198;
+    if (gMenuBgScrollX >= 512.0f) {
+        gMenuBgScrollX -= 512.0f;
     }
-    D_0024B09C += D_002491EC;
-    if (D_0024B09C >= 512.0f) {
-        D_0024B09C -= 512.0f;
+    gMenuBgScrollY += D_002491EC;
+    if (gMenuBgScrollY >= 512.0f) {
+        gMenuBgScrollY -= 512.0f;
     }
     switch (w->sub) {
     case 0:

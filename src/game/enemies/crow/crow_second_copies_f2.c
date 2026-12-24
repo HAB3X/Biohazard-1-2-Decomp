@@ -7,9 +7,9 @@
 #include "game_enemies_crow_decls.h"
 
 /* The second copy's own routines. */
-void func_006F7500(Thing *t, s32 motion, f32 start);
+void Enemy_SetMotion(Thing *t, s32 motion, f32 start);
 void Vec3_Set(Vec3 *v, f32 x, f32 y, f32 z);
-#define Crow_SetMotion func_006F7500
+#define Crow_SetMotion Enemy_SetMotion
 #define SetVector Vec3_Set
 #define Crow_StartAction Enemy_EnterActionStep
 

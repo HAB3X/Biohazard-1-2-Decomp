@@ -144,10 +144,13 @@ void ModelSlot_LowerByKeys(DropTask *t) {
 }
 #pragma pop
 
-/* Requests the sounds that go with the frames of the current clip of an actor of the 0x60F710 family, for the clips
-   that have any.
-   File 1 only. */
-void request_60f710_clip_sounds(Actor *o, f32 speed) {
+/* The giant moth's animation events: the sounds tied to frames of each of its animations. Enemy_RunMotionEvents runs
+   it once a frame for each moth.
+   In: o, the moth; speed, how fast its animation plays. Out: nothing.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+void GiantMoth_PlayMotionEvents(Actor *o, f32 speed) {
     switch (((ClipView *)o)->clip) {
     case 0x69:
         Enemy_PlaySoundAtFrame(0x24, o, 0, 0, speed);
@@ -237,10 +240,15 @@ void request_60f710_clip_sounds(Actor *o, f32 speed) {
     }
 }
 
-/* Requests the sounds that go with the frames of the current clip of an actor of the 0x6509A0 family, for the clips
-   that have any.
-   File 1 only. */
-void request_6509a0_clip_sounds(Actor *o, f32 speed) {
+/* The dog's animation events: the sounds tied to frames of each of its animations. Enemy_RunMotionEvents runs it once
+   a frame for each dog.
+   In: o, the dog; speed, how fast its animation plays. Out: nothing.
+
+   How the games differ: File 2 has its own copy, Dog_PlayMotionEventsF2 (sound_f2.c).
+
+   Games: File 1 only.
+   Versions: Japanese. */
+void Dog_PlayMotionEvents(Actor *o, f32 speed) {
     switch (((ClipView *)o)->clip) {
     case 0x64:
         Enemy_PlaySoundAtFrame(0x16, o, 0, 0, speed);
@@ -392,10 +400,15 @@ void request_6509a0_clip_sounds(Actor *o, f32 speed) {
     }
 }
 
-/* Requests the sounds that go with the frames of the current clip of an actor of the 0x651350 family, for the clips
-   that have any, two of them only in some states of the actor.
-   File 1 only. */
-void request_651350_clip_sounds(Actor *o, f32 speed) {
+/* The licker's animation events: the sounds tied to frames of each of its animations (two of them only while it is
+   in motion state 0 or 1). Enemy_RunMotionEvents runs it once a frame for each licker.
+   In: o, the licker; speed, how fast its animation plays. Out: nothing.
+
+   How the games differ: File 2 has its own copy, Licker_PlayMotionEventsF2 (sound_f2.c).
+
+   Games: File 1 only.
+   Versions: Japanese. */
+void Licker_PlayMotionEvents(Actor *o, f32 speed) {
     switch (((ClipView *)o)->clip) {
     case 0x64:
     case 0x65:

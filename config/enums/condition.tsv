@@ -5,7 +5,7 @@
 #: field DrawObjFull,Thing,Character,Enemy,Npc,ActorF2,ActorD condition
 #: field DrawObjFull,Thing,Character,Enemy,Npc,ActorF2,ActorD prevCondition
 value	name	games	confidence	evidence
-0	CONDITION_FINE	both	proven	Player_SetHealthClass: health at or above the first threshold; the screens' texts run FINE, CAUTION, DANGER in this order (collection_f1.c D_00561158...)
+0	CONDITION_FINE	both	proven	Player_SetHealthClass: health at or above the first threshold; the screens' texts run FINE, CAUTION, DANGER in this order (collection_f1.c kRecFineFormat...)
 1	CONDITION_CAUTION	both	proven	Player_SetHealthClass: health at or above the second threshold; the second of FINE, CAUTION, DANGER
 2	CONDITION_DANGER	both	proven	Player_SetHealthClass: health below both thresholds, or status bit 2; the third of FINE, CAUTION, DANGER
 3	CONDITION_ZERO	both	lead	Player_SetHealthClass sets 3 while status bit 8 is set; include/person_fields.h calls it zero; what status bit 8 means is not proven

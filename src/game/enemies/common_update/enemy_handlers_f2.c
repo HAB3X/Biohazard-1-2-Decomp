@@ -89,7 +89,7 @@ EnemyAction gEnemySlideStarts[100] = {
     /*  2 */ (EnemyAction)Dog_EnterStep8,
     /*  3 */ Enemy_EmptyHandlerD,
     /*  4 */ Enemy_EmptyHandlerD,
-    /*  5 */ (EnemyAction)Crow_EnterStepD,
+    /*  5 */ (EnemyAction)Crow_StartSlideToSavedPose,
     /*  6 */ Enemy_EmptyHandlerD,
     /*  7 */ (EnemyAction)GiantSpider_EnterStep8,
     /*  8 */ Enemy_EmptyHandlerD,

@@ -264,7 +264,7 @@ void RustedRods_FallAndStrike(DrawObjFull *o) {
     case 2:
         /* Piece 2: fall until the rods start to hurt. */
         Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
-        if (set_flag_or_sound_on_frame_crossing(2, o, 0, 0x48, 1.0f) != 0) {
+        if (Enemy_SetAttackAtFrame(2, o, 0, 0x48, 1.0f) != 0) {
             o->act[2]++; /* on to the next piece */
         }
         break;

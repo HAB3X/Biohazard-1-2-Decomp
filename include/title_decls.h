@@ -8,6 +8,7 @@
 #include "menus_title_screen_types.h"
 #include "options.h"
 #include "sprite2d.h"
+#include "syssave.h"
 #include "ctrl.h"
 
 extern u8 *gScreenWorkMem[]; /* (Options) work memory for the title */
@@ -32,7 +33,6 @@ s32 request_stream_or_prior_transition(s32 a, s32 b, s32 c);
 s32 flPS2psAddQueue(u32 *pkt);
 extern u8 gNpcIdRecords[]; /* SUBMAIN: the extra characters, 12 bytes each */
 extern void *gAdxt[3]; /* ADXT handles */
-extern u8 gSystemSave[];
 #ifdef VERSION_F2
 void load_overlay_4_or_6(s32 on);     /* File 2's load_netdnas_overlay takes a flag */
 void func_001DAC60(void);       /* File 2's load_start_sound_bank */
@@ -43,7 +43,7 @@ void func_00550C90(TitleWork *w);
 void Title_DrawMenuParts(void);
 #endif
 #ifdef VERSION_F2
-extern f32 D_0024B098, D_0024B09C;      /* the background's scroll */
+extern f32 gMenuBgScrollX, gMenuBgScrollY;      /* the background's scroll */
 extern f32 D_00249198, D_002491EC;      /* its speeds */
 s32 load_event_list_to_addr(u32 addr);
 s32 load_event_list(u32 addr);

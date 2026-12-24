@@ -276,7 +276,7 @@ Drafts that do not match the game yet: `Face_UpdateEyes`, `Coll_SphereCapsule`, 
 | `combine_items` | Combines two held items: a recipe that applies at once is done on the spot, anything else starts the combine action on the actor |
 | `Noop_Void` | (empty) |
 | `Face_UpdateMotion` | Calls Char_StepFaceMotions |
-| `Enemy_PlayMotionSounds` | Plays the sounds of the primary motions of the 67d440 actor family as their listed frames pass |
+| `Enemy18_PlayMotionEvents` | The animation events of enemy type 18 (not identified yet): the sounds tied to frames of its main animations |
 | `Claim_TakeOrRelease` | Claims or releases a player's timed slot and, in a running session, sends the new state to the other players |
 | `tick_follow_effect` | Tick of an effect that follows a matrix and carries parts: copies the followed matrix, applies the offset, restarts when asked and evaluates the parts' scalar ... |
 | `Effect_TickFacingCamera` | Tick of an effect that faces the camera: its offset is turned by a basis built from the camera's view direction and up vector and placed at the camera, and its ... |
@@ -394,7 +394,7 @@ Drafts that do not match the game yet: `Face_UpdateEyes`, `Coll_SphereCapsule`, 
 | `Eff_StepFollowCurveSeven` | Ramps a follow effect's opacity and y-scale up to 1.5 over 400 frames while stepping two looped key curves |
 | `advance_uv_grid` | Steps a texture sheet by one frame: after an initial delay it moves one cell every interval frames, a column along u and a row along v, and starts again from ... |
 | `Player_CanOpenMap` | Whether player p may open the map now (in one of its plain standing or moving actions): 0 no, 1 yes, 2 yes but hurt (status 0x480; File 2: 0x30, or control bit ... |
-| `dispatch_actor_61c3e0_motion_primary_track_sound_crossings_candidate` | Plays the sounds of the 61c3e0 actor's primary motions as their listed frames pass |
+| `RegisLicker_PlayMotionEvents` | The Regis Licker's animation events: the sounds tied to frames of its main animations |
 | `roll_periodic_reduction` | Every 10th frame (every 5th with gOptionsHalfRate set) returns 10 with the character's chance in percent (D_006E6C30), else 0 |
 | `choose_actor_gauge_flag` | Sets or clears flag 0x800000 of a computer-controlled partner at random, with the chance (in percent) the character table gives; every other actor always gets ... |
 | `set_actor_d90_target_xyz` | Starts a push of the actor to p over n frames (one at least), without a step or a turn yet |
@@ -416,7 +416,7 @@ Drafts that do not match the game yet: `Face_UpdateEyes`, `Coll_SphereCapsule`, 
 | `Char_StepAction6` | Runs action 6, a scripted motion: clears the movement and the motion layers at step 0, shows the actor at step 1, then plays the script's motion and its ... |
 | `func_0064A670` | Empties the tables at 0x70F670, 0x70F770 and 0x70F7B0 and sets the first word of 0x70F670 to the options' word at 0x74 plus 0x6000 |
 | `Char_BindFaceMotionSlot` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `dispatch_actor_67ce70_primary_motion_sound_variant_and_collision_crossings_candidate` | Plays the sounds, variant sounds and collision events of the 67ce70 actor's motions as their listed frames pass |
+| `GMutant_PlayMotionEvents` | The G mutant's animation events: the sounds (some by variant) and attack switches tied to frames of each animation |
 | `Item_ApplyReceivedAck` | A player told us it got an item (byte 2 who, byte 4 on which): marks it, online only |
 | `unregister_first_room_actor_matching` | Removes the first room entity with the given kind and id from the registry |
 | `copy_entire_room_entity_registry_state` | Copies the room entity registry (0x848 bytes) to the caller's buffer, or back from it when the flag is set |
@@ -425,10 +425,10 @@ Drafts that do not match the game yet: `Face_UpdateEyes`, `Coll_SphereCapsule`, 
 | `release_auxiliary_actor_attachment_slot` | Frees one of the four actor attachment slots when the index is valid |
 | `func_00652B30` | Copies a list of 32-byte records into the room table and stores their count |
 | `route_auxiliary_descriptor_position` | Sends the position and heading of an auxiliary descriptor to the other players |
-| `dispatch_motion66_68_6e_6f_c8_c9_ca_d2_d3_d4_crossing_events_candidate` | Requests the sounds and attack and collision events of the actor's motions as their listed frames pass |
-| `dispatch_idle_wander_secondary` | Runs the handler for the actor's current substate |
+| `QueenLeech_PlayMotionEvents` | The Queen Leech's animation events: the sounds, floor marks and attack switches tied to frames of each animation |
+| `Rat_RunMoveAction` | The rat's action 1, moving about: runs its current step from the table D_0023B020 (0 stand still, Rat_IdleStep; 1 run about, Rat_Wander; both in ... |
 | `roll_relocation_timers` | Rolls a percentage against the weighted wait table to set the record's wait time, then sets its resource refresh time |
-| `MotionEvents_006C5480` | Plays the sounds and applies the collision events of the 6f18a0 actor as its motions pass their listed frames; one placed by a variant other than 0 is left to ... |
+| `Thanatos_PlayMotionEvents` | Thanatos's animation events (type 43): the sounds and attack switches tied to frames of each animation |
 
 ### [player_4.c](player_4.c)
 
@@ -548,14 +548,6 @@ Drafts that do not match the game yet: `admit_item_action_24_and_put_away_hand`.
 | `Players_ResetAllProgress` | Resets the progress of every player slot the game is set up for |
 | `Npcs_Draw` | Draws each visible auxiliary actor that is within range, with its held object, and marks the others as not drawn |
 
-### [player_18.c](player_18.c)
-
-| Function | What it does |
-|---|---|
-| `initialize_actor_parity_idle_motion64` | Shows the actor, sets its start values and starts idle motion 0x64 |
-| `func_00691C40` | Plays a random idle motion with a random wait and puts the actor in substate 1 when the longer timer ends |
-| `Actor_WanderRandomly` | The actor wanders for a random time, changing its turning speed now and then and turning sharply while it touches a wall |
-
 ### [player_20_f2.c](player_20_f2.c)
 
 **File 2 only.**
@@ -633,7 +625,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `Enemy_SetSpawnSpot` | Puts the actor at one of four fixed positions and facings |
 | `Spots_Get` | Copies one of twelve fixed positions into the output; returns 1 when the index is valid |
 | `func_005DA960` | Returns which of the six entries of D_007530B0 starts with a and b, or -1 |
-| `dispatch_actor_61c3e0_motion_primary_track_sound_crossings_candidate` | Motion events of things of kind 0x14: the sounds of each motion as its listed frames pass |
+| `RegisLicker_PlayMotionEvents` | The Regis Licker's animation events (type 20): the sounds tied to frames of each animation |
 | `func_0062A270` | Updates the enemy's interest in the players, looks for a target in phases 4 to 8, shows it on its first frame and runs the handler for its current phase |
 | `func_00630ED0` | Same test as Zombie_CanApproachSavedSpot for nine modes, only for a visible actor, with the near limit at 10 units |
 | `Enemy_PlayMotionSounds2` | Motion events of things of kind 0x24: the sounds of each motion as its listed frames pass |
@@ -660,7 +652,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `EventFlagOwner_Set` | Records which player owns a scenario flag and, in a network game, tells the other players |
 | `NpcPool_Clear` | Empties the NPC pool and lists its ten entries as free |
 | `func_00663960` | Clears bit 0 of byte 7 in the non-player character record with the given unk4 and unk3; returns 1 if there is one |
-| `dispatch_motion66_68_6e_6f_c8_c9_ca_d2_d3_d4_crossing_events_candidate` | Motion events of things of kind 0x13: the sounds, attacks and hit effects of each motion as its listed frames pass |
+| `QueenLeech_PlayMotionEvents` | The Queen Leech's animation events (type 19): the sounds, attacks and hit effects tied to frames of each animation |
 | `func_006FE5E0` | Clears the actor's "told the others" byte and runs the handler for its current substate |
 | `func_00701BC0` | Sets flag 1 on the actor and runs the handler for its current substate |
 | `func_00702650` | Tells whether the check of the way 40 units ahead of the actor succeeds |
@@ -949,7 +941,7 @@ Drafts that do not match the game yet: `Scissortail_ReactToHit`, `interpolate_po
 | `Enemy_ChaseTarget` | Step of a slow chase: plays its motion, keeps its goal and turns toward it at a quarter of the turn limit |
 | `Enemy_SlideToSavedPos20` | The same steps as Enemy_SlideToSavedPos10 over 20 frames, starting motion 3 when byte 0xCE2 says the place is far and motion 2 when it is near |
 | `Enemy_HoldTarget` | The same grab step as Zombie_SecondGrabHold, for the grab that Zombie_FirstGrabConnect (zombie/substeps_f2.c) starts |
-| `Enemy_SlideToSavedPos20B` | The same steps as Enemy_SlideToSavedPos10 over 20 frames, starting motion 7 through func_006F7500 |
+| `Enemy_SlideToSavedPos20B` | The same steps as Enemy_SlideToSavedPos10 over 20 frames, starting motion 7 through Enemy_SetMotion |
 | `Enemy_ThreePartMotion` | Action handler of a fall: plays motions 0x11, 0x14 and 0x17 in turn and then goes to action 4, step 1 when its set's byte 0x44 is 1 and step 0 otherwise |
 | `Enemy_UpdateBrain` | Runs the handler for the actor's current step, unless byte 0xD6B is 0 and it can pick a target: then func_00702300 may start the next action when func_006FEF60 ... |
 | `Enemy_FindPlayerInSight` | Looks behind the actor: takes the position of the player at D_24B2C4 as its goal (0xC60) and returns the number of the first of the four players that the ... |
@@ -1046,7 +1038,7 @@ Drafts that do not match the game yet: `Scissortail_ReactToHit`, `interpolate_po
 | `Npc_RunTalk` | Runs the NPC's command sequence while it lives; when it is hurt or dead, sets its state and sends the change |
 | `func_007039B0` | Sets flag 0x4000 on the actor and clears bit 0 of its control value, then runs the next step when the actor is idle |
 | `Enemy_PlayThenFinish` | Starts motion 0 and counts down the actor's wait, then runs its next step |
-| `Crow_SetMotionCopyF2` | File 2's second copy of Crow_SetMotion, which this actor calls: changes motion only when it is playing a different one; action 1 blends for five frames per ... |
+| `Enemy_SetMotion` | Starts animation "motion" for an enemy from frame "start", unless it already plays that one |
 
 ### [player_38_f2.c](player_38_f2.c)
 

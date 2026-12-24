@@ -33,7 +33,7 @@ u8 D_00568530[64] = {
     0, 0, 0, 0,
 };
 
-u16 D_00568C10[8] = {
+u16 gButtonCode[8] = {
     256, 256, 8, 16, 512, 0, 0, 0,
 };
 
@@ -122,13 +122,13 @@ char D_0056BF10[16] = "%7d%s";
 
 char D_0056BF60[16] = "%7d";
 
-char D_0056C070[32] = "demo/file2_010.adx";
+char kTitleMusicFileF2[32] = "demo/file2_010.adx";
 
-char D_0056C0B0[32] = "demo/file2demo01.adx";
+char kAttractMusicFile1F2[32] = "demo/file2demo01.adx";
 
-char D_0056C0D0[32] = "demo/file2demo02.adx";
+char kAttractMusicFile2F2[32] = "demo/file2demo02.adx";
 
-char D_0056C110[32] = "demo/opening.adx";
+char kOpeningMusicFileF2[32] = "demo/opening.adx";
 
 char D_00560F70[16] = "\216\143\202\350\201\100\045\144\225\252\045\062\144\225\142";
 

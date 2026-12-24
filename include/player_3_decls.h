@@ -23,7 +23,7 @@ void Actor_RunMotionEvents(DrawObjFull *o, f32 speed);
 f32 interpolate_key_pairs_and_mark_end(KeyPair *k, s32 t, s32 n, s32 *end);
 void Enemy_PlayEitherSoundAtFrame(s32 frame, Thing *t, s32 sound2, s32 sound,
 s32 alt, f32 speed);
-s32 set_flag_or_sound_on_frame_crossing(s32 frame, Thing *t, s8 mode, s32 sound, f32 speed);
+s32 Enemy_SetAttackAtFrame(s32 frame, Thing *t, s8 mode, s32 sound, f32 speed);
 void Enemy_PlaySoundAtFrame(s32 frame, Thing *t, s32 sound, s32 range,
 f32 speed);
 void Partner_SetGoal(DrawObjFull *o, u16 a);

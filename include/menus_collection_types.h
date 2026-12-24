@@ -35,7 +35,7 @@ typedef struct {
     s16 y;
 } PagePos;
 
-/* A record's pictures (D_0055CA30 by its id): its pages and each page's picture. */
+/* A record's pictures (gSoundTracks by its id): its pages and each page's picture. */
 typedef struct {
     s16 pages;              /* 0x0 */
     s16 moves;              /* 0x2: 0 the first page is shown by itself */
@@ -53,7 +53,7 @@ typedef struct {
 
 /* A record's pages (14 bytes). */
 typedef struct {
-    s16 id;             /* the picture (D_0055DF90) */
+    s16 id;             /* the picture (gPictureSprites) */
     s16 n;              /* its sprites */
 } PagePic;
 
@@ -68,7 +68,7 @@ typedef struct {
     s16 id[0x3C];
 } RecordList;
 
-/* The groups shown (0x7A bytes each; D_005A40C2 views them from count). */
+/* The groups shown (0x7A bytes each; gMovieGroupLists views them from count). */
 typedef struct {
     s16 id;                 /* 0x0: -1 free */
     s16 count;              /* 0x2 */

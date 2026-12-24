@@ -388,7 +388,7 @@ void AlphaHunter_PlayMotionEvents(Thing *t, f32 speed) {
     case 0x12E:
         Enemy_PlaySoundAtFrame(0x10, t, 8, 0, speed);
         Enemy_PlaySoundAtFrame(0x32, t, 0xA, 0, speed);
-        set_flag_or_sound_on_frame_crossing(0x2E, t, 0, 0x67, speed);
+        Enemy_SetAttackAtFrame(0x2E, t, 0, 0x67, speed);
         break;
     case 0x12F:
         Enemy_PlaySoundAtFrame(2, t, 2, 0, speed);
@@ -396,16 +396,16 @@ void AlphaHunter_PlayMotionEvents(Thing *t, f32 speed) {
     case 0x136:
         Enemy_PlaySoundAtFrame(8, t, 0xA, 0, speed);
         if (t->act[0] == 7) {
-            set_flag_or_sound_on_frame_crossing(0x18, t, 0, 0x86, speed);
-            set_flag_or_sound_on_frame_crossing(0x1A, t, 2, 0, speed);
+            Enemy_SetAttackAtFrame(0x18, t, 0, 0x86, speed);
+            Enemy_SetAttackAtFrame(0x1A, t, 2, 0, speed);
         } else {
-            set_flag_or_sound_on_frame_crossing(6, t, 0, 0x63, speed);
+            Enemy_SetAttackAtFrame(6, t, 0, 0x63, speed);
         }
         break;
     case 0x137:
         Enemy_PlaySoundAtFrame(0x1C, t, 0xA, 0, speed);
         Enemy_PlaySoundAtFrame(0x20, t, 0x12, 0, speed);
-        set_flag_or_sound_on_frame_crossing(0x16, t, 0, 0x66, speed);
+        Enemy_SetAttackAtFrame(0x16, t, 0, 0x66, speed);
         break;
     case 0x138:
         Enemy_PlaySoundAtFrame(0x12, t, 0, 0, speed);
@@ -414,23 +414,23 @@ void AlphaHunter_PlayMotionEvents(Thing *t, f32 speed) {
         Enemy_PlaySoundAtFrame(0xC4, t, 0, 0, speed);
         Enemy_PlaySoundAtFrame(0xD6, t, 0, 0, speed);
         Enemy_PlaySoundAtFrame(0x16, t, 0x13, 0, speed);
-        set_flag_or_sound_on_frame_crossing(0x9C, t, 0, 0x65, speed);
+        Enemy_SetAttackAtFrame(0x9C, t, 0, 0x65, speed);
         break;
     case 0x139:
         Enemy_PlaySoundAtFrame(0x14, t, 0xA, 0, speed);
         Enemy_PlaySoundAtFrame(0x1C, t, 0, 0, speed);
         Enemy_PlaySoundAtFrame(0x34, t, 0, 0, speed);
-        set_flag_or_sound_on_frame_crossing(0x14, t, 0, 0x64, speed);
+        Enemy_SetAttackAtFrame(0x14, t, 0, 0x64, speed);
         break;
     case 0x13A:
         Enemy_PlaySoundAtFrame(0x1C, t, 0xA, 0, speed);
         Enemy_PlaySoundAtFrame(0x1A, t, 0, 0, speed);
-        set_flag_or_sound_on_frame_crossing(0x1A, t, 0, 0x7F, speed);
+        Enemy_SetAttackAtFrame(0x1A, t, 0, 0x7F, speed);
         break;
     case 0x190:
         Enemy_PlaySoundAtFrame(0xA, t, 6, 0, speed);
         if (t->act[0] == 7) {
-            Enemy_SelectDoorModelAtFrame(0x28, t, speed);
+            Enemy_StartDoorModelAtFrame(0x28, t, speed);
         }
         break;
     case 0x191:
@@ -835,9 +835,13 @@ void Leechman_PlayMotionEvents(Thing *t, f32 speed) {
     }
 }
 
-/* Requests the sounds of motion 0x66: one when it starts and one at its frame 12.
-   Both games. */
-void Sound_PlayMotion66(Thing *t, f32 speed) {
+/* The rat's animation events: in animation 0x66, one of three sounds at random as it starts and one of two at frame
+   12. Enemy_RunMotionEvents runs it once a frame for each rat.
+   In: t, the rat; speed, how fast its animation plays. Out: nothing.
+
+   Games: Both games.
+   Versions: Japanese. */
+void Rat_PlayMotionEvents(Thing *t, f32 speed) {
     u16 motion = t->layers[0].motion;
 
     switch (motion) {
@@ -983,7 +987,7 @@ void Neptune_PlayMotionEvents(Thing *t, f32 speed) {
         Enemy_PlaySoundAtFrame(8, t, 0, 2, speed);
         break;
     case 0xC8:
-        set_flag_or_sound_on_frame_crossing(0xE, t, 0, 0x54, speed);
+        Enemy_SetAttackAtFrame(0xE, t, 0, 0x54, speed);
         break;
     case 0xC9:
         Enemy_PlaySoundAtFrame(4, t, 3, 2, speed);
@@ -993,7 +997,7 @@ void Neptune_PlayMotionEvents(Thing *t, f32 speed) {
         Enemy_PlaySoundAtFrame(0x78, t, 4, 2, speed);
         Enemy_PlaySoundAtFrame(0xAA, t, 4, 2, speed);
         Enemy_PlaySoundAtFrame(0xD8, t, 0xB, 0, speed);
-        set_flag_or_sound_on_frame_crossing(0x60, t, 0, 0x55, speed);
+        Enemy_SetAttackAtFrame(0x60, t, 0, 0x55, speed);
         Enemy_SpawnFloorEffectAtFrame(0x6E, t, 3, 0, 4, speed);
         Enemy_SpawnFloorEffectAtFrame(0x8C, t, 3, 0, 4, speed);
         Enemy_SpawnFloorEffectAtFrame(0xB4, t, 3, 0, 4, speed);
@@ -1010,7 +1014,7 @@ void Neptune_PlayMotionEvents(Thing *t, f32 speed) {
         Enemy_PlaySoundAtFrame(0x4A, t, 0, 2, speed);
         Enemy_PlaySoundAtFrame(0x52, t, 0, 2, speed);
         Enemy_PlaySoundAtFrame(0x5C, t, 0, 2, speed);
-        set_flag_or_sound_on_frame_crossing(0x3E, t, 0, 0x6B, speed);
+        Enemy_SetAttackAtFrame(0x3E, t, 0, 0x6B, speed);
         break;
     case 0xD4:
         Enemy_PlaySoundAtFrame(0x28, t, 3, 0, speed);
@@ -1028,7 +1032,7 @@ void Neptune_PlayMotionEvents(Thing *t, f32 speed) {
     case 0xD6:
         Enemy_SpawnFloorEffectAtFrame(0x1E, t, 2, 0, 0xE, speed);
         Enemy_SpawnFloorEffectAtFrame(0x5A, t, 2, 0, 0xE, speed);
-        set_flag_or_sound_on_frame_crossing(0x58, t, 0, 0x6B, speed);
+        Enemy_SetAttackAtFrame(0x58, t, 0, 0x6B, speed);
         Enemy_PlaySoundAtFrame(0x22, t, 3, 0, speed);
         Enemy_PlaySoundAtFrame(0x30, t, 4, 2, speed);
         Enemy_PlaySoundAtFrame(0x5E, t, 0xB, 0, speed);

@@ -34,7 +34,7 @@ typedef struct SpawnWork {
     u8 published;   /* 0x18 */
 } SpawnWork;
 extern SpawnRow *D_006D7270[];
-s32 set_flag_or_sound_on_frame_crossing(s32 frame, void *t, s8 mode, s32 sound);
+s32 Enemy_SetAttackAtFrame(s32 frame, void *t, s8 mode, s32 sound);
 
 typedef struct {
     u8 unk0[8];
@@ -223,19 +223,26 @@ s32 EnemySet_WriteFixedSpawnPositionOnce(EnemySet *r, SpawnWork *w) {
     return 0;
 }
 
-/* For two motions, sets the collision flag and descriptor update the actor needs, using values that depend on its
-   action.
-   File 1 only. */
-void run_frame_events_by_motion(Thing *o) {
+/* The animation events of enemy type 41 (not identified yet): in two of its animations its attack starts on one
+   frame, with a sound that depends on what it is doing (actions 7 and 8 have their own). Enemy_RunMotionEvents runs
+   it once a frame for each such enemy.
+   In: o, the enemy. Out: nothing. The animation speed is not named here: the caller's speed stays where
+   Enemy_SetAttackAtFrame reads it, so the calls below leave it out.
+
+   How the games differ: File 2 has its own copy, Enemy41_PlayMotionEventsF2 (enemy_frames_and_small_tasks_f2.c).
+
+   Games: File 1 only.
+   Versions: Japanese. */
+void Enemy41_PlayMotionEvents(Thing *o) {
     switch ((u16)o->layers[0].motion) {
     case 0xC8:
-        set_flag_or_sound_on_frame_crossing(0x36, o, 0, 0x2A);
+        Enemy_SetAttackAtFrame(0x36, o, 0, 0x2A);
         break;
     case 0x82:
         if (o->act[0] == 7 || o->act[0] == 8) {
-            set_flag_or_sound_on_frame_crossing(0x44, o, 0, 0x3D);
+            Enemy_SetAttackAtFrame(0x44, o, 0, 0x3D);
         } else {
-            set_flag_or_sound_on_frame_crossing(0x44, o, 0, 0x2B);
+            Enemy_SetAttackAtFrame(0x44, o, 0, 0x2B);
         }
         break;
     }

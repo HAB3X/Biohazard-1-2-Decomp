@@ -30,17 +30,17 @@ void Licker_EnterStep15(DrawObjFull *o);
 void Char_StartAction1Step37(Thing *t);
 void Char_StartStepFByTable(DrawObjFull *o);
 void Enemy_EmptyHandlerA(Thing *t);
-void Crow_EnterStepD(DrawObjFull *o);
+void Crow_StartSlideToSavedPose(DrawObjFull *o);
 void GiantSpider_StartAction1Step8(Thing *t);
 void Caterpillar_BeginGlide(DrawObjFull *o);
 void QueenLeech_StartGlide(Thing *t);
-void GammaHunter_EnterStep8(DrawObjFull *o);
+void GammaHunter_StartSlideToSavedPose(DrawObjFull *o);
 void Char_StartStepF(DrawObjFull *o);
 void GMutant_StartGlide(Thing *t);
 void Char_StartStep8(DrawObjFull *o);
 void Scissortail_StartAction1Step13(DrawObjFull *o);
 void Thanatos_StartAction4Or7(Thing *t);
-void TentacleTip_EnterStep9(DrawObjFull *o);
+void TentacleTip_StartSlideToSavedPose(DrawObjFull *o);
 
 /* Starts the door action for a zombie. Other types do nothing. */
 void Enemy_EmptyHandlerB(Thing *t);

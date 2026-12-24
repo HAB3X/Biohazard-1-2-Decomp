@@ -21,8 +21,6 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [003303a8.c](003303a8.c) | Both games | `addDevice` |
 | [func_00BC0358_f2.c](func_00BC0358_f2.c) | File 2 only | `func_0014FF00` |
 | [func_00BC0358_1_f2.c](func_00BC0358_1_f2.c) | File 2 only | `func_0014FF80` |
-| [func_00BC0390_f2.c](func_00BC0390_f2.c) | File 2 only | `func_00137A30` |
-| [func_00BC0390_1_f2.c](func_00BC0390_1_f2.c) | File 2 only | `func_00137B40` |
 | [func_00BC0390_4_f2.c](func_00BC0390_4_f2.c) | File 2 only | `func_00139D08` |
 | [func_00BC0390_5_f2.c](func_00BC0390_5_f2.c) | File 2 only | `func_00139D38` |
 | [func_00BC0390_6_f2.c](func_00BC0390_6_f2.c) | File 2 only | `func_0013C7E0` |

@@ -259,7 +259,7 @@ void CollectionChoice_Draw(void) {
     }
 }
 
-extern f32 D_0024B098, D_0024B09C;      /* the background's scroll */
+extern f32 gMenuBgScrollX, gMenuBgScrollY;      /* the background's scroll */
 extern f32 D_00249198, D_002491EC;      /* its speeds */
 s32 SaveScreen_RunF2(void);
 void Collection_ReturnToMainMenu(s32 w);      /* (title_screen/own1_f2.c; the task's address) */
@@ -272,13 +272,13 @@ void CollectionChoice_Draw(void);
 void CollectionChoice_RunTask(s8 *w) {
     if (w[2] != 0) {
         gCollectionWork->unk22B0 = w;
-        D_0024B098 += D_00249198;
-        if (D_0024B098 >= 512.0f) {
-            D_0024B098 -= 512.0f;
+        gMenuBgScrollX += D_00249198;
+        if (gMenuBgScrollX >= 512.0f) {
+            gMenuBgScrollX -= 512.0f;
         }
-        D_0024B09C += D_002491EC;
-        if (D_0024B09C >= 512.0f) {
-            D_0024B09C -= 512.0f;
+        gMenuBgScrollY += D_002491EC;
+        if (gMenuBgScrollY >= 512.0f) {
+            gMenuBgScrollY -= 512.0f;
         }
     }
     switch (w[2]) {
@@ -373,13 +373,13 @@ void CollectionScreen6_Run(s8 *w);
 void Collection_RunTask(s8 *w) {
     if (w[2] != 0) {
         gCollectionWork->unk22B0 = w;
-        D_0024B098 += D_00249198;
-        if (D_0024B098 >= 512.0f) {
-            D_0024B098 -= 512.0f;
+        gMenuBgScrollX += D_00249198;
+        if (gMenuBgScrollX >= 512.0f) {
+            gMenuBgScrollX -= 512.0f;
         }
-        D_0024B09C += D_002491EC;
-        if (D_0024B09C >= 512.0f) {
-            D_0024B09C -= 512.0f;
+        gMenuBgScrollY += D_002491EC;
+        if (gMenuBgScrollY >= 512.0f) {
+            gMenuBgScrollY -= 512.0f;
         }
     }
     switch (w[2]) {

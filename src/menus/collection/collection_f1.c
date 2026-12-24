@@ -408,7 +408,7 @@ void run_collection_menu_task(s8 *c) {
    windows' counters. */
 typedef struct {
     u8 unk0;
-    u8 screen;          /* 0x01: the screen (D_0055FAF0) */
+    u8 screen;          /* 0x01: the screen (gCollectionScreens) */
     u8 step;            /* 0x02 */
     u8 sub;             /* 0x03 */
     s8 list;            /* 0x04: the list on show: 0 pictures, 1 costumes, 2 movies, 3 sounds, 4 extras */
@@ -446,7 +446,7 @@ typedef struct {
     s32 paused;         /* 0x44 */
 } MenuState;            /* 0x48 */
 
-RecordEntry D_0055BEF0[16] = {
+RecordEntry gCollectionSounds[16] = {
     { 0, 0, 0x9B, 1000, { 0x9E, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, 1, { 0x00, 0x00 } },
     { 0, 0, 0x9C, 1000, { 0x9F, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, 2, { 0x00, 0x00 } },
     { 0, 0, 0x9D, 1000, { 0xA0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, 3, { 0x00, 0x00 } },
@@ -465,10 +465,10 @@ RecordEntry D_0055BEF0[16] = {
     { 0, 0, 0xAA, 2000, { 0xAD, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, 16, { 0x00, 0x00 } },
 };
 extern RecordEntry *gRecordLists[];       /* per list */
-extern void (*D_0055FAF0[])(u8 *s);     /* the screens' steps */
-extern void (*D_0055FB80[])(MenuState *m);
+extern void (*gCollectionScreens[])(u8 *s);     /* the screens' steps */
+extern void (*gObtainSteps[])(MenuState *m);
 
-MenuText D_0055A5F0[9] = {
+MenuText gRecordsMenuBoxes[9] = {
     { 2, 0, 0, 0, 32, 640, 384 },
     { 3, 0, 0, 0, 32, 144, 56 },
     { 4, 0, 0, 144, 32, 48, 56 },
@@ -479,14 +479,14 @@ MenuText D_0055A5F0[9] = {
     { 0, 1, 0, 160, 176, 320, 32 },
     { 0, 1, 0, 160, 216, 320, 32 },
 };
-extern char *D_0055A5D0[];
+extern char *gRecordsLines[];
 void MenuText_DrawList(MenuText *t, s32 n, u32 color);
 void stop_three_stream_channels(void);
-char *D_0055B1E0[4] = {
+char *gDiscSourceWords[4] = {
     "HDD SETTINGS", "DVD-ROM",
     "HDD", ":EXIT",
 };
-extern char *D_0055B1F0[][2];       /* per setting: the two prompt lines (first) ... */
+extern char *gDiscSourcePrompts[][2];       /* per setting: the two prompt lines (first) ... */
 
 
 #define SUB (&gDemoWork->settings)
@@ -564,14 +564,14 @@ void step_disc_source_screen(void *unused, u16 pressed) {
     }
     /* Draw the screen: the frame, the chosen source's box, the words (skipping the source not chosen), and two lines
        that say what the choice does. */
-    MenuText_DrawList(D_0055A4B0, 6, -1);
-    MenuText_DrawList(D_0055A4F8, 1, D_0023A44C);
+    MenuText_DrawList(gDiscSourceBoxes, 6, -1);
+    MenuText_DrawList(gDiscSourceLitBox, 1, gMenuBoxLitColour);
     if (gFilesFromHddOption[0] == 0) {
-        MenuText_DrawList(D_0055A504, 1, -1);
+        MenuText_DrawList(gDiscSourceDvdBox, 1, -1);
     } else {
-        MenuText_DrawList(D_0055A510, 1, -1);
+        MenuText_DrawList(gDiscSourceHddBox, 1, -1);
     }
-    MenuText_DrawList(D_0055A51C, 0xA, -1);
+    MenuText_DrawList(gDiscSourceOtherPieces, 0xA, -1);
     set_active_font_draw_order(-2);
     set_font_square_size(0x18);
     set_active_font_palette_index(0);
@@ -584,13 +584,13 @@ void step_disc_source_screen(void *unused, u16 pressed) {
         } else if (i == 2) {
             continue;
         }
-        set_active_font_cursor_xy(D_0055A4A0[i].x, D_0055A4A0[i].y);
-        draw_text_at_cursor(D_0055B1E0[i]);
+        set_active_font_cursor_xy(gDiscSourceTextPlaces[i].x, gDiscSourceTextPlaces[i].y);
+        draw_text_at_cursor(gDiscSourceWords[i]);
     }
     set_font_square_size(0x14);
     set_active_font_cursor_xy(0x88, 0xD4);
-    draw_text_at_cursor(D_0055B1F0[gFilesFromHddOption[0]][0]);
-    draw_text_at_cursor(D_0055B1F4[gFilesFromHddOption[0]][0]);
+    draw_text_at_cursor(gDiscSourcePrompts[gFilesFromHddOption[0]][0]);
+    draw_text_at_cursor(gDiscSourcePromptsSecondLine[gFilesFromHddOption[0]][0]);
 }
 
 
@@ -605,34 +605,34 @@ void RecordsMenu_Draw(void *work) {
     s32 y;
     s32 w;
 
-    MenuText_DrawList(D_0055A5F0, 7, -1);
+    MenuText_DrawList(gRecordsMenuBoxes, 7, -1);
     for (i = 0; i < 2; i++) {
-        box = D_0055A5F0[i + 7];
+        box = gRecordsMenuBoxes[i + 7];
         if (i == (&gDemoWork->menu)->pick) {
-            MenuText_DrawList(&box, 1, D_0023A44C);
+            MenuText_DrawList(&box, 1, gMenuBoxLitColour);
         } else {
-            MenuText_DrawList(&box, 1, D_0023A448);
+            MenuText_DrawList(&box, 1, gMenuBoxColour);
         }
     }
     set_active_font_draw_order(-2);
     set_font_square_size(0x18);
     set_active_font_palette_index(0);
     set_active_font_packed_rgba(0x80808080);
-    set_active_font_cursor_xy(D_0055A5A0[0].x, D_0055A5A0[0].y);
-    draw_text_at_cursor(D_0055A5D0[0]);
+    set_active_font_cursor_xy(gRecordsTextPlaces[0].x, gRecordsTextPlaces[0].y);
+    draw_text_at_cursor(gRecordsLines[0]);
     for (i = 1; i < 3; i++) {
         char **line;
 
         x = 0xA0;
-        y = D_0055A5A0[i].y;
-        line = &D_0055A5D0[i];
+        y = gRecordsTextPlaces[i].y;
+        line = &gRecordsLines[i];
         w = strlen(*line);
         x += (0x140 - w * 12) / 2;
         set_active_font_cursor_xy(x, y);
         draw_text_at_cursor(*line);
     }
-    set_active_font_cursor_xy(D_0055A5A0[6].x, D_0055A5A0[6].y);
-    draw_text_at_cursor(D_0055A5D0[6]);
+    set_active_font_cursor_xy(gRecordsTextPlaces[6].x, gRecordsTextPlaces[6].y);
+    draw_text_at_cursor(gRecordsLines[6]);
 }
 
 /* Draws a records page: its frame with the tab of the page shown lit (five tabs), the scroll bar (drawn in pieces 16
@@ -640,7 +640,7 @@ void RecordsMenu_Draw(void *work) {
    it from the first line shown.
    Games: File 1 only.
    Versions: Japanese. */
-void func_00552840(DemoScreenWork *work) {
+void RecordsPage_Draw(DemoScreenWork *work) {
     MenuText box;
     s32 line;
     s32 n;
@@ -650,15 +650,15 @@ void func_00552840(DemoScreenWork *work) {
     s16 down;
     s32 i;
 
-    MenuText_DrawList(D_0055A660, 0x14, -1);
+    MenuText_DrawList(gRecordsPageBoxes, 0x14, -1);
     for (i = 0; i < 5; i++) {
         if (i == (&gDemoWork->records)->page) {
-            box = D_0055A660[i + 0x14];
-            MenuText_DrawList(&box, 1, D_0023A44C);
+            box = gRecordsPageBoxes[i + 0x14];
+            MenuText_DrawList(&box, 1, gMenuBoxLitColour);
         }
     }
-    MenuText_DrawList(&D_0055A660[25], 0xA, -1);
-    box = D_0055A660[35];
+    MenuText_DrawList(&gRecordsPageBoxes[25], 0xA, -1);
+    box = gRecordsPageBoxes[35];
     /* The scroll bar's handle: moved down by the lines scrolled, drawn 16 dots at a time. */
     n = (s32)gDemoWork->list.bar;
     if (n >= 0) {
@@ -684,12 +684,12 @@ void func_00552840(DemoScreenWork *work) {
     set_active_font_palette_index(0);
     set_active_font_packed_rgba(0x80808080);
     i = (&gDemoWork->records)->kind;
-    set_active_font_cursor_xy(D_0055A5A0[i + 8].x, D_0055A5A0[i + 8].y);
-    draw_text_at_cursor(D_0055A5D0[i + 1]);
+    set_active_font_cursor_xy(gRecordsTextPlaces[i + 8].x, gRecordsTextPlaces[i + 8].y);
+    draw_text_at_cursor(gRecordsLines[i + 1]);
     set_font_square_size(0x14);
     for (i = 4; i < 6; i++) {
-        set_active_font_cursor_xy(D_0055A5A0[i].x, D_0055A5A0[i].y);
-        draw_text_at_cursor(D_0055A5D0[i]);
+        set_active_font_cursor_xy(gRecordsTextPlaces[i].x, gRecordsTextPlaces[i].y);
+        draw_text_at_cursor(gRecordsLines[i]);
     }
     set_font_square_size(0x14);
     /* The heading line, then up to twelve lines of the page (gRecordPageLines) from the scroll place. */
@@ -877,10 +877,10 @@ u8 animate_collection_modal_open_or_close(MenuFade *f, s32 closing) {
     return done;
 }
 
-/* Draws n menu items like draw_collection_layout_sprites, with the title's fonts (D_00559690, textures from the demo
+/* Draws n menu items like draw_collection_layout_sprites, with the title's fonts (gOptionsFonts, textures from the demo
    work's list
    at 0x18; entry 2 is left out while its 0x15C is set). */
-MenuFont D_00559690[58] = {
+MenuFont gOptionsFonts[58] = {
     { 0, 0, 0, 512, 384 },
     { 0, 336, 384, 176, 128 },
     { 1, 0, 0, 512, 384 },
@@ -942,9 +942,9 @@ MenuFont D_00559690[58] = {
 };
 
 /* Draws n pictures of a screen's layout in one colour, from the options and records screens' own texture pieces
-   (D_00559690; textures from the demo work's list). A picture whose texture is not loaded is skipped, and so is piece 2
-   (the full-screen background) while the options' movie plays behind it. Items with no picture are drawn as plain
-   boxes.
+   (gOptionsFonts; textures from the demo work's list). A picture whose texture is not loaded is skipped, and so is
+   piece 2 (the full-screen background) while the options' movie plays behind it. Items with no picture are drawn as
+   plain boxes.
    Games: File 1 only.
    Versions: Japanese. */
 void MenuText_DrawList(MenuText *t, s32 n, u32 color) {
@@ -964,7 +964,7 @@ void MenuText_DrawList(MenuText *t, s32 n, u32 color) {
     flSetRenderState(RS_ZWRITE, 0);
     for (i = 0, y0 = &b.r[1], x1 = &b.r[2], y1 = &b.r[3], c = &b.c[0]; i < n; i++, t++) {
         if (t->kind == 0) {
-            f = &D_00559690[t->id];
+            f = &gOptionsFonts[t->id];
             sp = &s;
             if ((&gDemoWork->menu)->unk15C != 0 && t->id == 2) {
                 continue;
@@ -1006,7 +1006,7 @@ void MenuText_DrawList(MenuText *t, s32 n, u32 color) {
     }
 }
 
-MenuText D_0055A250[16] = {
+MenuText gInstallFrame[16] = {
     { 2, 0, 0, 0, 32, 640, 384 },
     { 3, 0, 0, 0, 32, 144, 56 },
     { 4, 0, 0, 144, 32, 48, 56 },
@@ -1127,7 +1127,7 @@ void Options_RunScreen(DemoTask *w) {
         break;
     }
 }
-MenuText D_00559950[6] = {
+MenuText gOptionsFrame[6] = {
     { 2, 0, 0, 0, 32, 640, 384 },
     { 3, 0, 0, 0, 32, 144, 56 },
     { 4, 0, 0, 144, 32, 48, 56 },
@@ -1135,10 +1135,10 @@ MenuText D_00559950[6] = {
     { 4, 0, 1, 448, 32, 48, 56 },
     { 3, 0, 0, 496, 32, 144, 56 },
 };
-MenuText D_00559998[] = {
+MenuText gOptionsLineBox[] = {
     { 0, 1, 0, 496, 32, 144, 56 },
 };
-s16 D_005599B0[6][4] = {
+s16 gOptionsLineBoxes[6][4] = {
     { 192, 136, 256, 32 },
     { 208, 176, 224, 32 },
     { 192, 216, 256, 32 },
@@ -1146,7 +1146,7 @@ s16 D_005599B0[6][4] = {
     { 240, 296, 160, 32 },
     { 240, 336, 160, 32 },
 };
-s16 D_00559A00[8][4] = {
+s16 gOptionsLineBoxesHdd[8][4] = {
     { 192, 116, 256, 32 },
     { 208, 156, 224, 32 },
     { 192, 196, 256, 32 },
@@ -1156,8 +1156,8 @@ s16 D_00559A00[8][4] = {
     { 240, 356, 160, 32 },
     { 0, 0, 0, 0 },
 };
-extern char *D_0055B050[];
-char *D_0055B070[8] = {
+extern char *gOptionsLinesHdd[];
+char *gOptionsLines[8] = {
     "OPTIONS", "CONTROLLER SETTINGS",
     "SOUND SETTINGS", "BRIGHTNESS ADJUST",
     "SCREEN ADJUST", "SAVE/LOAD",
@@ -1169,7 +1169,7 @@ void step_brightness_screen(DemoTask *w, u16 pressed, u16 held);
 void step_position_screen(DemoTask *w, u16 pressed, u16 held);
 void step_save_data_screen(DemoTask *w, u16 pressed, u16 held);
 
-extern char *D_0055B050[];
+extern char *gOptionsLinesHdd[];
 void step_pad_settings_screen(DemoTask *w, u16 pressed, u16 held);
 void step_sound_settings_screen(DemoTask *w, u16 pressed, u16 held);
 void step_brightness_screen(DemoTask *w, u16 pressed, u16 held);
@@ -1260,9 +1260,9 @@ void step_options_menu(DemoTask *w, u16 pressed, u16 held) {
         }
     /* Draw the list: the frame, each line's box (the chosen one lit), and the words. */
     draw:
-        MenuText_DrawList(D_00559950, 6, -1);
-        label = *(MenuText *)D_00559998;
-        box = OPT->extended == 0 ? D_005599B0[0] : D_00559A00[0];
+        MenuText_DrawList(gOptionsFrame, 6, -1);
+        label = *(MenuText *)gOptionsLineBox;
+        box = OPT->extended == 0 ? gOptionsLineBoxes[0] : gOptionsLineBoxesHdd[0];
         for (i = 0; i < OPT->itemCount; i++) {
             label.x = box[0];
             label.y = box[1];
@@ -1270,9 +1270,9 @@ void step_options_menu(DemoTask *w, u16 pressed, u16 held) {
             label.h = box[3];
             box += 4;
             if (i == OPT->cursor && OPT->step != 0) {
-                MenuText_DrawList(&label, 1, D_0023A44C);
+                MenuText_DrawList(&label, 1, gMenuBoxLitColour);
             } else {
-                MenuText_DrawList(&label, 1, D_0023A448);
+                MenuText_DrawList(&label, 1, gMenuBoxColour);
             }
         }
         set_active_font_draw_order(-2);
@@ -1281,14 +1281,14 @@ void step_options_menu(DemoTask *w, u16 pressed, u16 held) {
         set_active_font_packed_rgba(0x80808080);
         if (OPT->extended == 0) {
             for (i = 0; i < OPT->itemCount + 1; i++) {
-                set_active_font_cursor_xy(D_005599E0[i][0], D_005599E0[i][1]);
-                draw_text_at_cursor(D_0055B070[i]);
+                set_active_font_cursor_xy(gOptionsTextPlaces[i][0], gOptionsTextPlaces[i][1]);
+                draw_text_at_cursor(gOptionsLines[i]);
             }
             return;
         } else {
             for (i = 0; i < OPT->itemCount + 1; i++) {
-                set_active_font_cursor_xy(D_00559A40[i][0], D_00559A40[i][1]);
-                draw_text_at_cursor(D_0055B050[i]);
+                set_active_font_cursor_xy(gOptionsTextPlacesHdd[i][0], gOptionsTextPlacesHdd[i][1]);
+                draw_text_at_cursor(gOptionsLinesHdd[i]);
             }
             return;
         }
@@ -1361,7 +1361,7 @@ void step_options_menu(DemoTask *w, u16 pressed, u16 held) {
 #undef OPT
 
 
-MenuText D_00559AE0[52] = {
+MenuText gPadScreenBoxes[52] = {
     { 2, 0, 0, 0, 32, 640, 384 },
     { 3, 0, 0, 0, 32, 144, 56 },
     { 4, 0, 0, 144, 32, 48, 56 },
@@ -1415,7 +1415,7 @@ MenuText D_00559AE0[52] = {
     { 52, 0, 0, 456, 116, 20, 16 },
     { 0, 0, 0, 0, 0, 0, 0 },
 };
-TextSpan D_00559A60[21] = {
+TextSpan gPadScreenTextPlaces[21] = {
     { 157, 92, 148 },
     { 21, 132, 148 },
     { 67, 196, 112 },
@@ -1438,8 +1438,8 @@ TextSpan D_00559A60[21] = {
     { 130, 414, 146 },
     { 320, 414, 146 },
 };
-extern char *D_0055B090[];          /* the lines */
-extern char **D_0055B140[];         /* each layout's three button lines */
+extern char *gPadScreenLines[];          /* the lines */
+extern char **gPadLayoutButtonLines[];         /* each layout's three button lines */
 
 /* The CONTROLLER SETTINGS screen, once a frame: up and down pick a line; on line 0 left and right pick one of the six
    button layouts (A to F, the picture shows which button does what), on line 1 they turn vibration on and off (turning
@@ -1537,7 +1537,7 @@ void step_pad_settings_screen(DemoTask *w, u16 pressed, u16 held) {
     }
     /* Draw the screen: the pictures (the vibration picture by its setting), the two line boxes (the chosen one lit),
        and the button labels in the layout's colour. */
-    for (k = 0, t = D_00559AE0; k < 52; k++, t++) {
+    for (k = 0, t = gPadScreenBoxes; k < 52; k++, t++) {
         if (k == 0x2C || k == 0x2E || (k == 0xD && SUB->vibration == 0) || (k == 0xE && SUB->vibration == 1)) {
             continue;
         }
@@ -1545,14 +1545,14 @@ void step_pad_settings_screen(DemoTask *w, u16 pressed, u16 held) {
             MenuText_DrawList(t, 1, -1);
         } else if (k >= 7 && k < 9) {
             if (k - 7 == SUB->line) {
-                MenuText_DrawList(t, 1, D_0023A44C);
+                MenuText_DrawList(t, 1, gMenuBoxLitColour);
             } else {
-                MenuText_DrawList(t, 1, D_0023A448);
+                MenuText_DrawList(t, 1, gMenuBoxColour);
             }
         } else if (k >= 0x11 && k < 0x1E) {
-            MenuText_DrawList(t, 1, D_00559D50[SUB->padType]);
+            MenuText_DrawList(t, 1, gPadLayoutColours[SUB->padType]);
         } else {
-            MenuText_DrawList(t, 1, D_0023A448);
+            MenuText_DrawList(t, 1, gMenuBoxColour);
         }
     }
     set_active_font_draw_order(-2);
@@ -1562,21 +1562,21 @@ void step_pad_settings_screen(DemoTask *w, u16 pressed, u16 held) {
     /* The words: the fixed labels, then the three button names of the chosen layout, then the rest; the layout's letter
        (A to F) and the vibration word in big letters. */
     for (i = 0; i < 8; i++) {
-        s = D_0055B090[i];
-        x = D_00559A60[i].x;
-        y = D_00559A60[i].y;
-        width = D_00559A60[i].w;
+        s = gPadScreenLines[i];
+        x = gPadScreenTextPlaces[i].x;
+        y = gPadScreenTextPlaces[i].y;
+        width = gPadScreenTextPlaces[i].w;
         off = (width - strlen(s) * 10) / 2;
         set_active_font_cursor_xy(x + off, y + 2);
         draw_text_at_cursor(s);
     }
     {
-        char **buttons = D_0055B140[SUB->padType];
+        char **buttons = gPadLayoutButtonLines[SUB->padType];
 
         for (; i < 11; i++) {
-            x = D_00559A60[i].x;
-            y = D_00559A60[i].y;
-            width = D_00559A60[i].w;
+            x = gPadScreenTextPlaces[i].x;
+            y = gPadScreenTextPlaces[i].y;
+            width = gPadScreenTextPlaces[i].w;
             line = &buttons[i] - 8;   /* match: (kept this way to rebuild the original exactly) entry i - 8, with the
             offset applied after the index */
             off = (width - strlen(*line) * 10) / 2;
@@ -1585,10 +1585,10 @@ void step_pad_settings_screen(DemoTask *w, u16 pressed, u16 held) {
         }
     }
     for (; i < 13; i++) {
-        s = D_0055B090[i - 3];
-        x = D_00559A60[i].x;
-        y = D_00559A60[i].y;
-        width = D_00559A60[i].w;
+        s = gPadScreenLines[i - 3];
+        x = gPadScreenTextPlaces[i].x;
+        y = gPadScreenTextPlaces[i].y;
+        width = gPadScreenTextPlaces[i].w;
         off = (width - strlen(s) * 10) / 2;
         set_active_font_cursor_xy(x + off, y + 2);
         draw_text_at_cursor(s);
@@ -1597,14 +1597,14 @@ void step_pad_settings_screen(DemoTask *w, u16 pressed, u16 held) {
     for (; i < 21; i++) {
         char letter[8];
 
-        s = D_0055B090[i - 3];
+        s = gPadScreenLines[i - 3];
         if (i == 0x11 && SUB->vibration == 0) {
             continue;
         }
         if (i == 0x12 && SUB->vibration == 1) {
             continue;
         }
-        set_active_font_cursor_xy(D_00559A60[i].x, D_00559A60[i].y);
+        set_active_font_cursor_xy(gPadScreenTextPlaces[i].x, gPadScreenTextPlaces[i].y);
         if (i == 0xF) {
             letter[0] = (s8)SUB->padType + 'A';
             letter[1] = '\0';
@@ -1622,7 +1622,7 @@ typedef struct {
     } p[3];
 } BoxPairs;
 
-MenuText D_00559FA0[22] = {
+MenuText gSoundBoxes[22] = {
     { 2, 0, 0, 0, 32, 640, 384 },
     { 3, 0, 0, 0, 32, 144, 56 },
     { 4, 0, 0, 144, 32, 48, 56 },
@@ -1646,7 +1646,7 @@ MenuText D_00559FA0[22] = {
     { 37, 0, 0, 112, 418, 16, 16 },
     { 53, 0, 0, 272, 418, 40, 16 },
 };
-MenuPos D_0055A0B0[12] = {
+MenuPos gSoundTextPlaces[12] = {
     { 242, 50 },
     { 206, 132 },
     { 360, 132 },
@@ -1660,7 +1660,7 @@ MenuPos D_0055A0B0[12] = {
     { 130, 414 },
     { 320, 414 },
 };
-extern char *D_0055B190[];          /* the lines */
+extern char *gSoundLines[];          /* the lines */
 
 void stop_three_stream_channels(void);
 
@@ -1778,17 +1778,17 @@ void step_sound_settings_screen(DemoTask *w, u16 pressed, u16 held) {
         break;
     }
     /* Draw the screen: its pictures, the three line boxes (the chosen one lit). */
-    for (i = 0, t = D_00559FA0; i < 13; i++, t++) {
+    for (i = 0, t = gSoundBoxes; i < 13; i++, t++) {
         if (t->kind == 0) {
             MenuText_DrawList(t, 1, -1);
         } else if (i >= 8 && i < 11) {
             if (i - 8 == SUB->line) {
-                MenuText_DrawList(t, 1, D_0023A44C);
+                MenuText_DrawList(t, 1, gMenuBoxLitColour);
             } else {
-                MenuText_DrawList(t, 1, D_0023A448);
+                MenuText_DrawList(t, 1, gMenuBoxColour);
             }
         } else {
-            MenuText_DrawList(t, 1, D_0023A448);
+            MenuText_DrawList(t, 1, gMenuBoxColour);
         }
     }
     /* The two volume bars: seven steps each, lit up to the volume; the second bar is the same boxes moved 0x30 down. */
@@ -1823,14 +1823,14 @@ void step_sound_settings_screen(DemoTask *w, u16 pressed, u16 held) {
         if (i == 3 && SUB->sound == 0) {
             continue;
         }
-        set_active_font_cursor_xy(D_0055A0B0[i].x, D_0055A0B0[i].y);
-        draw_text_at_cursor(D_0055B190[i]);
+        set_active_font_cursor_xy(gSoundTextPlaces[i].x, gSoundTextPlaces[i].y);
+        draw_text_at_cursor(gSoundLines[i]);
     }
 }
 
 void step_brightness_screen(DemoTask *w, u16 pressed, u16 held);
 
-MenuText D_00559D70[20] = {
+MenuText gBrightnessBoxes[20] = {
     { 3, 0, 0, 0, 32, 144, 56 },
     { 4, 0, 0, 144, 32, 48, 56 },
     { 5, 0, 0, 192, 32, 256, 56 },
@@ -1853,17 +1853,17 @@ MenuText D_00559D70[20] = {
     { 53, 0, 0, 272, 418, 40, 16 },
 };       /* the brightness screen's boxes */
 
-extern MenuPos D_00559E60[];        /* each line's place */
-extern char *D_0055B160[];          /* the lines */
-extern f32 D_00239CC4;              /* how far the marker moves per step */
-extern char D_00560E88[], D_00560E90[], D_00560E98[];
+extern MenuPos gBrightnessTextPlaces[];        /* each line's place */
+extern char *gBrightnessLines[];          /* the lines */
+extern f32 gBrightnessMarkerStep;              /* how far the marker moves per step */
+extern char kBrightnessZeroFormat[], kBrightnessPlusFormat[], kBrightnessMinusFormat[];
 
 
-/* How far the brightness marker moves for v steps of brightness (D_00239CC4 dots a step).
+/* How far the brightness marker moves for v steps of brightness (gBrightnessMarkerStep dots a step).
    Games: File 1 only.
    Versions: Japanese. */
 static inline s32 MarkerTravel(s32 v) {
-    return D_00239CC4 * v;
+    return gBrightnessMarkerStep * v;
 }
 
 /* The BRIGHTNESS ADJUST screen, once a frame: left and right make the picture darker or brighter, and the new
@@ -1979,13 +1979,13 @@ void step_brightness_screen(DemoTask *w, u16 pressed, u16 held) {
     }
     /* Use the brightness being set, so the player sees it now. */
     gOptions.brightness = SUB->brightness;
-    for (t = D_00559D70, i = 0; i < 17; i++, t++) {
+    for (t = gBrightnessBoxes, i = 0; i < 17; i++, t++) {
         if (t->kind == 0) {
             MenuText_DrawList(t, 1, -1);
         } else if (i == 5) {
-            MenuText_DrawList(t, 1, D_0023A44C);
+            MenuText_DrawList(t, 1, gMenuBoxLitColour);
         } else {
-            MenuText_DrawList(t, 1, D_0023A448);
+            MenuText_DrawList(t, 1, gMenuBoxColour);
         }
     }
     /* The marker on the slider: right of the middle by the steps up, left by the steps down. */
@@ -2014,22 +2014,22 @@ void step_brightness_screen(DemoTask *w, u16 pressed, u16 held) {
     set_active_font_palette_index(0);
     set_active_font_packed_rgba(0x80808080);
     for (i = 0; i < 5; i++) {
-        set_active_font_cursor_xy(D_00559E60[i].x, D_00559E60[i].y);
-        draw_text_at_cursor(D_0055B160[i]);
+        set_active_font_cursor_xy(gBrightnessTextPlaces[i].x, gBrightnessTextPlaces[i].y);
+        draw_text_at_cursor(gBrightnessLines[i]);
     }
     if (v == 0) {
-        sprintf(buf, D_00560E88, v);
+        sprintf(buf, kBrightnessZeroFormat, v);
     } else if (v > 0) {
-        sprintf(buf, D_00560E90, v);
+        sprintf(buf, kBrightnessPlusFormat, v);
     } else {
-        sprintf(buf, D_00560E98, v / 2);
+        sprintf(buf, kBrightnessMinusFormat, v / 2);
     }
     set_active_font_cursor_xy(0x20C, 0x158);
     draw_text_at_cursor(buf);
     Brightness_DrawTint();
 }
 
-MenuText D_00559E80[22] = {
+MenuText gPositionBoxes[22] = {
     { 2, 0, 0, 0, 0, 0, 0 },
     { 0, 0, 0, 64, 32, 512, 384 },
     { 3, 0, 0, 0, 32, 144, 56 },
@@ -2054,9 +2054,10 @@ MenuText D_00559E80[22] = {
     { 53, 0, 0, 272, 418, 40, 16 },
 };       /* the screen position screen's boxes */
 /* Locations of the three screen adjustment labels. */
-MenuPos D_00559F88[] = { { 242, 50 }, { 130, 414 }, { 320, 414 } };
-extern char D_00560ED8[], D_00560EE0[], D_00560EE8[];   /* the sideways offset: zero, positive, negative */
-extern char D_00560EF0[], D_00560EF8[], D_00560F00[];   /* the same, up and down */
+MenuPos gPositionTextPlaces[] = { { 242, 50 }, { 130, 414 }, { 320, 414 } };
+/* the sideways offset: zero, positive, negative */
+extern char kScreenXZeroText[], kScreenXPlusFormat[], kScreenXMinusFormat[];
+extern char kScreenYZeroText[], kScreenYPlusFormat[], kScreenYMinusFormat[];   /* the same, up and down */
 
 /* The SCREEN ADJUST screen, once a frame: holding a direction moves the whole picture, 1 dot sideways or 2 lines up and
    down a frame, at most 10 each way; the picture moves at once. Button 0x4000 centres it. X leaves; on leaving, a
@@ -2149,11 +2150,11 @@ void step_position_screen(DemoTask *w, u16 pressed, u16 held) {
         break;
     }
     /* Draw the screen and the two offsets (0, +n or -n; up and down count in steps of 2). */
-    for (i = 0, t = D_00559E80; i < 22; i++, t++) {
+    for (i = 0, t = gPositionBoxes; i < 22; i++, t++) {
         if (t->kind == 0) {
             MenuText_DrawList(t, 1, -1);
         } else {
-            MenuText_DrawList(t, 1, D_0023A448);
+            MenuText_DrawList(t, 1, gMenuBoxColour);
         }
     }
     set_active_font_draw_order(-2);
@@ -2161,32 +2162,32 @@ void step_position_screen(DemoTask *w, u16 pressed, u16 held) {
     set_active_font_palette_index(0);
     set_active_font_packed_rgba(0x80808080);
     for (i = 0; i < 3; i++) {
-        set_active_font_cursor_xy(D_00559F88[i].x, D_00559F88[i].y);
-        draw_text_at_cursor(D_0055B178[i]);
+        set_active_font_cursor_xy(gPositionTextPlaces[i].x, gPositionTextPlaces[i].y);
+        draw_text_at_cursor(gPositionLines[i]);
     }
     set_active_font_cursor_xy(0x120, 0xE8);
     v = SUB->adjustX;
     if (v == 0) {
-        strcpy(buf, D_00560ED8);
+        strcpy(buf, kScreenXZeroText);
     } else if (v > 0) {
-        sprintf(buf, D_00560EE0, v);
+        sprintf(buf, kScreenXPlusFormat, v);
     } else {
-        sprintf(buf, D_00560EE8, v);
+        sprintf(buf, kScreenXMinusFormat, v);
     }
     draw_text_at_cursor(buf);
     set_active_font_cursor_xy(0x120, 0x108);
     v = SUB->adjustY;
     if (v == 0) {
-        strcpy(buf, D_00560EF0);
+        strcpy(buf, kScreenYZeroText);
     } else if (v > 0) {
-        sprintf(buf, D_00560EF8, v / 2);
+        sprintf(buf, kScreenYPlusFormat, v / 2);
     } else {
-        sprintf(buf, D_00560F00, v / 2);
+        sprintf(buf, kScreenYMinusFormat, v / 2);
     }
     draw_text_at_cursor(buf);
 }
 
-MenuText D_0055A0E0[6] = {
+MenuText gSaveLoadFrame[6] = {
     { 2, 0, 0, 0, 32, 640, 384 },
     { 3, 0, 0, 0, 32, 144, 56 },
     { 4, 0, 0, 144, 32, 48, 56 },
@@ -2194,22 +2195,22 @@ MenuText D_0055A0E0[6] = {
     { 4, 0, 1, 448, 32, 48, 56 },
     { 3, 0, 0, 496, 32, 144, 56 },
 };       /* the save data screen's boxes, then its three line boxes, */
-MenuText D_0055A128[3] __attribute__((aligned(4))) = {
+MenuText gSaveLoadLineBoxes[3] __attribute__((aligned(4))) = {
     { 0, 1, 0, 240, 136, 160, 32 },
     { 0, 1, 0, 240, 200, 160, 32 },
     { 0, 1, 0, 200, 264, 240, 32 },
 };
 /* The auto save mark, on or off, and the frame. */
-MenuText D_0055A14C[1] __attribute__((aligned(4))) = {
+MenuText gAutosaveOnMark[1] __attribute__((aligned(4))) = {
     { 20, 0, 0, 360, 272, 16, 16 },
 };
-MenuText D_0055A158[1] __attribute__((aligned(4))) = {
+MenuText gAutosaveOffMark[1] __attribute__((aligned(4))) = {
     { 21, 0, 0, 424, 272, 16, 16 },
 };
-MenuText D_0055A164[1] __attribute__((aligned(4))) = {
+MenuText gSaveLoadExitButton[1] __attribute__((aligned(4))) = {
     { 37, 0, 0, 272, 418, 16, 16 },
 };
-MenuText D_0055A170[16] = {
+MenuText gCardBusyFrame[16] = {
     { 2, 0, 0, 0, 32, 640, 384 },
     { 3, 0, 0, 0, 32, 144, 56 },
     { 4, 0, 0, 144, 32, 48, 56 },
@@ -2227,7 +2228,7 @@ MenuText D_0055A170[16] = {
     { 29, 0, 0, 112, 144, 416, 136 },
     { 0, 0, 0, 0, 0, 0, 0 },
 };
-extern char *D_0055B1C0[];          /* the lines */
+extern char *gSaveLoadLines[];          /* the lines */
 
 /* The SAVE/LOAD screen, once a frame: up and down pick SAVE, LOAD or AUTO SAVE. O on SAVE or LOAD runs the memory card
    screen; on AUTO SAVE, right turns auto save on (and saves at once), left turns it off (marked to be saved). X leaves.
@@ -2355,20 +2356,20 @@ void step_save_data_screen(DemoTask *w, u16 pressed, u16 held) {
     case 2:
     case 8:
     case 9:
-        MenuText_DrawList(D_0055A0E0, 6, -1);
-        for (i = 6, t = D_0055A128; i < 9; i++, t++) {
+        MenuText_DrawList(gSaveLoadFrame, 6, -1);
+        for (i = 6, t = gSaveLoadLineBoxes; i < 9; i++, t++) {
             if (i - 6 == SUB->line) {
-                MenuText_DrawList(t, 1, D_0023A44C);
+                MenuText_DrawList(t, 1, gMenuBoxLitColour);
             } else {
-                MenuText_DrawList(t, 1, D_0023A448);
+                MenuText_DrawList(t, 1, gMenuBoxColour);
             }
         }
         if (gAutosaveOn[0] == 1) {
-            MenuText_DrawList(D_0055A14C, 1, -1);
+            MenuText_DrawList(gAutosaveOnMark, 1, -1);
         } else {
-            MenuText_DrawList(D_0055A158, 1, -1);
+            MenuText_DrawList(gAutosaveOffMark, 1, -1);
         }
-        MenuText_DrawList(D_0055A164, 1, -1);
+        MenuText_DrawList(gSaveLoadExitButton, 1, -1);
         set_active_font_draw_order(-2);
         set_font_square_size(0x18);
         set_active_font_palette_index(0);
@@ -2381,8 +2382,8 @@ void step_save_data_screen(DemoTask *w, u16 pressed, u16 held) {
             } else if (i == 5) {
                 continue;
             }
-            set_active_font_cursor_xy(D_0055A230[i].x, D_0055A230[i].y);
-            draw_text_at_cursor(D_0055B1C0[i]);
+            set_active_font_cursor_xy(gSaveLoadTextPlaces[i].x, gSaveLoadTextPlaces[i].y);
+            draw_text_at_cursor(gSaveLoadLines[i]);
         }
         break;
     case 3:
@@ -2390,13 +2391,13 @@ void step_save_data_screen(DemoTask *w, u16 pressed, u16 held) {
     case 5:
     case 6:
     case 7:
-        MenuText_DrawList(D_0055A170, 0xF, -1);
+        MenuText_DrawList(gCardBusyFrame, 0xF, -1);
         set_active_font_draw_order(-2);
         set_font_square_size(0x18);
         set_active_font_palette_index(0);
         set_active_font_packed_rgba(0x80808080);
-        set_active_font_cursor_xy(D_0055A230[0].x, D_0055A230[0].y);
-        draw_text_at_cursor(D_0055B1C0[SUB->line + 1]);
+        set_active_font_cursor_xy(gSaveLoadTextPlaces[0].x, gSaveLoadTextPlaces[0].y);
+        draw_text_at_cursor(gSaveLoadLines[SUB->line + 1]);
         break;
     }
 }
@@ -2429,16 +2430,16 @@ void HddInstall_RunScreen(DemoTask *w) {
         if (--(&gDemoWork->menu)->wait == 0) {
             load_download_sound_bank();
             request_bank_twelve_sound_by_event(0);
-            D_0023BE44 = (DemoPages *)gOptionsWorkMemory[0];
-            memset(D_0023BE44, 0, 0x30);
+            gInstallPages = (DemoPages *)gOptionsWorkMemory[0];
+            memset(gInstallPages, 0, 0x30);
             w->sub++;
         }
         break;
     case 2:
         /* Sub 2: run the pages until they finish. */
-        D_0023BE44->pressed = pressed;
-        HddInstall_RunPage(D_0023BE44, w);
-        if (D_0023BE44->page == 100) {
+        gInstallPages->pressed = pressed;
+        HddInstall_RunPage(gInstallPages, w);
+        if (gInstallPages->page == 100) {
             w->sub++;
         }
         break;
@@ -2463,7 +2464,7 @@ void HddInstall_RunScreen(DemoTask *w) {
     }
     /* Draw: the progress picture while copying (pages 3 to 10), else the plain frame. */
     if (w->sub >= 2) {
-        if (D_0023BE44->page >= 3 && D_0023BE44->page < 11) {
+        if (gInstallPages->page >= 3 && gInstallPages->page < 11) {
             HddInstall_DrawProgress();
         } else {
             HddInstall_DrawFrame();
@@ -2480,8 +2481,8 @@ void HddInstall_DrawFrame(void) {
     s32 i;
     s32 width;
 
-    t = D_0055A250;
-    if (D_0023BE44->page > 10) {
+    t = gInstallFrame;
+    if (gInstallPages->page > 10) {
         for (i = 0; i < 6; i++, t++) {
             MenuText_DrawList(t, 1, -1);
         }
@@ -2494,12 +2495,12 @@ void HddInstall_DrawFrame(void) {
     set_font_square_size(0x18);
     set_active_font_palette_index(0);
     set_active_font_packed_rgba(0x80808080);
-    width = strlen(D_0023A780);
+    width = strlen(gInstallTitle);
     set_active_font_cursor_xy((0x280 - width * 12) / 2, 0x32);
-    draw_text_at_cursor(D_0023A780);
+    draw_text_at_cursor(gInstallTitle);
 }
 
-MenuText D_0055A310[16] = {
+MenuText gInstallProgressFrame[16] = {
     { 2, 0, 0, 0, 32, 640, 384 },
     { 3, 0, 0, 0, 32, 144, 56 },
     { 4, 0, 0, 144, 32, 48, 56 },
@@ -2517,7 +2518,7 @@ MenuText D_0055A310[16] = {
     { 29, 0, 0, 80, 112, 480, 64 },
     { 0, 0, 0, 0, 0, 0, 0 },
 };
-MenuText D_0055A3D0[4] = {
+MenuText gInstallBarPieces[4] = {
     { 30, 0, 0, 64, 200, 16, 16 },
     { 31, 0, 0, 80, 200, 480, 16 },
     { 30, 0, 1, 560, 200, 16, 16 },
@@ -2541,29 +2542,29 @@ void HddInstall_DrawProgress(void) {
     set_font_square_size(0x12);
     set_active_font_palette_index(0);
     set_active_font_packed_rgba(0x80808080);
-    MenuText_DrawList(D_0055A310, 0xF, -1);
-    if (D_0023BE44->page != 10) {
-        len = D_0023BE44->percent;
+    MenuText_DrawList(gInstallProgressFrame, 0xF, -1);
+    if (gInstallPages->page != 10) {
+        len = gInstallPages->percent;
         if (len < 0.0f) {
             len = 0.0f;
         }
-        for (t = D_0055A3D0, i = 0; i < 3; i++, t++) {
+        for (t = gInstallBarPieces, i = 0; i < 3; i++, t++) {
             MenuText_DrawList(t, 1, -1);
         }
         bar = *t;
-        bar.w = D_00239CC8 * len;
+        bar.w = gInstallBarDotsPerPercent * len;
         MenuText_DrawList(&bar, 1, -1);
         Puzzle_Draw();
         msg = get_hdd_install_msg_group(9);
-        set_active_font_cursor_xy(D_0023A450[0].x, D_0023A450[0].y);
+        set_active_font_cursor_xy(gInstallHelpPlaces[0].x, gInstallHelpPlaces[0].y);
         draw_text_at_cursor(msg[0]);
-        set_active_font_cursor_xy(D_0023A450[1].x, D_0023A450[1].y);
+        set_active_font_cursor_xy(gInstallHelpPlaces[1].x, gInstallHelpPlaces[1].y);
         draw_text_at_cursor(msg[1]);
     }
     set_font_square_size(0x18);
-    width = strlen(D_0023A784);
+    width = strlen(gInstallProgressTitle);
     set_active_font_cursor_xy((0x280 - width * 12) / 2, 0x32);
-    draw_text_at_cursor(D_0023A784);
+    draw_text_at_cursor(gInstallProgressTitle);
 }
 
 /* A count as the records pages show it: at most 9999.
@@ -2576,75 +2577,76 @@ static inline s32 PageCount(s32 n) {
     return n;
 }
 
-char *D_0055B200[4] = {
+char *gDifficultyInBrackets[4] = {
     "(EASY)", "(NORMAL)",
     "(HARD)", "(VERY HARD)",
 };
-char D_00560FA0[] = "<c1>\201y\212\356\226{\203f\201[\203^(\221\215\215\207)\201z<c0>";
-char D_00560FC0[] = "<c2>\201\203\203v\203\214\203C\216\236\212\324\201\204<c0>";
-char D_00560FD8[] = "%4d\216\236\212\324%2d\225\252";
-char D_00560FF0[] = "<c2>\201\203\203\212\203U\203\213\203g\203|\203C\203\223\203g\201\204<c0>";
-char D_00561010[] = "%7d\203|\203C\203\223\203g";
-char D_00561020[] = "<c2>\201\203\203L\203\203\203\211\203N\203^\201[\216g\227p\227\246\201\204<c0>";
-char D_00561040[] = "KEVIN =%3d\201\223       MARK  =%3d\201\223       JIM   =%3d\201\223";
-char D_00561080[] = "GEORGE=%3d\201\223       DAVID =%3d\201\223       ALYSSA=%3d\201\223";
-char D_005610C0[] = "YOKO  =%3d\201\223       CINDY =%3d\201\223       \202\273\202\314\221\274=%3d\201\223";
-char D_00561100[] = "<c2>\201\203\210\332\223\256\213\227\227\243\201\204<c0>";
-char D_00561120[] = "<c2>\201\203\220\266\221\266\227\246\201\204<c0>";
-char D_00561140[] = "<c2>\201\203\214\222\215N\217\363\221\324\201\204<c0>";
-char D_00561158[] = "FINE     %3d\201\223";
-char D_00561168[] = "CAUTION  %3d\201\223";
-char D_00561178[] = "DANGER   %3d\201\223";
-char D_00561188[] = "POISON   %3d\201\223";
-char D_00561198[] = "BLEED    %3d\201\223";
-char D_005611B0[] =
+char kRecBasicTitle[] = "<c1>\201y\212\356\226{\203f\201[\203^(\221\215\215\207)\201z<c0>";
+char kRecPlayTimeHeading[] = "<c2>\201\203\203v\203\214\203C\216\236\212\324\201\204<c0>";
+char kRecHoursMinutesFormat[] = "%4d\216\236\212\324%2d\225\252";
+char kRecResultPointsHeading[] = "<c2>\201\203\203\212\203U\203\213\203g\203|\203C\203\223\203g\201\204<c0>";
+char kRecPointsFormat[] = "%7d\203|\203C\203\223\203g";
+char kRecCharacterUseHeading[] = "<c2>\201\203\203L\203\203\203\211\203N\203^\201[\216g\227p\227\246\201\204<c0>";
+char kRecCharacterUseLine1[] = "KEVIN =%3d\201\223       MARK  =%3d\201\223       JIM   =%3d\201\223";
+char kRecCharacterUseLine2[] = "GEORGE=%3d\201\223       DAVID =%3d\201\223       ALYSSA=%3d\201\223";
+char kRecCharacterUseLine3[] = "YOKO  =%3d\201\223       CINDY =%3d\201\223       \202\273\202\314\221\274=%3d\201\223";
+char kRecDistanceHeading[] = "<c2>\201\203\210\332\223\256\213\227\227\243\201\204<c0>";
+char kRecSurvivalHeading[] = "<c2>\201\203\220\266\221\266\227\246\201\204<c0>";
+char kRecHealthHeading[] = "<c2>\201\203\214\222\215N\217\363\221\324\201\204<c0>";
+char kRecFineFormat[] = "FINE     %3d\201\223";
+char kRecCautionFormat[] = "CAUTION  %3d\201\223";
+char kRecDangerFormat[] = "DANGER   %3d\201\223";
+char kRecPoisonFormat[] = "POISON   %3d\201\223";
+char kRecBleedFormat[] = "BLEED    %3d\201\223";
+char kRecInfectionHeading[] =
     "<c2>\201\203\203Q\201[\203\200\217I\227\271\216\236\202\314\225\275\213\317\212\264\220\365\227\246\201\204<c0>";
-char D_005613B0[] = "<c1>\201y\220\355\223\254\201\225\213\246\227\315\203f\201[\203^(\221\215\215\207)\201z<c0>";
-char D_005613E0[] = "<c2>\201\203\211\361\225\234\203A\203C\203e\203\200\216g\227p\211\361\220\224\201\204<c0>";
-char D_00561410[] =
+char kRecBattleTitle[] = "<c1>\201y\220\355\223\254\201\225\213\246\227\315\203f\201[\203^(\221\215\215\207)\201z<c0>";
+char kRecHealingHeading[] = "<c2>\201\203\211\361\225\234\203A\203C\203e\203\200\216g\227p\211\361\220\224\201\204<c0>";
+char kRecWeaponUseHeading[] =
     "<c2>\201\203\225\220\212\355\203J\203e\203S\203\212\201[\226\210\202\314\216g\227p\227\246\201\204<c0>";
-char D_00561438[] = "\221\305\214\202    %3d\201\223";
-char D_00561448[] = "\217e\211\316\212\355  %3d\201\223";
-char D_00561458[] = "\221f\216\350    %3d\201\223";
-char D_00561468[] = "\202\273\202\314\221\274  %3d\201\223";
-char D_00561480[] =
+char kRecBluntFormat[] = "\221\305\214\202    %3d\201\223";
+char kRecFirearmsFormat[] = "\217e\211\316\212\355  %3d\201\223";
+char kRecBareHandsFormat[] = "\221f\216\350    %3d\201\223";
+char kRecOtherWeaponsFormat[] = "\202\273\202\314\221\274  %3d\201\223";
+char kRecHelpedUpHeading[] =
     "<c2>\201\203\225m\216\200\217\363\221\324\202\314\222\207\212\324\202\360\217\225\202\257\213N\202\261\202\265"
     "\202\275\211\361\220\224\201\204<c0>";
-char D_005614B0[] =
+char kRecWasHelpedUpHeading[] =
     "<c2>\201\203\225m\216\200\217\363\221\324\202\251\202\347\217\225\202\257\202\304\202\340\202\347\202\301\202"
     "\275\211\361\220\224\201\204<c0>";
-char D_005614E0[] = "<c2>\201\203\203A\203C\203e\203\200\214\360\212\267\201\204<c0>";
-char D_00561500[] = "\203A\203C\203e\203\200\215\267\202\265\217o\202\265  %4d\211\361";
-char D_00561520[] = "\203A\203C\203e\203\200\216\363\202\257\216\346\202\350  %4d\211\361";
-char D_00561540[] =
+char kRecItemTradeHeading[] = "<c2>\201\203\203A\203C\203e\203\200\214\360\212\267\201\204<c0>";
+char kRecItemsGivenFormat[] = "\203A\203C\203e\203\200\215\267\202\265\217o\202\265  %4d\211\361";
+char kRecItemsReceivedFormat[] = "\203A\203C\203e\203\200\216\363\202\257\216\346\202\350  %4d\211\361";
+char kRecFreedPartnerHeading[] =
     "<c2>\201\203\222\315\202\334\202\352\202\304\202\242\202\351\222\207\212\324\202\360\217\225\202\257\202\275"
     "\211\361\220\224\201\204<c0>";
-char D_005611E0[] = "<c1>\201y\203V\203i\203\212\203I\203v\203\214\203C\203f\201[\203^\201z<c0>";
-char D_00561210[] = "<c2>\201\203\203V\203i\203\212\203I\226\210\202\314\203N\203\212\203A\211\361\220\224\201\204<c0>";
-char D_00561240[] = "%s %s %4d\211\361/%4d\211\361";
-char D_00561260[] =
+char kRecScenarioTitle[] = "<c1>\201y\203V\203i\203\212\203I\203v\203\214\203C\203f\201[\203^\201z<c0>";
+char kRecClearsHeading[] =
+    "<c2>\201\203\203V\203i\203\212\203I\226\210\202\314\203N\203\212\203A\211\361\220\224\201\204<c0>";
+char kRecClearsFormat[] = "%s %s %4d\211\361/%4d\211\361";
+char kRecClearsByCharacterHeading[] =
     "<c2>\201\203\203L\203\203\203\211\203N\203^\201[\225\312\203V\203i\203\212\203I\203N\203\212\203A\203f\201["
     "\203^\201\204<c0>";
-char D_00561290[] = "<c3>%s %s %s<c0>";
-char D_005612B0[] = "KEVIN =%4d\211\361       MARK  =%4d\211\361       JIM   =%4d\211\361";
-char D_005612F0[] = "GEORGE=%4d\211\361       DAVID =%4d\211\361       ALYSSA=%4d\211\361";
-char D_00561330[] = "YOKO  =%4d\211\361       CINDY =%4d\211\361       \202\273\202\314\221\274=%4d\211\361";
-char D_00561370[] = "<c2>\201\203\203V\203i\203\212\203I\222B\220\254\215\200\226\332\201\204<c0>";
-char D_00561390[] = "<c3>%s %s<c0>";
-char D_005617C0[] = "<c1>\201y\203X\203y\203V\203\203\203\213\203A\203C\203e\203\200\203f\201[\203^\201z<c0>";
-char D_005617F0[] =
+char kRecScenarioDifficultyFormat[] = "<c3>%s %s %s<c0>";
+char kRecClearsLine1[] = "KEVIN =%4d\211\361       MARK  =%4d\211\361       JIM   =%4d\211\361";
+char kRecClearsLine2[] = "GEORGE=%4d\211\361       DAVID =%4d\211\361       ALYSSA=%4d\211\361";
+char kRecClearsLine3[] = "YOKO  =%4d\211\361       CINDY =%4d\211\361       \202\273\202\314\221\274=%4d\211\361";
+char kRecEventsHeading[] = "<c2>\201\203\203V\203i\203\212\203I\222B\220\254\215\200\226\332\201\204<c0>";
+char kRecScenarioHeadingFormat[] = "<c3>%s %s<c0>";
+char kRecSpItemTitle[] = "<c1>\201y\203X\203y\203V\203\203\203\213\203A\203C\203e\203\200\203f\201[\203^\201z<c0>";
+char kRecSpItemsByScenarioHeading[] =
     "<c2>\201\203\212e\203V\203i\203\212\203I\226\210\202\314\212l\223\276SP\203A\203C\203e\203\200\201\204<c0>";
-char D_00561820[] =
+char kRecSpItemsByCharacterHeading[] =
     "<c2>\201\203\203L\203\203\203\211\203N\203^\201[\226\210\202\314\212l\223\276SP\203A\203C\203e\203\200\201\204"
     "<c0>";
-char D_00561850[] = "<c3>KEVIN<c0>";
-char D_00561860[] = "<c3>MARK<c0>";
-char D_00561870[] = "<c3>JIM<c0>";
-char D_00561880[] = "<c3>GEORGE<c0>";
-char D_00561890[] = "<c3>DAVID<c0>";
-char D_005618A0[] = "<c3>ALYSSA<c0>";
-char D_005618B0[] = "<c3>YOKO<c0>";
-char D_005618C0[] = "<c3>CINDY<c0>";
+char kRecKevinHeading[] = "<c3>KEVIN<c0>";
+char kRecMarkHeading[] = "<c3>MARK<c0>";
+char kRecJimHeading[] = "<c3>JIM<c0>";
+char kRecGeorgeHeading[] = "<c3>GEORGE<c0>";
+char kRecDavidHeading[] = "<c3>DAVID<c0>";
+char kRecAlyssaHeading[] = "<c3>ALYSSA<c0>";
+char kRecYokoHeading[] = "<c3>YOKO<c0>";
+char kRecCindyHeading[] = "<c3>CINDY<c0>";
 
 /* match: (kept this way to rebuild the original exactly) a count capped at 9999, read twice (a local instead changes
    the register use). */
@@ -2659,7 +2661,7 @@ char D_005618C0[] = "<c3>CINDY<c0>";
     for (j = (first); j < (first) + 20; j++) {                                      \
         if (FOUND(j)) {                                                             \
             line++;                                                                 \
-            sprintf(gRecordPageLines[line], D_005613A0, decode_description_name(j));                \
+            sprintf(gRecordPageLines[line], kRecTextFormat, decode_description_name(j));                \
         }                                                                           \
     }
 
@@ -2680,43 +2682,43 @@ static inline s32 PlayPage(s32 file) {
     f32 dist;
 
     memset(gRecordPageLines, 0, 0x40000);
-    strcpy(gRecordPageLines[0], D_00560FA0);
-    strcpy(gRecordPageLines[1], D_00560FC0);
+    strcpy(gRecordPageLines[0], kRecBasicTitle);
+    strcpy(gRecordPageLines[1], kRecPlayTimeHeading);
     /* The play time is kept in frames: 108,000 an hour, 1,800 a minute. */
     t = gSystemSave.file[file].unk0;
     t = t > 0x405F7DFFU ? 0x405F7DFF : t;
     h = (s32)t / 108000;
     m = (s32)(t - h * 108000) / 1800;
-    sprintf(gRecordPageLines[2], D_00560FD8, h, m);
-    strcpy(gRecordPageLines[4], D_00560FF0);
+    sprintf(gRecordPageLines[2], kRecHoursMinutesFormat, h, m);
+    strcpy(gRecordPageLines[4], kRecResultPointsHeading);
     money = gSystemSave.unk41B4;
     money = money > 9999999U ? 9999999 : money;
-    sprintf(gRecordPageLines[5], D_00561010, money);
-    strcpy(gRecordPageLines[7], D_00561020);
+    sprintf(gRecordPageLines[5], kRecPointsFormat, money);
+    strcpy(gRecordPageLines[7], kRecCharacterUseHeading);
     /* How often each of the eight characters (and others) was played, in percent. */
     func_0034D2B0(file, pct);
-    sprintf(gRecordPageLines[8], D_00561040, pct[0], pct[1], pct[2]);
-    sprintf(gRecordPageLines[9], D_00561080, pct[3], pct[4], pct[5]);
-    sprintf(gRecordPageLines[10], D_005610C0, pct[6], pct[7], pct[8]);
-    strcpy(gRecordPageLines[12], D_00561100);
+    sprintf(gRecordPageLines[8], kRecCharacterUseLine1, pct[0], pct[1], pct[2]);
+    sprintf(gRecordPageLines[9], kRecCharacterUseLine2, pct[3], pct[4], pct[5]);
+    sprintf(gRecordPageLines[10], kRecCharacterUseLine3, pct[6], pct[7], pct[8]);
+    strcpy(gRecordPageLines[12], kRecDistanceHeading);
     /* The distance, kept in hundred-thousandths, at most 9999.999. */
     dist = (f32)gSystemSave.file[file].unk4 / (f32)100000;
     if (dist > 9999.999f) {
         dist = 9999.999f;
     }
-    sprintf(gRecordPageLines[13], D_00561118, dist);
-    strcpy(gRecordPageLines[15], D_00561120);
-    sprintf(gRecordPageLines[16], D_00561138, func_0034D020(file));
-    strcpy(gRecordPageLines[18], D_00561140);
+    sprintf(gRecordPageLines[13], kRecDistanceFormat, dist);
+    strcpy(gRecordPageLines[15], kRecSurvivalHeading);
+    sprintf(gRecordPageLines[16], kRecPercentFormat, func_0034D020(file));
+    strcpy(gRecordPageLines[18], kRecHealthHeading);
     /* The share of time in each health state. */
     func_0034D120(file, pct);
-    sprintf(gRecordPageLines[19], D_00561158, pct[0]);
-    sprintf(gRecordPageLines[20], D_00561168, pct[1]);
-    sprintf(gRecordPageLines[21], D_00561178, pct[2]);
-    sprintf(gRecordPageLines[22], D_00561188, pct[3]);
-    sprintf(gRecordPageLines[23], D_00561198, pct[4]);
-    strcpy(gRecordPageLines[25], D_005611B0);
-    sprintf(gRecordPageLines[26], D_00561138, func_0034D4C0(file));
+    sprintf(gRecordPageLines[19], kRecFineFormat, pct[0]);
+    sprintf(gRecordPageLines[20], kRecCautionFormat, pct[1]);
+    sprintf(gRecordPageLines[21], kRecDangerFormat, pct[2]);
+    sprintf(gRecordPageLines[22], kRecPoisonFormat, pct[3]);
+    sprintf(gRecordPageLines[23], kRecBleedFormat, pct[4]);
+    strcpy(gRecordPageLines[25], kRecInfectionHeading);
+    sprintf(gRecordPageLines[26], kRecPercentFormat, func_0034D4C0(file));
     return 27;
 }
 
@@ -2742,9 +2744,9 @@ static inline s32 ScenarioPage(s32 file) {
 
     memset(gRecordPageLines, 0, 0x40000);
     line = 0;
-    strcpy(gRecordPageLines[0], D_005611E0);
+    strcpy(gRecordPageLines[0], kRecScenarioTitle);
     line++;
-    strcpy(gRecordPageLines[line], D_00561210);
+    strcpy(gRecordPageLines[line], kRecClearsHeading);
     /* The clear counts of each opened scenario (a bit per scenario in unk1CC8). */
     for (i = 0; i <= 4; i++) {
         if (gSystemSave.file[file].unk1CC8[i >> 5] & (1 << (i % 32))) {
@@ -2754,12 +2756,13 @@ static inline s32 ScenarioPage(s32 file) {
             line++;
             a = CAP9999(gSystemSave.file[file].record[i].unk2);
             b = CAP9999(gSystemSave.file[file].record[i].unk0);
-            sprintf(gRecordPageLines[line], D_00561240, D_002167B0[i], D_00216790[i], a, b);
+            sprintf(gRecordPageLines[line], kRecClearsFormat, gScenarioNamesJapanese[i],
+                    gScenarioNamesEnglishPadded[i], a, b);
         }
     }
     /* Per scenario and difficulty: the clears with each character, three to a line. */
     line += 2;
-    strcpy(gRecordPageLines[line], D_00561260);
+    strcpy(gRecordPageLines[line], kRecClearsByCharacterHeading);
     for (i = 0; i <= 4; i++) {
         if (gSystemSave.file[file].unk1CC8[i >> 5] & (1 << (i % 32))) {
             for (j = 0; j < 4; j++) {
@@ -2767,27 +2770,29 @@ static inline s32 ScenarioPage(s32 file) {
                     v[k] = CAP9999(gSystemSave.file[file].record[i].count[k][j]);
                 }
                 line++;
-                sprintf(gRecordPageLines[line], D_00561290, D_002167B0[i], D_00216770[i], D_0055B200[j]);
+                sprintf(gRecordPageLines[line], kRecScenarioDifficultyFormat, gScenarioNamesJapanese[i],
+                        gScenarioNamesEnglish[i], gDifficultyInBrackets[j]);
                 line++;
-                sprintf(gRecordPageLines[line], D_005612B0, v[0], v[1], v[2]);
+                sprintf(gRecordPageLines[line], kRecClearsLine1, v[0], v[1], v[2]);
                 line++;
-                sprintf(gRecordPageLines[line], D_005612F0, v[3], v[4], v[5]);
+                sprintf(gRecordPageLines[line], kRecClearsLine2, v[3], v[4], v[5]);
                 line++;
-                sprintf(gRecordPageLines[line], D_00561330, v[6], v[7], v[8]);
+                sprintf(gRecordPageLines[line], kRecClearsLine3, v[6], v[7], v[8]);
             }
             line++;
         }
     }
     /* The events found in each scenario (its event list's names). */
-    strcpy(gRecordPageLines[line + 2], D_00561370);
+    strcpy(gRecordPageLines[line + 2], kRecEventsHeading);
     line += 3;
     for (i = 0; i <= 4; i++) {
         if (gSystemSave.file[file].unk1CC8[i >> 5] & (1 << (i % 32))) {
-            sprintf(gRecordPageLines[line], D_00561390, D_002167B0[i], D_00216770[i]);
+            sprintf(gRecordPageLines[line], kRecScenarioHeadingFormat, gScenarioNamesJapanese[i],
+                    gScenarioNamesEnglish[i]);
             line++;
             for (j = 0; j < 64; j++) {
                 if (gSystemSave.itemBits[i][j >> 5] & (1 << (j & 0x1F))) {
-                    sprintf(gRecordPageLines[line], D_005613A0, decode_event_list_text(i, j));
+                    sprintf(gRecordPageLines[line], kRecTextFormat, decode_event_list_text(i, j));
                     line++;
                 }
             }
@@ -2814,24 +2819,24 @@ static inline s32 ItemPage(s32 file) {
     u8 pct[4];
 
     memset(gRecordPageLines, 0, 0x40000);
-    strcpy(gRecordPageLines[0], D_005613B0);
-    strcpy(gRecordPageLines[1], D_005613E0);
-    sprintf(gRecordPageLines[2], D_00561408, PageCount(gSystemSave.file[file].unk1CBC[0]));
-    strcpy(gRecordPageLines[4], D_00561410);
+    strcpy(gRecordPageLines[0], kRecBattleTitle);
+    strcpy(gRecordPageLines[1], kRecHealingHeading);
+    sprintf(gRecordPageLines[2], kRecTimesFormat, PageCount(gSystemSave.file[file].unk1CBC[0]));
+    strcpy(gRecordPageLines[4], kRecWeaponUseHeading);
     func_0034D3C0(file, pct);
-    sprintf(gRecordPageLines[5], D_00561438, pct[0]);
-    sprintf(gRecordPageLines[6], D_00561448, pct[1]);
-    sprintf(gRecordPageLines[7], D_00561458, pct[2]);
-    sprintf(gRecordPageLines[8], D_00561468, pct[3]);
-    strcpy(gRecordPageLines[10], D_00561480);
-    sprintf(gRecordPageLines[11], D_00561408, PageCount(gSystemSave.file[file].unk1CBC[1]));
-    strcpy(gRecordPageLines[13], D_005614B0);
-    sprintf(gRecordPageLines[14], D_00561408, PageCount(gSystemSave.file[file].unk1CBC[2]));
-    strcpy(gRecordPageLines[16], D_005614E0);
-    sprintf(gRecordPageLines[17], D_00561500, PageCount(gSystemSave.file[file].unk1CBC[3]));
-    sprintf(gRecordPageLines[18], D_00561520, PageCount(gSystemSave.file[file].unk1CBC[4]));
-    strcpy(gRecordPageLines[20], D_00561540);
-    sprintf(gRecordPageLines[21], D_00561408, PageCount(gSystemSave.file[file].unk1CBC[5]));
+    sprintf(gRecordPageLines[5], kRecBluntFormat, pct[0]);
+    sprintf(gRecordPageLines[6], kRecFirearmsFormat, pct[1]);
+    sprintf(gRecordPageLines[7], kRecBareHandsFormat, pct[2]);
+    sprintf(gRecordPageLines[8], kRecOtherWeaponsFormat, pct[3]);
+    strcpy(gRecordPageLines[10], kRecHelpedUpHeading);
+    sprintf(gRecordPageLines[11], kRecTimesFormat, PageCount(gSystemSave.file[file].unk1CBC[1]));
+    strcpy(gRecordPageLines[13], kRecWasHelpedUpHeading);
+    sprintf(gRecordPageLines[14], kRecTimesFormat, PageCount(gSystemSave.file[file].unk1CBC[2]));
+    strcpy(gRecordPageLines[16], kRecItemTradeHeading);
+    sprintf(gRecordPageLines[17], kRecItemsGivenFormat, PageCount(gSystemSave.file[file].unk1CBC[3]));
+    sprintf(gRecordPageLines[18], kRecItemsReceivedFormat, PageCount(gSystemSave.file[file].unk1CBC[4]));
+    strcpy(gRecordPageLines[20], kRecFreedPartnerHeading);
+    sprintf(gRecordPageLines[21], kRecTimesFormat, PageCount(gSystemSave.file[file].unk1CBC[5]));
     return 22;
 }
 
@@ -2842,23 +2847,28 @@ s32 format_single_play_battle(void) {
     return ItemPage(1);
 }
 
-char D_00561570[] = "<c1>\201y\203X\203y\203V\203\203\203\213\203f\201[\203^\201z<c0>";
-char D_00561590[] =
+char kRecSpecialTitle[] = "<c1>\201y\203X\203y\203V\203\203\203\213\203f\201[\203^\201z<c0>";
+char kRecNoWeaponHeading[] =
     "<c2>\201\203\225\220\212\355\226\242\216g\227p\202\305\203N\203\212\203A\202\265\202\275\203V\203i\203\212\203"
     "I\201\204<c0>";
-char D_005615D0[] =
+char kRecNoDamageHeading[] =
     "<c2>\201\203\203m\201[\203_\203\201\201[\203W\202\305\203N\203\212\203A\202\265\202\275\203V\203i\203\212\203I"
     "\201\204<c0>";
-char D_00561600[] = "<c2>\201\203\215\305\221\254\203N\203\212\203A\203^\203C\203\200(EASY)\201\204<c0>";
-char D_00561630[] = "%s %s\201@%4d\216\236\212\324%2d\225\252%2d\225b";
-char D_00561650[] = "<c2>\201\203\215\305\221\254\203N\203\212\203A\203^\203C\203\200(NORMAL)\201\204<c0>";
-char D_00561680[] = "<c2>\201\203\215\305\221\254\203N\203\212\203A\203^\203C\203\200(HARD)\201\204<c0>";
-char D_005616B0[] = "<c2>\201\203\215\305\221\254\203N\203\212\203A\203^\203C\203\200(VERY HARD)\201\204<c0>";
-char D_005616E0[] = "<c2>\201\203\215\305\215\202\203\212\203U\203\213\203g\203|\203C\203\223\203g(EASY)\201\204<c0>";
-char D_00561710[] = "%s %s\201@%7d\203|\203C\203\223\203g";
-char D_00561730[] = "<c2>\201\203\215\305\215\202\203\212\203U\203\213\203g\203|\203C\203\223\203g(NORMAL)\201\204<c0>";
-char D_00561760[] = "<c2>\201\203\215\305\215\202\203\212\203U\203\213\203g\203|\203C\203\223\203g(HARD)\201\204<c0>";
-char D_00561790[] =
+char kRecFastestEasyHeading[] = "<c2>\201\203\215\305\221\254\203N\203\212\203A\203^\203C\203\200(EASY)\201\204<c0>";
+char kRecClearTimeFormat[] = "%s %s\201@%4d\216\236\212\324%2d\225\252%2d\225b";
+char kRecFastestNormalHeading[] =
+    "<c2>\201\203\215\305\221\254\203N\203\212\203A\203^\203C\203\200(NORMAL)\201\204<c0>";
+char kRecFastestHardHeading[] = "<c2>\201\203\215\305\221\254\203N\203\212\203A\203^\203C\203\200(HARD)\201\204<c0>";
+char kRecFastestVeryHardHeading[] =
+    "<c2>\201\203\215\305\221\254\203N\203\212\203A\203^\203C\203\200(VERY HARD)\201\204<c0>";
+char kRecBestPointsEasyHeading[] =
+    "<c2>\201\203\215\305\215\202\203\212\203U\203\213\203g\203|\203C\203\223\203g(EASY)\201\204<c0>";
+char kRecBestPointsFormat[] = "%s %s\201@%7d\203|\203C\203\223\203g";
+char kRecBestPointsNormalHeading[] =
+    "<c2>\201\203\215\305\215\202\203\212\203U\203\213\203g\203|\203C\203\223\203g(NORMAL)\201\204<c0>";
+char kRecBestPointsHardHeading[] =
+    "<c2>\201\203\215\305\215\202\203\212\203U\203\213\203g\203|\203C\203\223\203g(HARD)\201\204<c0>";
+char kRecBestPointsVeryHardHeading[] =
     "<c2>\201\203\215\305\215\202\203\212\203U\203\213\203g\203|\203C\203\223\203g(VERY HARD)\201\204<c0>";
 
 /* A line per scenario of file f listed whose records have any of mask's flags. */
@@ -2867,7 +2877,8 @@ char D_00561790[] =
         if (gSystemSave.file[f].unk1CC8[i >> 5] & (1 << (i % 32))) {                 \
             if (gSystemSave.file[f].record[i].unk94 & (mask)) {                      \
                 line++;                                                             \
-                sprintf(gRecordPageLines[line], D_005615C0, D_002167B0[i], D_00216770[i]); \
+                sprintf(gRecordPageLines[line], kRecScenarioLineFormat, gScenarioNamesJapanese[i], \
+                        gScenarioNamesEnglish[i]); \
             }                                                                       \
         }                                                                           \
     }
@@ -2885,7 +2896,8 @@ char D_00561790[] =
             t -= h * 108000;                                                        \
             m = (s32)t / 1800;                                                      \
             line++;                                                                 \
-            sprintf(gRecordPageLines[line], D_00561630, D_002167B0[i], D_00216790[i], h, m, \
+            sprintf(gRecordPageLines[line], kRecClearTimeFormat, gScenarioNamesJapanese[i], \
+                    gScenarioNamesEnglishPadded[i], h, m, \
                     (s32)(t - m * 1800) / 30);                                      \
         }                                                                           \
     }
@@ -2899,7 +2911,8 @@ char D_00561790[] =
             t = gSystemSave.file[f].record[i].unk24[k][c];                           \
             t = t > 9999999U ? 9999999 : t;                                         \
             line++;                                                                 \
-            sprintf(gRecordPageLines[line], D_00561710, D_002167B0[i], D_00216790[i], t); \
+            sprintf(gRecordPageLines[line], kRecBestPointsFormat, gScenarioNamesJapanese[i], \
+                    gScenarioNamesEnglishPadded[i], t); \
         }                                                                           \
     }
 
@@ -2917,21 +2930,21 @@ s32 format_single_play_special_achievement(void) {
 
     memset(gRecordPageLines, 0, 0x40000);
     line = 0;
-    strcpy(gRecordPageLines[line], D_00561570);
+    strcpy(gRecordPageLines[line], kRecSpecialTitle);
     line++;
-    strcpy(gRecordPageLines[line], D_00561590);
+    strcpy(gRecordPageLines[line], kRecNoWeaponHeading);
     FLAG_LINES(1, 0xF);
     line += 2;
-    strcpy(gRecordPageLines[line], D_005615D0);
+    strcpy(gRecordPageLines[line], kRecNoDamageHeading);
     FLAG_LINES(1, 0xF0);
-    TIME_LINES(1, D_00561600, 0, 0);
-    TIME_LINES(1, D_00561650, 1, 0);
-    TIME_LINES(1, D_00561680, 2, 0);
-    TIME_LINES(1, D_005616B0, 3, 0);
-    AMOUNT_LINES(1, D_005616E0, 0, 0);
-    AMOUNT_LINES(1, D_00561730, 1, 0);
-    AMOUNT_LINES(1, D_00561760, 2, 0);
-    AMOUNT_LINES(1, D_00561790, 3, 0);
+    TIME_LINES(1, kRecFastestEasyHeading, 0, 0);
+    TIME_LINES(1, kRecFastestNormalHeading, 1, 0);
+    TIME_LINES(1, kRecFastestHardHeading, 2, 0);
+    TIME_LINES(1, kRecFastestVeryHardHeading, 3, 0);
+    AMOUNT_LINES(1, kRecBestPointsEasyHeading, 0, 0);
+    AMOUNT_LINES(1, kRecBestPointsNormalHeading, 1, 0);
+    AMOUNT_LINES(1, kRecBestPointsHardHeading, 2, 0);
+    AMOUNT_LINES(1, kRecBestPointsVeryHardHeading, 3, 0);
     return line + 1;
 }
 
@@ -2948,40 +2961,41 @@ static inline s32 FoundPage(s32 file) {
 
     memset(gRecordPageLines, 0, 0x40000);
     line = 0;
-    strcpy(gRecordPageLines[0], D_005617C0);
-    strcpy(gRecordPageLines[1], D_005617F0);
+    strcpy(gRecordPageLines[0], kRecSpItemTitle);
+    strcpy(gRecordPageLines[1], kRecSpItemsByScenarioHeading);
     line += 2;
     for (i = 0; i <= 4; i++) {
         if (gSystemSave.file[file].unk1CC8[i >> 5] & (1 << (i % 32))) {
-            sprintf(gRecordPageLines[line], D_00561390, D_002167B0[i], D_00216770[i]);
+            sprintf(gRecordPageLines[line], kRecScenarioHeadingFormat, gScenarioNamesJapanese[i],
+                    gScenarioNamesEnglish[i]);
             line++;
             first = i * 20 + 160;
             for (j = first; j < first + 20; j++) {
                 if (FOUND(j)) {
-                    sprintf(gRecordPageLines[line], D_005613A0, decode_description_name(j));
+                    sprintf(gRecordPageLines[line], kRecTextFormat, decode_description_name(j));
                     line++;
                 }
             }
             line++;
         }
     }
-    strcpy(gRecordPageLines[line], D_00561820);
+    strcpy(gRecordPageLines[line], kRecSpItemsByCharacterHeading);
     line++;
-    FOUND_GROUP(D_00561850, 0);
+    FOUND_GROUP(kRecKevinHeading, 0);
     line += 2;
-    FOUND_GROUP(D_00561860, 20);
+    FOUND_GROUP(kRecMarkHeading, 20);
     line += 2;
-    FOUND_GROUP(D_00561870, 40);
+    FOUND_GROUP(kRecJimHeading, 40);
     line += 2;
-    FOUND_GROUP(D_00561880, 60);
+    FOUND_GROUP(kRecGeorgeHeading, 60);
     line += 2;
-    FOUND_GROUP(D_00561890, 80);
+    FOUND_GROUP(kRecDavidHeading, 80);
     line += 2;
-    FOUND_GROUP(D_005618A0, 100);
+    FOUND_GROUP(kRecAlyssaHeading, 100);
     line += 2;
-    FOUND_GROUP(D_005618B0, 120);
+    FOUND_GROUP(kRecYokoHeading, 120);
     line += 2;
-    FOUND_GROUP(D_005618C0, 140);
+    FOUND_GROUP(kRecCindyHeading, 140);
     return line + 1;
 }
 
@@ -3013,52 +3027,52 @@ s32 format_network_play_battle(void) {
     return ItemPage(0);
 }
 
-char D_005618D0[] =
+char kRecFastestFreeEasyHeading[] =
     "<c2>\201\203\215\305\221\254\203N\203\212\203A\203^\203C\203\200(\203t\203\212\201[\203\202\201[\203h:EASY)"
     "\201\204<c0>";
-char D_00561900[] =
+char kRecFastestFreeNormalHeading[] =
     "<c2>\201\203\215\305\221\254\203N\203\212\203A\203^\203C\203\200(\203t\203\212\201[\203\202\201[\203h:NORMAL)"
     "\201\204<c0>";
-char D_00561940[] =
+char kRecFastestFreeHardHeading[] =
     "<c2>\201\203\215\305\221\254\203N\203\212\203A\203^\203C\203\200(\203t\203\212\201[\203\202\201[\203h:HARD)"
     "\201\204<c0>";
-char D_00561970[] =
+char kRecFastestFreeVeryHardHeading[] =
     "<c2>\201\203\215\305\221\254\203N\203\212\203A\203^\203C\203\200(\203t\203\212\201[\203\202\201[\203h:VERY HAR"
     "D)\201\204<c0>";
-char D_005619B0[] =
+char kRecFastestScenarioModeEasyHeading[] =
     "<c2>\201\203\215\305\221\254\203N\203\212\203A\203^\203C\203\200(\203V\203i\203\212\203I\203\202\201[\203h:EAS"
     "Y)\201\204<c0>";
-char D_005619F0[] =
+char kRecFastestScenarioModeNormalHeading[] =
     "<c2>\201\203\215\305\221\254\203N\203\212\203A\203^\203C\203\200(\203V\203i\203\212\203I\203\202\201[\203h:NOR"
     "MAL)\201\204<c0>";
-char D_00561A30[] =
+char kRecFastestScenarioModeHardHeading[] =
     "<c2>\201\203\215\305\221\254\203N\203\212\203A\203^\203C\203\200(\203V\203i\203\212\203I\203\202\201[\203h:HAR"
     "D)\201\204<c0>";
-char D_00561A70[] =
+char kRecFastestScenarioModeVeryHardHeading[] =
     "<c2>\201\203\215\305\221\254\203N\203\212\203A\203^\203C\203\200(\203V\203i\203\212\203I\203\202\201[\203h:VER"
     "Y HARD)\201\204<c0>";
-char D_00561AB0[] =
+char kRecBestPointsFreeEasyHeading[] =
     "<c2>\201\203\215\305\215\202\203\212\203U\203\213\203g\203|\203C\203\223\203g(\203t\203\212\201[\203\202\201["
     "\203h:EASY)\201\204<c0>";
-char D_00561AF0[] =
+char kRecBestPointsFreeNormalHeading[] =
     "<c2>\201\203\215\305\215\202\203\212\203U\203\213\203g\203|\203C\203\223\203g(\203t\203\212\201[\203\202\201["
     "\203h:NORMAL)\201\204<c0>";
-char D_00561B30[] =
+char kRecBestPointsFreeHardHeading[] =
     "<c2>\201\203\215\305\215\202\203\212\203U\203\213\203g\203|\203C\203\223\203g(\203t\203\212\201[\203\202\201["
     "\203h:HARD)\201\204<c0>";
-char D_00561B70[] =
+char kRecBestPointsFreeVeryHardHeading[] =
     "<c2>\201\203\215\305\215\202\203\212\203U\203\213\203g\203|\203C\203\223\203g(\203t\203\212\201[\203\202\201["
     "\203h:VERY HARD)\201\204<c0>";
-char D_00561BB0[] =
+char kRecBestPointsScenarioModeEasyHeading[] =
     "<c2>\201\203\215\305\215\202\203\212\203U\203\213\203g\203|\203C\203\223\203g(\203V\203i\203\212\203I\203\202"
     "\201[\203h:EASY)\201\204<c0>";
-char D_00561BF0[] =
+char kRecBestPointsScenarioModeNormalHeading[] =
     "<c2>\201\203\215\305\215\202\203\212\203U\203\213\203g\203|\203C\203\223\203g(\203V\203i\203\212\203I\203\202"
     "\201[\203h:NORMAL)\201\204<c0>";
-char D_00561C30[] =
+char kRecBestPointsScenarioModeHardHeading[] =
     "<c2>\201\203\215\305\215\202\203\212\203U\203\213\203g\203|\203C\203\223\203g(\203V\203i\203\212\203I\203\202"
     "\201[\203h:HARD)\201\204<c0>";
-char D_00561C70[] =
+char kRecBestPointsScenarioModeVeryHardHeading[] =
     "<c2>\201\203\215\305\215\202\203\212\203U\203\213\203g\203|\203C\203\223\203g(\203V\203i\203\212\203I\203\202"
     "\201[\203h:VERY HARD)\201\204<c0>";
 
@@ -3075,29 +3089,29 @@ s32 format_network_play_special_records(void) {
 
     memset(gRecordPageLines, 0, 0x40000);
     line = 0;
-    strcpy(gRecordPageLines[line], D_00561570);
+    strcpy(gRecordPageLines[line], kRecSpecialTitle);
     line++;
-    strcpy(gRecordPageLines[line], D_00561590);
+    strcpy(gRecordPageLines[line], kRecNoWeaponHeading);
     FLAG_LINES(0, 0xF);
     line += 2;
-    strcpy(gRecordPageLines[line], D_005615D0);
+    strcpy(gRecordPageLines[line], kRecNoDamageHeading);
     FLAG_LINES(0, 0xF0);
-    TIME_LINES(0, D_005618D0, 0, 1);
-    TIME_LINES(0, D_00561900, 1, 1);
-    TIME_LINES(0, D_00561940, 2, 1);
-    TIME_LINES(0, D_00561970, 3, 1);
-    TIME_LINES(0, D_005619B0, 0, 0);
-    TIME_LINES(0, D_005619F0, 1, 0);
-    TIME_LINES(0, D_00561A30, 2, 0);
-    TIME_LINES(0, D_00561A70, 3, 0);
-    AMOUNT_LINES(0, D_00561AB0, 0, 1);
-    AMOUNT_LINES(0, D_00561AF0, 1, 1);
-    AMOUNT_LINES(0, D_00561B30, 2, 1);
-    AMOUNT_LINES(0, D_00561B70, 3, 1);
-    AMOUNT_LINES(0, D_00561BB0, 0, 0);
-    AMOUNT_LINES(0, D_00561BF0, 1, 0);
-    AMOUNT_LINES(0, D_00561C30, 2, 0);
-    AMOUNT_LINES(0, D_00561C70, 3, 0);
+    TIME_LINES(0, kRecFastestFreeEasyHeading, 0, 1);
+    TIME_LINES(0, kRecFastestFreeNormalHeading, 1, 1);
+    TIME_LINES(0, kRecFastestFreeHardHeading, 2, 1);
+    TIME_LINES(0, kRecFastestFreeVeryHardHeading, 3, 1);
+    TIME_LINES(0, kRecFastestScenarioModeEasyHeading, 0, 0);
+    TIME_LINES(0, kRecFastestScenarioModeNormalHeading, 1, 0);
+    TIME_LINES(0, kRecFastestScenarioModeHardHeading, 2, 0);
+    TIME_LINES(0, kRecFastestScenarioModeVeryHardHeading, 3, 0);
+    AMOUNT_LINES(0, kRecBestPointsFreeEasyHeading, 0, 1);
+    AMOUNT_LINES(0, kRecBestPointsFreeNormalHeading, 1, 1);
+    AMOUNT_LINES(0, kRecBestPointsFreeHardHeading, 2, 1);
+    AMOUNT_LINES(0, kRecBestPointsFreeVeryHardHeading, 3, 1);
+    AMOUNT_LINES(0, kRecBestPointsScenarioModeEasyHeading, 0, 0);
+    AMOUNT_LINES(0, kRecBestPointsScenarioModeNormalHeading, 1, 0);
+    AMOUNT_LINES(0, kRecBestPointsScenarioModeHardHeading, 2, 0);
+    AMOUNT_LINES(0, kRecBestPointsScenarioModeVeryHardHeading, 3, 0);
     return line + 1;
 }
 
@@ -3109,7 +3123,7 @@ s32 format_network_play_special_item(void) {
 }
 
 /* Out: 1 when COLLECTION entry `bit` can be bought by save slot `who` (-1 counts as slot 0), from the save's "on sale"
-   bits (D_00305DF4); else 0.
+   bits (gCollectionOnSaleBits); else 0.
    Games: File 1 only.
    Versions: Japanese. */
 s32 test_collection_entry_available_bit(s8 who, u16 bit) {
@@ -3121,7 +3135,7 @@ s32 test_collection_entry_available_bit(s8 who, u16 bit) {
     } else {
         w = who;
     }
-    word = D_00305DF4[w][(u32)bit >> 5];
+    word = gCollectionOnSaleBits[w][(u32)bit >> 5];
     if (word & (1 << (bit & 0x1F))) {
         return 1;
     }
@@ -3283,7 +3297,7 @@ void handle_collection_grid_category(MenuState *m) {
     }
 }
 
-extern RecordPics *D_0055CA30[];
+extern RecordPics *gSoundTracks[];
 void draw_collection_grid_of_sixteen(MenuState *m);
 void build_purchased_sound_collection_rows(MenuState *m);
 void draw_collection_sound_browser_track_rows(MenuState *m);
@@ -3357,30 +3371,30 @@ void run_collection_purchased_soundtrack(MenuState *m) {
                     m->first++;
                 }
             }
-            r = D_0055CA30[(s16)D_005A4080[m->cursor].id];
+            r = gSoundTracks[(s16)gSoundRows[m->cursor].id];
             pad = gMenuPad.pressed | gMenuPad.repeat;
             if (pad & 4) {
                 request_bank_twelve_sound_by_event(2);
-                if (--D_005A4082[m->cursor].page < 0) {
-                    D_005A4082[m->cursor].page = r->pages - 1;
+                if (--gSoundRowPages[m->cursor].page < 0) {
+                    gSoundRowPages[m->cursor].page = r->pages - 1;
                 }
             } else if (pad & 8) {
                 request_bank_twelve_sound_by_event(2);
-                if (++D_005A4082[m->cursor].page >= r->pages) {
-                    D_005A4082[m->cursor].page = 0;
+                if (++gSoundRowPages[m->cursor].page >= r->pages) {
+                    gSoundRowPages[m->cursor].page = 0;
                 }
             }
             if (gMenuPad.pressed & 0x20) {
                 request_bank_twelve_sound_by_event(1);
                 m->unk30[4] = 1;
-                r = D_0055CA30[(s16)D_005A4080[m->cursor].id];
+                r = gSoundTracks[(s16)gSoundRows[m->cursor].id];
                 if (r->moves == 0) {
                     m->sub++;
                     m->unlit = 1;
                     configure_stream_channel_level_ramp(0, 0, 0xA);
                     m->wait = 0xF;
                 } else {
-                    play_collection_picture_sound(r->pic[D_005A4082[m->cursor].page]);
+                    play_collection_picture_sound(r->pic[gSoundRowPages[m->cursor].page]);
                 }
             } else if (gMenuPad.pressed & 0x10) {
                 request_bank_twelve_sound_by_event(7);
@@ -3392,8 +3406,8 @@ void run_collection_purchased_soundtrack(MenuState *m) {
         case 1:
             if (--m->wait <= 0) {
                 m->sub++;
-                play_collection_picture_sound(D_0055CA30[(
-                        s16)D_005A4080[m->cursor].id]->pic[D_005A4082[m->cursor].page]);
+                play_collection_picture_sound(gSoundTracks[(
+                        s16)gSoundRows[m->cursor].id]->pic[gSoundRowPages[m->cursor].page]);
             }
             break;
         case 2:
@@ -3442,7 +3456,7 @@ void run_collection_purchased_soundtrack(MenuState *m) {
     draw_collection_animated_modal_frame((MenuFade *)m, 4);
 }
 
-s16 D_0055C410[32][5] = {
+s16 gCostumeUnlocks[32][5] = {
     { 0, 0, -1, -1, -1 },
     { 0, 1, -1, -1, -1 },
     { 0, 2, -1, -1, -1 },
@@ -3476,11 +3490,6 @@ s16 D_0055C410[32][5] = {
     { 85, 86, 87, 88, 89 },
     { 0, 0, 0, 0, 0 },
 };
-/* The save's words from 0xC, as the records mark them. */
-typedef struct {
-    u8 unk0[0xC];
-    u32 unkC[6];
-} SaveWords;
 
 
 /* COLLECTION screen 9, leaving: turns what the player bought into the game's unlocks. Each costume bought (list 1) sets
@@ -3500,7 +3509,7 @@ void apply_purchased_collection_unlocks(MenuState *m) {
 
     switch (m->step) {
     case 0:
-        /* Costumes: one bit each, or for entries 0xC on a set of up to five bits (D_0055C410). */
+        /* Costumes: one bit each, or for entries 0xC on a set of up to five bits (gCostumeUnlocks). */
         list = gRecordLists[1];
         for (i = 0; i < 31; i++) {
             e = &list[i];
@@ -3508,15 +3517,15 @@ void apply_purchased_collection_unlocks(MenuState *m) {
             pointers */
             if (test_collection_entry_purchased_bit(e->who, e->bit)) {
                 if (*bit < 0xC) {
-                    gSystemSave.unk4[D_0055C410[e->id][1]] |= (u8)(1 << D_0055C410[e->id][0]);
+                    gSystemSave.costumeBits[gCostumeUnlocks[e->id][1]] |= (u8)(1 << gCostumeUnlocks[e->id][0]);
                 } else {
                     for (id = &e->id, k = 0; k < 5; k++) {
-                        v = D_0055C410[*id][k];
+                        v = gCostumeUnlocks[*id][k];
                         if (v < 0) {
                             break;
                         }
                         n = v;
-                        ((SaveWords *)&gSystemSave)->unkC[n >> 5] |= 1 << (n % 32);
+                        gSystemSave.extraCharacters[n >> 5] |= 1 << (n % 32);
                     }
                 }
             }
@@ -3529,16 +3538,16 @@ void apply_purchased_collection_unlocks(MenuState *m) {
             if (test_collection_entry_purchased_bit(e->who, e->bit)) {
                 switch (*bit) {
                 case 0xAB:
-                    gSystemSave.unk4[0x1F] |= 4;
+                    gSystemSave.unlockBytes[7] |= 4;
                     break;
                 case 0xAC:
-                    gSystemSave.unk4[0x1F] |= 8;
+                    gSystemSave.unlockBytes[7] |= 8;
                     break;
                 case 0xAF:
-                    gSystemSave.unk4[0x1B] |= 4;
+                    gSystemSave.unlockBytes[3] |= 4;
                     break;
                 case 0xB0:
-                    gSystemSave.unk4[0x1B] |= 1;
+                    gSystemSave.unlockBytes[3] |= 1;
                     break;
                 }
             }
@@ -3658,7 +3667,7 @@ void draw_collection_return(MenuState *m) {
 #pragma optimization_level 4
 /* Draws a COLLECTION window's white cover while it opens or closes: it starts as a thin line and grows (or shrinks) in
    width and height with the cover's counters, more see-through as its alpha falls. Window k's place and size come from
-   D_0055FBC0.
+   gWindowRects.
    Games: File 1 only.
    Versions: Japanese. */
 void draw_collection_animated_modal_frame(MenuFade *f, u8 k) {
@@ -3670,20 +3679,20 @@ void draw_collection_animated_modal_frame(MenuFade *f, u8 k) {
     u16 w;
 
     if (f->alpha != 0) {
-        cw = D_0055FBC0[k].w;
+        cw = gWindowRects[k].w;
         if (f->hold >= 4) {
             w = 0;
         } else {
             w = cw - (u16)(((u32)cw >> 2) * f->hold);
         }
-        x = (u16)(((u32)cw >> 1) + D_0055FBC0[k].x) - ((u32)w >> 1);
-        ch = D_0055FBC0[k].h;
+        x = (u16)(((u32)cw >> 1) + gWindowRects[k].x) - ((u32)w >> 1);
+        ch = gWindowRects[k].h;
         if (f->wait >= 3) {
             h = 2;
         } else {
             h = ch - (u16)(ch / 3 * f->wait);
         }
-        t.y = (u16)(((u32)ch >> 1) + D_0055FBC0[k].y) - ((u32)h >> 1);
+        t.y = (u16)(((u32)ch >> 1) + gWindowRects[k].y) - ((u32)h >> 1);
         t.w = w;
         t.x = x;
         t.h = h;
@@ -3768,8 +3777,8 @@ void draw_collection_segmented_scrollbar(void *w, s16 x, s16 y, s16 shown, s16 t
     }
 }
 
-extern char *D_0055FB40[];          /* its digits (full width) */
-char *D_0055FA50[18] = {
+extern char *gCollectionDigits[];          /* its digits (full width) */
+char *gSoundNames[18] = {
     "\203I\201[\203v\203j\203\223\203O", "\201@  \224\255\201@\201@\220\266",
     "\201@\201@\227\353\201@\201@\211\272", "\201@\201@\221\203\201@\201@\214A",
     "\201@\201@\215\226\201@\201@\211\212", "\201@\201@\214\210\201@\201@\210\323",
@@ -3781,7 +3790,7 @@ char *D_0055FA50[18] = {
     " \202d\202s\202b   VOICE", 0,
 };
 
-MenuText D_0055DF90[62] = {
+MenuText gPictureSprites[62] = {
     { 0, 0, 0, 128, 32, 281, 384 },
     { 1, 0, 0, 128, 32, 281, 384 },
     { 2, 0, 0, 128, 32, 281, 384 },
@@ -3845,7 +3854,7 @@ MenuText D_0055DF90[62] = {
     { 60, 0, 0, 0, 96, 640, 256 },
     { 61, 0, 0, 0, 96, 640, 256 },
 };
-MenuFont D_0055DCA0[62] = {
+MenuFont gPictureFonts[62] = {
     { 2, 0, 0, 256, 384 },
     { 2, 256, 0, 256, 384 },
     { 10, 0, 0, 256, 384 },
@@ -3919,8 +3928,8 @@ void draw_record_page_fraction(MenuState *m) {
     s16 *x;
     s16 x0;
 
-    draw_collection_layout_sprites(&D_0055DF90[D_0055C0A0[m->picture].page[m->picturePage].id], D_0055DCA0,
-                  D_0055C0A0[m->picture].page[m->picturePage].n, -1);
+    draw_collection_layout_sprites(&gPictureSprites[gPicturePages[m->picture].page[m->picturePage].id], gPictureFonts,
+                  gPicturePages[m->picture].page[m->picturePage].n, -1);
     draw_collection_layout_sprites(&gCollectionLayout[84], gCollectionFonts, 2, -1);
     draw_collection_layout_sprites(&gCollectionLayout[86], gCollectionFonts, 2, -1);
     t = gCollectionLayout[102];
@@ -3950,7 +3959,7 @@ void draw_record_page_fraction(MenuState *m) {
     } while (v > 0);
 }
 
-MenuText D_0055E400[32] = {
+MenuText gCostumePictures[32] = {
     { 0, 0, 0, 76, 112, 256, 256 },
     { 1, 0, 0, 76, 112, 256, 256 },
     { 2, 0, 0, 76, 112, 256, 256 },
@@ -3984,7 +3993,7 @@ MenuText D_0055E400[32] = {
     { 30, 0, 0, 76, 112, 256, 256 },
     { 0, 0, 0, 0, 0, 0, 0 },
 };
-MenuFont D_0055E280[32] = {
+MenuFont gCostumeFonts[32] = {
     { 37, 0, 0, 256, 256 },
     { 38, 0, 0, 256, 256 },
     { 39, 0, 0, 256, 256 },
@@ -4018,7 +4027,7 @@ MenuFont D_0055E280[32] = {
     { 67, 0, 0, 256, 256 },
     { 0, 0, 0, 0, 0 },
 };
-extern char *D_0055F900[];
+extern char *gSameTypeWarning[];
 
 /* Draws the COLLECTION's "Obtain it?" window: the entry's description, its price in points, Yes and No with the cursor.
    When the player is short of points, the "Not enough points" box too.
@@ -4048,10 +4057,10 @@ void draw_collection_purchase_yes_no_price(MenuState *m) {
         create_text_message_unless_suppressed(0, 0xEE, 0xFC, 1, 0x14, gCollectionStrings[3]);
         create_text_message_unless_suppressed(0, 0x16E, 0xFC, 1, 0x14, gCollectionStrings[4]);
         list = gRecordLists[m->list];
-        for (line = D_0055F0B0[list[m->pick].bit], y = 0xA8; *line != NULL; line++, y += 0x14) {
-            strcpy(D_005A3F80, D_0055FB28[0]);
-            strcat(D_005A3F80 + 4, *line);
-            create_text_message_unless_suppressed(0, 0x78, y, 1, 0x14, D_005A3F80);
+        for (line = gEntryDescriptions[list[m->pick].bit], y = 0xA8; *line != NULL; line++, y += 0x14) {
+            strcpy(gNumberText, gColourTags[0]);
+            strcat(gNumberText + 4, *line);
+            create_text_message_unless_suppressed(0, 0x78, y, 1, 0x14, gNumberText);
         }
         create_text_message_unless_suppressed(0, 0x1E0, 0xA8, 1, 0x14, gCollectionStrings[13]);
         cost = list[m->pick].cost;
@@ -4059,18 +4068,18 @@ void draw_collection_purchase_yes_no_price(MenuState *m) {
         if (cost <= 0) {
             cost = 0;
         }
-        D_005A3F80[0] = 0;
+        gNumberText[0] = 0;
         do {
-            strcpy(tmp, D_005A3F80);
-            strcpy(D_005A3F80, D_0055FB40[(s16)(cost % 10)]);
-            strcat(D_005A3F80, tmp);
+            strcpy(tmp, gNumberText);
+            strcpy(gNumberText, gCollectionDigits[(s16)(cost % 10)]);
+            strcat(gNumberText, tmp);
             x -= 0x14;
             cost /= 10;
         } while (cost > 0);
-        strcpy(tmp, D_005A3F80);
-        strcpy(D_005A3F80, D_0055FB28[0]);
-        strcat(D_005A3F80, tmp);
-        create_text_message_unless_suppressed(0, x, 0xA8, 0, 0x14, D_005A3F80);
+        strcpy(tmp, gNumberText);
+        strcpy(gNumberText, gColourTags[0]);
+        strcat(gNumberText, tmp);
+        create_text_message_unless_suppressed(0, x, 0xA8, 0, 0x14, gNumberText);
         break;
     }
     if (m->shortOfPoints) {
@@ -4090,19 +4099,19 @@ void draw_collection_costume_preview(MenuState *m) {
     case 1:
         draw_collection_layout_sprites(&gCollectionLayout[64], gCollectionFonts, 0xB, -1);
         draw_collection_layout_sprites(&gCollectionLayout[129], gCollectionFonts, 1, -1);
-        draw_collection_layout_sprites(&D_0055E400[m->pick], D_0055E280, 1, -1);
+        draw_collection_layout_sprites(&gCostumePictures[m->pick], gCostumeFonts, 1, -1);
         break;
     case 2:
         draw_collection_layout_sprites(&gCollectionLayout[64], gCollectionFonts, 0xB, -1);
         draw_collection_layout_sprites(&gCollectionLayout[129], gCollectionFonts, 1, -1);
-        draw_collection_layout_sprites(&D_0055E400[m->pick], D_0055E280, 1, -1);
-        for (line = D_0055F610[m->pick], y = 0x74; *line != NULL; line++, y += 0x14) {
+        draw_collection_layout_sprites(&gCostumePictures[m->pick], gCostumeFonts, 1, -1);
+        for (line = gCostumeCaptions[m->pick], y = 0x74; *line != NULL; line++, y += 0x14) {
             create_text_message_unless_suppressed(0, 0x158, y, 1, 0x14, *line);
         }
-        for (line = D_0055F880[m->pick], y = 0xEA; *line != NULL; line++, y += 0x14) {
+        for (line = gCostumeNotes[m->pick], y = 0xEA; *line != NULL; line++, y += 0x14) {
             create_text_message_unless_suppressed(0, 0x158, y, 1, 0x14, *line);
         }
-        for (line = D_0055F900, y = 0x138; *line != NULL; line++, y += 0x14) {
+        for (line = gSameTypeWarning, y = 0x138; *line != NULL; line++, y += 0x14) {
             create_text_message_unless_suppressed(0, 0x158, y, 1, 0x14, *line);
         }
         break;
@@ -4149,27 +4158,27 @@ void draw_collection_sound_browser_track_rows(MenuState *m) {
             if (k >= m->lines) {
                 break;
             }
-            r = &D_005A4080[k];
+            r = &gSoundRows[k];
             y = i * 24 + 0xA9;
-            create_text_message_unless_suppressed(0, 0xAE, y, 1, 0x14, D_0055FA50[(s16)r->id]);
+            create_text_message_unless_suppressed(0, 0xAE, y, 1, 0x14, gSoundNames[(s16)r->id]);
             n = r->unk2;
             x = 0x1AA;
             if (n < 0) {
                 n = 0;
             }
             n++;
-            D_005A3F80[0] = 0;
+            gNumberText[0] = 0;
             do {
-                strcpy(num, D_005A3F80);
-                strcpy(D_005A3F80, D_0055FB40[(s16)(n % 10)]);
-                strcat(D_005A3F80, num);
+                strcpy(num, gNumberText);
+                strcpy(gNumberText, gCollectionDigits[(s16)(n % 10)]);
+                strcat(gNumberText, num);
                 x -= 0x14;
                 n /= 10;
             } while (n > 0);
-            strcpy(num, D_005A3F80);
-            strcpy(D_005A3F80, D_0055FB3C[0]);
-            strcat(D_005A3F80, num);
-            create_text_message_unless_suppressed(0, x, y, 0, 0x14, D_005A3F80);
+            strcpy(num, gNumberText);
+            strcpy(gNumberText, gCountColourTag[0]);
+            strcat(gNumberText, num);
+            create_text_message_unless_suppressed(0, x, y, 0, 0x14, gNumberText);
         }
         draw_collection_layout_sprites(&gCollectionLayout[110], gCollectionFonts, 4, -1);
         create_text_message_unless_suppressed(0, 0x98, 0x108, 1, 0x12, gCollectionStrings[7]);
@@ -4342,8 +4351,8 @@ void Records_RunScreen(DemoTask *w, u16 pressed, u16 held) {
                 RECORDS->scroll++;
             }
         }
-        /* Draw the page (func_00552840 draws the records page). */
-        func_00552840(gDemoWork);
+        /* Draw the page (RecordsPage_Draw draws the records page). */
+        RecordsPage_Draw(gDemoWork);
         break;
     case 3:
         /* Step 3: the network play page. The same as step 2, but its lines come from
@@ -4379,7 +4388,7 @@ void Records_RunScreen(DemoTask *w, u16 pressed, u16 held) {
                 RECORDS->scroll++;
             }
         }
-        func_00552840(gDemoWork);
+        RecordsPage_Draw(gDemoWork);
         break;
     case 4:
         /* Step 4 (not reachable, see above): a page that is only drawn. Cancel goes back to the menu, without a
@@ -4387,7 +4396,7 @@ void Records_RunScreen(DemoTask *w, u16 pressed, u16 held) {
         if (pressed & CTRL_MENU_CANCEL) {
             *step = 1;
         }
-        func_00552840(gDemoWork);
+        RecordsPage_Draw(gDemoWork);
         break;
     }
 }
@@ -4419,7 +4428,7 @@ void close_collection_purchase_modal(MenuState *m) {
     }
 }
 
-MenuText D_0055D3E8[3] __attribute__((aligned(4))) = {
+MenuText gGridHelpButtons[3] __attribute__((aligned(4))) = {
     { 73, 0, 0, 160, 424, 32, 16 },
     { 70, 0, 0, 336, 424, 16, 16 },
     { 71, 0, 0, 416, 424, 16, 16 },
@@ -4429,16 +4438,16 @@ MenuText D_0055D3E8[3] __attribute__((aligned(4))) = {
    Games: File 1 only.
    Versions: Japanese. */
 void draw_collection_catalogue_navigation(MenuState *m) {
-    draw_collection_layout_sprites(D_0055D3E8, gCollectionFonts, 3, -1);
+    draw_collection_layout_sprites(gGridHelpButtons, gCollectionFonts, 3, -1);
     create_text_message_unless_suppressed(0, 0xC8, 0x1A8, 1, 0x12, gCollectionStrings[15]);
     create_text_message_unless_suppressed(0, 0x160, 0x1A8, 1, 0x12, gCollectionStrings[16]);
     create_text_message_unless_suppressed(0, 0x1B8, 0x1A8, 1, 0x12, gCollectionStrings[17]);
 }
 
-extern void (*D_0055FB68[])(MenuState *m);
+extern void (*gGridSteps[])(MenuState *m);
 void draw_collection_grid_of_sixteen(MenuState *m);
 
-/* COLLECTION screen 2, the grid: runs its step (D_0055FB68), draws the screen, and, for an entry on sale or bought, its
+/* COLLECTION screen 2, the grid: runs its step (gGridSteps), draws the screen, and, for an entry on sale or bought, its
    description, "(obtained)" when bought, and its price in points (at most 999,999).
    Games: File 1 only.
    Versions: Japanese. */
@@ -4453,13 +4462,13 @@ void update_collection_catalogue(MenuState *m) {
     char out[64];
     char tmp[64];
 
-    D_0055FB68[m->step](m);
+    gGridSteps[m->step](m);
     draw_collection_background_and_heading(m);
     draw_collection_grid_of_sixteen(m);
     draw_collection_reward_points_decimal((MenuNum *)m);
     draw_collection_catalogue_navigation(m);
     list = gRecordLists[m->list];
-    line = D_0055F0B0[list[m->pick].bit];
+    line = gEntryDescriptions[list[m->pick].bit];
     if (!test_collection_entry_available_bit(list[m->pick].who, list[m->pick].bit)
             && !test_collection_entry_purchased_bit(list[m->pick].who, list[m->pick].bit)) {
         return;
@@ -4468,7 +4477,7 @@ void update_collection_catalogue(MenuState *m) {
         create_text_message_unless_suppressed(0, 0x1C, y, 1, 0x14, *line);
     }
     if (test_collection_entry_purchased_bit(list[m->pick].who, list[m->pick].bit)) {
-        create_text_message_unless_suppressed(0, 0x124, 0x168, 1, 0x14, D_0055FAB4[0]);
+        create_text_message_unless_suppressed(0, 0x124, 0x168, 1, 0x14, gBoughtMark[0]);
     }
     cost = list[m->pick].cost;
     for (limit = 1, i = 0; i < 6; i++) {
@@ -4481,12 +4490,12 @@ void update_collection_catalogue(MenuState *m) {
     x = 0x120;
     do {
         strcpy(tmp, out);
-        strcpy(out, D_0055FB40[cost % 10]);
+        strcpy(out, gCollectionDigits[cost % 10]);
         strcat(out, tmp);
         x -= 0x14;
         cost /= 10;
     } while (cost > 0);
-    strcat(out, D_0055FAD8[0]);
+    strcat(out, gPointsUnit[0]);
     create_text_message_unless_suppressed(0, x, 0x12C, 1, 0x14, out);
 }
 
@@ -4512,7 +4521,7 @@ void dispatch_collection_state(u8 *s) {
     MenuState *m = (MenuState *)s;
 
     tick_collection_cursor_blink_countdown(m);
-    D_0055FAF0[m->screen](s);
+    gCollectionScreens[m->screen](s);
     if (m->screen >= 2 && m->screen < 8) {
         if (m->music) {
             m->frames++;
@@ -4564,12 +4573,12 @@ void advance_collection_opening_delay(MenuState *m) {
     AreaFade_Start(8);
 }
 
-/* COLLECTION screen 3, "Obtain it?": runs its step (D_0055FB80: wait, open, the question, pay, short of points, close)
-   and draws the grid with the window over it.
+/* COLLECTION screen 3, "Obtain it?": runs its step (gObtainSteps: wait, open, the question, pay, short of points,
+   close) and draws the grid with the window over it.
    Games: File 1 only.
    Versions: Japanese. */
 void dispatch_collection_purchase_dialogue(MenuState *m) {
-    D_0055FB80[m->step](m);
+    gObtainSteps[m->step](m);
     draw_collection_background_and_heading(m);
     draw_collection_grid_of_sixteen(m);
     draw_collection_reward_points_decimal((MenuNum *)m);
@@ -4715,13 +4724,13 @@ void draw_collection_animated_modal_frame(MenuFade *f, u8 k);
 u8 animate_collection_modal_open_or_close(MenuFade *f, s32 in);
 s32 start_ADXT_archive_member(s32 n, s32 fid, s32 ptid);
 
-char *D_0055F910[8] = {
+char *gMovieGroupNames[8] = {
     "<p1>\203I\201[\203v\203j\203\223\203O", "<p1>\224\255\201@\201@\220\266",
     "<p1>\227\353\201@\201@\211\272", "<p1>\221\203\201@\201@\214A",
     "<p1>\215\226\201@\201@\211\212", "<p1>\214\210\201@\201@\210\323",
     "<p1>\203G\203s\203\215\201[\203O", 0,
 };
-extern char *D_0055F930[];      /* per record in a group: its name */
+extern char *gMovieNames[];      /* per record in a group: its name */
 void draw_collection_segmented_scrollbar(void *w, s16 x, s16 y, s16 shown, s16 total, s16 pos, s16 height);
 void MenuText_DrawGradientBoxes(MenuText *t, MenuFont *unused, s32 n, u32 c0, u32 c1, u32 c2, u32 c3);
 
@@ -4753,11 +4762,11 @@ void draw_collection_movie_group_or_clip_list(MenuState *m) {
             draw_collection_segmented_scrollbar(m, 0x204, 0xB8, 7, total, m->firstGroup, 0x38);
             first = m->firstGroup;
             for (i = 0; i < 4; i++) {
-                id = D_005A40C0[first + i].id;
+                id = gMovieGroups[first + i].id;
                 if (id == -1) {
                     break;
                 }
-                create_text_message_unless_suppressed(0, 0x12E, i * 24 + 0xA8, 1, 0x14, D_0055F910[(s16)id]);
+                create_text_message_unless_suppressed(0, 0x12E, i * 24 + 0xA8, 1, 0x14, gMovieGroupNames[(s16)id]);
             }
             t = gCollectionLayout[105];
             t.y += (s16)((m->movieGroup - m->firstGroup) * 24);
@@ -4769,7 +4778,7 @@ void draw_collection_movie_group_or_clip_list(MenuState *m) {
             create_text_message_unless_suppressed(0, 0x98, 0x108, 1, 0x14, gCollectionStrings[11]);
             create_text_message_unless_suppressed(0, 0x128, 0x108, 1, 0x14, gCollectionStrings[8]);
         } else if (m->step == 8) {
-            total = D_005A40C2[m->movieGroup].n - 4;
+            total = gMovieGroupLists[m->movieGroup].n - 4;
             if (total < 0) {
                 total = 0;
             }
@@ -4777,11 +4786,11 @@ void draw_collection_movie_group_or_clip_list(MenuState *m) {
             from = m->firstMovie;
             for (k = 0; k < 4; k++) {
                 n = from + k;
-                if (!(n < D_005A40C0[m->movieGroup].count)) {
+                if (!(n < gMovieGroups[m->movieGroup].count)) {
                     break;
                 }
                 create_text_message_unless_suppressed(0, 0x100, k * 24
-                        + 0xA8, 1, 0x14, D_0055F930[D_005A40C0[m->movieGroup].line[n]]);
+                        + 0xA8, 1, 0x14, gMovieNames[gMovieGroups[m->movieGroup].line[n]]);
             }
             t = gCollectionLayout[105];
             t.y += (s16)((m->groupMovie - m->firstMovie) * 24);
@@ -4884,11 +4893,11 @@ void run_collection_purchased_movie_group(MenuState *m) {
                 }
             }
         } else if (pad & 2) {
-            if (m->groupMovie < D_005A40C2[m->movieGroup].n - 1) {
+            if (m->groupMovie < gMovieGroupLists[m->movieGroup].n - 1) {
                 m->groupMovie++;
                 request_bank_twelve_sound_by_event(0);
             } else {
-                m->groupMovie = D_005A40C2[m->movieGroup].n - 1;
+                m->groupMovie = gMovieGroupLists[m->movieGroup].n - 1;
             }
             if (m->firstMovie + 4 <= m->groupMovie) {
                 m->firstMovie++;
@@ -4942,7 +4951,7 @@ void run_collection_purchased_movie_group(MenuState *m) {
    Games: File 1 only.
    Versions: Japanese. */
 void run_collection_prerecorded_movie(MenuState *m) {
-    s32 id = D_005A40C2[m->movieGroup].id[m->groupMovie];
+    s32 id = gMovieGroupLists[m->movieGroup].id[m->groupMovie];
 
     switch (m->sub) {
     case 0:
@@ -5141,7 +5150,7 @@ void set_collection_entry_purchased_bit(s8 who, u16 bit) {
     }
 }
 
-RecordEntry D_0055B300[62] = {
+RecordEntry gCollectionPictures[62] = {
     { 0, 0, 0xC, 500, { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, 0, { 0x00, 0x00 } },
     { 0, 0, 0xD, 500, { 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, 1, { 0x00, 0x00 } },
     { 0, 0, 0xE, 1000, { 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, 2, { 0x00, 0x00 } },
@@ -5223,9 +5232,9 @@ void build_purchased_picture_page_counts(MenuState *m) {
     m->picturePage = 0;
     n = gCollectionListSizes[0];
     for (i = 0; i < n; i++) {
-        e = &D_0055B300[i];
+        e = &gCollectionPictures[i];
         if (test_collection_entry_purchased_bit(e->who, e->bit)) {
-            pages += D_0055C0A0[e->id].count;
+            pages += gPicturePages[e->id].count;
             if (!found) {
                 m->picture = i;
                 found = 1;
@@ -5236,7 +5245,7 @@ void build_purchased_picture_page_counts(MenuState *m) {
                     m->page = before + 1;
                     m->picture = m->pick;
                 } else {
-                    before += D_0055C0A0[e->id].count;
+                    before += gPicturePages[e->id].count;
                 }
             }
         }
@@ -5255,7 +5264,7 @@ void step_purchased_picture_pages(MenuState *m, s32 up) {
     u16 n;
 
     if (up) {
-        e = &D_0055B300[m->picture];
+        e = &gCollectionPictures[m->picture];
         if (--m->picturePage < 0) {
             n = gCollectionListSizes[0];
             for (k = 0; k < n; k++) {
@@ -5263,24 +5272,24 @@ void step_purchased_picture_pages(MenuState *m, s32 up) {
                 if (j < 0) {
                     j += (s16)n;
                 }
-                e = &D_0055B300[j];
+                e = &gCollectionPictures[j];
                 if (test_collection_entry_purchased_bit(e->who, e->bit)) {
                     m->picture = j;
                     break;
                 }
             }
-            m->picturePage = (s16)D_0055C0A0[e->id].count - 1;
+            m->picturePage = (s16)gPicturePages[e->id].count - 1;
         }
         if (--m->page <= 0) {
             m->page = m->pageCount;
         }
     } else {
-        e = &D_0055B300[m->picture];
-        if (++m->picturePage >= (s16)D_0055C0A0[e->id].count) {
+        e = &gCollectionPictures[m->picture];
+        if (++m->picturePage >= (s16)gPicturePages[e->id].count) {
             n = gCollectionListSizes[0];
             for (k = 0; k < n; k++) {
                 j = (m->picture + 1 + k) % n;
-                e = &D_0055B300[j];
+                e = &gCollectionPictures[j];
                 if (test_collection_entry_purchased_bit(e->who, e->bit)) {
                     m->picture = j;
                     break;
@@ -5314,37 +5323,37 @@ void build_purchased_movie_groups(MenuState *m) {
     u16 total;
 
     for (i = 0; i < 7; i++) {
-        D_005A40C0[i].id = -1;
-        D_005A40C0[i].count = 0;
+        gMovieGroups[i].id = -1;
+        gMovieGroups[i].count = 0;
     }
     m->movieGroup = 0;
     m->groupMovie = 0;
     m->firstGroup = 0;
     m->firstMovie = 0;
-    total = D_0055B2F4[0];
+    total = gCollectionMovieCount[0];
     for (i = 0; i < total; i++) {
-        e = &D_0055BA50[i];
+        e = &gCollectionMovies[i];
         if (test_collection_entry_purchased_bit(e->who, e->bit)) {
             g = -1;
             for (k = 0; k < 7; k++) {
-                s16 grp = D_0055C550[e->id].group;
-                s16 id = D_005A40C0[k].id;
+                s16 grp = gMovieGroupPlaces[e->id].group;
+                s16 id = gMovieGroups[k].id;
 
                 if (id == grp || id == -1) {
                     g = k;
-                    D_005A40C0[g].id = grp;
+                    gMovieGroups[g].id = grp;
                     break;
                 }
             }
             if (g >= 0) {
-                p = &D_005A40C0[g];
+                p = &gMovieGroups[g];
                 c = &p->count;
                 n = *c;
                 if (i == m->pick) {
                     m->movieGroup = g;
                     m->groupMovie = n;
                 }
-                for (j = 0; (at = j) < (pl = &D_0055C550[e->id])->n; j++) {
+                for (j = 0; (at = j) < (pl = &gMovieGroupPlaces[e->id])->n; j++) {
                     p->line[n++] = pl->line[at];
                 }
                 *c = n;
@@ -5352,7 +5361,7 @@ void build_purchased_movie_groups(MenuState *m) {
         }
     }
     for (i = 0; i < 7; i++) {
-        if (D_005A40C0[i].id == -1) {
+        if (gMovieGroups[i].id == -1) {
             break;
         }
     }
@@ -5365,7 +5374,7 @@ void build_purchased_movie_groups(MenuState *m) {
         m->firstGroup = groups - 4;
     }
     m->groupCount = groups;
-    n = D_005A40C0[m->movieGroup].count;
+    n = gMovieGroups[m->movieGroup].count;
     if (n < 4) {
         m->firstMovie = 0;
     } else if (n - m->groupMovie >= 4) {
@@ -5386,9 +5395,9 @@ void build_purchased_sound_collection_rows(MenuState *m) {
 
     m->cursor = 0;
     for (n = 0, i = 0; i < 16; i++) {
-        if (test_collection_entry_purchased_bit(D_0055BEF0[i].who, D_0055BEF0[i].bit)) {
-            D_005A4080[n].id = D_0055BEF0[i].id;
-            D_005A4080[n].unk2 = 0;
+        if (test_collection_entry_purchased_bit(gCollectionSounds[i].who, gCollectionSounds[i].bit)) {
+            gSoundRows[n].id = gCollectionSounds[i].id;
+            gSoundRows[n].unk2 = 0;
             if (i == m->pick) {
                 m->cursor = n;
             }
@@ -5406,8 +5415,8 @@ void build_purchased_sound_collection_rows(MenuState *m) {
 }
 
 MenuText D_0055D40C __attribute__((aligned(4))) = { 66, 0, 0, 336, 308, 228, 68 };
-MenuText D_0055DC88 = { 0, 0, 0, 24, 136, 56, 40 };         /* a cell's picture */
-MenuFont D_0055D420[179] = {
+MenuText gGridCellPicture = { 0, 0, 0, 24, 136, 56, 40 };         /* a cell's picture */
+MenuFont gGridFonts[179] = {
     { 0, 0, 192, 56, 40 },
     { 0, 56, 192, 56, 40 },
     { 0, 112, 192, 56, 40 },
@@ -5637,7 +5646,7 @@ void draw_collection_grid_of_sixteen(MenuState *m) {
         cursor.x += (s16)(at % 8 * 0x48);
         draw_collection_layout_sprites(&cursor, gCollectionFonts, 1, -1);
     }
-    icon = D_0055DC88;
+    icon = gGridCellPicture;
     frame = gCollectionLayout[43];
     number = gCollectionLayout[44];
     mark = gCollectionLayout[45];
@@ -5648,7 +5657,7 @@ void draw_collection_grid_of_sixteen(MenuState *m) {
             break;
         }
         if (i == 8) {
-            icon = D_0055DC88;
+            icon = gGridCellPicture;
             icon.y += 0x48;
             frame = gCollectionLayout[43];
             frame.y += 0x48;
@@ -5668,7 +5677,7 @@ void draw_collection_grid_of_sixteen(MenuState *m) {
         flag = &e->bit;
         if (test_collection_entry_available_bit(e->who, e->bit) || test_collection_entry_purchased_bit(e->who, *flag)) {
             icon.id = *flag;
-            draw_collection_layout_sprites(&icon, D_0055D420, 1, -1);
+            draw_collection_layout_sprites(&icon, gGridFonts, 1, -1);
         } else {
             icon.id = 0x48;
             draw_collection_layout_sprites(&icon, gCollectionFonts, 1, -1);
@@ -5719,9 +5728,9 @@ void draw_collection_category_tabs(MenuState *m) {
     s8 i;
 
     for (i = 4; i >= 0; i--) {
-        draw_collection_layout_sprites(&gCollectionLayout[D_0055FBA0[0][i][0]], gCollectionFonts, 1, 0xFF808080);
-        draw_collection_layout_sprites(&gCollectionLayout[D_0055FBA0[0][i][1]], gCollectionFonts, 1, 0xFF808080);
+        draw_collection_layout_sprites(&gCollectionLayout[gCategoryTabs[0][i][0]], gCollectionFonts, 1, 0xFF808080);
+        draw_collection_layout_sprites(&gCollectionLayout[gCategoryTabs[0][i][1]], gCollectionFonts, 1, 0xFF808080);
     }
-    draw_collection_layout_sprites(&gCollectionLayout[D_0055FBA0[1][m->list][0]], gCollectionFonts, 1, -1);
-    draw_collection_layout_sprites(&gCollectionLayout[D_0055FBA0[1][m->list][1]], gCollectionFonts, 1, -1);
+    draw_collection_layout_sprites(&gCollectionLayout[gCategoryTabs[1][m->list][0]], gCollectionFonts, 1, -1);
+    draw_collection_layout_sprites(&gCollectionLayout[gCategoryTabs[1][m->list][1]], gCollectionFonts, 1, -1);
 }

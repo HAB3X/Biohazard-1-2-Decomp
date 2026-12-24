@@ -652,9 +652,9 @@ game	0057D840	48	Enemy_PlayVariedSoundAtFrame	C	545580
 game	0057D900	40	Enemy_PlayEitherSoundAtFrame	C	545580
 game	0057D9A0	116	Enemy_SpawnFloorEffectAtFrame	C	545580 5B1DB0 5BDC00 5BDCB0
 game	0057DB70	50	Enemy_FireShotAtFrame	C	545580 551EA0
-game	0057DC40	41	set_flag_or_sound_on_frame_crossing	C	545580 5ABDA0
-game	0057DCF0	19	Enemy_SelectDoorModelAtFrame	C	545580 543260
-game	0057DD40	28	start_bank_sound_unless_action_3_or_4	C	545580 5ABDA0
+game	0057DC40	41	Enemy_SetAttackAtFrame	C	545580 5ABDA0
+game	0057DCF0	19	Enemy_StartDoorModelAtFrame	C	545580 543260
+game	0057DD40	28	Enemy_PlaySoundUnlessHurtAtFrame	C	545580 5ABDA0
 game	0057DDB0	35	Enemy_PlaySoundAtPointAtFrame	C	545580
 game	0057DE40	22	Enemy_GetPlayerDistance	C	
 game	0057DEA0	56	Enemy_MeasurePlayerDistance	C	
@@ -1230,7 +1230,7 @@ game	005B3D10	57	func_005B3D10	left	626F40
 game	005B3E00	31	Effect_LinkTurnedToActor	C	627170
 game	005B3E80	49	Effect_StartThreeAroundPoint	C	627170
 game	005B3F50	70	Effect_StartThreeGroundEffects	C	5F2B60 627180 627170
-game	005B4070	1468	Enemy41_PlayMotionEvents	C	57D840 57DC40 57D7B0
+game	005B4070	1468	Enemy41_PlayMotionEventsF2	C	57D840 57DC40 57D7B0
 game	005B5760	104	func_005B5760	left	57E430 615980 5B9C70 5B9B90 57B350 5BA0A0 6318E0 611280 57C370 5BA330
 game	005B5900	192	func_005B5900	left	5F2B10 5F2B60 5B9FC0 55EFB0 5B9B90
 game	005B5C00	21	Enemy_StepWithInterest10	C	6129C0
@@ -1294,7 +1294,7 @@ game	005BA2B0	31	Actor_BuildRotationFromTurns	C
 game	005BA330	63	Crow_ApplyVelocityAndPush	C	5BA2B0
 game	005BA430	72	Crow_ProbeForward	C	549660
 game	005BA550	42	Crow_CheckSavedPose	C	
-game	005BA600	7	Crow_EnterStepD	C	
+game	005BA600	7	Crow_StartSlideToSavedPose	C	
 game	005BA620	83	TentacleTip_Update	C	57E4C0 57E520 5BC990 5BC7B0 57B350 5BCAF0
 game	005BA770	141	TentacleTip_Init	C	57D400 5BC7B0 5BCC90
 game	005BA9B0	42	Enemy_StepWithInterest4	C	6129C0 5BCCF0 57D400
@@ -1992,8 +1992,8 @@ game	005F6F30	56	hit_cap_pk	C
 game	005F7010	21	hit_sphr_sphr	C	
 game	005F7070	353	Coll_SphereCapsule	left	5F7010
 game	005F7600	259	func_005F7600	left	5F6F30 5F7070
-game	005F7A10	233	func_005EA8B0	left	57D7B0
-game	005F7DC0	170	dispatch_actor_61c3e0_motion_primary_track_sound_crossings_candidate	C	57D7B0
+game	005F7A10	233	TentacleTip_PlayMotionEvents	left	57D7B0
+game	005F7DC0	170	RegisLicker_PlayMotionEvents	C	57D7B0
 game	005F8070	243	func_005F8070	left	57E4C0 5FF800 615980 5FCD30 5FCB30 57B350 5FF790 5FD210 5FE700 611280 57C370 5FD4D0 5FD890 5FD3D0
 game	005F8440	243	func_005F8440	left	5FE370 57C820 5FF280 5F2B60 5FCB30 5FEF60
 game	005F8810	62	Licker_RunMovingAction	C	6129C0 612150 5B0370
@@ -2439,8 +2439,8 @@ game	00625250	17	Char_CheckResumeRun	C	63B140
 game	006252A0	17	Char_ResumeBackAway	C	63B140
 game	006252F0	76	Char_StartJointAction	C	63B140 63A8A0 65D140
 game	00625420	126	Char_PickPlayerToHelp	left	63A750
-game	00625620	621	Dog_PlayMotionEvents	C	57D7B0
-game	00625FE0	328	Licker_PlayMotionEvents	C	57D7B0
+game	00625620	621	Dog_PlayMotionEventsF2	C	57D7B0
+game	00625FE0	328	Licker_PlayMotionEventsF2	C	57D7B0
 game	00626500	76	Effect_ResetPool	C	626630
 game	00626630	33	Effect_FreeAllInList	C	626970
 game	006266C0	76	Effect_Alloc	C	6267F0 626860 626920 6268D0
@@ -3935,7 +3935,7 @@ game	006A3750	38	QueenLeech_CanGlideToSavedPlace	C	6A37F0
 game	006A37F0	4	QueenLeech_HasSavedPlace	C	
 game	006A3800	6	QueenLeech_StartGlide	C	
 game	006A3820	109	QueenLeech_GlideToSavedSpotStep	C	6A2850 55EFB0 55EB00
-game	006A39E0	324	dispatch_motion66_68_6e_6f_c8_c9_ca_d2_d3_d4_crossing_events_candidate	C	57D9A0 57D840 57D7B0 57DC40
+game	006A39E0	324	QueenLeech_PlayMotionEvents	C	57D9A0 57D840 57D7B0 57DC40
 game	006A3EF0	18	Reaction18_EnterStep12	C	63B140 65D140
 game	006A3F40	18	Reaction21_EnterAction3Step13	C	63B140 65D140
 game	006A3F90	2	func_006A3F90	C	
@@ -3967,13 +3967,13 @@ game	006A4C70	25	f2_func_006A4C70	C	6A4CE0 6A4D80 6A4E50
 game	006A4CE0	40	func_006A4CE0	C	6A44A0
 game	006A4D80	50	func_006A4D80	C	6F9670 639AF0 6A44A0
 game	006A4E50	23	func_006A4E50	C	
-game	006A4EB0	42	Enemy_RunActionByParity	C	6318E0
-game	006A4F60	61	initialize_actor_parity_idle_motion64	C	55E740 55EFB0
-game	006A5060	7	dispatch_idle_wander_secondary	C	
-game	006A5080	81	func_00691C40	C	6A53F0 55EFB0 55EB00
-game	006A51D0	135	Actor_WanderRandomly	C	6A53F0 55EFB0 55EB00
+game	006A4EB0	42	Rat_Update	C	6318E0
+game	006A4F60	61	Rat_SetUp	C	55E740 55EFB0
+game	006A5060	7	Rat_RunMoveAction	C	
+game	006A5080	81	Rat_IdleStep	C	6A53F0 55EFB0 55EB00
+game	006A51D0	135	Rat_Wander	C	6A53F0 55EFB0 55EB00
 game	006A53F0	20	Actor_KeepMotion	C	55E740 55EB00
-game	006A5440	31	Sound_PlayMotion66	C	57D7B0
+game	006A5440	31	Rat_PlayMotionEvents	C	57D7B0
 game	006A54C0	57	func_006A54C0	C	6A55B0 6A55F0 6A5660 6A5630 6A5610 6A5620 6A5640 6A5650 640760 601010 594500 601040
 game	006A55B0	13	reset_steps_and_set_action_one	C	
 game	006A55F0	6	func_006A55F0	C	6005D0
@@ -4499,7 +4499,7 @@ game	006D5740	38	Enemy_CheckNearSavedPoint	C	6D57E0
 game	006D57E0	30	Enemy_IsInBusyAction	C	
 game	006D5860	11	Thanatos_StartAction4Or7	C	
 game	006D5890	134	Enemy_StepReturnToPost	C	6DDBE0 6D4870 55EFB0 55EB00
-game	006D5AB0	307	MotionEvents_006C5480	C	6DEAD0 57DC40 57D840
+game	006D5AB0	307	Thanatos_PlayMotionEvents	C	6DEAD0 57DC40 57D840
 game	006D5F80	180	func_006C5950	left	
 game	006D6250	227	Actor_PlaceFromScenarioRecord	C	5433F0 543DC0
 game	006D65E0	111	Zone_PlaceActorAtSide	C	
@@ -4894,7 +4894,7 @@ game	006F70D0	56	Enemy_InitStepTimer	C	611550 6F70A0
 game	006F71B0	157	func_006F71B0	left	614680 611E80 63AA90 615A40 5AFF90 63ADB0 6F74C0 6F7430 57C2B0 57C6C0
 game	006F7430	36	Enemy_EnterDamageStep	C	
 game	006F74C0	13	func_006F74C0	C	
-game	006F7500	56	Crow_SetMotionCopyF2	C	57CB50
+game	006F7500	56	Enemy_SetMotion	C	57CB50
 game	006F75E0	64	Char_SetPartVisibility	C	
 game	006F76E0	4	Vec3_Set	C	
 game	006F76F0	61	Actor_ApplyRootMotion	C	
@@ -6705,10 +6705,10 @@ main	00137528	26	SRD_Break	C	1413C0 116508 141438
 main	00137590	63	srd_check_dvd_error	C	1413F0 137EC8 101B08 141468 116508
 main	00137690	116	srd_exec_dvd	C	137EC8 101BA0 116508 100D98 1017A8 137590
 main	00137860	115	srd_exec_hst	C	137328 137EC8 1380A8 138298 138160
-main	00137A30	3	func_00137A30	C	
+main	00137A30	3	SRD_IsExecute	C	
 main	00137A40	59	SRD_ExecServer	C	141E50 1413F0 137690 141468 137860
 main	00137B30	3	SRD_GetDevTypeNow	C	
-main	00137B40	3	func_00137B40	C	
+main	00137B40	3	SRD_GetErrCode	C	
 main	00137B50	26	SRD_WaitForExecServer	C	116508
 main	00137BB8	14	SRD_LockedForDvdExec	C	137B50
 main	00137BF0	14	SRD_LockedForHstExec	C	137B50

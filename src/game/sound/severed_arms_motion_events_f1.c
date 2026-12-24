@@ -21,8 +21,8 @@ void SeveredArms_PlayMotionEvents(Thing *t, f32 speed) {
         Enemy_PlaySoundAtFrame(0x7A, t, 0, 4, speed);
         Enemy_PlaySoundAtFrame(0xB6, t, 0, 4, speed);
         Enemy_PlaySoundAtFrame(0xD2, t, 0x32, 2, speed);
-        set_flag_or_sound_on_frame_crossing(4, t, 0, 0x5E, speed);
-        set_flag_or_sound_on_frame_crossing(2, t, 2, 0, speed);
+        Enemy_SetAttackAtFrame(4, t, 0, 0x5E, speed);
+        Enemy_SetAttackAtFrame(2, t, 2, 0, speed);
         break;
     case 0x6F:
     case 0x72:

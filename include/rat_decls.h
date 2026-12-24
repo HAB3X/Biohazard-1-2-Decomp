@@ -1,6 +1,6 @@
-/* BOTH GAMES | include > player_18_decls.h */
-#ifndef PLAYER_18_DECLS_H
-#define PLAYER_18_DECLS_H
+/* BOTH GAMES | include > rat_decls.h */
+#ifndef RAT_DECLS_H
+#define RAT_DECLS_H
 
 #include "common.h"
 

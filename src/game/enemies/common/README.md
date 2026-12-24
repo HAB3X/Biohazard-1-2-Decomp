@@ -8,15 +8,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
-### [action_dispatch_f1.c](action_dispatch_f1.c)
-
-**File 1 only.**
-
-| Function | What it does |
-|---|---|
-| `SlidingModel_Run` | Runs the sliding model for one frame |
-| `SlidingModel_Init` | Action 0: sets the sliding model up, over two frames |
-
 ### [animation_speeds.c](animation_speeds.c)
 
 ### [common.c](common.c)
@@ -64,9 +55,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_GoToNearestItem` | Sends an enemy to the nearest item lying on the floor |
-| `Enemy_RunAction` | Runs the enemy's action for one frame |
-| `Enemy_PickActionByTarget` | Chooses the enemy's next action from where its target is |
+| `Enemy_GoToNearestItem` | Sends an enemy to the nearest item lying on the floor, to eat it |
+| `Enemy_RunAction` | Runs action 5, the enemy hidden and waiting to come back, for one frame |
+| `Enemy_PickActionByTarget` | Chooses the enemy's next action from where its target is: attack when it can reach, else turn, wait or chase |
 | `Enemy_WakeHiddenEnemy` | A variant 2 enemy wakes a hidden one |
 
 ### [enemy_fall_and_reappear_f2.c](enemy_fall_and_reappear_f2.c)
@@ -87,7 +78,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Enemy_RunFallAction` | An enemy falls to the floor |
 | `Enemy_RunFadeOutAction` | An enemy fades out |
-| `Enemy_IdleRandomMotion` | An enemy idles, playing one of two animations (5 or 0x1B) picked at random, until it finds a target |
+| `Enemy_IdleRandomMotion` | An enemy stands idle, playing one of two idle animations (numbers 5 and 0x1B) picked at random, until it notices someone to go after |
 
 ### [motion_change.c](motion_change.c)
 
@@ -104,14 +95,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Enemy_RunMotionEvents` | Runs the animation events of one enemy, by its type |
-| `Enemy_PlaySoundAtFrame` | Plays a sound from the enemy when its animation passes a frame |
+| `Enemy_PlaySoundAtFrame` | Plays a sound from the enemy when its animation passes a frame (a footstep, a growl) |
 | `Enemy_PlayVariedSoundAtFrame` | Plays a sound from the enemy, or a variation of it, when its animation passes a frame |
-| `Enemy_SpawnFloorEffectAtFrame` | Makes a splash, or another effect on the floor, under one part of the enemy's body when its animation passes a frame |
-| `Enemy_PlayEitherSoundAtFrame` | Plays one of two sounds from the enemy when its animation passes a frame |
+| `Enemy_SpawnFloorEffectAtFrame` | Makes a mark on the floor (a splash or dust) under one part of the enemy's body when its animation passes a frame |
+| `Enemy_PlayEitherSoundAtFrame` | Plays one of two sounds from the enemy, picked by the floor it stands on, when its animation passes a frame (a footstep that sounds different on some floors) |
 | `Enemy_FireShotAtFrame` | Fires a shot from the enemy when its animation passes a frame |
-| `set_flag_or_sound_on_frame_crossing` | Switches an enemy's attack on or off when its animation passes a frame |
-| `Enemy_SelectDoorModelAtFrame` | Starts the program of the enemy's door model when its animation passes a frame (for an enemy that opens a door) |
-| `start_bank_sound_unless_action_3_or_4` | Plays an enemy's attack sound ("sound", from sound table 1) when its animation passes a frame, unless the enemy is hurt or down (action 3 or 4) |
+| `Enemy_SetAttackAtFrame` | Switches an enemy's attack on or off when its animation passes a frame, so that a swing hurts only during the frames the animation list sets |
+| `Enemy_StartDoorModelAtFrame` | Makes a door move when the enemy's animation passes a frame (for an enemy that opens a door) |
+| `Enemy_PlaySoundUnlessHurtAtFrame` | Plays a sound from the enemy ("sound", a row of sound table 1) when its animation passes a frame, unless the enemy is hurt (action 3) or down (action 4) |
 | `Enemy_PlaySoundAtPointAtFrame` | Plays a sound at a place in the room when the enemy's animation passes a frame |
 
 ### [motion_events_f2.c](motion_events_f2.c)
@@ -138,21 +129,24 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Crow_CheckSavedPose` | The crow's check (table place 5) |
-| `GammaHunter_CheckSavedPose` | The gamma hunter's check (table place 23) |
-| `Enemy16_CheckSavedPose` | The check of enemy type 16 (not identified yet; table place 16): the same as GammaHunter_CheckSavedPose |
-| `Enemy32_CheckSavedPose` | The check of enemy type 32 (not identified yet; table place 32): as GammaHunter_CheckSavedPose, but for steps 0 to 7, 9, 11 to 14 and 17, and the place always ... |
-| `Dog_CheckSavedPose` | The dog's check (table place 2; place 65 uses it too): as GammaHunter_CheckSavedPose, for steps 0 to 7 |
-| `Enemy30_CheckSavedPose` | The check of enemy type 30 (src/game/enemies/type_30; table place 30): the same as Dog_CheckSavedPose |
-| `GammaHunter_EnterStep8` | The gamma hunter starts moving to its saved pose: action 1, step 8 (place 23 of gEnemySlideStarts) |
-| `Crow_EnterStepD` | The crow starts moving to its saved pose: action 1, step 13 (place 5 of gEnemySlideStarts) |
-| `TentacleTip_CheckSavedPose` | The tentacle tip's check (table place 55): as GammaHunter_CheckSavedPose, for steps 0 to 8 |
-| `TentacleTip_EnterStep9` | The tentacle tip starts moving to its saved pose: action 1, step 9 (place 55 of gEnemySlideStarts) |
+| `Crow_CheckSavedPose` | The crow's saved-pose check (type 5): whether the crow can slide to its saved pose |
+| `GammaHunter_CheckSavedPose` | The gamma hunter's saved-pose check (type 23): whether the hunter can slide to its saved pose |
+| `Enemy16_CheckSavedPose` | The saved-pose check of enemy type 16 (not identified yet): whether it can slide to its saved pose |
+| `Enemy32_CheckSavedPose` | The saved-pose check of enemy type 32 (not identified yet): whether it can slide to its saved pose |
+| `Dog_CheckSavedPose` | The dog's saved-pose check (type 2; type 65 uses it too): whether the dog can slide to its saved pose |
+| `Enemy30_CheckSavedPose` | The saved-pose check of enemy type 30 (not identified yet; its code is in src/game/enemies/type_30): whether it can slide to its saved pose |
+| `GammaHunter_StartSlideToSavedPose` | The gamma hunter starts sliding to its saved pose: it goes to step 8 of action 1, its slide step |
+| `Crow_StartSlideToSavedPose` | The crow starts sliding to its saved pose: it goes to step 13 of action 1, its slide step |
+| `TentacleTip_CheckSavedPose` | The saved-pose check of the severed tentacle tip (type 55, an enemy of its own): whether it can slide to its saved pose |
+| `TentacleTip_StartSlideToSavedPose` | The tentacle tip starts sliding to its saved pose: it goes to step 9 of action 1, its slide step |
 
-### [set_route_start.c](set_route_start.c)
+### [sliding_model_f1.c](sliding_model_f1.c)
+
+**File 1 only.**
 
 | Function | What it does |
 |---|---|
-| `Enemy_RunActionByParity` | Runs one frame of an enemy that has two actions (the table D_0023B018): even action numbers run the first, odd ones the second |
+| `SlidingModel_Run` | Runs the sliding model for one frame: it cannot be hit, then its current action runs (gSlidingModelActions) |
+| `SlidingModel_Init` | Action 0: sets the sliding model up, over two frames |
 
 Made by `tools/signs.py`.

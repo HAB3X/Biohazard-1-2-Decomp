@@ -456,7 +456,7 @@ Drafts that do not match the game yet: `RoomCamera_UpdateOverride`.
 | `CollisionProxy_DoNothingForType10` | Does nothing: it is the handler of collision proxy type 10 |
 | `func_005A90B0` | Passes the task on to the cleanup function for tasks |
 | `OwnerTimer_Task` | A task that counts down the allowance of its owner's kind and ends one frame after it runs out |
-| `Enemy41_PlayMotionEvents` | Plays the sounds, footsteps and attacks that go with each motion of enemy type 41 as its listed frames pass |
+| `Enemy41_PlayMotionEventsF2` | Plays the sounds, footsteps and attacks that go with each motion of enemy type 41 as its listed frames pass |
 | `Enemy_IsRoomOwnedHere` | Tells whether this machine owns the enemy's room, where the session asks for an owner |
 | `Enemy_HideAtStart` | In step 0 hides the enemy, stops its shadow and starts motion 0x66 on all tracks |
 

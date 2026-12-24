@@ -230,8 +230,8 @@ ADXT_StartAfs = 0x001331D0; // type:func
 mwPlyStartAfsLp = 0x00162608; // type:func
 // src: BEHAVIOUR the f32 2 pi (0x40C90FDB in the disc's data) the title's wheels use to turn a 16-bit phase into radians; a copy beside kTwoPi (read-names2)
 kWheelTwoPi = 0x00239CB8; // size:0x4
-D_0023A438 = 0x0023A438; // size:0x4
-D_0023A440 = 0x0023A440; // size:0x8
+gCostumeNamePlace = 0x0023A438; // size:0x4
+gPartnerChoiceNames = 0x0023A440; // size:0x8
 // Names from other decomps' C for the same code, added by a script that is not part of this repository
 // src: MH1 0x001997E8
 atoi = 0x00103820; // type:func
@@ -13747,3 +13747,16 @@ gAskRomDictionaryAddress = 0x0023C110;
 // src: BEHAVIOUR AskRom_SetDictionary stores the dictionary's size here; FAskRom_Open starts the bytes-left count from it
 gAskRomDictionarySize = 0x0023C10C;
 gVersionStamp = 0x002F87F0; // guess
+gScenarioNamesEnglish = 0x00216770; // guess
+gScenarioNamesEnglishPadded = 0x00216790; // guess
+gScenarioNamesJapanese = 0x002167B0; // guess
+gBrightnessMarkerStep = 0x00239CC4; // guess
+gInstallBarDotsPerPercent = 0x00239CC8; // guess
+gMenuBoxColour = 0x0023A448; // guess
+gMenuBoxLitColour = 0x0023A44C; // guess
+gInstallHelpPlaces = 0x0023A450; // guess
+gInstallTitle = 0x0023A780; // guess
+gInstallProgressTitle = 0x0023A784; // guess
+gInstallPages = 0x0023BE44; // guess
+gCollectionOnSaleBits = 0x00305DF4; // guess
+gSaveUnlockFlags = 0x00301D7F; // guess

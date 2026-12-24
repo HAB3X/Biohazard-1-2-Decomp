@@ -13,7 +13,7 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [adx/](adx) | CRI ADX: music and sound streams | 811 |
 | [files/](files) | CRI's file system, and its disc and host file reading | 174 |
 | [mpeg_video/](mpeg_video) | CRI's MPEG video decoder | 179 |
-| [not_identified/](not_identified) | CRI code whose part of CRI's libraries nobody has worked out | 218 |
+| [not_identified/](not_identified) | CRI code whose part of CRI's libraries nobody has worked out | 216 |
 | [sofdec/](sofdec) | CRI Sofdec: the movie player | 1,480 |
 | [stream_joint/](stream_joint) | CRI's stream joints: the buffers that pass data between its parts | 90 |
 | [system/](system) | CRI's shared helpers | 145 |

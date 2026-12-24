@@ -1045,8 +1045,8 @@ void func_0034D9C0(void) {
 
     memset(D_0035D370, 0, 0x74);
     D_0035D370[0] = 1;
-    D_0035D370[1] = gSystemSave.unk4[0x19];
-    D_0035D370[2] = gSystemSave.unk4[0x1A];
+    D_0035D370[1] = gSystemSave.unlockBytes[1];
+    D_0035D370[2] = gSystemSave.unlockBytes[2];
     for (j = 0; j < 11; j++) {
         q = D_00359E90[j];
         ok = 1;

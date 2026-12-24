@@ -155,9 +155,9 @@ void func_00701FE0(ActorF2 *a) {
     a->unkC4C = 0;
     a->contactFlags |= 1;
     func_007020D0(a);
-    a->shadowDef = D_00719FB0[a->unkBD2];
-    a->hitShape = f2_D_0071A060[a->unkBD2];
-    *(ThingVec4 *)a->unkC8C = *(ThingVec4 *)D_007350E4[0][a->unkBD2];
+    a->shadowDef = D_00719FB0[a->def];
+    a->hitShape = f2_D_0071A060[a->def];
+    *(ThingVec4 *)a->unkC8C = *(ThingVec4 *)D_007350E4[0][a->def];
     *(ThingVec4 *)a->sphere = *(ThingVec4 *)a->unkC8C;
     *(ThingVec4 *)a->prevSphere = *(ThingVec4 *)a->sphere;
 }

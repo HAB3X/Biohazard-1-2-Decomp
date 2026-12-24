@@ -8,7 +8,7 @@
    sets it from health: the two thresholds of D_006E6EE0 give 0 and 1, below both gives 2. */
 enum Condition {
     /* Player_SetHealthClass: health at or above the first threshold; the screens' texts run FINE, CAUTION, DANGER
-       in this order (collection_f1.c D_00561158...) */
+       in this order (collection_f1.c kRecFineFormat...) */
     CONDITION_FINE = 0,
     /* Player_SetHealthClass: health at or above the second threshold; the second of FINE, CAUTION, DANGER */
     CONDITION_CAUTION = 1,
