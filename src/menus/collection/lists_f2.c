@@ -5457,28 +5457,19 @@ void Records_RunScreenF2(void *p, u16 pad, u16 hold) {
     }
 }
 
-#ifdef NON_MATCHING   /* first draft (six-sweep s4; landed by big-noc): 384 instructions for 373; the two "fill again"
-   tails are written with two labels. Left: the original fills branch delay slots with the next call's argument and
-   keeps the pad in a1/a2 through cases 3 to 5. 2026-12-24 (nm-4): a declaration climb, 122 -> 119 aligned; level 4
-   111; the cursor read after the top in the up-key block 107
-   2026-12-24 (fb-demo2): the draft's 11 extra instructions were dead copies MWCC leaves when a `return;` stands just
-   before a goto label (it then copies a branch target's first instruction into the delay slot and keeps the
-   original): with `break;` before the two labels there are none; 372 instructions for 373, 90 aligned, level 3 (the
-   level 4 pragma is gone). Testing and stepping the members themselves in page 5's up-key block (`if (RW->unk1F0 !=
-   0) RW->unk1F0--;`) is 85 aligned. Left: one register choice. The original keeps the work pointer read at the top
-   in a2 and the page number in v1 (ours: v1 and a0, and so every test's register after it). MWCC colours a temporary
-   with 23 or more neighbours first (it takes v1) and one with fewer last (a2); ours has about 28 (every pad test and
-   key value of pages 0, 3, 4 and 5 lies inside its life). Stubbing page 5's key block (so the pointer is not used
-   there) gives the original's registers in the first 190 instructions. Not found: the source form in which the
-   original's pointer has fewer neighbours. */
+/* match: level 4, as func_0055B3B0 above. At level 3 the work pointer read for the switch takes v1 (at level 4 the
+   optimiser shares it in its second pass, so it is numbered after the cases' own values and takes a2). */
+#pragma push
+#pragma optimization_level 4
 /* A records list's controls, by the page it is on (RW->unk6): pages 0 to 2 are the lists (left and right change the
    page, up and down scroll or move the cursor, the confirm button opens the picked character's pages), pages 3 and 4
    are a character's records and entries, page 5 the entries' own list. Cancel goes back a level.
    File 2 only. */
 void func_00562A20(void *p, u16 pad, u16 hold, s32 how) {
-    s32 keys;
-    s32 top;
+    s32 *at;
     s32 cursor;
+    s32 top;
+    s32 keys;
 
     switch (RW->unk6) {
     case 0:
@@ -5515,45 +5506,43 @@ void func_00562A20(void *p, u16 pad, u16 hold, s32 how) {
                 RW->unk6--;
             }
         } else {
-        if (RW->unk6 == 2) {
-            keys = pad | hold;
-            if (keys & 1) {
-                if (RW->unk1E0 > 0) {
-                    RW->unk1E0--;
-                    request_bank_twelve_sound_by_event(2);
-                    return;
-                }
-                if (RW->unk1E4 != 0 && RW->unk1E0 == 0) {
-                    RW->unk1E4--;
-                    request_bank_twelve_sound_by_event(2);
-                    return;
-                }
-            }
-            if (keys & 2) {
-                if (RW->unk1E4 + RW->unk1E0 < RW->nList - 1) {
-                    if (RW->unk1E0 == 4) {
-                        RW->unk1E4++;
-                    } else {
-                        RW->unk1E0++;
+            if (RW->unk6 == 2) {
+                if ((pad | hold) & 1) {
+                    if (RW->unk1E0 > 0) {
+                        RW->unk1E0--;
+                        request_bank_twelve_sound_by_event(2);
+                        return;
                     }
+                    if (RW->unk1E4 != 0 && RW->unk1E0 == 0) {
+                        RW->unk1E4--;
+                        request_bank_twelve_sound_by_event(2);
+                        return;
+                    }
+                }
+                if ((pad | hold) & 2) {
+                    if (RW->unk1E4 + RW->unk1E0 < RW->nList - 1) {
+                        if (RW->unk1E0 == 4) {
+                            RW->unk1E4++;
+                        } else {
+                            RW->unk1E0++;
+                        }
+                        request_bank_twelve_sound_by_event(2);
+                        return;
+                    }
+                }
+            } else {
+                if (((pad | hold) & 1) && RW->unk8 > 0) {
                     request_bank_twelve_sound_by_event(2);
+                    RW->unk8--;
+                    return;
+                }
+                if (((pad | hold) & 2) && RW->unk8 + 0xD < RW->count) {
+                    request_bank_twelve_sound_by_event(2);
+                    RW->unk8++;
                     return;
                 }
             }
-        } else {
-            keys = pad | hold;
-            if ((keys & 1) && RW->unk8 > 0) {
-                request_bank_twelve_sound_by_event(2);
-                RW->unk8--;
-                return;
-            }
-            if ((keys & 2) && RW->unk8 + 0xD < RW->count) {
-                request_bank_twelve_sound_by_event(2);
-                RW->unk8++;
-                return;
-            }
-        }
-        break;
+            break;
         }
     refill:
         fill_picked_list(RW, RW->unk6, how);
@@ -5593,13 +5582,12 @@ void func_00562A20(void *p, u16 pad, u16 hold, s32 how) {
             }
             goto refill2;
         }
-        keys = pad | hold;
-        if ((keys & 1) && RW->unk8 > 0) {
+        if (((pad | hold) & 1) && RW->unk8 > 0) {
             request_bank_twelve_sound_by_event(2);
             RW->unk8--;
             return;
         }
-        if ((keys & 2) && RW->unk8 + 0xD < RW->count) {
+        if (((pad | hold) & 2) && RW->unk8 + 0xD < RW->count) {
             request_bank_twelve_sound_by_event(2);
             RW->unk8++;
             return;
@@ -5624,12 +5612,15 @@ void func_00562A20(void *p, u16 pad, u16 hold, s32 how) {
             }
             goto refill2;
         }
+        /* match: page 5 keeps the keys in a local and steps the cursor through a pointer; the other pages test
+           `pad | hold` in place. Any other mix moves this block's registers or the work pointer's. */
         keys = pad | hold;
         if (keys & 1) {
+            at = &RW->unk1F0;
+            cursor = *at;
             top = RW->unk1F4;
-            cursor = RW->unk1F0;
             if (cursor != 0) {
-                RW->unk1F0 = cursor - 1;
+                *at = cursor - 1;
             } else if (top != 0) {
                 RW->unk1F4 = top - 1;
             }
@@ -5641,11 +5632,11 @@ void func_00562A20(void *p, u16 pad, u16 hold, s32 how) {
         if (keys & 2) {
             cursor = RW->unk1F0;
             top = RW->unk1F4;
-            if (cursor + top < RW->nRows - 1) {
-                if (cursor < 5) {
-                    RW->unk1F0 = cursor + 1;
+            if (RW->unk1F0 + RW->unk1F4 < RW->nRows - 1) {
+                if (RW->unk1F0 < 5) {
+                    RW->unk1F0++;
                 } else {
-                    RW->unk1F4 = top + 1;
+                    RW->unk1F4++;
                 }
             }
             if (cursor != RW->unk1F0 || top != RW->unk1F4) {
@@ -5655,7 +5646,8 @@ void func_00562A20(void *p, u16 pad, u16 hold, s32 how) {
         break;
     }
 }
-#endif
+#pragma pop
+
 
 /* The records menu drawn: its boxes, the picked line lit, title and prompts.
    File 2 only. */
