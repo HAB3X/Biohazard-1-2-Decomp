@@ -20,7 +20,8 @@ typedef struct {
 
 void QueuePeekReadDone(Queue *queue);
 
-/* Moves a ring queue's read position on by one character, wrapping at the end.
+/* Marks one character as taken from a ring-shaped waiting line: one fewer waiting, and the "take from" place moves on,
+   going back to the start at the end. In: `queue`, the line.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/tty.c QueuePeekReadDone

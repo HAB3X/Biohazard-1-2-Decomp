@@ -9,7 +9,7 @@ void xfree();
 
 /* Gives the address of the code that last called the web library's memory functions. A debugging aid for finding who
    asked for memory.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001487F0.gcc.c func_00148808
 void *sceHTTPLibGetMemoryFunctionRA(void) {
@@ -17,7 +17,7 @@ void *sceHTTPLibGetMemoryFunctionRA(void) {
 }
 
 /* Frees a block of memory that the web library handed to the game.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001487F0.gcc.c func_00148940
 void sceHTTPFreeMemory() {

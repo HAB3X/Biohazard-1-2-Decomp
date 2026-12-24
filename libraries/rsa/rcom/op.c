@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0 (op.c).
    op_call: the coder opcode that calls the installed callback with three operands, in mode 1 past the current item's
    first value byte.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "nethttp/rcom-1.1.0/op_ctx.h"
 
@@ -13,7 +13,7 @@
  * data++) for the duration of the call.
  */
 /* @bug: in mode 1 with no current item the null item is dereferenced.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/rcom/op.c op_call
 int op_call(OpCtx *ctx, int mode, unsigned int op1, unsigned int op2, unsigned int op3) {

@@ -39,10 +39,10 @@ extern int D_006001B0[10];
 extern int func_0019A708(DmaEnv *env);
 
 
-/* Resets the DMA system (DMA is the console's fast copying of blocks of memory to the graphics and sound chips
-   without the main processor doing the work). It clears the settings of all ten copy channels, clears their
-   "finished" marks, and loads the default settings. It matches Sony's sceDmaReset. In: `mode`, 1 to switch DMA on
-   afterwards. Out: whether DMA was on before.
+/* Resets the console's fast memory copiers (DMA: hardware that moves blocks of data to the graphics and sound chips
+   without the processor doing the work). The body is Sony's sceDmaReset; this copy belongs to the network settings
+   screens.
+   In: `mode`, 1 to switch the copiers on afterwards. Out: 1 when they were switched on before, 0 when not.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/func_0019A628.c func_0019A628
@@ -50,7 +50,9 @@ int func_0019A628(int mode) {
     DmaEnv env;
     int old;
     int i;
+    /* Step 1. Remember whether the copiers were on. */
     old = (*((volatile int *)0x1000E000)) & 1;
+    /* Step 2. Clear the settings of each of the ten channels that the library's table marks. */
     for (i = 0; i < 10; i++) {
         if (D_006001B0[i] != 0) {
             int *ch = (int *)D_005CAB10[i];
@@ -63,10 +65,13 @@ int func_0019A628(int mode) {
         }
     }
 
+    /* Step 3. Clear every "copy finished" mark and switch off their signals. */
     *((volatile int *)0x1000E010) = 0xFF1F;
     *((int *)((volatile int *)0x1000E010)) = (*((volatile int *)0x1000E010)) & 0xFF1F0000;
+    /* Step 4. Load a blank set of general settings. */
     func_0019A5C8(&env, 0x14);
     func_0019A708(&env);
+    /* Step 5. Switch the copiers on if asked. */
     if (mode == 1) {
         *((volatile int *)0x1000E000) = (*((volatile int *)0x1000E000)) | 1;
     }

@@ -9,7 +9,7 @@
 
 /* Maps a 3-byte DER OID of the 2.5.4.x branch (id-at, prefix 55 04) to the name of the attribute,
  * long or short according to the third argument; 0 for the others.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/cert_oid.c SSLCERT_OID_to_string
 const char *SSLCERT_OID_to_string(oid, len, shortform) const unsigned char *oid;

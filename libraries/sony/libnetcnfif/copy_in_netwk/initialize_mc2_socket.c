@@ -10,7 +10,7 @@ extern SC828 D_006B9640;
 extern void* memset(void* s, int c, unsigned int n);
 
 /* Clears the settings library's record of its memory card connection: no connection, no users.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BC828.c initialize_mc2_socket
 void initialize_mc2_socket(void) {

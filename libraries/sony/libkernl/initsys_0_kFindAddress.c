@@ -10,7 +10,8 @@
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libkernl.h"
 
-/* the first word from `p` up to `end` that holds `value`, or 0
+/* Searches a stretch of memory, four bytes at a time, for a given value. It runs inside the console's built-in
+   program. In: `p`, `end`, the stretch; `value`. Out: where it was found, or 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/initsys.c kFindAddress

@@ -15,7 +15,8 @@ extern int _bind;
 
 extern sceSifClientData cd;
 
-/* Binds the IOP heap server, retrying until it is registered; negative when the bind fails.
+/* Connects to the second processor's memory service. The game calls it once at start-up, before asking for any memory
+   on that side. Out: 0 when connected, -1 when the request link failed.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifInitIopHeap
@@ -23,6 +24,7 @@ int sceSifInitIopHeap(void)  {
     int i;
 
     while (1) {
+        /* Ask to connect. If the service is not up yet, wait a moment and ask again. */
         if (sceSifBindRpc(&cd, IH_SERVER, 0) < 0) {
             return -1;
         }

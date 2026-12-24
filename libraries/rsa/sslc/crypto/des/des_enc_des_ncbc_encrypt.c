@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > des > des_enc_des_ncbc_encrypt.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (des_enc.c).
    des_ncbc_encrypt: DES in cipher block chaining mode, updating the IV.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 /* crypto/des/des_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.

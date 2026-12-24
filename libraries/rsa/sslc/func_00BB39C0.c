@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB39C0.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    ERR_set_error_data: attaches a text to the newest error. Derived from SSLeay / OpenSSL (notice below).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* Adapted from SSLeay 0.9.0b, crypto/err/err.c (ERR_set_error_data).
  * licence: ssleay (see THIRD_PARTY.md) */
@@ -68,7 +68,7 @@
 #include "http/error_state.h"
 
 /* @bug: when top is 0 the text goes to the last slot while its flags go to slot 0. SSLeay does the same.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BB39C0.c func_00BB39C0
 void ERR_set_error_data(char *data, int flags) {

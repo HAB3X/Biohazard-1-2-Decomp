@@ -57,9 +57,10 @@ extern int _dr_mode;
 
 void _sceCd_cd_callback(void *reason);
 
-/* Runs when a disc read finishes. The drive's helper can only copy whole blocks straight into the game's memory, so
-   the odd bytes at the start and the end of the read come back separately; this copies them into place, then reports
-   the read as finished. In: `param`, the record of those loose bytes.
+/* Runs when a disc read finishes. The drive's driver copies whole aligned blocks straight into the game's memory; the
+   odd bytes at the front and the end of the read come back separately and are put in place here. Then the read is
+   reported as finished.
+   In: `param`, the record of those odd bytes.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c _sceCd_cd_read_intr
@@ -69,6 +70,7 @@ void _sceCd_cd_read_intr(void *param)  {
     unsigned char *uncached;
     int i;
 
+    /* Step 1. Copy the front bytes to their place, in both the processor's fast copy and real memory. */
     if (data->headSize > 0) {
         uncached = UNCACHED(data->headDest);
         cached = data->headDest;
@@ -76,6 +78,7 @@ void _sceCd_cd_read_intr(void *param)  {
             cached[i] = uncached[i] = data->head[i];
         }
     }
+    /* Step 2. The same for the end bytes. */
     if (data->tailSize > 0) {
         uncached = UNCACHED(data->tailDest);
         cached = data->tailDest;
@@ -83,6 +86,7 @@ void _sceCd_cd_read_intr(void *param)  {
             cached[i] = uncached[i] = data->tail[i];
         }
     }
+    /* Step 3. Report the read as finished. */
     _sceCd_cd_callback((void *)&sceCdCbfunc_num);
 }
 
@@ -98,10 +102,9 @@ extern char D_00219170[];
 
 extern char D_00219180[];
 
-/* Looks up a file on the disc by name, on a chosen layer of a two-layer DVD. It takes the read lock, connects to the
-   drive's file-search service on the IOP the first time (trying again until the service is up), sends the name and
-   copies the answer back. In: `fp`, where to put the file's place and size; `name`, the path; `layer`, 0 or 1. Out:
-   1 when found, 0 when not found or the drive was busy.
+/* Looks up a file on the disc by name, on a chosen layer of a two-layer DVD, and reports where it is and how big.
+   In: `fp`, where to put the answer; `name`, the file's path; `layer`, 0 or 1. Out: 1 when found, 0 when not found or
+   the drive was busy.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdLayerSearchFile
@@ -110,6 +113,8 @@ int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer)  {
     int spin;
     int ret;
 
+    /* Step 1. Take the lock for reads and seeks, without waiting; busy: give up. Then make sure the last command has
+       finished. */
     cmd_sem_init();
     if (_sceCd_ncmd_semid != PollSema(_sceCd_ncmd_semid)) {
         return 0;
@@ -121,9 +126,11 @@ int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer)  {
         return 0;
     }
     sceSifInitRpc(0);
+    /* Step 2. First use: connect to the drive's file-search service, asking again after a short pause until it is up. */
     if (_sf_bind < 0) {
         while (1) {
             if (sceSifBindRpc(&cdrdsf, CD_SEARCH_SERVER, 0) < 0) {
+                /* Step 3. The name has been copied into the request (cut to 255 characters). */
                 if (SCE_CD_debug > 0) {
                     scePrintf(D_00219128 /* "Libcdvd bind err CdSearchFile\n" */);
                 }
@@ -146,6 +153,7 @@ int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer)  {
     if (SCE_CD_debug > 0) {
         scePrintf(D_00219148 /* "ee call cmd search %s\n" */, _sf_data.name);
     }
+    /* Step 4. Add the layer, send the request and wait. On failure let go of the lock. */
     _sf_data.layer = layer;
     _sf_data.self = &_sf_data;
     sceSifWriteBackDCache(&_sf_data, sizeof(CdSearchBuffer));
@@ -153,6 +161,7 @@ int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer)  {
         SignalSema(_sceCd_ncmd_semid);
         return 0;
     }
+    /* Step 5. Copy the file's place and size out of the answer. */
     memcpy(fp, UNCACHED(&_sf_data), sizeof(sceCdlFILE));
     if (SCE_CD_debug > 0) {
         scePrintf(D_00219160 /* "search name %s\n" */, fp->name);
@@ -163,6 +172,7 @@ int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer)  {
     if (SCE_CD_debug > 0) {
         scePrintf(D_00219180 /* "search loc lbn %d\n" */, fp->lsn);
     }
+    /* Step 6. Read the "found" mark, let go of the lock, and return the mark. */
     ret = UNCACHED_WORD(sfrdata);
     SignalSema(_sceCd_ncmd_semid);
     return ret;
@@ -172,16 +182,15 @@ extern char D_00219198[];
 
 extern char D_002191C0[];
 
-/* The check every read or seek command makes before it is sent. It takes the lock for that kind of command, makes
-   sure the last one has finished, and connects to the drive's service on the IOP the first time. In: `cmd`, the
-   command's number (kept for debug messages). Out: 1 when the command may go ahead, holding the lock; 0 when the
-   drive is busy.
+/* The check every read or seek makes before it is sent to the drive. In: `cmd`, the command's number (kept for debug
+   messages). Out: 1 when the command may go ahead, holding the lock; 0 when the drive is busy.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c _sceCd_ncmd_prechk
 int _sceCd_ncmd_prechk(int cmd)  {
     int spin;
 
+    /* Step 1. Take the lock for reads and seeks, without waiting. Someone else has it: the drive is busy. */
     cmd_sem_init();
     if (_sceCd_ncmd_semid != PollSema(_sceCd_ncmd_semid)) {
         if (SCE_CD_debug > 0) {
@@ -189,12 +198,15 @@ int _sceCd_ncmd_prechk(int cmd)  {
         }
         return 0;
     }
+    /* Step 2. Note which command holds the lock, and make sure the last one has really finished. */
     ncmd_sema_keep_cmd = cmd;
     ReferThreadStatus(init_thid, &init_thparam);
     if (sceCdSync(1)) {
         SignalSema(_sceCd_ncmd_semid);
         return 0;
     }
+    /* Step 3. First use: connect to the drive's service for reads and seeks, asking again after a short pause until it
+       is up. */
     sceSifInitRpc(0);
     if (_ncmd_bind < 0) {
         while (1) {
@@ -225,14 +237,16 @@ extern char D_002191F8[];
 
 extern char D_00219220[];
 
-/* The same check as _sceCd_ncmd_prechk, for the drive's short status commands. Out: 1 when the command may go ahead,
-   holding the lock; 0 when the drive is busy.
+/* The check every short command (clock, tray, error number) makes before it is sent to the drive. In: `cmd`, the
+   command's number (kept for debug messages). Out: 1 when the command may go ahead, holding the lock; 0 when the drive
+   is busy.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c _sceCd_scmd_prechk
 int _sceCd_scmd_prechk(int cmd)  {
     int spin;
 
+    /* Step 1. Take the lock for short commands, without waiting. Someone else has it: the drive is busy. */
     cmd_sem_init();
     if (_sceCd_scmd_semid != PollSema(_sceCd_scmd_semid)) {
         if (SCE_CD_debug > 0) {
@@ -241,10 +255,13 @@ int _sceCd_scmd_prechk(int cmd)  {
         return 0;
     }
     scmd_sema_keep_cmd = cmd;
+    /* Step 2. Make sure the last short command has really finished. */
     ReferThreadStatus(init_thid, &init_thparam);
     if (sceCdSyncS(1)) {
         SignalSema(_sceCd_scmd_semid);
         return 0;
+    /* Step 3. First use: connect to the drive's service for short commands, asking again after a short pause until it
+       is up. */
     }
     sceSifInitRpc(0);
     if (_scmd_bind < 0) {
@@ -274,9 +291,10 @@ extern char D_00219280[];
 
 extern char D_002192A0[];
 
-/* The older way of asking whether a disc is in and ready, kept for consoles whose drive software lacks the newer
-   service. In: `mode` 0 waits for the answer, 1 does not, 8 is the internal no-wait form. Out: 2 when the disc is
-   ready, 6 when it is not, -1 for a busy drive in mode 8, 0 when the request failed.
+/* The older way of asking whether a disc is in and ready, for consoles whose drive software lacks the newer service
+   (see sceCdDiskReady).
+   In: `mode`, 0 to wait for the answer, 1 to return at once, 8 the library's own no-wait form. Out: 2 when the disc is
+   ready, 6 when it is not, -1 in mode 8 when the drive is busy.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdDiskReady_old
@@ -287,6 +305,7 @@ int sceCdDiskReady_old(int mode)  {
     if (SCE_CD_debug > 0) {
         scePrintf(D_00219268 /* "OLD DiskReady Call\n" */);
     }
+    /* Step 1. Take the lock for short commands, without waiting, and make sure the last one has finished. */
     cmd_sem_init();
     if (_sceCd_scmd_semid != PollSema(_sceCd_scmd_semid)) {
         return 6;
@@ -296,6 +315,7 @@ int sceCdDiskReady_old(int mode)  {
         return mode != 8 ? 6 : -1;
     }
     sceSifInitRpc(0);
+    /* Step 2. First use: connect to the older "disc ready" service, asking again after a short pause. */
     if (_scmd_dr_bind < 0) {
         while (1) {
             if (sceSifBindRpc(&cddr, CD_DISK_READY_OLD_SERVER, 0) < 0) {
@@ -314,6 +334,7 @@ int sceCdDiskReady_old(int mode)  {
             while (spin--);
         }
     }
+    /* Step 3. Send the mode and wait. On failure let go of the lock and say "not ready". */
     _dr_mode = mode;
     sceSifWriteBackDCache(&_dr_mode, 4);
     if (sceSifCallRpc(&cddr, 0, 0, &_dr_mode, 4, _sceCd_scmdrdata, 4, 0, 0) < 0) {
@@ -323,6 +344,7 @@ int sceCdDiskReady_old(int mode)  {
     if (SCE_CD_debug > 0) {
         scePrintf(D_002192A0 /* "DiskReady ended\n" */);
     }
+    /* Step 4. Read the answer and let go of the lock. */
     ret = UNCACHED_WORD(_sceCd_scmdrdata);
     SignalSema(_sceCd_scmd_semid);
     return ret;
@@ -336,9 +358,9 @@ extern char D_002192A0[];
 extern char D_002192B8[];
 
 /* Asks the drive whether a disc is in and ready to be read. The game calls it before reading and after the tray has
-   been opened. It connects to the drive's service the first time; if that service never appears it falls back to
-   sceCdDiskReady_old. In: `mode` 0 waits for the answer, 1 returns at once. Out: 2 when the disc is ready, 6 when it
-   is not.
+   been opened and shut.
+   In: `mode`, 0 to wait for the answer, 1 to return at once (8 is the library's own no-wait form). Out: 2 when the
+   disc is ready, 6 when it is not (-1 in mode 8 when the drive is busy).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdDiskReady
@@ -350,12 +372,14 @@ int sceCdDiskReady(int mode)  {
     if (SCE_CD_debug > 0) {
         scePrintf(D_002192B8 /* "NEW DiskReady Call\n" */);
     }
+    /* Step 1. Take the lock for this command, without waiting. Busy: say "not ready". */
     cmd_sem_init();
     if (_sceCd_rcmd_semid != PollSema(_sceCd_rcmd_semid)) {
         return mode != 8 ? 6 : -1;
     }
     sceSifInitRpc(0);
     tries = 0;
+    /* Step 2. First use: connect to the drive's "disc ready" service, asking again after a short pause. */
     if (_scmd_dr_bind < 0) {
         while (1) {
             if (sceSifBindRpc(&cddr, CD_DISK_READY_SERVER, 0) < 0) {
@@ -370,6 +394,8 @@ int sceCdDiskReady(int mode)  {
                 _scmd_dr_bind = 0;
                 break;
             }
+            /* After 17 tries the service is not there: this console's drive software is the older kind, so use the
+               older way. */
             if (tries >= 17) {
                 SignalSema(_sceCd_rcmd_semid);
                 return sceCdDiskReady_old(mode);
@@ -379,6 +405,7 @@ int sceCdDiskReady(int mode)  {
             tries++;
         }
     }
+    /* Step 3. Send the mode and wait. On failure let go of the lock and say "not ready". */
     _dr_mode = mode;
     sceSifWriteBackDCache(&_dr_mode, 4);
     if (sceSifCallRpc(&cddr, 0, 0, &_dr_mode, 4, _sceCd_rcmdrdata, 4, 0, 0) < 0) {
@@ -388,6 +415,7 @@ int sceCdDiskReady(int mode)  {
     if (SCE_CD_debug > 0) {
         scePrintf(D_002192A0 /* "DiskReady ended\n" */);
     }
+    /* Step 4. Read the answer and let go of the lock. */
     ret = UNCACHED_WORD(_sceCd_rcmdrdata);
     SignalSema(_sceCd_rcmd_semid);
     return ret;

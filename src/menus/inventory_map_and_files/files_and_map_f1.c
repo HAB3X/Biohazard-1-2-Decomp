@@ -379,9 +379,9 @@ void set_window_text_en(TextWindow *window, char *id) {
 /* Handles the item confirmation screen: confirm applies the item and closes it, cancel closes it; returns 0 on
    cancel and 1 otherwise.
    File 1 only. */
-s32 run_item_confirm_screen_a(UiScreen *scr, Choice *c) {
+s32 run_item_confirm_screen_a(Menu *menu, Choice *c) {
     gItemModelShown[0] = 1;
-    if (scr->pad & 0x20) {
+    if (menu->pressed & 0x20) {
         if (gRoomItems[c->item].used != 0) {
             route_item_notice_to_peers(gGamePlayerNo[0], gUiScreen->sel,
                     c->id, c->item, 0);
@@ -397,7 +397,7 @@ s32 run_item_confirm_screen_a(UiScreen *scr, Choice *c) {
         }
         close_status_menu();
     }
-    if (scr->pad & 0x10) {
+    if (menu->pressed & 0x10) {
         request_bank_zero_sound_event_one();
         D_00389744[0]--;
         clear_item_message();
@@ -409,9 +409,9 @@ s32 run_item_confirm_screen_a(UiScreen *scr, Choice *c) {
 /* Handles the second item confirmation screen: confirm applies the item and closes it, cancel closes it; returns 0
    on cancel and 1 otherwise.
    File 1 only. */
-s32 run_item_confirm_screen_b(UiScreen *scr, Choice *c) {
+s32 run_item_confirm_screen_b(Menu *menu, Choice *c) {
     gItemModelShown[0] = 1;
-    if (scr->pad & 0x20) {
+    if (menu->pressed & 0x20) {
         if (gRoomItems[c->item].used != 0) {
             route_item_notice_to_peers(gGamePlayerNo[0], gUiScreen->sel,
                     c->id, c->item, 1);
@@ -426,7 +426,7 @@ s32 run_item_confirm_screen_b(UiScreen *scr, Choice *c) {
         }
         close_status_menu();
     }
-    if (scr->pad & 0x10) {
+    if (menu->pressed & 0x10) {
         request_bank_zero_sound_event_one();
         D_00389744[0]--;
         clear_item_message();
@@ -440,7 +440,7 @@ s32 run_item_confirm_screen_b(UiScreen *scr, Choice *c) {
    the request; step 3 moves the cursor over the player's items and gives the chosen one on confirm. Returns 0 when the
    choice ends.
    File 1 only. */
-s32 run_room_item_take_request(UiScreen *scr, Choice *c) {
+s32 run_room_item_take_request(Menu *menu, Choice *c) {
     DrawObjFull *o = &gPlayers[gGamePlayerNo[0]];
 
     switch (D_00389745[0]) {
@@ -484,7 +484,7 @@ s32 run_room_item_take_request(UiScreen *scr, Choice *c) {
         }
         break;
     case 3:
-        if (move_bounded_byte_cursor(scr, &gUiScreen->cursor, gUiScreen->itemCursor[gUiScreen->sel]) == 1) {
+        if (move_bounded_byte_cursor(menu, &gUiScreen->cursor, gUiScreen->itemCursor[gUiScreen->sel]) == 1) {
             request_bank_zero_sound_event_two();
         }
         /* match: the original reads the player number before the cursor; the inline makes the call load it first. */

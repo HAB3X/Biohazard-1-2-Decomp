@@ -4,7 +4,7 @@
    SSLCERT_STORE_CTX_cleanup: calls the certificate provider's function in slot 43 (SSL-C installs
    X509_STORE_CTX_cleanup there, in SSLCERT_normal_setup); without one it reports a missing callback.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BACA30.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BB3380 ERR_put_error

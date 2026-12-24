@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpredirect.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpredirect.c). HTTP redirection: the Location headers of a response
    and the redirection option of a connection.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "http/scehttp_2.h"
 
@@ -12,7 +12,7 @@
    `flag`, set when it is a proxy's address. Out: 0, or -1.
    Detail: Returns a NULL-terminated array with copies of the values of the "Location" headers (case-insensitive) of
    the response.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpredirect.c sceHTTPSetRedirection
 #line 59

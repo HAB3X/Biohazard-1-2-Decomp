@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_006E4AF0.c */
 /* netdnas: SSL-C's accessors for a digest method's types. Syphon Filter's decomp matched the same bytes under names
    from its own library; those names do not fit this code.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "ssl/netdnas_sslc.h"
 

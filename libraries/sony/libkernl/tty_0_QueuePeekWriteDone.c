@@ -20,7 +20,8 @@ typedef struct {
 
 void QueuePeekWriteDone(Queue *queue);
 
-/* Moves a ring queue's write position on by one character, wrapping at the end.
+/* Marks one character as added to a ring-shaped waiting line: one more waiting, and the "add at" place moves on, going
+   back to the start at the end. In: `queue`, the line.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/tty.c QueuePeekWriteDone

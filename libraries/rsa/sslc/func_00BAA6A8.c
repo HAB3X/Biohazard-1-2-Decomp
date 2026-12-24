@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    BUF_MEM_append: appends a block to a buffer and returns the new length.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAA6A8.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "http/types_5.h"
 #include "http/ssleay_091b_types.h"

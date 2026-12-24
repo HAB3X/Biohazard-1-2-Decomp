@@ -1,7 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > a_modular_ops.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (a_modular_ops.c).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/a_modular_ops.c
 /*
@@ -16,7 +16,7 @@
  * implementation (CMP_ModExp, CMP_ModExpCRT, CMP_ModExpMultiPrimeCRT,
  * CMP_ModInvert, CMP_ModularReduce, CMP_ComputeGCD, CMP_ModMultiply, in slot
  * order).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void A_SetModularOperations(AModOpFn *ops, AModOpFn modExp, AModOpFn modExpCRT,
                             AModOpFn modExpMultiPrimeCRT, AModOpFn modInvert,

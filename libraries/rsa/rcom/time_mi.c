@@ -3,13 +3,13 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (time_mi.c). The machine-independent time of RCOM:
    time_mi_loffset and time_mi_cmp. The functions work on a 20-byte scratch: an 8-byte header and the 12-byte time
    (R_TimeMiPayload).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "rcom/time_mi_2.h"
 
 /* Compares two times field by field, the first signed, the other two unsigned; a 0 scratch stands
  * for a zero time. *result gets 1, -1 or 0; returns 0.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/time_mi.c time_mi_cmp
 int time_mi_cmp(void *scratch1, void *scratch2, int *result) {

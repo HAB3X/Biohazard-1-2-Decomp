@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (md5_dgst.c): MD5 init, update, the small table driven
    block function, final and transform, in the game's order. MD5_Init and MD5_Transform follow the reference
    source; the others are written from the game's code. All are compiled with a 64-bit long.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* crypto/md5/md5_dgst.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -79,7 +79,7 @@ extern int D_0071C3A8[];            /* 1: its first byte tells the byte order */
 void md5_block_small(Md5Ctx *c, unsigned int *block);
 
 /* Starts an MD5 context: the four starting words, no length, no held bytes.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/crypto/md5/md5_dgst.c MD5_Init
 void MD5_Init(Md5Ctx *c) {
@@ -94,7 +94,7 @@ void MD5_Init(Md5Ctx *c) {
 }
 
 /* Hashes `len` more bytes: fills and hashes the held block first, then whole blocks, and keeps the rest.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void MD5_Update(Md5Ctx *c, const unsigned char *data, unsigned long len) {
     unsigned long bits;
@@ -140,7 +140,7 @@ void MD5_Update(Md5Ctx *c, const unsigned char *data, unsigned long len) {
 
 /* The 64 steps of MD5 over one block, with the constants and message order from tables. The four values turn
    through a 64-bit temporary (SSLeay's ULONG), which is why each step ends by cutting the new b back to 32 bits.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: BEHAVIOUR body: SSL-C's small MD5 block function is not in the reference sources; written from the game's code
 void md5_block_small(Md5Ctx *ctx, unsigned int *block) {
@@ -257,7 +257,7 @@ void md5_block_small(Md5Ctx *ctx, unsigned int *block) {
      *((out)++) = (unsigned char)(((word) >> 24) & 0xff))
 
 /* Pads the message, appends its length in bits, writes the 16 byte digest to md and empties the buffer.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void MD5_Final(unsigned char *md, Md5Ctx *c) {
     unsigned char *p;
@@ -306,7 +306,7 @@ void MD5_Final(unsigned char *md, Md5Ctx *c) {
      l |= (((unsigned int)(*((c)++))) << 24))
 
 /* Hashes one 64 byte block given as bytes.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/crypto/md5/md5_dgst.c MD5_Transform
 void MD5_Transform(Md5Ctx *c, const unsigned char *b) {

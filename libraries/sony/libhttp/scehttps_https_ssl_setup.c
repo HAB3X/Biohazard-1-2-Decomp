@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttps.c).
    HTTPS set-up and diagnostics: installing the allocator hooks and client method, converting certificate times and
    printing a certificate and its names.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
 #define g_https_acc1_len Read_dump_buf_len
@@ -48,7 +48,7 @@ extern char D_0071A9C8[];
 
 /* Starts the SSL library for secure connections: gives it the memory functions to use, loads its error messages and
    picks the protocol version. In: `mode`, which version of SSL or TLS to speak. Out: 0, or the SSL library's error.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttps.c https_ssl_setup
 #line 68
@@ -100,7 +100,7 @@ extern char D_0071B028[];
 
 /* Writes a certificate's date out in full. Certificates store dates either with a two-digit year or with four; a
    two-digit year of 50 or more is taken as 19xx and one below as 20xx. Out: 0, or -1 for a date of the wrong length.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttps.c https_asn1_time_to_str
 int create_cert_time(char *out, int type, const char *data, long len) {
@@ -145,7 +145,7 @@ extern char D_0071B088[];
 /* Checks the validity dates of the received certificates against the clock (flags 0x10 not-before, 0x08 not-after;
    0x20 takes the dates of the matching loaded CA instead). Returns 0, 10 when out of date (*err -2005 not yet
    valid, -2004 expired), or -1 (*err -2003).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttps.c https_check_expiration, with the PS2 clock in place of time()
 int verify_cert_expiration(X509 **certs, int ncert, int flags, int *err) {
@@ -272,7 +272,7 @@ out:
 }
 
 /* Does nothing useful: two empty loops left where debug output was removed.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttps.c https_busy_wait
 void signal_output(void) {
@@ -314,7 +314,7 @@ extern char D_0071B290[];
 
 /* Prints a certificate's details (version, valid dates, key size, serial number, who issued it and to whom) to the
    debug console. The player never sees it.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttps.c https_dump_cert
 void print_cert_info(X509 *x) {
@@ -352,7 +352,7 @@ extern char D_0071B2C8[];
 extern char D_0071B2D0[];
 
 /* Prints a certificate's owner or issuer name to the debug console, as one line and then part by part.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttps.c https_dump_name
 void print_name_info(X509_NAME *name) {

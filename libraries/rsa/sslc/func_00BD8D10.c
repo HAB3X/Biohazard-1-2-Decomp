@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BD8D10.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol: SSL_CTX_add_session.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD8D10.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 extern char D_0071F558[];
 
@@ -53,7 +53,7 @@ extern void SSL_SESSION_free(SSL_SESSION *ss);
 extern void SSL_SESSION_list_add(SSL_CTX *ctx, SSL_SESSION *s);
 
 /* @bug: while the cache is over its size and session_cache_tail is null, the loop never ends.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BD8D10.c func_00BD8D10
 int SSL_CTX_add_session(SSL_CTX *ctx, SSL_SESSION *c) {

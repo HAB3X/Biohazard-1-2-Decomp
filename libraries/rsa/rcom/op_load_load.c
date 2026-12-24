@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > op_load_load.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (op_load.c).
    The coder's register load and its push and pop on the operand stack.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "rcom/bsafe.h"
 #include "nethttp/rcom-1.1.0/op_ctx.h"
@@ -41,7 +41,7 @@ int op_load(OpCtx *ctx, int mode, unsigned int reg, unsigned int lowByte, unsign
 
 /* @bug: the stack's capacity grows by 6 words but R_realloc is given only 6 more bytes, so later pushes write past
    the block.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int op_push(OpCtx *ctx, unsigned int *operands, int n) {
     unsigned long *buf;
@@ -67,7 +67,7 @@ int op_push(OpCtx *ctx, unsigned int *operands, int n) {
 
 /* Pops into register (operands[i] & 0xF) each operand with bit 0x80, forwards. 4 when the stack is empty
  * (checked once).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/op_load.c op_pop_args
 int op_pop(OpCtx *ctx, unsigned int *operands, int n) {

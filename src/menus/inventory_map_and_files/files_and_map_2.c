@@ -69,7 +69,6 @@ extern u8 gBoxPickEnded[];
 extern u8 gItemMessageShown[];
 extern u8 D_00720BE2[];
 extern u8 D_00723F9A[];
-extern InvScreen gMenu;
 extern s32 D_00723EE0[];
 extern s16 D_0023B218;
 extern s16 D_0023B21A;
@@ -364,8 +363,8 @@ void reset_item_screen_marks(s32 reset) {
         }
     }
     for (i = 2; i >= 0; i--) {
-        gMenu.a[i] = 0;
-        gMenu.b[i] = 0;
+        (&gMenu.ui.step)[i] = 0;
+        (&gMenu.ui.unk3044)[i] = 0;
     }
 }
 
@@ -436,17 +435,17 @@ s32 is_countable_item(s32 id) {
 /* Draws the inventory screen's temporary message and clears it when its time runs out.
    Both games. */
 void draw_item_message(void) {
-    InvScreen *m = &gMenu;
+    Menu *m = &gMenu;
 
     if (D_00723EE0[0] != 0) {
         set_active_font_draw_order(-2);
         set_font_square_size(0x14);
         set_active_font_packed_rgba(0x80808080);
         set_active_font_cursor_xy(0x9A, 0x172);
-        draw_text_at_cursor(m->text);
-        m->timer--;
-        if (m->timer == 0) {
-            m->text[0] = 0;
+        draw_text_at_cursor(m->message);
+        m->messageTimer--;
+        if (m->messageTimer == 0) {
+            m->message[0] = 0;
         }
     }
 }

@@ -6,38 +6,41 @@
    The rest stop the library's callback thread and wait for its requests to the IOP.
    Comes from Sony's PlayStation 2 SDK (libnetcnfif and its sample callbacks); written here from the game's code, not
    copied from Sony's source.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #include "common.h"
 
 int delete_mc2_socket(void);
 int sceNetcnfifDeleteCallbackThread(void);
 int sce_sync(int mode);
 
-/* Closes the memory card file libnetcnfif was reading: frees its socket.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+/* The "close a file" step the network settings driver uses for memory cards: drops the library's use of the card
+   connection. Out: 0.
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 my_close(void) {
     delete_mc2_socket();
     return 0;
 }
 
-/* Stops the thread that runs libnetcnfif's memory card callbacks.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+/* Stops the job that serves the network settings driver's memory card requests. Out: 0.
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 delete_netcnf_cb_worker(void) {
     sceNetcnfifDeleteCallbackThread();
     return 0;
 }
 
-/* Waits for libnetcnfif's last request to end (mode 0), or checks it (mode 1: 1 while it runs, 0 once done).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+/* Collects the network settings driver's answer to the last request. In: `mode`, 0 to wait for it, 1 to check. Out: 0
+   when the answer is in, 1 when not yet.
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int sceNetcnfifSync(int mode) {
     return sce_sync(mode);
 }
 
-/* 1 while libnetcnfif's last request runs, 0 once it has ended.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+/* Says whether the network settings driver is still working on the last request. Out: 1 while it is, 0 when the answer
+   is in.
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int sceNetcnfifCheck(void) {
     return sce_sync(1);

@@ -10,18 +10,22 @@ extern void GetOsdConfigParam(unsigned int *);
 
 extern void SetOsdConfigParam(unsigned int *);
 
-/* Tests whether this console's kernel has a known fault in how it stores the settings (it writes a value and reads
-   it back). Out: 1 when the kernel needs the start-up patch.
+/* Tests whether this console's built-in program has a known fault in how it keeps the console's settings. Early
+   consoles have it and get repairs at start-up. Out: 1 when the repairs are needed.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libkernl/libkernl_116508.c PatchIsNeeded
 int PatchIsNeeded(void)  {
     unsigned int cfg[2];
+    /* Step 1. Read the settings. */
     GetOsdConfigParam(&cfg[0]);
+    /* Step 2. Write them back with one three-bit field changed, and read them again. */
     cfg[1] = (cfg[0] & ~0xE000) | 0x2000;
     SetOsdConfigParam(&cfg[1]);
     GetOsdConfigParam(&cfg[1]);
+    /* Step 3. Put the original settings back. */
     SetOsdConfigParam(&cfg[0]);
+    /* Step 4. If the changed field read back as zero, the built-in program lost it: it is the faulty kind. */
     return ((cfg[1] >> 13) & 7) == 0;
 }
 
@@ -104,8 +108,8 @@ extern void Copy_void_3(unsigned int, void *, int);
 
 extern void FlushCache(int);
 
-/* On consoles whose kernel needs it, installs the fixed versions of the "run another program" system calls into
-   kernel memory.
+/* On consoles with the faulty built-in program (see PatchIsNeeded), installs repaired versions of the "run another
+   program" requests. Runs once at start-up; the player sees nothing.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libkernl/libkernl_116508.c InitExecPS2
@@ -113,10 +117,14 @@ void InitExecPS2(void)  {
     Pair6570 *p;
     unsigned int i;
     if (PatchIsNeeded()) {
+        /* Step 1. Install the routine that lets this code write into the built-in program's memory. */
         setup_void_3(((Pair6570*)dat_00487080)[0].a, ((Pair6570*)dat_00487080)[0].b);
+        /* Step 2. Copy the repaired code there and empty the processor's fast copies, so the new code is the one that
+           runs. */
         Copy_void_3(0x80074000, ((char*)dat_004868D8), 0x7A8);
         FlushCache(0);
         FlushCache(2);
+        /* Step 3. Point the built-in requests at the repaired code. */
         setup_void_3(((Pair6570*)dat_00487080)[1].a, ((Pair6570*)dat_00487080)[1].b);
         p = &((Pair6570*)dat_00487080)[2];
         for (i = 2; i < 3; i++, p++) {

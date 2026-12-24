@@ -1,7 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > cmp_realloc.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_realloc.c).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_realloc.c
 /*
@@ -13,7 +13,7 @@
 
 
 /* Clears the header of a new CMPInt.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void CMP_Constructor(CMPInt *x)
 {
@@ -23,7 +23,7 @@ void CMP_Constructor(CMPInt *x)
 }
 
 /* Wipes the buffer, frees it and clears the header.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void CMP_Destructor(CMPInt *x)
 {
@@ -38,7 +38,7 @@ void CMP_Destructor(CMPInt *x)
 
 /* Grows x->value to newAllocated words, copying the contents and wiping and freeing the old buffer.
  * 0x100 when the allocation fails.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int CMP_realloc(int newAllocated, CMPInt *x)
 {
@@ -74,7 +74,7 @@ int CMP_realloc(int newAllocated, CMPInt *x)
 }
 
 /* As CMP_realloc without keeping the contents: x->length becomes 0.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int CMP_reallocNoCopy(int newAllocated, CMPInt *x)
 {
@@ -110,7 +110,7 @@ int CMP_reallocNoCopy(int newAllocated, CMPInt *x)
 }
 
 /* Wipes the buffer, frees it and clears the header, as CMP_Destructor.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void CMP_free(CMPInt *x)
 {

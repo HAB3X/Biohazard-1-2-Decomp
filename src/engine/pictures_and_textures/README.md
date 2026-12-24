@@ -161,7 +161,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `flPS2PushVramWork` | Unlinks a video memory record from the list and frees it |
 | `flPS2SearchVramList` | The VRAM allocation holding texture t, if it's in VRAM |
 | `flPS2DeleteVramList` | Takes texture t out of VRAM |
-| `flPS2DeleteAllVramList` | Frees every video memory record |
+| `flPS2DeleteAllVramList` | Throws away every picture held in video memory |
 | `Vram_AllocBlock` | Reserves a block of video memory of the given size and returns its address, or 0 when none is left |
 | `release_vram_block` | Frees the block at addr: blocks are a stack, so the allocator goes back to it |
 

@@ -2293,3 +2293,5 @@ gCaterpillarTarget = 0x0024B1F4;
 gCaterpillarGoalDistance = 0x0024B1E4;
 // src: BEHAVIOUR four lengths of a wait, one picked at random for the caterpillar's timer1
 gCaterpillarWaits = 0x00249FD0;
+// src: BEHAVIOUR GUESS update_file_pages_menu calls it on confirm with the list index (row + scroll) and goes to the reading step, where File 1 calls open_found_file; its own code is not decompiled
+FoundFile_OpenF2 = 0x006C6520; // type:func

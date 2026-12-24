@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > rsa > pk_default_rsacb.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (pk_default_rsacb.c).
    RSA_sign_ASN1_OCTET_STRING and its verify, through the installed callbacks; 0 without one.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
 #define rsa_asn1_octet_sign_hook D_00718724
@@ -15,7 +15,7 @@ extern void *rsa_asn1_octet_sign_hook;
 extern void *rsa_asn1_octet_verify_hook;
 
 /* default hooks: generic function pointers, cast by the callers.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/crypto/rsa/pk_default_rsacb.c RSA_sign_ASN1_OCTET_STRING
 int RSA_sign_ASN1_OCTET_STRING(int type, unsigned char *m, unsigned int m_len, unsigned char *sigret,

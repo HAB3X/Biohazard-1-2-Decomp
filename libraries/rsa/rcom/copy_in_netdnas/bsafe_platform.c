@@ -1,7 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > bsafe_platform.c */
 /* Source: decompiled for this project from the game's code; no donor.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 /* netdnas: the platform layer under BSAFE: memory fill, copy and compare, a pseudo-random number generator, and the
    SHA-1 starting state. */
 
@@ -23,7 +23,7 @@ extern s32 func_007285D8(void *p, void *q, u32 n);
 extern u64 D_00763448;      /* the state of its second copy */
 
 /* Fills n bytes with c.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void T_memset(void *p, s32 c, u32 n) {
     if (n != 0) {
@@ -32,7 +32,7 @@ void T_memset(void *p, s32 c, u32 n) {
 }
 
 /* Copies n bytes.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void T_memcpy(void *p, void *q, u32 n) {
     if (n != 0) {
@@ -41,7 +41,7 @@ void T_memcpy(void *p, void *q, u32 n) {
 }
 
 /* Compares n bytes; 0 when they are the same.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 T_memcmp(void *a, void *b, u32 n) {
     if (n == 0) {
@@ -51,14 +51,14 @@ s32 T_memcmp(void *a, void *b, u32 n) {
 }
 
 /* Seeds the generator.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void func_0072E200(u32 v) {
     D_0075EF70 = v;
 }
 
 /* The next pseudo-random number, 0 to 0x7FFFFFFF.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_0072E218(void) {
     D_0075EF70 = D_0075EF70 * 0x5851F42D4C957F2DUL + 1;
@@ -75,7 +75,7 @@ void func_0073E538(u32 v) {
 #endif /* VERSION_F1 */
 
 /* Sets the five words SHA-1 starts with.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void func_0072FAA8(u32 *c) {
     c[0] = 0x67452301;

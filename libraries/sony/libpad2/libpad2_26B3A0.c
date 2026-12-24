@@ -10,13 +10,14 @@ typedef struct { int f0; int f4; int f8; int fc; char pad[0x334 - 0x10]; } E26B3
 extern E26B3A0 D_004FBB88[];
 extern int sceDbcDeleteSocket(int port);
 
-/* Closes a controller connection and clears the library's record of it. In: `port`, the connection's number. Out: 1
-   when closed, or the error.
+/* Closes a controller connection. In: `port`, the connection's number. Out: 1 when closed, or the error from the layer
+   below.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B3A0.c scePad2DeleteSocket
 int scePad2DeleteSocket(int port) {
     int r = sceDbcDeleteSocket(port);
+    /* Closed: clear the library's record of it. */
     if (r >= 0) {
         int off = port * sizeof(E26B3A0);
         ((E26B3A0*)(off + (int)D_004FBB88))->f0 = 0;

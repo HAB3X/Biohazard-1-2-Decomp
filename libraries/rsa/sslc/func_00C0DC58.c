@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00C0DC58.c */
 /* NETHTTP.BIN: Sony's HTTPS layer (libhttps) over SSL-C.
    verify_subject_name: checks the certificate's commonName against the expected host name.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* the shared headers below still use these donor placeholders */
 #define func_00BAC5E8 SSLCERT_NAME_get_entry_count
@@ -20,7 +20,7 @@ const char D_0071AFF8[] = "commonName";
 
 /* @bug: the name is compared with strcmp, ignoring its stored length, so a name with an embedded zero byte matches
    its prefix.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00C0DC58.c func_00C0DC58
 s32 verify_subject_name(const char *expected, X509 *certificate) {

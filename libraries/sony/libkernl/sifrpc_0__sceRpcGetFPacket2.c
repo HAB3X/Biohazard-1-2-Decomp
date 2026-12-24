@@ -14,8 +14,8 @@
 
 sceSifRpcRendPkt *_sceRpcGetFPacket(sceSifRpcState *state);
 
-/* Picks the answer packet reserved for a given client, or the next one from the ring when the number is out of
-   range.
+/* Picks the reply message reserved for one asker, or the next spare one when the number is out of range. In: `state`,
+   the link's record; `index`, the asker's number. Out: the message.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c _sceRpcGetFPacket2

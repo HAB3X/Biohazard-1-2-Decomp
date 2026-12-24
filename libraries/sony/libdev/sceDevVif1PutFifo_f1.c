@@ -10,7 +10,8 @@
 
 typedef u32 u_long128 __attribute__((mode(TI)));
 
-/* Writes quadwords to VIF1's FIFO until it is full and returns how many were written.
+/* Pushes data into VIF1's small waiting line, 16 bytes at a time, until it is full. In: the data, and how many 16-byte
+   units. Out: how many were pushed.
    Games: File 1 only.
    Versions: Japanese. */
 // src: KFIV src/game/libdev/sceDevVif1PutFifo.c sceDevVif1PutFifo

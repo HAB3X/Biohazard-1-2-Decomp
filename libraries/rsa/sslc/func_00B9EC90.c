@@ -11,7 +11,7 @@ typedef struct asn1_string_st {
 
 /* @bug: the tests after each step use > where >= is needed, so a string that ends early is read one byte past its
    end (as SSLeay 0.9.1b does).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00B9EC90.c func_00B9EC90
 int ASN1_UTCTIME_check(ASN1_STRING *d) {

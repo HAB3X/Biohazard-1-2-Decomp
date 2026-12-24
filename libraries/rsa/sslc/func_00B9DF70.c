@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00B9DF70.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: ASN1_INTEGER_get.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00B9DF70.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "http/ssleay_091b_types.h"
 #define V_ASN1_INTEGER 2

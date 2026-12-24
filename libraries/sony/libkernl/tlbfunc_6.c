@@ -10,7 +10,7 @@
 
 typedef unsigned int u_int;
 
-/* Adds an entry to the memory map; the form for interrupt handlers.
+/* Adds an entry to the processor's memory map. Form for signal handlers. One built-in request, written in assembly.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/tlbfunc.c iPutTLBEntry

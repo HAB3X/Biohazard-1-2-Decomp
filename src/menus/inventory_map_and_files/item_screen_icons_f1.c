@@ -81,7 +81,6 @@ typedef struct {
 
 
 /* One entry of the icon atlas table (8 bytes): the picture's size is at +6 and +7. */
-extern SubpageView gMenu;
 extern u8 D_00723FA0[];
 extern u8 D_00720BE5[];
 extern u8 D_00720790[];
@@ -305,33 +304,33 @@ s32 MapView_ProjectPlayer(MapView *view, s32 player, f32 *out) {
    unk33C0.
    File 1 only. */
 void cycle_ui_subpage(void) {
-    SubpageView *v = &gMenu;
+    Menu *v = &gMenu;
 
     switch (D_00723FA0[0]) {
     case 0:
         break;
     case 1:
-        v->prev = v->cur;
-        if (v->cur == 2) {
-            v->cur = 0;
+        v->lastPage = v->page;
+        if (v->page == 2) {
+            v->page = 0;
         } else {
-            v->cur++;
+            v->page++;
         }
         reset_ui_state_for_previous_subpage();
         request_bank_zero_sound_event_two();
         break;
     case 2:
-        v->prev = v->cur;
-        if (v->cur == 0) {
-            v->cur = 2;
+        v->lastPage = v->page;
+        if (v->page == 0) {
+            v->page = 2;
         } else {
-            v->cur--;
+            v->page--;
         }
         reset_ui_state_for_previous_subpage();
         request_bank_zero_sound_event_two();
         break;
     }
-    v->unk33C0 = 0;
+    v->changePage = 0;
 }
 
 /* Shows the "obtained <item>" line, centred, when the item went to the local player.

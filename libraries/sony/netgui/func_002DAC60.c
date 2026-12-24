@@ -2,19 +2,20 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > netgui > func_002DAC60.c */
 /* The netcnfif library's settings record at its defaults: field offsets and names from the library's own debug print
    (PES6's func_002DACD8, same library). Everything unset is zero, the "not given" values are -1 and 0xFF.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #include "http/types_5.h"
 
 /* Old-style, returning int: the original's code treats bzero's result as an int (as an implicit declaration would),
    though bzero itself returns nothing. Declared void, -1 and 0xFF swap registers (16 words differ). */
 int bzero();
 
-/* Fills a connection-settings record with its defaults: all text empty, and each choice (connection type, automatic
-   address, dialling type and so on) set to "not chosen". The settings screens start a new connection from this. In:
-   `o`, the record.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+/* Fills a connection-settings record with its defaults: every text empty and every choice set to "not chosen". The
+   settings screens start a new connection from this. In: `o`, the record.
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void sceNetcnfifDataInit(s8 *o) {
+    /* Clear the whole record, then set the seven numbered choices to -1 and the one-byte switches to 0xFF, apart from
+       two that start at 0 and 4. */
     bzero(o, 0x1340);
     *(s32 *)(o + 0x1300) = -1;
     *(s32 *)(o + 0x1304) = -1;

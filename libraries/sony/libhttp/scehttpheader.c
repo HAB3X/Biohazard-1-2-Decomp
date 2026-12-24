@@ -1,13 +1,13 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpheader.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpheader.c). Doubly linked lists of HTTP header (name, value) pairs.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "http/scehttp_2.h"
 
 /* Appends a new node with copies of name and value at the tail of list
    (list may be NULL). Returns the new node, not the head.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpheader.c sceHTTPAddHeaderList
 struct sceHTTPHeaderList *sceHTTPAddHeaderList(struct sceHTTPHeaderList *list, const char *name, const char *value) {
@@ -50,7 +50,7 @@ struct sceHTTPHeaderList *sceHTTPAddHeaderList(struct sceHTTPHeaderList *list, c
 }
 
 /* Returns a copy of list, or 0 if an allocation fails.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpheader.c sceHTTPLibCloneHeaderList
 struct sceHTTPHeaderList *sceHTTPLibCloneHeaderList(struct sceHTTPHeaderList *list) {
@@ -72,7 +72,7 @@ struct sceHTTPHeaderList *sceHTTPLibCloneHeaderList(struct sceHTTPHeaderList *li
 }
 
 /* Appends list2 to list1 and returns the head.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpheader.c sceHTTPLibCatHeaderList
 struct sceHTTPHeaderList *sceHTTPLibCatHeaderList(struct sceHTTPHeaderList *list1, struct sceHTTPHeaderList *list2) {

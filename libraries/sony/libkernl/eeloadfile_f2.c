@@ -62,11 +62,14 @@ extern char D_00221418[];
 
 int _lf_bind(void);
 
-/* Nonzero when loadfile's version differs from libkernl's and neither is the wildcard.
+/* Checks that the driver loader on the second processor is the version this library was built for. Out: 0 when they
+   match or either side accepts any version; non-zero when they differ.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c _lf_version
 int _lf_version(void) {
+    /* Compare the loader's four version letters with the library's own; a set "any version" marker on either side also
+       passes. */
     char *expected = &__ps2_klibinfo__[12];
     char *version = _lfversion.text;
     int result = 0;
@@ -76,18 +79,20 @@ int _lf_version(void) {
     return result;
 }
 
-/* Removes a module from the sound processor. Returns LF_ERR_BIND, LF_ERR_VERSION or LF_ERR_RPC when the server
-   cannot be reached or does not fit.
+/* Removes a driver from the second processor. In: `modid`, the driver's number. Out: the driver loader's answer, or an
+   LF_ERR_ number when the loader could not be reached.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifUnloadModule
 int sceSifUnloadModule(int modid) {
+    /* Step 1. Connect to the driver loader if not yet connected, and check its version. */
     if (_lf_bind() < 0) {
         return LF_ERR_BIND;
     }
     if (_lf_version() != 0) {
         return LF_ERR_VERSION;
     }
+    /* Step 2. Send the request and wait for the answer. */
     _lf_senddata.module.result = modid;
     if (sceSifCallRpc(&_lf_cd, LF_UNLOAD_MODULE, 0, &_lf_senddata, 4, &_lf_senddata, 4, 0, 0) < 0) {
         return LF_ERR_RPC;
@@ -95,19 +100,24 @@ int sceSifUnloadModule(int modid) {
     return _lf_senddata.module.result;
 }
 
-/* A module's number by its name.
+/* Asks whether a driver with a given name is loaded on the second processor. The game uses it to avoid loading a
+   driver twice. In: `name`. Out: the driver's number, or a negative number when it is not loaded or the loader could
+   not be reached.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifSearchModuleByName
 int sceSifSearchModuleByName(const char *name) {
+    /* Step 1. Connect to the driver loader if not yet connected, and check its version. */
     if (_lf_bind() < 0) {
         return LF_ERR_BIND;
     }
     if (_lf_version() != 0) {
         return LF_ERR_VERSION;
     }
+    /* Step 2. Copy the name into the request, cut to the room there is. */
     strncpy(_lf_senddata.module.path, name, LF_PATH_MAX);
     _lf_senddata.module.path[LF_PATH_MAX - 1] = 0;
+    /* Step 3. Send the request and wait for the answer. */
     if (sceSifCallRpc(&_lf_cd, LF_SEARCH_MODULE_BY_NAME, 0, &_lf_senddata, sizeof(LfModuleRequest), &_lf_senddata,
                       4, 0, 0) < 0) {
         return LF_ERR_RPC;
@@ -115,17 +125,20 @@ int sceSifSearchModuleByName(const char *name) {
     return _lf_senddata.module.result;
 }
 
-/* The number of the module at an address of the sound processor.
+/* Asks which driver on the second processor owns a memory address. In: `addr`. Out: the driver's number, or a negative
+   number.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifSearchModuleByAddress
 int sceSifSearchModuleByAddress(const void *addr) {
+    /* Step 1. Connect to the driver loader if not yet connected, and check its version. */
     if (_lf_bind() < 0) {
         return LF_ERR_BIND;
     }
     if (_lf_version() != 0) {
         return LF_ERR_VERSION;
     }
+    /* Step 2. Send the request and wait for the answer. */
     _lf_senddata.module.result = (int)addr;
     if (sceSifCallRpc(&_lf_cd, LF_SEARCH_MODULE_BY_ADDRESS, 0, &_lf_senddata, 4, &_lf_senddata, 4, 0, 0) < 0) {
         return LF_ERR_RPC;
@@ -133,25 +146,32 @@ int sceSifSearchModuleByAddress(const void *addr) {
     return _lf_senddata.module.result;
 }
 
-/* Loads one section of a program from a file, with the given command, and gives its entry point and global pointer.
-   LF_ERR_LOAD when nothing was loaded.
+/* Asks the second processor to read part of a program file from the disc into main memory. The game's own program
+   parts are loaded another way; this is the console's general loader.
+   In: `path`, the file; `section`, which part ("all" for everything); `data`, where to report the program's start
+   address and data base register; `cmd`, which loader request to use.
+   Out: 0 when loaded, or an LF_ERR_ number.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c _sceSifLoadElfPart
 int _sceSifLoadElfPart(const char *path, const char *section, LfElfData *data, int cmd) {
+    /* Step 1. Connect to the loader if not yet connected, and check its version. */
     if (_lf_bind() < 0) {
         return LF_ERR_BIND;
     }
     if (_lf_version() != 0) {
         return LF_ERR_VERSION;
     }
+    /* Step 2. Copy the file name and the part's name into the request, each cut to the room there is. */
     strncpy(_lf_senddata.module.path, path, LF_PATH_MAX);
     _lf_senddata.module.path[LF_PATH_MAX - 1] = 0;
     strncpy(_lf_senddata.module.args, section, LF_ARG_MAX);
     _lf_senddata.module.args[LF_ARG_MAX - 1] = 0;
+    /* Step 3. Send the request and wait. */
     if (sceSifCallRpc(&_lf_cd, cmd, 0, &_lf_senddata, sizeof(LfModuleRequest), &_lf_senddata, 16, 0, 0) < 0) {
         return LF_ERR_RPC;
     }
+    /* Step 4. A start address of 0 says the load failed. Otherwise report the start address and data base register. */
     if (_lf_senddata.module.result == 0) {
         return LF_ERR_LOAD;
     }
@@ -160,7 +180,8 @@ int _sceSifLoadElfPart(const char *path, const char *section, LfElfData *data, i
     return 0;
 }
 
-/* Loads one section of a program.
+/* Loads one named part of a program file into main memory. In: `path`, the file; `section`, the part; `data`, where to
+   report its start address. Out: 0, or an LF_ERR_ number.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifLoadElfPart
@@ -168,7 +189,8 @@ int sceSifLoadElfPart(const char *path, const char *section, LfElfData *data) {
     return _sceSifLoadElfPart(path, section, data, LF_LOAD_ELF);
 }
 
-/* Loads a whole program.
+/* Loads a whole program file into main memory. In: `path`, the file; `data`, where to report its start address. Out:
+   0, or an LF_ERR_ number.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifLoadElf

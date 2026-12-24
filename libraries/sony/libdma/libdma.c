@@ -13,7 +13,7 @@
 // src: DW4 src/sony/libdma/libdma.c memclr
 void memclr(char *p, int size) __asm__("bzero");
 
-/* Fills a block of memory with zeros, one byte at a time. In: `p`, the block; `size`, how many bytes.
+/* Fills a block of memory with zeros, one byte at a time. In: the block, and how many bytes.
    Games: Both games.
    Versions: Japanese. */
 void memclr(char *p, int size)  {

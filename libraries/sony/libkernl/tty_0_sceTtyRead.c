@@ -39,8 +39,8 @@ extern TtyInfo tinfo;
 
 void QueuePeekReadDone(Queue *queue);
 
-/* Reads typed characters from the developer's debug console, up to `n` or the end of a line. Out: how many were
-   read.
+/* Reads what a developer types on the debug screen. In: `buf`, where to put it; `n`, the most characters. Out: how
+   many were read. It returns at the end of a line or after `n` characters.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/tty.c sceTtyRead
@@ -48,10 +48,12 @@ int sceTtyRead(char *buf, int n)  {
     int i;
 
     for (i = 0; i < n; i++) {
+        /* Wait for a character to arrive, then take it from the waiting line. */
         while (tinfo.queue->count == 0) {
         }
         buf[i] = *tinfo.queue->rp;
         QueuePeekReadDone(tinfo.queue);
+        /* A line end finishes the read. */
         if (buf[i] == '\n' || buf[i] == '\r') {
             return i + 1;
         }

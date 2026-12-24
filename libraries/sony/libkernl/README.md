@@ -18,7 +18,7 @@ Built into the main executable, NETWK.BIN. A file whose name ends in `_f1` or `_
 |---|---|---|
 | [SetT2.c](SetT2.c) | Both games | `SetT2` |
 | [_sceFs_Poff_Intr.c](_sceFs_Poff_Intr.c) | Both games | `_sceFs_Poff_Intr` |
-| [_sceFs_Rcv_Intr.c](_sceFs_Rcv_Intr.c) | Both games |  |
+| [_sceFs_Rcv_Intr.c](_sceFs_Rcv_Intr.c) | Both games | `_sceFs_Rcv_Intr` |
 | [_sceSifCmdIntrHdlr.c](_sceSifCmdIntrHdlr.c) | Both games | `SetGP`, `SetHandlerGP`, `_sceSifCmdIntrHdlr` |
 | [cache.c](cache.c) | Both games | `iSyncDCache`, `iInvalidDCache` |
 | [deci2.c](deci2.c) | Both games | `sceDeci2Open`, `sceDeci2Close`, `sceDeci2ReqSend`, `sceDeci2Poll`, `sceDeci2GrpOpen` and 3 more |

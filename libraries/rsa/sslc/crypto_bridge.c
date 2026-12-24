@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA's SSL-C, the layer that runs the RCOM crypto component's digests, ciphers and public keys behind
    one context type. Names from the game's symbol lists. Structs and members are named by what the code does with
    them; no header of this layer exists in any source this decomp may use.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include <string.h>
 #define ERR_FAILED 0x2711

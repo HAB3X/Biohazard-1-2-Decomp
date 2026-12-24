@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > obj_0015F950.gcc.c */
 /* NETHTTP.BIN: SSL-C: where a certificate verification failed, and why.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/sj/obj_0015F950.gcc.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* a certificate verification's state, as far as these reach it */
 typedef struct {

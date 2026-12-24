@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > pk_priv_enc.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_priv_enc.c).
    PK_priv_enc: private key encryption through the PK method.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "rcom/pk_int.h"
 

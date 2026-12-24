@@ -9,7 +9,7 @@
 
 int Deci2Call(int call, int *args);
 
-/* Closes a debug link socket.
+/* Closes a channel on the developer's debugging cable. In: `socket`, the channel's number. Out: the request's result.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/deci2.c sceDeci2Close
@@ -19,7 +19,8 @@ int sceDeci2Close(int socket) {
     return Deci2Call(DECI2_CLOSE, args);
 }
 
-/* Closes a group socket of the debug link.
+/* Closes a group of channels on the developer's debugging cable. In: `socket`, the group's number. Out: the request's
+   result.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/deci2.c sceDeci2GrpClose
@@ -29,7 +30,8 @@ int sceDeci2GrpClose(int socket) {
     return Deci2Call(DECI2_GRP_CLOSE, args);
 }
 
-/* The Ex form of a send request: asks to send to dest through a debug link socket.
+/* Asks the developer's debugging cable for leave to send on a channel; the form used from signal handlers. In: the
+   channel and who the data is for. Out: the request's result.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/deci2.c sceDeci2ExReqSend

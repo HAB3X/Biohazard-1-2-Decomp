@@ -51,23 +51,27 @@ PAD2BUF *func_001BDC90(int port);
 
 int func_001BDD58(u_char *profile, PAD2BTN *btn);
 
-/* Asks a controller which buttons it has, and works out where each one sits in the data it sends. In: `port`, the
-   connection; `profile`, where to put the list (one bit per button). Out: the list's size in bytes, or -1 when no
-   controller is answering.
+/* Asks which buttons a controller has. The game uses the answer to tell an ordinary controller from one with extra
+   buttons. In: `port`, the connection; `profile`, where to put the list, one bit per button. Out: the list's size in
+   bytes, or -1 when no controller is answering.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libpad2.c scePad2GetButtonProfile
 int scePad2GetButtonProfile(int port, u_char *profile)  {
 	PAD2BUF *b;
 
+	/* Step 1. Refresh the connection's state, and find out the controller's kind on first use. */
 	scePad2GetState(port);
 	if (data_001E0E58[port].open == 0 && func_001BDBD0(port) < 0)
 		return -1;
+	/* Step 2. Pick the newer stored reading. The list of buttons follows the button data in it: copy the list out and
+	   work out where each button sits. */
 	b = func_001BDC90(port);
 	if (b->b3 && b->f1c) {
 		memcpy(profile, b->f1c + b->b2, b->b3);
 		func_001BDD58(b->f1c + b->b2, (PAD2BTN *)data_001E0E58[port].btn);
 	}
+	/* Step 3. A reading not marked good counts as "no controller". */
 	if (b->f04 == 0)
 		return -1;
 	return b->b3;

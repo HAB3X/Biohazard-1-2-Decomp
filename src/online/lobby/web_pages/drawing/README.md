@@ -134,7 +134,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | Function | What it does |
 |---|---|
 | `DlgPage_Draw` | The page's draw task: draws the items' backgrounds from the last one, then the items in order, shading the chosen one |
-| `DlgMenu_Draw` | The menu window's draw task: its frame, its three lines and a box around the chosen one |
+| `DlgMenu_Draw` | DlgMenu_Draw: draws the small menu of the lobby's web browser |
 
 ### [queueing_the_passes.c](queueing_the_passes.c)
 

@@ -4,7 +4,7 @@
    From ICO's decomp (nathanialf/ico, MIT; its licence is in LICENSE beside this file): sce/libkernl/glue.c. */
 #define lseek func_001149D8
 
-/* Always fails with -1: the C library's files are not connected to anything.
+/* The C library's "move in a file". Not supported through this route: always -1.
    Games: File 2 only.
    Versions: Japanese. */
 // src: ICO sce/libkernl/glue.c close

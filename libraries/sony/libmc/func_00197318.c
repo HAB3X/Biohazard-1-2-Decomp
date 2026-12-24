@@ -18,8 +18,8 @@ s32 func_00197218(void);
 void func_0019B1D0(s32 *buf);
 
 
-/* Gives the console's digital sound output setting (on or off). It does what Sony's sceScfGetSpdif does. On a test
-   console it gives a fixed value.
+/* Gives the console's digital sound output setting. It does what Sony's sceScfGetSpdif does. On a developer's test
+   console a fixed value is given.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libmc/func_00197318.c func_00197318

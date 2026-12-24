@@ -8,7 +8,8 @@
 #define sceDevVif1GetStat classify_VIF1_status
 #include "sdk/libdev/libdev_internal.h"
 
-/* Cancels VIF1's stall (FBRST bit 3). Returns 0 and does nothing unless VIF1 is in state 1.
+/* Lets VIF1 (the unit that unpacks drawing data) carry on after it was halted. Out: 1 when it was halted and now
+   carries on, 0 otherwise.
    Games: File 1 only.
    Versions: Japanese. */
 // src: KFIV src/game/libdev/sceDevVif1Continue.c sceDevVif1Continue

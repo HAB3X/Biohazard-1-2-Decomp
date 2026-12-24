@@ -4,7 +4,7 @@
    the word base 2^32 modulo n (the n0 of Montgomery) with the extended Euclidean algorithm on registers, starting from
    q = floor(2^32 / n) and r = 2^32 mod n computed from -n. The sign is tracked apart. Returns 0 when n is not
    invertible.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"

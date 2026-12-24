@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_lib_feature.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_feature.c).
    SSL_reuse and SSL_feature_reset: whether the session was resumed, and clearing the optional algorithm flags.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -70,7 +70,7 @@
 #include "ssl/ssl/ssl_locl_2.h"
 
 /* stock: macro `#define SSL_want(s) ((s)->rwstate)`; a function in the fork.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_feature.c SSL_reuse
 int SSL_reuse(s)

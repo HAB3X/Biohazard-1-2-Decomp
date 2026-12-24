@@ -14,8 +14,9 @@ extern int isclr[10];
 void memclr(void *p, int n);
 int sceDmaPutEnv(sceDmaEnv *env);
 
-/* Clears the registers of every channel that isclr marks, the interrupt flags and the settings. Mode 1 switches the
-   controller on again. Returns whether it was on.
+/* Resets the console's fast memory copiers (DMA: hardware that moves blocks of data to the graphics and sound chips
+   without the processor doing the work). The game calls it once at start-up.
+   In: `mode`, 1 to switch the copiers on afterwards. Out: 1 when they were switched on before, 0 when not.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/func_0019A628.c func_0019A628
@@ -24,7 +25,9 @@ int sceDmaReset(int mode) {
     int old;
     int i;
 
+    /* Step 1. Remember whether the copiers were on. */
     old = D_CTRL & 1;
+    /* Step 2. Clear the settings of each of the ten channels that the library's table marks. */
     for (i = 0; i < 10; i++) {
         if (isclr[i] != 0) {
             sceDmaChan *ch = dch[i];
@@ -37,10 +40,13 @@ int sceDmaReset(int mode) {
         }
     }
 
+    /* Step 3. Clear every "copy finished" mark and switch off their signals. */
     D_STAT = 0xFF1F;
     *(int *)&D_STAT = D_STAT & 0xFF1F0000; /* match: this one write is not volatile */
+    /* Step 4. Load a blank set of general settings. */
     memclr(&env, sizeof(env));
     sceDmaPutEnv(&env);
+    /* Step 5. Switch the copiers on if asked. */
     if (mode == 1) {
         D_CTRL = D_CTRL | 1;
     }

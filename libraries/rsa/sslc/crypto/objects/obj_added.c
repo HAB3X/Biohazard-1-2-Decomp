@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (obj_dat.c).
    Support for objects added at run time: the table's hash and compare functions, one cleanup pass and the allocator
    of new numeric identifiers.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* crypto/objects/obj_dat.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -174,7 +174,7 @@ void cleanup1(a) ADDED_OBJ *a;
 }
 
 /* Hands out the next num object numbers.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/crypto/objects/obj_dat.c OBJ_new_nid
 int OBJ_new_nid(int num) {

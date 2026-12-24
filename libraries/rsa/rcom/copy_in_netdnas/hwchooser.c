@@ -1,7 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > hwchooser.c */
 /* netdnas: the hardware chooser's helper that counts the entries of the method list a chooser object adds.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #define CountAmList func_007228A8
 #define AM_FAUX_AIT D_0075A9E0
@@ -17,7 +17,7 @@
 /* The number of slots the new array needs: the entries of templateList up to the AM_FAUX_AIT one, one more for each
  * that belongs to obj, plus two (0 when none does). *pCount gets the length of softwareList (0 is returned when its
  * last entry is already an AM_FAUX_AIT one).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int CountAmList(HwAlgorithmMethod **templateList, HwAlgorithmMethod **softwareList, HwChooserObj *obj, int *pCount)
 {

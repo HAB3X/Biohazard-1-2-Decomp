@@ -26,7 +26,7 @@ extern int BIO_read(BIO *b, char *data, int len);
 extern void BIO_copy_next_retry(BIO *b);
 
 /* @bug: size is lowered before it is compared with i, so a line can be cut where the two happen to be equal.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BA26F8.c func_00BA26F8
 int buffer_gets(BIO *b, char *buf, int size) {

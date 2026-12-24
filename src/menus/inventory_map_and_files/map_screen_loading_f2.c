@@ -41,7 +41,6 @@ typedef struct {
 
 /* The item screen's current and previous sub-page. */
 
-extern SubpageView gMenu;
 extern u8 D_00723FA0[];
 void append_consecutive_item_icon_uploads(s32 id, s32 b, s32 n, s32 x, s32 y, s32 mode);
 void reset_ui_state_for_previous_subpage(void);
@@ -186,33 +185,33 @@ void select_loading_message_pack(s32 mode) {
    unk33C0.
    File 2 only. */
 void cycle_ui_subpage(void) {
-    SubpageView *v = &gMenu;
+    Menu *v = &gMenu;
 
     switch (D_00723FA0[0]) {
     case 0:
         break;
     case 1:
-        v->prev = v->cur;
-        if (v->cur == 2) {
-            v->cur = 0;
+        v->lastPage = v->page;
+        if (v->page == 2) {
+            v->page = 0;
         } else {
-            v->cur++;
+            v->page++;
         }
         reset_ui_state_for_previous_subpage();
         request_bank_zero_sound_event_two();
         break;
     case 2:
-        v->prev = v->cur;
-        if (v->cur == 0) {
-            v->cur = 2;
+        v->lastPage = v->page;
+        if (v->page == 0) {
+            v->page = 2;
         } else {
-            v->cur--;
+            v->page--;
         }
         reset_ui_state_for_previous_subpage();
         request_bank_zero_sound_event_two();
         break;
     }
-    v->unk33C0 = 0;
+    v->changePage = 0;
 }
 
 /* For an entry in use whose record names an icon (its byte 1 is not 0xFF): draws that icon with

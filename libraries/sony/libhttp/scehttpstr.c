@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpstr.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp).
    The HTTP library's string helpers: allocating copies and concatenation, case-blind comparison and decimal parsing.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include <ctype.h>
 #include <stdarg.h>
@@ -16,14 +16,14 @@ extern char _ctype_[];
 
 /* The PS2 library's upper case, through newlib's table (open-bn's Linux build uses glibc's).
    match: as an inline function; a macro leaves the second conversion in a branch.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 static __inline__ int to_upper(int c) {
     return ((_ctype_ + 1)[c] & _L) ? c - 0x20 : c;
 }
 
 /* strdup with xmalloc; 0 for a NULL s.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrsave
 char *sceHTTPLibStrsave(const char *s) {
@@ -41,7 +41,7 @@ char *sceHTTPLibStrsave(const char *s) {
 }
 
 /* Returns a copy of at most n bytes of s, NUL-terminated.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrnsave
 char *sceHTTPLibStrnsave(const char *s, unsigned int n) {
@@ -72,7 +72,7 @@ char *sceHTTPLibStrnsave(const char *s, unsigned int n) {
 
 /* Appends s1 to s0, reallocating s0 (or copying s1 if s0 is NULL).
  * Returns s0 unchanged if s1 is NULL, empty or s0 itself, 0 on failure.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrcatsave
 char *sceHTTPLibStrcatsave(char *s0, const char *s1) {
@@ -102,7 +102,7 @@ char *sceHTTPLibStrcatsave(char *s0, const char *s1) {
 
 /* Returns a new string made of s followed by the NULL-terminated list of
  * arguments, and frees s.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibVStrcat
 char *sceHTTPLibVStrcat(char *s, ...) {
@@ -139,7 +139,7 @@ char *sceHTTPLibVStrcat(char *s, ...) {
 }
 
 /* Compares two texts ignoring capitals. Out: 0 when equal, otherwise the difference at the first place they differ.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrcasecmp
 int sceHTTPLibStrcasecmp(const char *s1, const char *s2) {
@@ -164,7 +164,7 @@ int sceHTTPLibStrcasecmp(const char *s1, const char *s2) {
 }
 
 /* Compares s1 with the prefix s2, ignoring case; 0 if s1 starts with s2.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrcasesub
 int sceHTTPLibStrcasesub(const char *s1, const char *s2) {
@@ -188,7 +188,7 @@ int sceHTTPLibStrcasesub(const char *s1, const char *s2) {
 }
 
 /* Compares s1 with the prefix s2; 0 if s1 starts with s2.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrsub
 int sceHTTPLibStrsub(const char *s1, const char *s2) {
@@ -212,7 +212,7 @@ int sceHTTPLibStrsub(const char *s1, const char *s2) {
 }
 
 /* Parses a decimal number into a 64-bit value and stores the end in *end.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrtodi
 long long sceHTTPLibStrtodi(const char *p, const char **end) {

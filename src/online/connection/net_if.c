@@ -98,9 +98,13 @@ s32 CpInetDhcpGetIfInfo(s32 *addrMask) {
 
 /*
  * CpInetDhcpGetDns: network layer, automatic network address (DHCP) get DNS.
- * Reads the domain name DHCP gave into domain and the two DNS servers
- * into dnsServers. Returns AVE's result.
- * Both games.
+ * Asks which name servers to use. When the PlayStation 2 goes online, the network gives it its settings by itself
+ * (that service is DHCP). Among them are the addresses of two name servers (DNS): the computers that turn a name
+ * such as a web site's into the number needed to reach it. This reads what was given: the network's own name into
+ * `domain`, and the two name servers' addresses into dnsServers[0] and dnsServers[1].
+ * What comes out: the answer of AVE, the network program that does the work (Ave_DhcpGetDns).
+ * Games: Both games.
+ * Versions: Japanese.
  */
 // src: MH2 0x00308A30
 // src: MH1 0x00236740
@@ -109,9 +113,11 @@ s32 CpInetDhcpGetDns(char *domain, s32 *dnsServers) {
 }
 
 /*
- * Gives the address DHCP lent (the first of addrMask) back to the
- * server (Ave_DhcpReleaseNb); the game passes 5 as dhcpParam. Returns AVE's result.
- * Both games.
+ * CpInetDhcpReleaseNb: hands back the address the network lent this console (see Ave_DhcpReleaseNb, which does the
+ * work). `addrMask` holds the address first, then its mask; only the address is used. The game passes 5 as
+ * dhcpParam; its use is not known. What comes out: AVE's answer.
+ * Games: Both games.
+ * Versions: Japanese.
  */
 // src: MH2 0x00308A90
 // src: MH1 0x002367A0

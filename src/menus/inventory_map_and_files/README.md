@@ -15,12 +15,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `get_file_icon_row` | The pixel row y of the file icon's picture |
 | `append_file_icon_sprite` | Appends the packets that upload file icon row y and draw it, and marks the icon ready |
 
-### [file_list_page.c](file_list_page.c)
-
-| Function | What it does |
-|---|---|
-| `update_special_item_list_page` | Runs one step of the file list page: sets the list up (step 0), waits for its entries (1), moves the selection and scrolls after row 5 (2), and goes back or on ... |
-
 ### [file_reader_page_f1.c](file_reader_page_f1.c)
 
 **File 1 only.**
@@ -30,7 +24,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `draw_file_text_page` | Draws the open file's text page: the title, the page counter, then the page body with its line breaks and the &lt;c0> and &lt;c1> colour tags, and the arrows for the ... |
 | `draw_file_reader_page` | Draws the file reader page: the frame, then the open file's icon and text, or else up to six names from the text bank at D_0023BFB4 with the selection bars on ... |
 | `Inventory_DrawVirusPercent` | Draws the selected player's virus percentage as sprite digits, unless the player's flag 0x1000 is set or the item message textures are missing |
-| `update_file_reader_page` | Runs one step of the file reader page: sets the list up (step 0), waits for its entries (1), moves the selection and scrolls after row 5 and opens the chosen ... |
+| `update_file_reader_page` | update_file_reader_page: the file list and the file reader, one frame at a time |
 | `draw_special_item_list_page` | Draws the file list page: the frame, then either the chosen entry's name and description or up to six names of the list from the scroll position with the ... |
 
 ### [file_screen_pages_f2.c](file_screen_pages_f2.c)
@@ -232,7 +226,7 @@ Drafts that do not match the game yet: `append_item_icon_sprite`.
 |---|---|
 | `end_item_selection` | Ends the inventory screen's selection mode |
 | `reset_selected_player_if_unlisted` | Keeps the inventory screen's owner on the selected player, unless the current owner is still one of its four listed players |
-| `takes_two_cells` | Whether what is in a cell takes the next one as well |
+| `takes_two_cells` | takes_two_cells: whether an item is a wide one |
 | `ItemMenu_Run` | Runs the item page of the in-game menu, a frame: the cursor over the carried items and over the bag, and the actions of the item chosen |
 
 ### [item_message_files_f1.c](item_message_files_f1.c)
@@ -302,7 +296,7 @@ Drafts that do not match the game yet: `store_position_record`.
 | `copy_file_title_text` | Copies the first string of a message table entry into a buffer (an empty one when there is none) and returns the buffer |
 | `copy_file_description_text` | Copies the second string of a message table entry into a buffer (an empty one when there is none) and returns the buffer |
 | `get_item_name_text` | Returns the readable name of an item in a shared buffer (an empty string when it has none) |
-| `update_file_pages_menu` | Pad control of both file pages, the list (page 1) and the open file (page 2): step 0 sets the list up, step 1 waits for the entry count, step 2 moves the row ... |
+| `update_file_pages_menu` | update_file_pages_menu: the file list and the file reader, one frame at a time |
 | `draw_item_action_buttons` | Draws the item screen's action buttons: a box for each action of the item (a list ended by 0xFF), a highlight on the chosen one and the action's label centred ... |
 | `draw_yes_no_question` | Draws a two-line question with Yes and No, the picked answer (D_00720BE1) in red |
 
@@ -448,8 +442,14 @@ Drafts that do not match the game yet: `append_sprite_blend_state`, `append_spri
 
 | Function | What it does |
 |---|---|
-| `refresh_player_ui_status_bytes` | Sets a player's pose icon, health level and virus level from the actor's status bits |
-| `rebuild_menu_player_list` | Rebuilds the menu's player list: our player first, then the others who are shown, 0xFF for the rest |
+| `refresh_player_ui_status_bytes` | refresh_player_ui_status_bytes: works out what the menu shows beside one player |
+| `rebuild_menu_player_list` | rebuild_menu_player_list: decides which players the menu lists, and in what order |
+
+### [special_item_list_page.c](special_item_list_page.c)
+
+| Function | What it does |
+|---|---|
+| `update_special_item_list_page` | update_special_item_list_page: the special item list, one frame at a time |
 
 ### [virus_meter.c](virus_meter.c)
 

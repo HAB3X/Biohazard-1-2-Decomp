@@ -1,7 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > r_eitem_copy.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_eitem_copy.c).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "rcom/r_eitem.h"
 #include "rcom/r_eitems.h"
@@ -11,7 +11,7 @@
  */
 /* Copies src into dst with R_EITEM_set (a private copy when src or otherFlags has flag 2), then
  * copies the type, which R_EITEM_set clears.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/r_eitem_copy.c R_EITEM_copy
 int R_EITEM_copy(R_EITEM *dst, R_EITEM *src, int otherFlags) {
@@ -31,7 +31,7 @@ int R_EITEM_copy(R_EITEM *dst, R_EITEM *src, int otherFlags) {
 
 /* Walks a 0-terminated list of type codes and returns the first nonzero result of
  * R_EITEMS_find_item.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/r_eitem_copy.c R_EITEMS_check_list
 int R_EITEMS_check_list(void *eitems, int cap, int *typeList) {

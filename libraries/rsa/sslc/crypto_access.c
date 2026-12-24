@@ -3,7 +3,7 @@
 /* RSA's SSL-C as linked into NETHTTP.BIN: small crypto functions (EVP, HMAC, R_ time/thread hooks, method
    tables). Names from the game's symbol lists (MH1's symbols); the layouts below are only what these functions
    read.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 typedef struct {
     int type;                   /* 0x0 */

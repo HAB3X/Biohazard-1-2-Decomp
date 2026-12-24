@@ -18,8 +18,8 @@ s32 func_00197218(void);
 void func_0019B1D0(u32 *);
 
 
-/* Gives the screen shape the owner chose in the console's own settings: 4:3, full or 16:9. It does what Sony's
-   sceScfGetAspect does. On a test console it gives a fixed value.
+/* Gives the screen shape chosen in the console's settings: 4:3, full or 16:9. It does what Sony's sceScfGetAspect
+   does. On a developer's test console a fixed value is given.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libmc/func_001972D8.c func_001972D8

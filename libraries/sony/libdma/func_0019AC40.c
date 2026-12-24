@@ -22,22 +22,26 @@ extern int func_001A4728(void);
 extern int func_001A4778(void);
 
 
-/* Pauses the copy running on a DMA channel. Sony's hardware needs all DMA held for a moment while one channel is
-   stopped, so it holds it, stops the channel, and lets the rest go on. It matches Sony's sceDmaPause. In: `ch`, the
-   channel. Out: the channel's control value from before the pause.
+/* Pauses the copy running on one channel. The hardware needs all copying held for a moment while one channel is
+   stopped. The body is Sony's sceDmaPause. In: `ch`, the channel. Out: the channel's control value from before the
+   pause.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/func_0019AC40.c func_0019AC40
 int func_0019AC40(DmaChan *ch) {
+    /* Step 1. Interruptions off. */
     int oldi = func_001A4728();
     unsigned int enabler = *((volatile int *)0x1000F520);
     unsigned int chcr;
+    /* Step 2. Hold all copying, if it is not held already. */
     if (!(enabler & 0x10000)) {
         *((volatile int *)0x1000F590) = enabler | 0x10000;
     }
     *((volatile int *)0x1000E000);
+    /* Step 3. Stop this channel. */
     chcr = ch->chcr;
     ch->chcr = chcr & (~0x100);
+    /* Step 4. Put the "hold" switch back as it was, and allow interruptions again. */
     *((volatile int *)0x1000F590) = enabler;
     if (oldi) {
         func_001A4778();

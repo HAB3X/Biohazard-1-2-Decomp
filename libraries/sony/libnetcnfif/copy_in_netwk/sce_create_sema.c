@@ -12,9 +12,9 @@ extern int CreateSema(SemaParamD2F8 *);
 extern volatile int D_0048B378;
 
 
-/* Makes the semaphore the configuration calls wait on and returns its id; -1 when it exists already or cannot be
-   made.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+/* Makes the lock that a request to the network settings driver waits on. Out: the lock's number, or -1 when one exists
+   already or it could not be made.
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_0027D2F8.c sce_create_sema
 int sce_create_sema(void) {

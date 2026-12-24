@@ -6,7 +6,7 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #include "capcom/types_4.h"
 
 #define cur_len D_0023C120
@@ -108,7 +108,7 @@ int exist_kouho(u8 *s, int n);
 
 /* True for the characters that cannot begin a clause: the long vowel mark and, as the second byte of their EUC code,
    the small kana, wo and n. Conversion modes 1 and 2 let every character begin one.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00245B50
 int not_bhead(int c) {
@@ -136,7 +136,7 @@ int not_bhead(int c) {
 
 /* Adds every candidate for the chosen clause to its list: the words of each way to read its cur_len characters, by
    priority.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00245FC0
 void all_kouho(void) {
@@ -181,7 +181,7 @@ void all_kouho(void) {
 
 /* Returns a candidate for each dictionary word of clause b's first word, or the typed kana alone when there is none;
    NULL when memory runs out.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002460E0
 KH *get_kouholist(BS *b) {
@@ -232,7 +232,7 @@ none:
 }
 
 /* Replaces the chosen clause's candidates with its typed characters, written the way mode says (trans_roman).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246590
 void khmem_raw(int mode) {
@@ -245,7 +245,7 @@ void khmem_raw(int mode) {
 
 /* Adds the candidates of list to the clause at pos by priority, then the typed kana; texts it already shows are left
    out.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002465F0
 void kh_mergesort(int pos, KL *list) {
@@ -269,7 +269,7 @@ void kh_mergesort(int pos, KL *list) {
 
 /* Starts the record of texts the clause at pos already shows, in wdsbuf: for each candidate from k on, a length byte
    and its text.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246790
 void kh_append_init(int pos, KH *k) {
@@ -287,7 +287,7 @@ void kh_append_init(int pos, KH *k) {
 
 /* Puts candidate k at the end of the list from head to tail, or frees it when the list already shows its text. The
    text joins the record while wdsbuf has room.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246840
 void kh_append(int pos, KH **head, KH **tail, KH *k) {
@@ -314,7 +314,7 @@ void kh_append(int pos, KH **head, KH **tail, KH *k) {
 }
 
 /* True when the record of shown texts has the n bytes at s.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246960
 int exist_kouho(u8 *s, int n) {
@@ -333,7 +333,7 @@ int exist_kouho(u8 *s, int n) {
 }
 
 /* Returns the width candidate k takes in the window: its word and two columns for each typed character after it.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246B20
 int kh_length(KH *k) {

@@ -12,7 +12,8 @@
 #include "sdk/libkernl/eekernel_gp.h"
 #include "sdk/libkernl.h"
 
-/* Looks through the registered services for the one with a given number. Out: the service, or 0.
+/* Finds a service the main processor offers, by its number. In: `sid`, the number; `state`, the link's record. Out:
+   the service, or 0 when there is none.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c _search_svdata
@@ -20,6 +21,7 @@ sceSifServeData *_search_svdata(unsigned int sid, sceSifRpcState *state)  {
     sceSifQueueData *queue;
     sceSifServeData *serve;
 
+    /* Look along every waiting line, and along every service on each line, for the matching number. */
     for (queue = state->active_queue; queue != 0; queue = queue->next) {
         for (serve = queue->link; serve != 0; serve = serve->link) {
             if (serve->command == sid) {

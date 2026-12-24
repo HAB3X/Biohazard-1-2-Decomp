@@ -10,9 +10,9 @@
 #include "sdk/libvu0.h"
 #include "sdk/eeregs_3.h"
 
-/* Works out the sine and cosine of an angle on the VU0 maths co-processor, using a short polynomial that is close
-   enough for drawing. Only the library's own rotation functions call it; the answers are left in VU0's registers for
-   them, which is why it is written in assembly.
+/* Works out the sine and cosine of an angle on the maths co-processor, with a short polynomial that is accurate enough
+   for drawing. Only the library's own rotation functions call it; the answers stay in the co-processor's registers for
+   them, which is why it is all assembly. In: `t`, the angle in radians.
    Games: Both games.
    Versions: Japanese. */
 // src: KH1ETHTECK src/lib/libvu0.c _sceVu0ecossin

@@ -10,11 +10,13 @@ typedef struct { char pad[6]; short x6; } GsInfo2EB8;
 
 extern GsInfo2EB8 *sceGsGetGParam(void);
 
-/* Writes a prepared set of display settings to the graphics chip's registers, so the TV shows that picture.
+/* Writes a prepared set of display settings to the graphics chip, so the TV shows that picture. The game does this at
+   every screen swap. In: `db`, the settings.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_102EB8.c sceGsPutDispEnv
 void sceGsPutDispEnv(unsigned long *db)  {
+    /* On version 1 of the graphics chip the settings go to the first display circuit; on later versions, to the second. */
     if (sceGsGetGParam()->x6 == 1) {
         *(volatile unsigned long *)0x12000000 = db[0];
         *(volatile unsigned long *)0x12000070 = db[2];
@@ -36,18 +38,20 @@ extern unsigned long long *sceGsGetGParam(void);
 #endif /* merge_units */
 #define sceGsGetGParam() ((unsigned long long *)sceGsGetGParam()) /* merge_units */
 
-/* Works out where the depth buffer can start in the graphics chip's memory: just after the screen buffers for a
-   picture of the given format and size. Out: the address, in the chip's units.
+/* Works out where the depth buffer can start in the graphics chip's memory: just after the screen pictures. In:
+   `mode`, the colour format; `width`, `height`, the picture's size. Out: the start, in the chip's 2,048-dot blocks.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_102EB8.c sceGszbufaddr
 int sceGszbufaddr(short mode, short width, short height)  {
     unsigned long long *p=sceGsGetGParam();
+    /* Count the blocks one picture takes: 64 dots across; down, 64 for 16-bit formats and 32 for the rest. */
     int x=(width+63)/64;
     int y;
     short count;
     if(mode&2)y=(height+63)/64;
     else y=(height+31)/32;
+    /* An interlaced field-mode screen keeps one picture; any other keeps two. */
     if((*p&0x0000FFFF0000FFFFULL)==1) count=x*y;
     else count=x*y*2;
     return count;

@@ -62,7 +62,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `AreaFade_Start` | Starts area fade `id` (1-based, an index into gFadeAreas): the colour's alpha goes from the area's `from` to its `to` over its `frames`, in the colour ... |
 | `Fade_ResetAll` | Resets both fades: the area fade goes idle with no target, then clear_fullscreen_fade empties the full-screen fade (gFullscreenFade) |
 | `Letterbox_Update` | Task: each frame moves the black letterbox bars' alpha up (mode 1) or down (mode 2) over their set duration |
-| `Letterbox_SetBars` | Bars of these heights at the top and bottom of the 640x448 screen |
+| `Letterbox_SetBars` | Letterbox_SetBars: sets the size of the two black bars a cutscene puts across the top and the bottom of the picture |
 | `Letterbox_Start` | Starts the bars: they fade in over `frames` (out == 0) or fade out (out != 0) |
 | `LevelFade_Update` | Task: each frame moves the level fade's level by its step, toward 1.0 (mode 1) or 0.0 (mode 2) |
 | `LevelFade_ToColour` | Fades the picture out to the colour: the level rises from 0 to 1 over `frames` (halved at double rate), so the cover grows |
@@ -149,7 +149,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `clear_shadow_queue` | Clears the count of drop shadows queued this frame |
 | `Mtx_RotAngles` | Rotates m by three 16-bit angles (x, then y, then z) |
 | `Mtx_SetAngles` | A rotation matrix from three 16-bit angles |
-| `Mtx_RotAnglesZYX` | Rotates m by three 16-bit angles (flmatRotZYX33's order) |
+| `Mtx_RotAnglesZYX` | Mtx_RotAnglesZYX: turns something in 3D. `m` is a matrix: the block of 16 numbers the game keeps for where a thing is and which way it faces |
 | `Vec3_ZeroTinyParts` | out = v with its tiny components set to 0 |
 | `Camera_MoveAndAim` | Moves the camera by move turned by its angles (angX, angY), and puts what it looks at aimDist ahead of it |
 | `build_view_matrix` | The view matrix from the camera |

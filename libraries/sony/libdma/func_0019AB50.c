@@ -15,13 +15,16 @@ extern u32 func_0019A5A0(u32);
 M2C_UNK func_0019A4A8(void *);
 
 
-/* extern
+/* Starts a fast memory copy on a channel in "interleave" form, where the data is copied in stripes with gaps between.
+   In: `arg0`, the channel; `arg1`, the block; `arg2`, its size in 16-byte units.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/func_0019AB50.c func_0019AB50
 void func_0019AB50(void *arg0, u32 arg1, s32 arg2) {
     u32 temp_s1;
 
+    /* Turn the address into the hardware's form, wait for the channel to be free, then set the address and size and
+       start. */
     temp_s1 = func_0019A5A0(arg1);
     func_0019A4A8(arg0);
     if (M2C_FIELD(arg0, u32 *, 0x10) != 0xFFFFFFFF) {

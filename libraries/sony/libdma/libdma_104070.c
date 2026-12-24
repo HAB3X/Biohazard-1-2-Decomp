@@ -12,13 +12,14 @@ extern void WaitDma(DmaChan *);
 
 extern unsigned int CheckAddress(void *);
 
-/* Starts a DMA copy that follows a list of tagged blocks ("chain mode"): each block's tag says how much to send and
-   where the next block is. This is how each frame's drawing commands reach the graphics chip. In: `d`, the channel;
-   `tag`, the first tag. It waits for the channel's last copy to end first.
+/* Starts a fast memory copy to a chip in "chain" form: the data carries tags, each saying how much to send and where
+   the next piece is. This is how every frame's drawing commands reach the graphics chip.
+   In: `d`, the channel; `tag`, the first tag.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_104070.c sceDmaSend
 void sceDmaSend(DmaChan *d, void *tag)  {
+    /* Turn the address into the hardware's form, wait for the channel to be free, then set the address and start. */
     unsigned int a = CheckAddress(tag);
     int c;
     WaitDma(d);
@@ -30,11 +31,14 @@ void sceDmaSend(DmaChan *d, void *tag)  {
 
 /* merge_units: end func_00104070 */
 
-/* merge_units: begin func_001040D8
+/* Starts a fast memory copy of one plain block to a chip. In: `d`, the channel; `addr`, the block; `qwc`, its size in
+   16-byte units.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_104070.c sceDmaSendN
 void sceDmaSendN(DmaChan *d, void *addr, int qwc)  {
+    /* Turn the address into the hardware's form, wait for the channel to be free, then set the address and size and
+       start. */
     unsigned int a = CheckAddress(addr);
     int c;
     WaitDma(d);
@@ -46,11 +50,14 @@ void sceDmaSendN(DmaChan *d, void *addr, int qwc)  {
 
 /* merge_units: end func_001040D8 */
 
-/* merge_units: begin func_00104150
+/* Starts a fast memory copy to a chip in "interleave" form, where the data is sent in stripes with gaps between. In:
+   `d`, the channel; `addr`, the block; `qwc`, its size in 16-byte units.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_104070.c sceDmaSendI
 void sceDmaSendI(DmaChan *d, void *addr, int qwc)  {
+    /* Turn the address into the hardware's form, wait for the channel to be free, then set the address and size and
+       start. */
     unsigned int a = CheckAddress(addr);
     int c;
     WaitDma(d);

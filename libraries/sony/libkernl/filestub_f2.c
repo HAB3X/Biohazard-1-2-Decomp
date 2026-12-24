@@ -77,7 +77,8 @@ int _sceFsWaitS(int cmd);
 void _sceFsSigSema(void);
 int _sceCallCode(const char *name, int cmd);
 
-/* Nonzero when fileio's version differs from libkernl's and neither is the wildcard.
+/* Checks that the file service on the second processor is the version this library was built for. Out: 0 when they
+   match or either side accepts any version; non-zero when they differ.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c _fs_version
@@ -91,8 +92,10 @@ int _fs_version(void) {
     return result;
 }
 
-/* Opens a file. Sends the request, waits for its answer on a semaphore of its own, and returns the number of the
-   file or a negative error.
+/* Opens a file or device by name, for example a file on the disc ("cdrom0:...") or on the developer's PC
+   ("host0:...").
+   In: `name`; `flag`, how to open it (read, write, create, no-wait); after it, an optional mode for a new file.
+   Out: a file number from 0 to 31 for the other file functions, or a negative error number.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceOpen
@@ -106,6 +109,7 @@ int sceOpen(const char *name, int flag, ...) {
     int index;
     int mode;
     int i;
+    /* Step 1. Take the library's lock, start the library on first use, and check the file service's version. */
     _sceFsWaitS(FS_OPEN);
     if (_fs_init == 0) {
         sceFsInit();
@@ -114,11 +118,13 @@ int sceOpen(const char *name, int flag, ...) {
         _sceFsSigSema();
         return SCE_EVERSION;
     }
+    /* Step 2. Take a free open-file record. None free: give up. */
     io = new_iob();
     if (io == 0) {
         _sceFsSigSema();
         return SCE_ENODEV;
     }
+    /* Step 3. Build the request: the name (cut to the room there is), how to open it, and which record it is for. */
     mode = FIRST_VARARG(flag, int);
     for (i = 0; i < FS_PATH_MAX; i++) {
         if ((req->name[i] = name[i]) == 0) {
@@ -132,6 +138,7 @@ int sceOpen(const char *name, int flag, ...) {
     req->mode = mode;
     index = io - _iob;
     req->iob = index;
+    /* Step 4. Make a lock for the answer and note where the answer should go. */
     param.maxCount = 1;
     param.initCount = 0;
     param.option = 0;
@@ -139,25 +146,31 @@ int sceOpen(const char *name, int flag, ...) {
     req->result = &result;
     req->sema = sema;
     req->resultSize = 4;
+    /* Step 5. Send the request. If sending fails, give up. */
     if (sceSifCallRpc(&_cd, FS_OPEN, 0, &_send_data, sizeof(FsOpenCallRequest), _rcv_data_rpc, 4, 0, 0) < 0) {
         DeleteSema(sema);
         _sceFsSigSema();
         return SCE_EAGAIN;
     }
+    /* Step 6. The second processor says at once whether it took the request. If not, give up. */
     sent = UNCACHED_WORD(_rcv_data_rpc);
     _sceFsSigSema();
     if (sent == 0) {
         DeleteSema(sema);
         return SCE_EAGAIN;
     }
+    /* Step 7. Sleep until the answer arrives. */
     WaitSema(sema);
     DeleteSema(sema);
+    /* Step 8. The open failed: free the record and pass the error on. */
     if (result < 0) {
         WaitSema(_fs_iob_semid);
         io->mode = 0;
         SignalSema(_fs_iob_semid);
         return result;
     }
+    /* Step 9. It worked: store the other side's file number and the open mode in the record, and return the record's
+       number. */
     sent = index;
     WaitSema(_fs_iob_semid);
     io->fd = result;
@@ -166,7 +179,7 @@ int sceOpen(const char *name, int flag, ...) {
     return sent;
 }
 
-/* Removes a folder.
+/* Removes an empty folder. In: `name`. Out: 0, or a negative error number.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceRmdir
@@ -174,7 +187,7 @@ int sceRmdir(const char *name) {
     return _sceCallCode(name, FS_RMDIR);
 }
 
-/* Removes a device driver.
+/* Removes a device driver from the file system. In: `name`. Out: 0, or a negative error number.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceDelDrv
@@ -182,7 +195,7 @@ int sceDelDrv(const char *name) {
     return _sceCallCode(name, FS_DELDRV);
 }
 
-/* Changes the current folder.
+/* Changes the folder that names without a full path are looked up in. In: `name`. Out: 0, or a negative error number.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceChdir
@@ -190,7 +203,7 @@ int sceChdir(const char *name) {
     return _sceCallCode(name, FS_CHDIR);
 }
 
-/* Takes a file system off its device name.
+/* Detaches a storage device attached with sceMount. In: `device`, its name. Out: 0, or a negative error number.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceUmount

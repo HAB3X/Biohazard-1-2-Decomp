@@ -18,8 +18,8 @@ extern signed char D_004914A8;
 
 extern char D_002323A8[];
 
-/* Gives the console's ROM version text (it says which model and region the console is). The text is read from the
-   console's ROM the first time and kept.
+/* Gives the console's version text, which says which model and region the console is. It is read from the console's
+   built-in memory the first time and kept. Out: the text.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_326080.c GetRomName
@@ -54,8 +54,8 @@ extern int IsT10K(void);
 
 extern unsigned char D_002176D4;
 
-/* Gives the language the owner chose in the console's own settings (Japanese, English, French and so on). The game
-   can use it to pick its language. On a developer's test console it gives a fixed value.
+/* Gives the language chosen in the console's own settings. A game can use it to pick its language. Out: the language's
+   number. On a developer's test console a fixed value is given.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_326080.c sceScfGetLanguage
@@ -66,6 +66,7 @@ int sceScfGetLanguage(void)  {
     if (IsT10K()) {
         r = D_002176D4;
     } else {
+        /* Older consoles keep one bit (Japanese or English); newer ones keep a five-bit language number. */
         GetOsdConfigParam(&c);
         if (((c >> 13) & 7) == 0) r = (c >> 4) & 1;
         else r = (c >> 16) & 0x1F;

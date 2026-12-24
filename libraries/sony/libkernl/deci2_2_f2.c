@@ -5,7 +5,7 @@
    Games: File 2 only. Versions: Japanese. */
 #include "sdk/libkernl/libkernl_internal_2.h"
 
-/* Locks a debug link socket (the Ex form).
+/* Takes a channel of the developer's debugging cable for one user at a time. In: `s`, the channel.
    Games: File 2 only.
    Versions: Japanese. */
 // src: ICO sce/libkernl/deci2.c sceDeci2ExLock
@@ -15,7 +15,7 @@ void sceDeci2ExLock(int s) {
     Deci2Call(-8, args);
 }
 
-/* Unlocks a debug link socket (the Ex form).
+/* Lets go of a channel taken with sceDeci2ExLock. In: `s`, the channel.
    Games: File 2 only.
    Versions: Japanese. */
 // src: ICO sce/libkernl/deci2.c sceDeci2ExUnLock

@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BDD748.c */
 /* netdnas: finds a store object by subject name, through a stack certificate that holds only the name. Adapted from
    SSLeay 0.9.0b, crypto/x509/x509_lu.c (X509_OBJECT_retrive_by_subject). licence: ssleay (see THIRD_PARTY.md)
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -66,7 +66,7 @@ extern char *func_006E6368(LHASH *table, char *key); /* lh_retrieve */
 
 /* likely: X509_OBJECT_retrieve_by_subject (high; same instructions as nethttp's X509_OBJECT_retrieve_by_subject;
    name held: already a symbol of the game)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BDD748.c func_00BDD748
 X509_OBJECT *func_0070CE58(LHASH *table, int type, X509_NAME *name) {

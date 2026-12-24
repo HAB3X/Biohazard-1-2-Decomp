@@ -41,9 +41,8 @@ typedef struct {
 /* Queues an item icon's texture upload, then draws it as one textured sprite; shift scales the sprite width. */
 u32 *append_item_icon_sprite(ItemIcon *icon, u32 *p, u32 src, s32 shift);
 
-extern u8 gMenu[];
 
-s32 move_bounded_byte_cursor(UiScreen *s, u8 *cur, s32 limit);
+s32 move_bounded_byte_cursor(Menu *menu, u8 *cur, s32 limit);
 
 /* One slot of a player's item list. A slot with bit 7 of `present` set is two columns wide. */
 typedef struct {
@@ -235,7 +234,7 @@ s32 close_menu_if_not_usable(void) {
 /* Draws the player status screen: rebuilds its list and draws the page the screen is on.
    Both games. */
 void update_item_page(void) {
-    u8 *page = gMenu;
+    u8 *page = &gMenu.step;
     s32 i;
 
     if (close_menu_if_not_usable() != 1) {
@@ -259,8 +258,8 @@ void update_item_page(void) {
 /* Moves a menu cursor by the pressed direction (steps of 2 vertically, 1 horizontally) within a limit; returns 1
    if it moved.
    Both games. */
-s32 move_bounded_byte_cursor(UiScreen *s, u8 *cur, s32 limit) {
-    u16 bits = s->repeat;
+s32 move_bounded_byte_cursor(Menu *menu, u8 *cur, s32 limit) {
+    u16 bits = menu->repeat;
     s32 v;
 
     if ((bits & 1) && (v = *cur - 2) >= 0) {
@@ -280,7 +279,7 @@ s32 move_bounded_byte_cursor(UiScreen *s, u8 *cur, s32 limit) {
 /* Moves the cursor over the selected player's two-column item grid with the direction buttons, stepping over both
    halves of a wide slot, and plays the cursor sound when it moves.
    Both games. */
-void move_item_cursor(UiScreen *input, s32 count, u8 *cursor) {
+void move_item_cursor(Menu *menu, s32 count, u8 *cursor) {
     s32 wide;
     s32 pos;
     s32 i;
@@ -302,7 +301,7 @@ void move_item_cursor(UiScreen *input, s32 count, u8 *cursor) {
             column += 1;
         }
     }
-    switch (input->repeat & 0xF) {
+    switch (menu->repeat & 0xF) {
     case 1:
         if (pos > 1) {
             wide = PLAYER_ITEMS(ui, *sel)->slot[pos].present & WIDE_SLOT;

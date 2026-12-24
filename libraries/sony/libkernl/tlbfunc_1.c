@@ -10,7 +10,8 @@
 
 typedef unsigned int u_int;
 
-/* Reads one entry of the processor's memory map. One system call.
+/* Reads one entry of the processor's memory map (the table of which addresses lead to real memory). One built-in
+   request (number 87), written in assembly.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/tlbfunc.c GetTLBEntry

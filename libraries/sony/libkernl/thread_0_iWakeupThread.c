@@ -40,7 +40,8 @@ extern int topSema;
 
 extern ThreadRequestQueue topArg;
 
-/* Gives the number of the thread that was running when the interrupt came.
+/* Asks the console which job was running when the signal broke in. One request to the console's built-in program,
+   written in assembly. Out: the job's number.
    Games: Both games.
    Versions: Japanese. */
 static inline int iGetThreadId(void)  {
@@ -49,20 +50,25 @@ static inline int iGetThreadId(void)  {
     return thread;
 }
 
-/* From inside an interrupt handler, wakes a sleeping thread. Waking the thread that was interrupted is queued for
-   the helper thread.
+/* Called from a signal handler to wake a sleeping job. Any other job is woken on the spot. For the job that was broken
+   into, a note is left for the helper job (see InitThread).
+   In: `thread`, the job's number. Out: the job's number, or -1 when the number is bad or there is no helper job.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/thread.c iWakeupThread
 int iWakeupThread(int thread)  {
+    /* Which job did the signal break into? */
     int self = iGetThreadId();
     int i;
+    /* Step 1. A different job: wake it now. */
     if (self != thread) return _iWakeupThread__as_iWakeupThread(thread);
+    /* Step 2. The same job: check, then leave a note for the helper job. */
     if ((unsigned int)self >= 256 || topId == 0) return -1;
     i = topArg.writeIndex & (TOP_THREAD_REQUESTS - 1);
     topArg.writeIndex = i + 1;
     topArg.entries[i].command = THREAD_REQUEST_WAKEUP;
     topArg.entries[i].arg = self;
+    /* Step 3. Wake the helper job. */
     iSignalSema(topSema);
     return self;
 }

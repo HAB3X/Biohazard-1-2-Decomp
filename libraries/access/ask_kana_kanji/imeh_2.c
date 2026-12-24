@@ -6,7 +6,7 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #include "capcom/types_4.h"
 
 #define dic_fd D_0023B798
@@ -72,7 +72,7 @@ int update_entid_rtime();
 
 /* Looks the reading key up in the dictionary's pages and its temporary pages. Puts the classes of the words found in r
    and a handle to the entry in r->id; 1 when found, 0 when not, -3 when no dictionary is open.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00240A60
 int dic_getsyn(u8 *key, int len, SYNR *r) {
@@ -115,7 +115,7 @@ int dic_getsyn(u8 *key, int len, SYNR *r) {
 
 /* Copies to out the most recently learned word of class (a, b) of entry id; 1 when there is one, 0 when not, -3 when
    no dictionary is open.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00240D50
 int dic_get1wd(s64 id, int a, int b, u8 *out) {
@@ -146,7 +146,7 @@ int dic_get1wd(s64 id, int a, int b, u8 *out) {
 }
 
 /* Copies every word of class (a, b) of entry id to buf and their number to out; returns as dic_get1wd does.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00240FE0
 int dic_getallwd(s64 id, int a, int b, u8 *buf, int *out) {
@@ -181,7 +181,7 @@ int dic_getallwd(s64 id, int a, int b, u8 *buf, int *out) {
    above their highest, and all start again when that reaches 0xFF. Bit 0x8000 of code selects the temporary pages. With
    id -1 the word is a number, and codes 0 to 3 are the style to write numbers in. Returns 3 when done or when learning
    is off.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00241390
 int dic_learn(u64 id, int code, u64 *list, int n) {
@@ -250,7 +250,7 @@ int dic_learn(u64 id, int code, u64 *list, int n) {
 }
 
 /* Sets the learning counter of every word of entry p back to 0.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void clear_rtime(u8 *p) {
     u8 *end = p + ELEN(p);

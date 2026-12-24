@@ -14,12 +14,12 @@ void EIntr(void);
 void func_00105370(int);
 
 
-/* Deletes the lock that keeps requests to the driver one at a time, with interrupts held off while the library
-   forgets it. Out: 0.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+/* Deletes the lock that keeps requests to the network settings driver one at a time. Out: 0.
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/sdk/netcnfif/func_002DAFD0.c func_002DAFD0
 int func_002DAFD0(void) {
+    /* With interruptions off, take the lock's number and mark it gone; then delete it. */
     int intr = DIntr();
     int sema = D_003B3200;
 

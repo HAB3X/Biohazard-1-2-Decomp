@@ -16,7 +16,8 @@ extern Slot D_004FBB88[];
 extern void SyncDCache(Item* a, Item* b);
 
 
-/* Processes the slot's item block and returns whichever of its first two items has higher priority.
+/* Picks the newer of a connection's two stored readings. The second processor writes readings into two halves of the
+   memory in turn, each with a running count. In: `idx`, the connection. Out: the newer reading.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B890.c scePad2GetSide
@@ -25,6 +26,7 @@ Item* scePad2GetSide(int idx) {
     Item* base = D_004FBB88[idx].items;
     pair[1] = (Item*)((char*)base + 0x80);
     pair[0] = base;
+    /* Refresh the processor's fast copy of that memory first, then compare the two counts. */
     SyncDCache(base, (Item*)((char*)base + 0xFF));
     return pair[pair[0]->priority < pair[1]->priority];
 }
@@ -36,12 +38,17 @@ Item* scePad2GetSide(int idx) {
 /* Processes the slot's item block and returns whichever of its first two items has higher priority.
    Games: Both games.
    Versions: Japanese. */
+/* Picks the newer of a connection's two stored readings, as scePad2GetSide does. In: `idx`, the connection. Out: the
+   newer reading.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B890.c scePad2GetSide2
 Item* scePad2GetSide2(int idx) {
     Item* pair[2];
     Item* base = D_004FBB88[idx].items;
     pair[1] = (Item*)((char*)base + 0x80);
     pair[0] = base;
+    /* Refresh the processor's fast copy of that memory first, then compare the two counts. */
     SyncDCache(base, (Item*)((char*)base + 0x100));
     return pair[pair[0]->priority < pair[1]->priority];
 }

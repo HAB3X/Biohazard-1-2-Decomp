@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpauth.c).
    Reading authentication replies: the challenges of WWW-Authenticate and Proxy-Authenticate, and the check of the
    server's Authentication-Info.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
 #define digest_ha1 digest_skey
@@ -44,7 +44,7 @@ extern char D_0071A890[];
 /* Reads the login requests in a server's reply (the WWW-Authenticate and Proxy-Authenticate headers) into a list,
    one entry per request, with its kind (basic or digest), realm, nonce and options. Out: the list, or 0 when there
    are none or on error.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c sceHTTPParseAuth
 struct sceHTTPAuthList *sceHTTPParseAuth(struct sceHTTPResponse *resp) {
@@ -123,7 +123,7 @@ extern char D_0071A958[];       /* "Proxy-Authenticate-Info" */
 int parsei(char *p, char **nextnonce_out, char **rspauth_out, char **cnonce_out, int *nc_out, int *qop_out);
 
 /* The first Authentication-Info or Proxy-Authenticate-Info header of resp as a structure, or 0.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpauth.c sceHTTPParseAuthInfo
 struct sceHTTPAuthInfo *sceHTTPParseAuthInfo(struct sceHTTPResponse *resp) {
@@ -176,7 +176,7 @@ fail:
 
 /* @bug: a reply is rejected only when both the nonce count and the client nonce differ; either difference alone
    passes.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int sceHTTPVerifyAuthInfo(struct sceHTTPClient *conn, struct sceHTTPAuthInfo *info, struct sceHTTPDigest *au,
                           int flags) {

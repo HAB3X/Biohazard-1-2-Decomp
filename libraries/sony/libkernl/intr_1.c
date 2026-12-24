@@ -11,14 +11,15 @@ extern void DIntr(void);
 
 extern void EIntr(void);
 
-/* Switches off one source of interrupts (for example the vertical blank), with all interrupts held off while it
-   changes. In: `ch`, the source. Out: the kernel's result.
+/* Switches off one kind of interruption, for example the one the TV picture's timing sends. In: `ch`, the kind. Out:
+   the console's answer.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/intr.c DisableIntc
 int DisableIntc(int ch)  {
 	int eie, ret;
 
+	/* Hold off all interruptions while the switch is changed, if they were on, and allow them again afterwards. */
 	asm volatile ("mfc0 %0, $12" : "=r" (eie));
 	eie &= 0x10000;
 	if (eie)

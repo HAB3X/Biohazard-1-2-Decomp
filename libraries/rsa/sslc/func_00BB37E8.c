@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    ERR_get_state: the calling thread's error ring, created on first use; a shared static ring when memory runs out.
    Derived from SSLeay / OpenSSL (notice below).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* Adapted from SSLeay 0.9.0b, crypto/err/err.c (ERR_get_state).
  * licence: ssleay (see THIRD_PARTY.md) */

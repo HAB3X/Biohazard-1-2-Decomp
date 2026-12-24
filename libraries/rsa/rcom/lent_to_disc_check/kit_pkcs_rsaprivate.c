@@ -1,7 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > kit_pkcs_rsaprivate.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (kit_pkcs_rsaprivate.c).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/kit_pkcs_rsaprivate.c
 /*
@@ -53,7 +53,7 @@ int KIT_PKCS_RSAPrivateAddInfo(void *ctx, KitRsaPrivateKey *header)
  * object. Two parallel arrays of item pointers (source and destination), 3 * primeCount + 2 long
  * (n, e, d, the primes, their exponents and the primeCount - 1 CRT coefficients), go to
  * AllocAndCopyIntegerItems one item at a time; they are freed on every path.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int KIT_PKCS_RSAMultiPrimeAddInfo(void *ctx, KitMpKey *header)
 {
@@ -124,7 +124,7 @@ int KIT_PKCS_RSAMultiPrimeAddInfo(void *ctx, KitMpKey *header)
 }
 
 /* Copies a two-prime multi-prime key back into a KitRsaPrivateKey.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int KIT_PKCS_RSAPrivateMakeInfo(KitRsaPrivateKey **out, void *key)
 {

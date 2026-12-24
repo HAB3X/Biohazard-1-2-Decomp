@@ -1,7 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > dnas > dnasmsg_parse.c */
 /* Source: decompiled for this project from the game's code; no donor.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 /* netdnas: three routines of the DNAS library's messages. The first two read messages, the third builds a message part.
    -0x6A is the library's "bad message" result. */
 
@@ -40,7 +40,7 @@ extern s32 func_0072AEC0(u8 *p);
 extern s32 func_0072B0C0(void);
 
 /* Checks a message's header; returns its size, 0x28, and through outLen the length of the body it announces.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006C6D80(s32 kind, s32 b, u32 *outLen, u8 *msg, s32 *flag) {
     s32 r;
@@ -65,7 +65,7 @@ s32 func_006C6D80(s32 kind, s32 b, u32 *outLen, u8 *msg, s32 *flag) {
 }
 
 /* Measures a message's parts; returns their length, or -0x6A when it is not len.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006C6E50(u8 *buf, s32 len) {
     s32 r;
@@ -87,7 +87,7 @@ s32 func_006C6E50(u8 *buf, s32 len) {
 
 /* Builds a message part: two small parts, a 0x100-byte block that func_0072A430 makes in the library's data, and two
    more parts when func_0072B0C0 says so. Returns its length, or an error.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006C53E8(u8 *buf) {
     u8 *p;

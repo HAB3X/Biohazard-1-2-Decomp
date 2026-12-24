@@ -1,7 +1,7 @@
 // cc: ee-gcc2.9-991111 -Os -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BA5690.c */
 /* netdnas: releases a Montgomery context's numbers, and the context when it was allocated.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "http/montgomery_state.h"
 
@@ -10,7 +10,7 @@ extern void func_006F0A40(void *memory);   /* R_free */
 
 /* likely: BN_MONT_CTX_free (high; same instructions as nethttp's BN_MONT_CTX_free; name held: already a symbol of
    the game)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BA5690.c func_00BA5690
 void func_006D6028(BN_MONT_CTX *ctx) {

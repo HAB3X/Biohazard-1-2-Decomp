@@ -1,7 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > dnas > dnas2.c */
 /* Source: decompiled for this project from the game's code; no donor.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 /* netdnas: the DNAS library's state machine, its threads and its first entry point (File 2: netdnas too). */
 
 #include "dnas2.h"
@@ -37,7 +37,7 @@ s32 func_006C0798(void);
 
 /* The sub code of status 5 and 8: the failed step over three bytes of the context. */
 /* match: the three byte locals and the operand order give the original registers
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 static inline u32 DnasErrSub(s32 step) {
     u8 a = _sce_dnas2_symbol110.unk10684;
@@ -48,7 +48,7 @@ static inline u32 DnasErrSub(s32 step) {
 }
 
 /* Runs the routine at 0x10720, clears 0x20 bytes at 0x10544 and moves the state machine to step 0.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void func_006C0080(s32 arg0, s32 arg1) {
     u8 *p;
@@ -66,7 +66,7 @@ void func_006C0080(s32 arg0, s32 arg1) {
 
 /* Ends an aborted request: back to step 0 with status 2, unk106C4 taken back if it was signalled, the abort flag
    cleared.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void func_006C0130(void) {
     func_006C0080(0, 1);
@@ -77,7 +77,7 @@ void func_006C0130(void) {
 }
 
 /* Moves the request thread to `state` if the current state allows it, and fills the status; -1 if it does not.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 _sce_dnas2_symbol15(s32 state, s32 error, s32 data) {
     /* match: by the splitter's name for _sce_dnas2_symbol110.unk10700; build.py puts this function's jump table at the
@@ -208,21 +208,21 @@ end:
 }
 
 /* Whether the request thread waits for a request.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 _sce_dnas2_symbol20(void) {
     return _sce_dnas2_symbol110.unk106E4 > 0;
 }
 
 /* Whether the request thread waits in the middle of a request.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 _sce_dnas2_symbol19(void) {
     return _sce_dnas2_symbol110.unk106E8 > 0;
 }
 
 /* Wakes the request thread for a new request.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 _sce_dnas2_symbol22(void) {
     SignalSema(_sce_dnas2_symbol110.unk106C0);
@@ -230,7 +230,7 @@ s32 _sce_dnas2_symbol22(void) {
 }
 
 /* Wakes the request thread in the middle of a request.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 _sce_dnas2_symbol12(void) {
     SignalSema(_sce_dnas2_symbol110.unk106C4);
@@ -239,7 +239,7 @@ s32 _sce_dnas2_symbol12(void) {
 
 /* Whether bits 11-13 of the record func_006C34A0 fills equal arg0; its first two bytes are then overwritten with
    random ones.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006C05A8(s32 arg0) {
     u8 buf[0x10];
@@ -258,7 +258,7 @@ s32 func_006C05A8(s32 arg0) {
 }
 
 /* The same for bits 8-10.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006C0698(s32 arg0) {
     u8 buf[0x10];
@@ -277,21 +277,21 @@ s32 func_006C0698(s32 arg0) {
 }
 
 /* Whether a shut down is asked.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006C0788(void) {
     return _sce_dnas2_symbol110.unk106F0 > 0;
 }
 
 /* Whether an abort is asked.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006C0798(void) {
     return _sce_dnas2_symbol110.unk106F4 > 0;
 }
 
 /* Waits for unk106D8, flags unk106F8 and aborts the running request, for ever.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006C07A8(void) {
     if (sceNetGlueThreadInit(GetThreadId()) < 0) {
@@ -307,7 +307,7 @@ s32 func_006C07A8(void) {
 }
 
 /* The request thread: runs the step named by unk106B4 until a shut down is asked.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006C0840(void) {
     s32 ret;
@@ -598,7 +598,7 @@ shutdown:
 }
 
 /* Creates a thread and starts it with `arg`; returns its id, or the failing call's result.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_006C1060(void *entry, void *stack, s32 stackSize, s32 priority, void *arg) {
     DnasThreadParam param;
@@ -623,14 +623,14 @@ s32 func_006C1060(void *entry, void *stack, s32 stackSize, s32 priority, void *a
 }
 
 /* Reboots the IOP with the image img, through func_00732FA8.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void func_006C10E8(const char *img) {
     func_00732FA8(img);
 }
 
 /* Initialises the library; the 1 and 0 it adds to func_006C1100's arguments stand for no hard disk.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 sceDNAS2InitNoHDD(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4) {
     return func_006C1100(arg0, arg1, arg2, arg3, 1, 0, arg4);

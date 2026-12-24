@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > rcom_extra_nsa.c */
 /* netdnas: big number helpers of the RSA RCOM library's modular exponentiation: the exponent's window table, the trial
    quotient of a division and the shift right (the bodies are the library's own).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #define CMP_BitLengthOfCMPInt func_0071CD90
 #define CMP_ComputeWindowTable func_0071E0D0
@@ -40,7 +40,7 @@
 /* Scans the exponent from the top with CMP_GetBitsAtIndex and stores (bits used, window value) for
  * each window in a new array; *maxWindow gets the largest window value. 0x104 when *table is not 0,
  * 0x100 when the allocation fails.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int CMP_ComputeWindowTable(CMPInt *e, int *wbits, unsigned int **table,
                            int *tableLen, int *maxWindow)
@@ -97,7 +97,7 @@ int CMP_ComputeWindowTable(CMPInt *e, int *wbits, unsigned int **table,
  * the leading word of the modulus (on scratch copies of their top words) and returns q and
  * prod = q * modulus; both are 0 when the remainder is not longer than the modulus. The returns of
  * CMP_ShiftRightByCMPWords and of the last CMP_Multiply are not checked.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int CMP_EstimateMSWQuotient(CMPInt *rem, CMPInt *modulus, CMPInt *q, CMPInt *prod)
 {

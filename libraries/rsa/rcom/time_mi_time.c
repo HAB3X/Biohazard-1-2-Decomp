@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > time_mi_time.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (time_mi_time.c).
    time_mi_time: the current time from the console's clock, in whole seconds.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include <sys/time.h>
 #include "nethttp/rcom-1.1.0/time_mi.h"
@@ -12,7 +12,7 @@ long sceGetTime(void);
 /* Fills the scratch with the current time (gettimeofday): R_ERROR_BAD_VALUE when it fails, R_ERROR_NULL_ARG when the
  * scratch is 0. */
 /* match: the PS2 clock gives whole seconds
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/time_mi_time.c time_mi_time
 int time_mi_time(void *scratch) {

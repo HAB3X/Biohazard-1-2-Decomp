@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpdate_parse.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpdate.c).
    HTTP dates: parsing the RFC 1123, RFC 850 and asctime forms into seconds, and formatting a time as RFC 1123.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
 #define g_days_in_month ndays
@@ -45,7 +45,7 @@ const char D_0071A700[] = " GMT";
 /* Turns a date written the way web headers write it ("Sun, 06 Nov 1994 08:49:37 GMT") into a count of seconds. The
    library needs this to tell when a cookie or a cached page runs out. Out: 0 with the time in `out`, or -1 when the
    text is not a valid date.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpdate.c http_parse_date_fmt2
 long long rfc_date2time(const char *str, int len, long long *out) {
@@ -155,7 +155,7 @@ gotleap:
 
 /* Parses an asctime-like date, "Wdy Mon DD YYYY HH:MM:SS". Returns 0, or
    -1 on error.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpdate.c http_parse_date_fmt1
 long long asctime_date2time(const char *str, int len, long long *out) {
@@ -266,7 +266,7 @@ const char D_0071A708[] = "%s, %02d %s %4d %02d:%02d:%02d GMT";
 
 /* Turns a count of seconds into a date written the way web headers write it. Out: the text in newly given memory, or
    0 when there is no memory.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/scehttpdate.c sceHTTPLibTimeToDate
 char *sceHTTPLibTimeToDate(long long when) {

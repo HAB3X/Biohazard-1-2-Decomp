@@ -5,7 +5,7 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #include "capcom/types_4.h"
 
 #define im_state D_0023C0F0
@@ -23,7 +23,7 @@ int nwin_length();
 
 /* Clears the input method's work for a new text; mode 1 also starts typing, with room for the characters that fit the
    edit window.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023F6C0
 void into_editing(int mode) {

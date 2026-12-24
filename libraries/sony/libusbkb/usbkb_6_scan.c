@@ -29,10 +29,12 @@ extern int pop_repbuf(int i, unsigned short* out);
 
 extern int cnv_keycode(int map, unsigned char a, unsigned char b, int count, unsigned short* src, unsigned short* dst);
 
-/* Copies the keys the driver read to where the game asked for them. In raw mode the keys go across as they are.
-   Otherwise it also works the key repeat: a key that has been held long enough is added again at the set speed, and
-   each key's raw number is turned into its character. It also keeps the keyboard's lights in step with the lock keys
-   when the library is in charge of them. Out: 0, or -1 when the driver reported the keyboard gone.
+/* Finishes a "which keys are pressed" request: turns the driver's report into the keys the game sees, and works the
+   key repeat (a held key being reported again and again).
+   Out: 0, or -1 when the driver reports the keyboard gone.
+   Step map: (1) keyboard gone? (2) raw mode: pass the keys through; (3) move the repeat timer on; (4) no new report:
+   hand out a repeated key if one is due; (5) a new report: find the newly pressed keys, start or stop the repeat, and
+   remember the report.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_6.c SetResult_Read
@@ -48,7 +50,10 @@ int SetResult_Read(void)  {
     unsigned char* s;
     unsigned char* d;
 
+    /* Step 1. A length of 0xFF says the keyboard is gone. */
     if (raw[1] == 0xFF) return -1;
+    /* Step 2. Raw mode: copy the lights, the held modifier keys and the pressed keys (leaving out empty slots) and
+       finish. */
     if (e->raw == 1) {
         out->led = raw[0];
         out->len = raw[1];
@@ -67,6 +72,8 @@ int SetResult_Read(void)  {
         }
         return 0;
     }
+    /* Step 3. Key repeat. Waiting for the first repeat: when the delay is up, queue the key and move to "repeating".
+       Repeating: each time the interval is up, queue the key again. */
     switch (q->state) {
     case 0:
         break;
@@ -88,6 +95,7 @@ int SetResult_Read(void)  {
         }
         break;
     }
+    /* Step 4. The driver has nothing new. If a repeated key is queued, report it; otherwise report no keys. */
     if (raw[1] == 0) {
         if (pop_repbuf(D_004F5780.idx, &key) == 0) {
             out->len = 1;
@@ -99,11 +107,13 @@ int SetResult_Read(void)  {
         }
         return 0;
     }
+    /* A report whose first key is 1 is the keyboard saying too many keys are held: stop repeating and report nothing. */
     if (raw[4] == 1) {
         q->state = 0;
         out->len = 0;
         return 0;
     }
+    /* Step 5. A new report. Gather its keys, leaving out empty slots, and empty the repeat queue. */
     tmp.led = raw[0];
     tmp.len = raw[1];
     tmp.mkey = raw[2];
@@ -113,6 +123,7 @@ int SetResult_Read(void)  {
     }
     tmp.len = n;
     clear_repbuf(D_004F5780.idx);
+    /* No key held, or the modifier keys changed: report "nothing" and stop repeating. */
     if (tmp.keycode[0] == 0 || tmp.mkey != D_004F5780.cur.mkey) {
         out->keycode[0] = 0;
         out->len = 1;
@@ -120,6 +131,7 @@ int SetResult_Read(void)  {
         out->led = tmp.led;
         out->mkey = tmp.mkey;
         q->state = 0;
+    /* Otherwise report only the keys that were not already held last time, turned into characters. */
     } else {
         if (D_004F5780.cur.keycode[0]) {
             k = 0;
@@ -137,6 +149,8 @@ int SetResult_Read(void)  {
         out->led = tmp.led;
         out->mkey = tmp.mkey;
         cnv_keycode(D_004F5780.idx, out->mkey, out->led, out->len, out->keycode, out->keycode);
+        /* A new key starts the repeat timer for that key. With no new key, check the repeating key is still held; if
+           not, stop repeating. */
         if (out->len > 0) {
             q->last = out->keycode[out->len - 1];
             if (q->delay > 0 && q->interval > 0) q->state = 1;
@@ -154,6 +168,7 @@ int SetResult_Read(void)  {
             }
         }
     }
+    /* Remember this report for next time. */
     s = (unsigned char*)&tmp;
     d = (unsigned char*)&D_004F5780.cur;
     for (i = 0; i < sizeof(KbData); i++) *d++ = *s++;

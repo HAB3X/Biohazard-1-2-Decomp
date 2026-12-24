@@ -5,22 +5,6 @@
 #include "common.h"
 #include "inventory_ui_screen.h"
 
-/* The item screen's input block: its step and the pad words (File 2 layout). */
-typedef struct ItemMenuInput {
-    u8 step; /* 0x0000 */
-    u8 pad0001;
-    u8 level; /* 0x0002: how many screens are stacked above the item screen */
-    u8 pad0003[0x32C0 - 0x3];
-    u16 pressed; /* 0x32C0 */
-    u8 pad32C2[0x32C4 - 0x32C2];
-    u16 repeated; /* 0x32C4 */
-    u8 pad32C6[0x33BC - 0x32C6];
-    u8 boxRow; /* 0x33BC: the highlighted row of the item box */
-    u8 boxItem; /* 0x33BD: the highlighted carried item while the box is open */
-    u8 pad33BE[0x33C0 - 0x33BE];
-    s8 unk33C0; /* 0x33C0 */
-} ItemMenuInput;
-
 /* A character record as the item screen reads it (0x1100 bytes each, gPlayers). */
 typedef struct InvChar {
     u8 pad000[0x3];
@@ -43,7 +27,5 @@ typedef struct InvChar {
     u16 unkD96; /* 0xD96 */
     u8 padD98[0x1100 - 0xD98];
 } InvChar;
-
-extern ItemMenuInput gMenu;
 
 #endif

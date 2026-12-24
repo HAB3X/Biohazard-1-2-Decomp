@@ -15,8 +15,8 @@
 #define D_ENABLEW (*(volatile unsigned int *)0x1000f590)
 #define D_ENABLE_CPND 0x10000
 
-/* Sets the control value of DMA channel 4, which feeds packed movie data into the IPU (the movie chip). All DMA is
-   held for a moment and interrupts are off while it is changed. In: `chcr`, the new value.
+/* Sets the control value of the data channel that feeds packed movie data into the movie chip. All copying is held for
+   a moment and interruptions are off while it is changed. In: `chcr`, the new value.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libipu/libipu.c setD4_CHCR

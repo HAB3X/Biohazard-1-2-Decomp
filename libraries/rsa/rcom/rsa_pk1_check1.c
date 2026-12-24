@@ -4,7 +4,7 @@
 
 /* Checks a block of type 1 (00 01 FF..FF 00 message); the length of the message goes to *outlen.
  * Returns 0, or 2 when the padding is not valid.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/rsa_pk1_check1.c rsa_padding_check_pkcs1_type_1
 int rsa_padding_check_pkcs1_type_1(unsigned char *to, int *outlen, unsigned char *from, int flen, int num) {

@@ -31,8 +31,8 @@ extern void scePad2InitDmaDBuff(int dev);
 
 extern int sceDbcReceiveData(int a, int b, int *len, unsigned char *out);
 
-/* Says what state a controller connection is in: nothing plugged in, being set up, or ready to read. The game checks
-   it before reading buttons. In: `dev`, the connection. Out: the state number, 0 when it cannot be read.
+/* Says what state a controller connection is in. The game checks it before reading buttons, and uses it to notice a
+   controller being pulled out. In: `dev`, the connection. Out: the state number; 0 when nothing can be read.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B5A0.c scePad2GetState
@@ -42,9 +42,11 @@ int scePad2GetState(int dev)  {
     long c;
     Ent_b5a0 *p;
 
+    /* Step 1. On first use, find out which kind of controller it is. */
     if (D_004FBB88[dev].active == 0) {
         if (scePad2LinkDriver(dev) < 0) return 0;
     }
+    /* Step 2. If a new reading has arrived, take the state from it. */
     if (scePad2CheckDma(dev) != 0) {
         p = scePad2GetSide2(dev);
         if (p->active == 0) {
@@ -52,6 +54,8 @@ int scePad2GetState(int dev)  {
         }
         data = p->b0;
     } else {
+        /* Step 3. Otherwise ask the controller for its state directly. If that fails, mark the connection as needing
+           set-up again and clear its readings. */
         c &= ~0x3FFFL;
         c |= 12;
         c &= ~0xC000L;

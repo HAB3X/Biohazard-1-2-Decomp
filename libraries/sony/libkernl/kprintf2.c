@@ -17,8 +17,11 @@ extern void (*putchar_hook)(int c);
 
 void printfloat(double value);
 
-/* The formatter behind the kernel's debug printing: it works through the format text and writes out each %d, %x, %s
-   and so on, one character at a time through whichever output is selected. Interrupts are off while it runs.
+/* Builds a line of debug text from a pattern and a list of values, and sends it out one character at a time. Sony's
+   libraries report problems this way; a player never sees the text. In: `fmt`, the pattern, where "%d" stands for a
+   whole number, "%x" for a number in base 16, "%s" for a text and so on; `ap`, the values.
+   Step map: for each character of the pattern, either send it as it is, or, after a "%", read the code that follows
+   and send the next value in that form. Interruptions are off for the whole line.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/kprintf2.c kvprintf
@@ -33,13 +36,17 @@ void kvprintf(const char *fmt, va_list ap)  {
     unsigned long long u;
     int intr = DIntr();
 
+    /* Go through the pattern one character at a time. */
     while (*fmt) {
         pad = 0;
         length = 0;
+        /* A "%" starts a code. Each case below is one code letter. */
         if (*fmt == '%') {
         next:
             fmt++;
             switch (*fmt) {
+            /* "0" and up to two digits: pad the number to that many places with zeros. The zeros are laid down now,
+               and the number is written over their end later. */
             case '0': {
                 char tens = fmt[1];
                 char ones = fmt[2];
@@ -63,12 +70,14 @@ void kvprintf(const char *fmt, va_list ap)  {
                 }
                 goto next;
             }
+            /* "l" and "h": the value is long (8 bytes) or short (2 bytes). Noted for the letter that follows. */
             case 'l':
                 length = 'l';
                 goto next;
             case 'h':
                 length = 'h';
                 goto next;
+            /* "o": a number in base 8. The digits are worked out from the last to the first, then sent. */
             case 'o':
                 if (length == 'l') {
                     u = va_arg(ap, unsigned long long);
@@ -94,6 +103,7 @@ void kvprintf(const char *fmt, va_list ap)  {
                     putchar_hook(*p++);
                 }
                 break;
+            /* "x": a number in base 16, using a to f for ten to fifteen. */
             case 'x':
                 if (length == 'l') {
                     u = va_arg(ap, unsigned long long);
@@ -125,6 +135,7 @@ void kvprintf(const char *fmt, va_list ap)  {
                     putchar_hook(*p++);
                 }
                 break;
+            /* "d": a whole number with a sign. A minus sign is sent first for a negative number. */
             case 'd':
                 if (length == 'l') {
                     v = va_arg(ap, long long);
@@ -154,6 +165,7 @@ void kvprintf(const char *fmt, va_list ap)  {
                     putchar_hook(*p++);
                 }
                 break;
+            /* "u": a whole number without a sign. */
             case 'u':
                 if (length == 'l') {
                     u = va_arg(ap, unsigned long long);
@@ -179,6 +191,7 @@ void kvprintf(const char *fmt, va_list ap)  {
                     putchar_hook(*p++);
                 }
                 break;
+            /* "e" and "f": a decimal number. Zero is sent as "0"; anything else goes through printfloat. */
             case 'e':
             case 'f': {
                 float f = va_arg(ap, double);
@@ -190,6 +203,7 @@ void kvprintf(const char *fmt, va_list ap)  {
                 }
                 break;
             }
+            /* "s": a text. An empty text is sent as "(null)". */
             case 's':
                 str = va_arg(ap, char *);
                 if (*str == 0) {
@@ -206,16 +220,19 @@ void kvprintf(const char *fmt, va_list ap)  {
                     } while (*p);
                 }
                 break;
+            /* "c": a single character. */
             case 'c':
                 v = va_arg(ap, char);
                 putchar_hook(v);
                 break;
             }
         } else {
+            /* Any other character is sent as it is. */
             putchar_hook(*fmt);
         }
         fmt++;
     }
+    /* Allow interruptions again, if they were allowed when we came in. */
     if (intr) {
         EIntr();
     }

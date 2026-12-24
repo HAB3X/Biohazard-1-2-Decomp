@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0 (op.c).
    op_asn1_encode: the coder opcode that creates or changes a BER item, from the callback, an integer, a boolean or
    immediate values.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
 #define s_derFalse D_0071D1E8
@@ -21,7 +21,7 @@ extern const unsigned char s_derFalse[1];
  * changed in place.
  */
 /* @bug: mode 4 returns before the new boolean item is linked into the tree.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/rcom/op.c op_asn1_encode
 int op_asn1_encode(OpCtx *ctx, int mode, unsigned int op1, unsigned int op2, unsigned int op3) {

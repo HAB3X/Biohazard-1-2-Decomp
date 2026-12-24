@@ -1,7 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > cmp_mont.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_mont.c).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/cmp_mont.c
 /*
@@ -13,7 +13,7 @@
 
 
 /* out = a * R mod n, R = 2^(32 * n->length): the Montgomery form of a. a < n is checked inline.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int CMP_ConvertToMont(CMPInt *a, CMPInt *n, CMPInt *out)
 {
@@ -51,7 +51,7 @@ int CMP_ConvertToMont(CMPInt *a, CMPInt *n, CMPInt *out)
 }
 
 /* out = mont_in / R mod n: one CMP_MontProduct with 1.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int CMP_ConvertFromMont(CMPInt *mont_in, CMPInt *n, unsigned long n0, CMPInt *out)
 {
@@ -73,7 +73,7 @@ int CMP_ConvertFromMont(CMPInt *mont_in, CMPInt *n, unsigned long n0, CMPInt *ou
 
 /* The Montgomery coefficient n0' with n * n0' == -1 mod 2^32, by bit-by-bit Hensel lifting from a
  * 2-bit guess (odd moduli only).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int CMP_ComputeMontCoeff(CMPInt *n, int *out)
 {
@@ -104,7 +104,7 @@ int CMP_ComputeMontCoeff(CMPInt *n, int *out)
 
 /* Montgomery square: out = a^2 * R^-1 mod n. The i < j cross products once, doubled with a one-bit
  * shift, plus the squares (CMP_AddInTrace), then the Montgomery reduction.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int CMP_MontSquare(CMPInt *a, CMPInt *n, unsigned long n0, CMPInt *out)
 {
@@ -155,7 +155,7 @@ int CMP_MontSquare(CMPInt *a, CMPInt *n, unsigned long n0, CMPInt *out)
 /* The Montgomery product out = a * b * R^-1 mod n, n0 = -n^-1 mod 2^32: for each word of a, add
  * a[i] * b, then (out[i] * n0) * n, which clears out[i]; then the shift by n->length words and one
  * conditional subtraction.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int CMP_MontProduct(CMPInt *a, CMPInt *b, CMPInt *n, unsigned long n0, CMPInt *out)
 {

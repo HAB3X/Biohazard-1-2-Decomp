@@ -11,7 +11,8 @@
 #define systemCallTable _SyscallEntry
 #include "sdk/sdk_libkernl.h"
 
-/* Copies count bytes as whole words; returns 0.
+/* Copies a block of memory one byte at a time. It is made to run inside the console's built-in program, where the
+   ordinary copy functions cannot be called. In: `dst`, to; `src`, from; `size`, how many bytes. Out: 0.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DDS src/dds1/sdk/libkernl.c kCopy
@@ -48,8 +49,8 @@ extern s32 kCopy_syscalls(u32 *dst, const u32 *src, u32 count) __asm__("copy_who
 // src: DDS src/dds1/sdk/libkernl.c GetSystemCallTableEntry
 void GetSystemCallTableEntry(void) __asm__("InitSystemCallTableAddress");
 
-/* Finds where the kernel keeps its table of system calls, by searching kernel memory for a known pattern, and
-   remembers the address so patches can be installed.
+/* Finds where the console's built-in program keeps its table of request routines. The address differs between console
+   models, so it is found by searching. Runs once at start-up. (File 2's copy of InitSystemCallTableAddress.)
    Games: File 2 only.
    Versions: Japanese. */
 void GetSystemCallTableEntry(void)  {
@@ -58,12 +59,18 @@ void GetSystemCallTableEntry(void)  {
     u32 *searchBase;
     u32 *copyBase;
 
+    /* Step 1. Install two small routines of our own as built-in requests: one that searches the built-in program's
+       memory, one that copies from it. */
     setup(systemCallEntryPairs[0].index, systemCallEntryPairs[0].entry);
     setup(systemCallEntryPairs[1].index, systemCallEntryPairs[1].entry);
+    /* Step 2. Search that memory for the addresses of those two routines. They now sit in the table, a known distance
+       apart. */
     searchEntry = FindAddress((u32 *)0x80000000, (u32 *)0x80080000,
                               EE_ADDR(kFindAddress));
     copyEntry = FindAddress((u32 *)0x80000000, (u32 *)0x80080000,
                             EE_ADDR(kCopy_syscalls));
+    /* Step 3. Each find suggests where the table starts. If the two disagree, a find was a chance match: search on
+       from the lower one until they agree. */
     searchBase = searchEntry - 0x83;
     copyBase = copyEntry - 0x5A;
     while (searchBase != copyBase) {
@@ -77,5 +84,6 @@ void GetSystemCallTableEntry(void)  {
             copyBase = copyEntry - 0x5A;
         }
     }
+    /* Step 4. Remember the table's address. */
     systemCallTable = searchBase;
 }

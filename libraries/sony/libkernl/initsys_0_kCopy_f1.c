@@ -6,7 +6,8 @@
    Everything else of the file is a
    declaration here. */
 
-/* Copies size bytes as whole words; returns 0.
+/* Copies a block of memory one byte at a time. It is made to run inside the console's built-in program, where the
+   ordinary copy functions cannot be called. In: `dst`, to; `src`, from; `size`, how many bytes. Out: 0.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/initsys.c kCopy

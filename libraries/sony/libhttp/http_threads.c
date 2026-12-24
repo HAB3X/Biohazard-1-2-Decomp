@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > http_threads.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp), its I/O threads on the PS2: one receives and one sends while the
    caller waits on a semaphore, with a kernel alarm for the timeout. Written from the original code.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #include "http/scehttp_2.h"
 #include "nethttp/libhttp_kernel.h"
 
@@ -36,7 +36,7 @@ void run_http_send_worker(struct sceHTTPClient *conn);
 
 /* Receives len bytes, through SSL when the connection uses it; with once, a single receive. Returns the bytes
    received, or the failing call's result.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int recv_stream(struct sceHTTPClient *conn, char *buf, int len, int once) {
     int left = len;
@@ -70,7 +70,7 @@ int recv_stream(struct sceHTTPClient *conn, char *buf, int len, int once) {
 }
 
 /* Sends len bytes as recv_stream receives them.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int send_stream(struct sceHTTPClient *conn, const char *buf, int len, int once) {
     int left = len;
@@ -101,7 +101,7 @@ int send_stream(struct sceHTTPClient *conn, const char *buf, int len, int once) 
 }
 
 /* The receive thread ("libhttp recieve").
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void run_http_receive_worker(struct sceHTTPClient *conn) {
     struct SemaParam status;
@@ -128,7 +128,7 @@ void run_http_receive_worker(struct sceHTTPClient *conn) {
 }
 
 /* The send thread ("libhttp send").
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void run_http_send_worker(struct sceHTTPClient *conn) {
     struct SemaParam status;
@@ -156,7 +156,7 @@ void run_http_send_worker(struct sceHTTPClient *conn) {
 
 /* The alarm that ends a receive that takes too long. */
 /* likely: ralarm_handler (medium; the send's twin is salarm_handler and the connect's calarm_handler)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int http_receive_timeout_callback(int id, unsigned long long scheduled, unsigned long long actual, struct sceHTTPClient *conn) {
     struct SemaParam status;
@@ -175,7 +175,7 @@ int http_receive_timeout_callback(int id, unsigned long long scheduled, unsigned
 }
 
 /* The alarm that ends a send that takes too long.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int salarm_handler(int id, unsigned long long scheduled, unsigned long long actual, struct sceHTTPClient *conn) {
     struct SemaParam status;
@@ -194,7 +194,7 @@ int salarm_handler(int id, unsigned long long scheduled, unsigned long long actu
 }
 
 /* Makes the connection's four semaphores and its receive and send threads, with stacks of size bytes each.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int sceHTTPLibLaunchThreads(struct sceHTTPClient *conn, int size, int priority) {
     struct SemaParam sema;
@@ -253,7 +253,7 @@ fail:
 }
 
 /* Opens the connection: at once, or on a thread of its own when open_async is set.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int sceHTTPOpen(struct sceHTTPClient *conn) {
     struct ThreadParam thread;

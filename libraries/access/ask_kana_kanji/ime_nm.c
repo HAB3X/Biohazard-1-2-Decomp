@@ -7,7 +7,7 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes; the draft under NON_MATCHING do not yet.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #define alloc_pwmem alloc_temp_suffix_path
 #define ask_jis2sjis row_cell_to_two_byte_code
@@ -592,7 +592,7 @@ int tmp_snssyn();
 /* Looks a reading up in the typing engine's short-term word list (words learned while typing), through a hash table.
    (The engine turns typed kana, the Japanese sound letters, into kanji, the Chinese-derived characters.) In: `key`,
    `len`, the reading; `r`, where to put what was found. Out: non-zero when an entry matches.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00243E80
 int tmp_getsyn(u8 *key, int len, SRCH *r) {
@@ -772,7 +772,7 @@ void *srch_pword(u8 *key, int n, int *hit);
 /* Finds the word of the prefix table that the typed kana start with, searching the entries for the first kana from the
    last; *hit gets the longest part that matched. Returns the entry, or 0; -1 when the kana end mid-word while
    converting in the modes from 3 up.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void *srch_pword(u8 *key, int n, int *hit) {
     int best = 1;
@@ -974,7 +974,7 @@ int syn_2to3(int n);
 
 /* Puts a clause into a list that is kept in order of length, longest first. (A clause is one chunk of a sentence
    that is converted as a unit.) Out: the list's new first entry.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 static BS *insert_extended_by_length(BS *list, BS *n)
 {
@@ -1003,7 +1003,7 @@ static BS *insert_extended_by_length(BS *list, BS *n)
 
 /* Counts how many characters from `pos` to `end` already belong to a converted clause that is not of kind 0x28. Out:
    the count, or -1 when it meets a character with no data.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int func_0059FBE0(int pos, int end)
 {
@@ -1034,7 +1034,7 @@ int func_0059FBE0(int pos, int end)
 
 /* Goes through the typed characters from `pos` to `end` and, for each one not yet looked up, searches the dictionary
    for words starting there and stores the result.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void func_0059FD00(int pos, int end)
 {
@@ -1071,7 +1071,7 @@ void func_0059FD00(int pos, int end)
    beside default (the original's switch has a table from -3 to 2); the kanji run's last character is read as
    kana_buf[i - 1].ch at both tests; the counts are n (unsigned, the digit and letter runs), i (the kana runs) and e
    (the reading's length, then the loop down).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 main/ime/ime_nm.c ch_check
 int ch_check(int pos, int end) {
@@ -1234,7 +1234,7 @@ typedef struct { BS *head; u8 unk_0x4[0x18]; } BSBUCKET;
 extern BSBUCKET D_00694668[];
 
 /* Inserts every node of list n into bucket i's list, longest first (insert_extended_by_length).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void merge_extended_chain(s32 i, BS *n) {
     BS *head = D_00694668[i].head;
@@ -1251,7 +1251,7 @@ void merge_extended_chain(s32 i, BS *n) {
 int func_0059FC90(int pos, int end);
 
 /* Builds the segment list for a position from each of its readings, then from the unconverted text.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 main/ime/ime_nm.c bs_check
 int bs_check(int pos, int end)
@@ -1309,7 +1309,7 @@ int bs_check(int pos, int end)
 }
 
 /* MH1's setu_match: a rank bonus (0, 0xF or 0x14) chosen by the value a (nine cases) and the byte b, added to base and extra.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 main/ime/ime_nm.c setu_match
 int setu_match(a, b, c, base, extra)
@@ -1382,7 +1382,7 @@ int extra;
 }
 
 /* Adds a word to the main dictionary, or updates its entry when the reading is already there.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 main/ime/ime_nm.c dic_touroku
 int dic_touroku(WD *w)
@@ -1445,7 +1445,7 @@ int dic_touroku(WD *w)
 }
 
 /* Packs the character c and its kind (the high four bits) into one or two 16-bit words at out; returns how many.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int setmean(u16 *out, u16 c, int kind) {
     u16 k;
@@ -1482,7 +1482,7 @@ int setmean(u16 *out, u16 c, int kind) {
    written at both assignments, src comes from load_temp with old as its copy, and the locals are in the order pg,
    len, src, dst, old, nd. */
 /* Moves a record out of the temporary page that is being replaced into the new page's free space.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 main/ime/ime_nm.c shift_temp
 void shift_temp(s32 off)
@@ -1521,7 +1521,7 @@ int row_cell_to_two_byte_code(u16 c);
 
 /* Turns a character's row-and-cell number in the Japanese standard table (JIS) into the two-byte code used in files
    (Shift-JIS). Out: the code, or 0 for a number outside the table.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int row_cell_to_two_byte_code(u16 c)
 {
@@ -1562,7 +1562,7 @@ int row_cell_to_two_byte_code(u16 c)
 }
 
 /* Teaches the dictionary the clause just converted: the candidate words of list (or the one of kh) go to the learning record.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 main/ime/ime_nm.c kh_learn
 void kh_learn(int pos, int len, KH *kh, BS *list)
@@ -1610,7 +1610,7 @@ void kh_learn(int pos, int len, KH *kh, BS *list)
 /* Looks a reading up in the words learned this session. */
 // src: MH1 main/ime/ime_nm.c tmp_snssyn
 /* match: len is an s16 parameter of a K&R definition, so the original does not sign-extend it at entry.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int tmp_snssyn(key, len, r)
 u8 *key;
@@ -1667,7 +1667,7 @@ SRCH *r;
 
 /* Writes the kana being typed as text: cnt of them from start. Modes 1 and 2 give hiragana or katakana, 3 half width,
    4 full width, 5 and 6 the roman letters that were typed, full or half width.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 main/ime/ime_nm.c trans_roman
 void trans_roman(u8 *out, int start, int cnt, int mode) {
@@ -1777,7 +1777,7 @@ void trans_roman(u8 *out, int start, int cnt, int mode) {
 /* Builds the text to show for a stretch of what was typed: each stored character becomes its display character, and
    Latin letters still waiting to form a kana are shown as they are. In: `pos`, `n`, the stretch; `buf`, where to
    write. Out: the number of characters written.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 main/ime/ime_nm.c roman_makedisp
 int roman_makedisp(int pos, int n, u16 *buf, int flag)
@@ -1841,7 +1841,7 @@ u8 *func_005A3EC0(u16 *a, u16 *b);      /* getrda1 */
 
 /* Turns the romaji at the start of src into kana (one or two characters in out, their number in *cnt); returns how
    many characters were used, -1 or -2 when more are needed or none matches.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 main/ime/ime_nm.c to_roman
 int func_005A3A40(u16 *src, int n, u16 *out, int *cnt)
@@ -1952,7 +1952,7 @@ got:
 
 /* Finds the longest stored reading that starts the key, retrying with shorter keys; 1 = found (hit in r), 0 = none, 2 = stop (page unusable or the whole key matched). */
 /* match: K&R definition with an s16 len (not extended at entry); the found block follows the retry block.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 main/ime/ime_nm.c main_snssyn
 int main_snssyn(key, len, r)
@@ -2028,7 +2028,7 @@ SRCH *r;
 
 /* The suffix chains that can follow a word ending in class cls and form at pos, before end, as a list of their lengths
    and last classes. Returns -1 when the text is too long for the current conversion mode.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 main/ime/ime_nm.c pword_list
 PWM *pword_list(int pos, int end, int cls, int form) {
@@ -2122,7 +2122,7 @@ PWM *pword_list(int pos, int end, int cls, int form) {
 
 /* Converts the typed characters from start to end to words: cuts them into clauses, then joins clauses into phrases.
    Mode 1 and 2 take the first clause's length from pref.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 main/ime/ime_nm.c henkan
 void henkan(int start, int end, int mode, int pref) {

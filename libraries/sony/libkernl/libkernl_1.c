@@ -19,19 +19,22 @@ extern s32 EIntr(void);
 
 extern void _sceSDC(void *start, void *end);
 
-/* Writes a range of the processor's data cache out to real memory, so that hardware reading the memory directly sees
-   the latest values. Interrupts are held off while it runs.
+/* Writes a stretch of the processor's fast copy of memory (its cache) out to real memory, so that hardware reading
+   that memory directly sees the latest values. The game does this before handing data to the graphics chip or the
+   second processor. In: `start`, `end`, the stretch.
    Games: Both games.
    Versions: Japanese. */
 // src: SMT3 src/smt3/sdk/libkernl.c SyncDCache
 void SyncDCache(void *start, void *end)  {
     u32 status;
 
+    /* Hold off interruptions while it runs, if they were on. */
     EE_READ_STATUS(status);
     status &= EE_STATUS_EIE;
     if (status != 0) {
         DIntr();
     }
+    /* Round both ends to the cache's 64-byte lines and let _sceSDC do the work. */
     _sceSDC(EE_ADDR_PTR(EE_ADDR(start) & ~63U),
              EE_ADDR_PTR(EE_ADDR(end) & ~63U));
     if (status != 0) {

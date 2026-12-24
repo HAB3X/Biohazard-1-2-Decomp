@@ -5,7 +5,7 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #include "capcom/types_4.h"
 
 /* the same code as MH1's ask_jis2sjis */
@@ -17,7 +17,7 @@ int srch_ucode();
 int ask_jis2sjis();
 
 /* Sets the top four bits of n display codes at p to kind, the way they are drawn.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247440
 void change_kind(u16 *p, int n, int kind) {
@@ -31,7 +31,7 @@ void change_kind(u16 *p, int n, int kind) {
 }
 
 /* Returns the length of code x: 1 for 0x80xx, 0x85xx and 0x8600 to 0x869D, else 2.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247490
 int shiftlen(int x) {
@@ -54,7 +54,7 @@ int shiftlen(int x) {
 }
 
 /* Turns the Shift JIS text s into display codes of the given kind at out; returns how many.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002474F0
 int sstrtom(u16 *out, u8 *s, int kind) {
@@ -76,7 +76,7 @@ int sstrtom(u16 *out, u8 *s, int kind) {
 
 /* Returns the one-byte reading code of a JIS character: the low byte of a digit or letter, the low byte with bit 7
    set of a hiragana, 0 for ASCII and katakana; srch_ucode looks up the rest.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002475D0
 int to_ucode(int x) {
@@ -100,7 +100,7 @@ int to_ucode(int x) {
 
 /* True for a full-width katakana and, when flag is set, for the long vowel mark. */
 /* match: an old-style definition; with a prototype, is_jiskig cuts the code to 16 bits again before the call.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247660
 int is_kata(c, flag)
@@ -117,7 +117,7 @@ int flag;
 }
 
 /* True for a JIS code from 0x3020 on, the kanji.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002476B0
 int is_jisknj(int c) {
@@ -125,7 +125,7 @@ int is_jisknj(int c) {
 }
 
 /* True for a JIS code before the kanji that is not katakana.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002476C0
 int is_jiskig(int x) {
@@ -141,7 +141,7 @@ int is_jiskig(int x) {
 /* Turns the display buffer (16-bit codes: the low nibble of the high byte is 0 for a one-byte character, odd for the
    first half of a two-byte one) into n bytes of Shift JIS at dst; returns the length. */
 /* @bug: a code whose nibble is even and not 0 is never skipped, so the loop does not end.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247710
 int meantosjis(u16 *src, u8 *dst, int n) {
@@ -187,7 +187,7 @@ int meantosjis(u16 *src, u8 *dst, int n) {
 
 /* Shift JIS to JIS X 0208: row byte first, cell byte second; 0 for a code outside the table. */
 /* match: c is u16 (the cell byte is cut off it, the result reuses it).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247830
 int ask_sjis2jis(u16 c) {

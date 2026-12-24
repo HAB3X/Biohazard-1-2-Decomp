@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > cert_SSLCERT_set_field.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (cert.c).
    SSLCERT_set_field: stores a provider function in its slot, 1 to 59.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
 #define sslcert_methods D_00720430
@@ -76,7 +76,7 @@ extern SSLCERT_METHOD_TABLE sslcert_methods;
 
 /* Stores funcptr in the slot of case (1 to 59); the cases 20 and 56 to 58 fall into the default and
  * store nothing.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_set_field
 int SSLCERT_set_field(which, fn)

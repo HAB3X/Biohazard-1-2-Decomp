@@ -11,14 +11,17 @@
 #define MFC0_STATUS(dst) __asm__ __volatile__("mfc0 %0, $12" : "=r"(dst))
 #define COP0_STATUS_EIE 0x10000
 
-/* Switches interrupts back on. Out: 1 when they were already on.
+/* Switches interruptions back on after DIntr switched them off. Out: 1 when they were already on, 0 when this call
+   switched them on.
    Games: Both games.
    Versions: Japanese. */
 // src: ICO sce/libkernl/diei.c EIntr
 int EIntr(void)  {
     int eie;
+    /* Step 1. Read whether interruptions are allowed right now. */
     MFC0_STATUS(eie);
     eie &= COP0_STATUS_EIE;
+    /* Step 2. Allow them. */
     EI();
     return eie != 0;
 }

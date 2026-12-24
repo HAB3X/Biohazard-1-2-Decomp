@@ -5,7 +5,7 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #include "capcom/types_4.h"
 
 #define first_init_5 D_0023B7B0
@@ -29,7 +29,7 @@ extern void *free_univ;
 extern int first_init_5;
 
 /* Links the pool's 3000 cells into the list of free ones.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002479D0
 void init_univmem(void) {
@@ -44,7 +44,7 @@ void init_univmem(void) {
 }
 
 /* Takes a cell from the pool; 0 when none is left.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247A90
 void *alloc_mem(void) {
@@ -59,7 +59,7 @@ void *alloc_mem(void) {
 }
 
 /* Gives a cell back to the pool.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247AC0
 void free_mem(void *p) {
@@ -70,7 +70,7 @@ void free_mem(void *p) {
 }
 
 /* Returns a cell for an entry of a candidate list by clause, or 0 when the memory is used up.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247BA0
 KL *alloc_klmem(void) {
@@ -84,7 +84,7 @@ KL *alloc_klmem(void) {
 }
 
 /* Frees a list of candidate lists by clause (not the candidates).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247D30
 void free_klmemlist(KL *l) {

@@ -24,8 +24,8 @@ sifRpcServerData_t *sceSifGetNextRequest(sifRpcDataQueue_t *queue);
 
 void sceSifExecRequest(sifRpcServerData_t *server);
 
-/* The body of a service thread: handles each waiting request in turn, then sleeps until the next one arrives. It
-   does not return.
+/* The whole life of a service's job: carry out every waiting request from the second processor, then sleep until the
+   next one arrives. It never returns. In: `queue`, the service's waiting line.
    Games: Both games.
    Versions: Japanese. */
 // src: RAIDOU src/shared/sdk/libkernl/sifrpc.c sceSifRpcLoop
@@ -33,9 +33,11 @@ void sceSifRpcLoop(sifRpcDataQueue_t *queue)  {
     sifRpcServerData_t *request;
 
     for (;;) {
+        /* Carry out requests until the line is empty. */
         while ((request = sceSifGetNextRequest(queue)) != NULL) {
             sceSifExecRequest(request);
         }
+        /* Sleep. _request_call wakes this job when a request arrives. */
         SleepThread();
     }
 }

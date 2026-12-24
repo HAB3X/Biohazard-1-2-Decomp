@@ -54,19 +54,28 @@ extern struct KS { int pad[7]; volatile int cur; /* the timer handler running no
 
 extern struct KS D_00367118_f asm("g_Timer");
 
-/* Sets or changes the function a timer counter calls when it reaches a chosen time. It checks the counter's number
-   is valid and that the counter is not the one being handled right now. Out: 0, or an error code.
+/* Sets, changes or clears the alarm on one of the stopwatch service's stopwatches. Its body is the worker behind
+   SetTimerHandler (see timer.c); this copy belongs to another program on the disc.
+   In: `id`, the stopwatch's ticket; `time`, the reading at which to ring; `handler`, the function to call (0 clears
+   the alarm); `arg`, a value handed to it.
+   Out: 0. 0x80008002 for a ticket that is not current. 0x80000010 when that stopwatch's alarm is ringing right now.
    Games: Both games.
    Versions: Japanese. */
 // src: KH2 src/sdk/libkernl_00310048.c func_00310670
 int func_00310670(int id, long long time, void (*handler)(), void *arg)  {
+    /* Find the stopwatch's record from the ticket. */
     struct AL *p = (struct AL *)(((unsigned int)id >> 10) << 6);
+    /* Step 1. Check the ticket. */
     if (id < 0 || (id & 0x3ff) != p->id)
         return 0x80008002;
+    /* Step 2. Refuse while its own alarm is ringing. */
     if (D_00367118_f.cur == id)
         return 0x80000010;
+    /* Step 3. If it already has an alarm waiting, take that out of the waiting list. */
     if (p->flags & 2)
         func_0030fc28_c(p);
+    /* Step 4. Store the new function. None: the stopwatch has no alarm now. Otherwise store the time, the caller's
+       data base register and the value, and if the stopwatch is running put the alarm in the waiting list. */
     p->handler = handler;
     if (handler == 0) {
         p->flags &= ~2U;
@@ -78,11 +87,13 @@ int func_00310670(int id, long long time, void (*handler)(), void *arg)  {
         if (p->flags & 1)
             func_0030fba0_c(p);
     }
+    /* Step 5. Reset the chip's wake-up time for whichever alarm is now first. */
     func_0030fa10_i(func_0030ff08_i());
     return 0;
 }
 
-/* Turns a count of bus clock ticks into seconds and microseconds (the bus clock ticks 147,456,000 times a second).
+/* Turns a time in ticks into seconds and millionths of a second (147,456,000 ticks are one second). In: `clock`, the
+   ticks; `sec`, `usec`, where to put the two parts (either may be left out).
    Games: Both games.
    Versions: Japanese. */
 // src: KH2 src/sdk/libkernl_00310048.c func_003107e8
@@ -94,7 +105,8 @@ void func_003107e8(unsigned long clock, int *sec, int *usec)  {
         *usec = func_00312db8((clock - (unsigned long)(unsigned int)s * 147456000) * 1000000, 147456000);
 }
 
-/* Turns seconds and microseconds into a count of bus clock ticks.
+/* Turns seconds and millionths of a second into ticks (147,456,000 ticks are one second). In: `s`, seconds; `u`,
+   millionths. Out: the ticks.
    Games: Both games.
    Versions: Japanese. */
 // src: KH2 src/sdk/libkernl_00310048.c func_00310890
@@ -105,8 +117,8 @@ unsigned long func_00310890(unsigned int s, unsigned int u)  {
 
 extern float __floatdisf(long);
 
-/* Turns a count of bus clock ticks into a frequency: how many times a second something lasting that many ticks would
-   happen.
+/* Turns a length of time in ticks into a rate: how many times a second something that long would happen. In: `x`, the
+   ticks. Out: times a second.
    Games: Both games.
    Versions: Japanese. */
 // src: KH2 src/sdk/libkernl_00310048.c func_00310900
@@ -114,12 +126,15 @@ float func_00310900(unsigned long x)  {
     float d;
     float n = 147456000.0f;
     float r;
+    /* Turn the ticks into a decimal number. A count too big for the signed conversion is halved first and doubled
+       after. */
     if ((long)x >= 0)
         d = __floatdisf(x);
     else {
         d = __floatdisf((x & 1) | (x >> 1));
         d = d + d;
     }
+    /* Divide the ticks in one second by it. */
     r = n / d;
     return r;
 }

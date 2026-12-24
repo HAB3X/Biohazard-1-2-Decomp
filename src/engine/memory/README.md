@@ -53,7 +53,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `plReport` | Formats a message into plReportMessage and prints nothing; returns 1 |
+| `plReport` | By its name and its callers, a report for the programmers, such as "could not load this picture". In the finished game it builds the line (fmt is the pattern, ... |
 | `plMemset` | Fills size bytes with a value |
 | `plMemmove` | Copies size bytes from src to dst, safely when they overlap (the heap's own memmove): backwards when dst lies inside the source |
 

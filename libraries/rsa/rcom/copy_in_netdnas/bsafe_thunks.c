@@ -1,7 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > bsafe_thunks.c */
 /* Source: decompiled for this project from the game's code; no donor.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 /* netdnas: forwarding routines of the BSAFE ciphers: each passes its arguments on to one routine, some with a constant
    key length or with one argument given twice. How many arguments most of the targets read is not known, so those
    forward all they could be given. */
@@ -53,21 +53,21 @@ extern s32 func_0073F9A8();
 extern s32 func_0073FA38();
 
 /* Runs a cipher object over whole blocks (the one-shot of the mode with an initial vector uses it).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_0072EC50(void *cipher, const u8 *input, u8 *output, s32 blocks) {
     return func_0072EBD0(cipher, input, output, blocks);
 }
 
 /* Destroys a cipher object.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_0072ECD0(void *cipher) {
     return func_0072EC88(cipher);
 }
 
 /* Passes everything on to one routine: so do all down to func_0073F770 but the two marked.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_0072F3B8(void *a, void *b, void *c, void *d, void *e, void *f, void *g) {
     return func_0072F338(a, b, c, d, e, f, g);
@@ -114,7 +114,7 @@ s32 func_0073F770(void *a, void *b, void *c, void *d, void *e, void *f, void *g)
 #endif /* VERSION_F1 */
 
 /* Work in place: the second argument is both the input and the output. The same down to func_007418C0.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_0072EC30(void *a, void *b, void *c) {
     return func_0072EBD0(a, b, b, c);
@@ -213,7 +213,7 @@ s32 func_00741840(void *a, void *b, s32 c) {
 #endif /* VERSION_F1 */
 
 /* Two keys where the target takes three: the first is given again as the third. The same down to func_0073FDB0.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_0072F900(void *a, s32 b, s32 c, s32 d, s32 e, s32 f) {
     return func_0072F790(a, b, c, b, d, e, f);
@@ -242,14 +242,14 @@ s32 func_0073FDB0(void *a, s32 b, s32 c, s32 d, s32 e, s32 f) {
 #endif /* VERSION_F1 */
 
 /* Runs func_0072F790 with three keys and an initial vector that lie one after the other at c.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_00732998(void *a, void *b, u8 *c) {
     return func_0072F790(b, (s32)c, (s32)(c + 8), (s32)(c + 0x10), (s32)a, (s32)(c + 0x18), 1);
 }
 
 /* Runs func_0072E308 on four words in a row.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_0072E500(u32 *p) {
     func_0072E308(p);
@@ -260,7 +260,7 @@ s32 func_0072E500(u32 *p) {
 }
 
 /* Two keys where the target takes three, without an initial vector. The same down to func_0073FC10.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_0072F8B0(s32 a, s32 b, s32 c, s32 d, s32 e) {
     return func_0072F670(a, b, c, b, d, e);

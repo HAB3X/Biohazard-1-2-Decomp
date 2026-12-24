@@ -38,7 +38,7 @@ extern int Deci2Call(int cmd, void* arg);
 
 #define Deci2Call(a0, a1) ((void)Deci2Call((a0), (a1)))
 
-/* Locks a channel of the developer's debugging link for exclusive use.
+/* Takes a channel of the developer's debugging cable for one user at a time. In: `s`, the channel.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libkernl/libkernl_4.c sceDeci2ExLock
@@ -47,7 +47,7 @@ void sceDeci2ExLock(int a) { int r[4]; r[0] = a; Deci2Call(-8, r); }
 
 #define Deci2Call(a0, a1) ((void)Deci2Call((a0), (void *)(a1)))
 
-/* SDK: issues command -9 with a single parameter.
+/* Lets go of a channel taken with sceDeci2ExLock. In: `s`, the channel.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libkernl/libkernl_4.c sceDeci2ExUnLock

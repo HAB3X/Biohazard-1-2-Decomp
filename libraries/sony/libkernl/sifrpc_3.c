@@ -64,8 +64,8 @@ sceSifServeData *sceSifGetNextRequest(sceSifQueueData *qd);
 
 void sceSifExecRequest(sceSifServeData *sd);
 
-/* The body of a service thread: handles each waiting request in turn, then sleeps until the next one arrives. It
-   does not return.
+/* The whole life of a service's job: carry out every waiting request from the second processor, then sleep until the
+   next one arrives. It never returns. In: `qd`, the service's waiting line.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/sifrpc.c sceSifRpcLoop
@@ -73,8 +73,10 @@ void sceSifRpcLoop(sceSifQueueData *qd)  {
 	sceSifServeData *sd;
 
 	for (;;) {
+		/* Carry out requests until the line is empty. */
 		while ((sd = sceSifGetNextRequest(qd)) != 0)
 			sceSifExecRequest(sd);
+		/* Sleep. _request_call wakes this job when a request arrives. */
 		SleepThread();
 	}
 }

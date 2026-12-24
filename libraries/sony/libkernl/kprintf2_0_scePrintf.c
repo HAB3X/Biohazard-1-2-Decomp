@@ -19,8 +19,8 @@ void deci2Putchar(int c);
 
 void kvprintf(const char *fmt, va_list ap);
 
-/* Prints formatted debug text to the developer's debugging link. Sony's libraries report problems through it; the
-   player never sees it.
+/* Prints a line of debug text, built from a pattern and values (see kvprintf), down the developer's debugging cable.
+   Sony's libraries report problems through it; a player never sees it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/kprintf2.c scePrintf
@@ -28,6 +28,7 @@ void scePrintf(const char *format, ...)  {
     void (*saved)(int c) = putchar_hook;
     va_list ap;
 
+    /* Point the formatter's output at the debugging cable for this one line, then put it back. */
     putchar_hook = deci2Putchar;
     va_start(ap, format);
     kvprintf(format, ap);

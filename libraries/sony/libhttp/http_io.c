@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp), the PS2 side of its I/O: a thread per connection does the socket
    calls while the caller waits on a semaphore, with a kernel alarm for the timeout. open-bn's Linux build does
    this with threads and signals, so these are written from the original code.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "http/scehttp_2.h"
 
@@ -27,7 +27,7 @@ int sceHTTPLibLaunchThreads(struct sceHTTPClient *conn, int stack, int prio);
 
 /* Stops a connection's helper threads and starts them again, which is only allowed while no request is under way.
    Out: the result of starting them, or -1 when a request is running.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int sceHTTPLibRestartThreads(struct sceHTTPClient *conn) {
     if (conn->request_busy != 0) {
@@ -40,7 +40,7 @@ int sceHTTPLibRestartThreads(struct sceHTTPClient *conn) {
 
 /* Cancels a web request. The lobby calls it when the player backs out while a page is loading. It marks the
    connection as cancelled, breaks off any send or receive, and stops a server-name lookup if one is running. Out: 0.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int sceHTTPAbort(struct sceHTTPClient *conn) {
     if (conn->abort_flag != 0) {
@@ -57,7 +57,7 @@ int sceHTTPAbort(struct sceHTTPClient *conn) {
 }
 
 /* @bug: with a null conn, the error is stored through it.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int sceHTTPClose(struct sceHTTPClient *conn) {
     if (conn == 0) {

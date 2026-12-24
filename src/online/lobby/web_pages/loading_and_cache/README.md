@@ -31,7 +31,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `bs_url_slash` | Returns the first '/' from p up to end, or NULL |
 | `bs_url_slash_slash` | Returns the first "//" in url up to end, or NULL |
 | `bs_url_dot_slash` | Returns the first "/./" in url up to end, or NULL |
-| `bs_url_dot_dot_slash` | Returns the first "/../" in url up to end, or NULL |
+| `bs_url_dot_dot_slash` | bs_url_dot_dot_slash: looks for "/../" in a web address |
 | `BsUrlParse` | Resolves url in place against base, or against the page's base URL when base is NULL or empty: made absolute, "//" collapsed, "/../" and "/./" removed (for ... |
 | `bs_url_extension` | The last '.' of the path's last segment, or NULL |
 | `bs_url_path` | The path of the address p: after "file://", else from the first '/' after the "//"; NULL when there is none |

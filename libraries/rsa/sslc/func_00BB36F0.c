@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    ERR_remove_state: drops a thread's error ring (0 is the calling thread), and the table once it is empty. Derived
    from SSLeay / OpenSSL (notice below).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* Adapted from SSLeay 0.9.0b, crypto/err/err.c (ERR_remove_state).
  * licence: ssleay (see THIRD_PARTY.md) */

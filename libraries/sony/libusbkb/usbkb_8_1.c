@@ -42,9 +42,9 @@ extern void WaitSema(int s);
 
 extern int scePrintf(char* fmt, ...);
 
-/* Throws away the keys waiting to be read from one keyboard, both in the driver and in the library. The lobby does
-   this when a typing box opens, so old key presses do not appear in it. In: `port`, which keyboard. Out: 0 when
-   sent, -1 not started, -11 no such keyboard, -2 sending failed.
+/* Throws away the keys waiting to be read from one keyboard, in the driver and in the library. The lobby does this
+   when a typing box opens, so old key presses do not appear in it. In: `port`, which keyboard. Out: 0 when sent, -1
+   not started, -11 no such keyboard, -2 sending failed.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_8.c sceUsbKbClearRbuf
@@ -54,12 +54,14 @@ int sceUsbKbClearRbuf(unsigned int port)  {
     if (D_0048AB18 == -1) return -1;
     if (port >= D_004F5780.count) return -11;
     D_004F5880[0] = port;
+    /* Take the library's lock and tell the driver; the lock is freed when it answers. */
     WaitSema(D_0048AB18);
     r = sceSifCallRpc(D_004F5820, 6, 1, D_004F5880, 0x10, D_004F58C0, 0, rpccall_end, 0);
     if (r != 0) {
         scePrintf(D_004A4D80, r);
         return -2;
     }
+    /* Empty the library's own repeat state for that keyboard. */
     e = &D_004F5780.tbl[port];
     e->f10 = 0;
     e->f14 = 0;

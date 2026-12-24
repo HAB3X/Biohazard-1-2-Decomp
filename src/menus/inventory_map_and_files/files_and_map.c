@@ -46,23 +46,6 @@
 #include "enums/scenario.h"
 #include "files_and_map_decls.h"
 
-typedef struct {
-    u8 unk0[4];
-    u8 open;            /* 0x04: 0 closed, 1 the menu, 2 ..., 4, 5 */
-    u8 unk5[0x32C0 - 5];
-    u16 pad;            /* 0x32C0: buttons pressed */
-    u16 held;           /* 0x32C2: (swapped as the button setting says) */
-    u16 repeat;         /* 0x32C4 */
-    s16 rx;             /* 0x32C6 */
-    s16 lx;             /* 0x32C8 */
-    s16 ry;             /* 0x32CA */
-    s16 ly;             /* 0x32CC */
-    s16 rmag;           /* 0x32CE */
-    s16 lmag;           /* 0x32D0 */
-    u8 unk32D2[0x33C0 - 0x32D2];
-    s8 unk33C0;         /* 0x33C0 */
-} MapScreen;
-
 
 extern char D_0070D9B0[];   /* "data\\rom\\scene\\item_msg\\" */
 extern MapView *gMapDefinition;
@@ -70,7 +53,6 @@ extern s32 D_0023BFB4;
 extern DrawObjFull gPlayers[8];
 extern MapState gMapScreen;
 extern FilesBackground *gFilesBackground;      /* the files screen's background */
-extern MapScreen gMenu;
 extern u8 D_00723F9E;
 #ifdef VERSION_F2
 extern DrawObjFull gPlayers[8];
@@ -740,7 +722,7 @@ void clear_text_window(void) {
    File 1 only. */
 void copy_controller_to_menu_input(void) {
     Ctrl *c;
-    MapScreen *m;
+    Menu *m;
     u32 b;
     s32 x;
     s32 y;
@@ -762,7 +744,7 @@ void copy_controller_to_menu_input(void) {
         }
         b = r | (b & ~(x | y));
     }
-    m->pad = D_0048C020[0];
+    m->pressed = D_0048C020[0];
     m->held = b;
     m->repeat = c->repeat;
     m->rx = c->rx;
@@ -825,7 +807,7 @@ s32 Menu_IsOptionsPageOpen(void) {
    Both games. */
 #ifdef NON_MATCHING
 void gameplay_ui_update_dispatch(void) {
-    MapScreen *m = &gMenu;
+    Menu *m = &gMenu;
     DrawObjFull *p;
     s32 r;
 
@@ -847,7 +829,7 @@ void gameplay_ui_update_dispatch(void) {
             break;
         }
         r = (u8)Player_CanOpenMap(p);
-        if (get_session_mode_byte() == 1 && (m->pad & 0x4000)) {
+        if (get_session_mode_byte() == 1 && (m->pressed & 0x4000)) {
             if (r != 0) {
                 func_006AE420(4, gGame.playerNo);
             }
@@ -856,13 +838,13 @@ void gameplay_ui_update_dispatch(void) {
         if (r != 1) {
             break;
         }
-        if (m->pad & 0x200) {
+        if (m->pressed & 0x200) {
             gGame.unk38 = 0;
             gGame.unk1E[0] = p->kind + 1;
             memset(gItemCursor, 0, sizeof(gItemCursor));
             func_006AE420(1, p->kind);
-        } else if (m->pad & 0x8000) {
-            m->pad &= 0x7FFF;
+        } else if (m->pressed & 0x8000) {
+            m->pressed &= 0x7FFF;
             gGame.unk38 = 0;
             gGame.unk1E[0] = p->kind + 1;
             memset(gItemCursor, 0, sizeof(gItemCursor));
@@ -876,12 +858,12 @@ void gameplay_ui_update_dispatch(void) {
         update_files_background_tint();
         switch (D_00723F9E) {
         default:
-            if (m->pad & 0x10) {
+            if (m->pressed & 0x10) {
                 close_status_menu();
-            } else if (gMenu.pad & 0x400) {
-                m->unk33C0 = 1;
-            } else if (m->pad & 0x800) {
-                m->unk33C0 = 2;
+            } else if (gMenu.pressed & 0x400) {
+                m->changePage = 1;
+            } else if (m->pressed & 0x800) {
+                m->changePage = 2;
             }
             break;
         case 0:
@@ -989,7 +971,7 @@ close:
    Called by the item confirm screens, the file pages menu, the room change and the font code.
    File 1 only. */
 void close_status_menu(void) {
-    MapScreen *m;
+    Menu *m;
     s32 k = gGame.playerNo;
 
     m = &gMenu;

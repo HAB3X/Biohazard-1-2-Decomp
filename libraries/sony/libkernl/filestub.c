@@ -239,15 +239,17 @@ extern char _fsversion[4];
 
 void _sceFsIobSemaMK(void);
 
-/* Finds a free entry in the table of open files and marks it taken. Out: the entry, or 0 when 32 files are already
-   open.
+/* Finds a free record in the file library's table of 32 open files and marks it taken. Out: the record, or 0 when 32
+   files are already open.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c new_iob
 _sceFsIob *new_iob(void)  {
     _sceFsIob *io;
+    /* Take the table's lock (making it on first use). */
     _sceFsIobSemaMK();
     WaitSema(_fs_iob_semid);
+    /* Take the first record not in use, let go of the lock, and return it. */
     for (io = _iob; io < _iob + FS_MAX_IOB; io++) {
         if (io->mode == 0) {
             io->mode = 0x10000000;
@@ -255,16 +257,19 @@ _sceFsIob *new_iob(void)  {
             return io;
         }
     }
+    /* None free: let go of the lock. */
     SignalSema(_fs_iob_semid);
     return 0;
 }
 
-/* Gives the open-file table entry for a file number. Out: the entry, or 0 when the number is out of range.
+/* Gives the open-file record for a file number. In: `fd`, the number. Out: the record, or 0 when the number is not 0
+   to 31.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c get_iob
 _sceFsIob *get_iob(unsigned int fd)  {
     _sceFsIob *io;
+    /* The table's lock is held while looking. */
     _sceFsIobSemaMK();
     WaitSema(_fs_iob_semid);
     if (fd >= FS_MAX_IOB) {
@@ -290,7 +295,8 @@ void _sceFsSemInit(void)  {
     }
 }
 
-/* Takes the send buffer for one call; the command number is unused.
+/* Takes the file library's lock before a file request is built, so two requests cannot be built at once. In: `cmd` is
+   not used. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c _sceFsWaitS
@@ -300,7 +306,7 @@ int _sceFsWaitS(int cmd)  {
     return 0;
 }
 
-/* Frees the file library's lock so the next file request can run.
+/* Lets go of the file library's lock, so the next file request can start.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c _sceFsSigSema
@@ -312,7 +318,8 @@ int sceFsInit(void);
 
 extern char *_fswildcard;
 
-/* Nonzero when fileio's version differs from libkernl's and neither is the wildcard.
+/* Checks that the file service on the second processor is the version this library was built for. Out: 0 when they
+   match or either side accepts any version; non-zero when they differ.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c _fs_version
@@ -326,8 +333,8 @@ int _fs_version(void)  {
     return result;
 }
 
-/* Makes the file library forget its connection to the IOP, so that it connects afresh after the IOP has been
-   restarted. Out: 0.
+/* Makes the file library forget its connection to the second processor. Needed after that processor is restarted, so
+   the next file request connects afresh. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceFsReset
@@ -337,8 +344,10 @@ int sceFsReset(void)  {
     return 0;
 }
 
-/* Opens a file or device by name, such as "cdrom0:\FILE;1" or "host0:file". In: `name`; `flag`, read, write, create
-   and so on. Out: a file number for the other file functions, or below 0 on error.
+/* Opens a file or device by name, for example a file on the disc ("cdrom0:...") or on the developer's PC
+   ("host0:...").
+   In: `name`; `flag`, how to open it (read, write, create, no-wait); after it, an optional mode for a new file.
+   Out: a file number from 0 to 31 for the other file functions, or a negative error number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceOpen
@@ -352,6 +361,7 @@ int sceOpen(const char *name, int flag, ...)  {
     int index;
     int mode;
     int i;
+    /* Step 1. Take the library's lock, start the library on first use, and check the file service's version. */
     _sceFsWaitS(FS_OPEN);
     if (_fs_init == 0) {
         sceFsInit();
@@ -360,11 +370,13 @@ int sceOpen(const char *name, int flag, ...)  {
         _sceFsSigSema();
         return SCE_EVERSION;
     }
+    /* Step 2. Take a free open-file record. None free: give up. */
     io = new_iob();
     if (io == 0) {
         _sceFsSigSema();
         return SCE_ENODEV;
     }
+    /* Step 3. Build the request: the name (cut to the room there is), how to open it, and which record it is for. */
     mode = FIRST_VARARG(flag, int);
     for (i = 0; i < FS_PATH_MAX; i++) {
         if ((req->name[i] = name[i]) == 0) {
@@ -378,6 +390,7 @@ int sceOpen(const char *name, int flag, ...)  {
     req->mode = mode;
     index = io - _iob;
     req->iob = index;
+    /* Step 4. Make a lock for the answer and note where the answer should go. */
     param.maxCount = 1;
     param.initCount = 0;
     param.option = 0;
@@ -385,25 +398,31 @@ int sceOpen(const char *name, int flag, ...)  {
     req->result = &result;
     req->sema = sema;
     req->resultSize = 4;
+    /* Step 5. Send the request. If sending fails, give up. */
     if (sceSifCallRpc(&_cd, FS_OPEN, 0, &_send_data, sizeof(FsOpenCallRequest), _rcv_data_rpc, 4, 0, 0) < 0) {
         DeleteSema(sema);
         _sceFsSigSema();
         return SCE_EAGAIN;
     }
+    /* Step 6. The second processor says at once whether it took the request. If not, give up. */
     sent = UNCACHED_WORD(_rcv_data_rpc);
     _sceFsSigSema();
     if (sent == 0) {
         DeleteSema(sema);
         return SCE_EAGAIN;
     }
+    /* Step 7. Sleep until the answer arrives. */
     WaitSema(sema);
     DeleteSema(sema);
+    /* Step 8. The open failed: free the record and pass the error on. */
     if (result < 0) {
         WaitSema(_fs_iob_semid);
         io->mode = 0;
         SignalSema(_fs_iob_semid);
         return result;
     }
+    /* Step 9. It worked: store the other side's file number and the open mode in the record, and return the record's
+       number. */
     sent = index;
     WaitSema(_fs_iob_semid);
     io->fd = result;
@@ -412,7 +431,7 @@ int sceOpen(const char *name, int flag, ...)  {
     return sent;
 }
 
-/* Closes an open file and frees its table entry. In: `fd`, the file number. Out: 0, or below 0 on error.
+/* Closes an open file and frees its record. In: `fd`, the file number. Out: 0, or a negative error number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceClose
@@ -423,6 +442,7 @@ int sceClose(int fd)  {
     int result;
     int sema;
     int sent;
+    /* Step 1. Find the record and take the library's lock. The library must be started and the file open. */
     io = get_iob(fd);
     _sceFsWaitS(FS_CLOSE);
     if (_fs_init == 0) {
@@ -433,6 +453,7 @@ int sceClose(int fd)  {
         _sceFsSigSema();
         return SCE_EBADF;
     }
+    /* Step 2. Build the request and make a lock for the answer. */
     req->fd = io->fd;
     req->mode = io - _iob;
     param.maxCount = 1;
@@ -442,11 +463,13 @@ int sceClose(int fd)  {
     req->sema = sema;
     req->result = &result;
     req->resultSize = 4;
+    /* Step 3. Send the request. If sending fails, give up. */
     if (sceSifCallRpc(&_cd, FS_CLOSE, 0, req, 20, _rcv_data_rpc, 4, 0, 0) < 0) {
         DeleteSema(sema);
         _sceFsSigSema();
         return SCE_EAGAIN;
     }
+    /* Step 4. Free the record. Then check the second processor took the request. */
     io->mode = 0;
     sent = UNCACHED_WORD(_rcv_data_rpc);
     _sceFsSigSema();
@@ -454,6 +477,7 @@ int sceClose(int fd)  {
         DeleteSema(sema);
         return SCE_EAGAIN;
     }
+    /* Step 5. Sleep until the answer arrives and pass on any error. */
     WaitSema(sema);
     DeleteSema(sema);
     if (result < 0) {
@@ -463,7 +487,8 @@ int sceClose(int fd)  {
 }
 
 /* Reads bytes from an open file into memory. In: `fd`, the file number; `buf`, where to put them; `size`, how many.
-   Out: how many were read, or below 0 on error.
+   Out: how many were read, or a negative error number. For a file opened "no-wait" it returns 0 at once and the bytes
+   arrive later.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceRead
@@ -476,6 +501,7 @@ int sceRead(int fd, void *buf, int size)  {
     int sent;
     int mode;
     int i;
+    /* Step 1. Take the library's lock. The library must be started and the file open. */
     _sceFsWaitS(FS_READ);
     if (_fs_init == 0) {
         _sceFsSigSema();
@@ -485,10 +511,12 @@ int sceRead(int fd, void *buf, int size)  {
         _sceFsSigSema();
         return SCE_EBADF;
     }
+    /* Step 2. Build the request: which file, where the bytes go, how many. */
     req->fd = io->fd;
     req->iob = io - _iob;
     req->buf = buf;
     req->size = size;
+    /* Step 3. Make a lock for the answer and note where the answer should go. */
     param.maxCount = 1;
     param.initCount = 0;
     param.option = 0;
@@ -496,16 +524,20 @@ int sceRead(int fd, void *buf, int size)  {
     req->sema = sema;
     req->result = &result;
     req->resultSize = 4;
+    /* Step 4. For a no-wait file, add the request to the list of open no-wait requests. Then write the destination and
+       the request out of the processor's fast copy, so the link works on the latest values. */
     if (mode & SCE_NOWAIT) FS_QUEUE_NOWAIT(req)
     if (!(mode & SCE_NOWBDC)) {
         sceSifWriteBackDCache(buf, size);
     }
     sceSifWriteBackDCache(req, sizeof(FsReadRequest));
+    /* Step 5. Send the request. If sending fails, give up. */
     if (sceSifCallRpc(&_cd, FS_READ, 0, &_send_data, sizeof(FsReadRequest), _rcv_data_rpc, 4, 0, 0) < 0) {
         DeleteSema(sema);
         _sceFsSigSema();
         return SCE_EAGAIN;
     }
+    /* Step 6. Check the second processor took the request. */
     sent = UNCACHED_WORD(_rcv_data_rpc);
     _sceFsSigSema();
     if (sent == 0) {
@@ -513,17 +545,20 @@ int sceRead(int fd, void *buf, int size)  {
         return SCE_EAGAIN;
     }
     /* matching construct: manual spelling search — keeps gcse from reusing the first test's result */
+    /* Step 7. No-wait file: return at once. */
     if ((short)mode & SCE_NOWAIT) {
         DeleteSema(sema);
         return 0;
     }
+    /* Step 8. Otherwise sleep until the answer arrives and return the count. */
     WaitSema(sema);
     DeleteSema(sema);
     return result;
 }
 
-/* Sends a device-specific command to an open file, with separate blocks for the data going in and the answer coming
-   out. Out: the device's answer, or below 0 on error.
+/* Sends a special command to an open file, with one block of data going in and another coming back.
+   In: `fd`, the file number; `cmd`, the command; `arg`, `arglen`, the data going in; `buf`, `buflen`, where the answer
+   goes. Out: the device's answer, or a negative error number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceIoctl2
@@ -534,10 +569,12 @@ int sceIoctl2(int fd, int cmd, void *arg, unsigned int arglen, void *buf, unsign
     int result;
     int sema;
     int sent;
+    /* Step 1. Take the library's lock and start the library on first use. */
     _sceFsWaitS(FS_IOCTL2);
     if (_fs_init == 0) {
         sceFsInit();
     }
+    /* Step 2. The file must be open, and neither block may be over 1,024 bytes. */
     if (io == 0 || io->mode == 0) {
         _sceFsSigSema();
         return SCE_EBADF;
@@ -546,6 +583,7 @@ int sceIoctl2(int fd, int cmd, void *arg, unsigned int arglen, void *buf, unsign
         _sceFsSigSema();
         return SCE_EINVAL;
     }
+    /* Step 3. Build the request: the data going in, the file, the command, where the answer goes. */
     if (arg == 0) {
         req->arglen = 0;
     } else {
@@ -554,6 +592,7 @@ int sceIoctl2(int fd, int cmd, void *arg, unsigned int arglen, void *buf, unsign
     req->fd = io->fd;
     req->cmd = cmd;
     req->arglen = arglen;
+    /* Step 4. Make a lock for the answer. */
     param.maxCount = 1;
     param.initCount = 0;
     param.option = 0;
@@ -563,24 +602,29 @@ int sceIoctl2(int fd, int cmd, void *arg, unsigned int arglen, void *buf, unsign
     req->resultSize = 4;
     req->buf = buf;
     req->sema = sema;
+    /* Step 5. Send the request. If sending fails, give up. */
     sceSifWriteBackDCache(&_send_data, sizeof(FsIoctl2Request));
     if (sceSifCallRpc(&_cd, FS_IOCTL2, 0, &_send_data, sizeof(FsIoctl2Request), _rcv_data_rpc, 4, 0, 0) < 0) {
         DeleteSema(sema);
         _sceFsSigSema();
         return SCE_EAGAIN;
     }
+    /* Step 6. Check the second processor took the request. */
     sent = UNCACHED_WORD(_rcv_data_rpc);
     _sceFsSigSema();
     if (sent == 0) {
         DeleteSema(sema);
         return SCE_EAGAIN;
     }
+    /* Step 7. Sleep until the answer arrives and return it. */
     WaitSema(sema);
     DeleteSema(sema);
     return result;
 }
 
-/* The calls that send one path: remove, rmdir, dopen, deldrv, chdir, umount.
+/* Sends a file request that needs only a name, and waits for the answer. Deleting a file, removing a folder, opening a
+   folder, changing folder and detaching a device all go through here.
+   In: `name`; `cmd`, which request. Out: the answer, or a negative error number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c _sceCallCode
@@ -591,10 +635,12 @@ int _sceCallCode(const char *name, int cmd)  {
     int sema;
     int sent;
     int i;
+    /* Step 1. Take the library's lock and start the library on first use. */
     _sceFsWaitS(cmd);
     if (_fs_init == 0) {
         sceFsInit();
     }
+    /* Step 2. Copy the name into the request, cut to 1,024 characters. */
     for (i = 0; i < FS_PATH_MAX; i++) {
         if ((req->name[i] = name[i]) == 0) {
             break;
@@ -604,6 +650,7 @@ int _sceCallCode(const char *name, int cmd)  {
         req->name[FS_PATH_MAX - 1] = 0;
         i = FS_PATH_MAX - 1;
     }
+    /* Step 3. Make a lock for the answer and note where the answer should go. */
     param.maxCount = 1;
     param.initCount = 0;
     param.option = 0;
@@ -611,23 +658,26 @@ int _sceCallCode(const char *name, int cmd)  {
     req->result = &result;
     req->sema = sema;
     req->resultSize = 4;
+    /* Step 4. Send the request. If sending fails, give up. */
     if (sceSifCallRpc(&_cd, cmd, 0, &_send_data, i + 13, _rcv_data_rpc, 4, 0, 0) < 0) {
         DeleteSema(sema);
         _sceFsSigSema();
         return SCE_EAGAIN;
     }
+    /* Step 5. Check the second processor took the request. */
     sent = UNCACHED_WORD(_rcv_data_rpc);
     _sceFsSigSema();
     if (sent == 0) {
         DeleteSema(sema);
         return SCE_EAGAIN;
     }
+    /* Step 6. Sleep until the answer arrives and return it. */
     WaitSema(sema);
     DeleteSema(sema);
     return result;
 }
 
-/* Deletes a file by name. Out: 0, or below 0 on error.
+/* Deletes a file. In: `name`. Out: 0, or a negative error number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceRemove
@@ -635,7 +685,7 @@ int sceRemove(const char *name)  {
     return _sceCallCode(name, FS_REMOVE);
 }
 
-/* Makes a folder. In: `name`; `mode`, its permissions. Out: 0, or below 0 on error.
+/* Makes a folder. In: `name`; `mode`, who may use it. Out: 0, or a negative error number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceMkdir
@@ -646,10 +696,12 @@ int sceMkdir(const char *name, int mode)  {
     int sema;
     int sent;
     int i;
+    /* Step 1. Take the library's lock and start the library on first use. */
     _sceFsWaitS(FS_MKDIR);
     if (_fs_init == 0) {
         sceFsInit();
     }
+    /* Step 2. Copy the name into the request, cut to 1,024 characters, and add the mode. */
     for (i = 0; i < FS_PATH_MAX; i++) {
         if ((req->name[i] = name[i]) == 0) {
             break;
@@ -660,6 +712,7 @@ int sceMkdir(const char *name, int mode)  {
         i = FS_PATH_MAX - 1;
     }
     req->mode = mode;
+    /* Step 3. Make a lock for the answer and note where the answer should go. */
     param.maxCount = 1;
     param.initCount = 0;
     param.option = 0;
@@ -667,23 +720,26 @@ int sceMkdir(const char *name, int mode)  {
     req->result = &result;
     req->sema = sema;
     req->resultSize = 4;
+    /* Step 4. Send the request. If sending fails, give up. */
     if (sceSifCallRpc(&_cd, FS_MKDIR, 0, &_send_data, i + 17, _rcv_data_rpc, 4, 0, 0) < 0) {
         DeleteSema(sema);
         _sceFsSigSema();
         return SCE_EAGAIN;
     }
+    /* Step 5. Check the second processor took the request. */
     sent = UNCACHED_WORD(_rcv_data_rpc);
     _sceFsSigSema();
     if (sent == 0) {
         DeleteSema(sema);
         return SCE_EAGAIN;
     }
+    /* Step 6. Sleep until the answer arrives and return it. */
     WaitSema(sema);
     DeleteSema(sema);
     return result;
 }
 
-/* Removes an empty folder. Out: 0, or below 0 on error.
+/* Removes an empty folder. In: `name`. Out: 0, or a negative error number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceRmdir
@@ -691,8 +747,10 @@ int sceRmdir(const char *name)  {
     return _sceCallCode(name, FS_RMDIR);
 }
 
-/* Formats a storage device (for example a hard disk partition). In: the device's name, the block device under it,
-   and format options. Out: 0, or below 0 on error.
+/* Formats a storage device, wiping it and laying down an empty file system. The network settings screens use it for
+   the hard disk.
+   In: `device`, the file system's name; `blockdev`, the disk area under it (may be left out); `arg`, `arglen`,
+   options. Out: 0, or a negative error number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceFormat
@@ -703,10 +761,12 @@ int sceFormat(const char *device, const char *blockdev, const void *arg, int arg
     int sema;
     int sent;
     int i;
+    /* Step 1. Take the library's lock and start the library on first use. */
     _sceFsWaitS(FS_FORMAT);
     if (_fs_init == 0) {
         sceFsInit();
     }
+    /* Step 2. Copy the device name into the request, cut to 1,024 characters. */
     for (i = 0; i < FS_PATH_MAX; i++) {
         if ((req->device[i] = device[i]) == 0) {
             break;
@@ -715,6 +775,7 @@ int sceFormat(const char *device, const char *blockdev, const void *arg, int arg
     if (i == FS_PATH_MAX) {
         req->device[FS_PATH_MAX - 1] = 0;
     }
+    /* Step 3. Copy the disk area's name the same way, or leave it empty. */
     if (blockdev == 0) {
         req->path[0] = 0;
     } else {
@@ -727,6 +788,7 @@ int sceFormat(const char *device, const char *blockdev, const void *arg, int arg
             req->path[FS_PATH_MAX - 1] = 0;
         }
     }
+    /* Step 4. Refuse options longer than 1,024 bytes; otherwise copy them in. */
     if (arglen > FS_PATH_MAX) {
         _sceFsSigSema();
         return SCE_E2BIG;
@@ -735,6 +797,7 @@ int sceFormat(const char *device, const char *blockdev, const void *arg, int arg
         req->arg[i] = ((const unsigned char *)arg)[i];
     }
     req->arglen = arglen;
+    /* Step 5. Make a lock for the answer and note where the answer should go. */
     param.maxCount = 1;
     param.initCount = 0;
     param.option = 0;
@@ -742,24 +805,28 @@ int sceFormat(const char *device, const char *blockdev, const void *arg, int arg
     req->result = &result;
     req->sema = sema;
     req->resultSize = 4;
+    /* Step 6. Send the request. If sending fails, give up. */
     sceSifWriteBackDCache(&_send_data, sizeof(FsFormatRequest));
     if (sceSifCallRpc(&_cd, FS_FORMAT, 0, &_send_data, sizeof(FsFormatRequest), _rcv_data_rpc, 4, 0, 0) < 0) {
         DeleteSema(sema);
         _sceFsSigSema();
         return SCE_EAGAIN;
     }
+    /* Step 7. Check the second processor took the request. */
     sent = UNCACHED_WORD(_rcv_data_rpc);
     _sceFsSigSema();
     if (sent == 0) {
         DeleteSema(sema);
         return SCE_EAGAIN;
     }
+    /* Step 8. Sleep until the answer arrives and return it. */
     WaitSema(sema);
     DeleteSema(sema);
     return result;
 }
 
-/* Registers a device driver with the file system. Out: 0, or below 0 on error.
+/* Adds a device driver to the file system on the second processor. In: `device`, the driver's record. Out: the answer,
+   or -1 when the request could not be sent.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceAddDrv
@@ -769,10 +836,12 @@ int sceAddDrv(void *device)  {
     int result;
     int sema;
     int sent;
+    /* Step 1. Take the library's lock and start the library on first use. */
     _sceFsWaitS(FS_ADDDRV);
     if (_fs_init == 0) {
         sceFsInit();
     }
+    /* Step 2. Build the request and make a lock for the answer. */
     req->device = device;
     param.maxCount = 1;
     param.initCount = 0;
@@ -781,23 +850,26 @@ int sceAddDrv(void *device)  {
     req->sema = sema;
     req->result = &result;
     req->resultSize = 4;
+    /* Step 3. Send the request. If sending fails, give up. */
     if (sceSifCallRpc(&_cd, FS_ADDDRV, 0, req, sizeof(FsAddDrvRequest), _rcv_data_rpc, 4, 0, 0) < 0) {
         DeleteSema(sema);
         _sceFsSigSema();
         return -1;
     }
+    /* Step 4. Check the second processor took the request. */
     sent = UNCACHED_WORD(_rcv_data_rpc);
     _sceFsSigSema();
     if (sent == 0) {
         DeleteSema(sema);
         return -1;
     }
+    /* Step 5. Sleep until the answer arrives and return it. */
     WaitSema(sema);
     DeleteSema(sema);
     return result;
 }
 
-/* Removes a device driver from the file system by name. Out: 0, or below 0 on error.
+/* Removes a device driver from the file system. In: `name`. Out: 0, or a negative error number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceDelDrv
@@ -805,23 +877,26 @@ int sceDelDrv(const char *name)  {
     return _sceCallCode(name, FS_DELDRV);
 }
 
-/* Opens a folder so its entries can be read one at a time. Out: a number for sceDread and sceDclose, or below 0 on
-   error.
+/* Opens a folder so its entries can be read one at a time with sceDread. In: `name`. Out: a number from 0 to 31 for
+   sceDread and sceDclose, or a negative error number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceDopen
 int sceDopen(const char *name)  {
     _sceFsIob *io;
     int fd;
+    /* Step 1. Start the library on first use. */
     _sceFsWaitS(FS_DOPEN);
     if (_fs_init == 0) {
         sceFsInit();
     }
     _sceFsSigSema();
+    /* Step 2. Take a free open-file record. None free: give up. */
     io = new_iob();
     if (io == 0) {
         return SCE_ENODEV;
     }
+    /* Step 3. Ask the second processor to open the folder. On failure free the record and pass the error on. */
     fd = _sceCallCode(name, FS_DOPEN);
     if (fd < 0) {
         WaitSema(_fs_iob_semid);
@@ -829,6 +904,7 @@ int sceDopen(const char *name)  {
         SignalSema(_fs_iob_semid);
         return fd;
     }
+    /* Step 4. Store the other side's number in the record and return the record's number. */
     WaitSema(_fs_iob_semid);
     io->fd = fd;
     fd = io - _iob;
@@ -836,7 +912,8 @@ int sceDopen(const char *name)  {
     return fd;
 }
 
-/* Closes a folder that sceDopen opened. Out: 0, or below 0 on error.
+/* Closes a folder opened with sceDopen and frees its record. In: `fd`, the folder's number. Out: 0, or a negative
+   error number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceDclose
@@ -847,6 +924,7 @@ int sceDclose(int fd)  {
     int result;
     int sema;
     int sent;
+    /* Step 1. Find the record and take the library's lock. The library must be started and the folder open. */
     io = get_iob(fd);
     _sceFsWaitS(FS_DCLOSE);
     if (_fs_init == 0) {
@@ -857,6 +935,7 @@ int sceDclose(int fd)  {
         _sceFsSigSema();
         return SCE_EBADF;
     }
+    /* Step 2. Build the request and make a lock for the answer. */
     req->fd = io->fd;
     param.maxCount = 1;
     param.initCount = 0;
@@ -865,11 +944,13 @@ int sceDclose(int fd)  {
     req->sema = sema;
     req->result = &result;
     req->resultSize = 4;
+    /* Step 3. Send the request. If sending fails, give up. */
     if (sceSifCallRpc(&_cd, FS_DCLOSE, 0, req, 20, _rcv_data_rpc, 4, 0, 0) < 0) {
         DeleteSema(sema);
         _sceFsSigSema();
         return SCE_EAGAIN;
     }
+    /* Step 4. Free the record. Then check the second processor took the request. */
     io->mode = 0;
     sent = UNCACHED_WORD(_rcv_data_rpc);
     _sceFsSigSema();
@@ -877,6 +958,7 @@ int sceDclose(int fd)  {
         DeleteSema(sema);
         return SCE_EAGAIN;
     }
+    /* Step 5. Sleep until the answer arrives and pass on any error. */
     WaitSema(sema);
     DeleteSema(sema);
     if (result < 0) {
@@ -885,8 +967,9 @@ int sceDclose(int fd)  {
     return 0;
 }
 
-/* Reads the next entry (a file's name, size and dates) from an open folder. Out: above 0 when an entry was read, 0
-   at the end, below 0 on error.
+/* Reads the next entry from an open folder: one file's name, size and dates. Called in a loop to list a folder.
+   In: `fd`, the folder's number; `buf`, where to put the entry. Out: above 0 when an entry was read, 0 at the end of
+   the folder, a negative error number on failure.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceDread
@@ -897,6 +980,7 @@ int sceDread(int fd, void *buf)  {
     int result;
     int sema;
     int sent;
+    /* Step 1. Find the record and take the library's lock. The library must be started and the folder open. */
     io = get_iob(fd);
     _sceFsWaitS(FS_DREAD);
     if (_fs_init == 0) {
@@ -907,6 +991,7 @@ int sceDread(int fd, void *buf)  {
         _sceFsSigSema();
         return SCE_EBADF;
     }
+    /* Step 2. Build the request and make a lock for the answer. */
     req->fd = io->fd;
     req->buf = buf;
     param.maxCount = 1;
@@ -917,23 +1002,27 @@ int sceDread(int fd, void *buf)  {
     req->result = &result;
     req->resultSize = 4;
     /* Sony's send size covers more than the request; fileio reads only fd and buf. */
+    /* Step 3. Send the request. If sending fails, give up. */
     if (sceSifCallRpc(&_cd, FS_DREAD, 0, req, 32, _rcv_data_rpc, 4, 0, 0) < 0) {
         WaitSema(sema);
         _sceFsSigSema();
         return SCE_EAGAIN;
     }
+    /* Step 4. Check the second processor took the request. */
     sent = UNCACHED_WORD(_rcv_data_rpc);
     _sceFsSigSema();
     if (sent == 0) {
         DeleteSema(sema);
         return SCE_EAGAIN;
     }
+    /* Step 5. Sleep until the answer arrives and return it. */
     WaitSema(sema);
     DeleteSema(sema);
     return result;
 }
 
-/* Gets a file's details (size, dates, kind) by name without opening it. Out: 0, or below 0 on error.
+/* Gets a file's details (size, dates, kind) by name, without opening it. In: `name`; `stat`, where to put them. Out:
+   0, or a negative error number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceGetstat
@@ -944,10 +1033,12 @@ int sceGetstat(const char *name, void *stat)  {
     int sema;
     int sent;
     int i;
+    /* Step 1. Take the library's lock and start the library on first use. */
     _sceFsWaitS(FS_GETSTAT);
     if (_fs_init == 0) {
         sceFsInit();
     }
+    /* Step 2. Copy the name into the request, cut to 1,024 characters, and note where the details go. */
     for (i = 0; i < FS_PATH_MAX; i++) {
         if ((req->name[i] = name[i]) == 0) {
             break;
@@ -958,6 +1049,7 @@ int sceGetstat(const char *name, void *stat)  {
         i = FS_PATH_MAX - 1;
     }
     req->stat = stat;
+    /* Step 3. Make a lock for the answer. */
     param.maxCount = 1;
     param.initCount = 0;
     param.option = 0;
@@ -965,24 +1057,27 @@ int sceGetstat(const char *name, void *stat)  {
     req->result = &result;
     req->sema = sema;
     req->resultSize = 4;
+    /* Step 4. Send the request. If sending fails, give up. */
     if (sceSifCallRpc(&_cd, FS_GETSTAT, 0, &_send_data, i + 17, _rcv_data_rpc, 4, 0, 0) < 0) {
         DeleteSema(sema);
         _sceFsSigSema();
         return SCE_EAGAIN;
     }
+    /* Step 5. Check the second processor took the request. */
     sent = UNCACHED_WORD(_rcv_data_rpc);
     _sceFsSigSema();
     if (sent == 0) {
         DeleteSema(sema);
         return SCE_EAGAIN;
     }
+    /* Step 6. Sleep until the answer arrives and return it. */
     WaitSema(sema);
     DeleteSema(sema);
     return result;
 }
 
-/* Changes some of a file's details (dates, permissions). In: `name`; `stat`, the new details; `mask`, which of them
-   to change. Out: 0, or below 0 on error.
+/* Changes some of a file's details, such as its dates or who may use it. In: `name`; `stat`, the new details; `mask`,
+   which of them to change. Out: 0, or a negative error number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceChstat
@@ -993,10 +1088,12 @@ int sceChstat(const char *name, const FsStatBlock *stat, unsigned int mask)  {
     int sema;
     int sent;
     int i;
+    /* Step 1. Take the library's lock and start the library on first use. */
     _sceFsWaitS(FS_CHSTAT);
     if (_fs_init == 0) {
         sceFsInit();
     }
+    /* Step 2. Copy the name into the request, cut to 1,024 characters, and add the details and the mask. */
     for (i = 0; i < FS_PATH_MAX; i++) {
         if ((req->name[i] = name[i]) == 0) {
             break;
@@ -1008,6 +1105,7 @@ int sceChstat(const char *name, const FsStatBlock *stat, unsigned int mask)  {
     }
     req->stat = *stat;
     req->mask = mask;
+    /* Step 3. Make a lock for the answer. */
     param.maxCount = 1;
     param.initCount = 0;
     param.option = 0;
@@ -1015,24 +1113,27 @@ int sceChstat(const char *name, const FsStatBlock *stat, unsigned int mask)  {
     req->result = &result;
     req->sema = sema;
     req->resultSize = 4;
+    /* Step 4. Write the request out of the processor's fast copy and send it. If sending fails, give up. */
     sceSifWriteBackDCache(&_send_data, sizeof(FsChstatRequest));
     if (sceSifCallRpc(&_cd, FS_CHSTAT, 0, &_send_data, i + 81, _rcv_data_rpc, 4, 0, 0) < 0) {
         DeleteSema(sema);
         _sceFsSigSema();
         return SCE_EAGAIN;
     }
+    /* Step 5. Check the second processor took the request. */
     sent = UNCACHED_WORD(_rcv_data_rpc);
     _sceFsSigSema();
     if (sent == 0) {
         DeleteSema(sema);
         return SCE_EAGAIN;
     }
+    /* Step 6. Sleep until the answer arrives and return it. */
     WaitSema(sema);
     DeleteSema(sema);
     return result;
 }
 
-/* Renames or moves a file. Out: 0, or below 0 on error.
+/* Renames or moves a file. In: `from`, the old name; `to`, the new one. Out: 0, or a negative error number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceRename
@@ -1043,10 +1144,12 @@ int sceRename(const char *from, const char *to)  {
     int sema;
     int sent;
     int i;
+    /* Step 1. Take the library's lock and start the library on first use. */
     _sceFsWaitS(FS_RENAME);
     if (_fs_init == 0) {
         sceFsInit();
     }
+    /* Step 2. Copy both names into the request, each cut to 1,024 characters. */
     for (i = 0; i < FS_PATH_MAX; i++) {
         if ((req->from[i] = from[i]) == 0) {
             break;
@@ -1063,6 +1166,7 @@ int sceRename(const char *from, const char *to)  {
     if (i == FS_PATH_MAX) {
         req->to[FS_PATH_MAX - 1] = 0;
     }
+    /* Step 3. Make a lock for the answer. */
     param.maxCount = 1;
     param.initCount = 0;
     param.option = 0;
@@ -1070,24 +1174,27 @@ int sceRename(const char *from, const char *to)  {
     req->result = &result;
     req->sema = sema;
     req->resultSize = 4;
+    /* Step 4. Write the request out of the processor's fast copy and send it. If sending fails, give up. */
     sceSifWriteBackDCache(&_send_data, sizeof(FsRenameRequest));
     if (sceSifCallRpc(&_cd, FS_RENAME, 0, &_send_data, sizeof(FsRenameRequest), _rcv_data_rpc, 4, 0, 0) < 0) {
         DeleteSema(sema);
         _sceFsSigSema();
         return SCE_EAGAIN;
     }
+    /* Step 5. Check the second processor took the request. */
     sent = UNCACHED_WORD(_rcv_data_rpc);
     _sceFsSigSema();
     if (sent == 0) {
         DeleteSema(sema);
         return SCE_EAGAIN;
     }
+    /* Step 6. Sleep until the answer arrives and return it. */
     WaitSema(sema);
     DeleteSema(sema);
     return result;
 }
 
-/* Changes the current folder. Out: 0, or below 0 on error.
+/* Changes the folder that names without a full path are looked up in. In: `name`. Out: 0, or a negative error number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceChdir
@@ -1095,7 +1202,8 @@ int sceChdir(const char *name)  {
     return _sceCallCode(name, FS_CHDIR);
 }
 
-/* Makes a device write out everything it is still holding in memory. Out: 0, or below 0 on error.
+/* Makes a device write out everything it is still holding in memory, so nothing is lost if the power goes. In:
+   `device`, its name; `flag`, options. Out: 0, or a negative error number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceSync
@@ -1106,10 +1214,12 @@ int sceSync(const char *device, int flag)  {
     int sema;
     int sent;
     int i;
+    /* Step 1. Take the library's lock and start the library on first use. */
     _sceFsWaitS(FS_SYNC);
     if (_fs_init == 0) {
         sceFsInit();
     }
+    /* Step 2. Copy the device name into the request, cut to 1,024 characters, and add the options. */
     for (i = 0; i < FS_PATH_MAX; i++) {
         if ((req->name[i] = device[i]) == 0) {
             break;
@@ -1119,6 +1229,7 @@ int sceSync(const char *device, int flag)  {
         req->name[FS_PATH_MAX - 1] = 0;
     }
     req->mode = flag;
+    /* Step 3. Make a lock for the answer. */
     param.maxCount = 1;
     param.initCount = 0;
     param.option = 0;
@@ -1126,24 +1237,29 @@ int sceSync(const char *device, int flag)  {
     req->result = &result;
     req->sema = sema;
     req->resultSize = 4;
+    /* Step 4. Send the request. If sending fails, give up. */
     if (sceSifCallRpc(&_cd, FS_SYNC, 0, &_send_data, sizeof(FsOpenRequest), _rcv_data_rpc, 4, 0, 0) < 0) {
         DeleteSema(sema);
         _sceFsSigSema();
         return SCE_EAGAIN;
     }
+    /* Step 5. Check the second processor took the request. */
     sent = UNCACHED_WORD(_rcv_data_rpc);
     _sceFsSigSema();
     if (sent == 0) {
         DeleteSema(sema);
         return SCE_EAGAIN;
     }
+    /* Step 6. Sleep until the answer arrives and return it. */
     WaitSema(sema);
     DeleteSema(sema);
     return result;
 }
 
-/* Attaches a storage device (for example a hard disk partition) under a name, so its files can be opened. Out: 0, or
-   below 0 on error.
+/* Attaches a storage device under a name, so its files can be opened. The network settings screens use it for the hard
+   disk.
+   In: `device`, the name to attach it under; `blockdev`, the disk area; `flag`, read-only or not; `arg`, `arglen`,
+   options. Out: 0, or a negative error number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceMount
@@ -1154,10 +1270,12 @@ int sceMount(const char *device, const char *blockdev, int flag, const void *arg
     int sema;
     int sent;
     int i;
+    /* Step 1. Take the library's lock and start the library on first use. */
     _sceFsWaitS(FS_MOUNT);
     if (_fs_init == 0) {
         sceFsInit();
     }
+    /* Step 2. Copy both names into the request, each cut to 1,024 characters. */
     for (i = 0; i < FS_PATH_MAX; i++) {
         if ((req->device[i] = device[i]) == 0) {
             break;
@@ -1174,6 +1292,7 @@ int sceMount(const char *device, const char *blockdev, int flag, const void *arg
     if (i == FS_PATH_MAX) {
         req->path[FS_PATH_MAX - 1] = 0;
     }
+    /* Step 3. Refuse options longer than 1,024 bytes; otherwise copy them in with the flag. */
     if (arglen > FS_PATH_MAX) {
         _sceFsSigSema();
         return SCE_E2BIG;
@@ -1183,6 +1302,7 @@ int sceMount(const char *device, const char *blockdev, int flag, const void *arg
     }
     req->arglen = arglen;
     req->flag = flag;
+    /* Step 4. Make a lock for the answer. */
     param.maxCount = 1;
     param.initCount = 0;
     param.option = 0;
@@ -1190,24 +1310,27 @@ int sceMount(const char *device, const char *blockdev, int flag, const void *arg
     req->result = &result;
     req->sema = sema;
     req->resultSize = 4;
+    /* Step 5. Write the request out of the processor's fast copy and send it. If sending fails, give up. */
     sceSifWriteBackDCache(&_send_data, sizeof(FsMountRequest));
     if (sceSifCallRpc(&_cd, FS_MOUNT, 0, &_send_data, sizeof(FsMountRequest), _rcv_data_rpc, 4, 0, 0) < 0) {
         DeleteSema(sema);
         _sceFsSigSema();
         return SCE_EAGAIN;
     }
+    /* Step 6. Check the second processor took the request. */
     sent = UNCACHED_WORD(_rcv_data_rpc);
     _sceFsSigSema();
     if (sent == 0) {
         DeleteSema(sema);
         return SCE_EAGAIN;
     }
+    /* Step 7. Sleep until the answer arrives and return it. */
     WaitSema(sema);
     DeleteSema(sema);
     return result;
 }
 
-/* Detaches a storage device that sceMount attached. Out: 0, or below 0 on error.
+/* Detaches a storage device attached with sceMount. In: `device`, its name. Out: 0, or a negative error number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceUmount
@@ -1215,8 +1338,10 @@ int sceUmount(const char *device)  {
     return _sceCallCode(device, FS_UMOUNT);
 }
 
-/* Sends a device-specific command to a device by name, without opening a file on it. Out: the device's answer, or
-   below 0 on error.
+/* Sends a special command to a device by name, without opening a file on it. Example: asking the hard disk how much
+   room is free.
+   In: `name`, the device; `cmd`, the command; `arg`, `arglen`, data going in; `buf`, `buflen`, where the answer goes.
+   Out: the device's answer, or a negative error number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceDevctl
@@ -1227,10 +1352,12 @@ int sceDevctl(const char *name, int cmd, const void *arg, unsigned int arglen, v
     int sema;
     int sent;
     int i;
+    /* Step 1. Take the library's lock and start the library on first use. */
     _sceFsWaitS(FS_DEVCTL);
     if (_fs_init == 0) {
         sceFsInit();
     }
+    /* Step 2. Copy the device name into the request, cut to 1,024 characters. */
     for (i = 0; i < FS_PATH_MAX; i++) {
         if ((req->name[i] = name[i]) == 0) {
             break;
@@ -1239,6 +1366,7 @@ int sceDevctl(const char *name, int cmd, const void *arg, unsigned int arglen, v
     if (i == FS_PATH_MAX) {
         req->name[FS_PATH_MAX - 1] = 0;
     }
+    /* Step 3. Neither block may be over 1,024 bytes. Copy the data going in. */
     if (arglen > FS_PATH_MAX || buflen > FS_PATH_MAX) {
         _sceFsSigSema();
         return SCE_EINVAL;
@@ -1248,6 +1376,7 @@ int sceDevctl(const char *name, int cmd, const void *arg, unsigned int arglen, v
     }
     req->arglen = arglen;
     req->cmd = cmd;
+    /* Step 4. Make a lock for the answer and note where the answer goes. */
     param.maxCount = 1;
     param.initCount = 0;
     param.option = 0;
@@ -1257,24 +1386,28 @@ int sceDevctl(const char *name, int cmd, const void *arg, unsigned int arglen, v
     req->resultSize = 4;
     req->buf = buf;
     req->buflen = buflen;
+    /* Step 5. Write the request out of the processor's fast copy and send it. If sending fails, give up. */
     sceSifWriteBackDCache(&_send_data, sizeof(FsDevctlRequest));
     if (sceSifCallRpc(&_cd, FS_DEVCTL, 0, &_send_data, sizeof(FsDevctlRequest), _rcv_data_rpc, 4, 0, 0) < 0) {
         DeleteSema(sema);
         _sceFsSigSema();
         return SCE_EAGAIN;
     }
+    /* Step 6. Check the second processor took the request. */
     sent = UNCACHED_WORD(_rcv_data_rpc);
     _sceFsSigSema();
     if (sent == 0) {
         DeleteSema(sema);
         return SCE_EAGAIN;
     }
+    /* Step 7. Sleep until the answer arrives and return it. */
     WaitSema(sema);
     DeleteSema(sema);
     return result;
 }
 
-/* Takes the send buffer under FS_RENAME's number, as Sony's code does.
+/* Makes a second name ("link") that leads to an existing file. In: `existing`, the file; `newname`, the link. Out: 0,
+   or a negative error number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceSymlink
@@ -1285,10 +1418,12 @@ int sceSymlink(const char *existing, const char *newname)  {
     int sema;
     int sent;
     int i;
+    /* Step 1. Take the library's lock and start the library on first use. */
     _sceFsWaitS(FS_RENAME);
     if (_fs_init == 0) {
         sceFsInit();
     }
+    /* Step 2. Copy both names into the request, each cut to 1,024 characters. */
     for (i = 0; i < FS_PATH_MAX; i++) {
         if ((req->from[i] = existing[i]) == 0) {
             break;
@@ -1305,6 +1440,7 @@ int sceSymlink(const char *existing, const char *newname)  {
     if (i == FS_PATH_MAX) {
         req->to[FS_PATH_MAX - 1] = 0;
     }
+    /* Step 3. Make a lock for the answer. */
     param.maxCount = 1;
     param.initCount = 0;
     param.option = 0;
@@ -1312,23 +1448,27 @@ int sceSymlink(const char *existing, const char *newname)  {
     req->result = &result;
     req->sema = sema;
     req->resultSize = 4;
+    /* Step 4. Send the request. If sending fails, give up. */
     if (sceSifCallRpc(&_cd, FS_SYMLINK, 0, &_send_data, sizeof(FsRenameRequest), _rcv_data_rpc, 4, 0, 0) < 0) {
         DeleteSema(sema);
         _sceFsSigSema();
         return SCE_EAGAIN;
     }
+    /* Step 5. Check the second processor took the request. */
     sent = UNCACHED_WORD(_rcv_data_rpc);
     _sceFsSigSema();
     if (sent == 0) {
         DeleteSema(sema);
         return SCE_EAGAIN;
     }
+    /* Step 6. Sleep until the answer arrives and return it. */
     WaitSema(sema);
     DeleteSema(sema);
     return result;
 }
 
-/* Takes the send buffer under FS_RENAME's number and sends a rename-sized request, as Sony's code does.
+/* Reads where a link (a second name for a file) leads. In: `name`, the link; `buf`, `buflen`, where to put the real
+   name and how much room there is. Out: the answer, or a negative error number.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceReadlink
@@ -1339,10 +1479,12 @@ int sceReadlink(const char *name, void *buf, unsigned int buflen)  {
     int sema;
     int sent;
     int i;
+    /* Step 1. Take the library's lock and start the library on first use. */
     _sceFsWaitS(FS_RENAME);
     if (_fs_init == 0) {
         sceFsInit();
     }
+    /* Step 2. Copy the name into the request, cut to 1,024 characters. */
     for (i = 0; i < FS_PATH_MAX; i++) {
         if ((req->name[i] = name[i]) == 0) {
             break;
@@ -1351,12 +1493,14 @@ int sceReadlink(const char *name, void *buf, unsigned int buflen)  {
     if (i == FS_PATH_MAX) {
         req->name[FS_PATH_MAX - 1] = 0;
     }
+    /* Step 3. Note where the answer goes; the room is capped at 1,023 characters. */
     if (buflen >= FS_PATH_MAX) {
         buflen = FS_PATH_MAX - 1;
     }
     req->buf = buf;
     req->buflen = buflen;
     sceSifWriteBackDCache(buf, buflen);
+    /* Step 4. Make a lock for the answer. */
     param.maxCount = 1;
     param.initCount = 0;
     param.option = 0;
@@ -1364,17 +1508,20 @@ int sceReadlink(const char *name, void *buf, unsigned int buflen)  {
     req->result = &result;
     req->sema = sema;
     req->resultSize = 4;
+    /* Step 5. Send the request. If sending fails, give up. */
     if (sceSifCallRpc(&_cd, FS_READLINK, 0, &_send_data, sizeof(FsRenameRequest), _rcv_data_rpc, 4, 0, 0) < 0) {
         DeleteSema(sema);
         _sceFsSigSema();
         return SCE_EAGAIN;
     }
+    /* Step 6. Check the second processor took the request. */
     sent = UNCACHED_WORD(_rcv_data_rpc);
     _sceFsSigSema();
     if (sent == 0) {
         DeleteSema(sema);
         return SCE_EAGAIN;
     }
+    /* Step 7. Sleep until the answer arrives and return it. */
     WaitSema(sema);
     DeleteSema(sema);
     return result;

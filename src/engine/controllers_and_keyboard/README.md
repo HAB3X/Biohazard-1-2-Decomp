@@ -51,7 +51,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `Pad_EndLibs` | Closes the socket, then libpad2 and libdbc |
+| `Pad_EndLibs` | Pad_EndLibs: stops listening to the controller |
 
 ### [padread.c](padread.c)
 

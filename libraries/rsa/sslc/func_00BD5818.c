@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    rsa_verify_ASN1_OCTET_STRING_cb: checks a signature over a DER OCTET STRING with the public key.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BD5818.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -35,7 +35,7 @@ extern void ASN1_STRING_free(ASN1_STRING *a);
 extern ASN1_STRING *d2i_ASN1_OCTET_STRING(ASN1_STRING **a, unsigned char **pp, long length);
 
 /* @bug: when the allocation fails the error path wipes and frees the null buffer. SSLeay does the same.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BD5818.c func_00BD5818
 int rsa_verify_ASN1_OCTET_STRING_cb(int dtype, unsigned char *m, unsigned int m_len, unsigned char *sigbuf,

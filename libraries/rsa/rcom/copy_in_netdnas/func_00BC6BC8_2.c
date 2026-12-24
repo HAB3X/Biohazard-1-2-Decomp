@@ -1,7 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BC6BC8_2.c */
 /* netdnas: decrypts a block with an RSA public key; returns the output length, or 0.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "ssl/netdnas_sslc.h"
 
@@ -10,7 +10,7 @@ extern SslcPkCrypt func_006EDE08; /* PK_pub_dec */
 
 /* likely: RSA_public_decrypt (high; byte-identical siblings in nethttp, told apart by their order and spacing, which
    are the same here; name held: already a symbol of the game)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BC6BC8.c func_00BC6BC8
 s32 func_006F6CB0(s32 length, u8 *input, u8 *output, SslcRsa *rsa, s32 padding) {

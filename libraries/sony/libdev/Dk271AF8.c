@@ -56,7 +56,8 @@ int classify_VIF0_status(void);
 int classify_VIF1_status(void);
 void sceVu0MemReadQ(void *dst, unsigned int addr);
 
-/* Sets whether VU0 stops on the D bit (FBRST bit 2).
+/* Switches on or off one of the first vector unit's debugging stops (the "D" stop). In: `a`, 1 for on, anything else
+   for off.
    Games: Both games.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00271D48
@@ -69,7 +70,8 @@ void set_or_clear_vi28_bit2(s32 a) {
     CTC2(r, vi28);
 }
 
-/* Sets whether VU0 stops on the T bit (FBRST bit 3).
+/* Switches on or off one of the first vector unit's debugging stops (the "T" stop). In: `a`, 1 for on, anything else
+   for off.
    Games: Both games.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00271D78
@@ -82,7 +84,8 @@ void set_or_clear_vi28_bit3(s32 a) {
     CTC2(r, vi28);
 }
 
-/* VU0's state: 1 stopped by the D bit, 2 by the T bit, 3 by a forced break, 4 running, 0 idle.
+/* Says what the first vector unit (VU0, the maths co-processor) is doing. Out: 0 idle; 1 stopped at a "D" stop; 2
+   stopped at a "T" stop; 3 stopped by force; 4 running.
    Games: Both games.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00271DC8
@@ -96,7 +99,8 @@ int classify_VU0_status(void) {
     return 0;
 }
 
-/* 1 while VU0 or VU1 runs.
+/* Says whether either vector unit (the two maths co-processors) is running a program. Out: 1 when one is, 0 when both
+   are idle.
    Games: Both games.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272100
@@ -109,7 +113,8 @@ int sceVuCheckBusy(void) {
     return 0;
 }
 
-/* VU1's state: 1 stopped by the D bit, 2 by the T bit, 3 by a forced break, 4 running, 0 idle.
+/* Says what the second vector unit (VU1, which prepares 3D shapes for drawing) is doing. Out: 0 idle; 1 stopped at a
+   "D" stop; 2 stopped at a "T" stop; 3 stopped by force; 4 running.
    Games: Both games.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272300
@@ -125,7 +130,8 @@ int sceDevVu1Sync(void) {
     return ret;
 }
 
-/* Halts VIF0: mode 0 is a forced break (FBRST bit 1), mode 1 a stop (bit 2). Returns 0 in states 0 and 1.
+/* Halts VIF0, the unit that unpacks data for the first vector unit. A debugging aid. In: `mode`, 0 to halt at once, 1
+   to halt after the current piece. Out: 1 when halted, 0 when it was already idle or stopped.
    Games: Both games.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272680
@@ -138,7 +144,8 @@ int sceDevVif0Pause(int mode) {
     return 1;
 }
 
-/* Cancels VIF0's stall (FBRST bit 3). Returns 0 and does nothing unless VIF0 is in state 1.
+/* Lets VIF0 (the unit that unpacks data for the first vector unit) carry on after it was halted. Out: 1 when it was
+   halted and now carries on, 0 otherwise.
    Games: Both games.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_002726E8
@@ -148,7 +155,8 @@ int sceDevVif0Continue(void) {
     return 1;
 }
 
-/* VIF0's state: 0 idle, 1 stopped, 2 waiting for a vector unit or the GIF, 3 stalled on an error, 4 at work.
+/* Says what VIF0 (the unit that unpacks data for the first vector unit) is doing. Out: 0 idle; 1 stopped; 2 waiting
+   for another unit; 3 stopped on a fault; 4 at work.
    Games: Both games.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272758
@@ -161,7 +169,8 @@ int classify_VIF0_status(void) {
     return 4;
 }
 
-/* Copies VIF0's registers into regs while it is idle or stopped; returns 0 in any other state.
+/* Copies all of VIF0's settings into a record, for a debugger to show. It only works while VIF0 is idle or stopped.
+   In: `regs`, the record. Out: 1 when copied, 0 when VIF0 is busy.
    Games: Both games.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_002727A8
@@ -190,7 +199,8 @@ int snapshot_VIF0_registers(Vif0Regs *regs) {
     return 1;
 }
 
-/* Writes quadwords to VIF0's FIFO and returns how many were written.
+/* Pushes data into VIF0's small waiting line, 16 bytes at a time. In: the data, and how many 16-byte units. Out: how
+   many were pushed.
    Games: Both games.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272928
@@ -205,7 +215,8 @@ int sceDevVif0PutFifo(u128 *p, int n) {
     return i;
 }
 
-/* Halts VIF1: mode 0 is a forced break (FBRST bit 1), mode 1 a stop (bit 2). Returns 0 in states 0 and 1.
+/* Halts VIF1, the unit that unpacks drawing data on its way to the graphics chip. A debugging aid. In: `mode`, 0 to
+   halt at once, 1 to halt after the current piece. Out: 1 when halted, 0 when it was already idle or stopped.
    Games: Both games.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_002729B0
@@ -218,7 +229,8 @@ int sceDevVif1Pause(int mode) {
     return 1;
 }
 
-/* Cancels VIF1's stall (FBRST bit 3). Returns 0 and does nothing unless VIF1 is in state 1.
+/* Lets VIF1 (the unit that unpacks drawing data) carry on after it was halted. Out: 1 when it was halted and now
+   carries on, 0 otherwise.
    Games: Both games.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272A18
@@ -228,7 +240,8 @@ int sceDevVif1Continue(void) {
     return 1;
 }
 
-/* VIF1's state: 0 idle, 1 stopped, 2 waiting for a vector unit or the GIF, 3 stalled on an error, 4 at work.
+/* Says what VIF1 (the unit that unpacks drawing data on its way to the graphics chip) is doing. Out: 0 idle; 1
+   stopped; 2 waiting for another unit; 3 stopped on a fault; 4 at work.
    Games: Both games.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272A88
@@ -241,7 +254,8 @@ int classify_VIF1_status(void) {
     return 4;
 }
 
-/* Copies VIF1's registers into regs while it is idle or stopped; returns 0 in any other state.
+/* Copies all of VIF1's settings into a record, for a debugger to show. It only works while VIF1 is idle or stopped.
+   In: `regs`, the record. Out: 1 when copied, 0 when VIF1 is busy.
    Games: Both games.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272AD8
@@ -274,7 +288,8 @@ int sceDevVif1GetCnd(Vif1Regs *regs) {
     return 1;
 }
 
-/* Writes quadwords to VIF1's FIFO until it is full and returns how many were written.
+/* Pushes data into VIF1's small waiting line, 16 bytes at a time, until it is full. In: the data, and how many 16-byte
+   units. Out: how many were pushed.
    Games: Both games.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272CB0
@@ -288,7 +303,7 @@ int sceDevVif1PutFifo(u128 *p, int n) {
     return i;
 }
 
-/* VU1's program counter, read from where VU0 sees VU1's registers (quadword 0x43A).
+/* Reads where in its program the second vector unit stopped, so it can be started again from there. Out: the place.
    Games: Both games.
    Versions: Japanese. */
 unsigned short read_VU_resume_address(void) {
@@ -298,7 +313,8 @@ unsigned short read_VU_resume_address(void) {
     return q[0];
 }
 
-/* Resets VIF0 and masks two of its three error reports (ERR bits 1 and 2).
+/* Resets VIF0 (the unit that unpacks data for the first vector unit) and sets it to carry on past two of its three
+   kinds of fault.
    Games: Both games.
    Versions: Japanese. */
 void sceDevVif0Reset(void) {
@@ -306,7 +322,7 @@ void sceDevVif0Reset(void) {
     HWREG(0x10003820) = 6;
 }
 
-/* Resets VIF1 and masks two of its three error reports (ERR bits 1 and 2).
+/* Resets VIF1 (the unit that unpacks drawing data) and sets it to carry on past two of its three kinds of fault.
    Games: Both games.
    Versions: Japanese. */
 void sceDevVif1Reset(void) {

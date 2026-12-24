@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB7A20.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: OBJ_NAME_add.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7A20.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "nethttp/sslc/mem.h"
 #include "http/object_names.h"
@@ -16,7 +16,7 @@ extern STACK *D_00716FD0;
 extern int OBJ_NAME_init();
 
 /* @bug: when lh_insert fails, the new entry is not freed.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BB7A20.c func_00BB7A20
 int OBJ_NAME_add(char *name, int type, char *data) {

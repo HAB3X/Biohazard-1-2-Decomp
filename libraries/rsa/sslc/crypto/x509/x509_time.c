@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > x509 > x509_time.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x509_time.c).
    X509_gmtime_adj: sets a certificate time to now plus an offset, on RCOM's time objects.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* crypto/x509/x509_lu.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -68,7 +68,7 @@
 
 /* RCOM: X509_gmtime_adj/X509_cmp_current_time are not stock: they are
  * written on the RCOM time object (R_time_* of r_com.h).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_time.c X509_gmtime_adj
 ASN1_UTCTIME *X509_gmtime_adj(s, adj)

@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > asn1 > t_x509.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (t_x509.c).
    ASN1_UTCTIME_print: prints a certificate time as a date; the only function of t_x509.c this build contains.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* crypto/asn1/t_x509.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -87,7 +87,7 @@ const char D_0071F860[] = "Bad time value";
  * X509_print_fp, X509_print, ASN1_STRING_print and X509_NAME_print are not
  * in the binary, and neither are their literals: in .rodata the months of
  * ASN1_UTCTIME_print follow the __FILE__ of x_exten.c directly.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/t_x509.c ASN1_UTCTIME_print
 int ASN1_UTCTIME_print(bp, tm)

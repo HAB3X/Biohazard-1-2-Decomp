@@ -1,7 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > sceurl_unescape.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (sceurl.c). URL percent-encoding and decoding.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
 #define g_urlCharClass enlen
@@ -16,7 +16,7 @@ extern const char *D_00715100;
 int url_encoded_len(const unsigned char *s);
 
 /* Says whether a character is a hexadecimal digit.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 static __inline__ int url_ishex(int c) {
     int ok = 0;
@@ -29,7 +29,7 @@ static __inline__ int url_ishex(int c) {
 
 /* Returns the decoded length of s, or -1 if a %XX sequence is incomplete or
  * a byte is not allowed unescaped.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/sceurl.c url_unescape_len
 int url_decoded_len(const unsigned char *s) {
@@ -53,7 +53,7 @@ int url_decoded_len(const unsigned char *s) {
 }
 
 /* Gives the value, 0 to 15, of a hexadecimal digit, or -1.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 static __inline__ int url_hexval(unsigned char c) {
     if (c >= '0' && c <= '9') {
@@ -70,7 +70,7 @@ static __inline__ int url_hexval(unsigned char c) {
 
 /* Decodes the %XX sequences of s into a new buffer. Returns 0 if an escape
  * is malformed or allocation fails.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/sceurl.c sceURLUnescape
 char *sceURLUnescape(const char *escaped) {
@@ -111,7 +111,7 @@ char *sceURLUnescape(const char *escaped) {
 
 /* Copies a text, writing each character not allowed in a web address as "%" and two hexadecimal digits (a space
    becomes "%20"). Out: the new text, or 0 when there is no memory.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN src/http/sceurl.c sceURLEscape
 char *sceURLEscape(const char *str) {

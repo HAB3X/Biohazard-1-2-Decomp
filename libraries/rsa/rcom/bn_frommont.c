@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_frommont.c). bn_from_montgomery_words: the
    Montgomery reduction of RCOM on word arrays. r (2 * nl words, a * b) is reduced in place with the modulus np and n0,
    carrying one word across the steps; the result goes to rp, minus np when it is not smaller.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"

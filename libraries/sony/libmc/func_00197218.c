@@ -13,15 +13,16 @@
 M2C_UNK func_001971A8();
 extern char D_005CAA58[];
 
-/* Says whether the program is running on a developer's test console (a "T10K") and not a console from a shop. It
-   reads the console's ROM name once and looks at its fifth letter. It does what Sony's IsT10K does. Out: 1 on a test
-   console, 0 otherwise.
+/* Says whether the program is running on a developer's test console (a "T10K") and not on a console from a shop. It
+   does what Sony's IsT10K does. Out: 1 on a test console.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libmc/func_00197218.c func_00197218
 s32 func_00197218(void) {
+    /* Read the console's version text on first use. */
     if (M2C_FIELD(((void *)D_005CAA58), s8 *, 0) == 0) {
         func_001971A8();
     }
+    /* The fifth letter is "T" on a test console. */
     return M2C_FIELD(((void *)D_005CAA58), s8 *, 4) == 0x54;
 }

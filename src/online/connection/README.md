@@ -65,7 +65,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `Ave_DhcpInit` | Starts the DHCP client of the wrapper (AVE_FN_DHCP_INIT) |
 | `Ave_DhcpDisp` | Stops the DHCP client of the wrapper (AVE_FN_DHCP_DISP) |
 | `Ave_DhcpTimer` | Returns the state of the DHCP client (AVE_FN_DHCP_TIMER); seen: the connect steps take 3 as address obtained and negative as failed |
-| `Ave_DhcpReleaseNb` | Gives the leased address back (AVE_FN_DHCP_RELEASE_NB); dhcpArg is sent as given (seen: 5) |
+| `Ave_DhcpReleaseNb` | Ave_DhcpReleaseNb: tells the network "I am done with my address". When the PlayStation 2 goes online, the network lends it an address (its number on the ... |
 | `Ave_DnsDisp` | Stops the resolver (AVE_FN_DNS_DISP) |
 | `Ave_DnsGetTicket` | Starts looking up host name name (copied with at most 511 characters and always terminated; AVE_FN_DNS_GET_TICKET) |
 | `Ave_DnsReleaseTicket` | Frees DNS request id (AVE_FN_DNS_RELEASE_TICKET) |
@@ -351,8 +351,8 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `CpInetNdgSetConfig` | Sets the interface's address and netmask from the pair in addrMask (Ave_Ifconfig), with the broadcast address worked out from them |
 | `CpInetNdgGetStatus` | Reads AVE interface option 8 (4 bytes) into buf |
 | `CpInetDhcpGetIfInfo` | Reads the address and netmask DHCP got into the pair in addrMask; the broadcast address AVE also gives is dropped |
-| `CpInetDhcpGetDns` | Reads the domain name DHCP gave into domain and the two DNS servers into dnsServers |
-| `CpInetDhcpReleaseNb` | Gives the address DHCP lent (the first of addrMask) back to the server (Ave_DhcpReleaseNb); the game passes 5 as dhcpParam |
+| `CpInetDhcpGetDns` | Asks which name servers to use |
+| `CpInetDhcpReleaseNb` | CpInetDhcpReleaseNb: hands back the address the network lent this console (see Ave_DhcpReleaseNb, which does the work) |
 | `CpInetDevSelect` | Tells the AVE module to use the device with this id (Ave_DgSelectDevice) |
 | `CpInetPppIfUp` | Marks the PPP interface as up, with no problem |
 
@@ -628,7 +628,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CCnNetMsg_CnWrite` | Appends n bytes to a message |
+| `CCnNetMsg_CnWrite` | CCnNetMsg_CnWrite: adds data to the end of a message |
 
 ### [session_messages.c](session_messages.c)
 
@@ -660,7 +660,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CngSessionStatGet` | Returns the session's state: 0 idle to 3 running, 5 error |
+| `CngSessionStatGet` | CngSessionStatGet: asks how the online game session is doing |
 
 ### [session_traffic.c](session_traffic.c)
 

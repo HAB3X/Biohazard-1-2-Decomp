@@ -13,8 +13,8 @@
 extern char D_011FEDC0[];
 
 
-/* Sets one of a USB keyboard's three-way settings in the library's record of it (the value must be 0, 1 or 2). In:
-   `arg0`, which keyboard; `arg1`, the setting. Out: 0 when set, -11 for no such keyboard, -12 for a bad value.
+/* Sets one of a USB keyboard's three-way settings in the library's record of it. In: `arg0`, which keyboard; `arg1`,
+   0, 1 or 2. Out: 0 when set, -11 for no such keyboard, -12 for a bad value.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/func_00198030.c func_00198030

@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BA56E8.c */
 /* netdnas: multiplies two big numbers, through a scratch number when the result is one of them. Adapted from OpenSSL
    0.9.4, crypto/bn/bn_mul.c (BN_mul). licence: ssleay (see THIRD_PARTY.md)
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -72,7 +72,7 @@ extern void func_006D61A8(unsigned long *out, unsigned long *a, int aWords, unsi
                           int bWords); /* bn_mul_normal */
 
 /* likely: BN_mul (high; same instructions as nethttp's BN_mul; name held: already a symbol of the game)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BA56E8.c func_00BA56E8
 int func_006D6080(BIGNUM *result, BIGNUM *a, BIGNUM *b, BN_CTX *ctx) {

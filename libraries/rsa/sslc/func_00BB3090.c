@@ -6,7 +6,7 @@
 extern unsigned char D_00716980[128];
 
 /* @bug: the leading blanks are skipped with the byte read before n is tested, so n <= 0 still reads f[0].
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BB3090.c func_00BB3090
 int EVP_DecodeBlock(unsigned char *t, unsigned char *f, int n) {

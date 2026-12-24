@@ -8,7 +8,7 @@ void *realloc(void *, unsigned int);
 
 /* Resizes a block of the web library's memory: through the game's function when one was set, otherwise through the C
    library.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libinsck/libinsck_357D40.c my_malloc
 void *xrealloc(void *p, unsigned int size) {

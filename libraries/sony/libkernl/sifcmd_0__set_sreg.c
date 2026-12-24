@@ -12,7 +12,9 @@
 #include "sdk/libkernl/eekernel_gp.h"
 #include "sdk/libkernl.h"
 
-/* Runs when the IOP sets one of the small shared status values: stores it.
+/* Runs when the second processor changes one of the small status numbers the two processors share. Stores the new
+   value.
+   In: `packet`, which number and its value; `state`, the link's record.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c _set_sreg

@@ -40,7 +40,8 @@ extern int topSema;
 
 extern ThreadRequestQueue topArg;
 
-/* Gives the number of the thread that was running when the interrupt came.
+/* Asks the console which job was running when the signal broke in. One request to the console's built-in program,
+   written in assembly. Out: the job's number.
    Games: Both games.
    Versions: Japanese. */
 static inline int iGetThreadId(void)  {
@@ -49,20 +50,25 @@ static inline int iGetThreadId(void)  {
     return thread;
 }
 
-/* From inside an interrupt handler, suspends a thread. Suspending the thread that was interrupted cannot be done on
-   the spot, so that case is queued for the helper thread.
+/* Called from a signal handler to pause a job. Any other job is paused on the spot. The job that was broken into
+   cannot be, so a note is left for the helper job (see InitThread).
+   In: `thread`, the job's number. Out: the job's number, or -1 when the number is bad or there is no helper job.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/thread.c iSuspendThread
 int iSuspendThread(int thread)  {
+    /* Which job did the signal break into? */
     int self = iGetThreadId();
     int i;
+    /* Step 1. A different job: pause it now. */
     if (self != thread) return _iSuspendThread__as_iSuspendThread(thread);
+    /* Step 2. The same job: check, then leave a note for the helper job. */
     if ((unsigned int)self >= 256 || topId == 0) return -1;
     i = topArg.writeIndex & (TOP_THREAD_REQUESTS - 1);
     topArg.writeIndex = i + 1;
     topArg.entries[i].command = THREAD_REQUEST_SUSPEND;
     topArg.entries[i].arg = self;
+    /* Step 3. Wake the helper job. */
     iSignalSema(topSema);
     return self;
 }

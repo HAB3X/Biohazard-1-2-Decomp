@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp): sceHTTPSetOption. A callback or write function is saved with the
    caller's global pointer. Returns 0, or -1 with the client's error set (a URI that can't be copied sets none).
    Written from the original code: open-bn's Linux build has other options.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #include <stdarg.h>
 #include <string.h>
 #include "http/scehttp_2.h"
@@ -16,7 +16,7 @@ int sceHTTPLibRestartThreads(struct sceHTTPClient *conn);
    address, a proxy, extra headers, the body to send, timeouts, the memory to receive into, and the secure (SSL)
    settings. Text values are copied, and the old value is freed. In: `conn`; `option`, which setting; then its value
    or values. Out: 0, or -1 on error (unknown setting, no memory, bad value).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int sceHTTPSetOption(struct sceHTTPClient *conn, int option, ...) {
     va_list ap;

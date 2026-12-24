@@ -5,16 +5,16 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #define D_005E5F40 buf
 #define func_002D9D28 sceNetcnfifInit
 #define func_002DA6B0 sceNetcnfifSetLatestEntry
 #define func_002DB028 sce_call_rpc
 #include "netgui/netcnf_string_request.h"
 
-/* Asks the driver to change a connection setting that is already saved. In: the settings file's name, the kind, and
+/* Asks the network settings driver for request 6 on a saved connection setting. In: the settings file, the kind, and
    the entry's name. Out: the request's result.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/sdk/netcnfif/func_002DA6B0.c func_002DA6B0
 s32 func_002DA6B0(const char *first, s32 setting, const char *second) {

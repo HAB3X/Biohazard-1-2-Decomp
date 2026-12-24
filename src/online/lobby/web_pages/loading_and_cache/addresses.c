@@ -126,8 +126,13 @@ static char *bs_url_dot_slash(char *pos, char *end) {
     return NULL;
 }
 
-/* Returns the first "/../" in url up to end, or NULL.
-   File 1 JP/US + File 2 only. */
+/* bs_url_dot_dot_slash: looks for "/../" in a web address. The online lobby shows pages from Capcom's server with
+   a small web browser, and a page's links may say "go up one folder" by writing "/../". Before following a link the
+   browser tidies the address (BsUrlParse), and this finds the next "/../" for it to remove. `pos` is where to start
+   looking and `end` is where the address stops. Gives the place of the first "/../", or NULL ("nowhere") when there
+   is none.
+   Games: File 1 JP/US + File 2 only.
+   Versions: Japanese. File 1's European disc has no online play. */
 // src: MH2 0x00730E80
 // src: MH1 0x005E8C70
 static char *bs_url_dot_dot_slash(char *pos, char *end) {

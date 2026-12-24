@@ -216,7 +216,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `remove_packet_group_in_use` | Takes a packet group off the list of those in use |
 | `add_memory_handle_in_use` | Notes a memory handle as in use, in the first free entry |
 | `remove_memory_handle_in_use` | Takes a memory handle off the list of those in use |
-| `is_block_free` | Tells whether a block is already on the stack of free blocks |
+| `is_block_free` | is_block_free: a check used when memory is handed back |
 | `return_node_block` | Gives a block back to the pool |
 | `recycle_model_node_arrays` | Gives a model's node blocks back to the block pool and clears the model's pointers to them |
 | `release_model_materials` | Frees the materials a model owns |
@@ -273,7 +273,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | Function | What it does |
 |---|---|
 | `init_movie_player` | Sets up the movie player (display timing and refresh rate) and clears its work area |
-| `Loading_Request` | Empty function |
+| `Loading_Request` | Loading_Request: does nothing; the player sees nothing from it |
 | `reset_resource_table` | Clears the resource table, resets the asset registry key and sets the load buffer pointers |
 | `clear_frame_callbacks` | clear_frame_callbacks: clear effect work |
 | `poll_cd_clock` | Read the clock every 20 calls |
@@ -298,7 +298,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `clear_two_shared_motion_bank_cursors` | Resets the two shared motion bank cursors to zero |
 | `func_001B1D30` | (empty) |
 | `reload_motion_banks_on_room_change` | The scenario's player motions, when they differ from the ones loaded |
-| `trim_model_part_arena_tail` | Gives back every part buffer after the last one still owned |
+| `trim_model_part_arena_tail` | trim_model_part_arena_tail: tidies the memory that holds the pieces of 3D models |
 | `EnemyType_SharesModels` | Whether enemy type `type` shares its models (its bit in D_006D6150), as 0 or 1 |
 | `RoomEnemies_CollectKinds` | The enemy kinds (and their models) the room's enemy sets have now, for the two enemy groups: the lists before are kept in prev\*, and D_0023BD84/5 say the ... |
 | `test_scene_record_in_active_group` | Whether an enemy set of a group's type is in the same area (by the group's table) as us |

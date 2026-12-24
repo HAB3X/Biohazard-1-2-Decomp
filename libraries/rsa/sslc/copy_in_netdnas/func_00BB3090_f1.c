@@ -4,7 +4,7 @@
    number of bytes written (three for every four characters, padding included), or -1 for bad input. RCOM 1.1.0, the
    crypto library under the overlay's SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB3090.c.
-   Games: File 1 only (its Japanese and US discs). Versions: Japanese. */
+   Games: File 1 JP/US only. Versions: Japanese. */
 #include "ssl/netdnas_sslc.h"
 
 /* class of each 7-bit character, as in func_006E3330: 0xE0 is white space, (value | 0x13) == 0xF3 is not data */
@@ -12,7 +12,7 @@ extern unsigned char D_00756058[128];
 
 /* @bug: the first character is read even when n is zero or less. */
 /* likely: EVP_DecodeBlock (high; SSLeay's encode.c function with the same character table)
-   Games: File 1 only (its Japanese and US discs).
+   Games: File 1 JP/US only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BB3090.c func_00BB3090
 int func_006E3558(unsigned char *t, unsigned char *f, int n) {

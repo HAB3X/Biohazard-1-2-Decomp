@@ -29,26 +29,34 @@ extern const float D_00600D10[];
 #define two8 ((float)2.5600000000e+02)
 #define twon8 ((float)3.9062500000e-03)
 
-/* The C maths library's helper for sine and cosine of big angles (newlib's __kernel_rem_pio2f): it works out the
-   remainder of an angle divided by a quarter turn, to full precision, so the result stays accurate however large the
-   angle is. Out: which quarter turn the angle falls in.
+/* The C maths library's helper for sines and cosines of big angles (newlib's __kernel_rem_pio2f). It finds what is
+   left of an angle after taking out whole quarter turns, using a long table of the digits of 2/pi so the answer stays
+   exact however big the angle is.
+   In: `x`, the angle split into pieces of 8 bits; `e0`, its scale; `nx`, how many pieces; `prec`, how exact the answer
+   must be; `ipio2`, the digit table. Out: which eighth of a turn the angle falls in (0 to 7); the remainder goes to
+   `y`.
+   Step map: (1) pick the digits needed; (2) multiply; (3) split off the whole quarter turns; (4) if the remainder is
+   too close to zero to trust, take more digits and do it again; (5) turn what is left into the answer.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libkernel/func_001A8738.c func_001A8738
 int func_001A8738(float *x, float *y, int e0, int nx, int prec, const __int32_t *ipio2)  {
         __int32_t jz,jx,jv,jp,jk,carry,n,iq[20],i,j,k,m,q0,ih;
         float z,fw,f[20],fq[20],q[20];
+        /* Step 1. How many digits of 2/pi are needed for this precision, and where in the table to start. */
         jk = D_00600D00[prec];
         jp = jk;
         jx = nx-1;
         jv = (e0-3)/8; if(jv<0) jv=0;
         q0 = e0-8*(jv+1);
         j = jv-jx; m = jx+jk;
+        /* Step 2. Multiply the angle's pieces by those digits, piece by piece. */
         for(i=0;i<=m;i++,j++) f[i] = (j<0)? zero : (float) ipio2[j];
         for (i=0;i<=jk;i++) {
             for(j=0,fw=0.0;j<=jx;j++) fw += x[j]*f[jx+i-j]; q[i] = fw;
         }
         jz = jk;
+/* Step 3. Break the product into 8-bit pieces, and take out the whole quarter turns; `n` counts them. */
 recompute:
         for(i=0,j=jz,z=q[jz];j>0;i++,j--) {
             fw = (float)((__int32_t)(twon8* z));
@@ -59,6 +67,8 @@ recompute:
         z -= (float)8.0*func_001A9360(z*(float)0.125);
         n = (__int32_t) z;
         z -= (float)n;
+        /* Is the remainder over a half? If so it is nearer the next quarter turn: count one more and flip the
+           remainder (the pieces are subtracted from all-ones, with a carry). */
         ih = 0;
         if(q0>0) {
             i = (iq[jz-1]>>(8-q0)); n += i;
@@ -90,6 +100,8 @@ recompute:
                 if(carry!=0) z -= func_001A9438(one,(int)q0);
             }
         }
+        /* Step 4. The remainder came out as exactly zero. If every low piece is zero the digits used were too few:
+           take more and go back to step 3. */
         if(z==zero) {
             j = 0;
             for (i=jz-1;i>=jk;i--) j |= iq[i];
@@ -104,6 +116,7 @@ recompute:
                 goto recompute;
             }
         }
+        /* Step 5. Drop empty pieces from the end, or split the top piece if it is too big, so the pieces are tidy. */
         if(z==(float)0.0) {
             jz -= 1; q0 -= 8;
             while(iq[jz]==0) { jz--; q0-=8;}
@@ -116,14 +129,18 @@ recompute:
                 iq[jz] = (__int32_t) fw;
             } else iq[jz] = (__int32_t) z ;
         }
+        /* Turn the pieces back into decimal numbers. */
         fw = func_001A9438(one,(int)q0);
         for(i=jz;i>=0;i--) {
             q[i] = fw*(float)iq[i]; fw*=twon8;
         }
+        /* Multiply by pi/2, held as a short table, to get the remainder in the angle's own units. */
         for(i=jz;i>=0;i--) {
             for(fw=0.0,k=0;k<=jp&&k<=jz-i;k++) fw += D_00600D10[k]*q[i+k];
             fq[jz-i] = fw;
         }
+        /* Add the terms up in the way the precision asks for: one number, two, or three that together carry the full
+           value. A flipped remainder is given a minus sign. */
         switch(prec) {
             case 0:
                 fw = 0.0;

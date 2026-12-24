@@ -10,7 +10,7 @@
 
 typedef unsigned int u_int;
 
-/* Sets whether VU1 stops on the D bit (FBRST bit 10).
+/* Switches the second vector unit's "D" debugging stop on or off. In: `bit`, 1 for on.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/sdk/libvu0/sceDevVu1PutDBit.c sceDevVu1PutDBit

@@ -3,7 +3,7 @@
 /* netdnas: allocates an empty to-be-signed part of a certificate revocation list. SSL-C 2.1.0, the overlay's SSL
    library.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BE1A28.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
 #define func_006E3848 func_006D2F80
@@ -23,7 +23,7 @@ extern int D_00710B90(X509_REVOKED **a, X509_REVOKED **b);  /* orders revoked en
 
 /* @bug: when a later allocation fails, the object and the members made so far are not freed. */
 /* likely: X509_CRL_INFO_new (high; SSLeay's x_crl.c function; the error is ASN.1 library 0xD, function 0xCD)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BE1A28.c func_00BE1A28
 X509_CRL_INFO *func_007108E0() {

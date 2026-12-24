@@ -21,23 +21,30 @@ typedef struct Alarm {
 
 extern Alarm *freeAlarms;
 
-/* Cancels an alarm set with SetTimerAlarm and frees its counter. Out: 0, or an error for a bad number.
+/* Cancels an alarm before it rings. Example: the web library cancels its time limit when the server answers in time.
+   In: `id`, the alarm's ticket from SetTimerAlarm. Out: 0 when cancelled, KE_ILLEGAL_ID for a ticket that is not
+   current.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/timeralarm.c ReleaseTimerAlarm
 int ReleaseTimerAlarm(int id)  {
     Alarm *alarm;
     int intr;
+    /* Find the alarm's record from the ticket. */
     alarm = ALARM_OF(id);
+    /* Step 1. Hold off interruptions. */
     intr = DIntr();
+    /* Step 2. Check the ticket against the record. No match: allow interruptions again and refuse. */
     if (id < 0 || ((id ^ alarm->counter) & 0xff) != 0) {
         if (intr) EIntr();
         return KE_ILLEGAL_ID;
     }
+    /* Step 3. Hand back the alarm's stopwatch and put its record on the free list. */
     FreeTimerCounter(alarm->counter);
     alarm->next = freeAlarms;
     freeAlarms = alarm;
     alarm->counter = 0;
+    /* Step 4. Allow interruptions again. */
     if (intr) EIntr();
     return 0;
 }

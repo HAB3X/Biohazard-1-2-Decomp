@@ -50,6 +50,12 @@ int iSignalSema(int);
    tested before their loops as well, and _sceFs_q is volatile (the waiting threads change it).
    Games: Both games.
    Versions: Japanese. */
+/* Runs when the second processor answers a file request (open, read, list a folder and so on). Copies the answer to
+   where the asker wanted it and wakes the asker. Every file the game reads through the file library finishes here.
+   In: `pkt`, the arriving message; `data` is not used.
+   Games: Both games.
+   Versions: Japanese. */
+// src: GODHAND src/cod/003b3ab8.c _sceFs_Rcv_Intr
 void _sceFs_Rcv_Intr(void *pkt, void *data) {
     FsCmdHdr *hdr = pkt;
     int sema;
@@ -64,16 +70,23 @@ void _sceFs_Rcv_Intr(void *pkt, void *data) {
     char *ubuf;
     int i;
 
+    /* Step 1. Find the answer area. There are two when the newer driver is loaded; the message says which. */
     ee_retbuf_sel = (_fs_rcv_bufdbl != 0) ? hdr->opt : 0;
     rcv = UNCACHED(_rcv_data_cmd[ee_retbuf_sel]);
+    /* Step 2. Read the answer's header: the asker's lock, which request it was, where the result goes and how long it
+       is. */
     __builtin_memcpy(&sema, rcv, sizeof(sema));
     __builtin_memcpy(&cmd, rcv + 4, sizeof(cmd));
     __builtin_memcpy(&result, rcv + 8, sizeof(result));
     __builtin_memcpy(&resultSize, rcv + 0xC, sizeof(resultSize));
+    /* Step 3. For an asker that is waiting, copy the result to its place. */
     if (sema >= 0) {
         memcpy(result, rcv + 0x10, resultSize);
     }
+    /* Step 4. Extra work for some requests. */
     switch (cmd) {
+    /* A read: the driver copies whole aligned blocks itself; the odd bytes at the front and end of the read come in
+       the answer and are copied into place here. */
     case SCEFS_CMD_READ:
         rd = (sceFsReadData *)(rcv + 0x14);
         if (rd->ssize > 0) {
@@ -91,16 +104,19 @@ void _sceFs_Rcv_Intr(void *pkt, void *data) {
             }
         }
         break;
+    /* A folder entry: copy the entry to the asker's area, if one was read. */
     case SCEFS_CMD_DREAD:
         if (*result > 0) {
             __builtin_memcpy(&dst, rcv + 0x14, sizeof(dst));
             __builtin_memcpy(dst, rcv + 0x18, 0x144);
         }
         break;
+    /* A file's details: copy them to the asker's area. */
     case SCEFS_CMD_GETSTAT:
         __builtin_memcpy(&dst, rcv + 0x14, sizeof(dst));
         __builtin_memcpy(dst, rcv + 0x18, 0x40);
         break;
+    /* Three requests whose answer starts with its length: copy that many bytes, at most 1,024. */
     case 23:    /* the three commands with a length-prefixed reply */
     case 25:
     case 26:
@@ -112,6 +128,8 @@ void _sceFs_Rcv_Intr(void *pkt, void *data) {
         memcpy(dst, rcv + 0x1C, len);
         break;
     }
+    /* Step 5. Tell the asker. A negative lock number marks a no-wait request: clear its entry in the list of open
+       no-wait requests. Otherwise free the lock, which wakes the asker. */
     if (sema < 0) {
         sema = -sema;
         for (i = 0; i < 32; i++) {

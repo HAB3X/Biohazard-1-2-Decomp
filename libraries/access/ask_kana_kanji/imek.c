@@ -6,7 +6,7 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #include "capcom/types_4.h"
 
 typedef long long s64;
@@ -89,7 +89,7 @@ int not_bhead();
 CH *alloc_base_from_comp_pool();
 
 /* Returns the size of Shift JIS text p in the dictionary's coding: two bytes a character.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002440E0
 int setkbuflen(u8 *p) {
@@ -108,7 +108,7 @@ int setkbuflen(u8 *p) {
 }
 
 /* Codes Shift JIS text for the dictionary: a one-byte character gets 0xFF in front.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00244150
 void setkbuf(u8 *src, u8 *dst) {
@@ -129,7 +129,7 @@ void setkbuf(u8 *src, u8 *dst) {
 
 /* Returns the length of the dictionary text at p once decoded; it ends at end or at a byte under 0x39, the class of
    the next word.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002441E0
 int getkbuflen(u8 *p, u8 *end) {
@@ -148,7 +148,7 @@ int getkbuflen(u8 *p, u8 *end) {
 }
 
 /* Decodes the dictionary text at src to dst and ends it with a zero byte.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00244240
 void getkbuf(u8 *dst, u8 *src, u8 *end) {
@@ -168,7 +168,7 @@ void getkbuf(u8 *dst, u8 *src, u8 *end) {
 }
 
 /* True for the first byte of a two-byte Shift JIS character.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int iskanji(u8 c) {
     if ((c >= 0x80 && c <= 0x9F) || (c >= 0xE0 && c <= 0xFC)) {
@@ -178,7 +178,7 @@ int iskanji(u8 c) {
 }
 
 /* Empties the records of all 80 typed characters without freeing their lists.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x002442F0
 void init_hchar(void) {
@@ -190,7 +190,7 @@ void init_hchar(void) {
 }
 
 /* Empties one typed character's record.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00244350
 void clear_hchar(HCHAR *h) {
@@ -208,7 +208,7 @@ void clear_hchar(HCHAR *h) {
 }
 
 /* Frees the lists of the typed characters from from up to to; keep as in free_hchar_one.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00244390
 void free_hchar(int from, int to, int keep) {
@@ -222,7 +222,7 @@ void free_hchar(int from, int to, int keep) {
 }
 
 /* Frees a typed character's clauses and candidates and, when keep is 0, the words found there too.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00244420
 void free_hchar_one(HCHAR *h, int keep) {
@@ -252,7 +252,7 @@ void free_hchar_one(HCHAR *h, int keep) {
 
 /* Returns the length of the clause from start that stays kana: up to the next character that can begin a clause, or
    to end.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 func_0059FC90(s32 start, s32 end) {
     s32 i;
@@ -266,7 +266,7 @@ s32 func_0059FC90(s32 start, s32 end) {
 }
 
 /* Puts the words c at the end of the words found at character i.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void append_base_chain_to_slot_word4(s32 i, CH *c) {
     CH **p = (CH **)&hchar[i].ch;
@@ -279,7 +279,7 @@ void append_base_chain_to_slot_word4(s32 i, CH *c) {
 
 /* Adds a word of len characters that is not in the dictionary (id -1), of class kind, to the words found at character
    pos; x17 becomes len + 1.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void append_literal_base_with_all_ones_key(s32 pos, s32 len, u8 kind) {
     CH *c;
@@ -298,7 +298,7 @@ void append_literal_base_with_all_ones_key(s32 pos, s32 len, u8 kind) {
 
 /* Makes the list of words for dictionary entry r, one for each word class, and returns the first; the list is shorter
    when memory runs out.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 CH *build_base_chain(s32 pos, SYNR *r) {
     s16 len = r->x00;
@@ -334,7 +334,7 @@ CH *build_base_chain(s32 pos, SYNR *r) {
 
 /* The points a clause ending in a key code gets: more for the return code, and for some codes of the modifier classes
    (4 to 6, and 8) when the next clause's class is in their range.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int ktu_match(u8 code, u8 cls, u8 range, int rank) {
     if (code == 0xD && cls == 0) {
@@ -359,7 +359,7 @@ int ktu_match(u8 code, u8 cls, u8 range, int rank) {
 }
 
 /* Returns the score x plus what a word of class a followed by one of class b adds to it.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 adjust_rank_midrange_class_pairs(u8 a, u8 b, s32 x) {
     if (a >= 0x14 && a < 0x19) {

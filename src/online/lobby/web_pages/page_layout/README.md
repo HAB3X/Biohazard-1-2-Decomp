@@ -53,7 +53,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `Html_MapKeyCode` | The key code (1-4 or 17) an access key gives a link, an input or a map area (the key a page comment set, HtmlState.accessKey), which it clears |
 | `Layout_Input` | Lays out and draws an &lt;INPUT> of w characters (w pixels for an image) at x, y; the pen moves past it |
 | `Layout_InputEnd` | &lt;INPUT ...>'s ">": the control's width (characters, or pixels for an image) and its layout |
-| `Layout_SelectEnd` | &lt;/SELECT>: the list's box (8 pixels a character of the longest option, plus 24) is laid out and drawn |
+| `Layout_SelectEnd` | Layout_SelectEnd: finishes a drop-down list on a web page |
 
 ### [line_of_text.c](line_of_text.c)
 

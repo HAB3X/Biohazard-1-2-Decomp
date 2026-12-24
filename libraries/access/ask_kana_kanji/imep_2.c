@@ -5,7 +5,7 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #include "capcom/types_4.h"
 
 #define gun_nkh D_0023C170      /* the candidate chosen, counted in its group */
@@ -25,7 +25,7 @@ void init_kouho();
 void disp_kouho();
 
 /* Returns how many candidates from k on fit in the window, at most 9 and at least 1; 0 when there is none.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00246FD0
 int inc_gun(KH *k) {
@@ -57,7 +57,7 @@ int inc_gun(KH *k) {
 
 /* Shows the next group of candidates. After the last one, starts again at the first when wrap is set; else it stays
    and returns 0.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247080
 int next_gun(int disp, int wrap) {
@@ -85,7 +85,7 @@ int next_gun(int disp, int wrap) {
 
 /* Shows the group of candidates before this one. Before the first one, goes to the last when wrap is set; else it
    stays and returns 0.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00247130
 int back_gun(int disp, int wrap) {

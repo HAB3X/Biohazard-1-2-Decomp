@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > op_load.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (op_load.c).
    op_push_pop: the coder's push and pop opcode.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* the donor headers' and sources' names for these */
 #define op_pop_args op_pop
@@ -18,7 +18,7 @@ int op_pop_args(OpCtx *ctx, unsigned int *operands, int n);
 /* The push/pop opcode: mode 0 push, 1 pop, otherwise 2. */
 /* Writes or reads register (reg & 0xF): mode 0 writes the low 16 bits with (highByte << 8 | lowByte),
  * mode 1 the high 16 bits, mode 2 takes the next code word. Without bit 0x80 in reg: error 2.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/op_load.c op_push_pop
 int op_push_pop(OpCtx *ctx, int mode, unsigned int operand1, unsigned int operand2, unsigned int operand3) {

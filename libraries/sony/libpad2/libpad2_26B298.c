@@ -17,19 +17,22 @@ extern void scePad2InitDmaDBuff(int i);
 
 extern char D_00223220[];
 
-/* Opens a connection to the controller in one port. The game does this once per port; afterwards it reads the
-   buttons through the connection. In: `p`, which port and kind of controller (0 for the defaults); `buf`, memory for
-   the controller's data, which must start on a 64-byte boundary. Out: the connection's number, or below 0 on error.
+/* Opens a connection to the controller in one port. The game does this once per port; after that it reads the buttons
+   through the connection.
+   In: `p`, which port and kind of controller (0 for the usual ones); `buf`, memory for the controller's data, which
+   must start on a 64-byte boundary. Out: the connection's number, or a negative number on failure.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B298.c scePad2CreateSocket
 int scePad2CreateSocket(P26B298* p, void* buf) {
     S26B298 s;
     int r;
+    /* Step 1. Refuse memory that does not start on a 64-byte boundary. */
     if ((int)buf & 0x3F) {
         scePrintf(D_00223220 /* "libpad2: buffer addr is not 64 byte align. %08x\n" */, buf);
         return -1;
     }
+    /* Step 2. Copy the caller's choices, or use blanks. */
     if (p) {
         s.f0 = p->f0;
         s.f8 = p->f4;
@@ -43,10 +46,13 @@ int scePad2CreateSocket(P26B298* p, void* buf) {
         s.f10 = 0;
         s.name.b[0] = 0;
     }
+    /* Step 3. Open the connection in the layer below. The memory is split in two halves, one for each of the two
+       newest readings. */
     s.f4 = 1;
     s.f0 |= 1;
     r = sceDbcCreateSocket(&s, buf, (char*)buf + 0x80);
     if (r < 0) return r;
+    /* Step 4. Record the connection as open and clear its readings. */
     D_004FBB88[r].used = 1;
     D_004FBB88[r].buf = buf;
     scePad2InitDmaDBuff(r);

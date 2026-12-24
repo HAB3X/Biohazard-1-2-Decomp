@@ -12,16 +12,18 @@ extern const unsigned short D_004A4E50[2][256],D_004A5250[2][256],D_004A5650[2][
 extern int scePrintf(const char *,...);
 extern unsigned short cnv_keypad(unsigned char,unsigned char);
 
-/* Turns a key's raw number from a USB keyboard into the letter or symbol it stands for. The online lobby's typing
-   uses it. In: `type`, the keyboard layout (three are built in); `mods`, which of Shift, Ctrl and so on are held;
-   `locks`, the Caps Lock and Num Lock lights; `key`, the raw number. Out: the character, with Shift and Caps Lock
-   applied; number-pad keys and keys with no character come back marked with a high bit.
+/* Turns a key's raw number from a USB keyboard into the character it stands for. The online lobby's typing depends on
+   it.
+   In: `type`, the keyboard layout (three are built in); `mods`, which of Shift, Ctrl and so on are held; `locks`, the
+   Caps Lock and Num Lock lights; `key`, the raw number. Out: the character. Number-pad keys and keys with no character
+   come back marked with a high bit.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/func_00223DB8.c sceUsbKbCnvRawCode
 unsigned short sceUsbKbCnvRawCode(int type,int mods,int locks,unsigned short key) {
  int shift;
  const unsigned short *table=0,v;
+ /* Step 1. Is either Shift key held? Pick the layout's table for with or without Shift. */
  shift=(mods&0x22)!=0;
  switch(type){
  case 0:table=D_004A4E50[shift];break;
@@ -29,11 +31,15 @@ unsigned short sceUsbKbCnvRawCode(int type,int mods,int locks,unsigned short key
  case 2:table=D_004A5650[shift];break;
  default:scePrintf("Arrangement error!\n");break;
  }
+ /* Step 2. No key gives nothing; a number of 256 or more is passed through. */
  if(!key)return 0;
  if(key>=256)return key;
+ /* Step 3. Look the key up. Number-pad keys are worked out from Num Lock; keys with no character keep their raw number
+    with a mark. */
  v=table[key];
  if(v==0x4000)v=cnv_keypad(locks,key);
  if(v==0x8000)v=key|0x8000;
+ /* Step 4. Caps Lock turns small letters into capitals, and with Shift held turns capitals back into small letters. */
  if((unsigned short)(v-'a')<26 && (locks&2))v-=32;
  if((unsigned short)(v-'A')<26 && (locks&2) && shift)v+=32;
  return v;

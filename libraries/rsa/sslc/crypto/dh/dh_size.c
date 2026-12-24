@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > dh > dh_size.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (dh_size.c).
    DH_size: the length of the prime in bytes, not counting a leading zero.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include <stdio.h>
 #include "rcom/r_eitems.h"
@@ -10,7 +10,7 @@
 
 /* The DH object of SSL-C: the key is an R_EITEMS list and the operations go through a PK_CTX that
  * DH_new_meth creates.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/crypto/dh/dh_size.c DH_size
 int DH_size(DH *dh) {

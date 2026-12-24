@@ -9,8 +9,8 @@
 #include "sdk/libdev/common_6.h"
 #include "sdk/libdev/libdev_internal.h"
 
-/* Says whether either vector unit (VU0 or VU1, the maths co-processors) is in the middle of a program. Out: 1 when
-   one is running, 0 when both are idle.
+/* Says whether either vector unit (the two maths co-processors) is in the middle of a program. Out: 1 when one is
+   running, 0 when both are idle.
    Games: Both games.
    Versions: Japanese. */
 // src: KFIV src/game/libdev/sceDevVu0ChkIdle.c sceDevVu0ChkIdle

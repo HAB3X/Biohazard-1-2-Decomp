@@ -10,8 +10,8 @@
 
 #include "sdk/libdev/libdev_internal.h"
 
-/* Checks that the first vector unit (VU0, the maths co-processor used for 3D sums) can carry on, and lets it carry
-   on when it had stopped at a break. Out: 1 when it is running or was started again, 0 when it stays stopped.
+/* Checks whether the first vector unit (VU0, the maths co-processor) can be used, and lets it carry on when it is in
+   the middle of a program. Out: 1 when usable, 0 when it stays stopped at a debugging stop.
    Games: Both games.
    Versions: Japanese. */
 // src: KFIV src/sce/libdev/sceDevVu0ChkCnd.c sceDevVu0ChkCnd
@@ -19,6 +19,8 @@ int sceDevVu0ChkCnd(void) {
     unsigned int s;
     int ret = 0;
 
+    /* Idle or stopped by force: usable as it is. At a "D" or "T" stop: not usable. Running: set the "carry on" bit and
+       call it usable. */
     switch (sceDevVu0GetCnd()) {
     case 0:
     case 3:

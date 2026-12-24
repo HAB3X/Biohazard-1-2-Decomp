@@ -9,7 +9,8 @@
 
 #include "sdk/libdev/libdev_internal.h"
 
-/* Sets whether VU0 stops on the T bit (FBRST bit 3).
+/* Switches on or off one of the first vector unit's debugging stops (the "T" stop). In: `on`, 1 for on, anything else
+   for off.
    Games: File 1 only.
    Versions: Japanese. */
 // src: KFIV src/sce/libdev/sceDevVu0PutDbf.c sceDevVu0PutDbf

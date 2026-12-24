@@ -37,7 +37,7 @@ typedef struct {
 extern char D_00719AE0[];
 
 /* X509's ASN.1 methods
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void *X509_get_issuer_name(X509 *x) {
     return x->cert_info->issuer;

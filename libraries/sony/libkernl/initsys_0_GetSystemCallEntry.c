@@ -15,7 +15,8 @@ extern int *_SyscallEntry;
 
 int Copy(void *dst, void *src, int size);
 
-/* the kernel's handler of system call `number`, read from its table
+/* Reads, from the console's built-in program, the address of the routine that handles one of its numbered requests.
+   The start-up repairs use it. In: `number`, the request. Out: the routine's address.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/initsys.c GetSystemCallEntry

@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_enc_mac.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_enc.c).
    SSL 3's key block derivation, handshake hash and record MAC.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* ssl/s3_enc.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -81,7 +81,7 @@ int ssl3_handshake_mac();
 #endif
 
 /* SSL-C: same derivation as the stock one, with allocated EVP digest contexts.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_enc.c ssl3_generate_key_block
 void ssl3_generate_key_block(s, km, num) SSL *s;
@@ -138,7 +138,7 @@ int num;
 
 /* SSL-C: no EVP_MD_CTX on the stack: the context is the SSL's md_ctx, copied with
  * EVP_MD_CTX_copy.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_enc.c ssl3_handshake_mac
 int ssl3_handshake_mac(s, in_ctx, sender, len, p)

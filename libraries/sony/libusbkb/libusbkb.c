@@ -109,8 +109,7 @@ const char D_00238D98[] = "libusbkb.a : RemoveIntcHandler() --> error\n";
 
 const char D_00238DC8[] = "libusbkb.a : DeleteSema() --> error\n";
 
-/* Shuts the USB keyboard library down: removes its interrupt handler and deletes its lock. Out: 0 when all went
-   well, otherwise how many steps failed.
+/* Shuts the USB keyboard library down. Out: 0 when all went well, -1 when a step failed.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbEnd
@@ -118,6 +117,7 @@ int sceUsbKbEnd(void)  {
 	int err = 0;
 	int intr, ret;
 
+	/* Step 1. With interruptions off, stop listening for the screen-timing signal that drives key repeat. */
 	intr = DIntr();
 	ret = RemoveIntcHandler(3, data_001E41C0.intc);
 	if (ret == 0)
@@ -128,6 +128,7 @@ int sceUsbKbEnd(void)  {
 		err = 1;
 		scePrintf(D_00238D98 /* "libusbkb.a : RemoveIntcHandler() --> error\n" */);
 	}
+	/* Step 2. Delete the library's lock. */
 	if (data_001CE5D8 != -1) {
 		if (DeleteSema(data_001CE5D8) < 0) {
 			err++;
@@ -142,9 +143,9 @@ int sceUsbKbEnd(void)  {
 
 const char D_00238DF0[] = "sceUsbKbGetInfo: sceSifCallRpc -> %d\n";
 
-/* Starts asking the IOP (the second processor, which the USB ports are wired to) which keyboards are plugged in. It
-   returns at once; sceUsbKbSync collects the answer. In: `info`, where the answer will go. Out: 0 when the question
-   was sent, -1 when the library is not started, -2 when sending failed.
+/* Starts asking the keyboard driver on the second processor which keyboards are plugged in. It returns at once;
+   sceUsbKbSync collects the answer. In: `info`, where the answer will go. Out: 0 when sent, -1 when the library is not
+   started, -2 when sending failed.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbGetInfo
@@ -153,12 +154,14 @@ int sceUsbKbGetInfo(UsbKbInfo *info)  {
 
 	if (data_001CE5D8 == -1)
 		return -1;
+	/* Take the library's lock; it is freed when the answer arrives. */
 	WaitSema(data_001CE5D8);
 	if ((ret = sceSifCallRpc(&data_001E4260, 1, 1, data_001E42C0, 16, data_001E4300, 144,
 	                         func_001BEF28, 0)) != 0) {
 		scePrintf(D_00238DF0 /* "sceUsbKbGetInfo: sceSifCallRpc -> %d\n" */, ret);
 		return -2;
 	}
+	/* Remember which question is out and where its answer goes. */
 	data_001E41C0.cmd = 1;
 	data_001E41C0.result = info;
 	return 0;
@@ -167,8 +170,8 @@ int sceUsbKbGetInfo(UsbKbInfo *info)  {
 const char D_00238E18[] = "sceUsbKbRead: sceSifCallRpc -> %d\n";
 
 /* Starts asking for the keys pressed on one keyboard. The lobby does this every frame while typing is possible. It
-   returns at once; sceUsbKbSync collects the answer. In: `no`, which keyboard; `data`, where the keys will go. Out:
-   0 when sent, -1 not started, -11 no such keyboard, -2 sending failed.
+   returns at once; sceUsbKbSync collects the answer. In: `no`, which keyboard; `data`, where the keys will go. Out: 0
+   when sent, -1 not started, -11 no such keyboard, -2 sending failed.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbRead
@@ -180,12 +183,14 @@ int sceUsbKbRead(u_int no, void *data)  {
 	if (no >= data_001E41C0.max)
 		return -11;
 	data_001E42C0[0] = no;
+	/* Take the library's lock; it is freed when the answer arrives. */
 	WaitSema(data_001CE5D8);
 	if ((ret = sceSifCallRpc(&data_001E4260, 2, 1, data_001E42C0, 16, data_001E4300, 80,
 	                         func_001BEF28, 0)) != 0) {
 		scePrintf(D_00238E18 /* "sceUsbKbRead: sceSifCallRpc -> %d\n" */, ret);
 		return -2;
 	}
+	/* Remember which question is out and where its answer goes. */
 	data_001E41C0.cmd = 2;
 	data_001E41C0.no = no;
 	data_001E41C0.result = data;
@@ -194,8 +199,8 @@ int sceUsbKbRead(u_int no, void *data)  {
 
 const char D_00238E40[] = "sceUsbKbGetLocation: sceSifCallRpc -> %d\n";
 
-/* Starts asking which USB port (and hub) a keyboard is plugged into. In: `no`, which keyboard; `location`, where the
-   answer will go. Out: as sceUsbKbRead.
+/* Starts asking which USB port a keyboard is plugged into. In: `no`, which keyboard; `location`, where the answer will
+   go. Out: 0 when sent, -1 not started, -11 no such keyboard, -2 sending failed.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbGetLocation
@@ -207,12 +212,14 @@ int sceUsbKbGetLocation(int no, void *location)  {
 	if (no >= data_001E41C0.max)
 		return -11;
 	data_001E42C0[0] = no;
+	/* Take the library's lock; it is freed when the answer arrives. */
 	WaitSema(data_001CE5D8);
 	if ((ret = sceSifCallRpc(&data_001E4260, 3, 1, data_001E42C0, 16, data_001E4300, 16,
 	                         func_001BEF28, 0)) != 0) {
 		scePrintf(D_00238E40 /* "sceUsbKbGetLocation: sceSifCallRpc -> %d\n" */, ret);
 		return -2;
 	}
+	/* Remember which question is out and where its answer goes. */
 	data_001E41C0.cmd = 3;
 	data_001E41C0.no = no;
 	data_001E41C0.result = location;
@@ -221,8 +228,8 @@ int sceUsbKbGetLocation(int no, void *location)  {
 
 const char D_00238E70[] = "sceUsbKbSetLEDStatus: sceSifCallRpc -> %d\n";
 
-/* Starts setting a keyboard's lights (Num Lock, Caps Lock, Scroll Lock). In: `no`, which keyboard; `led`, one bit
-   per light. Out: as sceUsbKbRead.
+/* Starts setting a keyboard's lights (Num Lock, Caps Lock, Scroll Lock). In: `no`, which keyboard; `led`, one bit per
+   light. Out: 0 when sent, -1 not started, -11 no such keyboard, -2 sending failed.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbSetLEDStatus
@@ -235,12 +242,14 @@ int sceUsbKbSetLEDStatus(int no, u_char led)  {
 		return -11;
 	data_001E42C0[0] = no;
 	data_001E42C0[1] = led;
+	/* Take the library's lock; it is freed when the answer arrives. */
 	WaitSema(data_001CE5D8);
 	if ((ret = sceSifCallRpc(&data_001E4260, 4, 1, data_001E42C0, 16, data_001E4300, 16,
 	                         func_001BEF28, 0)) != 0) {
 		scePrintf(D_00238E70 /* "sceUsbKbSetLEDStatus: sceSifCallRpc -> %d\n" */, ret);
 		return -2;
 	}
+	/* Remember which request is out. */
 	data_001E41C0.cmd = 4;
 	data_001E41C0.no = no;
 	data_001E41C0.result = 0;
@@ -250,7 +259,8 @@ int sceUsbKbSetLEDStatus(int no, u_char led)  {
 const char D_00238EA0[] = "sceUsbKbSetLEDMode: sceSifCallRpc -> %d\n";
 
 /* Chooses who works a keyboard's lights: the game, or the library by itself as the lock keys are pressed. In: `no`,
-   which keyboard; `mode`, 0 to 2. Out: as sceUsbKbRead, and -12 for a bad mode.
+   which keyboard; `mode`, 0 to 2. Out: 0 when sent, -1 not started, -11 no such keyboard, -12 bad mode, -2 sending
+   failed.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libusbkb.c sceUsbKbSetLEDMode
@@ -263,6 +273,7 @@ int sceUsbKbSetLEDMode(int no, u_int mode)  {
 		return -11;
 	if (mode >= 3)
 		return -12;
+	/* Note the choice in the library's record, then tell the driver. */
 	data_001E41C0.dev[no].ledmode = mode;
 	data_001E42C0[0] = no;
 	data_001E42C0[1] = mode;
@@ -272,6 +283,7 @@ int sceUsbKbSetLEDMode(int no, u_int mode)  {
 		scePrintf(D_00238EA0 /* "sceUsbKbSetLEDMode: sceSifCallRpc -> %d\n" */, ret);
 		return -2;
 	}
+	/* Remember which request is out. */
 	data_001E41C0.cmd = 5;
 	data_001E41C0.no = no;
 	data_001E41C0.result = 0;

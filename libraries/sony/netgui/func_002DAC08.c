@@ -5,7 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #define D_005E7F50 gsd
 #define D_005E7F98 gqd
 #define func_00105170 DeleteThread
@@ -21,8 +21,9 @@ void func_001096E8(void *);
 void func_001051B0(s32);
 void func_00105170(s32);
 
-/* Stops and deletes the library's worker thread and removes the service it ran. In: `a`, the thread's number.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+/* Removes the settings library's helper job: withdraws its service and waiting line, then stops and deletes the job.
+   In: `a`, the job's number.
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/sdk/netcnfif/func_002DAC08.c func_002DAC08
 void func_002DAC08(s32 a) { func_00109650(D_005E7F50, D_005E7F98); func_001096E8(D_005E7F98); func_001051B0(a); func_00105170(a); }

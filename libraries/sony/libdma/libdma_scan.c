@@ -16,8 +16,8 @@ unsigned int sceDmaPause(sceDmaChan *d);
 /* Spins while the channel runs; after about 16M polls it reports and pauses it. */
 extern char D_00219378[];
 
-/* Waits until a DMA channel's copy has ended. If it takes far too long it prints "libdma: sync timeout" and pauses
-   the channel. In: `d`, the channel.
+/* Waits until a channel's copy has ended. After about 16 million looks it prints "libdma: sync timeout" for developers
+   and pauses the channel. In: `d`, the channel.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libdma/libdma.c WaitDma

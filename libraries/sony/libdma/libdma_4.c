@@ -14,6 +14,10 @@
  * until real names are known.
    Games: Both games.
    Versions: Japanese. */
+/* Puts back a channel's control value, which starts its copy again after sceDmaPause. In: `a0`, the channel; `a1`, the
+   control value. Out: 1 when the channel was running just before, 0 when not.
+   Games: Both games.
+   Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_4.c sceDmaRestart
 int sceDmaRestart(int a0, int a1) {
     int tmp0;

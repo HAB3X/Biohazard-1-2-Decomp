@@ -13,8 +13,8 @@
 #include "sdk/libkernl.h"
 #define RETRY_CLOCK 0x800
 
-/* Runs from a timer when a data answer to the IOP could not be sent the first time: tries again, with the data, and
-   asks to be called once more if it still cannot.
+/* Runs from an alarm when a reply carrying data could not be sent because the link was full. Tries again, with the
+   data. Out: 0 when it went (do not ring again), otherwise the time until the next try.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c _alarm_rdata

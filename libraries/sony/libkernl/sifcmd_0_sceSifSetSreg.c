@@ -14,7 +14,7 @@
 
 extern unsigned int soft_reg[32];
 
-/* Sets one of the small shared status values. Out: the value.
+/* Sets one of the 32 small status numbers the two processors share. In: `reg`, which one; `value`. Out: `value`.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c sceSifSetSreg

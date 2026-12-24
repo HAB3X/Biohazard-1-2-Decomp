@@ -11,7 +11,7 @@ typedef struct { char pad[0x10]; R26B7C0* recs; char pad2[0x334 - 0x14]; } E26B7
 extern E26B7C0 D_004FBB88[];
 extern void* memset(void* d, int c, unsigned int n);
 
-/* Clears the two records that hold a controller's incoming data, and fills their button bytes with 0xFF, which is
+/* Clears the two stored readings of a controller connection, and fills their button bytes with 0xFF, the value for
    "nothing pressed". In: `i`, the connection.
    Games: Both games.
    Versions: Japanese. */

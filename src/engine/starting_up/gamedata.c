@@ -426,8 +426,12 @@ void remove_memory_handle_in_use(s32 handle) {
     }
 }
 
-/* Tells whether a block is already on the stack of free blocks.
-   Both games. */
+/* is_block_free: a check used when memory is handed back. The game keeps a pile of 1,152 pieces of memory ("blocks")
+   that it lends out and takes back; gFreeNodeBlockStack lists the ones nobody is using. This looks through that
+   list for `block`. Answers 1 when the block is already there (so it must not be given back a second time), 0 when
+   it is not.
+   Games: Both games.
+   Versions: Japanese. */
 static s32 is_block_free(u8 *block) {
     u8 **p = gFreeNodeBlockStack;
     s32 i;

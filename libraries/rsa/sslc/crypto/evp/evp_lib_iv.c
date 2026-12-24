@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > evp_lib_iv.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_lib_iv.c).
    EVP_CIPHER_CTX_iv: the context's current IV.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"

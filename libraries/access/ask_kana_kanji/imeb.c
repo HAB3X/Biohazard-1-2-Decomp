@@ -5,7 +5,7 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #include "capcom/g_alias.h"
 #include "capcom/types_4.h"
 #define func_mode D_0023C1B0
@@ -78,7 +78,7 @@ KH *take_kouho();
 int disp_select(void);
 
 /* Draws the first candidate of the clause at pos into buf; returns the number of characters.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023E7D0
 int first_makedisp(pos, len, buf)
@@ -89,7 +89,7 @@ u16 *buf; {
 }
 
 /* Keeps one candidate of the clause at pos, the chosen one when flag is 1, and frees the others.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 (mh1-xbox src/main/ime/ime_nm.c)
 void unify_khmem(int pos, int flag) {
@@ -119,7 +119,7 @@ void unify_khmem(int pos, int flag) {
 }
 
 /* The whole conversion as a Shift-JIS string, in outbuf.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023E8E0
 u8 *select_tostr(void) {

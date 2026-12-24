@@ -15,7 +15,8 @@
 unsigned int _sceSifSendCmd(unsigned int cid, int mode, void *packet, int size, void *src,
                                    void *dest, int len);
 
-/* Sends a command packet to the IOP; the form for use inside an interrupt handler.
+/* Sends a short message to the second processor. This is sceSifSendCmd in the form for signal handlers. Out: a ticket
+   for the transfer, or 0 when it could not be sent.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c isceSifSendCmd

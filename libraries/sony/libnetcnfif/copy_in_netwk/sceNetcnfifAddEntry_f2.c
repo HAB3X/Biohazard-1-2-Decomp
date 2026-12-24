@@ -17,12 +17,15 @@ extern int D_0048B370;
 extern int sceNetcnfifInit(void);
 extern int sce_call_rpc(RpcCd *, McArg *, int);
 
-/* Adds an entry to a network settings file (RPC 3).
+/* Asks the network settings driver to save a new connection setting. The settings screens call it when the player
+   saves a new connection. In: `name`, the settings file; `a1`, the kind (provider or network device); `name2`, the
+   entry's name. Out: the request's result.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_0027CB80.c sceNetcnfifAddEntry
 int sceNetcnfifAddEntry(const char *name, int a1, const char *name2) {
     McArg *p;
+    /* Fill in the request and send it as request 3. */
     sceNetcnfifInit();
     p = &D_005040C0;
     Libc_Strcpy__as_strcpy(p->name, name);

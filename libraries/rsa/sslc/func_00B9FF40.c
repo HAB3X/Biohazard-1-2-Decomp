@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00B9FF40.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: X509_NAME_new.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00B9FF40.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "nethttp/sslc/err.h"
 #include "nethttp/sslc/mem.h"
@@ -25,7 +25,7 @@ typedef struct X509_name_st {
 } X509_NAME;
 
 /* @bug: when BUF_MEM_new fails, the name and its stack are never freed.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00B9FF40.c func_00B9FF40
 X509_NAME *X509_NAME_new(void) {

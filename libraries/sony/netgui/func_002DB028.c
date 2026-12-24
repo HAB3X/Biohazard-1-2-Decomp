@@ -5,7 +5,7 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #define func_002DAF48 sce_cbfunc
 #define func_002DAF70 sce_create_sema
 #define func_002DB028 sce_call_rpc
@@ -19,19 +19,20 @@ extern char D_005FE5F0[];
 extern char func_002DAF48[];
 
 
-/* Sends one request to the network settings driver on the IOP, without waiting for the answer. It takes the lock
-   first; the lock is freed when the answer arrives. In: `arg0`, the link to the driver; `arg1`, the message block;
-   `arg2`, the request's number. Out: 0 when sent, below 0 on failure.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+/* Sends one request to the network settings driver without waiting for the answer. In: `arg0`, the connection; `arg1`,
+   the request area; `arg2`, the request's number. Out: 0 when sent, a negative number on failure.
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/sdk/netcnfif/func_002DB028.c func_002DB028
 s32 func_002DB028(void *arg0, void *arg1, s32 arg2) {
     s32 temp_v0;
 
+    /* Step 1. Take the lock. The lock is freed when the answer arrives. */
     temp_v0 = func_002DAF70();
     if (temp_v0 < 0) {
         printf(((void *)D_005FE5F0), arg2);
         return temp_v0;
     }
+    /* Step 2. Send the request. */
     return sceSifCallRpc(arg0, arg2, 1U, arg1, 0x1000, arg1, 0x1000, func_002DAF48, (void *) temp_v0);
 }

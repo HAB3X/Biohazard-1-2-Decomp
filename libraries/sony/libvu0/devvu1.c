@@ -20,8 +20,9 @@ typedef union {
 
 #define CTC2(value, reg) __asm__ volatile ("ctc2 %0, " reg : : "r" (value))
 
-/* Reads the quadword at addr through $vf1 and puts $vi1 and $vf1 back. Only VU0's own instructions reach its registers,
-   so each step is one of them.
+/* Reads 16 bytes from the memory of a vector unit (one of the console's two maths co-processors). Only the
+   co-processor's own instructions can reach that memory, so the read goes through two of its registers, which are
+   saved first and put back after. In: `addr`, which 16-byte slot. Out: the 16 bytes.
    Games: Both games.
    Versions: Japanese. */
 // src: CRASHWOC src/sdk/sce/devvu1.c sceVu0MemReadQ

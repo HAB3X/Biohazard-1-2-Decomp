@@ -15,12 +15,15 @@
 
 extern sceSifCmdState _data_table;
 
-/* Registers the function to call when a given command arrives from the IOP, with the caller's data base register
-   ($gp) so the function runs with the right one. In: `cid`, the command's number; `func`; `data`.
+/* Registers the function to call when one kind of message arrives from the second processor. Each Sony library does
+   this at start-up for the answers it expects.
+   In: `cid`, the kind of message; `func`, the function; `data`, a value handed to it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c sceSifAddCmdHandler
 void sceSifAddCmdHandler(unsigned int cid, sceSifCmdHandler func, void *data)  {
+    /* Kinds with the top bit set go in the table for Sony's libraries, the rest in the game's table. Either way the
+       caller's data base register is saved with the function, so the function can find its data when it is called. */
     if ((int)cid < 0) {
         _data_table.sysTable[cid & ~SIF_CMD_SYSTEM].func = func;
         _data_table.sysTable[cid & ~SIF_CMD_SYSTEM].data = data;

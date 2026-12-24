@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: the SHA-1 random generator (R_rand_meth_sha1), its output and
    seeding. Two 24-byte seeds and a counter are hashed, and each digest is mixed back into both seeds at places the
    counter picks. Written from the original code.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #include "http/byte_generator.h"
 #include "http/hmac_state.h"
 
@@ -17,7 +17,7 @@ int md_seed(HttpsByteSource *source, const void *buf, int n);
 
 /* Fills out with n random bytes, first seeding the generator with what out holds. Returns n, or 0 without a digest
    context.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int md_bytes(HttpsByteSource *source, unsigned char *out, int n) {
     PalRandomState *state = source->state;
@@ -71,7 +71,7 @@ int md_bytes(HttpsByteSource *source, unsigned char *out, int n) {
 }
 
 /* Mixes n bytes of buf into the generator's seeds. Returns n, or 0 without a digest context.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int md_seed(HttpsByteSource *source, const void *buf, int n) {
     PalRandomState *state = source->state;

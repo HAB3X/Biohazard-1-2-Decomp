@@ -67,28 +67,33 @@ Queue *QueueInit(int size);
 
 void sceTtyHandler(int event, int param, TtyInfo *ti);
 
-/* Opens the debug text channel on the developer's link and sets up its buffers. Out: 1 when open, 0 when not.
+/* Opens the debug text channel on the developer's cable. The C library's write and read call it on first use. Out: 1
+   when open, 0 when there is no cable to open it on.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/tty.c sceTtyInit
 int sceTtyInit(void)  {
     TtyPacket *packet;
 
+    /* Step 1. Empty the processor's fast copy of memory, then ask for the channel. */
     FlushCache(0);
     if ((tinfo.s = sceDeci2Open(PROTO_TTYP, &tinfo, (void *)sceTtyHandler)) < 0) {
         return 0;
     }
+    /* Step 2. Nothing waiting in either direction; set where arriving and departing text are kept. */
     tinfo.writing = 0;
     tinfo.wlen = 0;
     tinfo.rlen = 0;
     tinfo.rptr = UNCACHED(rbuf);
     tinfo.wptr = UNCACHED(wbuf);
+    /* Step 3. Fill in the fixed part of every outgoing message: this channel, from the game, to the developer's PC. */
     packet = (TtyPacket *)tinfo.wptr;
     packet->hdr.proto = PROTO_TTYP;
     packet->hdr.source = DECI2_NODE_EE;
     packet->hdr.destination = DECI2_NODE_HOST;
     packet->hdr.rsvd = 0;
     packet->reserved = 0;
+    /* Step 4. Set up the waiting line for typed text. */
     tinfo.queue = QueueInit(TTY_QUEUE_SIZE);
     return 1;
 }

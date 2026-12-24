@@ -26,8 +26,8 @@ extern SyscallEntry SysEntry_exit;
 int Copy(void *dst, const void *src, int size);
 
 
-/* Copies a block of memory. It runs inside the console's kernel, where the ordinary copy routines cannot be called.
-   Out: 0.
+/* Copies a block of memory one byte at a time. It is made to run inside the console's built-in program, where the
+   ordinary copy functions cannot be called. In: `dst`, to; `src`, from; `size`, how many bytes. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/exit.c kCopy
@@ -42,8 +42,9 @@ int kCopy(unsigned char *dst, unsigned char *src, unsigned int size) {
 void setup(int number, void *handler);
 
 
-/* Writes argv[0] = filename and argv[1..argc] into the kernel's argument area; returns the copied
- * filename.
+/* Writes a program's name and its start-up words into the area where the console's built-in program expects them,
+   before the game hands over to another program.
+   In: `filename`, the program; `argc`, `argv`, the words. Out: the copied name.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/exit.c SetArg
@@ -53,13 +54,17 @@ char *SetArg(const char *filename, int argc, char **argv) {
     char *strings = data;
     int length;
     int i;
+    /* Step 1. Install the small routine that lets this code write into the built-in program's memory. */
     setup(SysEntry_exit.number, SysEntry_exit.handler);
+    /* Step 2. Keep no more words than there is room for. */
     if (argc > EXEC_ARGC_MAX) argc = EXEC_ARGC_MAX;
+    /* Step 3. The area starts with a list of addresses, then the texts. Write the name's address, then the name. */
     Copy(slot, &data, 4);
     slot++;
     length = strlen(filename) + 1;
     Copy(data, filename, length);
     data += length;
+    /* Step 4. Do the same for each word. */
     for (i = 0; i < argc; i++) {
         Copy(slot, &data, 4);
         slot++;
@@ -71,7 +76,8 @@ char *SetArg(const char *filename, int argc, char **argv) {
 }
 
 
-/* Puts the processor's memory map back to its start-up state before the program hands over to another one.
+/* Puts the processor's memory map back to its start-up state, the last step before the game hands the console to
+   another program.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/exit.c TerminateLibrary
@@ -82,13 +88,14 @@ void TerminateLibrary(void) {
 
 extern char D_0021A8D0[];
 
-/* Starts another program that is already in memory, in place of this one. In: `entry`, where it starts; `gp`, its
-   data base register; `argc`, `argv`, its arguments.
+/* Starts another program that is already in memory, in place of this one. In: `entry`, where it starts; `gp`, its data
+   base register; `argc`, `argv`, its start-up words. Out: the console's result if the hand-over fails.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/exit.c ExecPS2
 int ExecPS2(void *entry, void *gp, int argc, char **argv) {
     int result;
+    /* Store the start-up words, reset the memory map, and ask the console to switch. */
     SetArg(D_0021A8D0 /* "" */, argc, argv);
     TerminateLibrary();
     result = _ExecPS2(entry, gp, argc, (char **)(_kExecArg + 4));
@@ -96,19 +103,20 @@ int ExecPS2(void *entry, void *gp, int argc, char **argv) {
 }
 
 
-/* Loads another program from the disc and runs it in place of this one. In: `filename`, the program; `argc`, `argv`,
-   its arguments. It does not return.
+/* Loads another program from the disc and runs it in place of this one. It does not return. In: `filename`, the
+   program; `argc`, `argv`, its start-up words.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/exit.c LoadExecPS2
 void LoadExecPS2(const char *filename, int argc, char **argv) {
+    /* Store the name and start-up words, reset the memory map, and ask the console to load and switch. */
     char *name = SetArg(filename, argc, argv);
     TerminateLibrary();
     _LoadExecPS2(name, argc, (char **)(_kExecArg + 4));
 }
 
 
-/* Ends the program and goes back to the console's own start screen. In: `status`, the exit code.
+/* Ends the program and returns to the console's own start screen. In: `status`, a number saying how it ended.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/exit.c Exit
@@ -120,7 +128,7 @@ void Exit(int status) {
 
 extern char D_0021A8D0[];
 
-/* Ends the program and starts the console's own menu (the "OSD"), with arguments.
+/* Ends the program and starts the console's own menu. In: `argc`, `argv`, words for the menu.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/exit.c ExecOSD

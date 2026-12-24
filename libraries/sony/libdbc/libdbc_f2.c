@@ -25,7 +25,8 @@ void DPRINT(const char *fmt, ...);
 
 extern char D_0022A148[];
 
-/* Asks the IOP driver to initialize a socket; returns the driver's answer, or 0 when the call fails.
+/* Asks the controller driver to set a connection up from scratch. In: `a`, the connection. Out: the driver's answer,
+   or 0 on failure.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcInitSocket
@@ -40,7 +41,8 @@ int sceDbcInitSocket(int a)  {
 
 extern char D_0022A168[];
 
-/* Asks the IOP driver to reset a socket; returns the driver's answer, or 0 when the call fails.
+/* Asks the controller driver to reset a connection, as after a controller is pulled out and put back. In: `a`, the
+   connection. Out: the driver's answer, or 0 on failure.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcResetSocket
@@ -55,7 +57,8 @@ int sceDbcResetSocket(int a)  {
 
 extern char D_0022A188[];
 
-/* Asks the IOP driver for the state of a socket's device; returns the driver's answer, or 0 when the call fails.
+/* Asks the controller driver for the state of the device on a connection. In: `a`, the connection. Out: the state, or
+   0 on failure.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcGetDeviceStatus

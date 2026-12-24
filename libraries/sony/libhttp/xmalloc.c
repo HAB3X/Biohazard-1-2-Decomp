@@ -7,7 +7,7 @@ extern void *(*sceHTTPLibMallocFunction)(unsigned int);
 void *malloc(unsigned int);
 
 /* Gets memory for the web library: from the game's function when one was set, otherwise from the C library.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libinsck/libinsck_357D40.c my_malloc
 void *xmalloc(unsigned int size) {

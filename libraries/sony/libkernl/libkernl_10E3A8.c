@@ -31,7 +31,8 @@ typedef struct { int size; int count; unsigned char* rd; unsigned char* wr; unsi
 
 extern Ring_0010E4E8 D_0023CF80;
 
-/* Sets up the empty ring-shaped queue that holds debug text waiting to be sent. In: `size`. Out: the queue.
+/* Sets up the empty ring-shaped waiting line that holds debug text typed by a developer. In: `size`, how many
+   characters it holds. Out: the line's record.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libkernl/libkernl_10E3A8.c QueueInit

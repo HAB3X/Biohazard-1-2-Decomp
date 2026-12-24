@@ -4,7 +4,7 @@
    the word kernels directly (bn_sqr_comba8 or bn_sqr_normal to square, bn_mul_comba8 or bn_mul_normal to multiply,
    comba when the operands have 8 words), zeroes the product up to 2 * nl words and reduces it with
    bn_from_montgomery_words.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"

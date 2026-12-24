@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > r_eitem_items.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_eitem_items.c).
    R_EITEMS_add_item and the growth of an item list.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "rcom/r_eitem.h"
 #include "rcom/r_eitems.h"
@@ -13,7 +13,7 @@
  */
 /* Grows the items array to n entries. Returns 1 when the allocation fails, 0 otherwise (also when
  * there is nothing to do: n not above count, or not positive).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/r_eitem_items.c R_EITEMS_resize
 #line 13

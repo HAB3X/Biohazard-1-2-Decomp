@@ -12,9 +12,8 @@
 
 extern void func_001990A8(void *, void *);
 
-/* Builds the matrix that holds the colours of three lights and of the room's general (ambient) light, one per row.
-   The body is Sony's sceVu0LightColorMatrix. In: `arg0`, the matrix to fill; `arg1` to `arg3`, the light colours;
-   `arg4`, the ambient colour.
+/* Builds the matrix that holds the colours of three lights and of the room's general light, one per row. The body is
+   Sony's sceVu0LightColorMatrix. In: the matrix to fill, the three light colours, and the general colour.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/func_001995A0.c func_001995A0

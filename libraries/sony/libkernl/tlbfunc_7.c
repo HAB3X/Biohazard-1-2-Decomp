@@ -10,7 +10,8 @@
 
 typedef unsigned int u_int;
 
-/* Overwrites one entry of the memory map; the form for interrupt handlers.
+/* Overwrites one entry of the processor's memory map. Form for signal handlers. One built-in request, written in
+   assembly.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/tlbfunc.c iSetTLBEntry

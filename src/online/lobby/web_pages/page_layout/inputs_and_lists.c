@@ -225,9 +225,15 @@ void Layout_InputEnd(void) {
     }
 }
 
-/* </SELECT>: the list's box (8 pixels a character of the longest option,
- * plus 24) is laid out and drawn.
- * File 1 JP/US + File 2 only. */
+/* Layout_SelectEnd: finishes a drop-down list on a web page. The online lobby shows pages from Capcom's server
+ * (sign-up forms, news) with a small web browser. A page written in HTML marks a drop-down list, the kind you open
+ * to pick one choice, with <SELECT> ... </SELECT>; the browser calls this when it reaches the closing </SELECT>.
+ * What the player sees: the list's closed box. It is as wide as the longest choice (8 dots a letter) plus 24 dots,
+ * and 20 dots high. If it does not fit on the rest of the line, it goes to the next line.
+ * The browser goes over a page three times (measure, lay out, draw); the box is only drawn on the draw pass, and a
+ * list inside a table is left to Layout_CellSelectEnd.
+ * Games: File 1 JP/US + File 2 only.
+ * Versions: Japanese. File 1's European disc has no online play. */
 void Layout_SelectEnd(void) {
     HtmlLine *line;
     u16 x2;

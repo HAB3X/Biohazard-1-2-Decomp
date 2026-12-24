@@ -39,7 +39,8 @@ extern char D_002176D2[];
 
 int IsT10K(void);
 
-/* Returns the console's screen shape setting.
+/* Gives the screen shape chosen in the console's settings: 4:3, full or 16:9. Out: the choice's number. On a
+   developer's test console a fixed value is given.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libscf.c sceScfGetAspect
@@ -52,7 +53,8 @@ int sceScfGetAspect(void)  {
 	return p.screenType;
 }
 
-/* Returns the console's digital audio output setting.
+/* Gives the digital sound output setting from the console's settings. Out: the setting. On a developer's test console
+   a fixed value is given.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libscf.c sceScfGetSpdif
@@ -82,11 +84,13 @@ typedef struct {
 
 void AdjustTime(sceCdCLOCK *t, int min);
 
-/* Turns the clock's time, kept in Japan's time zone, into local time: adds the time zone and summer time.
+/* Turns the console clock's reading, which is always Japan time, into the owner's local time. In: `rtc`, the reading,
+   changed in place.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libscf.c sceScfGetLocalTimefromRTC
 void sceScfGetLocalTimefromRTC(sceCdCLOCK *rtc)  {
+	/* Take off Japan's 540 minutes, add the owner's time zone, and add an hour when summer time is on. */
 	int tz = sceScfGetTimeZone();
 	int st = sceScfGetSummerTime();
 

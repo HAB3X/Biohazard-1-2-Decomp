@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > open source > newlib > copy in netdnas > pagealloc.c */
 /* netdnas: the page allocator under the library's heap (the same code as INSDNAS.BIN's): malloc_pages and map_pages of
    phkmalloc, FreeBSD's malloc.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #include "http/types_5.h"
 
 #define NULL 0
@@ -42,7 +42,7 @@ void *memset(void *dst, s32 c, u32 n);
 void func_006C8A18(PageSpan *span);
 
 /* Takes `pages` pages from the top of the arena; 0 if it or the state table is full.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 u32 func_006C7B70(u32 pages) {
     u32 old = D_0078BB08;
@@ -57,7 +57,7 @@ u32 func_006C7B70(u32 pages) {
 }
 
 /* Hands out whole pages for `size` bytes: the first free span big enough, else new pages from the arena.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 u32 func_006C7BE8(u32 size) {
     PageSpan *span;

@@ -3,7 +3,7 @@
 /* netdnas: the TLS 1.0 pseudo-random function: P_MD5 over the first half of the secret XOR P_SHA1 over the second
    (the halves share a byte when the length is odd). Adapted from OpenSSL_0_9_2b, ssl/t1_enc.c (tls1_PRF). See
    THIRD_PARTY.md.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
  *
@@ -67,7 +67,7 @@ extern s32 func_00709E28(const EVP_MD *digest, const u8 *secret, s32 secretLengt
                          u8 *out, s32 outputLength); /* tls1_P_hash */
 
 /* likely: tls1_PRF (high; same instructions as nethttp's tls1_PRF; name held: already a symbol of the game)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BDA3D8.c func_00BDA3D8
 s32 func_00709FF0(const EVP_MD *md5, const EVP_MD *sha1, const u8 *seed, s32 seedLength, const u8 *secret,

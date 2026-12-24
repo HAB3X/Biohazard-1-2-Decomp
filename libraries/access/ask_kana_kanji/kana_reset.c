@@ -2,7 +2,7 @@
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): the kana-kanji engine's reset.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #include "common.h"
 
 extern s32 dic_fd;
@@ -96,7 +96,7 @@ void *memset(void *, int, u32);
    compiler knows the two stores cannot overlap and moves the 1 up again. Only an access past the name's declared
    size is kept in place, so that is what the original wrote: most likely a reset routine reaching another file's
    static variable through its neighbour.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void func_0059A980(void) {
     s32 i;

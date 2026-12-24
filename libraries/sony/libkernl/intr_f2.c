@@ -6,7 +6,7 @@
 #include "sdk/libkernl/eekernel_4.h"
 #define SYNC() __asm__ __volatile__("sync" : : : "memory")
 
-/* Switches an interrupt on and waits for the write to finish.
+/* Switches on one kind of interruption. Form for signal handlers. In: `cause`, the kind. Out: the console's answer.
    Games: File 2 only.
    Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c iEnableIntc
@@ -16,7 +16,7 @@ int iEnableIntc(int cause) {
     return r;
 }
 
-/* Switches an interrupt off and waits for the write to finish.
+/* Switches off one kind of interruption. Form for signal handlers. In: `cause`, the kind. Out: the console's answer.
    Games: File 2 only.
    Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c iDisableIntc

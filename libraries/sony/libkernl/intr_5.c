@@ -10,8 +10,9 @@
 #include "sdk/libkernl/eeregs.h"
 #include "sdk/libkernl/libkernl_internal_2.h"
 
-/* intr.o's own file static setup (initsys.o holds the global of the same
-   name); InitAlarm calls it.
+/* Asks the console's built-in program to put a routine in its table of numbered requests (built-in request 116). The
+   start-up repairs use it. In: `num`, the request's number; `addr`, the routine. Assembly, because a built-in request
+   is a single processor instruction.
    Games: Both games.
    Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c setup

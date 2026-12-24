@@ -22,17 +22,20 @@ void sceVu0RotMatrixX(sceVu0FMATRIX m0, sceVu0FMATRIX m1, float rx);
 
 void sceVu0RotMatrixY(sceVu0FMATRIX m0, sceVu0FMATRIX m1, float ry);
 
-/* Rotates a matrix about the z, then the y, then the x axis.
+/* Turns a matrix by three angles, one about each axis. The game uses it to face a model in a direction. In: `m0`, the
+   result; `m1`, the matrix to turn; `rot`, the three angles in radians.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libvu0.c sceVu0RotMatrix
 void sceVu0RotMatrix(sceVu0FMATRIX m0, sceVu0FMATRIX m1, sceVu0FVECTOR rot)  {
+	/* Turn about the z axis, then y, then x. */
 	sceVu0RotMatrixZ(m0, m1, rot[2]);
 	sceVu0RotMatrixY(m0, m0, rot[1]);
 	sceVu0RotMatrixX(m0, m0, rot[0]);
 }
 
-/* Builds the matrix that gives a normal's brightness for three light directions.
+/* Builds the matrix that holds the directions of up to three lights, ready for working out how brightly each surface
+   of a model is lit. In: `m`, the matrix to fill; `l0`, `l1`, `l2`, the directions the three lights shine in.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libvu0.c sceVu0NormalLightMatrix
@@ -40,6 +43,7 @@ void sceVu0NormalLightMatrix(sceVu0FMATRIX m, sceVu0FVECTOR l0, sceVu0FVECTOR l1
 	float mul;
 	sceVu0FVECTOR t;
 
+	/* Step 1. Turn each direction round so it points toward its light, and make it one unit long. */
 	mul = -1.0;
 	sceVu0ScaleVector(t, l0, mul);
 	sceVu0Normalize(m[0], t);
@@ -48,13 +52,16 @@ void sceVu0NormalLightMatrix(sceVu0FMATRIX m, sceVu0FVECTOR l0, sceVu0FVECTOR l1
 	sceVu0ScaleVector(t, l2, mul);
 	sceVu0Normalize(m[2], t);
 
+	/* Step 2. Fill the fourth row with the standard "no change" values. */
 	m[3][0] = m[3][1] = m[3][2] = 0.0f;
 	m[3][3] = 1.0f;
 
+	/* Step 3. Swap rows and columns, the form the lighting sums need. */
 	sceVu0TransposeMatrix(m, m);
 }
 
-/* Builds the light colour matrix from three light colours and the ambient colour.
+/* Builds the matrix that holds the colours of three lights and of the room's general light, one per row. In: `m`, the
+   matrix to fill; `c0`, `c1`, `c2`, the three light colours; `a`, the general ("ambient") colour.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libvu0.c sceVu0LightColorMatrix

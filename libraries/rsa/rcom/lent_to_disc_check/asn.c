@@ -1,7 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > asn.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (asn.c).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/asn.c
 /*
@@ -35,7 +35,7 @@ extern char _A_EndConstructedSet;
 
 /* Copies the contents into the pool of ctx when size is not 0, otherwise keeps the pointer.
  * BER_ERR_ALLOC when the allocation fails.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int ASN_AddElement(AsnEncodeCtx *ctx, int tag, unsigned char *tagBytes, void *data, unsigned int size)
 {
@@ -55,7 +55,7 @@ int ASN_AddElement(AsnEncodeCtx *ctx, int tag, unsigned char *tagBytes, void *da
 
 /* Appends {data, size, tag, tagBytes} to the elements of ctx; a tag 31 needs its tag number octets
  * (BER_ERR_DATA). The array grows by 10 elements, all allocated.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int ASN_AddElementPointer(AsnEncodeCtx *ctx, int tag, unsigned char *tagBytes, void *data, unsigned int size)
 {
@@ -101,7 +101,7 @@ int ASN_AddElementPointer(AsnEncodeCtx *ctx, int tag, unsigned char *tagBytes, v
 }
 
 /* Finds the first top-level entry of the template whose tag is `tag`; *out gets the entry or 0.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void ASN_GetSubTemplate(AsnTemplateEntry *tmpl, int tag, AsnTemplateEntry **out)
 {
@@ -124,7 +124,7 @@ notfound:
 }
 
 /* The PrintableString characters: A-Z a-z 0-9 space ' ( ) + , - . / : = ?
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int ASN_IsPrintableString(char *data, unsigned int len)
 {
@@ -168,7 +168,7 @@ valid:
 
 /* Counts the entries of the template that make up one top-level element, following the nesting of
  * the constructed entries (0x20, 0x1400) and their 0x103 ends. *outCount is updated at every step.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void _A_GetElementEntryCount(int *outCount, AsnTemplateEntry *entries)
 {
@@ -201,7 +201,7 @@ void _A_GetElementEntryCount(int *outCount, AsnTemplateEntry *entries)
 /* The encoded length of one top-level element from elems[0]: recursive on constructed values,
  * iterative on 0x800 segments, plus the header from _A_EncodeType. *idxOut gets the number of
  * elements used. 0x802 when the sum overflows.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int _A_GetElementLen(unsigned int *lenOut, unsigned int *idxOut,
                      AsnElement **elems)
@@ -251,7 +251,7 @@ int _A_GetElementLen(unsigned int *lenOut, unsigned int *idxOut,
 /* Serializes one element and its children backwards from the end of the buffer, so that each
  * header, known only after its contents, lands in front of them. In a SET the new element is moved
  * to its DER position (_A_FindPositionInSet).
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void _A_ConstructElement(char *base, unsigned int *lenOut, unsigned int size,
                          unsigned int *idxOut, AsnElement **elems, unsigned int i)
@@ -307,7 +307,7 @@ encode:
 
 /* Finds the offset from data at which target/targetLen goes in a SET sorted on the encodings;
  * totalLen when it goes last. Returns the error of _A_DecodeType, if any.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int _A_FindPositionInSet(unsigned int *outPos, void *target, unsigned int targetLen,
                           unsigned char *data, unsigned int totalLen)
@@ -345,7 +345,7 @@ int _A_FindPositionInSet(unsigned int *outPos, void *target, unsigned int target
 
 /* The total length (header, contents and end of contents) of an indefinite-length element: decodes
  * its header, then walks the contents recursively up to the 00 00 octets.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int _A_GetIndefiniteElementLen(unsigned int *outLen, unsigned char *data, unsigned int maxlen)
 {
@@ -394,7 +394,7 @@ void ASN_SetDecodeFieldName(BER_ELEMENT *item, char *name)
 /* Builds the hierarchical field name "<ctx->name>[<index>].<name>" in the buffer of `name`, growing
  * it in place; index (unsigned)-1 is no index. Returns its first argument, a status passed
  * through.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int _A_ConstructFieldName(int status, AsnTemplateEntry *ctx, char *name,
                           unsigned int index, char **out)
@@ -454,7 +454,7 @@ int _A_ConstructFieldName(int status, AsnTemplateEntry *ctx, char *name,
 
 /* Removes the first field of a hierarchical name, "a.b.c" -> "b.c", in place; with no '.' the
  * buffer is freed and *p set to 0.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void _A_StripFirstField(char **p)
 {

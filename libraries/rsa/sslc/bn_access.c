@@ -15,7 +15,7 @@ typedef struct {
 extern BIGNUM D_0071B420;
 
 /* one
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 BIGNUM *BN_value_one(void) {
     return &D_0071B420;

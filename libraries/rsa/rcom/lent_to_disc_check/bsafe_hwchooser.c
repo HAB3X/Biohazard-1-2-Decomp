@@ -1,7 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > bsafe_hwchooser.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_hwchooser.c).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_hwchooser.c
 /*
@@ -138,7 +138,7 @@ static int PrepareAmEntry(HwAlgorithmMethod *entry, int n, HwAlgorithmMethod **t
  * entries): the last two -1, then the 1s of the closing entry already in templateList, keeping one more
  * slot for each entry of templateList that belongs to obj. Nothing when templateList has no closing entry.
  * Returns 0.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 static int PrepareAmEntry(entry, n, templateList, obj)
 	HwAlgorithmMethod *entry;
@@ -179,7 +179,7 @@ found:
 /* Allocates the pool (36 bytes, B_MemoryPoolConstructor) and the closing entry (24 bytes plus the
  * flag table, aligned to 8), and with the pool the array of n pointers in *pOut, filled with 0xFF,
  * the closing entry and the final 0. BE_ALLOC when memory runs out.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 static int BuildAmArray(pOut, n, obj, handle, deviceName)
 	HwAlgorithmMethod ***pOut;
@@ -270,7 +270,7 @@ static int CountAmList(templateList, softwareList, obj, pCount)
  * its methods, builds the array, copies the entries of templateList up to the AM_FAUX_AIT one (installing
  * those that belong to the chooser) and appends the softwareCount entries of softwareList. On error the chooser
  * is destroyed and *pOut set to 0.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int B_CreateHardwareChooser(templateList, pOut, softwareList, chooser, chooserArg)
 	HwAlgorithmMethod **templateList;
@@ -368,7 +368,7 @@ destroy:
 /* *pObj is an array of pointers closed by 0. Finds the last entry, checks that it is the
  * AM_FAUX_AIT one and destroys its device: the pool, the close method of the chooser object, the
  * device and the entry.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void B_DestroyHardwareChooser(HwAlgorithmMethod ***pObj)
 {
@@ -403,7 +403,7 @@ void B_DestroyHardwareChooser(HwAlgorithmMethod ***pObj)
 /* Finds the first entry of `array` with the method (infoType, encryptFlag, alga) before the
  * AM_FAUX_AIT entry and, if the device installed it, records the device name in the cache under
  * DEVICE_NAME_FLAG.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int SetDeviceName(BsafeAlgorithmObj *algorithm, B_AlgorithmInfoType *infoType, int encryptFlag, void *alga,
                   HwAlgorithmMethod **array)

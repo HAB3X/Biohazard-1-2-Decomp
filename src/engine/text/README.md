@@ -227,7 +227,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `measure_text_width` | Returns how many cells wide s is: its length unless the font is UTF-8; then 2 for a control character, 1 for ASCII (when the font does not map all of Unicode), ... |
+| `measure_text_width` | measure_text_width: works out how wide a line of text will be on screen, so that menus can centre it or fit it in a box |
 
 ### [utf8_to_unicode.c](utf8_to_unicode.c)
 

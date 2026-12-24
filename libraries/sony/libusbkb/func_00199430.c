@@ -21,10 +21,10 @@ extern void func_00199078(void *, void *, s32);
 extern void func_00198F40(void *, void *);
 
 
-/* Builds a camera matrix (a grid of 16 numbers that turns positions in the world into positions as the camera sees
-   them) from where the camera is, which way it looks and which way is up. The body is Sony's sceVu0CameraMatrix; the
-   name here is ours and is misleading. In: `arg0`, the matrix to fill; `arg1`, the camera's position; `arg2`, the
-   direction it looks; `arg3`, the up direction.
+/* Builds a camera matrix: the grid of 16 numbers that turns positions in the world into positions as the camera sees
+   them. The body is Sony's sceVu0CameraMatrix; the name here is ours and is misleading.
+   In: `arg0`, the matrix to fill; `arg1`, where the camera is; `arg2`, the direction it looks in; `arg3`, which way is
+   up.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/copy_scratchpad_render_vectors.c copy_scratchpad_render_vectors
@@ -34,11 +34,16 @@ void copy_scratchpad_render_vectors(int arg0, int arg1, int arg2, int arg3) {
     u8 buffer3[32];
     u8 buffer4[16];
 
+    /* Step 1. Start from the "no change" matrix. */
     func_00199120(buffer);
+    /* Step 2. "Sideways" is at right angles to both up and the looking direction. Make it one unit long. */
     func_00198E70((int)buffer4, arg3, arg2);
     func_00198EB8((int)buffer, (int)buffer4);
+    /* Step 3. Make the looking direction one unit long, and work out the true "up" at right angles to it and sideways. */
     func_00198EB8((int)buffer3, arg2);
     func_00198E70((int)buffer2, (int)buffer3, (int)buffer);
+    /* Step 4. Put the camera's position in, then turn the whole thing into its opposite, which is what moves the world
+       in front of the camera. */
     func_00199078(buffer, buffer, arg1);
     func_00198F40((void *)arg0, buffer);
 }

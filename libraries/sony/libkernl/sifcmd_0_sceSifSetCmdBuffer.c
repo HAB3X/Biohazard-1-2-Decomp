@@ -15,7 +15,8 @@
 
 extern sceSifCmdState _data_table;
 
-/* Gives the command link a table for the game's own command handlers. Out: the table used before.
+/* Gives the message link a table to hold the game's own message functions. In: `table`, the table; `count`, how many
+   it holds. Out: the table used before.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c sceSifSetCmdBuffer

@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_rand.c). The random generator objects of RCOM
    (R_rand_*): a 20-byte object of three methods (bytes, seed, ctrl), a state and flags. ctrl commands: 1 init, 2
    cleanup, 3 entropy count, 16 add entropy.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "rcom/r_rand.h"
 #include "rcom/r_com.h"

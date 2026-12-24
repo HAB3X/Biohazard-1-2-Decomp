@@ -3,7 +3,7 @@
    character codes.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #include "common.h"
 
 extern u16 wdsbuf[];        /* the text widened to 16 bits */
@@ -16,7 +16,7 @@ int row_cell_to_two_byte_code(int c);
    picks the flag put on each byte. Returns 0, or 1 plus the number of characters read before one that could not be
    converted.
    match: !(!*src) keeps the byte test as a value, and p moves on before n is taken down.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 int convert_command_text_to_external_two_byte_romanization(int *args) {
     u8 *src = (u8 *)args[0];

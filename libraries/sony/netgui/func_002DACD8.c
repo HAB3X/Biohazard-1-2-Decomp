@@ -10,9 +10,9 @@
 
 extern void printf(const char *, ...);
 
-/* Prints every field of a connection-settings record (address, DNS servers, phone numbers, user name and so on) to
-   the debug console. A developer's aid; the player never sees it. In: `p`, the record.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+/* Prints every field of a connection-settings record to the developer's debug screen: addresses, phone numbers, user
+   name and the choices. A player never sees it. In: `p`, the record.
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/sdk/netcnfif/func_002DACD8.c func_002DACD8
 void func_002DACD8(char *p) {

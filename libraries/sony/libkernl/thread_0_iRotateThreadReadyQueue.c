@@ -35,18 +35,22 @@ extern int topSema;
 
 extern ThreadRequestQueue topArg;
 
-/* From inside an interrupt handler, asks for the next thread of a given priority to have a turn. The request is
-   queued for the helper thread. Out: the priority, or -1.
+/* Called from a signal handler to give the next job of one priority its turn. The handler cannot do it on the spot, so
+   it leaves a note for the helper job (see InitThread).
+   In: `priority`, 0 to 127. Out: `priority`, or -1 for a bad priority or when there is no helper job.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/thread.c iRotateThreadReadyQueue
 int iRotateThreadReadyQueue(int priority)  {
     int i;
+    /* Step 1. Check the priority and that the helper job exists. */
     if ((unsigned int)priority >= 128 || topId == 0) return -1;
+    /* Step 2. Write the note in the next place in the list of 512. */
     i = topArg.writeIndex & (TOP_THREAD_REQUESTS - 1);
     topArg.writeIndex = i + 1;
     topArg.entries[i].command = THREAD_REQUEST_ROTATE_READY_QUEUE;
     topArg.entries[i].arg = priority;
+    /* Step 3. Wake the helper job. */
     iSignalSema(topSema);
     return priority;
 }

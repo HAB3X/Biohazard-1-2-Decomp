@@ -13,7 +13,7 @@ extern char D_005040C0[];
 extern int sceNetcnfifInit(void);
 extern int sce_call_rpc(int, int, int);
 
-/* Asks for the address of the network settings (RPC 100).
+/* Asks the network settings driver where its copy of the settings record is. Out: the request's result.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_0027CF38.c sceNetcnfifGetAddr

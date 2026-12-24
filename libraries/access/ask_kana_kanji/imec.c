@@ -5,7 +5,7 @@
    another name, a #define maps it.
    Build: every finished function here compiles to the game's bytes.
    Library: not Capcom's code; the game's data holds ACCESS's notice "ASK Copyright (C) ACCESS CO.,LTD.".
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 #include "capcom/types_4.h"
 
 #define cur_pos D_0023C124
@@ -81,7 +81,7 @@ KH *take_kouho();
 
 /* Records the word collected by add_prevwd in the temporary dictionary, with the class of kh's word (0x28 when kh has
    none). Does nothing when no word is being collected.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x0023EB50
 void prev_learn(KH *kh) {
@@ -106,7 +106,7 @@ void prev_learn(KH *kh) {
 
 /* Learns the chosen candidate of every clause from pos up to end. Clauses whose length changed from the first one
    (x16) are also joined: the first starts a new collected word, the next unchanged one completes and records it.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void wd_learn(int pos, int end) {
     HCHAR *h;

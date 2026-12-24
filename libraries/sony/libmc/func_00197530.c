@@ -13,7 +13,8 @@
 u8 func_00197510(u8);
 
 
-/* extern
+/* Turns all six parts of a clock reading (year, month, day, hour, minute, second) from the clock's coded form into
+   ordinary numbers, in place. In: `arg0`, the reading.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libmc/func_00197530.c func_00197530

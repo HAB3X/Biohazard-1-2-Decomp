@@ -20,7 +20,7 @@ extern u8 D_00389741[];
 extern u8 D_00389743[];
 extern u8 D_00389745[];
 s32 update_item_prompt(DrawObjFull *o, s32 a);
-s32 move_bounded_byte_cursor(UiScreen *s, u8 *cur, s32 limit);
+s32 move_bounded_byte_cursor(Menu *menu, u8 *cur, s32 limit);
 extern void *D_007209A8[];
 extern u32 D_007209A4[];
 void route_item_notice_to_peers();

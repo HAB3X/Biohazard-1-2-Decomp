@@ -99,7 +99,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `init_sixteen_model_work_records` | Clears the 16 extra actors a message uses (each one a full actor record, type 10) and points the message's actor list at them; it does nothing while the ... |
+| `init_sixteen_model_work_records` | init_sixteen_model_work_records: makes room for the 16 extra actors of a cutscene |
 
 ### [item_remove_message_f2.c](item_remove_message_f2.c)
 

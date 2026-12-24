@@ -20,8 +20,8 @@ int AddIntcHandler(int, int, int);
 
 int RemoveIntcHandler(int, int);
 
-/* Sets the function to run at every vertical blank (each time the TV finishes a picture), or removes it when given
-   0. In: `arg0`, the function. Out: the function that was set before.
+/* Sets the function to run each time the TV finishes a picture, or removes it when given 0. The game's frame timing
+   can hang on this. In: `arg0`, the function. Out: the function that was set before.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_1037A8.c sceGsSyncVCallback
@@ -31,12 +31,14 @@ int sceGsSyncVCallback(int arg0)  {
 
     temp_s0 = sceGsGetGParam();
     temp_s2 = F_(temp_s0, 0x8, int);
+    /* Removing: stop the signal, take the old function out, and forget it. */
     if (arg0 == 0) {
         Alloc_Lock(2);
         RemoveIntcHandler(2, F_(temp_s0, 0xC, int));
         F_(temp_s0, 0xC, int) = 0;
         F_(temp_s0, 0x8, int) = 0;
     } else {
+        /* Setting: take any old function out first, then register the new one and allow the signal. */
         if (temp_s2 != 0) {
             Alloc_Lock(2);
             RemoveIntcHandler(2, F_(temp_s0, 0xC, int));

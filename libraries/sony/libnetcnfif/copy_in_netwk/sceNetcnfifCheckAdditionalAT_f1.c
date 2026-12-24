@@ -15,8 +15,10 @@ extern McArg D_005040C0;
 extern int sceNetcnfifInit(void);
 extern int sce_call_rpc(RpcCd *, McArg *, int);
 
-/* Checks an additional AT command file (RPC 9).
-   Games: File 1 only (its Japanese and US discs).
+/* Sends the network settings driver a request that carries one name. Several small senders share this name; the number
+   at the end of each copy's last line is the request it sends (7 deletes all saved settings, 8 and 9 check a modem's
+   extra dialling commands). In: `name`. Out: the request's result.
+   Games: File 1 JP/US only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_0027CE58.c sceNetcnfifCheckAdditionalAT
 int sceNetcnfifCheckAdditionalAT(const char *name) {

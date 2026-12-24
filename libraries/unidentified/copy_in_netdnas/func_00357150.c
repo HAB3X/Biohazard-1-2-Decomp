@@ -7,7 +7,7 @@
    came with the Syphon Filter donor) */
 /* likely: sceInsockHtonl (low; Syphon Filter's decomp places these bytes in Sony's libinsck; hton and ntoh swap
    the same way, so nothing here tells them apart)
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_00357150.c sceInsock_bswap32
 unsigned int func_006C7B20(unsigned int x) {

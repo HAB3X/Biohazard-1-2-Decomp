@@ -14,7 +14,7 @@
 M2C_UNK func_0019DBD0(M2C_UNK *);
 extern char D_005F76F0[];
 
-/* PS2RNA_IsOverflow: prints "PS2RNA_IsOverflow: not implemented" and returns 0.
+/* Prints one fixed message for developers and returns 0.
    Games: File 1 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/softkb/func_00108338.c func_00108338

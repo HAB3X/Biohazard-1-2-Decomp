@@ -5,14 +5,6 @@
 #include "common.h"
 #include "thing.h"
 
-/* The suspend question's state, in the menu state at gMenu. */
-typedef struct {
-    u8 step;               /* 0x0: 0 set-up, 1 asking, 2 saving, 3 done */
-    u8 choice;             /* 0x1: the answer under the cursor, 0 yes and 1 no */
-    u8 unk2[0x33C1 - 2];
-    u8 autosave;           /* 0x33C1: gAutosaveOn when the save started */
-} SuspendMenu;
-
 extern u8 gHasSuspendedGame[];
 
 extern char D_0070DFF0[];   /* "YES/" */
@@ -51,14 +43,14 @@ s32 SaveScreen_Run(void);
 
 s32 McActResult();
 
-extern s8 D_00720BCD[];     /* per player: the health level */
-extern s8 D_00720BD1[];     /* per player: the virus level */
+extern s8 gMenuPlayerHealth[];     /* per player: the health level */
+extern s8 gMenuPlayerVirus[];     /* per player: the virus level */
 
 s32 Player_GetHealthLevel(s32 i);
 
-extern u8 D_00720BC9[];     /* per player: the pose icon */
-extern s8 D_00720BCD[];     /* per player: the health level */
-extern s8 D_00720BD1[];     /* per player: the virus level */
+extern u8 gMenuPlayerIcon[];     /* per player: the pose icon */
+extern s8 gMenuPlayerHealth[];     /* per player: the health level */
+extern s8 gMenuPlayerVirus[];     /* per player: the virus level */
 
 s32 Player_GetHealthLevel(s32 i);
 

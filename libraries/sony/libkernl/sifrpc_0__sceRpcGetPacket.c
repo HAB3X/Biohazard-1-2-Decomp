@@ -22,8 +22,8 @@ typedef struct {
     } req;
 } sceSifRpcPacket;
 
-/* Finds a free request packet, marks it used and gives it the next request number. Interrupts are off while it
-   looks. Out: the packet, or 0 when all are in use.
+/* Finds a free request message for a new request to the second processor and gives it a serial number. In: `state`,
+   the link's record. Out: the message, or 0 when every one is in use.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c _sceRpcGetPacket
@@ -32,11 +32,14 @@ void *_sceRpcGetPacket(sceSifRpcState *state)  {
     int i;
     unsigned int pid;
 
+    /* Step 1. Hold off interruptions and look through the messages for one not in use. */
     DIntr();
     packet = state->pkt_table;
     for (i = 0; i < state->pkt_table_len; i++, packet++) {
         if (!(packet->rpch.rec_id & SIF_RPC_PKT_USED)) {
+            /* Step 2. Mark it used and remember which slot it is. */
             packet->rpch.rec_id = (i << 16) | SIF_RPC_PKT_CLIENT | SIF_RPC_PKT_USED;
+            /* Step 3. Give it the next serial number. The number 1 is skipped. */
             state->pid++;
             if (state->pid == 1) {
                 state->pid++;
@@ -44,12 +47,14 @@ void *_sceRpcGetPacket(sceSifRpcState *state)  {
             } else {
                 pid = state->pid;
             }
+            /* Step 4. Allow interruptions again and hand it over. */
             packet->rpch.pkt_addr = packet;
             packet->rpch.rpc_id = pid;
             EIntr();
             return packet;
         }
     }
+    /* None free: allow interruptions again and say so. */
     EIntr();
     return 0;
 }

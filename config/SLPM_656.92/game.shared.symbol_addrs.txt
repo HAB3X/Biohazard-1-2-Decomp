@@ -5974,9 +5974,12 @@ D_006DAE20 = 0x0071CE80;
 D_006DAE10 = 0x0071CE58;
 D_0023AB1C = 0x00249B04;
 D_0023AB20 = 0x00249B08;
-D_00720BCD = 0x0076723D;
-D_00720BC9 = 0x00767239;
-D_00720BD1 = 0x00767241;
+// src: BEHAVIOUR refresh_player_ui_status_bytes stores Player_GetHealthLevel there per player (4 for a player who is out)
+gMenuPlayerHealth = 0x0076723D;
+// src: BEHAVIOUR refresh_player_ui_status_bytes sets it per player: the health step, or 4 or 5 for status bits 1 and 2, or 6 for a player who is out; the menu draws the picture beside the player from it
+gMenuPlayerIcon = 0x00767239;
+// src: BEHAVIOUR refresh_player_ui_status_bytes stores Player_GetVirusLevel there per player
+gMenuPlayerVirus = 0x00767241;
 D_0035FFFF = 0x0036180F;
 D_0035FFFB = 0x0036180B;
 D_0023AB70 = 0x00249B60;

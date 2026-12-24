@@ -45,14 +45,16 @@ void _request_call(sceSifRpcCallPkt *call);
 
 void _request_rdata(sceSifRpcOtherDataPkt *request, sceSifRpcState *state);
 
-/* Starts the request link to the IOP (built on the command link): sets up its packet tables and handlers. Every Sony
-   library calls it before use; after the first call it does nothing.
+/* Starts the request link to the second processor, on top of the message link. Every Sony library calls it before use;
+   only the first call does anything.
+   In: `mode` is not used.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifInitRpc
 void sceSifInitRpc(unsigned int mode)  {
     sceSifCmdHdr *packet;
 
+    /* Step 1. Already started: nothing to do. */
     DIntr();
     if (_sceSifInitCheck) {
         EIntr();
@@ -60,7 +62,9 @@ void sceSifInitRpc(unsigned int mode)  {
     }
     _sceSifInitCheck = 1;
     EIntr();
+    /* Step 2. Start the message link underneath. */
     sceSifInitCmd();
+    /* Step 3. Set up the pools of request and reply messages and start the serial numbers at 1. */
     DIntr();
     _data_table.pkt_table = UNCACHED(_packet_buffer);
     _data_table.pkt_table_len = RPC_PACKETS;
@@ -72,14 +76,18 @@ void sceSifInitRpc(unsigned int mode)  {
     _data_table.client_table_len = RPC_PACKETS;
     _data_table.rdata_table_idx = 0;
     _data_table.pid = 1;
+    /* Step 4. Register the four functions that handle the link's messages: an answer arrived, connect, request, fetch
+       data. */
     sceSifAddCmdHandler(SIF_CMD_RPC_END, (sceSifCmdHandler)_request_end, &_data_table);
     sceSifAddCmdHandler(SIF_CMD_RPC_BIND, (sceSifCmdHandler)_request_bind, &_data_table);
     sceSifAddCmdHandler(SIF_CMD_RPC_CALL, (sceSifCmdHandler)_request_call, &_data_table);
     sceSifAddCmdHandler(SIF_CMD_RPC_RDATA, (sceSifCmdHandler)_request_rdata, &_data_table);
     EIntr();
+    /* Step 5. If the other side has already been told, finish. */
     if (sceSifGetReg(SIF_SYSREG_RPCINIT)) {
         return;
     }
+    /* Step 6. Otherwise tell it to start its end of the link, wait until it says it has, and record that. */
     packet = (sceSifCmdHdr *)&_packet_buffer[1];
     packet->opt = 1;
     sceSifSendCmd(SIF_CMD_INIT_CMD, packet, sizeof(sceSifCmdHdr), 0, 0, 0);

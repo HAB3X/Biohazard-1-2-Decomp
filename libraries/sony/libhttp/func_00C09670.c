@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp).
    open_thread: the connect thread: opens the connection, records the result and signals the two waiting semaphores.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00C09670.c.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "http/types_5.h"
 
@@ -24,7 +24,7 @@ extern s32 open_connection(void);
 /* The body of the helper thread that opens a network connection, so the game is not held up while it connects. When
    the connection is open, or has failed, it stores the result and signals the thread that asked. In: `record`, the
    request.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00C09670.c func_00C09670
 void open_thread(NetworkRequest *record) {

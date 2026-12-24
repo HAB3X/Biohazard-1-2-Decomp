@@ -24,5 +24,16 @@
 #define CTRL_MENU_UP 0x1
 #define CTRL_MENU_DOWN 0x2
 #define CTRL_MENU_CANCEL 0x10
+/* Left and right in the menus. Evidence: the file reader turns back a page on 0x4 and on a page on 0x8, and the item
+   grid's cursor goes one cell back on 0x4 and one on on 0x8 (move_bounded_byte_cursor). This is the other way round
+   from CTRL_RIGHT and CTRL_LEFT above, whose direction is the weak guess. */
+#define CTRL_MENU_LEFT 0x4
+#define CTRL_MENU_RIGHT 0x8
+/* In the in-game menu (gMenu.pressed): the two buttons that turn to the next and the previous page, and the button
+   that shuts the menu. Evidence: every page sets gMenu.changePage to 1 on 0x400 and to 2 on 0x800, and calls
+   close_status_menu on 0x8000. */
+#define CTRL_MENU_NEXT_PAGE 0x400
+#define CTRL_MENU_PREV_PAGE 0x800
+#define CTRL_MENU_CLOSE 0x8000
 
 #endif

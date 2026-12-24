@@ -2,7 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > sio_retry_1.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0 (sio_retry.c).
    SIO_sock_non_fatal_error: the errno values after which a socket operation is worth retrying.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include <errno.h>
 #include "rcom/sio.h"

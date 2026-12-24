@@ -33,10 +33,10 @@ int sceGsSetDefDrawEnv(sceGsDrawEnv1 *, short, short, short, short, short);
 int sceGsSetDefClear(sceGsClear *, short, short, short, short, short, unsigned char, unsigned char, unsigned char, unsigned char, u_int);
 int func_00240FB0(short, short, short);
 
-/* Fills in the settings for a pair of screen buffers (one shown while the other is drawn on) with sensible defaults.
-   The game calls it once when it sets up the screen. In: `dp`, the settings to fill; `psm`, the colour format; `w`,
-   `h`, the picture size; `ztest`, `zpsm`, the depth test and depth format; `clear`, whether each frame starts by
-   wiping the buffer.
+/* Fills in everything needed for a pair of screen pictures, one shown while the other is drawn on. The game calls it
+   once when it sets up the screen.
+   In: `dp`, the settings to fill; `psm`, the colour format; `w`, `h`, the size; `ztest`, `zpsm`, the depth test and
+   depth format; `clear`, whether each frame starts by wiping the picture.
    Games: Both games.
    Versions: Japanese. */
 // src: SLY2 src/lib/sceGsSetDefDBuff.c sceGsSetDefDBuff
@@ -44,14 +44,17 @@ void sceGsSetDefDBuff(sceGsDBuff *dp, short psm, short w, short h, short ztest, 
     sceGsGParam *gp = sceGsGetGParam();
     int fbp;
 
+    /* Step 1. Display settings and drawing settings for each of the two pictures. */
     sceGsSetDefDispEnv(&dp->disp[0], psm, w, h, 0, 0);
     sceGsSetDefDispEnv(&dp->disp[1], psm, w, h, 0, 0);
     sceGsSetDefDrawEnv(&dp->draw0, psm, w, h, ztest, zpsm);
     sceGsSetDefDrawEnv(&dp->draw1, psm, w, h, ztest, zpsm);
+    /* Step 2. If asked, a "wipe the screen" command for each, covering the whole picture in black. */
     if (clear) {
         sceGsSetDefClear(&dp->clear0, ztest, 2048 - (w >> 1), 2048 - (h >> 1), w, h, 0, 0, 0, 0, 0);
         sceGsSetDefClear(&dp->clear1, ztest, 2048 - (w >> 1), 2048 - (h >> 1), w, h, 0, 0, 0, 0, 0);
     }
+    /* Step 3. The two small headers that say how many settings follow: 8, or 14 with the wipe. */
     *(u_long128 *)&dp->giftag0 = 0;
     *(u_long128 *)&dp->giftag1 = 0;
     dp->giftag0.NLOOP = clear ? 14 : 8;
@@ -62,6 +65,8 @@ void sceGsSetDefDBuff(sceGsDBuff *dp, short psm, short w, short h, short ztest, 
     dp->giftag1.EOP = 1;
     dp->giftag1.NREG = 1;
     dp->giftag1.REGS0 = 0xE;
+    /* Step 4. Unless the screen is interlaced in field mode (which uses one picture), put the second picture after the
+       first in the chip's memory. */
     fbp = func_00240FB0(psm, w, h);
     if ((gp->sceGsInterMode == 1 && gp->sceGsFFMode == 1) || gp->sceGsInterMode == 0) {
         short s = fbp >> 1;

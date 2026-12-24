@@ -92,9 +92,9 @@ void remember_far_player_position(s32 p) {
    also refreshes the local player's notice): confirm sends the item to the selected player and closes the screen,
    cancel just closes it. Returns 0 on cancel and 1 otherwise.
    File 2 only. */
-s32 run_item_confirm_screen_a(UiScreen *scr, Choice *c) {
+s32 run_item_confirm_screen_a(Menu *menu, Choice *c) {
     gItemModelShown[0] = 1;
-    if (scr->pad & 0x20) {
+    if (menu->pressed & 0x20) {
         if (gRoomItems[c->item].used != 0) {
             func_00660390(gGamePlayerNo[0], gUiScreen->sel, c->id, c->item, 0);
             request_bank_zero_sound_event_zero();
@@ -109,7 +109,7 @@ s32 run_item_confirm_screen_a(UiScreen *scr, Choice *c) {
         }
         close_status_menu();
     }
-    if (scr->pad & 0x10) {
+    if (menu->pressed & 0x10) {
         request_bank_zero_sound_event_one();
         D_00389744[0]--;
         clear_item_message();
@@ -121,9 +121,9 @@ s32 run_item_confirm_screen_a(UiScreen *scr, Choice *c) {
 /* Item confirm screen, kind B: like kind A but with the helper's last argument 1 and no refresh of the local player's
    notice. Returns 0 on cancel and 1 otherwise.
    File 2 only. */
-s32 run_item_confirm_screen_b(UiScreen *scr, Choice *c) {
+s32 run_item_confirm_screen_b(Menu *menu, Choice *c) {
     gItemModelShown[0] = 1;
-    if (scr->pad & 0x20) {
+    if (menu->pressed & 0x20) {
         if (gRoomItems[c->item].used != 0) {
             func_00660390(gGamePlayerNo[0], gUiScreen->sel, c->id, c->item, 1);
             request_bank_zero_sound_event_zero();
@@ -137,7 +137,7 @@ s32 run_item_confirm_screen_b(UiScreen *scr, Choice *c) {
         }
         close_status_menu();
     }
-    if (scr->pad & 0x10) {
+    if (menu->pressed & 0x10) {
         request_bank_zero_sound_event_one();
         D_00389744[0]--;
         clear_item_message();
@@ -149,7 +149,7 @@ s32 run_item_confirm_screen_b(UiScreen *scr, Choice *c) {
 /* Online pickup of a room item (step 0 asks the server for the chosen item, 1 waits for the answer or the timeout, 2
    and 3 let the player pick the slot to put it in). Returns 0 when it ends and 1 while it runs.
    File 2 only. */
-s32 run_room_item_take_request(UiScreen *scr, Choice *c) {
+s32 run_room_item_take_request(Menu *menu, Choice *c) {
     DrawObjFull *o = &gPlayers[gGamePlayerNo[0]];
 
     switch (D_00389745[0]) {
@@ -193,7 +193,7 @@ s32 run_room_item_take_request(UiScreen *scr, Choice *c) {
         }
         break;
     case 3:
-        if (move_bounded_byte_cursor(scr, &gUiScreen->cursor, gUiScreen->itemCursor[gUiScreen->sel]) == 1) {
+        if (move_bounded_byte_cursor(menu, &gUiScreen->cursor, gUiScreen->itemCursor[gUiScreen->sel]) == 1) {
             request_bank_zero_sound_event_two();
         }
         /* match: the original reads the player number before the cursor; the inline makes the call load it first. */

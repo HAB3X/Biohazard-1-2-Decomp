@@ -15,8 +15,8 @@ extern unsigned char D_004F58C0[];
 
 extern KB223478* D_004F5818;
 
-/* Copies the driver's answer to "which keyboards are plugged in" to where the game asked for it: how many can be,
-   how many are, and a state byte for each. Out: 0.
+/* Copies the driver's answer to "which keyboards are plugged in" to where the game asked for it: how many can be, how
+   many are, and a state byte for each. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_6.c SetResult_GetInfo
@@ -47,8 +47,8 @@ extern char D_00322881[];
 
 extern char D_003228C1[];
 
-/* Checks the driver's answer to a "set the lights" request. Out: 0 when the driver echoed the request back
-   unchanged, -1 when not.
+/* Checks the driver's answer to a "set the lights" request. Out: 0 when the driver echoed the request back unchanged,
+   -1 when not.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_6.c SetResult_SetLEDStatus
@@ -95,7 +95,7 @@ typedef struct { char pad[0x10]; Q223B60 q; } E223B60;
 
 extern E223B60* D_00322784;
 
-/* Empties one keyboard's key-repeat state: no key is held, no repeat is waiting. In: `i`, which keyboard. Out: 0.
+/* Empties one keyboard's line of keys waiting to be reported again. In: `i`, which keyboard. Out: 0.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_6.c clear_repbuf

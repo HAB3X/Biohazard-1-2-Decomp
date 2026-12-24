@@ -15,7 +15,8 @@ typedef char *va_list;
 
 void kvprintf(const char *fmt, va_list ap);
 
-/* Prints formatted debug text to the console's serial port. The player never sees it.
+/* Prints a line of debug text, built from a pattern and values (see kvprintf), to the console's serial port. Only
+   developers can see it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/kprintf2.c kprintf

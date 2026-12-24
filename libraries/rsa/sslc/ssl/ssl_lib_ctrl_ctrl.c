@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_lib_ctrl.c).
    SSL_ctrl: SSL-C's connection controls (read ahead, message limits, buffer sizes, debug), passing others to the
    protocol method.
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 /* ssl/ssl_lib.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -68,7 +68,7 @@
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
 /* SSL-C: a switch(cmd) dispatcher, not the stock one-liner.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_ctrl.c SSL_ctrl
 long SSL_ctrl(s, cmd, larg, parg)

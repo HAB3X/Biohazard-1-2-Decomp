@@ -60,7 +60,6 @@ extern SoundTable *gMapFile[];
 extern u8 gOptionsRoom[];
 void decode_ff_xor_message_string(u8 *src, u8 *dst);
 
-extern MenuInput gMenu;
 extern Ctrl gMenuPad;
 extern s16 D_00723EA0[];
 
@@ -415,15 +414,15 @@ void copy_map_room_name(void *dest) {
    File 2 only. */
 void copy_controller_to_menu_input_f2(void) {
     Ctrl *c;
-    MenuInput *in;
+    Menu *in;
 
     in = &gMenu;
     c = &gMenuPad;
     D_00723EA0[0] = D_00491360[0];
     if (is_session_submode_1_or_2() == 1) {
-        in->buttons = gPlayers[gGamePlayerNo[0]].ctrl.cur;
+        in->held = gPlayers[gGamePlayerNo[0]].ctrl.cur;
     } else {
-        in->buttons = gPlayers[0].ctrl.cur;
+        in->held = gPlayers[0].ctrl.cur;
     }
     in->repeat = c->repeat;
     in->rx = c->rx;

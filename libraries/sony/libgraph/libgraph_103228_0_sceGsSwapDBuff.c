@@ -21,15 +21,17 @@ extern int sceGsPutDrawEnv(void *);
 #endif /* merge_units */
 #define sceGsPutDrawEnv(a0) (sceGsPutDrawEnv((unsigned long *)(a0))) /* merge_units */
 
-/* Swaps the two screen buffers: the picture just drawn is shown, and drawing moves to the other one. The game runs
-   it once a frame so the player never sees a half-drawn picture. In: `db`, the pair of buffers' settings; `field`,
-   which of the two to show (odd or even). Out: 0 when done, -1 on failure.
+/* Swaps the two screen pictures: the one just drawn is shown, and drawing moves to the other. The game runs it once a
+   frame, so the player never sees a half-drawn picture.
+   In: `db`, the settings for the pair; `field`, which of the two to show (odd or even). Out: 0 when done, -1 on
+   failure.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_103228.c sceGsSwapDBuff
 int sceGsSwapDBuff(char *db, int field)  {
     int odd = field & 1;
     int r;
+    /* Show one picture, and send the drawing settings for the other. */
     sceGsPutDispEnv(db + odd * 0x28);
     if (odd) r = sceGsPutDrawEnv(db + 0x140);
     else r = sceGsPutDrawEnv(db + 0x50);

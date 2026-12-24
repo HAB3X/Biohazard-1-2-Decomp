@@ -10,7 +10,7 @@ extern int (*time_func)(void);
 /* Sets a time object from data in the given format. Name: open-bn's r_time.c has the same code between
    R_time_set_cmp_func and R_time_get_import_func, where it lies here, and R_time_from_int passes it these four
    arguments.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhook.c mpvhook_IsDecodable
 int R_time_import(void *data, unsigned int len, int format, void *timeObj) {

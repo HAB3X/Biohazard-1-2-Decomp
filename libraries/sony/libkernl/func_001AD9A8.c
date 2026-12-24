@@ -28,9 +28,10 @@ extern void func_001B2EB8(s32, void *);
 extern u64 func_001AA7E8(u64, u64);
 
 
-/* Hands out a block of memory that starts on a chosen boundary (newlib's memalign). It asks for a slightly bigger
-   block, then gives back the unused parts at the front and the end. In: `alignment`, the boundary; `bytes`, the
-   size. Out: the block, or 0.
+/* Hands out a block of memory that starts on a chosen boundary (newlib's memalign). Some hardware needs its data to
+   start on a multiple of 16 or 64 bytes.
+   In: `reent_ptr`, the library's state; `alignment`, the boundary; `bytes`, the size. Out: the block, or 0 when there
+   is no memory.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libkernel/func_001AD9A8.c func_001AD9A8
@@ -44,19 +45,24 @@ void *func_001AD9A8(s32 reent_ptr, u32 alignment, u32 bytes) {
     u32 leadsize;
     mchunkptr remainder;
     long remainder_size;
+    /* Step 1. Every block already starts on a 16-byte boundary, so for 16 or less the ordinary routine does. */
     if (alignment <= 16) {
         return func_001ADE68(reent_ptr, bytes);
     }
     if (alignment < 16) {
         alignment = 16;
     }
+    /* Step 2. Round the size up, and ask for a block big enough to hold it wherever the boundary falls inside. */
     nb = ((bytes + 19) < 31) ? (16) : ((bytes + 19) & (~15));
     m = (char *)func_001ADE68(reent_ptr, (nb + alignment) + 16);
     if (m == 0) {
         return 0;
     }
+    /* Step 3. Take the heap's lock. */
     func_001AE898(reent_ptr);
     p = (mchunkptr)(m - 8);
+    /* Step 4. If the block does not start on the boundary, find the first boundary inside it, far enough in to leave a
+       usable piece in front. Split there and give the front piece back. */
     if (func_001AA7E8((u64)m, alignment) == 0) {
     } else {
         brk = ((char *)(((u32)((m + alignment) - 1)) & (-((s32)alignment)))) - 8;
@@ -72,6 +78,7 @@ void *func_001AD9A8(s32 reent_ptr, u32 alignment, u32 bytes) {
         func_001B2EB8(reent_ptr, ((char *)p) + 8);
         p = newp;
     }
+    /* Step 5. If what is left is more than needed by a usable amount, split off the end and give that back too. */
     remainder_size = ((p->size & (~3)) < nb) ? (-((long)((u32)(nb - (p->size & (~3))))))
                                              : ((long)((u32)((p->size & (~3)) - nb)));
     if (remainder_size >= 16) {
@@ -80,6 +87,7 @@ void *func_001AD9A8(s32 reent_ptr, u32 alignment, u32 bytes) {
         p->size = (p->size & 1) | nb;
         func_001B2EB8(reent_ptr, ((char *)remainder) + 8);
     }
+    /* Step 6. Let go of the lock and return the block. */
     func_001AE918(reent_ptr);
     return ((char *)p) + 8;
 }

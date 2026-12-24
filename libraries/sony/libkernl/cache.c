@@ -15,22 +15,26 @@ typedef unsigned int u_int;
 
 void _sceSDC(u_int start, u_int end);
 
-/* Writes a range of the processor's data cache out to real memory, so that hardware reading the memory directly sees
-   the latest values. This is the form for use inside an interrupt handler.
+/* Writes a stretch of the processor's fast copy of memory (its cache) out to real memory, so that hardware reading
+   that memory directly sees the latest values. Form for signal handlers.
+   In: `start`, `end`, the stretch.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/cache.c iSyncDCache
 void iSyncDCache(void *start, void *end)  {
+    /* Round both ends to the cache's 64-byte lines and let _sceSDC do the work. */
     _sceSDC((u_int)start & DCACHE_LINE_MASK, (u_int)end & DCACHE_LINE_MASK);
 }
 
 void _sceIDC(u_int start, u_int end);
 
-/* Throws away the processor's cached copy of a range of memory, so the next read fetches what hardware has just
-   written there. This is the form for use inside an interrupt handler.
+/* Throws away the processor's fast copy (cache) of a stretch of memory, so the next read fetches what hardware has
+   just written there. Form for signal handlers.
+   In: `start`, `end`, the stretch.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/cache.c iInvalidDCache
 void iInvalidDCache(u_int start, u_int end)  {
+    /* Round both ends to the cache's 64-byte lines and let _sceIDC do the work. */
     _sceIDC((u_int)start & DCACHE_LINE_MASK, (u_int)end & DCACHE_LINE_MASK);
 }

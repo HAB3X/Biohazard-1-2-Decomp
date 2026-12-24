@@ -3,7 +3,7 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_eitem.c). The R_EITEM items of RCOM: the list of
    type-coded extra items that replaces the BIGNUM fields of the key objects (R_EITEM_init, R_EITEM_set, R_EITEMS_dup,
    R_EITEM_free).
-   Games: Both games (File 1's Japanese and US discs, and File 2). Versions: Japanese. */
+   Games: File 1 JP/US + File 2 only. Versions: Japanese. */
 
 #include "rcom/r_com.h"
 #include "rcom/r_eitems.h"
@@ -18,7 +18,7 @@ void R_EITEM_init(R_EITEM *item) {
 /* Sets the keys, the data and the length of an item; type becomes 0. With mode & 2 (and data and
  * length set) the item gets its own copy of the data (flag 2), freeing the old one if it owned it;
  * otherwise it keeps the pointer and drops flag 2.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/r_eitem.c R_EITEM_set
 #line 21
@@ -64,7 +64,7 @@ join:
 /* Adds a copy of each item of src to dst, creating dst when it is 0. If an add fails, dst is freed
  * (even when the caller passed it) and 0 is returned. */
 /* @bug: when an add fails the destination is freed even when the caller passed it in.
-   Games: Both games (File 1's Japanese and US discs, and File 2).
+   Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0/r_eitem.c R_EITEMS_dup
 R_EITEMS *R_EITEMS_dup(R_EITEMS *dst, R_EITEMS *src, int type) {
