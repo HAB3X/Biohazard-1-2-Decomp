@@ -2665,7 +2665,6 @@ softkbd_switch_width
 softkbd_try_open
 solve_two_link_model_constraint
 sort_nearest_active_room_nodes
-sound_driver_buffer_append
 spawn_clock_widget
 spawn_effect_b9_burst
 spawn_fade_effect51

@@ -1,6 +1,6 @@
 # File 1: functions that are left
 
-387 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+385 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -455,15 +455,6 @@ Playing the movies (CRI Sofdec).
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
 | `build_movie_sprite_packet` | `submain` 003490F0 | 174 | [draft](../../src/engine/movies/movie.c#L302) | The sprite packet: the picture at (x, y), w x h on screen |
-
-## Engine: sound
-
-Sound effects and music.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `sending_req` | `main` 001A7A20 | 243 | [sdr.c](../../src/engine/sound/sdr.c) | Its name says: sending req |
-| `merge_sound_bank_metadata` | `main` 001BCA40 | 938 | [draft](../../src/engine/sound/sebank.c#L1279) | Combines the headers of several sound banks into the single header of the merged bank: the waves, samples, sample sets and programs of each bank after the ones before, renumbered; each chunk padded ... |
 
 ## Engine: starting up
 

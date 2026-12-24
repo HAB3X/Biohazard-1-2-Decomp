@@ -1,6 +1,6 @@
 # What is left to do
 
-**1,453 functions are unfinished: 387 in File 1 and 1,066 in File 2.** 309 of them have C to start from: a draft, or the other game's version. A function both games use counts once for each.
+**1,449 functions are unfinished: 385 in File 1 and 1,064 in File 2.** 306 of them have C to start from: a draft, or the other game's version. A function both games use counts once for each.
 
 **The game's own code is open to everyone.** Pick anything below, open an issue that names it so that nobody does it
 twice, and follow [Decompiling a function](DECOMPILING.md).
@@ -17,7 +17,7 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Program | Left in File 1 | Left in File 2 |
 |---|---|---|
 | GAME.BIN (`game`) | 361 of 4,558 | 1,034 of 5,253 |
-| the main executable (`main`) | 10 of 5,171 | 10 of 5,264 |
+| the main executable (`main`) | 8 of 5,171 | 8 of 5,264 |
 | NETWK.BIN (`netwk`) | 4 of 2,385 | 5 of 2,395 |
 | DEMO.BIN (`demo`) | 2 of 171 | 6 of 311 |
 | SINGLE.BIN (`single`) | 2 of 328 | 2 of 347 |
@@ -49,8 +49,7 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Engine: drawing | [4](unfinished/file1.md#engine-drawing) | [4](unfinished/file2.md#engine-drawing) | 8 | 181 | 71% |
 | Engine: models and animation | [1](unfinished/file1.md#engine-models-and-animation) | [1](unfinished/file2.md#engine-models-and-animation) | 2 | 289 | 71% |
 | Engine: movies | [1](unfinished/file1.md#engine-movies) | [1](unfinished/file2.md#engine-movies) | 2 | 51 | 35% |
-| Engine: not sorted yet | 0 | [2](unfinished/file2.md#engine-not-sorted-yet) | 2 | 197 | 42% |
-| Engine: sound | [2](unfinished/file1.md#engine-sound) | [2](unfinished/file2.md#engine-sound) | 3 | 112 | 74% |
+| Engine: not sorted yet | 0 | [2](unfinished/file2.md#engine-not-sorted-yet) | 2 | 196 | 41% |
 | Engine: starting up | [1](unfinished/file1.md#engine-starting-up) | 0 | 1 | 331 | 54% |
 | Menus: character select | [1](unfinished/file1.md#menus-character-select) | [1](unfinished/file2.md#menus-character-select) | 2 | 26 | 15% |
 | Menus: collection | [1](unfinished/file1.md#menus-collection) | [5](unfinished/file2.md#menus-collection) | 6 | 276 | 32% |
@@ -67,7 +66,7 @@ to understand the game.
 
 A shared function that both games build counts once under *Finished C*.
 
-Over the whole game: 6,198 of the games' own 12,216 finished functions are readable (50.7%).
+Over the whole game: 6,198 of the games' own 12,217 finished functions are readable (50.7%).
 
 To search this list on your own computer, without a disc: `python3 -I tools/todo.py enemies`.
 

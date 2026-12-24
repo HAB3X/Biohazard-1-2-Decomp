@@ -8782,7 +8782,7 @@ main	001A7660	52	pack_sdr_word_and_payload	C
 main	001A7730	102	makebuff8	C	108F70
 main	001A78D0	44	makebuff	C	108F70
 main	001A7980	39	makebuff_ext	C	108F70
-main	001A7A20	243	sending_req	left	1A7580 1A78D0 1A7730 1A7660 1A7980 108F70
+main	001A7A20	243	sending_req	C	1A7580 1A78D0 1A7730 1A7660 1A7980 108F70
 main	001A7DF0	101	set_up_file_systems	C	108F70 107D08 131078 10AD00 130DC8 12B378 12C1E0
 main	001A7F90	76	reset_host_file_system	C	108F70 107D08 131078 10AD00 130DC8
 main	001A80C0	13	unload_host_file_list	C	131168
@@ -9285,7 +9285,7 @@ main	001BC7C0	4	build_hdd_file_path	C	10A570
 main	001BC7D0	60	build_partition_name	C	10A570 10AE98
 main	001BC8C0	11	begin_resource_root_switch	C	
 main	001BC8F0	83	service_resource_root_switch	C	1AD470 1BC600
-main	001BCA40	938	merge_sound_bank_metadata	left	18D600
+main	001BCA40	938	merge_sound_bank_metadata	C	18D600
 main	001BD8F0	54	MemcardInit	C	107D08 1808C8 180AD0 101DC0
 main	001BD9D0	105	pack_card_timestamp	C	101DC0 107B50 1BFF68
 main	001BDB80	12	mc_sync	C	181B08
