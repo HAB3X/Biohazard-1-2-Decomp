@@ -23,8 +23,8 @@ bytes exactly. These tables are updated every time we publish.
 <!-- progress -->
 | Game | Functions | Hand-written | Matching | Left |
 |---|---|---|---|---|
-| File 1 | 14,646 | 156 | 14,041 (96.9%) | 449 |
-| File 2 | 15,624 | 160 | 14,332 (92.7%) | 1,132 |
+| File 1 | 14,646 | 156 | 14,044 (96.9%) | 446 |
+| File 2 | 15,624 | 160 | 14,335 (92.7%) | 1,129 |
 
 Hand-written functions were never C (Sony's kernel call stubs, kernel-register routines, the start code).
 They're counted apart: percentages are of the other functions, so 100% can be reached.
@@ -33,7 +33,7 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 
 | Part | Contents | File 1 matching | File 1 left | File 2 matching | File 2 left | Hand-written (File 1 / File 2) |
 |---|---|---|---|---|---|---|
-| main | engine, sound, video, system libraries | 5,151 / 5,205 (99.0%) | 54 | 5,241 / 5,297 (98.9%) | 56 | 156 / 160 |
+| main | engine, sound, video, system libraries | 5,154 / 5,205 (99.0%) | 51 | 5,244 / 5,297 (99.0%) | 53 | 156 / 160 |
 | game | gameplay: enemies, items, scenarios | 4,197 / 4,559 (92.1%) | 362 | 4,219 / 5,254 (80.3%) | 1,035 | 0 / 0 |
 | netwk | online lobby and networking | 2,377 / 2,386 (99.6%) | 9 | 2,386 / 2,396 (99.6%) | 10 | 0 / 0 |
 | nethttp | HTTPS library | 1,547 / 1,552 (99.7%) | 5 | 1,547 / 1,552 (99.7%) | 5 | 0 / 0 |
@@ -48,12 +48,12 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 
 | Kind | File 1 matching | File 1 left | File 2 matching | File 2 left | Hand-written (File 1 / File 2) |
 |---|---|---|---|---|---|
-| Capcom game code | 8,920 / 9,320 (95.7%) | 400 | 9,126 / 10,203 (89.4%) | 1,077 | 2 / 4 |
+| Capcom game code | 8,923 / 9,320 (95.7%) | 397 | 9,128 / 10,203 (89.5%) | 1,075 | 2 / 4 |
 | CRI ADX and Sofdec | 2,868 / 2,892 (99.2%) | 24 | 2,870 / 2,895 (99.1%) | 25 | 0 / 0 |
 | HTTPS library | 1,547 / 1,552 (99.7%) | 5 | 1,547 / 1,552 (99.7%) | 5 | 0 / 0 |
 | Sony runtime libraries | 643 / 662 (97.1%) | 19 | 641 / 660 (97.1%) | 19 | 154 / 156 |
 | Sony DNAS | 28 / 29 (96.6%) | 1 | 39 / 42 (92.9%) | 3 | 0 / 0 |
-| Other | 35 / 35 (100.0%) | 0 | 109 / 112 (97.3%) | 3 | 0 / 0 |
+| Other | 35 / 35 (100.0%) | 0 | 110 / 112 (98.2%) | 2 | 0 / 0 |
 <!-- /progress -->
 
 All 19 programs on the two discs (each game's main program and its overlays, the parts it loads from disc as it

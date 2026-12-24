@@ -867,7 +867,10 @@ void collect_npc_cache_ids(u16 *models, u16 *texs) {
    swap $s4 and $s0. Optimisation level 4 (level 3 is 68), the kind lists walked by pointer, type and sub as s32 (the
    original masks them at the call), `(u16)type` and `(u16)k` in the motion test, the texture id through an s32 for its
    call, load_enemy_motion_variant's sub a u16 (as the original passes it). Declaration climbs, both lines of type and
-   sub at every place, the type/sub reads in every order, an own variable for the last loop's type: no better. */
+   sub at every place, the type/sub reads in every order, an own variable for the last loop's type: no better.
+   2026-12-24 (nm-2b): the last loop's sub in id (14) or j (16), its type in id (5); other variables for loop 2's or
+   loop 3's type (5); the type read in the test (5) or the loop as `!= 0xFFFF` block (5); sub read in the call (10);
+   sub read before the type test (8); type and sub read straight in the call (47). */
 #pragma push
 #pragma optimization_level 4 /* match: level 4 is this draft's closest (68 at level 3) */
 /* Loads what the room's enemy groups need for the scenario and lets go of what they no longer do.

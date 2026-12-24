@@ -164,9 +164,13 @@ void decode_motion_groups_20(u8 *base, MotionSet *set, MotionGroup *g, s32 size,
     }
 }
 #else
-#ifdef NON_MATCHING /* 14 aligned differences (186 of 187 instructions): mode's stack slot and the slot pointer's
+#ifdef NON_MATCHING /* 9 aligned differences (186 of 187 instructions): mode's stack slot and the slot pointer's
    swap places, and the k loop's closing branch fills its delay slot with grp's increment (the original leaves it
-   empty). A declaration climb gave this order. */
+   empty). A declaration climb gave this order; grp = 0 before end and work (the permuter's find; 14 before). Tried:
+   a copy of mode (it is coalesced), row and slot in inner blocks, every move of a declaration, a goto loop for the
+   group loop, `count != 0` as a block (17), at/j/row/work assigned in two steps, the optimiser switches.
+   2026-12-24 (nm-2b): grp++ in or right after `row = grp * 100` (12), grp++ before g++ (9), no slot local (11: mode
+   and row swap slots instead), row declared first or slot last (13-40), m as a (u32) sum (29-30). */
 /* Reads a roster file's motion groups into a motion set, from the front (mode 0) or from the end.
    File 2.
    File 2 only. */
@@ -191,9 +195,9 @@ void decode_motion_groups_20(u8 *base, MotionSet *set, MotionGroup *g, s32 size,
 
     anim = 5;
     set->loaded = 1;
+    grp = 0;
     end = (u8 *)(g->offs + (u32)base);
     work = (u8 *)(((u32)gOptionsWorkMemory[0] + size + 0x3F) & ~0x3F);
-    grp = 0;
     while (grp < 20) {
         if ((u8 *)g >= end) {
             break;
@@ -620,7 +624,18 @@ void load_body_part_bone_ids(Slot1468 *m, void *motion, s32 kind) {
    bone, a number from the first unnumbered bone's scale, its position, and the world and pose
    matrices of its numbered bones (unk174) into world/pose.
    Both games. */
-#ifdef NON_MATCHING /* 48 words off: r, k, b and the saved pointers sit in each other's registers */
+#ifdef NON_MATCHING /* 35 aligned differences (202 of 203 instructions; was 45): level 4 (the original keeps r's
+   masked copy in $s0 across the calls) and a declaration climb. Left: world and pose take 4-byte slots here and the
+   original's three spills (world, pose, pos) 16-byte ones; &first[r] is worked out once before the bone loop (the
+   original only after flCalcTransSI); world/pose used directly 53, the copies assigned later 40 at level 3.
+   2026-12-24 (nm-2b): 35 with the pose output copied from b->world, as the original does; its sibling
+   load_object_model_skeletons' loop forms (first[r + 1], no start/end/count/pos pointers) 47 (46 after a climb);
+   pos not a local 84; world/pose/pos declared together first, after the arrays or last: 42-43. */
+#pragma push
+/* match: level 4 is this draft's closest (44 before the climb, 45 at level 3) */
+#pragma optimization_level 4
+/* The room's door models: per skeleton root its first bone, scale number, position and matrices.
+   Both games. */
 void load_door_skeleton_matrices(Slot1468 *m, void *motion, Mat44 *world, Mat44 *pose) {
     u16 first[32];
     Mat44 *poseOut = pose;
@@ -628,9 +643,9 @@ void load_door_skeleton_matrices(Slot1468 *m, void *motion, Mat44 *world, Mat44 
     f32 ident[4][4];
     u16 r;
     FlBone *buf;
-    FlBone *b;
     u16 k;
     u16 j;
+    FlBone *b;
     u16 *start;
     u8 *count;
     u16 *end;
@@ -669,7 +684,8 @@ void load_door_skeleton_matrices(Slot1468 *m, void *motion, Mat44 *world, Mat44 
             }
             if (b->modelDataId >= 0) {
                 worldOut[b->modelDataId] = *(Mat44 *)b->world;
-                poseOut[b->modelDataId] = *(Mat44 *)b->pose;
+                /* @bug: the world matrix again, not b->pose: both outputs get the same 0x40 bytes */
+                poseOut[b->modelDataId] = *(Mat44 *)b->world;
                 (*count)++;
             }
         }
@@ -678,6 +694,7 @@ void load_door_skeleton_matrices(Slot1468 *m, void *motion, Mat44 *world, Mat44 
         m->motionHandle = 0;
     }
 }
+#pragma pop
 #endif
 
 /* Models 0x2100-0x23FF: the world matrices of root 0's numbered bones (unk174) into
@@ -834,30 +851,27 @@ void load_demo_bg_motion(s32 a, s32 b) {
 extern Material gMaterials[];
 
 /* Reads the model's picture sets from data (a count, then from 0x10 one 8-byte record a set: id, part, number of
-   materials, offset of the colours): makes a copy of each listed material with the set's two colours. */
-#ifdef NON_MATCHING
-/* 24 aligned differences (was 73): the slot's ids and buf through a Slot1468 pointer to D_39B740 (the original keeps
-   that address in s5 and reaches the picture sets absolutely), declarations in this order (a climb). Left: the
-   original keeps data on the stack and &mats[i][j] in fp; here data stays in s5 and &mats[i][j] is spilled (137 words
-   for 135). Optimiser switches (one or two at a time), a row pointer local and an id pointer local: no better.
+   materials, offset of the colours): makes a copy of each listed material with the set's two colours. The slot's ids
+   and buf are read through a Slot1468 pointer to D_39B740 (the original keeps that address in s5).
    File 2 only. */
 void load_model_picture_sets(u8 *data) {
+    Slot1468 *slot;
     u8 *rec;
-    Material *m;
     s32 i;
     s32 j;
     f32 *col;
-    Slot1468 *slot;
+    Material *m;
 
-    slot = (Slot1468 *)&D_39B740;
     D_39B740.nsets = *(u32 *)data;
     rec = data + 0x10;
+    slot = (Slot1468 *)&D_39B740;
     for (i = 0; i < D_39B740.nsets; rec += 8, i++) {
         D_39B740.sets[i].id = *(s16 *)rec;
         D_39B740.sets[i].mat = rec[2];
         D_39B740.sets[i].n = rec[3];
         if (D_39B740.sets[i].n != 0) {
-            col = (f32 *)(data + *(s32 *)(rec + 4));
+            /* match: the colours' address as a (u32) sum, as its neighbours in nbd_loading.c add offsets */
+            col = (f32 *)((u32)data + *(s32 *)(rec + 4));
             for (j = 0; j < D_39B740.sets[i].n; j++, col += 8) {
                 D_39B740.mats[i][j] = take_material_slot();
                 m = &gMaterials[D_39B740.mats[i][j]];
@@ -875,5 +889,4 @@ void load_model_picture_sets(u8 *data) {
         }
     }
 }
-#endif
 #endif

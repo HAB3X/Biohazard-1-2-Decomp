@@ -265,9 +265,8 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `alloc_small_arena_bytes` | Takes size bytes from the small bump allocator and returns their address, or 0 when it is full |
 | `CharPads_Clear` | Fills a table with 0xFF bytes |
 | `func_001A85B0` | Returns 1 |
+| `init_new_game_state` | Clears the game state and sets the starting flags of a new game |
 | `allocate_game_system_memory` | Memory for the game's systems: a 5.75 MiB block from the heap, split into named areas |
-
-Drafts that do not match the game yet: `init_new_game_state`.
 
 ### [gamestart.c](gamestart.c)
 

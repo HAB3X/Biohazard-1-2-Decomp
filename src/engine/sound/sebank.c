@@ -1265,7 +1265,10 @@ void flSndAllStop(void) {
    instructions for 938, 800 aligned differences at level 3 and 243 at level 4 (203 after a climb over the declaration
    order) with the file at 3.0b38 (every other function here matches at 3.0b38 too; at the game's 3.0b52 level 4 gives
    326). The draft before, with memcpy for the chunk headers, was 1,173: the original copies each header member, as
-   MH1's does. Left: registers from the first lines (the original keeps n in s2, src in s1, dst in s0) */
+   MH1's does. Left: registers from the first lines (the original keeps n in s2, src in s1, dst in s0).
+   2026-12-24 (nm-2): the first 363 words match; the rest are temporaries swapped from the samples section on (tbl and
+   q2 in a2/t4 for t4/t2). One variable per role for every section (q, base, pad, k, j, tbl): 523; an own tbl, i or j
+   for the samples section: 218-327; base2 = 0 moved: no change; the optimiser switches: 203. */
 #pragma push
 /* match: level 4 is this draft's closest (203 aligned differences at 3.0b38; 800 at level 3) */
 #pragma optimization_level 4

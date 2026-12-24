@@ -220,6 +220,7 @@ Drafts that do not match the game yet: `reconcile_enemy_asset_caches`.
 | `flPS2CreateClay` | Sets a clay up from its mesh: picks the VU1 program, sizes and allocates its data, builds the VIF and part packets and collects the textures |
 | `flPS2GetMLCLAY` | flPS2GetMLCLAY: Capcom's PS2 hardware code, get the clay's mesh |
 | `flPS2GetClaySize` | The mesh's primitives batched for the group's VU1 program: the counts, the materials used and the packet memory (its size and layout) for them |
+| `flPS2ConvClayData` | Build the group's packets: per material, a DMA chain of batches (UNPACK of a header and up to vp->bufSize bytes of vertices, then MSCNT), each vertex as the VU ... |
 | `flPS2HalfColorSub` | Converts one colour component to the range a lit program wants: a half-intensity value in units of 1 (0xFF gives 128), or a fraction of 255 clamped to 0..1 |
 | `Model_BuildPartPackets` | Writes the DMA packets of the n parts mat[] of a clay from dst (flPS2SetMaterialData, a step of gModelPktSteps[prog] bytes each), closed by an END tag |
 | `flPS2SetMaterialData` | A material's part of the group's packet: a DMA call of its chain (chain) after the material's registers and colours for the VU program (by matKind), ending in ... |
@@ -232,8 +233,6 @@ Drafts that do not match the game yet: `reconcile_enemy_asset_caches`.
 | `flExecuteClay` | Ported from Monster Hunter 2's decomp (mh2-decomp, CC0): Model_Draw |
 | `flReleaseClayHandle` | Frees a clay and its memory, once the packets being sent are finished |
 | `set_clay_texture` | Gives one of a clay's materials another texture |
-
-Drafts that do not match the game yet: `flPS2ConvClayData`.
 
 ### [model_file.c](model_file.c)
 
@@ -280,8 +279,9 @@ Drafts that do not match the game yet: `flPS2ConvClayData`.
 | `Enemy_TexLoadHook` | Empty function |
 | `Npc_ModelLoadHook` | Empty function |
 | `load_demo_bg_motion` | Reads the file D_00238490 names for (a, b) into the work buffer and decodes it into D_48C070 |
+| `load_model_picture_sets` | Reads the model's picture sets from data (a count, then from 0x10 one 8-byte record a set: id, part, number of materials, offset of the colours): makes a copy ... |
 
-Drafts that do not match the game yet: `load_door_skeleton_matrices`, `load_model_picture_sets`.
+Drafts that do not match the game yet: `load_door_skeleton_matrices`.
 
 ### [skel.c](skel.c)
 

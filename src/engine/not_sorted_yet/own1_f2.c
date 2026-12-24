@@ -164,6 +164,12 @@ void func_001B2A80(void) {
    as s8, not its definition's s32, 202; through a view with prevArea[4] from 0xDAC indexed by group, 203.) The two ways
    the area table is reached (its own address for this room's area, the world state's for the sets' rooms) are the
    original's.
+   75 at level 4 (93 at level 3; a declaration climb: no better).
+   File 2 only. */
+#pragma push
+/* match: level 4 is this draft's closest */
+#pragma optimization_level 4
+/* Collects the enemy kinds and models one enemy group of the room's enemy sets has now.
    File 2 only. */
 void f2_func_001B2B50(u8 group) {
     u8 g = group - 1;
@@ -227,6 +233,7 @@ void f2_func_001B2B50(u8 group) {
     }
     gWorldState.prevArea[group - 1] = D_00490810[group][gOptions.room];
 }
+#pragma pop
 #endif
 
 /* File 2's RoomEnemies_CollectKinds: the enemy kinds and models the room's enemy sets use, for each of the three
