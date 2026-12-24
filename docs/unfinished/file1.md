@@ -1,6 +1,6 @@
 # File 1: functions that are left
 
-377 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+374 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -269,15 +269,6 @@ Characters the computer plays.
 |---|---|---|---|---|
 | `Npc67_WalkToSpot` | `game` 006A4B50 | 70 | [draft](../../src/game/other_characters/commands/npc_model_0x67_walk_f1.c#L42) | Walks the character to a fixed position of the scenario; within 20 units it turns, starts motion 0xD and advances its scenario sequence |
 
-## Game: partner ai
-
-The partners the computer plays offline: choosing a goal, walking, fighting, using items, talking.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `select_position_node_query_mode` | `single` 00825B80 | 70 | [draft](../../src/game/partner_ai/places_and_zones.c#L638) | The place (of the room's, for id unk1E2) at pos: by mode 2, 1 or (0) as the partner's state says |
-| `combine_char_specific_items` | `single` 00834A20 | 269 | [draft](../../src/game/partner_ai/using_items.c#L202) | The partner combines items its character knows how to: character 3's 0x195 (with D\_0083A248's, some only hurt or ...), character 4's 0x19A and pairs Item\_GetCombineKind rates, character 7's 0x12C ... |
-
 ## Game: player
 
 The players' characters: moving, getting hurt, struggling free, pushing things.
@@ -435,8 +426,8 @@ Setting up the screen and sending things to be drawn, the in-game scene among th
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `func_00348880` | `submain` 00348880 | 326 | [draft](../../src/engine/drawing/ingame.c#L1534) | Lays the frame's shadow buffer over the picture: draws two grey sprites over the shadow area (one blend each way), then draws the shadow buffer (the texture at gOptionsVramBlock) as a sprite over the ... |
-| `func_00347D60` | `submain` 00347D60 | 581 | [draft](../../src/engine/drawing/ingame.c#L1786) | Draws the shadow volume of one strip of 13 points (four on the bottom ring, four on the top ring, four side normals, the centre): picks the silhouette from the sides that face the light, drops each ... |
+| `func_00348880` | `submain` 00348880 | 326 | [draft](../../src/engine/drawing/ingame.c#L1544) | Lays the frame's shadow buffer over the picture: draws two grey sprites over the shadow area (one blend each way), then draws the shadow buffer (the texture at gOptionsVramBlock) as a sprite over the ... |
+| `func_00347D60` | `submain` 00347D60 | 581 | [draft](../../src/engine/drawing/ingame.c#L1806) | Draws the shadow volume of one strip of 13 points (four on the bottom ring, four on the top ring, four side normals, the centre): picks the silhouette from the sides that face the light, drops each ... |
 
 ## Engine: models and animation
 
@@ -469,14 +460,6 @@ Character select: the lookups behind the select screen and the record pages.
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
 | `func_0034D9C0` | `submain` 0034D9C0 | 385 | [draft](../../src/menus/character_select/scores_stats_and_restore.c#L1024) | Fills the got list (D\_0035D370) at the end of a game from the system save: the descriptions seen in whole groups, which characters and record slots have results in each scenario, the items found, the ... |
-
-## Menus: collection
-
-The Collection menu, its list screens and unlock flags.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `draw_collection_grid_of_sixteen` | `demo` 00555B30 | 473 | [draft](../../src/menus/collection/collection_f1.c#L5279) | The pictures list's page: sixteen cells (two rows of eight) from entry unk10, each with its picture (a lock until it is open), its number and its price, under the list's tabs, scroll bar and blinking ... |
 
 ## Menus: inventory map and files
 

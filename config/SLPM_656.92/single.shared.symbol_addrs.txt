@@ -515,6 +515,7 @@ Partner_FindReloadItem = 0x007E7F40; // type:func
 gPartnerKeepRange = 0x007EFF30;
 D_0083A228 = 0x007EFF68;
 D_0083A238 = 0x007EFF78;
+D_0083A248 = 0x007EFF88;
 D_00838D80 = 0x007F15D0;
 // src: BEHAVIOUR code: logs an event id with two values; log_event_record logs the id alone; call site in gamedecl.h (review-49)
 Log_EventRecordWithValues = 0x0034ECB0; // type:func
