@@ -30,7 +30,11 @@ extern unsigned int _sceMcFatGetNextClust(int, unsigned int, int *);
    best. With `goto nf` after the loop's `return 0x81019002` (12 aligned) every word is the game's but two blocks:
    loop.c moves `return err` and `return 0x8101006F` out of the loop after that return's barrier. The game shows
    `return err` moved too (its branch goes straight to the epilogue with the value in the delay slot: reorg took it
-   from the moved block) but the read failure left in place; what keeps that one block from moving is not found. */
+   from the moved block) but the read failure left in place; what keeps that one block from moving is not found.
+   gap-check (2026-12-24), KNOWN GAP, the same as File 1's _SearchEntry: this compiler gives the game's words
+   exactly when the 0x81019002 return after the cluster loop stands inside a loop statement (alone, or with the
+   cluster loop when the entry loop has a loop round it too), with `goto nf` at the chain's end. Nothing shows what
+   loop the original had; ten plain forms, levels and pass switches leave 11 words or more. docs/KNOWN_GAPS.md. */
 // src: SYPHON src/lib/func_002B8260.c _SearchEntry
 int _SearchEntry(int idx, MC2Dirent *out, int *pos, char *name, unsigned int cl, int n) {
     MC2Dirent buf[2];

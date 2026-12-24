@@ -291,7 +291,10 @@ void Sofdec_repack_timecode_words(int *src, int *dst) {
    KNOWN GAP, PROVEN 2026-12-24 (fb-gaps): this C is right; the order depends on uninitialised memory inside ee-gcc
    2.96 (the alias-set field of the stack loads it builds again after register allocation: see mwPlyFxGetLumiPrm's
    note in mwsfsfx_scan3.c). This exact function repeated 300 times in one file gives the game's 66 words in 28 of
-   the copies (File 2: 16 of 200); api-run/rewrite/scratch/fb-gaps/dice.py. Taken off the permuter farm. */
+   the copies (File 2: 16 of 200); api-run/rewrite/scratch/fb-gaps/dice.py. Taken off the permuter farm.
+   gap-check (2026-12-24): measured again, 28 of 300 copies exact in both games; 22 flag sets change nothing; and
+   with the tree's 16 pieces of sfmpv.c joined into one file (113 functions) this function still comes out in
+   our order, so the long file alone does not bring the game's order back. docs/KNOWN_GAPS.md. */
 int sfmpv_IsDefect(SfdPly *player, int kind);
 int sfmpv_IsPtypeSkip(SfdPly *player, unsigned int kind);
 
