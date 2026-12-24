@@ -1,6 +1,6 @@
 # What is left to do
 
-**1,436 functions are unfinished: 380 in File 1 and 1,056 in File 2.** 291 of them have C to start from: a draft, or the other game's version. A function both games use counts once for each.
+**1,434 functions are unfinished: 379 in File 1 and 1,055 in File 2.** 291 of them have C to start from: a draft, or the other game's version. A function both games use counts once for each.
 
 **The game's own code is open to everyone.** Pick anything below, open an issue that names it so that nobody does it
 twice, and follow [Decompiling a function](DECOMPILING.md).
@@ -21,7 +21,7 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | NETWK.BIN (`netwk`) | 0 of 2,385 | 0 of 2,395 |
 | DEMO.BIN (`demo`) | 2 of 171 | 5 of 311 |
 | SINGLE.BIN (`single`) | 2 of 328 | 2 of 347 |
-| SUBMAIN.BIN (`submain`) | 6 of 189 | 7 of 190 |
+| SUBMAIN.BIN (`submain`) | 5 of 189 | 6 of 190 |
 | NETAQ.BIN (`netaq`) | 0 of 67 | 0 of 71 |
 | NETHTTP.BIN (`nethttp`) | 1 of 1,551 | 1 of 1,551 |
 | NETDNAS.BIN (`netdnas`) | 0 of 28 | 0 of 32 |
@@ -47,7 +47,6 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Game: talk | [2](unfinished/file1.md#game-talk) | [10](unfinished/file2.md#game-talk) | 4 | 148 | 48% |
 | Game: weapons | 0 | [3](unfinished/file2.md#game-weapons) | 0 | 20 | 10% |
 | Engine: drawing | [3](unfinished/file1.md#engine-drawing) | [3](unfinished/file2.md#engine-drawing) | 6 | 182 | 70% |
-| Engine: maths | [1](unfinished/file1.md#engine-maths) | [1](unfinished/file2.md#engine-maths) | 0 | 114 | 69% |
 | Engine: models and animation | [1](unfinished/file1.md#engine-models-and-animation) | [1](unfinished/file2.md#engine-models-and-animation) | 2 | 289 | 71% |
 | Engine: movies | [1](unfinished/file1.md#engine-movies) | [1](unfinished/file2.md#engine-movies) | 2 | 51 | 35% |
 | Engine: not sorted yet | 0 | [2](unfinished/file2.md#engine-not-sorted-yet) | 2 | 196 | 41% |
