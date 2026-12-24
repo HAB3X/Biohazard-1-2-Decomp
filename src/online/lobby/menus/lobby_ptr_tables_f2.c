@@ -1512,9 +1512,9 @@ u32 f2_D_005F6BC0[4] = {
    switch table, which its C now makes.) */
 u8 D_005F80E0[12] = "lobby.afs";
 
-u32 D_005F6CD0[8] = {
-    0x0059AF20U, 0x0059AF20U, 0x0059AF20U, 0x0059AF20U, 0x0059AEACU, 0x0059AE94U, 0x00000020U, 0x00000000U,
-};
+/* The space ASK's imeo.c writes between candidates. (The six words before it are ch_check's switch table, which
+   its C now makes.) */
+u8 D_005F81A8[8] = " ";
 
 u32 D_005F8D80[8] = {
     0x005A5668U, 0x005A5670U, 0x005A5668U, 0x005A5670U, 0x005A5668U, 0x005A5668U, 0x005A5668U, 0x005A5668U,
