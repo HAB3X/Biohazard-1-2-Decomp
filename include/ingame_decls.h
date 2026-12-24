@@ -39,8 +39,6 @@ extern f32 D_00470910[4]; /* the room's offset */
 extern f32 gCameraPos[3]; /* the camera */
 void add_matrix_translation_xyz(Mat44 *m, f32 x, f32 y, f32 z);
 void flmatScaleVector33(f32 *m, const f32 *scale);
-u16 get_yaw_between_points(const f32 *a, const f32 *b);
-u16 get_pitch_between_points(const f32 *a, const f32 *b);
 u16 get_matrix_yaw(const f32 *m);
 f32 flFraction(f32 x);
 extern f32 gCameraTarget[3]; /* the camera's target */

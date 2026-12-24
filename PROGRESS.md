@@ -8,8 +8,8 @@ partly decompiled; its code is reproduced as it is, with nothing bypassed or cha
 <!-- progress -->
 | Game | Functions | Hand-written | Matching | Left |
 |---|---|---|---|---|
-| File 1 | 14,646 | 156 | 14,064 (97.1%) | 426 |
-| File 2 | 15,624 | 160 | 14,359 (92.9%) | 1,105 |
+| File 1 | 14,646 | 156 | 14,066 (97.1%) | 424 |
+| File 2 | 15,624 | 160 | 14,362 (92.9%) | 1,102 |
 
 Hand-written functions were never C (Sony's kernel call stubs, kernel-register routines, the start code).
 They're counted apart: percentages are of the other functions, so 100% can be reached.
@@ -20,7 +20,7 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 |---|---|---|---|---|---|---|
 | main | engine, sound, video, system libraries | 5,161 / 5,205 (99.2%) | 44 | 5,253 / 5,297 (99.2%) | 44 | 156 / 160 |
 | game | gameplay: enemies, items, scenarios | 4,197 / 4,559 (92.1%) | 362 | 4,219 / 5,254 (80.3%) | 1,035 | 0 / 0 |
-| netwk | online lobby and networking | 2,383 / 2,386 (99.9%) | 3 | 2,392 / 2,396 (99.8%) | 4 | 0 / 0 |
+| netwk | online lobby and networking | 2,385 / 2,386 (100.0%) | 1 | 2,395 / 2,396 (100.0%) | 1 | 0 / 0 |
 | nethttp | HTTPS library | 1,550 / 1,552 (99.9%) | 2 | 1,550 / 1,552 (99.9%) | 2 | 0 / 0 |
 | single | offline mode | 326 / 329 (99.1%) | 3 | 345 / 348 (99.1%) | 3 | 0 / 0 |
 | submain | helper code | 183 / 190 (96.3%) | 7 | 183 / 191 (95.8%) | 8 | 0 / 0 |
@@ -33,7 +33,7 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 
 | Kind | File 1 matching | File 1 left | File 2 matching | File 2 left | Hand-written (File 1 / File 2) |
 |---|---|---|---|---|---|
-| Capcom game code | 8,939 / 9,320 (95.9%) | 381 | 9,145 / 10,203 (89.6%) | 1,058 | 2 / 4 |
+| Capcom game code | 8,941 / 9,320 (95.9%) | 379 | 9,148 / 10,203 (89.7%) | 1,055 | 2 / 4 |
 | CRI ADX and Sofdec | 2,869 / 2,892 (99.2%) | 23 | 2,871 / 2,895 (99.2%) | 24 | 0 / 0 |
 | HTTPS library | 1,550 / 1,552 (99.9%) | 2 | 1,550 / 1,552 (99.9%) | 2 | 0 / 0 |
 | Sony runtime libraries | 643 / 662 (97.1%) | 19 | 642 / 660 (97.3%) | 18 | 154 / 156 |

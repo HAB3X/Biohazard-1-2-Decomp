@@ -419,26 +419,19 @@ void DlgPointer_Update(BrowserObj *obj) {
 
 /* Draws layer 6's objects: the dialog box.
    File 1 JP/US + File 2 only. */
-#ifdef NON_MATCHING /* DlgPointer_Draw: 499 instructions for 500, 4 aligned differences in both games (84 and 88,
-   then 14 before). Only the read of `target` is left: the original adds the list's offset to the object's slot
-   address with lui/ori and reads 0(t3) (5 instructions); here the offset is folded into the load (lui at,6 /
-   lw -0x40, 4 instructions).
-   What moved it (fb-net, 24 Dec): `target` is read between the x test and the width test, the width is read
-   through the list again (it shares target's read), y through the list (the loop's own read) and only the height
-   through target. nm-3: the glow's step is 40 in File 2.
-   The 5-instruction read comes out when the slot's address is a value of its own: an inline helper that returns
-   `&w->pageObj[i]` gives exactly lui/ori/addu/lw 0, but its index is then worked out again (andi/sll) where the
-   original uses the loop's i * 4 in s2 (5 differences); `*(BrowserObj **)&gBrowserWork->pageObj[i]` makes the
-   loop's own reads share the address (138). No change or worse, in this arrangement: 16 cast and pointer forms of
-   the read, a slot pointer local, struct and array views, ten inline helpers (object or slot, int/u16/u32 index,
-   the work or the list as a parameter), levels 2 and 3 (240+), four optimiser pragmas. Older: target first as
-   in MH2 (16), a state pointer local (84 to 304). */
 #define PAGE_OBJ(i) ((BrowserObj *)gBrowserWork->pageObj[i])
+/* object i again, through the address of its slot taken as a number (see DlgPointer_Draw's match: note) */
+#define PAGE_OBJ_BY_SLOT(i) (*(BrowserObj **)((u32)&gBrowserWork->pageObj[i]))
 #define POINTER_GLOW_STEP BY_GAME(15, 40)   /* how fast the frame's glow pulses (File 2's is faster) */
 /* Draws the pointer, or the focus. Nothing on a plain page, nor while the browser's first page is requested, parsed
    or fading in. Without a free pointer the focused object's frame pulses. With one, the pointer is tested against
    the page's links and form fields: the one under it is framed and becomes the focus, and the pointer is drawn
    active.
+   match: between the x test and the width test the object is read again through the address of its slot, taken as
+   a number, into `target`, and the width test spells that read out once more (the compiler joins the two); the
+   height is read through `target`, x and y through the plain list. The original works this one address out apart
+   from the list's other reads (lui/ori, then a load at offset 0), as it does in Page_Click and Page_PointAt, which
+   have the same form. The glow's step is 40 in File 2.
    File 1 JP/US + File 2 only. */
 // src: MH2 src/lobby/browser_dialogs.c DlgPointer_Draw (mh2-decomp, CC0), with Outbreak's status bar test
 void DlgPointer_Draw(BrowserObj *obj) {
@@ -560,8 +553,8 @@ void DlgPointer_Draw(BrowserObj *obj) {
                     if (pointerX < x) {
                         continue;
                     }
-                    target = PAGE_OBJ(i);
-                    if (!(pointerX <= PAGE_OBJ(i)->w + x)) {
+                    target = PAGE_OBJ_BY_SLOT(i);
+                    if (!(pointerX <= PAGE_OBJ_BY_SLOT(i)->w + x)) {
                         continue;
                     }
                     y = PAGE_OBJ(i)->y - (f32)gBrowserState->y;
@@ -624,7 +617,6 @@ done:
         break;
     }
 }
-#endif
 
 /* Draws the dialog box's layer of page objects.
    File 1 JP/US + File 2 only. */

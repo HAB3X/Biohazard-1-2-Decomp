@@ -89,7 +89,12 @@ void *memset(void *, int, u32);
    source order only when they go through one name and reach past its declared size; the game keeps exactly these
    stores in order (A0, A0 + 4; B4 + 4, B4) and moves the others. With a name for each word the compiler moves the
    two stores of 1 up (6 instructions differ). Monster Hunter's copy of this library has no symbol at
-   entry2code + 4 either, and nothing else in the program reads or writes the two words. */
+   entry2code + 4 either, and nothing else in the program reads or writes the two words.
+   A declared type that spans the words does not keep the order: with entry2code as an array of two, a struct, a
+   union, a bit-field or a wider object, and the same for roman_japan (20 forms tried on a cut-down copy), the
+   compiler knows the two stores cannot overlap and moves the 1 up again. Only an access past the name's declared
+   size is kept in place, so that is what the original wrote: most likely a reset routine reaching another file's
+   static variable through its neighbour. */
 void func_0059A980(void) {
     s32 i;
 

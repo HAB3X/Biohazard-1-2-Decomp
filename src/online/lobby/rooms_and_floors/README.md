@@ -548,11 +548,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 |---|---|
 | `RoomSlots_DrawMember` | Widget task: draws the heading and the chosen member's name (with its title), until the screen closes it |
 | `RoomSlots_DrawBlinkMark` | Widget task: a blinking mark whose transparency follows a sine wave, starting over when asked |
+| `RoomSlots_Build` | Opens the room screen's three slot widgets and then its two count widgets, once per visit |
 | `RoomSlots_DrawSlot` | Widget task of one of the three slots; the third slot blinks and moves to the chosen row |
 | `RoomSlots_DrawCount` | Widget task of the slot counts: widget 0 marks the next free place, widget 1 prints the count |
 | `RoomSlots_Blink` | Advances the blink: the mark's transparency follows a sine wave, from the top again when asked |
-
-Drafts that do not match the game yet: `RoomSlots_Build`.
 
 ### [room_steps_f1.c](room_steps_f1.c)
 
